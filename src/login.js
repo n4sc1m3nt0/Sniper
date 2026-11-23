@@ -1,0 +1,65 @@
+/**
+ * Módulo de login no InforEstudante.
+ * Seletores confirmados via `npx playwright codegen` em 2026-09-08.
+ */
+// Parametrizável só para testes locais contra o mock (ver mock/servidor.js);
+// em produção fica sempre o domínio real, porque a variável nunca é definida.
+const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+
+async function loginAutomatico(page, utilizador, password) {
+    await page.goto(`${BASE_URL}/nonio/security/login.do`, {
+        waitUntil: 'domcontentloaded'
+    });
+
+    await page.getByRole('textbox', { name: 'Utilizador' }).fill(utilizador);
+    await page.getByRole('textbox', { name: 'Palavra-chave' }).fill(password);
+    await page.getByRole('button', { name: 'Entrar' }).click();
+
+    // Confirma que saímos da página de login
+    await page.waitForURL(url => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 });
+}
+
+/**
+ * Navega desde a página inicial (já autenticado) até à lista de UCs
+ * onde aparece o link "Inscrições" para cada unidade curricular.
+ *
+ * Confirmado via codegen:
+ *   1. link "Inscrições em Turmas"
+ *   2. link "Selecionar"
+ *   3. lista de UCs, cada uma com um link "Inscrições" (várias ocorrências)
+ */
+async function irParaListaDeInscricoes(page) {
+    // exact:true evita colisão com um link de "breadcrumb" que também
+    // contém este texto (ex: "❯ Inscrições em Turmas") depois da 1ª visita.
+    await page.getByRole('link', { name: 'Inscrições em Turmas', exact: true }).click();
+    await page.getByRole('link', { name: 'Selecionar', exact: true }).click();
+    await page.waitForLoadState('domcontentloaded');
+    await selecionarPeriodoTodos(page);
+    // Aqui já estamos na página com a lista de UCs — cada uma tem um link "Inscrições".
+}
+
+/**
+ * A lista tem um filtro "Período Letivo". Se não estiver em "Todos", UCs de
+ * outro semestre podem não aparecer na lista e o bot diz "UC não encontrada".
+ * Melhor esforço: se o filtro existir e tiver a opção "Todos", seleciona-a.
+ */
+async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
+    try {
+        const porLabel = page.getByLabel('Período Letivo');
+        const alvo = (await porLabel.count()) > 0 ? porLabel.first() : page.locator('select').first();
+        if ((await alvo.count()) === 0) return;
+        const info = await alvo.evaluate(el => ({
+            atual: el.options[el.selectedIndex] ? el.options[el.selectedIndex].text.trim() : '',
+            opcoes: Array.from(el.options).map(o => o.text.trim())
+        }));
+        if (info.atual === 'Todos' || !info.opcoes.includes('Todos')) return;
+        log(`  Período Letivo estava em "${info.atual}" — a mudar para "Todos"...`);
+        await alvo.selectOption({ label: 'Todos' });
+        await page.waitForLoadState('domcontentloaded').catch(() => {});
+        await page.waitForTimeout(1000);
+    } catch (err) {
+        log(`  (não consegui ajustar o filtro Período Letivo: ${err.message})`);
+    }
+}
+
+module.exports = { loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };

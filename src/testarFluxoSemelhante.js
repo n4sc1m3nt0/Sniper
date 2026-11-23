@@ -1,0 +1,270 @@
+/**
+ * ENSAIO do fluxo do bot, usando algo já disponível AGORA: a coluna
+ * "Ver Horário" (checkboxes), que tem exatamente a mesma estrutura de tabela
+ * que a coluna "Inscrever" vai ter no dia real — mas sem nenhuma
+ * consequência real, porque:
+ *
+ *   1. NUNCA clicamos em "Gravar" (nem sequer testamos se existe) — só no
+ *      botão "Voltar", que é o mesmo código já usado em produção
+ *      (`garantirNaListaDeInscricoes`, em nucleo.js).
+ *   2. Antes de sair de cada página, RESTAURAMOS o estado original das
+ *      checkboxes "Ver Horário" (voltamos a marcar as que estavam marcadas).
+ *      Isto é só uma rede de segurança extra, para o caso de a checkbox
+ *      gravar alguma coisa via AJAX assim que é clicada — não deveria
+ *      acontecer (o padrão típico desta app é só gravar no "Gravar"), mas
+ *      mais vale garantir do que assumir.
+ *
+ * O que isto valida (código de produção real, via nucleo.js):
+ *   - Login / reaproveitamento de sessão.
+ *   - Navegação até à lista de inscrições.
+ *   - Encontrar a linha certa de cada UC (entrarNaPaginaDaUC).
+ *   - Voltar à lista pela app, sem usar os botões do browser
+ *     (garantirNaListaDeInscricoes) — testado várias vezes seguidas, uma
+ *     por UC, tal como vai acontecer no dia real.
+ *
+ * O que isto NÃO valida (só é possível no dia real, quando existir):
+ *   - A coluna "Inscrever" em si e a deteção de turma esgotada (checkbox
+ *     desativada).
+ *   - O clique em "Gravar" e a confirmação de sucesso.
+ */
+require('dotenv').config();
+const fs = require('fs');
+const { chromium } = require('playwright');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const {
+    guardarScreenshot,
+    navegarComRetries,
+    entrarNaPaginaDaUC,
+    garantirNaListaDeInscricoes,
+    regexTextoIsolado
+} = require('./nucleo');
+
+const HEADLESS = process.env.HEADLESS === 'true';
+
+function carregarConfig() {
+    return JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+}
+
+/**
+ * Na tabela de turmas, encontra a checkbox de "Ver Horário" (a PRIMEIRA
+ * checkbox de cada linha — ao contrário de `selecionarTurma` em
+ * inscrever.js, que usa a ÚLTIMA, porque essa é a de "Inscrever").
+ */
+function checkboxVerHorarioDaLinha(linha) {
+    return linha.locator('input[type="checkbox"]').first();
+}
+
+/**
+ * Verdadeiro só se `codigoTurma` aparecer no texto como um código isolado
+ * (ver `regexTextoIsolado` em nucleo.js, partilhada com o script real, para
+ * as duas nunca ficarem dessincronizadas).
+ */
+function textoContemCodigoIsolado(texto, codigoTurma) {
+    return regexTextoIsolado(codigoTurma).test(texto);
+}
+
+/**
+ * Passo central do ensaio, dentro da página de UMA UC já aberta:
+ *   1. Regista o estado atual (marcada/desmarcada) de cada checkbox "Ver
+ *      Horário" de cada turma.
+ *   2. Desmarca todas exceto a da turma pretendida (marca essa, se não
+ *      estiver já marcada).
+ *   3. Tira um screenshot do resultado.
+ *   4. Restaura o estado original de todas (rede de segurança).
+ */
+async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
+    // IMPORTANTE: uma UC pode ter mais do que uma tabela de turmas na mesma
+    // página — ex: "Tecnologias da Informática e Computadores" tem uma
+    // tabela de Práticas e Laboratórios (onde vive "PL9") E, logo por
+    // baixo, uma tabela de Teórico-Práticas totalmente à parte (a mesma
+    // estrutura que outras UCs usam sozinhas). Se operássemos sobre "todas
+    // as linhas da página" (como antes), iríamos mexer também na tabela
+    // errada — foi exatamente isto que explicou as "10 linhas em vez de 9".
+    //
+    // Por isso, o processo agora é em duas fases: primeiro localizamos SÓ a
+    // linha da turma-alvo em toda a página; só depois é que restringimos
+    // tudo — registo de estado, desmarcar, restaurar — à tabela específica
+    // que contém essa linha, ignorando qualquer tabela irmã.
+    const todasAsLinhasDaPagina = page.locator('tr')
+        .filter({ has: page.locator('input[type="checkbox"]') })
+        .filter({ hasNot: page.locator('table') });
+    const totalPagina = await todasAsLinhasDaPagina.count();
+
+    let linhaAlvo = null;
+    for (let i = 0; i < totalPagina; i++) {
+        const linha = todasAsLinhasDaPagina.nth(i);
+        const texto = await linha.innerText().catch(() => '');
+        if (textoContemCodigoIsolado(texto, codigoTurmaAlvo)) {
+            linhaAlvo = linha;
+            break;
+        }
+    }
+
+    if (!linhaAlvo) {
+        log(`  [${uc.nome}] AVISO: não encontrei a turma "${codigoTurmaAlvo}" em nenhuma tabela desta página — nada foi tocado.`);
+        return false;
+    }
+
+    // Tabela mais próxima que contém a linha-alvo (ignora tabelas irmãs,
+    // como a de outro tipo de aula, que não nos dizem respeito).
+    const tabelaAlvo = linhaAlvo.locator('xpath=ancestor::table[1]');
+    const todasAsLinhas = tabelaAlvo.locator('tr')
+        .filter({ has: page.locator('input[type="checkbox"]') })
+        .filter({ hasNot: page.locator('table') });
+    const total = await todasAsLinhas.count();
+
+    if (total === 0) {
+        log(`  [${uc.nome}] Não encontrei nenhuma linha com checkboxes nesta página — a saltar o ensaio de seleção.`);
+        return false;
+    }
+
+    // 1. Regista estado original (marcada + se está desativada) de cada
+    // checkbox "Ver Horário", por índice de linha. Checkboxes desativadas
+    // (ex: turma já fixa / sem permissão de alterar) NUNCA são tocadas —
+    // nem para "desmarcar todas exceto a alvo" nem na restauração, porque
+    // tentar mudar uma checkbox desativada faz o Playwright ficar preso à
+    // espera dela "ficar clicável", o que nunca acontece (foi o que
+    // rebentou o ensaio na primeira tentativa).
+    const estadoOriginal = [];
+    for (let i = 0; i < total; i++) {
+        const linha = todasAsLinhas.nth(i);
+        const cb = checkboxVerHorarioDaLinha(linha);
+        estadoOriginal.push({
+            marcada: await cb.isChecked().catch(() => false),
+            desativada: await cb.isDisabled().catch(() => true),
+            // Só para diagnóstico no log — um resumo curto do texto da
+            // linha, para se conseguir identificar de imediato qualquer
+            // linha "a mais" que não seja uma turma real (ex: cabeçalho
+            // com checkbox de "selecionar todas").
+            resumo: (await linha.innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 60)
+        });
+    }
+    log(`  [${uc.nome}] Estado original registado (${total} linha(s) com checkbox):`);
+    estadoOriginal.forEach((e, i) => {
+        log(`    (linha ${i}) ${e.desativada ? '[desativada] ' : ''}${e.marcada ? '[marcada] ' : ''}"${e.resumo}"`);
+    });
+
+    // Tudo o que acontece a seguir (desmarcar + restaurar) está num
+    // try/finally: mesmo que apareça um erro inesperado a meio da seleção,
+    // a restauração corre sempre antes de sairmos da função — nunca
+    // deixamos a página num estado alterado por causa de uma exceção.
+    let encontrouAlvo = false;
+    try {
+        // 2. Desmarca todas exceto a da turma alvo; marca a da turma alvo.
+        for (let i = 0; i < total; i++) {
+            if (estadoOriginal[i].desativada) continue; // nunca mexer nestas
+
+            const linha = todasAsLinhas.nth(i);
+            const textoLinha = await linha.innerText().catch(() => '');
+            const cb = checkboxVerHorarioDaLinha(linha);
+            const ehAlvo = textoContemCodigoIsolado(textoLinha, codigoTurmaAlvo);
+
+            if (ehAlvo) {
+                encontrouAlvo = true;
+                if (!(await cb.isChecked().catch(() => true))) {
+                    await cb.check().catch(() => cb.click());
+                }
+                log(`  [${uc.nome}] Turma alvo "${codigoTurmaAlvo}" (linha ${i}) marcada.`);
+            } else if (await cb.isChecked().catch(() => false)) {
+                await cb.uncheck().catch(() => cb.click());
+            }
+        }
+
+        if (!encontrouAlvo) {
+            log(`  [${uc.nome}] AVISO: não encontrei a turma "${codigoTurmaAlvo}" nesta página — nada foi desmarcado permanentemente (vamos restaurar já a seguir).`);
+        }
+
+        await guardarScreenshot(page, `teste-fluxo-${uc.nome}-${codigoTurmaAlvo}`);
+    } finally {
+        // 3. Restaura o estado original — SEMPRE, mesmo que o passo acima
+        // tenha rebentado a meio. Ignora checkboxes desativadas (nunca
+        // foram tocadas, continuam como estavam).
+        for (let i = 0; i < total; i++) {
+            if (estadoOriginal[i].desativada) continue;
+            const cb = checkboxVerHorarioDaLinha(todasAsLinhas.nth(i));
+            const deviaEstarMarcada = estadoOriginal[i].marcada;
+            const estaMarcada = await cb.isChecked().catch(() => deviaEstarMarcada);
+            if (deviaEstarMarcada && !estaMarcada) {
+                await cb.check().catch(() => cb.click());
+            } else if (!deviaEstarMarcada && estaMarcada) {
+                await cb.uncheck().catch(() => cb.click());
+            }
+        }
+        log(`  [${uc.nome}] Estado original das checkboxes "Ver Horário" restaurado.`);
+    }
+
+    return encontrouAlvo;
+}
+
+async function main() {
+    const config = carregarConfig();
+    const ficheiroLog = `teste-fluxo-${Date.now()}.log`;
+    const log = (...args) => {
+        const linha = `${new Date().toISOString()} ${args.join(' ')}`;
+        console.log(linha);
+        fs.appendFileSync(ficheiroLog, linha + '\n');
+    };
+
+    log('Início do ENSAIO (não é o bot real — não vai clicar em "Gravar" nem inscrever em nada).');
+
+    const browser = await chromium.launch({ headless: HEADLESS });
+    const context = fs.existsSync('auth.json')
+        ? await browser.newContext({ storageState: 'auth.json' })
+        : await browser.newContext();
+
+    const page = await context.newPage();
+    page.on('dialog', async dialog => {
+        log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
+        await dialog.accept().catch(() => {});
+    });
+
+    await navegarComRetries(page, 'https://inforestudante.uc.pt/nonio/', log);
+    if (page.url().toLowerCase().includes('login')) {
+        log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
+        await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
+        await context.storageState({ path: 'auth.json' });
+    }
+    await irParaListaDeInscricoes(page);
+
+    const resultados = [];
+    for (const uc of config.unidadesCurriculares) {
+        try {
+            await garantirNaListaDeInscricoes(page, log);
+
+            if (!(await entrarNaPaginaDaUC(page, uc))) {
+                log(`  [${uc.nome}] Não encontrei a UC na lista — a saltar.`);
+                resultados.push({ uc: uc.nome, ok: false, motivo: 'UC não encontrada' });
+                continue;
+            }
+
+            const codigoTurmaAlvo = uc.opcoes[0];
+            const encontrouAlvo = await ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log);
+
+            // Testa exatamente o mesmo "voltar" que o bot real usa entre UCs.
+            await garantirNaListaDeInscricoes(page, log);
+            const voltouBem = (await page.getByRole('link', { name: 'Inscrições', exact: true }).count()) > 0;
+
+            resultados.push({
+                uc: uc.nome,
+                ok: encontrouAlvo && voltouBem,
+                motivo: !encontrouAlvo ? 'turma alvo não encontrada' : (!voltouBem ? 'falha ao voltar à lista' : 'tudo ok')
+            });
+        } catch (err) {
+            log(`  [${uc.nome}] ERRO: ${err.message}`);
+            await guardarScreenshot(page, `teste-fluxo-${uc.nome}-ERRO`).catch(() => {});
+            resultados.push({ uc: uc.nome, ok: false, motivo: `erro: ${err.message}` });
+        }
+    }
+
+    log('Resumo do ensaio:');
+    for (const r of resultados) {
+        log(`  ${r.uc}: ${r.ok ? 'OK' : `FALHOU (${r.motivo})`}`);
+    }
+
+    await browser.close();
+}
+
+main().catch(err => {
+    console.error('Erro fatal no ensaio:', err);
+    process.exit(1);
+});

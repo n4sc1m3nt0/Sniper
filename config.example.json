@@ -1,0 +1,15 @@
+{
+  "diaExecucao": "2027-02-15",
+  "horaExecucao": "11:00:00",
+  "timeoutEsperaMinutos": 45,
+  "unidadesCurriculares": [
+    {
+      "nome": "Nome exato da UC, como aparece no InforEstudante",
+      "opcoes": ["TP1", "TP2", "TP3"]
+    }
+  ],
+  "notificacao": {
+    "ativa": false,
+    "ntfyTopic": "um-nome-unico-e-dificil-de-adivinhar"
+  }
+}

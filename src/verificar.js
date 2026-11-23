@@ -1,0 +1,109 @@
+/**
+ * Verificação ANTES do dia das inscrições (só leitura — não marca nada, não
+ * grava nada). Para cada UC do config.json lê os horários reais de cada turma
+ * e diz-te se a 1.ª opção de cada UC se sobrepõe a outra UC do config ou a
+ * aulas em que já estás inscrito. Corre-o de manhã no dia, e sempre que a
+ * faculdade alterar turmas:
+ *
+ *   npm run verificar
+ */
+require('dotenv').config();
+const fs = require('fs');
+const { chromium } = require('playwright');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, navegarComRetries } = require('./nucleo');
+const { normalizar, tipoTurma, obterEventos, conflitos, resumoSlots } = require('./horarios');
+
+const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+const HEADLESS = process.env.HEADLESS !== 'false';
+const SEMANAS = Number(process.env.SEMANAS || 24);
+const log = (...a) => console.log(...a);
+
+async function main() {
+    const config = JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+    const ucs = config.unidadesCurriculares;
+    if (ucs.some(u => /PREENCHER/i.test(u.nome) || u.opcoes.some(o => /PREENCHER/i.test(o)))) {
+        throw new Error('config.json ainda tem campos "PREENCHER".');
+    }
+
+    const browser = await chromium.launch({ headless: HEADLESS });
+    const context = fs.existsSync('auth.json')
+        ? await browser.newContext({ storageState: 'auth.json' })
+        : await browser.newContext();
+    const page = await context.newPage();
+
+    try {
+        await navegarComRetries(page, `${BASE_URL}/nonio/`, () => {});
+        if (page.url().toLowerCase().includes('login')) {
+            await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
+            await context.storageState({ path: 'auth.json' });
+        }
+        await irParaListaDeInscricoes(page);
+
+        const inscritas = new Map();
+        const dados = [];
+        for (const uc of ucs) {
+            await garantirNaListaDeInscricoes(page, () => {});
+            if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) {
+                throw new Error(`Não encontrei a UC "${uc.nome}" na lista.`);
+            }
+            await page.waitForLoadState('domcontentloaded');
+            const eventos = await obterEventos(page, SEMANAS);
+            const nome = normalizar(uc.nome);
+            for (const e of eventos) {
+                if (e.inscrita) inscritas.set(`${e.id}|${e.inicioStr}`, e);
+            }
+            const opcoes = uc.opcoes.map(codigo => ({
+                codigo,
+                eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase())
+            }));
+            dados.push({ uc, nome, opcoes });
+        }
+
+        const inscritasLista = [...inscritas.values()];
+        let problemas = 0;
+
+        log(`\nHorários lidos para as próximas ${SEMANAS} semanas. Aulas já inscritas noutras UCs: ${new Set(inscritasLista.map(e => e.titulo.split('(')[0])).size} turma(s).\n`);
+
+        for (const d of dados) {
+            log(`■ ${d.uc.nome}`);
+            d.opcoes.forEach((o, idx) => {
+                const rotulo = `  ${idx === 0 ? '1.ª' : `${idx + 1}.ª`} opção ${o.codigo}`;
+                if (o.eventos.length === 0) {
+                    log(`${rotulo}: SEM AULAS no feed (turma inexistente ou fora do período lido) ⚠`);
+                    if (idx === 0) problemas++;
+                    return;
+                }
+                const tipo = tipoTurma(o.codigo);
+                const contraInscritas = inscritasLista.filter(e => e.uc !== d.nome || tipoTurma(e.turma) !== tipo);
+                const lista = [];
+                for (const c of conflitos(o.eventos, contraInscritas)) {
+                    lista.push(`com ${c.nomeB.trim()} (já inscrito) ${c.dia} ${c.horaB}, ${c.vezes}x desde ${c.primeira}`);
+                }
+                for (const outro of dados) {
+                    if (outro === d) continue;
+                    const primeira = outro.opcoes[0];
+                    for (const c of conflitos(o.eventos, primeira.eventos)) {
+                        lista.push(`com ${outro.uc.nome} ${primeira.codigo} ${c.dia} ${c.horaB}, ${c.vezes}x desde ${c.primeira}`);
+                    }
+                }
+                if (lista.length === 0) {
+                    log(`${rotulo} [${resumoSlots(o.eventos)}]: sem sobreposições ✓`);
+                } else {
+                    log(`${rotulo} [${resumoSlots(o.eventos)}]: SOBREPÕE-SE ⚠`);
+                    lista.forEach(l => log(`      - ${l}`));
+                    if (idx === 0) problemas++;
+                }
+            });
+        }
+
+        log(problemas === 0
+            ? '\nResultado: as 1.ªs opções não se sobrepõem entre si nem às aulas já inscritas. ✓'
+            : `\nResultado: ${problemas} UC(s) com 1.ª opção com problema (sobreposição ou sem aulas). Ajusta o config.json.`);
+        log('Nota: as opções seguintes só são comparadas com as 1.ªs opções das outras UCs e com as inscrições atuais.');
+    } finally {
+        await browser.close();
+    }
+}
+
+main().catch(err => { console.error('Erro:', err.message); process.exit(1); });

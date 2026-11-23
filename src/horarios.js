@@ -1,0 +1,113 @@
+/**
+ * Leitura de horários e deteção de sobreposições (só leitura, não altera nada).
+ *
+ * Dados reais (confirmado em 23/11/2026): a página de cada UC pede ao servidor
+ *   inscrever.do?method=actualizaDados&start=<ms>&end=<ms>
+ * e recebe um JSON com TODAS as aulas das turmas dessa UC, mais as aulas das
+ * turmas em que o aluno JÁ está inscrito noutras UCs (className
+ * "classeHorario2"). O "Ver Horário" da página só mostra/esconde esses eventos
+ * no browser — não grava nada no servidor.
+ */
+
+const DIAS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const ORDEM_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, 'sáb': 6, dom: 7 };
+
+function normalizar(texto) {
+    return (texto || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function minutos(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(str || '');
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 60000 : NaN;
+}
+
+function tipoTurma(codigo) {
+    return (codigo || '').replace(/\d+$/, '').toUpperCase();
+}
+
+/** Converte um evento do feed num objeto simples. */
+function interpretarEvento(e) {
+    const turma = (/Turma:\s*<\/b>\s*([^<\s]+)/i.exec(e.text || '') || [])[1] || null;
+    return {
+        id: String(e.id),
+        turma,
+        uc: normalizar((e.description || '').replace(/\s*\(\d+\)\s*$/, '')),
+        titulo: e.title || '',
+        inicioStr: e.start,
+        fimStr: e.end,
+        inicio: minutos(e.start),
+        fim: minutos(e.end),
+        inscrita: /classeHorario2/.test(e.className || '')
+    };
+}
+
+/**
+ * Corre dentro da página de uma UC e pede o feed de `semanas` semanas a
+ * partir da semana atual (em blocos de 6, como faz a vista "Mês").
+ */
+async function obterEventos(page, semanas = 24) {
+    const brutos = await page.evaluate(async (semanas) => {
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+        const segunda = new Date(hoje);
+        segunda.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7));
+        const todos = [];
+        const BLOCO = 6;
+        for (let w = 0; w < semanas; w += BLOCO) {
+            const ini = new Date(segunda);
+            ini.setDate(segunda.getDate() + 7 * w);
+            const fim = new Date(segunda);
+            fim.setDate(segunda.getDate() + 7 * Math.min(w + BLOCO, semanas));
+            const url = 'inscrever.do?method=actualizaDados&start=' + ini.getTime() + '&end=' + fim.getTime();
+            const resp = await fetch(url, { credentials: 'same-origin' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status + ' no feed de horários');
+            const dados = await resp.json();
+            if (Array.isArray(dados)) todos.push(...dados);
+        }
+        return todos;
+    }, semanas);
+
+    const vistos = new Set();
+    const eventos = [];
+    for (const b of brutos) {
+        const chave = `${b.id}|${b.start}`;
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        const e = interpretarEvento(b);
+        if (!Number.isNaN(e.inicio) && !Number.isNaN(e.fim)) eventos.push(e);
+    }
+    return eventos;
+}
+
+/** Sobreposições entre dois conjuntos de eventos, agrupadas por dia da semana/hora. */
+function conflitos(A, B) {
+    const grupos = new Map();
+    for (const a of A) {
+        for (const b of B) {
+            if (!(a.inicio < b.fim && b.inicio < a.fim)) continue;
+            const dia = DIAS_PT[new Date(a.inicio * 60000).getUTCDay()];
+            const horaA = `${a.inicioStr.slice(11, 16)}–${a.fimStr.slice(11, 16)}`;
+            const horaB = `${b.inicioStr.slice(11, 16)}–${b.fimStr.slice(11, 16)}`;
+            const nomeB = b.titulo.split('(')[0];
+            const chave = `${dia}|${horaA}|${nomeB}|${horaB}`;
+            const data = a.inicioStr.slice(0, 10);
+            if (!grupos.has(chave)) grupos.set(chave, { dia, horaA, nomeB, horaB, vezes: 0, primeira: data });
+            const g = grupos.get(chave);
+            g.vezes++;
+            if (data < g.primeira) g.primeira = data;
+        }
+    }
+    return [...grupos.values()].sort((x, y) => ORDEM_DIA[x.dia] - ORDEM_DIA[y.dia] || x.horaA.localeCompare(y.horaA));
+}
+
+/** "seg 09:00–11:00, qua 09:00–11:00" */
+function resumoSlots(eventos) {
+    const slots = new Set();
+    for (const e of eventos) {
+        const dia = DIAS_PT[new Date(e.inicio * 60000).getUTCDay()];
+        slots.add(`${dia} ${e.inicioStr.slice(11, 16)}–${e.fimStr.slice(11, 16)}`);
+    }
+    return [...slots].sort((a, b) => ORDEM_DIA[a.split(' ')[0]] - ORDEM_DIA[b.split(' ')[0]] || a.localeCompare(b)).join(', ');
+}
+
+module.exports = { normalizar, tipoTurma, interpretarEvento, obterEventos, conflitos, resumoSlots };

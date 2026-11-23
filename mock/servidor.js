@@ -1,0 +1,373 @@
+/**
+ * MOCK do InforEstudante — um servidor HTTP local a fingir de site real, para
+ * testar `login.js` / `nucleo.js` / `inscrever.js` TAL COMO ESTÃO, sem
+ * qualquer alteração de lógica (só o domínio é parametrizável, via
+ * MOCK_BASE_URL — em produção nunca é definido, por isso o comportamento
+ * real fica sempre intacto).
+ *
+ * Reproduz de propósito os casos especiais já descobertos hoje:
+ *   1. Tabela-contentor aninhada à volta de cada tabela de turmas (o motivo
+ *      original das "16 linhas em vez de 9").
+ *   2. "Tecnologias da Informática e Computadores" com DUAS tabelas
+ *      independentes (Práticas e Laboratórios + Teórico-Práticas).
+ *   3. Nota de rodapé colada ao código, sem espaço: <sup><b>1)</b></sup>.
+ *   4. Uma turma sem vagas (checkbox "Inscrever" desativada).
+ *   5. Códigos que são prefixo uns dos outros na mesma tabela (TP10/TP11 ao
+ *      lado de TP1), para testar a proteção contra colisões num DOM real.
+ *   6. Abertura ATRASADA (a coluna "Inscrever" só aparece passados alguns
+ *      segundos), para testar o mecanismo de rondas em vez de assumir que
+ *      abre logo no primeiro pedido.
+ *
+ * Uso:
+ *   node mock/servidor.js
+ *   (por omissão, porta 4000 — muda com MOCK_PORT se precisares)
+ *
+ * Depois, noutro terminal, corre o bot real apontado para aqui:
+ *   MOCK_BASE_URL=http://localhost:4000 HEADLESS=false DRY_RUN=false \
+ *     TIMEOUT_ESPERA_MS=60000 INFORESTUDANTE_USER=qualquer \
+ *     INFORESTUDANTE_PASS=qualquer node src/inscrever.js
+ *
+ * (Podes por o mesmo num ficheiro `.env.mock` e usar `dotenv -e .env.mock --`
+ * se preferires não escrever tudo na linha de comandos.)
+ */
+const http = require('http');
+const querystring = require('querystring');
+
+const PORTA = process.env.MOCK_PORT || 4000;
+const ATRASO_ABERTURA_MS = process.env.MOCK_DELAY_MS ? Number(process.env.MOCK_DELAY_MS) : 8000;
+
+// ---------------------------------------------------------------------------
+// Estado em memória (reinicia sempre que o servidor reinicia)
+// ---------------------------------------------------------------------------
+const estado = {
+    aberto: false,
+    turmasAtribuidas: process.env.MOCK_INSCRITAS ? JSON.parse(process.env.MOCK_INSCRITAS) : {}, // slug -> código de turma
+    ucAtual: null
+};
+
+setTimeout(() => {
+    estado.aberto = true;
+    console.log(`[mock] Inscrições "abriram" — a coluna "Inscrever" já aparece.`);
+}, ATRASO_ABERTURA_MS);
+
+console.log(`[mock] A abrir daqui a ${(ATRASO_ABERTURA_MS / 1000).toFixed(1)}s — usa isto para testar o mecanismo de rondas.`);
+
+// ---------------------------------------------------------------------------
+// Dados das UCs (nomes/códigos iguais ao config.json real, mais "vizinhas"
+// de propósito para testar colisões de prefixo com um DOM real)
+// ---------------------------------------------------------------------------
+const UCS = [
+    {
+        slug: 'am1',
+        nome: 'Análise Matemática I',
+        tabelas: [
+            { tipo: 'TP', turmas: [
+                { codigo: 'TP1', prof: 'Prof. Alves', horario: 'Seg 09h-11h' },
+                { codigo: 'TP2', prof: 'Prof. Alves', horario: 'Seg 11h-13h' },
+                { codigo: 'TP3', prof: 'Prof. Costa', horario: 'Ter 09h-11h' }
+            ] }
+        ]
+    },
+    {
+        slug: 'ed',
+        nome: 'Estruturas Discretas',
+        tabelas: [
+            { tipo: 'TP', turmas: [
+                { codigo: 'TP1', prof: 'Prof. Ribeiro', horario: 'Qua 09h-11h' },
+                { codigo: 'TP2', prof: 'Prof. Ribeiro', horario: 'Qua 11h-13h', disabled: true },
+                { codigo: 'TP3', prof: 'Prof. Sousa', horario: 'Qui 09h-11h' }
+            ] }
+        ]
+    },
+    {
+        slug: 'iprp',
+        nome: 'Introdução à Programação e Resolução de Problemas',
+        tabelas: [
+            { tipo: 'TP', turmas: [
+                { codigo: 'TP1', prof: 'Prof. Martins', horario: 'Seg 14h-16h' },
+                { codigo: 'TP2', prof: 'Prof. Martins', horario: 'Seg 16h-18h' },
+                // Vizinhas de propósito: testam que "TP1" nunca é confundido
+                // com "TP10"/"TP11" num DOM real (não só num teste de regex).
+                { codigo: 'TP10', prof: 'Prof. Nunes', horario: 'Ter 14h-16h' },
+                { codigo: 'TP11', prof: 'Prof. Nunes', horario: 'Ter 16h-18h' }
+            ] }
+        ]
+    },
+    {
+        slug: 'tic',
+        nome: 'Tecnologias da Informática e Computadores',
+        // CASO ESPECIAL: duas tabelas independentes na mesma página.
+        tabelas: [
+            { tipo: 'PL', turmas: [
+                // "PL1" tem nota de rodapé colada -> célula real fica "PL11)".
+                { codigo: 'PL1', prof: 'Prof. Dias', horario: 'Qua 14h-16h', notaRodape: true },
+                { codigo: 'PL9', prof: 'Prof. Dias', horario: 'Qua 16h-18h' },
+                { codigo: 'PL10', prof: 'Prof. Fonseca', horario: 'Qui 14h-16h' },
+                { codigo: 'PL11', prof: 'Prof. Fonseca', horario: 'Qui 16h-18h', disabled: true }
+            ] },
+            { tipo: 'TP', turmas: [
+                { codigo: 'TP1', prof: 'Prof. Lima', horario: 'Sex 09h-11h' },
+                { codigo: 'TP2', prof: 'Prof. Lima', horario: 'Sex 11h-13h' }
+            ] }
+        ]
+    },
+    {
+        slug: 'alga',
+        nome: 'Álgebra Linear e Geometria Analítica',
+        tabelas: [
+            { tipo: 'TP', turmas: [
+                { codigo: 'TP1', prof: 'Prof. Pinto', horario: 'Seg 08h-10h' },
+                { codigo: 'TP2', prof: 'Prof. Pinto', horario: 'Seg 10h-12h' },
+                { codigo: 'TP3', prof: 'Prof. Rocha', horario: 'Ter 08h-10h' }
+            ] }
+        ]
+    }
+];
+
+// ---------------------------------------------------------------------------
+// HTML
+// ---------------------------------------------------------------------------
+const ESTILO = `
+<style>
+  body { font-family: Arial, sans-serif; margin: 2em; }
+  table { border-collapse: collapse; margin: 1em 0; }
+  table.turmas td, table.turmas th { border: 1px solid #999; padding: 6px 10px; }
+  .contentCenter { text-align: center; }
+  button, .botao { padding: 8px 16px; margin-right: 8px; font-size: 1em; }
+</style>`;
+
+function pagina(titulo, corpo) {
+    return `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}</body></html>`;
+}
+
+function paginaLogin() {
+    return pagina('Login', `
+        <h1>InforEstudante (mock)</h1>
+        <form method="POST" action="/nonio/security/login.do">
+            <label>Utilizador <input type="text" name="utilizador" aria-label="Utilizador"></label><br><br>
+            <label>Palavra-chave <input type="password" name="password" aria-label="Palavra-chave"></label><br><br>
+            <button type="submit">Entrar</button>
+        </form>
+    `);
+}
+
+function paginaHome() {
+    return pagina('Página inicial', `
+        <h1>Página inicial (mock)</h1>
+        <p><a href="/nonio/inscricoes-turmas.do">Inscrições em Turmas</a></p>
+    `);
+}
+
+function paginaInscricoesTurmas() {
+    return pagina('Inscrições em Turmas', `
+        <h1>Inscrições em Turmas (mock)</h1>
+        <p><a href="/nonio/lista.do">Selecionar</a></p>
+    `);
+}
+
+function paginaLista() {
+    const linhas = UCS.map(uc => `
+        <tr>
+            <td>${uc.nome}</td>
+            <td>${estado.turmasAtribuidas[uc.slug] || '-'}</td>
+            <td><a href="/nonio/uc.do?id=${uc.slug}">Inscrições</a></td>
+        </tr>
+    `).join('');
+    return pagina('Lista de UCs', `
+        <h1>Inscrições — Unidades Curriculares (mock)</h1>
+        <table class="turmas">
+            <tr><th>Nome</th><th>Turmas</th><th>Inscrições</th></tr>
+            ${linhas}
+        </table>
+    `);
+}
+
+function linhaTurma(codigo, prof, horario, disabled, notaRodape, aberto, jaAtribuida, tipo) {
+    const nota = notaRodape ? '<sup><b>1)</b></sup>' : '';
+    // Como no HTML real: com vagas -> checkbox name="inscrever"; sem vagas ->
+    // <span class="remember">Sem vagas</span> (não há checkbox nenhuma).
+    const colunaInscrever = aberto
+        ? (disabled
+            ? `<td><span class="remember">Sem vagas</span></td>`
+            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${codigo}" ${jaAtribuida === codigo ? 'checked' : ''}></td>`)
+        : '';
+    return `
+        <tr>
+            <td class="contentCenter" style="width: 10%">${codigo}${nota}</td>
+            <td>${prof} — ${horario}</td>
+            <td><input type="checkbox" class="verHorario"></td>
+            ${colunaInscrever}
+        </tr>`;
+}
+
+function tabelaTurmas(tabela, aberto, jaAtribuida) {
+    const linhas = tabela.turmas.map(t =>
+        linhaTurma(t.codigo, t.prof, t.horario, t.disabled, t.notaRodape, aberto, jaAtribuida, tabela.tipo)
+    ).join('');
+    const colunaInscreverHeader = aberto ? '<th>Inscrever</th>' : '';
+    // Tabela-contentor aninhada de propósito: uma "tr" de layout à volta da
+    // tabela real de turmas — é isto que faz uma varredura "todas as tr da
+    // página" contar linhas a mais, se não se filtrar bem.
+    return `
+        <p><strong>${tabela.tipo === 'PL' ? 'Práticas e Laboratórios' : 'Teórico-Práticas'}</strong></p>
+        <table class="layout"><tr><td><table class="layout"><tr><td><table class="layout"><tr><td>
+            <table class="turmas">
+                <tr><th>Turma</th><th>Docente / Horário</th><th>Ver Horário</th>${colunaInscreverHeader}</tr>
+                ${linhas}
+            </table>
+        </td></tr></table></td></tr></table></td></tr></table>`;
+}
+
+function paginaUC(uc) {
+    const aberto = estado.aberto;
+    const jaAtribuida = estado.turmasAtribuidas[uc.slug];
+    const tabelas = uc.tabelas.map(t => tabelaTurmas(t, aberto, jaAtribuida)).join('');
+    const notaRodapeExiste = uc.tabelas.some(t => t.turmas.some(x => x.notaRodape));
+    return pagina(uc.nome, `
+        <h1>${uc.nome} (mock)</h1>
+        ${!aberto ? '<p><em>As inscrições ainda não abriram — só a coluna "Ver Horário" está disponível.</em></p>' : ''}
+        <form method="POST" action="/nonio/gravar.do?id=${uc.slug}">
+            ${tabelas}
+            <script>
+                // Mimetiza o comportamento real descrito: marcar uma turma
+                // desmarca qualquer outra já marcada, MAS só dentro da MESMA
+                // tabela — selecionar em Práticas e Laboratórios não deve
+                // mexer em Teórico-Práticas, e vice-versa.
+                document.querySelectorAll('input[name="inscrever"]').forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        if (cb.checked) {
+                            cb.closest('table').querySelectorAll('input[name="inscrever"]').forEach(outro => {
+                                if (outro !== cb) outro.checked = false;
+                            });
+                        }
+                    });
+                });
+            </script>
+            <input type="submit" value="Gravar" id="botaoGravar" class="button">
+        </form>
+        <p><a href="/nonio/lista.do">Voltar</a></p>
+        ${notaRodapeExiste ? '<p><sup><b>1)</b></sup> Aulas em regime pós-laboral.</p>' : ''}
+    `);
+}
+
+
+// Feed de eventos do calendário (como o real: inscrever.do?method=actualizaDados
+// &start=ms&end=ms). Aulas semanais a partir de 2026-11-23; a coluna "horario"
+// das UCs tem o formato "Seg 09h-11h".
+const DIAS = { Seg: 0, Ter: 1, Qua: 2, Qui: 3, Sex: 4 };
+function eventosDoMock(startMs, endMs) {
+    const out = [];
+    const pad = n => String(n).padStart(2, '0');
+    const primeiro = Date.UTC(2026, 10, 23);          // segunda 23/11/2026
+    const ultimo = Date.UTC(2027, 0, 31);
+    const uc = UCS.find(u => u.slug === estado.ucAtual);
+    const alvos = [];
+    if (uc) uc.tabelas.forEach(t => t.turmas.forEach(x => alvos.push({ uc, codigo: x.codigo, horario: x.horario, enrolled: false })));
+    UCS.forEach(o => {
+        if (uc && o.slug === uc.slug) return;
+        const cod = estado.turmasAtribuidas[o.slug];
+        if (!cod) return;
+        o.tabelas.forEach(t => t.turmas.forEach(x => { if (x.codigo === cod) alvos.push({ uc: o, codigo: x.codigo, horario: x.horario, enrolled: true }); }));
+    });
+    for (let dia = Math.max(startMs, primeiro); dia < Math.min(endMs, ultimo); dia += 86400000) {
+        const d = new Date(dia);
+        const dow = (d.getUTCDay() + 6) % 7;            // 0 = segunda
+        for (const a of alvos) {
+            const m = /^(\w{3}) (\d{2})h-(\d{2})h$/.exec(a.horario);
+            if (!m || DIAS[m[1]] !== dow) continue;
+            const data = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+            const e = {
+                id: `${a.uc.slug}-${a.codigo}`, title: `${a.uc.slug.toUpperCase()}${a.codigo}(DEI - C1.1)`,
+                allDay: false, start: `${data} ${m[2]}:00`, end: `${data} ${m[3]}:00`,
+                description: `${a.uc.nome} (0100${a.uc.slug.length})`,
+                text: `<b>Turma:</b> ${a.codigo}<br/><b>Hora:</b> ${m[2]}h00`
+            };
+            if (a.enrolled) e.className = 'classeHorario2';
+            out.push(e);
+        }
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------------------
+// Servidor
+// ---------------------------------------------------------------------------
+function lerCorpo(req) {
+    return new Promise((resolve) => {
+        let dados = '';
+        req.on('data', chunk => { dados += chunk; });
+        req.on('end', () => resolve(querystring.parse(dados)));
+    });
+}
+
+function temSessao(req) {
+    return (req.headers.cookie || '').includes('mockSessao=1');
+}
+
+const servidor = http.createServer(async (req, res) => {
+    const { pathname, searchParams: query } = new URL(req.url, `http://localhost:${PORTA}`);
+    const enviar = (html, status = 200, extraHeaders = {}) => {
+        res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...extraHeaders });
+        res.end(html);
+    };
+    const redirecionar = (destino) => {
+        res.writeHead(302, { Location: destino });
+        res.end();
+    };
+
+    console.log(`[mock] ${req.method} ${pathname}`);
+
+    if (pathname === '/nonio/security/login.do' && req.method === 'GET') {
+        return enviar(paginaLogin());
+    }
+
+    if (pathname === '/nonio/security/login.do' && req.method === 'POST') {
+        await lerCorpo(req); // não validamos credenciais, é só um mock
+        res.writeHead(302, { Location: '/nonio/', 'Set-Cookie': 'mockSessao=1; Path=/' });
+        return res.end();
+    }
+
+    if (pathname === '/nonio/' && req.method === 'GET') {
+        if (!temSessao(req)) return redirecionar('/nonio/security/login.do');
+        return enviar(paginaHome());
+    }
+
+    if (pathname === '/nonio/inscricoes-turmas.do' && req.method === 'GET') {
+        return enviar(paginaInscricoesTurmas());
+    }
+
+    if (pathname === '/nonio/lista.do' && req.method === 'GET') {
+        return enviar(paginaLista());
+    }
+
+    if (pathname === '/nonio/uc.do' && req.method === 'GET') {
+        const uc = UCS.find(u => u.slug === query.get('id'));
+        if (!uc) return enviar('UC não encontrada no mock.', 404);
+        estado.ucAtual = uc.slug;
+        return enviar(paginaUC(uc));
+    }
+
+    if (pathname === '/nonio/inscrever.do' && query.get('method') === 'actualizaDados') {
+        res.writeHead(200, { 'Content-Type': 'application/json;charset=UTF-8' });
+        return res.end(JSON.stringify(eventosDoMock(Number(query.get('start')), Number(query.get('end')))));
+    }
+
+    if (pathname === '/nonio/gravar.do' && req.method === 'POST') {
+        const slug = query.get('id');
+        const body = await lerCorpo(req);
+        if (body.inscrever) {
+            estado.turmasAtribuidas[slug] = body.inscrever;
+            console.log(`[mock] "${slug}" gravou a turma "${body.inscrever}".`);
+        } else {
+            console.log(`[mock] AVISO: "Gravar" chamado para "${slug}" sem nenhuma turma marcada.`);
+        }
+        return redirecionar('/nonio/lista.do');
+    }
+
+    enviar('Não encontrado (mock).', 404);
+});
+
+servidor.listen(PORTA, () => {
+    console.log(`[mock] A correr em http://localhost:${PORTA}`);
+    console.log(`[mock] Aponta o bot com: MOCK_BASE_URL=http://localhost:${PORTA}`);
+});

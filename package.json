@@ -1,0 +1,31 @@
+{
+  "name": "inforestudante-bot",
+  "version": "2.0.0",
+  "description": "Bot que se inscreve automaticamente em turmas no InforEstudante (UC) à hora de abertura das inscrições",
+  "main": "src/agendar.js",
+  "scripts": {
+    "login-manual": "node src/login.js",
+    "listar": "node src/listarTurmas.js",
+    "inscrever-agora": "node src/inscrever.js",
+    "agendar": "node src/agendar.js",
+    "exportar": "node src/exportarPagina.js",
+    "verificar": "node src/verificar.js",
+    "mock": "node mock/servidor.js",
+    "ensaio": "node src/testarFluxoSemelhante.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.63.0",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "inforestudante",
+    "playwright",
+    "automação",
+    "uc"
+  ],
+  "private": true
+}

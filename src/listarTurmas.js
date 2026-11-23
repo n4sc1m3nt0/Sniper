@@ -1,0 +1,43 @@
+require('dotenv').config();
+const { chromium } = require('playwright');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+
+const HEADLESS = process.env.HEADLESS === 'true';
+
+(async () => {
+    const browser = await chromium.launch({ headless: HEADLESS });
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    console.log('A fazer login automático (via .env)...');
+    await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
+    console.log('Login conseguido.');
+
+    await context.storageState({ path: 'auth.json' });
+    console.log('Sessão guardada em auth.json.');
+
+    await irParaListaDeInscricoes(page);
+    await page.waitForLoadState('domcontentloaded');
+
+    console.log('Na lista de UCs. A procurar todos os links "Inscrições"...');
+
+    const linhas = await page.locator('a', { hasText: 'Inscrições' }).evaluateAll(elements =>
+        elements.map((el, i) => ({
+            indice: i,
+            texto: el.closest('tr') ? el.closest('tr').innerText.replace(/\s+/g, ' ').trim() : el.innerText
+        }))
+    );
+
+    console.log(`Encontrei ${linhas.length} link(s) "Inscrições":`);
+    for (const linha of linhas) {
+        console.log(`  [${linha.indice}] ${linha.texto}`);
+    }
+
+    console.log('');
+    console.log('A página vai ficar aberta e em pausa.');
+    console.log('Clica na UC que queres testar (link "Inscrições" correspondente) e vê');
+    console.log('no Inspector o que acontece a seguir (seleção de turma, botão de confirmar).');
+
+    await page.pause();
+    await browser.close();
+})();
