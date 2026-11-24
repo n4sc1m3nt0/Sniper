@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=20 file=INFORESTUDANTE_BOT_PROJECT_STATUS-20.md app_sha256_12=3e7e6980ac6d changelog_sha256_12=822eb9129746 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=21 file=INFORESTUDANTE_BOT_PROJECT_STATUS-21.md app_sha256_12=785af705d851 changelog_sha256_12=9619e89961b5 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 21 — C2.3: comparação estrutural com fixtures (v2.0.21)
+
+- `npm run deriva` compara o estado e a estrutura das tabelas de turmas com a fixture anonimizada correspondente: cabeçalhos, linhas, células, controlos de inscrição e avisos de vaga.
+- A análise da fixture é local e bloqueia pedidos externos; a página atual só é consultada em leitura, sem submeter formulários nem guardar HTML. Divergências são resumidas sem imprimir a página.
+- Testes locais em Chromium confirmam tolerância a espaçamento e deteção de coluna acrescentada. Não executei `npm run deriva` contra a conta real.
 
 ## Round 20 — C2.2: verificação completa num comando (v2.0.20)
 

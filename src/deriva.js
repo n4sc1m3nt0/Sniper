@@ -17,12 +17,30 @@ function referenciaFixture(nome) {
     return { ficheiro, estado: numero <= 5 ? 'inscricoes_abertas' : 'desconhecido' };
 }
 
+async function assinaturaEstrutural(page) {
+    return page.evaluate(() => Array.from(document.querySelectorAll('table.displaytable'), tabela => {
+        const normalizarTexto = valor => (valor || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+        const linhas = Array.from(tabela.querySelectorAll(':scope > tbody > tr'));
+        const cabecalho = Array.from(tabela.querySelectorAll(':scope > thead th'), th => normalizarTexto(th.innerText));
+        const celulas = linhas.map(linha => linha.querySelectorAll(':scope > td').length);
+        return {
+            cabecalho,
+            linhas: linhas.length,
+            celulas: Math.max(0, ...celulas),
+            controlosInscricao: tabela.querySelectorAll('input[name="inscrever"]').length,
+            avisosVaga: tabela.querySelectorAll('.remember').length
+        };
+    }));
+}
+
 async function main() {
     const config = lerConfig('./config.json');
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     try {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
         const pagina = await contexto.newPage();
+        const paginaReferencia = await contexto.newPage();
+        await paginaReferencia.route('**/*', rota => rota.abort());
         const base = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
         await navegarComRetries(pagina, `${base}/nonio/`, () => {});
         if (pagina.url().toLowerCase().includes('login')) {
@@ -37,10 +55,15 @@ async function main() {
                 falhas++;
                 continue;
             }
+            await paginaReferencia.setContent(fs.readFileSync(path.join(PASTA_FIXTURAS, referencia.ficheiro), 'utf8'));
+            const estruturaEsperada = await assinaturaEstrutural(paginaReferencia);
             const encontrada = await entrarNaPaginaDaUC(pagina, uc, () => {});
             const estado = encontrada ? await classificarEstadoPagina(pagina) : 'UC_nao_encontrada';
-            const ok = estado === referencia.estado;
-            console.log(`[${ok ? 'OK' : 'DERIVA'}] ${uc.nome}: ${referencia.estado} → ${estado} (${referencia.ficheiro})`);
+            const estruturaAtual = encontrada ? await assinaturaEstrutural(pagina) : null;
+            const estadoOk = estado === referencia.estado;
+            const estruturaOk = JSON.stringify(estruturaAtual) === JSON.stringify(estruturaEsperada);
+            const ok = estadoOk && estruturaOk;
+            console.log(`[${ok ? 'OK' : 'DERIVA'}] ${uc.nome}: estado ${referencia.estado} → ${estado}; estrutura ${estruturaOk ? 'igual' : 'diferente'} (${referencia.ficheiro})`);
             if (!ok) falhas++;
             await navegarComRetries(pagina, `${base}/nonio/`, () => {});
             await irParaListaDeInscricoes(pagina);
@@ -55,4 +78,4 @@ if (require.main === module) {
     main().then(codigo => { process.exitCode = codigo; }).catch(err => { console.error(`Erro na deriva: ${err.message}`); process.exitCode = 1; });
 }
 
-module.exports = { referenciaFixture, main };
+module.exports = { referenciaFixture, assinaturaEstrutural, main };
