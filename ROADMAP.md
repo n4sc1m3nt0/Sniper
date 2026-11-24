@@ -43,7 +43,7 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na lista, coluna «Data Início Inscrições»).
 
 - **C1.1** Máquina de estados por UC, persistida: pendente → selecionada → gravada → confirmada | incerta | falhada. Uma UC «incerta» nunca regrava sem reconciliar. M. **Feita na ronda 10** (`src/maquinaEstados.js`, `registarFase`, `reconciliarIncerta`; `gravada` escrita antes do clique; parcial e contador das 3 gravações em `estado.json`). D20 a D22 confirmadas pelo dono (ronda 11).
-- **C1.2** Reconciliação com o servidor antes de qualquer gravação: ler a lista e, se já está na turma alvo, dar a UC por concluída (em vez de depender só do `estado.json`). M. **Parte feita no C1.1**: a reconciliação depois de uma UC «incerta» ou parcial. Falta a leitura da lista antes da PRIMEIRA gravação de cada UC.
+- **C1.2** Reconciliação com o servidor antes de qualquer gravação: ler a lista e, se já está na turma alvo, dar a UC por concluída (em vez de depender só do `estado.json`). M. **Feita na ronda 12**: leitura antes da primeira gravação; turmas alvo já inscritas são confirmadas sem nova gravação; lista ilegível ou turma já inscrita fora das opções falha fechado.
 - **C1.3** Evidência por gravação: screenshot, HTML e resposta HTTP (estado, URL final, mensagens) antes e depois de cada «Gravar», sempre ativa em modo real. M.
 - **C1.4** Classificação das mensagens reais de erro (vaga esgotada → próxima opção já; sessão; conflito; indisponibilidade). Depende de C0.2 e C1.3. M.
 - **C1.5** Go/no-go automático a T-60, T-10 e T-2 minutos: preflight + `verificar` + deriva, com push em semáforo. M.

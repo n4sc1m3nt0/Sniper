@@ -57,11 +57,11 @@ async function browserDisponivel() {
 // Uma porta só para o ficheiro: o login.js lê MOCK_BASE_URL uma única vez, ao ser carregado.
 const PORTA = 4700 + Math.floor(Math.random() * 250);
 
-async function correrContraMock(passos, cenarios = '') {
+async function correrContraMock(passos, cenarios = '', inscritas = {}) {
     if (!Array.isArray(passos)) passos = [passos];
     const porta = PORTA;
     const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_CENARIOS: cenarios },
+        env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_CENARIOS: cenarios, MOCK_INSCRITAS: JSON.stringify(inscritas) },
     });
     let saida = '';
     mock.stdout.on('data', d => { saida += d; });
@@ -148,6 +148,27 @@ test('mock: sem nenhuma turma disponível em nenhum tipo, não grava nada', { ti
     assert.equal(r.gravacoes, 0, 'gravou sem ter nada para gravar');
     assert.equal(r.resultado.sucesso, false);
     assert.match(r.resultado.motivo, /PL/);
+});
+
+test('C1.2: antes da primeira gravação, a lista já mostra uma opção alvo e a UC fica concluída sem gravar', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, '', { tic: 'TP1' });
+    assert.equal(r.gravacoes, 0, 'gravou apesar de a lista já mostrar uma turma alvo');
+    assert.equal(r.resultado.sucesso, true);
+    assert.equal(r.resultado.fase, 'confirmada');
+    assert.equal(r.resultado.reconciliada, true);
+    assert.match(r.lista, /TP1/);
+});
+
+test('C1.2: perfis já preenchidos com as turmas alvo são concluídos sem gravar', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] }, '', { tic: ['PL10', 'TP1'] });
+    assert.equal(r.gravacoes, 0, 'gravou apesar de a lista já mostrar as duas turmas alvo');
+    assert.equal(r.resultado.sucesso, true);
+    assert.equal(r.resultado.fase, 'confirmada');
+    assert.equal(r.resultado.reconciliada, true);
+    assert.match(r.lista, /PL10/);
+    assert.match(r.lista, /TP1/);
 });
 
 test('parcial: grava o tipo que tem vaga e diz o que falta, sem dar sucesso', { timeout: 120000 }, async (t) => {

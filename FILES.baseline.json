@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T12:26:28.751Z",
- "seal": "b04e9a20ca45b66b032d102e1625b94a8eef7ae27f4de4411dfad2a48cb653bb",
+ "created": "2026-11-24T14:38:35.435Z",
+ "seal": "6e76ac4a00d1107229b2881d7f42f8f3f3055c75b27c84ee4e3225914bad9014",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 14094,
-   "sha256": "fa8f61cbb46736732a6a19dc98c1adbdaf95e713ef56f165a5d47d680811a3f0"
+   "size": 14836,
+   "sha256": "c215f27a9d23b8ebf4f43fd2d0bced6835172758bac457a8c60e73a61acf73d8"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 3896,
-   "sha256": "ef3ca5de856479085069df9bf8f38dd387647d7f7816bb6ab6e994f528336a03"
+   "size": 3955,
+   "sha256": "142a40f61620e6b96cbb86d9934baa66ab06cc6e72cc1de3c8c0629a0fa9549d"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-12.md",
-   "size": 10505,
-   "sha256": "b11f7623095e740faed05f8d62b3501dbeda801e2a38564ca6cdfbd3fc89d800"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-13.md",
+   "size": 6962,
+   "sha256": "41fb6202b670a2cfd9e36ca98ceebe0d08872e17c4e481bd2362115a01f9bc82"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 16039,
-   "sha256": "9f71a430e2f05715a8c36c921cb88a94b34973fc2d7be24a14a561ba049e89a1"
+   "size": 16085,
+   "sha256": "d58b3c366cc05d4d80676db63ce38a8d1d11aa9e013fbb97337ec1dab8ce3e04"
   },
   {
    "path": "chicla.policy.json",
@@ -77,6 +77,11 @@
    "path": "docs/archive/status/status-archive-done-1-1.md",
    "size": 1296,
    "sha256": "d1d197d41a6efd2d74d717f9018dfed759f407d06d5513156aa0d4806955585b"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-2-2.md",
+   "size": 527,
+   "sha256": "238aae5609c56d632c97f0eff3fc001340e5abf99b1be58d3ea7a8c7218e7bb4"
   },
   {
    "path": "mock/servidor.js",
@@ -150,8 +155,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 41184,
-   "sha256": "568eb310c1ed2cd5ddd2d5aca9d7049a776f05b7f640ca8195f45f0e8effd464"
+   "size": 43769,
+   "sha256": "7e76e9ab015378f15e888251ecdd7aacd5376963b9c7ae7fe7a0302d8f6d9eb0"
   },
   {
    "path": "src/limpar.js",
@@ -425,8 +430,8 @@
   },
   {
    "path": "test/perfis.test.js",
-   "size": 16500,
-   "sha256": "9ac7ac59db315cbb101452917929f46171fbbfcd6d92f8b80837b373e1a60120"
+   "size": 17766,
+   "sha256": "dc6915727a2245cf86e728536559858600c545ce0c2712d366853a2641ead6b7"
   },
   {
    "path": "test/regressions.test.js",
@@ -450,8 +455,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 588,
-   "sha256": "1eef31c234d01a542ef5e485e2e0becac8b0f430e0e4bc0d49794b7f3db8105e"
+   "size": 460,
+   "sha256": "5700aa8e6b194255451c40695eafd6a3f0c2b1e0d892472296ed0f8f47c45455"
   }
  ]
 }

@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=12 file=INFORESTUDANTE_BOT_PROJECT_STATUS-12.md app_sha256_12=0bb21d4704d2 changelog_sha256_12=2b32d8c400ed (bump-round.mjs: app hash CHANGED, changelog hash recomputed; arrumação das notas da ronda 10: conflitos numa só função, perfis no config.example, teste de processarTodasSequencialmente) -->
+<!-- CHANGELOG_FINGERPRINT: seq=13 file=INFORESTUDANTE_BOT_PROJECT_STATUS-13.md app_sha256_12=91cc161d2157 changelog_sha256_12=5bbc25c01e60 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 12 — C1.2: reconciliação antes da primeira gravação (v2.0.12)
+
+- `src/inscrever.js`: antes da primeira gravação de uma UC, lê a coluna «Turmas» na lista. Se as opções alvo já estiverem inscritas, confirma a UC sem abrir outro formulário nem gravar. Para `perfis`, confirma quando todos os tipos alvo já estão presentes; se só alguns estiverem, conserva-os como parcial para a rota atual tratar os tipos em falta. Se não conseguir ler a lista ou encontrar turmas fora da configuração, não grava por segurança.
+- `test/perfis.test.js`: dois cenários novos no mock, opções e `perfis` já inscritos. Ambos foram vistos falhar antes do código e voltaram a falhar quando removi temporariamente a reconciliação.
+- `npm test`: 109 testes passam em Node 26 (macOS). Não corri nada no site real; nada foi gravado. Gate G-4 continua aberto.
 
 ## Round 11 — arrumação das notas da ronda 10 (v2.0.11)
 

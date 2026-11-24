@@ -220,6 +220,47 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     return null;
 }
 
+/** C1.2: antes da primeira gravação, confirma na lista se a UC já está nas turmas alvo. */
+async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
+    const anterior = ciclo.estado.ucs[uc.nome];
+    if (faseDe(anterior) !== 'pendente' || anterior?.parcial || anterior?.jaInscritas?.length) return null;
+    if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) return null;
+
+    await garantirNaListaDeInscricoes(page, log);
+    const naLista = await turmasNaLista(page, uc);
+    if (naLista === null) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: 'não consegui ler a lista de inscrições antes da primeira gravação; não gravo por segurança' };
+    }
+    const codigos = naLista.match(/[A-Z]+\d+/g) || [];
+    const grupos = uc.perfis ? perfisDaUC(uc) : [{ perfil: null, opcoes: uc.opcoes || [] }];
+    const encontrados = new Map();
+    for (const grupo of grupos) {
+        const codigo = codigos.find(c => grupo.opcoes.includes(c));
+        if (codigo) encontrados.set(grupo.perfil, codigo);
+    }
+    const alvo = [...encontrados.values()];
+    if (alvo.length === grupos.length) {
+        log(`  [${uc.nome}] Já inscrito na lista nas turmas alvo ${alvo.join(' e ')}; não vou gravar outra vez.`);
+        return { uc: uc.nome, turma: alvo.join(' e '), turmas: alvo, sucesso: true, fase: 'confirmada', reconciliada: true };
+    }
+
+    const permitidas = new Set(grupos.flatMap(g => g.opcoes));
+    const inesperadas = codigos.filter(c => !permitidas.has(c));
+    if (inesperadas.length) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `a lista já mostra turma(s) ${inesperadas.join(', ')} fora das opções configuradas; não gravo para não as substituir` };
+    }
+
+    if (uc.perfis && alvo.length > 0) {
+        const faltam = grupos.filter(g => !encontrados.has(g.perfil)).map(g => g.perfil);
+        // Guardamos o que a lista confirmou para a rota de perfis manter essas turmas.
+        registar(ciclo, uc.nome, 'pendente', { reconciliada: true, parcial: true, turmas: alvo, jaInscritas: alvo, faltam });
+    }
+    if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: 'não consegui reabrir a UC depois de ler a lista; não gravo por segurança' };
+    }
+    return null;
+}
+
 async function clicarConfirmar(page, log, antesDoClique = null) {
     const botaoGravar = page
         .locator('#botaoGravar')
@@ -323,6 +364,8 @@ async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamen
 async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemoria()) {
     const reconciliacao = await reconciliarIncerta(page, uc, log, ciclo);
     if (reconciliacao) return reconciliacao;
+    const primeiraTentativa = await reconciliarPrimeiraTentativa(page, uc, log, ciclo);
+    if (primeiraTentativa) return primeiraTentativa;
     if (uc.perfis) return executarInscricaoPorPerfis(page, uc, log, config, ciclo);
     log(`  [${uc.nome}] Coluna "Inscrever" detetada! A tentar inscrever...`);
     if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
