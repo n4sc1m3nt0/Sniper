@@ -287,6 +287,33 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
 const MAX_GRAVACOES_SEM_CONFIRMACAO = 3;
 
 /**
+ * Conflitos de horário das opções de reserva (a partir da 2.ª), comum às duas
+ * rotas de inscrição. Devolve `true` se a opção deve ser saltada: há conflito e
+ * `conflitosReserva` é «saltar», ou não foi possível ler o horário e a regra é
+ * «saltar» (por segurança). Com «avisar» só regista; com «ignorar» nem lê o horário.
+ */
+async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamento, log, obterEventosFn = obterEventos) {
+    if (indiceOpcao < 1 || comportamento === 'ignorar') return false;
+    try {
+        const avaliacao = avaliarOpcaoReserva(await obterEventosFn(page), uc.nome, codigoTurma, indiceOpcao, comportamento);
+        if (avaliacao.conflitos.length === 0) return false;
+        const resumo = avaliacao.conflitos.map(c => `${c.dia} ${c.horaA} com ${c.nomeB} (${c.horaB})`).join('; ');
+        if (avaliacao.saltar) {
+            log(`  [${uc.nome}] A saltar ${codigoTurma}: conflito de horário — ${resumo}.`);
+            return true;
+        }
+        log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
+    } catch (err) {
+        if (comportamento === 'saltar') {
+            log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: não consegui verificar conflitos de horário: ${err.message}.`);
+            return true;
+        }
+        log(`  [${uc.nome}] AVISO: não consegui verificar conflitos de ${codigoTurma}: ${err.message}; vou tentar a opção.`);
+    }
+    return false;
+}
+
+/**
  * Já sabemos que a UC está aberta — percorre as opções de turma por ordem
  * de prioridade, tentando selecionar + gravar cada uma até uma resultar.
  * C1.1: depois de uma gravação que não se confirma a UC fica «incerta» e esta
@@ -306,28 +333,7 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
     for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {
         log(`  [${uc.nome}] A tentar a turma ${codigoTurma}...`);
 
-        const comportamentoConflitos = config.conflitosReserva || 'avisar';
-        if (indiceOpcao > 0 && comportamentoConflitos !== 'ignorar') {
-            try {
-                const eventos = await obterEventos(page);
-                const avaliacao = avaliarOpcaoReserva(eventos, uc.nome, codigoTurma, indiceOpcao, comportamentoConflitos);
-                if (avaliacao.conflitos.length > 0) {
-                    const resumo = avaliacao.conflitos.map(c => `${c.dia} ${c.horaA} com ${c.nomeB} (${c.horaB})`).join('; ');
-                    if (avaliacao.saltar) {
-                        log(`  [${uc.nome}] A saltar ${codigoTurma}: conflito de horário — ${resumo}.`);
-                        continue;
-                    }
-                    log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
-                }
-            } catch (err) {
-                const msg = `não consegui verificar conflitos de horário para ${codigoTurma}: ${err.message}`;
-                if (comportamentoConflitos === 'saltar') {
-                    log(`  [${uc.nome}] A saltar opção por segurança; ${msg}.`);
-                    continue;
-                }
-                log(`  [${uc.nome}] AVISO: ${msg}; vou tentar a opção.`);
-            }
-        }
+        if (await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, config.conflitosReserva || 'avisar', log)) continue;
 
         const selecionou = await selecionarTurma(page, codigoTurma, log);
         if (!selecionou) {
@@ -414,19 +420,7 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
         let escolhida = null;
         for (const [indiceOpcao, codigoTurma] of opcoes.entries()) {
             log(`  [${uc.nome}] A tentar a turma ${codigoTurma} (${perfil})...`);
-            if (indiceOpcao > 0 && comportamentoConflitos !== 'ignorar') {
-                try {
-                    const avaliacao = avaliarOpcaoReserva(await obterEventos(page), uc.nome, codigoTurma, indiceOpcao, comportamentoConflitos);
-                    if (avaliacao.conflitos.length > 0) {
-                        const resumo = avaliacao.conflitos.map(c => `${c.dia} ${c.horaA} com ${c.nomeB} (${c.horaB})`).join('; ');
-                        if (avaliacao.saltar) { log(`  [${uc.nome}] A saltar ${codigoTurma}: conflito de horário — ${resumo}.`); continue; }
-                        log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
-                    }
-                } catch (err) {
-                    if (comportamentoConflitos === 'saltar') { log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: ${err.message}.`); continue; }
-                    log(`  [${uc.nome}] AVISO: não consegui verificar conflitos de ${codigoTurma}: ${err.message}; vou tentar a opção.`);
-                }
-            }
+            if (await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamentoConflitos, log)) continue;
             if (await selecionarTurma(page, codigoTurma, log)) { escolhida = codigoTurma; break; }
             log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção do tipo ${perfil}.`);
         }
@@ -759,4 +753,4 @@ if (require.main === module) main().catch(async err => {
     process.exit(1);
 });
 
-module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar };
+module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito };

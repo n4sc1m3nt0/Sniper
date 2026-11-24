@@ -1,5 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=11 file=INFORESTUDANTE_BOT_PROJECT_STATUS-11.md app_sha256_12=65116ab3a952 changelog_sha256_12=6026d0c6febb (bump-round.mjs: app hash CHANGED, changelog hash recomputed; C1.1: maquina de estados por UC, persistida) -->
+<!-- CHANGELOG_FINGERPRINT: seq=12 file=INFORESTUDANTE_BOT_PROJECT_STATUS-12.md app_sha256_12=0bb21d4704d2 changelog_sha256_12=2b32d8c400ed (bump-round.mjs: app hash CHANGED, changelog hash recomputed; arrumação das notas da ronda 10: conflitos numa só função, perfis no config.example, teste de processarTodasSequencialmente) -->
 # Changelog
+
+## Round 11 — arrumação das notas da ronda 10 (v2.0.11)
+
+- Decisões **D20, D21 e D22** (ronda 10) confirmadas pelo dono com `ok` às três sugestões; registadas no ROADMAP. Sem código novo por causa delas: o código da ronda 10 já as implementa.
+- Pedido do dono: tratar primeiro do que a ronda 10 notou fora da tarefa (sem a parte do site real, que é a G-4).
+- `src/inscrever.js`: a verificação de conflitos de horário das opções de reserva estava repetida em `executarInscricao` e `executarInscricaoPorPerfis`; passou para uma só função, `saltarPorConflito` (exportada, com o fornecedor de eventos injetável para os testes). Comportamento igual; só as mensagens de log do caso «não consegui ler o horário» ficaram com o mesmo texto nas duas rotas.
+- `config.example.json`: ganhou uma 2.ª UC com `perfis` (TP e PL), ainda com `PREENCHER`, por isso continua a recusar-se a correr sem ser preenchido.
+- Testes novos (16): `test/conflitos-reserva.test.js` (6), `test/config-exemplo.test.js` (3), `test/sequencial.test.js` (7: `processarTodasSequencialmente` com página falsa e navegação substituída; idempotência, UC «incerta» confirmada pela lista sem gravar, desistência após 3 gravações, uma UC a desistir não trava as outras, abortar, abortar com UC «incerta» não a rebaixa para «falhada», tempo esgotado). Os de conflitos e de config foram vistos falhar antes do código. Os 7 de `sequencial` cobrem código que já existia, por isso passaram logo; para provar que protegem estraguei o código de propósito em 5 sítios (sem idempotência, desistir não sai da lista, sucesso não sai da lista, abortar rebaixa «incerta», motivo do sinal perdido) e todos ficaram vermelhos; 2 mutações da função de conflitos (não saltar, não saltar por segurança) também. Primeira versão do teste prendia-se ao tempo limite de 60 s numa mutação; o limite do teste passou a 3 s para falhar depressa.
+- `test/regressions.test.js`: o guarda que lia o código de `executarInscricao` à procura de `avaliarOpcaoReserva(` passa a exigir `saltarPorConflito(` antes de `selecionarTurma(` e `avaliarOpcaoReserva(` na função comum (a garantia é a mesma).
+- 107 testes (91 + 16) a passar em Node 22 (Linux). Não corri nada no site real; nada gravado; não corri em macOS nem em Node 18/20; não repeti o fumo contra o mock nem o `ensaio-caos` fora do `npm test`.
+- Passa das 200 linhas só por causa dos testes: cerca de 30 linhas acrescentadas e 36 retiradas em `src/inscrever.js`, 7 em `config.example.json`, 215 de testes.
 
 ## Round 10 — C1.1: máquina de estados por UC, persistida (v2.0.10)
 

@@ -64,8 +64,10 @@ test('guarda e recupera progresso por UC em estado.json', () => {
 test('valida conflitos horários antes de tentar opções de reserva', () => {
     assert.match(inscrever, /require\(['"].*horarios['"]\)/);
     const executar = funcao(inscrever, 'executarInscricao', 'recuperarSessaoSeNecessario');
-    assert.match(executar, /avaliarOpcaoReserva\(/);
-    assert.ok(executar.indexOf('avaliarOpcaoReserva(') < executar.indexOf('selecionarTurma('));
+    assert.match(executar, /saltarPorConflito\(/); // ronda 11: a avaliação vive numa função comum às duas rotas
+    assert.ok(executar.indexOf('saltarPorConflito(') < executar.indexOf('selecionarTurma('));
+    const comum = inscrever.slice(inscrever.indexOf('async function saltarPorConflito('), inscrever.indexOf('async function executarInscricao('));
+    assert.match(comum, /avaliarOpcaoReserva\(/);
     const minuto = (dia, hora) => Date.UTC(2026, 10, dia, hora) / 60000;
     const eventos = [
         { uc: 'Análise Matemática I', turma: 'TP2', inscrita: false, titulo: 'AM1TP2', inicio: minuto(23, 10), fim: minuto(23, 12), inicioStr: '2026-11-23 10:00', fimStr: '2026-11-23 12:00' },

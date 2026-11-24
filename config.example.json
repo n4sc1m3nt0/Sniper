@@ -10,6 +10,13 @@
       "nome": "PREENCHER com o nome exato da UC",
       "opcoes": ["PREENCHER com o código de turma"],
       "timeoutEsperaMinutos": 15
+    },
+    {
+      "nome": "PREENCHER com o nome exato de uma UC com mais de um tipo de turma",
+      "perfis": {
+        "TP": ["PREENCHER com a 1.ª opção de TP", "PREENCHER com a 2.ª opção de TP"],
+        "PL": ["PREENCHER com a 1.ª opção de PL"]
+      }
     }
   ],
   "notificacao": {
