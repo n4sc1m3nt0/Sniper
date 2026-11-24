@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	0882841c	15670
+CHANGELOG.md	9024347b	16310
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	309102b9	19298
-INFORESTUDANTE_BOT_PROJECT_STATUS-27.md	17f5596f	10156
+FILES.baseline.json	0259fe22	19467
+INFORESTUDANTE_BOT_PROJECT_STATUS-28.md	5f7962ad	10339
 README.md	7440122b	18247
-ROADMAP.md	4b851ea5	19410
+ROADMAP.md	4168b5ec	19451
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -22,6 +22,7 @@ docs/archive/status/status-archive-done-12-12.md	ea33887a	487
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
+docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
@@ -39,7 +40,7 @@ src/agendar.js	cb30a5f3	10389
 src/anonimizar.js	1ba64315	7028
 src/capturar.js	ad3bdee7	8060
 src/config.js	9ae6adcd	9076
-src/deriva.js	375f7496	4448
+src/deriva.js	2f16a712	4477
 src/diagnostico.js	4b1f5f6b	4472
 src/ensaioCaos.js	7181d9ab	4970
 src/erros.js	c6bad749	1300
@@ -60,7 +61,7 @@ src/login.js	ab35efe2	3100
 src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	fadf13d8	1462
-src/nucleo.js	a084faa4	13940
+src/nucleo.js	e0214643	14077
 src/otimizador.js	4476436d	5541
 src/otimizar.js	b717ccf0	3368
 src/pontosControlo.js	c027ea2e	3084
@@ -126,5 +127,5 @@ test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	17b1bf1c	6597
 test/time-sync-warmup.test.js	e0c1feba	2051
-tsconfig.json	91e2cb22	416
-version.mjs	ed5fcca8	460
+tsconfig.json	fd130239	450
+version.mjs	53c17054	460

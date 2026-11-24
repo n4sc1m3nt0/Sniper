@@ -183,7 +183,12 @@ async function secaoDeInscricaoAberta(page) {
     return (await classificarEstadoPagina(page)) === 'inscricoes_abertas';
 }
 
-async function entrarNaPaginaDaUC(page, uc, log = () => {}) {
+/**
+ * @param {import('playwright').Page} page
+ * @param {{ nome: string }} uc
+ * @param {(mensagem: string) => void} [log]
+ */
+async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
     observarEstadoHttp(page);
     // Páginas com tabelas aninhadas podem fazer com que várias "tr" correspondam
     // ao mesmo filtro de texto (incluindo tabelas-contentor). Por isso escolhemos

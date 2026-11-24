@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=27 file=INFORESTUDANTE_BOT_PROJECT_STATUS-27.md app_sha256_12=898e14fa089f changelog_sha256_12=48e76ef8ead5 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=28 file=INFORESTUDANTE_BOT_PROJECT_STATUS-28.md app_sha256_12=8407c68d4439 changelog_sha256_12=bb4a70d8f246 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 28 — C2.5: tipos em deriva e nucleo (v2.0.28)
+
+- `tsc` cobre também `src/deriva.js` e `src/nucleo.js` (JSDoc e `tsconfig.json`; comportamento igual). `deriva.js`: conversão JSDoc para `HTMLElement` onde se lê `innerText`. `nucleo.js`: `entrarNaPaginaDaUC` ganha JSDoc com `log` de um argumento.
+- Visto falhar antes (2 erros, um por módulo); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
+- Próximos: `preflight.js`, `diagnostico.js`, `pontosControlo.js`, `shutdown.js`, `notificacoes.js`, `heartbeat.js`, `agendar.js`, `inscrever.js`, `warmup.js`.
 
 ## Round 27 — C2.5: tipos em mais três módulos (v2.0.27)
 

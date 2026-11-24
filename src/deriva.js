@@ -21,7 +21,7 @@ async function assinaturaEstrutural(page) {
     return page.evaluate(() => Array.from(document.querySelectorAll('table.displaytable'), tabela => {
         const normalizarTexto = valor => (valor || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
         const linhas = Array.from(tabela.querySelectorAll(':scope > tbody > tr'));
-        const cabecalho = Array.from(tabela.querySelectorAll(':scope > thead th'), th => normalizarTexto(th.innerText));
+        const cabecalho = Array.from(tabela.querySelectorAll(':scope > thead th'), th => normalizarTexto(/** @type {HTMLElement} */ (th).innerText));
         const celulas = linhas.map(linha => linha.querySelectorAll(':scope > td').length);
         return {
             cabecalho,

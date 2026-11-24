@@ -11,5 +11,5 @@
     "strict": false,
     "types": ["node"]
   },
-  "include": ["src/horarios.js", "src/otimizador.js", "src/maquinaEstados.js", "src/latencia.js", "src/limitePedidos.js", "src/hostGuard.js"]
+  "include": ["src/horarios.js", "src/otimizador.js", "src/maquinaEstados.js", "src/latencia.js", "src/limitePedidos.js", "src/hostGuard.js", "src/deriva.js", "src/nucleo.js"]
 }
