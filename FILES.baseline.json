@@ -1,12 +1,12 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T16:06:08.828Z",
- "seal": "23eb634763e856e5c84c46794dbd1e7a77d132354f8280d97fe36d62e3bd2096",
+ "created": "2026-11-24T16:13:08.966Z",
+ "seal": "7a2ef083fc44e3d8dc4c68a0a0a28a3962602a73313591a3b1b07923f97a76f1",
  "files": [
   {
    "path": ".env.example",
-   "size": 384,
-   "sha256": "42d48b5acf4e7c06df390936c42d428b20fa457884631920293aea892ff2c06d"
+   "size": 507,
+   "sha256": "f2fd31957a5fd6dbf76ef7ac05be0d6caf60c3c4ccf1bdbbee4ebce09459299a"
   },
   {
    "path": ".gitignore",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19879,
-   "sha256": "26d6000eb8108c51f7c9418f33cd74a5b0782b70b686479cc174697bc92be782"
+   "size": 20786,
+   "sha256": "68fbd7d970ab01ca7b818c2c3cbc4ae94b72e7ad9e496bbfac646fde6351dd74"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 5010,
-   "sha256": "0def866ced319d0bc1e7423214b5e160fed4f831279381b5a8173e2e09c25739"
+   "size": 5239,
+   "sha256": "449913830f7eab9021292a3efc34aad1149a7b35b85f7c3dba9474245d5dcd1c"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-18.md",
-   "size": 7029,
-   "sha256": "55af3fe9bd550fcf15bc3b8de14e302ad3b349a31d35bc5ff69224d926750bcc"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-19.md",
+   "size": 6911,
+   "sha256": "ba8f4f82a003209fc46ece943733dd582238ccf96283075e7d58279b2b4b3728"
   },
   {
    "path": "README.md",
-   "size": 17705,
-   "sha256": "b04c8106c972be33b2c13b92d2822a4e56c9528b509aee05addc95c457dbc97e"
+   "size": 17952,
+   "sha256": "90083012d56c1411d63be40bc4450da9f84951e10ac89989d7801a5e2075c806"
   },
   {
    "path": "ROADMAP.md",
-   "size": 16841,
-   "sha256": "e00f63b429e9f543de758c08b0d783c7636bb64ac76acc5257e363baefef9da7"
+   "size": 16933,
+   "sha256": "51eb5e23182e1e2a6f538968b9cdf24519fdb53ac9f7af7436436b008f815217"
   },
   {
    "path": "chicla.policy.json",
@@ -114,6 +114,11 @@
    "sha256": "aac8949be013b14c218ca8ef87a3c140471d43e6ef226608582303f63723c78e"
   },
   {
+   "path": "docs/archive/status/status-archive-done-8-8.md",
+   "size": 429,
+   "sha256": "8bfb784312e5ca19763369fe25df204ca5d53625be312818662a037da83c3037"
+  },
+  {
    "path": "docs/pt.inforestudante.bot.agendar.plist",
    "size": 957,
    "sha256": "964f77eb4096629fd40a131af7ff1349c6992c7c1e4a0e3170a4b0432957e111"
@@ -147,6 +152,11 @@
    "path": "outputs/inforestudante-bot-round16-2026-11-24.zip",
    "size": 5364062,
    "sha256": "12f5f956cc910eb83a469f91a07d81f39d6333757d502fd398a20b042392d2d3"
+  },
+  {
+   "path": "outputs/inforestudante-bot-round17-2026-11-24.zip",
+   "size": 10734016,
+   "sha256": "7a2d11f269f071e52339cbde47bf51356f62a6c4ce179282d5459e6d1ddec303"
   },
   {
    "path": "package-lock.json",
@@ -235,8 +245,18 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 48670,
-   "sha256": "a82d62abc804c29790ddfc71b482e8a759ad950a6e526a85437768988cb062b3"
+   "size": 49565,
+   "sha256": "e624d4cb384d4a5609f58e2f28770574a7b436a5a737abe7ab126743ae9a9a3e"
+  },
+  {
+   "path": "src/latencia.js",
+   "size": 1390,
+   "sha256": "aa6765ca6e9e1baf8d44c30ef8fa4dcb557d660ca3bdcd84d15f98de34b110fc"
+  },
+  {
+   "path": "src/limitePedidos.js",
+   "size": 1439,
+   "sha256": "6d7049c40997532ad92bca639a92808ae05d5c8acac8ae7acb4fb6327ea6b087"
   },
   {
    "path": "src/limpar.js",
@@ -529,6 +549,11 @@
    "sha256": "d52ce7965c6f76954c68efeafed3517ba34d4663cca436c3a6fd1cc7af555147"
   },
   {
+   "path": "test/latencia.test.js",
+   "size": 3430,
+   "sha256": "4089dbfb89c6433691e1501ca1bde282c0148041e7346b20b7ecfb50629e1e0a"
+  },
+  {
    "path": "test/lock.test.js",
    "size": 1965,
    "sha256": "4d1068a08407903e62dcfc3e026e6aae7f025f9d14411b9b6c6ee293d75f1571"
@@ -555,8 +580,8 @@
   },
   {
    "path": "test/sequencial.test.js",
-   "size": 6016,
-   "sha256": "c258780f60c83f8dc699d3d3eb841a6cf1dea9f3daeb36b99a473a1566000fb9"
+   "size": 6443,
+   "sha256": "06472895176a6906541423348e80dbc3b447d145c859dd139eb83940952583e0"
   },
   {
    "path": "test/time-sync-warmup.test.js",
@@ -566,7 +591,7 @@
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "c77f6f71eefc0f764c3ab79fdb1696630ce7c5c0bda9a83b96b94744b5fb8244"
+   "sha256": "b2873d8c873c29ec8b93ec1374f890728fbb195bad2ae3e4bdca6350454d358b"
   }
  ]
 }

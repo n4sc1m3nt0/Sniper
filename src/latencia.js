@@ -1,0 +1,28 @@
+function ehPedidoDeGravacao(metodo, url) {
+    if (String(metodo || '').toUpperCase() !== 'POST') return false;
+    try { return /(?:gravar|inscrever)\.do$/i.test(new URL(url).pathname); } catch (_) { return false; }
+}
+
+function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(process.hrtime.bigint()) / 1e6, log = () => {} } = {}) {
+    const aberturaPorUC = new Map();
+    const metricas = [];
+    let ucAtual = null;
+    page.on('request', pedido => {
+        if (!ucAtual || !ehPedidoDeGravacao(pedido.method?.(), pedido.url?.())) return;
+        const abertura = aberturaPorUC.get(ucAtual);
+        if (!abertura || metricas.some(m => m.uc === ucAtual)) return;
+        const latenciaMs = Math.max(0, Math.round(monotono() - abertura.monotono));
+        const metrica = { uc: ucAtual, detetadaEm: new Date(abertura.parede).toISOString(), gravadaEm: new Date(agora()).toISOString(), latenciaMs };
+        metricas.push(metrica);
+        log(`[${ucAtual}] Latência entre deteção de inscrições abertas e primeiro POST de gravação: ${latenciaMs} ms.`);
+    });
+    return {
+        metricas,
+        definirUC(nome) { ucAtual = nome; },
+        marcarAberta(nome) {
+            if (!aberturaPorUC.has(nome)) aberturaPorUC.set(nome, { parede: agora(), monotono: monotono() });
+        }
+    };
+}
+
+module.exports = { instrumentarLatencia, ehPedidoDeGravacao };

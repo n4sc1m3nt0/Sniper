@@ -12,6 +12,8 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
+const { instrumentarLatencia } = require('./latencia');
+const { instalarLimitadorPedidos } = require('./limitePedidos');
 const { criarEvidenciaGravacao } = require('./evidencia');
 const {
     guardarScreenshot,
@@ -628,7 +630,7 @@ function configurarTimeoutDaPagina(page, restanteMs) {
  * outras ficam para a ronda seguinte, até a secção de inscrição abrir ou o
  * tempo limite global esgotar.
  */
-async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null) {
+async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null) {
     page.on('dialog', async dialog => {
         log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
         await dialog.accept().catch(() => {});
@@ -689,6 +691,7 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
                 // seletores que só existem dentro da aplicação autenticada.
                 await recuperarSessaoSeNecessario(page, credenciais, log);
                 await garantirNaListaDeInscricoes(page, log);
+                latencia?.definirUC(nome);
 
                 if (!(await entrarNaPaginaDaUC(page, uc, log))) {
                     log(`  [${nome}] Não encontrei a UC nesta ronda — a tentar de novo na próxima.`);
@@ -699,6 +702,7 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
 
                 const estadoPagina = await classificarEstadoPagina(page);
                 if (estadoPagina === 'inscricoes_abertas') {
+                    latencia?.marcarAberta(nome);
                     const resultado = await executarInscricao(page, uc, log, config, ciclo);
                     fecharResultado(ciclo, resultado);
                     if (resultado.sucesso) {
@@ -801,6 +805,8 @@ async function main() {
     const controller = new AbortController();
     let browser = null;
     let metricasPedidos = null;
+    let medidorLatencia = null;
+    let limitePedidos = null;
     let fecharBrowserPromise = null;
     const fecharBrowser = () => {
         if (!browser) return Promise.resolve();
@@ -822,6 +828,9 @@ async function main() {
         // explicitamente múltiplos separadores/abas na mesma sessão.
         const page = await context.newPage();
         metricasPedidos = instrumentarPedidos(page);
+        medidorLatencia = instrumentarLatencia(page, { log });
+        const maxPedidosPorSegundo = Number(process.env.INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO || 2);
+        limitePedidos = await instalarLimitadorPedidos(page, { maxPorSegundo: maxPedidosPorSegundo });
         const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
         await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
         if (controller.signal.aborted) return;
@@ -847,7 +856,7 @@ async function main() {
             });
         }
         if (controller.signal.aborted) return;
-        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, log, timeoutEsperaMs, credenciais, config, estadoExecucao, controller.signal);
+        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, log, timeoutEsperaMs, credenciais, config, estadoExecucao, controller.signal, medidorLatencia);
 
         log('Resumo final:');
         for (const r of resultados) {
@@ -861,10 +870,15 @@ async function main() {
         log(`Execução interrompida por ${shutdown.sinal || 'sinal do sistema'}; o estado guardado foi preservado.`);
     } finally {
         shutdown.remover();
+        if (limitePedidos) await limitePedidos.remover().catch(() => {});
         await fecharBrowser().catch(err => log(`Erro ao fechar o browser: ${err.message}`));
         if (metricasPedidos) {
             await metricasPedidos.finalizar();
             fs.writeFileSync(`pedidos-${idExecucao}.json`, `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
+        }
+        if (medidorLatencia) {
+            fs.mkdirSync('debug/latencias', { recursive: true });
+            fs.writeFileSync(`debug/latencias/latencias-${idExecucao}.json`, `${JSON.stringify(medidorLatencia.metricas, null, 2)}\n`);
         }
     }
 

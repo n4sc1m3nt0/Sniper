@@ -40,9 +40,9 @@ function preparar(ucs) {
     fs.writeFileSync(process.env.ESTADO_PATH, JSON.stringify({ versao: 1, atualizadoEm: null, ucs }));
     return carregarEstado();
 }
-const correr = (ucs, estado, sinal = null, timeoutMs = 3000) => { // curto: um ciclo que não acaba tem de falhar depressa, não ao fim de minutos
+const correr = (ucs, estado, sinal = null, timeoutMs = 3000, latencia = null) => { // curto: um ciclo que não acaba tem de falhar depressa, não ao fim de minutos
     const logs = [];
-    return processarTodasSequencialmente(paginaFalsa(), ucs, m => logs.push(m), timeoutMs, { utilizador: 'x', password: 'x' }, {}, estado, sinal)
+    return processarTodasSequencialmente(paginaFalsa(), ucs, m => logs.push(m), timeoutMs, { utilizador: 'x', password: 'x' }, {}, estado, sinal, latencia)
         .then(resultados => ({ resultados, logs }));
 };
 const noDisco = (nome) => JSON.parse(fs.readFileSync(process.env.ESTADO_PATH, 'utf8')).ucs[nome];
@@ -110,4 +110,14 @@ test('tempo esgotado com as inscrições fechadas: falha com o motivo da última
     assert.equal(resultados[0].sucesso, false);
     assert.match(resultados[0].motivo, /inscrições ainda fechadas|tempo limite/);
     assert.equal(noDisco('UC A').fase, 'falhada');
+});
+
+test('marca deteção de abertura e UC atual para medir o primeiro POST de gravação', async () => {
+    const estado = preparar({});
+    const eventos = [];
+    await correr([uc('UC A')], estado, null, 3000, {
+        definirUC: nome => eventos.push(`uc:${nome}`),
+        marcarAberta: nome => eventos.push(`aberta:${nome}`)
+    });
+    assert.deepEqual(eventos, ['uc:UC A', 'aberta:UC A']);
 });

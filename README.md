@@ -150,6 +150,8 @@ O agendador transmite stdout e stderr de `inscrever.js` linha a linha para o ter
 
 `agendar` sincroniza o alvo pelo cabeçalho HTTP `Date` e inicia o browser o número de minutos definido em `warmupMinutos` antes da abertura. Durante o aquecimento, a sessão recebe pedidos keep-alive a cada `keepAliveSegundos`; o padrão é 30 segundos.
 
+Na página de inscrição, o bot limita o browser a 2 pedidos por segundo (ajustável até 10 em `INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO`) e grava em `debug/latencias/` o tempo entre detetar a abertura e o primeiro POST de gravação de cada UC.
+
 ### Ferramentas adicionais
 
 - `preflight` faz verificações locais e de relógio. O acesso ao login e a validação das turmas reais só acontecem com `--login`; o push de teste só é enviado com `--ntfy`.

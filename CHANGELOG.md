@@ -1,5 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=18 file=INFORESTUDANTE_BOT_PROJECT_STATUS-18.md app_sha256_12=841bf60cadfb changelog_sha256_12=d15a4caef9bf (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=19 file=INFORESTUDANTE_BOT_PROJECT_STATUS-19.md app_sha256_12=ccc024c81f4d changelog_sha256_12=72bed1383849 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 18 — C1.8: medir latência e limitar o ritmo de pedidos (v2.0.18)
+
+- Novo `src/latencia.js`: regista uma métrica por UC entre a deteção de inscrições abertas e o primeiro POST para `inscrever.do`/`gravar.do`; grava JSON em `debug/latencias/` (fora de entregas).
+- Novo `src/limitePedidos.js`: limita todos os pedidos do browser a 2/s por omissão, com valor máximo configurável de 10/s em `INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO`; a rota é instalada antes da primeira navegação.
+- `src/inscrever.js`: associa a UC ativa ao pedido, marca a abertura classificada e guarda as métricas no fim. Teste de contrato usa o formulário da fixture real 04.
+- `test/latencia.test.js` e `test/sequencial.test.js`: 6 testes novos. A mutação que removeu o intervalo fez o teste de ritmo falhar. `npm test`: 140 testes passam em Node 26 (macOS). Não executei inscrições nem acessei o site real.
 
 ## Round 17 — C1.7: heartbeat e alarme de silêncio (v2.0.17)
 
