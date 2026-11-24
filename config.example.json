@@ -2,14 +2,19 @@
   "diaExecucao": "2027-02-15",
   "horaExecucao": "11:00:00",
   "timeoutEsperaMinutos": 45,
+  "warmupMinutos": 5,
+  "keepAliveSegundos": 30,
+  "conflitosReserva": "avisar",
   "unidadesCurriculares": [
     {
-      "nome": "Nome exato da UC, como aparece no InforEstudante",
-      "opcoes": ["TP1", "TP2", "TP3"]
+      "nome": "PREENCHER com o nome exato da UC",
+      "opcoes": ["PREENCHER com o código de turma"],
+      "timeoutEsperaMinutos": 15
     }
   ],
   "notificacao": {
     "ativa": false,
-    "ntfyTopic": "um-nome-unico-e-dificil-de-adivinhar"
+    "ntfyTopic": "um-nome-unico-e-dificil-de-adivinhar",
+    "timeoutMs": 5000
   }
 }

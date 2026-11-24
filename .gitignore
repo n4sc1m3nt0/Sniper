@@ -4,9 +4,16 @@ node_modules/
 !.env.example
 auth.json
 config.json
+estado.json
+agendador.lock
+agendador.lock.recovery
 *.log
 screenshots/
 debug/
 resultado-*.json
+pedidos-*.json
+relatorio-*.md
+otimizacao-*.json
+diagnostico-*.zip
 .DS_Store
 .idea/

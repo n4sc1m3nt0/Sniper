@@ -100,6 +100,23 @@ function conflitos(A, B) {
     return [...grupos.values()].sort((x, y) => ORDEM_DIA[x.dia] - ORDEM_DIA[y.dia] || x.horaA.localeCompare(y.horaA));
 }
 
+/** Só considera confirmação um evento da UC/turma pedida marcado como inscrito pelo servidor. */
+function confirmarEventoInscrito(eventos, nomeUc, codigoTurma) {
+    const ucNormalizada = normalizar(nomeUc);
+    return eventos.some(evento => evento.inscrita &&
+        evento.turma === codigoTurma && normalizar(evento.uc) === ucNormalizada);
+}
+
+/** Avalia sobreposições nas opções de reserva (a partir da segunda opção). */
+function avaliarOpcaoReserva(eventos, nomeUc, codigoTurma, indiceOpcao, comportamento = 'avisar') {
+    if (indiceOpcao < 1 || comportamento === 'ignorar') return { conflitos: [], saltar: false };
+    const ucNormalizada = normalizar(nomeUc);
+    const candidata = eventos.filter(evento => !evento.inscrita && evento.turma === codigoTurma && normalizar(evento.uc) === ucNormalizada);
+    const inscritas = eventos.filter(evento => evento.inscrita);
+    const encontrados = conflitos(candidata, inscritas);
+    return { conflitos: encontrados, saltar: comportamento === 'saltar' && encontrados.length > 0 };
+}
+
 /** "seg 09:00–11:00, qua 09:00–11:00" */
 function resumoSlots(eventos) {
     const slots = new Set();
@@ -110,4 +127,4 @@ function resumoSlots(eventos) {
     return [...slots].sort((a, b) => ORDEM_DIA[a.split(' ')[0]] - ORDEM_DIA[b.split(' ')[0]] || a.localeCompare(b)).join(', ');
 }
 
-module.exports = { normalizar, tipoTurma, interpretarEvento, obterEventos, conflitos, resumoSlots };
+module.exports = { normalizar, tipoTurma, interpretarEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };

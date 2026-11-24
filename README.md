@@ -48,6 +48,7 @@ cp config.example.json config.json
 | --- | --- |
 | `diaExecucao` / `horaExecucao` | Quando as inscrições abrem (`AAAA-MM-DD` e `HH:MM:SS`, hora local do computador). |
 | `timeoutEsperaMinutos` | Quanto tempo o bot continua a tentar depois da hora de arranque (por omissão, 45). |
+| `warmupMinutos` / `keepAliveSegundos` | Antecedência para abrir a sessão e intervalo de keep-alive durante o aquecimento (por omissão, 5 min / 30 s). |
 | `unidadesCurriculares[].nome` | Nome **exato** da UC, tal como aparece no InforEstudante. |
 | `unidadesCurriculares[].opcoes` | Códigos das turmas por ordem de preferência (ex.: `["TP2", "TP1", "TP3"]`). Se a 1.ª estiver sem vagas, passa à seguinte. |
 | `notificacao.ativa` / `ntfyTopic` | Notificações push via ntfy.sh (ver abaixo). |
@@ -61,7 +62,15 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | Comando | O que faz |
 | --- | --- |
 | `npm run verificar` | **Só leitura.** Lê os horários reais das turmas do `config.json` e avisa se a 1.ª opção de cada UC se sobrepõe a outra UC ou a aulas em que já estás inscrito. Corre-o na manhã do dia. |
+| `npm run preflight` | Verifica config, credenciais, espaço em disco e relógio do servidor. Usa `-- --login` para testar login/UCs/turmas reais; `-- --ntfy` para enviar um push de teste. |
+| `npm run otimizar` | **Só leitura.** Sugere uma combinação de turmas sem conflitos e guarda o resultado em `otimizacao-*.json`. |
+| `npm run estado` | Mostra o estado persistido das inscrições. |
+| `npm run relatorio` | Gera um relatório Markdown da última execução, incluindo timeline e métricas. |
+| `npm run diagnostico` | Cria um ZIP com ficheiros de apoio e texto mascarado. Screenshots são excluídos por omissão; `-- --incluir-screenshots` inclui imagens sem as alterar, para revisão manual. |
+| `npm run limpar` | Pré-visualiza ficheiros de debug antigos; `-- --confirmar` remove-os. `-- --dias 60` altera a idade mínima. |
+| `npm run vigia` | Vigia vagas sem submeter inscrições; aceita `-- --intervalo-segundos 60 --duracao-minutos 60` (mínimo 30 s). |
 | `npm run ensaio` | Ensaia a navegação entre UCs usando a coluna "Ver Horário" (nunca clica em "Gravar"). |
+| `npm run ensaio-caos` | Ensaio end-to-end contra o mock: injeta respostas 503 determinísticas e corre em `DRY_RUN`, sem tocar no serviço real. |
 | `npm run mock` | Arranca um servidor local que imita o InforEstudante, para testares sem tocar no site real. |
 | `npm run agendar` | **Modo normal no dia:** espera pela hora do `config.json` e arranca a inscrição. |
 | `npm run inscrever-agora` | Arranca a inscrição já, sem esperar pela hora. |
@@ -91,6 +100,71 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 4. Quando a coluna "Inscrever" abrir, se possível, corre uma vez com `DRY_RUN=true`.
 5. No dia: `npm run agendar`, bem antes da hora, e **não uses o InforEstudante noutro dispositivo** — fazer login noutro sítio invalida a sessão do bot.
 
+### Cenários de falha do mock
+
+O mock pode simular falhas isoladas ou combinadas com `MOCK_CENARIOS` (valores separados por vírgulas):
+
+| Cenário | Comportamento |
+| --- | --- |
+| `sessao-expirada` | Expira a sessão após `MOCK_SESSAO_EXPIRA_MS` (3 s por omissão), incluindo ao gravar. |
+| `503` | Responde com HTTP 503 e página de manutenção nos pedidos do serviço. |
+| `multiplos-separadores` | Mostra o aviso na página da UC. |
+| `vaga-esgotada` | Recusa a gravação como vaga esgotada; `MOCK_VAGA_ESGOTA_MS` permite atrasar a falha. |
+| `erro-ao-gravar` | Devolve erro HTTP 500 depois de submeter. |
+| `ja-inscrita` | Mantém a inscrição já atribuída e impede nova gravação da UC. |
+| `conflito-horario` | Recusa uma turma que coincide com o horário de uma UC inscrita. |
+| `crash-reinicio` | Termina o processo durante o pedido de gravação; reinicia o mock sem este cenário para retomar o ensaio. |
+
+Exemplos:
+
+```bash
+MOCK_CENARIOS=503,multiplos-separadores npm run mock
+MOCK_CENARIOS=ja-inscrita MOCK_INSCRITAS='{"am1":"TP1"}' npm run mock
+MOCK_CENARIOS=sessao-expirada MOCK_SESSAO_EXPIRA_MS=0 npm run mock
+```
+
+### Testes de regressão
+
+Executa a suite com `npm test` (usa o runner nativo `node --test`). Os cinco casos ligados aos problemas conhecidos foram convertidos em testes de regressão normais. A suite também cobre configuração, shutdown, agendamento, lock, aquecimento, sincronização do relógio e ferramentas CLI.
+
+O núcleo classifica a página como inscrições abertas, inscrições fechadas, sessão expirada, servidor indisponível/manutenção, aviso de múltiplos separadores ou estado desconhecido. Um estado desconhecido fica registado explicitamente e não é tratado automaticamente como inscrições fechadas.
+
+O progresso é guardado em `estado.json` após cada UC concluída. Ao reiniciar, o bot retoma sem repetir inscrições já confirmadas; resultados de `DRY_RUN` não contam como conclusões. Este ficheiro é local e está excluído do Git.
+
+`conflitosReserva` no `config.json` controla as opções de reserva (`avisar`, por omissão; `saltar`; ou `ignorar`). O bot consulta o feed atualizado antes de tentar uma opção a partir da segunda, comparando-a com as UCs já inscritas.
+
+Após submeter "Gravar", o bot regista mensagens explícitas do servidor e classifica falhas comuns como sessão expirada, vaga esgotada, conflito de horário, serviço indisponível, timeout ou erro de rede.
+
+O limite global continua em `timeoutEsperaMinutos`; cada UC pode substituí-lo com o próprio campo `timeoutEsperaMinutos`. As navegações repetidas usam backoff exponencial com jitter. O ntfy tem timeout configurável (`notificacao.timeoutMs`, 5 s por omissão), e os avisos individuais de inscrição são enviados em segundo plano para o fecho do browser não esperar pela rede.
+
+No arranque, `config.json` é validado antes de lançar o browser. Placeholders `PREENCHER`, UCs/turmas vazias, timeouts inválidos e políticas de conflito desconhecidas interrompem o arranque com mensagens específicas. `Ctrl+C`/`SIGINT` e `SIGTERM` interrompem o ciclo, preservam o progresso persistido e fecham o browser.
+
+`npm run agendar` também valida a configuração imediatamente e só calcula o alvo depois de confirmar que `diaExecucao` e `horaExecucao` são válidos; datas ou horas impossíveis são rejeitadas antes da espera.
+
+O agendador cria `agendador.lock` para impedir execuções concorrentes, remove o lock ao terminar e recupera locks de processos já terminados. O caminho pode ser alterado com `AGENDADOR_LOCK_PATH`; o ficheiro é local e está excluído do Git.
+
+O agendador transmite stdout e stderr de `inscrever.js` linha a linha para o terminal e para `agendador.log`, incluindo a última linha caso o processo termine sem newline.
+
+`agendar` sincroniza o alvo pelo cabeçalho HTTP `Date` e inicia o browser o número de minutos definido em `warmupMinutos` antes da abertura. Durante o aquecimento, a sessão recebe pedidos keep-alive a cada `keepAliveSegundos`; o padrão é 30 segundos.
+
+### Ferramentas adicionais
+
+- `preflight` faz verificações locais e de relógio. O acesso ao login e a validação das turmas reais só acontecem com `--login`; o push de teste só é enviado com `--ntfy`.
+- `otimizar` lê os horários e cria uma sugestão. Confirma a proposta antes de alterar manualmente o `config.json`.
+- `estado` e `relatorio` ajudam a acompanhar e rever uma execução. `diagnostico` mascara campos sensíveis em texto e omite PNG por omissão; imagens só entram com opção explícita e revisão manual.
+- `limpar` funciona em pré-visualização até receber `--confirmar`.
+- `vigia` apenas consulta vagas e avisa; nunca marca nem grava inscrições.
+- Os passos para acordar o Mac com `pmset` e iniciar o bot com `launchd` estão em [`docs/AUTOMACAO-MACOS.md`](docs/AUTOMACAO-MACOS.md).
+
+### Checklist da véspera
+
+1. Preenche `config.json` com data, hora, UCs e opções; confirma os dados com `npm run preflight -- --login` quando as inscrições já estiverem acessíveis.
+2. Executa `npm test` e `npm run ensaio-caos` após qualquer alteração ao projeto.
+3. Corre `npm run verificar` e revê a proposta de `npm run otimizar` sem aplicar mudanças às cegas.
+4. Confirma que `warmupMinutos` e `keepAliveSegundos` são adequados, o Mac está ligado à corrente e não vai suspender.
+5. Se usares ntfy, confirma a configuração; o envio de teste é opcional (`npm run preflight -- --ntfy`).
+6. Inicia `npm run agendar` e deixa o computador e a sessão sem utilização concorrente durante a janela crítica.
+
 ### Preparar o Mac
 
 ```bash
@@ -116,6 +190,14 @@ Recebes um aviso quando o bot arranca e outro com o resultado final.
 │   ├── agendar.js              # espera pela hora e arranca o inscrever.js (com reinício automático)
 │   ├── inscrever.js            # núcleo do bot
 │   ├── nucleo.js               # navegação, deteção de linhas de turma, screenshots
+│   ├── warmup.js / relogio.js  # sessão aquecida e relógio alinhado com o servidor
+│   ├── preflight.js            # verificações prévias opcionais de login e ntfy
+│   ├── otimizar.js             # sugestão de opções sem conflito
+│   ├── estado-cli.js            # consulta do estado persistido
+│   ├── relatorio.js             # resumo pós-execução e telemetria
+│   ├── diagnostico.js           # pacote de suporte com texto mascarado
+│   ├── limpar.js / vigia.js     # manutenção e consulta sem inscrição
+│   ├── ensaioCaos.js            # ensaio end-to-end isolado contra o mock
 │   ├── login.js                # login automático
 │   ├── horarios.js             # leitura de horários e deteção de conflitos
 │   ├── verificar.js            # verificação de sobreposições (só leitura)
@@ -123,6 +205,8 @@ Recebes um aviso quando o bot arranca e outro com o resultado final.
 │   ├── exportarPagina.js       # exporta HTML/JSON para diagnóstico
 │   └── testarFluxoSemelhante.js # ensaio com "Ver Horário"
 ├── mock/servidor.js            # simulador local do InforEstudante
+├── docs/PLANO-DE-IMPLEMENTACAO.md # plano com estado atualizado de cada melhoria
+├── docs/AUTOMACAO-MACOS.md     # pmset e launchd
 ├── docs/NOTAS-DE-DESENVOLVIMENTO.md # diário técnico: decisões, incidentes e lições
 ├── config.example.json
 └── .env.example

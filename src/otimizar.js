@@ -1,0 +1,57 @@
+require('dotenv').config();
+const fs = require('node:fs');
+const { chromium } = require('playwright');
+const { lerConfig } = require('./config');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
+const { normalizar, obterEventos } = require('./horarios');
+const { otimizarOpcoes } = require('./otimizador');
+
+async function obterDadosReais(config, env = process.env) {
+    const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+    const browser = await chromium.launch({ headless: true });
+    try {
+        const context = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
+        const page = await context.newPage();
+        await navegarComRetries(page, `${base}/nonio/`, () => {});
+        if (page.url().toLowerCase().includes('login')) await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);
+        await irParaListaDeInscricoes(page);
+        const cursos = [];
+        const inscritas = new Map();
+        for (const uc of config.unidadesCurriculares) {
+            await garantirNaListaDeInscricoes(page, () => {});
+            if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) throw new Error(`Não encontrei a UC "${uc.nome}".`);
+            const eventos = await obterEventos(page);
+            for (const e of eventos) if (e.inscrita) inscritas.set(`${e.id}|${e.inicioStr}`, e);
+            const nome = normalizar(uc.nome);
+            cursos.push({
+                nome: uc.nome,
+                opcoes: uc.opcoes.map(codigo => ({
+                    codigo,
+                    eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase())
+                }))
+            });
+        }
+        return { cursos, inscritas: [...inscritas.values()] };
+    } finally {
+        await browser.close();
+    }
+}
+
+async function main() {
+    const config = lerConfig('./config.json');
+    if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
+    const { cursos, inscritas } = await obterDadosReais(config);
+    const sugestao = otimizarOpcoes(cursos, inscritas);
+    console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
+    for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'}${opcao.indice >= 0 ? ` (opção atual ${opcao.indice + 1})` : ''}`);
+    if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
+    const destino = `otimizacao-${Date.now()}.json`;
+    fs.writeFileSync(destino, `${JSON.stringify({ sugestao, geradoEm: new Date().toISOString() }, null, 2)}\n`);
+    console.log(`Sugestão guardada em ${destino}; o config.json não foi alterado.`);
+    return sugestao;
+}
+
+if (require.main === module) main().catch(err => { console.error(`Erro ao otimizar: ${err.message}`); process.exitCode = 1; });
+
+module.exports = { obterDadosReais, main };

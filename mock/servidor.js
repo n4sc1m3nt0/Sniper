@@ -17,10 +17,21 @@
  *   6. Abertura ATRASADA (a coluna "Inscrever" só aparece passados alguns
  *      segundos), para testar o mecanismo de rondas em vez de assumir que
  *      abre logo no primeiro pedido.
+ *   7. Falhas opcionais: sessão expirada, HTTP 503/manutenção, aviso de
+ *      múltiplos separadores, vaga esgotada ao gravar, erro ao gravar,
+ *      inscrição já existente, conflito de horário e crash do servidor.
+ *   8. Cenário `caos`: respostas HTTP 503 aleatórias e repetíveis por seed.
  *
  * Uso:
  *   node mock/servidor.js
  *   (por omissão, porta 4000 — muda com MOCK_PORT se precisares)
+ *
+ * Ativa cenários com MOCK_CENARIOS, separados por vírgulas:
+ *   sessao-expirada, 503, multiplos-separadores, vaga-esgotada, caos,
+ *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio
+ * Temporizações: MOCK_VAGA_ESGOTA_MS (0, imediato), MOCK_SESSAO_EXPIRA_MS (3000),
+ * MOCK_CRASH_APOS_MS (1500). `ja-inscrita` usa MOCK_INSCRITAS para semear
+ * a turma previamente gravada, por exemplo: {"am1":"TP1"}.
  *
  * Depois, noutro terminal, corre o bot real apontado para aqui:
  *   MOCK_BASE_URL=http://localhost:4000 HEADLESS=false DRY_RUN=false \
@@ -35,6 +46,18 @@ const querystring = require('querystring');
 
 const PORTA = process.env.MOCK_PORT || 4000;
 const ATRASO_ABERTURA_MS = process.env.MOCK_DELAY_MS ? Number(process.env.MOCK_DELAY_MS) : 8000;
+// Cenários opcionais, separados por vírgulas. Ex.: MOCK_CENARIOS=503,multiplos-separadores
+const CENARIOS = new Set((process.env.MOCK_CENARIOS || '')
+    .split(',').map(x => x.trim().toLowerCase()).filter(Boolean));
+const MOCK_VAGA_ESGOTA_MS = Number(process.env.MOCK_VAGA_ESGOTA_MS ?? 0);
+const MOCK_SESSAO_EXPIRA_MS = Number(process.env.MOCK_SESSAO_EXPIRA_MS ?? 3000);
+const MOCK_CRASH_APOS_MS = Number(process.env.MOCK_CRASH_APOS_MS || 1500);
+const MOCK_CHAOS_PERCENT = Math.max(0, Math.min(100, Number(process.env.MOCK_CHAOS_PERCENT || 10)));
+let caosEstado = Number(process.env.MOCK_CHAOS_SEED || 20261123) >>> 0;
+function aleatorioCaos() {
+    caosEstado = (caosEstado * 1664525 + 1013904223) >>> 0;
+    return caosEstado / 0x100000000;
+}
 
 // ---------------------------------------------------------------------------
 // Estado em memória (reinicia sempre que o servidor reinicia)
@@ -42,8 +65,13 @@ const ATRASO_ABERTURA_MS = process.env.MOCK_DELAY_MS ? Number(process.env.MOCK_D
 const estado = {
     aberto: false,
     turmasAtribuidas: process.env.MOCK_INSCRITAS ? JSON.parse(process.env.MOCK_INSCRITAS) : {}, // slug -> código de turma
-    ucAtual: null
+    ucAtual: null,
+    paginaAbertaEm: new Map(),
+    crashDisparado: false,
+    sessaoCriadaEm: null
 };
+
+function temCenario(nome) { return CENARIOS.has(nome); }
 
 setTimeout(() => {
     estado.aberto = true;
@@ -225,6 +253,9 @@ function paginaUC(uc) {
     const notaRodapeExiste = uc.tabelas.some(t => t.turmas.some(x => x.notaRodape));
     return pagina(uc.nome, `
         <h1>${uc.nome} (mock)</h1>
+        ${temCenario('multiplos-separadores') ? '<div role="alert" class="aviso-separadores"><strong>Aviso:</strong> existem múltiplos separadores abertos. Feche os restantes separadores antes de continuar.</div>' : ''}
+        ${jaAtribuida ? `<p role="status" class="ja-inscrita">Esta UC já se encontra inscrita na turma ${jaAtribuida}.</p>` : ''}
+        ${temCenario('conflito-horario') ? '<p role="alert" class="erro-horario">Conflito de horário: a turma selecionada sobrepõe-se a uma UC já inscrita.</p>' : ''}
         ${!aberto ? '<p><em>As inscrições ainda não abriram — só a coluna "Ver Horário" está disponível.</em></p>' : ''}
         <form method="POST" action="/nonio/gravar.do?id=${uc.slug}">
             ${tabelas}
@@ -301,7 +332,11 @@ function lerCorpo(req) {
 }
 
 function temSessao(req) {
-    return (req.headers.cookie || '').includes('mockSessao=1');
+    const cookieExiste = (req.headers.cookie || '').includes('mockSessao=1');
+    if (!cookieExiste) return false;
+    if (temCenario('sessao-expirada') && estado.sessaoCriadaEm !== null &&
+        Date.now() - estado.sessaoCriadaEm >= MOCK_SESSAO_EXPIRA_MS) return false;
+    return true;
 }
 
 const servidor = http.createServer(async (req, res) => {
@@ -317,12 +352,23 @@ const servidor = http.createServer(async (req, res) => {
 
     console.log(`[mock] ${req.method} ${pathname}`);
 
+    if (temCenario('caos') && pathname !== '/nonio/security/login.do' && aleatorioCaos() * 100 < MOCK_CHAOS_PERCENT) {
+        console.warn(`[mock] Caos injetado: HTTP 503 em ${pathname} (seed ${process.env.MOCK_CHAOS_SEED || 20261123}).`);
+        return enviar(pagina('Manutenção aleatória (caos)', '<h1>503 Serviço temporariamente indisponível</h1><p>Falha aleatória de ensaio.</p>'), 503, { 'Retry-After': '1' });
+    }
+
     if (pathname === '/nonio/security/login.do' && req.method === 'GET') {
         return enviar(paginaLogin());
     }
 
+    // Resposta de manutenção configurável em qualquer pedido autenticado.
+    if (temCenario('503') && pathname !== '/nonio/security/login.do') {
+        return enviar(pagina('Manutenção', '<h1>Serviço temporariamente indisponível</h1><p>Manutenção programada. Tente novamente mais tarde.</p>'), 503, { 'Retry-After': '30' });
+    }
+
     if (pathname === '/nonio/security/login.do' && req.method === 'POST') {
         await lerCorpo(req); // não validamos credenciais, é só um mock
+        estado.sessaoCriadaEm = Date.now();
         res.writeHead(302, { Location: '/nonio/', 'Set-Cookie': 'mockSessao=1; Path=/' });
         return res.end();
     }
@@ -341,9 +387,11 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/nonio/uc.do' && req.method === 'GET') {
+        if (!temSessao(req)) return redirecionar('/nonio/security/login.do');
         const uc = UCS.find(u => u.slug === query.get('id'));
         if (!uc) return enviar('UC não encontrada no mock.', 404);
         estado.ucAtual = uc.slug;
+        estado.paginaAbertaEm.set(uc.slug, Date.now());
         return enviar(paginaUC(uc));
     }
 
@@ -355,6 +403,35 @@ const servidor = http.createServer(async (req, res) => {
     if (pathname === '/nonio/gravar.do' && req.method === 'POST') {
         const slug = query.get('id');
         const body = await lerCorpo(req);
+        if (!temSessao(req)) {
+            return redirecionar('/nonio/security/login.do');
+        }
+        if (temCenario('vaga-esgotada') && body.inscrever &&
+            Date.now() - Number(estado.paginaAbertaEm.get(slug) || 0) >= MOCK_VAGA_ESGOTA_MS) {
+            return enviar(pagina('Vaga esgotada', '<h1>Não foi possível gravar</h1><p role="alert">A vaga desta turma esgotou antes de confirmar a inscrição.</p><p><a href="/nonio/lista.do">Voltar à lista</a></p>'), 409);
+        }
+        if (temCenario('erro-ao-gravar')) {
+            return enviar(pagina('Erro ao gravar', '<h1>Erro do servidor</h1><p role="alert">Ocorreu um erro ao processar a inscrição. Tente novamente.</p>'), 500);
+        }
+        if (temCenario('crash-reinicio') && !estado.crashDisparado) {
+            estado.crashDisparado = true;
+            console.error('[mock] Simulação de crash antes de gravar. Reinicie o servidor para continuar.');
+            return setTimeout(() => process.exit(1), MOCK_CRASH_APOS_MS);
+        }
+        if (temCenario('conflito-horario') && body.inscrever) {
+            const uc = UCS.find(x => x.slug === slug);
+            const turma = uc?.tabelas.flatMap(t => t.turmas).find(t => t.codigo === body.inscrever);
+            const inscritos = UCS.filter(x => x.slug !== slug).flatMap(x => {
+                const codigo = estado.turmasAtribuidas[x.slug];
+                return x.tabelas.flatMap(t => t.turmas.filter(y => y.codigo === codigo));
+            });
+            if (turma && inscritos.some(x => x.horario === turma.horario)) {
+                return enviar(pagina('Conflito de horário', '<h1>Não foi possível gravar</h1><p role="alert">Conflito de horário com uma unidade curricular já inscrita.</p>'), 409);
+            }
+        }
+        if (temCenario('ja-inscrita') && estado.turmasAtribuidas[slug]) {
+            return enviar(pagina('Já inscrito', `<h1>Inscrição já existente</h1><p role="status">Esta UC já se encontra inscrita na turma ${estado.turmasAtribuidas[slug]}.</p>`), 409);
+        }
         if (body.inscrever) {
             estado.turmasAtribuidas[slug] = body.inscrever;
             console.log(`[mock] "${slug}" gravou a turma "${body.inscrever}".`);
@@ -368,6 +445,8 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 servidor.listen(PORTA, () => {
-    console.log(`[mock] A correr em http://localhost:${PORTA}`);
-    console.log(`[mock] Aponta o bot com: MOCK_BASE_URL=http://localhost:${PORTA}`);
+    const portaReal = servidor.address().port;
+    console.log(`[mock] A correr em http://localhost:${portaReal}`);
+    console.log(`[mock] Aponta o bot com: MOCK_BASE_URL=http://localhost:${portaReal}`);
+    if (temCenario('caos')) console.log(`[mock] Caos ativo: ${MOCK_CHAOS_PERCENT}% de falhas; seed ${process.env.MOCK_CHAOS_SEED || 20261123}.`);
 });

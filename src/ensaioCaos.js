@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+// Ensaio end-to-end isolado: executa o bot em DRY_RUN contra o mock local.
+// Nenhum pedido é enviado ao InforEstudante real e nenhuma inscrição é gravada.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const net = require('node:net');
+const { spawn } = require('node:child_process');
+
+const raiz = path.resolve(__dirname, '..');
+
+async function portaLivre() {
+    const servidor = net.createServer();
+    await new Promise((resolve, reject) => servidor.once('error', reject).listen(0, '127.0.0.1', resolve));
+    const porta = servidor.address().port;
+    await new Promise(resolve => servidor.close(resolve));
+    return porta;
+}
+
+function executar(comando, args, env, cwd, aoReceber = () => {}) {
+    return new Promise((resolve, reject) => {
+        const filho = spawn(comando, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+        let saida = '';
+        const acumular = bloco => {
+            const texto = bloco.toString();
+            saida += texto;
+            process.stdout.write(texto);
+            aoReceber(texto);
+        };
+        filho.stdout.on('data', acumular);
+        filho.stderr.on('data', acumular);
+        filho.once('error', reject);
+        filho.once('close', (codigo, sinal) => resolve({ codigo, sinal, saida }));
+    });
+}
+
+async function esperarMock(url, filho) {
+    const limite = Date.now() + 10_000;
+    while (Date.now() < limite) {
+        if (filho.exitCode !== null) throw new Error('O mock terminou antes de ficar disponível.');
+        try {
+            const resposta = await fetch(`${url}/nonio/security/login.do`);
+            if (resposta.status === 200) return;
+        } catch (_) { /* o servidor ainda está a iniciar */ }
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error('O mock não ficou disponível dentro de 10 segundos.');
+}
+
+async function main() {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-ensaio-caos-'));
+    const porta = await portaLivre();
+    const url = `http://127.0.0.1:${porta}`;
+    const envBase = { ...process.env, MOCK_PORT: String(porta), MOCK_CENARIOS: 'caos', MOCK_CHAOS_PERCENT: '30', MOCK_CHAOS_SEED: '20261123', MOCK_DELAY_MS: '0' };
+    const mock = spawn(process.execPath, [path.join(raiz, 'mock/servidor.js')], { cwd: pasta, env: envBase, stdio: ['ignore', 'pipe', 'pipe'] });
+    let logMock = '';
+    mock.stdout.on('data', b => { logMock += b.toString(); process.stdout.write(b); });
+    mock.stderr.on('data', b => { logMock += b.toString(); process.stdout.write(b); });
+
+    try {
+        fs.symlinkSync(path.join(raiz, 'src'), path.join(pasta, 'src'), 'dir');
+        await esperarMock(url, mock);
+        const config = {
+            timeoutEsperaMinutos: 0.5,
+            unidadesCurriculares: [
+                { nome: 'Análise Matemática I', opcoes: ['TP1', 'TP2'] },
+                { nome: 'Estruturas Discretas', opcoes: ['TP1', 'TP3'] },
+                { nome: 'Introdução à Programação e Resolução de Problemas', opcoes: ['TP1', 'TP2'] },
+                { nome: 'Tecnologias da Informática e Computadores', opcoes: ['PL1', 'PL9'] }
+            ],
+            notificacao: { ativa: false }
+        };
+        fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify(config, null, 2));
+        const resultado = await executar(process.execPath, [path.join(raiz, 'src/inscrever.js')], {
+            ...process.env,
+            MOCK_BASE_URL: url,
+            INFORESTUDANTE_USER: 'ensaio', INFORESTUDANTE_PASS: 'ensaio',
+            HEADLESS: 'true', DRY_RUN: 'true', TIMEOUT_ESPERA_MS: '30000'
+        }, pasta);
+        if (resultado.codigo !== 0) throw new Error(`Bot terminou com código ${resultado.codigo ?? resultado.sinal}.`);
+        if (!logMock.includes('Caos injetado')) throw new Error('A seed do ensaio não injetou nenhuma falha 503.');
+        const ficheiroResultado = fs.readdirSync(pasta).find(nome => /^resultado-.*\.json$/.test(nome));
+        if (!ficheiroResultado) throw new Error('O bot não produziu o ficheiro de resultados.');
+        const resultados = JSON.parse(fs.readFileSync(path.join(pasta, ficheiroResultado), 'utf8'));
+        const falhas = resultados.filter(item => !item.sucesso);
+        if (falhas.length) throw new Error(`O bot não recuperou todas as UCs: ${falhas.map(x => `${x.uc}: ${x.motivo}`).join('; ')}`);
+        console.log(`Ensaio concluído: ${resultados.length} UC(s) simuladas; falhas HTTP 503 injetadas e recuperadas; nenhuma inscrição real foi submetida.`);
+    } finally {
+        mock.kill('SIGTERM');
+        await new Promise(resolve => mock.once('close', resolve));
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+}
+
+if (require.main === module) main().catch(err => { console.error(`Ensaio de caos falhou: ${err.message}`); process.exitCode = 1; });
+module.exports = { portaLivre, executar, esperarMock, main };

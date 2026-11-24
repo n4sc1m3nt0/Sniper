@@ -10,17 +10,41 @@
  *   node src/agendar.js
  */
 const fs = require('fs');
-const { execFile } = require('child_process');
+const { spawn } = require('node:child_process');
+const { lerConfig } = require('./config');
+const { adquirirLock } = require('./lock');
+const { sincronizarRelogioServidor } = require('./relogio');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
 
 function carregarConfig() {
-    return JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+    return lerConfig('./config.json');
 }
 
 function calcularAlvo(config) {
-    return new Date(`${config.diaExecucao}T${config.horaExecucao}`);
+    if (typeof config?.diaExecucao !== 'string' || typeof config?.horaExecucao !== 'string') {
+        throw new Error('config.json tem de definir diaExecucao e horaExecucao para usar o agendador.');
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(config.diaExecucao)) {
+        throw new Error('diaExecucao inválido; usa o formato AAAA-MM-DD.');
+    }
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(config.horaExecucao)) {
+        throw new Error('horaExecucao inválida; usa o formato HH:MM ou HH:MM:SS.');
+    }
+
+    const alvo = new Date(`${config.diaExecucao}T${config.horaExecucao}`);
+    const dataUTC = new Date(`${config.diaExecucao}T00:00:00.000Z`);
+    if (Number.isNaN(alvo.getTime()) || Number.isNaN(dataUTC.getTime()) || dataUTC.toISOString().slice(0, 10) !== config.diaExecucao) {
+        throw new Error('diaExecucao não é uma data de calendário válida.');
+    }
+    const [ano, mes, dia] = config.diaExecucao.split('-').map(Number);
+    const [hora, minuto, segundo = 0] = config.horaExecucao.split(':').map(Number);
+    if (alvo.getFullYear() !== ano || alvo.getMonth() + 1 !== mes || alvo.getDate() !== dia ||
+        alvo.getHours() !== hora || alvo.getMinutes() !== minuto || alvo.getSeconds() !== segundo) {
+        throw new Error('diaExecucao/horaExecucao não correspondem a uma hora local válida.');
+    }
+    return alvo;
 }
 
 function log(...args) {
@@ -29,10 +53,10 @@ function log(...args) {
     fs.appendFileSync('agendador.log', linha + '\n');
 }
 
-async function esperarAte(alvo) {
+async function esperarAte(alvo, offsetServidorMs = 0) {
     while (true) {
         const agora = new Date();
-        const faltamMs = alvo.getTime() - agora.getTime();
+        const faltamMs = alvo.getTime() - (agora.getTime() + offsetServidorMs);
 
         if (faltamMs <= 0) return;
 
@@ -46,46 +70,106 @@ async function esperarAte(alvo) {
     }
 }
 
-function correrInscrever() {
-    return new Promise((resolve) => {
-        execFile('node', ['src/inscrever.js'], (error, stdout, stderr) => {
-            if (stdout) console.log(stdout);
-            if (stderr) console.error(stderr);
-            resolve(error ? { ok: false, erro: error.message } : { ok: true });
+function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
+    let pendente = '';
+    const escreverLinha = linha => {
+        const texto = linha.replace(/\r$/, '');
+        if (tipo === 'stderr') terminal.error(texto);
+        else terminal.log(texto);
+        fs.appendFileSync(ficheiroLog, `${texto}\n`);
+    };
+
+    stream.setEncoding('utf8');
+    stream.on('data', bloco => {
+        pendente += bloco;
+        const linhas = pendente.split('\n');
+        pendente = linhas.pop();
+        for (const linha of linhas) escreverLinha(linha);
+    });
+    stream.on('end', () => {
+        if (pendente) escreverLinha(pendente);
+        pendente = '';
+    });
+}
+
+function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', terminal = console, env = process.env } = {}) {
+    return new Promise(resolve => {
+        let erroArranque = null;
+        const filho = spawnFn(process.execPath, ['src/inscrever.js'], {
+            stdio: ['ignore', 'pipe', 'pipe'],
+            env: { ...process.env, ...env }
+        });
+        encaminharFluxo(filho.stdout, 'stdout', ficheiroLog, terminal);
+        encaminharFluxo(filho.stderr, 'stderr', ficheiroLog, terminal);
+        filho.on('error', erro => { erroArranque = erro; });
+        filho.on('close', (codigo, sinal) => {
+            if (erroArranque) resolve({ ok: false, erro: erroArranque.message });
+            else if (sinal) resolve({ ok: false, erro: `processo terminou com sinal ${sinal}` });
+            else if (codigo !== 0) resolve({ ok: false, erro: `processo terminou com código ${codigo}` });
+            else resolve({ ok: true });
         });
     });
 }
 
 async function main() {
+    // A leitura e a validação acontecem antes do cálculo e antes de esperar.
     const config = carregarConfig();
     const alvo = calcularAlvo(config);
+    const libertarLock = adquirirLock();
 
-    log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
+    try {
+        log(`Lock do agendador adquirido. PID ${process.pid}.`);
+        log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
 
-    if (isNaN(alvo.getTime())) {
-        throw new Error('diaExecucao/horaExecucao inválidos no config.json.');
-    }
-
-    await esperarAte(alvo);
-
-    log('Hora atingida! A correr src/inscrever.js...');
-
-    for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-        const resultado = await correrInscrever();
-        if (resultado.ok) {
-            log('inscrever.js terminou normalmente.');
-            return;
+        const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
+        const sincronizacao = await sincronizarRelogioServidor(baseUrl);
+        const offsetServidorMs = sincronizacao.sincronizado ? sincronizacao.offsetMs : 0;
+        if (sincronizacao.sincronizado) {
+            log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
+        } else {
+            log(`Não consegui sincronizar o relógio com o servidor (${sincronizacao.motivo}); vou usar o relógio local.`);
         }
-        log(`inscrever.js rebentou por completo (tentativa ${tentativa}/${MAX_TENTATIVAS}): ${resultado.erro}`);
-        if (tentativa < MAX_TENTATIVAS) {
-            await new Promise(r => setTimeout(r, ESPERA_ENTRE_TENTATIVAS_MS));
+
+        const warmupMinutos = Number(config.warmupMinutos || 0);
+        const instanteWarmup = new Date(alvo.getTime() - warmupMinutos * 60_000);
+        log(`Aquecimento ${warmupMinutos > 0 ? `${warmupMinutos} minutos antes` : 'desativado'}.`);
+
+        await esperarAte(instanteWarmup, offsetServidorMs);
+
+        log(warmupMinutos > 0 ? 'A iniciar o aquecimento do browser e da sessão...' : 'Hora atingida! A correr src/inscrever.js...');
+
+        for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
+            const resultado = await correrInscrever({ env: {
+                INFORESTUDANTE_ALVO_EPOCH_MS: String(alvo.getTime()),
+                INFORESTUDANTE_OFFSET_SERVIDOR_MS: String(offsetServidorMs),
+                INFORESTUDANTE_KEEPALIVE_SEGUNDOS: String(config.keepAliveSegundos || 30)
+            } });
+            if (resultado.ok) {
+                log('inscrever.js terminou normalmente.');
+                return;
+            }
+            log(`inscrever.js rebentou por completo (tentativa ${tentativa}/${MAX_TENTATIVAS}): ${resultado.erro}`);
+            if (tentativa < MAX_TENTATIVAS) {
+                await new Promise(r => setTimeout(r, ESPERA_ENTRE_TENTATIVAS_MS));
+            }
+        }
+
+        log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
+    } finally {
+        try {
+            libertarLock();
+            log('Lock do agendador libertado.');
+        } catch (err) {
+            console.error(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}:`, err.message);
         }
     }
-
-    log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
 }
 
-main().catch(err => {
-    console.error('Erro fatal no agendador:', err);
-    process.exit(1);
-});
+if (require.main === module) {
+    main().catch(err => {
+        console.error('Erro fatal no agendador:', err);
+        process.exit(1);
+    });
+}
+
+module.exports = { carregarConfig, calcularAlvo, esperarAte, encaminharFluxo, correrInscrever, main };
