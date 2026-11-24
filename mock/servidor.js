@@ -27,8 +27,8 @@
  *   (por omissão, porta 4000 — muda com MOCK_PORT se precisares)
  *
  * Ativa cenários com MOCK_CENARIOS, separados por vírgulas:
- *   sessao-expirada, 503, multiplos-separadores, vaga-esgotada, caos,
- *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma
+ *   sessao-expirada, sessao-ao-gravar, 503, multiplos-separadores, vaga-esgotada, caos,
+ *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma, nao-pre-marca
  * Temporizações: MOCK_VAGA_ESGOTA_MS (0, imediato), MOCK_SESSAO_EXPIRA_MS (3000),
  * MOCK_CRASH_APOS_MS (1500). `ja-inscrita` usa MOCK_INSCRITAS para semear
  * a turma previamente gravada, por exemplo: {"am1":"TP1"}.
@@ -217,7 +217,7 @@ function linhaTurma(codigo, prof, horario, disabled, notaRodape, aberto, jaAtrib
     const colunaInscrever = aberto
         ? (disabled
             ? `<td><span class="remember">Sem vagas</span></td>`
-            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${codigo}" ${[].concat(jaAtribuida || []).includes(codigo) ? 'checked' : ''}></td>`)
+            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${codigo}" ${!temCenario('nao-pre-marca') && [].concat(jaAtribuida || []).includes(codigo) ? 'checked' : ''}></td>`)
         : '';
     return `
         <tr>
@@ -404,6 +404,9 @@ const servidor = http.createServer(async (req, res) => {
         const slug = query.get('id');
         const body = await lerCorpo(req);
         if (!temSessao(req)) {
+            return redirecionar('/nonio/security/login.do');
+        }
+        if (temCenario('sessao-ao-gravar')) {
             return redirecionar('/nonio/security/login.do');
         }
         if (temCenario('vaga-esgotada') && body.inscrever &&

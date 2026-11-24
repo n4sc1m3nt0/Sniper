@@ -71,6 +71,15 @@ test('gravada → pendente só serve para um parcial com o que falta dito', () =
     assert.deepEqual(r.faltam, ['PL']);
 });
 
+test('gravada → pendente também aceita uma recusa explícita do servidor, sem a tratar como incerta', () => {
+    const gravada = { uc: 'X', fase: 'gravada', tentativa: ['TP1'], gravacoesSemConfirmacao: 0 };
+    assert.throws(() => transitar(gravada, 'pendente', {}), /parcial|recusa/i);
+    const r = transitar(gravada, 'pendente', { respostaRejeitada: true, motivo: 'vaga esgotada' });
+    assert.equal(r.fase, 'pendente');
+    assert.equal(r.motivo, 'vaga esgotada');
+    assert.equal('respostaRejeitada' in r, false, 'a autorização é só para a transição');
+});
+
 test('podeGravar: só pendente e selecionada podem gravar', () => {
     assert.equal(podeGravar(undefined), true);
     assert.equal(podeGravar({ fase: 'pendente' }), true);

@@ -160,6 +160,33 @@ test('C1.2: antes da primeira gravação, a lista já mostra uma opção alvo e 
     assert.match(r.lista, /TP1/);
 });
 
+test('C1.4: vaga esgotada é recusa explícita e tenta a próxima opção na mesma ronda', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'vaga-esgotada');
+    assert.equal(r.fasesNoPedido.length, 2, `não tentou a opção seguinte imediatamente: ${r.logs.join(' | ')}`);
+    assert.equal(r.resultado.fase, 'pendente', 'marcou como incerta apesar da recusa HTTP 409');
+    assert.match(r.resultado.motivo, /vaga/i);
+});
+
+test('C1.4: sessão expirada durante a gravação interrompe a UC com classificação explícita', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'sessao-ao-gravar');
+    assert.equal(r.fasesNoPedido.length, 1, 'tentou a segunda turma com sessão expirada');
+    assert.equal(r.resultado.desistir, true);
+    assert.equal(r.resultado.fase, 'pendente');
+    assert.match(r.resultado.motivo, /sess[aã]o/i);
+    assert.match(r.logs.join('\n'), /sess[aã]o expirou/i);
+});
+
+test('C1.4: formulário com várias turmas não inventa qual ficou sem vaga', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] }, 'vaga-esgotada');
+    assert.equal(r.fasesNoPedido.length, 1, 'tentou outra combinação sem saber qual turma foi recusada');
+    assert.equal(r.resultado.desistir, true);
+    assert.equal(r.resultado.fase, 'pendente');
+    assert.match(r.resultado.motivo, /não identificou qual falhou/i);
+});
+
 test('C1.2: perfis já preenchidos com as turmas alvo são concluídos sem gravar', { timeout: 120000 }, async (t) => {
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
     const r = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] }, '', { tic: ['PL10', 'TP1'] });
@@ -287,12 +314,14 @@ test('C1.1: clicarConfirmar corre o gancho ANTES do clique (página falsa)', asy
     assert.deepEqual(ordem, ['gancho', 'clique']);
 });
 
-test('C1.1: as duas rotas passam o gancho «gravada» a clicarConfirmar', () => {
+test('C1.1/C1.3: as duas rotas persistem «gravada» e capturam evidência antes/depois do clique', () => {
     const fonte = fs.readFileSync(path.join(RAIZ, 'src', 'inscrever.js'), 'utf8');
     for (const nome of ['executarInscricao', 'executarInscricaoPorPerfis']) {
         const inicio = fonte.indexOf(`async function ${nome}(`);
         const corpo = fonte.slice(inicio, fonte.indexOf('\n}\n', inicio));
-        assert.match(corpo, /const gravarAntes = \(\) => registar\(ciclo, uc\.nome, 'gravada'/, `${nome}: falta o registo da fase «gravada»`);
-        assert.match(corpo, /clicarConfirmar\(page, log, gravarAntes\)/, `${nome}: o gancho não é passado a clicarConfirmar`);
+        assert.match(corpo, /const gravarAntes = async \(\) => \{[\s\S]*?registar\(ciclo, uc\.nome, 'gravada'/, `${nome}: falta o registo da fase «gravada»`);
+        assert.match(corpo, /if \(evidencia\) \{[\s\S]*?evidencia\.antes\(/, `${nome}: falta evidência antes de gravar`);
+        assert.match(corpo, /evidencia\.depois\(dados\)/, `${nome}: falta evidência depois de gravar`);
+        assert.match(corpo, /clicarConfirmar\(page, log, gravarAntes, gravarDepois\)/, `${nome}: os ganchos não são passados a clicarConfirmar`);
     }
 });

@@ -1,5 +1,19 @@
-<!-- CHANGELOG_FINGERPRINT: seq=13 file=INFORESTUDANTE_BOT_PROJECT_STATUS-13.md app_sha256_12=91cc161d2157 changelog_sha256_12=5bbc25c01e60 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=15 file=INFORESTUDANTE_BOT_PROJECT_STATUS-15.md app_sha256_12=3cf292bbcc07 changelog_sha256_12=27096f6bc9e4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 14 — C1.4: classificação e resposta a recusas do servidor (v2.0.14)
+
+- `src/inscrever.js`: uma recusa explícita por falta de vaga volta a UC para `pendente` e tenta a próxima opção na mesma ronda. Um redirecionamento para login é classificado como sessão expirada; conflito explícito interrompe a UC. Respostas ambíguas ou 5xx continuam `incerta` e seguem a reconciliação da C1.1.
+- `src/maquinaEstados.js`: permite `gravada → pendente` só com sinal explícito de recusa do servidor ou quando a gravação foi parcial; o sinal de autorização não fica guardado.
+- `mock/servidor.js`: cenário `sessao-ao-gravar`. `test/perfis.test.js` cobre falta de vaga, sessão expirada e a recusa segura de tentar combinações às cegas em formulários com vários perfis; `test/estados.test.js` cobre a nova transição.
+- Os testes novos falharam antes do código; uma mutação que removeu o tratamento de vaga esgotada fez o teste de fallback falhar. `npm test`: 115 testes passam em Node 26 (macOS). Só mock e páginas falsas; não acessei o site real nem gravei. Gate G-4 continua aberto.
+
+## Round 13 — C1.3: evidência antes e depois de cada gravação (v2.0.13)
+
+- Novo `src/evidencia.js`: guarda HTML e screenshot antes/depois de cada envio real de «Gravar», além de um JSON com a fase HTTP, caminho da resposta POST, URL final sem query string e mensagens visíveis. Os ficheiros ficam em `debug/evidencias-gravacao/`, já excluído das entregas.
+- `src/inscrever.js`: as rotas de `opcoes` e `perfis` capturam a evidência, com o registo «gravada» persistido antes do primeiro screenshot. A captura só corre fora de DRY_RUN; se a captura anterior falhar, não envia o formulário.
+- `test/evidencia.test.js` testa os ficheiros e a ordem antes/clique/depois com página falsa; `test/perfis.test.js` protege as duas integrações. Os testes de evidência falharam antes do código e a remoção temporária da captura posterior fez o teste ficar vermelho.
+- `npm test`: 111 testes passam em Node 26 (macOS). Usei somente páginas falsas e o mock; não acessei o site real e nada foi gravado. Gate G-4 continua aberto.
 
 ## Round 12 — C1.2: reconciliação antes da primeira gravação (v2.0.12)
 

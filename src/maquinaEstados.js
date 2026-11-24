@@ -3,7 +3,7 @@
  * C1.1: máquina de estados por UC. Módulo puro (princípio 7): não lê nem
  * escreve ficheiros, não escreve no terminal; recebe um registo e devolve outro.
  *
- *   pendente → selecionada → gravada → confirmada | incerta | pendente (parcial)
+ *   pendente → selecionada → gravada → confirmada | incerta | pendente (parcial/recusa explícita)
  *   incerta  → confirmada | pendente (só depois de reconciliar com a lista) | incerta
  *   pendente → confirmada (só com a lista lida: a UC já estava inscrita)
  *   pendente → falhada → pendente (uma execução nova tenta outra vez)
@@ -56,11 +56,12 @@ function transitar(registo, para, dados = {}) {
     if (de === 'gravada' && para === 'pendente') {
         const parcial = dados.parcial === true && Array.isArray(dados.turmas) && dados.turmas.length > 0
             && Array.isArray(dados.faltam) && dados.faltam.length > 0;
-        if (!parcial) throw new Error('Transição não permitida: gravada → pendente só serve para um parcial (com `turmas` e `faltam`).');
+        const respostaRejeitada = dados.respostaRejeitada === true;
+        if (!parcial && !respostaRejeitada) throw new Error('Transição não permitida: gravada → pendente só serve para um parcial ou uma recusa explícita do servidor.');
     }
     const nome = dados.uc || registo?.uc;
     if (typeof nome !== 'string' || !nome.trim()) throw new Error('Falta o nome da UC.');
-    const { reconciliada, ...resto } = dados; // `reconciliada` é só a prova da transição, não se guarda
+    const { reconciliada, respostaRejeitada, ...resto } = dados; // provas da transição não ficam no registo
     const novo = { ...resto, uc: nome, fase: para, sucesso: para === 'confirmada' };
     const contador = resto.gravacoesSemConfirmacao ?? registo?.gravacoesSemConfirmacao;
     if (contador !== undefined) novo.gravacoesSemConfirmacao = contador;

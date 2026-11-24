@@ -12,6 +12,7 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
+const { criarEvidenciaGravacao } = require('./evidencia');
 const {
     guardarScreenshot,
     navegarComRetries,
@@ -174,6 +175,21 @@ function fecharSemSucesso(ciclo, resultado) {
     fecharResultado(ciclo, { ...herdar(anterior), ...resultado, fase });
 }
 
+function categoriaDaResposta(page, erro) {
+    const url = typeof page.url === 'function' ? page.url().toLowerCase() : '';
+    if (/\/login(?:\.do)?(?:[/?#]|$)/.test(url)) return 'sessao_expirada';
+    return erro.categoria;
+}
+
+function registarRecusaDoServidor(ciclo, uc, categoria, detalhe) {
+    registar(ciclo, uc.nome, 'pendente', {
+        respostaRejeitada: true,
+        turma: null,
+        tentativa: undefined,
+        motivo: `servidor recusou a gravação (${categoria})${detalhe ? `: ${detalhe}` : ''}`
+    });
+}
+
 /**
  * Uma UC «incerta» (gravámos e não conseguimos confirmar, ou o processo parou
  * a meio) nunca regrava às cegas: primeiro lê-se a lista de inscrições.
@@ -261,7 +277,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     return null;
 }
 
-async function clicarConfirmar(page, log, antesDoClique = null) {
+async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique = null) {
     const botaoGravar = page
         .locator('#botaoGravar')
         .or(page.getByRole('button', { name: 'Gravar' }))
@@ -278,8 +294,19 @@ async function clicarConfirmar(page, log, antesDoClique = null) {
         log('  [DRY RUN] Não cliquei realmente em "Gravar".');
         return true;
     }
-    if (antesDoClique) antesDoClique(); // C1.1: a fase «gravada» vai para o disco ANTES do clique
-    await botaoGravar.first().click();
+    if (antesDoClique) await antesDoClique(); // C1.1: a fase «gravada» e a evidência vão para o disco ANTES do clique
+    let erroClique = null;
+    try {
+        await botaoGravar.first().click();
+    } catch (err) {
+        erroClique = err; // o servidor pode ter recebido o pedido apesar do timeout do browser
+    }
+    if (depoisDoClique) {
+        await page.waitForLoadState('domcontentloaded').catch(() => {});
+        const erroPagina = await capturarErroDaPagina(page);
+        await depoisDoClique({ estadoHttp: erroPagina.status, urlFinal: page.url(), mensagens: erroPagina.mensagens });
+    }
+    if (erroClique) throw erroClique;
     return true;
 }
 
@@ -372,6 +399,7 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
         return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', motivo: MOTIVO_GRAVACOES(MAX_GRAVACOES_SEM_CONFIRMACAO) };
     }
     await guardarScreenshot(page, `${uc.nome}-antes`);
+    let motivoUltimaRecusa = null;
 
     for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {
         log(`  [${uc.nome}] A tentar a turma ${codigoTurma}...`);
@@ -385,8 +413,18 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
         }
         registar(ciclo, uc.nome, 'selecionada', { turma: codigoTurma });
 
-        const gravarAntes = () => registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] });
-        const cliqueGravar = await clicarConfirmar(page, log, gravarAntes);
+        const evidencia = DRY_RUN ? null : criarEvidenciaGravacao(page, { uc: uc.nome, turmas: [codigoTurma] });
+        const gravarAntes = async () => {
+            registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] });
+            if (evidencia) {
+                const estadoPagina = await capturarErroDaPagina(page);
+                await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
+            }
+        };
+        const gravarDepois = evidencia ? dados => evidencia.depois(dados) : null;
+        let cliqueGravar;
+        try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
+        catch (err) { evidencia?.cancelar(); throw err; }
         await guardarScreenshot(page, `${uc.nome}-${codigoTurma}-depois`);
 
         if (!cliqueGravar) {
@@ -395,9 +433,33 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
         }
 
         const erroServidor = await capturarErroDaPagina(page);
+        const categoriaResposta = categoriaDaResposta(page, erroServidor);
         if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
             const detalhe = erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`;
-            log(`  Resposta do servidor após "Gravar" (${erroServidor.categoria}): ${detalhe}`);
+            log(`  Resposta do servidor após "Gravar" (${categoriaResposta}): ${detalhe}`);
+        }
+
+        if (categoriaResposta === 'vaga_esgotada') {
+            const detalhe = erroServidor.mensagens.join(' | ');
+            registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
+            motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por falta de vaga; última resposta: ${detalhe || 'vaga esgotada'}`;
+            log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por falta de vaga; vou tentar a próxima opção já.`);
+            if (indiceOpcao + 1 < uc.opcoes.length) {
+                await garantirNaListaDeInscricoes(page, log);
+                if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+                    return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por falta de vaga e não consegui reabrir a UC` };
+                }
+            }
+            continue;
+        }
+        if (['sessao_expirada', 'conflito_horario'].includes(categoriaResposta)) {
+            const detalhe = erroServidor.mensagens.join(' | ');
+            registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
+            const motivo = categoriaResposta === 'sessao_expirada'
+                ? 'a sessão expirou ao gravar; parei esta UC para renovar a sessão antes de tentar outra turma'
+                : 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação';
+            log(`  [${uc.nome}] ${motivo}.`);
+            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo };
         }
 
         if (DRY_RUN) {
@@ -414,7 +476,7 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
         return { ...resultado, motivo: `gravei ${codigoTurma} mas não consegui confirmar na lista; reconcilio com a lista antes de gravar outra vez` };
     }
 
-    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'todas as opções esgotaram/falharam' };
+    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: motivoUltimaRecusa || 'todas as opções esgotaram/falharam' };
 }
 
 /**
@@ -489,14 +551,36 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
     }
 
     registar(ciclo, uc.nome, 'selecionada', { turma: escolhidas.join(' e '), tentativa: escolhidas });
-    const gravarAntes = () => registar(ciclo, uc.nome, 'gravada', { turma: escolhidas.join(' e '), tentativa: escolhidas, ...(jaInscritas.length ? { jaInscritas } : {}), ...(faltam.length ? { faltam } : {}) });
-    const cliqueGravar = await clicarConfirmar(page, log, gravarAntes);
+    const evidencia = DRY_RUN ? null : criarEvidenciaGravacao(page, { uc: uc.nome, turmas: escolhidas });
+    const gravarAntes = async () => {
+        registar(ciclo, uc.nome, 'gravada', { turma: escolhidas.join(' e '), tentativa: escolhidas, ...(jaInscritas.length ? { jaInscritas } : {}), ...(faltam.length ? { faltam } : {}) });
+        if (evidencia) {
+            const estadoPagina = await capturarErroDaPagina(page);
+            await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
+        }
+    };
+    const gravarDepois = evidencia ? dados => evidencia.depois(dados) : null;
+    let cliqueGravar;
+    try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
+    catch (err) { evidencia?.cancelar(); throw err; }
     await guardarScreenshot(page, `${uc.nome}-${escolhidas.join('+')}-depois`);
     if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui clicar em "Gravar"' };
 
     const erroServidor = await capturarErroDaPagina(page);
+    const categoriaResposta = categoriaDaResposta(page, erroServidor);
     if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
-        log(`  Resposta do servidor após "Gravar" (${erroServidor.categoria}): ${erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`}`);
+        log(`  Resposta do servidor após "Gravar" (${categoriaResposta}): ${erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`}`);
+    }
+    if (['vaga_esgotada', 'sessao_expirada', 'conflito_horario'].includes(categoriaResposta)) {
+        const detalhe = erroServidor.mensagens.join(' | ');
+        registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
+        const motivo = categoriaResposta === 'vaga_esgotada'
+            ? 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não tento combinações às cegas'
+            : categoriaResposta === 'sessao_expirada'
+                ? 'a sessão expirou ao gravar; parei esta UC para renovar a sessão antes de tentar outra turma'
+                : 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação';
+        log(`  [${uc.nome}] ${motivo}.`);
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo };
     }
     const todas = [...jaInscritas, ...escolhidas];
     if (DRY_RUN) {
