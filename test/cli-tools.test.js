@@ -37,6 +37,33 @@ test('otimizador escolhe a primeira combinação sem sobreposições', () => {
     assert.deepEqual(resultado.opcoes.map(o => o.codigo), ['TP2', 'TP1']);
 });
 
+test('otimizador aplica preferências de dias livres e janelas sem ultrapassar conflitos', () => {
+    const cursos = [{ nome: 'UC A', opcoes: [
+        { codigo: 'TP1', eventos: [evento('UC A', 'TP1', false, 9, 11)] },
+        { codigo: 'TP2', eventos: [evento('UC A', 'TP2', false, 14, 16)] }
+    ] }];
+    const resultado = otimizarOpcoes(cursos, [], {
+        diasLivres: ['seg'],
+        janelasPreferidas: [{ inicio: '14:00', fim: '18:00' }]
+    });
+    assert.equal(resultado.opcoes[0].codigo, 'TP2');
+    assert.equal(resultado.pontuacao, 11);
+    assert.deepEqual(resultado.opcoes[0].motivos, ['2.ª opção', 'aula num dia livre (seg)', 'dentro de janela preferida']);
+});
+
+test('otimizador prioriza zero conflitos mesmo quando a preferência horária penaliza', () => {
+    const cursos = [
+        { nome: 'UC A', opcoes: [{ codigo: 'TP1', eventos: [evento('UC A', 'TP1', false, 9, 11)] }] },
+        { nome: 'UC B', opcoes: [
+            { codigo: 'TP1', eventos: [evento('UC B', 'TP1', false, 10, 12)] },
+            { codigo: 'TP2', eventos: [evento('UC B', 'TP2', false, 12, 14)] }
+        ] }
+    ];
+    const resultado = otimizarOpcoes(cursos, [], { diasLivres: ['seg'] });
+    assert.equal(resultado.conflitos, 0);
+    assert.equal(resultado.opcoes[1].codigo, 'TP2');
+});
+
 test('preflight identifica credenciais ausentes sem revelar valores', () => {
     assert.deepEqual(verificarAmbiente({ INFORESTUDANTE_USER: 'aluno' }), { utilizador: true, password: false });
 });

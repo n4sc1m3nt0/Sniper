@@ -42,10 +42,11 @@ async function main() {
     const config = lerConfig('./config.json');
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
     const { cursos, inscritas } = await obterDadosReais(config);
-    const sugestao = otimizarOpcoes(cursos, inscritas);
+    const sugestao = otimizarOpcoes(cursos, inscritas, config.preferenciasHorario || {});
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
-    for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'}${opcao.indice >= 0 ? ` (opção atual ${opcao.indice + 1})` : ''}`);
+    for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
+    console.log(`Pontuação de preferências (menor é melhor): ${sugestao.pontuacao}.`);
     const destino = `otimizacao-${Date.now()}.json`;
     fs.writeFileSync(destino, `${JSON.stringify({ sugestao, geradoEm: new Date().toISOString() }, null, 2)}\n`);
     console.log(`Sugestão guardada em ${destino}; o config.json não foi alterado.`);

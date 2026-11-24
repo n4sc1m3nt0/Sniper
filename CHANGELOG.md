@@ -1,5 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=23 file=INFORESTUDANTE_BOT_PROJECT_STATUS-23.md app_sha256_12=3fc1f96f8ecb changelog_sha256_12=c6d8b388da97 (bump-round.mjs: app hash CHANGED, changelog hash recomputed; C2.5: fatia inicial JSDoc em três módulos; tipagem global continua em curso) -->
+<!-- CHANGELOG_FINGERPRINT: seq=24 file=INFORESTUDANTE_BOT_PROJECT_STATUS-24.md app_sha256_12=8991f88d13cf changelog_sha256_12=44b70663a7d1 (bump-round.mjs: app hash unchanged, changelog hash recomputed; C3.1 fechado; changelog ordenado por ronda) -->
 # Changelog
+
+## Round 24 — C3.1: planeador de horário com preferências (v2.0.24)
+
+- O otimizador aceita dias livres, janelas preferidas e pesos para essas preferências e para a ordem das turmas.
+- Minimiza conflitos primeiro; aplica a pontuação de preferências apenas entre combinações com o mesmo número de conflitos.
+- Cada escolha explica a ordem da opção e as penalizações ou encaixes horários. `config.example.json` mostra `preferenciasHorario`; o otimizador não altera `config.json`.
+- Testes cobrem escolha por janela e prioridade absoluta de conflitos; os tipos e os testes relevantes passaram. Não acessei o site nem submeti formulários.
 
 ## Round 23 — C2.5: JSDoc e verificação inicial de tipos (v2.0.23)
 

@@ -61,7 +61,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 
 ## M2 — Pós-D
 
-- **C3.1** Planeador de horário com pesos (dias livres, janelas, preferências); explica a escolha e propõe o `config.json`. Parte do `otimizar`.
+- **C3.1** ✅ Concluído na ronda 24: planeador considera dias livres, janelas horárias e a ordem de preferência, mantém conflitos como prioridade superior, explica cada opção e só propõe o bloco `preferenciasHorario` em `config.example.json`; não altera o `config.json` do aluno.
 - **C3.2** `npm run configurar`: assistente que lê a lista real e propõe UCs e turmas com os nomes exatos.
 - **C3.3** Vigia de vagas: rever o `vigia`; avisa quando abre vaga numa turma desejada, com ritmo mínimo (ver D3).
 - **C3.4** Troca segura de turma: só com vagas, com confirmação; precisa de evidência sobre o que o site faz ao substituir.

@@ -21,20 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.23 (round 23, C2.5: JSDoc e verificação inicial de tipos)
+**Current version:** v2.0.24 (round 24, C3.1: planeador de horário com preferências)
 
-**Fingerprint:** seq=23 · app=version.mjs ·
-app_sha256_12=3fc1f96f8ecb (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=24 · app=version.mjs ·
+app_sha256_12=8991f88d13cf (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=c6d8b388da97 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 23) · matches the
+changelog_sha256_12=44b70663a7d1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 24) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 23):** C2.5, fatia inicial: `tsc --checkJs` cobre `horarios.js`, `otimizador.js` e `maquinaEstados.js`, integrado em `npm run check`. A suite completa passou (153 testes) e a verificação tipada passou. Cobertura do restante de `src/` revelou erros e continua pendente. Confirmei que não existe `outputs/` no projeto. Não acessei o site nem submeti formulários. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
+**Last updated (round 24):** C3.1: o otimizador pontua dias livres, janelas horárias e ordem das opções, explica cada escolha e mantém a minimização de conflitos como prioridade. Configuração apenas proposta em `config.example.json`; não alterei `config.json`. Suite completa passou (153 testes); Chromium local ficou disponível. C2.5 continua em curso, com cobertura inicial em três módulos; o restante `src/` ainda tem erros de tipagem. Não existe `outputs/` no projeto nem nos pacotes. Não acessei o site nem submeti formulários. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
 
 ## Snapshot
 
@@ -44,12 +44,11 @@ instructions item 11 above before doing anything else.
 - Done: round 17: C1.7 (heartbeat periódico com monitor externo de silêncio; falha reportada e monitor pausado no sucesso).
 - Done: round 22: C2.4 (fuzz determinístico nos três parsers; corrigidos inputs inválidos e matching no Playwright).
 - In progress: round 23: C2.5 (JSDoc e verificação TypeScript inicial em três módulos; cobertura restante pendente).
+- Done: round 24: C3.1 (preferências horárias com pesos, explicação de escolhas e proposta de configuração).
 - Done: round 21: C2.3 (comparação estrutural da página com fixtures, em modo só de leitura).
 - Done: round 20: C2.2 (`npm run check` para testes, mock e verificações estáticas).
 - Done: round 19: C2.1 (replay isolado de fixtures anonimizadas e cenários adicionais do mock).
-- Done: round 18: C1.8 (latência de abertura ao primeiro POST por UC, limite de 2 pedidos/s por omissão).
-- Done: round 13: C1.3 (HTML, screenshot, estado HTTP, URL final e mensagens por gravação; somente fora de DRY_RUN).
-- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`, `docs/archive/status/status-archive-done-10-10.md`, `docs/archive/status/status-archive-done-11-11.md`, `docs/archive/status/status-archive-done-12-12.md`
+- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`, `docs/archive/status/status-archive-done-10-10.md`, `docs/archive/status/status-archive-done-11-11.md`, `docs/archive/status/status-archive-done-12-12.md`, `docs/archive/status/status-archive-done-13-18.md`
 
 ## Next up
 

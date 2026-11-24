@@ -29,4 +29,12 @@ test('config.example.json, depois de preenchido, é uma config válida', () => {
     });
     const config = validarConfig(preenchido);
     assert.ok(config.unidadesCurriculares.some(uc => uc.perfis));
+    assert.deepEqual(config.preferenciasHorario.diasLivres, ['seg', 'sex']);
+});
+
+test('config rejeita pesos negativos e janelas horárias inválidas', () => {
+    const config = JSON.parse(texto);
+    config.unidadesCurriculares = [{ nome: 'UC', opcoes: ['TP1'] }];
+    config.preferenciasHorario = { pesos: { diaLivre: -1 }, janelasPreferidas: [{ inicio: '18:00', fim: '09:00' }] };
+    assert.throws(() => validarConfig(config), /peso conhecido|início anterior/);
 });

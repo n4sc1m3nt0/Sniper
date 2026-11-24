@@ -41,6 +41,37 @@ function perfisDaUC(uc) {
     return [{ perfil: null, opcoes: uc.opcoes }];
 }
 
+function validarPreferenciasHorario(preferencias, erros) {
+    if (!preferencias || typeof preferencias !== 'object' || Array.isArray(preferencias)) {
+        erros.push('preferenciasHorario tem de ser um objeto.');
+        return;
+    }
+    const diasValidos = new Set(['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']);
+    if (preferencias.diasLivres !== undefined && (!Array.isArray(preferencias.diasLivres) || preferencias.diasLivres.some(dia => !diasValidos.has(dia)))) {
+        erros.push('preferenciasHorario.diasLivres só pode conter seg, ter, qua, qui, sex, sáb ou dom.');
+    }
+    if (preferencias.janelasPreferidas !== undefined) {
+        if (!Array.isArray(preferencias.janelasPreferidas)) erros.push('preferenciasHorario.janelasPreferidas tem de ser uma lista.');
+        else preferencias.janelasPreferidas.forEach((janela, indice) => {
+            const campo = `preferenciasHorario.janelasPreferidas[${indice}]`;
+            const hora = valor => {
+                const m = /^(\d{2}):(\d{2})$/.exec(valor || '');
+                return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
+            };
+            const inicio = hora(janela?.inicio);
+            const fim = hora(janela?.fim);
+            if (inicio === null || fim === null || inicio >= fim) erros.push(`${campo} precisa de início e fim válidos (HH:MM), com início anterior ao fim.`);
+        });
+    }
+    const pesosEsperados = ['diaLivre', 'foraJanela', 'ordemOpcoes'];
+    if (preferencias.pesos !== undefined) {
+        if (!preferencias.pesos || typeof preferencias.pesos !== 'object' || Array.isArray(preferencias.pesos)) erros.push('preferenciasHorario.pesos tem de ser um objeto.');
+        else for (const [peso, valor] of Object.entries(preferencias.pesos)) {
+            if (!pesosEsperados.includes(peso) || !Number.isFinite(valor) || valor < 0) erros.push(`preferenciasHorario.pesos.${peso} tem de ser um peso conhecido, numérico e não negativo.`);
+        }
+    }
+}
+
 function validarConfig(config) {
     const erros = [];
     const numeroPositivo = (valor, caminho) => {
@@ -68,6 +99,7 @@ function validarConfig(config) {
     if (config.conflitosReserva !== undefined && !['ignorar', 'avisar', 'saltar'].includes(config.conflitosReserva)) {
         erros.push('conflitosReserva tem de ser "ignorar", "avisar" ou "saltar".');
     }
+    if (config.preferenciasHorario !== undefined) validarPreferenciasHorario(config.preferenciasHorario, erros);
 
     if (!Array.isArray(config.unidadesCurriculares) || config.unidadesCurriculares.length === 0) {
         erros.push('unidadesCurriculares tem de ser uma lista com pelo menos uma UC.');

@@ -2,14 +2,14 @@
 .env.example	48481f17	507
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	9f842ff3	9840
+CHANGELOG.md	0f669e28	10461
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	5c9e35bf	18956
-INFORESTUDANTE_BOT_PROJECT_STATUS-23.md	666940c6	7224
+FILES.baseline.json	7ac4707e	18717
+INFORESTUDANTE_BOT_PROJECT_STATUS-24.md	f35f742f	7327
 README.md	b761d2a9	17952
-ROADMAP.md	0adcb670	17305
+ROADMAP.md	218ee3fd	17447
 chicla.policy.json	300712eb	198
-config.example.json	701123aa	747
+config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
@@ -19,6 +19,7 @@ docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
+docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
@@ -36,7 +37,7 @@ scripts/check.js	0ec0a6fb	2304
 src/agendar.js	cb30a5f3	10389
 src/anonimizar.js	1ba64315	7028
 src/capturar.js	ad3bdee7	8060
-src/config.js	3caf9d17	6976
+src/config.js	9ae6adcd	9076
 src/deriva.js	375f7496	4448
 src/diagnostico.js	4b1f5f6b	4472
 src/ensaioCaos.js	7181d9ab	4970
@@ -58,8 +59,8 @@ src/login.js	ab35efe2	3100
 src/maquinaEstados.js	9927ad05	4511
 src/notificacoes.js	fadf13d8	1462
 src/nucleo.js	a084faa4	13940
-src/otimizador.js	f6115f4b	1906
-src/otimizar.js	57b99743	3277
+src/otimizador.js	4476436d	5541
+src/otimizar.js	b717ccf0	3368
 src/pontosControlo.js	c027ea2e	3084
 src/preflight.js	f8cf572e	6042
 src/relatorio.js	19ebc7fe	3032
@@ -77,8 +78,8 @@ test/anonimizar.test.js	8acebc9e	5581
 test/capturar.test.js	e85921d6	6673
 test/check-runner.test.js	585d2051	1372
 test/checkpoints.test.js	b84f2ed9	2955
-test/cli-tools.test.js	f22976b1	5560
-test/config-exemplo.test.js	72875d0d	1519
+test/cli-tools.test.js	80f9e34e	6852
+test/config-exemplo.test.js	886be5ca	1987
 test/config-shutdown.test.js	fec7c5d6	2915
 test/confirmacao-lista.test.js	cf267097	3250
 test/conflitos-reserva.test.js	7858c017	3499
@@ -121,4 +122,4 @@ test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	ac7a645c	6443
 test/time-sync-warmup.test.js	e0c1feba	2051
 tsconfig.json	04deb516	330
-version.mjs	93a3d786	537
+version.mjs	b55bede4	504
