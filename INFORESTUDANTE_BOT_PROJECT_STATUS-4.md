@@ -21,23 +21,24 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.2 (round 2: `npm run capturar`; decisões D1 a D8 confirmadas)
+**Current version:** v2.0.3 (round 3: `npm run anonimizar`; decisões D1 a D12 confirmadas)
 
-**Fingerprint:** seq=3 · app=version.mjs ·
-app_sha256_12=fb44dbd34cca (of everything below the app file's own
+**Fingerprint:** seq=4 · app=version.mjs ·
+app_sha256_12=2f50794e1e0d (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=70f1be0e0239 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 3) · matches the
+changelog_sha256_12=2cede455af15 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 4) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 2):** `npm run capturar` (só leitura) escrito e testado contra o mock; D1 a D8 confirmadas e registadas no ROADMAP; D9 a D12 (anonimizador) por responder. Não foi corrido nada contra o site real.
+**Last updated (round 3):** `npm run anonimizar` escrito e testado (9 testes novos, 58 no total, todos a passar; 4 mutações apanhadas); D9 a D12 confirmadas e registadas no ROADMAP. Não foi corrido nada contra o site real nem contra uma captura real: o anonimizador só foi provado com dados inventados.
 
 ## Snapshot
 
+- Done: round 3: `src/anonimizar.js` (`npm run anonimizar`): troca nome, número, docentes (`--docente`), imagens e `args`; falha fechado sem imprimir valores; não copia PNG nem MANIFESTO; 9 testes novos.
 - Done: round 2: `src/capturar.js` (`npm run capturar`): HTML, screenshot e feed bruto de cada UC da lista, em `capturas/` (fora do git e das entregas); 7 testes novos, incluindo um que garante no código que não há forma de marcar ou gravar.
 - Done: round 1: Chicla instalado e configurado; ROADMAP.md escrito.
 - Done (antes do Chicla, 23/11): correção das linhas ambíguas validada no HTML real; seleção por `name="inscrever"` e «Sem vagas»; `verificar` e `otimizar` com o feed real; confirmação pela coluna «Turmas» da lista com limite de 3 gravações sem confirmação; 42 testes.
@@ -46,7 +47,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions:** D9 a D12 (anonimizador; a lista com as sugestões vai na resposta). **Task:** C0.2 fatia b, o anonimizador (`npm run anonimizar`: lê uma pasta de `capturas/` e escreve `test/fixtures/real/`), depois de o dono responder às decisões.
+**Open decisions:** nenhuma. **Task:** C0.2 fatia c (guardar e documentar as fixtures reais) — só começa depois do G-2 (captura real); entretanto o dono corre `npm run capturar` e depois `npm run anonimizar` e revê o resultado antes de qualquer commit. A deteção automática dos docentes (hoje só por `--docente`) fica para essa fatia, com teste contra fixture real.
 
 ## Gates
 

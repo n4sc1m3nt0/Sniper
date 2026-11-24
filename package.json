@@ -18,6 +18,7 @@
     "agendar": "node src/agendar.js",
     "exportar": "node src/exportarPagina.js",
     "capturar": "node src/capturar.js",
+    "anonimizar": "node src/anonimizar.js",
     "verificar": "node src/verificar.js",
     "mock": "node mock/servidor.js",
     "ensaio": "node src/testarFluxoSemelhante.js",

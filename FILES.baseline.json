@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T08:40:54.801Z",
- "seal": "f557f4f4b833a4e183a19028d688be8381f5ff08aff90b5fa32a02dbbb878b5d",
+ "created": "2026-11-24T09:19:28.282Z",
+ "seal": "4e674243d391479027deb56ac0dbab126a6a0c9176eab3536508b078a168a77b",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 2121,
-   "sha256": "f1e7aea39c01a02b87fe382086047c61db59bff7acf2931d441e6ce24745ef7c"
+   "size": 3340,
+   "sha256": "a4ee675ea2b7000bb7558dae50e302680f42a33c92ef78e482ad42f8fb430cc7"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 1902,
-   "sha256": "2b2994de7e6bfa8649772afaf05cbadff3b5f5f5e7e3868cceedfbbe002327de"
+   "size": 1972,
+   "sha256": "e1ed19e66074559bbbf852f6d35fcd479f72539098062ebaf3336cf4a2b467af"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-3.md",
-   "size": 5086,
-   "sha256": "ce30f8f395ad1c9375cad0dea534990ef74fd2217db849452d43ac42ac5c3a06"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-4.md",
+   "size": 5502,
+   "sha256": "bbd1f6d1bf7e8dc4864569329a6b9790c1f689c6fc9ddcdcf087d786e809c67f"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 8583,
-   "sha256": "fcff30a1dcbabe01758d63a9812462a0fa1ca4308b4d6af4ba66e751b7f6f476"
+   "size": 8755,
+   "sha256": "cefa08dd5ac6a591bae799cdd2c8cc748f5f334a16afe17fd6729a6ecfb33029"
   },
   {
    "path": "chicla.policy.json",
@@ -85,13 +85,18 @@
   },
   {
    "path": "package.json",
-   "size": 1265,
-   "sha256": "60c84dd8671c57c33d2f6fbed3d48f08b53cd86228eb0b0e03071636bcceaeaf"
+   "size": 1309,
+   "sha256": "5d6e92ffc1ca3baa85158abae91ec483047cdd4bb1baa6a986749b27aa6f3005"
   },
   {
    "path": "src/agendar.js",
    "size": 7492,
    "sha256": "badfa7f3b40cda4c8fd99c630ad7d43f77824acee2664b44595f4ab0a0979af7"
+  },
+  {
+   "path": "src/anonimizar.js",
+   "size": 7028,
+   "sha256": "99047aa97415f2e5509c5bac6611bbe83b6acad6fa44ba0abcddf7938dd3df04"
   },
   {
    "path": "src/capturar.js",
@@ -244,6 +249,11 @@
    "sha256": "2044fddd1095d773e23fcdeaa2421d892f8019ba894d6449bf26bbfd41db12d0"
   },
   {
+   "path": "test/anonimizar.test.js",
+   "size": 5581,
+   "sha256": "9d5b0b7dc21233140dfc19eb50f730b23c0a2b26272a2f9919b71546c115ac5e"
+  },
+  {
    "path": "test/capturar.test.js",
    "size": 6673,
    "sha256": "818563f74624d980970949bb359fd65df05c88b7d456f1cf3daac75d3493ec79"
@@ -291,7 +301,7 @@
   {
    "path": "version.mjs",
    "size": 455,
-   "sha256": "28e45be28a8ae7b5a8412713726920d1bfb916b8a5e35aba12734fefba05ff75"
+   "sha256": "960b86e4d4124511f93cc639c8164aabde952ec54e0e9e977dc78cbe49fd611e"
   }
  ]
 }

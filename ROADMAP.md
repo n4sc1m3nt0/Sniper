@@ -31,7 +31,7 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 **Urgente:** o período do 1.º semestre fecha a 30-11-2026 às 10:00. Até lá as páginas reais têm a coluna «Inscrever» aberta; as capturas têm de estar feitas até essa data.
 
 - **C0.1** Validar no site real a leitura da coluna «Turmas» da lista (`npm run preflight -- --login`, só leitura). Gate G-1. Esforço S.
-- **C0.2** Fixtures reais: lista, página de UC aberta (com vagas, sem vagas, já inscrito) e fechada, e feed JSON, anonimizados, em `test/fixtures/real/`. Fatias: **a = `npm run capturar` (só leitura, feita na ronda 2)**, b = anonimizador (`capturas/` → `test/fixtures/real/`), c = guardar e documentar; as mensagens de erro do «Gravar» só se apanham numa gravação real (ver C1.3). Esforço M. Gate G-2.
+- **C0.2** Fixtures reais: lista, página de UC aberta (com vagas, sem vagas, já inscrito) e fechada, e feed JSON, anonimizados, em `test/fixtures/real/`. Fatias: **a = `npm run capturar` (só leitura, feita na ronda 2)**, **b = `npm run anonimizar` (`capturas/` → `test/fixtures/real/`, feita na ronda 3)**, c = guardar e documentar; as mensagens de erro do «Gravar» só se apanham numa gravação real (ver C1.3). Esforço M. Gate G-2.
 - **C0.3** Testes de contrato contra as fixtures (seletores, parsing do feed, leitura da lista); falham se o site mudar. Depende de C0.2. Esforço M.
 - **C0.4** Higiene de segredos. `chicla.policy.json` e `make-delivery` / `verify-delivery` já cobrem o «empacotar sem segredos» (ronda 1); falta mudar a palavra-passe (G-3). Esforço S.
 - **C0.5** Auditoria dos módulos ainda não revistos: `vigia`, `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. Esforço M.
@@ -80,12 +80,12 @@ Confirmadas a 2026-11-24 (`ok` a todas as sugestões):
 - **D7** Conteúdo do projeto em português; ficheiros-modelo do Chicla em inglês.
 - **D8** `APP_VERSION` segue as rondas a partir de 2.0.1 (ronda 2: 2.0.2); o `package.json` fica em 2.0.0 e só marca a raiz.
 
-Abertas (C0.2 fatia b, anonimizador; cada uma com a sugestão; responder `ok` aceita todas):
+Confirmadas a 2026-11-24 (ronda 3, `ok` a todas; anonimizador, C0.2 fatia b):
 
-- **D9** O anonimizador substitui os identificadores pessoais: nome do aluno, número de aluno, URL da fotografia e os parâmetros `args` das URLs. Sugestão: sim.
-- **D10** Os nomes dos docentes passam a «Docente 1», «Docente 2», … (o mesmo nome dá sempre o mesmo marcador). Sugestão: sim.
-- **D11** O anonimizador «falha fechado»: se depois de anonimizar ainda houver o nome ou o número do aluno, ou algo com forma de email ou de número de 10 dígitos, não escreve nada em `test/fixtures/real/` e diz porquê. Sugestão: sim.
-- **D12** Os ids numéricos das turmas e das UCs (por exemplo o `value` das checkboxes e o `id` dos eventos) ficam como estão: não são pessoais e são precisos para ligar o HTML ao feed. Sugestão: sim.
+- **D9** O anonimizador substitui os identificadores pessoais: nome do aluno, número de aluno, URL da fotografia e os parâmetros `args` das URLs.
+- **D10** Os nomes dos docentes passam a «Docente 1», «Docente 2», … (o mesmo nome dá sempre o mesmo marcador). Como ainda não há HTML real para ver onde o docente aparece, os nomes são dados com `--docente`; a deteção automática fica para depois da primeira captura real, com teste contra fixture real.
+- **D11** O anonimizador «falha fechado»: se depois de anonimizar ainda houver o nome ou o número do aluno, ou algo com forma de email ou de número de 10 dígitos, não escreve nada em `test/fixtures/real/` e diz porquê (sem imprimir o valor).
+- **D12** Os ids numéricos das turmas e das UCs (por exemplo o `value` das checkboxes e o `id` dos eventos) ficam como estão: não são pessoais e são precisos para ligar o HTML ao feed.
 
 ## Gates (só o dono)
 
