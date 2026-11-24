@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=19 file=INFORESTUDANTE_BOT_PROJECT_STATUS-19.md app_sha256_12=b33c2549295f changelog_sha256_12=a5e16427edf2 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=20 file=INFORESTUDANTE_BOT_PROJECT_STATUS-20.md app_sha256_12=3e7e6980ac6d changelog_sha256_12=822eb9129746 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 20 — C2.2: verificação completa num comando (v2.0.20)
+
+- `npm run check` executa a suite completa (145 testes), os testes end-to-end do mock (33), a consistência da ronda e o manifesto Chicla; depois verifica a sintaxe de todos os ficheiros `.js` e `.mjs` do projeto.
+- O runner interrompe na primeira etapa que falhar e indica qual foi. Os testes do próprio runner confirmam a ordem, a interrupção e a exclusão de artefactos da verificação de sintaxe.
+- `npm run check` passou; não executei inscrições nem acessei o site real.
 
 ## Round 19 — C2.1: replay de fixtures e cenários do mock (v2.0.19)
 

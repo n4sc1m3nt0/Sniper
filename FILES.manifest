@@ -2,12 +2,12 @@
 .env.example	48481f17	507
 .gitignore	ad8f2d2c	249
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	b0b4f8f1	21521
+CHANGELOG.md	c18674e2	22071
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	0217e19b	17888
-INFORESTUDANTE_BOT_PROJECT_STATUS-19.md	fa956978	6868
+FILES.baseline.json	d55613e3	18507
+INFORESTUDANTE_BOT_PROJECT_STATUS-20.md	064b95da	6624
 README.md	b761d2a9	17952
-ROADMAP.md	a26b3d77	16919
+ROADMAP.md	2134841f	16962
 chicla.policy.json	f892b5ba	183
 config.example.json	701123aa	747
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -15,6 +15,7 @@ docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
+docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
@@ -33,8 +34,10 @@ outputs/inforestudante-bot-round15-2026-11-24.zip	d3616a67	2679671
 outputs/inforestudante-bot-round16-2026-11-24.zip	0069b77c	5364062
 outputs/inforestudante-bot-round17-2026-11-24.zip	2b688f48	10734016
 outputs/inforestudante-bot-round18-2026-11-24.zip	8ab18b02	21472854
+outputs/inforestudante-bot-round19-2026-11-24.zip	187a7742	42949137
 package-lock.json	83c3dcdf	2158
-package.json	7e626cf3	1345
+package.json	f23b75b5	1383
+scripts/check.js	c0fc6bb3	2201
 src/agendar.js	cb30a5f3	10389
 src/anonimizar.js	1ba64315	7028
 src/capturar.js	ad3bdee7	8060
@@ -77,6 +80,7 @@ src/warmup.js	bb930fc1	2382
 test/agendar.test.js	228121a3	3757
 test/anonimizar.test.js	8acebc9e	5581
 test/capturar.test.js	e85921d6	6673
+test/check-runner.test.js	37bc8e52	1057
 test/checkpoints.test.js	b84f2ed9	2955
 test/cli-tools.test.js	f22976b1	5560
 test/config-exemplo.test.js	72875d0d	1519
@@ -120,4 +124,4 @@ test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	ac7a645c	6443
 test/time-sync-warmup.test.js	e0c1feba	2051
-version.mjs	039944ed	460
+version.mjs	84e145c8	458

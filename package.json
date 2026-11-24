@@ -5,6 +5,7 @@
   "main": "src/agendar.js",
   "scripts": {
     "test": "node --test",
+    "check": "node scripts/check.js",
     "preflight": "node src/preflight.js",
     "otimizar": "node src/otimizar.js",
     "estado": "node src/estado-cli.js",
