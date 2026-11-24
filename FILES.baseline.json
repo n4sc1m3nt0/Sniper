@@ -1,12 +1,12 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T19:35:06.625Z",
- "seal": "76be391778b4ee49f844992907cdedabd492f9da4ded15cfdbf7ad754f1272b1",
+ "created": "2026-11-24T19:44:55.078Z",
+ "seal": "649081877b9ee665f2f28027a89a69a126eb97c07775b4d62bb7c68173f6fde2",
  "files": [
   {
    "path": ".env.example",
-   "size": 507,
-   "sha256": "f2fd31957a5fd6dbf76ef7ac05be0d6caf60c3c4ccf1bdbbee4ebce09459299a"
+   "size": 610,
+   "sha256": "976d70fafa69b2c00c4eeef1573f9e3e0af5de0aa9d62b77fc3a6e37baad5079"
   },
   {
    "path": ".gitignore",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 12954,
-   "sha256": "de8fc74a1ae09c876c959a39bfda16e099cd0b34b084fd6539fca3559a577839"
+   "size": 14810,
+   "sha256": "ea447fb2759c5ac5f951d461012bec3f631c2f29a246827f114ccbc7041c536d"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 5522,
-   "sha256": "17fa7b9dc88702a0bad0f9263f76e5ea902c919c5f89ba9522b9e71ee0223308"
+   "size": 5589,
+   "sha256": "21a0d9401e5868eaa24226aa74a5d8c8851d716b7328db02a780fdea71b0f570"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-25.md",
-   "size": 9194,
-   "sha256": "6fe34b32dcb3f5b448894a3dbdf10c072fc03e4f8b66647911147024f3bef16a"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-26.md",
+   "size": 9781,
+   "sha256": "9d974231a9b72ed269d70515930eb58296a217ba5ed16e3ae31590f43f4b8814"
   },
   {
    "path": "README.md",
-   "size": 17952,
-   "sha256": "90083012d56c1411d63be40bc4450da9f84951e10ac89989d7801a5e2075c806"
+   "size": 18247,
+   "sha256": "848c62db34eb49f7314ddaa12fd5b5b53eedb393c13bbfa888b2b35eded4f387"
   },
   {
    "path": "ROADMAP.md",
-   "size": 19113,
-   "sha256": "3ddd9af8d3381d3252143a0e149e1505d24145a7e8483158188e9864fc04343a"
+   "size": 19336,
+   "sha256": "2f631dfca824c8587b3ad9586d32d69f7a0d4b6999263882f8c4bd92c83df281"
   },
   {
    "path": "chicla.policy.json",
@@ -255,8 +255,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 50321,
-   "sha256": "fbb5e8129a5dab457faf5f08940a9bbaf6d2a52df59591ce8246cd0b3caab71b"
+   "size": 50663,
+   "sha256": "01c28e9d7671236442c70139fa7a7e70afe976d861e4256e7cb421566876a293"
   },
   {
    "path": "src/latencia.js",
@@ -292,6 +292,11 @@
    "path": "src/maquinaEstados.js",
    "size": 4511,
    "sha256": "29cb2b13ee9e254a61a19238945263df095b37abef6f2dca6a28039ae48b400e"
+  },
+  {
+   "path": "src/modo.js",
+   "size": 1226,
+   "sha256": "b7f000c82bbff8eab265a9861c1b2530accb217e6b0f69cee5c6351ff1776fa7"
   },
   {
    "path": "src/notificacoes.js",
@@ -584,6 +589,11 @@
    "sha256": "a8504ad55d8fdc8a65e7eff38d8caef1b247f8c3356cc7934c217e6231c3d86f"
   },
   {
+   "path": "test/modo-gravacao.test.js",
+   "size": 3827,
+   "sha256": "a9d83a77b0f17790e575ed933f5713008bf9b1f3efb50617b3ac9b5d343769a3"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 2942,
    "sha256": "2746ec4d6efa17c3aced825143332bea6fbe3f67e0d91db68c3a6bb66f7032fd"
@@ -631,7 +641,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "b426e14391e311144f4f20efadd21cd6c6ca803c430d6f97edaa436be768b883"
+   "sha256": "f990c06350c542079af375c151c45cb40ec5df2ad759112bad251c7db13d8068"
   }
  ]
 }

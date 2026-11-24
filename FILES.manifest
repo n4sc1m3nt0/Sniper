@@ -1,13 +1,13 @@
 # chicla-manifest v2
-.env.example	48481f17	507
+.env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	2780ef3e	12954
+CHANGELOG.md	d8472d58	14810
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	64be355b	18717
-INFORESTUDANTE_BOT_PROJECT_STATUS-25.md	2d3c6dde	9194
-README.md	b761d2a9	17952
-ROADMAP.md	103af73d	19113
+FILES.baseline.json	2d7c3f5b	19019
+INFORESTUDANTE_BOT_PROJECT_STATUS-26.md	cd3be3a9	9781
+README.md	7440122b	18247
+ROADMAP.md	27598cfc	19336
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -49,7 +49,7 @@ src/exportarPagina.js	ecff77c1	3296
 src/heartbeat.js	da47ef11	3240
 src/horarios.js	c81df0d5	6179
 src/hostGuard.js	5d707351	2567
-src/inscrever.js	a02a3c01	50321
+src/inscrever.js	e9de8ab2	50663
 src/latencia.js	add90a5a	1390
 src/limitePedidos.js	f21c0801	1913
 src/limpar.js	ac2e1032	2487
@@ -57,6 +57,7 @@ src/listarTurmas.js	f2849c1e	1636
 src/lock.js	f6d9cf7d	3199
 src/login.js	ab35efe2	3100
 src/maquinaEstados.js	9927ad05	4511
+src/modo.js	5aa0d768	1226
 src/notificacoes.js	fadf13d8	1462
 src/nucleo.js	a084faa4	13940
 src/otimizador.js	4476436d	5541
@@ -115,6 +116,7 @@ test/latencia.test.js	2ac529b2	3430
 test/limitador-recursos.test.js	3c6e2d14	2476
 test/lock.test.js	7359f9e9	1965
 test/mock-replay.test.js	e483d23e	2501
+test/modo-gravacao.test.js	6ad37545	3827
 test/page-state.test.js	ba1e72d4	2942
 test/perfis.test.js	85c701fe	19782
 test/primeira-leitura.test.js	722dfc2d	4551
@@ -124,4 +126,4 @@ test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	17b1bf1c	6597
 test/time-sync-warmup.test.js	e0c1feba	2051
 tsconfig.json	04deb516	330
-version.mjs	fc0da619	458
+version.mjs	93113618	458

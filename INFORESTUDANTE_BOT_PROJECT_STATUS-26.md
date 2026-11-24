@@ -21,20 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.25 (round 25, revisão das rondas 12 a 24: limite de pedidos só em document/xhr/fetch, lista lida uma vez por UC, lista ilegível já não faz desistir; D25 a D27 confirmadas, D28 por responder)
+**Current version:** v2.0.26 (round 26, D28: o bot simula por omissão; só grava com `DRY_RUN=false` escrito)
 
-**Fingerprint:** seq=25 · app=version.mjs ·
-app_sha256_12=b037f8336848 (of everything below the app file's own
+**Fingerprint:** seq=26 · app=version.mjs ·
+app_sha256_12=f962f2f148a6 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=18a58da077ee (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 25) · matches the
+changelog_sha256_12=a12d83675856 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 26) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 25):** o dono pediu para verificar o que o codex fez nas rondas 12 a 24 e corrigir como o Claude achasse melhor. Verificado: consistência, manifesto, 153 testes e `tsc` bem; sem dependências novas além das aprovadas. Corrigido: (1) o limite de pedidos travava todos os pedidos a 2/s (uma página real tem 55 a 68 recursos, cerca de 30 s por página, estimativa por medir no site real): só `document`, `xhr` e `fetch` esperam (D27); (2) a primeira leitura da lista (C1.2) repetia-se a cada ronda: agora é uma por UC e execução; lista ilegível já não faz desistir (D25, máximo 2 leituras falhadas); turma fora das opções continua a travar (D26). 172 testes passam em Node 22 (153 + 19); 11 dos 19 novos vistos falhar antes do código e 6 mutações apanhadas. Não corri nada no site real; nada gravado; não corri em macOS, nem `npm run check`, `ensaio` ou `ensaio-caos` (precisam do `config.json` do dono). O zip enviado pelo dono trazia `auth.json`, `config.json`, `agendador.log` e `capturas/`: não os abri (G-3). Ronda 24: C3.1: o otimizador pontua dias livres, janelas horárias e ordem das opções, explica cada escolha e mantém a minimização de conflitos como prioridade. Configuração apenas proposta em `config.example.json`; não alterei `config.json`. Suite completa passou (153 testes); Chromium local ficou disponível. C2.5 continua em curso, com cobertura inicial em três módulos; o restante `src/` ainda tem erros de tipagem. Não existe `outputs/` no projeto nem nos pacotes. Não acessei o site nem submeti formulários. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
+**Last updated (round 26):** o dono confirmou a D28 e o Claude implementou-a: sem `DRY_RUN` escrito o bot simula; só `DRY_RUN=false` grava a sério (`src/modo.js`); o arranque diz «SIMULAÇÃO» ou «GRAVAÇÃO REAL» no registo e no push e avisa quando o modo é por omissão. README e `.env.example` atualizados. 180 testes passam em Node 22 (172 + 8); 6 dos 8 novos vistos falhar antes do código e 5 mutações apanhadas. Não corri nada no site real; nada gravado; não corri em macOS, nem `npm run check`, `ensaio` ou `ensaio-caos` (precisam do `config.json` do dono). **Para o dono:** no dia D escreve `DRY_RUN=false` no `.env`, senão o bot só simula. Como o `.env` do dono não foi visto, não sei se já tem a variável. Ronda 25: o dono pediu para verificar o que o codex fez nas rondas 12 a 24 e corrigir como o Claude achasse melhor. Verificado: consistência, manifesto, 153 testes e `tsc` bem; sem dependências novas além das aprovadas. Corrigido: (1) o limite de pedidos travava todos os pedidos a 2/s (uma página real tem 55 a 68 recursos, cerca de 30 s por página, estimativa por medir no site real): só `document`, `xhr` e `fetch` esperam (D27); (2) a primeira leitura da lista (C1.2) repetia-se a cada ronda: agora é uma por UC e execução; lista ilegível já não faz desistir (D25, máximo 2 leituras falhadas); turma fora das opções continua a travar (D26). 172 testes passam em Node 22 (153 + 19); 11 dos 19 novos vistos falhar antes do código e 6 mutações apanhadas. Não corri nada no site real; nada gravado; não corri em macOS, nem `npm run check`, `ensaio` ou `ensaio-caos` (precisam do `config.json` do dono). O zip enviado pelo dono trazia `auth.json`, `config.json`, `agendador.log` e `capturas/`: não os abri (G-3). Ronda 24: C3.1: o otimizador pontua dias livres, janelas horárias e ordem das opções, explica cada escolha e mantém a minimização de conflitos como prioridade. Configuração apenas proposta em `config.example.json`; não alterei `config.json`. Suite completa passou (153 testes); Chromium local ficou disponível. C2.5 continua em curso, com cobertura inicial em três módulos; o restante `src/` ainda tem erros de tipagem. Não existe `outputs/` no projeto nem nos pacotes. Não acessei o site nem submeti formulários. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
 
 ## Snapshot
 
@@ -44,6 +44,7 @@ instructions item 11 above before doing anything else.
 - Done: round 17: C1.7 (heartbeat periódico com monitor externo de silêncio; falha reportada e monitor pausado no sucesso).
 - Done: round 22: C2.4 (fuzz determinístico nos três parsers; corrigidos inputs inválidos e matching no Playwright).
 - In progress: round 23: C2.5 (JSDoc e verificação TypeScript inicial em três módulos; cobertura restante pendente).
+- Done: round 26: D28 (simula por omissão; `src/modo.js`; aviso no arranque).
 - Done: round 25: revisão das rondas 12 a 24 (limitador de pedidos por tipo; primeira leitura da lista uma vez por UC; D25 a D27).
 - Done: round 24: C3.1 (preferências horárias com pesos, explicação de escolhas e proposta de configuração).
 - Done: round 21: C2.3 (comparação estrutural da página com fixtures, em modo só de leitura).
@@ -53,9 +54,9 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions:** 1 por responder. **D28** `DRY_RUN` só é simulação se estiver escrito `true`; sem a variável o bot grava a sério. Sugestão: inverter (simula por omissão; só grava com `DRY_RUN=false` escrito), depois de confirmares que o `.env` do dia D tem a variável escrita; mexe numa regra de segurança, por isso é pedida à parte. **Task:** continuar C2.5, tipando os próximos módulos com erros sem esconder avisos. Notado fora da tarefa: (1) medir no site real quanto demora abrir uma página com o limite de 2/s nos documentos; (2) na rota `perfis`, uma UC em parcial relê a lista a cada ronda; (3) evidência de gravação real com duas turmas (G-4), configuração Healthchecks.io + ntfy (G-6) e ensaio do LaunchAgent continuam pendentes do dono; (4) muda a palavra-passe e invalida a sessão, porque `auth.json` e `config.json` saíram da tua máquina no zip (G-3).
+**Open decisions:** nenhuma (D25 a D28 confirmadas pelo dono). **Task:** continuar C2.5, tipando os próximos módulos com erros sem esconder avisos. Notado fora da tarefa: (1) o go/no-go de T-60 podia dizer o modo («SIMULAÇÃO» ou «GRAVAÇÃO REAL») no push, para o dono ver no telemóvel antes do dia D (proposta, pequena); (2) medir no site real quanto demora abrir uma página com o limite de 2/s nos documentos; (3) na rota `perfis`, uma UC em parcial relê a lista a cada ronda; (4) evidência de gravação real com duas turmas (G-4), configuração Healthchecks.io + ntfy (G-6) e ensaio do LaunchAgent continuam pendentes do dono; (5) muda a palavra-passe e invalida a sessão, porque `auth.json` e `config.json` saíram da tua máquina no zip (G-3).
 
-Confirmadas pelo dono na ronda 25 («corrige tu tudo como achares melhor»): **D25** lista ilegível antes da primeira gravação avisa e segue; **D26** turma fora das opções continua a travar; **D27** o limite de pedidos só trava `document`, `xhr` e `fetch`. Anteriores, ronda 23: **D23** TypeScript e **D24** `@types/node` como dependências de desenvolvimento; D2 mantém o código da aplicação em JavaScript com JSDoc.
+Confirmadas pelo dono na ronda 26: **D28** o bot simula por omissão. Ronda 25 («corrige tu tudo como achares melhor»): **D25** lista ilegível antes da primeira gravação avisa e segue; **D26** turma fora das opções continua a travar; **D27** o limite de pedidos só trava `document`, `xhr` e `fetch`. Ronda 23: **D23** TypeScript e **D24** `@types/node` como dependências de desenvolvimento; D2 mantém o código da aplicação em JavaScript com JSDoc.
 
 ## Gates
 

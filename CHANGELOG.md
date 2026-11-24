@@ -1,5 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=25 file=INFORESTUDANTE_BOT_PROJECT_STATUS-25.md app_sha256_12=b037f8336848 changelog_sha256_12=18a58da077ee (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=26 file=INFORESTUDANTE_BOT_PROJECT_STATUS-26.md app_sha256_12=f962f2f148a6 changelog_sha256_12=a12d83675856 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 26 — D28: o bot simula por omissão (v2.0.26)
+
+- O dono confirmou a D28 («confirmo a decisão em aberto»): sem `DRY_RUN` escrito, o bot deixa de gravar a sério. Decisão registada no ROADMAP.
+- Novo `src/modo.js` (`modoDeGravacao`, módulo puro): só `false` (sem espaços nem maiúsculas) grava; `true` simula; vazio ou qualquer outro valor simula e devolve um aviso. `src/inscrever.js` usa-o (`MODO`/`DRY_RUN`) e o arranque diz «SIMULAÇÃO» ou «GRAVAÇÃO REAL» no registo e no push «Bot iniciado», com o aviso quando o modo é por omissão ou o valor não é reconhecido.
+- README (tabela de variáveis, passo do dia D, exemplo contra o mock com `DRY_RUN=false`) e `.env.example` (`DRY_RUN=true`, com o comentário) atualizados.
+- Testes novos (8): `test/modo-gravacao.test.js`: a função pura, o clique em «Gravar» com uma página falsa em processos próprios (sem variável, `true`, valor estranho, `false`) e o aviso no arranque. 6 dos 8 vistos falhar antes do código (incluindo «sem DRY_RUN não clica», que antes clicava); 5 mutações apanhadas (vazio a gravar, valor estranho a gravar, sem aviso no registo, push sem aviso, voltar ao `=== 'true'`). Uma mutação passou à primeira (o teste do aviso só procurava o texto); apertei o teste e voltou a ser apanhada.
+- 180 testes (172 + 8) a passar em Node 22 (Linux). Não corri nada no site real; nada gravado; não corri em macOS; não corri `npm run check`, `ensaio` nem `ensaio-caos` (precisam do `config.json` do dono).
+- Fora da tarefa, notado: (1) o `.env` do dono pode não ter `DRY_RUN`; no dia D é preciso escrevê-lo `false`, senão só simula (o arranque avisa, mas só se alguém ler); o go/no-go de T-60 podia dizer o modo (proposta); (2) a rota `perfis` relê a lista a cada ronda em parcial; (3) por medir no site real: o limite de 2/s nos documentos.
 
 ## Round 25 — revisão das rondas 12 a 24 (v2.0.25)
 

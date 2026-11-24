@@ -116,9 +116,9 @@ Decisões da ronda 25 (revisão do trabalho das rondas 12 a 24), **confirmadas p
 - **D26** Turma já inscrita fora das opções configuradas: o bot continua a não gravar e a desistir da UC com alerta (não substitui o que o dono tem). Mantém o comportamento da ronda 12.
 - **D27** O limite de pedidos (C1.8, 2 por segundo por omissão) só trava `document`, `xhr` e `fetch` (e o que não se sabe classificar); scripts, folhas de estilo, imagens, letras e media passam. Razão: uma página real tem 55 a 68 recursos e, a 2 por segundo, abriria em cerca de 30 s com o «Gravar» na mesma fila. A estimativa não foi medida no site real.
 
-Decisão **por responder** (pedida à parte):
+Decisão pedida à parte, **confirmada pelo dono a 2026-11-24** (resposta: «confirmo a decisão em aberto»; sugestão do Claude seguida):
 
-- **D28** `DRY_RUN` só é «simulação» se estiver escrito `true`; sem a variável o bot GRAVA a sério. Sugestão: inverter (simula por omissão; só grava com `DRY_RUN=false` escrito). Risco da inversão: um `.env` sem a variável deixa de gravar no dia D. Mexe numa regra de segurança, por isso fica para o dono.
+- **D28** `DRY_RUN`: o bot simula por omissão e só grava a sério com `DRY_RUN=false` escrito (sem distinguir maiúsculas nem espaços); qualquer outro valor, ou a falta dele, simula e o arranque avisa no registo e no push. Feito na ronda 26 (`src/modo.js`). **Consequência para o dono:** no dia D tem de estar `DRY_RUN=false` no `.env` (ou no ambiente), senão o bot só simula; o registo do arranque diz «GRAVAÇÃO REAL» ou «SIMULAÇÃO».
 
 ## Gates (só o dono)
 

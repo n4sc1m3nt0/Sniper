@@ -10,6 +10,7 @@ const { timeoutDaUC } = require('./resiliencia');
 const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
 const { lerConfig, perfisDaUC } = require('./config');
 const { instalarHandlersShutdown } = require('./shutdown');
+const { modoDeGravacao } = require('./modo');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
@@ -28,7 +29,8 @@ const {
     guardarHtml
 } = require('./nucleo');
 
-const DRY_RUN = process.env.DRY_RUN === 'true'; // true = simula, não submete de verdade
+const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
+const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
 const HEADLESS = process.env.HEADLESS === 'true';
 
 function carregarConfig() {
@@ -800,7 +802,8 @@ async function main() {
         fs.appendFileSync(ficheiroLog, linha + '\n');
     };
 
-    log(`Início da execução. DRY_RUN=${DRY_RUN}`);
+    log(`Início da execução. Modo: ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`);
+    if (MODO.aviso) log(`AVISO: ${MODO.aviso}`);
     // Tempo GLOBAL máximo de round-robin entre todas as UCs pendentes, caso
     // haja atraso na abertura das inscrições. Configurável em config.json
     // (timeoutEsperaMinutos); TIMEOUT_ESPERA_MS serve para testes rápidos,
@@ -828,7 +831,7 @@ async function main() {
     let resultados = [];
 
     try {
-        enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou. DRY_RUN=${DRY_RUN}. UCs: ${config.unidadesCurriculares.length}.`, log);
+        enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou em modo ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}. UCs: ${config.unidadesCurriculares.length}.${MODO.aviso ? ` AVISO: ${MODO.aviso}` : ''}`, log);
         browser = await chromium.launch({ headless: HEADLESS });
         if (controller.signal.aborted) return;
         const context = fs.existsSync('auth.json')

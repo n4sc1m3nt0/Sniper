@@ -85,7 +85,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 
 | Variável | Efeito |
 | --- | --- |
-| `DRY_RUN=true` | Faz tudo **menos** o clique final em "Gravar". |
+| `DRY_RUN` | **Simula por omissão** (D28): faz tudo **menos** o clique final em "Gravar". Só `DRY_RUN=false` escrito grava a sério; qualquer outro valor, ou a falta dele, simula e o arranque avisa no registo e no push. |
 | `HEADLESS=true` | Corre sem janela do browser (nos scripts de inscrição, o padrão é com janela). |
 | `TIMEOUT_ESPERA_MS` | Sobrepõe o tempo limite do `config.json`. |
 | `PAUSAR_NO_FIM=true` | Pausa no fim para inspecionares a página (só para depuração). |
@@ -97,11 +97,11 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
    ```bash
    npm run mock
    # noutro terminal:
-   MOCK_BASE_URL=http://localhost:4000 HEADLESS=false INFORESTUDANTE_USER=x INFORESTUDANTE_PASS=x node src/inscrever.js
+   MOCK_BASE_URL=http://localhost:4000 HEADLESS=false DRY_RUN=false INFORESTUDANTE_USER=x INFORESTUDANTE_PASS=x node src/inscrever.js
    ```
 3. Corre `npm run verificar` para detetares sobreposições de horário.
 4. Quando a coluna "Inscrever" abrir, se possível, corre uma vez com `DRY_RUN=true`.
-5. No dia: `npm run agendar`, bem antes da hora, e **não uses o InforEstudante noutro dispositivo** — fazer login noutro sítio invalida a sessão do bot.
+5. No dia: escreve `DRY_RUN=false` no `.env` (sem isso o bot só simula) e confirma no registo do arranque «GRAVAÇÃO REAL»; depois `npm run agendar`, bem antes da hora, e **não uses o InforEstudante noutro dispositivo** — fazer login noutro sítio invalida a sessão do bot.
 
 ### Cenários de falha do mock
 
