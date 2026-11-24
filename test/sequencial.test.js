@@ -114,6 +114,7 @@ test('tempo esgotado com as inscrições fechadas: falha com o motivo da última
 
 test('marca deteção de abertura e UC atual para medir o primeiro POST de gravação', async () => {
     const estado = preparar({});
+    listaPorUC['UC A'] = 'TP1'; // ronda 25: com a lista ilegível a UC já não desiste à 1.ª ronda; aqui a lista mostra a UC inscrita e a ronda acaba
     const eventos = [];
     await correr([uc('UC A')], estado, null, 3000, {
         definirUC: nome => eventos.push(`uc:${nome}`),

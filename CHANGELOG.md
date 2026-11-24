@@ -1,5 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=24 file=INFORESTUDANTE_BOT_PROJECT_STATUS-24.md app_sha256_12=8991f88d13cf changelog_sha256_12=44b70663a7d1 (bump-round.mjs: app hash unchanged, changelog hash recomputed; C3.1 fechado; changelog ordenado por ronda) -->
+<!-- CHANGELOG_FINGERPRINT: seq=25 file=INFORESTUDANTE_BOT_PROJECT_STATUS-25.md app_sha256_12=b037f8336848 changelog_sha256_12=18a58da077ee (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 25 — revisão das rondas 12 a 24 (v2.0.25)
+
+- Pedido do dono: verificar o que o codex fez nas rondas 12 a 24 e corrigir como o Claude achasse melhor. Verificado: `chicla bump-round --verify` e `check-manifest` bem; 153 testes passam; `tsc` sem erros nos 3 módulos que cobre; sem dependências novas além das aprovadas (D23, D24); nada que grave a sério fora de `DRY_RUN=false`.
+- **Limite de pedidos (C1.8)**: travava TODOS os pedidos do browser a 2/s; uma página real tem 55 a 68 recursos (contados nas fixtures reais), o que dava cerca de 30 s por página, com o «Gravar» na mesma fila. `src/limitePedidos.js`: só `document`, `xhr` e `fetch` esperam; scripts, estilos, imagens, letras e media passam; um tipo que não se sabe ler fica limitado (D27). Por medir no site real.
+- **Primeira leitura da lista (C1.2)**: `reconciliarPrimeiraTentativa` lia a lista e reentrava na UC a CADA ronda (5 leituras em 5 rondas, medido numa experiência). Passa a ler uma vez por UC e por execução (memória no `ciclo`, não no disco). Lista ilegível: avisa e segue em vez de desistir da UC, com no máximo 2 leituras falhadas (D25). Falhar a reentrada na UC deixa de a abandonar: tenta na ronda seguinte. Uma turma inscrita fora das opções continua a travar e a desistir (D26).
+- Testes novos (19): `test/limitador-recursos.test.js` (10) e `test/primeira-leitura.test.js` (9). Os que cobrem o comportamento novo (11 dos 19) foram vistos falhar antes do código; os outros 8 já passavam e protegem o que não mudou. 6 mutações apanhadas (sem leitura única, sem teto de falhas, limitar tudo, ilegível a desistir, documento a passar, reentrada falhada a desistir).
+- `test/sequencial.test.js`: um teste («marca deteção de abertura…») dependia de a lista ilegível fazer a UC desistir à 1.ª ronda; agora a fixture dá a lista com a UC inscrita. Mudança deliberada, por causa da D25.
+- 172 testes (153 + 19) a passar em Node 22 (Linux); o codex corria em Node 26 (macOS). Não corri nada no site real; nada gravado; não corri em macOS. Não corri `npm run check`, `ensaio` nem `ensaio-caos` (precisam do `config.json` do dono, que não vai nesta cópia).
+- Notado fora da tarefa: (1) `DRY_RUN` sem a variável GRAVA a sério (D28, por responder); (2) na rota `perfis`, uma UC em parcial relê a lista e reentra na UC a cada ronda (da ronda 9); (3) o zip que o dono enviou trazia `auth.json`, `config.json`, `agendador.log` e `capturas/` (G-3); (4) o limite de 2/s nos documentos também não foi medido no site real.
 
 ## Round 24 — C3.1: planeador de horário com preferências (v2.0.24)
 

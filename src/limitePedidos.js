@@ -20,11 +20,18 @@ function criarLimitadorPedidos({ maxPorSegundo = 2, agora = () => performance.no
     return { aguardar, maxPorSegundo, intervaloMs };
 }
 
+// Ronda 25: uma página real tem 55 a 68 recursos; a 2 pedidos por segundo demoraria meio minuto a abrir.
+// Só se limita o que carrega páginas e dados (document, xhr, fetch); o que não se sabe classificar também.
+const RECURSOS_ESTATICOS = new Set(['script', 'stylesheet', 'image', 'font', 'media']);
+function tipoDoPedido(route) {
+    try { return route.request().resourceType(); } catch (_) { return undefined; }
+}
+
 async function instalarLimitadorPedidos(page, opcoes = {}) {
     const limitador = criarLimitadorPedidos(opcoes);
     const handler = async route => {
         try {
-            await limitador.aguardar();
+            if (!RECURSOS_ESTATICOS.has(tipoDoPedido(route))) await limitador.aguardar();
             await route.continue();
         } catch (_) {
             await route.abort().catch(() => {});

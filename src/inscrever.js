@@ -239,16 +239,27 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
 }
 
 /** C1.2: antes da primeira gravação, confirma na lista se a UC já está nas turmas alvo. */
+const MAX_LEITURAS_FALHADAS = 2;
 async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     const anterior = ciclo.estado.ucs[uc.nome];
     if (faseDe(anterior) !== 'pendente' || anterior?.parcial || anterior?.jaInscritas?.length) return null;
     if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) return null;
 
+    // Ronda 25: lê-se uma vez por UC e por execução (só em memória: depois de um reinício lê-se outra vez).
+    ciclo.leiturasPrimeira = ciclo.leiturasPrimeira || new Map();
+    const memoria = ciclo.leiturasPrimeira.get(uc.nome) || { lida: false, falhas: 0 };
+    ciclo.leiturasPrimeira.set(uc.nome, memoria);
+    if (memoria.lida || memoria.falhas >= MAX_LEITURAS_FALHADAS) return null;
+
     await garantirNaListaDeInscricoes(page, log);
     const naLista = await turmasNaLista(page, uc);
     if (naLista === null) {
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: 'não consegui ler a lista de inscrições antes da primeira gravação; não gravo por segurança' };
+        // D25: uma leitura falhada não pode custar a UC no dia D; avisa e segue (a confirmação depois de gravar continua a valer).
+        memoria.falhas++;
+        log(`  [${uc.nome}] AVISO: não consegui ler a lista de inscrições antes da primeira gravação; sigo sem esta verificação.`);
+        return (await entrarNaPaginaDaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de tentar ler a lista; tento na ronda seguinte' };
     }
+    memoria.lida = true;
     const codigos = naLista.match(/[A-Z]+\d+/g) || [];
     const grupos = uc.perfis ? perfisDaUC(uc) : [{ perfil: null, opcoes: uc.opcoes || [] }];
     const encontrados = new Map();
@@ -274,7 +285,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         registar(ciclo, uc.nome, 'pendente', { reconciliada: true, parcial: true, turmas: alvo, jaInscritas: alvo, faltam });
     }
     if (!(await entrarNaPaginaDaUC(page, uc, log))) {
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: 'não consegui reabrir a UC depois de ler a lista; não gravo por segurança' };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de ler a lista; tento na ronda seguinte' };
     }
     return null;
 }
