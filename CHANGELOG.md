@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=19 file=INFORESTUDANTE_BOT_PROJECT_STATUS-19.md app_sha256_12=ccc024c81f4d changelog_sha256_12=72bed1383849 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=19 file=INFORESTUDANTE_BOT_PROJECT_STATUS-19.md app_sha256_12=b33c2549295f changelog_sha256_12=a5e16427edf2 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 19 — C2.1: replay de fixtures e cenários do mock (v2.0.19)
+
+- Novo `mock/replay.js` serve fixtures HTML/JSON anonimizadas por identificador curto; o modo `MOCK_MODO=replay` só expõe `/replay/<id>` e recusa POSTs, incluindo gravações.
+- O mock gerado ganhou cenários para resposta ambígua, atraso de gravação, HTML com espaços, coluna extra, feed vazio, `className` alternativo, pedido duplicado e salto de relógio. `sessao-ao-gravar` já cobria a expiração durante a gravação.
+- Novo `test/mock-replay.test.js`: resolução restrita, igualdade com fixtures e integração local que confirma isolamento e bloqueio de gravações. 3 testes passam; não acessei o site real nem executei o bot contra uma conta.
 
 ## Round 18 — C1.8: medir latência e limitar o ritmo de pedidos (v2.0.18)
 

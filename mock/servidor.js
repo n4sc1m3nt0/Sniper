@@ -43,8 +43,10 @@
  */
 const http = require('http');
 const querystring = require('querystring');
+const { resolverFixture } = require('./replay');
 
 const PORTA = process.env.MOCK_PORT || 4000;
+const MODO = process.env.MOCK_MODO || 'gerado';
 const ATRASO_ABERTURA_MS = process.env.MOCK_DELAY_MS ? Number(process.env.MOCK_DELAY_MS) : 8000;
 // Cenários opcionais, separados por vírgulas. Ex.: MOCK_CENARIOS=503,multiplos-separadores
 const CENARIOS = new Set((process.env.MOCK_CENARIOS || '')
@@ -52,6 +54,7 @@ const CENARIOS = new Set((process.env.MOCK_CENARIOS || '')
 const MOCK_VAGA_ESGOTA_MS = Number(process.env.MOCK_VAGA_ESGOTA_MS ?? 0);
 const MOCK_SESSAO_EXPIRA_MS = Number(process.env.MOCK_SESSAO_EXPIRA_MS ?? 3000);
 const MOCK_CRASH_APOS_MS = Number(process.env.MOCK_CRASH_APOS_MS || 1500);
+const MOCK_GRAVAR_DELAY_MS = Number(process.env.MOCK_GRAVAR_DELAY_MS || 0);
 const MOCK_CHAOS_PERCENT = Math.max(0, Math.min(100, Number(process.env.MOCK_CHAOS_PERCENT || 10)));
 let caosEstado = Number(process.env.MOCK_CHAOS_SEED || 20261123) >>> 0;
 function aleatorioCaos() {
@@ -68,6 +71,7 @@ const estado = {
     ucAtual: null,
     paginaAbertaEm: new Map(),
     crashDisparado: false,
+    gravacoes: new Set(),
     sessaoCriadaEm: null
 };
 
@@ -165,7 +169,8 @@ const ESTILO = `
 </style>`;
 
 function pagina(titulo, corpo) {
-    return `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}</body></html>`;
+    const html = `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}</body></html>`;
+    return temCenario('html-espacamento') ? html.replace(/></g, '> \n <') : html;
 }
 
 function paginaLogin() {
@@ -223,6 +228,7 @@ function linhaTurma(codigo, prof, horario, disabled, notaRodape, aberto, jaAtrib
         <tr>
             <td class="contentCenter" style="width: 10%">${codigo}${nota}</td>
             <td>${prof} — ${horario}</td>
+            ${temCenario('coluna-extra') ? '<td>Informação adicional</td>' : ''}
             <td><input type="checkbox" class="verHorario"></td>
             ${colunaInscrever}
         </tr>`;
@@ -232,7 +238,7 @@ function tabelaTurmas(tabela, aberto, jaAtribuida) {
     const linhas = tabela.turmas.map(t =>
         linhaTurma(t.codigo, t.prof, t.horario, t.disabled, t.notaRodape, aberto, jaAtribuida, tabela.tipo)
     ).join('');
-    const colunaInscreverHeader = aberto ? '<th>Inscrever</th>' : '';
+    const colunaInscreverHeader = `${temCenario('coluna-extra') ? '<th>Observações</th>' : ''}${aberto ? '<th>Inscrever</th>' : ''}`;
     // Tabela-contentor aninhada de propósito: uma "tr" de layout à volta da
     // tabela real de turmas — é isto que faz uma varredura "todas as tr da
     // página" contar linhas a mais, se não se filtrar bem.
@@ -287,6 +293,8 @@ function paginaUC(uc) {
 // das UCs tem o formato "Seg 09h-11h".
 const DIAS = { Seg: 0, Ter: 1, Qua: 2, Qui: 3, Sex: 4 };
 function eventosDoMock(startMs, endMs) {
+    if (temCenario('salto-relogio')) startMs += 86400000;
+    if (temCenario('feed-vazio')) return [];
     const out = [];
     const pad = n => String(n).padStart(2, '0');
     const primeiro = Date.UTC(2026, 10, 23);          // segunda 23/11/2026
@@ -313,7 +321,7 @@ function eventosDoMock(startMs, endMs) {
                 description: `${a.uc.nome} (0100${a.uc.slug.length})`,
                 text: `<b>Turma:</b> ${a.codigo}<br/><b>Hora:</b> ${m[2]}h00`
             };
-            if (a.enrolled) e.className = 'classeHorario2';
+            if (a.enrolled) e.className = temCenario('className-novo') ? 'horarioInscrito' : 'classeHorario2';
             out.push(e);
         }
     }
@@ -351,6 +359,25 @@ const servidor = http.createServer(async (req, res) => {
     };
 
     console.log(`[mock] ${req.method} ${pathname}`);
+
+    if (MODO === 'replay') {
+        if (pathname.startsWith('/replay/')) {
+            if (req.method !== 'GET') {
+                res.writeHead(405, { Allow: 'GET' });
+                return res.end('Método não permitido.');
+            }
+            const fixture = resolverFixture(decodeURIComponent(pathname.slice('/replay/'.length)));
+            if (!fixture) return enviar('Fixture não encontrada.', 404);
+            res.writeHead(200, { 'Content-Type': fixture.tipo });
+            return res.end(fixture.conteudo);
+        }
+        if (pathname === '/nonio/gravar.do' || req.method === 'POST') {
+            res.writeHead(405, { Allow: 'GET' });
+            return res.end('Gravações desativadas no modo replay.');
+        }
+        return enviar('Modo replay: só estão disponíveis /replay/<fixture>.', 404);
+    }
+    if (MODO !== 'gerado') return enviar('Modo mock desconhecido.', 500);
 
     if (temCenario('caos') && pathname !== '/nonio/security/login.do' && aleatorioCaos() * 100 < MOCK_CHAOS_PERCENT) {
         console.warn(`[mock] Caos injetado: HTTP 503 em ${pathname} (seed ${process.env.MOCK_CHAOS_SEED || 20261123}).`);
@@ -403,6 +430,11 @@ const servidor = http.createServer(async (req, res) => {
     if (pathname === '/nonio/gravar.do' && req.method === 'POST') {
         const slug = query.get('id');
         const body = await lerCorpo(req);
+        if (MOCK_GRAVAR_DELAY_MS > 0) await new Promise(resolve => setTimeout(resolve, MOCK_GRAVAR_DELAY_MS));
+        const chaveGravacao = `${slug}:${[].concat(body.inscrever || []).sort().join(',')}`;
+        if (temCenario('duplo-clique') && estado.gravacoes.has(chaveGravacao)) {
+            return enviar(pagina('Pedido duplicado', '<h1>Pedido já processado</h1>'), 409);
+        }
         if (!temSessao(req)) {
             return redirecionar('/nonio/security/login.do');
         }
@@ -435,10 +467,12 @@ const servidor = http.createServer(async (req, res) => {
         if (temCenario('ja-inscrita') && estado.turmasAtribuidas[slug]) {
             return enviar(pagina('Já inscrito', `<h1>Inscrição já existente</h1><p role="status">Esta UC já se encontra inscrita na turma ${estado.turmasAtribuidas[slug]}.</p>`), 409);
         }
+        if (temCenario('resposta-ambigua')) return enviar(pagina('Resposta recebida', '<h1>Pedido recebido</h1>'), 200);
         if (body.inscrever) {
             // Como no site real: um só «Gravar» pode levar uma turma por tipo (várias checkboxes `inscrever`).
             // Cenário `grava-so-uma`: o servidor só guarda a primeira turma marcada (para testar que o bot não dá sucesso por metade).
             estado.turmasAtribuidas[slug] = temCenario('grava-so-uma') ? [].concat(body.inscrever)[0] : body.inscrever;
+            estado.gravacoes.add(chaveGravacao);
             console.log(`[mock] "${slug}" gravou a turma "${[].concat(body.inscrever).join(' e ')}".`);
         } else {
             console.log(`[mock] AVISO: "Gravar" chamado para "${slug}" sem nenhuma turma marcada.`);

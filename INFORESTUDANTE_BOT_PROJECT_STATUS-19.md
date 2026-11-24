@@ -21,20 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.18 (round 18, C1.8: latência por UC e limite de pedidos)
+**Current version:** v2.0.19 (round 19, C2.1: replay de fixtures e cenários do mock)
 
 **Fingerprint:** seq=19 · app=version.mjs ·
-app_sha256_12=ccc024c81f4d (of everything below the app file's own
+app_sha256_12=b33c2549295f (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=72bed1383849 (hash of `CHANGELOG.md` below its own
+changelog_sha256_12=a5e16427edf2 (hash of `CHANGELOG.md` below its own
 fingerprint line; recomputed by `chicla bump-round` at seq 19) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 18):** C1.8: limita pedidos do browser a 2/s por omissão (configurável até 10/s) e mede, por UC, da deteção visível de inscrições abertas até ao primeiro POST de gravação. O JSON de métricas fica em `debug/latencias/`, excluído das entregas. A métrica reconhece o formulário da fixture real 04. 140 testes passam em Node 26; uma mutação que retirava a espera fez o teste de ritmo falhar. Não executei inscrições nem acessei o site real. G-4 e G-6 continuam abertos.
+**Last updated (round 19):** C2.1: modo replay serve fixtures HTML/JSON anonimizadas por identificadores curtos e recusa qualquer POST; o mock gerado ganhou os cenários adicionais da roadmap. 3 testes do replay passam, incluindo validação HTTP local; não executei o conjunto completo nesta ronda, inscrições nem acesso ao site real. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
 
 ## Snapshot
 
@@ -42,17 +42,17 @@ instructions item 11 above before doing anything else.
 - Done: round 15: C1.5 (go/no-go sequencial T-60/T-10/T-2, preflight + horários + deriva, push semáforo; falhas bloqueiam inscrição).
 - Done: round 16: C1.6 (host macOS: corrente, rede, disco, caffeinate, salto de relógio e modelo LaunchAgent watchdog).
 - Done: round 17: C1.7 (heartbeat periódico com monitor externo de silêncio; falha reportada e monitor pausado no sucesso).
+- Done: round 19: C2.1 (replay isolado de fixtures anonimizadas e cenários adicionais do mock).
 - Done: round 18: C1.8 (latência de abertura ao primeiro POST por UC, limite de 2 pedidos/s por omissão).
 - Done: round 13: C1.3 (HTML, screenshot, estado HTTP, URL final e mensagens por gravação; somente fora de DRY_RUN).
 - Done: round 12: C1.2 (reconciliação antes da primeira gravação; turmas alvo já inscritas confirmadas sem gravar; falha fechada se a lista não puder ser lida ou mostrar turmas fora das opções).
 - Done: round 11: arrumação das notas da ronda 10 (`saltarPorConflito`, `perfis` no config.example.json, `test/sequencial.test.js`); D20 a D22 confirmadas.
 - Done: round 10: C1.1 (máquina de estados por UC, persistida; `maquinaEstados.js`, `registarFase`, `reconciliarIncerta`; `test/estados.test.js` e 8 testes novos em `perfis.test.js`).
-- Done: round 9: C1.9 fatia 2 (parcial e reconciliação; cenário `nao-pre-marca` no mock).
-- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`
+- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`
 
 ## Next up
 
-**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C2.1, modo replay do mock gerado a partir das fixtures, com os cenários adicionais listados no roteiro. Notado fora da tarefa: a evidência de uma gravação real com duas turmas continua pendente do dono (gate G-4); não acessei o site real nem gravei. G-6: configurar e ensaiar Healthchecks.io + ntfy no Mac alvo. O LaunchAgent da ronda 16 ainda tem de ser instalado e ensaiado pelo dono no Mac alvo.
+**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C2.2, comando único `npm run check` para testes, mock end-to-end, verificações Chicla e lint. Notado fora da tarefa: a evidência de uma gravação real com duas turmas continua pendente do dono (gate G-4); não acessei o site real nem gravei. G-6: configurar e ensaiar Healthchecks.io + ntfy no Mac alvo. O LaunchAgent da ronda 16 ainda tem de ser instalado e ensaiado pelo dono no Mac alvo.
 
 ## Gates
 
