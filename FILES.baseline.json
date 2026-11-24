@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T10:27:12.383Z",
- "seal": "a28e3880287ccf61f744f94a3784cf3698c9ac54c9a2c3197b8a365486f6ae8b",
+ "created": "2026-11-24T10:29:37.065Z",
+ "seal": "6fb6e5dd4cf8ceebc8b20c6b84868721f4eccf62044027959853ea6c06a919bb",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 5547,
-   "sha256": "c416ea96810f6ed7ecb9dffd4687c51b8a6754b5a0a36e3a68b175c770139889"
+   "size": 5940,
+   "sha256": "c295c2bb70a3f33aff57049f1186b1c1c91acf62bee3aee7ffc7b39a8da40fe7"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 3599,
-   "sha256": "70a1bde8a510b34744c6ea2065a6422115c854eb75905fddbbcb9ce48fca9e8d"
+   "size": 3600,
+   "sha256": "658acdf24cd4f74edb64978d63ab848f814400d9c6f724646aa2ffc39d47795e"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-7.md",
-   "size": 7739,
-   "sha256": "59211172bdafb49c38bbdab319cb9bf323a5e96b0d3d9025f83591557b10582b"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-8.md",
+   "size": 8112,
+   "sha256": "0b8d43dd3d416931eb652b18902043073d014e00f8cc6bb56e31e54f3ef409c0"
   },
   {
    "path": "README.md",
@@ -380,8 +380,8 @@
   },
   {
    "path": "test/fixtures/real/README.md",
-   "size": 2794,
-   "sha256": "d043c1b257740c155744012b19f86cf44598ccb8a54a6d4d6c56712c433e2458"
+   "size": 2705,
+   "sha256": "c4b24bc5b6f6a341be32f14e5be8291313ad162bf9ba9a99aea4388b9b5fad4b"
   },
   {
    "path": "test/fixtures/real/lista.html",
@@ -416,7 +416,7 @@
   {
    "path": "version.mjs",
    "size": 455,
-   "sha256": "e9f42bf5abda064a5a9838770ccdaaedd3c0d7a180a4b45fea09de875818638a"
+   "sha256": "056f1ecf80ca8280369ce05b0d43f4fd5e1e632a58d521d3079597a4a43312fd"
   }
  ]
 }

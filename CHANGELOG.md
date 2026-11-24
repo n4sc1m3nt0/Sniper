@@ -1,5 +1,10 @@
-<!-- CHANGELOG_FINGERPRINT: seq=7 file=INFORESTUDANTE_BOT_PROJECT_STATUS-7.md app_sha256_12=9dfa8851aafe changelog_sha256_12=287d472f1b70 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=8 file=INFORESTUDANTE_BOT_PROJECT_STATUS-8.md app_sha256_12=da8e2a6fb574 changelog_sha256_12=35ff9286bce3 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 7 — só documentação: as 5 UCs «desconhecido» confirmadas (v2.0.7)
+
+- Sem código novo. `APP_VERSION` 2.0.7. Os 62 testes da ronda 6 não foram corridos de novo: só mudou documentação.
+- O dono confirmou que as UCs 06 a 10 são do 2.º semestre; 06, 07 e 08 já têm docentes e horários, 09 e 10 ainda não têm nada. `test/fixtures/real/README.md` e o estado atualizados.
 
 ## Round 6 — C0.2 fatia c: fixtures reais no repositório (v2.0.6)
 

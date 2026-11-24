@@ -21,23 +21,24 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.6 (round 6, C0.2 fatia c: 21 fixtures reais anonimizadas em `test/fixtures/real/`, com README e teste-guarda)
+**Current version:** v2.0.7 (round 7, só documentação: as 5 UCs «desconhecido» confirmadas como 2.º semestre pelo dono)
 
-**Fingerprint:** seq=7 · app=version.mjs ·
-app_sha256_12=9dfa8851aafe (of everything below the app file's own
+**Fingerprint:** seq=8 · app=version.mjs ·
+app_sha256_12=da8e2a6fb574 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=287d472f1b70 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 7) · matches the
+changelog_sha256_12=35ff9286bce3 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 8) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 6):** C0.2 fatia c: as 21 fixtures anonimizadas (enviadas pelo dono) estão em `test/fixtures/real/`, com `README.md` e `test/fixtures-reais.test.js` (4 testes; visto falhar com um email plantado). As 5 UCs «desconhecido» foram estudadas: 06 a 08 têm turmas e «Vagas» mas não têm coluna «Inscrever» (semana de fev. de 2027, provavelmente 2.º semestre, por confirmar pelo dono); 09 e 10 não têm tabela de turmas. Sem alterações em `src/`. Não corri nada no site real; não foi gravado nada. O resumo da ronda 5, abaixo, continua válido. segunda ronda só de documentação seguida: D13 e D14 confirmadas pelo dono; princípio 7 («o núcleo não escreve no terminal nem lê argumentos») e cartão C3.8 (interface de terminal interativa, só depois do núcleo) no ROADMAP. Sem código novo. O resumo da ronda 4, abaixo, continua válido. Ronda 4: ronda só de documentação, sem código novo (os 58 testes da ronda 3 não foram corridos de novo: nada de código mudou). O dono correu no site real o `preflight --login` (G-1), o `capturar` e o `anonimizar` (G-2); os dois gates ficam fechados por instrução do dono. Revi 21 fixtures anonimizadas (HTML e feeds): 0 ocorrências do nome, do número, de emails, de números de 10 dígitos, de fotos e de `args`. Ainda NÃO estão no repositório (C0.2 fatia c). Não foi gravado nada no site.
+**Last updated (round 7):** só documentação: o dono confirmou que as UCs 06 a 10 são do 2.º semestre; 06, 07 e 08 já têm docentes e horários, 09 e 10 ainda não têm nada (fica por recapturar quando abrirem). Sem código novo; os 62 testes não foram corridos de novo. Ronda 6:  C0.2 fatia c: as 21 fixtures anonimizadas (enviadas pelo dono) estão em `test/fixtures/real/`, com `README.md` e `test/fixtures-reais.test.js` (4 testes; visto falhar com um email plantado). As 5 UCs «desconhecido» foram estudadas: 06 a 08 têm turmas e «Vagas» mas não têm coluna «Inscrever» (semana de fev. de 2027, provavelmente 2.º semestre, por confirmar pelo dono); 09 e 10 não têm tabela de turmas. Sem alterações em `src/`. Não corri nada no site real; não foi gravado nada. O resumo da ronda 5, abaixo, continua válido. segunda ronda só de documentação seguida: D13 e D14 confirmadas pelo dono; princípio 7 («o núcleo não escreve no terminal nem lê argumentos») e cartão C3.8 (interface de terminal interativa, só depois do núcleo) no ROADMAP. Sem código novo. O resumo da ronda 4, abaixo, continua válido. Ronda 4: ronda só de documentação, sem código novo (os 58 testes da ronda 3 não foram corridos de novo: nada de código mudou). O dono correu no site real o `preflight --login` (G-1), o `capturar` e o `anonimizar` (G-2); os dois gates ficam fechados por instrução do dono. Revi 21 fixtures anonimizadas (HTML e feeds): 0 ocorrências do nome, do número, de emails, de números de 10 dígitos, de fotos e de `args`. Ainda NÃO estão no repositório (C0.2 fatia c). Não foi gravado nada no site.
 
 ## Snapshot
 
+- Done: round 7 (docs): as 5 UCs «desconhecido» confirmadas pelo dono como 2.º semestre; README das fixtures atualizado.
 - Done: round 6: C0.2 fatia c (21 fixtures reais em `test/fixtures/real/`, README, teste-guarda); as 5 UCs «desconhecido» explicadas no README das fixtures.
 - Done: round 5 (docs): D13 e D14 registadas; princípio 7 e C3.8 (interface interativa, depois do núcleo) no ROADMAP.
 - Done: round 4 (docs): G-1 e G-2 registados como fechados pelo dono, com a evidência em `docs/NOTAS-DE-DESENVOLVIMENTO.md` (ronda 8); ROADMAP com C0.6 (anonimizador automático) e C1.9 (UCs com mais de uma turma, TP + PL: o bot só inscreve numa turma por UC); README com `npm run anonimizar`.
