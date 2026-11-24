@@ -75,6 +75,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run agendar` | **Modo normal no dia:** espera pela hora do `config.json` e arranca a inscrição. |
 | `npm run inscrever-agora` | Arranca a inscrição já, sem esperar pela hora. |
 | `npm run listar` | Modo de reconhecimento: lista as turmas, não inscreve em nada. |
+| `npm run capturar` | **Só leitura.** Guarda, para cada UC da lista (não precisa do `config.json`), o HTML, um screenshot e o feed de horários em `capturas/AAAA-MM-DD_HHMMSS/`. Serve para fazer as fixtures reais enquanto as páginas ainda têm a coluna «Inscrever» aberta. A pasta tem dados pessoais: não a envies nem a faças commit. Opções: `--uc "Nome"` (repetível), `--semanas N`, `--pausa MS`. |
 | `npm run exportar` | Guarda HTML/JSON/screenshot de uma UC em `debug/` (para diagnosticar problemas). |
 | `npm run login-manual` | Abre o browser para fazeres login à mão e guardares a sessão. |
 
@@ -203,6 +204,7 @@ Recebes um aviso quando o bot arranca e outro com o resultado final.
 │   ├── verificar.js            # verificação de sobreposições (só leitura)
 │   ├── listarTurmas.js         # reconhecimento (só leitura)
 │   ├── exportarPagina.js       # exporta HTML/JSON para diagnóstico
+│   ├── capturar.js             # captura de páginas reais para fixtures (só leitura)
 │   └── testarFluxoSemelhante.js # ensaio com "Ver Horário"
 ├── mock/servidor.js            # simulador local do InforEstudante
 ├── docs/PLANO-DE-IMPLEMENTACAO.md # plano com estado atualizado de cada melhoria

@@ -50,7 +50,7 @@ Secrets and junk are never put in a delivery zip or read into a conversation: `.
 The bot acts on the owner's real university account (InforEstudante, Universidade de Coimbra). These rules come on top of the ones above.
 
 1. **Never save for real.** Never run `inscrever` or `agendar` with `DRY_RUN=false`, and never click «Gravar» on the real site, unless the owner asks for it in that very message. Tests and rehearsals use the mock only.
-2. **Never read, print or copy** `.env`, `auth.json`, `estado.json`, `config.json`, logs, `screenshots/` or `debug/`: they hold credentials, session cookies, the private ntfy topic and personal data. `chicla.policy.json` keeps them out of every delivery.
+2. **Never read, print or copy** `.env`, `auth.json`, `estado.json`, `config.json`, logs, `screenshots/`, `debug/` or `capturas/`: they hold credentials, session cookies, the private ntfy topic and personal data. `chicla.policy.json` keeps them out of every delivery.
 3. **Real data enters the repo only anonymised.** Fixtures captured from the real site lose names, student number, photo URLs and ids first. A selector or a parser changes only with a test against a real fixture, not only against the hand-written mock.
 4. **Uncertain is not failed.** When a save cannot be confirmed, the state is «uncertain»: reconcile with the list before saving again. Never loop on «Gravar».
 5. **Be gentle with the site.** One tab, one session, a pause between rounds; no parallel requests and no attempt to get around a limit or a protection.

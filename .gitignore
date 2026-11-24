@@ -10,6 +10,7 @@ agendador.lock.recovery
 *.log
 screenshots/
 debug/
+capturas/
 resultado-*.json
 pedidos-*.json
 relatorio-*.md

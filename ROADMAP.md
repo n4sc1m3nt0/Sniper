@@ -31,7 +31,7 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 **Urgente:** o período do 1.º semestre fecha a 30-11-2026 às 10:00. Até lá as páginas reais têm a coluna «Inscrever» aberta; as capturas têm de estar feitas até essa data.
 
 - **C0.1** Validar no site real a leitura da coluna «Turmas» da lista (`npm run preflight -- --login`, só leitura). Gate G-1. Esforço S.
-- **C0.2** `npm run capturar` (só leitura): guarda lista, página de UC aberta (com vagas, sem vagas, já inscrito), feed JSON e mensagens de erro, anonimizados, em `test/fixtures/real/`. Fatias: a = captura, b = anonimização, c = guardar e documentar. Esforço M. Gate G-2.
+- **C0.2** Fixtures reais: lista, página de UC aberta (com vagas, sem vagas, já inscrito) e fechada, e feed JSON, anonimizados, em `test/fixtures/real/`. Fatias: **a = `npm run capturar` (só leitura, feita na ronda 2)**, b = anonimizador (`capturas/` → `test/fixtures/real/`), c = guardar e documentar; as mensagens de erro do «Gravar» só se apanham numa gravação real (ver C1.3). Esforço M. Gate G-2.
 - **C0.3** Testes de contrato contra as fixtures (seletores, parsing do feed, leitura da lista); falham se o site mudar. Depende de C0.2. Esforço M.
 - **C0.4** Higiene de segredos. `chicla.policy.json` e `make-delivery` / `verify-delivery` já cobrem o «empacotar sem segredos» (ronda 1); falta mudar a palavra-passe (G-3). Esforço S.
 - **C0.5** Auditoria dos módulos ainda não revistos: `vigia`, `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. Esforço M.
@@ -69,21 +69,28 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 
 ## Decisões
 
-Abertas (cada uma com a sugestão; responder `ok` aceita todas):
+Confirmadas a 2026-11-24 (`ok` a todas as sugestões):
 
-- **D1** Gravação real de teste antes do dia? Sugestão: não gravar às cegas; primeiro C0.1 a C0.3; só depois, e só com uma UC de baixo risco, com a evidência de C1.3 ligada.
-- **D2** JavaScript com JSDoc ou TypeScript? Sugestão: JSDoc com `checkJs`.
-- **D3** O vigia de vagas inscreve sozinho ou só avisa? Sugestão: só avisa na v1.
-- **D4** Canal de alerta extra além do ntfy? Sugestão: email.
-- **D5** Repositório no GitHub? Sugestão: privado, com CI sem segredos.
-- **D6** Dashboard como app ou HTML estático? Sugestão: HTML estático gerado pelo `relatorio`.
-- **D7** Idioma: conteúdo do projeto em português, ficheiros-modelo do Chicla em inglês. Sugestão: sim.
-- **D8** `APP_VERSION` = 2.0.1 (continua do `package.json` 2.0.0 mais a correção da confirmação). Sugestão: sim.
+- **D1** Sem gravação real de teste às cegas: primeiro C0.1 a C0.3; só depois, e só com uma UC de baixo risco, com a evidência de C1.3 ligada.
+- **D2** JSDoc com `checkJs` (C2.5), não TypeScript.
+- **D3** O vigia de vagas só avisa na v1 (C3.3).
+- **D4** Canal de alerta extra: email (C3.7).
+- **D5** Repositório no GitHub privado, com CI sem segredos.
+- **D6** Dashboard em HTML estático gerado pelo `relatorio` (C3.5).
+- **D7** Conteúdo do projeto em português; ficheiros-modelo do Chicla em inglês.
+- **D8** `APP_VERSION` segue as rondas a partir de 2.0.1 (ronda 2: 2.0.2); o `package.json` fica em 2.0.0 e só marca a raiz.
+
+Abertas (C0.2 fatia b, anonimizador; cada uma com a sugestão; responder `ok` aceita todas):
+
+- **D9** O anonimizador substitui os identificadores pessoais: nome do aluno, número de aluno, URL da fotografia e os parâmetros `args` das URLs. Sugestão: sim.
+- **D10** Os nomes dos docentes passam a «Docente 1», «Docente 2», … (o mesmo nome dá sempre o mesmo marcador). Sugestão: sim.
+- **D11** O anonimizador «falha fechado»: se depois de anonimizar ainda houver o nome ou o número do aluno, ou algo com forma de email ou de número de 10 dígitos, não escreve nada em `test/fixtures/real/` e diz porquê. Sugestão: sim.
+- **D12** Os ids numéricos das turmas e das UCs (por exemplo o `value` das checkboxes e o `id` dos eventos) ficam como estão: não são pessoais e são precisos para ligar o HTML ao feed. Sugestão: sim.
 
 ## Gates (só o dono)
 
 - **G-1** Correr `npm run preflight -- --login` com um config do 1.º semestre e confirmar que a coluna «Turmas» é lida bem (até 30-11).
-- **G-2** Correr a captura de C0.2 nas páginas reais (até 30-11 às 10:00).
+- **G-2** Correr `npm run capturar` nas páginas reais, com a coluna «Inscrever» ainda aberta (até 30-11 às 10:00). Guarda a pasta `capturas/` em segurança: tem dados pessoais.
 - **G-3** Mudar a palavra-passe do InforEstudante; deixar de enviar `.env` e `auth.json` em zips.
 - **G-4** Rever a primeira evidência de uma gravação real (se D1 vier a permitir uma).
 - **G-5** Go/no-go do dia D.

@@ -1,5 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=2 file=INFORESTUDANTE_BOT_PROJECT_STATUS-2.md app_sha256_12=114305662259 changelog_sha256_12=40666837c0a8 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=3 file=INFORESTUDANTE_BOT_PROJECT_STATUS-3.md app_sha256_12=fb44dbd34cca changelog_sha256_12=70f1be0e0239 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 2 — `npm run capturar` e decisões D1 a D8 (v2.0.2)
+
+- Novo `src/capturar.js` (`npm run capturar`, só leitura): por cada UC da lista guarda o HTML, um screenshot e o feed de horários tal como o servidor o devolve, em `capturas/AAAA-MM-DD_HHMMSS/`, com `MANIFESTO.json` (estado de cada página) e `LEIA-ME.txt`. Não precisa do `config.json`; `--uc`, `--semanas` e `--pausa` (mínimo 500 ms).
+- `src/horarios.js`: `obterFeedBruto` extraído de `obterEventos` (comportamento igual).
+- `test/capturar.test.js` (7 testes): auxiliares, leitura dos nomes na estrutura real da lista, ensaio contra o mock (não grava nada) e um teste que garante, no código, que o `capturar` não tem nenhuma forma de marcar ou gravar (testado com uma mutação: acrescentar `.check()` fá-lo falhar).
+- `capturas/` fica fora do git e de qualquer entrega (`.gitignore`, `chicla.policy.json`, `CLAUDE.md` regra 2).
+- ROADMAP: D1 a D8 confirmadas; C0.2 fatia a feita.
 
 ## Round 1 — Chicla instalado no projeto (v2.0.1)
 

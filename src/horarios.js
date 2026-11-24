@@ -43,10 +43,11 @@ function interpretarEvento(e) {
 
 /**
  * Corre dentro da página de uma UC e pede o feed de `semanas` semanas a
- * partir da semana atual (em blocos de 6, como faz a vista "Mês").
+ * partir da semana atual (em blocos de 6, como faz a vista "Mês"). Devolve-o
+ * tal como o servidor o devolve (sem interpretar nem tirar duplicados).
  */
-async function obterEventos(page, semanas = 24) {
-    const brutos = await page.evaluate(async (semanas) => {
+async function obterFeedBruto(page, semanas = 24) {
+    return page.evaluate(async (semanas) => {
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
         const segunda = new Date(hoje);
@@ -66,6 +67,11 @@ async function obterEventos(page, semanas = 24) {
         }
         return todos;
     }, semanas);
+}
+
+/** O feed já interpretado e sem eventos repetidos. */
+async function obterEventos(page, semanas = 24) {
+    const brutos = await obterFeedBruto(page, semanas);
 
     const vistos = new Set();
     const eventos = [];
@@ -127,4 +133,5 @@ function resumoSlots(eventos) {
     return [...slots].sort((a, b) => ORDEM_DIA[a.split(' ')[0]] - ORDEM_DIA[b.split(' ')[0]] || a.localeCompare(b)).join(', ');
 }
 
-module.exports = { normalizar, tipoTurma, interpretarEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };
+module.exports = {
+    obterFeedBruto, normalizar, tipoTurma, interpretarEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };
