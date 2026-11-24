@@ -21,38 +21,38 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.15 (round 15, C1.5: go/no-go a T-60, T-10 e T-2 com push)
+**Current version:** v2.0.17 (round 17, C1.7: heartbeat externo e alarme de silêncio)
 
-**Fingerprint:** seq=16 · app=version.mjs ·
-app_sha256_12=a6453135a89e (of everything below the app file's own
+**Fingerprint:** seq=18 · app=version.mjs ·
+app_sha256_12=841bf60cadfb (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=7e1f6477137b (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 16) · matches the
+changelog_sha256_12=d15a4caef9bf (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 18) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 15):** C1.5: o agendador executa três controlos sequenciais antes da inscrição. Cada ponto corre `preflight --login`, `verificar` e `deriva`, e envia push verde/vermelho; qualquer falha, push em falta ou T-2 terminado depois da hora-alvo bloqueia `inscrever.js`. `deriva` compara o estado visível de cada UC com a classificação da fixture anonimizada correspondente (não compara todo o HTML). 120 testes passam em Node 26 (macOS); uma mutação que ignorava falhas fez dois testes ficar vermelhos. Não acessei o site real nem gravei. Gate G-4 continua aberto.
+**Last updated (round 17):** C1.7: em T-60 o bot inicia um heartbeat a cada 60 s para Healthchecks.io; falha o job se o processo terminar sem sucesso e pausa o check após conclusão normal. Verificações C1.5 agora usam subprocessos assíncronos para não travar o heartbeat. Configuração via `.env` com URL de ping, URL de pausa e API key; nenhum segredo entra em logs ou entregas. 134 testes passam em Node 26; mutação da pausa falhou como esperado. Não criei conta/check nem acessei o site real. É necessário configurar a integração ntfy no Healthchecks.io (G-6). Gate G-4 continua aberto.
 
 ## Snapshot
 
 - Done: round 14: C1.4 (vaga recusada tenta próxima opção; sessão e conflito interrompem; erros ambíguos continuam incertos).
 - Done: round 15: C1.5 (go/no-go sequencial T-60/T-10/T-2, preflight + horários + deriva, push semáforo; falhas bloqueiam inscrição).
+- Done: round 16: C1.6 (host macOS: corrente, rede, disco, caffeinate, salto de relógio e modelo LaunchAgent watchdog).
+- Done: round 17: C1.7 (heartbeat periódico com monitor externo de silêncio; falha reportada e monitor pausado no sucesso).
 - Done: round 13: C1.3 (HTML, screenshot, estado HTTP, URL final e mensagens por gravação; somente fora de DRY_RUN).
 - Done: round 12: C1.2 (reconciliação antes da primeira gravação; turmas alvo já inscritas confirmadas sem gravar; falha fechada se a lista não puder ser lida ou mostrar turmas fora das opções).
 - Done: round 11: arrumação das notas da ronda 10 (`saltarPorConflito`, `perfis` no config.example.json, `test/sequencial.test.js`); D20 a D22 confirmadas.
 - Done: round 10: C1.1 (máquina de estados por UC, persistida; `maquinaEstados.js`, `registarFase`, `reconciliarIncerta`; `test/estados.test.js` e 8 testes novos em `perfis.test.js`).
 - Done: round 9: C1.9 fatia 2 (parcial e reconciliação; cenário `nao-pre-marca` no mock).
 - Done: round 8: C1.9 fatia 1 (`perfis`, uma gravação por UC, confirmação de todas as turmas, mock com `grava-so-uma`; `test/perfis.test.js`).
-- Done: round 7 (docs): as 5 UCs «desconhecido» confirmadas pelo dono como 2.º semestre; README das fixtures atualizado.
-- Done: round 6: C0.2 fatia c (21 fixtures reais em `test/fixtures/real/`, README, teste-guarda); as 5 UCs «desconhecido» explicadas no README das fixtures.
-- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`
+- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`
 
 ## Next up
 
-**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C1.6, proteger o host no dia D (`caffeinate`, corrente, rede, disco, suspensão e watchdog/launchd). Notado fora da tarefa: a evidência de uma gravação real com duas turmas continua pendente do dono (gate G-4); não acessei o site real nem gravei. A deriva da ronda 15 só compara a classificação visível (aberta/desconhecida) com a fixture; uma comparação mais profunda da estrutura continua por fazer.
+**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C1.8, medir latência desde a deteção de inscrições abertas até ao primeiro «Gravar» por UC e impor limite de ritmo de pedidos. Notado fora da tarefa: a evidência de uma gravação real com duas turmas continua pendente do dono (gate G-4); não acessei o site real nem gravei. G-6: configurar e ensaiar Healthchecks.io + ntfy no Mac alvo. O LaunchAgent da ronda 16 ainda tem de ser instalado e ensaiado pelo dono no Mac alvo.
 
 ## Gates
 
@@ -65,3 +65,4 @@ A gate is a step only the owner can do (a review, a release, a run on another ma
 | G-3 | Mudar a palavra-passe do InforEstudante; não enviar `.env` e `auth.json` em zips | open |
 | G-4 | Rever a primeira evidência de uma gravação real (se D1 a permitir) | open |
 | G-5 | Go/no-go do dia D | open |
+| G-6 | Criar o check Healthchecks.io (1 min + 2 min grace), ligar notificações ntfy e preencher URLs/chave no `.env` local | open |

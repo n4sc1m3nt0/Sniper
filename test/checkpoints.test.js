@@ -41,10 +41,22 @@ test('push falhado nunca devolve autorização verde', async () => {
     assert.equal(resultado.ponto, 'T-60');
 });
 
-test('corre preflight, horários e deriva em sequência e para na primeira falha', () => {
+test('preparação do ponto falhada impede as verificações e os controlos seguintes', async () => {
+    let verificou = false;
+    const resultado = await executarPontosDeControlo({
+        alvo: 100_000, agora: () => 0, esperarAte: async () => {},
+        antesDoPonto: async ponto => ponto !== 'T-60',
+        verificar: async () => { verificou = true; return true; }, notificar: async () => true
+    });
+    assert.equal(resultado.ok, false);
+    assert.equal(resultado.ponto, 'T-60');
+    assert.equal(verificou, false);
+});
+
+test('corre preflight, horários e deriva em sequência e para na primeira falha', async () => {
     const chamadas = [];
-    const ok = executarVerificacoes({
-        spawnFn: (_cmd, args) => { chamadas.push(args.join(' ')); return { status: args.includes('verificar') ? 1 : 0 }; },
+    const ok = await executarVerificacoes({
+        correr: async (_cmd, args) => { chamadas.push(args.join(' ')); return { status: args.includes('verificar') ? 1 : 0 }; },
         log: () => {}
     });
     assert.equal(ok, false);

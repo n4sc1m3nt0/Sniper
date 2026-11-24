@@ -14,7 +14,10 @@ const { spawn } = require('node:child_process');
 const { lerConfig } = require('./config');
 const { adquirirLock } = require('./lock');
 const { sincronizarRelogioServidor } = require('./relogio');
-const { executarPontosDeControlo, verificarComPush } = require('./pontosControlo');
+const { executarPontosDeControlo, executarVerificacoes, verificarComPush } = require('./pontosControlo');
+const { inspecionarHost, saltoRelogioExcede } = require('./hostGuard');
+const { criarHeartbeat } = require('./heartbeat');
+const { performance } = require('node:perf_hooks');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -54,10 +57,11 @@ function log(...args) {
     fs.appendFileSync('agendador.log', linha + '\n');
 }
 
-async function esperarAte(alvo, offsetServidorMs = 0) {
+async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000 } = {}) {
     while (true) {
-        const agora = new Date();
-        const faltamMs = alvo.getTime() - (agora.getTime() + offsetServidorMs);
+        const paredeInicio = agora();
+        const monotonoInicio = monotono();
+        const faltamMs = alvo.getTime() - (paredeInicio + offsetServidorMs);
 
         if (faltamMs <= 0) return;
 
@@ -67,6 +71,9 @@ async function esperarAte(alvo, offsetServidorMs = 0) {
         } else {
             log(`Faltam ${(faltamMs / 1000).toFixed(1)} segundos...`);
             await new Promise(r => setTimeout(r, Math.min(1000, faltamMs)));
+        }
+        if (saltoRelogioExcede(paredeInicio, agora(), monotonoInicio, monotono(), toleranciaSaltoMs)) {
+            throw new Error('Salto do relógio detetado durante a espera; agendador interrompido por segurança.');
         }
     }
 }
@@ -117,6 +124,10 @@ async function main() {
     const config = carregarConfig();
     const alvo = calcularAlvo(config);
     const libertarLock = adquirirLock();
+    const heartbeat = criarHeartbeat({ log: texto => log(texto) });
+    let monitorAtivo = false;
+    let monitorPronto = false;
+    let sucesso = false;
 
     try {
         log(`Lock do agendador adquirido. PID ${process.pid}.`);
@@ -128,7 +139,15 @@ async function main() {
         if (sincronizacao.sincronizado) {
             log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
         } else {
-            log(`Não consegui sincronizar o relógio com o servidor (${sincronizacao.motivo}); vou usar o relógio local.`);
+            log(`NO-GO: relógio do servidor indisponível (${sincronizacao.motivo}); agendador interrompido.`);
+            return;
+        }
+
+        const host = inspecionarHost({ redeOk: sincronizacao.sincronizado });
+        for (const verificacao of host.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host — ${verificacao.nome}: ${verificacao.detalhe}`);
+        if (!host.ok) {
+            log('NO-GO: host sem condições seguras; inscrição não iniciada.');
+            return;
         }
 
         const warmupMinutos = Number(config.warmupMinutos || 0);
@@ -138,7 +157,20 @@ async function main() {
         const semaforo = await executarPontosDeControlo({
             alvo: alvo.getTime(), offsetServidorMs,
             esperarAte: async instante => esperarAte(new Date(instante), offsetServidorMs),
-            verificar: ponto => verificarComPush(ponto, { config }),
+            antesDoPonto: async ponto => {
+                if (ponto !== 'T-60') return true;
+                const inicioMonitor = await heartbeat.iniciar();
+                monitorAtivo = inicioMonitor.ok;
+                monitorPronto = inicioMonitor.ok;
+                if (!inicioMonitor.ok) log(`NO-GO: heartbeat indisponível (${inicioMonitor.motivo}); inscrição bloqueada.`);
+                return true;
+            },
+            verificar: async ponto => {
+                const redeAtual = await sincronizarRelogioServidor(baseUrl);
+                const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
+                for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
+                return verificarComPush(ponto, { config, verificar: async () => monitorPronto && estadoHost.ok && await executarVerificacoes() });
+            },
             notificar: async () => true
         });
         if (!semaforo.ok) {
@@ -157,6 +189,7 @@ async function main() {
                 INFORESTUDANTE_KEEPALIVE_SEGUNDOS: String(config.keepAliveSegundos || 30)
             } });
             if (resultado.ok) {
+                sucesso = true;
                 log('inscrever.js terminou normalmente.');
                 return;
             }
@@ -168,6 +201,10 @@ async function main() {
 
         log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
     } finally {
+        if (monitorAtivo) {
+            const resultadoHeartbeat = await heartbeat.terminar(sucesso);
+            if (!resultadoHeartbeat.ok) log(`Heartbeat terminou com aviso: ${resultadoHeartbeat.motivo}.`);
+        }
         try {
             libertarLock();
             log('Lock do agendador libertado.');
@@ -178,6 +215,7 @@ async function main() {
 }
 
 if (require.main === module) {
+    try { require('dotenv').config(); } catch (_) { /* variáveis podem vir do ambiente */ }
     main().catch(err => {
         console.error('Erro fatal no agendador:', err);
         process.exit(1);

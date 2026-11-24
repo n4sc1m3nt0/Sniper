@@ -158,6 +158,7 @@ O agendador transmite stdout e stderr de `inscrever.js` linha a linha para o ter
 - `limpar` funciona em pré-visualização até receber `--confirmar`.
 - `vigia` apenas consulta vagas e avisa; nunca marca nem grava inscrições.
 - Os passos para acordar o Mac com `pmset` e iniciar o bot com `launchd` estão em [`docs/AUTOMACAO-MACOS.md`](docs/AUTOMACAO-MACOS.md).
+- O alarme externo de silêncio e as variáveis do `.env` estão em [`docs/HEARTBEAT.md`](docs/HEARTBEAT.md).
 
 ### Checklist da véspera
 
@@ -175,6 +176,7 @@ caffeinate -i npm run agendar
 ```
 
 - Liga o portátil à corrente e deixa a tampa aberta (a tampa fechada suspende o Mac, mesmo com `caffeinate`).
+- `agendar` confirma corrente, rede, espaço em disco e `caffeinate` no arranque e em T-60/T-10/T-2; qualquer falha interrompe a inscrição. Um salto de relógio acima de 5 segundos também interrompe o processo.
 - Desativa as atualizações automáticas do macOS durante a janela.
 - Prefere Ethernet a Wi-Fi e confirma que a data/hora automática está ativada.
 

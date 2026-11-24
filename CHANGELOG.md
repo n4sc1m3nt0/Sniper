@@ -1,5 +1,19 @@
-<!-- CHANGELOG_FINGERPRINT: seq=16 file=INFORESTUDANTE_BOT_PROJECT_STATUS-16.md app_sha256_12=a6453135a89e changelog_sha256_12=7e1f6477137b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=18 file=INFORESTUDANTE_BOT_PROJECT_STATUS-18.md app_sha256_12=841bf60cadfb changelog_sha256_12=d15a4caef9bf (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 17 — C1.7: heartbeat e alarme de silêncio (v2.0.17)
+
+- Novo `src/heartbeat.js`: envia ping inicial em T-60 e heartbeat a cada 60 segundos para Healthchecks.io; no fim sinaliza sucesso e pausa o check, ou sinaliza falha se a execução terminar sem sucesso. URLs, API key e endpoint nunca são escritos no log.
+- `src/agendar.js` e `src/pontosControlo.js`: heartbeat ativo durante verificações e inscrição; os subprocessos de preflight/verificar/deriva passam a assíncronos para manter o timer a correr.
+- `.env.example`, `docs/HEARTBEAT.md` e README: campos do `.env` e configuração externa com ntfy. O serviço alerta se o heartbeat deixa de chegar; o setup da conta/canal fica para o dono (G-6).
+- `test/heartbeat.test.js` e `test/checkpoints.test.js`: 7 testes novos sobre arranque, periodicidade, falha, pausa e bloqueio. Não enviei pings reais nem configurei conta Healthchecks; não executei `agendar` nem acessei o site.
+
+## Round 16 — C1.6: proteger o host macOS durante a execução (v2.0.16)
+
+- Novo `src/hostGuard.js`: valida macOS, corrente, servidor acessível, pelo menos 250 MB livres e `caffeinate` em qualquer ponto da cadeia de processos; falha fechado se não conseguir medir.
+- `src/agendar.js`: confirma o host na inicialização e nos três pontos de controlo; falha fechado se não sincronizar com o relógio HTTP. Enquanto espera, compara relógio de parede com relógio monotónico e interrompe se divergir mais de 5 segundos.
+- Novo `docs/pt.inforestudante.bot.agendar.plist`: LaunchAgent com `caffeinate`, `KeepAlive` apenas para saídas com erro e espera de 10 segundos. A documentação explica as verificações e a instalação; não instalei o serviço.
+- `test/host.test.js` e `test/agendar.test.js`: 7 testes novos. A mutação que ignorava a condição `caffeinate` fez o teste correspondente falhar. `npm test`: 127 testes passam em Node 26 (macOS); `plutil -lint` passou. Não executei `agendar` nem acessei o site real.
 
 ## Round 15 — C1.5: go/no-go automático antes da inscrição (v2.0.15)
 

@@ -1,0 +1,70 @@
+function urlHttps(valor) {
+    try { return new URL(valor).protocol === 'https:'; } catch (_) { return false; }
+}
+
+function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
+    pauseUrl = process.env.INFORESTUDANTE_HEARTBEAT_PAUSE_URL,
+    apiKey = process.env.INFORESTUDANTE_HEARTBEAT_API_KEY,
+    intervaloMs = Number(process.env.INFORESTUDANTE_HEARTBEAT_INTERVALO_MS) || 60_000,
+    fetchImpl = globalThis.fetch, agendarIntervalo = setInterval, cancelarIntervalo = clearInterval,
+    log = () => {}, timeoutMs = 5000 } = {}) {
+    let timer = null;
+    let iniciado = false;
+    let inFlight = null;
+
+    async function enviar(url) {
+        if (inFlight) return false;
+        const tarefa = (async () => {
+            const controlador = new AbortController();
+            const limite = setTimeout(() => controlador.abort(), timeoutMs);
+            try {
+                const resposta = await fetchImpl(url, { method: 'GET', signal: controlador.signal });
+                if (!resposta.ok) log(`Heartbeat falhou (HTTP ${resposta.status}).`);
+                return resposta.ok;
+            } catch (_) {
+                log(`Heartbeat falhou${controlador.signal.aborted ? ' por timeout' : ' por erro de rede'}.`);
+                return false;
+            } finally { clearTimeout(limite); }
+        })();
+        inFlight = tarefa;
+        try { return await tarefa; }
+        finally { if (inFlight === tarefa) inFlight = null; }
+    }
+
+    async function iniciar() {
+        if (!urlHttps(pingUrl) || !urlHttps(pauseUrl) || !apiKey || intervaloMs < 10_000 || !fetchImpl) {
+            return { ok: false, motivo: 'configuração ausente ou inválida' };
+        }
+        if (!(await enviar(pingUrl))) return { ok: false, motivo: 'primeiro heartbeat não foi aceite' };
+        iniciado = true;
+        timer = agendarIntervalo(() => { void enviar(pingUrl); }, intervaloMs);
+        return { ok: true };
+    }
+
+    async function terminar(sucesso) {
+        if (timer !== null) { cancelarIntervalo(timer); timer = null; }
+        if (!iniciado) return { ok: false, motivo: 'heartbeat não iniciado' };
+        if (inFlight) await inFlight;
+        if (!sucesso) {
+            const urlFalha = `${pingUrl.replace(/\/$/, '')}/fail`;
+            return { ok: await enviar(urlFalha), motivo: 'execução terminou sem sucesso' };
+        }
+        const pingOk = await enviar(pingUrl);
+        let pausaOk = false;
+        const controlador = new AbortController();
+        const limite = setTimeout(() => controlador.abort(), timeoutMs);
+        try {
+            const resposta = await fetchImpl(pauseUrl, {
+                method: 'POST', headers: { 'X-Api-Key': apiKey }, body: '', signal: controlador.signal
+            });
+            pausaOk = resposta.ok;
+            if (!pausaOk) log(`Não consegui pausar o monitor (HTTP ${resposta.status}).`);
+        } catch (_) { log('Não consegui pausar o monitor por erro de rede ou timeout.'); }
+        finally { clearTimeout(limite); iniciado = false; }
+        return { ok: pingOk && pausaOk, motivo: pingOk && pausaOk ? '' : 'não consegui encerrar o monitor com segurança' };
+    }
+
+    return { iniciar, terminar };
+}
+
+module.exports = { criarHeartbeat };
