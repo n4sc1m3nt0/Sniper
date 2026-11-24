@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "presets": ["node"],
+  "names": ["auth.json", "estado.json", "config.json", "screenshots", "debug", ".idea"]
+}

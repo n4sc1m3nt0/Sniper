@@ -4,6 +4,14 @@
   "description": "Bot que se inscreve automaticamente em turmas no InforEstudante (UC) à hora de abertura das inscrições",
   "main": "src/agendar.js",
   "scripts": {
+    "test": "node --test",
+    "preflight": "node src/preflight.js",
+    "otimizar": "node src/otimizar.js",
+    "estado": "node src/estado-cli.js",
+    "relatorio": "node src/relatorio.js",
+    "diagnostico": "node src/diagnostico.js",
+    "limpar": "node src/limpar.js",
+    "vigia": "node src/vigia.js",
     "login-manual": "node src/login.js",
     "listar": "node src/listarTurmas.js",
     "inscrever-agora": "node src/inscrever.js",
@@ -11,12 +19,13 @@
     "exportar": "node src/exportarPagina.js",
     "verificar": "node src/verificar.js",
     "mock": "node mock/servidor.js",
-    "ensaio": "node src/testarFluxoSemelhante.js"
+    "ensaio": "node src/testarFluxoSemelhante.js",
+    "ensaio-caos": "node src/ensaioCaos.js"
   },
   "type": "commonjs",
   "dependencies": {
-    "playwright": "^1.63.0",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "playwright": "^1.63.0"
   },
   "engines": {
     "node": ">=18"
@@ -27,5 +36,8 @@
     "automação",
     "uc"
   ],
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "chicla": "^0.4.0"
+  }
 }

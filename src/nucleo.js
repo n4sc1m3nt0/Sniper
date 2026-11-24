@@ -7,6 +7,23 @@
 const fs = require('fs');
 const path = require('path');
 const { irParaListaDeInscricoes } = require('./login');
+const { classificarErro } = require('./erros');
+const { calcularBackoff } = require('./resiliencia');
+
+const ESTADO_HTTP_POR_PAGINA = new WeakMap();
+const PAGINAS_COM_OBSERVADOR_HTTP = new WeakSet();
+
+function observarEstadoHttp(page) {
+    if (!page || typeof page.on !== 'function' || PAGINAS_COM_OBSERVADOR_HTTP.has(page)) return;
+    PAGINAS_COM_OBSERVADOR_HTTP.add(page);
+    page.on('response', response => {
+        try {
+            const pedido = response.request();
+            if (pedido.isNavigationRequest && !pedido.isNavigationRequest()) return;
+            ESTADO_HTTP_POR_PAGINA.set(page, response.status());
+        } catch (_) { /* alguns doubles de teste não expõem request() */ }
+    });
+}
 
 const PASTA_SCREENSHOTS = 'screenshots';
 
@@ -82,15 +99,22 @@ async function guardarScreenshot(page, nome) {
  * inscrições, quando o servidor pode estar sobrecarregado e uma falha de
  * rede momentânea não deve interromper a execução toda.
  */
-async function navegarComRetries(page, url, log, tentativas = 3) {
+async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff = {}) {
+    observarEstadoHttp(page);
     for (let i = 1; i <= tentativas; i++) {
         try {
-            await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+            const timeoutPagina = Math.max(100, Math.min(20000, Number(page.__inforestudanteTimeoutMs) || 20000));
+            const resposta = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutPagina });
+            if (resposta && typeof resposta.status === 'function') {
+                ESTADO_HTTP_POR_PAGINA.set(page, resposta.status());
+            }
             return;
         } catch (err) {
             log(`  Falha ao navegar (tentativa ${i}/${tentativas}): ${err.message}`);
             if (i === tentativas) throw err;
-            await new Promise(r => setTimeout(r, 1500));
+            const esperaMs = calcularBackoff(i, opcoesBackoff);
+            log(`  Nova tentativa em ${esperaMs} ms (backoff exponencial com jitter).`);
+            await new Promise(r => setTimeout(r, esperaMs));
         }
     }
 }
@@ -100,11 +124,67 @@ async function navegarComRetries(page, url, log, tentativas = 3) {
  * que torna o round-robin possível: cada volta gasta o mínimo de tempo
  * possível a checar cada UC, para não ficarmos "presos" numa só.
  */
+/**
+ * Classifica o estado visível da aplicação. `desconhecido` é deliberado:
+ * ausência da coluna Inscrever, por si só, não prova que as inscrições estão
+ * fechadas e não deve esconder manutenção, sessão expirada ou bloqueios.
+ */
+async function classificarEstadoPagina(page) {
+    observarEstadoHttp(page);
+    const url = typeof page.url === 'function' ? page.url().toLowerCase() : '';
+    let texto = '';
+    try { texto = await page.locator('body').innerText(); } catch (_) { /* página pode estar a navegar */ }
+    const textoNormalizado = texto.replace(/\s+/g, ' ').trim();
+    const statusHttp = ESTADO_HTTP_POR_PAGINA.get(page);
+
+    if ((statusHttp >= 500 && statusHttp <= 599) || /\b503\b|service(?: temporarily)? unavailable|serviço temporariamente indisponível|serviço indisponível|manutenção programada|em manutenção/i.test(textoNormalizado)) {
+        return 'servico_indisponivel';
+    }
+    if (/múltiplos? separadores|múltiplas? abas|vários separadores|multiple tabs/i.test(textoNormalizado)) {
+        return 'multiplos_separadores';
+    }
+    if (/login|autentica[cç][aã]o/i.test(url) || /sess[aã]o (?:expirada|terminada)|a sua sessão terminou/i.test(textoNormalizado)) {
+        return 'sessao_expirada';
+    }
+
+    let temColunaInscrever = false;
+    try {
+        temColunaInscrever = (await page.getByRole('columnheader', { name: 'Inscrever' }).count()) > 0;
+    } catch (_) { /* páginas sem uma tabela de inscrições */ }
+    let temCheckboxInscrever = false;
+    try { temCheckboxInscrever = (await page.locator('input[name="inscrever"]').count()) > 0; } catch (_) { /* DOM incompleto */ }
+    if (temColunaInscrever || temCheckboxInscrever) return 'inscricoes_abertas';
+
+    if (/inscri[cç][oõ]es.{0,50}(?:ainda n[aã]o abriram|fechadas|n[aã]o est[aã]o? abertas)|fora do per[ií]odo de inscri[cç][aã]o|per[ií]odo de inscri[cç][oõ]es.{0,30}n[aã]o/i.test(textoNormalizado)) {
+        return 'inscricoes_fechadas';
+    }
+    return 'desconhecido';
+}
+
+/** Recolhe mensagens explícitas do servidor e associa-as ao último HTTP da página. */
+async function capturarErroDaPagina(page) {
+    const status = ESTADO_HTTP_POR_PAGINA.get(page) || null;
+    let mensagens = [];
+    try {
+        const alertas = page.locator('[role="alert"], .alert-danger, .erro, .error, .mensagem-erro, .mensagemErro');
+        if (typeof alertas.allInnerTexts === 'function') {
+            mensagens = await alertas.allInnerTexts();
+        } else {
+            const total = await alertas.count();
+            for (let i = 0; i < total; i++) mensagens.push(await alertas.nth(i).innerText());
+        }
+    } catch (_) { /* página sem mensagens explícitas */ }
+    mensagens = [...new Set(mensagens.map(m => String(m).replace(/\s+/g, ' ').trim()).filter(Boolean))];
+    const categoria = classificarErro({ status, mensagens });
+    return { status, mensagens, categoria };
+}
+
 async function secaoDeInscricaoAberta(page) {
-    return (await page.getByRole('columnheader', { name: 'Inscrever' }).count()) > 0;
+    return (await classificarEstadoPagina(page)) === 'inscricoes_abertas';
 }
 
 async function entrarNaPaginaDaUC(page, uc, log = () => {}) {
+    observarEstadoHttp(page);
     // Páginas com tabelas aninhadas podem fazer com que várias "tr" correspondam
     // ao mesmo filtro de texto (incluindo tabelas-contentor). Por isso escolhemos
     // especificamente a linha que tem exatamente 1 link "Inscrições" — essa é a
@@ -134,6 +214,35 @@ async function entrarNaPaginaDaUC(page, uc, log = () => {}) {
 }
 
 /**
+ * Lê, na LISTA de inscrições, o texto da coluna "Turmas" da linha da UC
+ * (ex.: "TP2", ou "PL9 e TP1"). É a forma de confirmar uma gravação: no feed
+ * real do calendário, a turma da PRÓPRIA UC em que estás inscrito NÃO vem
+ * marcada com classeHorario2 (só as das outras UCs) — ver
+ * docs/NOTAS-DE-DESENVOLVIMENTO.md. Devolve null se não conseguir ler.
+ */
+async function turmasNaLista(page, uc) {
+    const folhas = page.locator('tr', { hasText: regexTextoIsolado(uc.nome) })
+        .filter({ hasNot: page.locator('tr') });
+    const total = await folhas.count();
+    for (let i = 0; i < total; i++) {
+        const linha = folhas.nth(i);
+        if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() !== 1) continue;
+
+        const celulas = (await linha.locator('td').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
+        const tabela = linha.locator('xpath=ancestor::table[1]');
+        const cabecalhos = (await tabela.locator('th').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
+        const indice = cabecalhos.findIndex(t => /^turmas$/i.test(t));
+        if (indice >= 0 && cabecalhos.length === celulas.length) return celulas[indice];
+
+        // Cabeçalhos e células não alinham: usa o texto da linha SEM o nome da UC
+        // (para o nome nunca poder "confirmar" uma turma por engano).
+        const nomeNormalizado = uc.nome.replace(/\s+/g, ' ').trim();
+        return celulas.filter(c => !c.includes(nomeNormalizado)).join(' ');
+    }
+    return null;
+}
+
+/**
  * Garante que a página está na lista de inscrições (onde cada UC tem um
  * link "Inscrições"), SEM NUNCA usar os botões de recuar/avançar do browser
  * — a aplicação bloqueia explicitamente múltiplos separadores/navegação por
@@ -146,6 +255,7 @@ async function entrarNaPaginaDaUC(page, uc, log = () => {}) {
  * nunca histórico do browser).
  */
 async function garantirNaListaDeInscricoes(page, log) {
+    observarEstadoHttp(page);
     if (await page.getByRole('link', { name: 'Inscrições', exact: true }).count() > 0) {
         return; // já lá estamos
     }
@@ -176,7 +286,10 @@ module.exports = {
     linhasDaTurma,
     navegarComRetries,
     secaoDeInscricaoAberta,
+    classificarEstadoPagina,
+    capturarErroDaPagina,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
+    turmasNaLista,
     regexTextoIsolado
 };

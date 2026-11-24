@@ -2,12 +2,23 @@ require('dotenv').config();
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
+const { carregarEstado, guardarResultado, resultadoConcluido } = require('./estado');
+const { classificarErro } = require('./erros');
+const { timeoutDaUC } = require('./resiliencia');
+const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
+const { lerConfig } = require('./config');
+const { instalarHandlersShutdown } = require('./shutdown');
+const { aquecerSessao } = require('./warmup');
+const { instrumentarPedidos } = require('./telemetria');
 const {
     guardarScreenshot,
     navegarComRetries,
-    secaoDeInscricaoAberta,
+    classificarEstadoPagina,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
+    turmasNaLista,
+    capturarErroDaPagina,
     regexTextoIsolado,
     linhasDaTurma,
     guardarHtml
@@ -17,7 +28,7 @@ const DRY_RUN = process.env.DRY_RUN === 'true'; // true = simula, não submete d
 const HEADLESS = process.env.HEADLESS === 'true';
 
 function carregarConfig() {
-    return JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+    return lerConfig('./config.json');
 }
 
 /**
@@ -149,54 +160,86 @@ async function clicarConfirmar(page, log) {
 }
 
 /**
- * Confirma o sucesso real da inscrição (só faz sentido quando DRY_RUN=false):
- * depois de "Gravar", a lista de disciplinas passa a mostrar o código da
- * turma na coluna "Turmas". Como sinal secundário (mais fraco), procuramos
- * também o nome da UC + código da turma em qualquer parte da página (ex:
- * lista de disciplinas do horário, no fundo da página).
+ * Confirma o sucesso real da inscrição (só faz sentido quando DRY_RUN=false).
+ *
+ * 1) Fonte principal: a coluna "Turmas" da LISTA de inscrições (é o que o
+ *    InforEstudante mostra para a UC depois de gravar).
+ * 2) Complemento: o feed do calendário (classeHorario2). Atenção: no feed
+ *    real a turma da PRÓPRIA UC em que estás inscrito não traz essa classe,
+ *    por isso o feed sozinho dava falsos "não confirmado" (e o bot voltava a
+ *    gravar em loop). Serve só como segunda opinião.
  */
 async function confirmarSucesso(page, uc, codigoTurma, log) {
     await page.waitForLoadState('domcontentloaded').catch(() => {});
 
-    // Mesma cautela com tabelas aninhadas (linha real = exatamente 1 link
-    // "Inscrições") E com códigos/nomes que são prefixo uns dos outros —
-    // ver o comentário em `selecionarTurma`.
-    const candidatas = page.locator('tr', { hasText: regexTextoIsolado(uc.nome) });
-    const total = await candidatas.count();
-    for (let i = 0; i < total; i++) {
-        const linha = candidatas.nth(i);
-        if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() === 1) {
-            const textoLinha = await linha.innerText().catch(() => '');
-            if (regexTextoIsolado(codigoTurma).test(textoLinha)) {
-                log(`  Confirmado: a coluna "Turmas" da disciplina mostra "${codigoTurma}".`);
-                return true;
-            }
-            break;
+    try {
+        await garantirNaListaDeInscricoes(page, log);
+        const turmas = await turmasNaLista(page, uc);
+        if (turmas && regexTextoIsolado(codigoTurma).test(turmas)) {
+            log(`  Confirmado na lista de inscrições: ${uc.nome} aparece com a turma ${codigoTurma} ("${turmas}").`);
+            return true;
         }
+        log(`  A lista de inscrições mostra ${turmas === null ? 'nada legível' : `"${turmas}"`} para ${uc.nome}; esperava ${codigoTurma}.`);
+    } catch (err) {
+        log(`  Não consegui confirmar pela lista (${classificarErro(err)}): ${err.message}`);
     }
 
-    // Sinal secundário mais fraco: procurar o nome da UC e o código da turma
-    // juntos algures na página (ex: lista de UCs do horário, no fundo).
-    const textoPagina = await page.locator('body').innerText().catch(() => '');
-    if (regexTextoIsolado(uc.nome).test(textoPagina) && regexTextoIsolado(codigoTurma).test(textoPagina)) {
-        log('  Confirmação fraca: encontrei o nome da UC e o código da turma na página (não na coluna "Turmas").');
-        return true;
+    try {
+        const eventos = await obterEventos(page);
+        if (confirmarEventoInscrito(eventos, uc.nome, codigoTurma)) {
+            log(`  Confirmado pelo feed de horários: ${uc.nome} ficou inscrita na turma ${codigoTurma}.`);
+            return true;
+        }
+    } catch (err) {
+        log(`  Não consegui confirmar pelo feed de horários (${classificarErro(err)}): ${err.message}`);
     }
 
     log(`  Não encontrei confirmação de que a turma "${codigoTurma}" ficou atribuída.`);
     return false;
 }
 
+// Segurança: se gravar várias vezes e NUNCA conseguir confirmar, para de
+// gravar (cada "Gravar" altera a tua inscrição de verdade) e pede-te para
+// verificares à mão, em vez de repetir até ao tempo limite.
+const MAX_GRAVACOES_SEM_CONFIRMACAO = 3;
+const GRAVACOES_SEM_CONFIRMACAO = new Map();
+
 /**
  * Já sabemos que a UC está aberta — percorre as opções de turma por ordem
  * de prioridade, tentando selecionar + gravar cada uma até uma resultar.
  */
-async function executarInscricao(page, uc, log) {
+async function executarInscricao(page, uc, log, config = {}) {
     log(`  [${uc.nome}] Coluna "Inscrever" detetada! A tentar inscrever...`);
+    if ((GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, motivo: `gravei ${MAX_GRAVACOES_SEM_CONFIRMACAO} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
+    }
     await guardarScreenshot(page, `${uc.nome}-antes`);
 
-    for (const codigoTurma of uc.opcoes) {
+    for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {
         log(`  [${uc.nome}] A tentar a turma ${codigoTurma}...`);
+
+        const comportamentoConflitos = config.conflitosReserva || 'avisar';
+        if (indiceOpcao > 0 && comportamentoConflitos !== 'ignorar') {
+            try {
+                const eventos = await obterEventos(page);
+                const avaliacao = avaliarOpcaoReserva(eventos, uc.nome, codigoTurma, indiceOpcao, comportamentoConflitos);
+                if (avaliacao.conflitos.length > 0) {
+                    const resumo = avaliacao.conflitos.map(c => `${c.dia} ${c.horaA} com ${c.nomeB} (${c.horaB})`).join('; ');
+                    if (avaliacao.saltar) {
+                        log(`  [${uc.nome}] A saltar ${codigoTurma}: conflito de horário — ${resumo}.`);
+                        continue;
+                    }
+                    log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
+                }
+            } catch (err) {
+                const msg = `não consegui verificar conflitos de horário para ${codigoTurma}: ${err.message}`;
+                if (comportamentoConflitos === 'saltar') {
+                    log(`  [${uc.nome}] A saltar opção por segurança; ${msg}.`);
+                    continue;
+                }
+                log(`  [${uc.nome}] AVISO: ${msg}; vou tentar a opção.`);
+            }
+        }
 
         const selecionou = await selecionarTurma(page, codigoTurma, log);
         if (!selecionou) {
@@ -212,13 +255,25 @@ async function executarInscricao(page, uc, log) {
             continue;
         }
 
+        const erroServidor = await capturarErroDaPagina(page);
+        if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
+            const detalhe = erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`;
+            log(`  Resposta do servidor após "Gravar" (${erroServidor.categoria}): ${detalhe}`);
+        }
+
         if (DRY_RUN) {
             return { uc: uc.nome, turma: codigoTurma, sucesso: true, simulado: true };
         }
 
         const sucessoReal = await confirmarSucesso(page, uc, codigoTurma, log);
         if (sucessoReal) {
+            GRAVACOES_SEM_CONFIRMACAO.delete(uc.nome);
             return { uc: uc.nome, turma: codigoTurma, sucesso: true };
+        }
+        const gravacoes = (GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) + 1;
+        GRAVACOES_SEM_CONFIRMACAO.set(uc.nome, gravacoes);
+        if (gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
+            return { uc: uc.nome, turma: codigoTurma, sucesso: false, desistir: true, motivo: `gravei ${gravacoes} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
         }
 
         log(`  [${uc.nome}] A reentrar na página da UC para tentar a próxima opção...`);
@@ -231,6 +286,21 @@ async function executarInscricao(page, uc, log) {
     return { uc: uc.nome, turma: null, sucesso: false, motivo: 'todas as opções esgotaram/falharam' };
 }
 
+async function recuperarSessaoSeNecessario(page, credenciais, log) {
+    if (!page.url().toLowerCase().includes('login')) return false;
+    log('  Sessão expirou — a fazer login automático antes de continuar a navegação...');
+    await loginAutomatico(page, credenciais.utilizador, credenciais.password);
+    await irParaListaDeInscricoes(page);
+    return true;
+}
+
+function configurarTimeoutDaPagina(page, restanteMs) {
+    const timeoutMs = Math.max(100, Math.min(20000, restanteMs));
+    page.__inforestudanteTimeoutMs = timeoutMs;
+    if (typeof page.setDefaultTimeout === 'function') page.setDefaultTimeout(timeoutMs);
+    if (typeof page.setDefaultNavigationTimeout === 'function') page.setDefaultNavigationTimeout(timeoutMs);
+}
+
 /**
  * Processa TODAS as UCs numa ÚNICA aba, em round-robin sequencial: por
  * ronda, verifica cada UC pendente uma de cada vez (nunca em paralelo —
@@ -239,34 +309,65 @@ async function executarInscricao(page, uc, log) {
  * outras ficam para a ronda seguinte, até a secção de inscrição abrir ou o
  * tempo limite global esgotar.
  */
-async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEsperaMs, credenciais) {
+async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null) {
     page.on('dialog', async dialog => {
         log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
         await dialog.accept().catch(() => {});
     });
 
-    const pendentes = new Map(ucsIniciais.map(uc => [uc.nome, uc]));
-    const ultimoMotivo = new Map();
     const resultados = [];
+    const pendentes = new Map();
+    const inicioPorUC = new Map();
+    const timeoutPorUC = new Map();
     const inicio = Date.now();
+    for (const uc of ucsIniciais) {
+        if (resultadoConcluido(estadoExecucao, uc.nome)) {
+            const guardado = estadoExecucao.ucs[uc.nome];
+            log(`  [${uc.nome}] Já concluída na turma ${guardado.turma}; a ignorar por idempotência.`);
+            resultados.push({ ...guardado, retomada: true });
+        } else {
+            pendentes.set(uc.nome, uc);
+            inicioPorUC.set(uc.nome, inicio);
+            timeoutPorUC.set(uc.nome, timeoutDaUC(uc, timeoutEsperaMs));
+        }
+    }
+    const ultimoMotivo = new Map();
     const INTERVALO_RONDA_MS = 1500; // pausa entre RONDAS completas (não por UC)
 
-    // Garante que já estamos na lista antes da 1ª ronda.
-    await garantirNaListaDeInscricoes(page, log);
+    // A sessão tem de ser verificada antes de navegar para a lista; no caso
+    // de expiração, os seletores da aplicação já não existem na página login.
+    try {
+        if (!sinalAbort?.aborted) {
+            await recuperarSessaoSeNecessario(page, credenciais, log);
+            await garantirNaListaDeInscricoes(page, log);
+        }
+    } catch (err) {
+        if (!sinalAbort?.aborted) throw err;
+        log('Navegação inicial interrompida; a preservar o estado antes de sair.');
+    }
 
-    while (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs) {
+    while (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
         for (const [nome, uc] of pendentes) {
+            if (sinalAbort?.aborted) break;
             if (Date.now() - inicio >= timeoutEsperaMs) break;
 
-            try {
-                await garantirNaListaDeInscricoes(page, log);
+            const restanteUC = timeoutPorUC.get(nome) - (Date.now() - inicioPorUC.get(nome));
+            if (restanteUC <= 0) {
+                const limiteMinutos = uc.timeoutEsperaMinutos || Math.round(timeoutPorUC.get(nome) / 60000);
+                const resultado = { uc: nome, turma: null, sucesso: false, motivo: `timeout individual da UC (${limiteMinutos} min)` };
+                log(`  [${nome}] Timeout individual atingido; a passar à próxima UC.`);
+                guardarResultado(estadoExecucao, resultado);
+                resultados.push(resultado);
+                pendentes.delete(nome);
+                continue;
+            }
+            configurarTimeoutDaPagina(page, restanteUC);
 
-                // Sessão pode ter expirado a meio — verificar e relogar se preciso.
-                if (page.url().toLowerCase().includes('login')) {
-                    log(`  Sessão expirou a meio da execução — a fazer login automático...`);
-                    await loginAutomatico(page, credenciais.utilizador, credenciais.password);
-                    await irParaListaDeInscricoes(page);
-                }
+            try {
+                // Sessão pode ter expirado a meio: relogar antes de usar
+                // seletores que só existem dentro da aplicação autenticada.
+                await recuperarSessaoSeNecessario(page, credenciais, log);
+                await garantirNaListaDeInscricoes(page, log);
 
                 if (!(await entrarNaPaginaDaUC(page, uc, log))) {
                     log(`  [${nome}] Não encontrei a UC nesta ronda — a tentar de novo na próxima.`);
@@ -275,21 +376,48 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
                     continue;
                 }
 
-                if (await secaoDeInscricaoAberta(page)) {
-                    const resultado = await executarInscricao(page, uc, log);
+                const estadoPagina = await classificarEstadoPagina(page);
+                if (estadoPagina === 'inscricoes_abertas') {
+                    const resultado = await executarInscricao(page, uc, log, config);
                     if (resultado.sucesso) {
+                        guardarResultado(estadoExecucao, resultado);
+                        resultados.push(resultado);
+                        enviarPushSemAguardar(config, `Inscrição concluída: ${resultado.uc}`, `Inscrição confirmada na turma ${resultado.turma}${resultado.simulado ? ' (simulação)' : ''}.`, log);
+                        pendentes.delete(nome);
+                    } else if (resultado.desistir) {
+                        log(`  [${nome}] A desistir desta UC: ${resultado.motivo}.`);
+                        guardarResultado(estadoExecucao, resultado);
                         resultados.push(resultado);
                         pendentes.delete(nome);
+                        await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, resultado.motivo, log);
                     } else {
                         ultimoMotivo.set(nome, resultado.motivo);
                     }
+                } else if (estadoPagina === 'inscricoes_fechadas') {
+                    log(`  [${nome}] Inscrições ainda fechadas.`);
+                    ultimoMotivo.set(nome, 'inscrições ainda fechadas');
+                } else if (estadoPagina === 'sessao_expirada') {
+                    log(`  [${nome}] Sessão expirada detetada na página da UC.`);
+                    ultimoMotivo.set(nome, 'sessão expirada');
+                } else if (estadoPagina === 'servico_indisponivel') {
+                    log(`  [${nome}] Servidor indisponível (HTTP 503/manutenção).`);
+                    ultimoMotivo.set(nome, 'servidor indisponível (HTTP 503/manutenção)');
+                } else if (estadoPagina === 'multiplos_separadores') {
+                    log(`  [${nome}] A aplicação avisa que existem múltiplos separadores abertos.`);
+                    ultimoMotivo.set(nome, 'aviso de múltiplos separadores');
                 } else {
-                    ultimoMotivo.set(nome, 'secção de inscrição ainda não apareceu');
+                    log(`  [${nome}] Estado da página desconhecido; não vou assumir que as inscrições estão fechadas.`);
+                    ultimoMotivo.set(nome, 'estado da página desconhecido');
                 }
             } catch (err) {
-                log(`  [${nome}] ERRO nesta ronda: ${err.message} — a tentar de novo...`);
+                if (sinalAbort?.aborted) {
+                    log(`  [${nome}] Operação interrompida durante o shutdown; o progresso já gravado foi preservado.`);
+                    break;
+                }
+                const categoria = classificarErro(err);
+                log(`  [${nome}] ERRO (${categoria}) nesta ronda: ${err.message} — a tentar de novo...`);
                 await guardarScreenshot(page, `${nome}-ERRO`).catch(() => {});
-                ultimoMotivo.set(nome, `erro: ${err.message}`);
+                ultimoMotivo.set(nome, `${categoria}: ${err.message}`);
             }
         }
 
@@ -299,30 +427,17 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
     }
 
     for (const [nome] of pendentes) {
-        resultados.push({
+        const resultado = {
             uc: nome,
             turma: null,
             sucesso: false,
-            motivo: ultimoMotivo.get(nome) || 'tempo limite global esgotado'
-        });
+            motivo: sinalAbort?.aborted ? `interrompido por ${sinalAbort.reason || 'sinal do sistema'}` : (ultimoMotivo.get(nome) || 'tempo limite global esgotado')
+        };
+        guardarResultado(estadoExecucao, resultado);
+        resultados.push(resultado);
     }
 
     return resultados;
-}
-
-async function enviarPush(config, titulo, corpo, log) {
-    if (!config.notificacao || !config.notificacao.ativa) return;
-    const topico = config.notificacao.ntfyTopic;
-    if (!topico) return;
-    try {
-        await fetch(`https://ntfy.sh/${topico}`, {
-            method: 'POST',
-            headers: { Title: titulo },
-            body: corpo
-        });
-    } catch (err) {
-        log(`Não consegui enviar notificação "${titulo}": ${err.message}`);
-    }
 }
 
 async function notificar(config, resultados, log) {
@@ -333,14 +448,17 @@ async function notificar(config, resultados, log) {
     log('Notificação de resultado enviada (se ativa).');
 }
 
+function notificarSemAguardar(config, resultados, log) {
+    const linhas = resultados.map(r =>
+        `${r.uc}: ${r.sucesso ? `OK (${r.turma}${r.simulado ? ', simulado' : ''})` : `FALHOU (${r.motivo})`}`
+    );
+    enviarPushSemAguardar(config, 'Resultado das inscrições', linhas.join('\n'), log);
+}
+
 async function main() {
     const config = carregarConfig();
-    const porPreencher = config.unidadesCurriculares.some(uc =>
-        /PREENCHER/i.test(uc.nome) || uc.opcoes.some(o => /PREENCHER/i.test(o)));
-    if (porPreencher) {
-        throw new Error('config.json ainda tem campos "PREENCHER" — preenche as UCs/turmas do 2.º semestre antes de correr.');
-    }
-    const ficheiroLog = `execucao-${Date.now()}.log`;
+    const idExecucao = Date.now();
+    const ficheiroLog = `execucao-${idExecucao}.log`;
     const log = (...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         console.log(linha);
@@ -355,46 +473,82 @@ async function main() {
     const timeoutEsperaMs = process.env.TIMEOUT_ESPERA_MS
         ? Number(process.env.TIMEOUT_ESPERA_MS)
         : (config.timeoutEsperaMinutos || 20) * 60 * 1000;
+    if (!Number.isFinite(timeoutEsperaMs) || timeoutEsperaMs <= 0) {
+        throw new Error('TIMEOUT_ESPERA_MS tem de ser um número maior que zero.');
+    }
     log(`Tempo máximo GLOBAL de espera (round-robin), caso haja atraso: ${(timeoutEsperaMs / 60000).toFixed(1)} minutos.`);
-    await enviarPush(config, 'Bot iniciado', `A execução começou. DRY_RUN=${DRY_RUN}. UCs: ${config.unidadesCurriculares.length}.`, log);
+    const estadoExecucao = carregarEstado();
+    const controller = new AbortController();
+    let browser = null;
+    let metricasPedidos = null;
+    let fecharBrowserPromise = null;
+    const fecharBrowser = () => {
+        if (!browser) return Promise.resolve();
+        if (!fecharBrowserPromise) fecharBrowserPromise = browser.close();
+        return fecharBrowserPromise;
+    };
+    const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser });
+    let resultados = [];
 
-    const browser = await chromium.launch({ headless: HEADLESS });
-    const context = fs.existsSync('auth.json')
-        ? await browser.newContext({ storageState: 'auth.json' })
-        : await browser.newContext();
+    try {
+        enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou. DRY_RUN=${DRY_RUN}. UCs: ${config.unidadesCurriculares.length}.`, log);
+        browser = await chromium.launch({ headless: HEADLESS });
+        if (controller.signal.aborted) return;
+        const context = fs.existsSync('auth.json')
+            ? await browser.newContext({ storageState: 'auth.json' })
+            : await browser.newContext();
 
-    // Uma ÚNICA aba para toda a execução — o InforEstudante bloqueia
-    // explicitamente múltiplos separadores/abas na mesma sessão ("Ainda não
-    // é possível navegar pela aplicação utilizando múltiplos separadores").
-    const page = await context.newPage();
-    const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
-    await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
-    if (page.url().toLowerCase().includes('login')) {
-        log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
-        await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
-        await context.storageState({ path: 'auth.json' });
+        // Uma ÚNICA aba para toda a execução — o InforEstudante bloqueia
+        // explicitamente múltiplos separadores/abas na mesma sessão.
+        const page = await context.newPage();
+        metricasPedidos = instrumentarPedidos(page);
+        const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+        await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
+        if (controller.signal.aborted) return;
+        if (page.url().toLowerCase().includes('login')) {
+            log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
+            await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
+            await context.storageState({ path: 'auth.json' });
+        }
+        await irParaListaDeInscricoes(page);
+
+        log(`A verificar ${config.unidadesCurriculares.length} UCs SEQUENCIALMENTE, numa só aba (round-robin)...`);
+        const credenciais = { utilizador: process.env.INFORESTUDANTE_USER, password: process.env.INFORESTUDANTE_PASS };
+        const alvoWarmup = Number(process.env.INFORESTUDANTE_ALVO_EPOCH_MS);
+        if (Number.isFinite(alvoWarmup) && alvoWarmup > 0) {
+            await aquecerSessao({
+                page,
+                alvoMs: alvoWarmup,
+                offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0,
+                intervaloMs: Math.max(15, Number(process.env.INFORESTUDANTE_KEEPALIVE_SEGUNDOS) || 30) * 1000,
+                signal: controller.signal,
+                recuperarSessao: () => recuperarSessaoSeNecessario(page, credenciais, log),
+                log
+            });
+        }
+        if (controller.signal.aborted) return;
+        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, log, timeoutEsperaMs, credenciais, config, estadoExecucao, controller.signal);
+
+        log('Resumo final:');
+        for (const r of resultados) {
+            log(`  ${r.uc}: ${r.sucesso ? `sucesso (${r.turma}${r.simulado ? ', simulado' : ''})` : `falhou (${r.motivo})`}`);
+        }
+        fs.writeFileSync(`resultado-${idExecucao}.json`, JSON.stringify(resultados, null, 2));
+
+        if (process.env.PAUSAR_NO_FIM === 'true' && !controller.signal.aborted) await page.pause();
+    } catch (err) {
+        if (!controller.signal.aborted) throw err;
+        log(`Execução interrompida por ${shutdown.sinal || 'sinal do sistema'}; o estado guardado foi preservado.`);
+    } finally {
+        shutdown.remover();
+        await fecharBrowser().catch(err => log(`Erro ao fechar o browser: ${err.message}`));
+        if (metricasPedidos) {
+            await metricasPedidos.finalizar();
+            fs.writeFileSync(`pedidos-${idExecucao}.json`, `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
+        }
     }
-    await irParaListaDeInscricoes(page);
 
-    log(`A verificar ${config.unidadesCurriculares.length} UCs SEQUENCIALMENTE, numa só aba (round-robin)...`);
-    const credenciais = { utilizador: process.env.INFORESTUDANTE_USER, password: process.env.INFORESTUDANTE_PASS };
-    const resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, log, timeoutEsperaMs, credenciais);
-
-    log('Resumo final:');
-    for (const r of resultados) {
-        log(`  ${r.uc}: ${r.sucesso ? `sucesso (${r.turma}${r.simulado ? ', simulado' : ''})` : `falhou (${r.motivo})`}`);
-    }
-
-    fs.writeFileSync(`resultado-${Date.now()}.json`, JSON.stringify(resultados, null, 2));
-    await notificar(config, resultados, log);
-
-    // Só pausamos no fim se for pedido explicitamente (útil para inspecionar
-    // durante testes). No dia real, sem ninguém presente, o processo TEM de
-    // terminar sozinho — senão o browser fica aberto para sempre.
-    if (process.env.PAUSAR_NO_FIM === 'true') {
-        await page.pause();
-    }
-    await browser.close();
+    notificarSemAguardar(config, resultados, log);
 }
 
 main().catch(async err => {

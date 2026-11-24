@@ -1,0 +1,97 @@
+# ROADMAP — Bot InforEstudante
+
+Estado e próxima tarefa: ver `INFORESTUDANTE_BOT_PROJECT_STATUS-N.md`. Este ficheiro guarda o plano, os cartões (C), as decisões (D), os marcos (M) e os gates (G).
+
+## Objetivo
+
+Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas certas, sem sobreposições, sem gravações duplicadas, com evidência de cada passo crítico, e a avisar sempre que algo falha ou fica incerto.
+
+## Princípios
+
+1. Na dúvida, parar e avisar. «Incerto» não é «falhou».
+2. Evidência real vence suposição (os 3 bugs mais graves vieram de comparar o mock com HTML e JSON reais).
+3. Cada correção traz um teste que falhava antes.
+4. Tudo deixa rasto: screenshot, HTML e estado em cada passo crítico.
+5. Ritmo moderado, uma aba, uma sessão; sem contornar limites ou proteções do site.
+6. Os segredos nunca saem da máquina.
+
+## Riscos (por ordem de gravidade)
+
+- R1 Falso sucesso ou falso falhanço na confirmação → C0.1, C1.1, C1.2, C1.3
+- R2 O mock diverge do site real → C0.2, C0.3, C2.1
+- R3 Turmas alteradas horas antes da abertura → C1.5
+- R4 Falha do host no dia (suspensão, rede, bateria) → C1.6, C1.7
+- R5 O site muda a meio da época → C2.3
+- R6 Mensagens de erro desconhecidas → C1.3, C1.4
+- R7 Fuga de credenciais → C0.4, G-3
+- R8 Latência no momento da abertura → C1.8
+
+## M0 — Pronto para ensaio real
+
+**Urgente:** o período do 1.º semestre fecha a 30-11-2026 às 10:00. Até lá as páginas reais têm a coluna «Inscrever» aberta; as capturas têm de estar feitas até essa data.
+
+- **C0.1** Validar no site real a leitura da coluna «Turmas» da lista (`npm run preflight -- --login`, só leitura). Gate G-1. Esforço S.
+- **C0.2** `npm run capturar` (só leitura): guarda lista, página de UC aberta (com vagas, sem vagas, já inscrito), feed JSON e mensagens de erro, anonimizados, em `test/fixtures/real/`. Fatias: a = captura, b = anonimização, c = guardar e documentar. Esforço M. Gate G-2.
+- **C0.3** Testes de contrato contra as fixtures (seletores, parsing do feed, leitura da lista); falham se o site mudar. Depende de C0.2. Esforço M.
+- **C0.4** Higiene de segredos. `chicla.policy.json` e `make-delivery` / `verify-delivery` já cobrem o «empacotar sem segredos» (ronda 1); falta mudar a palavra-passe (G-3). Esforço S.
+- **C0.5** Auditoria dos módulos ainda não revistos: `vigia`, `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. Esforço M.
+
+## M1 — Pronto para o dia D
+
+Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na lista, coluna «Data Início Inscrições»).
+
+- **C1.1** Máquina de estados por UC, persistida: pendente → selecionada → gravada → confirmada | incerta | falhada. Uma UC «incerta» nunca regrava sem reconciliar. M.
+- **C1.2** Reconciliação com o servidor antes de qualquer gravação: ler a lista e, se já está na turma alvo, dar a UC por concluída (em vez de depender só do `estado.json`). M.
+- **C1.3** Evidência por gravação: screenshot, HTML e resposta HTTP (estado, URL final, mensagens) antes e depois de cada «Gravar», sempre ativa em modo real. M.
+- **C1.4** Classificação das mensagens reais de erro (vaga esgotada → próxima opção já; sessão; conflito; indisponibilidade). Depende de C0.2 e C1.3. M.
+- **C1.5** Go/no-go automático a T-60, T-10 e T-2 minutos: preflight + `verificar` + deriva, com push em semáforo. M.
+- **C1.6** Host à prova de acidentes: `caffeinate`, corrente, rede, disco, salto de relógio (suspensão), watchdog (launchd) que reinicia o agendador. M.
+- **C1.7** Heartbeat e alarme de silêncio: push de N em N minutos na janela; se parar, o telemóvel alerta. S.
+- **C1.8** Latência e ritmo: tempo entre a deteção da abertura e o primeiro «Gravar», por UC, com limite máximo de pedidos por segundo. S.
+- **C2.1** Mock gerado a partir das fixtures (modo replay) e cenários novos: «Gravar» lento, resposta ambígua, HTML com espaçamento diferente, colunas extra, feed vazio ou com `className` novo, duplo clique, sessão a expirar durante o «Gravar», salto de relógio. L.
+- **C2.2** `npm run check`: testes, mock end-to-end, `chicla bump-round --verify`, `chicla check-manifest` e lint num só comando. M.
+- **C2.3** `npm run deriva`: compara a estrutura atual do site com as fixtures (só leitura); correr diariamente na semana antes do dia. M.
+- **C2.4** Fuzzing e testes de propriedades nos parsers (`regexTextoIsolado`, `interpretarEvento`, `turmasNaLista`). S.
+- **C2.5** Tipos: JSDoc com `tsc --checkJs` (ver D2). M.
+
+**Go/no-go do dia D** (tudo verde): `preflight --login` sem falhas; `verificar` sem sobreposições nas 1.ªs opções; `deriva` sem diferenças; testes e mock end-to-end a passar; host ligado à corrente, sem suspensão, rede estável; alertas testados (push recebido no telemóvel). Gate G-5.
+
+## M2 — Pós-D
+
+- **C3.1** Planeador de horário com pesos (dias livres, janelas, preferências); explica a escolha e propõe o `config.json`. Parte do `otimizar`.
+- **C3.2** `npm run configurar`: assistente que lê a lista real e propõe UCs e turmas com os nomes exatos.
+- **C3.3** Vigia de vagas: rever o `vigia`; avisa quando abre vaga numa turma desejada, com ritmo mínimo (ver D3).
+- **C3.4** Troca segura de turma: só com vagas, com confirmação; precisa de evidência sobre o que o site faz ao substituir.
+- **C3.5** Relatório e dashboard local (ver D6): estado por UC, linha do tempo, evidências, latências; exportar o horário final em `.ics`.
+- **C3.6** Perfis de configuração por semestre e curso.
+- **C3.7** Alertas multicanal (ver D4).
+- **C4.1** Runbook de D-7 a D+1; pós-mortem automático; rotação de logs e `limpar`; README para outro aluno.
+
+## Decisões
+
+Abertas (cada uma com a sugestão; responder `ok` aceita todas):
+
+- **D1** Gravação real de teste antes do dia? Sugestão: não gravar às cegas; primeiro C0.1 a C0.3; só depois, e só com uma UC de baixo risco, com a evidência de C1.3 ligada.
+- **D2** JavaScript com JSDoc ou TypeScript? Sugestão: JSDoc com `checkJs`.
+- **D3** O vigia de vagas inscreve sozinho ou só avisa? Sugestão: só avisa na v1.
+- **D4** Canal de alerta extra além do ntfy? Sugestão: email.
+- **D5** Repositório no GitHub? Sugestão: privado, com CI sem segredos.
+- **D6** Dashboard como app ou HTML estático? Sugestão: HTML estático gerado pelo `relatorio`.
+- **D7** Idioma: conteúdo do projeto em português, ficheiros-modelo do Chicla em inglês. Sugestão: sim.
+- **D8** `APP_VERSION` = 2.0.1 (continua do `package.json` 2.0.0 mais a correção da confirmação). Sugestão: sim.
+
+## Gates (só o dono)
+
+- **G-1** Correr `npm run preflight -- --login` com um config do 1.º semestre e confirmar que a coluna «Turmas» é lida bem (até 30-11).
+- **G-2** Correr a captura de C0.2 nas páginas reais (até 30-11 às 10:00).
+- **G-3** Mudar a palavra-passe do InforEstudante; deixar de enviar `.env` e `auth.json` em zips.
+- **G-4** Rever a primeira evidência de uma gravação real (se D1 vier a permitir uma).
+- **G-5** Go/no-go do dia D.
+
+## Fora de âmbito
+
+Contornar captchas, limites de pedidos ou outras proteções; várias sessões ou abas em paralelo; correr com as tuas credenciais em servidores externos; qualquer ação que grave sem haver forma de confirmar o resultado.
+
+## Como medimos o sucesso
+
+0 gravações duplicadas; 100% das UCs concluídas com evidência guardada; 0 divergências entre fixtures reais e seletores no dia D; tempo entre a deteção da abertura e o primeiro «Gravar» medido e com limite; todos os cenários de falha do mock passam sem intervenção manual.

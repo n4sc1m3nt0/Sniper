@@ -1,0 +1,287 @@
+{
+ "format": "chicla-baseline-v1",
+ "created": "2026-11-24T08:26:16.571Z",
+ "seal": "e203127fa8366e947afd8db44cba6414fa3313a01480acccea8f95f2506407f6",
+ "files": [
+  {
+   "path": ".env.example",
+   "size": 160,
+   "sha256": "7b44f9d7f7caeebe8349fb91ad8c08125d1d907248b1c09eafd09f6be1b3fd7b"
+  },
+  {
+   "path": ".gitignore",
+   "size": 239,
+   "sha256": "8ba1b9f06199a612714cce358e225a641ab4f659b45328350a4fa78f82946b09"
+  },
+  {
+   "path": "AGENTS.md",
+   "size": 1802,
+   "sha256": "229c7f0360b88a64a26218a8c7f1ba9a2d518510e056912ed5917d7b39f08c40"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "size": 1164,
+   "sha256": "3411c040f3b14a5160f4db113a7364ece2295baf4563f4a5a5ae49f211bdcb10"
+  },
+  {
+   "path": "CLAUDE.md",
+   "size": 5482,
+   "sha256": "96caa90c88b1d8baa9e1918c2909eb40dcd998a60a7fbb4f35914fbd341792d9"
+  },
+  {
+   "path": "FILES.manifest",
+   "size": 1833,
+   "sha256": "0869ba90373ec3fb6bc56b33b5ef5fd3cd3e7f9d511604816b939322ebc65103"
+  },
+  {
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-2.md",
+   "size": 4806,
+   "sha256": "fbcb8c71aa4e3f0434493a29e0e2eb892edd95cecba566918b2dbb5916603671"
+  },
+  {
+   "path": "README.md",
+   "size": 14742,
+   "sha256": "f26bb1789e47dd47fe007f245fb4d582e07f1ab2b710f45081b6a380a2fe1200"
+  },
+  {
+   "path": "ROADMAP.md",
+   "size": 7678,
+   "sha256": "6dec77c26a23d8d94b273085591326eeda2163e61c218b32fcde3da064b62a9b"
+  },
+  {
+   "path": "chicla.policy.json",
+   "size": 131,
+   "sha256": "8566203a885563d7f2e53b69fc0e790bb4ccf08916c3e6c82cf6530bdf0c7e2c"
+  },
+  {
+   "path": "config.example.json",
+   "size": 480,
+   "sha256": "38c2ed30bc5063b54308632958de06e99e5417f2f244b10c5e1664d946a0d18d"
+  },
+  {
+   "path": "docs/AUTOMACAO-MACOS.md",
+   "size": 3295,
+   "sha256": "8baf0ea00685357b3a6f92e6d0b8623a1a54b9bf5b13de6a098377c36aa0101b"
+  },
+  {
+   "path": "docs/NOTAS-DE-DESENVOLVIMENTO.md",
+   "size": 28048,
+   "sha256": "ef8a927371c3d1f0d2e4eee4d92f507867b0bc1533355683fd24e4c6d5fe0ab6"
+  },
+  {
+   "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
+   "size": 5650,
+   "sha256": "f577fa0b8e6f0e2ac9fc5539dd8e88ae0c64c87dbbcebff019bc985e39ff69cd"
+  },
+  {
+   "path": "mock/servidor.js",
+   "size": 21899,
+   "sha256": "8aab2576dcb20e207c2cf0b5cc7cf404478c46706459d143127d3804699c2aea"
+  },
+  {
+   "path": "package-lock.json",
+   "size": 2158,
+   "sha256": "a7def637785775a6731301b3e75cd5546293b7cfdfe46f15335b893b412fee01"
+  },
+  {
+   "path": "package.json",
+   "size": 1225,
+   "sha256": "51afbea5813d2dbdef96b43a00bfaf259ea44e324533133e72798da81c015141"
+  },
+  {
+   "path": "src/agendar.js",
+   "size": 7492,
+   "sha256": "badfa7f3b40cda4c8fd99c630ad7d43f77824acee2664b44595f4ab0a0979af7"
+  },
+  {
+   "path": "src/config.js",
+   "size": 4506,
+   "sha256": "289dd7809e72f5cd729db10f36d219fe62f402f4bd9478711696cfaca23ecd2e"
+  },
+  {
+   "path": "src/diagnostico.js",
+   "size": 4472,
+   "sha256": "f6d0a1df5695d60e5e7eeeb1a4f712d3b0ca80f3ab01fbbe7ec372b430cd01b8"
+  },
+  {
+   "path": "src/ensaioCaos.js",
+   "size": 4970,
+   "sha256": "c45a213aecc342ae1e8724239d62ec46c0a1dce49fddb57ecad58e7e21eb4c55"
+  },
+  {
+   "path": "src/erros.js",
+   "size": 1300,
+   "sha256": "b8d6392438d9f3a086e1dd52b63d3a63933cf92d813e3176164dc4031bc0fd34"
+  },
+  {
+   "path": "src/estado-cli.js",
+   "size": 952,
+   "sha256": "8839897d60d66f609be9a3e38098487337f74bdc5560ef48f6deac950fc4cdca"
+  },
+  {
+   "path": "src/estado.js",
+   "size": 1860,
+   "sha256": "3a0444975cf013f92a6213e11d38b2bee2e6b7669d01c4dca043f5cffd80de76"
+  },
+  {
+   "path": "src/exportarPagina.js",
+   "size": 3296,
+   "sha256": "b2e6f793af5dc7a17c23ed517251c604882025aa29baaa6ed4c3309c7bf5038b"
+  },
+  {
+   "path": "src/horarios.js",
+   "size": 5775,
+   "sha256": "b8793607253dd670bda688956b87f6e219efedb42fde1b2886b71b9dcc372f11"
+  },
+  {
+   "path": "src/inscrever.js",
+   "size": 27584,
+   "sha256": "edcf3580071ef2a78cd58d581ac82d58e4c160c0f725616eaa1023f249cd431c"
+  },
+  {
+   "path": "src/limpar.js",
+   "size": 2487,
+   "sha256": "099e9ac5d5baa2059bfa8a830cc0ce0fe4afb40d65c7a99ff7fc65419698ae75"
+  },
+  {
+   "path": "src/listarTurmas.js",
+   "size": 1636,
+   "sha256": "917a796427c32469f86736b866f1d31b9dc8e126f5b0fb70ab8c5433488ba2d7"
+  },
+  {
+   "path": "src/lock.js",
+   "size": 3199,
+   "sha256": "8fc6df17d76e3ef11fabff8f6b76fa7fcb25a54ff0bbed04ea487ab2c6c0d9ca"
+  },
+  {
+   "path": "src/login.js",
+   "size": 3100,
+   "sha256": "8630315882da45946d1d62373d9d48ef767d6170724c83239cac96cf4bc52181"
+  },
+  {
+   "path": "src/notificacoes.js",
+   "size": 1462,
+   "sha256": "9807f736031f09301ea8e78c2703821fdf1f8c397164d4c666ce71d51ba6dc11"
+  },
+  {
+   "path": "src/nucleo.js",
+   "size": 13860,
+   "sha256": "22a9b91fa9687c4146f42a2a42c80de392ca4130343b945fa5d09ba4c22ec083"
+  },
+  {
+   "path": "src/otimizador.js",
+   "size": 1906,
+   "sha256": "8c34b2095d5a6970c7b31aad7c3bf7383855de14484d9c8597b810e96258a1f4"
+  },
+  {
+   "path": "src/otimizar.js",
+   "size": 3277,
+   "sha256": "aef3d865b0e162300b6e0f23e34778f260260946edd2b809d737dbc9d0a12994"
+  },
+  {
+   "path": "src/preflight.js",
+   "size": 6042,
+   "sha256": "c4cada566028ecb609fa92878a1deb59f33de3a782f8eb208e882e4ec45a5b9c"
+  },
+  {
+   "path": "src/relatorio.js",
+   "size": 3032,
+   "sha256": "77e948f02e61cdaaa2580a2a29cc84d884aa6073876afbcf0498916c96afd561"
+  },
+  {
+   "path": "src/relogio.js",
+   "size": 1120,
+   "sha256": "c4851a72311ef12216582246b99b8634aae593eff3d807d55446ccc44b4dea2a"
+  },
+  {
+   "path": "src/resiliencia.js",
+   "size": 591,
+   "sha256": "097c12bdad527f5bd7e560ec6c39c0edd9516bb82f49fe2b18e89d2cd6deaea6"
+  },
+  {
+   "path": "src/shutdown.js",
+   "size": 941,
+   "sha256": "83efbd9f89c10b6d2b7482d09f8484dc16cd169b78c6f2d1a379658937812270"
+  },
+  {
+   "path": "src/telemetria.js",
+   "size": 1670,
+   "sha256": "4f28c8dc57b7a0bdac4d412dd514c625b056bfa8fd3198c4f78ebb93f92ec790"
+  },
+  {
+   "path": "src/testarFluxoSemelhante.js",
+   "size": 12160,
+   "sha256": "5665242a2df441a79fc51ee044fdb0de228185aeb02c6fa9eda0a8468c2f0d77"
+  },
+  {
+   "path": "src/verificar.js",
+   "size": 5287,
+   "sha256": "852d1184115bfac2158f75d1bde86ff3cc19dc131646aa378d95dc9de8df3421"
+  },
+  {
+   "path": "src/vigia.js",
+   "size": 3653,
+   "sha256": "34c9c90d70fa228ec1ecb5950af9575931a637fbe954538f0f86c23eaad0df78"
+  },
+  {
+   "path": "src/vigiaCore.js",
+   "size": 796,
+   "sha256": "c595c335fca415fdce895bc5533dee634fcbf20078a8ea9a8e21b1d07597bb3e"
+  },
+  {
+   "path": "src/warmup.js",
+   "size": 2382,
+   "sha256": "e2c929039bdfba6a179e2ddef76fa495cb86c1f5ee5766a84a4951a0a3e90378"
+  },
+  {
+   "path": "test/agendar.test.js",
+   "size": 3249,
+   "sha256": "2044fddd1095d773e23fcdeaa2421d892f8019ba894d6449bf26bbfd41db12d0"
+  },
+  {
+   "path": "test/cli-tools.test.js",
+   "size": 5560,
+   "sha256": "e4a1bd532d5718cef2329236a0be25152a50f7c7b122bd95d212429f2950fb7f"
+  },
+  {
+   "path": "test/config-shutdown.test.js",
+   "size": 2915,
+   "sha256": "1ead5b4c4a2fadea469bd32f53a9cf2ac84e1e9f2782a70aab930b97ebb165ee"
+  },
+  {
+   "path": "test/confirmacao-lista.test.js",
+   "size": 3250,
+   "sha256": "fd18c1bde84e591a08b45064edd49648bb22f410c0644e21baedffc4c86e4dd4"
+  },
+  {
+   "path": "test/lock.test.js",
+   "size": 1965,
+   "sha256": "4d1068a08407903e62dcfc3e026e6aae7f025f9d14411b9b6c6ee293d75f1571"
+  },
+  {
+   "path": "test/page-state.test.js",
+   "size": 2942,
+   "sha256": "2746ec4d6efa17c3aced825143332bea6fbe3f67e0d91db68c3a6bb66f7032fd"
+  },
+  {
+   "path": "test/regressions.test.js",
+   "size": 5508,
+   "sha256": "0a27e650224d88ef1690b1e4a66c5c4157300c54452ee6de763bce362094068e"
+  },
+  {
+   "path": "test/resilience.test.js",
+   "size": 1837,
+   "sha256": "629b1fbbc89e1b4db7c34494a853d77318b689511594234f029da1afca51b381"
+  },
+  {
+   "path": "test/time-sync-warmup.test.js",
+   "size": 2051,
+   "sha256": "672daf3946fd96a831e04133a7d299930e6935ee9cdd0a36e95adf1306a1a515"
+  },
+  {
+   "path": "version.mjs",
+   "size": 455,
+   "sha256": "d44b7f8cfcca83ee0f0395c5a20f1386f69f8b1d1b5ba74c9c61cac737f68b65"
+  }
+ ]
+}

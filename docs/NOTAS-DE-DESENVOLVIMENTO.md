@@ -215,3 +215,34 @@ Todo o código pode estar perfeito e mesmo assim falhar por causa do computador.
 - O calendário vem de `inscrever.do?method=actualizaDados&start=<ms>&end=<ms>` (JSON com todas as aulas da UC + as turmas já inscritas noutras UCs, `className: classeHorario2`).
 - **Novo: `npm run verificar`** — só leitura. Lê os horários de cada turma do config.json e avisa se a 1.ª opção de cada UC se sobrepõe a outra UC do config ou a aulas já inscritas. Correr na manhã do dia, e sempre que alterarem turmas.
 - **Novo: `npm run exportar`** — guarda HTML/JSON/screenshot de uma UC em `debug/` (para diagnosticar).
+
+## Ronda 7 (23/11/2026) — Operação, telemetria e ensaio de recuperação
+
+**Melhorias concluídas:**
+
+1. O agendador sincroniza o instante com o cabeçalho `Date`, inicia o browser antes da abertura e mantém a sessão aquecida com keep-alive. O subprocesso transmite logs ao vivo.
+2. Novos comandos cobrem preflight, otimização de opções, estado, relatório, diagnóstico, limpeza segura e modo vigia sem submissão. Login e push de teste são ações explícitas do `preflight`; otimização apenas sugere e não reescreve a configuração.
+3. A telemetria regista método, caminho sanitizado, status e duração de pedidos do browser. Os ficheiros de execução permitem gerar um resumo pós-execução.
+4. O diagnóstico mascara texto conhecido e exclui imagens PNG por omissão. É possível incluir screenshots com `--incluir-screenshots`, mas as imagens não são alteradas e devem ser revistas manualmente antes de partilhar.
+5. O modo vigia consulta vagas, impõe intervalo mínimo de 30 segundos e apenas notifica; nunca clica em Gravar.
+6. O mock injeta erros HTTP 503 de forma determinística por seed. `npm run ensaio-caos` executa o fluxo completo em browser contra o mock, em `DRY_RUN`, e valida que as quatro UCs são recuperadas sem qualquer inscrição real.
+7. `docs/AUTOMACAO-MACOS.md` documenta o despertar com `pmset`, manter o Mac acordado e iniciar/parar um LaunchAgent.
+
+**Validação desta ronda:** `npm test` passa sem TODOs e `npm run ensaio-caos` injeta uma falha 503, recuperada pelo bot, antes de concluir quatro UCs simuladas.
+
+### Checklist final para a véspera
+
+- [ ] Rever data/hora, nomes e códigos em `config.json`; não deixar `PREENCHER`.
+- [ ] Rever `.env` e testar `npm run preflight -- --login` quando o acesso às turmas estiver disponível.
+- [ ] Executar `npm test`, `npm run ensaio-caos` e `npm run verificar`.
+- [ ] Rever manualmente a sugestão de `npm run otimizar` e atualizar opções se necessário.
+- [ ] Confirmar notificação ntfy (opcional, `npm run preflight -- --ntfy`), hora automática, alimentação e suspensão do Mac.
+- [ ] Iniciar `npm run agendar` com antecedência e não iniciar sessão em paralelo noutro dispositivo.
+- [ ] Depois, consultar `npm run estado` e `npm run relatorio`; partilhar diagnóstico só após rever os ficheiros incluídos.
+
+
+### Correção da confirmação de sucesso (23/11, revisão)
+- No feed real, a turma da PRÓPRIA UC em que estás inscrito vem **sem** `className` (só as turmas de OUTRAS UCs vêm com `classeHorario2`; o verde do calendário é aplicado no browser). Por isso `confirmarEventoInscrito` sozinho dava sempre "não confirmado" no site real — e o bot voltava a gravar em loop. O mock não apanhava isto porque o feed dele marcava a turma própria.
+- `confirmarSucesso` confirma agora pela coluna "Turmas" da lista (`turmasNaLista`) e usa o feed só como segunda opinião.
+- Limite de segurança: depois de `MAX_GRAVACOES_SEM_CONFIRMACAO` (3) gravações sem confirmação, o bot desiste dessa UC, avisa por push e pede verificação manual.
+- `npm run preflight -- --login` mostra o que a coluna "Turmas" da lista tem para cada UC (só leitura) — serve para validar o leitor no site real sem gravar nada.
