@@ -246,3 +246,17 @@ Todo o código pode estar perfeito e mesmo assim falhar por causa do computador.
 - `confirmarSucesso` confirma agora pela coluna "Turmas" da lista (`turmasNaLista`) e usa o feed só como segunda opinião.
 - Limite de segurança: depois de `MAX_GRAVACOES_SEM_CONFIRMACAO` (3) gravações sem confirmação, o bot desiste dessa UC, avisa por push e pede verificação manual.
 - `npm run preflight -- --login` mostra o que a coluna "Turmas" da lista tem para cada UC (só leitura) — serve para validar o leitor no site real sem gravar nada.
+
+## Ronda 8 (24/11/2026) — G-1 e G-2 no site real
+
+Primeira vez que o bot leu páginas reais do 1.º semestre desde o `capturar`. Só leitura; nada foi gravado.
+
+**G-1 (`npm run preflight -- --login`, 6 UCs):** sem falhas. Login real, UCs e códigos de turma encontrados; relógio do servidor a menos de 1 s (offset de -821 ms). A coluna «Turmas» da lista lê-se assim: uma turma como `TP2`; duas turmas na mesma UC como `PL9 e TP1` (separadas por « e », a PL antes da TP); nenhuma turma como texto vazio. Quem ler isto (C1.9, a confirmação) tem de separar por « e » e não depender da ordem.
+
+**G-2 (`npm run capturar`, 10 UCs, 0 erros):** 77 a 165 eventos por feed. O estado classificado foi `inscricoes_abertas` em 5 UCs (as 5 em que o aluno já estava inscrito) e `desconhecido` nas outras 5 (as que não tinham inscrição). Por esclarecer: o que a página destas 5 mostra e porque o `classificarEstadoPagina` não a reconhece (C0.2 fatia c). Não há captura de uma UC «sem vagas» nem de uma fechada.
+
+**Onde aparecem os docentes** (para o C0.6): no feed, no campo `text` do evento, depois de `<b>Docente(s):</b>`, com dois docentes separados por « e »; no HTML da página da UC, numa célula `<td class="contentLeft">` com os docentes separados por `<br>`; e repetidos nos tooltips (`nonio-tooltip`), em linhas muito compridas.
+
+**Anonimizador em uso real:** a primeira tentativa foi recusada, bem. Houve duas causas: dois docentes colados num só `--docente` (no site estão separados) e um falso positivo do «nome» (o apelido «Alves» do aluno dentro de «Gonçalves»). Com os docentes separados, passou. Foram revistos 21 ficheiros (HTML e feeds) sem resíduos do nome, do número, de emails, de números de 10 dígitos, de fotos e de `args`. O zip feito no macOS traz `.DS_Store` e `__MACOSX/`, que não devem entrar no repositório.
+
+**Achado (C1.9):** o `executarInscricao` percorre `opcoes` como alternativas e pára na primeira que resulta, por isso o bot inscreve numa só turma por UC. UCs com TP + PL (como a da lista com `PL9 e TP1`) precisam de suporte novo antes do dia D.

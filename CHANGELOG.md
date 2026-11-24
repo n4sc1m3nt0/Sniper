@@ -1,5 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=4 file=INFORESTUDANTE_BOT_PROJECT_STATUS-4.md app_sha256_12=2f50794e1e0d changelog_sha256_12=2cede455af15 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=5 file=INFORESTUDANTE_BOT_PROJECT_STATUS-5.md app_sha256_12=c77efafb29ec changelog_sha256_12=7f16f21c2098 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 4 — só documentação: G-1 e G-2 fechados, C0.6 e C1.9 (v2.0.4)
+
+- Sem código novo. `APP_VERSION` 2.0.4.
+- G-1 e G-2 fechados pelo dono a 2026-11-24, depois de correr no site real o `preflight --login`, o `capturar` (10 UCs, 0 erros) e o `anonimizar`. A evidência fica em `docs/NOTAS-DE-DESENVOLVIMENTO.md` (ronda 8). G-3, G-4 e G-5 continuam abertos.
+- ROADMAP: C0.6 (anonimizador automático: docentes descobertos nas páginas, nome e número fora da linha de comandos, verificação por palavras inteiras) e C1.9 (UCs com mais de uma turma: hoje o bot só inscreve numa turma por UC).
+- README: `npm run anonimizar` na tabela de comandos.
+- 21 fixtures anonimizadas revistas (0 resíduos); ainda não estão no repositório (C0.2 fatia c).
 
 ## Round 3 — anonimizador e decisões D9 a D12 (v2.0.3)
 

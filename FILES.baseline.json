@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T09:19:28.282Z",
- "seal": "4e674243d391479027deb56ac0dbab126a6a0c9176eab3536508b078a168a77b",
+ "created": "2026-11-24T10:06:42.505Z",
+ "seal": "6af6caf21ed9dc9599487ae1e4bf5f1c1545680a01598e507b5512c7298801ee",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 3340,
-   "sha256": "a4ee675ea2b7000bb7558dae50e302680f42a33c92ef78e482ad42f8fb430cc7"
+   "size": 4098,
+   "sha256": "053cc175ef4ac1a12ba4b1f34c47a28cefadb63b05309ecc68a58c590be3c290"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 1972,
-   "sha256": "e1ed19e66074559bbbf852f6d35fcd479f72539098062ebaf3336cf4a2b467af"
+   "size": 1973,
+   "sha256": "cb71dc7fbb6803fb0ea2773b029ffb323812e8f7412498604a3d1ba9df16815a"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-4.md",
-   "size": 5502,
-   "sha256": "bbd1f6d1bf7e8dc4864569329a6b9790c1f689c6fc9ddcdcf087d786e809c67f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-5.md",
+   "size": 6667,
+   "sha256": "dd0abf700fed90aa3b556506f0447e72d3c8fe72d55b8fa7f4fae7f9fcb1b9b1"
   },
   {
    "path": "README.md",
-   "size": 15249,
-   "sha256": "5c9fad0320867820466f6c344e7a41efd930d376385ac4b50800e2826939d895"
+   "size": 15863,
+   "sha256": "eb5f6d1b8a8f0ac9e50ef7761e0118e92dcbfc9e65602770d800949367875d4a"
   },
   {
    "path": "ROADMAP.md",
-   "size": 8755,
-   "sha256": "cefa08dd5ac6a591bae799cdd2c8cc748f5f334a16afe17fd6729a6ecfb33029"
+   "size": 10871,
+   "sha256": "6d99d9d15c5e4408bf4555865d5c36d78ffd02e28f74991d6ec2153569e500f2"
   },
   {
    "path": "chicla.policy.json",
@@ -65,8 +65,8 @@
   },
   {
    "path": "docs/NOTAS-DE-DESENVOLVIMENTO.md",
-   "size": 28048,
-   "sha256": "ef8a927371c3d1f0d2e4eee4d92f507867b0bc1533355683fd24e4c6d5fe0ab6"
+   "size": 30160,
+   "sha256": "7da6d244f3aa924dbb87bacb0cf483a4a793bd7c7e28aac862d57f6bccb873ff"
   },
   {
    "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
@@ -301,7 +301,7 @@
   {
    "path": "version.mjs",
    "size": 455,
-   "sha256": "960b86e4d4124511f93cc639c8164aabde952ec54e0e9e977dc78cbe49fd611e"
+   "sha256": "443a15264a28db9951957fead1a2d3a71b9b66ba8efaa6e949f7ff0b68dc24fc"
   }
  ]
 }

@@ -21,33 +21,34 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.3 (round 3: `npm run anonimizar`; decisões D1 a D12 confirmadas)
+**Current version:** v2.0.4 (round 4, só documentação: G-1 e G-2 fechados pelo dono; C0.6 e C1.9 no ROADMAP)
 
-**Fingerprint:** seq=4 · app=version.mjs ·
-app_sha256_12=2f50794e1e0d (of everything below the app file's own
+**Fingerprint:** seq=5 · app=version.mjs ·
+app_sha256_12=c77efafb29ec (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=2cede455af15 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 4) · matches the
+changelog_sha256_12=7f16f21c2098 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 5) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 3):** `npm run anonimizar` escrito e testado (9 testes novos, 58 no total, todos a passar; 4 mutações apanhadas); D9 a D12 confirmadas e registadas no ROADMAP. Não foi corrido nada contra o site real nem contra uma captura real: o anonimizador só foi provado com dados inventados.
+**Last updated (round 4):** ronda só de documentação, sem código novo (os 58 testes da ronda 3 não foram corridos de novo: nada de código mudou). O dono correu no site real o `preflight --login` (G-1), o `capturar` e o `anonimizar` (G-2); os dois gates ficam fechados por instrução do dono. Revi 21 fixtures anonimizadas (HTML e feeds): 0 ocorrências do nome, do número, de emails, de números de 10 dígitos, de fotos e de `args`. Ainda NÃO estão no repositório (C0.2 fatia c). Não foi gravado nada no site.
 
 ## Snapshot
 
+- Done: round 4 (docs): G-1 e G-2 registados como fechados pelo dono, com a evidência em `docs/NOTAS-DE-DESENVOLVIMENTO.md` (ronda 8); ROADMAP com C0.6 (anonimizador automático) e C1.9 (UCs com mais de uma turma, TP + PL: o bot só inscreve numa turma por UC); README com `npm run anonimizar`.
 - Done: round 3: `src/anonimizar.js` (`npm run anonimizar`): troca nome, número, docentes (`--docente`), imagens e `args`; falha fechado sem imprimir valores; não copia PNG nem MANIFESTO; 9 testes novos.
 - Done: round 2: `src/capturar.js` (`npm run capturar`): HTML, screenshot e feed bruto de cada UC da lista, em `capturas/` (fora do git e das entregas); 7 testes novos, incluindo um que garante no código que não há forma de marcar ou gravar.
 - Done: round 1: Chicla instalado e configurado; ROADMAP.md escrito.
 - Done (antes do Chicla, 23/11): correção das linhas ambíguas validada no HTML real; seleção por `name="inscrever"` e «Sem vagas»; `verificar` e `otimizar` com o feed real; confirmação pela coluna «Turmas» da lista com limite de 3 gravações sem confirmação; 42 testes.
-- Por provar no site real: o `capturar`, um «Gravar» real, o que o site devolve a seguir, as mensagens de erro, e se a lista se atualiza logo (G-1, G-2).
+- Provado no site real (24/11): a leitura da coluna «Turmas» da lista (uma turma, duas como «PL9 e TP1», nenhuma como vazio), o login e o `capturar` nas 10 UCs da lista. Por provar: um «Gravar» real, o que o site devolve a seguir, as mensagens de erro, e se a lista se atualiza logo; como a página deixa escolher duas turmas da mesma UC (C1.9); o que significa o estado «desconhecido» das 5 UCs que o `capturar` não soube classificar; e capturas de uma UC «sem vagas» e de uma fechada (as 5 classificadas estavam todas «inscricoes_abertas»).
 - Prazo: o 1.º semestre fecha a 30-11-2026 às 10:00; a captura real (G-2) tem de estar feita até lá.
 
 ## Next up
 
-**Open decisions:** nenhuma. **Task:** C0.2 fatia c (guardar e documentar as fixtures reais) — só começa depois do G-2 (captura real); entretanto o dono corre `npm run capturar` e depois `npm run anonimizar` e revê o resultado antes de qualquer commit. A deteção automática dos docentes (hoje só por `--docente`) fica para essa fatia, com teste contra fixture real.
+**Open decisions:** D13 (qual a tarefa seguinte; a sugestão vai na resposta). **Task (sugestão):** C0.2 fatia c, guardar as 21 fixtures anonimizadas em `test/fixtures/real/` (sem `.DS_Store` nem `__MACOSX/`) e documentá-las, incluindo olhar para as 5 UCs «desconhecido». Depois, C1.9 (UCs com mais de uma turma) antes do C1.1, e C0.6 (anonimizador automático) quando houver nova captura para testar.
 
 ## Gates
 
@@ -55,8 +56,8 @@ A gate is a step only the owner can do (a review, a release, a run on another ma
 
 | Gate | What | State |
 | --- | --- | --- |
-| G-1 | Correr `npm run preflight -- --login` com um config do 1.º semestre e confirmar a leitura da coluna «Turmas» (até 30-11) | open |
-| G-2 | Correr `npm run capturar` nas páginas reais, com a coluna «Inscrever» aberta (até 30-11, 10:00); guardar `capturas/` em segurança | open |
+| G-1 | Correr `npm run preflight -- --login` com um config do 1.º semestre e confirmar a leitura da coluna «Turmas» (até 30-11) | closed by the owner, 2026-11-24 (his instruction; evidence in the notes, round 8) |
+| G-2 | Correr `npm run capturar` nas páginas reais, com a coluna «Inscrever» aberta (até 30-11, 10:00); guardar `capturas/` em segurança | closed by the owner, 2026-11-24 (his instruction; 10 UCs captured, 0 errors; where `capturas/` is kept is the owner's to confirm) |
 | G-3 | Mudar a palavra-passe do InforEstudante; não enviar `.env` e `auth.json` em zips | open |
 | G-4 | Rever a primeira evidência de uma gravação real (se D1 a permitir) | open |
 | G-5 | Go/no-go do dia D | open |

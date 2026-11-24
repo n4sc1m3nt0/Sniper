@@ -76,6 +76,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run inscrever-agora` | Arranca a inscrição já, sem esperar pela hora. |
 | `npm run listar` | Modo de reconhecimento: lista as turmas, não inscreve em nada. |
 | `npm run capturar` | **Só leitura.** Guarda, para cada UC da lista (não precisa do `config.json`), o HTML, um screenshot e o feed de horários em `capturas/AAAA-MM-DD_HHMMSS/`. Serve para fazer as fixtures reais enquanto as páginas ainda têm a coluna «Inscrever» aberta. A pasta tem dados pessoais: não a envies nem a faças commit. Opções: `--uc "Nome"` (repetível), `--semanas N`, `--pausa MS`. |
+| `npm run anonimizar -- <pasta de capturas> --nome "..." --numero N [--docente "..."]...` | Faz, a partir de uma pasta de `capturas/`, cópias do HTML e dos feeds sem dados pessoais em `test/fixtures/real/` (nome e número do aluno, docentes como «Docente N», imagens e `args=`). Falha fechado: se ficar algo pessoal, não escreve nada e diz o ficheiro e a linha. Não copia PNG. Dá cada docente com um `--docente` (um por pessoa, sem juntar dois); revê sempre o resultado antes de fazer commit. |
 | `npm run exportar` | Guarda HTML/JSON/screenshot de uma UC em `debug/` (para diagnosticar problemas). |
 | `npm run login-manual` | Abre o browser para fazeres login à mão e guardares a sessão. |
 
@@ -205,6 +206,7 @@ Recebes um aviso quando o bot arranca e outro com o resultado final.
 │   ├── listarTurmas.js         # reconhecimento (só leitura)
 │   ├── exportarPagina.js       # exporta HTML/JSON para diagnóstico
 │   ├── capturar.js             # captura de páginas reais para fixtures (só leitura)
+│   ├── anonimizar.js           # capturas/ → test/fixtures/real/ sem dados pessoais (falha fechado)
 │   └── testarFluxoSemelhante.js # ensaio com "Ver Horário"
 ├── mock/servidor.js            # simulador local do InforEstudante
 ├── docs/PLANO-DE-IMPLEMENTACAO.md # plano com estado atualizado de cada melhoria

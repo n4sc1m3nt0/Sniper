@@ -34,6 +34,7 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 - **C0.2** Fixtures reais: lista, página de UC aberta (com vagas, sem vagas, já inscrito) e fechada, e feed JSON, anonimizados, em `test/fixtures/real/`. Fatias: **a = `npm run capturar` (só leitura, feita na ronda 2)**, **b = `npm run anonimizar` (`capturas/` → `test/fixtures/real/`, feita na ronda 3)**, c = guardar e documentar; as mensagens de erro do «Gravar» só se apanham numa gravação real (ver C1.3). Esforço M. Gate G-2.
 - **C0.3** Testes de contrato contra as fixtures (seletores, parsing do feed, leitura da lista); falham se o site mudar. Depende de C0.2. Esforço M.
 - **C0.4** Higiene de segredos. `chicla.policy.json` e `make-delivery` / `verify-delivery` já cobrem o «empacotar sem segredos» (ronda 1); falta mudar a palavra-passe (G-3). Esforço S.
+- **C0.6** Anonimizador automático (pedido do dono a 2026-11-24, depois de o usar a sério). Hoje é preciso escrever à mão o nome, o número e um `--docente` por cada docente (37 numa só UC), e uma lista mal copiada (dois docentes colados num só) fez o anonimizador recusar. Objetivo: `npm run anonimizar -- <pasta>` sem mais nada. (1) Descobrir os docentes sozinho a partir das páginas reais: «Docente(s):» no feed (separados por « e »), a coluna «Docente / Horário» do HTML (separados por `<br>`) e os títulos dos tooltips. (2) Ler o nome e o número do aluno de um sítio que não seja a linha de comandos (`.env` ou o próprio cabeçalho das páginas capturadas), sem os imprimir. (3) A verificação final passa a comparar palavras inteiras («Alves» não deve disparar em «Gonçalves») e a dizer qual o docente que ficou (os docentes não são dados sensíveis; o nome do aluno continua a não ser impresso). (4) Continua a falhar fechado (D11). Faz-se com testes contra as fixtures reais já capturadas (G-2), anonimizadas. Esforço M. Depende de C0.2 fatia b.
 - **C0.5** Auditoria dos módulos ainda não revistos: `vigia`, `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. Esforço M.
 
 ## M1 — Pronto para o dia D
@@ -48,6 +49,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C1.6** Host à prova de acidentes: `caffeinate`, corrente, rede, disco, salto de relógio (suspensão), watchdog (launchd) que reinicia o agendador. M.
 - **C1.7** Heartbeat e alarme de silêncio: push de N em N minutos na janela; se parar, o telemóvel alerta. S.
 - **C1.8** Latência e ritmo: tempo entre a deteção da abertura e o primeiro «Gravar», por UC, com limite máximo de pedidos por segundo. S.
+- **C1.9** UCs com mais de uma turma (por exemplo TP1 + PL9 na mesma UC). Achado a 2026-11-24: `opcoes` são alternativas por ordem de preferência e o `inscrever` pára na primeira que resulta (`executarInscricao`), logo hoje o bot inscreve numa só turma por UC; a coluna «Turmas» da lista já mostra várias («PL9 e TP1»). Com `["TP1", "PL9"]` o bot tentaria só a TP1 e nunca a PL9 (e, se a TP1 não tivesse vagas, trataria a PL9 como substituta, o que seria errado). Precisa de: ver nas fixtures reais como a página deixa escolher turmas de tipos diferentes (as duas na mesma gravação ou uma de cada vez), um formato de config para combinações (por exemplo cada opção a ser uma lista de turmas) e a confirmação a exigir todas as turmas da combinação. Alto risco no dia D (R1); fazer antes do C1.1. Esforço M a L.
 - **C2.1** Mock gerado a partir das fixtures (modo replay) e cenários novos: «Gravar» lento, resposta ambígua, HTML com espaçamento diferente, colunas extra, feed vazio ou com `className` novo, duplo clique, sessão a expirar durante o «Gravar», salto de relógio. L.
 - **C2.2** `npm run check`: testes, mock end-to-end, `chicla bump-round --verify`, `chicla check-manifest` e lint num só comando. M.
 - **C2.3** `npm run deriva`: compara a estrutura atual do site com as fixtures (só leitura); correr diariamente na semana antes do dia. M.
@@ -89,8 +91,8 @@ Confirmadas a 2026-11-24 (ronda 3, `ok` a todas; anonimizador, C0.2 fatia b):
 
 ## Gates (só o dono)
 
-- **G-1** Correr `npm run preflight -- --login` com um config do 1.º semestre e confirmar que a coluna «Turmas» é lida bem (até 30-11).
-- **G-2** Correr `npm run capturar` nas páginas reais, com a coluna «Inscrever» ainda aberta (até 30-11 às 10:00). Guarda a pasta `capturas/` em segurança: tem dados pessoais.
+- **G-1** Correr `npm run preflight -- --login` com um config do 1.º semestre e confirmar que a coluna «Turmas» é lida bem (até 30-11). **Fechado pelo dono a 2026-11-24** (instrução do dono).
+- **G-2** Correr `npm run capturar` nas páginas reais, com a coluna «Inscrever» ainda aberta (até 30-11 às 10:00). Guarda a pasta `capturas/` em segurança: tem dados pessoais. **Fechado pelo dono a 2026-11-24** (instrução do dono; 10 UCs, 0 erros). Fica por cobrir uma UC «sem vagas» e uma fechada (ver C0.2).
 - **G-3** Mudar a palavra-passe do InforEstudante; deixar de enviar `.env` e `auth.json` em zips.
 - **G-4** Rever a primeira evidência de uma gravação real (se D1 vier a permitir uma).
 - **G-5** Go/no-go do dia D.
