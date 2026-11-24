@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T10:14:44.530Z",
- "seal": "46c978a34f9f1f8d4f34c345a217d78ea945573b4aa5fb8d2d29f86d2a02746c",
+ "created": "2026-11-24T10:27:12.383Z",
+ "seal": "a28e3880287ccf61f744f94a3784cf3698c9ac54c9a2c3197b8a365486f6ae8b",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 4675,
-   "sha256": "4fa11bd0e252cdeb957cac31f283c864cac7c4f80968f530d40a5e4fe7629203"
+   "size": 5547,
+   "sha256": "c416ea96810f6ed7ecb9dffd4687c51b8a6754b5a0a36e3a68b175c770139889"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 1973,
-   "sha256": "8b2b5e3d030c417c8144a612844f81f897afc509d1a22357183bc649bd5469d8"
+   "size": 3599,
+   "sha256": "70a1bde8a510b34744c6ea2065a6422115c854eb75905fddbbcb9ce48fca9e8d"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-6.md",
-   "size": 7073,
-   "sha256": "e3494449bdf00a41785cd77a5cdac166972a33ca4bc84efce537d728880d95c1"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-7.md",
+   "size": 7739,
+   "sha256": "59211172bdafb49c38bbdab319cb9bf323a5e96b0d3d9025f83591557b10582b"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 12984,
-   "sha256": "12f33f3b612300400857ff8928d481f2f65158c06dd15dce70c2286bf0999125"
+   "size": 13003,
+   "sha256": "cf8fb071c23c58f53a6f160f2b008c4a4e3893f6aec55a1f0092fece6b7c9205"
   },
   {
    "path": "chicla.policy.json",
@@ -274,6 +274,121 @@
    "sha256": "fd18c1bde84e591a08b45064edd49648bb22f410c0644e21baedffc4c86e4dd4"
   },
   {
+   "path": "test/fixtures-reais.test.js",
+   "size": 2701,
+   "sha256": "6eef2a0d7821ff7738247eccb163df77c154b4653d4664cb4743e26e89f4ac7f"
+  },
+  {
+   "path": "test/fixtures/real/01-analise-matematica-i-feed.json",
+   "size": 72476,
+   "sha256": "9fd91f262b76350c3e36f0beeb242c313de318bd7c0ae6db6f9038ee4fbf91d1"
+  },
+  {
+   "path": "test/fixtures/real/01-analise-matematica-i.html",
+   "size": 98319,
+   "sha256": "1874eb7d2e5bfb15d25502db0176ad235e42fda3a231be7aada9bfaa5622c3a1"
+  },
+  {
+   "path": "test/fixtures/real/02-estruturas-discretas-feed.json",
+   "size": 69718,
+   "sha256": "d9cab55b5b7b224991eefdd3c4276a57c8d80d82c317903d126810197d0b2548"
+  },
+  {
+   "path": "test/fixtures/real/02-estruturas-discretas.html",
+   "size": 95148,
+   "sha256": "d097b10b5b037fc613172de1b362a6a028b49f9d582c4fa84bd9b187343d5d0e"
+  },
+  {
+   "path": "test/fixtures/real/03-introducao-a-programacao-e-resolucao-de-problemas-feed.json",
+   "size": 110690,
+   "sha256": "ee6235d95a7e6130ce173c442b27f27e5359e5a0716733602be7b83bd15d4812"
+  },
+  {
+   "path": "test/fixtures/real/03-introducao-a-programacao-e-resolucao-de-problemas.html",
+   "size": 112852,
+   "sha256": "ae83075abb0e78e007c6e305b96b0038f0b7b152350ef6ab62ed2b860c6d82a5"
+  },
+  {
+   "path": "test/fixtures/real/04-tecnologias-da-informatica-e-computadores-feed.json",
+   "size": 75148,
+   "sha256": "6fb6d34a88b396ad9a428436b4b60f64297672f241d2c7a1a36cc3bc09b98929"
+  },
+  {
+   "path": "test/fixtures/real/04-tecnologias-da-informatica-e-computadores.html",
+   "size": 102271,
+   "sha256": "9263bb36a5dff75598fc7b6c07fe14f0ec385c9463007fe76005de744a166ddf"
+  },
+  {
+   "path": "test/fixtures/real/05-algebra-linear-e-geometria-analitica-feed.json",
+   "size": 74074,
+   "sha256": "16788fde23b4a79b59c41c4d87dc843399e373c305c4f4a13eac0abcde81c549"
+  },
+  {
+   "path": "test/fixtures/real/05-algebra-linear-e-geometria-analitica.html",
+   "size": 98493,
+   "sha256": "ed791a2852a22ac2a310655b63ad38d0f26107c7ccaacae8a349bde004659c62"
+  },
+  {
+   "path": "test/fixtures/real/06-analise-matematica-ii-feed.json",
+   "size": 153979,
+   "sha256": "bd1b710abc9962f1aad094d52d485bb434ad4335889df23ebb60270c8f3b45a0"
+  },
+  {
+   "path": "test/fixtures/real/06-analise-matematica-ii.html",
+   "size": 86698,
+   "sha256": "60c44debf62f0826a6f552c82674878be5175e7696aa1cbe2187d833b58b2305"
+  },
+  {
+   "path": "test/fixtures/real/07-arquitetura-de-computadores-feed.json",
+   "size": 128078,
+   "sha256": "69c60667a0ae623633d80ca727a19c5ea691ab11372c19fc0cca8585d4e4657e"
+  },
+  {
+   "path": "test/fixtures/real/07-arquitetura-de-computadores.html",
+   "size": 87076,
+   "sha256": "be58a1a1b0d980042e3a0d53b5436f6f3a9a6f87edd122b2957188cc112fd1a1"
+  },
+  {
+   "path": "test/fixtures/real/08-estatistica-feed.json",
+   "size": 131738,
+   "sha256": "fdc872b0a59923431fe42b5abaaa696ffe85898e8afc0c6c60642257fb1ad64c"
+  },
+  {
+   "path": "test/fixtures/real/08-estatistica.html",
+   "size": 85102,
+   "sha256": "dc56199a4b997826146f23632e2fb3eab58b16f71b11f4ab3d6e65c29c1761ee"
+  },
+  {
+   "path": "test/fixtures/real/09-principios-de-programacao-procedimental-feed.json",
+   "size": 134406,
+   "sha256": "fe6f050ea9e47c11fb58a8e3969ad3e2c202e4d9daf36874b5bbdc2acc977d22"
+  },
+  {
+   "path": "test/fixtures/real/09-principios-de-programacao-procedimental.html",
+   "size": 43194,
+   "sha256": "a6a3f2521b9eb36ce9630c3f34b5502ca74c54104338f6fd1143dfccc96a9d5b"
+  },
+  {
+   "path": "test/fixtures/real/10-topicos-de-fisica-moderna-feed.json",
+   "size": 133026,
+   "sha256": "e30fd0d9be20395e67a2ec7c156fbc2c1817d328f7c85b7f33df0b8ea6b13db2"
+  },
+  {
+   "path": "test/fixtures/real/10-topicos-de-fisica-moderna.html",
+   "size": 43164,
+   "sha256": "d999829df8dfc2b787fbbb691b2e4177278341bd234ffc58463443a820a92ffe"
+  },
+  {
+   "path": "test/fixtures/real/README.md",
+   "size": 2794,
+   "sha256": "d043c1b257740c155744012b19f86cf44598ccb8a54a6d4d6c56712c433e2458"
+  },
+  {
+   "path": "test/fixtures/real/lista.html",
+   "size": 89550,
+   "sha256": "93386a4c80479d4a31af8dc9d63f6ed70308069ac6c2ade9e3471653e21f8006"
+  },
+  {
    "path": "test/lock.test.js",
    "size": 1965,
    "sha256": "4d1068a08407903e62dcfc3e026e6aae7f025f9d14411b9b6c6ee293d75f1571"
@@ -301,7 +416,7 @@
   {
    "path": "version.mjs",
    "size": 455,
-   "sha256": "2392822a00463393bfc185e7fdc7ed6cdc569301f8555a36df5bdde8d789b33c"
+   "sha256": "e9f42bf5abda064a5a9838770ccdaaedd3c0d7a180a4b45fea09de875818638a"
   }
  ]
 }

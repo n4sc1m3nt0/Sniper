@@ -1,5 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=6 file=INFORESTUDANTE_BOT_PROJECT_STATUS-6.md app_sha256_12=c3513d66a75b changelog_sha256_12=c70ee2ece849 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=7 file=INFORESTUDANTE_BOT_PROJECT_STATUS-7.md app_sha256_12=9dfa8851aafe changelog_sha256_12=287d472f1b70 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 6 — C0.2 fatia c: fixtures reais no repositório (v2.0.6)
+
+- 21 fixtures anonimizadas (11 HTML e 10 feeds) guardadas em `test/fixtures/real/`, sem `.DS_Store` nem `__MACOSX/`, com `README.md` a dizer o que é cada uma.
+- Novo `test/fixtures-reais.test.js` (4 testes): 21 ficheiros e sem lixo de sistema; sem emails, sessão, `args` reais, números de 10 dígitos nem imagens reais; feeds com JSON válido; o detetor apanha cada tipo de fuga. Visto falhar ao plantar um email numa fixture.
+- As 5 UCs «desconhecido» (06 a 10) estudadas com o classificador do projeto: 06 a 08 têm turmas e «Vagas» mas não têm coluna «Inscrever» (semana de fev. de 2027, provavelmente 2.º semestre, por confirmar); 09 e 10 não têm tabela de turmas. Ver `test/fixtures/real/README.md`.
+- Sem alterações em `src/`. Não corri nada contra o site real nem gravei nada.
 
 ## Round 5 — só documentação: D13, D14, princípio 7 e C3.8 (v2.0.5)
 
