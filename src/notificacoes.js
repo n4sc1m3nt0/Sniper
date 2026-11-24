@@ -1,4 +1,4 @@
-async function enviarPush(config, titulo, corpo, log = () => {}, fetchImpl = globalThis.fetch) {
+async function enviarPush(config, titulo, corpo, log = (_mensagem) => {}, fetchImpl = globalThis.fetch) {
     if (!config?.notificacao?.ativa || !config.notificacao.ntfyTopic) return false;
     const timeout = Number(config.notificacao.timeoutMs);
     const timeoutMs = Number.isFinite(timeout) && timeout > 0 ? timeout : 5000;
@@ -25,7 +25,7 @@ async function enviarPush(config, titulo, corpo, log = () => {}, fetchImpl = glo
     }
 }
 
-function enviarPushSemAguardar(config, titulo, corpo, log = () => {}, fetchImpl = globalThis.fetch) {
+function enviarPushSemAguardar(config, titulo, corpo, log = (_mensagem) => {}, fetchImpl = globalThis.fetch) {
     void enviarPush(config, titulo, corpo, log, fetchImpl).catch(err => {
         log(`Falha inesperada ao enviar notificação "${titulo}": ${err.message}`);
     });

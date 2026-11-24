@@ -1,5 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=28 file=INFORESTUDANTE_BOT_PROJECT_STATUS-28.md app_sha256_12=8407c68d4439 changelog_sha256_12=bb4a70d8f246 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=29 file=INFORESTUDANTE_BOT_PROJECT_STATUS-29.md app_sha256_12=a8ba1779ea8c changelog_sha256_12=383cdc94df4c (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 29 — C2.5: tipos em preflight, diagnostico, pontosControlo e notificacoes (v2.0.29)
+
+- `tsc` cobre também `src/preflight.js`, `src/diagnostico.js`, `src/pontosControlo.js` e `src/notificacoes.js` (JSDoc e `tsconfig.json`; comportamento igual). `notificacoes.js` entra porque os outros dois o importam e os erros vinham do `log` por omissão (`() => {}` passou a `(_mensagem) => {}`); é o quarto ficheiro desta ronda, com 3 linhas mudadas.
+- `pontosControlo.js`: `PONTOS` tipado como `Array<[string, number]>` e `antesDoPonto` com um parâmetro. `diagnostico.js`: JSDoc com `destino`.
+- Visto falhar antes (8 erros em 4 módulos); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
+- Falta tipar: `shutdown.js`, `heartbeat.js`, `agendar.js`, `inscrever.js`, `warmup.js`, `listarTurmas.js`, `ensaioCaos.js`.
 
 ## Round 28 — C2.5: tipos em deriva e nucleo (v2.0.28)
 

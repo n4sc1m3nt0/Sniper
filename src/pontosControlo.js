@@ -2,10 +2,11 @@ const { spawn } = require('node:child_process');
 const { lerConfig } = require('./config');
 const { enviarPush } = require('./notificacoes');
 
+/** @type {Array<[string, number]>} */
 const PONTOS = [['T-60', 60_000], ['T-10', 10_000], ['T-2', 2_000]];
 
 async function executarPontosDeControlo({ alvo, offsetServidorMs = 0, agora = Date.now,
-    esperarAte, verificar, notificar, antesDoPonto = async () => true }) {
+    esperarAte, verificar, notificar, antesDoPonto = async (_ponto) => true }) {
     for (const [ponto, antecedencia] of PONTOS) {
         const instante = alvo - antecedencia;
         if (agora() + offsetServidorMs > instante) return { ok: false, ponto, motivo: 'ponto de controlo ultrapassado' };

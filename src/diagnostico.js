@@ -38,6 +38,9 @@ function recolherFicheiros(raiz) {
     return [...new Set(ficheiros)];
 }
 
+/**
+ * @param {{ raiz?: string, destino?: string, incluirScreenshots?: boolean }} [opcoes]
+ */
 function criarDiagnostico({ raiz = process.cwd(), destino, incluirScreenshots = false } = {}) {
     const temporario = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-diagnostico-'));
     const destinoFinal = path.resolve(destino || path.join(raiz, `diagnostico-${Date.now()}.zip`));

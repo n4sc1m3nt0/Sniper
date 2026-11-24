@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	9024347b	16310
+CHANGELOG.md	6bdb8046	17200
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	0259fe22	19467
-INFORESTUDANTE_BOT_PROJECT_STATUS-28.md	5f7962ad	10339
+FILES.baseline.json	a40d1ddf	19635
+INFORESTUDANTE_BOT_PROJECT_STATUS-29.md	547541b2	10853
 README.md	7440122b	18247
-ROADMAP.md	4168b5ec	19451
+ROADMAP.md	7a325662	19540
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -23,6 +23,7 @@ docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
+docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
@@ -41,7 +42,7 @@ src/anonimizar.js	1ba64315	7028
 src/capturar.js	ad3bdee7	8060
 src/config.js	9ae6adcd	9076
 src/deriva.js	2f16a712	4477
-src/diagnostico.js	4b1f5f6b	4472
+src/diagnostico.js	8012d7ae	4567
 src/ensaioCaos.js	7181d9ab	4970
 src/erros.js	c6bad749	1300
 src/estado-cli.js	f8333acf	1394
@@ -60,11 +61,11 @@ src/lock.js	f6d9cf7d	3199
 src/login.js	ab35efe2	3100
 src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
-src/notificacoes.js	fadf13d8	1462
+src/notificacoes.js	64620e57	1480
 src/nucleo.js	e0214643	14077
 src/otimizador.js	4476436d	5541
 src/otimizar.js	b717ccf0	3368
-src/pontosControlo.js	c027ea2e	3084
+src/pontosControlo.js	a7d513ee	3129
 src/preflight.js	f8cf572e	6042
 src/relatorio.js	19ebc7fe	3032
 src/relogio.js	8edc63cf	1120
@@ -127,5 +128,5 @@ test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	17b1bf1c	6597
 test/time-sync-warmup.test.js	e0c1feba	2051
-tsconfig.json	fd130239	450
-version.mjs	53c17054	460
+tsconfig.json	6ffcc4aa	540
+version.mjs	9a3d8c3a	460
