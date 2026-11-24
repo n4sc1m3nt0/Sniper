@@ -51,7 +51,7 @@ cp config.example.json config.json
 | `warmupMinutos` / `keepAliveSegundos` | Antecedência para abrir a sessão e intervalo de keep-alive durante o aquecimento (por omissão, 5 min / 30 s). |
 | `unidadesCurriculares[].nome` | Nome **exato** da UC, tal como aparece no InforEstudante. |
 | `unidadesCurriculares[].opcoes` | Códigos das turmas por ordem de preferência (ex.: `["TP2", "TP1", "TP3"]`). Se a 1.ª estiver sem vagas, passa à seguinte. |
-| `unidadesCurriculares[].perfis` | Em vez de `opcoes`, para UCs com mais de um tipo de turma (ex.: `{"TP": ["TP1", "TP2"], "PL": ["PL9", "PL7"]}`): uma turma por tipo, com alternativas por ordem de preferência dentro de cada tipo. O bot marca uma de cada tipo e grava uma só vez; só dá sucesso se a lista mostrar todas. Se um tipo não tiver nenhuma turma disponível, não grava nada (gravação parcial ainda não suportada). `opcoes` e `perfis` não se misturam. |
+| `unidadesCurriculares[].perfis` | Em vez de `opcoes`, para UCs com mais de um tipo de turma (ex.: `{"TP": ["TP1", "TP2"], "PL": ["PL9", "PL7"]}`): uma turma por tipo, com alternativas por ordem de preferência dentro de cada tipo. O bot marca uma de cada tipo e grava uma só vez; só dá sucesso se a lista mostrar todas. Se um tipo não tiver nenhuma turma disponível, grava os outros e a UC fica «parcial»: nas rondas seguintes lê a coluna «Turmas» da lista, não toca nas turmas já inscritas e só grava o tipo que falta (e não grava se a turma já inscrita não aparecer marcada na página). `opcoes` e `perfis` não se misturam. |
 | `notificacao.ativa` / `ntfyTopic` | Notificações push via ntfy.sh (ver abaixo). |
 
 O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.json`.
@@ -65,7 +65,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run verificar` | **Só leitura.** Lê os horários reais das turmas do `config.json` e avisa se a 1.ª opção de cada UC se sobrepõe a outra UC ou a aulas em que já estás inscrito. Corre-o na manhã do dia. |
 | `npm run preflight` | Verifica config, credenciais, espaço em disco e relógio do servidor. Usa `-- --login` para testar login/UCs/turmas reais; `-- --ntfy` para enviar um push de teste. |
 | `npm run otimizar` | **Só leitura.** Sugere uma combinação de turmas sem conflitos e guarda o resultado em `otimizacao-*.json`. |
-| `npm run estado` | Mostra o estado persistido das inscrições. |
+| `npm run estado` | Mostra a fase persistida de cada UC (pendente, gravada, confirmada, incerta, falhada) e avisa das UCs «incertas». |
 | `npm run relatorio` | Gera um relatório Markdown da última execução, incluindo timeline e métricas. |
 | `npm run diagnostico` | Cria um ZIP com ficheiros de apoio e texto mascarado. Screenshots são excluídos por omissão; `-- --incluir-screenshots` inclui imagens sem as alterar, para revisão manual. |
 | `npm run limpar` | Pré-visualiza ficheiros de debug antigos; `-- --confirmar` remove-os. `-- --dias 60` altera a idade mínima. |
@@ -132,7 +132,7 @@ Executa a suite com `npm test` (usa o runner nativo `node --test`). Os cinco cas
 
 O núcleo classifica a página como inscrições abertas, inscrições fechadas, sessão expirada, servidor indisponível/manutenção, aviso de múltiplos separadores ou estado desconhecido. Um estado desconhecido fica registado explicitamente e não é tratado automaticamente como inscrições fechadas.
 
-O progresso é guardado em `estado.json` após cada UC concluída. Ao reiniciar, o bot retoma sem repetir inscrições já confirmadas; resultados de `DRY_RUN` não contam como conclusões. Este ficheiro é local e está excluído do Git.
+O progresso é guardado em `estado.json`. Cada UC tem uma fase (`src/maquinaEstados.js`): `pendente` → `selecionada` → `gravada` → `confirmada`, ou `incerta` / `falhada`. A fase `gravada` vai para o disco **antes** de clicar em «Gravar»; se o bot parar a meio, o arranque seguinte encontra-a e trata-a como `incerta`. Uma UC `incerta` (gravou e não confirmou) nunca regrava às cegas: primeiro lê a coluna «Turmas» da lista e só volta a gravar se a lista provar que a gravação não aconteceu; se a lista mostrar só parte das turmas, o bot pára essa UC e pede verificação à mão (`npm run estado` mostra-as). O parcial (C1.9) e as gravações sem confirmação (limite de 3) também ficam em `estado.json` e sobrevivem a um reinício. Ao reiniciar, o bot retoma sem repetir inscrições já confirmadas; resultados de `DRY_RUN` não contam como conclusões. Este ficheiro é local e está excluído do Git.
 
 `conflitosReserva` no `config.json` controla as opções de reserva (`avisar`, por omissão; `saltar`; ou `ignorar`). O bot consulta o feed atualizado antes de tentar uma opção a partir da segunda, comparando-a com as UCs já inscritas.
 
@@ -196,6 +196,7 @@ Recebes um aviso quando o bot arranca e outro com o resultado final.
 │   ├── warmup.js / relogio.js  # sessão aquecida e relógio alinhado com o servidor
 │   ├── preflight.js            # verificações prévias opcionais de login e ntfy
 │   ├── otimizar.js             # sugestão de opções sem conflito
+│   ├── estado.js / maquinaEstados.js # estado.json e a máquina de estados por UC (fases, transições)
 │   ├── estado-cli.js            # consulta do estado persistido
 │   ├── relatorio.js             # resumo pós-execução e telemetria
 │   ├── diagnostico.js           # pacote de suporte com texto mascarado

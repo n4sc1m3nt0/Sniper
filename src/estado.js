@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { faseDe, transitar, aposReinicio } = require('./maquinaEstados');
 
 const VERSAO = 1;
 
@@ -19,7 +20,9 @@ function carregarEstado(caminho) {
     if (!estado || typeof estado !== 'object' || !estado.ucs || typeof estado.ucs !== 'object' || Array.isArray(estado.ucs)) {
         throw new Error(`Formato inválido em ${ficheiro}; esperado um objeto com o campo "ucs".`);
     }
-    return { versao: VERSAO, atualizadoEm: estado.atualizadoEm || null, ucs: estado.ucs };
+    // C1.1: um processo que parou depois de «Gravar» deixou «gravada»; passa a «incerta».
+    const ucs = Object.fromEntries(Object.entries(estado.ucs).map(([nome, registo]) => [nome, aposReinicio(registo)]));
+    return { versao: VERSAO, atualizadoEm: estado.atualizadoEm || null, ucs };
 }
 
 function guardarResultado(estado, resultado, caminho) {
@@ -39,7 +42,22 @@ function guardarResultado(estado, resultado, caminho) {
 
 function resultadoConcluido(estado, nomeUc) {
     const resultado = estado?.ucs?.[nomeUc];
-    return resultado?.sucesso === true && resultado?.simulado !== true;
+    return faseDe(resultado) === 'confirmada' && resultado?.simulado !== true;
 }
 
-module.exports = { caminhoEstado, carregarEstado, guardarResultado, resultadoConcluido };
+/**
+ * C1.1: muda a fase de uma UC, validando a transição (lança se não for permitida)
+ * e guardando de imediato. `selecionada` fica só em memória: não vale uma escrita
+ * em disco na janela entre marcar a turma e clicar em «Gravar», e um reinício
+ * trata-a como `pendente`. `{ persistir: false }` não escreve nada (testes).
+ */
+function registarFase(estado, nomeUc, para, dados = {}, opcoes = {}) {
+    const novo = transitar(estado.ucs[nomeUc], para, { ...dados, uc: nomeUc });
+    if (opcoes.persistir === false || para === 'selecionada') {
+        estado.ucs[nomeUc] = { ...novo, atualizadoEm: new Date().toISOString() };
+        return estado;
+    }
+    return guardarResultado(estado, novo, opcoes.caminho);
+}
+
+module.exports = { caminhoEstado, carregarEstado, guardarResultado, registarFase, resultadoConcluido };

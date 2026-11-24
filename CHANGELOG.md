@@ -1,5 +1,22 @@
-<!-- CHANGELOG_FINGERPRINT: seq=9 file=INFORESTUDANTE_BOT_PROJECT_STATUS-9.md app_sha256_12=a02f2d3847da changelog_sha256_12=a02d314e8b4f (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=11 file=INFORESTUDANTE_BOT_PROJECT_STATUS-11.md app_sha256_12=65116ab3a952 changelog_sha256_12=6026d0c6febb (bump-round.mjs: app hash CHANGED, changelog hash recomputed; C1.1: maquina de estados por UC, persistida) -->
 # Changelog
+
+## Round 10 — C1.1: máquina de estados por UC, persistida (v2.0.10)
+
+- Novo `src/maquinaEstados.js` (puro, sem I/O): fases `pendente → selecionada → gravada → confirmada | incerta | falhada` e as transições permitidas; qualquer outra é recusada com erro. `incerta → pendente` e `→ confirmada` (e `pendente → confirmada`) só com `reconciliada: true`, a prova de que a lista foi lida. `gravada → pendente` só serve para um parcial (com `turmas` e `faltam`).
+- `src/estado.js`: `registarFase` (valida a transição e guarda; `selecionada` fica só em memória, para não custar uma escrita na janela entre marcar e clicar). `carregarEstado` trata uma `gravada` encontrada no arranque como `incerta` (conta como uma gravação sem confirmação) e uma `selecionada` como `pendente`. Registos antigos, sem fase, lêem-se com prudência (`sucesso` → confirmada; `desistir` → incerta; o resto → pendente). `resultadoConcluido` olha para a fase.
+- `src/inscrever.js`: a fase `gravada` é escrita ANTES do clique em «Gravar» (gancho passado a `clicarConfirmar`, nas duas rotas). Depois de uma gravação que não se confirma a UC fica `incerta` e a chamada acaba aí (antes passava logo à opção seguinte); `reconciliarIncerta` lê a lista no início da ronda seguinte: todas as turmas lá → `confirmada` (ou parcial) sem gravar; nenhuma → volta a `pendente` e pode gravar; só parte (ou lista ilegível, ou registo antigo sem turmas) → não grava. O parcial (`PARCIAIS`) e o contador das 3 gravações sem confirmação passam a viver em `estado.json` (`parcial`/`turmas`/`faltam`, `gravacoesSemConfirmacao`). Novo `fecharResultado` (o resultado traz `fase`), exportado com `processarTodasSequencialmente` e `clicarConfirmar`; `PARCIAIS` deixou de existir.
+- `src/estado-cli.js`: mostra a fase e avisa das UCs `incerta`.
+- Testes: `test/estados.test.js` (11, só a máquina e a persistência) e 8 novos em `test/perfis.test.js` (reinício a meio com e sem gravação feita, lista com metade das turmas, parcial que sobrevive a um reinício, não tenta a 2.ª opção sem reconciliar, `gravada` no disco no instante do pedido «Gravar» via `page.route`, o gancho corre antes do clique). Todos vistos falhar antes do código. Mutações apanhadas: `reconciliarIncerta` a não bloquear; `gravada` escrita depois do clique (só depois de acrescentar o teste do pedido); rota de perfis sem o gancho; máquina a deixar `incerta → pendente` sem reconciliar; tentar logo a opção seguinte. O harness de `perfis.test.js` passou a usar um `estado.json` real numa pasta temporária.
+- 91 testes (72 + 19) a passar em Node 22 (Linux). Fumo contra o mock com o `inscrever.js` real (2 execuções: grava uma vez, a 2.ª ignora por idempotência) e `npm run ensaio-caos`, ambos bem. Não corri nada no site real; nada gravado; não corri em macOS nem em Node 18/20.
+
+## Round 9 — C1.9 fatia 2: gravação parcial e reconciliação (v2.0.9)
+
+- `src/inscrever.js`: se um tipo (TP, PL) não tiver turma disponível, grava os outros e devolve `parcial` com `faltam` (a UC continua pendente e há um alerta). Na ronda seguinte reconcilia com a coluna «Turmas» da lista: não toca nas turmas já inscritas (nem as troca por uma preferida), só grava o tipo que falta, e antes de gravar confirma que as turmas já inscritas continuam marcadas na página; se não, não grava e desiste com aviso (falha fechado). Sem nenhuma turma disponível não grava nada. O parcial só vive em memória (o C1.1 vai persisti-lo); `inscrever.js` exporta também `PARCIAIS`.
+- `mock/servidor.js`: cenário `nao-pre-marca` (turmas já inscritas sem a marca).
+- `test/perfis.test.js`: 10 testes (3 novos de parcial/reconciliação, 1 de «nenhum tipo disponível»), vistos falhar antes do código. Mutações apanhadas: não reconciliar, não verificar a turma já inscrita, não guardar o parcial.
+- 72 testes no total. Nada corrido no site real; nada gravado.
+- Lapso meu a meio: o teste de reconciliação demorava minutos porque o auxiliar esperava 30 s por um link que não existia; corrigido.
 
 ## Round 8 — C1.9 fatia 1: UCs com uma turma por tipo (v2.0.8)
 

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T10:36:40.093Z",
- "seal": "585042b9659ba4f94fec8993178f9f2f696aca0f513f2a84cca77b7c2ebe5e57",
+ "created": "2026-11-24T12:14:47.709Z",
+ "seal": "a4465ee0add48f5c178a490f22f138b7f3841f9228ca87bf001971d944223be0",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 7302,
-   "sha256": "da46a8e0f4c530ec93c78d236f20c2a0ae1c63de2fb201080a0708bba6b7d342"
+   "size": 11448,
+   "sha256": "54e1830ff0480859bd415be2ea516c499bbc8058fe6ce55fe3adb71d19304cad"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 3634,
-   "sha256": "71e205f421e139d1cfc14b26e1f2196bf0169d8d52d4e0f36e8094cb5e8d0f7d"
+   "size": 3710,
+   "sha256": "fcf9316a9aa57e6a03e0ea529a3c3ec9d382ca8c227a1bb7e6ac5526d1673688"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-9.md",
-   "size": 8929,
-   "sha256": "af90ff6744a0837a80b0cd7db1932d7943a4fb0b2d3edf94ff0255715f5abc1c"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-11.md",
+   "size": 11197,
+   "sha256": "e59c4b36f220fe3b6d856721ab7b8dbad17de9ae3c9ac6d128ecadd80e614c9f"
   },
   {
    "path": "README.md",
-   "size": 16336,
-   "sha256": "fa978ea2d9364a75ab9a6bba7ce5a11dc5c1d750432ee27812ac06d5a4f54ffa"
+   "size": 17381,
+   "sha256": "73a97a51b65920ef20b78b9cd85fa31426f0a89f8433aba9c75f8c5df4af5315"
   },
   {
    "path": "ROADMAP.md",
-   "size": 14450,
-   "sha256": "0a0963ef07dba1840353bbe633305fb4ea974bd4a4671c66cbe98ede738a5cab"
+   "size": 15977,
+   "sha256": "d1a489d10ad62a56b36765d0989a217fb657446ecfaed5a3db3efb5b012a76aa"
   },
   {
    "path": "chicla.policy.json",
@@ -75,8 +75,8 @@
   },
   {
    "path": "mock/servidor.js",
-   "size": 22367,
-   "sha256": "a0554ab74e1b37f3e2de00b596bcc127a09e58b49f6697af92b2d8b0bd8cceea"
+   "size": 22414,
+   "sha256": "f7d785d633ff874021fecd132fd55c384bfb4bf4713835b168ecdca86803a05a"
   },
   {
    "path": "package-lock.json",
@@ -125,13 +125,13 @@
   },
   {
    "path": "src/estado-cli.js",
-   "size": 952,
-   "sha256": "8839897d60d66f609be9a3e38098487337f74bdc5560ef48f6deac950fc4cdca"
+   "size": 1394,
+   "sha256": "754b94ab3af96e7576150d7c4e2322a5cba1604bca0c341c4ac3919c85a639f0"
   },
   {
    "path": "src/estado.js",
-   "size": 1860,
-   "sha256": "3a0444975cf013f92a6213e11d38b2bee2e6b7669d01c4dca043f5cffd80de76"
+   "size": 2889,
+   "sha256": "5ac437d5d4f7d899a08f4d72250fa46a558c85968a6e0f8ad4d31516d158a307"
   },
   {
    "path": "src/exportarPagina.js",
@@ -145,8 +145,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 31994,
-   "sha256": "80e809d9b1a846f944a4fffe8b93a5265fd9828e89ff896196076dc34ed5dbec"
+   "size": 41768,
+   "sha256": "ad33d03368fb2f3411eb2e7e9df4934c45945c6994d5024b808f2507d2ebfb3b"
   },
   {
    "path": "src/limpar.js",
@@ -167,6 +167,11 @@
    "path": "src/login.js",
    "size": 3100,
    "sha256": "8630315882da45946d1d62373d9d48ef767d6170724c83239cac96cf4bc52181"
+  },
+  {
+   "path": "src/maquinaEstados.js",
+   "size": 4234,
+   "sha256": "71175976aca841ddb7bddcde8e0f8a98c039bfb91075974eadc07a882c53c9e0"
   },
   {
    "path": "src/notificacoes.js",
@@ -272,6 +277,11 @@
    "path": "test/confirmacao-lista.test.js",
    "size": 3250,
    "sha256": "fd18c1bde84e591a08b45064edd49648bb22f410c0644e21baedffc4c86e4dd4"
+  },
+  {
+   "path": "test/estados.test.js",
+   "size": 8555,
+   "sha256": "23b19cda12dc2faaab6229074725161d434dbe495d6639e806c4190421cebb8a"
   },
   {
    "path": "test/fixtures-reais.test.js",
@@ -400,8 +410,8 @@
   },
   {
    "path": "test/perfis.test.js",
-   "size": 6466,
-   "sha256": "346d46648b837178b97d8afdd1262702c322e12d5eaaa19646ba69489a2f5c88"
+   "size": 16500,
+   "sha256": "9ac7ac59db315cbb101452917929f46171fbbfcd6d92f8b80837b373e1a60120"
   },
   {
    "path": "test/regressions.test.js",
@@ -420,8 +430,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 455,
-   "sha256": "fc2cf3e3a99a2489a92180cf96dd25e4205e4eabfd292d03070b7b06423570bf"
+   "size": 503,
+   "sha256": "11c19d76fd2f49383e74ea07fe73439222dbfa845c9408f58db8b2ba1f85ba06"
   }
  ]
 }

@@ -3,7 +3,8 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
-const { carregarEstado, guardarResultado, resultadoConcluido } = require('./estado');
+const { carregarEstado, registarFase, resultadoConcluido } = require('./estado');
+const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
@@ -138,7 +139,88 @@ async function alertarImediatamente(titulo, corpo, log) {
     }
 }
 
-async function clicarConfirmar(page, log) {
+// ---- C1.1: fases por UC (ver maquinaEstados.js) ----
+
+/** Ciclo por omissão: tudo em memória, nada vai para o disco. O bot real passa o estado carregado de estado.json. */
+function cicloEmMemoria() { return { estado: { versao: 1, atualizadoEm: null, ucs: {} }, persistir: false }; }
+const registar = (ciclo, nomeUc, fase, dados) => registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
+const gravacoesSemConfirmacao = (ciclo, nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
+const MOTIVO_GRAVACOES = n => `gravei ${n} vezes sem conseguir confirmar — verifica à mão no InforEstudante`;
+
+/** O que um registo anterior sabe das turmas, para não o perder ao mudar de fase. */
+function herdar(anterior) {
+    const { tentativa, faltam } = anterior || {};
+    const jaInscritas = anterior?.parcial ? anterior.turmas : anterior?.jaInscritas;
+    return { ...(tentativa ? { tentativa } : {}), ...(faltam && !anterior.parcial ? { faltam } : {}), ...(jaInscritas?.length ? { jaInscritas } : {}) };
+}
+
+/**
+ * Regista na máquina de estados o resultado devolvido por `executarInscricao`
+ * (o campo `fase` diz para onde vai a UC). Não escreve quando nada mudou, para
+ * não regravar o ficheiro a cada ronda.
+ */
+function fecharResultado(ciclo, resultado) {
+    const { fase, ...dados } = resultado;
+    if (!fase) return;
+    const anterior = ciclo.estado.ucs[resultado.uc];
+    if (fase === faseDe(anterior) && (fase === 'pendente' || fase === 'incerta') && !dados.parcial && !dados.simulado && dados.motivo === anterior?.motivo) return;
+    registar(ciclo, resultado.uc, fase, dados);
+}
+
+/** UC que fica por resolver no fim da execução: «incerta» se pode ter gravado, «falhada» se não. */
+function fecharSemSucesso(ciclo, resultado) {
+    const anterior = ciclo.estado.ucs[resultado.uc];
+    const fase = ['gravada', 'incerta'].includes(faseDe(anterior)) ? 'incerta' : 'falhada';
+    fecharResultado(ciclo, { ...herdar(anterior), ...resultado, fase });
+}
+
+/**
+ * Uma UC «incerta» (gravámos e não conseguimos confirmar, ou o processo parou
+ * a meio) nunca regrava às cegas: primeiro lê-se a lista de inscrições.
+ * Devolve um resultado quando a ronda acaba aqui; `null` quando a UC voltou a
+ * `pendente` (a lista prova que a gravação não aconteceu) e se pode continuar.
+ */
+async function reconciliarIncerta(page, uc, log, ciclo) {
+    let registo = ciclo.estado.ucs[uc.nome];
+    if (faseDe(registo) === 'gravada') { // a ronda anterior parou ou falhou depois do clique em «Gravar»
+        registar(ciclo, uc.nome, 'incerta', { ...herdar(registo), gravacoesSemConfirmacao: gravacoesSemConfirmacao(ciclo, uc.nome) + 1, motivo: 'a gravação anterior não ficou confirmada' });
+        registo = ciclo.estado.ucs[uc.nome];
+    }
+    if (faseDe(registo) !== 'incerta') return null;
+
+    const base = { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', ...herdar(registo) };
+    const tentativa = registo.tentativa || [];
+    if (tentativa.length === 0) {
+        return { ...base, desistir: true, motivo: 'estado «incerta» sem turmas registadas (registo antigo); não gravo — verifica à mão no InforEstudante' };
+    }
+    await garantirNaListaDeInscricoes(page, log);
+    const naLista = await turmasNaLista(page, uc);
+    if (naLista === null) {
+        return { ...base, motivo: 'incerta: não consegui ler a lista de inscrições para reconciliar; não gravo' };
+    }
+    const presentes = tentativa.filter(codigo => regexTextoIsolado(codigo).test(naLista));
+    log(`  [${uc.nome}] Reconciliação com a lista ("${naLista}"): ${presentes.length} de ${tentativa.length} turma(s) da última gravação aparecem.`);
+
+    if (presentes.length === tentativa.length) { // afinal gravou
+        const todas = [...(registo.jaInscritas || []), ...tentativa];
+        const faltam = registo.faltam || [];
+        if (faltam.length === 0) {
+            return { uc: uc.nome, turma: todas.join(' e '), turmas: todas, sucesso: true, fase: 'confirmada', reconciliada: true, gravacoesSemConfirmacao: 0 };
+        }
+        return { uc: uc.nome, turma: null, turmas: todas, sucesso: false, parcial: true, faltam, fase: 'pendente', reconciliada: true, gravacoesSemConfirmacao: 0, motivo: `parcial: já inscrito em ${todas.join(', ')}; faltam os tipos ${faltam.join(', ')}` };
+    }
+    if (presentes.length > 0) { // só parte das turmas: não se mexe
+        return { ...base, desistir: true, motivo: `a lista mostra só ${presentes.join(', ')} das turmas gravadas (${tentativa.join(', ')}); não gravo — verifica à mão no InforEstudante` };
+    }
+    // a lista foi lida e não mostra nenhuma: a gravação não aconteceu; já se pode tentar outra vez
+    registar(ciclo, uc.nome, 'pendente', { ...herdar(registo), tentativa: undefined, reconciliada: true, motivo: 'a lista não mostra a turma da última gravação: não ficou gravada' });
+    if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+    }
+    return null;
+}
+
+async function clicarConfirmar(page, log, antesDoClique = null) {
     const botaoGravar = page
         .locator('#botaoGravar')
         .or(page.getByRole('button', { name: 'Gravar' }))
@@ -155,6 +237,7 @@ async function clicarConfirmar(page, log) {
         log('  [DRY RUN] Não cliquei realmente em "Gravar".');
         return true;
     }
+    if (antesDoClique) antesDoClique(); // C1.1: a fase «gravada» vai para o disco ANTES do clique
     await botaoGravar.first().click();
     return true;
 }
@@ -202,17 +285,21 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
 // gravar (cada "Gravar" altera a tua inscrição de verdade) e pede-te para
 // verificares à mão, em vez de repetir até ao tempo limite.
 const MAX_GRAVACOES_SEM_CONFIRMACAO = 3;
-const GRAVACOES_SEM_CONFIRMACAO = new Map();
 
 /**
  * Já sabemos que a UC está aberta — percorre as opções de turma por ordem
  * de prioridade, tentando selecionar + gravar cada uma até uma resultar.
+ * C1.1: depois de uma gravação que não se confirma a UC fica «incerta» e esta
+ * chamada acaba aí; a opção seguinte só se tenta numa ronda seguinte, depois
+ * de reconciliar com a lista. O resultado traz `fase`, para `fecharResultado`.
  */
-async function executarInscricao(page, uc, log, config = {}) {
-    if (uc.perfis) return executarInscricaoPorPerfis(page, uc, log, config);
+async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemoria()) {
+    const reconciliacao = await reconciliarIncerta(page, uc, log, ciclo);
+    if (reconciliacao) return reconciliacao;
+    if (uc.perfis) return executarInscricaoPorPerfis(page, uc, log, config, ciclo);
     log(`  [${uc.nome}] Coluna "Inscrever" detetada! A tentar inscrever...`);
-    if ((GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, motivo: `gravei ${MAX_GRAVACOES_SEM_CONFIRMACAO} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
+    if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', motivo: MOTIVO_GRAVACOES(MAX_GRAVACOES_SEM_CONFIRMACAO) };
     }
     await guardarScreenshot(page, `${uc.nome}-antes`);
 
@@ -247,8 +334,10 @@ async function executarInscricao(page, uc, log, config = {}) {
             log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção.`);
             continue;
         }
+        registar(ciclo, uc.nome, 'selecionada', { turma: codigoTurma });
 
-        const cliqueGravar = await clicarConfirmar(page, log);
+        const gravarAntes = () => registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] });
+        const cliqueGravar = await clicarConfirmar(page, log, gravarAntes);
         await guardarScreenshot(page, `${uc.nome}-${codigoTurma}-depois`);
 
         if (!cliqueGravar) {
@@ -263,48 +352,65 @@ async function executarInscricao(page, uc, log, config = {}) {
         }
 
         if (DRY_RUN) {
-            return { uc: uc.nome, turma: codigoTurma, sucesso: true, simulado: true };
+            return { uc: uc.nome, turma: codigoTurma, sucesso: true, simulado: true, fase: 'pendente', motivo: 'simulação (DRY_RUN): nada foi gravado' };
         }
 
         const sucessoReal = await confirmarSucesso(page, uc, codigoTurma, log);
         if (sucessoReal) {
-            GRAVACOES_SEM_CONFIRMACAO.delete(uc.nome);
-            return { uc: uc.nome, turma: codigoTurma, sucesso: true };
+            return { uc: uc.nome, turma: codigoTurma, sucesso: true, fase: 'confirmada', gravacoesSemConfirmacao: 0 };
         }
-        const gravacoes = (GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) + 1;
-        GRAVACOES_SEM_CONFIRMACAO.set(uc.nome, gravacoes);
-        if (gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
-            return { uc: uc.nome, turma: codigoTurma, sucesso: false, desistir: true, motivo: `gravei ${gravacoes} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
-        }
-
-        log(`  [${uc.nome}] A reentrar na página da UC para tentar a próxima opção...`);
-        await garantirNaListaDeInscricoes(page, log);
-        if (!(await entrarNaPaginaDaUC(page, uc, log))) {
-            return { uc: uc.nome, turma: null, sucesso: false, motivo: 'não consegui reentrar na UC depois de uma tentativa falhada' };
-        }
+        const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
+        const resultado = { uc: uc.nome, turma: codigoTurma, sucesso: false, fase: 'incerta', tentativa: [codigoTurma], gravacoesSemConfirmacao: gravacoes };
+        if (gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO) return { ...resultado, desistir: true, motivo: MOTIVO_GRAVACOES(gravacoes) };
+        return { ...resultado, motivo: `gravei ${codigoTurma} mas não consegui confirmar na lista; reconcilio com a lista antes de gravar outra vez` };
     }
 
-    return { uc: uc.nome, turma: null, sucesso: false, motivo: 'todas as opções esgotaram/falharam' };
+    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'todas as opções esgotaram/falharam' };
 }
 
 /**
  * C1.9: UC com `perfis` (uma turma por tipo, por exemplo TP + PL). A página
  * real tem um só formulário e um só «Gravar» e deixa marcar uma turma por
- * tipo, por isso marcamos uma de cada tipo e gravamos UMA vez. Se algum tipo
- * não tiver nenhuma turma disponível, não gravamos nada (gravação parcial e
- * reconciliação ficam para a fatia 2 do C1.9). O sucesso exige TODAS as turmas
- * escolhidas na coluna «Turmas» da lista.
+ * tipo, por isso marcamos uma de cada tipo e gravamos UMA vez.
+ *
+ * Parcial (D17): se um tipo não tiver nenhuma turma disponível, gravamos os
+ * outros e devolvemos `parcial` (a UC continua pendente). Na ronda seguinte
+ * reconciliamos com a coluna «Turmas» da lista: os tipos já inscritos não se
+ * tocam (nem se trocam por uma preferida) e só se grava o que falta, depois
+ * de confirmar que as turmas já inscritas continuam marcadas na página — se
+ * não estiverem, não gravamos, para não as perder. O sucesso exige TODAS as
+ * turmas na coluna «Turmas» da lista. C1.1: o parcial fica em estado.json
+ * (`pendente` com `parcial`, `turmas` e `faltam`) e sobrevive a um reinício.
  */
-async function executarInscricaoPorPerfis(page, uc, log, config = {}) {
+async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = cicloEmMemoria()) {
     log(`  [${uc.nome}] Coluna "Inscrever" detetada! A escolher uma turma por tipo...`);
-    if ((GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, motivo: `gravei ${MAX_GRAVACOES_SEM_CONFIRMACAO} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
+    if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', motivo: MOTIVO_GRAVACOES(MAX_GRAVACOES_SEM_CONFIRMACAO) };
+    }
+    const grupos = perfisDaUC(uc);
+
+    // Reconciliar com a lista antes de mexer em seja o que for (só depois de um parcial).
+    const mantidas = new Map(); // perfil -> turma já inscrita
+    const anterior = ciclo.estado.ucs[uc.nome];
+    if (anterior?.parcial === true || anterior?.jaInscritas?.length) {
+        await garantirNaListaDeInscricoes(page, log);
+        const naLista = (await turmasNaLista(page, uc)) || '';
+        for (const { perfil } of grupos) {
+            const codigo = (naLista.match(/[A-Z]+\d+/g) || []).find(c => new RegExp(`^${perfil}\\d+$`).test(c));
+            if (codigo) mantidas.set(perfil, codigo);
+        }
+        log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'nada legível'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
+        if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+            return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+        }
     }
     await guardarScreenshot(page, `${uc.nome}-antes`);
 
     const comportamentoConflitos = config.conflitosReserva || 'avisar';
-    const escolhidas = [];
-    for (const { perfil, opcoes } of perfisDaUC(uc)) {
+    const escolhidas = []; // as que vamos marcar agora
+    const faltam = [];
+    for (const { perfil, opcoes } of grupos) {
+        if (mantidas.has(perfil)) continue;
         let escolhida = null;
         for (const [indiceOpcao, codigoTurma] of opcoes.entries()) {
             log(`  [${uc.nome}] A tentar a turma ${codigoTurma} (${perfil})...`);
@@ -324,35 +430,58 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}) {
             if (await selecionarTurma(page, codigoTurma, log)) { escolhida = codigoTurma; break; }
             log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção do tipo ${perfil}.`);
         }
-        if (!escolhida) {
-            return { uc: uc.nome, turma: null, sucesso: false, motivo: `nenhuma turma do tipo ${perfil} disponível (${opcoes.join(', ')}); não gravei nada` };
-        }
-        escolhidas.push(escolhida);
+        if (escolhida) escolhidas.push(escolhida); else faltam.push(perfil);
     }
 
-    const cliqueGravar = await clicarConfirmar(page, log);
+    const jaInscritas = [...mantidas.values()];
+    if (escolhidas.length === 0) {
+        if (faltam.length === 0) { // reconciliação: já está tudo inscrito
+            return { uc: uc.nome, turma: jaInscritas.join(' e '), turmas: jaInscritas, sucesso: true, fase: 'confirmada', reconciliada: true, gravacoesSemConfirmacao: 0 };
+        }
+        const ja = jaInscritas.length ? `; já inscrito em ${jaInscritas.join(', ')}` : '';
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...(jaInscritas.length ? { jaInscritas } : {}), motivo: `nenhuma turma disponível do tipo ${faltam.join(', ')}${ja}; não gravei nada` };
+    }
+
+    // As turmas já inscritas têm de continuar marcadas; senão gravar podia tirá-las.
+    for (const codigo of jaInscritas) {
+        const linhas = await linhasDaTurma(page, codigo);
+        const marcada = linhas.length === 1 && await linhas[0].locator('input[name="inscrever"]:checked').count() === 1;
+        if (!marcada) {
+            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', jaInscritas, motivo: `a turma ${codigo}, já inscrita, não aparece marcada na página; não gravei para não a perder — verifica à mão no InforEstudante` };
+        }
+    }
+
+    registar(ciclo, uc.nome, 'selecionada', { turma: escolhidas.join(' e '), tentativa: escolhidas });
+    const gravarAntes = () => registar(ciclo, uc.nome, 'gravada', { turma: escolhidas.join(' e '), tentativa: escolhidas, ...(jaInscritas.length ? { jaInscritas } : {}), ...(faltam.length ? { faltam } : {}) });
+    const cliqueGravar = await clicarConfirmar(page, log, gravarAntes);
     await guardarScreenshot(page, `${uc.nome}-${escolhidas.join('+')}-depois`);
-    if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, motivo: 'não consegui clicar em "Gravar"' };
+    if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui clicar em "Gravar"' };
 
     const erroServidor = await capturarErroDaPagina(page);
     if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
         log(`  Resposta do servidor após "Gravar" (${erroServidor.categoria}): ${erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`}`);
     }
-    const turma = escolhidas.join(' e ');
-    if (DRY_RUN) return { uc: uc.nome, turma, turmas: escolhidas, sucesso: true, simulado: true };
+    const todas = [...jaInscritas, ...escolhidas];
+    if (DRY_RUN) {
+        if (faltam.length) log(`  [${uc.nome}] [DRY RUN] Gravaria só ${escolhidas.join(', ')}; faltariam os tipos ${faltam.join(', ')}.`);
+        return { uc: uc.nome, turma: todas.join(' e '), turmas: todas, sucesso: true, simulado: true, fase: 'pendente', motivo: 'simulação (DRY_RUN): nada foi gravado', ...(faltam.length ? { faltam } : {}) };
+    }
 
     let tudoConfirmado = true;
     for (const codigo of escolhidas) {
         if (!(await confirmarSucesso(page, uc, codigo, log))) tudoConfirmado = false;
     }
-    if (tudoConfirmado) {
-        GRAVACOES_SEM_CONFIRMACAO.delete(uc.nome);
-        return { uc: uc.nome, turma, turmas: escolhidas, sucesso: true };
+    if (!tudoConfirmado) {
+        const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
+        const motivo = `gravei ${escolhidas.join(' e ')} mas não consegui confirmar todas as turmas na lista — verifica à mão no InforEstudante`;
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', tentativa: escolhidas, ...(jaInscritas.length ? { jaInscritas } : {}), ...(faltam.length ? { faltam } : {}), gravacoesSemConfirmacao: gravacoes, desistir: gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO, motivo };
     }
-    const gravacoes = (GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) + 1;
-    GRAVACOES_SEM_CONFIRMACAO.set(uc.nome, gravacoes);
-    const motivo = `gravei ${turma} mas não consegui confirmar todas as turmas na lista — verifica à mão no InforEstudante`;
-    return { uc: uc.nome, turma: null, sucesso: false, desistir: gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO, motivo };
+    if (faltam.length === 0) {
+        return { uc: uc.nome, turma: todas.join(' e '), turmas: todas, sucesso: true, fase: 'confirmada', gravacoesSemConfirmacao: 0 };
+    }
+    const motivo = `parcial: já inscrito em ${todas.join(', ')}; faltam os tipos ${faltam.join(', ')}`;
+    await alertarUmaVez(`parcial-${uc.nome}-${todas.join('+')}`, `Bot: inscrição parcial — ${uc.nome}`, motivo, log);
+    return { uc: uc.nome, turma: null, turmas: todas, sucesso: false, parcial: true, faltam, fase: 'pendente', gravacoesSemConfirmacao: 0, motivo };
 }
 
 async function recuperarSessaoSeNecessario(page, credenciais, log) {
@@ -385,6 +514,7 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
     });
 
     const resultados = [];
+    const ciclo = { estado: estadoExecucao }; // C1.1: o estado de cada UC vai para estado.json a cada mudança de fase
     const pendentes = new Map();
     const inicioPorUC = new Map();
     const timeoutPorUC = new Map();
@@ -395,6 +525,7 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
             log(`  [${uc.nome}] Já concluída na turma ${guardado.turma}; a ignorar por idempotência.`);
             resultados.push({ ...guardado, retomada: true });
         } else {
+            if (faseDe(estadoExecucao.ucs[uc.nome]) === 'falhada') registarFase(estadoExecucao, uc.nome, 'pendente', { motivo: 'nova execução' }, { persistir: false });
             pendentes.set(uc.nome, uc);
             inicioPorUC.set(uc.nome, inicio);
             timeoutPorUC.set(uc.nome, timeoutDaUC(uc, timeoutEsperaMs));
@@ -425,7 +556,7 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
                 const limiteMinutos = uc.timeoutEsperaMinutos || Math.round(timeoutPorUC.get(nome) / 60000);
                 const resultado = { uc: nome, turma: null, sucesso: false, motivo: `timeout individual da UC (${limiteMinutos} min)` };
                 log(`  [${nome}] Timeout individual atingido; a passar à próxima UC.`);
-                guardarResultado(estadoExecucao, resultado);
+                fecharSemSucesso(ciclo, resultado);
                 resultados.push(resultado);
                 pendentes.delete(nome);
                 continue;
@@ -447,15 +578,14 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
 
                 const estadoPagina = await classificarEstadoPagina(page);
                 if (estadoPagina === 'inscricoes_abertas') {
-                    const resultado = await executarInscricao(page, uc, log, config);
+                    const resultado = await executarInscricao(page, uc, log, config, ciclo);
+                    fecharResultado(ciclo, resultado);
                     if (resultado.sucesso) {
-                        guardarResultado(estadoExecucao, resultado);
                         resultados.push(resultado);
                         enviarPushSemAguardar(config, `Inscrição concluída: ${resultado.uc}`, `Inscrição confirmada na turma ${resultado.turma}${resultado.simulado ? ' (simulação)' : ''}.`, log);
                         pendentes.delete(nome);
                     } else if (resultado.desistir) {
                         log(`  [${nome}] A desistir desta UC: ${resultado.motivo}.`);
-                        guardarResultado(estadoExecucao, resultado);
                         resultados.push(resultado);
                         pendentes.delete(nome);
                         await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, resultado.motivo, log);
@@ -502,7 +632,7 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
             sucesso: false,
             motivo: sinalAbort?.aborted ? `interrompido por ${sinalAbort.reason || 'sinal do sistema'}` : (ultimoMotivo.get(nome) || 'tempo limite global esgotado')
         };
-        guardarResultado(estadoExecucao, resultado);
+        fecharSemSucesso(ciclo, resultado);
         resultados.push(resultado);
     }
 
@@ -629,4 +759,4 @@ if (require.main === module) main().catch(async err => {
     process.exit(1);
 });
 
-module.exports = { executarInscricao };
+module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar };

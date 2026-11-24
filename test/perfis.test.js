@@ -57,7 +57,8 @@ async function browserDisponivel() {
 // Uma porta só para o ficheiro: o login.js lê MOCK_BASE_URL uma única vez, ao ser carregado.
 const PORTA = 4700 + Math.floor(Math.random() * 250);
 
-async function correrContraMock(perfis, cenarios = '') {
+async function correrContraMock(passos, cenarios = '') {
+    if (!Array.isArray(passos)) passos = [passos];
     const porta = PORTA;
     const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], {
         env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_CENARIOS: cenarios },
@@ -74,21 +75,45 @@ async function correrContraMock(perfis, cenarios = '') {
         process.env.MOCK_BASE_URL = `http://localhost:${porta}`;
         process.env.DRY_RUN = 'false'; // só o mock: nunca o site real
         process.chdir(cwd);
-        const { executarInscricao } = require('../src/inscrever');
+        const { executarInscricao, fecharResultado } = require('../src/inscrever');
+        const { carregarEstado } = require('../src/estado');
+        // C1.1: o estado vive em disco (como no bot); cada cenário tem a sua pasta, logo parte limpo.
+        const ficheiro = path.join(cwd, 'estado.json');
+        const ciclo = { estado: carregarEstado(ficheiro), caminho: ficheiro };
+        const ctx = { ciclo, ficheiro, recarregar: () => { ciclo.estado = carregarEstado(ficheiro); } }; // «reinício» do processo
         const { loginAutomatico, irParaListaDeInscricoes } = require('../src/login');
-        const { entrarNaPaginaDaUC } = require('../src/nucleo');
+        const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('../src/nucleo');
         browser = await require('playwright').chromium.launch();
         const page = await browser.newPage();
+        const fasesNoPedido = []; // fase da UC em estado.json no instante em que cada «Gravar» sai do browser
+        await page.route('**/gravar.do*', async (route) => {
+            const guardado = fs.existsSync(ficheiro) ? JSON.parse(fs.readFileSync(ficheiro, 'utf8')).ucs['Tecnologias da Informática e Computadores'] : null;
+            fasesNoPedido.push(guardado ? guardado.fase : null);
+            await route.continue();
+        });
         await loginAutomatico(page, 'x', 'x');
         await irParaListaDeInscricoes(page);
-        const uc = { nome: 'Tecnologias da Informática e Computadores', perfis };
-        validarConfig({ unidadesCurriculares: [uc] });
-        assert.ok(await entrarNaPaginaDaUC(page, uc, () => {}));
+        const resultados = [];
+        const gravacoesPorPasso = [];
         const logs = [];
-        const resultado = await executarInscricao(page, uc, m => logs.push(m), {});
+        for (const passo of passos) {
+            // um passo é um objeto `perfis`, ou { perfis | opcoes, antes(ctx) } quando precisa de mexer no estado antes
+            const definicao = passo.perfis || passo.opcoes ? passo : { perfis: passo };
+            if (definicao.antes) await definicao.antes(ctx);
+            const uc = { nome: 'Tecnologias da Informática e Computadores', ...(definicao.opcoes ? { opcoes: definicao.opcoes } : { perfis: definicao.perfis }) };
+            validarConfig({ unidadesCurriculares: [uc] });
+            await garantirNaListaDeInscricoes(page, () => {}); // como o ciclo do bot entre rondas
+            assert.ok(await entrarNaPaginaDaUC(page, uc, () => {}));
+            const resultado = await executarInscricao(page, uc, m => logs.push(m), {}, ciclo);
+            fecharResultado(ciclo, resultado); // o que o ciclo do bot faz com o resultado
+            resultados.push(resultado);
+            gravacoesPorPasso.push((saida.match(/gravou/g) || []).length);
+        }
+        const resultado = resultados[resultados.length - 1];
         await page.goto(`${process.env.MOCK_BASE_URL}/nonio/lista.do`);
         const lista = await page.locator('body').innerText();
-        return { resultado, lista, gravacoes: (saida.match(/gravou/g) || []).length, logs };
+        const noDisco = fs.existsSync(ficheiro) ? JSON.parse(fs.readFileSync(ficheiro, 'utf8')).ucs['Tecnologias da Informática e Computadores'] : null;
+        return { resultado, resultados, lista, gravacoes: (saida.match(/gravou/g) || []).length, gravacoesPorPasso, logs, noDisco, fasesNoPedido };
     } finally {
         if (browser) await browser.close();
         process.chdir(cwdAntes);
@@ -109,18 +134,144 @@ test('mock: marca uma turma de cada tipo e grava UMA vez', { timeout: 120000 }, 
     assert.match(r.lista, /TP1/);
 });
 
-test('mock: se um tipo não tem nenhuma turma disponível, não grava nada (parcial fica para a fatia 2)', { timeout: 120000 }, async (t) => {
-    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
-    const r = await correrContraMock({ PL: ['PL11'], TP: ['TP1'] });
-    assert.equal(r.gravacoes, 0, 'gravou apesar de faltar um tipo');
-    assert.equal(r.resultado.sucesso, false);
-    assert.match(r.resultado.motivo, /PL/);
-});
-
 test('mock: se o servidor só guarda uma das duas turmas, não dá sucesso por metade', { timeout: 120000 }, async (t) => {
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
     const r = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] }, 'grava-so-uma');
     assert.equal(r.gravacoes, 1);
     assert.equal(r.resultado.sucesso, false, 'deu sucesso com uma só turma confirmada');
     assert.match(r.resultado.motivo, /confirmar/);
+});
+
+test('mock: sem nenhuma turma disponível em nenhum tipo, não grava nada', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ PL: ['PL11'] });
+    assert.equal(r.gravacoes, 0, 'gravou sem ter nada para gravar');
+    assert.equal(r.resultado.sucesso, false);
+    assert.match(r.resultado.motivo, /PL/);
+});
+
+test('parcial: grava o tipo que tem vaga e diz o que falta, sem dar sucesso', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock({ PL: ['PL11'], TP: ['TP1'] }); // PL11 sem vagas
+    assert.equal(r.gravacoes, 1);
+    assert.equal(r.resultado.sucesso, false);
+    assert.equal(r.resultado.parcial, true);
+    assert.equal(r.resultado.desistir, undefined);
+    assert.deepEqual(r.resultado.turmas, ['TP1']);
+    assert.deepEqual(r.resultado.faltam, ['PL']);
+    assert.match(r.lista, /TP1/);
+    assert.doesNotMatch(r.lista, /PL1\d/);
+});
+
+test('reconciliação: depois de um parcial, só grava o tipo que falta e mantém a turma já inscrita', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    // 1.ª ronda: PL11 sem vagas, grava TP1. 2.ª ronda: surge PL10 (muda a config) e TP2 passa a ser a
+    // preferida, mas o TP1 já está inscrito e NÃO pode ser trocado por TP2.
+    const r = await correrContraMock([{ PL: ['PL11'], TP: ['TP1'] }, { PL: ['PL10'], TP: ['TP2', 'TP1'] }]);
+    assert.equal(r.gravacoesPorPasso[1], 2, 'a 2.ª ronda devia gravar uma vez');
+    assert.equal(r.resultado.sucesso, true, JSON.stringify(r.resultado));
+    assert.deepEqual(r.resultado.turmas.sort(), ['PL10', 'TP1']);
+    assert.match(r.lista, /PL10/);
+    assert.match(r.lista, /TP1/);
+    assert.doesNotMatch(r.lista, /TP2/, 'trocou a turma já inscrita');
+});
+
+test('reconciliação: se a turma já inscrita não aparece marcada, não grava (para não a perder)', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const r = await correrContraMock([{ PL: ['PL11'], TP: ['TP1'] }, { PL: ['PL10'], TP: ['TP1'] }], 'nao-pre-marca');
+    assert.equal(r.gravacoesPorPasso[1], 1, 'gravou outra vez sem garantir a turma já inscrita');
+    assert.equal(r.resultado.sucesso, false);
+    assert.equal(r.resultado.desistir, true);
+    assert.match(r.resultado.motivo, /TP1/);
+});
+
+// ---- C1.1: fases persistidas, reinício a meio e reconciliação ----
+
+const UC_NOME = 'Tecnologias da Informática e Computadores';
+const semearNoDisco = (registo) => async ({ ficheiro, recarregar }) => {
+    fs.writeFileSync(ficheiro, JSON.stringify({ versao: 1, atualizadoEm: null, ucs: { [UC_NOME]: { uc: UC_NOME, ...registo } } }));
+    recarregar(); // como arrancar o bot de novo
+};
+
+test('C1.1: uma gravação que não se confirma deixa a UC «incerta», sem tentar logo outra opção', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    // `erro-ao-gravar`: o servidor responde 500 e não guarda nada. Antes da C1.1 o bot passava logo à TP2.
+    const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'erro-ao-gravar');
+    assert.equal(r.resultado.sucesso, false);
+    assert.equal(r.noDisco.fase, 'incerta', JSON.stringify(r.noDisco));
+    assert.equal(r.noDisco.gravacoesSemConfirmacao, 1);
+    assert.deepEqual(r.noDisco.tentativa, ['TP1']);
+    assert.equal(r.logs.filter(l => /Selecionei a checkbox/.test(l)).length, 1, 'selecionou uma 2.ª turma sem reconciliar');
+});
+
+test('C1.1: «incerta» + a lista mostra só metade das turmas → não regrava e pede verificação manual', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const perfis = { PL: ['PL10'], TP: ['TP1'] };
+    const r = await correrContraMock([perfis, perfis], 'grava-so-uma');
+    assert.equal(r.resultados[0].sucesso, false);
+    assert.equal(r.gravacoesPorPasso[1], 1, 'regravou sem reconciliar');
+    assert.equal(r.resultados[1].desistir, true);
+    assert.match(r.resultados[1].motivo, /à mão/);
+    assert.equal(r.noDisco.fase, 'incerta');
+});
+
+test('C1.1: reinício depois do clique, e a lista não mostra a turma → reconcilia e só então grava', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const antes = semearNoDisco({ fase: 'gravada', sucesso: false, tentativa: ['TP1'], gravacoesSemConfirmacao: 0 });
+    const r = await correrContraMock([{ perfis: { TP: ['TP1'] }, antes }]);
+    assert.equal(r.gravacoes, 1);
+    assert.equal(r.resultado.sucesso, true, JSON.stringify(r.resultado));
+    assert.equal(r.noDisco.fase, 'confirmada');
+    assert.match(r.lista, /TP1/);
+});
+
+test('C1.1: reinício depois de um clique que afinal gravou → reconcilia e NÃO grava outra vez', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const antes = semearNoDisco({ fase: 'gravada', sucesso: false, tentativa: ['TP1'], gravacoesSemConfirmacao: 0 });
+    const r = await correrContraMock([{ TP: ['TP1'] }, { perfis: { TP: ['TP1'] }, antes }]);
+    // o passo 1 grava TP1 (e confirma); depois o disco é reescrito como se o processo tivesse morrido a meio
+    assert.equal(r.gravacoesPorPasso[1], 1, 'gravou outra vez uma turma que já estava na lista');
+    assert.equal(r.resultado.sucesso, true, JSON.stringify(r.resultado));
+    assert.equal(r.noDisco.fase, 'confirmada');
+});
+
+test('C1.1: o parcial sobrevive a um reinício', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const reiniciar = async ({ recarregar }) => recarregar();
+    const r = await correrContraMock([{ PL: ['PL11'], TP: ['TP1'] }, { perfis: { PL: ['PL10'], TP: ['TP2', 'TP1'] }, antes: reiniciar }]);
+    assert.equal(r.resultados[0].parcial, true);
+    assert.equal(r.gravacoesPorPasso[1], 2);
+    assert.equal(r.resultado.sucesso, true, JSON.stringify(r.resultado));
+    assert.deepEqual(r.resultado.turmas.sort(), ['PL10', 'TP1']);
+    assert.doesNotMatch(r.lista, /TP2/, 'trocou a turma já inscrita');
+});
+
+test('C1.1: a fase «gravada» já está em estado.json quando o pedido «Gravar» sai (opcoes e perfis)', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    const a = await correrContraMock({ opcoes: ['TP1'] });
+    assert.equal(a.resultado.sucesso, true, JSON.stringify(a.resultado));
+    assert.deepEqual(a.fasesNoPedido, ['gravada'], 'opcoes: o disco ainda não tinha «gravada» quando se clicou em «Gravar»');
+    const b = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] });
+    assert.equal(b.resultado.sucesso, true, JSON.stringify(b.resultado));
+    assert.deepEqual(b.fasesNoPedido, ['gravada'], 'perfis: o disco ainda não tinha «gravada» quando se clicou em «Gravar»');
+});
+
+test('C1.1: clicarConfirmar corre o gancho ANTES do clique (página falsa)', async () => {
+    process.env.DRY_RUN = 'false'; // só uma página falsa: nunca o site real
+    const { clicarConfirmar } = require('../src/inscrever');
+    const ordem = [];
+    const botao = { count: async () => 1, first: () => botao, or: () => botao, scrollIntoViewIfNeeded: async () => {}, click: async () => { ordem.push('clique'); } };
+    const page = { locator: () => botao, getByRole: () => botao };
+    assert.equal(await clicarConfirmar(page, () => {}, () => ordem.push('gancho')), true);
+    assert.deepEqual(ordem, ['gancho', 'clique']);
+});
+
+test('C1.1: as duas rotas passam o gancho «gravada» a clicarConfirmar', () => {
+    const fonte = fs.readFileSync(path.join(RAIZ, 'src', 'inscrever.js'), 'utf8');
+    for (const nome of ['executarInscricao', 'executarInscricaoPorPerfis']) {
+        const inicio = fonte.indexOf(`async function ${nome}(`);
+        const corpo = fonte.slice(inicio, fonte.indexOf('\n}\n', inicio));
+        assert.match(corpo, /const gravarAntes = \(\) => registar\(ciclo, uc\.nome, 'gravada'/, `${nome}: falta o registo da fase «gravada»`);
+        assert.match(corpo, /clicarConfirmar\(page, log, gravarAntes\)/, `${nome}: o gancho não é passado a clicarConfirmar`);
+    }
 });
