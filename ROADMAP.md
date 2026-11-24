@@ -14,6 +14,7 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 4. Tudo deixa rasto: screenshot, HTML e estado em cada passo crítico.
 5. Ritmo moderado, uma aba, uma sessão; sem contornar limites ou proteções do site.
 6. Os segredos nunca saem da máquina.
+7. O núcleo não escreve no terminal nem lê argumentos da linha de comandos: recebe dados e devolve resultados e eventos («UC aberta», «gravei», «incerto»). A linha de comandos de hoje e a interface interativa de amanhã (C3.8) são camadas finas por cima do mesmo núcleo. No dia D o bot corre sempre sem interface (como hoje); a interface nunca pode ser necessária para inscrever.
 
 ## Riscos (por ordem de gravidade)
 
@@ -67,6 +68,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C3.5** Relatório e dashboard local (ver D6): estado por UC, linha do tempo, evidências, latências; exportar o horário final em `.ics`.
 - **C3.6** Perfis de configuração por semestre e curso.
 - **C3.7** Alertas multicanal (ver D4).
+- **C3.8** Interface de terminal interativa (pedido do dono a 2026-11-24; só depois de o núcleo estar sólido e terminado, ou seja, depois dos marcos M0 e M1). Objetivo: uma experiência polida e interativa que dispense escrever à mão em ficheiros de config e em linhas de comandos compridas: assistente de configuração (escolher UCs e turmas a partir da lista real, incluindo TP + PL da mesma UC, ver C1.9; escolher a data e a hora; ligar alertas), assistente da captura e anonimização (sem escrever nomes de docentes, ver C0.6), ecrã de preparação do dia D (estado de cada UC, go/no-go de C1.5, contagem decrescente, alertas) e ecrã de acompanhamento ao vivo. Em Node, com React Ink (React para o terminal) ou, para os assistentes, uma biblioteca de perguntas mais leve (por exemplo `@clack/prompts`); decide-se ao chegar aqui, e pergunta-se antes de acrescentar a dependência. A confirmar: o Ink é só ESM e as versões recentes pedem um Node mais novo do que o `>=18` do `package.json`; este projeto é CommonJS, por isso a interface pode ser um pacote separado ou usar `import()` dinâmico. Absorve C3.2 (`configurar`) e a parte interativa de C0.6 e C3.5. Depende do princípio 7. Esforço L.
 - **C4.1** Runbook de D-7 a D+1; pós-mortem automático; rotação de logs e `limpar`; README para outro aluno.
 
 ## Decisões
@@ -88,6 +90,11 @@ Confirmadas a 2026-11-24 (ronda 3, `ok` a todas; anonimizador, C0.2 fatia b):
 - **D10** Os nomes dos docentes passam a «Docente 1», «Docente 2», … (o mesmo nome dá sempre o mesmo marcador). Como ainda não há HTML real para ver onde o docente aparece, os nomes são dados com `--docente`; a deteção automática fica para depois da primeira captura real, com teste contra fixture real.
 - **D11** O anonimizador «falha fechado»: se depois de anonimizar ainda houver o nome ou o número do aluno, ou algo com forma de email ou de número de 10 dígitos, não escreve nada em `test/fixtures/real/` e diz porquê (sem imprimir o valor).
 - **D12** Os ids numéricos das turmas e das UCs (por exemplo o `value` das checkboxes e o `id` dos eventos) ficam como estão: não são pessoais e são precisos para ligar o HTML ao feed.
+
+Confirmadas a 2026-11-24 (ronda 5, `confirmo tudo`):
+
+- **D13** Tarefa seguinte: C0.2 fatia c (guardar as 21 fixtures anonimizadas em `test/fixtures/real/`, sem `.DS_Store` nem `__MACOSX/`, documentá-las e olhar para as 5 UCs «desconhecido»); depois C1.9 (UCs com mais de uma turma), antes do C1.1.
+- **D14** A interface de terminal interativa (C3.8) só se faz depois de o núcleo estar sólido e terminado (M0 e M1); até lá vale o princípio 7 (o núcleo não escreve no terminal nem lê argumentos).
 
 ## Gates (só o dono)
 

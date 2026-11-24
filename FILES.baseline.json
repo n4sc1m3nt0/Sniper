@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T10:06:42.505Z",
- "seal": "6af6caf21ed9dc9599487ae1e4bf5f1c1545680a01598e507b5512c7298801ee",
+ "created": "2026-11-24T10:14:44.530Z",
+ "seal": "46c978a34f9f1f8d4f34c345a217d78ea945573b4aa5fb8d2d29f86d2a02746c",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 4098,
-   "sha256": "053cc175ef4ac1a12ba4b1f34c47a28cefadb63b05309ecc68a58c590be3c290"
+   "size": 4675,
+   "sha256": "4fa11bd0e252cdeb957cac31f283c864cac7c4f80968f530d40a5e4fe7629203"
   },
   {
    "path": "CLAUDE.md",
@@ -31,12 +31,12 @@
   {
    "path": "FILES.manifest",
    "size": 1973,
-   "sha256": "cb71dc7fbb6803fb0ea2773b029ffb323812e8f7412498604a3d1ba9df16815a"
+   "sha256": "8b2b5e3d030c417c8144a612844f81f897afc509d1a22357183bc649bd5469d8"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-5.md",
-   "size": 6667,
-   "sha256": "dd0abf700fed90aa3b556506f0447e72d3c8fe72d55b8fa7f4fae7f9fcb1b9b1"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-6.md",
+   "size": 7073,
+   "sha256": "e3494449bdf00a41785cd77a5cdac166972a33ca4bc84efce537d728880d95c1"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 10871,
-   "sha256": "6d99d9d15c5e4408bf4555865d5c36d78ffd02e28f74991d6ec2153569e500f2"
+   "size": 12984,
+   "sha256": "12f33f3b612300400857ff8928d481f2f65158c06dd15dce70c2286bf0999125"
   },
   {
    "path": "chicla.policy.json",
@@ -301,7 +301,7 @@
   {
    "path": "version.mjs",
    "size": 455,
-   "sha256": "443a15264a28db9951957fead1a2d3a71b9b66ba8efaa6e949f7ff0b68dc24fc"
+   "sha256": "2392822a00463393bfc185e7fdc7ed6cdc569301f8555a36df5bdde8d789b33c"
   }
  ]
 }

@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=5 file=INFORESTUDANTE_BOT_PROJECT_STATUS-5.md app_sha256_12=c77efafb29ec changelog_sha256_12=7f16f21c2098 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=6 file=INFORESTUDANTE_BOT_PROJECT_STATUS-6.md app_sha256_12=c3513d66a75b changelog_sha256_12=c70ee2ece849 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 5 — só documentação: D13, D14, princípio 7 e C3.8 (v2.0.5)
+
+- Sem código novo. `APP_VERSION` 2.0.5.
+- ROADMAP: D13 (tarefa seguinte: C0.2 fatia c, depois C1.9) e D14 (interface interativa só depois do núcleo) confirmadas pelo dono; princípio 7 (o núcleo não escreve no terminal nem lê argumentos; no dia D o bot corre sem interface); cartão C3.8 (interface de terminal interativa, com React Ink ou uma biblioteca de perguntas mais leve; absorve C3.2 e a parte interativa de C0.6 e C3.5).
+- Estado: sem decisões em aberto; próxima tarefa C0.2 fatia c.
 
 ## Round 4 — só documentação: G-1 e G-2 fechados, C0.6 e C1.9 (v2.0.4)
 

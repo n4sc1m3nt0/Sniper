@@ -2,12 +2,12 @@
 .env.example	d44441ff	160
 .gitignore	ad8f2d2c	249
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	52ab963f	4098
+CHANGELOG.md	8917f1c1	4675
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	351a950a	8474
-INFORESTUDANTE_BOT_PROJECT_STATUS-5.md	8874758b	6667
+FILES.baseline.json	b3636964	8475
+INFORESTUDANTE_BOT_PROJECT_STATUS-6.md	cd4cbd76	7073
 README.md	4c9202e9	15863
-ROADMAP.md	bd914715	10871
+ROADMAP.md	f8005832	12984
 chicla.policy.json	f892b5ba	183
 config.example.json	0eb83410	480
 docs/AUTOMACAO-MACOS.md	fe74ac78	3295
@@ -58,4 +58,4 @@ test/page-state.test.js	ba1e72d4	2942
 test/regressions.test.js	3a9c7c46	5508
 test/resilience.test.js	4704c1cf	1837
 test/time-sync-warmup.test.js	e0c1feba	2051
-version.mjs	38e85923	455
+version.mjs	152481a2	455
