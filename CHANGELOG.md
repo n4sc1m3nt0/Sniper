@@ -1,5 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=8 file=INFORESTUDANTE_BOT_PROJECT_STATUS-8.md app_sha256_12=da8e2a6fb574 changelog_sha256_12=35ff9286bce3 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=9 file=INFORESTUDANTE_BOT_PROJECT_STATUS-9.md app_sha256_12=a02f2d3847da changelog_sha256_12=a02d314e8b4f (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
+
+## Round 8 — C1.9 fatia 1: UCs com uma turma por tipo (v2.0.8)
+
+- Novo `perfis` na config (`src/config.js`): `{"TP": ["TP1", "TP2"], "PL": ["PL9"]}`, uma turma por tipo com alternativas por ordem. Validado (tipo em maiúsculas, turma do mesmo tipo, sem repetidas, sem `PREENCHER`, nunca com `opcoes` diferentes) e idempotente; preenche `opcoes` com todas as turmas para `preflight`, `verificar`, `otimizar` e `vigia`. Novo `perfisDaUC`.
+- `src/inscrever.js`: `executarInscricaoPorPerfis`: escolhe uma turma por tipo (com a mesma verificação de conflitos das opções de reserva), grava UMA vez e só dá sucesso se a lista mostrar TODAS. Se um tipo não tiver turma disponível, não grava nada. `inscrever.js` já não arranca ao ser importado (`require.main`) e exporta `executarInscricao`, para ser testado.
+- `mock/servidor.js`: um «Gravar» guarda várias turmas (uma por tipo); novo cenário `grava-so-uma`.
+- `test/perfis.test.js` (7 testes, vistos falhar antes do código). Mutações apanhadas: gravar com um tipo em falta; dar sucesso com só uma turma confirmada (esta só depois de acrescentar o teste `grava-so-uma`).
+- Mudei só a config e o mock; as ferramentas antigas e as UCs com `opcoes` não mudaram. 69 testes (62 + 7). Nada corrido no site real; nada gravado.
+- Passa um pouco das 200 linhas: cerca de 140 de código e 130 de testes.
 
 ## Round 7 — só documentação: as 5 UCs «desconhecido» confirmadas (v2.0.7)
 

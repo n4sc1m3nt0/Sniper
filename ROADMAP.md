@@ -50,7 +50,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C1.6** Host à prova de acidentes: `caffeinate`, corrente, rede, disco, salto de relógio (suspensão), watchdog (launchd) que reinicia o agendador. M.
 - **C1.7** Heartbeat e alarme de silêncio: push de N em N minutos na janela; se parar, o telemóvel alerta. S.
 - **C1.8** Latência e ritmo: tempo entre a deteção da abertura e o primeiro «Gravar», por UC, com limite máximo de pedidos por segundo. S.
-- **C1.9** UCs com mais de uma turma (por exemplo TP1 + PL9 na mesma UC). Achado a 2026-11-24: `opcoes` são alternativas por ordem de preferência e o `inscrever` pára na primeira que resulta (`executarInscricao`), logo hoje o bot inscreve numa só turma por UC; a coluna «Turmas» da lista já mostra várias («PL9 e TP1»). Com `["TP1", "PL9"]` o bot tentaria só a TP1 e nunca a PL9 (e, se a TP1 não tivesse vagas, trataria a PL9 como substituta, o que seria errado). Precisa de: ver nas fixtures reais como a página deixa escolher turmas de tipos diferentes (as duas na mesma gravação ou uma de cada vez), um formato de config para combinações (por exemplo cada opção a ser uma lista de turmas) e a confirmação a exigir todas as turmas da combinação. Alto risco no dia D (R1); fazer antes do C1.1. Esforço M a L.
+- **C1.9** UCs com mais de uma turma (por exemplo TP1 + PL9 na mesma UC). Achado a 2026-11-24: `opcoes` são alternativas por ordem de preferência e o `inscrever` pára na primeira que resulta (`executarInscricao`), logo hoje o bot inscreve numa só turma por UC; a coluna «Turmas» da lista já mostra várias («PL9 e TP1»). Com `["TP1", "PL9"]` o bot tentaria só a TP1 e nunca a PL9 (e, se a TP1 não tivesse vagas, trataria a PL9 como substituta, o que seria errado). Precisa de: ver nas fixtures reais como a página deixa escolher turmas de tipos diferentes (as duas na mesma gravação ou uma de cada vez), um formato de config para combinações (por exemplo cada opção a ser uma lista de turmas) e a confirmação a exigir todas as turmas da combinação. Alto risco no dia D (R1); fazer antes do C1.1. Esforço M a L. **Fatia 1 feita na ronda 8** (D15 a D19): `perfis` na config, uma turma por tipo marcada no mesmo formulário e uma só gravação, testado no mock. **Fatia 2 por fazer**: gravação parcial (gravar o que houver e marcar a UC como parcial), reconciliação com a coluna «Turmas» antes de gravar o tipo em falta, e o que o site real devolve a uma gravação com duas turmas (só se vê numa gravação real, G-4).
 - **C2.1** Mock gerado a partir das fixtures (modo replay) e cenários novos: «Gravar» lento, resposta ambígua, HTML com espaçamento diferente, colunas extra, feed vazio ou com `className` novo, duplo clique, sessão a expirar durante o «Gravar», salto de relógio. L.
 - **C2.2** `npm run check`: testes, mock end-to-end, `chicla bump-round --verify`, `chicla check-manifest` e lint num só comando. M.
 - **C2.3** `npm run deriva`: compara a estrutura atual do site com as fixtures (só leitura); correr diariamente na semana antes do dia. M.
@@ -95,6 +95,14 @@ Confirmadas a 2026-11-24 (ronda 5, `confirmo tudo`):
 
 - **D13** Tarefa seguinte: C0.2 fatia c (guardar as 21 fixtures anonimizadas em `test/fixtures/real/`, sem `.DS_Store` nem `__MACOSX/`, documentá-las e olhar para as 5 UCs «desconhecido»); depois C1.9 (UCs com mais de uma turma), antes do C1.1.
 - **D14** A interface de terminal interativa (C3.8) só se faz depois de o núcleo estar sólido e terminado (M0 e M1); até lá vale o princípio 7 (o núcleo não escreve no terminal nem lê argumentos).
+
+Confirmadas a 2026-11-24 (ronda 8, `ok` a todas; C1.9 fatia 1):
+
+- **D15** Formato da config: `perfis`, um objeto tipo → turmas por ordem de preferência (`{"TP": ["TP1"], "PL": ["PL9", "PL7"]}`); `opcoes` continua a valer para UCs com um só tipo; os dois não se misturam. Evidência: fixture real 04 (checkboxes com `alt="TP"`/`"PL"` e o JS da página só deixa uma marcada por tipo).
+- **D16** Marcar uma turma de cada tipo e gravar uma só vez (um só formulário e um só «Gravar» na página real).
+- **D17** Se um tipo não tiver turma disponível: o objetivo é gravar o que houver e marcar a UC como parcial (a reconciliar). **Ainda não feito**: na fatia 1 o bot não grava nada e diz qual o tipo em falta (fica para a fatia 2).
+- **D18** Sucesso só quando a coluna «Turmas» da lista mostrar todas as turmas escolhidas.
+- **D19** Âmbito da ronda 8: só o formato da config com validação e a escolha de várias turmas no mesmo formulário, no mock; a gravação parcial e a reconciliação ficam para a fatia 2.
 
 ## Gates (só o dono)
 

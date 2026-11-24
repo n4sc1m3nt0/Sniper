@@ -28,7 +28,7 @@
  *
  * Ativa cenários com MOCK_CENARIOS, separados por vírgulas:
  *   sessao-expirada, 503, multiplos-separadores, vaga-esgotada, caos,
- *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio
+ *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma
  * Temporizações: MOCK_VAGA_ESGOTA_MS (0, imediato), MOCK_SESSAO_EXPIRA_MS (3000),
  * MOCK_CRASH_APOS_MS (1500). `ja-inscrita` usa MOCK_INSCRITAS para semear
  * a turma previamente gravada, por exemplo: {"am1":"TP1"}.
@@ -197,7 +197,7 @@ function paginaLista() {
     const linhas = UCS.map(uc => `
         <tr>
             <td>${uc.nome}</td>
-            <td>${estado.turmasAtribuidas[uc.slug] || '-'}</td>
+            <td>${[].concat(estado.turmasAtribuidas[uc.slug] || []).join(' e ') || '-'}</td>
             <td><a href="/nonio/uc.do?id=${uc.slug}">Inscrições</a></td>
         </tr>
     `).join('');
@@ -217,7 +217,7 @@ function linhaTurma(codigo, prof, horario, disabled, notaRodape, aberto, jaAtrib
     const colunaInscrever = aberto
         ? (disabled
             ? `<td><span class="remember">Sem vagas</span></td>`
-            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${codigo}" ${jaAtribuida === codigo ? 'checked' : ''}></td>`)
+            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${codigo}" ${[].concat(jaAtribuida || []).includes(codigo) ? 'checked' : ''}></td>`)
         : '';
     return `
         <tr>
@@ -254,7 +254,7 @@ function paginaUC(uc) {
     return pagina(uc.nome, `
         <h1>${uc.nome} (mock)</h1>
         ${temCenario('multiplos-separadores') ? '<div role="alert" class="aviso-separadores"><strong>Aviso:</strong> existem múltiplos separadores abertos. Feche os restantes separadores antes de continuar.</div>' : ''}
-        ${jaAtribuida ? `<p role="status" class="ja-inscrita">Esta UC já se encontra inscrita na turma ${jaAtribuida}.</p>` : ''}
+        ${jaAtribuida ? `<p role="status" class="ja-inscrita">Esta UC já se encontra inscrita na turma ${[].concat(jaAtribuida).join(' e ')}.</p>` : ''}
         ${temCenario('conflito-horario') ? '<p role="alert" class="erro-horario">Conflito de horário: a turma selecionada sobrepõe-se a uma UC já inscrita.</p>' : ''}
         ${!aberto ? '<p><em>As inscrições ainda não abriram — só a coluna "Ver Horário" está disponível.</em></p>' : ''}
         <form method="POST" action="/nonio/gravar.do?id=${uc.slug}">
@@ -298,7 +298,7 @@ function eventosDoMock(startMs, endMs) {
         if (uc && o.slug === uc.slug) return;
         const cod = estado.turmasAtribuidas[o.slug];
         if (!cod) return;
-        o.tabelas.forEach(t => t.turmas.forEach(x => { if (x.codigo === cod) alvos.push({ uc: o, codigo: x.codigo, horario: x.horario, enrolled: true }); }));
+        o.tabelas.forEach(t => t.turmas.forEach(x => { if ([].concat(cod).includes(x.codigo)) alvos.push({ uc: o, codigo: x.codigo, horario: x.horario, enrolled: true }); }));
     });
     for (let dia = Math.max(startMs, primeiro); dia < Math.min(endMs, ultimo); dia += 86400000) {
         const d = new Date(dia);
@@ -423,7 +423,7 @@ const servidor = http.createServer(async (req, res) => {
             const turma = uc?.tabelas.flatMap(t => t.turmas).find(t => t.codigo === body.inscrever);
             const inscritos = UCS.filter(x => x.slug !== slug).flatMap(x => {
                 const codigo = estado.turmasAtribuidas[x.slug];
-                return x.tabelas.flatMap(t => t.turmas.filter(y => y.codigo === codigo));
+                return x.tabelas.flatMap(t => t.turmas.filter(y => [].concat(codigo || []).includes(y.codigo)));
             });
             if (turma && inscritos.some(x => x.horario === turma.horario)) {
                 return enviar(pagina('Conflito de horário', '<h1>Não foi possível gravar</h1><p role="alert">Conflito de horário com uma unidade curricular já inscrita.</p>'), 409);
@@ -433,8 +433,10 @@ const servidor = http.createServer(async (req, res) => {
             return enviar(pagina('Já inscrito', `<h1>Inscrição já existente</h1><p role="status">Esta UC já se encontra inscrita na turma ${estado.turmasAtribuidas[slug]}.</p>`), 409);
         }
         if (body.inscrever) {
-            estado.turmasAtribuidas[slug] = body.inscrever;
-            console.log(`[mock] "${slug}" gravou a turma "${body.inscrever}".`);
+            // Como no site real: um só «Gravar» pode levar uma turma por tipo (várias checkboxes `inscrever`).
+            // Cenário `grava-so-uma`: o servidor só guarda a primeira turma marcada (para testar que o bot não dá sucesso por metade).
+            estado.turmasAtribuidas[slug] = temCenario('grava-so-uma') ? [].concat(body.inscrever)[0] : body.inscrever;
+            console.log(`[mock] "${slug}" gravou a turma "${[].concat(body.inscrever).join(' e ')}".`);
         } else {
             console.log(`[mock] AVISO: "Gravar" chamado para "${slug}" sem nenhuma turma marcada.`);
         }

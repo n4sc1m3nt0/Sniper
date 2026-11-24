@@ -51,6 +51,7 @@ cp config.example.json config.json
 | `warmupMinutos` / `keepAliveSegundos` | Antecedência para abrir a sessão e intervalo de keep-alive durante o aquecimento (por omissão, 5 min / 30 s). |
 | `unidadesCurriculares[].nome` | Nome **exato** da UC, tal como aparece no InforEstudante. |
 | `unidadesCurriculares[].opcoes` | Códigos das turmas por ordem de preferência (ex.: `["TP2", "TP1", "TP3"]`). Se a 1.ª estiver sem vagas, passa à seguinte. |
+| `unidadesCurriculares[].perfis` | Em vez de `opcoes`, para UCs com mais de um tipo de turma (ex.: `{"TP": ["TP1", "TP2"], "PL": ["PL9", "PL7"]}`): uma turma por tipo, com alternativas por ordem de preferência dentro de cada tipo. O bot marca uma de cada tipo e grava uma só vez; só dá sucesso se a lista mostrar todas. Se um tipo não tiver nenhuma turma disponível, não grava nada (gravação parcial ainda não suportada). `opcoes` e `perfis` não se misturam. |
 | `notificacao.ativa` / `ntfyTopic` | Notificações push via ntfy.sh (ver abaixo). |
 
 O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.json`.

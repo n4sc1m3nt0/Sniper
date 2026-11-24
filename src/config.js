@@ -1,5 +1,46 @@
 const fs = require('node:fs');
 
+/**
+ * `perfis` (C1.9): uma turma por tipo de aula (TP, PL, ...), com alternativas
+ * por ordem de preferência dentro de cada tipo, por exemplo
+ * {"TP": ["TP1", "TP2"], "PL": ["PL9", "PL7"]}. A página real só deixa marcar
+ * uma turma por tipo (fixture 04), por isso um tipo é o código sem o número.
+ * Preenche `opcoes` com todas as turmas, para as ferramentas que só leem.
+ */
+function validarPerfis(uc, campo, erros) {
+    const perfis = uc.perfis;
+    if (!perfis || typeof perfis !== 'object' || Array.isArray(perfis) || Object.keys(perfis).length === 0) {
+        erros.push(`${campo}.perfis tem de ser um objeto com pelo menos um tipo, por exemplo {"TP": ["TP1"]}.`);
+        return;
+    }
+    const todas = [];
+    for (const [tipo, lista] of Object.entries(perfis)) {
+        const caminho = `${campo}.perfis.${tipo}`;
+        if (!/^[A-Z]+$/.test(tipo)) { erros.push(`${caminho}: o tipo tem de ser só letras maiúsculas (TP, PL, ...).`); continue; }
+        if (!Array.isArray(lista) || lista.length === 0) { erros.push(`${caminho} tem de ser uma lista com pelo menos uma turma.`); continue; }
+        for (const turma of lista) {
+            if (typeof turma !== 'string' || !turma.trim()) erros.push(`${caminho} só pode ter texto não vazio.`);
+            else if (/PREENCHER/i.test(turma)) erros.push(`${caminho} ainda contém "PREENCHER".`);
+            else if (!new RegExp(`^${tipo}\\d+$`).test(turma)) erros.push(`${caminho}: a turma "${turma}" não é do tipo ${tipo} (esperava ${tipo} seguido de número).`);
+            else todas.push(turma);
+        }
+    }
+    if (new Set(todas).size !== todas.length) erros.push(`${campo}.perfis contém turmas repetidas.`);
+    if (erros.some(e => e.startsWith(campo))) return;
+    // `opcoes` só pode existir se for a que nós própria preenchemos (validar duas vezes é inofensivo).
+    if (uc.opcoes !== undefined && JSON.stringify(uc.opcoes) !== JSON.stringify(todas)) {
+        erros.push(`${campo} não pode ter ao mesmo tempo opcoes e perfis.`);
+        return;
+    }
+    uc.opcoes = todas;
+}
+
+/** Grupos de alternativas de uma UC: um por tipo (`perfis`) ou um só (`opcoes`). */
+function perfisDaUC(uc) {
+    if (uc.perfis) return Object.entries(uc.perfis).map(([perfil, opcoes]) => ({ perfil, opcoes }));
+    return [{ perfil: null, opcoes: uc.opcoes }];
+}
+
 function validarConfig(config) {
     const erros = [];
     const numeroPositivo = (valor, caminho) => {
@@ -39,8 +80,10 @@ function validarConfig(config) {
             }
             if (typeof uc.nome !== 'string' || !uc.nome.trim()) erros.push(`${campo}.nome é obrigatório.`);
             if (typeof uc.nome === 'string' && /PREENCHER/i.test(uc.nome)) erros.push(`${campo}.nome ainda contém "PREENCHER".`);
-            if (!Array.isArray(uc.opcoes) || uc.opcoes.length === 0) {
-                erros.push(`${campo}.opcoes tem de conter pelo menos uma turma.`);
+            if (uc.perfis !== undefined) {
+                validarPerfis(uc, campo, erros);
+            } else if (!Array.isArray(uc.opcoes) || uc.opcoes.length === 0) {
+                erros.push(`${campo}.opcoes (ou ${campo}.perfis) tem de conter pelo menos uma turma.`);
             } else {
                 uc.opcoes.forEach((opcao, i) => {
                     if (typeof opcao !== 'string' || !opcao.trim()) erros.push(`${campo}.opcoes[${i}] tem de ser texto não vazio.`);
@@ -79,4 +122,4 @@ function lerConfig(caminho = './config.json') {
     return validarConfig(config);
 }
 
-module.exports = { validarConfig, lerConfig };
+module.exports = { validarConfig, lerConfig, perfisDaUC };

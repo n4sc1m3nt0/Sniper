@@ -21,23 +21,24 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.7 (round 7, só documentação: as 5 UCs «desconhecido» confirmadas como 2.º semestre pelo dono)
+**Current version:** v2.0.8 (round 8, C1.9 fatia 1: `perfis` na config, uma turma por tipo, uma só gravação, testado no mock)
 
-**Fingerprint:** seq=8 · app=version.mjs ·
-app_sha256_12=da8e2a6fb574 (of everything below the app file's own
+**Fingerprint:** seq=9 · app=version.mjs ·
+app_sha256_12=a02f2d3847da (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=35ff9286bce3 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 8) · matches the
+changelog_sha256_12=a02d314e8b4f (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 9) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 7):** só documentação: o dono confirmou que as UCs 06 a 10 são do 2.º semestre; 06, 07 e 08 já têm docentes e horários, 09 e 10 ainda não têm nada (fica por recapturar quando abrirem). Sem código novo; os 62 testes não foram corridos de novo. Ronda 6:  C0.2 fatia c: as 21 fixtures anonimizadas (enviadas pelo dono) estão em `test/fixtures/real/`, com `README.md` e `test/fixtures-reais.test.js` (4 testes; visto falhar com um email plantado). As 5 UCs «desconhecido» foram estudadas: 06 a 08 têm turmas e «Vagas» mas não têm coluna «Inscrever» (semana de fev. de 2027, provavelmente 2.º semestre, por confirmar pelo dono); 09 e 10 não têm tabela de turmas. Sem alterações em `src/`. Não corri nada no site real; não foi gravado nada. O resumo da ronda 5, abaixo, continua válido. segunda ronda só de documentação seguida: D13 e D14 confirmadas pelo dono; princípio 7 («o núcleo não escreve no terminal nem lê argumentos») e cartão C3.8 (interface de terminal interativa, só depois do núcleo) no ROADMAP. Sem código novo. O resumo da ronda 4, abaixo, continua válido. Ronda 4: ronda só de documentação, sem código novo (os 58 testes da ronda 3 não foram corridos de novo: nada de código mudou). O dono correu no site real o `preflight --login` (G-1), o `capturar` e o `anonimizar` (G-2); os dois gates ficam fechados por instrução do dono. Revi 21 fixtures anonimizadas (HTML e feeds): 0 ocorrências do nome, do número, de emails, de números de 10 dígitos, de fotos e de `args`. Ainda NÃO estão no repositório (C0.2 fatia c). Não foi gravado nada no site.
+**Last updated (round 8):** C1.9 fatia 1 (D15 a D19, confirmadas pelo dono com `ok`): `perfis` na config; `inscrever` marca uma turma por tipo e grava uma só vez; sucesso só com todas as turmas na lista; se faltar um tipo não grava nada (parcial por fazer). 69 testes passam (62 + 7). Não corri nada no site real nem gravei nada; o comportamento do site a uma gravação com duas turmas continua por provar (G-4). Ronda 7:  só documentação: o dono confirmou que as UCs 06 a 10 são do 2.º semestre; 06, 07 e 08 já têm docentes e horários, 09 e 10 ainda não têm nada (fica por recapturar quando abrirem). Sem código novo; os 62 testes não foram corridos de novo. Ronda 6:  C0.2 fatia c: as 21 fixtures anonimizadas (enviadas pelo dono) estão em `test/fixtures/real/`, com `README.md` e `test/fixtures-reais.test.js` (4 testes; visto falhar com um email plantado). As 5 UCs «desconhecido» foram estudadas: 06 a 08 têm turmas e «Vagas» mas não têm coluna «Inscrever» (semana de fev. de 2027, provavelmente 2.º semestre, por confirmar pelo dono); 09 e 10 não têm tabela de turmas. Sem alterações em `src/`. Não corri nada no site real; não foi gravado nada. O resumo da ronda 5, abaixo, continua válido. segunda ronda só de documentação seguida: D13 e D14 confirmadas pelo dono; princípio 7 («o núcleo não escreve no terminal nem lê argumentos») e cartão C3.8 (interface de terminal interativa, só depois do núcleo) no ROADMAP. Sem código novo. O resumo da ronda 4, abaixo, continua válido. Ronda 4: ronda só de documentação, sem código novo (os 58 testes da ronda 3 não foram corridos de novo: nada de código mudou). O dono correu no site real o `preflight --login` (G-1), o `capturar` e o `anonimizar` (G-2); os dois gates ficam fechados por instrução do dono. Revi 21 fixtures anonimizadas (HTML e feeds): 0 ocorrências do nome, do número, de emails, de números de 10 dígitos, de fotos e de `args`. Ainda NÃO estão no repositório (C0.2 fatia c). Não foi gravado nada no site.
 
 ## Snapshot
 
+- Done: round 8: C1.9 fatia 1 (`perfis`, uma gravação por UC, confirmação de todas as turmas, mock com `grava-so-uma`; `test/perfis.test.js`).
 - Done: round 7 (docs): as 5 UCs «desconhecido» confirmadas pelo dono como 2.º semestre; README das fixtures atualizado.
 - Done: round 6: C0.2 fatia c (21 fixtures reais em `test/fixtures/real/`, README, teste-guarda); as 5 UCs «desconhecido» explicadas no README das fixtures.
 - Done: round 5 (docs): D13 e D14 registadas; princípio 7 e C3.8 (interface interativa, depois do núcleo) no ROADMAP.
@@ -51,7 +52,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions:** nenhuma. **Task:** C1.9 (UCs com mais de uma turma, TP + PL: hoje o bot só inscreve numa turma por UC), antes do C1.1 (D13). Antes, C0.3 (testes de contrato contra as fixtures) é a candidata natural, mas é decisão do dono. C0.6 (anonimizador automático) quando houver nova captura para testar.
+**Open decisions:** nenhuma. **Task:** C1.9 fatia 2: gravação parcial (gravar o que houver, UC «parcial») e reconciliação com a coluna «Turmas» antes de gravar o tipo em falta; depois C1.1 (máquina de estados por UC: uma UC «incerta» nunca regrava sem reconciliar). Notado fora da tarefa: (1) a lógica de conflitos de horário está repetida em `executarInscricao` e `executarInscricaoPorPerfis`; (2) depois de uma gravação sem confirmação o ciclo ainda pode gravar outra vez até 3 vezes (regra 4; o C1.1 resolve); (3) `config.example.json` ainda não mostra `perfis`.
 
 ## Gates
 

@@ -7,7 +7,7 @@ const { carregarEstado, guardarResultado, resultadoConcluido } = require('./esta
 const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
-const { lerConfig } = require('./config');
+const { lerConfig, perfisDaUC } = require('./config');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
@@ -209,6 +209,7 @@ const GRAVACOES_SEM_CONFIRMACAO = new Map();
  * de prioridade, tentando selecionar + gravar cada uma até uma resultar.
  */
 async function executarInscricao(page, uc, log, config = {}) {
+    if (uc.perfis) return executarInscricaoPorPerfis(page, uc, log, config);
     log(`  [${uc.nome}] Coluna "Inscrever" detetada! A tentar inscrever...`);
     if ((GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
         return { uc: uc.nome, turma: null, sucesso: false, desistir: true, motivo: `gravei ${MAX_GRAVACOES_SEM_CONFIRMACAO} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
@@ -284,6 +285,74 @@ async function executarInscricao(page, uc, log, config = {}) {
     }
 
     return { uc: uc.nome, turma: null, sucesso: false, motivo: 'todas as opções esgotaram/falharam' };
+}
+
+/**
+ * C1.9: UC com `perfis` (uma turma por tipo, por exemplo TP + PL). A página
+ * real tem um só formulário e um só «Gravar» e deixa marcar uma turma por
+ * tipo, por isso marcamos uma de cada tipo e gravamos UMA vez. Se algum tipo
+ * não tiver nenhuma turma disponível, não gravamos nada (gravação parcial e
+ * reconciliação ficam para a fatia 2 do C1.9). O sucesso exige TODAS as turmas
+ * escolhidas na coluna «Turmas» da lista.
+ */
+async function executarInscricaoPorPerfis(page, uc, log, config = {}) {
+    log(`  [${uc.nome}] Coluna "Inscrever" detetada! A escolher uma turma por tipo...`);
+    if ((GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, motivo: `gravei ${MAX_GRAVACOES_SEM_CONFIRMACAO} vezes sem conseguir confirmar — verifica à mão no InforEstudante` };
+    }
+    await guardarScreenshot(page, `${uc.nome}-antes`);
+
+    const comportamentoConflitos = config.conflitosReserva || 'avisar';
+    const escolhidas = [];
+    for (const { perfil, opcoes } of perfisDaUC(uc)) {
+        let escolhida = null;
+        for (const [indiceOpcao, codigoTurma] of opcoes.entries()) {
+            log(`  [${uc.nome}] A tentar a turma ${codigoTurma} (${perfil})...`);
+            if (indiceOpcao > 0 && comportamentoConflitos !== 'ignorar') {
+                try {
+                    const avaliacao = avaliarOpcaoReserva(await obterEventos(page), uc.nome, codigoTurma, indiceOpcao, comportamentoConflitos);
+                    if (avaliacao.conflitos.length > 0) {
+                        const resumo = avaliacao.conflitos.map(c => `${c.dia} ${c.horaA} com ${c.nomeB} (${c.horaB})`).join('; ');
+                        if (avaliacao.saltar) { log(`  [${uc.nome}] A saltar ${codigoTurma}: conflito de horário — ${resumo}.`); continue; }
+                        log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
+                    }
+                } catch (err) {
+                    if (comportamentoConflitos === 'saltar') { log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: ${err.message}.`); continue; }
+                    log(`  [${uc.nome}] AVISO: não consegui verificar conflitos de ${codigoTurma}: ${err.message}; vou tentar a opção.`);
+                }
+            }
+            if (await selecionarTurma(page, codigoTurma, log)) { escolhida = codigoTurma; break; }
+            log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção do tipo ${perfil}.`);
+        }
+        if (!escolhida) {
+            return { uc: uc.nome, turma: null, sucesso: false, motivo: `nenhuma turma do tipo ${perfil} disponível (${opcoes.join(', ')}); não gravei nada` };
+        }
+        escolhidas.push(escolhida);
+    }
+
+    const cliqueGravar = await clicarConfirmar(page, log);
+    await guardarScreenshot(page, `${uc.nome}-${escolhidas.join('+')}-depois`);
+    if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, motivo: 'não consegui clicar em "Gravar"' };
+
+    const erroServidor = await capturarErroDaPagina(page);
+    if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
+        log(`  Resposta do servidor após "Gravar" (${erroServidor.categoria}): ${erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`}`);
+    }
+    const turma = escolhidas.join(' e ');
+    if (DRY_RUN) return { uc: uc.nome, turma, turmas: escolhidas, sucesso: true, simulado: true };
+
+    let tudoConfirmado = true;
+    for (const codigo of escolhidas) {
+        if (!(await confirmarSucesso(page, uc, codigo, log))) tudoConfirmado = false;
+    }
+    if (tudoConfirmado) {
+        GRAVACOES_SEM_CONFIRMACAO.delete(uc.nome);
+        return { uc: uc.nome, turma, turmas: escolhidas, sucesso: true };
+    }
+    const gravacoes = (GRAVACOES_SEM_CONFIRMACAO.get(uc.nome) || 0) + 1;
+    GRAVACOES_SEM_CONFIRMACAO.set(uc.nome, gravacoes);
+    const motivo = `gravei ${turma} mas não consegui confirmar todas as turmas na lista — verifica à mão no InforEstudante`;
+    return { uc: uc.nome, turma: null, sucesso: false, desistir: gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO, motivo };
 }
 
 async function recuperarSessaoSeNecessario(page, credenciais, log) {
@@ -551,7 +620,7 @@ async function main() {
     notificarSemAguardar(config, resultados, log);
 }
 
-main().catch(async err => {
+if (require.main === module) main().catch(async err => {
     console.error('Erro fatal:', err);
     try {
         const config = carregarConfig();
@@ -559,3 +628,5 @@ main().catch(async err => {
     } catch (_) { /* não deixar a notificação de erro tornar-se ela própria um crash */ }
     process.exit(1);
 });
+
+module.exports = { executarInscricao };
