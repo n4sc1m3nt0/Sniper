@@ -21,24 +21,25 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.14 (round 14, C1.4: classificar recusas explícitas e tentar próxima opção sem perder o estado seguro)
+**Current version:** v2.0.15 (round 15, C1.5: go/no-go a T-60, T-10 e T-2 com push)
 
-**Fingerprint:** seq=15 · app=version.mjs ·
-app_sha256_12=3cf292bbcc07 (of everything below the app file's own
+**Fingerprint:** seq=16 · app=version.mjs ·
+app_sha256_12=a6453135a89e (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=27096f6bc9e4 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 15) · matches the
+changelog_sha256_12=7e1f6477137b (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 16) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 14):** C1.4: recusa explícita de vaga volta a UC para `pendente` e tenta a próxima opção simples na mesma ronda; redirecionamento a login e conflito interrompem a UC com classificação. Uma recusa numa gravação de vários perfis não escolhe às cegas qual turma alterar. Erros 5xx ou respostas sem confirmação continuam `incerta` para reconciliação. 115 testes passam em Node 26 (macOS); as falhas e o teste de mutação foram apenas no mock/páginas falsas. Não acessei o site real nem gravei. Gate G-4 continua aberto. Ronda 13 e anteriores continuam abaixo.
+**Last updated (round 15):** C1.5: o agendador executa três controlos sequenciais antes da inscrição. Cada ponto corre `preflight --login`, `verificar` e `deriva`, e envia push verde/vermelho; qualquer falha, push em falta ou T-2 terminado depois da hora-alvo bloqueia `inscrever.js`. `deriva` compara o estado visível de cada UC com a classificação da fixture anonimizada correspondente (não compara todo o HTML). 120 testes passam em Node 26 (macOS); uma mutação que ignorava falhas fez dois testes ficar vermelhos. Não acessei o site real nem gravei. Gate G-4 continua aberto.
 
 ## Snapshot
 
 - Done: round 14: C1.4 (vaga recusada tenta próxima opção; sessão e conflito interrompem; erros ambíguos continuam incertos).
+- Done: round 15: C1.5 (go/no-go sequencial T-60/T-10/T-2, preflight + horários + deriva, push semáforo; falhas bloqueiam inscrição).
 - Done: round 13: C1.3 (HTML, screenshot, estado HTTP, URL final e mensagens por gravação; somente fora de DRY_RUN).
 - Done: round 12: C1.2 (reconciliação antes da primeira gravação; turmas alvo já inscritas confirmadas sem gravar; falha fechada se a lista não puder ser lida ou mostrar turmas fora das opções).
 - Done: round 11: arrumação das notas da ronda 10 (`saltarPorConflito`, `perfis` no config.example.json, `test/sequencial.test.js`); D20 a D22 confirmadas.
@@ -47,12 +48,11 @@ instructions item 11 above before doing anything else.
 - Done: round 8: C1.9 fatia 1 (`perfis`, uma gravação por UC, confirmação de todas as turmas, mock com `grava-so-uma`; `test/perfis.test.js`).
 - Done: round 7 (docs): as 5 UCs «desconhecido» confirmadas pelo dono como 2.º semestre; README das fixtures atualizado.
 - Done: round 6: C0.2 fatia c (21 fixtures reais em `test/fixtures/real/`, README, teste-guarda); as 5 UCs «desconhecido» explicadas no README das fixtures.
-- Done: round 5 (docs): D13 e D14 registadas; princípio 7 e C3.8 (interface interativa, depois do núcleo) no ROADMAP.
-- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`
+- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`
 
 ## Next up
 
-**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C1.5, go/no-go automático a T-60, T-10 e T-2 minutos com preflight, `verificar`, deriva e push em semáforo. Notado fora da tarefa: a evidência de uma gravação real com duas turmas continua pendente do dono (gate G-4); não acessei o site real nem gravei.
+**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C1.6, proteger o host no dia D (`caffeinate`, corrente, rede, disco, suspensão e watchdog/launchd). Notado fora da tarefa: a evidência de uma gravação real com duas turmas continua pendente do dono (gate G-4); não acessei o site real nem gravei. A deriva da ronda 15 só compara a classificação visível (aberta/desconhecida) com a fixture; uma comparação mais profunda da estrutura continua por fazer.
 
 ## Gates
 

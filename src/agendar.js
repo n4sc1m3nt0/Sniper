@@ -14,6 +14,7 @@ const { spawn } = require('node:child_process');
 const { lerConfig } = require('./config');
 const { adquirirLock } = require('./lock');
 const { sincronizarRelogioServidor } = require('./relogio');
+const { executarPontosDeControlo, verificarComPush } = require('./pontosControlo');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -133,6 +134,17 @@ async function main() {
         const warmupMinutos = Number(config.warmupMinutos || 0);
         const instanteWarmup = new Date(alvo.getTime() - warmupMinutos * 60_000);
         log(`Aquecimento ${warmupMinutos > 0 ? `${warmupMinutos} minutos antes` : 'desativado'}.`);
+
+        const semaforo = await executarPontosDeControlo({
+            alvo: alvo.getTime(), offsetServidorMs,
+            esperarAte: async instante => esperarAte(new Date(instante), offsetServidorMs),
+            verificar: ponto => verificarComPush(ponto, { config }),
+            notificar: async () => true
+        });
+        if (!semaforo.ok) {
+            log(`NO-GO em ${semaforo.ponto}: ${semaforo.motivo}. Inscrição não iniciada.`);
+            return;
+        }
 
         await esperarAte(instanteWarmup, offsetServidorMs);
 

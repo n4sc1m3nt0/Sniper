@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-24T15:28:26.160Z",
- "seal": "53ede69a62678424485febe4ac6fc780b737416d928f9e86f88c0fa2d4ca516a",
+ "created": "2026-11-24T15:43:49.032Z",
+ "seal": "81cbc711a6151a61d549bc1e7e02dc01e41d93020fb7566cf8cd810c226909f5",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 16989,
-   "sha256": "769c6f399dab992fa019ef68124770759e995deadb1061a6550636d76e49afd0"
+   "size": 17898,
+   "sha256": "ddfda9da9b9a48a48e67e244b1c306f0bc9c496b0ea709c9a91531fabdb6c976"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 4275,
-   "sha256": "92547330fa270b9e52cb1f79a0c09a9e8cae77266c3fe1644f1ec277645b1452"
+   "size": 4538,
+   "sha256": "10e7a010f059874a8028f27667ca54cbfec7d3cca41717f7502dd4be6f79ad78"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-15.md",
-   "size": 6625,
-   "sha256": "65060876d05ad388c3697b4dc046f3b6d196df7034b6377ff14a6cff7ce1e0eb"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-16.md",
+   "size": 6791,
+   "sha256": "5557e26e52714a08e74c96646daea047a1aecde03a6b18312160870f5a714708"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 16554,
-   "sha256": "72a5fef1cf27c0fd91ec3cd62b492cca3cdef1276fdffa5ea60a2d5bac086f4c"
+   "size": 16705,
+   "sha256": "24578593de8cc0ea517962a7fc64b2ebc1f73e6d7e753efa41565ef55524c738"
   },
   {
    "path": "chicla.policy.json",
@@ -94,6 +94,11 @@
    "sha256": "c8f21dce4430434b7d19cfc51f0acb24f88e4894d2704ba58cb44516a129b395"
   },
   {
+   "path": "docs/archive/status/status-archive-done-5-5.md",
+   "size": 402,
+   "sha256": "e29cddba674073ad25bfff1149ab03c08d82e62f9b53fc64c259c0ad8a22ac14"
+  },
+  {
    "path": "mock/servidor.js",
    "size": 22549,
    "sha256": "8c720e5d3cca8bfdfcc9e360b3daf6f0783d85a73b2e2af4b29491d5b531f4b5"
@@ -109,19 +114,24 @@
    "sha256": "dd4454c16d072204cc42157e59c0dc2def92f5d10e1c66c772c1baa262d44a6a"
   },
   {
+   "path": "outputs/inforestudante-bot-round14-2026-11-24.zip",
+   "size": 1337137,
+   "sha256": "d44e3d3d562842b2d3ac1d87da9a77572b6e7bff2823dcb384a9056cdf667c4a"
+  },
+  {
    "path": "package-lock.json",
    "size": 2158,
    "sha256": "a7def637785775a6731301b3e75cd5546293b7cfdfe46f15335b893b412fee01"
   },
   {
    "path": "package.json",
-   "size": 1309,
-   "sha256": "5d6e92ffc1ca3baa85158abae91ec483047cdd4bb1baa6a986749b27aa6f3005"
+   "size": 1345,
+   "sha256": "7874f13beca8d8b51aa6648f5670641e090cf5c5699afd563d4ab2daa5a3ba4f"
   },
   {
    "path": "src/agendar.js",
-   "size": 7492,
-   "sha256": "badfa7f3b40cda4c8fd99c630ad7d43f77824acee2664b44595f4ab0a0979af7"
+   "size": 8053,
+   "sha256": "56b753b29c1f903e5c89ba8fe8205f8e224e990d5cf13e4d152ceed51c47a061"
   },
   {
    "path": "src/anonimizar.js",
@@ -137,6 +147,11 @@
    "path": "src/config.js",
    "size": 6976,
    "sha256": "cca5ff1a39d3dcea259a6d620acfb6b409827525b9f521558ed84a68ac5e3d5d"
+  },
+  {
+   "path": "src/deriva.js",
+   "size": 2942,
+   "sha256": "89ab84ad3dd509110611e071ea7d11889bfee837ea6b65157a7a4fe9b8648df5"
   },
   {
    "path": "src/diagnostico.js",
@@ -229,6 +244,11 @@
    "sha256": "aef3d865b0e162300b6e0f23e34778f260260946edd2b809d737dbc9d0a12994"
   },
   {
+   "path": "src/pontosControlo.js",
+   "size": 2385,
+   "sha256": "d9e3ac3877eb63139215652217179674c1b7c7faf77a451a579a9bebfea46375"
+  },
+  {
    "path": "src/preflight.js",
    "size": 6042,
    "sha256": "c4cada566028ecb609fa92878a1deb59f33de3a782f8eb208e882e4ec45a5b9c"
@@ -299,6 +319,11 @@
    "sha256": "818563f74624d980970949bb359fd65df05c88b7d456f1cf3daac75d3493ec79"
   },
   {
+   "path": "test/checkpoints.test.js",
+   "size": 2406,
+   "sha256": "d4cafc76dc560e7987818987de676e3bc8f372d57b50b05afeeef691ebb44b2f"
+  },
+  {
    "path": "test/cli-tools.test.js",
    "size": 5560,
    "sha256": "e4a1bd532d5718cef2329236a0be25152a50f7c7b122bd95d212429f2950fb7f"
@@ -322,6 +347,11 @@
    "path": "test/conflitos-reserva.test.js",
    "size": 3499,
    "sha256": "38bd45186abb0da45d57759fc8267b9956ac847e30019c76f31a65f92e58ccc9"
+  },
+  {
+   "path": "test/deriva.test.js",
+   "size": 462,
+   "sha256": "d80839b7f297349222d85d4314de79ea08017227a5eb84afb455be1747ff28e9"
   },
   {
    "path": "test/estados.test.js",
@@ -486,7 +516,7 @@
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "a0dfa56f9a2fe7acaa5091e33c6dad94b9b9e08b04ac8b564336a83c82469a9c"
+   "sha256": "6ad898d4c081eb7b8859488af1a695393b04698e915f63dce5f92bd1af6a14ce"
   }
  ]
 }

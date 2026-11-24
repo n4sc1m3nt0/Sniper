@@ -1,5 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=15 file=INFORESTUDANTE_BOT_PROJECT_STATUS-15.md app_sha256_12=3cf292bbcc07 changelog_sha256_12=27096f6bc9e4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=16 file=INFORESTUDANTE_BOT_PROJECT_STATUS-16.md app_sha256_12=a6453135a89e changelog_sha256_12=7e1f6477137b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 15 — C1.5: go/no-go automático antes da inscrição (v2.0.15)
+
+- Novo `src/pontosControlo.js`: coordena verificações em série a T-60, T-10 e T-2; corre `preflight --login`, `verificar` e `deriva`, envia push verde/vermelho por ponto e falha fechado se uma verificação ou notificação falhar.
+- Novo `src/deriva.js` e `npm run deriva`: compara a classificação visível da UC com a fixture real anonimizada correspondente. A comparação é limitada à classificação de estado e não inspeciona todo o HTML.
+- `src/agendar.js`: só inicia `inscrever.js` depois dos três pontos verdes; se T-2 falhar ou acabar depois da hora-alvo, não inicia a inscrição.
+- `test/checkpoints.test.js` e `test/deriva.test.js`: 5 testes novos. A mutação que ignorava falhas fez 2 testes falhar. `npm test`: 120 testes passam em Node 26 (macOS). Não corri verificações contra o site real nem gravei.
 
 ## Round 14 — C1.4: classificação e resposta a recusas do servidor (v2.0.14)
 
