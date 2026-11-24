@@ -24,6 +24,7 @@ function etapas(pasta = RAIZ) {
     return [
         { nome: 'Testes unitários e de integração', comando: node, args: ['--test'] },
         { nome: 'Mock end-to-end', comando: node, args: ['--test', 'test/perfis.test.js', 'test/capturar.test.js', 'test/mock-replay.test.js'] },
+        { nome: 'Tipos JSDoc', comando: node, args: ['node_modules/typescript/bin/tsc', '--noEmit'] },
         { nome: 'Consistência da ronda Chicla', comando: bin, args: ['bump-round', '--verify'] },
         { nome: 'Manifesto Chicla', comando: bin, args: ['check-manifest'] },
         ...ficheirosDeCodigo(pasta).map(arquivo => ({ nome: `Sintaxe: ${path.relative(pasta, arquivo)}`, comando: node, args: ['--check', arquivo] }))

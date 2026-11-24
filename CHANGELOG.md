@@ -1,5 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=22 file=INFORESTUDANTE_BOT_PROJECT_STATUS-22.md app_sha256_12=d7c2f7379009 changelog_sha256_12=f4ffd80105e4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=23 file=INFORESTUDANTE_BOT_PROJECT_STATUS-23.md app_sha256_12=3fc1f96f8ecb changelog_sha256_12=c6d8b388da97 (bump-round.mjs: app hash CHANGED, changelog hash recomputed; C2.5: fatia inicial JSDoc em três módulos; tipagem global continua em curso) -->
 # Changelog
+
+## Round 23 — C2.5: JSDoc e verificação inicial de tipos (v2.0.23)
+
+- Adicionados TypeScript e `@types/node` como dependências de desenvolvimento, com autorização explícita do dono; o projeto continua em JavaScript e usa JSDoc.
+- `npm run typecheck` verifica o parser de horários, otimizador e máquina de estados; `npm run check` passa a incluir esta etapa.
+- A verificação do restante de `src/` encontrou erros de tipagem em vários módulos e fica pendente para fatias seguintes. Não os suprimi.
+- Suite completa: 153 testes passaram com Chromium local. O check de tipos selecionado passou; não acessei o site real nem submeti formulários.
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now.
 

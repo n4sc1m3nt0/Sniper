@@ -1,6 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { executar, ficheirosDeCodigo } = require('../scripts/check');
+const { etapas } = require('../scripts/check');
+
+test('check inclui a verificação JSDoc/TypeScript', () => {
+    const etapa = etapas().find(e => e.nome === 'Tipos JSDoc');
+    assert.deepEqual(etapa, { nome: 'Tipos JSDoc', comando: process.execPath, args: ['node_modules/typescript/bin/tsc', '--noEmit'] });
+});
 
 test('check executa as etapas pela ordem definida e pára na primeira falha', () => {
     const chamadas = [];

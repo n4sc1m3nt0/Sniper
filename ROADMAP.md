@@ -55,7 +55,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C2.2** ✅ Concluído na ronda 20: `npm run check` executa testes, mock end-to-end, verificações Chicla e validação de sintaxe em sequência, parando na primeira falha.
 - **C2.3** ✅ Concluído na ronda 21: `npm run deriva` compara classificação e estrutura das tabelas com fixtures anonimizadas, sem gravar dados; correr diariamente na semana antes do dia.
 - **C2.4** ✅ Concluído na ronda 22: fuzz determinístico e propriedades para `regexTextoIsolado`, `interpretarEvento` e `turmasNaLista`; corrigidos campos malformados e compatibilidade da regex com Playwright.
-- **C2.5** Tipos: JSDoc com `tsc --checkJs` (ver D2). M.
+- **C2.5** Tipos: JSDoc com `tsc --checkJs` (ver D2). M. **Fatia inicial na ronda 23**: verificação ativa no parser de horários, otimizador e máquina de estados; cobertura do restante `src/` continua pendente porque revelou erros em vários módulos.
 
 **Go/no-go do dia D** (tudo verde): `preflight --login` sem falhas; `verificar` sem sobreposições nas 1.ªs opções; `deriva` sem diferenças; testes e mock end-to-end a passar; host ligado à corrente, sem suspensão, rede estável; alertas testados (push recebido no telemóvel). Gate G-5.
 

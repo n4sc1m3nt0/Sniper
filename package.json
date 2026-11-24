@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "check": "node scripts/check.js",
+    "typecheck": "tsc --noEmit",
     "preflight": "node src/preflight.js",
     "otimizar": "node src/otimizar.js",
     "estado": "node src/estado-cli.js",
@@ -42,6 +43,8 @@
   ],
   "private": true,
   "devDependencies": {
-    "chicla": "^0.4.0"
+    "@types/node": "^26.6.6",
+    "chicla": "^0.4.0",
+    "typescript": "^7.0.2"
   }
 }

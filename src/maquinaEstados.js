@@ -44,6 +44,7 @@ function podeGravar(registo) {
  * for permitida. Só `gravacoesSemConfirmacao` passa de um registo para o seguinte;
  * o resto vem de `dados`.
  */
+/** @param {Record<string, any>|null|undefined} registo @param {string} para @param {Record<string, any>} [dados] */
 function transitar(registo, para, dados = {}) {
     if (!FASES.includes(para)) throw new Error(`Fase desconhecida: «${para}».`);
     const de = faseDe(registo);
@@ -62,6 +63,7 @@ function transitar(registo, para, dados = {}) {
     const nome = dados.uc || registo?.uc;
     if (typeof nome !== 'string' || !nome.trim()) throw new Error('Falta o nome da UC.');
     const { reconciliada, respostaRejeitada, ...resto } = dados; // provas da transição não ficam no registo
+    /** @type {Record<string, any>} */
     const novo = { ...resto, uc: nome, fase: para, sucesso: para === 'confirmada' };
     const contador = resto.gravacoesSemConfirmacao ?? registo?.gravacoesSemConfirmacao;
     if (contador !== undefined) novo.gravacoesSemConfirmacao = contador;
