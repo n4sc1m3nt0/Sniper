@@ -27,17 +27,19 @@ function tipoTurma(codigo) {
 
 /** Converte um evento do feed num objeto simples. */
 function interpretarEvento(e) {
-    const turma = (/Turma:\s*<\/b>\s*([^<\s]+)/i.exec(e.text || '') || [])[1] || null;
+    e = e && typeof e === 'object' ? e : {};
+    const texto = valor => typeof valor === 'string' ? valor : '';
+    const turma = (/Turma:\s*<\/b>\s*([^<\s]+)/i.exec(texto(e.text)) || [])[1] || null;
     return {
-        id: String(e.id),
+        id: String(e.id ?? ''),
         turma,
-        uc: normalizar((e.description || '').replace(/\s*\(\d+\)\s*$/, '')),
-        titulo: e.title || '',
-        inicioStr: e.start,
-        fimStr: e.end,
-        inicio: minutos(e.start),
-        fim: minutos(e.end),
-        inscrita: /classeHorario2/.test(e.className || '')
+        uc: normalizar(texto(e.description).replace(/\s*\(\d+\)\s*$/, '')),
+        titulo: texto(e.title),
+        inicioStr: texto(e.start),
+        fimStr: texto(e.end),
+        inicio: minutos(texto(e.start)),
+        fim: minutos(texto(e.end)),
+        inscrita: /classeHorario2/.test(texto(e.className))
     };
 }
 

@@ -21,20 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.21 (round 21, C2.3: comparação estrutural com fixtures)
+**Current version:** v2.0.22 (round 22, C2.4: fuzz determinístico dos parsers)
 
-**Fingerprint:** seq=21 · app=version.mjs ·
-app_sha256_12=785af705d851 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=22 · app=version.mjs ·
+app_sha256_12=d7c2f7379009 (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=9619e89961b5 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 21) · matches the
+changelog_sha256_12=f4ffd80105e4 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 22) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 21):** C2.3: `npm run deriva` agora compara classificação e estrutura das tabelas com as fixtures anonimizadas; testes locais provam deteção de coluna nova e tolerância a espaços. A mutação que desativou a comparação fez o teste falhar. Não executei `deriva` na conta real nem submeti formulários. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
+**Last updated (round 22):** C2.4: fuzz determinístico com 500 tokens, 300 eventos malformados e 40 consultas de turma; corrigidas duas falhas encontradas nos parsers. Testes de fuzz e contratos de fixture passaram; uma mutação da regex fez o teste falhar. Chicla exclui `outputs/` das entregas e o Git ignora a pasta. Não acessei o site nem submeti formulários. Nenhuma decisão aberta; gates G-3, G-4, G-5 e G-6 continuam a cargo do dono.
 
 ## Snapshot
 
@@ -42,17 +42,17 @@ instructions item 11 above before doing anything else.
 - Done: round 15: C1.5 (go/no-go sequencial T-60/T-10/T-2, preflight + horários + deriva, push semáforo; falhas bloqueiam inscrição).
 - Done: round 16: C1.6 (host macOS: corrente, rede, disco, caffeinate, salto de relógio e modelo LaunchAgent watchdog).
 - Done: round 17: C1.7 (heartbeat periódico com monitor externo de silêncio; falha reportada e monitor pausado no sucesso).
+- Done: round 22: C2.4 (fuzz determinístico nos três parsers; corrigidos inputs inválidos e matching no Playwright).
 - Done: round 21: C2.3 (comparação estrutural da página com fixtures, em modo só de leitura).
 - Done: round 20: C2.2 (`npm run check` para testes, mock e verificações estáticas).
 - Done: round 19: C2.1 (replay isolado de fixtures anonimizadas e cenários adicionais do mock).
 - Done: round 18: C1.8 (latência de abertura ao primeiro POST por UC, limite de 2 pedidos/s por omissão).
 - Done: round 13: C1.3 (HTML, screenshot, estado HTTP, URL final e mensagens por gravação; somente fora de DRY_RUN).
-- Done: round 12: C1.2 (reconciliação antes da primeira gravação; turmas alvo já inscritas confirmadas sem gravar; falha fechada se a lista não puder ser lida ou mostrar turmas fora das opções).
-- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`, `docs/archive/status/status-archive-done-10-10.md`, `docs/archive/status/status-archive-done-11-11.md`
+- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`, `docs/archive/status/status-archive-done-10-10.md`, `docs/archive/status/status-archive-done-11-11.md`, `docs/archive/status/status-archive-done-12-12.md`
 
 ## Next up
 
-**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C2.4, fuzz determinístico e propriedades de `regexTextoIsolado`, `interpretarEvento` e `turmasNaLista`. Notado fora da tarefa: evidência de gravação real com duas turmas (G-4), configuração Healthchecks.io + ntfy (G-6) e ensaio do LaunchAgent continuam pendentes do dono.
+**Open decisions:** nenhuma (D20 a D22 confirmadas pelo dono na ronda 11). **Task:** C2.5, adicionar JSDoc e `tsc --checkJs` conforme D2, sem dependência nova até confirmar o estado do toolchain existente. Notado fora da tarefa: evidência de gravação real com duas turmas (G-4), configuração Healthchecks.io + ntfy (G-6) e ensaio do LaunchAgent continuam pendentes do dono.
 
 ## Gates
 

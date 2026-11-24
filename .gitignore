@@ -18,3 +18,4 @@ otimizacao-*.json
 diagnostico-*.zip
 .DS_Store
 .idea/
+/outputs/

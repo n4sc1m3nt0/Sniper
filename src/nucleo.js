@@ -221,11 +221,12 @@ async function entrarNaPaginaDaUC(page, uc, log = () => {}) {
  * docs/NOTAS-DE-DESENVOLVIMENTO.md. Devolve null se não conseguir ler.
  */
 async function turmasNaLista(page, uc) {
-    const folhas = page.locator('tr', { hasText: regexTextoIsolado(uc.nome) })
-        .filter({ hasNot: page.locator('tr') });
+    const regexNome = regexTextoIsolado(uc.nome);
+    const folhas = page.locator('tr').filter({ hasNot: page.locator('tr') });
     const total = await folhas.count();
     for (let i = 0; i < total; i++) {
         const linha = folhas.nth(i);
+        if (!regexNome.test(await linha.innerText().catch(() => ''))) continue;
         if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() !== 1) continue;
 
         const celulas = (await linha.locator('td').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
