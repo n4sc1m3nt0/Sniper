@@ -3,7 +3,11 @@ function ehPedidoDeGravacao(metodo, url) {
     try { return /(?:gravar|inscrever)\.do$/i.test(new URL(url).pathname); } catch (_) { return false; }
 }
 
-function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(process.hrtime.bigint()) / 1e6, log = () => {} } = {}) {
+/**
+ * @param {import('playwright').Page} page
+ * @param {{ agora?: () => number, monotono?: () => number, log?: (mensagem: string) => void }} [opcoes]
+ */
+function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(process.hrtime.bigint()) / 1e6, log = (_mensagem) => {} } = {}) {
     const aberturaPorUC = new Map();
     const metricas = [];
     let ucAtual = null;

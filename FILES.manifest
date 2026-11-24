@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	d8472d58	14810
+CHANGELOG.md	0882841c	15670
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	2d7c3f5b	19019
-INFORESTUDANTE_BOT_PROJECT_STATUS-26.md	cd3be3a9	9781
+FILES.baseline.json	309102b9	19298
+INFORESTUDANTE_BOT_PROJECT_STATUS-27.md	17f5596f	10156
 README.md	7440122b	18247
-ROADMAP.md	27598cfc	19336
+ROADMAP.md	4b851ea5	19410
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -20,6 +20,7 @@ docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
+docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
@@ -48,10 +49,10 @@ src/evidencia.js	c6f1af64	3648
 src/exportarPagina.js	ecff77c1	3296
 src/heartbeat.js	da47ef11	3240
 src/horarios.js	c81df0d5	6179
-src/hostGuard.js	5d707351	2567
+src/hostGuard.js	21924578	2715
 src/inscrever.js	e9de8ab2	50663
-src/latencia.js	add90a5a	1390
-src/limitePedidos.js	f21c0801	1913
+src/latencia.js	9775ec0d	1555
+src/limitePedidos.js	344f930f	1949
 src/limpar.js	ac2e1032	2487
 src/listarTurmas.js	f2849c1e	1636
 src/lock.js	f6d9cf7d	3199
@@ -125,5 +126,5 @@ test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	17b1bf1c	6597
 test/time-sync-warmup.test.js	e0c1feba	2051
-tsconfig.json	04deb516	330
-version.mjs	93113618	458
+tsconfig.json	91e2cb22	416
+version.mjs	ed5fcca8	460

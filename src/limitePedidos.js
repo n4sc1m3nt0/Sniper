@@ -6,6 +6,7 @@ function criarLimitadorPedidos({ maxPorSegundo = 2, agora = () => performance.no
     }
     const intervaloMs = 1000 / maxPorSegundo + 10;
     let ultimaPartida = -Infinity;
+    /** @type {Promise<unknown>} */
     let fila = Promise.resolve();
     function aguardar() {
         const turno = fila.then(async () => {
