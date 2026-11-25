@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=41 file=INFORESTUDANTE_BOT_PROJECT_STATUS-41.md app_sha256_12=4f39c8f34615 changelog_sha256_12=f36da09d5eef (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=42 file=INFORESTUDANTE_BOT_PROJECT_STATUS-42.md app_sha256_12=036befb153ea changelog_sha256_12=ad325e6eee04 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`
+
+## Round 42 — C2.5: `strictNullChecks`, fase 4b: `src/` a 0 (v2.0.42)
+
+- `strictNullChecks` continua desligada no `tsconfig.json` (global; só liga a 0 erros). Medidos 64 → 41 restantes, todos em `mock/` (9) e `test/` (32); **`src/` está a 0 com a flag**.
+- `src/inscrever.js` fecha: `browser` tipado `Browser | null`; `metricasPedidos`, `medidorLatencia` e `limitePedidos` tipados `any` (são preenchidos mais tarde, dentro do `try`); `fecharBrowserPromise` `Promise<void> | null`; JSDoc em `processarTodasSequencialmente` (`sinalAbort` é `AbortSignal | null`, como o default). Só comentários JSDoc: nenhuma linha de lógica, nada do caminho de gravação mudou.
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real, nada gravado; não li ficheiros secretos. Prova de vermelho: a medição com a flag antes das alterações (erros de tipo).
+- Próximo: fase 5: `mock/servidor.js` (9) e os `test/` (32 em 7 ficheiros); depois liga-se a flag no `tsconfig.json`.
 
 ## Round 41 — C2.5: `strictNullChecks`, fase 4a: `inscrever.js` até à linha 600 (v2.0.41)
 
@@ -66,10 +73,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - `test/heartbeat.test.js`, `test/agendar.test.js` e `test/evidencia.test.js` entram no `include` do `tsconfig.json`. Eram 29 erros, todos de dublês de teste (fetch, timers, `EventEmitter` como `page` ou como processo filho) passados onde se esperam os tipos reais. Corrigido com conversão JSDoc para `any` no ponto onde o dublê é criado (um auxiliar `criar` em `heartbeat.test.js`, `new EventEmitter()` e o `terminal` nos outros); nenhuma asserção mudou.
 - Visto falhar antes (29 erros); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 - Faltam 9 ficheiros em `test/` (21 erros): `time-sync-warmup` 4, `cli-tools` 4, `sequencial` 3, `anonimizar` 3, `primeira-leitura` 2, `page-state` 2, `latencia` 1, `config-shutdown` 1, `check-runner` 1.
-
-## Round 32 — C2.5 (D29): `mock/` e `scripts/` no tsc (v2.0.32)
-
-- O dono aceitou a D29. Primeiro passo: o `include` do `tsconfig.json` passa a `src/**/*.js`, `mock/**/*.js` e `scripts/**/*.js`. Só havia 1 erro, em `mock/servidor.js` (`address().port` sem a conversão JSDoc para `AddressInfo`); corrigido sem mudar comportamento. Visto falhar antes (1 erro); agora 0. 180 testes passam em Node 22.
-- Medido, não feito: `test/` tem 50 erros em 12 ficheiros (`heartbeat` 10, `agendar` 10, `evidencia` 9, `time-sync-warmup` 4, `cli-tools` 4, resto 1 a 3) e `strict: true` em `src/` dá cerca de 500 erros. Por isso a D29 fica em duas fases: `test/` (3 a 4 rondas) e só depois `strict`, ficheiro a ficheiro.
-- Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 

@@ -657,6 +657,15 @@ function configurarTimeoutDaPagina(page, restanteMs) {
  * mesma sessão). As que já tiveram sucesso saem da lista de pendentes; as
  * outras ficam para a ronda seguinte, até a secção de inscrição abrir ou o
  * tempo limite global esgotar.
+ * @param {any} page
+ * @param {any[]} ucsIniciais
+ * @param {(mensagem: string) => void} log
+ * @param {number} timeoutEsperaMs
+ * @param {any} credenciais
+ * @param {any} [config]
+ * @param {any} [estadoExecucao]
+ * @param {AbortSignal | null} [sinalAbort]
+ * @param {any} [latencia]
  */
 async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null) {
     page.on('dialog', async dialog => {
@@ -832,10 +841,15 @@ async function main() {
     log(`Tempo máximo GLOBAL de espera (round-robin), caso haja atraso: ${(timeoutEsperaMs / 60000).toFixed(1)} minutos.`);
     const estadoExecucao = carregarEstado();
     const controller = new AbortController();
+    /** @type {import('playwright').Browser | null} */
     let browser = null;
+    /** @type {any} */
     let metricasPedidos = null;
+    /** @type {any} */
     let medidorLatencia = null;
+    /** @type {any} */
     let limitePedidos = null;
+    /** @type {Promise<void> | null} */
     let fecharBrowserPromise = null;
     const fecharBrowser = () => {
         if (!browser) return Promise.resolve();
