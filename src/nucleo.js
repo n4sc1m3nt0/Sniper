@@ -58,10 +58,19 @@ function regexTextoIsolado(texto) {
  * real + todas as <tr> que a envolvem (na execução de 10/09 eram 4 por
  * turma) e o bot abortava por "ambiguidade". Filtrar só as <tr> sem <tr>
  * lá dentro elimina os contentores, não importa quantos níveis haja.
+ *
+ * Notas de rodapé: na página real vêm em <sup> colada ao código (HTML
+ * `TP10<sup><b>1)</b></sup>`), e o texto da célula fica «TP101)». Lido como
+ * texto simples, o «TP1» + «01)» do TP10 passava por «TP1» e o bot via duas
+ * linhas para o TP1. Por isso a célula lê-se SEM os <sup> e tem de ser
+ * exatamente o código. O formato antigo «PL11)» (nota em texto, sem <sup>)
+ * só vale se a página não tiver nenhuma nota em <sup>.
  */
 async function linhasDaTurma(page, codigoTurma) {
+    const codigo = codigoTurma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const temNotasSup = (await page.locator('sup').count()) > 0;
     const regexExato = new RegExp(
-        '^\\s*' + codigoTurma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\d{1,2}\\))?\\s*$', 'i'
+        '^\\s*' + codigo + (temNotasSup ? '' : '(?:\\d{1,2}\\))?') + '\\s*$', 'i'
     );
     const folhas = page.locator('tr')
         .filter({ hasNot: page.locator('tr') })
@@ -70,7 +79,11 @@ async function linhasDaTurma(page, codigoTurma) {
     const resultado = [];
     for (let i = 0; i < total; i++) {
         const linha = folhas.nth(i);
-        const primeira = (await linha.locator('td, th').first().innerText().catch(() => '')).trim();
+        const primeira = (await linha.locator('td, th').first().evaluate(celula => {
+            const copia = /** @type {Element} */ (celula.cloneNode(true));
+            copia.querySelectorAll('sup').forEach(nota => nota.remove());
+            return copia.textContent || '';
+        }).catch(() => '')).trim();
         if (regexExato.test(primeira)) resultado.push(linha);
     }
     return resultado;

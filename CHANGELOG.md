@@ -1,7 +1,27 @@
-<!-- CHANGELOG_FINGERPRINT: seq=46 file=INFORESTUDANTE_BOT_PROJECT_STATUS-46.md app_sha256_12=b45d4f7b4720 changelog_sha256_12=b8c8f298b840 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=48 file=INFORESTUDANTE_BOT_PROJECT_STATUS-48.md app_sha256_12=7c747a0645db changelog_sha256_12=ec1c150f91d1 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`
+
+## Round 48 — `linhasDaTurma`: notas de rodapé em `<sup>` (v2.0.48)
+
+- **Bug (UC 03, «Introdução à Programação»):** o HTML real é `TP10<sup><b>1)</b></sup>`, o texto da célula fica «TP101)» e a regex `código + (\d{1,2}\))?` lia-o como «TP1» + nota «01)». O bot via duas linhas para o TP1 (a do TP1 e a do TP10) e abortava por ambiguidade. Na fixture real eram 2 linhas para o TP1.
+- **Correção em `src/nucleo.js` (`linhasDaTurma`):** a primeira célula lê-se sem os `<sup>` (cópia do nó, `sup` removidos, `textContent`) e tem de ser exatamente o código. O formato antigo «PL11)» (nota em texto, sem `<sup>`) só vale se a página não tiver nenhum `<sup>`.
+- **Teste primeiro:** `test/notas-rodape.test.js`, 5 testes (TP1, TP10 e TP2 com nota; turma sem nota ao lado de turmas com nota; fixture real da UC 03; formato antigo numa página sem `<sup>`; formato antigo recusado numa página com `<sup>`). 4 vistos falhar antes do código; o do formato antigo já passava e fica de guarda. 3 mutações apanhadas (não retirar os `<sup>`; aceitar sempre o formato antigo; nunca o aceitar).
+- **Decisões confirmadas pelo dono («podes já confirmar»):** D35 (o `shutdown` fica como está até depois do dia D) e D36 (`limpar` deixa de tocar nas evidências de gravação sem `--incluir-evidencias`; por implementar na ronda 49).
+- **Notado fora da tarefa:** `regexTextoIsolado` continua a tolerar «1-2 dígitos + `)`» a seguir ao código e é usada na coluna «Turmas» da lista (`src/inscrever.js`); sem fixture real da lista, não se sabe se lá também há `<sup>`.
+- 195 testes passam em Node 22 (190 + 5); `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
+
+## Round 47 — C0.5: auditoria dos 8 módulos e correções (v2.0.47)
+
+- Lidos por inteiro: `vigia` (+ `vigiaCore`), `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. `telemetria` e `ensaioCaos` (a parte do `DRY_RUN` e do mock) estão corretos: o ensaio força `DRY_RUN=true`, usa o mock local, outro `cwd` e `notificacao.ativa: false`.
+- **Corrigido, teste primeiro (7 vistos falhar, 5 mutações apanhadas):**
+  1. `vigia`, `capturar` e `listar` abriam uma 2.ª sessão na mesma conta se corressem com o agendador ativo (só o `agendar` tinha o lock). `src/lock.js` ganha `agendadorAtivo` (só lê) e `recusarSeAgendadorAtivo`; as três ferramentas recusam antes de abrir o browser. `preflight`, `verificar` e `deriva` não levam a guarda: o próprio agendador corre-os em T-60/T-10/T-2 enquanto tem o lock.
+  2. `relatorio`: `Math.min(...datas)` rebentava com cerca de 120 mil linhas de log ou mais; agora `reduce`.
+  3. `diagnostico`: a regex de emails era quadrática em texto longo sem arroba (300 mil caracteres paravam o processo); limites `{1,64}` e `{1,255}`. O `LEIA-ME.txt` do pacote passa a avisar que nomes e outros dados pessoais nas páginas HTML não são mascarados.
+- **Por decidir (D35, D36)** e **nota**: ver ROADMAP, C0.5, e o estado.
+- 190 testes passam em Node 22 (180 + 3 da ronda 46 + 7); `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
+- Passou de «cerca de três ficheiros» (cinco de código: `lock`, `vigia`, `capturar`, `listarTurmas`, `relatorio`, `diagnostico`): só mudanças de uma ou duas linhas por ferramenta, mais as duas funções novas do lock. Registado.
 
 ## Round 46 — D33: o push de T-60 diz o modo (v2.0.46)
 
@@ -69,11 +89,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - Fase 2: `src/otimizador.js`, `src/warmup.js` e `src/telemetria.js` ficam a 0 com a flag. Em `otimizador.js`: `@typedef Solucao`, `melhor` tipado `Solucao | null`, e os limites das janelas calculados uma vez em `inicioJanela`/`fimJanela` (a lógica é a mesma: os `=== null` já travavam antes da comparação). Em `warmup.js`: conversões JSDoc em `page.goto` e `recuperarSessao` (continua a falhar como antes se faltarem; o `catch` apanha). Em `telemetria.js`: `resposta` tipada `any`. Nenhuma asserção mudou.
 - 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos. Prova de vermelho: a medição com a flag antes das alterações (erros de tipo, não de teste).
 - Próximo: fase 3 (`relatorio.js`, `listarTurmas.js`, `testarFluxoSemelhante.js`, `capturar.js`, `anonimizar.js`, `agendar.js`), depois `inscrever.js` (41), `mock/` e `test/`.
-
-## Round 37 — C2.5: `strictNullChecks`, fase 1 (v2.0.37)
-
-- `strictNullChecks` ainda **não** está ligada no `tsconfig.json` (a flag é global; só liga quando chegar a 0). Medi de novo: 135 erros em 23 ficheiros (o 121 do estado da ronda 35 estava desatualizado); agora 123.
-- Fase 1: `src/heartbeat.js`, `src/evidencia.js` e `src/pontosControlo.js` ficam a 0 com a flag. Só anotações JSDoc (`@type` com `| null` em `timer`, `inFlight`, `antes`, `resposta`, `erroArranque`) e três conversões para `string` em `pingUrl`/`pauseUrl`/`apiKey`, que o `iniciar()` já valida antes de `terminar()` correr. Lógica e asserções intactas.
-- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos. Não vi estes erros «falhar» em teste (são erros de tipo): a prova de vermelho foi a medição com a flag antes das alterações.
-- Próximo: fase 2 (`otimizador.js` 8, `warmup.js` 2, `telemetria.js`/`relatorio.js`/`listarTurmas.js` 1 cada); depois `inscrever.js` (41) e `test/`.
 

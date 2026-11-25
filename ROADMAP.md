@@ -33,10 +33,10 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 
 - **C0.1** Validar no site real a leitura da coluna «Turmas» da lista (`npm run preflight -- --login`, só leitura). Gate G-1. Esforço S.
 - **C0.2** Fixtures reais: lista, página de UC aberta (com vagas, sem vagas, já inscrito) e fechada, e feed JSON, anonimizados, em `test/fixtures/real/`. Fatias: **a = `npm run capturar` (só leitura, feita na ronda 2)**, **b = `npm run anonimizar` (`capturas/` → `test/fixtures/real/`, feita na ronda 3)**, c = guardar e documentar (feita na ronda 6); as mensagens de erro do «Gravar» só se apanham numa gravação real (ver C1.3). Esforço M. Gate G-2.
-- **C0.3** Testes de contrato contra as fixtures (seletores, parsing do feed, leitura da lista); falham se o site mudar. Depende de C0.2. Esforço M.
+- **C0.3** Testes de contrato contra as fixtures (seletores, parsing do feed, leitura da lista); falham se o site mudar. Depende de C0.2. Esforço M. **Nota (ronda 48):** `linhasDaTurma` já tem um teste contra a fixture real da UC 03 (`test/notas-rodape.test.js`): a nota de rodapé vem em `<sup>` colada ao código («TP101)» para o TP10) e a célula lê-se sem os `<sup>`.
 - **C0.4** Higiene de segredos. `chicla.policy.json` e `make-delivery` / `verify-delivery` já cobrem o «empacotar sem segredos» (ronda 1); falta mudar a palavra-passe (G-3). Esforço S.
 - **C0.6** Anonimizador automático (pedido do dono a 2026-11-24, depois de o usar a sério). Hoje é preciso escrever à mão o nome, o número e um `--docente` por cada docente (37 numa só UC), e uma lista mal copiada (dois docentes colados num só) fez o anonimizador recusar. Objetivo: `npm run anonimizar -- <pasta>` sem mais nada. (1) Descobrir os docentes sozinho a partir das páginas reais: «Docente(s):» no feed (separados por « e »), a coluna «Docente / Horário» do HTML (separados por `<br>`) e os títulos dos tooltips. (2) Ler o nome e o número do aluno de um sítio que não seja a linha de comandos (`.env` ou o próprio cabeçalho das páginas capturadas), sem os imprimir. (3) A verificação final passa a comparar palavras inteiras («Alves» não deve disparar em «Gonçalves») e a dizer qual o docente que ficou (os docentes não são dados sensíveis; o nome do aluno continua a não ser impresso). (4) Continua a falhar fechado (D11). Faz-se com testes contra as fixtures reais já capturadas (G-2), anonimizadas. Esforço M. Depende de C0.2 fatia b.
-- **C0.5** Auditoria dos módulos ainda não revistos: `vigia`, `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. Esforço M.
+- **C0.5** ✅ Concluído na ronda 47: auditoria dos módulos `vigia`, `relatorio`, `diagnostico`, `limpar`, `telemetria`, `lock`, `shutdown`, `ensaioCaos`. Corrigido com teste (visto falhar antes): `vigia`, `capturar` e `listar` recusam correr com o agendador ativo (regra 5: uma sessão); `relatorio` aguenta logs enormes; `diagnostico` com regex de emails limitada e aviso de que nomes não são mascarados. D35 (shutdown, 2.º sinal) e D36 (`limpar` e as evidências de gravação) confirmadas na ronda 48 (ver Decisões); D36 por implementar. Por corrigir (nota): o `ensaioCaos` fica pendurado se o mock morrer antes de arrancar. Esforço M.
 
 ## M1 — Pronto para o dia D
 
@@ -120,6 +120,11 @@ Decisões da ronda 25 (revisão do trabalho das rondas 12 a 24), **confirmadas p
 Decisão pedida à parte, **confirmada pelo dono a 2026-11-24** (resposta: «confirmo a decisão em aberto»; sugestão do Claude seguida):
 
 - **D28** `DRY_RUN`: o bot simula por omissão e só grava a sério com `DRY_RUN=false` escrito (sem distinguir maiúsculas nem espaços); qualquer outro valor, ou a falta dele, simula e o arranque avisa no registo e no push. Feito na ronda 26 (`src/modo.js`). **Consequência para o dono:** no dia D tem de estar `DRY_RUN=false` no `.env` (ou no ambiente), senão o bot só simula; o registo do arranque diz «GRAVAÇÃO REAL» ou «SIMULAÇÃO».
+
+Decisões da ronda 47 (C0.5), **confirmadas pelo dono a 2026-11-25** («podes já confirmar»; sugestões do Claude seguidas):
+
+- **D35** `shutdown`: um 2.º Ctrl-C/SIGTERM durante o fecho continua a ser ignorado; fica como está até depois do dia D. Razão: sair à força a meio de uma escrita de `estado.json` pode estragar o ficheiro que o bot usa para não regravar.
+- **D36** `limpar --confirmar` deixa de tocar em `debug/evidencias-gravacao/` sem `--incluir-evidencias`. Razão: são o rasto de uma inscrição real (G-4) e 30 dias é pouco para uma disputa com os serviços. Por implementar (ronda 49).
 
 ## Gates (só o dono)
 
