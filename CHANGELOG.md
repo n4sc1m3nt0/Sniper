@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=44 file=INFORESTUDANTE_BOT_PROJECT_STATUS-44.md app_sha256_12=95cdbfcc1273 changelog_sha256_12=dfbea4800382 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=45 file=INFORESTUDANTE_BOT_PROJECT_STATUS-45.md app_sha256_12=aa79e7c8d7d8 changelog_sha256_12=4a126a466c5e (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`
+
+## Round 45 — C2.5 (D32): `strictPropertyInitialization` e `strictBuiltinIteratorReturn` ligadas (v2.0.45)
+
+- O dono aceitou a D32. `tsconfig.json` liga `strictPropertyInitialization` e `strictBuiltinIteratorReturn` (`strict` continua `false`). Ambas tinham 0 erros na medição da ronda 44 e continuam a 0 com a flag ligada: ficam como proteção para código futuro, **sem prova de vermelho**.
+- `noImplicitAny` (576 erros) fica de fora até depois do dia D (30-11, 10:00), como aceite na D32.
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
+- Próximo: a proposta (1) das notas: o go/no-go de T-60 dizer o modo no push (D33, a decidir pelo dono).
 
 ## Round 44 — C2.5: medição de `noImplicitAny` e do resto de `strict` (v2.0.44)
 
@@ -69,11 +76,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - Correção só de tipos: conversão JSDoc `/** @type {Error} */ (err)` e, em `src/lock.js`, `/** @type {NodeJS.ErrnoException} */` para `.code`. Nenhuma linha de lógica mudou; nenhuma asserção mudou. Passou de «três ficheiros» (regra de CLAUDE.md) porque é uma só flag com o mesmo padrão em todo o lado; fica registado.
 - 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
 - Próximo: `strictNullChecks` (121 erros), por fases.
-
-## Round 35 — C2.5 (D30): quatro flags estritas ligadas (v2.0.35)
-
-- O dono aceitou a D30. `tsconfig.json` liga `strictFunctionTypes`, `strictBindCallApply`, `noImplicitThis` e `alwaysStrict` (`strict` continua `false`; as restantes flags vêm uma por ronda).
-- `strictFunctionTypes` tinha 3 erros, vistos falhar antes e agora 0: em `src/listarTurmas.js` a conversão para `HTMLElement` passou do parâmetro de `evaluateAll` para o único sítio onde se lê `innerText` (o parâmetro estava mais estreito do que o que o Playwright passa); em `test/resilience.test.js` os dois `fetch` falsos têm conversão JSDoc para `any`. Comportamento igual, nenhuma asserção mudou.
-- As outras três flags já tinham 0 erros, por isso não as vi falhar: ficam ligadas como proteção para código futuro, sem prova de vermelho. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-- Próximo: `useUnknownInCatchVariables` (37 erros).
 
