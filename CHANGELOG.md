@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=59 file=INFORESTUDANTE_BOT_PROJECT_STATUS-59.md app_sha256_12=16c700872ccc changelog_sha256_12=a1474e64e27a (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=60 file=INFORESTUDANTE_BOT_PROJECT_STATUS-60.md app_sha256_12=200c688d74df changelog_sha256_12=c707020eda9d (bump-round.mjs: app hash CHANGED, changelog hash recomputed; C4.1 runbook) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 60 — C4.1 fatia 1: runbook do dia D (v2.0.60)
+
+- **Decisão do dono (`ok`, D49):** a C4.1 como próxima tarefa sem depender do dono.
+- **`docs/RUNBOOK-DIA-D.md` (novo):** D-7, D-1, dia D e D+1, só com comandos que existem; regras que valem sempre; o que fazer com um push vermelho, com uma UC incerta e ao parar. Ligado no README.
+- **`test/runbook.test.js` (novo, 4 testes, vistos falhar antes):** secções presentes; todo o `npm run X` citado é um script; ligações reais; nenhum `DRY_RUN=false` antes do dia D e `DRY_RUN=true` depois. 3 mutações apanhadas.
+- **Verificação:** 299 testes passam em Node 22 (295 + 4); `tsc` limpo. O texto não foi ensaiado de ponta a ponta. Não corri `npm run check`, `ensaio`, `ensaio-caos`, macOS; nada no site real; não li ficheiros secretos. Falta da C4.1: rotação de logs e pós-mortem automático.
 
 ## Round 59 — C3.3: o ciclo do vigia provado contra o mock (v2.0.59)
 

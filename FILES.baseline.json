@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T12:11:28.232Z",
- "seal": "f26991e399508edccff830710562ec1baff05304dedaa856febff11f72592030",
+ "created": "2026-11-25T12:18:10.225Z",
+ "seal": "fd91bcdee3af89a011acb90564279669b0f714b08346b28fe7819b12ca60be71",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19604,
-   "sha256": "d9a4d18eb5c30710da67fe00f295701c4da03dd263d6e09d0b7937c5d408585b"
+   "size": 20479,
+   "sha256": "be98a90eca562aeed752de50d5f52176dc9fde0e46f12ad0c36a0e919a86b308"
   },
   {
    "path": "CLAUDE.md",
@@ -30,18 +30,18 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 7973,
-   "sha256": "95e4a4d4f091082c2afaf4404a4684a156f170f43eaec948938a79fd020b2abc"
+   "size": 8044,
+   "sha256": "e6aeaf99876d3a0ef1b04c1fab6fffffbe29da2cb8a6386ff7b388b31e49e5a4"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-59.md",
-   "size": 29458,
-   "sha256": "349d7532ef33d9db28126b6cf8d1ad588be4bb7062987668230f425c29890590"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-60.md",
+   "size": 30543,
+   "sha256": "c6e9fee0a29d199dd8dfe30abb7ba13f1adf43a933c21cfdd7d1f226656ad5d3"
   },
   {
    "path": "README.md",
-   "size": 19256,
-   "sha256": "d650a9c7e2e5b88254e8447dacf6b397decff391038d06162b4daf23dbc24231"
+   "size": 19346,
+   "sha256": "f84bf688e09bfeba1f77a74d62ac99b29c607b0aa9616acc5a6a1cdd0dfe27f1"
   },
   {
    "path": "ROADMAP.md",
@@ -77,6 +77,11 @@
    "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
    "size": 5650,
    "sha256": "f577fa0b8e6f0e2ac9fc5539dd8e88ae0c64c87dbbcebff019bc985e39ff69cd"
+  },
+  {
+   "path": "docs/RUNBOOK-DIA-D.md",
+   "size": 4742,
+   "sha256": "62ccc7b381e27fb8dfb3da684c93246c3e912fa56a915a72a8a91034d6a8460c"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md",
@@ -804,6 +809,11 @@
    "sha256": "cf0401fced2503d5e7fc7785be4520ed8a3398bc5430956efb9ef76ed947bff9"
   },
   {
+   "path": "test/runbook.test.js",
+   "size": 2039,
+   "sha256": "1d89c09d58dc5e94178c240cfe593bd7f5146416b9816199de287095c330533b"
+  },
+  {
    "path": "test/saida-injetada.test.js",
    "size": 4528,
    "sha256": "19dab07a918af36b9cf89ead8e20cabc8c78a26436476cfb9fd2a48ae161b0ba"
@@ -845,8 +855,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 460,
-   "sha256": "0ce3e63a72e47863078607e84a9e522209e9b7541439042066d9ee4b434aeb2f"
+   "size": 472,
+   "sha256": "bd130b95b45bcd370a05df90d13b2be7440cbab48383114602b5c00695caef86"
   }
  ]
 }

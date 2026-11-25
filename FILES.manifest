@@ -2,11 +2,11 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	9b326d0c	19604
+CHANGELOG.md	a54ce89d	20479
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	647d8b9b	25682
-INFORESTUDANTE_BOT_PROJECT_STATUS-59.md	c7ce7c36	29458
-README.md	391b4fb9	19256
+FILES.baseline.json	fdb7a21c	26028
+INFORESTUDANTE_BOT_PROJECT_STATUS-60.md	7d725a5a	30543
+README.md	bba6288f	19346
 ROADMAP.md	8020d802	23284
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
@@ -14,6 +14,7 @@ docs/AUTOMACAO-MACOS.md	110436b1	3361
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
+docs/RUNBOOK-DIA-D.md	4eb6c5e8	4742
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
@@ -159,6 +160,7 @@ test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	43e218d1	2514
 test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	ce029e78	1879
+test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
 test/scripts-sem-efeitos.test.js	3a4ee73e	2849
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
@@ -167,4 +169,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	abab8432	460
+version.mjs	ea92d421	472

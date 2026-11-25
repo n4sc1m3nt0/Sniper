@@ -69,7 +69,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run relatorio` | Gera um relatório Markdown da última execução, incluindo timeline e métricas. |
 | `npm run diagnostico` | Cria um ZIP com ficheiros de apoio e texto mascarado. Screenshots são excluídos por omissão; `-- --incluir-screenshots` inclui imagens sem as alterar, para revisão manual. |
 | `npm run limpar` | Pré-visualiza ficheiros de debug antigos; `-- --confirmar` remove-os. `-- --dias 60` altera a idade mínima. Não toca em `debug/evidencias-gravacao/` (rasto das gravações reais) a não ser com `-- --incluir-evidencias`. |
-| `npm run vigia` | Vigia vagas sem submeter inscrições; aceita `-- --intervalo-segundos 60 --duracao-minutos 60` (mínimo 30 s). |
+| `npm run vigia` | Vigia vagas sem submeter inscrições; aceita `-- --intervalo-segundos 60 --duracao-minutos 60` (mínimo 30 s); avisa quando uma vaga abre e volta a avisar se fechar e reabrir. |
 | `npm run ensaio` | Ensaia a navegação entre UCs usando a coluna "Ver Horário" (nunca clica em "Gravar"). |
 | `npm run ensaio-caos` | Ensaio end-to-end contra o mock: injeta respostas 503 determinísticas e corre em `DRY_RUN`, sem tocar no serviço real. |
 | `npm run mock` | Arranca um servidor local que imita o InforEstudante, para testares sem tocar no site real. |
@@ -160,6 +160,7 @@ Na página de inscrição, o bot limita o browser a 2 pedidos por segundo (ajust
 - `estado` e `relatorio` ajudam a acompanhar e rever uma execução. `diagnostico` mascara campos sensíveis em texto e omite PNG por omissão; imagens só entram com opção explícita e revisão manual.
 - `limpar` funciona em pré-visualização até receber `--confirmar`.
 - `vigia` apenas consulta vagas e avisa; nunca marca nem grava inscrições.
+- O passo a passo de D-7 a D+1 está em [`docs/RUNBOOK-DIA-D.md`](docs/RUNBOOK-DIA-D.md).
 - Os passos para acordar o Mac com `pmset` e iniciar o bot com `launchd` estão em [`docs/AUTOMACAO-MACOS.md`](docs/AUTOMACAO-MACOS.md).
 - O alarme externo de silêncio e as variáveis do `.env` estão em [`docs/HEARTBEAT.md`](docs/HEARTBEAT.md).
 
