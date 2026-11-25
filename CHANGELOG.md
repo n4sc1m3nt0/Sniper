@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=43 file=INFORESTUDANTE_BOT_PROJECT_STATUS-43.md app_sha256_12=d3c6fb201a8e changelog_sha256_12=c93d8b2aa93b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=44 file=INFORESTUDANTE_BOT_PROJECT_STATUS-44.md app_sha256_12=95cdbfcc1273 changelog_sha256_12=dfbea4800382 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`
+
+## Round 44 — C2.5: medição de `noImplicitAny` e do resto de `strict` (v2.0.44)
+
+- O dono confirmou a D31 (medir primeiro, só leitura). Nenhum ficheiro de código nem o `tsconfig.json` mudou; só estado, CHANGELOG e versão.
+- Medido com `tsc --noEmit --<flag>` sobre o `tsconfig.json` atual (`strictNullChecks` já ligada): **`noImplicitAny` 576 erros** (`src/` 355, `test/` 186, `mock/` 32, `scripts/` 3); **`strictPropertyInitialization` 0**; **`strictBuiltinIteratorReturn` 0**.
+- Dos 576: 418 são parâmetros sem tipo (TS7006), 50 `let x = []`/`null` sem tipo (TS7005), 37 TS7034, 19 desestruturações (TS7031) e 52 de outros tipos. Maiores ficheiros: `src/inscrever.js` 80, `mock/servidor.js` 31, `src/horarios.js` 25, `test/heartbeat.test.js` 24, `src/nucleo.js` 23, `test/perfis.test.js` 22, `src/config.js` 21.
+- Por ser global, `noImplicitAny` só protege quando chegar a 0: calculo cerca de 10 a 12 rondas pequenas sem proteção nenhuma pelo caminho. As duas flags a 0 podem ligar já, sem prova de vermelho (como na ronda 35).
+- Não corri os 180 testes nesta ronda (nada de código mudou), `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 43 — C2.5: `strictNullChecks` ligada (v2.0.43)
 
@@ -68,11 +76,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - `strictFunctionTypes` tinha 3 erros, vistos falhar antes e agora 0: em `src/listarTurmas.js` a conversão para `HTMLElement` passou do parâmetro de `evaluateAll` para o único sítio onde se lê `innerText` (o parâmetro estava mais estreito do que o que o Playwright passa); em `test/resilience.test.js` os dois `fetch` falsos têm conversão JSDoc para `any`. Comportamento igual, nenhuma asserção mudou.
 - As outras três flags já tinham 0 erros, por isso não as vi falhar: ficam ligadas como proteção para código futuro, sem prova de vermelho. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 - Próximo: `useUnknownInCatchVariables` (37 erros).
-
-## Round 34 — C2.5 (D29): `test/` inteiro no tsc (v2.0.34)
-
-- O `include` do `tsconfig.json` passa a `src/**/*.js`, `mock/**/*.js`, `scripts/**/*.js` e `test/**/*.js`. Faltavam 9 ficheiros de `test/` com 21 erros, quase todos de dublês: conversão JSDoc para `any` onde o dublê é criado (`filho`, `terminal`, `emitter`, `page`, `fetchImpl`, `spawnFn`, e `nucleo` em `primeira-leitura` e `sequencial`, que lhe substituem funções) e `Error` no callback de `assert.throws` em `anonimizar`; nenhuma asserção mudou.
-- Em `src/warmup.js` o JSDoc de `aquecerSessao` passou a descrever as opções (`signal`, `recuperarSessao`, `log`, `agora` e `esperarFn` opcionais), em vez de os testes terem de os passar todos. Só tipos, comportamento igual.
-- Visto falhar antes (21 erros); agora 0 em todo o projeto. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-- Medido para o `strict` (src, mock, scripts e test juntos): `noImplicitAny` 672, `strictNullChecks` 121, `useUnknownInCatchVariables` 37, `strictFunctionTypes` 3, `strictPropertyInitialization` 1, `strictBindCallApply`, `noImplicitThis` e `alwaysStrict` 0. Proposta na D30.
 
