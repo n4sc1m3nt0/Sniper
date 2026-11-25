@@ -1,3 +1,4 @@
+/** @param {any} [erro] */
 function classificarErro(erro = {}) {
     const status = Number(erro.status ?? erro.statusCode ?? 0);
     const mensagem = typeof erro === 'string' ? erro : [erro.message, erro.mensagem, ...(erro.mensagens || [])].filter(Boolean).join(' ');

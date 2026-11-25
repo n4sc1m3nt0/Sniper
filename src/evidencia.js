@@ -43,6 +43,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = path.join('debug
     }
 
     return {
+        /** @param {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} [dados] */
         async antes({ estadoHttp = null, urlFinal = page.url(), mensagens = [] } = {}) {
             if (antes) throw new Error('A evidência da gravação já foi iniciada.');
             page.on('response', aoReceberResposta);
@@ -54,6 +55,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = path.join('debug
             };
             return antes;
         },
+        /** @param {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} [dados] */
         async depois({ estadoHttp = null, urlFinal = page.url(), mensagens = [] } = {}) {
             if (!antes) throw new Error('Falta capturar a evidência antes de gravar.');
             if (encerrada) throw new Error('A evidência da gravação já foi encerrada.');

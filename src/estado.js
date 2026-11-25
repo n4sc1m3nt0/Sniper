@@ -50,6 +50,11 @@ function resultadoConcluido(estado, nomeUc) {
  * e guardando de imediato. `selecionada` fica só em memória: não vale uma escrita
  * em disco na janela entre marcar a turma e clicar em «Gravar», e um reinício
  * trata-a como `pendente`. `{ persistir: false }` não escreve nada (testes).
+ * @param {any} estado
+ * @param {string} nomeUc
+ * @param {string} para
+ * @param {Record<string, any>} [dados]
+ * @param {{ persistir?: boolean, caminho?: string }} [opcoes]
  */
 function registarFase(estado, nomeUc, para, dados = {}, opcoes = {}) {
     const novo = transitar(estado.ucs[nomeUc], para, { ...dados, uc: nomeUc });

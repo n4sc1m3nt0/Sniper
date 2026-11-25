@@ -147,7 +147,7 @@ async function alertarImediatamente(titulo, corpo, log) {
 // ---- C1.1: fases por UC (ver maquinaEstados.js) ----
 
 /** @typedef {{ estado: any, persistir?: boolean, caminho?: string }} Ciclo */
-/** @typedef {{ sucesso: boolean, uc?: string, turma?: string, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
+/** @typedef {{ sucesso: boolean, uc?: string, turma?: string | null, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
 
 /**
  * Ciclo por omissão: tudo em memória, nada vai para o disco. O bot real passa o estado carregado de estado.json.
@@ -298,6 +298,12 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     return null;
 }
 
+/**
+ * @param {any} page
+ * @param {(mensagem: string) => void} log
+ * @param {(() => unknown) | null} [antesDoClique]
+ * @param {((dados: any) => unknown) | null} [depoisDoClique]
+ */
 async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique = null) {
     const botaoGravar = page
         .locator('#botaoGravar')
@@ -316,6 +322,7 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
         return true;
     }
     if (antesDoClique) await antesDoClique(); // C1.1: a fase «gravada» e a evidência vão para o disco ANTES do clique
+    /** @type {any} */
     let erroClique = null;
     try {
         await botaoGravar.first().click();
@@ -421,6 +428,7 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
         return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', motivo: MOTIVO_GRAVACOES(MAX_GRAVACOES_SEM_CONFIRMACAO) };
     }
     await guardarScreenshot(page, `${uc.nome}-antes`);
+    /** @type {string | null} */
     let motivoUltimaRecusa = null;
 
     for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {

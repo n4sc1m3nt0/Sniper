@@ -164,6 +164,7 @@ async function classificarEstadoPagina(page) {
 /** Recolhe mensagens explícitas do servidor e associa-as ao último HTTP da página. */
 async function capturarErroDaPagina(page) {
     const status = ESTADO_HTTP_POR_PAGINA.get(page) || null;
+    /** @type {string[]} */
     let mensagens = [];
     try {
         const alertas = page.locator('[role="alert"], .alert-danger, .erro, .error, .mensagem-erro, .mensagemErro');

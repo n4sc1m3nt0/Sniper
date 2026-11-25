@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=40 file=INFORESTUDANTE_BOT_PROJECT_STATUS-40.md app_sha256_12=5ac2531a80b7 changelog_sha256_12=21ff23630a44 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=41 file=INFORESTUDANTE_BOT_PROJECT_STATUS-41.md app_sha256_12=4f39c8f34615 changelog_sha256_12=f36da09d5eef (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`
+
+## Round 41 — C2.5: `strictNullChecks`, fase 4a: `inscrever.js` até à linha 600 (v2.0.41)
+
+- `strictNullChecks` continua desligada (global; só liga a 0 erros). Medidos 87 → 64 restantes. `inscrever.js` tinha 41 erros; ficam os que estão da linha 691 em diante (a função `main`: `signal`, `telemetria`, `limitador`, `browser`), para a ronda seguinte.
+- Só anotações JSDoc, nenhuma linha de lógica (e nada do caminho de gravação) mudou: `ResultadoInscricao.turma` aceita `null` (já era devolvido assim); `clicarConfirmar` ganha `@param` (os ganchos aceitam retorno `unknown`, como o teste `perfis` usa); `erroClique` e `motivoUltimaRecusa` tipados; `registarFase` (`estado.js`), `classificarErro` (`erros.js`), `mensagens` em `capturarErroDaPagina` (`nucleo.js`) e `antes`/`depois` de `evidencia.js` ganham JSDoc, porque eram a causa de erros em `inscrever.js`.
+- Passou do limite de «cerca de três ficheiros» (cinco tocados, todos só com comentários JSDoc ou uma anotação de tipo): fica registado.
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real, nada gravado; não li ficheiros secretos. Prova de vermelho: a medição com a flag antes das alterações (erros de tipo).
+- Próximo: fase 4b, o resto de `inscrever.js` (cerca de 25 erros na `main`), depois `mock/` e `test/`.
 
 ## Round 40 — C2.5: `strictNullChecks`, fase 3b (v2.0.40)
 
@@ -64,10 +72,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - O dono aceitou a D29. Primeiro passo: o `include` do `tsconfig.json` passa a `src/**/*.js`, `mock/**/*.js` e `scripts/**/*.js`. Só havia 1 erro, em `mock/servidor.js` (`address().port` sem a conversão JSDoc para `AddressInfo`); corrigido sem mudar comportamento. Visto falhar antes (1 erro); agora 0. 180 testes passam em Node 22.
 - Medido, não feito: `test/` tem 50 erros em 12 ficheiros (`heartbeat` 10, `agendar` 10, `evidencia` 9, `time-sync-warmup` 4, `cli-tools` 4, resto 1 a 3) e `strict: true` em `src/` dá cerca de 500 erros. Por isso a D29 fica em duas fases: `test/` (3 a 4 rondas) e só depois `strict`, ficheiro a ficheiro.
 - Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-
-## Round 31 — C2.5: tipos em warmup, ensaioCaos e inscrever; `src/` todo coberto (v2.0.31)
-
-- `tsc` cobre `src/warmup.js`, `src/ensaioCaos.js` e `src/inscrever.js` (JSDoc; comportamento igual): `esperar` e o `log`/`aoReceber` por omissão com parâmetro; `AddressInfo` em `portaLivre`; em `inscrever.js` os tipos `Ciclo` e `ResultadoInscricao` (com `simulado` e `desistir` opcionais) para `cicloEmMemoria` e `executarInscricao`.
-- Visto falhar antes (12 erros em 3 módulos); agora 0. Com isso os 40 ficheiros de `src/` passam sem erros, por isso o `include` do `tsconfig.json` passou a `src/**/*.js` (os módulos novos ficam cobertos sem lista à mão).
-- Continua fora do `tsc`: `mock/`, `scripts/` e `test/`; `strict` continua a `false` (decisão por tomar, ver «Next up»). 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 
