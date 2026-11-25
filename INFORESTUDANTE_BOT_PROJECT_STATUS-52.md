@@ -25,7 +25,7 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Fingerprint:** seq=52 · app=version.mjs ·
 app_sha256_12=dc12074f06a8 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
 changelog_sha256_12=d8a8cfc63597 (hash of `CHANGELOG.md` below its own
 fingerprint line; recomputed by `chicla bump-round` at seq 52) · matches the
@@ -48,9 +48,7 @@ instructions item 11 above before doing anything else.
 - Done: round 50: C0.6 fatia 1 (o anonimizador descobre os docentes sozinho; verificação por palavras inteiras).
 - Done: round 49: D36 `limpar` deixa em paz as evidências de gravação (e a constante da pasta partilhada).
 - Done: round 48: `linhasDaTurma` lê a célula sem `<sup>` (TP10 já não passa por TP1).
-- Done: round 47: C0.5 auditoria e correções.
-- Done: round 46: D33 push de T-60 diz o modo.
-- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`, `docs/archive/status/status-archive-done-10-10.md`, `docs/archive/status/status-archive-done-11-11.md`, `docs/archive/status/status-archive-done-12-12.md`, `docs/archive/status/status-archive-done-13-18.md`, `docs/archive/status/status-archive-done-19-21.md`, `docs/archive/status/status-archive-done-24-24.md`, `docs/archive/status/status-archive-done-25-25.md`, `docs/archive/status/status-archive-done-26-26.md`, `docs/archive/status/status-archive-done-27-27.md`, `docs/archive/status/status-archive-done-28-28.md`, `docs/archive/status/status-archive-done-29-29.md`, `docs/archive/status/status-archive-done-30-30.md`, `docs/archive/status/status-archive-done-31-31.md`, `docs/archive/status/status-archive-done-32-44.md`, `docs/archive/status/status-archive-done-45-45.md`
+- Archived «Done» lines (nothing deleted): `docs/archive/status/status-archive-done-1-1.md`, `docs/archive/status/status-archive-done-2-2.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-4-4.md`, `docs/archive/status/status-archive-done-5-5.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/archive/status/status-archive-done-7-7.md`, `docs/archive/status/status-archive-done-8-8.md`, `docs/archive/status/status-archive-done-9-9.md`, `docs/archive/status/status-archive-done-10-10.md`, `docs/archive/status/status-archive-done-11-11.md`, `docs/archive/status/status-archive-done-12-12.md`, `docs/archive/status/status-archive-done-13-18.md`, `docs/archive/status/status-archive-done-19-21.md`, `docs/archive/status/status-archive-done-24-24.md`, `docs/archive/status/status-archive-done-25-25.md`, `docs/archive/status/status-archive-done-26-26.md`, `docs/archive/status/status-archive-done-27-27.md`, `docs/archive/status/status-archive-done-28-28.md`, `docs/archive/status/status-archive-done-29-29.md`, `docs/archive/status/status-archive-done-30-30.md`, `docs/archive/status/status-archive-done-31-31.md`, `docs/archive/status/status-archive-done-32-44.md`, `docs/archive/status/status-archive-done-45-45.md`, `docs/archive/status/status-archive-done-46-47.md`
 
 ## Next up
 
