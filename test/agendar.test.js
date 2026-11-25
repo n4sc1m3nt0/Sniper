@@ -21,14 +21,14 @@ test('rejeita datas impossíveis, horas inválidas e campos ausentes sem RangeEr
 
 test('main valida configuração antes de calcular o alvo ou aguardar', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main()'));
+    const main = fonte.slice(fonte.indexOf('async function main('));
     assert.ok(main.indexOf('const config = carregarConfig()') < main.indexOf('const alvo = calcularAlvo(config)'));
-    assert.ok(main.indexOf('const alvo = calcularAlvo(config)') < main.indexOf('await esperarAte(instanteWarmup, offsetServidorMs)'));
+    assert.ok(main.indexOf('const alvo = calcularAlvo(config)') < main.indexOf('await esperarAte(instanteWarmup, offsetServidorMs, { log })'));
 });
 
 test('agendador recusa host ou relógio inseguros antes de iniciar a inscrição', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main()'));
+    const main = fonte.slice(fonte.indexOf('async function main('));
     assert.ok(main.indexOf('if (!host.ok)') < main.indexOf('const semaforo ='));
     assert.ok(main.indexOf('if (!semaforo.ok)') < main.indexOf('correrInscrever('));
     assert.match(main, /NO-GO: relógio do servidor indisponível[\s\S]*?return;/);
@@ -68,6 +68,6 @@ test('agendador transmite stdout e stderr em tempo real para terminal e log', as
 
 test('D33: o agendador passa o modo (DRY_RUN) ao push dos pontos de controlo', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main()'));
+    const main = fonte.slice(fonte.indexOf('async function main('));
     assert.match(main, /verificarComPush\(ponto, \{[^}]*modo: modoDeGravacao\(process\.env\.DRY_RUN\)/);
 });

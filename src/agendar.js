@@ -52,13 +52,20 @@ function calcularAlvo(config) {
     return alvo;
 }
 
-function log(...args) {
-    const linha = `${new Date().toISOString()} ${args.join(' ')}`;
-    console.log(linha);
-    fs.appendFileSync('agendador.log', linha + '\n');
+/**
+ * Cria a função de registo: escreve a linha (com data) no ficheiro e, se
+ * houver, na `saida` injetada. O núcleo nunca escreve no terminal por si.
+ * @param {{ ficheiro?: string, saida?: (linha: string) => void }} [opcoes]
+ */
+function criarLog({ ficheiro = 'agendador.log', saida = () => {} } = {}) {
+    return (/** @type {unknown[]} */ ...args) => {
+        const linha = `${new Date().toISOString()} ${args.join(' ')}`;
+        saida(linha);
+        fs.appendFileSync(ficheiro, linha + '\n');
+    };
 }
 
-async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000 } = {}) {
+async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000, log = (/** @type {unknown[]} */ ..._args) => {} } = {}) {
     while (true) {
         const paredeInicio = agora();
         const monotonoInicio = monotono();
@@ -101,7 +108,7 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     });
 }
 
-function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', terminal = console, env = process.env } = {}) {
+function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', terminal = { log: (/** @type {string} */ _texto) => {}, error: (/** @type {string} */ _texto) => {} }, env = process.env } = {}) {
     return new Promise(resolve => {
         /** @type {Error | null} */
         let erroArranque = null;
@@ -121,7 +128,12 @@ function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', termi
     });
 }
 
-async function main() {
+/**
+ * @param {{ saida?: (linha: string) => void, erro?: (texto: string) => void, terminal?: { log: (texto: string) => void, error: (texto: string) => void } }} [opcoes]
+ *   `saida`/`erro`/`terminal`: para onde vai o que o agendador diz (a camada fina passa o console).
+ */
+async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
+    const log = criarLog({ saida });
     // A leitura e a validação acontecem antes do cálculo e antes de esperar.
     const config = carregarConfig();
     const alvo = calcularAlvo(config);
@@ -158,7 +170,7 @@ async function main() {
 
         const semaforo = await executarPontosDeControlo({
             alvo: alvo.getTime(), offsetServidorMs,
-            esperarAte: async instante => esperarAte(new Date(instante), offsetServidorMs),
+            esperarAte: async instante => esperarAte(new Date(instante), offsetServidorMs, { log }),
             antesDoPonto: async ponto => {
                 if (ponto !== 'T-60') return true;
                 const inicioMonitor = await heartbeat.iniciar();
@@ -180,12 +192,12 @@ async function main() {
             return;
         }
 
-        await esperarAte(instanteWarmup, offsetServidorMs);
+        await esperarAte(instanteWarmup, offsetServidorMs, { log });
 
         log(warmupMinutos > 0 ? 'A iniciar o aquecimento do browser e da sessão...' : 'Hora atingida! A correr src/inscrever.js...');
 
         for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-            const resultado = await correrInscrever({ env: {
+            const resultado = await correrInscrever({ terminal, env: {
                 INFORESTUDANTE_ALVO_EPOCH_MS: String(alvo.getTime()),
                 INFORESTUDANTE_OFFSET_SERVIDOR_MS: String(offsetServidorMs),
                 INFORESTUDANTE_KEEPALIVE_SEGUNDOS: String(config.keepAliveSegundos || 30)
@@ -211,17 +223,17 @@ async function main() {
             libertarLock();
             log('Lock do agendador libertado.');
         } catch (err) {
-            console.error(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}:`, /** @type {Error} */ (err).message);
+            erro(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}: ${/** @type {Error} */ (err).message}`);
         }
     }
 }
 
 if (require.main === module) {
     try { require('dotenv').config(); } catch (_) { /* variáveis podem vir do ambiente */ }
-    main().catch(err => {
+    main({ saida: linha => console.log(linha), erro: texto => console.error(texto), terminal: console }).catch(err => {
         console.error('Erro fatal no agendador:', err);
         process.exit(1);
     });
 }
 
-module.exports = { carregarConfig, calcularAlvo, esperarAte, encaminharFluxo, correrInscrever, main };
+module.exports = { carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, main };

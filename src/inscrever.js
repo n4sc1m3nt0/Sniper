@@ -816,13 +816,14 @@ function notificarSemAguardar(config, resultados, log) {
     enviarPushSemAguardar(config, 'Resultado das inscrições', linhas.join('\n'), log);
 }
 
-async function main() {
+/** @param {{ saida?: (linha: string) => void }} [opcoes] `saida`: para onde vai o registo (a camada fina passa o console). */
+async function main({ saida = () => {} } = {}) {
     const config = carregarConfig();
     const idExecucao = Date.now();
     const ficheiroLog = `execucao-${idExecucao}.log`;
     const log = (...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
-        console.log(linha);
+        saida(linha);
         fs.appendFileSync(ficheiroLog, linha + '\n');
     };
 
@@ -928,7 +929,7 @@ async function main() {
     notificarSemAguardar(config, resultados, log);
 }
 
-if (require.main === module) main().catch(async err => {
+if (require.main === module) main({ saida: linha => console.log(linha) }).catch(async err => {
     console.error('Erro fatal:', err);
     try {
         const config = carregarConfig();

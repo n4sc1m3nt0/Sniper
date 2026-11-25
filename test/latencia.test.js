@@ -57,7 +57,7 @@ test('valida intervalo e aplica espera ao continuar cada pedido do browser', asy
 
 test('instala o limite antes de navegar e guarda latências dentro de debug', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'inscrever.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main()'));
+    const main = fonte.slice(fonte.indexOf('async function main('));
     assert.ok(main.indexOf('instalarLimitadorPedidos(page') < main.indexOf('navegarComRetries(page'));
     assert.match(main, /debug\/latencias\/latencias-/);
 });

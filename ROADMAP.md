@@ -14,7 +14,7 @@ Passar de «funciona no mock» para «aguenta o dia real»: inscrever nas turmas
 4. Tudo deixa rasto: screenshot, HTML e estado em cada passo crítico.
 5. Ritmo moderado, uma aba, uma sessão; sem contornar limites ou proteções do site.
 6. Os segredos nunca saem da máquina.
-7. O núcleo não escreve no terminal nem lê argumentos da linha de comandos: recebe dados e devolve resultados e eventos («UC aberta», «gravei», «incerto»). A linha de comandos de hoje e a interface interativa de amanhã (C3.8) são camadas finas por cima do mesmo núcleo. No dia D o bot corre sempre sem interface (como hoje); a interface nunca pode ser necessária para inscrever.
+7. (Cumprido nas rondas 53 e 54.) O núcleo não escreve no terminal nem lê argumentos da linha de comandos: recebe dados e devolve resultados e eventos («UC aberta», «gravei», «incerto»). A linha de comandos de hoje e a interface interativa de amanhã (C3.8) são camadas finas por cima do mesmo núcleo. No dia D o bot corre sempre sem interface (como hoje); a interface nunca pode ser necessária para inscrever.
 
 ## Riscos (por ordem de gravidade)
 

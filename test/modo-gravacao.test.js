@@ -60,7 +60,7 @@ test('o clique em «Gravar»: DRY_RUN=false clica (só uma página falsa, nunca 
 
 test('o arranque diz o modo no registo e no push, e avisa quando o modo é por omissão', () => {
     const fonte = fs.readFileSync(path.join(RAIZ, 'src', 'inscrever.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main()'));
+    const main = fonte.slice(fonte.indexOf('async function main('));
     assert.match(fonte, /modoDeGravacao\(process\.env\.DRY_RUN\)/);
     assert.match(main, /if \(MODO\.aviso\) log\(`AVISO: \$\{MODO\.aviso\}`\)/, 'o aviso vai para o registo');
     assert.match(main, /enviarPushSemAguardar\(config, 'Bot iniciado'[^\n]*MODO\.aviso/, 'e para o push');
