@@ -5,9 +5,16 @@ const { lerConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { enviarPushSemAguardar } = require('./notificacoes');
-const { limitarIntervaloSegundos, consultarDisponibilidade } = require('./vigiaCore');
+const { limitarIntervaloSegundos, consultarDisponibilidade, transicoesDeVagas } = require('./vigiaCore');
+const { recusarSeAgendadorAtivo } = require('./lock');
 
-async function vigiar({ intervaloSegundos = 60, duracaoMinutos = 60, umaVez = false } = {}) {
+/**
+ * @param {{ intervaloSegundos?: number, duracaoMinutos?: number, umaVez?: boolean }} [opcoes]
+ * @param {{ saida?: (mensagem: string) => void, avisar?: (config: any, titulo: string, corpo: string, log?: (mensagem: string) => void) => void }} [injetados]
+ *   a saída e o aviso são injetados (princípio 7); só a camada fina em baixo escreve no terminal
+ */
+async function vigiar({ intervaloSegundos = 60, duracaoMinutos = 60, umaVez = false } = {}, { saida = console.log, avisar = enviarPushSemAguardar } = {}) {
+    recusarSeAgendadorAtivo('vigia');
     if (!umaVez && (!Number.isFinite(duracaoMinutos) || duracaoMinutos <= 0)) {
         throw new Error('A duração do modo vigia tem de ser um número positivo de minutos.');
     }
@@ -17,36 +24,35 @@ async function vigiar({ intervaloSegundos = 60, duracaoMinutos = 60, umaVez = fa
     const limite = Date.now() + duracaoMinutos * 60_000;
     const base = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
-    const notificados = new Set();
+    const abertas = new Set();
     try {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
         const page = await contexto.newPage();
-        await navegarComRetries(page, `${base}/nonio/`, console.log);
+        await navegarComRetries(page, `${base}/nonio/`, saida);
         if (page.url().toLowerCase().includes('login')) await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
         await irParaListaDeInscricoes(page);
 
-        console.log(`Modo vigia iniciado; intervalo ${intervaloMs / 1000} s; não submete inscrições.`);
+        saida(`Modo vigia iniciado; intervalo ${intervaloMs / 1000} s; não submete inscrições.`);
         do {
             for (const uc of config.unidadesCurriculares) {
-                await garantirNaListaDeInscricoes(page, console.log);
-                if (!(await entrarNaPaginaDaUC(page, uc, console.log))) {
-                    console.log(`[${uc.nome}] UC não encontrada nesta verificação.`);
+                await garantirNaListaDeInscricoes(page, saida);
+                if (!(await entrarNaPaginaDaUC(page, uc, saida))) {
+                    saida(`[${uc.nome}] UC não encontrada nesta verificação.`);
                     continue;
                 }
                 const disponiveis = await consultarDisponibilidade(page, uc);
+                const novas = new Set(transicoesDeVagas(abertas, uc.nome, disponiveis));
                 for (const codigo of disponiveis) {
-                    const chave = `${uc.nome}|${codigo}`;
-                    console.log(`[${uc.nome}] Vaga disponível em ${codigo}.`);
-                    if (!notificados.has(chave)) {
-                        enviarPushSemAguardar(config, `Vaga disponível: ${uc.nome}`, `A turma ${codigo} está disponível. O modo vigia não submete a inscrição.`, console.log);
-                        notificados.add(chave);
+                    saida(`[${uc.nome}] Vaga disponível em ${codigo}.`);
+                    if (novas.has(codigo)) {
+                        avisar(config, `Vaga disponível: ${uc.nome}`, `A turma ${codigo} está disponível. O modo vigia não submete a inscrição.`, saida);
                     }
                 }
             }
             if (umaVez || Date.now() >= limite) break;
             await new Promise(resolve => setTimeout(resolve, Math.min(intervaloMs, limite - Date.now())));
         } while (Date.now() < limite);
-        console.log('Modo vigia terminado. Nenhuma inscrição foi submetida.');
+        saida('Modo vigia terminado. Nenhuma inscrição foi submetida.');
     } finally {
         await browser.close();
     }

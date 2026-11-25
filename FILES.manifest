@@ -2,11 +2,11 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	d45d22b6	32928
+CHANGELOG.md	9b326d0c	19604
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	b9f5d36a	25219
-INFORESTUDANTE_BOT_PROJECT_STATUS-57.md	ce24085c	27600
-README.md	7d212b30	19191
+FILES.baseline.json	647d8b9b	25682
+INFORESTUDANTE_BOT_PROJECT_STATUS-59.md	c7ce7c36	29458
+README.md	391b4fb9	19256
 ROADMAP.md	8020d802	23284
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
@@ -27,6 +27,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md	58391efb	1487
 docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md	af8c6972	1277
 docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md	81de31ee	1137
 docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md	93fd949e	1370
+docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md	359ea205	15599
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -49,6 +50,7 @@ docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
 docs/archive/status/status-archive-done-48-49.md	7dca393e	485
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
+docs/archive/status/status-archive-done-50-51.md	986342e1	505
 docs/archive/status/status-archive-done-6-6.md	5e3f688b	441
 docs/archive/status/status-archive-done-7-7.md	5543f882	406
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
@@ -98,8 +100,8 @@ src/shutdown.js	f4468716	950
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	4d6b28d8	12338
 src/verificar.js	87be3323	5352
-src/vigia.js	630b4e3b	3746
-src/vigiaCore.js	d1f433c7	796
+src/vigia.js	dcf9818c	4102
+src/vigiaCore.js	2aafcb29	1629
 src/warmup.js	be84ee03	2895
 test/agendar.test.js	7bcd1cf1	4164
 test/anonimizar-aluno.test.js	130bcdca	6551
@@ -162,5 +164,7 @@ test/scripts-sem-efeitos.test.js	3a4ee73e	2849
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	9ba94d36	6947
 test/time-sync-warmup.test.js	ed30f537	2093
+test/vigia-mock.test.js	d7d0953f	3609
+test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ab0f0dfc	460
+version.mjs	abab8432	460

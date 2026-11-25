@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T12:00:52.616Z",
- "seal": "6ac19c3755fb8507d8cb9c997ee52e38e0a04b1ad71c700796ceb789036362f4",
+ "created": "2026-11-25T12:11:28.232Z",
+ "seal": "f26991e399508edccff830710562ec1baff05304dedaa856febff11f72592030",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 32928,
-   "sha256": "697a10f3a8c4a32cf86e82ea13fb056919ab4fb307059e15bb8bc8a0e24bc18d"
+   "size": 19604,
+   "sha256": "d9a4d18eb5c30710da67fe00f295701c4da03dd263d6e09d0b7937c5d408585b"
   },
   {
    "path": "CLAUDE.md",
@@ -30,18 +30,18 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 7756,
-   "sha256": "6a448f26af26fcb9496f779a9e8d64448afab2076ee20bb98fb2149491ea4698"
+   "size": 7973,
+   "sha256": "95e4a4d4f091082c2afaf4404a4684a156f170f43eaec948938a79fd020b2abc"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-57.md",
-   "size": 27600,
-   "sha256": "59478476bc35a2fa24a22a13117a9afd1aebde402eaef10d0f9a79ad39c5cf16"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-59.md",
+   "size": 29458,
+   "sha256": "349d7532ef33d9db28126b6cf8d1ad588be4bb7062987668230f425c29890590"
   },
   {
    "path": "README.md",
-   "size": 19191,
-   "sha256": "ad39f31ec6060e87fe5fede5642e985ff6e72be88286a503872322d48eff040d"
+   "size": 19256,
+   "sha256": "d650a9c7e2e5b88254e8447dacf6b397decff391038d06162b4daf23dbc24231"
   },
   {
    "path": "ROADMAP.md",
@@ -142,6 +142,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md",
    "size": 1370,
    "sha256": "d68d30813b3daf67c5424c12f17ef0ae6ff77d862f91c4027eeb825df239bb76"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md",
+   "size": 15599,
+   "sha256": "14d7f85c8a0d924c50be85cf04730df31d36107ca8e71a68a5fe44b3076caf6f"
   },
   {
    "path": "docs/archive/status/status-archive-done-1-1.md",
@@ -252,6 +257,11 @@
    "path": "docs/archive/status/status-archive-done-5-5.md",
    "size": 402,
    "sha256": "e29cddba674073ad25bfff1149ab03c08d82e62f9b53fc64c259c0ad8a22ac14"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-50-51.md",
+   "size": 505,
+   "sha256": "b8f3c42723766845367cd94be46ad5fe500ce5dacd149985118813da8abc4b71"
   },
   {
    "path": "docs/archive/status/status-archive-done-6-6.md",
@@ -500,13 +510,13 @@
   },
   {
    "path": "src/vigia.js",
-   "size": 3746,
-   "sha256": "658913f9256fa17fe124b78f96de10602f3dc3b76a39cd9085c479fcefaaf119"
+   "size": 4102,
+   "sha256": "1f90d05e330e790b3fa5ca668f5e36e54195490fdd96dabcf53f695f261f507d"
   },
   {
    "path": "src/vigiaCore.js",
-   "size": 796,
-   "sha256": "c595c335fca415fdce895bc5533dee634fcbf20078a8ea9a8e21b1d07597bb3e"
+   "size": 1629,
+   "sha256": "cf0e9bad0ee086fd60a5e2e721c0fe866d5943535006fa31d5872939504335f4"
   },
   {
    "path": "src/warmup.js",
@@ -819,6 +829,16 @@
    "sha256": "c87cf6903efe567804a9941237208e23789138bed7234b36104b6bcca3f8f3b2"
   },
   {
+   "path": "test/vigia-mock.test.js",
+   "size": 3609,
+   "sha256": "0ef871709485f474093a2259f4252ed641570c91b1f40b5d07445e545e5d760d"
+  },
+  {
+   "path": "test/vigia-transicoes.test.js",
+   "size": 1757,
+   "sha256": "209d8f99886b89dd62b4f1dcd34efbef960800493180e93b9e6f0778201a9123"
+  },
+  {
    "path": "tsconfig.json",
    "size": 627,
    "sha256": "7fb0f3123f3cd913d130e6ed3dca98f0fdc19257701be291990f102771839c9f"
@@ -826,7 +846,7 @@
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "b14e55e5304359f2daef32d4fb34a8e07741a643299b7580090ca10dca9b39a0"
+   "sha256": "0ce3e63a72e47863078607e84a9e522209e9b7541439042066d9ee4b434aeb2f"
   }
  ]
 }
