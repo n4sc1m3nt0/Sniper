@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T11:33:51.347Z",
- "seal": "5860b9b94b53ff1e42e44aae216cdd814f5cb8fb06b07c81cfc6a059358d3618",
+ "created": "2026-11-25T11:42:55.023Z",
+ "seal": "72b9616f997ec882018d4f607f6f07c30affd9b783d8977df476badbbae15df2",
  "files": [
   {
    "path": ".env.example",
@@ -10,8 +10,8 @@
   },
   {
    "path": ".gitignore",
-   "size": 259,
-   "sha256": "3226475bf59ae167cca07e8bbbb3b94d45d6c0826b72d47d312098ec7c8045c1"
+   "size": 280,
+   "sha256": "d440a77e5359d04d64f1b2c7334b8db72dc14bbe91c28ec2b94361074c94e001"
   },
   {
    "path": "AGENTS.md",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 27745,
-   "sha256": "d576cb9a4a034cc31608d151bb3f067bc342dba9e7c027294dbb264323db62df"
+   "size": 30365,
+   "sha256": "b5a5a07b37203c620c8abc97808bdc15a65b328377e1ac4b90c9559db672aeef"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 7498,
-   "sha256": "a162f05932dcf2743e081fad47ce6700c591bcceeb6c7bdedf5b596899932b2d"
+   "size": 7568,
+   "sha256": "1f49a73acb34a1b0338bfe09b1cb7cc57cfbd76bc74f3b7924f7375fd7cd9150"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-54.md",
-   "size": 24536,
-   "sha256": "efdf9d04dec37ddc29e6a7963c42ff648c2e593477b31c25852c18782772068f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-55.md",
+   "size": 25543,
+   "sha256": "9db934e9c591d9f6285d108488e4955317c1bd7427c7b4ae1cc3693a190e33ca"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "chicla.policy.json",
-   "size": 198,
-   "sha256": "a9155c38b49d51ba7633b8adb61bb75cc6ca85f6f0e2af59b9f83dee6d30c500"
+   "size": 226,
+   "sha256": "ed2a7aec60f9cafbbff178cf01acfb2ac47a9d9acc2f9dab715d67fa906e6147"
   },
   {
    "path": "config.example.json",
@@ -319,6 +319,11 @@
    "sha256": "58ae256167e39ac0c9244cc3e61cfbe6def22aea9f76fdabbb92475f82ade9bb"
   },
   {
+   "path": "src/configurar.js",
+   "size": 6680,
+   "sha256": "3193724663eb41dd91140335b67de5a678bb85d72ed7670e14229621195d5759"
+  },
+  {
    "path": "src/deriva.js",
    "size": 4477,
    "sha256": "8a0ceede21db0566e27bb411473fe992eb60b8bd3ee51bb3b82654656d252b63"
@@ -549,6 +554,11 @@
    "sha256": "cb5948e646154b3c180c63544ddbbb19485bca47f6c98bb87d5920014786e4d6"
   },
   {
+   "path": "test/configurar.test.js",
+   "size": 9587,
+   "sha256": "4a24b72776e945928e1a74c38f6a0f91ccb57236eb8396a150831f27956adb4c"
+  },
+  {
    "path": "test/confirmacao-lista.test.js",
    "size": 3273,
    "sha256": "dd5f5509794edc9b24b2fa69817e845614576a1e577d4134a4f388298c52fbc7"
@@ -560,8 +570,8 @@
   },
   {
    "path": "test/contrato-fixtures.test.js",
-   "size": 10717,
-   "sha256": "160f0599e517bfda2137601ae1849cb54210a38a79a053e540656e9b5b7628da"
+   "size": 10875,
+   "sha256": "4096d2b9cd4ccf7cc83eeab5f4da1c093bdde8ff0dfd2a9d563d0960a3277504"
   },
   {
    "path": "test/deriva.test.js",
@@ -796,7 +806,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "0115e3e373cabd416bd3e21846bc771a3f4b16f2c43dab91bca7bffd9d28da83"
+   "sha256": "508ea59ac964d62ac66f108990d449af0206dad9101545cfc09b4212dd1c9c24"
   }
  ]
 }

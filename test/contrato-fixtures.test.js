@@ -58,6 +58,8 @@ test.after(async () => { if (browser) await browser.close(); });
 async function comPagina(t, conteudo, fn) {
     if (!browser) { t.skip(semBrowser); return; }
     const contexto = await browser.newContext({ javaScriptEnabled: false });
+    // As fixtures trazem a folha de estilos do site real: nenhum pedido de rede sai daqui (regra 5).
+    await contexto.route('**/*', rota => rota.abort());
     try {
         const page = await contexto.newPage();
         await page.setContent(conteudo);

@@ -11,6 +11,7 @@
     "debug",
     ".idea",
     "capturas",
-    "outputs"
+    "outputs",
+    "config.proposto.json"
   ]
 }

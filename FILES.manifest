@@ -1,14 +1,14 @@
 # chicla-manifest v2
 .env.example	b674a18d	610
-.gitignore	d21ae42f	259
+.gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	33357f7d	27745
+CHANGELOG.md	cc19bc33	30365
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	a1e2f372	24345
-INFORESTUDANTE_BOT_PROJECT_STATUS-54.md	1202f1eb	24536
+FILES.baseline.json	0a6a0391	24493
+INFORESTUDANTE_BOT_PROJECT_STATUS-55.md	890605a0	25543
 README.md	b6cc4dc6	18960
 ROADMAP.md	8020d802	23284
-chicla.policy.json	300712eb	198
+chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
 docs/HEARTBEAT.md	f6f0a9a2	2271
@@ -62,6 +62,7 @@ src/agendar.js	380e63f8	11526
 src/anonimizar.js	4ef72385	14317
 src/capturar.js	faa8ab97	8423
 src/config.js	e13d148e	9099
+src/configurar.js	da7ff1a2	6680
 src/deriva.js	2f16a712	4477
 src/diagnostico.js	e930313d	4790
 src/ensaioCaos.js	de5e8857	5041
@@ -108,9 +109,10 @@ test/checkpoints.test.js	976eb0bd	4415
 test/cli-tools.test.js	cbd531a7	7968
 test/config-exemplo.test.js	886be5ca	1987
 test/config-shutdown.test.js	9b4d37c0	2945
+test/configurar.test.js	f7cefed9	9587
 test/confirmacao-lista.test.js	823a0c46	3273
 test/conflitos-reserva.test.js	7858c017	3499
-test/contrato-fixtures.test.js	5fb057cc	10717
+test/contrato-fixtures.test.js	3aa06054	10875
 test/deriva.test.js	e8a40b75	1524
 test/estados.test.js	befc4855	9130
 test/evidencia.test.js	e30c6be4	4919
@@ -157,4 +159,4 @@ test/scripts-sem-efeitos.test.js	525efcaa	2831
 test/sequencial.test.js	9ba94d36	6947
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	33c0ccb9	627
-version.mjs	3f54c262	458
+version.mjs	e535a52c	458
