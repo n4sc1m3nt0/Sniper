@@ -36,7 +36,7 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 ## D+1: depois
 
 1. `npm run estado` e confirma no site, na lista, que as turmas são as que o bot diz.
-2. `npm run relatorio` para a linha do tempo e as métricas da execução.
+2. `npm run relatorio` para a linha do tempo e as métricas da execução; `npm run relatorio -- --posmortem` acrescenta o que correu mal e o que fazer, por ordem de urgência (uma UC «incerta» vem primeiro: verifica à mão, não regravar).
 3. Revê a primeira evidência de uma gravação real em `debug/evidencias-gravacao/` (gate G-4).
 4. Volta a simular: põe `DRY_RUN=true` (ou apaga a linha) no `.env`.
 5. Se precisares de ajuda de alguém, `npm run diagnostico` cria um zip com texto mascarado e sem screenshots; **revê o conteúdo antes de o enviares**. Nunca envies o `.env`, o `auth.json`, o `config.json` ou `capturas/`.
@@ -45,4 +45,4 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 
 ## Ainda não coberto
 
-O pós-mortem automático e a rotação de logs (resto da C4.1) não existem ainda; até lá, `npm run relatorio` e `npm run limpar` são o que há.
+O pós-mortem automático (`--posmortem`) e a rotação do `agendador.log` já existem; do resto da C4.1 falta só o README para outro aluno.

@@ -2,11 +2,11 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	ea6e64a2	21670
+CHANGELOG.md	e4b06421	22918
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	caeb31c5	26594
-INFORESTUDANTE_BOT_PROJECT_STATUS-61.md	ac6f966a	31704
-README.md	bba6288f	19346
+FILES.baseline.json	babf6369	26762
+INFORESTUDANTE_BOT_PROJECT_STATUS-62.md	b5b2ccdf	32443
+README.md	2ca2f685	19486
 ROADMAP.md	8020d802	23284
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
@@ -14,7 +14,7 @@ docs/AUTOMACAO-MACOS.md	110436b1	3361
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
-docs/RUNBOOK-DIA-D.md	4eb6c5e8	4742
+docs/RUNBOOK-DIA-D.md	724b2d4c	4904
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
@@ -94,8 +94,9 @@ src/nucleo.js	73cbc9db	14912
 src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b717ccf0	3368
 src/pontosControlo.js	7900f4c4	3647
+src/posmortem.js	8b8f1d55	3395
 src/preflight.js	9a51833d	6111
-src/relatorio.js	3784b8f5	3326
+src/relatorio.js	84c880fb	3567
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
 src/rotacaoLog.js	48e40f47	1350
@@ -158,6 +159,7 @@ test/modo-gravacao.test.js	122a356d	3898
 test/notas-rodape.test.js	45d7effb	4310
 test/page-state.test.js	995b9bd3	3084
 test/perfis.test.js	0da67067	19827
+test/posmortem.test.js	5fe68175	3744
 test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	43e218d1	2514
 test/regressions.test.js	ccbae0b9	5768
@@ -172,4 +174,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	952f95d4	460
+version.mjs	c142e6ab	458

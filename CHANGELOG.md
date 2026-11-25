@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=61 file=INFORESTUDANTE_BOT_PROJECT_STATUS-61.md app_sha256_12=64bd20231be9 changelog_sha256_12=b42e6a11b5b0 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=62 file=INFORESTUDANTE_BOT_PROJECT_STATUS-62.md app_sha256_12=5f75fafc0234 changelog_sha256_12=fae12e965de3 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 62 — C4.1 fatia 3: pós-mortem automático (v2.0.62)
+
+- **Decisão do dono (`avança`, D52):** pós-mortem automático, só leitura.
+- **`src/posmortem.js` (novo):** `posMortem({ resultados, pedidos })` é pura; classifica cada UC (confirmada, simulada, incerta, parcial, falhada, pendente), conta pedidos com erro ou HTTP >= 400 e lista ações por ordem de urgência (incerta, falhada, parcial, pendente). «Incerta» manda verificar à mão e não regravar; simulação nunca conta como inscrição; sem resultados diz que não sabe, não que correu bem. **`src/relatorio.js`:** `montarRelatorio({ posmortem })` e a opção `--posmortem` (`npm run relatorio -- --posmortem`). README e runbook atualizados.
+- **`test/posmortem.test.js` (novo, 10 testes, vistos falhar antes):** 5 mutações pedidas; 4 apanhadas à primeira (simulada como confirmada, urgência trocada, incerta como falhada, pós-mortem sempre ligado); a do limite HTTP 400 sobreviveu e fechou-se com um teste novo (404 conta, 399 não).
+- **Verificação:** 314 testes passam em Node 22 (304 + 10); `tsc` limpo. Não corri `npm run relatorio` com uma execução real, nem `npm run check`, `ensaio`, `ensaio-caos`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 61 — C4.1 fatia 2: rotação do agendador.log (v2.0.61)
 
