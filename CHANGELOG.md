@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=45 file=INFORESTUDANTE_BOT_PROJECT_STATUS-45.md app_sha256_12=aa79e7c8d7d8 changelog_sha256_12=4a126a466c5e (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=46 file=INFORESTUDANTE_BOT_PROJECT_STATUS-46.md app_sha256_12=b45d4f7b4720 changelog_sha256_12=b8c8f298b840 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`
+
+## Round 46 — D33: o push de T-60 diz o modo (v2.0.46)
+
+- O dono aceitou a D33. `verificarComPush` (`src/pontosControlo.js`) aceita `modo` e, só em T-60, põe o título a começar por «SIMULAÇÃO · » ou «GRAVAÇÃO REAL · » (ex.: «SIMULAÇÃO · InforEstudante T-60: VERDE»). T-10, T-2 e chamadas sem `modo` ficam iguais. `src/agendar.js` passa `modo: modoDeGravacao(process.env.DRY_RUN)` (o `dotenv` já foi carregado no início de `main`); o mesmo `src/modo.js` que o arranque do bot usa.
+- Testes primeiro: 3 novos (2 em `test/checkpoints.test.js`, 1 em `test/agendar.test.js`); os de comportamento do T-60 e o do `agendar.js` vistos falhar antes do código (o de compatibilidade T-10/T-2/sem modo já passava: guarda que nada mudou). 3 mutações apanhadas: trocar SIMULAÇÃO por GRAVAÇÃO REAL, pôr o prefixo em todos os pontos e retirar o `modo` do `agendar.js`.
+- 183 testes passam em Node 22 (180 + 3); `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nenhum push real enviado, nada no site real, nada gravado; não li ficheiros secretos. O teste do `agendar.js` lê o código-fonte (como os vizinhos); o fluxo completo do agendador não foi corrido.
+- Próximo: nada decidido; ver as notas (2) a (5) do estado.
 
 ## Round 45 — C2.5 (D32): `strictPropertyInitialization` e `strictBuiltinIteratorReturn` ligadas (v2.0.45)
 
@@ -69,11 +76,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - Fase 1: `src/heartbeat.js`, `src/evidencia.js` e `src/pontosControlo.js` ficam a 0 com a flag. Só anotações JSDoc (`@type` com `| null` em `timer`, `inFlight`, `antes`, `resposta`, `erroArranque`) e três conversões para `string` em `pingUrl`/`pauseUrl`/`apiKey`, que o `iniciar()` já valida antes de `terminar()` correr. Lógica e asserções intactas.
 - 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos. Não vi estes erros «falhar» em teste (são erros de tipo): a prova de vermelho foi a medição com a flag antes das alterações.
 - Próximo: fase 2 (`otimizador.js` 8, `warmup.js` 2, `telemetria.js`/`relatorio.js`/`listarTurmas.js` 1 cada); depois `inscrever.js` (41) e `test/`.
-
-## Round 36 — C2.5: `useUnknownInCatchVariables` ligada (v2.0.36)
-
-- `tsconfig.json` liga `useUnknownInCatchVariables` (`strict` continua `false`). Medido antes: 37 erros em 20 ficheiros (`src/` e dois `test/`), todos `err.message` ou `err.code` num `catch`; vistos falhar com a flag ligada e agora 0.
-- Correção só de tipos: conversão JSDoc `/** @type {Error} */ (err)` e, em `src/lock.js`, `/** @type {NodeJS.ErrnoException} */` para `.code`. Nenhuma linha de lógica mudou; nenhuma asserção mudou. Passou de «três ficheiros» (regra de CLAUDE.md) porque é uma só flag com o mesmo padrão em todo o lado; fica registado.
-- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
-- Próximo: `strictNullChecks` (121 erros), por fases.
 

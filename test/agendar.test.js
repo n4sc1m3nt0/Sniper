@@ -65,3 +65,9 @@ test('agendador transmite stdout e stderr em tempo real para terminal e log', as
         fs.rmSync(pasta, { recursive: true, force: true });
     }
 });
+
+test('D33: o agendador passa o modo (DRY_RUN) ao push dos pontos de controlo', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
+    const main = fonte.slice(fonte.indexOf('async function main()'));
+    assert.match(main, /verificarComPush\(ponto, \{[^}]*modo: modoDeGravacao\(process\.env\.DRY_RUN\)/);
+});

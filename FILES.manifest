@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	8c966ee5	11603
+CHANGELOG.md	bdc08eb2	12080
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	19c7cee4	22403
-INFORESTUDANTE_BOT_PROJECT_STATUS-45.md	b4bbb10e	18409
+FILES.baseline.json	f4c2257c	22580
+INFORESTUDANTE_BOT_PROJECT_STATUS-46.md	57e9b74f	18528
 README.md	7440122b	18247
 ROADMAP.md	53efab03	20231
 chicla.policy.json	300712eb	198
@@ -25,6 +25,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md	8946fa0d	1086
 docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md	4b3597a7	1171
 docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md	58391efb	1487
 docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md	af8c6972	1277
+docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md	81de31ee	1137
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -53,7 +54,7 @@ mock/servidor.js	135e2cf3	24907
 package-lock.json	bbd37b66	15155
 package.json	69fbf053	1474
 scripts/check.js	0ec0a6fb	2304
-src/agendar.js	2925cf5c	10472
+src/agendar.js	8eae868e	10561
 src/anonimizar.js	18c72d82	7437
 src/capturar.js	258ea1c0	8327
 src/config.js	e13d148e	9099
@@ -81,7 +82,7 @@ src/notificacoes.js	d64f4a94	1503
 src/nucleo.js	a840921f	14128
 src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b717ccf0	3368
-src/pontosControlo.js	bdf7fe82	3165
+src/pontosControlo.js	7900f4c4	3647
 src/preflight.js	9a51833d	6111
 src/relatorio.js	900bf32f	3135
 src/relogio.js	bb137573	1143
@@ -93,11 +94,11 @@ src/verificar.js	59369aa9	5287
 src/vigia.js	fee4df14	3653
 src/vigiaCore.js	d1f433c7	796
 src/warmup.js	be84ee03	2895
-test/agendar.test.js	fad8a215	3799
+test/agendar.test.js	d190e4a6	4158
 test/anonimizar.test.js	3ba32ae8	5604
 test/capturar.test.js	e85921d6	6673
 test/check-runner.test.js	3cd8eff4	1393
-test/checkpoints.test.js	b84f2ed9	2955
+test/checkpoints.test.js	976eb0bd	4415
 test/cli-tools.test.js	0bacfc26	6915
 test/config-exemplo.test.js	886be5ca	1987
 test/config-shutdown.test.js	9b4d37c0	2945
@@ -145,4 +146,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	9ba94d36	6947
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	33c0ccb9	627
-version.mjs	1446afc5	460
+version.mjs	648eb8cd	460

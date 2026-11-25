@@ -15,6 +15,7 @@ const { lerConfig } = require('./config');
 const { adquirirLock } = require('./lock');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { executarPontosDeControlo, executarVerificacoes, verificarComPush } = require('./pontosControlo');
+const { modoDeGravacao } = require('./modo');
 const { inspecionarHost, saltoRelogioExcede } = require('./hostGuard');
 const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
@@ -170,7 +171,7 @@ async function main() {
                 const redeAtual = await sincronizarRelogioServidor(baseUrl);
                 const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
                 for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
-                return verificarComPush(ponto, { config, verificar: async () => monitorPronto && estadoHost.ok && await executarVerificacoes() });
+                return verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => monitorPronto && estadoHost.ok && await executarVerificacoes() });
             },
             notificar: async () => true
         });

@@ -55,10 +55,17 @@ async function executarVerificacoes({ correr = correrComando, log = console.log 
     return true;
 }
 
-async function verificarComPush(ponto, { config = lerConfig('./config.json'), verificar = executarVerificacoes, notificar = enviarPush } = {}) {
+/**
+ * D33: o push de T-60 começa pelo modo («SIMULAÇÃO» ou «GRAVAÇÃO REAL»), para o dono o ver no
+ * telemóvel um minuto antes de abrir. T-10 e T-2 não mudam; sem `modo` também não muda nada.
+ * @param {string} ponto
+ * @param {{ config?: any, verificar?: () => any, notificar?: Function, modo?: { simular: boolean } }} [opcoes]
+ */
+async function verificarComPush(ponto, { config = lerConfig('./config.json'), verificar = executarVerificacoes, notificar = enviarPush, modo } = {}) {
     let ok = false;
     try { ok = await verificar(); } catch (_) { ok = false; }
-    const push = await notificar(config, `InforEstudante ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`,
+    const prefixoModo = ponto === 'T-60' && modo ? `${modo.simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · ` : '';
+    const push = await notificar(config, `${prefixoModo}InforEstudante ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`,
         ok ? 'Verificações concluídas; autorização provisória.' : 'Verificações falharam; inscrição bloqueada.');
     return ok && push;
 }
