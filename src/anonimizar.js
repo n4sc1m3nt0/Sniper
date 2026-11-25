@@ -10,6 +10,12 @@
  * base64) e o valor dos parâmetros `args` dos URLs. Os ids das turmas e das UCs
  * ficam como estão (D12).
  *
+ * Docentes (C0.6): os `--docente` já não são precisos. `descobrirDocentes` lê-os
+ * sozinho: no feed, o «Docente(s):» de cada evento (separados por « e »); no HTML, a
+ * coluna «Docente(s)» das tabelas (separados por `<br>`), o «Docente Responsável:» e os
+ * tooltips do horário (mesmo formato do feed). Os `--docente` dados à mão juntam-se
+ * aos descobertos. Não lê `listaDocentesAula` (vazia em todas as fixtures reais).
+ *
  * Falha fechado (D11): se depois de anonimizar ainda restar o nome, o número,
  * algo com forma de email ou um número de 10 dígitos, não escreve NADA e diz em
  * que ficheiro e linha, sem imprimir o valor. Os PNG não são copiados (os dados
@@ -64,6 +70,77 @@ function substituir(texto, termo, marcador) {
     return out + t.slice(ultimo);
 }
 
+const colapsar = s => s.replace(/\s+/g, ' ').trim();
+
+/** Nomes que uma célula HTML ou um texto do feed contém: separados por <br>, quebra de linha ou « e ». */
+function nomesDeTexto(bruto) {
+    return bruto
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .split(/\n|\s+e\s+/)
+        .map(colapsar)
+        .filter(n => n.length >= 3 && /\p{L}{2}/u.test(n));
+}
+
+/** Junta listas de nomes sem repetir (ignora maiúsculas, acentos e espaços a mais), pela ordem em que aparecem. */
+function juntarNomes(...listas) {
+    const vistos = new Set(), saida = [];
+    for (const nome of listas.flat()) {
+        const chave = fold(colapsar(nome));
+        if (!chave || vistos.has(chave)) continue;
+        vistos.add(chave);
+        saida.push(colapsar(nome));
+    }
+    return saida;
+}
+
+const ROTULO_DOCENTES = /<b>\s*Docente\(s\):\s*<\/b>\s*([^<]*)/gi;
+
+function docentesDoFeed(texto) {
+    let dados;
+    try { dados = JSON.parse(texto); } catch { return []; }
+    const nomes = [];
+    (function visitar(v) {
+        if (typeof v === 'string') {
+            for (const m of v.matchAll(ROTULO_DOCENTES)) nomes.push(...nomesDeTexto(m[1]));
+        } else if (Array.isArray(v)) v.forEach(visitar);
+        else if (v && typeof v === 'object') Object.values(v).forEach(visitar);
+    })(dados);
+    return nomes;
+}
+
+function docentesDoHtml(texto) {
+    // Os tooltips do horário trazem «<b>Docente(s):</b> A e B», como o feed.
+    const nomes = [...texto.matchAll(ROTULO_DOCENTES)].flatMap(m => nomesDeTexto(m[1]));
+    const responsavel = /Docente\s+Respons\S{1,8}vel:\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/gi;
+    for (const m of texto.matchAll(responsavel)) nomes.push(...nomesDeTexto(m[1]));
+
+    // Só as linhas sem outra linha lá dentro: as páginas reais põem tabelas dentro de células.
+    const linhas = /<tr\b[^>]*>((?:(?!<tr\b)[\s\S])*?)<\/tr>/gi;
+    let coluna = -1, fimAnterior = 0;
+    for (const m of texto.matchAll(linhas)) {
+        if (/<table\b/i.test(texto.slice(fimAnterior, m.index))) coluna = -1;
+        fimAnterior = m.index + m[0].length;
+        const celulas = [...m[1].matchAll(/<(t[hd])\b[^>]*>([\s\S]*?)<\/\1>/gi)];
+        const cabecalho = celulas.findIndex(c => c[1].toLowerCase() === 'th' && /^\s*docente\(?s?\)?\s*(\/|<|$)/i.test(c[2].replace(/<[^>]*>/g, '')));
+        if (cabecalho >= 0) coluna = cabecalho;
+        else if (coluna >= 0 && celulas[coluna] && celulas[coluna][1].toLowerCase() === 'td') nomes.push(...nomesDeTexto(celulas[coluna][2]));
+    }
+    return nomes;
+}
+
+/**
+ * Descobre os nomes dos docentes que uma página ou um feed trazem.
+ * @param {string} texto
+ * @param {'html' | 'json'} tipo
+ * @returns {string[]}
+ */
+function descobrirDocentes(texto, tipo) {
+    return juntarNomes(tipo === 'json' ? docentesDoFeed(texto) : docentesDoHtml(texto));
+}
+
 /**
  * @param {string} texto
  * @param {{ nome: any, numero: any, docentes?: string[] }} dados
@@ -71,7 +148,11 @@ function substituir(texto, termo, marcador) {
 function anonimizarTexto(texto, { nome, numero, docentes = [] }) {
     let t = substituir(texto, nome, 'Aluno');
     t = t.split(numero).join(MARCADOR_NUMERO);
-    docentes.forEach((d, i) => { t = substituir(t, d, `Docente ${i + 1}`); });
+    // O nome mais comprido primeiro («Ana Costa Silva» antes de «Ana Costa»); o número é o da ordem dada.
+    docentes
+        .map((d, i) => ({ d, i }))
+        .sort((a, b) => tokens(b.d).length - tokens(a.d).length || a.i - b.i)
+        .forEach(({ d, i }) => { t = substituir(t, d, `Docente ${i + 1}`); });
     return t
         .replace(/data:[\w.+-]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:,')
         .replace(/(<img\b[^>]*?\bsrc\s*=\s*)(["'])[^"']*\2/gi, '$1$2/img-anonima.png$2')
@@ -90,7 +171,7 @@ function procurarResiduos(texto, { nome, numero, docentes = [] }) {
     texto.split('\n').forEach((linha, i) => {
         const f = fold(linha);
         const add = tipo => achados.push({ tipo, linha: i + 1 });
-        const pal = palavras.filter(p => f.includes(p));
+        const pal = palavras.filter(p => new RegExp(`(?<![a-z0-9])${escapar(p)}(?![a-z0-9])`).test(f));
         if (pal.some(p => nomes.has(p))) add('nome');
         if (pal.some(p => !nomes.has(p))) add('docente');
         if (linha.includes(numero)) add('numero');
@@ -114,10 +195,13 @@ function anonimizarPasta({ pasta, saida, nome, numero, docentes = [] }) {
     const ignorados = ficheiros.filter(f => !usaveis.includes(f));
     if (!usaveis.length) throw new Error(`Não há nenhum HTML nem feed JSON em ${pasta}`);
 
-    const opcoes = { nome, numero, docentes };
+    const originais = usaveis.map(f => [f, fs.readFileSync(path.join(origem, f), 'utf8')]);
+    const descobertos = originais.flatMap(([f, t]) => descobrirDocentes(t, /\.json$/i.test(f) ? 'json' : 'html'));
+    const todos = juntarNomes(docentes, descobertos);
+    const opcoes = { nome, numero, docentes: todos };
     const resultado = [], problemas = [];
-    for (const f of usaveis) {
-        const texto = anonimizarTexto(fs.readFileSync(path.join(origem, f), 'utf8'), opcoes);
+    for (const [f, original] of originais) {
+        const texto = anonimizarTexto(original, opcoes);
         for (const r of procurarResiduos(texto, opcoes)) problemas.push(`${f}: ${r.tipo} (linha ${r.linha})`);
         if (/\.json$/i.test(f)) {
             try { JSON.parse(texto); } catch { problemas.push(`${f}: json-invalido`); }
@@ -129,18 +213,19 @@ function anonimizarPasta({ pasta, saida, nome, numero, docentes = [] }) {
     }
     fs.mkdirSync(destino, { recursive: true });
     for (const [f, texto] of resultado) fs.writeFileSync(path.join(destino, f), texto);
-    return { escritos: resultado.map(([f]) => f), ignorados };
+    return { escritos: resultado.map(([f]) => f), ignorados, docentes: todos };
 }
 
-module.exports = { lerArgumentos, anonimizarTexto, procurarResiduos, anonimizarPasta };
+module.exports = { lerArgumentos, anonimizarTexto, procurarResiduos, anonimizarPasta, descobrirDocentes };
 
 if (require.main === module) {
     try {
         const o = lerArgumentos(process.argv.slice(2));
-        const { escritos, ignorados } = anonimizarPasta(o);
+        const { escritos, ignorados, docentes } = anonimizarPasta(o);
         console.log(`Escritos em ${o.saida}: ${escritos.length} ficheiro(s).`);
         if (ignorados.length) console.log(`Não copiados (de propósito): ${ignorados.join(', ')}`);
-        if (!o.docentes.length) console.log('Aviso: não deste nenhum --docente; se houver nomes de docentes no HTML ou no feed, ficaram como estão. Revê antes de fazer commit.');
+        console.log(`Docentes anonimizados: ${docentes.length} (${o.docentes.length} dados com --docente, os outros descobertos nas páginas e nos feeds).`);
+        if (!docentes.length) console.log('Aviso: não achei nenhum docente e não deste nenhum --docente; se houver nomes de docentes no HTML ou no feed, ficaram como estão. Revê antes de fazer commit.');
         console.log('Revê os ficheiros antes de fazer commit: a verificação automática só apanha o que sabe procurar.');
     } catch (err) {
         console.error('Erro:', /** @type {Error} */ (err).message);

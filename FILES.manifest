@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	9e3658b0	16379
+CHANGELOG.md	ddb348c1	19085
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	c7eaf62f	23249
-INFORESTUDANTE_BOT_PROJECT_STATUS-49.md	1d41a523	20499
-README.md	91efdac4	18361
-ROADMAP.md	f41f683f	21649
+FILES.baseline.json	1e3d5ad4	23568
+INFORESTUDANTE_BOT_PROJECT_STATUS-50.md	01bc7071	21715
+README.md	1e3c745a	18593
+ROADMAP.md	30b2b337	22957
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -58,7 +58,7 @@ package-lock.json	bbd37b66	15155
 package.json	69fbf053	1474
 scripts/check.js	0ec0a6fb	2304
 src/agendar.js	8eae868e	10561
-src/anonimizar.js	18c72d82	7437
+src/anonimizar.js	f87f505e	11554
 src/capturar.js	faa8ab97	8423
 src/config.js	e13d148e	9099
 src/deriva.js	2f16a712	4477
@@ -98,6 +98,7 @@ src/vigia.js	630b4e3b	3746
 src/vigiaCore.js	d1f433c7	796
 src/warmup.js	be84ee03	2895
 test/agendar.test.js	d190e4a6	4158
+test/anonimizar-docentes.test.js	2e11f33c	7187
 test/anonimizar.test.js	3ba32ae8	5604
 test/capturar.test.js	e85921d6	6673
 test/check-runner.test.js	3cd8eff4	1393
@@ -151,4 +152,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	9ba94d36	6947
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	33c0ccb9	627
-version.mjs	d8fb64ce	458
+version.mjs	258fe1d9	458

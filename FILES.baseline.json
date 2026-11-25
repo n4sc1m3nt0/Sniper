@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T10:18:36.352Z",
- "seal": "a5e15f2110e21619c33b6eb5ea6b4d56b0db8cef938411f869758ef8df3c45e2",
+ "created": "2026-11-25T10:36:10.392Z",
+ "seal": "0f88897c7a814ed9527315d253ad073ed9a2f121bb9a3c239835d7874dafe267",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 16379,
-   "sha256": "d981be8a7b4e25d2a0386da711cf91babc589b5eadaafe15296a0ad00299460c"
+   "size": 19085,
+   "sha256": "269d0c93fd0a79edc9572aaee66136172510c2950b7cba7fa9deb24993a6a433"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 7209,
-   "sha256": "3d3c39a216bf098ce111315ff0a8ad921f2e764e950806f165a619d4536f55fe"
+   "size": 7257,
+   "sha256": "295e6465af727f5c00322607807b2a8e5ce8b8fd6b71989d5d1d69185972f68f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-49.md",
-   "size": 20499,
-   "sha256": "119ed804d31f195a77d28418f5c3095d68960ac27bd4d85f4dcc78729af3ce86"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-50.md",
+   "size": 21715,
+   "sha256": "cacec91816a29b93185f320bfa5dd1e3afd59e2fdd394db2db90b99cb7245c50"
   },
   {
    "path": "README.md",
-   "size": 18361,
-   "sha256": "1b70c9822adb46f06e4d11d7100ebfda061a5f5becc38d5ba7891b27f74c9556"
+   "size": 18593,
+   "sha256": "278143f483e3d2d987098e95d0e436f5cffecc9a91a09774e437e978f195be27"
   },
   {
    "path": "ROADMAP.md",
-   "size": 21649,
-   "sha256": "1ea795d77bdde17702d15a229dfac0e0fbc9b4e2fc0ac7b4a7e353df40b1a3b6"
+   "size": 22957,
+   "sha256": "524849e4302390e326a3aa1d41e6bfbd7d036236c20ece9a2eb201a36b25eba1"
   },
   {
    "path": "chicla.policy.json",
@@ -300,8 +300,8 @@
   },
   {
    "path": "src/anonimizar.js",
-   "size": 7437,
-   "sha256": "cc47771d5b0a1cab52e009bdff08feb61c3c1275973ee95dc11f127bdb40d20b"
+   "size": 11554,
+   "sha256": "2992a43c425e337b0dedcfb42576def3dd03b71253f0bc83ff784fb6bc4dad76"
   },
   {
    "path": "src/capturar.js",
@@ -497,6 +497,11 @@
    "path": "test/agendar.test.js",
    "size": 4158,
    "sha256": "6bd7586605d8505cd32c209cee4bc3f01b9a30e1e465521c95cf5c11bf535342"
+  },
+  {
+   "path": "test/anonimizar-docentes.test.js",
+   "size": 7187,
+   "sha256": "d0ef9708e9c0ccf2b60451c935084f45cf401647cf375aacb9a7969cdd441c08"
   },
   {
    "path": "test/anonimizar.test.js",
@@ -766,7 +771,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "53e273eb335bb04ba19ce2e4d2ae69c4ad8a2dd12f434c79296d1c53c1106f66"
+   "sha256": "5f3bf675c6f52249979464327795649b080317ea72c0d5217466bcd8f29691a9"
   }
  ]
 }
