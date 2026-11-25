@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=64 file=INFORESTUDANTE_BOT_PROJECT_STATUS-64.md app_sha256_12=28fad79b2a97 changelog_sha256_12=2813c247b9eb (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=65 file=INFORESTUDANTE_BOT_PROJECT_STATUS-65.md app_sha256_12=5ad33ec12647 changelog_sha256_12=00910fe76c59 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 65 — D59 e o `ensaioCaos` pendurado (v2.0.65)
+
+- **Decisão do dono (`ok`, D59):** numa UC em parcial, uma lista ilegível não se lê como «nada inscrito».
+- **`src/inscrever.js`:** `executarInscricaoPorPerfis` devolve `pendente` (com as `jaInscritas` herdadas) quando a lista de uma UC em parcial não se lê, sem marcar nem gravar; tenta outra vez na ronda seguinte. Antes seguia com `''`, e a verificação «as inscritas continuam marcadas» não protegia nada. A mensagem «nada legível» passou a «sem turmas» quando a lista foi lida e está vazia.
+- **`src/ensaioCaos.js`:** o `close` do mock ouve-se desde o arranque (`mockFechou`); antes, um mock que morria cedo deixava o `finally` à espera de um evento que já tinha passado. `main` aceita `{ servidorMock }` para o teste.
+- **Testes (novos, vistos falhar antes):** 3 em `test/parcial-leitura.test.js` (não marca nem simula mesmo com vaga; o estado em parcial não se perde; a ronda seguinte segue) e `test/ensaio-caos.test.js` (2: mock que morre ao arrancar, com e sem erro escrito). Mutação apanhada no `ensaioCaos`.
+- **Achado, não corrigido (D60):** `npm run ensaio-caos` falha neste sandbox também na ronda 63; um 503 faz um clique esperar 20 s e o ensaio tem 30 s. Ver o estado.
+- **Verificação:** 329 testes passam em Node 22 (324 + 5); `npm run check` passa tudo (329 unitários, 33 do mock end-to-end, tsc, consistência, manifesto). Não corri `ensaio`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 64 — nota 3: a UC em parcial lê a lista uma vez por execução (v2.0.64)
 

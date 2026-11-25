@@ -41,7 +41,7 @@ const linha = (aberta) => ({
 });
 nucleo.linhasDaTurma = async (page, codigo) => { c.linhas.push(codigo); return [linha(abertas.has(codigo))]; };
 
-const { executarInscricao } = require('../src/inscrever');
+const { executarInscricao, fecharResultado } = require('../src/inscrever');
 
 const botao = { or() { return botao; }, first() { return botao; }, scrollIntoViewIfNeeded: async () => {}, count: async () => 1 };
 const PAGINA = { locator: () => botao, getByRole: () => botao, url: () => 'http://falso/uc' };
@@ -106,4 +106,43 @@ test('nota 3: lista ilegível não fica guardada: lê outra vez na ronda seguint
     await correr(ci);
     await correr(ci);
     assert.equal(c.lista, 2, 'a leitura falhada não pode ser a que fica guardada');
+});
+
+// D59 (ronda 65): numa UC em parcial, uma lista ilegível não pode ser lida como «nada inscrito»: com a
+// lista por saber o bot não marca nada (as turmas já inscritas podiam ser trocadas por uma preferida).
+test('D59: UC em parcial com a lista ilegível não procura nem marca turmas nessa ronda, mesmo com vaga', async () => {
+    preparar(null);
+    abertas.add('PL9');
+    const ci = ciclo(parcial(['TP1'], ['PL', 'T']));
+    const logs = [];
+    const r = await correr(ci, logs);
+    assert.equal(r.sucesso, false);
+    assert.equal(r.fase, 'pendente');
+    assert.notEqual(r.desistir, true, 'tenta outra vez na ronda seguinte');
+    assert.notEqual(r.simulado, true, 'nem simulou uma gravação');
+    assert.deepEqual(c.linhas, [], 'não mexeu em nenhuma turma da página');
+    assert.match(String(r.motivo), /lista de inscrições/i);
+    assert.match(logs.join('\n'), /não consegui ler a lista/i);
+});
+
+test('D59: o estado em parcial não se perde quando a ronda fica por ler a lista', async () => {
+    preparar(null);
+    const ci = ciclo(parcial(['TP1'], ['PL', 'T']));
+    const r = await correr(ci);
+    assert.deepEqual(r.jaInscritas, ['TP1']);
+    fecharResultado(ci, r);
+    assert.deepEqual(ci.estado.ucs['UC A'].jaInscritas, ['TP1'], 'a ronda seguinte tem de continuar a reconciliar');
+});
+
+test('D59: na ronda seguinte, com a lista legível, a UC em parcial segue normalmente', async () => {
+    preparar(null, 'TP1');
+    abertas.add('PL9');
+    const ci = ciclo(parcial(['TP1'], ['PL', 'T']));
+    const r1 = await correr(ci);
+    fecharResultado(ci, r1);
+    assert.deepEqual(c.linhas, []);
+    const r2 = await correr(ci);
+    assert.equal(r2.simulado, true);
+    assert.deepEqual(r2.turmas, ['TP1', 'PL9']);
+    assert.equal(c.lista, 2);
 });

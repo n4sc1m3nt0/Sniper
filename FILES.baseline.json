@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T22:55:30.335Z",
- "seal": "a0df0b079971c1b7513f982ac69609a1127ce2029c3c5fc8ee0cd623f5761bc4",
+ "created": "2026-11-25T23:13:20.161Z",
+ "seal": "493b6a7f63e6b74bd91ff8151b3625bddb28a68a1722f87cdf431c8fa80f6c25",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25439,
-   "sha256": "197ed659e760e42610c20534bef38ba29ebbe0dcba8c7e816856c1da72869250"
+   "size": 26944,
+   "sha256": "8a096ca1ca0ddc1d2554511bc32ea2d51d15d86ec0149f6eaec39278911e683b"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8361,
-   "sha256": "72a9ea0462d44e530935fd5857afa8c0959c2cda9d918c7f86fef7e4bdaf7045"
+   "size": 8400,
+   "sha256": "0fd96e7543bb3440d8b2d47a7a7b91520a2cc4281a76a97844e7c75f96dc54b4"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-64.md",
-   "size": 35651,
-   "sha256": "d79123df2720edca0e7007323dc84f08fb9cf1370c1f1a2ac739d4b5fbae72cf"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-65.md",
+   "size": 38174,
+   "sha256": "b0b06340272dac9dfe2449b968be2ac0d9f22757b00a6b89fa04e8411b8561b8"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 25723,
-   "sha256": "28c93457650dffca51bc92f15d7bfb6f3edff11537aaf32725df258c1621e233"
+   "size": 26110,
+   "sha256": "7669ad7a3b9063def82093e524ed8ecc7cd9f90fb08c4048a5674a0cf902b9f6"
   },
   {
    "path": "chicla.policy.json",
@@ -370,8 +370,8 @@
   },
   {
    "path": "src/ensaioCaos.js",
-   "size": 5041,
-   "sha256": "212de3edd62784f30a803dca2d291d00162e562cc22d42ed7a651672c9e5fa8a"
+   "size": 5249,
+   "sha256": "46fa704a98a3b7f3a27d3f06087a44199972ad4cc50f48353594e6c2884c366c"
   },
   {
    "path": "src/erros.js",
@@ -415,8 +415,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 52945,
-   "sha256": "0f75332613392e94131a24e08e979993f714514b4783707dfc21ed4efb7ebc95"
+   "size": 53645,
+   "sha256": "065af481eab3eefe57bb186429e0dba95115ad3f778776444d0f8d98d0356e12"
   },
   {
    "path": "src/latencia.js",
@@ -629,6 +629,11 @@
    "sha256": "c22daedd87c5cbcc1e8a84ffa10dd7686f3c145416ce962503b94a6b39655782"
   },
   {
+   "path": "test/ensaio-caos.test.js",
+   "size": 1874,
+   "sha256": "878f6398432ccd12566f7312abc5d9c51ab72e38c516da99135a76582aae40ac"
+  },
+  {
    "path": "test/estados.test.js",
    "size": 9130,
    "sha256": "a7912d210e31ebfaa6ef478bf7f3e645eb69cf85a56a6aefa7f11951eaff3c7c"
@@ -810,8 +815,8 @@
   },
   {
    "path": "test/parcial-leitura.test.js",
-   "size": 5371,
-   "sha256": "b346be79462284eeecb110f18693c5109416b2675f72fef039df7672df327f09"
+   "size": 7164,
+   "sha256": "2b2f3f6132608ba293595e572be665b50e0f99b9258d9bea68618cc1eeb202a0"
   },
   {
    "path": "test/perfis.test.js",
@@ -896,7 +901,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "6eb8ae8782aae7bdd61a642939b35aa31a9d21fe6ddbdcb691d090a92210c09e"
+   "sha256": "edba4d02fd543fc875ff101291b4450efe2ffd9ac603ef7c558fceca57a3a277"
   }
  ]
 }

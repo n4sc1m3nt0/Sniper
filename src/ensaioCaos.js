@@ -47,12 +47,14 @@ async function esperarMock(url, filho) {
     throw new Error('O mock não ficou disponível dentro de 10 segundos.');
 }
 
-async function main() {
+async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {}) {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-ensaio-caos-'));
     const porta = await portaLivre();
     const url = `http://127.0.0.1:${porta}`;
     const envBase = { ...process.env, MOCK_PORT: String(porta), MOCK_CENARIOS: 'caos', MOCK_CHAOS_PERCENT: '30', MOCK_CHAOS_SEED: '20261123', MOCK_DELAY_MS: '0' };
-    const mock = spawn(process.execPath, [path.join(raiz, 'mock/servidor.js')], { cwd: pasta, env: envBase, stdio: ['ignore', 'pipe', 'pipe'] });
+    const mock = spawn(process.execPath, [servidorMock], { cwd: pasta, env: envBase, stdio: ['ignore', 'pipe', 'pipe'] });
+    // Ronda 65: o `close` ouve-se desde o arranque; se o mock morrer cedo, o `finally` não fica à espera de um evento que já passou.
+    const mockFechou = new Promise(resolve => mock.once('close', resolve));
     let logMock = '';
     mock.stdout.on('data', b => { logMock += b.toString(); process.stdout.write(b); });
     mock.stderr.on('data', b => { logMock += b.toString(); process.stdout.write(b); });
@@ -87,7 +89,7 @@ async function main() {
         console.log(`Ensaio concluído: ${resultados.length} UC(s) simuladas; falhas HTTP 503 injetadas e recuperadas; nenhuma inscrição real foi submetida.`);
     } finally {
         mock.kill('SIGTERM');
-        await new Promise(resolve => mock.once('close', resolve));
+        await mockFechou;
         fs.rmSync(pasta, { recursive: true, force: true });
     }
 }

@@ -544,13 +544,19 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
         } else {
             await garantirNaListaDeInscricoes(page, log);
             const lida = await turmasNaLista(page, uc);
-            const naLista = lida || '';
+            if (lida === null) {
+                // D59 (ronda 65): sem saber o que está inscrito não se marca nada (regra 4: nunca gravar às cegas);
+                // as turmas já inscritas podiam ser trocadas por uma preferida. Tenta-se outra vez na ronda seguinte.
+                log(`  [${uc.nome}] AVISO: não consegui ler a lista de inscrições para reconciliar a UC em parcial; não marco nem gravo nada nesta ronda.`);
+                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(anterior), motivo: 'UC em parcial: não consegui ler a lista de inscrições; não gravo sem saber o que está inscrito (tento na ronda seguinte)' };
+            }
+            const naLista = lida;
             for (const { perfil } of grupos) {
                 const codigo = (naLista.match(/[A-Z]+\d+/g) || []).find(c => new RegExp(`^${perfil}\\d+$`).test(c));
                 if (codigo) mantidas.set(perfil, codigo);
             }
-            if (lida !== null) ciclo.leiturasParcial.set(uc.nome, new Map(mantidas));
-            log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'nada legível'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
+            ciclo.leiturasParcial.set(uc.nome, new Map(mantidas)); // só chega aqui com a lista lida
+            log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'sem turmas'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
             if (!(await entrarNaPaginaDaUC(page, uc, log))) {
                 return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
             }
