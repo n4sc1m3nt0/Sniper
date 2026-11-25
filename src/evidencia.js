@@ -1,0 +1,90 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+
+function nomeSeguro(valor) {
+    return String(valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'UC';
+}
+
+function urlSemQuery(valor) {
+    try {
+        const url = new URL(valor);
+        return `${url.origin}${url.pathname}`;
+    } catch (_) { return '[url inválido]'; }
+}
+
+function criarEvidenciaGravacao(page, { uc, turmas, diretorio = path.join('debug', 'evidencias-gravacao') }) {
+    fs.mkdirSync(diretorio, { recursive: true });
+    const id = `${Date.now()}-${randomUUID().slice(0, 8)}-${nomeSeguro(uc)}-${nomeSeguro(turmas.join('+'))}`;
+    /** @type {{ html: string, screenshot: string, estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
+    let antes = null;
+    /** @type {{ metodo: string, caminho: string, status: number } | null} */
+    let resposta = null;
+    let encerrada = false;
+
+    const aoReceberResposta = response => {
+        try {
+            const pedido = response.request();
+            const url = new URL(pedido.url());
+            if (pedido.method().toUpperCase() !== 'POST' || !url.pathname.endsWith('/gravar.do')) return;
+            resposta = { metodo: 'POST', caminho: url.pathname, status: response.status() };
+        } catch (_) { /* resposta não legível: o registo final mostra status null */ }
+    };
+
+    async function snapshot(momento) {
+        const htmlNome = `${id}-${momento}.html`;
+        const screenshotNome = `${id}-${momento}.png`;
+        const html = await page.content();
+        fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 });
+        await page.screenshot({ path: path.join(diretorio, screenshotNome), fullPage: true });
+        return { html: htmlNome, screenshot: screenshotNome };
+    }
+
+    return {
+        async antes({ estadoHttp = null, urlFinal = page.url(), mensagens = [] } = {}) {
+            if (antes) throw new Error('A evidência da gravação já foi iniciada.');
+            page.on('response', aoReceberResposta);
+            antes = {
+                ...(await snapshot('antes')),
+                estadoHttp,
+                urlFinal: urlSemQuery(urlFinal),
+                mensagens: [...new Set(mensagens.map(m => String(m).replace(/\s+/g, ' ').trim()).filter(Boolean))]
+            };
+            return antes;
+        },
+        async depois({ estadoHttp = null, urlFinal = page.url(), mensagens = [] } = {}) {
+            if (!antes) throw new Error('Falta capturar a evidência antes de gravar.');
+            if (encerrada) throw new Error('A evidência da gravação já foi encerrada.');
+            try {
+                const depois = {
+                    ...(await snapshot('depois')),
+                    estadoHttp,
+                    urlFinal: urlSemQuery(urlFinal),
+                    mensagens: [...new Set(mensagens.map(m => String(m).replace(/\s+/g, ' ').trim()).filter(Boolean))]
+                };
+                const registo = {
+                    uc,
+                    turmas,
+                    antes,
+                    depois,
+                    resposta,
+                    urlFinal: depois.urlFinal,
+                    mensagens: depois.mensagens
+                };
+                fs.writeFileSync(path.join(diretorio, `${id}.json`), `${JSON.stringify(registo, null, 2)}\n`, { mode: 0o600 });
+                return registo;
+            } finally {
+                page.off('response', aoReceberResposta);
+                encerrada = true;
+            }
+        },
+        cancelar() {
+            if (!encerrada) page.off('response', aoReceberResposta);
+            encerrada = true;
+        }
+    };
+}
+
+module.exports = { criarEvidenciaGravacao, urlSemQuery };

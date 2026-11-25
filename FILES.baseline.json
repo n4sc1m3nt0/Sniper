@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T00:30:59.684Z",
- "seal": "0170beabf2911ded7ef70b151e8189654e8102199480680e7fd671fac55b10d9",
+ "created": "2026-11-25T00:35:43.329Z",
+ "seal": "ca6014c1267488e99b980efb9c8997c904b3ca0f6ce5444e6d643811e96e6079",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 9075,
-   "sha256": "4bc23501c1e21f279d4382c3231c33e77e6eeab1ba8cc24c17c431a9652ff405"
+   "size": 9356,
+   "sha256": "d2f0a03e010c061af8cd2ba5811a0d39abeafb0c5cf6d3f62225e8475b6b3f56"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 6219,
-   "sha256": "07d87e5a63d20e036a6587d8b11fe4568986f4feddc4121add36730833c42578"
+   "size": 6290,
+   "sha256": "a45d4778de94f3e3409392f3b06431b65ab72a21b6a112d9088c461cf05921e7"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-36.md",
-   "size": 13841,
-   "sha256": "2d33b20eae5df58fbf6fc0c5237b25c6f915887804f7e04cd7348a0b0d4aedef"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-37.md",
+   "size": 14453,
+   "sha256": "9a66a5f00c8eed1c5a3dcffbdd54f0ffbaab10274c178c3d5950ab4676f95d54"
   },
   {
    "path": "README.md",
@@ -87,6 +87,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md",
    "size": 14882,
    "sha256": "d71a964eb02c283d53171912ebb0a15f960626bee444b86fd6c4d26559702189"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
+   "size": 1149,
+   "sha256": "f6bcf5c8618eed399409b94268db7831f773b73ae87e0a858498f40c28ae2b9b"
   },
   {
    "path": "docs/archive/status/status-archive-done-1-1.md",
@@ -280,8 +285,8 @@
   },
   {
    "path": "src/evidencia.js",
-   "size": 3648,
-   "sha256": "36f702b5e21ea42c95e61c6a670aa9c5106a2855a892f625a22e30898a91553f"
+   "size": 3845,
+   "sha256": "f6a40750ab4ba9b5a3831a6398265d09d985671bf732758f51f6ee8834796fe0"
   },
   {
    "path": "src/exportarPagina.js",
@@ -290,8 +295,8 @@
   },
   {
    "path": "src/heartbeat.js",
-   "size": 3249,
-   "sha256": "0c826134383314e8ed054df84c4921d8e0f7395e6c01b9a6a80a7fad015d545b"
+   "size": 3421,
+   "sha256": "0889d3bf8ae9507f34df64af3101b4cde59470246cc6fdf72621824c6891d129"
   },
   {
    "path": "src/horarios.js",
@@ -370,8 +375,8 @@
   },
   {
    "path": "src/pontosControlo.js",
-   "size": 3129,
-   "sha256": "8d52d2c2231210f78be5b451d8b66ab7b0c081df685ad8cd36c7c0e26edeec1f"
+   "size": 3165,
+   "sha256": "dc47dbceaa7dd7b49bee06a6cd769913c6f51235970928187de7b874c2983489"
   },
   {
    "path": "src/preflight.js",
@@ -691,7 +696,7 @@
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "55b209a9036d4463adb1b572f537c8fa18e210cd8a70c11ab7099c54f6bf9ead"
+   "sha256": "4e10f51d6ea0b69ab8d7a184decc79dc8c90ffdd3b58dd3f13dcd6f2fc6d7550"
   }
  ]
 }

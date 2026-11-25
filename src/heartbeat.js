@@ -8,8 +8,10 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
     intervaloMs = Number(process.env.INFORESTUDANTE_HEARTBEAT_INTERVALO_MS) || 60_000,
     fetchImpl = globalThis.fetch, agendarIntervalo = setInterval, cancelarIntervalo = clearInterval,
     log = (_mensagem) => {}, timeoutMs = 5000 } = {}) {
+    /** @type {ReturnType<typeof setInterval> | null} */
     let timer = null;
     let iniciado = false;
+    /** @type {Promise<boolean> | null} */
     let inFlight = null;
 
     async function enviar(url) {
@@ -46,7 +48,7 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
         if (!iniciado) return { ok: false, motivo: 'heartbeat não iniciado' };
         if (inFlight) await inFlight;
         if (!sucesso) {
-            const urlFalha = `${pingUrl.replace(/\/$/, '')}/fail`;
+            const urlFalha = `${/** @type {string} */ (pingUrl).replace(/\/$/, '')}/fail`;
             return { ok: await enviar(urlFalha), motivo: 'execução terminou sem sucesso' };
         }
         const pingOk = await enviar(pingUrl);
@@ -54,8 +56,8 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
         const controlador = new AbortController();
         const limite = setTimeout(() => controlador.abort(), timeoutMs);
         try {
-            const resposta = await fetchImpl(pauseUrl, {
-                method: 'POST', headers: { 'X-Api-Key': apiKey }, body: '', signal: controlador.signal
+            const resposta = await fetchImpl(/** @type {string} */ (pauseUrl), {
+                method: 'POST', headers: { 'X-Api-Key': /** @type {string} */ (apiKey) }, body: '', signal: controlador.signal
             });
             pausaOk = resposta.ok;
             if (!pausaOk) log(`Não consegui pausar o monitor (HTTP ${resposta.status}).`);

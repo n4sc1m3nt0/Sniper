@@ -28,6 +28,7 @@ async function executarPontosDeControlo({ alvo, offsetServidorMs = 0, agora = Da
 
 function correrComando(comando, argumentos, spawnFn = spawn) {
     return new Promise(resolve => {
+        /** @type {Error | null} */
         let erroArranque = null;
         const filho = spawnFn(comando, argumentos, { stdio: 'inherit' });
         filho.on('error', erro => { erroArranque = erro; });

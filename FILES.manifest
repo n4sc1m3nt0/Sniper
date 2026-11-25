@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	192c9209	9075
+CHANGELOG.md	da51386e	9356
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	ea171b29	20811
-INFORESTUDANTE_BOT_PROJECT_STATUS-36.md	478d073b	13841
+FILES.baseline.json	d7c43906	20988
+INFORESTUDANTE_BOT_PROJECT_STATUS-37.md	b7d65c10	14453
 README.md	7440122b	18247
 ROADMAP.md	53efab03	20231
 chicla.policy.json	300712eb	198
@@ -16,6 +16,7 @@ docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
+docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -54,9 +55,9 @@ src/ensaioCaos.js	de5e8857	5041
 src/erros.js	c6bad749	1300
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	ae31b4c2	2912
-src/evidencia.js	c6f1af64	3648
+src/evidencia.js	58c23133	3845
 src/exportarPagina.js	ecff77c1	3296
-src/heartbeat.js	3c98d123	3249
+src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
 src/hostGuard.js	21924578	2715
 src/inscrever.js	d724c7d3	51151
@@ -72,7 +73,7 @@ src/notificacoes.js	d64f4a94	1503
 src/nucleo.js	456f4e71	14100
 src/otimizador.js	4476436d	5541
 src/otimizar.js	b717ccf0	3368
-src/pontosControlo.js	a7d513ee	3129
+src/pontosControlo.js	bdf7fe82	3165
 src/preflight.js	9a51833d	6111
 src/relatorio.js	9f1a47e0	3055
 src/relogio.js	bb137573	1143
@@ -136,4 +137,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	3138c015	6680
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	73e74878	514
-version.mjs	8b4a7ba7	460
+version.mjs	47cc52e7	460
