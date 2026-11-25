@@ -149,7 +149,7 @@ function lerConfig(caminho = './config.json') {
     try {
         config = JSON.parse(fs.readFileSync(caminho, 'utf8'));
     } catch (err) {
-        throw new Error(`Não foi possível ler ${caminho}: ${err.message}`);
+        throw new Error(`Não foi possível ler ${caminho}: ${/** @type {Error} */ (err).message}`);
     }
     return validarConfig(config);
 }

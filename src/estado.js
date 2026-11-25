@@ -15,7 +15,7 @@ function carregarEstado(caminho) {
     try {
         estado = JSON.parse(fs.readFileSync(ficheiro, 'utf8'));
     } catch (err) {
-        throw new Error(`Não foi possível ler ${ficheiro}: ${err.message}`);
+        throw new Error(`Não foi possível ler ${ficheiro}: ${/** @type {Error} */ (err).message}`);
     }
     if (!estado || typeof estado !== 'object' || !estado.ucs || typeof estado.ucs !== 'object' || Array.isArray(estado.ucs)) {
         throw new Error(`Formato inválido em ${ficheiro}; esperado um objeto com o campo "ucs".`);

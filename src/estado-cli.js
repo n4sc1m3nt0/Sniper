@@ -20,7 +20,7 @@ function main() {
 }
 
 if (require.main === module) {
-    try { main(); } catch (err) { console.error(`Não consegui ler o estado: ${err.message}`); process.exitCode = 1; }
+    try { main(); } catch (err) { console.error(`Não consegui ler o estado: ${/** @type {Error} */ (err).message}`); process.exitCode = 1; }
 }
 
 module.exports = { main };

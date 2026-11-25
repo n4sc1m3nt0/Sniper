@@ -133,12 +133,12 @@ async function main() {
                     entrada.ficheiros.push(`${base}-feed.json`);
                     entrada.eventosNoFeed = feed.length;
                 } catch (err) {
-                    entrada.erroFeed = err.message;
+                    entrada.erroFeed = /** @type {Error} */ (err).message;
                 }
                 log(`  [${i + 1}/${alvo.length}] ${nome}: ${entrada.estado}, ${entrada.eventosNoFeed ?? '?'} eventos no feed`);
             } catch (err) {
-                entrada.erro = err.message;
-                log(`  [${i + 1}/${alvo.length}] ${nome}: FALHOU (${err.message})`);
+                entrada.erro = /** @type {Error} */ (err).message;
+                log(`  [${i + 1}/${alvo.length}] ${nome}: FALHOU (${/** @type {Error} */ (err).message})`);
             }
             manifesto.ucs.push(entrada);
             await page.waitForTimeout(opcoes.pausaMs);

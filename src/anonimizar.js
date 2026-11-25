@@ -131,7 +131,7 @@ if (require.main === module) {
         if (!o.docentes.length) console.log('Aviso: não deste nenhum --docente; se houver nomes de docentes no HTML ou no feed, ficaram como estão. Revê antes de fazer commit.');
         console.log('Revê os ficheiros antes de fazer commit: a verificação automática só apanha o que sabe procurar.');
     } catch (err) {
-        console.error('Erro:', err.message);
+        console.error('Erro:', /** @type {Error} */ (err).message);
         process.exit(1);
     }
 }

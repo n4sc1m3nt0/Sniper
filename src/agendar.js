@@ -209,7 +209,7 @@ async function main() {
             libertarLock();
             log('Lock do agendador libertado.');
         } catch (err) {
-            console.error(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}:`, err.message);
+            console.error(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}:`, /** @type {Error} */ (err).message);
         }
     }
 }

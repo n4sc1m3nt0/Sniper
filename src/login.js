@@ -58,7 +58,7 @@ async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
         await page.waitForLoadState('domcontentloaded').catch(() => {});
         await page.waitForTimeout(1000);
     } catch (err) {
-        log(`  (não consegui ajustar o filtro Período Letivo: ${err.message})`);
+        log(`  (não consegui ajustar o filtro Período Letivo: ${/** @type {Error} */ (err).message})`);
     }
 }
 

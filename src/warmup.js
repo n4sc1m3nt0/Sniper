@@ -53,7 +53,7 @@ async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000,
                 log('Keep-alive concluído; sessão ativa.');
             }
         } catch (err) {
-            if (!signal?.aborted) log(`Keep-alive falhou (${err.message}); vou tentar novamente no próximo intervalo.`);
+            if (!signal?.aborted) log(`Keep-alive falhou (${/** @type {Error} */ (err).message}); vou tentar novamente no próximo intervalo.`);
         }
     }
 }

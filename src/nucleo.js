@@ -110,7 +110,7 @@ async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff =
             }
             return;
         } catch (err) {
-            log(`  Falha ao navegar (tentativa ${i}/${tentativas}): ${err.message}`);
+            log(`  Falha ao navegar (tentativa ${i}/${tentativas}): ${/** @type {Error} */ (err).message}`);
             if (i === tentativas) throw err;
             const esperaMs = calcularBackoff(i, opcoesBackoff);
             log(`  Nova tentativa em ${esperaMs} ms (backoff exponencial com jitter).`);

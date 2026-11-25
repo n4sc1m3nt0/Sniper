@@ -250,9 +250,9 @@ async function main() {
                 motivo: !encontrouAlvo ? 'turma alvo não encontrada' : (!voltouBem ? 'falha ao voltar à lista' : 'tudo ok')
             });
         } catch (err) {
-            log(`  [${uc.nome}] ERRO: ${err.message}`);
+            log(`  [${uc.nome}] ERRO: ${/** @type {Error} */ (err).message}`);
             await guardarScreenshot(page, `teste-fluxo-${uc.nome}-ERRO`).catch(() => {});
-            resultados.push({ uc: uc.nome, ok: false, motivo: `erro: ${err.message}` });
+            resultados.push({ uc: uc.nome, ok: false, motivo: `erro: ${/** @type {Error} */ (err).message}` });
         }
     }
 

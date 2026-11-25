@@ -59,7 +59,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
         config = lerConfig('./config.json');
         registar('Configuração', 'OK', `${config.unidadesCurriculares.length} UC(s), sem placeholders`);
     } catch (err) {
-        registar('Configuração', 'FALHA', err.message);
+        registar('Configuração', 'FALHA', /** @type {Error} */ (err).message);
         return 1;
     }
 
@@ -72,7 +72,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
         const minimoMb = Number(env.PREFLIGHT_DISK_MIN_MB) || 100;
         registar('Espaço em disco', livresMb >= minimoMb ? 'OK' : 'FALHA', `${livresMb} MB livres; mínimo ${minimoMb} MB`);
     } catch (err) {
-        registar('Espaço em disco', 'AVISO', err.message);
+        registar('Espaço em disco', 'AVISO', /** @type {Error} */ (err).message);
     }
 
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
@@ -94,7 +94,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
                 ]);
                 registar('Login real e turmas', ausentes.length ? 'FALHA' : 'OK', ausentes.length ? `não encontradas: ${ausentes.join('; ')}` : 'login, UCs e códigos encontrados');
             } catch (err) {
-                registar('Login real e turmas', 'FALHA', err.message);
+                registar('Login real e turmas', 'FALHA', /** @type {Error} */ (err).message);
             }
         }
     } else {

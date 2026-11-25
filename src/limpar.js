@@ -44,7 +44,7 @@ function main(args = process.argv.slice(2)) {
 }
 
 if (require.main === module) {
-    try { main(); } catch (err) { console.error(`Erro ao limpar: ${err.message}`); process.exitCode = 1; }
+    try { main(); } catch (err) { console.error(`Erro ao limpar: ${/** @type {Error} */ (err).message}`); process.exitCode = 1; }
 }
 
 module.exports = { listarAntigos, main };

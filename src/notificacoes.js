@@ -18,7 +18,7 @@ async function enviarPush(config, titulo, corpo, log = (_mensagem) => {}, fetchI
         return true;
     } catch (err) {
         const timeoutAtingido = controller.signal.aborted;
-        log(`Não consegui enviar notificação "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${err.message}`);
+        log(`Não consegui enviar notificação "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${/** @type {Error} */ (err).message}`);
         return false;
     } finally {
         clearTimeout(timer);

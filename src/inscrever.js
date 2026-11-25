@@ -140,7 +140,7 @@ async function alertarImediatamente(titulo, corpo, log) {
     try {
         await enviarPush(carregarConfig(), titulo, corpo, log);
     } catch (err) {
-        log(`  (não consegui enviar alerta imediato: ${err.message})`);
+        log(`  (não consegui enviar alerta imediato: ${/** @type {Error} */ (err).message})`);
     }
 }
 
@@ -353,7 +353,7 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
         }
         log(`  A lista de inscrições mostra ${turmas === null ? 'nada legível' : `"${turmas}"`} para ${uc.nome}; esperava ${codigoTurma}.`);
     } catch (err) {
-        log(`  Não consegui confirmar pela lista (${classificarErro(err)}): ${err.message}`);
+        log(`  Não consegui confirmar pela lista (${classificarErro(err)}): ${/** @type {Error} */ (err).message}`);
     }
 
     try {
@@ -363,7 +363,7 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
             return true;
         }
     } catch (err) {
-        log(`  Não consegui confirmar pelo feed de horários (${classificarErro(err)}): ${err.message}`);
+        log(`  Não consegui confirmar pelo feed de horários (${classificarErro(err)}): ${/** @type {Error} */ (err).message}`);
     }
 
     log(`  Não encontrei confirmação de que a turma "${codigoTurma}" ficou atribuída.`);
@@ -394,10 +394,10 @@ async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamen
         log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
     } catch (err) {
         if (comportamento === 'saltar') {
-            log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: não consegui verificar conflitos de horário: ${err.message}.`);
+            log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: não consegui verificar conflitos de horário: ${/** @type {Error} */ (err).message}.`);
             return true;
         }
-        log(`  [${uc.nome}] AVISO: não consegui verificar conflitos de ${codigoTurma}: ${err.message}; vou tentar a opção.`);
+        log(`  [${uc.nome}] AVISO: não consegui verificar conflitos de ${codigoTurma}: ${/** @type {Error} */ (err).message}; vou tentar a opção.`);
     }
     return false;
 }
@@ -759,9 +759,9 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
                     break;
                 }
                 const categoria = classificarErro(err);
-                log(`  [${nome}] ERRO (${categoria}) nesta ronda: ${err.message} — a tentar de novo...`);
+                log(`  [${nome}] ERRO (${categoria}) nesta ronda: ${/** @type {Error} */ (err).message} — a tentar de novo...`);
                 await guardarScreenshot(page, `${nome}-ERRO`).catch(() => {});
-                ultimoMotivo.set(nome, `${categoria}: ${err.message}`);
+                ultimoMotivo.set(nome, `${categoria}: ${/** @type {Error} */ (err).message}`);
             }
         }
 

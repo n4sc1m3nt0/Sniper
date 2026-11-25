@@ -49,7 +49,7 @@ function main() {
 }
 
 if (require.main === module) {
-    try { main(); } catch (err) { console.error(`Erro ao gerar relatório: ${err.message}`); process.exitCode = 1; }
+    try { main(); } catch (err) { console.error(`Erro ao gerar relatório: ${/** @type {Error} */ (err).message}`); process.exitCode = 1; }
 }
 
 module.exports = { montarRelatorio, main };

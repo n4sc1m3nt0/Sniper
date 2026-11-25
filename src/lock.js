@@ -13,7 +13,7 @@ function processoAtivo(pid) {
         process.kill(pid, 0);
         return true;
     } catch (err) {
-        return err.code === 'EPERM';
+        return /** @type {NodeJS.ErrnoException} */ (err).code === 'EPERM';
     }
 }
 
@@ -40,7 +40,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
     try {
         criarFicheiroExclusivo(ficheiro, dono);
     } catch (err) {
-        if (err.code !== 'EEXIST') throw err;
+        if (/** @type {NodeJS.ErrnoException} */ (err).code !== 'EEXIST') throw err;
         const anterior = lerDono(ficheiro);
         if (processoAtivo(anterior?.pid)) {
             throw new Error(`Já existe um agendador em execução (PID ${anterior.pid}); lock: ${ficheiro}`);
@@ -50,12 +50,12 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
         try {
             criarFicheiroExclusivo(recuperacao, donoRecuperacao);
         } catch (erroRecuperacao) {
-            if (erroRecuperacao.code !== 'EEXIST') throw erroRecuperacao;
+            if (/** @type {NodeJS.ErrnoException} */ (erroRecuperacao).code !== 'EEXIST') throw erroRecuperacao;
             const recuperadorAnterior = lerDono(recuperacao);
             if (processoAtivo(recuperadorAnterior?.pid)) {
                 throw new Error(`Outro processo está a recuperar o lock do agendador (PID ${recuperadorAnterior.pid}).`);
             }
-            try { fs.unlinkSync(recuperacao); } catch (erro) { if (erro.code !== 'ENOENT') throw erro; }
+            try { fs.unlinkSync(recuperacao); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
             criarFicheiroExclusivo(recuperacao, donoRecuperacao);
         }
 
@@ -64,11 +64,11 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
             if (processoAtivo(donoAtual?.pid)) {
                 throw new Error(`Já existe um agendador em execução (PID ${donoAtual.pid}); lock: ${ficheiro}`);
             }
-            try { fs.unlinkSync(ficheiro); } catch (erro) { if (erro.code !== 'ENOENT') throw erro; }
+            try { fs.unlinkSync(ficheiro); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
         } finally {
             const recuperadorAtual = lerDono(recuperacao);
             if (recuperadorAtual?.token === token) {
-                try { fs.unlinkSync(recuperacao); } catch (erro) { if (erro.code !== 'ENOENT') throw erro; }
+                try { fs.unlinkSync(recuperacao); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
             }
         }
         criarFicheiroExclusivo(ficheiro, dono);
@@ -80,7 +80,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
         libertado = true;
         const donoAtual = lerDono(ficheiro);
         if (donoAtual?.token !== token) return;
-        try { fs.unlinkSync(ficheiro); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+        try { fs.unlinkSync(ficheiro); } catch (err) { if (/** @type {NodeJS.ErrnoException} */ (err).code !== 'ENOENT') throw err; }
     };
 }
 

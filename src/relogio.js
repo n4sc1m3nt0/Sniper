@@ -11,7 +11,7 @@ async function sincronizarRelogioServidor(url, { fetchImpl = globalThis.fetch, t
         const meioDoPedido = inicio + (fim - inicio) / 2;
         return { sincronizado: true, offsetMs: servidorMs - meioDoPedido, servidorEm: new Date(servidorMs).toISOString() };
     } catch (err) {
-        return { sincronizado: false, offsetMs: 0, motivo: controller.signal.aborted ? `timeout após ${timeoutMs} ms` : err.message };
+        return { sincronizado: false, offsetMs: 0, motivo: controller.signal.aborted ? `timeout após ${timeoutMs} ms` : /** @type {Error} */ (err).message };
     } finally {
         clearTimeout(timer);
     }

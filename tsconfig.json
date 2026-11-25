@@ -13,6 +13,7 @@
     "strictBindCallApply": true,
     "noImplicitThis": true,
     "alwaysStrict": true,
+    "useUnknownInCatchVariables": true,
     "types": ["node"]
   },
   "include": ["src/**/*.js", "mock/**/*.js", "scripts/**/*.js", "test/**/*.js"]

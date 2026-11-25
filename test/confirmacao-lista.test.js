@@ -52,7 +52,7 @@ async function comPagina(t, fn) {
     try {
         browser = await require('playwright').chromium.launch({ headless: true });
     } catch (err) {
-        t.skip(`browser indisponível: ${err.message.split('\n')[0]}`);
+        t.skip(`browser indisponível: ${/** @type {Error} */ (err).message.split('\n')[0]}`);
         return;
     }
     try {
