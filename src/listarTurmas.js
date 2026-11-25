@@ -22,9 +22,9 @@ const HEADLESS = process.env.HEADLESS === 'true';
     console.log('Na lista de UCs. A procurar todos os links "Inscrições"...');
 
     const linhas = await page.locator('a', { hasText: 'Inscrições' }).evaluateAll(elements =>
-        elements.map((/** @type {HTMLElement} */ el, i) => ({
+        elements.map((el, i) => ({
             indice: i,
-            texto: el.closest('tr') ? el.closest('tr').innerText.replace(/\s+/g, ' ').trim() : el.innerText
+            texto: el.closest('tr') ? el.closest('tr').innerText.replace(/\s+/g, ' ').trim() : /** @type {HTMLElement} */ (el).innerText
         }))
     );
 

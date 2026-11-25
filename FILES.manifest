@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	8702f682	21642
+CHANGELOG.md	7dd66b8e	22628
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	05fed99b	20475
-INFORESTUDANTE_BOT_PROJECT_STATUS-34.md	96fd0801	13310
+FILES.baseline.json	9d66c0f6	20643
+INFORESTUDANTE_BOT_PROJECT_STATUS-35.md	8ed8e7a7	13528
 README.md	7440122b	18247
-ROADMAP.md	b2a18c82	20132
+ROADMAP.md	53efab03	20231
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -30,6 +30,7 @@ docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-30-30.md	2fe206ce	342
+docs/archive/status/status-archive-done-31-31.md	44281953	363
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
 docs/archive/status/status-archive-done-6-6.md	5e3f688b	441
@@ -61,7 +62,7 @@ src/inscrever.js	2cfe0979	50990
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
 src/limpar.js	ac2e1032	2487
-src/listarTurmas.js	696ded33	1663
+src/listarTurmas.js	67bdd0d9	1665
 src/lock.js	f6d9cf7d	3199
 src/login.js	ab35efe2	3100
 src/maquinaEstados.js	9927ad05	4511
@@ -130,8 +131,8 @@ test/perfis.test.js	85c701fe	19782
 test/primeira-leitura.test.js	603c0ca0	4634
 test/propriedades-parsers.test.js	be13b05a	2450
 test/regressions.test.js	ccbae0b9	5768
-test/resilience.test.js	4704c1cf	1837
+test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	3138c015	6680
 test/time-sync-warmup.test.js	ed30f537	2093
-tsconfig.json	0006db80	354
-version.mjs	8dd30a58	460
+tsconfig.json	3fe4fe97	474
+version.mjs	ec256581	460

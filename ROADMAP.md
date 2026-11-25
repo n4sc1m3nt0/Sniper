@@ -77,7 +77,7 @@ Confirmadas a 2026-11-24 (`ok` a todas as sugestões):
 
 - **D1** Sem gravação real de teste às cegas: primeiro C0.1 a C0.3; só depois, e só com uma UC de baixo risco, com a evidência de C1.3 ligada.
 - **D2** JSDoc com `checkJs` (C2.5), não TypeScript.
-- **D30** (proposta, por confirmar) `strict` por flags, só as baratas primeiro.
+- **D30** `strict` por flags, só as baratas primeiro; `noImplicitAny` fica fora. Ronda 35: `strictFunctionTypes`, `strictBindCallApply`, `noImplicitThis`, `alwaysStrict` ligadas.
 - **D3** O vigia de vagas só avisa na v1 (C3.3).
 - **D4** Canal de alerta extra: email (C3.7).
 - **D5** Repositório no GitHub privado, com CI sem segredos.

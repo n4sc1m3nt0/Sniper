@@ -9,6 +9,10 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "strict": false,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
     "types": ["node"]
   },
   "include": ["src/**/*.js", "mock/**/*.js", "scripts/**/*.js", "test/**/*.js"]
