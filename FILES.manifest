@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	f6fe6d69	18771
+CHANGELOG.md	f685bb03	19566
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	eb41c30c	19971
-INFORESTUDANTE_BOT_PROJECT_STATUS-31.md	3f53e759	11657
+FILES.baseline.json	b3ee46f5	20139
+INFORESTUDANTE_BOT_PROJECT_STATUS-32.md	df914a8a	12177
 README.md	7440122b	18247
-ROADMAP.md	2d1f8b03	19763
+ROADMAP.md	591b3708	19883
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -26,6 +26,7 @@ docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
+docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
@@ -35,7 +36,7 @@ docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/pt.inforestudante.bot.agendar.plist	7b76d106	957
 mock/replay.js	735d25be	916
-mock/servidor.js	6672172e	24608
+mock/servidor.js	8cccd211	24656
 package-lock.json	bbd37b66	15155
 package.json	69fbf053	1474
 scripts/check.js	0ec0a6fb	2304
@@ -130,5 +131,5 @@ test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	17b1bf1c	6597
 test/time-sync-warmup.test.js	e0c1feba	2051
-tsconfig.json	fba5a89c	303
-version.mjs	91a65691	460
+tsconfig.json	c6f37bdd	338
+version.mjs	fc75fded	460

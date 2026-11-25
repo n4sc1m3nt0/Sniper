@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T00:04:25.178Z",
- "seal": "a0a9e564382a872a00c1ed499ed89a7cb775e18cf69712890858665725e7af26",
+ "created": "2026-11-25T00:09:31.432Z",
+ "seal": "9ee6ae9a72055681488eea6851f8311364292d16c25a221404d2121e73efa669",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 18771,
-   "sha256": "8c98389920680aab0de5d6dd49290f501f51b09e37d63d1be500c44532615e90"
+   "size": 19566,
+   "sha256": "8538616dfa94418824b8f7be522415a579f53ebf9ab5ed8664d55a50e0ec4968"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 5900,
-   "sha256": "50a62c1e805a61fe4aa09f59fad74bf6d178c687e2d2a11bb59d7bb29fccd072"
+   "size": 5962,
+   "sha256": "54acfa04a17166d22361e2853f88f1d075cae9244790346482152d7279a6e23d"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-31.md",
-   "size": 11657,
-   "sha256": "338a2b04cedf456940d93a9eb6eea757b151b7451cc99d5c8d1c9a4d751f6e21"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-32.md",
+   "size": 12177,
+   "sha256": "ed18967dffc45a48e7f3985e5d82295b10c28d1eae5419da3975a37a044ffd70"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 19763,
-   "sha256": "9097c1afdd8e08d12f6cfb2a535f8b24bd4d2908a96eaa1306a45a3a3af2bb1e"
+   "size": 19883,
+   "sha256": "3517d153e99ac69cb821c1cfd4f6cfa17410cd554228d1658f797f00ac1f4f34"
   },
   {
    "path": "chicla.policy.json",
@@ -139,6 +139,11 @@
    "sha256": "c58c1a02b0bbd5aed5ce28fd99a38aa25158f9ca99458311f3f6ec231040238f"
   },
   {
+   "path": "docs/archive/status/status-archive-done-28-28.md",
+   "size": 324,
+   "sha256": "cd765990c04b862b6e53fdbb4f6cc6915d6992ea5ff04e4cf58faf27942444b1"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-3-3.md",
    "size": 488,
    "sha256": "5de05558e2f8ff48bf690e09664e13030e887c378c164b23ad1de21e3578c756"
@@ -185,8 +190,8 @@
   },
   {
    "path": "mock/servidor.js",
-   "size": 24608,
-   "sha256": "a4c02ce2e3c315118d1cd09209b5001ade18931a649d77ea4a009d37a1746b1a"
+   "size": 24656,
+   "sha256": "2d9c366ef49ef1d12aea4e4bdb30c867fc4c13082817e938053f0dadf8f62a53"
   },
   {
    "path": "package-lock.json",
@@ -660,13 +665,13 @@
   },
   {
    "path": "tsconfig.json",
-   "size": 303,
-   "sha256": "7ad669f8000cca6fba47a638879664e92bac8309aba57f41952d4366f9d5c2fc"
+   "size": 338,
+   "sha256": "37e018cf1e90eac8bcb10884b3ed163b01a66697b81454e76b970f20b31b3901"
   },
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "6d5fca5cdc81c3d07a28a049985f2cbd2d6ecc6f1ee45b21c89cf06f1c470ca2"
+   "sha256": "fc967c6c16f9aa1fdeb668a076be4aa90027cb4fd54d970d0417281b77255490"
   }
  ]
 }

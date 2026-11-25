@@ -11,5 +11,5 @@
     "strict": false,
     "types": ["node"]
   },
-  "include": ["src/**/*.js"]
+  "include": ["src/**/*.js", "mock/**/*.js", "scripts/**/*.js"]
 }

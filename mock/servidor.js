@@ -484,7 +484,7 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 servidor.listen(PORTA, () => {
-    const portaReal = servidor.address().port;
+    const portaReal = /** @type {import('node:net').AddressInfo} */ (servidor.address()).port;
     console.log(`[mock] A correr em http://localhost:${portaReal}`);
     console.log(`[mock] Aponta o bot com: MOCK_BASE_URL=http://localhost:${portaReal}`);
     if (temCenario('caos')) console.log(`[mock] Caos ativo: ${MOCK_CHAOS_PERCENT}% de falhas; seed ${process.env.MOCK_CHAOS_SEED || 20261123}.`);
