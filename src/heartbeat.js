@@ -7,7 +7,7 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
     apiKey = process.env.INFORESTUDANTE_HEARTBEAT_API_KEY,
     intervaloMs = Number(process.env.INFORESTUDANTE_HEARTBEAT_INTERVALO_MS) || 60_000,
     fetchImpl = globalThis.fetch, agendarIntervalo = setInterval, cancelarIntervalo = clearInterval,
-    log = () => {}, timeoutMs = 5000 } = {}) {
+    log = (_mensagem) => {}, timeoutMs = 5000 } = {}) {
     let timer = null;
     let iniciado = false;
     let inFlight = null;

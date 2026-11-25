@@ -1,4 +1,4 @@
-function instalarHandlersShutdown({ controller, log = () => {}, fecharBrowser = async () => {}, emitter = process }) {
+function instalarHandlersShutdown({ controller, log = (_mensagem) => {}, fecharBrowser = async () => {}, emitter = process }) {
     let primeiroSinal = null;
     const receberSinal = sinal => {
         if (controller.signal.aborted) return;
