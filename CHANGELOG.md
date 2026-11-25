@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=52 file=INFORESTUDANTE_BOT_PROJECT_STATUS-52.md app_sha256_12=dc12074f06a8 changelog_sha256_12=d8a8cfc63597 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=53 file=INFORESTUDANTE_BOT_PROJECT_STATUS-53.md app_sha256_12=56b688a09423 changelog_sha256_12=e9ce8be50e7f (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`
+
+## Round 53 — princípio 7: importar um script não faz nada (v2.0.53)
+
+- **Auditoria (ronda 52, `ok` do dono):** o núcleo (`nucleo`, `horarios`, `otimizador`, `vigiaCore`, `maquinaEstados`, `estado`, `lock`, `heartbeat`, …) não escreve no terminal nem lê argumentos; o `process.argv` só aparece em 6 módulos de linha de comandos. Falhas: (1) `inscrever.js` e `agendar.js` escrevem com `console` no `main` e no `log` (por tratar, ronda própria: mexe no caminho que grava); (2) `listarTurmas`, `exportarPagina`, `verificar` e `testarFluxoSemelhante` corriam ao serem importados; (3) `login.js` e `pontosControlo.js` têm `console.log` só como valor por omissão do `log` injetável (anotado).
+- **Falha 2 corrigida:** os quatro scripts passam a ter `main()` exportado e só arrancam com `require.main === module` (`src/listarTurmas.js`: a função anónima autoexecutável passou a `main`). `npm run` e `node src/x.js` continuam a arrancar (visto com `verificar` e `exportarPagina`).
+- **`test/scripts-sem-efeitos.test.js` (novo, 5 testes):** um processo filho importa cada script com `console`, `process.exit` e `playwright.chromium.launch` trocados por um registo, numa pasta vazia, e exige zero efeitos. Vistos falhar antes (4/4: `chromium.launch` e `unhandledRejection` no `listarTurmas`; `console.error` e `process.exit` nos outros); o quinto teste prova que o filho apanha efeitos.
+- **Apanhado pela suite completa:** `test/lock.test.js` (C0.5) procurava o marcador `(async () => {` no `listarTurmas.js`; passou a `async function main()` (só o marcador; a asserção, que o lock vem antes do `chromium.launch`, mantém-se).
+- **Verificação:** 274 testes passam em Node 22 (269 + 5); `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos nem `.env`.
 
 ## Round 52 — C0.3: testes de contrato contra as fixtures reais (v2.0.52)
 

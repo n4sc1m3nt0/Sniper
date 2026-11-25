@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	45151396	23671
+CHANGELOG.md	c9f4d939	25508
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	39d37243	24024
-INFORESTUDANTE_BOT_PROJECT_STATUS-52.md	0df59a85	23045
+FILES.baseline.json	9cdf87a1	24192
+INFORESTUDANTE_BOT_PROJECT_STATUS-53.md	3fd53022	23928
 README.md	b6cc4dc6	18960
 ROADMAP.md	2ed40b3f	23253
 chicla.policy.json	300712eb	198
@@ -69,7 +69,7 @@ src/erros.js	e2cfc30a	1327
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	65b2b618	3088
 src/evidencia.js	42adf1ae	4322
-src/exportarPagina.js	ecff77c1	3296
+src/exportarPagina.js	6596c9b3	3361
 src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
 src/hostGuard.js	21924578	2715
@@ -77,7 +77,7 @@ src/inscrever.js	90c922e6	51849
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
 src/limpar.js	9b71cf60	3540
-src/listarTurmas.js	2d7c944f	1883
+src/listarTurmas.js	8b8fae59	2077
 src/lock.js	8efe22a4	4506
 src/login.js	06829b0c	3123
 src/maquinaEstados.js	9927ad05	4511
@@ -93,8 +93,8 @@ src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
 src/shutdown.js	f4468716	950
 src/telemetria.js	f54b215b	1697
-src/testarFluxoSemelhante.js	0d6f74c4	12261
-src/verificar.js	59369aa9	5287
+src/testarFluxoSemelhante.js	4d6b28d8	12338
+src/verificar.js	87be3323	5352
 src/vigia.js	630b4e3b	3746
 src/vigiaCore.js	d1f433c7	796
 src/warmup.js	be84ee03	2895
@@ -142,7 +142,7 @@ test/host.test.js	b0ff9746	2326
 test/latencia.test.js	159925f0	3451
 test/limitador-recursos.test.js	3c6e2d14	2476
 test/limpar-evidencias.test.js	20861c4b	7491
-test/lock.test.js	f1a7a6ad	4892
+test/lock.test.js	a2a09ca6	4899
 test/mock-replay.test.js	5e16cfd6	2585
 test/modo-gravacao.test.js	5074e826	3899
 test/notas-rodape.test.js	6ade00cc	4148
@@ -152,7 +152,8 @@ test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	be13b05a	2450
 test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	ce029e78	1879
+test/scripts-sem-efeitos.test.js	525efcaa	2831
 test/sequencial.test.js	9ba94d36	6947
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	33c0ccb9	627
-version.mjs	0e6adad7	460
+version.mjs	e34ec4e5	460

@@ -1,10 +1,12 @@
 require('dotenv').config();
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { recusarSeAgendadorAtivo } = require('./lock');
 
 const HEADLESS = process.env.HEADLESS === 'true';
 
-(async () => {
+async function main() {
+    recusarSeAgendadorAtivo('listar');
     const browser = await chromium.launch({ headless: HEADLESS });
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -43,4 +45,13 @@ const HEADLESS = process.env.HEADLESS === 'true';
 
     await page.pause();
     await browser.close();
-})();
+}
+
+if (require.main === module) {
+    main().catch(err => {
+        console.error('Erro:', /** @type {Error} */ (err).message);
+        process.exit(1);
+    });
+}
+
+module.exports = { main };
