@@ -11,5 +11,5 @@
     "strict": false,
     "types": ["node"]
   },
-  "include": ["src/horarios.js", "src/otimizador.js", "src/maquinaEstados.js", "src/latencia.js", "src/limitePedidos.js", "src/hostGuard.js", "src/deriva.js", "src/nucleo.js", "src/preflight.js", "src/diagnostico.js", "src/pontosControlo.js", "src/notificacoes.js", "src/shutdown.js", "src/heartbeat.js", "src/listarTurmas.js"]
+  "include": ["src/**/*.js"]
 }

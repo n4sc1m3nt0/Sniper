@@ -146,7 +146,13 @@ async function alertarImediatamente(titulo, corpo, log) {
 
 // ---- C1.1: fases por UC (ver maquinaEstados.js) ----
 
-/** Ciclo por omissão: tudo em memória, nada vai para o disco. O bot real passa o estado carregado de estado.json. */
+/** @typedef {{ estado: any, persistir?: boolean, caminho?: string }} Ciclo */
+/** @typedef {{ sucesso: boolean, uc?: string, turma?: string, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
+
+/**
+ * Ciclo por omissão: tudo em memória, nada vai para o disco. O bot real passa o estado carregado de estado.json.
+ * @returns {Ciclo}
+ */
 function cicloEmMemoria() { return { estado: { versao: 1, atualizadoEm: null, ucs: {} }, persistir: false }; }
 const registar = (ciclo, nomeUc, fase, dados) => registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
 const gravacoesSemConfirmacao = (ciclo, nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
@@ -402,6 +408,7 @@ async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamen
  * C1.1: depois de uma gravação que não se confirma a UC fica «incerta» e esta
  * chamada acaba aí; a opção seguinte só se tenta numa ronda seguinte, depois
  * de reconciliar com a lista. O resultado traz `fase`, para `fecharResultado`.
+ * @returns {Promise<ResultadoInscricao>}
  */
 async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemoria()) {
     const reconciliacao = await reconciliarIncerta(page, uc, log, ciclo);

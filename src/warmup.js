@@ -1,3 +1,8 @@
+/**
+ * @param {number} ms
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<void>}
+ */
 function esperar(ms, signal) {
     return new Promise(resolve => {
         let terminou = false;
@@ -14,7 +19,7 @@ function esperar(ms, signal) {
     });
 }
 
-async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000, signal, recuperarSessao, log = () => {}, agora = Date.now, esperarFn = esperar }) {
+async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000, signal, recuperarSessao, log = (_mensagem) => {}, agora = Date.now, esperarFn = esperar }) {
     if (!Number.isFinite(alvoMs)) return;
     log(`Sessão aquecida; a aguardar abertura durante até ${Math.max(0, Math.ceil((alvoMs - (agora() + offsetMs)) / 60000))} min.`);
 

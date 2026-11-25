@@ -11,13 +11,13 @@ const raiz = path.resolve(__dirname, '..');
 
 async function portaLivre() {
     const servidor = net.createServer();
-    await new Promise((resolve, reject) => servidor.once('error', reject).listen(0, '127.0.0.1', resolve));
-    const porta = servidor.address().port;
+    await new Promise((resolve, reject) => servidor.once('error', reject).listen(0, '127.0.0.1', () => resolve(undefined)));
+    const porta = /** @type {import('node:net').AddressInfo} */ (servidor.address()).port;
     await new Promise(resolve => servidor.close(resolve));
     return porta;
 }
 
-function executar(comando, args, env, cwd, aoReceber = () => {}) {
+function executar(comando, args, env, cwd, aoReceber = (_texto) => {}) {
     return new Promise((resolve, reject) => {
         const filho = spawn(comando, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
         let saida = '';
