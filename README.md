@@ -4,6 +4,8 @@ Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://
 
 > ⚠️ **Uso responsável.** Este projeto é para uso pessoal (inscreveres-te a ti próprio). Confirma que o regulamento da tua faculdade permite automatizar o processo — usa por tua conta e risco. Não é um projeto oficial nem tem qualquer ligação à Universidade de Coimbra.
 
+> Vais usar isto na tua conta, a partir do projeto de um colega? Começa pelo [guia para outro aluno](docs/OUTRO-ALUNO.md).
+
 ## Como funciona
 
 1. `agendar.js` espera até à hora definida em `config.json` (e reinicia o bot até 3 vezes se ele rebentar).

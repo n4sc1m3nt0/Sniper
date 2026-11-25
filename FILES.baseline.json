@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T17:09:38.191Z",
- "seal": "14c865fa59f8f45d27bbf7750cb01eae77f16be8baa90ebb8c99aafec8164821",
+ "created": "2026-11-25T17:23:29.171Z",
+ "seal": "97dea91b62895b301ff8069b3f1eba106beab872d403ee41d2b941a7c21ec4e9",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22918,
-   "sha256": "cdeef688e9beb0d2313ff3adb2108adc72a3efc038293fdfa9b15befe0222287"
+   "size": 24105,
+   "sha256": "82f8c9e709f160f9459d342dc5111ab8ea73dc25aa90a946b9f606d4e76069f2"
   },
   {
    "path": "CLAUDE.md",
@@ -30,18 +30,18 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8245,
-   "sha256": "f72e25061760dc452c2b0ba420d05f44aa17f50ba6794ad912652feb5aeceded"
+   "size": 8318,
+   "sha256": "5da6b0e910eecc06f1219f91a2a01c286daa71a3a83236806631ee84363a10e9"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-62.md",
-   "size": 32443,
-   "sha256": "19626a04a9150da635ded11896126a6f39517812110b4c1fa3c2e501cf44ce3c"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-63.md",
+   "size": 33048,
+   "sha256": "12ab5d290642698e5e40450f5b58075f759e8f3d71605c36dd754b06ef3ac1a4"
   },
   {
    "path": "README.md",
-   "size": 19486,
-   "sha256": "645bd27f95a4bb18e37e14dfd415e3ff580063a00279c83e2d11315a18b1654b"
+   "size": 19611,
+   "sha256": "def3846f7bc80eaa887de101d9be4342594a00e057412486cefdaede4c4b05e7"
   },
   {
    "path": "ROADMAP.md",
@@ -72,6 +72,11 @@
    "path": "docs/NOTAS-DE-DESENVOLVIMENTO.md",
    "size": 30160,
    "sha256": "7da6d244f3aa924dbb87bacb0cf483a4a793bd7c7e28aac862d57f6bccb873ff"
+  },
+  {
+   "path": "docs/OUTRO-ALUNO.md",
+   "size": 3256,
+   "sha256": "dbaf65a19714fe6bacdf65ad9f56f24165cd0bdb77b66017fafbc07f08d5a117"
   },
   {
    "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
@@ -794,6 +799,11 @@
    "sha256": "19dbc0d5b887788cd2cb688c75d312df10919042a539d4f55bb1d4ea03a89cdb"
   },
   {
+   "path": "test/outro-aluno.test.js",
+   "size": 2378,
+   "sha256": "e3a7cac14672e37500e29cf5fe123180b1d742c7d458eaaaf397cfe96c5eecd3"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 3084,
    "sha256": "023cb4ef2fae6af2fe9cd51bc060b4cfd60e80e694fdc689ddf37ce96d4d5279"
@@ -881,7 +891,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "d2dae216ac31baf73a33f8d75eb81939f3b3640dbeb801350e9bc00aab86632d"
+   "sha256": "698bfb37212608cd5f5681b667aa2512898c7e8c6ecdb989822ef4cce45af153"
   }
  ]
 }

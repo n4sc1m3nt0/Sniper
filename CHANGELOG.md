@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=62 file=INFORESTUDANTE_BOT_PROJECT_STATUS-62.md app_sha256_12=5f75fafc0234 changelog_sha256_12=fae12e965de3 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=63 file=INFORESTUDANTE_BOT_PROJECT_STATUS-63.md app_sha256_12=32109651d9d9 changelog_sha256_12=573997dca634 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 63 — C4.1 fatia 4: guia para outro aluno (v2.0.63)
+
+- **Decisão do dono (`avança`, D53):** o README para outro aluno. C4.1 fechada.
+- **`docs/OUTRO-ALUNO.md` (novo):** instalar, configurar (`.env`, `npm run configurar`, `config.json` à mão), testar sem risco (preflight, verificar, mock; simula por omissão), o que nunca partilhar (`.env`, `auth.json`, `config.json`, `estado.json`, `capturas/`, `debug/`, logs), o dia (remete para o runbook; nunca manda gravar a sério) e o que fazer se algo correr mal. Diz com franqueza que foi testado com um só aluno. Ligado no topo do README.
+- **`test/outro-aluno.test.js` (novo, 6 testes, vistos falhar antes):** secções obrigatórias, todo o `npm run X` é um script real, ligações existem, nenhum `DRY_RUN=false` e remete para o runbook, a secção de segredos nomeia os cinco, README liga ao guia. 5 mutações apanhadas à primeira.
+- **Verificação:** 320 testes passam em Node 22 (314 + 6); `tsc` limpo. O texto é do Claude, a partir do README e do runbook: **não o ensaiei com um aluno que comece do zero** nem corri `npm run check`, `ensaio`, `ensaio-caos`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 62 — C4.1 fatia 3: pós-mortem automático (v2.0.62)
 
