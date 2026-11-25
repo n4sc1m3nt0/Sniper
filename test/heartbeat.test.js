@@ -2,9 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { criarHeartbeat } = require('../src/heartbeat');
 
+/** Os testes passam dublês (fetch, timers) em vez dos tipos reais. */
+const criar = opcoes => criarHeartbeat(/** @type {any} */ (opcoes));
+
 test('exige endereço seguro e chaves do monitor de silêncio', async () => {
     let chamadas = 0;
-    const heartbeat = criarHeartbeat({ fetchImpl: async () => { chamadas++; return { ok: true }; } });
+    const heartbeat = criar({ fetchImpl: async () => { chamadas++; return { ok: true }; } });
     assert.deepEqual(await heartbeat.iniciar(), { ok: false, motivo: 'configuração ausente ou inválida' });
     assert.equal(chamadas, 0);
 });
@@ -13,7 +16,7 @@ test('envia o primeiro ping e mantém heartbeat periódico sem revelar o endpoin
     const chamadas = [];
     let tick;
     const logs = [];
-    const heartbeat = criarHeartbeat({
+    const heartbeat = criar({
         pingUrl: 'https://hc-ping.com/segredo', pauseUrl: 'https://healthchecks.io/api/v3/checks/id/pause', apiKey: 'chave-secreta',
         fetchImpl: async (url, opcoes) => { chamadas.push([url, opcoes]); return { ok: true }; },
         agendarIntervalo: fn => { tick = fn; return 1; }, cancelarIntervalo: () => {}, log: texto => logs.push(texto)
@@ -29,7 +32,7 @@ test('envia o primeiro ping e mantém heartbeat periódico sem revelar o endpoin
 
 test('na conclusão limpa o timer, envia sucesso e pausa o monitor', async () => {
     const chamadas = [];
-    const heartbeat = criarHeartbeat({
+    const heartbeat = criar({
         pingUrl: 'https://hc-ping.com/abc', pauseUrl: 'https://healthchecks.io/api/v3/checks/id/pause', apiKey: 'chave',
         fetchImpl: async (url, opcoes) => { chamadas.push([url, opcoes]); return { ok: true }; },
         agendarIntervalo: () => 9, cancelarIntervalo: id => chamadas.push(['timer', id]), log: () => {}
@@ -43,7 +46,7 @@ test('na conclusão limpa o timer, envia sucesso e pausa o monitor', async () =>
 
 test('primeiro ping falhado não inicia intervalo nem conta como monitor ativo', async () => {
     let timerCriado = false;
-    const heartbeat = criarHeartbeat({
+    const heartbeat = criar({
         pingUrl: 'https://hc-ping.com/abc', pauseUrl: 'https://healthchecks.io/api/v3/checks/id/pause', apiKey: 'chave',
         fetchImpl: async () => ({ ok: false, status: 503 }),
         agendarIntervalo: () => { timerCriado = true; return 1; }, log: () => {}
@@ -55,7 +58,7 @@ test('primeiro ping falhado não inicia intervalo nem conta como monitor ativo',
 
 test('falha ao pausar impede declarar monitor encerrado com sucesso', async () => {
     let chamada = 0;
-    const heartbeat = criarHeartbeat({
+    const heartbeat = criar({
         pingUrl: 'https://hc-ping.com/abc', pauseUrl: 'https://healthchecks.io/api/v3/checks/id/pause', apiKey: 'chave',
         fetchImpl: async () => ({ ok: ++chamada === 1 }),
         agendarIntervalo: () => 1, cancelarIntervalo: () => {}, log: () => {}
@@ -70,7 +73,7 @@ test('espera ping em curso antes de encerrar e pausar o monitor', async () => {
     const chamadas = [];
     let libertarPing;
     let tick;
-    const heartbeat = criarHeartbeat({
+    const heartbeat = criar({
         pingUrl: 'https://hc-ping.com/abc', pauseUrl: 'https://healthchecks.io/api/v3/checks/id/pause', apiKey: 'chave',
         fetchImpl: async url => {
             chamadas.push(url);

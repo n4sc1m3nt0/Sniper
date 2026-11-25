@@ -1,5 +1,11 @@
-<!-- CHANGELOG_FINGERPRINT: seq=32 file=INFORESTUDANTE_BOT_PROJECT_STATUS-32.md app_sha256_12=38c63747799c changelog_sha256_12=96d9c568e693 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=33 file=INFORESTUDANTE_BOT_PROJECT_STATUS-33.md app_sha256_12=75a4c02c7c18 changelog_sha256_12=ef7dde09e073 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
+
+## Round 33 — C2.5 (D29): três testes no tsc (v2.0.33)
+
+- `test/heartbeat.test.js`, `test/agendar.test.js` e `test/evidencia.test.js` entram no `include` do `tsconfig.json`. Eram 29 erros, todos de dublês de teste (fetch, timers, `EventEmitter` como `page` ou como processo filho) passados onde se esperam os tipos reais. Corrigido com conversão JSDoc para `any` no ponto onde o dublê é criado (um auxiliar `criar` em `heartbeat.test.js`, `new EventEmitter()` e o `terminal` nos outros); nenhuma asserção mudou.
+- Visto falhar antes (29 erros); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
+- Faltam 9 ficheiros em `test/` (21 erros): `time-sync-warmup` 4, `cli-tools` 4, `sequencial` 3, `anonimizar` 3, `primeira-leitura` 2, `page-state` 2, `latencia` 1, `config-shutdown` 1, `check-runner` 1.
 
 ## Round 32 — C2.5 (D29): `mock/` e `scripts/` no tsc (v2.0.32)
 

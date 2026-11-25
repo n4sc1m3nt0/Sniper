@@ -26,15 +26,23 @@ test('main valida configuração antes de calcular o alvo ou aguardar', () => {
     assert.ok(main.indexOf('const alvo = calcularAlvo(config)') < main.indexOf('await esperarAte(instanteWarmup, offsetServidorMs)'));
 });
 
+test('agendador recusa host ou relógio inseguros antes de iniciar a inscrição', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
+    const main = fonte.slice(fonte.indexOf('async function main()'));
+    assert.ok(main.indexOf('if (!host.ok)') < main.indexOf('const semaforo ='));
+    assert.ok(main.indexOf('if (!semaforo.ok)') < main.indexOf('correrInscrever('));
+    assert.match(main, /NO-GO: relógio do servidor indisponível[\s\S]*?return;/);
+});
+
 test('agendador transmite stdout e stderr em tempo real para terminal e log', async () => {
     const { EventEmitter } = require('node:events');
     const { PassThrough } = require('node:stream');
     const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'inforestudante-spawn-'));
     const ficheiroLog = path.join(pasta, 'agendador.log');
-    const filho = new EventEmitter();
+    const filho = /** @type {any} */ (new EventEmitter());
     filho.stdout = new PassThrough();
     filho.stderr = new PassThrough();
-    const terminal = { saida: [], erros: [], log(texto) { this.saida.push(texto); }, error(texto) { this.erros.push(texto); } };
+    const terminal = /** @type {any} */ ({ saida: [], erros: [], log(texto) { this.saida.push(texto); }, error(texto) { this.erros.push(texto); } });
     try {
         const resultado = correrInscrever({ spawnFn: () => filho, ficheiroLog, terminal });
         filho.stdout.write('progresso da UC\nlinha parcial');

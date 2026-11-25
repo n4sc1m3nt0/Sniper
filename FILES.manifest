@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	f685bb03	19566
+CHANGELOG.md	206aa037	20446
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	b3ee46f5	20139
-INFORESTUDANTE_BOT_PROJECT_STATUS-32.md	df914a8a	12177
+FILES.baseline.json	b2c9adad	20307
+INFORESTUDANTE_BOT_PROJECT_STATUS-33.md	91249463	12600
 README.md	7440122b	18247
-ROADMAP.md	591b3708	19883
+ROADMAP.md	9990225d	19956
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -27,6 +27,7 @@ docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
 docs/archive/status/status-archive-done-28-28.md	a183c07f	324
+docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
@@ -80,7 +81,7 @@ src/verificar.js	59369aa9	5287
 src/vigia.js	fee4df14	3653
 src/vigiaCore.js	d1f433c7	796
 src/warmup.js	a84726ca	2482
-test/agendar.test.js	228121a3	3757
+test/agendar.test.js	fad8a215	3799
 test/anonimizar.test.js	8acebc9e	5581
 test/capturar.test.js	e85921d6	6673
 test/check-runner.test.js	585d2051	1372
@@ -92,7 +93,7 @@ test/confirmacao-lista.test.js	cf267097	3250
 test/conflitos-reserva.test.js	7858c017	3499
 test/deriva.test.js	9a57dc90	1482
 test/estados.test.js	befc4855	9130
-test/evidencia.test.js	eb958142	4790
+test/evidencia.test.js	2a8b3abf	4832
 test/fixtures-reais.test.js	86c93844	2701
 test/fixtures/real/01-analise-matematica-i-feed.json	96bf6f97	72476
 test/fixtures/real/01-analise-matematica-i.html	7e8595f1	98319
@@ -116,7 +117,7 @@ test/fixtures/real/10-topicos-de-fisica-moderna-feed.json	f7e3bfe6	133026
 test/fixtures/real/10-topicos-de-fisica-moderna.html	d4bd801c	43164
 test/fixtures/real/README.md	9e49b6e6	2705
 test/fixtures/real/lista.html	0073ae58	89550
-test/heartbeat.test.js	f35e1745	4610
+test/heartbeat.test.js	a093ea16	4698
 test/host.test.js	b0ff9746	2326
 test/latencia.test.js	2ac529b2	3430
 test/limitador-recursos.test.js	3c6e2d14	2476
@@ -131,5 +132,5 @@ test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	4704c1cf	1837
 test/sequencial.test.js	17b1bf1c	6597
 test/time-sync-warmup.test.js	e0c1feba	2051
-tsconfig.json	c6f37bdd	338
-version.mjs	fc75fded	460
+tsconfig.json	6e001b90	414
+version.mjs	62c0dd8f	460
