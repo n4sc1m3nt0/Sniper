@@ -66,8 +66,9 @@ test('argumentos: obrigatórios, validação e docentes repetidos', () => {
     assert.deepEqual(a.docentes, ['A B', 'C D']);
     assert.equal(a.saida, path.join('test', 'fixtures', 'real'));
     assert.throws(() => lerArgumentos(['--nome', NOME, '--numero', NUMERO]), /pasta/);
-    assert.throws(() => lerArgumentos(['p', '--numero', NUMERO]), /--nome/);
-    assert.throws(() => lerArgumentos(['p', '--nome', NOME]), /--numero/);
+    // C0.6: nome e número já não são obrigatórios na linha de comandos; lêem-se das páginas (ver anonimizar-aluno.test.js).
+    assert.deepEqual([lerArgumentos(['p']).nome, lerArgumentos(['p']).numero], [null, null]);
+    assert.throws(() => lerArgumentos(['p', '--nome']), /--nome/);
     assert.throws(() => lerArgumentos(['p', '--nome', NOME, '--numero', 'abc']), /--numero/);
     assert.throws(() => lerArgumentos(['p', '--nome', NOME, '--numero', NUMERO, '--x']), /desconhecido/);
 });

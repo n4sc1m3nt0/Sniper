@@ -3,7 +3,12 @@
  * escritos por `npm run capturar`) e escreve versões sem dados pessoais em
  * test/fixtures/real/.
  *
- *   npm run anonimizar -- capturas/2026-11-24_101500 --nome "Nome Completo" --numero 2021123456 --docente "Nome Docente"
+ *   npm run anonimizar -- capturas/2026-11-24_101500
+ *
+ * O nome e o número do aluno (C0.6) lêem-se do cabeçalho das páginas, «Nome - número»,
+ * que está em todas; `--nome` e `--numero` só servem para o que a leitura não vê, e se
+ * não baterem com o lido recusa-se. Se as páginas trouxerem alunos diferentes, recusa
+ * também. Nenhum dos dois valores se imprime. O `.env` não se lê (não traz o nome).
  *
  * O que muda (D9, D10): nome e número do aluno, nomes dos docentes ("Docente 1",
  * "Docente 2", ... pela ordem dos --docente), imagens (src de <img> e data:
@@ -51,8 +56,7 @@ function lerArgumentos(argv) {
         else throw new Error('Só pode haver uma pasta de capturas');
     }
     if (!o.pasta) throw new Error('Falta a pasta de capturas (ex.: capturas/2026-11-24_101500)');
-    if (!o.nome || tokens(o.nome).length < 1) throw new Error('Falta --nome "Nome Completo" do aluno');
-    if (!o.numero || !/^\d{5,}$/.test(o.numero)) throw new Error('Falta --numero (só dígitos) do aluno');
+    if (o.numero !== null && !/^\d{5,}$/.test(o.numero)) throw new Error('--numero só leva dígitos (5 ou mais)');
     return o;
 }
 
@@ -132,6 +136,20 @@ function docentesDoHtml(texto) {
 }
 
 /**
+ * O cabeçalho de cada página traz uma linha «Nome Completo - 2021123456<br>». O nome
+ * tem de ter pelo menos duas palavras e o número pelo menos 7 dígitos, para não apanhar
+ * linhas como «Sala - C5.4<br>». Os `<span>` com «Aluno» do cabeçalho não se usam:
+ * numa página anonimizada não se distingue o nome do rótulo.
+ * @param {string} texto
+ * @returns {{ nome: string, numero: string } | null}
+ */
+function descobrirAluno(texto) {
+    const m = texto.match(/^[ \t]*(\p{L}[\p{L}'.\- ]*?\p{L})[ \t]+-[ \t]+(\d{7,})[ \t]*<br\s*\/?>[ \t]*$/mu);
+    if (!m || tokens(m[1]).length < 2) return null;
+    return { nome: colapsar(m[1]), numero: m[2] };
+}
+
+/**
  * Descobre os nomes dos docentes que uma página ou um feed trazem.
  * @param {string} texto
  * @param {'html' | 'json'} tipo
@@ -165,15 +183,16 @@ function anonimizarTexto(texto, { nome, numero, docentes = [] }) {
  * @param {{ nome: any, numero: any, docentes?: string[] }} dados
  */
 function procurarResiduos(texto, { nome, numero, docentes = [] }) {
-    const palavras = [...tokens(nome), ...docentes.flatMap(tokens)].filter(p => p.length >= 4);
     const nomes = new Set(tokens(nome).filter(p => p.length >= 4));
+    const inteira = (p, f) => new RegExp(`(?<![a-z0-9])${escapar(p)}(?![a-z0-9])`).test(f);
     const achados = [];
     texto.split('\n').forEach((linha, i) => {
         const f = fold(linha);
-        const add = tipo => achados.push({ tipo, linha: i + 1 });
-        const pal = palavras.filter(p => new RegExp(`(?<![a-z0-9])${escapar(p)}(?![a-z0-9])`).test(f));
-        if (pal.some(p => nomes.has(p))) add('nome');
-        if (pal.some(p => !nomes.has(p))) add('docente');
+        const add = (tipo, quem) => achados.push(quem ? { tipo, linha: i + 1, quem } : { tipo, linha: i + 1 });
+        if ([...nomes].some(p => inteira(p, f))) add('nome');
+        // Os docentes não são dados sensíveis (ROADMAP, C0.6): diz-se qual ficou. O aluno nunca.
+        const quem = docentes.filter(d => tokens(d).some(p => p.length >= 4 && !nomes.has(p) && inteira(p, f)));
+        if (quem.length) add('docente', quem);
         if (linha.includes(numero)) add('numero');
         if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(linha)) add('email');
         const dez = (linha.match(/(?<!\d)\d{10}(?!\d)/g) || []).filter(n => n !== numero && n !== MARCADOR_NUMERO);
@@ -182,10 +201,23 @@ function procurarResiduos(texto, { nome, numero, docentes = [] }) {
     return achados;
 }
 
+/** O aluno do cabeçalho de todas as páginas; recusa se houver mais de um (sem dizer quais). */
+function alunoDasPaginas(originais) {
+    const vistos = new Map();
+    for (const [f, texto] of originais) {
+        if (/\.json$/i.test(f)) continue;
+        const a = descobrirAluno(texto);
+        if (a) vistos.set(`${fold(a.nome)}|${a.numero}`, a);
+    }
+    if (vistos.size > 1) throw new Error('As páginas trazem alunos diferentes no cabeçalho; separa-as por pasta ou usa --nome e --numero');
+    return [...vistos.values()][0] || null;
+}
+
 /**
- * @param {{ pasta: any, saida: any, nome: any, numero: any, docentes?: string[] }} dados
+ * @param {{ pasta: any, saida: any, nome?: any, numero?: any, docentes?: string[] }} dados
  */
-function anonimizarPasta({ pasta, saida, nome, numero, docentes = [] }) {
+function anonimizarPasta(dados) {
+    let { pasta, saida, nome, numero, docentes = [] } = dados;
     const origem = path.resolve(pasta), destino = path.resolve(saida);
     const rel = path.relative(origem, destino);
     if (rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))) throw new Error('A pasta de saída não pode ficar dentro da pasta de capturas');
@@ -196,13 +228,23 @@ function anonimizarPasta({ pasta, saida, nome, numero, docentes = [] }) {
     if (!usaveis.length) throw new Error(`Não há nenhum HTML nem feed JSON em ${pasta}`);
 
     const originais = usaveis.map(f => [f, fs.readFileSync(path.join(origem, f), 'utf8')]);
+    const lido = alunoDasPaginas(originais);
+    // Dados à mão e lidos têm de bater: se o --nome fosse outro, o nome das páginas ficava lá sem ninguém o procurar.
+    if (lido && ((nome && fold(colapsar(nome)) !== fold(lido.nome)) || (numero && numero !== lido.numero))) {
+        throw new Error('O --nome ou o --numero não bate com o do cabeçalho das páginas; corrige-o ou tira-o (as páginas já dizem quem é)');
+    }
+    nome = nome || (lido && lido.nome) || null;
+    numero = numero || (lido && lido.numero) || null;
+    if (!nome) throw new Error('Falta o nome do aluno: não o achei no cabeçalho («Nome - número») das páginas; usa --nome "Nome Completo"');
+    if (!numero) throw new Error('Falta o número do aluno: não o achei no cabeçalho («Nome - número») das páginas; usa --numero N');
+    const alunoLido = { nome: !dados.nome, numero: !dados.numero };
     const descobertos = originais.flatMap(([f, t]) => descobrirDocentes(t, /\.json$/i.test(f) ? 'json' : 'html'));
     const todos = juntarNomes(docentes, descobertos);
     const opcoes = { nome, numero, docentes: todos };
     const resultado = [], problemas = [];
     for (const [f, original] of originais) {
         const texto = anonimizarTexto(original, opcoes);
-        for (const r of procurarResiduos(texto, opcoes)) problemas.push(`${f}: ${r.tipo} (linha ${r.linha})`);
+        for (const r of procurarResiduos(texto, opcoes)) problemas.push(`${f}: ${r.tipo}${r.quem ? ` «${r.quem.join('», «')}»` : ''} (linha ${r.linha})`);
         if (/\.json$/i.test(f)) {
             try { JSON.parse(texto); } catch { problemas.push(`${f}: json-invalido`); }
         }
@@ -213,17 +255,18 @@ function anonimizarPasta({ pasta, saida, nome, numero, docentes = [] }) {
     }
     fs.mkdirSync(destino, { recursive: true });
     for (const [f, texto] of resultado) fs.writeFileSync(path.join(destino, f), texto);
-    return { escritos: resultado.map(([f]) => f), ignorados, docentes: todos };
+    return { escritos: resultado.map(([f]) => f), ignorados, docentes: todos, alunoLido };
 }
 
-module.exports = { lerArgumentos, anonimizarTexto, procurarResiduos, anonimizarPasta, descobrirDocentes };
+module.exports = { lerArgumentos, anonimizarTexto, procurarResiduos, anonimizarPasta, descobrirDocentes, descobrirAluno };
 
 if (require.main === module) {
     try {
         const o = lerArgumentos(process.argv.slice(2));
-        const { escritos, ignorados, docentes } = anonimizarPasta(o);
+        const { escritos, ignorados, docentes, alunoLido } = anonimizarPasta(o);
         console.log(`Escritos em ${o.saida}: ${escritos.length} ficheiro(s).`);
         if (ignorados.length) console.log(`Não copiados (de propósito): ${ignorados.join(', ')}`);
+        console.log(`Aluno: nome ${alunoLido.nome ? 'lido das páginas' : 'dado por --nome'}, número ${alunoLido.numero ? 'lido das páginas' : 'dado por --numero'} (não se imprimem).`);
         console.log(`Docentes anonimizados: ${docentes.length} (${o.docentes.length} dados com --docente, os outros descobertos nas páginas e nos feeds).`);
         if (!docentes.length) console.log('Aviso: não achei nenhum docente e não deste nenhum --docente; se houver nomes de docentes no HTML ou no feed, ficaram como estão. Revê antes de fazer commit.');
         console.log('Revê os ficheiros antes de fazer commit: a verificação automática só apanha o que sabe procurar.');
