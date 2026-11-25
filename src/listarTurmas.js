@@ -22,10 +22,13 @@ const HEADLESS = process.env.HEADLESS === 'true';
     console.log('Na lista de UCs. A procurar todos os links "Inscrições"...');
 
     const linhas = await page.locator('a', { hasText: 'Inscrições' }).evaluateAll(elements =>
-        elements.map((el, i) => ({
-            indice: i,
-            texto: el.closest('tr') ? el.closest('tr').innerText.replace(/\s+/g, ' ').trim() : /** @type {HTMLElement} */ (el).innerText
-        }))
+        elements.map((el, i) => {
+            const linhaDaTabela = /** @type {HTMLElement | null} */ (el.closest('tr'));
+            return {
+                indice: i,
+                texto: linhaDaTabela ? linhaDaTabela.innerText.replace(/\s+/g, ' ').trim() : /** @type {HTMLElement} */ (el).innerText
+            };
+        })
     );
 
     console.log(`Encontrei ${linhas.length} link(s) "Inscrições":`);

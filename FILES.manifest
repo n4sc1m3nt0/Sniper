@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	4236d05f	9901
+CHANGELOG.md	459a5e52	10006
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	8e8912e6	21165
-INFORESTUDANTE_BOT_PROJECT_STATUS-38.md	5d76d725	14970
+FILES.baseline.json	c1e4cca2	21341
+INFORESTUDANTE_BOT_PROJECT_STATUS-39.md	5dda26cf	15280
 README.md	7440122b	18247
 ROADMAP.md	53efab03	20231
 chicla.policy.json	300712eb	198
@@ -18,6 +18,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
+docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -65,7 +66,7 @@ src/inscrever.js	d724c7d3	51151
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
 src/limpar.js	9fc2c13b	2510
-src/listarTurmas.js	67bdd0d9	1665
+src/listarTurmas.js	82dc0ee6	1789
 src/lock.js	4de749a0	3472
 src/login.js	06829b0c	3123
 src/maquinaEstados.js	9927ad05	4511
@@ -76,12 +77,12 @@ src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b717ccf0	3368
 src/pontosControlo.js	bdf7fe82	3165
 src/preflight.js	9a51833d	6111
-src/relatorio.js	9f1a47e0	3055
+src/relatorio.js	900bf32f	3135
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
 src/shutdown.js	f4468716	950
 src/telemetria.js	f54b215b	1697
-src/testarFluxoSemelhante.js	888789b2	12206
+src/testarFluxoSemelhante.js	0d6f74c4	12261
 src/verificar.js	59369aa9	5287
 src/vigia.js	fee4df14	3653
 src/vigiaCore.js	d1f433c7	796
@@ -138,4 +139,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	3138c015	6680
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	73e74878	514
-version.mjs	4f7ed20a	460
+version.mjs	f6109835	460

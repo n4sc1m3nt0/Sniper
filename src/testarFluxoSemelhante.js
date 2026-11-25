@@ -90,6 +90,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
         .filter({ hasNot: page.locator('table') });
     const totalPagina = await todasAsLinhasDaPagina.count();
 
+    /** @type {import('playwright').Locator | null} */
     let linhaAlvo = null;
     for (let i = 0; i < totalPagina; i++) {
         const linha = todasAsLinhasDaPagina.nth(i);

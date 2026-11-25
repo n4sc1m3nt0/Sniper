@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T00:39:04.335Z",
- "seal": "355061f613f81af2306e974dd2ca45308f99f740a792306f2db9de3f8b8477a2",
+ "created": "2026-11-25T00:41:01.197Z",
+ "seal": "a702098c4019033de197bd6d044ccc0da1c499b7464b6dc133d5c6eec13f888c",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 9901,
-   "sha256": "34fb0fdb1da13b06e2e8029b7cb265fcb8a82a91ceb0aef26a3a79f9b5ffaea2"
+   "size": 10006,
+   "sha256": "7f41d811267e099242499a3f6eeab1190cb2058ec3461bf88cf5c9694f3ffcb1"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 6360,
-   "sha256": "52e8fd10e98df6bf8d3bdaec760725e42eddd1ed9049fa59b22f93e1146e6ea4"
+   "size": 6432,
+   "sha256": "f967488710db23f704a0d54f272d4ec4d6fb04860c71b52fb1eae50df00ee382"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-38.md",
-   "size": 14970,
-   "sha256": "fb11ae476d4c74a1061ae40b9f906d34c64919d0c6f8111f0a105da432fa662a"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-39.md",
+   "size": 15280,
+   "sha256": "9bd03336c37b342f2d02bab1d2963e58f4e946b09302115d2e516a21389c308c"
   },
   {
    "path": "README.md",
@@ -97,6 +97,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md",
    "size": 931,
    "sha256": "b80e7c18cb155a1eca4f833d2a2a530721854db708d1f3bf00bb09a5c3b93816"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md",
+   "size": 1181,
+   "sha256": "2b63f0b2e5a624d2fbed0c97ab7ad66e29ad522a6a5683c61f7db866d692ce2f"
   },
   {
    "path": "docs/archive/status/status-archive-done-1-1.md",
@@ -335,8 +340,8 @@
   },
   {
    "path": "src/listarTurmas.js",
-   "size": 1665,
-   "sha256": "56016c12f3c6fb69afe6a0ac3419f7d73e3695657977a275c656a45ad48994eb"
+   "size": 1789,
+   "sha256": "74fe86b0b48103a2aa6e2db86f49eef8175fb818fcceaee552d1566501ba722e"
   },
   {
    "path": "src/lock.js",
@@ -390,8 +395,8 @@
   },
   {
    "path": "src/relatorio.js",
-   "size": 3055,
-   "sha256": "bcb0fecd7773e20941e37055538968d60f91c8218c0db7cfb94b4c4da75fa54f"
+   "size": 3135,
+   "sha256": "0cccaee2cd3cdce4c947783eb37f2057a5a52c30cb1bc5243ff0c4fa32ecf179"
   },
   {
    "path": "src/relogio.js",
@@ -415,8 +420,8 @@
   },
   {
    "path": "src/testarFluxoSemelhante.js",
-   "size": 12206,
-   "sha256": "8238090c9fb7471afadcc5b4ac18f42f43a3d2acf22081834947129497b38fef"
+   "size": 12261,
+   "sha256": "969ffc985dc064579c37f5a002dbd330a6f84486c16fbe283e937817cb42bddd"
   },
   {
    "path": "src/verificar.js",
@@ -701,7 +706,7 @@
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "aa54fca298bbcc482840e42e16e7f3f6ce96bdf7e6be32eb88c0e95fe3e5e812"
+   "sha256": "aaf7385d354b87fab449b9e8190ed4a49fdf2c8993b8df54ed7810cffe42297a"
   }
  ]
 }

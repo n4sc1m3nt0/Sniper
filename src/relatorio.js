@@ -7,6 +7,9 @@ function maisRecente(pasta, prefixo, extensao) {
         .sort((a, b) => b.mtime - a.mtime)[0]?.nome || null;
 }
 
+/**
+ * @param {{ resultados: any, logs?: string[], pedidos?: any[] }} dados
+ */
 function montarRelatorio({ resultados, logs = [], pedidos = [] }) {
     const datas = logs.map(l => Date.parse(l.slice(0, 24))).filter(Number.isFinite);
     const inicio = datas.length ? new Date(Math.min(...datas)).toISOString() : null;

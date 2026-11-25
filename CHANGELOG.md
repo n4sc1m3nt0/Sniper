@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=38 file=INFORESTUDANTE_BOT_PROJECT_STATUS-38.md app_sha256_12=2674318b8e4d changelog_sha256_12=39dcfd1caa75 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=39 file=INFORESTUDANTE_BOT_PROJECT_STATUS-39.md app_sha256_12=1f8b38408364 changelog_sha256_12=9f3aeb2de082 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`
+
+## Round 39 — C2.5: `strictNullChecks`, fase 3a (v2.0.39)
+
+- `strictNullChecks` continua desligada (global; só liga a 0 erros). Medidos 112 → 106 restantes.
+- Fase 3a: `src/relatorio.js`, `src/listarTurmas.js` e `src/testarFluxoSemelhante.js` ficam a 0 com a flag. `relatorio.js`: JSDoc em `montarRelatorio` (`logs` e `pedidos` deixam de ser `never[]`). `testarFluxoSemelhante.js`: `linhaAlvo` tipada `Locator | null`. `listarTurmas.js`: o `closest('tr')` que se chamava duas vezes passa a uma constante `linhaDaTabela` (mesmo resultado; o texto sai do mesmo elemento).
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos. Prova de vermelho: a medição com a flag antes das alterações (erros de tipo).
+- Próximo: fase 3b (`capturar.js` 5, `anonimizar.js` 3 e `agendar.js` 3), depois `inscrever.js` (41), `mock/` e `test/`.
 
 ## Round 38 — C2.5: `strictNullChecks`, fase 2 (v2.0.38)
 
@@ -61,11 +68,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - `tsc` cobre também `src/shutdown.js`, `src/heartbeat.js` e `src/listarTurmas.js` (JSDoc e `tsconfig.json`; comportamento igual). O `log` por omissão passou de `() => {}` a `(_mensagem) => {}` em `shutdown.js` e `heartbeat.js`; em `listarTurmas.js` o `el` do `evaluateAll` é tipado como `HTMLElement`.
 - Visto falhar antes (7 erros em 3 módulos); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 - Falta tipar: `agendar.js`, `inscrever.js`, `warmup.js`, `ensaioCaos.js` (e os módulos que ainda não estão no `include`).
-
-## Round 29 — C2.5: tipos em preflight, diagnostico, pontosControlo e notificacoes (v2.0.29)
-
-- `tsc` cobre também `src/preflight.js`, `src/diagnostico.js`, `src/pontosControlo.js` e `src/notificacoes.js` (JSDoc e `tsconfig.json`; comportamento igual). `notificacoes.js` entra porque os outros dois o importam e os erros vinham do `log` por omissão (`() => {}` passou a `(_mensagem) => {}`); é o quarto ficheiro desta ronda, com 3 linhas mudadas.
-- `pontosControlo.js`: `PONTOS` tipado como `Array<[string, number]>` e `antesDoPonto` com um parâmetro. `diagnostico.js`: JSDoc com `destino`.
-- Visto falhar antes (8 erros em 4 módulos); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-- Falta tipar: `shutdown.js`, `heartbeat.js`, `agendar.js`, `inscrever.js`, `warmup.js`, `listarTurmas.js`, `ensaioCaos.js`.
 
