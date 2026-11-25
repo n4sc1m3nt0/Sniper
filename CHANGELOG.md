@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=60 file=INFORESTUDANTE_BOT_PROJECT_STATUS-60.md app_sha256_12=200c688d74df changelog_sha256_12=c707020eda9d (bump-round.mjs: app hash CHANGED, changelog hash recomputed; C4.1 runbook) -->
+<!-- CHANGELOG_FINGERPRINT: seq=61 file=INFORESTUDANTE_BOT_PROJECT_STATUS-61.md app_sha256_12=64bd20231be9 changelog_sha256_12=b42e6a11b5b0 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 61 — C4.1 fatia 2: rotação do agendador.log (v2.0.61)
+
+- **Decisão do dono (`ok`, D51):** rotação de logs. A D50 (ler o runbook) é do dono.
+- **Falha:** o `agendador.log` crescia sem fim e o `limpar` não o apagava enquanto fosse escrito. **`src/rotacaoLog.js` (novo):** `rodarLogSeGrande(ficheiro, { maxBytes = 5 MB })` renomeia-o para `agendador-AAAAMMDDTHHMMSSZ.log`; não perde conteúdo, não sobrescreve um rodado existente (acrescenta `-1`, `-2`…), nunca lança. **`src/agendar.js`:** uma só chamada, depois de `adquirirLock()` e antes da 1.ª linha. **`src/limpar.js`:** reconhece os rodados.
+- **`test/rotacao-log.test.js` (novo, 5 testes, vistos falhar antes):** pequeno/inexistente fica; grande roda com conteúdo intacto; sem sobrescrever e sem rebentar; `limpar` só apaga rodados velhos; a chamada está no sítio certo e é única. 4 mutações apanhadas.
+- **Fora do âmbito:** o `diagnostico` só inclui o `agendador.log` atual, não os rodados.
+- **Verificação:** 304 testes passam em Node 22 (299 + 5); `tsc` limpo. Não ensaiei com um log de 5 MB real. Não corri `npm run check`, `ensaio`, `ensaio-caos`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 60 — C4.1 fatia 1: runbook do dia D (v2.0.60)
 

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { PASTA_EVIDENCIAS } = require('./evidencia');
 
-const PADROES = [/^execucao-.*\.log$/, /^resultado-.*\.json$/, /^pedidos-.*\.json$/, /^relatorio-.*\.md$/, /^otimizacao-.*\.json$/, /^diagnostico-.*\.zip$/, /^agendador\.log$/];
+const PADROES = [/^execucao-.*\.log$/, /^resultado-.*\.json$/, /^pedidos-.*\.json$/, /^relatorio-.*\.md$/, /^otimizacao-.*\.json$/, /^diagnostico-.*\.zip$/, /^agendador\.log$/, /^agendador-\d{8}T\d{6}Z(?:-\d+)?\.log$/];
 
 // D36: `PASTA_EVIDENCIAS` (de `evidencia.js`) é o rasto de uma gravação real
 // (G-4). 30 dias é pouco para uma disputa com os serviços, por isso o `limpar`

@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	a54ce89d	20479
+CHANGELOG.md	ea6e64a2	21670
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	fdb7a21c	26028
-INFORESTUDANTE_BOT_PROJECT_STATUS-60.md	7d725a5a	30543
+FILES.baseline.json	caeb31c5	26594
+INFORESTUDANTE_BOT_PROJECT_STATUS-61.md	ac6f966a	31704
 README.md	bba6288f	19346
 ROADMAP.md	8020d802	23284
 chicla.policy.json	1399036e	226
@@ -52,6 +52,7 @@ docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
 docs/archive/status/status-archive-done-48-49.md	7dca393e	485
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
 docs/archive/status/status-archive-done-50-51.md	986342e1	505
+docs/archive/status/status-archive-done-56-57.md	63fc873f	509
 docs/archive/status/status-archive-done-6-6.md	5e3f688b	441
 docs/archive/status/status-archive-done-7-7.md	5543f882	406
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
@@ -62,7 +63,7 @@ mock/servidor.js	3f063287	25229
 package-lock.json	bbd37b66	15155
 package.json	0945b29a	1522
 scripts/check.js	0ec0a6fb	2304
-src/agendar.js	380e63f8	11526
+src/agendar.js	5e62be1a	11723
 src/anonimizar.js	4ef72385	14317
 src/capturar.js	faa8ab97	8423
 src/config.js	e13d148e	9099
@@ -82,7 +83,7 @@ src/hostGuard.js	21924578	2715
 src/inscrever.js	4c1df6c7	52033
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
-src/limpar.js	9b71cf60	3540
+src/limpar.js	bdfc030b	3582
 src/listarTurmas.js	8b8fae59	2077
 src/lock.js	8efe22a4	4506
 src/login.js	06829b0c	3123
@@ -97,6 +98,7 @@ src/preflight.js	9a51833d	6111
 src/relatorio.js	3784b8f5	3326
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
+src/rotacaoLog.js	48e40f47	1350
 src/shutdown.js	f4468716	950
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	4d6b28d8	12338
@@ -160,6 +162,7 @@ test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	43e218d1	2514
 test/regressions.test.js	ccbae0b9	5768
 test/resilience.test.js	ce029e78	1879
+test/rotacao-log.test.js	6a177981	4469
 test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
 test/scripts-sem-efeitos.test.js	3a4ee73e	2849
@@ -169,4 +172,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ea92d421	472
+version.mjs	952f95d4	460

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T12:18:10.225Z",
- "seal": "fd91bcdee3af89a011acb90564279669b0f714b08346b28fe7819b12ca60be71",
+ "created": "2026-11-25T17:01:07.866Z",
+ "seal": "2df6f86dc73ac2bf923d056a5ce3e030d313ca928d944005199725a163d9a0a2",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 20479,
-   "sha256": "be98a90eca562aeed752de50d5f52176dc9fde0e46f12ad0c36a0e919a86b308"
+   "size": 21670,
+   "sha256": "022aad1d7af74a15afe9bc7b8bca674233b94d68d6925a8e0a50838f87cad888"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8044,
-   "sha256": "e6aeaf99876d3a0ef1b04c1fab6fffffbe29da2cb8a6386ff7b388b31e49e5a4"
+   "size": 8177,
+   "sha256": "fd6bdf54401e51cc49b897ef1a8e2ff80759ba3348f306ebf2a05f57887a8cc9"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-60.md",
-   "size": 30543,
-   "sha256": "c6e9fee0a29d199dd8dfe30abb7ba13f1adf43a933c21cfdd7d1f226656ad5d3"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-61.md",
+   "size": 31704,
+   "sha256": "a8c9fcd5bf2d17a7c5c41fcf360777590b1721b2fc7e215c70b4853029e4b969"
   },
   {
    "path": "README.md",
@@ -269,6 +269,11 @@
    "sha256": "b8f3c42723766845367cd94be46ad5fe500ce5dacd149985118813da8abc4b71"
   },
   {
+   "path": "docs/archive/status/status-archive-done-56-57.md",
+   "size": 509,
+   "sha256": "661c954a79abd227226e08c84d7d86179a3906df54853070b898e10879abaa3f"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-6-6.md",
    "size": 441,
    "sha256": "c734377eefcdff9560d495bd29251a2deec6d7c5859590bb451db92b87aacd24"
@@ -320,8 +325,8 @@
   },
   {
    "path": "src/agendar.js",
-   "size": 11526,
-   "sha256": "b49e7dc9e3bf3db258e6b3a8716013681d6869d5e9a754d9fdb778b16a21eb4b"
+   "size": 11723,
+   "sha256": "ae57198b85d78952051836826bcde2aa467cc0a336e28f785e53d8029576b1e2"
   },
   {
    "path": "src/anonimizar.js",
@@ -420,8 +425,8 @@
   },
   {
    "path": "src/limpar.js",
-   "size": 3540,
-   "sha256": "869e84f54057408e055562c8189bfef6be2431b7709ea956c39f4f4e90a89bb2"
+   "size": 3582,
+   "sha256": "63f3ca05b78ae8644c437a810564cf0ace7d60d29c1b10c1e339996c164da48d"
   },
   {
    "path": "src/listarTurmas.js",
@@ -492,6 +497,11 @@
    "path": "src/resiliencia.js",
    "size": 591,
    "sha256": "097c12bdad527f5bd7e560ec6c39c0edd9516bb82f49fe2b18e89d2cd6deaea6"
+  },
+  {
+   "path": "src/rotacaoLog.js",
+   "size": 1350,
+   "sha256": "f0c5b74b6ee672a2b6b688df78c31b4b02ec3c27a7d22d0f70c19f57567296a3"
   },
   {
    "path": "src/shutdown.js",
@@ -809,6 +819,11 @@
    "sha256": "cf0401fced2503d5e7fc7785be4520ed8a3398bc5430956efb9ef76ed947bff9"
   },
   {
+   "path": "test/rotacao-log.test.js",
+   "size": 4469,
+   "sha256": "ae61dbdafc8f5d5ef1ccef0c13338ee77a929ff0faee1bec355bd2e272307651"
+  },
+  {
    "path": "test/runbook.test.js",
    "size": 2039,
    "sha256": "1d89c09d58dc5e94178c240cfe593bd7f5146416b9816199de287095c330533b"
@@ -855,8 +870,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 472,
-   "sha256": "bd130b95b45bcd370a05df90d13b2be7440cbab48383114602b5c00695caef86"
+   "size": 460,
+   "sha256": "a8dad4858004b80971f4cbaf667a18574ed36320c927c77261ec15e2b9a21aa0"
   }
  ]
 }

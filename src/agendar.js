@@ -13,6 +13,7 @@ const fs = require('fs');
 const { spawn } = require('node:child_process');
 const { lerConfig } = require('./config');
 const { adquirirLock } = require('./lock');
+const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { executarPontosDeControlo, executarVerificacoes, verificarComPush } = require('./pontosControlo');
 const { modoDeGravacao } = require('./modo');
@@ -138,6 +139,8 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const config = carregarConfig();
     const alvo = calcularAlvo(config);
     const libertarLock = adquirirLock();
+    // C4.1: com o lock na mão (uma 2.ª instância não chega aqui) e antes da 1.ª linha do registo.
+    rodarLogSeGrande('agendador.log');
     const heartbeat = criarHeartbeat({ log: texto => log(texto) });
     let monitorAtivo = false;
     let monitorPronto = false;
