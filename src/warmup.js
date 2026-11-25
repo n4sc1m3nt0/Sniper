@@ -45,8 +45,8 @@ async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000,
             });
             if (/\/login(?:\.do)?(?:$|[?#])/i.test(resposta.url || '')) {
                 log('Keep-alive detetou sessão expirada; a renovar sessão durante o aquecimento.');
-                await page.goto(resposta.url, { waitUntil: 'domcontentloaded', timeout: 15000 });
-                await recuperarSessao();
+                await /** @type {any} */ (page).goto(resposta.url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+                await /** @type {() => Promise<unknown>} */ (recuperarSessao)();
             } else if (resposta.status >= 500) {
                 log(`Keep-alive recebeu HTTP ${resposta.status}; vou tentar novamente no próximo intervalo.`);
             } else {

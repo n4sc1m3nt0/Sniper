@@ -11,6 +11,7 @@ function instrumentarPedidos(page, agora = Date.now) {
         const inicio = inicioPorPedido.get(pedido);
         if (inicio === undefined) return;
         inicioPorPedido.delete(pedido);
+        /** @type {any} */
         let resposta = null;
         try { resposta = await pedido.response(); } catch (_) { /* pedido interrompido */ }
         const falha = falhou ? pedido.failure?.()?.errorText : null;

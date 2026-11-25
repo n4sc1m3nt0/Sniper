@@ -6,6 +6,7 @@ const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1 };
 /** @typedef {{ inicio: number, fim: number, uc?: string, turma?: string }} EventoHorario */
 /** @typedef {{ codigo: string, eventos: EventoHorario[] }} OpcaoTurma */
 /** @typedef {{ nome: string, opcoes: OpcaoTurma[] }} CursoHorario */
+/** @typedef {{ opcoes: any[], conflitos: number, preferencia: number, pontuacao: number }} Solucao */
 /** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number } }} PreferenciasHorario */
 
 function minutosHora(hora) {
@@ -59,11 +60,14 @@ function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
         if (!diasValidos.has(dia)) throw new Error(`Dia livre inválido: ${dia}.`);
     }
     for (const janela of preferenciasHorario.janelasPreferidas || []) {
-        if (minutosHora(janela.inicio) === null || minutosHora(janela.fim) === null || minutosHora(janela.inicio) >= minutosHora(janela.fim)) {
+        const inicioJanela = minutosHora(janela.inicio);
+        const fimJanela = minutosHora(janela.fim);
+        if (inicioJanela === null || fimJanela === null || inicioJanela >= fimJanela) {
             throw new Error('Cada janela preferida precisa de início e fim válidos, com início anterior ao fim.');
         }
     }
 
+    /** @type {Solucao | null} */
     let melhor = null;
     const escolha = [];
 
@@ -100,8 +104,10 @@ function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
     }
 
     percorrer(0, [], 0, 0, 0);
-    if (!melhor) return { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
-    return { ...melhor, semConflitos: melhor.conflitos === 0 };
+    // `melhor` só é atribuído dentro de `percorrer`; o TypeScript não vê essa escrita e estreita-o para `null`.
+    const encontrado = /** @type {Solucao | null} */ (melhor);
+    if (!encontrado) return { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
+    return { ...encontrado, semConflitos: encontrado.conflitos === 0 };
 }
 
 module.exports = { otimizarOpcoes };

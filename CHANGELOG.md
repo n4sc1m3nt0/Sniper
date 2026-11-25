@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=37 file=INFORESTUDANTE_BOT_PROJECT_STATUS-37.md app_sha256_12=04080f0908fe changelog_sha256_12=5e494807df7e (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=38 file=INFORESTUDANTE_BOT_PROJECT_STATUS-38.md app_sha256_12=2674318b8e4d changelog_sha256_12=39dcfd1caa75 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`
+
+## Round 38 — C2.5: `strictNullChecks`, fase 2 (v2.0.38)
+
+- `strictNullChecks` continua desligada no `tsconfig.json` (global; só liga a 0 erros). Medidos 123 → 112 restantes.
+- Fase 2: `src/otimizador.js`, `src/warmup.js` e `src/telemetria.js` ficam a 0 com a flag. Em `otimizador.js`: `@typedef Solucao`, `melhor` tipado `Solucao | null`, e os limites das janelas calculados uma vez em `inicioJanela`/`fimJanela` (a lógica é a mesma: os `=== null` já travavam antes da comparação). Em `warmup.js`: conversões JSDoc em `page.goto` e `recuperarSessao` (continua a falhar como antes se faltarem; o `catch` apanha). Em `telemetria.js`: `resposta` tipada `any`. Nenhuma asserção mudou.
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos. Prova de vermelho: a medição com a flag antes das alterações (erros de tipo, não de teste).
+- Próximo: fase 3 (`relatorio.js`, `listarTurmas.js`, `testarFluxoSemelhante.js`, `capturar.js`, `anonimizar.js`, `agendar.js`), depois `inscrever.js` (41), `mock/` e `test/`.
 
 ## Round 37 — C2.5: `strictNullChecks`, fase 1 (v2.0.37)
 
@@ -61,10 +68,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - `pontosControlo.js`: `PONTOS` tipado como `Array<[string, number]>` e `antesDoPonto` com um parâmetro. `diagnostico.js`: JSDoc com `destino`.
 - Visto falhar antes (8 erros em 4 módulos); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 - Falta tipar: `shutdown.js`, `heartbeat.js`, `agendar.js`, `inscrever.js`, `warmup.js`, `listarTurmas.js`, `ensaioCaos.js`.
-
-## Round 28 — C2.5: tipos em deriva e nucleo (v2.0.28)
-
-- `tsc` cobre também `src/deriva.js` e `src/nucleo.js` (JSDoc e `tsconfig.json`; comportamento igual). `deriva.js`: conversão JSDoc para `HTMLElement` onde se lê `innerText`. `nucleo.js`: `entrarNaPaginaDaUC` ganha JSDoc com `log` de um argumento.
-- Visto falhar antes (2 erros, um por módulo); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-- Próximos: `preflight.js`, `diagnostico.js`, `pontosControlo.js`, `shutdown.js`, `notificacoes.js`, `heartbeat.js`, `agendar.js`, `inscrever.js`, `warmup.js`.
 

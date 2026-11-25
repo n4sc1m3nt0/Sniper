@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T00:35:43.329Z",
- "seal": "ca6014c1267488e99b980efb9c8997c904b3ca0f6ce5444e6d643811e96e6079",
+ "created": "2026-11-25T00:39:04.335Z",
+ "seal": "355061f613f81af2306e974dd2ca45308f99f740a792306f2db9de3f8b8477a2",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 9356,
-   "sha256": "d2f0a03e010c061af8cd2ba5811a0d39abeafb0c5cf6d3f62225e8475b6b3f56"
+   "size": 9901,
+   "sha256": "34fb0fdb1da13b06e2e8029b7cb265fcb8a82a91ceb0aef26a3a79f9b5ffaea2"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 6290,
-   "sha256": "a45d4778de94f3e3409392f3b06431b65ab72a21b6a112d9088c461cf05921e7"
+   "size": 6360,
+   "sha256": "52e8fd10e98df6bf8d3bdaec760725e42eddd1ed9049fa59b22f93e1146e6ea4"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-37.md",
-   "size": 14453,
-   "sha256": "9a66a5f00c8eed1c5a3dcffbdd54f0ffbaab10274c178c3d5950ab4676f95d54"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-38.md",
+   "size": 14970,
+   "sha256": "fb11ae476d4c74a1061ae40b9f906d34c64919d0c6f8111f0a105da432fa662a"
   },
   {
    "path": "README.md",
@@ -92,6 +92,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
    "size": 1149,
    "sha256": "f6bcf5c8618eed399409b94268db7831f773b73ae87e0a858498f40c28ae2b9b"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md",
+   "size": 931,
+   "sha256": "b80e7c18cb155a1eca4f833d2a2a530721854db708d1f3bf00bb09a5c3b93816"
   },
   {
    "path": "docs/archive/status/status-archive-done-1-1.md",
@@ -365,8 +370,8 @@
   },
   {
    "path": "src/otimizador.js",
-   "size": 5541,
-   "sha256": "b0bbc377ae6dbc9eef0b5777cd5c151d56767cbb85392ba1db3fa80da17506d7"
+   "size": 5923,
+   "sha256": "49cfa324c5058e2a0f3125a52ef08862c0b54fbeadfb916facb48e1346a65352"
   },
   {
    "path": "src/otimizar.js",
@@ -405,8 +410,8 @@
   },
   {
    "path": "src/telemetria.js",
-   "size": 1670,
-   "sha256": "4f28c8dc57b7a0bdac4d412dd514c625b056bfa8fd3198c4f78ebb93f92ec790"
+   "size": 1697,
+   "sha256": "33ff61d6efb3f55ee1615517c38b7bc76da928fade5211173029f0af34773976"
   },
   {
    "path": "src/testarFluxoSemelhante.js",
@@ -430,8 +435,8 @@
   },
   {
    "path": "src/warmup.js",
-   "size": 2834,
-   "sha256": "98ac481535978bd4919dff27f7564bbdcefafe83f0c6f9d1fecf6d15827e1517"
+   "size": 2895,
+   "sha256": "74596b89eeb4f65c2e8d66fd15334c5225811765d154b159251c1e9979470409"
   },
   {
    "path": "test/agendar.test.js",
@@ -696,7 +701,7 @@
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "4e10f51d6ea0b69ab8d7a184decc79dc8c90ffdd3b58dd3f13dcd6f2fc6d7550"
+   "sha256": "aa54fca298bbcc482840e42e16e7f3f6ce96bdf7e6be32eb88c0e95fe3e5e812"
   }
  ]
 }

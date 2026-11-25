@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	da51386e	9356
+CHANGELOG.md	4236d05f	9901
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	d7c43906	20988
-INFORESTUDANTE_BOT_PROJECT_STATUS-37.md	b7d65c10	14453
+FILES.baseline.json	8e8912e6	21165
+INFORESTUDANTE_BOT_PROJECT_STATUS-38.md	5d76d725	14970
 README.md	7440122b	18247
 ROADMAP.md	53efab03	20231
 chicla.policy.json	300712eb	198
@@ -17,6 +17,7 @@ docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
+docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -71,7 +72,7 @@ src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	d64f4a94	1503
 src/nucleo.js	456f4e71	14100
-src/otimizador.js	4476436d	5541
+src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b717ccf0	3368
 src/pontosControlo.js	bdf7fe82	3165
 src/preflight.js	9a51833d	6111
@@ -79,12 +80,12 @@ src/relatorio.js	9f1a47e0	3055
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
 src/shutdown.js	f4468716	950
-src/telemetria.js	7572a8c7	1670
+src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	888789b2	12206
 src/verificar.js	59369aa9	5287
 src/vigia.js	fee4df14	3653
 src/vigiaCore.js	d1f433c7	796
-src/warmup.js	8263a800	2834
+src/warmup.js	be84ee03	2895
 test/agendar.test.js	fad8a215	3799
 test/anonimizar.test.js	3ba32ae8	5604
 test/capturar.test.js	e85921d6	6673
@@ -137,4 +138,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	3138c015	6680
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	73e74878	514
-version.mjs	47cc52e7	460
+version.mjs	4f7ed20a	460
