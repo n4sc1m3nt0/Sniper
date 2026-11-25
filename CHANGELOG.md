@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=55 file=INFORESTUDANTE_BOT_PROJECT_STATUS-55.md app_sha256_12=f38e34881a3e changelog_sha256_12=dd1c9d4b1fc6 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=56 file=INFORESTUDANTE_BOT_PROJECT_STATUS-56.md app_sha256_12=d80280cfc984 changelog_sha256_12=0e9073f2a092 (bump-round.mjs: app hash CHANGED, changelog hash recomputed; D45) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`
+
+## Round 56 — D45: os testes que abrem fixtures não tocam na rede (v2.0.56)
+
+- **Decisão do dono (`avança`, `aceito`):** (D45) bloquear a rede em todos os testes que abrem páginas com `setContent`; as fixtures reais trazem a ligação à folha de estilos de `apps.uc.pt` (regra 5).
+- **`test/sem-rede-nos-testes.test.js` (novo, 1 teste, visto falhar antes):** lê o texto de cada `*.test.js` e exige `route('**/*', … abort())` em quem usa `setContent`; verifica o texto, não depende do código que abre as páginas.
+- **Bloqueio acrescentado** em `test/capturar.test.js`, `test/confirmacao-lista.test.js`, `test/notas-rodape.test.js` e `test/propriedades-parsers.test.js`. 1 mutação apanhada (retirar o bloqueio de `capturar`). Nenhum código de `src/` mudou.
+- **Verificação:** 288 testes passam em Node 22 (287 + 1); `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 55 — C3.2 fatia 1: a proposta de configuração (v2.0.55)
 

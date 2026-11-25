@@ -37,7 +37,9 @@ test('fuzz determinístico: consulta da lista devolve a coluna Turmas certa', as
         `<tr><td>${nome}</td><td>TP${i + 1}</td><td><a href="#">Inscrições</a></td></tr>`).join('')}</table></td></tr></table></td></tr></table>`;
     const browser = await chromium.launch({ headless: true });
     try {
-        const page = await browser.newPage(); await page.setContent(html);
+        const page = await browser.newPage();
+        await page.route('**/*', rota => rota.abort());
+        await page.setContent(html);
         for (let i = 0; i < nomes.length; i++) assert.equal(await turmasNaLista(page, { nome: nomes[i] }), `TP${i + 1}`);
     } finally { await browser.close(); }
 });

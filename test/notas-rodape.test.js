@@ -22,6 +22,8 @@ async function comPagina(t, html, fn) {
     try {
         // Sem JavaScript: a fixture real traz scripts da página que aqui não interessam.
         const contexto = await browser.newContext({ javaScriptEnabled: false });
+        // A fixture real traz a folha de estilos do site: nenhum pedido de rede sai daqui (regra 5).
+        await contexto.route('**/*', rota => rota.abort());
         const page = await contexto.newPage();
         await page.setContent(html);
         await fn(page);

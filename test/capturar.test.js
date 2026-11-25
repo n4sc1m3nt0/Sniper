@@ -93,6 +93,7 @@ test('lê os nomes das UCs da lista real (tabelas aninhadas, asterisco, sem cabe
     try { browser = await require('playwright').chromium.launch({ headless: true }); } catch (_) { t.skip('browser indisponível'); return; }
     try {
         const page = await browser.newPage();
+        await page.route('**/*', rota => rota.abort());
         await page.setContent(LISTA_REAL);
         assert.deepEqual(await lerNomesDasUCs(page), [
             'Análise Matemática I',

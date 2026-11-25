@@ -57,6 +57,7 @@ async function comPagina(t, fn) {
     }
     try {
         const page = await browser.newPage();
+        await page.route('**/*', rota => rota.abort());
         await page.setContent(LISTA);
         await fn(page);
     } finally {
