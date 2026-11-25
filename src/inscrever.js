@@ -146,7 +146,7 @@ async function alertarImediatamente(titulo, corpo, log) {
 
 // ---- C1.1: fases por UC (ver maquinaEstados.js) ----
 
-/** @typedef {{ estado: any, persistir?: boolean, caminho?: string }} Ciclo */
+/** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>> }} Ciclo */
 /** @typedef {{ sucesso: boolean, uc?: string, turma?: string | null, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
 
 /**
@@ -534,15 +534,26 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
     const mantidas = new Map(); // perfil -> turma já inscrita
     const anterior = ciclo.estado.ucs[uc.nome];
     if (anterior?.parcial === true || anterior?.jaInscritas?.length) {
-        await garantirNaListaDeInscricoes(page, log);
-        const naLista = (await turmasNaLista(page, uc)) || '';
-        for (const { perfil } of grupos) {
-            const codigo = (naLista.match(/[A-Z]+\d+/g) || []).find(c => new RegExp(`^${perfil}\\d+$`).test(c));
-            if (codigo) mantidas.set(perfil, codigo);
-        }
-        log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'nada legível'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
-        if (!(await entrarNaPaginaDaUC(page, uc, log))) {
-            return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+        // Ronda 64 (nota 3): como na primeira leitura (ronda 25), lê-se a lista uma vez por UC e por execução
+        // (só em memória: depois de um reinício lê-se outra vez), e não a cada ronda. A leitura guardada deixa
+        // de valer quando se tenta gravar (mais abaixo). Uma leitura falhada nunca fica guardada.
+        ciclo.leiturasParcial = ciclo.leiturasParcial || new Map();
+        const guardada = ciclo.leiturasParcial.get(uc.nome);
+        if (guardada) {
+            for (const [perfil, codigo] of guardada) mantidas.set(perfil, codigo);
+        } else {
+            await garantirNaListaDeInscricoes(page, log);
+            const lida = await turmasNaLista(page, uc);
+            const naLista = lida || '';
+            for (const { perfil } of grupos) {
+                const codigo = (naLista.match(/[A-Z]+\d+/g) || []).find(c => new RegExp(`^${perfil}\\d+$`).test(c));
+                if (codigo) mantidas.set(perfil, codigo);
+            }
+            if (lida !== null) ciclo.leiturasParcial.set(uc.nome, new Map(mantidas));
+            log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'nada legível'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
+            if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+            }
         }
     }
     await guardarScreenshot(page, `${uc.nome}-antes`);
@@ -580,6 +591,7 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
         }
     }
 
+    ciclo.leiturasParcial?.delete(uc.nome); // nota 3: vamos gravar, por isso a leitura guardada deixa de valer
     registar(ciclo, uc.nome, 'selecionada', { turma: escolhidas.join(' e '), tentativa: escolhidas });
     const evidencia = DRY_RUN ? null : criarEvidenciaGravacao(page, { uc: uc.nome, turmas: escolhidas });
     const gravarAntes = async () => {

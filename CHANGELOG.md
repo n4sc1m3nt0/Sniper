@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=63 file=INFORESTUDANTE_BOT_PROJECT_STATUS-63.md app_sha256_12=32109651d9d9 changelog_sha256_12=573997dca634 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=64 file=INFORESTUDANTE_BOT_PROJECT_STATUS-64.md app_sha256_12=28fad79b2a97 changelog_sha256_12=2813c247b9eb (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 64 — nota 3: a UC em parcial lê a lista uma vez por execução (v2.0.64)
+
+- **Decisão do dono (`ok`, D56 a D58; «avança com a tua parte»):** o plano em fases (fechar o núcleo, audit final, bot inteligente, CLI, distribuição) fica no ROADMAP; esta ronda faz a R64.
+- **`src/inscrever.js`:** na rota `perfis`, uma UC em parcial relia a lista de inscrições a cada ronda (duas navegações por UC e por ronda). Agora lê-se uma vez por UC e por execução, só em memória (`ciclo.leiturasParcial`, como a primeira leitura da ronda 25). A leitura guardada deixa de valer quando se vai gravar; uma leitura falhada nunca fica guardada. O tipo `Ciclo` ganhou o campo.
+- **`test/parcial-leitura.test.js` (novo, 4 testes, vistos falhar antes):** uma só leitura em cinco rondas; uma leitura por UC; releitura depois de uma tentativa de gravação; leitura ilegível não fica guardada. 1 mutação apanhada (tirar a invalidação).
+- **Achado, não corrigido (D59):** numa UC em parcial, uma lista ilegível é tratada como «nada inscrito» e o bot segue; ver o estado.
+- **Verificação:** 324 testes passam em Node 22 (320 + 4); `npm run check` passa tudo (324 unitários, 33 do mock end-to-end, tsc, consistência, manifesto). Não corri `ensaio`, `ensaio-caos`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 63 — C4.1 fatia 4: guia para outro aluno (v2.0.63)
 

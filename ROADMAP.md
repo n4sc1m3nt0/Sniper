@@ -71,6 +71,16 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C3.8** Interface de terminal interativa (pedido do dono a 2026-11-24; só depois de o núcleo estar sólido e terminado, ou seja, depois dos marcos M0 e M1). Objetivo: uma experiência polida e interativa que dispense escrever à mão em ficheiros de config e em linhas de comandos compridas: assistente de configuração (escolher UCs e turmas a partir da lista real, incluindo TP + PL da mesma UC, ver C1.9; escolher a data e a hora; ligar alertas), assistente da captura e anonimização (sem escrever nomes de docentes, ver C0.6), ecrã de preparação do dia D (estado de cada UC, go/no-go de C1.5, contagem decrescente, alertas) e ecrã de acompanhamento ao vivo. Em Node, com React Ink (React para o terminal) ou, para os assistentes, uma biblioteca de perguntas mais leve (por exemplo `@clack/prompts`); decide-se ao chegar aqui, e pergunta-se antes de acrescentar a dependência. A confirmar: o Ink é só ESM e as versões recentes pedem um Node mais novo do que o `>=18` do `package.json`; este projeto é CommonJS, por isso a interface pode ser um pacote separado ou usar `import()` dinâmico. Absorve C3.2 (`configurar`) e a parte interativa de C0.6 e C3.5. Depende do princípio 7. Esforço L.
 - **C4.1** Runbook de D-7 a D+1; pós-mortem automático; rotação de logs e `limpar`; README para outro aluno.
 
+## Plano acordado (ronda 64)
+
+O dono pediu para terminar o que falta com urgência, fazer um audit final para apanhar pontas soltas e só depois começar o bot inteligente, a CLI e a distribuição ao público. As inscrições do 2.º semestre ainda não têm data de início (2026-11-25), por isso há tempo.
+
+- **Fase 0, fechar o núcleo.** Rondas do Claude: R64 nota (3) (feita), R65 `ensaioCaos` pendurado, R66 nota (6) com uma lista real, R67 resto do C0.6 (anonimizador numa captura real e `listaDocentesAula`). Passos do dono, em paralelo: D46, D48, D50, D54, correr `npm run check`, `ensaio`, `ensaio-caos` e o LaunchAgent no Mac, medir a abertura de uma página com o limite de 2 pedidos/s, G-3 e G-6.
+- **Fase 1, audit final** (D56): ronda só de leitura, sem código, com relatório de achados agrupados para uma única ronda de correção. Cobre as notas «notado fora da tarefa», o que nunca foi corrido, docs contra código, segredos no histórico do git, `npm audit` e os caminhos que gravam.
+- **Fase 2, bot inteligente:** C3.2, C3.4, C3.5, C3.6, C3.7 (C3.3 já está fechado).
+- **Fase 3, CLI interativa (C3.8):** absorve o C3.2 e as partes interativas do C0.6 e do C3.5; a escolha da biblioteca (Ink é só ESM, o projeto é CommonJS) é uma pergunta à parte.
+- **Fase 4, distribuição ao público** (D57): repositório aberto para correr localmente. Antes de abrir: varrer o histórico por segredos e dados pessoais, escolher a licença e escrever os avisos de responsabilidade; ensaiar o `docs/OUTRO-ALUNO.md` (D54). Serviço alojado continua fora de âmbito.
+
 ## Decisões
 
 Confirmadas a 2026-11-24 (`ok` a todas as sugestões):
@@ -131,6 +141,12 @@ Decisões da ronda 50, **confirmadas pelo dono a 2026-11-25** (`ok` às três su
 - **D37** Ordem do trabalho: C0.6, depois C0.3, e só então M2 (interface e «mais inteligente»). Razão: o C0.6 é pedido do dono e base do assistente de captura; o roadmap põe o C3.8 depois de M0 e M1.
 - **D38** Primeiro passo da interface, sem dependência nova: auditar se o núcleo cumpre o princípio 7 (não escreve no terminal nem lê argumentos). A escolha entre Ink e uma biblioteca mais leve fica para o início do C3.8, com pergunta à parte (o Ink é só ESM e o projeto é CommonJS).
 - **D39** «Mais inteligente» começa pelo C3.2 (`configurar`), porque alimenta a interface; o vigia de vagas (C3.3) vem depois.
+
+Decisões da ronda 64, **confirmadas pelo dono a 2026-11-25** (`ok` às três sugestões):
+
+- **D56** O audit final (fase 1) só começa depois das rondas R64 a R67 e dos passos do dono (D46, D48, D50, D54), com G-3 e G-6 fechados. G-4 e G-5 ficam abertos, porque são do dia D. Razão: um audit com a fase 0 a meio apanha pontas que já estão em curso.
+- **D57** A distribuição ao público é um repositório aberto para correr localmente, sem serviço alojado nem credenciais de terceiros; `DRY_RUN` continua a simular por omissão (D28). Razão: é a única forma que respeita a «Fora de âmbito» e a regra de uma sessão por utilizador; qualquer outra mudava uma regra.
+- **D58** Ordem das fases 2 e 3: bot inteligente, depois a CLI, com o C3.2 feito dentro da CLI e não à parte. Razão: evita fazer o assistente de configuração duas vezes.
 
 ## Gates (só o dono)
 
