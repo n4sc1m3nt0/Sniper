@@ -15,7 +15,12 @@ function urlSemQuery(valor) {
     } catch (_) { return '[url inválido]'; }
 }
 
-function criarEvidenciaGravacao(page, { uc, turmas, diretorio = path.join('debug', 'evidencias-gravacao') }) {
+// Pasta onde ficam as evidências das gravações reais. Escrita só aqui: o
+// `limpar` importa esta constante para a deixar em paz (D36). O parâmetro
+// `diretorio` serve só para os testes; em produção ninguém o passa.
+const PASTA_EVIDENCIAS = path.join('debug', 'evidencias-gravacao');
+
+function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS }) {
     fs.mkdirSync(diretorio, { recursive: true });
     const id = `${Date.now()}-${randomUUID().slice(0, 8)}-${nomeSeguro(uc)}-${nomeSeguro(turmas.join('+'))}`;
     /** @type {{ html: string, screenshot: string, estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
@@ -89,4 +94,4 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = path.join('debug
     };
 }
 
-module.exports = { criarEvidenciaGravacao, urlSemQuery };
+module.exports = { criarEvidenciaGravacao, urlSemQuery, PASTA_EVIDENCIAS };

@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	488ca7c2	14531
+CHANGELOG.md	9e3658b0	16379
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	8bd8ef7f	22934
-INFORESTUDANTE_BOT_PROJECT_STATUS-48.md	466bd95a	19748
-README.md	7440122b	18247
-ROADMAP.md	51261039	21556
+FILES.baseline.json	c7eaf62f	23249
+INFORESTUDANTE_BOT_PROJECT_STATUS-49.md	1d41a523	20499
+README.md	91efdac4	18361
+ROADMAP.md	f41f683f	21649
 chicla.policy.json	300712eb	198
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -45,6 +45,7 @@ docs/archive/status/status-archive-done-30-30.md	2fe206ce	342
 docs/archive/status/status-archive-done-31-31.md	44281953	363
 docs/archive/status/status-archive-done-32-44.md	ac9bedaa	1070
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
+docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-5-5.md	3c3ba3f6	402
 docs/archive/status/status-archive-done-6-6.md	5e3f688b	441
 docs/archive/status/status-archive-done-7-7.md	5543f882	406
@@ -66,7 +67,7 @@ src/ensaioCaos.js	de5e8857	5041
 src/erros.js	e2cfc30a	1327
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	65b2b618	3088
-src/evidencia.js	e21601ce	4033
+src/evidencia.js	42adf1ae	4322
 src/exportarPagina.js	ecff77c1	3296
 src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
@@ -74,7 +75,7 @@ src/hostGuard.js	21924578	2715
 src/inscrever.js	90c922e6	51849
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
-src/limpar.js	9fc2c13b	2510
+src/limpar.js	9b71cf60	3540
 src/listarTurmas.js	2d7c944f	1883
 src/lock.js	8efe22a4	4506
 src/login.js	06829b0c	3123
@@ -136,6 +137,7 @@ test/heartbeat.test.js	a093ea16	4698
 test/host.test.js	b0ff9746	2326
 test/latencia.test.js	159925f0	3451
 test/limitador-recursos.test.js	3c6e2d14	2476
+test/limpar-evidencias.test.js	20861c4b	7491
 test/lock.test.js	f1a7a6ad	4892
 test/mock-replay.test.js	5e16cfd6	2585
 test/modo-gravacao.test.js	5074e826	3899
@@ -149,4 +151,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	9ba94d36	6947
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	33c0ccb9	627
-version.mjs	6e1332b5	458
+version.mjs	d8fb64ce	458

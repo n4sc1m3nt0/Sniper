@@ -68,7 +68,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run estado` | Mostra a fase persistida de cada UC (pendente, gravada, confirmada, incerta, falhada) e avisa das UCs «incertas». |
 | `npm run relatorio` | Gera um relatório Markdown da última execução, incluindo timeline e métricas. |
 | `npm run diagnostico` | Cria um ZIP com ficheiros de apoio e texto mascarado. Screenshots são excluídos por omissão; `-- --incluir-screenshots` inclui imagens sem as alterar, para revisão manual. |
-| `npm run limpar` | Pré-visualiza ficheiros de debug antigos; `-- --confirmar` remove-os. `-- --dias 60` altera a idade mínima. |
+| `npm run limpar` | Pré-visualiza ficheiros de debug antigos; `-- --confirmar` remove-os. `-- --dias 60` altera a idade mínima. Não toca em `debug/evidencias-gravacao/` (rasto das gravações reais) a não ser com `-- --incluir-evidencias`. |
 | `npm run vigia` | Vigia vagas sem submeter inscrições; aceita `-- --intervalo-segundos 60 --duracao-minutos 60` (mínimo 30 s). |
 | `npm run ensaio` | Ensaia a navegação entre UCs usando a coluna "Ver Horário" (nunca clica em "Gravar"). |
 | `npm run ensaio-caos` | Ensaio end-to-end contra o mock: injeta respostas 503 determinísticas e corre em `DRY_RUN`, sem tocar no serviço real. |

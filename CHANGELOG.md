@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=48 file=INFORESTUDANTE_BOT_PROJECT_STATUS-48.md app_sha256_12=7c747a0645db changelog_sha256_12=ec1c150f91d1 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=49 file=INFORESTUDANTE_BOT_PROJECT_STATUS-49.md app_sha256_12=d490e971e825 changelog_sha256_12=e076ae14386e (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`
+
+## Round 49 — D36: `limpar` deixa em paz as evidências de gravação (v2.0.49)
+
+- **`src/limpar.js`:** `listarAntigos(pasta, dias, agora, opcoes)` ganha `opcoes.incluirEvidencias`. Sem ele, `debug/evidencias-gravacao/` (subpastas incluídas) fica de fora de `--confirmar` e da pré-visualização. A comparação é pelo caminho exato da pasta, não por prefixo. `main` aceita `--incluir-evidencias` e, se a pasta existe e a flag não foi dada, avisa que não lhe tocou. README atualizado.
+- **Corrigido o que se notou fora da tarefa:** a pasta estava escrita à mão nos dois módulos (`evidencia.js` e `limpar.js`), o que deixava o `limpar` sem proteger a pasta se alguém a mudasse. Agora a constante `PASTA_EVIDENCIAS` vive em `src/evidencia.js`, é o valor por omissão de `diretorio` (que serve só para testes) e o `limpar` importa-a e reexporta-a.
+- **Teste primeiro:** `test/limpar-evidencias.test.js`, 8 testes. Vistos falhar antes do código: o da lista por omissão, o do `--confirmar` que mantém as evidências, o do aviso e o da constante partilhada; os outros guardam o que já funcionava (incluindo uma pasta de nome parecido, `evidencias-gravacao-x`, que continua elegível, e evidências criadas pelo próprio `criarEvidenciaGravacao`, não à mão). 6 mutações apanhadas (não excluir; ignorar a flag; excluir por prefixo; `main` sem passar a flag; `evidencia` a escrever noutra pasta; `limpar` a proteger outra pasta).
+- 203 testes passam em Node 22 (195 + 8); `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos.
+- Mantém-se por tratar o notado na ronda 48: `regexTextoIsolado` na coluna «Turmas» da lista (`src/inscrever.js`), porque não há fixture real da lista e uma regra do projeto diz que um parser só muda com teste contra fixture real.
 
 ## Round 48 — `linhasDaTurma`: notas de rodapé em `<sup>` (v2.0.48)
 
