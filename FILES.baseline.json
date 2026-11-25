@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T00:54:30.472Z",
- "seal": "824b7eb7808628bb0a5cde58a455cb7487f1f050627162d83eb85a681666f362",
+ "created": "2026-11-25T00:57:22.216Z",
+ "seal": "03e3b54753f43534aca2277af74b031f3f8925669657f0e78985e7fbb71202e0",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 11326,
-   "sha256": "d949c4c879bb94d6e4b4869a8b94ae470e09d586bee3d0f80eab6f9b44ceb324"
+   "size": 11694,
+   "sha256": "5b582a2a65e64aef7a978c5642f3841dd600da12ae45fc62937bece3b85480cb"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 6644,
-   "sha256": "c8a8f7cb3f1641b18dbabd44778cf54fec77b5b2c0c0994a5f79f14fdb89cea6"
+   "size": 6715,
+   "sha256": "a9ca4dea7c4ea49433ebd586a8ff62707e54d7ea12c44908696425ae80b1200a"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-42.md",
-   "size": 16837,
-   "sha256": "c48763705c7cd227e1372545c3659da2dd2fdca0c1cbd74f3c18ebe38f179139"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-43.md",
+   "size": 17361,
+   "sha256": "6c42dac17c2a47e68e56fc887820c114d26f92a1704b2d6d80329ebe097a7532"
   },
   {
    "path": "README.md",
@@ -117,6 +117,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md",
    "size": 1086,
    "sha256": "235fe4257840d605c48823fad20d5c8967ee2e8f79b86bbb71a5b2ec483781fc"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md",
+   "size": 1171,
+   "sha256": "e593c11dfe04ccf2480991ec3cd2799e3e46a3871f0561d58e45a39d79ae991e"
   },
   {
    "path": "docs/archive/status/status-archive-done-1-1.md",
@@ -240,8 +245,8 @@
   },
   {
    "path": "mock/servidor.js",
-   "size": 24656,
-   "sha256": "2d9c366ef49ef1d12aea4e4bdb30c867fc4c13082817e938053f0dadf8f62a53"
+   "size": 24907,
+   "sha256": "0a06ac0b3b33a1f2e3cec8dbc6b10dc4f40b1dd21c11a7f418c77443a312d5bd"
   },
   {
    "path": "package-lock.json",
@@ -510,8 +515,8 @@
   },
   {
    "path": "test/deriva.test.js",
-   "size": 1482,
-   "sha256": "e698426c14d28f6c2cdd327fee8e6021183abe674f6d8fc2a76ac3c6d9fa9e2f"
+   "size": 1524,
+   "sha256": "c22daedd87c5cbcc1e8a84ffa10dd7686f3c145416ce962503b94a6b39655782"
   },
   {
    "path": "test/estados.test.js",
@@ -520,8 +525,8 @@
   },
   {
    "path": "test/evidencia.test.js",
-   "size": 4832,
-   "sha256": "19a0fec579924fa80786aac8ce14d8383c5d9b67395b8e7793f242a9810e3e34"
+   "size": 4919,
+   "sha256": "2f8b3bffd0bcc77cfafcbcb6a3c89338534e4099bc572a65b2f1795d441316f9"
   },
   {
    "path": "test/fixtures-reais.test.js",
@@ -665,13 +670,13 @@
   },
   {
    "path": "test/mock-replay.test.js",
-   "size": 2501,
-   "sha256": "a8504ad55d8fdc8a65e7eff38d8caef1b247f8c3356cc7934c217e6231c3d86f"
+   "size": 2585,
+   "sha256": "aaeb7cfa5ef7caace3c91a5f8196fe6227a0ec3b7e8a478baaec4cf702fc2abd"
   },
   {
    "path": "test/modo-gravacao.test.js",
-   "size": 3827,
-   "sha256": "a9d83a77b0f17790e575ed933f5713008bf9b1f3efb50617b3ac9b5d343769a3"
+   "size": 3899,
+   "sha256": "13b218356700637510d93cdf59d8f4c0acec7b36618a31ffdc373c387812dafa"
   },
   {
    "path": "test/page-state.test.js",
@@ -680,13 +685,13 @@
   },
   {
    "path": "test/perfis.test.js",
-   "size": 19805,
-   "sha256": "6abccfe2a6c47e1fe01655be6af1fa5001bd5605d761feae0bd34beaea718971"
+   "size": 19827,
+   "sha256": "bea0c467f720a613fd02e6ca7c12e6e6829f2d48a5109c66059ae2b2af8a9eff"
   },
   {
    "path": "test/primeira-leitura.test.js",
-   "size": 4634,
-   "sha256": "41ca748c3b528c239291c997534f69f7b9594c6cd850879fa8a9bd2e1fd8b2ed"
+   "size": 4725,
+   "sha256": "ee4cb4e43867907176157da91a5163f46ab7f8eaadc2f182f0073d415ce82c07"
   },
   {
    "path": "test/propriedades-parsers.test.js",
@@ -705,8 +710,8 @@
   },
   {
    "path": "test/sequencial.test.js",
-   "size": 6680,
-   "sha256": "ff562f9f6aa5607398d254f4eb4f52af39b78ee2a043ecd92687f514b967f468"
+   "size": 6947,
+   "sha256": "3f9bfa7bd334837582a13c4a50421538cf01556eeeb56e8b5d46bd5031d9d71e"
   },
   {
    "path": "test/time-sync-warmup.test.js",
@@ -715,13 +720,13 @@
   },
   {
    "path": "tsconfig.json",
-   "size": 514,
-   "sha256": "bd0cb4275265fb51976d2f4a2cf4d1423ed08532028dee44df59318338886348"
+   "size": 544,
+   "sha256": "3e594fe1b89cb76b8df3f018b33111efffb1763bb49cc12bf25f30c16ff65478"
   },
   {
    "path": "version.mjs",
    "size": 460,
-   "sha256": "d05f6f6a9e5f988366f16194f853258047d612a1e4dd7946440b91709ed36523"
+   "sha256": "964a9df759c39a4f57667def01c302e67920f0941c32e2b34339784350c9001b"
   }
  ]
 }

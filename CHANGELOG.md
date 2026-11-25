@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=42 file=INFORESTUDANTE_BOT_PROJECT_STATUS-42.md app_sha256_12=036befb153ea changelog_sha256_12=ad325e6eee04 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=43 file=INFORESTUDANTE_BOT_PROJECT_STATUS-43.md app_sha256_12=d3c6fb201a8e changelog_sha256_12=c93d8b2aa93b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`
+
+## Round 43 — C2.5: `strictNullChecks` ligada (v2.0.43)
+
+- `tsconfig.json` liga `strictNullChecks`. Estava em 41 erros (`mock/servidor.js` 9 e `test/` 32 em 7 ficheiros); agora 0 em `src/`, `mock/`, `scripts/` e `test/`. `strict` continua `false`; faltam `noImplicitAny`, `strictPropertyInitialization` e as restantes (ver ROADMAP).
+- Só conversões e anotações JSDoc. Nos testes, nenhuma asserção mudou: `/** @type {any} */ (...)` ou `/** @type {string} */ (...)` onde o teste já pressupõe o valor (por exemplo `registo.resposta`, `m.aviso`, `process.env.ESTADO_PATH`). Em `mock/servidor.js`: `[].concat` com `any[]`, `estado` como `any`, `req.url` e `query.get('id')` como `string` (o mock já tratava `null` como a chave «null»; comportamento igual).
+- Prova de vermelho: medição com a flag antes (41 erros); com a flag ligada, retirar a conversão de `apiKey` em `src/heartbeat.js` dá erro do `tsc` e repô-la limpa-o.
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real, nada gravado; não li ficheiros secretos.
+- Próximo: `noImplicitAny` (a medir; sem decisão tomada: fora por agora, D30).
 
 ## Round 42 — C2.5: `strictNullChecks`, fase 4b: `src/` a 0 (v2.0.42)
 
@@ -67,10 +75,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - Em `src/warmup.js` o JSDoc de `aquecerSessao` passou a descrever as opções (`signal`, `recuperarSessao`, `log`, `agora` e `esperarFn` opcionais), em vez de os testes terem de os passar todos. Só tipos, comportamento igual.
 - Visto falhar antes (21 erros); agora 0 em todo o projeto. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
 - Medido para o `strict` (src, mock, scripts e test juntos): `noImplicitAny` 672, `strictNullChecks` 121, `useUnknownInCatchVariables` 37, `strictFunctionTypes` 3, `strictPropertyInitialization` 1, `strictBindCallApply`, `noImplicitThis` e `alwaysStrict` 0. Proposta na D30.
-
-## Round 33 — C2.5 (D29): três testes no tsc (v2.0.33)
-
-- `test/heartbeat.test.js`, `test/agendar.test.js` e `test/evidencia.test.js` entram no `include` do `tsconfig.json`. Eram 29 erros, todos de dublês de teste (fetch, timers, `EventEmitter` como `page` ou como processo filho) passados onde se esperam os tipos reais. Corrigido com conversão JSDoc para `any` no ponto onde o dublê é criado (um auxiliar `criar` em `heartbeat.test.js`, `new EventEmitter()` e o `terminal` nos outros); nenhuma asserção mudou.
-- Visto falhar antes (29 erros); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-- Faltam 9 ficheiros em `test/` (21 erros): `time-sync-warmup` 4, `cli-tools` 4, `sequencial` 3, `anonimizar` 3, `primeira-leitura` 2, `page-state` 2, `latencia` 1, `config-shutdown` 1, `check-runner` 1.
 

@@ -18,6 +18,7 @@ test.after(() => { process.chdir(cwdAntes); fs.rmSync(pasta, { recursive: true, 
 
 /** Os testes substituem funções do núcleo por dublês. */
 const nucleo = /** @type {any} */ (require('../src/nucleo'));
+/** @type {{ entrar: string[] }} */
 const chamadas = { entrar: [] };
 let listaPorUC = {};
 let estadoPagina = 'inscricoes_abertas';
@@ -34,19 +35,20 @@ const paginaFalsa = () => ({ on() {}, url: () => 'https://exemplo.invalid/nonio/
 const uc = (nome) => ({ nome, opcoes: ['TP1'] });
 
 function preparar(ucs) {
-    fs.rmSync(process.env.ESTADO_PATH, { force: true });
+    fs.rmSync(/** @type {string} */ (process.env.ESTADO_PATH), { force: true });
     chamadas.entrar.length = 0;
     listaPorUC = {};
     estadoPagina = 'inscricoes_abertas';
-    fs.writeFileSync(process.env.ESTADO_PATH, JSON.stringify({ versao: 1, atualizadoEm: null, ucs }));
+    fs.writeFileSync(/** @type {string} */ (process.env.ESTADO_PATH), JSON.stringify({ versao: 1, atualizadoEm: null, ucs }));
     return carregarEstado();
 }
+/** @param {any} ucs @param {any} estado @param {any} [sinal] @param {number} [timeoutMs] @param {any} [latencia] */
 const correr = (ucs, estado, sinal = null, timeoutMs = 3000, latencia = null) => { // curto: um ciclo que não acaba tem de falhar depressa, não ao fim de minutos
     const logs = [];
     return processarTodasSequencialmente(paginaFalsa(), ucs, m => logs.push(m), timeoutMs, { utilizador: 'x', password: 'x' }, {}, estado, sinal, latencia)
         .then(resultados => ({ resultados, logs }));
 };
-const noDisco = (nome) => JSON.parse(fs.readFileSync(process.env.ESTADO_PATH, 'utf8')).ucs[nome];
+const noDisco = (nome) => JSON.parse(fs.readFileSync(/** @type {string} */ (process.env.ESTADO_PATH), 'utf8')).ucs[nome];
 
 test('UC já confirmada no estado: não volta a ser tentada (idempotência)', async () => {
     const estado = preparar({ 'UC A': { uc: 'UC A', fase: 'confirmada', sucesso: true, turma: 'TP1' } });
@@ -88,7 +90,7 @@ test('uma UC que desiste não impede as outras de ficarem confirmadas', async ()
 
 test('abortar (Ctrl+C): as pendentes saem com o motivo do sinal e nada é tentado', async () => {
     const estado = preparar({});
-    const { resultados } = await correr([uc('UC A')], estado, { aborted: true, reason: 'SIGINT' });
+    const { resultados } = await correr([uc('UC A')], estado, /** @type {any} */ ({ aborted: true, reason: 'SIGINT' }));
     assert.equal(resultados.length, 1);
     assert.match(resultados[0].motivo, /interrompido por SIGINT/);
     assert.deepEqual(chamadas.entrar, []);
@@ -97,7 +99,7 @@ test('abortar (Ctrl+C): as pendentes saem com o motivo do sinal e nada é tentad
 
 test('abortar com uma UC «incerta»: continua «incerta» (nunca vira «falhada» e pode regravar às cegas)', async () => {
     const estado = preparar({ 'UC A': { uc: 'UC A', fase: 'incerta', tentativa: ['TP1'], motivo: 'x' } });
-    await correr([uc('UC A')], estado, { aborted: true, reason: 'SIGTERM' });
+    await correr([uc('UC A')], estado, /** @type {any} */ ({ aborted: true, reason: 'SIGTERM' }));
     assert.equal(noDisco('UC A').fase, 'incerta');
     assert.deepEqual(noDisco('UC A').tentativa, ['TP1'], 'a tentativa registada não se perde');
 });

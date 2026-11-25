@@ -14,6 +14,7 @@
     "noImplicitThis": true,
     "alwaysStrict": true,
     "useUnknownInCatchVariables": true,
+    "strictNullChecks": true,
     "types": ["node"]
   },
   "include": ["src/**/*.js", "mock/**/*.js", "scripts/**/*.js", "test/**/*.js"]

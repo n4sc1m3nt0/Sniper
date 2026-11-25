@@ -12,6 +12,7 @@ const { validarConfig, perfisDaUC } = require('../src/config');
 
 const RAIZ = path.join(__dirname, '..');
 const base = (uc) => ({ unidadesCurriculares: [{ nome: 'UC A', ...uc }] });
+/** @returns {any} */
 const erroDe = (uc) => { try { validarConfig(base(uc)); return null; } catch (e) { return /** @type {Error} */ (e).message; } };
 
 test('perfisDaUC: `opcoes` antigas continuam a ser um só grupo de alternativas', () => {

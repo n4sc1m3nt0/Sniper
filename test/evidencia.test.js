@@ -30,8 +30,8 @@ test('evidência de gravação guarda HTML e screenshot antes/depois, resposta H
         assert.equal(fs.readFileSync(path.join(diretorio, registo.depois.html), 'utf8'), '<main>depois</main>');
         assert.match(fs.readFileSync(path.join(diretorio, registo.antes.screenshot), 'utf8'), /PNG-<main>antes/);
         assert.match(fs.readFileSync(path.join(diretorio, registo.depois.screenshot), 'utf8'), /PNG-<main>depois/);
-        assert.equal(registo.resposta.status, 302);
-        assert.equal(registo.resposta.caminho, '/nonio/gravar.do');
+        assert.equal(/** @type {any} */ (registo.resposta).status, 302);
+        assert.equal(/** @type {any} */ (registo.resposta).caminho, '/nonio/gravar.do');
         assert.equal(registo.antes.estadoHttp, 200);
         assert.equal(registo.antes.urlFinal, 'https://mock.local/nonio/uc.do');
         assert.deepEqual(registo.antes.mensagens, ['Página aberta']);
@@ -86,8 +86,8 @@ test('clicarConfirmar captura a evidência antes do pedido e depois da resposta'
         assert.equal(resultado, true);
         assert.deepEqual(ordem, ['antes', 'clique', 'depois']);
         const ficheiro = fs.readdirSync(diretorio).find(f => f.endsWith('.json'));
-        const registo = JSON.parse(fs.readFileSync(path.join(diretorio, ficheiro), 'utf8'));
-        assert.equal(registo.resposta.status, 302);
+        const registo = JSON.parse(fs.readFileSync(path.join(diretorio, /** @type {string} */ (ficheiro)), 'utf8'));
+        assert.equal(/** @type {any} */ (registo.resposta).status, 302);
         assert.equal(registo.urlFinal, 'https://mock.local/nonio/lista.do');
     } finally {
         fs.rmSync(diretorio, { recursive: true, force: true });

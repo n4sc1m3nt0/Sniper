@@ -6,8 +6,8 @@ const { chromium } = require('playwright');
 const { referenciaFixture, assinaturaEstrutural } = require('../src/deriva');
 
 test('associa cada fixture conhecida a uma classificação estrutural', () => {
-    assert.equal(referenciaFixture('Análise Matemática I').estado, 'inscricoes_abertas');
-    assert.equal(referenciaFixture('Análise Matemática II').estado, 'desconhecido');
+    assert.equal(/** @type {any} */ (referenciaFixture('Análise Matemática I')).estado, 'inscricoes_abertas');
+    assert.equal(/** @type {any} */ (referenciaFixture('Análise Matemática II')).estado, 'desconhecido');
     assert.equal(referenciaFixture('UC sem captura'), null);
 });
 

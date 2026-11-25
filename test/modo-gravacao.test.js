@@ -16,7 +16,7 @@ test('sem a variável: simula e avisa', () => {
         const m = modoDeGravacao(v);
         assert.equal(m.simular, true);
         assert.equal(m.explicito, false);
-        assert.match(m.aviso, /DRY_RUN=false/);
+        assert.match(/** @type {string} */ (m.aviso), /DRY_RUN=false/);
     }
 });
 
@@ -30,7 +30,7 @@ test('qualquer outro valor simula e avisa (nunca grava por engano)', () => {
         const m = modoDeGravacao(v);
         assert.equal(m.simular, true, `«${v}» não pode gravar`);
         assert.equal(m.explicito, false);
-        assert.match(m.aviso, /não reconhecido|DRY_RUN=false/);
+        assert.match(/** @type {string} */ (m.aviso), /não reconhecido|DRY_RUN=false/);
     }
 });
 
@@ -50,7 +50,7 @@ function cliqueComDryRun(valor) {
     const r = spawnSync(process.execPath, ['-e', script], { cwd: pasta, env, encoding: 'utf8' });
     fs.rmSync(pasta, { recursive: true, force: true });
     assert.equal(r.status, 0, r.stderr);
-    return JSON.parse(r.stdout.trim().split('\n').pop()).clicou;
+    return JSON.parse(/** @type {string} */ (r.stdout.trim().split('\n').pop())).clicou;
 }
 
 test('o clique em «Gravar»: sem DRY_RUN não clica', () => { assert.equal(cliqueComDryRun(undefined), false); });

@@ -17,6 +17,7 @@ test.after(() => { process.chdir(cwdAntes); fs.rmSync(pasta, { recursive: true, 
 
 /** Os testes substituem funções do núcleo por dublês. */
 const nucleo = /** @type {any} */ (require('../src/nucleo'));
+/** @type {{ lista: number, entrar: number, linhas: string[] }} */
 const c = { lista: 0, entrar: 0, linhas: [] };
 let leituras = [];
 let reentrada = true;
@@ -106,6 +107,6 @@ test('turma inscrita fora das opções: não grava e desiste (D26)', async () =>
     preparar('TP5');
     const r = await correr(UC());
     assert.equal(r.desistir, true);
-    assert.match(r.motivo, /TP5/);
+    assert.match(/** @type {string} */ (r.motivo), /TP5/);
     assert.deepEqual(c.linhas, []);
 });
