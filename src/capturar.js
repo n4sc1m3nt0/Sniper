@@ -47,6 +47,7 @@ function limparNomeUC(texto) {
 }
 
 function lerArgumentos(argv) {
+    /** @type {{ semanas: number, pausaMs: number, ucs: string[] }} */
     const opcoes = { semanas: 24, pausaMs: 1500, ucs: [] };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
@@ -92,6 +93,7 @@ async function main() {
         ? await browser.newContext({ storageState: 'auth.json' })
         : await browser.newContext();
     const page = await contexto.newPage();
+    /** @type {{ criadoEm: string, semanas: number, lista: { html: string, png: string, ucs: number } | null, ucs: any[] }} */
     const manifesto = { criadoEm: new Date().toISOString(), semanas: opcoes.semanas, lista: null, ucs: [] };
 
     try {

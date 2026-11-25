@@ -2,10 +2,10 @@
 .env.example	b674a18d	610
 .gitignore	d21ae42f	259
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	459a5e52	10006
+CHANGELOG.md	23af208f	10475
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	c1e4cca2	21341
-INFORESTUDANTE_BOT_PROJECT_STATUS-39.md	5dda26cf	15280
+FILES.baseline.json	b44a7811	21519
+INFORESTUDANTE_BOT_PROJECT_STATUS-40.md	285be6b8	15800
 README.md	7440122b	18247
 ROADMAP.md	53efab03	20231
 chicla.policy.json	300712eb	198
@@ -19,6 +19,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
+docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md	1f551a9f	968
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -47,9 +48,9 @@ mock/servidor.js	8cccd211	24656
 package-lock.json	bbd37b66	15155
 package.json	69fbf053	1474
 scripts/check.js	0ec0a6fb	2304
-src/agendar.js	420f28b7	10412
-src/anonimizar.js	4026d0e5	7051
-src/capturar.js	911f51b9	8129
+src/agendar.js	2925cf5c	10472
+src/anonimizar.js	18c72d82	7437
+src/capturar.js	258ea1c0	8327
 src/config.js	e13d148e	9099
 src/deriva.js	2f16a712	4477
 src/diagnostico.js	6625701e	4590
@@ -139,4 +140,4 @@ test/resilience.test.js	ce029e78	1879
 test/sequencial.test.js	3138c015	6680
 test/time-sync-warmup.test.js	ed30f537	2093
 tsconfig.json	73e74878	514
-version.mjs	f6109835	460
+version.mjs	02626065	460

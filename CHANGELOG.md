@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=39 file=INFORESTUDANTE_BOT_PROJECT_STATUS-39.md app_sha256_12=1f8b38408364 changelog_sha256_12=9f3aeb2de082 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=40 file=INFORESTUDANTE_BOT_PROJECT_STATUS-40.md app_sha256_12=5ac2531a80b7 changelog_sha256_12=21ff23630a44 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`
+
+## Round 40 — C2.5: `strictNullChecks`, fase 3b (v2.0.40)
+
+- `strictNullChecks` continua desligada (global; só liga a 0 erros). Medidos 106 → 87 restantes.
+- Fase 3b: `src/capturar.js`, `src/anonimizar.js` e `src/agendar.js` ficam a 0 com a flag. Só JSDoc: `opcoes`, `manifesto` e `o` tipados (listas deixam de ser `never[]`), `@param` em `anonimizarTexto`, `procurarResiduos` e `anonimizarPasta`, `erroArranque` como `Error | null`, e uma conversão para `string` em `linhas.pop()` (o `split` devolve sempre pelo menos um elemento). Nenhuma lógica nem asserção mudou.
+- Efeito colateral bom: `test/anonimizar.test.js` perdeu os 6 erros sem lhe tocar (vinham do `docentes = []` sem tipo).
+- 180 testes passam em Node 22; `tsc` limpo. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real; não li ficheiros secretos. Prova de vermelho: a medição com a flag antes das alterações (erros de tipo).
+- Próximo: `src/inscrever.js` (o maior, 41 erros medidos na ronda 36; pode ter de ser dividido em duas rondas), depois `mock/` e o resto de `test/`.
 
 ## Round 39 — C2.5: `strictNullChecks`, fase 3a (v2.0.39)
 
@@ -62,10 +70,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - `tsc` cobre `src/warmup.js`, `src/ensaioCaos.js` e `src/inscrever.js` (JSDoc; comportamento igual): `esperar` e o `log`/`aoReceber` por omissão com parâmetro; `AddressInfo` em `portaLivre`; em `inscrever.js` os tipos `Ciclo` e `ResultadoInscricao` (com `simulado` e `desistir` opcionais) para `cicloEmMemoria` e `executarInscricao`.
 - Visto falhar antes (12 erros em 3 módulos); agora 0. Com isso os 40 ficheiros de `src/` passam sem erros, por isso o `include` do `tsconfig.json` passou a `src/**/*.js` (os módulos novos ficam cobertos sem lista à mão).
 - Continua fora do `tsc`: `mock/`, `scripts/` e `test/`; `strict` continua a `false` (decisão por tomar, ver «Next up»). 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-
-## Round 30 — C2.5: tipos em shutdown, heartbeat e listarTurmas (v2.0.30)
-
-- `tsc` cobre também `src/shutdown.js`, `src/heartbeat.js` e `src/listarTurmas.js` (JSDoc e `tsconfig.json`; comportamento igual). O `log` por omissão passou de `() => {}` a `(_mensagem) => {}` em `shutdown.js` e `heartbeat.js`; em `listarTurmas.js` o `el` do `evaluateAll` é tipado como `HTMLElement`.
-- Visto falhar antes (7 erros em 3 módulos); agora 0. 180 testes passam em Node 22. Não corri `npm run check`, `ensaio`, `ensaio-caos` nem macOS; nada no site real.
-- Falta tipar: `agendar.js`, `inscrever.js`, `warmup.js`, `ensaioCaos.js` (e os módulos que ainda não estão no `include`).
 

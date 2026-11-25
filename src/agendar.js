@@ -91,7 +91,7 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     stream.on('data', bloco => {
         pendente += bloco;
         const linhas = pendente.split('\n');
-        pendente = linhas.pop();
+        pendente = /** @type {string} */ (linhas.pop());
         for (const linha of linhas) escreverLinha(linha);
     });
     stream.on('end', () => {
@@ -102,6 +102,7 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
 
 function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', terminal = console, env = process.env } = {}) {
     return new Promise(resolve => {
+        /** @type {Error | null} */
         let erroArranque = null;
         const filho = spawnFn(process.execPath, ['src/inscrever.js'], {
             stdio: ['ignore', 'pipe', 'pipe'],

@@ -28,6 +28,7 @@ const escapar = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const tokens = nome => fold(nome).split(/\s+/).filter(Boolean);
 
 function lerArgumentos(argv) {
+    /** @type {{ pasta: any, nome: any, numero: any, docentes: string[], saida: any }} */
     const o = { pasta: null, nome: null, numero: null, docentes: [], saida: SAIDA_POR_DEFEITO };
     const valor = (i, flag) => {
         if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) throw new Error(`${flag} precisa de um valor`);
@@ -63,6 +64,10 @@ function substituir(texto, termo, marcador) {
     return out + t.slice(ultimo);
 }
 
+/**
+ * @param {string} texto
+ * @param {{ nome: any, numero: any, docentes?: string[] }} dados
+ */
 function anonimizarTexto(texto, { nome, numero, docentes = [] }) {
     let t = substituir(texto, nome, 'Aluno');
     t = t.split(numero).join(MARCADOR_NUMERO);
@@ -74,6 +79,10 @@ function anonimizarTexto(texto, { nome, numero, docentes = [] }) {
 }
 
 /** Procura o que não podia ter ficado. Devolve [{tipo, linha}], nunca o valor encontrado. */
+/**
+ * @param {string} texto
+ * @param {{ nome: any, numero: any, docentes?: string[] }} dados
+ */
 function procurarResiduos(texto, { nome, numero, docentes = [] }) {
     const palavras = [...tokens(nome), ...docentes.flatMap(tokens)].filter(p => p.length >= 4);
     const nomes = new Set(tokens(nome).filter(p => p.length >= 4));
@@ -92,6 +101,9 @@ function procurarResiduos(texto, { nome, numero, docentes = [] }) {
     return achados;
 }
 
+/**
+ * @param {{ pasta: any, saida: any, nome: any, numero: any, docentes?: string[] }} dados
+ */
 function anonimizarPasta({ pasta, saida, nome, numero, docentes = [] }) {
     const origem = path.resolve(pasta), destino = path.resolve(saida);
     const rel = path.relative(origem, destino);
