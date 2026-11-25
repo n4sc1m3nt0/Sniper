@@ -7,7 +7,7 @@ test('sincroniza o relógio pelo cabeçalho HTTP Date usando o ponto médio do p
     let chamadas = 0;
     const resultado = await sincronizarRelogioServidor('http://mock/nonio/', {
         agora: () => [1000, 1100][chamadas++],
-        fetchImpl: async () => ({ headers: { get: () => new Date(2000).toUTCString() } })
+        fetchImpl: /** @type {any} */ (async () => ({ headers: { get: () => new Date(2000).toUTCString() } }))
     });
     assert.equal(resultado.sincronizado, true);
     assert.equal(resultado.offsetMs, 950);
@@ -15,7 +15,7 @@ test('sincroniza o relógio pelo cabeçalho HTTP Date usando o ponto médio do p
 
 test('usa offset zero se o servidor não fornece Date', async () => {
     const resultado = await sincronizarRelogioServidor('http://mock/', {
-        fetchImpl: async () => ({ headers: { get: () => null } })
+        fetchImpl: /** @type {any} */ (async () => ({ headers: { get: () => null } }))
     });
     assert.equal(resultado.sincronizado, false);
     assert.equal(resultado.offsetMs, 0);

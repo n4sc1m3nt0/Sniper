@@ -55,7 +55,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C2.2** ✅ Concluído na ronda 20: `npm run check` executa testes, mock end-to-end, verificações Chicla e validação de sintaxe em sequência, parando na primeira falha.
 - **C2.3** ✅ Concluído na ronda 21: `npm run deriva` compara classificação e estrutura das tabelas com fixtures anonimizadas, sem gravar dados; correr diariamente na semana antes do dia.
 - **C2.4** ✅ Concluído na ronda 22: fuzz determinístico e propriedades para `regexTextoIsolado`, `interpretarEvento` e `turmasNaLista`; corrigidos campos malformados e compatibilidade da regex com Playwright.
-- **C2.5** Tipos: JSDoc com `tsc --checkJs` (ver D2). M. **Fatia inicial na ronda 23**: verificação ativa no parser de horários, otimizador e máquina de estados; cobertura do restante `src/` continua pendente porque revelou erros em vários módulos. **Ronda 27**: também `latencia.js`, `limitePedidos.js` e `hostGuard.js`. **Ronda 28**: `deriva.js` e `nucleo.js`. **Ronda 29**: `preflight.js`, `diagnostico.js`, `pontosControlo.js` e `notificacoes.js`. **Ronda 30**: `shutdown.js`, `heartbeat.js` e `listarTurmas.js`. **Ronda 31**: `warmup.js`, `ensaioCaos.js` e `inscrever.js`; `src/` inteiro coberto (`include` `src/**/*.js`). **Ronda 32 (D29)**: `mock/` e `scripts/` no `include`. **Ronda 33**: `heartbeat`, `agendar` e `evidencia` em `test/`. Falta o resto de `test/` (21 erros em 9 ficheiros) e depois `strict` (cerca de 500 erros em `src/`, ficheiro a ficheiro).
+- **C2.5** Tipos: JSDoc com `tsc --checkJs` (ver D2). M. **Fatia inicial na ronda 23**: verificação ativa no parser de horários, otimizador e máquina de estados; cobertura do restante `src/` continua pendente porque revelou erros em vários módulos. **Ronda 27**: também `latencia.js`, `limitePedidos.js` e `hostGuard.js`. **Ronda 28**: `deriva.js` e `nucleo.js`. **Ronda 29**: `preflight.js`, `diagnostico.js`, `pontosControlo.js` e `notificacoes.js`. **Ronda 30**: `shutdown.js`, `heartbeat.js` e `listarTurmas.js`. **Ronda 31**: `warmup.js`, `ensaioCaos.js` e `inscrever.js`; `src/` inteiro coberto (`include` `src/**/*.js`). **Ronda 32 (D29)**: `mock/` e `scripts/` no `include`. **Ronda 33**: `heartbeat`, `agendar` e `evidencia` em `test/`. **Ronda 34**: `test/` inteiro no `tsc`; `tsc` limpo em todo o projeto. Falta só o `strict`, por flags (ver D30): `noImplicitAny` 672, `strictNullChecks` 121, `useUnknownInCatchVariables` 37, `strictFunctionTypes` 3.
 
 **Go/no-go do dia D** (tudo verde): `preflight --login` sem falhas; `verificar` sem sobreposições nas 1.ªs opções; `deriva` sem diferenças; testes e mock end-to-end a passar; host ligado à corrente, sem suspensão, rede estável; alertas testados (push recebido no telemóvel). Gate G-5.
 
@@ -77,6 +77,7 @@ Confirmadas a 2026-11-24 (`ok` a todas as sugestões):
 
 - **D1** Sem gravação real de teste às cegas: primeiro C0.1 a C0.3; só depois, e só com uma UC de baixo risco, com a evidência de C1.3 ligada.
 - **D2** JSDoc com `checkJs` (C2.5), não TypeScript.
+- **D30** (proposta, por confirmar) `strict` por flags, só as baratas primeiro.
 - **D3** O vigia de vagas só avisa na v1 (C3.3).
 - **D4** Canal de alerta extra: email (C3.7).
 - **D5** Repositório no GitHub privado, com CI sem segredos.

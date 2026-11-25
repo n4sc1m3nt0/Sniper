@@ -14,10 +14,10 @@ test('check executa as etapas pela ordem definida e pára na primeira falha', ()
         { nome: 'um', comando: 'node', args: ['a'] },
         { nome: 'dois', comando: 'node', args: ['b'] },
         { nome: 'três', comando: 'node', args: ['c'] }
-    ], (_comando, args) => {
+    ], /** @type {any} */ ((_comando, args) => {
         chamadas.push(args[0]);
         return { status: args[0] === 'b' ? 7 : 0 };
-    });
+    }));
     assert.equal(status, 7);
     assert.deepEqual(chamadas, ['a', 'b']);
 });

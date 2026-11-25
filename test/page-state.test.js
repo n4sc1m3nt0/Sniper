@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { classificarEstadoPagina, capturarErroDaPagina, navegarComRetries } = require('../src/nucleo');
 
+/** @param {{ url?: string, texto?: string, aberta?: boolean, alertas?: any[], onGoto?: (handlers: any, ...args: any[]) => any }} [opcoes] */
 function criarPagina({ url = 'http://localhost:4000/nonio/uc.do?id=am1', texto = '', aberta = false, alertas = [], onGoto } = {}) {
     const handlers = {};
     return {

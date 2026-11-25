@@ -11,7 +11,7 @@ test('mede uma única vez, por UC, da deteção aberta ao primeiro POST de grava
     let parede = 100_000;
     let monotono = 500;
     const logs = [];
-    const medidor = instrumentarLatencia(page, { agora: () => parede, monotono: () => monotono, log: texto => logs.push(texto) });
+    const medidor = instrumentarLatencia(/** @type {any} */ (page), { agora: () => parede, monotono: () => monotono, log: texto => logs.push(texto) });
     medidor.definirUC('UC A');
     medidor.marcarAberta('UC A');
     monotono += 735;

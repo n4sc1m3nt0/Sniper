@@ -119,12 +119,12 @@ test('telemetria guarda latência sem query string ou IDs longos', async () => {
 test('agendador transmite stdout/stderr em streaming para terminal e log', async () => {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-spawn-'));
     const ficheiroLog = path.join(pasta, 'agendador.log');
-    const stdout = new PassThrough(); const stderr = new PassThrough(); const filho = new EventEmitter();
+    const stdout = new PassThrough(); const stderr = new PassThrough(); const filho = /** @type {any} */ (new EventEmitter());
     filho.stdout = stdout; filho.stderr = stderr;
     const linhas = [];
     const resultadoPromise = correrInscrever({
-        ficheiroLog, terminal: { log: l => linhas.push(l), error: l => linhas.push(l) },
-        spawnFn: (_cmd, _args, options) => { assert.equal(options.stdio[1], 'pipe'); return filho; }
+        ficheiroLog, terminal: /** @type {any} */ ({ log: l => linhas.push(l), error: l => linhas.push(l) }),
+        spawnFn: /** @type {any} */ ((_cmd, _args, options) => { assert.equal(options.stdio[1], 'pipe'); return filho; })
     });
     stdout.write('linha em '); stdout.write('tempo real\n'); stderr.write('aviso\n');
     stdout.end(); stderr.end();

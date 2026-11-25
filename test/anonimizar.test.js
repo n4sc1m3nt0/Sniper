@@ -93,7 +93,7 @@ test('falha fechado: com um resíduo (nome em ordem «Apelido, Nome») não escr
     const origem = pastaTemp(), saida = pastaTemp();
     fs.writeFileSync(path.join(origem, 'a.html'), '<p>tudo limpo</p>');
     fs.writeFileSync(path.join(origem, 'b.html'), '<p>Ferreira, Joao</p><p>mail: fulano@exemplo.pt</p>');
-    assert.throws(() => anonimizarPasta({ pasta: origem, saida, nome: 'Joao Miguel Ferreira', numero: NUMERO, docentes: [] }), err => {
+    assert.throws(() => anonimizarPasta({ pasta: origem, saida, nome: 'Joao Miguel Ferreira', numero: NUMERO, docentes: [] }), (/** @type {Error} */ err) => {
         assert.match(err.message, /b\.html/);
         assert.match(err.message, /nada foi escrito/);
         assert.ok(!/fulano|exemplo\.pt/.test(err.message));

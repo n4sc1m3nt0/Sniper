@@ -15,7 +15,8 @@ process.env.ESTADO_PATH = path.join(pasta, 'estado.json');
 process.env.DRY_RUN = 'true';
 test.after(() => { process.chdir(cwdAntes); fs.rmSync(pasta, { recursive: true, force: true }); });
 
-const nucleo = require('../src/nucleo');
+/** Os testes substituem funções do núcleo por dublês. */
+const nucleo = /** @type {any} */ (require('../src/nucleo'));
 const c = { lista: 0, entrar: 0, linhas: [] };
 let leituras = [];
 let reentrada = true;

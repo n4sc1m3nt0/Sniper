@@ -55,7 +55,7 @@ test('SIGINT e SIGTERM iniciam shutdown uma única vez e fecham o browser', asyn
     let fechamentos = 0;
     const shutdown = instalarHandlersShutdown({
         controller,
-        emitter,
+        emitter: /** @type {any} */ (emitter),
         fecharBrowser: async () => { fechamentos++; },
         log: () => {}
     });
