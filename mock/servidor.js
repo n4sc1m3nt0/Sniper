@@ -199,9 +199,13 @@ function paginaInscricoesTurmas() {
     `);
 }
 
+// Como no site real: a lista tem a coluna «Código» e a página da UC o cabeçalho «Nome - código» (8 dígitos).
+const codigoDaUC = (/** @type {{ slug: string }} */ uc) => String(1000001 + UCS.findIndex(u => u.slug === uc.slug)).padStart(8, '0');
+
 function paginaLista() {
     const linhas = UCS.map(uc => `
         <tr>
+            <td>${codigoDaUC(uc)}</td>
             <td>${uc.nome}</td>
             <td>${/** @type {any[]} */ ([]).concat(estado.turmasAtribuidas[uc.slug] || []).join(' e ') || '-'}</td>
             <td><a href="/nonio/uc.do?id=${uc.slug}">Inscrições</a></td>
@@ -210,7 +214,7 @@ function paginaLista() {
     return pagina('Lista de UCs', `
         <h1>Inscrições — Unidades Curriculares (mock)</h1>
         <table class="turmas">
-            <tr><th>Nome</th><th>Turmas</th><th>Inscrições</th></tr>
+            <tr><th>Código</th><th>Nome</th><th>Turmas</th><th>Inscrições</th></tr>
             ${linhas}
         </table>
     `);
@@ -259,7 +263,7 @@ function paginaUC(uc) {
     const tabelas = uc.tabelas.map(t => tabelaTurmas(t, aberto, jaAtribuida)).join('');
     const notaRodapeExiste = uc.tabelas.some(t => t.turmas.some(x => x.notaRodape));
     return pagina(uc.nome, `
-        <h1>${uc.nome} (mock)</h1>
+        <h1>${uc.nome} - ${codigoDaUC(uc)}</h1>
         ${temCenario('multiplos-separadores') ? '<div role="alert" class="aviso-separadores"><strong>Aviso:</strong> existem múltiplos separadores abertos. Feche os restantes separadores antes de continuar.</div>' : ''}
         ${jaAtribuida ? `<p role="status" class="ja-inscrita">Esta UC já se encontra inscrita na turma ${/** @type {any[]} */ ([]).concat(jaAtribuida).join(' e ')}.</p>` : ''}
         ${temCenario('conflito-horario') ? '<p role="alert" class="erro-horario">Conflito de horário: a turma selecionada sobrepõe-se a uma UC já inscrita.</p>' : ''}

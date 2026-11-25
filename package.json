@@ -8,6 +8,7 @@
     "check": "node scripts/check.js",
     "typecheck": "tsc --noEmit",
     "preflight": "node src/preflight.js",
+    "configurar": "node src/configurar-cli.js",
     "otimizar": "node src/otimizar.js",
     "estado": "node src/estado-cli.js",
     "relatorio": "node src/relatorio.js",

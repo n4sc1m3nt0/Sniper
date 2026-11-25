@@ -76,8 +76,8 @@ test('C0.5: recusarSeAgendadorAtivo diz a ferramenta e o PID, e não mexe no loc
     comLockFalso(null, f => assert.doesNotThrow(() => recusarSeAgendadorAtivo('vigia', f)));
 });
 
-test('C0.5: vigia, capturar e listar recusam abrir uma 2.ª sessão com o agendador ativo, antes de qualquer browser', () => {
-    for (const [ficheiro, marcador] of [['vigia.js', 'async function vigiar('], ['capturar.js', 'async function main()'], ['listarTurmas.js', 'async function main()']]) {
+test('C0.5: vigia, capturar, listar e configurar recusam abrir uma 2.ª sessão com o agendador ativo, antes de qualquer browser', () => {
+    for (const [ficheiro, marcador] of [['vigia.js', 'async function vigiar('], ['capturar.js', 'async function main()'], ['listarTurmas.js', 'async function main()'], ['configurar-cli.js', 'async function main()']]) {
         const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', ficheiro), 'utf8');
         const corpo = fonte.slice(fonte.indexOf(marcador));
         const guarda = corpo.indexOf('recusarSeAgendadorAtivo(');

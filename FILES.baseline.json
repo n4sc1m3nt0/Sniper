@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-25T11:55:56.552Z",
- "seal": "e6d80c96058360f6b1563307c7bbb1ca70ede44e3d900b24279253a32a37e428",
+ "created": "2026-11-25T12:00:52.616Z",
+ "seal": "6ac19c3755fb8507d8cb9c997ee52e38e0a04b1ad71c700796ceb789036362f4",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31326,
-   "sha256": "b110237f24f69e1b8fc928f3ae31c0bcab5114e91bcb89e6e98d879631a03cad"
+   "size": 32928,
+   "sha256": "697a10f3a8c4a32cf86e82ea13fb056919ab4fb307059e15bb8bc8a0e24bc18d"
   },
   {
    "path": "CLAUDE.md",
@@ -30,18 +30,18 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 7615,
-   "sha256": "c2a40c52070ed204091cb75229f93e8c627ed0b2af49fca7338989b30ffcc816"
+   "size": 7756,
+   "sha256": "6a448f26af26fcb9496f779a9e8d64448afab2076ee20bb98fb2149491ea4698"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-56.md",
-   "size": 26281,
-   "sha256": "ba3253521e190d49f49ff9177a667b81bf4ab0e5b48f47caef0eb6275da6f1eb"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-57.md",
+   "size": 27600,
+   "sha256": "59478476bc35a2fa24a22a13117a9afd1aebde402eaef10d0f9a79ad39c5cf16"
   },
   {
    "path": "README.md",
-   "size": 18960,
-   "sha256": "d582b460872d3a417c24920540c7fdd20ec7c53b1b3b424bd58f530d8a3cb180"
+   "size": 19191,
+   "sha256": "ad39f31ec6060e87fe5fede5642e985ff6e72be88286a503872322d48eff040d"
   },
   {
    "path": "ROADMAP.md",
@@ -244,6 +244,11 @@
    "sha256": "1f7a053c3309f7968b1fac6808c92b5db716b9d5651ab6dfc9724f630cd04ccb"
   },
   {
+   "path": "docs/archive/status/status-archive-done-48-49.md",
+   "size": 485,
+   "sha256": "4337b34c461ec483c532acc7a4df0536841b7c32567235b4456d400f6d243a6a"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-5-5.md",
    "size": 402,
    "sha256": "e29cddba674073ad25bfff1149ab03c08d82e62f9b53fc64c259c0ad8a22ac14"
@@ -280,8 +285,8 @@
   },
   {
    "path": "mock/servidor.js",
-   "size": 24907,
-   "sha256": "0a06ac0b3b33a1f2e3cec8dbc6b10dc4f40b1dd21c11a7f418c77443a312d5bd"
+   "size": 25229,
+   "sha256": "4e3661135953386de5c7726d6eb1c06dabcc55b42819d1b2ba25f8ae0006bf4a"
   },
   {
    "path": "package-lock.json",
@@ -290,8 +295,8 @@
   },
   {
    "path": "package.json",
-   "size": 1474,
-   "sha256": "c065258c98047186c14fc5c1eb312fdf37ca863b751e5488d280a6d63452fb5c"
+   "size": 1522,
+   "sha256": "89bf8691b955661222a4564e48da43b53056014a5fe054e543dda7ee6c81b3ad"
   },
   {
    "path": "scripts/check.js",
@@ -319,9 +324,14 @@
    "sha256": "58ae256167e39ac0c9244cc3e61cfbe6def22aea9f76fdabbb92475f82ade9bb"
   },
   {
+   "path": "src/configurar-cli.js",
+   "size": 2031,
+   "sha256": "25b82dc4d4fbaff0dc380e1cd62a6159c6ef371c6471747013d5eb88c1874c0c"
+  },
+  {
    "path": "src/configurar.js",
-   "size": 6680,
-   "sha256": "3193724663eb41dd91140335b67de5a678bb85d72ed7670e14229621195d5759"
+   "size": 8912,
+   "sha256": "0ce4b41781696f45e6e4c9891c99a31f1bba8eb15cfcffe81945a49cd8bbc7fe"
   },
   {
    "path": "src/deriva.js",
@@ -554,6 +564,11 @@
    "sha256": "cb5948e646154b3c180c63544ddbbb19485bca47f6c98bb87d5920014786e4d6"
   },
   {
+   "path": "test/configurar-mock.test.js",
+   "size": 5213,
+   "sha256": "d5ddf79f8be2e1580c921ddedc9b10b4c3dfd105229ee8e48a36d0e631f26dfa"
+  },
+  {
    "path": "test/configurar.test.js",
    "size": 9587,
    "sha256": "4a24b72776e945928e1a74c38f6a0f91ccb57236eb8396a150831f27956adb4c"
@@ -730,8 +745,8 @@
   },
   {
    "path": "test/lock.test.js",
-   "size": 4899,
-   "sha256": "591da55454161ae742bcb4d0e232fbe88a99da2ff5718f03cec5f2826ca96e75"
+   "size": 4959,
+   "sha256": "dbcceccb6061ca1caff0295d0a7da48476dd27a0880e30f988c79d058454c45b"
   },
   {
    "path": "test/mock-replay.test.js",
@@ -785,8 +800,8 @@
   },
   {
    "path": "test/scripts-sem-efeitos.test.js",
-   "size": 2831,
-   "sha256": "117559f227f02d5f3224e46c00a65f53b781fe09b0fc1ead1742df4e5ab5bcf6"
+   "size": 2849,
+   "sha256": "52bd762f16a57ff2c6385423deadb05f62b195d0a49f4f0efbb913ddcf0c9c1b"
   },
   {
    "path": "test/sem-rede-nos-testes.test.js",
@@ -810,8 +825,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 463,
-   "sha256": "9341ff24930782e8cdc4b3957346eedfa28f0d5182ff6321c1a2d4876f0780a9"
+   "size": 460,
+   "sha256": "b14e55e5304359f2daef32d4fb34a8e07741a643299b7580090ca10dca9b39a0"
   }
  ]
 }

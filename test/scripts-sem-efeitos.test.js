@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 // ser importados: abriam o browser e escreviam no terminal.
 
 const RAIZ = path.join(__dirname, '..');
-const SCRIPTS = ['listarTurmas', 'exportarPagina', 'verificar', 'testarFluxoSemelhante'];
+const SCRIPTS = ['listarTurmas', 'exportarPagina', 'verificar', 'testarFluxoSemelhante', 'configurar-cli'];
 
 // O filho carrega o módulo com tudo o que tem efeito trocado por um registo.
 const FILHO = `

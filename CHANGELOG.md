@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=56 file=INFORESTUDANTE_BOT_PROJECT_STATUS-56.md app_sha256_12=d80280cfc984 changelog_sha256_12=0e9073f2a092 (bump-round.mjs: app hash CHANGED, changelog hash recomputed; D45) -->
+<!-- CHANGELOG_FINGERPRINT: seq=57 file=INFORESTUDANTE_BOT_PROJECT_STATUS-57.md app_sha256_12=b2fc82d13d45 changelog_sha256_12=97eaff071c6c (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`
+
+## Round 57 — C3.2 fatia 2: `npm run configurar` (v2.0.57)
+
+- **Decisão do dono (`ok`):** a tarefa «Next up» (C3.2 fatia 2, por D39).
+- **`src/configurar.js`:** `lerContaReal(page, opcoes)` lê a lista e, uma a uma, a página de cada UC (`garantirNaListaDeInscricoes` + `entrarNaPaginaDaUC` + `lerPaginaUC`), com `esperar(pausaMs)` entre UCs (2000 ms por omissão); uma UC que não abre fica de fora e a proposta regista-o nos avisos. `executarConfigurar(page, { pasta, ... })` lê, propõe e escreve `config.proposto.json`. Saída, pausa e entrada na UC são injetadas (princípio 7).
+- **`src/configurar-cli.js` (novo) e `npm run configurar`:** camada fina; recusa com o agendador ativo antes de abrir o browser, exige as credenciais do `.env`, uma sessão e uma aba, só leitura; não escreve `config.json` nem `auth.json`.
+- **`mock/servidor.js`:** a lista ganha a coluna «Código» e a página da UC o cabeçalho «Nome - código» (8 dígitos), como o site real; os outros testes do mock não mudaram.
+- **Testes:** `test/configurar-mock.test.js` (2, só contra o mock: nomes exatos, nenhum POST nem `gravar.do`, uma pausa por UC, só a proposta no disco, UC que não abre vai para os avisos); `configurar-cli` entra em `test/scripts-sem-efeitos.test.js` e em `test/lock.test.js`. Vistos falhar antes; 3 mutações apanhadas (sem pausa, sem recusa do lock, proposta escrita em `config.json`).
+- **Verificação:** 291 testes passam em Node 22 (288 + 3); `tsc` limpo. Não corri o `configurar` no site real, nem `npm run check`, `ensaio`, `ensaio-caos`, nem macOS; não li ficheiros secretos.
 
 ## Round 56 — D45: os testes que abrem fixtures não tocam na rede (v2.0.56)
 

@@ -9,12 +9,16 @@
  * `config.proposto.json`.
  *
  * Princípio 7: nada aqui abre o browser, lê argumentos ou escreve no terminal;
- * recebem-se páginas e devolvem-se dados. A ligação ao site real (login,
- * navegar pelas UCs) e o comando `npm run configurar` são a fatia 2.
+ * recebem-se páginas e devolvem-se dados (a saída e a pausa são injetadas).
+ *
+ * Fatia 2: `lerContaReal` percorre a lista e cada página de UC, uma de cada vez e
+ * com uma pausa entre elas (regra 5), e `executarConfigurar` grava a proposta. SÓ
+ * LEITURA: nunca clica em «Gravar». O comando `npm run configurar` é a camada
+ * fina em `src/configurar-cli.js`.
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { classificarEstadoPagina } = require('./nucleo');
+const { classificarEstadoPagina, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { tipoTurma } = require('./horarios');
 
 const NOME_DA_PROPOSTA = 'config.proposto.json';
@@ -141,4 +145,48 @@ function gravarProposta(config, pasta = '.') {
     return caminho;
 }
 
-module.exports = { lerLista, lerPaginaUC, propostaDeConfig, gravarProposta, NOME_DA_PROPOSTA };
+/**
+ * @typedef {object} OpcoesDeLeitura
+ * @property {number} [pausaMs] pausa depois de cada página de UC (por omissão 2000)
+ * @property {(ms: number) => Promise<unknown>} [esperar]
+ * @property {(mensagem: string) => void} [log]
+ * @property {(page: import('playwright').Page, uc: { nome: string }, log: (mensagem: string) => void) => Promise<boolean>} [entrar] abre a página da UC (para testes)
+ */
+
+/**
+ * Lê a conta: a lista (a página já está nela) e, uma a uma, a página de cada UC.
+ * Uma só aba, sem pedidos em paralelo, com uma pausa entre UCs. Uma UC cuja página
+ * não abre fica de fora (a proposta regista-o nos avisos).
+ * @param {import('playwright').Page} page
+ * @param {OpcoesDeLeitura} [opcoes]
+ * @returns {Promise<{ lista: UCDaLista[], paginas: PaginaDeUC[] }>}
+ */
+async function lerContaReal(page, { pausaMs = 2000, esperar = ms => new Promise(resolve => setTimeout(resolve, ms)), log = () => {}, entrar = entrarNaPaginaDaUC } = {}) {
+    const lista = await lerLista(page);
+    /** @type {PaginaDeUC[]} */
+    const paginas = [];
+    for (const uc of lista) {
+        await garantirNaListaDeInscricoes(page, log);
+        if (!(await entrar(page, { nome: uc.nome }, log))) {
+            log(`  [${uc.nome}] a página não abriu; fica de fora.`);
+            continue;
+        }
+        paginas.push(await lerPaginaUC(page));
+        log(`  [${uc.nome}] lida.`);
+        await esperar(pausaMs);
+    }
+    return { lista, paginas };
+}
+
+/**
+ * Lê a conta, propõe e escreve `config.proposto.json` em `pasta`.
+ * @param {import('playwright').Page} page
+ * @param {OpcoesDeLeitura & { pasta?: string }} [opcoes]
+ */
+async function executarConfigurar(page, { pasta = '.', ...leitura } = {}) {
+    const { lista, paginas } = await lerContaReal(page, leitura);
+    const { config, avisos } = propostaDeConfig(lista, paginas);
+    return { config, avisos, caminho: gravarProposta(config, pasta) };
+}
+
+module.exports = { lerLista, lerPaginaUC, propostaDeConfig, gravarProposta, lerContaReal, executarConfigurar, NOME_DA_PROPOSTA };
