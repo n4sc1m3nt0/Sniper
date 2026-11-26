@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=77 file=INFORESTUDANTE_BOT_PROJECT_STATUS-77.md app_sha256_12=f77e77e9cb1d changelog_sha256_12=8defa02141a1 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=78 file=INFORESTUDANTE_BOT_PROJECT_STATUS-78.md app_sha256_12=5dd86cf89d34 changelog_sha256_12=15570aa31aa5 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 78 — D74 registada: o `chicla.policy.json` não muda (v2.0.78)
+
+- **Pedido do dono (`ok` à D74):** aceita a sugestão: não pôr `*.zip` no `chicla.policy.json`, por agora.
+- **Só documentação:** `ROADMAP.md` (D74 fechada), estado e esta entrada. Nenhum código nem teste mudou.
+- **Verificação:** 390 testes passam em Node 22; `tsc` limpo. Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 77 — A5 do audit: `*.zip` no `.gitignore` (v2.0.77)
 

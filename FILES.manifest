@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	e8011f54	268
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	cd3b43ad	24065
+CHANGELOG.md	f19757f2	24496
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	4a804965	30089
-INFORESTUDANTE_BOT_PROJECT_STATUS-77.md	c211a1b2	61539
+FILES.baseline.json	4aeea257	30405
+INFORESTUDANTE_BOT_PROJECT_STATUS-78.md	8828f5cf	61611
 README.md	32e6fea6	19611
-ROADMAP.md	0325ee15	29945
+ROADMAP.md	5fa8969f	29942
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
@@ -62,6 +62,7 @@ docs/archive/status/status-archive-done-66-66.md	243f268f	383
 docs/archive/status/status-archive-done-67-72.md	83b431c0	1064
 docs/archive/status/status-archive-done-7-7.md	5543f882	406
 docs/archive/status/status-archive-done-73-73.md	043f9556	429
+docs/archive/status/status-archive-done-74-74.md	da3c4647	427
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/pt.inforestudante.bot.agendar.plist	890d62f2	981
@@ -196,4 +197,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	eb9dd380	460
+version.mjs	4fcf2dcc	460
