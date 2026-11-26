@@ -491,7 +491,10 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
             log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por falta de vaga; vou tentar a próxima opção já.`);
             if (indiceOpcao + 1 < uc.opcoes.length) {
                 await garantirNaListaDeInscricoes(page, log);
-                if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+                // R68: com a lista em 5xx a UC «não aparece» e isto desistia dela por um erro passageiro (o `desistir`
+                // abaixo tira-a das rondas seguintes); falha-se logo e tenta-se outra vez na ronda seguinte.
+                exigirServidorDisponivel(page, 'ao voltar à lista depois de uma recusa por falta de vaga');
+                if (!(await reentrarNaUC(page, uc, log))) {
                     return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por falta de vaga e não consegui reabrir a UC` };
                 }
             }

@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=67 file=INFORESTUDANTE_BOT_PROJECT_STATUS-67.md app_sha256_12=dee6183955b7 changelog_sha256_12=19befa353954 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=68 file=INFORESTUDANTE_BOT_PROJECT_STATUS-68.md app_sha256_12=a638f57b35f3 changelog_sha256_12=fa8ea2c796dc (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 68 — guarda de 5xx depois de uma recusa por falta de vaga (v2.0.68)
+
+- **Pedido do dono (`acrescenta a guarda`):** a nota 7 da ronda 67.
+- **`src/inscrever.js`:** depois de uma recusa do servidor por falta de vaga, o bot volta à lista e reentra na UC para tentar a opção seguinte. Se a lista respondia 503 a UC «não aparecia» e o bot fazia `desistir: true`, abandonando a UC por um erro passageiro (e pedindo ao dono para confirmar à mão). Agora `exigirServidorDisponivel` (lista em 5xx) e `reentrarNaUC` (página da UC em 5xx) fazem a ronda falhar logo, com `servico_indisponivel`, e o ciclo tenta outra vez na ronda seguinte.
+- **`mock/servidor.js`:** cenário novo `503-apos-recusa` (com `vaga-esgotada`; `MOCK_LISTA_503_N` e `MOCK_UC_503_N`, 0 por omissão).
+- **`test/perfis.test.js` (3 novos, contra o mock):** 503 na lista a seguir à recusa (visto falhar antes: `desistir: true`), um só 503 na lista (controlo: recupera e tenta a opção seguinte), 503 na página da UC ao reabri-la. Mutação em cada guarda apanhada.
+- **Verificação:** 343 testes passam em Node 22 (340 + 3); `npm run check` passa tudo (343 unitários, 36 do mock end-to-end, tsc, consistência, manifesto); `npm run ensaio-caos` passou no sandbox. Não corri `ensaio`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 67 — D61: falhar logo com um 5xx ao reentrar na UC (v2.0.67)
 

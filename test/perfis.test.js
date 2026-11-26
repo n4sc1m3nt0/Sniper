@@ -169,6 +169,44 @@ test('C1.4: vaga esgotada é recusa explícita e tenta a próxima opção na mes
     assert.match(r.resultado.motivo, /vaga/i);
 });
 
+test('R68: 503 na lista logo a seguir a uma recusa por falta de vaga: não desiste da UC, falha logo para tentar na ronda seguinte', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    process.env.MOCK_LISTA_503_N = '2'; // o «Voltar» e a reconstrução do caminho dão ambos 503
+    try {
+        /** @type {any} */ let erro = null;
+        /** @type {any} */ let resultado = null;
+        try { resultado = (await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'vaga-esgotada,503-apos-recusa')).resultado; }
+        catch (e) { erro = e; }
+        assert.notEqual(resultado && resultado.desistir, true, `desistiu da UC por causa de um 503 passageiro: ${JSON.stringify(resultado)}`);
+        assert.ok(erro, 'devia falhar a ronda por o servidor estar indisponível');
+        assert.match(String(/** @type {Error} */ (erro).message), /503/);
+        assert.equal(require('../src/erros').classificarErro(erro), 'servico_indisponivel');
+    } finally { delete process.env.MOCK_LISTA_503_N; }
+});
+
+test('R68: um único 503 na lista depois da recusa recupera sozinho e tenta a opção seguinte na mesma ronda', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    process.env.MOCK_LISTA_503_N = '1';
+    try {
+        const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'vaga-esgotada,503-apos-recusa');
+        assert.equal(r.fasesNoPedido.length, 2, `não tentou a opção seguinte: ${r.logs.join(' | ')}`);
+        assert.notEqual(r.resultado.desistir, true);
+    } finally { delete process.env.MOCK_LISTA_503_N; }
+});
+
+test('R68: 503 na página da UC ao reabri-la depois de uma recusa por falta de vaga: falha logo, não tenta a opção seguinte na página de erro', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    process.env.MOCK_UC_503_N = '1'; // a lista responde bem; é o `uc.do` da reentrada que dá 503
+    try {
+        /** @type {any} */ let erro = null;
+        try { await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'vaga-esgotada,503-apos-recusa'); }
+        catch (e) { erro = e; }
+        assert.ok(erro, 'devia falhar a ronda por o servidor estar indisponível');
+        assert.match(String(/** @type {Error} */ (erro).message), /503/);
+        assert.equal(require('../src/erros').classificarErro(erro), 'servico_indisponivel');
+    } finally { delete process.env.MOCK_UC_503_N; }
+});
+
 test('C1.4: sessão expirada durante a gravação interrompe a UC com classificação explícita', { timeout: 120000 }, async (t) => {
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
     const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'sessao-ao-gravar');

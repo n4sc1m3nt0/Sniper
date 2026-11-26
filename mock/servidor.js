@@ -28,7 +28,8 @@
  *
  * Ativa cenários com MOCK_CENARIOS, separados por vírgulas:
  *   sessao-expirada, sessao-ao-gravar, 503, multiplos-separadores, vaga-esgotada, caos,
- *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma, nao-pre-marca
+ *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma, nao-pre-marca,
+ *   503-apos-recusa (com vaga-esgotada: depois da recusa, os MOCK_LISTA_503_N GET seguintes à lista e os MOCK_UC_503_N à página da UC respondem 503; 0 por omissão)
  * Temporizações: MOCK_VAGA_ESGOTA_MS (0, imediato), MOCK_SESSAO_EXPIRA_MS (3000),
  * MOCK_CRASH_APOS_MS (1500). `ja-inscrita` usa MOCK_INSCRITAS para semear
  * a turma previamente gravada, por exemplo: {"am1":"TP1"}.
@@ -72,6 +73,8 @@ const estado = {
     ucAtual: null,
     paginaAbertaEm: new Map(),
     crashDisparado: false,
+    lista503Pendentes: 0, // cenário `503-apos-recusa`: quantos GET seguidos à lista ainda respondem 503
+    uc503Pendentes: 0, //  e quantos GET seguidos à página da UC
     gravacoes: new Set(),
     sessaoCriadaEm: null
 };
@@ -415,6 +418,11 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/nonio/lista.do' && req.method === 'GET') {
+        if (estado.lista503Pendentes > 0) {
+            estado.lista503Pendentes--;
+            console.warn('[mock] Lista indisponível: HTTP 503 em /nonio/lista.do (cenário 503-apos-recusa).');
+            return enviar(pagina('Manutenção', '<h1>503 Serviço temporariamente indisponível</h1>'), 503);
+        }
         return enviar(paginaLista());
     }
 
@@ -422,6 +430,11 @@ const servidor = http.createServer(async (req, res) => {
         if (!temSessao(req)) return redirecionar('/nonio/security/login.do');
         const uc = UCS.find(u => u.slug === query.get('id'));
         if (!uc) return enviar('UC não encontrada no mock.', 404);
+        if (estado.uc503Pendentes > 0) {
+            estado.uc503Pendentes--;
+            console.warn('[mock] UC indisponível: HTTP 503 em /nonio/uc.do (cenário 503-apos-recusa).');
+            return enviar(pagina('Manutenção', '<h1>503 Serviço temporariamente indisponível</h1>'), 503);
+        }
         estado.ucAtual = uc.slug;
         estado.paginaAbertaEm.set(uc.slug, Date.now());
         return enviar(paginaUC(uc));
@@ -448,6 +461,10 @@ const servidor = http.createServer(async (req, res) => {
         }
         if (temCenario('vaga-esgotada') && body.inscrever &&
             Date.now() - Number(estado.paginaAbertaEm.get(slug) || 0) >= MOCK_VAGA_ESGOTA_MS) {
+            if (temCenario('503-apos-recusa')) {
+                estado.lista503Pendentes = Number(process.env.MOCK_LISTA_503_N || 0);
+                estado.uc503Pendentes = Number(process.env.MOCK_UC_503_N || 0);
+            }
             return enviar(pagina('Vaga esgotada', '<h1>Não foi possível gravar</h1><p role="alert">A vaga desta turma esgotou antes de confirmar a inscrição.</p><p><a href="/nonio/lista.do">Voltar à lista</a></p>'), 409);
         }
         if (temCenario('erro-ao-gravar')) {

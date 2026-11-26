@@ -2,12 +2,12 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	a3a77459	29862
+CHANGELOG.md	690b7566	31186
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	3a939b09	27914
-INFORESTUDANTE_BOT_PROJECT_STATUS-67.md	88580eba	43448
+FILES.baseline.json	c9cb92be	28061
+INFORESTUDANTE_BOT_PROJECT_STATUS-68.md	6c756dff	46166
 README.md	32e6fea6	19611
-ROADMAP.md	fae1ae31	27074
+ROADMAP.md	06331616	27141
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
 docs/AUTOMACAO-MACOS.md	110436b1	3361
@@ -60,7 +60,7 @@ docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/pt.inforestudante.bot.agendar.plist	7b76d106	957
 mock/replay.js	735d25be	916
-mock/servidor.js	3f063287	25229
+mock/servidor.js	71eee8be	26426
 package-lock.json	bbd37b66	15155
 package.json	0945b29a	1522
 scripts/check.js	0ec0a6fb	2304
@@ -82,7 +82,7 @@ src/exportarPagina.js	6596c9b3	3361
 src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
 src/hostGuard.js	21924578	2715
-src/inscrever.js	563d061d	54373
+src/inscrever.js	f6afe2c8	54709
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
 src/limpar.js	bdfc030b	3582
@@ -163,7 +163,7 @@ test/notas-rodape.test.js	45d7effb	4310
 test/outro-aluno.test.js	303a7d59	2378
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
-test/perfis.test.js	0da67067	19827
+test/perfis.test.js	2add9d95	22359
 test/posmortem.test.js	5fe68175	3744
 test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	43e218d1	2514
@@ -181,4 +181,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5b5ef9f4	458
+version.mjs	96ec23ee	458
