@@ -29,7 +29,7 @@ caffeinate -i /caminho/absoluto/para/node /caminho/absoluto/para/inforestudante-
 
 O agendador confirma a corrente, a rede, pelo menos 250 MB livres e que o macOS tem uma asserção de sono do `caffeinate` em nome deste processo (ou de um dos seus pais, como o `npm`). Atenção: o `caffeinate -i comando` não fica como pai do comando; fica ao lado, como processo à parte que segura a asserção. Para ver à mão: `pmset -g assertions | grep -i caffeinate` deve mostrar `PreventUserIdleSystemSleep` com «asserting on behalf of» o `node`. Repete essas verificações em cada semáforo de T-60/T-10/T-2. Se a rede do servidor cair, o host falhar ou o relógio saltar mais de 5 segundos enquanto espera, interrompe com NO-GO. A suspensão pode acordar o Mac e provocar um salto; nesse caso a execução termina e o watchdog só a relança como novo processo, que volta a validar todos os controlos.
 
-Se ao arrancar faltar alguma destas condições (por exemplo, o Mac a bateria), o agendador não sai: avisa por push uma única vez e repete a verificação a cada minuto até T-60, uma hora antes da abertura. Se ainda faltar nessa altura, sai (NO-GO, com código 0, por isso o launchd não o relança) e não há um 2.º push. Enquanto espera, o registo só diz algo quando o que falta muda.
+Se ao arrancar faltar alguma destas condições (por exemplo, o Mac a bateria), o agendador não sai: avisa por push uma única vez e repete a verificação a cada minuto até T-60, uma hora antes da abertura. Se ainda faltar nessa altura, avisa por push uma segunda vez (VERMELHO, com o que faltava) e sai (NO-GO, com código 0, por isso o launchd não o relança). Enquanto espera, o registo só diz algo quando o que falta muda.
 
 Para encontrar os caminhos absolutos:
 

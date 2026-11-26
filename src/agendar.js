@@ -155,16 +155,17 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
         // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
         // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
+        const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
         const arranque = await esperarCondicoesDeArranque({
             prazoMs: alvo.getTime() - 60 * 60_000,
             sincronizar: () => sincronizarRelogioServidor(baseUrl),
             inspecionar: opcoes => inspecionarHost(opcoes),
-            avisar: (faltas, prazoMs) => {
-                const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
-                return enviarPush(config, `${prefixoModo}InforEstudante: à espera de condições`,
-                    `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
-                    texto => log(texto));
-            },
+            avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}InforEstudante: à espera de condições`,
+                `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
+                texto => log(texto)),
+            avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}InforEstudante: VERMELHO, não vai inscrever`,
+                `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo.`,
+                texto => log(texto)),
             log: texto => log(texto)
         });
         const sincronizacao = arranque.sincronizacao;

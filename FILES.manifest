@@ -2,16 +2,16 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	db7215b2	20775
+CHANGELOG.md	274fd548	22016
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	b2af11eb	29485
-INFORESTUDANTE_BOT_PROJECT_STATUS-74.md	4dcfb2b5	58923
+FILES.baseline.json	585ee3a2	29632
+INFORESTUDANTE_BOT_PROJECT_STATUS-75.md	ad92ab81	61760
 README.md	32e6fea6	19611
-ROADMAP.md	58cf574a	29385
+ROADMAP.md	aed81608	29640
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
 docs/AUDIT-RONDA-71.md	f3ef3ca0	8730
-docs/AUTOMACAO-MACOS.md	72150739	5107
+docs/AUTOMACAO-MACOS.md	f5824bd0	5146
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
 docs/OUTRO-ALUNO.md	d7d81997	3256
@@ -68,7 +68,7 @@ mock/servidor.js	71eee8be	26426
 package-lock.json	bbd37b66	15155
 package.json	0945b29a	1522
 scripts/check.js	0ec0a6fb	2304
-src/agendar.js	8b58e98d	12802
+src/agendar.js	daa1634c	13032
 src/anonimizar.js	b7a55366	15935
 src/capturar.js	faa8ab97	8423
 src/config.js	e13d148e	9099
@@ -78,7 +78,7 @@ src/deriva.js	2f16a712	4477
 src/diagnostico.js	e930313d	4790
 src/ensaioCaos.js	36325aae	5346
 src/erros.js	e2cfc30a	1327
-src/esperaArranque.js	24e57716	3460
+src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	65b2b618	3088
 src/estadoHttp.js	527dde00	1936
@@ -132,7 +132,7 @@ test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/deriva.test.js	e8a40b75	1524
 test/ensaio-caos.test.js	558eead5	1874
-test/espera-arranque.test.js	f4092702	7320
+test/espera-arranque.test.js	8d945108	10168
 test/estados.test.js	befc4855	9130
 test/evidencia.test.js	e30c6be4	4919
 test/fixtures-reais.test.js	86c93844	2701
@@ -191,4 +191,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	35053353	458
+version.mjs	c4a64db5	458

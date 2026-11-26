@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=74 file=INFORESTUDANTE_BOT_PROJECT_STATUS-74.md app_sha256_12=a646c48dfc38 changelog_sha256_12=7f78d113fbcd (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=75 file=INFORESTUDANTE_BOT_PROJECT_STATUS-75.md app_sha256_12=713aaefa9b5e changelog_sha256_12=4f23190d98e6 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 75 — D72: ao desistir em T-60 o agendador avisa por push uma 2.ª vez (v2.0.75)
+
+- **Pedido do dono (`ok` à D72):** um 2.º push quando o agendador desiste no prazo, para o NO-GO não ficar só no registo.
+- **`src/esperaArranque.js`:** nova dependência `avisarDesistencia`, chamada uma vez quando desiste, com o que faltava; se o push lançar, desiste na mesma e fica no registo.
+- **`src/agendar.js`:** liga-a: título «<modo> · InforEstudante: VERMELHO, não vai inscrever», corpo com o que faltava; o prefixo do modo passa a calcular-se uma vez, antes da espera.
+- **Consequência:** se o agendador arrancar já depois do prazo e faltar algo, antes saía sem aviso; agora avisa uma vez.
+- **`docs/AUTOMACAO-MACOS.md`:** diz que há um aviso uma segunda vez.
+- **`test/espera-arranque.test.js`:** 6 testes novos. 5 vistos falhar antes; 6 mutações apanhadas, cada uma por pelo menos um teste.
+- **`ROADMAP.md`:** D72 feita; D73 aberta (o que o `ensaio` faz com a turma já inscrita).
+- **Verificação:** 377 testes passam em Node 22 (371 + 6); `tsc` limpo. **Não verificado:** o push real (ntfy) e uma desistência de ponta a ponta num Mac real. Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 74 — A3 do audit: os logs do launchd saem de `~/Documents`; instalação com um comando (v2.0.74)
 
