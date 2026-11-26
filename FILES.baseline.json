@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T09:53:12.262Z",
- "seal": "f0441128c9b94df98066455c9c916c2798b77291ab31ed2bf4085b0914ad9f0d",
+ "created": "2026-11-26T10:44:58.382Z",
+ "seal": "f1b85c4d96245c2a9b44039be75cf8a95942467da40cd8d99dda73ff71e7ef9a",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 33631,
-   "sha256": "eb0bdbd5fcde1d301a1cf5e9b65ea114897a1b272f8db575e6c54e18a29705fe"
+   "size": 14762,
+   "sha256": "0414f4f3b9e3e200af326707f9d7121a551eefc90923af1d1d139d6cdbee68b7"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8696,
-   "sha256": "3d490ba6457c73558ddec9f6df489d98f8912062eb913b82f4b46cdbc7fdb33f"
+   "size": 8805,
+   "sha256": "5472ffc2d6e90c16a3cc247d4307962416b1259876efdca798c61475ce88087e"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-70.md",
-   "size": 49993,
-   "sha256": "06e2bda198a7c596deac4c40bfbd865a0bd96b56b68ccd81d6fbb49052b73578"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-71.md",
+   "size": 51514,
+   "sha256": "7e6c27b14cbf27727cfaf8734abad967f467cff35562fd4cb52d2399b1e77b33"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 27356,
-   "sha256": "e46b04c09361223cb282333842aca2b944a7e9211cc35823f8299be115ad6be8"
+   "size": 28557,
+   "sha256": "556290d97b39481ebbe7347c54d44428b0801e7ec6e022614d29074189cf7371"
   },
   {
    "path": "chicla.policy.json",
@@ -57,6 +57,11 @@
    "path": "config.example.json",
    "size": 946,
    "sha256": "e6fbc3df99e1dc470157acc3613361dbb8a7a8b5e918beb00c38b9386dbc0e67"
+  },
+  {
+   "path": "docs/AUDIT-RONDA-71.md",
+   "size": 8283,
+   "sha256": "b3cc512bbf4131d8ecc71cf33f1407da3a828d1b9f8b8a2429c0f9fe905f5b4a"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -157,6 +162,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md",
    "size": 15599,
    "sha256": "14d7f85c8a0d924c50be85cf04730df31d36107ca8e71a68a5fe44b3076caf6f"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md",
+   "size": 20828,
+   "sha256": "e265bce741cc62f20d74d57eda0e3d02d33968fde85d5d7940324ad30fdf6cb5"
   },
   {
    "path": "docs/archive/status/status-archive-done-1-1.md",
@@ -930,8 +940,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 458,
-   "sha256": "6937c7d050bd776463a82c014ad92275f1fc1da29c2d999e493e4297651558f1"
+   "size": 460,
+   "sha256": "d10d43363bfc5c80bbacaba470550189b63aa0e2b6a14ccac61d9deee15a3cfb"
   }
  ]
 }

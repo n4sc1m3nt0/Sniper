@@ -2,14 +2,15 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	16ef1027	33631
+CHANGELOG.md	43bbc451	14762
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	dfc81b33	28229
-INFORESTUDANTE_BOT_PROJECT_STATUS-70.md	80482640	49993
+FILES.baseline.json	beb6eb27	28553
+INFORESTUDANTE_BOT_PROJECT_STATUS-71.md	008e6ee9	51514
 README.md	32e6fea6	19611
-ROADMAP.md	188e386e	27356
+ROADMAP.md	adcbabb3	28557
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
+docs/AUDIT-RONDA-71.md	195dcbe0	8283
 docs/AUTOMACAO-MACOS.md	110436b1	3361
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
@@ -30,6 +31,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md	af8c6972	1277
 docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md	81de31ee	1137
 docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md	93fd949e	1370
 docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md	359ea205	15599
+docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md	3d537028	20828
 docs/archive/status/status-archive-done-1-1.md	052c9295	1296
 docs/archive/status/status-archive-done-10-10.md	d4645931	469
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
@@ -184,4 +186,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	9c7b1d39	458
+version.mjs	6b827011	460

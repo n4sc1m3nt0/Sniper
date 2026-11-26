@@ -76,8 +76,8 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 O dono pediu para terminar o que falta com urgência, fazer um audit final para apanhar pontas soltas e só depois começar o bot inteligente, a CLI e a distribuição ao público. As inscrições do 2.º semestre ainda não têm data de início (2026-11-25), por isso há tempo.
 
 - **Fase 0, fechar o núcleo.** Rondas do Claude: R64 nota (3) (feita), R65 `ensaioCaos` pendurado e D59 (feita), R66 D60, o clique de 20 s depois de um 503 e o orçamento do `ensaio-caos` (feita), R67 D61, verificar a página depois de reentrar na UC (feita), R68 a mesma guarda depois de uma recusa por falta de vaga (feita), R69 nota (6) com uma lista real (feita), R70 resto do C0.6 (feita: recusa dos campos do feed que não se sabem ler). Passos do dono, em paralelo: D46, correr `npm run check`, `ensaio`, `ensaio-caos` e o LaunchAgent no Mac, medir a abertura de uma página com o limite de 2 pedidos/s, G-3 e G-6 (feitas a 26-11); D50 e D54 suspensas.
-- **Fase 1, audit final** (D56): ronda só de leitura, sem código, com relatório de achados agrupados para uma única ronda de correção. Cobre as notas «notado fora da tarefa», o que nunca foi corrido, docs contra código, segredos no histórico do git, `npm audit` e os caminhos que gravam.
-- **Fase 2, bot inteligente:** C3.2, C3.4, C3.5, C3.6, C3.7 (C3.3 já está fechado).
+- **Fase 1, audit final** (D56): ronda só de leitura, sem código, com relatório de achados agrupados para uma única ronda de correção. Cobre as notas «notado fora da tarefa», o que nunca foi corrido, docs contra código, segredos no histórico do git, `npm audit` e os caminhos que gravam. **Feito na ronda 71:** relatório em `docs/AUDIT-RONDA-71.md` (5 achados; A1 e A2 são altos). A correção passa a rondas pequenas (D69).
+- **Fase 2, bot inteligente:** C3.2, C3.4, C3.5, C3.6, C3.7 (C3.3 já está fechado). Entrada do audit R71 (A1, A2; ver `docs/AUDIT-RONDA-71.md`): o bot inteligente não pode assumir como foi lançado nem sair em silêncio. Deve verificar a asserção de sono no macOS (`pmset -g assertions`, «on behalf of» o próprio pid) ou segurar a sua (`caffeinate -i -w <pid>`), e uma falha de host à partida espera e avisa em vez de terminar.
 - **Fase 3, CLI interativa (C3.8):** absorve o C3.2 e as partes interativas do C0.6 e do C3.5; a escolha da biblioteca (Ink é só ESM, o projeto é CommonJS) é uma pergunta à parte.
 - **Fase 4, distribuição ao público** (D57): repositório aberto para correr localmente. Antes de abrir: varrer o histórico por segredos e dados pessoais, escolher a licença e escrever os avisos de responsabilidade; ensaiar o `docs/OUTRO-ALUNO.md` (D54). Serviço alojado continua fora de âmbito.
 
@@ -149,6 +149,10 @@ Decisão da ronda 67, **confirmada pelo dono a 2026-11-26** (`ok`):
 Decisão da ronda 66, **confirmada pelo dono a 2026-11-25** (`ok`):
 
 - **D60** Se o `npm run ensaio-caos` falhasse também no Mac, investigava-se o clique que esperava 20 s depois de um 503 antes de mexer no orçamento do ensaio. Falhou igual; o clique foi corrigido (falha logo com 5xx ao reconstruir o caminho) e o orçamento do ensaio subiu de 30 s para 90 s. Razão: 30 s davam para cerca de 5 rondas e uma UC precisa de 3 a 4 com 30% de 503.
+- **D65** O audit (ronda 71, só leitura) começa depois de o dono ter corrido `npm run check`, `ensaio` e `ensaio-caos` no Mac e feito a D46. Aceite na ronda 71 (`ok`). Feita: os quatro correram a 2026-11-26.
+- **D66** O `ensaio` dizer «FALHOU» quando a 1.ª opção já é a turma inscrita fica como achado do audit (A4); o ensaio não muda nesta ronda. Aceite na ronda 71 (`ok`).
+- **D67** O defeito do Caffeinate (o `hostGuard` procura o pai errado num Mac real) entra no audit como achado (A1) e a correção vai na ronda de correção. Aceite na ronda 71 (`ok`).
+- **D68** O teste da corrente repete-se em casa, ligado à corrente, depois de o A1 estar corrigido. Aceite na ronda 71 (`ok`); é do dono.
 
 Decisão da ronda 65, **confirmada pelo dono a 2026-11-25** (`ok`):
 
