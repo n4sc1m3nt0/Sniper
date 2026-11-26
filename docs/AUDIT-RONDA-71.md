@@ -40,6 +40,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - **Evidência:** `launchctl bootstrap` deu «Input/output error» (5) com os logs em `~/Documents/…`; com os logs em `/tmp` carregou. Plist válido (`plutil`), sem placeholders, serviço não desativado, ficheiros presentes.
 - **Documentação:** `docs/AUTOMACAO-MACOS.md` e `docs/pt.inforestudante.bot.agendar.plist` põem os logs na pasta do projeto e não avisam das pastas protegidas do macOS.
 - **Sugestão:** modelo com logs em `~/Library/Logs/inforestudante-bot/` (pasta criada à mão) e um aviso no documento. **Por testar:** o `WorkingDirectory` em `~/Documents` pode falhar em tempo de execução («Operation not permitted»); a alternativa é o projeto fora dessa pasta. Uma execução completa sob o launchd continua por ver.
+- **Atualização (ronda 74):** o `WorkingDirectory` em `~/Documents` **funciona** sob o launchd: no teste do dono com os logs em `/tmp`, o agendador leu o `config.json`, obteve o lock e correu as verificações, tudo dentro da pasta do projeto. O problema era só os ficheiros de log do launchd dentro de `~/Documents`. Corrigido na ronda 74 (plist e documento). Continua por ver uma execução completa sob o launchd com o A1 e o A2 corrigidos.
 
 ### A4 — média — o `ensaio` diz «FALHOU» quando a 1.ª opção já é a turma inscrita (D66)
 

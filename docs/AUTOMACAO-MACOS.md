@@ -42,13 +42,19 @@ Em portáteis, fechar a tampa pode suspender o computador. Confirma que a hora a
 
 ## Arrancar com `launchd`
 
-Usa o modelo [`pt.inforestudante.bot.agendar.plist`](pt.inforestudante.bot.agendar.plist), um LaunchAgent da sessão do utilizador, não um daemon de sistema, para que o processo tenha acesso ao Keychain/sessão gráfica se o browser precisar de autenticação. Substitui os caminhos `/CAMINHO/ABSOLUTO` pelos do teu Mac e copia-o para `~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist`. O watchdog reinicia apenas se o processo terminar com erro e espera 10 segundos entre tentativas; uma saída normal ou NO-GO não cria um ciclo de reinícios.
+Usa o modelo [`pt.inforestudante.bot.agendar.plist`](pt.inforestudante.bot.agendar.plist), um LaunchAgent da sessão do utilizador, não um daemon de sistema, para que o processo tenha acesso ao Keychain/sessão gráfica se o browser precisar de autenticação.
 
-```text
-cp docs/pt.inforestudante.bot.agendar.plist ~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist
+**Os logs do launchd ficam fora da pasta do projeto**, em `~/Library/Logs/inforestudante-bot/`. No Mac do dono (2026-11-26; a versão do macOS não ficou registada), com os logs dentro de `~/Documents` o `launchctl bootstrap` falhou com «Input/output error» (5); com os logs fora dessa pasta o agente carregou e o agendador, com o projeto em `~/Documents`, leu o `config.json` e obteve o lock. O macOS protege também `~/Desktop` e `~/Downloads`; esses dois não foram testados. O `agendador.log` continua na pasta do projeto, escrito pelo próprio agendador.
+
+A partir da pasta do projeto, cria a pasta dos logs e instala o plist trocando os três marcadores (`/CAMINHO/ABSOLUTO/node`, `/CAMINHO/ABSOLUTO/inforestudante-bot` e `/CAMINHO/DA/HOME`) pelo teu `node`, pela pasta do projeto e pela tua pasta pessoal:
+
+```bash
+mkdir -p ~/Library/Logs/inforestudante-bot
+sed -e "s#/CAMINHO/ABSOLUTO/node#$(command -v node)#" -e "s#/CAMINHO/ABSOLUTO/inforestudante-bot#$(pwd)#g" -e "s#/CAMINHO/DA/HOME#$HOME#g" docs/pt.inforestudante.bot.agendar.plist > ~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist
+grep -c CAMINHO ~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist
 ```
 
-Guarda-o, por exemplo, como `~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist`, valida-o e carrega-o:
+O `grep` deve dar 0. Se o caminho do projeto tiver `#` ou `&`, edita o ficheiro à mão. Depois valida e carrega:
 
 ```bash
 plutil -lint ~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist
@@ -56,10 +62,11 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pt.inforestudante.bot.ag
 launchctl kickstart -k gui/$(id -u)/pt.inforestudante.bot.agendar
 ```
 
-Para parar e descarregar o agente:
+Para parar e descarregar o agente, e para o remover:
 
 ```bash
 launchctl bootout gui/$(id -u)/pt.inforestudante.bot.agendar
+rm ~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist
 ```
 
-`RunAtLoad` inicia o agendador quando a sessão do utilizador carrega; o próprio `agendar.js` espera pelo horário do `config.json`. Um LaunchAgent não faz login automático no utilizador e não substitui o despertar agendado do Mac. Testa a instalação com antecedência e consulta `agendador.log` e os logs do LaunchAgent.
+`RunAtLoad` inicia o agendador quando a sessão do utilizador carrega; o próprio `agendar.js` espera pelo horário do `config.json`. Um LaunchAgent não faz login automático no utilizador e não substitui o despertar agendado do Mac. Testa a instalação com antecedência e consulta o `agendador.log` (na pasta do projeto) e os logs do LaunchAgent, `~/Library/Logs/inforestudante-bot/launchd.stdout.log` e `~/Library/Logs/inforestudante-bot/launchd.stderr.log`.

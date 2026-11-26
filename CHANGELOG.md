@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=73 file=INFORESTUDANTE_BOT_PROJECT_STATUS-73.md app_sha256_12=b78cd47c1377 changelog_sha256_12=898558267c57 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=74 file=INFORESTUDANTE_BOT_PROJECT_STATUS-74.md app_sha256_12=a646c48dfc38 changelog_sha256_12=7f78d113fbcd (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 74 — A3 do audit: os logs do launchd saem de `~/Documents`; instalação com um comando (v2.0.74)
+
+- **Pedido do dono (`ok`, que aceita também a D72):** a tarefa seguinte, o A3 do audit.
+- **Defeito:** com os logs do launchd dentro de `~/Documents`, o `launchctl bootstrap` falhava com «Input/output error» (5); com `/tmp` carregava (visto no Mac do dono). O modelo e o documento punham os logs na pasta do projeto.
+- **`docs/pt.inforestudante.bot.agendar.plist`:** os logs passam para `/CAMINHO/DA/HOME/Library/Logs/inforestudante-bot/` (novo marcador).
+- **`docs/AUTOMACAO-MACOS.md`:** diz o erro visto e o que foi testado (e o que não: `~/Desktop`, `~/Downloads`); cria a pasta dos logs; instala o plist com um `sed` que troca os três marcadores, com `grep -c CAMINHO` a dar 0 como prova; como parar e remover o agente; onde ver os logs.
+- **`docs/AUDIT-RONDA-71.md`:** atualização do A3: o `WorkingDirectory` em `~/Documents` funciona sob o launchd (o agendador leu o `config.json` e obteve o lock no teste do dono); só os logs do launchd eram o problema.
+- **`test/launchd-plist.test.js` (novo, 5 testes):** o plist e o documento têm de concordar (logs fora do projeto, três marcadores no comando `sed`, pasta criada antes do `bootstrap`, aviso do erro, caminhos dos logs). Vistos falhar antes; 4 mutações apanhadas; uma escapou ao 1.º teste e apertei-o. O comando do documento correu de facto no sandbox e o plist resultante é válido (`plistlib`).
+- **`ROADMAP.md`:** D72 registada; fase 1 e D69 com a R74.
+- **Verificação:** 371 testes passam em Node 22 (366 + 5); `tsc` limpo. **Não verificado:** `plutil -lint` (sem macOS aqui), a instalação com o comando novo no Mac do dono, uma execução completa sob o launchd com o A1 e o A2 corrigidos, e se o push do A2 chegou. Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 73 — A2 do audit: o agendador espera e repete à partida em vez de sair (v2.0.73)
 
