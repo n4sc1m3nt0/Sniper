@@ -84,3 +84,24 @@ test('--ntfy e --email juntos testam os dois canais, cada um com o seu resultado
     assert.equal(estadoDe(registos, 'Notificação ntfy'), 'FALHA');
     assert.equal(estadoDe(registos, 'Notificação email'), 'OK');
 });
+
+test('B1: email ativo sem chave é FALHA mesmo sem --email, para o go/no-go o apanhar', async () => {
+    const { chamadas, registos, correr } = montar();
+    await correr(config(), {}, {});
+    assert.equal(chamadas.length, 0);
+    assert.equal(estadoDe(registos, 'Notificação email'), 'FALHA');
+    assert.match(registos.find(r => r.nome === 'Notificação email').detalhe, /INFORESTUDANTE_EMAIL_API_KEY/);
+});
+
+test('B1: email desligado sem chave continua IGNORADO (não bloqueia quem não usa email)', async () => {
+    const { registos, correr } = montar();
+    await correr(config({ ativo: false, para: 'a@b.pt', de: 'c@d.pt' }), {}, {});
+    assert.equal(estadoDe(registos, 'Notificação email'), 'IGNORADO');
+});
+
+test('B1: com a chave presente e sem --email continua IGNORADO e sem pedidos', async () => {
+    const { chamadas, registos, correr } = montar();
+    await correr(config(), {});
+    assert.equal(chamadas.length, 0);
+    assert.equal(estadoDe(registos, 'Notificação email'), 'IGNORADO');
+});

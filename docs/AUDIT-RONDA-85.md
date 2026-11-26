@@ -25,6 +25,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - **Evidência:** `src/email.js`, linha 21: com `notificacao.email.ativo` mas sem `INFORESTUDANTE_EMAIL_API_KEY` no ambiente, `enviarEmail` devolve `false` sem escrever nada no registo. `enviarPush` devolve `true` se o ntfy entregar, por isso ninguém vê que o email nunca saiu. O `preflight` só avisa com `--email`; sem a opção diz «IGNORADO».
 - **Efeito:** no dia D, uma chave esquecida ou mal copiada para o `.env` deixa o canal de email morto sem aviso. O go/no-go (`src/pontosControlo.js`, linha 41) corre `preflight --login`, que hoje passa.
 - **Sugestão:** o `preflight` (com ou sem `--email`) dá FALHA quando o email está ativo e falta a chave; assim bloqueia o go/no-go de T-60. E `enviarEmail` escreve uma linha no registo, uma só vez por execução, quando o email está ativo e falta a chave.
+- **Atualização (ronda 86, D79):** feito exatamente isto (`src/email.js`, `src/preflight.js`, 5 testes novos). Com o email desligado nada muda. Por ver: um `preflight` real com o email ativo e sem chave.
 
 ### B2 — média — os perfis partilham o estado e o bloqueio
 

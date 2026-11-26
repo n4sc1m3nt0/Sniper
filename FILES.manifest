@@ -2,16 +2,16 @@
 .env.example	3005984e	879
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	fccfb691	32627
+CHANGELOG.md	d5ecdb54	33731
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	e2e297d4	32037
-INFORESTUDANTE_BOT_PROJECT_STATUS-85.md	9da87581	64949
+FILES.baseline.json	ba43f79a	32180
+INFORESTUDANTE_BOT_PROJECT_STATUS-86.md	34a404fb	65299
 README.md	b8153905	20848
-ROADMAP.md	92dcc8f6	32652
+ROADMAP.md	338a8f60	32663
 chicla.policy.json	c7b90bb1	259
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
-docs/AUDIT-RONDA-85.md	5d4433d5	6342
+docs/AUDIT-RONDA-85.md	31834d73	6548
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
@@ -83,7 +83,7 @@ src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
 src/deriva.js	b69513f4	4462
 src/diagnostico.js	e930313d	4790
-src/email.js	811ab3b4	2051
+src/email.js	e0d0c058	2575
 src/ensaioCaos.js	36325aae	5346
 src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
@@ -112,7 +112,7 @@ src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	9db96ff3	3353
 src/pontosControlo.js	66a35ba4	3632
 src/posmortem.js	8b8f1d55	3395
-src/preflight.js	95d63c8b	7831
+src/preflight.js	71ffc528	7953
 src/relatorio.js	84c880fb	3567
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
@@ -142,7 +142,7 @@ test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/deriva.test.js	e8a40b75	1524
-test/email.test.js	3aad12c8	7151
+test/email.test.js	244cd228	8310
 test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
 test/espera-arranque.test.js	8d945108	10168
@@ -191,7 +191,7 @@ test/parcial-leitura.test.js	55f6f838	7164
 test/perfil-config.test.js	c111181b	3639
 test/perfis.test.js	2add9d95	22359
 test/posmortem.test.js	5fe68175	3744
-test/preflight-email.test.js	15d7ea65	4266
+test/preflight-email.test.js	66a75780	5285
 test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	43e218d1	2514
 test/reentrada-5xx.test.js	91c2a6d4	5022
@@ -208,4 +208,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	85c27dc0	458
+version.mjs	f33438c9	458

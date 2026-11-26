@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { enviarEmail } = require('../src/email');
+const { enviarEmail, reiniciarAvisos } = require('../src/email');
 const { enviarPush } = require('../src/notificacoes');
 const { validarConfig } = require('../src/config');
 
@@ -141,4 +141,27 @@ test('config.example.json traz a secção de email desligada e .env.example a va
     assert.equal(exemplo.notificacao.email.ativo, false);
     assert.equal(exemplo.notificacao.email.apiKey, undefined);
     assert.match(fs.readFileSync(path.join(raiz, '.env.example'), 'utf8'), /^INFORESTUDANTE_EMAIL_API_KEY=$/m);
+});
+
+test('B1: email ativo sem chave avisa no registo, uma só vez por execução, com o nome da variável', async () => {
+    reiniciarAvisos();
+    const { chamadas, impl } = fetchRegisto();
+    const logs = [];
+    assert.equal(await enviarEmail(config(), 't', 'c', l => logs.push(l), impl, {}), false);
+    assert.equal(await enviarEmail(config(), 't', 'c', l => logs.push(l), impl, {}), false);
+    assert.equal(chamadas.length, 0);
+    assert.equal(logs.length, 1);
+    assert.match(logs[0], /INFORESTUDANTE_EMAIL_API_KEY/);
+    assert.match(logs[0], /email/i);
+});
+
+test('B1: sem aviso quando o email está desligado ou a chave existe', async () => {
+    reiniciarAvisos();
+    const { impl } = fetchRegisto();
+    const logs = [];
+    await enviarEmail(config({ email: { ...emailConfig, ativo: false } }), 't', 'c', l => logs.push(l), impl, {});
+    await enviarEmail({ notificacao: { ativa: false, email: emailConfig } }, 't', 'c', l => logs.push(l), impl, {});
+    await enviarEmail({}, 't', 'c', l => logs.push(l), impl, {});
+    await enviarEmail(config(), 't', 'c', l => logs.push(l), impl, ENV);
+    assert.deepEqual(logs, []);
 });

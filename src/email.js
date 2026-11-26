@@ -5,6 +5,10 @@
 const URL_API = 'https://api.resend.com/emails';
 const VARIAVEL_CHAVE = 'INFORESTUDANTE_EMAIL_API_KEY';
 
+let avisouChaveEmFalta = false;
+/** Só para os testes: volta a permitir o aviso de chave em falta. */
+function reiniciarAvisos() { avisouChaveEmFalta = false; }
+
 /**
  * @param {any} config
  * @param {string} titulo
@@ -18,7 +22,15 @@ async function enviarEmail(config, titulo, corpo, log = _mensagem => {}, fetchIm
     const notificacao = config?.notificacao;
     const email = notificacao?.email;
     const chave = env[VARIAVEL_CHAVE];
-    if (!notificacao?.ativa || !email?.ativo || !email.para || !email.de || !chave) return false;
+    if (!notificacao?.ativa || !email?.ativo || !email.para || !email.de) return false;
+    if (!chave) {
+        // B1: um canal ligado e sem chave não pode falhar em silêncio; avisa uma vez por execução.
+        if (!avisouChaveEmFalta) {
+            avisouChaveEmFalta = true;
+            log(`Email ativo no config.json mas falta ${VARIAVEL_CHAVE} no .env: nenhum alerta é enviado por email.`);
+        }
+        return false;
+    }
     const timeout = Number(notificacao.timeoutMs);
     const timeoutMs = Number.isFinite(timeout) && timeout > 0 ? timeout : 5000;
     const controller = new AbortController();
@@ -45,4 +57,4 @@ async function enviarEmail(config, titulo, corpo, log = _mensagem => {}, fetchIm
     }
 }
 
-module.exports = { enviarEmail, VARIAVEL_CHAVE };
+module.exports = { enviarEmail, reiniciarAvisos, VARIAVEL_CHAVE };

@@ -63,10 +63,11 @@ async function testarCanaisAlerta({ config, testarNtfy = false, testarEmail = fa
     const emailAtivo = Boolean(notificacao?.ativa && notificacao.email?.ativo);
     if (!emailAtivo) {
         registar('Notificação email', 'IGNORADO', 'o email não está ativo no config.json (notificacao.email.ativo)');
+    } else if (!env[VARIAVEL_CHAVE]) {
+        // B1: com o email ativo a chave tem de existir sempre, para o go/no-go de T-60 a exigir.
+        registar('Notificação email', 'FALHA', `o email está ativo mas falta ${VARIAVEL_CHAVE} no .env`);
     } else if (!testarEmail) {
         registar('Notificação email', 'IGNORADO', 'executa com --email para enviar um email de teste');
-    } else if (!env[VARIAVEL_CHAVE]) {
-        registar('Notificação email', 'FALHA', `falta ${VARIAVEL_CHAVE} no .env`);
     } else {
         const ok = await enviarEmail(config, 'Teste preflight InforEstudante', 'Email de teste do comando preflight.', log, fetchImpl, env);
         registar('Notificação email', ok ? 'OK' : 'FALHA', ok ? `email enviado para ${notificacao.email.para}` : 'pedido falhou');

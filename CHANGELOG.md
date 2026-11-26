@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=85 file=INFORESTUDANTE_BOT_PROJECT_STATUS-85.md app_sha256_12=202a35a2e15c changelog_sha256_12=1b30856af6b6 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=86 file=INFORESTUDANTE_BOT_PROJECT_STATUS-86.md app_sha256_12=d9d096e9f454 changelog_sha256_12=9aa966b6a419 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 86 — B1: o email já não falha em silêncio (v2.0.86)
+
+- **Pedido do dono (`ok`):** aceitou a D79; esta é a R86.
+- **`src/email.js`:** com o email ativo e sem `INFORESTUDANTE_EMAIL_API_KEY`, `enviarEmail` escreve uma linha no registo, uma só vez por execução, com o nome da variável (e continua a não enviar). Novo `reiniciarAvisos()`, só para os testes.
+- **`src/preflight.js`:** com o email ativo e sem a chave, o resultado é FALHA mesmo sem `--email`, por isso o `preflight --login` do go/no-go de T-60 bloqueia. Email desligado: continua IGNORADO.
+- **Testes (5 novos em `test/email.test.js` e `test/preflight-email.test.js`, 3 vistos a falhar primeiro; os outros 2 guardam o que não pode mudar):** aviso uma vez, sem aviso com o email desligado ou com a chave, FALHA sem `--email`. Voltei ao silêncio de propósito e o teste ficou vermelho.
+- **Docs:** `docs/AUDIT-RONDA-85.md` (atualização do B1), `ROADMAP.md`.
+- **Verificação:** 446 testes passam; `tsc` limpo. Não corri o `preflight` a sério, nem o site real, e nenhum email foi enviado; não li ficheiros secretos.
 
 ## Round 85 — audit de seguimento (só leitura) e D78 aceite (v2.0.85)
 
