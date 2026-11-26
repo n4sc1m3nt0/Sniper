@@ -155,9 +155,10 @@ Decisão da ronda 66, **confirmada pelo dono a 2026-11-25** (`ok`):
 - **D68** O teste da corrente repete-se em casa, ligado à corrente, depois de o A1 estar corrigido. Aceite na ronda 71 (`ok`); é do dono.
 - **D69** A correção do audit faz-se em rondas pequenas, por esta ordem: R72 A1 (Caffeinate), R73 A2 (NO-GO silencioso), R74 A3 (plist e documento), depois A4 e A5. Aceite na ronda 71 (`ok`). Razão: o D56 previa uma só ronda, que não cabe na regra de cerca de 3 ficheiros e 200 linhas. **R72 (A1), R73 (A2), R74 (A3) e R75 (D72) feitas.**
 - **D70** No A2, à partida o agendador espera e repete a verificação do host até T-60, com um único push, em vez de sair. Aceite na ronda 71 (`ok`). **R73 (A2) feita.**
-- **D71** `*.zip` no `.gitignore` (A5). Aceite na ronda 71 (`ok`); entra na ronda do A5. O `chicla.policy.json` não muda sem outro `ok` do dono.
+- **D71** `*.zip` no `.gitignore` (A5). Aceite na ronda 71 (`ok`); feita na ronda 77. O `chicla.policy.json` não muda sem outro `ok` do dono.
 - **D72** Um 2.º push quando o agendador desiste no prazo T-60 (hoje só há o da 1.ª falha). Aceite na ronda 74 (`ok`); entra na R75. **R75 feita.**
 - **D73** O que o `ensaio` faz quando a 1.ª opção de uma UC já é a turma inscrita (A4): só dizer «já inscrito» em vez de «FALHOU»; não ensaia a opção seguinte (mudaria o que o ensaio faz no site real). Aceite na ronda 76 (`ok`); feita na ronda 76.
+- **D74** (aberta) Pôr também `*.zip` no `chicla.policy.json` (fim do A5/D71): sugestão do Claude: não, por agora; razão: o `.gitignore` já cobre o git, a regra do projeto só muda com `ok` do dono e o teste novo garante que não há zips dentro do projeto.
 
 Decisão da ronda 65, **confirmada pelo dono a 2026-11-25** (`ok`):
 

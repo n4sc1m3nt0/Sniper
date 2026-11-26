@@ -16,7 +16,7 @@ resultado-*.json
 pedidos-*.json
 relatorio-*.md
 otimizacao-*.json
-diagnostico-*.zip
+*.zip
 .DS_Store
 .idea/
 /outputs/

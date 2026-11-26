@@ -54,6 +54,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - **Evidência:** o `chicla check-manifest` aponta `Arquivo.zip`, `agendador.log`, `fixtures-real-2026-11-26.zip`, `otimizacao-*.json` e `teste-fluxo-*.log` fora do manifesto, e 6 ficheiros do manifesto ainda fora do git (`docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/status/status-archive-done-3-3.md`, `docs/archive/status/status-archive-done-6-6.md`, `docs/pt.inforestudante.bot.agendar.plist`, `test/host.test.js`, `test/vigia-transicoes.test.js`).
 - **Código:** o `.gitignore` cobre `*.log` e `otimizacao-*.json`, mas só `diagnostico-*.zip`; um `git add .` levaria os outros zips. O `chicla.policy.json` também não os nomeia.
 - **Sugestão:** `*.zip` no `.gitignore`. A mudança ao `chicla.policy.json` é regra do projeto: só com o `ok` do dono.
+- **Atualização (ronda 77, D71):** feito: `*.zip` no `.gitignore` (substitui `diagnostico-*.zip`) e `test/gitignore-zips.test.js`. O `chicla.policy.json` não mudou (D74 aberta). Os ficheiros ainda fora do git (lista acima) são do dono: `git add` dos que quiser.
 
 ## Por correr ou por fechar (do dono, nada marcado feito aqui)
 

@@ -1,16 +1,16 @@
 # chicla-manifest v2
 .env.example	b674a18d	610
-.gitignore	3443510b	280
+.gitignore	e8011f54	268
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	1acfdb6d	23302
+CHANGELOG.md	cd3b43ad	24065
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	e4c2bf1c	29633
-INFORESTUDANTE_BOT_PROJECT_STATUS-76.md	81809c65	61071
+FILES.baseline.json	4a804965	30089
+INFORESTUDANTE_BOT_PROJECT_STATUS-77.md	c211a1b2	61539
 README.md	32e6fea6	19611
-ROADMAP.md	6a5070dc	29684
+ROADMAP.md	0325ee15	29945
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
-docs/AUDIT-RONDA-71.md	a2e84490	9145
+docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
@@ -61,6 +61,7 @@ docs/archive/status/status-archive-done-6-6.md	5e3f688b	441
 docs/archive/status/status-archive-done-66-66.md	243f268f	383
 docs/archive/status/status-archive-done-67-72.md	83b431c0	1064
 docs/archive/status/status-archive-done-7-7.md	5543f882	406
+docs/archive/status/status-archive-done-73-73.md	043f9556	429
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/pt.inforestudante.bot.agendar.plist	890d62f2	981
@@ -163,6 +164,7 @@ test/fixtures/real/10-topicos-de-fisica-moderna-feed.json	fdbd3da9	132993
 test/fixtures/real/10-topicos-de-fisica-moderna.html	bdbf3552	43032
 test/fixtures/real/README.md	536ae3a1	3228
 test/fixtures/real/lista.html	677dfc85	89381
+test/gitignore-zips.test.js	49bb3948	1042
 test/heartbeat.test.js	a093ea16	4698
 test/host.test.js	d72bc6ef	5186
 test/latencia.test.js	74ff332f	3450
@@ -194,4 +196,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	fef1f326	460
+version.mjs	eb9dd380	460
