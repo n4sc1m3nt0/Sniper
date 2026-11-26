@@ -19,7 +19,10 @@
  * sozinho: no feed, o «Docente(s):» de cada evento (separados por « e »); no HTML, a
  * coluna «Docente(s)» das tabelas (separados por `<br>`), o «Docente Responsável:» e os
  * tooltips do horário (mesmo formato do feed). Os `--docente` dados à mão juntam-se
- * aos descobertos. Não lê `listaDocentesAula` (vazia em todas as fixtures reais).
+ * aos descobertos. Não lê `listaDocentesAula`, `listaPessoas`, `siglasDocentes`, `numAluno` nem
+ * `matrId` do feed: vêm vazios ou a 0 em todos os eventos reais (1152, 10 UCs, 2026-11-26) e
+ * ninguém sabe a forma que têm quando trazem dados; por isso, se algum vier preenchido, recusa
+ * (R70, falhar fechado) e diz qual campo e em quantos eventos, sem imprimir o valor.
  *
  * Falha fechado (D11): se depois de anonimizar ainda restar o nome, o número,
  * algo com forma de email ou um número de 10 dígitos, não escreve NADA e diz em
@@ -159,6 +162,27 @@ function descobrirDocentes(texto, tipo) {
     return juntarNomes(tipo === 'json' ? docentesDoFeed(texto) : docentesDoHtml(texto));
 }
 
+/** Campos de cada evento do feed que podiam trazer pessoas e que o anonimizador não sabe ler. */
+const CAMPOS_DO_FEED_POR_LER = ['listaDocentesAula', 'listaPessoas', 'siglasDocentes', 'numAluno', 'matrId'];
+
+/** Vazio, nulo, 0, falso, texto vazio ou lista vazia: sem dados. */
+const semDados = valor => valor === undefined || valor === null || valor === false || valor === 0 || valor === '' || (Array.isArray(valor) && valor.length === 0);
+
+/**
+ * Os campos do feed que vêm preenchidos e que não se sabem anonimizar (R70).
+ * Devolve [{campo, eventos}], nunca o valor. JSON inválido ou que não é uma lista: [].
+ * @param {string} texto
+ * @returns {{ campo: string, eventos: number }[]}
+ */
+function camposDoFeedPorLer(texto) {
+    let feed;
+    try { feed = JSON.parse(texto); } catch { return []; }
+    if (!Array.isArray(feed)) return [];
+    return CAMPOS_DO_FEED_POR_LER
+        .map(campo => ({ campo, eventos: feed.filter(e => e && typeof e === 'object' && !semDados(e[campo])).length }))
+        .filter(x => x.eventos > 0);
+}
+
 /**
  * @param {string} texto
  * @param {{ nome: any, numero: any, docentes?: string[] }} dados
@@ -243,6 +267,9 @@ function anonimizarPasta(dados) {
     const opcoes = { nome, numero, docentes: todos };
     const resultado = [], problemas = [];
     for (const [f, original] of originais) {
+        if (/\.json$/i.test(f)) {
+            for (const c of camposDoFeedPorLer(original)) problemas.push(`${f}: campo-do-feed-por-anonimizar «${c.campo}» (${c.eventos} evento${c.eventos === 1 ? '' : 's'}; não sei anonimizá-lo, diz-me a forma)`);
+        }
         const texto = anonimizarTexto(original, opcoes);
         for (const r of procurarResiduos(texto, opcoes)) problemas.push(`${f}: ${r.tipo}${r.quem ? ` «${r.quem.join('», «')}»` : ''} (linha ${r.linha})`);
         if (/\.json$/i.test(f)) {
@@ -258,7 +285,7 @@ function anonimizarPasta(dados) {
     return { escritos: resultado.map(([f]) => f), ignorados, docentes: todos, alunoLido };
 }
 
-module.exports = { lerArgumentos, anonimizarTexto, procurarResiduos, anonimizarPasta, descobrirDocentes, descobrirAluno };
+module.exports = { lerArgumentos, anonimizarTexto, procurarResiduos, anonimizarPasta, descobrirDocentes, descobrirAluno, camposDoFeedPorLer };
 
 if (require.main === module) {
     try {

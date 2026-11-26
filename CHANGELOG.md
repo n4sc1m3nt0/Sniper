@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=69 file=INFORESTUDANTE_BOT_PROJECT_STATUS-69.md app_sha256_12=1fd0ff1b96ec changelog_sha256_12=bfc6fde2375e (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=70 file=INFORESTUDANTE_BOT_PROJECT_STATUS-70.md app_sha256_12=8aa8fbc9efb1 changelog_sha256_12=1b75d6e4bc93 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 70 — o anonimizador recusa os campos do feed que não sabe ler; C0.6 concluído (v2.0.70)
+
+- **Pedido do dono (`ok`, a tarefa de «Next up»: R70, `listaDocentesAula`).**
+- **Os dados:** nos 1152 eventos dos 10 feeds de 2026-11-26, `listaDocentesAula`, `listaPessoas`, `siglasDocentes` e as outras listas vêm `[]`, e `numAluno`, `matrId` e `reservaId` vêm a `0`. Não há forma real para apurar, por isso não se escreveu um leitor.
+- **`src/anonimizar.js`:** `camposDoFeedPorLer`; se `listaDocentesAula`, `listaPessoas`, `siglasDocentes`, `numAluno` ou `matrId` vier preenchido em qualquer evento, `anonimizarPasta` recusa, não escreve nada e diz o ficheiro, o campo e quantos eventos, sem o valor (D11, falhar fechado). Os feeds reais atuais passam.
+- **`test/anonimizar-campos-feed.test.js` (novo, 5 testes):** os 3 que recusam vistos falhar antes; 2 controlos (feed como está; valores vazios de cada tipo). Mutação em cada um de três campos apanhada.
+- **Verificação:** 350 testes passam em Node 22 (345 + 5); `npm run check` passa tudo (350 unitários, 36 do mock end-to-end, tsc, consistência, manifesto). Não corri `ensaio`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 69 — as fixtures de 2026-11-26 e a nota (6) fechada (v2.0.69)
 

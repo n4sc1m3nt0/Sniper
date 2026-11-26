@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T09:47:59.113Z",
- "seal": "0e5980c4b142713fca4fad940dea921550d469054be454c0ce09f492ec431795",
+ "created": "2026-11-26T09:53:12.262Z",
+ "seal": "f0441128c9b94df98066455c9c916c2798b77291ab31ed2bf4085b0914ad9f0d",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 32424,
-   "sha256": "6b8b888168f31522f0b216e345f029227ac7da028f640899a071c620891fa26b"
+   "size": 33631,
+   "sha256": "eb0bdbd5fcde1d301a1cf5e9b65ea114897a1b272f8db575e6c54e18a29705fe"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8584,
-   "sha256": "313a14b2bc310c1b086ff7902e0995f5c1539efe258a4112f252541d7886853f"
+   "size": 8696,
+   "sha256": "3d490ba6457c73558ddec9f6df489d98f8912062eb913b82f4b46cdbc7fdb33f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-69.md",
-   "size": 48119,
-   "sha256": "c01a67866c509e1dcfebeb5a0bccce4ae926d05c00bee05cae3389202100c7e5"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-70.md",
+   "size": 49993,
+   "sha256": "06e2bda198a7c596deac4c40bfbd865a0bd96b56b68ccd81d6fbb49052b73578"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 27194,
-   "sha256": "1e07872de65e57642091cee3106f3b408f271a6875824c1a329b76b07a49d9ab"
+   "size": 27356,
+   "sha256": "e46b04c09361223cb282333842aca2b944a7e9211cc35823f8299be115ad6be8"
   },
   {
    "path": "chicla.policy.json",
@@ -289,6 +289,11 @@
    "sha256": "c734377eefcdff9560d495bd29251a2deec6d7c5859590bb451db92b87aacd24"
   },
   {
+   "path": "docs/archive/status/status-archive-done-66-66.md",
+   "size": 383,
+   "sha256": "de5bd89a9e26bc5fb557d58c9afbb05f36c81d640af65c17d602765a6a3dfb7c"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-7-7.md",
    "size": 406,
    "sha256": "aac8949be013b14c218ca8ef87a3c140471d43e6ef226608582303f63723c78e"
@@ -340,8 +345,8 @@
   },
   {
    "path": "src/anonimizar.js",
-   "size": 14317,
-   "sha256": "94f9fec770a45eaba25a3289af422d9ec034dc155cab3106cce07cc89829e126"
+   "size": 15935,
+   "sha256": "858bf377daff472e099ab6f08999383150fbc949d8a9ceb0702304bae7eaf34f"
   },
   {
    "path": "src/capturar.js",
@@ -567,6 +572,11 @@
    "path": "test/anonimizar-aluno.test.js",
    "size": 6551,
    "sha256": "fb18b6b4a53cfe45a516aedca4c52d2453f3bbcfd3c44a4550081a0c26ab1ffe"
+  },
+  {
+   "path": "test/anonimizar-campos-feed.test.js",
+   "size": 4225,
+   "sha256": "db5a166f669ffec619a7021e7842549ed1bf6523f9658a2efb72a73eb8555bcf"
   },
   {
    "path": "test/anonimizar-docentes.test.js",
@@ -920,8 +930,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 460,
-   "sha256": "dd2711838623f360450500c5bc22132d7e2aac08228c3c817060028569f8e809"
+   "size": 458,
+   "sha256": "6937c7d050bd776463a82c014ad92275f1fc1da29c2d999e493e4297651558f1"
   }
  ]
 }
