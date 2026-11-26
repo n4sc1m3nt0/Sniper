@@ -28,6 +28,9 @@ const PASTA_SCREENSHOTS = 'screenshots';
  * Isto assume o padrão comum "1-2 dígitos seguidos de ')'" para notas de
  * rodapé; se a aplicação usar outro formato, esta parte não ajuda (nem
  * atrapalha) e convém confirmar com o HTML real da célula.
+ * Na lista real (captura de 2026-11-26) a coluna «Turmas» não tem nenhum <sup>
+ * (só etiquetas como «TP1»); os <sup>*</sup> estão nos nomes das UCs do 2.º
+ * semestre e não atrapalham (test/contrato-fixtures.test.js).
  */
 function regexTextoIsolado(texto) {
     const escapado = texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

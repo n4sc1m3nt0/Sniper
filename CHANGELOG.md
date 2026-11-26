@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=68 file=INFORESTUDANTE_BOT_PROJECT_STATUS-68.md app_sha256_12=a638f57b35f3 changelog_sha256_12=fa8ea2c796dc (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=69 file=INFORESTUDANTE_BOT_PROJECT_STATUS-69.md app_sha256_12=1fd0ff1b96ec changelog_sha256_12=bfc6fde2375e (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 69 — as fixtures de 2026-11-26 e a nota (6) fechada (v2.0.69)
+
+- **Pedido do dono (`ok` a D62, D63 e D64):** o dono fez a captura real e o `anonimizar`, e enviou as fixtures; G-3 e G-6 fechadas por ele.
+- **`test/fixtures/real/`:** as fixtures de 2026-11-26 substituem as de 24-11 (21 ficheiros mudam). Os 343 testes passavam sem mudar nenhum valor esperado. README atualizado.
+- **Nota (6):** na lista real a coluna «Turmas» não tem nenhum `<sup>`; os `<sup>*</sup>` estão nos nomes das UCs do 2.º semestre e não impedem o nome de casar.
+- **`test/contrato-fixtures.test.js` (2 novos):** os `<sup>` da lista só existem nos nomes das UCs 06 a 10 e nunca na coluna «Turmas»; controlo com um `<sup>1)</sup>` posto à mão. Mutação A apanhada pelo controlo; mutação B (nome seguido de `*` deixa de casar) apanhada pelo teste existente da coluna «Turmas».
+- **`src/nucleo.js`:** só o comentário de `regexTextoIsolado`.
+- **Verificação:** 345 testes passam em Node 22 (343 + 2); `npm run check` passa tudo (345 unitários, 36 do mock end-to-end, tsc, consistência, manifesto).
+- **Não corri:** `ensaio`, macOS; nada no site real; não li ficheiros secretos. A leitura das fixtures por nome ficou com o dono.
 
 ## Round 68 — guarda de 5xx depois de uma recusa por falta de vaga (v2.0.68)
 

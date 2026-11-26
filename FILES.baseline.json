@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T09:07:32.412Z",
- "seal": "2cb5fea2cd7b0aace954f7fc7eea3a69c5644d15cff01d1544d5c29c8c7140ab",
+ "created": "2026-11-26T09:47:59.113Z",
+ "seal": "0e5980c4b142713fca4fad940dea921550d469054be454c0ce09f492ec431795",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31186,
-   "sha256": "761de8401a5c1b72f496f5184f349f8bcb44dbd856afd96f1d0997d6babac64e"
+   "size": 32424,
+   "sha256": "6b8b888168f31522f0b216e345f029227ac7da028f640899a071c620891fa26b"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8522,
-   "sha256": "d82bf12eed809cc259a5458188bf29ac2412a7225e462b34908a61855168faf2"
+   "size": 8584,
+   "sha256": "313a14b2bc310c1b086ff7902e0995f5c1539efe258a4112f252541d7886853f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-68.md",
-   "size": 46166,
-   "sha256": "55c5a673bd81ec334ef4e4596975a53a721f9a1e4f7423592d2bd40395a1de10"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-69.md",
+   "size": 48119,
+   "sha256": "c01a67866c509e1dcfebeb5a0bccce4ae926d05c00bee05cae3389202100c7e5"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 27141,
-   "sha256": "2ff7073f1c19a62a7026a1b3a3ffbf7fff41be1b6205300e8c231e2b5ea0a152"
+   "size": 27194,
+   "sha256": "1e07872de65e57642091cee3106f3b408f271a6875824c1a329b76b07a49d9ab"
   },
   {
    "path": "chicla.policy.json",
@@ -279,6 +279,11 @@
    "sha256": "661c954a79abd227226e08c84d7d86179a3906df54853070b898e10879abaa3f"
   },
   {
+   "path": "docs/archive/status/status-archive-done-58-65.md",
+   "size": 811,
+   "sha256": "001ff14d22abcc2b4cc95cefee0163b96a5968bc4a74ae7096d149a13b8816b0"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-6-6.md",
    "size": 441,
    "sha256": "c734377eefcdff9560d495bd29251a2deec6d7c5859590bb451db92b87aacd24"
@@ -470,8 +475,8 @@
   },
   {
    "path": "src/nucleo.js",
-   "size": 14378,
-   "sha256": "5fb34b3cfcbcef35f3e94279f29745998331af3460393d92ce47ef469c01ebf9"
+   "size": 14607,
+   "sha256": "3fca0dbbb10f66c8bc6446443441856267c571db4abec868c16d5280dad4e9bf"
   },
   {
    "path": "src/otimizador.js",
@@ -625,8 +630,8 @@
   },
   {
    "path": "test/contrato-fixtures.test.js",
-   "size": 10875,
-   "sha256": "4096d2b9cd4ccf7cc83eeab5f4da1c093bdde8ff0dfd2a9d563d0960a3277504"
+   "size": 13763,
+   "sha256": "e4071963f20854c225d7506f84083e075ed6ca32935e3d1a755800933ba122c5"
   },
   {
    "path": "test/deriva.test.js",
@@ -655,113 +660,113 @@
   },
   {
    "path": "test/fixtures/real/01-analise-matematica-i-feed.json",
-   "size": 72476,
-   "sha256": "9fd91f262b76350c3e36f0beeb242c313de318bd7c0ae6db6f9038ee4fbf91d1"
+   "size": 72443,
+   "sha256": "8395075fef5a43ac60e8061f2791e0dc0bcc8d51069d56ea29adbc90502d0197"
   },
   {
    "path": "test/fixtures/real/01-analise-matematica-i.html",
-   "size": 98319,
-   "sha256": "1874eb7d2e5bfb15d25502db0176ad235e42fda3a231be7aada9bfaa5622c3a1"
+   "size": 98143,
+   "sha256": "271d5d4a30deaaa34bd704e1ea6a2724f3734a8699932a6aae08686154b097ab"
   },
   {
    "path": "test/fixtures/real/02-estruturas-discretas-feed.json",
-   "size": 69718,
-   "sha256": "d9cab55b5b7b224991eefdd3c4276a57c8d80d82c317903d126810197d0b2548"
+   "size": 69709,
+   "sha256": "b3fc69a8d0c0ef095ffd6ed2399d1b0590f9da3bbf2061adac5314c1a285ce2d"
   },
   {
    "path": "test/fixtures/real/02-estruturas-discretas.html",
-   "size": 95148,
-   "sha256": "d097b10b5b037fc613172de1b362a6a028b49f9d582c4fa84bd9b187343d5d0e"
+   "size": 95035,
+   "sha256": "4f611d63d9936bec4314bd7317385eeadba3e56bf4471cd5211f8d84675c76f2"
   },
   {
    "path": "test/fixtures/real/03-introducao-a-programacao-e-resolucao-de-problemas-feed.json",
-   "size": 110690,
-   "sha256": "ee6235d95a7e6130ce173c442b27f27e5359e5a0716733602be7b83bd15d4812"
+   "size": 110671,
+   "sha256": "d308ffb79261b7ae3c67f86dff6d336265e6743210f07c7fdb8e123b34b8a663"
   },
   {
    "path": "test/fixtures/real/03-introducao-a-programacao-e-resolucao-de-problemas.html",
-   "size": 112852,
-   "sha256": "ae83075abb0e78e007c6e305b96b0038f0b7b152350ef6ab62ed2b860c6d82a5"
+   "size": 112700,
+   "sha256": "9d6c1cb648cef3d5b1669eb44a03e21d88066249ebb71ab52e8fea33538a07ec"
   },
   {
    "path": "test/fixtures/real/04-tecnologias-da-informatica-e-computadores-feed.json",
-   "size": 75148,
-   "sha256": "6fb6d34a88b396ad9a428436b4b60f64297672f241d2c7a1a36cc3bc09b98929"
+   "size": 75101,
+   "sha256": "2c365679fe8ed508828b8acac3ec5eedafdfba0f9f5b8bb578cae43facd44c83"
   },
   {
    "path": "test/fixtures/real/04-tecnologias-da-informatica-e-computadores.html",
-   "size": 102271,
-   "sha256": "9263bb36a5dff75598fc7b6c07fe14f0ec385c9463007fe76005de744a166ddf"
+   "size": 102104,
+   "sha256": "612a2c20ffd9887887468415f25d16795ef190a5de0fc969822eba33d09472a1"
   },
   {
    "path": "test/fixtures/real/05-algebra-linear-e-geometria-analitica-feed.json",
-   "size": 74074,
-   "sha256": "16788fde23b4a79b59c41c4d87dc843399e373c305c4f4a13eac0abcde81c549"
+   "size": 74024,
+   "sha256": "12b5a1a041b305134f0b5620e7d5a4f93f2d5040703f6a4de925a1494d1262e8"
   },
   {
    "path": "test/fixtures/real/05-algebra-linear-e-geometria-analitica.html",
-   "size": 98493,
-   "sha256": "ed791a2852a22ac2a310655b63ad38d0f26107c7ccaacae8a349bde004659c62"
+   "size": 98280,
+   "sha256": "2fb4fe48406b90a4bbe973ed7ae2ac20b34af864c96e10580fb0791a25c3f3b4"
   },
   {
    "path": "test/fixtures/real/06-analise-matematica-ii-feed.json",
-   "size": 153979,
-   "sha256": "bd1b710abc9962f1aad094d52d485bb434ad4335889df23ebb60270c8f3b45a0"
+   "size": 153532,
+   "sha256": "ce41ca8072ee5fc17fb180a995fd371223a5bae795999e0aac5a8817d238ed5a"
   },
   {
    "path": "test/fixtures/real/06-analise-matematica-ii.html",
-   "size": 86698,
-   "sha256": "60c44debf62f0826a6f552c82674878be5175e7696aa1cbe2187d833b58b2305"
+   "size": 86530,
+   "sha256": "ff582dc9ef9fc3acbde5baadc4409613c79756799420dd7b0a6a049b91d64004"
   },
   {
    "path": "test/fixtures/real/07-arquitetura-de-computadores-feed.json",
-   "size": 128078,
-   "sha256": "69c60667a0ae623633d80ca727a19c5ea691ab11372c19fc0cca8585d4e4657e"
+   "size": 128178,
+   "sha256": "9a23707d9914e9ff6f7b7ad8849570cb404fed8682049f393d17cc30a6cc6d6d"
   },
   {
    "path": "test/fixtures/real/07-arquitetura-de-computadores.html",
-   "size": 87076,
-   "sha256": "be58a1a1b0d980042e3a0d53b5436f6f3a9a6f87edd122b2957188cc112fd1a1"
+   "size": 86954,
+   "sha256": "b33c7b32b7d9839bf81d99c8d966a03fbf5ea0ac1d242f31facbb09da5ed7065"
   },
   {
    "path": "test/fixtures/real/08-estatistica-feed.json",
-   "size": 131738,
-   "sha256": "fdc872b0a59923431fe42b5abaaa696ffe85898e8afc0c6c60642257fb1ad64c"
+   "size": 131705,
+   "sha256": "26e397adc4e08567c8490feedaddcdc0fac265e3247c343ed3137d02b87aef93"
   },
   {
    "path": "test/fixtures/real/08-estatistica.html",
-   "size": 85102,
-   "sha256": "dc56199a4b997826146f23632e2fb3eab58b16f71b11f4ab3d6e65c29c1761ee"
+   "size": 84970,
+   "sha256": "eebb96a75ad7e5b24b9725b1db05a393541bd7acf4a65086df34b02adb759407"
   },
   {
    "path": "test/fixtures/real/09-principios-de-programacao-procedimental-feed.json",
-   "size": 134406,
-   "sha256": "fe6f050ea9e47c11fb58a8e3969ad3e2c202e4d9daf36874b5bbdc2acc977d22"
+   "size": 134373,
+   "sha256": "2013277b1c3fcefeb1a8254404e36670e98c5c8ceb5a40938b46742a0a1889a1"
   },
   {
    "path": "test/fixtures/real/09-principios-de-programacao-procedimental.html",
-   "size": 43194,
-   "sha256": "a6a3f2521b9eb36ce9630c3f34b5502ca74c54104338f6fd1143dfccc96a9d5b"
+   "size": 43062,
+   "sha256": "f4eb9063f2babb56c930124f5dd544b6c4dd7499a24d3b0f455550cbf182d007"
   },
   {
    "path": "test/fixtures/real/10-topicos-de-fisica-moderna-feed.json",
-   "size": 133026,
-   "sha256": "e30fd0d9be20395e67a2ec7c156fbc2c1817d328f7c85b7f33df0b8ea6b13db2"
+   "size": 132993,
+   "sha256": "ef83eb9a8ea539404b6e22e0a9ca0a196630946c5b2e43ad61c0eb10294aa881"
   },
   {
    "path": "test/fixtures/real/10-topicos-de-fisica-moderna.html",
-   "size": 43164,
-   "sha256": "d999829df8dfc2b787fbbb691b2e4177278341bd234ffc58463443a820a92ffe"
+   "size": 43032,
+   "sha256": "c7c2c7ef7e55fa39c6ef8b25bb7f8935eac5ba3121a3339be8f026ae2454a024"
   },
   {
    "path": "test/fixtures/real/README.md",
-   "size": 2705,
-   "sha256": "c4b24bc5b6f6a341be32f14e5be8291313ad162bf9ba9a99aea4388b9b5fad4b"
+   "size": 3228,
+   "sha256": "2e105db4ba265177da2ddf88ceda930afee09bfca25dda43f4dadddd3ad1fc06"
   },
   {
    "path": "test/fixtures/real/lista.html",
-   "size": 89550,
-   "sha256": "93386a4c80479d4a31af8dc9d63f6ed70308069ac6c2ade9e3471653e21f8006"
+   "size": 89381,
+   "sha256": "998448c9c4496f5b8ff5781614b7612c539c956e12fa398629fb3fa7300dff7c"
   },
   {
    "path": "test/heartbeat.test.js",
@@ -915,8 +920,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 458,
-   "sha256": "904b51c5c4565ccea8ad14463972d25aef8bdf54cd673e042026ceb83b3883ca"
+   "size": 460,
+   "sha256": "dd2711838623f360450500c5bc22132d7e2aac08228c3c817060028569f8e809"
   }
  ]
 }

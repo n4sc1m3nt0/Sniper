@@ -1,6 +1,6 @@
 # Fixtures reais (anonimizadas)
 
-Capturadas no site real a 2026-11-24 com `npm run capturar` (só leitura) e anonimizadas com `npm run anonimizar` (nome, número de aluno, docentes, imagens e `args`). Os ids numéricos das turmas e das UCs ficam como estão (D12). `test/fixtures-reais.test.js` guarda que nada pessoal volta a entrar aqui.
+Capturadas no site real a 2026-11-26 (substituem as de 2026-11-24) com `npm run capturar` (só leitura) e anonimizadas com `npm run anonimizar` (nome, número de aluno, docentes, imagens e `args`). Os ids numéricos das turmas e das UCs ficam como estão (D12). `test/fixtures-reais.test.js` guarda que nada pessoal volta a entrar aqui.
 
 Não editar à mão. Uma fixture nova entra pelo `anonimizar`, nunca copiada de `capturas/`.
 
@@ -18,7 +18,7 @@ UCs: 01 Análise Matemática I, 02 Estruturas Discretas, 03 Introdução à Prog
 
 ## As 5 UCs «desconhecido» (06 a 10)
 
-Confirmado pelo dono a 2026-11-24: as cinco são do 2.º semestre.
+Confirmado pelo dono a 2026-11-24, e outra vez a 2026-11-26 (as inscrições do 2.º semestre ainda não abriram): as cinco são do 2.º semestre.
 
 - O classificador devolve `desconhecido` de propósito quando não vê a coluna «Inscrever» nem uma frase de inscrições fechadas (ver `src/nucleo.js`). Aqui é o resultado certo: a coluna só aparece quando as inscrições abrem.
 - 06, 07 e 08 já têm docentes e horários publicados (semana de 8 a 14 de fev. de 2027), mas sem coluna «Inscrever».
@@ -26,6 +26,10 @@ Confirmado pelo dono a 2026-11-24: as cinco são do 2.º semestre.
   - A página 06 traz o aviso «A intenção de inscrição não resultará numa inscrição automática em turma assim que existirem vagas disponíveis nem confere prioridade na inscrição.» Não foi investigado o que é a «intenção de inscrição».
 - 09 e 10 ainda não têm nada disponível (sem tabela de turmas, docentes nem horários). Serão páginas a recapturar quando o 2.º semestre abrir.
 - 03 e 04 têm 4 checkboxes «inscrever» cada; 04 tem duas tabelas de turmas. Podem ser úteis para o C1.9 (UCs com mais de uma turma), mas não verifiquei se é esse o caso.
+
+## A lista e os `<sup>`
+
+Na captura de 2026-11-26 (igual à de 24-11 neste ponto) a coluna «Turmas» da lista não tem nenhum `<sup>`: só etiquetas como `TP1`. Os cinco `<sup>*</sup>` estão nos nomes das UCs do 2.º semestre (as mesmas cinco «desconhecido»), a vermelho. O HTML não traz legenda do `*`. O `*` não impede o nome de casar (`regexTextoIsolado`). Guardado em `test/contrato-fixtures.test.js`.
 
 ## Por cobrir
 

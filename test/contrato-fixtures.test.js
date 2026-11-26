@@ -10,7 +10,8 @@ const { interpretarEvento, normalizar, confirmarEventoInscrito } = require('../s
 // o site (a coluna «Inscrever», uma linha por turma, o «Turmas» da lista, o
 // texto do feed) continua a ser verdade nas páginas capturadas. Se o site
 // mudar e uma fixture nova entrar, é aqui que o desencontro aparece primeiro.
-// Os valores esperados foram medidos nas fixtures de 2026-11-24 (ronda 52).
+// Os valores esperados foram medidos nas fixtures de 2026-11-24 (ronda 52) e confirmados nas
+// de 2026-11-26 (ronda 69), que as substituíram.
 
 const DIR = path.join(__dirname, 'fixtures', 'real');
 
@@ -137,6 +138,57 @@ test('contrato: a lista tem os cabeçalhos que o bot procura', async t => {
         const cabecalhos = (await page.locator('th').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
         for (const esperado of ['Código', 'Nome', 'Turmas']) assert.ok(cabecalhos.includes(esperado), `falta o cabeçalho «${esperado}»`);
         assert.ok((await page.getByRole('link', { name: 'Inscrições', exact: true }).count()) >= 6, 'faltam links «Inscrições»');
+    });
+});
+
+/**
+ * Onde há <sup> na lista: no nome das UCs (a nota «*») e na coluna «Turmas».
+ * Só olha para as linhas folha que têm exatamente um link «Inscrições» (as UCs).
+ * @param {import('playwright').Page} page
+ * @returns {Promise<{ nosNomes: Record<string, string>, naColunaTurmas: string[] }>}
+ */
+async function supDaLista(page) {
+    return page.evaluate(() => {
+        const nosNomes = /** @type {Record<string, string>} */ ({});
+        const naColunaTurmas = /** @type {string[]} */ ([]);
+        const limpar = (/** @type {string | null | undefined} */ texto) => (texto || '').replace(/\s+/g, ' ').trim();
+        for (const linha of Array.from(document.querySelectorAll('tr'))) {
+            if (linha.querySelector('tr')) continue;
+            const ligacoes = Array.from(linha.querySelectorAll('a')).filter(a => limpar(a.textContent) === 'Inscrições');
+            if (ligacoes.length !== 1) continue;
+            const tabela = linha.closest('table');
+            const cabecalhos = tabela ? Array.from(tabela.querySelectorAll('th'), th => limpar(th.textContent)) : [];
+            const celulas = Array.from(linha.querySelectorAll('td'));
+            const indiceNome = cabecalhos.findIndex(c => /^nome$/i.test(c));
+            const indiceTurmas = cabecalhos.findIndex(c => /^turmas$/i.test(c));
+            const nome = celulas[indiceNome];
+            if (nome) {
+                const copia = /** @type {HTMLElement} */ (nome.cloneNode(true));
+                copia.querySelectorAll('sup').forEach(s => s.remove());
+                nosNomes[limpar(copia.textContent)] = limpar(Array.from(nome.querySelectorAll('sup'), s => s.textContent).join(''));
+            }
+            const turmas = celulas[indiceTurmas];
+            if (turmas) for (const s of Array.from(turmas.querySelectorAll('sup'))) naColunaTurmas.push(limpar(s.textContent));
+        }
+        return { nosNomes, naColunaTurmas };
+    });
+}
+
+test('contrato: na lista real os <sup> estão só nos nomes das UCs do 2.º semestre («*»), nunca na coluna «Turmas»', async t => {
+    await comPagina(t, html('lista'), async page => {
+        const { nosNomes, naColunaTurmas } = await supDaLista(page);
+        assert.deepEqual(naColunaTurmas, []);
+        const esperado = Object.fromEntries(UCS.map(uc => [uc.nome, Number(uc.n) <= 5 ? '' : '*']));
+        assert.deepEqual(nosNomes, esperado);
+    });
+});
+
+test('contrato: o controlo apanha um <sup> metido na coluna «Turmas» (a verificação acima pode falhar)', async t => {
+    const original = html('lista');
+    const alterada = original.replace('>TP1</label>', '>TP1</label><sup>1)</sup>');
+    assert.notEqual(alterada, original);
+    await comPagina(t, alterada, async page => {
+        assert.deepEqual((await supDaLista(page)).naColunaTurmas, ['1)']);
     });
 });
 
