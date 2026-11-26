@@ -47,6 +47,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - **Evidência:** 5 UCs «FALHOU (turma alvo não encontrada)», 1 «OK» (Análise Matemática II). As turmas «não encontradas» (TP2, TP2, TP9, TP1, TP2) são as linhas `[desativada] [marcada]`, que o ensaio nunca toca (`src/testarFluxoSemelhante.js`, usa `uc.opcoes[0]`).
 - **Efeito:** o ensaio só exerceu 1 UC de 6 e o resultado engana.
 - **Sugestão:** dizer «já inscrito» em vez de falha, e/ou ensaiar a primeira opção com checkbox ativa. O ensaio não mexeu em nada (restaurou o «Ver Horário» em todas) e não clicou em «Gravar».
+- **Atualização (ronda 76, D73):** corrigido só o primeiro ponto: a linha `[desativada] [marcada]` da turma alvo passa a «JÁ INSCRITO (…não ensaiada)» e o resumo conta quantas UCs foram mesmo ensaiadas. Uma turma alvo desativada e **não** marcada continua a ser falha (não é «já inscrito»). A segunda opção (ensaiar a opção seguinte) não foi feita. Por ver numa corrida real do `ensaio` no Mac.
 
 ### A5 — baixa — zips e ficheiros de trabalho na raiz sem regra
 

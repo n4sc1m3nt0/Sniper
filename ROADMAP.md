@@ -157,7 +157,7 @@ Decisão da ronda 66, **confirmada pelo dono a 2026-11-25** (`ok`):
 - **D70** No A2, à partida o agendador espera e repete a verificação do host até T-60, com um único push, em vez de sair. Aceite na ronda 71 (`ok`). **R73 (A2) feita.**
 - **D71** `*.zip` no `.gitignore` (A5). Aceite na ronda 71 (`ok`); entra na ronda do A5. O `chicla.policy.json` não muda sem outro `ok` do dono.
 - **D72** Um 2.º push quando o agendador desiste no prazo T-60 (hoje só há o da 1.ª falha). Aceite na ronda 74 (`ok`); entra na R75. **R75 feita.**
-- **D73** (aberta) O que o `ensaio` faz quando a 1.ª opção de uma UC já é a turma inscrita (A4): só dizer «já inscrito» em vez de «FALHOU», ou também ensaiar a primeira opção seguinte com checkbox ativa.
+- **D73** O que o `ensaio` faz quando a 1.ª opção de uma UC já é a turma inscrita (A4): só dizer «já inscrito» em vez de «FALHOU»; não ensaia a opção seguinte (mudaria o que o ensaio faz no site real). Aceite na ronda 76 (`ok`); feita na ronda 76.
 
 Decisão da ronda 65, **confirmada pelo dono a 2026-11-25** (`ok`):
 

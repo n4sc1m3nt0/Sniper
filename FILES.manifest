@@ -2,15 +2,15 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	274fd548	22016
+CHANGELOG.md	1acfdb6d	23302
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	585ee3a2	29632
-INFORESTUDANTE_BOT_PROJECT_STATUS-75.md	ad92ab81	61760
+FILES.baseline.json	e4c2bf1c	29633
+INFORESTUDANTE_BOT_PROJECT_STATUS-76.md	81809c65	61071
 README.md	32e6fea6	19611
-ROADMAP.md	aed81608	29640
+ROADMAP.md	6a5070dc	29684
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
-docs/AUDIT-RONDA-71.md	f3ef3ca0	8730
+docs/AUDIT-RONDA-71.md	a2e84490	9145
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
@@ -59,6 +59,7 @@ docs/archive/status/status-archive-done-56-57.md	63fc873f	509
 docs/archive/status/status-archive-done-58-65.md	632abd1b	811
 docs/archive/status/status-archive-done-6-6.md	5e3f688b	441
 docs/archive/status/status-archive-done-66-66.md	243f268f	383
+docs/archive/status/status-archive-done-67-72.md	83b431c0	1064
 docs/archive/status/status-archive-done-7-7.md	5543f882	406
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
@@ -77,6 +78,7 @@ src/configurar.js	bb2a00e8	8912
 src/deriva.js	2f16a712	4477
 src/diagnostico.js	e930313d	4790
 src/ensaioCaos.js	36325aae	5346
+src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
@@ -109,7 +111,7 @@ src/resiliencia.js	242932bc	591
 src/rotacaoLog.js	48e40f47	1350
 src/shutdown.js	f4468716	950
 src/telemetria.js	f54b215b	1697
-src/testarFluxoSemelhante.js	4d6b28d8	12338
+src/testarFluxoSemelhante.js	eb47d3ad	13720
 src/verificar.js	87be3323	5352
 src/vigia.js	dcf9818c	4102
 src/vigiaCore.js	2aafcb29	1629
@@ -132,6 +134,7 @@ test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/deriva.test.js	e8a40b75	1524
 test/ensaio-caos.test.js	558eead5	1874
+test/ensaio-estado.test.js	6aedce36	3403
 test/espera-arranque.test.js	8d945108	10168
 test/estados.test.js	befc4855	9130
 test/evidencia.test.js	e30c6be4	4919
@@ -191,4 +194,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c4a64db5	458
+version.mjs	fef1f326	460

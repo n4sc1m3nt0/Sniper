@@ -38,6 +38,7 @@ const {
     garantirNaListaDeInscricoes,
     regexTextoIsolado
 } = require('./nucleo');
+const { estadoDaTurmaAlvo, resultadoDaUc } = require('./ensaioEstado');
 
 const HEADLESS = process.env.HEADLESS === 'true';
 
@@ -71,6 +72,10 @@ function textoContemCodigoIsolado(texto, codigoTurma) {
  *      estiver já marcada).
  *   3. Tira um screenshot do resultado.
  *   4. Restaura o estado original de todas (rede de segurança).
+ *
+ * Devolve o estado da turma alvo (ver `estadoDaTurmaAlvo`): só mexe nela se for 'ativa';
+ * 'ja-inscrito' (linha desativada e marcada) não é falha, só não há nada a ensaiar.
+ * @returns {Promise<import('./ensaioEstado').EstadoAlvo>}
  */
 async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
     // IMPORTANTE: uma UC pode ter mais do que uma tabela de turmas na mesma
@@ -103,7 +108,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
 
     if (!linhaAlvo) {
         log(`  [${uc.nome}] AVISO: não encontrei a turma "${codigoTurmaAlvo}" em nenhuma tabela desta página — nada foi tocado.`);
-        return false;
+        return 'ausente';
     }
 
     // Tabela mais próxima que contém a linha-alvo (ignora tabelas irmãs,
@@ -116,7 +121,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
 
     if (total === 0) {
         log(`  [${uc.nome}] Não encontrei nenhuma linha com checkboxes nesta página — a saltar o ensaio de seleção.`);
-        return false;
+        return 'ausente';
     }
 
     // 1. Regista estado original (marcada + se está desativada) de cada
@@ -144,6 +149,22 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
     estadoOriginal.forEach((e, i) => {
         log(`    (linha ${i}) ${e.desativada ? '[desativada] ' : ''}${e.marcada ? '[marcada] ' : ''}"${e.resumo}"`);
     });
+
+    const estadoAlvo = estadoDaTurmaAlvo(
+        await Promise.all(estadoOriginal.map(async (e, i) => ({
+            texto: await todasAsLinhas.nth(i).innerText().catch(() => ''),
+            desativada: e.desativada,
+            marcada: e.marcada
+        }))),
+        codigoTurmaAlvo
+    );
+    if (estadoAlvo !== 'ativa') {
+        // Nada a ensaiar: não se toca em nenhuma checkbox (nem há o que restaurar).
+        log(estadoAlvo === 'ja-inscrito'
+            ? `  [${uc.nome}] Turma alvo "${codigoTurmaAlvo}" já é a turma inscrita (linha desativada e marcada) — nada a ensaiar, nada foi tocado.`
+            : `  [${uc.nome}] AVISO: a turma alvo "${codigoTurmaAlvo}" está desativada e não marcada — nada foi tocado.`);
+        return estadoAlvo;
+    }
 
     // Tudo o que acontece a seguir (desmarcar + restaurar) está num
     // try/finally: mesmo que apareça um erro inesperado a meio da seleção,
@@ -194,7 +215,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
         log(`  [${uc.nome}] Estado original das checkboxes "Ver Horário" restaurado.`);
     }
 
-    return encontrouAlvo;
+    return encontrouAlvo ? 'ativa' : 'ausente';
 }
 
 async function main() {
@@ -234,33 +255,32 @@ async function main() {
 
             if (!(await entrarNaPaginaDaUC(page, uc))) {
                 log(`  [${uc.nome}] Não encontrei a UC na lista — a saltar.`);
-                resultados.push({ uc: uc.nome, ok: false, motivo: 'UC não encontrada' });
+                resultados.push({ uc: uc.nome, estado: 'falhou', ok: false, motivo: 'UC não encontrada' });
                 continue;
             }
 
             const codigoTurmaAlvo = uc.opcoes[0];
-            const encontrouAlvo = await ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log);
+            const estadoAlvo = await ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log);
 
             // Testa exatamente o mesmo "voltar" que o bot real usa entre UCs.
             await garantirNaListaDeInscricoes(page, log);
             const voltouBem = (await page.getByRole('link', { name: 'Inscrições', exact: true }).count()) > 0;
 
-            resultados.push({
-                uc: uc.nome,
-                ok: encontrouAlvo && voltouBem,
-                motivo: !encontrouAlvo ? 'turma alvo não encontrada' : (!voltouBem ? 'falha ao voltar à lista' : 'tudo ok')
-            });
+            resultados.push({ uc: uc.nome, ...resultadoDaUc(estadoAlvo, voltouBem) });
         } catch (err) {
             log(`  [${uc.nome}] ERRO: ${/** @type {Error} */ (err).message}`);
             await guardarScreenshot(page, `teste-fluxo-${uc.nome}-ERRO`).catch(() => {});
-            resultados.push({ uc: uc.nome, ok: false, motivo: `erro: ${/** @type {Error} */ (err).message}` });
+            resultados.push({ uc: uc.nome, estado: 'falhou', ok: false, motivo: `erro: ${/** @type {Error} */ (err).message}` });
         }
     }
 
     log('Resumo do ensaio:');
     for (const r of resultados) {
-        log(`  ${r.uc}: ${r.ok ? 'OK' : `FALHOU (${r.motivo})`}`);
+        log(`  ${r.uc}: ${r.estado === 'ok' ? 'OK' : r.estado === 'ja-inscrito' ? `JÁ INSCRITO (${r.motivo})` : `FALHOU (${r.motivo})`}`);
     }
+    const ensaiadas = resultados.filter(r => r.estado === 'ok').length;
+    const jaInscritas = resultados.filter(r => r.estado === 'ja-inscrito').length;
+    log(`  Ensaiadas: ${ensaiadas} de ${resultados.length}; já inscritas (não ensaiadas): ${jaInscritas}; falhas: ${resultados.length - ensaiadas - jaInscritas}.`);
 
     await browser.close();
 }

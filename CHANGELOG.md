@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=75 file=INFORESTUDANTE_BOT_PROJECT_STATUS-75.md app_sha256_12=713aaefa9b5e changelog_sha256_12=4f23190d98e6 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=76 file=INFORESTUDANTE_BOT_PROJECT_STATUS-76.md app_sha256_12=a5f4c6116498 changelog_sha256_12=c46a66163e30 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 76 — A4 do audit: o `ensaio` diz «já inscrito» em vez de «FALHOU» (v2.0.76)
+
+- **Pedido do dono (`ok` à D73):** a sugestão: só dizer «já inscrito»; não ensaiar a opção seguinte.
+- **`src/ensaioEstado.js` (novo, puro):** `estadoDaTurmaAlvo` (ativa, já inscrito = desativada e marcada, bloqueada = desativada e não marcada, ausente) e `resultadoDaUc` (ok, já inscrito, falhou).
+- **`src/testarFluxoSemelhante.js`:** se a turma alvo não está ativa, sai antes de tocar em qualquer checkbox; o resumo escreve «JÁ INSCRITO (…)» e uma linha «Ensaiadas: X de N; já inscritas: Y; falhas: Z». O ensaio continua sem clicar em «Gravar».
+- **`test/ensaio-estado.test.js` (novo, 11 testes):** 10 vistos falhar antes (módulo inexistente) e o 11.º (guarda no código-fonte) visto falhar com a guarda removida; 6 mutações apanhadas (a 6.ª, a saída antecipada, só depois de acrescentar o teste sobre o código-fonte).
+- **`ROADMAP.md`, `docs/AUDIT-RONDA-71.md`:** D73 feita; A4 atualizado.
+- **Verificação:** 388 testes passam em Node 22 (377 + 11); `tsc` limpo. **Não verificado:** uma corrida real do `ensaio` no Mac (a parte do browser só tem o teste sobre o código-fonte). Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 75 — D72: ao desistir em T-60 o agendador avisa por push uma 2.ª vez (v2.0.75)
 
