@@ -1,0 +1,3 @@
+   pid 74961(caffeinate): [0x000569f5000183eb] 00:00:00 PreventUserIdleSystemSleep named: "caffeinate command-line tool"  
+        Details: caffeinate asserting on behalf of '/opt/homebrew/bin/node' (pid 74960)
+        Localized=THE CAFFEINATE TOOL IS PREVENTING SLEEP.

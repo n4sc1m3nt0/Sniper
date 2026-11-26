@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T10:44:58.382Z",
- "seal": "f1b85c4d96245c2a9b44039be75cf8a95942467da40cd8d99dda73ff71e7ef9a",
+ "created": "2026-11-26T15:00:37.897Z",
+ "seal": "c325a6594ab5cec6016e0e2e9964f2c324851fc8fd53eb8959f7d4d67aacef89",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 14762,
-   "sha256": "0414f4f3b9e3e200af326707f9d7121a551eefc90923af1d1d139d6cdbee68b7"
+   "size": 17054,
+   "sha256": "34462bc127a746476f6b94a5d47b52b714487017620a7451b07bcf7ece0a132e"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 8805,
-   "sha256": "5472ffc2d6e90c16a3cc247d4307962416b1259876efdca798c61475ce88087e"
+   "size": 8913,
+   "sha256": "77b43c9ed25b190b03cca4518232667958fe559a29a43ed996eaf8e296c21b51"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-71.md",
-   "size": 51514,
-   "sha256": "7e6c27b14cbf27727cfaf8734abad967f467cff35562fd4cb52d2399b1e77b33"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-72.md",
+   "size": 53414,
+   "sha256": "12485b12c34f7ab723f37f59cb066480f6cd4394df350a8752a30fb2f6ec75a8"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 28557,
-   "sha256": "556290d97b39481ebbe7347c54d44428b0801e7ec6e022614d29074189cf7371"
+   "size": 29184,
+   "sha256": "914c93b698dfa623e01f2660b3ec4a824bdc78d67cd50d9817b59fecba18771e"
   },
   {
    "path": "chicla.policy.json",
@@ -65,8 +65,8 @@
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
-   "size": 3361,
-   "sha256": "8e4b77bcfc408478fe2d3a4fb644969f42032c6e82b0d2a5c2ef7643b3a4d36d"
+   "size": 3717,
+   "sha256": "7f5740e855b78b5ab570d18feacefc1449c80945bb7bb42b3cd62d66de7d4140"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -435,8 +435,8 @@
   },
   {
    "path": "src/hostGuard.js",
-   "size": 2715,
-   "sha256": "bfff96543c2cd970803e142b743e7ba748b18eff71344efdf587a08d8bf8cfff"
+   "size": 4534,
+   "sha256": "a6db2e4143692c4c09bd5865656c44432f5e6c92e7230fa6616d566a1fe6b375"
   },
   {
    "path": "src/inscrever.js",
@@ -679,6 +679,16 @@
    "sha256": "6eef2a0d7821ff7738247eccb163df77c154b4653d4664cb4743e26e89f4ac7f"
   },
   {
+   "path": "test/fixtures/macos/README.md",
+   "size": 998,
+   "sha256": "f468d7df2a3b4399000bee62822985bc4c4777ca364518e073e67d6d5e93a8f2"
+  },
+  {
+   "path": "test/fixtures/macos/pmset-assertions-caffeinate.txt",
+   "size": 270,
+   "sha256": "f1a7e1115b47f3d71d4576eba9995bf6be03eb0de7cbbef12810cf7416d117d0"
+  },
+  {
    "path": "test/fixtures/real/01-analise-matematica-i-feed.json",
    "size": 72443,
    "sha256": "8395075fef5a43ac60e8061f2791e0dc0bcc8d51069d56ea29adbc90502d0197"
@@ -795,8 +805,8 @@
   },
   {
    "path": "test/host.test.js",
-   "size": 2326,
-   "sha256": "d52ce7965c6f76954c68efeafed3517ba34d4663cca436c3a6fd1cc7af555147"
+   "size": 5186,
+   "sha256": "0b84cc30a68191be445d3361f91e88dd58eb8cdf108ac8a8ad8e75aab8f0d849"
   },
   {
    "path": "test/latencia.test.js",
@@ -940,8 +950,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 460,
-   "sha256": "d10d43363bfc5c80bbacaba470550189b63aa0e2b6a14ccac61d9deee15a3cfb"
+   "size": 458,
+   "sha256": "3c7148e21c106c933a4fcae329300f0c014b5118db9b492b4c46df0869548d87"
   }
  ]
 }

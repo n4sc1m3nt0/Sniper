@@ -2,16 +2,16 @@
 .env.example	b674a18d	610
 .gitignore	3443510b	280
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	43bbc451	14762
+CHANGELOG.md	b4f7a8d3	17054
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	beb6eb27	28553
-INFORESTUDANTE_BOT_PROJECT_STATUS-71.md	008e6ee9	51514
+FILES.baseline.json	c931e27b	28874
+INFORESTUDANTE_BOT_PROJECT_STATUS-72.md	d4a3c9d1	53414
 README.md	32e6fea6	19611
-ROADMAP.md	adcbabb3	28557
+ROADMAP.md	289dc260	29184
 chicla.policy.json	1399036e	226
 config.example.json	113ea0c4	946
 docs/AUDIT-RONDA-71.md	195dcbe0	8283
-docs/AUTOMACAO-MACOS.md	110436b1	3361
+docs/AUTOMACAO-MACOS.md	4b31d0f1	3717
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
 docs/OUTRO-ALUNO.md	d7d81997	3256
@@ -85,7 +85,7 @@ src/evidencia.js	42adf1ae	4322
 src/exportarPagina.js	6596c9b3	3361
 src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
-src/hostGuard.js	21924578	2715
+src/hostGuard.js	a82e8110	4534
 src/inscrever.js	f6afe2c8	54709
 src/latencia.js	9775ec0d	1555
 src/limitePedidos.js	344f930f	1949
@@ -134,6 +134,8 @@ test/ensaio-caos.test.js	558eead5	1874
 test/estados.test.js	befc4855	9130
 test/evidencia.test.js	e30c6be4	4919
 test/fixtures-reais.test.js	86c93844	2701
+test/fixtures/macos/README.md	31a06457	998
+test/fixtures/macos/pmset-assertions-caffeinate.txt	1cd77d89	270
 test/fixtures/real/01-analise-matematica-i-feed.json	7d2632cc	72443
 test/fixtures/real/01-analise-matematica-i.html	f2e351e7	98143
 test/fixtures/real/02-estruturas-discretas-feed.json	ad17b8d6	69709
@@ -157,7 +159,7 @@ test/fixtures/real/10-topicos-de-fisica-moderna.html	bdbf3552	43032
 test/fixtures/real/README.md	536ae3a1	3228
 test/fixtures/real/lista.html	677dfc85	89381
 test/heartbeat.test.js	a093ea16	4698
-test/host.test.js	b0ff9746	2326
+test/host.test.js	d72bc6ef	5186
 test/latencia.test.js	74ff332f	3450
 test/limitador-recursos.test.js	3c6e2d14	2476
 test/limpar-evidencias.test.js	20861c4b	7491
@@ -186,4 +188,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	6b827011	460
+version.mjs	c4dfbe7c	458

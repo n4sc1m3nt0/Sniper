@@ -27,6 +27,8 @@ Depois de o Mac acordar, mantém o processo ativo até o agendador terminar:
 caffeinate -i /caminho/absoluto/para/node /caminho/absoluto/para/inforestudante-bot/src/agendar.js
 ```
 
+O agendador confirma a corrente, a rede, pelo menos 250 MB livres e que o macOS tem uma asserção de sono do `caffeinate` em nome deste processo (ou de um dos seus pais, como o `npm`). Atenção: o `caffeinate -i comando` não fica como pai do comando; fica ao lado, como processo à parte que segura a asserção. Para ver à mão: `pmset -g assertions | grep -i caffeinate` deve mostrar `PreventUserIdleSystemSleep` com «asserting on behalf of» o `node`. Repete essas verificações em cada semáforo de T-60/T-10/T-2. Se a rede do servidor cair, o host falhar ou o relógio saltar mais de 5 segundos enquanto espera, interrompe com NO-GO. A suspensão pode acordar o Mac e provocar um salto; nesse caso a execução termina e o watchdog só a relança como novo processo, que volta a validar todos os controlos.
+
 Para encontrar os caminhos absolutos:
 
 ```bash
@@ -38,32 +40,10 @@ Em portáteis, fechar a tampa pode suspender o computador. Confirma que a hora a
 
 ## Arrancar com `launchd`
 
-Usa um LaunchAgent da sessão do utilizador, não um daemon de sistema, para que o processo tenha acesso ao Keychain/sessão gráfica se o browser precisar de autenticação. Substitui os caminhos e o identificador abaixo pelos do teu Mac:
+Usa o modelo [`pt.inforestudante.bot.agendar.plist`](pt.inforestudante.bot.agendar.plist), um LaunchAgent da sessão do utilizador, não um daemon de sistema, para que o processo tenha acesso ao Keychain/sessão gráfica se o browser precisar de autenticação. Substitui os caminhos `/CAMINHO/ABSOLUTO` pelos do teu Mac e copia-o para `~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist`. O watchdog reinicia apenas se o processo terminar com erro e espera 10 segundos entre tentativas; uma saída normal ou NO-GO não cria um ciclo de reinícios.
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key>
-  <string>pt.inforestudante.bot.agendar</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>/usr/bin/caffeinate</string>
-    <string>-i</string>
-    <string>/CAMINHO/ABSOLUTO/node</string>
-    <string>/CAMINHO/ABSOLUTO/inforestudante-bot/src/agendar.js</string>
-  </array>
-  <key>WorkingDirectory</key>
-  <string>/CAMINHO/ABSOLUTO/inforestudante-bot</string>
-  <key>RunAtLoad</key>
-  <true/>
-  <key>StandardOutPath</key>
-  <string>/CAMINHO/ABSOLUTO/inforestudante-bot/launchd.stdout.log</string>
-  <key>StandardErrorPath</key>
-  <string>/CAMINHO/ABSOLUTO/inforestudante-bot/launchd.stderr.log</string>
-</dict>
-</plist>
+```text
+cp docs/pt.inforestudante.bot.agendar.plist ~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist
 ```
 
 Guarda-o, por exemplo, como `~/Library/LaunchAgents/pt.inforestudante.bot.agendar.plist`, valida-o e carrega-o:

@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=71 file=INFORESTUDANTE_BOT_PROJECT_STATUS-71.md app_sha256_12=2da837694723 changelog_sha256_12=8b3c77e77b3d (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=72 file=INFORESTUDANTE_BOT_PROJECT_STATUS-72.md app_sha256_12=6b0e85cecd02 changelog_sha256_12=5051d20c0417 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 72 — A1 do audit: o `hostGuard` verifica a asserção de sono, não o pai (v2.0.72)
+
+- **Pedido do dono (`ok` às D69, D70 e D71):** corrigir o A1 do audit da ronda 71.
+- **Defeito:** num Mac real o `caffeinate -i comando` não fica como pai do comando. O pai do `node` era `/bin/zsh`; o `caffeinate` era um processo irmão com `PreventUserIdleSystemSleep` «on behalf of» o `node` (`ps` e `pmset -g assertions` do dono). O `hostGuard` procurava um pai chamado `caffeinate`, por isso dava sempre NO-GO.
+- **`src/hostGuard.js`:** nova `temAssercaoDeSono(saida, pids)` (exportada): lê a saída do `pmset -g assertions` por blocos e aceita a asserção do `caffeinate` de tipo `PreventUserIdleSystemSleep` ou `PreventSystemSleep` em nome do pid do próprio processo ou de um dos pais. O `inspecionarHost` junta esses pids (`pidProprio`, `pidPai` e a cadeia do `ps`) e já não olha para o nome do pai; falha fechado se o `pmset` falhar. A mensagem da verificação diz agora «asserção de sono do caffeinate ativa neste processo». Saiu o `require` do `path`, que só servia para o nome do pai.
+- **`test/fixtures/macos/` (novo):** as três linhas reais que o dono viu (não é a saída completa; o README diz-o).
+- **`test/host.test.js`:** os 2 testes antigos assumiam o `caffeinate` como pai e saíram; 8 testes novos (Mac real vale; outro pid, outro tipo, outro programa e sem asserção não valem; `pmset` a falhar falha fechado; pai com asserção vale; `ps` a falhar não tira o valor da asserção do próprio processo). Vistos falhar antes: 3 que esperam `true` e o do pai chamado `caffeinate` sem asserção; os 4 que esperam `false` passavam antes e protegem-se pela mutação: 5 mutações (qualquer pid, qualquer tipo, qualquer programa, sem pais, `pmset` a falhar dá `true`), cada uma apanhada por um teste.
+- **`docs/AUTOMACAO-MACOS.md`:** a linha do processo pai corrigida e o comando para ver a asserção à mão.
+- **`ROADMAP.md`:** D69 a D71 registadas; R72 (A1) feita.
+- **Verificação:** 356 testes passam em Node 22 (350 − 2 + 8); `tsc` limpo. **Não verificado:** o formato do `pmset` noutras versões do macOS (a do dono não está registada); o comportamento debaixo do launchd. Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 71 — audit final, só leitura: relatório e dois achados altos (v2.0.71)
 
