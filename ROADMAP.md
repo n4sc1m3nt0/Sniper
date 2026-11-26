@@ -65,7 +65,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 - **C3.2** `npm run configurar`: assistente que lê a lista real e propõe UCs e turmas com os nomes exatos.
 - **C3.3** Vigia de vagas: rever o `vigia`; avisa quando abre vaga numa turma desejada, com ritmo mínimo (ver D3).
 - **C3.4** Troca segura de turma: só com vagas, com confirmação; precisa de evidência sobre o que o site faz ao substituir.
-- **C3.5** Relatório e dashboard local (ver D6): estado por UC, linha do tempo, evidências, latências; exportar o horário final em `.ics`. **Fatia 1 feita na ronda 79 (D75):** `npm run ics` exporta o horário das turmas inscritas para `.ics` a partir de feeds capturados (`src/calendario.js`, `src/ics-cli.js`); falta o dashboard HTML (D6) e o relatório por UC.
+- **C3.5** ✅ Concluído na ronda 80 (D76): relatório (`npm run relatorio`) e exportação `.ics` (`npm run ics`, ronda 79); o dashboard (D6) passa para a CLI (C3.8), que mostra o estado por UC, a linha do tempo e as latências. Texto original: Relatório e dashboard local (ver D6): estado por UC, linha do tempo, evidências, latências; exportar o horário final em `.ics`. **Fatia 1 feita na ronda 79 (D75):** `npm run ics` exporta o horário das turmas inscritas para `.ics` a partir de feeds capturados (`src/calendario.js`, `src/ics-cli.js`); falta o dashboard HTML (D6) e o relatório por UC.
 - **C3.6** Perfis de configuração por semestre e curso.
 - **C3.7** Alertas multicanal (ver D4).
 - **C3.8** Interface de terminal interativa (pedido do dono a 2026-11-24; só depois de o núcleo estar sólido e terminado, ou seja, depois dos marcos M0 e M1). Objetivo: uma experiência polida e interativa que dispense escrever à mão em ficheiros de config e em linhas de comandos compridas: assistente de configuração (escolher UCs e turmas a partir da lista real, incluindo TP + PL da mesma UC, ver C1.9; escolher a data e a hora; ligar alertas), assistente da captura e anonimização (sem escrever nomes de docentes, ver C0.6), ecrã de preparação do dia D (estado de cada UC, go/no-go de C1.5, contagem decrescente, alertas) e ecrã de acompanhamento ao vivo. Em Node, com React Ink (React para o terminal) ou, para os assistentes, uma biblioteca de perguntas mais leve (por exemplo `@clack/prompts`); decide-se ao chegar aqui, e pergunta-se antes de acrescentar a dependência. A confirmar: o Ink é só ESM e as versões recentes pedem um Node mais novo do que o `>=18` do `package.json`; este projeto é CommonJS, por isso a interface pode ser um pacote separado ou usar `import()` dinâmico. Absorve C3.2 (`configurar`) e a parte interativa de C0.6 e C3.5. Depende do princípio 7. Esforço L.
@@ -91,7 +91,7 @@ Confirmadas a 2026-11-24 (`ok` a todas as sugestões):
 - **D3** O vigia de vagas só avisa na v1 (C3.3).
 - **D4** Canal de alerta extra: email (C3.7).
 - **D5** Repositório no GitHub privado, com CI sem segredos.
-- **D6** Dashboard em HTML estático gerado pelo `relatorio` (C3.5).
+- **D6** Dashboard em HTML estático gerado pelo `relatorio` (C3.5). **Superada na ronda 80 (D76):** o ecrã de estado, linha do tempo e latências faz-se na CLI (C3.8); não há dashboard HTML.
 - **D7** Conteúdo do projeto em português; ficheiros-modelo do Chicla em inglês.
 - **D8** `APP_VERSION` segue as rondas a partir de 2.0.1 (ronda 2: 2.0.2); o `package.json` fica em 2.0.0 e só marca a raiz.
 
@@ -160,6 +160,7 @@ Decisão da ronda 66, **confirmada pelo dono a 2026-11-25** (`ok`):
 - **D73** O que o `ensaio` faz quando a 1.ª opção de uma UC já é a turma inscrita (A4): só dizer «já inscrito» em vez de «FALHOU»; não ensaia a opção seguinte (mudaria o que o ensaio faz no site real). Aceite na ronda 76 (`ok`); feita na ronda 76.
 - **D74** Pôr também `*.zip` no `chicla.policy.json` (fim do A5/D71): não, por agora; aceite na ronda 78 (`ok`); razão: o `.gitignore` já cobre o git, a regra do projeto só muda com `ok` do dono e o teste novo garante que não há zips dentro do projeto.
 - **D75** A R79 faz só a exportação `.ics` (C3.5, fatia 1), um comando novo e sem dependências novas; o dashboard HTML e os alertas ficam para rondas à parte. Aceite na ronda 79 (`ok`); feita na ronda 79.
+- **D76** Dar a D6 por superada pela CLI (C3.8) e fechar o C3.5 com o relatório e o `.ics` já feitos; a CLI lê esses dados em vez de os refazer. Aceite na ronda 80 (`ok`, por sugestão do dono); só documentação.
 
 Decisão da ronda 65, **confirmada pelo dono a 2026-11-25** (`ok`):
 

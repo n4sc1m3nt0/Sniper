@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=79 file=INFORESTUDANTE_BOT_PROJECT_STATUS-79.md app_sha256_12=7189e0d65702 changelog_sha256_12=7be4a809aeb9 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=80 file=INFORESTUDANTE_BOT_PROJECT_STATUS-80.md app_sha256_12=58e0c87d05ac changelog_sha256_12=c92253efa9e8 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 80 — D76: o dashboard HTML (D6) passa para a CLI; C3.5 fechado (v2.0.80)
+
+- **Pedido do dono:** perguntou se o dashboard HTML fazia sentido havendo uma CLI; concordei que não e ele disse `ok` à D76.
+- **Só documentação:** `ROADMAP.md` (D6 superada pelo C3.8, C3.5 concluído com o relatório e o `.ics`, D76), estado e esta entrada. Nenhum código nem teste mudou.
+- **Verificação:** 413 testes passam em Node 22; `tsc` limpo. Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 79 — C3.5, fatia 1: `npm run ics` exporta o horário inscrito para `.ics` (v2.0.79)
 
