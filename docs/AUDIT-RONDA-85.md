@@ -33,6 +33,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - **Efeito:** uma UC com o mesmo nome nos dois semestres traz para o 2.º semestre o estado do 1.º (por exemplo «gravada» ou «incerta»), e o bot pode saltá-la ou parar à espera de reconciliação. Dois perfis a correr ao mesmo tempo também se bloqueiam.
 - **Sugestão:** por omissão, o estado e o lock seguem o perfil (por exemplo `configs/<perfil>.estado.json`, dentro da pasta já protegida pela policy). No mínimo, documentar `ESTADO_PATH` e `AGENDADOR_LOCK_PATH` no `.env.example` e no README.
 - **Já anotado** na ronda 84; fica aqui com a evidência.
+- **Atualização (ronda 87, D79):** feito só em parte, e a sugestão estava errada num ponto. O **estado** segue o perfil (`configs/<perfil>.estado.json`; `ESTADO_PATH` manda). O **bloqueio fica comum** de propósito: a conta do InforEstudante é a mesma em todos os perfis e a regra 5 (uma sessão, uma aba) exige que dois perfis não corram ao mesmo tempo; um bloqueio por perfil deixava-os correr em paralelo. O `auth.json` também fica comum (mesma conta). `ESTADO_PATH` e `AGENDADOR_LOCK_PATH` ficam no `.env.example` (comentados) e no README. Por ver: uma corrida real com um perfil.
 
 ### B3 — média — ficheiros pessoais gerados na raiz podiam entrar numa entrega
 

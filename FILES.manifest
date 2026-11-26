@@ -1,17 +1,17 @@
 # chicla-manifest v2
-.env.example	3005984e	879
+.env.example	2e137c13	1203
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	d5ecdb54	33731
+CHANGELOG.md	e1950d81	35160
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	ba43f79a	32180
-INFORESTUDANTE_BOT_PROJECT_STATUS-86.md	34a404fb	65299
-README.md	b8153905	20848
-ROADMAP.md	338a8f60	32663
+FILES.baseline.json	ffe103d4	32180
+INFORESTUDANTE_BOT_PROJECT_STATUS-87.md	de4d7adb	65723
+README.md	e9e2799e	21008
+ROADMAP.md	5c112861	32700
 chicla.policy.json	c7b90bb1	259
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
-docs/AUDIT-RONDA-85.md	31834d73	6548
+docs/AUDIT-RONDA-85.md	63b4b74f	7140
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	8fd27967	30160
@@ -78,7 +78,7 @@ src/agendar.js	ff6a862f	13017
 src/anonimizar.js	b7a55366	15935
 src/calendario.js	81162484	5257
 src/capturar.js	faa8ab97	8423
-src/config.js	2c02d278	10944
+src/config.js	6e52fe1d	11389
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
 src/deriva.js	b69513f4	4462
@@ -89,7 +89,7 @@ src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
-src/estado.js	65b2b618	3088
+src/estado.js	aa9a483b	3430
 src/estadoHttp.js	527dde00	1936
 src/evidencia.js	42adf1ae	4322
 src/exportarPagina.js	5ff74e01	3408
@@ -189,6 +189,7 @@ test/outro-aluno.test.js	303a7d59	2378
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
 test/perfil-config.test.js	c111181b	3639
+test/perfil-estado.test.js	bf97d435	4192
 test/perfis.test.js	2add9d95	22359
 test/posmortem.test.js	5fe68175	3744
 test/preflight-email.test.js	66a75780	5285
@@ -208,4 +209,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	f33438c9	458
+version.mjs	2f5c31ee	458

@@ -1,10 +1,19 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { faseDe, transitar, aposReinicio } = require('./maquinaEstados');
+const { caminhoDoPerfil } = require('./config');
 
 const VERSAO = 1;
 
-function caminhoEstado(caminho = process.env.ESTADO_PATH || path.join(process.cwd(), 'estado.json')) {
+/**
+ * B2: `ESTADO_PATH` manda; com um perfil ativo é `configs/<perfil>.estado.json`; senão `estado.json`.
+ * @param {Record<string, string | undefined>} [env]
+ */
+function caminhoEstadoPadrao(env = process.env) {
+    return path.resolve(env.ESTADO_PATH || caminhoDoPerfil('estado.json', env) || 'estado.json');
+}
+
+function caminhoEstado(caminho = caminhoEstadoPadrao()) {
     return path.resolve(caminho);
 }
 
@@ -65,4 +74,4 @@ function registarFase(estado, nomeUc, para, dados = {}, opcoes = {}) {
     return guardarResultado(estado, novo, opcoes.caminho);
 }
 
-module.exports = { caminhoEstado, carregarEstado, guardarResultado, registarFase, resultadoConcluido };
+module.exports = { caminhoEstado, caminhoEstadoPadrao, carregarEstado, guardarResultado, registarFase, resultadoConcluido };

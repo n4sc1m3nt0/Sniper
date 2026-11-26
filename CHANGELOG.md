@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=86 file=INFORESTUDANTE_BOT_PROJECT_STATUS-86.md app_sha256_12=d9d096e9f454 changelog_sha256_12=9aa966b6a419 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=87 file=INFORESTUDANTE_BOT_PROJECT_STATUS-87.md app_sha256_12=4063322d3cf5 changelog_sha256_12=23367b1bb27a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 87 — B2: o estado segue o perfil; o bloqueio fica comum (v2.0.87)
+
+- **Pedido do dono (`ok`):** a R87 da D79.
+- **`src/config.js`:** `caminhoDoPerfil(sufixo)` devolve `./configs/<perfil>.<sufixo>` (ou `null` sem perfil), com a mesma validação do nome; `caminhoConfig` passa a usá-lo.
+- **`src/estado.js`:** `caminhoEstadoPadrao()`: `ESTADO_PATH` manda; com perfil é `configs/<perfil>.estado.json`; senão `estado.json`. Uma UC com o mesmo nome nos dois semestres já não herda o estado do outro.
+- **Correção ao audit:** o relatório sugeria também um bloqueio por perfil; ao escrever o teste vi que seria um erro. A conta é a mesma e a regra 5 pede uma sessão de cada vez, por isso o `agendador.lock` e o `auth.json` ficam comuns, e um teste guarda isso. `docs/AUDIT-RONDA-85.md` leva a correção.
+- **Testes (`test/perfil-estado.test.js`, 5):** caminho sem e com perfil, `ESTADO_PATH` ganha, nome inválido, estado isolado entre perfis (pasta temporária) e o bloqueio comum. Vistos a falhar primeiro (4 de 5; o do bloqueio comum já passava e guarda o que não pode mudar). Estraguei de propósito o estado e o bloqueio e os testes ficaram vermelhos.
+- **Docs:** `README.md`, `.env.example` (`ESTADO_PATH` e `AGENDADOR_LOCK_PATH`, comentados), `ROADMAP.md`, audit.
+- **Verificação:** 451 testes passam; `tsc` limpo. Não corri comandos reais com um perfil nem o site real; não li ficheiros secretos.
 
 ## Round 86 — B1: o email já não falha em silêncio (v2.0.86)
 

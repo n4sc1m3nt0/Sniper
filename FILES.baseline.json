@@ -1,12 +1,12 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T23:14:46.248Z",
- "seal": "829aff06086c8491df44c50fd55f5db8fdf9479e11088c20ee2bcd1e714b0454",
+ "created": "2026-11-26T23:20:05.526Z",
+ "seal": "03f27a24eaeb227a4f4a7738bb9a6ab856dac0d0eec5c071278b93108dac38c7",
  "files": [
   {
    "path": ".env.example",
-   "size": 879,
-   "sha256": "bd1395b5763fa9df45068eff76117aba1f3dbb27cfb8c34d735af35449570f69"
+   "size": 1203,
+   "sha256": "973c0d006fc7c50823d6599575a51877d659bf71a9e5ab5d9fd49ec637b63bd3"
   },
   {
    "path": ".gitignore",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 33731,
-   "sha256": "683b02daba04df9681dcc32750aac2ba273657e0069ed58274336c2ee8124908"
+   "size": 35160,
+   "sha256": "d00e36ae7b25eede5ef05cbce04a6a285b6a974725b63572d2a50eab3b8e9836"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 9779,
-   "sha256": "41d774c3dd4bc3cccadcb3b14dc974b4292d4e71b6ab3c818701bb2473a22e3e"
+   "size": 9821,
+   "sha256": "667b6e9ce40186e210a66206ff0f97972f86aa2cebc1c8306f0cc132070b7aa4"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-86.md",
-   "size": 65299,
-   "sha256": "6862b191e644f6360584c28f44612f575ba493f99875d4fe4254ce40b12159ff"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-87.md",
+   "size": 65723,
+   "sha256": "d0d070c05be7f52f7dc5995fa2a6208514737669f87363e18155cf5dc90a467f"
   },
   {
    "path": "README.md",
-   "size": 20848,
-   "sha256": "54546a3b3c73016c5f0e907644f6ab2089a9dae3fa0885972b36bb292a6fe8cf"
+   "size": 21008,
+   "sha256": "a0e00c394f87fad246697641861adef2f8f66b588220a79eeae7f9037d807d1a"
   },
   {
    "path": "ROADMAP.md",
-   "size": 32663,
-   "sha256": "6410f48091a09df8d60da994544f41fe848154eb0404b02800c379a84405ab7b"
+   "size": 32700,
+   "sha256": "8323aea133683440f1ea467bb2feb2b22bad10901278d2afed6f8aa85e9c2af7"
   },
   {
    "path": "chicla.policy.json",
@@ -65,8 +65,8 @@
   },
   {
    "path": "docs/AUDIT-RONDA-85.md",
-   "size": 6548,
-   "sha256": "3e2ad27bce0438c67b7a3dce4a43086921f3fd44fd2cd3e2fefad287d909c592"
+   "size": 7140,
+   "sha256": "bf387ad67ec572972cde51315284370ff883efa18a5eb8ed5475112851e856f4"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -400,8 +400,8 @@
   },
   {
    "path": "src/config.js",
-   "size": 10944,
-   "sha256": "4e8160fd71375b4824a54d5614b333b29cedaedac4e59face32a925d0fdb7b5e"
+   "size": 11389,
+   "sha256": "fb68b8cfdcc80b4db498e8e8c945c4c16f631591d3aa67b7e79718aead29c711"
   },
   {
    "path": "src/configurar-cli.js",
@@ -455,8 +455,8 @@
   },
   {
    "path": "src/estado.js",
-   "size": 3088,
-   "sha256": "67685440d0c893961672cb02221ff2f09e97998cb2fc92233c1fe5945bec93d9"
+   "size": 3430,
+   "sha256": "100d8388e59c45b75312bc1043ff2601720070082d13b1bc6a68dcf121da37a1"
   },
   {
    "path": "src/estadoHttp.js",
@@ -954,6 +954,11 @@
    "sha256": "850ed8de2ff9d4475e37d9e970b0fd218174acdefca158da37cd06019d06f4ef"
   },
   {
+   "path": "test/perfil-estado.test.js",
+   "size": 4192,
+   "sha256": "6b19036fd19bbd0a85b3c12963b5395d2ce9693e29b6c2852337024468aab638"
+  },
+  {
    "path": "test/perfis.test.js",
    "size": 22359,
    "sha256": "3e24cf02b8b65311e639d27396ca3041252d6fa562b3806f287c384724234853"
@@ -1051,7 +1056,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "b620fd7d367add3b2f78c355414b3ec285aa9488c531be9ef5847eec10e92e72"
+   "sha256": "550123f6af261756ae107a01ff6ebee599fe70fc6985f5acf24627db06220266"
   }
  ]
 }

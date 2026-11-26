@@ -166,12 +166,23 @@ function validarConfig(config) {
  * @param {Record<string, string | undefined>} [env]
  */
 function caminhoConfig(env = process.env) {
+    return caminhoDoPerfil('json', env) ?? './config.json';
+}
+
+/**
+ * B2: ficheiro do perfil ativo na pasta `configs/` (`configs/<perfil>.<sufixo>`), ou `null` sem perfil.
+ * Valida o nome do perfil: só letras, números, `-` e `_`.
+ * @param {string} sufixo por exemplo `json` ou `estado.json`
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string | null}
+ */
+function caminhoDoPerfil(sufixo, env = process.env) {
     const perfil = (env.INFORESTUDANTE_PERFIL ?? '').trim();
-    if (!perfil) return './config.json';
+    if (!perfil) return null;
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(perfil)) {
         throw new Error(`INFORESTUDANTE_PERFIL inválido (${JSON.stringify(perfil)}): usa só letras, números, "-" e "_", por exemplo 2s-lei.`);
     }
-    return `./configs/${perfil}.json`;
+    return `./configs/${perfil}.${sufixo}`;
 }
 
 function lerConfig(caminho = caminhoConfig()) {
@@ -184,4 +195,4 @@ function lerConfig(caminho = caminhoConfig()) {
     return validarConfig(config);
 }
 
-module.exports = { validarConfig, lerConfig, perfisDaUC, caminhoConfig };
+module.exports = { validarConfig, lerConfig, perfisDaUC, caminhoConfig, caminhoDoPerfil };
