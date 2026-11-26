@@ -75,7 +75,7 @@ Pelo menos uma semana antes da abertura do 2.º semestre (a data aparece na list
 
 O dono pediu para terminar o que falta com urgência, fazer um audit final para apanhar pontas soltas e só depois começar o bot inteligente, a CLI e a distribuição ao público. As inscrições do 2.º semestre ainda não têm data de início (2026-11-25), por isso há tempo.
 
-- **Fase 0, fechar o núcleo.** Rondas do Claude: R64 nota (3) (feita), R65 `ensaioCaos` pendurado e D59 (feita), R66 nota (6) com uma lista real, R67 resto do C0.6 (anonimizador numa captura real e `listaDocentesAula`). Passos do dono, em paralelo: D46, D48, D50, D54, correr `npm run check`, `ensaio`, `ensaio-caos` e o LaunchAgent no Mac, medir a abertura de uma página com o limite de 2 pedidos/s, G-3 e G-6.
+- **Fase 0, fechar o núcleo.** Rondas do Claude: R64 nota (3) (feita), R65 `ensaioCaos` pendurado e D59 (feita), R66 D60, o clique de 20 s depois de um 503 e o orçamento do `ensaio-caos` (feita), R67 nota (6) com uma lista real, R68 resto do C0.6 (anonimizador numa captura real e `listaDocentesAula`). Passos do dono, em paralelo: D46, D48, D50, D54, correr `npm run check`, `ensaio`, `ensaio-caos` e o LaunchAgent no Mac, medir a abertura de uma página com o limite de 2 pedidos/s, G-3 e G-6.
 - **Fase 1, audit final** (D56): ronda só de leitura, sem código, com relatório de achados agrupados para uma única ronda de correção. Cobre as notas «notado fora da tarefa», o que nunca foi corrido, docs contra código, segredos no histórico do git, `npm audit` e os caminhos que gravam.
 - **Fase 2, bot inteligente:** C3.2, C3.4, C3.5, C3.6, C3.7 (C3.3 já está fechado).
 - **Fase 3, CLI interativa (C3.8):** absorve o C3.2 e as partes interativas do C0.6 e do C3.5; a escolha da biblioteca (Ink é só ESM, o projeto é CommonJS) é uma pergunta à parte.
@@ -141,6 +141,10 @@ Decisões da ronda 50, **confirmadas pelo dono a 2026-11-25** (`ok` às três su
 - **D37** Ordem do trabalho: C0.6, depois C0.3, e só então M2 (interface e «mais inteligente»). Razão: o C0.6 é pedido do dono e base do assistente de captura; o roadmap põe o C3.8 depois de M0 e M1.
 - **D38** Primeiro passo da interface, sem dependência nova: auditar se o núcleo cumpre o princípio 7 (não escreve no terminal nem lê argumentos). A escolha entre Ink e uma biblioteca mais leve fica para o início do C3.8, com pergunta à parte (o Ink é só ESM e o projeto é CommonJS).
 - **D39** «Mais inteligente» começa pelo C3.2 (`configurar`), porque alimenta a interface; o vigia de vagas (C3.3) vem depois.
+
+Decisão da ronda 66, **confirmada pelo dono a 2026-11-25** (`ok`):
+
+- **D60** Se o `npm run ensaio-caos` falhasse também no Mac, investigava-se o clique que esperava 20 s depois de um 503 antes de mexer no orçamento do ensaio. Falhou igual; o clique foi corrigido (falha logo com 5xx ao reconstruir o caminho) e o orçamento do ensaio subiu de 30 s para 90 s. Razão: 30 s davam para cerca de 5 rondas e uma UC precisa de 3 a 4 com 30% de 503.
 
 Decisão da ronda 65, **confirmada pelo dono a 2026-11-25** (`ok`):
 

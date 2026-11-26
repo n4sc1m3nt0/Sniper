@@ -63,7 +63,7 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {})
         fs.symlinkSync(path.join(raiz, 'src'), path.join(pasta, 'src'), 'dir');
         await esperarMock(url, mock);
         const config = {
-            timeoutEsperaMinutos: 0.5,
+            timeoutEsperaMinutos: 1.5, // ronda 66: 30 s davam para ~5 rondas; com 30% de 503 uma UC precisa de ~3 a 4 rondas em média
             unidadesCurriculares: [
                 { nome: 'Análise Matemática I', opcoes: ['TP1', 'TP2'] },
                 { nome: 'Estruturas Discretas', opcoes: ['TP1', 'TP3'] },
@@ -77,7 +77,7 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {})
             ...process.env,
             MOCK_BASE_URL: url,
             INFORESTUDANTE_USER: 'ensaio', INFORESTUDANTE_PASS: 'ensaio',
-            HEADLESS: 'true', DRY_RUN: 'true', TIMEOUT_ESPERA_MS: '30000'
+            HEADLESS: 'true', DRY_RUN: 'true', TIMEOUT_ESPERA_MS: '90000'
         }, pasta);
         if (resultado.codigo !== 0) throw new Error(`Bot terminou com código ${resultado.codigo ?? resultado.sinal}.`);
         if (!logMock.includes('Caos injetado')) throw new Error('A seed do ensaio não injetou nenhuma falha 503.');

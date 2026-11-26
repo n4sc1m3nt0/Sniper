@@ -5,6 +5,7 @@
 // Parametrizável só para testes locais contra o mock (ver mock/servidor.js);
 // em produção fica sempre o domínio real, porque a variável nunca é definida.
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+const { observarEstadoHttp, exigirServidorDisponivel } = require('./estadoHttp');
 
 async function loginAutomatico(page, utilizador, password) {
     await page.goto(`${BASE_URL}/nonio/security/login.do`, {
@@ -29,9 +30,15 @@ async function loginAutomatico(page, utilizador, password) {
  *   3. lista de UCs, cada uma com um link "Inscrições" (várias ocorrências)
  */
 async function irParaListaDeInscricoes(page) {
+    observarEstadoHttp(page);
+    // D60 (ronda 66): se o servidor respondeu 5xx, a página é a de erro e o link não existe; clicar nele
+    // esperava os 20 s inteiros do timeout. Falha logo (a ronda seguinte tenta outra vez).
+    exigirServidorDisponivel(page, 'na página inicial, antes de «Inscrições em Turmas»');
     // exact:true evita colisão com um link de "breadcrumb" que também
     // contém este texto (ex: "❯ Inscrições em Turmas") depois da 1ª visita.
     await page.getByRole('link', { name: 'Inscrições em Turmas', exact: true }).click();
+    await page.waitForLoadState('domcontentloaded');
+    exigirServidorDisponivel(page, 'depois de «Inscrições em Turmas», antes de «Selecionar»');
     await page.getByRole('link', { name: 'Selecionar', exact: true }).click();
     await page.waitForLoadState('domcontentloaded');
     await selecionarPeriodoTodos(page);

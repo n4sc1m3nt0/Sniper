@@ -9,21 +9,7 @@ const path = require('path');
 const { irParaListaDeInscricoes } = require('./login');
 const { classificarErro } = require('./erros');
 const { calcularBackoff } = require('./resiliencia');
-
-const ESTADO_HTTP_POR_PAGINA = new WeakMap();
-const PAGINAS_COM_OBSERVADOR_HTTP = new WeakSet();
-
-function observarEstadoHttp(page) {
-    if (!page || typeof page.on !== 'function' || PAGINAS_COM_OBSERVADOR_HTTP.has(page)) return;
-    PAGINAS_COM_OBSERVADOR_HTTP.add(page);
-    page.on('response', response => {
-        try {
-            const pedido = response.request();
-            if (pedido.isNavigationRequest && !pedido.isNavigationRequest()) return;
-            ESTADO_HTTP_POR_PAGINA.set(page, response.status());
-        } catch (_) { /* alguns doubles de teste não expõem request() */ }
-    });
-}
+const { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina } = require('./estadoHttp');
 
 const PASTA_SCREENSHOTS = 'screenshots';
 
@@ -119,7 +105,7 @@ async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff =
             const timeoutPagina = Math.max(100, Math.min(20000, Number(page.__inforestudanteTimeoutMs) || 20000));
             const resposta = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutPagina });
             if (resposta && typeof resposta.status === 'function') {
-                ESTADO_HTTP_POR_PAGINA.set(page, resposta.status());
+                registarEstadoHttp(page, resposta.status());
             }
             return;
         } catch (err) {
@@ -148,7 +134,7 @@ async function classificarEstadoPagina(page) {
     let texto = '';
     try { texto = await page.locator('body').innerText(); } catch (_) { /* página pode estar a navegar */ }
     const textoNormalizado = texto.replace(/\s+/g, ' ').trim();
-    const statusHttp = ESTADO_HTTP_POR_PAGINA.get(page);
+    const statusHttp = estadoHttpDaPagina(page) || 0;
 
     if ((statusHttp >= 500 && statusHttp <= 599) || /\b503\b|service(?: temporarily)? unavailable|serviço temporariamente indisponível|serviço indisponível|manutenção programada|em manutenção/i.test(textoNormalizado)) {
         return 'servico_indisponivel';
@@ -176,7 +162,7 @@ async function classificarEstadoPagina(page) {
 
 /** Recolhe mensagens explícitas do servidor e associa-as ao último HTTP da página. */
 async function capturarErroDaPagina(page) {
-    const status = ESTADO_HTTP_POR_PAGINA.get(page) || null;
+    const status = estadoHttpDaPagina(page) || null;
     /** @type {string[]} */
     let mensagens = [];
     try {
