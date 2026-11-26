@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T23:05:26.204Z",
- "seal": "d9853c43a1626f63c2c852b8ea2594b3efa9e6a5a97f7eb30c6aa63416537ce3",
+ "created": "2026-11-26T23:07:56.680Z",
+ "seal": "1b76639e834a83bf267fcbc455ec2dd8c705ad1b2fabe3ec5538c2949d5544d1",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31515,
-   "sha256": "54e5dcd0878e209f5a7eb3b05ab7d6f44336be12f455577aab036ab5c7a2b6b8"
+   "size": 32627,
+   "sha256": "929c77a7f0c6357bb7cbb28d8f3576bc2463d5fede873cae023adaaead19b6d3"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 9742,
-   "sha256": "5fef83ab93fc8f8281d86aaff0c7f02b4a3303bb252b0be9e122ed96f826e320"
+   "size": 9779,
+   "sha256": "e566e08484450fba7ffc05ed70daaa24a3267e9d11169898e57dba33581ca54d"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-84.md",
-   "size": 64575,
-   "sha256": "7cef298dcd21a75b256f72818c248e4692f3162c6cbfb4077fda76cab21ee9d5"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-85.md",
+   "size": 64949,
+   "sha256": "c30ac97a5a15220b0b08c7f38b85187d4a5bac6d40f9080b1e2caca005b59842"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 32166,
-   "sha256": "9947226812b2f64e3c1035f2712247705fecbad4b37d8771e47df40d954158ad"
+   "size": 32652,
+   "sha256": "5358b3cafb55bbbb0ddf770ce572fb3b90a60afac12de953b9de3eed4a965d8c"
   },
   {
    "path": "chicla.policy.json",
@@ -62,6 +62,11 @@
    "path": "docs/AUDIT-RONDA-71.md",
    "size": 9411,
    "sha256": "b8e83743456c0b1f8f08f26416b94fee7eafadf99cc78b766163b3fe63d3bc1b"
+  },
+  {
+   "path": "docs/AUDIT-RONDA-85.md",
+   "size": 6342,
+   "sha256": "4ed3c15d0f4bdf639dc72749c245281e0e3d8c58cfdd3ea5603aaf40e0e9defe"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -1046,7 +1051,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "d6c729012ff5f6f2c49ba32c7bd148d71d2a0caa6ca160cd92edc8c2f2dd26d5"
+   "sha256": "f7e3143c072efb721b1a0775366cfced574a06281d003b91b90e6b6bca6ce0eb"
   }
  ]
 }

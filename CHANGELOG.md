@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=84 file=INFORESTUDANTE_BOT_PROJECT_STATUS-84.md app_sha256_12=a6860ed6df25 changelog_sha256_12=29ea91523afd (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=85 file=INFORESTUDANTE_BOT_PROJECT_STATUS-85.md app_sha256_12=202a35a2e15c changelog_sha256_12=1b30856af6b6 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 85 — audit de seguimento (só leitura) e D78 aceite (v2.0.85)
+
+- **Pedido do dono (`ok`):** aceitou a D78 e o audit como tarefa seguinte. Nenhum código nem teste mudou.
+- **`docs/AUDIT-RONDA-85.md` (novo):** cobre as rondas 72 a 84. 5 achados, nenhum alto: B1 (média) o email falha em silêncio sem a chave; B2 (média) perfis partilham `estado.json` e lock; B3 (média) `horario.ics`, `relatorio-*.md` e `otimizacao-*.json` na raiz podem entrar numa entrega; B4 (baixa) o README não diz que os alertas passam pelo ntfy e pelo Resend; B5 (baixa) documentação por acertar (runbook, scripts, variáveis).
+- **Bem:** um só sítio grava (`clicarConfirmar`); `npm audit` 0 vulnerabilidades; nenhum segredo na árvore; o nome do perfil não deixa sair da pasta.
+- **ROADMAP:** D78 aceite; D79 (ordem das correções R86 a R89) por confirmar.
+- **Verificação:** não corri testes nem `tsc` (não há código novo); os números da ronda 84 mantêm-se (441 testes). Não verifiquei o histórico do git, nenhuma entrega real de email, nenhum perfil em uso, nem o site real; não li ficheiros secretos.
 
 ## Round 84 — C3.6: perfis de configuração por semestre e curso (v2.0.84)
 
