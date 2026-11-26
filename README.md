@@ -80,6 +80,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run listar` | Modo de reconhecimento: lista as turmas, não inscreve em nada. |
 | `npm run configurar` | Lê a lista e cada UC (só leitura, uma de cada vez, com pausa) e escreve `config.proposto.json` com os nomes exatos e as turmas oferecidas; os `PREENCHER` são contigo e o `config.json` nunca é tocado. |
 | `npm run capturar` | **Só leitura.** Guarda, para cada UC da lista (não precisa do `config.json`), o HTML, um screenshot e o feed de horários em `capturas/AAAA-MM-DD_HHMMSS/`. Serve para fazer as fixtures reais enquanto as páginas ainda têm a coluna «Inscrever» aberta. A pasta tem dados pessoais: não a envies nem a faças commit. Opções: `--uc "Nome"` (repetível), `--semanas N`, `--pausa MS`. |
+| `npm run ics` | **Só leitura, offline.** Exporta o horário das turmas em que já estás inscrito para `horario.ics` (Calendário, Google Calendar, Outlook), a partir de feeds já capturados: sem argumentos usa a captura mais recente de `capturas/`; ou `npm run ics -- <ficheiro-feed.json ou pasta> --saida meu.ics`. Leva UC, turma, sala e hora (sem docentes); o `.ics` está no `.gitignore`. |
 | `npm run anonimizar -- <pasta de capturas> [--nome "..."] [--numero N] [--docente "..."]...` | Faz, a partir de uma pasta de `capturas/`, cópias do HTML e dos feeds sem dados pessoais em `test/fixtures/real/` (nome e número do aluno, docentes como «Docente N», imagens e `args=`). Falha fechado: se ficar algo pessoal, não escreve nada e diz o ficheiro e a linha. Não copia PNG. O nome e o número do aluno lêem-se do cabeçalho das páginas («Nome - número»); `--nome` e `--numero` só são precisos se o cabeçalho faltar, e se não baterem com ele recusa; páginas de alunos diferentes na mesma pasta também recusam; nenhum dos dois valores se imprime. Os docentes descobrem-se sozinhos (coluna «Docente(s)», «Docente Responsável» e tooltips do HTML; «Docente(s):» do feed; separados por `<br>` ou « e »); um `--docente` dado à mão junta-se aos descobertos e serve para o que a descoberta não vê. O resultado diz quantos docentes anonimizou. Se ficar um docente por anonimizar, a recusa diz qual (o do aluno nunca se diz). Revê sempre o resultado antes de fazer commit. |
 | `npm run exportar` | Guarda HTML/JSON/screenshot de uma UC em `debug/` (para diagnosticar problemas). |
 | `npm run login-manual` | Abre o browser para fazeres login à mão e guardares a sessão. |
@@ -205,6 +206,8 @@ Recebes um aviso quando o bot arranca e outro com o resultado final.
 │   ├── preflight.js            # verificações prévias opcionais de login e ntfy
 │   ├── otimizar.js             # sugestão de opções sem conflito
 │   ├── estado.js / maquinaEstados.js # estado.json e a máquina de estados por UC (fases, transições)
+│   ├── calendario.js            # feed → .ics (puro)
+│   ├── ics-cli.js               # `npm run ics`: lê feeds capturados e escreve o .ics
 │   ├── estado-cli.js            # consulta do estado persistido
 │   ├── relatorio.js             # resumo pós-execução e telemetria
 │   ├── diagnostico.js           # pacote de suporte com texto mascarado

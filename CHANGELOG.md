@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=78 file=INFORESTUDANTE_BOT_PROJECT_STATUS-78.md app_sha256_12=5dd86cf89d34 changelog_sha256_12=15570aa31aa5 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=79 file=INFORESTUDANTE_BOT_PROJECT_STATUS-79.md app_sha256_12=7189e0d65702 changelog_sha256_12=7be4a809aeb9 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 79 — C3.5, fatia 1: `npm run ics` exporta o horário inscrito para `.ics` (v2.0.79)
+
+- **Pedido do dono (`ok` à D75):** primeira ronda da Fase 2; só a exportação `.ics`, sem dependências novas.
+- **`src/calendario.js` (novo, puro):** `eventosInscritosDoFeed` (só `classeHorario2`, sem repetidos entre UCs, datas válidas e fim depois do início; UC, turma e sala; sem docentes) e `gerarIcs` (RFC 5545: CRLF, linhas dobradas aos 75 octetos sem partir UTF-8, escape de `\ ; ,` e quebras, `VTIMEZONE` de Lisboa com as regras da hora de verão, UID estável, ordenado por início; recusa um calendário vazio).
+- **`src/ics-cli.js` (novo) e `package.json`:** `npm run ics -- [ficheiros ou pastas] [--saida x.ics]`; sem argumentos usa a captura mais recente de `capturas/`; só lê feeds já capturados (não abre o site, não lê `estado.json` nem `config.json`); recusa saídas que não acabem em `.ics`; um JSON inválido ou feeds sem aulas inscritas pára sem escrever nada. Saída 0/1/2.
+- **`.gitignore`:** `*.ics` (o horário é pessoal).
+- **`test/calendario.test.js` (12) e `test/ics-cli.test.js` (11), mais `ics-cli` em `test/scripts-sem-efeitos.test.js`:** vistos falhar antes (módulos inexistentes). Mutações: 8 no `calendario.js` e 6 no comando; três escapavam (aula com fim antes do início, um JSON mau ao lado de um bom, e a captura «mais recente») e ganharam teste.
+- **Verificação independente:** `icalendar` (Python) lê as 50 aulas das fixtures, com UIDs únicos; a última aula (maio de 2027) sai com +01:00.
+- **`README.md`, `ROADMAP.md`:** comando documentado; C3.5 fatia 1 e D75 registadas.
+- **Verificação:** 413 testes passam em Node 22 (390 + 23); `tsc` limpo. **Não verificado:** abrir o `.ics` no Calendário do macOS, Google Calendar e Outlook, e uma captura real (só as fixtures anónimas). Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 78 — D74 registada: o `chicla.policy.json` não muda (v2.0.78)
 

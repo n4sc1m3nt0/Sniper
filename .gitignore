@@ -17,6 +17,7 @@ pedidos-*.json
 relatorio-*.md
 otimizacao-*.json
 *.zip
+*.ics
 .DS_Store
 .idea/
 /outputs/
