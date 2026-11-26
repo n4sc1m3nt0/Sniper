@@ -1,4 +1,4 @@
 // The app version of this project. Edit APP_VERSION every round, as the project's rules say.
 // Line 3 below is the app leg of the status/changelog fingerprint; `chicla bump-round` rewrites it. Do not edit it by hand.
-// STATUS_FILE_FINGERPRINT: seq=83 file=INFORESTUDANTE_BOT_PROJECT_STATUS-83.md app_sha256_12=9addc7eadd5e changelog_sha256_12=c4e0f4e4de1a (bump-round.mjs: app hash CHANGED, changelog hash recomputed)
-export const APP_VERSION = "2.0.83";
+// STATUS_FILE_FINGERPRINT: seq=84 file=INFORESTUDANTE_BOT_PROJECT_STATUS-84.md app_sha256_12=a6860ed6df25 changelog_sha256_12=29ea91523afd (bump-round.mjs: app hash CHANGED, changelog hash recomputed)
+export const APP_VERSION = "2.0.84";

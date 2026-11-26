@@ -18,7 +18,7 @@ async function vigiar({ intervaloSegundos = 60, duracaoMinutos = 60, umaVez = fa
     if (!umaVez && (!Number.isFinite(duracaoMinutos) || duracaoMinutos <= 0)) {
         throw new Error('A duração do modo vigia tem de ser um número positivo de minutos.');
     }
-    const config = lerConfig('./config.json');
+    const config = lerConfig();
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de iniciar o modo vigia.');
     const intervaloMs = limitarIntervaloSegundos(intervaloSegundos) * 1000;
     const limite = Date.now() + duracaoMinutos * 60_000;

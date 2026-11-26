@@ -4,6 +4,7 @@ node_modules/
 !.env.example
 auth.json
 config.json
+configs/
 config.proposto.json
 estado.json
 agendador.lock

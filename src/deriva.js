@@ -34,7 +34,7 @@ async function assinaturaEstrutural(page) {
 }
 
 async function main() {
-    const config = lerConfig('./config.json');
+    const config = lerConfig();
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     try {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();

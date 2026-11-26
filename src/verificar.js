@@ -10,6 +10,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const { chromium } = require('playwright');
+const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, navegarComRetries } = require('./nucleo');
 const { normalizar, tipoTurma, obterEventos, conflitos, resumoSlots } = require('./horarios');
@@ -20,7 +21,7 @@ const SEMANAS = Number(process.env.SEMANAS || 24);
 const log = (...a) => console.log(...a);
 
 async function main() {
-    const config = JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+    const config = JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8'));
     const ucs = config.unidadesCurriculares;
     if (ucs.some(u => /PREENCHER/i.test(u.nome) || u.opcoes.some(o => /PREENCHER/i.test(o)))) {
         throw new Error('config.json ainda tem campos "PREENCHER".');

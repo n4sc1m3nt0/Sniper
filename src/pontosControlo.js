@@ -61,7 +61,7 @@ async function executarVerificacoes({ correr = correrComando, log = console.log 
  * @param {string} ponto
  * @param {{ config?: any, verificar?: () => any, notificar?: Function, modo?: { simular: boolean } }} [opcoes]
  */
-async function verificarComPush(ponto, { config = lerConfig('./config.json'), verificar = executarVerificacoes, notificar = enviarPush, modo } = {}) {
+async function verificarComPush(ponto, { config = lerConfig(), verificar = executarVerificacoes, notificar = enviarPush, modo } = {}) {
     let ok = false;
     try { ok = await verificar(); } catch (_) { ok = false; }
     const prefixoModo = ponto === 'T-60' && modo ? `${modo.simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · ` : '';

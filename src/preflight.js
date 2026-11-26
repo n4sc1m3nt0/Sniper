@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const { lerConfig } = require('./config');
+const { lerConfig, caminhoConfig } = require('./config');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { enviarNtfy } = require('./notificacoes');
 const { enviarEmail, VARIAVEL_CHAVE } = require('./email');
@@ -85,8 +85,8 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
     let config;
     try {
-        config = lerConfig('./config.json');
-        registar('Configuração', 'OK', `${config.unidadesCurriculares.length} UC(s), sem placeholders`);
+        config = lerConfig();
+        registar('Configuração', 'OK', `${config.unidadesCurriculares.length} UC(s), sem placeholders; ficheiro ${caminhoConfig()}`);
     } catch (err) {
         registar('Configuração', 'FALHA', /** @type {Error} */ (err).message);
         return 1;

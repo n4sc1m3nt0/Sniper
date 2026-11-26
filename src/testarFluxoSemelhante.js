@@ -30,6 +30,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const { chromium } = require('playwright');
+const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const {
     guardarScreenshot,
@@ -43,7 +44,7 @@ const { estadoDaTurmaAlvo, resultadoDaUc } = require('./ensaioEstado');
 const HEADLESS = process.env.HEADLESS === 'true';
 
 function carregarConfig() {
-    return JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+    return JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8'));
 }
 
 /**

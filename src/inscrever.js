@@ -35,7 +35,7 @@ const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
 const HEADLESS = process.env.HEADLESS === 'true';
 
 function carregarConfig() {
-    return lerConfig('./config.json');
+    return lerConfig();
 }
 
 /**

@@ -27,7 +27,7 @@ const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
 
 function carregarConfig() {
-    return lerConfig('./config.json');
+    return lerConfig();
 }
 
 function calcularAlvo(config) {

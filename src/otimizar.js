@@ -39,7 +39,7 @@ async function obterDadosReais(config, env = process.env) {
 }
 
 async function main() {
-    const config = lerConfig('./config.json');
+    const config = lerConfig();
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
     const { cursos, inscritas } = await obterDadosReais(config);
     const sugestao = otimizarOpcoes(cursos, inscritas, config.preferenciasHorario || {});

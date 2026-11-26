@@ -160,7 +160,21 @@ function validarConfig(config) {
     return config;
 }
 
-function lerConfig(caminho = './config.json') {
+/**
+ * C3.6: caminho do config ativo. Sem perfil, `./config.json`; com `INFORESTUDANTE_PERFIL=2s-lei`,
+ * `./configs/2s-lei.json`. O nome do perfil não pode trazer caminhos nem pontos.
+ * @param {Record<string, string | undefined>} [env]
+ */
+function caminhoConfig(env = process.env) {
+    const perfil = (env.INFORESTUDANTE_PERFIL ?? '').trim();
+    if (!perfil) return './config.json';
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(perfil)) {
+        throw new Error(`INFORESTUDANTE_PERFIL inválido (${JSON.stringify(perfil)}): usa só letras, números, "-" e "_", por exemplo 2s-lei.`);
+    }
+    return `./configs/${perfil}.json`;
+}
+
+function lerConfig(caminho = caminhoConfig()) {
     let config;
     try {
         config = JSON.parse(fs.readFileSync(caminho, 'utf8'));
@@ -170,4 +184,4 @@ function lerConfig(caminho = './config.json') {
     return validarConfig(config);
 }
 
-module.exports = { validarConfig, lerConfig, perfisDaUC };
+module.exports = { validarConfig, lerConfig, perfisDaUC, caminhoConfig };

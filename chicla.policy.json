@@ -13,5 +13,8 @@
     "capturas",
     "outputs",
     "config.proposto.json"
+  ],
+  "paths": [
+    "configs/"
   ]
 }

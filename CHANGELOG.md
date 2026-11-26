@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=83 file=INFORESTUDANTE_BOT_PROJECT_STATUS-83.md app_sha256_12=9addc7eadd5e changelog_sha256_12=c4e0f4e4de1a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=84 file=INFORESTUDANTE_BOT_PROJECT_STATUS-84.md app_sha256_12=a6860ed6df25 changelog_sha256_12=29ea91523afd (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 84 — C3.6: perfis de configuração por semestre e curso (v2.0.84)
+
+- **Pedido do dono (`ok`):** a tarefa sugerida na ronda 83; escolheu perfis por ficheiro e a policy a protegê-los.
+- **`src/config.js`:** `caminhoConfig()` devolve `./config.json` ou, com `INFORESTUDANTE_PERFIL=2s-lei`, `./configs/2s-lei.json`; o nome só pode ter letras, números, `-` e `_` (sem caminhos nem pontos). `lerConfig()` usa-o por omissão e, se o ficheiro faltar, diz qual.
+- **Todos os leitores passam por ele:** `agendar`, `deriva`, `inscrever`, `otimizar`, `pontosControlo`, `preflight` e `vigia` chamam `lerConfig()`; `exportarPagina`, `testarFluxoSemelhante` e `verificar` liam `./config.json` à mão e ignorariam o perfil em silêncio, por isso usam `caminhoConfig()`. O `preflight` mostra o ficheiro em uso. São mais ficheiros do que o habitual (11 de `src`), mas cada mudança é de uma linha.
+- **Desvio ao que o dono escolheu:** a policy do Chicla só aceita nomes exatos e pastas, não `config.*.json`; os perfis ficam em `configs/<perfil>.json` e `configs/` entra em `chicla.policy.json` e no `.gitignore`. Verificado: um ficheiro em `configs/` não entra no manifesto.
+- **Testes (`test/perfil-config.test.js`, 6, vistos a falhar primeiro):** caminho sem e com perfil, nomes recusados, `lerConfig()` com um perfil numa pasta temporária, guarda que falha se um módulo voltar a ler `./config.json` à mão (estraguei o `verificar` de propósito e ficou vermelho), policy e `.gitignore`.
+- **Notado, não corrigido:** `estado.json`, `auth.json` e o ficheiro de bloqueio são comuns a todos os perfis; dois semestres a alternar partilham o estado.
+- **Verificação:** 441 testes passam; `tsc` limpo. Não corri comandos reais com um perfil, nem o site real; não li ficheiros secretos.
 
 ## Round 83 — C3.7: `preflight --email` envia um email de teste; C3.7 concluído (v2.0.83)
 

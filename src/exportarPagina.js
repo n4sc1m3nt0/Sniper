@@ -10,6 +10,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { entrarNaPaginaDaUC, guardarHtml, guardarScreenshot, navegarComRetries } = require('./nucleo');
 
@@ -18,7 +19,7 @@ const HEADLESS = process.env.HEADLESS === 'true';
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 async function main() {
-    const config = JSON.parse(fs.readFileSync('./config.json', 'utf-8'));
+    const config = JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8'));
     const uc = config.unidadesCurriculares[0];
     if (!uc || /PREENCHER/i.test(uc.nome)) {
         throw new Error('Põe em config.json, como 1.ª UC, o nome exato de uma UC real (serve só para abrir a página).');
