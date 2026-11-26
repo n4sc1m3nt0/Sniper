@@ -55,6 +55,7 @@ cp config.example.json config.json
 | `unidadesCurriculares[].opcoes` | Códigos das turmas por ordem de preferência (ex.: `["TP2", "TP1", "TP3"]`). Se a 1.ª estiver sem vagas, passa à seguinte. |
 | `unidadesCurriculares[].perfis` | Em vez de `opcoes`, para UCs com mais de um tipo de turma (ex.: `{"TP": ["TP1", "TP2"], "PL": ["PL9", "PL7"]}`): uma turma por tipo, com alternativas por ordem de preferência dentro de cada tipo. O bot marca uma de cada tipo e grava uma só vez; só dá sucesso se a lista mostrar todas. Se um tipo não tiver nenhuma turma disponível, grava os outros e a UC fica «parcial»: nas rondas seguintes lê a coluna «Turmas» da lista, não toca nas turmas já inscritas e só grava o tipo que falta (e não grava se a turma já inscrita não aparecer marcada na página). `opcoes` e `perfis` não se misturam. |
 | `notificacao.ativa` / `ntfyTopic` | Notificações push via ntfy.sh (ver abaixo). |
+| `notificacao.email` | Opcional: `{ "ativo": true, "para": "…", "de": "…" }`. Envia também cada alerta por email (API do Resend). A chave vai no `.env` como `INFORESTUDANTE_EMAIL_API_KEY`, nunca no `config.json`. |
 
 O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.json`.
 

@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.80 (round 80, D76: o dashboard HTML passa para a CLI; C3.5 fechado)
 
-**Fingerprint:** seq=80 · app=version.mjs ·
-app_sha256_12=58e0c87d05ac (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=81 · app=version.mjs ·
+app_sha256_12=2fb42d3b56aa (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=c92253efa9e8 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 80) · matches the
+changelog_sha256_12=123508be29fc (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 81) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 81):** o dono disse `ok` e a tarefa foi o C3.7. Feita a fatia 1: alerta por email (Resend, por HTTP, sem dependências) além do ntfy; chave só no `.env`. 428 testes, `tsc` limpo. **Por ver (do dono):** criar a conta e a chave no Resend, um domínio/remetente verificado, preencher o `.env` e o `notificacao.email`, e confirmar que chega um email (ainda não há `preflight --email`). **Decisão D77 por confirmar** (Resend sem dependência).
 
 **Last updated (round 80):** o dono perguntou se o dashboard HTML fazia sentido havendo uma CLI e aceitou a D76 (`ok`): a D6 fica superada pelo C3.8 e o C3.5 fecha com o relatório e o `.ics`. Só documentação. 413 testes, `tsc` limpo.
 
@@ -54,6 +56,7 @@ instructions item 11 above before doing anything else.
 - Done: round 17: C1.7 (heartbeat periódico com monitor externo de silêncio; falha reportada e monitor pausado no sucesso).
 - Done: round 22: C2.4 (fuzz determinístico nos três parsers; corrigidos inputs inválidos e matching no Playwright).
 - In progress: round 23: C2.5 (JSDoc e verificação TypeScript inicial em três módulos; cobertura restante pendente).
+- Done: round 81: C3.7 fatia 1: alerta por email (D77) além do ntfy; sem dependências novas.
 - Done: round 80: D76: o dashboard HTML (D6) passa para a CLI; C3.5 concluído; só documentação.
 - Done: round 79: C3.5 fatia 1: `npm run ics` exporta o horário das turmas inscritas para `.ics` (offline, só leitura).
 - Done: round 78: D74 registada (o `chicla.policy.json` não muda); só documentação.
@@ -62,7 +65,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions:** nenhuma. D76 aceite na ronda 80 (`ok`); D75 aceite na ronda 79 (`ok`; feita). D74 aceite na ronda 78 (`ok`: não mudar o `chicla.policy.json`); D73 aceite na ronda 76 (`ok`; feita); D72 aceite na ronda 74 (`ok`); D69 a D71 na ronda 72; D65 a D68 na ronda 71. D64 (captura do 2.º semestre quando abrir) é do dono e não tem data; D50 e D54 suspensas pelo dono, o runbook mantém-se até o bot automático estar provado. **Task:** Fase 2 (bot inteligente): a seguir, o C3.7 (alertas multicanal, D4) ou o C3.6 (perfis); o dono escolhe. Do dono: confirmar se o push do A2 chegou; correr `npm run ics` sobre uma captura real e abrir o `.ics` no Calendário; ver as linhas do `launchd.stdout.log` de uma execução sob o launchd com o plist novo; G-4 e G-5; medir a abertura de uma página com o limite de 2/s (não há comando dedicado).
+**Open decisions:** D77 (email via Resend por HTTP, sem dependência nova; sugestão do agente, por confirmar). D76 aceite na ronda 80 (`ok`); D75 aceite na ronda 79 (`ok`; feita). D74 aceite na ronda 78 (`ok`: não mudar o `chicla.policy.json`); D73 aceite na ronda 76 (`ok`; feita); D72 aceite na ronda 74 (`ok`); D69 a D71 na ronda 72; D65 a D68 na ronda 71. D64 (captura do 2.º semestre quando abrir) é do dono e não tem data; D50 e D54 suspensas pelo dono, o runbook mantém-se até o bot automático estar provado. **Task:** Fase 2 (bot inteligente): a seguir, o C3.7 (alertas multicanal, D4) ou o C3.6 (perfis); o dono escolhe. Do dono: confirmar se o push do A2 chegou; correr `npm run ics` sobre uma captura real e abrir o `.ics` no Calendário; ver as linhas do `launchd.stdout.log` de uma execução sob o launchd com o plist novo; G-4 e G-5; medir a abertura de uma página com o limite de 2/s (não há comando dedicado).
 
 Ronda 68 (`acrescenta a guarda`): o dono pediu a mesma guarda na reentrada depois de uma recusa por falta de vaga (nota 7 da ronda 67); feita na ronda 68. Ronda 67 (`ok`): **D61** depois de reentrar na UC numa reconciliação, um 5xx faz a ronda falhar logo em vez de tentar as turmas na página de erro (feita na ronda 67). Ronda 66 (`ok`): **D60** o dono correu o ensaio no Mac (falhou igual); investigou-se o clique de 20 s depois de um 503 e corrigiu-se (feita na ronda 66). Ronda 65 (`ok`): **D59** numa UC em parcial com a lista ilegível não se marca nem grava nessa ronda (feita na ronda 65). Ronda 64 (`ok`): **D56** o audit final só começa depois das rondas R64 a R67 e dos passos do dono (D46, D48, D50, D54), com G-3 e G-6 fechados e G-4 e G-5 abertos; **D57** a distribuição ao público é um repositório aberto para correr localmente, sem serviço alojado nem credenciais de terceiros; **D58** ordem: bot inteligente, CLI (com o C3.2 dentro), distribuição. Ronda 55 (`avança`, `aceito`): **D45** bloquear a rede também nos testes antigos que abrem fixtures (feita na ronda 56). Ronda 50 (`ok`): **D37** ordem C0.6 → C0.3 → M2; **D38** auditoria do princípio 7 antes de qualquer biblioteca de interface; **D39** `configurar` (C3.2) primeiro no «mais inteligente». Confirmadas pelo dono na ronda 48 («podes já confirmar»): **D35** o `shutdown` fica como está até depois do dia D; **D36** `limpar` deixa de tocar nas evidências de gravação sem `--incluir-evidencias` (feita na ronda 49). Ronda 46: **D33** o push de T-60 diz o modo. Ronda 45: **D32** ligar já as duas flags a 0 e deixar `noImplicitAny` para depois do dia D. Ronda 44: **D31** medir `noImplicitAny` antes de decidir (só leitura). Ronda 35: **D30** `strict` por flags, as baratas primeiro, `noImplicitAny` fora. Ronda 32: **D29** tsc também em `mock/`, `scripts/`, `test/` e depois `strict`. Ronda 26: **D28** o bot simula por omissão. Ronda 25 («corrige tu tudo como achares melhor»): **D25** lista ilegível antes da primeira gravação avisa e segue; **D26** turma fora das opções continua a travar; **D27** o limite de pedidos só trava `document`, `xhr` e `fetch`. Ronda 23: **D23** TypeScript e **D24** `@types/node` como dependências de desenvolvimento; D2 mantém o código da aplicação em JavaScript com JSDoc.
 

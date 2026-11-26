@@ -134,7 +134,23 @@ function validarConfig(config) {
         } else {
             const notificacao = config.notificacao;
             if (notificacao.ativa !== undefined && typeof notificacao.ativa !== 'boolean') erros.push('notificacao.ativa tem de ser true ou false.');
-            if (notificacao.ativa && (typeof notificacao.ntfyTopic !== 'string' || !notificacao.ntfyTopic.trim())) erros.push('notificacao.ntfyTopic é obrigatório quando as notificações estão ativas.');
+            const email = notificacao.email;
+            const emailAtivo = !!email && typeof email === 'object' && email.ativo === true;
+            if (email !== undefined) {
+                if (!email || typeof email !== 'object' || Array.isArray(email)) {
+                    erros.push('notificacao.email tem de ser um objeto.');
+                } else {
+                    if (email.ativo !== undefined && typeof email.ativo !== 'boolean') erros.push('notificacao.email.ativo tem de ser true ou false.');
+                    if ('apiKey' in email) erros.push('notificacao.email não leva a chave da API: ela vai no .env (INFORESTUDANTE_EMAIL_API_KEY).');
+                    if (email.ativo === true) {
+                        for (const campo of ['para', 'de']) {
+                            const valor = email[campo];
+                            if (typeof valor !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor) || /PREENCHER/i.test(valor)) erros.push(`notificacao.email.${campo} tem de ser um endereço de email válido (sem "PREENCHER").`);
+                        }
+                    }
+                }
+            }
+            if (notificacao.ativa && !emailAtivo && (typeof notificacao.ntfyTopic !== 'string' || !notificacao.ntfyTopic.trim())) erros.push('notificacao.ntfyTopic é obrigatório quando as notificações estão ativas (a menos que o email esteja ativo).');
             if (typeof notificacao.ntfyTopic === 'string' && /PREENCHER/i.test(notificacao.ntfyTopic)) erros.push('notificacao.ntfyTopic ainda contém "PREENCHER".');
             numeroPositivo(notificacao.timeoutMs, 'notificacao.timeoutMs');
         }

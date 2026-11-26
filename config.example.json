@@ -27,6 +27,11 @@
   "notificacao": {
     "ativa": false,
     "ntfyTopic": "um-nome-unico-e-dificil-de-adivinhar",
-    "timeoutMs": 5000
+    "timeoutMs": 5000,
+    "email": {
+      "ativo": false,
+      "para": "o-teu-email@exemplo.pt",
+      "de": "bot@o-teu-dominio-verificado.pt"
+    }
   }
 }

@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=80 file=INFORESTUDANTE_BOT_PROJECT_STATUS-80.md app_sha256_12=58e0c87d05ac changelog_sha256_12=c92253efa9e8 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=81 file=INFORESTUDANTE_BOT_PROJECT_STATUS-81.md app_sha256_12=2fb42d3b56aa changelog_sha256_12=123508be29fc (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 81 — C3.7, fatia 1: alerta por email além do ntfy (v2.0.81)
+
+- **Pedido do dono (`ok`):** escolhido o C3.7 em vez do C3.6.
+- **`src/email.js` (novo):** `enviarEmail` faz um POST à API do Resend com `fetch` (sem dependências novas), com timeout; a chave vem só de `INFORESTUDANTE_EMAIL_API_KEY` no `.env` e é tirada de qualquer mensagem de erro antes de ir para o registo.
+- **`src/notificacoes.js`:** `enviarPush` passa a enviar por ntfy e email em paralelo e de forma independente; devolve true se algum entregou. Sem email configurado, o comportamento é o de antes. Só email (sem `ntfyTopic`) também funciona.
+- **`src/config.js`, `config.example.json`, `.env.example`:** `notificacao.email = {ativo, para, de}` validado (emails válidos, sem «PREENCHER», recusa `apiKey` no config); exemplo desligado.
+- **Testes (`test/email.test.js`, 15, vistos a falhar primeiro):** pedido certo, nenhum pedido sem chave ou destinatário, erros HTTP e de rede, timeout, canais independentes, validação da config. Estraguei de propósito a redação da chave e o teste ficou vermelho.
+- **Verificação:** 428 testes passam; `tsc` limpo. Não corri `preflight`, ensaio, macOS nem o site real; **nenhum email foi enviado a sério** (o `fetch` é sempre injetado); não li ficheiros secretos.
 
 ## Round 80 — D76: o dashboard HTML (D6) passa para a CLI; C3.5 fechado (v2.0.80)
 
