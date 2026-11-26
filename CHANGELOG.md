@@ -1,7 +1,12 @@
-<!-- CHANGELOG_FINGERPRINT: seq=81 file=INFORESTUDANTE_BOT_PROJECT_STATUS-81.md app_sha256_12=2fb42d3b56aa changelog_sha256_12=123508be29fc (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=82 file=INFORESTUDANTE_BOT_PROJECT_STATUS-82.md app_sha256_12=93370ada0e0e changelog_sha256_12=a74ef186714a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 82 — D77 aceite: email via Resend, sem dependência nova (v2.0.82)
+
+- **Pedido do dono (`ok`):** aceitou a D77. Só documentação: `ROADMAP.md` (D77 confirmada), estado e esta entrada. Nenhum código nem teste mudou.
+- **Verificação:** 428 testes e `tsc` limpo da ronda 81; não corri nada de novo, nem o site real, nem enviei emails.
 
 ## Round 81 — C3.7, fatia 1: alerta por email além do ntfy (v2.0.81)
 

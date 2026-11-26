@@ -187,4 +187,4 @@ Contornar captchas, limites de pedidos ou outras proteções; várias sessões o
 ## Como medimos o sucesso
 
 0 gravações duplicadas; 100% das UCs concluídas com evidência guardada; 0 divergências entre fixtures reais e seletores no dia D; tempo entre a deteção da abertura e o primeiro «Gravar» medido e com limite; todos os cenários de falha do mock passam sem intervenção manual.
-- **D77** Canal de alerta por email (C3.7, D4) pela API HTTP do Resend, sem dependência nova; a chave só no `.env` (`INFORESTUDANTE_EMAIL_API_KEY`); `notificacao.email` = `{ativo, para, de}`; cada canal falha sem afetar o outro. Aceite na ronda 81 (`ok` à escolha do C3.7); o fornecedor (Resend) e a ausência de dependência são escolha do agente, por confirmar pelo dono.
+- **D77** Canal de alerta por email (C3.7, D4) pela API HTTP do Resend, sem dependência nova; a chave só no `.env` (`INFORESTUDANTE_EMAIL_API_KEY`); `notificacao.email` = `{ativo, para, de}`; cada canal falha sem afetar o outro. Aceite na ronda 81 (`ok` à escolha do C3.7); o dono disse `ok` na ronda 82: Resend por HTTP, sem dependência nova (SMTP com `nodemailer` fica de parte).

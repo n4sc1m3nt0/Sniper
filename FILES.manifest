@@ -2,12 +2,12 @@
 .env.example	b5e4fa9a	737
 .gitignore	e7921db9	274
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	5a860f0e	28234
+CHANGELOG.md	e1f502dc	28584
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	9eaa62bf	31467
-INFORESTUDANTE_BOT_PROJECT_STATUS-81.md	cc9c161a	63082
+FILES.baseline.json	1cfdd3a4	31741
+INFORESTUDANTE_BOT_PROJECT_STATUS-82.md	fbd5c3bf	63234
 README.md	f54f974f	20390
-ROADMAP.md	a2b380be	31547
+ROADMAP.md	9734cf02	31555
 chicla.policy.json	1399036e	226
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
@@ -205,4 +205,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	7bc649ef	458
+version.mjs	52935bfb	458
