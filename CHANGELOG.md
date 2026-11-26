@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=66 file=INFORESTUDANTE_BOT_PROJECT_STATUS-66.md app_sha256_12=0996de60021f changelog_sha256_12=20bc8b6f8adb (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=67 file=INFORESTUDANTE_BOT_PROJECT_STATUS-67.md app_sha256_12=dee6183955b7 changelog_sha256_12=19befa353954 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`
+
+## Round 67 — D61: falhar logo com um 5xx ao reentrar na UC (v2.0.67)
+
+- **Decisão do dono (`ok`, D61).**
+- **`src/inscrever.js`:** o ajudante `reentrarNaUC` reentra na página da UC e, se o servidor respondeu 5xx, falha logo («servidor indisponível (HTTP 5xx) ao reentrar na UC «…»», `servico_indisponivel`). Usa-se nas quatro reconciliações: primeira leitura (lista lida e lista ilegível), UC em parcial e UC «incerta». Antes o bot seguia para as turmas na página de erro («Turma TP1 não encontrada na página…», «todas as opções esgotaram») e gastava a ronda; agora o ciclo tenta outra vez na seguinte.
+- **`test/reentrada-5xx.test.js` (novo, 7 testes, vistos falhar antes):** um por reconciliação, um com 200 (tudo como antes) e um a mostrar que a ronda seguinte segue. Mutação em cada um dos quatro sítios apanhada.
+- **Notado, não corrigido:** a reentrada depois de uma recusa por falta de vaga também não verifica a página (não grava nada; ver o estado).
+- **Verificação:** 340 testes passam em Node 22 (333 + 7); `npm run check` passa tudo (340 unitários, 33 do mock end-to-end, tsc, consistência, manifesto); `npm run ensaio-caos` passou no sandbox. Não corri `ensaio`, macOS; nada no site real; não li ficheiros secretos.
 
 ## Round 66 — D60: falhar logo com um 5xx; `ensaio-caos` com 90 s (v2.0.66)
 

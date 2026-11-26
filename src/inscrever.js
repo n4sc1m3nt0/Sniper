@@ -28,6 +28,7 @@ const {
     linhasDaTurma,
     guardarHtml
 } = require('./nucleo');
+const { exigirServidorDisponivel } = require('./estadoHttp');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
@@ -201,6 +202,20 @@ function registarRecusaDoServidor(ciclo, uc, categoria, detalhe) {
 }
 
 /**
+ * Reentra na página da UC depois de ter ido à lista (reconciliações) e, se o servidor respondeu 5xx, falha logo:
+ * a página é a de erro e tentar as turmas nela só gasta a ronda e engana o registo (D61, ronda 67). O ciclo
+ * apanha o erro («servico_indisponivel») e tenta outra vez na ronda seguinte. Devolve o mesmo que `entrarNaPaginaDaUC`.
+ * @param {import('playwright').Page} page
+ * @param {{ nome: string }} uc
+ * @param {(mensagem: string) => void} log
+ */
+async function reentrarNaUC(page, uc, log) {
+    const entrou = await entrarNaPaginaDaUC(page, uc, log);
+    if (entrou) exigirServidorDisponivel(page, `ao reentrar na UC «${uc.nome}»`);
+    return entrou;
+}
+
+/**
  * Uma UC «incerta» (gravámos e não conseguimos confirmar, ou o processo parou
  * a meio) nunca regrava às cegas: primeiro lê-se a lista de inscrições.
  * Devolve um resultado quando a ronda acaba aqui; `null` quando a UC voltou a
@@ -240,7 +255,7 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     }
     // a lista foi lida e não mostra nenhuma: a gravação não aconteceu; já se pode tentar outra vez
     registar(ciclo, uc.nome, 'pendente', { ...herdar(registo), tentativa: undefined, reconciliada: true, motivo: 'a lista não mostra a turma da última gravação: não ficou gravada' });
-    if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+    if (!(await reentrarNaUC(page, uc, log))) {
         return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
     }
     return null;
@@ -265,7 +280,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         // D25: uma leitura falhada não pode custar a UC no dia D; avisa e segue (a confirmação depois de gravar continua a valer).
         memoria.falhas++;
         log(`  [${uc.nome}] AVISO: não consegui ler a lista de inscrições antes da primeira gravação; sigo sem esta verificação.`);
-        return (await entrarNaPaginaDaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de tentar ler a lista; tento na ronda seguinte' };
+        return (await reentrarNaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de tentar ler a lista; tento na ronda seguinte' };
     }
     memoria.lida = true;
     const codigos = naLista.match(/[A-Z]+\d+/g) || [];
@@ -292,7 +307,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         // Guardamos o que a lista confirmou para a rota de perfis manter essas turmas.
         registar(ciclo, uc.nome, 'pendente', { reconciliada: true, parcial: true, turmas: alvo, jaInscritas: alvo, faltam });
     }
-    if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+    if (!(await reentrarNaUC(page, uc, log))) {
         return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de ler a lista; tento na ronda seguinte' };
     }
     return null;
@@ -557,7 +572,7 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
             }
             ciclo.leiturasParcial.set(uc.nome, new Map(mantidas)); // só chega aqui com a lista lida
             log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'sem turmas'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
-            if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+            if (!(await reentrarNaUC(page, uc, log))) {
                 return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
             }
         }
