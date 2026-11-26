@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=72 file=INFORESTUDANTE_BOT_PROJECT_STATUS-72.md app_sha256_12=6b0e85cecd02 changelog_sha256_12=5051d20c0417 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=73 file=INFORESTUDANTE_BOT_PROJECT_STATUS-73.md app_sha256_12=b78cd47c1377 changelog_sha256_12=898558267c57 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 73 — A2 do audit: o agendador espera e repete à partida em vez de sair (v2.0.73)
+
+- **Pedido do dono (`ok`):** a tarefa seguinte, o A2 do audit (D70).
+- **Defeito:** um NO-GO à partida (relógio do servidor ou host) fazia `return` em `src/agendar.js`: o processo saía com código 0, sem push e antes do heartbeat (só arranca em T-60), e o launchd não o relança. Uma falha passageira (Mac a bateria, rede em baixo) matava o agendador, possivelmente semanas antes do dia D, sem avisar.
+- **`src/esperaArranque.js` (novo):** `esperarCondicoesDeArranque` repete a verificação de minuto a minuto até T-60 (`alvo − 60 min`); avisa por push uma vez na 1.ª falha e desiste no prazo (se o prazo já tinha passado, desiste logo e sem push, como antes). O registo só diz algo quando o que falta muda, e diz quando as condições voltam. Tudo entra por parâmetro.
+- **`src/agendar.js`:** usa-a antes do semáforo; o push leva o modo («SIMULAÇÃO»/«GRAVAÇÃO REAL»), o que falta e até quando espera; os NO-GO de quando se desiste são os mesmos.
+- **`docs/AUTOMACAO-MACOS.md`:** o comportamento, e que ao desistir em T-60 não há 2.º push (D72, em aberto).
+- **`test/espera-arranque.test.js` (novo, 10 testes):** relógio virtual, sem rede nem sono. Vistos falhar antes (o módulo não existia). 7 mutações apanhadas, cada uma por pelo menos um teste: push em cada falha, sem prazo, ignorar o host, registo em cada ronda, dormir para além do prazo, a Rede contada duas vezes, push que lança.
+- **`ROADMAP.md`:** D70 e a fase 1 marcadas com a R73.
+- **Verificação:** 366 testes passam em Node 22 (356 + 10); `tsc` limpo. **Não verificado:** uma espera de ponta a ponta num Mac real, o push real (ntfy), o comportamento debaixo do launchd. Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 72 — A1 do audit: o `hostGuard` verifica a asserção de sono, não o pai (v2.0.72)
 

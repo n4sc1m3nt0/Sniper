@@ -17,6 +17,8 @@ const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { executarPontosDeControlo, executarVerificacoes, verificarComPush } = require('./pontosControlo');
 const { modoDeGravacao } = require('./modo');
+const { enviarPush } = require('./notificacoes');
+const { esperarCondicoesDeArranque } = require('./esperaArranque');
 const { inspecionarHost, saltoRelogioExcede } = require('./hostGuard');
 const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
@@ -151,7 +153,21 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
 
         const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
-        const sincronizacao = await sincronizarRelogioServidor(baseUrl);
+        // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
+        // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
+        const arranque = await esperarCondicoesDeArranque({
+            prazoMs: alvo.getTime() - 60 * 60_000,
+            sincronizar: () => sincronizarRelogioServidor(baseUrl),
+            inspecionar: opcoes => inspecionarHost(opcoes),
+            avisar: (faltas, prazoMs) => {
+                const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
+                return enviarPush(config, `${prefixoModo}InforEstudante: à espera de condições`,
+                    `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
+                    texto => log(texto));
+            },
+            log: texto => log(texto)
+        });
+        const sincronizacao = arranque.sincronizacao;
         const offsetServidorMs = sincronizacao.sincronizado ? sincronizacao.offsetMs : 0;
         if (sincronizacao.sincronizado) {
             log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
@@ -160,7 +176,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             return;
         }
 
-        const host = inspecionarHost({ redeOk: sincronizacao.sincronizado });
+        const host = arranque.host;
         for (const verificacao of host.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host — ${verificacao.nome}: ${verificacao.detalhe}`);
         if (!host.ok) {
             log('NO-GO: host sem condições seguras; inscrição não iniciada.');
