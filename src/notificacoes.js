@@ -45,4 +45,4 @@ function enviarPushSemAguardar(config, titulo, corpo, log = (_mensagem) => {}, f
     });
 }
 
-module.exports = { enviarPush, enviarPushSemAguardar };
+module.exports = { enviarPush, enviarPushSemAguardar, enviarNtfy };

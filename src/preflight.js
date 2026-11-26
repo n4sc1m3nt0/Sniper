@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const { lerConfig } = require('./config');
 const { sincronizarRelogioServidor } = require('./relogio');
-const { enviarPush } = require('./notificacoes');
+const { enviarNtfy } = require('./notificacoes');
+const { enviarEmail, VARIAVEL_CHAVE } = require('./email');
 
 function verificarAmbiente(env = process.env) {
     return {
@@ -45,9 +46,37 @@ async function testarLoginReal(config, env = process.env) {
     }
 }
 
+/**
+ * Testa cada canal de alerta de forma independente: `--ntfy` envia só o push, `--email` só o email.
+ * Sem a opção, nada é enviado. A chave do email nunca é escrita.
+ * @param {{config: any, testarNtfy?: boolean, testarEmail?: boolean, env?: Record<string, string | undefined>, fetchImpl?: typeof fetch, registar: (nome: string, estado: string, detalhe?: string) => void, log?: (linha: string) => void}} opcoes
+ */
+async function testarCanaisAlerta({ config, testarNtfy = false, testarEmail = false, env = process.env, fetchImpl = globalThis.fetch, registar, log = _linha => {} }) {
+    const notificacao = config?.notificacao;
+    if (testarNtfy && notificacao?.ativa && notificacao.ntfyTopic) {
+        const ok = await enviarNtfy(config, 'Teste preflight InforEstudante', 'Notificação de teste do comando preflight.', log, fetchImpl);
+        registar('Notificação ntfy', ok ? 'OK' : 'FALHA', ok ? 'push enviado' : 'pedido falhou');
+    } else {
+        registar('Notificação ntfy', 'IGNORADO', notificacao?.ativa && notificacao.ntfyTopic ? 'executa com --ntfy para enviar uma notificação de teste' : 'ntfy não está ativa no config.json');
+    }
+
+    const emailAtivo = Boolean(notificacao?.ativa && notificacao.email?.ativo);
+    if (!emailAtivo) {
+        registar('Notificação email', 'IGNORADO', 'o email não está ativo no config.json (notificacao.email.ativo)');
+    } else if (!testarEmail) {
+        registar('Notificação email', 'IGNORADO', 'executa com --email para enviar um email de teste');
+    } else if (!env[VARIAVEL_CHAVE]) {
+        registar('Notificação email', 'FALHA', `falta ${VARIAVEL_CHAVE} no .env`);
+    } else {
+        const ok = await enviarEmail(config, 'Teste preflight InforEstudante', 'Email de teste do comando preflight.', log, fetchImpl, env);
+        registar('Notificação email', ok ? 'OK' : 'FALHA', ok ? `email enviado para ${notificacao.email.para}` : 'pedido falhou');
+    }
+}
+
 async function main(args = process.argv.slice(2), env = process.env) {
     const verificarLogin = args.includes('--login');
     const testarNtfy = args.includes('--ntfy');
+    const testarEmail = args.includes('--email');
     const verificacoes = [];
     const registar = (nome, estado, detalhe = '') => {
         verificacoes.push({ nome, estado, detalhe });
@@ -101,12 +130,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
         registar('Login real e turmas', 'IGNORADO', 'executa com --login para aceder ao InforEstudante');
     }
 
-    if (testarNtfy && config.notificacao?.ativa) {
-        const ok = await enviarPush(config, 'Teste preflight InforEstudante', 'Notificação de teste do comando preflight.', linha => console.log(linha));
-        registar('Notificação ntfy', ok ? 'OK' : 'FALHA', ok ? 'push enviado' : 'pedido falhou');
-    } else {
-        registar('Notificação ntfy', 'IGNORADO', config.notificacao?.ativa ? 'executa com --ntfy para enviar uma notificação de teste' : 'ntfy não está ativa no config.json');
-    }
+    await testarCanaisAlerta({ config, testarNtfy, testarEmail, env, registar, log: linha => console.log(linha) });
 
     const falhas = verificacoes.filter(v => v.estado === 'FALHA').length;
     console.log(`\nPreflight concluído: ${falhas ? `${falhas} falha(s)` : 'sem falhas'}.`);
@@ -118,4 +142,4 @@ if (require.main === module) {
     main().then(codigo => { process.exitCode = codigo; }).catch(err => { console.error(err); process.exitCode = 1; });
 }
 
-module.exports = { verificarAmbiente, testarLoginReal, main };
+module.exports = { verificarAmbiente, testarLoginReal, testarCanaisAlerta, main };

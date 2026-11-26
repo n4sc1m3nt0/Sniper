@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=82 file=INFORESTUDANTE_BOT_PROJECT_STATUS-82.md app_sha256_12=93370ada0e0e changelog_sha256_12=a74ef186714a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=83 file=INFORESTUDANTE_BOT_PROJECT_STATUS-83.md app_sha256_12=9addc7eadd5e changelog_sha256_12=c4e0f4e4de1a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 83 — C3.7: `preflight --email` envia um email de teste; C3.7 concluído (v2.0.83)
+
+- **Pedido do dono (`ok`):** a tarefa sugerida na ronda 82.
+- **`src/preflight.js`:** nova `testarCanaisAlerta` (testável, com `fetch` injetado), usada pelo `main`. `--ntfy` envia só o push e `--email` só o email, cada um com o seu resultado; sem a opção nada é enviado. Email ativo sem `INFORESTUDANTE_EMAIL_API_KEY` no `.env`: FALHA sem pedido, a dizer o nome da variável. A chave nunca é escrita.
+- **`src/notificacoes.js`:** exporta `enviarNtfy`, para o `--ntfy` não mandar também email (o `enviarPush` envia por todos os canais).
+- **Testes (`test/preflight-email.test.js`, 7, vistos a falhar primeiro):** só o canal pedido, sem flags, email desligado, chave em falta, erro HTTP sem a chave no registo, os dois juntos. Estraguei de propósito a verificação da chave e o teste ficou vermelho.
+- **Docs:** `README.md`, `ROADMAP.md` (C3.7 concluído).
+- **Verificação:** 435 testes passam; `tsc` limpo. Não corri o `preflight` a sério, nem o site real, e **nenhum email foi enviado a sério**; não li ficheiros secretos.
 
 ## Round 82 — D77 aceite: email via Resend, sem dependência nova (v2.0.82)
 

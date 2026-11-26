@@ -2,12 +2,12 @@
 .env.example	b5e4fa9a	737
 .gitignore	e7921db9	274
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	e1f502dc	28584
+CHANGELOG.md	43b3fd98	29720
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	1cfdd3a4	31741
-INFORESTUDANTE_BOT_PROJECT_STATUS-82.md	fbd5c3bf	63234
-README.md	f54f974f	20390
-ROADMAP.md	9734cf02	31555
+FILES.baseline.json	a12db572	31741
+INFORESTUDANTE_BOT_PROJECT_STATUS-83.md	7bd08ab9	63754
+README.md	677e1b4a	20516
+ROADMAP.md	d38d668c	31581
 chicla.policy.json	1399036e	226
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
@@ -105,13 +105,13 @@ src/lock.js	8efe22a4	4506
 src/login.js	b4844df2	3685
 src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
-src/notificacoes.js	e954f27f	2048
+src/notificacoes.js	031c6c57	2060
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b717ccf0	3368
 src/pontosControlo.js	7900f4c4	3647
 src/posmortem.js	8b8f1d55	3395
-src/preflight.js	9a51833d	6111
+src/preflight.js	79521ce8	7802
 src/relatorio.js	84c880fb	3567
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
@@ -189,6 +189,7 @@ test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
 test/perfis.test.js	2add9d95	22359
 test/posmortem.test.js	5fe68175	3744
+test/preflight-email.test.js	15d7ea65	4266
 test/primeira-leitura.test.js	34b75fa4	4725
 test/propriedades-parsers.test.js	43e218d1	2514
 test/reentrada-5xx.test.js	91c2a6d4	5022
@@ -205,4 +206,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	52935bfb	458
+version.mjs	4571ab28	458
