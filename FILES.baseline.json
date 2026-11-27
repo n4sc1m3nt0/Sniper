@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-26T23:20:05.526Z",
- "seal": "03f27a24eaeb227a4f4a7738bb9a6ab856dac0d0eec5c071278b93108dac38c7",
+ "created": "2026-11-27T08:43:08.333Z",
+ "seal": "c44297eaab7ff6427c01e62e120ea247a00bdd5fa66f47ba13c0680c5a7339f7",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35160,
-   "sha256": "d00e36ae7b25eede5ef05cbce04a6a285b6a974725b63572d2a50eab3b8e9836"
+   "size": 36593,
+   "sha256": "f50560f24267ff05d4ba297111d6ad88d16b56305809df495a2c93a8bac3d81d"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 9821,
-   "sha256": "667b6e9ce40186e210a66206ff0f97972f86aa2cebc1c8306f0cc132070b7aa4"
+   "size": 9882,
+   "sha256": "8c92bd7bdc249528d2a0c748d8374f31e4bffc9779a243aa5f552aeaff0621ba"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-87.md",
-   "size": 65723,
-   "sha256": "d0d070c05be7f52f7dc5995fa2a6208514737669f87363e18155cf5dc90a467f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-88.md",
+   "size": 66125,
+   "sha256": "661f7a1b8c2de4d69edfbf35c854b85fdae4d737188dcb6637b6fe24d0619527"
   },
   {
    "path": "README.md",
-   "size": 21008,
-   "sha256": "a0e00c394f87fad246697641861adef2f8f66b588220a79eeae7f9037d807d1a"
+   "size": 21024,
+   "sha256": "cd8cea6dbc79fe24243ec697d310aa0287923b166ccca47c65b53814331030ca"
   },
   {
    "path": "ROADMAP.md",
-   "size": 32700,
-   "sha256": "8323aea133683440f1ea467bb2feb2b22bad10901278d2afed6f8aa85e9c2af7"
+   "size": 32710,
+   "sha256": "38796eb8be998ddc1b02ecee89a983e3c55ba08a858eea569a2c6ffd33b9da16"
   },
   {
    "path": "chicla.policy.json",
@@ -65,8 +65,8 @@
   },
   {
    "path": "docs/AUDIT-RONDA-85.md",
-   "size": 7140,
-   "sha256": "bf387ad67ec572972cde51315284370ff883efa18a5eb8ed5475112851e856f4"
+   "size": 7589,
+   "sha256": "19f75227bb23b9b6b7da15f920d3f8d815c225399054f701d8939d9d306da164"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -490,8 +490,8 @@
   },
   {
    "path": "src/ics-cli.js",
-   "size": 4234,
-   "sha256": "86a2e86b0941a610753567ac9c0e8c5bf0a122f5c26edbdc3c66d46e2493861a"
+   "size": 4546,
+   "sha256": "a7475b016c6a2571e6f125398b9bd430fadbd0832647ecb9c751976a2d4c49f9"
   },
   {
    "path": "src/inscrever.js",
@@ -555,8 +555,8 @@
   },
   {
    "path": "src/otimizar.js",
-   "size": 3353,
-   "sha256": "fe6c50490b37cba393e6a3a893e2c4b0a9d9bbb7502707cfdb8248367bf54a62"
+   "size": 3511,
+   "sha256": "94c628d8932988a5d4d22872bd602184977c3b084d8fb3b0ef2d02e51a38182e"
   },
   {
    "path": "src/pontosControlo.js",
@@ -575,8 +575,8 @@
   },
   {
    "path": "src/relatorio.js",
-   "size": 3567,
-   "sha256": "8b7ce96fd936e7450268068f9ff9e446c5d806282a7aa2e133d1464d1fbdd1d9"
+   "size": 3689,
+   "sha256": "a78c8abb2771287f6a070583082138d6a4116be5886e6254d7f9c75c74db4f5c"
   },
   {
    "path": "src/relogio.js",
@@ -592,6 +592,11 @@
    "path": "src/rotacaoLog.js",
    "size": 1350,
    "sha256": "f0c5b74b6ee672a2b6b688df78c31b4b02ec3c27a7d22d0f70c19f57567296a3"
+  },
+  {
+   "path": "src/saidas.js",
+   "size": 736,
+   "sha256": "7ca335b5da02b13ee42bf88faa348380995b174db99024c38dd3771f2c003c0e"
   },
   {
    "path": "src/shutdown.js",
@@ -890,8 +895,8 @@
   },
   {
    "path": "test/ics-cli.test.js",
-   "size": 5421,
-   "sha256": "6bcb9da267243f26495ae8a70cae668e882e5364a9bb387b99afcea54675693b"
+   "size": 5585,
+   "sha256": "8255ef0c44ed60633a24b3e5e345ef60005f145ad6abfa0ba34e94b5430b384f"
   },
   {
    "path": "test/latencia.test.js",
@@ -1014,6 +1019,11 @@
    "sha256": "19dab07a918af36b9cf89ead8e20cabc8c78a26436476cfb9fd2a48ae161b0ba"
   },
   {
+   "path": "test/saidas.test.js",
+   "size": 2930,
+   "sha256": "ffb09bc78af68eebf3954565bab95e30f158279a4cd27399a9eb3afa2e95d13f"
+  },
+  {
    "path": "test/scripts-sem-efeitos.test.js",
    "size": 2860,
    "sha256": "e202342ec8ca1276b5a44df418ea340c28abcdff11fe58e7b76a126ae9d30362"
@@ -1056,7 +1066,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "550123f6af261756ae107a01ff6ebee599fe70fc6985f5acf24627db06220266"
+   "sha256": "260d5855dae5592e095a5b64571870b3b7183547cd27cbcb632d6720122d26fb"
   }
  ]
 }

@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { posMortem } = require('./posmortem');
+const { caminhoSaida } = require('./saidas');
 
 function maisRecente(pasta, prefixo, extensao) {
     return fs.readdirSync(pasta).filter(nome => nome.startsWith(prefixo) && nome.endsWith(extensao))
@@ -51,9 +52,9 @@ function main() {
     const logs = fs.existsSync(ficheiroLog) ? fs.readFileSync(ficheiroLog, 'utf8').split(/\r?\n/).filter(Boolean) : [];
     const pedidos = fs.existsSync(ficheiroPedidos) ? JSON.parse(fs.readFileSync(ficheiroPedidos, 'utf8')) : [];
     const texto = montarRelatorio({ resultados, logs, pedidos, posmortem: process.argv.includes('--posmortem') });
-    const destino = `relatorio-${id}.md`;
+    const destino = caminhoSaida(`relatorio-${id}.md`, pasta); // B3: em outputs/, fora da raiz
     fs.writeFileSync(destino, texto);
-    console.log(`Relatório criado: ${destino}`);
+    console.log(`Relatório criado: ${path.relative(pasta, destino)}`);
 }
 
 if (require.main === module) {

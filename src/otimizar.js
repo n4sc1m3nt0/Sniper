@@ -1,5 +1,7 @@
 require('dotenv').config();
 const fs = require('node:fs');
+const path = require('node:path');
+const { caminhoSaida } = require('./saidas');
 const { chromium } = require('playwright');
 const { lerConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
@@ -47,9 +49,9 @@ async function main() {
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
     console.log(`Pontuação de preferências (menor é melhor): ${sugestao.pontuacao}.`);
-    const destino = `otimizacao-${Date.now()}.json`;
+    const destino = caminhoSaida(`otimizacao-${Date.now()}.json`); // B3: em outputs/, fora da raiz
     fs.writeFileSync(destino, `${JSON.stringify({ sugestao, geradoEm: new Date().toISOString() }, null, 2)}\n`);
-    console.log(`Sugestão guardada em ${destino}; o config.json não foi alterado.`);
+    console.log(`Sugestão guardada em ${path.relative(process.cwd(), destino)}; o config.json não foi alterado.`);
     return sugestao;
 }
 

@@ -40,6 +40,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - **Evidência:** `src/ics-cli.js` (`horario.ics`), `src/relatorio.js` (`relatorio-<id>.md`) e `src/otimizar.js` (`otimizacao-<n>.json`) escrevem na raiz. O `.gitignore` cobre-os por padrão, mas a policy do Chicla só aceita nomes exatos e pastas, por isso não os cobre. Os detectores do `make-delivery` procuram segredos, não dados pessoais (UCs, turmas, salas, horário).
 - **Efeito:** se o dono correr `npm run ics` na pasta do projeto e depois fizer uma entrega, o `horario.ics` vai no zip. A mesma classe do A5 (D74, em que o dono decidiu não mexer na policy para `*.zip`).
 - **Sugestão:** escrever estes três ficheiros por omissão em `outputs/`, que já está na policy e no `.gitignore`. É uma mudança pequena e não toca na policy.
+- **Atualização (ronda 88, D79):** feito (`src/saidas.js` novo; `ics-cli`, `relatorio` e `otimizar` usam-no). `--saida` explícito continua a escrever onde o dono disser. **Notado, fora desta ronda:** `resultado-*.json`, `pedidos-*.json` e `execucao-*.log` (UCs, turmas, resultados) continuam a ser escritos na raiz, com a mesma exposição; e o `limpar` só varre a raiz, `screenshots/` e `debug/`, por isso não apaga o que ficar em `outputs/`.
 
 ### B4 — baixa — os alertas passam por terceiros e o README não o diz
 

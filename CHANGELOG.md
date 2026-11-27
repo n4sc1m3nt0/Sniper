@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=87 file=INFORESTUDANTE_BOT_PROJECT_STATUS-87.md app_sha256_12=4063322d3cf5 changelog_sha256_12=23367b1bb27a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=88 file=INFORESTUDANTE_BOT_PROJECT_STATUS-88.md app_sha256_12=5720f52a45f9 changelog_sha256_12=8f634f84635c (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 88 — B3: horário, relatório e otimização vão para `outputs/` (v2.0.88)
+
+- **Pedido do dono (`ok`, retomado no dia seguinte):** a R88 da D79. Antes de mexer confirmei que a pasta estava como a deixei (v2.0.87, 211 ficheiros).
+- **`src/saidas.js` (novo):** `caminhoSaida(nome, base)` cria `outputs/` e devolve o caminho lá dentro.
+- **`src/ics-cli.js`, `src/relatorio.js`, `src/otimizar.js`:** por omissão escrevem em `outputs/` (`outputs/horario.ics`, `outputs/relatorio-<id>.md`, `outputs/otimizacao-<n>.json`) e dizem o caminho. `--saida` explícito do `ics` continua a escrever onde o dono disser. Mais ficheiros do que o habitual (4 em `src`), mas cada mudança é pequena.
+- **Testes (`test/saidas.test.js`, 4 novos; 2 testes de `test/ics-cli.test.js` acertados ao novo destino):** `caminhoSaida`, o relatório numa pasta temporária (sem nada novo na raiz), uma guarda que falha se o `otimizar` voltar a escrever na raiz, policy e `.gitignore`. Vistos a falhar primeiro; estraguei o relatório de propósito e o teste ficou vermelho.
+- **Notado, não corrigido:** `resultado-*.json`, `pedidos-*.json` e `execucao-*.log` continuam na raiz com dados pessoais; o `limpar` não varre `outputs/`.
+- **Docs:** `README.md`, `ROADMAP.md`, audit.
+- **Verificação:** 455 testes passam; `tsc` limpo. Não corri o `otimizar` (precisa do site real), nem `npm run ics` sobre uma captura real; não li ficheiros secretos.
 
 ## Round 87 — B2: o estado segue o perfil; o bloqueio fica comum (v2.0.87)
 

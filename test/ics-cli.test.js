@@ -24,18 +24,20 @@ function correr(/** @type {string[]} */ args, /** @type {(pasta: string) => void
     }
 }
 
-test('lê todos os *-feed.json de uma pasta e escreve horario.ics na pasta de trabalho', () => {
+test('lê todos os *-feed.json de uma pasta e escreve outputs/horario.ics (B3: fora da raiz)', () => {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'ics-cli-'));
     try {
         const dito = [];
         const codigo = executar([REAIS], { agora: AGORA, cwd: pasta, log: m => dito.push(m), erro: m => dito.push(m) });
         assert.equal(codigo, 0);
-        const ics = fs.readFileSync(path.join(pasta, 'horario.ics'), 'utf-8');
+        const ics = fs.readFileSync(path.join(pasta, 'outputs', 'horario.ics'), 'utf-8');
         assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
         const n = (ics.match(/BEGIN:VEVENT/g) || []).length;
         assert.ok(n > 0);
         assert.match(dito.join('\n'), new RegExp(`${n} aulas`));
-        assert.deepEqual(fs.readdirSync(pasta), ['horario.ics']);
+        assert.deepEqual(fs.readdirSync(pasta), ['outputs']);
+        assert.deepEqual(fs.readdirSync(path.join(pasta, 'outputs')), ['horario.ics']);
+        assert.match(dito.join('\n'), /outputs[\\/]horario\.ics/);
     } finally {
         fs.rmSync(pasta, { recursive: true, force: true });
     }
@@ -105,7 +107,7 @@ test('sem argumentos usa a captura mais recente de capturas/AAAA-MM-DD_HHMMSS/',
     });
     assert.equal(r.codigo, 0, r.dito);
     assert.match(r.dito, /1 ficheiro/);
-    assert.ok(r.ficheiros.includes('horario.ics'));
+    assert.ok(r.ficheiros.includes('outputs'));
 });
 
 test('capturas/ sem nenhuma captura com feeds: erro de uso', () => {

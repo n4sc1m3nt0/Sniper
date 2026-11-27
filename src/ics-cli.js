@@ -11,8 +11,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { eventosInscritosDoFeed, gerarIcs } = require('./calendario');
+const { caminhoSaida, PASTA_SAIDAS } = require('./saidas');
 
-const SAIDA_POR_OMISSAO = 'horario.ics';
+const NOME_POR_OMISSAO = 'horario.ics';
 
 /**
  * @param {string[]} argv
@@ -20,7 +21,8 @@ const SAIDA_POR_OMISSAO = 'horario.ics';
  * @returns {number} código de saída
  */
 function executar(argv, { agora = new Date(), cwd = process.cwd(), log = console.log, erro = console.error } = {}) {
-    let saida = SAIDA_POR_OMISSAO;
+    /** @type {string | null} */
+    let saida = null; // sem --saida, vai para outputs/ (B3)
     /** @type {string[]} */
     const caminhos = [];
     for (let i = 0; i < argv.length; i++) {
@@ -30,7 +32,7 @@ function executar(argv, { agora = new Date(), cwd = process.cwd(), log = console
             caminhos.push(argv[i]);
         }
     }
-    if (!/\.ics$/i.test(saida)) {
+    if (saida !== null && !/\.ics$/i.test(saida)) {
         erro(`A saída tem de terminar em .ics (recebi «${saida}»): não escrevo por cima de outros ficheiros.`);
         return 2;
     }
@@ -87,9 +89,11 @@ function executar(argv, { agora = new Date(), cwd = process.cwd(), log = console
         erro('Nenhuma aula de turmas inscritas nestes feeds (só entram as marcadas como inscritas pelo servidor). Não escrevi nada: confirma que o feed foi capturado com a sessão iniciada e com turmas gravadas.');
         return 1;
     }
-    fs.writeFileSync(path.resolve(cwd, saida), gerarIcs(aulas, { agora }));
+    const destino = saida === null ? caminhoSaida(NOME_POR_OMISSAO, cwd) : path.resolve(cwd, saida);
+    const mostrado = saida === null ? path.join(PASTA_SAIDAS, NOME_POR_OMISSAO) : saida;
+    fs.writeFileSync(destino, gerarIcs(aulas, { agora }));
     const ucs = new Set(aulas.map(a => a.uc)).size;
-    log(`${aulas.length} aulas de ${ucs} UC(s), de ${ficheiros.length} ficheiro(s), em ${saida}.`);
+    log(`${aulas.length} aulas de ${ucs} UC(s), de ${ficheiros.length} ficheiro(s), em ${mostrado}.`);
     return 0;
 }
 
