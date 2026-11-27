@@ -57,3 +57,80 @@ test('outputs/ está na policy e no .gitignore', () => {
     assert.ok([...(politica.paths || []), ...(politica.names || [])].some(x => x.replace(/\/$/, '') === 'outputs'));
     assert.match(fs.readFileSync(path.join(RAIZ, '.gitignore'), 'utf8'), /^\/outputs\/$/m);
 });
+
+// ---- R90: resultado-*.json, pedidos-*.json e execucao-*.log também vão para outputs/ ----
+const { ficheirosDeSaida } = require('../src/saidas');
+const { listarAntigos } = require('../src/limpar');
+const { recolherFicheiros } = require('../src/diagnostico');
+
+/** @param {string} pasta @param {string[]} nomes */
+function criar(pasta, nomes, conteudo = 'x') {
+    for (const nome of nomes) {
+        fs.mkdirSync(path.dirname(path.join(pasta, nome)), { recursive: true });
+        fs.writeFileSync(path.join(pasta, nome), conteudo);
+    }
+}
+
+test('ficheirosDeSaida junta outputs/ e a raiz (ficheiros antigos), sem falhar se outputs/ não existir', () => {
+    const pasta = pastaTemporaria();
+    try {
+        assert.deepEqual(ficheirosDeSaida(pasta, /^resultado-/), []);
+        criar(pasta, ['resultado-1.json', 'outputs/resultado-2.json', 'outputs/horario.ics', 'outro.json']);
+        assert.deepEqual(ficheirosDeSaida(pasta, /^resultado-.*\.json$/).map(f => path.relative(pasta, f)).sort(),
+            ['outputs/resultado-2.json', 'resultado-1.json']);
+    } finally {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+});
+
+test('o relatório lê o resultado, o log e os pedidos de outputs/ e escreve lá', () => {
+    const pasta = pastaTemporaria();
+    try {
+        criar(pasta, ['outputs/resultado-77.json'], JSON.stringify([{ uc: 'UC do teste', sucesso: true, turma: 'TP1' }]));
+        criar(pasta, ['outputs/execucao-77.log'], '2026-11-23T10:00:00.000Z arrancou\n');
+        criar(pasta, ['outputs/pedidos-77.json'], JSON.stringify([{ metodo: 'GET', caminho: '/lista', duracaoMs: 40, status: 200 }]));
+        const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'relatorio.js')], { cwd: pasta, encoding: 'utf8' });
+        assert.equal(r.status, 0, r.stderr + r.stdout);
+        const texto = fs.readFileSync(path.join(pasta, 'outputs', 'relatorio-77.md'), 'utf8');
+        assert.match(texto, /UC do teste/);
+        assert.match(texto, /arrancou/, 'leu o log de outputs/');
+        assert.match(texto, /Pedidos medidos: 1/, 'leu os pedidos de outputs/');
+    } finally {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+});
+
+test('o limpar varre outputs/ pelos padrões e nunca apaga o horario.ics nem o que é recente', () => {
+    const pasta = pastaTemporaria();
+    try {
+        criar(pasta, ['outputs/resultado-1.json', 'outputs/execucao-1.log', 'outputs/pedidos-1.json', 'outputs/relatorio-1.md',
+            'outputs/otimizacao-1.json', 'outputs/horario.ics', 'outputs/resultado-novo.json', 'execucao-velho.log']);
+        const velhos = ['outputs/resultado-1.json', 'outputs/execucao-1.log', 'outputs/pedidos-1.json', 'outputs/relatorio-1.md',
+            'outputs/otimizacao-1.json', 'outputs/horario.ics', 'execucao-velho.log'];
+        for (const f of velhos) fs.utimesSync(path.join(pasta, f), new Date(0), new Date(0));
+        const encontrados = listarAntigos(pasta, 30, Date.now()).map(f => path.relative(pasta, f)).sort();
+        assert.deepEqual(encontrados, ['execucao-velho.log', 'outputs/execucao-1.log', 'outputs/otimizacao-1.json', 'outputs/pedidos-1.json', 'outputs/relatorio-1.md', 'outputs/resultado-1.json']);
+    } finally {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+});
+
+test('o diagnóstico recolhe resultado, pedidos e log de outputs/, mas não o horario.ics', () => {
+    const pasta = pastaTemporaria();
+    try {
+        criar(pasta, ['outputs/resultado-1.json', 'outputs/pedidos-1.json', 'outputs/execucao-1.log', 'outputs/horario.ics', 'agendador.log']);
+        const recolhidos = recolherFicheiros(pasta).map(f => path.relative(pasta, f)).sort();
+        assert.deepEqual(recolhidos, ['agendador.log', 'outputs/execucao-1.log', 'outputs/pedidos-1.json', 'outputs/resultado-1.json']);
+    } finally {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+});
+
+test('guarda: a inscrição escreve os três ficheiros por caminhoSaida e o ensaio-caos lê por ficheirosDeSaida', () => {
+    const inscrever = fs.readFileSync(path.join(RAIZ, 'src', 'inscrever.js'), 'utf8');
+    for (const prefixo of ['execucao-', 'resultado-', 'pedidos-']) {
+        assert.match(inscrever, new RegExp('caminhoSaida\\(`' + prefixo), `inscrever.js tem de escrever ${prefixo}* por caminhoSaida`);
+        assert.doesNotMatch(inscrever, new RegExp('(?:writeFileSync|appendFileSync)\\(`' + prefixo), `inscrever.js não pode escrever ${prefixo}* na raiz`);
+    }
+    assert.match(fs.readFileSync(path.join(RAIZ, 'src', 'ensaioCaos.js'), 'utf8'), /ficheirosDeSaida/);
+});

@@ -1,13 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { posMortem } = require('./posmortem');
-const { caminhoSaida } = require('./saidas');
-
-function maisRecente(pasta, prefixo, extensao) {
-    return fs.readdirSync(pasta).filter(nome => nome.startsWith(prefixo) && nome.endsWith(extensao))
-        .map(nome => ({ nome, mtime: fs.statSync(path.join(pasta, nome)).mtimeMs }))
-        .sort((a, b) => b.mtime - a.mtime)[0]?.nome || null;
-}
+const { caminhoSaida, ficheirosDeSaida } = require('./saidas');
 
 /**
  * @param {{ resultados: any, logs?: string[], pedidos?: any[], posmortem?: boolean }} dados
@@ -43,12 +37,16 @@ function montarRelatorio({ resultados, logs = [], pedidos = [], posmortem = fals
 
 function main() {
     const pasta = process.cwd();
-    const ficheiroResultados = maisRecente(pasta, 'resultado-', '.json');
-    if (!ficheiroResultados) throw new Error('Não encontrei resultado-*.json nesta pasta.');
+    const maisRecente = ficheirosDeSaida(pasta, /^resultado-.*\.json$/)
+        .map(caminho => ({ caminho, mtime: fs.statSync(caminho).mtimeMs }))
+        .sort((a, b) => b.mtime - a.mtime)[0]?.caminho;
+    if (!maisRecente) throw new Error('Não encontrei resultado-*.json em outputs/ nem nesta pasta.');
+    const ficheiroResultados = path.basename(maisRecente);
     const id = ficheiroResultados.slice('resultado-'.length, -'.json'.length);
-    const resultados = JSON.parse(fs.readFileSync(path.join(pasta, ficheiroResultados), 'utf8'));
-    const ficheiroLog = `execucao-${id}.log`;
-    const ficheiroPedidos = `pedidos-${id}.json`;
+    const origem = path.dirname(maisRecente); // o log e os pedidos estão ao lado do resultado
+    const resultados = JSON.parse(fs.readFileSync(maisRecente, 'utf8'));
+    const ficheiroLog = path.join(origem, `execucao-${id}.log`);
+    const ficheiroPedidos = path.join(origem, `pedidos-${id}.json`);
     const logs = fs.existsSync(ficheiroLog) ? fs.readFileSync(ficheiroLog, 'utf8').split(/\r?\n/).filter(Boolean) : [];
     const pedidos = fs.existsSync(ficheiroPedidos) ? JSON.parse(fs.readFileSync(ficheiroPedidos, 'utf8')) : [];
     const texto = montarRelatorio({ resultados, logs, pedidos, posmortem: process.argv.includes('--posmortem') });

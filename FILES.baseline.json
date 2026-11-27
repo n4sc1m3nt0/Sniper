@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-27T09:08:42.119Z",
- "seal": "fb75d223e7decd30738b749f64f1a503e509313487b2dccbab679251945d0055",
+ "created": "2026-11-27T09:25:40.620Z",
+ "seal": "22132e2dc1579318a6f94c44781f5d6570a550cc82deae5181e547139cb25789",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 37837,
-   "sha256": "4a25f0c30cbb164433dd508ad1e0e435e6191b32fbf49a996890de3f77adca60"
+   "size": 39611,
+   "sha256": "c5255afcc19b4948e8b87653e626f8689557a3e26ea063fde515019ea5a461bf"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 9882,
-   "sha256": "5cac189785dccfecb7471f7e62dec97afaa5e00fccb87a50989cd38c0063e8cd"
+   "size": 9883,
+   "sha256": "afa05dc85c103f044dde8b058517dec707adbedbf01e8e5b54a03b7d681db74f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-89.md",
-   "size": 66498,
-   "sha256": "57801244b99fea2c4090f5bb7a49c5f400355800e37cb6e143112c44c5da381f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-90.md",
+   "size": 67001,
+   "sha256": "e9c855a2a37d73a07f5a4e9d933ab50a3c84d62cae43828962e85f9f69453b1b"
   },
   {
    "path": "README.md",
-   "size": 23261,
-   "sha256": "61d29141cf372515ad94bc1817cc071e620a57d1c72217e4cdda18a414d9f25f"
+   "size": 23277,
+   "sha256": "855765c53984aad0429ecf7aa16e781d647d905357da516ea0fa61ac1aa5c8bc"
   },
   {
    "path": "ROADMAP.md",
-   "size": 32752,
-   "sha256": "2951c8968da89a434bd2d4fe3abaaa92f9f0343dc4fd0a3ed3f2fc912aa5d018"
+   "size": 32914,
+   "sha256": "9006df2fac014ed607ed237cddc164b041ef0b4e84cf7b4dfb40e7fe59d732b0"
   },
   {
    "path": "chicla.policy.json",
@@ -65,8 +65,8 @@
   },
   {
    "path": "docs/AUDIT-RONDA-85.md",
-   "size": 7903,
-   "sha256": "5fd1ea860adfb9eb1cf8f4f5a16288a32d5effabc25496deec0e3e4db0de11b6"
+   "size": 7936,
+   "sha256": "aab8a0aba035fe01311cd5597f32aae5297dda956abc17bb5a81937bb1d8cf99"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -80,8 +80,8 @@
   },
   {
    "path": "docs/NOTAS-DE-DESENVOLVIMENTO.md",
-   "size": 30160,
-   "sha256": "7da6d244f3aa924dbb87bacb0cf483a4a793bd7c7e28aac862d57f6bccb873ff"
+   "size": 30168,
+   "sha256": "b65f12a2994cf07a4a1b650478298fc82eb07f25fb0508bd95ce2df543bd1e79"
   },
   {
    "path": "docs/OUTRO-ALUNO.md",
@@ -420,8 +420,8 @@
   },
   {
    "path": "src/diagnostico.js",
-   "size": 4790,
-   "sha256": "9e68d825afe8c50702729e49b69322e5ef19668497209ed9a2c4cfc9edafd467"
+   "size": 5015,
+   "sha256": "c750ed19ab0b6bdee6d387b6b25abf8600d1969e4a0e5adf6cbb0c4e41bbdfee"
   },
   {
    "path": "src/email.js",
@@ -430,8 +430,8 @@
   },
   {
    "path": "src/ensaioCaos.js",
-   "size": 5346,
-   "sha256": "5d65527a25ecfe174980033946936a396a431ecb7bd6050437eef04c5a2b1169"
+   "size": 5359,
+   "sha256": "01ef538118179a1f189b76963a612d742483a5e7c62500c617a74293f2c2940a"
   },
   {
    "path": "src/ensaioEstado.js",
@@ -495,8 +495,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 54694,
-   "sha256": "948fae9ede4cd82418fc3a9b2abbfe35c214fef1f5e13d806ddd1c2805c56be8"
+   "size": 54816,
+   "sha256": "366013c52a2ef7ff7ddad2adfce569d442b8a309e8178cb6f66f06cdba72ef6a"
   },
   {
    "path": "src/latencia.js",
@@ -510,8 +510,8 @@
   },
   {
    "path": "src/limpar.js",
-   "size": 3582,
-   "sha256": "63f3ca05b78ae8644c437a810564cf0ace7d60d29c1b10c1e339996c164da48d"
+   "size": 4180,
+   "sha256": "c8bcb788fc3d14dda1cd7c9843e1b5e7f4da5cbf58190f2ff584e778c0929079"
   },
   {
    "path": "src/listarTurmas.js",
@@ -575,8 +575,8 @@
   },
   {
    "path": "src/relatorio.js",
-   "size": 3689,
-   "sha256": "a78c8abb2771287f6a070583082138d6a4116be5886e6254d7f9c75c74db4f5c"
+   "size": 3715,
+   "sha256": "1c76a79db71f7a38261f7632b64b707f2ecd047caed67b9da680121e90b37869"
   },
   {
    "path": "src/relogio.js",
@@ -595,8 +595,8 @@
   },
   {
    "path": "src/saidas.js",
-   "size": 736,
-   "sha256": "7ca335b5da02b13ee42bf88faa348380995b174db99024c38dd3771f2c003c0e"
+   "size": 1436,
+   "sha256": "c6aa5ce1f763a340b7f66846363e045fe46c7e9042d0f088288496a5e5870e45"
   },
   {
    "path": "src/shutdown.js",
@@ -1020,8 +1020,8 @@
   },
   {
    "path": "test/saidas.test.js",
-   "size": 2930,
-   "sha256": "ffb09bc78af68eebf3954565bab95e30f158279a4cd27399a9eb3afa2e95d13f"
+   "size": 7516,
+   "sha256": "7a5321fba203f34a45a4b5f2a54dfba0805e8ecc4f392e6c67bf2def5afc82bc"
   },
   {
    "path": "test/scripts-sem-efeitos.test.js",
@@ -1066,7 +1066,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "9af98c88794946eaa3b85bf1d37e13994d22e76bb1bde618a9d0cb04420a712d"
+   "sha256": "6ef35e4aac1e64926ae19ed52024704a1913ee0be7050bcc22926d05412c1284"
   }
  ]
 }

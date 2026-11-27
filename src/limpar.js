@@ -41,6 +41,16 @@ function listarAntigos(pasta, dias = 30, agora = Date.now(), opcoes = {}) {
         const absoluto = path.join(raiz, item.name);
         if (fs.statSync(absoluto).mtimeMs < limite) encontrados.push(absoluto);
     }
+    // R90: o resultado, o log, os pedidos, o relatório e a otimização vivem em outputs/; aí só se apagam estes
+    // padrões (nunca o horario.ics, que o dono pode querer guardar).
+    const saidas = path.join(raiz, 'outputs');
+    if (fs.existsSync(saidas)) {
+        for (const item of fs.readdirSync(saidas, { withFileTypes: true })) {
+            if (!item.isFile() || !PADROES.some(padrao => padrao.test(item.name))) continue;
+            const absoluto = path.join(saidas, item.name);
+            if (fs.statSync(absoluto).mtimeMs < limite) encontrados.push(absoluto);
+        }
+    }
     return encontrados;
 }
 

@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
 const { carregarEstado, registarFase, resultadoConcluido } = require('./estado');
+const { caminhoSaida } = require('./saidas');
 const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
@@ -856,7 +857,7 @@ function notificarSemAguardar(config, resultados, log) {
 async function main({ saida = () => {} } = {}) {
     const config = carregarConfig();
     const idExecucao = Date.now();
-    const ficheiroLog = `execucao-${idExecucao}.log`;
+    const ficheiroLog = caminhoSaida(`execucao-${idExecucao}.log`); // R90: em outputs/, fora da raiz
     const log = (...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         saida(linha);
@@ -942,7 +943,7 @@ async function main({ saida = () => {} } = {}) {
         for (const r of resultados) {
             log(`  ${r.uc}: ${r.sucesso ? `sucesso (${r.turma}${r.simulado ? ', simulado' : ''})` : `falhou (${r.motivo})`}`);
         }
-        fs.writeFileSync(`resultado-${idExecucao}.json`, JSON.stringify(resultados, null, 2));
+        fs.writeFileSync(caminhoSaida(`resultado-${idExecucao}.json`), JSON.stringify(resultados, null, 2));
 
         if (process.env.PAUSAR_NO_FIM === 'true' && !controller.signal.aborted) await page.pause();
     } catch (err) {
@@ -954,7 +955,7 @@ async function main({ saida = () => {} } = {}) {
         await fecharBrowser().catch(err => log(`Erro ao fechar o browser: ${err.message}`));
         if (metricasPedidos) {
             await metricasPedidos.finalizar();
-            fs.writeFileSync(`pedidos-${idExecucao}.json`, `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
+            fs.writeFileSync(caminhoSaida(`pedidos-${idExecucao}.json`), `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
         }
         if (medidorLatencia) {
             fs.mkdirSync('debug/latencias', { recursive: true });

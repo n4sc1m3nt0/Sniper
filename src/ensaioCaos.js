@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
 const { spawn } = require('node:child_process');
+const { ficheirosDeSaida } = require('./saidas');
 
 const raiz = path.resolve(__dirname, '..');
 
@@ -81,9 +82,9 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {})
         }, pasta);
         if (resultado.codigo !== 0) throw new Error(`Bot terminou com código ${resultado.codigo ?? resultado.sinal}.`);
         if (!logMock.includes('Caos injetado')) throw new Error('A seed do ensaio não injetou nenhuma falha 503.');
-        const ficheiroResultado = fs.readdirSync(pasta).find(nome => /^resultado-.*\.json$/.test(nome));
+        const ficheiroResultado = ficheirosDeSaida(pasta, /^resultado-.*\.json$/)[0];
         if (!ficheiroResultado) throw new Error('O bot não produziu o ficheiro de resultados.');
-        const resultados = JSON.parse(fs.readFileSync(path.join(pasta, ficheiroResultado), 'utf8'));
+        const resultados = JSON.parse(fs.readFileSync(ficheiroResultado, 'utf8'));
         const falhas = resultados.filter(item => !item.sucesso);
         if (falhas.length) throw new Error(`O bot não recuperou todas as UCs: ${falhas.map(x => `${x.uc}: ${x.motivo}`).join('; ')}`);
         console.log(`Ensaio concluído: ${resultados.length} UC(s) simuladas; falhas HTTP 503 injetadas e recuperadas; nenhuma inscrição real foi submetida.`);

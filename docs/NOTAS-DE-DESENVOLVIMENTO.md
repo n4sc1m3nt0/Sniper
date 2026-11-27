@@ -138,7 +138,7 @@ Como confirmámos que não podes usar o telemóvel em paralelo, o bot tem de agu
 
 ### Mais reforços de código (09/09, 2ª ronda)
 5. **O script agora termina sozinho.** Havia um `page.pause()` no fim que faria o processo ficar preso para sempre à espera de interação manual — corrigido para só pausar se pedires explicitamente (`PAUSAR_NO_FIM=true`), nunca na execução real.
-6. **Log persistente em ficheiro** (`execucao-*.log` e `agendador.log`), para conseguires investigar depois mesmo que o Terminal feche ou o Mac reinicie.
+6. **Log persistente em ficheiro** (`outputs/execucao-*.log` e `agendador.log`), para conseguires investigar depois mesmo que o Terminal feche ou o Mac reinicie.
 7. **Notificação "heartbeat" ao arrancar** — recebes um push logo quando a execução começa, para saberes que o agendador disparou corretamente (mesmo antes de saberes o resultado final).
 8. **`agendar.js` reinicia o `inscrever.js` automaticamente** até 3 vezes se ele rebentar por completo (não uma UC isolada — um crash geral do processo).
 9. ~~Verificação em PARALELO real (09/09, 3ª ronda). Confirmámos que várias abas na mesma sessão coexistem sem conflito...~~ **CORRIGIDO — ver secção seguinte, isto estava errado.**

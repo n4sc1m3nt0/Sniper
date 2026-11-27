@@ -17,4 +17,22 @@ function caminhoSaida(nome, base = process.cwd()) {
     return path.join(pasta, nome);
 }
 
-module.exports = { caminhoSaida, PASTA_SAIDAS };
+/**
+ * Ficheiros cujo nome cumpre `padrao`, em `outputs/` e na raiz (onde as versões antigas os escreviam).
+ * Devolve caminhos absolutos; `outputs/` primeiro. Ignora ligações simbólicas e pastas.
+ * @param {string} base
+ * @param {RegExp} padrao
+ * @returns {string[]}
+ */
+function ficheirosDeSaida(base, padrao) {
+    const encontrados = [];
+    for (const pasta of [path.join(base, PASTA_SAIDAS), base]) {
+        if (!fs.existsSync(pasta)) continue;
+        for (const item of fs.readdirSync(pasta, { withFileTypes: true })) {
+            if (item.isFile() && padrao.test(item.name)) encontrados.push(path.join(pasta, item.name));
+        }
+    }
+    return encontrados;
+}
+
+module.exports = { caminhoSaida, ficheirosDeSaida, PASTA_SAIDAS };

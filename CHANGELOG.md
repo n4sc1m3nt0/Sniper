@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=89 file=INFORESTUDANTE_BOT_PROJECT_STATUS-89.md app_sha256_12=2dda0a54db52 changelog_sha256_12=291c06b9aa7a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=90 file=INFORESTUDANTE_BOT_PROJECT_STATUS-90.md app_sha256_12=169095efc6d6 changelog_sha256_12=f50ad1682d8d (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 90 — resultado, pedidos e log de execução vão para `outputs/` (v2.0.90)
+
+- **Pedido do dono (`ok`):** a ronda sugerida na R89, a partir do que ficou notado na R88.
+- **`src/inscrever.js`:** `execucao-<id>.log`, `resultado-<id>.json` e `pedidos-<id>.json` passam a ser escritos por `caminhoSaida`, ou seja, em `outputs/`.
+- **`src/saidas.js`:** novo `ficheirosDeSaida(base, padrão)`, que junta `outputs/` e a raiz (para as execuções antigas).
+- **Quem os lê acompanha:** `src/relatorio.js` (resultado, log e pedidos de `outputs/`, ou da raiz nas versões antigas; o log e os pedidos são os que estão ao lado do resultado), `src/diagnostico.js`, `src/ensaioCaos.js`. O `src/limpar.js` passa a varrer também `outputs/`, só pelos padrões de sempre: nunca apaga o `horario.ics`.
+- **Mais ficheiros do que o habitual** (6 em `src`: não dava para separar sem deixar quem escreve e quem lê em desacordo), cada um com mudanças pequenas.
+- **Testes (5 novos em `test/saidas.test.js`, vistos a falhar primeiro):** `ficheirosDeSaida`, o relatório a partir de `outputs/`, o `limpar` (apaga só os padrões, nunca o `.ics` nem o recente), o diagnóstico (inclui `outputs/`, não o `.ics`) e uma guarda contra a inscrição voltar a escrever na raiz. Estraguei de propósito a inscrição e o `limpar` e os testes ficaram vermelhos.
+- **Fica na raiz:** o `agendador.log` (escrito pelo `agendar`, com rotação própria; não mexi). Dados pessoais também, mas é a mesma classe e merece a sua ronda se o dono quiser.
+- **Verificação:** 460 testes passam; `tsc` limpo; `npm run check` passou tudo; `npm run ensaio-caos` (mock, `DRY_RUN`) concluiu com as 4 UCs simuladas. Não corri o site real nem o macOS; nenhuma gravação real; não li ficheiros secretos.
 
 ## Round 89 — B4 e B5: documentação do audit (v2.0.89)
 

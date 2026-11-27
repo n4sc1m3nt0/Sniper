@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { ficheirosDeSaida } = require('./saidas');
 
 function mascararTexto(texto) {
     return String(texto)
@@ -14,7 +15,7 @@ function mascararTexto(texto) {
         .replace(/^(INFORESTUDANTE_USER|INFORESTUDANTE_PASS|PASSWORD|PASS|TOKEN|COOKIE)\s*=.*$/gim, '$1=[REDACTED]')
         .replace(/(authorization\s*:\s*bearer\s+)[^\s"']+/gi, '$1[REDACTED]')
         .replace(/(set-cookie\s*:\s*)[^\r\n]+/gi, '$1[REDACTED]')
-        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[EMAIL REDACTED]')
+        .replace(/[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,255}\.[A-Z]{2,}/gi, '[EMAIL REDACTED]') // C0.5: limites para não ser quadrático
         .replace(/(https?:\/\/[^\s"']+)\?[^\s"']+/gi, '$1?[QUERY REDACTED]')
         .replace(/((?:n[º°.]?\s*mecanogr[aá]fico|student\s*id|n[uú]mero\s*de\s*aluno)\s*[:=]?\s*)\d{5,}/gi, '$1[ID REDACTED]');
 }
@@ -32,8 +33,10 @@ function recolherFicheiros(raiz) {
     };
     adicionarDir(path.join(raiz, 'debug'));
     adicionarDir(path.join(raiz, 'screenshots'));
+    // R90: o log, o resultado e os pedidos vivem em outputs/ (e, nas versões antigas, na raiz); o agendador.log fica na raiz.
+    ficheiros.push(...ficheirosDeSaida(raiz, /^(?:execucao-.*\.log|resultado-.*\.json|pedidos-.*\.json)$/));
     for (const nome of fs.readdirSync(raiz)) {
-        if (/^(?:execucao-.*\.log|agendador\.log|resultado-.*\.json|pedidos-.*\.json)$/.test(nome)) ficheiros.push(path.join(raiz, nome));
+        if (nome === 'agendador.log') ficheiros.push(path.join(raiz, nome));
     }
     return [...new Set(ficheiros)];
 }
@@ -57,6 +60,7 @@ function criarDiagnostico({ raiz = process.cwd(), destino, incluirScreenshots = 
         fs.writeFileSync(path.join(temporario, 'LEIA-ME.txt'), [
             'Pacote de diagnóstico InforEstudante.',
             'Ficheiros de texto foram mascarados para remover credenciais, cookies, emails e identificadores conhecidos.',
+            'Atenção: nomes (do aluno, de docentes) e outros dados pessoais nas páginas HTML não são mascarados. Revê antes de partilhar.',
             incluirScreenshots ? 'Screenshots foram incluídos a pedido e não foram alterados; reveja-os antes de partilhar.' : 'Screenshots PNG foram omitidos porque dados dentro de imagens não podem ser mascarados com segurança pelo pacote de texto.'
         ].join('\n') + '\n');
         const zip = spawnSync('zip', ['-qr', destinoFinal, '.'], { cwd: temporario, encoding: 'utf8' });
