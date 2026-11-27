@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=88 file=INFORESTUDANTE_BOT_PROJECT_STATUS-88.md app_sha256_12=5720f52a45f9 changelog_sha256_12=8f634f84635c (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=89 file=INFORESTUDANTE_BOT_PROJECT_STATUS-89.md app_sha256_12=2dda0a54db52 changelog_sha256_12=291c06b9aa7a (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 89 — B4 e B5: documentação do audit (v2.0.89)
+
+- **Pedido do dono (`ok`):** só documentação, como a D79 fixou; o que ficou notado na R88 (`resultado-*.json`, `pedidos-*.json`, `execucao-*.log` na raiz e o `limpar`) fica para outra ronda.
+- **`README.md`:** os scripts `deriva`, `check` e `typecheck`; as variáveis de ambiente em falta (`CAPTURAS_DIR`, `CAPTURAR_ESPERA_MS`, `SEMANAS`, `PREFLIGHT_DISK_MIN_MB`, `ESTADO_PATH`, `AGENDADOR_LOCK_PATH`, `MOCK_BASE_URL` e as três internas do agendador); a secção «O que os alertas levam e para onde vão» (ntfy.sh e Resend; o que levam, escrito a partir do código).
+- **`docs/RUNBOOK-DIA-D.md`:** o passo 2 passa a testar também o `--email` e diz que o email ativo sem chave põe o go/no-go vermelho, e como usar um perfil.
+- **`.env.example`:** aponta para a secção do README com as restantes variáveis.
+- **Audit:** os achados B4 e B5 marcados como feitos; o audit R85 fica fechado (B1 a B5).
+- **Verificação:** só documentação, sem código novo. Corri os testes e o `tsc` para ver que nada se estragou: 455 testes passam, `tsc` limpo, manifesto completo. Não verifiquei o que o Resend guarda (o README só manda ver a política dele); não li ficheiros secretos.
 
 ## Round 88 — B3: horário, relatório e otimização vão para `outputs/` (v2.0.88)
 

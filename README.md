@@ -76,6 +76,9 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run vigia` | Vigia vagas sem submeter inscrições; aceita `-- --intervalo-segundos 60 --duracao-minutos 60` (mínimo 30 s); avisa quando uma vaga abre e volta a avisar se fechar e reabrir. |
 | `npm run ensaio` | Ensaia a navegação entre UCs usando a coluna "Ver Horário" (nunca clica em "Gravar"). |
 | `npm run ensaio-caos` | Ensaio end-to-end contra o mock: injeta respostas 503 determinísticas e corre em `DRY_RUN`, sem tocar no serviço real. |
+| `npm run deriva` | **Só leitura.** Compara a classificação e a estrutura das páginas reais com as fixtures anonimizadas, para saberes cedo se o site mudou. Corre-o todos os dias na semana antes do dia das inscrições. |
+| `npm run check` | Corre tudo o que se pode verificar sem o site real: testes unitários, mock ponta a ponta, `tsc`, consistência e manifesto. |
+| `npm run typecheck` | Só o `tsc --noEmit` (verificação de tipos). |
 | `npm run mock` | Arranca um servidor local que imita o InforEstudante, para testares sem tocar no site real. |
 | `npm run agendar` | **Modo normal no dia:** espera pela hora do `config.json` e arranca a inscrição. |
 | `npm run inscrever-agora` | Arranca a inscrição já, sem esperar pela hora. |
@@ -95,6 +98,14 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `HEADLESS=true` | Corre sem janela do browser (nos scripts de inscrição, o padrão é com janela). |
 | `TIMEOUT_ESPERA_MS` | Sobrepõe o tempo limite do `config.json`. |
 | `PAUSAR_NO_FIM=true` | Pausa no fim para inspecionares a página (só para depuração). |
+| `CAPTURAS_DIR` | Pasta onde o `capturar` guarda as capturas (por omissão `capturas`). |
+| `CAPTURAR_ESPERA_MS` | Espera do `capturar` para o calendário carregar (por omissão 3000 ms). O `capturar` corre sem janela, a menos que ponhas `HEADLESS=false`. |
+| `SEMANAS` | Quantas semanas o `verificar` lê (por omissão 24). |
+| `PREFLIGHT_DISK_MIN_MB` | Espaço livre mínimo que o `preflight` exige (por omissão 100 MB). |
+| `ESTADO_PATH` | Ficheiro do estado das UCs (por omissão `estado.json`, ou `configs/<perfil>.estado.json` com um perfil). |
+| `AGENDADOR_LOCK_PATH` | Ficheiro de bloqueio do agendador (por omissão `./agendador.lock`; comum a todos os perfis). |
+| `MOCK_BASE_URL` | Aponta os scripts para o mock local em vez do site real (exemplo em «Antes do dia das inscrições»). |
+| `INFORESTUDANTE_ALVO_EPOCH_MS`, `INFORESTUDANTE_KEEPALIVE_SEGUNDOS`, `INFORESTUDANTE_OFFSET_SERVIDOR_MS` | **Internas:** o `agendar` define-as para o processo da inscrição. Não as definas à mão. |
 
 ## Antes do dia das inscrições
 
@@ -196,6 +207,16 @@ caffeinate -i npm run agendar
 3. Põe esse nome em `config.json` → `notificacao.ntfyTopic` e `"ativa": true`.
 
 Recebes um aviso quando o bot arranca e outro com o resultado final.
+
+#### O que os alertas levam e para onde vão
+
+Cada alerta sai da tua máquina para serviços de terceiros: o **ntfy.sh** (push) e, se ativares `notificacao.email`, o **Resend** (email). Pelo que está no código, levam:
+
+- o **modo** (simulação ou gravação real) e os **nomes das UCs**;
+- a **turma** e o **resultado** de cada UC (confirmada, simulada ou falhada e o motivo);
+- no go/no-go e no agendador, **o que falta** (relógio, rede, corrente) e a hora do prazo.
+
+Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o que estás a cursar): quem souber o teu tópico do ntfy vê-os, e os emails passam pelo Resend (vê a política dele sobre o que guarda). Usa um tópico difícil de adivinhar e, no email, um remetente de um domínio teu verificado.
 
 ## Estrutura do projeto
 

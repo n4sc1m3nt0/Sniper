@@ -54,6 +54,7 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 - O README não menciona os scripts `check`, `typecheck` e `deriva`.
 - O `.env.example` não lista variáveis que o código lê: `ESTADO_PATH`, `AGENDADOR_LOCK_PATH`, `HEADLESS`, `CAPTURAS_DIR`, `PREFLIGHT_DISK_MIN_MB` e outras; algumas estarão documentadas no README, não conferi uma a uma.
 - **Sugestão:** uma ronda só de documentação.
+- **Atualização (ronda 89, D79):** feito, e o B4 também: README (scripts `deriva`, `check` e `typecheck`; as variáveis de ambiente em falta; secção «O que os alertas levam e para onde vão»), `docs/RUNBOOK-DIA-D.md` (passo 2: `--email` e perfil) e `.env.example`. Só documentação: nenhum código mudou.
 
 ## Por correr ou por fechar (do dono, nada marcado feito aqui)
 

@@ -1,12 +1,12 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-27T08:43:08.333Z",
- "seal": "c44297eaab7ff6427c01e62e120ea247a00bdd5fa66f47ba13c0680c5a7339f7",
+ "created": "2026-11-27T09:08:42.119Z",
+ "seal": "fb75d223e7decd30738b749f64f1a503e509313487b2dccbab679251945d0055",
  "files": [
   {
    "path": ".env.example",
-   "size": 1203,
-   "sha256": "973c0d006fc7c50823d6599575a51877d659bf71a9e5ab5d9fd49ec637b63bd3"
+   "size": 1434,
+   "sha256": "0cb78eaedd84fe9e894f1d23432b5dc409596d3b19e6125984b9ea56be4dd03d"
   },
   {
    "path": ".gitignore",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 36593,
-   "sha256": "f50560f24267ff05d4ba297111d6ad88d16b56305809df495a2c93a8bac3d81d"
+   "size": 37837,
+   "sha256": "4a25f0c30cbb164433dd508ad1e0e435e6191b32fbf49a996890de3f77adca60"
   },
   {
    "path": "CLAUDE.md",
@@ -31,22 +31,22 @@
   {
    "path": "FILES.manifest",
    "size": 9882,
-   "sha256": "8c92bd7bdc249528d2a0c748d8374f31e4bffc9779a243aa5f552aeaff0621ba"
+   "sha256": "5cac189785dccfecb7471f7e62dec97afaa5e00fccb87a50989cd38c0063e8cd"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-88.md",
-   "size": 66125,
-   "sha256": "661f7a1b8c2de4d69edfbf35c854b85fdae4d737188dcb6637b6fe24d0619527"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-89.md",
+   "size": 66498,
+   "sha256": "57801244b99fea2c4090f5bb7a49c5f400355800e37cb6e143112c44c5da381f"
   },
   {
    "path": "README.md",
-   "size": 21024,
-   "sha256": "cd8cea6dbc79fe24243ec697d310aa0287923b166ccca47c65b53814331030ca"
+   "size": 23261,
+   "sha256": "61d29141cf372515ad94bc1817cc071e620a57d1c72217e4cdda18a414d9f25f"
   },
   {
    "path": "ROADMAP.md",
-   "size": 32710,
-   "sha256": "38796eb8be998ddc1b02ecee89a983e3c55ba08a858eea569a2c6ffd33b9da16"
+   "size": 32752,
+   "sha256": "2951c8968da89a434bd2d4fe3abaaa92f9f0343dc4fd0a3ed3f2fc912aa5d018"
   },
   {
    "path": "chicla.policy.json",
@@ -65,8 +65,8 @@
   },
   {
    "path": "docs/AUDIT-RONDA-85.md",
-   "size": 7589,
-   "sha256": "19f75227bb23b9b6b7da15f920d3f8d815c225399054f701d8939d9d306da164"
+   "size": 7903,
+   "sha256": "5fd1ea860adfb9eb1cf8f4f5a16288a32d5effabc25496deec0e3e4db0de11b6"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -95,8 +95,8 @@
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
-   "size": 4904,
-   "sha256": "370eeaf771bb53b01e3cc0a5aefdf1719979b20afd3a4f0a2040d0a3c8e22a8c"
+   "size": 5164,
+   "sha256": "e2e2191e8c96102c186df4f415308b5b7a5a94a012acc0a278044abb0ef04d98"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md",
@@ -1066,7 +1066,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "260d5855dae5592e095a5b64571870b3b7183547cd27cbcb632d6720122d26fb"
+   "sha256": "9af98c88794946eaa3b85bf1d37e13994d22e76bb1bde618a9d0cb04420a712d"
   }
  ]
 }
