@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=90 file=INFORESTUDANTE_BOT_PROJECT_STATUS-90.md app_sha256_12=169095efc6d6 changelog_sha256_12=f50ad1682d8d (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=91 file=INFORESTUDANTE_BOT_PROJECT_STATUS-91.md app_sha256_12=6f05cc0f6692 changelog_sha256_12=d53ba640dfed (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 91 — títulos do ntfy com acentos (v2.0.91)
+
+- **Pedido do dono:** duas correções pequenas antes do audit final. Esta é a primeira: nos pushes do ntfy, o título mostrava `?` onde havia «ã», «ç» ou «·» (por exemplo «SIMULA??O · InforEstudante: VERMELHO, n?o vai inscrever»). A segunda (o email repetir todos os pushes) fica para a R92, à espera da D80.
+- **Causa:** o título vai no cabeçalho HTTP `Title`; o ntfy só lê bem ASCII cru. A documentação do ntfy manda codificar o resto como RFC 2047 (`=?UTF-8?B?<base64>?=`).
+- **`src/notificacoes.js`:** nova `codificarCabecalho(titulo)`: ASCII fica como está; o resto vai em palavras `=?UTF-8?B?…?=` de no máximo 75 caracteres, divididas por carácter (nunca a meio de um emoji ou de um «ã»); quebras de linha viram espaço; um título ASCII que contenha `=?` também se codifica. O `enviarNtfy` usa-a. O corpo da mensagem não muda (já ia em UTF-8) e o email também não (JSON, UTF-8).
+- **`src/preflight.js`:** o título do `preflight --ntfy` passa a «Teste de notificação · InforEstudante», com acentos de propósito: o dono vê no telemóvel se chegam bem.
+- **Testes:** `test/ntfy-titulo.test.js` (novo, 8 testes, sem rede): os títulos reais do bot, ASCII inalterado, título comprido, carácter de vários bytes em cada posição da fronteira dos 45 bytes, quebra de linha, `=?` literal, corpo inalterado e o título do `preflight`. 5 vistos falhar antes (os 3 de controlo passam antes e depois). 8 mutações apanhadas, cada uma por pelo menos um teste (nunca codificar, palavras de 200 bytes, partir pares de substituição, codificar até o ASCII, não tirar quebras de linha, `=?` literal cru, enviar o título cru, título do `preflight` sem acentos); a de partir pares de substituição escapou à 1.ª versão dos testes e fechou-se com o teste da fronteira. Os títulos reais também descodificam para o original com o `email.header` do Python, outra implementação da RFC.
+- **Documentação:** README (secção dos alertas) e passo 2 do `docs/RUNBOOK-DIA-D.md`.
+- **Não corri:** nenhum envio ao ntfy.sh real (sem rede neste ambiente), nem em telemóvel; macOS; o site real.
 
 ## Round 90 — resultado, pedidos e log de execução vão para `outputs/` (v2.0.90)
 

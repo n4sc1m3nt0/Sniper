@@ -218,6 +218,8 @@ Cada alerta sai da tua máquina para serviços de terceiros: o **ntfy.sh** (push
 
 Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o que estás a cursar): quem souber o teu tópico do ntfy vê-os, e os emails passam pelo Resend (vê a política dele sobre o que guarda). Usa um tópico difícil de adivinhar e, no email, um remetente de um domínio teu verificado.
 
+Os títulos dos pushes têm acentos («SIMULAÇÃO», «não»). O ntfy mostrava um `?` no lugar deles, porque o título vai num cabeçalho HTTP; desde a ronda 91 o bot codifica-o (RFC 2047, `=?UTF-8?B?…?=`) antes de o enviar. Para ver no telemóvel, `npm run preflight -- --ntfy` envia um push com o título «Teste de notificação · InforEstudante»: tem de aparecer com o «ç», o «ã» e o «·», sem `?`.
+
 ## Estrutura do projeto
 
 ```

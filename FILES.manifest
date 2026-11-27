@@ -2,11 +2,11 @@
 .env.example	4a9d5cdc	1434
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	e04133f0	39611
+CHANGELOG.md	bd3dbcd5	41799
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	6ff4a01f	32601
-INFORESTUDANTE_BOT_PROJECT_STATUS-90.md	a10381d2	67001
-README.md	d7f5020d	23277
+FILES.baseline.json	688df551	32602
+INFORESTUDANTE_BOT_PROJECT_STATUS-91.md	186d6869	68594
+README.md	6dafdef0	23695
 ROADMAP.md	f655ef83	32914
 chicla.policy.json	c7b90bb1	259
 config.example.json	30d21df0	1076
@@ -17,7 +17,7 @@ docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
 docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
-docs/RUNBOOK-DIA-D.md	1a14e30d	5164
+docs/RUNBOOK-DIA-D.md	65a81bd6	5245
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
@@ -106,13 +106,13 @@ src/lock.js	8efe22a4	4506
 src/login.js	b4844df2	3685
 src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
-src/notificacoes.js	031c6c57	2060
+src/notificacoes.js	b63e87ba	3373
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	16af766c	3511
 src/pontosControlo.js	66a35ba4	3632
 src/posmortem.js	8b8f1d55	3395
-src/preflight.js	71ffc528	7953
+src/preflight.js	d3a2de0c	8043
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
@@ -186,6 +186,7 @@ test/lock.test.js	158a33af	4959
 test/mock-replay.test.js	5e16cfd6	2585
 test/modo-gravacao.test.js	122a356d	3898
 test/notas-rodape.test.js	45d7effb	4310
+test/ntfy-titulo.test.js	7e9e75f9	5965
 test/outro-aluno.test.js	303a7d59	2378
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
@@ -211,4 +212,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	58f58ad5	458
+version.mjs	2b25e1f3	458
