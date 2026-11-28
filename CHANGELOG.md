@@ -1,7 +1,26 @@
-<!-- CHANGELOG_FINGERPRINT: seq=99 file=INFORESTUDANTE_BOT_PROJECT_STATUS-99.md app_sha256_12=44446272c2a4 changelog_sha256_12=04b1b0b7c4db (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=101 file=INFORESTUDANTE_BOT_PROJECT_STATUS-101.md app_sha256_12=319ea06791dd changelog_sha256_12=995749809b6f (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 101 — D96: fundo pintado e terminais atuais (v2.0.101)
+
+- **Pedido do dono:** não tratar terminais antigos; pintar o fundo do terminal no azul escuro da maqueta; não percebeu o `NO_COLOR`. Só documentação, nenhum código.
+- **D96 (ROADMAP):** terminal atual (24 bits e UTF-8); sem recuo de cores, sem ASCII e sem `NO_COLOR` na interface; ecrã alternativo do Ink com o fundo todo pintado em `#16181D`; resumo no ecrã normal ao sair; sem terminal interativo há texto simples. Altera a D91 e a D92.
+- **Verificado, não suposto:** o Ink 8.0.0 tem `backgroundColor` no `Box` e a opção `alternateScreen`.
+- **`docs/DESIGN-CLI.md`:** secção «Terminal» nova, «Cores» com um só tema e o fundo, «Símbolos» só Unicode, verificação com o ecrã alternativo e o fundo.
+- **Consequência minha, reversível:** o tema claro saiu do âmbito (com fundo próprio não há problema de legibilidade).
+- **Por confirmar (do dono):** D95 e a exceção do Linux da D89.
+- **Não feito:** nenhum código; o fundo pintado não foi visto num terminal real; nada correu em Mac nem Windows; não li ficheiros secretos.
+
+## Round 100 — D90 a D95: aspeto da CLI (v2.0.100)
+
+- **Pedido do dono:** decidir o aspeto da CLI antes de a construir. Viu maquetas (HTML, no chat; não são um terminal a sério), aceitou as D90, D92, D93 e D94, alterou a D91 (cores fixas em 24 bits) e pediu uma interface bem preenchida, com barras de progresso e estados, fácil para quem começa e envolvente para quem sabe. Só documentação, nenhum código.
+- **`docs/DESIGN-CLI.md` (novo):** princípios, estrutura dos ecrãs e tamanhos, modo sempre visível, paleta escura e clara, símbolos com alternativa ASCII, peças comuns, os sete ecrãs, o que é para quem sabe, texto, movimento e como se verifica.
+- **ROADMAP e plano:** D90 a D94 aceites, D95 por confirmar; C3.8 aponta para o documento.
+- **Interpretação minha, a confirmar:** a D93 («calmo») passou a querer dizer calma de movimento e hierarquia, não pouca informação.
+- **Por confirmar (do dono):** D95 e a exceção do Linux da D89.
+- **Não feito:** nenhum código; o aspeto não foi visto num terminal real; nada correu em Mac nem Windows; não li ficheiros secretos.
 
 ## Round 99 — D86 a D89: Ink, Node fixado e instalação toda na pasta (v2.0.99)
 
