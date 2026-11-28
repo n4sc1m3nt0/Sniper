@@ -1,6 +1,6 @@
 # Aspeto da CLI guiada (C3.8)
 
-Estado: fechado na ronda 100 (D90 a D94 aceites; D95 por confirmar) e revisto na ronda 101 (D96). É a referência da 1.ª fatia da C3.8 (D88). Se o aspeto real num terminal não bater com isto, muda-se este documento primeiro e o código depois. Não há código nesta ronda.
+Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revisto na ronda 101 (D96). É a referência da 1.ª fatia da C3.8 (D88). Se o aspeto real num terminal não bater com isto, muda-se este documento primeiro e o código depois. Não há código nesta ronda.
 
 ## Princípios
 
@@ -66,7 +66,7 @@ Barra de progresso (com número ao lado), lista de estados, lista de escolha, ca
 6. **Estado e relatório:** o que a D76 passou para aqui (estado por UC, linha do tempo, latências).
 7. **Ajuda** (`?`).
 
-## Para quem sabe (D95, por confirmar)
+## Para quem sabe (D95)
 
 Modo guiado por omissão: explicações curtas por passo e o painel «Porquê isto?». Em qualquer ecrã: `?` ajuda, `d` painel de detalhes técnicos (pedidos, códigos, registo), `:` paleta de comandos com pesquisa (corre qualquer ação sem passar pelos menus) e `--compact` para tirar a ajuda. Cada ação tem o seu comando sem interface (`npm run …`, `--json` onde fizer sentido). Nada existe só na CLI.
 

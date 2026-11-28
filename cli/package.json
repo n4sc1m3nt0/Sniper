@@ -1,0 +1,20 @@
+{
+  "name": "inforestudante-bot-cli",
+  "version": "0.0.0",
+  "description": "CLI guiada (C3.8) do bot InforEstudante: React Ink, em ESM, isolada do núcleo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "ink": "8.0.0",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "ink-testing-library": "4.0.0"
+  }
+}

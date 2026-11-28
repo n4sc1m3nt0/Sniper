@@ -78,6 +78,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run ensaio-caos` | Ensaio end-to-end contra o mock: injeta respostas 503 determinísticas e corre em `DRY_RUN`, sem tocar no serviço real. |
 | `npm run deriva` | **Só leitura.** Compara a classificação e a estrutura das páginas reais com as fixtures anonimizadas, para saberes cedo se o site mudou. Corre-o todos os dias na semana antes do dia das inscrições. |
 | `npm run check` | Corre tudo o que se pode verificar sem o site real: testes unitários, mock ponta a ponta, `tsc`, consistência e manifesto. |
+| `npm run cli:test` | Testes da CLI guiada (C3.8), que vive isolada em `cli/` (Ink, ESM, Node 22). Precisa de `cd cli && npm ci` antes; não faz parte do `npm run check` (D98). |
 | `npm run typecheck` | Só o `tsc --noEmit` (verificação de tipos). |
 | `npm run mock` | Arranca um servidor local que imita o InforEstudante, para testares sem tocar no site real. |
 | `npm run agendar` | **Modo normal no dia:** espera pela hora do `config.json` e arranca a inscrição. |

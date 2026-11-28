@@ -4,7 +4,8 @@
   "description": "Bot que se inscreve automaticamente em turmas no InforEstudante (UC) à hora de abertura das inscrições",
   "main": "src/agendar.js",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/**/*.test.js\"",
+    "cli:test": "npm --prefix cli test",
     "check": "node scripts/check.js",
     "typecheck": "tsc --noEmit",
     "preflight": "node src/preflight.js",
@@ -22,6 +23,7 @@
     "exportar": "node src/exportarPagina.js",
     "capturar": "node src/capturar.js",
     "ics": "node src/ics-cli.js",
+    "diagnostico-host": "node src/diagnosticoHost.js",
     "anonimizar": "node src/anonimizar.js",
     "verificar": "node src/verificar.js",
     "deriva": "node src/deriva.js",
@@ -35,7 +37,7 @@
     "playwright": "^1.63.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "keywords": [
     "inforestudante",

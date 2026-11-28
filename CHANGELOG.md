@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=101 file=INFORESTUDANTE_BOT_PROJECT_STATUS-101.md app_sha256_12=319ea06791dd changelog_sha256_12=995749809b6f (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=102 file=INFORESTUDANTE_BOT_PROJECT_STATUS-102.md app_sha256_12=60fe7924b3cc changelog_sha256_12=0a510c995f19 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 102 — C3.8, 1.ª fatia, parte 1: a base da CLI (v2.0.102)
+
+- **Pedido do dono (`ok`):** aceitou a D95 (dois públicos) e a exceção do Linux da D89; segue a C3.8. Registadas nos docs.
+- **`cli/` (novo, isolada):** `package.json` próprio (ESM, privado, `engines` 22, Ink 8.0.0, React 19.3.1 e ink-testing-library 4.0.0 fixados exatamente) e `package-lock.json`. `src/tema.js` (cores e símbolos do `docs/DESIGN-CLI.md`, `modoDeTamanho`), `src/componentes.js` (etiqueta do modo, painel, barra de progresso, lista de estados) e `src/ecra.js` (cabeçalho com o modo, corpo, painel «Porquê isto?», barra de estado, fundo pintado a ocupar o terminal inteiro). O ecrã recebe o tamanho por parâmetro; a entrada real passa o do terminal (R105).
+- **Testes primeiro, vistos falhar:** 13 testes na CLI (cores e símbolos, os três tamanhos 60×20, 80×24 e 120×30 com todas as linhas pintadas e do tamanho certo, modo desconhecido nunca desenhado, incerto a pedir confirmação à mão, cor da etiqueta). Seis estragos feitos de propósito (sem fundo, ajuda no compacto, limiar de 100 colunas, nota do incerto, limite da barra, cor da etiqueta): um deles sobreviveu (a cor da etiqueta), por isso entrou o teste dela e voltou a ficar vermelho ao estragar.
+- **Raiz:** `engines` a 22 (D86); `npm test` e a etapa do `check` passam a correr só `test/**/*.test.js`, para não apanharem os testes da CLI; novo `npm run cli:test`; novo `test/cli-isolada.test.js` (o núcleo nunca importa Ink, React nem `cli/`; a raiz não depende deles; a CLI é ESM, privada, Node 22, versões exatas e lockfile).
+- **Decisões novas:** D97 (a 1.ª fatia vai em quatro rondas, R102 a R105) e D98 (o `check` não inclui ainda a CLI), por confirmar.
+- **Medido:** `npm run check` passou (489 + 36 testes na raiz, `tsc`, consistência e manifesto) e `npm run cli:test` passou (13), Node 22.23.5 no sandbox.
+- **Não feito:** nada visto num terminal real, nem num Mac nem num Windows (G-10 só depois da R105); sem campo escondido, lista de escolha, ecrã de estado ao vivo, ecrã alternativo, saída limpa nem texto simples (R103 a R105); o `tsc` não cobre `cli/`; o `cli:test` não está no `check` (D98); não li ficheiros secretos.
 
 ## Round 101 — D96: fundo pintado e terminais atuais (v2.0.101)
 
