@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=98 file=INFORESTUDANTE_BOT_PROJECT_STATUS-98.md app_sha256_12=aa234412fe09 changelog_sha256_12=883965dcc159 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=99 file=INFORESTUDANTE_BOT_PROJECT_STATUS-99.md app_sha256_12=44446272c2a4 changelog_sha256_12=04b1b0b7c4db (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 99 — D86 a D89: Ink, Node fixado e instalação toda na pasta (v2.0.99)
+
+- **Pedido do dono (`confirmo tudo`):** depois de debater o Ink para a CLI guiada (C3.8), adotou a mentalidade «no-compromise» e confirmou as D86 a D88; propôs que o instalador instale tudo na pasta da instalação (D89). Só documentação, nenhum código.
+- **Medido, não suposto:** o Ink 8.0.0 no npm é só ESM, pede Node 22 ou superior e o React 19.3 como dependência obrigatória, com cerca de 22 dependências diretas; o bot tem 2 de produção (`dotenv`, `playwright`).
+- **ROADMAP:** D86 (Ink, ESM, pasta e `package.json` próprios, versões fixadas, o `agendar` e o `inscrever` nunca o carregam, Node 22 mínimo), D87 (Node fixado dentro da pasta, sem administrador, verificado pelo `SHASUMS256.txt`), D88 (1.ª fatia = a base real, sem *spike*, portão G-10) e D89 (o instalador instala tudo na pasta); C3.8 e a Fase 3 passam a dizer isto; a pergunta da D38 fica resolvida.
+- **`docs/PLANO-VARIOS-SISTEMAS.md`:** C3.8, S8 (já não «não o instala»; passa a instalar Node, `npm ci` e Chromium na pasta), G-10 e as decisões D86 a D89.
+- **Ficheiro de estado:** entrada da ronda 99; a linha «Current version» (parada em v2.0.80) corrigida; os gates G-7 a G-10 passam a constar da tabela (só estavam no plano).
+- **Por confirmar (do dono):** D89, exceção do Linux (o instalador escreve o comando exato das bibliotecas do sistema e não usa `sudo`; sugestão: sim).
+- **Não feito:** nenhum código (o `engines` do `package.json` e a pasta da CLI ficam para a 1.ª fatia da C3.8); o Ink não foi experimentado em nenhuma máquina; nada correu em Mac nem Windows; não li ficheiros secretos.
 
 ## Round 98 — S3: ferramentas portáveis (v2.0.98)
 

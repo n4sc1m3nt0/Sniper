@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T18:04:34.235Z",
- "seal": "7f07abcd4cdd67bbc55ffc75367c24a61986e5d91c98e870a015c12c221113dc",
+ "created": "2026-11-28T18:33:35.739Z",
+ "seal": "5ddf84b345d9630da2c4834479522b874dca124e641cf35ed151d49680d332cd",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 51230,
-   "sha256": "8b1ebceedf51d5370d08689928976d28af2d856ae3aa77d323f9bc0d6af6db86"
+   "size": 52926,
+   "sha256": "22b5266f91b5eaa8ada96f6e84965a6f31ac2f509c54e91b88364541e86a0d54"
   },
   {
    "path": "CLAUDE.md",
@@ -36,12 +36,12 @@
   {
    "path": "FILES.manifest",
    "size": 10270,
-   "sha256": "cf53bb0412c8fc2cf0f5b735ee119075cc26d5e303eb5e450477d22bb7ae5f06"
+   "sha256": "9dc4f90cf37b1cf4da1986f9b912836b6d40571356641696d2346bd723371601"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-98.md",
-   "size": 75570,
-   "sha256": "806cbe4ad15d5a2797d2e35566a8ff88dd169997cc707299f6f0aec045c5697f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-99.md",
+   "size": 78238,
+   "sha256": "d698ab737ecd05c935fc38d25a6fab45bc74d926da1cd1cd4311272baa221be3"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 36039,
-   "sha256": "f5e5580733c71dac0fcc71cb81841cdca04cb4c8c4e230d4f9b5c9d36d15745f"
+   "size": 38172,
+   "sha256": "df7bb3c5d41b4d8ba871afd23a293e01b4c54306700d5787fbc65b0a8330d28d"
   },
   {
    "path": "chicla.policy.json",
@@ -110,8 +110,8 @@
   },
   {
    "path": "docs/PLANO-VARIOS-SISTEMAS.md",
-   "size": 12669,
-   "sha256": "893814e0fa2a5d9a6eedee33fc9ccbd9601da66b6925e2e67e47df74cb5c77f9"
+   "size": 15750,
+   "sha256": "738cd3fade32dbda718259e79e4eee7844d0a11a79ae53e09a59c163db138475"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -1116,7 +1116,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "82a7281a3597c8dc6f679367a7fb798089c6003d55ca1cbc62429a30ad8e9365"
+   "sha256": "9fa0c6f0fc580ea5e0a6cd50f7d65cf5a3769eb778d5ab112253a367786a02cd"
   }
  ]
 }
