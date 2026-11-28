@@ -58,7 +58,11 @@ Gravidade: **alta** impede o dia D ou falha em silêncio; **média** engana ou d
 
 ## Por correr ou por fechar (do dono, nada marcado feito aqui)
 
-- Varrer o histórico do git por segredos e dados pessoais (D57, antes de abrir o repositório ao público).
-- Criar a conta e a chave no Resend, preencher o `.env` e o `notificacao.email`, correr `npm run preflight -- --email` e confirmar que o email chega.
-- Criar um `configs/<nome>.json` e correr `npm run preflight` com `INFORESTUDANTE_PERFIL=<nome>`.
-- Os pontos já abertos: o push do A2, `npm run ics` sobre uma captura real, o `launchd.stdout.log`, G-4 e G-5.
+**Atualização (ronda 91):** o dono correu no Mac e confirmou (o que eu não vi, só o que ele me mostrou e disse):
+
+- Resend com domínio próprio, `npm run preflight -- --email`: o email chega.
+- Perfil: `preflight` a ler `configs/<nome>.json` e o estado em `configs/<nome>.estado.json`; corrida em `DRY_RUN` com o perfil, sem gravar; ficheiros em `outputs/`; `npm run ics` sobre captura real (50 aulas, 6 UCs) visto no Calendário.
+- LaunchAgent com o plist novo: o push do A2 chegou ao telemóvel e ao email, e o agendador retomou depois de voltar a corrente.
+- Histórico do git, 1.ª parte: os ficheiros secretos nunca foram versionados e os valores reais (tópico, palavra-passe, chave de email, heartbeat) aparecem 0 vezes.
+
+Continua por fazer, e é do dono: G-4 e G-5; varrer o histórico por dados pessoais e por padrões genéricos de segredos (parte do audit D57); escolher a licença e os avisos de responsabilidade antes de abrir o repositório.
