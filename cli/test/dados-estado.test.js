@@ -136,3 +136,31 @@ test('a classificação vem do núcleo e não de uma cópia (D99)', async () => 
         assert.equal(item.estado, esperado[categoria(ucs[item.nome])] || 'porFazer', item.nome);
     }
 });
+
+test('técnico: cada UC leva uma linha com os campos técnicos conhecidos e o motivo inteiro', () => {
+    const estado = { ucs: {
+        'Cálculo': { uc: 'Cálculo', fase: 'incerta', sucesso: false, motivo: 'clicou em Gravar sem confirmação, a lista não mostra a turma', gravacoesSemConfirmacao: 1 },
+        'Álgebra': { uc: 'Álgebra', fase: 'confirmada', sucesso: true, turma: 'TP1' },
+        'Redes': { uc: 'Redes', fase: 'pendente', parcial: true, faltam: ['PL'], turmas: ['TP2'] },
+        'Estatística': { uc: 'Estatística', fase: 'confirmada', sucesso: true, simulado: true }
+    } };
+    const por = Object.fromEntries(resumoDoEstado(estado).itens.map(i => [i.nome, i.tecnico]));
+    assert.match(por['Cálculo'], /fase incerta/);
+    assert.match(por['Cálculo'], /categoria incerta/);
+    assert.match(por['Cálculo'], /gravações sem confirmação 1/);
+    assert.ok(por['Cálculo'].includes('motivo: clicou em Gravar sem confirmação, a lista não mostra a turma'), 'o motivo vem inteiro');
+    assert.match(por['Álgebra'], /turma TP1/);
+    assert.match(por['Redes'], /parcial/);
+    assert.match(por['Redes'], /faltam PL/);
+    assert.match(por['Redes'], /turmas TP2/);
+    assert.match(por['Estatística'], /simulado/);
+    assert.match(por['Estatística'], /categoria simulada/);
+});
+
+test('técnico: só campos conhecidos, e nunca escapes de terminal', () => {
+    const { itens } = resumoDoEstado({ ucs: { 'X': { uc: 'X', fase: 'falhada', sucesso: false, segredo: 'SEGREDO-123', motivo: 'mau\u001B[31m\u0007 texto\r\nlinha', turma: 'T\u001B]0;x\u0007P1' } } });
+    assert.doesNotMatch(itens[0].tecnico, /SEGREDO-123/, 'um campo desconhecido nunca é copiado para o ecrã');
+    assert.doesNotMatch(itens[0].tecnico, /[\u0000-\u001F\u007F-\u009F]/, 'sem caracteres de controlo');
+    assert.match(itens[0].tecnico, /mau/);
+    assert.match(itens[0].tecnico, /texto/);
+});

@@ -187,6 +187,20 @@ test('terminal interativo: o painel «Porquê isto?» vem por omissão, --compac
     assert.match(compacta.texto, /Porquê isto\?/, 'o «?» mostrou-o depois');
 });
 
+test('terminal interativo: a tecla «d» mostra os detalhes técnicos com os caminhos que o dono deu', async () => {
+    const e = ambiente({ argv: ['--estado', 'meu-estado.json', '--registo', 'meu.log'] });
+    const execucao = executar({ ...e.args, renderizar: render });
+    await espera(80);
+    assert.doesNotMatch(semCor(e.stdout.escrito), /Detalhes técnicos/);
+    e.stdin.escrever('d');
+    await espera(80);
+    e.stdin.escrever('q');
+    await execucao;
+    const texto = semCor(e.stdout.escrito);
+    assert.match(texto, /Detalhes técnicos/);
+    assert.match(texto, /estado: meu-estado\.json · registo: meu\.log/);
+});
+
 test('o resumo vai para o ecrã normal, depois de sair do alternativo', async () => {
     const e = ambiente();
     const execucao = executar({ ...e.args, renderizar: render });

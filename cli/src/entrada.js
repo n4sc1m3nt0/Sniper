@@ -99,7 +99,7 @@ export async function executar({
             manipuladores.set(sinal, aoSinal);
             sinais.on(sinal, aoSinal);
         }
-        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto }), {
+        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto, caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

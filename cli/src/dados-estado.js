@@ -20,13 +20,33 @@ function detalheDe(cat, r) {
     return r.motivo || '';
 }
 
+const CONTROLO = /[\u0000-\u001F\u007F-\u009F]/g;
+const limpo = valor => String(valor).replace(CONTROLO, ' ').replace(/ {2,}/g, ' ').trim();
+const lista = valor => (Array.isArray(valor) ? valor.map(limpo).join(',') : '');
+
+/**
+ * Linha técnica de uma UC (tecla `d`, D95): só campos que o núcleo conhece, nunca o registo
+ * inteiro (um campo novo ou estranho não chega ao ecrã) e sem caracteres de controlo.
+ * @param {string} cat @param {any} r
+ */
+function tecnicoDe(cat, r) {
+    const partes = [`fase ${limpo(r.fase ?? 'sem fase')}`, `categoria ${cat}`];
+    if (r.turma) partes.push(`turma ${limpo(r.turma)}`);
+    if (lista(r.turmas)) partes.push(`turmas ${lista(r.turmas)}`);
+    if (lista(r.faltam)) partes.push(`faltam ${lista(r.faltam)}`);
+    for (const marca of ['simulado', 'parcial', 'desistir', 'reconciliada']) if (r[marca] === true) partes.push(marca);
+    if (Number.isFinite(r.gravacoesSemConfirmacao) && r.gravacoesSemConfirmacao > 0) partes.push(`gravações sem confirmação ${r.gravacoesSemConfirmacao}`);
+    if (r.motivo) partes.push(`motivo: ${limpo(r.motivo)}`);
+    return partes.join(' · ');
+}
+
 /** @param {{ ucs?: Record<string, any>, atualizadoEm?: string | null }} estado */
 export function resumoDoEstado(estado) {
     const analisadas = Object.values(estado.ucs || {})
         .map(r => ({ r, cat: categoria(r) }))
         .sort((a, b) => String(a.r.uc).localeCompare(String(b.r.uc), 'pt'));
     return {
-        itens: analisadas.map(({ r, cat }) => ({ nome: String(r.uc), estado: ESTADO_DA_CATEGORIA[cat] || 'porFazer', detalhe: detalheDe(cat, r) })),
+        itens: analisadas.map(({ r, cat }) => ({ nome: String(r.uc), estado: ESTADO_DA_CATEGORIA[cat] || 'porFazer', detalhe: detalheDe(cat, r), tecnico: tecnicoDe(cat, r) })),
         total: analisadas.length,
         confirmadas: analisadas.filter(a => a.cat === 'confirmada').length,
         incertas: analisadas.filter(a => a.cat === 'incerta').map(a => String(a.r.uc)),

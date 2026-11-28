@@ -44,6 +44,26 @@ function PainelUcs({ dados, maxItens }) {
         resto ? h(Text, { color: TEMA.atenuado }, `… mais ${resto}`) : null);
 }
 
+function PainelDetalhes({ dados, maxItens, caminhos }) {
+    if (dados.erro) {
+        return h(Painel, { titulo: 'Detalhes técnicos', ativo: true },
+            h(Text, { color: TEMA.erro, bold: true }, 'Não consegui ler o estado.'),
+            h(Text, { color: TEMA.erro }, dados.erro));
+    }
+    const { itens, atualizadoEm } = dados.resumo;
+    const { visiveis, resto } = itensVisiveis(itens.map(i => ({ ...i, detalhe: i.tecnico })), maxItens - 2); // duas linhas para os caminhos e a hora
+    return h(Painel, { titulo: 'Detalhes técnicos', ativo: true },
+        h(Text, { color: TEMA.atenuado, wrap: 'truncate-end' }, `estado: ${caminhos?.estado ?? 'por omissão'} · registo: ${caminhos?.registo ?? 'agendador.log'}`),
+        h(Text, { color: TEMA.atenuado, wrap: 'truncate-end' }, `atualizado: ${atualizadoEm ?? 'sem registos'}`),
+        h(ListaEstados, { itens: visiveis }),
+        resto ? h(Text, { color: TEMA.atenuado }, `… mais ${resto}`) : null);
+}
+
+/** A lista por UC ou, com a tecla `d`, os detalhes técnicos no mesmo lugar (D95). */
+function Principal({ detalhes, caminhos, ...resto }) {
+    return detalhes ? h(PainelDetalhes, { ...resto, caminhos }) : h(PainelUcs, resto);
+}
+
 function PainelRegisto({ registo, linhas }) {
     return h(Painel, { titulo: 'Registo' },
         registo.slice(-Math.max(0, linhas)).map((linha, i) => h(Text, { key: i, color: TEMA.atenuado, wrap: 'truncate-end' }, linha)));
@@ -56,7 +76,7 @@ function hora(iso) {
 }
 
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, dados: { erro: string | null, resumo: any, registo: string[] } }} props */
-export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true }) {
+export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true, detalhes = false, caminhos }) {
     const aspeto = modoDeTamanho(colunas, linhas);
     const ajuda = ajudaVisivel && aspeto !== 'compacto' ? textoDaAjuda(modo) : null; // no compacto não há painel de ajuda
     const linhasDaAjuda = ajuda ? Math.ceil(ajuda.length / Math.max(1, colunas - MARGEM_DA_AJUDA)) + EXCESSO_DO_PAINEL : 0;
@@ -68,14 +88,14 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     let miolo;
     if (aspeto === 'duas-colunas') {
         miolo = h(Box, { flexGrow: 1 },
-            h(PainelUcs, { dados, maxItens: corpo - EXCESSO_DO_PAINEL - 1 }),
+            h(Principal, { dados, detalhes, caminhos, maxItens: corpo - EXCESSO_DO_PAINEL - 1 }),
             h(PainelRegisto, { registo: dados.registo, linhas: corpo - EXCESSO_DO_PAINEL }));
     } else if (aspeto === 'uma-coluna') {
         miolo = h(Box, { flexDirection: 'column', flexGrow: 1 },
-            h(PainelUcs, { dados, maxItens: corpo - (LINHAS_DE_REGISTO_EMPILHADO + EXCESSO_DO_PAINEL) - EXCESSO_DO_PAINEL - 1 }),
+            h(Principal, { dados, detalhes, caminhos, maxItens: corpo - (LINHAS_DE_REGISTO_EMPILHADO + EXCESSO_DO_PAINEL) - EXCESSO_DO_PAINEL - 1 }),
             h(PainelRegisto, { registo: dados.registo, linhas: LINHAS_DE_REGISTO_EMPILHADO }));
     } else {
-        miolo = h(PainelUcs, { dados, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
+        miolo = h(Principal, { dados, detalhes, caminhos, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
     }
     return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}`, ajuda },
         aviso, miolo);

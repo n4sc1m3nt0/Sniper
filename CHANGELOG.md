@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=108 file=INFORESTUDANTE_BOT_PROJECT_STATUS-108.md app_sha256_12=17b91de4447b changelog_sha256_12=f1322d5cf6b1 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=109 file=INFORESTUDANTE_BOT_PROJECT_STATUS-109.md app_sha256_12=d3fd83e030f0 changelog_sha256_12=a23bdaf2cea6 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 109 — a tecla «d» e os detalhes técnicos (v2.0.109)
+
+- **Pedido do dono:** `ok` à D102 (registada como aceite) e, com nenhuma decisão aberta, a tarefa de «Next up»: a tecla `d` da D95.
+- **Feito:** `d` troca a lista «Por UC» pelo painel «Detalhes técnicos» no mesmo lugar e em todos os tamanhos: caminhos do estado e do registo, hora da última atualização e, por UC, uma linha técnica (`fase`, `categoria`, `turma(s)`, `faltam`, marcas `simulado`/`parcial`/`desistir`/`reconciliada`, gravações sem confirmação e o motivo inteiro). `cli/src/dados-estado.js` (`tecnicoDe`: só campos conhecidos, sem caracteres de controlo), `cli/src/ecra-estado.js`, `cli/src/app-estado.js` e `cli/src/entrada.js` (passa os caminhos). Só lê. O `d` não mexe no painel «Porquê isto?» e o `?` não fecha os detalhes.
+- **Fica de fora, de propósito:** «pedidos» e «códigos» da D95 não existem no estado nem no registo que a CLI lê (o núcleo não os guarda); entram quando o núcleo os registar. Não os inventei.
+- **Testes:** `cli/test/detalhes.test.js` (11), dois testes novos em `dados-estado.test.js` e um em `entrada.test.js` (84 → 96 na CLI). Vistos falhar primeiro. Estraguei o código de propósito 10 vezes: 8 apanhadas à primeira e **duas escaparam** (a reserva das duas linhas do cabeçalho dos detalhes, só visível em duas colunas, onde o estrago empurra os títulos dos painéis para fora; e a ligação dos caminhos na `executar`); os testes novos apanham-nas.
+- **Terminal a sério:** pseudo-terminal Linux com dados inventados em `/tmp`: sem `d` não há detalhes, com `d` há; saída 0 com `q`.
+- **Medido:** raiz 490, CLI 96, `tsc` limpo (não cobre `cli/`, D98). **Não corri:** `ensaio`, `npm run check` completo, nada num Mac ou Windows, nada no site real; não li ficheiros secretos.
+- **Por fazer na 2.ª fatia:** a tecla `:` (paleta de comandos), o ecrã de arranque e credenciais; o G-10 continua por pedir ao dono.
 
 ## Round 108 — o painel «Porquê isto?» e a tecla «?» (v2.0.108)
 
