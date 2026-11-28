@@ -57,7 +57,7 @@ export function ListaEstados({ itens }) {
     return h(Box, { flexDirection: 'column' }, itens.map((item, i) => {
         const estado = aspetoDoEstado(item.estado);
         const notas = [item.detalhe, estado.nota].filter(Boolean).join(' · ');
-        return h(Text, { key: i, color: TEMA.texto },
+        return h(Text, { key: i, color: TEMA.texto, wrap: 'truncate-end' },
             h(Text, { color: estado.cor }, estado.simbolo), ` ${item.nome}`,
             notas ? h(Text, { color: TEMA.atenuado }, `  ${notas}`) : null);
     }));

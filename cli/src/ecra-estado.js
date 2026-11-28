@@ -1,0 +1,71 @@
+// Ecrã de estado ao vivo (D76, R104): estado por UC, progresso e registo.
+// Puro: recebe os dados já lidos e o tamanho; a entrada real (R105) liga-o ao terminal.
+import { createElement as h } from 'react';
+import { Box, Text } from 'ink';
+import { TEMA, SIMBOLOS, modoDeTamanho } from './tema.js';
+import { Ecra } from './ecra.js';
+import { Painel, BarraProgresso, ListaEstados } from './componentes.js';
+
+const LINHAS_DE_REGISTO_EMPILHADO = 5;
+const EXCESSO_DO_PAINEL = 3; // borda de cima e de baixo e o título
+
+/** Com a lista cortada, as incertas ficam sempre à vista (regra 4: nunca se esconde uma incerteza). */
+export function itensVisiveis(itens, max) {
+    if (itens.length <= max) return { visiveis: itens, resto: 0 };
+    const lugares = Math.max(0, max - 1); // uma linha fica para «… mais N»
+    const escolhidos = new Set();
+    for (const [i, item] of itens.entries()) if (item.estado === 'incerto' && escolhidos.size < lugares) escolhidos.add(i);
+    for (const i of itens.keys()) if (escolhidos.size < lugares) escolhidos.add(i);
+    const visiveis = itens.filter((_, i) => escolhidos.has(i));
+    return { visiveis, resto: itens.length - visiveis.length };
+}
+
+function PainelUcs({ dados, maxItens }) {
+    if (dados.erro) {
+        return h(Painel, { titulo: 'Por UC' },
+            h(Text, { color: TEMA.erro, bold: true }, 'Não consegui ler o estado.'),
+            h(Text, { color: TEMA.erro }, dados.erro));
+    }
+    const { resumo } = dados;
+    if (!resumo.total) return h(Painel, { titulo: 'Por UC' }, h(Text, { color: TEMA.atenuado }, 'Ainda não há progresso guardado no ficheiro de estado.'));
+    const { visiveis, resto } = itensVisiveis(resumo.itens, maxItens);
+    return h(Painel, { titulo: 'Por UC', ativo: true },
+        h(BarraProgresso, { valor: resumo.confirmadas, total: resumo.total }),
+        h(ListaEstados, { itens: visiveis }),
+        resto ? h(Text, { color: TEMA.atenuado }, `… mais ${resto}`) : null);
+}
+
+function PainelRegisto({ registo, linhas }) {
+    return h(Painel, { titulo: 'Registo' },
+        registo.slice(-Math.max(0, linhas)).map((linha, i) => h(Text, { key: i, color: TEMA.atenuado, wrap: 'truncate-end' }, linha)));
+}
+
+function hora(iso) {
+    if (!iso) return 'sem registos';
+    const data = new Date(iso);
+    return Number.isNaN(data.getTime()) ? String(iso) : data.toLocaleTimeString('pt-PT');
+}
+
+/** @param {{ colunas: number, linhas: number, modo: string, versao: string, dados: { erro: string | null, resumo: any, registo: string[] } }} props */
+export function EcraEstado({ colunas, linhas, modo, versao, dados }) {
+    const aspeto = modoDeTamanho(colunas, linhas);
+    const incertas = dados.resumo?.incertas ?? [];
+    const corpo = linhas - 2 - (incertas.length ? 1 : 0); // menos cabeçalho, barra de estado e o aviso
+    const aviso = incertas.length
+        ? h(Text, { color: TEMA.aviso, wrap: 'truncate-end' }, `${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante`)
+        : null;
+    let miolo;
+    if (aspeto === 'duas-colunas') {
+        miolo = h(Box, { flexGrow: 1 },
+            h(PainelUcs, { dados, maxItens: corpo - EXCESSO_DO_PAINEL - 1 }),
+            h(PainelRegisto, { registo: dados.registo, linhas: corpo - EXCESSO_DO_PAINEL }));
+    } else if (aspeto === 'uma-coluna') {
+        miolo = h(Box, { flexDirection: 'column', flexGrow: 1 },
+            h(PainelUcs, { dados, maxItens: corpo - (LINHAS_DE_REGISTO_EMPILHADO + EXCESSO_DO_PAINEL) - EXCESSO_DO_PAINEL - 1 }),
+            h(PainelRegisto, { registo: dados.registo, linhas: LINHAS_DE_REGISTO_EMPILHADO }));
+    } else {
+        miolo = h(PainelUcs, { dados, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
+    }
+    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}` },
+        aviso, miolo);
+}

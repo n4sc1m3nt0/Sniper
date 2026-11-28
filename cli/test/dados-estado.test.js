@@ -1,0 +1,124 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { resumoDoEstado, ultimasLinhas, lerDadosEstado } from '../src/dados-estado.js';
+
+const pastaTemporaria = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cli-estado-'));
+
+// Dados inventados: nenhum ficheiro real do dono é lido nestes testes.
+const ESTADO = {
+    atualizadoEm: '2026-11-28T10:00:00.000Z',
+    ucs: {
+        'Física': { uc: 'Física', fase: 'pendente', sucesso: false },
+        'Álgebra': { uc: 'Álgebra', fase: 'confirmada', sucesso: true, turma: 'TP1' },
+        'Cálculo': { uc: 'Cálculo', fase: 'incerta', sucesso: false, motivo: 'clicou em Gravar sem confirmação' },
+        'Programação': { uc: 'Programação', fase: 'falhada', sucesso: false, motivo: 'sem vaga' },
+        'Redes': { uc: 'Redes', fase: 'pendente', parcial: true, faltam: ['PL'], turmas: ['TP2'] },
+        'Estatística': { uc: 'Estatística', fase: 'confirmada', sucesso: true, simulado: true }
+    }
+};
+
+test('resumo: cada UC tem o estado certo e a lista vem por ordem de nome', () => {
+    const { itens } = resumoDoEstado(ESTADO);
+    assert.deepEqual(itens.map(i => i.nome), ['Álgebra', 'Cálculo', 'Estatística', 'Física', 'Programação', 'Redes']);
+    const por = Object.fromEntries(itens.map(i => [i.nome, i]));
+    assert.equal(por['Álgebra'].estado, 'feito');
+    assert.equal(por['Cálculo'].estado, 'incerto');
+    assert.equal(por['Programação'].estado, 'falhou');
+    assert.equal(por['Física'].estado, 'porFazer');
+    assert.equal(por['Redes'].estado, 'porFazer');
+    assert.match(por['Redes'].detalhe, /parcial.*PL/);
+    assert.match(por['Programação'].detalhe, /sem vaga/);
+});
+
+test('resumo: uma simulação nunca conta como inscrição confirmada', () => {
+    const resumo = resumoDoEstado(ESTADO);
+    const simulada = resumo.itens.find(i => i.nome === 'Estatística');
+    assert.equal(simulada.estado, 'porFazer');
+    assert.match(simulada.detalhe, /simulada/);
+    assert.equal(resumo.confirmadas, 1, 'só a Álgebra está confirmada a sério');
+    assert.equal(resumo.total, 6);
+});
+
+test('resumo: conta as incertas e as por resolver (incerta, falhada, parcial, pendente)', () => {
+    const resumo = resumoDoEstado(ESTADO);
+    assert.deepEqual(resumo.incertas, ['Cálculo']);
+    assert.equal(resumo.porResolver, 4);
+    assert.equal(resumo.atualizadoEm, '2026-11-28T10:00:00.000Z');
+});
+
+test('resumo: sem UCs não inventa nada', () => {
+    const resumo = resumoDoEstado({ atualizadoEm: null, ucs: {} });
+    assert.deepEqual(resumo, { itens: [], total: 0, confirmadas: 0, incertas: [], porResolver: 0, atualizadoEm: null });
+});
+
+test('ultimasLinhas: só as últimas N, sem linhas vazias nem CR, cortadas à largura', () => {
+    const texto = ['a1', '', 'a2\r', 'a3 com uma linha muito comprida para caber', 'a4', ''].join('\n');
+    assert.deepEqual(ultimasLinhas(texto, 2, 80), ['a3 com uma linha muito comprida para caber', 'a4']);
+    assert.deepEqual(ultimasLinhas(texto, 3, 10), ['a2', 'a3 com um…', 'a4']);
+    assert.deepEqual(ultimasLinhas('', 5, 80), []);
+    assert.deepEqual(ultimasLinhas('x', 0, 80), []);
+});
+
+test('lerDadosEstado: lê o estado e o fim do registo, sem ler um registo enorme inteiro', () => {
+    const pasta = pastaTemporaria();
+    const estado = path.join(pasta, 'estado.json');
+    const registo = path.join(pasta, 'agendador.log');
+    fs.writeFileSync(estado, JSON.stringify(ESTADO));
+    const marcadorAntigo = 'LINHA-ANTIGA-QUE-NAO-PODE-APARECER';
+    const enchimento = 'x'.repeat(99) + '\n';
+    fs.writeFileSync(registo, `${marcadorAntigo}\n${enchimento.repeat(60000)}penúltima\núltima\n`); // cerca de 6 MB
+    const lidos = [];
+    const original = fs.readSync;
+    fs.readSync = (fd, buffer, ...resto) => { lidos.push(buffer.length); return original(fd, buffer, ...resto); };
+    let dados;
+    try {
+        dados = lerDadosEstado({ caminhoEstado: estado, caminhoRegisto: registo, linhasDeRegisto: 3, largura: 80 });
+    } finally {
+        fs.readSync = original;
+    }
+    assert.ok(lidos.length > 0 && Math.max(...lidos) <= 65536, `leu no máximo ${Math.max(...lidos)} bytes de um registo de 6 MB`);
+    assert.equal(dados.erro, null);
+    assert.equal(dados.resumo.total, 6);
+    assert.equal(dados.registo.length, 3);
+    assert.deepEqual(dados.registo.slice(-2), ['penúltima', 'última']);
+    assert.ok(!dados.registo.some(l => l.includes(marcadorAntigo)));
+});
+
+test('lerDadosEstado: uma UC «gravada» (o bot parou a meio) aparece como incerta', () => {
+    const pasta = pastaTemporaria();
+    const estado = path.join(pasta, 'estado.json');
+    fs.writeFileSync(estado, JSON.stringify({ atualizadoEm: 'x', ucs: { 'Física': { uc: 'Física', fase: 'gravada', sucesso: false } } }));
+    const dados = lerDadosEstado({ caminhoEstado: estado, caminhoRegisto: path.join(pasta, 'nao-existe.log') });
+    assert.equal(dados.resumo.itens[0].estado, 'incerto');
+    assert.deepEqual(dados.resumo.incertas, ['Física']);
+});
+
+test('lerDadosEstado: sem ficheiros não rebenta (ainda não há progresso nem registo)', () => {
+    const pasta = pastaTemporaria();
+    const dados = lerDadosEstado({ caminhoEstado: path.join(pasta, 'a.json'), caminhoRegisto: path.join(pasta, 'b.log') });
+    assert.equal(dados.erro, null);
+    assert.equal(dados.resumo.total, 0);
+    assert.deepEqual(dados.registo, []);
+});
+
+test('lerDadosEstado: um estado ilegível dá um erro dito em claro, nunca um quadro vazio enganador', () => {
+    const pasta = pastaTemporaria();
+    const estado = path.join(pasta, 'estado.json');
+    fs.writeFileSync(estado, '{isto não é json');
+    const dados = lerDadosEstado({ caminhoEstado: estado, caminhoRegisto: path.join(pasta, 'b.log') });
+    assert.match(dados.erro, /Não foi possível ler/);
+    assert.equal(dados.resumo, null);
+});
+
+test('lerDadosEstado: nunca escreve nada (só leitura)', () => {
+    const pasta = pastaTemporaria();
+    const estado = path.join(pasta, 'estado.json');
+    fs.writeFileSync(estado, JSON.stringify(ESTADO));
+    const antes = fs.readFileSync(estado, 'utf8');
+    lerDadosEstado({ caminhoEstado: estado, caminhoRegisto: path.join(pasta, 'b.log') });
+    assert.equal(fs.readFileSync(estado, 'utf8'), antes);
+    assert.deepEqual(fs.readdirSync(pasta), ['estado.json']);
+});
