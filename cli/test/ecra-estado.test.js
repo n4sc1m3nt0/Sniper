@@ -75,7 +75,7 @@ test('ecrã de estado: com muitas UCs o quadro não cresce e diz quantas ficaram
         const nome = `UC ${String(i).padStart(2, '0')}`;
         return [nome, { uc: nome, fase: 'pendente', sucesso: false }];
     }));
-    const quadro = render(h(EcraEstado, props(80, 24, dadosDe({ atualizadoEm: 'x', ucs })))).lastFrame().split('\n');
+    const quadro = render(h(EcraEstado, props(80, 24, dadosDe({ atualizadoEm: 'x', ucs }), { ajudaVisivel: false }))).lastFrame().split('\n');
     assert.equal(quadro.length, 24);
     const texto = semCor(quadro.join('\n'));
     assert.match(texto, /… mais 31/, '9 UCs à vista e 31 de fora');

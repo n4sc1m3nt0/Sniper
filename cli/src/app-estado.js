@@ -1,13 +1,13 @@
 // Aplicação do ecrã de estado (R106): liga o ecrã puro ao terminal real.
-// Lê o tamanho do terminal (e redesenha ao redimensionar), os dados ao vivo e a tecla «q».
+// Lê o tamanho do terminal (e redesenha ao redimensionar), os dados ao vivo e as teclas «q» e «?».
 // Ctrl+C trata-o o Ink (exitOnCtrlC); os sinais tratam-se em `entrada.js`.
 import { createElement as h, useEffect, useState } from 'react';
 import { useApp, useInput, useStdout } from 'ink';
 import { EcraEstado } from './ecra-estado.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 
-/** @param {{ ler: () => any, modo: string, versao: string, intervaloMs?: number }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000 }) {
+/** @param {{ ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean }} props */
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || 80, linhas: stdout.rows || 24 });
@@ -18,6 +18,10 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000 }) {
         return () => { stdout.off('resize', aoRedimensionar); };
     }, [stdout]);
     const dados = useDadosAoVivo(ler, intervaloMs);
-    useInput(tecla => { if (tecla === 'q') exit(); });
-    return h(EcraEstado, { ...tamanho, modo, versao, dados });
+    const [ajudaVisivel, definirAjuda] = useState(!compacto); // --compact começa sem ajuda; «?» alterna (D95)
+    useInput(tecla => {
+        if (tecla === 'q') exit();
+        else if (tecla === '?') definirAjuda(visivel => !visivel);
+    });
+    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel });
 }

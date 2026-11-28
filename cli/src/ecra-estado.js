@@ -8,6 +8,15 @@ import { Painel, BarraProgresso, ListaEstados } from './componentes.js';
 
 const LINHAS_DE_REGISTO_EMPILHADO = 5;
 const EXCESSO_DO_PAINEL = 3; // borda de cima e de baixo e o título
+const MARGEM_DA_AJUDA = 8; // o que o painel de ajuda e o ecrã comem à largura (bordas e margens)
+
+/** O «Porquê isto?» do ecrã de estado: curto, em português, e honesto sobre o modo (D90). */
+export function textoDaAjuda(modo) {
+    const base = `Cada linha é uma UC: ${SIMBOLOS.feito} feita, ${SIMBOLOS.incerto} incerta (confirma à mão no site), ${SIMBOLOS.falhou} falhou, ${SIMBOLOS.porFazer} por fazer.`;
+    return modo === 'gravacao'
+        ? `${base} Em GRAVAÇÃO REAL as inscrições ficam gravadas na tua conta.`
+        : `${base} Em SIMULAÇÃO nada é gravado.`;
+}
 
 /** Com a lista cortada, as incertas ficam sempre à vista (regra 4: nunca se esconde uma incerteza). */
 export function itensVisiveis(itens, max) {
@@ -47,10 +56,12 @@ function hora(iso) {
 }
 
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, dados: { erro: string | null, resumo: any, registo: string[] } }} props */
-export function EcraEstado({ colunas, linhas, modo, versao, dados }) {
+export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true }) {
     const aspeto = modoDeTamanho(colunas, linhas);
+    const ajuda = ajudaVisivel && aspeto !== 'compacto' ? textoDaAjuda(modo) : null; // no compacto não há painel de ajuda
+    const linhasDaAjuda = ajuda ? Math.ceil(ajuda.length / Math.max(1, colunas - MARGEM_DA_AJUDA)) + EXCESSO_DO_PAINEL : 0;
     const incertas = dados.resumo?.incertas ?? [];
-    const corpo = linhas - 2 - (incertas.length ? 1 : 0); // menos cabeçalho, barra de estado e o aviso
+    const corpo = linhas - 2 - (incertas.length ? 1 : 0) - linhasDaAjuda; // menos cabeçalho, barra de estado, o aviso e a ajuda
     const aviso = incertas.length
         ? h(Text, { color: TEMA.aviso, wrap: 'truncate-end' }, `${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante`)
         : null;
@@ -66,6 +77,6 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados }) {
     } else {
         miolo = h(PainelUcs, { dados, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
     }
-    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}` },
+    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}`, ajuda },
         aviso, miolo);
 }

@@ -25,11 +25,12 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, erro: null };
+    const r = { estado: undefined, registo: undefined, modo: undefined, compacto: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo' };
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo ou --modo.` };
+        if (nome === '--compact') { r.compacto = true; continue; } // opção sem valor (D95)
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo ou --compact.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -98,7 +99,7 @@ export async function executar({
             manipuladores.set(sinal, aoSinal);
             sinais.on(sinal, aoSinal);
         }
-        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs }), {
+        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

@@ -66,7 +66,7 @@ test('terminalInterativo: só com entrada e saída em terminal, sem CI e sem TER
 });
 
 test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma frase clara', () => {
-    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, erro: null });
+    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, compacto: false, erro: null });
     const ok = lerArgumentos(['--estado', 'a.json', '--registo', 'b.log', '--modo', 'gravacao']);
     assert.deepEqual([ok.estado, ok.registo, ok.modo, ok.erro], ['a.json', 'b.log', 'gravacao', null]);
     assert.match(lerArgumentos(['--modo', 'talvez']).erro, /--modo/);
@@ -166,6 +166,25 @@ test('terminal interativo: entra no ecrã alternativo, desenha e, com «q», sai
     assert.ok(e.stdout.escrito.includes(SAIR), 'saiu do ecrã alternativo');
     assert.ok(e.stdout.escrito.lastIndexOf(MOSTRAR_CURSOR) > e.stdout.escrito.lastIndexOf(ENTRAR), 'cursor reposto');
     assert.equal(e.sinais.listenerCount('SIGTERM') + e.sinais.listenerCount('SIGINT') + e.sinais.listenerCount('SIGHUP'), 0, 'sinais libertados');
+});
+
+test('terminal interativo: o painel «Porquê isto?» vem por omissão, --compact tira-o e «?» alterna', async () => {
+    const corre = async argv => {
+        const e = ambiente({ argv });
+        const execucao = executar({ ...e.args, renderizar: render });
+        await espera(80);
+        const inicio = semCor(e.stdout.escrito).includes('Porquê isto?');
+        e.stdin.escrever('?');
+        await espera(80);
+        e.stdin.escrever('q');
+        await execucao;
+        return { inicio, texto: semCor(e.stdout.escrito) };
+    };
+    const guiada = await corre([]);
+    assert.equal(guiada.inicio, true);
+    const compacta = await corre(['--compact']);
+    assert.equal(compacta.inicio, false);
+    assert.match(compacta.texto, /Porquê isto\?/, 'o «?» mostrou-o depois');
 });
 
 test('o resumo vai para o ecrã normal, depois de sair do alternativo', async () => {

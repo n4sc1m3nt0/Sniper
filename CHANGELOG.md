@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=107 file=INFORESTUDANTE_BOT_PROJECT_STATUS-107.md app_sha256_12=b205d1aeac76 changelog_sha256_12=4db1d1076c07 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=108 file=INFORESTUDANTE_BOT_PROJECT_STATUS-108.md app_sha256_12=17b91de4447b changelog_sha256_12=f1322d5cf6b1 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 108 — o painel «Porquê isto?» e a tecla «?» (v2.0.108)
+
+- **Pedido do dono:** `ok avança`: a tarefa de «Next up», 2.ª fatia da C3.8, primeira peça da D95.
+- **Feito:** o ecrã de estado mostra o painel «Porquê isto?» (`textoDaAjuda` em `cli/src/ecra-estado.js`: legenda dos símbolos e uma frase honesta sobre o modo: «nada é gravado» em simulação, «ficam gravadas na tua conta» em gravação real); reserva a altura que ele ocupa para o quadro não crescer nem esconder UCs incertas; no tamanho compacto não há painel nem altura reservada. `--compact` (opção sem valor) começa sem o painel; a tecla `?` mostra e esconde (`cli/src/app-estado.js`, `cli/src/entrada.js`). Só lê.
+- **Testes:** `cli/test/painel-porque.test.js` (10) e um teste novo em `entrada.test.js` (74 → 84 na CLI); dois testes antigos ajustados (o formato de `lerArgumentos` ganhou `compacto`; o teste das 40 UCs mede sem painel). Vistos falhar primeiro. Estraguei o código de propósito 9 vezes: 8 apanhadas à primeira e **uma escapou** (reservar altura no tamanho compacto, onde o painel não aparece); o teste novo apanha-a.
+- **Terminal a sério:** pseudo-terminal Linux com dados inventados em `/tmp`: painel por omissão, `--compact` sem ele, saída 0 com `q`. O alternar com `?` está provado nos testes e não no pseudo-terminal (o texto acumulado não distingue quadros).
+- **Medido:** raiz 490, CLI 84, `tsc` limpo (não cobre `cli/`, D98). **Não corri:** `ensaio`, `npm run check` completo, nada num Mac ou Windows, nada no site real; não li ficheiros secretos.
+- **Decisão nova: D102** (ver ROADMAP).
+- **Por fazer na 2.ª fatia:** a tecla `d` (detalhes técnicos), a `:` (paleta de comandos), o ecrã de arranque e credenciais; o G-10 continua por pedir ao dono.
 
 ## Round 107 — o modo vem do registo (v2.0.107)
 
