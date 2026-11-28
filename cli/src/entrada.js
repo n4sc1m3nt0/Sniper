@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { AppEstado } from './app-estado.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { etiquetaDoModo } from './componentes.js';
+import { lerModoDoRegisto } from './modo-do-registo.js';
 import { SIMBOLOS } from './tema.js';
 
 const requerer = createRequire(import.meta.url);
@@ -39,8 +40,11 @@ export function lerArgumentos(argv) {
 }
 
 /** O pedido manda; sem ele vale o `DRY_RUN` do ambiente pela regra do núcleo (sem valor, simula). */
-export function modoEscolhido({ modo, env = {} }) {
-    return modo ?? (modoDeGravacao(env.DRY_RUN).simular ? 'simulacao' : 'gravacao');
+export function modoEscolhido({ modo, env = {}, doRegisto = null }) {
+    if (modo) return modo; // o que o dono escreveu manda (D100)
+    // Na dúvida mostra GRAVAÇÃO REAL: esconder uma gravação seria o erro perigoso (regra 1).
+    if (doRegisto === 'gravacao' || !modoDeGravacao(env.DRY_RUN).simular) return 'gravacao';
+    return 'simulacao';
 }
 
 /** Texto simples (sem escapes): o que se escreve no ecrã normal ao sair e quando não há terminal interativo. */
@@ -63,7 +67,7 @@ export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, renderizar = render, criarElemento = props => h(AppEstado, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, renderizar = render, criarElemento = props => h(AppEstado, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -71,8 +75,8 @@ export async function executar({
         stderr.write(`${args.erro}\n`);
         return 2;
     }
-    const modo = modoEscolhido({ modo: args.modo, env });
     const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;
+    const modo = modoEscolhido({ modo: args.modo, env, doRegisto: args.modo ? null : lerModo(caminhoRegisto) });
     const ler = () => lerDados({ caminhoEstado: args.estado, caminhoRegisto, linhasDeRegisto: 8, largura: stdout.columns || 100 });
     const escreverResumo = () => {
         let dados;

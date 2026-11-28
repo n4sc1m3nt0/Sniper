@@ -114,6 +114,18 @@ test('sem terminal interativo: não há interface, só texto simples no stdout, 
     assert.match(e.args.stdout.escrito, /1\/3/);
 });
 
+test('modo: o registo manda sobre o ambiente, e --modo manda sobre o registo', async () => {
+    const mostra = async (argv, doRegisto, env = {}) => {
+        const e = ambiente({ stdout: new Saida(false), argv });
+        await executar({ ...e.args, env, lerModo: () => doRegisto });
+        return semCor(e.args.stdout.escrito);
+    };
+    assert.match(await mostra([], 'gravacao'), /GRAVAÇÃO REAL/);
+    assert.match(await mostra([], 'simulacao'), /SIMULAÇÃO/);
+    assert.match(await mostra([], 'simulacao', { DRY_RUN: 'false' }), /GRAVAÇÃO REAL/);
+    assert.match(await mostra(['--modo', 'simulacao'], 'gravacao'), /SIMULAÇÃO/);
+});
+
 test('argumentos inválidos: código 2, mensagem no stderr, nada lido nem desenhado', async () => {
     const e = ambiente({ argv: ['--modo', 'talvez'] });
     const codigo = await executar({ ...e.args, renderizar: () => { throw new Error('não devia desenhar'); } });

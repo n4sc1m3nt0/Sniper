@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=106 file=INFORESTUDANTE_BOT_PROJECT_STATUS-106.md app_sha256_12=eb3b4054c243 changelog_sha256_12=919c0ab5556e (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=107 file=INFORESTUDANTE_BOT_PROJECT_STATUS-107.md app_sha256_12=b205d1aeac76 changelog_sha256_12=4db1d1076c07 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 107 — o modo vem do registo (v2.0.107)
+
+- **Pedido do dono:** `ok` à D100 e depois `ok` à D101. D100 registada como aceite (estado e ROADMAP).
+- **Feito:** `cli/src/modo-do-registo.js` (`modoDoRegisto`, `lerModoDoRegisto`): lê a última linha «Início da execução. Modo: …» do registo (só os últimos 16 KB, via `lerFim`, agora exportado de `dados-estado.js`); `modoEscolhido` em `cli/src/entrada.js` ganha `doRegisto`; a `executar` lê o modo do registo (`lerModo` injetável) e só o ignora com `--modo`. Só lê: não toca no `.env`.
+- **Regra (D101):** `--modo` manda; sem ele, GRAVAÇÃO REAL se o registo ou o `DRY_RUN` disserem gravação, SIMULAÇÃO só quando nenhum diz o contrário.
+- **Testes:** `cli/test/modo-do-registo.test.js` (7) e um teste novo em `entrada.test.js` (66 → 74 na CLI), vistos falhar primeiro (módulo em falta). Estraguei o código de propósito 6 vezes: 5 apanhadas à primeira e **uma escapou** (a `executar` não usava o modo do registo); o teste de integração novo apanha-a.
+- **Medido:** raiz 490, CLI 74, `tsc` limpo. **Não corri:** `ensaio`, `npm run check` completo, nada num Mac ou Windows, nada no site real; não li ficheiros secretos.
+- **Limite a saber:** se a linha de arranque estiver para lá dos últimos 16 KB do registo, a CLI usa só o ambiente.
+- **Notado fora da tarefa, não mexi:** o painel «Porquê isto?», as teclas `? d :`, o ecrã de arranque e credenciais continuam por fazer (2.ª fatia da C3.8); o G-10 continua por pedir ao dono.
 
 ## Round 106 — a entrada da CLI (v2.0.106)
 

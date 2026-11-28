@@ -43,7 +43,7 @@ export function ultimasLinhas(texto, n, largura) {
 }
 
 /** Só o fim do ficheiro (um registo pode ter muitos MB); sem o ficheiro devolve vazio. */
-function lerFim(caminho, bytes = BYTES_DO_FIM) {
+export function lerFim(caminho, bytes = BYTES_DO_FIM) {
     let fd;
     try {
         fd = fs.openSync(caminho, 'r');
