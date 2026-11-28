@@ -22,6 +22,7 @@ const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, classificarEstadoPagina } = require('./nucleo');
 const { obterFeedBruto } = require('./horarios');
+const { recusarSeAgendadorAtivo } = require('./lock');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const PASTA_BASE = process.env.CAPTURAS_DIR || 'capturas';
@@ -80,6 +81,7 @@ async function lerNomesDasUCs(page) {
 const log = (...a) => console.log(...a);
 
 async function main() {
+    recusarSeAgendadorAtivo('capturar');
     const opcoes = lerArgumentos(process.argv.slice(2));
     const pasta = path.join(PASTA_BASE, carimbo());
     fs.mkdirSync(pasta, { recursive: true });

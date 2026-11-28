@@ -20,4 +20,23 @@ async function consultarDisponibilidade(page, uc) {
     return [...new Set(disponiveis)];
 }
 
-module.exports = { limitarIntervaloSegundos, consultarDisponibilidade };
+/**
+ * Quais das turmas disponíveis acabaram de ABRIR nesta UC. `abertas` guarda o que já
+ * estava aberto na leitura anterior (chave «uc|turma»): uma turma que fecha sai do
+ * conjunto, para que a reabertura volte a avisar. Altera `abertas`.
+ * @param {Set<string>} abertas
+ * @param {string} uc nome da UC
+ * @param {string[]} disponiveis turmas com vaga nesta leitura
+ * @returns {string[]}
+ */
+function transicoesDeVagas(abertas, uc, disponiveis) {
+    const agora = new Set(disponiveis);
+    for (const chave of [...abertas]) {
+        if (chave.startsWith(`${uc}|`) && !agora.has(chave.slice(uc.length + 1))) abertas.delete(chave);
+    }
+    const novas = disponiveis.filter(codigo => !abertas.has(`${uc}|${codigo}`));
+    for (const codigo of novas) abertas.add(`${uc}|${codigo}`);
+    return novas;
+}
+
+module.exports = { limitarIntervaloSegundos, consultarDisponibilidade, transicoesDeVagas };

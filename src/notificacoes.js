@@ -1,36 +1,5 @@
 const { enviarEmail } = require('./email');
 
-// R91: os títulos levam «ã», «ç», «·»… e o ntfy mostrava «?» no lugar deles. Um cabeçalho HTTP só
-// é fiável em ASCII; a documentação do ntfy manda codificar o resto como RFC 2047
-// (`=?UTF-8?B?<base64>?=`). Cada palavra codificada tem no máximo 75 caracteres (limite da RFC),
-// por isso um título comprido parte-se em várias, nunca a meio de um carácter.
-const MAX_BYTES_POR_PALAVRA = 45; // 45 bytes -> 60 caracteres em base64 + 12 do invólucro = 72
-
-/**
- * @param {string} titulo
- * @returns {string} o título pronto para o cabeçalho `Title`
- */
-function codificarCabecalho(titulo) {
-    const linha = String(titulo).replace(/[\r\n]+/g, ' ');
-    if (/^[\x20-\x7E]*$/.test(linha) && !linha.includes('=?')) return linha;
-    /** @type {string[]} */
-    const palavras = [];
-    let atual = '';
-    let bytes = 0;
-    for (const caractere of linha) {
-        const n = Buffer.byteLength(caractere, 'utf8');
-        if (bytes + n > MAX_BYTES_POR_PALAVRA) {
-            palavras.push(atual);
-            atual = '';
-            bytes = 0;
-        }
-        atual += caractere;
-        bytes += n;
-    }
-    if (atual) palavras.push(atual);
-    return palavras.map(p => `=?UTF-8?B?${Buffer.from(p, 'utf8').toString('base64')}?=`).join(' ');
-}
-
 async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
     if (!config?.notificacao?.ativa || !config.notificacao.ntfyTopic) return false;
     const timeout = Number(config.notificacao.timeoutMs);
@@ -40,7 +9,7 @@ async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
     try {
         const resposta = await fetchImpl(`https://ntfy.sh/${config.notificacao.ntfyTopic}`, {
             method: 'POST',
-            headers: { Title: codificarCabecalho(titulo) },
+            headers: { Title: titulo },
             body: corpo,
             signal: controller.signal
         });
@@ -76,4 +45,4 @@ function enviarPushSemAguardar(config, titulo, corpo, log = (_mensagem) => {}, f
     });
 }
 
-module.exports = { enviarPush, enviarPushSemAguardar, enviarNtfy, codificarCabecalho };
+module.exports = { enviarPush, enviarPushSemAguardar, enviarNtfy };

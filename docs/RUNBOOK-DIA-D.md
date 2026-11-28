@@ -18,7 +18,7 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 ## D-1: véspera
 
 1. Repete `npm run preflight -- --login`, `npm run verificar`, `npm run deriva` e `npm run check`. Tudo tem de estar verde.
-2. Testa o telemóvel: `npm run preflight -- --ntfy` (envia um push de teste; confirma que o recebeste e que o título «Teste de notificação · InforEstudante» não tem nenhum `?`). Se usas o email, testa também `npm run preflight -- --email` e confirma que chegou. Com o email ativo e sem a chave no `.env`, o `preflight` falha e o go/no-go de T-60 fica vermelho. Se usas um perfil, corre tudo com `INFORESTUDANTE_PERFIL=<nome>` no `.env`.
+2. Testa o telemóvel: `npm run preflight -- --ntfy` (envia um push de teste; confirma que o recebeste). Se usas o email, testa também `npm run preflight -- --email` e confirma que chegou. Com o email ativo e sem a chave no `.env`, o `preflight` falha e o go/no-go de T-60 fica vermelho. Se usas um perfil, corre tudo com `INFORESTUDANTE_PERFIL=<nome>` no `.env`.
 3. Confirma `warmupMinutos` e `keepAliveSegundos` no `config.json`, o Mac ligado à corrente e a suspensão desligada.
 4. `npm run limpar` mostra só uma pré-visualização do que apagaria; as evidências de gravação ficam em paz sem `--incluir-evidencias`.
 5. Decide o go/no-go (gate G-5): só vais para o dia D com tudo verde.

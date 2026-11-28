@@ -1,10 +1,11 @@
 // Aplicação do ecrã de estado (R106): liga o ecrã puro ao terminal real.
-// Lê o tamanho do terminal (e redesenha ao redimensionar), os dados ao vivo e as teclas «q», «?» e «d».
+// Lê o tamanho do terminal (e redesenha ao redimensionar), os dados ao vivo e as teclas «q», «?», «d» e «:».
 // Ctrl+C trata-o o Ink (exitOnCtrlC); os sinais tratam-se em `entrada.js`.
 import { createElement as h, useEffect, useState } from 'react';
 import { useApp, useInput, useStdout } from 'ink';
 import { EcraEstado } from './ecra-estado.js';
 import { useDadosAoVivo } from './ao-vivo.js';
+import { filtrarComandos, indiceValido } from './paleta.js';
 
 /** @param {{ ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
 export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, caminhos }) {
@@ -20,10 +21,20 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const dados = useDadosAoVivo(ler, intervaloMs);
     const [ajudaVisivel, definirAjuda] = useState(!compacto); // --compact começa sem ajuda; «?» alterna (D95)
     const [detalhes, definirDetalhes] = useState(false); // «d» mostra os detalhes técnicos no lugar da lista (D95)
-    useInput(tecla => {
-        if (tecla === 'q') exit();
+    const [paleta, definirPaleta] = useState(null); // «:» abre a paleta de comandos; com ela aberta as teclas escrevem na pesquisa (D103 a D105)
+    useInput((tecla, chave) => {
+        if (paleta) {
+            if (chave.escape) definirPaleta(null);
+            else if (chave.return) definirPaleta(p => ({ ...p, mostrado: filtrarComandos(p.texto)[indiceValido(p.indice, filtrarComandos(p.texto).length)]?.comando ?? null }));
+            else if (chave.upArrow || chave.downArrow) definirPaleta(p => ({ ...p, mostrado: null, indice: indiceValido(p.indice + (chave.upArrow ? -1 : 1), filtrarComandos(p.texto).length) }));
+            else if (chave.backspace || chave.delete) definirPaleta(p => ({ texto: p.texto.slice(0, -1), indice: 0, mostrado: null }));
+            else if (tecla && !chave.ctrl && !chave.meta && !chave.tab) definirPaleta(p => ({ texto: p.texto + tecla, indice: 0, mostrado: null }));
+            return;
+        }
+        if (tecla === ':') definirPaleta({ texto: '', indice: 0, mostrado: null });
+        else if (tecla === 'q') exit();
         else if (tecla === '?') definirAjuda(visivel => !visivel);
         else if (tecla === 'd') definirDetalhes(visivel => !visivel);
     });
-    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos });
+    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta });
 }

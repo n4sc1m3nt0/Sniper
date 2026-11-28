@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=109 file=INFORESTUDANTE_BOT_PROJECT_STATUS-109.md app_sha256_12=d3fd83e030f0 changelog_sha256_12=a23bdaf2cea6 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=110 file=INFORESTUDANTE_BOT_PROJECT_STATUS-110.md app_sha256_12=e925a733b5f6 changelog_sha256_12=bbfeabe65bab (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 110 — a tecla «:» e a paleta de comandos (v2.0.110)
+
+- **Pedido do dono:** `avança` e, às D103 a D105, `ok`.
+- **Feito:** `:` abre a paleta de comandos no lugar da lista (`cli/src/paleta.js`, `ecra-estado.js`, `app-estado.js`): pesquisa sem maiúsculas nem acentos no nome e na descrição, setas, Enter mostra «Corre noutro terminal: npm run …» e Esc fecha. Com a paleta aberta, `q`, `?` e `d` escrevem na pesquisa. **Nunca executa** o comando (D103). Só lê.
+- **D104 corrigida por mim:** a lista tem cinco comandos (`estado`, `relatorio`, `diagnostico`, `diagnostico-host`, `ics`). Eu tinha proposto sete «de leitura», mas `verificar` e `deriva` abrem o site real com login e quatro escrevem em `outputs/`; os dois primeiros ficam nos excluídos. Um teste obriga a classificar cada script novo do `package.json` (na paleta ou nos excluídos) e falha se um perigoso entrar.
+- **Testes:** `cli/test/paleta.test.js` (8; 96 → 104 na CLI). A primeira corrida vermelha foi só por faltar o módulo, e as dependências da `cli/` só se instalaram a seguir; o vermelho pelas razões certas veio dos estragos. Seis estragos de propósito: cinco apanhados à primeira e **um escapou** (tirar os acentos da pesquisa passava, porque a descrição já tinha o acento); reforçado com `calendario` sem acento.
+- **Não corri:** `ensaio`, macOS, nada num terminal real (G-10), nem o site real. Ainda sem ecrã de arranque e credenciais.
 
 ## Round 109 — a tecla «d» e os detalhes técnicos (v2.0.109)
 

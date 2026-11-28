@@ -5,6 +5,7 @@ import { Box, Text } from 'ink';
 import { TEMA, SIMBOLOS, modoDeTamanho } from './tema.js';
 import { Ecra } from './ecra.js';
 import { Painel, BarraProgresso, ListaEstados } from './componentes.js';
+import { PainelPaleta } from './paleta.js';
 
 const LINHAS_DE_REGISTO_EMPILHADO = 5;
 const EXCESSO_DO_PAINEL = 3; // borda de cima e de baixo e o título
@@ -60,7 +61,8 @@ function PainelDetalhes({ dados, maxItens, caminhos }) {
 }
 
 /** A lista por UC ou, com a tecla `d`, os detalhes técnicos no mesmo lugar (D95). */
-function Principal({ detalhes, caminhos, ...resto }) {
+function Principal({ detalhes, caminhos, paleta, ...resto }) {
+    if (paleta) return h(PainelPaleta, { ...paleta, maxItens: resto.maxItens + 1 }); // a paleta usa o espaço da lista, com a pesquisa por cima (D103)
     return detalhes ? h(PainelDetalhes, { ...resto, caminhos }) : h(PainelUcs, resto);
 }
 
@@ -76,7 +78,7 @@ function hora(iso) {
 }
 
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, dados: { erro: string | null, resumo: any, registo: string[] } }} props */
-export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true, detalhes = false, caminhos }) {
+export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true, detalhes = false, caminhos, paleta = null }) {
     const aspeto = modoDeTamanho(colunas, linhas);
     const ajuda = ajudaVisivel && aspeto !== 'compacto' ? textoDaAjuda(modo) : null; // no compacto não há painel de ajuda
     const linhasDaAjuda = ajuda ? Math.ceil(ajuda.length / Math.max(1, colunas - MARGEM_DA_AJUDA)) + EXCESSO_DO_PAINEL : 0;
@@ -88,14 +90,14 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     let miolo;
     if (aspeto === 'duas-colunas') {
         miolo = h(Box, { flexGrow: 1 },
-            h(Principal, { dados, detalhes, caminhos, maxItens: corpo - EXCESSO_DO_PAINEL - 1 }),
+            h(Principal, { dados, detalhes, caminhos, paleta, maxItens: corpo - EXCESSO_DO_PAINEL - 1 }),
             h(PainelRegisto, { registo: dados.registo, linhas: corpo - EXCESSO_DO_PAINEL }));
     } else if (aspeto === 'uma-coluna') {
         miolo = h(Box, { flexDirection: 'column', flexGrow: 1 },
-            h(Principal, { dados, detalhes, caminhos, maxItens: corpo - (LINHAS_DE_REGISTO_EMPILHADO + EXCESSO_DO_PAINEL) - EXCESSO_DO_PAINEL - 1 }),
+            h(Principal, { dados, detalhes, caminhos, paleta, maxItens: corpo - (LINHAS_DE_REGISTO_EMPILHADO + EXCESSO_DO_PAINEL) - EXCESSO_DO_PAINEL - 1 }),
             h(PainelRegisto, { registo: dados.registo, linhas: LINHAS_DE_REGISTO_EMPILHADO }));
     } else {
-        miolo = h(Principal, { dados, detalhes, caminhos, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
+        miolo = h(Principal, { dados, detalhes, caminhos, paleta, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
     }
     return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}`, ajuda },
         aviso, miolo);

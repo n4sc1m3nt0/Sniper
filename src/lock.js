@@ -84,4 +84,28 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
     };
 }
 
-module.exports = { adquirirLock, processoAtivo };
+/**
+ * C0.5: diz se um agendador está a correr (lock com PID vivo). Só lê: nunca cria, recupera nem apaga o lock.
+ * @param {string} [caminho]
+ * @returns {{ ativo: boolean, pid?: number }}
+ */
+function agendadorAtivo(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.lock') {
+    const dono = lerDono(path.resolve(caminho));
+    if (dono && processoAtivo(dono.pid)) return { ativo: true, pid: dono.pid };
+    return { ativo: false };
+}
+
+/**
+ * C0.5: regra 5 (uma sessão, uma aba). As ferramentas que abrem o site por conta própria
+ * (`vigia`, `capturar`, `listar`) não correm ao mesmo tempo que o agendador.
+ * @param {string} ferramenta
+ * @param {string} [caminho]
+ */
+function recusarSeAgendadorAtivo(ferramenta, caminho) {
+    const estado = agendadorAtivo(caminho);
+    if (estado.ativo) {
+        throw new Error(`O agendador está em execução (PID ${estado.pid}): o ${ferramenta} abriria uma segunda sessão na mesma conta. Espera que o agendador termine.`);
+    }
+}
+
+module.exports = { adquirirLock, processoAtivo, agendadorAtivo, recusarSeAgendadorAtivo };

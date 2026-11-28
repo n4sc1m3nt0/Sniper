@@ -136,3 +136,22 @@ test('agendador transmite stdout/stderr em streaming para terminal e log', async
         assert.ok(linhas.includes('aviso'));
     } finally { fs.rmSync(pasta, { recursive: true, force: true }); }
 });
+
+test('C0.5: o relatório aguenta logs enormes (sem estourar com Math.min(...datas))', () => {
+    const logs = Array.from({ length: 250_000 }, (_, i) => `${new Date(Date.UTC(2026, 10, 30, 10, 0, 0) + i * 1000).toISOString()} linha ${i}`);
+    const texto = montarRelatorio({ resultados: [], logs, pedidos: [] });
+    assert.match(texto, /Início: 2026-11-30T10:00:00\.000Z/);
+    assert.match(texto, /Duração: 249999 s/);
+});
+
+test('C0.5: o mascarador de emails não é quadrático em texto longo sem arroba', () => {
+    const inicio = Date.now();
+    mascararTexto('a'.repeat(300_000));
+    assert.ok(Date.now() - inicio < 2000, `demorou ${Date.now() - inicio} ms`);
+    assert.equal(mascararTexto('contacto: ana.silva@uc.pt'), 'contacto: [EMAIL REDACTED]');
+});
+
+test('C0.5: o LEIA-ME do diagnóstico avisa que nomes e outros dados pessoais nas páginas não são mascarados', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'diagnostico.js'), 'utf8');
+    assert.match(fonte, /nomes[^'\n]*não são mascarados/i);
+});
