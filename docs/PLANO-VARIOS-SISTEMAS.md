@@ -1,6 +1,6 @@
 # Plano: suporte a macOS, Windows e Linux (C3.9)
 
-Estado: **proposto na ronda 94, por aceitar** (decisões D81 a D84 no fim). Só documentação: nenhum código mudou. O macOS continua a ser o sistema de referência e o do dia D do dono; nada abaixo mexe nele sem a prova repetida (G-8).
+Estado: proposto na ronda 94; **D81 a D84 aceites pelo dono na ronda 95** (`ok`); **D85 aceite na ronda 96** (instalador mínimo mais CLI guiada; a C3.8 sobe na ordem). **S1 feita na R95** (`npm run diagnostico-host`; por correr nas máquinas reais, G-7). O macOS continua a ser o sistema de referência e o do dia D do dono; nada abaixo mexe nele sem a prova repetida (G-8).
 
 ## Objetivo
 
@@ -50,9 +50,15 @@ Cada fatia é uma ronda (ou duas, se o limite de três ficheiros de código e 20
 
 **S7 — Ensaio por sistema (gate).** Em cada sistema: `npm run check`, `npm run ensaio`, o arranque pelo agendador do sistema com a corrente desligada (o push do A2 chega), e a retoma quando volta a corrente, como no Mac a 2026-11-28. **Gate G-9** (por sistema).
 
+**C3.8 — CLI guiada (D85).** Sobe na ordem: vem logo a seguir à S2 e à S3, e antes do instalador. É onde o bot faz as coisas pelo utilizador, a conversar, sem ele editar ficheiros nem escrever comandos compridos: (1) pede o utilizador e a palavra-passe (esta escondida) e guarda-os só no `.env` da máquina; (2) faz o login, lê a lista de UCs e propõe o `config.json` (o que o `configurar` faz hoje), com as turmas e os horários a escolher; (3) ensaia tudo em simulação e mostra o resultado; (4) propõe ligar a automação (`launchd`, `systemd` ou Agendador de Tarefas), explica o que muda no computador e pede um «sim» uma vez; (5) só passa de simulação a inscrição a sério com um passo explícito do utilizador («agora inscreve a sério»). O passo (4) só se oferece nos sistemas em que o adaptador da guarda existe e passou o ensaio (S4, S5, S7); noutros, a CLI diz o que falta. Esta fatia vai em várias rondas (a biblioteca de perguntas, Ink ou outra, é uma pergunta à parte e leva dependência nova: pergunta-se antes). O que o roadmap já pedia da C3.8 (ecrã do dia D, acompanhamento ao vivo, assistente de captura) mantém-se.
+
+**S8 — Instalador mínimo (D85).** Uma página escondida no site do dono com uma linha para colar no terminal (`curl ... | sh` no macOS e Linux; PowerShell no Windows; a forma exata não importa, o que importa é a experiência sem passos à mão). O script, curto e legível, **só instala e arranca a CLI guiada**: confirma o sistema e o Node 18 ou superior (se faltar, diz como o instalar; não o instala nem pede administrador); descarrega o zip da release e o `.sha256` por HTTPS e compara; extrai para uma pasta nova (nunca por cima de uma instalação com dados); `npm install` e `npx playwright install chromium`; `npm run check`; e arranca a CLI. **O script nunca** trata de credenciais (dentro de um `curl | sh` o terminal está ocupado a ler o script e não consegue perguntar com cuidado, e um script vindo da internet não deve tocar em palavras-passe nem no sistema), não liga a automação e não corre o `agendar`: isso é a CLI, com o consentimento do utilizador. Vem depois da S3 e da C3.8. Limites que o dono deve ter presentes: um endereço escondido é obscuridade, não segurança; quem cola um `curl | sh` corre o que o site servir nesse momento, por isso se o site for comprometido compromete quem o usar; o checksum no mesmo site só protege de um download corrompido (um segundo sítio para o checksum protege mais). A página oferece também a alternativa «descarregar, ler e correr». Até existir a CLI, o script termina a escrever os próximos passos.
+
+**Ordem actual:** S1 (feita), S2, S3, C3.8 (em fatias), S4 e S5 (quando houver as saídas do G-7), S8, S6, S7.
+
 ## Estimativa
 
-Perto de 9 a 11 rondas de código, mais os ensaios do dono. O código é pouco: o que demora é ter as máquinas, as saídas reais e os ensaios. Sem máquinas, só se fazem S1 (a parte do macOS), S2 e S3 (parcial).
+Perto de 10 a 12 rondas de código sem a C3.8, que é um trabalho grande à parte (esforço L no roadmap, várias rondas), mais os ensaios do dono. O código é pouco: o que demora é ter as máquinas, as saídas reais e os ensaios. Sem máquinas, só se fazem S1 (a parte do macOS), S2 e S3 (parcial).
 
 ## Riscos
 
@@ -69,9 +75,10 @@ Perto de 9 a 11 rondas de código, mais os ensaios do dono. O código é pouco: 
 | G-8 | Depois do S2, repetir no Mac o `npm run ensaio` e o arranque pelo `launchd` com a corrente desligada (o push do A2 chega). |
 | G-9 | O ensaio da S7, em cada sistema. |
 
-## Decisões a aceitar (D81 a D84)
+## Decisões (D81 a D84 aceites na R95; D85 aceite na R96)
 
 1. **D81, âmbito.** Suportar macOS, Windows 10 e 11 e Linux com `systemd` (por exemplo Ubuntu, Debian, Fedora). Fora: WSL, BSD, Linux sem `systemd`. Razão: são os que têm uma forma documentada de ler a corrente e de segurar o sono; os outros precisavam de mais um parser sem máquina para o provar.
 2. **D82, ordem e proteção do Mac.** As fatias pela ordem de cima; o S2 em diante só entra na versão do dono depois do G-8; sem o G-8, o dono fica na versão da R93. Razão: a guarda decide a inscrição.
 3. **D83, manter acordado no Windows sem dependência nova.** Um processo auxiliar de PowerShell que chama `SetThreadExecutionState` enquanto o bot corre, provado primeiro num *spike* numa máquina real; se não der para provar, pergunta-se de novo (por exemplo um pacote nativo, que seria uma dependência a aprovar). Razão: respeita a regra de não acrescentar dependências sem perguntar.
 4. **D84, acordar o computador antes da abertura.** No macOS já está documentado (`pmset schedule wake`); em Linux e Windows só se documenta (precisa de privilégios), o bot não o faz. Razão: um programa que muda a configuração de energia do sistema pede mais confiança do que o projeto se propõe.
+5. **D85, instalador mínimo e CLI guiada (aceite na ronda 96).** O instalador só instala e arranca a CLI; a CLI guia tudo (credenciais, configuração, ensaio, automação com um «sim», inscrição a sério com um passo explícito). A C3.8 sobe na ordem (logo a seguir à S2 e à S3, antes do instalador). O dono decide onde aloja e como protege o endereço. Razão: dá a pessoas de confiança uma experiência sem passos à mão, e o `agendar` e a inscrição a sério, que mexem numa conta real e na energia do computador, continuam a ser escolha explícita de cada utilizador.

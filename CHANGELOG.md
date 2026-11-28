@@ -1,7 +1,22 @@
-<!-- CHANGELOG_FINGERPRINT: seq=94 file=INFORESTUDANTE_BOT_PROJECT_STATUS-94.md app_sha256_12=5834ec78a4c7 changelog_sha256_12=10f37f0473c9 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=96 file=INFORESTUDANTE_BOT_PROJECT_STATUS-96.md app_sha256_12=5b2be3c1d292 changelog_sha256_12=53e74a49f8a4 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 96 — D85: instalador mínimo e CLI guiada (v2.0.96)
+
+- **Pedido do dono (`ok`):** aceitou a D85 reformulada. A linha de instalação não tem de ser `curl`; o que importa é uma experiência sem passos à mão.
+- **`docs/PLANO-VARIOS-SISTEMAS.md`:** a S8 passa a «instalador mínimo» (só instala e arranca a CLI; nunca trata de credenciais, nem liga a automação, nem corre o `agendar`); entra a fatia **C3.8, CLI guiada** (credenciais com palavra-passe escondida, configuração, ensaio, automação com um «sim», inscrição a sério com um passo explícito); nova ordem: S1 (feita), S2, S3, C3.8, S4 e S5, S8, S6, S7.
+- **`ROADMAP.md`:** D81 a D85 registadas; a Fase 3 diz que a C3.8 sobe. **Nota:** a D85 muda a parte «só depois de M0 e M1» da D14 (por decisão do dono); o princípio 7 mantém-se.
+- **Verificação:** só documentação; 470 testes e `tsc` passam. Não li ficheiros secretos; nenhuma sonda em máquina real.
+
+## Round 95 — S1: `npm run diagnostico-host` (v2.0.95)
+
+- **Pedido do dono (`ok`):** quer uma linha `curl` escondida no site que instale e arranque a CLI; se coubesse no plano, confirmava as decisões. Coube: **D81 a D84 aceites**; a instalação por uma linha entra como **S8 / D85 (por aceitar)** no `docs/PLANO-VARIOS-SISTEMAS.md`, com os limites (um `curl | sh` corre o que o site servir; o endereço escondido não é segurança) e a ordem (depois da S3 e da C3.8).
+- **`src/diagnosticoHost.js` (novo):** `npm run diagnostico-host` recolhe, só em leitura, as sondas de cada sistema (macOS: `pmset`, `sw_vers`, `ps`; Windows: `Win32_Battery`, `Win32_OperatingSystem`, `powercfg /requests`, `powercfg /a`; Linux: `/etc/os-release`, `/sys/class/power_supply` só `type`, `online` e `status`, `systemd-inhibit --list`). Cada sonda tem limite de tempo; uma que falhe fica registada e as outras seguem. A saída é anonimizada (pasta pessoal, utilizador, nome da máquina, linhas com número de série ou UUID) e escrita em `outputs/diagnostico-host-<sistema>.txt`.
+- **Testes (`test/diagnostico-host.test.js`, 10 novos, vistos a falhar primeiro):** sondas por sistema; só comandos da lista de permitidos e nenhum verbo que mude o sistema; sonda que falha não aborta; o Linux nunca abre ficheiros de série ou modelo; anonimização; saída em `outputs/` e nada na raiz. **Mutações apanhadas (7):** sem filtro de série, a ler o número de série, sem timeout, `powercfg /change`, `pmset schedule`, escrever na raiz, uma sonda falhada a abortar tudo.
+- **README:** linha do script e do ficheiro; **estado:** D85 aberta.
+- **Verificação:** 470 testes passam; `tsc` limpo. **Não corri** nenhuma sonda em macOS nem Windows; neste Linux (sem `systemd` nem bateria) a energia deu vazio e o `systemd-inhibit` erro, como o relatório mostra. Os comandos de PowerShell e o formato real das saídas estão por confirmar. Não li ficheiros secretos.
 
 ## Round 94 — plano de suporte a Windows e Linux (v2.0.94)
 

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T16:41:41.557Z",
- "seal": "f3f5c832261bfe673d1837d9a76aacf7cd4b38fd3b32a94ecbdb030627506fbb",
+ "created": "2026-11-28T17:46:35.697Z",
+ "seal": "5ff4e967a960540aa207ccb40424a1942ca978218bcc5af72d58ed150e392ee4",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 44106,
-   "sha256": "8512948612146f6fd4e7eec8dc976eeeb22552f2f5f540658f585c5ed5692b65"
+   "size": 47008,
+   "sha256": "3993b7314b6abef8c9452f5894f17d19fe268399ccaef066f73b26ab02d9c83f"
   },
   {
    "path": "CLAUDE.md",
@@ -30,23 +30,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 10013,
-   "sha256": "a20f6a0390625c53635711d1c335bf2d2a425b5ca254afebe73ef2b87e123204"
+   "size": 10095,
+   "sha256": "b2fa5112c6bcc313ab97d34e96831b07e4da4e6aa8198485057f689fdde3a359"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-94.md",
-   "size": 71781,
-   "sha256": "884a5b1870832dceba6faa593d2605291a28fbe0fd33d11841d43c8419259ada"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-96.md",
+   "size": 73190,
+   "sha256": "cdea0b914d5ee0721b88488d43654ee082065ba6e2c8ee6423f7add7a85000a9"
   },
   {
    "path": "README.md",
-   "size": 23277,
-   "sha256": "855765c53984aad0429ecf7aa16e781d647d905357da516ea0fa61ac1aa5c8bc"
+   "size": 23765,
+   "sha256": "60459d4c6fc194b5e26ce8f7bc72d3f33cbb8b464c9f7b3cbda9e5e49300f3f4"
   },
   {
    "path": "ROADMAP.md",
-   "size": 34109,
-   "sha256": "f7f53c9db6ed0b75383ff78dfaebbd7e289932f634a1199294a54b59adc80b14"
+   "size": 36039,
+   "sha256": "f5e5580733c71dac0fcc71cb81841cdca04cb4c8c4e230d4f9b5c9d36d15745f"
   },
   {
    "path": "chicla.policy.json",
@@ -105,8 +105,8 @@
   },
   {
    "path": "docs/PLANO-VARIOS-SISTEMAS.md",
-   "size": 8813,
-   "sha256": "891539aab068ad2358c57771edcc8009384b1adde51cba748328214011d50bfe"
+   "size": 12408,
+   "sha256": "3e046676f69d810a2f06bf56aa6b2c933fedfe83426e14f2718e5b2a6960da1c"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -385,8 +385,8 @@
   },
   {
    "path": "package.json",
-   "size": 1556,
-   "sha256": "3c83fb7b9d5d349808fba1063ca7e583d2a687d717490fe4b57c0bf0b2a27b19"
+   "size": 1611,
+   "sha256": "896f2c110fa3bf094f0b67403d5fe1fe36c13493ff382cebde6c65cfbc0f5c67"
   },
   {
    "path": "scripts/check.js",
@@ -437,6 +437,11 @@
    "path": "src/diagnostico.js",
    "size": 5015,
    "sha256": "c750ed19ab0b6bdee6d387b6b25abf8600d1969e4a0e5adf6cbb0c4e41bbdfee"
+  },
+  {
+   "path": "src/diagnosticoHost.js",
+   "size": 9082,
+   "sha256": "17475e662f8eb7abf29356d1ad09fc75517b0f3d0c211ee642b5b79337112210"
   },
   {
    "path": "src/email.js",
@@ -737,6 +742,11 @@
    "path": "test/deriva.test.js",
    "size": 1524,
    "sha256": "c22daedd87c5cbcc1e8a84ffa10dd7686f3c145416ce962503b94a6b39655782"
+  },
+  {
+   "path": "test/diagnostico-host.test.js",
+   "size": 7980,
+   "sha256": "4f0263d322ebd70e3c8f00eee99e482d54a721c8f0c0ac7e7875368c56149194"
   },
   {
    "path": "test/email.test.js",
@@ -1081,7 +1091,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "4161ede47ff2214c68ef12f19cdff5bf4e2caabae2f10b70c81953b04a59c13d"
+   "sha256": "3c548ec5696e00481382ebfdcfdc406cd0c557cbb6305e36f82f5387c15e7a9c"
   }
  ]
 }

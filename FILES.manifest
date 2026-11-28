@@ -2,12 +2,12 @@
 .env.example	4a9d5cdc	1434
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	35b9aa60	44106
+CHANGELOG.md	8fa0329b	47008
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	a0a5eb01	32900
-INFORESTUDANTE_BOT_PROJECT_STATUS-94.md	69ec453f	71781
-README.md	d7f5020d	23277
-ROADMAP.md	a9f56567	34109
+FILES.baseline.json	723adc07	33345
+INFORESTUDANTE_BOT_PROJECT_STATUS-96.md	b1f6c25f	73190
+README.md	43e124f1	23765
+ROADMAP.md	742d1aa4	36039
 chicla.policy.json	c7b90bb1	259
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
@@ -19,7 +19,7 @@ docs/INSTALAR-NOUTRO-COMPUTADOR.md	71a33b76	2890
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
 docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
-docs/PLANO-VARIOS-SISTEMAS.md	0f7b1fa9	8813
+docs/PLANO-VARIOS-SISTEMAS.md	10d33649	12408
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
@@ -75,7 +75,7 @@ docs/pt.inforestudante.bot.agendar.plist	890d62f2	981
 mock/replay.js	735d25be	916
 mock/servidor.js	71eee8be	26426
 package-lock.json	bbd37b66	15155
-package.json	38d6ae87	1556
+package.json	f8197338	1611
 scripts/check.js	0ec0a6fb	2304
 src/agendar.js	ff6a862f	13017
 src/anonimizar.js	b7a55366	15935
@@ -86,6 +86,7 @@ src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
 src/deriva.js	b69513f4	4462
 src/diagnostico.js	37f510bb	5015
+src/diagnosticoHost.js	743019e9	9082
 src/email.js	e0d0c058	2575
 src/ensaioCaos.js	7b239acd	5359
 src/ensaioEstado.js	64726cfc	1738
@@ -146,6 +147,7 @@ test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/deriva.test.js	e8a40b75	1524
+test/diagnostico-host.test.js	772a3d87	7980
 test/email.test.js	244cd228	8310
 test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
@@ -214,4 +216,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	34f7a88e	458
+version.mjs	5e3fbf9f	458
