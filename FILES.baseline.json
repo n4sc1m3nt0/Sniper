@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T12:02:39.869Z",
- "seal": "1535ca648074f47fecc2c29fce0d3899d68d5d3ea72e26670bb8143749b61282",
+ "created": "2026-11-28T12:31:35.257Z",
+ "seal": "e08e18875ca720f44ba746656d3f9fab5e1b993dea060d41d85c0aa166fe7d15",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 41075,
-   "sha256": "2c1a8a18777713655a5c218db7cf314f450c81bde5507e6b8db8d1c5d6f0c568"
+   "size": 41986,
+   "sha256": "770d6d5fa5e325f8b6b5c647745989eac732584e8e27a59cd42daafc93c0e0f6"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 9883,
-   "sha256": "04682b7d7ab26af067d745a5093d966e92eec8bca28942380cdddbe319864c0b"
+   "size": 9920,
+   "sha256": "6fe45624035b3659387200bd9117388f561c8803a2524980bf97ec41729adc3f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-91.md",
-   "size": 68752,
-   "sha256": "d41d2b22daf3d5dcf5943c583282dffd70b02f9adfe84419220f23b32fe51d6a"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-92.md",
+   "size": 69660,
+   "sha256": "c1f073532844247efa710c33a190238869f2061666879a67f2f1a56493db61ee"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 33013,
-   "sha256": "91aded02d01d05db2c02af5aa4f9f6c21514e31adf2f828733b6b5a156f7fef5"
+   "size": 33119,
+   "sha256": "f9d9c912ac614699b21b914a11efddff5657176a07ba1ba5c471937bd824b1a4"
   },
   {
    "path": "chicla.policy.json",
@@ -67,6 +67,11 @@
    "path": "docs/AUDIT-RONDA-85.md",
    "size": 8428,
    "sha256": "815dbf0ad13a8c041cfa87fca211485ffc94f52276fc09e763cd24f7390cb149"
+  },
+  {
+   "path": "docs/AUDIT-RONDA-92.md",
+   "size": 6051,
+   "sha256": "dc7645d89e3321328bd56fa50af8e7c3c10bcdf6446cab54474c59dfe1d0ee99"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -1066,7 +1071,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "9f0d6ff59bc951f3a717b612c76fe141c0ec6012cb878515fb01a427314b4a42"
+   "sha256": "cd971885a089386d8f9b9f34e1038f0f7b721bdc258b24dea3fdc56a9c69bac5"
   }
  ]
 }

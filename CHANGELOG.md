@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=91 file=INFORESTUDANTE_BOT_PROJECT_STATUS-91.md app_sha256_12=6f05cc0f6692 changelog_sha256_12=d0c435ba47c2 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=92 file=INFORESTUDANTE_BOT_PROJECT_STATUS-92.md app_sha256_12=009a241ab1b9 changelog_sha256_12=098a1ee4a1d7 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 92 — audit D57 (só leitura; v2.0.92)
+
+- **Pedido do dono (`ok`):** o audit antes de abrir o repositório ao público. Só `docs/AUDIT-RONDA-92.md`, o ROADMAP, o estado e este registo; nenhum código.
+- **Resultado:** a árvore e as 21 fixtures reais estão limpas pelos padrões que procurei (segredos, emails reais, nome do dono, caminhos de utilizador, tokens, fotos, números de aluno, cookies); `npm audit` 0.
+- **Achados:** C1 e C2 (média, do dono): sem licença e sem avisos de responsabilidade; C3 (média, do dono): falta a 2.ª metade da varredura do histórico (dados pessoais, padrões genéricos, fixtures antigas), com os comandos no relatório; C4 e C5 (baixa): `package.json` em `2.0.0`, e o `docs/OUTRO-ALUNO.md` por ensaiar.
+- **Não feito:** não li `docs/` nem `test/` linha a linha (só por padrões); não vi o histórico, o site real nem o macOS; não li ficheiros secretos.
 
 ## Round 91 — o que o dono provou no Mac; sem código (v2.0.91)
 
