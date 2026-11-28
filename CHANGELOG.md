@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=93 file=INFORESTUDANTE_BOT_PROJECT_STATUS-93.md app_sha256_12=0fa4415038eb changelog_sha256_12=19000027b434 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=94 file=INFORESTUDANTE_BOT_PROJECT_STATUS-94.md app_sha256_12=5834ec78a4c7 changelog_sha256_12=10f37f0473c9 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 94 — plano de suporte a Windows e Linux (v2.0.94)
+
+- **Pedido do dono:** «tudo completo e direitinho», faltam meses para o dia D: o plano de trabalho.
+- **`docs/PLANO-VARIOS-SISTEMAS.md` (novo):** o inventário do que depende do sistema (a guarda `src/hostGuard.js` é o centro; também o `npm`/`chicla` no Windows, os sinais, os fins de linha e o Playwright no Linux); as fatias S1 a S7 (primeiro um comando de recolha de evidências, depois a guarda por adaptadores sem mudar o macOS, a portabilidade das ferramentas, o Linux, o Windows, o preflight e o runbook, e o ensaio por sistema); a estimativa (9 a 11 rondas); os riscos; os gates G-7 a G-9; as decisões D81 a D84.
+- **`ROADMAP.md`:** Fase 5 (C3.9), por aceitar.
+- **Verificação:** só documentação; 460 testes e `tsc` passam. O inventário vem da leitura do código; não vi nenhum Windows nem Linux real, por isso o que o plano marca «a confirmar» não está confirmado. Não li ficheiros secretos.
 
 ## Round 93 — D80 e instalação noutro computador (v2.0.93)
 

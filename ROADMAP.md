@@ -80,6 +80,7 @@ O dono pediu para terminar o que falta com urgência, fazer um audit final para 
 - **Fase 2, bot inteligente:** C3.2, C3.4, C3.5, C3.6, C3.7 (C3.3 já está fechado). Entrada do audit R71 (A1, A2; ver `docs/AUDIT-RONDA-71.md`): o bot inteligente não pode assumir como foi lançado nem sair em silêncio. Deve verificar a asserção de sono no macOS (`pmset -g assertions`, «on behalf of» o próprio pid) ou segurar a sua (`caffeinate -i -w <pid>`), e uma falha de host à partida espera e avisa em vez de terminar.
 - **Fase 3, CLI interativa (C3.8):** absorve o C3.2 e as partes interativas do C0.6 e do C3.5; a escolha da biblioteca (Ink é só ESM, o projeto é CommonJS) é uma pergunta à parte.
 - **Fase 4, distribuição** (D57, superada pela D80 na R93: release privada, não repositório aberto; o resto desta linha vale só se o repositório abrir): repositório aberto para correr localmente. Antes de abrir (R91: a varredura por valores reais de segredos deu 0; R92: árvore e fixtures limpas, `docs/AUDIT-RONDA-92.md`; falta, do dono, dados pessoais e padrões genéricos no histórico, a licença e os avisos): varrer o histórico por segredos e dados pessoais, escolher a licença e escrever os avisos de responsabilidade; ensaiar o `docs/OUTRO-ALUNO.md` (D54). Serviço alojado continua fora de âmbito.
+- **Fase 5, vários sistemas (C3.9):** macOS, Windows e Linux com as mesmas garantias da guarda do computador; plano em `docs/PLANO-VARIOS-SISTEMAS.md` (S1 a S7, G-7 a G-9). Proposto na R94, por aceitar (D81 a D84).
 
 ## Decisões
 

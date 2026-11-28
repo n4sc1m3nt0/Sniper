@@ -2,12 +2,12 @@
 .env.example	4a9d5cdc	1434
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	5c81be6e	43125
+CHANGELOG.md	35b9aa60	44106
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	755fd997	32745
-INFORESTUDANTE_BOT_PROJECT_STATUS-93.md	5c27b777	70727
+FILES.baseline.json	a0a5eb01	32900
+INFORESTUDANTE_BOT_PROJECT_STATUS-94.md	69ec453f	71781
 README.md	d7f5020d	23277
-ROADMAP.md	f591375d	33893
+ROADMAP.md	a9f56567	34109
 chicla.policy.json	c7b90bb1	259
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
@@ -19,6 +19,7 @@ docs/INSTALAR-NOUTRO-COMPUTADOR.md	71a33b76	2890
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
 docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
+docs/PLANO-VARIOS-SISTEMAS.md	0f7b1fa9	8813
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
@@ -213,4 +214,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	60bd6ea3	458
+version.mjs	34f7a88e	458
