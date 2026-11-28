@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=110 file=INFORESTUDANTE_BOT_PROJECT_STATUS-110.md app_sha256_12=e925a733b5f6 changelog_sha256_12=bbfeabe65bab (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=111 file=INFORESTUDANTE_BOT_PROJECT_STATUS-111.md app_sha256_12=e23cea14bb84 changelog_sha256_12=18fc0794f981 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 111 — o ecrã de arranque e credenciais (v2.0.111)
+
+- **Pedido do dono:** `avança` e, às D106 a D108, `ok`.
+- **Feito:** `cli/src/credenciais.js` (do `.env` e do ambiente saem só dois booleanos, `utilizador` e `palavraPasse`, mais `existe`; os valores nunca saem da função), `cli/src/ecra-arranque.js` (painel «Credenciais»: preenchido ou em falta, onde ficam guardadas e como preencher), `cli/src/app-estado.js` (o arranque vem antes do estado; Enter segue, `q` sai, as outras teclas não fazem nada) e `cli/src/entrada.js` (`--arranque`; sem a opção só abre o arranque se faltam credenciais). **Só lê; não escreve nada no `.env`** (D107). A D106 altera a D100: a CLI passa a ler o `.env`, só para saber se as duas variáveis estão preenchidas; o modo continua a não vir do `.env`.
+- **Quatro ficheiros de código**, um acima do limite da regra: o ecrã e a ligação à aplicação e à entrada não se separavam sem deixar código morto.
+- **Testes:** `cli/test/arranque.test.js` (11; 104 → 115 na CLI); ajustados dois pontos de `entrada.test.js`. A primeira corrida vermelha foi só por faltar o módulo. Nove estragos de propósito: oito apanhados (o de «abrir sempre o arranque» pendura o teste em vez de o fazer falhar) e **um escapou por ser equivalente** (tirar o `trim`: o `parseEnv` do Node já tira os espaços). Um caso não testado, o ficheiro vazio completado pelo ambiente, foi reforçado.
+- **README:** a linha do `npm run cli` já não diz que o `.env` não é lido; diz o que se lê e o que não.
+- **Não corri:** `ensaio`, macOS, nada num terminal real (G-10), nem o site real. Ainda sem o campo escondido que escreve a palavra-passe.
 
 ## Round 110 — a tecla «:» e a paleta de comandos (v2.0.110)
 

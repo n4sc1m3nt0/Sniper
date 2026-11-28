@@ -9,6 +9,7 @@ import { AppEstado } from './app-estado.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { etiquetaDoModo } from './componentes.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
+import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
 import { SIMBOLOS } from './tema.js';
 
 const requerer = createRequire(import.meta.url);
@@ -25,12 +26,13 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, compacto: false, erro: null };
+    const r = { estado: undefined, registo: undefined, modo: undefined, compacto: false, arranque: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo' };
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
         if (nome === '--compact') { r.compacto = true; continue; } // opção sem valor (D95)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo ou --compact.` };
+        if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --compact ou --arranque.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -68,7 +70,7 @@ export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, renderizar = render, criarElemento = props => h(AppEstado, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, renderizar = render, criarElemento = props => h(AppEstado, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -99,7 +101,9 @@ export async function executar({
             manipuladores.set(sinal, aoSinal);
             sinais.on(sinal, aoSinal);
         }
-        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto, caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        const credenciais = lerCreds('.env', env); // só booleanos (D106)
+        const arranque = args.arranque || !credenciaisCompletas(credenciais) ? credenciais : null; // D108
+        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto, arranque, caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

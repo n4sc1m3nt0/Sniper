@@ -52,7 +52,7 @@ function ambiente(extra = {}) {
     const stdout = new Saida(), stderr = new Saida(), stdin = new Entrada(), sinais = new EventEmitter();
     const chamadas = [];
     const lerDados = opcoes => { chamadas.push(opcoes); return dadosOk; };
-    const base = { argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, agora, versao: '2.0.106', intervaloMs: 200 };
+    const base = { argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, versao: '2.0.106', intervaloMs: 200 };
     return { stdout, stderr, stdin, sinais, chamadas, args: { ...base, ...extra } };
 }
 
@@ -66,7 +66,7 @@ test('terminalInterativo: só com entrada e saída em terminal, sem CI e sem TER
 });
 
 test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma frase clara', () => {
-    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, compacto: false, erro: null });
+    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, compacto: false, arranque: false, erro: null });
     const ok = lerArgumentos(['--estado', 'a.json', '--registo', 'b.log', '--modo', 'gravacao']);
     assert.deepEqual([ok.estado, ok.registo, ok.modo, ok.erro], ['a.json', 'b.log', 'gravacao', null]);
     assert.match(lerArgumentos(['--modo', 'talvez']).erro, /--modo/);
