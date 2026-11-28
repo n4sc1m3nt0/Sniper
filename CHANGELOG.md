@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=92 file=INFORESTUDANTE_BOT_PROJECT_STATUS-92.md app_sha256_12=009a241ab1b9 changelog_sha256_12=098a1ee4a1d7 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=93 file=INFORESTUDANTE_BOT_PROJECT_STATUS-93.md app_sha256_12=0fa4415038eb changelog_sha256_12=19000027b434 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 93 — D80 e instalação noutro computador (v2.0.93)
+
+- **Pedido do dono (`ok`):** a D80 (release privada em vez de repositório aberto; pode ser partilhada com um colega) e o checklist de instalação.
+- **`docs/INSTALAR-NOUTRO-COMPUTADOR.md` (novo):** o que vem e o que nunca vem na release; os passos (Node, `npm install`, Chromium, `.env`, `config.json`, login novo, `npm run check`, `preflight`); o que só funciona no macOS (o `agendar` recusa outros sistemas na `src/hostGuard.js`; o `launchd` e o plist com `/CAMINHO/...`); e que o bloqueio do agendador é local, por isso duas máquinas na mesma conta não se bloqueiam.
+- **`ROADMAP.md`:** D80; a Fase 4 passa a dizer que a D57 foi superada.
+- **Notado, não feito:** generalizar «Mac» para «computador». Há referências a macOS em 4 ficheiros de `src` (16 só em `hostGuard.js`) e em 9 de documentação; o texto pode generalizar-se, mas suportar Windows ou Linux mexe na guarda do dia D e não o consigo testar aqui.
+- **Verificação:** só documentação; os 460 testes e o `tsc` passam. Não ensaiei os passos numa máquina nova; não li ficheiros secretos.
 
 ## Round 92 — audit D57 (só leitura; v2.0.92)
 

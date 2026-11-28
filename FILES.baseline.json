@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T12:31:35.257Z",
- "seal": "e08e18875ca720f44ba746656d3f9fab5e1b993dea060d41d85c0aa166fe7d15",
+ "created": "2026-11-28T12:43:00.347Z",
+ "seal": "6f6633b3fc8ed51d01424fedaaa4af6f9d84db6b4ab39fb11b5d5b518ae4c41a",
  "files": [
   {
    "path": ".env.example",
@@ -20,8 +20,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 41986,
-   "sha256": "770d6d5fa5e325f8b6b5c647745989eac732584e8e27a59cd42daafc93c0e0f6"
+   "size": 43125,
+   "sha256": "e3077e332adec9cd08d76daabeb9347ca99f2670b33c82b4b532670aa9e81f50"
   },
   {
    "path": "CLAUDE.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 9920,
-   "sha256": "6fe45624035b3659387200bd9117388f561c8803a2524980bf97ec41729adc3f"
+   "size": 9969,
+   "sha256": "ec367932e59cb23f0bf3d37c1ab8e11eb2005e5fc52375af5ce7a5fcd8a9ee87"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-92.md",
-   "size": 69660,
-   "sha256": "c1f073532844247efa710c33a190238869f2061666879a67f2f1a56493db61ee"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-93.md",
+   "size": 70727,
+   "sha256": "a1c89bb5081acb5551565ebf99554ff64deec41726f81f2d7c674617b63076a6"
   },
   {
    "path": "README.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 33119,
-   "sha256": "f9d9c912ac614699b21b914a11efddff5657176a07ba1ba5c471937bd824b1a4"
+   "size": 33893,
+   "sha256": "25ddcf55224e706734f6e6f0853b9c1dcf1bcafe29baf3ed411662266299ed9d"
   },
   {
    "path": "chicla.policy.json",
@@ -82,6 +82,11 @@
    "path": "docs/HEARTBEAT.md",
    "size": 2271,
    "sha256": "ace8a0fe87989d3fafa0be81e5bf975c5d4ba1ad8faf61347ccd8a8d76adf98c"
+  },
+  {
+   "path": "docs/INSTALAR-NOUTRO-COMPUTADOR.md",
+   "size": 2890,
+   "sha256": "e696a37212396fe5ec9c04cc9df996c965f98fe3c183450ed9e6a5db7ed9733f"
   },
   {
    "path": "docs/NOTAS-DE-DESENVOLVIMENTO.md",
@@ -1071,7 +1076,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "cd971885a089386d8f9b9f34e1038f0f7b721bdc258b24dea3fdc56a9c69bac5"
+   "sha256": "7f3a9100d17cb6914ae2da3a792a5b8c6ca8d0c772ad53c2544a3884749665bc"
   }
  ]
 }
