@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=102 file=INFORESTUDANTE_BOT_PROJECT_STATUS-102.md app_sha256_12=60fe7924b3cc changelog_sha256_12=0a510c995f19 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=103 file=INFORESTUDANTE_BOT_PROJECT_STATUS-103.md app_sha256_12=1637f2999a60 changelog_sha256_12=a18346ad5fda (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 103 — C3.8, 1.ª fatia, parte 2: campo escondido e lista de escolha (v2.0.103)
+
+- **Pedido do dono (`ok`):** aceitou a D97 (a 1.ª fatia em quatro rondas) e a D98 (o `check` fica sem a CLI); segue a R103.
+- **`cli/src/campo-escondido.js` (novo):** a palavra-passe fica só numa referência, nunca no estado do React; o quadro não muda ao escrever (nem asteriscos nem contagem), Enter entrega e apaga, Esc cancela e apaga, Backspace apaga o último, Enter com o campo vazio não entrega.
+- **`cli/src/lista-escolha.js` (novo):** uma opção (Enter) ou várias (espaço marca e desmarca; as marcas levam o número pela ordem em que foram feitas, e é essa a ordem entregue, para a lista de preferências de turmas); as setas não dão a volta; sem itens diz «Sem opções»; Enter sem marcas não entrega.
+- **Defeito apanhado por um teste:** a lista usava o cursor do desenho anterior quando chegavam duas teclas seguidas (tecla premida, texto colado); passou a guardar o estado numa referência.
+- **Testes primeiro, vistos falhar:** 9 testes novos (22 na CLI). Estragos feitos de propósito: o eco, o Enter vazio, o Backspace, o Esc sem apagar, a volta ao fim da lista, o Enter sem marcas, a ordem das marcas e a lista vazia. Dois sobreviveram à primeira (o eco, porque o estrago não redesenhava; o Esc sem apagar, que nada observava); o eco foi repetido com um estrago que redesenha, e o teste do Esc passou a escrever depois de cancelar. Todos ficam vermelhos.
+- **Decisões:** nenhuma nova; D97 e D98 aceites.
+- **Não feito:** nada visto num terminal real (o teclado e a palavra-passe escondida vêm no G-10, depois da R105); ainda sem ecrã de estado ao vivo, ecrã alternativo, saída limpa nem texto simples (R104 e R105); o `tsc` não cobre `cli/`; os testes da CLI não estão no `check` (D98); não li ficheiros secretos.
 
 ## Round 102 — C3.8, 1.ª fatia, parte 1: a base da CLI (v2.0.102)
 

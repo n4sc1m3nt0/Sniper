@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T20:59:59.647Z",
- "seal": "a495fcc6fef9e42f2acad03704cdb50fb2d7783c5aa20b7aadbac44f4fa88bf5",
+ "created": "2026-11-28T21:06:48.107Z",
+ "seal": "a38ea12069c149f79b52a9474dafa02c03f65adbdc90447959b23e5773de2a59",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 57380,
-   "sha256": "c5535c816e5806e35776a649cadfc50b00a82847844512bfb84a5dcdf89badae"
+   "size": 59229,
+   "sha256": "989255c5e0725cf82aef75bce907a76c6ebc2d8a0f9995c2401edec750c124f1"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 10629,
-   "sha256": "ac15ac01f18829c493f1cd5a55d55592df0c3346679abde3ad33ec83fe28cf36"
+   "size": 10801,
+   "sha256": "d34eb6ccfbc07e293c5e160c802754576d4ebd23a7ff7be6829c446f8aa6c12f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-102.md",
-   "size": 81947,
-   "sha256": "94e0d613d0ff80a81883990e15e1c966ee010e6492b4d0098c4c961966fd3e33"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-103.md",
+   "size": 81862,
+   "sha256": "d2431a488e49238bdb2671c8346f4d9d52be6aca3ee6e1e85eed7603805e529c"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 42789,
-   "sha256": "87b5efad09cec0088ea16bef515a112828897128271de35762126c4b1cc98493"
+   "size": 42781,
+   "sha256": "add191ef7cf2ad3aef4674e903187663a8bdd8aff0212840ce7443949af50975"
   },
   {
    "path": "chicla.policy.json",
@@ -69,6 +69,11 @@
    "sha256": "ab730f7aa850a12ed4048f30c388f2a11033bfc8ae85e69f6eeee66ccf5117ee"
   },
   {
+   "path": "cli/src/campo-escondido.js",
+   "size": 1379,
+   "sha256": "dcf1dd28c43a450f01d121e87740a707a7f5b6bfea0dcd3ca0b8bea4bd78a63d"
+  },
+  {
    "path": "cli/src/componentes.js",
    "size": 2792,
    "sha256": "52c8d2af289761216710c40e7e768a0186cacb66a3390a7f8f73f98c54d43dd8"
@@ -79,9 +84,19 @@
    "sha256": "17ad8224159cccc4bc1dd1f7315087ebdca1db5f8f3e2d6fdad615ee33652f47"
   },
   {
+   "path": "cli/src/lista-escolha.js",
+   "size": 2224,
+   "sha256": "c623097dd8b05f093e1deeab991379ffdfe89ab46eb125302167ad7d8907fbef"
+  },
+  {
    "path": "cli/src/tema.js",
    "size": 1213,
    "sha256": "14c42daf52d9bb59c4f2102b92e6878db076ad276feb8c7ff065174966e7d8a5"
+  },
+  {
+   "path": "cli/test/campo-escondido.test.js",
+   "size": 2630,
+   "sha256": "0bc0b7f7a3f2c9de170397dc3ff3a6db2ff4b8f0a097cf73d643511fb009306a"
   },
   {
    "path": "cli/test/componentes.test.js",
@@ -97,6 +112,11 @@
    "path": "cli/test/etiqueta-cor.test.js",
    "size": 945,
    "sha256": "0e696e7a46c7dde845fc445348bcd675be0903453979af884e4bbc40a55cde61"
+  },
+  {
+   "path": "cli/test/lista-escolha.test.js",
+   "size": 3117,
+   "sha256": "ff4a1dd5d6057ccb13fb6933494114838c099ee41782d507d443c5f6c2aff05b"
   },
   {
    "path": "config.example.json",
@@ -1166,7 +1186,7 @@
   {
    "path": "version.mjs",
    "size": 461,
-   "sha256": "b5c857e1e6646fb5440ab5ba61a71ad06d3cc22b208689d4eb660138e071056c"
+   "sha256": "b11c3c1f401450ecea9aec9ad4c0798a9557431c1b63e82ca595f5e445b203bf"
   }
  ]
 }
