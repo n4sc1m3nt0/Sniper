@@ -1,12 +1,17 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T17:53:36.974Z",
- "seal": "ea3a3b8d0dec3bdb5a501bd6ca807963d5f1c545b83d5fd2e406246bf206900b",
+ "created": "2026-11-28T18:04:34.235Z",
+ "seal": "7f07abcd4cdd67bbc55ffc75367c24a61986e5d91c98e870a015c12c221113dc",
  "files": [
   {
    "path": ".env.example",
    "size": 1434,
    "sha256": "0cb78eaedd84fe9e894f1d23432b5dc409596d3b19e6125984b9ea56be4dd03d"
+  },
+  {
+   "path": ".gitattributes",
+   "size": 58,
+   "sha256": "c0516c40d9fa88873d47f03c2c56eaa3af176970f1bcf28c654bdbbc72a43cde"
   },
   {
    "path": ".gitignore",
@@ -20,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 49064,
-   "sha256": "433b364d488a840007661494a70c12117ffdf2c0cfcfb545ce63b059cf916fd1"
+   "size": 51230,
+   "sha256": "8b1ebceedf51d5370d08689928976d28af2d856ae3aa77d323f9bc0d6af6db86"
   },
   {
    "path": "CLAUDE.md",
@@ -30,18 +35,18 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 10170,
-   "sha256": "b1c9cd0bed96837b1159a16cf571ce51ddea9fd0d014d2ca9cd4e696a511d72b"
+   "size": 10270,
+   "sha256": "cf53bb0412c8fc2cf0f5b735ee119075cc26d5e303eb5e450477d22bb7ae5f06"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-97.md",
-   "size": 74224,
-   "sha256": "65647889e7752bbf421d9347f37d4e59c2b738224d45d471a0946ea6454e3d22"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-98.md",
+   "size": 75570,
+   "sha256": "806cbe4ad15d5a2797d2e35566a8ff88dd169997cc707299f6f0aec045c5697f"
   },
   {
    "path": "README.md",
-   "size": 24000,
-   "sha256": "4cbb816ac924ee95bed9c10128267fb9c9cf069caabc95c7d9cd6eceabf84474"
+   "size": 24115,
+   "sha256": "e208963adfb9367292cd02401fd7b42bf81b31c31589c014719edade9285983d"
   },
   {
    "path": "ROADMAP.md",
@@ -105,8 +110,8 @@
   },
   {
    "path": "docs/PLANO-VARIOS-SISTEMAS.md",
-   "size": 12533,
-   "sha256": "175c0b2ebf2ba464c2045b43bf68afb0d68d6376e9a4081bb7d3ca0e961226ab"
+   "size": 12669,
+   "sha256": "893814e0fa2a5d9a6eedee33fc9ccbd9601da66b6925e2e67e47df74cb5c77f9"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -390,8 +395,8 @@
   },
   {
    "path": "scripts/check.js",
-   "size": 2304,
-   "sha256": "fcfc84dc24da7a29e85c1fd393e2225de444bd77dc1613acdd68102f7cff1bac"
+   "size": 2386,
+   "sha256": "10ed7c2353e9a28cfb519eaa133face75c08b11dff1a0c2c250c180371e34203"
   },
   {
    "path": "src/agendar.js",
@@ -585,8 +590,8 @@
   },
   {
    "path": "src/pontosControlo.js",
-   "size": 3632,
-   "sha256": "3b0b1daf201542acf9b61742bc04ca55e8ec216a61ca4d6be9e2187f9c64bb53"
+   "size": 3762,
+   "sha256": "43ca918c8f987e1b585a16fbbe14bb251613c98de169762b6561ed8e595afe64"
   },
   {
    "path": "src/posmortem.js",
@@ -597,6 +602,11 @@
    "path": "src/preflight.js",
    "size": 7953,
    "sha256": "117ca0a78b6de3c452955be11dc01adfcf4d0dfe85f196cc748c490f39becc14"
+  },
+  {
+   "path": "src/processos.js",
+   "size": 1653,
+   "sha256": "aa64cccc7574d00ca7d3be16ffc94541a49ebccad439133d8c391885cf628505"
   },
   {
    "path": "src/relatorio.js",
@@ -625,8 +635,8 @@
   },
   {
    "path": "src/shutdown.js",
-   "size": 950,
-   "sha256": "46edec2d1ae99a58177ecae8d808f6ce7227852127505ee011de73e2e5a60db9"
+   "size": 1524,
+   "sha256": "7082af39549b4791a3d3061dd5c5ab0ca08f6a76f82e0b59ad15c733e0f72298"
   },
   {
    "path": "src/telemetria.js",
@@ -1004,6 +1014,11 @@
    "sha256": "3e24cf02b8b65311e639d27396ca3041252d6fa562b3806f287c384724234853"
   },
   {
+   "path": "test/portabilidade.test.js",
+   "size": 5090,
+   "sha256": "1fed54123fcd02ac03684935baf252ff41110d06afe3b6b4d52f444d850884e8"
+  },
+  {
    "path": "test/posmortem.test.js",
    "size": 3744,
    "sha256": "a2b5e590f4ec37e5583f04cafe79035b3e1a2412fcc1227135b00330902da2d2"
@@ -1101,7 +1116,7 @@
   {
    "path": "version.mjs",
    "size": 458,
-   "sha256": "b0d64628446de87d30810371ffbfb789f897de23ab28526cf7bd0136f555208c"
+   "sha256": "82a7281a3597c8dc6f679367a7fb798089c6003d55ca1cbc62429a30ad8e9365"
   }
  ]
 }

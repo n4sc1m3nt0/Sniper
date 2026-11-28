@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=97 file=INFORESTUDANTE_BOT_PROJECT_STATUS-97.md app_sha256_12=316f116c4b76 changelog_sha256_12=33b330fc6128 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=98 file=INFORESTUDANTE_BOT_PROJECT_STATUS-98.md app_sha256_12=aa234412fe09 changelog_sha256_12=883965dcc159 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 98 — S3: ferramentas portáveis (v2.0.98)
+
+- **Pedido do dono (`ok`):** a S3 do plano de vários sistemas. O comportamento no macOS e no Linux não muda.
+- **`.gitattributes` (novo):** `* text=auto eol=lf`; `.zip`, `.png` e `.jpg` binários. Sem isto o Git do Windows converte para CRLF e estraga os hashes do Chicla.
+- **`src/processos.js` (novo):** `opcoesDeLancamento(comando, plataforma)` (só o `npm` e o `npx` no Windows levam `shell`, porque são `.cmd`; os argumentos são constantes do projeto) e `comandoChicla(raiz)` (o `chicla` corre-se com `process.execPath` e o ficheiro `bin.chicla` do pacote, em vez de `node_modules/.bin/chicla`, que no Windows é um `.cmd`). Usados em `src/pontosControlo.js` (`correrComando` ganhou o parâmetro `plataforma`) e em `scripts/check.js`.
+- **`src/shutdown.js`:** a lista de sinais vem da plataforma: `SIGINT` e `SIGTERM` em todas; no Windows também `SIGBREAK` (Ctrl+Break) e `SIGHUP` (fechar a consola). `plataforma` é parâmetro, para testar sem um Windows. No macOS e no Linux, um SIGHUP continua a ser tratado como antes.
+- **Testes (`test/portabilidade.test.js`, 8 novos, vistos a falhar primeiro):** `.gitattributes`; opções de lançamento por plataforma; `correrComando` no macOS com as opções exatamente iguais e no Windows com shell; `comandoChicla` existe e corre (`--help`); `check` usa o `chicla` pelo `node`; encerramento por plataforma, `remover` tira todos, e o segundo sinal não repete. **Mutações apanhadas (7):** shell em todos os sistemas, nunca shell, SIGHUP também no macOS/Linux, Windows sem os dois sinais, `remover` só do SIGINT, `correrComando` sem as opções, `check` a voltar ao `.bin`.
+- **Notado, não feito (S5):** o `agendar` não instala handlers de encerramento (um Ctrl+C mata-o, como antes); o Agendador de Tarefas do Windows pára uma tarefa de forma abrupta, sem sinal.
+- **Docs:** README (árvore), plano (S3 feita, por ver no Windows).
+- **Verificação:** 485 testes passam; `tsc` limpo. **Não corri** nada num Windows: o **G-9** é do dono, e a S3, como a S2, só entra na versão com que ele se inscreve depois do **G-8**. Não li ficheiros secretos.
 
 ## Round 97 — S2: a guarda do computador por adaptadores (v2.0.97)
 

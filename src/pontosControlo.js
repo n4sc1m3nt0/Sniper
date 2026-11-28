@@ -1,4 +1,5 @@
 const { spawn } = require('node:child_process');
+const { opcoesDeLancamento } = require('./processos');
 const { lerConfig } = require('./config');
 const { enviarPush } = require('./notificacoes');
 
@@ -26,11 +27,11 @@ async function executarPontosDeControlo({ alvo, offsetServidorMs = 0, agora = Da
     return { ok: true };
 }
 
-function correrComando(comando, argumentos, spawnFn = spawn) {
+function correrComando(comando, argumentos, spawnFn = spawn, plataforma = process.platform) {
     return new Promise(resolve => {
         /** @type {Error | null} */
         let erroArranque = null;
-        const filho = spawnFn(comando, argumentos, { stdio: 'inherit' });
+        const filho = spawnFn(comando, argumentos, { stdio: 'inherit', ...opcoesDeLancamento(comando, plataforma) });
         filho.on('error', erro => { erroArranque = erro; });
         filho.on('close', codigo => resolve({ status: codigo, error: erroArranque }));
     });

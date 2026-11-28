@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { comandoChicla } = require('../src/processos');
 
 const RAIZ = path.join(__dirname, '..');
 
@@ -20,13 +21,13 @@ function ficheirosDeCodigo(pasta = RAIZ) {
 
 function etapas(pasta = RAIZ) {
     const node = process.execPath;
-    const bin = path.join(pasta, 'node_modules', '.bin', 'chicla');
+    const chicla = comandoChicla(pasta);
     return [
         { nome: 'Testes unitários e de integração', comando: node, args: ['--test'] },
         { nome: 'Mock end-to-end', comando: node, args: ['--test', 'test/perfis.test.js', 'test/capturar.test.js', 'test/mock-replay.test.js'] },
         { nome: 'Tipos JSDoc', comando: node, args: ['node_modules/typescript/bin/tsc', '--noEmit'] },
-        { nome: 'Consistência da ronda Chicla', comando: bin, args: ['bump-round', '--verify'] },
-        { nome: 'Manifesto Chicla', comando: bin, args: ['check-manifest'] },
+        { nome: 'Consistência da ronda Chicla', comando: chicla.comando, args: [...chicla.args, 'bump-round', '--verify'] },
+        { nome: 'Manifesto Chicla', comando: chicla.comando, args: [...chicla.args, 'check-manifest'] },
         ...ficheirosDeCodigo(pasta).map(arquivo => ({ nome: `Sintaxe: ${path.relative(pasta, arquivo)}`, comando: node, args: ['--check', arquivo] }))
     ];
 }

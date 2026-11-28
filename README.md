@@ -235,6 +235,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── diagnosticoHost.js       # `npm run diagnostico-host`: sondas de energia e sono por sistema
 │   ├── hostGuard.js             # guarda do computador: rede, disco e avaliação; escolhe o adaptador do sistema
 │   ├── hostMacos.js             # adaptador do macOS: corrente (`pmset -g batt`) e sono (`caffeinate`)
+│   ├── processos.js             # lançar processos de forma portável (npm no Windows, chicla pelo node)
 │   ├── estado-cli.js            # consulta do estado persistido
 │   ├── relatorio.js             # resumo pós-execução e telemetria
 │   ├── diagnostico.js           # pacote de suporte com texto mascarado
