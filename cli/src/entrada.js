@@ -1,0 +1,110 @@
+// Entrada da CLI (R106, D96): decide entre interface e texto simples, escolhe o modo e os
+// caminhos, corre o ecrã no ecrã alternativo e garante que o terminal fica restaurado
+// (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal.
+// Só lê: nunca escreve no estado nem no registo (regra 2 do projeto).
+import { createElement as h } from 'react';
+import { render } from 'ink';
+import { createRequire } from 'node:module';
+import { AppEstado } from './app-estado.js';
+import { lerDadosEstado } from './dados-estado.js';
+import { etiquetaDoModo } from './componentes.js';
+import { SIMBOLOS } from './tema.js';
+
+const requerer = createRequire(import.meta.url);
+const { modoDeGravacao } = requerer('../../src/modo.js'); // a regra do modo é do núcleo (D28)
+
+const REGISTO_POR_OMISSAO = 'agendador.log';
+const CODIGO_DO_SINAL = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
+
+/** Interface só com entrada e saída num terminal, fora de CI e sem TERM=dumb (o caminho do dia D é o texto simples). */
+export function terminalInterativo({ stdin, stdout, env = {} }) {
+    const ci = env.CI && env.CI !== 'false' && env.CI !== '0';
+    return Boolean(stdin?.isTTY && stdout?.isTTY) && !ci && env.TERM !== 'dumb';
+}
+
+/** @param {string[]} argv */
+export function lerArgumentos(argv) {
+    const r = { estado: undefined, registo: undefined, modo: undefined, erro: null };
+    const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo' };
+    for (let i = 0; i < argv.length; i++) {
+        const nome = argv[i];
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo ou --modo.` };
+        const valor = argv[i + 1];
+        if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
+        if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
+        r[chaves[nome]] = valor;
+        i++;
+    }
+    return r;
+}
+
+/** O pedido manda; sem ele vale o `DRY_RUN` do ambiente pela regra do núcleo (sem valor, simula). */
+export function modoEscolhido({ modo, env = {} }) {
+    return modo ?? (modoDeGravacao(env.DRY_RUN).simular ? 'simulacao' : 'gravacao');
+}
+
+/** Texto simples (sem escapes): o que se escreve no ecrã normal ao sair e quando não há terminal interativo. */
+export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
+    const linhas = [`InforEstudante · ${etiquetaDoModo(modo).texto.trim()} · ${hora.toLocaleTimeString('pt-PT')}`];
+    if (dados.erro) {
+        linhas.push('Não consegui ler o estado.', dados.erro);
+    } else if (!dados.resumo.total) {
+        linhas.push('Ainda não há progresso guardado no ficheiro de estado.');
+    } else {
+        const { confirmadas, total, itens, incertas } = dados.resumo;
+        linhas.push(`Confirmadas: ${confirmadas}/${total}`);
+        for (const item of itens) linhas.push(`${SIMBOLOS[item.estado]} ${item.nome}${item.detalhe ? ` · ${item.detalhe}` : ''}`);
+        if (incertas.length) linhas.push(`${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante`);
+    }
+    linhas.push(`Registo: ${caminhoRegisto}`);
+    return linhas.join('\n');
+}
+
+/** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
+export async function executar({
+    argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
+    sinais = process, lerDados = lerDadosEstado, renderizar = render, criarElemento = props => h(AppEstado, props),
+    agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
+} = {}) {
+    const args = lerArgumentos(argv);
+    if (args.erro) {
+        stderr.write(`${args.erro}\n`);
+        return 2;
+    }
+    const modo = modoEscolhido({ modo: args.modo, env });
+    const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;
+    const ler = () => lerDados({ caminhoEstado: args.estado, caminhoRegisto, linhasDeRegisto: 8, largura: stdout.columns || 100 });
+    const escreverResumo = () => {
+        let dados;
+        try { dados = ler(); } catch (err) { dados = { erro: /** @type {Error} */ (err).message, resumo: null, registo: [] }; }
+        stdout.write(`${resumoNormal({ dados, modo, hora: agora(), caminhoRegisto })}\n`);
+    };
+
+    if (!terminalInterativo({ stdin, stdout, env })) {
+        escreverResumo();
+        return 0;
+    }
+
+    let codigo = 0;
+    let instancia;
+    const manipuladores = new Map();
+    try {
+        for (const [sinal, saida] of Object.entries(CODIGO_DO_SINAL)) {
+            const aoSinal = () => { codigo = saida; instancia?.unmount(); };
+            manipuladores.set(sinal, aoSinal);
+            sinais.on(sinal, aoSinal);
+        }
+        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs }), {
+            alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
+        });
+        await instancia.waitUntilExit();
+    } catch (err) {
+        codigo = 1;
+        try { instancia?.unmount(); } catch { /* já estava desmontado */ }
+        stderr.write(`Erro na interface: ${/** @type {Error} */ (err).message}\n`);
+    } finally {
+        for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
+    }
+    if (instancia) escreverResumo();
+    return codigo;
+}
