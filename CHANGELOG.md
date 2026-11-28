@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=96 file=INFORESTUDANTE_BOT_PROJECT_STATUS-96.md app_sha256_12=5b2be3c1d292 changelog_sha256_12=53e74a49f8a4 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=97 file=INFORESTUDANTE_BOT_PROJECT_STATUS-97.md app_sha256_12=316f116c4b76 changelog_sha256_12=33b330fc6128 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`
+
+## Round 97 — S2: a guarda do computador por adaptadores (v2.0.97)
+
+- **Pedido do dono (`ok`):** a S2 do plano de vários sistemas. Refatoração: **o comportamento no macOS não muda**.
+- **`src/hostMacos.js` (novo):** o que é do macOS, movido sem alterar a lógica: `temAssercaoDeSono`, a leitura de `pmset -g batt` e `pmset -g assertions`, a cadeia de pais com `ps`; exporta `inspecionarMacos` e o adaptador `{ nomeSistema, nomeSono, textoSonoOk, textoSonoFalha, inspecionar }`.
+- **`src/hostGuard.js`:** fica com a parte comum (rede, disco, avaliação) e escolhe o adaptador pela plataforma (`adaptadorPara`, `ADAPTADORES`, parâmetro `adaptadores` para testes). `avaliarHost` e `inspecionarHost` mantêm o contrato; `caffeinate` continua aceite como nome antigo de `sono`. **Sistema sem adaptador:** recusa e já **não corre comando nenhum** (antes corria `pmset` e `ps`).
+- **Duas diferenças que se veem no registo do macOS:** a verificação «macOS» chama-se agora «Sistema» (`plataforma suportada`), e a mensagem sem corrente passa de «liga o Mac à corrente» a «liga o computador à corrente». A verificação «Caffeinate» e as suas mensagens ficam iguais.
+- **Testes:** `test/host.test.js` passa sem alterações. 7 novos em `test/host-adaptadores.test.js`, vistos a falhar primeiro: só o macOS tem adaptador; sistema sem adaptador recusa sem comandos; a corrente é lida de verdade (antes nenhum teste cobria «com bateria»); «computador» e não «Mac»; o adaptador do macOS sozinho; um adaptador de Linux inventado fica ligado sem mexer na parte comum. **Mutações apanhadas (6):** qualquer sistema com o adaptador do macOS, corrente sempre verdadeira, adaptador escolhido ignorado, sono sempre verdadeiro, sono ignorado na avaliação, sistema desconhecido aceite.
+- **Docs:** README (árvore), plano (S2 feita, a aguardar o G-8), `docs/INSTALAR-NOUTRO-COMPUTADOR.md`.
+- **Verificação:** 477 testes passam; `tsc` limpo. **Não corri** nada num Mac nem pelo `launchd`: o **G-8** é do dono. Não li ficheiros secretos.
 
 ## Round 96 — D85: instalador mínimo e CLI guiada (v2.0.96)
 

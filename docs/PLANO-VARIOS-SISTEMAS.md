@@ -1,6 +1,6 @@
 # Plano: suporte a macOS, Windows e Linux (C3.9)
 
-Estado: proposto na ronda 94; **D81 a D84 aceites pelo dono na ronda 95** (`ok`); **D85 aceite na ronda 96** (instalador mínimo mais CLI guiada; a C3.8 sobe na ordem). **S1 feita na R95** (`npm run diagnostico-host`; por correr nas máquinas reais, G-7). O macOS continua a ser o sistema de referência e o do dia D do dono; nada abaixo mexe nele sem a prova repetida (G-8).
+Estado: proposto na ronda 94; **S2 feita na R97 (`src/hostMacos.js`, `src/hostGuard.js`), por adotar só depois do G-8**; **D81 a D84 aceites pelo dono na ronda 95** (`ok`); **D85 aceite na ronda 96** (instalador mínimo mais CLI guiada; a C3.8 sobe na ordem). **S1 feita na R95** (`npm run diagnostico-host`; por correr nas máquinas reais, G-7). O macOS continua a ser o sistema de referência e o do dia D do dono; nada abaixo mexe nele sem a prova repetida (G-8).
 
 ## Objetivo
 
@@ -38,7 +38,7 @@ Cada fatia é uma ronda (ou duas, se o limite de três ficheiros de código e 20
 
 **S1 — Recolher evidências (`npm run diagnostico-host`).** Um comando só de leitura que corre as sondas de cada sistema (macOS: `pmset`; Windows: PowerShell; Linux: `/sys/class/power_supply`, `systemd-inhibit`, `loginctl`) e imprime a saída **em bruto e sem dados pessoais**, para o dono ou o colega o correrem em cada máquina e me devolverem o texto. É a origem das fixtures reais por sistema (como a do `pmset`). Primeiro que tudo, porque é o que demora a ter e o que desbloqueia o resto. **Gate G-7.**
 
-**S2 — Guarda por adaptadores, sem mudar o comportamento.** Separar o `hostGuard.js` em: a avaliação comum (`avaliarHost`) e um adaptador por sistema (`macos`, `linux`, `windows`), escolhido pela plataforma. Só o macOS fica implementado; os outros devolvem «não suportado», como hoje. Os nomes e mensagens passam a dizer «computador» onde for verdade (o `Sistema` em vez de `macOS`). Testes atuais passam sem alterações; mutação: trocar o adaptador e ver o teste vermelho. **Gate G-8** (o dono repete o `ensaio` e o A2 no Mac).
+**S2 (feita na R97, a aguardar o G-8) — Guarda por adaptadores, sem mudar o comportamento.** Separar o `hostGuard.js` em: a avaliação comum (`avaliarHost`) e um adaptador por sistema (`macos`, `linux`, `windows`), escolhido pela plataforma. Só o macOS fica implementado; os outros devolvem «não suportado», como hoje. Os nomes e mensagens passam a dizer «computador» onde for verdade (o `Sistema` em vez de `macOS`). Testes atuais passam sem alterações; mutação: trocar o adaptador e ver o teste vermelho. **Gate G-8** (o dono repete o `ensaio` e o A2 no Mac).
 
 **S3 — Portabilidade das ferramentas.** `.gitattributes` com LF; `npm.cmd` e `node_modules/.bin/chicla` tratados nos três sistemas; encerramento limpo no Windows (sem depender do `SIGTERM`); `npm run check` verde em cada sistema. Pode ser parcialmente verificada aqui (este ambiente é Linux); o resto só com o Windows.
 

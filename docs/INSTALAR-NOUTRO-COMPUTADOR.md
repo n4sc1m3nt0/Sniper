@@ -20,7 +20,7 @@ Para instalar o bot noutro computador teu, ou para um colega o instalar no dele.
 ## O que só funciona no macOS hoje
 
 - **Os comandos de leitura e de simulação** (`preflight`, `verificar`, `otimizar`, `ics`, `mock`, `ensaio`, `relatorio`) usam só o Node e o Playwright.
-- **O `agendar`, que corre sozinho no dia D, só arranca no macOS.** A guarda do computador (`src/hostGuard.js`) pergunta ao macOS se está ligado à corrente (`pmset`) e se o `caffeinate` está a manter o computador acordado, e recusa tudo o resto. Num Windows ou Linux o `agendar` não arranca; correr `inscrever-agora` à mão continua possível.
+- **O `agendar`, que corre sozinho no dia D, só arranca no macOS.** A guarda do computador (`src/hostGuard.js`, com o adaptador do macOS em `src/hostMacos.js`) pergunta ao macOS se está ligado à corrente (`pmset`) e se o `caffeinate` está a manter o computador acordado, e recusa tudo o resto. Num Windows ou Linux o `agendar` não arranca; correr `inscrever-agora` à mão continua possível.
 - **O arranque automático** (`docs/AUTOMACAO-MACOS.md`) usa o `launchd`. O ficheiro `docs/pt.inforestudante.bot.agendar.plist` traz caminhos `/CAMINHO/...` que tens de substituir pelos da nova máquina (o `node`, a pasta do projeto e a pasta de registos); o documento diz como e como confirmar com `plutil -lint`.
 
 ## Antes do dia D, na máquina nova

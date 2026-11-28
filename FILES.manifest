@@ -2,11 +2,11 @@
 .env.example	4a9d5cdc	1434
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	8fa0329b	47008
+CHANGELOG.md	6a8de3f9	49064
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	723adc07	33345
-INFORESTUDANTE_BOT_PROJECT_STATUS-96.md	b1f6c25f	73190
-README.md	43e124f1	23765
+FILES.baseline.json	4ecb2bb5	33345
+INFORESTUDANTE_BOT_PROJECT_STATUS-97.md	851152b7	74224
+README.md	3e77d84f	24000
 ROADMAP.md	742d1aa4	36039
 chicla.policy.json	c7b90bb1	259
 config.example.json	30d21df0	1076
@@ -15,11 +15,11 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
 docs/HEARTBEAT.md	f6f0a9a2	2271
-docs/INSTALAR-NOUTRO-COMPUTADOR.md	71a33b76	2890
+docs/INSTALAR-NOUTRO-COMPUTADOR.md	b7a575d3	2938
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
 docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
-docs/PLANO-VARIOS-SISTEMAS.md	10d33649	12408
+docs/PLANO-VARIOS-SISTEMAS.md	6aacd75e	12533
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
@@ -99,7 +99,8 @@ src/evidencia.js	42adf1ae	4322
 src/exportarPagina.js	5ff74e01	3408
 src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
-src/hostGuard.js	a82e8110	4534
+src/hostGuard.js	f9fe7874	4077
+src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/inscrever.js	a68cb1ad	54816
 src/latencia.js	9775ec0d	1555
@@ -181,6 +182,7 @@ test/fixtures/real/README.md	536ae3a1	3228
 test/fixtures/real/lista.html	677dfc85	89381
 test/gitignore-zips.test.js	49bb3948	1042
 test/heartbeat.test.js	a093ea16	4698
+test/host-adaptadores.test.js	4b7d8904	5025
 test/host.test.js	d72bc6ef	5186
 test/ics-cli.test.js	75dd92f5	5585
 test/latencia.test.js	74ff332f	3450
@@ -216,4 +218,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5e3fbf9f	458
+version.mjs	39adac0c	458
