@@ -77,3 +77,15 @@ test('montarRelatorio só traz o pós-mortem quando pedido', () => {
     assert.doesNotMatch(sem, /Pós-mortem/);
     assert.match(com, /## Pós-mortem/);
 });
+
+test('categoria é exportada e classifica cada resultado (D99: uma só regra, usada também pela CLI)', () => {
+    const { categoria } = require('../src/posmortem');
+    assert.equal(typeof categoria, 'function');
+    assert.equal(categoria({ simulado: true, sucesso: true }), 'simulada', 'simulação nunca conta como confirmada');
+    assert.equal(categoria({ sucesso: true }), 'confirmada');
+    assert.equal(categoria({ fase: 'incerta' }), 'incerta');
+    assert.equal(categoria({ fase: 'pendente', parcial: true }), 'parcial');
+    assert.equal(categoria({ fase: 'falhada' }), 'falhada');
+    assert.equal(categoria({ desistir: true }), 'falhada');
+    assert.equal(categoria({ fase: 'pendente' }), 'pendente');
+});

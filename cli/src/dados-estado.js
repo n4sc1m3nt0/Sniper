@@ -5,21 +5,10 @@ import { createRequire } from 'node:module';
 
 const requerer = createRequire(import.meta.url);
 const { carregarEstado } = requerer('../../src/estado.js');
-const { faseDe } = requerer('../../src/maquinaEstados.js');
+const { categoria } = requerer('../../src/posmortem.js'); // a regra é do núcleo (D99)
 
 const BYTES_DO_FIM = 16384;
 const POR_RESOLVER = new Set(['incerta', 'falhada', 'parcial', 'pendente']);
-
-/** @param {any} r */
-function categoria(r) {
-    if (r.simulado) return 'simulada';
-    const fase = faseDe(r);
-    if (fase === 'confirmada') return 'confirmada';
-    if (fase === 'incerta') return 'incerta';
-    if (r.parcial) return 'parcial';
-    if (fase === 'falhada' || r.desistir) return 'falhada';
-    return 'pendente';
-}
 
 const ESTADO_DA_CATEGORIA = { confirmada: 'feito', incerta: 'incerto', falhada: 'falhou' };
 

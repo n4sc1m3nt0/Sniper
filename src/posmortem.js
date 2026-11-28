@@ -65,4 +65,4 @@ function posMortem({ resultados = [], pedidos = [] }) {
     return { texto: `${linhas.join('\n')}\n`, acoes, pedidosComProblema };
 }
 
-module.exports = { posMortem };
+module.exports = { posMortem, categoria };

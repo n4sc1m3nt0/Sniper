@@ -122,3 +122,17 @@ test('lerDadosEstado: nunca escreve nada (só leitura)', () => {
     assert.equal(fs.readFileSync(estado, 'utf8'), antes);
     assert.deepEqual(fs.readdirSync(pasta), ['estado.json']);
 });
+
+test('a classificação vem do núcleo e não de uma cópia (D99)', async () => {
+    const { createRequire } = await import('node:module');
+    const { categoria } = createRequire(import.meta.url)('../../src/posmortem.js');
+    const texto = fs.readFileSync(new URL('../src/dados-estado.js', import.meta.url), 'utf8');
+    assert.match(texto, /posmortem/, 'importa o posmortem do núcleo');
+    assert.doesNotMatch(texto, /function categoria/, 'sem cópia da regra');
+    // e o resultado bate certo com o do núcleo, UC a UC
+    const ucs = Object.fromEntries(Object.entries(ESTADO.ucs).map(([n, r]) => [n, r]));
+    const esperado = { confirmada: 'feito', incerta: 'incerto', falhada: 'falhou' };
+    for (const item of resumoDoEstado({ ucs }).itens) {
+        assert.equal(item.estado, esperado[categoria(ucs[item.nome])] || 'porFazer', item.nome);
+    }
+});
