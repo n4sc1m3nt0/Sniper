@@ -31,9 +31,9 @@ test('gruposDaProposta: uma UC de opções dá um grupo; perfis dá um por tipo;
     const r = gruposDaProposta(PROPOSTA);
     assert.equal(r.erro, null);
     assert.deepEqual(r.grupos, [
-        { uc: 'Análise Matemática I', tipo: null, oferta: ['TP1', 'TP2', 'TP3'] },
-        { uc: 'Estruturas Discretas', tipo: 'TP', oferta: ['TP1', 'TP2'] },
-        { uc: 'Estruturas Discretas', tipo: 'PL', oferta: ['PL1', 'PL2'] }
+        { indice: 0, uc: 'Análise Matemática I', tipo: null, oferta: ['TP1', 'TP2', 'TP3'] },
+        { indice: 1, uc: 'Estruturas Discretas', tipo: 'TP', oferta: ['TP1', 'TP2'] },
+        { indice: 1, uc: 'Estruturas Discretas', tipo: 'PL', oferta: ['PL1', 'PL2'] }
     ]);
     assert.equal(r.jaPreenchidas, 1);
 });

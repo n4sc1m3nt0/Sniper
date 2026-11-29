@@ -10,8 +10,8 @@ import { EcraTurmas } from './ecra-turmas.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { filtrarComandos, indiceValido } from './paleta.js';
 
-/** @param {{ lerTurmas?: () => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, caminhos, arranque = null, lerTurmas, escreverCredenciais, relerCredenciais }) {
+/** @param {{ lerTurmas?: () => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, caminhos, arranque = null, lerTurmas, gravarTurmas, escreverCredenciais, relerCredenciais }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || 80, linhas: stdout.rows || 24 });
@@ -60,6 +60,6 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },
             fluxo ? h(FluxoCredenciais, { credenciais, escrever: escreverCredenciais, aoTerminar }) : null);
     }
-    if (turmas) return h(EcraTurmas, { ...tamanho, modo, versao, proposta: turmas });
+    if (turmas) return h(EcraTurmas, { ...tamanho, modo, versao, proposta: turmas, gravar: gravarTurmas });
     return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas) });
 }

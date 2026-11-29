@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=113 file=INFORESTUDANTE_BOT_PROJECT_STATUS-113.md app_sha256_12=bc6d422f117e changelog_sha256_12=697aeea446c6 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=114 file=INFORESTUDANTE_BOT_PROJECT_STATUS-114.md app_sha256_12=b7387e262472 changelog_sha256_12=a1cd4a97902d (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 114 — a gravação da escolha das turmas (v2.0.114)
+
+- **Pedido do dono:** `ok` à D114.
+- **Feito:** no fim do ecrã «Escolher turmas», a tecla `g` grava a ordem escolhida em `config.proposto.json`, trocando cada marcador `PREENCHER` pela ordem; os grupos saltados ficam como estavam. `cli/src/gravar-escolhas.js` recusa qualquer outro nome de ficheiro (por isso nunca toca no `config.json`, regra 2), relê a proposta na hora de gravar e recusa se a oferta ou a UC mudaram (`proposta-mudou`) ou se a escolha sai da oferta, e escreve num temporário novo (modo 600) com `rename` (se falha, o ficheiro fica byte a byte igual e não sobra temporário). Os erros trazem só um código fixo e o ecrã diz em claro o que fazer, deixando tentar outra vez; depois de gravar, `g` não grava de novo. Ao reabrir com `t`, só aparecem os grupos que faltam.
+- **Quatro ficheiros de código**, um acima do limite da regra: `gravar-escolhas.js`, `ecra-turmas.js` (acrescentou o `indice` da UC a cada grupo), `app-estado.js` e `entrada.js`.
+- **Verificação por fora:** o `validarConfig` do núcleo aceita a configuração com as UCs todas escolhidas e continua a recusá-la (`PREENCHER`) se um grupo ficou por escolher; o ficheiro gravado tem o mesmo formato com que o `configurar` escreve a proposta.
+- **Testes:** `cli/test/gravar-escolhas.test.js` (12 testes; 142 → 154 na CLI), escritos primeiro e vistos falhar (módulo em falta); 17 estragos de propósito, todos apanhados (os de formato e de nome da UC só depois de acrescentar duas verificações). Um teste meu falhou à primeira por eu supor que o `validarConfig` devolvia a lista de erros (ele lança), e corrigi o teste.
+- **Não corri:** nada num terminal real (G-10), nem a gravação sobre uma proposta real do `configurar` (só ficheiros de teste), `ensaio`, macOS, Windows nem o site real.
 
 ## Round 113 — o ecrã «Escolher turmas» (v2.0.113)
 
