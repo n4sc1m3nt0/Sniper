@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=120 file=INFORESTUDANTE_BOT_PROJECT_STATUS-120.md app_sha256_12=6448b8efe1ac changelog_sha256_12=e9646bc8bce4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=121 file=INFORESTUDANTE_BOT_PROJECT_STATUS-121.md app_sha256_12=1cbb224376de changelog_sha256_12=4f2b766909e9 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 121 — as cores dos estados seguem o tema (v2.0.121)
+
+- **Pedido do dono:** correr a CLI com a R120 e dizer que «está igual ao que estava antes». Confirmado na pasta dele: versão certa, a CLI escolhe 24 bits e escuro, a cor de identidade é `#B9B4F2` e o `ecra.js` já não tem `backgroundColor`. A causa de ele ver o mesmo aspeto ficou por esclarecer; a R120 só mudou cores e fundo (painéis, símbolos e etiqueta do modo são da R122).
+- **Defeito meu encontrado ao procurar:** `componentes.js` guardava as cores dos estados (`✔ ✖ ▲ ○`) ao carregar o módulo, antes de a paleta ser escolhida; com `--tema claro` ou 256 e 16 cores esses símbolos ficavam com as cores do tema escuro. No Mac dele (24 bits, escuro) a paleta por omissão coincide, por isso não explica o que ele viu.
+- **Feito:** os estados passam a ler o tema ao desenhar (como a etiqueta do modo já fazia). Teste `cli/test/tema-estados.test.js`, visto falhar primeiro. CLI 182 → 183, núcleo 493.
+- **Por decidir:** D127 (trocar a ordem para ver primeiro o aspeto novo).
+- **Não corri:** nada no Mac nem no JetBrains.
 
 ## Round 120 — cores por profundidade e por terminal (v2.0.120)
 

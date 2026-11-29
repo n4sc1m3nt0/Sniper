@@ -39,15 +39,15 @@ export function BarraProgresso({ valor, total, largura = 20 }) {
         h(Text, { color: TEMA.atenuado }, ` ${certo}/${total}`));
 }
 
-const ESTADOS = {
+const estados = () => ({
     feito: { simbolo: SIMBOLOS.feito, cor: TEMA.sucesso },
     falhou: { simbolo: SIMBOLOS.falhou, cor: TEMA.erro },
     incerto: { simbolo: SIMBOLOS.incerto, cor: TEMA.aviso, nota: 'confirmar à mão' },
     porFazer: { simbolo: SIMBOLOS.porFazer, cor: TEMA.atenuado }
-};
+});
 
 export function aspetoDoEstado(estado) {
-    const aspeto = ESTADOS[estado];
+    const aspeto = estados()[estado];
     if (!aspeto) throw new Error(`estado desconhecido: ${String(estado)}`);
     return aspeto;
 }

@@ -4,7 +4,7 @@ Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revi
 
 ## Direção visual revista (R119: D118, D119, D122, D123)
 
-**Estado:** aceite pelo dono na ronda 119 e implementada por partes (ordem da D120, aceite na R120). **Feito na R120:** cores por profundidade e por terminal, `--tema`, `--cores`, `NO_COLOR` e sem fundo pintado. **Falta:** ecrã e scroll (R121), painéis com linhas, símbolos e etiqueta do modo (R122), onboarding (R123), animações (R124). Onde houver diferença, esta secção é o alvo e as outras são o que o código faz hoje; cada ronda que implementa uma parte atualiza a secção correspondente.
+**Estado:** aceite pelo dono na ronda 119 e implementada por partes (ordem da D120, aceite na R120). **Feito na R120:** cores por profundidade e por terminal, `--tema`, `--cores`, `NO_COLOR` e sem fundo pintado. **Falta:** ecrã e scroll, painéis com linhas, símbolos e etiqueta do modo, onboarding e animações (a ordem está no ROADMAP, D120 e D127). Onde houver diferença, esta secção é o alvo e as outras são o que o código faz hoje; cada ronda que implementa uma parte atualiza a secção correspondente.
 
 **Porquê:** o dono viu a CLI no Mac e achou o aspeto fraco. Medido: o Terminal do macOS anuncia `COLORTERM=truecolor` e o terminal do JetBrains não (`COLORTERM` vazio, `TERMINAL_EMULATOR=JetBrains-JediTerm`); sem `COLORTERM` o Ink arredonda as cores para 256 (ou 16), sem controlo nosso, por isso os dois terminais mostram tons diferentes. A CLI entra no ecrã alternativo; o scroll com a CLI aberta no JetBrains não está explicado (hipótese: esse terminal não o isola, D124).
 
@@ -67,7 +67,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 ## Modo (D90)
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R122.
+> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
 Em todos os ecrãs, no cabeçalho: **SIMULAÇÃO** em fundo amarelo, ou **GRAVAÇÃO REAL** em fundo vermelho. O vermelho só existe aqui e nos erros. O texto da etiqueta é sempre o fundo do tema (escuro sobre amarelo ou vermelho).
 
@@ -91,7 +91,7 @@ Sem fundo pintado e sem cor de texto própria: usa as do terminal. Sete papéis 
 
 ## Símbolos (D92, D96)
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R122.
+> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
 Só Unicode: feito `✔`, falhou `✖`, incerto `▲`, por fazer `○`, escolhido `◉`, cursor `❯`, a trabalhar `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, barra `█` e `░`, gráfico de linha `▁▂▃▄▅▆▇█`.
 
@@ -119,7 +119,7 @@ Português de Portugal, frases curtas, verbos de ação. Um erro diz o que acont
 
 ## Movimento
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R124.
+> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
 Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, e 1 por segundo no dia D. Sem movimento fora de um terminal interativo ou com `--no-motion`.
 
