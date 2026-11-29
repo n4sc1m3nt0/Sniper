@@ -5,6 +5,7 @@ import { createElement as h, useEffect, useState } from 'react';
 import { useApp, useInput, useStdout } from 'ink';
 import { EcraEstado } from './ecra-estado.js';
 import { EcraArranque } from './ecra-arranque.js';
+import { EcraBoasVindas } from './ecra-boas-vindas.js';
 import { FluxoCredenciais } from './fluxo-credenciais.js';
 import { EcraTurmas } from './ecra-turmas.js';
 import { EcraEnsaio } from './ecra-ensaio.js';
@@ -20,7 +21,7 @@ function bloqueioDoEnsaio(lerTurmas) {
 }
 
 /** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, emFluxo?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, emFluxo = false, caminhos, arranque = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, emFluxo = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || 80, linhas: (stdout.rows || 24) - (emFluxo ? 1 : 0) }); // em fluxo fica uma linha abaixo do terminal: o Ink não limpa o terminal (D124)
@@ -36,11 +37,18 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const [paleta, definirPaleta] = useState(null); // «:» abre a paleta de comandos; com ela aberta as teclas escrevem na pesquisa (D103 a D105)
     const [noArranque, definirNoArranque] = useState(Boolean(arranque)); // o arranque vem antes do estado só quando a entrada o pede (D108)
     const [credenciais, definirCredenciais] = useState(arranque);
+    const [naBoasVindas, definirNaBoasVindas] = useState(Boolean(boasVindas && arranque)); // as boas-vindas vêm antes do arranque, só no primeiro arranque (D121); s salta tudo
     const [turmas, definirTurmas] = useState(null); // «t» abre o ecrã de escolher turmas (D113); Esc volta
     const [ensaio, definirEnsaio] = useState(null); // «e» abre o ecrã do ensaio (D116); Esc volta e pára o que estiver a correr
     const [fluxo, definirFluxo] = useState(false); // «c» no arranque abre o fluxo das credenciais (D107, D111)
     useInput((tecla, chave) => {
         if (fluxo) return; // com o fluxo aberto, as teclas são dele
+        if (naBoasVindas) { // nas boas-vindas só valem Enter, s e q
+            if (chave.return) definirNaBoasVindas(false);
+            else if (tecla === 's') { definirNaBoasVindas(false); definirNoArranque(false); }
+            else if (tecla === 'q') exit();
+            return;
+        }
         if (noArranque) { // no arranque só valem Enter, c e q
             if (tecla === 'c' && escreverCredenciais) definirFluxo(true);
             else if (chave.return) definirNoArranque(false);
@@ -70,6 +78,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         else if (tecla === 't' && lerTurmas) definirTurmas(lerTurmas());
         else if (tecla === 'e' && lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) });
     });
+    if (naBoasVindas) return h(EcraBoasVindas, { ...tamanho, modo, versao, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher });
     if (noArranque) {
         const aoTerminar = escreveu => { if (escreveu && relerCredenciais) definirCredenciais(relerCredenciais()); definirFluxo(false); };
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },

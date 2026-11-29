@@ -12,6 +12,7 @@ import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
 import { escreverCredenciais } from './escrever-env.js';
 import { lerProposta } from './ecra-turmas.js';
+import { precisaDeBoasVindas } from './onboarding.js';
 import { gravarEscolhas } from './gravar-escolhas.js';
 import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
 import { readFileSync } from 'node:fs';
@@ -121,8 +122,12 @@ export async function executar({
             sinais.on(sinal, aoSinal);
         }
         const credenciais = lerCreds('.env', env); // só booleanos (D106)
-        const arranque = args.arranque || !credenciaisCompletas(credenciais) ? credenciais : null; // D108
-        instancia = renderizar(criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, emFluxo: emFluxo(env), arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        let turmasPorEscolher = 0;
+        try { const proposta = lerTurmas(); if (proposta && !proposta.erro) turmasPorEscolher = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não há grupos por escolher */ }
+        const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }); // D121: só no primeiro arranque
+        const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
+        const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
+        instancia = renderizar(criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, emFluxo: emFluxo(env), arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: !emFluxo(env), exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

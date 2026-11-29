@@ -138,6 +138,7 @@ test('de ponta a ponta: o .env fica certo, e o segredo não aparece em nenhuma s
             renderizar: inkReal.render, agora: () => new Date('2026-11-28T10:05:00.000Z'), versao: '2.0.112', intervaloMs: 200
         });
         await espera(80);
+        stdin.escrever('\r'); await espera(60); // sai das boas-vindas do primeiro arranque (R126)
         for (const t of ['c', UTILIZADOR, '\r', SEGREDO, '\r']) { stdin.escrever(t); await espera(60); }
         stdin.escrever('\r'); await espera(60); // sai do arranque
         stdin.escrever('q');

@@ -46,7 +46,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 **Terminais.** Híbrido (D122): o onboarding corre em fluxo, no terminal normal; o painel de estado ocupa o ecrã. No JetBrains (`TERMINAL_EMULATOR=JetBrains-JediTerm`) o painel corre também em fluxo (D124, aceite na R120; R121).
 
-**Onboarding (R123, D121 aceite na R120).** Boas-vindas e quatro passos, «Conta · Turmas · Ensaio · Pronto», com «Passo n de 4» e uma caixa por passo; só no primeiro arranque (sem `.env` completo ou sem proposta) e salta-se com uma tecla. Junta num só fio o que já existe (credenciais, escolha de turmas, ensaio); não acrescenta ações novas no site real.
+**Onboarding (R123, D121 aceite na R120).** Boas-vindas e quatro passos, «Conta · Turmas · Ensaio · Pronto», com «Passo n de 4» e uma caixa por passo; só no primeiro arranque (sem `.env` completo ou sem proposta) e salta-se com uma tecla. Junta num só fio o que já existe (credenciais, escolha de turmas, ensaio); não acrescenta ações novas no site real. **Feito na R126 (1.ª fatia):** o ecrã de boas-vindas («Passo n de 4», Enter começa, `s` salta); falta guiar «Turmas» e «Ensaio» em sequência (D130).
 
 **Como se verifica.** Testes de componentes como abaixo, mais: a paleta por profundidade de cor (24 bits, 256, 16 e `NO_COLOR`), o fundo do terminal intacto, e o painel por tamanho. As cores, os símbolos e a fonte (que é do terminal, não nossa) só se confirmam no G-10, no Mac (Terminal e JetBrains), num Windows e num Linux.
 

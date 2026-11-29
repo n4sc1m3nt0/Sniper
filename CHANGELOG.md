@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=125 file=INFORESTUDANTE_BOT_PROJECT_STATUS-125.md app_sha256_12=6ec5d2ee66f6 changelog_sha256_12=1c5c2750dd52 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=126 file=INFORESTUDANTE_BOT_PROJECT_STATUS-126.md app_sha256_12=3bb848c45ec3 changelog_sha256_12=d675b948bb91 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 126 — onboarding: ecrã de boas-vindas no primeiro arranque (v2.0.126)
+
+- **Pedido do dono:** `instala npm chicla e avança`. Sem decisões em aberto, `avança` foi a tarefa de «Next up»: a R126, o onboarding (D121, D122).
+- **Feito (1.ª fatia):** `cli/src/onboarding.js` (puro: os quatro passos «Conta · Turmas · Ensaio · Pronto» e `precisaDeBoasVindas`: sem `.env` completo ou com turmas por escolher), `cli/src/ecra-boas-vindas.js` («Passo n de 4», uma linha por passo, «Enter começa · s salta · q sai», sem fundo pintado) e a ligação em `app-estado.js` e `entrada.js`: as boas-vindas vêm antes do arranque só no primeiro arranque; Enter segue para as credenciais, `s` salta tudo para o ecrã de estado. Só mostra; não escreve nada nem acrescenta ações no site real.
+- **O que a CLI não afirma:** «Ensaio» e «Pronto» nunca contam como feitos aqui (a CLI não guarda se o ensaio correu).
+- **Testes:** `cli/test/boas-vindas.test.js` (7 novos), escritos primeiro e vistos falhar; 6 estragos de propósito, todos vistos vermelhos depois de fechar 2 que sobreviviam (a regra D121 sempre verdadeira, `s` sem saltar o arranque, a entrada sem boas-vindas, o aviso «Nada disto grava no site real» trocado; a guarda `!args.arranque` tirada por ser equivalente e sem sentido). Um teste antigo (`fluxo-credenciais`, de ponta a ponta) ganhou um Enter para passar as boas-vindas. CLI 206 → 213; núcleo 493; `tsc` limpo.
+- **Decisão nova: D130** (ver «Next up»): os passos «Turmas» e «Ensaio» ainda não são guiados em sequência.
+- **Não feito:** as animações (R127); o onboarding em fluxo no terminal normal (D122): as boas-vindas correm no ecrã inteiro como o resto; nada visto num Mac nem no JetBrains (G-10); não corri `ensaio`, nem macOS, nem o site real; não li ficheiros secretos.
 
 ## Round 125 — barra verde no ecrã de estado e CLI em fluxo no JetBrains (v2.0.125)
 
