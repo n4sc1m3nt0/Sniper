@@ -40,7 +40,7 @@ function PainelUcs({ dados, maxItens }) {
     if (!resumo.total) return h(Painel, { titulo: 'Por UC' }, h(Text, { color: TEMA.atenuado }, 'Ainda não há progresso guardado no ficheiro de estado.'));
     const { visiveis, resto } = itensVisiveis(resumo.itens, maxItens);
     return h(Painel, { titulo: 'Por UC', contador: `${resumo.confirmadas}/${resumo.total}`, ativo: true },
-        h(BarraProgresso, { valor: resumo.confirmadas, total: resumo.total, incertas: resumo.incertas.length }),
+        h(BarraProgresso, { valor: resumo.confirmadas, total: resumo.total, incertas: resumo.incertas.length, confirmado: true }),
         h(ListaEstados, { itens: visiveis }),
         resto ? h(Text, { color: TEMA.atenuado }, `… mais ${resto}`) : null);
 }

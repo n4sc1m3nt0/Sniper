@@ -81,6 +81,11 @@ function escreverNoEnv(pedido) {
     return escreverCredenciais({ caminho: '.env', modelo, ...pedido });
 }
 
+/** No JetBrains (JediTerm) a CLI corre em fluxo, sem ecrã alternativo (D124: hipótese para o scroll; confirma-se no G-10). */
+export function emFluxo(env = {}) {
+    return env.TERMINAL_EMULATOR === 'JetBrains-JediTerm';
+}
+
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
@@ -117,8 +122,8 @@ export async function executar({
         }
         const credenciais = lerCreds('.env', env); // só booleanos (D106)
         const arranque = args.arranque || !credenciaisCompletas(credenciais) ? credenciais : null; // D108
-        instancia = renderizar(criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
-            alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
+        instancia = renderizar(criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, emFluxo: emFluxo(env), arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+            alternateScreen: !emFluxo(env), exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
     } catch (err) {

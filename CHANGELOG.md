@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=124 file=INFORESTUDANTE_BOT_PROJECT_STATUS-124.md app_sha256_12=a79e461f0542 changelog_sha256_12=322d02f13a53 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=125 file=INFORESTUDANTE_BOT_PROJECT_STATUS-125.md app_sha256_12=6ec5d2ee66f6 changelog_sha256_12=1c5c2750dd52 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 125 — barra verde no ecrã de estado e CLI em fluxo no JetBrains (v2.0.125)
+
+- **Pedido do dono:** `ok` à **D129** (aceite com a sugestão). Com a D129 resolvida e sem mais decisões, o `ok` manda fazer a tarefa de «Next up»: a **D124** (scroll e ecrã no JetBrains).
+- **D129 feita:** `BarraProgresso` ganha `confirmado`; o ecrã de estado pinta a barra de verde com ou sem incertas (já não muda de cor quando aparece uma incerta); os passos de «Escolher turmas» ficam lilás.
+- **D124 feita (só a parte de código):** `emFluxo(env)` em `cli/src/entrada.js` (`TERMINAL_EMULATOR=JetBrains-JediTerm`); nesse terminal a CLI não pede o ecrã alternativo e o ecrã fica uma linha mais baixo do que o terminal, para o Ink não limpar o terminal a cada desenho. Noutros terminais nada muda. `entrada.js`, `app-estado.js`, `componentes.js`, `ecra-estado.js`: quatro ficheiros de código, edições pequenas.
+- **Testes:** `cli/test/barra-verde-e-fluxo.test.js` (4 novos), escritos primeiro e vistos falhar (4 vermelhos); 4 estragos de propósito, todos vistos vermelhos (ecrã de estado sem `confirmado`, JetBrains com ecrã alternativo, sem a linha de folga, `emFluxo` invertido). Um erro meu no teste (a linha do título também tem «1/3») corrigido no teste. CLI 202 → 206.
+- **Não feito:** **a hipótese da D124 não está provada**: não consegui reproduzir o scroll e nada foi visto no JetBrains nem no Mac (G-10, do dono); se o scroll continuar, o fluxo não era a causa. Não há opção de linha de comandos para forçar o fluxo ou o ecrã inteiro (para comparar no G-10: `TERMINAL_EMULATOR=JetBrains-JediTerm npm run cli` num terminal normal força o fluxo). Não corri `ensaio`, macOS nem o site real; não li ficheiros secretos.
 
 ## Round 124 — `▎` nos avisos, barra de progresso partida e hora ao lado do modo (v2.0.124)
 

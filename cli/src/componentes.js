@@ -48,9 +48,10 @@ export function Painel({ titulo, contador, ativo = false, tom, largura, children
 /**
  * Barra de progresso com o número ao lado. Com incertas (R124) a barra parte-se: as confirmadas a verde,
  * as incertas a amarelo e o resto vazio; o número diz quantas são, para não depender só da cor.
+ * `confirmado` (D129) pinta a barra de verde mesmo sem incertas (o ecrã de estado); sem ele fica lilás (passos).
  * Uma incerta nunca desaparece por arredondamento (regra 4: nunca se esconde uma incerteza).
  */
-export function BarraProgresso({ valor, total, largura = 20, incertas = 0 }) {
+export function BarraProgresso({ valor, total, largura = 20, incertas = 0, confirmado = false }) {
     const certo = total > 0 ? Math.min(Math.max(valor, 0), total) : 0;
     const duvidas = total > 0 ? Math.min(Math.max(incertas, 0), total - certo) : 0;
     const cheias = total > 0 ? Math.round((certo / total) * largura) : 0;
@@ -58,7 +59,7 @@ export function BarraProgresso({ valor, total, largura = 20, incertas = 0 }) {
     const verdes = Math.min(cheias, largura - amarelas);
     const nota = duvidas > 0 ? ` · ${duvidas} ${duvidas === 1 ? 'incerta' : 'incertas'}` : '';
     return h(Text, null,
-        h(Text, { color: duvidas > 0 ? TEMA.sucesso : TEMA.identidade }, SIMBOLOS.barraCheia.repeat(verdes)),
+        h(Text, { color: duvidas > 0 || confirmado ? TEMA.sucesso : TEMA.identidade }, SIMBOLOS.barraCheia.repeat(verdes)),
         amarelas > 0 ? h(Text, { color: TEMA.aviso }, SIMBOLOS.barraCheia.repeat(amarelas)) : null,
         h(Text, { color: TEMA.borda }, SIMBOLOS.barraVazia.repeat(largura - verdes - amarelas)),
         h(Text, { color: TEMA.atenuado }, ` ${certo}/${total}${nota}`));

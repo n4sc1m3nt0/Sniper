@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T17:54:27.186Z",
- "seal": "a81dac4b796cfee2aea8e030b83ab2a39bc049571396aa35ca3c1dad72afc4ce",
+ "created": "2026-11-29T19:18:35.177Z",
+ "seal": "c2cb4869f60e02a7e6ca2ce6b4af1bc436c1bf3b520ac3a9d4f33e35fca746f5",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31511,
-   "sha256": "c55e66b3d4ba813a6a228bc285a3ff1732396dfcff2e1587839b2d3b0eedb87b"
+   "size": 33271,
+   "sha256": "be863391c4287326350b0d6723f8025d246e7227305ee7160e7920a7a426de3d"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 13416,
-   "sha256": "baf4a72ec14a06b410117d839c060a39f69ab71a2ec299752d90ab1453745b4b"
+   "size": 13531,
+   "sha256": "d528d0b53c563dadc26b8fba761592cb2c9ed8dcbd4844edbd4ae24c674d5609"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-124.md",
-   "size": 102147,
-   "sha256": "5121c65271563144dcfb9ab3fc2c49b2950a8b7bc5892315bcfc777681aeb68f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-125.md",
+   "size": 103069,
+   "sha256": "8f84393c8533b3692a7c5f6b1048799dd8381afe904efae92aea25d2645276eb"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 54567,
-   "sha256": "fbdf134b31d3f1c33c64202319cabd299a6803137523a354efc605585ea3d226"
+   "size": 54635,
+   "sha256": "ea224ab2c17e2eccd4d3eb9133def876b70700606bb7a2fae0de9bb8bc759c52"
   },
   {
    "path": "chicla.policy.json",
@@ -75,8 +75,8 @@
   },
   {
    "path": "cli/src/app-estado.js",
-   "size": 6079,
-   "sha256": "666f4e54ec3f829caf9d6e2d326793c8806d9b6dcd1be19905bf90681ae23912"
+   "size": 6219,
+   "sha256": "c3979a2a0350b8d0c142be19efb624eb40c98eef39543e9b7ffb0b2714dec22c"
   },
   {
    "path": "cli/src/campo-escondido.js",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/componentes.js",
-   "size": 5468,
-   "sha256": "a62bc7810de60ffc35aa621449e6b9e5f92a9be4a5491225b4a8f77488d5a73d"
+   "size": 5618,
+   "sha256": "30fa22402db539bf4f3d1379bce217b60070886e3473cf46f5e8a2deac2e1a30"
   },
   {
    "path": "cli/src/credenciais.js",
@@ -110,8 +110,8 @@
   },
   {
    "path": "cli/src/ecra-estado.js",
-   "size": 6708,
-   "sha256": "f5cd9c3625566300b94ed32e2393c5eb1f8088953625a18d1f6cb54f3c7e36de"
+   "size": 6726,
+   "sha256": "5a118362be74ac2a27a7a9cbc376bbdd1353cddf31f9ed8c9184614c6ead933e"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -130,8 +130,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 8027,
-   "sha256": "a3c5584bc6a98853c846e4ba237c56bdf3aeac255261fb7f62d97a8a19dbb9b2"
+   "size": 8286,
+   "sha256": "a4442a3f1622b282b71f7253ff5eabab1c8f93c58564aa8ca7b98b41537b71b2"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -187,6 +187,11 @@
    "path": "cli/test/barra-partida.test.js",
    "size": 2979,
    "sha256": "bfa381f7ae4c617edd1b4c5f0e4ea6d368af978d820dd980141817a2aeaa7bda"
+  },
+  {
+   "path": "cli/test/barra-verde-e-fluxo.test.js",
+   "size": 3490,
+   "sha256": "3afd17acc63bb4f9a724567c3065fd46aeb094c85a1665fd4ad80132494c007e"
   },
   {
    "path": "cli/test/cabecalho-hora.test.js",
@@ -320,8 +325,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 13514,
-   "sha256": "c1ff49fba50d398e985939d42aa7865709da682e5ba68fd6c83def342568042e"
+   "size": 13652,
+   "sha256": "3df62bdce208f49c28222b2bee0b38724f145467479e83edf74597cd96a9a264"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -517,6 +522,11 @@
    "path": "docs/archive/status/status-archive-done-114-114.md",
    "size": 418,
    "sha256": "2c566f591e71b16c4c0506844c5c22ab2c3dd5eb20cecf6a0e5a8d7af8b1e02e"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-115-115.md",
+   "size": 426,
+   "sha256": "61ea4350bd60837f2cbd98b49e7753b8d08a4008a70429f8bdc6c1a22a2aa9d2"
   },
   {
    "path": "docs/archive/status/status-archive-done-12-12.md",
@@ -1456,7 +1466,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "79a30e61ee4d802bc735d8ca59e56402347e789e5706e2f356f97cfa196fc0c8"
+   "sha256": "3430e2e95b15f1ecd300c84a23895184937e2872f22edfa45296725e78b8e213"
   }
  ]
 }
