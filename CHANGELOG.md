@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=117 file=INFORESTUDANTE_BOT_PROJECT_STATUS-117.md app_sha256_12=d635cd88cbfa changelog_sha256_12=f71cd0175dfe (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=118 file=INFORESTUDANTE_BOT_PROJECT_STATUS-118.md app_sha256_12=21c0f886c3e9 changelog_sha256_12=419bce0bdc6b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 118 — acentos no título do push (v2.0.118)
+
+- **Pedido do dono:** a notificação chegou com «?» em vez de «ã» (visto no Mac ao testar o launchd, G-8).
+- **Causa:** `enviarNtfy` punha o título direto no cabeçalho `Title`. Um cabeçalho HTTP só leva ASCII; o `ã` saía como byte Latin-1 e o ntfy lia-o como UTF-8 inválido. O corpo da mensagem não era afetado.
+- **Feito:** `src/notificacoes.js` codifica o título em RFC 2047 (`=?UTF-8?B?…?=`) quando tem caracteres fora de ASCII; só ASCII segue como estava.
+- **Testes:** `test/ntfy-titulo-utf8.test.js` (3 testes; 490 → 493 no núcleo), escritos primeiro e visto falhar o de acentos; um estrago de propósito (voltar ao título cru) deixa-o vermelho outra vez.
+- **Não corri:** nenhum push real (o tópico é privado); confirmar com `npm run preflight -- --ntfy`. Não vi o ntfy decodificar o cabeçalho, só que o teste o decodifica da forma que a documentação do ntfy descreve.
 
 ## Round 117 — D117 aceite: a CLI vai ao terminal real antes de mais ecrãs (v2.0.117)
 

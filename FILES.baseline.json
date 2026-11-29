@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T11:06:08.590Z",
- "seal": "5476b285db085979594c246e9c453f3530c0f7d43ad213491581022c9e5ca243",
+ "created": "2026-11-29T11:59:03.869Z",
+ "seal": "75820ac46ec824cc103df8aa081651dc2d199acf82db48e46a4e50b021f2b5ac",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19710,
-   "sha256": "7a97b572895cda5722097e5d3b5b5938d59696be87d358352be883a468b897aa"
+   "size": 20673,
+   "sha256": "6bed938f393ea20567bfcf3d0bf27332085dbd6424c19789a63fa9bec2340c48"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 12663,
-   "sha256": "fff63cfb652c199725314c98fc80b3a7c70393284df554c77e60fb40c1b7c155"
+   "size": 12771,
+   "sha256": "7624b1bf73a0b1184a57a156e6d3af3400efea6d43bdc286f33d85dc4bbe22bd"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-117.md",
-   "size": 92561,
-   "sha256": "c3749d0bf3a64a154130e68904299ca46ac1701ad8fd1e6e1ef1233ebf56ffde"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-118.md",
+   "size": 93431,
+   "sha256": "b005a5d7c1265fb55c4ac6fd1717a9c79bb6ba75697d5e886a732bd7b877f359"
   },
   {
    "path": "README.md",
@@ -449,6 +449,11 @@
    "sha256": "a6158cdc776097b98688da596295c23976725c024744a000375d44e85be60e5b"
   },
   {
+   "path": "docs/archive/status/status-archive-done-108-108.md",
+   "size": 423,
+   "sha256": "682a7ae5e792c2017758d2fd4852b381fc4c7f549cb4d914df74bea7a8357dfa"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-11-11.md",
    "size": 442,
    "sha256": "62a4d0e454cf5148df7541734ccdd8566eafb7496ee2fb8961b877e6e074eb97"
@@ -835,8 +840,8 @@
   },
   {
    "path": "src/notificacoes.js",
-   "size": 2060,
-   "sha256": "f489e1f70746298661a7870ab0ff11906e599f5e5e5e64f330fa5874e4bc648f"
+   "size": 2500,
+   "sha256": "d5aa2c9708cd4f72cff77cab64020313fb5059ffd8c95ffcf2a18550a86073ea"
   },
   {
    "path": "src/nucleo.js",
@@ -1254,6 +1259,11 @@
    "sha256": "19dbc0d5b887788cd2cb688c75d312df10919042a539d4f55bb1d4ea03a89cdb"
   },
   {
+   "path": "test/ntfy-titulo-utf8.test.js",
+   "size": 1570,
+   "sha256": "b4161b0fd6c425e5bd5a2ccd4e4e0e47460dcc443816b689385bfbb1e2732eab"
+  },
+  {
    "path": "test/outro-aluno.test.js",
    "size": 2378,
    "sha256": "e3a7cac14672e37500e29cf5fe123180b1d742c7d458eaaaf397cfe96c5eecd3"
@@ -1386,7 +1396,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "1bdc0e938464c02b630b7480cb04af10d86b01489ed71b075a6ab0e50757705d"
+   "sha256": "d9aaf5efc9c345a627812b780ef8a5c1076452e550ac8e7fbfc6ad1d3869a010"
   }
  ]
 }

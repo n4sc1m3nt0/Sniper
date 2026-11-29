@@ -3,10 +3,10 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	44910a4b	19710
+CHANGELOG.md	1cf38244	20673
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	75a0551f	41997
-INFORESTUDANTE_BOT_PROJECT_STATUS-117.md	46529029	92561
+FILES.baseline.json	2209fa08	42167
+INFORESTUDANTE_BOT_PROJECT_STATUS-118.md	a7d5d28b	93431
 README.md	9b1a4e00	25316
 ROADMAP.md	27c9b730	50387
 chicla.policy.json	c7b90bb1	259
@@ -88,6 +88,7 @@ docs/archive/status/status-archive-done-104-104.md	f1066184	479
 docs/archive/status/status-archive-done-105-105.md	a2096e85	409
 docs/archive/status/status-archive-done-106-106.md	59d35b34	422
 docs/archive/status/status-archive-done-107-107.md	e601a3ff	492
+docs/archive/status/status-archive-done-108-108.md	10e703f3	423
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
@@ -165,7 +166,7 @@ src/lock.js	8efe22a4	4506
 src/login.js	b4844df2	3685
 src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
-src/notificacoes.js	031c6c57	2060
+src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	16af766c	3511
@@ -249,6 +250,7 @@ test/lock.test.js	158a33af	4959
 test/mock-replay.test.js	5e16cfd6	2585
 test/modo-gravacao.test.js	122a356d	3898
 test/notas-rodape.test.js	45d7effb	4310
+test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
@@ -275,4 +277,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	d35ec9aa	463
+version.mjs	4e69db1d	463

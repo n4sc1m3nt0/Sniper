@@ -1,5 +1,16 @@
 const { enviarEmail } = require('./email');
 
+/**
+ * Um cabeçalho HTTP só leva ASCII: com «ã» o byte sai em Latin-1 e o ntfy mostra «?».
+ * Com acentos, o título vai em RFC 2047 («=?UTF-8?B?…?=»), que o ntfy decodifica.
+ * @param {string} titulo
+ */
+function tituloParaCabecalho(titulo) {
+    const texto = String(titulo);
+    if (/^[\x20-\x7e]*$/.test(texto)) return texto;
+    return `=?UTF-8?B?${Buffer.from(texto, 'utf8').toString('base64')}?=`;
+}
+
 async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
     if (!config?.notificacao?.ativa || !config.notificacao.ntfyTopic) return false;
     const timeout = Number(config.notificacao.timeoutMs);
@@ -9,7 +20,7 @@ async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
     try {
         const resposta = await fetchImpl(`https://ntfy.sh/${config.notificacao.ntfyTopic}`, {
             method: 'POST',
-            headers: { Title: titulo },
+            headers: { Title: tituloParaCabecalho(titulo) },
             body: corpo,
             signal: controller.signal
         });
