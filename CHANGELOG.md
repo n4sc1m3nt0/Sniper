@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=126 file=INFORESTUDANTE_BOT_PROJECT_STATUS-126.md app_sha256_12=3bb848c45ec3 changelog_sha256_12=d675b948bb91 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=127 file=INFORESTUDANTE_BOT_PROJECT_STATUS-127.md app_sha256_12=1a42013460f5 changelog_sha256_12=eb51c876a39a (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 127 — onboarding guiado: das boas-vindas às turmas e ao ensaio (v2.0.127)
+
+- **Pedido do dono:** `avança`, que aceitou a **D130** com a sugestão (a R127 guia «Turmas» e «Ensaio» em sequência, antes das animações).
+- **Feito:** em `cli/src/app-estado.js`, no primeiro arranque (o mesmo pedido das boas-vindas, D121) a sequência passa a ser: boas-vindas, credenciais, turmas (só se há grupos por escolher), ensaio, estado. Enter nas credenciais abre o passo seguinte; Esc nas turmas segue para o ensaio; Esc no ensaio acaba a sequência. `s` nas boas-vindas salta tudo e desliga a sequência (depois, `t` e Esc voltam ao estado). Sem `--arranque` e sem primeiro arranque nada muda. Um só ficheiro de código, cerca de 14 linhas.
+- **Sem ações novas no site real:** o ensaio continua a pedir o «sim» escrito e a correr só contra o mock; a gravação continua só a pedido do dono.
+- **Testes:** `cli/test/onboarding-guiado.test.js` (6 novos), escritos primeiro (2 vermelhos; os outros 4 eram controlos do comportamento atual); 7 estragos de propósito, todos vistos vermelhos depois de fechar 1 que sobrevivia («s» sem desligar a sequência, com uma asserção nova) e de retirar 1 linha equivalente. CLI 213 → 219; núcleo 493; `tsc` limpo (não cobre `cli/`, D98).
+- **Não feito:** as animações (R128); o onboarding em fluxo no terminal normal (D122): continua no ecrã inteiro; os ecrãs de turmas e de ensaio não mostram «Passo n de 4» na sequência guiada; nada visto num Mac nem no JetBrains (G-10, do dono); não corri `ensaio`, nem macOS, nem o site real; não li ficheiros secretos.
 
 ## Round 126 — onboarding: ecrã de boas-vindas no primeiro arranque (v2.0.126)
 

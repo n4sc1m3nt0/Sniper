@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T20:51:34.548Z",
- "seal": "f0cc7ca7e2969abad71b2efd8f82d3a810ff043ffb377ac12b6ec51bf05426ec",
+ "created": "2026-11-29T21:00:29.086Z",
+ "seal": "8aac5b714712d0fabfb62d946ad8cce31ffec902d26141ef13d03f8ad1b26d78",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35108,
-   "sha256": "bd0c649d2a705924f1e51e04832f0a09b94ec9b14938d63bb3c48227529304b7"
+   "size": 36738,
+   "sha256": "02d10f71168f8d8eae6fb469f0f6445d6b39648dec362b4596351facf9f120da"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 13716,
-   "sha256": "449a5f0cb9b0f40945c24bb2c0fa2da1acb6bbccc814baf69469714b83e7820c"
+   "size": 13829,
+   "sha256": "bf1433e528b7ac09b0eb5cee306e65696eca3b50a52b0506d777f20454edb05f"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-126.md",
-   "size": 103758,
-   "sha256": "32c910bd16f37eae1271de485a4e20b6d9e3f966eeb8368eab315fb6124698a6"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-127.md",
+   "size": 104016,
+   "sha256": "8762b5fe07a659306605fc4f003d1ef96ab3be1e0005143b416155dc60be85f3"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 54986,
-   "sha256": "4aeaf8746149b2afec94dea56b3448a31d9086c834ae69d7089530e8c9562cf7"
+   "size": 55013,
+   "sha256": "90ba627dc113aa5a595ba52e517242d6012b938d66dce1e744682c4b053efcd2"
   },
   {
    "path": "chicla.policy.json",
@@ -75,8 +75,8 @@
   },
   {
    "path": "cli/src/app-estado.js",
-   "size": 6909,
-   "sha256": "23321c07a3af5e871ba2b826cd0725849343c964d564932791361048d7015dcf"
+   "size": 7573,
+   "sha256": "e186a576308478cf9b4e04735400d1be30f07da169d78946955d3aa18c50cb1b"
   },
   {
    "path": "cli/src/campo-escondido.js",
@@ -289,6 +289,11 @@
    "sha256": "b259caca30ccf23c6c5126bd9c53f09dbd16648b7ea57b78777e2417c9b7b2d3"
   },
   {
+   "path": "cli/test/onboarding-guiado.test.js",
+   "size": 4181,
+   "sha256": "4386fbf88f08b1d8564d22e89783715aa5aeb6a115566227c0015528bd3e664c"
+  },
+  {
    "path": "cli/test/painel-linha.test.js",
    "size": 2453,
    "sha256": "a012f1b72153fe60b076e2f6475736985e62daff99c3435cd6d88b49adc4f990"
@@ -340,8 +345,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 13811,
-   "sha256": "cc2aedd237c2d950be0441e0e8e7e651bca61cfdd8ce25cf5cf03fe729816413"
+   "size": 13855,
+   "sha256": "a3466167bf01b3926fd8b4b6d30dc86f9f55de9fd5e845939df6f0b92f6d7ed0"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -547,6 +552,11 @@
    "path": "docs/archive/status/status-archive-done-116-116.md",
    "size": 419,
    "sha256": "2cc2ad4803e6aaa091e0051f7d94eb0a689adaef7a9dec350590091fbe6bf4d3"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-117-117.md",
+   "size": 416,
+   "sha256": "68d0a2fb3978c2e75ddf0d0e236037028ebdafb3fd4c07bc8aff5ef32d540104"
   },
   {
    "path": "docs/archive/status/status-archive-done-12-12.md",
@@ -1486,7 +1496,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "bd4c2d8d245c47d4a323d8dffe22ba125e294f46524576335b45db839f7da78a"
+   "sha256": "be1dcfb2d4f55dffa989980ad0f0103c40bb18d391771853134961e48f0246e1"
   }
  ]
 }

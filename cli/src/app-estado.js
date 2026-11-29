@@ -40,27 +40,32 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const [naBoasVindas, definirNaBoasVindas] = useState(Boolean(boasVindas && arranque)); // as boas-vindas vêm antes do arranque, só no primeiro arranque (D121); s salta tudo
     const [turmas, definirTurmas] = useState(null); // «t» abre o ecrã de escolher turmas (D113); Esc volta
     const [ensaio, definirEnsaio] = useState(null); // «e» abre o ecrã do ensaio (D116); Esc volta e pára o que estiver a correr
+    const [guiado, definirGuiado] = useState(Boolean(boasVindas && arranque)); // no primeiro arranque, as turmas e o ensaio abrem em sequência depois das credenciais (D130); só acaba com Esc ou «s»
+    const abrirEnsaio = () => { if (lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) }); };
+    const depoisDeArranque = () => { // o passo seguinte do onboarding: turmas (se faltam grupos), senão ensaio
+        if (lerTurmas && (boasVindas?.turmasPorEscolher ?? 0) > 0) definirTurmas(lerTurmas()); else abrirEnsaio();
+    };
     const [fluxo, definirFluxo] = useState(false); // «c» no arranque abre o fluxo das credenciais (D107, D111)
     useInput((tecla, chave) => {
         if (fluxo) return; // com o fluxo aberto, as teclas são dele
         if (naBoasVindas) { // nas boas-vindas só valem Enter, s e q
             if (chave.return) definirNaBoasVindas(false);
-            else if (tecla === 's') { definirNaBoasVindas(false); definirNoArranque(false); }
+            else if (tecla === 's') { definirNaBoasVindas(false); definirNoArranque(false); definirGuiado(false); }
             else if (tecla === 'q') exit();
             return;
         }
         if (noArranque) { // no arranque só valem Enter, c e q
             if (tecla === 'c' && escreverCredenciais) definirFluxo(true);
-            else if (chave.return) definirNoArranque(false);
+            else if (chave.return) { definirNoArranque(false); if (guiado) depoisDeArranque(); }
             else if (tecla === 'q') exit();
             return;
         }
         if (turmas) { // com as turmas abertas, só o Esc é daqui; o resto é do ecrã
-            if (chave.escape) definirTurmas(null);
+            if (chave.escape) { definirTurmas(null); if (guiado) abrirEnsaio(); }
             return;
         }
         if (ensaio) { // com o ensaio aberto, só o Esc é daqui; o resto é do ecrã
-            if (chave.escape) definirEnsaio(null);
+            if (chave.escape) { definirEnsaio(null); definirGuiado(false); }
             return;
         }
         if (paleta) {

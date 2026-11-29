@@ -3,17 +3,17 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	de85a6d9	35108
+CHANGELOG.md	85508582	36738
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	cb4d9fcc	44731
-INFORESTUDANTE_BOT_PROJECT_STATUS-126.md	32e46ab2	103758
+FILES.baseline.json	13374510	45340
+INFORESTUDANTE_BOT_PROJECT_STATUS-127.md	4fe89f38	104016
 README.md	9b1a4e00	25316
-ROADMAP.md	b01e7c26	54986
+ROADMAP.md	38f538ef	55013
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	eadf76d5	19731
 cli/package.json	b9dc9b65	474
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app-estado.js	f638a6c4	6909
+cli/src/app-estado.js	df8ed021	7573
 cli/src/campo-escondido.js	f20a800f	1379
 cli/src/componentes.js	f88f25f1	5618
 cli/src/credenciais.js	1fb5d23c	1424
@@ -56,6 +56,7 @@ cli/test/fluxo-credenciais.test.js	1db817b7	8381
 cli/test/gravar-escolhas.test.js	258485ea	11368
 cli/test/lista-escolha.test.js	7ebcc32f	3117
 cli/test/modo-do-registo.test.js	a47bcba6	2875
+cli/test/onboarding-guiado.test.js	0a772015	4181
 cli/test/painel-linha.test.js	7065fbf8	2453
 cli/test/painel-porque.test.js	c7d5b781	4442
 cli/test/paleta.test.js	e72f2eac	5834
@@ -66,7 +67,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
-docs/DESIGN-CLI.md	428fce9a	13811
+docs/DESIGN-CLI.md	6e125ad5	13855
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	b7a575d3	2938
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
@@ -108,6 +109,7 @@ docs/archive/status/status-archive-done-113-113.md	95a4b14c	422
 docs/archive/status/status-archive-done-114-114.md	747fc6a2	418
 docs/archive/status/status-archive-done-115-115.md	14e04e6f	426
 docs/archive/status/status-archive-done-116-116.md	9345e0d2	419
+docs/archive/status/status-archive-done-117-117.md	70fd7a32	416
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
 docs/archive/status/status-archive-done-14-14.md	9626aff2	416
@@ -295,4 +297,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	e7d19edd	463
+version.mjs	b64b0f42	463
