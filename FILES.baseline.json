@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T17:40:31.738Z",
- "seal": "dc1342f3d5f54d902d196b62d289b3643de08241a8392397716beaec91674082",
+ "created": "2026-11-29T17:54:27.186Z",
+ "seal": "a81dac4b796cfee2aea8e030b83ab2a39bc049571396aa35ca3c1dad72afc4ce",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 28762,
-   "sha256": "b3df226222a7dc0e0ba7bfc32ab627e16477916ab78f6d5e1c1d01e770ea0e42"
+   "size": 31511,
+   "sha256": "c55e66b3d4ba813a6a228bc285a3ff1732396dfcff2e1587839b2d3b0eedb87b"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 13218,
-   "sha256": "50ae80ee96fcdd22f88280af993077e18b059612747746fdafaa2cc8d5451d16"
+   "size": 13416,
+   "sha256": "baf4a72ec14a06b410117d839c060a39f69ab71a2ec299752d90ab1453745b4b"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-123.md",
-   "size": 100556,
-   "sha256": "89335a50a0c7859418a81d41b921475f752eee3b48a042f5cf7e32959ec22511"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-124.md",
+   "size": 102147,
+   "sha256": "5121c65271563144dcfb9ab3fc2c49b2950a8b7bc5892315bcfc777681aeb68f"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 54047,
-   "sha256": "f8a7f43c8c2f4ebc50ad5b300d9418bedc35be1cf6df2cbf9494a1451cf5f0fa"
+   "size": 54567,
+   "sha256": "fbdf134b31d3f1c33c64202319cabd299a6803137523a354efc605585ea3d226"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/componentes.js",
-   "size": 4135,
-   "sha256": "405beaffe25365df9e7152ad84dfed4142825a7eb5689de82e32011eee659673"
+   "size": 5468,
+   "sha256": "a62bc7810de60ffc35aa621449e6b9e5f92a9be4a5491225b4a8f77488d5a73d"
   },
   {
    "path": "cli/src/credenciais.js",
@@ -110,8 +110,8 @@
   },
   {
    "path": "cli/src/ecra-estado.js",
-   "size": 6709,
-   "sha256": "9f81753db9053dcd44a5f45176a1618f1108c2f21e69b5934721ed183aa1c0ac"
+   "size": 6708,
+   "sha256": "f5cd9c3625566300b94ed32e2393c5eb1f8088953625a18d1f6cb54f3c7e36de"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -120,8 +120,8 @@
   },
   {
    "path": "cli/src/ecra.js",
-   "size": 1689,
-   "sha256": "c49f80723e46ec539e0018e41af3930c9b878e706f1e497ab82dc18463217cc8"
+   "size": 1903,
+   "sha256": "4ecec3c9cef5a5c5a1cae6763e5da0337ee74a53df0f962c7f70e2095badb251"
   },
   {
    "path": "cli/src/ensaio.js",
@@ -170,13 +170,28 @@
   },
   {
    "path": "cli/src/tema.js",
-   "size": 5434,
-   "sha256": "dfe8b38eb38a0639fb0b92731522c42d482654f93d14256f0fcf1b3c4dce4ab1"
+   "size": 5457,
+   "sha256": "f190e6aefb05e5943b2837479d79e1c9d2fe552e5f4f3d2c948c3fa1c10781e3"
   },
   {
    "path": "cli/test/arranque.test.js",
    "size": 7965,
    "sha256": "79f285c0876dedf3be564dd643fcca118ef91b3b33b1fdf9ad6fb0d08069d579"
+  },
+  {
+   "path": "cli/test/aviso-barra.test.js",
+   "size": 2950,
+   "sha256": "2ebf6d8806a104be27b3f1a00d3fda21dbf124796023c7d2feb2f02a44c8d605"
+  },
+  {
+   "path": "cli/test/barra-partida.test.js",
+   "size": 2979,
+   "sha256": "bfa381f7ae4c617edd1b4c5f0e4ea6d368af978d820dd980141817a2aeaa7bda"
+  },
+  {
+   "path": "cli/test/cabecalho-hora.test.js",
+   "size": 2926,
+   "sha256": "9331e280b5ba3cd0b81c9eb9751b67b56330caf072af760b76e113aa1be62d04"
   },
   {
    "path": "cli/test/campo-escondido.test.js",
@@ -305,8 +320,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 13329,
-   "sha256": "848dc852006370b6ec54239054e35568e6416718d52b7a6bd88a932ffc3db24b"
+   "size": 13514,
+   "sha256": "c1ff49fba50d398e985939d42aa7865709da682e5ba68fd6c83def342568042e"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -497,6 +512,11 @@
    "path": "docs/archive/status/status-archive-done-113-113.md",
    "size": 422,
    "sha256": "fb73b4df31542652437548e850f8041354fe6bad3d5be915ecf5a1ca26cdd0ae"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-114-114.md",
+   "size": 418,
+   "sha256": "2c566f591e71b16c4c0506844c5c22ab2c3dd5eb20cecf6a0e5a8d7af8b1e02e"
   },
   {
    "path": "docs/archive/status/status-archive-done-12-12.md",
@@ -1436,7 +1456,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "25ada14814a05c3391dd88361344854ecff62fadc715bd00eecfb6cb1f4b2cac"
+   "sha256": "79a30e61ee4d802bc735d8ca59e56402347e789e5706e2f356f97cfa196fc0c8"
   }
  ]
 }

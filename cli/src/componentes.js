@@ -45,13 +45,31 @@ export function Painel({ titulo, contador, ativo = false, tom, largura, children
         h(Box, { flexDirection: 'column', borderStyle: 'round', borderTop: false, borderColor: borda, paddingX: 1 }, children));
 }
 
-export function BarraProgresso({ valor, total, largura = 20 }) {
+/**
+ * Barra de progresso com o número ao lado. Com incertas (R124) a barra parte-se: as confirmadas a verde,
+ * as incertas a amarelo e o resto vazio; o número diz quantas são, para não depender só da cor.
+ * Uma incerta nunca desaparece por arredondamento (regra 4: nunca se esconde uma incerteza).
+ */
+export function BarraProgresso({ valor, total, largura = 20, incertas = 0 }) {
     const certo = total > 0 ? Math.min(Math.max(valor, 0), total) : 0;
+    const duvidas = total > 0 ? Math.min(Math.max(incertas, 0), total - certo) : 0;
     const cheias = total > 0 ? Math.round((certo / total) * largura) : 0;
+    const amarelas = duvidas > 0 ? Math.max(1, Math.round(((certo + duvidas) / total) * largura) - cheias) : 0;
+    const verdes = Math.min(cheias, largura - amarelas);
+    const nota = duvidas > 0 ? ` · ${duvidas} ${duvidas === 1 ? 'incerta' : 'incertas'}` : '';
     return h(Text, null,
-        h(Text, { color: TEMA.identidade }, SIMBOLOS.barraCheia.repeat(cheias)),
-        h(Text, { color: TEMA.borda }, SIMBOLOS.barraVazia.repeat(largura - cheias)),
-        h(Text, { color: TEMA.atenuado }, ` ${certo}/${total}`));
+        h(Text, { color: duvidas > 0 ? TEMA.sucesso : TEMA.identidade }, SIMBOLOS.barraCheia.repeat(verdes)),
+        amarelas > 0 ? h(Text, { color: TEMA.aviso }, SIMBOLOS.barraCheia.repeat(amarelas)) : null,
+        h(Text, { color: TEMA.borda }, SIMBOLOS.barraVazia.repeat(largura - verdes - amarelas)),
+        h(Text, { color: TEMA.atenuado }, ` ${certo}/${total}${nota}`));
+}
+
+/** Aviso curto (R124): só uma barra `▎` à esquerda na cor do tom, sem moldura; o texto corta-se numa linha. */
+export function AvisoCurto({ texto, tom = 'aviso', largura }) {
+    if (!TONS.includes(tom)) throw new Error(`tom desconhecido: ${String(tom)} (esperado aviso ou erro)`);
+    const cor = tom === 'erro' ? TEMA.erro : TEMA.aviso;
+    return h(Box, { width: largura },
+        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, SIMBOLOS.barraAviso), h(Text, { color: cor }, ` ${texto}`)));
 }
 
 const estados = () => ({

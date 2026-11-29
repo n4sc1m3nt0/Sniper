@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TEMA, SIMBOLOS, modoDeTamanho } from './tema.js';
 import { Ecra } from './ecra.js';
-import { Painel, BarraProgresso, ListaEstados } from './componentes.js';
+import { Painel, BarraProgresso, ListaEstados, AvisoCurto } from './componentes.js';
 import { PainelPaleta } from './paleta.js';
 
 const LINHAS_DE_REGISTO_EMPILHADO = 4; // eram 5: a linha fina do cabeçalho (R122) tirou uma linha ao ecrã e a lista de UCs fica com a sua capacidade
@@ -40,7 +40,7 @@ function PainelUcs({ dados, maxItens }) {
     if (!resumo.total) return h(Painel, { titulo: 'Por UC' }, h(Text, { color: TEMA.atenuado }, 'Ainda não há progresso guardado no ficheiro de estado.'));
     const { visiveis, resto } = itensVisiveis(resumo.itens, maxItens);
     return h(Painel, { titulo: 'Por UC', contador: `${resumo.confirmadas}/${resumo.total}`, ativo: true },
-        h(BarraProgresso, { valor: resumo.confirmadas, total: resumo.total }),
+        h(BarraProgresso, { valor: resumo.confirmadas, total: resumo.total, incertas: resumo.incertas.length }),
         h(ListaEstados, { itens: visiveis }),
         resto ? h(Text, { color: TEMA.atenuado }, `… mais ${resto}`) : null);
 }
@@ -85,7 +85,7 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     const incertas = dados.resumo?.incertas ?? [];
     const corpo = linhas - 3 - (incertas.length ? 1 : 0) - linhasDaAjuda; // menos as duas linhas do cabeçalho (nome e linha fina), a barra de estado, o aviso e a ajuda
     const aviso = incertas.length
-        ? h(Text, { color: TEMA.aviso, wrap: 'truncate-end' }, `${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante`)
+        ? h(AvisoCurto, { texto: `${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante` })
         : null;
     let miolo;
     if (aspeto === 'duas-colunas') {
@@ -99,6 +99,6 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     } else {
         miolo = h(Principal, { dados, detalhes, caminhos, paleta, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
     }
-    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}`, teclas: [comTurmas && 't turmas', comEnsaio && 'e ensaio'].filter(Boolean).join(' · ') || undefined, ajuda },
+    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: 'Estado', hora: hora(dados.resumo?.atualizadoEm), teclas: [comTurmas && 't turmas', comEnsaio && 'e ensaio'].filter(Boolean).join(' · ') || undefined, ajuda },
         aviso, miolo);
 }
