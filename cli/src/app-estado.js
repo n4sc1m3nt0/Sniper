@@ -21,7 +21,7 @@ function bloqueioDoEnsaio(lerTurmas) {
 }
 
 /** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, emFluxo?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, emFluxo = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, emFluxo = false, semMovimento = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || 80, linhas: (stdout.rows || 24) - (emFluxo ? 1 : 0) }); // em fluxo fica uma linha abaixo do terminal: o Ink não limpa o terminal (D124)
@@ -89,7 +89,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },
             fluxo ? h(FluxoCredenciais, { credenciais, escrever: escreverCredenciais, aoTerminar }) : null);
     }
-    if (ensaio) return h(EcraEnsaio, { ...tamanho, modo, versao, bloqueio: ensaio.bloqueio, lancar: lancarEnsaio });
+    if (ensaio) return h(EcraEnsaio, { ...tamanho, modo, versao, bloqueio: ensaio.bloqueio, lancar: lancarEnsaio, semMovimento });
     if (turmas) return h(EcraTurmas, { ...tamanho, modo, versao, proposta: turmas, gravar: gravarTurmas });
     return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio) });
 }

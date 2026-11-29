@@ -7,6 +7,7 @@ import { TEMA } from './tema.js';
 import { Ecra } from './ecra.js';
 import { Painel, ListaEstados } from './componentes.js';
 import { resumoDoEnsaio, ucAEnsaiar, semHora } from './ensaio.js';
+import { ATrabalhar } from './movimento.js';
 
 const ESTADOS = { ok: 'feito', 'ja-inscrito': 'porFazer', falhou: 'falhou' };
 const MAXIMO_DE_LINHAS = 500;
@@ -43,7 +44,7 @@ function Fim({ fim, linhas, quantas }) {
 }
 
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void } }} props */
-export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lancar }) {
+export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lancar, semMovimento = false }) {
     const e = useRef({ fase: 'aviso', texto: '', registo: [], fim: null, ctrl: null, agendado: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const agendar = () => { // no máximo 10 redesenhos por segundo (docs/DESIGN-CLI.md, Movimento)
@@ -83,7 +84,7 @@ export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lan
     if (fase === 'a-correr') {
         const uc = ucAEnsaiar(registo);
         return h(Ecra, { ...base, contexto: 'Ensaio · a correr', teclas: 'Esc cancela e volta' },
-            h(Text, { color: TEMA.identidade, bold: true }, uc ? `A ensaiar: ${uc}` : 'A arrancar o ensaio…'),
+            h(ATrabalhar, { texto: uc ? `A ensaiar: ${uc}` : 'A arrancar o ensaio…', modo, ativo: !semMovimento }),
             h(Registo, { linhas: registo, quantas }));
     }
     return h(Ecra, { ...base, contexto: 'Ensaio · fim', teclas: 'Esc volta' }, h(Fim, { fim, linhas: registo, quantas }));
