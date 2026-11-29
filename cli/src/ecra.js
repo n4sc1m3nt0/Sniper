@@ -14,7 +14,7 @@ const TECLAS_FIXAS = '? ajuda · d detalhes · : comandos';
 export function Ecra({ colunas, linhas, modo, nome, versao, contexto, teclas, ajuda, children }) {
     const aspeto = modoDeTamanho(colunas, linhas);
     const barra = [teclas, TECLAS_FIXAS].filter(Boolean).join(' · ');
-    return h(Box, { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: TEMA.fundo },
+    return h(Box, { flexDirection: 'column', width: colunas, height: linhas },
         h(Box, { paddingX: 1, justifyContent: 'space-between' },
             h(Box, null,
                 h(Text, { bold: true, color: TEMA.identidade }, nome),
@@ -24,6 +24,6 @@ export function Ecra({ colunas, linhas, modo, nome, versao, contexto, teclas, aj
         h(Box, { flexDirection: 'column', flexGrow: 1, paddingX: 1 },
             children,
             ajuda && aspeto !== 'compacto' ? h(Painel, { titulo: 'Porquê isto?' }, h(Text, { color: TEMA.info }, ajuda)) : null),
-        h(Box, { paddingX: 1, backgroundColor: TEMA.barraEstado, width: colunas },
+        h(Box, { paddingX: 1, width: colunas },
             h(Text, { color: TEMA.atenuado }, barra)));
 }

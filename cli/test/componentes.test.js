@@ -8,11 +8,11 @@ import { EtiquetaModo, Painel, BarraProgresso, ListaEstados, etiquetaDoModo, asp
 const semCor = texto => texto.replace(/\u001B\[[0-9;]*m/g, '');
 const quadro = elemento => semCor(render(elemento).lastFrame());
 
-test('tema: as cores e os símbolos são os do DESIGN-CLI', () => {
-    assert.equal(TEMA.fundo, '#16181D');
-    assert.equal(TEMA.identidade, '#5DCAA5');
-    assert.equal(TEMA.aviso, '#EFAB27');
-    assert.equal(TEMA.erro, '#F09595');
+test('tema: as cores e os símbolos são os do DESIGN-CLI (R119: sem fundo próprio, sete papéis)', () => {
+    assert.equal(TEMA.fundo, undefined);
+    assert.equal(TEMA.identidade, '#B9B4F2');
+    assert.equal(TEMA.aviso, '#EBCB86');
+    assert.equal(TEMA.erro, '#EE9CA0');
     assert.deepEqual(
         [SIMBOLOS.feito, SIMBOLOS.falhou, SIMBOLOS.incerto, SIMBOLOS.porFazer],
         ['✔', '✖', '▲', '○']

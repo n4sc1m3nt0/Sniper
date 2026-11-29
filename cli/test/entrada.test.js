@@ -66,10 +66,14 @@ test('terminalInterativo: só com entrada e saída em terminal, sem CI e sem TER
 });
 
 test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma frase clara', () => {
-    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, compacto: false, arranque: false, erro: null });
+    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, tema: undefined, cores: undefined, compacto: false, arranque: false, erro: null });
     const ok = lerArgumentos(['--estado', 'a.json', '--registo', 'b.log', '--modo', 'gravacao']);
     assert.deepEqual([ok.estado, ok.registo, ok.modo, ok.erro], ['a.json', 'b.log', 'gravacao', null]);
     assert.match(lerArgumentos(['--modo', 'talvez']).erro, /--modo/);
+    const cor = lerArgumentos(['--tema', 'claro', '--cores', '256']);
+    assert.deepEqual([cor.tema, cor.cores, cor.erro], ['claro', '256', null]);
+    assert.match(lerArgumentos(['--tema', 'roxo']).erro, /--tema.*claro.*escuro/);
+    assert.match(lerArgumentos(['--cores', '8']).erro, /--cores.*24.*256.*16.*0/);
     assert.match(lerArgumentos(['--estado']).erro, /--estado/, 'falta o valor');
     assert.match(lerArgumentos(['--coisa', 'x']).erro, /desconhecido.*--coisa/, 'argumento desconhecido, mesmo com valor');
     assert.match(lerArgumentos(['--estado', 'a.json', '--coisa', 'x']).erro, /desconhecido.*--coisa/, 'também depois de um argumento válido');

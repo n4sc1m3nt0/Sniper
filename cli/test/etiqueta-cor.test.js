@@ -7,8 +7,8 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EtiquetaModo } = await import('../src/componentes.js');
 
-const AMARELO = '\u001B[48;2;239;171;39m';
-const VERMELHO = '\u001B[48;2;240;149;149m';
+const AMARELO = '\u001B[48;2;235;203;134m';
+const VERMELHO = '\u001B[48;2;238;156;160m';
 
 test('etiqueta do modo: simulação em fundo amarelo e gravação real em fundo vermelho', () => {
     const simulacao = render(h(EtiquetaModo, { modo: 'simulacao' })).lastFrame();

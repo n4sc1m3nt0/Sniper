@@ -60,7 +60,7 @@ for (const [colunas, linhas] of [[60, 20], [80, 24], [120, 30]]) {
     test(`arranque ${colunas}x${linhas}: credenciais em falta, quadro do mesmo tamanho`, () => {
         const quadro = render(h(EcraArranque, props(colunas, linhas, FALTAM))).lastFrame().split('\n');
         assert.equal(quadro.length, linhas);
-        quadro.forEach((linha, i) => assert.equal(semCor(linha).length, colunas, `a linha ${i + 1} é tão larga como o terminal`));
+        quadro.forEach((linha, i) => assert.ok(semCor(linha).length <= colunas, `a linha ${i + 1} não passa da largura do terminal`));
         const texto = semCor(quadro.join('\n'));
         assert.match(texto, /Credenciais/);
         assert.match(texto, /Utilizador.*em falta/);

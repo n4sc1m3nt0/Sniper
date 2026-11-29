@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=119 file=INFORESTUDANTE_BOT_PROJECT_STATUS-119.md app_sha256_12=ed027de4d7d6 changelog_sha256_12=d057dbee7e35 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=120 file=INFORESTUDANTE_BOT_PROJECT_STATUS-120.md app_sha256_12=6448b8efe1ac changelog_sha256_12=e9646bc8bce4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 120 — cores por profundidade e por terminal (v2.0.120)
+
+- **Pedido do dono:** `ok` às D120, D121, D124 e D125 (sugestões aceites); começa a revisão visual da CLI.
+- **Feito (D119, D122):** `cli/src/tema.js` escolhe a profundidade (24 bits, 256, 16 ou sem cor) e o tema (escuro ou claro) e tem um tom escolhido à mão para cada papel e profundidade, em vez de o chalk arredondar sozinho (que juntava papéis diferentes no mesmo tom); `principal.js` escolhe-as antes de carregar o Ink e alinha o `FORCE_COLOR`; `entrada.js` aceita `--tema claro|escuro` e `--cores 24|256|16|0` e recusa o resto com uma frase clara; o ecrã deixou de pintar o fundo e a etiqueta do modo lê o tema ao desenhar.
+- **Ordem de prioridade da profundidade:** `--cores`, `NO_COLOR`, `FORCE_COLOR`, `COLORTERM` ou Windows Terminal, `TERM`.
+- **Testes** (CLI 174 → 182; núcleo 493 sem mudança): `cli/test/tema.test.js` (8, vistos falhar primeiro) e as do aspeto antigo atualizadas (`etiqueta-cor`, `ecra`, `componentes`, `entrada`). Estrago de propósito: ignorar o `NO_COLOR` deixa o teste da profundidade vermelho. As asserções «a linha é tão larga como o terminal» passaram a «não passa da largura», porque sem fundo pintado o Ink corta o espaço à direita (o número de linhas continua a ser verificado). Verificado num pseudo-terminal (Linux): 24 bits com `COLORTERM=truecolor`, 256 sem ele, 24 com `--cores 24`, 16 com `TERM=xterm`, sem cor com `NO_COLOR`, paleta clara com `--tema claro`.
+- **Fora do âmbito (seguem nas rondas seguintes):** a etiqueta do modo ainda é um bloco de cor (R122), os símbolos e as animações (R122, R124), o scroll e o ecrã (R121).
+- **Não corri:** nada no Mac nem no JetBrains; as cores reais só se veem no G-10. Cinco ficheiros de código tocados (`tema.js`, `principal.js`, `entrada.js`, `ecra.js`, `componentes.js`), dois acima do limite de três, mas com edições pequenas fora do `tema.js`.
 
 ## Round 119 — a direção visual da CLI (v2.0.119)
 

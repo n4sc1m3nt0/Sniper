@@ -4,7 +4,7 @@ Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revi
 
 ## Direção visual revista (R119: D118, D119, D122, D123)
 
-**Estado:** aceite pelo dono na ronda 119, **ainda não implementada**. O código segue as secções abaixo até as rondas da D120 (R120 a R124, por confirmar). Onde houver diferença, esta secção é o alvo e as outras são o que o código faz hoje; cada ronda que implementa uma parte atualiza a secção correspondente.
+**Estado:** aceite pelo dono na ronda 119 e implementada por partes (ordem da D120, aceite na R120). **Feito na R120:** cores por profundidade e por terminal, `--tema`, `--cores`, `NO_COLOR` e sem fundo pintado. **Falta:** ecrã e scroll (R121), painéis com linhas, símbolos e etiqueta do modo (R122), onboarding (R123), animações (R124). Onde houver diferença, esta secção é o alvo e as outras são o que o código faz hoje; cada ronda que implementa uma parte atualiza a secção correspondente.
 
 **Porquê:** o dono viu a CLI no Mac e achou o aspeto fraco. Medido: o Terminal do macOS anuncia `COLORTERM=truecolor` e o terminal do JetBrains não (`COLORTERM` vazio, `TERMINAL_EMULATOR=JetBrains-JediTerm`); sem `COLORTERM` o Ink arredonda as cores para 256 (ou 16), sem controlo nosso, por isso os dois terminais mostram tons diferentes. A CLI entra no ecrã alternativo; o scroll com a CLI aberta no JetBrains não está explicado (hipótese: esse terminal não o isola, D124).
 
@@ -22,7 +22,19 @@ Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revi
 | Erro | falhas, gravação real | `#EE9CA0` | `#B0414B` |
 | Secundário | linhas, rótulos | `#8F8D95` | `#8A857C` |
 
-Estes são os valores de 24 bits. Para 256 e 16 cores escolhe-se à mão um tom por papel (a definir na R120); com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal claro usam-se os tons mais fundos, porque os pastéis perdem contraste em fundo branco: a deteção do tema só vale quando o terminal responde, senão escuro, e `--tema claro|escuro` força a escolha. Sem cor por UC (D125, por confirmar).
+Estes são os valores de 24 bits. Os de 256 e 16 cores são escolhidos à mão (R120), porque o arredondamento automático juntava papéis diferentes no mesmo tom:
+
+| Papel | Escuro, 256 | Escuro, 16 | Claro, 256 | Claro, 16 |
+| --- | --- | --- | --- | --- |
+| Identidade | 147 | `magentaBright` | 62 | `magenta` |
+| Destaque | 216 | `yellowBright` | 166 | `blue` |
+| Dados | 153 | `blueBright` | 25 | `cyan` |
+| Sucesso | 151 | `greenBright` | 65 | `green` |
+| Aviso | 222 | `yellow` | 94 | `yellow` |
+| Erro | 217 | `redBright` | 167 | `red` |
+| Secundário | 246 | `gray` | 102 | `gray` |
+
+Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal claro usam-se os tons mais fundos, porque os pastéis perdem contraste em fundo branco. Sem cor por UC (D125, aceite na R120).
 
 **Painéis com linhas.** Linha fina, cantos redondos (`╭─╮│╰╯`) e o título dentro da linha de cima, com o contador a destaque (por exemplo «Inscrições · 5/5»). A borda diz o estado: cinzenta por omissão, lilás no painel em foco, rosa no que pede ação ou é erro, amarela no aviso. Avisos curtos usam só uma barra à esquerda (`▎`). Cabeçalho: marca, nome e versão à esquerda; à direita o modo, o ponto `●` e a hora; por baixo uma linha `━━━━` lilás seguida de `─` cinzenta. No painel de estado, lado a lado: «Inscrições» (barra de progresso, uma linha por UC com o código da turma a azul) à esquerda; «Agora» (a rodar, próxima ronda, modo) e «Controlo» (T-60, T-10, T-2) à direita; «Registo» (hora a azul) em toda a largura; teclas no fim (tecla a destaque, rótulo apagado). Os limites de tamanho atuais mantêm-se (a revisão é na R122).
 
@@ -32,9 +44,9 @@ Estes são os valores de 24 bits. Para 256 e 16 cores escolhe-se à mão um tom 
 
 **Movimento.** Só numa linha (o arco e o brilho); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, 1 por segundo no dia D, e nenhum movimento fora de um terminal interativo ou com `--no-motion`.
 
-**Terminais.** Híbrido (D122): o onboarding corre em fluxo, no terminal normal; o painel de estado ocupa o ecrã. No JetBrains o painel pode correr também em fluxo (D124, por confirmar).
+**Terminais.** Híbrido (D122): o onboarding corre em fluxo, no terminal normal; o painel de estado ocupa o ecrã. No JetBrains (`TERMINAL_EMULATOR=JetBrains-JediTerm`) o painel corre também em fluxo (D124, aceite na R120; R121).
 
-**Onboarding (R123, D121 por confirmar).** Boas-vindas e quatro passos, «Conta · Turmas · Ensaio · Pronto», com «Passo n de 4» e uma caixa por passo; só no primeiro arranque (sem `.env` completo ou sem proposta) e salta-se com uma tecla. Junta num só fio o que já existe (credenciais, escolha de turmas, ensaio); não acrescenta ações novas no site real.
+**Onboarding (R123, D121 aceite na R120).** Boas-vindas e quatro passos, «Conta · Turmas · Ensaio · Pronto», com «Passo n de 4» e uma caixa por passo; só no primeiro arranque (sem `.env` completo ou sem proposta) e salta-se com uma tecla. Junta num só fio o que já existe (credenciais, escolha de turmas, ensaio); não acrescenta ações novas no site real.
 
 **Como se verifica.** Testes de componentes como abaixo, mais: a paleta por profundidade de cor (24 bits, 256, 16 e `NO_COLOR`), o fundo do terminal intacto, e o painel por tamanho. As cores, os símbolos e a fonte (que é do terminal, não nossa) só se confirmam no G-10, no Mac (Terminal e JetBrains), num Windows e num Linux.
 
@@ -55,44 +67,31 @@ Estes são os valores de 24 bits. Para 256 e 16 cores escolhe-se à mão um tom 
 
 ## Modo (D90)
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R120.
+> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R122.
 
 Em todos os ecrãs, no cabeçalho: **SIMULAÇÃO** em fundo amarelo, ou **GRAVAÇÃO REAL** em fundo vermelho. O vermelho só existe aqui e nos erros. O texto da etiqueta é sempre o fundo do tema (escuro sobre amarelo ou vermelho).
 
 ## Terminal (D96)
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R120.
+Pressupõe-se um terminal com UTF-8 (Windows Terminal, iTerm2, o Terminal do macOS, o do JetBrains, GNOME Terminal, Kitty, WezTerm, VS Code). As cores adaptam-se à profundidade do terminal: 24 bits, 256 ou 16 cores, ou nenhuma (R120, D119; ver «Cores»). Não há alternativa em ASCII: o que não tiver UTF-8 não é suportado, e o G-10 mostra-o se acontecer.
 
-Pressupõe-se um terminal atual, com 24 bits de cor e UTF-8 (Windows Terminal, iTerm2, o Terminal do macOS atual, GNOME Terminal, Kitty, WezTerm, VS Code). Não há recuo para 256 ou 16 cores nem alternativa em ASCII: o que não for assim não é suportado, e o G-10 mostra-o se acontecer.
-
-- **Ecrã alternativo** (`alternateScreen` do Ink): a CLI ocupa o terminal inteiro e pinta o fundo todo; ao sair, o terminal volta ao que era. Lá dentro não há histórico de rolagem, por isso o registo ao vivo vive no ficheiro de registo e, ao sair, a CLI escreve no ecrã normal um resumo (estado por UC, hora e caminho do registo).
+- **Ecrã alternativo** (`alternateScreen` do Ink): a CLI ocupa o terminal inteiro, sem pintar fundo (usa o do terminal, R120); ao sair, o terminal volta ao que era. Lá dentro não há histórico de rolagem, por isso o registo ao vivo vive no ficheiro de registo e, ao sair, a CLI escreve no ecrã normal um resumo (estado por UC, hora e caminho do registo).
 - **Limpeza segura:** ao sair, seja por Ctrl+C, SIGTERM ou erro, o terminal fica restaurado (cursor, modos e ecrã normal), com os sinais da S3.
 - **Sem terminal interativo** (launchd, redirecionamento, CI): a interface não arranca; há texto simples e o registo, como hoje (princípio 7). Não é compatibilidade com terminais antigos, é o caminho do dia D.
 
-## Cores (D91, D94, D96)
+## Cores (D91, D94, D96; revisto na R120: D119, D122)
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R120.
+Sem fundo pintado e sem cor de texto própria: usa as do terminal. Sete papéis de cor (tabela em «Direção visual revista») em dois temas, escuro e claro, com um tom escolhido para cada profundidade.
 
-Cores fixas em 24 bits sobre um fundo próprio, pintado em todo o ecrã, para o aspeto ser igual em qualquer máquina e não depender do tema do terminal de quem usa. Um só tema (o claro saiu do âmbito: com fundo próprio não há problema de legibilidade; volta se o dono o pedir).
-
-| Papel | Cor |
-| --- | --- |
-| Fundo | `#16181D` |
-| Barra de estado | `#22262E` |
-| Identidade (nome, perguntas, seleção, bordas ativas) | `#5DCAA5` |
-| Texto | `#D7DAE0` |
-| Texto atenuado | `#8B929C` |
-| Borda | `#3A3F4B` |
-| Sucesso | `#97C459` |
-| Aviso e incerto | `#EFAB27` |
-| Erro e gravação real | `#F09595` |
-| Informação (ajuda, gráficos) | `#85B7EB` |
-
-Verde, amarelo e vermelho só significam estado; a identidade é sempre a cor do passo atual.
+- **Profundidade** (a primeira regra que se aplica): `--cores 24|256|16|0`; `NO_COLOR` (sem cor); `FORCE_COLOR` (0, 1, 2, 3); `COLORTERM=truecolor` ou `24bit`, ou Windows Terminal (`WT_SESSION`): 24 bits; `TERM=dumb`: sem cor; `TERM` com `256color`: 256 cores; o resto: 16 cores. O ponto de arranque (`principal.js`) escolhe-a antes de carregar o Ink e alinha o `FORCE_COLOR` com ela, porque o chalk do Ink só o lê ao carregar.
+- **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro.
+- **Sem cor** (`NO_COLOR` ou `--cores 0`): o estado vê-se só pelos símbolos e pelo texto.
+- Verde, amarelo e rosa só significam estado; a identidade é a cor do foco e dos títulos.
+- Nomes antigos que o código ainda usa: `atenuado` e `borda` são o secundário, `info` são os dados; `fundo`, `barraEstado` e `texto` não têm cor (a do terminal). A etiqueta do modo ainda é um bloco de cor (muda na R122) e leva `tintaSobreCor` no texto.
 
 ## Símbolos (D92, D96)
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R120.
+> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R122.
 
 Só Unicode: feito `✔`, falhou `✖`, incerto `▲`, por fazer `○`, escolhido `◉`, cursor `❯`, a trabalhar `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, barra `█` e `░`, gráfico de linha `▁▂▃▄▅▆▇█`.
 
@@ -112,7 +111,7 @@ Barra de progresso (com número ao lado), lista de estados, lista de escolha, ca
 
 ## Para quem sabe (D95)
 
-Modo guiado por omissão: explicações curtas por passo e o painel «Porquê isto?». Em qualquer ecrã: `?` ajuda, `d` painel de detalhes técnicos (pedidos, códigos, registo), `:` paleta de comandos com pesquisa (corre qualquer ação sem passar pelos menus) e `--compact` para tirar a ajuda. Cada ação tem o seu comando sem interface (`npm run …`, `--json` onde fizer sentido). Nada existe só na CLI.
+Modo guiado por omissão: explicações curtas por passo e o painel «Porquê isto?». Em qualquer ecrã: `?` ajuda, `d` painel de detalhes técnicos (pedidos, códigos, registo), `:` paleta de comandos com pesquisa (corre qualquer ação sem passar pelos menus) `--compact` para tirar a ajuda, `--tema claro|escuro` e `--cores 24|256|16|0` para as cores. Cada ação tem o seu comando sem interface (`npm run …`, `--json` onde fizer sentido). Nada existe só na CLI.
 
 ## Texto
 
@@ -120,10 +119,10 @@ Português de Portugal, frases curtas, verbos de ação. Um erro diz o que acont
 
 ## Movimento
 
-> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R120.
+> Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto até à R124.
 
 Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, e 1 por segundo no dia D. Sem movimento fora de um terminal interativo ou com `--no-motion`.
 
 ## Como se verifica
 
-Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadro (sem cor) por tamanho de terminal (60×20, 80×24, 120×30), o fundo a ocupar o terminal inteiro, e o arranque e a saída do ecrã alternativo (o terminal fica restaurado também com Ctrl+C e com um erro). O aspeto real, as cores e o teclado verificam-se no G-10, com capturas de ecrã do dono num Mac e num Windows.
+Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadro (sem cor) por tamanho de terminal (60×20, 80×24, 120×30), o ecrã a ocupar o terminal sem pintar fundo, e o arranque e a saída do ecrã alternativo (o terminal fica restaurado também com Ctrl+C e com um erro). O aspeto real, as cores e o teclado verificam-se no G-10, com capturas de ecrã do dono num Mac e num Windows.

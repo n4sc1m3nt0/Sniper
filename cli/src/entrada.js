@@ -31,16 +31,18 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, compacto: false, arranque: false, erro: null };
-    const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo' };
+    const r = { estado: undefined, registo: undefined, modo: undefined, tema: undefined, cores: undefined, compacto: false, arranque: false, erro: null };
+    const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--tema': 'tema', '--cores': 'cores' };
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
         if (nome === '--compact') { r.compacto = true; continue; } // opção sem valor (D95)
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --compact ou --arranque.` };
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --tema, --cores, --compact ou --arranque.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
+        if (nome === '--tema' && !['claro', 'escuro'].includes(valor)) return { ...r, erro: `--tema aceita claro ou escuro, não «${valor.slice(0, 20)}».` };
+        if (nome === '--cores' && !['24', '256', '16', '0'].includes(valor)) return { ...r, erro: `--cores aceita 24, 256, 16 ou 0, não «${valor.slice(0, 20)}».` };
         r[chaves[nome]] = valor;
         i++;
     }

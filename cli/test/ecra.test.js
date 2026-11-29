@@ -2,28 +2,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// O fundo pintado só existe com cor: força-se antes de carregar o Ink (cada ficheiro corre num processo próprio).
+// Com cor forçada vê-se que nenhum fundo é pintado: força-se antes de carregar o Ink (cada ficheiro corre num processo próprio).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { Text } = await import('ink');
 const { Ecra } = await import('../src/ecra.js');
 
 const semCor = texto => texto.replace(/\u001B\[[0-9;]*m/g, '');
-const FUNDO = '\u001B[48;2;22;24;29m';
-const BARRA = '\u001B[48;2;34;38;46m';
 const TAMANHOS = [[60, 20], [80, 24], [120, 30]];
 
 for (const [colunas, linhas] of TAMANHOS) {
-    test(`ecrã ${colunas}x${linhas}: o fundo ocupa o terminal inteiro, com modo, contexto e barra de estado`, () => {
+    test(`ecrã ${colunas}x${linhas}: ocupa o terminal inteiro sem pintar fundo, com modo, contexto e barra de estado`, () => {
         const { lastFrame } = render(h(Ecra, {
             colunas, linhas, modo: 'simulacao', nome: 'Inscrições', versao: '2.0.102', contexto: 'Estado'
         }, h(Text, null, 'corpo do ecrã')));
         const crua = lastFrame().split('\n');
         assert.equal(crua.length, linhas, 'tantas linhas como o terminal');
         crua.forEach((linha, i) => {
-            assert.equal(semCor(linha).length, colunas, `a linha ${i + 1} é tão larga como o terminal`);
-            const ultima = i === linhas - 1;
-            assert.ok(linha.startsWith(ultima ? BARRA : FUNDO), `a linha ${i + 1} começa pintada com ${ultima ? 'a barra de estado' : 'o fundo'}`);
+            assert.ok(semCor(linha).length <= colunas, `a linha ${i + 1} não passa da largura do terminal`);
+            assert.ok(!linha.startsWith('\u001B[48;'), `a linha ${i + 1} não começa pintada: usa o fundo do terminal`);
+            if (i > 0) assert.ok(!/\u001B\[48;/.test(linha), `a linha ${i + 1} não pinta fundo (só a etiqueta do modo, no cabeçalho, tem cor de fundo)`);
         });
         const texto = semCor(lastFrame());
         assert.match(texto, /Inscrições/);
