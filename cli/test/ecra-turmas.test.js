@@ -86,7 +86,7 @@ test('ecrã: mostra a UC, o tipo, a oferta e o progresso do primeiro grupo', () 
         assert.match(q, /Análise Matemática I/);
         assert.match(q, /1\/3/);
         for (const t of ['TP1', 'TP2', 'TP3']) assert.match(q, new RegExp(t));
-        assert.match(q, /SIMULAÇÃO/);
+        assert.match(q, /simulação ●/);
     } finally { a.unmount(); }
 });
 

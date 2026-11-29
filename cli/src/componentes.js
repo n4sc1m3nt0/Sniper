@@ -5,8 +5,8 @@ import { Box, Text } from 'ink';
 import { TEMA, SIMBOLOS } from './tema.js';
 
 const modos = () => ({
-    simulacao: { texto: ' SIMULAÇÃO ', fundo: TEMA.aviso },
-    gravacao: { texto: ' GRAVAÇÃO REAL ', fundo: TEMA.erro }
+    simulacao: { texto: 'SIMULAÇÃO', rotulo: 'simulação', cor: TEMA.aviso },
+    gravacao: { texto: 'GRAVAÇÃO REAL', rotulo: 'gravação real', cor: TEMA.erro }
 });
 
 export function etiquetaDoModo(modo) {
@@ -18,7 +18,9 @@ export function etiquetaDoModo(modo) {
 /** O modo aparece em todos os ecrãs (D90); um modo desconhecido nunca se desenha. */
 export function EtiquetaModo({ modo }) {
     const etiqueta = etiquetaDoModo(modo);
-    return h(Text, { bold: true, color: TEMA.tintaSobreCor, backgroundColor: etiqueta.fundo }, etiqueta.texto);
+    return h(Text, null,
+        h(Text, { bold: true, color: TEMA.texto }, etiqueta.rotulo), ' ',
+        h(Text, { color: etiqueta.cor }, SIMBOLOS.ponto));
 }
 
 export function Painel({ titulo, ativo = false, largura, children }) {

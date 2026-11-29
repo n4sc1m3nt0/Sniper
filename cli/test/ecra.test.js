@@ -21,21 +21,22 @@ for (const [colunas, linhas] of TAMANHOS) {
         crua.forEach((linha, i) => {
             assert.ok(semCor(linha).length <= colunas, `a linha ${i + 1} não passa da largura do terminal`);
             assert.ok(!linha.startsWith('\u001B[48;'), `a linha ${i + 1} não começa pintada: usa o fundo do terminal`);
-            if (i > 0) assert.ok(!/\u001B\[48;/.test(linha), `a linha ${i + 1} não pinta fundo (só a etiqueta do modo, no cabeçalho, tem cor de fundo)`);
+            assert.ok(!/\u001B\[48;/.test(linha), `a linha ${i + 1} não pinta fundo (o modo é um ponto de cor, não um bloco)`);
         });
         const texto = semCor(lastFrame());
         assert.match(texto, /Inscrições/);
         assert.match(texto, /2\.0\.102/);
-        assert.match(texto, /SIMULAÇÃO/);
+        assert.match(texto, /simulação ●/);
         assert.match(texto, /Estado/);
         assert.match(texto, /corpo do ecrã/);
+        assert.match(semCor(crua[1]), new RegExp(`^ ━{4}─{${colunas - 6}} ?$`), 'por baixo do cabeçalho: ━━━━ e depois ─ até ao fim');
         assert.match(crua[linhas - 1], /\? ajuda · d detalhes · : comandos/);
     });
 }
 
 test('ecrã: a gravação real aparece sempre no cabeçalho', () => {
     const { lastFrame } = render(h(Ecra, { colunas: 80, linhas: 24, modo: 'gravacao', nome: 'Inscrições', versao: '2.0.102', contexto: 'Dia D' }, h(Text, null, 'x')));
-    assert.match(semCor(lastFrame()), /GRAVAÇÃO REAL/);
+    assert.match(semCor(lastFrame()), /gravação real ●/);
 });
 
 test('ecrã: sem modo não desenha nada (o modo é obrigatório em todos os ecrãs)', () => {

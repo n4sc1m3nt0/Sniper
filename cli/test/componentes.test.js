@@ -30,18 +30,18 @@ test('tamanho: duas colunas a partir de 100, uma entre 70 e 99, compacto abaixo 
 });
 
 test('etiqueta do modo: simulação e gravação real, nunca outra coisa', () => {
-    assert.match(quadro(h(EtiquetaModo, { modo: 'simulacao' })), /SIMULAÇÃO/);
-    assert.match(quadro(h(EtiquetaModo, { modo: 'gravacao' })), /GRAVAÇÃO REAL/);
+    assert.match(quadro(h(EtiquetaModo, { modo: 'simulacao' })), /simulação ●/);
+    assert.match(quadro(h(EtiquetaModo, { modo: 'gravacao' })), /gravação real ●/);
     assert.throws(() => etiquetaDoModo('talvez'), /modo/i);
     assert.throws(() => etiquetaDoModo(undefined), /modo/i);
-    assert.doesNotMatch(quadro(h(EtiquetaModo, { modo: 'talvez' })), /SIMULAÇÃO|GRAVAÇÃO/, 'um modo desconhecido nunca se desenha');
+    assert.doesNotMatch(quadro(h(EtiquetaModo, { modo: 'talvez' })), /simulação|gravação/i, 'um modo desconhecido nunca se desenha');
 });
 
 test('barra de progresso: cheia e vazia proporcionais, com o número ao lado', () => {
-    assert.equal(quadro(h(BarraProgresso, { valor: 3, total: 5, largura: 10 })).trim(), '██████░░░░ 3/5');
-    assert.equal(quadro(h(BarraProgresso, { valor: 0, total: 5, largura: 10 })).trim(), '░░░░░░░░░░ 0/5');
-    assert.equal(quadro(h(BarraProgresso, { valor: 9, total: 5, largura: 10 })).trim(), '██████████ 5/5');
-    assert.equal(quadro(h(BarraProgresso, { valor: 0, total: 0, largura: 10 })).trim(), '░░░░░░░░░░ 0/0');
+    assert.equal(quadro(h(BarraProgresso, { valor: 3, total: 5, largura: 10 })).trim(), '━━━━━━╌╌╌╌ 3/5');
+    assert.equal(quadro(h(BarraProgresso, { valor: 0, total: 5, largura: 10 })).trim(), '╌╌╌╌╌╌╌╌╌╌ 0/5');
+    assert.equal(quadro(h(BarraProgresso, { valor: 9, total: 5, largura: 10 })).trim(), '━━━━━━━━━━ 5/5');
+    assert.equal(quadro(h(BarraProgresso, { valor: 0, total: 0, largura: 10 })).trim(), '╌╌╌╌╌╌╌╌╌╌ 0/0');
 });
 
 test('lista de estados: símbolo por estado e o incerto manda confirmar à mão', () => {
@@ -66,5 +66,5 @@ test('painel: borda arredondada e título', () => {
     assert.match(texto, /╭/);
     assert.match(texto, /╯/);
     assert.match(texto, /Inscrições/);
-    assert.match(texto, /█████░░░░░ 1\/2/);
+    assert.match(texto, /━━━━━╌╌╌╌╌ 1\/2/);
 });

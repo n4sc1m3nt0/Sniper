@@ -7,7 +7,7 @@ import { Ecra } from './ecra.js';
 import { Painel, BarraProgresso, ListaEstados } from './componentes.js';
 import { PainelPaleta } from './paleta.js';
 
-const LINHAS_DE_REGISTO_EMPILHADO = 5;
+const LINHAS_DE_REGISTO_EMPILHADO = 4; // eram 5: a linha fina do cabeçalho (R122) tirou uma linha ao ecrã e a lista de UCs fica com a sua capacidade
 const EXCESSO_DO_PAINEL = 3; // borda de cima e de baixo e o título
 const MARGEM_DA_AJUDA = 8; // o que o painel de ajuda e o ecrã comem à largura (bordas e margens)
 
@@ -83,7 +83,7 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     const ajuda = ajudaVisivel && aspeto !== 'compacto' ? textoDaAjuda(modo) : null; // no compacto não há painel de ajuda
     const linhasDaAjuda = ajuda ? Math.ceil(ajuda.length / Math.max(1, colunas - MARGEM_DA_AJUDA)) + EXCESSO_DO_PAINEL : 0;
     const incertas = dados.resumo?.incertas ?? [];
-    const corpo = linhas - 2 - (incertas.length ? 1 : 0) - linhasDaAjuda; // menos cabeçalho, barra de estado, o aviso e a ajuda
+    const corpo = linhas - 3 - (incertas.length ? 1 : 0) - linhasDaAjuda; // menos as duas linhas do cabeçalho (nome e linha fina), a barra de estado, o aviso e a ajuda
     const aviso = incertas.length
         ? h(Text, { color: TEMA.aviso, wrap: 'truncate-end' }, `${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante`)
         : null;

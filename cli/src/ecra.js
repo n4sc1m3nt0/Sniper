@@ -1,5 +1,5 @@
 // Esqueleto de cada ecrã (docs/DESIGN-CLI.md): cabeçalho com o modo, corpo,
-// painel de ajuda e barra de estado, tudo sobre o fundo próprio a ocupar o terminal.
+// linha fina, painel de ajuda e barra de estado, a ocupar o terminal sem pintar fundo.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TEMA, modoDeTamanho } from './tema.js';
@@ -21,6 +21,9 @@ export function Ecra({ colunas, linhas, modo, nome, versao, contexto, teclas, aj
                 h(Text, { color: TEMA.atenuado }, ` ${versao}  `),
                 h(EtiquetaModo, { modo })),
             h(Text, { color: TEMA.texto }, contexto)),
+        h(Box, { paddingX: 1 },
+            h(Text, { color: TEMA.identidade }, '━'.repeat(4)),
+            h(Text, { color: TEMA.borda }, '─'.repeat(Math.max(0, colunas - 2 - 4)))),
         h(Box, { flexDirection: 'column', flexGrow: 1, paddingX: 1 },
             children,
             ajuda && aspeto !== 'compacto' ? h(Painel, { titulo: 'Porquê isto?' }, h(Text, { color: TEMA.info }, ajuda)) : null),

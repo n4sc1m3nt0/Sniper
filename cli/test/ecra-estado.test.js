@@ -33,7 +33,7 @@ for (const [colunas, linhas] of TAMANHOS) {
         quadro.forEach((linha, i) => assert.ok(semCor(linha).length <= colunas, `a linha ${i + 1} não passa da largura do terminal`));
         const texto = semCor(quadro.join('\n'));
         for (const nome of ['Álgebra', 'Cálculo', 'Física', 'Estatística']) assert.match(texto, new RegExp(nome));
-        assert.match(texto, /SIMULAÇÃO/);
+        assert.match(texto, /simulação ●/);
         assert.match(texto, /1\/4/, 'a simulação não conta: só a Álgebra está confirmada');
         assert.match(texto, /▲/);
         assert.match(texto, /1 incerta\(s\): Cálculo · confirmar à mão/, 'o aviso próprio no topo');
@@ -50,7 +50,7 @@ test('ecrã de estado: o registo ao vivo aparece fora do modo compacto e não ap
 
 test('ecrã de estado: a gravação real aparece no cabeçalho', () => {
     const texto = semCor(render(h(EcraEstado, props(80, 24, dadosDe(), { modo: 'gravacao' }))).lastFrame());
-    assert.match(texto, /GRAVAÇÃO REAL/);
+    assert.match(texto, /gravação real ●/);
 });
 
 test('ecrã de estado: sem incertas não há aviso', () => {

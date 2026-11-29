@@ -7,12 +7,13 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EtiquetaModo } = await import('../src/componentes.js');
 
-const AMARELO = '\u001B[48;2;235;203;134m';
-const VERMELHO = '\u001B[48;2;238;156;160m';
+const PONTO_AMARELO = '\u001B[38;2;235;203;134m●';
+const PONTO_ROSA = '\u001B[38;2;238;156;160m●';
 
-test('etiqueta do modo: simulação em fundo amarelo e gravação real em fundo vermelho', () => {
+test('etiqueta do modo: ponto amarelo na simulação e ponto rosa na gravação real, sem bloco de fundo', () => {
     const simulacao = render(h(EtiquetaModo, { modo: 'simulacao' })).lastFrame();
     const gravacao = render(h(EtiquetaModo, { modo: 'gravacao' })).lastFrame();
-    assert.ok(simulacao.includes(AMARELO) && !simulacao.includes(VERMELHO), 'simulação: só amarelo');
-    assert.ok(gravacao.includes(VERMELHO) && !gravacao.includes(AMARELO), 'gravação real: só vermelho');
+    assert.ok(simulacao.includes(PONTO_AMARELO) && !simulacao.includes(PONTO_ROSA), 'simulação: só o ponto amarelo');
+    assert.ok(gravacao.includes(PONTO_ROSA) && !gravacao.includes(PONTO_AMARELO), 'gravação real: só o ponto rosa');
+    assert.ok(!simulacao.includes('\u001B[48;') && !gravacao.includes('\u001B[48;'), 'nenhum fundo pintado');
 });
