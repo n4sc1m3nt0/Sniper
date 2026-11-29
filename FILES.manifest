@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	1cf38244	20673
+CHANGELOG.md	ed703dcd	21661
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	2209fa08	42167
-INFORESTUDANTE_BOT_PROJECT_STATUS-118.md	a7d5d28b	93431
+FILES.baseline.json	560c5216	42487
+INFORESTUDANTE_BOT_PROJECT_STATUS-119.md	ae62f356	96116
 README.md	9b1a4e00	25316
-ROADMAP.md	27c9b730	50387
+ROADMAP.md	c00ca983	52497
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	eadf76d5	19731
 cli/package.json	b9dc9b65	474
@@ -56,7 +56,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
-docs/DESIGN-CLI.md	7253eafe	6352
+docs/DESIGN-CLI.md	daac966d	11989
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	b7a575d3	2938
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
@@ -89,6 +89,7 @@ docs/archive/status/status-archive-done-105-105.md	a2096e85	409
 docs/archive/status/status-archive-done-106-106.md	59d35b34	422
 docs/archive/status/status-archive-done-107-107.md	e601a3ff	492
 docs/archive/status/status-archive-done-108-108.md	10e703f3	423
+docs/archive/status/status-archive-done-109-109.md	92806074	396
 docs/archive/status/status-archive-done-11-11.md	2f3a2c8b	442
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
@@ -277,4 +278,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	4e69db1d	463
+version.mjs	3e4108a9	463

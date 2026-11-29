@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=118 file=INFORESTUDANTE_BOT_PROJECT_STATUS-118.md app_sha256_12=21c0f886c3e9 changelog_sha256_12=419bce0bdc6b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=119 file=INFORESTUDANTE_BOT_PROJECT_STATUS-119.md app_sha256_12=ed027de4d7d6 changelog_sha256_12=d057dbee7e35 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 119 — a direção visual da CLI (v2.0.119)
+
+- **Pedido do dono:** a CLI «está horrível de aspeto»: cores diferentes entre o Terminal e o JetBrains, pouco polida, scroll com a CLI aberta no JetBrains; pediu boas-vindas com onboarding, animações e um tema para a app toda. Debate com mockups no chat; o dono escolheu uma direção sóbria, pastel e amigável, com mais cor e painéis com linhas.
+- **Medido:** Terminal do macOS com `COLORTERM=truecolor`; JetBrains com `COLORTERM` vazio e `TERMINAL_EMULATOR=JetBrains-JediTerm`. Num pseudo-terminal Linux a CLI emite 24 bits, 256 ou 16 cores conforme `COLORTERM` e `TERM`, e entra no ecrã alternativo.
+- **Feito:** só documentação (`docs/DESIGN-CLI.md`, ROADMAP, CHANGELOG, ficheiro de estado e `version.mjs`). Decisões aceites: D118, D119, D122, D123. Por confirmar: D120, D121, D124, D125. Nenhum código mudou.
+- **Não corri:** nada no Mac além do que o dono mostrou; o scroll no JetBrains não está explicado.
 
 ## Round 118 — acentos no título do push (v2.0.118)
 
