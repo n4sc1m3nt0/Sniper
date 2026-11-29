@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T10:08:21.391Z",
- "seal": "b5048b2fff0ed3d4a086ba4aca4c09c0f40bc0de5ae05053f5a5e075a0442b50",
+ "created": "2026-11-29T10:14:07.317Z",
+ "seal": "13b6530dc5f37ca9c622c81078837ec958bfc1464ca23376b0a43fb71e78c243",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 37975,
-   "sha256": "d6f294bc5b70f18db6864f571879d157e6bbe4ee10b91af8cb226784efe02fbb"
+   "size": 39195,
+   "sha256": "552c6cc96b0e6f80a660a595ce8c86c7f806252414358a218eff787454641edf"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 12292,
-   "sha256": "bc8f9eaa02a85c1f11b7f716a2d0931535ea16825f011f169e2a92e87226c4a9"
+   "size": 12354,
+   "sha256": "622c169952971d0ede3d12d8b8f7c4e213e690cbfe4cdace8625b9c9a783a717"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-114.md",
-   "size": 90572,
-   "sha256": "cbf1e818dae561353134a0c70e8ebf92de7e2c686bcdcf6660f651591c15a80b"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-115.md",
+   "size": 91700,
+   "sha256": "a8971dc4bf644068f61e585b0517fc4dba20fdefdef0710e7079d3b1f6909788"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 48443,
-   "sha256": "382f6219e653874cee210a9138d4938f2ff1d024b87a2d95cd83f934b36d6c1b"
+   "size": 49205,
+   "sha256": "aa97a654e49c5ea8d77cc5063e677786094eb74e7a7fa43e2e62449d41f4fcf8"
   },
   {
    "path": "chicla.policy.json",
@@ -432,6 +432,11 @@
    "path": "docs/archive/status/status-archive-done-13-18.md",
    "size": 511,
    "sha256": "3415b054f00f5041242e56abe2d0e5d4606fe97635e9dee222c1d5509689048e"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-14-14.md",
+   "size": 416,
+   "sha256": "2e906783f939541d390cd9693a57dde24c066fd41d1539e87f5534e8a9d0bb9f"
   },
   {
    "path": "docs/archive/status/status-archive-done-15-15.md",
@@ -1351,7 +1356,7 @@
   {
    "path": "version.mjs",
    "size": 461,
-   "sha256": "fcae7977dda726e3277282f4be3e85d1516bf0c047dda6b7b5674c21ab3a4f03"
+   "sha256": "4e465cbeffa7fb109c20b0ff5cef36f47d2dc933f0a10239f64e9e6370f6bd7a"
   }
  ]
 }

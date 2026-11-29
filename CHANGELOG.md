@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=114 file=INFORESTUDANTE_BOT_PROJECT_STATUS-114.md app_sha256_12=b7387e262472 changelog_sha256_12=a1cd4a97902d (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=115 file=INFORESTUDANTE_BOT_PROJECT_STATUS-115.md app_sha256_12=154a90f8daeb changelog_sha256_12=eaffed3ae414 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 115 — a D115 não se executou: o ensaio não é uma simulação (v2.0.115)
+
+- **Pedido do dono:** `ok` à D115 (o ecrã do ensaio, só em simulação).
+- **Feito:** só documentação. Antes de construir li `src/testarFluxoSemelhante.js` (`npm run ensaio`) e a premissa da D115 estava errada: o ensaio não lê o `DRY_RUN`, entra no **site real** com a conta do dono, lê o `config.json`, marca e restaura checkboxes de «Ver Horário» (nunca clica em «Gravar»), escreve `auth.json`, `teste-fluxo-*.log` e capturas de ecrã, e não tem saída estruturada (só linhas de registo e, no fim, as de «Resumo do ensaio»). A guarda «recusa em GRAVAÇÃO REAL» não faria sentido, e seria a primeira vez que a CLI arranca um processo do bot com a conta real. Em vez de reinterpretar o `ok`, a ronda registou a D115 no ROADMAP como «aceite, não executada» e pôs a decisão refeita (D116) no ficheiro de estado.
+- **Nenhum código mudou** (só `version.mjs`, ROADMAP, CHANGELOG e o ficheiro de estado); os testes não foram corridos de novo além do `npm run check`.
+- **Não corri:** o ensaio (precisa de browser, de sessão e da conta real), nada num terminal real (G-10), macOS, Windows nem o site real.
 
 ## Round 114 — a gravação da escolha das turmas (v2.0.114)
 
