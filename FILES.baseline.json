@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T21:12:29.066Z",
- "seal": "4028ebd374699e90b8f0b69de51c84c7287bf2c10f5ab1109ac4f67c0c2275df",
+ "created": "2026-11-29T21:21:04.253Z",
+ "seal": "40d6cc3ffe231a3b2bad8c124fe2646a5efadb38245d80d5bcb8c425e9a5e499",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 38908,
-   "sha256": "effb304a31ae031a89e8e7fc2ebcde77729af9b08fe91f330d843833db2b3bb3"
+   "size": 40123,
+   "sha256": "93b8186ef08bc852e9acb5a3e89f5112918bfb37b06b89d9eaa3f5a1e957ad87"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 13969,
-   "sha256": "0fe2bc07c0cc2c313e217e0d095dae145ce77b0570413478cc11f65e49bfecde"
+   "size": 14086,
+   "sha256": "f3c29687ec152f3064acf5d068ed5ad164d533309f3f82805bbf91868bcf37e2"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-128.md",
-   "size": 102356,
-   "sha256": "b912071408d00057618aff29b0328c31849cabef2829a46f6896576ec78af05f"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-129.md",
+   "size": 102581,
+   "sha256": "79a14ab8eaca1c1ed0515452c557ccddc57bffdd224133aef467e067a5cc5074"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 55292,
-   "sha256": "7564dbfe35b94ae7a7bc13e0295fa6fbd8065de165c67651d9aa2060fbb22d7e"
+   "size": 55319,
+   "sha256": "3c578e3ea885c9ccfb34261da1d4d8dbaebd1ab94dd5b0b56bd27a4d417947ca"
   },
   {
    "path": "chicla.policy.json",
@@ -185,8 +185,8 @@
   },
   {
    "path": "cli/src/tema.js",
-   "size": 5457,
-   "sha256": "f190e6aefb05e5943b2837479d79e1c9d2fe552e5f4f3d2c948c3fa1c10781e3"
+   "size": 5369,
+   "sha256": "979d59b5a335f0fbe6ede1b1f6551bbb5354a85e81ee87386d4f667e2598dfc0"
   },
   {
    "path": "cli/test/arranque.test.js",
@@ -319,6 +319,11 @@
    "sha256": "7094e2460752ee25cafd1de65097094e27a54d683fce92950c5045bf38bdc694"
   },
   {
+   "path": "cli/test/sem-spinner-de-pontos.test.js",
+   "size": 1423,
+   "sha256": "0242c99252cc0c2364774703e50c8b9d9f19c1024c53d5b4bfafc16e11afd0fc"
+  },
+  {
    "path": "cli/test/tema-estados.test.js",
    "size": 1051,
    "sha256": "08d4bcd7986513b2d09c9bda17adb3879c710f25e28e964ebcb0a5d3633420d7"
@@ -355,8 +360,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 14226,
-   "sha256": "69e64d8c7cc9844922d66435f27f9902af9bf7ec475eec6838f3872d9baf9c42"
+   "size": 14326,
+   "sha256": "2dca6324d73cd88f01dc3a9803fa7554bf83b1ba82898a5cc22d628fa0adcf94"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -572,6 +577,11 @@
    "path": "docs/archive/status/status-archive-done-118-118.md",
    "size": 409,
    "sha256": "773ae16e881a8b18dadaea17218222f3e16689f0cdaaaeff6dca5127f960aa33"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-119-119.md",
+   "size": 446,
+   "sha256": "849a10d0e47914ce5dfc21d4cdb746da16fb69746ed67c3dee573280332630f1"
   },
   {
    "path": "docs/archive/status/status-archive-done-12-12.md",
@@ -1511,7 +1521,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "a1e9f45a4fdb3155332b445796843e27139b5515aa2aabfb7817ef31c40e3e6a"
+   "sha256": "1f11a2afee99a7220ea5b1b8489a574ddd965f718b7fe11864844ff586bdcae3"
   }
  ]
 }

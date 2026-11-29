@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	942bc6c8	38908
+CHANGELOG.md	6b6eee9b	40123
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	d3df6135	45665
-INFORESTUDANTE_BOT_PROJECT_STATUS-128.md	4c9b2558	102356
+FILES.baseline.json	7d077e79	46123
+INFORESTUDANTE_BOT_PROJECT_STATUS-129.md	6eea00cb	102581
 README.md	9b1a4e00	25316
-ROADMAP.md	b8d544b0	55292
+ROADMAP.md	59fa08ef	55319
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	eadf76d5	19731
 cli/package.json	b9dc9b65	474
@@ -35,7 +35,7 @@ cli/src/movimento.js	dd26e3fe	2772
 cli/src/onboarding.js	47b1c5e9	1462
 cli/src/paleta.js	71999e2b	3443
 cli/src/principal.js	190331df	740
-cli/src/tema.js	2bb31640	5457
+cli/src/tema.js	3eeb0070	5369
 cli/test/arranque.test.js	669e4a4f	7965
 cli/test/aviso-barra.test.js	f6bdf37d	2950
 cli/test/barra-partida.test.js	9db788ce	2979
@@ -62,6 +62,7 @@ cli/test/onboarding-guiado.test.js	0a772015	4181
 cli/test/painel-linha.test.js	7065fbf8	2453
 cli/test/painel-porque.test.js	c7d5b781	4442
 cli/test/paleta.test.js	e72f2eac	5834
+cli/test/sem-spinner-de-pontos.test.js	42f511d6	1423
 cli/test/tema-estados.test.js	37935ff7	1051
 cli/test/tema.test.js	56dde776	4816
 config.example.json	30d21df0	1076
@@ -69,7 +70,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
-docs/DESIGN-CLI.md	50b06436	14226
+docs/DESIGN-CLI.md	135bb501	14326
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	b7a575d3	2938
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
@@ -113,6 +114,7 @@ docs/archive/status/status-archive-done-115-115.md	14e04e6f	426
 docs/archive/status/status-archive-done-116-116.md	9345e0d2	419
 docs/archive/status/status-archive-done-117-117.md	70fd7a32	416
 docs/archive/status/status-archive-done-118-118.md	75c25706	409
+docs/archive/status/status-archive-done-119-119.md	f78c624e	446
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
 docs/archive/status/status-archive-done-14-14.md	9626aff2	416
@@ -300,4 +302,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	600caf3f	463
+version.mjs	a4ae13f5	463

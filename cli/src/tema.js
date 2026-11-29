@@ -103,7 +103,6 @@ export const SIMBOLOS = Object.freeze({
     porFazer: '○',
     escolhido: '◉',
     cursor: '❯',
-    aTrabalhar: ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'],
     barraCheia: '━',
     barraVazia: '╌',
     ponto: '●',

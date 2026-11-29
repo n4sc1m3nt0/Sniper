@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=128 file=INFORESTUDANTE_BOT_PROJECT_STATUS-128.md app_sha256_12=34e19a479ff0 changelog_sha256_12=9ba14271df41 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=129 file=INFORESTUDANTE_BOT_PROJECT_STATUS-129.md app_sha256_12=4f98c7e289e0 changelog_sha256_12=46ef2aa8addf (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 129 — limpeza: o spinner de pontos deixa de existir (v2.0.129)
+
+- **Pedido do dono:** `avança`, que aceitou a **D131** com a sugestão (dia D = modo de gravação real para o ritmo do movimento) e mandou fazer a tarefa seguinte do «Next up»: a limpeza sugerida na R128.
+- **Feito:** `SIMBOLOS.aTrabalhar` (o spinner de pontos `⠋⠙…`) sai de `cli/src/tema.js`; nada o usava desde a R128 (a rotação é o arco de `movimento.js`). `docs/DESIGN-CLI.md` diz agora que a rotação é o arco. Um ficheiro de código, uma linha apagada.
+- **Teste:** `cli/test/sem-spinner-de-pontos.test.js` (2 novos): nenhum ficheiro de `cli/src/` tem os pontos do spinner nem a barra `░`, `SIMBOLOS` não tem `aTrabalhar`, e os outros símbolos ficam como estavam; escrito primeiro e visto falhar (1 vermelho; o outro era um controlo); posto o spinner de volta de propósito, ficou vermelho. CLI 228 → 230; núcleo 493; `tsc` limpo (não cobre `cli/`, D98).
+- **Não feito:** a medição do total de redesenhos no ensaio a correr (notado na R128; cada temporizador cumpre o limite); nada visto num Mac nem no JetBrains (G-10, do dono); não corri `ensaio`, nem macOS, nem o site real; não li ficheiros secretos.
 
 ## Round 128 — animações: o arco e o brilho no «a trabalhar» (v2.0.128)
 
