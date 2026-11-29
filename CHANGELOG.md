@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=112 file=INFORESTUDANTE_BOT_PROJECT_STATUS-112.md app_sha256_12=fbe72d1b699c changelog_sha256_12=90aa941eac46 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=113 file=INFORESTUDANTE_BOT_PROJECT_STATUS-113.md app_sha256_12=bc6d422f117e changelog_sha256_12=697aeea446c6 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 113 — o ecrã «Escolher turmas» (v2.0.113)
+
+- **Pedido do dono:** `instala npm chicla e avança` e, à D113, `ok`.
+- **Feito:** a tecla `t` no ecrã de estado abre o ecrã «Escolher turmas» (ecrã 2 de `docs/DESIGN-CLI.md`): uma UC e um tipo de turma de cada vez, o dono marca por ordem as turmas que quer (a ordem das marcas é a ordem das opções), `s` salta o grupo e `Esc` volta ao estado. No fim mostra a ordem escolhida e diz que **nada foi gravado**. `cli/src/ecra-turmas.js` lê **só** `config.proposto.json` (a proposta do `npm run configurar`) e recusa qualquer outro nome, por isso nunca lê o `config.json` (regra 2); o `app-estado.js` abre o ecrã, o `ecra-estado.js` anuncia a tecla e o `entrada.js` liga o leitor.
+- **Quatro ficheiros de código** (um acima do limite da regra): `ecra-turmas.js`, `app-estado.js`, `ecra-estado.js` e `entrada.js`.
+- **Fora desta ronda:** vagas e sobreposições (a proposta não traz esses dados) e gravar a escolha (D114).
+- **Testes:** `cli/test/ecra-turmas.test.js` (12 testes; 130 → 142 na CLI), escritos primeiro e vistos falhar (módulo em falta); 12 estragos de propósito, 11 apanhados à primeira e um escapou (a deduplicação e o limite de 30 turmas), já coberto por teste. 490 testes na raiz, `tsc` limpo e `npm run check` passou.
+- **Não corri:** nada num terminal real (G-10), `ensaio`, macOS, Windows nem o site real; não li ficheiros secretos.
 
 ## Round 112 — o fluxo que escreve as credenciais (v2.0.112)
 

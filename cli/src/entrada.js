@@ -11,6 +11,7 @@ import { etiquetaDoModo } from './componentes.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
 import { escreverCredenciais } from './escrever-env.js';
+import { lerProposta } from './ecra-turmas.js';
 import { readFileSync } from 'node:fs';
 import { SIMBOLOS } from './tema.js';
 
@@ -79,7 +80,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, renderizar = render, criarElemento = props => h(AppEstado, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), renderizar = render, criarElemento = props => h(AppEstado, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -112,7 +113,7 @@ export async function executar({
         }
         const credenciais = lerCreds('.env', env); // só booleanos (D106)
         const arranque = args.arranque || !credenciaisCompletas(credenciais) ? credenciais : null; // D108
-        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto, arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(criarElemento({ ler, lerTurmas, modo, versao, intervaloMs, compacto: args.compacto, arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
