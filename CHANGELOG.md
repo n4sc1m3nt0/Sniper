@@ -1,7 +1,18 @@
-<!-- CHANGELOG_FINGERPRINT: seq=111 file=INFORESTUDANTE_BOT_PROJECT_STATUS-111.md app_sha256_12=e23cea14bb84 changelog_sha256_12=18fc0794f981 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=112 file=INFORESTUDANTE_BOT_PROJECT_STATUS-112.md app_sha256_12=fbe72d1b699c changelog_sha256_12=90aa941eac46 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`
+
+## Round 112 — o fluxo que escreve as credenciais (v2.0.112)
+
+- **Pedido do dono:** `avança` e, às D109 a D112, `ok`.
+- **Feito:** a tecla `c` no ecrã de arranque abre o fluxo: confirmação se já há valores (D110), utilizador (campo visível), palavra-passe (campo escondido) e escrita. `cli/src/escrever-env.js` muda só as linhas `INFORESTUDANTE_USER` e `INFORESTUDANTE_PASS` (o resto fica byte a byte igual, CRLF incluído), cria o `.env` a partir do `.env.example` se faltar, escreve num temporário novo com modo 600 e troca por `rename`, recusa valores vazios ou com quebras de linha, escolhe aspas que o `dotenv` do bot e o `parseEnv` do Node leem de volta e **nunca põe o valor numa mensagem de erro** (só um código fixo, que a interface também só mostra se for seguro). `cli/src/fluxo-credenciais.js` guarda a palavra-passe apenas como argumento da chamada de escrita, nunca no estado nem no ecrã. **Não testa o login no site real.**
+- **Cinco ficheiros de código**, dois acima do limite (dito na D111): `escrever-env.js`, `fluxo-credenciais.js`, `ecra-arranque.js`, `app-estado.js` e `entrada.js`.
+- **Verificação por fora (D112):** `cli/test/escrever-env.test.js` e `cli/test/fluxo-credenciais.test.js` (15 testes; 115 → 130 na CLI) leem de volta com o `dotenv` do bot e com o `parseEnv`, em dez valores difíceis, e conferem permissões, resto do ficheiro, a falha do `rename` (sem temporário e original intacto) e que um segredo inventado nunca aparece em nenhum quadro nem na saída, também de ponta a ponta.
+- **Estragos de propósito:** 15; 13 apanhados à primeira; o do `chmod` **escapou por ser equivalente** (a máscara do sistema só retira permissões, por isso o `chmod` saiu) e um estrago ao campo escondido não tinha efeito (o campo não se volta a desenhar ao escrever), trocado por um que põe o segredo no ecrã de sucesso, apanhado.
+- **Atenção:** uma execução dos testes da raiz deu 1 falha em 490 que não consegui identificar (a saída não foi guardada); as quatro seguintes deram 490/490. A vigiar.
+- **README:** a linha do `npm run cli` descreve o fluxo e o que ele escreve.
+- **Não corri:** `ensaio`, macOS, Windows (o modo 600 não se aplica), nada num terminal real (G-10), nem o site real.
 
 ## Round 111 — o ecrã de arranque e credenciais (v2.0.111)
 

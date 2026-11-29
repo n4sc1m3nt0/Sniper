@@ -12,12 +12,12 @@ function Linha({ nome, feito, preenchido }) {
         ` ${nome}: `, h(Text, { color: feito ? TEMA.sucesso : TEMA.aviso }, feito ? preenchido : 'em falta'));
 }
 
-/** @param {{ colunas: number, linhas: number, modo: string, versao: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean } }} props */
-export function EcraArranque({ colunas, linhas, modo, versao, credenciais }) {
+/** @param {{ comFluxo?: boolean, children?: any, colunas: number, linhas: number, modo: string, versao: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean } }} props */
+export function EcraArranque({ colunas, linhas, modo, versao, credenciais, comFluxo = false, children = null }) {
     const { existe, utilizador, palavraPasse } = credenciais;
     const completas = utilizador && palavraPasse;
-    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: 'Arranque', teclas: 'Enter continua · q sai' },
-        h(Painel, { titulo: 'Credenciais', ativo: true },
+    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: 'Arranque', teclas: children ? 'Esc cancela' : `Enter continua${comFluxo ? ' · c credenciais' : ''} · q sai` },
+        children ?? h(Painel, { titulo: 'Credenciais', ativo: true },
             h(Linha, { nome: 'Utilizador', feito: utilizador, preenchido: 'preenchido' }),
             h(Linha, { nome: 'Palavra-passe', feito: palavraPasse, preenchido: 'preenchida' }),
             h(Text, { color: TEMA.atenuado, wrap: 'wrap' }, `Ficam no ficheiro .env desta pasta${existe ? '' : ' (ainda não existe)'}, fora do git e dos zips. A palavra-passe nunca aparece no ecrã.`),

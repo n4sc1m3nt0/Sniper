@@ -1,6 +1,6 @@
 // Estado das credenciais para o ecrã de arranque (D106): só dois «sim ou não», nunca os valores.
 // Os valores lêem-se dentro destas funções e não saem delas: nada vai para as props, para o estado
-// do React, para o ecrã nem para o registo. Só lê; escrever a palavra-passe é de outra ronda (D107).
+// do React, para o ecrã nem para o registo. Só lê; quem escreve é `escrever-env.js` (D107, R112).
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 

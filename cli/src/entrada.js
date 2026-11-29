@@ -1,7 +1,7 @@
 // Entrada da CLI (R106, D96): decide entre interface e texto simples, escolhe o modo e os
 // caminhos, corre o ecrã no ecrã alternativo e garante que o terminal fica restaurado
 // (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal.
-// Só lê: nunca escreve no estado nem no registo (regra 2 do projeto).
+// Nunca escreve no estado nem no registo (regra 2); a única escrita é a das credenciais no `.env`, a pedido do dono (R112).
 import { createElement as h } from 'react';
 import { render } from 'ink';
 import { createRequire } from 'node:module';
@@ -10,6 +10,8 @@ import { lerDadosEstado } from './dados-estado.js';
 import { etiquetaDoModo } from './componentes.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
+import { escreverCredenciais } from './escrever-env.js';
+import { readFileSync } from 'node:fs';
 import { SIMBOLOS } from './tema.js';
 
 const requerer = createRequire(import.meta.url);
@@ -67,10 +69,17 @@ export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
     return linhas.join('\n');
 }
 
+/** Escreve no `.env` desta pasta; sem ele, parte do `.env.example` (D109). */
+function escreverNoEnv(pedido) {
+    let modelo = '';
+    try { modelo = readFileSync('.env.example', 'utf8'); } catch { /* sem modelo, só as duas linhas */ }
+    return escreverCredenciais({ caminho: '.env', modelo, ...pedido });
+}
+
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, renderizar = render, criarElemento = props => h(AppEstado, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, renderizar = render, criarElemento = props => h(AppEstado, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -103,7 +112,7 @@ export async function executar({
         }
         const credenciais = lerCreds('.env', env); // só booleanos (D106)
         const arranque = args.arranque || !credenciaisCompletas(credenciais) ? credenciais : null; // D108
-        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto, arranque, caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(criarElemento({ ler, modo, versao, intervaloMs, compacto: args.compacto, arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

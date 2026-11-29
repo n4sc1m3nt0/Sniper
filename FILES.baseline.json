@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-28T23:56:31.651Z",
- "seal": "7838cbbd2d18691db20dbf988e3ad1a654723d40f35ce2d6354b5904bb12facd",
+ "created": "2026-11-29T00:19:07.894Z",
+ "seal": "2516be5564fe21548ab2c0a600e2035ec82c73de71e1c9d4e8148affffc8cb49",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 32423,
-   "sha256": "4ad4f1abe5e21e7c8fad46f27345d565110bd5d05d4995cc2fc3db8651439255"
+   "size": 34681,
+   "sha256": "bc49a552ec3d1f26127cc053e5eda9fba29b0dcb66f25dab36a1000e6d6a4dc6"
   },
   {
    "path": "CLAUDE.md",
@@ -35,23 +35,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 11825,
-   "sha256": "d797eb135a0623502b95321a52018e4d809b60330803750959136a516a5c9f41"
+   "size": 11999,
+   "sha256": "c258201a14234111657758f0ac3f9644216a92a926823ed04974eee9bf3d3b49"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-111.md",
-   "size": 87491,
-   "sha256": "2566efd8392fd85848566f60da58951e2d9b1c0875277a6ded9d7c90548040b4"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-112.md",
+   "size": 89343,
+   "sha256": "6574152944c0186cfbcfff6086873b9dbaef6ffd0f1d530e52bd1a58665e3e2c"
   },
   {
    "path": "README.md",
-   "size": 25065,
-   "sha256": "1268409e96cf7c58e89175c912e478f1f5e844dc4b338ee9fe444b2960bad6b0"
+   "size": 25316,
+   "sha256": "2b1fce6cb103062ae4723c2b55cac0ce9bf6799a896f4fd6aa874fe5a698938f"
   },
   {
    "path": "ROADMAP.md",
-   "size": 46302,
-   "sha256": "ba856319324398fb341257b4a92f0a4b7ea7dbafea54bca603b46ff0e59f91eb"
+   "size": 47230,
+   "sha256": "9593a587dbd926e29d75adc4f06be3290c72862951613ea9d088dd3c5c6e9079"
   },
   {
    "path": "chicla.policy.json",
@@ -75,8 +75,8 @@
   },
   {
    "path": "cli/src/app-estado.js",
-   "size": 3414,
-   "sha256": "cdac965d9f022d5120311b8a01850d796d1c8116633d12563816afb44f44bd2b"
+   "size": 4211,
+   "sha256": "acd779c310dcbfb7d0ea4f6e6a42a6dd7893a3650b0dded9b9cea76940739baf"
   },
   {
    "path": "cli/src/campo-escondido.js",
@@ -90,8 +90,8 @@
   },
   {
    "path": "cli/src/credenciais.js",
-   "size": 1427,
-   "sha256": "a34bd5163b32827c63b7f1b5a282a1ac7dcb84a94a6af9b62a28d2ee516e58f1"
+   "size": 1424,
+   "sha256": "b9d0e93f6f857eaee77f99f04b28997353e377bcb2f9761b49557690b25aa576"
   },
   {
    "path": "cli/src/dados-estado.js",
@@ -100,8 +100,8 @@
   },
   {
    "path": "cli/src/ecra-arranque.js",
-   "size": 1821,
-   "sha256": "a6fa468dfa17285a658c1e96023076a2ece72444710a177ce26a004f79a4cfac"
+   "size": 1969,
+   "sha256": "a6854269a5eb3d7813d46d653e220d327dd0be55e48e883b205a5a9751c458d5"
   },
   {
    "path": "cli/src/ecra-estado.js",
@@ -115,8 +115,18 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 6474,
-   "sha256": "1f6ef3fdc9bbd1272e5d3a84f3e3f41639ea8334678b3f486e753580546a938e"
+   "size": 7074,
+   "sha256": "2d91e20fdb1aee7b9ef9220e26fdaad9c15f8d961855122d66c70320175b5081"
+  },
+  {
+   "path": "cli/src/escrever-env.js",
+   "size": 3999,
+   "sha256": "4d431b7ccea1a27bf02d03a4190b601651f995b5a9fcc32bbeda0d8ca659a8fb"
+  },
+  {
+   "path": "cli/src/fluxo-credenciais.js",
+   "size": 3519,
+   "sha256": "6ef3966f10ec4f9e28ca24098b395b2a9eef6a21668c2d01fbf0bb107890bc93"
   },
   {
    "path": "cli/src/lista-escolha.js",
@@ -184,9 +194,19 @@
    "sha256": "1e1d857c8cf59d8bf9437f47df6d8da1c411e605eb9d028f696d1e6311f75d86"
   },
   {
+   "path": "cli/test/escrever-env.test.js",
+   "size": 7104,
+   "sha256": "31a7903323703a7b195be84f192c169c7709acb3ec50b198ca367633b95b020a"
+  },
+  {
    "path": "cli/test/etiqueta-cor.test.js",
    "size": 945,
    "sha256": "0e696e7a46c7dde845fc445348bcd675be0903453979af884e4bbc40a55cde61"
+  },
+  {
+   "path": "cli/test/fluxo-credenciais.test.js",
+   "size": 8282,
+   "sha256": "b1134ea5b8685dd9b6250f3d2b4a695b8daff758e19c93d0b32f7e683527c339"
   },
   {
    "path": "cli/test/lista-escolha.test.js",
@@ -1301,7 +1321,7 @@
   {
    "path": "version.mjs",
    "size": 461,
-   "sha256": "177917f02dabf98ec647e58bc677e19dd765bfa06f34f4cda6fd57ba20eca1e9"
+   "sha256": "6fc205da138b300d0f310e5c38b3c8aa8066bc6c1fbdd8c546d3869222935c2b"
   }
  ]
 }
