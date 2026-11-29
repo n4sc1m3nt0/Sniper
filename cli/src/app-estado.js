@@ -7,11 +7,20 @@ import { EcraEstado } from './ecra-estado.js';
 import { EcraArranque } from './ecra-arranque.js';
 import { FluxoCredenciais } from './fluxo-credenciais.js';
 import { EcraTurmas } from './ecra-turmas.js';
+import { EcraEnsaio } from './ecra-ensaio.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { filtrarComandos, indiceValido } from './paleta.js';
 
-/** @param {{ lerTurmas?: () => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, caminhos, arranque = null, lerTurmas, gravarTurmas, escreverCredenciais, relerCredenciais }) {
+/** O ensaio lê o `config.json`, que a CLI não lê: com grupos por escolher na proposta, ainda não está pronto (D116). */
+function bloqueioDoEnsaio(lerTurmas) {
+    let faltam = 0;
+    try { const proposta = lerTurmas?.(); if (proposta && !proposta.erro) faltam = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não se bloqueia */ }
+    if (!faltam) return null;
+    return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio lê o config.json: escolhe as turmas (t) e preenche-o primeiro.`;
+}
+
+/** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, caminhos, arranque = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || 80, linhas: stdout.rows || 24 });
@@ -28,6 +37,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const [noArranque, definirNoArranque] = useState(Boolean(arranque)); // o arranque vem antes do estado só quando a entrada o pede (D108)
     const [credenciais, definirCredenciais] = useState(arranque);
     const [turmas, definirTurmas] = useState(null); // «t» abre o ecrã de escolher turmas (D113); Esc volta
+    const [ensaio, definirEnsaio] = useState(null); // «e» abre o ecrã do ensaio (D116); Esc volta e pára o que estiver a correr
     const [fluxo, definirFluxo] = useState(false); // «c» no arranque abre o fluxo das credenciais (D107, D111)
     useInput((tecla, chave) => {
         if (fluxo) return; // com o fluxo aberto, as teclas são dele
@@ -39,6 +49,10 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         }
         if (turmas) { // com as turmas abertas, só o Esc é daqui; o resto é do ecrã
             if (chave.escape) definirTurmas(null);
+            return;
+        }
+        if (ensaio) { // com o ensaio aberto, só o Esc é daqui; o resto é do ecrã
+            if (chave.escape) definirEnsaio(null);
             return;
         }
         if (paleta) {
@@ -54,12 +68,14 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         else if (tecla === '?') definirAjuda(visivel => !visivel);
         else if (tecla === 'd') definirDetalhes(visivel => !visivel);
         else if (tecla === 't' && lerTurmas) definirTurmas(lerTurmas());
+        else if (tecla === 'e' && lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) });
     });
     if (noArranque) {
         const aoTerminar = escreveu => { if (escreveu && relerCredenciais) definirCredenciais(relerCredenciais()); definirFluxo(false); };
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },
             fluxo ? h(FluxoCredenciais, { credenciais, escrever: escreverCredenciais, aoTerminar }) : null);
     }
+    if (ensaio) return h(EcraEnsaio, { ...tamanho, modo, versao, bloqueio: ensaio.bloqueio, lancar: lancarEnsaio });
     if (turmas) return h(EcraTurmas, { ...tamanho, modo, versao, proposta: turmas, gravar: gravarTurmas });
-    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas) });
+    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio) });
 }

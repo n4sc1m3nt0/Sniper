@@ -78,7 +78,7 @@ function hora(iso) {
 }
 
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, dados: { erro: string | null, resumo: any, registo: string[] } }} props */
-export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true, detalhes = false, caminhos, paleta = null, comTurmas = false }) {
+export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel = true, detalhes = false, caminhos, paleta = null, comTurmas = false, comEnsaio = false }) {
     const aspeto = modoDeTamanho(colunas, linhas);
     const ajuda = ajudaVisivel && aspeto !== 'compacto' ? textoDaAjuda(modo) : null; // no compacto não há painel de ajuda
     const linhasDaAjuda = ajuda ? Math.ceil(ajuda.length / Math.max(1, colunas - MARGEM_DA_AJUDA)) + EXCESSO_DO_PAINEL : 0;
@@ -99,6 +99,6 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     } else {
         miolo = h(Principal, { dados, detalhes, caminhos, paleta, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
     }
-    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}`, teclas: comTurmas ? 't turmas' : undefined, ajuda },
+    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: `Estado · ${hora(dados.resumo?.atualizadoEm)}`, teclas: [comTurmas && 't turmas', comEnsaio && 'e ensaio'].filter(Boolean).join(' · ') || undefined, ajuda },
         aviso, miolo);
 }

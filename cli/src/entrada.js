@@ -1,7 +1,7 @@
 // Entrada da CLI (R106, D96): decide entre interface e texto simples, escolhe o modo e os
 // caminhos, corre o ecrã no ecrã alternativo e garante que o terminal fica restaurado
 // (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal.
-// Nunca escreve no estado nem no registo (regra 2); as únicas escritas são as das credenciais no `.env` (R112) e as da escolha das turmas em `config.proposto.json` (R114), a pedido do dono.
+// Nunca escreve no estado nem no registo (regra 2); as únicas escritas são as das credenciais no `.env` (R112) e as da escolha das turmas em `config.proposto.json` (R114), a pedido do dono; e lança o ensaio do bot como processo filho, só depois de o dono escrever «sim» (R116).
 import { createElement as h } from 'react';
 import { render } from 'ink';
 import { createRequire } from 'node:module';
@@ -13,6 +13,7 @@ import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
 import { escreverCredenciais } from './escrever-env.js';
 import { lerProposta } from './ecra-turmas.js';
 import { gravarEscolhas } from './gravar-escolhas.js';
+import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
 import { readFileSync } from 'node:fs';
 import { SIMBOLOS } from './tema.js';
 
@@ -81,7 +82,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), renderizar = render, criarElemento = props => h(AppEstado, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), renderizar = render, criarElemento = props => h(AppEstado, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -114,7 +115,7 @@ export async function executar({
         }
         const credenciais = lerCreds('.env', env); // só booleanos (D106)
         const arranque = args.arranque || !credenciaisCompletas(credenciais) ? credenciais : null; // D108
-        instancia = renderizar(criarElemento({ ler, lerTurmas, gravarTurmas, modo, versao, intervaloMs, compacto: args.compacto, arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, arranque, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
