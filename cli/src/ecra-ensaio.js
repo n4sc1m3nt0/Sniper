@@ -13,7 +13,7 @@ const MAXIMO_DE_LINHAS = 500;
 const PEDIDO_DO_SIM = 'sim';
 
 function Aviso({ texto }) {
-    return h(Painel, { titulo: 'Site real: lê isto antes de correr', ativo: true },
+    return h(Painel, { titulo: 'Site real: lê isto antes de correr', tom: 'erro' },
         h(Text, { color: TEMA.aviso, wrap: 'wrap' }, 'Este ensaio entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         h(Text, { color: TEMA.texto, wrap: 'wrap' }, 'Não clica em Gravar e não inscreve em nada: marca checkboxes de «Ver Horário» e restaura-as no fim.'),
         h(Text, { color: TEMA.atenuado, wrap: 'wrap' }, 'Escreve auth.json, um ficheiro teste-fluxo-….log e capturas de ecrã nesta pasta, e lê o config.json (que esta CLI não lê).'),
@@ -29,7 +29,7 @@ function Fim({ fim, linhas, quantas }) {
     const { resultados, totais } = resumoDoEnsaio(linhas);
     if (fim.erro) return h(Text, { color: TEMA.erro, wrap: 'wrap' }, 'Não consegui arrancar o ensaio. Nada foi tocado no site.');
     if (fim.sinal) return h(Text, { color: TEMA.erro, wrap: 'wrap' }, `O ensaio foi parado (${String(fim.sinal).slice(0, 12)}). Vê o ficheiro teste-fluxo-*.log desta pasta.`);
-    if (fim.codigo !== 0) return h(Painel, { titulo: 'O ensaio falhou', ativo: true },
+    if (fim.codigo !== 0) return h(Painel, { titulo: 'O ensaio falhou', tom: 'erro' },
         h(Text, { color: TEMA.erro, wrap: 'wrap' }, `O ensaio parou com um erro (código ${fim.codigo}). Vê as últimas linhas e o ficheiro teste-fluxo-*.log desta pasta.`),
         h(Registo, { linhas, quantas }));
     if (!totais) return h(Painel, { titulo: 'Ensaio', ativo: true },

@@ -8,7 +8,7 @@ import { Painel, BarraProgresso, ListaEstados } from './componentes.js';
 import { PainelPaleta } from './paleta.js';
 
 const LINHAS_DE_REGISTO_EMPILHADO = 4; // eram 5: a linha fina do cabeçalho (R122) tirou uma linha ao ecrã e a lista de UCs fica com a sua capacidade
-const EXCESSO_DO_PAINEL = 3; // borda de cima e de baixo e o título
+const EXCESSO_DO_PAINEL = 2; // a borda de cima (com o título dentro, R123) e a de baixo
 const MARGEM_DA_AJUDA = 8; // o que o painel de ajuda e o ecrã comem à largura (bordas e margens)
 
 /** O «Porquê isto?» do ecrã de estado: curto, em português, e honesto sobre o modo (D90). */
@@ -32,14 +32,14 @@ export function itensVisiveis(itens, max) {
 
 function PainelUcs({ dados, maxItens }) {
     if (dados.erro) {
-        return h(Painel, { titulo: 'Por UC' },
+        return h(Painel, { titulo: 'Por UC', tom: 'erro' },
             h(Text, { color: TEMA.erro, bold: true }, 'Não consegui ler o estado.'),
             h(Text, { color: TEMA.erro }, dados.erro));
     }
     const { resumo } = dados;
     if (!resumo.total) return h(Painel, { titulo: 'Por UC' }, h(Text, { color: TEMA.atenuado }, 'Ainda não há progresso guardado no ficheiro de estado.'));
     const { visiveis, resto } = itensVisiveis(resumo.itens, maxItens);
-    return h(Painel, { titulo: 'Por UC', ativo: true },
+    return h(Painel, { titulo: 'Por UC', contador: `${resumo.confirmadas}/${resumo.total}`, ativo: true },
         h(BarraProgresso, { valor: resumo.confirmadas, total: resumo.total }),
         h(ListaEstados, { itens: visiveis }),
         resto ? h(Text, { color: TEMA.atenuado }, `… mais ${resto}`) : null);

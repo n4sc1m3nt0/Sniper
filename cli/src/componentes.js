@@ -23,13 +23,26 @@ export function EtiquetaModo({ modo }) {
         h(Text, { color: etiqueta.cor }, SIMBOLOS.ponto));
 }
 
-export function Painel({ titulo, ativo = false, largura, children }) {
-    return h(Box, {
-        flexDirection: 'column', borderStyle: 'round', borderColor: ativo ? TEMA.identidade : TEMA.borda,
-        paddingX: 1, width: largura, flexGrow: largura === undefined ? 1 : 0
-    },
-    h(Text, { bold: true, color: ativo ? TEMA.identidade : TEMA.texto }, titulo),
-    children);
+const TONS = ['aviso', 'erro'];
+
+/**
+ * Painel com a linha de cima desenhada à mão: o título (e o contador a destaque) vão dentro dela (R123).
+ * A borda diz o estado: cinzenta por omissão, lilás em foco, amarela no aviso, rosa na ação ou no erro;
+ * o aviso e o erro ganham ao foco. O fio `─` enche o que sobra da linha (um fio comprido cortado pelo Box).
+ */
+export function Painel({ titulo, contador, ativo = false, tom, largura, children }) {
+    if (tom !== undefined && !TONS.includes(tom)) throw new Error(`tom desconhecido: ${String(tom)} (esperado aviso ou erro)`);
+    const borda = tom === 'erro' ? TEMA.erro : tom === 'aviso' ? TEMA.aviso : ativo ? TEMA.identidade : TEMA.borda;
+    const letra = { color: ativo || tom ? borda : TEMA.texto, bold: true };
+    return h(Box, { flexDirection: 'column', width: largura, flexGrow: largura === undefined ? 1 : 0 },
+        h(Box, { height: 1 },
+            h(Box, { flexShrink: 0 }, h(Text, { color: borda }, '╭─ ')),
+            h(Box, { flexShrink: 1 },
+                h(Text, { wrap: 'truncate-end' }, h(Text, letra, titulo), contador ? h(Text, { color: TEMA.dados }, ` · ${contador}`) : null)),
+            h(Box, { flexShrink: 0 }, h(Text, { color: borda }, ' ')),
+            h(Box, { width: 0, flexGrow: 1, height: 1, overflow: 'hidden' }, h(Text, { color: borda, wrap: 'none' }, '─'.repeat(400))),
+            h(Box, { flexShrink: 0 }, h(Text, { color: borda }, '╮'))),
+        h(Box, { flexDirection: 'column', borderStyle: 'round', borderTop: false, borderColor: borda, paddingX: 1 }, children));
 }
 
 export function BarraProgresso({ valor, total, largura = 20 }) {

@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=122 file=INFORESTUDANTE_BOT_PROJECT_STATUS-122.md app_sha256_12=5b3ca6dcacc7 changelog_sha256_12=92f0bfe1b520 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=123 file=INFORESTUDANTE_BOT_PROJECT_STATUS-123.md app_sha256_12=ee33968c96f4 changelog_sha256_12=75122b32de43 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 123 — painéis com o título na linha de cima, contador e borda por estado (v2.0.123)
+
+- **Pedido do dono:** `ok` à **D128** (aceite e registada no ROADMAP). A D128 fica feita em duas partes: esta ronda faz a primeira; a R124 faz `▎`, a barra partida e a hora ao lado do modo.
+- **Feito:** o `Painel` desenha a linha de cima à mão (o Ink não põe títulos na borda): `╭─ Por UC · 1/4 ───╮`, com o título e o contador (a azul) dentro dela. A borda diz o estado: cinzenta por omissão, lilás em foco, amarela no aviso (`tom: 'aviso'`), rosa na ação ou no erro (`tom: 'erro'`); o aviso e o erro ganham ao foco e um tom desconhecido nunca se desenha. Usado em «Por UC» (contador `confirmadas/total`; rosa se o estado não se lê), «Site real: lê isto antes de correr» e «O ensaio falhou» (rosa) e «Escolher turmas» sem proposta (amarelo). `cli/src/componentes.js`, mais edições de uma linha em `ecra-estado.js`, `ecra-ensaio.js` e `ecra-turmas.js` (quatro ficheiros de código, um acima do limite).
+- **Efeito:** o título já não gasta uma linha por painel; a conta do ecrã de estado passou de 3 para 2 linhas de excesso por painel e, em 80×24 com muitas UCs, a lista mostra 11 em vez de 9.
+- **Pormenor técnico:** o fio `─` é um texto comprido sem quebra, cortado pelo Box (`overflow: hidden`); com quebra de linha, os painéis lado a lado (larguras fracionárias) ficavam com um espaço antes do `╮`.
+- **Testes:** `cli/test/painel-linha.test.js` (3) e um em `ecra-estado.test.js`, escritos primeiro e vistos falhar; estrago de propósito (trocar o tom do erro, tirar o contador) visto vermelho. CLI 183 → 187, núcleo 493, `npm run check` e `typecheck` limpos.
+- **Não feito (R124):** `▎` nos avisos curtos, barra de progresso partida em verde e amarelo com uma incerta, hora ao lado do modo; depois o scroll no JetBrains, o onboarding e as animações.
+- **Não corri:** nada no Mac nem no JetBrains (G-10).
 
 ## Round 122 — o aspeto novo: linha do cabeçalho, barra `━╌` e o modo como ponto (v2.0.122)
 

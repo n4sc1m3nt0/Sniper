@@ -78,7 +78,7 @@ test('ecrã de estado: com muitas UCs o quadro não cresce e diz quantas ficaram
     const quadro = render(h(EcraEstado, props(80, 24, dadosDe({ atualizadoEm: 'x', ucs }), { ajudaVisivel: false }))).lastFrame().split('\n');
     assert.equal(quadro.length, 24);
     const texto = semCor(quadro.join('\n'));
-    assert.match(texto, /… mais 31/, '9 UCs à vista e 31 de fora');
+    assert.match(texto, /… mais 29/, '11 UCs à vista e 29 de fora (o título dos dois painéis já está na borda: ganham-se duas linhas)');
     assert.match(texto, /Registo/, 'o registo não é empurrado para fora');
     assert.match(semCor(quadro[23]), /\? ajuda · d detalhes · : comandos/, 'a barra de estado continua na última linha');
 });
@@ -150,4 +150,9 @@ test('ao vivo: uma leitura que lança vira erro visível e a seguinte recupera',
     await espera(250);
     assert.match(lastFrame(), /leituras=\d+ erro=nenhum/);
     unmount();
+});
+
+test('ecrã de estado: o painel «Por UC» leva o contador na linha de cima', () => {
+    const texto = semCor(render(h(EcraEstado, props(100, 30, dadosDe()))).lastFrame());
+    assert.match(texto, /╭─ Por UC · 1\/4 ─+╮/);
 });

@@ -117,7 +117,7 @@ export function EcraTurmas({ colunas, linhas, modo, versao, proposta, gravar }) 
     const base = { colunas, linhas, modo, nome: 'InforEstudante', versao };
     if (proposta.erro || grupos.length === 0) {
         return h(Ecra, { ...base, contexto: 'Turmas', teclas: 'Esc volta' },
-            h(Painel, { titulo: 'Escolher turmas', ativo: true }, h(Text, { color: TEMA.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')));
+            h(Painel, { titulo: 'Escolher turmas', tom: 'aviso' }, h(Text, { color: TEMA.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')));
     }
     if (acabou) {
         const podeGravar = gravar && escolhas.some(Boolean) && resultado?.gravadas === undefined;
