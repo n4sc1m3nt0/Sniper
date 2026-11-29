@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=116 file=INFORESTUDANTE_BOT_PROJECT_STATUS-116.md app_sha256_12=4411123aa84f changelog_sha256_12=c08f62c1f3a4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=117 file=INFORESTUDANTE_BOT_PROJECT_STATUS-117.md app_sha256_12=d635cd88cbfa changelog_sha256_12=f71cd0175dfe (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`
+
+## Round 117 — D117 aceite: a CLI vai ao terminal real antes de mais ecrãs (v2.0.117)
+
+- **Pedido do dono:** `ok` à D117 (opção 1).
+- **Feito:** só documentação (`version.mjs`, ROADMAP, CHANGELOG e o ficheiro de estado). Nenhum código mudou. A D117 fica registada como aceite; a C3.8 pára até o dono devolver o **G-10**.
+- **Estado verificado no arranque:** `bump-round --verify` e `check-manifest` passavam; testes do núcleo 490 de 490 e da CLI 174 de 174 (a CLI precisa de `npm --prefix cli ci`); `typecheck` e `npm run check` limpos.
+- **Não corri:** nada num terminal real (G-10), `ensaio`, macOS, Windows nem o site real.
 
 ## Round 116 — o ecrã do ensaio (v2.0.116)
 

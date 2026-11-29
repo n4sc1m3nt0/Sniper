@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T10:35:38.012Z",
- "seal": "78769fe861ebc3a15c453df360202beca32016053755f4e9b785cd915a58b04c",
+ "created": "2026-11-29T11:06:08.590Z",
+ "seal": "5476b285db085979594c246e9c453f3530c0f7d43ad213491581022c9e5ca243",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19068,
-   "sha256": "f46e6fe8df8415ee72441f437535d496d2a4305d657f5c613958502ee24a3ea5"
+   "size": 19710,
+   "sha256": "7a97b572895cda5722097e5d3b5b5938d59696be87d358352be883a468b897aa"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 12599,
-   "sha256": "99a83655e9d0ab39ee3971101a151cfc769155a606e0e179cb6ed85cb92dacd7"
+   "size": 12663,
+   "sha256": "fff63cfb652c199725314c98fc80b3a7c70393284df554c77e60fb40c1b7c155"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-116.md",
-   "size": 91920,
-   "sha256": "86516aa1a1344ec99e063f32aacdbd0b59addd66223afabdf6603aac9a6c7a42"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-117.md",
+   "size": 92561,
+   "sha256": "c3749d0bf3a64a154130e68904299ca46ac1701ad8fd1e6e1ef1233ebf56ffde"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 49908,
-   "sha256": "f01d065e03763a088e1a75bef7cde9e3d5d4085313c451ad8fb6092e1e1fe070"
+   "size": 50387,
+   "sha256": "6f8f262fe9bf23d083dbf156b3ddc46ff0f7ce8ecfe6813e245890fedea59948"
   },
   {
    "path": "chicla.policy.json",
@@ -442,6 +442,11 @@
    "path": "docs/archive/status/status-archive-done-106-106.md",
    "size": 422,
    "sha256": "0617e28a6276462bd29d73e122863cffdb6e67dc88dac50312f5dc17c75f0768"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-107-107.md",
+   "size": 492,
+   "sha256": "a6158cdc776097b98688da596295c23976725c024744a000375d44e85be60e5b"
   },
   {
    "path": "docs/archive/status/status-archive-done-11-11.md",
@@ -1381,7 +1386,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "57468fe468206e88a5afe2589b54197a54f626439d58bce6df309a8b17b46b3a"
+   "sha256": "1bdc0e938464c02b630b7480cb04af10d86b01489ed71b075a6ab0e50757705d"
   }
  ]
 }
