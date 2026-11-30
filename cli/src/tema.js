@@ -153,6 +153,7 @@ export const SIMBOLOS = Object.freeze({
     barraVazia: '╌',
     ponto: '●',
     barraAviso: '▎',
+    barraFaixa: '▍', // 3/8 de célula: os 3 px da barra da faixa no mockup (a `▎` tem 1/4 e ficava mais fina no Mac)
     grafico: ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█']
 });
 

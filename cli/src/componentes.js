@@ -18,8 +18,9 @@ export function etiquetaDoModo(modo) {
 /** O modo aparece em todos os ecrãs (D90); um modo desconhecido nunca se desenha. */
 export function EtiquetaModo({ modo }) {
     const etiqueta = etiquetaDoModo(modo);
+    // Mockup (classe `ca`, peso 400): o texto e o ponto são da cor do modo, sem negrito.
     return h(Text, null,
-        h(Text, { bold: true, color: TEMA.texto }, etiqueta.rotulo), ' ',
+        h(Text, { color: etiqueta.cor }, etiqueta.rotulo), ' ',
         h(Text, { color: etiqueta.cor }, SIMBOLOS.ponto));
 }
 
@@ -111,19 +112,26 @@ function cortar(texto, maximo) {
 }
 
 /**
- * Faixa de veredicto (mockup, R135): `▎` na cor do estado, o fundo do estado na linha inteira, o texto à esquerda e a
- * contagem à direita (que nunca se corta). Sem cor os fundos desaparecem e a faixa fica legível só com o `▎` e o texto.
+ * Faixa de veredicto (mockup, R135, R139): `▍` (3/8 de célula, os 3 px do mockup) na cor do estado, o fundo do estado na
+ * linha inteira, à esquerda o título (negrito, cor do estado) e o texto, à direita a contagem em secundário (nunca se
+ * corta). Sem cor os fundos desaparecem e a faixa fica legível só com o `▍` e o texto.
  */
-export function FaixaVeredicto({ tom, texto, contagem, largura }) {
+export function FaixaVeredicto({ tom, titulo = '', texto = '', contagem, largura }) {
     if (!Object.hasOwn(FAIXAS, tom)) throw new Error(`tom desconhecido: ${String(tom)} (esperado sucesso, aviso, erro ou info)`);
     const [papel, fundo] = FAIXAS[tom];
     const direita = contagem ? `${contagem} ` : '';
-    const esquerda = cortar(texto, largura - 2 - direita.length - (contagem ? 1 : 0));
+    const separador = titulo && texto ? ' · ' : '';
+    const esquerda = cortar(`${titulo}${separador}${texto}`, largura - 2 - direita.length - (contagem ? 1 : 0));
+    const [dTitulo, dSeparador] = [titulo.length, titulo.length + separador.length];
     const enche = Math.max(0, largura - 2 - esquerda.length - direita.length);
     return h(Text, { backgroundColor: TEMA[fundo] },
-        h(Text, { color: TEMA[papel] }, SIMBOLOS.barraAviso),
-        h(Text, { color: TEMA.texto }, ` ${esquerda}${' '.repeat(enche)}`),
-        direita ? h(Text, { color: TEMA.texto }, direita) : null);
+        h(Text, { color: TEMA[papel] }, SIMBOLOS.barraFaixa),
+        h(Text, null, ' '),
+        titulo ? h(Text, { bold: true, color: TEMA[papel] }, esquerda.slice(0, dTitulo)) : null,
+        separador ? h(Text, { color: TEMA.secundario }, esquerda.slice(dTitulo, dSeparador)) : null,
+        h(Text, { color: TEMA.texto }, esquerda.slice(dSeparador)),
+        h(Text, null, ' '.repeat(enche)),
+        direita ? h(Text, { color: TEMA.secundario }, direita) : null);
 }
 
 /**

@@ -37,7 +37,7 @@ test('cabeçalho: o nome tem o degradé do mockup, da primeira à última letra'
     const linha = quadro()[0];
     assert.ok(linha.includes(`${LILAS}m`) && linha.includes(`${LILAS}mU`), 'a primeira letra é lilás');
     assert.ok(linha.includes(`${AZUL}mr`), 'a última letra é azul');
-    assert.match(semCor(linha), /^ UC-Sniper 2\.0\.137\s/, 'o texto não muda');
+    assert.match(semCor(linha), /^ ✦ UC-Sniper v2\.0\.137\s/, 'o texto não muda');
 });
 
 test('linha por baixo do cabeçalho: troço de 9 colunas em degradé e depois ─ até ao fim', () => {
