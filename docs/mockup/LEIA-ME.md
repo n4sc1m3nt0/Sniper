@@ -1,6 +1,6 @@
 # Mockup do novo aspeto da CLI
 
-Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano de design escreve-se depois de o dono responder às decisões D132 a D141 abaixo. Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.
+Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano está em `docs/PLANO-CLI-NOVA.md`; as decisões D132 a D141 abaixo foram aceites na R131 (as sugestões, tal como estão escritas). Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.
 
 ## O que é
 
@@ -47,7 +47,7 @@ Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo v
 
 ## O que não bate, ou que o núcleo ainda não faz
 
-Cada ponto é uma decisão do dono, com a sugestão do Claude e a razão. Nenhuma está aceite.
+Cada ponto é uma decisão do dono, com a sugestão do Claude e a razão. Todas aceites na R131 com as sugestões escritas.
 
 **D132 — Simulação nunca é «confirmada» (ecrã 2).** O ecrã mostra «simulação ●» com «5 de 5 confirmadas, sem avisos» e ✔ em todas. No núcleo, uma UC simulada tem `simulado: true` e a categoria é `simulada` (`src/posmortem.js`, linha 12); nunca conta como inscrição, e a CLI de hoje desenha-a como «por fazer» com «simulada, nada gravado» (`cli/src/dados-estado.js`). Sugestão: em simulação o ecrã diz «5 de 5 simuladas · nada gravado» (sem o verde de «confirmadas»), e o mockup ganha uma variante em gravação real para o «tudo feito». Razão: princípio 4 do `DESIGN-CLI.md`, ser honesta; um verde de «inscrito» numa simulação é o erro de leitura mais caro.
 
@@ -89,4 +89,4 @@ Sugestão: o dono confirma e o Claude entrega o mockup corrigido como segunda ve
 
 ## O que isto muda no plano
 
-Nada está decidido. Com as respostas, o plano de design da CLI nova (a escrever a seguir, em `docs/DESIGN-CLI.md` ou num documento irmão) fica com três partes: o que se implementa já porque o núcleo o permite (primeiro arranque, ecrãs de turmas, ensaio, paleta, detalhes), o que espera por uma ronda de núcleo (D134, D135, D139) e o que muda no próprio mockup (D132, D133, D137, D141).
+O plano de design da CLI nova (`docs/PLANO-CLI-NOVA.md`) fica com três partes: o que se implementa já porque o núcleo o permite (primeiro arranque, ecrãs de turmas, ensaio, paleta, detalhes), o que espera por uma ronda de núcleo (D134, D135, D139) e o que muda no próprio mockup (D132, D133, D137, D141).

@@ -2,7 +2,7 @@
 
 Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revisto na ronda 101 (D96). Direção visual revista na ronda 119 (D118, D119, D122, D123; ver a secção «Direção visual revista»). É a referência da 1.ª fatia da C3.8 (D88). Se o aspeto real num terminal não bater com isto, muda-se este documento primeiro e o código depois. Não há código nesta ronda.
 
-**Mockup do novo aspeto (R130):** `docs/mockup/ASPETO-DA-CLI.html` (19 ecrãs, tal como o dono o fez) e `docs/mockup/LEIA-ME.md` (o confronto com o núcleo e as decisões D132 a D141). É o alvo visual da reescrita; o plano de design novo escreve-se depois de as decisões serem respondidas, e até lá o que está abaixo continua a ser o que o código faz.
+**Mockup do novo aspeto (R130):** `docs/mockup/ASPETO-DA-CLI.html` (19 ecrãs, tal como o dono o fez) e `docs/mockup/LEIA-ME.md` (o confronto com o núcleo e as decisões D132 a D141). É o alvo visual da reescrita; o plano de design novo está em `docs/PLANO-CLI-NOVA.md` (R131, decisões D132 a D141 aceites), e até cada parte entrar o que está abaixo continua a ser o que o código faz.
 
 ## Direção visual revista (R119: D118, D119, D122, D123)
 

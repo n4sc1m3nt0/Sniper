@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=130 file=INFORESTUDANTE_BOT_PROJECT_STATUS-130.md app_sha256_12=b759e5cf81b5 changelog_sha256_12=4b13dc9e767b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=131 file=INFORESTUDANTE_BOT_PROJECT_STATUS-131.md app_sha256_12=b759e5cf81b5 changelog_sha256_12=4de371bc797d (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 131 — plano de design da CLI nova; D132 a D141 aceites (v2.0.131)
+
+- **Pedido do dono:** «ok» às dez decisões da R130, o que aceita todas as sugestões.
+- **Feito:** as D132 a D141 passam a «aceite na R131» no ROADMAP. `docs/PLANO-CLI-NOVA.md`: as decisões aplicadas, dez rondas (R132 a R141) com tipo, tarefa e dependências, o que cada parte tem de provar, o que fica de fora. `DESIGN-CLI.md` e `docs/mockup/LEIA-ME.md` apontam para o plano.
+- **Não feito:** nenhum código nem teste novo (só documentação); o mockup 2.ª versão fica para a R132. Testes como na R130: CLI 234, núcleo 493.
 
 ## Round 130 — mockup do novo aspeto da CLI no repo, confrontado com o núcleo (v2.0.130)
 

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-30T08:28:44.641Z",
- "seal": "64188f2183ca2e57330358ea106153562d09b91582c6f55b21554764e70d1d13",
+ "created": "2026-11-30T08:35:32.114Z",
+ "seal": "22b6a92456a0a18061956d3483a5a2b5538b8c3e93580c021b23d3faff7bdb46",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 20201,
-   "sha256": "81d31b2f5f7a93887397b2ab9681d821c2fe099ca210f4f2946ba4844ef015d9"
+   "size": 20817,
+   "sha256": "e8e522cc24150aa93a43042668b974426d063e49ec7b33b93fe3b7725722e4a2"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 14348,
-   "sha256": "f59c07b2a74edaa373d157640048cf603ee8d0ce6ba0ebc48fcd2c754edf4e38"
+   "size": 14449,
+   "sha256": "dfd2868827ca5d9ffe601e7e134588771573a8c60fae7aa6655c05ffa9251354"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-130.md",
-   "size": 105583,
-   "sha256": "3703788cb4ab46799e03cdef841198ce22951c87251ad5c15721d2f745d73941"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-131.md",
+   "size": 105585,
+   "sha256": "2aa7532d9e9205b64c0e8136eb7098917c8567f3028a8ed2d0487e0bc9696881"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 61041,
-   "sha256": "b94e08be34372995135fbeb5f6f4b4a6717d70c218b9df455a46756592578120"
+   "size": 61051,
+   "sha256": "72214973a8a1b7700c76bf83430a5912f2da88d0a038f52db26a48b42e0b6264"
   },
   {
    "path": "chicla.policy.json",
@@ -365,8 +365,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 14685,
-   "sha256": "026325856fa71c31c4530eed8da2ded8ac81af07e8685e1534a397edb94f3e90"
+   "size": 14719,
+   "sha256": "c8d44c75b3b6f37db9b56db129220f1a8e6f908e826c2de2cba9213c048b3d4a"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -387,6 +387,11 @@
    "path": "docs/OUTRO-ALUNO.md",
    "size": 3256,
    "sha256": "dbaf65a19714fe6bacdf65ad9f56f24165cd0bdb77b66017fafbc07f08d5a117"
+  },
+  {
+   "path": "docs/PLANO-CLI-NOVA.md",
+   "size": 5808,
+   "sha256": "b942a10d28ac9a263c23fd50a3d57328aaab62af2cdba24cd7a5a6b9761ad79c"
   },
   {
    "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
@@ -604,6 +609,11 @@
    "sha256": "e9b8a508b97846d641e3ec9a2f8395a1237ba5afd5af955cd33a9155d3265574"
   },
   {
+   "path": "docs/archive/status/status-archive-done-121-121.md",
+   "size": 449,
+   "sha256": "8d283fdc5a03dfc90423a5816720a6192f6af1cf79e7679405ef749cd38c9176"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-13-18.md",
    "size": 511,
    "sha256": "3415b054f00f5041242e56abe2d0e5d4606fe97635e9dee222c1d5509689048e"
@@ -785,8 +795,8 @@
   },
   {
    "path": "docs/mockup/LEIA-ME.md",
-   "size": 15340,
-   "sha256": "1cca9712c2ce423c17a6fb19aee4d4c5fe6c03e21ffda3bfa6f2dde306b457df"
+   "size": 15335,
+   "sha256": "39a71134b938b34338820be950036381fbff73373ef9883704b14ad42790c148"
   },
   {
    "path": "docs/pt.inforestudante.bot.agendar.plist",
@@ -1546,7 +1556,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "b2d24f2a5e9bf5a97f2366cc7f0a519f5b763dc41cc0bd0a1175616a07e95f8a"
+   "sha256": "afcce9a7e1f69d200206d3753230a4f542ab23c43a90d4deb9ab84d51b760d5f"
   }
  ]
 }
