@@ -2,6 +2,10 @@
 
 Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano está em `docs/PLANO-CLI-NOVA.md`; as decisões D132 a D141 abaixo foram aceites na R131 (as sugestões, tal como estão escritas). Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.
 
+## 2.ª versão (R133)
+
+`ASPETO-DA-CLI-v2.html` é a 1.ª com os acertos que o núcleo obriga (D141), gerada a partir dela; a 1.ª fica como o dono a fez (o `cli/test/mockup-v2.test.js` prende-a pelo hash). Tem 20 ecrãs: os 19 mais o **2b**. O que mudou: **2** (simulação: «5 de 5 simuladas · nada gravado», sem verde; D132) e **2b** (o mesmo «tudo feito» em gravação real, com as confirmadas); **2** e **2b** em estado «terminou» (painel «Execução», «Processo parado», sem «Agora», «Próxima ronda» nem «ao vivo»; D133); **2, 2b, 3 e 4** com as seis verificações reais, a latência à parte (D135); **3, 11 e 12** com o texto da incerta que o núcleo cumpre e sem «tentativas» (D137); **7** («Falta arrancar o agendador: npm run agendar», «4 de 4 passos»); **8** (`agendador.log`); **13** (`: rel`, 1 comando); **14** («liga o computador à corrente», 5/6 com o «Computador» a falhar). **Por tratar:** a D136 no mockup (linhas `REQ`, `PONTO T-120`, «Faltam 90.0 segundos…») e os tons claros dos fundos (R134). A tabela abaixo e o resto deste ficheiro descrevem a 1.ª versão.
+
 ## O que é
 
 - `ASPETO-DA-CLI.html`: o ficheiro que o dono fez (exportado do Claude Design), **sem uma única alteração**; guarda-se tal e qual. Abre-se com duplo clique, no browser, sem rede: tem as fontes JetBrains Mono dentro (a licença OFL vem no comentário do início do ficheiro; não a tirar). Abriu sem erros num Chromium, com os 19 ecrãs.

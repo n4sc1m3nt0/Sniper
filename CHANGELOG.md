@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=132 file=INFORESTUDANTE_BOT_PROJECT_STATUS-132.md app_sha256_12=b759e5cf81b5 changelog_sha256_12=3a2da12f9e7c (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=133 file=INFORESTUDANTE_BOT_PROJECT_STATUS-133.md app_sha256_12=3c837687c2e7 changelog_sha256_12=5014af5e2294 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 133 — mockup 2.ª versão (v2.0.133)
+
+- **Pedido do dono:** `instala npm chicla e avança`, depois `next`.
+- **Feito:** `docs/mockup/ASPETO-DA-CLI-v2.html` (20 ecrãs, gerado a partir da 1.ª, que não mudou): D132 (simulação sem «confirmadas»; novo ecrã 2b em gravação real), D133 (ecrã «terminou»), D135 (seis verificações reais, latência à parte), D137 (sem «tentativas», texto da incerta, ecrã 7) e D141 (`: rel`, `agendador.log`, frase da corrente). `cli/test/mockup-v2.test.js` (7 testes; falham contra a 1.ª versão, passam na 2.ª). `docs/mockup/LEIA-ME.md` e o plano atualizados.
+- **Não feito:** os pontos da D136 no mockup; nenhum código de `cli/src/` nem de `src/`. Testes: núcleo 493, CLI 241.
 
 ## Round 132 — plano de design revisto contra o mockup; D142 (v2.0.132)
 
