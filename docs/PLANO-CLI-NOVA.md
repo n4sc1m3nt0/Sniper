@@ -97,6 +97,7 @@ Cada linha é uma ronda. As de **núcleo** não mexem na CLI e vice-versa.
 | --- | --- | --- | --- |
 | R132 | docs | Este plano revisto contra o mockup e a D142 (feito). | – |
 | R133 | docs | Mockup 2.ª versão (D141) com o ecrã «terminou» (D133), a variante em gravação real (D132), as verificações reais (D135) e os textos da D137; a 1.ª fica intacta. (Feito: `docs/mockup/ASPETO-DA-CLI-v2.html`.) | R132 |
+| R133b | docs | D136 no mockup 2.ª versão: só linhas que o núcleo escreve, com as frases dele. (Feito; o Chicla numerou-a 134, por isso a R134 do plano é a ronda 135.) | R133 |
 | R134 | CLI | Tema: a tabela de cores acima, escuro e claro, com os fundos de realce, os tons de 256 e 16 cores escolhidos à mão e os três tons claros que faltam propostos ao dono. O teste do mockup passa a comparar **todos** os tons com `tema.js` e deixa de afirmar que o claro difere. | R133 |
 | R135 | CLI | Esqueleto novo com tudo o que está na tabela de peças: cabeçalho, linha com o troço em degradé, faixa de veredicto, painéis, linha selecionada, rodapé. Um ecrã com fundos para o dono ver no Mac e no JetBrains antes de seguir. | R134 |
 | R136 | CLI | Primeiro arranque nos quatro passos (passos, barra segmentada, `Esc salta`), com o resumo do ensaio guardado (D138) e o texto das boas-vindas corrigido. | R135 |

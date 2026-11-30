@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=133 file=INFORESTUDANTE_BOT_PROJECT_STATUS-133.md app_sha256_12=3c837687c2e7 changelog_sha256_12=5014af5e2294 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=134 file=INFORESTUDANTE_BOT_PROJECT_STATUS-134.md app_sha256_12=b2d4770a63df changelog_sha256_12=6d8aed9d2458 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 134 — D136 no mockup 2.ª versão (v2.0.134)
+
+- **Pedido do dono:** `avança`, depois de eu sugerir tratar a D136 no mockup antes do tema.
+- **Feito:** o mockup 2.ª versão só mostra linhas que o núcleo escreve (fora `REQ`, `T-120`, «Faltam 90.0…», «Lista lida», «Ronda concluída», «ntfy enviado»; dentro as frases reais do agendador, do `inscrever.js` e do ensaio); «Registo» dos ecrãs 2, 2b e 3 e alturas ajustados; `cli/test/mockup-v2.test.js` com 9 testes. É a R133b do plano (ronda 134 do Chicla).
+- **Não feito:** nenhum código de `cli/src/` nem de `src/`. Testes: núcleo 493, CLI 243.
 
 ## Round 133 — mockup 2.ª versão (v2.0.133)
 

@@ -117,3 +117,21 @@ test('a paleta escura da 2.ª versão continua a ser a de tema.js (todos os ecr�
     });
     assert.equal(escuros, 19);
 });
+
+test('D136: nenhum ecrã mostra o que o núcleo não escreve (REQ, T-120, «Faltam 90.0», «Lista lida», «Ronda concluída»)', () => {
+    const v = ler(V2);
+    for (const [i, t] of v.ecras.entries()) {
+        const texto = corpo(t);
+        assert.doesNotMatch(texto, /\bREQ\b|T-120|Faltam 90|[Ll]ista lida|[Rr]onda concluída|próxima ronda em|a aguardar T-10|ntfy enviado/, v.titulos[i]);
+    }
+});
+
+test('D136: as linhas da consola são as que o núcleo escreve, com as frases dele', () => {
+    const v = ler(V2);
+    assert.match(ecra(v, '4 · '), /Faltam 1\.5 minutos\. A verificar de novo em 30s\.\.\./);
+    assert.match(ecra(v, '4 · '), /Faltam 47\.0 segundos\.\.\./);
+    assert.match(ecra(v, '2b · '), /inscrever\.js terminou normalmente\./);
+    assert.match(ecra(v, '2b · '), /Lock do agendador libertado\./);
+    assert.match(ecra(v, '12 · '), /Reconciliação com a lista \("TP9"\): 1 de 2 turma\(s\) da última gravação aparecem\./);
+    assert.match(ecra(v, '9 · '), /Início do ENSAIO \(não é o bot real/);
+});
