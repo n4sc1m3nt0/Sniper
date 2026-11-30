@@ -96,3 +96,47 @@ export function ListaEstados({ itens }) {
             notas ? h(Text, { color: TEMA.atenuado }, `  ${notas}`) : null);
     }));
 }
+
+const FAIXAS = Object.freeze({
+    sucesso: ['sucesso', 'faixaSucesso'],
+    aviso: ['aviso', 'faixaAviso'],
+    erro: ['erro', 'faixaErro'],
+    info: ['dados', 'faixaInfo']
+});
+
+/** Corta com `…` para caber em `maximo` colunas (pelo menos uma). */
+function cortar(texto, maximo) {
+    const m = Math.max(1, maximo);
+    return texto.length <= m ? texto : `${texto.slice(0, m - 1)}…`;
+}
+
+/**
+ * Faixa de veredicto (mockup, R135): `▎` na cor do estado, o fundo do estado na linha inteira, o texto à esquerda e a
+ * contagem à direita (que nunca se corta). Sem cor os fundos desaparecem e a faixa fica legível só com o `▎` e o texto.
+ */
+export function FaixaVeredicto({ tom, texto, contagem, largura }) {
+    if (!Object.hasOwn(FAIXAS, tom)) throw new Error(`tom desconhecido: ${String(tom)} (esperado sucesso, aviso, erro ou info)`);
+    const [papel, fundo] = FAIXAS[tom];
+    const direita = contagem ? `${contagem} ` : '';
+    const esquerda = cortar(texto, largura - 2 - direita.length - (contagem ? 1 : 0));
+    const enche = Math.max(0, largura - 2 - esquerda.length - direita.length);
+    return h(Text, { backgroundColor: TEMA[fundo] },
+        h(Text, { color: TEMA[papel] }, SIMBOLOS.barraAviso),
+        h(Text, { color: TEMA.texto }, ` ${esquerda}${' '.repeat(enche)}`),
+        direita ? h(Text, { color: TEMA.texto }, direita) : null);
+}
+
+/**
+ * Linha de uma lista (mockup, R135): a selecionada leva `›` e o fundo da seleção na linha inteira; as outras ficam no
+ * mesmo sítio, sem marca nem fundo. Sem cor, o `›` continua a marcar a linha.
+ */
+export function LinhaSelecionada({ nome, detalhe, selecionada = false, largura }) {
+    const nota = detalhe ? `  ${detalhe}` : '';
+    const curto = cortar(nome, largura - 2 - nota.length);
+    const enche = selecionada ? Math.max(0, largura - 2 - curto.length - nota.length) : 0;
+    return h(Text, { backgroundColor: selecionada ? TEMA.selecao : undefined },
+        h(Text, { color: TEMA.identidade }, selecionada ? '›' : ' '),
+        h(Text, { color: TEMA.texto }, ` ${curto}`),
+        nota ? h(Text, { color: TEMA.secundario }, nota) : null,
+        enche ? ' '.repeat(enche) : null);
+}
