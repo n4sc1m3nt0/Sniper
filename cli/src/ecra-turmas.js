@@ -114,7 +114,7 @@ export function EcraTurmas({ colunas, linhas, modo, versao, proposta, gravar }) 
         else if (entrada === 'g' && acabou && gravar && estado.current.escolhas.some(Boolean) && estado.current.resultado?.gravadas === undefined) gravarAgora(); // só grava uma vez
     });
 
-    const base = { colunas, linhas, modo, nome: 'UC-Sniper', versao };
+    const base = { colunas, linhas, modo, nome: 'Sniper', versao };
     if (proposta.erro || grupos.length === 0) {
         return h(Ecra, { ...base, contexto: 'Turmas', teclas: 'Esc volta' },
             h(Painel, { titulo: 'Escolher turmas', tom: 'aviso' }, h(Text, { color: TEMA.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')));

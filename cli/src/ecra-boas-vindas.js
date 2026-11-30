@@ -17,7 +17,7 @@ const DESCRICAO = {
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number }} props */
 export function EcraBoasVindas({ colunas, linhas, modo, versao, credenciais, turmasPorEscolher }) {
     const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher });
-    return h(Ecra, { colunas, linhas, modo, nome: 'UC-Sniper', versao, contexto: 'Boas-vindas', teclas: 'Enter começa · s salta · q sai' },
+    return h(Ecra, { colunas, linhas, modo, nome: 'Sniper', versao, contexto: 'Boas-vindas', teclas: 'Enter começa · s salta · q sai' },
         h(Painel, { titulo: `Passo ${Math.min(atual, passos.length)} de ${passos.length}`, ativo: true },
             ...passos.map((p, i) => h(Text, { key: p.nome, color: TEMA.texto, wrap: 'truncate-end' },
                 h(Text, { color: p.feito ? TEMA.sucesso : i + 1 === atual ? TEMA.identidade : TEMA.atenuado }, p.feito ? SIMBOLOS.feito : i + 1 === atual ? '▸' : '·'),

@@ -11,7 +11,7 @@ const { FASES, transitar, faseDe, podeGravar } = require('../src/maquinaEstados'
 const { carregarEstado, registarFase, resultadoConcluido } = require('../src/estado');
 
 const comPasta = (fn) => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-fases-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-fases-'));
     try { return fn(path.join(pasta, 'estado.json')); } finally { fs.rmSync(pasta, { recursive: true, force: true }); }
 };
 const noFicheiro = (ficheiro, uc) => JSON.parse(fs.readFileSync(ficheiro, 'utf8')).ucs[uc];

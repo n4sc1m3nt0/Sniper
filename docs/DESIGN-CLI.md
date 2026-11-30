@@ -10,7 +10,7 @@ Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revi
 
 **Porquê:** o dono viu a CLI no Mac e achou o aspeto fraco. Medido: o Terminal do macOS anuncia `COLORTERM=truecolor` e o terminal do JetBrains não (`COLORTERM` vazio, `TERMINAL_EMULATOR=JetBrains-JediTerm`); sem `COLORTERM` o Ink arredonda as cores para 256 (ou 16), sem controlo nosso, por isso os dois terminais mostram tons diferentes. A CLI entra no ecrã alternativo; o scroll com a CLI aberta no JetBrains não está explicado (hipótese: esse terminal não o isola, D124).
 
-**Tom.** Sóbria, profissional e amigável, como o Claude Code: o fundo geral e a cor de texto são os do terminal (só os fundos de realce são pintados, D142), quase tudo em texto normal ou apagado, e a cor só entra com um papel. Português de Portugal, tratamento por «tu», frases curtas. Nome na interface: **UC-Sniper** (nome dado na R135, D143). Marca: `✦`. Sem mascote, sem tema espacial, sem faíscas nem outros ornamentos (rejeitados na D123).
+**Tom.** Sóbria, profissional e amigável, como o Claude Code: o fundo geral e a cor de texto são os do terminal (só os fundos de realce são pintados, D142), quase tudo em texto normal ou apagado, e a cor só entra com um papel. Português de Portugal, tratamento por «tu», frases curtas. Nome na interface: **Sniper** (nome dado na R135, D143). Marca: `✦`. Sem mascote, sem tema espacial, sem faíscas nem outros ornamentos (rejeitados na D123).
 
 **Paleta, sete papéis.** O texto normal é a cor por omissão do terminal.
 

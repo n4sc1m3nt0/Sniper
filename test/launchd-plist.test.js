@@ -4,18 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ler = (/** @type {string} */ ficheiro) => fs.readFileSync(path.join(__dirname, '..', 'docs', ficheiro), 'utf8');
-const plist = ler('pt.uc-sniper.agendar.plist');
+const plist = ler('pt.sniper.agendar.plist');
 const doc = ler('AUTOMACAO-MACOS.md');
 
-const MARCADORES = ['/CAMINHO/ABSOLUTO/node', '/CAMINHO/ABSOLUTO/uc-sniper', '/CAMINHO/DA/HOME'];
+const MARCADORES = ['/CAMINHO/ABSOLUTO/node', '/CAMINHO/ABSOLUTO/sniper', '/CAMINHO/DA/HOME'];
 
 // A3 (ronda 71, achado; ronda 74): no Mac do dono, com os logs do launchd dentro de ~/Documents o
 // `launchctl bootstrap` falhou com «Input/output error» (5); com os logs fora dessa pasta carregou.
 
-test('A3: os logs do launchd ficam em ~/Library/Logs/uc-sniper, fora da pasta do projeto', () => {
+test('A3: os logs do launchd ficam em ~/Library/Logs/sniper, fora da pasta do projeto', () => {
     const caminhos = [...plist.matchAll(/<key>(?:StandardOutPath|StandardErrorPath)<\/key>\s*<string>([^<]+)<\/string>/g)].map(m => m[1]);
     assert.equal(caminhos.length, 2, 'stdout e stderr');
-    for (const c of caminhos) assert.ok(c.startsWith('/CAMINHO/DA/HOME/Library/Logs/uc-sniper/'), c);
+    for (const c of caminhos) assert.ok(c.startsWith('/CAMINHO/DA/HOME/Library/Logs/sniper/'), c);
 });
 
 test('A3: o plist só tem os três marcadores que o documento manda trocar', () => {
@@ -28,7 +28,7 @@ test('A3: o plist só tem os três marcadores que o documento manda trocar', () 
 });
 
 test('A3: o documento cria a pasta dos logs antes de carregar o agente', () => {
-    const criar = doc.indexOf('mkdir -p ~/Library/Logs/uc-sniper');
+    const criar = doc.indexOf('mkdir -p ~/Library/Logs/sniper');
     assert.ok(criar > 0);
     assert.ok(criar < doc.indexOf('launchctl bootstrap gui/'), 'o comando, não a menção no texto');
 });
@@ -39,8 +39,8 @@ test('A3: o documento avisa das pastas protegidas do macOS e do erro visto', () 
 });
 
 test('A3: os logs do launchd que o documento manda ver são os do plist', () => {
-    assert.match(doc, /~\/Library\/Logs\/uc-sniper\/launchd\.stdout\.log/);
-    assert.match(doc, /~\/Library\/Logs\/uc-sniper\/launchd\.stderr\.log/);
+    assert.match(doc, /~\/Library\/Logs\/sniper\/launchd\.stdout\.log/);
+    assert.match(doc, /~\/Library\/Logs\/sniper\/launchd\.stderr\.log/);
     assert.match(plist, /launchd\.stdout\.log/);
     assert.match(plist, /launchd\.stderr\.log/);
 });

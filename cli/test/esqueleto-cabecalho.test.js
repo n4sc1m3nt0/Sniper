@@ -11,7 +11,7 @@ const { Ecra } = await import('../src/ecra.js');
 const { aplicarTema, degradeDe, TEMA } = await import('../src/tema.js');
 
 const semCor = texto => texto.replace(/\u001B\[[0-9;]*m/g, '');
-const base = { colunas: 80, linhas: 24, modo: 'simulacao', nome: 'UC-Sniper', versao: '2.0.137', contexto: 'Estado', teclas: 'Enter continua · q sai' };
+const base = { colunas: 80, linhas: 24, modo: 'simulacao', nome: 'Sniper', versao: '2.0.137', contexto: 'Estado', teclas: 'Enter continua · q sai' };
 const quadro = (props = {}) => render(h(Ecra, { ...base, ...props }, h(Text, null, 'corpo'))).lastFrame().split('\n');
 const LILAS = '38;2;196;181;253';
 const AZUL = '38;2;140;200;240';
@@ -35,9 +35,9 @@ test('degradeDe: a 256 cores, a 16 e sem cor não há degradé (o tom da identid
 
 test('cabeçalho: o nome tem o degradé do mockup, da primeira à última letra', () => {
     const linha = quadro()[0];
-    assert.ok(linha.includes(`${LILAS}m`) && linha.includes(`${LILAS}mU`), 'a primeira letra é lilás');
+    assert.ok(linha.includes(`${LILAS}m`) && linha.includes(`${LILAS}mS`), 'a primeira letra é lilás');
     assert.ok(linha.includes(`${AZUL}mr`), 'a última letra é azul');
-    assert.match(semCor(linha), /^ ✦ UC-Sniper v2\.0\.137\s/, 'o texto não muda');
+    assert.match(semCor(linha), /^ ✦ Sniper v2\.0\.137\s/, 'o texto não muda');
 });
 
 test('linha por baixo do cabeçalho: troço de 9 colunas em degradé e depois ─ até ao fim', () => {

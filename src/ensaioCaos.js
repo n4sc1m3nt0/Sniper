@@ -49,7 +49,7 @@ async function esperarMock(url, filho) {
 }
 
 async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {}) {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-ensaio-caos-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-ensaio-caos-'));
     const porta = await portaLivre();
     const url = `http://127.0.0.1:${porta}`;
     const envBase = { ...process.env, MOCK_PORT: String(porta), MOCK_CENARIOS: 'caos', MOCK_CHAOS_PERCENT: '30', MOCK_CHAOS_SEED: '20261123', MOCK_DELAY_MS: '0' };

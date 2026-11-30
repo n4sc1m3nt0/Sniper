@@ -63,8 +63,8 @@ test('faixa: com título e texto compridos corta-se o texto e a contagem fica se
 });
 
 test('cabeçalho: ✦ na cor da identidade antes do nome e «v» antes da versão (mockup, ecrã 2)', () => {
-    const q = render(h(Ecra, { colunas: 80, linhas: 24, modo: 'simulacao', nome: 'UC-Sniper', versao: '2.0.139', contexto: 'Estado', teclas: 'q sai' }, h(Text, null, 'corpo'))).lastFrame();
+    const q = render(h(Ecra, { colunas: 80, linhas: 24, modo: 'simulacao', nome: 'Sniper', versao: '2.0.139', contexto: 'Estado', teclas: 'q sai' }, h(Text, null, 'corpo'))).lastFrame();
     const linha = semCor(q).split('\n')[0];
-    assert.match(linha, /^ ✦ UC-Sniper v2\.0\.139\s/);
+    assert.match(linha, /^ ✦ Sniper v2\.0\.139\s/);
     assert.ok(q.includes(`${IDENTIDADE}✦`), '✦ na identidade');
 });

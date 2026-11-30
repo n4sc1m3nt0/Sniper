@@ -66,7 +66,7 @@ async function verificarComPush(ponto, { config = lerConfig(), verificar = execu
     let ok = false;
     try { ok = await verificar(); } catch (_) { ok = false; }
     const prefixoModo = ponto === 'T-60' && modo ? `${modo.simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · ` : '';
-    const push = await notificar(config, `${prefixoModo}UC-Sniper ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`,
+    const push = await notificar(config, `${prefixoModo}Sniper ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`,
         ok ? 'Verificações concluídas; autorização provisória.' : 'Verificações falharam; inscrição bloqueada.');
     return ok && push;
 }

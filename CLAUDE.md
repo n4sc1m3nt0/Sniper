@@ -45,7 +45,7 @@ Secrets and junk are never put in a delivery zip or read into a conversation: `.
 4. Tell the owner which old files to remove from the repository, if the delivery lists any.
 5. When you give commands to run, the code box holds commands only, never a comment (not on its own line, not at the end of one). The explanation goes in a separate reply outside the box.
 
-## 5. Rules of this project (UC-Sniper)
+## 5. Rules of this project (Sniper)
 
 The bot acts on the owner's real university account (InforEstudante, Universidade de Coimbra). These rules come on top of the ones above.
 

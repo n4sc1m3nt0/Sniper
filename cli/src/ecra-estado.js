@@ -99,6 +99,6 @@ export function EcraEstado({ colunas, linhas, modo, versao, dados, ajudaVisivel 
     } else {
         miolo = h(Principal, { dados, detalhes, caminhos, paleta, maxItens: corpo - EXCESSO_DO_PAINEL - 1 });
     }
-    return h(Ecra, { colunas, linhas, modo, nome: 'UC-Sniper', versao, contexto: 'Estado', hora: hora(dados.resumo?.atualizadoEm), teclas: [comTurmas && 't turmas', comEnsaio && 'e ensaio'].filter(Boolean).join(' · ') || undefined, ajuda },
+    return h(Ecra, { colunas, linhas, modo, nome: 'Sniper', versao, contexto: 'Estado', hora: hora(dados.resumo?.atualizadoEm), teclas: [comTurmas && 't turmas', comEnsaio && 'e ensaio'].filter(Boolean).join(' · ') || undefined, ajuda },
         aviso, miolo);
 }

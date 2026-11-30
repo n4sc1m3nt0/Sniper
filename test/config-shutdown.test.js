@@ -37,7 +37,7 @@ test('carrega config.json e valida antes de a devolver', () => {
     const fs = require('node:fs');
     const os = require('node:os');
     const path = require('node:path');
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-config-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-config-'));
     const ficheiro = path.join(pasta, 'config.json');
     try {
         fs.writeFileSync(ficheiro, JSON.stringify(configValida()));

@@ -1,6 +1,6 @@
 # Mockup do novo aspeto da CLI
 
-> **Nota (R135, R136):** o projeto passou a chamar-se **UC-Sniper** (D143). O cabeçalho dos ecrãs da **2.ª versão** (`ASPETO-DA-CLI-v2.html`) diz agora `UC-Sniper`, num só nome com o degradé (D146, R136). A **1.ª versão** (`ASPETO-DA-CLI.html`) fica intacta, como a D141 manda (o teste prende-a por hash), e mantém o nome antigo («InforEstudante Bot»). O ecrã claro e os fundos de realce da 2.ª versão são os de `cli/src/tema.js`, comparados em `cli/test/mockup-v2.test.js`.
+> **Nota (R135, R136):** o projeto passou a chamar-se **Sniper** (D143). O cabeçalho dos ecrãs da **2.ª versão** (`ASPETO-DA-CLI-v2.html`) diz agora `Sniper`, num só nome com o degradé (D146, R136). A **1.ª versão** (`ASPETO-DA-CLI.html`) fica intacta, como a D141 manda (o teste prende-a por hash), e mantém o nome antigo («InforEstudante Bot»). O ecrã claro e os fundos de realce da 2.ª versão são os de `cli/src/tema.js`, comparados em `cli/test/mockup-v2.test.js`.
 
 Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano está em `docs/PLANO-CLI-NOVA.md`; as decisões D132 a D141 abaixo foram aceites na R131 (as sugestões, tal como estão escritas). Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.
 

@@ -63,7 +63,7 @@ export function modoEscolhido({ modo, env = {}, doRegisto = null }) {
 
 /** Texto simples (sem escapes): o que se escreve no ecrã normal ao sair e quando não há terminal interativo. */
 export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
-    const linhas = [`UC-Sniper · ${etiquetaDoModo(modo).texto.trim()} · ${hora.toLocaleTimeString('pt-PT')}`];
+    const linhas = [`Sniper · ${etiquetaDoModo(modo).texto.trim()} · ${hora.toLocaleTimeString('pt-PT')}`];
     if (dados.erro) {
         linhas.push('Não consegui ler o estado.', dados.erro);
     } else if (!dados.resumo.total) {

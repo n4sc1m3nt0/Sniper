@@ -8,7 +8,7 @@ import { FaixaVeredicto, LinhaSelecionada } from './componentes.js';
 
 export function EcraFundos({ colunas, linhas, modo, versao }) {
     const largura = colunas - 2;
-    return h(Ecra, { colunas, linhas, modo, nome: 'UC-Sniper', versao, contexto: 'Fundos', teclas: 'q sai' },
+    return h(Ecra, { colunas, linhas, modo, nome: 'Sniper', versao, contexto: 'Fundos', teclas: 'q sai' },
         h(Text, { color: TEMA.texto, wrap: 'truncate-end' }, 'Ecrã de demonstração: nada daqui é estado real.'),
         h(Text, { color: TEMA.secundario, wrap: 'truncate-end' }, 'Os fundos pintados são os do mockup (D142).'),
         h(Text, null, ' '),

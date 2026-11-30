@@ -116,7 +116,7 @@ function gerarIcs(aulas, { agora = new Date() } = {}) {
     const linhas = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//uc-sniper//horario//PT',
+        'PRODID:-//sniper//horario//PT',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
         'X-WR-CALNAME:Horário InforEstudante',

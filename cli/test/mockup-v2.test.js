@@ -142,13 +142,13 @@ test('R136: na 2.ª versão, o ecrã claro e os fundos de realce de todos os ecr
     assert.ok(fundosVistos >= 10, `poucos fundos comparados: ${fundosVistos}`);
 });
 
-test('D146: o cabeçalho de todos os ecrãs da 2.ª versão diz UC-Sniper, sem o nome antigo (a 1.ª fica intacta, D141)', () => {
+test('D146: o cabeçalho de todos os ecrãs da 2.ª versão diz Sniper, sem o nome antigo (a 1.ª fica intacta, D141)', () => {
     {
         const v = ler(V2);
         let cabecalhos = 0;
         for (const [i, t] of v.ecras.entries()) {
             assert.doesNotMatch(t, /class="name">InforEstudante<\/span>|class="bot">Bot</, `${v.titulos[i]}: cabeçalho com o nome antigo`);
-            cabecalhos += (t.match(/class="name">UC-Sniper<\/span>/g) ?? []).length;
+            cabecalhos += (t.match(/class="name">Sniper<\/span>/g) ?? []).length;
         }
         assert.ok(cabecalhos >= 19, `esperava-se o nome novo em todos os ecrãs, há ${cabecalhos}`);
     }

@@ -160,10 +160,10 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             prazoMs: alvo.getTime() - 60 * 60_000,
             sincronizar: () => sincronizarRelogioServidor(baseUrl),
             inspecionar: opcoes => inspecionarHost(opcoes),
-            avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}UC-Sniper: à espera de condições`,
+            avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}Sniper: à espera de condições`,
                 `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
                 texto => log(texto)),
-            avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}UC-Sniper: VERMELHO, não vai inscrever`,
+            avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}Sniper: VERMELHO, não vai inscrever`,
                 `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo.`,
                 texto => log(texto)),
             log: texto => log(texto)

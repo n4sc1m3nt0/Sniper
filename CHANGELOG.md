@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=139 file=UC_SNIPER_PROJECT_STATUS-139.md app_sha256_12=901e2f148252 changelog_sha256_12=1111a76c518f (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=140 file=UC_SNIPER_PROJECT_STATUS-140.md app_sha256_12=7653c10055b0 changelog_sha256_12=a591199f94a5 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 140 — o projeto passa a chamar-se Sniper (v2.0.140)
+
+- **Pedido do dono:** `instala npm chicla e renomeia o projeto para apenas Sniper`; depois, `termina a ronda, atualiza os documentos e faz a entrega completa`.
+- **Base:** `npm install` na raiz e em `cli/` (o Chicla `^0.4.0` já estava nas dependências de desenvolvimento); núcleo 498 e CLI 292 testes, `bump-round --verify` e `check-manifest` limpos.
+- **Feito (D152):** «UC-Sniper» passa a «Sniper» e `uc-sniper` a `sniper` nos ficheiros vivos: `package.json` e `cli/package.json` (`sniper`, `sniper-cli`) e os dois `package-lock.json`; código, testes, README, `CLAUDE.md`, `AGENTS.md` e docs; os prefixos dos ficheiros temporários; `docs/pt.uc-sniper.agendar.plist` passa a `docs/pt.sniper.agendar.plist` (label `pt.sniper.agendar`); o cabeçalho dos 20 ecrãs de `docs/mockup/ASPETO-DA-CLI-v2.html` (o bloco embutido foi regenerado; a 1.ª versão não foi tocada, o teste prende-a por hash) e o `LEIA-ME.md` do mockup. Testes ajustados: `esqueleto-cabecalho` (a primeira letra do degradé é `S`) e `nome-do-projeto` (os pacotes e o plist com o nome novo).
+- **Não mexido:** `CHANGELOG.md`, `ROADMAP.md` (exceto a D152), `docs/archive`, as auditorias e os ficheiros de estado antigos (histórico, como a R135 manda); o sufixo `@inforestudante-bot` dos UID do `.ics` (D145); o prefixo `UC_SNIPER` do ficheiro de estado (D152, aberta).
+- **Não feito:** nada corrido no site real, no Mac nem em gravação real. Quem já instalou o LaunchAgent com a label antiga `pt.uc-sniper.agendar` tem de o recarregar com a nova.
+- **Notado:** as entradas «Last updated» das rondas 135 a 138 continuam por escrever (já dito na R139). Testes: núcleo 498, CLI 292; `npm run check` e `npm run typecheck` limpos.
+- **Aberta:** D152 (D150 e D151 continuam por confirmar).
 
 ## Round 139 — fidelidade ao mockup depois da captura do Mac: modo a cores, barra da faixa, cabeçalho (v2.0.139)
 

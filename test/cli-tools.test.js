@@ -82,7 +82,7 @@ test('diagnóstico mascara credenciais, cookies, emails, IDs e query strings', (
 });
 
 test('limpador só lista ficheiros anteriores ao limite', () => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-clean-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-clean-'));
     try {
         const logs = path.join(pasta, 'execucao-antiga.log');
         const recente = path.join(pasta, 'execucao-nova.log');
@@ -117,7 +117,7 @@ test('telemetria guarda latência sem query string ou IDs longos', async () => {
 });
 
 test('agendador transmite stdout/stderr em streaming para terminal e log', async () => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-spawn-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-spawn-'));
     const ficheiroLog = path.join(pasta, 'agendador.log');
     const stdout = new PassThrough(); const stderr = new PassThrough(); const filho = /** @type {any} */ (new EventEmitter());
     filho.stdout = stdout; filho.stderr = stderr;
