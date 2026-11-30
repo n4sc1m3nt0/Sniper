@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=131 file=INFORESTUDANTE_BOT_PROJECT_STATUS-131.md app_sha256_12=b759e5cf81b5 changelog_sha256_12=4de371bc797d (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=132 file=INFORESTUDANTE_BOT_PROJECT_STATUS-132.md app_sha256_12=b759e5cf81b5 changelog_sha256_12=3a2da12f9e7c (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 132 — plano de design revisto contra o mockup; D142 (v2.0.132)
+
+- **Pedido do dono:** perguntou porque ficavam os fundos de fora («era suposto a CLI ser exatamente igual ao mockup dentro do possível»), confirmou que a D122 sai e pediu que o plano esteja estritamente de acordo com o mockup.
+- **Feito:** D142 (fundos de realce do mockup entram; revoga o «sem fundo pintado» da D122, o híbrido mantém-se). `docs/PLANO-CLI-NOVA.md` refeito: regra de ouro (o mockup manda), todos os tons do mockup nos dois temas, tabela de peças traduzidas para células, tabela dos únicos desvios com a razão do núcleo; rondas renumeradas (R132 a R142, com o mockup 2.ª versão na R133). ROADMAP, LEIA-ME e DESIGN-CLI atualizados.
+- **Notado:** o mockup só tem um ecrã claro e esse não usa as faixas verde, vermelha e azul: faltam esses três tons claros (a R134 propõe-nos ao dono).
+- **Não feito:** nenhum código nem teste novo (só documentação); o mockup 2.ª versão. Testes como antes: CLI 234, núcleo 493.
 
 ## Round 131 — plano de design da CLI nova; D132 a D141 aceites (v2.0.131)
 
