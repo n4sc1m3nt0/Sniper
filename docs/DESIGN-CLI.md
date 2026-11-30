@@ -6,35 +6,49 @@ Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revi
 
 ## Direção visual revista (R119: D118, D119, D122, D123)
 
-**Estado:** aceite pelo dono na ronda 119 e implementada por partes (ordem da D120, aceite na R120). **Feito na R120:** cores por profundidade e por terminal, `--tema`, `--cores`, `NO_COLOR` e sem fundo pintado. **Feito na R122:** etiqueta do modo como ponto de cor, linha fina por baixo do cabeçalho e barra `━`/`╌`. **Feito na R123:** título e contador dentro da linha do painel e borda por estado. **Feito na R124:** `▎` nos avisos curtos (`AvisoCurto`), barra partida em verde e amarelo com incertas (com a nota ao lado do número) e a hora ao lado do modo, à direita do cabeçalho (a do último registo, não o relógio). **Feito na R125:** a barra do ecrã de estado é verde (D129) e, no JetBrains, a CLI corre em fluxo, sem ecrã alternativo (D124; por confirmar no G-10). **Feito na R126 e R127:** onboarding (boas-vindas e sequência guiada). **Feito na R128:** animações (arco e brilho no «a trabalhar» do ensaio, `--no-motion`; D131 aceite na R129). **Feito na R129:** o spinner de pontos saiu do código. **Falta:** o G-10 (do dono). Onde houver diferença, esta secção é o alvo e as outras são o que o código faz hoje; cada ronda que implementa uma parte atualiza a secção correspondente.
+**Estado:** aceite pelo dono na ronda 119 e implementada por partes (ordem da D120, aceite na R120). **Feito na R120:** cores por profundidade e por terminal, `--tema`, `--cores`, `NO_COLOR` e sem fundo pintado. **Feito na R122:** etiqueta do modo como ponto de cor, linha fina por baixo do cabeçalho e barra `━`/`╌`. **Feito na R123:** título e contador dentro da linha do painel e borda por estado. **Feito na R124:** `▎` nos avisos curtos (`AvisoCurto`), barra partida em verde e amarelo com incertas (com a nota ao lado do número) e a hora ao lado do modo, à direita do cabeçalho (a do último registo, não o relógio). **Feito na R125:** a barra do ecrã de estado é verde (D129) e, no JetBrains, a CLI corre em fluxo, sem ecrã alternativo (D124; por confirmar no G-10). **Feito na R126 e R127:** onboarding (boas-vindas e sequência guiada). **Feito na R128:** animações (arco e brilho no «a trabalhar» do ensaio, `--no-motion`; D131 aceite na R129). **Feito na R129:** o spinner de pontos saiu do código. **Falta:** o G-10 (do dono). Onde houver diferença, esta secção é o alvo e as outras são o que o código faz hoje; cada ronda que implementa uma parte atualiza a secção correspondente. **Feito na R136:** tema com todos os tons do mockup (tons claros novos) e os fundos de realce, nas quatro profundidades (D142).
 
 **Porquê:** o dono viu a CLI no Mac e achou o aspeto fraco. Medido: o Terminal do macOS anuncia `COLORTERM=truecolor` e o terminal do JetBrains não (`COLORTERM` vazio, `TERMINAL_EMULATOR=JetBrains-JediTerm`); sem `COLORTERM` o Ink arredonda as cores para 256 (ou 16), sem controlo nosso, por isso os dois terminais mostram tons diferentes. A CLI entra no ecrã alternativo; o scroll com a CLI aberta no JetBrains não está explicado (hipótese: esse terminal não o isola, D124).
 
-**Tom.** Sóbria, profissional e amigável, como o Claude Code: o fundo e a cor de texto são os do terminal (sem fundo pintado), quase tudo em texto normal ou apagado, e a cor só entra com um papel. Português de Portugal, tratamento por «tu», frases curtas. Nome na interface: **UC-Sniper** (nome dado na R135, D143). Marca: `✦`. Sem mascote, sem tema espacial, sem faíscas nem outros ornamentos (rejeitados na D123).
+**Tom.** Sóbria, profissional e amigável, como o Claude Code: o fundo geral e a cor de texto são os do terminal (só os fundos de realce são pintados, D142), quase tudo em texto normal ou apagado, e a cor só entra com um papel. Português de Portugal, tratamento por «tu», frases curtas. Nome na interface: **UC-Sniper** (nome dado na R135, D143). Marca: `✦`. Sem mascote, sem tema espacial, sem faíscas nem outros ornamentos (rejeitados na D123).
 
 **Paleta, sete papéis.** O texto normal é a cor por omissão do terminal.
 
 | Papel | Para quê | Escuro | Claro |
 | --- | --- | --- | --- |
-| Identidade | marca, título dos painéis, painel em foco, passo atual, rotação | `#B9B4F2` | `#6B5FC7` |
-| Destaque | números e teclas de atalho | `#F2B49C` | `#B4583F` |
-| Dados | horas, códigos de turma, prazos, nomes de ficheiros | `#9CC5EE` | `#2F6BB0` |
-| Sucesso | confirmado `✔`, barra de progresso | `#A9D8A0` | `#3F7F45` |
-| Aviso | simulação, incerto `▲` | `#EBCB86` | `#92650A` |
-| Erro | falhas, gravação real | `#EE9CA0` | `#B0414B` |
-| Secundário | linhas, rótulos | `#8F8D95` | `#8A857C` |
+| Identidade | marca, título dos painéis, painel em foco, passo atual, rotação | `#B9B4F2` | `#5B4FB8` |
+| Destaque | números e teclas de atalho | `#F2B49C` | `#A34B33` |
+| Dados | horas, códigos de turma, prazos, nomes de ficheiros | `#9CC5EE` | `#245C9C` |
+| Sucesso | confirmado `✔`, barra de progresso | `#A9D8A0` | `#2F6F36` |
+| Aviso | simulação, incerto `▲` | `#EBCB86` | `#7D5508` |
+| Erro | falhas, gravação real | `#EE9CA0` | `#A3343F` |
+| Secundário | linhas, rótulos | `#8F8D95` | `#6E695F` |
 
 Estes são os valores de 24 bits. Os de 256 e 16 cores são escolhidos à mão (R120), porque o arredondamento automático juntava papéis diferentes no mesmo tom:
 
 | Papel | Escuro, 256 | Escuro, 16 | Claro, 256 | Claro, 16 |
 | --- | --- | --- | --- | --- |
-| Identidade | 147 | `magentaBright` | 62 | `magenta` |
-| Destaque | 216 | `yellowBright` | 166 | `blue` |
+| Identidade | 147 | `magentaBright` | 61 | `magenta` |
+| Destaque | 216 | `yellowBright` | 130 | `blue` |
 | Dados | 153 | `blueBright` | 25 | `cyan` |
-| Sucesso | 151 | `greenBright` | 65 | `green` |
+| Sucesso | 151 | `greenBright` | 22 | `green` |
 | Aviso | 222 | `yellow` | 94 | `yellow` |
-| Erro | 217 | `redBright` | 167 | `red` |
-| Secundário | 246 | `gray` | 102 | `gray` |
+| Erro | 217 | `redBright` | 124 | `red` |
+| Secundário | 246 | `gray` | 59 | `gray` |
+
+**Fundos de realce e linhas (D142, R136).** São os do mockup; o fundo geral e o texto continuam a ser os do terminal. No claro, `faixaSucesso`, `faixaErro` e `faixaInfo` não existem no mockup e são tons propostos na R136 (D147).
+
+| Fundo | Onde | Escuro | Claro | Escuro, 256 | Claro, 256 | 16 cores |
+| --- | --- | --- | --- | --- | --- | --- |
+| `linha` | linhas e bordas | `#3A3943` | `#CFCABF` | 237 | 187 | `gray` |
+| `selecao` | linha selecionada, pílula | `#25242E` | `#EFEBE0` | 235 | 254 | sem fundo |
+| `blocoConsola` | bloco da consola | `#101015` | `#F1EEE5` | 233 | 255 | sem fundo |
+| `faixaSucesso` | faixa de veredicto, feito | `#1D2A20` | `#E6F1DF` (proposto) | sem fundo | 194 | sem fundo |
+| `faixaAviso` | faixa de veredicto, aviso | `#2D2819` | `#F6EBCF` | sem fundo | 230 | sem fundo |
+| `faixaErro` | faixa de veredicto, erro | `#2F1F22` | `#FAE7E7` (proposto) | sem fundo | 224 | sem fundo |
+| `faixaInfo` | faixa de veredicto, informação | `#1B2633` | `#E3EDF8` (proposto) | sem fundo | 195 | sem fundo |
+
+«Sem fundo» é `undefined` no tema: não se pinta nada e a faixa lê-se só pela `▎` na cor do estado e pelo texto, como sem cor. No escuro a 256 cores o cubo não tem tons escuros com tinta que deixem o secundário legível (o verde 22 e o oliva 58 dão cerca de 2,6 e 2,2:1), por isso as faixas ficam sem fundo. O contraste é medido em `cli/test/tema-fundos.test.js` (WCAG): papéis sobre o fundo do terminal, e texto, dados e a cor da faixa sobre cada fundo, com mínimo de 4,5 a 24 bits e de 4,4 a 256 cores (o cubo tem seis níveis por canal), e 4,4 para o secundário sobre os fundos (o `--wb` escuro do mockup dá 4,49).
 
 Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal claro usam-se os tons mais fundos, porque os pastéis perdem contraste em fundo branco. Sem cor por UC (D125, aceite na R120).
 
@@ -83,7 +97,7 @@ Pressupõe-se um terminal com UTF-8 (Windows Terminal, iTerm2, o Terminal do mac
 
 ## Cores (D91, D94, D96; revisto na R120: D119, D122)
 
-Sem fundo pintado e sem cor de texto própria: usa as do terminal. Sete papéis de cor (tabela em «Direção visual revista») em dois temas, escuro e claro, com um tom escolhido para cada profundidade.
+Fundo geral e cor de texto são os do terminal; só os fundos de realce são pintados (D142, R136). Sete papéis de cor (tabela em «Direção visual revista») em dois temas, escuro e claro, com um tom escolhido para cada profundidade.
 
 - **Profundidade** (a primeira regra que se aplica): `--cores 24|256|16|0`; `NO_COLOR` (sem cor); `FORCE_COLOR` (0, 1, 2, 3); `COLORTERM=truecolor` ou `24bit`, ou Windows Terminal (`WT_SESSION`): 24 bits; `TERM=dumb`: sem cor; `TERM` com `256color`: 256 cores; o resto: 16 cores. O ponto de arranque (`principal.js`) escolhe-a antes de carregar o Ink e alinha o `FORCE_COLOR` com ela, porque o chalk do Ink só o lê ao carregar.
 - **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro.

@@ -55,10 +55,10 @@ test('criarTema: formato por profundidade e valores escolhidos', () => {
     assert.equal(escuro24.destaque, '#F2B49C');
     assert.equal(escuro24.aviso, '#EBCB86');
     assert.equal(escuro24.erro, '#EE9CA0');
-    assert.equal(criarTema({ profundidade: 24, tema: 'claro' }).identidade, '#6B5FC7');
+    assert.equal(criarTema({ profundidade: 24, tema: 'claro' }).identidade, '#5B4FB8');
     assert.equal(criarTema({ profundidade: 8, tema: 'escuro' }).identidade, 'ansi256(147)');
     assert.equal(criarTema({ profundidade: 8, tema: 'escuro' }).destaque, 'ansi256(216)');
-    assert.equal(criarTema({ profundidade: 8, tema: 'claro' }).erro, 'ansi256(167)');
+    assert.equal(criarTema({ profundidade: 8, tema: 'claro' }).erro, 'ansi256(124)');
     assert.match(criarTema({ profundidade: 4, tema: 'escuro' }).sucesso, /^(green|greenBright)$/);
 });
 

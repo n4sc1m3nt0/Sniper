@@ -20,24 +20,24 @@ Escrito na ronda 131 e revisto na R132 (D142), depois de o dono aceitar as suges
 
 | Papel | Escuro | Claro | Origem |
 | --- | --- | --- | --- |
-| Identidade (`--i`) | `#B9B4F2` | `#5B4FB8` | em `tema.js` no escuro; claro a mudar (R134) |
-| Destaque (`--d`) | `#F2B49C` | `#A34B33` | idem |
-| Dados (`--k`) | `#9CC5EE` | `#245C9C` | idem |
-| Sucesso (`--s`) | `#A9D8A0` | `#2F6F36` | idem |
-| Aviso (`--a`) | `#EBCB86` | `#7D5508` | idem |
-| Erro (`--e`) | `#EE9CA0` | `#A3343F` | idem |
-| Secundário (`--m`) | `#8F8D95` | `#6E695F` | idem |
-| Linhas e bordas (`--ln`) | `#3A3943` | `#CFCABF` | novo em `tema.js` (R134) |
-| Linha selecionada, pílula (`--sel`) | `#25242E` | `#EFEBE0` | novo (fundo de realce, D142) |
-| Bloco da consola (`--cb`) | `#101015` | `#F1EEE5` | novo (fundo de realce) |
-| Faixa de sucesso (`--vb`) | `#1D2A20` | **falta no mockup** | novo (fundo de realce) |
-| Faixa de aviso (`--wb`) | `#2D2819` | `#F6EBCF` | novo (fundo de realce) |
-| Faixa de erro (`--rb`) | `#2F1F22` | **falta no mockup** | novo (fundo de realce) |
-| Faixa de informação (`--ib`) | `#1B2633` | **falta no mockup** | novo (fundo de realce) |
+| Identidade (`--i`) | `#B9B4F2` | `#5B4FB8` | em `tema.js` (R136) |
+| Destaque (`--d`) | `#F2B49C` | `#A34B33` | em `tema.js` (R136) |
+| Dados (`--k`) | `#9CC5EE` | `#245C9C` | em `tema.js` (R136) |
+| Sucesso (`--s`) | `#A9D8A0` | `#2F6F36` | em `tema.js` (R136) |
+| Aviso (`--a`) | `#EBCB86` | `#7D5508` | em `tema.js` (R136) |
+| Erro (`--e`) | `#EE9CA0` | `#A3343F` | em `tema.js` (R136) |
+| Secundário (`--m`) | `#8F8D95` | `#6E695F` | em `tema.js` (R136) |
+| Linhas e bordas (`--ln`) | `#3A3943` | `#CFCABF` | em `tema.js` (R136) |
+| Linha selecionada, pílula (`--sel`) | `#25242E` | `#EFEBE0` | em `tema.js` (R136) |
+| Bloco da consola (`--cb`) | `#101015` | `#F1EEE5` | em `tema.js` (R136) |
+| Faixa de sucesso (`--vb`) | `#1D2A20` | `#E6F1DF` (proposto, D147) | em `tema.js` (R136) |
+| Faixa de aviso (`--wb`) | `#2D2819` | `#F6EBCF` | em `tema.js` (R136) |
+| Faixa de erro (`--rb`) | `#2F1F22` | `#FAE7E7` (proposto, D147) | em `tema.js` (R136) |
+| Faixa de informação (`--ib`) | `#1B2633` | `#E3EDF8` (proposto, D147) | em `tema.js` (R136) |
 | Texto (`--tx`) | `#E6E4EE` | `#2B2A33` | **os do terminal** |
 | Fundo da caixa (`--bg`), painel do «chrome» (`--panel`) | `#16161C`, `#1D1D25` | `#FBF9F4`, `#F3F0E7` | **os do terminal**; o «chrome» (os três pontos e o título) é só do mockup |
 
-O mockup só mostra um ecrã claro e esse não usa `--vb`, `--rb` nem `--ib`: a R134 propõe esses três tons claros na mesma família (fundos claros, texto escuro por cima) e mostra-os ao dono antes de os fixar. O fundo geral e a cor do texto são os do terminal, porque o mockup os assume do terminal e uma CLI que repintasse o ecrã inteiro tiraria ao dono o tema do seu terminal; todos os outros fundos são pintados (D142).
+O mockup só mostra um ecrã claro e esse não usa `--vb`, `--rb` nem `--ib`: a R134 (ronda 136) propõe esses três tons claros na mesma família (fundos claros, texto escuro por cima) e mostra-os ao dono antes de os fixar (D147). O fundo geral e a cor do texto são os do terminal, porque o mockup os assume do terminal e uma CLI que repintasse o ecrã inteiro tiraria ao dono o tema do seu terminal; todos os outros fundos são pintados (D142).
 
 ### Peças (tal como estão no mockup, traduzidas para células de terminal)
 
@@ -98,7 +98,7 @@ Cada linha é uma ronda. As de **núcleo** não mexem na CLI e vice-versa.
 | R132 | docs | Este plano revisto contra o mockup e a D142 (feito). | – |
 | R133 | docs | Mockup 2.ª versão (D141) com o ecrã «terminou» (D133), a variante em gravação real (D132), as verificações reais (D135) e os textos da D137; a 1.ª fica intacta. (Feito: `docs/mockup/ASPETO-DA-CLI-v2.html`.) | R132 |
 | R133b | docs | D136 no mockup 2.ª versão: só linhas que o núcleo escreve, com as frases dele. (Feito; o Chicla numerou-a 134, por isso a R134 do plano é a ronda 135.) | R133 |
-| R134 | CLI | Tema: a tabela de cores acima, escuro e claro, com os fundos de realce, os tons de 256 e 16 cores escolhidos à mão e os três tons claros que faltam propostos ao dono. O teste do mockup passa a comparar **todos** os tons com `tema.js` e deixa de afirmar que o claro difere. | R133 |
+| R134 | CLI | Tema: a tabela de cores acima, escuro e claro, com os fundos de realce, os tons de 256 e 16 cores escolhidos à mão e os três tons claros que faltam propostos ao dono. O teste do mockup passa a comparar **todos** os tons com `tema.js` e deixa de afirmar que o claro difere. (Feito na ronda 136, com a D146: o nome novo no mockup 2.ª versão; a 1.ª fica intacta, pinada por hash.) | R133 |
 | R135 | CLI | Esqueleto novo com tudo o que está na tabela de peças: cabeçalho, linha com o troço em degradé, faixa de veredicto, painéis, linha selecionada, rodapé. Um ecrã com fundos para o dono ver no Mac e no JetBrains antes de seguir. | R134 |
 | R136 | CLI | Primeiro arranque nos quatro passos (passos, barra segmentada, `Esc salta`), com o resumo do ensaio guardado (D138) e o texto das boas-vindas corrigido. | R135 |
 | R137 | CLI | Ecrã de estado com o que o núcleo já dá: estados por UC honestos (D132), «terminou» (D133), textos da incerta (D137). Sem painéis ao vivo. | R135 |

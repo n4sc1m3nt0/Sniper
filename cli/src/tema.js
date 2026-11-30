@@ -1,10 +1,16 @@
 // Tema e símbolos da CLI guiada (docs/DESIGN-CLI.md, D91, D92, D94, D96).
 // Dois temas (escuro e claro), em 24 bits, 256 ou 16 cores, sobre o fundo do terminal (D119, D122).
+// Os fundos de realce (linha selecionada, bloco da consola, faixas do veredicto) são pintados (D142, R136).
 
 export const PAPEIS = Object.freeze(['identidade', 'destaque', 'dados', 'sucesso', 'aviso', 'erro', 'secundario']);
 
 // [24 bits, índice das 256 cores, nome das 16 cores]: um tom escolhido para cada profundidade (D119),
-// em vez de deixar o Ink arredondar sozinho. O texto e o fundo são sempre os do terminal (D122).
+// em vez de deixar o Ink arredondar sozinho. O texto e o fundo gerais são sempre os do terminal (D122).
+// Os tons de 24 bits são os do mockup (docs/mockup/ASPETO-DA-CLI-v2.html); no claro, as faixas de sucesso, de erro
+// e de informação não existem no mockup e são as propostas na R136 (D140).
+// Fundos de realce: a 16 cores só a linha tem cor (`gray`); os outros ficam sem preenchimento (`undefined`), como sem cor.
+// A 256 cores o cubo não tem tons escuros com tinta que deixem o secundário legível, por isso no escuro as faixas
+// ficam sem preenchimento e só a `▎` na cor do estado as marca.
 const PALETAS = Object.freeze({
     escuro: {
         identidade: ['#B9B4F2', 147, 'magentaBright'],
@@ -14,19 +20,36 @@ const PALETAS = Object.freeze({
         aviso: ['#EBCB86', 222, 'yellow'],
         erro: ['#EE9CA0', 217, 'redBright'],
         secundario: ['#8F8D95', 246, 'gray'],
-        tintaSobreCor: ['#1F1E24', 234, 'black']
+        tintaSobreCor: ['#1F1E24', 234, 'black'],
+        linha: ['#3A3943', 237, 'gray'],
+        selecao: ['#25242E', 235, undefined],
+        blocoConsola: ['#101015', 233, undefined],
+        faixaSucesso: ['#1D2A20', undefined, undefined],
+        faixaAviso: ['#2D2819', undefined, undefined],
+        faixaErro: ['#2F1F22', undefined, undefined],
+        faixaInfo: ['#1B2633', undefined, undefined]
     },
     claro: {
-        identidade: ['#6B5FC7', 62, 'magenta'],
-        destaque: ['#B4583F', 166, 'blue'],
-        dados: ['#2F6BB0', 25, 'cyan'],
-        sucesso: ['#3F7F45', 65, 'green'],
-        aviso: ['#92650A', 94, 'yellow'],
-        erro: ['#B0414B', 167, 'red'],
-        secundario: ['#8A857C', 102, 'gray'],
-        tintaSobreCor: ['#FBF9F5', 231, 'white']
+        identidade: ['#5B4FB8', 61, 'magenta'],
+        destaque: ['#A34B33', 130, 'blue'],
+        dados: ['#245C9C', 25, 'cyan'],
+        sucesso: ['#2F6F36', 22, 'green'],
+        aviso: ['#7D5508', 94, 'yellow'],
+        erro: ['#A3343F', 124, 'red'],
+        secundario: ['#6E695F', 59, 'gray'],
+        tintaSobreCor: ['#FBF9F5', 231, 'white'],
+        linha: ['#CFCABF', 187, 'gray'],
+        selecao: ['#EFEBE0', 254, undefined],
+        blocoConsola: ['#F1EEE5', 255, undefined],
+        faixaSucesso: ['#E6F1DF', 194, undefined],
+        faixaAviso: ['#F6EBCF', 230, undefined],
+        faixaErro: ['#FAE7E7', 224, undefined],
+        faixaInfo: ['#E3EDF8', 195, undefined]
     }
 });
+
+/** Os fundos de realce e a linha das bordas (R136); cada um é uma chave do tema criado por `criarTema`. */
+export const FUNDOS = Object.freeze(['linha', 'selecao', 'blocoConsola', 'faixaSucesso', 'faixaAviso', 'faixaErro', 'faixaInfo']);
 
 const PROFUNDIDADE_DA_OPCAO = Object.freeze({ 24: 24, 256: 8, 16: 4, 0: 0 });
 const PROFUNDIDADE_DO_FORCE_COLOR = Object.freeze({ 0: 0, 1: 4, 2: 8, 3: 24 });
@@ -60,9 +83,9 @@ export function criarTema({ profundidade, tema }) {
     const tabela = PALETAS[tema] ?? PALETAS.escuro;
     const coluna = profundidade === 24 ? 0 : profundidade === 8 ? 1 : 2;
     const t = { fundo: undefined, barraEstado: undefined, texto: undefined };
-    for (const papel of [...PAPEIS, 'tintaSobreCor']) {
+    for (const papel of [...PAPEIS, 'tintaSobreCor', ...FUNDOS]) {
         const valor = tabela[papel][coluna];
-        t[papel] = profundidade === 0 ? undefined : coluna === 1 ? `ansi256(${valor})` : valor;
+        t[papel] = profundidade === 0 || valor === undefined ? undefined : coluna === 1 ? `ansi256(${valor})` : valor;
     }
     t.atenuado = t.secundario;
     t.borda = t.secundario;

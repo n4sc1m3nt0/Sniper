@@ -118,6 +118,42 @@ test('a paleta escura da 2.ª versão continua a ser a de tema.js (todos os ecr�
     assert.equal(escuros, 19);
 });
 
+test('R136: na 2.ª versão, o ecrã claro e os fundos de realce de todos os ecrãs são os de tema.js', () => {
+    const FUNDOS_DO_MOCKUP = { ln: 'linha', sel: 'selecao', cb: 'blocoConsola', vb: 'faixaSucesso', wb: 'faixaAviso', rb: 'faixaErro', ib: 'faixaInfo' };
+    const v = ler(V2);
+    let claros = 0;
+    let fundosVistos = 0;
+    v.ecras.forEach((html, i) => {
+        const claro = v.titulos[i].includes('(claro)');
+        const tema = criarTema({ profundidade: 24, tema: claro ? 'claro' : 'escuro' });
+        const caixa = /\.t\{([^}]*)\}/.exec(html);
+        const cores = Object.fromEntries([...caixa[1].matchAll(/--(\w+):(#[0-9a-fA-F]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
+        if (claro) {
+            claros++;
+            for (const [variavel, papel] of Object.entries(PAPEL)) assert.equal(cores[variavel], tema[papel].toUpperCase(), `${v.titulos[i]}: --${variavel}`);
+        }
+        for (const [variavel, fundo] of Object.entries(FUNDOS_DO_MOCKUP)) {
+            if (cores[variavel] === undefined) continue;
+            fundosVistos++;
+            assert.equal(cores[variavel], tema[fundo].toUpperCase(), `${v.titulos[i]}: --${variavel} deve ser ${fundo}`);
+        }
+    });
+    assert.equal(claros, 1);
+    assert.ok(fundosVistos >= 10, `poucos fundos comparados: ${fundosVistos}`);
+});
+
+test('D146: o cabeçalho de todos os ecrãs da 2.ª versão diz UC-Sniper, sem o nome antigo (a 1.ª fica intacta, D141)', () => {
+    {
+        const v = ler(V2);
+        let cabecalhos = 0;
+        for (const [i, t] of v.ecras.entries()) {
+            assert.doesNotMatch(t, /class="name">InforEstudante<\/span>|class="bot">Bot</, `${v.titulos[i]}: cabeçalho com o nome antigo`);
+            cabecalhos += (t.match(/class="name">UC-Sniper<\/span>/g) ?? []).length;
+        }
+        assert.ok(cabecalhos >= 19, `esperava-se o nome novo em todos os ecrãs, há ${cabecalhos}`);
+    }
+});
+
 test('D136: nenhum ecrã mostra o que o núcleo não escreve (REQ, T-120, «Faltam 90.0», «Lista lida», «Ronda concluída»)', () => {
     const v = ler(V2);
     for (const [i, t] of v.ecras.entries()) {

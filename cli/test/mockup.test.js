@@ -17,6 +17,8 @@ const ECRAS = 19;
 const ECRA_CLARO = 'Estado, uma incerta, gravação real (claro)';
 // variável do mockup → papel de cor de `tema.js`
 const PAPEL_DA_VARIAVEL = { i: 'identidade', d: 'destaque', k: 'dados', s: 'sucesso', a: 'aviso', e: 'erro', m: 'secundario' };
+// variável de fundo do mockup → fundo de `tema.js` (R136)
+const FUNDO_DA_VARIAVEL = { ln: 'linha', sel: 'selecao', cb: 'blocoConsola', vb: 'faixaSucesso', wb: 'faixaAviso', rb: 'faixaErro', ib: 'faixaInfo' };
 
 /** @param {string} html @param {string} tipo */
 function blocoDoBundle(html, tipo) {
@@ -70,14 +72,35 @@ test('a paleta escura de todos os ecrãs escuros é a de tema.js, papel a papel'
     assert.equal(escuros, ECRAS - 1);
 });
 
-test('só um ecrã é claro, e os tons dele diferem de tema.js (divergência registada na D140)', () => {
+test('o único ecrã claro traz os mesmos tons de tema.js: os sete papéis e os fundos que o ecrã usa (R136)', () => {
     const claro = criarTema({ profundidade: 24, tema: 'claro' });
     const { titulos, ecras } = lerEcras();
     const indice = titulos.findIndex(t => t.includes(ECRA_CLARO));
     assert.ok(indice >= 0, 'falta o ecrã claro');
     const cores = coresDoEcra(ecras[indice]);
-    const diferentes = Object.entries(PAPEL_DA_VARIAVEL).filter(([v, papel]) => cores[v] !== claro[papel].toUpperCase());
-    assert.equal(diferentes.length, 7, 'se isto mudar, atualiza a D140 e o LEIA-ME');
+    for (const [variavel, papel] of Object.entries(PAPEL_DA_VARIAVEL)) {
+        assert.equal(cores[variavel], claro[papel].toUpperCase(), `claro: --${variavel} deve ser ${papel}`);
+    }
+    for (const [variavel, fundo] of Object.entries(FUNDO_DA_VARIAVEL)) {
+        if (cores[variavel] === undefined) continue;
+        assert.equal(cores[variavel], claro[fundo].toUpperCase(), `claro: --${variavel} deve ser ${fundo}`);
+    }
+});
+
+test('os fundos de realce dos ecrãs escuros são os de tema.js, em todos os ecrãs que os usam (R136)', () => {
+    const escuro = criarTema({ profundidade: 24, tema: 'escuro' });
+    const { titulos, ecras } = lerEcras();
+    const vistos = new Set();
+    ecras.forEach((html, i) => {
+        if (titulos[i].includes(ECRA_CLARO)) return;
+        const cores = coresDoEcra(html);
+        for (const [variavel, fundo] of Object.entries(FUNDO_DA_VARIAVEL)) {
+            if (cores[variavel] === undefined) continue;
+            vistos.add(variavel);
+            assert.equal(cores[variavel], escuro[fundo].toUpperCase(), `${titulos[i]}: --${variavel} deve ser ${fundo}`);
+        }
+    });
+    assert.ok(vistos.size >= 5, `os ecrãs deviam usar pelo menos cinco fundos, usam ${[...vistos]}`);
 });
 
 test('o LEIA-ME indexa os 19 ecrãs pelo título e cita as decisões D132 a D141', () => {
