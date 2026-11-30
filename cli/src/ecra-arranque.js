@@ -16,7 +16,7 @@ function Linha({ nome, feito, preenchido }) {
 export function EcraArranque({ colunas, linhas, modo, versao, credenciais, comFluxo = false, children = null }) {
     const { existe, utilizador, palavraPasse } = credenciais;
     const completas = utilizador && palavraPasse;
-    return h(Ecra, { colunas, linhas, modo, nome: 'InforEstudante', versao, contexto: 'Arranque', teclas: children ? 'Esc cancela' : `Enter continua${comFluxo ? ' · c credenciais' : ''} · q sai` },
+    return h(Ecra, { colunas, linhas, modo, nome: 'UC-Sniper', versao, contexto: 'Arranque', teclas: children ? 'Esc cancela' : `Enter continua${comFluxo ? ' · c credenciais' : ''} · q sai` },
         children ?? h(Painel, { titulo: 'Credenciais', ativo: true },
             h(Linha, { nome: 'Utilizador', feito: utilizador, preenchido: 'preenchido' }),
             h(Linha, { nome: 'Palavra-passe', feito: palavraPasse, preenchido: 'preenchida' }),

@@ -1,7 +1,7 @@
 {
-  "name": "inforestudante-bot-cli",
+  "name": "uc-sniper-cli",
   "version": "0.0.0",
-  "description": "CLI guiada (C3.8) do bot InforEstudante: React Ink, em ESM, isolada do núcleo",
+  "description": "CLI guiada (C3.8) do UC-Sniper: React Ink, em ESM, isolada do núcleo",
   "private": true,
   "type": "module",
   "engines": {

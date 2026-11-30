@@ -1,4 +1,4 @@
-# Bot InforEstudante
+# UC-Sniper
 
 Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://inforestudante.uc.pt) (Universidade de Coimbra). Defines as UCs e as turmas por ordem de preferência, a hora a que as inscrições abrem, e o bot trata do resto: espera pela hora, entra na tua conta, escolhe a melhor turma com vagas em cada UC e carrega em **Gravar**.
 
@@ -22,7 +22,7 @@ Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://
 
 ```bash
 git clone <URL-DO-REPOSITÓRIO>
-cd inforestudante-bot
+cd uc-sniper
 npm install
 npx playwright install chromium
 ```

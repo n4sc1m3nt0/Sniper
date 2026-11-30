@@ -54,7 +54,7 @@ async function testarLoginReal(config, env = process.env) {
 async function testarCanaisAlerta({ config, testarNtfy = false, testarEmail = false, env = process.env, fetchImpl = globalThis.fetch, registar, log = _linha => {} }) {
     const notificacao = config?.notificacao;
     if (testarNtfy && notificacao?.ativa && notificacao.ntfyTopic) {
-        const ok = await enviarNtfy(config, 'Teste preflight InforEstudante', 'Notificação de teste do comando preflight.', log, fetchImpl);
+        const ok = await enviarNtfy(config, 'Teste preflight UC-Sniper', 'Notificação de teste do comando preflight.', log, fetchImpl);
         registar('Notificação ntfy', ok ? 'OK' : 'FALHA', ok ? 'push enviado' : 'pedido falhou');
     } else {
         registar('Notificação ntfy', 'IGNORADO', notificacao?.ativa && notificacao.ntfyTopic ? 'executa com --ntfy para enviar uma notificação de teste' : 'ntfy não está ativa no config.json');
@@ -69,7 +69,7 @@ async function testarCanaisAlerta({ config, testarNtfy = false, testarEmail = fa
     } else if (!testarEmail) {
         registar('Notificação email', 'IGNORADO', 'executa com --email para enviar um email de teste');
     } else {
-        const ok = await enviarEmail(config, 'Teste preflight InforEstudante', 'Email de teste do comando preflight.', log, fetchImpl, env);
+        const ok = await enviarEmail(config, 'Teste preflight UC-Sniper', 'Email de teste do comando preflight.', log, fetchImpl, env);
         registar('Notificação email', ok ? 'OK' : 'FALHA', ok ? `email enviado para ${notificacao.email.para}` : 'pedido falhou');
     }
 }

@@ -14,7 +14,7 @@ Confirmado por leitura do código e do `package.json`; o que está marcado «a c
 | --- | --- | --- |
 | `src/hostGuard.js` | `pmset -g batt` (corrente), `pmset -g assertions` (o `caffeinate` segura o sono), `ps -p <pid> -o ppid= -o comm=` (cadeia de pais), recusa `plataforma !== 'darwin'` | O centro do problema. A guarda é o único código que decide se se inscreve. |
 | `src/agendar.js`, `src/esperaArranque.js` | Usam a guarda; mensagens dizem «Mac» e `launchd` | Só texto, depois da guarda ser genérica. |
-| `docs/AUTOMACAO-MACOS.md`, `docs/pt.inforestudante.bot.agendar.plist` | `launchd`, `pmset schedule wake`, caminhos `/CAMINHO/...` | Cada sistema precisa do seu equivalente. |
+| `docs/AUTOMACAO-MACOS.md`, `docs/pt.uc-sniper.agendar.plist` | `launchd`, `pmset schedule wake`, caminhos `/CAMINHO/...` | Cada sistema precisa do seu equivalente. |
 | `src/pontosControlo.js` (`correr('npm', ...)`) | No Windows o `npm` é `npm.cmd`; um `spawn` sem `shell` pode falhar | A confirmar no Windows. |
 | `scripts/check.js` | `node_modules/.bin/chicla`; no Windows é um `.cmd` | A confirmar. |
 | `src/shutdown.js`, `src/ensaioCaos.js` | `SIGINT` e `SIGTERM`; no Windows o `SIGTERM` não é entregue como no Unix | A confirmar: afeta o encerramento limpo. |

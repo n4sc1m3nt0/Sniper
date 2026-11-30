@@ -75,7 +75,7 @@ export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lan
         else if (entrada && !tecla.ctrl && !tecla.meta && !tecla.tab && !tecla.escape) { s.texto = (s.texto + entrada).slice(0, 20); redesenhar(); }
     });
 
-    const base = { colunas, linhas, modo, nome: 'InforEstudante', versao };
+    const base = { colunas, linhas, modo, nome: 'UC-Sniper', versao };
     const { fase, texto, registo, fim } = e.current;
     const quantas = Math.max(3, linhas - 14);
     if (bloqueio) return h(Ecra, { ...base, contexto: 'Ensaio', teclas: 'Esc volta' },

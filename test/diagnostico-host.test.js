@@ -83,7 +83,7 @@ test('Linux: só lê tipo, online e estado da energia, nunca o número de série
 test('anonimizar tira a pasta pessoal, o utilizador, o nome da máquina e os números de série', () => {
     const entrada = [
         'pid 99(caffeinate): [0x1] 00:10:00 PreventUserIdleSystemSleep named: "caffeinate command-line tool"',
-        'cwd /Users/rita/Documents/inforestudante-bot',
+        'cwd /Users/rita/Documents/uc-sniper',
         'sessão de rita em Portatil-da-Rita',
         'Serial Number: ABC123XYZ',
         'POWER_SUPPLY_SERIAL_NUMBER=12345',

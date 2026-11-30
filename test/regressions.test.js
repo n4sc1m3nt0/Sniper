@@ -48,7 +48,7 @@ test('guarda e recupera progresso por UC em estado.json', () => {
     assert.match(estadoFonte, /estado\.json/);
     assert.match(estadoFonte, /writeFileSync|writeFile/);
     assert.match(estadoFonte, /readFileSync|readFile/);
-    const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'inforestudante-estado-'));
+    const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'uc-sniper-estado-'));
     const ficheiro = path.join(pasta, 'estado.json');
     try {
         const estado = carregarEstado(ficheiro);

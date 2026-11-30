@@ -6,7 +6,7 @@ const path = require('node:path');
 const { adquirirLock } = require('../src/lock');
 
 test('lock impede uma segunda instância e é libertado pelo proprietário', () => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-lock-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-lock-'));
     const ficheiro = path.join(pasta, 'agendador.lock');
     try {
         const libertar = adquirirLock(ficheiro);
@@ -20,7 +20,7 @@ test('lock impede uma segunda instância e é libertado pelo proprietário', () 
 });
 
 test('lock recupera ficheiro órfão de processo terminado', () => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-lock-stale-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-lock-stale-'));
     const ficheiro = path.join(pasta, 'agendador.lock');
     try {
         fs.writeFileSync(ficheiro, '{"pid":-1,"token":"antigo"}\n');
@@ -34,7 +34,7 @@ test('lock recupera ficheiro órfão de processo terminado', () => {
 });
 
 test('lock não remove o ficheiro de outro proprietário ao libertar', () => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-lock-owner-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-lock-owner-'));
     const ficheiro = path.join(pasta, 'agendador.lock');
     try {
         const libertar = adquirirLock(ficheiro);
@@ -50,7 +50,7 @@ const { agendadorAtivo, recusarSeAgendadorAtivo } = require('../src/lock');
 const { spawnSync } = require('node:child_process');
 
 function comLockFalso(dados, corpo) {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-lock-ativo-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-lock-ativo-'));
     const ficheiro = path.join(pasta, 'agendador.lock');
     try {
         if (dados !== null) fs.writeFileSync(ficheiro, `${JSON.stringify(dados)}\n`);
@@ -87,7 +87,7 @@ test('C0.5: vigia, capturar, listar e configurar recusam abrir uma 2.ª sessão 
 });
 
 test('C0.5: o vigia falha logo com o agendador ativo (sem config, sem browser)', async () => {
-    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-lock-vigia-'));
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-lock-vigia-'));
     const ficheiro = path.join(pasta, 'agendador.lock');
     fs.writeFileSync(ficheiro, `${JSON.stringify({ pid: process.pid, token: 'x' })}\n`);
     process.env.AGENDADOR_LOCK_PATH = ficheiro;

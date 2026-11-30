@@ -45,7 +45,7 @@ function recolherFicheiros(raiz) {
  * @param {{ raiz?: string, destino?: string, incluirScreenshots?: boolean }} [opcoes]
  */
 function criarDiagnostico({ raiz = process.cwd(), destino, incluirScreenshots = false } = {}) {
-    const temporario = fs.mkdtempSync(path.join(os.tmpdir(), 'inforestudante-diagnostico-'));
+    const temporario = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-sniper-diagnostico-'));
     const destinoFinal = path.resolve(destino || path.join(raiz, `diagnostico-${Date.now()}.zip`));
     const lista = recolherFicheiros(raiz).filter(f => incluirScreenshots || !f.toLowerCase().endsWith('.png'));
     try {
@@ -58,7 +58,7 @@ function criarDiagnostico({ raiz = process.cwd(), destino, incluirScreenshots = 
             else fs.copyFileSync(ficheiro, saida);
         }
         fs.writeFileSync(path.join(temporario, 'LEIA-ME.txt'), [
-            'Pacote de diagnóstico InforEstudante.',
+            'Pacote de diagnóstico UC-Sniper.',
             'Ficheiros de texto foram mascarados para remover credenciais, cookies, emails e identificadores conhecidos.',
             'Atenção: nomes (do aluno, de docentes) e outros dados pessoais nas páginas HTML não são mascarados. Revê antes de partilhar.',
             incluirScreenshots ? 'Screenshots foram incluídos a pedido e não foram alterados; reveja-os antes de partilhar.' : 'Screenshots PNG foram omitidos porque dados dentro de imagens não podem ser mascarados com segurança pelo pacote de texto.'

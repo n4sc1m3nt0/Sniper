@@ -1,5 +1,7 @@
 # Mockup do novo aspeto da CLI
 
+> **Nota (R135):** o projeto passou a chamar-se **UC-Sniper** (D143). Os mockups `ASPETO-DA-CLI*.html` ainda mostram o nome antigo («InforEstudante Bot») em todos os ecrãs, porque estão embutidos no HTML; refazem-se na ronda do tema (D146).
+
 Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano está em `docs/PLANO-CLI-NOVA.md`; as decisões D132 a D141 abaixo foram aceites na R131 (as sugestões, tal como estão escritas). Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.
 
 ## 2.ª versão (R133)

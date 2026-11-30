@@ -1,7 +1,7 @@
 {
-  "name": "inforestudante-bot",
+  "name": "uc-sniper",
   "version": "2.0.0",
-  "description": "Bot que se inscreve automaticamente em turmas no InforEstudante (UC) à hora de abertura das inscrições",
+  "description": "UC-Sniper: bot que se inscreve automaticamente em turmas no InforEstudante (UC) à hora de abertura das inscrições",
   "main": "src/agendar.js",
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
@@ -41,6 +41,7 @@
     "node": ">=22"
   },
   "keywords": [
+    "uc-sniper",
     "inforestudante",
     "playwright",
     "automação",

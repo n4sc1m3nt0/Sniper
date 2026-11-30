@@ -37,7 +37,7 @@ test('agendador recusa host ou relógio inseguros antes de iniciar a inscrição
 test('agendador transmite stdout e stderr em tempo real para terminal e log', async () => {
     const { EventEmitter } = require('node:events');
     const { PassThrough } = require('node:stream');
-    const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'inforestudante-spawn-'));
+    const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'uc-sniper-spawn-'));
     const ficheiroLog = path.join(pasta, 'agendador.log');
     const filho = /** @type {any} */ (new EventEmitter());
     filho.stdout = new PassThrough();

@@ -3,16 +3,16 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>pt.inforestudante.bot.agendar</string>
+  <string>pt.uc-sniper.agendar</string>
   <key>ProgramArguments</key>
   <array>
     <string>/usr/bin/caffeinate</string>
     <string>-i</string>
     <string>/CAMINHO/ABSOLUTO/node</string>
-    <string>/CAMINHO/ABSOLUTO/inforestudante-bot/src/agendar.js</string>
+    <string>/CAMINHO/ABSOLUTO/uc-sniper/src/agendar.js</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/CAMINHO/ABSOLUTO/inforestudante-bot</string>
+  <string>/CAMINHO/ABSOLUTO/uc-sniper</string>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
@@ -23,8 +23,8 @@
   <key>ThrottleInterval</key>
   <integer>10</integer>
   <key>StandardOutPath</key>
-  <string>/CAMINHO/DA/HOME/Library/Logs/inforestudante-bot/launchd.stdout.log</string>
+  <string>/CAMINHO/DA/HOME/Library/Logs/uc-sniper/launchd.stdout.log</string>
   <key>StandardErrorPath</key>
-  <string>/CAMINHO/DA/HOME/Library/Logs/inforestudante-bot/launchd.stderr.log</string>
+  <string>/CAMINHO/DA/HOME/Library/Logs/uc-sniper/launchd.stderr.log</string>
 </dict>
 </plist>

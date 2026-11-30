@@ -116,7 +116,7 @@ function gerarIcs(aulas, { agora = new Date() } = {}) {
     const linhas = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//inforestudante-bot//horario//PT',
+        'PRODID:-//uc-sniper//horario//PT',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
         'X-WR-CALNAME:Horário InforEstudante',
@@ -126,6 +126,8 @@ function gerarIcs(aulas, { agora = new Date() } = {}) {
     for (const a of ordenadas) {
         linhas.push(
             'BEGIN:VEVENT',
+            // O sufixo do UID fica o do nome antigo de propósito: com o mesmo UID, importar o .ics outra vez atualiza
+            // as aulas no Calendário em vez de as duplicar (D145).
             `UID:${a.id.replace(/[^\w-]/g, '')}-${local(a.inicio)}@inforestudante-bot`,
             `DTSTAMP:${carimbo}`,
             `DTSTART;TZID=${FUSO}:${local(a.inicio)}`,

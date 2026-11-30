@@ -1,4 +1,4 @@
-# Plano de Implementação — Melhorias no `inforestudante-bot`
+# Plano de Implementação — Melhorias no `uc-sniper`
 
 > Atualizado em 23/11/2026. Todos os pontos de implementação estão concluídos e validados. A checklist operacional continua a aplicar-se antes de cada período de inscrições.
 

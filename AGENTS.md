@@ -2,7 +2,7 @@
 
 Written by `chicla init`. The full rules are in `CLAUDE.md`: read it first; it applies to you whatever agent you are. The essentials:
 
-1. **Start:** read `INFORESTUDANTE_BOT_PROJECT_STATUS-N.md`, then run `chicla bump-round --verify` and `chicla check-manifest`. If one fails, stop and report. List the open decisions IN YOUR REPLY, numbered, each with your suggestion and a one-line reason, and wait for the owner; «it is in the status file» does not count. Do the same in the reply that ends a round.
+1. **Start:** read `UC_SNIPER_PROJECT_STATUS-N.md`, then run `chicla bump-round --verify` and `chicla check-manifest`. If one fails, stop and report. List the open decisions IN YOUR REPLY, numbered, each with your suggestion and a one-line reason, and wait for the owner; «it is in the status file» does not count. Do the same in the reply that ends a round.
 2. **Emergency:** if the owner writes `/dump`, run `chicla dump` at once and hand over the zip, with no questions. To restore one: `chicla recovery <dump.zip>`.
 3. **Work:** one small task per round; tests first and watch them fail; check dangerous behaviour with something other than the code that did it.
 4. **Never leaves the machine:** `.env` and `.env.*`, private keys, credentials, `node_modules/`, caches. Do not put them in a zip or in a conversation.

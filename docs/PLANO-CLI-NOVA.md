@@ -43,7 +43,7 @@ O mockup só mostra um ecrã claro e esse não usa `--vb`, `--rb` nem `--ib`: a 
 
 | Peça no mockup | Na CLI |
 | --- | --- |
-| Cabeçalho: `✦`, **InforEstudante** (negrito, degradé `#C4B5FD` → `#8CC8F0`), **Bot** (negrito, destaque), versão (secundário); à direita o modo com `●` e a hora (dados); sem o contexto do ecrã | igual; degradé letra a letra só a 24 bits (lilás liso nas outras profundidades) |
+| Cabeçalho: `✦`, **UC-Sniper** (negrito, degradé `#C4B5FD` → `#8CC8F0`; antes «InforEstudante» + «Bot» em destaque, ver D146), versão (secundário); à direita o modo com `●` e a hora (dados); sem o contexto do ecrã | igual; degradé letra a letra só a 24 bits (lilás liso nas outras profundidades) |
 | Linha por baixo do cabeçalho, com um troço mais grosso de 72 px (cerca de 9 colunas) com o degradé | linha `─` nas bordas; o troço de 9 colunas em `━` com o degradé (24 bits) ou lilás |
 | Faixa de veredicto: barra de 3 px na cor do estado, fundo do estado, cantos direitos arredondados; texto à esquerda, contagem à direita | `▎` na cor do estado, com o fundo `--vb`, `--wb`, `--rb` ou `--ib` na linha inteira |
 | Painéis: borda fina, cantos arredondados, título sobre a borda à esquerda (identidade; verde se feito) | borda arredondada do Ink com o título sobre a borda |
