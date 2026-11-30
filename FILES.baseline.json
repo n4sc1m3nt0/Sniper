@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-30T10:48:03.933Z",
- "seal": "c576c33752a3887f6e5cf849f343d896313ca28d90174d5d8b45910bd68c2c5a",
+ "created": "2026-11-30T11:26:56.865Z",
+ "seal": "d67c84a9907e40beb9a51d5bb446e1bd8593d34073d10f3284fe731eb75011ad",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26827,
-   "sha256": "6a2cc0ec1f48c8cfb42eba26b0b60acf34b429c760b207ebfeb28909e4f9c5da"
+   "size": 28515,
+   "sha256": "cb804529c0c757e1b759f3a121481457d84c9f535e38491429f4c29578f153d4"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 14979,
-   "sha256": "140db45f3ea4be899c8a18582d0b1edd9dce2d55a00d6117a0f5f19ef4994dc6"
+   "size": 15094,
+   "sha256": "6e944d43f9c8a324f5a8efbf8d87ca2a1a0d666aa8c0901f7bcf3fdad263df40"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 65828,
-   "sha256": "e272478858cd9131dfa5da493ee8deac979429ec941de3c223ae622150fc9a7b"
+   "size": 66467,
+   "sha256": "29fca60e48aae632e04cecf5a1fc06f1f69cf535f8c9ea3f81fd6bfe39b81922"
   },
   {
-   "path": "UC_SNIPER_PROJECT_STATUS-136.md",
-   "size": 110792,
-   "sha256": "3250836abd7fed5face62df53b2c2cf17573049b150afa2d933b1013a745d8b9"
+   "path": "UC_SNIPER_PROJECT_STATUS-137.md",
+   "size": 110832,
+   "sha256": "2a68017d7ebb68967d681b5547e0b804fb89b42ce7c1159d27ebeeff4b2a7d94"
   },
   {
    "path": "chicla.policy.json",
@@ -125,8 +125,8 @@
   },
   {
    "path": "cli/src/ecra.js",
-   "size": 1903,
-   "sha256": "4ecec3c9cef5a5c5a1cae6763e5da0337ee74a53df0f962c7f70e2095badb251"
+   "size": 3133,
+   "sha256": "a9fa510cd393899ab7f2351bce49f0cda43308ffddff1a1e314b38192afd0095"
   },
   {
    "path": "cli/src/ensaio.js",
@@ -185,8 +185,8 @@
   },
   {
    "path": "cli/src/tema.js",
-   "size": 6960,
-   "sha256": "8cd4ab6915ca84a4057a6c1340d9db541118b75385803a21a7f816fc2a3c0a8f"
+   "size": 8067,
+   "sha256": "293143e7ea7e97c018747a918a34084217aa86f1ec71c3408f720a5556d72606"
   },
   {
    "path": "cli/test/arranque.test.js",
@@ -216,7 +216,7 @@
   {
    "path": "cli/test/cabecalho-hora.test.js",
    "size": 2906,
-   "sha256": "50aa6cff441ab4a53d0c62f743eaae020dcd4c1928663683fe603b160ad05257"
+   "sha256": "078d7c5a4076d39fe1bd5e3ef1b9b8ba13e924321f8c89b53817468544457a1d"
   },
   {
    "path": "cli/test/campo-escondido.test.js",
@@ -250,8 +250,8 @@
   },
   {
    "path": "cli/test/ecra.test.js",
-   "size": 3088,
-   "sha256": "1f02301f5894085a908937c99c1c59624233ae0a08e8e15ed00e18dc51129a66"
+   "size": 3133,
+   "sha256": "df08c0f797fefe6be7e4bd00d40fe16b069b0a961df0f522793b68d55cb3c5b3"
   },
   {
    "path": "cli/test/ensaio.test.js",
@@ -267,6 +267,11 @@
    "path": "cli/test/escrever-env.test.js",
    "size": 7104,
    "sha256": "31a7903323703a7b195be84f192c169c7709acb3ec50b198ca367633b95b020a"
+  },
+  {
+   "path": "cli/test/esqueleto-cabecalho.test.js",
+   "size": 4953,
+   "sha256": "9070a6bd246fdb4452b0a73d22733ccb6c9e0731f5694356708847b15986d7b3"
   },
   {
    "path": "cli/test/etiqueta-cor.test.js",
@@ -405,8 +410,8 @@
   },
   {
    "path": "docs/PLANO-CLI-NOVA.md",
-   "size": 13654,
-   "sha256": "5184ee903035aae11a8f14f6003d100e9fcd8ccc15c9dbcee6565f9d28e1ae19"
+   "size": 13885,
+   "sha256": "c143a0b583440756c7af51c1549cc8e8ba6fb7de416cba4481d49a0015600839"
   },
   {
    "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
@@ -652,6 +657,11 @@
    "path": "docs/archive/status/status-archive-done-126-126.md",
    "size": 422,
    "sha256": "d148489f74101e8a2c0f10ded00743b0521e7d0476715419dfdca0437d33e15e"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-127-127.md",
+   "size": 408,
+   "sha256": "fb0085e773b7b30c608ef04f7a4e30836e6263539ea8a02b1c7ad20b102cfad3"
   },
   {
    "path": "docs/archive/status/status-archive-done-13-18.md",
@@ -1606,7 +1616,7 @@
   {
    "path": "version.mjs",
    "size": 454,
-   "sha256": "e123ee0931a60b2c29e81bbf52b8b28469537c4b908e53c46748b62dc620595d"
+   "sha256": "22e9ede9f6f3c2f58c2c88422a215907ab742aa95146d4e7fab9d6c11bb0cd19"
   }
  ]
 }

@@ -29,8 +29,8 @@ for (const [colunas, linhas] of TAMANHOS) {
         assert.match(texto, /simulação ●/);
         assert.match(texto, /Estado/);
         assert.match(texto, /corpo do ecrã/);
-        assert.match(semCor(crua[1]), new RegExp(`^ ━{4}─{${colunas - 6}} ?$`), 'por baixo do cabeçalho: ━━━━ e depois ─ até ao fim');
-        assert.match(crua[linhas - 1], /\? ajuda · d detalhes · : comandos/);
+        assert.match(semCor(crua[1]), new RegExp(`^ ━{9}─{${colunas - 11}} ?$`), 'por baixo do cabeçalho: o troço ━━━━━━━━━ (9 colunas) e depois ─ até ao fim');
+        assert.match(semCor(crua[linhas - 1]), /\? ajuda · d detalhes · : comandos/);
     });
 }
 

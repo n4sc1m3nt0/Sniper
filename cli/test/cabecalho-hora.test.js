@@ -28,7 +28,7 @@ test('cabeçalho: o modo e a hora nunca se cortam, mesmo a 60 colunas com um con
     assert.equal(linhas.length, 20, 'o cabeçalho continua a ser uma linha');
     assert.match(linhas[0], /gravação real ● 14:03:22$/);
     assert.ok(linhas[0].length <= 60);
-    assert.match(linhas[1], /^ ━{4}─/, 'a linha fina continua logo por baixo');
+    assert.match(linhas[1], /^ ━{9}─/, 'a linha fina continua logo por baixo');
 });
 
 const estado = { erro: null, registo: [], resumo: { total: 1, confirmadas: 1, incertas: [], itens: [{ nome: 'A', estado: 'feito' }] } };

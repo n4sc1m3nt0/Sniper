@@ -111,12 +111,35 @@ export function valorDeForcarCor(profundidade) {
 /** Sem chamar `aplicarTema` vale 24 bits e escuro (os testes e o texto simples não precisam de mais). */
 export let TEMA = criarTema({ profundidade: 24, tema: 'escuro' });
 
+/** A profundidade em uso (24, 8, 4 ou 0); só o degradé precisa dela (D140). */
+export let PROFUNDIDADE = 24;
+
 /** Escolhe a paleta do terminal; chama-se antes de desenhar. */
 export function aplicarTema({ env = {}, tema, cores } = {}) {
     const profundidade = profundidadeDeCor({ env, cores });
     const escolhido = temaDoTerminal({ env, tema });
     TEMA = criarTema({ profundidade, tema: escolhido });
+    PROFUNDIDADE = profundidade;
     return { profundidade, tema: escolhido };
+}
+
+// O degradé do nome e do troço da linha do cabeçalho: do lilás ao azul do mockup, igual no escuro e no claro.
+const DEGRADE = Object.freeze({ de: [0xC4, 0xB5, 0xFD], ate: [0x8C, 0xC8, 0xF0] });
+
+/**
+ * Uma cor por posição, para pintar letra a letra. Só a 24 bits há degradé (D140); nas outras
+ * profundidades, e sem cor, todas as posições têm o tom liso da identidade.
+ * @param {number} quantas
+ * @param {number} [profundidade]
+ * @returns {Array<string | undefined>}
+ */
+export function degradeDe(quantas, profundidade = PROFUNDIDADE) {
+    if (profundidade !== 24) return Array.from({ length: quantas }, () => TEMA.identidade);
+    return Array.from({ length: quantas }, (_, i) => {
+        const t = quantas > 1 ? i / (quantas - 1) : 0;
+        const [r, g, b] = DEGRADE.de.map((de, k) => Math.round(de + (DEGRADE.ate[k] - de) * t));
+        return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+    });
 }
 
 export const SIMBOLOS = Object.freeze({

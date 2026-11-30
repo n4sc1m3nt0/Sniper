@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=136 file=UC_SNIPER_PROJECT_STATUS-136.md app_sha256_12=646506f0662c changelog_sha256_12=46f3939b331d (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=137 file=UC_SNIPER_PROJECT_STATUS-137.md app_sha256_12=6e4616f387de changelog_sha256_12=85306afe6d4b (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 137 — esqueleto da CLI, 1.ª parte: cabeçalho, linha e rodapé (v2.0.137)
+
+- **Pedido do dono:** `ok` (aceita D148 e D149, abertas na mesma ronda a seguir a `instala npm chicla e avança`).
+- **D148 e D149:** a R135 do plano parte-se em duas rondas (ver ROADMAP); esta é a 1.ª parte.
+- **Feito (R135 do plano, 1.ª parte):** `cli/src/tema.js` ganha `PROFUNDIDADE` e `degradeDe(n)` (do lilás `#C4B5FD` ao azul `#8CC8F0`, só a 24 bits; nas outras profundidades e sem cor, o tom liso da identidade). `cli/src/ecra.js`: o nome no cabeçalho em degradé letra a letra; a linha por baixo do cabeçalho com o troço de 9 colunas em `━` com o degradé e o resto em `─` na cor `linha`; o rodapé com uma linha `─` por cima e a tecla de cada grupo a destaque, a descrição em secundário (o modo compacto fica com o rodapé numa linha só, sem a linha por cima). `cli/test/esqueleto-cabecalho.test.js` (9 testes, vistos falhar antes); `ecra.test.js` e `cabecalho-hora.test.js` passam de 4 a 9 colunas no troço e `ecra.test.js` lê o rodapé sem cor. Partido de propósito (a guarda das profundidades em `degradeDe` desligada): 3 testes ficaram vermelhos; reposta, verde.
+- **Não feito:** a faixa de veredicto, a linha selecionada e o ecrã de demonstração com fundos (2.ª parte). Ver o aspeto no Mac e no JetBrains é do dono (G-10, só no fim da 2.ª parte). Não corri nada em gravação real nem li ficheiros com segredos.
+- **Notado:** a primeira tentativa de correr `typecheck`, `check` e os testes num só comando passou o limite de tempo da sessão; repetiram-se por partes. Testes: núcleo 498, CLI 267; `npm run check` (saída 0) e `npm run typecheck` limpos.
 
 ## Round 136 — tema: tons do mockup e fundos de realce (v2.0.136)
 
