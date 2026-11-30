@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	6ba04a0d	1802
-CHANGELOG.md	6b6eee9b	40123
+CHANGELOG.md	1eaccccc	20201
 CLAUDE.md	cdaf766e	5495
-FILES.baseline.json	7d077e79	46123
-INFORESTUDANTE_BOT_PROJECT_STATUS-129.md	6eea00cb	102581
+FILES.baseline.json	19123372	46452
+INFORESTUDANTE_BOT_PROJECT_STATUS-130.md	b005452b	105583
 README.md	9b1a4e00	25316
-ROADMAP.md	59fa08ef	55319
+ROADMAP.md	09420fa0	61041
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	eadf76d5	19731
 cli/package.json	b9dc9b65	474
@@ -56,6 +56,7 @@ cli/test/etiqueta-cor.test.js	fcfbc045	1114
 cli/test/fluxo-credenciais.test.js	1db817b7	8381
 cli/test/gravar-escolhas.test.js	258485ea	11368
 cli/test/lista-escolha.test.js	7ebcc32f	3117
+cli/test/mockup.test.js	e0d038af	4266
 cli/test/modo-do-registo.test.js	a47bcba6	2875
 cli/test/movimento.test.js	4fd4ac79	7998
 cli/test/onboarding-guiado.test.js	0a772015	4181
@@ -70,7 +71,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	f5824bd0	5146
-docs/DESIGN-CLI.md	135bb501	14326
+docs/DESIGN-CLI.md	91e1969f	14685
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	b7a575d3	2938
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
@@ -79,6 +80,7 @@ docs/PLANO-DE-IMPLEMENTACAO.md	711bb047	5650
 docs/PLANO-VARIOS-SISTEMAS.md	ad3229b4	16161
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
+docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
@@ -116,6 +118,7 @@ docs/archive/status/status-archive-done-117-117.md	70fd7a32	416
 docs/archive/status/status-archive-done-118-118.md	75c25706	409
 docs/archive/status/status-archive-done-119-119.md	f78c624e	446
 docs/archive/status/status-archive-done-12-12.md	ea33887a	487
+docs/archive/status/status-archive-done-120-120.md	8127cfe7	477
 docs/archive/status/status-archive-done-13-18.md	6bf864f7	511
 docs/archive/status/status-archive-done-14-14.md	9626aff2	416
 docs/archive/status/status-archive-done-15-15.md	3e6bcd3d	423
@@ -151,6 +154,8 @@ docs/archive/status/status-archive-done-76-76.md	39809975	431
 docs/archive/status/status-archive-done-77-100.md	7b4355c0	2831
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
+docs/mockup/ASPETO-DA-CLI.html	81a9aafb	2786088
+docs/mockup/LEIA-ME.md	7196bb81	15340
 docs/pt.inforestudante.bot.agendar.plist	890d62f2	981
 mock/replay.js	735d25be	916
 mock/servidor.js	71eee8be	26426
@@ -302,4 +307,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a4ae13f5	463
+version.mjs	053b525e	463

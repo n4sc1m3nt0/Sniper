@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-29T21:21:04.253Z",
- "seal": "40d6cc3ffe231a3b2bad8c124fe2646a5efadb38245d80d5bcb8c425e9a5e499",
+ "created": "2026-11-30T08:28:44.641Z",
+ "seal": "64188f2183ca2e57330358ea106153562d09b91582c6f55b21554764e70d1d13",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 40123,
-   "sha256": "93b8186ef08bc852e9acb5a3e89f5112918bfb37b06b89d9eaa3f5a1e957ad87"
+   "size": 20201,
+   "sha256": "81d31b2f5f7a93887397b2ab9681d821c2fe099ca210f4f2946ba4844ef015d9"
   },
   {
    "path": "CLAUDE.md",
@@ -35,13 +35,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 14086,
-   "sha256": "f3c29687ec152f3064acf5d068ed5ad164d533309f3f82805bbf91868bcf37e2"
+   "size": 14348,
+   "sha256": "f59c07b2a74edaa373d157640048cf603ee8d0ce6ba0ebc48fcd2c754edf4e38"
   },
   {
-   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-129.md",
-   "size": 102581,
-   "sha256": "79a14ab8eaca1c1ed0515452c557ccddc57bffdd224133aef467e067a5cc5074"
+   "path": "INFORESTUDANTE_BOT_PROJECT_STATUS-130.md",
+   "size": 105583,
+   "sha256": "3703788cb4ab46799e03cdef841198ce22951c87251ad5c15721d2f745d73941"
   },
   {
    "path": "README.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 55319,
-   "sha256": "3c578e3ea885c9ccfb34261da1d4d8dbaebd1ab94dd5b0b56bd27a4d417947ca"
+   "size": 61041,
+   "sha256": "b94e08be34372995135fbeb5f6f4b4a6717d70c218b9df455a46756592578120"
   },
   {
    "path": "chicla.policy.json",
@@ -289,6 +289,11 @@
    "sha256": "ff4a1dd5d6057ccb13fb6933494114838c099ee41782d507d443c5f6c2aff05b"
   },
   {
+   "path": "cli/test/mockup.test.js",
+   "size": 4266,
+   "sha256": "33edea54fd6a8318e399c0f2a1d5c627ab6c1ba390f8e85aee90879aa8dc1b8a"
+  },
+  {
    "path": "cli/test/modo-do-registo.test.js",
    "size": 2875,
    "sha256": "b259caca30ccf23c6c5126bd9c53f09dbd16648b7ea57b78777e2417c9b7b2d3"
@@ -360,8 +365,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 14326,
-   "sha256": "2dca6324d73cd88f01dc3a9803fa7554bf83b1ba82898a5cc22d628fa0adcf94"
+   "size": 14685,
+   "sha256": "026325856fa71c31c4530eed8da2ded8ac81af07e8685e1534a397edb94f3e90"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -402,6 +407,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md",
    "size": 14905,
    "sha256": "0d9ce4a7ebff13b7315e99e544c128b309dda786b42b954af7fd7f7938ae7994"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md",
+   "size": 22581,
+   "sha256": "356b41b84000f8567b0b0e4f402fce5194dacbf3ae63f8fdf4c1a9c7c80d170c"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md",
@@ -589,6 +599,11 @@
    "sha256": "0ff4ea5aafddcb7aeb6415dbda08874654c986c454d08f77b50e499bca7d7920"
   },
   {
+   "path": "docs/archive/status/status-archive-done-120-120.md",
+   "size": 477,
+   "sha256": "e9b8a508b97846d641e3ec9a2f8395a1237ba5afd5af955cd33a9155d3265574"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-13-18.md",
    "size": 511,
    "sha256": "3415b054f00f5041242e56abe2d0e5d4606fe97635e9dee222c1d5509689048e"
@@ -762,6 +777,16 @@
    "path": "docs/archive/status/status-archive-done-9-9.md",
    "size": 375,
    "sha256": "e4d4f17a1b0811934567745fe157bf5d261c3fa825e343536913796a63a85fcc"
+  },
+  {
+   "path": "docs/mockup/ASPETO-DA-CLI.html",
+   "size": 2786088,
+   "sha256": "3f9f1c15ffba1c16e7e0925722f1c39bb0a99ea18f5aa1f88fd6ea2f7a65ab8f"
+  },
+  {
+   "path": "docs/mockup/LEIA-ME.md",
+   "size": 15340,
+   "sha256": "1cca9712c2ce423c17a6fb19aee4d4c5fe6c03e21ffda3bfa6f2dde306b457df"
   },
   {
    "path": "docs/pt.inforestudante.bot.agendar.plist",
@@ -1521,7 +1546,7 @@
   {
    "path": "version.mjs",
    "size": 463,
-   "sha256": "1f11a2afee99a7220ea5b1b8489a574ddd965f718b7fe11864844ff586bdcae3"
+   "sha256": "b2d24f2a5e9bf5a97f2366cc7f0a519f5b763dc41cc0bd0a1175616a07e95f8a"
   }
  ]
 }

@@ -1,0 +1,129 @@
+# Changelog archive — rounds 107-120
+
+Moved out of `CHANGELOG.md` verbatim by `chicla archive`. Nothing was edited or deleted;
+this file has no fingerprint and is not part of the fingerprint triple. Find an entry with
+`grep -n "^## Round 12" docs/archive/changelog/CHANGELOG-archive-*.md`.
+
+## Round 120 — cores por profundidade e por terminal (v2.0.120)
+
+- **Pedido do dono:** `ok` às D120, D121, D124 e D125 (sugestões aceites); começa a revisão visual da CLI.
+- **Feito (D119, D122):** `cli/src/tema.js` escolhe a profundidade (24 bits, 256, 16 ou sem cor) e o tema (escuro ou claro) e tem um tom escolhido à mão para cada papel e profundidade, em vez de o chalk arredondar sozinho (que juntava papéis diferentes no mesmo tom); `principal.js` escolhe-as antes de carregar o Ink e alinha o `FORCE_COLOR`; `entrada.js` aceita `--tema claro|escuro` e `--cores 24|256|16|0` e recusa o resto com uma frase clara; o ecrã deixou de pintar o fundo e a etiqueta do modo lê o tema ao desenhar.
+- **Ordem de prioridade da profundidade:** `--cores`, `NO_COLOR`, `FORCE_COLOR`, `COLORTERM` ou Windows Terminal, `TERM`.
+- **Testes** (CLI 174 → 182; núcleo 493 sem mudança): `cli/test/tema.test.js` (8, vistos falhar primeiro) e as do aspeto antigo atualizadas (`etiqueta-cor`, `ecra`, `componentes`, `entrada`). Estrago de propósito: ignorar o `NO_COLOR` deixa o teste da profundidade vermelho. As asserções «a linha é tão larga como o terminal» passaram a «não passa da largura», porque sem fundo pintado o Ink corta o espaço à direita (o número de linhas continua a ser verificado). Verificado num pseudo-terminal (Linux): 24 bits com `COLORTERM=truecolor`, 256 sem ele, 24 com `--cores 24`, 16 com `TERM=xterm`, sem cor com `NO_COLOR`, paleta clara com `--tema claro`.
+- **Fora do âmbito (seguem nas rondas seguintes):** a etiqueta do modo ainda é um bloco de cor (R122), os símbolos e as animações (R122, R124), o scroll e o ecrã (R121).
+- **Não corri:** nada no Mac nem no JetBrains; as cores reais só se veem no G-10. Cinco ficheiros de código tocados (`tema.js`, `principal.js`, `entrada.js`, `ecra.js`, `componentes.js`), dois acima do limite de três, mas com edições pequenas fora do `tema.js`.
+
+## Round 119 — a direção visual da CLI (v2.0.119)
+
+- **Pedido do dono:** a CLI «está horrível de aspeto»: cores diferentes entre o Terminal e o JetBrains, pouco polida, scroll com a CLI aberta no JetBrains; pediu boas-vindas com onboarding, animações e um tema para a app toda. Debate com mockups no chat; o dono escolheu uma direção sóbria, pastel e amigável, com mais cor e painéis com linhas.
+- **Medido:** Terminal do macOS com `COLORTERM=truecolor`; JetBrains com `COLORTERM` vazio e `TERMINAL_EMULATOR=JetBrains-JediTerm`. Num pseudo-terminal Linux a CLI emite 24 bits, 256 ou 16 cores conforme `COLORTERM` e `TERM`, e entra no ecrã alternativo.
+- **Feito:** só documentação (`docs/DESIGN-CLI.md`, ROADMAP, CHANGELOG, ficheiro de estado e `version.mjs`). Decisões aceites: D118, D119, D122, D123. Por confirmar: D120, D121, D124, D125. Nenhum código mudou.
+- **Não corri:** nada no Mac além do que o dono mostrou; o scroll no JetBrains não está explicado.
+
+## Round 118 — acentos no título do push (v2.0.118)
+
+- **Pedido do dono:** a notificação chegou com «?» em vez de «ã» (visto no Mac ao testar o launchd, G-8).
+- **Causa:** `enviarNtfy` punha o título direto no cabeçalho `Title`. Um cabeçalho HTTP só leva ASCII; o `ã` saía como byte Latin-1 e o ntfy lia-o como UTF-8 inválido. O corpo da mensagem não era afetado.
+- **Feito:** `src/notificacoes.js` codifica o título em RFC 2047 (`=?UTF-8?B?…?=`) quando tem caracteres fora de ASCII; só ASCII segue como estava.
+- **Testes:** `test/ntfy-titulo-utf8.test.js` (3 testes; 490 → 493 no núcleo), escritos primeiro e visto falhar o de acentos; um estrago de propósito (voltar ao título cru) deixa-o vermelho outra vez.
+- **Não corri:** nenhum push real (o tópico é privado); confirmar com `npm run preflight -- --ntfy`. Não vi o ntfy decodificar o cabeçalho, só que o teste o decodifica da forma que a documentação do ntfy descreve.
+
+## Round 117 — D117 aceite: a CLI vai ao terminal real antes de mais ecrãs (v2.0.117)
+
+- **Pedido do dono:** `ok` à D117 (opção 1).
+- **Feito:** só documentação (`version.mjs`, ROADMAP, CHANGELOG e o ficheiro de estado). Nenhum código mudou. A D117 fica registada como aceite; a C3.8 pára até o dono devolver o **G-10**.
+- **Estado verificado no arranque:** `bump-round --verify` e `check-manifest` passavam; testes do núcleo 490 de 490 e da CLI 174 de 174 (a CLI precisa de `npm --prefix cli ci`); `typecheck` e `npm run check` limpos.
+- **Não corri:** nada num terminal real (G-10), `ensaio`, macOS, Windows nem o site real.
+
+## Round 116 — o ecrã do ensaio (v2.0.116)
+
+- **Pedido do dono:** `ok` à D116 (opção 1).
+- **Feito:** a tecla `e` no ecrã de estado abre o ecrã do ensaio. Diz em claro que o ensaio **entra no site real com a conta do dono**, abre um browser, não clica em «Gravar», marca e restaura checkboxes de «Ver Horário», escreve `auth.json`, `teste-fluxo-….log` e capturas de ecrã e lê o `config.json`; pede «sim» escrito e Enter, e só então lança `src/testarFluxoSemelhante.js` (o mesmo de `npm run ensaio`) como processo filho. Mostra a UC em curso e as últimas linhas do registo (no máximo 10 redesenhos por segundo) e, no fim, o «Resumo do ensaio» com os totais. `Esc` cancela e volta: o processo recebe `SIGTERM` e, se o ignorar, `SIGKILL` ao fim de 5 s; sair da CLI com o ensaio a correr também o pára. Com grupos de turmas por escolher na proposta o ecrã não deixa arrancar (D116). As linhas vêm do site, por isso limpam-se de escapes e controlos e cortam-se aos 300 caracteres antes de se desenhar.
+- **Cinco ficheiros de código**, três acima do limite da regra (dito na D116 só como «mexe no estado e na entrada»): `ensaio.js`, `ecra-ensaio.js`, `app-estado.js`, `ecra-estado.js` e `entrada.js`.
+- **Verificação por fora:** (1) um teste de contrato lê o `src/testarFluxoSemelhante.js` e falha se as frases que a CLI lê («Resumo do ensaio:», «Ensaiadas: …», «JÁ INSCRITO (…)», «FALHOU (…)») mudarem; (2) o lançamento corre scripts de verdade (cwd, ambiente, stdout e stderr, linha sem fim, código de saída, cancelar com `SIGTERM` e com `SIGKILL`, arranque que falha); (3) corri o ensaio real numa pasta vazia, sem browser e sem site: arrancou, o `config.json` em falta fê-lo parar com código 1 e a CLI mostrou o erro.
+- **Testes:** `cli/test/ensaio.test.js` (32 testes; 142 → 174 na CLI com a ronda 114), escritos primeiro e vistos falhar (módulo em falta); 30 estragos de propósito, 28 apanhados à primeira e 2 equivalentes (repetir o `cancelar` e ler a proposta com erro não mudam nada observável). Um estrago deixou um processo órfão que travou a minha própria corrida: o teste passou a matá-lo e a corrida passou a ter limite de tempo.
+- **Não corri:** o ensaio contra o site real (precisa de browser, de sessão e da conta), nada num terminal real (G-10), macOS, Windows. **Limite que fica:** a CLI só sabe que há grupos por escolher na **proposta**; o `config.json` que o ensaio lê pode estar por preencher na mesma, e então o ensaio falha sozinho com o seu próprio erro.
+
+## Round 115 — a D115 não se executou: o ensaio não é uma simulação (v2.0.115)
+
+- **Pedido do dono:** `ok` à D115 (o ecrã do ensaio, só em simulação).
+- **Feito:** só documentação. Antes de construir li `src/testarFluxoSemelhante.js` (`npm run ensaio`) e a premissa da D115 estava errada: o ensaio não lê o `DRY_RUN`, entra no **site real** com a conta do dono, lê o `config.json`, marca e restaura checkboxes de «Ver Horário» (nunca clica em «Gravar»), escreve `auth.json`, `teste-fluxo-*.log` e capturas de ecrã, e não tem saída estruturada (só linhas de registo e, no fim, as de «Resumo do ensaio»). A guarda «recusa em GRAVAÇÃO REAL» não faria sentido, e seria a primeira vez que a CLI arranca um processo do bot com a conta real. Em vez de reinterpretar o `ok`, a ronda registou a D115 no ROADMAP como «aceite, não executada» e pôs a decisão refeita (D116) no ficheiro de estado.
+- **Nenhum código mudou** (só `version.mjs`, ROADMAP, CHANGELOG e o ficheiro de estado); os testes não foram corridos de novo além do `npm run check`.
+- **Não corri:** o ensaio (precisa de browser, de sessão e da conta real), nada num terminal real (G-10), macOS, Windows nem o site real.
+
+## Round 114 — a gravação da escolha das turmas (v2.0.114)
+
+- **Pedido do dono:** `ok` à D114.
+- **Feito:** no fim do ecrã «Escolher turmas», a tecla `g` grava a ordem escolhida em `config.proposto.json`, trocando cada marcador `PREENCHER` pela ordem; os grupos saltados ficam como estavam. `cli/src/gravar-escolhas.js` recusa qualquer outro nome de ficheiro (por isso nunca toca no `config.json`, regra 2), relê a proposta na hora de gravar e recusa se a oferta ou a UC mudaram (`proposta-mudou`) ou se a escolha sai da oferta, e escreve num temporário novo (modo 600) com `rename` (se falha, o ficheiro fica byte a byte igual e não sobra temporário). Os erros trazem só um código fixo e o ecrã diz em claro o que fazer, deixando tentar outra vez; depois de gravar, `g` não grava de novo. Ao reabrir com `t`, só aparecem os grupos que faltam.
+- **Quatro ficheiros de código**, um acima do limite da regra: `gravar-escolhas.js`, `ecra-turmas.js` (acrescentou o `indice` da UC a cada grupo), `app-estado.js` e `entrada.js`.
+- **Verificação por fora:** o `validarConfig` do núcleo aceita a configuração com as UCs todas escolhidas e continua a recusá-la (`PREENCHER`) se um grupo ficou por escolher; o ficheiro gravado tem o mesmo formato com que o `configurar` escreve a proposta.
+- **Testes:** `cli/test/gravar-escolhas.test.js` (12 testes; 142 → 154 na CLI), escritos primeiro e vistos falhar (módulo em falta); 17 estragos de propósito, todos apanhados (os de formato e de nome da UC só depois de acrescentar duas verificações). Um teste meu falhou à primeira por eu supor que o `validarConfig` devolvia a lista de erros (ele lança), e corrigi o teste.
+- **Não corri:** nada num terminal real (G-10), nem a gravação sobre uma proposta real do `configurar` (só ficheiros de teste), `ensaio`, macOS, Windows nem o site real.
+
+## Round 113 — o ecrã «Escolher turmas» (v2.0.113)
+
+- **Pedido do dono:** `instala npm chicla e avança` e, à D113, `ok`.
+- **Feito:** a tecla `t` no ecrã de estado abre o ecrã «Escolher turmas» (ecrã 2 de `docs/DESIGN-CLI.md`): uma UC e um tipo de turma de cada vez, o dono marca por ordem as turmas que quer (a ordem das marcas é a ordem das opções), `s` salta o grupo e `Esc` volta ao estado. No fim mostra a ordem escolhida e diz que **nada foi gravado**. `cli/src/ecra-turmas.js` lê **só** `config.proposto.json` (a proposta do `npm run configurar`) e recusa qualquer outro nome, por isso nunca lê o `config.json` (regra 2); o `app-estado.js` abre o ecrã, o `ecra-estado.js` anuncia a tecla e o `entrada.js` liga o leitor.
+- **Quatro ficheiros de código** (um acima do limite da regra): `ecra-turmas.js`, `app-estado.js`, `ecra-estado.js` e `entrada.js`.
+- **Fora desta ronda:** vagas e sobreposições (a proposta não traz esses dados) e gravar a escolha (D114).
+- **Testes:** `cli/test/ecra-turmas.test.js` (12 testes; 130 → 142 na CLI), escritos primeiro e vistos falhar (módulo em falta); 12 estragos de propósito, 11 apanhados à primeira e um escapou (a deduplicação e o limite de 30 turmas), já coberto por teste. 490 testes na raiz, `tsc` limpo e `npm run check` passou.
+- **Não corri:** nada num terminal real (G-10), `ensaio`, macOS, Windows nem o site real; não li ficheiros secretos.
+
+## Round 112 — o fluxo que escreve as credenciais (v2.0.112)
+
+- **Pedido do dono:** `avança` e, às D109 a D112, `ok`.
+- **Feito:** a tecla `c` no ecrã de arranque abre o fluxo: confirmação se já há valores (D110), utilizador (campo visível), palavra-passe (campo escondido) e escrita. `cli/src/escrever-env.js` muda só as linhas `INFORESTUDANTE_USER` e `INFORESTUDANTE_PASS` (o resto fica byte a byte igual, CRLF incluído), cria o `.env` a partir do `.env.example` se faltar, escreve num temporário novo com modo 600 e troca por `rename`, recusa valores vazios ou com quebras de linha, escolhe aspas que o `dotenv` do bot e o `parseEnv` do Node leem de volta e **nunca põe o valor numa mensagem de erro** (só um código fixo, que a interface também só mostra se for seguro). `cli/src/fluxo-credenciais.js` guarda a palavra-passe apenas como argumento da chamada de escrita, nunca no estado nem no ecrã. **Não testa o login no site real.**
+- **Cinco ficheiros de código**, dois acima do limite (dito na D111): `escrever-env.js`, `fluxo-credenciais.js`, `ecra-arranque.js`, `app-estado.js` e `entrada.js`.
+- **Verificação por fora (D112):** `cli/test/escrever-env.test.js` e `cli/test/fluxo-credenciais.test.js` (15 testes; 115 → 130 na CLI) leem de volta com o `dotenv` do bot e com o `parseEnv`, em dez valores difíceis, e conferem permissões, resto do ficheiro, a falha do `rename` (sem temporário e original intacto) e que um segredo inventado nunca aparece em nenhum quadro nem na saída, também de ponta a ponta.
+- **Estragos de propósito:** 15; 13 apanhados à primeira; o do `chmod` **escapou por ser equivalente** (a máscara do sistema só retira permissões, por isso o `chmod` saiu) e um estrago ao campo escondido não tinha efeito (o campo não se volta a desenhar ao escrever), trocado por um que põe o segredo no ecrã de sucesso, apanhado.
+- **Atenção:** uma execução dos testes da raiz deu 1 falha em 490 que não consegui identificar (a saída não foi guardada); as quatro seguintes deram 490/490. A vigiar.
+- **README:** a linha do `npm run cli` descreve o fluxo e o que ele escreve.
+- **Não corri:** `ensaio`, macOS, Windows (o modo 600 não se aplica), nada num terminal real (G-10), nem o site real.
+
+## Round 111 — o ecrã de arranque e credenciais (v2.0.111)
+
+- **Pedido do dono:** `avança` e, às D106 a D108, `ok`.
+- **Feito:** `cli/src/credenciais.js` (do `.env` e do ambiente saem só dois booleanos, `utilizador` e `palavraPasse`, mais `existe`; os valores nunca saem da função), `cli/src/ecra-arranque.js` (painel «Credenciais»: preenchido ou em falta, onde ficam guardadas e como preencher), `cli/src/app-estado.js` (o arranque vem antes do estado; Enter segue, `q` sai, as outras teclas não fazem nada) e `cli/src/entrada.js` (`--arranque`; sem a opção só abre o arranque se faltam credenciais). **Só lê; não escreve nada no `.env`** (D107). A D106 altera a D100: a CLI passa a ler o `.env`, só para saber se as duas variáveis estão preenchidas; o modo continua a não vir do `.env`.
+- **Quatro ficheiros de código**, um acima do limite da regra: o ecrã e a ligação à aplicação e à entrada não se separavam sem deixar código morto.
+- **Testes:** `cli/test/arranque.test.js` (11; 104 → 115 na CLI); ajustados dois pontos de `entrada.test.js`. A primeira corrida vermelha foi só por faltar o módulo. Nove estragos de propósito: oito apanhados (o de «abrir sempre o arranque» pendura o teste em vez de o fazer falhar) e **um escapou por ser equivalente** (tirar o `trim`: o `parseEnv` do Node já tira os espaços). Um caso não testado, o ficheiro vazio completado pelo ambiente, foi reforçado.
+- **README:** a linha do `npm run cli` já não diz que o `.env` não é lido; diz o que se lê e o que não.
+- **Não corri:** `ensaio`, macOS, nada num terminal real (G-10), nem o site real. Ainda sem o campo escondido que escreve a palavra-passe.
+
+## Round 110 — a tecla «:» e a paleta de comandos (v2.0.110)
+
+- **Pedido do dono:** `avança` e, às D103 a D105, `ok`.
+- **Feito:** `:` abre a paleta de comandos no lugar da lista (`cli/src/paleta.js`, `ecra-estado.js`, `app-estado.js`): pesquisa sem maiúsculas nem acentos no nome e na descrição, setas, Enter mostra «Corre noutro terminal: npm run …» e Esc fecha. Com a paleta aberta, `q`, `?` e `d` escrevem na pesquisa. **Nunca executa** o comando (D103). Só lê.
+- **D104 corrigida por mim:** a lista tem cinco comandos (`estado`, `relatorio`, `diagnostico`, `diagnostico-host`, `ics`). Eu tinha proposto sete «de leitura», mas `verificar` e `deriva` abrem o site real com login e quatro escrevem em `outputs/`; os dois primeiros ficam nos excluídos. Um teste obriga a classificar cada script novo do `package.json` (na paleta ou nos excluídos) e falha se um perigoso entrar.
+- **Testes:** `cli/test/paleta.test.js` (8; 96 → 104 na CLI). A primeira corrida vermelha foi só por faltar o módulo, e as dependências da `cli/` só se instalaram a seguir; o vermelho pelas razões certas veio dos estragos. Seis estragos de propósito: cinco apanhados à primeira e **um escapou** (tirar os acentos da pesquisa passava, porque a descrição já tinha o acento); reforçado com `calendario` sem acento.
+- **Não corri:** `ensaio`, macOS, nada num terminal real (G-10), nem o site real. Ainda sem ecrã de arranque e credenciais.
+
+## Round 109 — a tecla «d» e os detalhes técnicos (v2.0.109)
+
+- **Pedido do dono:** `ok` à D102 (registada como aceite) e, com nenhuma decisão aberta, a tarefa de «Next up»: a tecla `d` da D95.
+- **Feito:** `d` troca a lista «Por UC» pelo painel «Detalhes técnicos» no mesmo lugar e em todos os tamanhos: caminhos do estado e do registo, hora da última atualização e, por UC, uma linha técnica (`fase`, `categoria`, `turma(s)`, `faltam`, marcas `simulado`/`parcial`/`desistir`/`reconciliada`, gravações sem confirmação e o motivo inteiro). `cli/src/dados-estado.js` (`tecnicoDe`: só campos conhecidos, sem caracteres de controlo), `cli/src/ecra-estado.js`, `cli/src/app-estado.js` e `cli/src/entrada.js` (passa os caminhos). Só lê. O `d` não mexe no painel «Porquê isto?» e o `?` não fecha os detalhes.
+- **Fica de fora, de propósito:** «pedidos» e «códigos» da D95 não existem no estado nem no registo que a CLI lê (o núcleo não os guarda); entram quando o núcleo os registar. Não os inventei.
+- **Testes:** `cli/test/detalhes.test.js` (11), dois testes novos em `dados-estado.test.js` e um em `entrada.test.js` (84 → 96 na CLI). Vistos falhar primeiro. Estraguei o código de propósito 10 vezes: 8 apanhadas à primeira e **duas escaparam** (a reserva das duas linhas do cabeçalho dos detalhes, só visível em duas colunas, onde o estrago empurra os títulos dos painéis para fora; e a ligação dos caminhos na `executar`); os testes novos apanham-nas.
+- **Terminal a sério:** pseudo-terminal Linux com dados inventados em `/tmp`: sem `d` não há detalhes, com `d` há; saída 0 com `q`.
+- **Medido:** raiz 490, CLI 96, `tsc` limpo (não cobre `cli/`, D98). **Não corri:** `ensaio`, `npm run check` completo, nada num Mac ou Windows, nada no site real; não li ficheiros secretos.
+- **Por fazer na 2.ª fatia:** a tecla `:` (paleta de comandos), o ecrã de arranque e credenciais; o G-10 continua por pedir ao dono.
+
+## Round 108 — o painel «Porquê isto?» e a tecla «?» (v2.0.108)
+
+- **Pedido do dono:** `ok avança`: a tarefa de «Next up», 2.ª fatia da C3.8, primeira peça da D95.
+- **Feito:** o ecrã de estado mostra o painel «Porquê isto?» (`textoDaAjuda` em `cli/src/ecra-estado.js`: legenda dos símbolos e uma frase honesta sobre o modo: «nada é gravado» em simulação, «ficam gravadas na tua conta» em gravação real); reserva a altura que ele ocupa para o quadro não crescer nem esconder UCs incertas; no tamanho compacto não há painel nem altura reservada. `--compact` (opção sem valor) começa sem o painel; a tecla `?` mostra e esconde (`cli/src/app-estado.js`, `cli/src/entrada.js`). Só lê.
+- **Testes:** `cli/test/painel-porque.test.js` (10) e um teste novo em `entrada.test.js` (74 → 84 na CLI); dois testes antigos ajustados (o formato de `lerArgumentos` ganhou `compacto`; o teste das 40 UCs mede sem painel). Vistos falhar primeiro. Estraguei o código de propósito 9 vezes: 8 apanhadas à primeira e **uma escapou** (reservar altura no tamanho compacto, onde o painel não aparece); o teste novo apanha-a.
+- **Terminal a sério:** pseudo-terminal Linux com dados inventados em `/tmp`: painel por omissão, `--compact` sem ele, saída 0 com `q`. O alternar com `?` está provado nos testes e não no pseudo-terminal (o texto acumulado não distingue quadros).
+- **Medido:** raiz 490, CLI 84, `tsc` limpo (não cobre `cli/`, D98). **Não corri:** `ensaio`, `npm run check` completo, nada num Mac ou Windows, nada no site real; não li ficheiros secretos.
+- **Decisão nova: D102** (ver ROADMAP).
+- **Por fazer na 2.ª fatia:** a tecla `d` (detalhes técnicos), a `:` (paleta de comandos), o ecrã de arranque e credenciais; o G-10 continua por pedir ao dono.
+
+## Round 107 — o modo vem do registo (v2.0.107)
+
+- **Pedido do dono:** `ok` à D100 e depois `ok` à D101. D100 registada como aceite (estado e ROADMAP).
+- **Feito:** `cli/src/modo-do-registo.js` (`modoDoRegisto`, `lerModoDoRegisto`): lê a última linha «Início da execução. Modo: …» do registo (só os últimos 16 KB, via `lerFim`, agora exportado de `dados-estado.js`); `modoEscolhido` em `cli/src/entrada.js` ganha `doRegisto`; a `executar` lê o modo do registo (`lerModo` injetável) e só o ignora com `--modo`. Só lê: não toca no `.env`.
+- **Regra (D101):** `--modo` manda; sem ele, GRAVAÇÃO REAL se o registo ou o `DRY_RUN` disserem gravação, SIMULAÇÃO só quando nenhum diz o contrário.
+- **Testes:** `cli/test/modo-do-registo.test.js` (7) e um teste novo em `entrada.test.js` (66 → 74 na CLI), vistos falhar primeiro (módulo em falta). Estraguei o código de propósito 6 vezes: 5 apanhadas à primeira e **uma escapou** (a `executar` não usava o modo do registo); o teste de integração novo apanha-a.
+- **Medido:** raiz 490, CLI 74, `tsc` limpo. **Não corri:** `ensaio`, `npm run check` completo, nada num Mac ou Windows, nada no site real; não li ficheiros secretos.
+- **Limite a saber:** se a linha de arranque estiver para lá dos últimos 16 KB do registo, a CLI usa só o ambiente.
+- **Notado fora da tarefa, não mexi:** o painel «Porquê isto?», as teclas `? d :`, o ecrã de arranque e credenciais continuam por fazer (2.ª fatia da C3.8); o G-10 continua por pedir ao dono.
+
