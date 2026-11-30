@@ -2,13 +2,13 @@
 .env.example	4a9d5cdc	1434
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
-AGENTS.md	93df9101	1793
-CHANGELOG.md	44b8e9e6	35027
-CLAUDE.md	eaf4c0c4	5465
-FILES.baseline.json	2c4992d3	50262
+AGENTS.md	ce4ed5cb	1790
+CHANGELOG.md	9fdbb8a5	35731
+CLAUDE.md	8f41ef3b	5459
+FILES.baseline.json	6e79451b	50262
 README.md	a78c94f4	25292
-ROADMAP.md	f35605e7	68458
-UC_SNIPER_PROJECT_STATUS-140.md	654d3069	114871
+ROADMAP.md	eb898942	68507
+SNIPER_PROJECT_STATUS-141.md	674451ef	115629
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -297,7 +297,7 @@ test/limpar-evidencias.test.js	20861c4b	7491
 test/lock.test.js	4a7ae3ed	4919
 test/mock-replay.test.js	5e16cfd6	2585
 test/modo-gravacao.test.js	122a356d	3898
-test/nome-do-projeto.test.js	4ee024b2	4110
+test/nome-do-projeto.test.js	236622fc	4115
 test/notas-rodape.test.js	45d7effb	4310
 test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
@@ -326,4 +326,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	9b787b13	452
+version.mjs	f8fe33e8	449

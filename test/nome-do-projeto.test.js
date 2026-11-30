@@ -12,7 +12,7 @@ const RAIZ = path.join(__dirname, '..');
 const NOME_ANTIGO = /inforestudante[-. ]bot|bot[-. ]inforestudante|INFORESTUDANTE_BOT/i;
 const FICHEIROS_VIVOS = /\.(?:js|mjs|json|md|plist)$/;
 const IGNORAR = [/^node_modules\//, /^cli\/node_modules\//, /^docs\/archive\//, /^docs\/mockup\//, /^docs\/AUDIT-RONDA-/, /^test\/fixtures\//,
-    /^CHANGELOG\.md$/, /^ROADMAP\.md$/, /^FILES\./, /package-lock\.json$/, /^UC_SNIPER_PROJECT_STATUS-\d+\.md$/, /^test\/nome-do-projeto\.test\.js$/];
+    /^CHANGELOG\.md$/, /^ROADMAP\.md$/, /^FILES\./, /package-lock\.json$/, /^(?:UC_)?SNIPER_PROJECT_STATUS-\d+\.md$/, /^test\/nome-do-projeto\.test\.js$/];
 
 function ficheirosVivos() {
     const lista = [];

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-30T17:55:19.924Z",
- "seal": "b8e7619789a192919eafaec9933016abafeefb74d764d5fb64e8d1ac409700b1",
+ "created": "2026-11-30T18:04:03.180Z",
+ "seal": "419b3e10947a909ea68757bf581488782d5b36a1118a4f5d1511d54b9a2eb00f",
  "files": [
   {
    "path": ".env.example",
@@ -20,23 +20,23 @@
   },
   {
    "path": "AGENTS.md",
-   "size": 1793,
-   "sha256": "f684fdde9287c1d5b531ea1cd5304db6e5c569a6ca408fd3d88a61120ea0fae8"
+   "size": 1790,
+   "sha256": "97d08dc2848dd4f90f9052eea30d44496a2f3f996194d94eec5e82be000735b1"
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35027,
-   "sha256": "d8320dd61de99bb5c15df051157c635745e050d654680788ed625cfc38b3d0b4"
+   "size": 35731,
+   "sha256": "483b9860676ded2a171d1f1b2e190ef162906e8d83c8289caddbe9c0979be0b8"
   },
   {
    "path": "CLAUDE.md",
-   "size": 5465,
-   "sha256": "6eb9f39d066d37dc42c0871a8750eac259af533d06a6dac0f678520e1fcb878e"
+   "size": 5459,
+   "sha256": "0a2ba6a89663b0081944ca594a8737b9a886acfa8f2af7c281593f74fd28bf7f"
   },
   {
    "path": "FILES.manifest",
-   "size": 15352,
-   "sha256": "0018a6af7e4d019e50bfd34099a30af268bc8692ecaebbb4967ecdd11d5f0bd2"
+   "size": 15349,
+   "sha256": "858d99056a4df69fcb0e2f6ddc2df377c366613702cf501e9c8c5bd917adf58f"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 68458,
-   "sha256": "fac33861766a4c7b0a875ef068d7eec9505ebe7ea8039ff2325d2f00e712a829"
+   "size": 68507,
+   "sha256": "e2fac2387595a4d7546d7a460c8eec1bc33242fedf7ad3159aeae0d40d1d333b"
   },
   {
-   "path": "UC_SNIPER_PROJECT_STATUS-140.md",
-   "size": 114871,
-   "sha256": "0bcb78b1de5672f4241f6174e19ba769d0eb5f69f0ad13053b6529e04b71e706"
+   "path": "SNIPER_PROJECT_STATUS-141.md",
+   "size": 115629,
+   "sha256": "06adfecd535193d3d6188d390affaca2fd7553034e0ac3b03f1dcfe1410955e5"
   },
   {
    "path": "chicla.policy.json",
@@ -1495,8 +1495,8 @@
   },
   {
    "path": "test/nome-do-projeto.test.js",
-   "size": 4110,
-   "sha256": "a740464c3be43f6fb690f59a5e8f63de4e306284544710aaf944b53939aaebb4"
+   "size": 4115,
+   "sha256": "d4378b143e6157136fcded8eaee74db72c02f034908e75401d28401486fe4f37"
   },
   {
    "path": "test/notas-rodape.test.js",
@@ -1640,8 +1640,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 452,
-   "sha256": "36ea24ae03e9826b75bb35ce15364c64fc83729e2c6e2edf5469ac90665c33c5"
+   "size": 449,
+   "sha256": "7b9c445efb372bf7c8e34bc84dfb9c4e01692c5104cb70d042f2ee35b3f0d338"
   }
  ]
 }

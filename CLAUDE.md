@@ -1,5 +1,5 @@
 # CLAUDE.md — rules for the coding agent in this project
-status-prefix: UC_SNIPER
+status-prefix: SNIPER
 
 Written by `chicla init`. Edit it to fit the project. These rules are short on purpose: read all of them at the start of every session.
 
@@ -11,7 +11,7 @@ If the owner writes `/dump` (or «dump»), stop what you are doing, run `chicla 
 
 ## 1. Start of every session
 
-1. Read `UC_SNIPER_PROJECT_STATUS-N.md` (N is the round): the state, the open decisions, the gates, the next task. If it does not exist, say so to the owner before doing anything else.
+1. Read `SNIPER_PROJECT_STATUS-N.md` (N is the round): the state, the open decisions, the gates, the next task. If it does not exist, say so to the owner before doing anything else.
 2. Run `chicla bump-round --verify` and `chicla check-manifest`. If either fails, stop and report; do not work on top of a project whose files do not agree with each other.
 3. List the open decisions IN YOUR REPLY, numbered, each with your suggestion and a one-line reason, and wait for the owner to answer them before you start. «It is in the status file» does not count as a list. Do the same in the reply that ends a round, if new decisions came up.
 
