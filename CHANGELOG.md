@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=149 file=SNIPER_PROJECT_STATUS-149.md app_sha256_12=887c10ad0014 changelog_sha256_12=14dbfa06df39 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=150 file=SNIPER_PROJECT_STATUS-150.md app_sha256_12=948615d9e485 changelog_sha256_12=540713bcf27a (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`
+
+## Round 150 — os seis estados em falta do ecrã tático (v2.0.150)
+
+- **Pedido do dono:** `instala npm chicla e avança`. Sem decisões abertas, `avança` foi a tarefa da R150 (D161).
+- **Feito (D161):** `cli/src/dados-tatico.js` ganha os seis estados (`espera-real`, `terminou-real`, `verificacao`, `sessao`, `parado`, `sem-dados`), por esta ordem a seguir aos quatro do modelo; o `--tatico` percorre-os com ← →, desenhados pelo Ink, no ecrã completo e no compacto. `cli/src/ecra-tatico.js`: sem alvos a secção diz «sem alvos» e sem verificações a prontidão diz «sem dados» (nunca «✓ 0/0»). Uma verificação a falhar nunca tem selo verde (testado).
+- **Não feito:** a ligação ao núcleo (os dados continuam fixos e as frases são de exemplo); **nada visto num Terminal.app real: o dono tem de ver os dez estados com ← →, a 100×30 e a 80×24**; as frases dos estados novos (por exemplo «o relógio difere do servidor em 3.2 s») são de exemplo, as reais vêm do núcleo (D136).
+- **Testes:** 10 testes novos em `cli/test/ecra-tatico.test.js` escritos antes e vistos falhar (8 vermelhos); os testes genéricos passaram a aceitar zero alvos e um contador `T-` em qualquer estado fora da janela. Quatro garantias estragadas de propósito (prontidão vazia a dar «✓ 0/0», «sem alvos» vazio, sessão expirada com tudo certo, alvo simulado em gravação real), cada uma pôs o seu teste vermelho. Núcleo 498, CLI 408; `typecheck` limpo.
+- **Notado fora da tarefa:** o `cli/` tem o seu próprio `package.json`: depois de `npm install` na raiz é preciso outro em `cli/` (sem ele 32 ficheiros de teste da CLI falham com «Cannot find package 'react'»); o `npm test` da raiz demora cerca de 100 s.
 
 ## Round 149 — o fundo do separador no Terminal.app (v2.0.149)
 

@@ -46,8 +46,8 @@ const luminancia = hex => {
 };
 const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test('os quatro estados existem, com os ids do modelo', () => {
-    assert.deepEqual(ESTADOS_TATICOS.map(e => e.id), ['espera', 'incerta', 'falha', 'terminou']);
+test('os quatro estados do modelo e os seis da D161 existem, por esta ordem', () => {
+    assert.deepEqual(ESTADOS_TATICOS.map(e => e.id), ['espera', 'incerta', 'falha', 'terminou', 'espera-real', 'terminou-real', 'verificacao', 'sessao', 'parado', 'sem-dados']);
 });
 
 for (const [colunas, linhas] of [[100, 30], [120, 34]]) {
@@ -109,8 +109,8 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
         const quadroC = quadro(e, 80, 24);
         const linhas = texto(quadroC).split('\n');
         const marcadas = linhas.filter(l => l.includes('▌'));
-        assert.equal(marcadas.length, 1, `${e.id}: um só ▌`);
-        assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: na linha do alvo selecionado`);
+        assert.equal(marcadas.length, e.alvos.length ? 1 : 0, `${e.id}: um só ▌ (nenhum sem alvos)`);
+        if (e.alvos.length) assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: na linha do alvo selecionado`);
         const rodape = linhas.at(-1);
         assert.match(rodape, /q fechar \(o bot continua\)/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
@@ -184,8 +184,8 @@ test('D163: o ▌ aparece uma vez por ecrã, na linha selecionada; as secções 
     for (const e of ESTADOS_TATICOS) {
         const linhas = texto(quadro(e)).split('\n');
         const marcadas = linhas.filter(l => l.includes('▌'));
-        assert.equal(marcadas.length, 1, `${e.id}: um só ▌`);
-        assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: o ▌ está na linha do alvo selecionado`);
+        assert.equal(marcadas.length, e.alvos.length ? 1 : 0, `${e.id}: um só ▌ (nenhum sem alvos)`);
+        if (e.alvos.length) assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: o ▌ está na linha do alvo selecionado`);
     }
 });
 
@@ -238,7 +238,7 @@ test('D162: os dados de exemplo contam a mesma história (relógio, H+, «encerr
         assert.deepEqual([...tempos].sort((a, b) => a - b), tempos, `${e.id}: o registo está por ordem`);
         assert.ok(tempos.at(-1) <= segundos(e.agora), `${e.id}: nada no registo é do futuro`);
         const dist = segundos(e.horaH + ':00') - segundos(e.agora);
-        if (e.id === 'espera') {
+        if (e.contador.startsWith('T-')) {
             const h = Math.floor(dist / 3600), m = Math.floor((dist % 3600) / 60), s = dist % 60;
             assert.equal(e.contador, `T-${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
         }
@@ -251,6 +251,101 @@ test('D162: os dados de exemplo contam a mesma história (relógio, H+, «encerr
     const t = porId('terminou');
     assert.equal(t.contador, `encerrado ${t.registo.at(-1).hora.slice(0, 5)}`, 'encerrado = hora da última linha do registo');
     assert.ok(!ESTADOS_TATICOS.some(e => e.registo.some(r => /Faltam .* minutos/.test(r.texto) && e.janela)), 'nada de «Faltam…» depois da abertura');
+});
+
+// R150 (D161): os seis estados em falta, desenhados pelo mesmo Ink, no ecrã completo e no compacto.
+const TAMANHOS = [[100, 30], [80, 24]];
+const vermelhoNoSelo = (q, selo) => celulas(q).flat().filter(x => x.bg === rgb(TATICO.vermelho)).map(x => x.c).join('').trim() === selo;
+const falhadas = e => e.prontidao.filter(p => !p.ok).map(p => p.nome);
+
+test('R150: nenhum estado novo mostra «undefined», «NaN» ou «null», a nenhum tamanho', () => {
+    for (const e of ESTADOS_TATICOS) for (const [c, l] of TAMANHOS) assert.doesNotMatch(texto(quadro(e, c, l)), /undefined|NaN|null/, `${e.id} ${c}×${l}`);
+});
+
+test('R150: espera em gravação real: a etiqueta é a vermelha e o texto diz que vai gravar; o contador é T-', () => {
+    const e = porId('espera-real');
+    assert.equal(e.modo, 'gravacao');
+    for (const [c, l] of TAMANHOS) {
+        const t = texto(quadro(e, c, l));
+        assert.match(t.split('\n')[0], /◉ GRAVAÇÃO REAL/, `${c}×${l}`);
+        assert.doesNotMatch(t, /nada será gravado|simula/i, `${c}×${l}: nada de simulação`);
+        assert.match(t, /Gravação real/);
+        assert.match(t, /T-2:14:00/);
+    }
+    assert.ok(e.alvos.every(a => a.estado === 'em mira'), 'ainda ninguém foi inscrito');
+});
+
+test('R150: terminou em gravação real: concluído, tudo «assegurado», sem «nada gravado» e sem ◇', () => {
+    const e = porId('terminou-real');
+    assert.equal(e.modo, 'gravacao');
+    assert.ok(e.alvos.every(a => a.estado === 'assegurado'));
+    for (const [c, l] of TAMANHOS) {
+        const t = texto(quadro(e, c, l));
+        assert.match(t, /5 de 5 inscritas/);
+        assert.doesNotMatch(t, /nada gravado|◇|simulad/i, `${c}×${l}`);
+        assert.match(t, /encerrado 16:46/);
+        assert.ok(celulas(quadro(e, c, l)).flat().some(x => x.bg === rgb(TATICO.sucesso)), 'selo verde');
+    }
+});
+
+test('R150: uma verificação a falhar: só ela falha, vem nomeada, o selo é vermelho e o contador continua a T-', () => {
+    const e = porId('verificacao');
+    assert.deepEqual(falhadas(e), ['Rede e relógio']);
+    for (const [c, l] of TAMANHOS) {
+        const q = quadro(e, c, l);
+        assert.match(texto(q), /✗ Rede e relógio/, `${c}×${l}`);
+        assert.ok(vermelhoNoSelo(q, e.selo.texto), `${c}×${l}: selo vermelho`);
+    }
+    assert.match(texto(quadro(e, 100, 30)), /✓ Computador/, 'as outras cinco continuam certas');
+    assert.match(texto(quadro(e, 100, 30)), /5\/6/);
+});
+
+test('R150: sessão expirada: a Sessão falha, o texto diz o comando para entrar de novo', () => {
+    const e = porId('sessao');
+    assert.deepEqual(falhadas(e), ['Sessão']);
+    for (const [c, l] of TAMANHOS) {
+        const q = quadro(e, c, l);
+        assert.match(texto(q), /Sessão expirada/);
+        assert.match(texto(q), /login-manual/, `${c}×${l}`);
+        assert.ok(vermelhoNoSelo(q, e.selo.texto));
+    }
+});
+
+test('R150: agendador parado: processo parado, sem próxima ronda, o monitor falha e o selo é vermelho', () => {
+    const e = porId('parado');
+    assert.deepEqual(falhadas(e), ['Monitor e avisos']);
+    assert.equal(e.situacao[0], 'Processo parado');
+    for (const [c, l] of TAMANHOS) {
+        const q = quadro(e, c, l);
+        assert.match(texto(q), /Agendador parado/);
+        assert.match(texto(q), /Processo parado/);
+        assert.ok(vermelhoNoSelo(q, e.selo.texto));
+    }
+    assert.ok(e.pontos.every(p => !p.feito), 'nenhum ponto de controlo foi cumprido');
+});
+
+test('R150: «sem dados»: zero alvos, nenhum ▌, nada de «✓ 0/0», e diz que não há dados em vez de inventar', () => {
+    const e = porId('sem-dados');
+    assert.equal(e.alvos.length, 0);
+    assert.equal(e.prontidao.length, 0);
+    for (const [c, l] of TAMANHOS) {
+        const t = texto(quadro(e, c, l));
+        assert.match(t, /sem dados/i, `${c}×${l}`);
+        assert.doesNotMatch(t, /✓ 0\/0|0\/0|✗/, `${c}×${l}: nada de contagens vazias nem falhas inventadas`);
+        assert.ok(!t.includes('▌'));
+        assert.match(t, /REGISTO/);
+    }
+    assert.match(texto(quadro(e, 100, 30)), /sem alvos/i);
+});
+
+test('R150: os selos vermelhos só existem onde há algo a falhar (falha, verificação, sessão, parado)', () => {
+    const comVermelho = ESTADOS_TATICOS.filter(e => e.selo.tom === 'vermelho').map(e => e.id);
+    assert.deepEqual(comVermelho, ['falha', 'verificacao', 'sessao', 'parado']);
+    for (const e of ESTADOS_TATICOS) if (falhadas(e).length) assert.equal(e.selo.tom, 'vermelho', `${e.id}: uma verificação a falhar nunca tem selo verde`);
+});
+
+test('R150: o modo de gravação real mostra sempre ◉ e a simulação sempre ●, também nos estados novos', () => {
+    for (const e of ESTADOS_TATICOS) for (const [c, l] of TAMANHOS) assert.match(texto(quadro(e, c, l)).split('\n')[0], e.modo === 'gravacao' ? /◉ GRAVAÇÃO REAL/ : /● SIMULAÇÃO/, `${e.id} ${c}×${l}`);
 });
 
 test('D167: terminalDe24Bits e o aviso do arranque', () => {

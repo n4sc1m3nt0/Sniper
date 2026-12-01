@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-01T22:36:42.468Z",
- "seal": "54a8c17a8ad40592c3276f5ceddd9ca7874fabb7eb9f7a5bb01cab6b3b60eb45",
+ "created": "2026-12-01T22:57:35.560Z",
+ "seal": "5561176f1a3107441203cf9a482e18d83d1ca4df6c5ab9de937caa820d5a806d",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25048,
-   "sha256": "1db23dae35481c447071275bdee1f9ecc05fbbb35bf69e0a016fdb04090cccbb"
+   "size": 26780,
+   "sha256": "01ec7311afbcdb078f51a113596bf30d70a568cb7a79031b40481981231d1a4f"
   },
   {
    "path": "CLAUDE.md",
@@ -36,7 +36,7 @@
   {
    "path": "FILES.manifest",
    "size": 16014,
-   "sha256": "83d246609a92dcd072eaa75181119400fc650ba42e79d4671df69574f248c0bb"
+   "sha256": "08f4f0b8d7ae98e350b3d83449ecddbfe2ab8f0cf516e1f7afcfd80c025b57d3"
   },
   {
    "path": "README.md",
@@ -49,9 +49,9 @@
    "sha256": "44261385387fcb042368bb04756ff4542210cc87405d858e26f1e8359d580619"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-149.md",
-   "size": 124706,
-   "sha256": "151a86daf1bd222be1f182ff82f735b177e6cecb501ef793166cc771a0b3bc74"
+   "path": "SNIPER_PROJECT_STATUS-150.md",
+   "size": 125767,
+   "sha256": "292100efa7563b0cad08ccce923f6568198fb9047ca1fddbef379e5a4436508b"
   },
   {
    "path": "chicla.policy.json",
@@ -100,8 +100,8 @@
   },
   {
    "path": "cli/src/dados-tatico.js",
-   "size": 4546,
-   "sha256": "4d27679e11c8e84ecf922442d8de48a6e5226373c3d13040358a0d1e7da29ef0"
+   "size": 9337,
+   "sha256": "4dca75fbc351ceb6dc56395895247f400470a61129b5a711111cf9a146004938"
   },
   {
    "path": "cli/src/ecra-arranque.js",
@@ -135,8 +135,8 @@
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 10403,
-   "sha256": "c120716a2ee8e6026c4311f04391a10ba0267c4e750ea7f67415bc547b5e09e1"
+   "size": 10857,
+   "sha256": "bad058d0c3d39e6dc636a1551ad9013e625b83fd2881eac33e58bfa29a1569bc"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -285,8 +285,8 @@
   },
   {
    "path": "cli/test/ecra-tatico.test.js",
-   "size": 21360,
-   "sha256": "3a19ead198eac8ad639d25124548e675abcf2df703130efc4330352c333ac369"
+   "size": 26478,
+   "sha256": "bc36b5e225e17b9b52e96f1a6c97361b17b77ae1f735549b3297015c4e8ee207"
   },
   {
    "path": "cli/test/ecra-turmas.test.js",
@@ -1710,8 +1710,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "459afd0f827a4f8797e634fee692192f590ed1fa48a2008913378a4e3a40967a"
+   "size": 451,
+   "sha256": "271ab3e46a09a128c7e3c988bbe58d84d2a8084a6cb108fa9a052c06c4245b07"
   }
  ]
 }

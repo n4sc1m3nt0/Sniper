@@ -46,6 +46,12 @@ function LinhaDoAlvo({ alvo, numero, selecionada }) {
         h(Text, { color: T.secundario }, alvo.detalhe));
 }
 
+/** R150: sem alvos (ainda não há estado) a secção não fica vazia nem inventa linhas. */
+function LinhasDosAlvos({ estado }) {
+    if (!estado.alvos.length) return h(Text, { color: T.secundario }, '  sem alvos');
+    return estado.alvos.map((a, i) => h(LinhaDoAlvo, { key: a.nome, alvo: a, numero: i + 1, selecionada: i === estado.selecionado }));
+}
+
 function ColunaDireita({ estado }) {
     const marca = ok => h(Text, { color: ok ? T.sucesso : T.vermelho }, ok ? '✓ ' : '✗ ');
     const certas = estado.prontidao.filter(p => p.ok).length;
@@ -54,7 +60,8 @@ function ColunaDireita({ estado }) {
         h(Text, { color: T.texto }, `hoje · ${estado.horaH}`),
         ...estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓ ' : '○ '), `${p.nome} ${p.hora}`)),
         h(Text, null, ' '),
-        h(Titulo, { nome: 'PRONTIDÃO', contagem: `${certas}/${estado.prontidao.length}`, largura: DIREITA }),
+        h(Titulo, { nome: 'PRONTIDÃO', contagem: estado.prontidao.length ? `${certas}/${estado.prontidao.length}` : '', largura: DIREITA }),
+        ...(estado.prontidao.length ? [] : [h(Text, { key: 'vazia', color: T.secundario }, 'sem dados')]),
         ...estado.prontidao.map(p => h(Text, { key: p.nome, color: T.texto }, marca(p.ok), p.nome)));
 }
 
@@ -67,6 +74,7 @@ function Rodape({ janela }) {
 
 /** D166: no compacto não há lugar para as seis verificações; se alguma falha, é nomeada em vez de «✓ 6/6». */
 export function resumoDaProntidao(prontidao) {
+    if (!prontidao.length) return { ok: null, texto: 'sem dados' }; // R150: nada verificado não é «✓ 0/0»
     const falhadas = prontidao.filter(p => !p.ok).map(p => p.nome);
     return falhadas.length
         ? { ok: false, texto: `✗ ${falhadas.join(', ')}` }
@@ -107,10 +115,10 @@ function CorpoCompacto({ estado, colunas, linhas }) {
         ...Veredicto({ estado }),
         h(Box, { key: 'alvos', paddingX: 1, flexDirection: 'column' },
             h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: interior }),
-            ...estado.alvos.map((a, i) => h(LinhaDoAlvo, { key: a.nome, alvo: a, numero: i + 1, selecionada: i === estado.selecionado }))),
+            h(LinhasDosAlvos, { estado })),
         h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), h(Text, { color: T.secundario }, ` · ${estado.situacao[1]}`))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `hoje · ${estado.horaH}`), ...feitos)),
-        h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
+        h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela }))
     ];
@@ -134,7 +142,7 @@ export function EcraTatico({ estado, colunas, linhas }) {
         h(Box, { paddingX: 1 },
             h(Box, { flexDirection: 'column', width: esquerda, marginRight: 2 },
                 h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: esquerda }),
-                ...estado.alvos.map((a, i) => h(LinhaDoAlvo, { key: a.nome, alvo: a, numero: i + 1, selecionada: i === estado.selecionado })),
+                h(LinhasDosAlvos, { estado }),
                 h(Text, null, ' '),
                 h(Titulo, { nome: 'SITUAÇÃO', largura: esquerda }),
                 h(Text, { color: T.texto }, `  ${estado.situacao[0]}`),
