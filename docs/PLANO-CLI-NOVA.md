@@ -87,7 +87,7 @@ O que **não** é desvio: o mockup segue em tudo o resto, mesmo onde o `DESIGN-C
 | D139 | O horário por turma vem dos feeds já capturados para a proposta, em ronda própria. |
 | D140 | Tons claros do mockup; degradé do nome só a 24 bits. |
 | D141 | Mockup corrigido entregue como 2.ª versão, só onde o núcleo o obriga (ver acima). |
-| D142 | Fundos de realce pintados, como no mockup; fallback em 256 e 16 cores e sem fundos sem cor; verificação no Mac e no JetBrains na R135. Revoga o «sem fundo pintado» da D122. |
+| D142 | Fundos de realce pintados, como no mockup; fallback em 256 e 16 cores e sem fundos sem cor; verificação no Terminal do Mac na R135 (JetBrains retirado na R142, D154). Revoga o «sem fundo pintado» da D122. |
 
 ## Ordem das rondas
 
@@ -99,7 +99,7 @@ Cada linha é uma ronda. As de **núcleo** não mexem na CLI e vice-versa.
 | R133 | docs | Mockup 2.ª versão (D141) com o ecrã «terminou» (D133), a variante em gravação real (D132), as verificações reais (D135) e os textos da D137; a 1.ª fica intacta. (Feito: `docs/mockup/ASPETO-DA-CLI-v2.html`.) | R132 |
 | R133b | docs | D136 no mockup 2.ª versão: só linhas que o núcleo escreve, com as frases dele. (Feito; o Chicla numerou-a 134, por isso a R134 do plano é a ronda 135.) | R133 |
 | R134 | CLI | Tema: a tabela de cores acima, escuro e claro, com os fundos de realce, os tons de 256 e 16 cores escolhidos à mão e os três tons claros que faltam propostos ao dono. O teste do mockup passa a comparar **todos** os tons com `tema.js` e deixa de afirmar que o claro difere. (Feito na ronda 136, com a D146: o nome novo no mockup 2.ª versão; a 1.ª fica intacta, pinada por hash.) | R133 |
-| R135 | CLI | Esqueleto novo com tudo o que está na tabela de peças: cabeçalho, linha com o troço em degradé, faixa de veredicto, painéis, linha selecionada, rodapé. Um ecrã com fundos para o dono ver no Mac e no JetBrains antes de seguir. (D148: em duas rondas. 1.ª parte feita na ronda 137: cabeçalho com degradé, linha com o troço de 9 colunas, rodapé com linha por cima e teclas a destaque; 2.ª parte feita na ronda 138: faixa de veredicto, linha selecionada e o ecrã `npm run cli -- --fundos`, ainda por ver pelo dono (G-10, D150); as listas e ecrãs de hoje ainda não usam a linha selecionada nova, entra ronda a ronda.) | R134 |
+| R135 | CLI | Esqueleto novo com tudo o que está na tabela de peças: cabeçalho, linha com o troço em degradé, faixa de veredicto, painéis, linha selecionada, rodapé. Um ecrã com fundos para o dono ver no Terminal do Mac antes de seguir (o JetBrains foi retirado na R142, D154). (D148: em duas rondas. 1.ª parte feita na ronda 137: cabeçalho com degradé, linha com o troço de 9 colunas, rodapé com linha por cima e teclas a destaque; 2.ª parte feita na ronda 138: faixa de veredicto, linha selecionada e o ecrã `npm run cli -- --fundos`, ainda por ver pelo dono (G-10, D150); as listas e ecrãs de hoje ainda não usam a linha selecionada nova, entra ronda a ronda.) | R134 |
 | R136 | CLI | Primeiro arranque nos quatro passos (passos, barra segmentada, `Esc salta`), com o resumo do ensaio guardado (D138) e o texto das boas-vindas corrigido. | R135 |
 | R137 | CLI | Ecrã de estado com o que o núcleo já dá: estados por UC honestos (D132), «terminou» (D133), textos da incerta (D137). Sem painéis ao vivo. | R135 |
 | R138 | CLI | Detalhes, ajuda, paleta, consola inteira (tecla `l`) **com máscara** (D136). | R137 |

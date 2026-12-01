@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
 
-// R135 (2.ª parte, D148): faixa de veredicto, linha selecionada e o ecrã `--fundos` para o dono ver os fundos no Mac e
-// no JetBrains (docs/PLANO-CLI-NOVA.md, tabela de peças). Sem cor, os fundos desaparecem e ficam o `▍`, o `›` e o texto.
+// R135 (2.ª parte, D148): faixa de veredicto, linha selecionada e o ecrã `--fundos` para o dono ver os fundos no Terminal
+// do Mac (docs/PLANO-CLI-NOVA.md, tabela de peças). Sem cor, os fundos desaparecem e ficam o `▍`, o `›` e o texto.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { FaixaVeredicto, LinhaSelecionada } = await import('../src/componentes.js');

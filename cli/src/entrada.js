@@ -85,11 +85,6 @@ function escreverNoEnv(pedido) {
     return escreverCredenciais({ caminho: '.env', modelo, ...pedido });
 }
 
-/** No JetBrains (JediTerm) a CLI corre em fluxo, sem ecrã alternativo (D124: hipótese para o scroll; confirma-se no G-10). */
-export function emFluxo(env = {}) {
-    return env.TERMINAL_EMULATOR === 'JetBrains-JediTerm';
-}
-
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
@@ -130,8 +125,8 @@ export async function executar({
         const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }); // D121: só no primeiro arranque
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
-        instancia = renderizar(args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, emFluxo: emFluxo(env), arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
-            alternateScreen: !emFluxo(env), exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
+        instancia = renderizar(args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+            alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
     } catch (err) {

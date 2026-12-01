@@ -1,4 +1,4 @@
-// Ecrã de demonstração dos fundos (`--fundos`, R135 2.ª parte, D142): serve só para o dono ver, no Mac e no JetBrains,
+// Ecrã de demonstração dos fundos (`--fundos`, R135 2.ª parte, D142): serve só para o dono ver, no Terminal do Mac,
 // as faixas de veredicto e a linha selecionada pintadas. Não lê nada e nada daqui é estado real (princípio 4).
 import { createElement as h, useState, useEffect } from 'react';
 import { Text, useApp, useInput, useStdout } from 'ink';

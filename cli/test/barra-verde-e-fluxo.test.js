@@ -7,7 +7,8 @@ const { render } = await import('ink-testing-library');
 const { BarraProgresso } = await import('../src/componentes.js');
 const { EcraEstado } = await import('../src/ecra-estado.js');
 const { AppEstado } = await import('../src/app-estado.js');
-const { executar, emFluxo } = await import('../src/entrada.js');
+const entrada = await import('../src/entrada.js');
+const { executar } = entrada;
 
 const VERDE = '\u001B[38;2;169;216;160m━';
 const LILAS = '\u001B[38;2;185;180;242m━';
@@ -21,14 +22,11 @@ test('D129: a barra confirmada é verde no ecrã de estado, com ou sem incertas,
     assert.ok(linha.includes(VERDE) && !linha.includes(LILAS), 'o ecrã de estado usa verde, não lilás, na barra');
 });
 
-test('D124: só o JetBrains (JediTerm) corre em fluxo', () => {
-    assert.equal(emFluxo({ TERMINAL_EMULATOR: 'JetBrains-JediTerm' }), true);
-    assert.equal(emFluxo({ TERMINAL_EMULATOR: 'outro' }), false);
-    assert.equal(emFluxo({ TERM_PROGRAM: 'Apple_Terminal' }), false);
-    assert.equal(emFluxo({}), false);
+test('D154: já não há modo em fluxo (o JetBrains deixou de ser suportado)', () => {
+    assert.equal('emFluxo' in entrada, false);
 });
 
-test('D124: a entrada pede o ecrã alternativo fora do JetBrains e não o pede dentro', async () => {
+test('D154: a entrada pede sempre o ecrã alternativo, também com TERMINAL_EMULATOR do JetBrains', async () => {
     const { EventEmitter } = await import('node:events');
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async env => {
@@ -43,15 +41,15 @@ test('D124: a entrada pede o ecrã alternativo fora do JetBrains e não o pede d
         return opcoes;
     };
     assert.equal((await correr({})).alternateScreen, true);
-    assert.equal((await correr({ TERMINAL_EMULATOR: 'JetBrains-JediTerm' })).alternateScreen, false);
+    assert.equal((await correr({ TERMINAL_EMULATOR: 'JetBrains-JediTerm' })).alternateScreen, true);
 });
 
-test('D124: em fluxo o ecrã fica uma linha mais baixo do que o terminal (o Ink não limpa o terminal)', () => {
+test('D154: a propriedade antiga emFluxo já não muda a altura do ecrã', () => {
     const props = { ler: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [], confirmadas: 0 }, registo: [] }), modo: 'simulacao', versao: '1', intervaloMs: 100000 };
     const a = render(h(AppEstado, props));
     const b = render(h(AppEstado, { ...props, emFluxo: true }));
     const normal = a.lastFrame().split('\n').length;
     const fluxo = b.lastFrame().split('\n').length;
     a.unmount(); b.unmount();
-    assert.equal(fluxo, normal - 1);
+    assert.equal(fluxo, normal);
 });

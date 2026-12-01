@@ -78,7 +78,7 @@ Sugestão: tirar as «tentativas» (nas incertas fica «gravações sem confirma
 
 **D140 — Aspeto: tons claros, fundos pintados e degradé (vários ecrãs).** Três diferenças em relação ao `DESIGN-CLI.md`:
 - Os sete tons do ecrã claro (ecrã 3) são todos diferentes dos de `cli/src/tema.js` (mais fundos: por exemplo a identidade é `#5B4FB8` e não `#6B5FC7`); os do escuro são iguais.
-- O mockup pinta fundos (faixa verde, âmbar, vermelha e azul nos avisos, bloco mais escuro na consola, linha selecionada); a D122 decidiu não pintar fundo, para os terminais do Mac e do JetBrains não divergirem. **Revisto na R132 (D142): os fundos de realce entram, como no mockup.**
+- O mockup pinta fundos (faixa verde, âmbar, vermelha e azul nos avisos, bloco mais escuro na consola, linha selecionada); a D122 decidiu não pintar fundo, para os terminais do Mac e do JetBrains não divergirem (o JetBrains foi retirado na R142, D154). **Revisto na R132 (D142): os fundos de realce entram, como no mockup.**
 - O nome e a linha do cabeçalho têm um degradé lilás-azul (`#C4B5FD` → `#8CC8F0`), que só existe a 24 bits; a D123 rejeitou ornamentos.
 
 Sugestão: adotar os tons claros do mockup (são mais fundos, ganham contraste em fundo branco) e escolher à mão os de 256 e 16 cores; o degradé só a 24 bits, com o lilás liso nas outras profundidades e sem cor. **A parte dos fundos foi substituída na R132 pela D142:** a CLI pinta os fundos de realce do mockup, com fundos escolhidos à mão em 256 e 16 cores e sem fundos sem cor, e o primeiro ecrã com fundos é visto no Mac e no JetBrains antes de seguir.

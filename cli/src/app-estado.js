@@ -20,11 +20,11 @@ function bloqueioDoEnsaio(lerTurmas) {
     return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio lê o config.json: escolhe as turmas (t) e preenche-o primeiro.`;
 }
 
-/** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, emFluxo?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, emFluxo = false, semMovimento = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
+/** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, semMovimento = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
-    const medir = () => ({ colunas: stdout.columns || 80, linhas: (stdout.rows || 24) - (emFluxo ? 1 : 0) }); // em fluxo fica uma linha abaixo do terminal: o Ink não limpa o terminal (D124)
+    const medir = () => ({ colunas: stdout.columns || 80, linhas: stdout.rows || 24 });
     const [tamanho, definirTamanho] = useState(medir);
     useEffect(() => {
         const aoRedimensionar = () => definirTamanho(medir());
