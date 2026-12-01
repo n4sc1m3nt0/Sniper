@@ -147,6 +147,6 @@ Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadr
 
 ## Ecrã tático no Terminal.app (R148, D168 e D169)
 
-- **Moldura:** o ecrã pinta todas as células, mas a margem interior da janela do Terminal.app é da cor de fundo do perfil e não se pode pintar a partir da app. Cria um perfil só para o Sniper (Ajustes › Perfis) e põe a cor de fundo em `#141416` (Texto › Cor de fundo); a margem fica igual ao ecrã.
+- **Moldura (Terminal.app, R149, D170):** o `--tatico` põe o fundo do separador em `#141416` por AppleScript e repõe a cor original à saída (se o processo for morto à força, fecha o separador para repor). **Nos outros terminais** (D169) o ecrã pinta todas as células, mas a margem interior da janela do Terminal.app é da cor de fundo do perfil e não se pode pintar a partir da app. Cria um perfil só para o Sniper (Ajustes › Perfis) e põe a cor de fundo em `#141416` (Texto › Cor de fundo); a margem fica igual ao ecrã.
 - **24 bits:** o Terminal.app não anuncia `COLORTERM=truecolor`; corre `npm run cli -- --tatico --cores 24` (visto a funcionar no Mac do dono, 2026-12-01).
 - **Roda do rato:** o `--tatico` liga o modo de rato para a roda não rolar o histórico do shell por cima do ecrã. Com ele ligado, selecionar texto pede a tecla Option.

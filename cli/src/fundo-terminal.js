@@ -1,0 +1,70 @@
+// Fundo do separador no Terminal.app (R149, D170): a margem interior da janela leva a cor de fundo do separador e uma app não a
+// pinta por escapes. No macOS e só no Terminal.app, o --tatico põe o fundo do NOSSO separador (achado pelo tty, não «o da frente»)
+// igual ao do ecrã e repõe a cor original à saída. Sem ter lido a cor original não escreve nada, e nenhuma falha chega à CLI.
+import { spawnSync } from 'node:child_process';
+import { TATICO } from './tema-tatico.js';
+
+const TEMPO_MAXIMO_MS = 3000;
+
+/** «#141416» → [5140, 5140, 5654]: o AppleScript quer 16 bits por canal (cada byte × 257). */
+export function corDe16Bits(hex) {
+    return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) * 257);
+}
+
+/** O tty entra num script: só se aceita /dev/ttysNNN (nada de aspas, espaços ou ponto e vírgula). */
+export function ttyValido(tty) {
+    return typeof tty === 'string' && /^\/dev\/ttys\d+$/.test(tty);
+}
+
+const procurar = (tty, corpo) => [
+    'tell application "Terminal"',
+    'repeat with w in windows',
+    'repeat with t in tabs of w',
+    `if tty of t is "${tty}" then ${corpo}`,
+    'end repeat',
+    'end repeat',
+    'end tell'
+];
+
+const scriptDeLeitura = tty => procurar(tty, 'return background color of t');
+const scriptDeEscrita = (tty, [r, g, b]) => procurar(tty, `set background color of t to {${r}, ${g}, ${b}}`);
+const argumentosDe = linhas => linhas.flatMap(l => ['-e', l]);
+
+function lerCor(texto) {
+    const numeros = String(texto).trim().split(/\s*,\s*/).map(Number);
+    return numeros.length === 3 && numeros.every(n => Number.isInteger(n) && n >= 0 && n <= 65535) ? numeros : null;
+}
+
+/** Corre um processo com tempo máximo; `herdarStdin` só para o `tty`, que precisa do terminal. */
+export function executarProcesso(comando, args, { herdarStdin = false } = {}) {
+    const r = spawnSync(comando, args, { encoding: 'utf8', timeout: TEMPO_MAXIMO_MS, stdio: [herdarStdin ? 'inherit' : 'ignore', 'pipe', 'ignore'] });
+    return { status: r.status, stdout: r.stdout ?? '' };
+}
+
+/**
+ * Devolve `{ repor }` se mudou o fundo do separador, ou `null` se não fez nada (outro terminal, outro sistema, ou algo não se
+ * pôde ler). `repor()` é idempotente e nunca lança.
+ */
+export function ligarFundoDoTerminal({ env = process.env, plataforma = process.platform, executar = executarProcesso, fundo = TATICO.fundo } = {}) {
+    if (plataforma !== 'darwin' || env.TERM_PROGRAM !== 'Apple_Terminal') return null;
+    try {
+        const tty = executar('tty', [], { herdarStdin: true });
+        const nome = String(tty.stdout).trim();
+        if (tty.status !== 0 || !ttyValido(nome)) return null;
+        const leitura = executar('osascript', argumentosDe(scriptDeLeitura(nome)));
+        const original = leitura.status === 0 ? lerCor(leitura.stdout) : null;
+        if (!original) return null; // sem a cor original não há como repor: não se muda nada
+        const escrita = executar('osascript', argumentosDe(scriptDeEscrita(nome, corDe16Bits(fundo))));
+        if (escrita.status !== 0) return null;
+        let reposto = false;
+        return {
+            repor() {
+                if (reposto) return;
+                reposto = true;
+                try { executar('osascript', argumentosDe(scriptDeEscrita(nome, original))); } catch { /* o separador fica como está; não há mais nada a fazer */ }
+            }
+        };
+    } catch {
+        return null;
+    }
+}

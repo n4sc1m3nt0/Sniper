@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { AppFundos } from './ecra-fundos.js';
 import { AppMockup } from './ecra-mockup.js';
 import { AppTatico, ATIVAR_RATO, DESATIVAR_RATO } from './ecra-tatico.js';
+import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
 import { AppEstado } from './app-estado.js';
 import { lerDadosEstado } from './dados-estado.js';
@@ -93,7 +94,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), renderizar = render, criarElemento = props => h(AppEstado, props), criarElementoFundos = props => h(AppFundos, props), criarElementoMockup = props => h(AppMockup, props), criarElementoTatico = props => h(AppTatico, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElemento = props => h(AppEstado, props), criarElementoFundos = props => h(AppFundos, props), criarElementoMockup = props => h(AppMockup, props), criarElementoTatico = props => h(AppTatico, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -122,6 +123,7 @@ export async function executar({
 
     let codigo = 0;
     let instancia;
+    let fundo = null; // D170: só o --tatico, e só no Terminal.app
     const manipuladores = new Map();
     try {
         for (const [sinal, saida] of Object.entries(CODIGO_DO_SINAL)) {
@@ -135,6 +137,7 @@ export async function executar({
         const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }); // D121: só no primeiro arranque
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
+        if (args.tatico) fundo = fundoDoTerminal({ env });
         instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) } }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
@@ -146,6 +149,7 @@ export async function executar({
     } finally {
         for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
         if (args.tatico) stdout.write(DESATIVAR_RATO); // D168: o terminal nunca fica com o rato capturado
+        fundo?.repor(); // D170: o separador volta à cor que tinha
     }
     if (instancia) escreverResumo();
     return codigo;

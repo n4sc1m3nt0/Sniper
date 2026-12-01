@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-01T22:24:10.274Z",
- "seal": "88fb49bc901ec13160a5d788856e6698125401d64b49f1ab624571bf6e6293ef",
+ "created": "2026-12-01T22:36:42.468Z",
+ "seal": "54a8c17a8ad40592c3276f5ceddd9ca7874fabb7eb9f7a5bb01cab6b3b60eb45",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23472,
-   "sha256": "2962d421554bfad04b79df3e68c0a4e7033d9a8d0367af0e5a7c29d8de58d961"
+   "size": 25048,
+   "sha256": "1db23dae35481c447071275bdee1f9ecc05fbbb35bf69e0a016fdb04090cccbb"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 15928,
-   "sha256": "df03e90433a23b08b1bd52a9d147ccf27f1333a5f92d68712feca5351d3caea8"
+   "size": 16014,
+   "sha256": "83d246609a92dcd072eaa75181119400fc650ba42e79d4671df69574f248c0bb"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 77223,
-   "sha256": "e5ae8e7bd8d961dda3f54f86b2ffcd1ed75b0a47a44fcea80b97d61eb0b7ae16"
+   "size": 77915,
+   "sha256": "44261385387fcb042368bb04756ff4542210cc87405d858e26f1e8359d580619"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-148.md",
-   "size": 123776,
-   "sha256": "ffbacd55439d1ffc219bf73989fc0b18721e5237367661d0dba37c0659cf990a"
+   "path": "SNIPER_PROJECT_STATUS-149.md",
+   "size": 124706,
+   "sha256": "151a86daf1bd222be1f182ff82f735b177e6cecb501ef793166cc771a0b3bc74"
   },
   {
    "path": "chicla.policy.json",
@@ -155,8 +155,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 10077,
-   "sha256": "d118c8e6ad230e96f44b23b3e31eafa15b8735afe416eb6f47af2d0a5f809317"
+   "size": 10373,
+   "sha256": "2aa9fb0d7ab6fd9d64c796da952c1f348f1da4aee159cb33d3d37e019abb5448"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -167,6 +167,11 @@
    "path": "cli/src/fluxo-credenciais.js",
    "size": 3519,
    "sha256": "6ef3966f10ec4f9e28ca24098b395b2a9eef6a21668c2d01fbf0bb107890bc93"
+  },
+  {
+   "path": "cli/src/fundo-terminal.js",
+   "size": 3434,
+   "sha256": "3c94602d66438fabce631cdc478dd5c42dfb929fbe78f6ba193ad8093410954f"
   },
   {
    "path": "cli/src/gravar-escolhas.js",
@@ -334,6 +339,11 @@
    "sha256": "4b1433624b1bfcf062551b02f0baf7a749e68cc9dc7fec86d6888228efd77247"
   },
   {
+   "path": "cli/test/fundo-terminal.test.js",
+   "size": 6639,
+   "sha256": "1bb764036b14d23d4dc2857e78dd3b4d404935138cfed4924a1cc1d2af3e0e22"
+  },
+  {
    "path": "cli/test/gravar-escolhas.test.js",
    "size": 11368,
    "sha256": "d06a88d9ffc090a70a19dde01414dd4c85a0dbe25c242f95ee7e8c61028959b1"
@@ -435,8 +445,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 18128,
-   "sha256": "c35a9782680650499973f41d04070763c53250dc7987b94627170f0a7f9e8f13"
+   "size": 18356,
+   "sha256": "b2f0b552277ed1e47a46417924b78089de8404134f5f185605d6b485e06a7707"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1701,7 +1711,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "3f7607882c3d22ef38c974f421837b640d5f80f0ad088d5f84fe35c76f83867b"
+   "sha256": "459afd0f827a4f8797e634fee692192f590ed1fa48a2008913378a4e3a40967a"
   }
  ]
 }

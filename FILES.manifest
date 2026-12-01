@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7d316acc	23472
+CHANGELOG.md	7acf6b3f	25048
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	983ec975	52108
+FILES.baseline.json	6a2cc3ce	52110
 README.md	a78c94f4	25292
-ROADMAP.md	14f80226	77223
-SNIPER_PROJECT_STATUS-148.md	00d49b00	123776
+ROADMAP.md	848e95d7	77915
+SNIPER_PROJECT_STATUS-149.md	b8323acf	124706
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -29,9 +29,10 @@ cli/src/ecra-tatico.js	cfde560c	10403
 cli/src/ecra-turmas.js	c3054f3f	8673
 cli/src/ecra.js	985ab4ca	3199
 cli/src/ensaio.js	d39b5ab2	4595
-cli/src/entrada.js	aa21a3f4	10077
+cli/src/entrada.js	87b744e0	10373
 cli/src/escrever-env.js	a5276d48	3999
 cli/src/fluxo-credenciais.js	845f049a	3519
+cli/src/fundo-terminal.js	f32f9446	3434
 cli/src/gravar-escolhas.js	2e4c6a89	3711
 cli/src/lista-escolha.js	8b601467	2224
 cli/src/mockup-catalogo.js	a1783d70	4924
@@ -65,6 +66,7 @@ cli/test/etiqueta-cor.test.js	fcfbc045	1114
 cli/test/faixa-e-selecao.test.js	ddd85c84	8227
 cli/test/fidelidade-mockup.test.js	aa0d2d7d	3965
 cli/test/fluxo-credenciais.test.js	1db817b7	8381
+cli/test/fundo-terminal.test.js	951bcba0	6639
 cli/test/gravar-escolhas.test.js	258485ea	11368
 cli/test/lista-escolha.test.js	7ebcc32f	3117
 cli/test/mockup-v2.test.js	2ddc3919	8762
@@ -85,7 +87,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	4c63c541	4942
-docs/DESIGN-CLI.md	dfc67161	18128
+docs/DESIGN-CLI.md	b829679c	18356
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
@@ -338,4 +340,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	1d37a32d	449
+version.mjs	25b9ce21	449
