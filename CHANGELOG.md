@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=143 file=SNIPER_PROJECT_STATUS-143.md app_sha256_12=681731a00cfd changelog_sha256_12=caa8569ade32 (bump-round.mjs: app hash CHANGED, changelog hash recomputed; R143: galeria do mockup em Ink (D153)) -->
+<!-- CHANGELOG_FINGERPRINT: seq=144 file=SNIPER_PROJECT_STATUS-144.md app_sha256_12=8fadb9e8116a changelog_sha256_12=4ac737e9f24b (bump-round.mjs: app hash CHANGED, changelog hash recomputed; R144: mudança de direção, modelo novo em Ink (D157)) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 144 — mudança de direção: modelo novo em React Ink de raiz (v2.0.144)
+
+- **Pedido do dono:** «instala npm chicla e faz uma ronda rápida de docs para registar uma mudança de direção na cli. Vamos deixar de seguir o mockup html antigo e vamos optar por um novo modelo feito em react ink de raiz»; deu o ficheiro `Sniper · linguagem tática (Ink)` e o zip da R143.
+- **Feito (D157):** `docs/modelo/LEIA-ME.md` (a linguagem tática: alvos, hora H, prontidão, situação, vermelho só na estrutura, erro pela forma) e `docs/modelo/SNIPER-LINGUAGEM-TATICA-INK.html` (o ficheiro do dono, sem alterações). `docs/mockup/LEIA-ME.md`: nota de arquivo; os HTML antigos e os testes que os prendem não foram tocados. `docs/PLANO-CLI-NOVA.md`: nota de histórico e a regra de ouro «o mockup manda» riscada. `docs/DESIGN-CLI.md`: nota de que manda o modelo novo. ROADMAP: D157 (nova, aceite), D158 (por confirmar), D153 e D156 superadas, D151 suspensa.
+- **Não feito:** nenhum código nem teste novo (a galeria `--mockup`, `cli/src/ecra-mockup.js`, `cli/src/mockup-catalogo.js` e os testes `mockup*` ficam como estão até à D158); as D140, D142, D146 e D148 por rever; nada visto num Terminal.app real (o próprio ficheiro pede ao dono que confirme símbolos, vermelho e âmbar).
+- **Testes:** núcleo 498, CLI 307 (todos a passar; só documentação, nada de código mexido). **Decisão nova: D158.**
 
 ## Round 143 — a galeria do mockup em Ink (v2.0.143)
 

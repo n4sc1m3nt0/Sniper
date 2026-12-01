@@ -1,5 +1,7 @@
 # Mockup do novo aspeto da CLI
 
+> **ARQUIVO (R144, D157).** O mockup HTML deixou de ser o alvo visual da CLI: o modelo novo é a linguagem tática, feita em React Ink de raiz (`docs/modelo/LEIA-ME.md`). Estes ficheiros e este confronto com o núcleo ficam como estavam, para consulta e para o histórico; a 1.ª versão continua presa por hash (`cli/test/mockup-v2.test.js`) e não há versões novas em HTML. O que o confronto diz sobre o **núcleo** (D132 a D141) continua a servir; o que diz sobre o **desenho** já não manda.
+
 > **Nota (R135, R136):** o projeto passou a chamar-se **Sniper** (D143). O cabeçalho dos ecrãs da **2.ª versão** (`ASPETO-DA-CLI-v2.html`) diz agora `Sniper`, num só nome com o degradé (D146, R136). A **1.ª versão** (`ASPETO-DA-CLI.html`) fica intacta, como a D141 manda (o teste prende-a por hash), e mantém o nome antigo («InforEstudante Bot»). O ecrã claro e os fundos de realce da 2.ª versão são os de `cli/src/tema.js`, comparados em `cli/test/mockup-v2.test.js`.
 
 Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano está em `docs/PLANO-CLI-NOVA.md`; as decisões D132 a D141 abaixo foram aceites na R131 (as sugestões, tal como estão escritas). Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.

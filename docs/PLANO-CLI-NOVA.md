@@ -1,10 +1,12 @@
 # Plano de design da CLI nova
 
+> **Nota (R144, D157): mudança de direção.** O mockup HTML antigo deixa de ser a referência e a **regra de ouro «o mockup manda» deixa de valer**. O modelo da CLI passa a ser a linguagem tática, feita em React Ink de raiz (`docs/modelo/LEIA-ME.md`). Este plano fica como **histórico** do que se decidiu e construiu entre a R131 e a R143 (tema, fundos, cabeçalho, galeria); as suas tabelas de cores, fundos e «Desvios do mockup» já não são alvo e serão revistas contra o modelo novo (D158). O que não muda: as «Regras que não mudam» (camada fina por cima do núcleo, honesta antes de bonita, uma ronda uma tarefa, texto em português de Portugal, a CLI só mostra e só mostra comandos).
+
 Escrito na ronda 131 e revisto na R132 (D142), depois de o dono aceitar as sugestões das D132 a D141 e de pedir que a CLI seja **o mais igual possível ao mockup**. Referência visual: `docs/mockup/ASPETO-DA-CLI.html` (o confronto com o núcleo está em `docs/mockup/LEIA-ME.md`). Este plano diz o que se constrói, por que ordem e com que regras; o `docs/DESIGN-CLI.md` continua a descrever o que o código faz hoje e muda ronda a ronda, à medida que cada parte entra.
 
-## Regra de ouro
+## Regra de ouro (revogada na R144, D157)
 
-**O mockup manda.** A CLI copia-o em tudo o que se pode desenhar num terminal. Só há desvio quando o núcleo não produz o que o mockup mostra; cada desvio está na tabela «Desvios do mockup» abaixo, com a razão do núcleo, e qualquer desvio novo só entra lá. Onde a diferença é só de desenho (cores, fundos, teclas, cabeçalho), a CLI segue o mockup e não o `DESIGN-CLI.md` de antes.
+~~**O mockup manda.**~~ Já não vale: manda o modelo novo (`docs/modelo/LEIA-ME.md`). O texto de antes, para o histórico: **O mockup manda.** A CLI copia-o em tudo o que se pode desenhar num terminal. Só há desvio quando o núcleo não produz o que o mockup mostra; cada desvio está na tabela «Desvios do mockup» abaixo, com a razão do núcleo, e qualquer desvio novo só entra lá. Onde a diferença é só de desenho (cores, fundos, teclas, cabeçalho), a CLI segue o mockup e não o `DESIGN-CLI.md` de antes.
 
 ## Regras que não mudam
 

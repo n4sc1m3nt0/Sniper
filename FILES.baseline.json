@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-01T04:46:25.207Z",
- "seal": "3e34025f45e5d47f060051700dc6211a0e9cb079e2c7dfc591e802f165ab8223",
+ "created": "2026-12-01T14:33:59.406Z",
+ "seal": "fcd13901c1ae1d8db6c77af2492f25d867c4e0a2ad6adc9a318a1777efcb6175",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 38268,
-   "sha256": "5c5076b5ee5c8207f35567fabef04ede6bac7287e65d68669a994603dbffd009"
+   "size": 39702,
+   "sha256": "9f51f4e38bda561cc682bbba2c425e63ddb13d58789789c322c9b47d702b2932"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 15470,
-   "sha256": "e79fca544f8119252124794f87ed72fa5496a8f93d3d29bfc021380e58e7cd0c"
+   "size": 15568,
+   "sha256": "0bc59bfa0c0581f4d971a4363184d36a41615473ea0c328ab246bcbe0ed80c23"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 70735,
-   "sha256": "bc495c4c20205a06e6b8639be32f4058011a869cb4c0a84856499aa68614e402"
+   "size": 73399,
+   "sha256": "6ad8f3902f6d7f6cb535e4a1df5bc46dfc4576b057f89e0357da6729b280c049"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-143.md",
-   "size": 117940,
-   "sha256": "af14cf22650a310d3458ce49d7327df296e27b9ec7ae7d9d2b41a5a41c8a3d07"
+   "path": "SNIPER_PROJECT_STATUS-144.md",
+   "size": 119473,
+   "sha256": "9036cb7f95e0694a71fbef192395132d3eb180034d2fe6ffed0d850a050142e8"
   },
   {
    "path": "chicla.policy.json",
@@ -415,8 +415,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 16945,
-   "sha256": "779078ace136fbc254ccf8050180e6e384cb53d39044692a7a60fe317307e292"
+   "size": 17436,
+   "sha256": "b765387dbc99062f3b9b5c90d4dc064957aca4bdd50809df8ebc949d8d4b20a4"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -440,8 +440,8 @@
   },
   {
    "path": "docs/PLANO-CLI-NOVA.md",
-   "size": 14213,
-   "sha256": "8a7ebf4f68e5aa0651c2a648f67480a9528934efde0b94d4a612b82507b85800"
+   "size": 15069,
+   "sha256": "f91033901f1f5a01ce432e7c6782751b2dc9ae003ef840463b0c1c2bea16fcb0"
   },
   {
    "path": "docs/PLANO-DE-IMPLEMENTACAO.md",
@@ -890,8 +890,18 @@
   },
   {
    "path": "docs/mockup/LEIA-ME.md",
-   "size": 17779,
-   "sha256": "cbd11aea2042cd58ea22cca34324a95e2b20d92b2ff3b25a83c865231f3ede87"
+   "size": 18279,
+   "sha256": "7e0e80560f6e18d5c7a30883e66be93fb9ef40e2434a8a82423cd96da4b12886"
+  },
+  {
+   "path": "docs/modelo/LEIA-ME.md",
+   "size": 3110,
+   "sha256": "f932b88547d4a92192509e59b4b85d886dfb44492039cbe943fc9668adc144dd"
+  },
+  {
+   "path": "docs/modelo/SNIPER-LINGUAGEM-TATICA-INK.html",
+   "size": 204298,
+   "sha256": "ad172d6fcb2e70aad05c88c93404434efc7104ac40b933d5d0ed6f5bd3eeb60c"
   },
   {
    "path": "docs/pt.sniper.agendar.plist",
@@ -1655,8 +1665,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 488,
-   "sha256": "bdfc471f7009be187d5da704da406a1fe59aeb3da26d21236c502c8e1fdfeaf1"
+   "size": 505,
+   "sha256": "ff95fc7da94f3c9e5ee9eec5efae6b5ab950f28eaf3a0b3f9670b281feb8c5b3"
   }
  ]
 }
