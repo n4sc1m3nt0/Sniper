@@ -64,11 +64,99 @@ for (const [colunas, linhas] of [[100, 30], [120, 34]]) {
     }
 }
 
-test('abaixo de 100×30 o ecrã diz o tamanho de que precisa, e o fundo continua pintado (o 80×24 fica para a R147)', () => {
-    const grelha = celulas(quadro(porId('espera'), 80, 24));
-    assert.equal(grelha.length, 24);
-    assert.ok(grelha.every(l => l.length === 80 && l.every(x => x.bg !== null)));
-    assert.match(texto(quadro(porId('espera'), 80, 24)), /Precisa de 100×30/);
+test('abaixo de 80×24 o ecrã diz o tamanho de que precisa, e o fundo continua pintado', () => {
+    for (const [c, l] of [[79, 24], [80, 23], [60, 20]]) {
+        const grelha = celulas(quadro(porId('espera'), c, l));
+        assert.equal(grelha.length, l);
+        assert.ok(grelha.every(r => r.length === c && r.every(x => x.bg !== null)), `${c}×${l}`);
+        assert.match(texto(quadro(porId('espera'), c, l)), /Precisa de 80×24/);
+    }
+});
+
+// R147 (D166): o 80×24 compacto. Mesmos quatro estados, mesmo fundo pintado; HORA H e PRONTIDÃO ficam numa linha cada.
+const compactos = [[80, 24], [90, 26], [100, 24], [80, 30]];
+const comFalhas = (estado, ...nomes) => ({ ...estado, prontidao: estado.prontidao.map(p => ({ ...p, ok: !nomes.includes(p.nome) })) });
+
+for (const [colunas, linhas] of compactos) {
+    for (const { id } of ESTADOS_TATICOS) {
+        test(`R147: ${id} a ${colunas}×${linhas} é compacto, ocupa o ecrã todo e nenhuma célula fica sem fundo`, () => {
+            const grelha = celulas(quadro(porId(id), colunas, linhas));
+            assert.equal(grelha.length, linhas);
+            grelha.forEach((linha, i) => {
+                assert.equal(linha.length, colunas, `a linha ${i} tem a largura do terminal`);
+                assert.equal(linha.findIndex(x => x.bg === null), -1, `a linha ${i} tem uma célula sem fundo`);
+            });
+            assert.doesNotMatch(texto(quadro(porId(id), colunas, linhas)), /Precisa de/);
+        });
+    }
+}
+
+test('R147: o compacto mostra tudo o que importa: modo, hora, selo, título, contador, os cinco alvos, situação, hora H e registo', () => {
+    for (const e of ESTADOS_TATICOS) {
+        const t = texto(quadro(e, 80, 24));
+        const linhas = t.split('\n');
+        assert.match(linhas[0], e.modo === 'gravacao' ? /◉ GRAVAÇÃO REAL/ : /● SIMULAÇÃO/, e.id);
+        assert.ok(linhas[0].includes(e.hora), `${e.id}: hora`);
+        for (const parte of [e.selo.texto, e.titulo, e.contador, e.horaH, e.situacao[0]]) assert.ok(t.includes(parte), `${e.id}: ${parte}`);
+        for (const a of e.alvos) assert.ok(t.includes(a.nome) && t.includes(a.estado), `${e.id}: alvo ${a.nome}`);
+        assert.ok(t.includes(e.registo.at(-1).hora) && t.includes(e.registo.at(-1).texto.slice(0, 40)), `${e.id}: a última linha do registo está à vista (o fim pode ser cortado com …)`);
+        assert.match(t, /REGISTO/);
+    }
+});
+
+test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e o rodapé da D160', () => {
+    for (const e of ESTADOS_TATICOS) {
+        const quadroC = quadro(e, 80, 24);
+        const linhas = texto(quadroC).split('\n');
+        const marcadas = linhas.filter(l => l.includes('▌'));
+        assert.equal(marcadas.length, 1, `${e.id}: um só ▌`);
+        assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: na linha do alvo selecionado`);
+        const rodape = linhas.at(-1);
+        assert.match(rodape, /q fechar \(o bot continua\)/, e.id);
+        assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
+        assert.equal(/t turmas/.test(rodape), !e.janela, `${e.id}: t turmas`);
+        const grelha = celulas(quadroC);
+        const linha = grelha.find(l => l.map(x => x.c).join('').includes(e.contador));
+        const ini = linha.map(x => x.c).join('').indexOf(e.contador);
+        for (let i = ini; i < ini + e.contador.length; i++) assert.notEqual(linha[i].fg, rgb(TATICO.vermelho), `${e.id}: contador`);
+    }
+});
+
+test('R147 (D166): com tudo certo a prontidão diz «✓ 6/6»; se uma falha, é nomeada em vez disso', () => {
+    const certo = texto(quadro(porId('espera'), 80, 24));
+    assert.match(certo, /PRONTIDÃO\s+✓ 6\/6/);
+    const uma = texto(quadro(comFalhas(porId('espera'), 'Sessão'), 80, 24));
+    assert.match(uma, /PRONTIDÃO\s+✗ Sessão/);
+    assert.doesNotMatch(uma, /✓ 6\/6/);
+    const duas = texto(quadro(comFalhas(porId('espera'), 'Sessão', 'Página'), 80, 24));
+    assert.match(duas, /✗ Sessão, Página/);
+    assert.doesNotMatch(duas, /✓ 6\/6/);
+});
+
+test('R147 (D166): a verificação nomeada a falhar vê-se a vermelho; o «✓ 6/6» a verde', () => {
+    const cor = (q, parte) => {
+        const linha = celulas(q).find(l => l.map(x => x.c).join('').includes(parte));
+        const ini = linha.map(x => x.c).join('').indexOf(parte);
+        return linha[ini].fg;
+    };
+    assert.equal(cor(quadro(comFalhas(porId('espera'), 'Sessão'), 80, 24), '✗ Sessão'), rgb(TATICO.vermelho));
+    assert.equal(cor(quadro(porId('espera'), 80, 24), '✓ 6/6'), rgb(TATICO.sucesso));
+});
+
+test('R147: a lista de alvos com 5 UCs cabe em 80×24 e o registo ocupa o resto (cresce com a altura, mostra as mais recentes)', () => {
+    const longo = { ...porId('incerta'), registo: Array.from({ length: 20 }, (_, i) => ({ hora: `16:46:${String(i).padStart(2, '0')}`, texto: `linha ${i}` })) };
+    const mostradas = (c, l) => texto(quadro(longo, c, l)).split('\n').filter(x => /^ 16:46:\d\d {2}linha \d+/.test(x));
+    assert.equal(mostradas(80, 24).length, 9);
+    assert.equal(mostradas(80, 28).length, 13);
+    assert.match(mostradas(80, 24).at(-1), /linha 19/, 'a mais recente está sempre à vista');
+    assert.match(mostradas(80, 24)[0], /linha 11/);
+});
+
+test('a partir de 100×30 continua o ecrã completo (HORA H e PRONTIDÃO em colunas), não o compacto', () => {
+    const t = texto(quadro(porId('espera'), 100, 30));
+    assert.match(t, /PRONTIDÃO\s+6\/6/);
+    assert.match(t, /✓ Computador/);
+    assert.doesNotMatch(texto(quadro(porId('espera'), 80, 24)), /✓ Computador/, 'o compacto não lista as seis verificações');
 });
 
 test('o fundo é o fixo do tema, nos espaços vazios também', () => {

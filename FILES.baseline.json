@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-01T21:47:51.673Z",
- "seal": "96f83bf3454d54d9167fbbe9b27d5ee80f607f136c55d9b3698dee1db1b15e24",
+ "created": "2026-12-01T22:00:40.317Z",
+ "seal": "003edad025f6e0fbbabe396f917a7f71015b469ae21d17b1dfb4ef9cb3ab1146",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19458,
-   "sha256": "f7da3b713ee6e2f77cb5dd7edf86de9768653c1a19f2a967080aa737919632be"
+   "size": 21542,
+   "sha256": "ae6edf331da512924fcd0f980c876c95e256330db388f743dc72f8ec00ffa081"
   },
   {
    "path": "CLAUDE.md",
@@ -36,7 +36,7 @@
   {
    "path": "FILES.manifest",
    "size": 15926,
-   "sha256": "c26933bf415f4d467c9e0dbd0dbeb5ba179d6545a9f9fe6186894a2518872b18"
+   "sha256": "249da165d4e5ae95a6c3bd3c4a550e7c102e307a2c11f47ad437198f5c127bd0"
   },
   {
    "path": "README.md",
@@ -49,9 +49,9 @@
    "sha256": "3593104af4a421a6d793dd07e41d3f91db7af62521a3cd8fc537fb799047cc90"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-146.md",
-   "size": 121798,
-   "sha256": "141cd4f449d364c3ebad2634d7a436007c414be80f1c4e9722bb1bb3d542868c"
+   "path": "SNIPER_PROJECT_STATUS-147.md",
+   "size": 122813,
+   "sha256": "03fa33ed8f9ebdf00db90958df09e5471d8b07b5964e8505b18a1a3b1081d770"
   },
   {
    "path": "chicla.policy.json",
@@ -135,8 +135,8 @@
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 7044,
-   "sha256": "1e9010ec548e059e17f223711485f2aab3c8c1b27cb9fc36ef19e01dab2c954b"
+   "size": 9917,
+   "sha256": "7478fb92081b946b0c088490cdf3e4d47b5ac75e4f9efc6df79189c78b409751"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -280,8 +280,8 @@
   },
   {
    "path": "cli/test/ecra-tatico.test.js",
-   "size": 12173,
-   "sha256": "c9f0e390a759e4fba8698a6760254bb8565a6d5bba1b98027f875ce1757b53a5"
+   "size": 17439,
+   "sha256": "ef87c16a89560f520454de41a1fe21a4796cecd2b33707b00372556a97f3f37c"
   },
   {
    "path": "cli/test/ecra-turmas.test.js",
@@ -1700,8 +1700,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "0689eba8b51e90231294bcee30ac05c5d1601c2204e11821d10ab78f3f09ff27"
+   "size": 449,
+   "sha256": "3ae006444c2016024953354ad72c75c9876b6b712dafefd64b6eb3e05a96b571"
   }
  ]
 }

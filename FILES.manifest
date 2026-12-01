@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	26f8a41c	283
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	f62d2f25	19458
+CHANGELOG.md	6684ad68	21542
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	1ca45aa8	51358
+FILES.baseline.json	a15be405	52108
 README.md	a78c94f4	25292
 ROADMAP.md	fc1c61e7	76237
-SNIPER_PROJECT_STATUS-146.md	9cf2713f	121798
+SNIPER_PROJECT_STATUS-147.md	0b32e028	122813
 chicla.policy.json	c7b90bb1	259
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -25,7 +25,7 @@ cli/src/ecra-ensaio.js	5a47c570	6401
 cli/src/ecra-estado.js	a230ed0e	6718
 cli/src/ecra-fundos.js	9fef1a9b	2381
 cli/src/ecra-mockup.js	8b0e4d6d	4921
-cli/src/ecra-tatico.js	2e9134a1	7044
+cli/src/ecra-tatico.js	2690f8fc	9917
 cli/src/ecra-turmas.js	c3054f3f	8673
 cli/src/ecra.js	985ab4ca	3199
 cli/src/ensaio.js	d39b5ab2	4595
@@ -54,7 +54,7 @@ cli/test/dados-estado.test.js	8170183f	9168
 cli/test/detalhes.test.js	b348a3e6	4748
 cli/test/ecra-estado.test.js	c44583f4	8096
 cli/test/ecra-mockup.test.js	65e638e1	8921
-cli/test/ecra-tatico.test.js	74f3cf60	12173
+cli/test/ecra-tatico.test.js	48fc3a88	17439
 cli/test/ecra-turmas.test.js	da23285b	8204
 cli/test/ecra.test.js	28f70d03	3133
 cli/test/ensaio.test.js	bf5b2c82	14706
@@ -338,4 +338,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8b780f3a	451
+version.mjs	54146da2	449

@@ -1,6 +1,6 @@
 // Ecrã de estado na linguagem tática (docs/modelo, R146, D158 a D167): dados fixos, fundo fixo pintado em 24 bits.
 // A raiz pinta o ecrã inteiro com o fundo do tema (Box com `backgroundColor`), por isso nenhuma célula fica sem fundo.
-// Esta ronda só desenha a partir de 100×30; o 80×24 compacto fica para a R147.
+// A partir de 100×30 desenha o ecrã completo; de 80×24 até lá, o compacto (R147, D166); abaixo de 80×24 diz o tamanho de que precisa.
 import { createElement as h, useState, useEffect } from 'react';
 import { Box, Text, useApp, useInput, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
@@ -8,9 +8,12 @@ import { ESTADOS_TATICOS } from './dados-tatico.js';
 
 const MIN_COLUNAS = 100;
 const MIN_LINHAS = 30;
+const COMPACTO_COLUNAS = 80;
+const COMPACTO_LINHAS = 24;
 const DIREITA = 28; // coluna da hora H e da prontidão
 const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
 const LINHAS_FIXAS = 22; // tudo o que não é o registo: cabeçalho, veredicto, alvos e prontidão, título do registo, rodapé
+const LINHAS_FIXAS_COMPACTO = 15; // cabeçalho (2), veredicto (2), alvos (6), situação, hora H, prontidão, título do registo, rodapé
 
 /** «ALVOS  3/5 ─────»: título a negrito e a linha até ao fim da largura dada. */
 function Titulo({ nome, contagem, largura }) {
@@ -57,25 +60,71 @@ function Rodape({ janela }) {
     return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
 }
 
+/** D166: no compacto não há lugar para as seis verificações; se alguma falha, é nomeada em vez de «✓ 6/6». */
+export function resumoDaProntidao(prontidao) {
+    const falhadas = prontidao.filter(p => !p.ok).map(p => p.nome);
+    return falhadas.length
+        ? { ok: false, texto: `✗ ${falhadas.join(', ')}` }
+        : { ok: true, texto: `✓ ${prontidao.length}/${prontidao.length}` };
+}
+
+function Cabecalho({ estado, interior }) {
+    return [
+        h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
+            h(Text, null, h(Text, { bold: true, color: T.texto }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
+            h(Text, { color: T.texto }, estado.hora)),
+        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.vermelho }, '━'.repeat(interior)))
+    ];
+}
+
+function Veredicto({ estado }) {
+    return [
+        h(Box, { key: 'selo', paddingX: 1, justifyContent: 'space-between' },
+            h(Text, null, h(Selo, { tom: estado.selo.tom, texto: estado.selo.texto }), '  ', h(Text, { bold: true, color: T.texto }, estado.titulo)),
+            h(Text, { bold: true, color: T.texto }, estado.contador)),
+        h(Box, { key: 'sub', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, estado.subtitulo))
+    ];
+}
+
+function Registo({ estado, largura, n }) {
+    return h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: 1 },
+        h(Titulo, { nome: 'REGISTO', largura }),
+        ...estado.registo.slice(-n).map((r, i) => h(Text, { key: i, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, `${r.hora}  `), h(Text, { color: T.texto }, r.texto))));
+}
+
+/** O 80×24: a mesma informação em menos linhas (situação, hora H e prontidão numa linha cada). */
+function CorpoCompacto({ estado, colunas, linhas }) {
+    const interior = colunas - 2;
+    const prontidao = resumoDaProntidao(estado.prontidao);
+    const feitos = estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, '  ', h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓' : '○'), `${p.nome.trim()} ${p.hora}`));
+    return [
+        ...Cabecalho({ estado, interior }),
+        ...Veredicto({ estado }),
+        h(Box, { key: 'alvos', paddingX: 1, flexDirection: 'column' },
+            h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: interior }),
+            ...estado.alvos.map((a, i) => h(LinhaDoAlvo, { key: a.nome, alvo: a, numero: i + 1, selecionada: i === estado.selecionado }))),
+        h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), h(Text, { color: T.secundario }, ` · ${estado.situacao[1]}`))),
+        h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `hoje · ${estado.horaH}`), ...feitos)),
+        h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
+        h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela }))
+    ];
+}
+
 /** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. */
 export function EcraTatico({ estado, colunas, linhas }) {
     const raiz = { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: T.fundo };
-    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) {
-        return h(Box, { ...raiz, paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${MIN_COLUNAS}×${MIN_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
+    if (colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS) {
+        return h(Box, { ...raiz, paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
     }
+    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
     const nRegisto = Math.max(1, linhas - LINHAS_FIXAS);
     return h(Box, raiz,
-        h(Box, { paddingX: 1, justifyContent: 'space-between' },
-            h(Text, null, h(Text, { bold: true, color: T.texto }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
-            h(Text, { color: T.texto }, estado.hora)),
-        h(Box, { paddingX: 1 }, h(Text, { color: T.vermelho }, '━'.repeat(interior))),
+        ...Cabecalho({ estado, interior }),
         h(Text, null, ' '),
-        h(Box, { paddingX: 1, justifyContent: 'space-between' },
-            h(Text, null, h(Selo, { tom: estado.selo.tom, texto: estado.selo.texto }), '  ', h(Text, { bold: true, color: T.texto }, estado.titulo)),
-            h(Text, { bold: true, color: T.texto }, estado.contador)),
-        h(Box, { paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, estado.subtitulo)),
+        ...Veredicto({ estado }),
         h(Text, null, ' '),
         h(Box, { paddingX: 1 },
             h(Box, { flexDirection: 'column', width: esquerda, marginRight: 2 },
@@ -87,9 +136,7 @@ export function EcraTatico({ estado, colunas, linhas }) {
                 h(Text, { color: T.secundario }, `  ${estado.situacao[1]}`)),
             h(ColunaDireita, { estado })),
         h(Text, null, ' '),
-        h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: 1 },
-            h(Titulo, { nome: 'REGISTO', largura: interior }),
-            ...estado.registo.slice(-nRegisto).map((r, i) => h(Text, { key: i, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, `${r.hora}  `), h(Text, { color: T.texto }, r.texto)))),
+        h(Registo, { estado, largura: interior, n: nRegisto }),
         h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela })));
 }
 
