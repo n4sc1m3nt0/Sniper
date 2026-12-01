@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 // Fundo fixo pintado em 24 bits, um único tema escuro. A prova principal: nenhuma célula do ecrã fica sem fundo.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraTatico, AppTatico } = await import('../src/ecra-tatico.js');
+const { EcraTatico, AppTatico, ATIVAR_RATO, DESATIVAR_RATO } = await import('../src/ecra-tatico.js');
 const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
 const { TATICO, terminalDe24Bits, AVISO_SEM_24_BITS } = await import('../src/tema-tatico.js');
 const { executar, lerArgumentos } = await import('../src/entrada.js');
@@ -301,4 +301,66 @@ test('--tatico: sem 24 bits a entrada avisa e não desenha; com 24 bits desenha 
     assert.equal(com.codigo, 0);
     assert.deepEqual(com.escolhidos, ['tatico']);
     assert.deepEqual((await correr({ TERM: 'xterm-256color' }, [])).escolhidos, ['estado'], 'sem a opção desenha o estado de sempre');
+});
+
+// R148 (D168): a roda do rato deixa de rolar o histórico do shell por cima do ecrã alternativo.
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+test('R148 (D168): as sequências são o modo de rato (1000) com codificação SGR (1006), ligadas e desligadas em par', () => {
+    assert.equal(ATIVAR_RATO, '\u001B[?1000h\u001B[?1006h');
+    assert.equal(DESATIVAR_RATO, '\u001B[?1006l\u001B[?1000l');
+});
+
+test('R148 (D168): o AppTatico liga o rato ao montar e desliga-o ao desmontar; a roda e os cliques não fecham nem mexem no ecrã', async () => {
+    const chamadas = [];
+    const rato = { ligar: () => chamadas.push('ligar'), desligar: () => chamadas.push('desligar') };
+    const { lastFrame, stdin, unmount } = render(h(AppTatico, { rato }));
+    assert.deepEqual(chamadas, ['ligar']);
+    const antes = texto(lastFrame());
+    for (const s of ['\u001B[<64;10;5M', '\u001B[<65;10;5M', '\u001B[<0;10;5M', '\u001B[<0;10;5m']) { stdin.write(s); await pausa(30); }
+    assert.equal(texto(lastFrame()), antes, 'o ecrã não muda');
+    assert.deepEqual(chamadas, ['ligar'], 'a app não fechou');
+    stdin.write('\u001B[C');
+    await pausa(30);
+    assert.match(texto(lastFrame()), /Um alvo incerto/, 'as teclas continuam a funcionar depois da roda');
+    unmount();
+    assert.deepEqual(chamadas, ['ligar', 'desligar']);
+});
+
+test('R148 (D168): sem a propriedade `rato` o AppTatico não toca no terminal', () => {
+    const { unmount } = render(h(AppTatico, {}));
+    unmount();
+});
+
+test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e o rato fica desligado à saída, mesmo com erro; os outros ecrãs não o ligam', async () => {
+    const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
+    const correr = async ({ argv, renderizar }) => {
+        const escrito = [];
+        const stdout = tty();
+        stdout.write = t => { escrito.push(String(t)); return true; };
+        const propsDoTatico = [];
+        const stderr = tty();
+        stderr.write = () => true;
+        const codigo = await executar({
+            argv, env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' }, stdin: tty(), stdout, stderr, sinais: new EventEmitter(),
+            lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
+            lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
+            renderizar: renderizar ?? (() => ({ waitUntilExit: async () => {}, unmount() {} })),
+            criarElemento: () => null,
+            criarElementoTatico: props => { propsDoTatico.push(props); return null; }
+        });
+        return { codigo, escrito: escrito.join(''), lido: () => escrito.join(''), propsDoTatico };
+    };
+    const normal = await correr({ argv: ['--tatico'] });
+    assert.equal(typeof normal.propsDoTatico[0].rato.ligar, 'function');
+    assert.equal(typeof normal.propsDoTatico[0].rato.desligar, 'function');
+    assert.ok(normal.escrito.includes(DESATIVAR_RATO), 'desligado à saída');
+    assert.ok(!normal.escrito.includes(ATIVAR_RATO), 'a entrada não liga o rato por si: quem liga é o ecrã, ao montar');
+    normal.propsDoTatico[0].rato.ligar();
+    assert.ok(normal.lido().includes(ATIVAR_RATO), 'rato.ligar() escreve no stdout da entrada');
+    const comErro = await correr({ argv: ['--tatico'], renderizar: () => { throw new Error('falhou a desenhar'); } });
+    assert.equal(comErro.codigo, 1);
+    assert.ok(comErro.escrito.includes(DESATIVAR_RATO), 'desligado mesmo quando o ecrã falha');
+    const outro = await correr({ argv: [] });
+    assert.ok(!outro.escrito.includes(DESATIVAR_RATO) && !outro.escrito.includes(ATIVAR_RATO), 'o ecrã de estado de sempre não mexe no rato');
 });

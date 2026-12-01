@@ -7,7 +7,7 @@ import { render } from 'ink';
 import { createRequire } from 'node:module';
 import { AppFundos } from './ecra-fundos.js';
 import { AppMockup } from './ecra-mockup.js';
-import { AppTatico } from './ecra-tatico.js';
+import { AppTatico, ATIVAR_RATO, DESATIVAR_RATO } from './ecra-tatico.js';
 import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
 import { AppEstado } from './app-estado.js';
 import { lerDadosEstado } from './dados-estado.js';
@@ -135,7 +135,7 @@ export async function executar({
         const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }); // D121: só no primeiro arranque
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
-        instancia = renderizar(args.tatico ? criarElementoTatico({}) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) } }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
@@ -145,6 +145,7 @@ export async function executar({
         stderr.write(`Erro na interface: ${/** @type {Error} */ (err).message}\n`);
     } finally {
         for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
+        if (args.tatico) stdout.write(DESATIVAR_RATO); // D168: o terminal nunca fica com o rato capturado
     }
     if (instancia) escreverResumo();
     return codigo;

@@ -6,6 +6,11 @@ import { Box, Text, useApp, useInput, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 
+// D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
+// O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
+export const ATIVAR_RATO = '\u001B[?1000h\u001B[?1006h';
+export const DESATIVAR_RATO = '\u001B[?1006l\u001B[?1000l';
+
 const MIN_COLUNAS = 100;
 const MIN_LINHAS = 30;
 const COMPACTO_COLUNAS = 80;
@@ -141,12 +146,16 @@ export function EcraTatico({ estado, colunas, linhas }) {
 }
 
 /** A app do `--tatico`: mede o terminal, ← → mudam de estado (só para ver o modelo) e q ou Esc saem. */
-export function AppTatico() {
+export function AppTatico({ rato } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
     const [tamanho, definirTamanho] = useState(medir);
     const [indice, definirIndice] = useState(0);
+    useEffect(() => {
+        rato?.ligar();
+        return () => { rato?.desligar(); };
+    }, []);
     useEffect(() => {
         const aoRedimensionar = () => definirTamanho(medir());
         stdout.on('resize', aoRedimensionar);

@@ -144,3 +144,9 @@ Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no má
 ## Como se verifica
 
 Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadro (sem cor) por tamanho de terminal (60×20, 80×24, 120×30), o ecrã a ocupar o terminal sem pintar fundo, e o arranque e a saída do ecrã alternativo (o terminal fica restaurado também com Ctrl+C e com um erro). O aspeto real, as cores e o teclado verificam-se no G-10, com capturas de ecrã do dono num Mac e num Windows.
+
+## Ecrã tático no Terminal.app (R148, D168 e D169)
+
+- **Moldura:** o ecrã pinta todas as células, mas a margem interior da janela do Terminal.app é da cor de fundo do perfil e não se pode pintar a partir da app. Cria um perfil só para o Sniper (Ajustes › Perfis) e põe a cor de fundo em `#141416` (Texto › Cor de fundo); a margem fica igual ao ecrã.
+- **24 bits:** o Terminal.app não anuncia `COLORTERM=truecolor`; corre `npm run cli -- --tatico --cores 24` (visto a funcionar no Mac do dono, 2026-12-01).
+- **Roda do rato:** o `--tatico` liga o modo de rato para a roda não rolar o histórico do shell por cima do ecrã. Com ele ligado, selecionar texto pede a tecla Option.
