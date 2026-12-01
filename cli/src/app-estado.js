@@ -13,7 +13,7 @@ import { useDadosAoVivo } from './ao-vivo.js';
 import { filtrarComandos, indiceValido } from './paleta.js';
 
 /** O ensaio lê o `config.json`, que a CLI não lê: com grupos por escolher na proposta, ainda não está pronto (D116). */
-function bloqueioDoEnsaio(lerTurmas) {
+export function bloqueioDoEnsaio(lerTurmas) {
     let faltam = 0;
     try { const proposta = lerTurmas?.(); if (proposta && !proposta.erro) faltam = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não se bloqueia */ }
     if (!faltam) return null;

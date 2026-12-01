@@ -4,6 +4,10 @@
 
 Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo visual, não o plano:** o plano está em `docs/PLANO-CLI-NOVA.md`; as decisões D132 a D141 abaixo foram aceites na R131 (as sugestões, tal como estão escritas). Enquanto isso, onde este mockup e o `docs/DESIGN-CLI.md` diferirem, a decisão correspondente diz qual manda.
 
+## Galeria em Ink (R143, D153)
+
+`npm run cli -- --mockup` abre, no terminal, o mockup em React Ink: um índice dos 20 ecrãs da 2.ª versão (↑↓ e Enter) e cada ecrã (← → muda, `i` volta ao índice, `q` sai; `--tema claro` mostra o tema claro). Os ecrãs **desenhados** usam os componentes reais com dados fixos (R143: 6, 18 e 19, que o confronto da R130 dá como iguais); os restantes mostram uma ficha com o que o mockup mostra e as decisões de que dependem. O catálogo e os dados fixos estão em `cli/src/mockup-catalogo.js`; nada daí é estado real. Os HTML ficam só como arquivo: não há versões novas em HTML.
+
 ## 2.ª versão (R133)
 
 `ASPETO-DA-CLI-v2.html` é a 1.ª com os acertos que o núcleo obriga (D141), gerada a partir dela; a 1.ª fica como o dono a fez (o `cli/test/mockup-v2.test.js` prende-a pelo hash). Tem 20 ecrãs: os 19 mais o **2b**. O que mudou: **2** (simulação: «5 de 5 simuladas · nada gravado», sem verde; D132) e **2b** (o mesmo «tudo feito» em gravação real, com as confirmadas); **2** e **2b** em estado «terminou» (painel «Execução», «Processo parado», sem «Agora», «Próxima ronda» nem «ao vivo»; D133); **2, 2b, 3 e 4** com as seis verificações reais, a latência à parte (D135); **3, 11 e 12** com o texto da incerta que o núcleo cumpre e sem «tentativas» (D137); **7** («Falta arrancar o agendador: npm run agendar», «4 de 4 passos»); **8** (`agendador.log`); **13** (`: rel`, 1 comando); **14** («liga o computador à corrente», 5/6 com o «Computador» a falhar). **D136 (R133b):** a consola e o «Registo» dos ecrãs 2, 2b, 3, 4, 9 e 12 só têm linhas que o núcleo escreve (sem `REQ`, `T-120`, «Lista lida»; com as frases reais). **Por tratar:** os tons claros dos fundos (R134 do plano). A tabela abaixo e o resto deste ficheiro descrevem a 1.ª versão.

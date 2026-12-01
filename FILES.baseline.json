@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-11-30T18:37:51.057Z",
- "seal": "895b842f583e801b73b6cec12e02066901bc356b66706abd70d233dce653dcbd",
+ "created": "2026-12-01T04:46:25.207Z",
+ "seal": "3e34025f45e5d47f060051700dc6211a0e9cb079e2c7dfc591e802f165ab8223",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 36794,
-   "sha256": "f6832560807a900e5832cb98f680c26d6100942d38dd46882d61c560bb151372"
+   "size": 38268,
+   "sha256": "5c5076b5ee5c8207f35567fabef04ede6bac7287e65d68669a994603dbffd009"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 15349,
-   "sha256": "d5415b838cd35b3f007310db73797602f7ad0e0398d8585326cebb366761e02f"
+   "size": 15470,
+   "sha256": "e79fca544f8119252124794f87ed72fa5496a8f93d3d29bfc021380e58e7cd0c"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 69755,
-   "sha256": "e0830947b5712b218048e83ff41ab84b5c46bfe34365718ecae3096e5e440620"
+   "size": 70735,
+   "sha256": "bc495c4c20205a06e6b8639be32f4058011a869cb4c0a84856499aa68614e402"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-142.md",
-   "size": 116819,
-   "sha256": "43df5974078a7e2b0003104f8c0eaf1eb6bd671e03a68227d4c0df8430d29169"
+   "path": "SNIPER_PROJECT_STATUS-143.md",
+   "size": 117940,
+   "sha256": "af14cf22650a310d3458ce49d7327df296e27b9ec7ae7d9d2b41a5a41c8a3d07"
   },
   {
    "path": "chicla.policy.json",
@@ -75,8 +75,8 @@
   },
   {
    "path": "cli/src/app-estado.js",
-   "size": 7469,
-   "sha256": "2d9bf1e26260240bbbce24a473f8713ce9f26455b122a0a7acce0f3829d084f4"
+   "size": 7476,
+   "sha256": "49ba9f2a55f1e6fdaab9eedce100f776b7acaff6888a1ae8f1fdbdb6333fd268"
   },
   {
    "path": "cli/src/campo-escondido.js",
@@ -124,6 +124,11 @@
    "sha256": "6e50468f8f0cff7bbed9d1c6edf27ab2061d112774606b84096164c3dd90d9f3"
   },
   {
+   "path": "cli/src/ecra-mockup.js",
+   "size": 4921,
+   "sha256": "96346615d944dbaea8d42118b6531b92c191d614481711fd1c48076ccc28d720"
+  },
+  {
    "path": "cli/src/ecra-turmas.js",
    "size": 8673,
    "sha256": "33d6f30e69ba1105237f987a543496271db08092441e0fd3105465363e1e3992"
@@ -140,8 +145,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 8954,
-   "sha256": "828f0d61f9835a11be4da3f0a2835d9e77353b748c56f3653c8d3eaa9f7bca8f"
+   "size": 9250,
+   "sha256": "0033541a0a8d546892e68427290acc435618798777541e6085a1e56cb06d18b0"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -162,6 +167,11 @@
    "path": "cli/src/lista-escolha.js",
    "size": 2224,
    "sha256": "c623097dd8b05f093e1deeab991379ffdfe89ab46eb125302167ad7d8907fbef"
+  },
+  {
+   "path": "cli/src/mockup-catalogo.js",
+   "size": 4924,
+   "sha256": "6dfbe2ba64433367d73754c659b3629e97170d6964cb419a7226243c829f1226"
   },
   {
    "path": "cli/src/modo-do-registo.js",
@@ -249,6 +259,11 @@
    "sha256": "47ea990359da5028ab1d47fdd281b4d2417015129f506fb094a71981c0a87ee8"
   },
   {
+   "path": "cli/test/ecra-mockup.test.js",
+   "size": 8921,
+   "sha256": "a6b82408ae57b387ff59df7cc983ccdb95c3484c561434f30c16d9029c1147b8"
+  },
+  {
    "path": "cli/test/ecra-turmas.test.js",
    "size": 8204,
    "sha256": "940680e5d393f96cd677b3a5eedf23f285d768e2dc64077170420f8632051942"
@@ -265,8 +280,8 @@
   },
   {
    "path": "cli/test/entrada.test.js",
-   "size": 14023,
-   "sha256": "039c0257942ee3d0aec78b983bec5a248c15badf098068b1f0b351795b018638"
+   "size": 14038,
+   "sha256": "2638b23820adfdf17f36ae2098a9b23f28878781793cd32787c43a8071ad4c2d"
   },
   {
    "path": "cli/test/escrever-env.test.js",
@@ -400,8 +415,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 16867,
-   "sha256": "6c2682ba910b6c8efe8ddf1b0e76485e66554b7512b41e95b8490f3c4bcc2e79"
+   "size": 16945,
+   "sha256": "779078ace136fbc254ccf8050180e6e384cb53d39044692a7a60fe317307e292"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -875,8 +890,8 @@
   },
   {
    "path": "docs/mockup/LEIA-ME.md",
-   "size": 17147,
-   "sha256": "3beb128fa923a57b04cea42759bc87a57aee788c5d01058c7e93591aeb77b93d"
+   "size": 17779,
+   "sha256": "cbd11aea2042cd58ea22cca34324a95e2b20d92b2ff3b25a83c865231f3ede87"
   },
   {
    "path": "docs/pt.sniper.agendar.plist",
@@ -1640,8 +1655,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 470,
-   "sha256": "d2312dbfc22ef345e790b4e00462b7159259f18823e5be7ad9d45c6bf813fa61"
+   "size": 488,
+   "sha256": "bdfc471f7009be187d5da704da406a1fe59aeb3da26d21236c502c8e1fdfeaf1"
   }
  ]
 }

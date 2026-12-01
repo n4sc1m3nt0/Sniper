@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=142 file=SNIPER_PROJECT_STATUS-142.md app_sha256_12=6d21c6fc16dc changelog_sha256_12=f2794db42deb (bump-round.mjs: app hash unchanged, changelog hash recomputed; R142 last updated) -->
+<!-- CHANGELOG_FINGERPRINT: seq=143 file=SNIPER_PROJECT_STATUS-143.md app_sha256_12=681731a00cfd changelog_sha256_12=caa8569ade32 (bump-round.mjs: app hash CHANGED, changelog hash recomputed; R143: galeria do mockup em Ink (D153)) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`
+
+## Round 143 — a galeria do mockup em Ink (v2.0.143)
+
+- **Pedido do dono:** `avança` (R143, base do mockup em Ink, D153) e «o projeto passou a chamar-se apenas sniper».
+- **Feito:** `npm run cli -- --mockup`: índice dos 20 ecrãs da 2.ª versão do mockup (↑↓ e Enter), cada ecrã com ← → e `i` para o índice, `q` sai. `cli/src/mockup-catalogo.js` (catálogo, dados fixos e janela do índice) e `cli/src/ecra-mockup.js` (índice, ecrã e app). Desenhados com os componentes reais: 6 (ensaio, pedido do «sim», que nunca arranca no mockup), 18 (ensaio bloqueado) e 19 (estado vazio); os outros 17 são fichas com o que o mockup mostra e as decisões de que dependem. `--mockup` entra em `lerArgumentos` e em `executar` (`criarElementoMockup`); `bloqueioDoEnsaio` passou a ser exportado. 15 testes novos em `cli/test/ecra-mockup.test.js` (vistos a falhar antes do código); o de `lerArgumentos` em `entrada.test.js` ganhou `mockup: false`.
+- **Não feito:** os outros 17 ecrãs (D156, por confirmar); 15, 16 e 17 já batem com o mockup mas os componentes ainda não aceitam um estado inicial; o rodapé mostra `? d :` na galeria, onde não fazem nada; nada corrido no site real, no Mac nem em gravação real.
+- **Testes:** núcleo 498, CLI 307; `npm run check` e `npm run typecheck` limpos. **Decisão nova: D156.**
+- **Nome:** o zip chama-se `sniper-round143-…` (o da R142 saiu com `uc-sniper-` por engano; o desta ronda é cumulativo).
 
 ## Round 142 — o JetBrains deixa de ser suportado (v2.0.142)
 
