@@ -8,6 +8,7 @@ configs/
 config.proposto.json
 estado.json
 agendador.lock
+agendador.estado.json
 agendador.lock.recovery
 *.log
 screenshots/

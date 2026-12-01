@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-01T22:57:35.560Z",
- "seal": "5561176f1a3107441203cf9a482e18d83d1ca4df6c5ab9de937caa820d5a806d",
+ "created": "2026-12-01T23:07:15.964Z",
+ "seal": "b23e99e6b5953774f2cf294b9153961a2eadad36d97f4ce9e23d4d3f667a4395",
  "files": [
   {
    "path": ".env.example",
@@ -15,8 +15,8 @@
   },
   {
    "path": ".gitignore",
-   "size": 283,
-   "sha256": "21e4bb9674cef6046d31d6d515b1036d3e7cf1b7150756409fd54e10eb143060"
+   "size": 305,
+   "sha256": "471367d185bb6a6bd162d3b722f76df8d8508616340e8ee4096ed9f739abc8ef"
   },
   {
    "path": "AGENTS.md",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26780,
-   "sha256": "01ec7311afbcdb078f51a113596bf30d70a568cb7a79031b40481981231d1a4f"
+   "size": 28900,
+   "sha256": "4101f3803c35aaf9e4ae7d7ec623057e62527f384a68a6282f733091d256eaed"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 16014,
-   "sha256": "08f4f0b8d7ae98e350b3d83449ecddbfe2ab8f0cf516e1f7afcfd80c025b57d3"
+   "size": 16159,
+   "sha256": "4ca4222dbd7dcd5313d1c319e275e0f8331efb9dde87a47b3db7218aea7ccf43"
   },
   {
    "path": "README.md",
@@ -49,14 +49,14 @@
    "sha256": "44261385387fcb042368bb04756ff4542210cc87405d858e26f1e8359d580619"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-150.md",
-   "size": 125767,
-   "sha256": "292100efa7563b0cad08ccce923f6568198fb9047ca1fddbef379e5a4436508b"
+   "path": "SNIPER_PROJECT_STATUS-151.md",
+   "size": 126571,
+   "sha256": "8a1fc5c89acd56a807422e6d7b7e5ed52fedbe6ed4482a59711b5aac02b62c56"
   },
   {
    "path": "chicla.policy.json",
-   "size": 259,
-   "sha256": "9880c419135077db1ce10ec4cee5e10efac398fd9a18d55c149b5f33ad4558f1"
+   "size": 288,
+   "sha256": "ad136225508c518b83067fbc6a653c87f494771e7fb1732cbbeeb0d450b1ff15"
   },
   {
    "path": "cli/package-lock.json",
@@ -754,6 +754,11 @@
    "sha256": "cf358f5aa967fb5a31a353cc5866dc3611dc207019f1cbfd302252fac7ea873f"
   },
   {
+   "path": "docs/archive/status/status-archive-done-137-138.md",
+   "size": 672,
+   "sha256": "ec60e14cf55cf8eb52c9ca16c1c8f9f67cfe02e89aa9d56181207bfadbdbf805"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-14-14.md",
    "size": 416,
    "sha256": "2e906783f939541d390cd9693a57dde24c066fd41d1539e87f5534e8a9d0bb9f"
@@ -980,8 +985,8 @@
   },
   {
    "path": "src/agendar.js",
-   "size": 13001,
-   "sha256": "bb5fc01ff1a05f8ecfde18a62e271f6e1cbbeac75b0078701e72d6ca0c7609ee"
+   "size": 14534,
+   "sha256": "bf8d1392485dcddc102bacf4a5d5ca4ad2cf623aa622fd3c1d3ebe6cd915fa44"
   },
   {
    "path": "src/anonimizar.js",
@@ -1062,6 +1067,11 @@
    "path": "src/estado.js",
    "size": 3430,
    "sha256": "100d8388e59c45b75312bc1043ff2601720070082d13b1bc6a68dcf121da37a1"
+  },
+  {
+   "path": "src/estadoAgendador.js",
+   "size": 3560,
+   "sha256": "497d2bab96fadf7b3257f709254fa96b5895650be5aceb1cb999c124bcf02ed9"
   },
   {
    "path": "src/estadoHttp.js",
@@ -1367,6 +1377,11 @@
    "path": "test/espera-arranque.test.js",
    "size": 10168,
    "sha256": "f200ab33eda9b9f52c8adfb73d2d252534d30bcfe8acbaccaec2a791a865ce24"
+  },
+  {
+   "path": "test/estado-agendador.test.js",
+   "size": 6454,
+   "sha256": "eec288785abb5939a51c1361aff4147eadf4262f8e008c633b05f1c3b3c98d3d"
   },
   {
    "path": "test/estados.test.js",
@@ -1711,7 +1726,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "271ab3e46a09a128c7e3c988bbe58d84d2a8084a6cb108fa9a052c06c4245b07"
+   "sha256": "103c2cd183b109cf3e84c09c84abc6a9a11b1aa62686c568edc6533a92563a21"
   }
  ]
 }

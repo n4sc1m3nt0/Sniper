@@ -15,7 +15,8 @@ const { lerConfig } = require('./config');
 const { adquirirLock } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
-const { executarPontosDeControlo, executarVerificacoes, verificarComPush } = require('./pontosControlo');
+const { executarPontosDeControlo, executarVerificacoes, verificarComPush, PONTOS } = require('./pontosControlo');
+const { criarEstadoAgendador } = require('./estadoAgendador');
 const { modoDeGravacao } = require('./modo');
 const { enviarPush } = require('./notificacoes');
 const { esperarCondicoesDeArranque } = require('./esperaArranque');
@@ -147,6 +148,16 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     let monitorAtivo = false;
     let monitorPronto = false;
     let sucesso = false;
+    // R151 (D134): canal de saída para a CLI; nunca lança e nunca muda o fluxo (ver src/estadoAgendador.js).
+    const estadoAgendador = criarEstadoAgendador();
+    const prontidao = new Map();
+    const pontosFeitos = new Set();
+    const marcarProntidao = (nome, ok) => {
+        prontidao.set(nome, ok);
+        estadoAgendador.atualizar({ prontidao: [...prontidao].map(([n, o]) => ({ nome: n, ok: o })) });
+    };
+    const simulado = modoDeGravacao(process.env.DRY_RUN).simular;
+    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString() });
 
     try {
         log(`Lock do agendador adquirido. PID ${process.pid}.`);
@@ -170,6 +181,8 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         });
         const sincronizacao = arranque.sincronizacao;
         const offsetServidorMs = sincronizacao.sincronizado ? sincronizacao.offsetMs : 0;
+        estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs });
+        marcarProntidao('Rede e relógio', sincronizacao.sincronizado);
         if (sincronizacao.sincronizado) {
             log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
         } else {
@@ -178,6 +191,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         }
 
         const host = arranque.host;
+        marcarProntidao('Computador', host.ok);
         for (const verificacao of host.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host — ${verificacao.nome}: ${verificacao.detalhe}`);
         if (!host.ok) {
             log('NO-GO: host sem condições seguras; inscrição não iniciada.');
@@ -200,10 +214,17 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 return true;
             },
             verificar: async ponto => {
+                estadoAgendador.atualizar({ fase: 'pontos', pontoAtual: ponto });
                 const redeAtual = await sincronizarRelogioServidor(baseUrl);
                 const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
                 for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
-                return verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => monitorPronto && estadoHost.ok && await executarVerificacoes() });
+                marcarProntidao('Rede e relógio', redeAtual.sincronizado);
+                marcarProntidao('Computador', estadoHost.ok);
+                marcarProntidao('Monitor e avisos', monitorPronto);
+                const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => monitorPronto && estadoHost.ok && await executarVerificacoes() });
+                if (verde) pontosFeitos.add(ponto);
+                estadoAgendador.atualizar({ pontos: PONTOS.map(([nome]) => ({ nome, feito: pontosFeitos.has(nome) })) });
+                return verde;
             },
             notificar: async () => true
         });
@@ -216,6 +237,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
 
         log(warmupMinutos > 0 ? 'A iniciar o aquecimento do browser e da sessão...' : 'Hora atingida! A correr src/inscrever.js...');
 
+        estadoAgendador.atualizar({ fase: 'inscrever' });
         for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
             const resultado = await correrInscrever({ terminal, env: {
                 INFORESTUDANTE_ALVO_EPOCH_MS: String(alvo.getTime()),
@@ -235,6 +257,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
 
         log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
     } finally {
+        estadoAgendador.atualizar({ fase: sucesso ? 'terminado' : 'parado' });
         if (monitorAtivo) {
             const resultadoHeartbeat = await heartbeat.terminar(sucesso);
             if (!resultadoHeartbeat.ok) log(`Heartbeat terminou com aviso: ${resultadoHeartbeat.motivo}.`);
