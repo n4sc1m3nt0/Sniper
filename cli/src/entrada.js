@@ -27,6 +27,7 @@ import { SIMBOLOS } from './tema.js';
 
 const requerer = createRequire(import.meta.url);
 const { modoDeGravacao } = requerer('../../src/modo.js'); // a regra do modo é do núcleo (D28)
+const { caminhoEstadoAgendador: caminhoDoAgendador } = requerer('../../src/estadoAgendador.js'); // o ficheiro que o ecrã tático lê, para os detalhes (R163)
 
 const REGISTO_POR_OMISSAO = 'agendador.log';
 const CODIGO_DO_SINAL = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
@@ -142,7 +143,7 @@ export async function executar({
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
         if (args.tatico) fundo = fundoDoTerminal({ env });
-        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, ler: args.demo ? undefined : lerTaticoAoVivo }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, lerAutomacao, executarAutomacao, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, ler: args.demo ? undefined : lerTaticoAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto } }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, lerAutomacao, executarAutomacao, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

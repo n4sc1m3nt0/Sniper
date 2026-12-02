@@ -4,6 +4,9 @@ import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 
+/** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
+export const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
+
 export const MIN_COLUNAS = 100;
 export const MIN_LINHAS = 30;
 export const COMPACTO_COLUNAS = 80;

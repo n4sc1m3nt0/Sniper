@@ -88,21 +88,22 @@ test('ajuda tática: os pontos são minutos antes da hora H (D172) e a prontidã
 });
 
 test('ajuda tática: só lista as teclas que funcionam hoje, e cada uma vem da mesma lista que o rodapé', () => {
-    assert.deepEqual([...TECLAS_VIVAS].sort(), ['?', 'q']);
+    assert.deepEqual([...TECLAS_VIVAS].sort(), [':', '?', 'd', 'q']);
     const t = texto(ajuda('simulacao'));
     assert.match(t, /\? +ajuda/);
+    assert.match(t, /d +detalhes/);
+    assert.match(t, /: +comandos/);
     assert.match(t, /q +fechar \(o bot continua\)/);
     assert.match(t, /Esc +fecha a ajuda/);
-    for (const prometida of [/d +detalhes/, /: +comandos/, /e +ensaio/, /t +turmas/]) assert.doesNotMatch(t, prometida, String(prometida));
+    for (const prometida of [/e +ensaio/, /t +turmas/]) assert.doesNotMatch(t, prometida, String(prometida));
 });
 
 test('rodapé do AppTatico: só mostra as teclas vivas; o EcraTatico puro continua a mostrar todas', () => {
     const app = render(h(AppTatico, {}));
     try {
         const rodape = texto(app.lastFrame()).split('\n').at(-1);
-        assert.match(rodape, /\? ajuda/);
-        assert.match(rodape, /q fechar \(o bot continua\)/);
-        for (const prometida of ['d detalhes', ': comandos', 'e ensaio', 't turmas']) assert.ok(!rodape.includes(prometida), `${prometida} ainda não faz nada`);
+        assert.match(rodape, /\? ajuda.*d detalhes.*: comandos.*q fechar \(o bot continua\)/);
+        for (const prometida of ['e ensaio', 't turmas']) assert.ok(!rodape.includes(prometida), `${prometida} ainda não faz nada`);
     } finally { app.unmount(); }
     const puro = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas: 100, linhas: 30 }));
     assert.match(texto(puro.lastFrame()).split('\n').at(-1), /d detalhes.*: comandos.*e ensaio.*t turmas/);
@@ -138,20 +139,35 @@ test('AppTatico: com a ajuda aberta as setas não mudam o estado do --demo por b
     assert.match(texto(lastFrame()), /Pronto para a hora H/, 'continua no primeiro estado');
 }));
 
-test('encaminhamento (acaoDaTecla): com a ajuda aberta o Esc fecha-a e o `q` sai; fechada, o Esc e o `q` saem', () => {
+test('encaminhamento (acaoDaTecla): com um ecrã aberto o Esc fecha-o e o `q` sai; sem ecrã, o Esc e o `q` saem', () => {
     const esc = { escape: true };
-    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ajuda: true }), 'fechar-ajuda');
-    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ajuda: false }), 'sair');
-    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ajuda: true }), 'sair');
-    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ajuda: false }), 'sair');
-    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ajuda: false }), 'alternar-ajuda');
-    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ajuda: true }), 'alternar-ajuda');
+    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ecra: 'ajuda' }), 'fechar-ecra');
+    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ecra: 'detalhes' }), 'fechar-ecra');
+    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ecra: 'paleta' }), 'fechar-ecra');
+    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ecra: null }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'ajuda' }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'detalhes' }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: null }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: null }), 'alternar-ajuda');
+    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: 'ajuda' }), 'alternar-ajuda');
+    assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: null }), 'alternar-detalhes');
+    assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'detalhes' }), 'alternar-detalhes');
+    assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: null }), 'abrir-paleta');
 });
 
-test('encaminhamento (acaoDaTecla): as setas só mudam o estado com a ajuda fechada; as outras teclas não fazem nada', () => {
-    assert.equal(acaoDaTecla({ tecla: '', chave: { rightArrow: true }, ajuda: false }), 'seguinte');
-    assert.equal(acaoDaTecla({ tecla: '', chave: { leftArrow: true }, ajuda: false }), 'anterior');
-    assert.equal(acaoDaTecla({ tecla: '', chave: { rightArrow: true }, ajuda: true }), null);
-    assert.equal(acaoDaTecla({ tecla: '', chave: { leftArrow: true }, ajuda: true }), null);
-    for (const tecla of ['d', ':', 'e', 't', 'a', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ajuda: false }), null, `${tecla} ainda não faz nada`);
+test('encaminhamento (acaoDaTecla): um ecrã aberto não deixa abrir outro por cima; com a paleta aberta todas as teclas são da pesquisa, o `q` também', () => {
+    assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'ajuda' }), null);
+    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: 'detalhes' }), null);
+    assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: 'ajuda' }), null);
+    for (const tecla of ['q', 'd', '?', ':', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'paleta' }), 'paleta-tecla', tecla);
+    assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'paleta' }), 'paleta-tecla');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { upArrow: true }, ecra: 'paleta' }), 'paleta-tecla');
+});
+
+test('encaminhamento (acaoDaTecla): as setas só mudam o estado sem ecrã aberto; as teclas sem ecrã migrado não fazem nada', () => {
+    assert.equal(acaoDaTecla({ tecla: '', chave: { rightArrow: true }, ecra: null }), 'seguinte');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { leftArrow: true }, ecra: null }), 'anterior');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { rightArrow: true }, ecra: 'ajuda' }), null);
+    assert.equal(acaoDaTecla({ tecla: '', chave: { leftArrow: true }, ecra: 'detalhes' }), null);
+    for (const tecla of ['e', 't', 'a', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: null }), null, `${tecla} ainda não faz nada`);
 });

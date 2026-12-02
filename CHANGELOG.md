@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=162 file=SNIPER_PROJECT_STATUS-162.md app_sha256_12=714c07b3baa0 changelog_sha256_12=a25ec866f608 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=163 file=SNIPER_PROJECT_STATUS-163.md app_sha256_12=bccf04af81c5 changelog_sha256_12=5f85feb32253 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`
+
+## Round 163 — migração da CLI para o estilo tático, T2: detalhes e paleta (v2.0.163)
+
+- **Pedido do dono:** `ok` (D179 aceite; avançar para o T2).
+- **CLI:** `cli/src/ecra-tatico-detalhes.js` (detalhes `d`), `cli/src/ecra-tatico-paleta.js` (paleta `:` e `reduzirPaleta`), `cli/src/ecra-tatico.js` (encaminhamento por `ecra`; `TECLAS_VIVAS` = `? d : q`), `cli/src/ecra-tatico-ajuda.js` (lista `d` e `:`), `cli/src/pecas-taticas.js` (`COR_DO_ESTADO`), `cli/src/entrada.js` (passa os caminhos lidos).
+- **Testes:** 18 novos em `cli/test/ecra-tatico-detalhes-paleta.test.js` e os de encaminhamento reescritos; 10 estragos de propósito, todos apanhados. Núcleo 513, CLI 542; `typecheck` limpo.
+- **Não feito:** nada visto num Terminal.app; a consola `l` (precisa de máscara, D136) fica para uma ronda própria; T3 a T8.
 
 ## Round 162 — migração da CLI para o estilo tático, T1: a ajuda e o encaminhamento (v2.0.162)
 

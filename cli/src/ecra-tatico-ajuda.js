@@ -16,6 +16,8 @@ const ESTADOS = [
 
 const TECLAS = {
     '?': 'ajuda',
+    d: 'detalhes',
+    ':': 'comandos',
     q: 'fechar (o bot continua)'
 };
 
