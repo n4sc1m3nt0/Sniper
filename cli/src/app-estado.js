@@ -42,8 +42,14 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const [turmas, definirTurmas] = useState(null); // «t» abre o ecrã de escolher turmas (D113); Esc volta
     const [ensaio, definirEnsaio] = useState(null); // «e» abre o ecrã do ensaio (D116); Esc volta e pára o que estiver a correr
     const [automacao, definirAutomacao] = useState(null); // «a» abre o ecrã de automação (R155); Esc volta
+    const [automacaoOcupada, definirAutomacaoOcupada] = useState(false); // a automação a meio de uma ação (janela do macOS aberta): o Esc não a fecha (R156)
     const [guiado, definirGuiado] = useState(Boolean(boasVindas && arranque)); // no primeiro arranque, as turmas e o ensaio abrem em sequência depois das credenciais (D130); só acaba com Esc ou «s»
     const abrirEnsaio = () => { if (lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) }); };
+    const abrirAutomacaoGuiada = () => { // só no macOS, que é onde a automação existe: noutro sistema a sequência acaba no ensaio (R156)
+        let pode = false;
+        try { pode = Boolean(lerAutomacao && executarAutomacao && lerAutomacao()?.plano?.ok); } catch { /* sem leitura, não se abre */ }
+        if (pode) definirAutomacao(true); else definirGuiado(false);
+    };
     const depoisDeArranque = () => { // o passo seguinte do onboarding: turmas (se faltam grupos), senão ensaio
         if (lerTurmas && (boasVindas?.turmasPorEscolher ?? 0) > 0) definirTurmas(lerTurmas()); else abrirEnsaio();
     };
@@ -67,11 +73,11 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
             return;
         }
         if (automacao) { // com a automação aberta, só o Esc é daqui; o resto é do ecrã
-            if (chave.escape) definirAutomacao(null);
+            if (chave.escape && !automacaoOcupada) { definirAutomacao(null); definirGuiado(false); } // a automação é o último passo do onboarding (R156)
             return;
         }
         if (ensaio) { // com o ensaio aberto, só o Esc é daqui; o resto é do ecrã
-            if (chave.escape) { definirEnsaio(null); definirGuiado(false); }
+            if (chave.escape) { definirEnsaio(null); if (guiado) abrirAutomacaoGuiada(); else definirGuiado(false); }
             return;
         }
         if (paleta) {
@@ -96,7 +102,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },
             fluxo ? h(FluxoCredenciais, { credenciais, escrever: escreverCredenciais, aoTerminar }) : null);
     }
-    if (automacao) return h(EcraAutomacao, { ...tamanho, modo, versao, ler: lerAutomacao, acao: executarAutomacao });
+    if (automacao) return h(EcraAutomacao, { ...tamanho, modo, versao, ler: lerAutomacao, acao: executarAutomacao, aoOcupar: definirAutomacaoOcupada });
     if (ensaio) return h(EcraEnsaio, { ...tamanho, modo, versao, bloqueio: ensaio.bloqueio, lancar: lancarEnsaio, semMovimento });
     if (turmas) return h(EcraTurmas, { ...tamanho, modo, versao, proposta: turmas, gravar: gravarTurmas });
     return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacao: Boolean(lerAutomacao && executarAutomacao) });

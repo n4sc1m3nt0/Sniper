@@ -133,7 +133,7 @@ function ambiente(extra = {}) {
     const dir = pasta();
     const chamadas = [];
     const executar = (cmd, args) => { chamadas.push([cmd, ...args]); if (extra.falha?.(cmd, args)) throw new Error('falhou'); return extra.saida?.(cmd, args) ?? ''; };
-    const privilegiado = (cmd, args) => { chamadas.push(['ADMIN', cmd, ...args]); if (extra.falhaAdmin) throw new Error('recusado'); return ''; };
+    const privilegiado = async (cmd, args) => { chamadas.push(['ADMIN', cmd, ...args]); if (extra.falhaAdmin) throw new Error('recusado'); return ''; };
     return {
         dir, chamadas,
         pedido: {
@@ -145,9 +145,9 @@ function ambiente(extra = {}) {
     };
 }
 
-test('instalar: cria os logs, escreve o plist (0644) e corre plutil, bootstrap e kickstart pela ordem; despertar só como administrador', () => {
+test('instalar: cria os logs, escreve o plist (0644) e corre plutil e bootstrap pela ordem; despertar só como administrador', async () => {
     const { dir, chamadas, pedido } = ambiente();
-    const r = A.instalar(pedido);
+    const r = await A.instalar(pedido);
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.ok(existsSync(pedido.pastaLogs));
     const ficheiro = join(pedido.pastaAgentes, 'pt.sniper.agendar.plist');
@@ -156,50 +156,50 @@ test('instalar: cria os logs, escreve o plist (0644) e corre plutil, bootstrap e
     const cmds = chamadas.map(c => c.join(' '));
     const i = s => cmds.findIndex(c => c.startsWith(s));
     assert.ok(i('plutil -lint') >= 0 && i('plutil -lint') < i('launchctl bootstrap'));
-    assert.ok(i('launchctl bootstrap gui/501') < i('launchctl kickstart -k gui/501/pt.sniper.agendar'));
+    assert.ok(i('launchctl bootstrap gui/501') > i('plutil -lint'));
+    assert.equal(cmds.filter(c => c.startsWith('launchctl bootstrap')).length, 1);
     const admin = chamadas.filter(c => c[0] === 'ADMIN');
     assert.deepEqual(admin, [['ADMIN', 'pmset', 'schedule', 'wakeorpoweron', '02/15/27 09:30:00']]);
     assert.ok(!cmds.some(c => c.startsWith('sudo')), 'nada passa por uma shell com sudo');
     rmSync(dir, { recursive: true, force: true });
 });
 
-test('instalar: se o plutil recusa o plist, apaga-o e não carrega nada', () => {
+test('instalar: se o plutil recusa o plist, apaga-o e não carrega nada', async () => {
     const { chamadas, pedido } = ambiente({ falha: cmd => cmd === 'plutil' });
-    const r = A.instalar(pedido);
+    const r = await A.instalar(pedido);
     assert.equal(r.ok, false);
     assert.equal(r.passo, 'validar');
     assert.ok(!existsSync(join(pedido.pastaAgentes, 'pt.sniper.agendar.plist')));
     assert.ok(!chamadas.some(c => c[0] === 'launchctl'));
 });
 
-test('instalar: se o bootstrap falha, diz o passo e não corre o kickstart nem agenda o despertar', () => {
+test('instalar: se o bootstrap falha, diz o passo e não agenda o despertar', async () => {
     const { chamadas, pedido } = ambiente({ falha: (cmd, args) => cmd === 'launchctl' && args[0] === 'bootstrap' });
-    const r = A.instalar(pedido);
+    const r = await A.instalar(pedido);
     assert.deepEqual([r.ok, r.passo], [false, 'carregar']);
-    assert.ok(!chamadas.some(c => c[1] === 'kickstart'));
     assert.ok(!chamadas.some(c => c[0] === 'ADMIN'));
 });
 
-test('instalar: um agente já carregado é descarregado antes (reinstalar não dá erro)', () => {
+test('instalar: um agente já carregado é descarregado antes (reinstalar não dá erro)', async () => {
     const { chamadas, pedido } = ambiente();
-    A.instalar(pedido);
+    await A.instalar(pedido);
     const cmds = chamadas.map(c => c.join(' '));
     const bootout = cmds.findIndex(c => c.startsWith('launchctl bootout gui/501/pt.sniper.agendar'));
     assert.ok(bootout >= 0, 'o bootout existe');
     assert.ok(bootout < cmds.findIndex(c => c.startsWith('launchctl bootstrap')));
 });
 
-test('instalar: o administrador recusa → o agente fica instalado e o resultado diz que só o despertar falhou', () => {
+test('instalar: o administrador recusa → o agente fica instalado e o resultado diz que só o despertar falhou', async () => {
     const { pedido } = ambiente({ falhaAdmin: true });
-    const r = A.instalar(pedido);
+    const r = await A.instalar(pedido);
     assert.equal(r.ok, false);
     assert.equal(r.passo, 'despertar');
     assert.equal(r.agenteInstalado, true);
 });
 
-test('instalar: fora do macOS não faz nada', () => {
+test('instalar: fora do macOS não faz nada', async () => {
     const { chamadas, pedido } = ambiente();
-    const r = A.instalar({ ...pedido, plataforma: 'linux' });
+    const r = await A.instalar({ ...pedido, plataforma: 'linux' });
     assert.equal(r.ok, false);
     assert.equal(chamadas.length, 0);
     assert.ok(!existsSync(pedido.pastaAgentes));
@@ -207,28 +207,28 @@ test('instalar: fora do macOS não faz nada', () => {
 
 const AGENDADO = ' [0]  wakeorpoweron at 02/15/27 09:30:00 by \'com.apple.alarmd\'\n';
 
-test('remover: sem despertar agendado não pede administrador à toa', () => {
+test('remover: sem despertar agendado não pede administrador à toa', async () => {
     const { chamadas, pedido } = ambiente();
-    A.instalar(pedido);
+    await A.instalar(pedido);
     chamadas.length = 0;
-    assert.equal(A.remover(pedido).ok, true);
+    assert.equal((await A.remover(pedido)).ok, true);
     assert.ok(!chamadas.some(c => c[0] === 'ADMIN'));
 });
 
-test('remover: descarrega, apaga o plist e cancela o despertar exatamente igual ao que agendou', () => {
+test('remover: descarrega, apaga o plist e cancela o despertar exatamente igual ao que agendou', async () => {
     const { chamadas, pedido } = ambiente({ saida: (cmd, args) => (cmd === 'pmset' ? AGENDADO : '') });
-    A.instalar(pedido);
+    await A.instalar(pedido);
     chamadas.length = 0;
-    const r = A.remover(pedido);
+    const r = await A.remover(pedido);
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.ok(!existsSync(join(pedido.pastaAgentes, 'pt.sniper.agendar.plist')));
     assert.ok(chamadas.some(c => c.join(' ').startsWith('launchctl bootout gui/501/pt.sniper.agendar')));
     assert.deepEqual(chamadas.filter(c => c[0] === 'ADMIN'), [['ADMIN', 'pmset', 'schedule', 'cancel', 'wakeorpoweron', '02/15/27 09:30:00']]);
 });
 
-test('remover: um bootout que falha porque o agente já não estava carregado não impede o resto', () => {
+test('remover: um bootout que falha porque o agente já não estava carregado não impede o resto', async () => {
     const { pedido } = ambiente({ falha: (cmd, args) => cmd === 'launchctl' && args[0] === 'bootout' });
-    const r = A.remover(pedido);
+    const r = await A.remover(pedido);
     assert.equal(r.ok, true);
 });
 
@@ -249,4 +249,64 @@ test('comandoAdministrador: só aceita pmset schedule … com data no formato ce
     assert.throws(() => A.comandoAdministrador('pmset', ['sleepnow', '02/15/27 09:30:00']));
     assert.throws(() => A.comandoAdministrador('pmset', ['schedule', 'shutdown', '02/15/27 09:30:00']));
     assert.doesNotThrow(() => A.comandoAdministrador('pmset', ['schedule', 'cancel', 'wakeorpoweron', '02/15/27 09:30:00']));
+});
+
+// ---------- R156: o bootstrap arranca o agendador uma só vez (sem kickstart -k a seguir) ----------
+
+test('instalar: não corre kickstart nenhum; o bootstrap, com RunAtLoad, é o único arranque (o agendador não reinicia a seguir)', async () => {
+    const { chamadas, pedido } = ambiente();
+    assert.equal((await A.instalar(pedido)).ok, true);
+    assert.ok(!chamadas.some(c => c.includes('kickstart')), 'nenhum kickstart');
+    const arranques = chamadas.filter(c => c[0] === 'launchctl' && ['bootstrap', 'kickstart', 'load', 'start'].includes(c[1]));
+    assert.deepEqual(arranques.map(c => c[1]), ['bootstrap']);
+});
+
+test('o modelo do plist tem RunAtLoad: é isso que permite ao bootstrap arrancar o agendador sozinho', () => {
+    assert.match(MODELO, /<key>RunAtLoad<\/key>\s*<true\/>/);
+});
+
+// ---------- R156: o administrador não bloqueia o processo ----------
+
+import { chmodSync, mkdirSync } from 'node:fs';
+const DATA = '02/15/27 09:30:00';
+
+test('criarPrivilegiado: valida o comando antes de correr e devolve uma promessa', async () => {
+    const corridos = [];
+    const p = A.criarPrivilegiado(async (cmd, args) => { corridos.push([cmd, ...args]); return ''; });
+    await p('pmset', ['schedule', 'wakeorpoweron', DATA]);
+    assert.equal(corridos.length, 1);
+    assert.equal(corridos[0][0], 'osascript');
+    await assert.rejects(() => p('rm', ['-rf', '/']), /não permitido/);
+    await assert.rejects(() => p('pmset', ['schedule', 'wakeorpoweron', 'x"; rm -rf ~ #']), /não permitido/);
+    assert.equal(corridos.length, 1, 'o que foi recusado nunca chega a correr');
+});
+
+test('o administrador real corre fora do ciclo de eventos: um temporizador continua a disparar durante o diálogo', async () => {
+    const dir = pasta();
+    const bin = join(dir, 'bin'); mkdirSync(bin);
+    writeFileSync(join(bin, 'osascript'), '#!/bin/sh\nsleep 0.7\n');
+    chmodSync(join(bin, 'osascript'), 0o755);
+    const antes = process.env.PATH;
+    process.env.PATH = `${bin}:${antes}`;
+    try {
+        let batidas = 0;
+        const t = setInterval(() => { batidas++; }, 50);
+        const inicio = Date.now();
+        await A.pedidoDoSistema({ casa: dir }).privilegiado('pmset', ['schedule', 'wakeorpoweron', DATA]);
+        clearInterval(t);
+        assert.ok(Date.now() - inicio >= 600, 'o falso osascript demorou mesmo');
+        assert.ok(batidas >= 8, `o ciclo de eventos esteve livre (${batidas} batidas em 0,7 s)`);
+    } finally { process.env.PATH = antes; rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('o administrador real: um osascript que falha (o dono cancelou a janela) rejeita com o motivo', async () => {
+    const dir = pasta();
+    const bin = join(dir, 'bin'); mkdirSync(bin);
+    writeFileSync(join(bin, 'osascript'), '#!/bin/sh\necho "User canceled. (-128)" >&2\nexit 1\n');
+    chmodSync(join(bin, 'osascript'), 0o755);
+    const antes = process.env.PATH;
+    process.env.PATH = `${bin}:${antes}`;
+    try {
+        await assert.rejects(() => A.pedidoDoSistema({ casa: dir }).privilegiado('pmset', ['schedule', 'wakeorpoweron', DATA]), /canceled/);
+    } finally { process.env.PATH = antes; rmSync(dir, { recursive: true, force: true }); }
 });

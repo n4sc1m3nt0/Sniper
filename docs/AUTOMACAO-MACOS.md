@@ -65,7 +65,6 @@ O `grep` deve dar 0. Se o caminho do projeto tiver `#` ou `&`, edita o ficheiro 
 ```bash
 plutil -lint ~/Library/LaunchAgents/pt.sniper.agendar.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pt.sniper.agendar.plist
-launchctl kickstart -k gui/$(id -u)/pt.sniper.agendar
 ```
 
 Para parar e descarregar o agente, e para o remover:
@@ -75,4 +74,4 @@ launchctl bootout gui/$(id -u)/pt.sniper.agendar
 rm ~/Library/LaunchAgents/pt.sniper.agendar.plist
 ```
 
-`RunAtLoad` inicia o agendador quando a sessão do utilizador carrega; o próprio `agendar.js` espera pelo horário do `config.json`. Um LaunchAgent não faz login automático no utilizador e não substitui o despertar agendado do Mac. Testa a instalação com antecedência e consulta o `agendador.log` (na pasta do projeto) e os logs do LaunchAgent, `~/Library/Logs/sniper/launchd.stdout.log` e `~/Library/Logs/sniper/launchd.stderr.log`.
+`RunAtLoad` inicia o agendador logo no `bootstrap` (por isso não há `kickstart -k` a seguir: reiniciava-o uma segunda vez) e quando a sessão do utilizador carrega; o próprio `agendar.js` espera pelo horário do `config.json`. Um LaunchAgent não faz login automático no utilizador e não substitui o despertar agendado do Mac. Testa a instalação com antecedência e consulta o `agendador.log` (na pasta do projeto) e os logs do LaunchAgent, `~/Library/Logs/sniper/launchd.stdout.log` e `~/Library/Logs/sniper/launchd.stderr.log`.

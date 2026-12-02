@@ -207,3 +207,56 @@ test('contrato: o documento da automação diz que o ecrã faz o que ele manda c
     assert.match(doc, /npm run cli/);
     assert.match(doc, /tecla `a`/);
 });
+
+// ---------- R156: o ecrã não fica parado enquanto a janela de administrador está aberta ----------
+
+test('enquanto a ação demora, o ecrã continua vivo: mostra o tempo a passar e acaba quando a promessa cumpre', async () => {
+    let cumprir;
+    const acao = () => new Promise(resolve => { cumprir = () => resolve({ ok: true, despertar: '02/15/27 09:30:00', aviso: null }); });
+    const { a, escrever, quadro } = ecra({ acao });
+    try {
+        await escrever('sim'); await escrever('\r'); await espera(150);
+        assert.match(quadro(), /A trabalhar/);
+        assert.match(quadro(), /há 0 s/);
+        await espera(2200);
+        assert.doesNotMatch(quadro(), /há 0 s/, 'o contador avançou sem nenhuma tecla');
+        assert.match(quadro(), /há [12] s/);
+        assert.match(quadro(), /2 minutos/, 'diz quanto a janela pode demorar');
+        cumprir(); await espera(150);
+        assert.match(quadro(), /Pronto/);
+    } finally { a.unmount(); }
+});
+
+test('uma ação que rejeita (promessa) mostra a falha em vez de ficar a trabalhar', async () => {
+    const { a, escrever, quadro } = ecra({ acao: () => Promise.reject(new Error('rebentou depois')) });
+    try {
+        await escrever('sim'); await escrever('\r'); await espera(250);
+        assert.match(quadro(), /Não consegui/);
+        assert.doesNotMatch(quadro(), /A trabalhar/);
+    } finally { a.unmount(); }
+});
+
+test('desmontar o ecrã a meio de uma ação não lança quando a promessa cumpre depois', async () => {
+    let cumprir;
+    const { a, escrever } = ecra({ acao: () => new Promise(resolve => { cumprir = () => resolve({ ok: true }); }) });
+    await escrever('sim'); await escrever('\r'); await espera(150);
+    a.unmount();
+    assert.doesNotThrow(() => cumprir());
+    await espera(100);
+});
+
+test('ligação: o Esc não fecha o ecrã enquanto a ação corre (a janela do macOS ainda está aberta)', async () => {
+    let cumprir;
+    const { a, escrever, quadro } = app({ lerAutomacao: () => dadosDe(), executarAutomacao: () => new Promise(resolve => { cumprir = () => resolve({ ok: true, despertar: null, aviso: null }); }) });
+    try {
+        await escrever('a');
+        await escrever('sim'); await escrever('\r'); await espera(150);
+        assert.match(quadro(), /A trabalhar/);
+        await escrever(ESC); await espera(100);
+        assert.match(quadro(), /A trabalhar/, 'o Esc foi ignorado a meio');
+        cumprir(); await espera(150);
+        assert.match(quadro(), /Pronto/);
+        await escrever(ESC); await espera(100);
+        assert.doesNotMatch(quadro(), /Pronto/, 'depois do fim o Esc volta ao estado');
+    } finally { a.unmount(); }
+});

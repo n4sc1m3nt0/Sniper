@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T10:01:06.003Z",
- "seal": "e5553c19cdfa899c56bde6d9269aa4a5772bc2168a9809f275148b23c982a3f5",
+ "created": "2026-12-02T10:29:29.090Z",
+ "seal": "bb80fc6a0455eaa2e895715b6050e8f3b0af7d075b8673234bbaa0d2e7dabc8d",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 38489,
-   "sha256": "2b942d99c4707106076d95c26b26e38323e50d4660d4af7d6fc96918059d6baa"
+   "size": 40997,
+   "sha256": "aae6e06998387351525f1699a9d0e4f339c48590fcbc4d60a5e28e0b054ae3b0"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 16660,
-   "sha256": "702e9f36c181668dd22c1432fc22a875262fa9393e77bf5452697af438c5596c"
+   "size": 16724,
+   "sha256": "79a16790a262ff5a53a2b9119c7284f86ddddb6c52ac33e1893e63b6002291a4"
   },
   {
    "path": "README.md",
@@ -49,9 +49,9 @@
    "sha256": "8a91dbe8025b0801c0df7e73067c3c560ab56ca2fed5b28ab4554c7fc80a37cc"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-155.md",
-   "size": 127563,
-   "sha256": "f9002d1a09716609dc8e389b4a5fb26d2667435925ead8aa0e1515301a0eb781"
+   "path": "SNIPER_PROJECT_STATUS-156.md",
+   "size": 129060,
+   "sha256": "a8c466711d40047e61b35c002ecc776a48efdcd1f4d6201bfb001d36593967b9"
   },
   {
    "path": "chicla.policy.json",
@@ -75,13 +75,13 @@
   },
   {
    "path": "cli/src/app-estado.js",
-   "size": 8207,
-   "sha256": "54c2a1db43b2cfd7ee8674396138e9ffd9de94c7ebe9e5baa41c5c52f1484419"
+   "size": 8933,
+   "sha256": "aea1a3029ea98997ff5187750f23c1d4aa4bc6b27dff7250379004175abf4696"
   },
   {
    "path": "cli/src/automacao.js",
-   "size": 12008,
-   "sha256": "24648f63429b6570f8037da877001a91adf87737801a142303bc1d7377efe741"
+   "size": 12682,
+   "sha256": "d5c9328ee3ca46ba1e1ca706d7bc93ca292fdc0133defda40e42ea6d8767a006"
   },
   {
    "path": "cli/src/campo-escondido.js",
@@ -120,8 +120,8 @@
   },
   {
    "path": "cli/src/ecra-automacao.js",
-   "size": 7605,
-   "sha256": "2cd8d53fa83d436ba72166978984781611e5fecd1475466e27c637a6e06b217d"
+   "size": 8678,
+   "sha256": "7278edcb5d97157d8d23c7e40990cc136851ada763b378c0f7836e9e2c3a7b50"
   },
   {
    "path": "cli/src/ecra-boas-vindas.js",
@@ -245,8 +245,8 @@
   },
   {
    "path": "cli/test/automacao.test.js",
-   "size": 14038,
-   "sha256": "69f8fb0959412b3cbd40a2c2d6f77799bacf717f3bee04df9fa74360aa48b834"
+   "size": 17318,
+   "sha256": "3c532d63fc6fa0a1f50bc2e2194e5e14bd1fc33efd7de319544a7529884bc2e5"
   },
   {
    "path": "cli/test/aviso-barra.test.js",
@@ -300,8 +300,8 @@
   },
   {
    "path": "cli/test/ecra-automacao.test.js",
-   "size": 10239,
-   "sha256": "757495b3427a652310d3f82e4090dc6fcd174058477bdf11a47e59acae2d36f4"
+   "size": 12901,
+   "sha256": "3979325720f5fa57141ea34a24d1dc81586eeb273bd746687a8667791ebccfc8"
   },
   {
    "path": "cli/test/ecra-estado.test.js",
@@ -415,8 +415,8 @@
   },
   {
    "path": "cli/test/onboarding-guiado.test.js",
-   "size": 4181,
-   "sha256": "4386fbf88f08b1d8564d22e89783715aa5aeb6a115566227c0015528bd3e664c"
+   "size": 7048,
+   "sha256": "c63bf57de25c4c0bb6a217efaad8d95c867dfb02ccfe2bced494cb19023c8cbf"
   },
   {
    "path": "cli/test/painel-linha.test.js",
@@ -475,8 +475,8 @@
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
-   "size": 5960,
-   "sha256": "ce7c0276802486584c61cc505599dd350a330af0ef9dca5d414fe04762d33a35"
+   "size": 6002,
+   "sha256": "637c7b3a802b3509d02cf77f78fb4490909b5a55bf6e1c0fbab7158f380f3d79"
   },
   {
    "path": "docs/DESIGN-CLI.md",
@@ -812,6 +812,11 @@
    "path": "docs/archive/status/status-archive-done-142-142.md",
    "size": 434,
    "sha256": "ad2d3b215044378d9725972b8118bab3cc67c3d291ffbf8f26209b9b525b2c95"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-143-143.md",
+   "size": 481,
+   "sha256": "a4f91eb0dc96a0e7e4ee1183c233ede0a2565a2b55e4864cd9ff5f05fe9c605c"
   },
   {
    "path": "docs/archive/status/status-archive-done-15-15.md",
@@ -1776,7 +1781,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "c7dea16bda3ccf5dbc10992e104edf30ae4cb1f1ebfe11925afed9b21c8d06ea"
+   "sha256": "556c8fbdf39720f0ddd84ae1a454b594c2bd9e8a6325ab3ebc74a75bb76e87c7"
   }
  ]
 }

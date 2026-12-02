@@ -88,3 +88,57 @@ test('D130: sem ensaio disponível, o fim das turmas acaba o onboarding', async 
         assert.match(quadro(f), /Por UC/);
     } finally { f.unmount(); }
 });
+
+// ---------- R156: a automação entra na sequência guiada, depois do ensaio ----------
+
+const DADOS_AUTOMACAO = (ok = true) => ({ plano: { ok, passos: ok ? [{ id: 'logs', texto: 'Criar a pasta dos registos do launchd' }] : [], motivo: ok ? undefined : 'A automação só existe no macOS.' }, estado: ok ? { agenteInstalado: false, agenteCarregado: false, despertarAgendado: false } : null, alvo: null });
+const comAutomacao = (extra = {}) => base({ lerAutomacao: () => DADOS_AUTOMACAO(true), executarAutomacao: () => ({ ok: true, despertar: null, aviso: null }), ...extra });
+
+test('R156: no macOS, Esc no ensaio abre a automação e Esc nela acaba o onboarding', async () => {
+    const f = render(h(AppEstado, comAutomacao()));
+    try {
+        for (const t of ['\r', '\r']) await tecla(f, t);
+        await tecla(f, ESC); assert.match(quadro(f), /Ensaio/);
+        await tecla(f, ESC); assert.match(quadro(f), /Escreve sim/, 'depois do ensaio vem a automação');
+        assert.doesNotMatch(quadro(f), /Por UC/);
+        await tecla(f, ESC); assert.match(quadro(f), /Por UC/, 'Esc na automação acaba a sequência');
+        await tecla(f, 'e'); await tecla(f, ESC);
+        assert.match(quadro(f), /Por UC/, 'depois do onboarding, o ensaio não volta a abrir a automação');
+    } finally { f.unmount(); }
+});
+
+test('R156: fora do macOS (plano não ok) a sequência salta a automação e vai ao estado', async () => {
+    const f = render(h(AppEstado, comAutomacao({ lerAutomacao: () => DADOS_AUTOMACAO(false) })));
+    try {
+        for (const t of ['\r', '\r', ESC, ESC]) await tecla(f, t);
+        assert.match(quadro(f), /Por UC/);
+        assert.doesNotMatch(quadro(f), /só existe no macOS/);
+    } finally { f.unmount(); }
+});
+
+test('R156: se ler a automação lança, a sequência segue para o estado sem rebentar', async () => {
+    const f = render(h(AppEstado, comAutomacao({ lerAutomacao: () => { throw new Error('x'); } })));
+    try {
+        for (const t of ['\r', '\r', ESC, ESC]) await tecla(f, t);
+        assert.match(quadro(f), /Por UC/);
+    } finally { f.unmount(); }
+});
+
+test('R156: «s» nas boas-vindas salta também a automação', async () => {
+    const f = render(h(AppEstado, comAutomacao()));
+    try {
+        await tecla(f, 's');
+        assert.match(quadro(f), /Por UC/);
+        await tecla(f, 'e'); await tecla(f, ESC);
+        assert.match(quadro(f), /Por UC/);
+        assert.doesNotMatch(quadro(f), /Escreve sim/);
+    } finally { f.unmount(); }
+});
+
+test('R156: sem o ecrã do ensaio ligado, o fim das turmas não salta a automação nem o ensaio… e sem automação ligada o D130 fica como estava', async () => {
+    const f = render(h(AppEstado, base()));
+    try {
+        for (const t of ['\r', '\r', ESC, ESC]) await tecla(f, t);
+        assert.match(quadro(f), /Por UC/);
+    } finally { f.unmount(); }
+});

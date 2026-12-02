@@ -3,7 +3,7 @@
 // administrador: pede-se pelo diálogo do macOS (`osascript`), por isso a palavra-passe nunca passa por esta CLI.
 // Só macOS (a guarda do computador só está provada lá). Tudo o que toca no sistema entra por parâmetro (`executar`,
 // `privilegiado`, pastas), para se testar sem mexer em nada. Do `config.json` só saem o dia e a hora (D173).
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, renameSync, chmodSync, unlinkSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -94,7 +94,19 @@ export function comandoAdministrador(comando, args) {
 }
 
 const executarReal = (comando, args) => execFileSync(comando, args, { encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] });
-const privilegiadoReal = (comando, args) => { const c = comandoAdministrador(comando, args); return execFileSync(c.comando, c.args, { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] }); };
+/** O diálogo do administrador pode demorar até 2 minutos: corre sem bloquear o processo, para o ecrã continuar a desenhar-se (R156). */
+const executarSemBloquear = (comando, args) => new Promise((resolve, reject) => {
+    execFile(comando, args, { encoding: 'utf8', timeout: 120_000 }, (erro, saida, erroPadrao) => {
+        if (!erro) return resolve(saida);
+        const motivo = String(erroPadrao ?? '').trim();
+        reject(new Error(motivo || erro.message));
+    });
+});
+/** @param {(comando: string, args: string[]) => Promise<string>} correr */
+export function criarPrivilegiado(correr = executarSemBloquear) {
+    return async (comando, args) => { const c = comandoAdministrador(comando, args); return correr(c.comando, c.args); };
+}
+const privilegiadoReal = criarPrivilegiado();
 
 // ---------- plano e estado ----------
 
@@ -146,7 +158,7 @@ export function pedidoDoSistema(extra = {}) {
 const falha = (passo, err, extra = {}) => ({ ok: false, passo, motivo: String(/** @type {Error} */ (err)?.message ?? err).slice(0, 300), ...extra });
 
 /** @param {ReturnType<typeof pedidoDoSistema>} p */
-export function instalar(p) {
+export async function instalar(p) {
     const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, agora: p.agora });
     if (!plano.ok) return { ok: false, passo: 'plataforma', motivo: plano.motivo };
     const destino = join(p.pastaAgentes, FICHEIRO_DO_AGENTE);
@@ -162,17 +174,17 @@ export function instalar(p) {
     try { p.executar('plutil', ['-lint', destino]); } catch (err) { try { unlinkSync(destino); } catch { /* já não está */ } return falha('validar', err); }
     try { p.executar('launchctl', ['bootout', `gui/${p.uid}/${ETIQUETA}`]); } catch { /* não estava carregado: é o normal */ }
     try {
+        // O plist tem RunAtLoad: o bootstrap já arranca o agendador. Um `kickstart -k` a seguir matava-o e arrancava-o outra vez (R156).
         p.executar('launchctl', ['bootstrap', `gui/${p.uid}`, destino]);
-        p.executar('launchctl', ['kickstart', '-k', `gui/${p.uid}/${ETIQUETA}`]);
     } catch (err) { return falha('carregar', err); }
     if (plano.despertar) {
-        try { p.privilegiado('pmset', ['schedule', 'wakeorpoweron', plano.despertar]); } catch (err) { return falha('despertar', err, { agenteInstalado: true }); }
+        try { await p.privilegiado('pmset', ['schedule', 'wakeorpoweron', plano.despertar]); } catch (err) { return falha('despertar', err, { agenteInstalado: true }); }
     }
     return { ok: true, despertar: plano.despertar ?? null, aviso: plano.aviso ?? null };
 }
 
 /** @param {ReturnType<typeof pedidoDoSistema>} p */
-export function remover(p) {
+export async function remover(p) {
     if (p.plataforma !== 'darwin') return { ok: false, passo: 'plataforma', motivo: 'A automação só existe no macOS.' };
     try { p.executar('launchctl', ['bootout', `gui/${p.uid}/${ETIQUETA}`]); } catch { /* já não estava carregado */ }
     try { unlinkSync(join(p.pastaAgentes, FICHEIRO_DO_AGENTE)); } catch { /* já não estava */ }
@@ -181,7 +193,7 @@ export function remover(p) {
         let agendado = false;
         try { agendado = String(p.executar('pmset', ['-g', 'sched'])).includes(`wakeorpoweron at ${data}`); } catch { /* sem leitura, não se pede administrador à toa */ }
         if (agendado) {
-            try { p.privilegiado('pmset', ['schedule', 'cancel', 'wakeorpoweron', data]); } catch (err) { return falha('despertar', err); }
+            try { await p.privilegiado('pmset', ['schedule', 'cancel', 'wakeorpoweron', data]); } catch (err) { return falha('despertar', err); }
         }
     }
     return { ok: true };

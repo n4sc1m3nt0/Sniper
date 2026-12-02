@@ -1,6 +1,8 @@
 // Ecrã de automação (C3.8, ecrã 4 de docs/DESIGN-CLI.md; tecla «a»): diz o que vai mudar no computador (o agente do
 // launchd e o despertar do Mac), pede um «sim» escrito e faz tudo sozinho; para tirar, «remover». Não corre comandos:
-// recebe `ler` (plano e estado) e `acao` (instalar ou remover) de fora, por isso nada aqui toca no sistema (R155).
+// recebe `ler` (plano e estado) e `acao` (instalar ou remover; pode ser assíncrona) de fora, por isso nada aqui toca no sistema (R155).
+// A janela de administrador pode demorar até 2 minutos: a ação não bloqueia o processo, o ecrã mostra o tempo a passar e
+// avisa quem o contém (`aoOcupar`) para o Esc não o fechar a meio (R156).
 // A palavra-passe de administrador pede-a o macOS, num diálogo seu: esta CLI nunca a vê.
 import { createElement as h, useEffect, useRef, useState } from 'react';
 import { Text, useInput } from 'ink';
@@ -55,23 +57,33 @@ function Fim({ resultado, qual, plano }) {
         motivo ? h(Text, { color: TEMA.atenuado, wrap: 'wrap' }, motivo) : null);
 }
 
-/** @param {{ colunas: number, linhas: number, modo: string, versao: string, ler: () => any, acao: (qual: 'instalar' | 'remover') => any }} props */
-export function EcraAutomacao({ colunas, linhas, modo, versao, ler, acao }) {
+/** @param {{ colunas: number, linhas: number, modo: string, versao: string, ler: () => any, acao: (qual: 'instalar' | 'remover') => any, aoOcupar?: (ocupado: boolean) => void }} props */
+export function EcraAutomacao({ colunas, linhas, modo, versao, ler, acao, aoOcupar }) {
     const [dados] = useState(() => { try { return ler(); } catch { return null; } });
     const [fase, definirFase] = useState('plano'); // plano → a-correr → fim
     const [texto, definirTexto] = useState('');
     const [resultado, definirResultado] = useState(null);
     const qual = useRef('instalar');
     const temporizador = useRef(null);
-    useEffect(() => () => clearTimeout(temporizador.current), []);
+    const vivo = useRef(true);
+    const [segundos, definirSegundos] = useState(0);
+    useEffect(() => { vivo.current = true; return () => { vivo.current = false; clearTimeout(temporizador.current); }; }, []);
+    useEffect(() => { // o contador só anda enquanto a ação corre; o Esc fica com quem contém o ecrã
+        if (fase !== 'a-correr') return undefined;
+        aoOcupar?.(true);
+        definirSegundos(0);
+        const relogio = setInterval(() => definirSegundos(s => s + 1), 1000);
+        return () => { clearInterval(relogio); aoOcupar?.(false); };
+    }, [fase]);
     const podeRemover = Boolean(dados?.estado && (dados.estado.agenteInstalado || dados.estado.despertarAgendado));
     const correr = pedido => {
         qual.current = pedido;
         definirFase('a-correr');
         // Os comandos do sistema são síncronos: deixa-se o ecrã «a trabalhar» desenhar-se antes de os correr.
-        temporizador.current = setTimeout(() => {
+        temporizador.current = setTimeout(async () => {
             let r;
-            try { r = acao(pedido); } catch (err) { r = { ok: false, passo: 'acao', motivo: /** @type {Error} */ (err).message }; }
+            try { r = await acao(pedido); } catch (err) { r = { ok: false, passo: 'acao', motivo: /** @type {Error} */ (err)?.message ?? String(err) }; }
+            if (!vivo.current) return; // o ecrã já foi fechado: nada a desenhar
             definirResultado(r); definirFase('fim');
         }, 80);
     };
@@ -90,7 +102,8 @@ export function EcraAutomacao({ colunas, linhas, modo, versao, ler, acao }) {
     if (!dados.plano.ok) return h(Ecra, { ...base, contexto: 'Automação', teclas: 'Esc volta' }, h(Painel, { titulo: 'Automação', ativo: true }, h(Text, { color: TEMA.aviso, wrap: 'wrap' }, dados.plano.motivo)));
     if (fase === 'a-correr') return h(Ecra, { ...base, contexto: 'Automação · a trabalhar', teclas: 'a aguardar' },
         h(Painel, { titulo: qual.current === 'remover' ? 'A remover' : 'A instalar', ativo: true },
-            h(Text, { color: TEMA.texto, wrap: 'wrap' }, 'A trabalhar… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.')));
+            h(Text, { color: TEMA.texto, wrap: 'wrap' }, 'A trabalhar… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.'),
+            h(Text, { color: TEMA.atenuado, wrap: 'wrap' }, `À espera há ${segundos} s (a janela do macOS espera até 2 minutos; o Esc fica desligado até acabar).`)));
     if (fase === 'fim') return h(Ecra, { ...base, contexto: 'Automação · fim', teclas: 'Esc volta' }, h(Fim, { resultado, qual: qual.current, plano: dados.plano }));
     return h(Ecra, { ...base, contexto: 'Automação', teclas: podeRemover ? 'sim instala · remover tira · Esc volta' : 'Enter instala (só com sim) · Esc volta' },
         h(Mudancas, { dados, modo }),
