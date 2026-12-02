@@ -1,5 +1,5 @@
 // Ecrã de turmas («t») na linguagem tática, R166 (T4a, a vista) e R167 (T4b, o estado e o teclado; D178, D179). A vista recebe a proposta já lida
-// e o estado da escolha e não lê nem grava nada (regra 2); o `FluxoTurmasTatico` guarda o estado e trata das teclas. A gravação (`g`) é a T4c.
+// e o estado da escolha e não lê nem grava nada (regra 2); o `FluxoTurmasTatico` guarda o estado e trata das teclas. A gravação (`g`, R168, T4c) só escreve em `config.proposto.json`, uma vez, fora da janela da hora H.
 // Substitui, quando a T4b chegar, o `ecra-turmas.js` do estilo antigo (a leitura da proposta continua a vir de lá).
 import { createElement as h, useReducer, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
@@ -7,6 +7,29 @@ import { TATICO as T } from './tema-tatico.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé
+const MENSAGENS = {
+    'sem-permissao': 'o sistema não deixou escrever nesta pasta (permissões).',
+    'sem-espaco': 'não há espaço no disco.',
+    'proposta-mudou': 'a proposta mudou desde que abriste este ecrã. Volta com Esc e abre outra vez com t.',
+    'proposta-ilegivel': 'a proposta está ilegível. Corre outra vez npm run configurar.',
+    'escolha-invalida': 'a escolha não bate com a oferta da proposta. Volta com Esc e abre outra vez com t.',
+    'nada-a-gravar': 'não escolheste nenhuma turma.'
+};
+const CODIGO_SEGURO = /^[a-z-]{3,30}$/;
+
+/** As linhas que seguem o resultado da gravação: só texto fixo, nunca a mensagem de um erro. */
+function notasDoResultado(resultado) {
+    if (resultado?.gravadas !== undefined) {
+        return [
+            [T.sucesso, `Gravado em config.proposto.json (${resultado.gravadas} grupo(s)).`],
+            ...(resultado.porEscolher ? [[T.secundario, `${resultado.porEscolher} por escolher continuam como estavam.`]] : []),
+            [T.secundario, 'O config.json não foi tocado: copia a ordem para lá à mão.']
+        ];
+    }
+    if (resultado?.erro) return [[T.vermelho, `Não consegui gravar: ${MENSAGENS[resultado.erro] ?? 'houve um erro ao escrever o ficheiro.'}`]];
+    return [];
+}
+
 const nomeDoGrupo = g => (g.tipo ? `${g.uc} · ${g.tipo}` : g.uc);
 
 /** A fatia de `total` itens que cabe em `max` linhas, centrada no cursor; as linhas «acima» e «abaixo» contam para o espaço. */
@@ -37,13 +60,17 @@ function Escolha({ proposta, indice, cursor, marcadas, interior, espaco }) {
     ];
 }
 
-function Fim({ proposta, escolhas, podeGravar, interior, espaco }) {
+function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
     const { grupos, jaPreenchidas } = proposta;
-    const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, 0, Math.max(1, espaco - 2));
+    const notas = notasDoResultado(resultado);
+    const gravado = resultado?.gravadas !== undefined;
+    const reserva = 2 + notas.length + (resultado?.erro ? 1 : 0); // o título, o estado e as notas (a do erro pode ocupar duas linhas)
+    const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, 0, Math.max(1, espaco - reserva));
     const algumaEscolha = escolhas.some(Boolean);
     return [
         h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'ORDEM ESCOLHIDA', largura: interior })),
-        h(Box, { key: 'estado', paddingX: 1 }, h(Text, { color: T.dados, wrap: 'truncate-end' }, podeGravar ? 'Ainda nada foi gravado. A configuração real não é tocada.' : algumaEscolha ? 'Nada foi gravado.' : 'Não escolheste nenhuma turma: não há nada para gravar.')),
+        ...(gravado ? [] : [h(Box, { key: 'estado', paddingX: 1 }, h(Text, { color: T.dados, wrap: 'truncate-end' }, podeGravar ? 'Ainda nada foi gravado. A configuração real não é tocada.' : algumaEscolha ? 'Nada foi gravado.' : 'Não escolheste nenhuma turma: não há nada para gravar.'))]),
+        ...notas.map(([cor, texto], i) => h(Box, { key: `nota${i}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, texto))),
         ...grupos.slice(inicio, fim).map((g, i) => {
             const ordem = escolhas[inicio + i];
             return h(Box, { key: `g${inicio + i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto },
@@ -57,9 +84,9 @@ function Fim({ proposta, escolhas, podeGravar, interior, espaco }) {
 /**
  * @param {{ modo: string, hora: string, colunas: number, linhas: number,
  *   proposta: { erro: string | null, grupos: { uc: string, tipo: string | null, oferta: string[] }[], jaPreenchidas: number },
- *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean }} props
+ *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean, resultado?: { gravadas?: number, porEscolher?: number, erro?: string } | null }} props
  */
-export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false }) {
+export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -74,7 +101,7 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
         ...(semGrupos ? [
             h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', largura: interior })),
             h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.'))
-        ] : acabou ? Fim({ proposta, escolhas, podeGravar, interior, espaco }) : Escolha({ proposta, indice, cursor, marcadas, interior, espaco })),
+        ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) : Escolha({ proposta, indice, cursor, marcadas, interior, espaco })),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))));
 }
@@ -105,17 +132,28 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
 
 /**
  * O ecrã com teclado: o estado vive numa referência (duas teclas seguidas antes de redesenhar veem o estado já atualizado) e o Esc chama `aoTerminar`.
- * Não grava nada: `podeGravar` fica falso até à T4c.
- * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, colunas: number, linhas: number }} props
+ * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
+ * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, colunas, linhas }) {
+export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, gravar, janela = false, colunas, linhas }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
+    const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const grupos = proposta.erro ? [] : proposta.grupos;
+    const podeGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.indice >= grupos.length
+        && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
+    const gravarAgora = () => {
+        try { resultado.current = gravar(grupos, [...estado.current.escolhas]); } catch (err) {
+            const c = /** @type {any} */ (err)?.codigo;
+            resultado.current = { erro: typeof c === 'string' && CODIGO_SEGURO.test(c) ? c : 'erro-de-escrita' };
+        }
+        redesenhar();
+    };
     useInput((entrada, chave) => {
         if (chave.escape) { aoTerminar(); return; }
+        if (entrada === 'g') { if (podeGravar()) gravarAgora(); return; }
         const novo = reduzirTurmas(estado.current, { tecla: entrada, chave }, grupos);
         if (novo !== estado.current) { estado.current = novo; redesenhar(); }
     });
-    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current });
+    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current });
 }

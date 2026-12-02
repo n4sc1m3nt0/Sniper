@@ -1,0 +1,167 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+import { EventEmitter } from 'node:events';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// R168 (D178, D179, T4c): a gravação (`g`) do ecrã de turmas tático. Só escreve em `config.proposto.json` (regra 2), uma vez,
+// fora da janela da hora H (D160). Os testes usam gravadores de mentira ou uma pasta temporária; nunca a pasta do projeto.
+process.env.FORCE_COLOR = '3';
+const { render } = await import('ink-testing-library');
+const { AppTatico } = await import('../src/ecra-tatico.js');
+const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
+const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { lerProposta } = await import('../src/ecra-turmas.js');
+const { gravarEscolhas } = await import('../src/gravar-escolhas.js');
+const { executar } = await import('../src/entrada.js');
+
+const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
+const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const ENTER = '\r';
+const ESC = '\u001B';
+const grupos = [
+    { indice: 0, uc: 'Análise Matemática', tipo: 'TP', oferta: ['TP1', 'TP2', 'TP3'] },
+    { indice: 1, uc: 'Física', tipo: null, oferta: ['T1', 'T2'] }
+];
+const proposta = { erro: null, grupos, jaPreenchidas: 0 };
+const espera = ESTADOS_TATICOS.find(e => !e.janela);
+const incerta = ESTADOS_TATICOS.find(e => e.janela);
+
+function montar({ gravarTurmas, ler, intervaloMs, lerTurmas = () => proposta } = {}) {
+    const a = render(h(AppTatico, { lerTurmas, gravarTurmas, ler, intervaloMs }));
+    const quadro = () => semCor(a.lastFrame());
+    const rodape = () => quadro().split('\n').at(-1);
+    const premir = async t => { a.stdin.write(t); await esperar(); };
+    return { a, quadro, rodape, premir };
+}
+// escolhe TP1 no primeiro grupo e salta o segundo: vai dar ao fim com uma escolha
+async function ateAoFim(m) { await m.premir('t'); await m.premir(' '); await m.premir(ENTER); await m.premir('s'); }
+
+test('vista: com resultado gravado diz onde gravou e que o config.json não foi tocado, e já não oferece `g`', () => {
+    const v = semCor(render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30, proposta, indice: 2, escolhas: [['TP1'], null], podeGravar: false, resultado: { gravadas: 1, porEscolher: 1 } })).lastFrame());
+    assert.match(v, /Gravado em config\.proposto\.json \(1 grupo\(s\)\)/);
+    assert.match(v, /1 por escolher continuam como estavam/);
+    assert.match(v, /config\.json não foi tocado/);
+    assert.ok(!v.split('\n').at(-1).includes('g grava'));
+});
+
+test('vista: um erro mostra só uma mensagem fixa; um código que não é conhecido dá a mensagem genérica', () => {
+    const ver = erro => semCor(render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30, proposta, indice: 2, escolhas: [['TP1'], null], podeGravar: true, resultado: { erro } })).lastFrame());
+    assert.match(ver('sem-espaco'), /Não consegui gravar: não há espaço no disco/);
+    assert.match(ver('/home/x/segredo'), /Não consegui gravar: houve um erro ao escrever o ficheiro/);
+    assert.doesNotMatch(ver('/home/x/segredo'), /segredo/);
+});
+
+test('app: no fim com uma escolha o rodapé oferece `g`; `g` grava uma vez com os grupos e as escolhas, e mostra o resultado', async () => {
+    const chamadas = [];
+    const m = montar({ gravarTurmas: (g, e) => { chamadas.push([g, e]); return { gravadas: 1, porEscolher: 1 }; } });
+    try {
+        await ateAoFim(m);
+        assert.match(m.rodape(), /g grava/);
+        await m.premir('g');
+        assert.equal(chamadas.length, 1);
+        assert.deepEqual(chamadas[0], [grupos, [['TP1'], null]]);
+        assert.match(m.quadro(), /Gravado em config\.proposto\.json/);
+        assert.ok(!m.rodape().includes('g grava'));
+        await m.premir('g'); await m.premir('g');
+        assert.equal(chamadas.length, 1, 'só grava uma vez');
+    } finally { m.a.unmount(); }
+});
+
+test('app: sem gravador, ou sem nenhuma escolha, ou antes do fim, o `g` não faz nada e não é prometido', async () => {
+    const sem = montar();
+    try { await ateAoFim(sem); assert.ok(!sem.rodape().includes('g grava')); await sem.premir('g'); assert.doesNotMatch(sem.quadro(), /Gravado/); } finally { sem.a.unmount(); }
+    let n = 0;
+    const m = montar({ gravarTurmas: () => { n++; return { gravadas: 0, porEscolher: 2 }; } });
+    try {
+        await m.premir('t'); await m.premir('g');
+        assert.equal(n, 0, 'antes do fim');
+        await m.premir(' '); await m.premir(ENTER); await m.premir('g');
+        assert.equal(n, 0, 'a meio, mesmo com uma escolha já feita');
+        assert.doesNotMatch(m.quadro(), /Gravado/);
+        await m.premir(ESC); await m.premir('t');
+        await m.premir('s'); await m.premir('s');
+        assert.match(m.quadro(), /ORDEM ESCOLHIDA/);
+        assert.ok(!m.rodape().includes('g grava'), 'tudo saltado: nada para gravar');
+        await m.premir('g');
+        assert.equal(n, 0);
+    } finally { m.a.unmount(); }
+});
+
+test('app: perto da hora H (janela) o `g` não grava e não é prometido, mesmo com as turmas já abertas (D160)', async () => {
+    let janela = false;
+    let n = 0;
+    const m = montar({ gravarTurmas: () => { n++; return { gravadas: 1, porEscolher: 1 }; }, ler: () => (janela ? incerta : espera), intervaloMs: 20 });
+    try {
+        await esperar();
+        await ateAoFim(m);
+        assert.match(m.rodape(), /g grava/);
+        janela = true;
+        await esperar(150);
+        assert.ok(!m.rodape().includes('g grava'), 'a janela abriu: o rodapé deixa de a prometer');
+        await m.premir('g');
+        assert.equal(n, 0);
+        janela = false;
+        await esperar(150);
+        await m.premir('g');
+        assert.equal(n, 1, 'fora da janela volta a poder');
+    } finally { m.a.unmount(); }
+});
+
+test('app: um erro ao gravar mostra a mensagem fixa (nunca a do erro) e deixa tentar outra vez', async () => {
+    const respostas = [() => { throw Object.assign(new Error('SEGREDO /home/x/config.proposto.json'), { codigo: 'sem-permissao' }); }, () => { throw new Error('SEGREDO outro'); }, () => ({ gravadas: 1, porEscolher: 1 })];
+    const m = montar({ gravarTurmas: () => respostas.shift()() });
+    try {
+        await ateAoFim(m);
+        await m.premir('g');
+        assert.match(m.quadro(), /Não consegui gravar: o sistema não deixou escrever nesta pasta/);
+        assert.match(m.rodape(), /g grava/, 'depois de um erro pode tentar outra vez');
+        await m.premir('g');
+        assert.match(m.quadro(), /houve um erro ao escrever o ficheiro/);
+        await m.premir('g');
+        assert.match(m.quadro(), /Gravado em config\.proposto\.json/);
+        assert.ok(m.a.frames.every(f => !semCor(f).includes('SEGREDO')));
+    } finally { m.a.unmount(); }
+});
+
+test('app: com o gravador verdadeiro numa pasta temporária troca o marcador pela ordem escolhida e não cria o config.json', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'sniper-t4c-'));
+    const caminho = join(pasta, 'config.proposto.json');
+    writeFileSync(caminho, JSON.stringify({ unidadesCurriculares: [{ nome: 'Análise Matemática', perfis: { TP: ['PREENCHER (oferta: TP1, TP2, TP3)'] } }, { nome: 'Física', opcoes: ['PREENCHER (oferta: T1, T2)'] }] }, null, 2));
+    const m = montar({ lerTurmas: () => lerProposta(caminho), gravarTurmas: (g, e) => gravarEscolhas({ caminho, grupos: g, escolhas: e }) });
+    try {
+        await m.premir('t');
+        await m.premir('\u001B[B'); await m.premir(' '); await m.premir(ENTER); // TP2
+        await m.premir('s');
+        await m.premir('g');
+        assert.match(m.quadro(), /Gravado em config\.proposto\.json \(1 grupo\(s\)\)/);
+        const novo = JSON.parse(readFileSync(caminho, 'utf8'));
+        assert.deepEqual(novo.unidadesCurriculares[0].perfis.TP, ['TP2']);
+        assert.deepEqual(novo.unidadesCurriculares[1].opcoes, ['PREENCHER (oferta: T1, T2)'], 'o grupo saltado fica como estava');
+        assert.equal(existsSync(join(pasta, 'config.json')), false);
+        await m.premir(ESC);
+    } finally { m.a.unmount(); }
+});
+
+function tty() {
+    return Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
+}
+async function correrEntrada(argv, gravarTurmas) {
+    const props = [];
+    await executar({
+        argv, env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' }, stdin: tty(), stdout: tty(), stderr: tty(), sinais: new EventEmitter(),
+        lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
+        lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => proposta, gravarTurmas, lerAutomacao: () => ({ plano: { ok: false } }),
+        renderizar: () => ({ waitUntilExit: async () => {}, unmount() {} }),
+        criarElemento: () => null, criarElementoTatico: p => { props.push(p); return null; }
+    });
+    return props[0];
+}
+
+test('entrada --tatico: passa ao ecrã o gravador das turmas; o `--demo` nunca o passa', async () => {
+    const gravarTurmas = () => ({ gravadas: 0, porEscolher: 0 });
+    assert.equal((await correrEntrada(['--tatico', '--cores', '24'], gravarTurmas)).gravarTurmas, gravarTurmas);
+    assert.equal((await correrEntrada(['--tatico', '--demo', '--cores', '24'], gravarTurmas)).gravarTurmas, undefined);
+});
