@@ -45,11 +45,9 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const [automacaoOcupada, definirAutomacaoOcupada] = useState(false); // a automação a meio de uma ação (janela do macOS aberta): o Esc não a fecha (R156)
     const [guiado, definirGuiado] = useState(Boolean(boasVindas && arranque)); // no primeiro arranque, as turmas e o ensaio abrem em sequência depois das credenciais (D130); só acaba com Esc ou «s»
     const abrirEnsaio = () => { if (lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) }); };
-    const abrirAutomacaoGuiada = () => { // só no macOS, que é onde a automação existe: noutro sistema a sequência acaba no ensaio (R156)
-        let pode = false;
-        try { pode = Boolean(lerAutomacao && executarAutomacao && lerAutomacao()?.plano?.ok); } catch { /* sem leitura, não se abre */ }
-        if (pode) definirAutomacao(true); else definirGuiado(false);
-    };
+    // A automação só existe no macOS (plano ok): decide-se uma vez, e é isto que põe o passo na barra (R157) e o abre na sequência (R156).
+    const [automacaoNoOnboarding] = useState(() => { try { return Boolean(lerAutomacao && executarAutomacao && lerAutomacao()?.plano?.ok); } catch { return false; } });
+    const abrirAutomacaoGuiada = () => { if (automacaoNoOnboarding) definirAutomacao(true); else definirGuiado(false); }; // noutro sistema a sequência acaba no ensaio
     const depoisDeArranque = () => { // o passo seguinte do onboarding: turmas (se faltam grupos), senão ensaio
         if (lerTurmas && (boasVindas?.turmasPorEscolher ?? 0) > 0) definirTurmas(lerTurmas()); else abrirEnsaio();
     };
@@ -96,7 +94,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         else if (tecla === 'a' && lerAutomacao && executarAutomacao) definirAutomacao(true);
         else if (tecla === 'e' && lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) });
     });
-    if (naBoasVindas) return h(EcraBoasVindas, { ...tamanho, modo, versao, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher });
+    if (naBoasVindas) return h(EcraBoasVindas, { ...tamanho, modo, versao, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao: automacaoNoOnboarding });
     if (noArranque) {
         const aoTerminar = escreveu => { if (escreveu && relerCredenciais) definirCredenciais(relerCredenciais()); definirFluxo(false); };
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },

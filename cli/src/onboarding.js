@@ -1,20 +1,24 @@
-// Onboarding da CLI (R126, D121, D122): os quatro passos «Conta · Turmas · Ensaio · Pronto» e a
+// Onboarding da CLI (R126, D121, D122): os passos «Conta · Turmas · Ensaio · [Automação] · Pronto» e a
 // regra de quando aparecem. Funções puras: só recebem booleanos e contagens, nunca valores do
 // `.env`, e não acrescentam nenhuma ação nova no site real.
 import { credenciaisCompletas } from './credenciais.js';
 
 const NOMES = ['Conta', 'Turmas', 'Ensaio', 'Pronto'];
+/** R157: com a automação disponível (só no macOS) entra antes de «Pronto»; fora dela a barra tem os quatro passos de sempre. */
+const NOMES_COM_AUTOMACAO = ['Conta', 'Turmas', 'Ensaio', 'Automação', 'Pronto'];
 
 /**
  * «Conta» fica feita com as credenciais completas e «Turmas» sem grupos por escolher na proposta.
  * A CLI não guarda se o ensaio já correu, por isso «Ensaio» e «Pronto» nunca contam como feitos
- * aqui: o ensaio é um gesto do dono, não um estado que a CLI possa afirmar (regra «uncertain is not failed»).
- * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number }} pedido
+ * aqui: o ensaio é um gesto do dono, não um estado que a CLI possa afirmar (regra «uncertain is not failed»);
+ * a «Automação» também não: o onboarding não lê o computador.
+ * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean }} pedido
  */
-export function passosDoOnboarding({ credenciais, turmasPorEscolher }) {
+export function passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao = false }) {
     const conta = credenciaisCompletas(credenciais);
-    const feitos = [conta, conta && turmasPorEscolher === 0, false, false];
-    const passos = NOMES.map((nome, i) => ({ nome, feito: feitos[i] }));
+    const nomes = comAutomacao ? NOMES_COM_AUTOMACAO : NOMES;
+    const feitos = [conta, conta && turmasPorEscolher === 0];
+    const passos = nomes.map((nome, i) => ({ nome, feito: feitos[i] ?? false }));
     const primeiro = passos.findIndex(p => !p.feito);
     return { passos, atual: primeiro === -1 ? passos.length : primeiro + 1 };
 }

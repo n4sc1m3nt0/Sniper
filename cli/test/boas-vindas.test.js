@@ -99,7 +99,7 @@ class Entrada extends EventEmitter {
 }
 const corre = async (argv, credenciais, grupos) => {
     const stdout = new Saida(), stdin = new Entrada();
-    const execucao = executar({ argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerDados: () => dados, lerCredenciais: () => credenciais, lerTurmas: () => ({ grupos: new Array(grupos).fill({}) }), renderizar: inkReal.render, agora: () => new Date('2026-11-29T10:05:00.000Z'), versao: '2.0.126', intervaloMs: 1000 });
+    const execucao = executar({ argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerAutomacao: () => ({ plano: { ok: false, passos: [] }, estado: null, alvo: null }), lerDados: () => dados, lerCredenciais: () => credenciais, lerTurmas: () => ({ grupos: new Array(grupos).fill({}) }), renderizar: inkReal.render, agora: () => new Date('2026-11-29T10:05:00.000Z'), versao: '2.0.126', intervaloMs: 1000 });
     await espera(80);
     const inicio = semCor(stdout.escrito);
     stdin.escrever('q');
@@ -114,4 +114,52 @@ test('D121: a entrada abre as boas-vindas só no primeiro arranque; --arranque s
     const forcado = await corre(['--arranque'], PREENCHIDAS, 0);
     assert.match(forcado, /Credenciais/);
     assert.doesNotMatch(forcado, /Passo \d de 4/);
+});
+
+// ---------- R157: o passo «Automação» na barra, só onde a automação existe (macOS) ----------
+
+test('R157: com a automação disponível são cinco passos, Automação antes de Pronto, e nunca conta como feito', () => {
+    const p = passosDoOnboarding({ credenciais: PREENCHIDAS, turmasPorEscolher: 0, comAutomacao: true });
+    assert.deepEqual(p.passos.map(x => x.nome), ['Conta', 'Turmas', 'Ensaio', 'Automação', 'Pronto']);
+    assert.deepEqual(p.passos.map(x => x.feito), [true, true, false, false, false]);
+    assert.equal(p.atual, 3);
+});
+
+test('R157: sem a automação (ou sem dizer nada) a barra continua com os quatro passos de sempre', () => {
+    for (const extra of [{}, { comAutomacao: false }]) {
+        const p = passosDoOnboarding({ credenciais: FALTAM, turmasPorEscolher: 0, ...extra });
+        assert.deepEqual(p.passos.map(x => x.nome), ['Conta', 'Turmas', 'Ensaio', 'Pronto']);
+    }
+});
+
+test('R157: o ecrã de boas-vindas diz «Passo n de 5» e descreve a automação; sem ela diz «de 4»', () => {
+    const com = render(h(EcraBoasVindas, { colunas: 100, linhas: 30, modo: 'simulacao', versao: '2.0.157', credenciais: FALTAM, turmasPorEscolher: 0, comAutomacao: true }));
+    const sem = render(h(EcraBoasVindas, { colunas: 100, linhas: 30, modo: 'simulacao', versao: '2.0.157', credenciais: FALTAM, turmasPorEscolher: 0 }));
+    try {
+        const t = semCor(com.lastFrame());
+        assert.match(t, /Passo 1 de 5/);
+        assert.match(t, /Automação/);
+        assert.match(t, /despertar/i);
+        assert.match(semCor(sem.lastFrame()), /Passo 1 de 4/);
+        assert.doesNotMatch(semCor(sem.lastFrame()), /Automação/);
+    } finally { com.unmount(); sem.unmount(); }
+});
+
+test('R157: o AppEstado só mostra os cinco passos quando a automação existe e pode abrir-se (plano ok); uma leitura que lança dá quatro', () => {
+    const props = { ler: () => dados, modo: 'simulacao', versao: '2.0.157', intervaloMs: 1000, arranque: FALTAM, boasVindas: { turmasPorEscolher: 0 }, executarAutomacao: () => ({ ok: true }) };
+    const ok = render(h(AppEstado, { ...props, lerAutomacao: () => ({ plano: { ok: true, passos: [] }, estado: null, alvo: null }) }));
+    const nao = render(h(AppEstado, { ...props, lerAutomacao: () => ({ plano: { ok: false, passos: [], motivo: 'x' }, estado: null, alvo: null }) }));
+    const lanca = render(h(AppEstado, { ...props, lerAutomacao: () => { throw new Error('x'); } }));
+    const sem = render(h(AppEstado, props.arranque ? { ...props, executarAutomacao: undefined } : props));
+    try {
+        assert.match(semCor(ok.lastFrame()), /Passo 1 de 5/);
+        assert.match(semCor(nao.lastFrame()), /Passo 1 de 4/);
+        assert.match(semCor(lanca.lastFrame()), /Passo 1 de 4/);
+        assert.match(semCor(sem.lastFrame()), /Passo 1 de 4/);
+    } finally { ok.unmount(); nao.unmount(); lanca.unmount(); sem.unmount(); }
+});
+
+test('R157: a linha da automação cabe inteira em 80 colunas (as linhas dos passos não se cortam)', () => {
+    const f = render(h(EcraBoasVindas, { colunas: 80, linhas: 24, modo: 'simulacao', versao: '2.0.157', credenciais: FALTAM, turmasPorEscolher: 0, comAutomacao: true }));
+    try { assert.match(semCor(f.lastFrame()), /Automação · Agendador sozinho e despertar do Mac \(só macOS\)\./); } finally { f.unmount(); }
 });
