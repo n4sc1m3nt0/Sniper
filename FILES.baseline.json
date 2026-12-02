@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T23:07:37.930Z",
- "seal": "6ee04f749cb3c444f29a5bb85b6f2b8da5e4633af38d940b819e0ba18d76c938",
+ "created": "2026-12-02T23:21:03.808Z",
+ "seal": "512024b7fd5884d9d3ef81867de9eed0ad15a72439b8ae824a69d9dfd124ec9b",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 33435,
-   "sha256": "b202f42a4455a0e595f4d42e5106712c6c99545970e2762fd7912bbd6de6dd8f"
+   "size": 34951,
+   "sha256": "847ad4e54f8f06b27e7e6739c2ecbaabfb9d4c806653b8991b9a2e44959d254f"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 18376,
-   "sha256": "f9343f97a8700d9dc6d1a509d3324117637487f58a39c2f29edf1ff86dbfbe26"
+   "size": 18477,
+   "sha256": "c728f426b09b5c985fb9dcd4607cb1f729978f902931d0f0450d2569c28364e6"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 84736,
-   "sha256": "4c30eff9a7be19025bf25a1bceb6a131882c5d0c036540b5e8f5794eaf573e6a"
+   "size": 85005,
+   "sha256": "5af3d514177ae9458685e889835a9e74a2e25cf1df703426febca7d4f6df249e"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-170.md",
-   "size": 144352,
-   "sha256": "21161a7aad1ef189d771b40131b7f45409a533a7590d9ca617fa6a9de1ef5758"
+   "path": "SNIPER_PROJECT_STATUS-171.md",
+   "size": 146699,
+   "sha256": "a7c963f5a6fa395e64416b1829df4bc9771b24d91a56f821c8273d8868d1ac03"
   },
   {
    "path": "chicla.policy.json",
@@ -159,6 +159,11 @@
    "sha256": "3e9c65d11fa11e13aec603b14a25aa390868e6715ae41dfe56c0b97e804c1359"
   },
   {
+   "path": "cli/src/ecra-tatico-automacao.js",
+   "size": 9382,
+   "sha256": "6f9efb7c50877550373924410081105a6c00044b3062d3288a3ba86ac9631193"
+  },
+  {
    "path": "cli/src/ecra-tatico-credenciais.js",
    "size": 5681,
    "sha256": "47c9ce09d661fb203b2024d763f2651faf129d7d55f70229ab7dd1a812e865b6"
@@ -170,8 +175,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-ensaio.js",
-   "size": 10100,
-   "sha256": "243906281017003e9f2a448bcde32e5ca780efae28b9d74880df55ec2ce92430"
+   "size": 10121,
+   "sha256": "7e82d989c74772397825c707e3b2ae375d5f53c5ad669c148b0ed17af144b1d4"
   },
   {
    "path": "cli/src/ecra-tatico-paleta.js",
@@ -185,8 +190,8 @@
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 19598,
-   "sha256": "131d75363465ec7df2753f09adde81983e27eba458dce31937d2d70fdd727609"
+   "size": 20651,
+   "sha256": "417e20e0b94fc041247ae4c2b629f09066ddefa26feacf9997d06c747a4c756c"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -205,8 +210,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 12222,
-   "sha256": "ef3a9b4eccd0a6f31ae9810da108f2b90fd5f94bac59a24ff199919dc1c0175d"
+   "size": 12305,
+   "sha256": "af10d8f1b7c3fd4a34c1ad8787ef5df1a3ab4db796379f518757c2f7ef061847"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -362,6 +367,11 @@
    "path": "cli/test/ecra-tatico-arranque.test.js",
    "size": 12424,
    "sha256": "a810310ef0c6f1bee7ed22a3d346aa50a025f9b6d2ad9260623a7a74cfe2a405"
+  },
+  {
+   "path": "cli/test/ecra-tatico-automacao.test.js",
+   "size": 15688,
+   "sha256": "09a24f1d956fa5317a8c01c30fd0c2e591b80ddf018f92ae4d58a215876988c5"
   },
   {
    "path": "cli/test/ecra-tatico-credenciais.test.js",
@@ -1926,7 +1936,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "9b2d3cf108c89ee9be2c2261d9e2cde5563a1e23dd9bfd9704dc13da8b32ae0a"
+   "sha256": "55775b3e6da5f0b5f06db0d233e030ab6cdecdfc823e51b6ce0f9c40e7ed7fd1"
   }
  ]
 }
