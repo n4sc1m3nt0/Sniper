@@ -148,3 +148,64 @@ test('R128: AppEstado passa semMovimento ao ensaio: com ele o arco fica parado; 
         assert.ok(andar.frames.length - antes >= 2, 'sem a opção, o arco anda');
     } finally { andar.unmount(); }
 });
+
+// ---------- R158: o total de redesenhos do ensaio a correr (o arco e o registo partilham o mesmo ritmo) ----------
+
+async function ensaioComInundacao({ modo = 'simulacao', semMovimento = false, janelaMs = 1000 } = {}) {
+    let emitir;
+    const f = render(h(EcraEnsaio, { colunas: 100, linhas: 30, modo, versao: '2.0.158', semMovimento, lancar: ({ aoLinha }) => { emitir = aoLinha; aoLinha('2026-11-29 10:00:00 A ensaiar UC 1'); return { cancelar() {} }; } }));
+    for (const t of ['s', 'i', 'm', '\r']) { f.stdin.write(t); await espera(30); }
+    await espera(modo === 'simulacao' ? 250 : 1300);
+    const antes = f.frames.length;
+    let n = 0;
+    const inundar = setInterval(() => emitir(`2026-11-29 10:00:00 linha ${++n}`), 7);
+    await espera(janelaMs);
+    clearInterval(inundar);
+    return { f, redesenhos: f.frames.length - antes, ultimaLinha: n };
+}
+
+test('R158: com o arco a andar e o registo a encher, o total é no máximo 10 redesenhos por segundo (antes juntavam-se os dois ritmos)', async () => {
+    const { f, redesenhos } = await ensaioComInundacao();
+    try {
+        assert.ok(redesenhos <= 11, `${redesenhos} redesenhos num segundo`);
+        assert.ok(redesenhos >= 5, 'e continua a andar');
+    } finally { f.unmount(); }
+});
+
+test('R158: o registo não fica para trás: a linha mais recente aparece dentro de um tique', async () => {
+    const { f, ultimaLinha } = await ensaioComInundacao({ janelaMs: 500 });
+    try {
+        await espera(250);
+        assert.match(semCor(f.lastFrame()), new RegExp(`linha ${ultimaLinha}\\b`));
+    } finally { f.unmount(); }
+});
+
+test('R158: no dia D (gravação real) o total é no máximo 2 redesenhos em 1,1 s, também com o registo a encher', async () => {
+    const { f, redesenhos } = await ensaioComInundacao({ modo: 'gravacao', janelaMs: 1100 });
+    try { assert.ok(redesenhos <= 2, `${redesenhos} redesenhos em 1,1 s`); } finally { f.unmount(); }
+});
+
+test('R158: com --no-motion o registo continua a atualizar-se, ao mesmo ritmo máximo, sem o arco', async () => {
+    const { f, redesenhos, ultimaLinha } = await ensaioComInundacao({ semMovimento: true });
+    try {
+        assert.ok(redesenhos <= 11, `${redesenhos} redesenhos num segundo`);
+        assert.ok(redesenhos >= 5, 'o registo anda');
+        await espera(250);
+        assert.match(semCor(f.lastFrame()), new RegExp(`linha ${ultimaLinha}\\b`));
+    } finally { f.unmount(); }
+});
+
+test('R158: o ATrabalhar com fotograma de fora não tem relógio próprio (quem o contém manda no ritmo)', async () => {
+    const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao', fotograma: 2 }));
+    try {
+        const antes = a.frames.length;
+        await espera(350);
+        assert.equal(a.frames.length, antes, 'sem redesenhos próprios');
+        assert.match(semCor(a.lastFrame()), /◞ /);
+    } finally { a.unmount(); }
+});
+
+test('R158: --no-motion no dia D: o registo redesenha no máximo 2 vezes em 1,1 s (o ritmo lento, não 10 por segundo)', async () => {
+    const { f, redesenhos } = await ensaioComInundacao({ modo: 'gravacao', semMovimento: true, janelaMs: 1100 });
+    try { assert.ok(redesenhos <= 2, `${redesenhos} redesenhos em 1,1 s`); } finally { f.unmount(); }
+});

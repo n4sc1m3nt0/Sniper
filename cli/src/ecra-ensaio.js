@@ -7,7 +7,7 @@ import { TEMA } from './tema.js';
 import { Ecra } from './ecra.js';
 import { Painel, ListaEstados } from './componentes.js';
 import { resumoDoEnsaio, ucAEnsaiar, semHora } from './ensaio.js';
-import { ATrabalhar } from './movimento.js';
+import { ATrabalhar, useFotograma, intervaloDeMovimento } from './movimento.js';
 
 const ESTADOS = { ok: 'feito', 'ja-inscrito': 'porFazer', falhou: 'falhou' };
 const MAXIMO_DE_LINHAS = 500;
@@ -45,11 +45,15 @@ function Fim({ fim, linhas, quantas }) {
 
 /** @param {{ colunas: number, linhas: number, modo: string, versao: string, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void } }} props */
 export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lancar, semMovimento = false }) {
-    const e = useRef({ fase: 'aviso', texto: '', registo: [], fim: null, ctrl: null, agendado: null });
+    const e = useRef({ fase: 'aviso', texto: '', registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
-    const agendar = () => { // no máximo 10 redesenhos por segundo (docs/DESIGN-CLI.md, Movimento)
-        if (e.current.agendado) return;
-        e.current.agendado = setTimeout(() => { e.current.agendado = null; redesenhar(); }, 100);
+    // Um só ritmo para o ecrã (R158): com o arco a andar, o relógio dele redesenha também o registo (lê-o de `e.current`);
+    // sem arco (--no-motion), o registo agenda o seu próprio redesenho ao mesmo ritmo. No máximo 10 por segundo, 1 no dia D.
+    const fotograma = useFotograma({ ativo: e.current.fase === 'a-correr' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
+    e.current.comRelogio = e.current.fase === 'a-correr' && !semMovimento;
+    const agendar = () => {
+        if (e.current.agendado || e.current.comRelogio) return;
+        e.current.agendado = setTimeout(() => { e.current.agendado = null; redesenhar(); }, intervaloDeMovimento(modo));
     };
     useEffect(() => () => {
         clearTimeout(e.current.agendado);
@@ -84,7 +88,7 @@ export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lan
     if (fase === 'a-correr') {
         const uc = ucAEnsaiar(registo);
         return h(Ecra, { ...base, contexto: 'Ensaio · a correr', teclas: 'Esc cancela e volta' },
-            h(ATrabalhar, { texto: uc ? `A ensaiar: ${uc}` : 'A arrancar o ensaio…', modo, ativo: !semMovimento }),
+            h(ATrabalhar, { texto: uc ? `A ensaiar: ${uc}` : 'A arrancar o ensaio…', modo, ativo: !semMovimento, fotograma }),
             h(Registo, { linhas: registo, quantas }));
     }
     return h(Ecra, { ...base, contexto: 'Ensaio · fim', teclas: 'Esc volta' }, h(Fim, { fim, linhas: registo, quantas }));

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T10:36:53.801Z",
- "seal": "ff4e33d1093b183356d2e53e0c84ec659a791cc506e40e455a6aa5076528b7b0",
+ "created": "2026-12-02T10:45:35.319Z",
+ "seal": "51c1af9bf5d6040d109685fcdc9956c2d28ffedd8267bb86a632107069491984",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22122,
-   "sha256": "81126d835d060ca12bb42e24920005b70d58edc27e5e96a97d64f969aa1cd290"
+   "size": 21911,
+   "sha256": "1e4e094b203d3e9369d955f544afc5cd3ec278d0393d3022ae2191bb9272ea4e"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 16863,
-   "sha256": "0f114adc7eb5d1a4a155b705bd47be7a5ee340d0225d55358c0016cd56226ebb"
+   "size": 17001,
+   "sha256": "c4b875bbb8eaa781dc3128e2cd48a0372db545544e791aef29206de8af4053c2"
   },
   {
    "path": "README.md",
@@ -49,9 +49,9 @@
    "sha256": "8a91dbe8025b0801c0df7e73067c3c560ab56ca2fed5b28ab4554c7fc80a37cc"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-157.md",
-   "size": 129537,
-   "sha256": "a9bb6e7089e75a49cdc0b307772d6a6d38f4e7bfb00870e60f6b5c611d46f375"
+   "path": "SNIPER_PROJECT_STATUS-158.md",
+   "size": 130226,
+   "sha256": "2746ab95a2b0993ee5dbf3dcca2e2d1e795ef902be8991adfe264d682d24c3d7"
   },
   {
    "path": "chicla.policy.json",
@@ -130,8 +130,8 @@
   },
   {
    "path": "cli/src/ecra-ensaio.js",
-   "size": 6401,
-   "sha256": "0bd8bec547f58ac3e696fc2bb895dca0d0f7d7ab023b65e348f82a2530f884ed"
+   "size": 6910,
+   "sha256": "3539fef529518fbd856734cf3e5af2057cc99d76b128ff6306f9a08d72c31e06"
   },
   {
    "path": "cli/src/ecra-estado.js",
@@ -210,8 +210,8 @@
   },
   {
    "path": "cli/src/movimento.js",
-   "size": 2772,
-   "sha256": "3bfa8ece7faf50dbdfa9ffb1e9e6bd7a8098d296737c06c0f0fb6653434c944f"
+   "size": 3003,
+   "sha256": "f953d42151687d588a28ca45224628efff27360860062bcd7a068785a8826fb0"
   },
   {
    "path": "cli/src/onboarding.js",
@@ -405,8 +405,8 @@
   },
   {
    "path": "cli/test/movimento.test.js",
-   "size": 7998,
-   "sha256": "87b7e2626820334e0710987342663869b07a79cc0de86870f1d45a6263fb1a45"
+   "size": 11235,
+   "sha256": "23e606c10c78296a05c5a883edaad70b87fd061239276a3bcd5e79a2f15956a7"
   },
   {
    "path": "cli/test/nome-no-cabecalho.test.js",
@@ -547,6 +547,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md",
    "size": 20409,
    "sha256": "26132e6dde611acb683db45f8b3fa338523fc7ef1a901588f577665da4f70832"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md",
+   "size": 2223,
+   "sha256": "cde3ca55884a071125167407da4e1f245c1952c9fe3c06be4cd77a3992c7952f"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -827,6 +832,11 @@
    "path": "docs/archive/status/status-archive-done-144-144.md",
    "size": 526,
    "sha256": "5ff9056ec99616ba77e9a6d67f373225e9d1ae56556ab38be5f32b81ddccbff8"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-145-145.md",
+   "size": 516,
+   "sha256": "bbe072f16983f93df44018a290b31a4b69c4e76cffd4da21b4f15a3593d557b9"
   },
   {
    "path": "docs/archive/status/status-archive-done-15-15.md",
@@ -1791,7 +1801,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "be83ffdac4a0374509971604dcf4885093dda0782e8870f5fac3a5a7ca433256"
+   "sha256": "20dfdbf069ec3de5becce72660410a844353691d0f15550f99f438f760566461"
   }
  ]
 }

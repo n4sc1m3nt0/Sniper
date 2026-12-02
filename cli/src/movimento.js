@@ -46,9 +46,11 @@ export function useFotograma({ ativo, intervaloMs }) {
     return n;
 }
 
-/** @param {{ texto: string, modo?: string, ativo?: boolean }} props */
-export function ATrabalhar({ texto, modo, ativo = true }) {
-    const n = useFotograma({ ativo, intervaloMs: intervaloDeMovimento(modo) });
+/** Com `fotograma` de fora (R158) o relógio é de quem contém isto, para o total de redesenhos do ecrã ter um só ritmo.
+ * @param {{ texto: string, modo?: string, ativo?: boolean, fotograma?: number }} props */
+export function ATrabalhar({ texto, modo, ativo = true, fotograma }) {
+    const proprio = useFotograma({ ativo: ativo && fotograma === undefined, intervaloMs: intervaloDeMovimento(modo) });
+    const n = fotograma ?? proprio;
     return h(Text, { wrap: 'truncate-end' },
         h(Text, { color: TEMA.identidade }, `${fotogramaDoArco(n)} `),
         ...segmentosDoBrilho(texto, n).map((s, i) => s.brilho
