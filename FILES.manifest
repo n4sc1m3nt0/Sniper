@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	41fc1fe6	23071
+CHANGELOG.md	739a6d63	20851
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	223994ef	55652
-README.md	a78c94f4	25292
-ROADMAP.md	8e666b3b	80423
-SNIPER_PROJECT_STATUS-160.md	33d1a581	131434
+FILES.baseline.json	d7d30ffb	55822
+README.md	42043dc4	28615
+ROADMAP.md	09c1409c	81020
+SNIPER_PROJECT_STATUS-161.md	0e16f164	132361
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -94,10 +94,10 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	bfe7f179	19450
+docs/DESIGN-CLI.md	2b4365e6	19644
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
-docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
+docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
 docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
@@ -110,6 +110,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md	d850c529	20409
 docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md	064b9fdf	2223
 docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md	39932a1c	1869
+docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md	fa73ca11	4143
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -170,6 +171,7 @@ docs/archive/status/status-archive-done-145-145.md	f4e1116a	516
 docs/archive/status/status-archive-done-146-146.md	84e8a5df	516
 docs/archive/status/status-archive-done-15-15.md	3e6bcd3d	423
 docs/archive/status/status-archive-done-150-150.md	2fae2575	510
+docs/archive/status/status-archive-done-151-151.md	d04d8308	434
 docs/archive/status/status-archive-done-16-23.md	ff7b6563	773
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
@@ -361,4 +363,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	01007ba1	451
+version.mjs	5bc428bc	451

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T11:23:53.652Z",
- "seal": "c235342f0fce74ac18fe14887f033a9f8c74c1b22c9bfc654c3f7741c9bb68de",
+ "created": "2026-12-02T11:32:50.886Z",
+ "seal": "cd740f84fb0d7f0b2e502ec5c4a206e31c05aca04396f5c349288a878c5c3d5b",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23071,
-   "sha256": "09a7532cf39fa788f129a35065302df28ae6125dfe99d228ebf41df68dc9b5b8"
+   "size": 20851,
+   "sha256": "c4cf548df9f58ee818474abf13fed298ad04a9ef9a159d279eb80649cd2ccc17"
   },
   {
    "path": "CLAUDE.md",
@@ -35,23 +35,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 17202,
-   "sha256": "9b9203a01ce3307ee23a75e002642a6eb1b4f25a15a15bddce295498dbb71b50"
+   "size": 17339,
+   "sha256": "1c0514a0d2bdd140685db084dc59f85d688b3289d53b764ca54a16291c7e1f71"
   },
   {
    "path": "README.md",
-   "size": 25292,
-   "sha256": "638907b1bb05d32a2f30754de602c1e1e5c287f0298f37bfc25a969c521c9ccb"
+   "size": 28615,
+   "sha256": "461e2ee31179283891ed4fdb732a6596014bd1464e37263290d50d583baa1f7e"
   },
   {
    "path": "ROADMAP.md",
-   "size": 80423,
-   "sha256": "8f303a20d874ec54dcd3743445c055303914b81aaf765e942d93b5bf50774480"
+   "size": 81020,
+   "sha256": "bc5469c6e659b60c5c70796331bab7cad62e69e5584813864806a13b83077c1c"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-160.md",
-   "size": 131434,
-   "sha256": "a1fc640cbdab3d02b7bf7c39247cf33abb13b9dec88ff20166115d78f115e5d1"
+   "path": "SNIPER_PROJECT_STATUS-161.md",
+   "size": 132361,
+   "sha256": "2a444cf57f751a3fa41ec3be8a6ce16cd898525064ff2ac5ded2d3202758301c"
   },
   {
    "path": "chicla.policy.json",
@@ -480,8 +480,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 19450,
-   "sha256": "816a0ad051b4d2f2fe033415a983209d0820dc28c4b8a8dad8833e027a53e9b9"
+   "size": 19644,
+   "sha256": "c8cde8a8a09406547f38078eff15f84d3fe6e60f9632a910c27ba83bdf8a1e7e"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -495,8 +495,8 @@
   },
   {
    "path": "docs/NOTAS-DE-DESENVOLVIMENTO.md",
-   "size": 30168,
-   "sha256": "b65f12a2994cf07a4a1b650478298fc82eb07f25fb0508bd95ce2df543bd1e79"
+   "size": 30532,
+   "sha256": "35e2a177a14066bd6cb302baee5f0b569b1a9281174557afc24ccb3ecd22032a"
   },
   {
    "path": "docs/OUTRO-ALUNO.md",
@@ -557,6 +557,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md",
    "size": 1869,
    "sha256": "8eccb60d2c1a1e5eb3e1346b6ef23b3c92bff1a9076004f31a289d38c6c7cef3"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md",
+   "size": 4143,
+   "sha256": "50b5935147bec4e5a953a633b015b453ce57f27a450eaaff3ff7b2d60cdbeaa8"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -857,6 +862,11 @@
    "path": "docs/archive/status/status-archive-done-150-150.md",
    "size": 510,
    "sha256": "9f104bc1d2e431c0f332e55b2f30532a41e50fee015fd95fa49356df0794042a"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-151-151.md",
+   "size": 434,
+   "sha256": "836b8dcfc5cecb5c27c32033af389ab85e1b75ab29a84f62f9d3372c8a29c20b"
   },
   {
    "path": "docs/archive/status/status-archive-done-16-23.md",
@@ -1816,7 +1826,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "c08ed2c5d7d003f4b00beaf5240b8c36cf157d859255641f7ad188a135b59af4"
+   "sha256": "9128455d448d283d482aace44a800e230d39421a8868a4123ea9f6934234f099"
   }
  ]
 }

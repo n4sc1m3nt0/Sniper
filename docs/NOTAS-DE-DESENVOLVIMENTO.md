@@ -1,5 +1,7 @@
 # Plano de Trabalho — Bot de Inscrição em Turmas (InforEstudante)
 
+> **Nota (R161): diário histórico.** Escrito sobretudo em setembro e novembro de 2026, nas primeiras rondas; «Estado atual do projeto» e «Próximo passo imediato» descrevem essa altura, não a de hoje. O estado de hoje está em `SNIPER_PROJECT_STATUS-N.md` e o plano em `ROADMAP.md`. Fica como registo de decisões, incidentes e lições; não se atualiza.
+
 ## Objetivo
 Garantir que, assim que as inscrições em turmas abrirem no InforEstudante, o teu script se inscreve automaticamente nas turmas que escolheres, sem precisares de estar presente ao computador nesse momento.
 

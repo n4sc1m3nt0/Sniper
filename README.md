@@ -79,7 +79,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run deriva` | **Só leitura.** Compara a classificação e a estrutura das páginas reais com as fixtures anonimizadas, para saberes cedo se o site mudou. Corre-o todos os dias na semana antes do dia das inscrições. |
 | `npm run check` | Corre tudo o que se pode verificar sem o site real: testes unitários, mock ponta a ponta, `tsc`, consistência e manifesto. |
 | `npm run cli:test` | Testes da CLI guiada (C3.8), que vive isolada em `cli/` (Ink, ESM, Node 22). Precisa de `cd cli && npm ci` antes; não faz parte do `npm run check` (D98). |
-| `npm run cli` | Ecrã de estado ao vivo da CLI guiada (C3.8, R106): só leitura do estado e do fim do registo. Corre no ecrã alternativo do terminal; `q` ou Ctrl+C saem, o terminal fica restaurado e o resumo fica no ecrã normal. Sem terminal interativo (redirecionado, CI, `TERM=dumb`) escreve só texto simples. Opções: `--estado <ficheiro>`, `--registo <ficheiro>` e `--modo simulacao\|gravacao` (sem `--modo`, vale o `DRY_RUN` do ambiente). Se faltam o utilizador ou a palavra-passe, ou com `--arranque`, abre primeiro o ecrã de arranque (Enter segue para o estado): o `.env` só se lê para saber se as duas variáveis estão preenchidas, nunca se mostram nem se guardam os valores, e só o fluxo das credenciais (tecla `c` no arranque) escreve no `.env`: pede o utilizador e a palavra-passe (escondida), muda só essas duas linhas, escreve de forma atómica com permissões 600 (no Windows o modo não se aplica) e nunca substitui um valor preenchido sem confirmação. Precisa de `cd cli && npm ci` antes. |
+| `npm run cli` | CLI guiada (C3.8): ecrã de estado ao vivo (só leitura do estado e do fim do registo) e, a partir dele, os passos guiados: boas-vindas e onboarding no primeiro arranque, `c` credenciais (no arranque), `t` escolher turmas (escreve `config.proposto.json`), `e` ensaio (pede um «sim» e corre o `npm run ensaio`, que nunca grava), `a` automação do Mac (pede um «sim») e `:` paleta de comandos. Corre no ecrã alternativo do terminal; `q` ou Ctrl+C saem, o terminal fica restaurado e o resumo fica no ecrã normal. Sem terminal interativo (redirecionado, CI, `TERM=dumb`) escreve só texto simples. Opções: `--estado <ficheiro>`, `--registo <ficheiro>` e `--modo simulacao\|gravacao` (sem `--modo`, vale o `DRY_RUN` do ambiente); também `--tema claro\|escuro`, `--cores 24\|256\|16\|0`, `--compact`, `--no-motion` (sem spinner nem brilho), `--tatico` (ecrã de estado tático com dados reais; com `--demo` mostra os estados fixos do modelo), e `--fundos` e `--mockup` (galerias para ver no terminal). Se faltam o utilizador ou a palavra-passe, ou com `--arranque`, abre primeiro o ecrã de arranque (Enter segue para o estado): o `.env` só se lê para saber se as duas variáveis estão preenchidas, nunca se mostram nem se guardam os valores, e só o fluxo das credenciais (tecla `c` no arranque) escreve no `.env`: pede o utilizador e a palavra-passe (escondida), muda só essas duas linhas, escreve de forma atómica com permissões 600 (no Windows o modo não se aplica) e nunca substitui um valor preenchido sem confirmação. Precisa de `cd cli && npm ci` antes. |
 | `npm run typecheck` | Só o `tsc --noEmit` (verificação de tipos). |
 | `npm run mock` | Arranca um servidor local que imita o InforEstudante, para testares sem tocar no site real. |
 | `npm run agendar` | **Modo normal no dia:** espera pela hora do `config.json` e arranca a inscrição. |
@@ -250,10 +250,34 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── exportarPagina.js       # exporta HTML/JSON para diagnóstico
 │   ├── capturar.js             # captura de páginas reais para fixtures (só leitura)
 │   ├── anonimizar.js           # capturas/ → test/fixtures/real/ sem dados pessoais (falha fechado)
-│   └── testarFluxoSemelhante.js # ensaio com "Ver Horário"
+│   ├── testarFluxoSemelhante.js # ensaio com "Ver Horário"
+│   ├── configurar.js / configurar-cli.js # `npm run configurar`: a proposta de `config.proposto.json` (só leitura)
+│   ├── deriva.js               # `npm run deriva`: compara o site real com as fixtures (só leitura)
+│   ├── otimizador.js           # o cálculo de combinações sem conflito (usado pelo `otimizar.js`)
+│   ├── vigiaCore.js            # o núcleo do `vigia.js`
+│   ├── modo.js                 # a regra simulação/gravação real (D28): simula por omissão
+│   ├── lock.js / shutdown.js   # um só agendador de cada vez; paragem limpa por sinais
+│   ├── esperaArranque.js / pontosControlo.js # a espera de condições à partida (A2) e os pontos T-60, T-10 e T-2
+│   ├── estadoAgendador.js / estadoHttp.js # `agendador.estado.json` (a CLI só o lê) e o último estado HTTP por página
+│   ├── ensaioEstado.js         # lógica pura do ensaio (o que fazer com a turma alvo)
+│   ├── notificacoes.js / email.js / heartbeat.js # ntfy, email (Resend) e o alarme de silêncio
+│   ├── erros.js / resiliencia.js / limitePedidos.js / latencia.js / telemetria.js # classificação de erros, tempos de espera, limite de pedidos e medições
+│   ├── evidencia.js / posmortem.js / rotacaoLog.js / saidas.js # evidências de gravações, pós-mortem, rotação do `agendador.log` e pasta dos ficheiros com dados pessoais
+├── cli/                        # a CLI guiada (C3.8): React Ink, ESM, isolada do núcleo (`npm run cli`, testes em `cli/test/`)
+│   └── src/
+│       ├── principal.js / entrada.js # arranque e argumentos; decide entre interface e texto simples
+│       ├── ecra-*.js / app-estado.js / ecra.js # os ecrãs: estado, arranque, boas-vindas, turmas, ensaio, automação, tático, fundos e mockup
+│       ├── movimento.js        # o spinner de pontos e o brilho do «a trabalhar» (10 por segundo, `--no-motion`)
+│       ├── tema.js / tema-tatico.js / componentes.js / lista-escolha.js / campo-escondido.js / paleta.js # tema, símbolos e peças comuns
+│       ├── dados-*.js / ao-vivo.js / modo-do-registo.js # leitura do estado e do registo (só leitura)
+│       ├── credenciais.js / fluxo-credenciais.js / escrever-env.js # credenciais: só dois «sim ou não» e a escrita atómica no `.env`
+│       ├── onboarding.js / gravar-escolhas.js / ensaio.js / automacao.js / fundo-terminal.js # passos guiados e o que fazem no computador
+│       └── mockup-catalogo.js  # a galeria `--mockup`
 ├── mock/servidor.js            # simulador local do InforEstudante
 ├── docs/PLANO-DE-IMPLEMENTACAO.md # plano com estado atualizado de cada melhoria
 ├── docs/AUTOMACAO-MACOS.md     # pmset e launchd
+├── docs/DESIGN-CLI.md          # o desenho da CLI guiada (cores, símbolos, movimento, ecrãs)
+├── docs/RUNBOOK-DIA-D.md       # o dia D, passo a passo
 ├── docs/NOTAS-DE-DESENVOLVIMENTO.md # diário técnico: decisões, incidentes e lições
 ├── config.example.json
 └── .env.example
