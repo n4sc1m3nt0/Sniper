@@ -60,7 +60,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 **Símbolos.** `✔ ✖ ▲ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é um arco, `◜◝◞◟`, e o texto de «a trabalhar» tem um brilho que o atravessa. Deixam de se usar o spinner de pontos (`⠋⠙…`) e a barra `█░`.
 
-**Movimento.** Só numa linha (o arco e o brilho); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, 1 por segundo no dia D, e nenhum movimento fora de um terminal interativo ou com `--no-motion`.
+**Movimento.** Só numa linha (o arco e o brilho); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o arco soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`.
 
 **Terminais.** Híbrido (D122): o onboarding corre em fluxo, no terminal normal; o painel de estado ocupa o ecrã. O JetBrains deixou de ser suportado (D154, R142): a CLI pede sempre o ecrã alternativo e a D124 (painel em fluxo) está revogada.
 
@@ -139,7 +139,7 @@ Português de Portugal, frases curtas, verbos de ação. Um erro diz o que acont
 
 > Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
-Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, e 1 por segundo no dia D. Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (o arco `◜◝◞◟` e o brilho em negrito, para se ver sem cor); o ritmo segue o modo (10 por segundo em simulação, 1 na gravação real; D131); só o ensaio a correr tem «a trabalhar».
+Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176). Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (o arco `◜◝◞◟` e o brilho em negrito, para se ver sem cor); o ritmo segue o modo (10 por segundo em simulação, 1 na gravação real; D131); só o ensaio a correr tem «a trabalhar».
 
 ## Como se verifica
 

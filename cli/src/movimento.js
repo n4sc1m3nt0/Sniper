@@ -1,6 +1,6 @@
 // Movimento da CLI (R128, D128): o arco ◜◝◞◟ e o brilho que atravessa o texto de «a trabalhar».
-// Só numa linha, sem campo de estrelas nem mascote. No máximo 10 atualizações por segundo, 1 por
-// segundo no dia D (gravação real), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
+// Só numa linha, sem campo de estrelas nem mascote. No máximo 10 atualizações por segundo, em
+// qualquer modo (D176: a 1 por segundo no dia D o arco soluçava), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
 // negrito, para se ver também sem cor (NO_COLOR). Fora de um terminal interativo a CLI nem
 // desenha (entrada.js), por isso aqui não há nada a verificar.
 import { createElement as h, useEffect, useState } from 'react';
@@ -9,7 +9,6 @@ import { TEMA } from './tema.js';
 
 export const ARCO = Object.freeze(['◜', '◝', '◞', '◟']);
 const INTERVALO_MINIMO_MS = 100;
-const INTERVALO_DO_DIA_D_MS = 1000;
 const LARGURA_DO_BRILHO = 3;
 
 export function fotogramaDoArco(n) {
@@ -31,9 +30,9 @@ export function segmentosDoBrilho(texto, n, largura = LARGURA_DO_BRILHO) {
     ].filter(s => s.texto);
 }
 
-/** 10 por segundo em simulação; 1 por segundo na gravação real (dia D) e, na dúvida, também. */
-export function intervaloDeMovimento(modo) {
-    return modo === 'simulacao' ? INTERVALO_MINIMO_MS : INTERVALO_DO_DIA_D_MS;
+/** 10 por segundo em qualquer modo (D176). O `modo` fica no contrato para os chamadores não mudarem, mas já não conta. */
+export function intervaloDeMovimento(_modo) {
+    return INTERVALO_MINIMO_MS;
 }
 
 export function useFotograma({ ativo, intervaloMs }) {

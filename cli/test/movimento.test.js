@@ -36,11 +36,8 @@ test('R128: o brilho atravessa o texto sem o alterar: os pedaços juntos são se
     assert.deepEqual(segmentosDoBrilho('', 5), []);
 });
 
-test('D128: o ritmo é 10 por segundo em simulação e 1 por segundo na gravação real (dia D); na dúvida, o lento', () => {
-    assert.equal(intervaloDeMovimento('simulacao'), 100);
-    assert.equal(intervaloDeMovimento('gravacao'), 1000);
-    assert.equal(intervaloDeMovimento('qualquer-coisa'), 1000);
-    assert.equal(intervaloDeMovimento(undefined), 1000);
+test('D176: o ritmo é 10 por segundo em qualquer modo, também na gravação real (dia D); a 1 por segundo o arco soluçava', () => {
+    for (const modo of ['simulacao', 'gravacao', 'qualquer-coisa', undefined]) assert.equal(intervaloDeMovimento(modo), 100, String(modo));
 });
 
 test('R128: «a trabalhar» mostra o arco e o texto e o arco anda; com ativo=false fica parado e não redesenha', async () => {
@@ -61,7 +58,7 @@ test('R128: «a trabalhar» mostra o arco e o texto e o arco anda; com ativo=fal
     } finally { b.unmount(); }
 });
 
-test('D128: nunca mais de 10 redesenhos por segundo em simulação e de 2 em 1,1 s na gravação real', async () => {
+test('D128/D176: nunca mais de 10 redesenhos por segundo, em simulação e na gravação real, e o arco anda nos dois', async () => {
     const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao' }));
     try {
         const antes = a.frames.length;
@@ -72,8 +69,9 @@ test('D128: nunca mais de 10 redesenhos por segundo em simulação e de 2 em 1,1
     const b = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'gravacao' }));
     try {
         const antes = b.frames.length;
-        await espera(1100);
-        assert.ok(b.frames.length - antes <= 2, `${b.frames.length - antes} redesenhos em 1,1 s`);
+        await espera(1000);
+        assert.ok(b.frames.length - antes <= 11, `${b.frames.length - antes} redesenhos num segundo`);
+        assert.ok(b.frames.length - antes >= 5, 'e anda mesmo, sem soluçar');
     } finally { b.unmount(); }
 });
 
@@ -155,7 +153,7 @@ async function ensaioComInundacao({ modo = 'simulacao', semMovimento = false, ja
     let emitir;
     const f = render(h(EcraEnsaio, { colunas: 100, linhas: 30, modo, versao: '2.0.158', semMovimento, lancar: ({ aoLinha }) => { emitir = aoLinha; aoLinha('2026-11-29 10:00:00 A ensaiar UC 1'); return { cancelar() {} }; } }));
     for (const t of ['s', 'i', 'm', '\r']) { f.stdin.write(t); await espera(30); }
-    await espera(modo === 'simulacao' ? 250 : 1300);
+    await espera(250);
     const antes = f.frames.length;
     let n = 0;
     const inundar = setInterval(() => emitir(`2026-11-29 10:00:00 linha ${++n}`), 7);
@@ -180,9 +178,12 @@ test('R158: o registo não fica para trás: a linha mais recente aparece dentro 
     } finally { f.unmount(); }
 });
 
-test('R158: no dia D (gravação real) o total é no máximo 2 redesenhos em 1,1 s, também com o registo a encher', async () => {
-    const { f, redesenhos } = await ensaioComInundacao({ modo: 'gravacao', janelaMs: 1100 });
-    try { assert.ok(redesenhos <= 2, `${redesenhos} redesenhos em 1,1 s`); } finally { f.unmount(); }
+test('R158/D176: na gravação real o total é o mesmo, no máximo 10 por segundo, e o arco anda', async () => {
+    const { f, redesenhos } = await ensaioComInundacao({ modo: 'gravacao' });
+    try {
+        assert.ok(redesenhos <= 11, `${redesenhos} redesenhos num segundo`);
+        assert.ok(redesenhos >= 5, 'sem soluços');
+    } finally { f.unmount(); }
 });
 
 test('R158: com --no-motion o registo continua a atualizar-se, ao mesmo ritmo máximo, sem o arco', async () => {
@@ -205,7 +206,10 @@ test('R158: o ATrabalhar com fotograma de fora não tem relógio próprio (quem 
     } finally { a.unmount(); }
 });
 
-test('R158: --no-motion no dia D: o registo redesenha no máximo 2 vezes em 1,1 s (o ritmo lento, não 10 por segundo)', async () => {
-    const { f, redesenhos } = await ensaioComInundacao({ modo: 'gravacao', semMovimento: true, janelaMs: 1100 });
-    try { assert.ok(redesenhos <= 2, `${redesenhos} redesenhos em 1,1 s`); } finally { f.unmount(); }
+test('R158/D176: --no-motion na gravação real: o registo também redesenha ao mesmo ritmo, no máximo 10 por segundo', async () => {
+    const { f, redesenhos } = await ensaioComInundacao({ modo: 'gravacao', semMovimento: true });
+    try {
+        assert.ok(redesenhos <= 11, `${redesenhos} redesenhos num segundo`);
+        assert.ok(redesenhos >= 5, 'o registo anda');
+    } finally { f.unmount(); }
 });

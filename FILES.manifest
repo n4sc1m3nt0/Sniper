@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	658e3412	21911
+CHANGELOG.md	f3d2327e	21526
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	d6851791	54953
+FILES.baseline.json	c4bceb95	55303
 README.md	a78c94f4	25292
 ROADMAP.md	d153c6e4	79942
-SNIPER_PROJECT_STATUS-158.md	ecf87817	130226
+SNIPER_PROJECT_STATUS-159.md	bf9a3df0	130833
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -40,7 +40,7 @@ cli/src/gravar-escolhas.js	2e4c6a89	3711
 cli/src/lista-escolha.js	8b601467	2224
 cli/src/mockup-catalogo.js	a1783d70	4924
 cli/src/modo-do-registo.js	524179d3	833
-cli/src/movimento.js	4d637d02	3003
+cli/src/movimento.js	c75a70f2	2970
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	71999e2b	3443
 cli/src/principal.js	190331df	740
@@ -79,7 +79,7 @@ cli/test/lista-escolha.test.js	7ebcc32f	3117
 cli/test/mockup-v2.test.js	2ddc3919	8762
 cli/test/mockup.test.js	7065598d	5511
 cli/test/modo-do-registo.test.js	a47bcba6	2875
-cli/test/movimento.test.js	3622d91d	11235
+cli/test/movimento.test.js	5d781a15	11303
 cli/test/nome-no-cabecalho.test.js	55b48d5e	1243
 cli/test/onboarding-guiado.test.js	1a05aa43	7048
 cli/test/painel-linha.test.js	7065fbf8	2453
@@ -94,7 +94,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	e6a98cd1	19193
+docs/DESIGN-CLI.md	78128c56	19236
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	97680e62	30168
@@ -109,6 +109,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md	d65fd9cf	23954
 docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md	23e85519	14882
 docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md	d850c529	20409
 docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md	064b9fdf	2223
+docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md	39932a1c	1869
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -166,6 +167,7 @@ docs/archive/status/status-archive-done-142-142.md	c5d21822	434
 docs/archive/status/status-archive-done-143-143.md	28ee49fd	481
 docs/archive/status/status-archive-done-144-144.md	a0ee2c2f	526
 docs/archive/status/status-archive-done-145-145.md	f4e1116a	516
+docs/archive/status/status-archive-done-146-146.md	84e8a5df	516
 docs/archive/status/status-archive-done-15-15.md	3e6bcd3d	423
 docs/archive/status/status-archive-done-16-23.md	ff7b6563	773
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
@@ -358,4 +360,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	b6e17630	451
+version.mjs	45f4f4b8	451
