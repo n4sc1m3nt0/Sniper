@@ -1,19 +1,19 @@
-// Movimento da CLI (R128, D128): o arco ◜◝◞◟ e o brilho que atravessa o texto de «a trabalhar».
+// Movimento da CLI (R128, D128; R160, D177): o spinner de pontos ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ e o brilho que atravessa o texto de «a trabalhar».
 // Só numa linha, sem campo de estrelas nem mascote. No máximo 10 atualizações por segundo, em
-// qualquer modo (D176: a 1 por segundo no dia D o arco soluçava), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
+// qualquer modo (D176: a 1 por segundo no dia D o spinner soluçava), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
 // negrito, para se ver também sem cor (NO_COLOR). Fora de um terminal interativo a CLI nem
 // desenha (entrada.js), por isso aqui não há nada a verificar.
 import { createElement as h, useEffect, useState } from 'react';
 import { Text } from 'ink';
 import { TEMA } from './tema.js';
 
-export const ARCO = Object.freeze(['◜', '◝', '◞', '◟']);
+export const PONTOS = Object.freeze(['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']);
 const INTERVALO_MINIMO_MS = 100;
 const LARGURA_DO_BRILHO = 3;
 
-export function fotogramaDoArco(n) {
+export function fotogramaDosPontos(n) {
     const i = Number.isFinite(n) ? Math.floor(n) : 0;
-    return ARCO[((i % ARCO.length) + ARCO.length) % ARCO.length];
+    return PONTOS[((i % PONTOS.length) + PONTOS.length) % PONTOS.length];
 }
 
 /** Os pedaços do texto, em ordem, com `brilho` nos que estão sob a janela; juntos dão sempre o texto. */
@@ -51,7 +51,7 @@ export function ATrabalhar({ texto, modo, ativo = true, fotograma }) {
     const proprio = useFotograma({ ativo: ativo && fotograma === undefined, intervaloMs: intervaloDeMovimento(modo) });
     const n = fotograma ?? proprio;
     return h(Text, { wrap: 'truncate-end' },
-        h(Text, { color: TEMA.identidade }, `${fotogramaDoArco(n)} `),
+        h(Text, { color: TEMA.identidade }, `${fotogramaDosPontos(n)} `),
         ...segmentosDoBrilho(texto, n).map((s, i) => s.brilho
             ? h(Text, { key: i, color: TEMA.destaque, bold: true }, s.texto)
             : h(Text, { key: i, color: TEMA.identidade }, s.texto)));

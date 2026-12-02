@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { ARCO, fotogramaDoArco, segmentosDoBrilho, intervaloDeMovimento, ATrabalhar } = await import('../src/movimento.js');
+const { PONTOS, fotogramaDosPontos, segmentosDoBrilho, intervaloDeMovimento, ATrabalhar } = await import('../src/movimento.js');
 const { EcraEnsaio } = await import('../src/ecra-ensaio.js');
 const { lerArgumentos, executar } = await import('../src/entrada.js');
 const { AppEstado } = await import('../src/app-estado.js');
@@ -12,11 +12,11 @@ const { AppEstado } = await import('../src/app-estado.js');
 const semCor = texto => texto.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const espera = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-test('R128: a rotação é o arco ◜◝◞◟ e o fotograma volta ao princípio (também com números estranhos)', () => {
-    assert.deepEqual(ARCO, ['◜', '◝', '◞', '◟']);
-    assert.deepEqual([0, 1, 2, 3, 4, 5].map(fotogramaDoArco), ['◜', '◝', '◞', '◟', '◜', '◝']);
-    assert.equal(fotogramaDoArco(-1), '◟');
-    assert.equal(fotogramaDoArco(Number.NaN), '◜');
+test('R160: a rotação é o spinner de pontos ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ e o fotograma volta ao princípio (também com números estranhos)', () => {
+    assert.deepEqual(PONTOS, ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']);
+    assert.deepEqual([0, 1, 2, 9, 10, 11].map(fotogramaDosPontos), ['⠋', '⠙', '⠹', '⠏', '⠋', '⠙']);
+    assert.equal(fotogramaDosPontos(-1), '⠏');
+    assert.equal(fotogramaDosPontos(Number.NaN), '⠋');
 });
 
 test('R128: o brilho atravessa o texto sem o alterar: os pedaços juntos são sempre o texto, com no máximo 3 letras em brilho', () => {
@@ -44,7 +44,7 @@ test('R128: «a trabalhar» mostra o arco e o texto e o arco anda; com ativo=fal
     const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao' }));
     try {
         const primeiro = semCor(a.lastFrame());
-        assert.match(primeiro, /◜ A ensaiar/);
+        assert.match(primeiro, /⠋ A ensaiar/);
         await espera(350);
         assert.notEqual(semCor(a.lastFrame()), primeiro, 'o arco já andou');
         assert.match(semCor(a.lastFrame()), /A ensaiar/);
@@ -54,7 +54,7 @@ test('R128: «a trabalhar» mostra o arco e o texto e o arco anda; com ativo=fal
         const antes = b.frames.length;
         await espera(400);
         assert.equal(b.frames.length, antes, 'sem movimento, nenhum redesenho');
-        assert.match(semCor(b.lastFrame()), /◜ A ensaiar/);
+        assert.match(semCor(b.lastFrame()), /⠋ A ensaiar/);
     } finally { b.unmount(); }
 });
 
@@ -86,15 +86,15 @@ test('R128: no ensaio a correr aparece o arco e o arco anda; com semMovimento fi
     const a = await comEnsaioACorrer();
     try {
         const primeiro = semCor(a.lastFrame());
-        assert.match(primeiro, /[◜◝◞◟] (A ensaiar|A arrancar)/);
+        assert.match(primeiro, /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] (A ensaiar|A arrancar)/);
         await espera(450);
-        const arcos = new Set(a.frames.map(q => semCor(q).match(/[◜◝◞◟]/)?.[0]).filter(Boolean));
+        const arcos = new Set(a.frames.map(q => semCor(q).match(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/)?.[0]).filter(Boolean));
         assert.ok(arcos.size >= 3, `o arco andou (${[...arcos].join('')})`);
     } finally { a.unmount(); }
     const b = await comEnsaioACorrer({ semMovimento: true });
     try {
         const primeiro = semCor(b.lastFrame());
-        assert.match(primeiro, /◜ /);
+        assert.match(primeiro, /⠋ /);
         const antes = b.frames.length;
         await espera(400);
         assert.equal(b.frames.length, antes, 'parado');
@@ -202,7 +202,7 @@ test('R158: o ATrabalhar com fotograma de fora não tem relógio próprio (quem 
         const antes = a.frames.length;
         await espera(350);
         assert.equal(a.frames.length, antes, 'sem redesenhos próprios');
-        assert.match(semCor(a.lastFrame()), /◞ /);
+        assert.match(semCor(a.lastFrame()), /⠹ /);
     } finally { a.unmount(); }
 });
 

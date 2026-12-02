@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T11:08:52.134Z",
- "seal": "2b06359481de3540b6ba5867b4b1858dafa4ef6beb42529cfc4568f466fe9003",
+ "created": "2026-12-02T11:23:53.652Z",
+ "seal": "c235342f0fce74ac18fe14887f033a9f8c74c1b22c9bfc654c3f7741c9bb68de",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 21526,
-   "sha256": "7c75fd64d790cca2132a707a72472bbdb15b4be82ba274d8e2a0c9e87da66ead"
+   "size": 23071,
+   "sha256": "09a7532cf39fa788f129a35065302df28ae6125dfe99d228ebf41df68dc9b5b8"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 17138,
-   "sha256": "d79b472d77aa19288f40221fe3970a5e3a74141795063a578f33fbf3eefbdf57"
+   "size": 17202,
+   "sha256": "9b9203a01ce3307ee23a75e002642a6eb1b4f25a15a15bddce295498dbb71b50"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 79942,
-   "sha256": "8a91dbe8025b0801c0df7e73067c3c560ab56ca2fed5b28ab4554c7fc80a37cc"
+   "size": 80423,
+   "sha256": "8f303a20d874ec54dcd3743445c055303914b81aaf765e942d93b5bf50774480"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-159.md",
-   "size": 130833,
-   "sha256": "e758217eb30c4e375e6999a12bd8b58d481e52d0ddfae3c8f181688f6cee48c0"
+   "path": "SNIPER_PROJECT_STATUS-160.md",
+   "size": 131434,
+   "sha256": "a1fc640cbdab3d02b7bf7c39247cf33abb13b9dec88ff20166115d78f115e5d1"
   },
   {
    "path": "chicla.policy.json",
@@ -130,8 +130,8 @@
   },
   {
    "path": "cli/src/ecra-ensaio.js",
-   "size": 6910,
-   "sha256": "3539fef529518fbd856734cf3e5af2057cc99d76b128ff6306f9a08d72c31e06"
+   "size": 6916,
+   "sha256": "33a90865469b31d1f8ee21f0e38d05f9f1320393b19defc2d356c467bb383a42"
   },
   {
    "path": "cli/src/ecra-estado.js",
@@ -170,8 +170,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 11394,
-   "sha256": "824e2681853ad3e109be23e7ae5a3b6724ba007b6f58f9c89ba7f8a974908692"
+   "size": 11397,
+   "sha256": "b66f1f8af6c1fae0fd3e0aca2c5d14209bdd6108c0e63419365f6abd2ef732c9"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -210,8 +210,8 @@
   },
   {
    "path": "cli/src/movimento.js",
-   "size": 2970,
-   "sha256": "fe872fa742967a585d094ff342f34323e250fec2e4be5d58fd42845316c205bd"
+   "size": 3074,
+   "sha256": "a69c89d8862aa4d6eb38eb48c89e7fa46868cea8dd3fc1c739be47b692d4ba1c"
   },
   {
    "path": "cli/src/onboarding.js",
@@ -405,8 +405,8 @@
   },
   {
    "path": "cli/test/movimento.test.js",
-   "size": 11303,
-   "sha256": "dc95cf6052a78d7670b49bcc935f19da8ecceee94df51c1dfb22d2147794e4eb"
+   "size": 11430,
+   "sha256": "356fc8e879b61739e0d181559fbc12b8a7b25c005c27771f6ec596f5ccfc5d94"
   },
   {
    "path": "cli/test/nome-no-cabecalho.test.js",
@@ -435,8 +435,8 @@
   },
   {
    "path": "cli/test/sem-spinner-de-pontos.test.js",
-   "size": 1423,
-   "sha256": "0242c99252cc0c2364774703e50c8b9d9f19c1024c53d5b4bfafc16e11afd0fc"
+   "size": 1498,
+   "sha256": "88b3d9bd9317be385c679df7673a7ede1da779ae892684bf35c41a5b2afa8081"
   },
   {
    "path": "cli/test/tema-estados.test.js",
@@ -480,8 +480,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 19236,
-   "sha256": "d85856c3ec91a84415d3c2b96fa339c352ab33d7bbc0195d6791f1b782ddf202"
+   "size": 19450,
+   "sha256": "816a0ad051b4d2f2fe033415a983209d0820dc28c4b8a8dad8833e027a53e9b9"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -852,6 +852,11 @@
    "path": "docs/archive/status/status-archive-done-15-15.md",
    "size": 423,
    "sha256": "52bf422fa609f8efd68b1e2285df3cc55cb13bfa83446a49e92460ffdd9af453"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-150-150.md",
+   "size": 510,
+   "sha256": "9f104bc1d2e431c0f332e55b2f30532a41e50fee015fd95fa49356df0794042a"
   },
   {
    "path": "docs/archive/status/status-archive-done-16-23.md",
@@ -1811,7 +1816,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "d4d8ba0c1b3a21eb69ce8da6171ff2c71847633795bc10624ada01fedbfa31b7"
+   "sha256": "c08ed2c5d7d003f4b00beaf5240b8c36cf157d859255641f7ad188a135b59af4"
   }
  ]
 }

@@ -49,7 +49,7 @@ export function lerArgumentos(argv) {
         if (nome === '--mockup') { r.mockup = true; continue; } // galeria dos 20 ecrãs do mockup em Ink (R143, D153)
         if (nome === '--tatico') { r.tatico = true; continue; } // ecrã de estado na linguagem tática (R146, D158); desde a R152 com dados reais
         if (nome === '--demo') { r.demo = true; continue; } // com --tatico: os estados fixos do modelo em vez dos dados reais (R152)
-        if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem arco nem brilho (D128)
+        if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem spinner nem brilho (D128)
         if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --tema, --cores, --compact, --arranque, --fundos, --mockup, --tatico, --demo ou --no-motion.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };

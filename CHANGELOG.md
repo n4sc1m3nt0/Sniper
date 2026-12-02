@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=159 file=SNIPER_PROJECT_STATUS-159.md app_sha256_12=b8e8a18cc8bb changelog_sha256_12=4f12d386a2d8 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=160 file=SNIPER_PROJECT_STATUS-160.md app_sha256_12=d582c7999950 changelog_sha256_12=da8db1523399 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`
+
+## Round 160 — o spinner de pontos no lugar do arco (D177) (v2.0.160)
+
+- **Pedido do dono:** preferiu o spinner de pontos «em todo lado» por se enquadrar melhor com a nova estética, e pediu a troca já, sem esperar pelo gate da R159. Mudança de uma decisão dele (D128/D129: o arco), por isso a D177.
+- **D177 (decidida pelo dono):** a rotação de «a trabalhar» passa do arco `◜◝◞◟` para `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`. O brilho, o ritmo (D176) e o `--no-motion` ficam. Só o ensaio a correr tem «a trabalhar», por isso é o único sítio onde se vê.
+- **Feito:** em `movimento.js`, `ARCO` passa a `PONTOS` e `fotogramaDoArco` a `fotogramaDosPontos`; comentários corrigidos em `entrada.js` e `ecra-ensaio.js`; três linhas de `docs/DESIGN-CLI.md` (inclui tirar a D131, já caída na D176).
+- **Ficheiros de código: três** (`movimento.js`, `entrada.js`, `ecra-ensaio.js`; os dois últimos só em comentários).
+- **Testes:** nenhum novo; os que fixavam o arco foram reescritos (`movimento.test.js`, `sem-spinner-de-pontos.test.js`, este agora guarda que o arco e a barra `░` não voltam) e vistos falhar (5) antes da mudança. Não fiz estrago de propósito. Núcleo 513, CLI 507; `typecheck` limpo.
+- **Não corri:** nada num Terminal.app; o dono ver como os pontos se desenham e se não soluçam.
+- **Nota:** a D176 (R159) não está escrita no `ROADMAP.md` (só no CHANGELOG e no ficheiro de estado); não a acrescentei. O `SIMBOLOS.aTrabalhar` já não existe (tirado na R129); a nota da R158 está desatualizada.
 
 ## Round 159 — o movimento a 10 por segundo em qualquer modo (D176) (v2.0.159)
 

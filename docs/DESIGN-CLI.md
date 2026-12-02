@@ -58,7 +58,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 **Modo e risco.** `simulação` com ponto amarelo; `gravação real` com ponto rosa. Em gravação real, em estados incertos e em erros não há decoração: texto sóbrio e o que fazer (por exemplo, «Não voltes a gravar. Abre a lista no site e vê a coluna «Turmas».»).
 
-**Símbolos.** `✔ ✖ ▲ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é um arco, `◜◝◞◟`, e o texto de «a trabalhar» tem um brilho que o atravessa. Deixam de se usar o spinner de pontos (`⠋⠙…`) e a barra `█░`.
+**Símbolos.** `✔ ✖ ▲ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é o spinner de pontos, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (trocado pelo arco `◜◝◞◟` na R160, D177), e o texto de «a trabalhar» tem um brilho que o atravessa. Deixa de se usar a barra `█░`.
 
 **Movimento.** Só numa linha (o arco e o brilho); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o arco soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`.
 
@@ -111,7 +111,7 @@ Fundo geral e cor de texto são os do terminal; só os fundos de realce são pin
 
 > Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
-Só Unicode: feito `✔`, falhou `✖`, incerto `▲`, por fazer `○`, escolhido `◉`, cursor `❯`, a trabalhar o arco `◜◝◞◟` (do `movimento.js`; o spinner de pontos saiu na R129), barra `━` e `╌` (R122; o ponto do modo é `●`), gráfico de linha `▁▂▃▄▅▆▇█`.
+Só Unicode: feito `✔`, falhou `✖`, incerto `▲`, por fazer `○`, escolhido `◉`, cursor `❯`, a trabalhar o spinner de pontos `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (do `movimento.js`; na R129 tinha saído e o arco `◜◝◞◟` ocupou o lugar; voltou na R160, D177), barra `━` e `╌` (R122; o ponto do modo é `●`), gráfico de linha `▁▂▃▄▅▆▇█`.
 
 ## Peças comuns
 
@@ -139,7 +139,7 @@ Português de Portugal, frases curtas, verbos de ação. Um erro diz o que acont
 
 > Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
-Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176). Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (o arco `◜◝◞◟` e o brilho em negrito, para se ver sem cor); o ritmo segue o modo (10 por segundo em simulação, 1 na gravação real; D131); só o ensaio a correr tem «a trabalhar».
+Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176). Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (o arco `◜◝◞◟` e o brilho em negrito, para se ver sem cor); só o ensaio a correr tem «a trabalhar». **R160 (D177):** o arco dá lugar ao spinner de pontos, o brilho fica. **R159 (D176):** o ritmo é de 10 por segundo em qualquer modo (a D131, 1 por segundo no dia D, caiu).
 
 ## Como se verifica
 

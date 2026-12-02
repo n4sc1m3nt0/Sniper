@@ -47,8 +47,8 @@ function Fim({ fim, linhas, quantas }) {
 export function EcraEnsaio({ colunas, linhas, modo, versao, bloqueio = null, lancar, semMovimento = false }) {
     const e = useRef({ fase: 'aviso', texto: '', registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
-    // Um só ritmo para o ecrã (R158): com o arco a andar, o relógio dele redesenha também o registo (lê-o de `e.current`);
-    // sem arco (--no-motion), o registo agenda o seu próprio redesenho ao mesmo ritmo. No máximo 10 por segundo, 1 no dia D.
+    // Um só ritmo para o ecrã (R158): com o spinner a andar, o relógio dele redesenha também o registo (lê-o de `e.current`);
+    // sem spinner (--no-motion), o registo agenda o seu próprio redesenho ao mesmo ritmo. No máximo 10 por segundo, 1 no dia D.
     const fotograma = useFotograma({ ativo: e.current.fase === 'a-correr' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = e.current.fase === 'a-correr' && !semMovimento;
     const agendar = () => {
