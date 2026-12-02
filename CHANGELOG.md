@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=163 file=SNIPER_PROJECT_STATUS-163.md app_sha256_12=bccf04af81c5 changelog_sha256_12=5f85feb32253 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=164 file=SNIPER_PROJECT_STATUS-164.md app_sha256_12=ee6f528ed2cb changelog_sha256_12=9d8957327fd4 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`
+
+## Round 164 — migração da CLI para o estilo tático, T3a: primeiro arranque (v2.0.164)
+
+- **Pedido do dono:** `avança` (o T3, partido em T3a e T3b por ser grande demais para uma ronda).
+- **CLI:** `cli/src/ecra-tatico-arranque.js` (boas-vindas, barra de passos, arranque), `cli/src/ecra-tatico.js` (ecrãs `boas-vindas` e `arranque` no encaminhamento; props `arranque`, `boasVindas`, `comAutomacao`), `cli/src/entrada.js` (passa-os ao `--tatico`, nunca ao `--demo`).
+- **Testes:** 27 novos em `cli/test/ecra-tatico-arranque.test.js`; 11 estragos de propósito, todos apanhados. Núcleo 513, CLI 569; `typecheck` limpo.
+- **Não feito:** nada visto num Terminal.app; a tecla `c` das credenciais (T3b); a sequência guiada (T4 a T6); T4 a T8.
 
 ## Round 163 — migração da CLI para o estilo tático, T2: detalhes e paleta (v2.0.163)
 

@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	4a100af0	22993
+CHANGELOG.md	f081d8fd	23743
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	364012c0	56620
+FILES.baseline.json	ba516bda	57398
 README.md	42043dc4	28615
-ROADMAP.md	cd3e8d12	84235
-SNIPER_PROJECT_STATUS-163.md	e8b4cb2b	135883
+ROADMAP.md	0ac55af3	84329
+SNIPER_PROJECT_STATUS-164.md	e3441092	136680
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -29,13 +29,14 @@ cli/src/ecra-estado.js	c3443eab	6773
 cli/src/ecra-fundos.js	9fef1a9b	2381
 cli/src/ecra-mockup.js	8b0e4d6d	4921
 cli/src/ecra-tatico-ajuda.js	28bddd0c	4013
+cli/src/ecra-tatico-arranque.js	bfc3ac65	5560
 cli/src/ecra-tatico-detalhes.js	24c78f7b	3712
 cli/src/ecra-tatico-paleta.js	dd6130a1	3496
-cli/src/ecra-tatico.js	3f6e4d64	13641
+cli/src/ecra-tatico.js	7c768bc4	15129
 cli/src/ecra-turmas.js	c3054f3f	8673
 cli/src/ecra.js	985ab4ca	3199
 cli/src/ensaio.js	d39b5ab2	4595
-cli/src/entrada.js	c69abcf1	11670
+cli/src/entrada.js	3ba0a62d	12067
 cli/src/escrever-env.js	a5276d48	3999
 cli/src/fluxo-credenciais.js	845f049a	3519
 cli/src/fundo-terminal.js	f32f9446	3434
@@ -66,6 +67,7 @@ cli/test/ecra-automacao.test.js	8a073b9b	12901
 cli/test/ecra-estado.test.js	c44583f4	8096
 cli/test/ecra-mockup.test.js	65e638e1	8921
 cli/test/ecra-tatico-ajuda.test.js	51037489	9851
+cli/test/ecra-tatico-arranque.test.js	ba62d85e	12424
 cli/test/ecra-tatico-detalhes-paleta.test.js	18afdfc3	9296
 cli/test/ecra-tatico-real.test.js	f4bed198	7087
 cli/test/ecra-tatico.test.js	41baacfa	26478
@@ -100,7 +102,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	fc336083	20309
+docs/DESIGN-CLI.md	2adc9f61	20510
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -210,6 +212,7 @@ docs/archive/status/status-archive-done-76-76.md	39809975	431
 docs/archive/status/status-archive-done-77-100.md	7b4355c0	2831
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
+docs/archive/status/status-archive-gates-164.md	ff54336d	1220
 docs/mockup/ASPETO-DA-CLI-v2.html	7152e68e	2988233
 docs/mockup/ASPETO-DA-CLI.html	81a9aafb	2786088
 docs/mockup/LEIA-ME.md	60b5b89f	18279
@@ -369,4 +372,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	08e83c0a	449
+version.mjs	9a71aa30	451

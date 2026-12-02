@@ -10,6 +10,7 @@ import { useDadosAoVivo } from './ao-vivo.js';
 import { Titulo, Selo, EtiquetaDoModo, Cabecalho, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
 import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 import { EcraDetalhesTatico } from './ecra-tatico-detalhes.js';
+import { EcraBoasVindasTatico, EcraArranqueTatico } from './ecra-tatico-arranque.js';
 import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta } from './ecra-tatico-paleta.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
@@ -147,11 +148,16 @@ export function EcraTatico({ estado, colunas, linhas, vivas }) {
  */
 /**
  * O encaminhamento das teclas do `AppTatico`, puro para se poder testar (R162, T1; R163, T2). `ecra` é o ecrã aberto por cima do estado:
- * `null`, `'ajuda'`, `'detalhes'` ou `'paleta'`. Com um ecrã aberto o Esc fecha-o em vez de sair, não se abre outro por cima, e as setas do `--demo`
+ * `null`, `'ajuda'`, `'detalhes'`, `'paleta'` ou, no primeiro arranque (R164), `'boas-vindas'` e `'arranque'`. Com um ecrã aberto o Esc fecha-o em vez de sair, não se abre outro por cima, e as setas do `--demo`
  * não mexem no estado por baixo; `q` sai sempre, **menos na paleta**, onde todas as teclas são da pesquisa.
- * @returns {'sair' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-paleta' | 'paleta-tecla' | 'fechar-ecra' | 'seguinte' | 'anterior' | null}
+ * @returns {'sair' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-paleta' | 'paleta-tecla' | 'fechar-ecra' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
  */
 export function acaoDaTecla({ tecla, chave, ecra }) {
+    if (ecra === 'boas-vindas' || ecra === 'arranque') { // o primeiro arranque (R164): só Enter, `s` (só nas boas-vindas) e `q`; o resto não abre nada por cima
+        if (chave.return) return 'continuar';
+        if (tecla === 'q') return 'sair';
+        return tecla === 's' && ecra === 'boas-vindas' ? 'saltar' : null;
+    }
     if (chave.escape) return ecra ? 'fechar-ecra' : 'sair';
     if (ecra === 'paleta') return 'paleta-tecla';
     if (tecla === 'q') return 'sair';
@@ -164,13 +170,17 @@ export function acaoDaTecla({ tecla, chave, ecra }) {
     return null;
 }
 
-export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000 } = {}) {
+/**
+ * @param {{ rato?: any, ler?: () => any, caminhos?: any, intervaloMs?: number, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, boasVindas?: { turmasPorEscolher: number } | null, comAutomacao?: boolean }} [props]
+ * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
+ */
+export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
     const [tamanho, definirTamanho] = useState(medir);
     const [indice, definirIndice] = useState(0);
-    const [ecra, definirEcra] = useState(null); // o ecrã aberto por cima do estado: ajuda «?», detalhes «d» ou paleta «:»; Esc fecha (R162, R163)
+    const [ecra, definirEcra] = useState(() => (arranque && boasVindas ? 'boas-vindas' : arranque ? 'arranque' : null)); // o ecrã aberto por cima do estado: ajuda «?», detalhes «d» ou paleta «:»; Esc fecha (R162, R163)
     const [paleta, definirPaleta] = useState(PALETA_VAZIA);
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     useEffect(() => {
@@ -190,11 +200,14 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000 } = {}) {
         else if (acao === 'alternar-detalhes') definirEcra(e => (e ? null : 'detalhes'));
         else if (acao === 'abrir-paleta') { definirPaleta(PALETA_VAZIA); definirEcra('paleta'); }
         else if (acao === 'paleta-tecla') definirPaleta(p => reduzirPaleta(p, { tecla, chave }));
-        else if (acao === 'fechar-ecra') definirEcra(null);
+        else if (acao === 'fechar-ecra' || acao === 'saltar') definirEcra(null);
+        else if (acao === 'continuar') definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null));
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     });
     const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
+    if (ecra === 'boas-vindas') return h(EcraBoasVindasTatico, { modo: estado.modo, hora: estado.hora, credenciais: arranque, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, ...tamanho });
+    if (ecra === 'arranque') return h(EcraArranqueTatico, { modo: estado.modo, hora: estado.hora, credenciais: arranque, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: TECLAS_VIVAS, ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado, caminhos, ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
