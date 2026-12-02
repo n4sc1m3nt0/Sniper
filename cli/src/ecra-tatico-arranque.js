@@ -1,5 +1,5 @@
 // Primeiro arranque na linguagem tática (R164, T3a; D178, D179): as boas-vindas com a barra de passos e o arranque (estado das credenciais).
-// Substituem `ecra-boas-vindas.js` e `ecra-arranque.js` do estilo antigo. Só mostram: o fluxo que escreve as credenciais é o T3b (D107).
+// Substituem `ecra-boas-vindas.js` e `ecra-arranque.js` do estilo antigo. Só mostram: o fluxo que escreve as credenciais (`c`) é o `ecra-tatico-credenciais.js` (R165, T3b; D107).
 // Só recebem «sim ou não» sobre as credenciais, nunca valores do `.env` (D106). Os passos e a regra de quando aparecem são os de `onboarding.js`.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
@@ -26,13 +26,13 @@ export function BarraDePassos({ passos, atual }) {
     }));
 }
 
-function Rodape({ teclas }) {
+export function Rodape({ teclas }) {
     return h(Box, { paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`)))));
 }
 
-const branco = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
-const secao = (chave, nome, interior) => h(Box, { key: chave, paddingX: 1 }, h(Titulo, { nome, largura: interior }));
-const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'wrap' }, ...filhos));
+export const branco = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
+export const secao = (chave, nome, interior) => h(Box, { key: chave, paddingX: 1 }, h(Titulo, { nome, largura: interior }));
+export const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'wrap' }, ...filhos));
 
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
 export function EcraBoasVindasTatico({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, colunas, linhas }) {
@@ -55,8 +55,8 @@ export function EcraBoasVindasTatico({ modo, hora = '', credenciais, turmasPorEs
         h(Rodape, { key: 'rodape', teclas: [['Enter', 'começa'], ['s', 'salta'], ['q', 'fechar']] }));
 }
 
-/** @param {{ modo: string, hora?: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean }, colunas: number, linhas: number }} props */
-export function EcraArranqueTatico({ modo, hora = '', credenciais, colunas, linhas }) {
+/** @param {{ modo: string, hora?: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean }, comFluxo?: boolean, colunas: number, linhas: number }} props `comFluxo`: há como escrever o `.env`, por isso o rodapé promete o `c` (R165). */
+export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = false, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { existe, utilizador, palavraPasse } = credenciais;
@@ -71,5 +71,5 @@ export function EcraArranqueTatico({ modo, hora = '', credenciais, colunas, linh
         linha('onde', h(Text, { color: T.secundario }, `Ficam no ficheiro .env desta pasta${existe ? '' : ' (ainda não existe)'}, fora do git e dos zips. A palavra-passe nunca aparece no ecrã.`)),
         ...(utilizador && palavraPasse ? [] : [linha('copiar', h(Text, { color: T.dados }, 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.'))]),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ['q', 'fechar']] }));
+        h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'fechar']] }));
 }
