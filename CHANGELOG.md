@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=171 file=SNIPER_PROJECT_STATUS-171.md app_sha256_12=62623c575f0b changelog_sha256_12=9d90a4321fa0 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=172 file=SNIPER_PROJECT_STATUS-172.md app_sha256_12=c265d7534bf9 changelog_sha256_12=d9c0fa90af40 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`
+
+## Round 172 — D180: o rodapé tático a 80×24 (v2.0.172)
+
+- **Pedido do dono:** aceitou a sugestão da D180 (opção 1) e disse `avança`. A T7 não arrancou: muda o que `npm run cli` faz por omissão e há duas decisões do dono (D181, D182), por isso fez-se só a D180 e deixaram-se as duas decisões por escrito.
+- **CLI:** `ecra-tatico.js`: o `Rodape` do compacto escreve `q fechar` quando a `a` está viva; sem a `a`, e no ecrã completo, fica «q fechar (o bot continua)». A frase fica na ajuda `?`.
+- **Testes:** 1 novo em `cli/test/ecra-tatico-automacao.test.js` (escrito antes e visto falhar); 2 estragos de propósito, os 2 apanhados. Núcleo 513, CLI 691; `typecheck` limpo.
+- **Não feito:** a T7; nada visto num Terminal.app. **Abertas:** D181 e D182.
 
 ## Round 171 — migração da CLI para o estilo tático, T6: a automação (v2.0.171)
 

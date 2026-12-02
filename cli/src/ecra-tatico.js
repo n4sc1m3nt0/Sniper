@@ -75,11 +75,12 @@ function lerPropostaSegura(ler) {
     try { const p = ler(); return p && Array.isArray(p.grupos) ? p : PROPOSTA_ILEGIVEL; } catch { return PROPOSTA_ILEGIVEL; }
 }
 
-function Rodape({ janela, vivas }) {
+function Rodape({ janela, vivas, compacto = false }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
     const teclas = TECLAS_DO_MODELO
         .filter(([t]) => (vivas ? vivas.has(t) : t !== 'a')) // sem `vivas` (o modelo puro, D160) o `a` não existe: só aparece quando está viva (R171)
-        .filter(([t]) => !(janela && (t === 'e' || t === 't')));
+        .filter(([t]) => !(janela && (t === 'e' || t === 't')))
+        .map(([t, nome]) => [t, compacto && t === 'q' && vivas?.has('a') ? 'fechar' : nome]); // D180 (R172): a 80×24 o rodapé já enche as 78 colunas; com a `a` viva o `q` perde «(o bot continua)», que fica na ajuda `?`
     return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
 }
 
@@ -124,7 +125,7 @@ function CorpoCompacto({ estado, colunas, linhas, vivas }) {
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas }))
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true }))
     ];
 }
 

@@ -301,3 +301,16 @@ test('o rodapé do modelo puro (sem `vivas`) não traz `a automação`; com toda
         assert.match(semCor(todas.lastFrame()), /a automação\s+q fechar/);
     } finally { puro.unmount(); todas.unmount(); }
 });
+
+test('D180 (R172): a 80×24 com a `a` viva o rodapé acaba em «q fechar» sem cortes; sem a `a` mantém «(o bot continua)»; no ecrã completo a frase fica sempre', async () => {
+    const { EcraTatico } = await import('../src/ecra-tatico.js');
+    const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+    const quadro = (colunas, linhas, vivas) => { const r = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas, linhas, vivas })); const q = semCor(r.lastFrame()); r.unmount(); return q; };
+    const todas = new Set(['?', 'd', ':', 'q', 't', 'e', 'a']);
+    const semA = new Set(['?', 'd', ':', 'q', 't', 'e']);
+    const compactoComA = quadro(80, 24, todas);
+    assert.match(compactoComA, /a automação\s+q fechar\s*$/m);
+    assert.doesNotMatch(compactoComA, /o bot/);
+    assert.match(quadro(80, 24, semA), /q fechar \(o bot continua\)/, 'sem a `a` cabe inteira');
+    assert.match(quadro(100, 30, todas), /a automação\s+q fechar \(o bot continua\)/, 'no ecrã completo cabe sempre');
+});
