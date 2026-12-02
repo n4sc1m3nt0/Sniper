@@ -12,6 +12,7 @@ import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 import { EcraDetalhesTatico } from './ecra-tatico-detalhes.js';
 import { EcraBoasVindasTatico, EcraArranqueTatico } from './ecra-tatico-arranque.js';
 import { FluxoCredenciaisTatico } from './ecra-tatico-credenciais.js';
+import { FluxoTurmasTatico } from './ecra-tatico-turmas.js';
 import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta } from './ecra-tatico-paleta.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
@@ -62,6 +63,13 @@ const TECLAS_DO_MODELO = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], 
  * o `AppTatico` só mostra estas no rodapé, para nunca prometer uma tecla que não faz nada (honesta antes de bonita).
  */
 export const TECLAS_VIVAS = new Set(['?', 'd', ':', 'q']);
+const TECLAS_VIVAS_COM_TURMAS = new Set([...TECLAS_VIVAS, 't']); // R167: o `t` só é vivo quando há como ler a proposta
+const PROPOSTA_ILEGIVEL = { erro: 'Não consegui ler a proposta.', grupos: [], jaPreenchidas: 0 };
+
+/** Uma leitura que rebenta nunca mostra a mensagem do erro (pode trazer caminhos). */
+function lerPropostaSegura(ler) {
+    try { const p = ler(); return p && Array.isArray(p.grupos) ? p : PROPOSTA_ILEGIVEL; } catch { return PROPOSTA_ILEGIVEL; }
+}
 
 function Rodape({ janela, vivas }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
@@ -151,10 +159,12 @@ export function EcraTatico({ estado, colunas, linhas, vivas }) {
  * O encaminhamento das teclas do `AppTatico`, puro para se poder testar (R162, T1; R163, T2). `ecra` é o ecrã aberto por cima do estado:
  * `null`, `'ajuda'`, `'detalhes'`, `'paleta'` ou, no primeiro arranque (R164), `'boas-vindas'` e `'arranque'`; do arranque, `c` abre `'credenciais'` (R165), onde todas as teclas são do fluxo. Com um ecrã aberto o Esc fecha-o em vez de sair, não se abre outro por cima, e as setas do `--demo`
  * não mexem no estado por baixo; `q` sai sempre, **menos na paleta**, onde todas as teclas são da pesquisa.
- * `comFluxo`: há como escrever o `.env`; sem isso o `c` não faz nada.
- * @returns {'sair' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'fechar-ecra' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
+ * `comFluxo`: há como escrever o `.env`; sem isso o `c` não faz nada. `comTurmas`: há como ler a proposta; sem isso, ou com `janela` (perto da hora H, D160), o `t` não faz nada;
+ * com as turmas abertas (R167) só o `q` é do anfitrião, o Esc e o resto são do ecrã.
+ * @returns {'sair' | 'abrir-turmas' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'fechar-ecra' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
  */
-export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false }) {
+export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = false, janela = false }) {
+    if (ecra === 'turmas') return tecla === 'q' ? 'sair' : null; // as turmas (R167): `q` sai; o Esc, o Enter e as outras teclas são do ecrã
     if (ecra === 'credenciais') return null; // o fluxo das credenciais (R165): `q`, Esc e as outras teclas escrevem ou cancelam lá dentro, nunca aqui
     if (ecra === 'boas-vindas' || ecra === 'arranque') { // o primeiro arranque (R164): só Enter, `s` (só nas boas-vindas) e `q`; o resto não abre nada por cima
         if (chave.return) return 'continuar';
@@ -168,6 +178,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false }) {
     if (tecla === '?') return !ecra || ecra === 'ajuda' ? 'alternar-ajuda' : null;
     if (tecla === 'd') return !ecra || ecra === 'detalhes' ? 'alternar-detalhes' : null;
     if (tecla === ':') return ecra ? null : 'abrir-paleta';
+    if (tecla === 't') return !ecra && comTurmas && !janela ? 'abrir-turmas' : null;
     if (ecra) return null;
     if (chave.rightArrow) return 'seguinte'; // com dados reais o índice não se usa: as setas não mudam nada
     if (chave.leftArrow) return 'anterior';
@@ -175,11 +186,11 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false }) {
 }
 
 /**
- * @param {{ rato?: any, ler?: () => any, caminhos?: any, intervaloMs?: number, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, boasVindas?: { turmasPorEscolher: number } | null, comAutomacao?: boolean, escreverCredenciais?: (pedido: { utilizador: string, palavraPasse: string, substituir: boolean }) => any, relerCredenciais?: () => any }} [props]
+ * @param {{ rato?: any, ler?: () => any, caminhos?: any, intervaloMs?: number, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, boasVindas?: { turmasPorEscolher: number } | null, comAutomacao?: boolean, escreverCredenciais?: (pedido: { utilizador: string, palavraPasse: string, substituir: boolean }) => any, relerCredenciais?: () => any, lerTurmas?: () => any }} [props]
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais } = {}) {
+export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -187,8 +198,10 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = 
     const [indice, definirIndice] = useState(0);
     const [ecra, definirEcra] = useState(() => (arranque && boasVindas ? 'boas-vindas' : arranque ? 'arranque' : null)); // o ecrã aberto por cima do estado: ajuda «?», detalhes «d» ou paleta «:»; Esc fecha (R162, R163)
     const [paleta, definirPaleta] = useState(PALETA_VAZIA);
+    const [turmas, definirTurmas] = useState(PROPOSTA_ILEGIVEL); // a proposta lida ao abrir o `t` (R167); lê-se de novo de cada vez
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
+    const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     useEffect(() => {
         rato?.ligar();
         return () => { rato?.desligar(); };
@@ -200,19 +213,19 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = 
     }, [stdout]);
     useInput((tecla, chave) => {
         const n = ESTADOS_TATICOS.length;
-        const acao = acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais) });
+        const acao = acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), janela: Boolean(estado.janela) });
         if (acao === 'sair') exit();
         else if (acao === 'alternar-ajuda') definirEcra(e => (e ? null : 'ajuda'));
         else if (acao === 'alternar-detalhes') definirEcra(e => (e ? null : 'detalhes'));
         else if (acao === 'abrir-paleta') { definirPaleta(PALETA_VAZIA); definirEcra('paleta'); }
         else if (acao === 'paleta-tecla') definirPaleta(p => reduzirPaleta(p, { tecla, chave }));
         else if (acao === 'abrir-credenciais') definirEcra('credenciais');
+        else if (acao === 'abrir-turmas') { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }
         else if (acao === 'fechar-ecra' || acao === 'saltar') definirEcra(null);
         else if (acao === 'continuar') definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null));
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     });
-    const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     const aoTerminarCredenciais = escreveu => { // ao voltar ao arranque relê-se o estado; se a leitura falha, fica o que se tinha
         if (escreveu && relerCredenciais) { try { definirCredenciais(relerCredenciais()); } catch { /* fica o estado anterior */ } }
         definirEcra('arranque');
@@ -220,8 +233,10 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = 
     if (ecra === 'boas-vindas') return h(EcraBoasVindasTatico, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, ...tamanho });
     if (ecra === 'arranque') return h(EcraArranqueTatico, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciaisTatico, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
-    if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: TECLAS_VIVAS, ...tamanho });
+    const vivas = lerTurmas ? TECLAS_VIVAS_COM_TURMAS : TECLAS_VIVAS;
+    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, aoTerminar: () => definirEcra(null), ...tamanho });
+    if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado, caminhos, ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
-    return h(EcraTatico, { estado, vivas: TECLAS_VIVAS, ...tamanho });
+    return h(EcraTatico, { estado, vivas, ...tamanho });
 }

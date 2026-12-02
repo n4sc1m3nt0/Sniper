@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T12:45:46.386Z",
- "seal": "39e59bae71c50b2baf48f0221ca3c7b2ce639e853afff13f8d3d2803793ea767",
+ "created": "2026-12-02T22:27:30.864Z",
+ "seal": "cb0114bee1c47cfbb4f9353ce2c72fc62fd1fca4a5f7f690375c120ef091607e",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25458,
-   "sha256": "8b212366b9b261c9ce7c10c3fa8484d4507f95cae10e1b800b74be36bfa90ff1"
+   "size": 28612,
+   "sha256": "a6cb64ac7c9dd578aa9950c52ce713325d01ba92d51da3418ddfd65ec3f1ed08"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 17949,
-   "sha256": "e6aaee0babd2bb860b64c19e0b2ac488cc681c6d4e3a59b24ecc5fefe13b8d27"
+   "size": 18166,
+   "sha256": "086efd330ba32b329c1b17c894fff3eb35a077757afc6871bbac01a042df8310"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 84383,
-   "sha256": "c475430aaaa3532be7b5fa7561e4f68a70d31b79997fb23579d93f065a595ae6"
+   "size": 84569,
+   "sha256": "f417d90edad231eb2a4a4ea059433ca8e7b8489f517e05c72a9adda66a5bddc8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-165.md",
-   "size": 138955,
-   "sha256": "ec86ae04d3359f440c755f7c9afaca016c4b9c59cd2a5667ead895470c0fcc1a"
+   "path": "SNIPER_PROJECT_STATUS-167.md",
+   "size": 140674,
+   "sha256": "6c6482ba4a32555114f8b30a72e2d5aeb482aebb1567972f0ab14122a3c7dfd7"
   },
   {
    "path": "chicla.policy.json",
@@ -150,8 +150,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-ajuda.js",
-   "size": 4013,
-   "sha256": "35fd5981a9d816e396f78c644173b1e0b4a305cc2604a2f36ab3da41aede89b6"
+   "size": 4031,
+   "sha256": "bb4b2ba96b53b3179e781debc34c53a9edfcd61b964b1d35def918c6e8043fbe"
   },
   {
    "path": "cli/src/ecra-tatico-arranque.js",
@@ -174,9 +174,14 @@
    "sha256": "c633b9c9aed95c21726aa7d49113dd858f372cf0c6e5b68d43ba9507d8c23f1e"
   },
   {
+   "path": "cli/src/ecra-tatico-turmas.js",
+   "size": 8334,
+   "sha256": "85046d07e7004a834faca21ef24884d6b380242dc6e3dc1084077616530dc134"
+  },
+  {
    "path": "cli/src/ecra-tatico.js",
-   "size": 16750,
-   "sha256": "99014bd15fa331ad83fbb477369efa7d2ab17f09ed656496d014aba1b3e0b8c0"
+   "size": 18323,
+   "sha256": "ecb759917cb860d6df490086055a38e6f94b74a2e19b02616a73be210daa911c"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -195,8 +200,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 12150,
-   "sha256": "918273c7aa5e445f437b9936e11a2f47f83841f4f15a031d1ba5a1723935b8b7"
+   "size": 12161,
+   "sha256": "3a5c9a830ef5e7197e9dad3c359996d6a73c6ef13a8ace8cc0a06209236fda6c"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -367,6 +372,16 @@
    "path": "cli/test/ecra-tatico-real.test.js",
    "size": 7087,
    "sha256": "279cfed5dd797b48dcc146bef14481a2f909dc5b579168a9846f311f8303e7b4"
+  },
+  {
+   "path": "cli/test/ecra-tatico-turmas-teclado.test.js",
+   "size": 11306,
+   "sha256": "0ec0cfdd654b140eec30aed2669e007229072f9ee296243ec51bdb105695b5e5"
+  },
+  {
+   "path": "cli/test/ecra-tatico-turmas.test.js",
+   "size": 5748,
+   "sha256": "30e89a5c48573e1dc46b3fcbbf60f7da40482e893abcc417043d46e03b664796"
   },
   {
    "path": "cli/test/ecra-tatico.test.js",
@@ -922,6 +937,11 @@
    "path": "docs/archive/status/status-archive-done-152-152.md",
    "size": 425,
    "sha256": "699d6c0cc88209e85c145f8627cd5f94ac34c790596f34db9acede324c1d63f0"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-153-153.md",
+   "size": 388,
+   "sha256": "392e271ca1cf831c57fba4a90c97d0d051b73bccbfafb1b575169c244e202243"
   },
   {
    "path": "docs/archive/status/status-archive-done-16-23.md",
@@ -1886,7 +1906,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "2cb8f7039ab1b1702b76045d9ad1068ee062dedebb4c32d704d5590907d6ed64"
+   "sha256": "9c139f270844663c5b51f838892d97da5d6e06ef35bb7a68137131b581fcdabc"
   }
  ]
 }

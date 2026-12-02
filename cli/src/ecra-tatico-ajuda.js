@@ -18,6 +18,7 @@ const TECLAS = {
     '?': 'ajuda',
     d: 'detalhes',
     ':': 'comandos',
+    t: 'turmas',
     q: 'fechar (o bot continua)'
 };
 
@@ -29,7 +30,7 @@ export function textoDaAjudaTatica(modo) {
 }
 
 /** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string> }} props */
-export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(Object.keys(TECLAS)) }) {
+export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q']) }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
