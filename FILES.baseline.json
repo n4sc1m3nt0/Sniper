@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-02T08:28:30.503Z",
- "seal": "8c6b61b90e1a106f1222730753a6f3212dae48d50f8553e25c1d9ce0aeea6491",
+ "created": "2026-12-02T08:43:29.652Z",
+ "seal": "2242b58c112206b88cee4ab99f37796af6e40314e9d5289c640b4f7081e0331c",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31486,
-   "sha256": "5b5abd065254c6bb902be7430b8de6ae49aa6a5d2e916a2b800627d54940244f"
+   "size": 33226,
+   "sha256": "7af7e969d22dae8d8ba70a8f6a0285de1a4f93a1afc86aacab74eb78d21a14b3"
   },
   {
    "path": "CLAUDE.md",
@@ -36,7 +36,7 @@
   {
    "path": "FILES.manifest",
    "size": 16301,
-   "sha256": "336cb7a1dc8ab815a2b4edf5c1a3cd8a87d17629ae65498a8141f40299a5be52"
+   "sha256": "e94ee67da5d4f5a4d9de8dfac32a3026265f27c8f39287fd2b8303a8484149bd"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 78551,
-   "sha256": "fa20b127a66e706dd607184655df6e9d9b7dc010d0fa51c78f8cc05ed4d369e7"
+   "size": 78287,
+   "sha256": "7771a6a24f945cdedd5e3a2906e8d0f6676402acbb328d48ab8c9744c4b91364"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-152.md",
-   "size": 128041,
-   "sha256": "d02824e7b0f2cbf0fec05bf8f733f87a44cac96eaaaffb1ceca0a17a23fa63cd"
+   "path": "SNIPER_PROJECT_STATUS-153.md",
+   "size": 128736,
+   "sha256": "9721f147a765e2f2df94daaca88b697473827c605bb58a4cf2ae196729eb9764"
   },
   {
    "path": "chicla.policy.json",
@@ -275,8 +275,8 @@
   },
   {
    "path": "cli/test/dados-tatico-real.test.js",
-   "size": 18289,
-   "sha256": "155a4d7eba8097c396ae50c42d705cf73f8a54e6bae602e6eeb7a70a4bfbf972"
+   "size": 18269,
+   "sha256": "c6c7f8640f9d49f125c385698a6dcd252b420309a98852ac7b26eac241806c9b"
   },
   {
    "path": "cli/test/detalhes.test.js",
@@ -1195,8 +1195,8 @@
   },
   {
    "path": "src/pontosControlo.js",
-   "size": 3754,
-   "sha256": "c49bce51507c67235fbeeb023c12c04b8b829a8f45c9bd8938852c13310143b5"
+   "size": 3891,
+   "sha256": "44e30671f804d6f0ae7451c8e47d2f1c0e79bbce4118e79c809a241a1c12cda0"
   },
   {
    "path": "src/posmortem.js",
@@ -1315,8 +1315,8 @@
   },
   {
    "path": "test/checkpoints.test.js",
-   "size": 4367,
-   "sha256": "d1176d8c1f7fbb266b87b4af0880272f25bed8097a9479154990086f83eff089"
+   "size": 5184,
+   "sha256": "4cbf811d15fcb15d4ac2737c5fb0727e857967405828802f87cd31656054507f"
   },
   {
    "path": "test/cli-isolada.test.js",
@@ -1740,8 +1740,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 484,
-   "sha256": "2c573fa44b0faab404a3a0b6211ebe82c6cce88a97157ffc27a2e31a6a570c77"
+   "size": 474,
+   "sha256": "3fc7019b18e0638e6a5798f50e4895d0f5707dca2655d027986f72f0eab02e3f"
   }
  ]
 }

@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	f48369e8	31486
+CHANGELOG.md	764d2aa1	33226
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	d6bdc53d	52871
+FILES.baseline.json	3151af1b	53331
 README.md	a78c94f4	25292
-ROADMAP.md	c77c01ba	78551
-SNIPER_PROJECT_STATUS-152.md	1b3e5813	128041
+ROADMAP.md	b446f457	78287
+SNIPER_PROJECT_STATUS-153.md	9e252f8b	128736
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -53,7 +53,7 @@ cli/test/cabecalho-hora.test.js	e2cf2fcc	2904
 cli/test/campo-escondido.test.js	3a65381e	2630
 cli/test/componentes.test.js	63b5fcd2	3730
 cli/test/dados-estado.test.js	8170183f	9168
-cli/test/dados-tatico-real.test.js	6440bd7a	18289
+cli/test/dados-tatico-real.test.js	6b6343c4	18269
 cli/test/detalhes.test.js	b348a3e6	4748
 cli/test/ecra-estado.test.js	c44583f4	8096
 cli/test/ecra-mockup.test.js	65e638e1	8921
@@ -237,7 +237,7 @@ src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	16af766c	3511
-src/pontosControlo.js	3fd0b4b1	3754
+src/pontosControlo.js	ec6f47a8	3891
 src/posmortem.js	401081b1	3406
 src/preflight.js	8590f0f3	7937
 src/processos.js	2ffb6495	1653
@@ -261,7 +261,7 @@ test/anonimizar.test.js	f041a25b	5745
 test/calendario.test.js	32160a7f	6256
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
-test/checkpoints.test.js	4d6b819c	4367
+test/checkpoints.test.js	b559f8e2	5184
 test/cli-isolada.test.js	df842e4e	2725
 test/cli-tools.test.js	d88cd8cc	7952
 test/config-exemplo.test.js	886be5ca	1987
@@ -346,4 +346,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8319272d	484
+version.mjs	60373a4a	474

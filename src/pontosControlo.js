@@ -3,8 +3,9 @@ const { opcoesDeLancamento } = require('./processos');
 const { lerConfig } = require('./config');
 const { enviarPush } = require('./notificacoes');
 
-/** @type {Array<[string, number]>} */
-const PONTOS = [['T-60', 60_000], ['T-10', 10_000], ['T-2', 2_000]];
+/** D172 (R153): T-60, T-10 e T-2 são minutos antes da hora H (o dono confirmou); a antecedência está em milissegundos.
+ * @type {Array<[string, number]>} */
+const PONTOS = [['T-60', 60 * 60_000], ['T-10', 10 * 60_000], ['T-2', 2 * 60_000]];
 
 async function executarPontosDeControlo({ alvo, offsetServidorMs = 0, agora = Date.now,
     esperarAte, verificar, notificar, antesDoPonto = async (_ponto) => true }) {

@@ -68,10 +68,10 @@ test('à espera, com só três verificações lidas, nunca diz «EM POSIÇÃO»:
     assert.equal(construir(agendadorDe({}), { agora: new Date('2026-12-01T16:30:00.000Z') }).janela, false, 'a 16 minutos ainda não');
 });
 
-test('os pontos de controlo usam o tempo real do núcleo (segundos antes da hora H) com hora até ao segundo', () => {
+test('os pontos de controlo usam o tempo real do núcleo (minutos antes da hora H, D172)', () => {
     const e = construir(agendadorDe({}));
-    assert.deepEqual(e.pontos.map(p => `${p.nome}|${p.hora}|${p.feito}`), ['T-60|16:45:00|false', 'T-10|16:45:50|false', 'T-2 |16:45:58|false']);
-    assert.deepEqual(e.situacao, ['A aguardar a abertura', 'próximo ponto: T-60 às 16:45:00']);
+    assert.deepEqual(e.pontos.map(p => `${p.nome}|${p.hora}|${p.feito}`), ['T-60|15:46:00|false', 'T-10|16:36:00|false', 'T-2 |16:44:00|false']);
+    assert.deepEqual(e.situacao, ['A aguardar a abertura', 'próximo ponto: T-60 às 15:46:00']);
 });
 
 test('com as seis verificações lidas e certas: EM POSIÇÃO, e o texto do modo é o do modo', () => {
