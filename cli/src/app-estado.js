@@ -9,6 +9,7 @@ import { EcraBoasVindas } from './ecra-boas-vindas.js';
 import { FluxoCredenciais } from './fluxo-credenciais.js';
 import { EcraTurmas } from './ecra-turmas.js';
 import { EcraEnsaio } from './ecra-ensaio.js';
+import { EcraAutomacao } from './ecra-automacao.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { filtrarComandos, indiceValido } from './paleta.js';
 
@@ -20,8 +21,8 @@ export function bloqueioDoEnsaio(lerTurmas) {
     return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio lê o config.json: escolhe as turmas (t) e preenche-o primeiro.`;
 }
 
-/** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
-export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, semMovimento = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, escreverCredenciais, relerCredenciais }) {
+/** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, lerAutomacao?: () => any, executarAutomacao?: (qual: 'instalar' | 'remover') => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
+export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, semMovimento = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, lerAutomacao, executarAutomacao, escreverCredenciais, relerCredenciais }) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || 80, linhas: stdout.rows || 24 });
@@ -40,6 +41,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
     const [naBoasVindas, definirNaBoasVindas] = useState(Boolean(boasVindas && arranque)); // as boas-vindas vêm antes do arranque, só no primeiro arranque (D121); s salta tudo
     const [turmas, definirTurmas] = useState(null); // «t» abre o ecrã de escolher turmas (D113); Esc volta
     const [ensaio, definirEnsaio] = useState(null); // «e» abre o ecrã do ensaio (D116); Esc volta e pára o que estiver a correr
+    const [automacao, definirAutomacao] = useState(null); // «a» abre o ecrã de automação (R155); Esc volta
     const [guiado, definirGuiado] = useState(Boolean(boasVindas && arranque)); // no primeiro arranque, as turmas e o ensaio abrem em sequência depois das credenciais (D130); só acaba com Esc ou «s»
     const abrirEnsaio = () => { if (lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) }); };
     const depoisDeArranque = () => { // o passo seguinte do onboarding: turmas (se faltam grupos), senão ensaio
@@ -64,6 +66,10 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
             if (chave.escape) { definirTurmas(null); if (guiado) abrirEnsaio(); }
             return;
         }
+        if (automacao) { // com a automação aberta, só o Esc é daqui; o resto é do ecrã
+            if (chave.escape) definirAutomacao(null);
+            return;
+        }
         if (ensaio) { // com o ensaio aberto, só o Esc é daqui; o resto é do ecrã
             if (chave.escape) { definirEnsaio(null); definirGuiado(false); }
             return;
@@ -81,6 +87,7 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         else if (tecla === '?') definirAjuda(visivel => !visivel);
         else if (tecla === 'd') definirDetalhes(visivel => !visivel);
         else if (tecla === 't' && lerTurmas) definirTurmas(lerTurmas());
+        else if (tecla === 'a' && lerAutomacao && executarAutomacao) definirAutomacao(true);
         else if (tecla === 'e' && lancarEnsaio) definirEnsaio({ bloqueio: bloqueioDoEnsaio(lerTurmas) });
     });
     if (naBoasVindas) return h(EcraBoasVindas, { ...tamanho, modo, versao, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher });
@@ -89,7 +96,8 @@ export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = fa
         return h(EcraArranque, { ...tamanho, modo, versao, credenciais, comFluxo: Boolean(escreverCredenciais) },
             fluxo ? h(FluxoCredenciais, { credenciais, escrever: escreverCredenciais, aoTerminar }) : null);
     }
+    if (automacao) return h(EcraAutomacao, { ...tamanho, modo, versao, ler: lerAutomacao, acao: executarAutomacao });
     if (ensaio) return h(EcraEnsaio, { ...tamanho, modo, versao, bloqueio: ensaio.bloqueio, lancar: lancarEnsaio, semMovimento });
     if (turmas) return h(EcraTurmas, { ...tamanho, modo, versao, proposta: turmas, gravar: gravarTurmas });
-    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio) });
+    return h(EcraEstado, { ...tamanho, modo, versao, dados, ajudaVisivel, detalhes, caminhos, paleta, comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacao: Boolean(lerAutomacao && executarAutomacao) });
 }

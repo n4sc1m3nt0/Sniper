@@ -1,7 +1,7 @@
 // Entrada da CLI (R106, D96): decide entre interface e texto simples, escolhe o modo e os
 // caminhos, corre o ecrã no ecrã alternativo e garante que o terminal fica restaurado
 // (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal.
-// Nunca escreve no estado nem no registo (regra 2); as únicas escritas são as das credenciais no `.env` (R112) e as da escolha das turmas em `config.proposto.json` (R114), a pedido do dono; e lança o ensaio do bot como processo filho, só depois de o dono escrever «sim» (R116).
+// Nunca escreve no estado nem no registo (regra 2); as únicas escritas são as das credenciais no `.env` (R112) e as da escolha das turmas em `config.proposto.json` (R114), a pedido do dono; lança o ensaio do bot como processo filho, só depois de o dono escrever «sim» (R116); e a automação (R155, tecla `a`) instala o agente do launchd e agenda o despertar do Mac, só depois do «sim» e só no macOS; do `config.json` lê só o dia e a hora (D173).
 import { createElement as h } from 'react';
 import { render } from 'ink';
 import { createRequire } from 'node:module';
@@ -21,6 +21,7 @@ import { lerProposta } from './ecra-turmas.js';
 import { precisaDeBoasVindas } from './onboarding.js';
 import { gravarEscolhas } from './gravar-escolhas.js';
 import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
+import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao } from './automacao.js';
 import { readFileSync } from 'node:fs';
 import { SIMBOLOS } from './tema.js';
 
@@ -96,7 +97,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerTatico = opcoes => lerDadosTatico(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElemento = props => h(AppEstado, props), criarElementoFundos = props => h(AppFundos, props), criarElementoMockup = props => h(AppMockup, props), criarElementoTatico = props => h(AppTatico, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerTatico = opcoes => lerDadosTatico(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElemento = props => h(AppEstado, props), criarElementoFundos = props => h(AppFundos, props), criarElementoMockup = props => h(AppMockup, props), criarElementoTatico = props => h(AppTatico, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -141,7 +142,7 @@ export async function executar({
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
         if (args.tatico) fundo = fundoDoTerminal({ env });
-        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, ler: args.demo ? undefined : lerTaticoAoVivo }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, ler: args.demo ? undefined : lerTaticoAoVivo }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, lerAutomacao, executarAutomacao, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

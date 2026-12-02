@@ -1,17 +1,23 @@
 # Automação no macOS
 
+## Pela CLI (o caminho normal)
+
+Abre `npm run cli` e carrega na tecla `a`. O ecrã mostra o que vai mudar no computador, pede um «sim» escrito e faz tudo sozinho: escreve e valida o agente do launchd, carrega-o, arranca o agendador e agenda o despertar do Mac 90 minutos antes da hora H (a margem tem de passar de 60 minutos, porque o agendador só dá o arranque por bom se as condições estiverem verificadas até T-60). O `pmset` precisa de administrador: o macOS abre a sua própria janela e a palavra-passe nunca passa pela CLI. Para tirar tudo, escreve `remover` no mesmo ecrã (descarrega o agente, apaga-o e cancela o despertar). Só no macOS. Se alguma coisa falhar, o ecrã diz em que passo e o que ficou feito.
+
+O resto deste documento é o que o ecrã faz, passo a passo, para quem quiser fazê-lo à mão ou perceber o que se passa.
+
 Este projeto deve usar a hora local indicada em `config.json`. O agendador valida essa data/hora, sincroniza o alvo com o cabeçalho HTTP `Date` do servidor e mantém o browser autenticado durante o aquecimento.
 
 ## Acordar o Mac antes da inscrição
 
-Liga o Mac à corrente, deixa a tampa aberta e agenda um despertar único alguns minutos antes de `diaExecucao`/`horaExecucao`. `pmset` exige permissões de administrador:
+Liga o Mac à corrente, deixa a tampa aberta e agenda um despertar único cerca de 90 minutos antes de `diaExecucao`/`horaExecucao`. `pmset` exige permissões de administrador:
 
 ```bash
 sudo pmset schedule wakeorpoweron "MM/DD/YY HH:MM:SS"
 pmset -g sched
 ```
 
-Substitui a data/hora pelo horário local do Mac, com o despertar 5–10 minutos antes da abertura. O formato aceite por `pmset` é mês/dia/ano e hora de 24 horas. Para cancelar o evento, usa exatamente a mesma data/hora:
+Substitui a data/hora pelo horário local do Mac, com o despertar 90 minutos antes da abertura (tem de passar de 60: o agendador só dá o arranque por bom se as condições estiverem verificadas até T-60, e um despertar a 10 minutos da hora H já chega tarde). O formato aceite por `pmset` é mês/dia/ano e hora de 24 horas. Para cancelar o evento, usa exatamente a mesma data/hora:
 
 ```bash
 sudo pmset schedule cancel wakeorpoweron "MM/DD/YY HH:MM:SS"

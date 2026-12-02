@@ -1,0 +1,196 @@
+// Automação do Mac (C3.8, ecrã 4 de docs/DESIGN-CLI.md): faz por o dono o que o AUTOMACAO-MACOS.md mandava copiar.
+// Instala o LaunchAgent do agendador (plist + launchctl) e agenda o despertar do Mac com `pmset`, que pede
+// administrador: pede-se pelo diálogo do macOS (`osascript`), por isso a palavra-passe nunca passa por esta CLI.
+// Só macOS (a guarda do computador só está provada lá). Tudo o que toca no sistema entra por parâmetro (`executar`,
+// `privilegiado`, pastas), para se testar sem mexer em nada. Do `config.json` só saem o dia e a hora (D173).
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, chmodSync, unlinkSync, existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ETIQUETA = 'pt.sniper.agendar';
+export const FICHEIRO_DO_AGENTE = `${ETIQUETA}.plist`;
+/** O agendador só dá o arranque por bom se as condições estiverem verificadas até T-60 (src/esperaArranque.js): acorda-se bem antes. */
+export const MARGEM_DO_DESPERTAR_MIN = 90;
+
+const MARCADORES = { node: '/CAMINHO/ABSOLUTO/node', projeto: '/CAMINHO/ABSOLUTO/sniper', casa: '/CAMINHO/DA/HOME' };
+const DATA_PMSET = /^\d{2}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}$/;
+const raizDoProjeto = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
+
+// ---------- alvo: o dia e a hora da inscrição ----------
+
+/** @param {string} texto o conteúdo do `config.json`; devolve só o dia e a hora, ou `null` */
+export function alvoDoTexto(texto) {
+    let config;
+    try { config = JSON.parse(texto); } catch { return null; }
+    const dia = config?.diaExecucao;
+    const hora = config?.horaExecucao;
+    if (typeof dia !== 'string' || typeof hora !== 'string') return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(hora)) return null;
+    const [a, m, d] = dia.split('-').map(Number);
+    const data = new Date(a, m - 1, d);
+    if (data.getFullYear() !== a || data.getMonth() !== m - 1 || data.getDate() !== d) return null;
+    return { dia, hora: hora.length === 5 ? `${hora}:00` : hora };
+}
+
+export function lerAlvo(caminho = join(raizDoProjeto, 'config.json')) {
+    try { return alvoDoTexto(readFileSync(caminho, 'utf8')); } catch { return null; }
+}
+
+// ---------- despertar ----------
+
+/** A hora H é a hora local do Mac (é a que o `config.json` usa). */
+export function instanteDoAlvo(alvo) {
+    const [a, m, d] = alvo.dia.split('-').map(Number);
+    const [hh, mm, ss] = alvo.hora.split(':').map(Number);
+    return new Date(a, m - 1, d, hh, mm, ss);
+}
+
+/** A hora H menos a margem. */
+export function instanteDoDespertar(alvo, margemMin = MARGEM_DO_DESPERTAR_MIN) {
+    return new Date(instanteDoAlvo(alvo).getTime() - margemMin * 60_000);
+}
+
+const dois = n => String(n).padStart(2, '0');
+/** O formato do `pmset schedule`: MM/DD/YY HH:MM:SS, hora local de 24 horas. */
+export function formatoPmset(data) {
+    return `${dois(data.getMonth() + 1)}/${dois(data.getDate())}/${dois(data.getFullYear() % 100)} ${dois(data.getHours())}:${dois(data.getMinutes())}:${dois(data.getSeconds())}`;
+}
+
+// ---------- plist ----------
+
+const escaparXml = texto => texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const caminhoValido = c => typeof c === 'string' && c.startsWith('/') && !/[\u0000-\u001F\u007F]/.test(c);
+
+/** Parte do modelo `docs/pt.sniper.agendar.plist` (a mesma fonte do documento) e troca os três marcadores. */
+export function gerarPlist({ modelo, node, projeto, casa }) {
+    for (const [nome, valor] of Object.entries({ node, projeto, casa })) {
+        if (!caminhoValido(valor)) throw new Error(`Caminho inválido para ${nome}: tem de ser absoluto e sem quebras de linha.`);
+    }
+    if (typeof modelo !== 'string' || !Object.values(MARCADORES).every(m => modelo.includes(m))) throw new Error('O modelo do plist não tem os três marcadores.');
+    return modelo
+        .split(MARCADORES.node).join(escaparXml(node))
+        .split(MARCADORES.projeto).join(escaparXml(projeto))
+        .split(MARCADORES.casa).join(escaparXml(casa));
+}
+
+// ---------- administrador ----------
+
+/**
+ * O único comando de administrador que esta CLI pede: `pmset schedule [cancel] wakeorpoweron <data>`. Os argumentos
+ * validam-se por inteiro (nada de texto livre) e vão num script de `osascript`, que mostra o diálogo do macOS.
+ * @param {string} comando @param {string[]} args
+ */
+export function comandoAdministrador(comando, args) {
+    const cancelar = args[1] === 'cancel';
+    const esperado = cancelar ? ['schedule', 'cancel', 'wakeorpoweron'] : ['schedule', 'wakeorpoweron'];
+    const data = args[esperado.length];
+    if (comando !== 'pmset' || args.length !== esperado.length + 1 || !esperado.every((a, i) => args[i] === a) || !DATA_PMSET.test(data)) {
+        throw new Error('Comando de administrador não permitido.');
+    }
+    const linha = `/usr/bin/pmset ${esperado.join(' ')} \\"${data}\\"`;
+    return { comando: 'osascript', args: ['-e', `do shell script "${linha}" with administrator privileges`] };
+}
+
+const executarReal = (comando, args) => execFileSync(comando, args, { encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] });
+const privilegiadoReal = (comando, args) => { const c = comandoAdministrador(comando, args); return execFileSync(c.comando, c.args, { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] }); };
+
+// ---------- plano e estado ----------
+
+/** @param {{ plataforma?: string, alvo: { dia: string, hora: string } | null, agora?: Date }} p */
+export function planoDeInstalacao({ plataforma = process.platform, alvo, agora = new Date() }) {
+    if (plataforma !== 'darwin') return { ok: false, motivo: 'A automação só existe no macOS: é o único sistema com a guarda do computador provada.', passos: [] };
+    const passos = [
+        { id: 'logs', texto: 'Criar a pasta dos registos do launchd' },
+        { id: 'plist', texto: 'Escrever o agente em ~/Library/LaunchAgents' },
+        { id: 'validar', texto: 'Validar o ficheiro do agente' },
+        { id: 'carregar', texto: 'Carregar o agente e arrancar o agendador' }
+    ];
+    /** @type {string | undefined} */ let despertar;
+    /** @type {string | undefined} */ let aviso;
+    if (!alvo) aviso = 'Não consegui ler o dia e a hora do config.json: o despertar do Mac não fica agendado.';
+    else if (instanteDoAlvo(alvo).getTime() <= agora.getTime()) aviso = 'A hora de execução do config.json já passou: o despertar do Mac não fica agendado.';
+    else if (instanteDoDespertar(alvo).getTime() <= agora.getTime()) aviso = 'O momento do despertar já passou (falta menos de 90 minutos para a hora H): o despertar do Mac não fica agendado.';
+    else {
+        despertar = formatoPmset(instanteDoDespertar(alvo));
+        passos.push({ id: 'despertar', texto: `Agendar o despertar do Mac para ${despertar} (pede a palavra-passe do administrador ao macOS)` });
+    }
+    return { ok: true, passos, despertar, aviso };
+}
+
+/** @returns {{ agenteInstalado: boolean, agenteCarregado: boolean, despertarAgendado: boolean }} */
+export function estadoDaAutomacao({ executar = executarReal, pastaAgentes = join(homedir(), 'Library', 'LaunchAgents'), uid = process.getuid?.() ?? 0, despertar }) {
+    const tenta = f => { try { f(); return true; } catch { return false; } };
+    const agenteInstalado = existsSync(join(pastaAgentes, FICHEIRO_DO_AGENTE));
+    const agenteCarregado = tenta(() => executar('launchctl', ['print', `gui/${uid}/${ETIQUETA}`]));
+    let despertarAgendado = false;
+    if (despertar) { try { despertarAgendado = String(executar('pmset', ['-g', 'sched'])).includes(`wakeorpoweron at ${despertar}`); } catch { /* falha fechada */ } }
+    return { agenteInstalado, agenteCarregado, despertarAgendado };
+}
+
+// ---------- instalar e remover ----------
+
+/** Os parâmetros do sistema real (`executar`, pastas, `node`, projeto): a CLI chama isto, os testes passam os seus. */
+export function pedidoDoSistema(extra = {}) {
+    const casa = extra.casa ?? homedir();
+    let modelo = '';
+    try { modelo = readFileSync(join(raizDoProjeto, 'docs', FICHEIRO_DO_AGENTE), 'utf8'); } catch { /* o passo do plist diz o erro */ }
+    return {
+        executar: executarReal, privilegiado: privilegiadoReal, node: process.execPath, projeto: raizDoProjeto, casa, uid: process.getuid?.() ?? 0,
+        pastaAgentes: join(casa, 'Library', 'LaunchAgents'), pastaLogs: join(casa, 'Library', 'Logs', 'sniper'),
+        modelo, alvo: lerAlvo(), plataforma: process.platform, agora: new Date(), ...extra
+    };
+}
+
+const falha = (passo, err, extra = {}) => ({ ok: false, passo, motivo: String(/** @type {Error} */ (err)?.message ?? err).slice(0, 300), ...extra });
+
+/** @param {ReturnType<typeof pedidoDoSistema>} p */
+export function instalar(p) {
+    const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, agora: p.agora });
+    if (!plano.ok) return { ok: false, passo: 'plataforma', motivo: plano.motivo };
+    const destino = join(p.pastaAgentes, FICHEIRO_DO_AGENTE);
+    try { mkdirSync(p.pastaLogs, { recursive: true }); } catch (err) { return falha('logs', err); }
+    try {
+        const texto = gerarPlist({ modelo: p.modelo, node: p.node, projeto: p.projeto, casa: p.casa });
+        mkdirSync(p.pastaAgentes, { recursive: true });
+        const temporario = `${destino}.tmp`;
+        writeFileSync(temporario, texto, { mode: 0o644 });
+        chmodSync(temporario, 0o644);
+        renameSync(temporario, destino);
+    } catch (err) { return falha('plist', err); }
+    try { p.executar('plutil', ['-lint', destino]); } catch (err) { try { unlinkSync(destino); } catch { /* já não está */ } return falha('validar', err); }
+    try { p.executar('launchctl', ['bootout', `gui/${p.uid}/${ETIQUETA}`]); } catch { /* não estava carregado: é o normal */ }
+    try {
+        p.executar('launchctl', ['bootstrap', `gui/${p.uid}`, destino]);
+        p.executar('launchctl', ['kickstart', '-k', `gui/${p.uid}/${ETIQUETA}`]);
+    } catch (err) { return falha('carregar', err); }
+    if (plano.despertar) {
+        try { p.privilegiado('pmset', ['schedule', 'wakeorpoweron', plano.despertar]); } catch (err) { return falha('despertar', err, { agenteInstalado: true }); }
+    }
+    return { ok: true, despertar: plano.despertar ?? null, aviso: plano.aviso ?? null };
+}
+
+/** @param {ReturnType<typeof pedidoDoSistema>} p */
+export function remover(p) {
+    if (p.plataforma !== 'darwin') return { ok: false, passo: 'plataforma', motivo: 'A automação só existe no macOS.' };
+    try { p.executar('launchctl', ['bootout', `gui/${p.uid}/${ETIQUETA}`]); } catch { /* já não estava carregado */ }
+    try { unlinkSync(join(p.pastaAgentes, FICHEIRO_DO_AGENTE)); } catch { /* já não estava */ }
+    if (p.alvo) {
+        const data = formatoPmset(instanteDoDespertar(p.alvo));
+        let agendado = false;
+        try { agendado = String(p.executar('pmset', ['-g', 'sched'])).includes(`wakeorpoweron at ${data}`); } catch { /* sem leitura, não se pede administrador à toa */ }
+        if (agendado) {
+            try { p.privilegiado('pmset', ['schedule', 'cancel', 'wakeorpoweron', data]); } catch (err) { return falha('despertar', err); }
+        }
+    }
+    return { ok: true };
+}
+
+/** O que o ecrã mostra: o plano, o que já está no computador e o alvo. Fora do macOS não consulta o sistema. */
+export function lerAutomacao(p = pedidoDoSistema()) {
+    const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, agora: p.agora });
+    if (!plano.ok) return { plano, estado: null, alvo: p.alvo };
+    const previsto = p.alvo ? formatoPmset(instanteDoDespertar(p.alvo)) : undefined;
+    return { plano, estado: estadoDaAutomacao({ executar: p.executar, pastaAgentes: p.pastaAgentes, uid: p.uid, despertar: previsto }), alvo: p.alvo };
+}

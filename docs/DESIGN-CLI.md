@@ -122,7 +122,7 @@ Barra de progresso (com número ao lado), lista de estados, lista de escolha, ca
 1. **Arranque e credenciais** (utilizador, palavra-passe escondida, onde fica guardada).
 2. **Escolher turmas**, uma UC de cada vez, com vagas, sobreposições e a ordem das opções.
 3. **Ensaio** em simulação: etapas com estado, tempos e o resultado.
-4. **Automação:** o que vai mudar no computador e um «sim» (só nos sistemas com guarda provada).
+4. **Automação:** o que vai mudar no computador e um «sim» (só nos sistemas com guarda provada). Feito na R155 (tecla `a`, `cli/src/ecra-automacao.js`): instala o agente do launchd, agenda o despertar do Mac 90 minutos antes da hora H e remove tudo com «remover»; só macOS (D173 a D175).
 5. **Dia D:** contagem e go/no-go em destaque; o computador; as inscrições com barra por UC; pedidos e latência; registo ao vivo. Completo, mas hierárquico (D93): só o indicador de progresso se move, e a mesma informação vai sempre para o registo em ficheiro.
 6. **Estado e relatório:** o que a D76 passou para aqui (estado por UC, linha do tempo, latências).
 7. **Ajuda** (`?`).
@@ -149,5 +149,5 @@ Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadr
 
 - **Moldura (Terminal.app, R149, D170):** o `--tatico` põe o fundo do separador em `#141416` por AppleScript e repõe a cor original à saída (se o processo for morto à força, fecha o separador para repor). **Nos outros terminais** (D169) o ecrã pinta todas as células, mas a margem interior da janela do Terminal.app é da cor de fundo do perfil e não se pode pintar a partir da app. Cria um perfil só para o Sniper (Ajustes › Perfis) e põe a cor de fundo em `#141416` (Texto › Cor de fundo); a margem fica igual ao ecrã.
 - **24 bits:** o Terminal.app não anuncia `COLORTERM=truecolor`; corre `npm run cli -- --tatico --cores 24` (visto a funcionar no Mac do dono, 2026-12-01).
-- **Dados reais (R152):** `--tatico` lê `agendador.estado.json`, `estado.json` e o fim do `agendador.log` a cada segundo (só leitura); `--tatico --demo` mostra os dez estados fixos do modelo (← →). As verificações que o núcleo não escreve (Sessão, Horários, Página, D135) aparecem como `·` «sem dados», nunca como certas.
+- **Dados reais (R152):** `--tatico` lê `agendador.estado.json`, `estado.json` e o fim do `agendador.log` a cada segundo (só leitura); `--tatico --demo` mostra os dez estados fixos do modelo (← →). Uma verificação que o núcleo não escreveu aparece como `·` «sem dados», nunca como certa. Desde a R154 o núcleo escreve Sessão, Horários e Página (D135) em `prontidao` a cada ponto de controlo, antes disso ficavam sempre «sem dados».
 - **Roda do rato:** o `--tatico` liga o modo de rato para a roda não rolar o histórico do shell por cima do ecrã. Com ele ligado, selecionar texto pede a tecla Option.
