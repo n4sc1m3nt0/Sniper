@@ -12,6 +12,7 @@ import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
 import { AppEstado } from './app-estado.js';
 import { lerDadosEstado } from './dados-estado.js';
+import { lerDadosTatico } from './dados-tatico-real.js';
 import { etiquetaDoModo } from './componentes.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
@@ -37,7 +38,7 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, tema: undefined, cores: undefined, compacto: false, arranque: false, fundos: false, mockup: false, tatico: false, semMovimento: false, erro: null };
+    const r = { estado: undefined, registo: undefined, modo: undefined, tema: undefined, cores: undefined, compacto: false, arranque: false, fundos: false, mockup: false, tatico: false, demo: false, semMovimento: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--tema': 'tema', '--cores': 'cores' };
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
@@ -45,9 +46,10 @@ export function lerArgumentos(argv) {
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
         if (nome === '--fundos') { r.fundos = true; continue; } // ecrã de demonstração dos fundos (R135)
         if (nome === '--mockup') { r.mockup = true; continue; } // galeria dos 20 ecrãs do mockup em Ink (R143, D153)
-        if (nome === '--tatico') { r.tatico = true; continue; } // ecrã de estado na linguagem tática, dados fixos (R146, D158)
+        if (nome === '--tatico') { r.tatico = true; continue; } // ecrã de estado na linguagem tática (R146, D158); desde a R152 com dados reais
+        if (nome === '--demo') { r.demo = true; continue; } // com --tatico: os estados fixos do modelo em vez dos dados reais (R152)
         if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem arco nem brilho (D128)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --tema, --cores, --compact, --arranque, --fundos, --mockup, --tatico ou --no-motion.` };
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --tema, --cores, --compact, --arranque, --fundos, --mockup, --tatico, --demo ou --no-motion.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -94,7 +96,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElemento = props => h(AppEstado, props), criarElementoFundos = props => h(AppFundos, props), criarElementoMockup = props => h(AppMockup, props), criarElementoTatico = props => h(AppTatico, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerTatico = opcoes => lerDadosTatico(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElemento = props => h(AppEstado, props), criarElementoFundos = props => h(AppFundos, props), criarElementoMockup = props => h(AppMockup, props), criarElementoTatico = props => h(AppTatico, props),
     agora = () => new Date(), versao = '0.0.0', intervaloMs = 1000
 } = {}) {
     const args = lerArgumentos(argv);
@@ -121,6 +123,7 @@ export async function executar({
         return 1;
     }
 
+    const lerTaticoAoVivo = () => lerTatico({ caminhoEstado: args.estado, caminhoRegisto, agora: agora(), env }); // R152: só leitura, a cada intervalo
     let codigo = 0;
     let instancia;
     let fundo = null; // D170: só o --tatico, e só no Terminal.app
@@ -138,7 +141,7 @@ export async function executar({
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
         if (args.tatico) fundo = fundoDoTerminal({ env });
-        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) } }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
+        instancia = renderizar(args.tatico ? criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, ler: args.demo ? undefined : lerTaticoAoVivo }) : args.mockup ? criarElementoMockup({ modo, versao }) : args.fundos ? criarElementoFundos({ modo, versao }) : criarElemento({ ler, lerTurmas, gravarTurmas, lancarEnsaio, modo, versao, intervaloMs, compacto: args.compacto, semMovimento: args.semMovimento, arranque, boasVindas, escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), caminhos: { estado: args.estado, registo: caminhoRegisto } }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

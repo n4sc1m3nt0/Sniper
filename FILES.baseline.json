@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-01T23:07:15.964Z",
- "seal": "b23e99e6b5953774f2cf294b9153961a2eadad36d97f4ce9e23d4d3f667a4395",
+ "created": "2026-12-02T08:28:30.503Z",
+ "seal": "8c6b61b90e1a106f1222730753a6f3212dae48d50f8553e25c1d9ce0aeea6491",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 28900,
-   "sha256": "4101f3803c35aaf9e4ae7d7ec623057e62527f384a68a6282f733091d256eaed"
+   "size": 31486,
+   "sha256": "5b5abd065254c6bb902be7430b8de6ae49aa6a5d2e916a2b800627d54940244f"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 16159,
-   "sha256": "4ca4222dbd7dcd5313d1c319e275e0f8331efb9dde87a47b3db7218aea7ccf43"
+   "size": 16301,
+   "sha256": "336cb7a1dc8ab815a2b4edf5c1a3cd8a87d17629ae65498a8141f40299a5be52"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 77915,
-   "sha256": "44261385387fcb042368bb04756ff4542210cc87405d858e26f1e8359d580619"
+   "size": 78551,
+   "sha256": "fa20b127a66e706dd607184655df6e9d9b7dc010d0fa51c78f8cc05ed4d369e7"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-151.md",
-   "size": 126571,
-   "sha256": "8a1fc5c89acd56a807422e6d7b7e5ed52fedbe6ed4482a59711b5aac02b62c56"
+   "path": "SNIPER_PROJECT_STATUS-152.md",
+   "size": 128041,
+   "sha256": "d02824e7b0f2cbf0fec05bf8f733f87a44cac96eaaaffb1ceca0a17a23fa63cd"
   },
   {
    "path": "chicla.policy.json",
@@ -99,6 +99,11 @@
    "sha256": "25a257086e24d8fa5afb8300475e1e1f7603c5183d9f92a46a840b59135804ef"
   },
   {
+   "path": "cli/src/dados-tatico-real.js",
+   "size": 16385,
+   "sha256": "4a287df137e3259b38e9eb62f7483b0158dec568be771438091c089824faf052"
+  },
+  {
    "path": "cli/src/dados-tatico.js",
    "size": 9337,
    "sha256": "4dca75fbc351ceb6dc56395895247f400470a61129b5a711111cf9a146004938"
@@ -135,8 +140,8 @@
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 10857,
-   "sha256": "bad058d0c3d39e6dc636a1551ad9013e625b83fd2881eac33e58bfa29a1569bc"
+   "size": 12106,
+   "sha256": "f69454bdd53347d8d54f33c093fdf6400d9cf2d968f3dcac9b3d51040dd9dc4b"
   },
   {
    "path": "cli/src/ecra-turmas.js",
@@ -155,8 +160,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 10373,
-   "sha256": "2aa9fb0d7ab6fd9d64c796da952c1f348f1da4aee159cb33d3d37e019abb5448"
+   "size": 10847,
+   "sha256": "a39ef5bc63afe8a233a8e4b0078171833efa7bd5564aa5f744425460ff23ea4a"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -269,6 +274,11 @@
    "sha256": "85b60d420a3d3c39f35e094e6356280af6276716abb39bf5b10a98468269fc23"
   },
   {
+   "path": "cli/test/dados-tatico-real.test.js",
+   "size": 18289,
+   "sha256": "155a4d7eba8097c396ae50c42d705cf73f8a54e6bae602e6eeb7a70a4bfbf972"
+  },
+  {
    "path": "cli/test/detalhes.test.js",
    "size": 4748,
    "sha256": "58926a90ec214d8944d51cfe82dbd2b53c98d39c5167fa08dbb594ef7110c05e"
@@ -282,6 +292,11 @@
    "path": "cli/test/ecra-mockup.test.js",
    "size": 8921,
    "sha256": "a6b82408ae57b387ff59df7cc983ccdb95c3484c561434f30c16d9029c1147b8"
+  },
+  {
+   "path": "cli/test/ecra-tatico-real.test.js",
+   "size": 7087,
+   "sha256": "279cfed5dd797b48dcc146bef14481a2f909dc5b579168a9846f311f8303e7b4"
   },
   {
    "path": "cli/test/ecra-tatico.test.js",
@@ -305,8 +320,8 @@
   },
   {
    "path": "cli/test/entrada.test.js",
-   "size": 14053,
-   "sha256": "31a6762837745d82d0ef2543c8cfcbee2518d38cb6ace4ec9ea66afb7682cc18"
+   "size": 14066,
+   "sha256": "600d5a6b56fb91f4bbf9dcadb213992d8d64c38d05037ace1ea19655c0f58db5"
   },
   {
    "path": "cli/test/escrever-env.test.js",
@@ -445,8 +460,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 18356,
-   "sha256": "b2f0b552277ed1e47a46417924b78089de8404134f5f185605d6b485e06a7707"
+   "size": 18694,
+   "sha256": "10f68341b7948c36cc1e08b7fd752fb63a9658326b1e037c5f84a946bde4215f"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1725,8 +1740,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "103c2cd183b109cf3e84c09c84abc6a9a11b1aa62686c568edc6533a92563a21"
+   "size": 484,
+   "sha256": "2c573fa44b0faab404a3a0b6211ebe82c6cce88a97157ffc27a2e31a6a570c77"
   }
  ]
 }
