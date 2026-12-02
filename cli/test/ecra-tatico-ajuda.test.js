@@ -1,0 +1,157 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+
+// R162 (D178, D179, T1): a ajuda (`?`) na linguagem tática e o encaminhamento de ecrãs do AppTatico.
+// A ajuda só descreve o que o ecrã tático faz hoje: não promete teclas cujo ecrã ainda não foi migrado.
+process.env.FORCE_COLOR = '3';
+const { render } = await import('ink-testing-library');
+const { AppTatico, EcraTatico, TECLAS_VIVAS, acaoDaTecla } = await import('../src/ecra-tatico.js');
+const { EcraAjudaTatica, textoDaAjudaTatica } = await import('../src/ecra-tatico-ajuda.js');
+const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { TATICO } = await import('../src/tema-tatico.js');
+
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
+const esperar = (ms = 40) => new Promise(r => setTimeout(r, ms));
+/** Monta a app, corre o teste e desmonta sempre: um teste que falha não deixa o Ink pendurado no stdin. */
+async function comApp(corpo) {
+    const app = render(h(AppTatico, {}));
+    try { await corpo(app); } finally { app.unmount(); }
+}
+
+/** Células { c, fg, bg } por linha, lidas dos escapes de cor (bg `null` = sem fundo explícito). */
+function celulas(quadro) {
+    return quadro.split('\n').map(linha => {
+        let fg = null;
+        let bg = null;
+        const saida = [];
+        for (const m of linha.matchAll(/\u001B\[([0-9;]*)m|([^\u001B])/gu)) {
+            if (m[2] !== undefined) { saida.push({ c: m[2], fg, bg }); continue; }
+            const p = m[1].split(';');
+            for (let i = 0; i < p.length; i++) {
+                if (p[i] === '0') { fg = null; bg = null; } else if (p[i] === '39') fg = null; else if (p[i] === '49') bg = null;
+                else if ((p[i] === '38' || p[i] === '48') && p[i + 1] === '2') {
+                    const valor = p.slice(i + 2, i + 5).join(',');
+                    if (p[i] === '38') fg = valor; else bg = valor;
+                    i += 4;
+                }
+            }
+        }
+        return saida;
+    });
+}
+const texto = quadro => celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n');
+const ajuda = (modo, colunas = 100, linhas = 30) => render(h(EcraAjudaTatica, { modo, hora: '14:32', colunas, linhas })).lastFrame();
+
+for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
+    for (const modo of ['simulacao', 'gravacao']) {
+        test(`ajuda tática: ${modo} a ${colunas}×${linhas} ocupa o ecrã todo e nenhuma célula fica sem fundo (D167)`, () => {
+            const grelha = celulas(ajuda(modo, colunas, linhas));
+            assert.equal(grelha.length, linhas);
+            grelha.forEach((linha, i) => {
+                assert.equal(linha.length, colunas, `a linha ${i} tem a largura do terminal`);
+                const sem = linha.findIndex(x => x.bg === null);
+                assert.equal(sem, -1, `a linha ${i} tem uma célula sem fundo na coluna ${sem}`);
+            });
+        });
+    }
+}
+
+test('ajuda tática: abaixo de 80×24 diz o tamanho de que precisa, com o fundo pintado', () => {
+    const quadro = ajuda('simulacao', 70, 20);
+    assert.match(texto(quadro), /Precisa de 80×24/);
+    assert.ok(celulas(quadro).every(l => l.every(x => x.bg === rgb(TATICO.fundo))));
+});
+
+test('ajuda tática: explica os cinco estados dos alvos com os símbolos e as palavras do modelo (D164)', () => {
+    const t = texto(ajuda('simulacao'));
+    for (const [simbolo, palavra] of [['✓', 'assegurado'], ['▲', 'incerto'], ['✗', 'falhado'], ['◇', 'simulado'], ['○', 'em mira']]) {
+        assert.match(t, new RegExp(`${simbolo} +${palavra}`), `${simbolo} ${palavra}`);
+    }
+    assert.match(t, /confirma à mão no InforEstudante/, 'regra 4: o incerto manda confirmar à mão');
+    assert.doesNotMatch(t, /por fazer|feita|por confirmar/, 'vocabulário do estilo antigo');
+});
+
+test('ajuda tática: honesta sobre o modo (D90): simulação não grava; gravação real grava na conta', () => {
+    assert.match(texto(ajuda('simulacao')), /SIMULAÇÃO nada é gravado/);
+    assert.doesNotMatch(texto(ajuda('simulacao')), /ficam gravadas/);
+    assert.match(texto(ajuda('gravacao')), /GRAVAÇÃO REAL as inscrições ficam gravadas na tua conta/);
+    assert.doesNotMatch(texto(ajuda('gravacao')), /nada é gravado/);
+    assert.match(texto(ajuda('gravacao')), /◉ GRAVAÇÃO REAL/, 'o cabeçalho tático mantém o modo à vista');
+    assert.match(textoDaAjudaTatica('simulacao'), /SIMULAÇÃO/);
+});
+
+test('ajuda tática: os pontos são minutos antes da hora H (D172) e a prontidão distingue «sem dados» de certo', () => {
+    const t = texto(ajuda('simulacao'));
+    assert.match(t, /T-60, T-10 e T-2.*minutos antes da hora H/);
+    assert.match(t, /· +sem dados/);
+});
+
+test('ajuda tática: só lista as teclas que funcionam hoje, e cada uma vem da mesma lista que o rodapé', () => {
+    assert.deepEqual([...TECLAS_VIVAS].sort(), ['?', 'q']);
+    const t = texto(ajuda('simulacao'));
+    assert.match(t, /\? +ajuda/);
+    assert.match(t, /q +fechar \(o bot continua\)/);
+    assert.match(t, /Esc +fecha a ajuda/);
+    for (const prometida of [/d +detalhes/, /: +comandos/, /e +ensaio/, /t +turmas/]) assert.doesNotMatch(t, prometida, String(prometida));
+});
+
+test('rodapé do AppTatico: só mostra as teclas vivas; o EcraTatico puro continua a mostrar todas', () => {
+    const app = render(h(AppTatico, {}));
+    try {
+        const rodape = texto(app.lastFrame()).split('\n').at(-1);
+        assert.match(rodape, /\? ajuda/);
+        assert.match(rodape, /q fechar \(o bot continua\)/);
+        for (const prometida of ['d detalhes', ': comandos', 'e ensaio', 't turmas']) assert.ok(!rodape.includes(prometida), `${prometida} ainda não faz nada`);
+    } finally { app.unmount(); }
+    const puro = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas: 100, linhas: 30 }));
+    assert.match(texto(puro.lastFrame()).split('\n').at(-1), /d detalhes.*: comandos.*e ensaio.*t turmas/);
+});
+
+test('AppTatico: `?` abre a ajuda, `?` volta a fechá-la, e o estado volta igual', () => comApp(async ({ lastFrame, stdin }) => {
+    const antes = texto(lastFrame());
+    stdin.write('?');
+    await esperar();
+    assert.match(texto(lastFrame()), /AJUDA/);
+    assert.doesNotMatch(texto(lastFrame()), /Pronto para a hora H/);
+    stdin.write('?');
+    await esperar();
+    assert.equal(texto(lastFrame()), antes);
+}));
+
+test('AppTatico: Esc fecha a ajuda e a app continua a desenhar o estado', () => comApp(async ({ lastFrame, stdin }) => {
+    stdin.write('?');
+    await esperar();
+    stdin.write('\u001B');
+    await esperar(80);
+    assert.match(texto(lastFrame()), /Pronto para a hora H/, 'o Esc fechou a ajuda e a app continua a desenhar o estado');
+    assert.doesNotMatch(texto(lastFrame()), /AJUDA/);
+}));
+
+test('AppTatico: com a ajuda aberta as setas não mudam o estado do --demo por baixo', () => comApp(async ({ lastFrame, stdin }) => {
+    stdin.write('?');
+    await esperar();
+    stdin.write('\u001B[C');
+    await esperar();
+    stdin.write('?');
+    await esperar();
+    assert.match(texto(lastFrame()), /Pronto para a hora H/, 'continua no primeiro estado');
+}));
+
+test('encaminhamento (acaoDaTecla): com a ajuda aberta o Esc fecha-a e o `q` sai; fechada, o Esc e o `q` saem', () => {
+    const esc = { escape: true };
+    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ajuda: true }), 'fechar-ajuda');
+    assert.equal(acaoDaTecla({ tecla: '', chave: esc, ajuda: false }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ajuda: true }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ajuda: false }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ajuda: false }), 'alternar-ajuda');
+    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ajuda: true }), 'alternar-ajuda');
+});
+
+test('encaminhamento (acaoDaTecla): as setas só mudam o estado com a ajuda fechada; as outras teclas não fazem nada', () => {
+    assert.equal(acaoDaTecla({ tecla: '', chave: { rightArrow: true }, ajuda: false }), 'seguinte');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { leftArrow: true }, ajuda: false }), 'anterior');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { rightArrow: true }, ajuda: true }), null);
+    assert.equal(acaoDaTecla({ tecla: '', chave: { leftArrow: true }, ajuda: true }), null);
+    for (const tecla of ['d', ':', 'e', 't', 'a', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ajuda: false }), null, `${tecla} ainda não faz nada`);
+});

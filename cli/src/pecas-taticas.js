@@ -1,0 +1,47 @@
+// Peças comuns a todos os ecrãs da linguagem tática (R162, T1): título de secção, selo, etiqueta do modo e cabeçalho.
+// Saíram do `ecra-tatico.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
+import { createElement as h } from 'react';
+import { Box, Text } from 'ink';
+import { TATICO as T } from './tema-tatico.js';
+
+export const MIN_COLUNAS = 100;
+export const MIN_LINHAS = 30;
+export const COMPACTO_COLUNAS = 80;
+export const COMPACTO_LINHAS = 24;
+
+/** «ALVOS  3/5 ─────»: título a negrito e a linha até ao fim da largura dada. */
+export function Titulo({ nome, contagem, largura }) {
+    const texto = `${nome}${contagem ? `  ${contagem}` : ''} `;
+    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, texto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - texto.length))));
+}
+
+export function Selo({ tom, texto }) {
+    return h(Text, { backgroundColor: T[tom], color: T.tintaDoSelo, bold: true }, ` ${texto} `);
+}
+
+export function EtiquetaDoModo({ modo }) {
+    return modo === 'gravacao'
+        ? h(Text, { bold: true, color: T.vermelho }, '◉ GRAVAÇÃO REAL')
+        : h(Text, { color: T.dados }, '● SIMULAÇÃO');
+}
+
+/** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. */
+export function Cabecalho({ estado, interior }) {
+    return [
+        h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
+            h(Text, null, h(Text, { bold: true, color: T.texto }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
+            h(Text, { color: T.texto }, estado.hora)),
+        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.vermelho }, '━'.repeat(interior)))
+    ];
+}
+
+/** A raiz que pinta o ecrã inteiro com o fundo do tema, e o aviso quando o terminal é pequeno demais (abaixo de 80×24). */
+export function raizTatica({ colunas, linhas }) {
+    return { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: T.fundo };
+}
+
+export function PequenoDemais({ colunas, linhas }) {
+    return h(Box, { ...raizTatica({ colunas, linhas }), paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
+}
+
+export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;

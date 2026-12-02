@@ -7,38 +7,20 @@ import { Box, Text, useApp, useInput, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 import { useDadosAoVivo } from './ao-vivo.js';
+import { Titulo, Selo, EtiquetaDoModo, Cabecalho, PequenoDemais, raizTatica, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
+import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
 // O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
 export const ATIVAR_RATO = '\u001B[?1000h\u001B[?1006h';
 export const DESATIVAR_RATO = '\u001B[?1006l\u001B[?1000l';
 
-const MIN_COLUNAS = 100;
-const MIN_LINHAS = 30;
-const COMPACTO_COLUNAS = 80;
-const COMPACTO_LINHAS = 24;
 const DIREITA = 28; // coluna da hora H e da prontidão
 const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
 const SEM_DADOS = ESTADOS_TATICOS.find(e => e.id === 'sem-dados');
 const SEM_LEITURA = () => null; // o --demo não lê nada
 const LINHAS_FIXAS = 22; // tudo o que não é o registo: cabeçalho, veredicto, alvos e prontidão, título do registo, rodapé
 const LINHAS_FIXAS_COMPACTO = 15; // cabeçalho (2), veredicto (2), alvos (6), situação, hora H, prontidão, título do registo, rodapé
-
-/** «ALVOS  3/5 ─────»: título a negrito e a linha até ao fim da largura dada. */
-function Titulo({ nome, contagem, largura }) {
-    const texto = `${nome}${contagem ? `  ${contagem}` : ''} `;
-    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, texto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - texto.length))));
-}
-
-function Selo({ tom, texto }) {
-    return h(Text, { backgroundColor: T[tom], color: T.tintaDoSelo, bold: true }, ` ${texto} `);
-}
-
-function EtiquetaDoModo({ modo }) {
-    return modo === 'gravacao'
-        ? h(Text, { bold: true, color: T.vermelho }, '◉ GRAVAÇÃO REAL')
-        : h(Text, { color: T.dados }, '● SIMULAÇÃO');
-}
 
 function LinhaDoAlvo({ alvo, numero, selecionada }) {
     return h(Text, { wrap: 'truncate-end' },
@@ -69,9 +51,19 @@ function ColunaDireita({ estado }) {
         ...estado.prontidao.map(p => h(Text, { key: p.nome, color: p.ok === null ? T.secundario : T.texto }, marca(p.ok), p.nome)));
 }
 
-function Rodape({ janela }) {
+/** As teclas que o rodapé do modelo oferece (D160), por ordem. */
+const TECLAS_DO_MODELO = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['t', 'turmas'], ['q', 'fechar (o bot continua)']];
+
+/**
+ * As teclas que já fazem algo no ecrã tático (R162, T1). Cada passo da migração (D178) acrescenta aqui a sua tecla quando o ecrã dela passa a ser tático:
+ * o `AppTatico` só mostra estas no rodapé, para nunca prometer uma tecla que não faz nada (honesta antes de bonita).
+ */
+export const TECLAS_VIVAS = new Set(['?', 'q']);
+
+function Rodape({ janela, vivas }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
-    const teclas = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['t', 'turmas'], ['q', 'fechar (o bot continua)']]
+    const teclas = TECLAS_DO_MODELO
+        .filter(([t]) => !vivas || vivas.has(t))
         .filter(([t]) => !(janela && (t === 'e' || t === 't')));
     return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
 }
@@ -85,15 +77,6 @@ export function resumoDaProntidao(prontidao) {
     return semDados.length
         ? { ok: null, texto: `${prontidao.length - semDados.length}/${prontidao.length} · sem dados: ${semDados.join(', ')}` }
         : { ok: true, texto: `✓ ${prontidao.length}/${prontidao.length}` };
-}
-
-function Cabecalho({ estado, interior }) {
-    return [
-        h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, null, h(Text, { bold: true, color: T.texto }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
-            h(Text, { color: T.texto }, estado.hora)),
-        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.vermelho }, '━'.repeat(interior)))
-    ];
 }
 
 function Veredicto({ estado }) {
@@ -112,7 +95,7 @@ function Registo({ estado, largura, n }) {
 }
 
 /** O 80×24: a mesma informação em menos linhas (situação, hora H e prontidão numa linha cada). */
-function CorpoCompacto({ estado, colunas, linhas }) {
+function CorpoCompacto({ estado, colunas, linhas, vivas }) {
     const interior = colunas - 2;
     const prontidao = resumoDaProntidao(estado.prontidao);
     const feitos = estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, '  ', h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓' : '○'), `${p.nome.trim()} ${p.hora}`));
@@ -126,17 +109,15 @@ function CorpoCompacto({ estado, colunas, linhas }) {
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela }))
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas }))
     ];
 }
 
 /** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. */
-export function EcraTatico({ estado, colunas, linhas }) {
-    const raiz = { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: T.fundo };
-    if (colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS) {
-        return h(Box, { ...raiz, paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
-    }
-    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas }));
+export function EcraTatico({ estado, colunas, linhas, vivas }) {
+    const raiz = raizTatica({ colunas, linhas });
+    if (colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS) return h(PequenoDemais, { colunas, linhas });
+    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
     const nRegisto = Math.max(1, linhas - LINHAS_FIXAS);
@@ -156,19 +137,35 @@ export function EcraTatico({ estado, colunas, linhas }) {
             h(ColunaDireita, { estado })),
         h(Text, null, ' '),
         h(Registo, { estado, largura: interior, n: nRegisto }),
-        h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela })));
+        h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas })));
 }
 
 /**
  * A app do `--tatico`: mede o terminal e desenha o que o núcleo escreveu, lido de `intervaloMs` em `intervaloMs` (R152); q ou Esc saem.
  * Sem `ler` (o `--demo`) mostra os estados fixos do modelo e ← → mudam de estado (só para ver o modelo).
  */
+/**
+ * O encaminhamento das teclas do `AppTatico`, puro para se poder testar (R162, T1). Com um ecrã aberto (hoje só a ajuda) o Esc fecha-o
+ * em vez de sair, e as setas do `--demo` não mexem no estado que está por baixo; `q` sai sempre.
+ * @returns {'sair' | 'alternar-ajuda' | 'fechar-ajuda' | 'seguinte' | 'anterior' | null}
+ */
+export function acaoDaTecla({ tecla, chave, ajuda }) {
+    if (tecla === 'q') return 'sair';
+    if (chave.escape) return ajuda ? 'fechar-ajuda' : 'sair';
+    if (tecla === '?') return 'alternar-ajuda';
+    if (ajuda) return null;
+    if (chave.rightArrow) return 'seguinte'; // com dados reais o índice não se usa: as setas não mudam nada
+    if (chave.leftArrow) return 'anterior';
+    return null;
+}
+
 export function AppTatico({ rato, ler, intervaloMs = 1000 } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
     const [tamanho, definirTamanho] = useState(medir);
     const [indice, definirIndice] = useState(0);
+    const [ajuda, definirAjuda] = useState(false); // «?» abre a ajuda por cima do estado; Esc ou «?» fecham (R162, T1)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     useEffect(() => {
         rato?.ligar();
@@ -181,10 +178,14 @@ export function AppTatico({ rato, ler, intervaloMs = 1000 } = {}) {
     }, [stdout]);
     useInput((tecla, chave) => {
         const n = ESTADOS_TATICOS.length;
-        if (tecla === 'q' || chave.escape) exit();
-        else if (chave.rightArrow) definirIndice(i => (i + 1) % n); // com dados reais o índice não se usa: as setas não mudam nada
-        else if (chave.leftArrow) definirIndice(i => (i + n - 1) % n);
+        const acao = acaoDaTecla({ tecla, chave, ajuda });
+        if (acao === 'sair') exit();
+        else if (acao === 'alternar-ajuda') definirAjuda(aberta => !aberta);
+        else if (acao === 'fechar-ajuda') definirAjuda(false);
+        else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
+        else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     });
     const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
-    return h(EcraTatico, { estado, ...tamanho });
+    if (ajuda) return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: TECLAS_VIVAS, ...tamanho });
+    return h(EcraTatico, { estado, vivas: TECLAS_VIVAS, ...tamanho });
 }

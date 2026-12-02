@@ -1,7 +1,16 @@
-<!-- CHANGELOG_FINGERPRINT: seq=161 file=SNIPER_PROJECT_STATUS-161.md app_sha256_12=6122649e8a46 changelog_sha256_12=49b9c15aeacb (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=162 file=SNIPER_PROJECT_STATUS-162.md app_sha256_12=714c07b3baa0 changelog_sha256_12=a25ec866f608 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`
+
+## Round 162 — migração da CLI para o estilo tático, T1: a ajuda e o encaminhamento (v2.0.162)
+
+- **Pedido do dono:** `instala npm chicla`; a CLI ainda não foi migrada por inteiro para o estilo tático, que substitui por completo o antigo: pôr isso no roadmap e começar.
+- **Roadmap:** **D178** (decidida pelo dono) e **D179** (sugestão por confirmar), e o plano «Migração da CLI para o estilo tático (C3.8b)» com os passos T1 a T8 (T7 troca a entrada, T8 apaga o antigo só com o `ok` do dono).
+- **T1 (CLI):** `cli/src/pecas-taticas.js` (Titulo, Selo, EtiquetaDoModo, Cabecalho e o aviso de tamanho, tirados do `ecra-tatico.js`); `cli/src/ecra-tatico-ajuda.js` (a ajuda `?` em tático: modo honesto, os cinco estados dos alvos, hora H e prontidão, teclas); `cli/src/ecra-tatico.js` (`acaoDaTecla`, `TECLAS_VIVAS`, a ajuda por cima do estado; o rodapé do `AppTatico` só mostra `?` e `q`).
+- **Testes:** 17 novos em `cli/test/ecra-tatico-ajuda.test.js`; 8 estragos de propósito, todos apanhados. Testes: núcleo 513, CLI 524; `typecheck` limpo.
+- **Não feito:** nada visto num Terminal.app; T2 a T8; `npm run cli` sem `--tatico` continua no estilo antigo (D179, a).
+- **Notado fora da tarefa:** a `cli/` precisa de `npm --prefix cli ci` antes dos testes da CLI; o `textoDaAjuda` antigo sai em T8.
 
 ## Round 161 — limpeza e organização dos docs (v2.0.161)
 
