@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { executarPontosDeControlo, executarVerificacoes, verificarComPush, PONTOS } = require('../src/pontosControlo');
+const { executarPontosDeControlo, executarVerificacoes, executarVerificacoesDetalhe, verificarComPush, PONTOS } = require('../src/pontosControlo');
 
 const MIN = 60_000;
 const ALVO = 3 * 60 * MIN; // a hora H, 3 horas depois do relógio de zero dos testes
@@ -68,14 +68,55 @@ test('preparação do ponto falhada impede as verificações e os controlos segu
     assert.equal(verificou, false);
 });
 
-test('corre preflight, horários e deriva em sequência e para na primeira falha', async () => {
+test('R154: corre preflight, horários e deriva em sequência e não para na primeira falha', async () => {
     const chamadas = [];
     const ok = await executarVerificacoes({
         correr: async (_cmd, args) => { chamadas.push(args.join(' ')); return { status: args.includes('verificar') ? 1 : 0 }; },
         log: () => {}
     });
     assert.equal(ok, false);
-    assert.deepEqual(chamadas, ['run preflight -- --login', 'run verificar']);
+    assert.deepEqual(chamadas, ['run preflight -- --login', 'run verificar', 'run deriva']);
+});
+
+test('R154: o detalhe guarda o resultado de cada verificação (Sessão, Horários, Página) e o conjunto só é ok se as três forem', async () => {
+    const falha = new Set(['verificar']);
+    const detalhe = await executarVerificacoesDetalhe({
+        correr: async (_cmd, args) => ({ status: [...falha].some(f => args.includes(f)) ? 1 : 0 }), log: () => {}
+    });
+    assert.equal(detalhe.ok, false);
+    assert.deepEqual(detalhe.verificacoes, [
+        { nome: 'Sessão', ok: true }, { nome: 'Horários', ok: false }, { nome: 'Página', ok: true }
+    ]);
+    falha.clear();
+    const todas = await executarVerificacoesDetalhe({ correr: async () => ({ status: 0 }), log: () => {} });
+    assert.equal(todas.ok, true);
+    assert.deepEqual(todas.verificacoes.map(v => v.ok), [true, true, true]);
+});
+
+test('R154: um comando que lança ou não arranca conta como falha dessa verificação e as seguintes correm na mesma', async () => {
+    const chamadas = [];
+    const detalhe = await executarVerificacoesDetalhe({
+        correr: async (_cmd, args) => {
+            chamadas.push(args.join(' '));
+            if (args.includes('preflight')) throw new Error('boom');
+            if (args.includes('verificar')) return { status: null, error: new Error('ENOENT') };
+            return { status: 0 };
+        },
+        log: () => {}
+    });
+    assert.equal(chamadas.length, 3);
+    assert.deepEqual(detalhe.verificacoes, [
+        { nome: 'Sessão', ok: false }, { nome: 'Horários', ok: false }, { nome: 'Página', ok: true }
+    ]);
+    assert.equal(detalhe.ok, false);
+});
+
+test('R154: o log diz FALHA ou OK por cada uma das três, sem esconder as que vêm depois de uma falha', async () => {
+    const linhas = [];
+    await executarVerificacoesDetalhe({
+        correr: async (_cmd, args) => ({ status: args.includes('preflight') ? 2 : 0 }), log: l => linhas.push(l)
+    });
+    assert.deepEqual(linhas, ['FALHA: preflight --login (código 2)', 'OK: verificar horários', 'OK: deriva das páginas']);
 });
 
 test('D33: o push de T-60 diz o modo, em simulação e em gravação real', async () => {

@@ -15,7 +15,7 @@ const { lerConfig } = require('./config');
 const { adquirirLock } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
-const { executarPontosDeControlo, executarVerificacoes, verificarComPush, PONTOS } = require('./pontosControlo');
+const { executarPontosDeControlo, executarVerificacoesDetalhe, verificarComPush, PONTOS } = require('./pontosControlo');
 const { criarEstadoAgendador } = require('./estadoAgendador');
 const { modoDeGravacao } = require('./modo');
 const { enviarPush } = require('./notificacoes');
@@ -221,7 +221,12 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 marcarProntidao('Rede e relógio', redeAtual.sincronizado);
                 marcarProntidao('Computador', estadoHost.ok);
                 marcarProntidao('Monitor e avisos', monitorPronto);
-                const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => monitorPronto && estadoHost.ok && await executarVerificacoes() });
+                const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => {
+                    if (!(monitorPronto && estadoHost.ok)) return false;
+                    const detalhe = await executarVerificacoesDetalhe();
+                    for (const verificacao of detalhe.verificacoes) marcarProntidao(verificacao.nome, verificacao.ok);
+                    return detalhe.ok;
+                } });
                 if (verde) pontosFeitos.add(ponto);
                 estadoAgendador.atualizar({ pontos: PONTOS.map(([nome]) => ({ nome, feito: pontosFeitos.has(nome) })) });
                 return verde;

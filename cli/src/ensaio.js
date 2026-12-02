@@ -19,6 +19,14 @@ export function limparLinha(texto) {
     return String(texto).replace(ESCAPES, '').replace(CONTROLOS, '').trimEnd().slice(0, 300);
 }
 
+/** O ensaio lê o `config.json`, que a CLI não lê: com grupos por escolher na proposta, ainda não está pronto (D116). Vive aqui desde a R170 (T5b). */
+export function bloqueioDoEnsaio(lerTurmas) {
+    let faltam = 0;
+    try { const proposta = lerTurmas?.(); if (proposta && !proposta.erro) faltam = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não se bloqueia */ }
+    if (!faltam) return null;
+    return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio lê o config.json: escolhe as turmas (t) e preenche-o primeiro.`;
+}
+
 export const semHora = linha => linha.replace(HORA, '');
 
 /** @param {string[]} linhas @returns {{ resultados: { uc: string, estado: 'ok' | 'ja-inscrito' | 'falhou', motivo: string }[], totais: { ensaiadas: number, total: number, jaInscritas: number, falhas: number } | null }} */

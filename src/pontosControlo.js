@@ -38,23 +38,33 @@ function correrComando(comando, argumentos, spawnFn = spawn, plataforma = proces
     });
 }
 
-async function executarVerificacoes({ correr = correrComando, log = console.log } = {}) {
+/**
+ * R154 (D135): corre as três verificações (Sessão, Horários, Página) todas, sem parar à primeira falha, e guarda o
+ * resultado de cada uma, para o ecrã poder dizer quais falharam. O conjunto só é ok se as três forem.
+ * @param {{ correr?: Function, log?: Function }} [opcoes]
+ * @returns {Promise<{ ok: boolean, verificacoes: Array<{ nome: string, ok: boolean }> }>}
+ */
+async function executarVerificacoesDetalhe({ correr = correrComando, log = console.log } = {}) {
     const comandos = [
-        ['preflight --login', ['run', 'preflight', '--', '--login']],
-        ['verificar horários', ['run', 'verificar']],
-        ['deriva das páginas', ['run', 'deriva']]
+        ['Sessão', 'preflight --login', ['run', 'preflight', '--', '--login']],
+        ['Horários', 'verificar horários', ['run', 'verificar']],
+        ['Página', 'deriva das páginas', ['run', 'deriva']]
     ];
-    for (const [nome, args] of comandos) {
+    const verificacoes = [];
+    for (const [rotulo, nome, args] of comandos) {
         let resultado;
         try { resultado = await correr('npm', args); }
         catch (error) { resultado = { status: null, error }; }
-        if (resultado.error || resultado.status !== 0) {
-            log(`FALHA: ${nome}${resultado.error ? ` (${resultado.error.message})` : ` (código ${resultado.status})`}`);
-            return false;
-        }
-        log(`OK: ${nome}`);
+        const ok = !resultado.error && resultado.status === 0;
+        if (ok) log(`OK: ${nome}`);
+        else log(`FALHA: ${nome}${resultado.error ? ` (${resultado.error.message})` : ` (código ${resultado.status})`}`);
+        verificacoes.push({ nome: rotulo, ok });
     }
-    return true;
+    return { ok: verificacoes.every(v => v.ok), verificacoes };
+}
+
+async function executarVerificacoes(opcoes = {}) {
+    return (await executarVerificacoesDetalhe(opcoes)).ok;
 }
 
 /**
@@ -72,4 +82,4 @@ async function verificarComPush(ponto, { config = lerConfig(), verificar = execu
     return ok && push;
 }
 
-module.exports = { executarPontosDeControlo, executarVerificacoes, correrComando, verificarComPush, PONTOS };
+module.exports = { executarPontosDeControlo, executarVerificacoes, executarVerificacoesDetalhe, correrComando, verificarComPush, PONTOS };

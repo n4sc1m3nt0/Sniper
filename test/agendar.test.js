@@ -34,6 +34,13 @@ test('agendador recusa host ou relógio inseguros antes de iniciar a inscrição
     assert.match(main, /NO-GO: relógio do servidor indisponível[\s\S]*?return;/);
 });
 
+test('R154: o agendador marca a prontidão de cada verificação (Sessão, Horários, Página) e só dá verde se o monitor, o host e as três estiverem ok', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
+    const main = fonte.slice(fonte.indexOf('async function main('));
+    assert.match(main, /if \(!\(monitorPronto && estadoHost\.ok\)\) return false;/);
+    assert.match(main, /const detalhe = await executarVerificacoesDetalhe\(\);\s*for \(const verificacao of detalhe\.verificacoes\) marcarProntidao\(verificacao\.nome, verificacao\.ok\);\s*return detalhe\.ok;/);
+});
+
 test('agendador transmite stdout e stderr em tempo real para terminal e log', async () => {
     const { EventEmitter } = require('node:events');
     const { PassThrough } = require('node:stream');

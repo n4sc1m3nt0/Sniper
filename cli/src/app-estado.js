@@ -11,15 +11,10 @@ import { EcraTurmas } from './ecra-turmas.js';
 import { EcraEnsaio } from './ecra-ensaio.js';
 import { EcraAutomacao } from './ecra-automacao.js';
 import { useDadosAoVivo } from './ao-vivo.js';
+import { bloqueioDoEnsaio } from './ensaio.js';
 import { filtrarComandos, indiceValido } from './paleta.js';
 
-/** O ensaio lê o `config.json`, que a CLI não lê: com grupos por escolher na proposta, ainda não está pronto (D116). */
-export function bloqueioDoEnsaio(lerTurmas) {
-    let faltam = 0;
-    try { const proposta = lerTurmas?.(); if (proposta && !proposta.erro) faltam = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não se bloqueia */ }
-    if (!faltam) return null;
-    return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio lê o config.json: escolhe as turmas (t) e preenche-o primeiro.`;
-}
+export { bloqueioDoEnsaio }; // vive em `ensaio.js` desde a R170; o estilo antigo continua a exportá-lo até à T8
 
 /** @param {{ lerTurmas?: () => any, lancarEnsaio?: (pedido: any) => any, gravarTurmas?: (grupos: any[], escolhas: any[]) => any, lerAutomacao?: () => any, executarAutomacao?: (qual: 'instalar' | 'remover') => any, escreverCredenciais?: (pedido: any) => any, relerCredenciais?: () => any, arranque?: { existe: boolean, utilizador: boolean, palavraPasse: boolean } | null, ler: () => any, modo: string, versao: string, intervaloMs?: number, compacto?: boolean, caminhos?: { estado?: string, registo?: string } }} props */
 export function AppEstado({ ler, modo, versao, intervaloMs = 1000, compacto = false, semMovimento = false, caminhos, arranque = null, boasVindas = null, lerTurmas, lancarEnsaio, gravarTurmas, lerAutomacao, executarAutomacao, escreverCredenciais, relerCredenciais }) {

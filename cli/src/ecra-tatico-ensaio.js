@@ -1,15 +1,17 @@
 // Vista tática do ecrã do ensaio («e»), R169, T5a (D116, D178, D179). Só desenha: recebe a fase (aviso, a correr, fim), o texto que o dono escreveu,
 // as linhas do registo e o fim do processo, e não lança nem lê nada (regra 2); o «sim» escrito, o processo filho e o relógio do spinner
-// e a tecla `e` no anfitrião são a T5b. Substitui, quando a T5b chegar, o `ecra-ensaio.js` do estilo antigo.
+// e a tecla `e` no anfitrião são a T5b (R170): `FluxoEnsaioTatico`, no fim deste ficheiro. Substitui o `ecra-ensaio.js` do estilo antigo (que sai na T8).
 // As linhas do registo vêm do site: já chegam limpas de escapes e controlos (`limparLinha`, no lançador).
-import { createElement as h } from 'react';
-import { Box, Text } from 'ink';
+import { createElement as h, useEffect, useReducer, useRef } from 'react';
+import { Box, Text, useInput } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
 import { resumoDoEnsaio, ucAEnsaiar, semHora } from './ensaio.js';
-import { fotogramaDosPontos, segmentosDoBrilho } from './movimento.js';
+import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { janelaEmTorno } from './ecra-tatico-turmas.js';
 
+const MAXIMO_DE_LINHAS = 500;
+const PEDIDO_DO_SIM = 'sim';
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, rodapé e uma de folga
 const SIMBOLO = { ok: ['✓', T.sucesso], 'ja-inscrito': ['○', T.secundario], falhou: ['✗', T.vermelho] };
 
@@ -89,4 +91,51 @@ export function EcraEnsaioTatico({ modo, hora, colunas, linhas, fase, bloqueio =
         ...corpo,
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
+}
+
+/**
+ * O ecrã com fluxo (R170, T5b): o «sim» escrito, o processo do ensaio (lançado uma só vez, só depois do «sim»), o spinner e o registo.
+ * O estado vive numa referência; com o spinner a andar o relógio dele redesenha também o registo, e sem spinner (--no-motion) o registo agenda
+ * o seu redesenho ao mesmo ritmo (no máximo 10 por segundo, 1 no dia D). O Esc volta e, a correr, pára o processo; desmontar a correr também.
+ * Um erro ao lançar mostra só «Não consegui arrancar» (nunca a mensagem, que pode trazer caminhos).
+ * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, semMovimento?: boolean }} props
+ */
+export function FluxoEnsaioTatico({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, semMovimento = false }) {
+    const e = useRef({ fase: 'aviso', texto: '', registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false });
+    const [, redesenhar] = useReducer(n => n + 1, 0);
+    const fotograma = useFotograma({ ativo: e.current.fase === 'a-correr' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
+    e.current.comRelogio = e.current.fase === 'a-correr' && !semMovimento;
+    const agendar = () => {
+        if (e.current.agendado || e.current.comRelogio) return;
+        e.current.agendado = setTimeout(() => { e.current.agendado = null; redesenhar(); }, intervaloDeMovimento(modo));
+    };
+    useEffect(() => () => {
+        clearTimeout(e.current.agendado);
+        if (e.current.fase === 'a-correr') e.current.ctrl?.cancelar();
+    }, []);
+    const iniciar = () => {
+        const s = e.current;
+        s.fase = 'a-correr';
+        try {
+            s.ctrl = lancar({
+                aoLinha: linha => { s.registo.push(linha); if (s.registo.length > MAXIMO_DE_LINHAS) s.registo.shift(); agendar(); },
+                aoFim: fim => { s.fim = fim; s.fase = 'fim'; redesenhar(); }
+            });
+        } catch { s.fim = { erro: 'nao-arrancou' }; s.fase = 'fim'; }
+        redesenhar();
+    };
+    useInput((entrada, chave) => {
+        const s = e.current;
+        if (chave.escape) {
+            if (s.fase === 'a-correr') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
+            aoTerminar();
+            return;
+        }
+        if (s.fase !== 'aviso' || bloqueio) return;
+        if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) iniciar(); }
+        else if (chave.backspace || chave.delete) { s.texto = s.texto.slice(0, -1); redesenhar(); }
+        else if (entrada && !chave.ctrl && !chave.meta && !chave.tab) { s.texto = (s.texto + entrada).slice(0, 20); redesenhar(); }
+    });
+    const { fase, texto, registo, fim } = e.current;
+    return h(EcraEnsaioTatico, { modo, hora, colunas, linhas, fase, bloqueio, texto, registo, fim, fotograma, semMovimento });
 }
