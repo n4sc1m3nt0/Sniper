@@ -131,7 +131,7 @@ test('de ponta a ponta: o .env fica certo, e o segredo não aparece em nenhuma s
     try {
         writeFileSync(caminho, '# x\nDRY_RUN=true\nINFORESTUDANTE_USER=\nINFORESTUDANTE_PASS=\n');
         const stdout = new Saida(), stderr = new Saida(), stdin = new Entrada();
-        const execucao = executar({
+        const execucao = executar({ estiloAntigo: true,
             argv: [], env: {}, stdin, stdout, stderr, sinais: new EventEmitter(), lerDados: () => dados,
             lerCredenciais: () => lerCredenciais(caminho, {}),
             escreverCredenciais: pedido => escreverCredenciais({ caminho, ...pedido }),

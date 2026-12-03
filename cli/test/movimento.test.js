@@ -104,11 +104,11 @@ test('R128: no ensaio a correr aparece o arco e o arco anda; com semMovimento fi
 test('R128: --no-motion é uma opção sem valor e chega aos ecrãs', async () => {
     assert.equal(lerArgumentos(['--no-motion']).semMovimento, true);
     assert.equal(lerArgumentos([]).semMovimento, false);
-    assert.equal(lerArgumentos(['--no-motion', '--compact']).erro, null);
+    assert.equal(lerArgumentos(['--no-motion', '--demo']).erro, null);
     let props = null;
     const instancia = { waitUntilExit: async () => {}, unmount() {} };
     const fluxo = { isTTY: true, columns: 100, rows: 30, on() {}, off() {}, write() { return true; } };
-    await executar({ argv: ['--no-motion'], env: {}, stdin: fluxo, stdout: fluxo, stderr: fluxo, sinais: { on() {}, removeListener() {} },
+    await executar({ estiloAntigo: true, argv: ['--no-motion'], env: {}, stdin: fluxo, stdout: fluxo, stderr: fluxo, sinais: { on() {}, removeListener() {} },
         lerDados: () => ({ erro: null, resumo: { total: 0, confirmadas: 0, itens: [], incertas: [] }, registo: [] }),
         lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ erro: null, grupos: [] }),
         renderizar: () => instancia, criarElemento: p => { props = p; return null; } });

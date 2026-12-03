@@ -62,11 +62,9 @@ test('tecla ?: mostra e esconde o painel; --compact começa sem ele', async () =
     compacta.unmount();
 });
 
-test('argumentos: --compact é uma opção sem valor e o resto continua a ser validado', () => {
-    assert.equal(lerArgumentos([]).compacto, false);
-    assert.equal(lerArgumentos(['--compact']).compacto, true);
-    const r = lerArgumentos(['--modo', 'gravacao', '--compact', '--estado', 'x.json']);
-    assert.deepEqual([r.erro, r.compacto, r.modo, r.estado], [null, true, 'gravacao', 'x.json']);
+test('argumentos: --compact já não existe (T7, D182)', () => {
+    assert.match(lerArgumentos(['--compact']).erro, /já não existe/, 'desde a T7 (D182)');
+    assert.match(lerArgumentos(['--modo', 'gravacao', '--compact', '--estado', 'x.json']).erro, /já não existe/);
     assert.match(lerArgumentos(['--compacto']).erro, /Argumento desconhecido/);
 });
 

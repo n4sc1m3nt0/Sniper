@@ -99,7 +99,7 @@ class Entrada extends EventEmitter {
 }
 const corre = async (argv, credenciais, grupos) => {
     const stdout = new Saida(), stdin = new Entrada();
-    const execucao = executar({ argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerAutomacao: () => ({ plano: { ok: false, passos: [] }, estado: null, alvo: null }), lerDados: () => dados, lerCredenciais: () => credenciais, lerTurmas: () => ({ grupos: new Array(grupos).fill({}) }), renderizar: inkReal.render, agora: () => new Date('2026-11-29T10:05:00.000Z'), versao: '2.0.126', intervaloMs: 1000 });
+    const execucao = executar({ estiloAntigo: true, argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerAutomacao: () => ({ plano: { ok: false, passos: [] }, estado: null, alvo: null }), lerDados: () => dados, lerCredenciais: () => credenciais, lerTurmas: () => ({ grupos: new Array(grupos).fill({}) }), renderizar: inkReal.render, agora: () => new Date('2026-11-29T10:05:00.000Z'), versao: '2.0.126', intervaloMs: 1000 });
     await espera(80);
     const inicio = semCor(stdout.escrito);
     stdin.escrever('q');

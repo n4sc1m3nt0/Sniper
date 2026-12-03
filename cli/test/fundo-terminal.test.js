@@ -86,7 +86,7 @@ test('o fundo usado é o do tema tático', () => {
     assert.ok(f.escritas()[0].args.join(' ').includes(corDe16Bits(TATICO.fundo).join(', ')));
 });
 
-test('D170 na entrada: só o --tatico mexe no fundo, antes de desenhar, e repõe-no à saída mesmo com erro', async () => {
+test('D170 na entrada: só o tático mexe no fundo (agora o ecrã por omissão), antes de desenhar, e repõe-no à saída mesmo com erro', async () => {
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async (argv, renderizar) => {
         const eventos = [];
@@ -106,5 +106,6 @@ test('D170 na entrada: só o --tatico mexe no fundo, antes de desenhar, e repõe
     const erro = await correr(['--tatico'], () => { throw new Error('falhou'); });
     assert.equal(erro.codigo, 1);
     assert.deepEqual(erro.eventos, ['ligar', 'desenhar', 'repor']);
-    assert.deepEqual((await correr([], bem)).eventos, ['desenhar'], 'o ecrã de estado de sempre não mexe no fundo');
+    assert.deepEqual((await correr([], bem)).eventos, ['ligar', 'desenhar', 'repor'], 'sem opções é o tático (T7)');
+    assert.deepEqual((await correr(['--mockup'], bem)).eventos, ['desenhar'], 'os ecrãs de demonstração não mexem no fundo');
 });

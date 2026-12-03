@@ -102,7 +102,7 @@ Pressupõe-se um terminal com UTF-8 (Windows Terminal, iTerm2, o Terminal do mac
 Fundo geral e cor de texto são os do terminal; só os fundos de realce são pintados (D142, R136). Sete papéis de cor (tabela em «Direção visual revista») em dois temas, escuro e claro, com um tom escolhido para cada profundidade.
 
 - **Profundidade** (a primeira regra que se aplica): `--cores 24|256|16|0`; `NO_COLOR` (sem cor); `FORCE_COLOR` (0, 1, 2, 3); `COLORTERM=truecolor` ou `24bit`, ou Windows Terminal (`WT_SESSION`): 24 bits; `TERM=dumb`: sem cor; `TERM` com `256color`: 256 cores; o resto: 16 cores. O ponto de arranque (`principal.js`) escolhe-a antes de carregar o Ink e alinha o `FORCE_COLOR` com ela, porque o chalk do Ink só o lê ao carregar.
-- **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro.
+- **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro. **Desde a R173 (T7, D182) a opção `--tema` já não existe: o ecrã tático tem um só tema escuro.**
 - **Sem cor** (`NO_COLOR` ou `--cores 0`): o estado vê-se só pelos símbolos e pelo texto.
 - Verde, amarelo e rosa só significam estado; a identidade é a cor do foco e dos títulos.
 - Nomes antigos que o código ainda usa: `atenuado` e `borda` são o secundário, `info` são os dados; `fundo`, `barraEstado` e `texto` não têm cor (a do terminal). A etiqueta do modo (R122) é texto com um ponto de cor; `tintaSobreCor` já não é usada por ela.

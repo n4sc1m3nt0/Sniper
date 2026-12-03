@@ -52,7 +52,7 @@ function ambiente(extra = {}) {
     const stdout = new Saida(), stderr = new Saida(), stdin = new Entrada(), sinais = new EventEmitter();
     const chamadas = [];
     const lerDados = opcoes => { chamadas.push(opcoes); return dadosOk; };
-    const base = { argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, versao: '2.0.106', intervaloMs: 200 };
+    const base = { estiloAntigo: true, argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, versao: '2.0.106', intervaloMs: 200 };
     return { stdout, stderr, stdin, sinais, chamadas, args: { ...base, ...extra } };
 }
 
@@ -66,13 +66,13 @@ test('terminalInterativo: só com entrada e saída em terminal, sem CI e sem TER
 });
 
 test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma frase clara', () => {
-    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, tema: undefined, cores: undefined, compacto: false, arranque: false, fundos: false, mockup: false, tatico: false, demo: false, semMovimento: false, erro: null });
+    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, fundos: false, mockup: false, tatico: true, demo: false, semMovimento: false, erro: null });
     const ok = lerArgumentos(['--estado', 'a.json', '--registo', 'b.log', '--modo', 'gravacao']);
     assert.deepEqual([ok.estado, ok.registo, ok.modo, ok.erro], ['a.json', 'b.log', 'gravacao', null]);
     assert.match(lerArgumentos(['--modo', 'talvez']).erro, /--modo/);
-    const cor = lerArgumentos(['--tema', 'claro', '--cores', '256']);
-    assert.deepEqual([cor.tema, cor.cores, cor.erro], ['claro', '256', null]);
-    assert.match(lerArgumentos(['--tema', 'roxo']).erro, /--tema.*claro.*escuro/);
+    const cor = lerArgumentos(['--cores', '256']);
+    assert.deepEqual([cor.cores, cor.erro], ['256', null]);
+    assert.match(lerArgumentos(['--tema', 'claro']).erro, /--tema.*já não existe/, 'T7, D182');
     assert.match(lerArgumentos(['--cores', '8']).erro, /--cores.*24.*256.*16.*0/);
     assert.match(lerArgumentos(['--estado']).erro, /--estado/, 'falta o valor');
     assert.match(lerArgumentos(['--coisa', 'x']).erro, /desconhecido.*--coisa/, 'argumento desconhecido, mesmo com valor');
@@ -172,7 +172,7 @@ test('terminal interativo: entra no ecrã alternativo, desenha e, com «q», sai
     assert.equal(e.sinais.listenerCount('SIGTERM') + e.sinais.listenerCount('SIGINT') + e.sinais.listenerCount('SIGHUP'), 0, 'sinais libertados');
 });
 
-test('terminal interativo: o painel «Porquê isto?» vem por omissão, --compact tira-o e «?» alterna', async () => {
+test('terminal interativo: o painel «Porquê isto?» vem por omissão e «?» alterna', async () => {
     const corre = async argv => {
         const e = ambiente({ argv });
         const execucao = executar({ ...e.args, renderizar: render });
@@ -186,9 +186,7 @@ test('terminal interativo: o painel «Porquê isto?» vem por omissão, --compac
     };
     const guiada = await corre([]);
     assert.equal(guiada.inicio, true);
-    const compacta = await corre(['--compact']);
-    assert.equal(compacta.inicio, false);
-    assert.match(compacta.texto, /Porquê isto\?/, 'o «?» mostrou-o depois');
+    assert.match(guiada.texto, /Porquê isto\?/);
 });
 
 test('terminal interativo: a tecla «d» mostra os detalhes técnicos com os caminhos que o dono deu', async () => {

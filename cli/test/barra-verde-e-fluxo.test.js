@@ -32,7 +32,7 @@ test('D154: a entrada pede sempre o ecrã alternativo, também com TERMINAL_EMUL
     const correr = async env => {
         let opcoes;
         const falso = { waitUntilExit: async () => {}, unmount() {} };
-        await executar({
+        await executar({ estiloAntigo: true,
             argv: [], env: { TERM: 'xterm-256color', ...env }, stdin: tty(), stdout: tty(), stderr: tty(), sinais: new EventEmitter(),
             lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
             lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),

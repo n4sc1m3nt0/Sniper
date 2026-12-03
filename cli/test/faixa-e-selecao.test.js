@@ -129,7 +129,7 @@ test('ecrã de fundos: nenhuma faixa diz «confirmada» nem mostra uma contagem 
 test('--fundos: é uma opção sem valor e o resto continua como estava', () => {
     assert.equal(lerArgumentos(['--fundos']).fundos, true);
     assert.equal(lerArgumentos([]).fundos, false);
-    assert.equal(lerArgumentos(['--fundos', '--tema', 'claro']).tema, 'claro');
+    assert.match(lerArgumentos(['--fundos', '--tema', 'claro']).erro, /já não existe/, 'o --tema deixou de existir na T7 (D182)');
     assert.match(lerArgumentos(['--nao-existe']).erro, /--fundos/);
 });
 
@@ -145,7 +145,7 @@ test('--fundos: a entrada desenha o ecrã de fundos em vez do estado, e sem a op
     const correr = async argv => {
         const escolhidos = [];
         const falso = { waitUntilExit: async () => {}, unmount() {} };
-        await executar({
+        await executar({ estiloAntigo: true,
             argv, env: { TERM: 'xterm-256color' }, stdin: tty(), stdout: tty(), stderr: tty(), sinais: new EventEmitter(),
             lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
             lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),

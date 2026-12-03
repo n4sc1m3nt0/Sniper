@@ -360,7 +360,8 @@ test('D167: terminalDe24Bits e o aviso do arranque', () => {
 
 test('--tatico: opção sem valor; a app muda de estado com ← → e sai com q', async () => {
     assert.equal(lerArgumentos(['--tatico']).tatico, true);
-    assert.equal(lerArgumentos([]).tatico, false);
+    assert.equal(lerArgumentos([]).tatico, true, 'por omissão desde a T7 (D181)');
+    assert.equal(lerArgumentos(['--mockup']).tatico, false);
     assert.match(lerArgumentos(['--nao-existe']).erro, /--tatico/);
     const { lastFrame, stdin } = render(h(AppTatico, { versao: '2.0.146' }));
     assert.match(texto(lastFrame()), /Pronto para a hora H/);
@@ -395,7 +396,8 @@ test('--tatico: sem 24 bits a entrada avisa e não desenha; com 24 bits desenha 
     const com = await correr({ TERM: 'xterm-256color', COLORTERM: 'truecolor' });
     assert.equal(com.codigo, 0);
     assert.deepEqual(com.escolhidos, ['tatico']);
-    assert.deepEqual((await correr({ TERM: 'xterm-256color' }, [])).escolhidos, ['estado'], 'sem a opção desenha o estado de sempre');
+    const semOpcao = await correr({ TERM: 'xterm-256color' }, []);
+    assert.deepEqual([semOpcao.codigo, semOpcao.escolhidos], [1, []], 'sem opções é o tático (T7, D181): também avisa e não recua ao estado antigo');
 });
 
 // R148 (D168): a roda do rato deixa de rolar o histórico do shell por cima do ecrã alternativo.
@@ -427,7 +429,7 @@ test('R148 (D168): sem a propriedade `rato` o AppTatico não toca no terminal', 
     unmount();
 });
 
-test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e o rato fica desligado à saída, mesmo com erro; os outros ecrãs não o ligam', async () => {
+test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e o rato fica desligado à saída, mesmo com erro; os ecrãs de demonstração não o ligam', async () => {
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async ({ argv, renderizar }) => {
         const escrito = [];
@@ -456,6 +458,6 @@ test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e
     const comErro = await correr({ argv: ['--tatico'], renderizar: () => { throw new Error('falhou a desenhar'); } });
     assert.equal(comErro.codigo, 1);
     assert.ok(comErro.escrito.includes(DESATIVAR_RATO), 'desligado mesmo quando o ecrã falha');
-    const outro = await correr({ argv: [] });
+    const outro = await correr({ argv: ['--mockup'] });
     assert.ok(!outro.escrito.includes(DESATIVAR_RATO) && !outro.escrito.includes(ATIVAR_RATO), 'o ecrã de estado de sempre não mexe no rato');
 });

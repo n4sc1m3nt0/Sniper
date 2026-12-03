@@ -157,6 +157,6 @@ test('entrada: liga o leitor de turmas ao ficheiro config.proposto.json', async 
     let props;
     const stdout = { isTTY: true, columns: 100, rows: 30, write() {} };
     const instancia = { unmount() {}, waitUntilExit: async () => {} };
-    await executar({ argv: [], env: {}, stdin: { isTTY: true }, stdout, stderr: { write() {} }, sinais: { on() {}, removeListener() {} }, lerDados: () => dados, lerModo: () => null, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), renderizar: () => instancia, criarElemento: p => { props = p; return null; } });
+    await executar({ estiloAntigo: true, argv: [], env: {}, stdin: { isTTY: true }, stdout, stderr: { write() {} }, sinais: { on() {}, removeListener() {} }, lerDados: () => dados, lerModo: () => null, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), renderizar: () => instancia, criarElemento: p => { props = p; return null; } });
     assert.equal(typeof props.lerTurmas, 'function');
 });
