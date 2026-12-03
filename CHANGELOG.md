@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=193 file=SNIPER_PROJECT_STATUS-193.md app_sha256_12=4116df1337df changelog_sha256_12=70753c69089f (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=194 file=SNIPER_PROJECT_STATUS-194.md app_sha256_12=e58dce6523b7 changelog_sha256_12=9561639562c0 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`
+
+## Round 194 — só os limites do dono, só docs (v2.0.194)
+
+- **Pedido do dono:** não escreveu as regras que eu listei; os únicos limites que impôs são várias abas (o Nónio não suporta), servidor (o Sniper é local) e modelo de linguagem; de resto, permitir tudo e remover essas restrições das regras do projeto.
+- **Docs (D215):** princípio 5 e «Fora de âmbito» do ROADMAP, regra 5 do `CLAUDE.md` e secção 2 de `docs/DESIGN-iA.md` reescritos; D209 (o iA pode armar a gravação real) e D213 (o iA pode fazer a troca) reescritas e aceites; D3 e D187 superadas; D214 (autonomia) proposta.
+- **Não levantado:** a regra 1 do `CLAUDE.md` (do agente de programação), a regra 4 (limite técnico) e o teto de 10 pedidos por segundo (código).
+- **Sem código nem testes novos.**
 
 ## Round 193 — o iA poderoso, desenho, só docs (v2.0.193)
 

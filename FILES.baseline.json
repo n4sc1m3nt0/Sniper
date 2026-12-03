@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-03T22:39:51.357Z",
- "seal": "4e6b40d5692427a709f6a235415e94fccc9e97cd04b781f3ec3980df2f4cc597",
+ "created": "2026-12-03T22:49:35.132Z",
+ "seal": "0a068c744f49b7b78a68c4dfddeefeabcad0c27975f1da4da4939993493124bb",
  "files": [
   {
    "path": ".env.example",
@@ -25,18 +25,18 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23923,
-   "sha256": "1a097ee4c5fca3fcbafa75302a3030cea2c2463f29f0b683d178ccdd856fc292"
+   "size": 24716,
+   "sha256": "e770500912be613c93b63ffd258188431ea62e360d0d24f6b12db0b387113d08"
   },
   {
    "path": "CLAUDE.md",
-   "size": 5459,
-   "sha256": "0a2ba6a89663b0081944ca594a8737b9a886acfa8f2af7c281593f74fd28bf7f"
+   "size": 5906,
+   "sha256": "d1d6811c3c88f9017fd5fdddcad05e64ea0a7cba682cefdfbbde482869e224ee"
   },
   {
    "path": "FILES.manifest",
-   "size": 19219,
-   "sha256": "f8f41b2fe997b63c5364bfe473b9849b650c5428062c9ba79d396bd3654a1590"
+   "size": 19283,
+   "sha256": "b516331096561242c1815f1bc3b5b09ce2c5ea80c25d232e3f15b19aa1426841"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 107835,
-   "sha256": "5a3f95423e1f161d2bea7d9be6d63fcd0c288b0b3e68ce5d5ae400ec73074e75"
+   "size": 111524,
+   "sha256": "e28204b15441d4fd528d0203033626e3ef1ae52a4f7a4dc34661bc726200c65f"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-193.md",
-   "size": 176027,
-   "sha256": "cbbcbe563e13279a4496b883c4cfbf24e0839196c2508fa8a9c2142bab1a734d"
+   "path": "SNIPER_PROJECT_STATUS-194.md",
+   "size": 178714,
+   "sha256": "6b68f217475860853ffa5ce9f404696c9037e0d758ae434157e93833ec82d699"
   },
   {
    "path": "chicla.policy.json",
@@ -480,8 +480,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 13015,
-   "sha256": "b2df8225d460ef8259acb8914e3de95d7576b277a8311f7c028a3a57e515030e"
+   "size": 14293,
+   "sha256": "27528809ceb5206e666061ed2c28bd715e1c7017ac76043300de558aeaaab8f1"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -520,8 +520,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 15236,
-   "sha256": "9c1623020cb6779fe5de7a73e0d12e9d7ece9d562c268adfff97c695b7ae2f9f"
+   "size": 15468,
+   "sha256": "ec589d7fa05254ec4ea72b0a7cc4817f788e040462fadf8f3fc82372b75900ed"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -997,6 +997,11 @@
    "path": "docs/archive/status/status-archive-done-183-183.md",
    "size": 462,
    "sha256": "ae7e5dd43662687eff3cff3f5320c8e96ec92bef83f4e53331c874f27261db2b"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-184-184.md",
+   "size": 443,
+   "sha256": "6c070ede6f1fddf05c536671d5040b80d057899a2d623a881f19e7036842f641"
   },
   {
    "path": "docs/archive/status/status-archive-done-19-21.md",
@@ -1956,7 +1961,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "5e66e97a97b920d036453af56f591017b9c3a39d31fb81047e99b78397f93699"
+   "sha256": "54b16b3a1cab41c8aa95003ec6f5c2c70f15d3fbc59a034d423581bd8586cd7e"
   }
  ]
 }

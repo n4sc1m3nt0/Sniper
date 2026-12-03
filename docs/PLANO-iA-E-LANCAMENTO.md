@@ -27,13 +27,13 @@ Tudo aqui está **por aceitar** (D197 a D203 no ROADMAP), exceto a definição d
 | --- | --- | --- |
 | **Quando o utilizador pede** (uma tecla na CLI) | Tudo (etapa 1) | Um «sim» que diz o que vai ler, antes de abrir a plataforma |
 | **Ao abrir a CLI** | Só a **lista** (nomes e datas), sem entrar em cada UC | No máximo uma vez por hora; entre leituras mostra a última, com a hora; se a sessão expirou, pede um «sim» antes de fazer login |
-| **Sozinho nos dias antes** | Releitura para detetar mudanças (etapa 4) | Só com a automação do computador ligada (só macOS tem a guarda provada, D175); **recusa correr com o agendador ativo** (o `lock`, regra 5); no máximo uma leitura completa por dia, além do go/no-go de T-60, T-10 e T-2 que já existe |
+| **Sozinho nos dias antes** | Releitura para detetar mudanças (etapa 4) | Só com a automação do computador ligada (só macOS tem a guarda provada, D175); **recusa correr com o agendador ativo** (o `lock`: uma só sessão por conta); no máximo uma leitura completa por dia, além do go/no-go de T-60, T-10 e T-2 que já existe |
 
-### O que o iA nunca faz
+### O que o iA não faz (revisto na R194)
 
-- Gravar na plataforma, clicar em «Gravar», ou mudar o `DRY_RUN` (regra 1, D28).
-- Escrever o `config.json` sem mostrar o que muda e sem o «sim» (D205).
-- Mexer nas credenciais, ligar a automação sem «sim», ou correr com o agendador ativo.
+- Clicar em «Gravar»: quem grava é o bot (`agendar` e `inscrever`); o iA **pode armá-lo** (`DRY_RUN=false`) e agendá-lo (D209, R194).
+- Escrever a config, armar, trocar de turma ou ligar a automação **sem a autonomia que o dono escolheu** para essa ação: com confirmação por omissão, autónomo se o dono ligar (D205, D214).
+- Mexer nas credenciais, ou correr com outra sessão da mesma conta ativa (o InforEstudante só admite uma).
 - Enviar dados da conta para fora: o que lê fica na máquina, na memória e nos ficheiros que a policy já protege.
 - Adivinhar: se uma página não se lê, se a lista e o feed discordam, ou se uma data não se interpreta, diz qual e deixa essa UC por preencher (falha fechado; «incerto» não é «falhou»).
 

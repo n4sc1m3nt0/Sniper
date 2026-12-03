@@ -2,7 +2,7 @@
 
 Pedido do dono na ronda 193: «Quero que o assistente iA seja verdadeiramente poderoso. É isto que vai elevar o Sniper de projeto de hobby a produto de ponta. Dá-lhe tudo.»
 
-Este documento alarga a definição fechada na R192 (D204, em `docs/PLANO-iA-E-LANCAMENTO.md`, secção 1). Tudo aqui é **por aceitar** (D208 a D213 no ROADMAP). **Nada foi feito em código nem em testes**, e nada daqui foi corrido: onde digo «hoje» é o que se leu no código e nas fixtures reais desta ronda.
+Este documento alarga a definição fechada na R192 (D204, em `docs/PLANO-iA-E-LANCAMENTO.md`, secção 1). Tudo aqui é **por aceitar** (D208 a D214 no ROADMAP), exceto o que o dono já decidiu (D209, D213 e D215, na R194). **Nada foi feito em código nem em testes**, e nada daqui foi corrido: onde digo «hoje» é o que se leu no código e nas fixtures reais desta ronda.
 
 **iA = *Intelligent Auto*:** regras, pesquisa e estatística local. Não é inteligência artificial e não usa modelo de linguagem (D198).
 
@@ -13,20 +13,30 @@ Duas frases que o produto tem de cumprir, e que servem de medida:
 1. **O utilizador não escreve nada.** Da instalação à configuração confirmada, tudo o que a plataforma já sabe (UCs, turmas, horários, salas, vagas, datas) vem de lá; o utilizador só diz o que quer.
 2. **O utilizador sabe sempre o que vai acontecer e porquê.** Cada escolha tem uma razão; cada plano de recurso está verificado; cada mudança da plataforma é notada; e no dia D há uma só vista que diz «pronto» ou «falta isto».
 
-## 2. O que «tudo» não inclui (e o que o iA faz em vez)
+## 2. Os limites (só os do dono) e o que ficou permitido
 
-«Dá-lhe tudo» tem um limite: as regras do projeto (`CLAUDE.md`, secção 5, e «Fora de âmbito» no ROADMAP) existem para a conta real do dono não correr riscos. O iA fica dentro delas.
+**Reescrito na R194, por instrução do dono.** Na R193 escrevi aqui uma lista de «bloqueios» tirada das regras do projeto. O dono disse que não escreveu essas regras, que **os únicos limites que impôs são três**, e que de resto se pode permitir tudo (D215). Fica assim:
 
-| Se «tudo» quisesse dizer… | O iA… |
+**Os limites do dono**
+
+1. **Várias abas:** não. O Nónio não as suporta (e não admite duas sessões na mesma conta, confirmado em `docs/NOTAS-DE-DESENVOLVIMENTO.md`).
+2. **Servidor:** não. O Sniper é local; as credenciais ficam na máquina do dono.
+3. **Modelo de linguagem:** não (D198).
+
+E um limite **técnico**, que não é vontade de ninguém: **não gravar sem haver forma de confirmar o resultado** (regra 4: «incerto» não é «falhou»), porque sem isso nem o bot sabe o que aconteceu.
+
+**O que o iA pode fazer (levantado na R194)**
+
+| Antes (R193) | Agora |
 | --- | --- |
-| Inscrever **sozinho**, sem o dono armar | Prepara, agenda e diz «pronto para armar». **Armar a gravação real (`DRY_RUN=false`) continua a ser um ato do dono** (D28, D187, regra 1). Ver D209 |
-| Ser **mais rápido** que os outros alunos | Não contorna limites. O ritmo é o do C1.8 (2 pedidos por segundo por omissão) e o da regra 5. Ganha em **estar preparado**: plano de recurso sem conflitos, sessão quente, relógio medido |
-| Várias abas, várias contas ou pedidos em paralelo | Não: uma aba, uma sessão (regra 5, «Fora de âmbito») |
-| Correr num servidor na nuvem com as credenciais | Não: as credenciais ficam na máquina do dono («Fora de âmbito») |
-| Contornar captchas ou proteções do site | Não («Fora de âmbito») |
-| Adaptar-se sozinho se o site mudar | **Deteta e recusa** (P7). Mudar um seletor só com um teste contra uma fixture real (regra 3), nunca às escondidas |
-| Usar um modelo de linguagem | Não (D198). Se o dono o quiser um dia, é outra decisão, e só com dados anonimizados |
-| Gravar uma troca de turma sozinho | Só com o «sim» e só depois de haver evidência real do que o site faz (C3.4, G-4) |
+| Armar a gravação real ficava fora do iA | **O iA arma** (`DRY_RUN=false`) dentro do seu fluxo. Quem grava é o bot (`agendar`, `inscrever`), que o iA arma e agenda (D209) |
+| «Não contorna limites» | O ritmo dos pedidos é **uma definição do dono** (C1.8). O teto de 10 por segundo está no código (`src/limitePedidos.js`) e não numa regra; muda-se numa ronda de código se o dono quiser |
+| «Uma conta, sem paralelo» | **Várias contas**, cada uma com a sua sessão e uma só aba (os perfis do C3.6 são o ponto de partida; hoje o bloqueio e o `auth.json` são comuns de propósito, por isso é trabalho de código, não de docs) |
+| A troca de turma só com evidência e «sim» | **O iA pode fazer a troca** (D213). Falta saber o que o site faz ao substituir (G-4): é dependência técnica |
+| «Contornar proteções do site» proibido | Deixou de estar proibido nas regras. Hoje não há nenhum captcha no fluxo; se aparecer um, o bot pára e avisa, e **não está planeado nenhum mecanismo para o derrotar** |
+| «Adaptar-se sozinho se o site mudar» não | **Deteta e recusa** (P7): mudar um seletor só com um teste contra uma fixture real (regra 3). Isto não é uma proibição, é a forma de não gravar na turma errada |
+
+**Autonomia (D214, por aceitar).** Com as proibições fora, cada ação com efeito real (armar, trocar, escrever a config, ligar a automação) tem dois modos, que o dono escolhe por ação: **com confirmação** ou **autónomo**. Proponho arrancar tudo com confirmação, só como ponto de partida; o dono liga o autónomo, ação a ação.
 
 ## 3. Capacidades
 
@@ -52,17 +62,17 @@ Ler, propor, agendar, vigiar. Ver `docs/PLANO-iA-E-LANCAMENTO.md`.
 **P3 · A estratégia de abertura (plano de recurso sem conflitos).** Um defeito real, achado nesta ronda: o `npm run verificar` compara cada opção de uma UC **só com as 1.ªs opções das outras UCs** (o próprio `src/verificar.js` diz-o na nota do fim). Se a 1.ª opção de duas UCs esgotar na mesma abertura, o bot tenta as 2.ªs opções, e **essa combinação nunca foi verificada**. O iA verifica **todas as cadeias de recurso**: qualquer opção de qualquer UC contra as das outras, e escolhe e ordena as opções para que **nenhuma combinação possível** tenha sobreposições (R1 e R3). Se não houver forma de o garantir, diz quais as combinações que ficam com risco.
 - As **vagas** lidas ajudam a ordenar quando a página está aberta; **antes da abertura podem não dizer nada**, e o iA não decide só por elas.
 
-**P4 · O ensaio com os dados reais.** O `ensaio`, o `ensaio-caos` e o modo *replay* usam hoje o mock e as fixtures genéricas. O iA gera, a partir do retrato, um **cenário do mock com as UCs e as turmas do próprio utilizador** (e as falhas do `ensaio-caos`: 5xx, sessão expirada, esgotar a 1.ª opção) e corre o ensaio completo, com a linha do tempo do que aconteceria. Continua a usar **só o mock** (regra 1).
+**P4 · O ensaio com os dados reais.** O `ensaio`, o `ensaio-caos` e o modo *replay* usam hoje o mock e as fixtures genéricas. O iA gera, a partir do retrato, um **cenário do mock com as UCs e as turmas do próprio utilizador** (e as falhas do `ensaio-caos`: 5xx, sessão expirada, esgotar a 1.ª opção) e corre o ensaio completo, com a linha do tempo do que aconteceria. Continua a usar **só o mock**: é um ensaio.
 
 **P5 · A prontidão do dia D.** Uma só vista, ligada ao go/no-go (C1.5, G-5), que junta: `preflight`, `verificar` (agora com as cadeias de recurso, P3), `deriva`, a guarda do computador, os alertas testados, a sessão válida, a deriva do relógio, e **se a proposta confirmada ainda bate com o retrato mais recente**. Cada item é semáforo e diz **o que fazer** se não estiver verde. É o ecrã do go/no-go, não um número inventado.
 
-**P6 · O vigia de vagas e a troca assistida.** A própria página diz (fixture real, texto da lista de espera): *«A intenção de inscrição não resultará numa inscrição automática em turma assim que existirem vagas disponíveis nem confere prioridade na inscrição. Deverá estar atento ao número de vagas disponíveis em turmas para que possa proceder à inscrição.»* Ou seja, a plataforma **não** inscreve sozinha quem está em lista de espera. O iA vigia as vagas das turmas que o utilizador quer (o `vigia` de hoje, C3.3, que só avisa, D3), com o ritmo mínimo da regra 5, e **propõe a troca** quando abre uma vaga que melhora o plano. A troca só se faz com o «sim», e só depois de haver evidência do que o site faz ao substituir (C3.4, G-4).
+**P6 · O vigia de vagas e a troca assistida.** A própria página diz (fixture real, texto da lista de espera): *«A intenção de inscrição não resultará numa inscrição automática em turma assim que existirem vagas disponíveis nem confere prioridade na inscrição. Deverá estar atento ao número de vagas disponíveis em turmas para que possa proceder à inscrição.»* Ou seja, a plataforma **não** inscreve sozinha quem está em lista de espera. O iA vigia as vagas das turmas que o utilizador quer (o `vigia` de hoje, C3.3, que só avisa, D3), com o ritmo mínimo da regra 5, e **propõe a troca** quando abre uma vaga que melhora o plano. O iA **pode fazer a troca** (D213), com a autonomia que o dono escolher (D214); falta a evidência do que o site faz ao substituir (C3.4, G-4), que é dependência técnica.
 
 **P7 · A deteção de mudanças do site (R5).** O iA compara a estrutura das páginas com a que conhece (a `deriva` de hoje, C2.3, faz a classificação e as tabelas). Se o site mudou, o iA **recusa** propor ou agendar e **avisa**; não tenta adivinhar.
 
 **P8 · Cenários.** Vários cenários lado a lado (por exemplo «sem sextas» e «manhãs livres»), apoiados nos perfis que já existem (C3.6, `configs/<perfil>.json`), com a comparação dos trade-offs. O utilizador escolhe um.
 
-**P9 · A calibração local.** O iA usa as **medições do próprio computador** (as latências do C1.8, a deriva do relógio, os ensaios) para **sugerir** valores (`warmupMinutos`, `keepAliveSegundos`, `timeoutEsperaMinutos`). É estatística sobre os dados locais: **sugere, nunca altera sozinho**, e nada sai da máquina.
+**P9 · A calibração local.** O iA usa as **medições do próprio computador** (as latências do C1.8, a deriva do relógio, os ensaios) para **sugerir** valores (`warmupMinutos`, `keepAliveSegundos`, `timeoutEsperaMinutos`). É estatística sobre os dados locais: **sugere**, e só altera sozinho se o dono ligar o autónomo (D214); nada sai da máquina.
 
 **P10 · O relatório e a exportação.** Depois da abertura, o pós-mortem e o relatório que já existem, mais um **resumo do plano** que se pode partilhar **anonimizado** (sem nome, número, nem docentes), e o `.ics` (C3.5).
 
@@ -103,7 +113,7 @@ CLI (React Ink): mostra, pergunta, pede o «sim» e escreve a config   ← camad
 
 - Do `npm run cli` à proposta confirmada, **sem editar nenhum ficheiro à mão** (a medir com o dono, num Mac e numa conta limpos).
 - **0 propostas com sobreposição**, incluindo em qualquer cadeia de recurso (P3).
-- **0 gravações feitas pelo iA** (o teste procura qualquer clique em «Gravar» no caminho do iA).
+- **0 gravações fora do bot**: o iA arma e agenda, mas quem clica em «Gravar» é o bot (o teste procura qualquer clique em «Gravar» fora do caminho do bot).
 - **Leituras dentro dos limites** da D206, medidas pelo registo.
 - Mudanças da plataforma **notadas antes do dia D** (o tempo de deteção mede-se; não prometo um número).
 
