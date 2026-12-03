@@ -168,6 +168,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 | Turmas | `t` no estado | Esc volta; `q` fecha a app | sem proposta legível, ou perto da hora H (D160) |
 | Ensaio | `e` no estado | Esc volta (e pára o processo); `q` escreve no campo | sem lançador, ou perto da hora H |
 | Automação | `a` no estado | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
+| Configurações | `c` no estado, na ajuda ou nos detalhes (R181) | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
 | Credenciais | `c` no arranque | Esc cancela | só no primeiro arranque |
 | Boas-vindas e arranque | no primeiro arranque | Enter continua, `s` salta (só nas boas-vindas), `q` fecha | — |
 
@@ -187,7 +188,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 4. **Qualquer ecrã se abre e se fecha a qualquer momento, sem efeitos.** Nada grava, corre ou instala sem confirmação escrita; fechar nunca confirma nada.
 5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
 6. **Turmas:** ← → entre grupos (incluindo voltar a um já respondido), ↑↓ entre turmas, e sair a meio sem gravar. Feito na R180 (`reduzirTurmas`): a → só passa por grupos já respondidos, por isso a lista de escolhas nunca tem buracos.
-7. **Configurações:** um ecrã próprio, aberto por tecla do estado. O conteúdo está **por decidir** (ver abaixo).
+7. **Configurações:** um ecrã próprio, aberto pela `c` do estado (feito na R181). Credenciais e automação abrem-se com Enter; o modo e a hora H só se mostram (D187 proposta).
 8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele.
 
 **Decidido (R177, `avança`):** o que há em Configurações: credenciais, modo (simulação ou gravação real), hora H e automação, cada um aberto no mesmo ecrã que já existe e só a partir daí. Nada que grave sem confirmação.
