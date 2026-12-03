@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { modoDoRegisto, lerModoDoRegisto } from '../src/modo-do-registo.js';
+import { modoDoRegisto, lerModoDoRegisto, etiquetaDoModo } from '../src/modo-do-registo.js';
 import { modoEscolhido } from '../src/entrada.js';
 
 // Linhas inventadas, com o formato de src/inscrever.js; nenhum registo real é lido.
@@ -53,4 +53,12 @@ test('modo escolhido: simulação só quando nada diz o contrário', () => {
     assert.equal(modoEscolhido({ env: {}, doRegisto: null }), 'simulacao');
     assert.equal(modoEscolhido({ env: { DRY_RUN: 'true' }, doRegisto: 'simulacao' }), 'simulacao');
     assert.equal(modoEscolhido({ env: { DRY_RUN: 'talvez' }, doRegisto: undefined }), 'simulacao');
+});
+
+test('etiqueta do modo: simulação e gravação real, nunca outra coisa', () => {
+    assert.deepEqual({ ...etiquetaDoModo('simulacao') }, { texto: 'SIMULAÇÃO', rotulo: 'simulação' });
+    assert.deepEqual({ ...etiquetaDoModo('gravacao') }, { texto: 'GRAVAÇÃO REAL', rotulo: 'gravação real' });
+    for (const invalido of ['talvez', undefined, null, '', 'toString', '__proto__']) {
+        assert.throws(() => etiquetaDoModo(invalido), /modo desconhecido/, String(invalido));
+    }
 });

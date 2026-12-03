@@ -4,11 +4,16 @@ import { createElement as h } from 'react';
 
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { PONTOS, fotogramaDosPontos, segmentosDoBrilho, intervaloDeMovimento, ATrabalhar } = await import('../src/movimento.js');
-const { lerArgumentos, executar } = await import('../src/entrada.js');
+const { Text } = await import('ink');
+const { PONTOS, fotogramaDosPontos, segmentosDoBrilho, intervaloDeMovimento, useFotograma } = await import('../src/movimento.js');
 
-const semCor = texto => texto.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const espera = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// Uma sonda: só mostra o fotograma do relógio. O ecrã tático do ensaio usa o mesmo `useFotograma` e `fotogramaDosPontos`.
+function Sonda({ ativo = true, intervaloMs }) {
+    const n = useFotograma({ ativo, intervaloMs });
+    return h(Text, null, `${fotogramaDosPontos(n)} ${n}`);
+}
 
 test('R160: a rotação é o spinner de pontos ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ e o fotograma volta ao princípio (também com números estranhos)', () => {
     assert.deepEqual(PONTOS, ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']);
@@ -38,78 +43,31 @@ test('D176: o ritmo é 10 por segundo em qualquer modo, também na gravação re
     for (const modo of ['simulacao', 'gravacao', 'qualquer-coisa', undefined]) assert.equal(intervaloDeMovimento(modo), 100, String(modo));
 });
 
-test('R128: «a trabalhar» mostra o arco e o texto e o arco anda; com ativo=false fica parado e não redesenha', async () => {
-    const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao' }));
+test('R128: o relógio anda com ativo e fica parado, sem redesenhar, com ativo=false', async () => {
+    const a = render(h(Sonda, { intervaloMs: intervaloDeMovimento('simulacao') }));
     try {
-        const primeiro = semCor(a.lastFrame());
-        assert.match(primeiro, /⠋ A ensaiar/);
+        assert.match(a.lastFrame(), /^⠋ 0$/);
         await espera(350);
-        assert.notEqual(semCor(a.lastFrame()), primeiro, 'o arco já andou');
-        assert.match(semCor(a.lastFrame()), /A ensaiar/);
+        assert.notEqual(a.lastFrame(), '⠋ 0', 'o fotograma já andou');
     } finally { a.unmount(); }
-    const b = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao', ativo: false }));
+    const b = render(h(Sonda, { ativo: false, intervaloMs: intervaloDeMovimento('simulacao') }));
     try {
         const antes = b.frames.length;
         await espera(400);
         assert.equal(b.frames.length, antes, 'sem movimento, nenhum redesenho');
-        assert.match(semCor(b.lastFrame()), /⠋ A ensaiar/);
+        assert.equal(b.lastFrame(), '⠋ 0');
     } finally { b.unmount(); }
 });
 
-test('D128/D176: nunca mais de 10 redesenhos por segundo, em simulação e na gravação real, e o arco anda nos dois', async () => {
-    const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao' }));
-    try {
-        const antes = a.frames.length;
-        await espera(1000);
-        assert.ok(a.frames.length - antes <= 10, `${a.frames.length - antes} redesenhos num segundo`);
-        assert.ok(a.frames.length - antes >= 5, 'e anda mesmo');
-    } finally { a.unmount(); }
-    const b = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'gravacao' }));
-    try {
-        const antes = b.frames.length;
-        await espera(1000);
-        assert.ok(b.frames.length - antes <= 11, `${b.frames.length - antes} redesenhos num segundo`);
-        assert.ok(b.frames.length - antes >= 5, 'e anda mesmo, sem soluçar');
-    } finally { b.unmount(); }
-});
-
-const comEnsaioACorrer = async (extra = {}) => {
-    const f = render(h(EcraEnsaio, { colunas: 100, linhas: 30, modo: 'simulacao', versao: '2.0.128', lancar: ({ aoLinha }) => { aoLinha('2026-11-29 10:00:00 A ensaiar UC 1'); return { cancelar() {} }; }, ...extra }));
-    for (const t of ['s', 'i', 'm', '\r']) { f.stdin.write(t); await espera(30); }
-    await espera(250); // deixa passar o redesenho agendado pela primeira linha do registo
-    return f;
-};
-
-test('R128: o brilho vê-se também sem cor: é negrito, e o texto parado (n = 0) não tem negrito', async () => {
-    const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao' }));
-    try {
-        assert.ok(!a.frames[0].includes('\u001B[1m'), 'no primeiro passo ainda não há brilho');
-        await espera(450);
-        assert.ok(a.frames.some(q => q.includes('\u001B[1m')), 'passou um brilho em negrito');
-    } finally { a.unmount(); }
-});
-
-// ---------- R158: o total de redesenhos do ensaio a correr (o arco e o registo partilham o mesmo ritmo) ----------
-
-async function ensaioComInundacao({ modo = 'simulacao', semMovimento = false, janelaMs = 1000 } = {}) {
-    let emitir;
-    const f = render(h(EcraEnsaio, { colunas: 100, linhas: 30, modo, versao: '2.0.158', semMovimento, lancar: ({ aoLinha }) => { emitir = aoLinha; aoLinha('2026-11-29 10:00:00 A ensaiar UC 1'); return { cancelar() {} }; } }));
-    for (const t of ['s', 'i', 'm', '\r']) { f.stdin.write(t); await espera(30); }
-    await espera(250);
-    const antes = f.frames.length;
-    let n = 0;
-    const inundar = setInterval(() => emitir(`2026-11-29 10:00:00 linha ${++n}`), 7);
-    await espera(janelaMs);
-    clearInterval(inundar);
-    return { f, redesenhos: f.frames.length - antes, ultimaLinha: n };
-}
-
-test('R158: o ATrabalhar com fotograma de fora não tem relógio próprio (quem o contém manda no ritmo)', async () => {
-    const a = render(h(ATrabalhar, { texto: 'A ensaiar', modo: 'simulacao', fotograma: 2 }));
-    try {
-        const antes = a.frames.length;
-        await espera(350);
-        assert.equal(a.frames.length, antes, 'sem redesenhos próprios');
-        assert.match(semCor(a.lastFrame()), /⠹ /);
-    } finally { a.unmount(); }
+test('D128/D176: nunca mais de 10 redesenhos por segundo, nem quando lhe pedem um intervalo mais curto, e anda mesmo', async () => {
+    for (const intervaloMs of [intervaloDeMovimento('gravacao'), 1, 0, -50]) {
+        const a = render(h(Sonda, { intervaloMs }));
+        try {
+            const antes = a.frames.length;
+            await espera(1000);
+            const redesenhos = a.frames.length - antes;
+            assert.ok(redesenhos <= 11, `intervalo ${intervaloMs}: ${redesenhos} redesenhos num segundo`);
+            assert.ok(redesenhos >= 5, `intervalo ${intervaloMs}: só ${redesenhos} redesenhos, não anda`);
+        } finally { a.unmount(); }
+    }
 });

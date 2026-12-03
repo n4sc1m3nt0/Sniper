@@ -8,7 +8,7 @@ import { join } from 'node:path';
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { lancarEnsaio, resumoDoEnsaio, ucAEnsaiar, limparLinha } = await import('../src/ensaio.js');
-const { gruposDaProposta } = await import('../src/ecra-turmas.js');
+const { gruposDaProposta } = await import('../src/proposta.js');
 const { executar } = await import('../src/entrada.js');
 const { resumoDoEstado } = await import('../src/dados-estado.js');
 

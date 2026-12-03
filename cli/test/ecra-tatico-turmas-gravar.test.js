@@ -13,7 +13,7 @@ const { render } = await import('ink-testing-library');
 const { AppTatico } = await import('../src/ecra-tatico.js');
 const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
 const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
-const { lerProposta } = await import('../src/ecra-turmas.js');
+const { lerProposta } = await import('../src/proposta.js');
 const { gravarEscolhas } = await import('../src/gravar-escolhas.js');
 const { executar } = await import('../src/entrada.js');
 

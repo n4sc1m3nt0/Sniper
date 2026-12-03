@@ -1,5 +1,6 @@
 // O mockup do novo aspeto da CLI (R130) vive em docs/mockup/. Estes testes prendem-no ao que o código já faz:
-// o ficheiro existe e traz os 19 ecrãs, a paleta escura dos ecrãs é a de `tema.js`, e o LEIA-ME indexa cada ecrã.
+// o ficheiro existe e traz os 19 ecrãs, e o LEIA-ME indexa cada ecrã. (A paleta do mockup já não é a do código desde a T8/T9: o
+// ecrã tático tem a sua, em `tema-tatico.js`; o mockup antigo fica como documento.)
 // O que o mockup promete e o núcleo ainda não faz está em docs/mockup/LEIA-ME.md (decisões D132 a D141), não aqui.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,19 +8,11 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-const { criarTema } = await import('../src/tema.js');
-
 const PASTA = fileURLToPath(new URL('../../docs/mockup/', import.meta.url));
 const MOCKUP = `${PASTA}ASPETO-DA-CLI.html`;
 const LEIA_ME = `${PASTA}LEIA-ME.md`;
 
 const ECRAS = 19;
-const ECRA_CLARO = 'Estado, uma incerta, gravação real (claro)';
-// variável do mockup → papel de cor de `tema.js`
-const PAPEL_DA_VARIAVEL = { i: 'identidade', d: 'destaque', k: 'dados', s: 'sucesso', a: 'aviso', e: 'erro', m: 'secundario' };
-// variável de fundo do mockup → fundo de `tema.js` (R136)
-const FUNDO_DA_VARIAVEL = { ln: 'linha', sel: 'selecao', cb: 'blocoConsola', vb: 'faixaSucesso', wb: 'faixaAviso', rb: 'faixaErro', ib: 'faixaInfo' };
-
 /** @param {string} html @param {string} tipo */
 function blocoDoBundle(html, tipo) {
     const achado = new RegExp(`<script type="__bundler/${tipo}">\\s*([\\s\\S]*?)\\s*</script>`).exec(html);
@@ -42,44 +35,6 @@ function lerEcras() {
     });
     return { titulos, ecras };
 }
-
-/** As cores `--x:#rrggbb` da caixa do terminal (`.t{…}`) de um ecrã. */
-function coresDoEcra(html) {
-    const caixa = /\.t\{([^}]*)\}/.exec(html);
-    assert.ok(caixa, 'falta a caixa .t do terminal');
-    return Object.fromEntries([...caixa[1].matchAll(/--(\w+):(#[0-9a-fA-F]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
-}
-
-test('o único ecrã claro traz os mesmos tons de tema.js: os sete papéis e os fundos que o ecrã usa (R136)', () => {
-    const claro = criarTema({ profundidade: 24, tema: 'claro' });
-    const { titulos, ecras } = lerEcras();
-    const indice = titulos.findIndex(t => t.includes(ECRA_CLARO));
-    assert.ok(indice >= 0, 'falta o ecrã claro');
-    const cores = coresDoEcra(ecras[indice]);
-    for (const [variavel, papel] of Object.entries(PAPEL_DA_VARIAVEL)) {
-        assert.equal(cores[variavel], claro[papel].toUpperCase(), `claro: --${variavel} deve ser ${papel}`);
-    }
-    for (const [variavel, fundo] of Object.entries(FUNDO_DA_VARIAVEL)) {
-        if (cores[variavel] === undefined) continue;
-        assert.equal(cores[variavel], claro[fundo].toUpperCase(), `claro: --${variavel} deve ser ${fundo}`);
-    }
-});
-
-test('os fundos de realce dos ecrãs escuros são os de tema.js, em todos os ecrãs que os usam (R136)', () => {
-    const escuro = criarTema({ profundidade: 24, tema: 'escuro' });
-    const { titulos, ecras } = lerEcras();
-    const vistos = new Set();
-    ecras.forEach((html, i) => {
-        if (titulos[i].includes(ECRA_CLARO)) return;
-        const cores = coresDoEcra(html);
-        for (const [variavel, fundo] of Object.entries(FUNDO_DA_VARIAVEL)) {
-            if (cores[variavel] === undefined) continue;
-            vistos.add(variavel);
-            assert.equal(cores[variavel], escuro[fundo].toUpperCase(), `${titulos[i]}: --${variavel} deve ser ${fundo}`);
-        }
-    });
-    assert.ok(vistos.size >= 5, `os ecrãs deviam usar pelo menos cinco fundos, usam ${[...vistos]}`);
-});
 
 test('o LEIA-ME indexa os 19 ecrãs pelo título e cita as decisões D132 a D141', () => {
     const texto = fs.readFileSync(LEIA_ME, 'utf8');

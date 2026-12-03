@@ -1,11 +1,10 @@
-// Movimento da CLI (R128, D128; R160, D177): o spinner de pontos ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ e o brilho que atravessa o texto de «a trabalhar».
+// Movimento da CLI (R128, D128; R160, D177): o spinner de pontos ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ e o brilho que atravessa o texto de «a trabalhar»
+// (só as peças: quem as desenha é o ecrã tático do ensaio).
 // Só numa linha, sem campo de estrelas nem mascote. No máximo 10 atualizações por segundo, em
 // qualquer modo (D176: a 1 por segundo no dia D o spinner soluçava), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
 // negrito, para se ver também sem cor (NO_COLOR). Fora de um terminal interativo a CLI nem
 // desenha (entrada.js), por isso aqui não há nada a verificar.
-import { createElement as h, useEffect, useState } from 'react';
-import { Text } from 'ink';
-import { TEMA } from './tema.js';
+import { useEffect, useState } from 'react';
 
 export const PONTOS = Object.freeze(['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']);
 const INTERVALO_MINIMO_MS = 100;
@@ -43,16 +42,4 @@ export function useFotograma({ ativo, intervaloMs }) {
         return () => clearInterval(id);
     }, [ativo, intervaloMs]);
     return n;
-}
-
-/** Com `fotograma` de fora (R158) o relógio é de quem contém isto, para o total de redesenhos do ecrã ter um só ritmo.
- * @param {{ texto: string, modo?: string, ativo?: boolean, fotograma?: number }} props */
-export function ATrabalhar({ texto, modo, ativo = true, fotograma }) {
-    const proprio = useFotograma({ ativo: ativo && fotograma === undefined, intervaloMs: intervaloDeMovimento(modo) });
-    const n = fotograma ?? proprio;
-    return h(Text, { wrap: 'truncate-end' },
-        h(Text, { color: TEMA.identidade }, `${fotogramaDosPontos(n)} `),
-        ...segmentosDoBrilho(texto, n).map((s, i) => s.brilho
-            ? h(Text, { key: i, color: TEMA.destaque, bold: true }, s.texto)
-            : h(Text, { key: i, color: TEMA.identidade }, s.texto)));
 }

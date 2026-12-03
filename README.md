@@ -266,12 +266,12 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 ├── cli/                        # a CLI guiada (C3.8): React Ink, ESM, isolada do núcleo (`npm run cli`, testes em `cli/test/`)
 │   └── src/
 │       ├── principal.js / entrada.js # arranque e argumentos; decide entre interface e texto simples
-│       ├── ecra-tatico*.js / ecra-turmas.js / ecra.js # os ecrãs táticos: estado, arranque, turmas, ensaio, automação, detalhes e ajuda
+│       ├── ecra-tatico*.js # os ecrãs táticos: estado, arranque, turmas, ensaio, automação, detalhes e ajuda
 │       ├── movimento.js        # o spinner de pontos e o brilho do «a trabalhar» (10 por segundo, `--no-motion`)
-│       ├── tema.js / tema-tatico.js / componentes.js / lista-escolha.js / paleta.js # tema, símbolos e peças comuns
+│       ├── tema.js / tema-tatico.js / pecas-taticas.js / paleta.js # cor do terminal, tema tático, peças comuns e a lista de comandos da paleta
 │       ├── dados-*.js / ao-vivo.js / modo-do-registo.js # leitura do estado e do registo (só leitura)
 │       ├── credenciais.js / escrever-env.js # credenciais: só dois «sim ou não» e a escrita atómica no `.env`
-│       └── onboarding.js / gravar-escolhas.js / ensaio.js / automacao.js / fundo-terminal.js # passos guiados e o que fazem no computador
+│       └── onboarding.js / proposta.js / gravar-escolhas.js / ensaio.js / automacao.js / fundo-terminal.js # passos guiados e o que fazem no computador
 ├── mock/servidor.js            # simulador local do InforEstudante
 ├── docs/PLANO-DE-IMPLEMENTACAO.md # plano com estado atualizado de cada melhoria
 ├── docs/AUTOMACAO-MACOS.md     # pmset e launchd

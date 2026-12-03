@@ -1,19 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createElement as h } from 'react';
 import { readFileSync } from 'node:fs';
 
-process.env.FORCE_COLOR = '3';
-const { render } = await import('ink-testing-library');
 const { COMANDOS, EXCLUIDOS, filtrarComandos } = await import('../src/paleta.js');
-const { resumoDoEstado } = await import('../src/dados-estado.js');
-
-const semCor = texto => texto.replace(/\u001B\[[0-9;]*m/g, '');
-const espera = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-// Dados inventados.
-const dados = { erro: null, resumo: resumoDoEstado({ atualizadoEm: '2026-11-28T10:00:00.000Z', ucs: { UC0: { uc: 'UC0', fase: 'pendente', sucesso: false } } }), registo: ['10:00:01 arranque'] };
-const props = (colunas, linhas, extra = {}) => ({ colunas, linhas, modo: 'simulacao', versao: '2.0.110', dados, ...extra });
 
 // D104: a lista é fixa e só tem comandos de leitura; cada script do projeto tem de ser classificado de propósito.
 const scripts = Object.keys(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).scripts);

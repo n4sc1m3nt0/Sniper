@@ -7,13 +7,11 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const { criarTema } = await import('../src/tema.js');
 
 const PASTA = fileURLToPath(new URL('../../docs/mockup/', import.meta.url));
 const V1 = `${PASTA}ASPETO-DA-CLI.html`;
 const V2 = process.env.MOCKUP_V2 || `${PASTA}ASPETO-DA-CLI-v2.html`;
 const HASH_V1 = '3f9f1c15ffba1c16e7e0925722f1c39bb0a99ea18f5aa1f88fd6ea2f7a65ab8f';
-const PAPEL = { i: 'identidade', d: 'destaque', k: 'dados', s: 'sucesso', a: 'aviso', e: 'erro', m: 'secundario' };
 
 function bloco(html, tipo) {
     const m = new RegExp(`<script type="__bundler/${tipo}">\\s*([\\s\\S]*?)\\s*</script>`).exec(html);
@@ -102,44 +100,6 @@ test('D141: pesquisa por texto, registo que existe, frase do núcleo para a corr
     const parou = ecra(v, '14 · ');
     assert.match(parou, /liga o computador à corrente/);
     assert.doesNotMatch(parou, /bateria|portátil/);
-});
-
-test('a paleta escura da 2.ª versão continua a ser a de tema.js (todos os ecrãs escuros)', () => {
-    const tema = criarTema({ profundidade: 24, tema: 'escuro' });
-    const v = ler(V2);
-    let escuros = 0;
-    v.ecras.forEach((html, i) => {
-        if (v.titulos[i].includes('(claro)')) return;
-        escuros++;
-        const caixa = /\.t\{([^}]*)\}/.exec(html);
-        const cores = Object.fromEntries([...caixa[1].matchAll(/--(\w+):(#[0-9a-fA-F]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
-        for (const [variavel, papel] of Object.entries(PAPEL)) assert.equal(cores[variavel], tema[papel].toUpperCase(), `${v.titulos[i]}: --${variavel}`);
-    });
-    assert.equal(escuros, 19);
-});
-
-test('R136: na 2.ª versão, o ecrã claro e os fundos de realce de todos os ecrãs são os de tema.js', () => {
-    const FUNDOS_DO_MOCKUP = { ln: 'linha', sel: 'selecao', cb: 'blocoConsola', vb: 'faixaSucesso', wb: 'faixaAviso', rb: 'faixaErro', ib: 'faixaInfo' };
-    const v = ler(V2);
-    let claros = 0;
-    let fundosVistos = 0;
-    v.ecras.forEach((html, i) => {
-        const claro = v.titulos[i].includes('(claro)');
-        const tema = criarTema({ profundidade: 24, tema: claro ? 'claro' : 'escuro' });
-        const caixa = /\.t\{([^}]*)\}/.exec(html);
-        const cores = Object.fromEntries([...caixa[1].matchAll(/--(\w+):(#[0-9a-fA-F]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
-        if (claro) {
-            claros++;
-            for (const [variavel, papel] of Object.entries(PAPEL)) assert.equal(cores[variavel], tema[papel].toUpperCase(), `${v.titulos[i]}: --${variavel}`);
-        }
-        for (const [variavel, fundo] of Object.entries(FUNDOS_DO_MOCKUP)) {
-            if (cores[variavel] === undefined) continue;
-            fundosVistos++;
-            assert.equal(cores[variavel], tema[fundo].toUpperCase(), `${v.titulos[i]}: --${variavel} deve ser ${fundo}`);
-        }
-    });
-    assert.equal(claros, 1);
-    assert.ok(fundosVistos >= 10, `poucos fundos comparados: ${fundosVistos}`);
 });
 
 test('D146: o cabeçalho de todos os ecrãs da 2.ª versão diz Sniper, sem o nome antigo (a 1.ª fica intacta, D141)', () => {

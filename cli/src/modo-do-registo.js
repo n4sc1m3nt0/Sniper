@@ -18,3 +18,15 @@ export function modoDoRegisto(texto) {
 export function lerModoDoRegisto(caminho) {
     return modoDoRegisto(lerFim(caminho));
 }
+
+const ETIQUETAS = Object.freeze({
+    simulacao: Object.freeze({ texto: 'SIMULAÇÃO', rotulo: 'simulação' }),
+    gravacao: Object.freeze({ texto: 'GRAVAÇÃO REAL', rotulo: 'gravação real' })
+});
+
+/** O modo aparece em todos os ecrãs (D90); um modo desconhecido nunca se escreve. */
+export function etiquetaDoModo(modo) {
+    const etiqueta = Object.hasOwn(ETIQUETAS, modo) ? ETIQUETAS[modo] : undefined;
+    if (!etiqueta) throw new Error(`modo desconhecido: ${String(modo)} (esperado simulacao ou gravacao)`);
+    return etiqueta;
+}

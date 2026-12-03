@@ -20,8 +20,6 @@ test('R160 (D177, troca a D128/D129): a rotação é só o spinner de pontos; o 
     }
 });
 
-test('R129: o resto dos símbolos fica como estava', () => {
-    assert.deepEqual([SIMBOLOS.feito, SIMBOLOS.falhou, SIMBOLOS.incerto, SIMBOLOS.porFazer, SIMBOLOS.escolhido, SIMBOLOS.cursor], ['✔', '✖', '▲', '○', '◉', '❯']);
-    assert.deepEqual([SIMBOLOS.barraCheia, SIMBOLOS.barraVazia, SIMBOLOS.ponto, SIMBOLOS.barraAviso], ['━', '╌', '●', '▎']);
-    assert.equal(SIMBOLOS.grafico.length, 8);
+test('T9: os símbolos do texto simples são os quatro estados de uma UC, e só esses', () => {
+    assert.deepEqual({ ...SIMBOLOS }, { feito: '✔', falhou: '✖', incerto: '▲', porFazer: '○' });
 });

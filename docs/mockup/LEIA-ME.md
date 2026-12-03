@@ -41,7 +41,7 @@ Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo v
 | 14 · O bot parou (vermelho) | porquê, o que fazer, UCs «não vai inscrever» | texto da «Corrente» → D141; «5/6» → D135 |
 | 15 · O ensaio falhou (login) | erro e registo do ensaio | bate com `ecra-ensaio.js` |
 | 16 · Credenciais já preenchidas | Enter substitui, Esc mantém | bate com D110 |
-| 17 · Escolher turmas, fim | ordem escolhida, `g` grava em `config.proposto.json` | bate com `ecra-turmas.js` |
+| 17 · Escolher turmas, fim | ordem escolhida, `g` grava em `config.proposto.json` | bateu com o `ecra-turmas.js` antigo (apagado na R175; a leitura da proposta está em `proposta.js`) |
 | 18 · Ensaio bloqueado | grupos por escolher | bate (texto igual ao de `app-estado.js`) |
 | 19 · Estado, ainda sem progresso | estado vazio | bate |
 
@@ -50,7 +50,7 @@ Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo v
 - **Paleta escura:** os sete papéis (identidade, destaque, dados, sucesso, aviso, erro, secundário) são exatamente os de `cli/src/tema.js` e do `DESIGN-CLI.md`, em todos os ecrãs escuros (testado).
 - **Versão:** `v2.0.129` é o `APP_VERSION` de `version.mjs`.
 - **Pontos de controlo:** T-60, T-10 e T-2 são os `PONTOS` de `src/pontosControlo.js` (linha 7).
-- **Modo:** `simulação ●` e `gravação real ●` seguem `etiquetaDoModo` (`cli/src/componentes.js`) e a regra de `src/modo.js`.
+- **Modo:** `simulação ●` e `gravação real ●` seguem `etiquetaDoModo` (`cli/src/modo-do-registo.js`, desde a R175) e a regra de `src/modo.js`.
 - **Estados por UC:** `✔ ▲ ○ ✖` correspondem a confirmada, incerta, por fazer e falhada, as categorias de `src/posmortem.js` (linha 11).
 - **Frases que já são as do código:** ecrãs 15 («O ensaio parou com um erro (código 1)…», e «Sessão guardada expirou (ou não existia) — a fazer login automático...», que é a linha 246 de `src/testarFluxoSemelhante.js`), 17, 18 e 19; «Faltam 47.0 segundos...» (`src/agendar.js`, linha 83, a cada segundo no último minuto).
 - **Ensaio:** o resumo «N de M ensaiadas · K já inscritas · F falhas» é o que `cli/src/ensaio.js` já lê; marcar e restaurar as checkboxes de «Ver Horário», não clicar em Gravar e escrever `auth.json`, `teste-fluxo-….log` e `screenshots/` é o que `src/testarFluxoSemelhante.js` faz.

@@ -1,25 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createElement as h } from 'react';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.FORCE_COLOR = '3';
-const { render } = await import('ink-testing-library');
-const { EcraTurmas, gruposDaProposta, lerProposta } = await import('../src/ecra-turmas.js');
+const { gruposDaProposta, lerProposta } = await import('../src/proposta.js');
 const { aplicarEscolhas, gravarEscolhas, ErroDeGravacao } = await import('../src/gravar-escolhas.js');
-const { executar } = await import('../src/entrada.js');
-const { resumoDoEstado } = await import('../src/dados-estado.js');
 const requerer = createRequire(import.meta.url);
 const { validarConfig } = requerer('../../src/config.js');
 const exemplo = requerer('../../config.example.json');
 
-const semCor = texto => texto.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
-const espera = ms => new Promise(resolve => setTimeout(resolve, ms));
-const BAIXO = '\u001B[B';
-const ESC = '\u001B';
 const marcador = oferta => `PREENCHER: ordena as turmas que queres (oferta: ${oferta})`;
 const proposta = () => ({
     diaExecucao: '2027-02-15',
@@ -32,7 +23,6 @@ const proposta = () => ({
 const TEXTO = `${JSON.stringify(proposta(), null, 2)}\n`;
 const GRUPOS = () => gruposDaProposta(TEXTO).grupos;
 const TODAS = [['TP3', 'TP1'], ['TP2'], ['PL1', 'PL2']];
-const dados = { erro: null, resumo: resumoDoEstado({ atualizadoEm: '2026-11-29T10:00:00.000Z', ucs: { UC0: { uc: 'UC0', fase: 'pendente', sucesso: false } } }), registo: [] };
 
 function pasta() {
     const p = mkdtempSync(join(tmpdir(), 'gravar-'));
@@ -105,63 +95,4 @@ test('gravarEscolhas: nunca escreve noutro ficheiro, nem no config.json', () => 
         assert.equal(readFileSync(join(p, 'config.json'), 'utf8'), '{"canario":1}');
         assert.throws(() => gravarEscolhas({ caminho: join(p, 'nao-existe', 'config.proposto.json'), grupos: GRUPOS(), escolhas: TODAS }), err => err instanceof ErroDeGravacao);
     } finally { rmSync(p, { recursive: true, force: true }); }
-});
-
-function ecra(extra = {}) {
-    const a = render(h(EcraTurmas, { colunas: 100, linhas: 30, modo: 'simulacao', versao: '2.0.114', proposta: gruposDaProposta(TEXTO), ...extra }));
-    const quadro = () => semCor(a.lastFrame());
-    const escrever = async t => { a.stdin.write(t); await espera(50); };
-    return { a, quadro, escrever };
-}
-async function escolherTudo(escrever) {
-    await escrever(BAIXO); await escrever(BAIXO); await escrever(' '); await escrever('\u001B[A'); await escrever('\u001B[A'); await escrever(' '); await escrever('\r');
-    await escrever(BAIXO); await escrever(' '); await escrever('\r');
-    await escrever(' '); await escrever(BAIXO); await escrever(' '); await escrever('\r');
-}
-
-test('ecrã: «g» grava uma vez, mostra o resultado e não grava outra vez', async () => {
-    const chamadas = [];
-    const { a, quadro, escrever } = ecra({ gravar: (grupos, escolhas) => { chamadas.push({ grupos, escolhas }); return { gravadas: 3, porEscolher: 0 }; } });
-    try {
-        await escolherTudo(escrever);
-        assert.match(quadro(), /g grava/);
-        assert.match(quadro(), /Ainda nada foi gravado/);
-        await escrever('g');
-        assert.match(quadro(), /Gravado em config\.proposto\.json/);
-        assert.match(quadro(), /config\.json não foi tocado/);
-        await escrever('g');
-        assert.equal(chamadas.length, 1);
-        assert.deepEqual(chamadas[0].escolhas, TODAS);
-    } finally { a.unmount(); }
-});
-
-test('ecrã: um erro de gravação diz-se em claro e deixa tentar outra vez', async () => {
-    let n = 0;
-    const gravar = () => { if (++n === 1) throw new ErroDeGravacao('sem-permissao'); return { gravadas: 3, porEscolher: 0 }; };
-    const { a, quadro, escrever } = ecra({ gravar });
-    try {
-        await escolherTudo(escrever);
-        await escrever('g');
-        assert.match(quadro(), /Não consegui gravar/);
-        assert.match(quadro(), /permiss/);
-        await escrever('g');
-        assert.match(quadro(), /Gravado em config\.proposto\.json/);
-    } finally { a.unmount(); }
-});
-
-test('ecrã: sem escolhas não há «g» e sem a função de gravar nada se grava', async () => {
-    const chamadas = [];
-    const sem = ecra({ gravar: () => { chamadas.push(1); return { gravadas: 0, porEscolher: 3 }; } });
-    try {
-        await sem.escrever('s'); await sem.escrever('s'); await sem.escrever('s');
-        await sem.escrever('g');
-        assert.equal(chamadas.length, 0);
-        assert.doesNotMatch(sem.quadro(), /g grava/);
-    } finally { sem.a.unmount(); }
-    const outra = ecra();
-    try {
-        await escolherTudo(outra.escrever);
-        await outra.escrever('g');
-        assert.match(outra.quadro(), /Nada foi gravado/);
-    } finally { outra.a.unmount(); }
 });

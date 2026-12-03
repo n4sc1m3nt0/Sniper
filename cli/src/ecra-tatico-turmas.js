@@ -1,6 +1,6 @@
 // Ecrã de turmas («t») na linguagem tática, R166 (T4a, a vista) e R167 (T4b, o estado e o teclado; D178, D179). A vista recebe a proposta já lida
 // e o estado da escolha e não lê nem grava nada (regra 2); o `FluxoTurmasTatico` guarda o estado e trata das teclas. A gravação (`g`, R168, T4c) só escreve em `config.proposto.json`, uma vez, fora da janela da hora H.
-// Substitui, quando a T4b chegar, o `ecra-turmas.js` do estilo antigo (a leitura da proposta continua a vir de lá).
+// Substituiu o ecrã de turmas do estilo antigo (apagado); a leitura da proposta está em `proposta.js`.
 import { createElement as h, useReducer, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { TATICO as T } from './tema-tatico.js';

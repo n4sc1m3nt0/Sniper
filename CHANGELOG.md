@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=174 file=SNIPER_PROJECT_STATUS-174.md app_sha256_12=34407a7242bf changelog_sha256_12=88e9312c5175 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=175 file=SNIPER_PROJECT_STATUS-175.md app_sha256_12=c59f625e8998 changelog_sha256_12=e119e840760d (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`
+
+## Round 175 — T9: o que sobrava do estilo antigo apagado (v2.0.175)
+
+- **Pedido do dono:** `instala npm chicla e termina a limpeza do estilo antigo`.
+- **CLI:** apagados `ecra.js`, `lista-escolha.js`, `componentes.js` e `ecra-turmas.js`; a leitura da proposta passou para `proposta.js` (sem Ink), `etiquetaDoModo` para `modo-do-registo.js` (sem cores). `tema.js` ficou só com a profundidade de cor, `--cores`, o `FORCE_COLOR` e os 4 símbolos do texto simples (sem tema claro, paletas, fundos nem degradé; `aplicarTema` saiu de `principal.js`). `paleta.js` sem `PainelPaleta`; `movimento.js` sem `ATrabalhar`. `ensaio.js` já estava limpo.
+- **Testes:** `cli/test/sem-estilo-antigo.test.js` (6, escritos antes e vistos falhar); 7 estragos de propósito, todos apanhados. O teto de 10 redesenhos por segundo passou a ser testado no `useFotograma`. Saíram 14 ficheiros de testes que só guardavam o código apagado e os testes da paleta antiga contra o mockup. Núcleo 513, CLI 555 → 472; `typecheck` limpo.
+- **Docs:** README, `docs/mockup/LEIA-ME.md`, ROADMAP.
+- **Não feito:** nada visto num Terminal.app (gates R171 a R174 abertos). A ronda passou do limite de tamanho (apagar é o âmbito).
 
 ## Round 174 — T8: o estilo antigo da CLI apagado (v2.0.174)
 

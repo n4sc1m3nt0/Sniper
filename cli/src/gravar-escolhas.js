@@ -4,7 +4,7 @@
 // por isso nunca fica uma proposta a meio. Os erros trazem só um código fixo.
 import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { NOME_DA_PROPOSTA, ofertaDoMarcador } from './ecra-turmas.js';
+import { NOME_DA_PROPOSTA, ofertaDoMarcador } from './proposta.js';
 
 export class ErroDeGravacao extends Error {
     /** @param {string} codigo */
