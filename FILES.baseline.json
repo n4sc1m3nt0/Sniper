@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-03T23:11:20.680Z",
- "seal": "b99d3fdcc1ca148572bbf004428e5abbed6e2c4f0d7079f394691ffec060fccf",
+ "created": "2026-12-03T23:20:45.326Z",
+ "seal": "5573ff9600c525a94a60f34d03374b8d47efd62356db659dff4a19fafc3317a6",
  "files": [
   {
    "path": ".env.example",
@@ -15,8 +15,8 @@
   },
   {
    "path": ".gitignore",
-   "size": 305,
-   "sha256": "471367d185bb6a6bd162d3b722f76df8d8508616340e8ee4096ed9f739abc8ef"
+   "size": 315,
+   "sha256": "9bcd98ce34497301e1bfa29c211702899424f7ae86d1da60cdc4a5c33c927e3b"
   },
   {
    "path": "AGENTS.md",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25954,
-   "sha256": "2c38d8e43d2a5cc8b7facc7ea5e739da4fdc988590931760b77ff2459b6fb6e2"
+   "size": 26281,
+   "sha256": "c04ef6a61d9b7f7abfc8b5bdf66890f0b8d9cf1dc8da55d6641e93167e45f08a"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 19379,
-   "sha256": "a528f3501618287fd9ade050a0fe842e242b8a7a61c64babc11c1996738859ff"
+   "size": 19495,
+   "sha256": "380ef4b28805d58a330d44f0a4fb925aa043ac39bc5c4164f98dad2d32a49261"
   },
   {
    "path": "README.md",
@@ -45,18 +45,18 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 115634,
-   "sha256": "c34b97850c16395c11365b67d4d3b6a420ff5dc27e011e39f21740cd6458b411"
+   "size": 116263,
+   "sha256": "0ab32a516d496ac781631746bd37eb96af40447139654ec255e66af5ce3ede17"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-196.md",
-   "size": 182363,
-   "sha256": "37b83b478ef58c4ae1dfa46848c149f8dd2366994bea6b12bb373a18cca814d1"
+   "path": "SNIPER_PROJECT_STATUS-197.md",
+   "size": 183340,
+   "sha256": "8d687ee88049fd1eac8d610f0b78b6d83a60f67289fbe0bce44dd3d30566e2d9"
   },
   {
    "path": "chicla.policy.json",
-   "size": 288,
-   "sha256": "ad136225508c518b83067fbc6a653c87f494771e7fb1732cbbeeb0d450b1ff15"
+   "size": 305,
+   "sha256": "10fa90c4c235ecccdc3359db699c6fd0bcd4c969cb19e910ae8151016083d170"
   },
   {
    "path": "cli/package-lock.json",
@@ -1014,6 +1014,11 @@
    "sha256": "2a0efaa9fd891147c58f8ae030f0d5dad457a66266a4c21c2bd8f2b1671dfdde"
   },
   {
+   "path": "docs/archive/status/status-archive-done-187-187.md",
+   "size": 365,
+   "sha256": "bf5755f441b177364bf43697604003fd17734b88d92cd79cd0474c35923a89ec"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-19-21.md",
    "size": 567,
    "sha256": "e0271f55249415db9c565e1c95096f31c0f11be13322c2b4a510e00150a82d46"
@@ -1899,6 +1904,11 @@
    "sha256": "cf0401fced2503d5e7fc7785be4520ed8a3398bc5430956efb9ef76ed947bff9"
   },
   {
+   "path": "test/retratos-fora-da-entrega.test.js",
+   "size": 1119,
+   "sha256": "2c690b710536239ac8d4703f4e1561fe0d98ddf91b78f74ecd768c5bcc5a2010"
+  },
+  {
    "path": "test/rotacao-log.test.js",
    "size": 4469,
    "sha256": "ae61dbdafc8f5d5ef1ccef0c13338ee77a929ff0faee1bec355bd2e272307651"
@@ -1966,7 +1976,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "0934545a4ae0eee6a13e74823b882b4b74111b02d794d092838625418d88f338"
+   "sha256": "79523645e55ee40aa2b13a45e9fe4b91cfd2ce466a21a2bf84327d0d64169fdc"
   }
  ]
 }

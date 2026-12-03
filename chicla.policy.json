@@ -16,6 +16,7 @@
     "config.proposto.json"
   ],
   "paths": [
-    "configs/"
+    "configs/",
+    "retratos/"
   ]
 }

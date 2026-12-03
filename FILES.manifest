@@ -1,15 +1,15 @@
 # chicla-manifest v2
 .env.example	7bf619da	1311
 .gitattributes	e79e9206	58
-.gitignore	f5d5f3fe	305
+.gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	39ecec95	25954
+CHANGELOG.md	2c121198	26281
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	565ccd17	61009
+FILES.baseline.json	a130b93f	61505
 README.md	95c1d977	28642
-ROADMAP.md	56df8edc	115634
-SNIPER_PROJECT_STATUS-196.md	e0640d5c	182363
-chicla.policy.json	505cfc10	288
+ROADMAP.md	2b00bed5	116263
+SNIPER_PROJECT_STATUS-197.md	d67e2f2f	183340
+chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
 cli/src/ao-vivo.js	c86156a8	937
@@ -201,6 +201,7 @@ docs/archive/status/status-archive-done-183-183.md	7881e5d9	462
 docs/archive/status/status-archive-done-184-184.md	aca16731	443
 docs/archive/status/status-archive-done-185-185.md	b05b0b52	424
 docs/archive/status/status-archive-done-186-186.md	dc5d3476	406
+docs/archive/status/status-archive-done-187-187.md	f1ad51b1	365
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
@@ -378,6 +379,7 @@ test/propriedades-parsers.test.js	43e218d1	2514
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	d011ad6e	5760
 test/resilience.test.js	ce029e78	1879
+test/retratos-fora-da-entrega.test.js	2a9ced49	1119
 test/rotacao-log.test.js	6a177981	4469
 test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
@@ -391,4 +393,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	2c836fb0	451
+version.mjs	c36a28bd	451

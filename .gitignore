@@ -5,6 +5,7 @@ node_modules/
 auth.json
 config.json
 configs/
+retratos/
 config.proposto.json
 estado.json
 agendador.lock
