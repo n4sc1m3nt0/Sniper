@@ -30,8 +30,8 @@ E um limite **técnico**, que não é vontade de ninguém: **não gravar sem hav
 | Antes (R193) | Agora |
 | --- | --- |
 | Armar a gravação real ficava fora do iA | **O iA arma** (`DRY_RUN=false`) dentro do seu fluxo. Quem grava é o bot (`agendar`, `inscrever`), que o iA arma e agenda (D209) |
-| «Não contorna limites» | O ritmo dos pedidos é **uma definição do dono** (C1.8). O teto de 10 por segundo está no código (`src/limitePedidos.js`) e não numa regra; muda-se numa ronda de código se o dono quiser |
-| «Uma conta, sem paralelo» | **Várias contas**, cada uma com a sua sessão e uma só aba (os perfis do C3.6 são o ponto de partida; hoje o bloqueio e o `auth.json` são comuns de propósito, por isso é trabalho de código, não de docs) |
+| «Não contorna limites» | **Sem limite de pedidos** (D216, R195): o teto de 10 por segundo foi removido do código (`src/limitePedidos.js` já não existe); a velocidade é um objetivo do produto |
+| «Uma conta, sem paralelo» | **Continua assim, por decisão do dono (R195):** o Sniper serve para a pessoa se inscrever a si própria; **várias contas não são permitidas**. Os perfis do C3.6 são cenários da mesma pessoa |
 | A troca de turma só com evidência e «sim» | **O iA pode fazer a troca** (D213). Falta saber o que o site faz ao substituir (G-4): é dependência técnica |
 | «Contornar proteções do site» proibido | Deixou de estar proibido nas regras. Hoje não há nenhum captcha no fluxo; se aparecer um, o bot pára e avisa, e **não está planeado nenhum mecanismo para o derrotar** |
 | «Adaptar-se sozinho se o site mudar» não | **Deteta e recusa** (P7): mudar um seletor só com um teste contra uma fixture real (regra 3). Isto não é uma proibição, é a forma de não gravar na turma errada |

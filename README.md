@@ -170,7 +170,7 @@ O agendador transmite stdout e stderr de `inscrever.js` linha a linha para o ter
 
 `agendar` sincroniza o alvo pelo cabeçalho HTTP `Date` e inicia o browser o número de minutos definido em `warmupMinutos` antes da abertura. Durante o aquecimento, a sessão recebe pedidos keep-alive a cada `keepAliveSegundos`; o padrão é 30 segundos.
 
-Na página de inscrição, o bot limita o browser a 2 pedidos por segundo (ajustável até 10 em `INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO`) e grava em `debug/latencias/` o tempo entre detetar a abertura e o primeiro POST de gravação de cada UC.
+Na página de inscrição o bot não limita os pedidos (o objetivo é ser o mais rápido possível, decisão do dono na R195) e grava em `debug/latencias/` o tempo entre detetar a abertura e o primeiro POST de gravação de cada UC.
 
 ### Ferramentas adicionais
 
@@ -261,7 +261,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── estadoAgendador.js / estadoHttp.js # `agendador.estado.json` (a CLI só o lê) e o último estado HTTP por página
 │   ├── ensaioEstado.js         # lógica pura do ensaio (o que fazer com a turma alvo)
 │   ├── notificacoes.js / email.js / heartbeat.js # ntfy, email (Resend) e o alarme de silêncio
-│   ├── erros.js / resiliencia.js / limitePedidos.js / latencia.js / telemetria.js # classificação de erros, tempos de espera, limite de pedidos e medições
+│   ├── erros.js / resiliencia.js / latencia.js / telemetria.js # classificação de erros, tempos de espera e medições
 │   ├── evidencia.js / posmortem.js / rotacaoLog.js / saidas.js # evidências de gravações, pós-mortem, rotação do `agendador.log` e pasta dos ficheiros com dados pessoais
 ├── cli/                        # a CLI guiada (C3.8): React Ink, ESM, isolada do núcleo (`npm run cli`, testes em `cli/test/`)
 │   └── src/

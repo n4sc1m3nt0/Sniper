@@ -15,7 +15,6 @@ const { modoDeGravacao } = require('./modo');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
-const { instalarLimitadorPedidos } = require('./limitePedidos');
 const { criarEvidenciaGravacao } = require('./evidencia');
 const {
     guardarScreenshot,
@@ -885,8 +884,6 @@ async function main({ saida = () => {} } = {}) {
     let metricasPedidos = null;
     /** @type {any} */
     let medidorLatencia = null;
-    /** @type {any} */
-    let limitePedidos = null;
     /** @type {Promise<void> | null} */
     let fecharBrowserPromise = null;
     const fecharBrowser = () => {
@@ -910,8 +907,6 @@ async function main({ saida = () => {} } = {}) {
         const page = await context.newPage();
         metricasPedidos = instrumentarPedidos(page);
         medidorLatencia = instrumentarLatencia(page, { log });
-        const maxPedidosPorSegundo = Number(process.env.INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO || 2);
-        limitePedidos = await instalarLimitadorPedidos(page, { maxPorSegundo: maxPedidosPorSegundo });
         const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
         await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
         if (controller.signal.aborted) return;
@@ -951,7 +946,6 @@ async function main({ saida = () => {} } = {}) {
         log(`Execução interrompida por ${shutdown.sinal || 'sinal do sistema'}; o estado guardado foi preservado.`);
     } finally {
         shutdown.remover();
-        if (limitePedidos) await limitePedidos.remover().catch(() => {});
         await fecharBrowser().catch(err => log(`Erro ao fechar o browser: ${err.message}`));
         if (metricasPedidos) {
             await metricasPedidos.finalizar();

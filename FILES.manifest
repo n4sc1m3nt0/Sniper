@@ -1,14 +1,14 @@
 # chicla-manifest v2
-.env.example	4a9d5cdc	1434
+.env.example	7bf619da	1311
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	71534e39	24716
-CLAUDE.md	88ae472c	5906
-FILES.baseline.json	6862f056	60807
-README.md	7094f240	28693
-ROADMAP.md	20b37803	111524
-SNIPER_PROJECT_STATUS-194.md	cea9f7e7	178714
+CHANGELOG.md	6bd27c3c	25530
+CLAUDE.md	4d3967cb	5973
+FILES.baseline.json	70fb4d8b	61009
+README.md	95c1d977	28642
+ROADMAP.md	6561f241	113321
+SNIPER_PROJECT_STATUS-195.md	2cd68306	180634
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -94,7 +94,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	641c2bdb	17998
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
 docs/DESIGN-CLI.md	4b50088c	31217
-docs/DESIGN-iA.md	8cd0c04c	14293
+docs/DESIGN-iA.md	6afdeec8	14256
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -199,6 +199,7 @@ docs/archive/status/status-archive-done-181-181.md	5014e90a	462
 docs/archive/status/status-archive-done-182-182.md	780c582d	443
 docs/archive/status/status-archive-done-183-183.md	7881e5d9	462
 docs/archive/status/status-archive-done-184-184.md	aca16731	443
+docs/archive/status/status-archive-done-185-185.md	b05b0b52	424
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
@@ -268,9 +269,8 @@ src/horarios.js	c81df0d5	6179
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
-src/inscrever.js	a68cb1ad	54816
+src/inscrever.js	a28257a1	54419
 src/latencia.js	9775ec0d	1555
-src/limitePedidos.js	344f930f	1949
 src/limpar.js	7237aa0b	4180
 src/listarTurmas.js	8b8fae59	2077
 src/lock.js	8efe22a4	4506
@@ -354,9 +354,8 @@ test/heartbeat.test.js	a093ea16	4698
 test/host-adaptadores.test.js	4b7d8904	5025
 test/host.test.js	d72bc6ef	5186
 test/ics-cli.test.js	75dd92f5	5585
-test/latencia.test.js	74ff332f	3450
+test/latencia.test.js	f96a779c	2140
 test/launchd-plist.test.js	68f3589e	2400
-test/limitador-recursos.test.js	3c6e2d14	2476
 test/limpar-evidencias.test.js	20861c4b	7491
 test/lock.test.js	4a7ae3ed	4919
 test/mock-replay.test.js	5e16cfd6	2585
@@ -383,6 +382,7 @@ test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
 test/saidas.test.js	7129e41e	7516
 test/scripts-sem-efeitos.test.js	0f9b46a9	2860
+test/sem-limite-de-pedidos.test.js	bce86303	1566
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	9ba94d36	6947
 test/servidor-indisponivel.test.js	a348cbc2	5404
@@ -390,4 +390,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c2e4f0e0	451
+version.mjs	89fe8fa0	451

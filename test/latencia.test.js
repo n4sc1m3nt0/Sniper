@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { instrumentarLatencia, ehPedidoDeGravacao } = require('../src/latencia');
-const { criarLimitadorPedidos, instalarLimitadorPedidos } = require('../src/limitePedidos');
 
 test('mede uma única vez, por UC, da deteção aberta ao primeiro POST de gravação', () => {
     const listeners = {};
@@ -35,29 +34,8 @@ test('reconhece o endpoint de inscrição mostrado na fixture real anonimizada',
     assert.equal(ehPedidoDeGravacao('GET', `https://inforestudante.uc.pt${action}`), false);
 });
 
-test('limita pedidos concorrentes sem rajadas acima do teto configurado', async () => {
-    let agora = 0;
-    const esperas = [];
-    const limitador = criarLimitadorPedidos({ maxPorSegundo: 2, agora: () => agora, esperar: async ms => { esperas.push(ms); agora += ms; } });
-    const partidas = await Promise.all([limitador.aguardar(), limitador.aguardar(), limitador.aguardar(), limitador.aguardar()]);
-    assert.deepEqual(partidas, [0, 510, 1020, 1530]);
-    assert.deepEqual(esperas, [510, 510, 510]);
-});
-
-test('valida intervalo e aplica espera ao continuar cada pedido do browser', async () => {
-    assert.throws(() => criarLimitadorPedidos({ maxPorSegundo: 0 }), /entre 0 e 10/);
-    let handler;
-    let continua = 0;
-    const pagina = { route: async (_url, fn) => { handler = fn; }, unroute: async () => {} };
-    const guarda = await instalarLimitadorPedidos(pagina, { maxPorSegundo: 10, esperar: async () => {} });
-    await handler({ continue: async () => { continua++; }, abort: async () => {} });
-    assert.equal(continua, 1);
-    await guarda.remover();
-});
-
-test('instala o limite antes de navegar e guarda latências dentro de debug', () => {
+test('guarda latências dentro de debug', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'inscrever.js'), 'utf8');
     const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.ok(main.indexOf('instalarLimitadorPedidos(page') < main.indexOf('navegarComRetries(page'));
     assert.match(main, /debug\/latencias\/latencias-/);
 });
