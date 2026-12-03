@@ -107,5 +107,4 @@ test('D170 na entrada: só o tático mexe no fundo (agora o ecrã por omissão),
     assert.equal(erro.codigo, 1);
     assert.deepEqual(erro.eventos, ['ligar', 'desenhar', 'repor']);
     assert.deepEqual((await correr([], bem)).eventos, ['ligar', 'desenhar', 'repor'], 'sem opções é o tático (T7)');
-    assert.deepEqual((await correr(['--mockup'], bem)).eventos, ['desenhar'], 'os ecrãs de demonstração não mexem no fundo');
 });

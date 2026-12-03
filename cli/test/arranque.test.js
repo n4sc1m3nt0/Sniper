@@ -10,8 +10,6 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const inkReal = await import('ink');
 const { credenciaisDoTexto, lerCredenciais, credenciaisCompletas } = await import('../src/credenciais.js');
-const { EcraArranque } = await import('../src/ecra-arranque.js');
-const { AppEstado } = await import('../src/app-estado.js');
 const { executar, lerArgumentos } = await import('../src/entrada.js');
 const { resumoDoEstado } = await import('../src/dados-estado.js');
 
@@ -56,49 +54,7 @@ const props = (colunas, linhas, credenciais) => ({ colunas, linhas, modo: 'simul
 const FALTAM = { existe: false, utilizador: false, palavraPasse: false };
 const PREENCHIDAS = { existe: true, utilizador: true, palavraPasse: true };
 
-for (const [colunas, linhas] of [[60, 20], [80, 24], [120, 30]]) {
-    test(`arranque ${colunas}x${linhas}: credenciais em falta, quadro do mesmo tamanho`, () => {
-        const quadro = render(h(EcraArranque, props(colunas, linhas, FALTAM))).lastFrame().split('\n');
-        assert.equal(quadro.length, linhas);
-        quadro.forEach((linha, i) => assert.ok(semCor(linha).length <= colunas, `a linha ${i + 1} não passa da largura do terminal`));
-        const texto = semCor(quadro.join('\n'));
-        assert.match(texto, /Credenciais/);
-        assert.match(texto, /Utilizador.*em falta/);
-        assert.match(texto, /Palavra-passe.*em falta/);
-        assert.match(texto, /\.env/);
-        assert.match(texto, /INFORESTUDANTE_USER/);
-        assert.match(semCor(quadro.at(-1)), /Enter/);
-    });
-}
-
-test('arranque: preenchidas diz-se, e o texto de como preencher some', () => {
-    const texto = semCor(render(h(EcraArranque, props(80, 24, PREENCHIDAS))).lastFrame());
-    assert.match(texto, /Utilizador.*preenchido/);
-    assert.match(texto, /Palavra-passe.*preenchida/);
-    assert.doesNotMatch(texto, /Copia/);
-});
-
-test('arranque: o ecrã nunca mostra nem o valor nem o seu tamanho', () => {
-    const texto = semCor(render(h(EcraArranque, props(80, 24, { ...PREENCHIDAS, utilizador: UTILIZADOR, palavraPasse: SEGREDO }))).lastFrame());
-    assert.ok(!texto.includes(SEGREDO) && !texto.includes(UTILIZADOR), 'um valor que escorregue para as props não se desenha');
-});
-
 const dados = { erro: null, resumo: resumoDoEstado({ atualizadoEm: '2026-11-28T10:00:00.000Z', ucs: { UC0: { uc: 'UC0', fase: 'pendente', sucesso: false } } }), registo: [] };
-
-test('AppEstado: com «arranque» começa no ecrã de arranque; Enter segue para o estado; sem ele vai direto ao estado', async () => {
-    const com = render(h(AppEstado, { ler: () => dados, modo: 'simulacao', versao: '2.0.111', intervaloMs: 1000, arranque: FALTAM }));
-    try {
-        assert.match(semCor(com.lastFrame()), /Credenciais/);
-        assert.doesNotMatch(semCor(com.lastFrame()), /Por UC/);
-        com.stdin.write('d'); await espera(40);
-        assert.doesNotMatch(semCor(com.lastFrame()), /Detalhes técnicos/, 'as outras teclas não fazem nada no arranque');
-        com.stdin.write('\r'); await espera(60);
-        assert.match(semCor(com.lastFrame()), /Por UC/);
-        assert.doesNotMatch(semCor(com.lastFrame()), /Credenciais/);
-    } finally { com.unmount(); }
-    const sem = render(h(AppEstado, { ler: () => dados, modo: 'simulacao', versao: '2.0.111', intervaloMs: 1000 }));
-    try { assert.match(semCor(sem.lastFrame()), /Por UC/); } finally { sem.unmount(); }
-});
 
 class Saida extends EventEmitter {
     constructor() { super(); this.isTTY = true; this.columns = 100; this.rows = 30; this.escrito = ''; }
@@ -113,7 +69,7 @@ class Entrada extends EventEmitter {
 }
 const corre = async (argv, credenciais) => {
     const stdout = new Saida(), stdin = new Entrada();
-    const execucao = executar({ estiloAntigo: true, argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerDados: () => dados, lerCredenciais: () => credenciais, renderizar: inkReal.render, agora: () => new Date('2026-11-28T10:05:00.000Z'), versao: '2.0.111', intervaloMs: 200 });
+    const execucao = executar({ argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerDados: () => dados, lerCredenciais: () => credenciais, renderizar: inkReal.render, agora: () => new Date('2026-11-28T10:05:00.000Z'), versao: '2.0.111', intervaloMs: 200 });
     await espera(80);
     const inicio = semCor(stdout.escrito);
     stdin.escrever('q'); await espera(40);
@@ -122,11 +78,3 @@ const corre = async (argv, credenciais) => {
     await execucao;
     return inicio;
 };
-
-test('D108: o arranque abre primeiro só se faltam credenciais ou com --arranque', async () => {
-    assert.match(await corre([], FALTAM), /Credenciais/, 'faltam: arranque');
-    assert.doesNotMatch(await corre([], PREENCHIDAS), /Credenciais/, 'completas: direto ao estado');
-    assert.match(await corre(['--arranque'], PREENCHIDAS), /Credenciais/, '--arranque força');
-    assert.equal(lerArgumentos(['--arranque']).arranque, true);
-    assert.equal(lerArgumentos([]).arranque, false);
-});

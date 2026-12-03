@@ -9,7 +9,6 @@ const { render } = await import('ink-testing-library');
 const { AppTatico, acaoDaTecla, TECLAS_VIVAS } = await import('../src/ecra-tatico.js');
 const { FluxoEnsaioTatico } = await import('../src/ecra-tatico-ensaio.js');
 const { bloqueioDoEnsaio } = await import('../src/ensaio.js');
-const { bloqueioDoEnsaio: bloqueioAntigo } = await import('../src/app-estado.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -32,15 +31,6 @@ function lancadorFalso() {
 const tecla = (entrada, chave = {}) => ({ tecla: entrada, chave });
 
 // ---- bloqueioDoEnsaio mudou para o núcleo da CLI (ensaio.js); o estilo antigo continua a exportá-lo ----
-
-test('bloqueioDoEnsaio: vive em ensaio.js e o app-estado antigo devolve a mesma função', () => {
-    assert.equal(bloqueioAntigo, bloqueioDoEnsaio);
-    assert.equal(bloqueioDoEnsaio(() => ({ grupos: [] })), null);
-    assert.match(bloqueioDoEnsaio(() => ({ grupos: [{}] })), /1 grupo de turmas por escolher/);
-    assert.match(bloqueioDoEnsaio(() => ({ grupos: [{}, {}] })), /2 grupos de turmas/);
-    assert.equal(bloqueioDoEnsaio(() => { throw new Error('x'); }), null, 'sem proposta legível não se bloqueia');
-    assert.equal(bloqueioDoEnsaio(undefined), null);
-});
 
 // ---- o encaminhamento da tecla `e` ----
 

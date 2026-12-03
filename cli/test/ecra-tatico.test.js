@@ -359,9 +359,9 @@ test('D167: terminalDe24Bits e o aviso do arranque', () => {
 });
 
 test('--tatico: opção sem valor; a app muda de estado com ← → e sai com q', async () => {
-    assert.equal(lerArgumentos(['--tatico']).tatico, true);
-    assert.equal(lerArgumentos([]).tatico, true, 'por omissão desde a T7 (D181)');
-    assert.equal(lerArgumentos(['--mockup']).tatico, false);
+    assert.equal(lerArgumentos(['--tatico']).erro, null, 'aceite por compatibilidade (T7, T8)');
+    assert.equal(lerArgumentos([]).erro, null);
+    assert.match(lerArgumentos(['--mockup']).erro, /desconhecido.*--mockup/, 'a galeria saiu na T8 (D182)');
     assert.match(lerArgumentos(['--nao-existe']).erro, /--tatico/);
     const { lastFrame, stdin } = render(h(AppTatico, { versao: '2.0.146' }));
     assert.match(texto(lastFrame()), /Pronto para a hora H/);
@@ -429,7 +429,7 @@ test('R148 (D168): sem a propriedade `rato` o AppTatico não toca no terminal', 
     unmount();
 });
 
-test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e o rato fica desligado à saída, mesmo com erro; os ecrãs de demonstração não o ligam', async () => {
+test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e o rato fica desligado à saída, mesmo com erro', async () => {
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async ({ argv, renderizar }) => {
         const escrito = [];
@@ -458,6 +458,4 @@ test('R148 (D168): na entrada, o --tatico recebe um rato que escreve no stdout e
     const comErro = await correr({ argv: ['--tatico'], renderizar: () => { throw new Error('falhou a desenhar'); } });
     assert.equal(comErro.codigo, 1);
     assert.ok(comErro.escrito.includes(DESATIVAR_RATO), 'desligado mesmo quando o ecrã falha');
-    const outro = await correr({ argv: ['--mockup'] });
-    assert.ok(!outro.escrito.includes(DESATIVAR_RATO) && !outro.escrito.includes(ATIVAR_RATO), 'o ecrã de estado de sempre não mexe no rato');
 });

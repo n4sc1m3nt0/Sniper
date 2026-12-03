@@ -50,28 +50,6 @@ function coresDoEcra(html) {
     return Object.fromEntries([...caixa[1].matchAll(/--(\w+):(#[0-9a-fA-F]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
 }
 
-test('o mockup está no repo e traz os 19 ecrãs, cada um com o seu título', () => {
-    const { titulos, ecras } = lerEcras();
-    assert.equal(ecras.length, ECRAS);
-    assert.equal(titulos.length, ECRAS);
-    for (const html of ecras) assert.match(html, /<div class="t"/, 'cada ecrã tem a caixa do terminal');
-});
-
-test('a paleta escura de todos os ecrãs escuros é a de tema.js, papel a papel', () => {
-    const tema = criarTema({ profundidade: 24, tema: 'escuro' });
-    const { titulos, ecras } = lerEcras();
-    let escuros = 0;
-    ecras.forEach((html, i) => {
-        if (titulos[i].includes(ECRA_CLARO)) return;
-        escuros++;
-        const cores = coresDoEcra(html);
-        for (const [variavel, papel] of Object.entries(PAPEL_DA_VARIAVEL)) {
-            assert.equal(cores[variavel], tema[papel].toUpperCase(), `${titulos[i]}: --${variavel} deve ser ${papel}`);
-        }
-    });
-    assert.equal(escuros, ECRAS - 1);
-});
-
 test('o único ecrã claro traz os mesmos tons de tema.js: os sete papéis e os fundos que o ecrã usa (R136)', () => {
     const claro = criarTema({ profundidade: 24, tema: 'claro' });
     const { titulos, ecras } = lerEcras();

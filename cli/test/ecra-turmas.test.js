@@ -7,7 +7,6 @@ import { join } from 'node:path';
 
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppEstado } = await import('../src/app-estado.js');
 const { EcraTurmas, gruposDaProposta, lerProposta } = await import('../src/ecra-turmas.js');
 const { executar } = await import('../src/entrada.js');
 const { resumoDoEstado } = await import('../src/dados-estado.js');
@@ -131,32 +130,3 @@ function app(extra = {}) {
     const escrever = async t => { a.stdin.write(t); await espera(50); };
     return { a, quadro, escrever };
 }
-
-test('app: «t» abre as turmas, Esc volta ao estado e a barra anuncia a tecla', async () => {
-    const { a, quadro, escrever } = app();
-    try {
-        assert.match(quadro(), /t turmas/);
-        await escrever('t');
-        assert.match(quadro(), /Análise Matemática I/);
-        assert.doesNotMatch(quadro(), /Confirmadas/);
-        await escrever(ESC);
-        assert.match(quadro(), /Estado/);
-    } finally { a.unmount(); }
-});
-
-test('app: sem leitor de turmas, «t» não faz nada e a barra não a anuncia', async () => {
-    const { a, quadro, escrever } = app({ lerTurmas: undefined });
-    try {
-        assert.doesNotMatch(quadro(), /t turmas/);
-        await escrever('t');
-        assert.match(quadro(), /Estado/);
-    } finally { a.unmount(); }
-});
-
-test('entrada: liga o leitor de turmas ao ficheiro config.proposto.json', async () => {
-    let props;
-    const stdout = { isTTY: true, columns: 100, rows: 30, write() {} };
-    const instancia = { unmount() {}, waitUntilExit: async () => {} };
-    await executar({ estiloAntigo: true, argv: [], env: {}, stdin: { isTTY: true }, stdout, stderr: { write() {} }, sinais: { on() {}, removeListener() {} }, lerDados: () => dados, lerModo: () => null, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), renderizar: () => instancia, criarElemento: p => { props = p; return null; } });
-    assert.equal(typeof props.lerTurmas, 'function');
-});

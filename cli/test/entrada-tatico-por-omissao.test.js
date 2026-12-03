@@ -24,19 +24,14 @@ async function correr({ argv = [], env = ENV_24 } = {}) {
         lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ grupos: [] }),
         lerAutomacao: () => ({ plano: { ok: false } }), fundoDoTerminal: () => null,
         renderizar: () => { usados.push('renderizar'); return { waitUntilExit: async () => {}, unmount() {} }; },
-        criarElemento: () => { usados.push('antigo'); return null; },
-        criarElementoTatico: p => { usados.push('tatico'); props.tatico = p; return null; },
-        criarElementoMockup: () => { usados.push('mockup'); return null; },
-        criarElementoFundos: () => { usados.push('fundos'); return null; }
+        criarElementoTatico: p => { usados.push('tatico'); props.tatico = p; return null; }
     });
     return { codigo, usados, props, stderr: stderr.escrito, stdout: stdout.escrito };
 }
 
-test('lerArgumentos: sem opções o ecrã é o tático; --tatico continua aceite; --mockup e --fundos não são o tático', () => {
-    assert.equal(lerArgumentos([]).tatico, true);
-    assert.equal(lerArgumentos(['--tatico']).tatico, true);
-    assert.equal(lerArgumentos(['--mockup']).tatico, false);
-    assert.equal(lerArgumentos(['--fundos']).tatico, false);
+test('lerArgumentos: --tatico continua aceite; --mockup e --fundos saíram na T8 (D182) e são opções desconhecidas', () => {
+    assert.equal(lerArgumentos(['--tatico']).erro, null);
+    for (const nome of ['--mockup', '--fundos']) assert.match(lerArgumentos([nome]).erro, new RegExp(`desconhecido.*${nome}`));
     assert.equal(lerArgumentos(['--demo']).demo, true);
 });
 
@@ -84,13 +79,13 @@ test('executar: --demo sem --tatico usa os estados fixos do modelo', async () =>
     assert.equal(r.props.tatico.ler, undefined);
 });
 
-test('executar: --mockup e --fundos mantêm-se até à T8 e não exigem 24 bits', async () => {
-    const mockup = await correr({ argv: ['--mockup'], env: ENV_256 });
-    assert.equal(mockup.codigo, 0);
-    assert.deepEqual(mockup.usados, ['mockup', 'renderizar']);
-    const fundos = await correr({ argv: ['--fundos'], env: ENV_256 });
-    assert.equal(fundos.codigo, 0);
-    assert.deepEqual(fundos.usados, ['fundos', 'renderizar']);
+test('executar: --mockup e --fundos dão código 2 e nada se desenha', async () => {
+    for (const argv of [['--mockup'], ['--fundos']]) {
+        const r = await correr({ argv, env: ENV_256 });
+        assert.equal(r.codigo, 2);
+        assert.match(r.stderr, /desconhecido/);
+        assert.deepEqual(r.usados, []);
+    }
 });
 
 test('executar: sem terminal interativo continua o texto simples, sem exigir 24 bits nem desenhar', async () => {
@@ -109,13 +104,13 @@ test('executar: sem terminal interativo continua o texto simples, sem exigir 24 
 // O terminal fica restaurado com o ecrã tático a sério (o estilo antigo é testado em entrada.test.js até à T8).
 const ENTRAR = '\u001B[?1049h', SAIR = '\u001B[?1049l', ATIVAR = '\u001B[?1000h', DESATIVAR = '\u001B[?1006l\u001B[?1000l';
 const espera = ms => new Promise(r => setTimeout(r, ms));
-function terminalReal(argv) {
+function terminalReal(argv, extra = {}) {
     const stdin = Object.assign(new EventEmitter(), { isTTY: true, dados: null, escrever(d) { this.dados = d; this.emit('readable'); this.emit('data', d); }, read() { const d = this.dados; this.dados = null; return d; }, setEncoding() {}, setRawMode() {}, resume() {}, pause() {}, ref() {}, unref() {} });
     const stdout = tty(), sinais = new EventEmitter();
     const execucao = executar({
         argv, env: ENV_24, stdin, stdout, stderr: tty(), sinais, fundoDoTerminal: () => null,
         lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
-        lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ grupos: [] }), lerAutomacao: () => ({ plano: { ok: false } })
+        lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ grupos: [] }), lerAutomacao: () => ({ plano: { ok: false } }), ...extra
     });
     const vivo = setInterval(() => {}, 1000); // num terminal a sério o stdin mantém o processo vivo; aqui não
     return { stdin, stdout, sinais, execucao: execucao.finally(() => clearInterval(vivo)) };
@@ -139,4 +134,48 @@ test('executar a sério: SIGTERM no tático devolve 143 e repõe o terminal', as
     assert.equal(await t.execucao, 143);
     assert.ok(t.stdout.escrito.includes(SAIR));
     assert.ok(t.stdout.escrito.includes(DESATIVAR));
+});
+
+test('executar a sério: Ctrl+C no tático devolve 0, repõe o terminal e escreve o resumo no ecrã normal', async () => {
+    const t = terminalReal(['--demo']);
+    await espera(150);
+    t.stdin.escrever('\u0003');
+    await t.execucao;
+    assert.ok(t.stdout.escrito.includes(SAIR));
+    assert.match(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /Sniper/, 'o resumo vem depois de sair do ecrã alternativo');
+});
+
+for (const [sinal, codigo] of [['SIGINT', 130], ['SIGHUP', 129]]) {
+    test(`executar a sério: ${sinal} no tático devolve ${codigo}, repõe o terminal e liberta o sinal`, async () => {
+        const t = terminalReal(['--demo']);
+        await espera(150);
+        t.sinais.emit(sinal);
+        assert.equal(await t.execucao, codigo);
+        assert.ok(t.stdout.escrito.includes(SAIR));
+        assert.equal(t.sinais.listenerCount(sinal), 0);
+    });
+}
+
+test('um erro dentro do ecrã tático repõe o terminal, diz o erro no stderr e devolve 1', async () => {
+    const stderr = tty(), stdout = tty(), sinais = new EventEmitter();
+    const codigo = await executar({
+        argv: ['--demo'], env: ENV_24, stdin: tty(), stdout, stderr, sinais, fundoDoTerminal: () => null,
+        lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
+        lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ grupos: [] }), lerAutomacao: () => ({ plano: { ok: false } }),
+        criarElementoTatico: () => { throw new Error('rebentou por dentro'); }
+    });
+    assert.equal(codigo, 1);
+    assert.match(stderr.escrito, /rebentou por dentro/);
+    assert.ok(stdout.escrito.includes(DESATIVAR), 'o rato nunca fica ligado');
+    assert.equal(sinais.listenerCount('SIGTERM'), 0);
+});
+
+test('o tático só lê: a leitura dos dados reais recebe só caminhos, a hora e o ambiente, e nunca se escreve no estado nem no registo', async () => {
+    const chamadas = [];
+    const t = terminalReal([], { lerTatico: opcoes => { chamadas.push(opcoes); return { erro: 'sem dados' }; }, intervaloMs: 50 });
+    await espera(250);
+    t.stdin.escrever('q');
+    await t.execucao;
+    assert.ok(chamadas.length >= 1, 'leu pelo menos uma vez');
+    for (const c of chamadas) assert.deepEqual(Object.keys(c).sort(), ['agora', 'caminhoEstado', 'caminhoRegisto', 'env']);
 });

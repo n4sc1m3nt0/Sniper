@@ -14,8 +14,8 @@ test('nenhum ecrã da CLI se chama «InforEstudante» a si próprio', () => {
     assert.deepEqual(achados, []);
 });
 
-test('os cinco ecrãs com cabeçalho e a linha do modo em fluxo dizem Sniper', () => {
-    for (const f of ['ecra-arranque.js', 'ecra-boas-vindas.js', 'ecra-ensaio.js', 'ecra-estado.js', 'ecra-turmas.js']) {
+test('o ecrã de turmas com cabeçalho e a linha do modo em fluxo dizem Sniper', () => {
+    for (const f of ['ecra-turmas.js']) {
         assert.match(readFileSync(join(SRC, f), 'utf-8'), /nome: 'Sniper'/, f);
     }
     assert.match(readFileSync(join(SRC, 'entrada.js'), 'utf-8'), /`Sniper · \$\{etiquetaDoModo/);

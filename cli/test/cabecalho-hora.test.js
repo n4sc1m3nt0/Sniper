@@ -6,7 +6,6 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { Text } = await import('ink');
 const { Ecra } = await import('../src/ecra.js');
-const { EcraEstado } = await import('../src/ecra-estado.js');
 
 const semCor = texto => texto.replace(/\u001B\[[0-9;]*m/g, '');
 const cabecalho = props => semCor(render(h(Ecra, { colunas: 80, linhas: 24, nome: 'Sniper', versao: '2.0.124', ...props }, h(Text, null, 'corpo'))).lastFrame()).split('\n')[0];
@@ -32,16 +31,3 @@ test('cabeçalho: o modo e a hora nunca se cortam, mesmo a 60 colunas com um con
 });
 
 const estado = { erro: null, registo: [], resumo: { total: 1, confirmadas: 1, incertas: [], itens: [{ nome: 'A', estado: 'feito' }] } };
-
-test('ecrã de estado: a hora do estado vai ao lado do modo (e já não dentro do contexto)', () => {
-    const iso = '2026-11-29T14:03:22Z';
-    const esperada = new Date(iso).toLocaleTimeString('pt-PT');
-    const q = semCor(render(h(EcraEstado, { colunas: 80, linhas: 24, modo: 'simulacao', versao: '2.0.124', dados: { ...estado, resumo: { ...estado.resumo, atualizadoEm: iso } } })).lastFrame()).split('\n')[0];
-    assert.match(q, new RegExp(`Estado\\s+simulação ● ${esperada.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
-    assert.doesNotMatch(q, new RegExp(`Estado · ${esperada}`));
-});
-
-test('ecrã de estado: sem registos a hora diz «sem registos» ao lado do modo', () => {
-    const q = semCor(render(h(EcraEstado, { colunas: 80, linhas: 24, modo: 'simulacao', versao: '1', dados: { ...estado, resumo: { ...estado.resumo, atualizadoEm: null } } })).lastFrame()).split('\n')[0];
-    assert.match(q, /simulação ● sem registos$/);
-});

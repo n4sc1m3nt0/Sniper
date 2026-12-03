@@ -8,7 +8,7 @@ Ronda 130. Referência de consulta para a reescrita da CLI (C3.8). **É o alvo v
 
 ## Galeria em Ink (R143, D153)
 
-`npm run cli -- --mockup` abre, no terminal, o mockup em React Ink: um índice dos 20 ecrãs da 2.ª versão (↑↓ e Enter) e cada ecrã (← → muda, `i` volta ao índice, `q` sai; `--tema claro` mostra o tema claro). Os ecrãs **desenhados** usam os componentes reais com dados fixos (R143: 6, 18 e 19, que o confronto da R130 dá como iguais); os restantes mostram uma ficha com o que o mockup mostra e as decisões de que dependem. O catálogo e os dados fixos estão em `cli/src/mockup-catalogo.js`; nada daí é estado real. Os HTML ficam só como arquivo: não há versões novas em HTML.
+**Desde a R173 (T8, D182) a galeria `--mockup` já não existe: foi apagada com o estilo antigo; o que se segue descreve o que ela mostrava.** Antes, `npm run cli -- --mockup` abria, no terminal, o mockup em React Ink: um índice dos 20 ecrãs da 2.ª versão (↑↓ e Enter) e cada ecrã (← → muda, `i` volta ao índice, `q` sai; `--tema claro` mostra o tema claro). Os ecrãs **desenhados** usam os componentes reais com dados fixos (R143: 6, 18 e 19, que o confronto da R130 dá como iguais); os restantes mostram uma ficha com o que o mockup mostra e as decisões de que dependem. O catálogo e os dados fixos estão em `cli/src/mockup-catalogo.js`; nada daí é estado real. Os HTML ficam só como arquivo: não há versões novas em HTML.
 
 ## 2.ª versão (R133)
 

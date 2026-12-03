@@ -8,7 +8,6 @@ import { join } from 'node:path';
 
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppEstado } = await import('../src/app-estado.js');
 const { EcraTurmas, gruposDaProposta, lerProposta } = await import('../src/ecra-turmas.js');
 const { aplicarEscolhas, gravarEscolhas, ErroDeGravacao } = await import('../src/gravar-escolhas.js');
 const { executar } = await import('../src/entrada.js');
@@ -165,35 +164,4 @@ test('ecrã: sem escolhas não há «g» e sem a função de gravar nada se grav
         await outra.escrever('g');
         assert.match(outra.quadro(), /Nada foi gravado/);
     } finally { outra.a.unmount(); }
-});
-
-test('de ponta a ponta: t, escolher, g grava no ficheiro; ao voltar a abrir só falta o que se saltou', async () => {
-    const p = pasta();
-    const caminho = join(p, 'config.proposto.json');
-    const a = render(h(AppEstado, { ler: () => dados, modo: 'simulacao', versao: '2.0.114', intervaloMs: 1000, lerTurmas: () => lerProposta(caminho), gravarTurmas: (grupos, escolhas) => gravarEscolhas({ caminho, grupos, escolhas }) }));
-    const quadro = () => semCor(a.lastFrame());
-    const escrever = async t => { a.stdin.write(t); await espera(50); };
-    try {
-        await escrever('t');
-        await escrever(' '); await escrever('\r'); // TP1 da análise
-        await escrever('s'); // salta o TP
-        await escrever(' '); await escrever('\r'); // PL1
-        await escrever('g');
-        assert.match(quadro(), /Gravado em config\.proposto\.json/);
-        const lido = JSON.parse(readFileSync(caminho, 'utf8'));
-        assert.deepEqual(lido.unidadesCurriculares[0].opcoes, ['TP1']);
-        assert.deepEqual(lido.unidadesCurriculares[1].perfis.PL, ['PL1']);
-        await escrever(ESC);
-        await escrever('t');
-        assert.match(quadro(), /Estruturas Discretas · TP/);
-        assert.match(quadro(), /1\/1/);
-    } finally { a.unmount(); rmSync(p, { recursive: true, force: true }); }
-});
-
-test('entrada: liga a gravação das turmas', async () => {
-    let props;
-    const stdout = { isTTY: true, columns: 100, rows: 30, write() {} };
-    const instancia = { unmount() {}, waitUntilExit: async () => {} };
-    await executar({ estiloAntigo: true, argv: [], env: {}, stdin: { isTTY: true }, stdout, stderr: { write() {} }, sinais: { on() {}, removeListener() {} }, lerDados: () => dados, lerModo: () => null, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), renderizar: () => instancia, criarElemento: p => { props = p; return null; } });
-    assert.equal(typeof props.gravarTurmas, 'function');
 });

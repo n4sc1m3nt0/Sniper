@@ -7,8 +7,6 @@ import { join } from 'node:path';
 
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppEstado } = await import('../src/app-estado.js');
-const { EcraEnsaio } = await import('../src/ecra-ensaio.js');
 const { lancarEnsaio, resumoDoEnsaio, ucAEnsaiar, limparLinha } = await import('../src/ensaio.js');
 const { gruposDaProposta } = await import('../src/ecra-turmas.js');
 const { executar } = await import('../src/entrada.js');
@@ -133,106 +131,6 @@ function ecra(extra = {}) {
     return { a, quadro, escrever, chamadas, cancelamentos, cb: () => cb };
 }
 
-test('ecrã: avisa que é o site real e só corre depois de «sim» + Enter, uma vez', async () => {
-    const { a, quadro, escrever, chamadas } = ecra();
-    try {
-        const q = quadro();
-        assert.match(q, /site real/i);
-        assert.match(q, /Gravar/);
-        assert.match(q, /Ver Horário/);
-        assert.match(q, /config\.json/);
-        await escrever('\r');
-        await escrever('nao'); await escrever('\r');
-        assert.equal(chamadas.length, 0, 'só «sim» arranca');
-        await escrever('\u007F'); await escrever('\u007F'); await escrever('\u007F');
-        await escrever('SIM'); await escrever('\r');
-        assert.equal(chamadas.length, 1);
-        await escrever('\r'); await escrever('sim'); await escrever('\r');
-        assert.equal(chamadas.length, 1, 'nunca arranca duas vezes');
-    } finally { a.unmount(); }
-});
-
-test('ecrã: mostra a UC em curso e as últimas linhas e, no fim, o resumo com os totais', async () => {
-    const { a, quadro, escrever, cb } = ecra();
-    try {
-        await escrever('sim'); await escrever('\r');
-        cb().aoLinha(`${TS} Início do ENSAIO`);
-        cb().aoLinha(`${TS}   [Análise Matemática I] Estado original registado`);
-        await espera(250);
-        assert.match(quadro(), /A ensaiar: Análise Matemática I/);
-        assert.match(quadro(), /Estado original registado/);
-        for (const l of RESUMO) cb().aoLinha(l);
-        cb().aoFim({ codigo: 0 });
-        await espera(250);
-        const fim = quadro();
-        assert.match(fim, /1 de 3 ensaiadas/);
-        assert.match(fim, /1 já inscrita/);
-        assert.match(fim, /1 falha/);
-        assert.match(fim, /Estruturas Discretas/);
-        assert.match(fim, /turma alvo não encontrada/);
-        assert.match(fim, /teste-fluxo-\*\.log/);
-        assert.match(fim, /Nada foi inscrito/);
-    } finally { a.unmount(); }
-});
-
-test('ecrã: um erro do processo diz-se em claro, sem inventar resumo', async () => {
-    const { a, quadro, escrever, cb } = ecra();
-    try {
-        await escrever('sim'); await escrever('\r');
-        cb().aoLinha(`${TS} Erro fatal no ensaio: alguma coisa`);
-        cb().aoFim({ codigo: 1 });
-        await espera(250);
-        assert.match(quadro(), /parou com um erro \(código 1\)/);
-        assert.doesNotMatch(quadro(), /ensaiadas/);
-        const b = ecra();
-        try {
-            await b.escrever('sim'); await b.escrever('\r');
-            b.cb().aoFim({ erro: 'nao-arrancou' });
-            await espera(250);
-            assert.match(b.quadro(), /Não consegui arrancar o ensaio/);
-        } finally { b.a.unmount(); }
-    } finally { a.unmount(); }
-});
-
-test('ecrã: um processo parado por sinal diz-se', async () => {
-    const { a, quadro, escrever, cb } = ecra();
-    try {
-        await escrever('sim'); await escrever('\r');
-        cb().aoFim({ codigo: null, sinal: 'SIGKILL' });
-        await espera(250);
-        assert.match(quadro(), /foi parado \(SIGKILL\)/);
-    } finally { a.unmount(); }
-});
-
-test('ecrã: terminou sem resumo diz que não há resumo', async () => {
-    const { a, quadro, escrever, cb } = ecra();
-    try {
-        await escrever('sim'); await escrever('\r');
-        cb().aoFim({ codigo: 0 });
-        await espera(250);
-        assert.match(quadro(), /sem o resumo/);
-    } finally { a.unmount(); }
-});
-
-test('ecrã: com bloqueio mostra o motivo e nunca arranca', async () => {
-    const { a, quadro, escrever, chamadas } = ecra({ bloqueio: 'Ainda há 2 grupos de turmas por escolher na proposta.' });
-    try {
-        assert.match(quadro(), /2 grupos de turmas por escolher/);
-        await escrever('sim'); await escrever('\r');
-        assert.equal(chamadas.length, 0);
-    } finally { a.unmount(); }
-});
-
-test('ecrã: sair com o ensaio a correr cancela-o', async () => {
-    const { a, escrever, cancelamentos } = ecra();
-    await escrever('sim'); await escrever('\r');
-    a.unmount();
-    assert.equal(cancelamentos.length, 1);
-    const b = ecra();
-    b.a.unmount();
-    assert.equal(b.cancelamentos.length, 0, 'sem arrancar não há nada para cancelar');
-});
-
 function app(extra = {}) {
     const chamadas = [];
     const cancelamentos = [];
@@ -245,51 +143,3 @@ function app(extra = {}) {
 const marcador = oferta => `PREENCHER: ordena as turmas que queres (oferta: ${oferta})`;
 const COM_FALTAS = JSON.stringify({ unidadesCurriculares: [{ nome: 'A', opcoes: [marcador('TP1, TP2')] }, { nome: 'B', opcoes: [marcador('TP1')] }] });
 const SEM_FALTAS = JSON.stringify({ unidadesCurriculares: [{ nome: 'A', opcoes: ['TP1'] }] });
-
-test('app: «e» abre o ensaio, a barra anuncia a tecla e Esc cancela o que estiver a correr', async () => {
-    const { a, quadro, escrever, chamadas, cancelamentos } = app();
-    try {
-        assert.match(quadro(), /e ensaio/);
-        await escrever('e');
-        assert.match(quadro(), /site real/i);
-        await escrever('sim'); await escrever('\r');
-        assert.equal(chamadas.length, 1);
-        await escrever(ESC);
-        assert.equal(cancelamentos.length, 1);
-        assert.match(quadro(), /Estado/);
-    } finally { a.unmount(); }
-});
-
-test('app: com UCs por escolher na proposta o ensaio fica bloqueado; sem elas, ou sem proposta, abre', async () => {
-    const bloqueado = app({ lerTurmas: () => gruposDaProposta(COM_FALTAS) });
-    try {
-        await bloqueado.escrever('e');
-        assert.match(bloqueado.quadro(), /2 grupos/);
-        await bloqueado.escrever('sim'); await bloqueado.escrever('\r');
-        assert.equal(bloqueado.chamadas.length, 0);
-    } finally { bloqueado.a.unmount(); }
-    for (const lerTurmas of [() => gruposDaProposta(SEM_FALTAS), () => ({ erro: 'Ainda não há proposta', grupos: [], jaPreenchidas: 0 })]) {
-        const livre = app({ lerTurmas });
-        try {
-            await livre.escrever('e'); await livre.escrever('sim'); await livre.escrever('\r');
-            assert.equal(livre.chamadas.length, 1);
-        } finally { livre.a.unmount(); }
-    }
-});
-
-test('app: sem a função de lançar, «e» não faz nada e a barra não a anuncia', async () => {
-    const { a, quadro, escrever } = app({ lancarEnsaio: undefined });
-    try {
-        assert.doesNotMatch(quadro(), /e ensaio/);
-        await escrever('e');
-        assert.match(quadro(), /Estado/);
-    } finally { a.unmount(); }
-});
-
-test('entrada: liga o lançamento do ensaio', async () => {
-    let props;
-    const stdout = { isTTY: true, columns: 100, rows: 30, write() {} };
-    const instancia = { unmount() {}, waitUntilExit: async () => {} };
-    await executar({ estiloAntigo: true, argv: [], env: {}, stdin: { isTTY: true }, stdout, stderr: { write() {} }, sinais: { on() {}, removeListener() {} }, lerDados: () => dados, lerModo: () => null, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), renderizar: () => instancia, criarElemento: p => { props = p; return null; } });
-    assert.equal(typeof props.lancarEnsaio, 'function');
-});

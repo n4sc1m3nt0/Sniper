@@ -52,7 +52,7 @@ function ambiente(extra = {}) {
     const stdout = new Saida(), stderr = new Saida(), stdin = new Entrada(), sinais = new EventEmitter();
     const chamadas = [];
     const lerDados = opcoes => { chamadas.push(opcoes); return dadosOk; };
-    const base = { estiloAntigo: true, argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, versao: '2.0.106', intervaloMs: 200 };
+    const base = { argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, versao: '2.0.106', intervaloMs: 200 };
     return { stdout, stderr, stdin, sinais, chamadas, args: { ...base, ...extra } };
 }
 
@@ -66,7 +66,7 @@ test('terminalInterativo: só com entrada e saída em terminal, sem CI e sem TER
 });
 
 test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma frase clara', () => {
-    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, fundos: false, mockup: false, tatico: true, demo: false, semMovimento: false, erro: null });
+    assert.deepEqual(lerArgumentos([]), { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, erro: null });
     const ok = lerArgumentos(['--estado', 'a.json', '--registo', 'b.log', '--modo', 'gravacao']);
     assert.deepEqual([ok.estado, ok.registo, ok.modo, ok.erro], ['a.json', 'b.log', 'gravacao', null]);
     assert.match(lerArgumentos(['--modo', 'talvez']).erro, /--modo/);
@@ -157,111 +157,4 @@ test('modo real pedido por DRY_RUN=false aparece no resumo; sem isso, SIMULAÇÃ
     const sim = ambiente({ stdout: new Saida(false) });
     await executar(sim.args);
     assert.match(sim.args.stdout.escrito, /SIMULAÇÃO/);
-});
-
-test('terminal interativo: entra no ecrã alternativo, desenha e, com «q», sai e restaura', async () => {
-    const e = ambiente();
-    const execucao = executar({ ...e.args, renderizar: render });
-    await espera(80);
-    assert.ok(e.stdout.escrito.includes(ENTRAR), 'entrou no ecrã alternativo');
-    assert.match(semCor(e.stdout.escrito), /Álgebra/);
-    e.stdin.escrever('q');
-    assert.equal(await execucao, 0);
-    assert.ok(e.stdout.escrito.includes(SAIR), 'saiu do ecrã alternativo');
-    assert.ok(e.stdout.escrito.lastIndexOf(MOSTRAR_CURSOR) > e.stdout.escrito.lastIndexOf(ENTRAR), 'cursor reposto');
-    assert.equal(e.sinais.listenerCount('SIGTERM') + e.sinais.listenerCount('SIGINT') + e.sinais.listenerCount('SIGHUP'), 0, 'sinais libertados');
-});
-
-test('terminal interativo: o painel «Porquê isto?» vem por omissão e «?» alterna', async () => {
-    const corre = async argv => {
-        const e = ambiente({ argv });
-        const execucao = executar({ ...e.args, renderizar: render });
-        await espera(80);
-        const inicio = semCor(e.stdout.escrito).includes('Porquê isto?');
-        e.stdin.escrever('?');
-        await espera(80);
-        e.stdin.escrever('q');
-        await execucao;
-        return { inicio, texto: semCor(e.stdout.escrito) };
-    };
-    const guiada = await corre([]);
-    assert.equal(guiada.inicio, true);
-    assert.match(guiada.texto, /Porquê isto\?/);
-});
-
-test('terminal interativo: a tecla «d» mostra os detalhes técnicos com os caminhos que o dono deu', async () => {
-    const e = ambiente({ argv: ['--estado', 'meu-estado.json', '--registo', 'meu.log'] });
-    const execucao = executar({ ...e.args, renderizar: render });
-    await espera(80);
-    assert.doesNotMatch(semCor(e.stdout.escrito), /Detalhes técnicos/);
-    e.stdin.escrever('d');
-    await espera(80);
-    e.stdin.escrever('q');
-    await execucao;
-    const texto = semCor(e.stdout.escrito);
-    assert.match(texto, /Detalhes técnicos/);
-    assert.match(texto, /estado: meu-estado\.json · registo: meu\.log/);
-});
-
-test('o resumo vai para o ecrã normal, depois de sair do alternativo', async () => {
-    const e = ambiente();
-    const execucao = executar({ ...e.args, renderizar: render });
-    await espera(80);
-    e.stdin.escrever('q');
-    await execucao;
-    const saida = e.stdout.escrito;
-    const depois = saida.slice(saida.lastIndexOf(SAIR));
-    assert.match(semCor(depois), /1\/3/, 'o resumo (estado por UC) vem depois de sair');
-    assert.match(semCor(depois), /agendador\.log/, 'e diz onde está o registo');
-});
-
-test('Ctrl+C restaura o terminal e escreve o resumo', async () => {
-    const e = ambiente();
-    const execucao = executar({ ...e.args, renderizar: render });
-    await espera(80);
-    e.stdin.escrever('\u0003');
-    await execucao;
-    assert.ok(e.stdout.escrito.includes(SAIR));
-    assert.match(semCor(e.stdout.escrito.slice(e.stdout.escrito.lastIndexOf(SAIR))), /Álgebra/);
-});
-
-for (const [sinal, codigo] of [['SIGTERM', 143], ['SIGINT', 130], ['SIGHUP', 129]]) {
-    test(`${sinal}: restaura o terminal, escreve o resumo e devolve ${codigo}`, async () => {
-        const e = ambiente();
-        const execucao = executar({ ...e.args, renderizar: render });
-        await espera(80);
-        e.sinais.emit(sinal);
-        assert.equal(await execucao, codigo);
-        assert.ok(e.stdout.escrito.includes(SAIR), 'saiu do ecrã alternativo');
-        assert.match(semCor(e.stdout.escrito.slice(e.stdout.escrito.lastIndexOf(SAIR))), /Álgebra/);
-        assert.equal(e.sinais.listenerCount(sinal), 0, 'sinal libertado');
-    });
-}
-
-test('um erro dentro da interface restaura o terminal, diz o erro no stderr e devolve 1', async () => {
-    const e = ambiente();
-    const estraga = () => h(function Estraga() { throw new Error('rebentou por dentro'); });
-    const codigo = await executar({ ...e.args, renderizar: render, criarElemento: estraga });
-    assert.equal(codigo, 1);
-    assert.ok(e.stdout.escrito.includes(SAIR), 'o terminal voltou ao normal');
-    assert.match(e.stderr.escrito, /rebentou por dentro/);
-    assert.equal(e.sinais.listenerCount('SIGTERM'), 0);
-});
-
-test('se o desenho não arranca (renderizar lança), os sinais ficam libertados e dá-se o erro', async () => {
-    const e = ambiente();
-    const codigo = await executar({ ...e.args, renderizar: () => { throw new Error('sem terminal'); } });
-    assert.equal(codigo, 1);
-    assert.match(e.stderr.escrito, /sem terminal/);
-    assert.equal(e.sinais.listenerCount('SIGTERM'), 0);
-});
-
-test('a interface nunca escreve no estado nem no registo (só lê)', async () => {
-    const e = ambiente();
-    const execucao = executar({ ...e.args, renderizar: render });
-    await espera(80);
-    e.stdin.escrever('q');
-    await execucao;
-    assert.ok(e.chamadas.length >= 1);
-    for (const c of e.chamadas) assert.deepEqual(Object.keys(c).sort(), ['caminhoEstado', 'caminhoRegisto', 'largura', 'linhasDeRegisto'].sort());
 });
