@@ -1,7 +1,20 @@
-<!-- CHANGELOG_FINGERPRINT: seq=190 file=SNIPER_PROJECT_STATUS-190.md app_sha256_12=0c661de9f7fc changelog_sha256_12=4a5d9dc2b93a (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=192 file=SNIPER_PROJECT_STATUS-192.md app_sha256_12=69c57b9e4f72 changelog_sha256_12=78ce7b47f812 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`
+
+## Round 192 — o iA definido (Intelligent Auto), só docs (v2.0.192)
+
+- **Pedido do dono:** `É iA e não IA. iA quer dizer Intelligent Auto e IA é inteligência artificial. Vamos aproveitar e definir ao certo no que vai consistir o modo iA.`
+- **Docs:** o nome corrigido em todos os docs; `docs/PLANO-IA-E-LANCAMENTO.md` passa a `docs/PLANO-iA-E-LANCAMENTO.md` com a secção do iA reescrita (quatro etapas: ler, propor, agendar, vigiar; três formas de ler; o que nunca faz; fatias I1 a I6); D198 reescrita; **D204 aceite** (prepara, agenda e vigia; o iA propõe e o utilizador confirma; lê quando pede, ao abrir a CLI e sozinho nos dias antes; assistente, não modo persistente); D205 a D207 propostas.
+- **Sem código nem testes novos.**
+
+## Round 191 — modo iA, auditorias e CI/release/site no roadmap, só docs (v2.0.191)
+
+- **Pedido do dono:** `instala npm chicla e prepara-te para trabalhar`; acrescentar ao roadmap, para depois da correção de bugs, o modo iA (escrito «IA» na R191; é *Intelligent Auto*, corrigido na R192), uma auditoria ao núcleo e outra à CLI, e o CI, a release e o site com as releases do GitHub a alimentar o `curl`; `faz uma ronda de docs agora`.
+- **Docs:** `docs/PLANO-iA-E-LANCAMENTO.md` (novo); ROADMAP com C3.10, C5.1, C5.2, C6.1 a C6.3, as fases 6 a 8, os riscos R9 e R10 e D197 a D203 (por aceitar); nota na S8 de `docs/PLANO-VARIOS-SISTEMAS.md`; G-13 e G-14 no status.
+- **Achados:** nenhum módulo lê as colunas «Data Início/Fim Inscrições» da lista; a D80 (release privada) não se junta a um `curl` sem credenciais (D199); não há `.github/`.
+- **Sem código nem testes novos.** A próxima tarefa continua a ser a U1 (bugs).
 
 ## Round 190 — D196 aceite, só docs (v2.0.190)
 
