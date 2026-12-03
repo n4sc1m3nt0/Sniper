@@ -76,7 +76,7 @@ Três palavras para um ato (`fechar`, `sai`, `sair`); duas teclas para o mesmo a
 
 ### Aspeto e cor (o pedido do dono: «crua e primitiva», «falta cor»)
 
-**F17. Em Terminal.app, `npm run cli` não arranca sem `--cores 24`. (visto)** O Terminal.app não anuncia `COLORTERM=truecolor`; a CLI recusa (D167, D181: avisa e sai com código 1) com duas linhas de texto cru. A primeira coisa que o dono vê é um erro. O próprio projeto já reconhece o Terminal.app (`TERM_PROGRAM=Apple_Terminal`, D170) e a D167/`DESIGN-CLI.md` registam «visto a funcionar no Mac do dono com `--cores 24`». (Atenção: versões antigas do macOS aproximam as cores de 24 bits; não se sabe a do dono.)
+**F17. (corrigido na R199, U2: `profundidadeDeCor` reconhece `TERM_PROGRAM=Apple_Terminal` como 24 bits) Em Terminal.app, `npm run cli` não arranca sem `--cores 24`. (visto)** O Terminal.app não anuncia `COLORTERM=truecolor`; a CLI recusa (D167, D181: avisa e sai com código 1) com duas linhas de texto cru. A primeira coisa que o dono vê é um erro. O próprio projeto já reconhece o Terminal.app (`TERM_PROGRAM=Apple_Terminal`, D170) e a D167/`DESIGN-CLI.md` registam «visto a funcionar no Mac do dono com `--cores 24`». (Atenção: versões antigas do macOS aproximam as cores de 24 bits; não se sabe a do dono.)
 
 **F18. A cor existe, mas só nos títulos e nos estados; o resto é texto cinza ou branco sobre fundo vazio. (visto, a 100×30)** Já tem: nome e títulos em framboesa (D185), modo em azul, verde, âmbar e vermelho de estado. Falta: **fundo na linha selecionada** (só `▌` e texto; a D142 previa fundos de realce), **painéis** (nada separa a lista do formulário do resto: só linhas finas), **cor nas teclas do rodapé** (a tecla é branca e o nome cinza, igual para tudo), cor no **resumo escrito ao sair** (texto simples), e o ecrã de turmas, de configurações e de credenciais **usam um terço do ecrã** (o resto é um bloco preto). É isto que torna o ecrã «cru», mais do que a falta de uma cor.
 
@@ -104,7 +104,7 @@ Cada uma tem a sugestão e a razão; o dono responde `ok`, `ok, 2 não` ou `ok, 
 | Ronda | O quê | Decisões | Ficheiros (cerca de) |
 | --- | --- | --- | --- |
 | **U1** ✅ *(feita na R198)* | A chave duplicada e um teste que falha com qualquer aviso no `stderr` ao desenhar cada ecrã; o texto antigo do arranque (F4); o erro `valor-invalido` com o motivo. | nenhuma (bugs) | `ecra-tatico-ensaio.js`, `ecra-tatico-arranque.js`, `ecra-tatico-credenciais.js`, 1 teste |
-| **U2** | Terminal.app em 24 bits. | D190 | `tema-tatico.js` (ou `tema.js`), 1 teste |
+| **U2** ✅ *(feita na R199)* | Terminal.app em 24 bits. | D190 | `tema-tatico.js` (ou `tema.js`), 1 teste |
 | **U3** | Colar e editar o campo. | D193 | um campo comum para os ecrãs de texto, `ecra-tatico.js` (rato), `escrever-env.js` (código do erro) |
 | **U4** | Sair e Esc coerentes. | D191 | `acaoDaTecla`, rodapés, `mapa-ecras.js` e a tabela de `DESIGN-CLI.md` (o teste confere-as) |
 | **U5** | Navegação das turmas e do estado. | D192 | `ecra-tatico-turmas.js`, `ecra-tatico.js` |

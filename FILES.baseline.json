@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-03T23:36:35.849Z",
- "seal": "a3225022e0f0485d25c90686528a6bec177689c73c6342a9cc3a292f6dbff09f",
+ "created": "2026-12-03T23:44:32.915Z",
+ "seal": "1d761e967af38d0b27fb9bb19abdf813a63e0e8ad6ba18c4bbd017dd72810980",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 8722,
-   "sha256": "d20dc19cb8551e53847491f434211b809ad69d3b10b75a0617d1afa28dc1501d"
+   "size": 8325,
+   "sha256": "dd4e71aea955d82ba02952e90070c1eb569fbf227c2dfe27d983ccb65e134651"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 19750,
-   "sha256": "816228e06e35c7a3a5fc510bbfa8330ec3ff017c588b9736368eb11352a2dadc"
+   "size": 19942,
+   "sha256": "bdd1872fa6e7b5309e1e368c6c73387633b4d359888a5dced2bb4e88035254e0"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 116276,
-   "sha256": "cd719973274e95d242a27ed2d7d099195ccbad06791cb4dc79fd8ac08f2d110c"
+   "size": 116295,
+   "sha256": "761f489dcf0104ae295626dac3f822781b4282dfd6db58ce5a4119f3e08c223a"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-198.md",
-   "size": 185137,
-   "sha256": "864a35fc54991bdd559b6cb4081f188f01e50b3462609c59b6bb7faa90ab4346"
+   "path": "SNIPER_PROJECT_STATUS-199.md",
+   "size": 186637,
+   "sha256": "a1d0f3fe28c64880f719b953eaaff67b75489695dbdaedb2e6240f2fb9440972"
   },
   {
    "path": "chicla.policy.json",
@@ -220,8 +220,8 @@
   },
   {
    "path": "cli/src/tema.js",
-   "size": 2181,
-   "sha256": "d27cac52b9dff58276a28b58779db19869a1ad148e4dd9893fcfb42c6a7534c9"
+   "size": 2387,
+   "sha256": "0d8324e8a6dca6b5216e1edd7e6882c5c39ad844e7e7d88f771a61c10b3560a1"
   },
   {
    "path": "cli/test/ao-vivo.test.js",
@@ -454,6 +454,11 @@
    "sha256": "e0922eb53f9c9169e7e903c4d06198c248cac4b4890f7063d6518c284ec72b5b"
   },
   {
+   "path": "cli/test/u2-terminal-app-24-bits.test.js",
+   "size": 3918,
+   "sha256": "2f8331f6536fc36bf449233bde50769dc90add14b51de989694ca84b34331b4b"
+  },
+  {
    "path": "config.example.json",
    "size": 1076,
    "sha256": "14346dfa01f98231f642f058ddb7baea0e60931cceba144507f9c4bb15ec48bd"
@@ -475,8 +480,8 @@
   },
   {
    "path": "docs/AUDIT-UX-CLI-RONDA-188.md",
-   "size": 18272,
-   "sha256": "830d48a011be87d0379381024efdc64023b4c01f24c64123b7ce6fba774fe4cc"
+   "size": 18392,
+   "sha256": "a1e8fdd7d529cfb32616130466eef9428639c5abdab853bbb7bf5108bee85a20"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -485,8 +490,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 31217,
-   "sha256": "608c9487c1621ac2d79c27a0ce2eafbb311d168fc1782e95b9c77548f9a6544b"
+   "size": 31506,
+   "sha256": "7a5d936a291c52515b4c213d89dea142ccabb64a783537c522d97da2bab08b34"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -597,6 +602,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md",
    "size": 18561,
    "sha256": "335a8e61b757c7a2d608d522a32c6ec357b6f29582b07ffa6ea1e9754e203b73"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md",
+   "size": 1193,
+   "sha256": "82033f4f93e3b31f67dcf095caa91ff8911736aacd0abdf9af27485094b8beca"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -1037,6 +1047,11 @@
    "path": "docs/archive/status/status-archive-done-188-188.md",
    "size": 453,
    "sha256": "fd85e8427dc670d4504783fccbf8ab21fd5f81093ce63ebcb930c597c08d6b2a"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-189-189.md",
+   "size": 424,
+   "sha256": "4da4ad1202db6c6ed5063595a74cdfe564214ee0432f76edfd24d7a776b9c956"
   },
   {
    "path": "docs/archive/status/status-archive-done-19-21.md",
@@ -1996,7 +2011,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "fbab3c6bb53bcd8baba036e9cc98a4cc71d71493d99dcd3c8f0be35b6189524f"
+   "sha256": "7dfe1a432e3c6b1ea6b4885e68a9277b78f87bd9171661c4c1fec18ce375571f"
   }
  ]
 }

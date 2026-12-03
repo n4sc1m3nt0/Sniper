@@ -7,7 +7,8 @@ const FORCE_COLOR_DA_PROFUNDIDADE = Object.freeze({ 24: '3', 8: '2', 4: '1', 0: 
 
 /**
  * Quantas cores o terminal mostra: 24 (24 bits), 8 (256 cores), 4 (16 cores) ou 0 (nenhuma).
- * Ordem: opção `--cores`, NO_COLOR, FORCE_COLOR, COLORTERM e Windows Terminal, TERM.
+ * Ordem: opção `--cores`, NO_COLOR, FORCE_COLOR, COLORTERM e Windows Terminal, TERM=dumb, Terminal.app, TERM.
+ * O Terminal.app (`TERM_PROGRAM=Apple_Terminal`) não anuncia `COLORTERM`, mas desenha 24 bits: conta como 24 (D190, U2).
  * @param {{ env?: Record<string, string | undefined>, cores?: string }} [pedido]
  */
 export function profundidadeDeCor({ env = {}, cores } = {}) {
@@ -17,6 +18,7 @@ export function profundidadeDeCor({ env = {}, cores } = {}) {
     const colorterm = String(env.COLORTERM ?? '').toLowerCase();
     if (colorterm === 'truecolor' || colorterm === '24bit' || env.WT_SESSION) return 24;
     if (env.TERM === 'dumb') return 0;
+    if (env.TERM_PROGRAM === 'Apple_Terminal') return 24;
     if (String(env.TERM ?? '').includes('256color')) return 8;
     return 4;
 }
