@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=192 file=SNIPER_PROJECT_STATUS-192.md app_sha256_12=69c57b9e4f72 changelog_sha256_12=78ce7b47f812 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=193 file=SNIPER_PROJECT_STATUS-193.md app_sha256_12=4116df1337df changelog_sha256_12=70753c69089f (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`
+
+## Round 193 — o iA poderoso, desenho, só docs (v2.0.193)
+
+- **Pedido do dono:** `Quero que o assistente iA seja verdadeiramente poderoso. É isto que vai elevar o Sniper de projeto de hobby a produto de ponta. Dá-lhe tudo.`
+- **Docs:** `docs/DESIGN-iA.md` (novo) com a promessa, o que «tudo» não inclui, os três níveis, as capacidades P1 a P10, a arquitetura, a segurança dos dados, a medida de sucesso e a ordem; C3.11 no ROADMAP; D208 a D213 (por aceitar); ligação a partir de `docs/PLANO-iA-E-LANCAMENTO.md`.
+- **Achado:** `npm run verificar` só compara as opções seguintes com as 1.ªs opções das outras UCs; as cadeias de recurso nunca foram verificadas (P3, D212).
+- **Sem código nem testes novos.**
 
 ## Round 192 — o iA definido (Intelligent Auto), só docs (v2.0.192)
 

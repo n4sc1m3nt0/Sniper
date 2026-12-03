@@ -55,6 +55,10 @@ Tudo aqui está **por aceitar** (D197 a D203 no ROADMAP), exceto a definição d
 - **Fixtures primeiro** (regra 3): qualquer seletor ou parser novo (por exemplo as datas da lista) só muda com um teste contra uma fixture real anonimizada, não só contra o mock. Se faltar uma fixture (por exemplo uma lista do 2.º semestre com datas diferentes por UC), pede-se ao dono uma captura (`npm run capturar`, só leitura) e o anonimizador trata-a.
 - **Dados pessoais:** nada do que o iA lê da conta vai para o repositório nem para o registo sem anonimizar.
 
+### Para além do nível 1
+
+O que o iA pode vir a ser (retrato com histórico, planeador completo, plano de recurso sem conflitos, ensaio com os dados reais, prontidão do dia D, vigia de vagas, cenários, calibração) está em **`docs/DESIGN-iA.md`** (R193, por aceitar, D208 a D213). Esta secção é o nível 1, o que a R192 fechou.
+
 ### Pontos por decidir
 
 - **D205** o que acontece depois do «sim» da proposta (ver ROADMAP).

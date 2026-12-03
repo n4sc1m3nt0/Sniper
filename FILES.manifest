@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	dca9b07b	23197
+CHANGELOG.md	542354e9	23923
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	fd80fdae	60498
+FILES.baseline.json	6a9a6c36	60498
 README.md	7094f240	28693
-ROADMAP.md	83ad4b66	103316
-SNIPER_PROJECT_STATUS-192.md	d7781963	173305
+ROADMAP.md	c4121924	107835
+SNIPER_PROJECT_STATUS-193.md	5fcbd0a7	176027
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -94,6 +94,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	641c2bdb	17998
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
 docs/DESIGN-CLI.md	4b50088c	31217
+docs/DESIGN-iA.md	50345d10	13015
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -101,7 +102,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	5fcee8df	14898
+docs/PLANO-iA-E-LANCAMENTO.md	d4a81519	15236
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -196,6 +197,7 @@ docs/archive/status/status-archive-done-179-179.md	be964fce	423
 docs/archive/status/status-archive-done-180-180.md	3038fe95	480
 docs/archive/status/status-archive-done-181-181.md	5014e90a	462
 docs/archive/status/status-archive-done-182-182.md	780c582d	443
+docs/archive/status/status-archive-done-183-183.md	7881e5d9	462
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
@@ -387,4 +389,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8d004666	451
+version.mjs	c2a511a4	451

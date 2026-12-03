@@ -1,0 +1,123 @@
+# Design do iA (Intelligent Auto) — o que o assistente pode ser (R193, só docs)
+
+Pedido do dono na ronda 193: «Quero que o assistente iA seja verdadeiramente poderoso. É isto que vai elevar o Sniper de projeto de hobby a produto de ponta. Dá-lhe tudo.»
+
+Este documento alarga a definição fechada na R192 (D204, em `docs/PLANO-iA-E-LANCAMENTO.md`, secção 1). Tudo aqui é **por aceitar** (D208 a D213 no ROADMAP). **Nada foi feito em código nem em testes**, e nada daqui foi corrido: onde digo «hoje» é o que se leu no código e nas fixtures reais desta ronda.
+
+**iA = *Intelligent Auto*:** regras, pesquisa e estatística local. Não é inteligência artificial e não usa modelo de linguagem (D198).
+
+## 1. A promessa
+
+Duas frases que o produto tem de cumprir, e que servem de medida:
+
+1. **O utilizador não escreve nada.** Da instalação à configuração confirmada, tudo o que a plataforma já sabe (UCs, turmas, horários, salas, vagas, datas) vem de lá; o utilizador só diz o que quer.
+2. **O utilizador sabe sempre o que vai acontecer e porquê.** Cada escolha tem uma razão; cada plano de recurso está verificado; cada mudança da plataforma é notada; e no dia D há uma só vista que diz «pronto» ou «falta isto».
+
+## 2. O que «tudo» não inclui (e o que o iA faz em vez)
+
+«Dá-lhe tudo» tem um limite: as regras do projeto (`CLAUDE.md`, secção 5, e «Fora de âmbito» no ROADMAP) existem para a conta real do dono não correr riscos. O iA fica dentro delas.
+
+| Se «tudo» quisesse dizer… | O iA… |
+| --- | --- |
+| Inscrever **sozinho**, sem o dono armar | Prepara, agenda e diz «pronto para armar». **Armar a gravação real (`DRY_RUN=false`) continua a ser um ato do dono** (D28, D187, regra 1). Ver D209 |
+| Ser **mais rápido** que os outros alunos | Não contorna limites. O ritmo é o do C1.8 (2 pedidos por segundo por omissão) e o da regra 5. Ganha em **estar preparado**: plano de recurso sem conflitos, sessão quente, relógio medido |
+| Várias abas, várias contas ou pedidos em paralelo | Não: uma aba, uma sessão (regra 5, «Fora de âmbito») |
+| Correr num servidor na nuvem com as credenciais | Não: as credenciais ficam na máquina do dono («Fora de âmbito») |
+| Contornar captchas ou proteções do site | Não («Fora de âmbito») |
+| Adaptar-se sozinho se o site mudar | **Deteta e recusa** (P7). Mudar um seletor só com um teste contra uma fixture real (regra 3), nunca às escondidas |
+| Usar um modelo de linguagem | Não (D198). Se o dono o quiser um dia, é outra decisão, e só com dados anonimizados |
+| Gravar uma troca de turma sozinho | Só com o «sim» e só depois de haver evidência real do que o site faz (C3.4, G-4) |
+
+## 3. Capacidades
+
+Três níveis. O nível 1 é o que a R192 fechou (D204); os níveis 2 e 3 são o pedido desta ronda.
+
+### Nível 1 — Essencial (D204; fatias I1 a I6)
+
+Ler, propor, agendar, vigiar. Ver `docs/PLANO-iA-E-LANCAMENTO.md`.
+
+### Nível 2 — Poderoso (fatias P1 a P10)
+
+**P1 · O retrato da plataforma.** Um modelo de dados único, em JSON puro, com tudo o que o iA leu: UCs, turmas por tipo, horários, salas, vagas, datas de abertura e fecho, docentes. Cada leitura gera um **retrato** com data e hora; guarda-se o histórico e compara-se um com outro (o que apareceu, o que desapareceu, o que mudou). **É a base de tudo o resto e fica no núcleo** (princípio 7). A I2 (a leitura única) é o primeiro retrato; a P1 acrescenta a versão, o histórico e a comparação.
+- O que a plataforma dá hoje (visto nas fixtures reais): a lista tem «Código, Nome, Regime, Turmas, Data Início Inscrições, Data Fim Inscrições»; a página da UC tem «Turma, Docente(s), Número Aulas, Vagas»; o feed tem, por aula, início, fim e o título com a **sala e o edifício** (por exemplo «DEI - C5.4»).
+- Os retratos têm dados pessoais (horário, turmas, docentes): ver D210.
+
+**P2 · O planeador completo.** Hoje o `src/otimizador.js` pesa dias livres, janelas horárias e a ordem das opções, e trata as sobreposições como prioridade superior. O iA acrescenta, por camadas:
+- **Restrições duras:** sem sobreposições; turmas já inscritas fixas; **horas indisponíveis** (por exemplo um emprego), que o utilizador pode **importar de um `.ics` seu**, lido só na máquina.
+- **Preferências ponderadas:** dias livres, janelas, **buracos entre aulas**, máximo de horas por dia, hora de almoço livre, **mudanças de edifício** entre aulas seguidas (o edifício vem no título do evento), docentes preferidos ou a evitar.
+- **Resultado:** não uma só combinação, mas as **melhores N**, com **Plano A, B e C**, a razão de cada escolha, os **trade-offs** («para teres a sexta livre perdes a manhã de quarta») e a simulação **«e se»** («se esta turma esgotar, o que acontece ao resto?»).
+- Os docentes só entram no planeador **localmente**: as fixtures do repositório têm-nos anonimizados (D10), por isso os testes usam «Docente N».
+- **Por medir:** o tamanho do espaço de procura (dezenas de UCs com várias turmas cada) pode ser grande; a pesquisa tem de ter poda e um teste de desempenho. Não sei ainda se chega a pesquisa exata; mede-se antes de prometer.
+
+**P3 · A estratégia de abertura (plano de recurso sem conflitos).** Um defeito real, achado nesta ronda: o `npm run verificar` compara cada opção de uma UC **só com as 1.ªs opções das outras UCs** (o próprio `src/verificar.js` diz-o na nota do fim). Se a 1.ª opção de duas UCs esgotar na mesma abertura, o bot tenta as 2.ªs opções, e **essa combinação nunca foi verificada**. O iA verifica **todas as cadeias de recurso**: qualquer opção de qualquer UC contra as das outras, e escolhe e ordena as opções para que **nenhuma combinação possível** tenha sobreposições (R1 e R3). Se não houver forma de o garantir, diz quais as combinações que ficam com risco.
+- As **vagas** lidas ajudam a ordenar quando a página está aberta; **antes da abertura podem não dizer nada**, e o iA não decide só por elas.
+
+**P4 · O ensaio com os dados reais.** O `ensaio`, o `ensaio-caos` e o modo *replay* usam hoje o mock e as fixtures genéricas. O iA gera, a partir do retrato, um **cenário do mock com as UCs e as turmas do próprio utilizador** (e as falhas do `ensaio-caos`: 5xx, sessão expirada, esgotar a 1.ª opção) e corre o ensaio completo, com a linha do tempo do que aconteceria. Continua a usar **só o mock** (regra 1).
+
+**P5 · A prontidão do dia D.** Uma só vista, ligada ao go/no-go (C1.5, G-5), que junta: `preflight`, `verificar` (agora com as cadeias de recurso, P3), `deriva`, a guarda do computador, os alertas testados, a sessão válida, a deriva do relógio, e **se a proposta confirmada ainda bate com o retrato mais recente**. Cada item é semáforo e diz **o que fazer** se não estiver verde. É o ecrã do go/no-go, não um número inventado.
+
+**P6 · O vigia de vagas e a troca assistida.** A própria página diz (fixture real, texto da lista de espera): *«A intenção de inscrição não resultará numa inscrição automática em turma assim que existirem vagas disponíveis nem confere prioridade na inscrição. Deverá estar atento ao número de vagas disponíveis em turmas para que possa proceder à inscrição.»* Ou seja, a plataforma **não** inscreve sozinha quem está em lista de espera. O iA vigia as vagas das turmas que o utilizador quer (o `vigia` de hoje, C3.3, que só avisa, D3), com o ritmo mínimo da regra 5, e **propõe a troca** quando abre uma vaga que melhora o plano. A troca só se faz com o «sim», e só depois de haver evidência do que o site faz ao substituir (C3.4, G-4).
+
+**P7 · A deteção de mudanças do site (R5).** O iA compara a estrutura das páginas com a que conhece (a `deriva` de hoje, C2.3, faz a classificação e as tabelas). Se o site mudou, o iA **recusa** propor ou agendar e **avisa**; não tenta adivinhar.
+
+**P8 · Cenários.** Vários cenários lado a lado (por exemplo «sem sextas» e «manhãs livres»), apoiados nos perfis que já existem (C3.6, `configs/<perfil>.json`), com a comparação dos trade-offs. O utilizador escolhe um.
+
+**P9 · A calibração local.** O iA usa as **medições do próprio computador** (as latências do C1.8, a deriva do relógio, os ensaios) para **sugerir** valores (`warmupMinutos`, `keepAliveSegundos`, `timeoutEsperaMinutos`). É estatística sobre os dados locais: **sugere, nunca altera sozinho**, e nada sai da máquina.
+
+**P10 · O relatório e a exportação.** Depois da abertura, o pós-mortem e o relatório que já existem, mais um **resumo do plano** que se pode partilhar **anonimizado** (sem nome, número, nem docentes), e o `.ics` (C3.5).
+
+### Nível 3 — Produto
+
+O que faz do iA um produto e não um conjunto de ecrãs; a maior parte vive nas fases já planeadas:
+
+- **Primeira utilização** em poucos minutos: o instalador (S8), a CLI guiada (D85) e o iA a levar o utilizador da instalação à proposta confirmada, sem ficheiros à mão.
+- **Atualizações:** a CLI sabe qual é a última release (C6.3) e **avisa**; só atualiza com o «sim».
+- **Ajuda no próprio ecrã** e mensagens que dizem o que fazer a seguir (já parte do polimento, D194).
+- **Vários sistemas** (Fase 5): macOS, Windows e Linux com as mesmas garantias.
+- **Fora do plano:** outras universidades. O iA lê o InforEstudante da UC; se um dia houver outra plataforma, o leitor tem de ser separado do resto (o desenho abaixo já o permite), mas **não está planeado**.
+
+## 4. Arquitetura (princípio 7 mantido)
+
+```
+Leitor (Playwright, só leitura, uma aba, com pausa)
+   └─► Retrato (JSON puro, versionado)                    ← núcleo, sem terminal
+          ├─► Planeador / Estratégia (funções puras)       ← núcleo
+          │      └─► Proposta + razões + planos de recurso
+          ├─► Comparação com o retrato anterior (diff)     ← núcleo
+          │      └─► Alertas (ntfy, email)
+          └─► Ensaio (gera o cenário do mock)              ← núcleo
+CLI (React Ink): mostra, pergunta, pede o «sim» e escreve a config   ← camada fina
+```
+
+- O **leitor** é a única peça que fala com a plataforma; o resto recebe dados e devolve dados, e por isso testa-se com as fixtures reais anonimizadas (regra 3) e com o mock, sem rede (`test/sem-rede-nos-testes.test.js`).
+- O iA **recusa correr com o agendador ativo** (o `lock`, regra 5) e usa a mesma sessão (`auth.json`).
+- Nomes de ficheiros e pastas (por exemplo `src/ia/`) são proposta; decidem-se na primeira fatia.
+
+## 5. Segurança e dados pessoais
+
+- Um retrato tem **dados pessoais** (horário, turmas, docentes, datas). Fica na máquina e **não pode entrar num zip nem no repositório**. Hoje o `chicla.policy.json` protege `capturas/`, `debug/`, `outputs/`, `configs/`, `config.proposto.json` e outros; uma pasta nova (por exemplo `retratos/`) **tem de ser acrescentada à policy e ao `.gitignore`**, e isso é **mudança de uma regra do projeto, só com o `ok` do dono** (D210). Enquanto não houver `ok`, nada se escreve numa pasta que a policy não cubra.
+- Um teste tem de falhar se um retrato real entrar na árvore a entregar (como o `test/gitignore-zips.test.js` faz para zips).
+- O que se **partilha** (P10) sai sempre anonimizado e falha fechado (D11).
+
+## 6. Como medimos o sucesso do iA
+
+- Do `npm run cli` à proposta confirmada, **sem editar nenhum ficheiro à mão** (a medir com o dono, num Mac e numa conta limpos).
+- **0 propostas com sobreposição**, incluindo em qualquer cadeia de recurso (P3).
+- **0 gravações feitas pelo iA** (o teste procura qualquer clique em «Gravar» no caminho do iA).
+- **Leituras dentro dos limites** da D206, medidas pelo registo.
+- Mudanças da plataforma **notadas antes do dia D** (o tempo de deteção mede-se; não prometo um número).
+
+## 7. Ordem de construção (proposta, D208)
+
+1. **Nível 1** (I1 a I6), com a I2 a já nascer como retrato (P1, a base).
+2. **P3** logo a seguir ao retrato, **antes** do planeador completo: é o ganho mais direto para o dia D, e cada fatia é pequena.
+3. **P2**, **P5**, **P4**, **P7**, **P6**, **P8**, **P9**, **P10**, por esta ordem, **uma por ronda ou menos** (as grandes partem-se, como a T3 e a T5).
+4. As auditorias (C5.1, C5.2) vêm **depois** do nível 2, para o cobrirem; o CI, a release e o site (C6.1 a C6.3) como já está no plano.
+
+Cada fatia segue as regras de sempre: testes primeiro e vistos a falhar, uma tarefa por ronda, o que não se correu diz-se, e as gates são do dono.
+
+## 8. O que ficou por ver
+
+- Nada foi corrido: é desenho. O espaço de procura do planeador (P2), a existência de uma lista do 2.º semestre com datas por UC (D207) e o que o site faz ao trocar de turma (G-4) estão por ver.
+- As fixtures têm os docentes anonimizados: a preferência por docentes só se prova com dados reais da conta, que não entram no repositório.
+- Não se sabe se as vagas aparecem úteis **antes** da abertura.
