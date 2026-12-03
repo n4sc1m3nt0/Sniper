@@ -11,6 +11,17 @@ export function corDe16Bits(hex) {
     return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) * 257);
 }
 
+const GAMA_DO_TERMINAL = 1.8; // o `background color` do Terminal.app lê-se no perfil Generic RGB (gama 1,8); o ecrã mostra-se em sRGB
+const decodificarSrgb = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+/**
+ * D186 (R185): o valor de 16 bits que o AppleScript tem de receber para a margem se VER com a cor sRGB `hex` (a mesma que os escapes de 24 bits pintam).
+ * O dono mediu, em sRGB, 26 26 29 na margem com o `#141416` «cru» (e 20 20 22 nas células): é o que a gama 1,8 dá; ver `cli/test/fundo-terminal.test.js`.
+ */
+export function corParaOTerminal(hex) {
+    return [1, 3, 5].map(i => Math.round(65535 * decodificarSrgb(parseInt(hex.slice(i, i + 2), 16) / 255) ** (1 / GAMA_DO_TERMINAL)));
+}
+
 /** O tty entra num script: só se aceita /dev/ttysNNN (nada de aspas, espaços ou ponto e vírgula). */
 export function ttyValido(tty) {
     return typeof tty === 'string' && /^\/dev\/ttys\d+$/.test(tty);
@@ -54,7 +65,7 @@ export function ligarFundoDoTerminal({ env = process.env, plataforma = process.p
         const leitura = executar('osascript', argumentosDe(scriptDeLeitura(nome)));
         const original = leitura.status === 0 ? lerCor(leitura.stdout) : null;
         if (!original) return null; // sem a cor original não há como repor: não se muda nada
-        const escrita = executar('osascript', argumentosDe(scriptDeEscrita(nome, corDe16Bits(fundo))));
+        const escrita = executar('osascript', argumentosDe(scriptDeEscrita(nome, corParaOTerminal(fundo))));
         if (escrita.status !== 0) return null;
         let reposto = false;
         return {

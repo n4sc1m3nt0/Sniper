@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 
 // R149 (D170): no Terminal.app a margem da janela leva a cor de fundo do separador; o --tatico põe-na igual ao fundo do ecrã
 // e repõe a original à saída. Nada disto corre fora do Terminal.app nem sem ter lido a cor original.
-const { corDe16Bits, ttyValido, ligarFundoDoTerminal } = await import('../src/fundo-terminal.js');
+const { corDe16Bits, corParaOTerminal, ttyValido, ligarFundoDoTerminal } = await import('../src/fundo-terminal.js');
 const { TATICO } = await import('../src/tema-tatico.js');
 const { executar } = await import('../src/entrada.js');
 
@@ -50,7 +50,8 @@ test('D170: no Terminal.app lê a cor do separador do nosso tty, põe a do tema 
     const leitura = f.chamadas.find(c => c.comando === 'osascript' && /get background color|return background color/.test(c.args.join(' ')));
     assert.ok(leitura.args.join(' ').includes('/dev/ttys003'), 'a leitura aponta ao nosso tty, não ao separador da frente');
     assert.equal(f.escritas().length, 1);
-    assert.ok(f.escritas()[0].args.join(' ').includes('5140, 5140, 5654'));
+    assert.ok(f.escritas()[0].args.join(' ').includes(corParaOTerminal('#141416').join(', ')), 'R185 (D186): o que se escreve é a cor já corrigida para o perfil do Terminal');
+    assert.ok(!f.escritas()[0].args.join(' ').includes('5140, 5140, 5654'), 'e já não é o #141416 «cru»');
     assert.ok(f.escritas()[0].args.join(' ').includes('/dev/ttys003'));
     fundo.repor();
     assert.equal(f.escritas().length, 2);
@@ -83,7 +84,7 @@ test('D170: um erro ao chamar o processo (osascript em falta, tempo esgotado) nu
 test('o fundo usado é o do tema tático', () => {
     const f = falso();
     ligarFundoDoTerminal({ env: ambiente, plataforma: 'darwin', executar: f });
-    assert.ok(f.escritas()[0].args.join(' ').includes(corDe16Bits(TATICO.fundo).join(', ')));
+    assert.ok(f.escritas()[0].args.join(' ').includes(corParaOTerminal(TATICO.fundo).join(', ')));
 });
 
 test('D170 na entrada: só o tático mexe no fundo (agora o ecrã por omissão), antes de desenhar, e repõe-no à saída mesmo com erro', async () => {
@@ -107,4 +108,39 @@ test('D170 na entrada: só o tático mexe no fundo (agora o ecrã por omissão),
     assert.equal(erro.codigo, 1);
     assert.deepEqual(erro.eventos, ['ligar', 'desenhar', 'repor']);
     assert.deepEqual((await correr([], bem)).eventos, ['ligar', 'desenhar', 'repor'], 'sem opções é o tático (T7)');
+});
+
+// ---- D186 (R185): a margem vista tinha 26 26 29 em vez de 20 20 22 ----
+// O dono mediu, em sRGB (Digital Color Meter, 2026-12-03): as células pintadas por escapes de 24 bits davam 20 20 22 (certas) e a margem do separador, posta por
+// AppleScript com o #141416, dava 26 26 29. O `background color` do Terminal.app lê-se no perfil Generic RGB (gama 1,8) e o ecrã mostra-se em sRGB.
+const GAMA_DO_TERMINAL = 1.8;
+const codificarSrgb = l => (l <= 0.0031308 ? 12.92 * l : 1.055 * l ** (1 / 2.4) - 0.055);
+/** O que o dono vê (sRGB, 8 bits) quando o AppleScript recebe estes valores de 16 bits. */
+const comoSeVe = c16 => c16.map(v => Math.round(255 * codificarSrgb((v / 65535) ** GAMA_DO_TERMINAL)));
+
+test('D186: o modelo (Generic RGB, gama 1,8) reproduz o que o dono mediu: o #141416 «cru» vê-se 26 26 29', () => {
+    assert.deepEqual(comoSeVe(corDe16Bits('#141416')), [26, 26, 29]);
+});
+
+test('D186: a cor corrigida vê-se exatamente como o fundo do ecrã (20 20 22)', () => {
+    assert.deepEqual(comoSeVe(corParaOTerminal('#141416')), [20, 20, 22]);
+    assert.deepEqual(comoSeVe(corParaOTerminal(TATICO.fundo)), [20, 20, 22]);
+});
+
+test('D186: a correção vale para qualquer cor (±1 por canal), e o preto e o branco ficam onde estão', () => {
+    for (const hex of ['#141416', '#3C3C44', '#9A9AA2', '#E6E6E8', '#F0386B', '#0A0A0A', '#808080']) {
+        const alvo = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+        comoSeVe(corParaOTerminal(hex)).forEach((v, i) => assert.ok(Math.abs(v - alvo[i]) <= 1, `${hex}: canal ${i} deu ${v}, queria ${alvo[i]}`));
+    }
+    assert.deepEqual(corParaOTerminal('#000000'), [0, 0, 0]);
+    assert.deepEqual(corParaOTerminal('#FFFFFF'), [65535, 65535, 65535]);
+});
+
+test('D186: repor escreve a cor original tal como foi lida, sem a corrigir (já está no perfil do Terminal)', () => {
+    const f = falso();
+    const fundo = ligarFundoDoTerminal({ env: ambiente, plataforma: 'darwin', executar: f });
+    fundo.repor();
+    const original = f.escritas()[1].args.join(' ');
+    assert.ok(original.includes('/dev/ttys003'));
+    assert.ok(!original.includes(corParaOTerminal(TATICO.fundo).join(', ')));
 });

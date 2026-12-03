@@ -157,20 +157,21 @@ Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadr
 
 O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para navegar pelas turmas nem pelas configurações livremente; a moldura não tem a cor do fundo; a UI parece por terminar, falta cor no nome e nos acentos. Esta secção fixa o que se quer; o código vem nas rondas R177 e R178.
 
-### Mapa de ecrãs e teclas (como está no código na R175)
+### Mapa de ecrãs e teclas (como está no código na R182; o quadro de dados é `cli/src/mapa-ecras.js` e `cli/test/mapa-ecras.test.js` compara os dois)
 
 | Ecrã | Como se abre | Como se sai | Quando não abre |
 | --- | --- | --- | --- |
 | Estado | é o ecrã de base | `q` ou Esc fecham a app | — |
-| Ajuda | `?` no estado | `?` ou Esc | — |
-| Detalhes | `d` no estado | `d` ou Esc | — |
-| Paleta | `:` no estado | Esc (o `q` escreve na pesquisa) | — |
-| Turmas | `t` no estado | Esc volta; `q` fecha a app | sem proposta legível, ou perto da hora H (D160) |
-| Ensaio | `e` no estado | Esc volta (e pára o processo); `q` escreve no campo | sem lançador, ou perto da hora H |
-| Automação | `a` no estado | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
-| Configurações | `c` no estado, na ajuda ou nos detalhes (R181) | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
-| Credenciais | `c` no arranque | Esc cancela | só no primeiro arranque |
-| Boas-vindas e arranque | no primeiro arranque | Enter continua, `s` salta (só nas boas-vindas), `q` fecha | — |
+| Ajuda | `?` no estado e nos detalhes | `?` ou Esc | — |
+| Detalhes | `d` no estado e na ajuda | `d` ou Esc | — |
+| Paleta | `:` no estado, na ajuda e nos detalhes | Esc (o `q` escreve na pesquisa) | — |
+| Turmas | `t` no estado, na ajuda e nos detalhes | Esc volta sem gravar; `q` fecha a app | sem proposta legível, ou perto da hora H (D160) |
+| Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo | sem lançador, ou perto da hora H |
+| Automação | `a` no estado, na ajuda e nos detalhes | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
+| Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
+| Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
+| Boas-vindas | no primeiro arranque | Enter continua, `s` salta, `q` fecha | — |
+| Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, `q` fecha | — |
 
 ### O que falha hoje (lido no código, `acaoDaTecla` em `ecra-tatico.js`)
 
@@ -189,7 +190,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
 6. **Turmas:** ← → entre grupos (incluindo voltar a um já respondido), ↑↓ entre turmas, e sair a meio sem gravar. Feito na R180 (`reduzirTurmas`): a → só passa por grupos já respondidos, por isso a lista de escolhas nunca tem buracos.
 7. **Configurações:** um ecrã próprio, aberto pela `c` do estado (feito na R181). Credenciais e automação abrem-se com Enter; o modo e a hora H só se mostram (D187 proposta).
-8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele.
+8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele. Feito na R182: `cli/src/mapa-ecras.js` guarda o quadro; o teste confere-o com o `acaoDaTecla` (cada tecla abre o que diz, a partir dos ecrãs que diz, e de mais nenhum; o Esc faz o que diz) e com esta tabela (mesmos ecrãs, pela mesma ordem, com as mesmas teclas). Para um ecrã novo: acrescenta a linha aqui e a entrada no ficheiro.
 
 **Decidido (R177, `avança`):** o que há em Configurações: credenciais, modo (simulação ou gravação real), hora H e automação, cada um aberto no mesmo ecrã que já existe e só a partir daí. Nada que grave sem confirmação.
 
@@ -197,12 +198,13 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 
 - O nome «SNIPER» no cabeçalho e os acentos (a marca da linha selecionada, o selo, os títulos) usam uma **cor de marca** vermelha.
 - É um vermelho **diferente do vermelho de erro**, para um erro não parecer só mais um acento. O de erro continua a ser o único que quer dizer «falhou» (D150).
-- Contraste mínimo de 4,5:1 com o fundo `#141416`, medido em teste, como na D163. O valor exacto fixa-se na R178, com esse teste.
+- Contraste mínimo de 4,5:1 com o fundo `#141416`, medido em teste, como na D163. **Fixada na R184: `#F0386B`** (`TATICO.marca`; 4,8:1 com o fundo, ΔE 21 do vermelho de erro `#FF5F5F`, ambos medidos em `cli/test/cor-de-marca.test.js`). Hoje marca o nome «SNIPER», a linha `━` do cabeçalho e a marca da linha selecionada (`▌` no estado, `❯` nas Configurações); faltam a `▌` da paleta, a turma selecionada e os títulos.
 - Escolhida a opção A (marca distinta do erro) por defeito; o dono pode mudar para B (o mesmo vermelho) até à R178.
 
 ### D186: moldura
 
 - O critério é medido: **a margem do terminal tem de ter exactamente o `#141416`** do fundo do Sniper.
+- **Causa (R185):** o dono mediu em sRGB (Digital Color Meter, 2026-12-03) `26 26 29` na margem e `20 20 22` nas células. O `background color` do Terminal.app lê-se no perfil Generic RGB (gama 1,8) e o ecrã mostra-se em sRGB: com a gama 1,8 o `#141416` «cru» vê-se exatamente `26 26 29`. **Correção:** o AppleScript recebe agora `corParaOTerminal` (`#141416` → `4161, 4161, 4490`), que se vê `20 20 22`; a cor original repõe-se tal como foi lida. Por confirmar no Mac: o dono volta a medir a margem (deve dar `20 20 22`).
 - A causa por descobrir na R178 (o código já pinta o fundo ao abrir e repõe-no ao sair, mas a cor vista não bate). O dono dá o valor real da moldura, por captura de ecrã ou pelo Digital Color Meter do macOS em sRGB.
 - Nada do que fica combinado aqui depende de um perfil do Terminal.app feito à mão (D168): a CLI tem de ficar certa sozinha.
 
