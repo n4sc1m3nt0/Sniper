@@ -76,6 +76,49 @@ Ler, propor, agendar, vigiar. Ver `docs/PLANO-iA-E-LANCAMENTO.md`.
 
 **P10 · O relatório e a exportação.** Depois da abertura, o pós-mortem e o relatório que já existem, mais um **resumo do plano** que se pode partilhar **anonimizado** (sem nome, número, nem docentes), e o `.ics` (C3.5).
 
+### Nível 2b — Dominar (fatias P11 a P37; R196, por aceitar, D217 a D219)
+
+Pedido do dono na R196: o iA tem de ser «imparável» e o Sniper «o indisputável melhor gestor de horários». Tudo abaixo respeita os limites do dono: **uma conta, uma sessão, uma aba, local, sem modelo de linguagem**, e o Sniper inscreve **a própria pessoa**. A medida de sucesso é honesta: **ninguém garante uma vaga, porque quem decide é o servidor da plataforma**; o que o Sniper garante é estar sempre pronto no instante H, escolher a melhor ordem possível, nunca gravar por engano e explicar tudo. As estimativas dizem que o são.
+
+**Bloco A · Velocidade e resistência no dia D** (o que mexe no caminho do bot; cada item só entra com medição no mock e, onde toca no site real, com fixture real, regra 3)
+- **P11 · Disparo calibrado.** O instante de partida compensa a latência medida do próprio computador (C1.8, P9) e o relógio usa a **mediana de várias amostras** do cabeçalho `Date` (hoje há uma sincronização, `src/relogio.js`; a deriva já é medida). Mede-se o tempo da abertura ao primeiro POST e o objetivo é reduzi-lo, ronda a ronda.
+- **P12 · Página pronta.** A sessão já está na página da UC certa, com o formulário carregado, a ligação quente (keep-alive) e a seleção feita; ao chegar o H falta só o último passo. Estende o aquecimento de hoje (`src/warmup.js`).
+- **P13 · Caminho rápido.** Gravar pelo pedido direto da sessão em vez de clicar, e um browser sem imagens, letras nem media (menos tempo a carregar). **Só se a medição no mock e a evidência real o provarem**; falha fechado para o caminho clicado; se não houver confirmação, o estado é «incerto» e reconcilia-se (regra 4); nunca se repete o «Gravar» em ciclo. Pede a evidência de G-4 (D218).
+- **P14 · Ordem por escassez.** Dentro da única aba, as UCs e as opções tentam-se pela ordem em que o risco de esgotar é maior (vagas, capacidade, histórico local, P18), e não pela ordem da lista.
+- **P15 · Recuperação instantânea.** Sessão expirada, 5xx ou rede a falhar: voltar a entrar e retomar **sem perder o lugar** na fila das UCs e sem abrir uma segunda aba (regra 5), com a reconciliação já existente.
+- **P16 · Vigia do próprio bot.** Se o processo morrer ou bloquear, é reiniciado e o dono é avisado (liga-se ao heartbeat, `docs/HEARTBEAT.md`); o `lock` impede duas execuções.
+- **P17 · Rede.** Teste de qualidade antes do dia (latência, perda, variação) e **plano B de ligação**: o utilizador deixa um hotspot configurado e o iA diz quando mudar (a mudança de rede é do utilizador; o iA não mexe no computador além do que já faz).
+
+**Bloco B · Decisão com números** (estatística local; nada sai da máquina)
+- **P18 · Probabilidades.** Estimativa de esgotar por turma (vagas, capacidade, histórico dos retratos locais) e **probabilidade de cada plano** por simulação local (Monte Carlo), com a concorrência assumida **ajustável** e o intervalo à vista. É **estimativa**, não promessa; sem dados suficientes, o iA diz «não sei».
+- **P19 · Ordem de tentativa ótima.** A ordem das opções e dos planos que maximiza a hipótese de ficar com o melhor plano que ainda é possível, usando a P18 e as cadeias de recurso da P3.
+- **P20 · Ensaio com concorrência.** O mock esgota turmas ao acaso segundo a P18 e o ensaio corre N vezes (estende a P4 e o `ensaio-caos`): taxa de sucesso, tempo e as combinações que falham. Continua a ser **só o mock**.
+- **P21 · Pontuação explicada e ajustável.** Nenhuma nota opaca: cada ponto vem de uma regra que se mostra; o utilizador ajusta os pesos e guarda perfis de preferências (C3.6).
+- **P22 · A vida fora da faculdade.** Compromissos (`.ics` do utilizador, P2), **deslocações entre edifícios** com uma tabela de minutos que o utilizador define, e a hora a que tem de sair de casa.
+- **P23 · Carga e equilíbrio.** Horas por dia e por semana, dias pesados, regularidade (começar sempre à mesma hora), tempo total na faculdade, buracos longos: métricas simples, comparáveis entre planos.
+
+**Bloco C · O semestre inteiro** (depois de inscrito, o Sniper continua a gerir)
+- **P24 · Vigia do semestre.** Compara o feed do horário com o guardado e avisa de aulas **mudadas, canceladas, novas ou com outra sala**.
+- **P25 · Subida de plano.** Tens o plano B: o iA vigia as turmas do plano A e das melhorias, e propõe a troca (P6) quando a pontuação melhora; guarda o histórico de trocas.
+- **P26 · Lembretes.** Antes de cada aula (com sala e edifício), resumo do dia, e contagens para os prazos de inscrição e de alterações; por ntfy, email ou notificação do sistema.
+- **P27 · Avaliações.** Datas de testes e exames, que o utilizador introduz ou a plataforma mostre (**por ver**: não sei se o site as dá), no `.ics` e com aviso de semanas sobrecarregadas.
+- **P28 · Histórico de semestres.** Guarda e compara retratos entre semestres (o que costuma esgotar e quando abre); alimenta a P18 e a P9. Dados pessoais: D210.
+
+**Bloco D · Ver e mexer no horário**
+- **P29 · A vista do horário.** Grelha semanal no terminal, com cor por UC, sobreposições, buracos e edifícios; **comparação lado a lado** dos planos A, B e C; exportação `.ics` (C3.5) e uma página HTML estática local (sem servidor).
+- **P30 · «E se» interativo e desfazer.** Trocar uma turma e ver logo o impacto (conflitos, pontuação, probabilidade); histórico de versões da configuração com **desfazer** (D205).
+- **P31 · Procurar e filtrar.** Turmas por dia, hora, edifício, vagas e (só localmente) docente.
+- **P32 · O cockpit do dia D.** O ecrã ao vivo do C3.8: contagem, estado por UC, latências, probabilidades vivas, e **pausa/abortar** que deixa o estado coerente.
+
+**Bloco E · Confiança e produto**
+- **P33 · Credenciais no chaveiro do sistema** (opcional; o `.env` continua a funcionar): menos segredos em ficheiros de texto (D219).
+- **P34 · Modo offline.** Planear com o último retrato sem rede, a dizer a idade do retrato.
+- **P35 · Diagnóstico e pós-mortem com conselhos.** Explica uma falha em português simples, diz o que fazer, e propõe ajustes para o semestre seguinte (junta o `diagnostico`, o `posmortem` e a P9).
+- **P36 · Registo de decisões.** Porquê cada escolha do iA, versionado, e exportável anonimizado (P10).
+- **P37 · Acessibilidade.** Contraste, a cor nunca é o único sinal, tudo por teclado (o `--no-motion` já existe).
+
+**O que continua fora, mesmo com «tudo»** (limites do dono e regras): várias contas; inscrever outras pessoas; servidor, partilha ou «mercado de trocas» com outros alunos; modelo de linguagem; derrotar captchas ou outras proteções (se aparecer um, o bot pára e avisa); ler dados de terceiros. **O que não se pode prometer:** ficar com a vaga (decide o servidor), nem que as probabilidades da P18 se confirmem.
+
 ### Nível 3 — Produto
 
 O que faz do iA um produto e não um conjunto de ecrãs; a maior parte vive nas fases já planeadas:
@@ -122,6 +165,7 @@ CLI (React Ink): mostra, pergunta, pede o «sim» e escreve a config   ← camad
 1. **Nível 1** (I1 a I6), com a I2 a já nascer como retrato (P1, a base).
 2. **P3** logo a seguir ao retrato, **antes** do planeador completo: é o ganho mais direto para o dia D, e cada fatia é pequena.
 3. **P2**, **P5**, **P4**, **P7**, **P6**, **P8**, **P9**, **P10**, por esta ordem, **uma por ronda ou menos** (as grandes partem-se, como a T3 e a T5).
+3b. **Nível 2b (D217):** primeiro o que mexe no dia D, **P11, P12, P15, P16** (medidas no mock), depois **P18 a P20** (probabilidades e ensaio com concorrência), a seguir os blocos C e D; **P13** só depois de medir e de G-4 (D218); **P33** à parte (D219).
 4. As auditorias (C5.1, C5.2) vêm **depois** do nível 2, para o cobrirem; o CI, a release e o site (C6.1 a C6.3) como já está no plano.
 
 Cada fatia segue as regras de sempre: testes primeiro e vistos a falhar, uma tarefa por ronda, o que não se correu diz-se, e as gates são do dono.

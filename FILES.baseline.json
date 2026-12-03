@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-03T23:03:35.697Z",
- "seal": "d295a08ac562af65756550c7c3e68d0de565769a2ffd52cfc0aef8e2de19cd40",
+ "created": "2026-12-03T23:11:20.680Z",
+ "seal": "b99d3fdcc1ca148572bbf004428e5abbed6e2c4f0d7079f394691ffec060fccf",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25530,
-   "sha256": "71a886b5c7a51cdfa1b2400b7190518481976508e8c4112546b5a0f2c48d26c0"
+   "size": 25954,
+   "sha256": "2c38d8e43d2a5cc8b7facc7ea5e739da4fdc988590931760b77ff2459b6fb6e2"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 19315,
-   "sha256": "f6bf041acdc4ff23a2d32b46015fa5e5d9fdb2635d121ccaf3b182e1eb88118a"
+   "size": 19379,
+   "sha256": "a528f3501618287fd9ade050a0fe842e242b8a7a61c64babc11c1996738859ff"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 113321,
-   "sha256": "f1eece07581f9898c11cb1156e8279c73dba49f702ca892759b150a83c8e57f2"
+   "size": 115634,
+   "sha256": "c34b97850c16395c11365b67d4d3b6a420ff5dc27e011e39f21740cd6458b411"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-195.md",
-   "size": 180634,
-   "sha256": "084ad5e1e1800e6283ca930bfd31558b62235da5375681cff0e4c62c95812022"
+   "path": "SNIPER_PROJECT_STATUS-196.md",
+   "size": 182363,
+   "sha256": "37b83b478ef58c4ae1dfa46848c149f8dd2366994bea6b12bb373a18cca814d1"
   },
   {
    "path": "chicla.policy.json",
@@ -480,8 +480,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 14256,
-   "sha256": "8a0f070e4ce4d0d0851ad3c22252e5def261db386dcbb8ad63729c9b923dfffa"
+   "size": 21434,
+   "sha256": "7508385f6c690745c26ab1d95f17f6cd7b606363b82129ead0cfb68e0dcab140"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1007,6 +1007,11 @@
    "path": "docs/archive/status/status-archive-done-185-185.md",
    "size": 424,
    "sha256": "745256b7df60c49f8a7d2f53fa579ae9e4d2fe97e2617d564eead7aaafd262e5"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-186-186.md",
+   "size": 406,
+   "sha256": "2a0efaa9fd891147c58f8ae030f0d5dad457a66266a4c21c2bd8f2b1671dfdde"
   },
   {
    "path": "docs/archive/status/status-archive-done-19-21.md",
@@ -1961,7 +1966,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "61f1897faf278807198fb78f085adf9629dcd68ffaf4727229330c3ffd757e34"
+   "sha256": "0934545a4ae0eee6a13e74823b882b4b74111b02d794d092838625418d88f338"
   }
  ]
 }
