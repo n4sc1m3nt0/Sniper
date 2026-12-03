@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=176 file=SNIPER_PROJECT_STATUS-176.md app_sha256_12=aeb3306b15f5 changelog_sha256_12=15e5f06bfc44 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=177 file=SNIPER_PROJECT_STATUS-177.md app_sha256_12=ac910047a6b4 changelog_sha256_12=1ff5e4cd6665 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`
+
+## Round 177 — N1: o `Ctrl+C` sai de todos os ecrãs, fixado por teste (v2.0.177)
+
+- **Pedido do dono:** `instala npm chicla e avança`; o `avança` aceitou a sugestão da D184 que faltava (Configurações = credenciais, modo, hora H e automação).
+- **Achado:** o Ink já sai com `Ctrl+C` de todos os ecrãs (`exitOnCtrlC: true` em `entrada.js`); não havia nada a corrigir, só a fixar.
+- **Testes:** `cli/test/navegacao-ctrl-c.test.js` (9, com o `executar` e o Ink a sério e leitores falsos): `Ctrl+C` no estado, ajuda, detalhes, paleta, turmas, ensaio, automação e credenciais (os quatro últimos com texto escrito no campo), e com o ensaio a correr (o processo pára uma só vez); em todos o terminal fica reposto, o rato desligado e nada grava nem instala. Dois estragos de propósito, os dois apanhados (`exitOnCtrlC: false`: 9 vermelhos; desmontar a correr sem parar o ensaio: 1 vermelho).
+- **Plano:** a navegação divide-se em fatias N1 a N6 (ROADMAP, D184); esta é a N1. Nenhum código de `src/` mudou.
+- **Não feito:** N2 a N6; nada visto num Terminal.app; `npm run check` completo; os testes do núcleo (513) não foram corridos de novo (nada do núcleo mudou).
 
 ## Round 176 — Decisões de navegação e cor, só docs (v2.0.176)
 

@@ -182,7 +182,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 ### D184: regras de navegação
 
 1. **Esc volta sempre um nível** e nenhum ecrã o ignora. No estado, Esc fecha a app.
-2. **`Ctrl+C` sai sempre, de qualquer ecrã**, também com um campo de texto aberto. A R177 começa por verificar o que o Ink faz hoje com o `Ctrl+C` e põe um teste a fixá-lo.
+2. **`Ctrl+C` sai sempre, de qualquer ecrã**, também com um campo de texto aberto. Verificado na R177: o Ink já sai com `Ctrl+C` de todos os ecrãs (`exitOnCtrlC`), com o ensaio a correr incluído (o processo pára uma só vez); fixado em `cli/test/navegacao-ctrl-c.test.js`.
 3. **O rodapé diz sempre como voltar e como sair**, e quando uma tecla não abre diz porquê (sem proposta, janela da hora H, sem agente).
 4. **Qualquer ecrã se abre e se fecha a qualquer momento, sem efeitos.** Nada grava, corre ou instala sem confirmação escrita; fechar nunca confirma nada.
 5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
@@ -190,7 +190,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 7. **Configurações:** um ecrã próprio, aberto por tecla do estado. O conteúdo está **por decidir** (ver abaixo).
 8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele.
 
-**Por decidir (o dono):** o que há em Configurações. Proposta: credenciais, modo (simulação ou gravação real), hora H e automação, cada um aberto no mesmo ecrã que já existe e só a partir daí. Nada que grave sem confirmação.
+**Decidido (R177, `avança`):** o que há em Configurações: credenciais, modo (simulação ou gravação real), hora H e automação, cada um aberto no mesmo ecrã que já existe e só a partir daí. Nada que grave sem confirmação.
 
 ### D185: cor da marca
 
