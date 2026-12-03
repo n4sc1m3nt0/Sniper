@@ -8,30 +8,37 @@ import { dirname, join } from 'node:path';
 import { parseEnv } from 'node:util';
 
 export class ErroDeEscrita extends Error {
-    /** @param {string} codigo */
-    constructor(codigo) { super(`Erro ao escrever o .env: ${codigo}`); this.codigo = codigo; }
+    /**
+     * `campo` e `motivo` só existem em `valor-invalido` e nunca levam o valor: são palavras de uma lista fechada (U1, F2).
+     * @param {string} codigo
+     * @param {{ campo?: 'utilizador' | 'palavra-passe', motivo?: 'vazio' | 'mudanca-de-linha' | 'carater-nulo' | 'sem-forma-segura' }} [detalhe]
+     */
+    constructor(codigo, detalhe = {}) { super(`Erro ao escrever o .env: ${codigo}`); this.codigo = codigo; this.campo = detalhe.campo; this.motivo = detalhe.motivo; }
 }
 
 const preenchida = valor => typeof valor === 'string' && valor.trim().length > 0;
 
-function validar(valor) {
-    if (!preenchida(valor) || /[\r\n\u0000]/.test(valor)) throw new ErroDeEscrita('valor-invalido');
+/** @param {string} valor @param {'utilizador' | 'palavra-passe'} campo */
+function validar(valor, campo) {
+    if (!preenchida(valor)) throw new ErroDeEscrita('valor-invalido', { campo, motivo: 'vazio' });
+    if (/[\r\n]/.test(valor)) throw new ErroDeEscrita('valor-invalido', { campo, motivo: 'mudanca-de-linha' });
+    if (valor.includes('\u0000')) throw new ErroDeEscrita('valor-invalido', { campo, motivo: 'carater-nulo' });
 }
 
 /** A forma de escrever o valor que o `dotenv` do bot e o `parseEnv` do Node leem de volta igual. */
-function formatar(valor) {
+function formatar(valor, campo) {
     if (/^[\w.@+\-/:,]+$/.test(valor)) return valor;
     if (!valor.includes("'")) return `'${valor}'`;
     if (!valor.includes('"') && !/\\[nr]/.test(valor)) return `"${valor}"`; // o dotenv expande \n entre aspas duplas
     if (!valor.includes('`')) return `\`${valor}\``;
-    throw new ErroDeEscrita('valor-invalido');
+    throw new ErroDeEscrita('valor-invalido', { campo, motivo: 'sem-forma-segura' });
 }
 
 /** @param {string} texto @param {{ utilizador: string, palavraPasse: string }} valores */
 export function aplicarCredenciais(texto, { utilizador, palavraPasse }) {
-    validar(utilizador); validar(palavraPasse);
+    validar(utilizador, 'utilizador'); validar(palavraPasse, 'palavra-passe');
     const fim = texto.includes('\r\n') ? '\r\n' : '\n';
-    const novas = { INFORESTUDANTE_USER: formatar(utilizador), INFORESTUDANTE_PASS: formatar(palavraPasse) };
+    const novas = { INFORESTUDANTE_USER: formatar(utilizador, 'utilizador'), INFORESTUDANTE_PASS: formatar(palavraPasse, 'palavra-passe') };
     const vistas = new Set();
     const partes = texto.split(/(\r?\n)/); // linhas e separadores alternados: o resto do ficheiro não se toca
     for (let i = 0; i < partes.length; i += 2) {

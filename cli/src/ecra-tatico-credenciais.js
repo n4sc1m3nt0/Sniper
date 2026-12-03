@@ -9,6 +9,23 @@ import { Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-tati
 import { Rodape, branco, secao, linha } from './ecra-tatico-arranque.js';
 
 const CODIGO_SEGURO = /^[a-z-]{3,30}$/;
+const CAMPOS = { utilizador: 'O utilizador', 'palavra-passe': 'A palavra-passe' };
+const MOTIVOS = {
+    vazio: campo => `${campo} está vazi${campo.startsWith('A ') ? 'a' : 'o'}.`,
+    'mudanca-de-linha': campo => `${campo} tem uma mudança de linha (vem muitas vezes de colar com Enter no fim).`,
+    'carater-nulo': campo => `${campo} tem um carácter inválido.`,
+    'sem-forma-segura': campo => `${campo} mistura aspas e acentos graves de um modo que não dá para guardar com segurança no .env.`
+};
+/** Só palavras de uma lista fechada passam (nunca texto livre, que podia ser o segredo). */
+export function fraseDoMotivo(detalhe) {
+    const campo = CAMPOS[detalhe?.campo];
+    const motivo = MOTIVOS[detalhe?.motivo];
+    return campo && motivo ? motivo(campo) : null;
+}
+const detalheSeguro = err => {
+    const d = { campo: /** @type {any} */ (err)?.campo, motivo: /** @type {any} */ (err)?.motivo };
+    return fraseDoMotivo(d) ? d : null;
+};
 
 const TECLAS = {
     confirmar: [['Enter', 'substitui'], ['Esc', 'mantém'], ['Ctrl+C', 'sai']],
@@ -26,9 +43,9 @@ function Campo({ rotulo, valor, escondido = false }) {
 
 /**
  * O ecrã puro de cada passo. `texto` é o do campo visível (o utilizador); a palavra-passe nunca chega aqui.
- * @param {{ modo: string, hora?: string, passo: 'confirmar' | 'utilizador' | 'palavra' | 'feito' | 'erro', codigo?: string, texto?: string, colunas: number, linhas: number }} props
+ * @param {{ modo: string, hora?: string, passo: 'confirmar' | 'utilizador' | 'palavra' | 'feito' | 'erro', codigo?: string, detalhe?: { campo?: string, motivo?: string } | null, texto?: string, colunas: number, linhas: number }} props
  */
-export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', texto = '', colunas, linhas }) {
+export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', detalhe = null, texto = '', colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     let corpo;
@@ -36,7 +53,11 @@ export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', tex
     else if (passo === 'utilizador') corpo = [Campo({ rotulo: 'Utilizador:', valor: texto }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O utilizador vê-se enquanto escreves.'))];
     else if (passo === 'palavra') corpo = [Campo({ rotulo: 'Palavra-passe:', escondido: true }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O que escreves não aparece no ecrã.'))];
     else if (passo === 'feito') corpo = [linha('feito', h(Text, { color: T.sucesso }, '✓ Credenciais guardadas no .env.'))];
-    else corpo = [linha('erro', h(Text, { color: T.vermelho }, `✗ Não consegui escrever o .env (${codigo}). Nada foi alterado.`))];
+    else {
+        const frase = fraseDoMotivo(detalhe);
+        corpo = [linha('erro', h(Text, { color: T.vermelho }, `✗ Não consegui escrever o .env (${codigo}). Nada foi alterado.`)),
+            ...(frase ? [linha('motivo', h(Text, { color: T.texto }, frase)), linha('como', h(Text, { color: T.secundario }, 'Carrega em Enter para voltar e escreve outra vez o utilizador e a palavra-passe.'))] : [])];
+    }
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         branco('sp1'),
@@ -55,6 +76,7 @@ export function FluxoCredenciaisTatico({ modo, hora, credenciais, escrever, aoTe
     const [passo, definirPasso] = useState(jaHa ? 'confirmar' : 'utilizador');
     const [texto, definirTexto] = useState('');
     const [codigo, definirCodigo] = useState('');
+    const [detalhe, definirDetalhe] = useState(null);
     const utilizador = useRef('');
     const segredo = useRef('');
     useEffect(() => () => { segredo.current = ''; }, []);
@@ -65,6 +87,7 @@ export function FluxoCredenciaisTatico({ modo, hora, credenciais, escrever, aoTe
         try { escrever({ utilizador: utilizador.current, palavraPasse, substituir: jaHa }); definirPasso('feito'); } catch (err) {
             const c = /** @type {any} */ (err)?.codigo;
             definirCodigo(typeof c === 'string' && CODIGO_SEGURO.test(c) ? c : 'erro-desconhecido');
+            definirDetalhe(detalheSeguro(err));
             definirPasso('erro');
         }
     };
@@ -82,5 +105,5 @@ export function FluxoCredenciaisTatico({ modo, hora, credenciais, escrever, aoTe
             if (visivel) definirTexto(t => t + entrada); else segredo.current += entrada;
         }
     });
-    return h(EcraCredenciaisTatico, { modo, hora, passo, codigo, texto, colunas, linhas });
+    return h(EcraCredenciaisTatico, { modo, hora, passo, codigo, detalhe, texto, colunas, linhas });
 }

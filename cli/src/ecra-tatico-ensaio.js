@@ -26,7 +26,7 @@ function Aviso({ texto, interior }) {
         linha('a1', T.aviso, 'Este ensaio entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         linha('a2', T.texto, 'Não clica em Gravar e não inscreve em nada: marca checkboxes de «Ver Horário» e restaura-as no fim.'),
         linha('a3', T.secundario, 'Escreve auth.json, um ficheiro teste-fluxo-….log e capturas de ecrã nesta pasta, e lê o config.json (que esta CLI não lê).'),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
+        h(Box, { key: 'sp-aviso', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto}▏`)))
     ];
 }

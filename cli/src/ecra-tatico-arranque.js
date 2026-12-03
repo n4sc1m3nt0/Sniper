@@ -69,7 +69,9 @@ export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = fa
         campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),
         branco('sp2'),
         linha('onde', h(Text, { color: T.secundario }, `Ficam no ficheiro .env desta pasta${existe ? '' : ' (ainda não existe)'}, fora do git e dos zips. A palavra-passe nunca aparece no ecrã.`)),
-        ...(utilizador && palavraPasse ? [] : [linha('copiar', h(Text, { color: T.dados }, 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.'))]),
+        ...(utilizador && palavraPasse ? [] : [linha('copiar', h(Text, { color: T.dados }, comFluxo
+            ? 'Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.'
+            : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.'))]),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'fechar']] }));
 }

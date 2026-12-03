@@ -24,13 +24,13 @@ Cada achado tem um identificador (F1, F2...) e diz como se reproduziu. «Visto»
 
 ### Bugs (sem decisão: corrigem-se)
 
-**F1. Um aviso do React escreve por cima do ecrã do ensaio e leva-lhe o cabeçalho. (visto)** Ao abrir o ensaio (`e`) sai `Encountered two children with the same key, 'sp'` no `stderr`, que é o mesmo terminal e fica por baixo do ecrã (`patchConsole: false`); o ecrã empurra-se e o cabeçalho «SNIPER ● SIMULAÇÃO» desaparece. Chaves `'sp'` repetidas em `ecra-tatico-ensaio.js` (linhas 29 e 90) e as dos outros ecrãs (`automacao`, `paleta`, `turmas`) são o sítio onde procurar; a causa exata fica para a ronda de código. **Nenhum teste apanha isto**: os testes desenham cada ecrã e não olham para o `stderr`.
+**F1. (corrigido na R198, U1: a chave `'sp'` do aviso passou a `'sp-aviso'`, com `cli/test/sem-avisos-no-stderr.test.js` a cobrir 15 caminhos) Um aviso do React escreve por cima do ecrã do ensaio e leva-lhe o cabeçalho. (visto)** Ao abrir o ensaio (`e`) sai `Encountered two children with the same key, 'sp'` no `stderr`, que é o mesmo terminal e fica por baixo do ecrã (`patchConsole: false`); o ecrã empurra-se e o cabeçalho «SNIPER ● SIMULAÇÃO» desaparece. Chaves `'sp'` repetidas em `ecra-tatico-ensaio.js` (linhas 29 e 90) e as dos outros ecrãs (`automacao`, `paleta`, `turmas`) são o sítio onde procurar; a causa exata fica para a ronda de código. **Nenhum teste apanha isto**: os testes desenham cada ecrã e não olham para o `stderr`.
 
 **F2. Colar uma palavra-passe com mudança de linha no fim falha, e a mensagem não ajuda. (visto)** Um terminal manda a mudança de linha de um texto colado como `\r`. A palavra-passe guarda-a como parte do valor; ao guardar, `escrever-env.js` recusa-a e o ecrã diz «✗ Não consegui escrever o .env (valor-invalido). Nada foi alterado.»: sem dizer o que está inválido nem o que fazer, e o fluxo acaba (o dono tem de voltar a escrever o utilizador e a palavra-passe). Copiar uma palavra-passe de um gestor ou de um e-mail traz quase sempre um `\n` no fim.
 
 **F3. Colar uma linha com mudança de linha no campo do utilizador parte o campo. (visto)** O `\r` fica no texto: o cursor `▏` passa para uma segunda linha e o campo deixa de ter a aparência de um campo; só o Enter tira os espaços das pontas. Espaços e tabulações no meio ficam.
 
-**F4. O texto de arranque manda editar o `.env` à mão quando a tecla `c` já o faz. (visto)** Depois de «Enter começa» nas boas-vindas, o ecrã diz «Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.» e, ao lado, o rodapé oferece `c credenciais`. Texto antigo (D109) que ficou depois de o fluxo `c` existir (R165). O mesmo padrão noutros sítios: turmas sem proposta («corre npm run configurar»), Configurações («DRY_RUN no .env; o dia e a hora no config.json», D187, decidido e aceite).
+**F4. (corrigido na R198, U1: com a tecla `c` disponível o texto diz «Carrega em c»; sem ela mantém o texto à mão) O texto de arranque manda editar o `.env` à mão quando a tecla `c` já o faz. (visto)** Depois de «Enter começa» nas boas-vindas, o ecrã diz «Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.» e, ao lado, o rodapé oferece `c credenciais`. Texto antigo (D109) que ficou depois de o fluxo `c` existir (R165). O mesmo padrão noutros sítios: turmas sem proposta («corre npm run configurar»), Configurações («DRY_RUN no .env; o dia e a hora no config.json», D187, decidido e aceite).
 
 ### Colar e escrever num campo (o pedido do dono)
 
@@ -103,7 +103,7 @@ Cada uma tem a sugestão e a razão; o dono responde `ok`, `ok, 2 não` ou `ok, 
 
 | Ronda | O quê | Decisões | Ficheiros (cerca de) |
 | --- | --- | --- | --- |
-| **U1** | A chave duplicada e um teste que falha com qualquer aviso no `stderr` ao desenhar cada ecrã; o texto antigo do arranque (F4); o erro `valor-invalido` com o motivo. | nenhuma (bugs) | `ecra-tatico-ensaio.js`, `ecra-tatico-arranque.js`, `ecra-tatico-credenciais.js`, 1 teste |
+| **U1** ✅ *(feita na R198)* | A chave duplicada e um teste que falha com qualquer aviso no `stderr` ao desenhar cada ecrã; o texto antigo do arranque (F4); o erro `valor-invalido` com o motivo. | nenhuma (bugs) | `ecra-tatico-ensaio.js`, `ecra-tatico-arranque.js`, `ecra-tatico-credenciais.js`, 1 teste |
 | **U2** | Terminal.app em 24 bits. | D190 | `tema-tatico.js` (ou `tema.js`), 1 teste |
 | **U3** | Colar e editar o campo. | D193 | um campo comum para os ecrãs de texto, `ecra-tatico.js` (rato), `escrever-env.js` (código do erro) |
 | **U4** | Sair e Esc coerentes. | D191 | `acaoDaTecla`, rodapés, `mapa-ecras.js` e a tabela de `DESIGN-CLI.md` (o teste confere-as) |
