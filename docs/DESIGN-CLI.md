@@ -186,7 +186,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 3. **O rodapé diz sempre como voltar e como sair**, e quando uma tecla não abre diz porquê (sem proposta, janela da hora H, sem agente).
 4. **Qualquer ecrã se abre e se fecha a qualquer momento, sem efeitos.** Nada grava, corre ou instala sem confirmação escrita; fechar nunca confirma nada.
 5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
-6. **Turmas:** ← → entre grupos (incluindo voltar a um já respondido), ↑↓ entre turmas, e sair a meio sem gravar.
+6. **Turmas:** ← → entre grupos (incluindo voltar a um já respondido), ↑↓ entre turmas, e sair a meio sem gravar. Feito na R180 (`reduzirTurmas`): a → só passa por grupos já respondidos, por isso a lista de escolhas nunca tem buracos.
 7. **Configurações:** um ecrã próprio, aberto por tecla do estado. O conteúdo está **por decidir** (ver abaixo).
 8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele.
 

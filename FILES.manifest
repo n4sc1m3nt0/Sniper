@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	154cad4a	22090
+CHANGELOG.md	0508c4c1	24057
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	77cb7255	56554
+FILES.baseline.json	ff22a9d1	56878
 README.md	7094f240	28693
-ROADMAP.md	325899e9	88361
-SNIPER_PROJECT_STATUS-179.md	a69f52ba	156148
+ROADMAP.md	c72df69f	88551
+SNIPER_PROJECT_STATUS-180.md	85e0267f	156478
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -25,7 +25,7 @@ cli/src/ecra-tatico-credenciais.js	ac9080ec	5776
 cli/src/ecra-tatico-detalhes.js	e61fc766	3595
 cli/src/ecra-tatico-ensaio.js	480221f4	10220
 cli/src/ecra-tatico-paleta.js	17f5e7c6	3580
-cli/src/ecra-tatico-turmas.js	2d666586	11231
+cli/src/ecra-tatico-turmas.js	ffaea73b	12842
 cli/src/ecra-tatico.js	83711b6e	21544
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	2c02f115	10965
@@ -57,6 +57,7 @@ cli/test/ecra-tatico-ensaio-fluxo.test.js	2526a4d9	12425
 cli/test/ecra-tatico-ensaio.test.js	57302012	7987
 cli/test/ecra-tatico-real.test.js	f4bed198	7087
 cli/test/ecra-tatico-turmas-gravar.test.js	2f6f07db	9674
+cli/test/ecra-tatico-turmas-navegar.test.js	c6385c64	11454
 cli/test/ecra-tatico-turmas-teclado.test.js	8a95ee39	11324
 cli/test/ecra-tatico-turmas.test.js	a4dbbc4f	5845
 cli/test/ecra-tatico.test.js	03dad0f2	26485
@@ -86,7 +87,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	a75694cc	25029
+docs/DESIGN-CLI.md	42e011b3	25154
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -174,6 +175,7 @@ docs/archive/status/status-archive-done-161-161.md	3a6dfb68	379
 docs/archive/status/status-archive-done-165-167.md	f96b385c	683
 docs/archive/status/status-archive-done-168-168.md	5891d962	387
 docs/archive/status/status-archive-done-169-169.md	5706436e	413
+docs/archive/status/status-archive-done-170-170.md	2599c203	495
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
@@ -365,4 +367,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	417dd3d0	451
+version.mjs	5001a948	449
