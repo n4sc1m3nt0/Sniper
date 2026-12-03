@@ -78,9 +78,9 @@ export function EcraEnsaioTatico({ modo, hora, colunas, linhas, fase, bloqueio =
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
-    const teclas = bloqueio ? [['Esc', 'volta']]
+    const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
-            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']];
+            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), ['Ctrl+C', 'sai']]; // D184 (R178): o `q` escreve no campo, por isso o rodapé diz como sair
     const corpo = bloqueio ? [titulo('ENSAIO', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, interior })
             : fase === 'a-correr' ? ACorrer({ registo, fotograma, semMovimento, interior, espaco })

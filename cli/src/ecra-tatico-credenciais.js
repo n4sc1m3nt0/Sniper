@@ -11,11 +11,11 @@ import { Rodape, branco, secao, linha } from './ecra-tatico-arranque.js';
 const CODIGO_SEGURO = /^[a-z-]{3,30}$/;
 
 const TECLAS = {
-    confirmar: [['Enter', 'substitui'], ['Esc', 'mantém']],
-    utilizador: [['Enter', 'confirma'], ['Esc', 'cancela']],
-    palavra: [['Enter', 'guarda'], ['Esc', 'cancela']],
-    feito: [['Enter', 'continua']],
-    erro: [['Enter', 'volta']]
+    confirmar: [['Enter', 'substitui'], ['Esc', 'mantém'], ['Ctrl+C', 'sai']],
+    utilizador: [['Enter', 'confirma'], ['Esc', 'cancela'], ['Ctrl+C', 'sai']],
+    palavra: [['Enter', 'guarda'], ['Esc', 'cancela'], ['Ctrl+C', 'sai']],
+    feito: [['Enter', 'continua'], ['Ctrl+C', 'sai']],
+    erro: [['Enter', 'volta'], ['Ctrl+C', 'sai']]
 };
 
 function Campo({ rotulo, valor, escondido = false }) {

@@ -77,11 +77,13 @@ function lerPropostaSegura(ler) {
 
 function Rodape({ janela, vivas, compacto = false }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
-    const teclas = TECLAS_DO_MODELO
-        .filter(([t]) => (vivas ? vivas.has(t) : t !== 'a')) // sem `vivas` (o modelo puro, D160) o `a` não existe: só aparece quando está viva (R171)
-        .filter(([t]) => !(janela && (t === 'e' || t === 't')))
+    const existentes = TECLAS_DO_MODELO.filter(([t]) => (vivas ? vivas.has(t) : t !== 'a')); // sem `vivas` (o modelo puro, D160) o `a` não existe: só aparece quando está viva (R171)
+    const escondidas = janela ? existentes.filter(([t]) => t === 'e' || t === 't').map(([t]) => t) : []; // D184 (R178): quando uma tecla não abre, o rodapé diz porquê
+    const teclas = existentes
+        .filter(([t]) => !escondidas.includes(t))
         .map(([t, nome]) => [t, compacto && t === 'q' && vivas?.has('a') ? 'fechar' : nome]); // D180 (R172): a 80×24 o rodapé já enche as 78 colunas; com a `a` viva o `q` perde «(o bot continua)», que fica na ajuda `?`
-    return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
+    return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))),
+        escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')} só fora da hora H`) : null);
 }
 
 /** D166: no compacto não há lugar para as seis verificações; se alguma falha, é nomeada em vez de «✓ 6/6». */

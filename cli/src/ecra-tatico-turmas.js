@@ -92,9 +92,9 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const semGrupos = proposta.erro || proposta.grupos.length === 0;
     const acabou = indice >= proposta.grupos.length;
-    const teclas = semGrupos ? [['Esc', 'volta']]
+    const teclas = [...(semGrupos ? [['Esc', 'volta']]
         : acabou ? [...(podeGravar ? [['g', 'grava']] : []), ['Esc', 'volta']]
-            : [['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ['Esc', 'volta']];
+            : [['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ['Esc', 'volta']]), ['Ctrl+C', 'sai']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),

@@ -111,18 +111,18 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
     const interior = colunas - 2;
     const plano = dados?.plano;
     let corpo;
-    let teclas = [['Esc', 'volta']];
+    let teclas = [['Esc', 'volta'], ['Ctrl+C', 'sai']];
     if (!dados) corpo = [titulo('AUTOMAÇÃO', interior), linha('erro', T.vermelho, 'Não consegui ler o estado do computador.')];
     else if (!plano.ok) corpo = [titulo('AUTOMAÇÃO', interior), linha('motivo', T.aviso, plano.motivo)];
     else if (fase === 'a-correr') {
         corpo = [titulo(qual.current === 'remover' ? 'AUTOMAÇÃO · A REMOVER' : 'AUTOMAÇÃO · A INSTALAR', interior),
             linha('t', T.texto, 'A trabalhar… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.'),
             linha('s', T.secundario, `À espera há ${segundos} s (a janela do macOS espera até 2 minutos; o Esc fica desligado até acabar).`)];
-        teclas = [['', 'a aguardar']];
+        teclas = [['', 'a aguardar'], ['Ctrl+C', 'sai']];
     } else if (fase === 'fim') corpo = Fim({ resultado, qual: qual.current, plano, interior });
     else {
         corpo = Plano({ dados, modo, texto, podeRemover, interior });
-        teclas = [['Enter', podeRemover ? 'sim instala · remover tira' : 'instala (só com sim)'], ['Esc', 'volta']];
+        teclas = [['Enter', podeRemover ? 'sim instala · remover tira' : 'instala (só com sim)'], ['Esc', 'volta'], ['Ctrl+C', 'sai']];
     }
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
