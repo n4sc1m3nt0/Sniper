@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	b83cc2f9	17277
+CHANGELOG.md	f4b228f5	17972
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	7e328d5f	58994
+FILES.baseline.json	0f38477a	59174
 README.md	7094f240	28693
 ROADMAP.md	71d66524	89875
-SNIPER_PROJECT_STATUS-186.md	3a1b5a76	162467
+SNIPER_PROJECT_STATUS-187.md	1170a7aa	163036
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -188,6 +188,7 @@ docs/archive/status/status-archive-done-173-173.md	f2b51aeb	423
 docs/archive/status/status-archive-done-174-174.md	103df445	479
 docs/archive/status/status-archive-done-175-175.md	aeee3555	481
 docs/archive/status/status-archive-done-176-176.md	a3ef1407	414
+docs/archive/status/status-archive-done-177-177.md	a4358c29	417
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
@@ -379,4 +380,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	43b36483	451
+version.mjs	6ba6b149	451
