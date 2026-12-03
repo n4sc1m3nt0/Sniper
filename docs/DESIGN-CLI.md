@@ -208,3 +208,38 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 - A causa por descobrir na R178 (o código já pinta o fundo ao abrir e repõe-no ao sair, mas a cor vista não bate). O dono dá o valor real da moldura, por captura de ecrã ou pelo Digital Color Meter do macOS em sRGB.
 - Nada do que fica combinado aqui depende de um perfil do Terminal.app feito à mão (D168): a CLI tem de ficar certa sozinha.
 
+
+## Experiência da CLI: achados e regras propostas (R188: D190 a D195)
+
+O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a navegação não é clara, não deixa colar e a saída é confusa (`q` e `Ctrl+C`). A ronda 188 (só docs) reproduziu-o numa CLI a sério dentro de um terminal simulado; os 20 achados, o que não se viu e as perguntas ao dono estão em `docs/AUDIT-UX-CLI-RONDA-188.md`. **Nada desta secção está feito**: são as regras que as rondas U1 a U6 (ROADMAP, C3.8c) passam a cumprir depois de o dono aceitar as decisões D190 a D195. O mapa de ecrãs e teclas acima descreve o código de hoje e continua a ser conferido pelo teste.
+
+### Saída e voltar (D191, proposta)
+
+- `Esc` volta um nível, em **todos** os ecrãs, incluindo as boas-vindas e o arranque (hoje ignoram-no). No estado fecha a app (D184, regra 1, não muda).
+- `q` sai da app **só onde não se escreve texto**; nos campos de texto escreve uma letra e o rodapé diz-o pela ausência do `q`.
+- `Ctrl+C` sai sempre. O rodapé só o escreve onde o `q` não serve (campos de texto); nos outros, `q sair`.
+- Uma só palavra: **sair** (hoje há `fechar`, `sai` e `sair`).
+- Sair das turmas com respostas por gravar **pergunta antes**; sair sem respostas novas não pergunta.
+
+### Colar e escrever (D193, proposta)
+
+- Todos os campos usam o `usePaste` do Ink 8 (modo de colagem do terminal); o texto colado chega inteiro e não passa pelo teclado.
+- Utilizador: sem mudanças de linha nem controlos, sem espaços nas pontas. Palavra-passe: só se tira a mudança de linha do fim (espaços contam, são da palavra-passe).
+- `Ctrl+U` limpa o campo, `Ctrl+W` apaga uma palavra, ← → movem o cursor.
+- A palavra-passe continua sem asteriscos e sem contagem (D107); ao colar aparece «✓ colado», sem comprimento.
+- O erro de escrita do `.env` diz o motivo («a palavra-passe tem uma mudança de linha», «está vazia»), nunca só `valor-invalido`.
+- Com um campo de texto aberto o modo de rato desliga-se (colar com o rato e selecionar passam a ser do terminal); volta a ligar-se nos outros ecrãs (D168).
+
+### Navegação (D192, proposta)
+
+- O rodapé das turmas diz `↑↓ move`, `Espaço marca`, `Enter confirma`, `s salta`, `←→ grupos`, `Esc volta`; o que não faz algo diz porquê («marca pelo menos uma turma, ou salta com s»).
+- Visão geral dos grupos em cada passo (`● ● ○ ○ ○`) e trilho «ESTADO › TURMAS» no cabeçalho de todos os ecrãs abertos por cima do estado.
+- No estado, ↑↓ escolhem o alvo e o Enter abre o detalhe, só de leitura; se não houver como, a `▌` deixa de se desenhar (uma marca de seleção que não se mexe promete o que não faz).
+
+### Aspeto (D194, proposta)
+
+- Linha selecionada com **fundo** em todas as listas (D142 já o previa); teclas do rodapé na cor de marca; ecrãs de lista e de formulário em painéis que ocupam a largura; o resumo ao sair com cor e com a próxima ação.
+
+### Arranque em Terminal.app (D190, proposta)
+
+- Em `TERM_PROGRAM=Apple_Terminal` a CLI arranca em 24 bits sem `--cores 24`; nos outros terminais mantém-se o aviso da D181.
