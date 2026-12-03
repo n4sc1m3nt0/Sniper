@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, RodapeDeLeitura } from './pecas-taticas.js';
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
@@ -29,8 +29,8 @@ export function textoDaAjudaTatica(modo) {
         : 'Em SIMULAÇÃO nada é gravado.';
 }
 
-/** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string> }} props */
-export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q']) }) {
+/** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string>, janela?: boolean }} props */
+export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q']), janela = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
@@ -51,5 +51,5 @@ export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new
         ...Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => linha(`t${t}`, h(Text, { color: T.texto }, t.padEnd(4)), h(Text, { color: T.secundario }, nome))),
         linha('esc', h(Text, { color: T.texto }, 'Esc '), h(Text, { color: T.secundario }, 'fecha a ajuda')),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.texto }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.texto }, 'q'), h(Text, { color: T.secundario }, ' fechar (o bot continua)'))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(RodapeDeLeitura, { vivas: teclas, janela, atual: '?' })));
 }

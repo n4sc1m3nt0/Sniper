@@ -184,12 +184,13 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
     if (chave.escape) return ecra ? 'fechar-ecra' : 'sair';
     if (ecra === 'paleta') return 'paleta-tecla';
     if (tecla === 'q') return 'sair';
-    if (tecla === '?') return !ecra || ecra === 'ajuda' ? 'alternar-ajuda' : null;
-    if (tecla === 'd') return !ecra || ecra === 'detalhes' ? 'alternar-detalhes' : null;
-    if (tecla === ':') return ecra ? null : 'abrir-paleta';
-    if (tecla === 't') return !ecra && comTurmas && !janela ? 'abrir-turmas' : null;
-    if (tecla === 'a') return !ecra && comAutomacaoTecla ? 'abrir-automacao' : null;
-    if (tecla === 'e') return !ecra && comEnsaio && !janela ? 'abrir-ensaio' : null;
+    const livre = !ecra || ecra === 'ajuda' || ecra === 'detalhes'; // R179 (D184, regra 5): sem campo de texto nem estado a meio, abre-se outro ecrã sem fechar primeiro
+    if (tecla === '?') return livre ? 'alternar-ajuda' : null;
+    if (tecla === 'd') return livre ? 'alternar-detalhes' : null;
+    if (tecla === ':') return livre ? 'abrir-paleta' : null;
+    if (tecla === 't') return livre && comTurmas && !janela ? 'abrir-turmas' : null;
+    if (tecla === 'a') return livre && comAutomacaoTecla ? 'abrir-automacao' : null;
+    if (tecla === 'e') return livre && comEnsaio && !janela ? 'abrir-ensaio' : null;
     if (ecra) return null;
     if (chave.rightArrow) return 'seguinte'; // com dados reais o índice não se usa: as setas não mudam nada
     if (chave.leftArrow) return 'anterior';
@@ -227,8 +228,8 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = 
         const n = ESTADOS_TATICOS.length;
         const acao = acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), janela: Boolean(estado.janela) });
         if (acao === 'sair') exit();
-        else if (acao === 'alternar-ajuda') definirEcra(e => (e ? null : 'ajuda'));
-        else if (acao === 'alternar-detalhes') definirEcra(e => (e ? null : 'detalhes'));
+        else if (acao === 'alternar-ajuda') definirEcra(e => (e === 'ajuda' ? null : 'ajuda')); // R179: da ajuda e dos detalhes passa-se de um ao outro, e cada um fecha-se com a sua tecla
+        else if (acao === 'alternar-detalhes') definirEcra(e => (e === 'detalhes' ? null : 'detalhes'));
         else if (acao === 'abrir-paleta') { definirPaleta(PALETA_VAZIA); definirEcra('paleta'); }
         else if (acao === 'paleta-tecla') definirPaleta(p => reduzirPaleta(p, { tecla, chave }));
         else if (acao === 'abrir-credenciais') definirEcra('credenciais');
@@ -251,8 +252,8 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = 
     if (ecra === 'automacao') return h(FluxoAutomacaoTatico, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => definirEcra(null), ...tamanho });
     if (ecra === 'ensaio') return h(FluxoEnsaioTatico, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => definirEcra(null), ...tamanho });
     if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), ...tamanho });
-    if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, ...tamanho });
-    if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado, caminhos, ...tamanho });
+    if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
+    if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
     return h(EcraTatico, { estado, vivas, ...tamanho });
 }

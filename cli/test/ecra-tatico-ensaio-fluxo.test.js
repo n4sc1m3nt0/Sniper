@@ -38,7 +38,8 @@ test('acaoDaTecla: `e` abre o ensaio só no estado, com lançador e fora da jane
     assert.equal(acaoDaTecla({ tecla: 'e', chave: {}, ecra: null, comEnsaio: true }), 'abrir-ensaio');
     assert.equal(acaoDaTecla({ tecla: 'e', chave: {}, ecra: null }), null, 'sem lançador (--demo) não faz nada');
     assert.equal(acaoDaTecla({ tecla: 'e', chave: {}, ecra: null, comEnsaio: true, janela: true }), null, 'perto da hora H o ensaio não abre');
-    for (const ecra of ['ajuda', 'detalhes', 'turmas']) assert.equal(acaoDaTecla({ tecla: 'e', chave: {}, ecra, comEnsaio: true }), null, `não abre por cima de ${ecra}`);
+    assert.equal(acaoDaTecla({ tecla: 'e', chave: {}, ecra: 'turmas', comEnsaio: true }), null, 'não abre por cima das turmas');
+    for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 'e', chave: {}, ecra, comEnsaio: true }), 'abrir-ensaio', `abre a partir de ${ecra} (D184, R179)`);
 });
 
 test('acaoDaTecla: com o ensaio aberto nenhuma tecla é do anfitrião (nem `q`, nem Esc): o ecrã trata de tudo', () => {

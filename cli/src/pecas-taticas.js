@@ -47,4 +47,16 @@ export function PequenoDemais({ colunas, linhas }) {
     return h(Box, { ...raizTatica({ colunas, linhas }), paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
 }
 
+/**
+ * O rodapé dos ecrãs sem campo de texto (a ajuda e os detalhes), R179 (D184, regras 3 e 5): `Esc fechar`, as teclas que abrem os outros ecrãs
+ * (só as vivas; `e` e `t` não se mostram perto da hora H, D160; nunca a do próprio ecrã) e `q sai`.
+ * @param {{ vivas?: Set<string>, janela?: boolean, atual: string }} props
+ */
+export function RodapeDeLeitura({ vivas = new Set(['?', 'd', ':', 'q']), janela = false, atual }) {
+    const abrem = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['t', 'turmas'], ['a', 'automação']]
+        .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 't')));
+    const pares = [['Esc', 'fechar'], ...abrem, ['q', 'sai']];
+    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
+}
+
 export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;

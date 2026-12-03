@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, COR_DO_ESTADO } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, COR_DO_ESTADO, RodapeDeLeitura } from './pecas-taticas.js';
 
 const LINHAS_FIXAS = 12; // cabeçalho (2), linha em branco, DETALHES, três ficheiros, «lido às», linha em branco, ALVOS e o rodapé
 
@@ -18,8 +18,8 @@ export function alvosVisiveis(alvos, max) {
     return { visiveis: alvos.filter((_, i) => escolhidos.has(i)), resto: alvos.length - escolhidos.size };
 }
 
-/** @param {{ estado: any, caminhos?: { estado?: string, agendador?: string, registo?: string }, colunas: number, linhas: number }} props */
-export function EcraDetalhesTatico({ estado, caminhos = {}, colunas, linhas }) {
+/** @param {{ estado: any, caminhos?: { estado?: string, agendador?: string, registo?: string }, colunas: number, linhas: number, vivas?: Set<string>, janela?: boolean }} props */
+export function EcraDetalhesTatico({ estado, caminhos = {}, colunas, linhas, vivas = new Set(['?', 'd', ':', 'q']), janela = Boolean(estado?.janela) }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { visiveis, resto } = alvosVisiveis(estado.alvos, Math.max(1, linhas - LINHAS_FIXAS));
@@ -39,5 +39,5 @@ export function EcraDetalhesTatico({ estado, caminhos = {}, colunas, linhas }) {
         ...visiveis.map(a => linha(a.nome, h(Text, { color: COR_DO_ESTADO[a.estado] }, `  ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe))),
         ...(resto ? [linha('resto', h(Text, { color: T.secundario }, `  … mais ${resto}`))] : []),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.texto }, 'd'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.texto }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.texto }, 'q'), h(Text, { color: T.secundario }, ' fechar (o bot continua)'))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(RodapeDeLeitura, { vivas, janela, atual: 'd' })));
 }

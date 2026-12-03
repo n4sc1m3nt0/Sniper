@@ -35,7 +35,8 @@ function montarFluxo({ dados = dadosDe(), acao, modo = 'simulacao', colunas = 10
 test('acaoDaTecla: `a` abre a automação só no estado e com automação disponível', () => {
     assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra: null, comAutomacaoTecla: true }), 'abrir-automacao');
     assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra: null }), null, 'sem automação (--demo, fora do macOS) não faz nada');
-    for (const ecra of ['ajuda', 'detalhes', 'turmas', 'ensaio']) assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra, comAutomacaoTecla: true }), null, `não abre por cima de ${ecra}`);
+    for (const ecra of ['turmas', 'ensaio']) assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra, comAutomacaoTecla: true }), null, `não abre por cima de ${ecra}`);
+    for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra, comAutomacaoTecla: true }), 'abrir-automacao', `abre a partir de ${ecra} (D184, R179)`);
 });
 
 test('acaoDaTecla: com a automação aberta nenhuma tecla é do anfitrião (nem `q` nem Esc)', () => {

@@ -155,10 +155,11 @@ test('encaminhamento (acaoDaTecla): com um ecrã aberto o Esc fecha-o e o `q` sa
     assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: null }), 'abrir-paleta');
 });
 
-test('encaminhamento (acaoDaTecla): um ecrã aberto não deixa abrir outro por cima; com a paleta aberta todas as teclas são da pesquisa, o `q` também', () => {
-    assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'ajuda' }), null);
-    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: 'detalhes' }), null);
-    assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: 'ajuda' }), null);
+test('encaminhamento (acaoDaTecla): da ajuda e dos detalhes passa-se de um ao outro e à paleta (D184, R179); com a paleta aberta todas as teclas são da pesquisa, o `q` também', () => {
+    assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'ajuda' }), 'alternar-detalhes');
+    assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: 'detalhes' }), 'alternar-ajuda');
+    assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: 'ajuda' }), 'abrir-paleta');
+    assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'turmas' }), null, 'com as turmas a meio nada abre por cima (N4)');
     for (const tecla of ['q', 'd', '?', ':', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'paleta' }), 'paleta-tecla', tecla);
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'paleta' }), 'paleta-tecla');
     assert.equal(acaoDaTecla({ tecla: '', chave: { upArrow: true }, ecra: 'paleta' }), 'paleta-tecla');

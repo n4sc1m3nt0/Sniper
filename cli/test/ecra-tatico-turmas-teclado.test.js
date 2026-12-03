@@ -87,7 +87,7 @@ test('acaoDaTecla: `t` abre as turmas só no estado, com leitor da proposta e fo
     assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null, comTurmas: false }), null, 'sem leitor (--demo) não faz nada');
     assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null }), null, 'por omissão não faz nada');
     assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null, comTurmas: true, janela: true }), null, 'perto da hora H a escolha de turmas não abre');
-    for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra, comTurmas: true }), null, `não abre por cima de ${ecra}`);
+    for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra, comTurmas: true }), 'abrir-turmas', `abre a partir de ${ecra} (D184, R179)`);
 });
 
 test('acaoDaTecla: com as turmas abertas só o `q` sai; o Esc e o resto são do ecrã das turmas', () => {
