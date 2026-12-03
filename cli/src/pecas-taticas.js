@@ -12,10 +12,10 @@ export const MIN_LINHAS = 30;
 export const COMPACTO_COLUNAS = 80;
 export const COMPACTO_LINHAS = 24;
 
-/** «ALVOS  3/5 ─────»: título a negrito e a linha até ao fim da largura dada. */
+/** «ALVOS  3/5 ─────»: o nome a negrito na cor de marca (D185, R186), a contagem a negrito no texto e a linha até ao fim da largura dada. */
 export function Titulo({ nome, contagem, largura }) {
-    const texto = `${nome}${contagem ? `  ${contagem}` : ''} `;
-    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, texto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - texto.length))));
+    const resto = `${contagem ? `  ${contagem}` : ''} `;
+    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, nome), h(Text, { bold: true, color: T.texto }, resto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - nome.length - resto.length))));
 }
 
 export function Selo({ tom, texto }) {
@@ -32,9 +32,9 @@ export function EtiquetaDoModo({ modo }) {
 export function Cabecalho({ estado, interior }) {
     return [
         h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, null, h(Text, { bold: true, color: T.texto }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
+            h(Text, null, h(Text, { bold: true, color: T.marca }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
             h(Text, { color: T.texto }, estado.hora)),
-        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.vermelho }, '━'.repeat(interior)))
+        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
     ];
 }
 

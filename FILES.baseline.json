@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-03T10:09:54.688Z",
- "seal": "0a8e24dc553de9d0b12cfdbf391cb5dd4e48fba2478a49a47d24ff6bcc966ff0",
+ "created": "2026-12-03T10:16:43.754Z",
+ "seal": "6c69f691af6e90ca770a733ee1f880e79aab5c0322d597b7a82da0c43dffd33c",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 32092,
-   "sha256": "5cfb25bfb507965dfad6eb8dab200363b19da8fa290fb290d19b9a4c6e19c5ff"
+   "size": 17277,
+   "sha256": "d47a0772862c9d4620a16ede675690d175c5b6c5da0310e3a748fff56d47d161"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 18508,
-   "sha256": "346cedf23734144eadb808b459cdd05194be3ee7dcc53a47fa83734c613bffa9"
+   "size": 18646,
+   "sha256": "9499dfb8296b5c16d96b661e5b56e386c47b35ba6bb7a9c741d5c4ba07a8436b"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 89823,
-   "sha256": "a99c59151ce88a0a0ce5a8e4cf6aaf1ad086d8eafd330318334521e4eec2cf22"
+   "size": 89875,
+   "sha256": "6b6b813704b211b5d39eef9e70ed8494300ca53e59c02df25bc38370370e8da5"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-185.md",
-   "size": 161677,
-   "sha256": "a5204656cf23f718f63a0d01849ca76f00826fece236d6f3bf092c85e355c368"
+   "path": "SNIPER_PROJECT_STATUS-186.md",
+   "size": 162467,
+   "sha256": "4dba5472983d374a12dd0184fd971d6b1f3878037871a78de5124fd4b8069930"
   },
   {
    "path": "chicla.policy.json",
@@ -135,13 +135,13 @@
   },
   {
    "path": "cli/src/ecra-tatico-paleta.js",
-   "size": 3580,
-   "sha256": "17ea648b0ad3dac2da2cfe959d4f53d93182ba04aab585fe156f8168b2372456"
+   "size": 3577,
+   "sha256": "ebec56c79884f542a4d4166ab9e48a17e03fa8fe29345cf9228dc6805524c768"
   },
   {
    "path": "cli/src/ecra-tatico-turmas.js",
-   "size": 12842,
-   "sha256": "a209691c932cac757cf43b82a85d1be83e019bbc68ab8918a0cb80da123def4f"
+   "size": 12839,
+   "sha256": "4c1e35794621e898ef20d695a75addf1af8970fc6f1aff75139ba040cc3f06be"
   },
   {
    "path": "cli/src/ecra-tatico.js",
@@ -200,8 +200,8 @@
   },
   {
    "path": "cli/src/pecas-taticas.js",
-   "size": 3597,
-   "sha256": "2f243811eaf1ec28c18eca67fe5249133897741fc7665bc011e7d1df3e897366"
+   "size": 3710,
+   "sha256": "972ab0f7fc4a35478a762689222fcf3dd142227f5019f0642754f2737135c3f2"
   },
   {
    "path": "cli/src/principal.js",
@@ -245,8 +245,8 @@
   },
   {
    "path": "cli/test/cor-de-marca.test.js",
-   "size": 5735,
-   "sha256": "d0631d885cd84965ac842a84326a177dc782dad07188ceb071b52651e5011dc8"
+   "size": 9166,
+   "sha256": "db7934819a31db9b1f1f95de41ff436ecc71c67c8d5d7281f2e511dd0ba156a4"
   },
   {
    "path": "cli/test/dados-estado.test.js",
@@ -470,8 +470,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 26990,
-   "sha256": "958c141ef5a36e6ff55198869d4bc86df4805430e1b91b8d3400ea3d279ed602"
+   "size": 27104,
+   "sha256": "84a41f76b6e90174824d81aa5ef90968b6076011b26f868209c55a8d869cf7a2"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -562,6 +562,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md",
    "size": 1041,
    "sha256": "2c4731c6991d04e8c4b828076b79f5f250c549062c53f01e913772c801643b2e"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md",
+   "size": 16277,
+   "sha256": "6eaad7e9468d819d43dbdded98e7a2745a65dd8b133cb214660414b208680287"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -937,6 +942,11 @@
    "path": "docs/archive/status/status-archive-done-175-175.md",
    "size": 481,
    "sha256": "fbc912ad629bfc4ff6a8270e6d5e56b635c6b1fcccd4058c57f7609ab2e74e6d"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-176-176.md",
+   "size": 414,
+   "sha256": "dd4ead23cbdde7954a3d5624ee6144d65e505933854b691d159aad0a01312978"
   },
   {
    "path": "docs/archive/status/status-archive-done-19-21.md",
@@ -1896,7 +1906,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "e959029b77457f1e2b061eb0c1c31c0817f4b11562abbafa62096a274ca090d0"
+   "sha256": "c8031a927bc4d51b5e805e644c90d1267a15c30f14580c2443623430fc0c6ad1"
   }
  ]
 }

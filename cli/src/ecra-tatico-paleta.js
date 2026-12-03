@@ -34,7 +34,7 @@ export function EcraPaletaTatica({ modo, hora = '', paleta, colunas, linhas }) {
         h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'COMANDOS', largura: interior })),
         linha('pesquisa', h(Text, { color: T.texto }, `: ${paleta.texto}▏`)),
         ...(achados.length
-            ? achados.slice(inicio, inicio + lugares).map((c, i) => linha(c.nome, h(Text, { color: T.vermelho }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.comando}`), h(Text, { color: T.secundario }, `  ${c.descricao}`)))
+            ? achados.slice(inicio, inicio + lugares).map((c, i) => linha(c.nome, h(Text, { color: T.marca }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.comando}`), h(Text, { color: T.secundario }, `  ${c.descricao}`)))
             : [linha('nenhum', h(Text, { color: T.aviso }, 'Nenhum comando com esse texto.'))]),
         linha('dica', paleta.mostrado
             ? h(Text, { color: T.dados }, `Corre noutro terminal: ${paleta.mostrado}`)

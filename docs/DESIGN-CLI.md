@@ -198,7 +198,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 
 - O nome «SNIPER» no cabeçalho e os acentos (a marca da linha selecionada, o selo, os títulos) usam uma **cor de marca** vermelha.
 - É um vermelho **diferente do vermelho de erro**, para um erro não parecer só mais um acento. O de erro continua a ser o único que quer dizer «falhou» (D150).
-- Contraste mínimo de 4,5:1 com o fundo `#141416`, medido em teste, como na D163. **Fixada na R184: `#F0386B`** (`TATICO.marca`; 4,8:1 com o fundo, ΔE 21 do vermelho de erro `#FF5F5F`, ambos medidos em `cli/test/cor-de-marca.test.js`). Hoje marca o nome «SNIPER», a linha `━` do cabeçalho e a marca da linha selecionada (`▌` no estado, `❯` nas Configurações); faltam a `▌` da paleta, a turma selecionada e os títulos.
+- Contraste mínimo de 4,5:1 com o fundo `#141416`, medido em teste, como na D163. **Fixada na R184: `#F0386B`** (`TATICO.marca`; 4,8:1 com o fundo, ΔE 21 do vermelho de erro `#FF5F5F`, ambos medidos em `cli/test/cor-de-marca.test.js`). Marca o nome «SNIPER», a linha `━` do cabeçalho, a marca da linha selecionada (`▌` no estado e na paleta, `❯` nas Configurações e nas turmas, e a turma selecionada) e o nome de cada título de secção (a contagem fica na cor do texto). **O dono aceitou o framboesa na R186.** Feito na R184 e R186.
 - Escolhida a opção A (marca distinta do erro) por defeito; o dono pode mudar para B (o mesmo vermelho) até à R178.
 
 ### D186: moldura

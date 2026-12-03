@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3379a1da	32092
+CHANGELOG.md	b83cc2f9	17277
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	c9a7a352	58654
+FILES.baseline.json	7e328d5f	58994
 README.md	7094f240	28693
-ROADMAP.md	cd7c5fb1	89823
-SNIPER_PROJECT_STATUS-185.md	418fbade	161677
+ROADMAP.md	71d66524	89875
+SNIPER_PROJECT_STATUS-186.md	3a1b5a76	162467
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -25,8 +25,8 @@ cli/src/ecra-tatico-configuracoes.js	f42c9f35	4858
 cli/src/ecra-tatico-credenciais.js	ac9080ec	5776
 cli/src/ecra-tatico-detalhes.js	e61fc766	3595
 cli/src/ecra-tatico-ensaio.js	480221f4	10220
-cli/src/ecra-tatico-paleta.js	17f5e7c6	3580
-cli/src/ecra-tatico-turmas.js	ffaea73b	12842
+cli/src/ecra-tatico-paleta.js	bce8efe4	3577
+cli/src/ecra-tatico-turmas.js	d215a1f0	12839
 cli/src/ecra-tatico.js	b5772a93	23861
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	2c02f115	10965
@@ -38,7 +38,7 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	9032e684	2283
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	2d7483fe	2009
-cli/src/pecas-taticas.js	5ae8be81	3597
+cli/src/pecas-taticas.js	3c3ad5a5	3710
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
 cli/src/tema-tatico.js	e6e61c46	1270
@@ -47,7 +47,7 @@ cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/arranque.test.js	594f62cc	4865
 cli/test/automacao.test.js	1bae89c1	17318
 cli/test/boas-vindas.test.js	18da0cd8	4773
-cli/test/cor-de-marca.test.js	55a63c09	5735
+cli/test/cor-de-marca.test.js	1ef4343f	9166
 cli/test/dados-estado.test.js	8170183f	9168
 cli/test/dados-tatico-real.test.js	6b6343c4	18269
 cli/test/ecra-automacao.test.js	214ac671	3110
@@ -92,7 +92,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	7f3b748d	26990
+docs/DESIGN-CLI.md	ca1426d3	27104
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -111,6 +111,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md	39932a1c	1869
 docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md	fa73ca11	4143
 docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md	b3966d0e	21612
 docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md	41d6b2d1	1041
+docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md	643ceeec	16277
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -186,6 +187,7 @@ docs/archive/status/status-archive-done-172-172.md	e98c4a6a	409
 docs/archive/status/status-archive-done-173-173.md	f2b51aeb	423
 docs/archive/status/status-archive-done-174-174.md	103df445	479
 docs/archive/status/status-archive-done-175-175.md	aeee3555	481
+docs/archive/status/status-archive-done-176-176.md	a3ef1407	414
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
@@ -377,4 +379,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	e2a42424	451
+version.mjs	43b36483	451

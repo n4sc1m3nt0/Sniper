@@ -53,7 +53,7 @@ function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espac
         ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
             const aqui = inicio + i === cursor;
             const ordem = marcadas.indexOf(turma);
-            return h(Box, { key: turma, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: aqui ? T.vermelho : T.texto },
+            return h(Box, { key: turma, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: aqui ? T.marca : T.texto },
                 aqui ? '❯ ' : '  ', ordem >= 0 ? h(Text, { color: T.sucesso }, `◉ ${ordem + 1} `) : h(Text, { color: T.secundario }, '○ '), turma));
         }),
         ...(abaixo ? [mais('abaixo', abaixo, 'abaixo')] : [])
