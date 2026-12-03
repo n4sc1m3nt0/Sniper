@@ -211,7 +211,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 
 ## Experiência da CLI: achados e regras propostas (R188: D190 a D195)
 
-O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a navegação não é clara, não deixa colar e a saída é confusa (`q` e `Ctrl+C`). A ronda 188 (só docs) reproduziu-o numa CLI a sério dentro de um terminal simulado; os 20 achados, o que não se viu e as perguntas ao dono estão em `docs/AUDIT-UX-CLI-RONDA-188.md`. **Nada desta secção está feito**: são as regras que as rondas U1 a U6 (ROADMAP, C3.8c) passam a cumprir depois de o dono aceitar as decisões D190 a D195 (aceites com `ok` na R189; a D196, o título da janela, está por aceitar). O mapa de ecrãs e teclas acima descreve o código de hoje e continua a ser conferido pelo teste.
+O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a navegação não é clara, não deixa colar e a saída é confusa (`q` e `Ctrl+C`). A ronda 188 (só docs) reproduziu-o numa CLI a sério dentro de um terminal simulado; os 20 achados, o que não se viu e as perguntas ao dono estão em `docs/AUDIT-UX-CLI-RONDA-188.md`. **Nada desta secção está feito**: são as regras que as rondas U1 a U6 (ROADMAP, C3.8c) passam a cumprir depois de o dono aceitar as decisões D190 a D195 (aceites com `ok` na R189; a D196, o título da janela, aceite com `ok` na R190). O mapa de ecrãs e teclas acima descreve o código de hoje e continua a ser conferido pelo teste.
 
 ### Saída e voltar (D191, proposta)
 
@@ -244,7 +244,7 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 
 - Em `TERM_PROGRAM=Apple_Terminal` a CLI arranca em 24 bits sem `--cores 24`; nos outros terminais mantém-se o aviso da D181.
 
-### Título da janela (D196, proposta, R189)
+### Título da janela (D196, aceite na R190, por fazer na U2b)
 
 - Formato `Sniper - <Ecrã>`, com os nomes do quadro `cli/src/mapa-ecras.js` (Estado, Ajuda, Detalhes, Paleta, Turmas, Ensaio, Automação, Configurações, Credenciais, Boas-vindas, Arranque); um teste falha se um ecrã não tiver título.
 - Em gravação real acrescenta « · GRAVAÇÃO REAL»; em simulação não acrescenta nada.

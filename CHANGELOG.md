@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=189 file=SNIPER_PROJECT_STATUS-189.md app_sha256_12=16e6794f3d95 changelog_sha256_12=a537efbfb505 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=190 file=SNIPER_PROJECT_STATUS-190.md app_sha256_12=0c661de9f7fc changelog_sha256_12=4a5d9dc2b93a (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`
+
+## Round 190 — D196 aceite, só docs (v2.0.190)
+
+- **Pedido do dono:** `Ok a todas` e uma ronda de docs a registar as decisões.
+- **Docs:** D196 (título da janela `Sniper - <Ecrã>`) aceite no ROADMAP, em `docs/DESIGN-CLI.md`, em `docs/AUDIT-UX-CLI-RONDA-188.md` e no status; D190 a D196 todas aceites, nenhuma decisão aberta. A próxima tarefa é a U1 (os bugs).
+- **Sem código nem testes novos.** A reposição do título no Terminal.app continua por confirmar no G-12.
 
 ## Round 189 — decisões aceites, cor em todos os ecrãs e título da janela, só docs (v2.0.189)
 
