@@ -118,3 +118,11 @@ Ordem sugerida: **U1, U2, U3, U4, U5, U6** (primeiro o que bloqueia e o que o do
 1. No Mac, em `npm run cli -- --cores 24` num campo de texto (`c`): **o Cmd+V cola?** E o clique direito? E, com Option, a seleção? (G-11, serve para confirmar ou afastar a hipótese de F5.)
 2. Qual ecrã te parece **mais cru** (estado, turmas, configurações, credenciais, ajuda)? E o que lhe falta: cor, fundo, mais informação, menos vazio?
 3. A palavra «crua» vem de comparar com alguma CLI que gostes (por exemplo, uma que uses)? Um exemplo ajuda a acertar o D194.
+
+## Resposta do dono e achado novo (ronda 189, só docs)
+
+**O dono aceitou D190 a D195 com `ok`** (2026-12-03) e respondeu à pergunta 2: **todos os ecrãs lhe parecem crus e falta cor em todos**, não só um. O F18 passa a valer para todos os ecrãs; a D194 e a ronda U6 têm de os cobrir todos (estado, turmas, configurações, credenciais, ensaio, automação, ajuda, detalhes, paleta, boas-vindas e arranque), com a mesma linguagem (fundo na linha selecionada, teclas em cor própria, painéis), em vez de pintar um e deixar os outros. Continuam sem resposta as perguntas 1 (G-11, no Mac) e 3 (uma CLI que sirva de exemplo do que ele acha «não crua»): a segunda ajuda a acertar a D194 e ainda não chegou.
+
+**F21. A CLI não dá título à janela do terminal. (lido)** Não há nenhuma sequência `OSC 0` ou `OSC 2` em `cli/src` nem no núcleo (só o `ensaio.js` as **filtra** do texto vindo do site). A janela e o separador mostram o que o shell, o `npm` ou o terminal puserem, e quem tem várias janelas não sabe qual é a do Sniper nem em que ecrã está. O dono pediu um título mais bonito que acompanhe o ecrã, por exemplo «Sniper - Turmas»: é a **D196** (ROADMAP), ronda **U2b**.
+
+Não se viu nada num terminal real: o pseudo-terminal usado na ronda 188 não mostra a barra de título, por isso o comportamento do título (e a reposição à saída) só se confirma no Terminal.app: **G-12**.

@@ -211,7 +211,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 
 ## Experiência da CLI: achados e regras propostas (R188: D190 a D195)
 
-O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a navegação não é clara, não deixa colar e a saída é confusa (`q` e `Ctrl+C`). A ronda 188 (só docs) reproduziu-o numa CLI a sério dentro de um terminal simulado; os 20 achados, o que não se viu e as perguntas ao dono estão em `docs/AUDIT-UX-CLI-RONDA-188.md`. **Nada desta secção está feito**: são as regras que as rondas U1 a U6 (ROADMAP, C3.8c) passam a cumprir depois de o dono aceitar as decisões D190 a D195. O mapa de ecrãs e teclas acima descreve o código de hoje e continua a ser conferido pelo teste.
+O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a navegação não é clara, não deixa colar e a saída é confusa (`q` e `Ctrl+C`). A ronda 188 (só docs) reproduziu-o numa CLI a sério dentro de um terminal simulado; os 20 achados, o que não se viu e as perguntas ao dono estão em `docs/AUDIT-UX-CLI-RONDA-188.md`. **Nada desta secção está feito**: são as regras que as rondas U1 a U6 (ROADMAP, C3.8c) passam a cumprir depois de o dono aceitar as decisões D190 a D195 (aceites com `ok` na R189; a D196, o título da janela, está por aceitar). O mapa de ecrãs e teclas acima descreve o código de hoje e continua a ser conferido pelo teste.
 
 ### Saída e voltar (D191, proposta)
 
@@ -238,8 +238,15 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 
 ### Aspeto (D194, proposta)
 
-- Linha selecionada com **fundo** em todas as listas (D142 já o previa); teclas do rodapé na cor de marca; ecrãs de lista e de formulário em painéis que ocupam a largura; o resumo ao sair com cor e com a próxima ação.
+- **Todos os ecrãs** (o dono, R189: «todos os ecrãs parecem crus, falta cor em todos»), com a mesma linguagem, nunca um ecrã pintado e os outros por pintar. Linha selecionada com **fundo** em todas as listas (D142 já o previa); teclas do rodapé na cor de marca; ecrãs de lista e de formulário em painéis que ocupam a largura; o resumo ao sair com cor e com a próxima ação.
 
 ### Arranque em Terminal.app (D190, proposta)
 
 - Em `TERM_PROGRAM=Apple_Terminal` a CLI arranca em 24 bits sem `--cores 24`; nos outros terminais mantém-se o aviso da D181.
+
+### Título da janela (D196, proposta, R189)
+
+- Formato `Sniper - <Ecrã>`, com os nomes do quadro `cli/src/mapa-ecras.js` (Estado, Ajuda, Detalhes, Paleta, Turmas, Ensaio, Automação, Configurações, Credenciais, Boas-vindas, Arranque); um teste falha se um ecrã não tiver título.
+- Em gravação real acrescenta « · GRAVAÇÃO REAL»; em simulação não acrescenta nada.
+- Escreve-se com `ESC ] 0 ; texto BEL` (janela e separador) quando o ecrã muda, só num terminal interativo; o texto vem só da tabela, nunca de ficheiros nem de dados.
+- À saída (`q`, `Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).

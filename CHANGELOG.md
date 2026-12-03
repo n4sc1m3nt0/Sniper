@@ -1,7 +1,14 @@
-<!-- CHANGELOG_FINGERPRINT: seq=188 file=SNIPER_PROJECT_STATUS-188.md app_sha256_12=3010dc046b3d changelog_sha256_12=1f55939c380c (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=189 file=SNIPER_PROJECT_STATUS-189.md app_sha256_12=16e6794f3d95 changelog_sha256_12=a537efbfb505 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`
+
+## Round 189 — decisões aceites, cor em todos os ecrãs e título da janela, só docs (v2.0.189)
+
+- **Pedido do dono:** `ok` (D190 a D195 aceites); «todos os ecrãs parecem crus, falta cor em todos»; quer o nome da janela do terminal mais bonito e igual ao ecrã em que está («Sniper - Turmas»); `aponta isso noutra ronda de docs`.
+- **Docs:** D196 (título da janela) no ROADMAP, por aceitar; D194 e a ronda U6 alargadas a todos os ecrãs; ronda U2b no plano; F21 e a secção «Resposta do dono» em `docs/AUDIT-UX-CLI-RONDA-188.md`; secção «Título da janela» em `docs/DESIGN-CLI.md`; G-12 no status.
+- **Achado:** a CLI não escreve nenhum título de janela (nenhuma sequência `OSC 0` ou `OSC 2` no código; só o `ensaio.js` as filtra do texto do site).
+- **Sem código nem testes novos.** Não visto num Terminal.app: a reposição do título à saída é hipótese até ao G-12.
 
 ## Round 188 — auditoria da experiência da CLI, só docs (v2.0.188)
 
