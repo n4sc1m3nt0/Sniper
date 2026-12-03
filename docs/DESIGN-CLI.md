@@ -152,3 +152,56 @@ Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadr
 - **Dados reais (R152):** `--tatico` lê `agendador.estado.json`, `estado.json` e o fim do `agendador.log` a cada segundo (só leitura); `--tatico --demo` mostra os dez estados fixos do modelo (← →). Uma verificação que o núcleo não escreveu aparece como `·` «sem dados», nunca como certa. Desde a R154 o núcleo escreve Sessão, Horários e Página (D135) em `prontidao` a cada ponto de controlo, antes disso ficavam sempre «sem dados».
 - **Roda do rato:** o `--tatico` liga o modo de rato para a roda não rolar o histórico do shell por cima do ecrã. Com ele ligado, selecionar texto pede a tecla Option.
 - **Migração para o tático (R162, D178, D179):** o estilo antigo vai desaparecer; o plano e a ordem (T1 a T8) estão no ROADMAP, «C3.8b». **Hoje, no `--tatico`:** o primeiro arranque (boas-vindas com a barra de passos e o estado das credenciais; Enter continua, `s` salta nas boas-vindas, `q` fecha; o fluxo que escreve as credenciais ainda não existe, T3b), o estado, a ajuda (`?`), os detalhes (`d`) e a paleta de comandos (`:`, só mostra o comando). Com um ecrã aberto o Esc fecha-o em vez de sair e não se abre outro por cima; `q` sai sempre, menos na paleta, onde escreve na pesquisa. O rodapé só mostra as teclas que fazem algo (`TECLAS_VIVAS` em `ecra-tatico.js`), e cada passo acrescenta a sua. O resto (consola `l`, fluxo das credenciais, credenciais, turmas, ensaio, automação) continua no estilo antigo, que é o de `npm run cli` até ao T7.
+
+## Navegação e cor da marca (R176: D184, D185 e D186)
+
+O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para navegar pelas turmas nem pelas configurações livremente; a moldura não tem a cor do fundo; a UI parece por terminar, falta cor no nome e nos acentos. Esta secção fixa o que se quer; o código vem nas rondas R177 e R178.
+
+### Mapa de ecrãs e teclas (como está no código na R175)
+
+| Ecrã | Como se abre | Como se sai | Quando não abre |
+| --- | --- | --- | --- |
+| Estado | é o ecrã de base | `q` ou Esc fecham a app | — |
+| Ajuda | `?` no estado | `?` ou Esc | — |
+| Detalhes | `d` no estado | `d` ou Esc | — |
+| Paleta | `:` no estado | Esc (o `q` escreve na pesquisa) | — |
+| Turmas | `t` no estado | Esc volta; `q` fecha a app | sem proposta legível, ou perto da hora H (D160) |
+| Ensaio | `e` no estado | Esc volta (e pára o processo); `q` escreve no campo | sem lançador, ou perto da hora H |
+| Automação | `a` no estado | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
+| Credenciais | `c` no arranque | Esc cancela | só no primeiro arranque |
+| Boas-vindas e arranque | no primeiro arranque | Enter continua, `s` salta (só nas boas-vindas), `q` fecha | — |
+
+### O que falha hoje (lido no código, `acaoDaTecla` em `ecra-tatico.js`)
+
+1. Todas as teclas de abrir (`t`, `e`, `a`, `d`, `?`, `:`) só funcionam **a partir do estado**: de dentro de um ecrã é preciso fechar primeiro.
+2. **Não há ecrã de configurações.** O que o dono quer mudar (credenciais, modo, hora H, automação) está espalhado ou só no `.env` e no `config.json`.
+3. As setas ← → no estado só mudam alguma coisa no `--demo`.
+4. Nos ecrãs com campo de texto o `q` escreve-se; a saída é o Esc, e nada garante uma saída que valha sempre.
+5. Quando `t` e `e` não abrem (sem proposta, ou na janela da hora H), o rodapé não diz porquê.
+
+### D184: regras de navegação
+
+1. **Esc volta sempre um nível** e nenhum ecrã o ignora. No estado, Esc fecha a app.
+2. **`Ctrl+C` sai sempre, de qualquer ecrã**, também com um campo de texto aberto. A R177 começa por verificar o que o Ink faz hoje com o `Ctrl+C` e põe um teste a fixá-lo.
+3. **O rodapé diz sempre como voltar e como sair**, e quando uma tecla não abre diz porquê (sem proposta, janela da hora H, sem agente).
+4. **Qualquer ecrã se abre e se fecha a qualquer momento, sem efeitos.** Nada grava, corre ou instala sem confirmação escrita; fechar nunca confirma nada.
+5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
+6. **Turmas:** ← → entre grupos (incluindo voltar a um já respondido), ↑↓ entre turmas, e sair a meio sem gravar.
+7. **Configurações:** um ecrã próprio, aberto por tecla do estado. O conteúdo está **por decidir** (ver abaixo).
+8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele.
+
+**Por decidir (o dono):** o que há em Configurações. Proposta: credenciais, modo (simulação ou gravação real), hora H e automação, cada um aberto no mesmo ecrã que já existe e só a partir daí. Nada que grave sem confirmação.
+
+### D185: cor da marca
+
+- O nome «SNIPER» no cabeçalho e os acentos (a marca da linha selecionada, o selo, os títulos) usam uma **cor de marca** vermelha.
+- É um vermelho **diferente do vermelho de erro**, para um erro não parecer só mais um acento. O de erro continua a ser o único que quer dizer «falhou» (D150).
+- Contraste mínimo de 4,5:1 com o fundo `#141416`, medido em teste, como na D163. O valor exacto fixa-se na R178, com esse teste.
+- Escolhida a opção A (marca distinta do erro) por defeito; o dono pode mudar para B (o mesmo vermelho) até à R178.
+
+### D186: moldura
+
+- O critério é medido: **a margem do terminal tem de ter exactamente o `#141416`** do fundo do Sniper.
+- A causa por descobrir na R178 (o código já pinta o fundo ao abrir e repõe-no ao sair, mas a cor vista não bate). O dono dá o valor real da moldura, por captura de ecrã ou pelo Digital Color Meter do macOS em sRGB.
+- Nada do que fica combinado aqui depende de um perfil do Terminal.app feito à mão (D168): a CLI tem de ficar certa sozinha.
+

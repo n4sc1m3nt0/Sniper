@@ -1,7 +1,13 @@
-<!-- CHANGELOG_FINGERPRINT: seq=175 file=SNIPER_PROJECT_STATUS-175.md app_sha256_12=c59f625e8998 changelog_sha256_12=e119e840760d (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=176 file=SNIPER_PROJECT_STATUS-176.md app_sha256_12=aeb3306b15f5 changelog_sha256_12=15e5f06bfc44 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`
+
+## Round 176 — Decisões de navegação e cor, só docs (v2.0.176)
+
+- **Pedido do dono:** depois de ver a CLI tática, disse que não dá para navegar pelas turmas e pelas configurações, que a moldura não tem a cor do fundo e que a UI parece por terminar; pediu decidir antes de trabalhar e uma ronda de docs antes da de código; respondeu `ok` às propostas.
+- **Docs:** D184 (navegação), D185 (cor de marca) e D186 (moldura) no ROADMAP; nova secção em `docs/DESIGN-CLI.md` com o mapa de ecrãs e teclas lido do código (`acaoDaTecla`), as cinco falhas de hoje e as regras.
+- **Sem código nem testes novos.** Por decidir: o conteúdo de Configurações. O `ok` foi tomado como aceitar a opção A do vermelho.
 
 ## Round 175 — T9: o que sobrava do estilo antigo apagado (v2.0.175)
 

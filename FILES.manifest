@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	f5d5f3fe	305
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d982c72c	17060
+CHANGELOG.md	744c4a6c	17782
 CLAUDE.md	8f41ef3b	5459
-FILES.baseline.json	2ae85fee	55906
+FILES.baseline.json	2125c103	55906
 README.md	7094f240	28693
-ROADMAP.md	94b67f4a	86269
-SNIPER_PROJECT_STATUS-175.md	96fdd42f	151892
+ROADMAP.md	25f2516d	87440
+SNIPER_PROJECT_STATUS-176.md	9bba7ba4	153490
 chicla.policy.json	505cfc10	288
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -83,7 +83,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	2376f8c1	20614
+docs/DESIGN-CLI.md	491ae54f	24932
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -359,4 +359,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	43a2e5dc	449
+version.mjs	59337ec8	449
