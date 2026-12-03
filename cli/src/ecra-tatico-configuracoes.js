@@ -1,7 +1,7 @@
 // Ecrã de Configurações («c») na linguagem tática, R181 (N5; D184, D187 a D189). Quatro linhas: as credenciais e a automação abrem o ecrã que já existe
 // (o `aoAbrir` é do anfitrião, que volta aqui com o Esc); o modo e a hora H só se mostram, porque não há ecrã que os mude e passar a gravação real
 // é um ato do dono (regra 2). A vista não lê nem grava nada; o `FluxoConfiguracoesTatico` só guarda o cursor.
-import { createElement as h, useState } from 'react';
+import { createElement as h, useState, useEffect } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
@@ -42,11 +42,12 @@ export function EcraConfiguracoesTatico({ modo, hora = '', horaH = '', credencia
 }
 
 /**
- * O cursor vive aqui; Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H. O Esc e o `q` são do anfitrião.
- * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void } & Parameters<typeof EcraConfiguracoesTatico>[0]} props
+ * O cursor vive aqui (começa em `cursorInicial` e `aoMover` diz ao anfitrião onde está, para o repor ao voltar, R182); Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H. O Esc e o `q` são do anfitrião.
+ * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void } & Parameters<typeof EcraConfiguracoesTatico>[0]} props
  */
-export function FluxoConfiguracoesTatico({ aoAbrir, ...resto }) {
-    const [cursor, definirCursor] = useState(0);
+export function FluxoConfiguracoesTatico({ aoAbrir, cursorInicial = 0, aoMover, ...resto }) {
+    const [cursor, definirCursor] = useState(cursorInicial);
+    useEffect(() => { aoMover?.(cursor); }, [cursor]); // R182: o anfitrião guarda a linha, porque este ecrã desmonta-se quando se abre outro por cima e, ao voltar, o cursor recomeçava na primeira
     const abrem = { credenciais: Boolean(resto.credenciais), automacao: Boolean(resto.comAutomacao) };
     useInput((_entrada, chave) => {
         if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));

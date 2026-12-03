@@ -192,6 +192,29 @@ test('app: Enter na automação abre o ecrã da automação, o Esc volta às Con
     } finally { m.a.unmount(); }
 });
 
+test('app (R182): ao voltar das credenciais ou da automação o cursor fica na linha de onde se saiu, e uma abertura nova com `c` recomeça na primeira', async () => {
+    const linhaDoCursor = m => m.quadro().split('\n').find(l => l.includes('❯')) ?? '';
+    const m = montar();
+    try {
+        await m.premir('c');
+        assert.match(linhaDoCursor(m), /Credenciais/);
+        await m.premir(ENTER); await m.premir(ESC);
+        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(linhaDoCursor(m), /Credenciais/, 'credenciais: a linha de onde se saiu');
+        for (let i = 0; i < 3; i++) await m.premir(BAIXO);
+        assert.match(linhaDoCursor(m), /Automação/);
+        await m.premir(ENTER);
+        assert.match(m.quadro(), /AUTOMAÇÃO/);
+        await m.premir(ESC);
+        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(linhaDoCursor(m), /Automação/, 'automação: a linha de onde se saiu, não a primeira');
+        await m.premir(ESC);
+        assert.match(m.quadro(), /ALVOS/);
+        await m.premir('c');
+        assert.match(linhaDoCursor(m), /Credenciais/, 'uma abertura nova recomeça na primeira linha');
+    } finally { m.a.unmount(); }
+});
+
 test('app: o modo e a hora H não se mudam por nenhuma tecla, e nada abre por cima das Configurações (D187, D189)', async () => {
     const m = montar({ lerTurmas: () => ({ erro: null, grupos: [{ indice: 0, uc: 'UC', tipo: null, oferta: ['T1'] }], jaPreenchidas: 0 }) });
     try {

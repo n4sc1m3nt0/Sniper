@@ -18,7 +18,9 @@ const TECLAS = {
     '?': 'ajuda',
     d: 'detalhes',
     ':': 'comandos',
+    e: 'ensaio',
     t: 'turmas',
+    a: 'automação',
     c: 'configurações',
     q: 'fechar (o bot continua)'
 };
