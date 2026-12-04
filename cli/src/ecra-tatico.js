@@ -7,6 +7,7 @@ import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 import { useDadosAoVivo } from './ao-vivo.js';
+import { PainelConsola, INTERVALO_DA_CONSOLA_MS } from './consola.js';
 import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas-taticas.js';
 import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 import { EcraDetalhesTatico } from './ecra-tatico-detalhes.js';
@@ -134,14 +135,14 @@ function Veredicto({ estado }) {
     ];
 }
 
-function Registo({ estado, largura, n }) {
-    return h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: 1 },
+function Registo({ estado, largura, n, crescer = true }) {
+    return h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: crescer ? 1 : 0 },
         h(Titulo, { nome: 'REGISTO', largura }),
         ...estado.registo.slice(-n).map((r, i) => h(Text, { key: i, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, `${r.hora}  `), h(Text, { color: T.texto }, r.texto))));
 }
 
 /** O 80×24: a mesma informação em menos linhas (situação, hora H e prontidão numa linha cada). */
-function CorpoCompacto({ estado, colunas, linhas, vivas }) {
+function CorpoCompacto({ estado, colunas, linhas, vivas, consola }) {
     const interior = colunas - 2;
     const prontidao = resumoDaProntidao(estado.prontidao);
     const feitos = estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, '  ', h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓' : '○'), `${p.nome.trim()} ${p.hora}`));
@@ -154,19 +155,21 @@ function CorpoCompacto({ estado, colunas, linhas, vivas }) {
         h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
-        h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
+        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
+            : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4 }))
     ];
 }
 
 /** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. */
-export function EcraTatico({ estado, colunas, linhas, vivas }) {
+export function EcraTatico({ estado, colunas, linhas, vivas, consola }) {
     const raiz = raizTatica({ colunas, linhas });
     if (colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS) return h(PequenoDemais, { colunas, linhas });
-    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas }));
+    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
     const nRegisto = Math.max(1, linhas - LINHAS_FIXAS);
+    const registoCurto = Math.min(6, Math.max(2, Math.floor(nRegisto / 3)));
     return h(Box, raiz,
         ...Cabecalho({ estado, interior }),
         h(Text, null, ' '),
@@ -182,7 +185,9 @@ export function EcraTatico({ estado, colunas, linhas, vivas }) {
                 h(Text, { color: T.secundario }, `  ${estado.situacao[1]}`)),
             h(ColunaDireita, { estado })),
         h(Text, null, ' '),
-        h(Registo, { estado, largura: interior, n: nRegisto }),
+        ...(consola && nRegisto - registoCurto - 1 >= 2
+            ? [h(Registo, { key: 'registo', estado, largura: interior, n: registoCurto, crescer: false }), h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: nRegisto - registoCurto - 1 })] // R226 (U10): o resumo em cima, o bruto por baixo
+            : [h(Registo, { key: 'registo', estado, largura: interior, n: nRegisto })]),
         h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, comAlvos: estado.alvos.length > 0, largura: colunas - 4 })));
 }
 
@@ -239,7 +244,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarConfigurar, lerAutomacao, executarAutomacao, semMovimento = false } = {}) {
+export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -256,6 +261,8 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const [faltamTurmas, definirFaltamTurmas] = useState(boasVindas?.turmasPorEscolher ?? 0); // para a barra de passos do arranque
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
+    const bruto = useDadosAoVivo(ecra === null && lerConsola ? lerConsola : SEM_LEITURA, intervaloConsolaMs); // R226 (U10): a CONSOLA lê mais depressa que o estado e só no estado
+    const consola = lerConsola ? (Array.isArray(bruto) ? bruto : []) : undefined;
     const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const estadoVisto = achado >= 0 ? { ...estado, selecionado: achado } : estado; // a `▌` e os detalhes seguem a escolha
@@ -323,7 +330,7 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado: estadoVisto, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
-    return h(EcraTatico, { estado: estadoVisto, vivas, ...tamanho });
+    return h(EcraTatico, { estado: estadoVisto, vivas, consola, ...tamanho });
     };
     return h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior }) }, vista()); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

@@ -19,6 +19,7 @@ import { precisaDeBoasVindas } from './onboarding.js';
 import { gravarEscolhas } from './gravar-escolhas.js';
 import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
 import { lancarConfigurar as lancarProcessoDoConfigurar } from './configurar.js';
+import { lerConsola as lerConsolaDoLog } from './consola.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao } from './automacao.js';
 import { readFileSync } from 'node:fs';
 import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
@@ -135,7 +136,7 @@ export async function executar({
         stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
-        instancia = renderizar(criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerTaticoAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarConfigurar, semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerTaticoAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

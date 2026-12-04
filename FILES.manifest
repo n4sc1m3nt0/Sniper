@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	61a4aba5	43655
+CHANGELOG.md	6d6eb643	45574
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	1a151c7d	70334
+FILES.baseline.json	391856e4	70493
 README.md	95c1d977	28642
-ROADMAP.md	15685f56	119451
-SNIPER_PROJECT_STATUS-225.md	78f132b9	230593
+ROADMAP.md	931340a6	119900
+SNIPER_PROJECT_STATUS-226.md	71a5cef4	231687
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -16,6 +16,7 @@ cli/src/ao-vivo.js	c86156a8	937
 cli/src/automacao.js	bef13425	12682
 cli/src/campo-texto.js	9bed4cde	2744
 cli/src/configurar.js	aedc9fab	2195
+cli/src/consola.js	288cf171	1720
 cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	fcf6bcd5	17300
@@ -30,9 +31,9 @@ cli/src/ecra-tatico-detalhes.js	a0ca45bf	6189
 cli/src/ecra-tatico-ensaio.js	eb15fa0a	12065
 cli/src/ecra-tatico-paleta.js	65bb442d	5858
 cli/src/ecra-tatico-turmas.js	a400cd6d	21333
-cli/src/ecra-tatico.js	b13590dd	30247
+cli/src/ecra-tatico.js	1e612b43	31352
 cli/src/ensaio.js	9016978d	5202
-cli/src/entrada.js	e32577a1	11363
+cli/src/entrada.js	8b03177b	11476
 cli/src/escrever-env.js	49ab5fd3	4767
 cli/src/fundo-terminal.js	39e58fc8	4165
 cli/src/gravar-escolhas.js	491a0886	3708
@@ -103,6 +104,7 @@ cli/test/sem-spinner-de-pontos.test.js	7398b585	1284
 cli/test/tema.test.js	be4e98d2	2145
 cli/test/trilho-onde-estou.test.js	7f55f067	6776
 cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	acbf09b9	5633
+cli/test/u10-consola.test.js	76024c8b	6705
 cli/test/u2-terminal-app-24-bits.test.js	55a720a5	3918
 cli/test/u2b-titulo-da-janela.test.js	d348f040	10364
 cli/test/u6a-fundo-da-linha.test.js	6120e50f	7281
@@ -448,4 +450,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	3e56092a	449
+version.mjs	0089b19b	449
