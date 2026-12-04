@@ -6,7 +6,7 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 import { resumoDoEnsaio, ucAEnsaiar, semHora } from './ensaio.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { janelaEmTorno } from './ecra-tatico-turmas.js';
@@ -71,6 +71,16 @@ function Fim({ fim, registo, interior, espaco }) {
     ];
 }
 
+/** R215 (U6g): o painel da direita (a 100×30 ou mais), texto fixo: o que o ensaio faz depois do «sim» (aviso) e a legenda dos sinais (resumo com totais). */
+function PainelDoEnsaio({ fase }) {
+    const aviso = fase === 'aviso';
+    const linhas = aviso
+        ? [['1 Abre o browser e entra', T.texto], ['2 Marca e restaura as checkboxes', T.texto], ['3 Nunca clica em Gravar', T.dados], ['Esc cancela e fecha o browser.', T.secundario]]
+        : [['✓ ensaiada', SIMBOLO.ok[1]], ['○ já inscrita', SIMBOLO['ja-inscrito'][1]], ['✗ falhou', SIMBOLO.falhou[1]]];
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: aviso ? 'DEPOIS DO «SIM»' : 'LEGENDA', largura: DIREITA }),
+        ...linhas.map(([l, cor], i) => h(Text, { key: `p${i}`, color: cor }, l)));
+}
+
 /**
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, fase: 'aviso' | 'a-correr' | 'fim', bloqueio?: string | null, texto?: string,
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, fotograma?: number, semMovimento?: boolean }} props
@@ -82,14 +92,18 @@ export function EcraEnsaioTatico({ modo, hora, colunas, linhas, fase, bloqueio =
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
             : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']]; // D184 (R178): o `q` escreve no campo, por isso o rodapé diz como sair
+    const comTotais = fase === 'fim' && !bloqueio && !fim?.erro && !fim?.sinal && fim?.codigo === 0 && Boolean(resumoDoEnsaio(registo).totais);
+    const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && !bloqueio && (fase === 'aviso' || comTotais); // R215 (U6g): o registo, o erro e o bloqueio precisam da largura toda
+    const esq = comPainel ? colunas - DIREITA - 1 : colunas;
+    const largura = esq - 2;
     const corpo = bloqueio ? [titulo('ENSAIO', interior), linha('bloqueio', T.aviso, bloqueio)]
-        : fase === 'aviso' ? Aviso({ texto, cursor, interior })
+        : fase === 'aviso' ? Aviso({ texto, cursor, interior: largura })
             : fase === 'a-correr' ? ACorrer({ registo, fotograma, semMovimento, interior, espaco })
-                : Fim({ fim, registo, interior, espaco });
+                : Fim({ fim, registo, interior: largura, espaco });
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...corpo,
+        ...(comPainel ? [h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoEnsaio, { fase }))] : corpo),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }

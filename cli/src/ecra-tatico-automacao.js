@@ -7,7 +7,7 @@ import { createElement as h, useEffect, useRef, useState } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { vazio, editarComTecla, colarVisivel } from './campo-texto.js';
 import { TATICO as T } from './tema-tatico.js';
-import { Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 import { Tecla, linha, titulo } from './ecra-tatico-ensaio.js';
 import { limparLinha } from './ensaio.js';
 
@@ -24,7 +24,15 @@ const passo = (chave, estado, texto) => {
     return h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto }, h(Text, { color: cor }, `${simbolo} `), texto));
 };
 
-function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interior }) {
+/** R215 (U6g): o painel da direita no plano (a 100×30 ou mais): o que já está no computador, um sinal por linha, e o «remover» só com algo instalado. Só lê `estado`. */
+function PainelDoEstado({ estado, podeRemover }) {
+    const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], ['despertar agendado', estado.despertarAgendado]] : [];
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'JÁ NO COMPUTADOR', largura: DIREITA }),
+        ...(ja.length ? ja.map(([nome, ok]) => h(Text, { key: nome, color: T.texto }, h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome)) : [h(Text, { key: 'x', color: T.secundario }, 'Estado não lido.')]),
+        ...(podeRemover ? [h(Text, { key: 'r', color: T.secundario, wrap: 'wrap' }, 'remover tira o agente e o despertar.')] : []));
+}
+
+function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interior, comPainel = false }) {
     const { plano, alvo, estado } = dados;
     const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], ['despertar agendado', estado.despertarAgendado]] : [];
     return [
@@ -36,7 +44,7 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
             ? h(Box, { key: 'modo', paddingX: 1 }, h(Text, { color: T.vermelho, bold: true, wrap: 'wrap' }, 'GRAVAÇÃO REAL: o agendador vai inscrever a sério na hora H (DRY_RUN=false no .env).'))
             : linha('modo', T.secundario, 'Em simulação o agendador não grava nada. O modo muda no .env, não aqui.'),
         linha('nota', T.secundario, 'Deixa o Mac ligado à corrente e com a tampa aberta; o macOS pede a palavra-passe do administrador numa janela sua.'),
-        ...(ja.length ? [h(Box, { key: 'ja', paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.secundario }, 'Já no computador:  ',
+        ...(ja.length && !comPainel ? [h(Box, { key: 'ja', paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.secundario }, 'Já no computador:  ',
             ...ja.map(([nome, ok], i) => h(Text, { key: nome }, i ? '  ' : '', h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome))))] : []),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, `Escreve ${PEDIDO_DO_SIM} e carrega em Enter para instalar${podeRemover ? ` (ou ${PEDIDO_DE_REMOVER} para tirar)` : ''}: `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
@@ -114,6 +122,8 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const plano = dados?.plano;
+    const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && Boolean(dados) && Boolean(plano.ok) && fase === 'plano'; // R215 (U6g): só o plano; a trabalhar e o fim ficam numa coluna
+    const esq = comPainel ? colunas - DIREITA - 1 : colunas;
     let corpo;
     let teclas = [['Esc', 'volta'], ['Ctrl+C', 'sair']];
     if (!dados) corpo = [titulo('AUTOMAÇÃO', interior), linha('erro', T.vermelho, 'Não consegui ler o estado do computador.')];
@@ -125,13 +135,13 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
         teclas = [['', 'a aguardar'], ['Ctrl+C', 'sair']];
     } else if (fase === 'fim') corpo = Fim({ resultado, qual: qual.current, plano, interior });
     else {
-        corpo = Plano({ dados, modo, texto, cursor: campo.c, podeRemover, interior });
+        corpo = Plano({ dados, modo, texto, cursor: campo.c, podeRemover, interior: esq - 2, comPainel });
         teclas = [['Enter', podeRemover ? 'sim instala · remover tira' : 'instala (só com sim)'], ['Esc', 'volta'], ['Ctrl+C', 'sair']];
     }
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...corpo,
+        ...(comPainel ? [h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoEstado, { estado: dados.estado, podeRemover }))] : corpo),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: nome, tecla, texto: nome })))));
 }
