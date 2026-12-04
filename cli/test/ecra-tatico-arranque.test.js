@@ -129,15 +129,15 @@ async function comApp(props, corpo) {
 }
 const tudo = { arranque: nada, boasVindas: { turmasPorEscolher: 5 }, comAutomacao: false };
 
-test('AppTatico: no primeiro arranque abre nas boas-vindas, Enter leva ao arranque e outro Enter ao estado', () => comApp(tudo, async ({ lastFrame, stdin }) => {
+test('AppTatico: no primeiro arranque abre nas boas-vindas, Enter leva ao arranque e, sem credenciais, outro Enter fica lá (R224, U8, D237)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
     assert.match(texto(lastFrame()), /PASSO 1 DE 4/);
     stdin.write('\r');
     await esperar();
     assert.match(texto(lastFrame()), /CREDENCIAIS/);
     stdin.write('\r');
     await esperar();
-    assert.match(texto(lastFrame()), /Pronto para a hora H/);
-    assert.doesNotMatch(texto(lastFrame()), /CREDENCIAIS|PASSO/);
+    assert.match(texto(lastFrame()), /primeiro as credenciais/i, 'diz o que falta em vez de saltar para o estado');
+    assert.doesNotMatch(texto(lastFrame()), /Pronto para a hora H/);
 }));
 
 test('AppTatico: `s` salta tudo e vai direto ao estado; depois o `?` já abre a ajuda', () => comApp(tudo, async ({ lastFrame, stdin }) => {

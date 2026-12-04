@@ -76,7 +76,7 @@ export function EcraBoasVindasTatico({ modo, hora = '', credenciais, turmasPorEs
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean }, comFluxo?: boolean, colunas: number, linhas: number }} props `comFluxo`: há como escrever o `.env`, por isso o rodapé promete o `c` (R165). */
-export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = false, colunas, linhas }) {
+export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = false, passos = null, nota = null, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { existe, utilizador, palavraPasse } = credenciais;
@@ -88,10 +88,12 @@ export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = fa
         ? 'Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.'
         : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.');
     const corpo = [
+        ...(passos ? [secao('passo', `PASSO ${Math.min(passos.atual, passos.passos.length)} DE ${passos.passos.length}`, larguraEsq), h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos: passos.passos, atual: passos.atual })), branco('sp0')] : []), // R224 (U8): a barra do onboarding também no arranque
         secao('credenciais', 'CREDENCIAIS', larguraEsq),
         campo('utilizador', 'Utilizador', utilizador, 'preenchido'),
         campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),
-        ...(largo ? [] : [branco('sp2'), linha('onde', onde), ...(copiar ? [linha('copiar', copiar)] : [])])
+        ...(largo ? [] : [branco('sp2'), linha('onde', onde), ...(copiar ? [linha('copiar', copiar)] : [])]),
+        ...(nota ? [branco('sp3'), linha('nota', h(Text, { color: T.aviso }, nota))] : [])
     ];
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

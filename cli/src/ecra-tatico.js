@@ -16,6 +16,8 @@ import { FluxoTurmasTatico } from './ecra-tatico-turmas.js';
 import { FluxoConfiguracoesTatico } from './ecra-tatico-configuracoes.js';
 import { FluxoEnsaioTatico } from './ecra-tatico-ensaio.js';
 import { FluxoConfigurarTatico } from './ecra-tatico-configurar.js';
+import { credenciaisCompletas } from './credenciais.js';
+import { passosDoOnboarding } from './onboarding.js';
 import { FluxoAutomacaoTatico } from './ecra-tatico-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-tatico-paleta.js';
@@ -250,6 +252,8 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const [bloqueioEnsaio, definirBloqueioEnsaio] = useState(null); // lido ao abrir o `e` (R170): a proposta pode ter mudado
     const [anterior, definirAnterior] = useState(null); // R181: 'configuracoes' quando as credenciais ou a automação foram abertas a partir delas; o Esc volta lá
     const [cursorConfiguracoes, definirCursorConfiguracoes] = useState(0); // R182: a linha das Configurações, para o Esc a repor onde estava; uma abertura nova com `c` volta à primeira
+    const [notaArranque, definirNotaArranque] = useState(null); // R224 (U8): o que falta quando o Enter do arranque não avança
+    const [faltamTurmas, definirFaltamTurmas] = useState(boasVindas?.turmasPorEscolher ?? 0); // para a barra de passos do arranque
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
@@ -282,30 +286,40 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
         else if (acao === 'paleta-tecla') definirPaleta(p => reduzirPaleta(p, { tecla, chave }));
         else if (acao === 'abrir-credenciais') { definirAnterior(null); definirEcra('credenciais'); }
         else if (acao === 'abrir-configuracoes') { definirCredenciais(lerCredenciaisSeguras(relerCredenciais, credenciais)); definirAnterior(null); definirCursorConfiguracoes(0); definirEcra('configuracoes'); }
-        else if (acao === 'abrir-turmas') { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }
+        else if (acao === 'abrir-turmas') { definirAnterior(null); definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }
         else if (acao === 'abrir-automacao') { definirAnterior(null); definirEcra('automacao'); }
-        else if (acao === 'abrir-ensaio') { definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirEcra('ensaio'); }
+        else if (acao === 'abrir-ensaio') { definirAnterior(null); definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirEcra('ensaio'); }
         else if (acao === 'fechar-ecra' || acao === 'saltar') definirEcra(null);
         else if (acao === 'voltar-boas-vindas') definirEcra('boas-vindas');
-        else if (acao === 'continuar') definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null));
+        else if (acao === 'continuar') { if (ecra === 'arranque' && boasVindas) seguirOnboarding(); else definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null)); }
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     });
+    const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
+        definirNotaArranque(null);
+        if (!credenciaisCompletas(credenciais)) { definirNotaArranque(escreverCredenciais ? 'Faz primeiro as credenciais: carrega em c.' : 'Faz primeiro as credenciais no .env (copia o .env.example).'); return; }
+        const proposta = lerPropostaSegura(lerTurmas);
+        definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length);
+        if (lerTurmas && (proposta.erro || proposta.grupos.length > 0)) { definirTurmas(proposta); definirAnterior('arranque'); definirEcra('turmas'); return; }
+        if (lancarEnsaio) { definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirAnterior('arranque'); definirEcra('ensaio'); return; }
+        definirEcra(null);
+    };
     const voltarOu = destino => { if (anterior === 'configuracoes') { definirAnterior(null); definirEcra('configuracoes'); } else definirEcra(destino); }; // o Esc volta um nível: às Configurações se foi delas que se veio
     const aoTerminarCredenciais = escreveu => { // ao voltar ao arranque relê-se o estado; se a leitura falha, fica o que se tinha
         if (escreveu && relerCredenciais) { try { definirCredenciais(relerCredenciais()); } catch { /* fica o estado anterior */ } }
+        definirNotaArranque(null);
         voltarOu('arranque');
     };
     const vista = () => {
     if (ecra === 'boas-vindas') return h(EcraBoasVindasTatico, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, ...tamanho });
-    if (ecra === 'arranque') return h(EcraArranqueTatico, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), ...tamanho });
+    if (ecra === 'arranque') return h(EcraArranqueTatico, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao }) : null, nota: notaArranque, ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciaisTatico, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
     if (ecra === 'configuracoes') return h(FluxoConfiguracoesTatico, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, aoAbrir: qual => { definirAnterior('configuracoes'); definirEcra(qual); }, ...tamanho });
     const vivas = teclasVivas({ comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });
     if (ecra === 'automacao') return h(FluxoAutomacaoTatico, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => voltarOu(null), ...tamanho });
-    if (ecra === 'ensaio') return h(FluxoEnsaioTatico, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => definirEcra(null), ...tamanho });
+    if (ecra === 'ensaio') return h(FluxoEnsaioTatico, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
     if (ecra === 'configurar') return h(FluxoConfigurarTatico, { modo: estado.modo, hora: estado.hora, lancar: lancarConfigurar, semMovimento, aoTerminar: () => { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }, ...tamanho }); // R222 (U7c): o Esc volta às turmas, que leem a proposta de novo
-    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
+    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else definirEcra(null); }, aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado: estadoVisto, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });

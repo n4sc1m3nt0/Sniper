@@ -11,6 +11,10 @@ const nomeDe = ecra => MAPA_DE_ECRAS.find(e => e.ecra === ecra)?.nome?.trim().to
 export function trilhoDoEcra({ ecra, anterior = null }) {
     const nome = nomeDe(ecra);
     if (!ecra || !nome || ecra === 'boas-vindas' || ecra === 'arranque') return null;
+    if (anterior === 'arranque') { // R224 (U8): o onboarding abre as turmas e o ensaio a partir do arranque, e o Esc volta lá
+        if (ecra === 'turmas' || ecra === 'ensaio') return [nomeDe('arranque'), nome];
+        if (ecra === 'configurar') return [nomeDe('arranque'), nomeDe('turmas'), nome];
+    }
     if (ecra === 'credenciais' && anterior !== 'configuracoes') return [nomeDe('arranque'), nome]; // só se abrem do arranque ou das Configurações
     if (anterior === 'configuracoes' && (ecra === 'credenciais' || ecra === 'automacao')) return [nomeDe(null), nomeDe('configuracoes'), nome];
     if (ecra === 'configurar') return [nomeDe(null), nomeDe('turmas'), nome]; // R222 (U7c): abre-se a partir das turmas, e o Esc volta lá

@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+
+// R224 (U8, D237): o Enter do arranque, no primeiro arranque (com boas-vindas), leva ao primeiro passo por fazer: credenciais (fica, com uma nota),
+// turmas, ensaio e, no fim, o estado. O Esc das turmas e do ensaio volta ao arranque ou ao estado. Só `--arranque` (sem boas-vindas) fica como estava.
+// Nenhum teste lança nada a sério: lançador, leitor e escritor são falsos (regras 1 e 2).
+process.env.FORCE_COLOR = '3';
+const { render } = await import('ink-testing-library');
+const { AppTatico } = await import('../src/ecra-tatico.js');
+const { trilhoDoEcra } = await import('../src/trilho.js');
+
+const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
+const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const ENTER = '\r';
+const ESC = '\u001B';
+const COMPLETAS = { existe: true, utilizador: true, palavraPasse: true };
+const SEM_PALAVRA = { existe: true, utilizador: true, palavraPasse: false };
+const SEM_PROPOSTA = { erro: 'Ainda não há config.proposto.json.', grupos: [], jaPreenchidas: 0 };
+const POR_ESCOLHER = { erro: null, grupos: [{ uc: 'Física', tipo: 'T', oferta: ['T1', 'T2'] }], jaPreenchidas: 0 };
+const FEITA = { erro: null, grupos: [], jaPreenchidas: 1 };
+
+function montar({ credenciais = COMPLETAS, proposta = FEITA, boasVindas = { turmasPorEscolher: 0 }, ...extra } = {}) {
+    const a = render(h(AppTatico, {
+        arranque: credenciais, boasVindas, semMovimento: true,
+        escreverCredenciais: () => ({}), relerCredenciais: () => credenciais,
+        lerTurmas: () => proposta, lancarEnsaio: () => ({ cancelar() {}, pid: 1 }), lancarConfigurar: () => ({ cancelar() {}, pid: 1 }), ...extra
+    }));
+    const quadro = () => semCor(a.lastFrame());
+    const premir = async t => { a.stdin.write(t); await esperar(); };
+    return { a, quadro, premir };
+}
+const noArranque = async m => { await m.premir(ENTER); assert.match(m.quadro(), /CREDENCIAIS/, 'das boas-vindas ao arranque'); };
+
+test('trilhoDoEcra: turmas, ensaio e configurar abertos a partir do arranque dizem de onde vêm', () => {
+    assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: 'arranque' }), ['ARRANQUE', 'TURMAS']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'ensaio', anterior: 'arranque' }), ['ARRANQUE', 'ENSAIO']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'configurar', anterior: 'arranque' }), ['ARRANQUE', 'TURMAS', 'CONFIGURAR']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: null }), ['ESTADO', 'TURMAS']);
+});
+
+test('sem as credenciais completas o Enter do arranque não avança: fica e diz o que falta', async () => {
+    const m = montar({ credenciais: SEM_PALAVRA });
+    try {
+        await noArranque(m);
+        await m.premir(ENTER);
+        assert.match(m.quadro(), /CREDENCIAIS/);
+        assert.match(m.quadro(), /primeiro as credenciais/i);
+        assert.doesNotMatch(m.quadro(), /ALVOS/);
+    } finally { m.a.unmount(); }
+});
+
+for (const [nome, proposta] of [['sem proposta', SEM_PROPOSTA], ['com grupos por escolher', POR_ESCOLHER]]) {
+    test(`credenciais feitas, turmas ${nome}: o Enter do arranque abre as turmas e o Esc volta ao arranque`, async () => {
+        const m = montar({ proposta });
+        try {
+            await noArranque(m);
+            await m.premir(ENTER);
+            assert.match(m.quadro(), /ARRANQUE › TURMAS/);
+            await m.premir(ESC);
+            assert.match(m.quadro(), /CREDENCIAIS/, 'o Esc volta ao arranque, não ao estado');
+            assert.doesNotMatch(m.quadro(), /ALVOS/);
+        } finally { m.a.unmount(); }
+    });
+}
+
+test('conta e turmas feitas: o Enter do arranque abre o ensaio e o Esc dele termina no estado', async () => {
+    const m = montar({ proposta: FEITA });
+    try {
+        await noArranque(m);
+        await m.premir(ENTER);
+        assert.match(m.quadro(), /ENSAIO · SITE REAL/);
+        assert.match(m.quadro(), /ARRANQUE › ENSAIO/);
+        await m.premir(ESC);
+        assert.match(m.quadro(), /ALVOS/, 'o onboarding acabou: estado');
+    } finally { m.a.unmount(); }
+});
+
+test('o arranque do primeiro arranque mostra a barra de passos; só com --arranque (sem boas-vindas) não, e o Enter vai ao estado como antes', async () => {
+    const com = montar({ proposta: POR_ESCOLHER, boasVindas: { turmasPorEscolher: 1 } });
+    try { await noArranque(com); assert.match(com.quadro(), /PASSO 2 DE 4/); } finally { com.a.unmount(); }
+    const so = montar({ boasVindas: null, proposta: POR_ESCOLHER });
+    try {
+        assert.match(so.quadro(), /CREDENCIAIS/);
+        assert.doesNotMatch(so.quadro(), /PASSO \d DE/);
+        await so.premir(ENTER);
+        assert.match(so.quadro(), /ALVOS/);
+    } finally { so.a.unmount(); }
+});
+
+test('depois do onboarding, o `t` do estado abre as turmas com o trilho do estado (nada fica do arranque)', async () => {
+    const m = montar({ proposta: POR_ESCOLHER, boasVindas: { turmasPorEscolher: 1 } });
+    try {
+        await noArranque(m);
+        await m.premir(ENTER); // turmas, a partir do arranque
+        await m.premir(ESC); // arranque
+        await m.premir(ESC); // boas-vindas
+        await m.premir('s'); // salta: estado
+        assert.match(m.quadro(), /ALVOS/);
+        await m.premir('t');
+        assert.match(m.quadro(), /ESTADO › TURMAS/);
+        await m.premir(ESC);
+        assert.match(m.quadro(), /ALVOS/, 'o Esc volta ao estado, não ao arranque');
+    } finally { m.a.unmount(); }
+});
