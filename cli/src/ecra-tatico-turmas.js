@@ -134,7 +134,7 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, marg
  *   proposta: { erro: string | null, grupos: { uc: string, tipo: string | null, oferta: string[] }[], jaPreenchidas: number },
  *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean, resultado?: { gravadas?: number, porEscolher?: number, erro?: string } | null }} props
  */
-export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false, nota = null }) {
+export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false, podeConfigurar = false, nota = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R212 (U6d): duas colunas, como o estado
@@ -143,7 +143,8 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
     const acabou = indice >= proposta.grupos.length;
     const grupos = semGrupos ? 0 : proposta.grupos.length;
     const andar = !semGrupos && (indice > 0 || (!acabou && escolhas[indice] !== undefined)); // R180: só se oferece o que faz alguma coisa
-    const teclas = [...(semGrupos ? [['Esc', 'volta']]
+    const corre = Boolean(proposta.erro) && podeConfigurar; // R222 (U7c): sem proposta, ou com ela ilegível, o Enter abre o `configurar`
+    const teclas = [...(semGrupos ? [...(corre ? [['Enter', 'corre o configurar']] : []), ['Esc', 'volta']]
         : acabou ? [...(podeGravar ? [['g', 'grava']] : []), ...(grupos ? [['←', 'rever']] : []), ['Esc', 'volta']]
             : [...(grupos && proposta.grupos[indice]?.oferta.length > 1 ? [['↑↓', 'move']] : []), ['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['q', 'sair']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
     const rodape = ajustarRodape(teclas, colunas - 4);
@@ -152,7 +153,8 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
         ...(semGrupos ? [
             h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', largura: interior })),
-            h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.'))
+            h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')),
+            ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve config.proposto.json.'))] : [])
         ] : acabou ? (largo ? [h(Box, { key: 'corpo', paddingX: 1 },
             h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Fim({ proposta, escolhas, podeGravar, resultado, interior: interior - DIREITA - 2, espaco, margem: 0 })),
             h(PainelDeGravar, { podeGravar, gravado: resultado?.gravadas !== undefined }))]
@@ -220,11 +222,12 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
  * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gravar, janela = false, colunas, linhas }) {
+export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
     const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const grupos = proposta.erro ? [] : proposta.grupos;
+    const podeConfigurar = Boolean(aoConfigurar) && Boolean(proposta.erro) && !janela; // R222 (U7c, D233): só sem proposta legível e fora da janela da hora H
     const podeGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.indice >= grupos.length
         && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const nota = useRef(null); // R206 (U5a): a mensagem da última tecla que não fez nada; a tecla seguinte limpa-a
@@ -252,6 +255,7 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gr
             if (porGravar()) { perguntar.current = saida; redesenhar(); } else (saida === 'sair' ? aoSair : aoTerminar)?.();
             return;
         }
+        if (chave.return && podeConfigurar) { aoConfigurar(); return; }
         if (entrada === 'g') { if (podeGravar()) gravarAgora(); return; }
         const novo = reduzirTurmas(estado.current, { tecla: entrada, chave }, grupos);
         if (novo === estado.current) {
@@ -262,5 +266,5 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gr
             estado.current = novo; redesenhar();
         }
     });
-    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current), nota: nota.current });
+    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current), podeConfigurar, nota: nota.current });
 }

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T16:12:30.432Z",
- "seal": "82fee58727fcc814ecee287a37916218dbe83ff1e94a6f2ae8bec467ee2c0332",
+ "created": "2026-12-04T22:32:05.806Z",
+ "seal": "14a854aa4b6ce482858c06c45d876a14dcda29ffedc51e5ec484fbfe0484589d",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 37668,
-   "sha256": "e8adc00f80fee732d0ff83938b632757de11fd0073a92a1c2144674bb7443d61"
+   "size": 39403,
+   "sha256": "33e24a5eed511e987f3dc2d0910d918bb58d79314781d46f4a737de64e122e4e"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22496,
-   "sha256": "7384e4c457dc27b74105f0ee0c8ca97717646369451b148c46d4e88cf184d3b3"
+   "size": 22553,
+   "sha256": "e025a9a031e80f6b1c106bc2a70c543b9a419d43e4cf4852f9c2431f1c7e61ea"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 118121,
-   "sha256": "fd528a953a963c3b4b4a41b825a78cc6e6dafc62a3752ab8426bdd73b72e992b"
+   "size": 118159,
+   "sha256": "ca3a1dab7b3a9de2d29309b8340659187431a4fd1e74dd5c9d2d9c36beb9a3ba"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-221.md",
-   "size": 225156,
-   "sha256": "d8335bc807a19bebf0b80fa3c841e169e6edd04278be09164192cb2b2086bfba"
+   "path": "SNIPER_PROJECT_STATUS-222.md",
+   "size": 226714,
+   "sha256": "d2d29454eebcbd64059be36c0864ca0fa393b9df5405e5af45b6f99f4315c13c"
   },
   {
    "path": "chicla.policy.json",
@@ -155,13 +155,13 @@
   },
   {
    "path": "cli/src/ecra-tatico-turmas.js",
-   "size": 20614,
-   "sha256": "7811f4265a1e91e1364d386a96a4d3e3fd2c7b15e4981b714ab9abada1bf8670"
+   "size": 21333,
+   "sha256": "26517d63656dca39c15df84afb24520cf38a10f53e95e5b89c6cb206d646b695"
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 27856,
-   "sha256": "1a53bf8f9e8452bd01727f4ef5389b7b0818e210e68821f1b9c991baa393fe1f"
+   "size": 28524,
+   "sha256": "bfeac4a79192e0a38de440bfa626090cf591a09d43429dfdebbc48a18e292a49"
   },
   {
    "path": "cli/src/ensaio.js",
@@ -170,8 +170,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 11198,
-   "sha256": "0a0a25275d8eca92e471bce1d8daa046a2f9c9d98b2323b9bd2f126f75dc78cb"
+   "size": 11363,
+   "sha256": "163adadd31a99f7907f29fc6eb7e5230bc712965eba2750693b551f609a20ea1"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -190,8 +190,8 @@
   },
   {
    "path": "cli/src/mapa-ecras.js",
-   "size": 3289,
-   "sha256": "41fea777cab2a4aab9876d4b77c68f9809ed9b99cb431d8e62b164e5e287d75e"
+   "size": 3481,
+   "sha256": "d641feb25242b154c60eac873e3489fa1c0da78aa133e04e7c57b06c139495cf"
   },
   {
    "path": "cli/src/modo-do-registo.js",
@@ -250,8 +250,8 @@
   },
   {
    "path": "cli/src/trilho.js",
-   "size": 1221,
-   "sha256": "77678dbaef7d99788566e3929bce44f128ee80065998e6e54964c9ebd4eecc27"
+   "size": 1361,
+   "sha256": "3ec2ddd5a6584c17b7d705d41a5101e6bc60da3044d56b698f413df33295c0cb"
   },
   {
    "path": "cli/test/ao-vivo.test.js",
@@ -530,8 +530,8 @@
   },
   {
    "path": "cli/test/u2b-titulo-da-janela.test.js",
-   "size": 10338,
-   "sha256": "a60a509e8db256535787b023a88c7212a901a28405d5ee8265b022062768c5c7"
+   "size": 10364,
+   "sha256": "ed2191680d1f6999d54611316c5984e937b698152cfb7fe5a1f7c135d18f45f2"
   },
   {
    "path": "cli/test/u6a-fundo-da-linha.test.js",
@@ -579,6 +579,11 @@
    "sha256": "a14b9ff30bb7d43004ba31b9062523a62bbabc82acc9a376f4efc4fbf5649cbc"
   },
   {
+   "path": "cli/test/u7c-configurar-nas-turmas.test.js",
+   "size": 6857,
+   "sha256": "1c8440c04e321b000160ffe7a56e81eabf1dba8337473d4cdc2f7fd0f758b918"
+  },
+  {
    "path": "config.example.json",
    "size": 1076,
    "sha256": "14346dfa01f98231f642f058ddb7baea0e60931cceba144507f9c4bb15ec48bd"
@@ -610,8 +615,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 33641,
-   "sha256": "b87589bc30162b1d732f9a7b82b7b045c610422caaaf1176cb20ce69fce9e94f"
+   "size": 33812,
+   "sha256": "57ac9b188e94f1966712b56a8ba81178097e2edd2a329829d8ebc357addda800"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -2236,7 +2241,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "e5e5b9a4842a781e9cc051c302da04ec85ef4e40dee96f4450ce023a3213c99a"
+   "sha256": "d4fc68e12497a584eff1a95b9ab05e7ff2f69bf1ea792fc55d67a0837769ce01"
   }
  ]
 }

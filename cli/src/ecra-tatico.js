@@ -15,6 +15,7 @@ import { FluxoCredenciaisTatico } from './ecra-tatico-credenciais.js';
 import { FluxoTurmasTatico } from './ecra-tatico-turmas.js';
 import { FluxoConfiguracoesTatico } from './ecra-tatico-configuracoes.js';
 import { FluxoEnsaioTatico } from './ecra-tatico-ensaio.js';
+import { FluxoConfigurarTatico } from './ecra-tatico-configurar.js';
 import { FluxoAutomacaoTatico } from './ecra-tatico-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-tatico-paleta.js';
@@ -25,7 +26,7 @@ import { trilhoDoEcra } from './trilho.js';
 // O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
 export const ATIVAR_RATO = '\u001B[?1000h\u001B[?1006h';
 export const DESATIVAR_RATO = '\u001B[?1006l\u001B[?1000l';
-const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'automacao', 'paleta']); // D193 (R202)
+const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'automacao', 'paleta', 'configurar']); // D193 (R202)
 
 const SEM_DADOS = ESTADOS_TATICOS.find(e => e.id === 'sem-dados');
 const SEM_LEITURA = () => null; // o --demo não lê nada
@@ -198,6 +199,7 @@ export function EcraTatico({ estado, colunas, linhas, vivas }) {
 export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = false, comEnsaio = false, comAutomacaoTecla = false, comConfiguracoes = false, comBoasVindas = false, janela = false }) {
     if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : tecla === 'q' ? 'sair' : null; // as Configurações (R181, D189): Esc volta, `q` sai; Enter e as setas são do ecrã, e nada abre por cima
     if (ecra === 'automacao') return null; // a automação (R171): o campo escreve `q`, `?`..., e o Esc volta (menos a meio da ação) lá dentro; nunca aqui
+    if (ecra === 'configurar') return null; // o `configurar` (R222, U7c): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
     if (ecra === 'ensaio') return null; // o ensaio (R170): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
     if (ecra === 'turmas') return null; // as turmas (R167): R205 (U4b, D191) o `q` também é do ecrã, que pergunta antes de sair com respostas por gravar (o `aoSair` fecha); o Esc, o Enter e as outras teclas também
     if (ecra === 'credenciais') return null; // o fluxo das credenciais (R165): `q`, Esc e as outras teclas escrevem ou cancelam lá dentro, nunca aqui
@@ -235,7 +237,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lerAutomacao, executarAutomacao, semMovimento = false } = {}) {
+export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarConfigurar, lerAutomacao, executarAutomacao, semMovimento = false } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -302,7 +304,8 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const vivas = teclasVivas({ comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });
     if (ecra === 'automacao') return h(FluxoAutomacaoTatico, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => voltarOu(null), ...tamanho });
     if (ecra === 'ensaio') return h(FluxoEnsaioTatico, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => definirEcra(null), ...tamanho });
-    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, ...tamanho });
+    if (ecra === 'configurar') return h(FluxoConfigurarTatico, { modo: estado.modo, hora: estado.hora, lancar: lancarConfigurar, semMovimento, aoTerminar: () => { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }, ...tamanho }); // R222 (U7c): o Esc volta às turmas, que leem a proposta de novo
+    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado: estadoVisto, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });

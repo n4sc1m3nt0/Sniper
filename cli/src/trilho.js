@@ -13,5 +13,6 @@ export function trilhoDoEcra({ ecra, anterior = null }) {
     if (!ecra || !nome || ecra === 'boas-vindas' || ecra === 'arranque') return null;
     if (ecra === 'credenciais' && anterior !== 'configuracoes') return [nomeDe('arranque'), nome]; // só se abrem do arranque ou das Configurações
     if (anterior === 'configuracoes' && (ecra === 'credenciais' || ecra === 'automacao')) return [nomeDe(null), nomeDe('configuracoes'), nome];
+    if (ecra === 'configurar') return [nomeDe(null), nomeDe('turmas'), nome]; // R222 (U7c): abre-se a partir das turmas, e o Esc volta lá
     return [nomeDe(null), nome];
 }
