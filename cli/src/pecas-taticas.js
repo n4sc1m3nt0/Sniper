@@ -11,6 +11,8 @@ export const MIN_COLUNAS = 100;
 export const MIN_LINHAS = 30;
 export const COMPACTO_COLUNAS = 80;
 export const COMPACTO_LINHAS = 24;
+/** A largura da coluna da direita nos ecrãs largos (o estado: hora H e prontidão; as turmas: a ordem escolhida), R212 (U6d). */
+export const DIREITA = 28;
 
 /** «ALVOS  3/5 ─────»: o nome a negrito na cor de marca (D185, R186), a contagem a negrito no texto e a linha até ao fim da largura dada. */
 export function Titulo({ nome, contagem, largura }) {

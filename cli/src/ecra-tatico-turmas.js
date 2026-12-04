@@ -4,7 +4,7 @@
 import { createElement as h, useReducer, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, realce } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé
 const MENSAGENS = {
@@ -54,23 +54,49 @@ function visaoGeral(grupos, escolhas, indice) {
     if (grupos.length < 2) return '';
     return grupos.map((_, i) => (i === indice ? '▸' : escolhas[i] === undefined ? '○' : escolhas[i] === null ? '–' : '✔')).join(' ');
 }
-const mais = (chave, n, lado) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: T.secundario }, `  … +${n} ${lado}`));
+const mais = (chave, n, lado, margem = 1) => h(Box, { key: chave, paddingX: margem }, h(Text, { color: T.secundario }, `  … +${n} ${lado}`));
 
-function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco }) {
+function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, margem = 1 }) {
     const grupo = proposta.grupos[indice];
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupo.oferta.length, cursor, espaco);
     return [
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', contagem: `${indice + 1}/${proposta.grupos.length}${proposta.grupos.length > 1 ? `  ${visaoGeral(proposta.grupos, escolhas, indice)}` : ''}`, largura: interior })),
-        h(Box, { key: 'grupo', paddingX: 1 }, h(Text, { bold: true, color: T.texto, wrap: 'truncate-end' }, nomeDoGrupo(grupo), escolhas[indice] === null ? h(Text, { bold: false, color: T.secundario }, ' · saltado') : null)),
-        ...(acima ? [mais('acima', acima, 'acima')] : []),
+        h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'TURMAS', contagem: `${indice + 1}/${proposta.grupos.length}${proposta.grupos.length > 1 ? `  ${visaoGeral(proposta.grupos, escolhas, indice)}` : ''}`, largura: interior })),
+        h(Box, { key: 'grupo', paddingX: margem }, h(Text, { bold: true, color: T.texto, wrap: 'truncate-end' }, nomeDoGrupo(grupo), escolhas[indice] === null ? h(Text, { bold: false, color: T.secundario }, ' · saltado') : null)),
+        ...(acima ? [mais('acima', acima, 'acima', margem)] : []),
         ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
             const aqui = inicio + i === cursor;
             const ordem = marcadas.indexOf(turma);
-            return h(Box, { key: turma, paddingX: 1 }, h(Box, realce(aqui), h(Text, { wrap: 'truncate-end', color: aqui ? T.marca : T.texto },
+            return h(Box, { key: turma, paddingX: margem }, h(Box, realce(aqui), h(Text, { wrap: 'truncate-end', color: aqui ? T.marca : T.texto },
                 aqui ? '❯ ' : '  ', ordem >= 0 ? h(Text, { color: T.sucesso }, `◉ ${ordem + 1} `) : h(Text, { color: T.secundario }, '○ '), turma)));
         }),
-        ...(abaixo ? [mais('abaixo', abaixo, 'abaixo')] : [])
+        ...(abaixo ? [mais('abaixo', abaixo, 'abaixo', margem)] : [])
     ];
+}
+
+const AJUDA_DA_ORDEM = ['A ordem das marcas é', 'a tua ordem de', 'preferência.'];
+
+/** R212 (U6d): o painel da direita (a 100×30 ou mais): um grupo por linha, com o sinal do estado (`✔` respondido, `–` saltado, `▸` o aberto, `○` por responder), e a ajuda. */
+function PainelDaOrdem({ grupos, escolhas, indice, linhas }) {
+    if (grupos.length < 2) { // um só grupo: não há ordem entre grupos para resumir (R206), fica só a ajuda
+        return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'PREFERÊNCIA', largura: DIREITA }), ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
+    }
+    const respondidos = grupos.filter((_, i) => escolhas[i] !== undefined).length;
+    const lugares = Math.max(1, linhas - 1 - 1 - AJUDA_DA_ORDEM.length); // o título, a linha em branco e a ajuda
+    const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, Math.min(indice, grupos.length - 1), lugares);
+    const sinal = i => (i === indice ? ['▸', T.marca] : escolhas[i] === undefined ? ['○', T.secundario] : escolhas[i] === null ? ['–', T.secundario] : ['✔', T.sucesso]);
+    return h(Box, { flexDirection: 'column', width: DIREITA },
+        h(Titulo, { nome: 'ORDEM ESCOLHIDA', contagem: `${respondidos}/${grupos.length}`, largura: DIREITA }),
+        ...(acima ? [h(Text, { key: 'acima', color: T.secundario }, `  … +${acima} acima`)] : []),
+        ...grupos.slice(inicio, fim).map((g, j) => {
+            const i = inicio + j;
+            const [marca, cor] = sinal(i);
+            const ordem = escolhas[i];
+            return h(Text, { key: `g${i}`, wrap: 'truncate-end', color: i === indice || Array.isArray(ordem) ? T.texto : T.secundario },
+                h(Text, { color: cor }, marca), ` ${nomeDoGrupo(g)}${Array.isArray(ordem) ? `: ${ordem.join(', ')}` : ordem === null ? ' · saltado' : ''}`);
+        }),
+        ...(abaixo ? [h(Text, { key: 'abaixo', color: T.secundario }, `  … +${abaixo} abaixo`)] : []),
+        h(Text, { key: 'sp' }, ' '),
+        ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
 }
 
 function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
@@ -103,6 +129,7 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
 export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false, nota = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
+    const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R212 (U6d): duas colunas, como o estado
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const semGrupos = proposta.erro || proposta.grupos.length === 0;
     const acabou = indice >= proposta.grupos.length;
@@ -118,7 +145,11 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
         ...(semGrupos ? [
             h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', largura: interior })),
             h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.'))
-        ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco })),
+        ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco })
+            : largo ? [h(Box, { key: 'corpo', paddingX: 1 },
+                h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Escolha({ proposta, indice, cursor, marcadas, escolhas, interior: interior - DIREITA - 2, espaco, margem: 0 })),
+                h(PainelDaOrdem, { grupos: proposta.grupos, escolhas, indice, linhas: espaco + 2 }))]
+                : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco })),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, perguntar
             ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['s', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T10:18:10.408Z",
- "seal": "08d81b6e2757e7f1ee43114fef14b0571a381c775aaf97bae7d1f4deb6d7df33",
+ "created": "2026-12-04T10:40:47.933Z",
+ "seal": "0fc14f0cbec8275a16c44ee49e75c8c4cf135d3b5ed7a481a8b2c0b6936fea26",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 17271,
-   "sha256": "a1df209b968be6dbf4d0307610a345ae045fa3d4ae19e7f31a1bbada75355332"
+   "size": 19933,
+   "sha256": "10aadd442ec4e07cf431e083c2cbeb472567221751604364e91201d28920e1ff"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 21332,
-   "sha256": "488a6e3e29a85baf9725bfe5e20bf6d9e99e267a2cbf50bed2bcef0a8506ada9"
+   "size": 21450,
+   "sha256": "c11cfb51f2ef5e1085b8d2ac90a3d8083b62c1d53fb3f4b87d62394023ca4f87"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 117365,
-   "sha256": "5b7451945542b00d7f2e7845b8b4164ed97d15035553657815c0a230fc7d929d"
+   "size": 117455,
+   "sha256": "b13eef0b444d9db247a06b6eba7d0e0600830a43340327a320ebf15a9fbbbfb2"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-211.md",
-   "size": 209246,
-   "sha256": "ba0765ad12bf9c873e47cb075dac0a4a5afa73d3d9194016db2e8479e3f480d8"
+   "path": "SNIPER_PROJECT_STATUS-212.md",
+   "size": 211569,
+   "sha256": "a8d51dd18feed07a702792e9d500ca79e1924fa50215d1611de323f000235020"
   },
   {
    "path": "chicla.policy.json",
@@ -145,13 +145,13 @@
   },
   {
    "path": "cli/src/ecra-tatico-turmas.js",
-   "size": 16654,
-   "sha256": "24423c47c3f588a5119b283fd6c979de983fc69b13f806f0af86e7f599788146"
+   "size": 19394,
+   "sha256": "106526f2a0f4e0713e0244f9ab4415f2abcd4521ee43824fdc3bc98289f5f5b0"
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 27903,
-   "sha256": "e35515acbb1a532db550c0bc51517c7fdd928ce4eda33e6b25e9aaaca42815e4"
+   "size": 27856,
+   "sha256": "1a53bf8f9e8452bd01727f4ef5389b7b0818e210e68821f1b9c991baa393fe1f"
   },
   {
    "path": "cli/src/ensaio.js",
@@ -205,8 +205,8 @@
   },
   {
    "path": "cli/src/pecas-taticas.js",
-   "size": 4653,
-   "sha256": "0f1684d51b9ae5df294ad686105dac41331b4b9d59d9d3b084f98de23458e8d4"
+   "size": 4811,
+   "sha256": "a9ed61e8c4b1d43c768cb50972559d60dcb5e7dce4bfd39cb07ac14d71a8c719"
   },
   {
    "path": "cli/src/principal.js",
@@ -510,8 +510,8 @@
   },
   {
    "path": "cli/test/u6a-fundo-da-linha.test.js",
-   "size": 6974,
-   "sha256": "79d565013eba0dfa9b7248dabd8443264b933bb948b1b0cd161e7f167b2ba8b5"
+   "size": 7069,
+   "sha256": "0266e38fad7a4a73bd1081a5ed1becf0755c0ff0db35e4e970a9b95c3a88332b"
   },
   {
    "path": "cli/test/u6b-teclas-do-rodape.test.js",
@@ -522,6 +522,11 @@
    "path": "cli/test/u6c-resumo-ao-sair.test.js",
    "size": 8549,
    "sha256": "7dd98bd87a0c438d97e5aad28a1955ce2a15cbfd9a3c7aa0eb4798fc98e9fd57"
+  },
+  {
+   "path": "cli/test/u6d-paineis-das-turmas.test.js",
+   "size": 7607,
+   "sha256": "a21917e179a772cd5b0f382e3da8db8630c6cf488026ab8b7b64694959739149"
   },
   {
    "path": "config.example.json",
@@ -545,8 +550,8 @@
   },
   {
    "path": "docs/AUDIT-UX-CLI-RONDA-188.md",
-   "size": 18594,
-   "sha256": "8919557fabd3359654e3a78ced61ec7d164e98d8674d2d21ad92746beb770ce3"
+   "size": 18589,
+   "sha256": "3f7fdc45256beff2a913a188a8e4d601dd4a0c39da3c0a751cb08a474eb7d442"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -555,8 +560,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 32488,
-   "sha256": "790d1a3b547341192c61c5ceabcf4c35d152038da781417a097ca3f9b8dd1379"
+   "size": 33044,
+   "sha256": "9c43bfd246031f82fab9c90be6714f058abeef96d7167e60d6410b721e9a5df1"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -1187,6 +1192,11 @@
    "path": "docs/archive/status/status-archive-done-200-200.md",
    "size": 502,
    "sha256": "47b507cdd236c51f1933d556865c1e8395720a493256d09f6464ebb9e49cf3cf"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-201-201.md",
+   "size": 521,
+   "sha256": "29d286867a6683175a0bf4bf3845a83523cc91bc817c0d716f7ddbcd4600874e"
   },
   {
    "path": "docs/archive/status/status-archive-done-24-24.md",
@@ -2135,8 +2145,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 498,
-   "sha256": "3c49175e7ca403e97b92c384174e3365b52690ff96aa247110a33ed934b7108d"
+   "size": 451,
+   "sha256": "505c58482b432e3a466bbaf81aedf44201e1be3fdfc5ee0f797dd528080eb6b2"
   }
  ]
 }

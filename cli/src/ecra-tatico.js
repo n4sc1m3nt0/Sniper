@@ -7,7 +7,7 @@ import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 import { useDadosAoVivo } from './ao-vivo.js';
-import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
+import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas-taticas.js';
 import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 import { EcraDetalhesTatico } from './ecra-tatico-detalhes.js';
 import { EcraBoasVindasTatico, EcraArranqueTatico } from './ecra-tatico-arranque.js';
@@ -27,7 +27,6 @@ export const ATIVAR_RATO = '\u001B[?1000h\u001B[?1006h';
 export const DESATIVAR_RATO = '\u001B[?1006l\u001B[?1000l';
 const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'automacao', 'paleta']); // D193 (R202)
 
-const DIREITA = 28; // coluna da hora H e da prontidão
 const SEM_DADOS = ESTADOS_TATICOS.find(e => e.id === 'sem-dados');
 const SEM_LEITURA = () => null; // o --demo não lê nada
 const LINHAS_FIXAS = 22; // tudo o que não é o registo: cabeçalho, veredicto, alvos e prontidão, título do registo, rodapé
