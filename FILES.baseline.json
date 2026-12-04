@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T22:53:35.752Z",
- "seal": "9a98f3db342bd33d9bf3c0b81c67c57fd3d526cdc27ecffaae628152a5085728",
+ "created": "2026-12-04T23:01:41.484Z",
+ "seal": "e15471d0db46bd125886d510f9f6c9ac86dd8c41dbe3708ae338771a3497d6dd",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 42313,
-   "sha256": "d8f7163dd96f37ff7f58f7c5b3f411d865a2e6519b48ce339cdf68ea01248a71"
+   "size": 43655,
+   "sha256": "25d6ade4d59b220ca99c41230fda4590b234ad3c1f6f6448226a97fe588d37b7"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22598,
-   "sha256": "47d9767d77aa7ad9e8b55e8d4d02e60d660e16c0378120ffe50c1750535d1010"
+   "size": 22651,
+   "sha256": "d25a4deb33b0f42b57c6b0fbe56230c6847cd6d16015525e2ef1f81a807370b8"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 119202,
-   "sha256": "9a42ded6cb5545e56f629d284194694da4ff1f998da6567b15184aacda02d1e4"
+   "size": 119451,
+   "sha256": "666c39eb8c2304f60f95ce96dd7a834149cf4e2fb8deafce40c65b6ffdba39a5"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-224.md",
-   "size": 229664,
-   "sha256": "9f09f7dc303f247288e0e0563c62ac6c1c2d39968cb83b1a455425c231513567"
+   "path": "SNIPER_PROJECT_STATUS-225.md",
+   "size": 230593,
+   "sha256": "75f4a01fbd2d1b3f9150bf26d5b208f4feaa4d8ffa4618551bb8e4e5b93ee3ea"
   },
   {
    "path": "chicla.policy.json",
@@ -100,8 +100,8 @@
   },
   {
    "path": "cli/src/dados-tatico-real.js",
-   "size": 16385,
-   "sha256": "4a287df137e3259b38e9eb62f7483b0158dec568be771438091c089824faf052"
+   "size": 17300,
+   "sha256": "672648ef3dff8df9ec0284dd402841718b2cb462414fe7ab07407fba085c1b56"
   },
   {
    "path": "cli/src/dados-tatico.js",
@@ -587,6 +587,11 @@
    "path": "cli/test/u8-onboarding.test.js",
    "size": 5535,
    "sha256": "3f10dd181ee81e6da1a1723397bf0b089c44684138f9963011a38ae75df704c8"
+  },
+  {
+   "path": "cli/test/u9-registo-da-corrida.test.js",
+   "size": 2775,
+   "sha256": "cd6c38c40518bb917ba8e0776fe7513c7a3552fbd22a19d35bd48b9364fd93d0"
   },
   {
    "path": "config.example.json",
@@ -2246,7 +2251,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "819c1e726a18596edec7bf393e669e385d8704b4ce0dda5e0bd50860dbf81594"
+   "sha256": "03ef3aaeaab63d00e0f4b6ab35870f77b286c49e208d4debbdd657a986ec2005"
   }
  ]
 }

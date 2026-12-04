@@ -131,17 +131,29 @@ function linhaDoRegisto(linha, fuso) {
     return data && !Number.isNaN(data.getTime()) ? { hora: hms(data, fuso), texto: limpo(m[2], 300) } : { hora: '--:--:--', texto: limpo(linha, 300) };
 }
 
+const ARRANQUE_DA_CORRIDA = /^\S+\s+Lock do agendador adquirido\. PID (\d+)\.$/;
+const SEM_CORRIDA = Object.freeze([Object.freeze({ hora: '--:--:--', texto: 'sem corrida em curso' })]);
+
+/**
+ * R225 (U9, D238): as linhas da corrida em curso, a partir da última «Lock do agendador adquirido. PID n.» com o PID do agendador. Se essa linha já não está
+ * na cauda lida (corrida longa), ficam as linhas que lá estão: um agendador vivo escreve sem parar. Não lê nem apaga o ficheiro: só escolhe o que mostrar.
+ */
+function daCorridaEmCurso(linhas, pid) {
+    let inicio = -1;
+    linhas.forEach((l, i) => { const m = ARRANQUE_DA_CORRIDA.exec(l); if (m && (pid === null || Number(m[1]) === pid)) inicio = i; });
+    return inicio >= 0 ? linhas.slice(inicio) : linhas;
+}
+
 /**
  * O estado do ecrã tático a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
  * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number) => boolean | null, alvosErro?: boolean, erro?: string }} p
  */
 export function estadoTaticoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoPorOmissao, alvosErro = false, erro }) {
-    const linhasDoRegisto = registo.map(l => linhaDoRegisto(l, fuso));
     const comum = { agora: hms(agora, fuso), hora: hm(agora, fuso) };
     const { agendador, erro: erroDoFicheiro } = bruto ? validarAgendador(bruto) : { agendador: null, erro };
     if (!agendador || !agendador.fase) {
         erro = erroDoFicheiro ?? (bruto ? 'agendador.estado.json sem fase' : erro);
-        return { ...SEM_DADOS, ...comum, diaH: 'hoje', subtitulo: erro ? `${erro}; nada a mostrar.` : SEM_DADOS.subtitulo, registo: linhasDoRegisto.length ? linhasDoRegisto : SEM_DADOS.registo };
+        return { ...SEM_DADOS, ...comum, diaH: 'hoje', subtitulo: erro ? `${erro}; nada a mostrar.` : SEM_DADOS.subtitulo, registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
     }
     const { fase, modo, horaH } = agendador;
     const lista = alvos.map(alvoDe).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
@@ -176,6 +188,7 @@ export function estadoTaticoReal({ agendador: bruto, alvos = [], registo = [], a
         else if (agendador.pontoAtual && agendador.pontos.some(p => p.nome === agendador.pontoAtual && !p.feito)) situacao[0] = `A verificar o ponto ${agendador.pontoAtual}`;
     }
     const fim = agendador.atualizadoEm;
+    const linhasDoRegisto = (parado || terminado ? SEM_CORRIDA : daCorridaEmCurso(registo, agendador.pid).map(l => linhaDoRegisto(l, fuso))); // D238: só a corrida em curso
     const encerrado = (parado || terminado) && !(parado && falta !== null && falta > 0);
     const contador = encerrado && fim ? `encerrado ${diaCompleto(fim, fuso) === diaCompleto(agora, fuso) ? '' : `${diaMes(fim, fuso)} `}${hm(fim, fuso)}`
         : falta === null ? '' : falta > 0 ? `T-${contagem(falta)}` : `H+${contagem(-falta)}`;
