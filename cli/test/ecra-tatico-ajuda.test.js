@@ -88,8 +88,9 @@ test('ajuda tática: os pontos são minutos antes da hora H (D172) e a prontidã
 });
 
 test('ajuda tática: só lista as teclas que funcionam hoje, e cada uma vem da mesma lista que o rodapé', () => {
-    assert.deepEqual([...TECLAS_VIVAS].sort(), [':', '?', 'd', 'q']);
+    assert.deepEqual([...TECLAS_VIVAS].sort(), [':', '?', 'd', 'q', '↑↓']); // R207 (U5b): ↑↓ escolhem o alvo
     const t = texto(ajuda('simulacao'));
+    assert.match(t, /↑↓ +escolhe o alvo/);
     assert.match(t, /\? +ajuda/);
     assert.match(t, /d +detalhes/);
     assert.match(t, /: +comandos/);

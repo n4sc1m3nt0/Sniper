@@ -62,13 +62,13 @@ function ColunaDireita({ estado }) {
 }
 
 /** As teclas que o rodapé do modelo oferece (D160), por ordem. */
-const TECLAS_DO_MODELO = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
+const TECLAS_DO_MODELO = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
 
 /**
  * As teclas que já fazem algo no ecrã tático (R162, T1). Cada passo da migração (D178) acrescenta aqui a sua tecla quando o ecrã dela passa a ser tático:
  * o `AppTatico` só mostra estas no rodapé, para nunca prometer uma tecla que não faz nada (honesta antes de bonita).
  */
-export const TECLAS_VIVAS = new Set(['?', 'd', ':', 'q']);
+export const TECLAS_VIVAS = new Set(['?', 'd', ':', 'q', '↑↓']); // R207 (U5b): `↑↓` escolhem o alvo
 /** R167, R170: o `t` só é vivo quando há como ler a proposta, e o `e` quando há como lançar o ensaio. */
 function teclasVivas({ comTurmas, comEnsaio, comAutomacaoTecla, comConfiguracoes = false }) { return new Set([...TECLAS_VIVAS, ...(comTurmas ? ['t'] : []), ...(comEnsaio ? ['e'] : []), ...(comAutomacaoTecla ? ['a'] : []), ...(comConfiguracoes ? ['c'] : [])]); }
 const PROPOSTA_ILEGIVEL = { erro: 'Não consegui ler a proposta.', grupos: [], jaPreenchidas: 0 };
@@ -84,15 +84,31 @@ function lerCredenciaisSeguras(reler, atual) {
     try { const c = reler(); return c && typeof c === 'object' ? c : atual; } catch { return atual; }
 }
 
-function Rodape({ janela, vivas, compacto = false }) {
+function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
-    const existentes = TECLAS_DO_MODELO.filter(([t]) => (vivas ? vivas.has(t) && !(compacto && t === 'c') : t !== 'a' && t !== 'c')); // R181 (D188): a `c` não cabe nas 78 colunas do compacto (fica na ajuda); sem `vivas` (o modelo puro) não existe // sem `vivas` (o modelo puro, D160) o `a` não existe: só aparece quando está viva (R171)
+    const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) && !(compacto && t === 'c') : t !== 'a' && t !== 'c')); // R181 (D188): a `c` não cabe nas 78 colunas do compacto (fica na ajuda); sem `vivas` (o modelo puro) não existe; R207 (U5b): o `↑↓` só quando há alvos para escolher e fora do compacto (fica na ajuda)
     const escondidas = janela ? existentes.filter(([t]) => t === 'e' || t === 't').map(([t]) => t) : []; // D184 (R178): quando uma tecla não abre, o rodapé diz porquê
-    const teclas = existentes
+    const monta = lista => lista
         .filter(([t]) => !escondidas.includes(t))
         .map(([t, nome]) => [t, compacto && t === 'q' && vivas?.has('a') ? 'sair' : nome]); // D180 (R172): a 80×24 o rodapé já enche as 78 colunas; com a `a` viva o `q` perde «(o bot continua)», que fica na ajuda `?`
+    const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, 0) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
+    let teclas = monta(existentes);
+    if (largo(teclas) > largura) teclas = monta(existentes.filter(([t]) => t !== '↑↓')); // R207: sem lugar, a ajuda `?` já o diz; a saída nunca se corta por causa dele
     return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')} só fora da hora H`) : null);
+}
+
+/**
+ * R207 (U5b, D192, F12): o alvo escolhido com ↑↓, seguido pelo nome (a lista relê-se); anda um de cada vez e não dá a volta. Sem escolha (ou com um nome que já
+ * não está na lista) parte do alvo da atenção, o `selecionado`. Sem alvos devolve `null`.
+ * @param {{ alvos: { nome: string }[], selecionado: number | null }} estado
+ * @param {string | null} nome @param {number} passo
+ */
+export function escolherAlvo(estado, nome, passo) {
+    if (!estado.alvos.length) return null;
+    const achado = estado.alvos.findIndex(a => a.nome === nome);
+    const de = achado >= 0 ? achado : (estado.selecionado ?? 0);
+    return estado.alvos[Math.min(estado.alvos.length - 1, Math.max(0, de + passo))].nome;
 }
 
 /** D166: no compacto não há lugar para as seis verificações; se alguma falha, é nomeada em vez de «✓ 6/6». */
@@ -136,7 +152,7 @@ function CorpoCompacto({ estado, colunas, linhas, vivas }) {
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true }))
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4 }))
     ];
 }
 
@@ -164,7 +180,7 @@ export function EcraTatico({ estado, colunas, linhas, vivas }) {
             h(ColunaDireita, { estado })),
         h(Text, null, ' '),
         h(Registo, { estado, largura: interior, n: nRegisto }),
-        h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas })));
+        h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, comAlvos: estado.alvos.length > 0, largura: colunas - 4 })));
 }
 
 /**
@@ -177,7 +193,7 @@ export function EcraTatico({ estado, colunas, linhas, vivas }) {
  * não mexem no estado por baixo; `q` sai sempre, **menos na paleta**, onde todas as teclas são da pesquisa.
  * `comFluxo`: há como escrever o `.env`; sem isso o `c` não faz nada. `comTurmas`: há como ler a proposta; sem isso, ou com `janela` (perto da hora H, D160), o `t` não faz nada;
  * com as turmas abertas (R167) só o `q` é do anfitrião, o Esc e o resto são do ecrã.
- * @returns {'sair' | 'abrir-turmas' | 'abrir-ensaio' | 'abrir-automacao' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'abrir-configuracoes' | 'fechar-ecra' | 'voltar-boas-vindas' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
+ * @returns {'sair' | 'abrir-turmas' | 'abrir-ensaio' | 'abrir-automacao' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-detalhes' | 'alvo-anterior' | 'alvo-seguinte' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'abrir-configuracoes' | 'fechar-ecra' | 'voltar-boas-vindas' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
  */
 export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = false, comEnsaio = false, comAutomacaoTecla = false, comConfiguracoes = false, comBoasVindas = false, janela = false }) {
     if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : tecla === 'q' ? 'sair' : null; // as Configurações (R181, D189): Esc volta, `q` sai; Enter e as setas são do ecrã, e nada abre por cima
@@ -203,6 +219,11 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
     if (tecla === 'a') return livre && comAutomacaoTecla ? 'abrir-automacao' : null;
     if (tecla === 'e') return livre && comEnsaio && !janela ? 'abrir-ensaio' : null;
     if (tecla === 'c') return livre && comConfiguracoes ? 'abrir-configuracoes' : null;
+    if (!ecra || ecra === 'detalhes') { // R207 (U5b, D192): ↑↓ escolhem o alvo no estado e nos detalhes; o Enter abre o detalhe dele a partir do estado
+        if (chave.upArrow) return 'alvo-anterior';
+        if (chave.downArrow) return 'alvo-seguinte';
+        if (!ecra && chave.return) return 'abrir-detalhes';
+    }
     if (ecra) return null;
     if (chave.rightArrow) return 'seguinte'; // com dados reais o índice não se usa: as setas não mudam nada
     if (chave.leftArrow) return 'anterior';
@@ -222,6 +243,7 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const [indice, definirIndice] = useState(0);
     const [ecra, definirEcra] = useState(() => (arranque && boasVindas ? 'boas-vindas' : arranque ? 'arranque' : null)); // o ecrã aberto por cima do estado: ajuda «?», detalhes «d» ou paleta «:»; Esc fecha (R162, R163)
     const [paleta, definirPaleta] = useState(PALETA_VAZIA);
+    const [alvoNome, definirAlvoNome] = useState(null); // R207 (U5b): o alvo escolhido com ↑↓, pelo nome; `null` = o da atenção
     const [turmas, definirTurmas] = useState(PROPOSTA_ILEGIVEL); // a proposta lida ao abrir o `t` (R167); lê-se de novo de cada vez
     const [bloqueioEnsaio, definirBloqueioEnsaio] = useState(null); // lido ao abrir o `e` (R170): a proposta pode ter mudado
     const [anterior, definirAnterior] = useState(null); // R181: 'configuracoes' quando as credenciais ou a automação foram abertas a partir delas; o Esc volta lá
@@ -229,6 +251,8 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
+    const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
+    const estadoVisto = achado >= 0 ? { ...estado, selecionado: achado } : estado; // a `▌` e os detalhes seguem a escolha
     const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
     useEffect(() => {
         if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
@@ -250,6 +274,8 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
         if (acao === 'sair') exit();
         else if (acao === 'alternar-ajuda') definirEcra(e => (e === 'ajuda' ? null : 'ajuda')); // R179: da ajuda e dos detalhes passa-se de um ao outro, e cada um fecha-se com a sua tecla
         else if (acao === 'alternar-detalhes') definirEcra(e => (e === 'detalhes' ? null : 'detalhes'));
+        else if (acao === 'alvo-anterior' || acao === 'alvo-seguinte') { const nome = escolherAlvo(estadoVisto, alvoNome, acao === 'alvo-seguinte' ? 1 : -1); if (nome !== null) definirAlvoNome(nome); }
+        else if (acao === 'abrir-detalhes') { const nome = escolherAlvo(estadoVisto, alvoNome, 0); if (nome !== null) { definirAlvoNome(nome); definirEcra('detalhes'); } } // sem alvos não há detalhe para abrir
         else if (acao === 'abrir-paleta') { definirPaleta(PALETA_VAZIA); definirEcra('paleta'); }
         else if (acao === 'paleta-tecla') definirPaleta(p => reduzirPaleta(p, { tecla, chave }));
         else if (acao === 'abrir-credenciais') { definirAnterior(null); definirEcra('credenciais'); }
@@ -277,7 +303,7 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     if (ecra === 'ensaio') return h(FluxoEnsaioTatico, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => definirEcra(null), ...tamanho });
     if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
-    if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
+    if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado: estadoVisto, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
-    return h(EcraTatico, { estado, vivas, ...tamanho });
+    return h(EcraTatico, { estado: estadoVisto, vivas, ...tamanho });
 }

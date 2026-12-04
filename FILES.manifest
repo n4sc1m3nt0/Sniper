@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	f48f9e08	15723
+CHANGELOG.md	07540595	17141
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	fba41afb	64475
+FILES.baseline.json	9e3649d9	64810
 README.md	95c1d977	28642
-ROADMAP.md	00b500ca	117189
-SNIPER_PROJECT_STATUS-206.md	a4be6528	202555
+ROADMAP.md	d0f8b91a	117228
+SNIPER_PROJECT_STATUS-207.md	0649e7e2	203926
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -19,16 +19,16 @@ cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	d1a7a6d0	16385
 cli/src/dados-tatico.js	2cf68d15	9337
-cli/src/ecra-tatico-ajuda.js	f7c6da0b	3989
+cli/src/ecra-tatico-ajuda.js	04d404b1	4070
 cli/src/ecra-tatico-arranque.js	0f4fe963	5925
 cli/src/ecra-tatico-automacao.js	be755024	9677
 cli/src/ecra-tatico-configuracoes.js	80eb58ea	4854
 cli/src/ecra-tatico-credenciais.js	f7c236a5	8504
-cli/src/ecra-tatico-detalhes.js	e61fc766	3595
+cli/src/ecra-tatico-detalhes.js	e4d89e62	4664
 cli/src/ecra-tatico-ensaio.js	d662077e	10641
 cli/src/ecra-tatico-paleta.js	14930643	4337
 cli/src/ecra-tatico-turmas.js	a28136db	16624
-cli/src/ecra-tatico.js	be6336d1	25080
+cli/src/ecra-tatico.js	b4dd941e	27615
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	d42de691	11469
 cli/src/escrever-env.js	49ab5fd3	4767
@@ -54,7 +54,7 @@ cli/test/cor-de-marca.test.js	1ef4343f	9166
 cli/test/dados-estado.test.js	8170183f	9168
 cli/test/dados-tatico-real.test.js	6b6343c4	18269
 cli/test/ecra-automacao.test.js	214ac671	3110
-cli/test/ecra-tatico-ajuda.test.js	02cb1ef7	11321
+cli/test/ecra-tatico-ajuda.test.js	34dfb946	11416
 cli/test/ecra-tatico-arranque.test.js	551e05b4	13472
 cli/test/ecra-tatico-automacao.test.js	47d0b3ee	18285
 cli/test/ecra-tatico-configuracoes.test.js	e776d3b1	13943
@@ -74,6 +74,7 @@ cli/test/ensaio.test.js	f9853b6a	8101
 cli/test/entrada-tatico-por-omissao.test.js	40a5e50e	9651
 cli/test/entrada.test.js	aae62671	8847
 cli/test/escrever-env.test.js	a987875e	7104
+cli/test/estado-escolher-alvo.test.js	912ff4ce	7660
 cli/test/fundo-terminal.test.js	9d036443	9082
 cli/test/gravar-escolhas.test.js	648a0425	5982
 cli/test/mapa-ecras.test.js	c5f58679	5082
@@ -223,6 +224,7 @@ docs/archive/status/status-archive-done-193-193.md	fd5f9fc3	475
 docs/archive/status/status-archive-done-194-194.md	25d27344	538
 docs/archive/status/status-archive-done-195-195.md	103f292f	452
 docs/archive/status/status-archive-done-196-196.md	bec84cf8	417
+docs/archive/status/status-archive-done-197-197.md	5478e848	411
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
@@ -413,4 +415,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c19c181f	449
+version.mjs	d1f84562	449

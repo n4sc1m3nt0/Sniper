@@ -15,6 +15,7 @@ const ESTADOS = [
 ];
 
 const TECLAS = {
+    '↑↓': 'escolhe o alvo; no estado o Enter abre o detalhe dele',
     '?': 'ajuda',
     d: 'detalhes',
     ':': 'comandos',
@@ -33,7 +34,7 @@ export function textoDaAjudaTatica(modo) {
 }
 
 /** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string>, janela?: boolean }} props */
-export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q']), janela = false }) {
+export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q', '↑↓']), janela = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
