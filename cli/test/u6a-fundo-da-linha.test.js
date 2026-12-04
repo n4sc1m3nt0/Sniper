@@ -49,7 +49,7 @@ const ECRAS = {
     estado: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTatico, { estado: espera, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
     detalhes: (colunas = 100, linhas = 30) => ({ colunas, quadro: render(h(EcraDetalhesTatico, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
     turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
-    configuracoes: (colunas = 100, linhas = 30) => ({ colunas, quadro: render(h(EcraConfiguracoesTatico, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
+    configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraConfiguracoesTatico, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
     paleta: (colunas = 100, linhas = 30) => ({ colunas, quadro: render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
 };
 

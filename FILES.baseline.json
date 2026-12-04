@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T10:49:36.498Z",
- "seal": "589f654dd8874b894ae3279b2b545ad45f4b98115e012d7fc28792c3c812e75e",
+ "created": "2026-12-04T11:28:55.107Z",
+ "seal": "67f857faaab31051c36c0b24cc1a0036a4f534a8e773dff6a4710d1f547898f1",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22020,
-   "sha256": "84cd5c3b78392eb907b9efae08b59bd0957bd0c678247a8584d61cc1100f5322"
+   "size": 24264,
+   "sha256": "7d2bf395a985f36a944502c44bd1b9d14578a33e2e2e49f43189a007435c46d6"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 21564,
-   "sha256": "fdc299ed0534ff579abf94d6b4f35c34a503e23a8e7ea8f03949a88662b7233e"
+   "size": 21697,
+   "sha256": "e07d2708a7af1ab643bfa606c0c43bbee02fe02d52955908ae290cbec271c56b"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 117510,
-   "sha256": "68984687e7907a063f3580f160460be916f7ecfeb541feb66ba4bacd22d72745"
+   "size": 117577,
+   "sha256": "1cde84c978af97100dc8444678e08de40a7ceeec6bd168899aac41bfd457eb97"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-213.md",
-   "size": 212761,
-   "sha256": "5a4218fdffe403f0993e27ae7a7591df37e36b929f0558e4f34f9e804dc79c1b"
+   "path": "SNIPER_PROJECT_STATUS-214.md",
+   "size": 214084,
+   "sha256": "b714e962fb07720f216429e0259b6aec7ee1c0dcd0f996709306db7a607bf5c2"
   },
   {
    "path": "chicla.policy.json",
@@ -120,13 +120,13 @@
   },
   {
    "path": "cli/src/ecra-tatico-configuracoes.js",
-   "size": 4892,
-   "sha256": "83e715a8e11119e6c07f8366ba215de9c5f567735c913f13ee165e33d6cb54bc"
+   "size": 6765,
+   "sha256": "5f003d4b55372250fcf02b7a3b4be5499b81ebf273c8134709e7aafa80894850"
   },
   {
    "path": "cli/src/ecra-tatico-credenciais.js",
-   "size": 8504,
-   "sha256": "3c28200c14d591499332b888d781be16fa8440d71b3a307307be5e89cb3b59bb"
+   "size": 9837,
+   "sha256": "82e52889858d3ef83a6fc453da1aa522f0c4611f5ba58faee555bd732107c4ba"
   },
   {
    "path": "cli/src/ecra-tatico-detalhes.js",
@@ -510,8 +510,8 @@
   },
   {
    "path": "cli/test/u6a-fundo-da-linha.test.js",
-   "size": 7069,
-   "sha256": "0266e38fad7a4a73bd1081a5ed1becf0755c0ff0db35e4e970a9b95c3a88332b"
+   "size": 7120,
+   "sha256": "dd210f2f2a7081d8fcf41dfc63d720922eaeb070b3b7e5abc3bb2a5b3e6a07e5"
   },
   {
    "path": "cli/test/u6b-teclas-do-rodape.test.js",
@@ -532,6 +532,11 @@
    "path": "cli/test/u6e-fim-das-turmas.test.js",
    "size": 4133,
    "sha256": "24ed5d519c0a631d1f16bac060eae35dea0fdaf8cd75006dd89959681fec963c"
+  },
+  {
+   "path": "cli/test/u6f-paineis-configuracoes-credenciais.test.js",
+   "size": 6183,
+   "sha256": "62f642292df324676240215bd3c735a9b4c285feaf2870c3b733b58dbc4c4f1b"
   },
   {
    "path": "config.example.json",
@@ -556,7 +561,7 @@
   {
    "path": "docs/AUDIT-UX-CLI-RONDA-188.md",
    "size": 18589,
-   "sha256": "b74ec107f4727b4d15e2d6561d3626196f13bbae9951de2e501bacf7c506d729"
+   "sha256": "a49edeaf2e6eaf82b44bcd12bea0d34ad2ca7406a28316cdac6a375ba5a36731"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -565,8 +570,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 33211,
-   "sha256": "5951d20912ff20ab97e6bf900c98e55e9494186241068b2e18d174a1dbd98e7a"
+   "size": 33402,
+   "sha256": "b76720b6198a92d9deb0e64df884f13cbf91215c2d8ca29403b54e978cae1532"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -1207,6 +1212,11 @@
    "path": "docs/archive/status/status-archive-done-202-203.md",
    "size": 722,
    "sha256": "0595c772054b41f5ed1ec4c61c441c358f2bd47ec1ea6f41b019df860eb5846a"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-204-204.md",
+   "size": 514,
+   "sha256": "47d1f1753e256751d44f7fa7c7ed2e2beae75966c409ce14e8567075885dd3d0"
   },
   {
    "path": "docs/archive/status/status-archive-done-24-24.md",
@@ -2156,7 +2166,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "7cc8fb768bac178edca667b50ad344d2c3a3fb5827100eef2fbc998dc7e8b359"
+   "sha256": "b58bd083c847f40f1dfdf90f83a2fa4e25aed0f57ad8eef41f031bc45a4a21c9"
   }
  ]
 }

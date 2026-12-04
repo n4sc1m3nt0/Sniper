@@ -4,7 +4,7 @@
 import { createElement as h, useState, useEffect } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, realce } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 import { Rodape, branco, secao } from './ecra-tatico-arranque.js';
 
 export const LINHAS_DAS_CONFIGURACOES = Object.freeze(['credenciais', 'modo', 'horaH', 'automacao']);
@@ -22,21 +22,48 @@ function conteudo(chave, { modo, horaH, credenciais, comAutomacao }) {
     return [h(Text, { color: comAutomacao ? T.texto : T.secundario, key: 'a' }, comAutomacao ? 'plano e estado do agente' : 'indisponível')];
 }
 
+/** R214 (U6f): o que o painel da direita diz de cada linha (texto fixo; nunca lê nem mostra valores). `null` em `abre` quando a linha não tem o que abrir. */
+function textoDoPainel(chave, { modo, credenciais, comAutomacao }) {
+    if (chave === 'credenciais') return credenciais
+        ? ['Enter abre o fluxo.', 'Guarda o utilizador e a palavra-passe no .env, só neste computador.']
+        : ['Não há leitor do .env neste ecrã.'];
+    if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.', 'Não se muda aqui: DRY_RUN no .env.'];
+    if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.', 'Não se muda aqui: está no config.json.'];
+    return comAutomacao
+        ? ['Enter abre o plano do agente.', 'Mostra o que muda no computador antes de instalar.']
+        : ['Não há agente neste sistema.'];
+}
+
+function PainelDaLinha({ chave, indice, props }) {
+    return h(Box, { flexDirection: 'column', width: DIREITA },
+        h(Titulo, { nome: 'SELECIONADO', contagem: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: DIREITA }),
+        ...textoDoPainel(chave, props).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, l)));
+}
+
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, colunas: number, linhas: number }} props
  */
 export function EcraConfiguracoesTatico({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
-    return h(Box, raizTatica({ colunas, linhas }),
-        ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp'),
-        secao('titulo', 'CONFIGURAÇÕES', interior),
+    const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
+    const esq = largo ? colunas - DIREITA - 1 : colunas;
+    const larguraEsq = esq - 2;
+    const lista = [
+        secao('titulo', 'CONFIGURAÇÕES', larguraEsq),
         ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
             h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao }))))),
         branco('sp2'),
-        h(Box, { key: 'nota', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo e a hora H mudam-se à mão: DRY_RUN no .env; o dia e a hora no config.json.')),
+        h(Box, { key: 'nota', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo e a hora H mudam-se à mão: DRY_RUN no .env; o dia e a hora no config.json.'))
+    ];
+    return h(Box, raizTatica({ colunas, linhas }),
+        ...Cabecalho({ estado: { modo, hora }, interior }),
+        branco('sp'),
+        largo
+            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...lista),
+                h(PainelDaLinha, { chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao } }))
+            : h(Box, { key: 'corpo', flexDirection: 'column' }, ...lista),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']] }));
 }

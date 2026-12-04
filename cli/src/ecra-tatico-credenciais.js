@@ -5,7 +5,7 @@
 import { createElement as h, useEffect, useRef, useState } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 import { Rodape, branco, secao, linha } from './ecra-tatico-arranque.js';
 import { vazio, inserir, apagarAntes, apagarAteInicio, apagarPalavra, mover, limparColadoVisivel, limparColadoSegredo } from './campo-texto.js';
 
@@ -42,6 +42,20 @@ function Campo({ rotulo, valor = '', cursor = valor.length, escondido = false })
         h(Text, { color: T.texto }, escondido ? '█' : `${valor.slice(0, cursor)}▏${valor.slice(cursor)}`)));
 }
 
+/** R214 (U6f): o painel da direita (a 100×30 ou mais), texto fixo por passo. Nunca diz o que se escreve nem quanto (D107) e não nomeia o `config.json`. */
+const PAINEL = {
+    confirmar: ['Substituir apaga os valores que lá estão.', 'Esc mantém-nos como estão.'],
+    utilizador: ['Fica no .env, neste computador.', 'Nada sai daqui.'],
+    palavra: ['Fica no .env, neste computador.', 'O que escreves não aparece no ecrã.'],
+    feito: ['Guardadas no .env, só neste computador.', 'Enter continua.'],
+    erro: ['Nada foi alterado.', 'Enter volta.']
+};
+
+function PainelDasCredenciais({ passo }) {
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'ONDE FICA', largura: DIREITA }),
+        ...(PAINEL[passo] ?? PAINEL.erro).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, l)));
+}
+
 /**
  * O ecrã puro de cada passo. `texto` é o do campo visível (o utilizador); a palavra-passe nunca chega aqui.
  * @param {{ modo: string, hora?: string, passo: 'confirmar' | 'utilizador' | 'palavra' | 'feito' | 'erro', codigo?: string, detalhe?: { campo?: string, motivo?: string } | null, texto?: string, cursor?: number, colado?: boolean, colunas: number, linhas: number }} props
@@ -49,6 +63,8 @@ function Campo({ rotulo, valor = '', cursor = valor.length, escondido = false })
 export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', detalhe = null, texto = '', cursor = texto.length, colado = false, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
+    const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
+    const esq = largo ? colunas - DIREITA - 1 : colunas;
     let corpo;
     if (passo === 'confirmar') corpo = [linha('aviso', h(Text, { color: T.aviso }, 'Já há credenciais preenchidas. Substituir apaga as que lá estão.'))];
     else if (passo === 'utilizador') corpo = [Campo({ rotulo: 'Utilizador:', valor: texto, cursor }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O utilizador vê-se enquanto escreves.'))];
@@ -62,8 +78,9 @@ export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', det
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         branco('sp1'),
-        secao('credenciais', 'CREDENCIAIS', interior),
-        ...corpo,
+        largo
+            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, secao('credenciais', 'CREDENCIAIS', esq - 2), ...corpo), h(PainelDasCredenciais, { passo }))
+            : h(Box, { key: 'corpo', flexDirection: 'column' }, secao('credenciais', 'CREDENCIAIS', interior), ...corpo),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: TECLAS[passo] ?? TECLAS.erro }));
 }
