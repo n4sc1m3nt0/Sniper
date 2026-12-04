@@ -173,3 +173,44 @@ test('AppTatico: na paleta, Enter mostra o comando escolhido', () => comApp(asyn
     await esperar();
     assert.match(texto(lastFrame()), /Corre noutro terminal: npm run estado/);
 }));
+
+// R203 (U3c, D193, D223): a pesquisa da paleta cola, tem cursor, Ctrl+U e Ctrl+W.
+const COLAR = t => `\u001B[200~${t}\u001B[201~`;
+
+test('reduzirPaleta: ← → mexem o cursor, escreve-se e apaga-se onde ele está, Ctrl+U e Ctrl+W; só escrever volta ao início da lista', () => {
+    let p = { texto: '', indice: 0, mostrado: null };
+    for (const t of 'abc def') p = reduzirPaleta(p, { tecla: t, chave: {} });
+    assert.deepEqual([p.texto, p.cursor], ['abc def', 7]);
+    for (let i = 0; i < 4; i++) p = reduzirPaleta(p, { tecla: '', chave: { leftArrow: true } });
+    p = reduzirPaleta(p, { tecla: 'X', chave: {} });
+    assert.deepEqual([p.texto, p.cursor], ['abcX def', 4]);
+    p = reduzirPaleta(p, { tecla: '', chave: { backspace: true } });
+    assert.deepEqual([p.texto, p.cursor], ['abc def', 3]);
+    p = reduzirPaleta({ ...p, indice: 2, mostrado: 'npm run estado' }, { tecla: '', chave: { rightArrow: true } });
+    assert.deepEqual([p.indice, p.mostrado], [2, 'npm run estado'], 'mexer o cursor não muda a escolha nem esconde o comando');
+    p = reduzirPaleta(p, { tecla: 'w', chave: { ctrl: true } });
+    assert.deepEqual([p.texto, p.cursor, p.indice, p.mostrado], ['def', 0, 0, null]);
+    p = reduzirPaleta({ texto: 'abc def', cursor: 3, indice: 1, mostrado: null }, { tecla: 'u', chave: { ctrl: true } });
+    assert.deepEqual([p.texto, p.cursor], [' def', 0]);
+    assert.deepEqual(reduzirPaleta({ texto: 'a', indice: 0, mostrado: null }, { tecla: 'c', chave: { ctrl: true } }).texto, 'a', 'as outras teclas com Ctrl continuam a não escrever');
+});
+
+test('paleta: o cursor desenha-se onde está', () => {
+    const t = texto(paleta({ texto: 'abc', cursor: 1, indice: 0, mostrado: null }));
+    assert.match(t, /: a▏bc/);
+});
+
+test('AppTatico: colar na pesquisa da paleta entra limpo (sem mudanças de linha) e o Enter do colado não mostra comando', () => comApp(async ({ lastFrame, stdin }) => {
+    stdin.write(':');
+    await esperar();
+    stdin.write(COLAR(' est\r\nado \n'));
+    await esperar(80);
+    assert.match(texto(lastFrame()), /: estado▏/, 'colado limpo, cursor no fim');
+    assert.doesNotMatch(texto(lastFrame()), /Corre noutro terminal/, 'o Enter do colado não mostra o comando');
+    stdin.write('\u001B[D'); stdin.write('\u001B[D');
+    await esperar(80);
+    assert.match(texto(lastFrame()), /: esta▏do/);
+    stdin.write('\u0015');
+    await esperar(80);
+    assert.match(texto(lastFrame()), /: ▏do/);
+}));

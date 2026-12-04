@@ -3,7 +3,7 @@
 // A raiz pinta o ecrã inteiro com o fundo do tema (Box com `backgroundColor`), por isso nenhuma célula fica sem fundo.
 // A partir de 100×30 desenha o ecrã completo; de 80×24 até lá, o compacto (R147, D166); abaixo de 80×24 diz o tamanho de que precisa.
 import { createElement as h, useState, useEffect } from 'react';
-import { Box, Text, useApp, useInput, useStdout } from 'ink';
+import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 import { useDadosAoVivo } from './ao-vivo.js';
@@ -17,7 +17,7 @@ import { FluxoConfiguracoesTatico } from './ecra-tatico-configuracoes.js';
 import { FluxoEnsaioTatico } from './ecra-tatico-ensaio.js';
 import { FluxoAutomacaoTatico } from './ecra-tatico-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
-import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta } from './ecra-tatico-paleta.js';
+import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-tatico-paleta.js';
 import { tituloDaJanela } from './titulo-janela.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
@@ -242,6 +242,7 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
         stdout.on('resize', aoRedimensionar);
         return () => { stdout.off('resize', aoRedimensionar); };
     }, [stdout]);
+    usePaste(colado => definirPaleta(p => colarNaPaleta(p, colado)), { isActive: ecra === 'paleta' });
     useInput((tecla, chave) => {
         const n = ESTADOS_TATICOS.length;
         const acao = acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), janela: Boolean(estado.janela) });
