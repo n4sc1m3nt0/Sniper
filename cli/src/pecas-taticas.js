@@ -70,7 +70,7 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', ':', 'q']), janela 
     const abrem = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['t', 'turmas'], ['a', 'automação']]
         .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 't')));
     const pares = [['Esc', 'fechar'], ...abrem, ['q', 'sair']];
-    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
+    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
 }
 
 export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;

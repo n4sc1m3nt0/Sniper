@@ -16,7 +16,7 @@ const PEDIDO_DO_SIM = 'sim';
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, rodapé e uma de folga
 const SIMBOLO = { ok: ['✓', T.sucesso], 'ja-inscrito': ['○', T.secundario], falhou: ['✗', T.vermelho] };
 
-export const Tecla = ({ tecla, texto }) => h(Text, null, h(Text, { color: T.texto }, tecla), h(Text, { color: T.secundario }, ` ${texto}   `));
+export const Tecla = ({ tecla, texto }) => h(Text, null, h(Text, { color: T.marca }, tecla), h(Text, { color: T.secundario }, ` ${texto}   `));
 export const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, texto));
 export const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior }));
 const registoEm = (registo, n, chave = 'registo') => registo.slice(-n).map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, semHora(l))));

@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	0eebc6ba	20676
+CHANGELOG.md	1e565662	22413
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	3f0cce3a	65601
+FILES.baseline.json	82c4b6da	65927
 README.md	95c1d977	28642
 ROADMAP.md	d0f8b91a	117228
-SNIPER_PROJECT_STATUS-209.md	d6886cf8	206694
+SNIPER_PROJECT_STATUS-210.md	7d3478f7	207775
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -20,15 +20,15 @@ cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	d1a7a6d0	16385
 cli/src/dados-tatico.js	2cf68d15	9337
 cli/src/ecra-tatico-ajuda.js	04d404b1	4070
-cli/src/ecra-tatico-arranque.js	0f4fe963	5925
+cli/src/ecra-tatico-arranque.js	eead20a0	5925
 cli/src/ecra-tatico-automacao.js	be755024	9677
 cli/src/ecra-tatico-configuracoes.js	4d9842fb	4892
 cli/src/ecra-tatico-credenciais.js	f7c236a5	8504
 cli/src/ecra-tatico-detalhes.js	2de33985	4879
-cli/src/ecra-tatico-ensaio.js	d662077e	10641
-cli/src/ecra-tatico-paleta.js	c2609739	4546
-cli/src/ecra-tatico-turmas.js	14a2a25f	16654
-cli/src/ecra-tatico.js	7a3b0b20	27903
+cli/src/ecra-tatico-ensaio.js	67e6eb93	10641
+cli/src/ecra-tatico-paleta.js	1f1894ad	4546
+cli/src/ecra-tatico-turmas.js	5123e13a	16654
+cli/src/ecra-tatico.js	d20b748c	27903
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	d42de691	11469
 cli/src/escrever-env.js	49ab5fd3	4767
@@ -39,7 +39,7 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	9032e684	2283
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	2d7483fe	2009
-cli/src/pecas-taticas.js	9625373a	4653
+cli/src/pecas-taticas.js	f7d9ff06	4653
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
 cli/src/tema-tatico.js	1facfed1	1433
@@ -100,6 +100,7 @@ cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	acbf09b9	5633
 cli/test/u2-terminal-app-24-bits.test.js	55a720a5	3918
 cli/test/u2b-titulo-da-janela.test.js	1dbe845d	10338
 cli/test/u6a-fundo-da-linha.test.js	0eb6f157	6974
+cli/test/u6b-teclas-do-rodape.test.js	ba4e23aa	7125
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
@@ -231,6 +232,7 @@ docs/archive/status/status-archive-done-197-197.md	5478e848	411
 docs/archive/status/status-archive-done-198-198.md	c106c336	442
 docs/archive/status/status-archive-done-199-199.md	2f6ed360	409
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
+docs/archive/status/status-archive-done-200-200.md	0d9e5090	502
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -420,4 +422,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	9bae9fcc	451
+version.mjs	a7124199	451

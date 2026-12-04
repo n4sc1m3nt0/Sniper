@@ -51,5 +51,5 @@ export function EcraPaletaTatica({ modo, hora = '', paleta, colunas, linhas }) {
             ? h(Text, { color: T.dados }, `Corre noutro terminal: ${paleta.mostrado}`)
             : h(Text, { color: T.secundario }, '↑↓ escolhe · Enter mostra o comando · Esc fecha')),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.texto }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.texto }, 'Ctrl+C'), h(Text, { color: T.secundario }, ' sair   '), h(Text, { color: T.secundario }, 'a paleta só mostra comandos: nunca os corre'))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.marca }, 'Ctrl+C'), h(Text, { color: T.secundario }, ' sair   '), h(Text, { color: T.secundario }, 'a paleta só mostra comandos: nunca os corre'))));
 }

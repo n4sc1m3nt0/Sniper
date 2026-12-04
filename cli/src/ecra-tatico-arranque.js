@@ -27,7 +27,7 @@ export function BarraDePassos({ passos, atual }) {
 }
 
 export function Rodape({ teclas }) {
-    return h(Box, { paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(Text, { color: T.texto }, t), h(Text, { color: T.secundario }, ` ${nome}`)))));
+    return h(Box, { paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`)))));
 }
 
 export const branco = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
