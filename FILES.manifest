@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	0af2f326	30308
+CHANGELOG.md	1d01c376	32298
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	78c18833	68414
+FILES.baseline.json	9b50cd11	68738
 README.md	95c1d977	28642
-ROADMAP.md	b8558e4f	117667
-SNIPER_PROJECT_STATUS-217.md	2bc971a8	218159
+ROADMAP.md	2f0621a7	117698
+SNIPER_PROJECT_STATUS-218.md	4bcaddb2	219554
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -20,7 +20,7 @@ cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	d1a7a6d0	16385
 cli/src/dados-tatico.js	2cf68d15	9337
 cli/src/ecra-tatico-ajuda.js	542d4b0c	5615
-cli/src/ecra-tatico-arranque.js	eead20a0	5925
+cli/src/ecra-tatico-arranque.js	3b499f45	7520
 cli/src/ecra-tatico-automacao.js	aaf63d40	11102
 cli/src/ecra-tatico-configuracoes.js	229ad506	6765
 cli/src/ecra-tatico-credenciais.js	d3ee001f	9837
@@ -58,7 +58,7 @@ cli/test/dados-tatico-real.test.js	6b6343c4	18269
 cli/test/ecra-automacao.test.js	214ac671	3110
 cli/test/ecra-tatico-ajuda-detalhes-largo.test.js	5c71c50a	4576
 cli/test/ecra-tatico-ajuda.test.js	1ed00d14	11736
-cli/test/ecra-tatico-arranque.test.js	551e05b4	13472
+cli/test/ecra-tatico-arranque.test.js	707a4f17	13842
 cli/test/ecra-tatico-automacao.test.js	47d0b3ee	18285
 cli/test/ecra-tatico-configuracoes.test.js	e776d3b1	13943
 cli/test/ecra-tatico-credenciais.test.js	5f834f3e	18999
@@ -109,11 +109,12 @@ cli/test/u6e-fim-das-turmas.test.js	57f39dd6	4133
 cli/test/u6f-paineis-configuracoes-credenciais.test.js	48be96ee	6183
 cli/test/u6g-paineis-ensaio-automacao.test.js	db86fca2	8342
 cli/test/u6i-paleta-largo.test.js	50d4dab3	3632
+cli/test/u6j-boas-vindas-arranque-largo.test.js	62f6378c	4711
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
-docs/AUDIT-UX-CLI-RONDA-188.md	f37f510b	18579
+docs/AUDIT-UX-CLI-RONDA-188.md	7b8c2adf	18587
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
 docs/DESIGN-CLI.md	d6742204	33641
 docs/DESIGN-iA.md	59dce639	21434
@@ -248,6 +249,7 @@ docs/archive/status/status-archive-done-204-204.md	8c31ef93	514
 docs/archive/status/status-archive-done-205-205.md	be3e0478	523
 docs/archive/status/status-archive-done-206-206.md	dd0149d4	541
 docs/archive/status/status-archive-done-207-207.md	fde3cf28	541
+docs/archive/status/status-archive-done-208-208.md	aa46c743	491
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -437,4 +439,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	352d4cfa	449
+version.mjs	05ead761	449

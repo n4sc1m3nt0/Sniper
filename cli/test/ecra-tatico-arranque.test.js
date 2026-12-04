@@ -36,6 +36,8 @@ const texto = quadro => celulas(quadro).map(l => l.map(x => x.c).join('')).join(
 const nada = { existe: false, utilizador: false, palavraPasse: false };
 const completas = { existe: true, utilizador: true, palavraPasse: true };
 const vindas = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraBoasVindasTatico, { modo: 'simulacao', hora: '14:32', credenciais: nada, turmasPorEscolher: 5, colunas, linhas, ...extra })).lastFrame();
+// R218 (U6j): a 100×30 os dois ecrãs têm duas colunas (o painel começa na coluna 71) e as frases quebram linha dentro delas: estes testes leem a esquerda e o painel, cada uma com os espaços colapsados.
+const lido = q => { const ls = texto(q).split('\n'); return `${ls.map(l => l.slice(0, 71)).join(' ')} ${ls.map(l => l.slice(71)).join(' ')}`.replace(/\s+/gu, ' '); };
 const arranque = (credenciais = nada, colunas = 100, linhas = 30) => render(h(EcraArranqueTatico, { modo: 'simulacao', hora: '14:32', credenciais, colunas, linhas })).lastFrame();
 
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
@@ -75,7 +77,7 @@ test('boas-vindas: com a conta feita o passo atual é o 2; «Ensaio», «Automa�
 });
 
 test('boas-vindas: honestas (D138): o ensaio entra no site real e não grava; nada de «mock»; nenhum passo grava inscrições', () => {
-    const t = texto(vindas());
+    const t = lido(vindas());
     assert.doesNotMatch(t, /mock/i);
     assert.match(t, /Ensaio.*site real.*sem gravar/s);
     assert.match(t, /Nenhum destes passos grava inscrições/);
@@ -86,7 +88,7 @@ test('boas-vindas: honestas (D138): o ensaio entra no site real e não grava; na
 });
 
 test('arranque: utilizador e palavra-passe só como «preenchido» ou «em falta», sem valores; diz onde ficam', () => {
-    const t = texto(arranque({ existe: true, utilizador: true, palavraPasse: false }));
+    const t = lido(arranque({ existe: true, utilizador: true, palavraPasse: false }));
     assert.match(t, /CREDENCIAIS/);
     assert.match(t, /✓ Utilizador +preenchido/);
     assert.match(t, /○ Palavra-passe +em falta/);
@@ -97,9 +99,9 @@ test('arranque: utilizador e palavra-passe só como «preenchido» ou «em falta
 });
 
 test('arranque: sem `.env` diz que ainda não existe; incompleto manda copiar o .env.example; completo não o manda', () => {
-    assert.match(texto(arranque(nada)), /ainda não existe/);
-    assert.match(texto(arranque(nada)), /Copia \.env\.example para \.env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS/);
-    const ok = texto(arranque(completas));
+    assert.match(lido(arranque(nada)), /ainda não existe/);
+    assert.match(lido(arranque(nada)), /Copia \.env\.example para \.env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS/);
+    const ok = lido(arranque(completas));
     assert.doesNotMatch(ok, /Copia \.env\.example/);
     assert.doesNotMatch(ok, /ainda não existe/);
     assert.match(ok, /✓ Palavra-passe +preenchida/);

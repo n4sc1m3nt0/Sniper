@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 import { passosDoOnboarding } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
@@ -34,23 +34,43 @@ export const branco = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null,
 export const secao = (chave, nome, interior) => h(Box, { key: chave, paddingX: 1 }, h(Titulo, { nome, largura: interior }));
 export const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'wrap' }, ...filhos));
 
+/** O painel da direita nos ecrãs largos (R218, U6j): um título e texto que quebra linha em vez de ser cortado; `paragrafos` são elementos de Text. */
+function Painel({ nome, paragrafos }) {
+    return h(Box, { flexDirection: 'column', width: DIREITA },
+        h(Titulo, { nome, largura: DIREITA }),
+        ...paragrafos.map((p, i) => h(Box, { key: `p${i}`, marginTop: i ? 1 : 0 }, h(Text, { wrap: 'wrap' }, p))));
+}
+
+const ecraLargo = ({ colunas, linhas }) => colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS;
+/** Duas colunas (R218, U6j): o corpo à esquerda e o painel à direita; senão só o corpo, numa coluna. */
+function emColunas({ largo, colunas, corpo, painel }) {
+    return largo
+        ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: colunas - DIREITA - 1 }, ...corpo), painel)
+        : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo);
+}
+
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
 export function EcraBoasVindasTatico({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao });
-    return h(Box, raizTatica({ colunas, linhas }),
-        ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp1'),
-        secao('passo', `PASSO ${Math.min(atual, passos.length)} DE ${passos.length}`, interior),
+    const largo = ecraLargo({ colunas, linhas });
+    const larguraEsq = largo ? colunas - DIREITA - 3 : interior;
+    const nota = 'Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.';
+    const corpo = [
+        secao('passo', `PASSO ${Math.min(atual, passos.length)} DE ${passos.length}`, larguraEsq),
         h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos, atual })),
         branco('sp2'),
         ...passos.map((p, i) => {
             const { simbolo, cor } = marca(p.feito, i + 1 === atual);
             return linha(p.nome, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, p.nome.padEnd(10)), h(Text, { color: T.secundario }, DESCRICAO[p.nome]));
         }),
-        branco('sp3'),
-        linha('nota', h(Text, { color: T.secundario }, 'Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.')),
+        ...(largo ? [] : [branco('sp3'), linha('nota', h(Text, { color: T.secundario }, nota))])
+    ];
+    return h(Box, raizTatica({ colunas, linhas }),
+        ...Cabecalho({ estado: { modo, hora }, interior }),
+        branco('sp1'),
+        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'NOTA', paragrafos: [h(Text, { color: T.secundario }, nota)] }) }),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['Enter', 'começa'], ['s', 'salta'], ['q', 'sair']] }));
 }
@@ -60,18 +80,23 @@ export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = fa
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { existe, utilizador, palavraPasse } = credenciais;
+    const largo = ecraLargo({ colunas, linhas });
+    const larguraEsq = largo ? colunas - DIREITA - 3 : interior;
     const campo = (chave, nome, feito, preenchido) => linha(chave, h(Text, { color: feito ? T.sucesso : T.aviso }, feito ? '✓ ' : '○ '), h(Text, { color: T.texto }, nome.padEnd(15)), h(Text, { color: feito ? T.sucesso : T.aviso }, feito ? preenchido : 'em falta'));
+    const onde = h(Text, { color: T.secundario }, `Ficam no ficheiro .env desta pasta${existe ? '' : ' (ainda não existe)'}, fora do git e dos zips. A palavra-passe nunca aparece no ecrã.`);
+    const copiar = utilizador && palavraPasse ? null : h(Text, { color: T.dados }, comFluxo
+        ? 'Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.'
+        : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.');
+    const corpo = [
+        secao('credenciais', 'CREDENCIAIS', larguraEsq),
+        campo('utilizador', 'Utilizador', utilizador, 'preenchido'),
+        campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),
+        ...(largo ? [] : [branco('sp2'), linha('onde', onde), ...(copiar ? [linha('copiar', copiar)] : [])])
+    ];
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         branco('sp1'),
-        secao('credenciais', 'CREDENCIAIS', interior),
-        campo('utilizador', 'Utilizador', utilizador, 'preenchido'),
-        campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),
-        branco('sp2'),
-        linha('onde', h(Text, { color: T.secundario }, `Ficam no ficheiro .env desta pasta${existe ? '' : ' (ainda não existe)'}, fora do git e dos zips. A palavra-passe nunca aparece no ecrã.`)),
-        ...(utilizador && palavraPasse ? [] : [linha('copiar', h(Text, { color: T.dados }, comFluxo
-            ? 'Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.'
-            : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.'))]),
+        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'ONDE FICA', paragrafos: copiar ? [onde, copiar] : [onde] }) }),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'sair']] }));
 }
