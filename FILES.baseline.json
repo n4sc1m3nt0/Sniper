@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T10:40:47.933Z",
- "seal": "0fc14f0cbec8275a16c44ee49e75c8c4cf135d3b5ed7a481a8b2c0b6936fea26",
+ "created": "2026-12-04T10:49:36.498Z",
+ "seal": "589f654dd8874b894ae3279b2b545ad45f4b98115e012d7fc28792c3c812e75e",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19933,
-   "sha256": "10aadd442ec4e07cf431e083c2cbeb472567221751604364e91201d28920e1ff"
+   "size": 22020,
+   "sha256": "84cd5c3b78392eb907b9efae08b59bd0957bd0c678247a8584d61cc1100f5322"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 21450,
-   "sha256": "c11cfb51f2ef5e1085b8d2ac90a3d8083b62c1d53fb3f4b87d62394023ca4f87"
+   "size": 21564,
+   "sha256": "fdc299ed0534ff579abf94d6b4f35c34a503e23a8e7ea8f03949a88662b7233e"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 117455,
-   "sha256": "b13eef0b444d9db247a06b6eba7d0e0600830a43340327a320ebf15a9fbbbfb2"
+   "size": 117510,
+   "sha256": "68984687e7907a063f3580f160460be916f7ecfeb541feb66ba4bacd22d72745"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-212.md",
-   "size": 211569,
-   "sha256": "a8d51dd18feed07a702792e9d500ca79e1924fa50215d1611de323f000235020"
+   "path": "SNIPER_PROJECT_STATUS-213.md",
+   "size": 212761,
+   "sha256": "5a4218fdffe403f0993e27ae7a7591df37e36b929f0558e4f34f9e804dc79c1b"
   },
   {
    "path": "chicla.policy.json",
@@ -145,8 +145,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-turmas.js",
-   "size": 19394,
-   "sha256": "106526f2a0f4e0713e0244f9ab4415f2abcd4521ee43824fdc3bc98289f5f5b0"
+   "size": 20614,
+   "sha256": "7811f4265a1e91e1364d386a96a4d3e3fd2c7b15e4981b714ab9abada1bf8670"
   },
   {
    "path": "cli/src/ecra-tatico.js",
@@ -525,8 +525,13 @@
   },
   {
    "path": "cli/test/u6d-paineis-das-turmas.test.js",
-   "size": 7607,
-   "sha256": "a21917e179a772cd5b0f382e3da8db8630c6cf488026ab8b7b64694959739149"
+   "size": 7663,
+   "sha256": "dee0ee69566820ac0ba9e6e4fd6143c00727524914a1a810734707f5d297cab0"
+  },
+  {
+   "path": "cli/test/u6e-fim-das-turmas.test.js",
+   "size": 4133,
+   "sha256": "24ed5d519c0a631d1f16bac060eae35dea0fdaf8cd75006dd89959681fec963c"
   },
   {
    "path": "config.example.json",
@@ -551,7 +556,7 @@
   {
    "path": "docs/AUDIT-UX-CLI-RONDA-188.md",
    "size": 18589,
-   "sha256": "3f7fdc45256beff2a913a188a8e4d601dd4a0c39da3c0a751cb08a474eb7d442"
+   "sha256": "b74ec107f4727b4d15e2d6561d3626196f13bbae9951de2e501bacf7c506d729"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -560,8 +565,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 33044,
-   "sha256": "9c43bfd246031f82fab9c90be6714f058abeef96d7167e60d6410b721e9a5df1"
+   "size": 33211,
+   "sha256": "5951d20912ff20ab97e6bf900c98e55e9494186241068b2e18d174a1dbd98e7a"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -1197,6 +1202,11 @@
    "path": "docs/archive/status/status-archive-done-201-201.md",
    "size": 521,
    "sha256": "29d286867a6683175a0bf4bf3845a83523cc91bc817c0d716f7ddbcd4600874e"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-202-203.md",
+   "size": 722,
+   "sha256": "0595c772054b41f5ed1ec4c61c441c358f2bd47ec1ea6f41b019df860eb5846a"
   },
   {
    "path": "docs/archive/status/status-archive-done-24-24.md",
@@ -2146,7 +2156,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "505c58482b432e3a466bbaf81aedf44201e1be3fdfc5ee0f797dd528080eb6b2"
+   "sha256": "7cc8fb768bac178edca667b50ad344d2c3a3fb5827100eef2fbc998dc7e8b359"
   }
  ]
 }

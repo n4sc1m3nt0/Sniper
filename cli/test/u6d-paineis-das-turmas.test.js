@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 
 // R212 (U6d, D194, D229, F18 da auditoria): o ecrã das turmas usava um terço do ecrã. A 100×30 ou mais passa a ter duas colunas, como o estado:
 // a lista à esquerda (a largura do estado, 68 a 100 colunas) e à direita o painel «ORDEM ESCOLHIDA» (um grupo por linha, com o sinal do estado)
-// e uma linha de ajuda. Abaixo de 100×30 fica uma só coluna, como estava. O fim («ORDEM ESCOLHIDA» à largura toda) e o ecrã sem grupos não mudam nesta ronda.
+// e uma linha de ajuda. Abaixo de 100×30 fica uma só coluna, como estava. O fim ganhou o seu painel na R213 (`u6e-fim-das-turmas.test.js`); o ecrã sem grupos não muda.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
@@ -118,7 +118,7 @@ test('um nome de grupo comprido corta-se no painel e não parte a linha da lista
     for (const l of quadro) assert.ok([...l].length <= 100);
 });
 
-test('o fim («ORDEM ESCOLHIDA») e o ecrã sem grupos ficam como estavam: uma só coluna, o título uma só vez', () => {
+test('o fim («ORDEM ESCOLHIDA», com o painel «GRAVAR» desde a R213) e o ecrã sem grupos: o título «ORDEM ESCOLHIDA» uma só vez, nenhum painel sem grupos', () => {
     const fim = simples(desenhar({ indice: 3, escolhas: [['TP2'], null, ['PL1']], marcadas: [] })).join('\n');
     assert.equal(fim.split('ORDEM ESCOLHIDA').length - 1, 1);
     const vazio = simples(desenhar({ proposta: { erro: null, grupos: [], jaPreenchidas: 0 } })).join('\n');

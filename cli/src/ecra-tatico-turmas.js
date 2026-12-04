@@ -99,7 +99,15 @@ function PainelDaOrdem({ grupos, escolhas, indice, linhas }) {
         ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
 }
 
-function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
+/** R213 (U6e): o painel da direita no fim (a 100×30 ou mais): o que o `g` faz, ou porque não faz; só texto fixo. */
+function PainelDeGravar({ podeGravar, gravado }) {
+    const linhas = gravado ? ['Já está gravado em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: copia a ordem', 'para lá à mão.']
+        : podeGravar ? ['g grava a ordem em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: copia a ordem', 'para lá à mão.']
+            : ['Agora não se grava.', '', 'A configuração real não é', 'tocada por este ecrã.'];
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'GRAVAR', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, l)));
+}
+
+function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, margem = 1 }) {
     const { grupos, jaPreenchidas } = proposta;
     const notas = notasDoResultado(resultado);
     const gravado = resultado?.gravadas !== undefined;
@@ -107,16 +115,16 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, 0, Math.max(1, espaco - reserva));
     const algumaEscolha = escolhas.some(Boolean);
     return [
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'ORDEM ESCOLHIDA', largura: interior })),
-        ...(gravado ? [] : [h(Box, { key: 'estado', paddingX: 1 }, h(Text, { color: T.dados, wrap: 'truncate-end' }, podeGravar ? 'Ainda nada foi gravado. A configuração real não é tocada.' : algumaEscolha ? 'Nada foi gravado.' : 'Não escolheste nenhuma turma: não há nada para gravar.'))]),
-        ...notas.map(([cor, texto], i) => h(Box, { key: `nota${i}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, texto))),
+        h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'ORDEM ESCOLHIDA', largura: interior })),
+        ...(gravado ? [] : [h(Box, { key: 'estado', paddingX: margem }, h(Text, { color: T.dados, wrap: 'truncate-end' }, podeGravar ? 'Ainda nada foi gravado. A configuração real não é tocada.' : algumaEscolha ? 'Nada foi gravado.' : 'Não escolheste nenhuma turma: não há nada para gravar.'))]),
+        ...notas.map(([cor, texto], i) => h(Box, { key: `nota${i}`, paddingX: margem }, h(Text, { color: cor, wrap: 'wrap' }, texto))),
         ...grupos.slice(inicio, fim).map((g, i) => {
             const ordem = escolhas[inicio + i];
-            return h(Box, { key: `g${inicio + i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto },
+            return h(Box, { key: `g${inicio + i}`, paddingX: margem }, h(Text, { wrap: 'truncate-end', color: T.texto },
                 h(Text, { color: ordem ? T.sucesso : T.aviso }, ordem ? '✔' : '○'), ` ${nomeDoGrupo(g)}: ${ordem ? ordem.join(', ') : 'por escolher'}`));
         }),
-        ...(abaixo ? [mais('resto', abaixo, 'abaixo')] : []),
-        ...(jaPreenchidas ? [h(Box, { key: 'preenchidas', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, `${jaPreenchidas} já preenchida(s) no ficheiro ficaram de fora.`))] : [])
+        ...(abaixo ? [mais('resto', abaixo, 'abaixo', margem)] : []),
+        ...(jaPreenchidas ? [h(Box, { key: 'preenchidas', paddingX: margem }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, `${jaPreenchidas} já preenchida(s) no ficheiro ficaram de fora.`))] : [])
     ];
 }
 
@@ -145,7 +153,10 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
         ...(semGrupos ? [
             h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', largura: interior })),
             h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.'))
-        ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco })
+        ] : acabou ? (largo ? [h(Box, { key: 'corpo', paddingX: 1 },
+            h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Fim({ proposta, escolhas, podeGravar, resultado, interior: interior - DIREITA - 2, espaco, margem: 0 })),
+            h(PainelDeGravar, { podeGravar, gravado: resultado?.gravadas !== undefined }))]
+            : Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }))
             : largo ? [h(Box, { key: 'corpo', paddingX: 1 },
                 h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Escolha({ proposta, indice, cursor, marcadas, escolhas, interior: interior - DIREITA - 2, espaco, margem: 0 })),
                 h(PainelDaOrdem, { grupos: proposta.grupos, escolhas, indice, linhas: espaco + 2 }))]
