@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T00:35:27.858Z",
- "seal": "c41443e1b031beea92d61be5951872aef63b2f8b92497a111d0933472bfff58a",
+ "created": "2026-12-04T00:46:51.703Z",
+ "seal": "d808e6e983938a4698ba10d7e9f34440c781da86a72192ce0f48098014ee3be6",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 10268,
-   "sha256": "65f5924af57315499c36b0ec10eb7523da753b4a2521f4c52e7b5dcb5f23551b"
+   "size": 11213,
+   "sha256": "b676cfead4c71cf8050d310dae2dd8a4ff9d7361faca363cf9113369bfb4c63a"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 20243,
-   "sha256": "ce1a0e3c897f76778cbdd2220c7729d702de4bb5283241152fa1be01bc91fb11"
+   "size": 20307,
+   "sha256": "a6885f52e0456f995d53f88820762344804f899f67e9f3b706504b826d0040f4"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 116532,
-   "sha256": "c0072bc8660dcafd773a1449c671ef9302cae14f81f1d7dc13afd69b35acea4d"
+   "size": 116676,
+   "sha256": "a469e81ffdc410b47a96e0269fc18c1ec86d9c6bab489737d6c2f92a4fcb8a17"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-201.md",
-   "size": 192609,
-   "sha256": "3d9897105d337f00eb49fb4ea4469caa2ab395a0a5fcde3075edcd4ad3441615"
+   "path": "SNIPER_PROJECT_STATUS-202.md",
+   "size": 195275,
+   "sha256": "e5df379e8dd650777d8b1c8c52c53c34031baed8d75e768785d20c0a88e9b002"
   },
   {
    "path": "chicla.policy.json",
@@ -80,8 +80,8 @@
   },
   {
    "path": "cli/src/campo-texto.js",
-   "size": 1641,
-   "sha256": "7a7d892dc38b0ced0285163e5fd48238918730999ca6f67d6b830253470ed0f8"
+   "size": 2744,
+   "sha256": "be6fb2176d55ca2c60e45e26a0dbc1f46e89194bada608bd5b0882b60198491b"
   },
   {
    "path": "cli/src/credenciais.js",
@@ -115,8 +115,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-automacao.js",
-   "size": 9439,
-   "sha256": "e6637f0e969ab43a7ab9cfeaf53b5100c7743cd15da2d45e1d8ff58cfe63b783"
+   "size": 9674,
+   "sha256": "4735bd19edcbe394aa6152dbaea834248e0e4661d82ec4b0dc642191a461f649"
   },
   {
    "path": "cli/src/ecra-tatico-configuracoes.js",
@@ -135,8 +135,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-ensaio.js",
-   "size": 10226,
-   "sha256": "d6ad4878da5d40e306b4ead89da1fced86d5f619bd1307c0a7942bd863cc9d31"
+   "size": 10640,
+   "sha256": "57efd6e2c51e33f3737095f4398f3df5dbca0c2f0c25cc364fd2e48acc4703aa"
   },
   {
    "path": "cli/src/ecra-tatico-paleta.js",
@@ -150,8 +150,8 @@
   },
   {
    "path": "cli/src/ecra-tatico.js",
-   "size": 24143,
-   "sha256": "f5f77472540a7d8d0e42b36b7d8a70becb6c2bedd21dd3e30c06363b7f567061"
+   "size": 24449,
+   "sha256": "c41b27c716b7c4b57e6373d57c9feb046494564b096c1fc0642f1618fce4d883"
   },
   {
    "path": "cli/src/ensaio.js",
@@ -255,8 +255,8 @@
   },
   {
    "path": "cli/test/campo-texto.test.js",
-   "size": 2672,
-   "sha256": "9fc815bc02f470793a68c79053b7dec4b918631c6c5b83f109076c390f5922b3"
+   "size": 4470,
+   "sha256": "a34d1ad08fd45f5aece5673e1656f8417bf447f8c198fc1407ce3e41149065b3"
   },
   {
    "path": "cli/test/cor-de-marca.test.js",
@@ -290,8 +290,8 @@
   },
   {
    "path": "cli/test/ecra-tatico-automacao.test.js",
-   "size": 16881,
-   "sha256": "1e754ec0195017a31b824203bd72973c567f6a60cd329e34320bcc806ac732ab"
+   "size": 18297,
+   "sha256": "a1b37b810938ec81ce872062e66f3c9ef10f91e3f553df18a9f03b1ef3c5a03c"
   },
   {
    "path": "cli/test/ecra-tatico-configuracoes.test.js",
@@ -310,8 +310,8 @@
   },
   {
    "path": "cli/test/ecra-tatico-ensaio-fluxo.test.js",
-   "size": 12425,
-   "sha256": "3d7d649a7e25635f7c4329906b11fea2a5517d2f8cd0584c0d9b75a0f160e9f3"
+   "size": 14653,
+   "sha256": "ffafc52754421a58f6f9c1e0cafe151bcd513c3a0f9d3099622fc33ce1f6b48d"
   },
   {
    "path": "cli/test/ecra-tatico-ensaio.test.js",
@@ -1087,6 +1087,11 @@
    "path": "docs/archive/status/status-archive-done-191-191.md",
    "size": 480,
    "sha256": "068bb91bfb0dad58b707199382b2bbf84ee006a64e12a95e1c56dd5bd4f28666"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-192-192.md",
+   "size": 473,
+   "sha256": "aee515b263ac2f0960414ac5d4c032a1157d02954b821792823877da3e266753"
   },
   {
    "path": "docs/archive/status/status-archive-done-2-2.md",
@@ -2041,7 +2046,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "a1965534a88f88cefdde34291d356056a542afb31216b49af51a470b3e86ecd6"
+   "sha256": "b53487d5051664572ea63245ac441bbd29174327e17964eae83f29f7802b0365"
   }
  ]
 }

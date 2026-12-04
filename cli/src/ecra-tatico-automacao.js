@@ -4,7 +4,8 @@
 // o contador anda, o Esc fica desligado e quem contém o ecrã é avisado (`aoOcupar`). A palavra-passe pede-a o macOS, num diálogo seu: esta CLI nunca a vê.
 // Substitui, quando a T8 chegar, o `ecra-automacao.js` do estilo antigo.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text, useInput, usePaste } from 'ink';
+import { vazio, editarComTecla, colarVisivel } from './campo-texto.js';
 import { TATICO as T } from './tema-tatico.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
 import { Tecla, linha, titulo } from './ecra-tatico-ensaio.js';
@@ -23,7 +24,7 @@ const passo = (chave, estado, texto) => {
     return h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto }, h(Text, { color: cor }, `${simbolo} `), texto));
 };
 
-function Plano({ dados, modo, texto, podeRemover, interior }) {
+function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interior }) {
     const { plano, alvo, estado } = dados;
     const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], ['despertar agendado', estado.despertarAgendado]] : [];
     return [
@@ -37,7 +38,7 @@ function Plano({ dados, modo, texto, podeRemover, interior }) {
         linha('nota', T.secundario, 'Deixa o Mac ligado à corrente e com a tampa aberta; o macOS pede a palavra-passe do administrador numa janela sua.'),
         ...(ja.length ? [h(Box, { key: 'ja', paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.secundario }, 'Já no computador:  ',
             ...ja.map(([nome, ok], i) => h(Text, { key: nome }, i ? '  ' : '', h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome))))] : []),
-        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, `Escreve ${PEDIDO_DO_SIM} e carrega em Enter para instalar${podeRemover ? ` (ou ${PEDIDO_DE_REMOVER} para tirar)` : ''}: `), h(Text, { color: T.texto }, `${texto}▏`)))
+        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, `Escreve ${PEDIDO_DO_SIM} e carrega em Enter para instalar${podeRemover ? ` (ou ${PEDIDO_DE_REMOVER} para tirar)` : ''}: `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
 }
 
@@ -70,7 +71,8 @@ function Fim({ resultado, qual, plano, interior }) {
 export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, aoTerminar, aoOcupar }) {
     const [dados] = useState(() => { try { return ler(); } catch { return null; } });
     const [fase, definirFase] = useState('plano'); // plano → a-correr → fim
-    const [texto, definirTexto] = useState('');
+    const [campo, definirCampo] = useState(vazio());
+    const texto = campo.t;
     const [resultado, definirResultado] = useState(null);
     const [segundos, definirSegundos] = useState(0);
     const qual = useRef('instalar');
@@ -96,6 +98,7 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
             definirResultado(r); definirFase('fim');
         }, 80);
     };
+    usePaste(colado => definirCampo(c => colarVisivel(c, colado, 20)), { isActive: fase === 'plano' && Boolean(dados?.plano?.ok) });
     useInput((entrada, chave) => {
         if (chave.escape) { if (fase !== 'a-correr') aoTerminar(); return; }
         if (fase !== 'plano' || !dados?.plano?.ok) return;
@@ -103,8 +106,9 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
             const pedido = texto.trim().toLowerCase();
             if (pedido === PEDIDO_DO_SIM) correr('instalar');
             else if (pedido === PEDIDO_DE_REMOVER && podeRemover) correr('remover');
-        } else if (chave.backspace || chave.delete) definirTexto(t => t.slice(0, -1));
-        else if (entrada && !chave.ctrl && !chave.meta && !chave.tab) definirTexto(t => (t + entrada).slice(0, 20));
+            return;
+        }
+        definirCampo(c => editarComTecla(c, entrada, chave, { maximo: 20 }) ?? c);
     });
 
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
@@ -121,7 +125,7 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
         teclas = [['', 'a aguardar'], ['Ctrl+C', 'sai']];
     } else if (fase === 'fim') corpo = Fim({ resultado, qual: qual.current, plano, interior });
     else {
-        corpo = Plano({ dados, modo, texto, podeRemover, interior });
+        corpo = Plano({ dados, modo, texto, cursor: campo.c, podeRemover, interior });
         teclas = [['Enter', podeRemover ? 'sim instala · remover tira' : 'instala (só com sim)'], ['Esc', 'volta'], ['Ctrl+C', 'sai']];
     }
     return h(Box, raizTatica({ colunas, linhas }),

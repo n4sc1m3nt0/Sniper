@@ -24,6 +24,7 @@ import { tituloDaJanela } from './titulo-janela.js';
 // O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
 export const ATIVAR_RATO = '\u001B[?1000h\u001B[?1006h';
 export const DESATIVAR_RATO = '\u001B[?1006l\u001B[?1000l';
+const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'automacao', 'paleta']); // D193 (R202)
 
 const DIREITA = 28; // coluna da hora H e da prontidão
 const SEM_DADOS = ESTADOS_TATICOS.find(e => e.id === 'sem-dados');
@@ -227,10 +228,12 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_TATICOS[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
+    const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
     useEffect(() => {
+        if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
         rato?.ligar();
         return () => { rato?.desligar(); };
-    }, []);
+    }, [ecraDeTexto]);
     useEffect(() => {
         titulo?.definir(tituloDaJanela({ ecra, modo: estado.modo })); // D196 (R200): o título da janela acompanha o ecrã e o modo; o texto vem só do quadro de ecrãs
     }, [ecra, estado.modo]);

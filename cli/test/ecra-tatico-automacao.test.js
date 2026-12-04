@@ -315,3 +315,33 @@ test('D180 (R172): a 80×24 com a `a` viva o rodapé acaba em «q fechar» sem c
     assert.match(quadro(80, 24, semA), /q fechar \(o bot continua\)/, 'sem a `a` cabe inteira');
     assert.match(quadro(100, 30, todas), /a automação\s+q fechar \(o bot continua\)/, 'no ecrã completo cabe sempre');
 });
+
+// R202 (U3b, D193): colar e editar o «sim» e o «remover» da automação.
+const COLAR = texto => `\u001B[200~${texto}\u001B[201~`;
+
+test('colar «sim» (com a mudança de linha) e Enter instala; Ctrl+U apaga o que estava escrito', async () => {
+    const { a, chamadas, premir, escrever } = montarFluxo();
+    try {
+        await escrever('talvez');
+        await premir('\u0015');
+        await premir(COLAR(' si\nm\r\n')); await esperar(250);
+        assert.deepEqual(chamadas, [], 'o Enter do colado não instala sozinho');
+        await premir(ENTER); await esperar(250);
+        assert.deepEqual(chamadas, ['instalar']);
+    } finally { a.unmount(); }
+});
+
+test('colar «remover» só remove quando há algo para tirar', async () => {
+    const com = montarFluxo({ dados: dadosDe({ agenteInstalado: true, agenteCarregado: false, despertarAgendado: false }), acao: () => ({ ok: true }) });
+    try {
+        await com.premir(COLAR('remover\r\n')); await esperar(250);
+        assert.deepEqual(com.chamadas, [], 'o Enter do colado não remove sozinho');
+        await com.premir(ENTER); await esperar(250);
+        assert.deepEqual(com.chamadas, ['remover']);
+    } finally { com.a.unmount(); }
+    const sem = montarFluxo();
+    try {
+        await sem.premir(COLAR('remover')); await sem.premir(ENTER); await esperar(250);
+        assert.deepEqual(sem.chamadas, []);
+    } finally { sem.a.unmount(); }
+});

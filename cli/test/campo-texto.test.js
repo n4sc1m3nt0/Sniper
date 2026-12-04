@@ -40,3 +40,27 @@ test('editar: inserir, apagar antes do cursor, mover, Ctrl+U e Ctrl+W', () => {
     assert.deepEqual(m.apagarPalavra({ t: 'abc def', c: 4 }), { t: 'def', c: 0 });
     assert.deepEqual(m.apagarPalavra({ t: 'abc', c: 0 }), { t: 'abc', c: 0 });
 });
+
+// R202 (U3b, D193): a regra única das teclas e do colado para os campos curtos («sim», «remover»).
+test('editarComTecla: o mesmo resultado para cada tecla, o limite de tamanho e `null` para o que não é do campo', () => {
+    const e = { t: 'abc def', c: 3 };
+    assert.deepEqual(m.editarComTecla(e, 'u', { ctrl: true }), { t: ' def', c: 0 });
+    assert.deepEqual(m.editarComTecla(e, 'w', { ctrl: true }), { t: ' def', c: 0 });
+    assert.deepEqual(m.editarComTecla(e, '', { leftArrow: true }), { t: 'abc def', c: 2 });
+    assert.deepEqual(m.editarComTecla(e, '', { rightArrow: true }), { t: 'abc def', c: 4 });
+    assert.deepEqual(m.editarComTecla(e, '', { backspace: true }), { t: 'ab def', c: 2 });
+    assert.deepEqual(m.editarComTecla(e, '', { delete: true }), { t: 'ab def', c: 2 });
+    assert.deepEqual(m.editarComTecla(e, 'X', {}), { t: 'abcX def', c: 4 });
+    assert.deepEqual(m.editarComTecla({ t: 'abcde', c: 5 }, 'X', {}, { maximo: 5 }), { t: 'abcde', c: 5 }, 'o limite corta o que passa');
+    for (const [entrada, chave] of [['c', { ctrl: true }], ['x', { meta: true }], ['', { tab: true }], ['', { return: true }], ['', {}]]) {
+        assert.equal(m.editarComTecla(e, entrada, chave), null, `${entrada || 'sem texto'} ${JSON.stringify(chave)} não é do campo`);
+    }
+});
+
+test('colarVisivel: limpa, insere no cursor e respeita o limite; um colado que fica vazio não muda nada', () => {
+    assert.deepEqual(m.colarVisivel({ t: 'a', c: 1 }, ' sim\r\n', 20), { t: 'asim', c: 4 });
+    assert.deepEqual(m.colarVisivel({ t: 'ab', c: 1 }, 'XY', 20), { t: 'aXYb', c: 3 });
+    assert.deepEqual(m.colarVisivel({ t: 'a', c: 1 }, 'x'.repeat(50), 5), { t: 'axxxx', c: 5 });
+    const antes = { t: 'a', c: 1 };
+    assert.equal(m.colarVisivel(antes, '\n \n', 20), antes);
+});

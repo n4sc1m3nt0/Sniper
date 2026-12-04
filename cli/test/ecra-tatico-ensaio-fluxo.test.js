@@ -252,3 +252,46 @@ test('a app: depois do ensaio, `t` volta a abrir as turmas (o ecrã fechou de ve
         assert.match(quadro(), /TURMAS/);
     } finally { a.unmount(); }
 });
+
+// R202 (U3b, D193): colar, Ctrl+U, Ctrl+W e ← → no «sim» do ensaio; o rato desliga-se nos ecrãs de texto.
+const COLAR = texto => `\u001B[200~${texto}\u001B[201~`;
+const ESQ = '\u001B[D';
+
+test('o fluxo: o «sim» pode colar-se (limpo, sem a mudança de linha) e o Enter do colado não lança', async () => {
+    const { a, quadro, premir, falso } = montarFluxo();
+    try {
+        await premir(COLAR(' SiM\r\n'));
+        assert.match(quadro(), /Escreve sim e carrega em Enter para correr:\s+SiM▏/);
+        assert.equal(falso.lancamentos, 0, 'o Enter que vinha no colado não conta');
+        await premir(ENTER);
+        assert.equal(falso.lancamentos, 1);
+    } finally { a.unmount(); }
+});
+
+test('o fluxo: ← escreve onde está o cursor, Ctrl+U e Ctrl+W apagam, e o campo continua limitado a 20 carateres', async () => {
+    const { a, quadro, premir, falso } = montarFluxo();
+    try {
+        await premir('sm'); await premir(ESQ); await premir('i');
+        assert.match(quadro(), /correr:\s+si▏m/);
+        await premir('\u0015');
+        assert.match(quadro(), /correr:\s+▏m/);
+        await premir('\u0017'); await premir('x'); await premir('\u0017');
+        assert.match(quadro(), /correr:\s+▏m/, 'Ctrl+W no início não apaga nada');
+        await premir(COLAR('y'.repeat(40)));
+        assert.match(quadro(), new RegExp(`correr:\\s+${'y'.repeat(20)}▏\\s`), 'o limite vale para o colado e corta o fim');
+        assert.equal(falso.lancamentos, 0);
+    } finally { a.unmount(); }
+});
+
+test('a app: o rato desliga-se no ecrã do ensaio (para o Cmd+V e o clique direito) e volta a ligar-se ao voltar ao estado', async () => {
+    const chamadas = [];
+    const { a, premir } = montarApp({ rato: { ligar: () => chamadas.push('ligar'), desligar: () => chamadas.push('desligar') } });
+    try {
+        assert.deepEqual(chamadas, ['ligar']);
+        await premir('e');
+        assert.deepEqual(chamadas, ['ligar', 'desligar'], 'no ensaio não há rato');
+        await premir(ESC);
+        assert.deepEqual(chamadas, ['ligar', 'desligar', 'ligar'], 'no estado volta');
+    } finally { a.unmount(); }
+    assert.deepEqual(chamadas.slice(-1), ['desligar'], 'e desmontar deixa-o sempre desligado');
+});
