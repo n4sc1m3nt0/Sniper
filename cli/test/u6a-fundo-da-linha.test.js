@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// Nota: no estado e nas turmas largos (100×30) a lista é a coluna da esquerda (68 colunas), e é só essa que se pinta (as turmas desde a R212, U6d; os detalhes desde a R216, U6h).
+// Nota: no estado e nas turmas largos (100×30) a lista é a coluna da esquerda (68 colunas), e é só essa que se pinta (as turmas desde a R212, U6d; os detalhes desde a R216, U6h; a paleta desde a R217, U6i).
 // R209 (U6a, D194, D228, F18 da auditoria): a linha selecionada de todas as listas (estado, detalhes, turmas, configurações, paleta) leva um fundo de realce
 // da margem à margem; as outras linhas ficam com o fundo do ecrã. O texto continua a ter 4,5:1 com o fundo novo (D163). Só uma linha de cada vez está pintada.
 process.env.FORCE_COLOR = '3';
@@ -50,7 +50,7 @@ const ECRAS = {
     detalhes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraDetalhesTatico, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
     turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
     configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraConfiguracoesTatico, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
-    paleta: (colunas = 100, linhas = 30) => ({ colunas, quadro: render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
+    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
 };
 
 test('tema: o fundo de realce existe, vê-se do fundo do ecrã e todo o texto do tema tem 4,5:1 com ele', () => {
