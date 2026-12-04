@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T23:14:22.187Z",
- "seal": "ebfe281637d9a9e0d2e4f33f347b39a788e6d36c9e10690eba2d68514987edcf",
+ "created": "2026-12-04T23:29:03.748Z",
+ "seal": "2ea09ff3b551acd06f67c97b0140d1b00ac1d2607f5f624ffcc4e0a572342c62",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 45574,
-   "sha256": "18811cab462a21c6c93fb27f8ef57431d704e3e1ef1b8775c27ef707cad98a3d"
+   "size": 47311,
+   "sha256": "0cd1f9fdd1f849f415e99774aadf5df5fdb3b30c809c49198f3b41bed16a99ea"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22727,
-   "sha256": "8eacc6ae103eb8c0bbc60fa8602a5b621ccc0209aafda6ec597b929db74516ff"
+   "size": 22798,
+   "sha256": "646705ab4d9cbccedb7fc6788a6ffa980ea11dc8fee615a3c35a40404859477a"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 119900,
-   "sha256": "7d11b501abc5474d36123e1ee2f17cca22d6ffbbebc253e2ea62a5255ed83f57"
+   "size": 120814,
+   "sha256": "1ea1fd58f102d9f75defadb91e9feb02830da85102ae14312be504a315bcaeba"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-226.md",
-   "size": 231687,
-   "sha256": "1fc5ab820f40c2ac198d17e88a2087dcec52243e30a6eb6e5cb006b5e6fcb458"
+   "path": "SNIPER_PROJECT_STATUS-227.md",
+   "size": 232476,
+   "sha256": "e9411097d17e067e128e7142a2aaf503407e7d527fd116d6b84edf6ba253a5ad"
   },
   {
    "path": "chicla.policy.json",
@@ -1554,6 +1554,11 @@
    "sha256": "0ce4b41781696f45e6e4c9891c99a31f1bba8eb15cfcffe81945a49cd8bbc7fe"
   },
   {
+   "path": "src/datasLista.js",
+   "size": 5423,
+   "sha256": "787e300f5e5021f02cd7610845704550f1d36b2ce8247e0cafd36c210efb3fdf"
+  },
+  {
    "path": "src/deriva.js",
    "size": 4462,
    "sha256": "0206d15bb21701ebb3ca40095b4d9fb6d137531df4c7af1695e3c107417152a8"
@@ -1877,6 +1882,11 @@
    "path": "test/contrato-fixtures.test.js",
    "size": 13763,
    "sha256": "e4071963f20854c225d7506f84083e075ed6ca32935e3d1a755800933ba122c5"
+  },
+  {
+   "path": "test/datas-lista.test.js",
+   "size": 5108,
+   "sha256": "ed95a25d9d678c55a0e3725a287f982677865320dc9713cc6c520e77db180562"
   },
   {
    "path": "test/deriva.test.js",
@@ -2261,7 +2271,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "1a423188dc2eb6c729517867c7b5fe738802d68fdb600b4bc30a4f6d94956209"
+   "sha256": "9a2cc549269db2633c2598f87a11cf800b56e2063b9609ba119895a93bf558f1"
   }
  ]
 }

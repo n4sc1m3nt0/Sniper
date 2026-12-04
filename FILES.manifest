@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	6d6eb643	45574
+CHANGELOG.md	0f916a3b	47311
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	391856e4	70493
+FILES.baseline.json	32660275	70781
 README.md	95c1d977	28642
-ROADMAP.md	931340a6	119900
-SNIPER_PROJECT_STATUS-226.md	71a5cef4	231687
+ROADMAP.md	d2cf709b	120814
+SNIPER_PROJECT_STATUS-227.md	1b67d9bc	232476
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -309,6 +309,7 @@ src/capturar.js	faa8ab97	8423
 src/config.js	6e52fe1d	11389
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
+src/datasLista.js	3ccdf5a0	5423
 src/deriva.js	b69513f4	4462
 src/diagnostico.js	09bbb353	4999
 src/diagnosticoHost.js	743019e9	9082
@@ -374,6 +375,7 @@ test/configurar.test.js	f7cefed9	9587
 test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
+test/datas-lista.test.js	9a51e51b	5108
 test/deriva.test.js	e8a40b75	1524
 test/diagnostico-host.test.js	3c9d9407	7968
 test/email.test.js	244cd228	8310
@@ -450,4 +452,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	0089b19b	449
+version.mjs	476697a3	449
