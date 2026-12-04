@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	07540595	17141
+CHANGELOG.md	58785f74	18763
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	9e3649d9	64810
+FILES.baseline.json	5304150a	65138
 README.md	95c1d977	28642
 ROADMAP.md	d0f8b91a	117228
-SNIPER_PROJECT_STATUS-207.md	0649e7e2	203926
+SNIPER_PROJECT_STATUS-208.md	7d709d5f	205191
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -28,7 +28,7 @@ cli/src/ecra-tatico-detalhes.js	e4d89e62	4664
 cli/src/ecra-tatico-ensaio.js	d662077e	10641
 cli/src/ecra-tatico-paleta.js	14930643	4337
 cli/src/ecra-tatico-turmas.js	a28136db	16624
-cli/src/ecra-tatico.js	b4dd941e	27615
+cli/src/ecra-tatico.js	9c40596e	27860
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	d42de691	11469
 cli/src/escrever-env.js	49ab5fd3	4767
@@ -39,12 +39,13 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	9032e684	2283
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	2d7483fe	2009
-cli/src/pecas-taticas.js	1bd5a1c3	3711
+cli/src/pecas-taticas.js	bc311de2	4203
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
 cli/src/tema-tatico.js	e6e61c46	1270
 cli/src/tema.js	6d17f791	2387
 cli/src/titulo-janela.js	3cb7b3ca	1596
+cli/src/trilho.js	62f20d1a	1221
 cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/arranque.test.js	594f62cc	4865
 cli/test/automacao.test.js	1bae89c1	17318
@@ -94,6 +95,7 @@ cli/test/sem-estilo-antigo.test.js	8c9bce9b	2611
 cli/test/sem-modo-em-fluxo.test.js	3bd6e997	266
 cli/test/sem-spinner-de-pontos.test.js	7398b585	1284
 cli/test/tema.test.js	be4e98d2	2145
+cli/test/trilho-onde-estou.test.js	7f55f067	6776
 cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	acbf09b9	5633
 cli/test/u2-terminal-app-24-bits.test.js	55a720a5	3918
 cli/test/u2b-titulo-da-janela.test.js	1dbe845d	10338
@@ -225,6 +227,7 @@ docs/archive/status/status-archive-done-194-194.md	25d27344	538
 docs/archive/status/status-archive-done-195-195.md	103f292f	452
 docs/archive/status/status-archive-done-196-196.md	bec84cf8	417
 docs/archive/status/status-archive-done-197-197.md	5478e848	411
+docs/archive/status/status-archive-done-198-198.md	c106c336	442
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
@@ -415,4 +418,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	d1f84562	449
+version.mjs	c7f82171	451

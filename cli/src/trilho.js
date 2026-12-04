@@ -1,0 +1,17 @@
+// Trilho de «onde estou» (R208, U5c; D192, F15): «ESTADO › TURMAS» no cabeçalho, para se ver de onde se veio e para onde o Esc volta.
+// Os nomes vêm só do quadro `mapa-ecras.js` (uma fonte, como o título da janela). O estado e o fluxo de arranque não levam trilho.
+import { MAPA_DE_ECRAS } from './mapa-ecras.js';
+
+const nomeDe = ecra => MAPA_DE_ECRAS.find(e => e.ecra === ecra)?.nome?.trim().toLocaleUpperCase('pt-PT') ?? null;
+
+/**
+ * @param {{ ecra: string | null | undefined, anterior?: string | null }} pedido `anterior`: 'configuracoes' quando o ecrã foi aberto a partir delas (o Esc volta lá)
+ * @returns {string[] | null} os nomes por ordem, do mais longe ao ecrã atual; `null` sem trilho
+ */
+export function trilhoDoEcra({ ecra, anterior = null }) {
+    const nome = nomeDe(ecra);
+    if (!ecra || !nome || ecra === 'boas-vindas' || ecra === 'arranque') return null;
+    if (ecra === 'credenciais' && anterior !== 'configuracoes') return [nomeDe('arranque'), nome]; // só se abrem do arranque ou das Configurações
+    if (anterior === 'configuracoes' && (ecra === 'credenciais' || ecra === 'automacao')) return [nomeDe(null), nomeDe('configuracoes'), nome];
+    return [nomeDe(null), nome];
+}

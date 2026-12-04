@@ -7,7 +7,7 @@ import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 import { useDadosAoVivo } from './ao-vivo.js';
-import { Titulo, Selo, EtiquetaDoModo, Cabecalho, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
+import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
 import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 import { EcraDetalhesTatico } from './ecra-tatico-detalhes.js';
 import { EcraBoasVindasTatico, EcraArranqueTatico } from './ecra-tatico-arranque.js';
@@ -19,6 +19,7 @@ import { FluxoAutomacaoTatico } from './ecra-tatico-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-tatico-paleta.js';
 import { tituloDaJanela } from './titulo-janela.js';
+import { trilhoDoEcra } from './trilho.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
 // O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
@@ -294,6 +295,7 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
         if (escreveu && relerCredenciais) { try { definirCredenciais(relerCredenciais()); } catch { /* fica o estado anterior */ } }
         voltarOu('arranque');
     };
+    const vista = () => {
     if (ecra === 'boas-vindas') return h(EcraBoasVindasTatico, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, ...tamanho });
     if (ecra === 'arranque') return h(EcraArranqueTatico, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciaisTatico, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
@@ -306,4 +308,6 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado: estadoVisto, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
     return h(EcraTatico, { estado: estadoVisto, vivas, ...tamanho });
+    };
+    return h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior }) }, vista()); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

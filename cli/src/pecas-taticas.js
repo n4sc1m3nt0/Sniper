@@ -1,6 +1,6 @@
 // Peças comuns a todos os ecrãs da linguagem tática (R162, T1): título de secção, selo, etiqueta do modo e cabeçalho.
 // Saíram do `ecra-tatico.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
-import { createElement as h } from 'react';
+import { createElement as h, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 
@@ -28,12 +28,20 @@ export function EtiquetaDoModo({ modo }) {
         : h(Text, { color: T.dados }, '● SIMULAÇÃO');
 }
 
-/** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. */
+/** O trilho do ecrã em que se está (R208, U5c), posto pelo anfitrião; `null` no estado e no arranque. */
+export const TrilhoContext = createContext(null);
+
+function Trilho() {
+    const trilho = useContext(TrilhoContext);
+    return trilho?.length ? h(Text, { color: T.secundario }, '  ', trilho.join(' › ')) : null;
+}
+
+/** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */
 export function Cabecalho({ estado, interior }) {
     return [
         h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, null, h(Text, { bold: true, color: T.marca }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo })),
-            h(Text, { color: T.texto }, estado.hora)),
+            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo }), h(Trilho)),
+            h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, { color: T.texto }, estado.hora))),
         h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
     ];
 }
