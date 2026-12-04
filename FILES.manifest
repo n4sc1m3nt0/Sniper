@@ -3,18 +3,19 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7839350b	34432
+CHANGELOG.md	207a7b1a	35967
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	ebb94c34	69076
+FILES.baseline.json	7a3b3a04	69246
 README.md	95c1d977	28642
-ROADMAP.md	2f0621a7	117698
-SNIPER_PROJECT_STATUS-219.md	91c9a08e	221610
+ROADMAP.md	acabc61e	118121
+SNIPER_PROJECT_STATUS-220.md	6b78d862	223951
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
 cli/src/ao-vivo.js	c86156a8	937
 cli/src/automacao.js	bef13425	12682
 cli/src/campo-texto.js	9bed4cde	2744
+cli/src/configurar.js	aedc9fab	2195
 cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	d1a7a6d0	16385
@@ -52,6 +53,7 @@ cli/test/arranque.test.js	594f62cc	4865
 cli/test/automacao.test.js	1bae89c1	17318
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/campo-texto.test.js	d575887c	4470
+cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	1ef4343f	9166
 cli/test/dados-estado.test.js	8170183f	9168
 cli/test/dados-tatico-real.test.js	6b6343c4	18269
@@ -251,6 +253,7 @@ docs/archive/status/status-archive-done-206-206.md	dd0149d4	541
 docs/archive/status/status-archive-done-207-207.md	fde3cf28	541
 docs/archive/status/status-archive-done-208-208.md	aa46c743	491
 docs/archive/status/status-archive-done-209-209.md	f5eaa7cf	447
+docs/archive/status/status-archive-done-210-210.md	98b5252f	459
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -440,4 +443,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	1224278f	449
+version.mjs	5d4b1d35	451

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T12:33:33.880Z",
- "seal": "923a741ebaf72a0256544e93802e5d16700df01397a3c30f432adcc90e792344",
+ "created": "2026-12-04T15:34:41.192Z",
+ "seal": "2cb5b938dad79ebd6ec5e5596c3e67f22caa8432430da4a497b974db22b76bdb",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 34432,
-   "sha256": "195b071b0d94f929b17427746ceab18e7d088016f8df9757238e2bc6752bad54"
+   "size": 35967,
+   "sha256": "41b7efce7f2fed036b886178305d70a27792ac219b84523afe9251c3bb3fbaab"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22252,
-   "sha256": "bff287f655f122d6aa1550176c08b50933391c6d87d27ad0180ca993e1ae7fd4"
+   "size": 22394,
+   "sha256": "66d3a871bc058b98ef2bb51ae272352bfd95dd5004eca58c0c89bd2fbfd9dd53"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 117698,
-   "sha256": "24f2aa81122c1bf33e36de131b2cef1f5c8f084305b85fbb999745206c16ab27"
+   "size": 118121,
+   "sha256": "fd528a953a963c3b4b4a41b825a78cc6e6dafc62a3752ab8426bdd73b72e992b"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-219.md",
-   "size": 221610,
-   "sha256": "118fb597c29d18ae3ae93c6dafe2a2060a3a50be229215dd1e19dc0a98281d05"
+   "path": "SNIPER_PROJECT_STATUS-220.md",
+   "size": 223951,
+   "sha256": "ddbd2c79c35b069c62fc71967575fd37711da600089ba3588e734f5c54977e6d"
   },
   {
    "path": "chicla.policy.json",
@@ -82,6 +82,11 @@
    "path": "cli/src/campo-texto.js",
    "size": 2744,
    "sha256": "be6fb2176d55ca2c60e45e26a0dbc1f46e89194bada608bd5b0882b60198491b"
+  },
+  {
+   "path": "cli/src/configurar.js",
+   "size": 2195,
+   "sha256": "0f6e4949f41557c88d451d43e0aef97316443ca74388ee4711bfc3604fb3ae05"
   },
   {
    "path": "cli/src/credenciais.js",
@@ -267,6 +272,11 @@
    "path": "cli/test/campo-texto.test.js",
    "size": 4470,
    "sha256": "a34d1ad08fd45f5aece5673e1656f8417bf447f8c198fc1407ce3e41149065b3"
+  },
+  {
+   "path": "cli/test/configurar.test.js",
+   "size": 5306,
+   "sha256": "64e62b4884408ba834ae9c5bec549f2beb679a69e8ec0823d85e04f76587fd7c"
   },
   {
    "path": "cli/test/cor-de-marca.test.js",
@@ -1264,6 +1274,11 @@
    "sha256": "1ae727e7b16350a1a1613d4ba09b763d6bd9b3ca59f3b0727cff19cc725f4c2f"
   },
   {
+   "path": "docs/archive/status/status-archive-done-210-210.md",
+   "size": 459,
+   "sha256": "a290c1afdae46037b65efedf6435efadca02915581079d43c02f446c969306c0"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-24-24.md",
    "size": 399,
    "sha256": "713afd80a75e4bc8686baa1b2eaf8d0023d77bc19954670b4d8af4b9c7bdc50a"
@@ -2210,8 +2225,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "fd4849e8fbbce1ebd8500b1c81cbf80624c198d77d2fc117626ba70eff5d5be5"
+   "size": 451,
+   "sha256": "152d7d139ea42ba9efef72054820c63c3a7edff5cdc48d7e3bd2f9ec146286e2"
   }
  ]
 }
