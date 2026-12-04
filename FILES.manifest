@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	b14ceead	14397
+CHANGELOG.md	f48f9e08	15723
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	c94aa2d8	64144
+FILES.baseline.json	fba41afb	64475
 README.md	95c1d977	28642
-ROADMAP.md	634ce017	116992
-SNIPER_PROJECT_STATUS-205.md	ea8d0bac	201154
+ROADMAP.md	00b500ca	117189
+SNIPER_PROJECT_STATUS-206.md	a4be6528	202555
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -27,7 +27,7 @@ cli/src/ecra-tatico-credenciais.js	f7c236a5	8504
 cli/src/ecra-tatico-detalhes.js	e61fc766	3595
 cli/src/ecra-tatico-ensaio.js	d662077e	10641
 cli/src/ecra-tatico-paleta.js	14930643	4337
-cli/src/ecra-tatico-turmas.js	4150fd7c	14262
+cli/src/ecra-tatico-turmas.js	a28136db	16624
 cli/src/ecra-tatico.js	be6336d1	25080
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	d42de691	11469
@@ -65,6 +65,7 @@ cli/test/ecra-tatico-ensaio.test.js	57302012	7987
 cli/test/ecra-tatico-real.test.js	f4bed198	7087
 cli/test/ecra-tatico-turmas-gravar.test.js	27af5f3a	9764
 cli/test/ecra-tatico-turmas-navegar.test.js	5613b881	11571
+cli/test/ecra-tatico-turmas-orientar.test.js	3d9a29ab	5306
 cli/test/ecra-tatico-turmas-sair.test.js	54ccf54e	6980
 cli/test/ecra-tatico-turmas-teclado.test.js	8c154037	11350
 cli/test/ecra-tatico-turmas.test.js	a4dbbc4f	5845
@@ -221,6 +222,7 @@ docs/archive/status/status-archive-done-192-192.md	55490352	473
 docs/archive/status/status-archive-done-193-193.md	fd5f9fc3	475
 docs/archive/status/status-archive-done-194-194.md	25d27344	538
 docs/archive/status/status-archive-done-195-195.md	103f292f	452
+docs/archive/status/status-archive-done-196-196.md	bec84cf8	417
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
@@ -411,4 +413,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	13b20c48	449
+version.mjs	c19c181f	449

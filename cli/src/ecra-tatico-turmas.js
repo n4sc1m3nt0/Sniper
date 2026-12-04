@@ -40,14 +40,27 @@ export function janelaEmTorno(total, cursor, max) {
     return { inicio, fim: inicio + lugares, acima: inicio, abaixo: total - inicio - lugares };
 }
 
-const Tecla = ({ tecla, texto }) => h(Text, null, h(Text, { color: T.texto }, tecla), h(Text, { color: T.secundario }, ` ${texto}   `));
+const Tecla = ({ tecla, texto, folga = 3 }) => h(Text, null, h(Text, { color: T.texto }, tecla), h(Text, { color: T.secundario }, ` ${texto}${' '.repeat(folga)}`));
+const larguraDe = (teclas, folga) => teclas.reduce((n, [t, x]) => n + t.length + 1 + x.length + folga, 0) - folga;
+/** R206 (U5a): o rodapé cabe sempre inteiro (a saída incluída): folga de três espaços, senão de dois, senão «Enter ok». */
+export function ajustarRodape(teclas, largura) {
+    if (larguraDe(teclas, 3) <= largura) return { teclas, folga: 3 };
+    if (larguraDe(teclas, 2) <= largura) return { teclas, folga: 2 };
+    return { teclas: teclas.map(([t, x]) => (t === 'Enter' && x === 'confirma' ? [t, 'ok'] : [t, x])), folga: 2 };
+}
+
+/** O sinal de cada grupo no título (R206, U5a, F14): `✔` respondido, `–` saltado, `▸` o aberto, `○` por responder; nunca só a cor. */
+function visaoGeral(grupos, escolhas, indice) {
+    if (grupos.length < 2) return '';
+    return grupos.map((_, i) => (i === indice ? '▸' : escolhas[i] === undefined ? '○' : escolhas[i] === null ? '–' : '✔')).join(' ');
+}
 const mais = (chave, n, lado) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: T.secundario }, `  … +${n} ${lado}`));
 
 function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco }) {
     const grupo = proposta.grupos[indice];
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupo.oferta.length, cursor, espaco);
     return [
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', contagem: `${indice + 1}/${proposta.grupos.length}`, largura: interior })),
+        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', contagem: `${indice + 1}/${proposta.grupos.length}${proposta.grupos.length > 1 ? `  ${visaoGeral(proposta.grupos, escolhas, indice)}` : ''}`, largura: interior })),
         h(Box, { key: 'grupo', paddingX: 1 }, h(Text, { bold: true, color: T.texto, wrap: 'truncate-end' }, nomeDoGrupo(grupo), escolhas[indice] === null ? h(Text, { bold: false, color: T.secundario }, ' · saltado') : null)),
         ...(acima ? [mais('acima', acima, 'acima')] : []),
         ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
@@ -82,12 +95,12 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
 }
 
 /**
- * `perguntar` (R205, U4b, D191): o rodapé pergunta se se sai com respostas por gravar (`s` sai, `n` fica).
+ * `nota` (R206, U5a): o que o rodapé diz, até à tecla seguinte, quando a tecla não fez nada. `perguntar` (R205, U4b, D191): o rodapé pergunta se se sai com respostas por gravar (`s` sai, `n` fica).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number,
  *   proposta: { erro: string | null, grupos: { uc: string, tipo: string | null, oferta: string[] }[], jaPreenchidas: number },
  *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean, resultado?: { gravadas?: number, porEscolher?: number, erro?: string } | null }} props
  */
-export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false }) {
+export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false, nota = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -97,7 +110,8 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
     const andar = !semGrupos && (indice > 0 || (!acabou && escolhas[indice] !== undefined)); // R180: só se oferece o que faz alguma coisa
     const teclas = [...(semGrupos ? [['Esc', 'volta']]
         : acabou ? [...(podeGravar ? [['g', 'grava']] : []), ...(grupos ? [['←', 'rever']] : []), ['Esc', 'volta']]
-            : [['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['q', 'sair']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
+            : [...(grupos && proposta.grupos[indice]?.oferta.length > 1 ? [['↑↓', 'move']] : []), ['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['q', 'sair']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
+    const rodape = ajustarRodape(teclas, colunas - 4);
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
@@ -108,13 +122,23 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, perguntar
             ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['s', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
-            : h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))));
+            : nota ? h(Text, { color: T.aviso, wrap: 'truncate-end' }, nota)
+                : h(Text, { wrap: 'truncate-end' }, ...rodape.teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto, folga: rodape.folga })))));
 }
 
 export const ESTADO_DAS_TURMAS = Object.freeze({ indice: 0, cursor: 0, marcadas: Object.freeze([]), escolhas: Object.freeze([]) });
 
 /** As marcas que um grupo mostra ao abrir-se: a ordem já confirmada, ou nenhuma (por responder ou saltado). */
 const marcasDe = (escolhas, i) => (Array.isArray(escolhas[i]) ? [...escolhas[i]] : []);
+
+/** R206 (U5a, F13): o que dizer quando uma tecla não fez nada (só as três que parecem prometer algo); `null` se não há nada a dizer. */
+export function notaDaTecla(estado, chave, grupos) {
+    if (!grupos[estado.indice]) return null;
+    if (chave.return && !estado.marcadas.length) return 'Marca uma turma com Espaço, ou salta o grupo com s.';
+    if (chave.rightArrow && estado.escolhas[estado.indice] === undefined) return 'Responde primeiro a este grupo (Enter) ou salta-o (s).';
+    if (chave.leftArrow && estado.indice === 0) return 'Este é o primeiro grupo.';
+    return null;
+}
 
 /**
  * O estado da escolha, puro (R167, T4b; R180, N4): ↑↓ movem o cursor, Espaço marca ou desmarca (a ordem das marcas é a ordem da preferência),
@@ -161,6 +185,7 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gr
     const grupos = proposta.erro ? [] : proposta.grupos;
     const podeGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.indice >= grupos.length
         && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
+    const nota = useRef(null); // R206 (U5a): a mensagem da última tecla que não fez nada; a tecla seguinte limpa-a
     const perguntar = useRef(null); // a saída à espera do `s`: 'sair' (q) ou 'terminar' (Esc)
     const porGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const gravarAgora = () => {
@@ -178,6 +203,8 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gr
             else redesenhar();
             return;
         }
+        const tinhaNota = nota.current !== null;
+        nota.current = null;
         const saida = chave.escape ? 'terminar' : entrada === 'q' ? 'sair' : null;
         if (saida) {
             if (porGravar()) { perguntar.current = saida; redesenhar(); } else (saida === 'sair' ? aoSair : aoTerminar)?.();
@@ -185,10 +212,13 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gr
         }
         if (entrada === 'g') { if (podeGravar()) gravarAgora(); return; }
         const novo = reduzirTurmas(estado.current, { tecla: entrada, chave }, grupos);
-        if (novo !== estado.current) {
+        if (novo === estado.current) {
+            nota.current = notaDaTecla(estado.current, chave, grupos);
+            if (nota.current || tinhaNota) redesenhar();
+        } else {
             if (JSON.stringify(novo.escolhas) !== JSON.stringify(estado.current.escolhas)) resultado.current = null; // R180: uma escolha mudada já não é a que se gravou
             estado.current = novo; redesenhar();
         }
     });
-    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current) });
+    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current), nota: nota.current });
 }
