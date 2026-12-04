@@ -1,6 +1,6 @@
 // Entrada da CLI (R106, D96): decide entre interface e texto simples, escolhe o modo e os
 // caminhos, corre o ecrã no ecrã alternativo e garante que o terminal fica restaurado
-// (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal (a cor e a próxima ação: `resumo-ao-sair.js`).
+// (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal (R219: já não; só fora de um terminal interativo se escreve um resumo, em texto simples: `resumo-ao-sair.js`).
 // Nunca escreve no estado nem no registo (regra 2); as únicas escritas são as das credenciais no `.env` (R112) e as da escolha das turmas em `config.proposto.json` (R114), a pedido do dono; lança o ensaio do bot como processo filho, só depois de o dono escrever «sim» (R116); e a automação (R155, tecla `a`) instala o agente do launchd e agenda o despertar do Mac, só depois do «sim» e só no macOS; do `config.json` lê só o dia e a hora (D173).
 import { createElement as h } from 'react';
 import { render } from 'ink';
@@ -148,6 +148,6 @@ export async function executar({
         fundo?.repor(); // D170: o separador volta à cor que tinha
         if (tituloGuardado) stdout.write(REPOR_TITULO); // D196: o título volta ao que era (por confirmar no Terminal.app, G-12)
     }
-    if (instancia) escreverResumo({ comCor: true });
-    return codigo;
+    return codigo; // R219: ao sair da interface não fica resumo no terminal (pedido do dono); o texto simples só se escreve fora de um terminal interativo
+
 }

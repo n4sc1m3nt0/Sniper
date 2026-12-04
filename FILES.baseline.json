@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T12:18:16.390Z",
- "seal": "58449763c2cc633fbe2c4b627a25ddceab6560c613de3597255bf0fab84ab92d",
+ "created": "2026-12-04T12:33:33.880Z",
+ "seal": "923a741ebaf72a0256544e93802e5d16700df01397a3c30f432adcc90e792344",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 32298,
-   "sha256": "aa342a2799b9f750be32acfdd4490bf449aebb6df411516235e0859a8507cd72"
+   "size": 34432,
+   "sha256": "195b071b0d94f929b17427746ceab18e7d088016f8df9757238e2bc6752bad54"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22188,
-   "sha256": "01ac9ca80501e462131f09f12d2cbef432880848581777a42565907fa8e578e5"
+   "size": 22252,
+   "sha256": "bff287f655f122d6aa1550176c08b50933391c6d87d27ad0180ca993e1ae7fd4"
   },
   {
    "path": "README.md",
@@ -49,9 +49,9 @@
    "sha256": "24f2aa81122c1bf33e36de131b2cef1f5c8f084305b85fbb999745206c16ab27"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-218.md",
-   "size": 219554,
-   "sha256": "fe6be25c0eb0c637beae625cafbef97da043db2f07690bdb507f1c167ca637dc"
+   "path": "SNIPER_PROJECT_STATUS-219.md",
+   "size": 221610,
+   "sha256": "118fb597c29d18ae3ae93c6dafe2a2060a3a50be229215dd1e19dc0a98281d05"
   },
   {
    "path": "chicla.policy.json",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 11047,
-   "sha256": "a50983bfd1a0770b0d710b2d0da1bdcf96f3a7469ecf5996e4b0596b71b8e640"
+   "size": 11198,
+   "sha256": "0a0a25275d8eca92e471bce1d8daa046a2f9c9d98b2323b9bd2f126f75dc78cb"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -380,8 +380,8 @@
   },
   {
    "path": "cli/test/entrada-tatico-por-omissao.test.js",
-   "size": 9651,
-   "sha256": "f983e091ddd3688d0347bbedff7536b5745cb60bff6988fda5bab4117c14f8df"
+   "size": 9731,
+   "sha256": "8b549d149b9be5cd9b638b167f13604183dda697eda7da472c5439c40725bb02"
   },
   {
    "path": "cli/test/entrada.test.js",
@@ -525,8 +525,8 @@
   },
   {
    "path": "cli/test/u6c-resumo-ao-sair.test.js",
-   "size": 8549,
-   "sha256": "7dd98bd87a0c438d97e5aad28a1955ce2a15cbfd9a3c7aa0eb4798fc98e9fd57"
+   "size": 8649,
+   "sha256": "9cb14c93fe8636e0c5133e57873fd44e915c16fa44f0c796ece3cbeaa482082b"
   },
   {
    "path": "cli/test/u6d-paineis-das-turmas.test.js",
@@ -1257,6 +1257,11 @@
    "path": "docs/archive/status/status-archive-done-208-208.md",
    "size": 491,
    "sha256": "1956392904f7d05b7d7115d5fa0f42fc89da49d85de777d5d032d19b1fafc8c0"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-209-209.md",
+   "size": 447,
+   "sha256": "1ae727e7b16350a1a1613d4ba09b763d6bd9b3ca59f3b0727cff19cc725f4c2f"
   },
   {
    "path": "docs/archive/status/status-archive-done-24-24.md",
@@ -2206,7 +2211,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "9af70db8ae20f305bd139e3759c95b9397cd0747fac25df03d5816f603eef3b5"
+   "sha256": "fd4849e8fbbce1ebd8500b1c81cbf80624c198d77d2fc117626ba70eff5d5be5"
   }
  ]
 }

@@ -136,13 +136,13 @@ test('executar a sério: SIGTERM no tático devolve 143 e repõe o terminal', as
     assert.ok(t.stdout.escrito.includes(DESATIVAR));
 });
 
-test('executar a sério: Ctrl+C no tático devolve 0, repõe o terminal e escreve o resumo no ecrã normal', async () => {
+test('executar a sério: Ctrl+C no tático devolve 0, repõe o terminal e não deixa nenhum resumo no ecrã normal (R219)', async () => {
     const t = terminalReal(['--demo']);
     await espera(150);
     t.stdin.escrever('\u0003');
     await t.execucao;
     assert.ok(t.stdout.escrito.includes(SAIR));
-    assert.match(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /Sniper/, 'o resumo vem depois de sair do ecrã alternativo');
+    assert.doesNotMatch(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /Sniper|Próxima ação|Confirmadas|Registo:|SIMULAÇÃO/u, 'depois de sair do ecrã alternativo não se escreve nada');
 });
 
 for (const [sinal, codigo] of [['SIGINT', 130], ['SIGHUP', 129]]) {

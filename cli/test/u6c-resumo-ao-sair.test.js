@@ -110,12 +110,12 @@ const ARGS = (stdout, stdin, extra = {}) => ({
     renderizar: () => ({ waitUntilExit: async () => {}, unmount() {} }), criarElementoTatico: () => null, ...extra
 });
 
-test('executar: ao sair de um terminal interativo, o resumo vem a cor e com a próxima ação', async () => {
+test('executar: ao sair de um terminal interativo não fica nenhum resumo no terminal (R219: pedido do dono)', async () => {
     const stdout = terminal();
     assert.equal(await executar(ARGS(stdout, terminal())), 0);
-    const fim = stdout.escrito.slice(stdout.escrito.lastIndexOf('Sniper'));
-    assert.ok(stdout.escrito.includes(rgb(TATICO.marca)), 'cor de marca no resumo');
-    assert.match(semCor(fim), /Próxima ação: confirmar à mão no InforEstudante: Cálculo/);
+    const escrito = semCor(stdout.escrito);
+    for (const palavra of ['Próxima ação', 'Confirmadas', 'Registo:', 'Cálculo', 'SIMULAÇÃO']) assert.ok(!escrito.includes(palavra), `ficou «${palavra}» no terminal`);
+    assert.ok(!stdout.escrito.endsWith('\n'), 'a última coisa escrita é a reposição do título, sem linhas de texto');
 });
 
 test('executar: sem terminal interativo o resumo continua em texto simples, com a próxima ação', async () => {
