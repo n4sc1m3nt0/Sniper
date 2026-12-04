@@ -7,7 +7,7 @@ import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { ESTADOS_TATICOS } from './dados-tatico.js';
 import { useDadosAoVivo } from './ao-vivo.js';
-import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
+import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizTatica, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas-taticas.js';
 import { EcraAjudaTatica } from './ecra-tatico-ajuda.js';
 import { EcraDetalhesTatico } from './ecra-tatico-detalhes.js';
 import { EcraBoasVindasTatico, EcraArranqueTatico } from './ecra-tatico-arranque.js';
@@ -34,13 +34,13 @@ const LINHAS_FIXAS = 22; // tudo o que não é o registo: cabeçalho, veredicto,
 const LINHAS_FIXAS_COMPACTO = 15; // cabeçalho (2), veredicto (2), alvos (6), situação, hora H, prontidão, título do registo, rodapé
 
 function LinhaDoAlvo({ alvo, numero, selecionada }) {
-    return h(Text, { wrap: 'truncate-end' },
+    return h(Box, realce(selecionada, true), h(Text, { wrap: 'truncate-end' },
         h(Text, { color: T.marca }, selecionada ? '▌' : ' '),
         h(Text, { color: T.secundario }, ` ${String(numero).padStart(2, '0')} `),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, `${alvo.simbolo} `),
         h(Text, { color: T.texto, bold: selecionada }, alvo.nome.padEnd(22)),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, alvo.estado.padEnd(11)),
-        h(Text, { color: T.secundario }, alvo.detalhe));
+        h(Text, { color: T.secundario }, alvo.detalhe)));
 }
 
 /** R150: sem alvos (ainda não há estado) a secção não fica vazia nem inventa linhas. */

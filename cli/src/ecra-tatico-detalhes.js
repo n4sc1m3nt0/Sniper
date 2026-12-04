@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, COR_DO_ESTADO, RodapeDeLeitura } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, realce, COR_DO_ESTADO, RodapeDeLeitura } from './pecas-taticas.js';
 
 const LINHAS_FIXAS = 12;
 const LINHAS_DO_ALVO = 4; // R207 (U5b): o bloco do alvo escolhido (título, nome e estado, e até duas linhas de detalhe) e a linha em branco antes dele // cabeçalho (2), linha em branco, DETALHES, três ficheiros, «lido às», linha em branco, ALVOS e o rodapé
@@ -26,6 +26,7 @@ export function EcraDetalhesTatico({ estado, caminhos = {}, colunas, linhas, viv
     const { visiveis, resto } = alvosVisiveis(estado.alvos, Math.max(1, linhas - LINHAS_FIXAS - (estado.alvos.length ? LINHAS_DO_ALVO : 0)));
     const escolhido = estado.alvos[estado.selecionado ?? -1]; // R207 (U5b): o alvo escolhido no estado (↑↓); sem alvos não há
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
+    const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
     const ficheiro = (nome, valor) => linha(nome, h(Text, { color: T.secundario }, nome.padEnd(11)), h(Text, { color: T.texto }, valor));
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado, interior }),
@@ -38,7 +39,7 @@ export function EcraDetalhesTatico({ estado, caminhos = {}, colunas, linhas, viv
         h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: interior })),
         ...(estado.alvos.length ? [] : [linha('vazia', h(Text, { color: T.secundario }, '  sem alvos'))]),
-        ...visiveis.map(a => linha(a.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe))),
+        ...visiveis.map(a => linhaDaLista(a.nome, a.nome === escolhido?.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe))),
         ...(resto ? [linha('resto', h(Text, { color: T.secundario }, `  … mais ${resto}`))] : []),
         ...(escolhido ? [
             h(Box, { key: 'sp3', paddingX: 1 }, h(Text, null, ' ')),

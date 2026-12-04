@@ -8,7 +8,9 @@ export const TATICO = Object.freeze({
     texto: '#E6E6E8',
     secundario: '#9A9AA2',
     linha: '#3C3C44',
-    vermelho: '#FF5F5F',
+    selecao: '#2C1220', // R209 (U6a): o fundo da linha selecionada, um vinho escuro; todo o texto do tema mantém 4,5:1 com ele (a marca, o mais justo, tem 4,52)
+    marca: '#F0386B', // D185 (R184): a cor de marca (nome, linha do cabeçalho, linha selecionada); 4,8:1 com o fundo e ΔE 21 do vermelho de erro, para um erro não parecer só mais um acento
+    vermelho: '#FF5F5F', // só «falhou» ou perigo (D150)
     sucesso: '#5FD38A',
     aviso: '#F2B84B',
     dados: '#6FB1FF',

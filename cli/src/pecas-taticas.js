@@ -18,6 +18,12 @@ export function Titulo({ nome, contagem, largura }) {
     return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, nome), h(Text, { bold: true, color: T.texto }, resto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - nome.length - resto.length))));
 }
 
+/**
+ * O realce da linha selecionada de uma lista (R209, U6a): o fundo vai da margem esquerda à direita da largura que o pai der; as outras linhas ficam como estavam.
+ * `naColuna`: o pai é uma coluna (a lista do estado), onde a largura já se estica e o `flexGrow` esticaria a altura.
+ */
+export const realce = (selecionada, naColuna = false) => ({ ...(naColuna ? {} : { flexGrow: 1 }), ...(selecionada ? { backgroundColor: T.selecao } : {}) });
+
 export function Selo({ tom, texto }) {
     return h(Text, { backgroundColor: T[tom], color: T.tintaDoSelo, bold: true }, ` ${texto} `);
 }

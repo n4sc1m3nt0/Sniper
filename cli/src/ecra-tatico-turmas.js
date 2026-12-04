@@ -4,7 +4,7 @@
 import { createElement as h, useReducer, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, realce } from './pecas-taticas.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé
 const MENSAGENS = {
@@ -66,8 +66,8 @@ function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espac
         ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
             const aqui = inicio + i === cursor;
             const ordem = marcadas.indexOf(turma);
-            return h(Box, { key: turma, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: aqui ? T.marca : T.texto },
-                aqui ? '❯ ' : '  ', ordem >= 0 ? h(Text, { color: T.sucesso }, `◉ ${ordem + 1} `) : h(Text, { color: T.secundario }, '○ '), turma));
+            return h(Box, { key: turma, paddingX: 1 }, h(Box, realce(aqui), h(Text, { wrap: 'truncate-end', color: aqui ? T.marca : T.texto },
+                aqui ? '❯ ' : '  ', ordem >= 0 ? h(Text, { color: T.sucesso }, `◉ ${ordem + 1} `) : h(Text, { color: T.secundario }, '○ '), turma)));
         }),
         ...(abaixo ? [mais('abaixo', abaixo, 'abaixo')] : [])
     ];
