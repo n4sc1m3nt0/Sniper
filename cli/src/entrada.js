@@ -1,6 +1,6 @@
 // Entrada da CLI (R106, D96): decide entre interface e texto simples, escolhe o modo e os
 // caminhos, corre o ecrã no ecrã alternativo e garante que o terminal fica restaurado
-// (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal.
+// (q, Ctrl+C, SIGINT/SIGTERM/SIGHUP ou erro), com um resumo no ecrã normal (a cor e a próxima ação: `resumo-ao-sair.js`).
 // Nunca escreve no estado nem no registo (regra 2); as únicas escritas são as das credenciais no `.env` (R112) e as da escolha das turmas em `config.proposto.json` (R114), a pedido do dono; lança o ensaio do bot como processo filho, só depois de o dono escrever «sim» (R116); e a automação (R155, tecla `a`) instala o agente do launchd e agenda o despertar do Mac, só depois do «sim» e só no macOS; do `config.json` lê só o dia e a hora (D173).
 import { createElement as h } from 'react';
 import { render } from 'ink';
@@ -11,7 +11,7 @@ import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela
 import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { lerDadosTatico } from './dados-tatico-real.js';
-import { lerModoDoRegisto, etiquetaDoModo } from './modo-do-registo.js';
+import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
 import { escreverCredenciais } from './escrever-env.js';
 import { lerProposta } from './proposta.js';
@@ -20,7 +20,7 @@ import { gravarEscolhas } from './gravar-escolhas.js';
 import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao } from './automacao.js';
 import { readFileSync } from 'node:fs';
-import { SIMBOLOS } from './tema.js';
+import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
 
 const requerer = createRequire(import.meta.url);
 const { modoDeGravacao } = requerer('../../src/modo.js'); // a regra do modo é do núcleo (D28)
@@ -65,21 +65,9 @@ export function modoEscolhido({ modo, env = {}, doRegisto = null }) {
     return 'simulacao';
 }
 
-/** Texto simples (sem escapes): o que se escreve no ecrã normal ao sair e quando não há terminal interativo. */
+/** Texto simples (sem escapes): o que se escreve quando não há terminal interativo. As linhas são as de `resumo-ao-sair.js` (R211, U6c), as mesmas que ao sair levam cor. */
 export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
-    const linhas = [`Sniper · ${etiquetaDoModo(modo).texto.trim()} · ${hora.toLocaleTimeString('pt-PT')}`];
-    if (dados.erro) {
-        linhas.push('Não consegui ler o estado.', dados.erro);
-    } else if (!dados.resumo.total) {
-        linhas.push('Ainda não há progresso guardado no ficheiro de estado.');
-    } else {
-        const { confirmadas, total, itens, incertas } = dados.resumo;
-        linhas.push(`Confirmadas: ${confirmadas}/${total}`);
-        for (const item of itens) linhas.push(`${SIMBOLOS[item.estado]} ${item.nome}${item.detalhe ? ` · ${item.detalhe}` : ''}`);
-        if (incertas.length) linhas.push(`${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.join(', ')} · confirmar à mão no InforEstudante`);
-    }
-    linhas.push(`Registo: ${caminhoRegisto}`);
-    return linhas.join('\n');
+    return resumoEmTexto({ dados, modo, hora, caminhoRegisto });
 }
 
 /** O passo «Automação» só entra na barra onde a automação existe (macOS); uma leitura que falha conta como «não existe» (R157, R164). */
@@ -108,10 +96,11 @@ export async function executar({
     const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;
     const modo = modoEscolhido({ modo: args.modo, env, doRegisto: args.modo ? null : lerModo(caminhoRegisto) });
     const ler = () => lerDados({ caminhoEstado: args.estado, caminhoRegisto, linhasDeRegisto: 8, largura: stdout.columns || 100 });
-    const escreverResumo = () => {
+    const escreverResumo = ({ comCor = false } = {}) => { // R211 (U6c): a cor só ao sair da interface (24 bits garantidos antes); fora de um terminal interativo, texto simples
         let dados;
         try { dados = ler(); } catch (err) { dados = { erro: /** @type {Error} */ (err).message, resumo: null, registo: [] }; }
-        stdout.write(`${resumoNormal({ dados, modo, hora: agora(), caminhoRegisto })}\n`);
+        const pedido = { dados, modo, hora: agora(), caminhoRegisto };
+        stdout.write(`${comCor ? resumoComCor(pedido) : resumoNormal(pedido)}\n`);
     };
 
     if (!terminalInterativo({ stdin, stdout, env })) {
@@ -159,6 +148,6 @@ export async function executar({
         fundo?.repor(); // D170: o separador volta à cor que tinha
         if (tituloGuardado) stdout.write(REPOR_TITULO); // D196: o título volta ao que era (por confirmar no Terminal.app, G-12)
     }
-    if (instancia) escreverResumo();
+    if (instancia) escreverResumo({ comCor: true });
     return codigo;
 }

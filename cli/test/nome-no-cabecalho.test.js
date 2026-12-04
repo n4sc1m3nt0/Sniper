@@ -14,6 +14,11 @@ test('nenhum ecrã da CLI se chama «InforEstudante» a si próprio', () => {
     assert.deepEqual(achados, []);
 });
 
-test('a linha do modo em texto simples diz Sniper', () => {
-    assert.match(readFileSync(join(SRC, 'entrada.js'), 'utf-8'), /`Sniper · \$\{etiquetaDoModo/);
+test('a linha do modo em texto simples diz Sniper', async () => {
+    // R211 (U6c): a linha passou de `entrada.js` para `resumo-ao-sair.js`; vê-se o que sai, não o código.
+    const { resumoNormal } = await import('../src/entrada.js');
+    const dados = { erro: null, resumo: { total: 0, confirmadas: 0, itens: [], incertas: [], porResolver: 0 }, registo: [] };
+    for (const [modo, texto] of [['simulacao', 'SIMULAÇÃO'], ['gravacao', 'GRAVAÇÃO REAL']]) {
+        assert.match(resumoNormal({ dados, modo, hora: new Date(0), caminhoRegisto: 'a.log' }).split('\n')[0], new RegExp(`^Sniper · ${texto} · `));
+    }
 });

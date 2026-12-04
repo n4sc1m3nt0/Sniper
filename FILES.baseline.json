@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T09:59:25.719Z",
- "seal": "a26525fef29fdde7a5f8346d158116e0d2e2903399a310051ff3983a373dafe1",
+ "created": "2026-12-04T10:18:10.408Z",
+ "seal": "08d81b6e2757e7f1ee43114fef14b0571a381c775aaf97bae7d1f4deb6d7df33",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22413,
-   "sha256": "0ab69c42d62fdf81b932b690797f623b1ed8b622420874f58b90ff81ca41c9fe"
+   "size": 17271,
+   "sha256": "a1df209b968be6dbf4d0307610a345ae045fa3d4ae19e7f31a1bbada75355332"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 21169,
-   "sha256": "fc949805693fa91ad0976c8cb35063d0350aac3bb3991a4c5dc3756f30bf45ba"
+   "size": 21332,
+   "sha256": "488a6e3e29a85baf9725bfe5e20bf6d9e99e267a2cbf50bed2bcef0a8506ada9"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 117228,
-   "sha256": "769b36348b2ee1feb81b65273650f41527901adc4e2913e0ad0643900a12147a"
+   "size": 117365,
+   "sha256": "5b7451945542b00d7f2e7845b8b4164ed97d15035553657815c0a230fc7d929d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-210.md",
-   "size": 207775,
-   "sha256": "a0d03b458f657fd4a741b0b22b6f82a8ee0313904158efb4e890eba4730894dd"
+   "path": "SNIPER_PROJECT_STATUS-211.md",
+   "size": 209246,
+   "sha256": "ba0765ad12bf9c873e47cb075dac0a4a5afa73d3d9194016db2e8479e3f480d8"
   },
   {
    "path": "chicla.policy.json",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 11469,
-   "sha256": "7b7c9466b75eb5f468c96bc761960b1b71b3baf961fc2f16cd5d5acf641cfdb2"
+   "size": 11047,
+   "sha256": "a50983bfd1a0770b0d710b2d0da1bdcf96f3a7469ecf5996e4b0596b71b8e640"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -217,6 +217,11 @@
    "path": "cli/src/proposta.js",
    "size": 3169,
    "sha256": "fad47c475580546bbb12fbc02b263424691c74c0813197aaa70d71909749a92b"
+  },
+  {
+   "path": "cli/src/resumo-ao-sair.js",
+   "size": 4976,
+   "sha256": "715ac8e0a25c5b903c987eec144e9d9cbb4e306e958acd0a8d3eca1d604fad4d"
   },
   {
    "path": "cli/src/tema-tatico.js",
@@ -435,8 +440,8 @@
   },
   {
    "path": "cli/test/nome-no-cabecalho.test.js",
-   "size": 1009,
-   "sha256": "bd67fb7ddf02cd3bddd304d845d8bf987f42edeee319fbedadeef91bea1e533f"
+   "size": 1472,
+   "sha256": "737fc68c44abdd6ed0715dc357f0b48427be2a2829fb35c190f1765007e0af3b"
   },
   {
    "path": "cli/test/painel-porque.test.js",
@@ -514,6 +519,11 @@
    "sha256": "010a332a958b7fa7be0bcf56a998420595736355b6befde27ec8aa8ca8cc7747"
   },
   {
+   "path": "cli/test/u6c-resumo-ao-sair.test.js",
+   "size": 8549,
+   "sha256": "7dd98bd87a0c438d97e5aad28a1955ce2a15cbfd9a3c7aa0eb4798fc98e9fd57"
+  },
+  {
    "path": "config.example.json",
    "size": 1076,
    "sha256": "14346dfa01f98231f642f058ddb7baea0e60931cceba144507f9c4bb15ec48bd"
@@ -535,8 +545,8 @@
   },
   {
    "path": "docs/AUDIT-UX-CLI-RONDA-188.md",
-   "size": 18503,
-   "sha256": "720e877995abea0689aaa2e94f158b8ef3f2657c85fcd0abbf54368e34c502bc"
+   "size": 18594,
+   "sha256": "8919557fabd3359654e3a78ced61ec7d164e98d8674d2d21ad92746beb770ce3"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -545,8 +555,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 32274,
-   "sha256": "05cb31003f04df2be9223578fd8f08764d2ea64758e100dec901a4184f04bc52"
+   "size": 32488,
+   "sha256": "790d1a3b547341192c61c5ceabcf4c35d152038da781417a097ca3f9b8dd1379"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -662,6 +672,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md",
    "size": 1193,
    "sha256": "82033f4f93e3b31f67dcf095caa91ff8911736aacd0abdf9af27485094b8beca"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md",
+   "size": 8575,
+   "sha256": "fdedb32f460b303af81c42d36d0c318b79b2fd17239690f1b88b54003e396fde"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -2120,8 +2135,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "dfdd97f660def4b3a3486809c9becfd139afad5cf91708112024c02e2cc96314"
+   "size": 498,
+   "sha256": "3c49175e7ca403e97b92c384174e3365b52690ff96aa247110a33ed934b7108d"
   }
  ]
 }

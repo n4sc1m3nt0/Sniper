@@ -80,7 +80,7 @@ Três palavras para um ato (`fechar`, `sai`, `sair`); duas teclas para o mesmo a
 
 **F18. A cor existe, mas só nos títulos e nos estados; o resto é texto cinza ou branco sobre fundo vazio. (visto, a 100×30)** Já tem: nome e títulos em framboesa (D185), modo em azul, verde, âmbar e vermelho de estado. Falta: **fundo na linha selecionada** (só `▌` e texto; a D142 previa fundos de realce), **painéis** (nada separa a lista do formulário do resto: só linhas finas), **cor nas teclas do rodapé** (a tecla é branca e o nome cinza, igual para tudo), cor no **resumo escrito ao sair** (texto simples), e o ecrã de turmas, de configurações e de credenciais **usam um terço do ecrã** (o resto é um bloco preto). É isto que torna o ecrã «cru», mais do que a falta de uma cor.
 
-**F19. O resumo ao sair é texto simples e diz pouco. (visto)** «Ainda não há progresso guardado no ficheiro de estado.» sem cor e sem dizer o que fazer a seguir. Pequeno; fica com o F18.
+**F19. O resumo ao sair é texto simples e diz pouco. (visto; ✅ feito na R211, U6c)** «Ainda não há progresso guardado no ficheiro de estado.» sem cor e sem dizer o que fazer a seguir. Pequeno; fica com o F18.
 
 ### Fora do que o dono pediu, notado
 
@@ -108,7 +108,7 @@ Cada uma tem a sugestão e a razão; o dono responde `ok`, `ok, 2 não` ou `ok, 
 | **U3** | Colar e editar o campo. | D193 | um campo comum para os ecrãs de texto, `ecra-tatico.js` (rato), `escrever-env.js` (código do erro) |
 | **U4** | Sair e Esc coerentes. | D191 | `acaoDaTecla`, rodapés, `mapa-ecras.js` e a tabela de `DESIGN-CLI.md` (o teste confere-as) |
 | **U5** | Navegação das turmas e do estado. | D192 | `ecra-tatico-turmas.js`, `ecra-tatico.js` |
-| **U6** | Aspeto e cor. | D194 | `pecas-taticas.js`, `tema-tatico.js`, ecrãs |
+| **U6** *(U6a, U6b e U6c feitas nas R209 a R211; U6d em diante por fazer)* | Aspeto e cor. | D194 | `pecas-taticas.js`, `tema-tatico.js`, ecrãs |
 | **U7** (adiada) | O `configurar` dentro da CLI. | decisão própria | — |
 
 Ordem sugerida: **U1, U2, U3, U4, U5, U6** (primeiro o que bloqueia e o que o dono descreveu; o aspeto no fim, porque se vê melhor com o resto já arrumado). Cada ronda acrescenta o seu gate (o dono vê no Terminal.app).

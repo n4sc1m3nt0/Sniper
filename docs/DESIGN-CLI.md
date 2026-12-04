@@ -238,7 +238,7 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 
 ### Aspeto (D194, proposta)
 
-- **Todos os ecrãs** (o dono, R189: «todos os ecrãs parecem crus, falta cor em todos»), com a mesma linguagem, nunca um ecrã pintado e os outros por pintar. Linha selecionada com **fundo** em todas as listas (D142 já o previa); teclas do rodapé na cor de marca; ecrãs de lista e de formulário em painéis que ocupam a largura; o resumo ao sair com cor e com a próxima ação.
+- **Todos os ecrãs** (o dono, R189: «todos os ecrãs parecem crus, falta cor em todos»), com a mesma linguagem, nunca um ecrã pintado e os outros por pintar. Linha selecionada com **fundo** em todas as listas (D142 já o previa); teclas do rodapé na cor de marca; ecrãs de lista e de formulário em painéis que ocupam a largura; o resumo ao sair com cor e com a próxima ação (feito na R211, U6c: `cli/src/resumo-ao-sair.js`; a cor só ao sair da interface, fora de um terminal interativo texto simples com as mesmas palavras; a próxima ação segue a ordem do perigo, a incerta primeiro).
 
 ### Arranque em Terminal.app (D190, proposta)
 

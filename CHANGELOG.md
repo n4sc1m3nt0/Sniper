@@ -1,7 +1,17 @@
-<!-- CHANGELOG_FINGERPRINT: seq=210 file=SNIPER_PROJECT_STATUS-210.md app_sha256_12=5c6800f416f7 changelog_sha256_12=19eae7c1f706 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=211 file=SNIPER_PROJECT_STATUS-211.md app_sha256_12=3ea1a08b6b00 changelog_sha256_12=fe5ad1e1056c (bump-round.mjs: app hash unchanged, changelog hash recomputed; U6c: resumo ao sair com cor e próxima ação) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md`
+
+## Round 211 — U6c: o resumo ao sair com cor e a próxima ação (v2.0.211)
+
+- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa em «Next up», a U6c da D228).
+- **D194 (U6c, F19):** o resumo que se escreve ao sair da interface passa a ir a cor, com as cores do tema (nome em cor de marca e negrito; `GRAVAÇÃO REAL` a vermelho e negrito, `SIMULAÇÃO` na cor dos dados, como no ecrã; um símbolo e uma cor por estado: feito verde, incerto âmbar, falhou vermelho, por fazer cinzento de apoio; o registo no cinzento de apoio) e ganha uma linha **Próxima ação**, que diz o que fazer a seguir pela ordem do perigo: uma incerta primeiro («confirmar à mão no InforEstudante: <UCs>. Não gravar outra vez antes de ver a lista», regra 4), depois uma falha (com o caminho do registo), depois o que falta resolver; «nenhuma, está tudo confirmado» só com tudo confirmado; uma simulação diz «nada foi gravado»; um estado ilegível diz para o corrigir e abrir o Sniper de novo. A linha das incertas deixou de levar o «confirmar à mão» no fim (passou para a próxima ação). Fora de um terminal interativo (saída redirecionada, CI) o resumo continua em texto simples, sem escapes, com as mesmas palavras e a próxima ação.
+- **Código:** módulo novo `cli/src/resumo-ao-sair.js` (as linhas escrevem-se uma só vez, em segmentos, e saem em texto simples ou a cor; o que vem do estado, do motivo e do erro perde os controlos antes de chegar ao terminal); `cli/src/entrada.js` passa a usá-lo (`resumoNormal` ficou, a delegar) e escreve a cor só depois de sair da interface, que já só corre com 24 bits garantidos (D167). Dois ficheiros de código.
+- **Testes:** 9 novos em `cli/test/u6c-resumo-ao-sair.test.js` (o módulo em falta fê-los falhar todos antes do código; a regra «o resumo a cor diz o mesmo que o texto simples, palavra por palavra» corre os sete casos nos dois modos). Seis mutantes (sem reposição das cores, nome sem limpar, incerta sem prioridade, gravação real sem vermelho, resumo ao sair sem cor, nome sem negrito) deram todos vermelho. O teste antigo `nome-no-cabecalho` lia o texto do código de `entrada.js` à procura da linha do nome; a linha mudou de sítio e o teste passou a ver o resultado (a 1.ª linha diz `Sniper · SIMULAÇÃO` e `Sniper · GRAVAÇÃO REAL`), com a mesma garantia. **Corrido:** `cli` 690/690, raiz 508/508, `tsc --noEmit` limpo. **Não corrido:** nada no Terminal.app (gate do dono; G-12 passa a incluir ver o resumo a cor ao sair).
+- **Notado fora da tarefa:** `npm run estado` (`src/estado-cli.js`, no núcleo) tem o seu próprio texto simples («Ainda não há progresso guardado em estado.json.») e não diz a próxima ação; não foi mexido.
+- **Arquivo:** o CHANGELOG passou o limite de 21 rondas; `chicla archive` moveu as rondas 190 a 201 para `docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md` (nada apagado) e ficaram as 10 mais recentes.
+- **Fora:** U6d em diante (painéis, turmas primeiro, D229).
 
 ## Round 210 — U6b: teclas do rodapé em cor própria (v2.0.210)
 
@@ -71,80 +81,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Testes:** `cli/test/campo-texto.test.js`, `ecra-tatico-ensaio-fluxo.test.js` e `ecra-tatico-automacao.test.js`; cinco mutantes vermelhos.
 - **Corrido:** `cli` 608/608. **Não corrido:** o mock end-to-end e o `npm run check` inteiro; o núcleo não foi mexido (508/508 na R201).
 - **Fora:** a pesquisa da paleta (U3c, D223); ver num Mac a sério (G-11).
-
-## Round 201 — U3a: colar e editar nas credenciais (v2.0.201)
-
-- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a U3, que se parte em U3a e U3b, D221).
-- **D193 (U3a):** o fluxo das credenciais usa o `usePaste` do Ink 8 nos dois campos. Utilizador: o colado perde mudanças de linha, controlos e espaços das pontas; cursor com ← →; `Ctrl+U` e `Ctrl+W`. Palavra-passe: sai só uma mudança de linha do fim (o resto conta, e o escritor do `.env` recusa com o motivo da U1); `Ctrl+U` e `Ctrl+W` sem ← → (D222); «✓ colado» sem comprimento. Módulo novo `cli/src/campo-texto.js` (funções puras); testes `cli/test/campo-texto.test.js` e quatro casos novos em `cli/test/ecra-tatico-credenciais.test.js`.
-- **Corrido:** `cli` 601/601, núcleo 508/508 (em quatro fatias), `tsc --noEmit`; quatro mutantes vermelhos. **Não corrido:** o mock end-to-end e o `npm run check` inteiro de uma vez.
-- **Fora:** os outros campos de texto e o rato desligado nos ecrãs de texto (U3b); ver num Mac a sério (G-11).
-
-## Round 200 — U2b: título da janela (v2.0.200)
-
-- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a U2b).
-- **D196:** o título da janela e do separador passa a ser `Sniper - <Ecrã>` (nomes do quadro `cli/src/mapa-ecras.js`), com « · GRAVAÇÃO REAL» em gravação real; escreve-se com `ESC ] 0 ; texto BEL` quando o ecrã ou o modo mudam; a entrada guarda o título com `CSI 22;0t` antes de desenhar e repõe-no com `CSI 23;0t` à saída (`q`, `Ctrl+C`, sinais, erro). O texto vem só do quadro; um ecrã desconhecido dá «Sniper». Módulo novo `cli/src/titulo-janela.js`; testes novos `cli/test/u2b-titulo-da-janela.test.js` (11 casos; módulo em falta visto a falhar; cinco quebras de propósito, todas vermelhas).
-- **Fora:** ver num Terminal.app a sério e a reposição do título à saída (G-12, do dono).
-
-## Round 199 — U2: Terminal.app em 24 bits (v2.0.199)
-
-- **Pedido do dono:** `podes avançar` (U2).
-- **D190:** `profundidadeDeCor` reconhece `TERM_PROGRAM=Apple_Terminal` como 24 bits, sem `--cores 24`; `--cores`, `NO_COLOR`, `FORCE_COLOR`, `COLORTERM` e `TERM=dumb` continuam a mandar; os outros terminais mantêm o aviso. Teste novo `cli/test/u2-terminal-app-24-bits.test.js`.
-- **Fora:** ver num Terminal.app a sério (gate do dono).
-
-## Round 198 — U1: bugs da CLI (v2.0.198)
-
-- **Pedido do dono:** `ok` (a tarefa seguinte, U1).
-- **F1:** chave `'sp'` repetida no aviso do ensaio corrigida; `cli/test/sem-avisos-no-stderr.test.js` falha com qualquer aviso no `stderr` ao desenhar a app por 15 caminhos.
-- **F4:** o arranque diz «Carrega em c» quando a tecla existe.
-- **`valor-invalido`:** `ErroDeEscrita` com `campo` e `motivo` (listas fechadas, sem o valor); o ecrã diz o que está inválido e o que fazer. Testes em `cli/test/u1-erro-do-env-e-texto-do-arranque.test.js`.
-- **Fora:** colar sem a mudança de linha final (U3, D193) e o Terminal.app a sério (gate do dono).
-
-## Round 197 — D210 feita, Nível 2b aprovado (v2.0.197)
-
-- **Pedido do dono:** `ok a todas` (D210, D217, D218, D219).
-- **Config e testes (D220):** `retratos/` em `chicla.policy.json` e no `.gitignore`; novo `test/retratos-fora-da-entrega.test.js`. D217 a D219 registadas como aceites. Nenhum código da aplicação mudou.
-
-## Round 196 — iA imparável: Nível 2b no plano, só docs (v2.0.196)
-
-- **Pedido do dono:** o iA tem de ser imparável e o Sniper o melhor gestor de horários; acrescentar ao plano todas as funcionalidades que se me lembrarem.
-- **Docs:** `docs/DESIGN-iA.md` com o Nível 2b (P11 a P37 em cinco blocos), ordem de construção (3b) e o que fica fora; ROADMAP C3.12; D217 a D219 propostas. Nenhum código nem teste mudou.
-
-## Round 195 — sem limite de pedidos, uma conta só (v2.0.195)
-
-- **Pedido do dono:** instalar o chicla e continuar as decisões do iA: várias contas não é permitido (o Sniper é para a pessoa se inscrever a si própria), tirar o limite de pedidos (o sniper tem de ser o mais rápido possível) e, de resto, tudo certo.
-- **Código (D216):** removidos `src/limitePedidos.js`, o seu uso em `src/inscrever.js` e os testes do limitador; novo `test/sem-limite-de-pedidos.test.js`; `.env.example` e README sem `INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO`. As medições de latência mantêm-se.
-- **Docs:** regra 5 do `CLAUDE.md`, princípio 5 e «Fora de âmbito» do ROADMAP e `docs/DESIGN-iA.md` voltam a «uma conta»; D27 superada; D197 a D208, D211, D212 e D214 aceites; D210 por responder (mudança de regra).
-
-## Round 194 — só os limites do dono, só docs (v2.0.194)
-
-- **Pedido do dono:** não escreveu as regras que eu listei; os únicos limites que impôs são várias abas (o Nónio não suporta), servidor (o Sniper é local) e modelo de linguagem; de resto, permitir tudo e remover essas restrições das regras do projeto.
-- **Docs (D215):** princípio 5 e «Fora de âmbito» do ROADMAP, regra 5 do `CLAUDE.md` e secção 2 de `docs/DESIGN-iA.md` reescritos; D209 (o iA pode armar a gravação real) e D213 (o iA pode fazer a troca) reescritas e aceites; D3 e D187 superadas; D214 (autonomia) proposta.
-- **Não levantado:** a regra 1 do `CLAUDE.md` (do agente de programação), a regra 4 (limite técnico) e o teto de 10 pedidos por segundo (código).
-- **Sem código nem testes novos.**
-
-## Round 193 — o iA poderoso, desenho, só docs (v2.0.193)
-
-- **Pedido do dono:** `Quero que o assistente iA seja verdadeiramente poderoso. É isto que vai elevar o Sniper de projeto de hobby a produto de ponta. Dá-lhe tudo.`
-- **Docs:** `docs/DESIGN-iA.md` (novo) com a promessa, o que «tudo» não inclui, os três níveis, as capacidades P1 a P10, a arquitetura, a segurança dos dados, a medida de sucesso e a ordem; C3.11 no ROADMAP; D208 a D213 (por aceitar); ligação a partir de `docs/PLANO-iA-E-LANCAMENTO.md`.
-- **Achado:** `npm run verificar` só compara as opções seguintes com as 1.ªs opções das outras UCs; as cadeias de recurso nunca foram verificadas (P3, D212).
-- **Sem código nem testes novos.**
-
-## Round 192 — o iA definido (Intelligent Auto), só docs (v2.0.192)
-
-- **Pedido do dono:** `É iA e não IA. iA quer dizer Intelligent Auto e IA é inteligência artificial. Vamos aproveitar e definir ao certo no que vai consistir o modo iA.`
-- **Docs:** o nome corrigido em todos os docs; `docs/PLANO-IA-E-LANCAMENTO.md` passa a `docs/PLANO-iA-E-LANCAMENTO.md` com a secção do iA reescrita (quatro etapas: ler, propor, agendar, vigiar; três formas de ler; o que nunca faz; fatias I1 a I6); D198 reescrita; **D204 aceite** (prepara, agenda e vigia; o iA propõe e o utilizador confirma; lê quando pede, ao abrir a CLI e sozinho nos dias antes; assistente, não modo persistente); D205 a D207 propostas.
-- **Sem código nem testes novos.**
-
-## Round 191 — modo iA, auditorias e CI/release/site no roadmap, só docs (v2.0.191)
-
-- **Pedido do dono:** `instala npm chicla e prepara-te para trabalhar`; acrescentar ao roadmap, para depois da correção de bugs, o modo iA (escrito «IA» na R191; é *Intelligent Auto*, corrigido na R192), uma auditoria ao núcleo e outra à CLI, e o CI, a release e o site com as releases do GitHub a alimentar o `curl`; `faz uma ronda de docs agora`.
-- **Docs:** `docs/PLANO-iA-E-LANCAMENTO.md` (novo); ROADMAP com C3.10, C5.1, C5.2, C6.1 a C6.3, as fases 6 a 8, os riscos R9 e R10 e D197 a D203 (por aceitar); nota na S8 de `docs/PLANO-VARIOS-SISTEMAS.md`; G-13 e G-14 no status.
-- **Achados:** nenhum módulo lê as colunas «Data Início/Fim Inscrições» da lista; a D80 (release privada) não se junta a um `curl` sem credenciais (D199); não há `.github/`.
-- **Sem código nem testes novos.** A próxima tarefa continua a ser a U1 (bugs).
-
-## Round 190 — D196 aceite, só docs (v2.0.190)
-
-- **Pedido do dono:** `Ok a todas` e uma ronda de docs a registar as decisões.
-- **Docs:** D196 (título da janela `Sniper - <Ecrã>`) aceite no ROADMAP, em `docs/DESIGN-CLI.md`, em `docs/AUDIT-UX-CLI-RONDA-188.md` e no status; D190 a D196 todas aceites, nenhuma decisão aberta. A próxima tarefa é a U1 (os bugs).
-- **Sem código nem testes novos.** A reposição do título no Terminal.app continua por confirmar no G-12.
 

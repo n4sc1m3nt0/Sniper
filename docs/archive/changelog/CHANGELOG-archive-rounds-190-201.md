@@ -1,0 +1,82 @@
+# Changelog archive — rounds 190-201
+
+Moved out of `CHANGELOG.md` verbatim by `chicla archive`. Nothing was edited or deleted;
+this file has no fingerprint and is not part of the fingerprint triple. Find an entry with
+`grep -n "^## Round 12" docs/archive/changelog/CHANGELOG-archive-*.md`.
+
+## Round 201 — U3a: colar e editar nas credenciais (v2.0.201)
+
+- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a U3, que se parte em U3a e U3b, D221).
+- **D193 (U3a):** o fluxo das credenciais usa o `usePaste` do Ink 8 nos dois campos. Utilizador: o colado perde mudanças de linha, controlos e espaços das pontas; cursor com ← →; `Ctrl+U` e `Ctrl+W`. Palavra-passe: sai só uma mudança de linha do fim (o resto conta, e o escritor do `.env` recusa com o motivo da U1); `Ctrl+U` e `Ctrl+W` sem ← → (D222); «✓ colado» sem comprimento. Módulo novo `cli/src/campo-texto.js` (funções puras); testes `cli/test/campo-texto.test.js` e quatro casos novos em `cli/test/ecra-tatico-credenciais.test.js`.
+- **Corrido:** `cli` 601/601, núcleo 508/508 (em quatro fatias), `tsc --noEmit`; quatro mutantes vermelhos. **Não corrido:** o mock end-to-end e o `npm run check` inteiro de uma vez.
+- **Fora:** os outros campos de texto e o rato desligado nos ecrãs de texto (U3b); ver num Mac a sério (G-11).
+
+## Round 200 — U2b: título da janela (v2.0.200)
+
+- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a U2b).
+- **D196:** o título da janela e do separador passa a ser `Sniper - <Ecrã>` (nomes do quadro `cli/src/mapa-ecras.js`), com « · GRAVAÇÃO REAL» em gravação real; escreve-se com `ESC ] 0 ; texto BEL` quando o ecrã ou o modo mudam; a entrada guarda o título com `CSI 22;0t` antes de desenhar e repõe-no com `CSI 23;0t` à saída (`q`, `Ctrl+C`, sinais, erro). O texto vem só do quadro; um ecrã desconhecido dá «Sniper». Módulo novo `cli/src/titulo-janela.js`; testes novos `cli/test/u2b-titulo-da-janela.test.js` (11 casos; módulo em falta visto a falhar; cinco quebras de propósito, todas vermelhas).
+- **Fora:** ver num Terminal.app a sério e a reposição do título à saída (G-12, do dono).
+
+## Round 199 — U2: Terminal.app em 24 bits (v2.0.199)
+
+- **Pedido do dono:** `podes avançar` (U2).
+- **D190:** `profundidadeDeCor` reconhece `TERM_PROGRAM=Apple_Terminal` como 24 bits, sem `--cores 24`; `--cores`, `NO_COLOR`, `FORCE_COLOR`, `COLORTERM` e `TERM=dumb` continuam a mandar; os outros terminais mantêm o aviso. Teste novo `cli/test/u2-terminal-app-24-bits.test.js`.
+- **Fora:** ver num Terminal.app a sério (gate do dono).
+
+## Round 198 — U1: bugs da CLI (v2.0.198)
+
+- **Pedido do dono:** `ok` (a tarefa seguinte, U1).
+- **F1:** chave `'sp'` repetida no aviso do ensaio corrigida; `cli/test/sem-avisos-no-stderr.test.js` falha com qualquer aviso no `stderr` ao desenhar a app por 15 caminhos.
+- **F4:** o arranque diz «Carrega em c» quando a tecla existe.
+- **`valor-invalido`:** `ErroDeEscrita` com `campo` e `motivo` (listas fechadas, sem o valor); o ecrã diz o que está inválido e o que fazer. Testes em `cli/test/u1-erro-do-env-e-texto-do-arranque.test.js`.
+- **Fora:** colar sem a mudança de linha final (U3, D193) e o Terminal.app a sério (gate do dono).
+
+## Round 197 — D210 feita, Nível 2b aprovado (v2.0.197)
+
+- **Pedido do dono:** `ok a todas` (D210, D217, D218, D219).
+- **Config e testes (D220):** `retratos/` em `chicla.policy.json` e no `.gitignore`; novo `test/retratos-fora-da-entrega.test.js`. D217 a D219 registadas como aceites. Nenhum código da aplicação mudou.
+
+## Round 196 — iA imparável: Nível 2b no plano, só docs (v2.0.196)
+
+- **Pedido do dono:** o iA tem de ser imparável e o Sniper o melhor gestor de horários; acrescentar ao plano todas as funcionalidades que se me lembrarem.
+- **Docs:** `docs/DESIGN-iA.md` com o Nível 2b (P11 a P37 em cinco blocos), ordem de construção (3b) e o que fica fora; ROADMAP C3.12; D217 a D219 propostas. Nenhum código nem teste mudou.
+
+## Round 195 — sem limite de pedidos, uma conta só (v2.0.195)
+
+- **Pedido do dono:** instalar o chicla e continuar as decisões do iA: várias contas não é permitido (o Sniper é para a pessoa se inscrever a si própria), tirar o limite de pedidos (o sniper tem de ser o mais rápido possível) e, de resto, tudo certo.
+- **Código (D216):** removidos `src/limitePedidos.js`, o seu uso em `src/inscrever.js` e os testes do limitador; novo `test/sem-limite-de-pedidos.test.js`; `.env.example` e README sem `INFORESTUDANTE_MAX_PEDIDOS_POR_SEGUNDO`. As medições de latência mantêm-se.
+- **Docs:** regra 5 do `CLAUDE.md`, princípio 5 e «Fora de âmbito» do ROADMAP e `docs/DESIGN-iA.md` voltam a «uma conta»; D27 superada; D197 a D208, D211, D212 e D214 aceites; D210 por responder (mudança de regra).
+
+## Round 194 — só os limites do dono, só docs (v2.0.194)
+
+- **Pedido do dono:** não escreveu as regras que eu listei; os únicos limites que impôs são várias abas (o Nónio não suporta), servidor (o Sniper é local) e modelo de linguagem; de resto, permitir tudo e remover essas restrições das regras do projeto.
+- **Docs (D215):** princípio 5 e «Fora de âmbito» do ROADMAP, regra 5 do `CLAUDE.md` e secção 2 de `docs/DESIGN-iA.md` reescritos; D209 (o iA pode armar a gravação real) e D213 (o iA pode fazer a troca) reescritas e aceites; D3 e D187 superadas; D214 (autonomia) proposta.
+- **Não levantado:** a regra 1 do `CLAUDE.md` (do agente de programação), a regra 4 (limite técnico) e o teto de 10 pedidos por segundo (código).
+- **Sem código nem testes novos.**
+
+## Round 193 — o iA poderoso, desenho, só docs (v2.0.193)
+
+- **Pedido do dono:** `Quero que o assistente iA seja verdadeiramente poderoso. É isto que vai elevar o Sniper de projeto de hobby a produto de ponta. Dá-lhe tudo.`
+- **Docs:** `docs/DESIGN-iA.md` (novo) com a promessa, o que «tudo» não inclui, os três níveis, as capacidades P1 a P10, a arquitetura, a segurança dos dados, a medida de sucesso e a ordem; C3.11 no ROADMAP; D208 a D213 (por aceitar); ligação a partir de `docs/PLANO-iA-E-LANCAMENTO.md`.
+- **Achado:** `npm run verificar` só compara as opções seguintes com as 1.ªs opções das outras UCs; as cadeias de recurso nunca foram verificadas (P3, D212).
+- **Sem código nem testes novos.**
+
+## Round 192 — o iA definido (Intelligent Auto), só docs (v2.0.192)
+
+- **Pedido do dono:** `É iA e não IA. iA quer dizer Intelligent Auto e IA é inteligência artificial. Vamos aproveitar e definir ao certo no que vai consistir o modo iA.`
+- **Docs:** o nome corrigido em todos os docs; `docs/PLANO-IA-E-LANCAMENTO.md` passa a `docs/PLANO-iA-E-LANCAMENTO.md` com a secção do iA reescrita (quatro etapas: ler, propor, agendar, vigiar; três formas de ler; o que nunca faz; fatias I1 a I6); D198 reescrita; **D204 aceite** (prepara, agenda e vigia; o iA propõe e o utilizador confirma; lê quando pede, ao abrir a CLI e sozinho nos dias antes; assistente, não modo persistente); D205 a D207 propostas.
+- **Sem código nem testes novos.**
+
+## Round 191 — modo iA, auditorias e CI/release/site no roadmap, só docs (v2.0.191)
+
+- **Pedido do dono:** `instala npm chicla e prepara-te para trabalhar`; acrescentar ao roadmap, para depois da correção de bugs, o modo iA (escrito «IA» na R191; é *Intelligent Auto*, corrigido na R192), uma auditoria ao núcleo e outra à CLI, e o CI, a release e o site com as releases do GitHub a alimentar o `curl`; `faz uma ronda de docs agora`.
+- **Docs:** `docs/PLANO-iA-E-LANCAMENTO.md` (novo); ROADMAP com C3.10, C5.1, C5.2, C6.1 a C6.3, as fases 6 a 8, os riscos R9 e R10 e D197 a D203 (por aceitar); nota na S8 de `docs/PLANO-VARIOS-SISTEMAS.md`; G-13 e G-14 no status.
+- **Achados:** nenhum módulo lê as colunas «Data Início/Fim Inscrições» da lista; a D80 (release privada) não se junta a um `curl` sem credenciais (D199); não há `.github/`.
+- **Sem código nem testes novos.** A próxima tarefa continua a ser a U1 (bugs).
+
+## Round 190 — D196 aceite, só docs (v2.0.190)
+
+- **Pedido do dono:** `Ok a todas` e uma ronda de docs a registar as decisões.
+- **Docs:** D196 (título da janela `Sniper - <Ecrã>`) aceite no ROADMAP, em `docs/DESIGN-CLI.md`, em `docs/AUDIT-UX-CLI-RONDA-188.md` e no status; D190 a D196 todas aceites, nenhuma decisão aberta. A próxima tarefa é a U1 (os bugs).
+- **Sem código nem testes novos.** A reposição do título no Terminal.app continua por confirmar no G-12.
+

@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	1e565662	22413
+CHANGELOG.md	45fbbbe1	17271
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	82c4b6da	65927
+FILES.baseline.json	82903805	66255
 README.md	95c1d977	28642
-ROADMAP.md	d0f8b91a	117228
-SNIPER_PROJECT_STATUS-210.md	7d3478f7	207775
+ROADMAP.md	4fddf964	117365
+SNIPER_PROJECT_STATUS-211.md	84602ffd	209246
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -30,7 +30,7 @@ cli/src/ecra-tatico-paleta.js	1f1894ad	4546
 cli/src/ecra-tatico-turmas.js	5123e13a	16654
 cli/src/ecra-tatico.js	d20b748c	27903
 cli/src/ensaio.js	9016978d	5202
-cli/src/entrada.js	d42de691	11469
+cli/src/entrada.js	91894d4b	11047
 cli/src/escrever-env.js	49ab5fd3	4767
 cli/src/fundo-terminal.js	39e58fc8	4165
 cli/src/gravar-escolhas.js	491a0886	3708
@@ -42,6 +42,7 @@ cli/src/paleta.js	2d7483fe	2009
 cli/src/pecas-taticas.js	f7d9ff06	4653
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
+cli/src/resumo-ao-sair.js	cda18fd9	4976
 cli/src/tema-tatico.js	1facfed1	1433
 cli/src/tema.js	6d17f791	2387
 cli/src/titulo-janela.js	3cb7b3ca	1596
@@ -85,7 +86,7 @@ cli/test/modo-do-registo.test.js	4696687e	3387
 cli/test/movimento.test.js	5cf7d05c	3867
 cli/test/navegacao-ctrl-c.test.js	90639019	5595
 cli/test/navegacao-ecras.test.js	fc177125	6685
-cli/test/nome-no-cabecalho.test.js	b508b87a	1009
+cli/test/nome-no-cabecalho.test.js	a2fca1e6	1472
 cli/test/painel-porque.test.js	1bca1556	1327
 cli/test/paleta.test.js	dd880b4f	2307
 cli/test/proposta.test.js	ce66eabf	3220
@@ -101,13 +102,14 @@ cli/test/u2-terminal-app-24-bits.test.js	55a720a5	3918
 cli/test/u2b-titulo-da-janela.test.js	1dbe845d	10338
 cli/test/u6a-fundo-da-linha.test.js	0eb6f157	6974
 cli/test/u6b-teclas-do-rodape.test.js	ba4e23aa	7125
+cli/test/u6c-resumo-ao-sair.test.js	6f10d98a	8549
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
-docs/AUDIT-UX-CLI-RONDA-188.md	d03faed7	18503
+docs/AUDIT-UX-CLI-RONDA-188.md	0ac38919	18594
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	2a49015b	32274
+docs/DESIGN-CLI.md	fd198508	32488
 docs/DESIGN-iA.md	59dce639	21434
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -131,6 +133,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md	41d6b2d1	1041
 docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md	643ceeec	16277
 docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md	814101bc	18561
 docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md	690c7ce8	1193
+docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md	8842b947	8575
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -422,4 +425,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a7124199	451
+version.mjs	9ad80feb	498
