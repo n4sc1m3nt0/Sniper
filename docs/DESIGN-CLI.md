@@ -170,8 +170,8 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 | Automação | `a` no estado, na ajuda e nos detalhes | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
 | Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
 | Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
-| Boas-vindas | no primeiro arranque | Enter continua, `s` salta, `q` fecha | — |
-| Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, `q` fecha | — |
+| Boas-vindas | no primeiro arranque | Enter continua, `s` salta, `q` ou Esc fecham | — |
+| Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, Esc volta às boas-vindas (com `--arranque` fecha), `q` fecha | — |
 
 ### O que falha hoje (lido no código, `acaoDaTecla` em `ecra-tatico.js`)
 
@@ -213,9 +213,9 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 
 O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a navegação não é clara, não deixa colar e a saída é confusa (`q` e `Ctrl+C`). A ronda 188 (só docs) reproduziu-o numa CLI a sério dentro de um terminal simulado; os 20 achados, o que não se viu e as perguntas ao dono estão em `docs/AUDIT-UX-CLI-RONDA-188.md`. **Nada desta secção está feito**: são as regras que as rondas U1 a U6 (ROADMAP, C3.8c) passam a cumprir depois de o dono aceitar as decisões D190 a D195 (aceites com `ok` na R189; a D196, o título da janela, aceite com `ok` na R190). O mapa de ecrãs e teclas acima descreve o código de hoje e continua a ser conferido pelo teste.
 
-### Saída e voltar (D191, proposta)
+### Saída e voltar (D191; feito na R204 menos o aviso das turmas, U4b)
 
-- `Esc` volta um nível, em **todos** os ecrãs, incluindo as boas-vindas e o arranque (hoje ignoram-no). No estado fecha a app (D184, regra 1, não muda).
+- `Esc` volta um nível, em **todos** os ecrãs, incluindo as boas-vindas e o arranque (R204, D225): do arranque volta às boas-vindas; nas boas-vindas, ou no arranque aberto com `--arranque`, fecha a app como no estado (D184, regra 1, não muda).
 - `q` sai da app **só onde não se escreve texto**; nos campos de texto escreve uma letra e o rodapé diz-o pela ausência do `q`.
 - `Ctrl+C` sai sempre. O rodapé só o escreve onde o `q` não serve (campos de texto); nos outros, `q sair`.
 - Uma só palavra: **sair** (hoje há `fechar`, `sai` e `sair`).

@@ -93,7 +93,7 @@ test('ajuda tática: só lista as teclas que funcionam hoje, e cada uma vem da m
     assert.match(t, /\? +ajuda/);
     assert.match(t, /d +detalhes/);
     assert.match(t, /: +comandos/);
-    assert.match(t, /q +fechar \(o bot continua\)/);
+    assert.match(t, /q +sair \(o bot continua\)/);
     assert.match(t, /Esc +fecha a ajuda/);
     for (const prometida of [/e +ensaio/, /t +turmas/]) assert.doesNotMatch(t, prometida, String(prometida));
 });
@@ -102,7 +102,7 @@ test('rodapé do AppTatico: só mostra as teclas vivas; o EcraTatico puro contin
     const app = render(h(AppTatico, {}));
     try {
         const rodape = texto(app.lastFrame()).split('\n').at(-1);
-        assert.match(rodape, /\? ajuda.*d detalhes.*: comandos.*q fechar \(o bot continua\)/);
+        assert.match(rodape, /\? ajuda.*d detalhes.*: comandos.*q sair \(o bot continua\)/);
         for (const prometida of ['e ensaio', 't turmas']) assert.ok(!rodape.includes(prometida), `${prometida} ainda não faz nada`);
     } finally { app.unmount(); }
     const puro = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas: 100, linhas: 30 }));

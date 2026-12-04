@@ -33,12 +33,12 @@ export function EcraConfiguracoesTatico({ modo, hora = '', horaH = '', credencia
         branco('sp'),
         secao('titulo', 'CONFIGURAÇÕES', interior),
         ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
-            h(Text, { color: i === cursor ? T.vermelho : T.secundario }, i === cursor ? '❯ ' : '  '),
+            h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
             h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao })))),
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo e a hora H mudam-se à mão: DRY_RUN no .env; o dia e a hora no config.json.')),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sai']] }));
+        h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']] }));
 }
 
 /**

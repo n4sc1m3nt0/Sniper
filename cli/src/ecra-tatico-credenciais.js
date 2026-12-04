@@ -29,11 +29,11 @@ const detalheSeguro = err => {
 };
 
 const TECLAS = {
-    confirmar: [['Enter', 'substitui'], ['Esc', 'mantém'], ['Ctrl+C', 'sai']],
-    utilizador: [['Enter', 'confirma'], ['Esc', 'cancela'], ['Ctrl+C', 'sai']],
-    palavra: [['Enter', 'guarda'], ['Esc', 'cancela'], ['Ctrl+C', 'sai']],
-    feito: [['Enter', 'continua'], ['Ctrl+C', 'sai']],
-    erro: [['Enter', 'volta'], ['Ctrl+C', 'sai']]
+    confirmar: [['Enter', 'substitui'], ['Esc', 'mantém'], ['Ctrl+C', 'sair']],
+    utilizador: [['Enter', 'confirma'], ['Esc', 'cancela'], ['Ctrl+C', 'sair']],
+    palavra: [['Enter', 'guarda'], ['Esc', 'cancela'], ['Ctrl+C', 'sair']],
+    feito: [['Enter', 'continua'], ['Ctrl+C', 'sair']],
+    erro: [['Enter', 'volta'], ['Ctrl+C', 'sair']]
 };
 
 function Campo({ rotulo, valor = '', cursor = valor.length, escondido = false }) {

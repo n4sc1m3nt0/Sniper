@@ -82,7 +82,7 @@ test('boas-vindas: honestas (D138): o ensaio entra no site real e não grava; na
     assert.match(t, /--arranque/);
     assert.match(t, /Enter começa/);
     assert.match(t, /s salta/);
-    assert.match(t, /q fechar/);
+    assert.match(t, /q sair/);
 });
 
 test('arranque: utilizador e palavra-passe só como «preenchido» ou «em falta», sem valores; diz onde ficam', () => {
@@ -105,17 +105,20 @@ test('arranque: sem `.env` diz que ainda não existe; incompleto manda copiar o 
     assert.match(ok, /✓ Palavra-passe +preenchida/);
 });
 
-test('encaminhamento: nas boas-vindas Enter continua, s salta, q sai; o Esc e as outras teclas não fazem nada', () => {
+test('encaminhamento: nas boas-vindas Enter continua, s salta, q e Esc saem (é o ecrã de base, como o estado); as outras teclas não fazem nada', () => {
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'boas-vindas' }), 'continuar');
     assert.equal(acaoDaTecla({ tecla: 's', chave: {}, ecra: 'boas-vindas' }), 'saltar');
     assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'boas-vindas' }), 'sair');
-    for (const [tecla, chave] of [['', { escape: true }], ['?', {}], ['d', {}], [':', {}], ['x', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'boas-vindas' }), null, tecla || 'Esc');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'boas-vindas' }), 'sair', 'R204 (D191, D225): o Esc já não é ignorado');
+    for (const [tecla, chave] of [['?', {}], ['d', {}], [':', {}], ['x', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'boas-vindas' }), null, tecla);
 });
 
-test('encaminhamento: no arranque Enter continua e q sai; o `s` e o Esc não fazem nada (como no estilo antigo)', () => {
+test('encaminhamento: no arranque Enter continua e q sai; o Esc volta às boas-vindas se houve, senão sai; o `s` e o resto não fazem nada', () => {
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'arranque' }), 'continuar');
     assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'arranque' }), 'sair');
-    for (const [tecla, chave] of [['', { escape: true }], ['s', {}], ['?', {}], [':', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'arranque' }), null, tecla || 'Esc');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque', comBoasVindas: true }), 'voltar-boas-vindas', 'R204 (D191, D225)');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque' }), 'sair', 'sem boas-vindas atrás (--arranque) o Esc fecha, como no estado');
+    for (const [tecla, chave] of [['s', {}], ['?', {}], [':', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'arranque' }), null, tecla);
 });
 
 async function comApp(props, corpo) {
@@ -149,8 +152,8 @@ test('AppTatico: com só `arranque` (--arranque) abre no arranque; sem nenhum do
     await comApp({}, async ({ lastFrame }) => assert.match(texto(lastFrame()), /Pronto para a hora H/));
 });
 
-test('AppTatico: durante o primeiro arranque o `?`, o `d` e o `:` não abrem nada por cima', () => comApp(tudo, async ({ lastFrame, stdin }) => {
-    for (const t of ['?', 'd', ':', '\u001B']) { stdin.write(t); await esperar(60); }
+test('AppTatico: durante o primeiro arranque o `?`, o `d` e o `:` não abrem nada por cima (o Esc já não é ignorado: R204)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
+    for (const t of ['?', 'd', ':']) { stdin.write(t); await esperar(60); }
     assert.match(texto(lastFrame()), /PASSO 1 DE 4/);
 }));
 
@@ -202,3 +205,16 @@ test('entrada --tatico: fora do macOS (automação indisponível) ou com a leitu
     });
     assert.equal(props[0].comAutomacao, false);
 });
+
+test('AppTatico (R204, D191, D225): do arranque, o Esc volta às boas-vindas e outro Enter leva-o de novo ao arranque', () => comApp(tudo, async ({ lastFrame, stdin }) => {
+    stdin.write('\r');
+    await esperar();
+    assert.match(texto(lastFrame()), /CREDENCIAIS/);
+    stdin.write('\u001B');
+    await esperar(80);
+    assert.match(texto(lastFrame()), /PASSO 1 DE 4/, 'o Esc volta um nível');
+    assert.doesNotMatch(texto(lastFrame()), /CREDENCIAIS/);
+    stdin.write('\r');
+    await esperar();
+    assert.match(texto(lastFrame()), /CREDENCIAIS/);
+}));

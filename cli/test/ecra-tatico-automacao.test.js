@@ -292,28 +292,28 @@ test('entrada --tatico: só passa a automação onde ela existe (plano ok); o `-
     assert.equal(demo.lerAutomacao, undefined);
 });
 
-test('o rodapé do modelo puro (sem `vivas`) não traz `a automação`; com todas as teclas vivas a 80×24 traz, e o `q fechar` continua lá (cortado só no fim)', async () => {
+test('o rodapé do modelo puro (sem `vivas`) não traz `a automação`; com todas as teclas vivas a 80×24 traz, e o `q sair` continua lá (cortado só no fim)', async () => {
     const { EcraTatico } = await import('../src/ecra-tatico.js');
     const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
     const puro = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas: 100, linhas: 30 }));
     const todas = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas: 80, linhas: 24, vivas: new Set(['?', 'd', ':', 'q', 't', 'e', 'a']) }));
     try {
         assert.doesNotMatch(semCor(puro.lastFrame()), /a automação/);
-        assert.match(semCor(todas.lastFrame()), /a automação\s+q fechar/);
+        assert.match(semCor(todas.lastFrame()), /a automação\s+q sair/);
     } finally { puro.unmount(); todas.unmount(); }
 });
 
-test('D180 (R172): a 80×24 com a `a` viva o rodapé acaba em «q fechar» sem cortes; sem a `a` mantém «(o bot continua)»; no ecrã completo a frase fica sempre', async () => {
+test('D180 (R172): a 80×24 com a `a` viva o rodapé acaba em «q sair» sem cortes; sem a `a` mantém «(o bot continua)»; no ecrã completo a frase fica sempre', async () => {
     const { EcraTatico } = await import('../src/ecra-tatico.js');
     const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
     const quadro = (colunas, linhas, vivas) => { const r = render(h(EcraTatico, { estado: ESTADOS_TATICOS[0], colunas, linhas, vivas })); const q = semCor(r.lastFrame()); r.unmount(); return q; };
     const todas = new Set(['?', 'd', ':', 'q', 't', 'e', 'a']);
     const semA = new Set(['?', 'd', ':', 'q', 't', 'e']);
     const compactoComA = quadro(80, 24, todas);
-    assert.match(compactoComA, /a automação\s+q fechar\s*$/m);
+    assert.match(compactoComA, /a automação\s+q sair\s*$/m);
     assert.doesNotMatch(compactoComA, /o bot/);
-    assert.match(quadro(80, 24, semA), /q fechar \(o bot continua\)/, 'sem a `a` cabe inteira');
-    assert.match(quadro(100, 30, todas), /a automação\s+q fechar \(o bot continua\)/, 'no ecrã completo cabe sempre');
+    assert.match(quadro(80, 24, semA), /q sair \(o bot continua\)/, 'sem a `a` cabe inteira');
+    assert.match(quadro(100, 30, todas), /a automação\s+q sair \(o bot continua\)/, 'no ecrã completo cabe sempre');
 });
 
 // R202 (U3b, D193): colar e editar o «sim» e o «remover» da automação.

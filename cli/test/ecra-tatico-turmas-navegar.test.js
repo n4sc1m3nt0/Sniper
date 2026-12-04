@@ -115,17 +115,17 @@ test('reduzirTurmas: com teclas quaisquer a escolha nunca fica com buracos, e o 
 
 // ---- a vista ----
 
-test('vista: o rodapé só oferece ←→ quando fazem alguma coisa, e a 80×24 continua a dizer Ctrl+C sai', () => {
+test('vista: o rodapé só oferece ←→ quando fazem alguma coisa, e a 80×24 continua a dizer q sair', () => {
     const rodape = props => semCor(render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', colunas: 80, linhas: 24, proposta, ...props })).lastFrame()).split('\n').at(-1);
     assert.doesNotMatch(rodape({ indice: 0 }), /←→/, 'no primeiro grupo por responder não há para onde ir');
     const meio = rodape({ indice: 1, escolhas: [['TP1']] });
     assert.match(meio, /←→ grupos/);
-    assert.match(meio, /Ctrl\+C sai/, 'cabe a 80 colunas sem cortar a saída');
+    assert.match(meio, /q sair/, 'cabe a 80 colunas sem cortar a saída');
     assert.match(rodape({ indice: 0, escolhas: [['TP1']] }), /←→ grupos/, 'num grupo já respondido a → leva ao seguinte');
     const fim = rodape({ indice: 3, escolhas: [['TP1'], null, ['PL1']], podeGravar: true });
     assert.match(fim, /← rever/);
     assert.match(fim, /g grava/);
-    assert.match(fim, /Ctrl\+C sai/);
+    assert.match(fim, /q sair/);
 });
 
 test('vista: um grupo saltado diz que foi saltado', () => {

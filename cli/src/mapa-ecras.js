@@ -1,0 +1,19 @@
+// O mapa único de ecrãs e teclas da CLI tática (R182, N6; D184, regra 8). É só um quadro de dados: o `AppTatico` não o lê, mas `cli/test/mapa-ecras.test.js`
+// compara-o com o `acaoDaTecla` (o que o código faz) e com a tabela de `docs/DESIGN-CLI.md` (o que está escrito). Um ecrã novo sem entrada aqui falha o teste.
+// `ecra`: o valor que o anfitrião guarda (`null` = o estado); `tecla` e `acao`: a tecla que o abre e o que o `acaoDaTecla` devolve; `desde`: os ecrãs onde essa tecla o abre;
+// `requer`: a opção do `acaoDaTecla` sem a qual não abre; `foraDaJanela`: não abre perto da hora H (D160); `esc`: quem trata do Esc (`anfitriao` fecha, `ecra` é do ecrã).
+
+/** @type {ReadonlyArray<{ ecra: string | null, nome: string, como: string, sai: string, tecla?: string, acao?: string, desde?: (string | null)[], requer?: string, foraDaJanela?: boolean, esc?: 'anfitriao' | 'ecra', escAcao?: string }>} */
+export const MAPA_DE_ECRAS = Object.freeze([
+    { ecra: null, nome: 'Estado', como: 'é o ecrã de base', sai: 'q ou Esc fecham a app' },
+    { ecra: 'ajuda', nome: 'Ajuda', tecla: '?', acao: 'alternar-ajuda', desde: [null, 'ajuda', 'detalhes'], como: '? no estado e nos detalhes', sai: '? ou Esc' },
+    { ecra: 'detalhes', nome: 'Detalhes', tecla: 'd', acao: 'alternar-detalhes', desde: [null, 'ajuda', 'detalhes'], como: 'd no estado e na ajuda', sai: 'd ou Esc' },
+    { ecra: 'paleta', nome: 'Paleta', tecla: ':', acao: 'abrir-paleta', desde: [null, 'ajuda', 'detalhes'], como: ': no estado, na ajuda e nos detalhes', sai: 'Esc (o q escreve na pesquisa)' },
+    { ecra: 'turmas', nome: 'Turmas', tecla: 't', acao: 'abrir-turmas', desde: [null, 'ajuda', 'detalhes'], requer: 'comTurmas', foraDaJanela: true, esc: 'ecra', como: 't no estado, na ajuda e nos detalhes', sai: 'Esc volta sem gravar; q fecha a app' },
+    { ecra: 'ensaio', nome: 'Ensaio', tecla: 'e', acao: 'abrir-ensaio', desde: [null, 'ajuda', 'detalhes'], requer: 'comEnsaio', foraDaJanela: true, esc: 'ecra', como: 'e no estado, na ajuda e nos detalhes', sai: 'Esc volta (e pára o processo)' },
+    { ecra: 'automacao', nome: 'Automação', tecla: 'a', acao: 'abrir-automacao', desde: [null, 'ajuda', 'detalhes'], requer: 'comAutomacaoTecla', esc: 'ecra', como: 'a no estado, na ajuda e nos detalhes', sai: 'Esc volta (menos a meio da ação)' },
+    { ecra: 'configuracoes', nome: 'Configurações', tecla: 'c', acao: 'abrir-configuracoes', desde: [null, 'ajuda', 'detalhes'], requer: 'comConfiguracoes', como: 'c no estado, na ajuda e nos detalhes', sai: 'Esc volta; q fecha a app' },
+    { ecra: 'credenciais', nome: 'Credenciais', tecla: 'c', acao: 'abrir-credenciais', desde: ['arranque'], requer: 'comFluxo', esc: 'ecra', como: 'c no arranque; Enter nas Configurações', sai: 'Esc cancela (nas Configurações volta a elas)' },
+    { ecra: 'boas-vindas', nome: 'Boas-vindas', esc: 'anfitriao', escAcao: 'sair', como: 'no primeiro arranque', sai: 'Enter continua; s salta; q ou Esc fecham' },
+    { ecra: 'arranque', nome: 'Arranque', esc: 'anfitriao', escAcao: 'voltar-boas-vindas', como: 'depois das boas-vindas (ou com --arranque)', sai: 'Enter continua; Esc volta às boas-vindas (com --arranque fecha); q fecha' }
+]);

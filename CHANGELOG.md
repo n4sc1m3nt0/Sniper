@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=203 file=SNIPER_PROJECT_STATUS-203.md app_sha256_12=30132ed58bfd changelog_sha256_12=feda335473ee (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=204 file=SNIPER_PROJECT_STATUS-204.md app_sha256_12=00b94860a497 changelog_sha256_12=de89dfc2a994 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`
+
+## Round 204 — U4a: uma só regra de saída (v2.0.204)
+
+- **Pedido do dono:** `avança` (a tarefa era a U4; parte-se em U4a e U4b, D224).
+- **D191 (U4a):** uma só palavra, `sair`. Onde o `q` sai (estado, ajuda, detalhes, turmas, Configurações, boas-vindas, arranque) o rodapé diz `q sair` e não fala de Ctrl+C; onde se escreve texto (ensaio, automação, paleta, credenciais) diz `Ctrl+C sair` e não promete o `q`. O Esc já não é ignorado nas boas-vindas (fecha a app) nem no arranque (volta às boas-vindas; com `--arranque` fecha), D225. `mapa-ecras.js` (`escAcao`) e `docs/DESIGN-CLI.md` ao dia.
+- **Testes:** `rodape-navegacao.test.js` (a regra, ecrã a ecrã), `ecra-tatico-arranque.test.js`, `mapa-ecras.test.js` e os que diziam `q fechar` ou `Ctrl+C sai`; quatro mutantes vermelhos.
+- **Corrido:** `cli` 622/622. **Não corrido:** o mock end-to-end, o `tsc --noEmit` e o `npm run check` inteiro; o núcleo não foi mexido (508/508 na R201).
+- **Fora:** o aviso ao sair das turmas com respostas por gravar (U4b); ver num Mac a sério.
 
 ## Round 203 — U3c: colar e editar na pesquisa da paleta (v2.0.203)
 

@@ -112,7 +112,7 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
         assert.equal(marcadas.length, e.alvos.length ? 1 : 0, `${e.id}: um só ▌ (nenhum sem alvos)`);
         if (e.alvos.length) assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: na linha do alvo selecionado`);
         const rodape = linhas.at(-1);
-        assert.match(rodape, /q fechar \(o bot continua\)/, e.id);
+        assert.match(rodape, /q sair \(o bot continua\)/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
         assert.equal(/t turmas/.test(rodape), !e.janela, `${e.id}: t turmas`);
         const grelha = celulas(quadroC);
@@ -199,7 +199,7 @@ test('D163: o contador da hora H não é vermelho', () => {
 });
 
 test('D163: o texto da paleta tem contraste mínimo de 4,5:1 com o fundo, e a tinta do selo com o selo', () => {
-    for (const papel of ['texto', 'secundario', 'vermelho', 'sucesso', 'aviso', 'dados']) {
+    for (const papel of ['texto', 'secundario', 'marca', 'vermelho', 'sucesso', 'aviso', 'dados']) {
         assert.ok(contraste(TATICO[papel], TATICO.fundo) >= 4.5, `${papel}: ${contraste(TATICO[papel], TATICO.fundo).toFixed(2)}`);
     }
     for (const papel of ['vermelho', 'sucesso', 'aviso', 'dados']) {
@@ -207,11 +207,11 @@ test('D163: o texto da paleta tem contraste mínimo de 4,5:1 com o fundo, e a ti
     }
 });
 
-test('D160: na janela da hora H o rodapé não oferece `e ensaio` nem `t turmas`; fora dela sim; `q fechar (o bot continua)` sempre', () => {
+test('D160: na janela da hora H o rodapé não oferece `e ensaio` nem `t turmas`; fora dela sim; `q sair (o bot continua)` sempre', () => {
     for (const e of ESTADOS_TATICOS) {
         const rodape = texto(quadro(e)).split('\n').at(-1);
-        assert.match(rodape, /q fechar \(o bot continua\)/, e.id);
-        assert.doesNotMatch(rodape, /q sair/, e.id);
+        assert.match(rodape, /q sair \(o bot continua\)/, e.id);
+        assert.doesNotMatch(rodape, /q fechar/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
         assert.equal(/t turmas/.test(rodape), !e.janela, `${e.id}: t turmas`);
     }

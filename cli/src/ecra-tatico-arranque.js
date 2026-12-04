@@ -52,7 +52,7 @@ export function EcraBoasVindasTatico({ modo, hora = '', credenciais, turmasPorEs
         branco('sp3'),
         linha('nota', h(Text, { color: T.secundario }, 'Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.')),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Rodape, { key: 'rodape', teclas: [['Enter', 'começa'], ['s', 'salta'], ['q', 'fechar']] }));
+        h(Rodape, { key: 'rodape', teclas: [['Enter', 'começa'], ['s', 'salta'], ['q', 'sair']] }));
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean }, comFluxo?: boolean, colunas: number, linhas: number }} props `comFluxo`: há como escrever o `.env`, por isso o rodapé promete o `c` (R165). */
@@ -73,5 +73,5 @@ export function EcraArranqueTatico({ modo, hora = '', credenciais, comFluxo = fa
             ? 'Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.'
             : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.'))]),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'fechar']] }));
+        h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'sair']] }));
 }

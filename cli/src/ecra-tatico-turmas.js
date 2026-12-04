@@ -96,7 +96,7 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
     const andar = !semGrupos && (indice > 0 || (!acabou && escolhas[indice] !== undefined)); // R180: só se oferece o que faz alguma coisa
     const teclas = [...(semGrupos ? [['Esc', 'volta']]
         : acabou ? [...(podeGravar ? [['g', 'grava']] : []), ...(grupos ? [['←', 'rever']] : []), ['Esc', 'volta']]
-            : [['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['Ctrl+C', 'sai']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
+            : [['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['q', 'sair']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),

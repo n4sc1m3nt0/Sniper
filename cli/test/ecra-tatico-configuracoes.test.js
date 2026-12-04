@@ -76,7 +76,7 @@ test('vista: o cursor marca a linha, e o rodapé diz como abrir, voltar e sair, 
     assert.match(vista({ cursor: 2 }), /❯ Hora H/);
     for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
         const rodape = vista({}, colunas, linhas).split('\n').filter(l => l.trim()).at(-1);
-        for (const t of [/↑↓ move/, /Enter abre/, /Esc volta/, /Ctrl\+C sai/]) assert.match(rodape, t, `${colunas}×${linhas}`);
+        for (const t of [/↑↓ move/, /Enter abre/, /Esc volta/, /q sair/]) assert.match(rodape, t, `${colunas}×${linhas}`);
     }
     assert.match(vista({}, 70, 20), /Precisa de 80×24/);
 });
@@ -249,7 +249,7 @@ test('estado: a 100×30 o rodapé diz `c configurações`; a 80×24, onde já n�
     const rodape = (colunas, linhas) => ultimaLinha(render(h(EcraTatico, { estado, vivas, colunas, linhas })).lastFrame());
     assert.match(rodape(120, 34), /c configurações/);
     const curto = rodape(80, 24);
-    assert.match(curto, /q fechar/, 'D180: a `q` não pode ficar cortada');
+    assert.match(curto, /q sair/, 'D180: a `q` não pode ficar cortada');
     assert.doesNotMatch(curto, /c configurações/);
     const ajuda = semCor(render(h(EcraAjudaTatica, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: vivas })).lastFrame());
     assert.match(ajuda, /c\s+configurações/);

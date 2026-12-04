@@ -22,7 +22,7 @@ const TECLAS = {
     t: 'turmas',
     a: 'automação',
     c: 'configurações',
-    q: 'fechar (o bot continua)'
+    q: 'sair (o bot continua)'
 };
 
 /** A frase do modo, honesta (D90): a simulação nunca grava; a gravação real grava na conta do dono. */

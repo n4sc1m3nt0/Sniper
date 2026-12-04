@@ -32,20 +32,19 @@ const COM_TUDO = {
     executarAutomacao: () => ({ ok: true })
 };
 
-// Os ecrãs em que o `q` não sai (escreve no campo) ou não existe: o rodapé tem de dizer `Ctrl+C` e como voltar.
+// Os ecrãs em que o `q` não sai (escreve no campo): o rodapé tem de dizer `Ctrl+C` e como voltar (D191, R204: uma só palavra, `sair`).
 const CASOS = [
     ['o ensaio (aviso)', ['e'], COM_TUDO, /Esc volta/],
-    ['as turmas', ['t'], COM_TUDO, /Esc volta/],
     ['a automação', ['a'], COM_TUDO, /Esc volta/],
     ['a paleta', [':'], COM_TUDO, /Esc fecha/],
     ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }, /Esc (cancela|mantém)/]
 ];
 
 for (const [nome, teclas, props, voltar] of CASOS) {
-    test(`rodapé: ${nome} diz como voltar e que Ctrl+C sai (D184, regra 3)`, async () => {
+    test(`rodapé: ${nome} diz como voltar e que Ctrl+C sair (D184, regra 3, D191)`, async () => {
         const rodape = await rodapeDepoisDe(teclas, props);
         assert.match(rodape, voltar, 'como voltar');
-        assert.match(rodape, /Ctrl\+C sai/, 'como sair');
+        assert.match(rodape, /Ctrl\+C sair/, 'como sair');
     });
 }
 
@@ -59,12 +58,50 @@ test('o rodapé do estado, perto da hora H, diz porque `e` e `t` não abrem; for
     }
 });
 
-test('rodapé: todos os passos das credenciais (confirmar, utilizador, palavra-passe) dizem como voltar e que Ctrl+C sai (D184, regra 3)', async () => {
+test('rodapé: todos os passos das credenciais (confirmar, utilizador, palavra-passe) dizem como voltar e que Ctrl+C sair (D184, regra 3, D191)', async () => {
     const preenchidas = { existe: true, utilizador: true, palavraPasse: true };
     const passos = [[['c'], /Esc mantém/], [['c', '\r'], /Esc cancela/], [['c', '\r', 'x', '\r'], /Esc cancela/]];
     for (const [teclas, voltar] of passos) {
         const rodape = await rodapeDepoisDe(teclas, { arranque: preenchidas, escreverCredenciais: () => ({ ok: true }) });
         assert.match(rodape, voltar, teclas.join(','));
-        assert.match(rodape, /Ctrl\+C sai/, teclas.join(','));
+        assert.match(rodape, /Ctrl\+C sair/, teclas.join(','));
     }
 });
+
+// R204 (U4a, D191): uma só regra de saída em todos os ecrãs. Onde o `q` sai, o rodapé diz `q sair` e não fala de Ctrl+C;
+// onde se escreve texto (e o `q` é uma letra), diz `Ctrl+C sair` e não promete o `q`. Nenhum rodapé usa `sai` nem `fechar` para sair.
+const preenchidas = { existe: true, utilizador: true, palavraPasse: true };
+const COM_CONFIGURACOES = { ...COM_TUDO, arranque: null, escreverCredenciais: () => ({ ok: true }), relerCredenciais: () => preenchidas };
+const ONDE_O_Q_SAI = [
+    ['o estado', [], COM_TUDO],
+    ['a ajuda', ['?'], COM_TUDO],
+    ['os detalhes', ['d'], COM_TUDO],
+    ['as turmas', ['t'], COM_TUDO],
+    ['as configurações', ['c'], COM_CONFIGURACOES],
+    ['as boas-vindas', [], { arranque: credenciais, boasVindas: { turmasPorEscolher: 2 } }],
+    ['o arranque', ['\r'], { arranque: credenciais, boasVindas: { turmasPorEscolher: 2 } }]
+];
+const ONDE_SE_ESCREVE = [
+    ['o ensaio', ['e'], COM_TUDO],
+    ['a automação', ['a'], COM_TUDO],
+    ['a paleta', [':'], COM_TUDO],
+    ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }]
+];
+
+for (const [nome, teclas, props] of ONDE_O_Q_SAI) {
+    test(`D191: ${nome}: o rodapé diz \`q sair\` e não fala de Ctrl+C`, async () => {
+        const rodape = await rodapeDepoisDe(teclas, props);
+        assert.match(rodape, /q sair/);
+        assert.doesNotMatch(rodape, /Ctrl\+C/);
+        assert.doesNotMatch(rodape, /q (sai|fechar)\b|\bq\b.*\bfechar\b/, 'uma só palavra');
+    });
+}
+
+for (const [nome, teclas, props] of ONDE_SE_ESCREVE) {
+    test(`D191: ${nome}: o rodapé diz \`Ctrl+C sair\` e não promete o \`q\``, async () => {
+        const rodape = await rodapeDepoisDe(teclas, props);
+        assert.match(rodape, /Ctrl\+C sair/);
+        assert.doesNotMatch(rodape, /\bq (sair|sai|fechar)/);
+        assert.doesNotMatch(rodape, /Ctrl\+C sai\b(?!r)/, 'uma só palavra');
+    });
+}
