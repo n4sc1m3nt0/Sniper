@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	24e3b951	26556
+CHANGELOG.md	292fe5d9	28754
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a938cf1e	67737
+FILES.baseline.json	0a086924	68414
 README.md	95c1d977	28642
-ROADMAP.md	52c18061	117621
-SNIPER_PROJECT_STATUS-215.md	0f909b20	215740
+ROADMAP.md	7a7a32c6	117658
+SNIPER_PROJECT_STATUS-216.md	0f85fafa	217098
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -19,12 +19,12 @@ cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	d1a7a6d0	16385
 cli/src/dados-tatico.js	2cf68d15	9337
-cli/src/ecra-tatico-ajuda.js	04d404b1	4070
+cli/src/ecra-tatico-ajuda.js	542d4b0c	5615
 cli/src/ecra-tatico-arranque.js	eead20a0	5925
 cli/src/ecra-tatico-automacao.js	aaf63d40	11102
 cli/src/ecra-tatico-configuracoes.js	229ad506	6765
 cli/src/ecra-tatico-credenciais.js	d3ee001f	9837
-cli/src/ecra-tatico-detalhes.js	2de33985	4879
+cli/src/ecra-tatico-detalhes.js	a0ca45bf	6189
 cli/src/ecra-tatico-ensaio.js	eb15fa0a	12065
 cli/src/ecra-tatico-paleta.js	1f1894ad	4546
 cli/src/ecra-tatico-turmas.js	7993a4e9	20614
@@ -56,7 +56,8 @@ cli/test/cor-de-marca.test.js	1ef4343f	9166
 cli/test/dados-estado.test.js	8170183f	9168
 cli/test/dados-tatico-real.test.js	6b6343c4	18269
 cli/test/ecra-automacao.test.js	214ac671	3110
-cli/test/ecra-tatico-ajuda.test.js	34dfb946	11416
+cli/test/ecra-tatico-ajuda-detalhes-largo.test.js	5c71c50a	4576
+cli/test/ecra-tatico-ajuda.test.js	1ed00d14	11736
 cli/test/ecra-tatico-arranque.test.js	551e05b4	13472
 cli/test/ecra-tatico-automacao.test.js	47d0b3ee	18285
 cli/test/ecra-tatico-configuracoes.test.js	e776d3b1	13943
@@ -100,7 +101,7 @@ cli/test/trilho-onde-estou.test.js	7f55f067	6776
 cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	acbf09b9	5633
 cli/test/u2-terminal-app-24-bits.test.js	55a720a5	3918
 cli/test/u2b-titulo-da-janela.test.js	1dbe845d	10338
-cli/test/u6a-fundo-da-linha.test.js	f8ec17ca	7120
+cli/test/u6a-fundo-da-linha.test.js	48ee3d35	7202
 cli/test/u6b-teclas-do-rodape.test.js	ba4e23aa	7125
 cli/test/u6c-resumo-ao-sair.test.js	6f10d98a	8549
 cli/test/u6d-paineis-das-turmas.test.js	04d8805d	7663
@@ -111,7 +112,7 @@ config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
-docs/AUDIT-UX-CLI-RONDA-188.md	6811da3b	18589
+docs/AUDIT-UX-CLI-RONDA-188.md	e859b902	18585
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
 docs/DESIGN-CLI.md	d6742204	33641
 docs/DESIGN-iA.md	59dce639	21434
@@ -244,6 +245,7 @@ docs/archive/status/status-archive-done-201-201.md	732fec2b	521
 docs/archive/status/status-archive-done-202-203.md	660812b5	722
 docs/archive/status/status-archive-done-204-204.md	8c31ef93	514
 docs/archive/status/status-archive-done-205-205.md	be3e0478	523
+docs/archive/status/status-archive-done-206-206.md	dd0149d4	541
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -433,4 +435,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	9b6e657e	451
+version.mjs	d9b99303	451

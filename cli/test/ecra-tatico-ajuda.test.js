@@ -63,10 +63,14 @@ test('ajuda tática: abaixo de 80×24 diz o tamanho de que precisa, com o fundo 
     assert.ok(celulas(quadro).every(l => l.every(x => x.bg === rgb(TATICO.fundo))));
 });
 
+// R216 (U6h): a 100×30 a ajuda tem duas colunas (o painel das teclas começa na coluna 71): cada teste lê a coluna de que fala.
+const esquerda = t => t.split('\n').map(l => l.slice(0, 71)).join('\n');
+const painel = t => t.split('\n').map(l => l.slice(71)).join('\n');
+
 test('ajuda tática: explica os cinco estados dos alvos com os símbolos e as palavras do modelo (D164)', () => {
-    const t = texto(ajuda('simulacao'));
+    const t = esquerda(texto(ajuda('simulacao'))).replace(/\s+/gu, ' ');
     for (const [simbolo, palavra] of [['✓', 'assegurado'], ['▲', 'incerto'], ['✗', 'falhado'], ['◇', 'simulado'], ['○', 'em mira']]) {
-        assert.match(t, new RegExp(`${simbolo} +${palavra}`), `${simbolo} ${palavra}`);
+        assert.match(t, new RegExp(`${simbolo} ${palavra}`), `${simbolo} ${palavra}`);
     }
     assert.match(t, /confirma à mão no InforEstudante/, 'regra 4: o incerto manda confirmar à mão');
     assert.doesNotMatch(t, /por fazer|feita|por confirmar/, 'vocabulário do estilo antigo');
@@ -176,7 +180,7 @@ test('encaminhamento (acaoDaTecla): as setas só mudam o estado sem ecrã aberto
 
 test('ajuda tática (R182): com as teclas vivas todas, a secção TECLAS lista também a `e` (ensaio) e a `a` (automação), na ordem do rodapé', () => {
     const vivas = ['?', 'd', ':', 'e', 't', 'a', 'c', 'q'];
-    const t = texto(render(h(EcraAjudaTatica, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(vivas) })).lastFrame());
+    const t = painel(texto(render(h(EcraAjudaTatica, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(vivas) })).lastFrame()));
     const seccao = t.slice(t.indexOf('TECLAS'), t.indexOf('Esc fecha a ajuda')); // o rodapé também diz «e ensaio»: só conta a secção
     const listadas = seccao.split('\n').slice(1).map(l => l.trim().match(/^(\S+)\s{2,}\S/)?.[1]).filter(Boolean);
     assert.deepEqual(listadas, vivas, 'cada tecla viva, uma vez, na ordem do rodapé');
@@ -185,7 +189,7 @@ test('ajuda tática (R182): com as teclas vivas todas, a secção TECLAS lista t
 });
 
 test('ajuda tática (R182): uma tecla que não está viva (sem ensaio, sem automação) continua a não ser prometida', () => {
-    const t = texto(render(h(EcraAjudaTatica, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', ':', 't', 'q']) })).lastFrame());
+    const t = painel(texto(render(h(EcraAjudaTatica, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', ':', 't', 'q']) })).lastFrame()));
     const seccao = t.slice(t.indexOf('TECLAS'), t.indexOf('Esc fecha a ajuda'));
     assert.match(seccao, /t +turmas/);
     assert.doesNotMatch(seccao, /e +ensaio/);

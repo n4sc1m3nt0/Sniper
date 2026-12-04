@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, RodapeDeLeitura } from './pecas-taticas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica, RodapeDeLeitura, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas-taticas.js';
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
@@ -33,27 +33,51 @@ export function textoDaAjudaTatica(modo) {
         : 'Em SIMULAÇÃO nada é gravado.';
 }
 
+/** O painel da direita nos ecrãs largos (R216, U6h): as teclas, cada uma com o nome a quebrar linha em vez de ser cortado. */
+function PainelDasTeclas({ teclas }) {
+    const linha = (chave, tecla, nome) => h(Box, { key: chave }, h(Box, { width: 4, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)), h(Box, { flexGrow: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, nome)));
+    return h(Box, { flexDirection: 'column', width: DIREITA },
+        h(Titulo, { nome: 'TECLAS', largura: DIREITA }),
+        ...Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => linha(`t${t}`, t, nome)),
+        linha('esc', 'Esc', 'fecha a ajuda'));
+}
+
 /** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string>, janela?: boolean }} props */
 export function EcraAjudaTatica({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q', '↑↓']), janela = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
-    const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
-    return h(Box, raizTatica({ colunas, linhas }),
-        ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp1', paddingX: 1 }, h(Text, null, ' ')),
-        h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'AJUDA', largura: interior })),
+    const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R216 (U6h): duas colunas, como o estado, as turmas e os outros
+    const esq = largo ? colunas - DIREITA - 1 : colunas;
+    const larguraEsq = esq - 2;
+    const quebra = largo ? 'wrap' : 'truncate-end'; // na coluna da esquerda o texto comprido quebra linha em vez de ser cortado
+    const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: quebra }, ...filhos));
+    const branco = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
+    const estadoDoAlvo = ([simbolo, nome, cor, sentido]) => largo
+        ? h(Box, { key: nome, paddingX: 1 }, h(Box, { width: 14, flexShrink: 0 }, h(Text, { color: cor }, `${simbolo} ${nome}`)), h(Box, { flexGrow: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, sentido)))
+        : linha(nome, h(Text, { color: cor }, `${simbolo} ${nome.padEnd(11)}`), h(Text, { color: T.secundario }, sentido));
+    const corpo = [
+        h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'AJUDA', largura: larguraEsq })),
         linha('modo', h(Text, { color: T.texto }, textoDaAjudaTatica(modo))),
-        h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
-        h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', largura: interior })),
-        ...ESTADOS.map(([simbolo, nome, cor, sentido]) => linha(nome, h(Text, { color: cor }, `${simbolo} ${nome.padEnd(11)}`), h(Text, { color: T.secundario }, sentido))),
-        h(Box, { key: 'sp3', paddingX: 1 }, h(Text, null, ' ')),
-        h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'HORA H E PRONTIDÃO', largura: interior })),
+        branco('sp2'),
+        h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', largura: larguraEsq })),
+        ...ESTADOS.map(estadoDoAlvo),
+        branco('sp3'),
+        h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'HORA H E PRONTIDÃO', largura: larguraEsq })),
         linha('pontos', h(Text, { color: T.texto }, 'T-60, T-10 e T-2: '), h(Text, { color: T.secundario }, 'minutos antes da hora H, quando o bot verifica o que precisa.')),
-        linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado   '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou   '), h(Text, { color: T.secundario }, '· sem dados (o bot ainda não verificou; nunca conta como certo)')),
-        h(Box, { key: 'sp4', paddingX: 1 }, h(Text, null, ' ')),
+        linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado   '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou   '), h(Text, { color: T.secundario }, '· sem dados (o bot ainda não verificou; nunca conta como certo)'))
+    ];
+    const teclasEmBaixo = [
+        branco('sp4'),
         h(Box, { key: 'teclas', paddingX: 1 }, h(Titulo, { nome: 'TECLAS', largura: interior })),
         ...Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => linha(`t${t}`, h(Text, { color: T.texto }, t.padEnd(4)), h(Text, { color: T.secundario }, nome))),
-        linha('esc', h(Text, { color: T.texto }, 'Esc '), h(Text, { color: T.secundario }, 'fecha a ajuda')),
+        linha('esc', h(Text, { color: T.texto }, 'Esc '), h(Text, { color: T.secundario }, 'fecha a ajuda'))
+    ];
+    return h(Box, raizTatica({ colunas, linhas }),
+        ...Cabecalho({ estado: { modo, hora }, interior }),
+        branco('sp1'),
+        largo
+            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDasTeclas, { teclas }))
+            : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo, ...teclasEmBaixo),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(RodapeDeLeitura, { vivas: teclas, janela, atual: '?' })));
 }

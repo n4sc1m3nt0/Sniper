@@ -108,7 +108,7 @@ Cada uma tem a sugestão e a razão; o dono responde `ok`, `ok, 2 não` ou `ok, 
 | **U3** | Colar e editar o campo. | D193 | um campo comum para os ecrãs de texto, `ecra-tatico.js` (rato), `escrever-env.js` (código do erro) |
 | **U4** | Sair e Esc coerentes. | D191 | `acaoDaTecla`, rodapés, `mapa-ecras.js` e a tabela de `DESIGN-CLI.md` (o teste confere-as) |
 | **U5** | Navegação das turmas e do estado. | D192 | `ecra-tatico-turmas.js`, `ecra-tatico.js` |
-| **U6** *(U6a a U6g feitas nas R209 a R215; U6h em diante por fazer)* | Aspeto e cor. | D194 | `pecas-taticas.js`, `tema-tatico.js`, ecrãs |
+| **U6** *(U6a a U6h feitas nas R209 a R216; U6i e U6j por fazer)* | Aspeto e cor. | D194 | `pecas-taticas.js`, `tema-tatico.js`, ecrãs |
 | **U7** (adiada) | O `configurar` dentro da CLI. | decisão própria | — |
 
 Ordem sugerida: **U1, U2, U3, U4, U5, U6** (primeiro o que bloqueia e o que o dono descreveu; o aspeto no fim, porque se vê melhor com o resto já arrumado). Cada ronda acrescenta o seu gate (o dono vê no Terminal.app).

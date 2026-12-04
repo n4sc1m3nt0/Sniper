@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T11:41:29.540Z",
- "seal": "ea02dce7245d60808233da54f7f0d39566630350beb9ffe755be85a614bd565e",
+ "created": "2026-12-04T11:59:44.403Z",
+ "seal": "3c4a6e3585471005a4fd0aada1005e4f1500ad811276d277aeffc75d2391f8c2",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26556,
-   "sha256": "bcd21e5b5940495c22902be51d542c5c8d1727119fbc856d7b396cd9e5b8d90e"
+   "size": 28754,
+   "sha256": "9513ced1ccab875d07ca952cae598858c32b2a65a1fa8996865e320c8f9412b1"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 21822,
-   "sha256": "90890c30b6aca56a6bf531768210f3bee5d61d833864730a8419689ccdceef9e"
+   "size": 21950,
+   "sha256": "52fbac8bd67487ebb55b1f0a5cc2d3f35473dd2d94ba94f4a9af2a85af7b1ede"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 117621,
-   "sha256": "c8567e038bbe469818558f9827d9ab1e57f0b7eee096c88f31dcba2f26e78466"
+   "size": 117658,
+   "sha256": "d7c798f3f845d789aa4c111f7cbb91e0089a39ead932b0c23aef2278e6968767"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-215.md",
-   "size": 215740,
-   "sha256": "13a6e0c369353a7830fb79e8cc75a93d2c60c0c7274b80b4cdc652c65d8d0621"
+   "path": "SNIPER_PROJECT_STATUS-216.md",
+   "size": 217098,
+   "sha256": "965e75ecace3d83c1e888a570aadd9b3f77aa6d44391dc4b4b16f8ccdf542a68"
   },
   {
    "path": "chicla.policy.json",
@@ -105,8 +105,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-ajuda.js",
-   "size": 4070,
-   "sha256": "1823f01484c89aeb7baa9815a1ac39769c13d957f253b101bc365f6e009a6e2c"
+   "size": 5615,
+   "sha256": "03d23b865fbf0a0ab7a99645cf8ebb2842c1160f7ac40d48cd24ce5099d97536"
   },
   {
    "path": "cli/src/ecra-tatico-arranque.js",
@@ -130,8 +130,8 @@
   },
   {
    "path": "cli/src/ecra-tatico-detalhes.js",
-   "size": 4879,
-   "sha256": "00e73f2e307289b2e46305192bb497602bb2ff83ad833adc69d7b7f9c0dc1614"
+   "size": 6189,
+   "sha256": "2932583a40e67bdb5c849e7b5a968c00cb8360e0fa0fd00b7cb0b25f6ac637b0"
   },
   {
    "path": "cli/src/ecra-tatico-ensaio.js",
@@ -289,9 +289,14 @@
    "sha256": "5f727e85d85ea9e8ea158ff1ad7f2676af1338d0dcfb94b33cde6d8ff44329aa"
   },
   {
+   "path": "cli/test/ecra-tatico-ajuda-detalhes-largo.test.js",
+   "size": 4576,
+   "sha256": "f07b03f0b4b21ab8c22f09e875f8e4b1a2d25aab306b86c0eba25c2ebd7ba775"
+  },
+  {
    "path": "cli/test/ecra-tatico-ajuda.test.js",
-   "size": 11416,
-   "sha256": "ab0a98e625fac89ba2e3d19a4942e0eade2effc652c832025bcde28d9230da25"
+   "size": 11736,
+   "sha256": "86b99d03874bd281289dfde83486e5046df5a0b091c94e84ddca2cd2ab668e67"
   },
   {
    "path": "cli/test/ecra-tatico-arranque.test.js",
@@ -510,8 +515,8 @@
   },
   {
    "path": "cli/test/u6a-fundo-da-linha.test.js",
-   "size": 7120,
-   "sha256": "dd210f2f2a7081d8fcf41dfc63d720922eaeb070b3b7e5abc3bb2a5b3e6a07e5"
+   "size": 7202,
+   "sha256": "4637f2bb41a8f69c6ef366d6d28d8752b0a4141e52b0f22c108c20106ee0bdb4"
   },
   {
    "path": "cli/test/u6b-teclas-do-rodape.test.js",
@@ -565,8 +570,8 @@
   },
   {
    "path": "docs/AUDIT-UX-CLI-RONDA-188.md",
-   "size": 18589,
-   "sha256": "2c0540f8a2826c8346f0d36af6e6f8fd39c4fba11911770776207a3e91f74a87"
+   "size": 18585,
+   "sha256": "c4a4bfe9dd0252fd0afed03f1358d06d14eba376538e655cf73b136037f96baa"
   },
   {
    "path": "docs/AUTOMACAO-MACOS.md",
@@ -1227,6 +1232,11 @@
    "path": "docs/archive/status/status-archive-done-205-205.md",
    "size": 523,
    "sha256": "b27144890205995cfbcc58aca459caf83495e3ae8f2d60c002ca0bd9cfca5fba"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-206-206.md",
+   "size": 541,
+   "sha256": "16f94c6fdf951a2733726babb3d54855041c21c0772afd7c748d4bc71bd6160f"
   },
   {
    "path": "docs/archive/status/status-archive-done-24-24.md",
@@ -2176,7 +2186,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "f892149f3e5b05939de336abc338189375b83b9e306fdbc0fd15800039e269df"
+   "sha256": "2a814f5aa996453b1891ce47f4a9d002d96d7bbb0f425bf8baee7be49f05788b"
   }
  ]
 }
