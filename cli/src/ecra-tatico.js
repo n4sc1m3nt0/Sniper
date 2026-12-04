@@ -183,7 +183,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
     if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : tecla === 'q' ? 'sair' : null; // as Configurações (R181, D189): Esc volta, `q` sai; Enter e as setas são do ecrã, e nada abre por cima
     if (ecra === 'automacao') return null; // a automação (R171): o campo escreve `q`, `?`..., e o Esc volta (menos a meio da ação) lá dentro; nunca aqui
     if (ecra === 'ensaio') return null; // o ensaio (R170): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
-    if (ecra === 'turmas') return tecla === 'q' ? 'sair' : null; // as turmas (R167): `q` sai; o Esc, o Enter e as outras teclas são do ecrã
+    if (ecra === 'turmas') return null; // as turmas (R167): R205 (U4b, D191) o `q` também é do ecrã, que pergunta antes de sair com respostas por gravar (o `aoSair` fecha); o Esc, o Enter e as outras teclas também
     if (ecra === 'credenciais') return null; // o fluxo das credenciais (R165): `q`, Esc e as outras teclas escrevem ou cancelam lá dentro, nunca aqui
     if (ecra === 'boas-vindas' || ecra === 'arranque') { // o primeiro arranque (R164): só Enter, `s` (só nas boas-vindas) e `q`; o resto não abre nada por cima
         if (chave.return) return 'continuar';
@@ -275,7 +275,7 @@ export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arr
     const vivas = teclasVivas({ comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });
     if (ecra === 'automacao') return h(FluxoAutomacaoTatico, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => voltarOu(null), ...tamanho });
     if (ecra === 'ensaio') return h(FluxoEnsaioTatico, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => definirEcra(null), ...tamanho });
-    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), ...tamanho });
+    if (ecra === 'turmas') return h(FluxoTurmasTatico, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjudaTatica, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhesTatico, { estado, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaletaTatica, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });

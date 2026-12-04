@@ -165,7 +165,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 | Ajuda | `?` no estado e nos detalhes | `?` ou Esc | — |
 | Detalhes | `d` no estado e na ajuda | `d` ou Esc | — |
 | Paleta | `:` no estado, na ajuda e nos detalhes | Esc (o `q` escreve na pesquisa) | — |
-| Turmas | `t` no estado, na ajuda e nos detalhes | Esc volta sem gravar; `q` fecha a app | sem proposta legível, ou perto da hora H (D160) |
+| Turmas | `t` no estado, na ajuda e nos detalhes | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (`s` sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
 | Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo | sem lançador, ou perto da hora H |
 | Automação | `a` no estado, na ajuda e nos detalhes | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
 | Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |

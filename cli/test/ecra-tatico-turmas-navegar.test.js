@@ -171,6 +171,8 @@ test('app: a → passa ao grupo já respondido; num por responder não passa; o 
         await m.premir(ESQUERDA); await m.premir(DIREITA);
         assert.match(m.quadro(), /TURMAS\s+2\/3/);
         await m.premir(ESC);
+        assert.match(m.quadro(), /por gravar/, 'R205 (U4b): com resposta por gravar o Esc pergunta');
+        await m.premir('s');
         assert.match(m.quadro(), /ALVOS/, 'voltou ao estado');
         assert.equal(gravacoes, 0, 'sair a meio não grava');
         await m.premir('g');

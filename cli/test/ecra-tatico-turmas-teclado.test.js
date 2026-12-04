@@ -90,9 +90,9 @@ test('acaoDaTecla: `t` abre as turmas só no estado, com leitor da proposta e fo
     for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra, comTurmas: true }), 'abrir-turmas', `abre a partir de ${ecra} (D184, R179)`);
 });
 
-test('acaoDaTecla: com as turmas abertas só o `q` sai; o Esc e o resto são do ecrã das turmas', () => {
+test('acaoDaTecla: com as turmas abertas nada é do anfitrião (R205: o `q` também é do ecrã, que pergunta antes de sair)', () => {
     const turmas = { ecra: 'turmas', comTurmas: true };
-    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ...turmas }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ...turmas }), null);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ...turmas }), null, 'o Esc volta lá dentro, não fecha a app');
     for (const t of ['?', 'd', ':', 't', 'c', 's', ' ']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ...turmas }), null, t);
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ...turmas }), null);

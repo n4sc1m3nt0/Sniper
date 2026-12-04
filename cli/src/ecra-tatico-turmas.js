@@ -82,11 +82,12 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) {
 }
 
 /**
+ * `perguntar` (R205, U4b, D191): o rodapé pergunta se se sai com respostas por gravar (`s` sai, `n` fica).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number,
  *   proposta: { erro: string | null, grupos: { uc: string, tipo: string | null, oferta: string[] }[], jaPreenchidas: number },
  *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean, resultado?: { gravadas?: number, porEscolher?: number, erro?: string } | null }} props
  */
-export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null }) {
+export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -105,7 +106,9 @@ export function EcraTurmasTatico({ modo, hora, colunas, linhas, proposta, indice
             h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.'))
         ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco })),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))));
+        h(Box, { key: 'rodape', paddingX: 1 }, perguntar
+            ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['s', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
+            : h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))));
 }
 
 export const ESTADO_DAS_TURMAS = Object.freeze({ indice: 0, cursor: 0, marcadas: Object.freeze([]), escolhas: Object.freeze([]) });
@@ -147,16 +150,19 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
 
 /**
  * O ecrã com teclado: o estado vive numa referência (duas teclas seguidas antes de redesenhar veem o estado já atualizado) e o Esc chama `aoTerminar`.
+ * Com respostas por gravar (R205, U4b, D191) o `q` e o Esc perguntam antes: só `s` sai (sem gravar), qualquer outra tecla fica. «Por gravar» é o que o `g` gravaria, mesmo antes de chegar ao fim.
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
- * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
+ * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, gravar, janela = false, colunas, linhas }) {
+export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, aoSair, gravar, janela = false, colunas, linhas }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
     const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const grupos = proposta.erro ? [] : proposta.grupos;
     const podeGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.indice >= grupos.length
         && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
+    const perguntar = useRef(null); // a saída à espera do `s`: 'sair' (q) ou 'terminar' (Esc)
+    const porGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const gravarAgora = () => {
         try { resultado.current = gravar(grupos, [...estado.current.escolhas]); } catch (err) {
             const c = /** @type {any} */ (err)?.codigo;
@@ -165,7 +171,18 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, gravar, ja
         redesenhar();
     };
     useInput((entrada, chave) => {
-        if (chave.escape) { aoTerminar(); return; }
+        if (perguntar.current) { // a pergunta engole a tecla: só `s` sai, o resto fecha a pergunta
+            const saida = perguntar.current;
+            perguntar.current = null;
+            if (entrada === 's') (saida === 'sair' ? aoSair : aoTerminar)?.();
+            else redesenhar();
+            return;
+        }
+        const saida = chave.escape ? 'terminar' : entrada === 'q' ? 'sair' : null;
+        if (saida) {
+            if (porGravar()) { perguntar.current = saida; redesenhar(); } else (saida === 'sair' ? aoSair : aoTerminar)?.();
+            return;
+        }
         if (entrada === 'g') { if (podeGravar()) gravarAgora(); return; }
         const novo = reduzirTurmas(estado.current, { tecla: entrada, chave }, grupos);
         if (novo !== estado.current) {
@@ -173,5 +190,5 @@ export function FluxoTurmasTatico({ modo, hora, proposta, aoTerminar, gravar, ja
             estado.current = novo; redesenhar();
         }
     });
-    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current });
+    return h(EcraTurmasTatico, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current) });
 }
