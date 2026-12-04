@@ -280,3 +280,92 @@ test('entrada --tatico: passa ao ecrã o escritor e o leitor das credenciais; o 
     assert.equal(demo.escreverCredenciais, undefined);
     assert.equal(demo.relerCredenciais, undefined);
 });
+
+// R201 (U3a, D193): colar (`usePaste`), limpeza do colado, cursor, Ctrl+U e Ctrl+W nos dois campos.
+const COLAR = texto => `\u001B[200~${texto}\u001B[201~`;
+const CTRL_U = '\u0015';
+const CTRL_W = '\u0017';
+const SETA_ESQUERDA = '\u001B[D';
+const SETA_DIREITA = '\u001B[C';
+
+test('colar no utilizador: entra limpo, sem a mudança de linha, e o Enter do colado não avança o passo', async () => {
+    const { a, quadro, escrever } = montar();
+    try {
+        await escrever('c');
+        await escrever(COLAR(`  ${UTILIZADOR}\r\n`));
+        assert.match(quadro(), new RegExp(`Utilizador:\\s+${UTILIZADOR}▏`), 'entrou limpo, com o cursor no fim');
+        assert.match(quadro(), /Utilizador:/, 'continua no passo do utilizador');
+        assert.doesNotMatch(quadro(), /Palavra-passe:/);
+        await escrever(COLAR('\n \n'));
+        assert.match(quadro(), new RegExp(`Utilizador:\\s+${UTILIZADOR}▏`), 'um colado que fica vazio não muda nada');
+    } finally { a.unmount(); }
+});
+
+test('utilizador: ← → mexem o cursor, escreve-se e apaga-se onde ele está, Ctrl+U e Ctrl+W', async () => {
+    const { a, quadro, escrever } = montar();
+    try {
+        await escrever('c');
+        await escrever('abc def');
+        await escrever(SETA_ESQUERDA.repeat(4));
+        assert.match(quadro(), /Utilizador:\s+abc▏ def/);
+        await escrever('X');
+        assert.match(quadro(), /Utilizador:\s+abcX▏ def/);
+        await escrever('\u007F');
+        assert.match(quadro(), /Utilizador:\s+abc▏ def/);
+        await escrever(SETA_DIREITA);
+        assert.match(quadro(), /Utilizador:\s+abc ▏def/);
+        await escrever(CTRL_W);
+        assert.match(quadro(), /Utilizador:\s+▏def/, 'Ctrl+W apaga a palavra antes do cursor');
+        await escrever(SETA_DIREITA.repeat(3));
+        await escrever(CTRL_U);
+        assert.match(quadro(), /Utilizador:\s+▏/, 'Ctrl+U apaga o que está antes do cursor');
+        assert.doesNotMatch(quadro(), /def/);
+    } finally { a.unmount(); }
+});
+
+test('colar a palavra-passe: só sai a mudança de linha do fim, «✓ colado» sem comprimento e o segredo nunca se desenha', async () => {
+    const { a, chamadas, quadro, escrever, semSegredo } = montar();
+    try {
+        await escrever('c');
+        await escrever(UTILIZADOR);
+        await escrever(ENTER);
+        const antes = quadro();
+        assert.doesNotMatch(antes, /colado/);
+        await escrever(COLAR(`${SEGREDO}\n`));
+        assert.match(quadro(), /✓ colado/);
+        assert.doesNotMatch(quadro(), /\d+ (caracteres|carateres)|\*|•/, 'nenhum comprimento, nenhum asterisco');
+        assert.equal(quadro().split('\n').length, antes.split('\n').length, 'o ecrã não muda de altura');
+        await escrever('Z');
+        assert.doesNotMatch(quadro(), /colado/, 'qualquer outra edição apaga o aviso');
+        await escrever('\u007F');
+        await escrever(ENTER);
+        assert.deepEqual(chamadas, [{ utilizador: UTILIZADOR, palavraPasse: SEGREDO, substituir: false }], 'sem a mudança de linha e com o Z apagado');
+        assert.ok(semSegredo());
+    } finally { a.unmount(); }
+});
+
+test('palavra-passe: espaços nas pontas contam, uma mudança de linha no meio segue para o escritor, Ctrl+U e Ctrl+W apagam', async () => {
+    const { a, chamadas, quadro, escrever } = montar();
+    try {
+        await escrever('c');
+        await escrever(UTILIZADOR);
+        await escrever(ENTER);
+        await escrever(COLAR(' se gre\ndo \n'));
+        await escrever(ENTER);
+        assert.deepEqual(chamadas, [{ utilizador: UTILIZADOR, palavraPasse: ' se gre\ndo ', substituir: false }], 'o escritor do .env é que recusa, com o motivo');
+    } finally { a.unmount(); }
+    const outra = montar();
+    try {
+        await outra.escrever('c');
+        await outra.escrever(UTILIZADOR);
+        await outra.escrever(ENTER);
+        await outra.escrever('um dois');
+        await outra.escrever(CTRL_W);
+        await outra.escrever(CTRL_U);
+        await outra.escrever(ENTER);
+        assert.deepEqual(outra.chamadas, [], 'Ctrl+W e Ctrl+U apagaram tudo e o Enter com a palavra-passe vazia não escreve');
+        await outra.escrever('ok');
+        await outra.escrever(ENTER);
+        assert.deepEqual(outra.chamadas, [{ utilizador: UTILIZADOR, palavraPasse: 'ok', substituir: false }]);
+    } finally { outra.a.unmount(); }
+});

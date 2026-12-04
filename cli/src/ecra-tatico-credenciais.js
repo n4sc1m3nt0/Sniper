@@ -3,10 +3,11 @@
 // A palavra-passe só existe numa referência e como argumento de `escrever`: nunca vai para o estado do React nem é desenhada (nem asteriscos nem a contagem),
 // e é apagada ao entregar, ao cancelar e ao desmontar. Uma mensagem de erro nunca se mostra, só um código de formato seguro.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text, useInput, usePaste } from 'ink';
 import { TATICO as T } from './tema-tatico.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
 import { Rodape, branco, secao, linha } from './ecra-tatico-arranque.js';
+import { vazio, inserir, apagarAntes, apagarAteInicio, apagarPalavra, mover, limparColadoVisivel, limparColadoSegredo } from './campo-texto.js';
 
 const CODIGO_SEGURO = /^[a-z-]{3,30}$/;
 const CAMPOS = { utilizador: 'O utilizador', 'palavra-passe': 'A palavra-passe' };
@@ -35,23 +36,23 @@ const TECLAS = {
     erro: [['Enter', 'volta'], ['Ctrl+C', 'sai']]
 };
 
-function Campo({ rotulo, valor, escondido = false }) {
+function Campo({ rotulo, valor = '', cursor = valor.length, escondido = false }) {
     return h(Box, { key: 'campo', paddingX: 1 }, h(Text, null,
         h(Text, { color: T.dados, bold: true }, `${rotulo} `),
-        h(Text, { color: T.texto }, escondido ? '█' : `${valor}▏`)));
+        h(Text, { color: T.texto }, escondido ? '█' : `${valor.slice(0, cursor)}▏${valor.slice(cursor)}`)));
 }
 
 /**
  * O ecrã puro de cada passo. `texto` é o do campo visível (o utilizador); a palavra-passe nunca chega aqui.
- * @param {{ modo: string, hora?: string, passo: 'confirmar' | 'utilizador' | 'palavra' | 'feito' | 'erro', codigo?: string, detalhe?: { campo?: string, motivo?: string } | null, texto?: string, colunas: number, linhas: number }} props
+ * @param {{ modo: string, hora?: string, passo: 'confirmar' | 'utilizador' | 'palavra' | 'feito' | 'erro', codigo?: string, detalhe?: { campo?: string, motivo?: string } | null, texto?: string, cursor?: number, colado?: boolean, colunas: number, linhas: number }} props
  */
-export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', detalhe = null, texto = '', colunas, linhas }) {
+export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', detalhe = null, texto = '', cursor = texto.length, colado = false, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     let corpo;
     if (passo === 'confirmar') corpo = [linha('aviso', h(Text, { color: T.aviso }, 'Já há credenciais preenchidas. Substituir apaga as que lá estão.'))];
-    else if (passo === 'utilizador') corpo = [Campo({ rotulo: 'Utilizador:', valor: texto }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O utilizador vê-se enquanto escreves.'))];
-    else if (passo === 'palavra') corpo = [Campo({ rotulo: 'Palavra-passe:', escondido: true }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O que escreves não aparece no ecrã.'))];
+    else if (passo === 'utilizador') corpo = [Campo({ rotulo: 'Utilizador:', valor: texto, cursor }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O utilizador vê-se enquanto escreves.'))];
+    else if (passo === 'palavra') corpo = [Campo({ rotulo: 'Palavra-passe:', escondido: true }), colado ? linha('colado', h(Text, { color: T.sucesso }, '✓ colado')) : branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O que escreves não aparece no ecrã.'))];
     else if (passo === 'feito') corpo = [linha('feito', h(Text, { color: T.sucesso }, '✓ Credenciais guardadas no .env.'))];
     else {
         const frase = fraseDoMotivo(detalhe);
@@ -74,7 +75,8 @@ export function EcraCredenciaisTatico({ modo, hora = '', passo, codigo = '', det
 export function FluxoCredenciaisTatico({ modo, hora, credenciais, escrever, aoTerminar, colunas, linhas }) {
     const jaHa = Boolean(credenciais.utilizador || credenciais.palavraPasse);
     const [passo, definirPasso] = useState(jaHa ? 'confirmar' : 'utilizador');
-    const [texto, definirTexto] = useState('');
+    const [campo, definirCampo] = useState(vazio());
+    const [colado, definirColado] = useState(false);
     const [codigo, definirCodigo] = useState('');
     const [detalhe, definirDetalhe] = useState(null);
     const utilizador = useRef('');
@@ -91,19 +93,31 @@ export function FluxoCredenciaisTatico({ modo, hora, credenciais, escrever, aoTe
             definirPasso('erro');
         }
     };
+    const visivel = passo === 'utilizador';
+    const editavel = visivel || passo === 'palavra';
+    const editar = (f, ...args) => { // a mesma edição nos dois campos; a palavra-passe vive na referência e o cursor fica no fim
+        if (visivel) definirCampo(c => f(c, ...args));
+        else segredo.current = f({ t: segredo.current, c: segredo.current.length }, ...args).t;
+        definirColado(false);
+    };
+    usePaste(texto => {
+        if (visivel) { const limpo = limparColadoVisivel(texto); if (limpo) editar(inserir, limpo); } else {
+            const limpo = limparColadoSegredo(texto);
+            if (limpo) { editar(inserir, limpo); definirColado(true); }
+        }
+    }, { isActive: editavel });
     useInput((entrada, tecla) => {
         if (passo === 'confirmar') { if (tecla.return) definirPasso('utilizador'); else if (tecla.escape) cancelar(); return; }
         if (passo === 'feito') { if (tecla.return || tecla.escape) aoTerminar(true); return; }
         if (passo === 'erro') { if (tecla.return || tecla.escape) cancelar(); return; }
         if (tecla.escape) { cancelar(); return; }
-        const visivel = passo === 'utilizador';
         if (tecla.return) {
-            if (visivel) { if (texto.trim()) { utilizador.current = texto.trim(); definirTexto(''); definirPasso('palavra'); } } else if (segredo.current.length) guardar();
-        } else if (tecla.backspace || tecla.delete) {
-            if (visivel) definirTexto(t => t.slice(0, -1)); else segredo.current = segredo.current.slice(0, -1);
-        } else if (entrada && !tecla.ctrl && !tecla.meta && !tecla.tab) {
-            if (visivel) definirTexto(t => t + entrada); else segredo.current += entrada;
-        }
+            if (visivel) { const nome = campo.t.trim(); if (nome) { utilizador.current = nome; definirCampo(vazio()); definirPasso('palavra'); } } else if (segredo.current.length) guardar();
+        } else if (tecla.ctrl && entrada === 'u') editar(apagarAteInicio);
+        else if (tecla.ctrl && entrada === 'w') editar(apagarPalavra);
+        else if (tecla.leftArrow || tecla.rightArrow) { if (visivel) definirCampo(c => mover(c, tecla.leftArrow ? -1 : 1)); } // a palavra-passe não tem cursor visível (D107)
+        else if (tecla.backspace || tecla.delete) editar(apagarAntes);
+        else if (entrada && !tecla.ctrl && !tecla.meta && !tecla.tab) editar(inserir, entrada);
     });
-    return h(EcraCredenciaisTatico, { modo, hora, passo, codigo, detalhe, texto, colunas, linhas });
+    return h(EcraCredenciaisTatico, { modo, hora, passo, codigo, detalhe, texto: campo.t, cursor: campo.c, colado, colunas, linhas });
 }
