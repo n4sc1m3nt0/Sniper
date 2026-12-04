@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T15:34:41.192Z",
- "seal": "2cb5b938dad79ebd6ec5e5596c3e67f22caa8432430da4a497b974db22b76bdb",
+ "created": "2026-12-04T16:12:30.432Z",
+ "seal": "82fee58727fcc814ecee287a37916218dbe83ff1e94a6f2ae8bec467ee2c0332",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35967,
-   "sha256": "41b7efce7f2fed036b886178305d70a27792ac219b84523afe9251c3bb3fbaab"
+   "size": 37668,
+   "sha256": "e8adc00f80fee732d0ff83938b632757de11fd0073a92a1c2144674bb7443d61"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22394,
-   "sha256": "66d3a871bc058b98ef2bb51ae272352bfd95dd5004eca58c0c89bd2fbfd9dd53"
+   "size": 22496,
+   "sha256": "7384e4c457dc27b74105f0ee0c8ca97717646369451b148c46d4e88cf184d3b3"
   },
   {
    "path": "README.md",
@@ -49,9 +49,9 @@
    "sha256": "fd528a953a963c3b4b4a41b825a78cc6e6dafc62a3752ab8426bdd73b72e992b"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-220.md",
-   "size": 223951,
-   "sha256": "ddbd2c79c35b069c62fc71967575fd37711da600089ba3588e734f5c54977e6d"
+   "path": "SNIPER_PROJECT_STATUS-221.md",
+   "size": 225156,
+   "sha256": "d8335bc807a19bebf0b80fa3c841e169e6edd04278be09164192cb2b2086bfba"
   },
   {
    "path": "chicla.policy.json",
@@ -127,6 +127,11 @@
    "path": "cli/src/ecra-tatico-configuracoes.js",
    "size": 6765,
    "sha256": "5f003d4b55372250fcf02b7a3b4be5499b81ebf273c8134709e7aafa80894850"
+  },
+  {
+   "path": "cli/src/ecra-tatico-configurar.js",
+   "size": 9733,
+   "sha256": "054b02daed83914afd601e90005cea6c4e899b6d1a99673bae6afb8c1c764b8a"
   },
   {
    "path": "cli/src/ecra-tatico-credenciais.js",
@@ -322,6 +327,11 @@
    "path": "cli/test/ecra-tatico-configuracoes.test.js",
    "size": 13943,
    "sha256": "4a449fc965d2c5557c7c9243ac0873d40ec1a7ed1096226b5fd6b77f148c51ec"
+  },
+  {
+   "path": "cli/test/ecra-tatico-configurar.test.js",
+   "size": 8505,
+   "sha256": "105b46f4ea9721961813017878794019130e6b7aa0f096b9cdca87efcee7f41f"
   },
   {
    "path": "cli/test/ecra-tatico-credenciais.test.js",
@@ -2225,8 +2235,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "152d7d139ea42ba9efef72054820c63c3a7edff5cdc48d7e3bd2f9ec146286e2"
+   "size": 449,
+   "sha256": "e5e5b9a4842a781e9cc051c302da04ec85ef4e40dee96f4450ce023a3213c99a"
   }
  ]
 }

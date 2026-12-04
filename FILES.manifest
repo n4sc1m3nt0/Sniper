@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	207a7b1a	35967
+CHANGELOG.md	f8c6e649	37668
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	7a3b3a04	69246
+FILES.baseline.json	95e5c16a	69706
 README.md	95c1d977	28642
 ROADMAP.md	acabc61e	118121
-SNIPER_PROJECT_STATUS-220.md	6b78d862	223951
+SNIPER_PROJECT_STATUS-221.md	92577aff	225156
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -24,6 +24,7 @@ cli/src/ecra-tatico-ajuda.js	542d4b0c	5615
 cli/src/ecra-tatico-arranque.js	3b499f45	7520
 cli/src/ecra-tatico-automacao.js	aaf63d40	11102
 cli/src/ecra-tatico-configuracoes.js	229ad506	6765
+cli/src/ecra-tatico-configurar.js	c7ee570d	9733
 cli/src/ecra-tatico-credenciais.js	d3ee001f	9837
 cli/src/ecra-tatico-detalhes.js	a0ca45bf	6189
 cli/src/ecra-tatico-ensaio.js	eb15fa0a	12065
@@ -63,6 +64,7 @@ cli/test/ecra-tatico-ajuda.test.js	1ed00d14	11736
 cli/test/ecra-tatico-arranque.test.js	707a4f17	13842
 cli/test/ecra-tatico-automacao.test.js	47d0b3ee	18285
 cli/test/ecra-tatico-configuracoes.test.js	e776d3b1	13943
+cli/test/ecra-tatico-configurar.test.js	2e9efde4	8505
 cli/test/ecra-tatico-credenciais.test.js	5f834f3e	18999
 cli/test/ecra-tatico-detalhes-paleta.test.js	bff49080	11760
 cli/test/ecra-tatico-ensaio-fluxo.test.js	8e0f494b	14653
@@ -443,4 +445,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5d4b1d35	451
+version.mjs	c29dfcd0	449
