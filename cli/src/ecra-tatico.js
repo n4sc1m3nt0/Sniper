@@ -18,6 +18,7 @@ import { FluxoEnsaioTatico } from './ecra-tatico-ensaio.js';
 import { FluxoAutomacaoTatico } from './ecra-tatico-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaletaTatica, PALETA_VAZIA, reduzirPaleta } from './ecra-tatico-paleta.js';
+import { tituloDaJanela } from './titulo-janela.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
 // O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
@@ -32,7 +33,7 @@ const LINHAS_FIXAS_COMPACTO = 15; // cabeçalho (2), veredicto (2), alvos (6), s
 
 function LinhaDoAlvo({ alvo, numero, selecionada }) {
     return h(Text, { wrap: 'truncate-end' },
-        h(Text, { color: T.vermelho }, selecionada ? '▌' : ' '),
+        h(Text, { color: T.marca }, selecionada ? '▌' : ' '),
         h(Text, { color: T.secundario }, ` ${String(numero).padStart(2, '0')} `),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, `${alvo.simbolo} `),
         h(Text, { color: T.texto, bold: selecionada }, alvo.nome.padEnd(22)),
@@ -211,7 +212,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lerAutomacao, executarAutomacao, semMovimento = false } = {}) {
+export function AppTatico({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lerAutomacao, executarAutomacao, semMovimento = false } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -230,6 +231,9 @@ export function AppTatico({ rato, ler, caminhos, intervaloMs = 1000, arranque = 
         rato?.ligar();
         return () => { rato?.desligar(); };
     }, []);
+    useEffect(() => {
+        titulo?.definir(tituloDaJanela({ ecra, modo: estado.modo })); // D196 (R200): o título da janela acompanha o ecrã e o modo; o texto vem só do quadro de ecrãs
+    }, [ecra, estado.modo]);
     useEffect(() => {
         const aoRedimensionar = () => definirTamanho(medir());
         stdout.on('resize', aoRedimensionar);

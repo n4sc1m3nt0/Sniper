@@ -7,6 +7,7 @@ import { render } from 'ink';
 import { createRequire } from 'node:module';
 import { AppTatico, ATIVAR_RATO, DESATIVAR_RATO } from './ecra-tatico.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
+import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
 import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { lerDadosTatico } from './dados-tatico-real.js';
@@ -127,6 +128,7 @@ export async function executar({
     let codigo = 0;
     let instancia;
     let fundo = null; // D170: só o --tatico, e só no Terminal.app
+    let tituloGuardado = false; // D196: o título da janela só se repõe se se guardou
     const manipuladores = new Map();
     try {
         for (const [sinal, saida] of Object.entries(CODIGO_DO_SINAL)) {
@@ -140,8 +142,10 @@ export async function executar({
         const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }); // D121: só no primeiro arranque
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
+        stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
+        tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
-        instancia = renderizar(criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, ler: args.demo ? undefined : lerTaticoAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerTaticoAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
@@ -153,6 +157,7 @@ export async function executar({
         for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
         stdout.write(DESATIVAR_RATO); // D168: o terminal nunca fica com o rato capturado
         fundo?.repor(); // D170: o separador volta à cor que tinha
+        if (tituloGuardado) stdout.write(REPOR_TITULO); // D196: o título volta ao que era (por confirmar no Terminal.app, G-12)
     }
     if (instancia) escreverResumo();
     return codigo;

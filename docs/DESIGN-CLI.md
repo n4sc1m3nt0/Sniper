@@ -244,9 +244,10 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 
 - Em `TERM_PROGRAM=Apple_Terminal` a CLI arranca em 24 bits sem `--cores 24`; nos outros terminais mantém-se o aviso da D181.
 
-### Título da janela (D196, aceite na R190, por fazer na U2b)
+### Título da janela (D196, aceite na R190, feita na U2b, R200)
 
 - Formato `Sniper - <Ecrã>`, com os nomes do quadro `cli/src/mapa-ecras.js` (Estado, Ajuda, Detalhes, Paleta, Turmas, Ensaio, Automação, Configurações, Credenciais, Boas-vindas, Arranque); um teste falha se um ecrã não tiver título.
 - Em gravação real acrescenta « · GRAVAÇÃO REAL»; em simulação não acrescenta nada.
 - Escreve-se com `ESC ] 0 ; texto BEL` (janela e separador) quando o ecrã muda, só num terminal interativo; o texto vem só da tabela, nunca de ficheiros nem de dados.
 - À saída (`q`, `Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).
+- Código (R200): `cli/src/titulo-janela.js` (`tituloDaJanela`, `sequenciaDoTitulo`, `GUARDAR_TITULO` = `CSI 22;0t`, `REPOR_TITULO` = `CSI 23;0t`); o `AppTatico` recebe `titulo.definir` e escreve-o quando o ecrã ou o modo mudam; a entrada guarda o título antes de desenhar e repõe-no no `finally`, depois do rato. Um ecrã que não esteja no quadro dá só «Sniper» (nunca se escreve o que vem de fora); um modo desconhecido mostra « · GRAVAÇÃO REAL». Testes: `cli/test/u2b-titulo-da-janela.test.js`.

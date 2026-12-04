@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	5e669b52	8325
+CHANGELOG.md	d177e8c4	9229
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	f190cd33	62186
+FILES.baseline.json	2ceab897	62696
 README.md	95c1d977	28642
-ROADMAP.md	cf976721	116295
-SNIPER_PROJECT_STATUS-199.md	cc337175	186637
+ROADMAP.md	0eab3afd	116328
+SNIPER_PROJECT_STATUS-200.md	a47743f2	189394
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -27,9 +27,9 @@ cli/src/ecra-tatico-detalhes.js	e61fc766	3595
 cli/src/ecra-tatico-ensaio.js	c16503f7	10226
 cli/src/ecra-tatico-paleta.js	bce8efe4	3577
 cli/src/ecra-tatico-turmas.js	d215a1f0	12839
-cli/src/ecra-tatico.js	b5772a93	23861
+cli/src/ecra-tatico.js	97f3607c	24143
 cli/src/ensaio.js	9016978d	5202
-cli/src/entrada.js	2c02f115	10965
+cli/src/entrada.js	d42de691	11469
 cli/src/escrever-env.js	49ab5fd3	4767
 cli/src/fundo-terminal.js	39e58fc8	4165
 cli/src/gravar-escolhas.js	491a0886	3708
@@ -43,6 +43,7 @@ cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
 cli/src/tema-tatico.js	e6e61c46	1270
 cli/src/tema.js	6d17f791	2387
+cli/src/titulo-janela.js	3cb7b3ca	1596
 cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/arranque.test.js	594f62cc	4865
 cli/test/automacao.test.js	1bae89c1	17318
@@ -90,13 +91,14 @@ cli/test/sem-spinner-de-pontos.test.js	7398b585	1284
 cli/test/tema.test.js	be4e98d2	2145
 cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	acbf09b9	5633
 cli/test/u2-terminal-app-24-bits.test.js	55a720a5	3918
+cli/test/u2b-titulo-da-janela.test.js	1dbe845d	10338
 config.example.json	30d21df0	1076
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
-docs/AUDIT-UX-CLI-RONDA-188.md	181e9fec	18392
+docs/AUDIT-UX-CLI-RONDA-188.md	d03faed7	18503
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	a16aade1	31506
+docs/DESIGN-CLI.md	0c0d85e0	32019
 docs/DESIGN-iA.md	59dce639	21434
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -210,6 +212,7 @@ docs/archive/status/status-archive-done-187-187.md	f1ad51b1	365
 docs/archive/status/status-archive-done-188-188.md	2ce590db	453
 docs/archive/status/status-archive-done-189-189.md	5e9b913b	424
 docs/archive/status/status-archive-done-19-21.md	9bd26c12	567
+docs/archive/status/status-archive-done-190-190.md	e2787ca8	395
 docs/archive/status/status-archive-done-2-2.md	1099aa58	527
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
@@ -400,4 +403,4 @@ test/time-sync-warmup.test.js	ed30f537	2093
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	94e16144	451
+version.mjs	67145907	478
