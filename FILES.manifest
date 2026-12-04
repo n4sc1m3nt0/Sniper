@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	0f916a3b	47311
+CHANGELOG.md	348a08d2	49173
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	32660275	70781
+FILES.baseline.json	c063f25c	71064
 README.md	95c1d977	28642
-ROADMAP.md	d2cf709b	120814
-SNIPER_PROJECT_STATUS-227.md	1b67d9bc	232476
+ROADMAP.md	c3ca9e41	121753
+SNIPER_PROJECT_STATUS-228.md	ecfcc9f1	233194
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -309,7 +309,7 @@ src/capturar.js	faa8ab97	8423
 src/config.js	6e52fe1d	11389
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
-src/datasLista.js	3ccdf5a0	5423
+src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	b69513f4	4462
 src/diagnostico.js	09bbb353	4999
 src/diagnosticoHost.js	743019e9	9082
@@ -353,6 +353,7 @@ src/saidas.js	1505c102	1436
 src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	d3f52897	13767
+src/turmasDaPagina.js	ad65055e	3909
 src/verificar.js	6150c363	5399
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
@@ -449,7 +450,8 @@ test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	9ba94d36	6947
 test/servidor-indisponivel.test.js	a348cbc2	5404
 test/time-sync-warmup.test.js	ed30f537	2093
+test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	476697a3	449
+version.mjs	f87176c0	449

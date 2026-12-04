@@ -106,4 +106,4 @@ function analisarDatas(ucs) {
     return { iguais: grupos.size === 1, grupos: [...grupos.values()], semData };
 }
 
-module.exports = { lerDatasDaLista, analisarDatas };
+module.exports = { lerDatasDaLista, analisarDatas, textoDe };

@@ -1,0 +1,66 @@
+'use strict';
+/**
+ * I2a (C3.10): a tabela de turmas de uma página de UC (turma, aulas, vagas, estado), lida do HTML sem browser.
+ * Puro: recebe texto, devolve dados; não lê ficheiros nem abre o site. Lê todas as tabelas da página que tenham as colunas «Turma» e «Vagas»
+ * (a página 04 tem duas). Não lê docentes: o iA não precisa deles e são dados de terceiros.
+ *
+ * O estado de cada turma, pela coluna «Inscrever»:
+ * - `escolhida`: a caixa «inscrever» está marcada (a turma está inscrita ou selecionada; este parser não distingue, e «incerto» nunca é «falhado»);
+ * - `livre`: a caixa existe e está por marcar; `sem-vagas`: o site escreve «Sem vagas» em vez da caixa;
+ * - `sem-coluna`: a página não tem a coluna «Inscrever» (as inscrições ainda não abriram).
+ * Falha fechado: vagas ilegíveis vão a `null` com um aviso, e uma linha que não bate com o cabeçalho não entra.
+ */
+const { textoDe } = require('./datasLista');
+
+/**
+ * @typedef {'escolhida' | 'livre' | 'sem-vagas' | 'sem-coluna'} EstadoDaTurma
+ * @typedef {{ codigo: string, id: string | null, aulas: number | null, vagas: number | null, estado: EstadoDaTurma }} TurmaDaPagina
+ * @typedef {{ campo: 'vagas' | 'estado' | 'linha' | 'pagina', motivo: 'vagas-ilegivel' | 'estado-desconhecido' | 'linha-inesperada' | 'sem-tabela', turma?: string }} AvisoDeTurma
+ */
+
+/** @param {string} texto @returns {number | null} */
+const inteiro = texto => (/^\d+$/.test(texto) ? Number(texto) : null);
+
+/**
+ * @param {unknown} html
+ * @returns {{ turmas: TurmaDaPagina[], avisos: AvisoDeTurma[] }}
+ */
+function lerTurmasDaPagina(html) {
+    /** @type {TurmaDaPagina[]} */
+    const turmas = [];
+    /** @type {AvisoDeTurma[]} */
+    const avisos = [];
+    if (typeof html === 'string') {
+        /** @type {string[]} */
+        let cabecalhos = [];
+        for (const [, interior] of html.matchAll(/<tr\b[^>]*>((?:(?!<tr\b)[\s\S])*?)<\/tr>/gi)) { // só linhas folha: sem outra <tr> lá dentro
+            if (/<th\b/i.test(interior)) {
+                cabecalhos = [...interior.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map(c => textoDe(c[1]));
+                continue;
+            }
+            const indice = (/** @type {RegExp} */ nome) => cabecalhos.findIndex(t => nome.test(t));
+            const iTurma = indice(/^turma$/i);
+            const iVagas = indice(/^vagas$/i);
+            if (iTurma < 0 || iVagas < 0 || !/name="visibilidade"/i.test(interior)) continue;
+            const brutas = [...interior.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(c => c[1]);
+            if (brutas.length !== cabecalhos.length) { avisos.push({ campo: 'linha', motivo: 'linha-inesperada' }); continue; }
+            const codigo = textoDe(brutas[iTurma]);
+            const vagas = inteiro(textoDe(brutas[iVagas]));
+            if (vagas === null) avisos.push({ campo: 'vagas', motivo: 'vagas-ilegivel', turma: codigo });
+            const iAulas = indice(/^número aulas/i);
+            const iInscrever = indice(/^inscrever$/i);
+            const id = /name="visibilidade"[^>]*\svalue="(\d+)"/i.exec(interior)?.[1] ?? null;
+            /** @type {EstadoDaTurma | null} */
+            let estado = null;
+            if (iInscrever < 0) estado = 'sem-coluna';
+            else if (/name="inscrever"/i.test(brutas[iInscrever])) estado = /\schecked\b/i.test(brutas[iInscrever]) ? 'escolhida' : 'livre';
+            else if (/sem vagas/i.test(textoDe(brutas[iInscrever]))) estado = 'sem-vagas';
+            if (!estado) { avisos.push({ campo: 'estado', motivo: 'estado-desconhecido', turma: codigo }); continue; }
+            turmas.push({ codigo, id, aulas: iAulas >= 0 ? inteiro(textoDe(brutas[iAulas])) : null, vagas, estado });
+        }
+    }
+    if (!turmas.length && !avisos.length) avisos.push({ campo: 'pagina', motivo: 'sem-tabela' });
+    return { turmas, avisos };
+}
+
+module.exports = { lerTurmasDaPagina };
