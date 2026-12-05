@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	ea9785e2	25065
+CHANGELOG.md	ccfce3b0	26138
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	567c5b5c	78625
+FILES.baseline.json	74aa0d2d	78953
 README.md	0e3b28fd	30052
-ROADMAP.md	be7e5503	131588
-SNIPER_PROJECT_STATUS-251.md	bf0cc9a5	255063
+ROADMAP.md	0b50f2ae	131788
+SNIPER_PROJECT_STATUS-252.md	17e545dc	255707
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -280,6 +280,7 @@ docs/archive/status/status-archive-done-229-229.md	f69d08ab	487
 docs/archive/status/status-archive-done-230-230.md	dffce7b6	472
 docs/archive/status/status-archive-done-231-231.md	c371ab98	616
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
+docs/archive/status/status-archive-done-242-242.md	e22f64db	478
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -333,7 +334,7 @@ src/config.js	b04e5ece	13231
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
 src/datasLista.js	cd9ec5cb	5432
-src/deriva.js	b69513f4	4462
+src/deriva.js	761e6772	4687
 src/diagnostico.js	09bbb353	4999
 src/diagnosticoHost.js	743019e9	9082
 src/diferencaDeRetratos.js	5ede0782	6009
@@ -371,7 +372,7 @@ src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b7878410	3786
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
-src/preflight.js	8590f0f3	7937
+src/preflight.js	444bd195	8165
 src/processos.js	2ffb6495	1653
 src/proposta.js	c237ea56	8402
 src/relatorio.js	38e5bce9	3715
@@ -384,9 +385,9 @@ src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
-src/testarFluxoSemelhante.js	d3f52897	13767
+src/testarFluxoSemelhante.js	a54d6de6	13992
 src/turmasDaPagina.js	ad65055e	3909
-src/verificar.js	6150c363	5399
+src/verificar.js	3c58a76d	5627
 src/vigia-plataforma-cli.js	5a77dd0a	2977
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
@@ -494,7 +495,7 @@ test/sem-limite-de-pedidos.test.js	bce86303	1566
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	9ba94d36	6947
 test/servidor-indisponivel.test.js	a348cbc2	5404
-test/sessao-exportar-otimizar.test.js	965d32e0	2449
+test/sessao-exportar-otimizar.test.js	673cf554	2515
 test/sessao.test.js	7dfde7ec	8881
 test/time-sync-warmup.test.js	ed30f537	2093
 test/turmas-da-pagina.test.js	52702c54	5191
@@ -504,4 +505,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	27ebea07	451
+version.mjs	ed033352	451

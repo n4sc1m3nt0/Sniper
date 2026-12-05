@@ -75,6 +75,8 @@ async function main() {
 
 if (require.main === module) {
     require('dotenv').config();
+    // C5.1a-3 (N2): regra 5 antes de abrir o browser com a conta.
+    try { require('./lock').recusarSeAgendadorAtivo('deriva'); } catch (err) { console.error('Erro:', /** @type {Error} */ (err).message); process.exit(1); }
     main().then(codigo => { process.exitCode = codigo; }).catch(err => { console.error(`Erro na deriva: ${err.message}`); process.exitCode = 1; });
 }
 

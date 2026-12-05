@@ -140,6 +140,8 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
 if (require.main === module) {
     try { require('dotenv').config(); } catch (_) { /* variáveis podem vir do ambiente */ }
+    // C5.1a-3 (N2): regra 5 antes de abrir o browser com a conta.
+    try { require('./lock').recusarSeAgendadorAtivo('preflight'); } catch (err) { console.error('Erro:', /** @type {Error} */ (err).message); process.exit(1); }
     main().then(codigo => { process.exitCode = codigo; }).catch(err => { console.error(err); process.exitCode = 1; });
 }
 
