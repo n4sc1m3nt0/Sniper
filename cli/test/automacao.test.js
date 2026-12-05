@@ -87,13 +87,13 @@ test('estadoDaAutomacao: lê o que está no computador (agente instalado e carre
     const dir = pasta();
     writeFileSync(join(dir, 'pt.sniper.agendar.plist'), 'x');
     const e = A.estadoDaAutomacao({ executar, pastaAgentes: dir, uid: 501, despertar: '02/15/27 09:30:00' });
-    assert.deepEqual(e, { agenteInstalado: true, agenteCarregado: true, despertarAgendado: true });
+    assert.deepEqual(e, { agenteInstalado: true, agenteCarregado: true, despertarAgendado: true, despertaresAgendados: 1 });
 });
 
 test('estadoDaAutomacao: sem nada instalado, e falhas dos comandos contam como «não»', () => {
     const executar = () => { throw new Error('falhou'); };
     const e = A.estadoDaAutomacao({ executar, pastaAgentes: pasta(), uid: 501, despertar: '02/15/27 09:30:00' });
-    assert.deepEqual(e, { agenteInstalado: false, agenteCarregado: false, despertarAgendado: false });
+    assert.deepEqual(e, { agenteInstalado: false, agenteCarregado: false, despertarAgendado: false, despertaresAgendados: 0 });
 });
 
 test('estadoDaAutomacao: um despertar de outra hora não conta', () => {

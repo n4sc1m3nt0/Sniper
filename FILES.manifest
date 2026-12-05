@@ -3,18 +3,18 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	6ba7368f	77495
+CHANGELOG.md	58076a84	78972
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	00e7d293	74962
+FILES.baseline.json	0be88576	75118
 README.md	b27797c3	29718
-ROADMAP.md	fc757c29	127657
-SNIPER_PROJECT_STATUS-242.md	a897ba96	246485
+ROADMAP.md	33778010	128062
+SNIPER_PROJECT_STATUS-243.md	dccc492b	248049
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
 cli/src/ao-vivo.js	c86156a8	937
 cli/src/assistente.js	45e54c1f	5438
-cli/src/automacao.js	bef13425	12682
+cli/src/automacao.js	7008ae8f	16016
 cli/src/campo-texto.js	9bed4cde	2744
 cli/src/configurar.js	aedc9fab	2195
 cli/src/consola.js	288cf171	1720
@@ -55,7 +55,7 @@ cli/src/trilho.js	6ba56b4e	1670
 cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/arranque.test.js	594f62cc	4865
 cli/test/assistente.test.js	7bd62fb4	7646
-cli/test/automacao.test.js	1bae89c1	17318
+cli/test/automacao.test.js	7cf83edf	17368
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
@@ -89,6 +89,7 @@ cli/test/escrever-env.test.js	a987875e	7104
 cli/test/estado-escolher-alvo.test.js	912ff4ce	7660
 cli/test/fundo-terminal.test.js	81e6bb44	9495
 cli/test/gravar-escolhas.test.js	648a0425	5982
+cli/test/i5b1-automacao-varios-despertares.test.js	a92e20dd	7804
 cli/test/mapa-ecras.test.js	3c612462	5117
 cli/test/mockup-v2.test.js	10ff3885	6563
 cli/test/mockup.test.js	beda4ae5	2198
@@ -129,7 +130,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	7b8c2adf	18587
-docs/AUTOMACAO-MACOS.md	e8d702c2	6002
+docs/AUTOMACAO-MACOS.md	c996fc26	6096
 docs/DESIGN-CLI.md	bc04ddd7	33981
 docs/DESIGN-iA.md	59dce639	21434
 docs/HEARTBEAT.md	f6f0a9a2	2271
@@ -480,4 +481,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	bd9f34ff	449
+version.mjs	05478f76	449

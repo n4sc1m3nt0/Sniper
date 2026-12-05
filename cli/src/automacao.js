@@ -38,6 +38,40 @@ export function lerAlvo(caminho = join(raizDoProjeto, 'config.json')) {
     try { return alvoDoTexto(readFileSync(caminho, 'utf8')); } catch { return null; }
 }
 
+/** Dia e hora válidos (o mesmo critério do `alvoDoTexto`) ou `null`. */
+function momentoValido(dia, hora) {
+    if (typeof dia !== 'string' || typeof hora !== 'string') return null;
+    return alvoDoTexto(JSON.stringify({ diaExecucao: dia, horaExecucao: hora }));
+}
+
+/**
+ * I5b-1 (D207): todos os momentos de abertura do `config.json`, sem repetidos e por ordem: o de cada UC (o que faltar vem do par global,
+ * como no `momentosPorUC` do núcleo) ou, sem UCs, o próprio par global. Só se leem dia e hora (D173), nunca os nomes.
+ * @param {string} texto
+ * @returns {{ dia: string, hora: string }[]}
+ */
+export function alvosDoTexto(texto) {
+    let config;
+    try { config = JSON.parse(texto); } catch { return []; }
+    if (!config || typeof config !== 'object') return [];
+    const ucs = Array.isArray(config.unidadesCurriculares) ? config.unidadesCurriculares : [];
+    const candidatos = ucs.length
+        ? ucs.map(uc => momentoValido(uc?.diaExecucao ?? config.diaExecucao, uc?.horaExecucao ?? config.horaExecucao))
+        : [alvoDoTexto(texto)];
+    const unicos = new Map();
+    for (const m of candidatos) if (m) unicos.set(`${m.dia} ${m.hora}`, m);
+    return [...unicos.values()].sort((a, b) => `${a.dia} ${a.hora}`.localeCompare(`${b.dia} ${b.hora}`));
+}
+
+export function lerAlvos(caminho = join(raizDoProjeto, 'config.json')) {
+    try { return alvosDoTexto(readFileSync(caminho, 'utf8')); } catch { return []; }
+}
+
+/** Os alvos de um pedido: `alvos`, ou o `alvo` único de antes. */
+const alvosDe = p => (Array.isArray(p.alvos) ? p.alvos : p.alvo ? [p.alvo] : []);
+/** Mais despertares do que isto não se agendam: cada um é uma entrada no `pmset` do dono e um pedido de administrador. */
+export const MAXIMO_DE_DESPERTARES = 8;
+
 // ---------- despertar ----------
 
 /** A hora H é a hora local do Mac (é a que o `config.json` usa). */
@@ -110,8 +144,8 @@ const privilegiadoReal = criarPrivilegiado();
 
 // ---------- plano e estado ----------
 
-/** @param {{ plataforma?: string, alvo: { dia: string, hora: string } | null, agora?: Date }} p */
-export function planoDeInstalacao({ plataforma = process.platform, alvo, agora = new Date() }) {
+/** @param {{ plataforma?: string, alvo?: { dia: string, hora: string } | null, alvos?: { dia: string, hora: string }[], agora?: Date }} p */
+export function planoDeInstalacao({ plataforma = process.platform, alvo = null, alvos, agora = new Date() }) {
     if (plataforma !== 'darwin') return { ok: false, motivo: 'A automação só existe no macOS: é o único sistema com a guarda do computador provada.', passos: [] };
     const passos = [
         { id: 'logs', texto: 'Criar a pasta dos registos do launchd' },
@@ -119,26 +153,43 @@ export function planoDeInstalacao({ plataforma = process.platform, alvo, agora =
         { id: 'validar', texto: 'Validar o ficheiro do agente' },
         { id: 'carregar', texto: 'Carregar o agente e arrancar o agendador' }
     ];
-    /** @type {string | undefined} */ let despertar;
+    const todos = alvosDe({ alvos, alvo });
+    const futuros = todos.filter(a => instanteDeDespertarFuturo(a, agora));
+    const agendaveis = futuros.slice(0, MAXIMO_DE_DESPERTARES);
+    const despertares = agendaveis.map(a => formatoPmset(instanteDoDespertar(a)));
     /** @type {string | undefined} */ let aviso;
-    if (!alvo) aviso = 'Não consegui ler o dia e a hora do config.json: o despertar do Mac não fica agendado.';
-    else if (instanteDoAlvo(alvo).getTime() <= agora.getTime()) aviso = 'A hora de execução do config.json já passou: o despertar do Mac não fica agendado.';
-    else if (instanteDoDespertar(alvo).getTime() <= agora.getTime()) aviso = 'O momento do despertar já passou (falta menos de 90 minutos para a hora H): o despertar do Mac não fica agendado.';
+    if (!todos.length) aviso = 'Não consegui ler o dia e a hora do config.json: o despertar do Mac não fica agendado.';
+    else if (!futuros.length && todos.length === 1) {
+        aviso = instanteDoAlvo(todos[0]).getTime() <= agora.getTime()
+            ? 'A hora de execução do config.json já passou: o despertar do Mac não fica agendado.'
+            : 'O momento do despertar já passou (falta menos de 90 minutos para a hora H): o despertar do Mac não fica agendado.';
+    } else if (!futuros.length) aviso = 'Todos os momentos de abertura já passaram, ou falta menos de 90 minutos para eles: nenhum despertar do Mac fica agendado.';
     else {
-        despertar = formatoPmset(instanteDoDespertar(alvo));
-        passos.push({ id: 'despertar', texto: `Agendar o despertar do Mac para ${despertar} (pede a palavra-passe do administrador ao macOS)` });
+        const avisos = [];
+        if (todos.length > futuros.length) avisos.push(`${todos.length - futuros.length} despertar(es) já passou/passaram e não ficam agendados.`);
+        if (futuros.length > agendaveis.length) avisos.push(`${futuros.length - agendaveis.length} abertura(s) ficam de fora: no máximo ${MAXIMO_DE_DESPERTARES} despertares.`);
+        if (avisos.length) aviso = avisos.join(' ');
     }
-    return { ok: true, passos, despertar, aviso };
+    for (const d of despertares) passos.push({ id: 'despertar', texto: `Agendar o despertar do Mac para ${d} (pede a palavra-passe do administrador ao macOS)` });
+    return { ok: true, passos, despertar: despertares[0], despertares, aviso };
 }
 
-/** @returns {{ agenteInstalado: boolean, agenteCarregado: boolean, despertarAgendado: boolean }} */
-export function estadoDaAutomacao({ executar = executarReal, pastaAgentes = join(homedir(), 'Library', 'LaunchAgents'), uid = process.getuid?.() ?? 0, despertar }) {
+/** O despertar desta abertura ainda está por vir? */
+function instanteDeDespertarFuturo(alvo, agora) {
+    return instanteDoDespertar(alvo).getTime() > agora.getTime();
+}
+
+/** @returns {{ agenteInstalado: boolean, agenteCarregado: boolean, despertarAgendado: boolean, despertaresAgendados: number }} */
+export function estadoDaAutomacao({ executar = executarReal, pastaAgentes = join(homedir(), 'Library', 'LaunchAgents'), uid = process.getuid?.() ?? 0, despertar, despertares }) {
     const tenta = f => { try { f(); return true; } catch { return false; } };
     const agenteInstalado = existsSync(join(pastaAgentes, FICHEIRO_DO_AGENTE));
     const agenteCarregado = tenta(() => executar('launchctl', ['print', `gui/${uid}/${ETIQUETA}`]));
-    let despertarAgendado = false;
-    if (despertar) { try { despertarAgendado = String(executar('pmset', ['-g', 'sched'])).includes(`wakeorpoweron at ${despertar}`); } catch { /* falha fechada */ } }
-    return { agenteInstalado, agenteCarregado, despertarAgendado };
+    const previstos = despertares ?? (despertar ? [despertar] : []);
+    let despertaresAgendados = 0;
+    if (previstos.length) {
+        try { const agendado = String(executar('pmset', ['-g', 'sched'])); despertaresAgendados = previstos.filter(d => agendado.includes(`wakeorpoweron at ${d}`)).length; } catch { /* falha fechada */ }
+    }
+    return { agenteInstalado, agenteCarregado, despertarAgendado: previstos.length > 0 && despertaresAgendados === previstos.length, despertaresAgendados };
 }
 
 // ---------- instalar e remover ----------
@@ -151,7 +202,7 @@ export function pedidoDoSistema(extra = {}) {
     return {
         executar: executarReal, privilegiado: privilegiadoReal, node: process.execPath, projeto: raizDoProjeto, casa, uid: process.getuid?.() ?? 0,
         pastaAgentes: join(casa, 'Library', 'LaunchAgents'), pastaLogs: join(casa, 'Library', 'Logs', 'sniper'),
-        modelo, alvo: lerAlvo(), plataforma: process.platform, agora: new Date(), ...extra
+        modelo, alvo: lerAlvo(), alvos: lerAlvos(), plataforma: process.platform, agora: new Date(), ...extra
     };
 }
 
@@ -159,7 +210,7 @@ const falha = (passo, err, extra = {}) => ({ ok: false, passo, motivo: String(/*
 
 /** @param {ReturnType<typeof pedidoDoSistema>} p */
 export async function instalar(p) {
-    const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, agora: p.agora });
+    const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, alvos: p.alvos, agora: p.agora });
     if (!plano.ok) return { ok: false, passo: 'plataforma', motivo: plano.motivo };
     const destino = join(p.pastaAgentes, FICHEIRO_DO_AGENTE);
     try { mkdirSync(p.pastaLogs, { recursive: true }); } catch (err) { return falha('logs', err); }
@@ -177,10 +228,12 @@ export async function instalar(p) {
         // O plist tem RunAtLoad: o bootstrap já arranca o agendador. Um `kickstart -k` a seguir matava-o e arrancava-o outra vez (R156).
         p.executar('launchctl', ['bootstrap', `gui/${p.uid}`, destino]);
     } catch (err) { return falha('carregar', err); }
-    if (plano.despertar) {
-        try { await p.privilegiado('pmset', ['schedule', 'wakeorpoweron', plano.despertar]); } catch (err) { return falha('despertar', err, { agenteInstalado: true }); }
+    /** @type {string[]} */
+    const agendados = [];
+    for (const d of plano.despertares ?? []) {
+        try { await p.privilegiado('pmset', ['schedule', 'wakeorpoweron', d]); agendados.push(d); } catch (err) { return falha('despertar', err, { agenteInstalado: true, despertaresAgendados: agendados }); }
     }
-    return { ok: true, despertar: plano.despertar ?? null, aviso: plano.aviso ?? null };
+    return { ok: true, despertar: plano.despertar ?? null, despertares: agendados, aviso: plano.aviso ?? null };
 }
 
 /** @param {ReturnType<typeof pedidoDoSistema>} p */
@@ -188,21 +241,23 @@ export async function remover(p) {
     if (p.plataforma !== 'darwin') return { ok: false, passo: 'plataforma', motivo: 'A automação só existe no macOS.' };
     try { p.executar('launchctl', ['bootout', `gui/${p.uid}/${ETIQUETA}`]); } catch { /* já não estava carregado */ }
     try { unlinkSync(join(p.pastaAgentes, FICHEIRO_DO_AGENTE)); } catch { /* já não estava */ }
-    if (p.alvo) {
-        const data = formatoPmset(instanteDoDespertar(p.alvo));
-        let agendado = false;
-        try { agendado = String(p.executar('pmset', ['-g', 'sched'])).includes(`wakeorpoweron at ${data}`); } catch { /* sem leitura, não se pede administrador à toa */ }
-        if (agendado) {
+    const alvos = alvosDe(p);
+    if (alvos.length) {
+        let agendado = '';
+        try { agendado = String(p.executar('pmset', ['-g', 'sched'])); } catch { /* sem leitura, não se pede administrador à toa */ }
+        for (const alvo of alvos) {
+            const data = formatoPmset(instanteDoDespertar(alvo));
+            if (!agendado.includes(`wakeorpoweron at ${data}`)) continue;
             try { await p.privilegiado('pmset', ['schedule', 'cancel', 'wakeorpoweron', data]); } catch (err) { return falha('despertar', err); }
         }
     }
     return { ok: true };
 }
 
-/** O que o ecrã mostra: o plano, o que já está no computador e o alvo. Fora do macOS não consulta o sistema. */
+/** O que o ecrã mostra: o plano, o que já está no computador e os alvos (`alvo` é o primeiro, como antes). Fora do macOS não consulta o sistema. */
 export function lerAutomacao(p = pedidoDoSistema()) {
-    const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, agora: p.agora });
-    if (!plano.ok) return { plano, estado: null, alvo: p.alvo };
-    const previsto = p.alvo ? formatoPmset(instanteDoDespertar(p.alvo)) : undefined;
-    return { plano, estado: estadoDaAutomacao({ executar: p.executar, pastaAgentes: p.pastaAgentes, uid: p.uid, despertar: previsto }), alvo: p.alvo };
+    const alvos = alvosDe(p);
+    const plano = planoDeInstalacao({ plataforma: p.plataforma, alvo: p.alvo, alvos: p.alvos, agora: p.agora });
+    if (!plano.ok) return { plano, estado: null, alvo: p.alvo, alvos };
+    return { plano, estado: estadoDaAutomacao({ executar: p.executar, pastaAgentes: p.pastaAgentes, uid: p.uid, despertares: plano.despertares ?? [] }), alvo: alvos[0] ?? p.alvo, alvos };
 }
