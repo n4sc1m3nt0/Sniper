@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T19:22:02.341Z",
- "seal": "4c669dcbcb8b2e2677d7baddfd802c26f43343ae9f50919969e42be9dcd4827c",
+ "created": "2026-12-05T19:33:48.621Z",
+ "seal": "952fe2e5278e8af3992de3e4f18587ccf0d740abf9a934a0e93dc511331516e2",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 30434,
-   "sha256": "cc0920d89c927163420f6144c1acd887de2dbbf796050eab68a59030b6a78938"
+   "size": 32286,
+   "sha256": "ec5edd6045c3b387779607313a7b8b976a01a7c6db63119cca871607e93bab0a"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 25566,
-   "sha256": "95ed9539ed4e8ead5a595781be4516c96ca3e3fd02e7049ae6dcff656c28b3b4"
+   "size": 25672,
+   "sha256": "d1b732648359f507babc82fda72723536282c26479d0f54edbb7240568bed8af"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 132240,
-   "sha256": "16094086801c76017cf44ec0aa2a76e701266e3a751b60df4b6523e1cadbf53c"
+   "size": 132763,
+   "sha256": "db26e268b7fc345db69f42feb65b4804a985f589af0fab2a5954b33ac0286bc3"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-255.md",
-   "size": 257940,
-   "sha256": "42ebfc07c73b38224c73a085ff9948fd2dedb90274145992a8a5689d7a3c94d5"
+   "path": "SNIPER_PROJECT_STATUS-256.md",
+   "size": 258665,
+   "sha256": "52b9e1dc19e56391df571e136970b09eda64a83774f11cc42f68f86b301e80eb"
   },
   {
    "path": "chicla.policy.json",
@@ -642,6 +642,11 @@
    "path": "config.example.json",
    "size": 1076,
    "sha256": "14346dfa01f98231f642f058ddb7baea0e60931cceba144507f9c4bb15ec48bd"
+  },
+  {
+   "path": "docs/AUDIT-CLI-RONDA-256.md",
+   "size": 9085,
+   "sha256": "b0c9696bb44b5df87412927dda774c7fdfb1825eab1006f1a5c54d065358d9d6"
   },
   {
    "path": "docs/AUDIT-NUCLEO-RONDA-249.md",
@@ -1427,6 +1432,11 @@
    "path": "docs/archive/status/status-archive-done-245-245.md",
    "size": 449,
    "sha256": "8dd7e6714339a450f1daf49e2e4f8295a7bd7ca555277bd3916d26a6810be78d"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-246-246.md",
+   "size": 442,
+   "sha256": "0ab5c018c6cc9c65c04fb9e20f72360c2681dfe37ef6e50609ed8de546bd63af"
   },
   {
    "path": "docs/archive/status/status-archive-done-25-25.md",
@@ -2566,7 +2576,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "3aff892c09fbacf13916214f6d1df7961819d69debbb7543f41fb5a81ac216c5"
+   "sha256": "4a03107f8f97aabc6d3194f16f8b9dfe47341f9389daf4b260275ece2569d431"
   }
  ]
 }

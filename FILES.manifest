@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	f04d8527	30434
+CHANGELOG.md	2aa67e13	32286
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	f780656f	79762
+FILES.baseline.json	3070575b	80086
 README.md	e3f8680d	30123
-ROADMAP.md	c8d3a49a	132240
-SNIPER_PROJECT_STATUS-255.md	674d5d02	257940
+ROADMAP.md	fd567069	132763
+SNIPER_PROJECT_STATUS-256.md	d4752116	258665
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -127,6 +127,7 @@ cli/test/u8-onboarding.test.js	a302627b	5535
 cli/test/u9-assistente-na-cli.test.js	5963348a	3992
 cli/test/u9-registo-da-corrida.test.js	9128432b	2775
 config.example.json	30d21df0	1076
+docs/AUDIT-CLI-RONDA-256.md	210ec7fa	9085
 docs/AUDIT-NUCLEO-RONDA-249.md	6a363e48	9694
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
@@ -284,6 +285,7 @@ docs/archive/status/status-archive-done-242-242.md	e22f64db	478
 docs/archive/status/status-archive-done-243-243.md	57636997	471
 docs/archive/status/status-archive-done-244-244.md	dd1625a0	541
 docs/archive/status/status-archive-done-245-245.md	7a27fd85	449
+docs/archive/status/status-archive-done-246-246.md	11f58f51	442
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -511,4 +513,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	43242787	451
+version.mjs	28f8c781	451
