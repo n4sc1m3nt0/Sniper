@@ -164,3 +164,28 @@ test('técnico: só campos conhecidos, e nunca escapes de terminal', () => {
     assert.match(itens[0].tecnico, /mau/);
     assert.match(itens[0].tecnico, /texto/);
 });
+
+// R261 (C5.3, C5 da auditoria à CLI): o texto do registo vem do site; a camada de dados limpa-o na leitura, não só quem o desenha.
+test('lerDadosEstado: o registo sai sem escapes nem controlos (cores, cursor, título da janela, BEL, NUL), por mais que a apresentação mude', () => {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'c5-'));
+    const registo = path.join(pasta, 'agendador.log');
+    fs.writeFileSync(registo, [
+        'normal',
+        '\u001B[31mvermelho\u001B[0m e \u001B[2J\u001B[Hlimpa o ecrã',
+        '\u001B]0;título falso\u0007depois do título',
+        'bell\u0007 e nulo\u0000 e \u009B31m',
+        '\u001B[31m\u001B[0m',
+        'última'
+    ].join('\n') + '\n');
+    const dados = lerDadosEstado({ caminhoEstado: path.join(pasta, 'x.json'), caminhoRegisto: registo, linhasDeRegisto: 8, largura: 100 });
+    assert.deepEqual(dados.registo, ['normal', 'vermelho e limpa o ecrã', 'depois do título', 'bell e nulo e 31m', 'última']);
+    assert.ok(dados.registo.every(l => !/[\u0000-\u001F\u007F-\u009F]/.test(l)));
+});
+
+test('lerDadosEstado: o corte à largura conta o texto já limpo (os escapes não gastam colunas)', () => {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'c5-'));
+    const registo = path.join(pasta, 'agendador.log');
+    fs.writeFileSync(registo, `\u001B[31m${'a'.repeat(20)}\u001B[0m\n`);
+    const dados = lerDadosEstado({ caminhoEstado: path.join(pasta, 'x.json'), caminhoRegisto: registo, linhasDeRegisto: 3, largura: 20 });
+    assert.deepEqual(dados.registo, ['a'.repeat(20)]);
+});

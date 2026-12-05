@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T20:58:35.685Z",
- "seal": "a3616316c9e09326121b791118df7c883a15723a56ec9310225b96b261f27148",
+ "created": "2026-12-05T21:09:25.975Z",
+ "seal": "25892d0f54966d2c9db9b417de0d1ea00cac1532fe5b06f482032a0f33377eb1",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 39212,
-   "sha256": "1de2313dc6e4d0cf67c793d9931355cf9d42de4df71fe3901bd553354a0a11f0"
+   "size": 40543,
+   "sha256": "5832b3dd0393b2e049fb428cece605ec88d13a360d5eae83fa08b8b3d94693d2"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26110,
-   "sha256": "6371e6b7a3d214b2ade6fdc8a8a80e66561903974ee4d9cac1ae0acdd57b3583"
+   "size": 26111,
+   "sha256": "b1dab21e06bfe0a214aa8047f3ff19f3587f3c14f9eef831286cefc3b52c0d3d"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 133588,
-   "sha256": "1fab84032abf6531886860ea3d4f2d27564fcd1dee5eb328305ab11fb9e12114"
+   "size": 133765,
+   "sha256": "5c1681a1df3a3561ccd248a323213ceeb679d9964c1071d037928d40e609a6d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-260.md",
-   "size": 260059,
-   "sha256": "f6eb38093c9dd9f5abb9e1dbe928f949fcdaf1d7f4d75cb492bf17e97700291b"
+   "path": "SNIPER_PROJECT_STATUS-261.md",
+   "size": 260875,
+   "sha256": "752fcc3e5821f9d2bcebbe50db43da4f533f26e55db49e0234a9e6305c4599a1"
   },
   {
    "path": "chicla.policy.json",
@@ -105,8 +105,8 @@
   },
   {
    "path": "cli/src/dados-estado.js",
-   "size": 4683,
-   "sha256": "25a257086e24d8fa5afb8300475e1e1f7603c5183d9f92a46a840b59135804ef"
+   "size": 4957,
+   "sha256": "984ec02347bc03d1cd3ada1e4e3d9153897cc9e62e7ec7452fbf1f11f2611aff"
   },
   {
    "path": "cli/src/dados-tatico-real.js",
@@ -340,8 +340,8 @@
   },
   {
    "path": "cli/test/dados-estado.test.js",
-   "size": 9168,
-   "sha256": "85b60d420a3d3c39f35e094e6356280af6276716abb39bf5b10a98468269fc23"
+   "size": 10734,
+   "sha256": "7e039bacbf1728a54d6d3b16d34d3d3beb89d8edc62b4efede4382f23cc3d8bd"
   },
   {
    "path": "cli/test/dados-tatico-real.test.js",
@@ -680,8 +680,8 @@
   },
   {
    "path": "docs/AUDIT-CLI-RONDA-256.md",
-   "size": 9085,
-   "sha256": "b0c9696bb44b5df87412927dda774c7fdfb1825eab1006f1a5c54d065358d9d6"
+   "size": 9173,
+   "sha256": "b74591f3660ea1d0ed30220cd57e255828dc3757cd2652f912e10aba4fe44f5f"
   },
   {
    "path": "docs/AUDIT-NUCLEO-RONDA-249.md",
@@ -2621,7 +2621,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "77c53dc7f77f1333ad147b70ca3c085e49624cb35409b5c4d3e1f95b0786c9d2"
+   "sha256": "f340366494dcf528164394aecdf31f55049f76f5518ddb8544b71d9d20dcd51a"
   }
  ]
 }

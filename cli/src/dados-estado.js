@@ -2,6 +2,7 @@
 // A classificação segue a do pós-mortem do núcleo: uma simulação nunca conta como inscrição.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { limparLinha } from './ensaio.js'; // a mesma limpeza do ensaio e da consola, não uma segunda
 
 const requerer = createRequire(import.meta.url);
 const { carregarEstado } = requerer('../../src/estado.js');
@@ -86,7 +87,8 @@ export function lerFim(caminho, bytes = BYTES_DO_FIM) {
  * @param {{ caminhoEstado?: string, caminhoRegisto?: string, linhasDeRegisto?: number, largura?: number }} [opcoes]
  */
 export function lerDadosEstado({ caminhoEstado, caminhoRegisto = 'agendador.log', linhasDeRegisto = 8, largura = 100 } = {}) {
-    const registo = ultimasLinhas(lerFim(caminhoRegisto), linhasDeRegisto, largura);
+    // C5.3: o registo leva texto do site; limpa-se aqui, na leitura, antes de contar colunas (os escapes não gastam largura).
+    const registo = ultimasLinhas(lerFim(caminhoRegisto).split(/\r?\n/).map(limparLinha).join('\n'), linhasDeRegisto, largura);
     try {
         return { erro: null, resumo: resumoDoEstado(carregarEstado(caminhoEstado)), registo };
     } catch (err) {

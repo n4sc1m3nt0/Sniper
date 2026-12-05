@@ -53,7 +53,7 @@ Gravidade: **alta** pode esconder uma gravação real ou pôr a regra 1 em causa
 ### C5, informação: o texto que vem do site não é limpo na camada de dados
 
 - **Evidência:** `lerDadosEstado` (`dados-estado.js:88`) devolve as linhas do registo tal como estão (reproduzido: os escapes chegam ao objeto). Hoje nenhum ecrã as desenha sem passar por `limparLinha` ou `limpo` (a CONSOLA limpa; o resumo ao sair limpa; o ecrã tático usa `lerDadosTatico`), por isso **não há achado**.
-- **Fica anotado** para quem ligar `registo` a um ecrã novo: limpar na leitura (camada de dados) e não só na apresentação. Não mexo sem resposta (decisão D262).
+- **Fica anotado** para quem ligar `registo` a um ecrã novo: limpar na leitura (camada de dados) e não só na apresentação. Não mexo sem resposta (decisão D262). **Feito na R261 (C5.3)** a pedido do dono: `lerDadosEstado` limpa o registo na leitura.
 
 ## Ordem de correção sugerida (D260)
 
