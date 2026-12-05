@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T18:41:58.613Z",
- "seal": "63758367fb80356f5ff8ec7cad5501c803d21db3d7906c44aed87f6602c9b0c0",
+ "created": "2026-12-05T18:57:00.485Z",
+ "seal": "dbe08d7309c624e7ade5ac106e9e5cc36e964944efc1ac75747613b012b09134",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26138,
-   "sha256": "848c17eb4882917817f0dd756a9fced8507272ada351226ceec30514ed96865e"
+   "size": 27440,
+   "sha256": "a40b1fdf4c5c8f6024a7b35b6157a975e77a189fd7420b30fa4062815f5f9359"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 25239,
-   "sha256": "6806926949091c486ae345097f7cd1b17fffbc75d35ea963849d99ac6192589a"
+   "size": 25343,
+   "sha256": "b8a1b376a6980dbeb809d2a9235e8e292d70d9d2f75b6274066f4f746d6f6c45"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 131788,
-   "sha256": "a4f6d99b3c630d6c46bb27234b6cce8495d41cf720facd52a72a19b84316d258"
+   "size": 131921,
+   "sha256": "a83fa91d57b19f9de594b6d9dda1bcb06f0e64e0075291de398c64dc83ff21a6"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-252.md",
-   "size": 255707,
-   "sha256": "b39b6a85fca7acb50fd1d06e9127cafc9fccf8199592a271c817f1c6dce2f35a"
+   "path": "SNIPER_PROJECT_STATUS-253.md",
+   "size": 256417,
+   "sha256": "dab95a1555e86938ea2f09de776645199a6162b35bfc24931356855bfe4b0ab6"
   },
   {
    "path": "chicla.policy.json",
@@ -1414,6 +1414,11 @@
    "sha256": "0f086b26b27f5fe9e990bd6c2edec3eb1add2883d94a90a1c0216d7335e9bae4"
   },
   {
+   "path": "docs/archive/status/status-archive-done-243-243.md",
+   "size": 471,
+   "sha256": "63cb1d5471d3edd55b55f8ade442fdc190fb0c0c7a48ce7a6f7e19d4799b1286"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-25-25.md",
    "size": 416,
    "sha256": "f7da64bc06de6465e96e19a7c5d1f9278f95d36ed78f8dcdf381db427d81898f"
@@ -1730,8 +1735,8 @@
   },
   {
    "path": "src/estado.js",
-   "size": 3430,
-   "sha256": "100d8388e59c45b75312bc1043ff2601720070082d13b1bc6a68dcf121da37a1"
+   "size": 4447,
+   "sha256": "f459ffd859726c0c96ae440557cc9e37a47f0fc66b82e5ed2203b77ccb3cf7cc"
   },
   {
    "path": "src/estadoAgendador.js",
@@ -2122,6 +2127,11 @@
    "path": "test/estado-agendador.test.js",
    "size": 6454,
    "sha256": "eec288785abb5939a51c1361aff4147eadf4262f8e008c633b05f1c3b3c98d3d"
+  },
+  {
+   "path": "test/estado-fsync.test.js",
+   "size": 3276,
+   "sha256": "5141fb81647cf644c7f96afc30caf3581cb65d5dd9cf38a666808291ae775cd1"
   },
   {
    "path": "test/estados.test.js",
@@ -2536,7 +2546,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "a5115b6d897eccd902b1f056177019bb8970f65864098e8616d61e97692ec51f"
+   "sha256": "8bc2c68b2205f6c350a811e589de353225484663732ac432a1254507cb04ce11"
   }
  ]
 }

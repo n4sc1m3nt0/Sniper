@@ -44,9 +44,30 @@ function guardarResultado(estado, resultado, caminho) {
     estado.atualizadoEm = atualizadoEm;
     fs.mkdirSync(path.dirname(ficheiro), { recursive: true });
     const temporario = `${ficheiro}.${process.pid}.tmp`;
-    fs.writeFileSync(temporario, `${JSON.stringify(estado, null, 2)}\n`, { mode: 0o600 });
+    // C5.1b (N3): o conteúdo vai para o disco ANTES do rename e a pasta DEPOIS; sem isto, uma falha de energia podia deixar o estado
+    // sem a fase «gravada» e a UC voltava a «pendente» (regra 4). Se o fsync do ficheiro falha, o erro sobe e o estado antigo fica.
+    const fd = fs.openSync(temporario, 'w', 0o600);
+    try {
+        fs.writeFileSync(fd, `${JSON.stringify(estado, null, 2)}\n`);
+        fs.fsyncSync(fd);
+    } catch (err) {
+        fs.closeSync(fd);
+        try { fs.unlinkSync(temporario); } catch (_) { /* já não está */ }
+        throw err;
+    }
+    fs.closeSync(fd);
     fs.renameSync(temporario, ficheiro);
+    sincronizarPasta(path.dirname(ficheiro));
     return estado;
+}
+
+/** O fsync de uma pasta não existe em todos os sistemas (o Windows recusa abri-la); aí só se perde a garantia da pasta. */
+function sincronizarPasta(pasta) {
+    let fd;
+    try { fd = fs.openSync(pasta, 'r'); } catch (_) { return; }
+    try { fs.fsyncSync(fd); } catch (err) {
+        if (!['EISDIR', 'EPERM', 'EACCES', 'EINVAL', 'ENOTSUP'].includes(/** @type {NodeJS.ErrnoException} */ (err).code ?? '')) throw err;
+    } finally { fs.closeSync(fd); }
 }
 
 function resultadoConcluido(estado, nomeUc) {

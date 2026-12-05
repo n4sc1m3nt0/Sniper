@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	ccfce3b0	26138
+CHANGELOG.md	aa0e28e3	27440
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	74aa0d2d	78953
+FILES.baseline.json	991ccb9f	79123
 README.md	0e3b28fd	30052
-ROADMAP.md	0b50f2ae	131788
-SNIPER_PROJECT_STATUS-252.md	17e545dc	255707
+ROADMAP.md	c6a88cd3	131921
+SNIPER_PROJECT_STATUS-253.md	671989ae	256417
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -281,6 +281,7 @@ docs/archive/status/status-archive-done-230-230.md	dffce7b6	472
 docs/archive/status/status-archive-done-231-231.md	c371ab98	616
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-242-242.md	e22f64db	478
+docs/archive/status/status-archive-done-243-243.md	57636997	471
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -344,7 +345,7 @@ src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
-src/estado.js	aa9a483b	3430
+src/estado.js	9f1df028	4447
 src/estadoAgendador.js	719018ce	3560
 src/estadoHttp.js	527dde00	1936
 src/evidencia.js	42adf1ae	4322
@@ -423,6 +424,7 @@ test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
 test/espera-arranque.test.js	8d945108	10168
 test/estado-agendador.test.js	c104520a	6454
+test/estado-fsync.test.js	27287b36	3276
 test/estados.test.js	ac1dbc46	9122
 test/evidencia.test.js	e30c6be4	4919
 test/fixtures-reais.test.js	86c93844	2701
@@ -505,4 +507,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ed033352	451
+version.mjs	21436835	451
