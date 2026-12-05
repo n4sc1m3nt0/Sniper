@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	dd5e2b63	75442
+CHANGELOG.md	6ba7368f	77495
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	b8823a6f	74688
-README.md	cd60e795	29416
-ROADMAP.md	88f0a34c	127184
-SNIPER_PROJECT_STATUS-241.md	ce17cf1f	244839
+FILES.baseline.json	00e7d293	74962
+README.md	b27797c3	29718
+ROADMAP.md	fc757c29	127657
+SNIPER_PROJECT_STATUS-242.md	a897ba96	246485
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -309,9 +309,9 @@ package.json	24a4c18c	1828
 scripts/check.js	cb5d7851	2407
 src/agendar.js	f0e5dbd1	15552
 src/anonimizar.js	b7a55366	15935
-src/aplicarProposta.js	728ead1c	5359
+src/aplicarProposta.js	6c397a82	5622
 src/assistente-cli.js	16835028	4658
-src/assistente.js	0a102ebd	8335
+src/assistente.js	84791376	8661
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
@@ -358,7 +358,7 @@ src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	8590f0f3	7937
 src/processos.js	2ffb6495	1653
-src/proposta.js	224798dd	7906
+src/proposta.js	c237ea56	8402
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
@@ -436,6 +436,7 @@ test/gitignore-zips.test.js	49bb3948	1042
 test/heartbeat.test.js	a093ea16	4698
 test/host-adaptadores.test.js	4b7d8904	5025
 test/host.test.js	d72bc6ef	5186
+test/i5a3-datas-na-proposta.test.js	a563f7a1	8701
 test/ics-cli.test.js	75dd92f5	5585
 test/latencia.test.js	f96a779c	2140
 test/launchd-plist.test.js	68f3589e	2400
@@ -479,4 +480,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	363453c6	449
+version.mjs	bd9f34ff	449

@@ -126,6 +126,10 @@ function linhasDoAssistente(r) {
         linhas.push('Nada foi escrito.');
         return linhas;
     }
+    for (const uc of proposta.config?.unidadesCurriculares ?? []) { // I5a-3: quando abre cada UC, só se a proposta lhe deu um momento próprio
+        const abre = [uc.diaExecucao, uc.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
+        if (abre) linhas.push(`Abre ${umaLinha(uc.nome)}: ${abre}`);
+    }
     if (proposta.excluidas.length) linhas.push(`${proposta.excluidas.length} UC(s) de fora: ${proposta.excluidas.map(x => `${x.uc} (${x.motivo})`).join(', ')}`);
     linhas.push(`Proposta escrita em ${r.caminho}. O config.json não foi alterado.`);
     return linhas;

@@ -19,8 +19,12 @@ const PASTA_DE_COPIAS = path.join('configs', 'anteriores');
 
 /** @param {any} uc */
 function descricao(uc) {
-    if (uc && uc.perfis && typeof uc.perfis === 'object') return Object.entries(uc.perfis).map(([tipo, turmas]) => `${tipo}: ${[].concat(/** @type {any} */ (turmas)).join(', ')}`).join('; ');
-    return Array.isArray(uc?.opcoes) ? uc.opcoes.join(', ') : '';
+    const turmas = uc && uc.perfis && typeof uc.perfis === 'object'
+        ? Object.entries(uc.perfis).map(([tipo, lista]) => `${tipo}: ${[].concat(/** @type {any} */ (lista)).join(', ')}`).join('; ')
+        : (Array.isArray(uc?.opcoes) ? uc.opcoes.join(', ') : '');
+    // I5a-3: o momento próprio da UC (só o que lá está; o par global não entra aqui).
+    const abre = [uc?.diaExecucao, uc?.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
+    return abre ? `${turmas} · abre ${abre}` : turmas;
 }
 
 /**

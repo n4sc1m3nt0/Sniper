@@ -50,7 +50,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
     const excluidas = [];
     /** @type {{ rotulo: string, nome: string, tipo: string, curso: { nome: string, opcoes: any[] } }[]} */
     const grupos = [];
-    /** @type {Map<string, { nome: string, tipos: string[] }>} */
+    /** @type {Map<string, { nome: string, tipos: string[], inicio: import('./datasLista').DataHora | null }>} */
     const porUC = new Map();
     for (const uc of retrato.ucs) {
         const recusa = (/** @type {string} */ motivo) => { excluidas.push({ uc: uc.nome, motivo }); };
@@ -63,7 +63,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
         const porTipo = new Map();
         for (const t of comHorario) porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), t]);
         if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !/^[A-Z]+$/.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
-        porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()] });
+        porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: uc.inicio ?? null });
         for (const [tipo, turmas] of porTipo) {
             const rotulo = `${uc.codigo}|${tipo}`;
             grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, turma: t })) } });
@@ -97,9 +97,12 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
     });
     if (sobreposicoes.length > 0) return { estado: 'recusada', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, config: null, excluidas };
 
-    const unidadesCurriculares = [...porUC.entries()].map(([codigo, { nome, tipos }]) => {
+    // I5a-3 (D207): dia e hora por UC só quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) herdam o par global.
+    const momentos = new Set([...porUC.values()].filter(u => u.inicio).map(u => `${u.inicio?.dia} ${u.inicio?.hora}`));
+    const unidadesCurriculares = [...porUC.entries()].map(([codigo, { nome, tipos, inicio }]) => {
         const turmasDe = (/** @type {string} */ tipo) => escolhas.filter((_, i) => escolhidas[i].g.rotulo === `${codigo}|${tipo}`).flatMap(e => [e.codigo, ...e.alternativas.map(a => a.codigo)]);
-        return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]) } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])) };
+        const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
+        return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
     return { estado: 'ok', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, config: { unidadesCurriculares }, excluidas };
 }
