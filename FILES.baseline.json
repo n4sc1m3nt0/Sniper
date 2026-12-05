@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T21:09:25.975Z",
- "seal": "25892d0f54966d2c9db9b417de0d1ea00cac1532fe5b06f482032a0f33377eb1",
+ "created": "2026-12-05T21:18:27.522Z",
+ "seal": "23a9bc6698c1c7eb7d88a2cfda74964153e480b7f0b65d50ddcca4d8dc6fd15a",
  "files": [
   {
    "path": ".env.example",
@@ -12,6 +12,11 @@
    "path": ".gitattributes",
    "size": 58,
    "sha256": "c0516c40d9fa88873d47f03c2c56eaa3af176970f1bcf28c654bdbbc72a43cde"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "size": 750,
+   "sha256": "7f8a31d38ba1d9285bda6e32428a862b33e6fe61781041db55c0867665acca21"
   },
   {
    "path": ".gitignore",
@@ -25,8 +30,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 40543,
-   "sha256": "5832b3dd0393b2e049fb428cece605ec88d13a360d5eae83fa08b8b3d94693d2"
+   "size": 42340,
+   "sha256": "b46e024abf630cc1dc2d4d21797daa6cc0ab304050b04b6d57e5f601627b4630"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +40,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26111,
-   "sha256": "b1dab21e06bfe0a214aa8047f3ff19f3587f3c14f9eef831286cefc3b52c0d3d"
+   "size": 26188,
+   "sha256": "afcfaea2545c818415dfd0fc080fb2f705309085c59c23e4ecbb8af8b4124233"
   },
   {
    "path": "README.md",
@@ -45,13 +50,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 133765,
-   "sha256": "5c1681a1df3a3561ccd248a323213ceeb679d9964c1071d037928d40e609a6d8"
+   "size": 133973,
+   "sha256": "76071445e5650975ca590ea002a2a2ec3c9acbd219638c7c6f75312dfdae355c"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-261.md",
-   "size": 260875,
-   "sha256": "752fcc3e5821f9d2bcebbe50db43da4f533f26e55db49e0234a9e6305c4599a1"
+   "path": "SNIPER_PROJECT_STATUS-262.md",
+   "size": 261816,
+   "sha256": "038999ab69eaa72aeb11118ee48b40f61223e7eca5559245339104260d5ae734"
   },
   {
    "path": "chicla.policy.json",
@@ -2099,6 +2104,11 @@
    "sha256": "bc7d546c3e208b3af6f82110da36b76ba240ce10ffbacc8bce33a82ee5228408"
   },
   {
+   "path": "test/ci-workflow.test.js",
+   "size": 2883,
+   "sha256": "a3560234d8ae8b157268a64a8f7f6fb07b1edb50940aff6f94bd42ddc265b12e"
+  },
+  {
    "path": "test/ciclos.test.js",
    "size": 7689,
    "sha256": "0139f1f3df874ec651e9d8cdacb046658177fe7324b7f659f3015dc04239b7e0"
@@ -2621,7 +2631,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "f340366494dcf528164394aecdf31f55049f76f5518ddb8544b71d9d20dcd51a"
+   "sha256": "4a5b635ef1d8b10c5a30375158937738a5847a6ed4382a2a368ce7198d786a8e"
   }
  ]
 }

@@ -1,14 +1,15 @@
 # chicla-manifest v2
 .env.example	7bf619da	1311
 .gitattributes	e79e9206	58
+.github/workflows/ci.yml	3a58100f	750
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	891f75c9	40543
+CHANGELOG.md	d4cf46eb	42340
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	94896ea4	81796
+FILES.baseline.json	863e8444	81797
 README.md	7ff6692d	30415
-ROADMAP.md	57725f24	133765
-SNIPER_PROJECT_STATUS-261.md	47046861	260875
+ROADMAP.md	8f129879	133973
+SNIPER_PROJECT_STATUS-262.md	13771c10	261816
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -418,6 +419,7 @@ test/calendario.test.js	32160a7f	6256
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
 test/checkpoints.test.js	8a77c294	7255
+test/ci-workflow.test.js	6b64e041	2883
 test/ciclos.test.js	74c7d403	7689
 test/cli-isolada.test.js	df842e4e	2725
 test/cli-tools.test.js	d88cd8cc	7952
@@ -522,4 +524,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	e08635dc	449
+version.mjs	8b84aaae	449

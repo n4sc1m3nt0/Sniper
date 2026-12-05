@@ -1,0 +1,52 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// R262 (C6.1, D201): o CI do GitHub Actions é só texto no repositório; estes testes guardam as regras dele sem correr o GitHub.
+// Sem segredos (D5), Ubuntu primeiro, nunca uma gravação real, só o que o `check` e os testes da CLI já garantem.
+const CAMINHO = path.join(__dirname, '..', '.github', 'workflows', 'ci.yml');
+const existe = fs.existsSync(CAMINHO);
+const texto = existe ? fs.readFileSync(CAMINHO, 'utf8') : '';
+const semComentarios = texto.split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
+
+test('o workflow de CI existe', () => {
+    assert.ok(existe, '.github/workflows/ci.yml em falta');
+});
+
+test('corre em push e pull request, em Ubuntu, com Node 22 (o do package.json)', () => {
+    assert.match(semComentarios, /^on:\s*\n\s+push:/m);
+    assert.match(semComentarios, /^\s+pull_request:/m);
+    assert.match(semComentarios, /runs-on:\s*ubuntu-latest/);
+    assert.match(semComentarios, /node-version:\s*['"]?22['"]?/);
+    assert.doesNotMatch(semComentarios, /macos|windows/i, 'macOS e Windows só quando os gates G-7 a G-9 saírem da suspensão (D201)');
+});
+
+test('instala com `npm ci` na raiz e na cli/ e corre `npm run check` e os testes da CLI', () => {
+    assert.match(semComentarios, /run:\s*npm ci\s*$/m);
+    assert.match(semComentarios, /run:\s*npm --prefix cli ci\s*$/m);
+    assert.match(semComentarios, /run:\s*npm run check\s*$/m);
+    assert.match(semComentarios, /run:\s*npm --prefix cli test\s*$/m);
+    assert.ok(semComentarios.indexOf('npm ci') < semComentarios.indexOf('npm run check'), 'instalar antes de testar');
+});
+
+test('sem segredos, sem gravação real, com permissões só de leitura (D5, regra 1)', () => {
+    assert.doesNotMatch(semComentarios, /secrets\./i, 'o CI não usa segredos');
+    assert.doesNotMatch(semComentarios, /DRY_RUN:\s*['"]?(false|0|no|não)/i);
+    assert.match(semComentarios, /DRY_RUN:\s*['"]?true['"]?/);
+    assert.doesNotMatch(semComentarios, /\b(inscrever|agendar|inscrever-agora)\b/, 'o CI nunca corre o bot');
+    assert.match(semComentarios, /permissions:\s*\n\s+contents:\s*read/);
+    assert.doesNotMatch(semComentarios, /pull_request_target/, 'um PR de fora não corre com permissões do repositório');
+});
+
+test('as ações vêm de fontes oficiais, com versão fixa (não `@main` nem `@master`)', () => {
+    const usos = [...semComentarios.matchAll(/uses:\s*(\S+)/g)].map(m => m[1]);
+    assert.ok(usos.length >= 2, 'checkout e setup-node');
+    for (const uso of usos) {
+        assert.match(uso, /^actions\/[a-z-]+@v\d+$/, `ação não oficial ou sem versão fixa: ${uso}`);
+    }
+});
+
+test('o CI não acende o browser: não instala o Chromium do Playwright', () => {
+    assert.doesNotMatch(semComentarios, /playwright install/i);
+});
