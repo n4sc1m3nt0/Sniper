@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T21:49:34.467Z",
- "seal": "7f8267aea98342df0d43c607a9264e6479c34f2dd299b0cec7fab9059612a150",
+ "created": "2026-12-05T21:57:58.718Z",
+ "seal": "ebceaea3b7e56e795a831a86a7665c65699ceb9f0a46102f6dfc3eba41d06930",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 48205,
-   "sha256": "44fe9f19b9300f4a97a33fbd1e3c13300f23790da89bce4bb6916820c9e17e0d"
+   "size": 49871,
+   "sha256": "b74ce4459beb5a88f9df5167546513e9edf6338e15bb715cf2ff61eb78f177e1"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 26318,
-   "sha256": "47c552bc718472305600b54de0e67bf4024a93fe3aaf870099ef68b9edd3068d"
+   "sha256": "5fa7e80e7d6943f2bad0b0d95259b2fe659d88bf3c7c74ffd10cdea99e1d6143"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "1a2883b5ec2e31de300bed99946b1646c89f408a96014fe63ad0bb9c4216bde4"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-264.md",
-   "size": 265777,
-   "sha256": "3f6c327b8ab3c75b3ba27de5dffec62ab2f2fe115ba510a6e0d804d2638fd621"
+   "path": "SNIPER_PROJECT_STATUS-265.md",
+   "size": 266796,
+   "sha256": "b44111d11b83a4eed2fa464728f6c89e866cd019bc69ab113786ae2ae2c931c8"
   },
   {
    "path": "chicla.policy.json",
@@ -2180,8 +2180,8 @@
   },
   {
    "path": "test/deriva.test.js",
-   "size": 1524,
-   "sha256": "c22daedd87c5cbcc1e8a84ffa10dd7686f3c145416ce962503b94a6b39655782"
+   "size": 1636,
+   "sha256": "62def17be78ef22200f26c02315855805d26120165bf63ea3473f7580371d49e"
   },
   {
    "path": "test/diagnostico-host.test.js",
@@ -2505,8 +2505,8 @@
   },
   {
    "path": "test/propriedades-parsers.test.js",
-   "size": 2514,
-   "sha256": "6822dd76deb2a16c1bfb75c128e1f93e69771923318e37b2869474345bd09c44"
+   "size": 2626,
+   "sha256": "b68a17224100ce4c9b92d249398a452ec11182a66c3e6f56e28d944c5892bb97"
   },
   {
    "path": "test/reentrada-5xx.test.js",
@@ -2645,8 +2645,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 464,
-   "sha256": "a44fce546a25d3b4755947be02cf28df9635d01423e1c056813a9d5c43df77f9"
+   "size": 449,
+   "sha256": "46e8326280e2ab8dc66701a8c57d7053a19c0e87e0460ce0d97e245df2d2223e"
   }
  ]
 }

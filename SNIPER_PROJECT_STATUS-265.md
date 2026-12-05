@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.264 (round 264, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.265 (round 265, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=264 · app=version.mjs ·
-app_sha256_12=a41264ef9051 (of everything below the app file's own
+**Fingerprint:** seq=265 · app=version.mjs ·
+app_sha256_12=d67a7715da26 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=6287d7a8244a (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 264) · matches the
+changelog_sha256_12=aeebee3d12b1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 265) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 265):** o dono disse `corrige o ci` e deu os registos da corrida. **Causa:** dois testes (`test/deriva.test.js`, `test/propriedades-parsers.test.js`) lançavam o Chromium sem tratar a falta dele, e o CI não o instala (D201). **Feito:** passam a saltar com `browser indisponível`, como os outros; o `ci.yml` e a D201 ficam como estão. **Visto a falhar antes** (pasta de browsers vazia) e a passar depois. **Corrido:** sem browser, `npm run check` inteiro e `cli` 904/904; com browser, os dois testes 5/5. **Não corrido:** o workflow num runner do GitHub. **Limite:** no CI 62 testes da raiz e 22 do mock saltam em vez de correr; para correrem é preciso instalar o Chromium no CI e mudar a D201 (decisão do dono). **Open decisions (R265): D264 a D269** (como na R264; nenhuma nova). **Próxima tarefa:** como na R264 (U13a, depois de aceites D265 e D266).
 
 **Last updated (round 264):** o dono disse `quero fazer algumas coisas na cli antes do site` e pediu **uma ronda de docs** a registar a direção: o **iA com cor de destaque própria** («um amarelo/laranja que ainda não foi usado», tudo o que refere o iA nessa cor), o **modo iA**, **melhorar a navegação e os controlos** e **suporte de rato**. **Feito (só docs):** `docs/DESIGN-CLI.md` («Cor do iA, controlos e rato»), `docs/DESIGN-iA.md` (secção 9), ROADMAP (**D265 a D269**, plano **U11 a U13**). Proposta de cor: laranja `#FF8A3D` (contraste 7,4:1 com o fundo e com a linha selecionada; a 30 do aviso e a 35 do vermelho, medido por script nesta ronda, ainda não num teste); o amarelo já é o aviso. Lido no código: o rato só serve para a roda e a app ignora cliques. **Corrigido:** a gate da tag da C6.2 chamava-se G-15 (já era a leitura real no Mac); é a **G-23**, com linha na tabela. **Corrido:** `chicla bump-round --verify` e `check-manifest`, raiz 740/740 e `tsc` limpo (no início da sessão, antes dos docs). **Não corrido:** a `cli`, o mock, o macOS, o Windows, o site real; nada de código mudou. **Open decisions (R264): D264 (da R263) e D265 a D269.** **Próxima tarefa:** a que o dono escolher entre as decisões; a sugestão é a **U13a** (o tema e a peça do iA), depois de aceitares a D265 e a D266.
 
@@ -314,6 +316,7 @@ instructions item 11 above before doing anything else.
 
 - Done: round 258: C5.2b (C2): a CLI trabalha sempre na raiz do projeto (`cli/src/raiz-do-projeto.js`, chamado pelo `principal.js`); `--estado` e `--registo` resolvem-se pela pasta de onde se correu; os testes da CLI correm numa pasta vazia (`--import test/ajudas/cwd-isolado.js`); 5 testes novos; C5.2c por fazer.
 - Done: round 257: C5.2a (D260 a D262 aceites com `avança`): o modo que a CLI mostra conta o `DRY_RUN` do `.env` e vale o pior caso (C1); o `--modo` só vale com `--demo` (D261); `cli/src/dry-run-do-env.js`; 5 testes novos e 3 ajustados na CLI; C5.2b por fazer.
+- Done: round 265: o CI: dois testes com Chromium saltam quando o browser não existe (o CI não o instala, D201); nenhuma regra mudou.
 - Done: round 264: só docs: a direção do dono (a cor do iA, o modo iA, a navegação e os controlos, o rato; D265 a D269; plano U11 a U13) em `docs/DESIGN-CLI.md`, `docs/DESIGN-iA.md` e no ROADMAP; a gate da tag da C6.2 passou de G-15 a G-23; nenhum código nem teste mudou.
 - Done: round 263: C6.2 (D199 caminho 2, D202): a release por tag (`scripts/preparar-release.js`, `.github/workflows/release.yml`); 12 testes novos na raiz; G-23 (o dono) por fazer (nomeada G-15 na R263 por engano, corrigida na R264).
 - Done: round 262: C6.1: o CI no GitHub Actions (`.github/workflows/ci.yml`); 6 testes novos na raiz; G-13 (o dono) por fazer.

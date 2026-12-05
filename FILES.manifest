@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	74ff6e38	48205
+CHANGELOG.md	c06bd1e7	49871
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	24bb5586	82534
+FILES.baseline.json	4772e216	82534
 README.md	7ff6692d	30415
 ROADMAP.md	c6b6a772	139665
-SNIPER_PROJECT_STATUS-264.md	bf543e46	265777
+SNIPER_PROJECT_STATUS-265.md	5a96c8d0	266796
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -434,7 +434,7 @@ test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/datas-lista.test.js	9a51e51b	5108
 test/datas-por-uc.test.js	8e36bec0	3617
-test/deriva.test.js	e8a40b75	1524
+test/deriva.test.js	2f648de5	1636
 test/diagnostico-host.test.js	3c9d9407	7968
 test/email.test.js	244cd228	8310
 test/ensaio-caos.test.js	558eead5	1874
@@ -499,7 +499,7 @@ test/preflight-email.test.js	66a75780	5285
 test/preparar-release.test.js	80e2216e	8876
 test/primeira-leitura.test.js	34b75fa4	4725
 test/proposta.test.js	bace1486	10832
-test/propriedades-parsers.test.js	43e218d1	2514
+test/propriedades-parsers.test.js	abb2bc4d	2626
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	d011ad6e	5760
 test/resilience.test.js	ce029e78	1879
@@ -527,4 +527,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	1d97ac3e	464
+version.mjs	5179dc20	449

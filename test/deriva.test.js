@@ -11,8 +11,9 @@ test('associa cada fixture conhecida a uma classificação estrutural', () => {
     assert.equal(referenciaFixture('UC sem captura'), null);
 });
 
-test('compara a estrutura das tabelas ignorando apenas espaçamento textual', async () => {
-    const browser = await chromium.launch({ headless: true });
+test('compara a estrutura das tabelas ignorando apenas espaçamento textual', async t => {
+    let browser;
+    try { browser = await chromium.launch({ headless: true }); } catch (_) { t.skip('browser indisponível'); return; } // o CI não instala o Chromium (D201)
     try {
         const page = await browser.newPage();
         await page.route('**/*', rota => rota.abort());
