@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	5b498b8d	55761
+CHANGELOG.md	1265e171	24029
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	d22731b0	82643
+FILES.baseline.json	f6700142	82643
 README.md	48fae802	30307
 ROADMAP.md	8d460f23	140287
-SNIPER_PROJECT_STATUS-267.md	c9f87c9e	269137
+SNIPER_PROJECT_STATUS-268.md	61c36129	268795
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -174,6 +174,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md	acb50649	62204
 docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md	14c90cdc	2493
 docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md	1b709ce6	2560
 docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md	cac48e7b	2418
+docs/archive/changelog/CHANGELOG-archive-rounds-240-258.md	75326e76	34097
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -299,6 +300,7 @@ docs/archive/status/status-archive-done-245-245.md	7a27fd85	449
 docs/archive/status/status-archive-done-246-246.md	11f58f51	442
 docs/archive/status/status-archive-done-247-247.md	19716531	454
 docs/archive/status/status-archive-done-248-248.md	c4df8838	469
+docs/archive/status/status-archive-done-249-259.md	0ca4cc78	1647
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -529,4 +531,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	265a2ab7	449
+version.mjs	c98bb27d	451
