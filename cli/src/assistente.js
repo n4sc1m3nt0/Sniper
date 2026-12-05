@@ -11,6 +11,12 @@ const LINHA_DE_UC = /^UC (\d{8}) (.+)$/;
 const ERRO = /^Erro: (.+)$/;
 const AGENDADOR_ATIVO = /^O agendador está em execução/;
 const MAXIMO_DE_UCS = 100;
+const MAXIMO_DE_LINHAS_DA_PROPOSTA = 100;
+const MAXIMO_DA_LINHA = 200;
+const PROPOSTA_ESCRITA = /^Proposta escrita em .+\. O config\.json não foi alterado\.$/;
+const LINHA_DE_DIFF = /^DIFF ([+~-]) (.+)$/;
+const CONFIG_ESCRITO = /^Config escrito\. Cópia anterior: (.+)\.$/;
+const NAO_ESCREVI = /^Não escrevi: (.+)$/;
 const MAXIMO_DO_NOME = 80;
 
 /** @param {string[]} linhas @returns {{ codigo: string, nome: string }[]} */
@@ -44,9 +50,53 @@ export function resumoDoAssistente(linhas) {
 }
 
 /**
- * @param {Parameters<typeof lancarEnsaio>[0]} pedido o mesmo pedido do `lancarEnsaio`; o script por omissão é o do assistente, sempre com `--listar`
+ * I4b-2b: o que o assistente disse depois da linha «PROPOSTA»: o texto da proposta (sem o progresso da leitura, sem as linhas «DIFF»), se a proposta foi escrita
+ * (a linha do núcleo que diz que o config.json não foi alterado) e o diff. Sem a linha «PROPOSTA» não há nada: não inventa. O texto vem do site: corta-se.
+ * @param {string[]} linhas
+ * @returns {{ escrita: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null }}
+ */
+export function resumoDaProposta(linhas) {
+    const texto = linhas.map(semHora);
+    const inicio = texto.lastIndexOf('PROPOSTA');
+    const resumo = { escrita: false, linhas: [], diff: null };
+    if (inicio < 0) return resumo;
+    for (const linha of texto.slice(inicio + 1)) {
+        if (linha === 'DIFF igual') { resumo.diff = { estado: 'igual', itens: [] }; continue; }
+        if (linha === 'DIFF indisponivel') { resumo.diff = { estado: 'indisponivel', itens: [] }; continue; }
+        const d = LINHA_DE_DIFF.exec(linha);
+        if (d) {
+            resumo.diff ??= { estado: 'mudancas', itens: [] };
+            if (resumo.diff.itens.length < MAXIMO_DE_LINHAS_DA_PROPOSTA) resumo.diff.itens.push({ sinal: /** @type {'+' | '-' | '~'} */ (d[1]), texto: d[2].slice(0, MAXIMO_DA_LINHA) });
+            continue;
+        }
+        if (PROPOSTA_ESCRITA.test(linha)) resumo.escrita = true;
+        if (linha.trim() && resumo.linhas.length < MAXIMO_DE_LINHAS_DA_PROPOSTA) resumo.linhas.push(linha.slice(0, MAXIMO_DA_LINHA));
+    }
+    return resumo;
+}
+
+/**
+ * I4b-2b: o que o `--aplicar` disse: escrito (e a cópia da versão anterior) ou o motivo de não escrever. Sem linhas não inventa nada.
+ * @param {string[]} linhas
+ * @returns {{ escrito: boolean, copia: string | null, motivo: string | null }}
+ */
+export function resumoDoAplicar(linhas) {
+    const resumo = { escrito: false, copia: null, motivo: null };
+    for (const linha of linhas.map(semHora)) {
+        const ok = CONFIG_ESCRITO.exec(linha);
+        if (ok) { resumo.escrito = true; resumo.copia = ok[1] === 'nenhuma' ? null : ok[1].slice(0, MAXIMO_DA_LINHA); continue; }
+        const nao = NAO_ESCREVI.exec(linha);
+        if (nao) { resumo.motivo = nao[1].slice(0, 100); continue; }
+        const erro = ERRO.exec(linha);
+        if (erro) resumo.motivo = AGENDADOR_ATIVO.test(erro[1]) ? 'agendador-ativo' : erro[1].slice(0, 100);
+    }
+    return resumo;
+}
+
+/**
+ * @param {Parameters<typeof lancarEnsaio>[0]} pedido o mesmo pedido do `lancarEnsaio`; o script por omissão é o do assistente; `argumentos` por omissão é `--listar` (a lista de UCs), e o ecrã dá `--ucs …` (a proposta) ou `--aplicar` (o «sim»)
  * @returns {{ cancelar: () => void, pid: number | undefined }}
  */
 export function lancarAssistente(pedido) {
-    return lancarEnsaio({ ...pedido, script: pedido.script ?? SCRIPT_DO_ASSISTENTE, argumentos: ['--listar'] });
+    return lancarEnsaio({ ...pedido, script: pedido.script ?? SCRIPT_DO_ASSISTENTE, argumentos: pedido.argumentos ?? ['--listar'] });
 }

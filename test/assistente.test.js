@@ -125,3 +125,74 @@ test('I4b-2a: as linhas da lista são «UC código nome» (uma por linha) e acab
     const linhas = linhasDaListaDeUcs([{ codigo: '01000068', nome: 'Análise\nMatemática I' }, { codigo: '01000079', nome: 'Estatística' }]);
     assert.deepEqual(linhas, ['UC 01000068 Análise Matemática I', 'UC 01000079 Estatística', 'UCs: 2']);
 });
+
+// ---- I4b-2b: o diff em linhas e o «sim» que escreve o config.json (sempre em pastas temporárias) ----
+const { linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('../src/assistente');
+const AGORA = new Date('2026-12-05T10:44:00Z');
+const ATUAL = { diaExecucao: '2027-02-15', notificacao: { ativa: false }, unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['TP1'] }, { nome: 'Velha', opcoes: ['TP9'] }] };
+const NOVAS = [{ nome: 'Alfa', opcoes: ['TP2', 'TP1'] }, { nome: 'Beta', perfis: { TP: ['TP1'], PL: ['PL3'] } }];
+/** @param {{ atual?: any, proposta?: any }} [opcoes] */
+function montar({ atual = ATUAL, proposta = { unidadesCurriculares: NOVAS } } = {}) {
+    const dir = pasta();
+    const caminho = path.join(dir, 'config.json');
+    if (atual !== null) fs.writeFileSync(caminho, `${JSON.stringify(atual, null, 2)}\n`);
+    if (proposta !== null) fs.writeFileSync(path.join(dir, 'config.proposto.json'), typeof proposta === 'string' ? proposta : `${JSON.stringify(proposta, null, 2)}\n`);
+    return { dir, caminho, copias: path.join(dir, 'configs', 'anteriores') };
+}
+
+test('I4b-2b: linhasDoDiff: «DIFF +», «DIFF -», «DIFF ~», «DIFF igual» e «DIFF indisponivel», uma linha cada', () => {
+    const { diffDeConfig } = require('../src/aplicarProposta');
+    assert.deepEqual(linhasDoDiff(diffDeConfig(ATUAL, { unidadesCurriculares: NOVAS })), ['DIFF + Beta: TP: TP1; PL: PL3', 'DIFF - Velha: TP9', 'DIFF ~ Alfa: TP1 -> TP2, TP1']);
+    assert.deepEqual(linhasDoDiff(diffDeConfig(ATUAL, ATUAL)), ['DIFF igual']);
+    assert.deepEqual(linhasDoDiff(null), ['DIFF indisponivel']);
+    assert.deepEqual(linhasDoDiff(diffDeConfig(undefined, { unidadesCurriculares: [{ nome: 'A\nB', opcoes: ['x'] }] })), ['DIFF + A B: x']);
+});
+
+test('I4b-2b: diffDaProposta lê o config.json atual (só leitura); ilegível não dá diff', () => {
+    const { caminho } = montar();
+    const antes = fs.readFileSync(caminho, 'utf8');
+    const d = diffDaProposta({ config: { unidadesCurriculares: NOVAS } }, caminho);
+    assert.deepEqual([d?.adicionadas.length, d?.removidas.length, d?.alteradas.length], [1, 1, 1]);
+    assert.equal(fs.readFileSync(caminho, 'utf8'), antes);
+    const mau = montar();
+    fs.writeFileSync(mau.caminho, '{ não é json');
+    assert.equal(diffDaProposta({ config: { unidadesCurriculares: NOVAS } }, mau.caminho), null);
+    assert.equal(diffDaProposta({ config: null }, caminho), null);
+});
+
+test('I4b-2b: aplicarPropostaEscrita escreve o config.json com a cópia da versão anterior e diz onde ficou', () => {
+    const m = montar();
+    const antes = fs.readFileSync(m.caminho, 'utf8');
+    const r = aplicarPropostaEscrita({ pasta: m.dir, caminho: m.caminho, pastaDeCopias: m.copias, agora: AGORA });
+    assert.equal(r.escrito, true);
+    assert.equal(r.linhas.length, 1);
+    assert.match(r.linhas[0], /^Config escrito\. Cópia anterior: .+config-2026-12-05T10-44-00\.json\.$/);
+    const escrito = JSON.parse(fs.readFileSync(m.caminho, 'utf8'));
+    assert.deepEqual(escrito.unidadesCurriculares.map(u => u.nome), ['Alfa', 'Beta']); // o validarConfig pode acrescentar `opcoes` derivadas dos perfis
+    assert.deepEqual(escrito.unidadesCurriculares[1].perfis, NOVAS[1].perfis);
+    assert.equal(escrito.diaExecucao, ATUAL.diaExecucao, 'o resto do config.json fica como está');
+    assert.equal(fs.readFileSync(path.join(m.copias, 'config-2026-12-05T10-44-00.json'), 'utf8'), antes);
+});
+
+test('I4b-2b: aplicarPropostaEscrita falha fechado (nada escrito) sem proposta, com proposta ilegível, vazia ou igual', () => {
+    /** @type {[{ atual?: any, proposta?: any }, string][]} */
+    const casos = [
+        [{ proposta: null }, 'sem-proposta'],
+        [{ proposta: '{ não é json' }, 'proposta-ilegivel'],
+        [{ proposta: { outra: 1 } }, 'proposta-recusada'],
+        [{ proposta: { unidadesCurriculares: ATUAL.unidadesCurriculares } }, 'sem-alteracoes']
+    ];
+    for (const [opcoes, motivo] of casos) {
+        const m = montar(opcoes);
+        const antes = fs.readFileSync(m.caminho, 'utf8');
+        const r = aplicarPropostaEscrita({ pasta: m.dir, caminho: m.caminho, pastaDeCopias: m.copias, agora: AGORA });
+        assert.deepEqual([r.escrito, r.linhas], [false, [`Não escrevi: ${motivo}`]], motivo);
+        assert.equal(fs.readFileSync(m.caminho, 'utf8'), antes, `${motivo}: o config.json ficou igual`);
+        assert.equal(fs.existsSync(m.copias), false, `${motivo}: sem cópia`);
+    }
+    const mau = montar();
+    fs.writeFileSync(mau.caminho, '{ mau');
+    const r = aplicarPropostaEscrita({ pasta: mau.dir, caminho: mau.caminho, pastaDeCopias: mau.copias, agora: AGORA });
+    assert.deepEqual([r.escrito, r.linhas], [false, ['Não escrevi: config-ilegivel']]);
+    assert.equal(fs.readFileSync(mau.caminho, 'utf8'), '{ mau');
+});

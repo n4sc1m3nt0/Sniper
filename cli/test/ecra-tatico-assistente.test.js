@@ -94,20 +94,20 @@ test('o cursor não sai da lista (nem por cima nem por baixo)', async () => {
     assert.match(t.quadro(), /2 de 3 marcadas/);
 });
 
-test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega os códigos, por ordem da lista', async () => {
+test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega os códigos, por ordem da lista, e lança a proposta com eles', async () => {
     const t = montarFluxo();
     await t.ate();
     await t.premir(ENTER);
     assert.deepEqual(t.escolhas, []);
+    assert.equal(t.f.lancamentos, 1);
     assert.match(t.quadro(), /Marca pelo menos uma UC/);
     await t.premir(BAIXO); await t.premir(BAIXO); await t.premir(' ');
     await t.premir(CIMA); await t.premir(CIMA); await t.premir(' ');
     await t.premir(ENTER);
     assert.deepEqual(t.escolhas, [['01000068', '01000080']]);
-    const q = t.quadro();
-    assert.match(q, /Escolheste 2 UC/);
-    assert.match(q, /npm run assistente -- --ucs 01000068,01000080/);
-    assert.match(q, /config\.json não foi alterado/);
+    assert.equal(t.f.lancamentos, 2);
+    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080']);
+    assert.match(t.quadro(), /A PROPOR/);
 });
 
 test('uma lista grande rola com o cursor e mostra quantas ficam abaixo', async () => {
@@ -119,6 +119,107 @@ test('uma lista grande rola com o cursor e mostra quantas ficam abaixo', async (
     const q = t.quadro();
     assert.match(q, /UC número 39/);
     assert.match(q, /acima/);
+});
+
+const PROPOSTA = [
+    'A fazer login (via .env)...', 'PROPOSTA',
+    'Física T: T1  (seg 10h; vagas 5)  menos aulas seguidas',
+    'Proposta escrita em /pasta/config.proposto.json. O config.json não foi alterado.',
+    'DIFF + Beta: TP: TP1', 'DIFF - Velha: TP9', 'DIFF ~ Alfa: TP1 -> TP2, TP1'
+];
+async function ateProposta(t, linhas = PROPOSTA, fim = { codigo: 0, sinal: null }) {
+    await t.ate();
+    await t.premir(' '); await t.premir(ENTER);
+    for (const l of linhas) t.f.pedido.aoLinha(l);
+    t.f.pedido.aoFim(fim);
+    await esperar();
+}
+
+test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e pede «sim» para escrever o config.json', async () => {
+    const t = montarFluxo();
+    await ateProposta(t);
+    const q = t.quadro();
+    assert.match(q, /PROPOSTA/);
+    assert.match(q, /Física T: T1/);
+    assert.match(q, /\+ Beta: TP: TP1/);
+    assert.match(q, /- Velha: TP9/);
+    assert.match(q, /~ Alfa: TP1 -> TP2, TP1/);
+    assert.doesNotMatch(q, /A fazer login/);
+    assert.match(q, /Escreve sim e carrega em Enter para escrever o config\.json/);
+    assert.match(q, /configs\/anteriores/);
+});
+
+test('sem «sim» o Enter não escreve nada; com «sim» lança o --aplicar uma só vez e mostra o resultado com a cópia', async () => {
+    const t = montarFluxo();
+    await ateProposta(t);
+    await t.premir(ENTER);
+    await t.escrever('nao'); await t.premir(ENTER);
+    assert.equal(t.f.lancamentos, 2, 'ainda só a lista e a proposta');
+    for (let i = 0; i < 3; i++) await t.premir('\x7F');
+    await t.escrever('sim'); await t.premir(ENTER); await t.premir(ENTER);
+    assert.equal(t.f.lancamentos, 3);
+    assert.deepEqual(t.f.pedido.argumentos, ['--aplicar']);
+    assert.match(t.quadro(), /A ESCREVER/);
+    t.f.pedido.aoLinha('Config escrito. Cópia anterior: configs/anteriores/config-2026-12-05T10-44-00.json.');
+    t.f.pedido.aoFim({ codigo: 0, sinal: null });
+    await esperar();
+    const q = t.quadro();
+    assert.match(q, /CONFIG ESCRITO/);
+    assert.match(q, /configs\/anteriores\/config-2026-12-05T10-44-00\.json/);
+});
+
+test('o --aplicar que não escreveu diz o motivo e que o config.json ficou como estava', async () => {
+    const t = montarFluxo();
+    await ateProposta(t);
+    await t.escrever('sim'); await t.premir(ENTER);
+    t.f.pedido.aoLinha('Não escrevi: config-invalida');
+    t.f.pedido.aoFim({ codigo: 1, sinal: null });
+    await esperar();
+    const q = t.quadro();
+    assert.match(q, /NÃO ESCREVI/);
+    assert.match(q, /config-invalida/);
+    assert.match(q, /config\.json ficou como estava/);
+});
+
+test('diff igual ou indisponível: não pede «sim» e diz porquê; proposta recusada: mostra as linhas e não pede «sim»', async () => {
+    const igual = montarFluxo();
+    await ateProposta(igual, [...PROPOSTA.slice(0, 4), 'DIFF igual']);
+    assert.match(igual.quadro(), /já tem isto|nada a escrever/);
+    assert.doesNotMatch(igual.quadro(), /Escreve sim/);
+    const indis = montarFluxo();
+    await ateProposta(indis, [...PROPOSTA.slice(0, 4), 'DIFF indisponivel']);
+    assert.match(indis.quadro(), /Não consegui comparar/);
+    assert.doesNotMatch(indis.quadro(), /Escreve sim/);
+    const recusada = montarFluxo();
+    await ateProposta(recusada, ['PROPOSTA', 'Proposta recusada: as turmas escolhidas sobrepõem-se.', 'Nada foi escrito.'], { codigo: 1, sinal: null });
+    assert.match(recusada.quadro(), /Proposta recusada/);
+    assert.match(recusada.quadro(), /Nada foi escrito/);
+    assert.doesNotMatch(recusada.quadro(), /Escreve sim/);
+});
+
+test('a proposta que falhou sem texto (agendador ativo, erro) mostra a recusa ou o erro, e o botão de escrever não existe', async () => {
+    const t = montarFluxo();
+    await ateProposta(t, ['Erro: O agendador está em execução (pid 5). Pára-o primeiro.'], { codigo: 1, sinal: null });
+    assert.match(t.quadro(), /ASSISTENTE RECUSADO/);
+    assert.doesNotMatch(t.quadro(), /Escreve sim/);
+});
+
+test('Esc a propor pára o processo; a escrever o Esc espera (não interrompe a escrita); depois de escrever o Esc volta', async () => {
+    const a = montarFluxo();
+    await a.ate();
+    await a.premir(' '); await a.premir(ENTER);
+    await a.premir(ESC);
+    assert.equal(a.f.cancelamentos, 1);
+    assert.equal(a.terminou(), 1);
+    const b = montarFluxo();
+    await ateProposta(b);
+    await b.escrever('sim'); await b.premir(ENTER);
+    await b.premir(ESC);
+    assert.equal(b.f.cancelamentos, 0);
+    assert.equal(b.terminou(), 0);
+    b.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
+    await b.premir(ESC);
+    assert.equal(b.terminou(), 1);
 });
 
 test('agendador ativo, erro e sem UCs: mensagens claras e nada de lista', async () => {

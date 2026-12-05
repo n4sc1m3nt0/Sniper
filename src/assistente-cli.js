@@ -1,6 +1,7 @@
 /**
  * `npm run assistente [-- --ucs código,código]`: lê a tua conta no InforEstudante (só leitura), propõe uma turma por tipo de aula de cada UC
  * (sem sobreposições, com as tuas preferências do config.json, se as tiveres) e escreve a proposta em `config.proposto.json`.
+ * Com `--aplicar` (depois do «sim» no ecrã) escreve o config.json a partir da proposta, com cópia da versão anterior; sem browser. Depois da proposta escreve o diff («DIFF …»).
  * Com `--listar` só escreve a lista de UCs («UC código nome»), sem abrir nenhuma (é o que o ecrã da CLI usa para deixar escolher as UCs).
  * Nunca clica em «Gravar» e nunca toca no `config.json`: quem o muda, com o teu «sim», é o `aplicarProposta` (D205). Recusa se o agendador
  * estiver ativo (regra 5). Camada fina sobre `src/assistente.js`; a lógica e os testes estão lá.
@@ -11,7 +12,7 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
 const { lerConfig } = require('./config');
-const { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs } = require('./assistente');
+const { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./assistente');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
 function ucsDosArgumentos(/** @type {string[]} */ argv) {
@@ -30,6 +31,12 @@ function preferenciasDoConfig() {
 
 async function main(argv = process.argv.slice(2)) {
     recusarSeAgendadorAtivo('assistente');
+    if (argv.includes('--aplicar')) { // I4b-2b: o «sim» já foi dado no ecrã; escreve o config.json a partir da config.proposto.json (com cópia). Sem browser, sem rede.
+        const aplicado = aplicarPropostaEscrita();
+        for (const linha of aplicado.linhas) console.log(linha);
+        if (!aplicado.escrito) process.exitCode = 1;
+        return;
+    }
     const ucs = ucsDosArgumentos(argv);
     const utilizador = process.env.INFORESTUDANTE_USER;
     const palavraPasse = process.env.INFORESTUDANTE_PASS;
@@ -50,8 +57,9 @@ async function main(argv = process.argv.slice(2)) {
         }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
         const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias: preferenciasDoConfig() });
-        console.log('');
+        console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAssistente(resultado)) console.log(linha);
+        if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
         if (resultado.estado !== 'ok') process.exitCode = 1;
     } finally {
         await browser.close();

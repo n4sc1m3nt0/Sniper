@@ -1,14 +1,15 @@
 // Ecrã do assistente («ASSISTENTE · SITE REAL»), I4b-2a (C3.10). A vista (`EcraAssistenteTatico`) só desenha: recebe a fase (aviso, a ler, escolher, escolhidas, fim),
 // o texto do «sim», a lista de UCs, as marcadas e o cursor, e não lança nem lê nada (regra 2). O fluxo (`FluxoAssistenteTatico`) trata do «sim» escrito, do processo
 // filho (`--listar`, lançado uma só vez, só depois do «sim»), da escolha das UCs e do Esc, como o ensaio e o configurar. O `--listar` entra no site real mas só lê a lista
-// e não escreve nada. Esta ronda acaba na escolha das UCs; a proposta, as diferenças e o «sim» que escreve o config.json são a I4b-2b. O texto vem do site: já limpo.
+// e não escreve nada. Com as UCs escolhidas (I4b-2b) o fluxo lança o mesmo script com `--ucs` (a proposta e o diff, que escreve só a config.proposto.json), mostra o diff e,
+// só com o «sim» escrito, lança `--aplicar` (escreve o config.json com cópia da versão anterior). A CLI nunca lê nem escreve o config.json: quem o faz é o script (regra 2). O texto vem do site: já limpo.
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { TATICO as T } from './tema-tatico.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizTatica } from './pecas-taticas.js';
 import { semHora } from './ensaio.js';
-import { resumoDoAssistente } from './assistente.js';
+import { resumoDoAssistente, resumoDaProposta, resumoDoAplicar } from './assistente.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { Tecla, linha, titulo } from './ecra-tatico-ensaio.js';
 import { janelaEmTorno } from './ecra-tatico-turmas.js';
@@ -29,12 +30,12 @@ function Aviso({ texto, cursor, interior }) {
     ];
 }
 
-function ALer({ registo, fotograma, semMovimento, interior }) {
+function ALer({ registo, fotograma, semMovimento, interior, nome = 'ASSISTENTE · A LER A LISTA', inicio = 'A arrancar o assistente…' }) {
     const n = semMovimento ? 0 : fotograma;
     const ultima = [...registo].reverse().map(semHora).find(l => l.trim());
-    const frase = ultima ? ultima.slice(0, 80) : 'A arrancar o assistente…';
+    const frase = ultima ? ultima.slice(0, 80) : inicio;
     return [
-        titulo('ASSISTENTE · A LER A LISTA', interior),
+        titulo(nome, interior),
         h(Box, { key: 'spinner', paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
             h(Text, { color: T.vermelho }, `${fotogramaDosPontos(n)} `),
             ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? T.texto : T.dados, bold: s.brilho }, s.texto))))
@@ -57,13 +58,43 @@ function Escolher({ ucs, marcadas, cursor, nota, interior, espaco }) {
     ];
 }
 
-function Escolhidas({ codigos, interior }) {
+const SINAL_DO_DIFF = { '+': ['+', T.sucesso], '-': ['-', T.aviso], '~': ['~', T.dados] };
+/** A proposta do iA: as turmas (o texto do núcleo), o diff e, só se há mudanças, o campo do «sim». */
+function Proposta({ proposta, texto, cursor, interior, espaco }) {
+    const diff = proposta.diff;
+    const itens = diff?.estado === 'mudancas' ? diff.itens : [];
+    const lugarDoDiff = Math.min(itens.length, Math.max(3, Math.floor(espaco / 2)));
+    const lugarDasTurmas = Math.max(1, espaco - lugarDoDiff - 7);
+    const turmas = proposta.linhas.slice(0, lugarDasTurmas);
+    const maisTurmas = proposta.linhas.length - turmas.length;
     return [
-        titulo('UCs ESCOLHIDAS', interior),
-        linha('n', T.texto, `Escolheste ${codigos.length} UC(s): ${codigos.join(', ')}`),
-        linha('cmd', T.dados, `Por agora a proposta faz-se fora do ecrã: npm run assistente -- --ucs ${codigos.join(',')}`),
-        linha('depois', T.secundario, 'A proposta, as diferenças e o «sim» que escreve o config.json ainda não estão neste ecrã.'),
-        linha('nada', T.dados, 'O config.json não foi alterado e nada foi inscrito.')
+        titulo('PROPOSTA', interior),
+        ...turmas.map((l, i) => linha(`t${i}`, T.texto, l)),
+        ...(maisTurmas > 0 ? [linha('mt', T.secundario, `  … +${maisTurmas} linhas`)] : []),
+        ...(diff?.estado === 'mudancas' ? [
+            h(Box, { key: 'tdiff', paddingX: 1 }, h(Text, { color: T.secundario }, 'O que muda no config.json:')),
+            ...itens.slice(0, lugarDoDiff).map((d, i) => h(Box, { key: `d${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto }, h(Text, { color: SINAL_DO_DIFF[d.sinal][1] }, `${SINAL_DO_DIFF[d.sinal][0]} `), d.texto))),
+            ...(itens.length > lugarDoDiff ? [linha('md', T.secundario, `  … +${itens.length - lugarDoDiff} mudanças`)] : []),
+            vazia('sp-sim'),
+            linha('copia', T.secundario, 'A versão anterior do config.json fica guardada em configs/anteriores/.'),
+            h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever o config.json: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
+        ] : diff?.estado === 'igual' ? [linha('igual', T.dados, 'O config.json já tem isto: nada a escrever.')]
+            : diff?.estado === 'indisponivel' ? [linha('indisp', T.aviso, 'Não consegui comparar com o config.json: não escrevo nada. A proposta ficou em config.proposto.json.')]
+                : [linha('nada', T.dados, 'Nada foi escrito: o config.json não foi alterado e nada foi inscrito.')])
+    ];
+}
+
+function Feito({ aplicado, interior }) {
+    if (aplicado.escrito) return [
+        titulo('CONFIG ESCRITO', interior),
+        linha('ok', T.sucesso, 'O config.json foi escrito com a proposta.'),
+        linha('copia', T.texto, aplicado.copia ? `A versão anterior ficou em ${aplicado.copia}` : 'Não havia config.json anterior: não há cópia.'),
+        linha('nada', T.dados, 'Nada foi inscrito.')
+    ];
+    return [
+        titulo('NÃO ESCREVI', interior),
+        linha('motivo', T.vermelho, `O config.json não foi escrito (${aplicado.motivo ?? 'sem motivo'}).`),
+        linha('nada', T.dados, 'O config.json ficou como estava e nada foi inscrito.')
     ];
 }
 
@@ -89,24 +120,29 @@ function Fim({ fim, registo, interior, espaco }) {
 }
 
 /**
- * @param {{ modo: string, hora: string, colunas: number, linhas: number, fase: 'aviso' | 'a-ler' | 'escolher' | 'escolhidas' | 'fim', bloqueio?: string | null, texto?: string, cursor?: number,
+ * @param {{ modo: string, hora: string, colunas: number, linhas: number, fase: 'aviso' | 'a-ler' | 'escolher' | 'a-propor' | 'proposta' | 'a-aplicar' | 'feito' | 'fim', bloqueio?: string | null, texto?: string, cursor?: number,
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
- *   nota?: string | null, escolhidas?: string[], fotograma?: number, semMovimento?: boolean }} props
+ *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAssistenteTatico({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, escolhidas = [], fotograma = 0, semMovimento = false }) {
+export function EcraAssistenteTatico({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
-            : fase === 'a-ler' ? [['Esc', 'cancela e volta']]
-                : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'continua'], ['Esc', 'volta']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
+            : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
+                : fase === 'a-aplicar' ? []
+                    : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
+                        : fase === 'proposta' && proposta?.diff?.estado === 'mudancas' ? [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
     const corpo = bloqueio ? [titulo('ASSISTENTE', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
-                    : fase === 'escolhidas' ? Escolhidas({ codigos: escolhidas, interior })
-                        : Fim({ fim, registo, interior, espaco });
+                    : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
+                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
+                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A ESCREVER', inicio: 'A escrever o config.json…' })
+                                : fase === 'feito' && aplicado ? Feito({ aplicado, interior })
+                                    : Fim({ fim, registo, interior, espaco });
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         vazia('sp'),
@@ -118,49 +154,65 @@ export function EcraAssistenteTatico({ modo, hora, colunas, linhas, fase, bloque
 /**
  * O ecrã com fluxo: o «sim» escrito, o processo (lançado uma só vez, só depois do «sim»), o spinner, a escolha das UCs e o Esc. O estado vive numa referência; o Esc volta e,
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não consegui arrancar».
- * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
+ * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
 export function FluxoAssistenteTatico({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoEscolher, semMovimento = false }) {
-    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, escolhidas: [] });
+    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
-    const fotograma = useFotograma({ ativo: e.current.fase === 'a-ler' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
-    e.current.comRelogio = e.current.fase === 'a-ler' && !semMovimento;
+    const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
+    e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
     const agendar = () => {
         if (e.current.agendado || e.current.comRelogio) return;
         e.current.agendado = setTimeout(() => { e.current.agendado = null; redesenhar(); }, intervaloDeMovimento(modo));
     };
     useEffect(() => () => {
         clearTimeout(e.current.agendado);
-        if (e.current.fase === 'a-ler') e.current.ctrl?.cancelar();
+        if (e.current.fase === 'a-ler' || e.current.fase === 'a-propor') e.current.ctrl?.cancelar(); // a escrever não se interrompe
     }, []);
-    const iniciar = () => {
+    /** Lança o processo da fase `fase` (uma só vez por fase) com os argumentos dados; `aoAcabar` decide a fase seguinte quando ele fecha. */
+    const lancarFase = (fase, argumentos, aoAcabar) => {
         const s = e.current;
-        s.fase = 'a-ler';
-        try {
-            s.ctrl = lancar({
-                aoLinha: l => { s.registo.push(l); if (s.registo.length > MAXIMO_DE_LINHAS) s.registo.shift(); agendar(); },
-                aoFim: fim => {
-                    s.fim = fim;
-                    const resumo = fim?.codigo === 0 && !fim?.sinal && !fim?.erro ? resumoDoAssistente(s.registo) : null;
-                    if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.fase = 'escolher'; } else s.fase = 'fim';
-                    redesenhar();
-                }
-            });
-        } catch { s.fim = { erro: 'nao-arrancou' }; s.fase = 'fim'; }
+        s.fase = fase;
+        s.registo = [];
+        s.fim = null;
+        const pedido = {
+            aoLinha: l => { s.registo.push(l); if (s.registo.length > MAXIMO_DE_LINHAS) s.registo.shift(); agendar(); },
+            aoFim: fim => { s.fim = fim; aoAcabar(fim); redesenhar(); }
+        };
+        try { s.ctrl = lancar(argumentos ? { argumentos, ...pedido } : pedido); } catch { s.fim = { erro: 'nao-arrancou' }; s.fase = 'fim'; }
         redesenhar();
     };
+    const limpo = fim => fim?.codigo === 0 && !fim?.sinal && !fim?.erro;
+    const iniciar = () => lancarFase('a-ler', undefined, fim => {
+        const s = e.current;
+        const resumo = limpo(fim) ? resumoDoAssistente(s.registo) : null;
+        if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.fase = 'escolher'; } else s.fase = 'fim';
+    });
+    const propor = codigos => lancarFase('a-propor', ['--ucs', codigos.join(',')], fim => {
+        const s = e.current;
+        const resumo = fim?.erro || fim?.sinal ? null : resumoDaProposta(s.registo);
+        if (resumo && resumo.linhas.length) { s.proposta = resumo; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
+    });
+    const escrever = () => lancarFase('a-aplicar', ['--aplicar'], fim => {
+        const s = e.current;
+        const resumo = resumoDoAplicar(s.registo);
+        s.aplicado = resumo;
+        s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
+    });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
-    usePaste(colado => { const s = e.current; if (s.fase === 'aviso' && !bloqueio) aplicar(colarVisivel({ t: s.texto, c: s.cursor }, colado, 20)); }, { isActive: e.current.fase === 'aviso' && !bloqueio });
+    const comCampo = f => f.fase === 'aviso' || (f.fase === 'proposta' && f.proposta?.diff?.estado === 'mudancas');
+    usePaste(colado => { const s = e.current; if (comCampo(s) && !bloqueio) aplicar(colarVisivel({ t: s.texto, c: s.cursor }, colado, 20)); }, { isActive: comCampo(e.current) && !bloqueio });
     useInput((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
-            if (s.fase === 'a-ler') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
+            if (s.fase === 'a-aplicar') return; // a escrever o config.json não se interrompe: espera pelo resultado
+            if (s.fase === 'a-ler' || s.fase === 'a-propor') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
             aoTerminar();
             return;
         }
         if (bloqueio) return;
-        if (s.fase === 'aviso') {
-            if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) iniciar(); return; }
+        if (comCampo(s)) {
+            if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : escrever)(); return; }
             const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });
             if (novo) aplicar(novo);
             return;
@@ -174,10 +226,10 @@ export function FluxoAssistenteTatico({ modo, hora, colunas, linhas, bloqueio = 
         else if (chave.return) {
             const codigos = s.ucs.map(u => u.codigo).filter(c => s.marcadas.has(c));
             if (!codigos.length) s.nota = 'Marca pelo menos uma UC (Espaço).';
-            else { s.escolhidas = codigos; s.fase = 'escolhidas'; aoEscolher?.(codigos); }
+            else { aoEscolher?.(codigos); propor(codigos); return; }
         }
         redesenhar();
     });
-    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, escolhidas } = e.current;
-    return h(EcraAssistenteTatico, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, escolhidas, fotograma, semMovimento });
+    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado } = e.current;
+    return h(EcraAssistenteTatico, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento });
 }

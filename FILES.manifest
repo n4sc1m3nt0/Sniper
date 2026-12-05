@@ -3,17 +3,17 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	1a0f65f2	66157
+CHANGELOG.md	30b49a7a	68424
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	db7a8ce3	73489
+FILES.baseline.json	ffc1de2b	74252
 README.md	95c1d977	28642
-ROADMAP.md	26c40e84	125912
-SNIPER_PROJECT_STATUS-237.md	258d3808	241272
+ROADMAP.md	849ac7e8	126184
+SNIPER_PROJECT_STATUS-238.md	cde1c7e8	242100
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/assistente.js	05f987b5	2528
+cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	bef13425	12682
 cli/src/campo-texto.js	9bed4cde	2744
 cli/src/configurar.js	aedc9fab	2195
@@ -24,7 +24,7 @@ cli/src/dados-tatico-real.js	fcf6bcd5	17300
 cli/src/dados-tatico.js	2cf68d15	9337
 cli/src/ecra-tatico-ajuda.js	47772a8d	5657
 cli/src/ecra-tatico-arranque.js	c058ede5	7957
-cli/src/ecra-tatico-assistente.js	066879e7	12577
+cli/src/ecra-tatico-assistente.js	6ab0e4e4	17536
 cli/src/ecra-tatico-automacao.js	aaf63d40	11102
 cli/src/ecra-tatico-configuracoes.js	229ad506	6765
 cli/src/ecra-tatico-configurar.js	c7ee570d	9733
@@ -54,7 +54,7 @@ cli/src/titulo-janela.js	3cb7b3ca	1596
 cli/src/trilho.js	6ba56b4e	1670
 cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/arranque.test.js	594f62cc	4865
-cli/test/assistente.test.js	82b8f92a	3298
+cli/test/assistente.test.js	7bd62fb4	7646
 cli/test/automacao.test.js	1bae89c1	17318
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/campo-texto.test.js	d575887c	4470
@@ -66,7 +66,7 @@ cli/test/ecra-automacao.test.js	214ac671	3110
 cli/test/ecra-tatico-ajuda-detalhes-largo.test.js	5c71c50a	4576
 cli/test/ecra-tatico-ajuda.test.js	1ed00d14	11736
 cli/test/ecra-tatico-arranque.test.js	a19f2842	13933
-cli/test/ecra-tatico-assistente.test.js	a4284705	7743
+cli/test/ecra-tatico-assistente.test.js	b70f60a4	12412
 cli/test/ecra-tatico-automacao.test.js	47d0b3ee	18285
 cli/test/ecra-tatico-configuracoes.test.js	e776d3b1	13943
 cli/test/ecra-tatico-configurar.test.js	2e9efde4	8505
@@ -310,8 +310,8 @@ scripts/check.js	cb5d7851	2407
 src/agendar.js	0d6f2cd9	14802
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	728ead1c	5359
-src/assistente-cli.js	baf6231a	3785
-src/assistente.js	c2d9b879	5230
+src/assistente-cli.js	16835028	4658
+src/assistente.js	0a102ebd	8335
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
 src/config.js	6e52fe1d	11389
@@ -378,7 +378,7 @@ test/anonimizar-campos-feed.test.js	f33ff350	4225
 test/anonimizar-docentes.test.js	2e11f33c	7187
 test/anonimizar.test.js	f041a25b	5745
 test/aplicar-proposta.test.js	eb7226bb	5821
-test/assistente.test.js	1a84664a	7619
+test/assistente.test.js	4112f4f1	12431
 test/calendario.test.js	32160a7f	6256
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
@@ -474,4 +474,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8e67758d	449
+version.mjs	e6b40a8b	449

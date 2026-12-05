@@ -9,6 +9,11 @@ const { propostaDeTurmas } = require('./proposta');
 const { gravarProposta } = require('./configurar');
 const { lerDatasDaLista } = require('./datasLista');
 const { agendadorAtivo: agendadorAtivoReal } = require('./lock');
+const fs = require('node:fs');
+const path = require('node:path');
+const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarProposta');
+const { caminhoConfig } = require('./config');
+const { NOME_DA_PROPOSTA } = require('./configurar');
 
 /**
  * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null }} ResultadoDoAssistente
@@ -47,6 +52,52 @@ function linhasDaListaDeUcs(/** @type {{ codigo: string, nome: string }[]} */ uc
     return [...ucs.map(u => `UC ${u.codigo} ${String(u.nome).replace(/\s+/g, ' ').trim()}`), `UCs: ${ucs.length}`];
 }
 
+const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').trim();
+
+/** I4b-2b: o diff do que o «sim» mudaria, em linhas que a CLI lê: «DIFF + uc: para», «DIFF - uc: de», «DIFF ~ uc: de -> para», «DIFF igual», «DIFF indisponivel». */
+function linhasDoDiff(/** @type {ReturnType<typeof diffDeConfig> | null} */ diff) {
+    if (!diff) return ['DIFF indisponivel'];
+    if (diff.igual) return ['DIFF igual'];
+    return [
+        ...diff.adicionadas.map(d => `DIFF + ${umaLinha(d.uc)}: ${umaLinha(d.para)}`),
+        ...diff.removidas.map(d => `DIFF - ${umaLinha(d.uc)}: ${umaLinha(d.de)}`),
+        ...diff.alteradas.map(d => `DIFF ~ ${umaLinha(d.uc)}: ${umaLinha(d.de)} -> ${umaLinha(d.para)}`)
+    ];
+}
+
+/** O diff da proposta contra o config.json atual (só leitura). Sem proposta ou com o config.json ilegível devolve `null`; sem config.json compara com vazio. */
+function diffDaProposta(/** @type {{ config?: { unidadesCurriculares: any[] } | null }} */ proposta, caminho = caminhoConfig()) {
+    if (!proposta?.config || !Array.isArray(proposta.config.unidadesCurriculares)) return null;
+    if (!fs.existsSync(caminho)) return diffDeConfig(undefined, proposta.config);
+    try {
+        const atual = JSON.parse(fs.readFileSync(caminho, 'utf8'));
+        return atual && typeof atual === 'object' && !Array.isArray(atual) ? diffDeConfig(atual, proposta.config) : null;
+    } catch (_) { return null; }
+}
+
+const MAXIMO_DA_PROPOSTA = 1_000_000;
+
+/**
+ * I4b-2b: o «sim» (D205). Lê a `config.proposto.json` que o assistente escreveu e chama o `aplicarProposta` com `sim: true`; é o único sítio que o diz.
+ * Quem o chama já pediu o «sim» ao utilizador. Falha fechado: sem proposta legível, nada se escreve.
+ * @param {{ pasta?: string, caminho?: string, pastaDeCopias?: string, agora?: Date }} [opcoes]
+ * @returns {{ escrito: boolean, linhas: string[] }}
+ */
+function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, agora = new Date() } = {}) {
+    const recusa = (/** @type {string} */ motivo) => ({ escrito: false, linhas: [`Não escrevi: ${motivo}`] });
+    const ficheiro = path.join(pasta, NOME_DA_PROPOSTA);
+    let texto;
+    try {
+        if (fs.statSync(ficheiro).size > MAXIMO_DA_PROPOSTA) return recusa('proposta-ilegivel');
+        texto = fs.readFileSync(ficheiro, 'utf8');
+    } catch (_) { return recusa('sem-proposta'); }
+    let config;
+    try { config = JSON.parse(texto); } catch (_) { return recusa('proposta-ilegivel'); }
+    const r = aplicarProposta({ config }, { caminho, pastaDeCopias, sim: true, agora });
+    if (!r.escrito) return recusa(r.motivo ?? 'desconhecido');
+    return { escrito: true, linhas: [`Config escrito. Cópia anterior: ${r.copia ?? 'nenhuma'}.`] };
+}
+
 /**
  * O texto que o terminal (e depois o ecrã da CLI) mostra.
  * @param {ResultadoDoAssistente} r
@@ -80,4 +131,4 @@ function linhasDoAssistente(r) {
     return linhas;
 }
 
-module.exports = { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs };
+module.exports = { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
