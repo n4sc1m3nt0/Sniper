@@ -8,6 +8,10 @@
  * - se o número de combinações passa de `LIMITE_DE_COMBINACOES` não se tenta nada («demasiado-grande»; restringe com `ucs`);
  * - uma UC sem página, sem turmas, sem horário (feed) ou com um tipo que não cabe em `perfis` fica de fora com o motivo.
  * As vagas só são mostradas; nunca decidem a escolha (plano I, «Vagas»).
+ *
+ * D250: cada escolha traz as alternativas (as outras turmas do mesmo tipo que não se sobrepõem às outras escolhas nem às aulas inscritas), por ordem
+ * de pontuação; a `config` leva-as a seguir à escolhida, para o bot ter plano B quando uma turma não tem vaga. Cada alternativa é avaliada com
+ * as outras escolhas fixas: duas alternativas usadas ao mesmo tempo podem sobrepor-se (o `conflitosReserva` da config trata disso).
  */
 const { otimizarOpcoes } = require('./otimizador');
 const { conflitos, tipoTurma } = require('./horarios');
@@ -16,9 +20,25 @@ const LIMITE_DE_COMBINACOES = 50000;
 
 /**
  * @typedef {import('./retrato').UCDoRetrato} UCDoRetrato
- * @typedef {{ uc: string, tipo: string, codigo: string | null, horario: string | null, vagas: number | null, estado: string | null, motivos: string[] }} Escolha
+ * @typedef {{ codigo: string, horario: string | null, vagas: number | null, estado: string | null, motivos: string[] }} Alternativa
+ * @typedef {{ uc: string, tipo: string, codigo: string | null, horario: string | null, vagas: number | null, estado: string | null, motivos: string[], alternativas: Alternativa[] }} Escolha
  * @typedef {{ a: string, b: string, dia: string, horaA: string, horaB: string, vezes: number, primeira: string }} Sobreposicao
  */
+
+/**
+ * As alternativas da escolha `i`: cada outra turma do grupo, avaliada com as restantes escolhas fixas (as opções que não contam ficam sem eventos,
+ * para o otimizador as saltar mas manter o índice original da ordem). Só as sem sobreposições, por pontuação e depois pela ordem da página.
+ */
+function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhidas, /** @type {number} */ i, /** @type {any[]} */ inscritas, /** @type {any} */ preferencias) {
+    const fixa = (/** @type {any} */ curso, /** @type {any} */ opcaoCodigo) => ({ nome: curso.nome, opcoes: curso.opcoes.map((/** @type {any} */ o) => (o.codigo === opcaoCodigo ? o : { codigo: o.codigo, eventos: [] })) });
+    const outros = grupos.map((g, j) => (j === i ? null : fixa(g.curso, escolhidas[j].turma.codigo))).filter(c => c !== null);
+    const candidatas = grupos[i].curso.opcoes.filter((/** @type {any} */ o) => o.codigo !== escolhidas[i].turma.codigo);
+    return candidatas.map((/** @type {any} */ o, /** @type {number} */ ordem) => {
+        const r = otimizarOpcoes([fixa(grupos[i].curso, o.codigo), ...outros], inscritas, preferencias);
+        return { o, ordem, r };
+    }).filter(({ r }) => r.conflitos === 0).sort((x, y) => x.r.pontuacao - y.r.pontuacao || x.ordem - y.ordem)
+        .map(({ o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: r.opcoes[0].motivos }));
+}
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
@@ -60,8 +80,10 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
         const g = grupos[i];
         return { g, turma: g.curso.opcoes[o.indice].turma, motivos: o.motivos.slice() };
     });
+    /** @type {Alternativa[][]} */
+    const alternativasDe = escolhidas.map((x, i) => alternativas(grupos, escolhidas, i, inscritas, preferencias));
     /** @type {Escolha[]} */
-    const escolhas = escolhidas.map(({ g, turma, motivos }) => ({ uc: g.nome, tipo: g.tipo, codigo: turma.codigo, horario: turma.horario, vagas: turma.vagas, estado: turma.estado, motivos }));
+    const escolhas = escolhidas.map(({ g, turma, motivos }, i) => ({ uc: g.nome, tipo: g.tipo, codigo: turma.codigo, horario: turma.horario, vagas: turma.vagas, estado: turma.estado, motivos, alternativas: alternativasDe[i] }));
 
     // As sobreposições são recontadas aqui, par a par, em vez de se confiar só na contagem do otimizador.
     /** @type {Sobreposicao[]} */
@@ -76,7 +98,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
     if (sobreposicoes.length > 0) return { estado: 'recusada', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, config: null, excluidas };
 
     const unidadesCurriculares = [...porUC.entries()].map(([codigo, { nome, tipos }]) => {
-        const turmasDe = (/** @type {string} */ tipo) => escolhidas.filter(e => e.g.rotulo === `${codigo}|${tipo}`).map(e => e.turma.codigo);
+        const turmasDe = (/** @type {string} */ tipo) => escolhas.filter((_, i) => escolhidas[i].g.rotulo === `${codigo}|${tipo}`).flatMap(e => [e.codigo, ...e.alternativas.map(a => a.codigo)]);
         return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]) } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])) };
     });
     return { estado: 'ok', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, config: { unidadesCurriculares }, excluidas };

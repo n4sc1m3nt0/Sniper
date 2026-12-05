@@ -28,7 +28,7 @@ test('escolhe a combinação sem sobreposições, mesmo quando a 1.ª opção de
 test('cada escolha traz o horário, as vagas e os motivos (a ordem e as preferências)', () => {
     const r = retrato([uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')], { horario: 'seg 09:00–11:00', vagas: 0, estado: 'sem-vagas' })])]);
     const [e] = propostaDeTurmas(r, { preferencias: { diasLivres: ['ter'], janelasPreferidas: [{ inicio: '08:00', fim: '12:00' }] } }).escolhas;
-    assert.deepEqual({ ...e, motivos: undefined }, { uc: 'Alfa', tipo: 'TP', codigo: 'TP1', horario: 'seg 09:00–11:00', vagas: 0, estado: 'sem-vagas', motivos: undefined });
+    assert.deepEqual({ ...e, motivos: undefined }, { uc: 'Alfa', tipo: 'TP', codigo: 'TP1', horario: 'seg 09:00–11:00', vagas: 0, estado: 'sem-vagas', motivos: undefined, alternativas: [] });
     assert.ok(e.motivos.includes('dentro de janela preferida'));
 });
 
@@ -109,6 +109,39 @@ test('o parâmetro `ucs` restringe a proposta às UCs pedidas (por código), as 
 test('preferências inválidas falham alto (a validação é a do otimizador)', () => {
     const r = retrato([uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')])])]);
     assert.throws(() => propostaDeTurmas(r, { preferencias: { diasLivres: ['xyz'] } }), /Dia livre inválido/);
+});
+
+test('D250: cada escolha traz alternativas ordenadas, só as que não se sobrepõem às outras escolhas, e a config leva-as depois da escolhida', () => {
+    const r = retrato([
+        uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')]), turma('TP2', [ev(15, '09:00', '11:00')]), turma('TP3', [ev(16, '09:00', '11:00')], { vagas: 0, estado: 'sem-vagas' }), turma('TP4', [ev(14, '15:00', '17:00')])]),
+        uc('2', 'Beta', [turma('TP1', [ev(16, '10:00', '12:00')])])
+    ]);
+    const p = propostaDeTurmas(r, { preferencias: { diasLivres: ['seg'] } });
+    assert.equal(p.escolhas[0].codigo, 'TP2');
+    assert.deepEqual(p.escolhas[0].alternativas.map(a => a.codigo), ['TP1', 'TP4']); // TP3 sobrepõe-se à Beta; por ordem de pontuação, depois da página
+    assert.deepEqual(p.escolhas[1].alternativas, []);
+    assert.deepEqual(p.config?.unidadesCurriculares[0], { nome: 'Alfa', opcoes: ['TP2', 'TP1', 'TP4'] });
+});
+
+test('D250: uma alternativa sem vagas continua a ser alternativa (as vagas só informam), e traz horário, vagas e estado', () => {
+    const r = retrato([uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')]), turma('TP2', [ev(15, '09:00', '11:00')], { vagas: 0, estado: 'sem-vagas', horario: 'ter 09:00–11:00' })])]);
+    const [a] = propostaDeTurmas(r).escolhas[0].alternativas;
+    assert.deepEqual({ ...a, motivos: undefined }, { codigo: 'TP2', horario: 'ter 09:00–11:00', vagas: 0, estado: 'sem-vagas', motivos: undefined });
+});
+
+test('D250: com perfis, as alternativas de cada tipo vão no seu tipo; as que se sobrepõem a outro tipo escolhido ficam de fora', () => {
+    const r = retrato([uc('1', 'Alfa', [
+        turma('TP1', [ev(14, '09:00', '11:00')]), turma('PL1', [ev(15, '10:00', '12:00')]), turma('PL2', [ev(16, '10:00', '12:00')]), turma('PL3', [ev(14, '10:00', '12:00')])
+    ])]);
+    const p = propostaDeTurmas(r);
+    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { TP: ['TP1'], PL: ['PL1', 'PL2'] } }] }); // PL3 sobrepõe-se à TP1
+});
+
+test('D250: as alternativas vão por pontuação, não pela ordem da página (a que cai no dia livre vai para o fim)', () => {
+    const r = retrato([uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')]), turma('TP2', [ev(15, '09:00', '11:00')]), turma('TP3', [ev(16, '09:00', '11:00')])])]);
+    const [e] = propostaDeTurmas(r, { preferencias: { diasLivres: ['seg'] } }).escolhas;
+    assert.equal(e.codigo, 'TP2');
+    assert.deepEqual(e.alternativas.map(a => a.codigo), ['TP3', 'TP1']);
 });
 
 // Contrato contra as fixtures reais: verificado por uma conta independente do código que propõe.

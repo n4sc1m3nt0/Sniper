@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d5a53828	58401
+CHANGELOG.md	e5839970	59628
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a84480b5	72493
+FILES.baseline.json	1ad70794	72771
 README.md	95c1d977	28642
-ROADMAP.md	05727907	124911
-SNIPER_PROJECT_STATUS-232.md	fa9f4b60	237330
+ROADMAP.md	09e853e2	125104
+SNIPER_PROJECT_STATUS-233.md	48907c77	238033
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -41,7 +41,7 @@ cli/src/mapa-ecras.js	4d8f9cb3	3481
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	9032e684	2283
 cli/src/onboarding.js	26f22e53	1865
-cli/src/paleta.js	2d7483fe	2009
+cli/src/paleta.js	140b0db7	2027
 cli/src/pecas-taticas.js	87c59351	4811
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
@@ -94,7 +94,7 @@ cli/test/navegacao-ctrl-c.test.js	90639019	5595
 cli/test/navegacao-ecras.test.js	fc177125	6685
 cli/test/nome-no-cabecalho.test.js	a2fca1e6	1472
 cli/test/painel-porque.test.js	1bca1556	1327
-cli/test/paleta.test.js	dd880b4f	2307
+cli/test/paleta.test.js	684a30ad	2560
 cli/test/proposta.test.js	ce66eabf	3220
 cli/test/rodape-navegacao.test.js	9ca59273	5790
 cli/test/sem-avisos-no-stderr.test.js	88a3226c	3608
@@ -349,7 +349,7 @@ src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	8590f0f3	7937
 src/processos.js	2ffb6495	1653
-src/proposta.js	7648c16a	5624
+src/proposta.js	224798dd	7906
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
@@ -443,7 +443,7 @@ test/portabilidade.test.js	e35af571	5090
 test/posmortem.test.js	3772a5fb	4467
 test/preflight-email.test.js	66a75780	5285
 test/primeira-leitura.test.js	34b75fa4	4725
-test/proposta.test.js	44e2e51e	8284
+test/proposta.test.js	bace1486	10832
 test/propriedades-parsers.test.js	43e218d1	2514
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	d011ad6e	5760
@@ -464,4 +464,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8d62705e	449
+version.mjs	2225162f	449

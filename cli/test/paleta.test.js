@@ -33,3 +33,8 @@ test('D105: a pesquisa ignora maiúsculas e acentos e procura no nome e na descr
     assert.ok(filtrarComandos('CALENDARIO').some(c => c.nome === 'ics'), 'maiúsculas e sem acento');
     assert.deepEqual(filtrarComandos('inscrever'), []);
 });
+
+test('D251: o ler-plataforma abre o site real (só leitura), por isso fica nos excluídos, como o configurar e o listar', () => {
+    assert.ok(EXCLUIDOS.includes('ler-plataforma'));
+    assert.ok(!COMANDOS.some(c => c.nome === 'ler-plataforma'));
+});
