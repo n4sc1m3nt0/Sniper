@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T21:57:58.718Z",
- "seal": "ebceaea3b7e56e795a831a86a7665c65699ceb9f0a46102f6dfc3eba41d06930",
+ "created": "2026-12-05T22:11:10.717Z",
+ "seal": "6b18dd8059d4d80fc55bd0a50fbd01fc6ece9bb91e7000b153af42686e024355",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 49871,
-   "sha256": "b74ce4459beb5a88f9df5167546513e9edf6338e15bb715cf2ff61eb78f177e1"
+   "size": 51616,
+   "sha256": "a9031aa791c067d2866d57212a1ed9b030ea66c7e5510b9219b18b0565768db6"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26318,
-   "sha256": "5fa7e80e7d6943f2bad0b0d95259b2fe659d88bf3c7c74ffd10cdea99e1d6143"
+   "size": 26359,
+   "sha256": "4170a7939f3d747b0d3a7a5f314e3aa2115f41d5d46809bed128b779f3c0cf7d"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 139665,
-   "sha256": "1a2883b5ec2e31de300bed99946b1646c89f408a96014fe63ad0bb9c4216bde4"
+   "size": 140444,
+   "sha256": "c2193ab3cb8164513a94b8522fb7cc6681ee0b0ef1287b560aa5b88739f7d2b4"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-265.md",
-   "size": 266796,
-   "sha256": "b44111d11b83a4eed2fa464728f6c89e866cd019bc69ab113786ae2ae2c931c8"
+   "path": "SNIPER_PROJECT_STATUS-266.md",
+   "size": 267852,
+   "sha256": "931c77354dcd28901d650b22f7135a121aa6ede6d89251ad7a041e5d56e052f5"
   },
   {
    "path": "chicla.policy.json",
@@ -250,8 +250,8 @@
   },
   {
    "path": "cli/src/pecas-taticas.js",
-   "size": 4837,
-   "sha256": "b8d52b05315aba78f94a6eae5cb9dd6f4529c67b23c7071e83847c39c15edcbb"
+   "size": 5110,
+   "sha256": "46a9da5afb80d8ad5fa3ac49e7606a12eb8b742c4320f53aedee0e4dc3d67b67"
   },
   {
    "path": "cli/src/principal.js",
@@ -275,8 +275,8 @@
   },
   {
    "path": "cli/src/tema-tatico.js",
-   "size": 1529,
-   "sha256": "f3c28fb7096b7beebce3e61d3506b4f4169595afc20ad0ef2f7ade35ac6f0513"
+   "size": 1718,
+   "sha256": "2ed63068c47652ff5467cad5475b7890beb95419e0b6d06d0a4a5df93194f0ef"
   },
   {
    "path": "cli/src/tema.js",
@@ -347,6 +347,11 @@
    "path": "cli/test/cor-de-marca.test.js",
    "size": 9166,
    "sha256": "db7934819a31db9b1f1f95de41ff436ecc71c67c8d5d7281f2e511dd0ba156a4"
+  },
+  {
+   "path": "cli/test/cor-do-ia.test.js",
+   "size": 4396,
+   "sha256": "93c8a3c9ebb98cf184bf26278170f1616c12498d937f2914e277b24143dd87ff"
   },
   {
    "path": "cli/test/dados-estado.test.js",
@@ -725,8 +730,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 40476,
-   "sha256": "f14b491996990d91b39532a2afd949731313eab092ac28370598013a6fc04147"
+   "size": 40791,
+   "sha256": "5630b4042432d9d1ea8fbbd3b2e1e1848e32862576682bd9c2510765b99cda2e"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -2646,7 +2651,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "46e8326280e2ab8dc66701a8c57d7053a19c0e87e0460ce0d97e245df2d2223e"
+   "sha256": "643ba22257425b3c1f751c81c0f4cb644d023234cc46190a29aab3369b72e46e"
   }
  ]
 }

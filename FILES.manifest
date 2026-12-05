@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	c06bd1e7	49871
+CHANGELOG.md	35022ae6	51616
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	4772e216	82534
+FILES.baseline.json	5de7b0e8	82534
 README.md	7ff6692d	30415
-ROADMAP.md	c6b6a772	139665
-SNIPER_PROJECT_STATUS-265.md	5a96c8d0	266796
+ROADMAP.md	9f6539da	140444
+SNIPER_PROJECT_STATUS-266.md	d75ee08c	267852
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -48,12 +48,12 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	9032e684	2283
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	fc2ce913	2061
-cli/src/pecas-taticas.js	d0f326e2	4837
+cli/src/pecas-taticas.js	54ede6f9	5110
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	fa414d0e	3169
 cli/src/raiz-do-projeto.js	9458ca05	1262
 cli/src/resumo-ao-sair.js	cda18fd9	4976
-cli/src/tema-tatico.js	0325f2b4	1529
+cli/src/tema-tatico.js	31c982cc	1718
 cli/src/tema.js	6d17f791	2387
 cli/src/titulo-janela.js	3cb7b3ca	1596
 cli/src/trilho.js	6ba56b4e	1670
@@ -68,6 +68,7 @@ cli/test/c4-escrita-duravel.test.js	3f9eea42	7297
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	1ef4343f	9166
+cli/test/cor-do-ia.test.js	74680624	4396
 cli/test/dados-estado.test.js	8c696579	10734
 cli/test/dados-tatico-real.test.js	dde0dc96	22353
 cli/test/ecra-automacao.test.js	214ac671	3110
@@ -143,7 +144,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	7b8c2adf	18587
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
-docs/DESIGN-CLI.md	b102113c	40476
+docs/DESIGN-CLI.md	74208ad6	40791
 docs/DESIGN-iA.md	c0100d6d	22765
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -527,4 +528,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5179dc20	449
+version.mjs	65c83a15	449

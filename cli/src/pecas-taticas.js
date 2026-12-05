@@ -26,6 +26,11 @@ export function Titulo({ nome, contagem, largura }) {
  */
 export const realce = (selecionada, naColuna = false) => ({ ...(naColuna ? {} : { flexGrow: 1 }), ...(selecionada ? { backgroundColor: T.selecao } : {}) });
 
+/** Tudo o que refere o iA escreve-se com esta peça, na cor do iA (R266, U13a, D265): é a única que usa `T.ia` fora do tema, e um teste vigia-o. */
+export function TextoIA({ children, negrito = false }) {
+    return h(Text, { color: T.ia, bold: negrito }, children);
+}
+
 export function Selo({ tom, texto }) {
     return h(Text, { backgroundColor: T[tom], color: T.tintaDoSelo, bold: true }, ` ${texto} `);
 }

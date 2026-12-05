@@ -14,6 +14,7 @@ export const TATICO = Object.freeze({
     sucesso: '#5FD38A',
     aviso: '#F2B84B',
     dados: '#6FB1FF',
+    ia: '#FF8A3D', // R266 (U13a, D265): o laranja só significa iA; 7,4:1 com o fundo e com a linha selecionada, ΔE76 30 do aviso, 35 do vermelho e 56 da marca (o amarelo já é o aviso)
     tintaDoSelo: '#191A1C'
 });
 

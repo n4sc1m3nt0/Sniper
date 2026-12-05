@@ -256,9 +256,9 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 - À saída (`q`, `Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).
 - Código (R200): `cli/src/titulo-janela.js` (`tituloDaJanela`, `sequenciaDoTitulo`, `GUARDAR_TITULO` = `CSI 22;0t`, `REPOR_TITULO` = `CSI 23;0t`); o `AppTatico` recebe `titulo.definir` e escreve-o quando o ecrã ou o modo mudam; a entrada guarda o título antes de desenhar e repõe-no no `finally`, depois do rato. Um ecrã que não esteja no quadro dá só «Sniper» (nunca se escreve o que vem de fora); um modo desconhecido mostra « · GRAVAÇÃO REAL». Testes: `cli/test/u2b-titulo-da-janela.test.js`.
 
-## Cor do iA, controlos e rato (R264: D265 a D269, só docs, por aceitar)
+## Cor do iA, controlos e rato (R264: D265 a D269, aceites na R266)
 
-Pedido do dono na ronda 264: o iA ganha uma **cor de destaque própria**, «para se notar a importância» (um amarelo ou laranja que ainda não tenha sido usado, e **tudo o que refere o iA** nela); a **navegação e os controlos** da CLI voltam a ser melhorados; e a CLI passa a ter **suporte de rato**. Nada disto está feito: nenhum código nem teste mudou nesta ronda. Os números de cor abaixo foram medidos com um script nesta ronda (ainda não estão num teste).
+Pedido do dono na ronda 264: o iA ganha uma **cor de destaque própria**, «para se notar a importância» (um amarelo ou laranja que ainda não tenha sido usado, e **tudo o que refere o iA** nela); a **navegação e os controlos** da CLI voltam a ser melhorados; e a CLI passa a ter **suporte de rato**. **Feito até agora (R266, U13a):** só a cor no tema (`ia`), a peça `TextoIA` e o teste `cli/test/cor-do-ia.test.js` (contraste, distância às outras cores, nenhum estado a usar o laranja, e só o tema e a peça a escreverem a cor); **nenhum ecrã a usa ainda** (U13b). O resto (navegação, rato) está por fazer. Os números de cor abaixo foram medidos por script na R264 e passaram a estar nesse teste (contraste ≥ 4,5:1; ΔE76 ≥ 25 a cada cor do tema).
 
 ### A cor do iA (D265)
 
@@ -269,7 +269,7 @@ Pedido do dono na ronda 264: o iA ganha uma **cor de destaque própria**, «para
 - **O que ganha a cor (proposta, D266):** a palavra «iA» onde quer que apareça; a tecla `i` e o seu texto no rodapé; o nome do ecrã do assistente, o trilho e o título dos painéis dentro dele; as linhas em que o iA propõe, com os motivos; o texto da ajuda que fala do iA; e, **se o D266 for aceite**, um indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar.
 - **O que não ganha a cor:** os dados (UCs, turmas, horas, vagas) e os estados (verde, amarelo, vermelho) mesmo dentro do assistente, para o laranja não se confundir com um aviso por estar em todo o lado. O título da janela não leva cor (é texto).
 - **Como se garante:** uma só peça (`pecas-taticas.js`) escreve o iA; um teste de contraste com o fundo e com a linha selecionada (junto ao da D163); e um teste que **falha se aparecer a palavra «iA» escrita à mão** num ecrã fora dessa peça. Hoje a palavra aparece em `ecra-tatico-assistente.js`, `ecra-tatico.js` e `pecas-taticas.js`; o ecrã chama-se «Assistente», por isso o inventário da fatia tem de procurar também isso.
-- **Por ver:** o aspeto no Terminal.app do Mac do dono (gate do dono, a abrir com o código).
+- **Por ver:** o aspeto no Terminal.app do Mac do dono (gate do dono, a abrir quando a U13b puser a cor nos ecrãs).
 
 ### Navegação e controlos (D267)
 
