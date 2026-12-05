@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-04T23:46:50.435Z",
- "seal": "1e2c6c41b2266897a121abdaf9ca216489d744375df9a4117e5cc0032a419d50",
+ "created": "2026-12-05T09:55:57.110Z",
+ "seal": "65c9b099932df87827f8a26fffb3015cff6bb321adbb9cf9f54528cdfe30d447",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 49173,
-   "sha256": "c8746a4895035f6e5c8e27701bdda13b8bb63c059634db6225341d15f1566e22"
+   "size": 51687,
+   "sha256": "e925912e856f5c1a0d20c0de9660b372d8d6138c4905d2e95b87cf12e362d448"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22878,
-   "sha256": "f50c9891336ba6e21be5ac6815df0f60c0b437852dc1113b6f6c0548bdb6b0d5"
+   "size": 22942,
+   "sha256": "dfedc4ac311af2e58b0b154f5707e9437418524e9baab80f813df70e4b1775bb"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 121753,
-   "sha256": "a824d8213b9e1723b2f61373189f0301d175e8ff39ac7f281dc7169c776b735f"
+   "size": 122599,
+   "sha256": "dedf7f8ae09facc9ddbd1a23a3e807a73112b47716716c93fd5ddab2ad9ef57b"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-228.md",
-   "size": 233194,
-   "sha256": "5cb059762e2179d37abb8e28b803d3c3818582ea35bb8118ddc83679bef91f51"
+   "path": "SNIPER_PROJECT_STATUS-229.md",
+   "size": 233930,
+   "sha256": "d728fe3aa289ad91694c143c1efdef9e6541f87e165ff444b140acaaf31bc812"
   },
   {
    "path": "chicla.policy.json",
@@ -1749,6 +1749,11 @@
    "sha256": "097c12bdad527f5bd7e560ec6c39c0edd9516bb82f49fe2b18e89d2cd6deaea6"
   },
   {
+   "path": "src/retrato.js",
+   "size": 4557,
+   "sha256": "75c320a0028593833f95f20dbfe9d60ce0a59303b03692f1e0941e51737a264b"
+  },
+  {
    "path": "src/rotacaoLog.js",
    "size": 1350,
    "sha256": "f0c5b74b6ee672a2b6b688df78c31b4b02ec3c27a7d22d0f70c19f57567296a3"
@@ -2204,6 +2209,11 @@
    "sha256": "cf0401fced2503d5e7fc7785be4520ed8a3398bc5430956efb9ef76ed947bff9"
   },
   {
+   "path": "test/retrato.test.js",
+   "size": 6890,
+   "sha256": "d72d3cff25e858bb26385224710962df7fe2bea73da4e2bc062cdfefb89c9538"
+  },
+  {
    "path": "test/retratos-fora-da-entrega.test.js",
    "size": 1119,
    "sha256": "2c690b710536239ac8d4703f4e1561fe0d98ddf91b78f74ecd768c5bcc5a2010"
@@ -2281,7 +2291,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "1d023c968c6808d5dd4cedf063d263e382ba23fe1ed265fc89a607fd400938f7"
+   "sha256": "e0be2218472958f50036afdebec5dbf09d32007faa9b3fe2eb70b91c7edd3cce"
   }
  ]
 }
