@@ -4,6 +4,9 @@ import { MAPA_DE_ECRAS } from './mapa-ecras.js';
 
 const nomeDe = ecra => MAPA_DE_ECRAS.find(e => e.ecra === ecra)?.nome?.trim().toLocaleUpperCase('pt-PT') ?? null;
 
+/** Os nomes (do trilho) dos ecrãs do iA, que se escrevem na cor do iA (R270, U13b, D265). */
+export const NOMES_DO_IA = new Set(['assistente'].map(nomeDe));
+
 /**
  * @param {{ ecra: string | null | undefined, anterior?: string | null }} pedido `anterior`: 'configuracoes' quando o ecrã foi aberto a partir delas (o Esc volta lá)
  * @returns {string[] | null} os nomes por ordem, do mais longe ao ecrã atual; `null` sem trilho

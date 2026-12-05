@@ -3,6 +3,7 @@
 import { createElement as h, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
+import { NOMES_DO_IA } from './trilho.js';
 
 /** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
 export const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
@@ -15,9 +16,9 @@ export const COMPACTO_LINHAS = 24;
 export const DIREITA = 28;
 
 /** «ALVOS  3/5 ─────»: o nome a negrito na cor de marca (D185, R186), a contagem a negrito no texto e a linha até ao fim da largura dada. */
-export function Titulo({ nome, contagem, largura }) {
+export function Titulo({ nome, contagem, largura, ia = false }) {
     const resto = `${contagem ? `  ${contagem}` : ''} `;
-    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, nome), h(Text, { bold: true, color: T.texto }, resto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - nome.length - resto.length))));
+    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: ia ? T.ia : T.marca }, nome), h(Text, { bold: true, color: T.texto }, resto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - nome.length - resto.length))));
 }
 
 /**
@@ -51,7 +52,7 @@ export const TrilhoContext = createContext(null);
 
 function Trilho() {
     const trilho = useContext(TrilhoContext);
-    return trilho?.length ? h(Text, { color: T.secundario }, '  ', trilho.join(' › ')) : null;
+    return trilho?.length ? h(Text, { color: T.secundario }, '  ', ...trilho.flatMap((nome, i) => [i ? ' › ' : '', NOMES_DO_IA.has(nome) ? h(TextoIA, { key: nome }, nome) : nome])) : null; // R270 (U13b): o nome do ecrã do iA na cor do iA
 }
 
 /** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */

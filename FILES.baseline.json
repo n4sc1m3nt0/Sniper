@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T23:23:50.764Z",
- "seal": "76411298531c79d63c2bbe815ce4185188ef891391b5996ae487f854df5eb401",
+ "created": "2026-12-05T23:31:06.085Z",
+ "seal": "f3bf510bedb0e643a902fdfaace1bb2b12fffda8667663e0f8a5aade230ded8c",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26474,
-   "sha256": "a5f71997ed4f84595ef906c9db5e96135ddbc97a7b059ce71b070e688e22f617"
+   "size": 28378,
+   "sha256": "603af5613bb11f7e42acedb515b27fa5618af9eed95ed4078457290232af801e"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26466,
-   "sha256": "d41c43da7997ec4bfa2187def6c204fc17a57427cc13db9aca0c8b48a06bd3c3"
+   "size": 26526,
+   "sha256": "8afc17df5288af59ae5a151c7b58d9419825b1b282c577fb0850f624a8375982"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 140730,
-   "sha256": "603905c1f7436b6cab992a3400e2f598eac6ad4d792b76cbeb620ae1a6ae453f"
+   "size": 141013,
+   "sha256": "a702b1148cfdbfe527f546bf7c6364ceec9925cb864971ccf4120990a2eb4f5d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-269.md",
-   "size": 269717,
-   "sha256": "b5bdaca7dee12703c7952315ca17f7607604c971c7e48a28478be9373869290b"
+   "path": "SNIPER_PROJECT_STATUS-270.md",
+   "size": 270515,
+   "sha256": "4dbe0fe803035454519c527e8944e382ab3d2831b09e824adf06ef166c1ea5f3"
   },
   {
    "path": "chicla.policy.json",
@@ -155,8 +155,8 @@
   },
   {
    "path": "cli/src/ecra-assistente.js",
-   "size": 17488,
-   "sha256": "f405cea2e483566d49054f6b45647f5676896460ca147327bb2f838d1c4ab1b5"
+   "size": 17696,
+   "sha256": "4453ce23890f8f5e3e3b51da2c958b75b966b59c931491ab8b0e7bcdb4a3ab90"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -255,8 +255,8 @@
   },
   {
    "path": "cli/src/pecas.js",
-   "size": 5395,
-   "sha256": "d917cadb766a29f906d52390624ab9ddf115002698344f116c66710e86070836"
+   "size": 5607,
+   "sha256": "a168d48c9ab1224a3e42fc480a44202d1a35a0c7187d7ef9c4c438253e65adda"
   },
   {
    "path": "cli/src/principal.js",
@@ -290,8 +290,8 @@
   },
   {
    "path": "cli/src/trilho.js",
-   "size": 1670,
-   "sha256": "8d8cbc0bd7394c43425b798156f78baf89f5c8fbb328a2d5486783ccfff28f48"
+   "size": 1830,
+   "sha256": "b336764d140050f523a29543a1d9ce661afdcc05ae20c5a2b8ebcf4c8d61067b"
   },
   {
    "path": "cli/test/ajudas/cwd-isolado.js",
@@ -622,6 +622,11 @@
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
    "size": 4334,
    "sha256": "35b8561481c5b64bd34fc2f2c0a91c77db9b5dd8b51e6e1ba56923d7d157f3df"
+  },
+  {
+   "path": "cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js",
+   "size": 4669,
+   "sha256": "fd85ca6b488d10e4d7274625cff55e2a32277b16fbe4e9ca67b1a916e760a306"
   },
   {
    "path": "cli/test/u2-terminal-app-24-bits.test.js",
@@ -2675,8 +2680,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "1a36d02fd65c84fe7689dc6af6f6c6cb085d8df61c67dfedd497bc3bd8f1b511"
+   "size": 449,
+   "sha256": "749b51839b04a5a3446dafa4aa6b35ec51f66fd605f22b74c826def9a806ad4e"
   }
  ]
 }
