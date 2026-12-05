@@ -55,10 +55,10 @@ export function ucAEnsaiar(linhas) {
 }
 
 /**
- * @param {{ aoLinha: (linha: string) => void, aoFim: (fim: { codigo?: number | null, sinal?: string | null, erro?: string }) => void, script?: string, executavel?: string, cwd?: string, env?: NodeJS.ProcessEnv, esperaMs?: number, criar?: typeof spawn }} pedido
+ * @param {{ aoLinha: (linha: string) => void, aoFim: (fim: { codigo?: number | null, sinal?: string | null, erro?: string }) => void, script?: string, argumentos?: string[], executavel?: string, cwd?: string, env?: NodeJS.ProcessEnv, esperaMs?: number, criar?: typeof spawn }} pedido
  * @returns {{ cancelar: () => void, pid: number | undefined }}
  */
-export function lancarEnsaio({ aoLinha, aoFim, script = SCRIPT_DO_ENSAIO, executavel = process.execPath, cwd = process.cwd(), env = process.env, esperaMs = 5000, criar = spawn }) {
+export function lancarEnsaio({ aoLinha, aoFim, script = SCRIPT_DO_ENSAIO, argumentos = [], executavel = process.execPath, cwd = process.cwd(), env = process.env, esperaMs = 5000, criar = spawn }) {
     let cancelado = false;
     let terminou = false;
     const restos = { out: '', err: '' };
@@ -70,7 +70,7 @@ export function lancarEnsaio({ aoLinha, aoFim, script = SCRIPT_DO_ENSAIO, execut
     };
     const acabar = fim => { if (terminou || cancelado) return; terminou = true; aoFim(fim); };
 
-    const filho = criar(executavel, [script], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const filho = criar(executavel, [script, ...argumentos], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     filho.stdout?.setEncoding('utf8').on('data', p => juntar('out', p));
     filho.stderr?.setEncoding('utf8').on('data', p => juntar('err', p));
     filho.on('error', () => acabar({ erro: 'nao-arrancou' }));

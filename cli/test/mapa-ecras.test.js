@@ -10,7 +10,7 @@ const { MAPA_DE_ECRAS } = await import('../src/mapa-ecras.js');
 const { acaoDaTecla } = await import('../src/ecra-tatico.js');
 
 const ler = rel => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAutomacaoTecla: true, comConfiguracoes: true, comBoasVindas: true, janela: false };
+const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAssistente: true, comAutomacaoTecla: true, comConfiguracoes: true, comBoasVindas: true, janela: false };
 const comEcra = e => MAPA_DE_ECRAS.filter(x => x.ecra === e);
 
 test('mapa: todo o ecrã que o AppTatico sabe abrir tem entrada no quadro, com entrada e saída', () => {
@@ -28,7 +28,7 @@ test('mapa: todo o ecrã que o AppTatico sabe abrir tem entrada no quadro, com e
 });
 
 test('mapa: cada tecla de abrir faz o que o quadro diz, a partir dos ecrãs que o quadro diz, e de mais nenhum', () => {
-    const outros = ['ajuda', 'detalhes', 'paleta', 'turmas', 'ensaio', 'automacao', 'configuracoes', 'credenciais', 'boas-vindas', 'arranque', null];
+    const outros = ['ajuda', 'detalhes', 'paleta', 'turmas', 'ensaio', 'assistente', 'automacao', 'configuracoes', 'credenciais', 'boas-vindas', 'arranque', null];
     for (const e of MAPA_DE_ECRAS.filter(x => x.tecla)) {
         for (const desde of outros) {
             const feito = acaoDaTecla({ tecla: e.tecla, chave: {}, ecra: desde, ...TUDO });

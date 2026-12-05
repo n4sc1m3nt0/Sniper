@@ -1,6 +1,7 @@
 /**
  * `npm run assistente [-- --ucs código,código]`: lê a tua conta no InforEstudante (só leitura), propõe uma turma por tipo de aula de cada UC
  * (sem sobreposições, com as tuas preferências do config.json, se as tiveres) e escreve a proposta em `config.proposto.json`.
+ * Com `--listar` só escreve a lista de UCs («UC código nome»), sem abrir nenhuma (é o que o ecrã da CLI usa para deixar escolher as UCs).
  * Nunca clica em «Gravar» e nunca toca no `config.json`: quem o muda, com o teu «sim», é o `aplicarProposta` (D205). Recusa se o agendador
  * estiver ativo (regra 5). Camada fina sobre `src/assistente.js`; a lógica e os testes estão lá.
  */
@@ -10,7 +11,7 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
 const { lerConfig } = require('./config');
-const { prepararProposta, linhasDoAssistente } = require('./assistente');
+const { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs } = require('./assistente');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
 function ucsDosArgumentos(/** @type {string[]} */ argv) {
@@ -41,6 +42,12 @@ async function main(argv = process.argv.slice(2)) {
         console.log('A fazer login (via .env)...');
         await loginAutomatico(page, utilizador, palavraPasse);
         await irParaListaDeInscricoes(page);
+        if (argv.includes('--listar')) { // I4b-2a: só a lista de UCs (para o ecrã da CLI escolher); não abre nenhuma UC
+            const lista = await listarUcs({ fonte: fonteBrowser(page, { log: console.log }) });
+            if (lista.estado !== 'ok') throw new Error(`Não consegui ler a lista de UCs (${lista.motivo}).`);
+            for (const linha of linhasDaListaDeUcs(lista.ucs)) console.log(linha);
+            return;
+        }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
         const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias: preferenciasDoConfig() });
         console.log('');

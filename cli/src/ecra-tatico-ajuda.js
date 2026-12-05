@@ -20,6 +20,7 @@ const TECLAS = {
     d: 'detalhes',
     ':': 'comandos',
     e: 'ensaio',
+    i: 'assistente (lê a lista de UCs)',
     t: 'turmas',
     a: 'automação',
     c: 'configurações',

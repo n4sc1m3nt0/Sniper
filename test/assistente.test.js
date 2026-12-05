@@ -98,3 +98,30 @@ test('--ucs: aceita as duas formas, recusa códigos que não têm 8 dígitos e v
     assert.throws(() => ucsDosArgumentos(['--ucs', 'abc']), /8 dígitos/);
     assert.throws(() => ucsDosArgumentos(['--ucs']), /8 dígitos/);
 });
+
+// ---- I4b-2a: só a lista de UCs (para o ecrã escolher antes da leitura completa) ----
+const { listarUcs, linhasDaListaDeUcs } = require('../src/assistente');
+
+test('I4b-2a: listarUcs lê só a lista (nunca pede uma página de UC) e devolve código e nome', async () => {
+    let paginas = 0;
+    const r = await listarUcs({ fonte: fonte({ pagina: async () => { paginas++; throw new Error('não devia ler'); } }), agendadorAtivo: livre });
+    assert.equal(r.estado, 'ok');
+    assert.equal(paginas, 0);
+    assert.ok(r.ucs.length >= 2);
+    assert.ok(r.ucs.every(u => /^\d{8}$/.test(u.codigo) && u.nome));
+    assert.ok(r.ucs.some(u => u.codigo === '01000068'));
+});
+
+test('I4b-2a: com o agendador ativo recusa sem pedir a lista; sem tabela falha fechado', async () => {
+    let pedidos = 0;
+    const contar = fonte({ lista: async () => { pedidos++; return ler('lista.html'); } });
+    assert.deepEqual(await listarUcs({ fonte: contar, agendadorAtivo: () => ({ ativo: true }) }), { estado: 'recusado', motivo: 'agendador-ativo', ucs: [] });
+    assert.equal(pedidos, 0);
+    assert.deepEqual(await listarUcs({ fonte: fonte({ lista: async () => '<html></html>' }), agendadorAtivo: livre }), { estado: 'falhou', motivo: 'sem-tabela', ucs: [] });
+    assert.deepEqual(await listarUcs({ fonte: fonte({ lista: async () => { throw new Error('http://x?token=1'); } }), agendadorAtivo: livre }), { estado: 'falhou', motivo: 'lista-falhou', ucs: [] });
+});
+
+test('I4b-2a: as linhas da lista são «UC código nome» (uma por linha) e acabam com o total; o nome nunca traz quebras de linha', () => {
+    const linhas = linhasDaListaDeUcs([{ codigo: '01000068', nome: 'Análise\nMatemática I' }, { codigo: '01000079', nome: 'Estatística' }]);
+    assert.deepEqual(linhas, ['UC 01000068 Análise Matemática I', 'UC 01000079 Estatística', 'UCs: 2']);
+});
