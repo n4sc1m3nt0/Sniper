@@ -1,0 +1,61 @@
+/**
+ * `npm run assistente [-- --ucs código,código]`: lê a tua conta no InforEstudante (só leitura), propõe uma turma por tipo de aula de cada UC
+ * (sem sobreposições, com as tuas preferências do config.json, se as tiveres) e escreve a proposta em `config.proposto.json`.
+ * Nunca clica em «Gravar» e nunca toca no `config.json`: quem o muda, com o teu «sim», é o `aplicarProposta` (D205). Recusa se o agendador
+ * estiver ativo (regra 5). Camada fina sobre `src/assistente.js`; a lógica e os testes estão lá.
+ */
+require('dotenv').config();
+const { chromium } = require('playwright');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { recusarSeAgendadorAtivo } = require('./lock');
+const { fonteBrowser } = require('./fonteBrowser');
+const { lerConfig } = require('./config');
+const { prepararProposta, linhasDoAssistente } = require('./assistente');
+
+/** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
+function ucsDosArgumentos(/** @type {string[]} */ argv) {
+    const i = argv.findIndex(a => a === '--ucs' || a.startsWith('--ucs='));
+    if (i < 0) return undefined;
+    const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1] ?? '';
+    const codigos = valor.split(',').map(c => c.trim()).filter(Boolean);
+    if (!codigos.length || codigos.some(c => !/^\d{8}$/.test(c))) throw new Error('--ucs leva códigos de UC com 8 dígitos, separados por vírgulas.');
+    return codigos;
+}
+
+/** As preferências de horário do config.json, se ele existir e for válido; sem elas, a proposta usa só a ordem das turmas. */
+function preferenciasDoConfig() {
+    try { return lerConfig().preferenciasHorario ?? {}; } catch { return {}; }
+}
+
+async function main(argv = process.argv.slice(2)) {
+    recusarSeAgendadorAtivo('assistente');
+    const ucs = ucsDosArgumentos(argv);
+    const utilizador = process.env.INFORESTUDANTE_USER;
+    const palavraPasse = process.env.INFORESTUDANTE_PASS;
+    if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o assistente.');
+
+    // Uma sessão, uma aba, uma UC de cada vez (regra 5).
+    const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
+    try {
+        const page = await (await browser.newContext()).newPage();
+        console.log('A fazer login (via .env)...');
+        await loginAutomatico(page, utilizador, palavraPasse);
+        await irParaListaDeInscricoes(page);
+        console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias: preferenciasDoConfig() });
+        console.log('');
+        for (const linha of linhasDoAssistente(resultado)) console.log(linha);
+        if (resultado.estado !== 'ok') process.exitCode = 1;
+    } finally {
+        await browser.close();
+    }
+}
+
+if (require.main === module) {
+    main().catch(err => {
+        console.error('Erro:', /** @type {Error} */ (err).message);
+        process.exit(1);
+    });
+}
+
+module.exports = { main, ucsDosArgumentos };

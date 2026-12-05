@@ -12,6 +12,7 @@
     "preflight": "node src/preflight.js",
     "configurar": "node src/configurar-cli.js",
     "ler-plataforma": "node src/ler-plataforma-cli.js",
+    "assistente": "node src/assistente-cli.js",
     "otimizar": "node src/otimizar.js",
     "estado": "node src/estado-cli.js",
     "relatorio": "node src/relatorio.js",

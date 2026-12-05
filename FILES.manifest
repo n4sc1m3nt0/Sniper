@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	19619fb3	61364
+CHANGELOG.md	3c87209c	63016
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	fb95a4a1	72772
+FILES.baseline.json	d54fa124	73065
 README.md	95c1d977	28642
-ROADMAP.md	f78e8da2	125330
-SNIPER_PROJECT_STATUS-234.md	7a4bb1db	238761
+ROADMAP.md	0d43a2e3	125583
+SNIPER_PROJECT_STATUS-235.md	82f6167b	239773
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -41,7 +41,7 @@ cli/src/mapa-ecras.js	4d8f9cb3	3481
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	9032e684	2283
 cli/src/onboarding.js	26f22e53	1865
-cli/src/paleta.js	140b0db7	2027
+cli/src/paleta.js	7e07910a	2041
 cli/src/pecas-taticas.js	87c59351	4811
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
@@ -134,7 +134,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	595c826a	15640
+docs/PLANO-iA-E-LANCAMENTO.md	0e2764d7	15730
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -300,11 +300,13 @@ docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
 mock/servidor.js	71eee8be	26426
 package-lock.json	b197303c	15131
-package.json	a9bf5b73	1780
+package.json	24a4c18c	1828
 scripts/check.js	cb5d7851	2407
 src/agendar.js	0d6f2cd9	14802
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	728ead1c	5359
+src/assistente-cli.js	97b24e04	3165
+src/assistente.js	8a9c23b5	3734
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
 src/config.js	6e52fe1d	11389
@@ -371,6 +373,7 @@ test/anonimizar-campos-feed.test.js	f33ff350	4225
 test/anonimizar-docentes.test.js	2e11f33c	7187
 test/anonimizar.test.js	f041a25b	5745
 test/aplicar-proposta.test.js	eb7226bb	5821
+test/assistente.test.js	0581747e	5767
 test/calendario.test.js	32160a7f	6256
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
@@ -466,4 +469,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ffcfdc32	449
+version.mjs	3c468ac1	449
