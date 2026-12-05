@@ -175,3 +175,10 @@ Cada fatia segue as regras de sempre: testes primeiro e vistos a falhar, uma tar
 - Nada foi corrido: é desenho. O espaço de procura do planeador (P2), a existência de uma lista do 2.º semestre com datas por UC (D207) e o que o site faz ao trocar de turma (G-4) estão por ver.
 - As fixtures têm os docentes anonimizados: a preferência por docentes só se prova com dados reais da conta, que não entram no repositório.
 - Não se sabe se as vagas aparecem úteis **antes** da abertura.
+
+## 9. Identidade visual do iA (R264, D265, D266; só docs, por aceitar)
+
+O dono pediu (R264) que o iA tenha uma **cor de destaque só dele**, para se notar a importância, e que tudo o que refere o iA a use. A proposta (laranja `#FF8A3D`, os números, o que ganha e o que não ganha a cor, e os testes) está em `docs/DESIGN-CLI.md`, secção «Cor do iA, controlos e rato». Duas coisas que pertencem a este documento:
+
+- **«Modo iA» ou assistente?** A D204 (aceite pelo dono na R192) definiu o iA como um **assistente** da CLI, não um modo persistente, e não é o `src/modo.js`. O dono escreveu agora «modo iA». A D266 pergunta se isso muda algo. Proposta: manter a D204 e acrescentar um indicador `iA ●` no cabeçalho **enquanto o iA tiver algo armado, agendado ou a vigiar**, que é onde a importância da cor mais conta (o iA pode armar a gravação real, D209). **Por ver:** se os ficheiros de estado de hoje dizem que o iA armou, agendou ou vigia; se não dizem, é uma fatia de núcleo antes de ser uma de cor.
+- **Estado do nível 1:** as fatias I1 a I6 têm todas rondas de código feitas (R227 a R248, segundo o ROADMAP); o que falta delas são gates do dono (por exemplo G-16, G-20 a G-22). O nível 2 (C3.11, P1 a P10) e o 2b (D217) continuam por construir, e a D208 (os três níveis) está **por aceitar**.

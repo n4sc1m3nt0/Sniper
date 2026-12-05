@@ -105,6 +105,7 @@ Fundo geral e cor de texto são os do terminal; só os fundos de realce são pin
 - **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro. **Desde a R173 (T7, D182) a opção `--tema` já não existe: o ecrã tático tem um só tema escuro.**
 - **Sem cor** (`NO_COLOR` ou `--cores 0`): o estado vê-se só pelos símbolos e pelo texto.
 - Verde, amarelo e rosa só significam estado; a identidade é a cor do foco e dos títulos.
+- **Laranja (R264, D265, por aceitar): só significa iA.** Ver «Cor do iA, controlos e rato» no fim deste documento. Nem o amarelo do aviso, nem o rosa da marca e do modo real, nem o vermelho do erro passam a querer dizer iA.
 - Nomes antigos que o código ainda usa: `atenuado` e `borda` são o secundário, `info` são os dados; `fundo`, `barraEstado` e `texto` não têm cor (a do terminal). A etiqueta do modo (R122) é texto com um ponto de cor; `tintaSobreCor` já não é usada por ela.
 
 ## Símbolos (D92, D96)
@@ -254,3 +255,47 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 - Escreve-se com `ESC ] 0 ; texto BEL` (janela e separador) quando o ecrã muda, só num terminal interativo; o texto vem só da tabela, nunca de ficheiros nem de dados.
 - À saída (`q`, `Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).
 - Código (R200): `cli/src/titulo-janela.js` (`tituloDaJanela`, `sequenciaDoTitulo`, `GUARDAR_TITULO` = `CSI 22;0t`, `REPOR_TITULO` = `CSI 23;0t`); o `AppTatico` recebe `titulo.definir` e escreve-o quando o ecrã ou o modo mudam; a entrada guarda o título antes de desenhar e repõe-no no `finally`, depois do rato. Um ecrã que não esteja no quadro dá só «Sniper» (nunca se escreve o que vem de fora); um modo desconhecido mostra « · GRAVAÇÃO REAL». Testes: `cli/test/u2b-titulo-da-janela.test.js`.
+
+## Cor do iA, controlos e rato (R264: D265 a D269, só docs, por aceitar)
+
+Pedido do dono na ronda 264: o iA ganha uma **cor de destaque própria**, «para se notar a importância» (um amarelo ou laranja que ainda não tenha sido usado, e **tudo o que refere o iA** nela); a **navegação e os controlos** da CLI voltam a ser melhorados; e a CLI passa a ter **suporte de rato**. Nada disto está feito: nenhum código nem teste mudou nesta ronda. Os números de cor abaixo foram medidos com um script nesta ronda (ainda não estão num teste).
+
+### A cor do iA (D265)
+
+- **Proposta: `#FF8A3D` (laranja).** Contraste com o fundo `#191A1C`: 7,4:1; com a linha selecionada `#2C1220`: 7,4:1 (o tema exige 4,5:1, D163). Distância de cor (CIE76) às outras cores do tema: aviso `#F2B84B` 30, vermelho `#FF5F5F` 35, marca `#F0386B` 56, sucesso `#5FD38A` 94, dados `#6FB1FF` 110. A D185 mediu a marca a 21 do vermelho (não diz que fórmula usou: a comparação com o 21 é só indicativa).
+- **Porque não amarelo:** o amarelo já é o aviso e o «incerto» (`#F2B84B`, e o ponto da simulação). Os amarelos medidos (`#E8A317`, `#FFA94D`) ficam a 14 do aviso, perto demais para um erro de leitura num sítio onde ler mal custa (um «incerto» a parecer iA, ou ao contrário). Um laranja mais claro (`#FF9A3C`) fica a 21. O `#FF8A3D` é o mais afastado do aviso e do vermelho que ainda se lê como «amarelo/laranja».
+- **Regra nova:** o laranja só significa iA, como o verde, o amarelo e o rosa só significam estado. O iA nunca usa as cores de estado para se identificar, e o estado nunca usa o laranja.
+- **Só 24 bits** (D167): não há arredondamento para 256 nem 16 cores. Sem cor (`NO_COLOR`, `--cores 0`) o iA reconhece-se pelo texto «iA»; nada depende só da cor.
+- **O que ganha a cor (proposta, D266):** a palavra «iA» onde quer que apareça; a tecla `i` e o seu texto no rodapé; o nome do ecrã do assistente, o trilho e o título dos painéis dentro dele; as linhas em que o iA propõe, com os motivos; o texto da ajuda que fala do iA; e, **se o D266 for aceite**, um indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar.
+- **O que não ganha a cor:** os dados (UCs, turmas, horas, vagas) e os estados (verde, amarelo, vermelho) mesmo dentro do assistente, para o laranja não se confundir com um aviso por estar em todo o lado. O título da janela não leva cor (é texto).
+- **Como se garante:** uma só peça (`pecas-taticas.js`) escreve o iA; um teste de contraste com o fundo e com a linha selecionada (junto ao da D163); e um teste que **falha se aparecer a palavra «iA» escrita à mão** num ecrã fora dessa peça. Hoje a palavra aparece em `ecra-tatico-assistente.js`, `ecra-tatico.js` e `pecas-taticas.js`; o ecrã chama-se «Assistente», por isso o inventário da fatia tem de procurar também isso.
+- **Por ver:** o aspeto no Terminal.app do Mac do dono (gate do dono, a abrir com o código).
+
+### Navegação e controlos (D267)
+
+A navegação já foi tratada várias vezes (D184 a D186, U4, U5) e a **U11** ficou à espera de casos concretos do dono. O dono voltou a pedir melhoria. A proposta é **não redesenhar às cegas**:
+
+1. O dono dá casos concretos, no formato «carrego X em Y e esperava Z» (a U11 já os pedia).
+2. Uma ronda de **auditoria só de leitura** compara o mapa de teclas de hoje (`cli/src/mapa-ecras.js`, tabela acima) com um modelo coerente: as mesmas teclas a fazer a mesma coisa em todos os ecrãs, Esc sempre «voltar», o rodapé sempre a dizer o que cada tecla faz, e o que se pode fazer só com o teclado, só com o rato ou com ambos. Sai um documento como o `docs/AUDIT-UX-CLI-RONDA-188.md`.
+3. Depois, **uma fatia por grupo de ecrãs**, testes primeiro.
+
+A navegação vem **antes** do rato: o rato aciona as mesmas ações que o teclado, por isso construí-lo sobre a navegação antiga era para refazer.
+
+### Suporte de rato (D268)
+
+**Hoje (lido no código, R264):** `cli/src/ecra-tatico.js` liga `ESC[?1000h ESC[?1006h` (botões e coordenadas SGR) e desliga à saída, só para a roda não rolar o histórico do shell (D168). O comentário no código diz que o Ink descarta as sequências de rato: a app **ignora cliques e roda**. Nos ecrãs com campo de texto o rato fica desligado (D193) para o Cmd+V, o clique direito e a seleção ficarem do terminal.
+
+**O que se quer:** cliques e roda a fazerem coisas. Proposta de âmbito:
+
+- **Cliques:** escolher uma linha de uma lista (turmas, UCs, configurações, paleta); abrir um ecrã pela tecla do rodapé; voltar. A roda percorre as listas.
+- **Nunca por clique:** confirmar o «sim», gravar, armar a gravação real, aplicar uma proposta, remover a automação ou sair com alterações por gravar. Tudo o que tem efeito fora do ecrã continua só no teclado (proposta minha: um clique sem querer, ou numa linha que mudou de sítio entre dois desenhos, não pode ter efeito fora do ecrã; o «sim» escrito já é essa guarda).
+- **Sem rato onde se escreve:** os ecrãs com campo de texto continuam com o rato ao terminal (D193).
+- **Sem hover:** só botões e roda (`?1000`/`?1006`, os que já se ligam); não se liga o movimento (`?1002`/`?1003`), que enche a entrada de eventos.
+- **Seleção de texto:** continua a pedir a tecla Option com o rato ligado (já documentado acima).
+
+**Partes (a medir na primeira fatia):** (a) um *parser* puro das sequências SGR (`ESC [ < b ; x ; y M|m`; roda = botões 64 e 65), com testes sem terminal; (b) como a app as recebe sem o Ink as descartar (por ver: não sei hoje se se interceta o `stdin` antes do Ink ou de outra forma; decide-se com um teste); (c) regiões clicáveis por ecrã (posição e tamanho de cada linha, a medir no desenho, a 60×20, 80×24 e 120×30); (d) ligar às ações do teclado, sem caminho novo para o que tem efeito real.
+**Por ver:** o Terminal.app, o iTerm2 e o JetBrains a enviarem as sequências como se espera (gate do dono, no Mac).
+
+### Ordem (D269)
+
+U13 (a cor do iA) é a mais curta e não depende de nada; depois o iA nível 2 (D266); depois a U11 (navegação, com auditoria primeiro); depois a U12 (rato); **a C6.3 (o site) fica depois**, como o dono pediu. As numerações U11 a U13 e as decisões D265 a D269 estão no ROADMAP.
