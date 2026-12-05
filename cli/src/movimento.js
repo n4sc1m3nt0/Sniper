@@ -1,5 +1,5 @@
 // Movimento da CLI (R128, D128; R160, D177): o spinner de pontos ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ e o brilho que atravessa o texto de «a trabalhar»
-// (só as peças: quem as desenha é o ecrã tático do ensaio).
+// (só as peças: quem as desenha é o ecrã do ensaio).
 // Só numa linha, sem campo de estrelas nem mascote. No máximo 10 atualizações por segundo, em
 // qualquer modo (D176: a 1 por segundo no dia D o spinner soluçava), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
 // negrito, para se ver também sem cor (NO_COLOR). Fora de um terminal interativo a CLI nem

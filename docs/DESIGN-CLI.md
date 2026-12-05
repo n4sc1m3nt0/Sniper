@@ -1,6 +1,6 @@
 # Aspeto da CLI guiada (C3.8)
 
-> **Nota (R144, D157):** a direção visual mudou. O mockup HTML antigo é arquivo e o modelo da CLI é agora a linguagem tática, em React Ink de raiz (`docs/modelo/LEIA-ME.md`). Onde este documento (paleta lilás/salmão, degradé do nome, «o mockup manda») e o modelo novo diferirem, **manda o modelo novo**; a revisão deste texto faz-se quando o ecrã de estado novo existir (D158). Os princípios e as regras de comportamento (honesta antes de bonita, a CLI só mostra) não mudam.
+> **Nota (R144, D157):** a direção visual mudou. O mockup HTML antigo é arquivo e o modelo da CLI é agora o aspeto atual, em React Ink de raiz (`docs/modelo/LEIA-ME.md`). Onde este documento (paleta lilás/salmão, degradé do nome, «o mockup manda») e o modelo novo diferirem, **manda o modelo novo**; a revisão deste texto faz-se quando o ecrã de estado novo existir (D158). Os princípios e as regras de comportamento (honesta antes de bonita, a CLI só mostra) não mudam.
 
 Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revisto na ronda 101 (D96). Direção visual revista na ronda 119 (D118, D119, D122, D123; ver a secção «Direção visual revista»). É a referência da 1.ª fatia da C3.8 (D88). Se o aspeto real num terminal não bater com isto, muda-se este documento primeiro e o código depois. Não há código nesta ronda.
 
@@ -102,7 +102,7 @@ Pressupõe-se um terminal com UTF-8 (Windows Terminal, iTerm2, o Terminal do mac
 Fundo geral e cor de texto são os do terminal; só os fundos de realce são pintados (D142, R136). Sete papéis de cor (tabela em «Direção visual revista») em dois temas, escuro e claro, com um tom escolhido para cada profundidade.
 
 - **Profundidade** (a primeira regra que se aplica): `--cores 24|256|16|0`; `NO_COLOR` (sem cor); `FORCE_COLOR` (0, 1, 2, 3); `COLORTERM=truecolor` ou `24bit`, ou Windows Terminal (`WT_SESSION`): 24 bits; `TERM=dumb`: sem cor; `TERM_PROGRAM=Apple_Terminal` (Terminal.app): 24 bits, sem `--cores` (U2, R199); `TERM` com `256color`: 256 cores; o resto: 16 cores. O ponto de arranque (`principal.js`) escolhe-a antes de carregar o Ink e alinha o `FORCE_COLOR` com ela, porque o chalk do Ink só o lê ao carregar.
-- **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro. **Desde a R173 (T7, D182) a opção `--tema` já não existe: o ecrã tático tem um só tema escuro.**
+- **Tema:** `--tema claro|escuro`; sem ele, o fundo de `COLORFGBG` (7 e 15 são claros); na dúvida, escuro. **Desde a R173 (T7, D182) a opção `--tema` já não existe: o ecrã tem um só tema escuro.**
 - **Sem cor** (`NO_COLOR` ou `--cores 0`): o estado vê-se só pelos símbolos e pelo texto.
 - Verde, amarelo e rosa só significam estado; a identidade é a cor do foco e dos títulos.
 - **Laranja (R264, D265, por aceitar): só significa iA.** Ver «Cor do iA, controlos e rato» no fim deste documento. Nem o amarelo do aviso, nem o rosa da marca e do modo real, nem o vermelho do erro passam a querer dizer iA.
@@ -146,17 +146,17 @@ Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no má
 
 Testes de componentes com `ink-testing-library`, vistos falhar primeiro: o quadro (sem cor) por tamanho de terminal (60×20, 80×24, 120×30), o ecrã a ocupar o terminal sem pintar fundo, e o arranque e a saída do ecrã alternativo (o terminal fica restaurado também com Ctrl+C e com um erro). O aspeto real, as cores e o teclado verificam-se no G-10, com capturas de ecrã do dono num Mac e num Windows.
 
-## Ecrã tático no Terminal.app (R148, D168 e D169)
+## Ecrã no Terminal.app (R148, D168 e D169)
 
-- **Moldura (Terminal.app, R149, D170):** o `--tatico` põe o fundo do separador em `#191A1C` por AppleScript e repõe a cor original à saída (se o processo for morto à força, fecha o separador para repor). **Nos outros terminais** (D169) o ecrã pinta todas as células, mas a margem interior da janela do Terminal.app é da cor de fundo do perfil e não se pode pintar a partir da app. Cria um perfil só para o Sniper (Ajustes › Perfis) e põe a cor de fundo em `#191A1C` (Texto › Cor de fundo); a margem fica igual ao ecrã.
+- **Moldura (Terminal.app, R149, D170):** a CLI põe o fundo do separador em `#191A1C` por AppleScript e repõe a cor original à saída (se o processo for morto à força, fecha o separador para repor). **Nos outros terminais** (D169) o ecrã pinta todas as células, mas a margem interior da janela do Terminal.app é da cor de fundo do perfil e não se pode pintar a partir da app. Cria um perfil só para o Sniper (Ajustes › Perfis) e põe a cor de fundo em `#191A1C` (Texto › Cor de fundo); a margem fica igual ao ecrã.
 - **24 bits:** o Terminal.app não anuncia `COLORTERM=truecolor`, mas desde a R199 (U2, D190) a CLI reconhece-o por `TERM_PROGRAM=Apple_Terminal` e arranca em 24 bits sem `--cores 24` (visto a funcionar no Mac do dono com `--cores 24`, 2026-12-01; **sem a opção ainda por ver**, gate do dono). Noutros terminais sem `COLORTERM` mantém-se o aviso e `--cores 24`.
-- **Dados reais (R152):** `--tatico` lê `agendador.estado.json`, `estado.json` e o fim do `agendador.log` a cada segundo (só leitura); `--tatico --demo` mostra os dez estados fixos do modelo (← →). Uma verificação que o núcleo não escreveu aparece como `·` «sem dados», nunca como certa. Desde a R154 o núcleo escreve Sessão, Horários e Página (D135) em `prontidao` a cada ponto de controlo, antes disso ficavam sempre «sem dados».
-- **Roda do rato:** o `--tatico` liga o modo de rato para a roda não rolar o histórico do shell por cima do ecrã. Com ele ligado, selecionar texto pede a tecla Option.
-- **Migração para o tático (R162, D178, D179):** o estilo antigo vai desaparecer; o plano e a ordem (T1 a T8) estão no ROADMAP, «C3.8b». **Hoje, no `--tatico`:** o primeiro arranque (boas-vindas com a barra de passos e o estado das credenciais; Enter continua, `s` salta nas boas-vindas, `q` fecha; o fluxo que escreve as credenciais ainda não existe, T3b), o estado, a ajuda (`?`), os detalhes (`d`) e a paleta de comandos (`:`, só mostra o comando). Com um ecrã aberto o Esc fecha-o em vez de sair e não se abre outro por cima; `q` sai sempre, menos na paleta, onde escreve na pesquisa. O rodapé só mostra as teclas que fazem algo (`TECLAS_VIVAS` em `ecra-tatico.js`), e cada passo acrescenta a sua. O resto (consola `l`, fluxo das credenciais, credenciais, turmas, ensaio, automação) continua no estilo antigo, que é o de `npm run cli` até ao T7.
+- **Dados reais (R152):** a CLI lê `agendador.estado.json`, `estado.json` e o fim do `agendador.log` a cada segundo (só leitura); `--demo` mostra os dez estados fixos do modelo (← →). Uma verificação que o núcleo não escreveu aparece como `·` «sem dados», nunca como certa. Desde a R154 o núcleo escreve Sessão, Horários e Página (D135) em `prontidao` a cada ponto de controlo, antes disso ficavam sempre «sem dados».
+- **Roda do rato:** a CLI liga o modo de rato para a roda não rolar o histórico do shell por cima do ecrã. Com ele ligado, selecionar texto pede a tecla Option.
+- **Migração para o aspeto atual (R162, D178, D179):** o estilo antigo vai desaparecer; o plano e a ordem (T1 a T8) estão no ROADMAP, «C3.8b». **Hoje:** o primeiro arranque (boas-vindas com a barra de passos e o estado das credenciais; Enter continua, `s` salta nas boas-vindas, `q` fecha; o fluxo que escreve as credenciais ainda não existe, T3b), o estado, a ajuda (`?`), os detalhes (`d`) e a paleta de comandos (`:`, só mostra o comando). Com um ecrã aberto o Esc fecha-o em vez de sair e não se abre outro por cima; `q` sai sempre, menos na paleta, onde escreve na pesquisa. O rodapé só mostra as teclas que fazem algo (`TECLAS_VIVAS` em `app.js`), e cada passo acrescenta a sua. O resto (consola `l`, fluxo das credenciais, credenciais, turmas, ensaio, automação) continua no estilo antigo, que é o de `npm run cli` até ao T7.
 
 ## Navegação e cor da marca (R176: D184, D185 e D186)
 
-O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para navegar pelas turmas nem pelas configurações livremente; a moldura não tem a cor do fundo; a UI parece por terminar, falta cor no nome e nos acentos. Esta secção fixa o que se quer; o código vem nas rondas R177 e R178.
+O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar pelas turmas nem pelas configurações livremente; a moldura não tem a cor do fundo; a UI parece por terminar, falta cor no nome e nos acentos. Esta secção fixa o que se quer; o código vem nas rondas R177 e R178.
 
 ### Mapa de ecrãs e teclas (como está no código na R182; o quadro de dados é `cli/src/mapa-ecras.js` e `cli/test/mapa-ecras.test.js` compara os dois)
 
@@ -176,7 +176,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 | Boas-vindas | no primeiro arranque | Enter continua, `s` salta, `q` ou Esc fecham | — |
 | Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, Esc volta às boas-vindas (com `--arranque` fecha), `q` fecha | — |
 
-### O que falha hoje (lido no código, `acaoDaTecla` em `ecra-tatico.js`)
+### O que falha hoje (lido no código, `acaoDaTecla` em `app.js`)
 
 1. Todas as teclas de abrir (`t`, `e`, `a`, `d`, `?`, `:`) só funcionam **a partir do estado**: de dentro de um ecrã é preciso fechar primeiro.
 2. **Não há ecrã de configurações.** O que o dono quer mudar (credenciais, modo, hora H, automação) está espalhado ou só no `.env` e no `config.json`.
@@ -201,7 +201,7 @@ O dono viu a CLI tática no Terminal (gates R170 a R175) e disse: não dá para 
 
 - O nome «SNIPER» no cabeçalho e os acentos (a marca da linha selecionada, o selo, os títulos) usam uma **cor de marca** vermelha.
 - É um vermelho **diferente do vermelho de erro**, para um erro não parecer só mais um acento. O de erro continua a ser o único que quer dizer «falhou» (D150).
-- Contraste mínimo de 4,5:1 com o fundo `#191A1C` (R236; era `#141416`), medido em teste, como na D163. **Fixada na R184: `#F0386B`** (`TATICO.marca`; 4,8:1 com o fundo, ΔE 21 do vermelho de erro `#FF5F5F`, ambos medidos em `cli/test/cor-de-marca.test.js`). Marca o nome «SNIPER», a linha `━` do cabeçalho, a marca da linha selecionada (`▌` no estado e na paleta, `❯` nas Configurações e nas turmas, e a turma selecionada) e o nome de cada título de secção (a contagem fica na cor do texto). **O dono aceitou o framboesa na R186.** Feito na R184 e R186.
+- Contraste mínimo de 4,5:1 com o fundo `#191A1C` (R236; era `#141416`), medido em teste, como na D163. **Fixada na R184: `#F0386B`** (`ASPETO.marca`; 4,8:1 com o fundo, ΔE 21 do vermelho de erro `#FF5F5F`, ambos medidos em `cli/test/cor-de-marca.test.js`). Marca o nome «SNIPER», a linha `━` do cabeçalho, a marca da linha selecionada (`▌` no estado e na paleta, `❯` nas Configurações e nas turmas, e a turma selecionada) e o nome de cada título de secção (a contagem fica na cor do texto). **O dono aceitou o framboesa na R186.** Feito na R184 e R186.
 - Escolhida a opção A (marca distinta do erro) por defeito; o dono pode mudar para B (o mesmo vermelho) até à R178.
 
 ### D186: moldura
@@ -254,7 +254,7 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 - Em gravação real acrescenta « · GRAVAÇÃO REAL»; em simulação não acrescenta nada.
 - Escreve-se com `ESC ] 0 ; texto BEL` (janela e separador) quando o ecrã muda, só num terminal interativo; o texto vem só da tabela, nunca de ficheiros nem de dados.
 - À saída (`q`, `Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).
-- Código (R200): `cli/src/titulo-janela.js` (`tituloDaJanela`, `sequenciaDoTitulo`, `GUARDAR_TITULO` = `CSI 22;0t`, `REPOR_TITULO` = `CSI 23;0t`); o `AppTatico` recebe `titulo.definir` e escreve-o quando o ecrã ou o modo mudam; a entrada guarda o título antes de desenhar e repõe-no no `finally`, depois do rato. Um ecrã que não esteja no quadro dá só «Sniper» (nunca se escreve o que vem de fora); um modo desconhecido mostra « · GRAVAÇÃO REAL». Testes: `cli/test/u2b-titulo-da-janela.test.js`.
+- Código (R200): `cli/src/titulo-janela.js` (`tituloDaJanela`, `sequenciaDoTitulo`, `GUARDAR_TITULO` = `CSI 22;0t`, `REPOR_TITULO` = `CSI 23;0t`); o `App` recebe `titulo.definir` e escreve-o quando o ecrã ou o modo mudam; a entrada guarda o título antes de desenhar e repõe-no no `finally`, depois do rato. Um ecrã que não esteja no quadro dá só «Sniper» (nunca se escreve o que vem de fora); um modo desconhecido mostra « · GRAVAÇÃO REAL». Testes: `cli/test/u2b-titulo-da-janela.test.js`.
 
 ## Cor do iA, controlos e rato (R264: D265 a D269, aceites na R266)
 
@@ -268,7 +268,7 @@ Pedido do dono na ronda 264: o iA ganha uma **cor de destaque própria**, «para
 - **Só 24 bits** (D167): não há arredondamento para 256 nem 16 cores. Sem cor (`NO_COLOR`, `--cores 0`) o iA reconhece-se pelo texto «iA»; nada depende só da cor.
 - **O que ganha a cor (proposta, D266):** a palavra «iA» onde quer que apareça; a tecla `i` e o seu texto no rodapé; o nome do ecrã do assistente, o trilho e o título dos painéis dentro dele; as linhas em que o iA propõe, com os motivos; o texto da ajuda que fala do iA; e, **se o D266 for aceite**, um indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar.
 - **O que não ganha a cor:** os dados (UCs, turmas, horas, vagas) e os estados (verde, amarelo, vermelho) mesmo dentro do assistente, para o laranja não se confundir com um aviso por estar em todo o lado. O título da janela não leva cor (é texto).
-- **Como se garante:** uma só peça (`pecas-taticas.js`) escreve o iA; um teste de contraste com o fundo e com a linha selecionada (junto ao da D163); e um teste que **falha se aparecer a palavra «iA» escrita à mão** num ecrã fora dessa peça. Hoje a palavra aparece em `ecra-tatico-assistente.js`, `ecra-tatico.js` e `pecas-taticas.js`; o ecrã chama-se «Assistente», por isso o inventário da fatia tem de procurar também isso.
+- **Como se garante:** uma só peça (`pecas.js`) escreve o iA; um teste de contraste com o fundo e com a linha selecionada (junto ao da D163); e um teste que **falha se aparecer a palavra «iA» escrita à mão** num ecrã fora dessa peça. Hoje a palavra aparece em `ecra-assistente.js`, `app.js` e `pecas.js`; o ecrã chama-se «Assistente», por isso o inventário da fatia tem de procurar também isso.
 - **Por ver:** o aspeto no Terminal.app do Mac do dono (gate do dono, a abrir quando a U13b puser a cor nos ecrãs).
 
 ### Navegação e controlos (D267)
@@ -283,7 +283,7 @@ A navegação vem **antes** do rato: o rato aciona as mesmas ações que o tecla
 
 ### Suporte de rato (D268)
 
-**Hoje (lido no código, R264):** `cli/src/ecra-tatico.js` liga `ESC[?1000h ESC[?1006h` (botões e coordenadas SGR) e desliga à saída, só para a roda não rolar o histórico do shell (D168). O comentário no código diz que o Ink descarta as sequências de rato: a app **ignora cliques e roda**. Nos ecrãs com campo de texto o rato fica desligado (D193) para o Cmd+V, o clique direito e a seleção ficarem do terminal.
+**Hoje (lido no código, R264):** `cli/src/app.js` liga `ESC[?1000h ESC[?1006h` (botões e coordenadas SGR) e desliga à saída, só para a roda não rolar o histórico do shell (D168). O comentário no código diz que o Ink descarta as sequências de rato: a app **ignora cliques e roda**. Nos ecrãs com campo de texto o rato fica desligado (D193) para o Cmd+V, o clique direito e a seleção ficarem do terminal.
 
 **O que se quer:** cliques e roda a fazerem coisas. Proposta de âmbito:
 

@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // (que leem a proposta de novo). Nenhum teste lança o `configurar` a sério: o lançador é sempre um falso (regra 1 e 2; nada de rede nem de processos).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppTatico, acaoDaTecla } = await import('../src/ecra-tatico.js');
+const { App, acaoDaTecla } = await import('../src/app.js');
 const { trilhoDoEcra } = await import('../src/trilho.js');
 const { tituloDaJanela } = await import('../src/titulo-janela.js');
 
@@ -29,7 +29,7 @@ function montar({ proposta = SEM_PROPOSTA, ...extra } = {}) {
     const falso = lancadorFalso();
     const leituras = { n: 0, atual: proposta };
     const lerTurmas = () => { leituras.n++; return leituras.atual; };
-    const a = render(h(AppTatico, { lerTurmas, lancarConfigurar: falso.lancar, semMovimento: true, ...extra }));
+    const a = render(h(App, { lerTurmas, lancarConfigurar: falso.lancar, semMovimento: true, ...extra }));
     const quadro = () => semCor(a.lastFrame());
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, quadro, premir, falso, leituras };
@@ -121,10 +121,10 @@ test('o Enter das turmas NÃO abre o configurar com proposta legível, nem sem g
 });
 
 test('perto da hora H (com as turmas já abertas) o Enter não chama o configurar; fora dela chama uma vez', async () => {
-    const { FluxoTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
+    const { FluxoTurmas } = await import('../src/ecra-escolher-turmas.js');
     for (const [janela, esperado] of [[true, 0], [false, 1]]) {
         let chamadas = 0;
-        const a = render(h(FluxoTurmasTatico, { modo: 'simulacao', hora: '10:00:00', proposta: SEM_PROPOSTA, janela, aoTerminar() {}, aoConfigurar: () => { chamadas++; }, colunas: 100, linhas: 30 }));
+        const a = render(h(FluxoTurmas, { modo: 'simulacao', hora: '10:00:00', proposta: SEM_PROPOSTA, janela, aoTerminar() {}, aoConfigurar: () => { chamadas++; }, colunas: 100, linhas: 30 }));
         try {
             a.stdin.write(ENTER);
             await esperar();

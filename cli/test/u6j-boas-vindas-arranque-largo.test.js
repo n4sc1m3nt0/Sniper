@@ -7,7 +7,7 @@ import { createElement as h } from 'react';
 // o painel ONDE FICA à direita (onde ficam, e o que fazer quando faltam). Abaixo de 100×30 uma coluna, como estava. Só desenho (D106: nunca valores do .env).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraBoasVindasTatico, EcraArranqueTatico } = await import('../src/ecra-tatico-arranque.js');
+const { EcraBoasVindas, EcraArranque } = await import('../src/ecra-arranque.js');
 
 const limpo = quadro => quadro.replace(/\u001B\[[0-9;]*m/gu, '');
 const linhasDe = quadro => limpo(quadro).split('\n');
@@ -17,8 +17,8 @@ const esqColado = quadro => linhasDe(quadro).map(l => l.slice(0, 71)).join(' ').
 const direita = quadro => linhasDe(quadro).map(l => l.slice(71)).join(' ').replace(/\s+/gu, ' ');
 const nada = { existe: false, utilizador: false, palavraPasse: false };
 const completas = { existe: true, utilizador: true, palavraPasse: true };
-const vindas = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraBoasVindasTatico, { modo: 'simulacao', hora: '14:32', credenciais: nada, turmasPorEscolher: 5, colunas, linhas, ...extra })).lastFrame();
-const arranque = (credenciais = nada, colunas = 100, linhas = 30, extra = {}) => render(h(EcraArranqueTatico, { modo: 'simulacao', hora: '14:32', credenciais, colunas, linhas, ...extra })).lastFrame();
+const vindas = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: nada, turmasPorEscolher: 5, colunas, linhas, ...extra })).lastFrame();
+const arranque = (credenciais = nada, colunas = 100, linhas = 30, extra = {}) => render(h(EcraArranque, { modo: 'simulacao', hora: '14:32', credenciais, colunas, linhas, ...extra })).lastFrame();
 
 test('boas-vindas largas (100×30): o painel NOTA fica à direita; o passo e a barra à esquerda', () => {
     const q = vindas();

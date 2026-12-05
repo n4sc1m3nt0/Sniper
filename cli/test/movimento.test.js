@@ -9,7 +9,7 @@ const { PONTOS, fotogramaDosPontos, segmentosDoBrilho, intervaloDeMovimento, use
 
 const espera = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-// Uma sonda: só mostra o fotograma do relógio. O ecrã tático do ensaio usa o mesmo `useFotograma` e `fotogramaDosPontos`.
+// Uma sonda: só mostra o fotograma do relógio. O ecrã do ensaio usa o mesmo `useFotograma` e `fotogramaDosPontos`.
 function Sonda({ ativo = true, intervaloMs }) {
     const n = useFotograma({ ativo, intervaloMs });
     return h(Text, null, `${fotogramaDosPontos(n)} ${n}`);

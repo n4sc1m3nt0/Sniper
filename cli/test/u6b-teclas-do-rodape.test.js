@@ -6,20 +6,20 @@ import { createElement as h } from 'react';
 // (antes a tecla era branca e o nome cinzento, igual em tudo). Só a cor muda: o texto, a ordem e a largura dos rodapés ficam como estavam.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppTatico, EcraTatico } = await import('../src/ecra-tatico.js');
-const { EcraAjudaTatica } = await import('../src/ecra-tatico-ajuda.js');
-const { EcraDetalhesTatico } = await import('../src/ecra-tatico-detalhes.js');
-const { EcraConfiguracoesTatico } = await import('../src/ecra-tatico-configuracoes.js');
-const { EcraPaletaTatica } = await import('../src/ecra-tatico-paleta.js');
-const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
-const { EcraArranqueTatico, EcraBoasVindasTatico } = await import('../src/ecra-tatico-arranque.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
-const { TATICO } = await import('../src/tema-tatico.js');
+const { App, EcraEstado } = await import('../src/app.js');
+const { EcraAjuda } = await import('../src/ecra-ajuda.js');
+const { EcraDetalhes } = await import('../src/ecra-detalhes.js');
+const { EcraConfiguracoes } = await import('../src/ecra-configuracoes.js');
+const { EcraPaleta } = await import('../src/ecra-paleta.js');
+const { EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
+const { EcraArranque, EcraBoasVindas } = await import('../src/ecra-arranque.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
+const { ASPETO } = await import('../src/aspeto.js');
 const { planoDeInstalacao } = await import('../src/automacao.js');
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
-const MARCA = rgb(TATICO.marca);
-const APOIO = rgb(TATICO.secundario);
+const MARCA = rgb(ASPETO.marca);
+const APOIO = rgb(ASPETO.secundario);
 
 function celulas(quadro) {
     return quadro.split('\n').map(linha => {
@@ -51,21 +51,21 @@ function confere(quadro, pares, onde) {
     }
 }
 
-const espera = ESTADOS_TATICOS.find(e => e.id === 'espera');
+const espera = ESTADOS_DEMO.find(e => e.id === 'espera');
 const c = { colunas: 100, linhas: 30 };
 const CRED = { utilizador: true, palavraPasse: true };
 const SEM = { utilizador: false, palavraPasse: false };
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
 
 const PURAS = {
-    estado: [() => render(h(EcraTatico, { estado: espera, ...c, vivas: new Set(['?', 'd', ':', 'q']) })).lastFrame(), [['?', 'ajuda'], ['d', 'detalhes'], ['q', 'sair']]],
-    ajuda: [() => render(h(EcraAjudaTatica, { modo: 'simulacao', hora: '14:32', ...c })).lastFrame(), [['Esc', 'fechar'], ['d', 'detalhes'], ['q', 'sair']]],
-    detalhes: [() => render(h(EcraDetalhesTatico, { estado: espera, caminhos: {}, ...c })).lastFrame(), [['Esc', 'fechar'], ['?', 'ajuda'], ['q', 'sair']]],
-    configuracoes: [() => render(h(EcraConfiguracoesTatico, { modo: 'simulacao', hora: '14:32', credenciais: CRED, ...c })).lastFrame(), [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']]],
-    paleta: [() => render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, ...c })).lastFrame(), [['Esc', 'fechar'], ['Ctrl+C', 'sair']]],
-    turmas: [() => render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: [{ indice: 0, uc: 'A', tipo: 'TP', oferta: ['TP1', 'TP2'] }], jaPreenchidas: 0 }, indice: 0, cursor: 0, marcadas: [], escolhas: [], ...c })).lastFrame(), [['↑↓', 'move'], ['Espaço', 'marca'], ['Enter', 'confirma'], ['Esc', 'volta'], ['q', 'sair']]],
-    arranque: [() => render(h(EcraArranqueTatico, { modo: 'simulacao', hora: '14:32', credenciais: SEM, comFluxo: true, ...c })).lastFrame(), [['Enter', 'continua'], ['c', 'credenciais'], ['q', 'sair']]],
-    'boas-vindas': [() => render(h(EcraBoasVindasTatico, { modo: 'simulacao', hora: '14:32', credenciais: SEM, turmasPorEscolher: 0, ...c })).lastFrame(), [['Enter', 'começa'], ['s', 'salta'], ['q', 'sair']]]
+    estado: [() => render(h(EcraEstado, { estado: espera, ...c, vivas: new Set(['?', 'd', ':', 'q']) })).lastFrame(), [['?', 'ajuda'], ['d', 'detalhes'], ['q', 'sair']]],
+    ajuda: [() => render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', ...c })).lastFrame(), [['Esc', 'fechar'], ['d', 'detalhes'], ['q', 'sair']]],
+    detalhes: [() => render(h(EcraDetalhes, { estado: espera, caminhos: {}, ...c })).lastFrame(), [['Esc', 'fechar'], ['?', 'ajuda'], ['q', 'sair']]],
+    configuracoes: [() => render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', credenciais: CRED, ...c })).lastFrame(), [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']]],
+    paleta: [() => render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, ...c })).lastFrame(), [['Esc', 'fechar'], ['Ctrl+C', 'sair']]],
+    turmas: [() => render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: [{ indice: 0, uc: 'A', tipo: 'TP', oferta: ['TP1', 'TP2'] }], jaPreenchidas: 0 }, indice: 0, cursor: 0, marcadas: [], escolhas: [], ...c })).lastFrame(), [['↑↓', 'move'], ['Espaço', 'marca'], ['Enter', 'confirma'], ['Esc', 'volta'], ['q', 'sair']]],
+    arranque: [() => render(h(EcraArranque, { modo: 'simulacao', hora: '14:32', credenciais: SEM, comFluxo: true, ...c })).lastFrame(), [['Enter', 'continua'], ['c', 'credenciais'], ['q', 'sair']]],
+    'boas-vindas': [() => render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: SEM, turmasPorEscolher: 0, ...c })).lastFrame(), [['Enter', 'começa'], ['s', 'salta'], ['q', 'sair']]]
 };
 
 for (const [nome, [desenhar, pares]] of Object.entries(PURAS)) {
@@ -73,7 +73,7 @@ for (const [nome, [desenhar, pares]] of Object.entries(PURAS)) {
 }
 
 test('ensaio, automação e credenciais (pelo anfitrião): o mesmo', async () => {
-    const a = render(h(AppTatico, {
+    const a = render(h(App, {
         ler: () => espera, intervaloMs: 50,
         lancarEnsaio: () => ({ cancelar() {}, pid: 1 }),
         lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 0 }),
@@ -96,7 +96,7 @@ test('ensaio, automação e credenciais (pelo anfitrião): o mesmo', async () =>
 });
 
 test('o aviso das turmas ao sair com respostas por gravar também leva as teclas na cor de marca', async () => {
-    const a = render(h(AppTatico, {
+    const a = render(h(App, {
         ler: () => espera, intervaloMs: 50,
         lerTurmas: () => ({ erro: null, grupos: [{ indice: 0, uc: 'A', tipo: 'TP', oferta: ['TP1', 'TP2'] }, { indice: 1, uc: 'B', tipo: 'TP', oferta: ['TP1', 'TP2'] }], jaPreenchidas: 0 }),
         gravarTurmas: () => ({ gravadas: 0, porEscolher: 0 })

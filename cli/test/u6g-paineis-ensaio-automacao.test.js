@@ -7,8 +7,8 @@ import { createElement as h } from 'react';
 // o ecrã fica numa coluna (o registo precisa da largura). Abaixo de 100×30 uma só coluna, como estava. Nada aqui lança, lê ou instala (regra 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraEnsaioTatico } = await import('../src/ecra-tatico-ensaio.js');
-const { FluxoAutomacaoTatico } = await import('../src/ecra-tatico-automacao.js');
+const { EcraEnsaio } = await import('../src/ecra-ensaio.js');
+const { FluxoAutomacao } = await import('../src/ecra-automacao.js');
 const { planoDeInstalacao } = await import('../src/automacao.js');
 
 const simples = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').split('\n');
@@ -20,13 +20,13 @@ const esperar = (ms = 120) => new Promise(r => setTimeout(r, ms));
 const H = '2026-12-02T14:32:01.000Z ';
 const REGISTO = [`${H}A entrar no InforEstudante`, `${H}  [Física] a marcar T1`];
 const RESUMO = [`${H}Resumo do ensaio:`, `${H}  Análise Matemática: OK`, `${H}  Física: JÁ INSCRITO (turma T1)`, `${H}  Química: FALHOU (sem vaga)`, `${H}  Ensaiadas: 1 de 3; já inscritas (não ensaiadas): 1; falhas: 1.`];
-const ensaio = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraEnsaioTatico, { modo: 'simulacao', hora: '14:32', fase: 'aviso', texto: '', registo: [], fim: null, bloqueio: null, colunas, linhas, ...extra })).lastFrame());
+const ensaio = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraEnsaio, { modo: 'simulacao', hora: '14:32', fase: 'aviso', texto: '', registo: [], fim: null, bloqueio: null, colunas, linhas, ...extra })).lastFrame());
 
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
 const VAZIO = { agenteInstalado: false, agenteCarregado: false, despertarAgendado: false };
 const dadosDe = (estado = VAZIO) => ({ plano: planoDeInstalacao({ plataforma: 'darwin', alvo: ALVO, agora: new Date(2027, 0, 1) }), estado, alvo: ALVO });
 const automacao = ({ estado = VAZIO, colunas = 100, linhas = 30, acao = () => ({ ok: true, despertar: null, aviso: null }) } = {}) => {
-    const a = render(h(FluxoAutomacaoTatico, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, ler: () => dadosDe(estado), acao, aoTerminar: () => {} }));
+    const a = render(h(FluxoAutomacao, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, ler: () => dadosDe(estado), acao, aoTerminar: () => {} }));
     return { a, quadro: () => simples(a.lastFrame() ?? '') };
 };
 

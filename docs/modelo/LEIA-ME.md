@@ -1,10 +1,10 @@
-# Modelo da CLI: linguagem tática, em React Ink (R144, D157)
+# Modelo da CLI: o aspeto, em React Ink (R144, D157)
 
 **É o modelo da CLI daqui para a frente.** Substitui o mockup HTML de `docs/mockup/` (arquivo desde a R144). Decisão do dono na R144: deixar de seguir o mockup HTML antigo e fazer o modelo novo em React Ink, de raiz.
 
 ## O que há aqui
 
-- `SNIPER-LINGUAGEM-TATICA-INK.html`: o ficheiro do dono, **sem alterações**. Não é um desenho feito à mão em HTML: é o que o Ink escreve, capturado e mostrado a 256 cores, como o Terminal.app. Tem 24 imagens: 4 estados (à espera da abertura, com uma incerta, com uma falha, terminou em simulação) × 3 tamanhos (80×24, 100×30, 120×34) × 2 temas (claro, escuro). Abre-se com duplo clique, sem rede.
+- `SNIPER-CLI-INK.html`: o ficheiro do dono, **sem alterações**. Não é um desenho feito à mão em HTML: é o que o Ink escreve, capturado e mostrado a 256 cores, como o Terminal.app. Tem 24 imagens: 4 estados (à espera da abertura, com uma incerta, com uma falha, terminou em simulação) × 3 tamanhos (80×24, 100×30, 120×34) × 2 temas (claro, escuro). Abre-se com duplo clique, sem rede.
 - A fonte do modelo é o código em Ink (`cli/src/`), não este HTML. Quando o código e o HTML divergirem, manda o código e o HTML refaz-se a partir dele; nunca se edita o HTML à mão (como já era regra para a D153: nada de versões novas desenhadas em HTML).
 
 ## A linguagem
@@ -19,7 +19,7 @@
 ## O que o modelo ainda não tem em que se apoiar
 
 - Os dados do HTML são **inventados**. Sem fonte no núcleo ainda (D134): a hora H e os pontos de controlo (só T-60, T-10 e T-2 existem em `src/pontosControlo.js`), a prontidão (6 verificações com estes nomes) e a situação. A regra «honesta antes de bonita» mantém-se: nada se mostra como feito, assegurado ou ao vivo sem o núcleo o confirmar (D132 a D137 continuam a valer no que diz respeito ao texto e ao núcleo).
-- O modelo só desenha o **ecrã de estado**. Os restantes ecrãs (primeiro arranque, ensaio, ajuda, detalhes, paleta, consola, «o bot parou») não têm modelo novo: fazem-se na linguagem tática quando chegar a vez deles (D158).
+- O modelo só desenha o **ecrã de estado**. Os restantes ecrãs (primeiro arranque, ensaio, ajuda, detalhes, paleta, consola, «o bot parou») não têm modelo novo: fazem-se no aspeto da CLI quando chegar a vez deles (D158).
 
 ## Por confirmar pelo dono, no Terminal.app
 

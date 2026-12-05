@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // R225 (U9, D238): o REGISTO do estado só mostra as linhas da corrida do agendador em curso (desde a linha «Lock do agendador adquirido. PID n.» com o PID do
 // `agendador.estado.json`); sem agendador a correr diz «sem corrida em curso», em vez de linhas de corridas passadas. Dados inventados; nenhum log real é lido.
-const { estadoTaticoReal } = await import('../src/dados-tatico-real.js');
+const { estadoReal } = await import('../src/dados-reais.js');
 
 const H = '2026-12-01T16:46:00.000Z';
 const AGORA = new Date('2026-12-01T14:32:00.000Z');
@@ -11,7 +11,7 @@ const L = (hms, texto) => `2026-12-01T${hms}.000Z ${texto}`;
 const ANTIGA = [L('09:00:00', 'Lock do agendador adquirido. PID 111.'), L('09:00:05', 'Faltam 5 minutos.'), L('09:05:00', 'Agendador terminado.')];
 const ATUAL = [L('14:02:00', 'Lock do agendador adquirido. PID 4242.'), L('14:02:05', 'Relógio alinhado.'), L('14:03:00', 'Faltam 2 horas.')];
 const agendadorDe = extra => ({ versao: 1, pid: 4242, atualizadoEm: '2026-12-01T14:02:40.000Z', fase: 'espera', modo: 'simulacao', horaH: H, pontos: [], prontidao: [], ...extra });
-const construir = (agendador, registo, { pidVivo = () => true } = {}) => estadoTaticoReal({ agendador, alvos: [], registo, agora: AGORA, fuso: 'UTC', pidVivo });
+const construir = (agendador, registo, { pidVivo = () => true } = {}) => estadoReal({ agendador, alvos: [], registo, agora: AGORA, fuso: 'UTC', pidVivo });
 const textos = e => e.registo.map(r => r.texto);
 
 test('agendador a correr: só as linhas desde o arranque dele; as de corridas passadas ficam de fora', () => {

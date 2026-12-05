@@ -1,5 +1,5 @@
 // Cores e símbolos da CLI: a profundidade de cor do terminal (a CLI só desenha em 24 bits, D167) e os símbolos do
-// texto simples (o resumo ao sair e fora de um terminal interativo). O aspeto do ecrã tático está em `tema-tatico.js`.
+// texto simples (o resumo ao sair e fora de um terminal interativo). O aspeto do ecrã está em `aspeto.js`.
 
 const PROFUNDIDADE_DA_OPCAO = Object.freeze({ 24: 24, 256: 8, 16: 4, 0: 0 });
 const PROFUNDIDADE_DO_FORCE_COLOR = Object.freeze({ 0: 0, 1: 4, 2: 8, 3: 24 });

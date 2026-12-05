@@ -1,0 +1,83 @@
+// Peças comuns a todos os ecrãs do aspeto da CLI (R162, T1): título de secção, selo, etiqueta do modo e cabeçalho.
+// Saíram do `app.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
+import { createElement as h, createContext, useContext } from 'react';
+import { Box, Text } from 'ink';
+import { ASPETO as T } from './aspeto.js';
+
+/** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
+export const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
+
+export const MIN_COLUNAS = 100;
+export const MIN_LINHAS = 30;
+export const COMPACTO_COLUNAS = 80;
+export const COMPACTO_LINHAS = 24;
+/** A largura da coluna da direita nos ecrãs largos (o estado: hora H e prontidão; as turmas: a ordem escolhida), R212 (U6d). */
+export const DIREITA = 28;
+
+/** «ALVOS  3/5 ─────»: o nome a negrito na cor de marca (D185, R186), a contagem a negrito no texto e a linha até ao fim da largura dada. */
+export function Titulo({ nome, contagem, largura }) {
+    const resto = `${contagem ? `  ${contagem}` : ''} `;
+    return h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, nome), h(Text, { bold: true, color: T.texto }, resto), h(Text, { color: T.linha }, '─'.repeat(Math.max(0, largura - nome.length - resto.length))));
+}
+
+/**
+ * O realce da linha selecionada de uma lista (R209, U6a): o fundo vai da margem esquerda à direita da largura que o pai der; as outras linhas ficam como estavam.
+ * `naColuna`: o pai é uma coluna (a lista do estado), onde a largura já se estica e o `flexGrow` esticaria a altura.
+ */
+export const realce = (selecionada, naColuna = false) => ({ ...(naColuna ? {} : { flexGrow: 1 }), ...(selecionada ? { backgroundColor: T.selecao } : {}) });
+
+/** Tudo o que refere o iA escreve-se com esta peça, na cor do iA (R266, U13a, D265): é a única que usa `T.ia` fora do tema, e um teste vigia-o. */
+export function TextoIA({ children, negrito = false }) {
+    return h(Text, { color: T.ia, bold: negrito }, children);
+}
+
+export function Selo({ tom, texto }) {
+    return h(Text, { backgroundColor: T[tom], color: T.tintaDoSelo, bold: true }, ` ${texto} `);
+}
+
+export function EtiquetaDoModo({ modo }) {
+    return modo === 'gravacao'
+        ? h(Text, { bold: true, color: T.vermelho }, '◉ GRAVAÇÃO REAL')
+        : h(Text, { color: T.dados }, '● SIMULAÇÃO');
+}
+
+/** O trilho do ecrã em que se está (R208, U5c), posto pelo anfitrião; `null` no estado e no arranque. */
+export const TrilhoContext = createContext(null);
+
+function Trilho() {
+    const trilho = useContext(TrilhoContext);
+    return trilho?.length ? h(Text, { color: T.secundario }, '  ', trilho.join(' › ')) : null;
+}
+
+/** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */
+export function Cabecalho({ estado, interior }) {
+    return [
+        h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
+            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo }), h(Trilho)),
+            h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, { color: T.texto }, estado.hora))),
+        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
+    ];
+}
+
+/** A raiz que pinta o ecrã inteiro com o fundo do tema, e o aviso quando o terminal é pequeno demais (abaixo de 80×24). */
+export function raizDoEcra({ colunas, linhas }) {
+    return { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: T.fundo };
+}
+
+export function PequenoDemais({ colunas, linhas }) {
+    return h(Box, { ...raizDoEcra({ colunas, linhas }), paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
+}
+
+/**
+ * O rodapé dos ecrãs sem campo de texto (a ajuda e os detalhes), R179 (D184, regras 3 e 5): `Esc fechar`, as teclas que abrem os outros ecrãs
+ * (só as vivas; `e` e `t` não se mostram perto da hora H, D160; nunca a do próprio ecrã) e `q sai`.
+ * @param {{ vivas?: Set<string>, janela?: boolean, atual: string }} props
+ */
+export function RodapeDeLeitura({ vivas = new Set(['?', 'd', ':', 'q']), janela = false, atual }) {
+    const abrem = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação']]
+        .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 't' || t === 'i')));
+    const pares = [['Esc', 'fechar'], ...abrem, ['q', 'sair']];
+    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
+}
+
+export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;

@@ -7,7 +7,7 @@ import { createElement as h } from 'react';
 // Nenhum teste lança nada a sério: lançador, leitor e escritor são falsos (regras 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppTatico } = await import('../src/ecra-tatico.js');
+const { App } = await import('../src/app.js');
 const { trilhoDoEcra } = await import('../src/trilho.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
@@ -21,7 +21,7 @@ const POR_ESCOLHER = { erro: null, grupos: [{ uc: 'Física', tipo: 'T', oferta: 
 const FEITA = { erro: null, grupos: [], jaPreenchidas: 1 };
 
 function montar({ credenciais = COMPLETAS, proposta = FEITA, boasVindas = { turmasPorEscolher: 0 }, ...extra } = {}) {
-    const a = render(h(AppTatico, {
+    const a = render(h(App, {
         arranque: credenciais, boasVindas, semMovimento: true,
         escreverCredenciais: () => ({}), relerCredenciais: () => credenciais,
         lerTurmas: () => proposta, lancarEnsaio: () => ({ cancelar() {}, pid: 1 }), lancarConfigurar: () => ({ cancelar() {}, pid: 1 }), ...extra

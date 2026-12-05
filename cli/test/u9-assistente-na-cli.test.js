@@ -5,7 +5,7 @@ import { createElement as h } from 'react';
 // I4b-2a: a tecla `i` abre o ecrã do assistente a partir do estado (como o `e` abre o ensaio). O lançador é sempre um falso (regra 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppTatico, acaoDaTecla } = await import('../src/ecra-tatico.js');
+const { App, acaoDaTecla } = await import('../src/app.js');
 const { trilhoDoEcra } = await import('../src/trilho.js');
 const { tituloDaJanela } = await import('../src/titulo-janela.js');
 
@@ -15,7 +15,7 @@ const ESC = '\u001B';
 const lancadorFalso = () => { const f = { lancamentos: 0 }; f.lancar = () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; }; return f; };
 const montar = extra => {
     const falso = lancadorFalso();
-    const a = render(h(AppTatico, { lancarAssistente: falso.lancar, semMovimento: true, ...extra }));
+    const a = render(h(App, { lancarAssistente: falso.lancar, semMovimento: true, ...extra }));
     return { a, falso, quadro: () => semCor(a.lastFrame()), premir: async t => { a.stdin.write(t); await esperar(); } };
 };
 
@@ -64,11 +64,11 @@ test('a ajuda e os detalhes também oferecem o `i`, e `i` abre-se a partir deles
 });
 
 test('a 80×24, com todas as teclas vivas, o rodapé mostra o `i iA` e a saída inteira (a saída nunca se corta)', async () => {
-    const { EcraTatico, TECLAS_VIVAS } = await import('../src/ecra-tatico.js');
-    const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+    const { EcraEstado, TECLAS_VIVAS } = await import('../src/app.js');
+    const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
     const vivas = new Set([...TECLAS_VIVAS, 'e', 'i', 't', 'a', 'c']);
-    const estado = ESTADOS_TATICOS.find(e => !e.janela);
-    const rodape = semCor(render(h(EcraTatico, { estado, vivas, colunas: 80, linhas: 24 })).lastFrame()).split('\n').at(-1);
+    const estado = ESTADOS_DEMO.find(e => !e.janela);
+    const rodape = semCor(render(h(EcraEstado, { estado, vivas, colunas: 80, linhas: 24 })).lastFrame()).split('\n').at(-1);
     assert.match(rodape, /i iA/);
     assert.match(rodape, /q sair/);
     assert.doesNotMatch(rodape, /…/);

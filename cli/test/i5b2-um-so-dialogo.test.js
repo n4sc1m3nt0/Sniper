@@ -10,7 +10,7 @@ import { createElement as h } from 'react';
 process.env.FORCE_COLOR = '3';
 const A = await import('../src/automacao.js');
 const { render } = await import('ink-testing-library');
-const { FluxoAutomacaoTatico } = await import('../src/ecra-tatico-automacao.js');
+const { FluxoAutomacao } = await import('../src/ecra-automacao.js');
 
 const MODELO = readFileSync(new URL('../../docs/pt.sniper.agendar.plist', import.meta.url), 'utf8');
 const D1 = '02/15/27 09:30:00';
@@ -122,7 +122,7 @@ const VAZIO = { agenteInstalado: false, agenteCarregado: false, despertarAgendad
 const dadosDe = (estado = VAZIO) => ({ plano: A.planoDeInstalacao({ plataforma: 'darwin', alvos: ALVOS, agora: new Date(2027, 0, 1) }), estado, alvo: ALVOS[0], alvos: ALVOS });
 
 function montar({ dados = dadosDe(), acao, colunas = 100, linhas = 30 } = {}) {
-    const a = render(h(FluxoAutomacaoTatico, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, ler: () => dados, acao: acao ?? (() => ({ ok: true, despertar: D1, despertares: [D1, D2], aviso: null })), aoTerminar: () => {} }));
+    const a = render(h(FluxoAutomacao, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, ler: () => dados, acao: acao ?? (() => ({ ok: true, despertar: D1, despertares: [D1, D2], aviso: null })), aoTerminar: () => {} }));
     return { a, quadro: () => semCor(a.lastFrame() ?? ''), escrever: async t => { for (const c of t) { a.stdin.write(c); await esperar(); } } };
 }
 

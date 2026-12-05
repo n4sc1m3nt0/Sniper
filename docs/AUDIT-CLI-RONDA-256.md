@@ -5,8 +5,8 @@ Data: 2026-12-05. Âmbito (D200, aceite com `ok`): correção, segurança e isol
 ## Como foi feito, e o que não foi
 
 - **Lido por inteiro:** `cli/src/automacao.js`, `escrever-env.js`, `gravar-escolhas.js`, `credenciais.js`, `modo-do-registo.js`, `ensaio.js` (o lançador e a limpeza de linhas) e a parte de `entrada.js` que escolhe o modo e o terminal (linhas 55 a 130).
-- **Lido em parte:** `dados-tatico-real.js` (modo, PID, limpeza de campos), `dados-estado.js` (leitura do fim do registo), `consola.js` (cabeçalho), `paleta.js` (cabeçalho e lista de comandos), `assistente.js` e `configurar.js` (os lançadores). Mais `grep` sobre `cli/src/` à procura de processos filhos, escritas, caminhos relativos, leituras de `process.env` e imports do núcleo.
-- **Não lido:** os ecrãs (`ecra-tatico-*.js`, `pecas-taticas.js`, `mapa-ecras.js`, `onboarding.js`, `trilho.js`), o tema, o movimento, o título da janela e o `fundo-terminal.js` (só o `grep` dos processos). Não se viu a CLI num terminal real.
+- **Lido em parte:** `dados-reais.js` (modo, PID, limpeza de campos), `dados-estado.js` (leitura do fim do registo), `consola.js` (cabeçalho), `paleta.js` (cabeçalho e lista de comandos), `assistente.js` e `configurar.js` (os lançadores). Mais `grep` sobre `cli/src/` à procura de processos filhos, escritas, caminhos relativos, leituras de `process.env` e imports do núcleo.
+- **Não lido:** os ecrãs (`ecra-*.js`, `pecas.js`, `mapa-ecras.js`, `onboarding.js`, `trilho.js`), o tema, o movimento, o título da janela e o `fundo-terminal.js` (só o `grep` dos processos). Não se viu a CLI num terminal real.
 - **Corrido:** `npm --prefix cli test` (879 de 879) e `npm test` na raiz (722 de 722), só para ter o ponto de partida; e as duas reproduções do C1 e a leitura do registo do C5.
 - **Não corrido:** o `npm audit`, o mock, o site real, o macOS (`osascript`, `pmset`, `launchctl`), o Windows e o Linux (G-7 e G-9).
 
@@ -18,7 +18,7 @@ Data: 2026-12-05. Âmbito (D200, aceite com `ok`): correção, segurança e isol
 - **Plist:** os três caminhos têm de ser absolutos e sem controlos, e escapam-se para XML.
 - **Credenciais:** `escrever-env.js` só toca nas duas linhas, escreve num temporário novo com 0600 (`wx`), troca por `rename`, não substitui um valor preenchido sem pedido e os erros levam só códigos fixos; `credenciais.js` só devolve «sim» ou «não».
 - **`gravar-escolhas.js`:** recusa qualquer ficheiro que não seja `config.proposto.json`, relê-o antes de gravar e recusa se a oferta já não é a que o dono viu.
-- **Texto que vem de fora:** as linhas do ensaio, do assistente, do configurar e da CONSOLA passam por `limparLinha`, e os campos do ecrã tático por `limpo`; testei a CONSOLA com um registo que traz escapes (cor, título da janela, limpar o ecrã) e a saída vem limpa.
+- **Texto que vem de fora:** as linhas do ensaio, do assistente, do configurar e da CONSOLA passam por `limparLinha`, e os campos do ecrã por `limpo`; testei a CONSOLA com um registo que traz escapes (cor, título da janela, limpar o ecrã) e a saída vem limpa.
 
 ## Achados
 
@@ -34,13 +34,13 @@ Gravidade: **alta** pode esconder uma gravação real ou pôr a regra 1 em causa
 
 ### C2, média: os caminhos da CLI são relativos à pasta de onde se corre
 
-- **Evidência:** `entrada.js:83-85` (`escreverNoEnv`: `caminho: '.env'` e `.env.example`), `credenciais.js:20` (`'.env'`), `gravar-escolhas.js` (`NOME_DA_PROPOSTA` relativo), `dados-estado.js:88` e `dados-tatico-real.js:210` (`agendador.log`), `ensaio.js:61` (`cwd = process.cwd()` para o filho). A `automacao.js`, ao contrário, usa a raiz do projeto (`raizDoProjeto`).
+- **Evidência:** `entrada.js:83-85` (`escreverNoEnv`: `caminho: '.env'` e `.env.example`), `credenciais.js:20` (`'.env'`), `gravar-escolhas.js` (`NOME_DA_PROPOSTA` relativo), `dados-estado.js:88` e `dados-reais.js:210` (`agendador.log`), `ensaio.js:61` (`cwd = process.cwd()` para o filho). A `automacao.js`, ao contrário, usa a raiz do projeto (`raizDoProjeto`).
 - **Cenário:** corrida de outra pasta (`node ~/sniper/cli/src/principal.js`), a CLI vê «sem credenciais» e, se o dono as escrever no ecrã (`c`), cria um `.env` novo nessa pasta, com a palavra-passe, fora de tudo o que a `chicla.policy.json` e o `.gitignore` cobrem; o bot não o lê. Os filhos do ensaio, assistente e configurar também arrancam nessa pasta. Com `npm run cli` na raiz não acontece. **Não corri** a escrita; está lido no código.
 - **Sugestão:** resolver tudo pela raiz do projeto (a de `automacao.js`), como se fez nos retratos (N6, R254); ou a CLI recusar arrancar quando a pasta atual não tem o `package.json` do Sniper. Um teste com a pasta atual trocada.
 
 ### C3, baixa: um PID reutilizado faz o ecrã dar o agendador por vivo
 
-- **Evidência:** `dados-tatico-real.js:39-45` (`pidVivoPorOmissao`) só vê se o PID existe (`process.kill(pid, 0)`); a CLI não usa o `iniciadoEm` do estado do agendador nem do `agendador.lock`.
+- **Evidência:** `dados-reais.js:39-45` (`pidVivoPorOmissao`) só vê se o PID existe (`process.kill(pid, 0)`); a CLI não usa o `iniciadoEm` do estado do agendador nem do `agendador.lock`.
 - **Cenário:** o agendador morre e o sistema dá o PID a outro processo; o ecrã não acusa «parado» (só acusa com `ESRCH`) e pode mostrar EM POSIÇÃO. Falha para o lado de menos aviso, mas o aviso é o que o dono vê antes da hora H.
 - **Sugestão:** reaproveitar o `inicioDoProcesso` que o `lock.js` ganhou na R255 (N4), em vez de uma segunda versão; só onde há `ps`.
 
@@ -52,7 +52,7 @@ Gravidade: **alta** pode esconder uma gravação real ou pôr a regra 1 em causa
 
 ### C5, informação: o texto que vem do site não é limpo na camada de dados
 
-- **Evidência:** `lerDadosEstado` (`dados-estado.js:88`) devolve as linhas do registo tal como estão (reproduzido: os escapes chegam ao objeto). Hoje nenhum ecrã as desenha sem passar por `limparLinha` ou `limpo` (a CONSOLA limpa; o resumo ao sair limpa; o ecrã tático usa `lerDadosTatico`), por isso **não há achado**.
+- **Evidência:** `lerDadosEstado` (`dados-estado.js:88`) devolve as linhas do registo tal como estão (reproduzido: os escapes chegam ao objeto). Hoje nenhum ecrã as desenha sem passar por `limparLinha` ou `limpo` (a CONSOLA limpa; o resumo ao sair limpa; o ecrã usa `lerDadosReais`), por isso **não há achado**.
 - **Fica anotado** para quem ligar `registo` a um ecrã novo: limpar na leitura (camada de dados) e não só na apresentação. Não mexo sem resposta (decisão D262). **Feito na R261 (C5.3)** a pedido do dono: `lerDadosEstado` limpa o registo na leitura.
 
 ## Ordem de correção sugerida (D260)

@@ -7,13 +7,13 @@ import { createElement as h } from 'react';
 // da margem à margem; as outras linhas ficam com o fundo do ecrã. O texto continua a ter 4,5:1 com o fundo novo (D163). Só uma linha de cada vez está pintada.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppTatico, EcraTatico } = await import('../src/ecra-tatico.js');
-const { EcraDetalhesTatico } = await import('../src/ecra-tatico-detalhes.js');
-const { EcraConfiguracoesTatico } = await import('../src/ecra-tatico-configuracoes.js');
-const { EcraPaletaTatica } = await import('../src/ecra-tatico-paleta.js');
-const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
-const { TATICO } = await import('../src/tema-tatico.js');
+const { App, EcraEstado } = await import('../src/app.js');
+const { EcraDetalhes } = await import('../src/ecra-detalhes.js');
+const { EcraConfiguracoes } = await import('../src/ecra-configuracoes.js');
+const { EcraPaleta } = await import('../src/ecra-paleta.js');
+const { EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
+const { ASPETO } = await import('../src/aspeto.js');
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
 const lin = c => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
@@ -37,27 +37,27 @@ function celulas(quadro) {
         return saida;
     });
 }
-const SEL = rgb(TATICO.selecao ?? '#000000');
+const SEL = rgb(ASPETO.selecao ?? '#000000');
 const pintadas = quadro => celulas(quadro).map((l, i) => ({ i, texto: l.map(x => x.c).join(''), n: l.filter(x => x.bg === SEL).length, l })).filter(x => x.n > 0);
 
-const espera = ESTADOS_TATICOS.find(e => e.id === 'espera');
-const vazio = ESTADOS_TATICOS.find(e => e.id === 'sem-dados');
+const espera = ESTADOS_DEMO.find(e => e.id === 'espera');
+const vazio = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 const GRUPOS = [{ indice: 0, uc: 'Análise', tipo: 'TP', oferta: ['TP1', 'TP2', 'TP3'] }];
 const CRED = { utilizador: true, palavraPasse: true };
 
 const ECRAS = {
-    estado: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTatico, { estado: espera, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
-    detalhes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraDetalhesTatico, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
-    turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
-    configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraConfiguracoesTatico, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
-    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
+    estado: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraEstado, { estado: espera, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
+    detalhes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraDetalhes, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
+    turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
+    configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
+    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
 };
 
 test('tema: o fundo de realce existe, vê-se do fundo do ecrã e todo o texto do tema tem 4,5:1 com ele', () => {
-    assert.match(TATICO.selecao ?? '', /^#[0-9A-F]{6}$/i);
-    assert.notEqual(TATICO.selecao.toLowerCase(), TATICO.fundo.toLowerCase());
+    assert.match(ASPETO.selecao ?? '', /^#[0-9A-F]{6}$/i);
+    assert.notEqual(ASPETO.selecao.toLowerCase(), ASPETO.fundo.toLowerCase());
     for (const nome of ['texto', 'secundario', 'marca', 'sucesso', 'aviso', 'vermelho', 'dados']) {
-        assert.ok(contraste(TATICO[nome], TATICO.selecao) >= 4.5, `${nome} sobre o realce: ${contraste(TATICO[nome], TATICO.selecao).toFixed(2)}`);
+        assert.ok(contraste(ASPETO[nome], ASPETO.selecao) >= 4.5, `${nome} sobre o realce: ${contraste(ASPETO[nome], ASPETO.selecao).toFixed(2)}`);
     }
 });
 
@@ -75,11 +75,11 @@ for (const [nome, desenhar] of Object.entries(ECRAS)) {
 }
 
 test('estado sem alvos: nada fica pintado', () => {
-    assert.equal(pintadas(render(h(EcraTatico, { estado: vazio, colunas: 100, linhas: 30 })).lastFrame()).length, 0);
+    assert.equal(pintadas(render(h(EcraEstado, { estado: vazio, colunas: 100, linhas: 30 })).lastFrame()).length, 0);
 });
 
 test('app: ↓ passa o realce ao alvo seguinte (e só a esse)', async () => {
-    const a = render(h(AppTatico, { ler: () => espera, intervaloMs: 50 }));
+    const a = render(h(App, { ler: () => espera, intervaloMs: 50 }));
     try {
         const antes = pintadas(a.lastFrame());
         assert.equal(antes.length, 1);
@@ -93,7 +93,7 @@ test('app: ↓ passa o realce ao alvo seguinte (e só a esse)', async () => {
 
 test('paleta: o realce segue o índice escolhido, não o primeiro comando', () => {
     const linhaPintada = indice => {
-        const p = pintadas(render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice, mostrado: null }, colunas: 100, linhas: 30 })).lastFrame());
+        const p = pintadas(render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice, mostrado: null }, colunas: 100, linhas: 30 })).lastFrame());
         assert.equal(p.length, 1, `índice ${indice}`);
         assert.ok(p[0].texto.includes('▌'), `índice ${indice}: o realce e a ▌ na mesma linha`);
         return p[0].i;

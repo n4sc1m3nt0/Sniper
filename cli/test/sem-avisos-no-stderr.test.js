@@ -8,7 +8,7 @@ import { createElement as h } from 'react';
 import { planoDeInstalacao } from '../src/automacao.js';
 
 const { render } = await import('ink-testing-library');
-const { AppTatico } = await import('../src/ecra-tatico.js');
+const { App } = await import('../src/app.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
@@ -35,7 +35,7 @@ async function avisosApos(teclas, props = {}) {
     console.error = (...a) => { avisos.push(a.map(String).join(' ')); };
     console.warn = (...a) => { avisos.push(a.map(String).join(' ')); };
     process.stderr.write = (parte, ...resto) => { avisos.push(String(parte)); return true; };
-    const app = render(h(AppTatico, { ...COM_TUDO, ...props }));
+    const app = render(h(App, { ...COM_TUDO, ...props }));
     try {
         for (const t of teclas) { app.stdin.write(t); await esperar(); }
     } finally {

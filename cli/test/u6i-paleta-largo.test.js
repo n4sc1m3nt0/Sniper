@@ -7,7 +7,7 @@ import { createElement as h } from 'react';
 // Sem resultados, ou abaixo de 100×30, uma coluna só, como estava. É só desenho: a paleta continua a nunca correr nada (D103).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraPaletaTatica } = await import('../src/ecra-tatico-paleta.js');
+const { EcraPaleta } = await import('../src/ecra-paleta.js');
 const { COMANDOS } = await import('../src/paleta.js');
 
 const limpo = quadro => quadro.replace(/\u001B\[[0-9;]*m/gu, '');
@@ -15,7 +15,7 @@ const linhasDe = quadro => limpo(quadro).split('\n');
 const coluna = (quadro, palavra) => { const l = linhasDe(quadro).find(x => x.includes(palavra)); return l ? l.indexOf(palavra) : -1; };
 const esquerda = quadro => linhasDe(quadro).map(l => l.slice(0, 71)).join('\n');
 const direita = quadro => linhasDe(quadro).map(l => l.slice(71)).join(' ').replace(/\s+/gu, ' ');
-const desenhar = (paleta = {}, colunas = 100, linhas = 30) => render(h(EcraPaletaTatica, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null, ...paleta }, colunas, linhas })).lastFrame();
+const desenhar = (paleta = {}, colunas = 100, linhas = 30) => render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null, ...paleta }, colunas, linhas })).lastFrame();
 
 test('paleta larga (100×30): o painel SELECIONADO fica à direita com o comando escolhido e a descrição inteira', () => {
     const q = desenhar({ indice: 3 });

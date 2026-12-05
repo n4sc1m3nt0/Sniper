@@ -7,10 +7,10 @@ import { createElement as h } from 'react';
 import { planoDeInstalacao } from '../src/automacao.js';
 
 const { render } = await import('ink-testing-library');
-const { AppTatico, acaoDaTecla } = await import('../src/ecra-tatico.js');
-const { EcraAjudaTatica } = await import('../src/ecra-tatico-ajuda.js');
-const { EcraDetalhesTatico } = await import('../src/ecra-tatico-detalhes.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { App, acaoDaTecla } = await import('../src/app.js');
+const { EcraAjuda } = await import('../src/ecra-ajuda.js');
+const { EcraDetalhes } = await import('../src/ecra-detalhes.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -63,7 +63,7 @@ test('acaoDaTecla: os ecrãs com campo de texto ou com estado a meio continuam d
 // ---- a app a sério ----
 
 async function aposTeclas(teclas, props = COM_TUDO) {
-    const a = render(h(AppTatico, props));
+    const a = render(h(App, props));
     try {
         for (const t of teclas) { a.stdin.write(t); await esperar(); }
         return semCor(a.lastFrame());
@@ -87,8 +87,8 @@ test('a app: da ajuda `d` abre os detalhes, e dos detalhes `?` abre a ajuda; Esc
 // ---- o rodapé diz como abrir os outros ----
 
 const TODAS = new Set(['?', 'd', ':', 'q', 't', 'e', 'a']);
-const ajuda = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraAjudaTatica, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, teclas: TODAS, ...extra })).lastFrame());
-const detalhes = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraDetalhesTatico, { estado: ESTADOS_TATICOS[0], caminhos: {}, colunas, linhas, vivas: TODAS, ...extra })).lastFrame());
+const ajuda = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraAjuda, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, teclas: TODAS, ...extra })).lastFrame());
+const detalhes = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraDetalhes, { estado: ESTADOS_DEMO[0], caminhos: {}, colunas, linhas, vivas: TODAS, ...extra })).lastFrame());
 
 for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
     test(`rodapé da ajuda (${colunas}×${linhas}): Esc fecha e mostra as teclas que abrem os outros ecrãs, sem a sua própria`, () => {

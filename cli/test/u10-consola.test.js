@@ -9,15 +9,15 @@ import { createElement as h } from 'react';
 // (o texto vem do site) e nunca escreve. Dados inventados, numa pasta temporária; nenhum log real é lido.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraTatico, AppTatico } = await import('../src/ecra-tatico.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { EcraEstado, App } = await import('../src/app.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { lerConsola } = await import('../src/consola.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
-const estado = ESTADOS_TATICOS.find(e => e.id === 'espera');
+const estado = ESTADOS_DEMO.find(e => e.id === 'espera');
 const bruta = n => Array.from({ length: n }, (_, i) => `2026-12-01T14:02:${String(i % 60).padStart(2, '0')}.123Z [bruto] linha ${i}`);
-const quadro = (consola, colunas = 100, linhas = 40) => semCor(render(h(EcraTatico, { estado, colunas, linhas, consola })).lastFrame());
+const quadro = (consola, colunas = 100, linhas = 40) => semCor(render(h(EcraEstado, { estado, colunas, linhas, consola })).lastFrame());
 
 function pasta() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-consola-'));
@@ -68,7 +68,7 @@ test('estado a 80×24 (compacto): a CONSOLA ocupa o lugar do REGISTO', () => {
 
 test('sem linhas ainda: diz que espera, sem inventar nada; sem `consola` (--demo) o ecrã fica como estava', () => {
     assert.match(quadro([]), /à espera de linhas/);
-    const sem = semCor(render(h(EcraTatico, { estado, colunas: 100, linhas: 40 })).lastFrame());
+    const sem = semCor(render(h(EcraEstado, { estado, colunas: 100, linhas: 40 })).lastFrame());
     assert.doesNotMatch(sem, /CONSOLA/);
     assert.match(sem, /REGISTO/);
 });
@@ -77,7 +77,7 @@ test('a app lê a consola ao vivo (~250 ms), só no estado, e nenhuma tecla a pa
     let linhas = bruta(3);
     let leituras = 0;
     const lerConsolaFalso = () => { leituras++; return [...linhas]; };
-    const a = render(h(AppTatico, { lerConsola: lerConsolaFalso, intervaloConsolaMs: 100, semMovimento: true }));
+    const a = render(h(App, { lerConsola: lerConsolaFalso, intervaloConsolaMs: 100, semMovimento: true }));
     const quadroAtual = () => semCor(a.lastFrame());
     try {
         assert.match(quadroAtual(), /linha 2/);
@@ -97,11 +97,11 @@ test('a app lê a consola ao vivo (~250 ms), só no estado, e nenhuma tecla a pa
 });
 
 test('a app sem `lerConsola` (--demo) não mostra a CONSOLA', async () => {
-    const a = render(h(AppTatico, { semMovimento: true }));
+    const a = render(h(App, { semMovimento: true }));
     try { assert.doesNotMatch(semCor(a.lastFrame()), /CONSOLA/); } finally { a.unmount(); }
 });
 
-test('entrada: o --tatico recebe `lerConsola` sobre o registo pedido (--registo); com --demo não recebe', async () => {
+test('entrada: a entrada passa Ã  app `lerConsola` sobre o registo pedido (--registo); com --demo não recebe', async () => {
     const { EventEmitter } = await import('node:events');
     const { executar } = await import('../src/entrada.js');
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
@@ -110,17 +110,17 @@ test('entrada: o --tatico recebe `lerConsola` sobre o registo pedido (--registo)
         await executar({
             argv, env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' }, stdin: tty(), stdout: tty(), stderr: tty(), sinais: new EventEmitter(),
             lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
-            lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTatico: () => ({ id: 'real' }),
-            renderizar: () => ({ waitUntilExit: async () => {}, unmount() {} }), criarElementoTatico: p => { props.push(p); return null; }
+            lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerReais: () => ({ id: 'real' }),
+            renderizar: () => ({ waitUntilExit: async () => {}, unmount() {} }), criarElementoDaApp: p => { props.push(p); return null; }
         });
         return props[0];
     };
     const p = pasta();
     try {
         const log = p.escrever('meu.log', 'x1\nx2\n');
-        const real = await correr(['--tatico', '--registo', log]);
+        const real = await correr(['--registo', log]);
         assert.equal(typeof real.lerConsola, 'function');
         assert.deepEqual(real.lerConsola(), ['x1', 'x2']);
-        assert.equal((await correr(['--tatico', '--demo'])).lerConsola, undefined);
+        assert.equal((await correr(['--demo'])).lerConsola, undefined);
     } finally { p.limpar(); }
 });

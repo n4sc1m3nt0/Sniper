@@ -1,7 +1,7 @@
 // O resumo ao sair (R211, U6c, D194, F19): as linhas escrevem-se uma só vez, em segmentos, e saem de duas maneiras:
 // texto simples (fora de um terminal interativo) ou a cor (ao sair da interface). As palavras são as mesmas;
 // só muda a cor. Nada aqui lê ficheiros nem escreve no terminal: o `entrada.js` é que escreve.
-import { TATICO as T } from './tema-tatico.js';
+import { ASPETO as T } from './aspeto.js';
 import { SIMBOLOS } from './tema.js';
 import { etiquetaDoModo } from './modo-do-registo.js';
 

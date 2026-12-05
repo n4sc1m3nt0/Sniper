@@ -6,8 +6,8 @@ import { createElement as h } from 'react';
 import { planoDeInstalacao } from '../src/automacao.js';
 
 const { render } = await import('ink-testing-library');
-const { AppTatico, EcraTatico } = await import('../src/ecra-tatico.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { App, EcraEstado } = await import('../src/app.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -18,7 +18,7 @@ const credenciais = { existe: false, utilizador: false, palavraPasse: false };
 
 /** Abre o ecrã com as teclas dadas e devolve o rodapé (a última linha com texto). */
 async function rodapeDepoisDe(teclas, props) {
-    const a = render(h(AppTatico, props));
+    const a = render(h(App, props));
     try {
         for (const t of teclas) { a.stdin.write(t); await esperar(); }
         return ultimaLinha(a.lastFrame());
@@ -49,9 +49,9 @@ for (const [nome, teclas, props, voltar] of CASOS) {
 }
 
 test('o rodapé do estado, perto da hora H, diz porque `e` e `t` não abrem; fora da hora H não diz nada disso (D184, regra 3)', () => {
-    for (const e of ESTADOS_TATICOS) {
+    for (const e of ESTADOS_DEMO) {
         for (const [colunas, linhas] of [[140, 30], [100, 30], [80, 24]]) {
-            const rodape = ultimaLinha(render(h(EcraTatico, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', ':', 'q', 'e', 't', 'a']) })).lastFrame());
+            const rodape = ultimaLinha(render(h(EcraEstado, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', ':', 'q', 'e', 't', 'a']) })).lastFrame());
             assert.equal(/só fora da hora H/.test(rodape), Boolean(e.janela), `${e.id} ${colunas}×${linhas}: «${rodape.trim()}»`);
             if (e.janela) assert.match(rodape, /e t só fora da hora H/, `${e.id} ${colunas}×${linhas}: nomeia as duas teclas`);
         }

@@ -8,7 +8,7 @@ process.env.FORCE_COLOR = '3';
 const { executar, resumoNormal } = await import('../src/entrada.js');
 const { resumoDoEstado } = await import('../src/dados-estado.js');
 const { proximaAcao, resumoComCor } = await import('../src/resumo-ao-sair.js');
-const { TATICO } = await import('../src/tema-tatico.js');
+const { ASPETO } = await import('../src/aspeto.js');
 
 const ESC = '\u001B';
 const semCor = texto => texto.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -62,21 +62,21 @@ test('o resumo a cor diz o mesmo que o texto simples, palavra por palavra', () =
 
 test('o resumo a cor usa as cores do tema: marca no nome e na próxima ação, uma cor por estado', () => {
     const cor = resumoComCor(pedido(INCERTA));
-    assert.ok(cor.includes(`${rgb(TATICO.marca)}${ESC}[1mSniper`) || cor.includes(`${ESC}[1m${rgb(TATICO.marca)}Sniper`), 'o nome na cor de marca, a negrito');
+    assert.ok(cor.includes(`${rgb(ASPETO.marca)}${ESC}[1mSniper`) || cor.includes(`${ESC}[1m${rgb(ASPETO.marca)}Sniper`), 'o nome na cor de marca, a negrito');
     const linhas = cor.split('\n');
     const de = texto => linhas.find(l => semCor(l).includes(texto)) ?? '';
-    assert.ok(de('✔ Álgebra').includes(rgb(TATICO.sucesso)), 'feito: sucesso');
-    assert.ok(de('▲ 1 incerta').includes(rgb(TATICO.aviso)), 'incerto: aviso');
-    assert.ok(de('Próxima ação:').includes(rgb(TATICO.marca)), 'a próxima ação: marca');
-    assert.ok(de('Registo:').includes(rgb(TATICO.secundario)), 'o registo: cinzento de apoio');
-    assert.ok(resumoComCor(pedido(FALHOU)).split('\n').find(l => semCor(l).includes('✖ Física')).includes(rgb(TATICO.vermelho)), 'falhou: vermelho');
+    assert.ok(de('✔ Álgebra').includes(rgb(ASPETO.sucesso)), 'feito: sucesso');
+    assert.ok(de('▲ 1 incerta').includes(rgb(ASPETO.aviso)), 'incerto: aviso');
+    assert.ok(de('Próxima ação:').includes(rgb(ASPETO.marca)), 'a próxima ação: marca');
+    assert.ok(de('Registo:').includes(rgb(ASPETO.secundario)), 'o registo: cinzento de apoio');
+    assert.ok(resumoComCor(pedido(FALHOU)).split('\n').find(l => semCor(l).includes('✖ Física')).includes(rgb(ASPETO.vermelho)), 'falhou: vermelho');
 });
 
 test('o modo: GRAVAÇÃO REAL a vermelho e negrito, SIMULAÇÃO na cor dos dados (como no ecrã)', () => {
     const real = resumoComCor(pedido(TUDO, 'gravacao')).split('\n')[0];
     const sim = resumoComCor(pedido(TUDO, 'simulacao')).split('\n')[0];
-    assert.ok(real.includes(`${rgb(TATICO.vermelho)}`) && real.includes(`${ESC}[1m`) && semCor(real).includes('GRAVAÇÃO REAL'));
-    assert.ok(sim.includes(rgb(TATICO.dados)) && !sim.includes(rgb(TATICO.vermelho)));
+    assert.ok(real.includes(`${rgb(ASPETO.vermelho)}`) && real.includes(`${ESC}[1m`) && semCor(real).includes('GRAVAÇÃO REAL'));
+    assert.ok(sim.includes(rgb(ASPETO.dados)) && !sim.includes(rgb(ASPETO.vermelho)));
 });
 
 test('o terminal nunca fica pintado: cada linha acaba com a reposição das cores', () => {
@@ -107,7 +107,7 @@ const ARGS = (stdout, stdin, extra = {}) => ({
     lerDados: () => INCERTA, lerModo: () => null, agora: () => hora,
     lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ grupos: [] }),
     lerAutomacao: () => ({ plano: { ok: false } }), fundoDoTerminal: () => null,
-    renderizar: () => ({ waitUntilExit: async () => {}, unmount() {} }), criarElementoTatico: () => null, ...extra
+    renderizar: () => ({ waitUntilExit: async () => {}, unmount() {} }), criarElementoDaApp: () => null, ...extra
 });
 
 test('executar: ao sair de um terminal interativo não fica nenhum resumo no terminal (R219: pedido do dono)', async () => {

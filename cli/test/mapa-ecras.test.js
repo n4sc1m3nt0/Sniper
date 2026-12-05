@@ -7,14 +7,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const { MAPA_DE_ECRAS } = await import('../src/mapa-ecras.js');
-const { acaoDaTecla } = await import('../src/ecra-tatico.js');
+const { acaoDaTecla } = await import('../src/app.js');
 
 const ler = rel => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAssistente: true, comAutomacaoTecla: true, comConfiguracoes: true, comBoasVindas: true, janela: false };
 const comEcra = e => MAPA_DE_ECRAS.filter(x => x.ecra === e);
 
-test('mapa: todo o ecrã que o AppTatico sabe abrir tem entrada no quadro, com entrada e saída', () => {
-    const codigo = ler('../src/ecra-tatico.js');
+test('mapa: todo o ecrã que o App sabe abrir tem entrada no quadro, com entrada e saída', () => {
+    const codigo = ler('../src/app.js');
     const noCodigo = new Set([...codigo.matchAll(/ecra === '([a-z-]+)'/g)].map(m => m[1]));
     for (const m of codigo.matchAll(/definirEcra\('([a-z-]+)'\)/g)) noCodigo.add(m[1]);
     assert.ok(noCodigo.size >= 9, `o teste leu poucos ecrãs do código: ${[...noCodigo]}`);

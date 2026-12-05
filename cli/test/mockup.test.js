@@ -1,6 +1,6 @@
 // O mockup do novo aspeto da CLI (R130) vive em docs/mockup/. Estes testes prendem-no ao que o código já faz:
 // o ficheiro existe e traz os 19 ecrãs, e o LEIA-ME indexa cada ecrã. (A paleta do mockup já não é a do código desde a T8/T9: o
-// ecrã tático tem a sua, em `tema-tatico.js`; o mockup antigo fica como documento.)
+// ecrã tem a sua, em `aspeto.js`; o mockup antigo fica como documento.)
 // O que o mockup promete e o núcleo ainda não faz está em docs/mockup/LEIA-ME.md (decisões D132 a D141), não aqui.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

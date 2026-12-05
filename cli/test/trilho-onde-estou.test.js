@@ -7,17 +7,17 @@ import { createElement as h } from 'react';
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { Box } = await import('ink');
-const { AppTatico } = await import('../src/ecra-tatico.js');
+const { App } = await import('../src/app.js');
 const { trilhoDoEcra } = await import('../src/trilho.js');
-const { Cabecalho, TrilhoContext } = await import('../src/pecas-taticas.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { Cabecalho, TrilhoContext } = await import('../src/pecas.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const ESC = '\u001B';
 const ENTER = '\r';
 const BAIXO = '\u001B[B';
-const espera = ESTADOS_TATICOS.find(e => e.id === 'espera');
+const espera = ESTADOS_DEMO.find(e => e.id === 'espera');
 const CRED_SIM = { utilizador: true, palavraPasse: true };
 const grupos = [{ indice: 0, uc: 'Análise Matemática', tipo: 'TP', oferta: ['TP1', 'TP2'] }];
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
@@ -56,7 +56,7 @@ test('Cabecalho: sem trilho fica como estava; com trilho mostra «A › B» e a 
 });
 
 function montar(extra = {}) {
-    const a = render(h(AppTatico, {
+    const a = render(h(App, {
         ler: () => espera, intervaloMs: 50,
         lerTurmas: () => ({ erro: null, grupos, jaPreenchidas: 0 }),
         escreverCredenciais: () => {}, relerCredenciais: () => CRED_SIM,

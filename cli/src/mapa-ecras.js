@@ -1,4 +1,4 @@
-// O mapa único de ecrãs e teclas da CLI tática (R182, N6; D184, regra 8). É só um quadro de dados: o `AppTatico` não o lê, mas `cli/test/mapa-ecras.test.js`
+// O mapa único de ecrãs e teclas da CLI (R182, N6; D184, regra 8). É só um quadro de dados: o `App` não o lê, mas `cli/test/mapa-ecras.test.js`
 // compara-o com o `acaoDaTecla` (o que o código faz) e com a tabela de `docs/DESIGN-CLI.md` (o que está escrito). Um ecrã novo sem entrada aqui falha o teste.
 // `ecra`: o valor que o anfitrião guarda (`null` = o estado); `tecla` e `acao`: a tecla que o abre e o que o `acaoDaTecla` devolve; `desde`: os ecrãs onde essa tecla o abre;
 // `requer`: a opção do `acaoDaTecla` sem a qual não abre; `foraDaJanela`: não abre perto da hora H (D160); `esc`: quem trata do Esc (`anfitriao` fecha, `ecra` é do ecrã).

@@ -1,8 +1,8 @@
 // Fundo do separador no Terminal.app (R149, D170): a margem interior da janela leva a cor de fundo do separador e uma app não a
-// pinta por escapes. No macOS e só no Terminal.app, o --tatico põe o fundo do NOSSO separador (achado pelo tty, não «o da frente»)
+// pinta por escapes. No macOS e só no Terminal.app, a CLI põe o fundo do NOSSO separador (achado pelo tty, não «o da frente»)
 // igual ao do ecrã e repõe a cor original à saída. Sem ter lido a cor original não escreve nada, e nenhuma falha chega à CLI.
 import { spawnSync } from 'node:child_process';
-import { TATICO } from './tema-tatico.js';
+import { ASPETO } from './aspeto.js';
 
 const TEMPO_MAXIMO_MS = 3000;
 
@@ -56,7 +56,7 @@ export function executarProcesso(comando, args, { herdarStdin = false } = {}) {
  * Devolve `{ repor }` se mudou o fundo do separador, ou `null` se não fez nada (outro terminal, outro sistema, ou algo não se
  * pôde ler). `repor()` é idempotente e nunca lança.
  */
-export function ligarFundoDoTerminal({ env = process.env, plataforma = process.platform, executar = executarProcesso, fundo = TATICO.fundo } = {}) {
+export function ligarFundoDoTerminal({ env = process.env, plataforma = process.platform, executar = executarProcesso, fundo = ASPETO.fundo } = {}) {
     if (plataforma !== 'darwin' || env.TERM_PROGRAM !== 'Apple_Terminal') return null;
     try {
         const tty = executar('tty', [], { herdarStdin: true });

@@ -3,8 +3,8 @@
 // só tira escapes e caracteres de controlo (o texto vem do site e não pode mexer no terminal). Só lê; nunca escreve nem apaga o ficheiro.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
-import { TATICO as T } from './tema-tatico.js';
-import { Titulo } from './pecas-taticas.js';
+import { ASPETO as T } from './aspeto.js';
+import { Titulo } from './pecas.js';
 import { lerFim, ultimasLinhas } from './dados-estado.js';
 import { limparLinha } from './ensaio.js';
 

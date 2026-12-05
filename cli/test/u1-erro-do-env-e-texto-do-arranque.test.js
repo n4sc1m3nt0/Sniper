@@ -7,9 +7,9 @@ import { createElement as h } from 'react';
 import { aplicarCredenciais } from '../src/escrever-env.js';
 
 const { render } = await import('ink-testing-library');
-const { AppTatico } = await import('../src/ecra-tatico.js');
-const { EcraCredenciaisTatico } = await import('../src/ecra-tatico-credenciais.js');
-const { EcraArranqueTatico } = await import('../src/ecra-tatico-arranque.js');
+const { App } = await import('../src/app.js');
+const { EcraCredenciais } = await import('../src/ecra-credenciais.js');
+const { EcraArranque } = await import('../src/ecra-arranque.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -38,7 +38,7 @@ test('o erro continua sem o valor na mensagem nem nos campos novos', () => {
 
 // ---- o ecrã diz o que está inválido e o que fazer ----
 
-const ecra = (detalhe, codigo = 'valor-invalido') => semCor(render(h(EcraCredenciaisTatico, { modo: 'simulacao', hora: '14:32', passo: 'erro', codigo, detalhe, colunas: 100, linhas: 30 })).lastFrame());
+const ecra = (detalhe, codigo = 'valor-invalido') => semCor(render(h(EcraCredenciais, { modo: 'simulacao', hora: '14:32', passo: 'erro', codigo, detalhe, colunas: 100, linhas: 30 })).lastFrame());
 
 test('ecrã de erro: valor-invalido com mudança de linha na palavra-passe diz qual campo, porquê e o que fazer', () => {
     const q = ecra({ campo: 'palavra-passe', motivo: 'mudanca-de-linha' });
@@ -61,7 +61,7 @@ test('ecrã de erro: um detalhe desconhecido ou perigoso não aparece, e sem det
 
 test('fluxo a sério: palavra-passe colada com mudança de linha mostra o motivo e nunca o segredo', async () => {
     const quadros = [];
-    const app = render(h(AppTatico, { arranque: nada, escreverCredenciais: pedido => aplicarCredenciais('', pedido), relerCredenciais: () => nada }));
+    const app = render(h(App, { arranque: nada, escreverCredenciais: pedido => aplicarCredenciais('', pedido), relerCredenciais: () => nada }));
     try {
         for (const t of ['c', 'utilizador-inventado', '\r', `${SEGREDO}\r`, '\r']) { app.stdin.write(t); await esperar(); quadros.push(semCor(app.lastFrame())); }
         const ultimo = quadros.find(q => /Não consegui escrever/.test(q)) ?? '';
@@ -74,7 +74,7 @@ test('fluxo a sério: palavra-passe colada com mudança de linha mostra o motivo
 
 // ---- F4: o arranque diz a tecla em vez de mandar editar o ficheiro ----
 
-const arranque = (credenciais, comFluxo) => semCor(render(h(EcraArranqueTatico, { modo: 'simulacao', hora: '14:32', credenciais, comFluxo, colunas: 100, linhas: 30 })).lastFrame());
+const arranque = (credenciais, comFluxo) => semCor(render(h(EcraArranque, { modo: 'simulacao', hora: '14:32', credenciais, comFluxo, colunas: 100, linhas: 30 })).lastFrame());
 
 test('arranque com a tecla `c` disponível e credenciais incompletas manda carregar em c, não copiar o .env.example', () => {
     for (const credenciais of [nada, incompletas]) {

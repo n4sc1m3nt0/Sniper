@@ -6,8 +6,8 @@ import { createElement as h } from 'react';
 // só de leitura. O alvo escolhido segue-se pelo nome (a lista relê-se de segundos a segundos) e nunca grava nem lê nada de novo (regra 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { AppTatico, EcraTatico, acaoDaTecla, escolherAlvo } = await import('../src/ecra-tatico.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { App, EcraEstado, acaoDaTecla, escolherAlvo } = await import('../src/app.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -15,12 +15,12 @@ const CIMA = '\u001B[A';
 const BAIXO = '\u001B[B';
 const ENTER = '\r';
 const ESC = '\u001B';
-const espera = ESTADOS_TATICOS.find(e => e.id === 'espera'); // 5 alvos, a atenção no primeiro
-const incerta = ESTADOS_TATICOS.find(e => e.id === 'incerta'); // 5 alvos, a atenção no quarto (o incerto)
-const vazio = ESTADOS_TATICOS.find(e => e.id === 'sem-dados');
+const espera = ESTADOS_DEMO.find(e => e.id === 'espera'); // 5 alvos, a atenção no primeiro
+const incerta = ESTADOS_DEMO.find(e => e.id === 'incerta'); // 5 alvos, a atenção no quarto (o incerto)
+const vazio = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 
 function montar(estado, props = {}) {
-    const a = render(h(AppTatico, { ler: () => estado, intervaloMs: 50, ...props }));
+    const a = render(h(App, { ler: () => estado, intervaloMs: 50, ...props }));
     const quadro = () => semCor(a.lastFrame());
     const marcada = () => quadro().split('\n').find(l => l.includes('▌')) ?? '';
     const premir = async t => { a.stdin.write(t); await esperar(); };
@@ -121,7 +121,7 @@ test('o rodapé só promete `↑↓ alvo` quando há alvos para escolher e há l
         assert.match(rodape, /↑↓ alvo/);
         assert.match(rodape, /q sair/);
     } finally { m.a.unmount(); }
-    const vista = (colunas, linhas, estado, vivas) => semCor(render(h(EcraTatico, { estado, colunas, linhas, vivas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
+    const vista = (colunas, linhas, estado, vivas) => semCor(render(h(EcraEstado, { estado, colunas, linhas, vivas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
     const todas = new Set(['?', 'd', ':', 'q', '↑↓', 'e', 't', 'a']);
     assert.match(vista(140, 30, espera, todas), /↑↓ alvo/);
     assert.doesNotMatch(vista(80, 24, espera, todas), /↑↓/, 'no compacto não cabe');
@@ -132,6 +132,6 @@ test('o rodapé só promete `↑↓ alvo` quando há alvos para escolher e há l
 
 test('a 100×30 com todas as teclas vivas o `↑↓ alvo` cede o lugar à saída: o `q sair` nunca se corta por causa dele', () => {
     const todas = new Set(['?', 'd', ':', 'q', '↑↓', 'e', 't', 'a', 'c']);
-    const rodape = semCor(render(h(EcraTatico, { estado: espera, colunas: 100, linhas: 30, vivas: todas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
+    const rodape = semCor(render(h(EcraEstado, { estado: espera, colunas: 100, linhas: 30, vivas: todas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
     assert.match(rodape, /q sair/, rodape);
 });

@@ -11,8 +11,8 @@ import { render } from 'ink-testing-library';
 
 const { MAPA_DE_ECRAS } = await import('../src/mapa-ecras.js');
 const { tituloDaJanela, sequenciaDoTitulo, GUARDAR_TITULO, REPOR_TITULO } = await import('../src/titulo-janela.js');
-const { AppTatico, DESATIVAR_RATO } = await import('../src/ecra-tatico.js');
-const { ESTADOS_TATICOS } = await import('../src/dados-tatico.js');
+const { App, DESATIVAR_RATO } = await import('../src/app.js');
+const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { executar } = await import('../src/entrada.js');
 
 const pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -54,11 +54,11 @@ test('D196: a sequência é ESC ] 0 ; texto BEL (janela e separador); guardar e 
     assert.ok(suja.startsWith('\u001B]0;') && suja.endsWith('\u0007'));
 });
 
-test('D196: o AppTatico escreve o título quando o ecrã muda (estado, ajuda, detalhes, paleta, turmas) e volta ao do estado ao fechar', async () => {
+test('D196: o App escreve o título quando o ecrã muda (estado, ajuda, detalhes, paleta, turmas) e volta ao do estado ao fechar', async () => {
     const titulos = [];
     const titulo = { definir: t => titulos.push(t) };
     const lerTurmas = () => { throw new Error('sem proposta'); }; // a proposta ilegível já é tratada pelo ecrã das turmas
-    const { stdin, unmount } = render(h(AppTatico, { titulo, lerTurmas }));
+    const { stdin, unmount } = render(h(App, { titulo, lerTurmas }));
     assert.deepEqual(titulos, ['Sniper - Estado'], 'ao montar, o título do estado');
     for (const [tecla, esperado] of [['?', 'Sniper - Ajuda'], ['?', 'Sniper - Estado'], ['d', 'Sniper - Detalhes'], ['d', 'Sniper - Estado'], [':', 'Sniper - Paleta'], ['\u001B', 'Sniper - Estado'], ['t', 'Sniper - Turmas']]) {
         stdin.write(tecla);
@@ -73,15 +73,15 @@ test('D196: o AppTatico escreve o título quando o ecrã muda (estado, ajuda, de
 
 test('D196: o título acompanha o modo — o estado em gravação real leva « · GRAVAÇÃO REAL» e a simulação não', async () => {
     const titulos = [];
-    const { stdin, unmount } = render(h(AppTatico, { titulo: { definir: t => titulos.push(t) } })); // sem `ler`: os estados fixos do modelo, ← → mudam de estado
-    const modos = ESTADOS_TATICOS.map(e => e.modo);
+    const { stdin, unmount } = render(h(App, { titulo: { definir: t => titulos.push(t) } })); // sem `ler`: os estados fixos do modelo, ← → mudam de estado
+    const modos = ESTADOS_DEMO.map(e => e.modo);
     assert.ok(modos.includes('gravacao') && modos.includes('simulacao'), 'o modelo tem os dois modos');
     const vistos = new Set([titulos.at(-1)]);
-    for (let i = 1; i < ESTADOS_TATICOS.length; i++) {
+    for (let i = 1; i < ESTADOS_DEMO.length; i++) {
         stdin.write('\u001B[C');
         await pausa(40);
         vistos.add(titulos.at(-1));
-        assert.equal(titulos.at(-1), tituloDaJanela({ ecra: null, modo: modos[i] }), `estado ${ESTADOS_TATICOS[i].id}`);
+        assert.equal(titulos.at(-1), tituloDaJanela({ ecra: null, modo: modos[i] }), `estado ${ESTADOS_DEMO[i].id}`);
     }
     assert.deepEqual([...vistos].sort(), ['Sniper - Estado', 'Sniper - Estado · GRAVAÇÃO REAL']);
     unmount();
@@ -89,7 +89,7 @@ test('D196: o título acompanha o modo — o estado em gravação real leva « �
 
 test('D196: no primeiro arranque o título é o das boas-vindas e depois o do arranque', async () => {
     const titulos = [];
-    const { stdin, unmount } = render(h(AppTatico, { titulo: { definir: t => titulos.push(t) }, arranque: { existe: true, utilizador: true, palavraPasse: true }, boasVindas: { turmasPorEscolher: 0 } }));
+    const { stdin, unmount } = render(h(App, { titulo: { definir: t => titulos.push(t) }, arranque: { existe: true, utilizador: true, palavraPasse: true }, boasVindas: { turmasPorEscolher: 0 } }));
     assert.equal(titulos.at(-1), 'Sniper - Boas-vindas');
     stdin.write('\r');
     await pausa(40);
@@ -97,39 +97,39 @@ test('D196: no primeiro arranque o título é o das boas-vindas e depois o do ar
     unmount();
 });
 
-test('D196: sem a propriedade `titulo` o AppTatico não toca no terminal e não falha', () => {
-    const { unmount } = render(h(AppTatico, {}));
+test('D196: sem a propriedade `titulo` o App não toca no terminal e não falha', () => {
+    const { unmount } = render(h(App, {}));
     unmount();
 });
 
 const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
-async function correr({ argv = ['--tatico'], renderizar, stdoutTty = true, sinais = new EventEmitter() } = {}) {
+async function correr({ argv = [], renderizar, stdoutTty = true, sinais = new EventEmitter() } = {}) {
     const escrito = [];
     const stdout = stdoutTty ? tty() : Object.assign(tty(), { isTTY: false });
     stdout.write = t => { escrito.push(String(t)); return true; };
     const stderr = tty();
     stderr.write = () => true;
     const eventos = [];
-    const propsDoTatico = [];
+    const propsDoApp = [];
     const codigo = await executar({
         argv, env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' }, stdin: tty(), stdout, stderr, sinais,
         lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
         lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
         renderizar: renderizar ?? (() => { eventos.push(`renderizar@${escrito.length}`); return { waitUntilExit: async () => {}, unmount() {} }; }),
-        criarElementoTatico: props => { propsDoTatico.push(props); return null; }
+        criarElementoDaApp: props => { propsDoApp.push(props); return null; }
     });
-    return { codigo, escrito, eventos, propsDoTatico, tudo: () => escrito.join('') };
+    return { codigo, escrito, eventos, propsDoApp, tudo: () => escrito.join('') };
 }
 
 test('D196: a entrada guarda o título antes de desenhar, dá ao ecrã um `titulo.definir` que escreve no stdout e repõe-no à saída (depois de desligar o rato)', async () => {
     const r = await correr();
-    assert.equal(typeof r.propsDoTatico[0].titulo.definir, 'function');
+    assert.equal(typeof r.propsDoApp[0].titulo.definir, 'function');
     assert.equal(r.escrito.indexOf(GUARDAR_TITULO), 0, 'o título guarda-se antes de qualquer outra escrita e antes de desenhar');
     assert.ok(r.escrito.length > 0 && r.eventos[0] === `renderizar@${r.escrito.indexOf(GUARDAR_TITULO) + 1}`, 'o guardar é escrito antes do render');
     assert.equal(r.escrito.filter(t => t === GUARDAR_TITULO).length, 1);
     assert.equal(r.escrito.filter(t => t === REPOR_TITULO).length, 1);
     assert.ok(r.escrito.lastIndexOf(REPOR_TITULO) > r.escrito.lastIndexOf(DESATIVAR_RATO), 'repõe-se no mesmo sítio e depois do rato');
-    r.propsDoTatico[0].titulo.definir('Sniper - Estado');
+    r.propsDoApp[0].titulo.definir('Sniper - Estado');
     assert.ok(r.tudo().includes('\u001B]0;Sniper - Estado\u0007'), 'titulo.definir escreve a sequência do título no stdout');
 });
 
@@ -146,7 +146,7 @@ test('D196: o título repõe-se mesmo quando o ecrã falha e quando chega um sin
 test('D196: sem terminal interativo, ou com argumentos inválidos, a CLI não escreve título nenhum', async () => {
     const semTty = await correr({ stdoutTty: false });
     assert.ok(!semTty.tudo().includes('\u001B]') && !semTty.tudo().includes(GUARDAR_TITULO) && !semTty.tudo().includes(REPOR_TITULO), 'o texto simples não leva escapes');
-    assert.equal(semTty.propsDoTatico.length, 0);
+    assert.equal(semTty.propsDoApp.length, 0);
     const mau = await correr({ argv: ['--nao-existe'] });
     assert.equal(mau.codigo, 2);
     assert.ok(!mau.tudo().includes(GUARDAR_TITULO) && !mau.tudo().includes(REPOR_TITULO));

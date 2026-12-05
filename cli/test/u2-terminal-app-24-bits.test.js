@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { profundidadeDeCor, valorDeForcarCor } from '../src/tema.js';
-import { terminalDe24Bits } from '../src/tema-tatico.js';
+import { terminalDe24Bits } from '../src/aspeto.js';
 import { executar } from '../src/entrada.js';
 
 const TERMINAL_APP = { TERM_PROGRAM: 'Apple_Terminal', TERM: 'xterm-256color' };
@@ -37,7 +37,7 @@ test('os outros terminais não mudam: sem COLORTERM continuam a não ser 24 bits
     assert.equal(terminalDe24Bits({ env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' } }), true);
 });
 
-test('a entrada: no Terminal.app arranca o ecrã tático sem aviso; noutro terminal sem 24 bits avisa e sai com 1 (D181)', async () => {
+test('a entrada: no Terminal.app arranca o ecrã sem aviso; noutro terminal sem 24 bits avisa e sai com 1 (D181)', async () => {
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async env => {
         const escolhidos = [];
@@ -51,13 +51,13 @@ test('a entrada: no Terminal.app arranca o ecrã tático sem aviso; noutro termi
             lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
             renderizar: () => falso,
             criarElemento: () => { escolhidos.push('estado'); return null; },
-            criarElementoTatico: () => { escolhidos.push('tatico'); return null; }
+            criarElementoDaApp: () => { escolhidos.push('app'); return null; }
         });
         return { codigo, escolhidos, erros: erros.join('') };
     };
     const app = await correr(TERMINAL_APP);
     assert.equal(app.codigo, 0);
-    assert.deepEqual(app.escolhidos, ['tatico']);
+    assert.deepEqual(app.escolhidos, ['app']);
     assert.equal(app.erros, '');
     const outro = await correr({ TERM: 'xterm-256color', TERM_PROGRAM: 'iTerm.app' });
     assert.equal(outro.codigo, 1);

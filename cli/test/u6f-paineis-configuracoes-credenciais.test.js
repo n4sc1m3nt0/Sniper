@@ -7,13 +7,13 @@ import { createElement as h } from 'react';
 // O painel das Credenciais nunca fala da palavra-passe escrita (D107) nem do config.json (regra 2); nada aqui lê ou grava.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraConfiguracoesTatico } = await import('../src/ecra-tatico-configuracoes.js');
-const { EcraCredenciaisTatico } = await import('../src/ecra-tatico-credenciais.js');
+const { EcraConfiguracoes } = await import('../src/ecra-configuracoes.js');
+const { EcraCredenciais } = await import('../src/ecra-credenciais.js');
 
 const simples = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').split('\n');
 const ESQUERDA = 70;
-const config = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraConfiguracoesTatico, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, comAutomacao: true, colunas, linhas, ...extra })).lastFrame());
-const cred = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraCredenciaisTatico, { modo: 'simulacao', hora: '14:32', passo: 'utilizador', colunas, linhas, ...extra })).lastFrame());
+const config = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, comAutomacao: true, colunas, linhas, ...extra })).lastFrame());
+const cred = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraCredenciais, { modo: 'simulacao', hora: '14:32', passo: 'utilizador', colunas, linhas, ...extra })).lastFrame());
 const direita = quadro => quadro.map(l => l.slice(ESQUERDA)).join(' ').replace(/\s+/g, ' ');
 const esquerda = quadro => quadro.map(l => l.slice(0, ESQUERDA)).join('\n');
 

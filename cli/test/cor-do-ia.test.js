@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 
 const { render } = await import('ink-testing-library');
-const { TATICO } = await import('../src/tema-tatico.js');
-const pecas = await import('../src/pecas-taticas.js');
+const { ASPETO } = await import('../src/aspeto.js');
+const pecas = await import('../src/pecas.js');
 
 const lin = c => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
 const canais = hex => [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
@@ -43,34 +43,34 @@ function coresDoQuadro(quadro) {
 }
 
 test('a cor do iA existe, tem 4,5:1 com o fundo e com a linha selecionada', () => {
-    assert.match(TATICO.ia, /^#[0-9A-F]{6}$/i);
-    assert.ok(contraste(TATICO.ia, TATICO.fundo) >= 4.5, `fundo ${contraste(TATICO.ia, TATICO.fundo).toFixed(2)}`);
-    assert.ok(contraste(TATICO.ia, TATICO.selecao) >= 4.5, `selecao ${contraste(TATICO.ia, TATICO.selecao).toFixed(2)}`);
+    assert.match(ASPETO.ia, /^#[0-9A-F]{6}$/i);
+    assert.ok(contraste(ASPETO.ia, ASPETO.fundo) >= 4.5, `fundo ${contraste(ASPETO.ia, ASPETO.fundo).toFixed(2)}`);
+    assert.ok(contraste(ASPETO.ia, ASPETO.selecao) >= 4.5, `selecao ${contraste(ASPETO.ia, ASPETO.selecao).toFixed(2)}`);
 });
 
 test('a cor do iA distingue-se de todas as outras cores do tema (ΔE76 de pelo menos 25)', () => {
     for (const papel of ['marca', 'vermelho', 'sucesso', 'aviso', 'dados', 'texto', 'secundario']) {
-        assert.ok(distancia(TATICO.ia, TATICO[papel]) >= 25, `${papel}: ΔE ${distancia(TATICO.ia, TATICO[papel]).toFixed(1)}`);
+        assert.ok(distancia(ASPETO.ia, ASPETO[papel]) >= 25, `${papel}: ΔE ${distancia(ASPETO.ia, ASPETO[papel]).toFixed(1)}`);
     }
 });
 
 test('o laranja só significa iA: nenhum estado o usa', () => {
-    assert.ok(!Object.values(pecas.COR_DO_ESTADO).includes(TATICO.ia));
-    for (const papel of Object.keys(TATICO)) if (papel !== 'ia') assert.notEqual(TATICO[papel].toLowerCase(), TATICO.ia.toLowerCase(), papel);
+    assert.ok(!Object.values(pecas.COR_DO_ESTADO).includes(ASPETO.ia));
+    for (const papel of Object.keys(ASPETO)) if (papel !== 'ia') assert.notEqual(ASPETO[papel].toLowerCase(), ASPETO.ia.toLowerCase(), papel);
 });
 
 test('TextoIA escreve o texto na cor do iA, e só nela', () => {
     const q = render(h(pecas.TextoIA, null, 'iA')).lastFrame();
     const letras = coresDoQuadro(q).filter(x => x.c === 'i' || x.c === 'A');
     assert.equal(letras.length, 2);
-    assert.ok(letras.every(x => x.fg === rgb(TATICO.ia)), JSON.stringify(letras));
+    assert.ok(letras.every(x => x.fg === rgb(ASPETO.ia)), JSON.stringify(letras));
     const negrito = render(h(pecas.TextoIA, { negrito: true }, 'Assistente iA')).lastFrame();
     assert.match(negrito, /\u001B\[1m/);
-    assert.ok(coresDoQuadro(negrito).filter(x => x.c.trim()).every(x => x.fg === rgb(TATICO.ia)));
+    assert.ok(coresDoQuadro(negrito).filter(x => x.c.trim()).every(x => x.fg === rgb(ASPETO.ia)));
 });
 
 test('só o tema e a peça escrevem a cor do iA: o resto da CLI usa a peça', () => {
     const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
-    const quemUsa = fs.readdirSync(src).filter(f => f.endsWith('.js')).filter(f => /\bT(ATICO)?\.ia\b|FF8A3D/i.test(fs.readFileSync(path.join(src, f), 'utf8'))).sort();
-    assert.deepEqual(quemUsa, ['pecas-taticas.js', 'tema-tatico.js']);
+    const quemUsa = fs.readdirSync(src).filter(f => f.endsWith('.js')).filter(f => /\bT\.ia\b|FF8A3D/i.test(fs.readFileSync(path.join(src, f), 'utf8'))).sort();
+    assert.deepEqual(quemUsa, ['aspeto.js', 'pecas.js']);
 });

@@ -1,6 +1,6 @@
 // A proposta de turmas do `npm run configurar` (`config.proposto.json`): lê-a e tira dela os grupos de turmas por escolher.
 // Lê só a proposta, nunca o `config.json` (regra 2), e não grava nada; quem grava é `gravar-escolhas.js`.
-// Não desenha nada: o ecrã de turmas é o tático (`ecra-tatico-turmas.js`).
+// Não desenha nada: o ecrã de turmas é o aspeto atual (`ecra-escolher-turmas.js`).
 import { readFileSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
 

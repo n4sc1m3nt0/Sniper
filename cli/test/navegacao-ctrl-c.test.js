@@ -28,7 +28,7 @@ function abrir(argv = []) {
     const execucao = executar({
         argv, env: ENV_24, stdin, stdout, stderr: tty(), sinais, fundoDoTerminal: () => null, intervaloMs: 50,
         lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
-        lerTatico: () => ({ erro: 'sem dados' }),
+        lerReais: () => ({ erro: 'sem dados' }),
         lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
         escreverCredenciais: () => { contagem.gravacoes++; return { ok: true }; },
         lerTurmas: () => ({ grupos: [] }), gravarTurmas: () => { contagem.gravacoes++; return { ok: true }; },

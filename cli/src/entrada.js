@@ -5,12 +5,12 @@
 import { createElement as h } from 'react';
 import { render } from 'ink';
 import { createRequire } from 'node:module';
-import { AppTatico, ATIVAR_RATO, DESATIVAR_RATO } from './ecra-tatico.js';
+import { App, ATIVAR_RATO, DESATIVAR_RATO } from './app.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
-import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
+import { terminalDe24Bits, AVISO_SEM_24_BITS } from './aspeto.js';
 import { lerDadosEstado } from './dados-estado.js';
-import { lerDadosTatico } from './dados-tatico-real.js';
+import { lerDadosReais } from './dados-reais.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerDryRunDoEnv } from './dry-run-do-env.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
@@ -28,7 +28,7 @@ import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
 
 const requerer = createRequire(import.meta.url);
 const { modoDeGravacao } = requerer('../../src/modo.js'); // a regra do modo é do núcleo (D28)
-const { caminhoEstadoAgendador: caminhoDoAgendador } = requerer('../../src/estadoAgendador.js'); // o ficheiro que o ecrã tático lê, para os detalhes (R163)
+const { caminhoEstadoAgendador: caminhoDoAgendador } = requerer('../../src/estadoAgendador.js'); // o ficheiro que o ecrã lê, para os detalhes (R163)
 
 const REGISTO_POR_OMISSAO = 'agendador.log';
 const CODIGO_DO_SINAL = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
@@ -47,10 +47,9 @@ export function lerArgumentos(argv) {
         const nome = argv[i];
         if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o Sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
-        if (nome === '--tatico') { continue; } // aceite por compatibilidade: desde a T7 o tático é o único ecrã (D181)
-        if (nome === '--demo') { r.demo = true; continue; } // com --tatico: os estados fixos do modelo em vez dos dados reais (R152)
+        if (nome === '--demo') { r.demo = true; continue; } // os estados fixos do modelo em vez dos dados reais (R152)
         if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem spinner nem brilho (D128)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --tatico, --demo ou --no-motion.` };
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo ou --no-motion.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -93,7 +92,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerTatico = opcoes => lerDadosTatico(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAssistente = pedido => lancarProcessoDoAssistente(pedido), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoTatico = props => h(AppTatico, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAssistente = pedido => lancarProcessoDoAssistente(pedido), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     agora = () => new Date()
 } = {}) {
     const args = lerArgumentos(argv);
@@ -121,10 +120,10 @@ export async function executar({
         return 1;
     }
 
-    const lerTaticoAoVivo = () => lerTatico({ caminhoEstado: args.estado, caminhoRegisto, agora: agora(), env }); // R152: só leitura, a cada intervalo
+    const lerReaisAoVivo = () => lerReais({ caminhoEstado: args.estado, caminhoRegisto, agora: agora(), env }); // R152: só leitura, a cada intervalo
     let codigo = 0;
     let instancia;
-    let fundo = null; // D170: só o --tatico, e só no Terminal.app
+    let fundo = null; // D170: só no Terminal.app
     let tituloGuardado = false; // D196: o título da janela só se repõe se se guardou
     const manipuladores = new Map();
     try {
@@ -142,7 +141,7 @@ export async function executar({
         stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
-        instancia = renderizar(criarElementoTatico({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerTaticoAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

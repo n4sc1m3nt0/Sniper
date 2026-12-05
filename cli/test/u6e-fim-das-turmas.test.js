@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // a ordem escolhida à esquerda (68 colunas) e à direita o painel «GRAVAR», que diz o que o `g` faz (ou porque não faz). Abaixo de 100×30 e sem grupos, uma só coluna.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
+const { EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
 
 const simples = quadro => quadro.replace(/\u001B\[[0-9;]*m/g, '').split('\n');
 const GRUPOS = [
@@ -16,7 +16,7 @@ const GRUPOS = [
 ];
 const PROPOSTA = { erro: null, grupos: GRUPOS, jaPreenchidas: 0 };
 const FIM = { indice: 3, cursor: 0, marcadas: [], escolhas: [['TP2', 'TP1'], null, ['PL3']], podeGravar: true };
-const desenhar = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', proposta: PROPOSTA, ...FIM, ...extra, colunas, linhas })).lastFrame());
+const desenhar = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: PROPOSTA, ...FIM, ...extra, colunas, linhas })).lastFrame());
 const ESQUERDA = 68;
 const direita = quadro => quadro.map(l => l.slice(ESQUERDA)).join(' ').replace(/\s+/g, ' ');
 

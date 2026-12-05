@@ -7,8 +7,8 @@ import { createElement as h } from 'react';
 // e uma linha de ajuda. Abaixo de 100×30 fica uma só coluna, como estava. O fim ganhou o seu painel na R213 (`u6e-fim-das-turmas.test.js`); o ecrã sem grupos não muda.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraTurmasTatico } = await import('../src/ecra-tatico-turmas.js');
-const { TATICO } = await import('../src/tema-tatico.js');
+const { EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
+const { ASPETO } = await import('../src/aspeto.js');
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
 const SEM_ESCAPES = /\u001B\[[0-9;]*m/g;
@@ -39,7 +39,7 @@ const GRUPOS = [
 ];
 const PROPOSTA = { erro: null, grupos: GRUPOS, jaPreenchidas: 0 };
 const ESTADO = { indice: 2, cursor: 1, marcadas: ['PL3'], escolhas: [['TP2', 'TP1'], null] };
-const desenhar = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraTurmasTatico, { modo: 'simulacao', hora: '14:32', proposta: PROPOSTA, ...ESTADO, ...extra, colunas, linhas })).lastFrame();
+const desenhar = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: PROPOSTA, ...ESTADO, ...extra, colunas, linhas })).lastFrame();
 const ESQUERDA = 68; // 100 - 2 - 28 - 2, a mesma largura do estado
 
 test('a 100×30 o título da lista e o painel «ORDEM ESCOLHIDA» estão na mesma linha, o painel à direita da lista', () => {
@@ -68,13 +68,13 @@ test('o painel diz que a ordem das marcas é a ordem de preferência', () => {
 
 test('o ✔ do painel vai na cor de sucesso', () => {
     const grelha = celulas(desenhar());
-    const sucesso = rgb(TATICO.sucesso);
+    const sucesso = rgb(ASPETO.sucesso);
     const achado = grelha.some(l => l.slice(ESQUERDA).some(x => x.c === '✔' && x.fg === sucesso));
     assert.ok(achado, 'um ✔ à direita com a cor de sucesso');
 });
 
 test('o fundo de realce só pinta a coluna da lista, nunca o painel', () => {
-    const SEL = rgb(TATICO.selecao);
+    const SEL = rgb(ASPETO.selecao);
     const pintadas = celulas(desenhar()).map(l => l.map((x, i) => (x.bg === SEL ? i : -1)).filter(i => i >= 0)).filter(l => l.length);
     assert.equal(pintadas.length, 1, 'só uma linha pintada');
     assert.ok(Math.max(...pintadas[0]) < ESQUERDA + 1, `o realce acaba na lista (última célula ${Math.max(...pintadas[0])})`);
