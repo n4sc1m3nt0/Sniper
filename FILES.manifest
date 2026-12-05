@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	93cd6d98	70549
+CHANGELOG.md	aebfaf08	72379
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	3d1f3549	74254
-README.md	464658f1	28889
-ROADMAP.md	40fdb5fc	126681
-SNIPER_PROJECT_STATUS-239.md	2358011c	242938
+FILES.baseline.json	a54e8a20	74400
+README.md	df27dace	29195
+ROADMAP.md	78df5cde	126957
+SNIPER_PROJECT_STATUS-240.md	86f85655	243813
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -339,7 +339,7 @@ src/horarios.js	c81df0d5	6179
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
-src/inscrever.js	a28257a1	54419
+src/inscrever.js	9f8b61e7	54597
 src/latencia.js	9775ec0d	1555
 src/ler-plataforma-cli.js	23b06325	2934
 src/lerPlataforma.js	3ab0488d	3599
@@ -364,6 +364,7 @@ src/resiliencia.js	242932bc	591
 src/retrato.js	be6f2884	5123
 src/rotacaoLog.js	48e40f47	1350
 src/saidas.js	1505c102	1436
+src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	d3f52897	13767
@@ -466,6 +467,7 @@ test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
 test/saidas.test.js	7129e41e	7516
 test/scripts-sem-efeitos.test.js	0f9b46a9	2860
+test/selecao-de-ucs.test.js	15bc7d79	2967
 test/sem-limite-de-pedidos.test.js	bce86303	1566
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	9ba94d36	6947
@@ -475,4 +477,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a0afb4cf	449
+version.mjs	5e6b5b95	449

@@ -110,6 +110,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `AGENDADOR_LOCK_PATH` | Ficheiro de bloqueio do agendador (por omissão `./agendador.lock`; comum a todos os perfis). |
 | `MOCK_BASE_URL` | Aponta os scripts para o mock local em vez do site real (exemplo em «Antes do dia das inscrições»). |
 | `INFORESTUDANTE_ALVO_EPOCH_MS`, `INFORESTUDANTE_KEEPALIVE_SEGUNDOS`, `INFORESTUDANTE_OFFSET_SERVIDOR_MS` | **Internas:** o `agendar` define-as para o processo da inscrição. Não as definas à mão. |
+| `INFORESTUDANTE_UCS` | **Interna (R240, I5a-2a):** uma lista JSON de nomes de UC; o `inscrever` só trata essas (pela ordem do config) e pára antes do browser se a lista for má ou tiver um nome que o config não tem. O `agendar` vai passá-la, um ciclo por abertura (I5a-2b). Não a definas à mão. |
 
 ## Antes do dia das inscrições
 

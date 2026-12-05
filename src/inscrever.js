@@ -10,6 +10,7 @@ const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
 const { lerConfig, perfisDaUC } = require('./config');
+const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
 const { aquecerSessao } = require('./warmup');
@@ -854,7 +855,7 @@ function notificarSemAguardar(config, resultados, log) {
 
 /** @param {{ saida?: (linha: string) => void }} [opcoes] `saida`: para onde vai o registo (a camada fina passa o console). */
 async function main({ saida = () => {} } = {}) {
-    const config = carregarConfig();
+    const config = selecionarUCs(carregarConfig(), process.env[VARIAVEL_DAS_UCS]); // I5a-2a: o agendador pode pedir só as UCs de uma abertura
     const idExecucao = Date.now();
     const ficheiroLog = caminhoSaida(`execucao-${idExecucao}.log`); // R90: em outputs/, fora da raiz
     const log = (...args) => {
