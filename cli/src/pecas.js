@@ -27,8 +27,13 @@ export function Titulo({ nome, contagem, largura }) {
 export const realce = (selecionada, naColuna = false) => ({ ...(naColuna ? {} : { flexGrow: 1 }), ...(selecionada ? { backgroundColor: T.selecao } : {}) });
 
 /** Tudo o que refere o iA escreve-se com esta peça, na cor do iA (R266, U13a, D265): é a única que usa `T.ia` fora do tema, e um teste vigia-o. */
-export function TextoIA({ children, negrito = false }) {
-    return h(Text, { color: T.ia, bold: negrito }, children);
+export function TextoIA({ children, negrito = false, ...resto }) {
+    return h(Text, { color: T.ia, bold: negrito, ...resto }, children);
+}
+
+/** O nome de uma tecla nos rodapés e na ajuda (R269, U13b): em texto secundário, e na cor do iA quando é a tecla `i`, que abre o iA. */
+export function nomeDaTecla(tecla, nome, props = {}) {
+    return tecla === 'i' ? h(TextoIA, props, nome) : h(Text, { color: T.secundario, ...props }, nome);
 }
 
 export function Selo({ tom, texto }) {
@@ -77,7 +82,7 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', ':', 'q']), janela 
     const abrem = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação']]
         .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 't' || t === 'i')));
     const pares = [['Esc', 'fechar'], ...abrem, ['q', 'sair']];
-    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`))));
+    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))));
 }
 
 export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;

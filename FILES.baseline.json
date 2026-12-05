@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T23:05:24.966Z",
- "seal": "46c6f0a0b3112ae910fccc7e5f3f5b5508ccbf82ade8603e58f53b18d7f000f5",
+ "created": "2026-12-05T23:23:50.764Z",
+ "seal": "76411298531c79d63c2bbe815ce4185188ef891391b5996ae487f854df5eb401",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": ".gitignore",
-   "size": 348,
-   "sha256": "0e034d1445c363915fde5f1f08fc393cbfdf8d2baf53bbf1907a2f49b3875609"
+   "size": 357,
+   "sha256": "71eec22ec68daae614df9afea7dad50104f63d9ed994b1b2e65ffa4e00896451"
   },
   {
    "path": "AGENTS.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 24029,
-   "sha256": "4a68a892831474ba752c0e9dc6148895b4b6651e92789820ddec27d0ff1e7caf"
+   "size": 26474,
+   "sha256": "a5f71997ed4f84595ef906c9db5e96135ddbc97a7b059ce71b070e688e22f617"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26354,
-   "sha256": "d848e64862a8aa072a5fe6041cd1a44d4265a65af87a96d3e53141ea68b2cff3"
+   "size": 26466,
+   "sha256": "d41c43da7997ec4bfa2187def6c204fc17a57427cc13db9aca0c8b48a06bd3c3"
   },
   {
    "path": "README.md",
@@ -55,18 +55,18 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 140287,
-   "sha256": "0c4253ab614cc9e74e26d3788b3f58a571fc10de7b3a9b14b4352b527bf2a23c"
+   "size": 140730,
+   "sha256": "603905c1f7436b6cab992a3400e2f598eac6ad4d792b76cbeb620ae1a6ae453f"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-268.md",
-   "size": 268795,
-   "sha256": "c4c400cc180a8a91d50d058046a76692fa97b0b662176218326e56ded5f43a6f"
+   "path": "SNIPER_PROJECT_STATUS-269.md",
+   "size": 269717,
+   "sha256": "b5bdaca7dee12703c7952315ca17f7607604c971c7e48a28478be9373869290b"
   },
   {
    "path": "chicla.policy.json",
-   "size": 405,
-   "sha256": "216548e896d23f34376ec225da4194cceee52f2bc8d527cabadfcd00f3050aba"
+   "size": 421,
+   "sha256": "b884668d7d06d260571f5c44b8c8462226032a617209212b27939e0a5ee56966"
   },
   {
    "path": "cli/package-lock.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 32024,
-   "sha256": "8d5c45d98cb8b327eb49c38e5e326acca2f0e4270c286b86dd2ade3840a8caed"
+   "size": 32018,
+   "sha256": "f8249c6226f24913a7a1e8d40948a9da5c641ac42a82ad2ea9f42989b360e7b6"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -145,8 +145,8 @@
   },
   {
    "path": "cli/src/ecra-ajuda.js",
-   "size": 5626,
-   "sha256": "1ff6c3ef3075226773e535920ce0d8ce944107a0cfdfa155e533799b38b00528"
+   "size": 5611,
+   "sha256": "9e19ecdfcad8943bd990804a215e29624b2fd8a6f97e038c51387cd77803f244"
   },
   {
    "path": "cli/src/ecra-arranque.js",
@@ -255,8 +255,8 @@
   },
   {
    "path": "cli/src/pecas.js",
-   "size": 5093,
-   "sha256": "35b982afbb3d42e3f9354a5af92df762098e724ea08748e2e1c9973c95ea059a"
+   "size": 5395,
+   "sha256": "d917cadb766a29f906d52390624ab9ddf115002698344f116c66710e86070836"
   },
   {
    "path": "cli/src/principal.js",
@@ -617,6 +617,11 @@
    "path": "cli/test/u10-consola.test.js",
    "size": 6652,
    "sha256": "88046c0045f5e4e8e15f82fbe2a60aa7cfb62a8c67af81fbe5029de59366e70c"
+  },
+  {
+   "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
+   "size": 4334,
+   "sha256": "35b8561481c5b64bd34fc2f2c0a91c77db9b5dd8b51e6e1ba56923d7d157f3df"
   },
   {
    "path": "cli/test/u2-terminal-app-24-bits.test.js",
@@ -2539,6 +2544,11 @@
    "sha256": "618fd821d91fbf7d0d429b259d9eef1fea18f58da9713ba28a4d643e16af85dc"
   },
   {
+   "path": "test/release-fora-da-entrega.test.js",
+   "size": 1191,
+   "sha256": "bfac05c63dfabaddb7b389db55128765a7f2089cfb71a55c053336d9b97875e2"
+  },
+  {
    "path": "test/resilience.test.js",
    "size": 1879,
    "sha256": "cf0401fced2503d5e7fc7785be4520ed8a3398bc5430956efb9ef76ed947bff9"
@@ -2666,7 +2676,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "cc14619ef0c6ea4944502967c8e63573c05177cf484bf4dab6fee81510c42106"
+   "sha256": "1a36d02fd65c84fe7689dc6af6f6c6cb085d8df61c67dfedd497bc3bd8f1b511"
   }
  ]
 }

@@ -3,19 +3,19 @@
 .gitattributes	e79e9206	58
 .github/workflows/ci.yml	3a58100f	750
 .github/workflows/release.yml	e2117ab4	1081
-.gitignore	8c76aff8	348
+.gitignore	6dfcc57d	357
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	1265e171	24029
+CHANGELOG.md	df3be760	26474
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	f6700142	82643
+FILES.baseline.json	e308bc5e	82994
 README.md	48fae802	30307
-ROADMAP.md	8d460f23	140287
-SNIPER_PROJECT_STATUS-268.md	61c36129	268795
-chicla.policy.json	2f437593	405
+ROADMAP.md	d499b4a1	140730
+SNIPER_PROJECT_STATUS-269.md	8074bb87	269717
+chicla.policy.json	2bf38970	421
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	64cc1ebb	32024
+cli/src/app.js	75ce5c52	32018
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -27,7 +27,7 @@ cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
-cli/src/ecra-ajuda.js	a181c797	5626
+cli/src/ecra-ajuda.js	f9992953	5611
 cli/src/ecra-arranque.js	224f04ed	7921
 cli/src/ecra-assistente.js	fdbe0ae4	17488
 cli/src/ecra-automacao.js	3272e30e	12182
@@ -49,7 +49,7 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	fc2ce913	2061
-cli/src/pecas.js	a090156b	5093
+cli/src/pecas.js	83d80ab0	5395
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/raiz-do-projeto.js	9458ca05	1262
@@ -122,6 +122,7 @@ cli/test/tema.test.js	be4e98d2	2145
 cli/test/trilho-onde-estou.test.js	8b4dbf5f	6740
 cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	d6949764	5575
 cli/test/u10-consola.test.js	0591bf16	6652
+cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
 cli/test/u2b-titulo-da-janela.test.js	75afefb8	10297
 cli/test/u6a-fundo-da-linha.test.js	0bd029cf	7172
@@ -506,6 +507,7 @@ test/proposta.test.js	bace1486	10832
 test/propriedades-parsers.test.js	abb2bc4d	2626
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	d011ad6e	5760
+test/release-fora-da-entrega.test.js	06aad4b1	1191
 test/resilience.test.js	ce029e78	1879
 test/retrato.test.js	09e7a8d4	7470
 test/retratos-fora-da-entrega.test.js	2a9ced49	1119
@@ -531,4 +533,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c98bb27d	451
+version.mjs	b2460052	451

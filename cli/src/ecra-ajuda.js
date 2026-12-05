@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
@@ -36,7 +36,7 @@ export function textoDaAjudaDoEcra(modo) {
 
 /** O painel da direita nos ecrãs largos (R216, U6h): as teclas, cada uma com o nome a quebrar linha em vez de ser cortado. */
 function PainelDasTeclas({ teclas }) {
-    const linha = (chave, tecla, nome) => h(Box, { key: chave }, h(Box, { width: 4, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)), h(Box, { flexGrow: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, nome)));
+    const linha = (chave, tecla, nome) => h(Box, { key: chave }, h(Box, { width: 4, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)), h(Box, { flexGrow: 1 }, nomeDaTecla(tecla, nome, { wrap: 'wrap' })));
     return h(Box, { flexDirection: 'column', width: DIREITA },
         h(Titulo, { nome: 'TECLAS', largura: DIREITA }),
         ...Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => linha(`t${t}`, t, nome)),
@@ -70,7 +70,7 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
     const teclasEmBaixo = [
         branco('sp4'),
         h(Box, { key: 'teclas', paddingX: 1 }, h(Titulo, { nome: 'TECLAS', largura: interior })),
-        ...Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => linha(`t${t}`, h(Text, { color: T.texto }, t.padEnd(4)), h(Text, { color: T.secundario }, nome))),
+        ...Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => linha(`t${t}`, h(Text, { color: T.texto }, t.padEnd(4)), nomeDaTecla(t, nome))),
         linha('esc', h(Text, { color: T.texto }, 'Esc '), h(Text, { color: T.secundario }, 'fecha a ajuda'))
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),

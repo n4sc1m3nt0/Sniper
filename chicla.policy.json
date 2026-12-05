@@ -21,6 +21,7 @@
   ],
   "paths": [
     "configs/",
-    "retratos/"
+    "retratos/",
+    "release/"
   ]
 }

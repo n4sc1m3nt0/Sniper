@@ -26,3 +26,4 @@ otimizacao-*.json
 .DS_Store
 .idea/
 /outputs/
+release/
