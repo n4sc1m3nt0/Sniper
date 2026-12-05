@@ -1,7 +1,7 @@
 'use strict';
 /**
  * I6c (C3.10, D254): guarda a leitura da plataforma (o retrato de `src/retrato.js`) em `retratos/ultimo.json` e `retratos/AAAA-MM-DD.json`, e
- * lê a anterior, para o vigia (I6d) comparar. Só escreve na pasta dada (por omissão `retratos/`, que a `chicla.policy.json` e o `.gitignore` já
+ * lê a anterior, para o vigia (I6d) comparar. Só escreve na pasta dada (por omissão `retratos/<perfil>/`, que a `chicla.policy.json` e o `.gitignore` já
  * cobrem: os retratos têm dados pessoais). Guarda os últimos 14 dias; só apaga ficheiros que se chamem `AAAA-MM-DD.json` e sejam mais velhos.
  *
  * Falha fechado: um retrato sem a forma certa não se guarda (e não estraga o que lá está); um `ultimo.json` estragado nunca devolve um retrato
@@ -10,8 +10,22 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const { caminhoDoPerfil } = require('./config');
 
 const PASTA_DOS_RETRATOS = 'retratos';
+const RAIZ_DO_PROJETO = path.resolve(__dirname, '..');
+
+/**
+ * C5.1c (N6): `<raiz do projeto>/retratos/<perfil ou «padrao»>/`. Cada perfil (D78) tem a sua base de comparação, e a pasta não depende
+ * de onde se corre. O nome do perfil é validado como no resto do projeto (só letras, números, `-` e `_`): não escapa de `retratos/`.
+ * @param {Record<string, string | undefined>} [env]
+ * @param {string} [raiz]
+ */
+function pastaDosRetratos(env = process.env, raiz = RAIZ_DO_PROJETO) {
+    caminhoDoPerfil('json', env); // lança se o nome for inválido
+    const perfil = (env.INFORESTUDANTE_PERFIL ?? '').trim();
+    return path.join(raiz, PASTA_DOS_RETRATOS, perfil || 'padrao');
+}
 const DIAS_GUARDADOS = 14;
 const DATADO = /^(\d{4})-(\d{2})-(\d{2})\.json$/;
 
@@ -38,7 +52,7 @@ function escreverAtomico(destino, texto) {
  * @param {{ pasta?: string, agora?: Date }} [opcoes]
  * @returns {{ guardado: boolean, motivo: string | null, ficheiro: string | null, apagados: string[] }}
  */
-function guardarRetrato(retrato, { pasta = PASTA_DOS_RETRATOS, agora = new Date() } = {}) {
+function guardarRetrato(retrato, { pasta = pastaDosRetratos(), agora = new Date() } = {}) {
     if (!retratoValido(retrato)) return { guardado: false, motivo: 'retrato-invalido', ficheiro: null, apagados: [] };
     const texto = JSON.stringify(retrato, null, 2) + '\n';
     const hoje = diaLocal(agora);
@@ -64,7 +78,7 @@ function guardarRetrato(retrato, { pasta = PASTA_DOS_RETRATOS, agora = new Date(
  * @param {{ pasta?: string }} [opcoes]
  * @returns {{ retrato: any | null, motivo: 'inexistente' | 'ilegivel' | 'invalido' | null }}
  */
-function lerUltimoRetrato({ pasta = PASTA_DOS_RETRATOS } = {}) {
+function lerUltimoRetrato({ pasta = pastaDosRetratos() } = {}) {
     const caminho = path.join(pasta, 'ultimo.json');
     if (!fs.existsSync(caminho)) return { retrato: null, motivo: 'inexistente' };
     /** @type {unknown} */ let lido;
@@ -72,4 +86,4 @@ function lerUltimoRetrato({ pasta = PASTA_DOS_RETRATOS } = {}) {
     return retratoValido(lido) ? { retrato: lido, motivo: null } : { retrato: null, motivo: 'invalido' };
 }
 
-module.exports = { guardarRetrato, lerUltimoRetrato, PASTA_DOS_RETRATOS, DIAS_GUARDADOS };
+module.exports = { guardarRetrato, lerUltimoRetrato, pastaDosRetratos, PASTA_DOS_RETRATOS, DIAS_GUARDADOS };

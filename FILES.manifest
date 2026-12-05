@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	aa0e28e3	27440
+CHANGELOG.md	7d408e0e	28877
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	991ccb9f	79123
+FILES.baseline.json	e6648083	79592
 README.md	0e3b28fd	30052
-ROADMAP.md	c6a88cd3	131921
-SNIPER_PROJECT_STATUS-253.md	671989ae	256417
+ROADMAP.md	33be4f1a	132038
+SNIPER_PROJECT_STATUS-254.md	aa357ac5	257130
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -142,7 +142,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	2ca93fa9	16534
+docs/PLANO-iA-E-LANCAMENTO.md	085735d0	16577
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -282,6 +282,7 @@ docs/archive/status/status-archive-done-231-231.md	c371ab98	616
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-242-242.md	e22f64db	478
 docs/archive/status/status-archive-done-243-243.md	57636997	471
+docs/archive/status/status-archive-done-244-244.md	dd1625a0	541
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -380,7 +381,7 @@ src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
 src/retrato.js	be6f2884	5123
-src/retratosGuardados.js	03eb2306	4039
+src/retratosGuardados.js	156ddf81	4808
 src/rotacaoLog.js	48e40f47	1350
 src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
@@ -389,10 +390,10 @@ src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	a54d6de6	13992
 src/turmasDaPagina.js	ad65055e	3909
 src/verificar.js	3c58a76d	5627
-src/vigia-plataforma-cli.js	5a77dd0a	2977
+src/vigia-plataforma-cli.js	8312849b	3006
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
-src/vigiaLeituras.js	62cffc00	4522
+src/vigiaLeituras.js	594c0439	4520
 src/warmup.js	be84ee03	2895
 test/agendar.test.js	53243331	5023
 test/anonimizar-aluno.test.js	130bcdca	6551
@@ -487,6 +488,7 @@ test/resilience.test.js	ce029e78	1879
 test/retrato.test.js	09e7a8d4	7470
 test/retratos-fora-da-entrega.test.js	2a9ced49	1119
 test/retratos-guardados.test.js	b46a28de	4667
+test/retratos-por-perfil.test.js	96a7f220	2718
 test/rotacao-log.test.js	6a177981	4469
 test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
@@ -507,4 +509,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	21436835	451
+version.mjs	7686a78b	451

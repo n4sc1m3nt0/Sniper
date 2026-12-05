@@ -14,7 +14,7 @@
 const { lerPlataforma } = require('./lerPlataforma');
 const { compararRetratos } = require('./diferencaDeRetratos');
 const { classificarAlteracoes } = require('./alertasDoVigia');
-const { guardarRetrato, lerUltimoRetrato, PASTA_DOS_RETRATOS } = require('./retratosGuardados');
+const { guardarRetrato, lerUltimoRetrato, pastaDosRetratos } = require('./retratosGuardados');
 const { enviarPush } = require('./notificacoes');
 
 /** @type {Record<string, string>} */
@@ -39,7 +39,7 @@ const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notif
  *   ler?: typeof lerPlataforma, avisar?: (config: any, titulo: string, corpo: string, log?: (m: string) => void) => Promise<boolean>,
  *   agendadorAtivo?: () => { ativo: boolean, pid?: number }, log?: (m: string) => void }} opcoes
  */
-async function vigiarLeituras({ fonte, config, pasta = PASTA_DOS_RETRATOS, agora = () => new Date(), ler = lerPlataforma, avisar = enviarPush, agendadorAtivo, log = () => {} }) {
+async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora = () => new Date(), ler = lerPlataforma, avisar = enviarPush, agendadorAtivo, log = () => {} }) {
     const leitura = await ler({ fonte, agora, ...(agendadorAtivo ? { agendadorAtivo } : {}) });
     const vazio = { estado: leitura.estado, motivo: leitura.motivo ?? null, lidoEm: leitura.lidoEm, primeira: false, baseMotivo: /** @type {string | null} */ (null),
         alertas: /** @type {import('./alertasDoVigia').Alerta[]} */ ([]), registo: /** @type {any[]} */ ([]), naoVerificadas: /** @type {any[]} */ ([]), avisos: /** @type {any[]} */ ([]),

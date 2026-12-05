@@ -1,5 +1,5 @@
 /**
- * `npm run vigia-plataforma`: lê a tua conta no InforEstudante (só leitura), compara com a leitura anterior (`retratos/ultimo.json`), mostra o que
+ * `npm run vigia-plataforma`: lê a tua conta no InforEstudante (só leitura), compara com a leitura anterior (`retratos/<perfil>/ultimo.json`), mostra o que
  * mudou e avisa por push o que é alerta (D253, D256). Nunca clica em «Gravar» e nunca toca no `config.json`. Recusa se o agendador estiver
  * ativo (regra 5). Camada fina sobre `src/vigiaLeituras.js`; a lógica e os testes estão lá. (O `npm run vigia` é outra coisa: vigia vagas.)
  */
@@ -34,7 +34,7 @@ async function main() {
         for (const n of r.naoVerificadas) console.log(`NÃO VERIFICADA  UC ${n.uc} (${n.nome}): a página não foi lida`);
         if (r.registo.length) console.log(`${r.registo.length} alteração(ões) só para o registo.`);
         if (r.alertas.length) console.log(r.avisado ? 'Aviso enviado.' : 'Aviso não enviado (push desligado ou falhou).');
-        console.log(r.guardado ? 'Leitura guardada em retratos/.' : `Leitura não guardada (${r.guardadoMotivo ?? 'sem retrato'}).`);
+        console.log(r.guardado ? 'Leitura guardada em retratos/ (a pasta do perfil).' : `Leitura não guardada (${r.guardadoMotivo ?? 'sem retrato'}).`);
         if (r.estado !== 'completo') process.exitCode = 1;
     } finally {
         await browser.close();
