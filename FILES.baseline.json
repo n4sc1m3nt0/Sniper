@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T20:40:59.009Z",
- "seal": "7cb165d0752bdb4ef8c0c0b3391b3aaaf6a1ff95c2f6aa91f1a160031a8fce5c",
+ "created": "2026-12-05T20:58:35.685Z",
+ "seal": "a3616316c9e09326121b791118df7c883a15723a56ec9310225b96b261f27148",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 37566,
-   "sha256": "ba31873508723365ce18c81aa51bb24ad1e5cbb18993b653421ae3ea4c367b0e"
+   "size": 39212,
+   "sha256": "1de2313dc6e4d0cf67c793d9931355cf9d42de4df71fe3901bd553354a0a11f0"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26019,
-   "sha256": "c8282559181cbbd523fa2ffacd9c30ae66a56b0c13213732cf19c536e4ebf434"
+   "size": 26110,
+   "sha256": "6371e6b7a3d214b2ade6fdc8a8a80e66561903974ee4d9cac1ae0acdd57b3583"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 133477,
-   "sha256": "f796f70f37329076c4dee3edf2c3c30d05494d120779f3ffa572b7e41f911b56"
+   "size": 133588,
+   "sha256": "1fab84032abf6531886860ea3d4f2d27564fcd1dee5eb328305ab11fb9e12114"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-259.md",
-   "size": 259386,
-   "sha256": "5c63b6a7071fd70ff3680bfaf23395f353b649406da419089f69e11982e94cba"
+   "path": "SNIPER_PROJECT_STATUS-260.md",
+   "size": 260059,
+   "sha256": "f6eb38093c9dd9f5abb9e1dbe928f949fcdaf1d7f4d75cb492bf17e97700291b"
   },
   {
    "path": "chicla.policy.json",
@@ -80,8 +80,8 @@
   },
   {
    "path": "cli/src/automacao.js",
-   "size": 17975,
-   "sha256": "b3170ad524506bac3ca28f79d61a77fef8b52fdded1336c79ac0a30e444447b6"
+   "size": 17963,
+   "sha256": "4fd7336089f69c3043769526dea4e608b166fecb6316ab0d2d9a7941701415ac"
   },
   {
    "path": "cli/src/campo-texto.js",
@@ -195,8 +195,13 @@
   },
   {
    "path": "cli/src/escrever-env.js",
-   "size": 4767,
-   "sha256": "fd0403b117fdf5c964be60c384dd4293df65e5afc48332bfba71711d85e780b1"
+   "size": 4745,
+   "sha256": "9a7f3b5d2f2ebbe44bc095ba4fa6ad4de4f6acc8be210cf9225500bc3149afba"
+  },
+  {
+   "path": "cli/src/escrita-duravel.js",
+   "size": 2115,
+   "sha256": "dcd89b54807e8d0c91f950d7ea5d91c8f058cd330def704099cb68850e27ef06"
   },
   {
    "path": "cli/src/fundo-terminal.js",
@@ -205,8 +210,8 @@
   },
   {
    "path": "cli/src/gravar-escolhas.js",
-   "size": 3708,
-   "sha256": "aa585952176be0284919de862f858c2d3297d8b5538c4adc11bf60aa368d42e8"
+   "size": 3686,
+   "sha256": "b940c399916608c7d8fff9ef2d4df951357e66567811cd0f69115d90a21a538f"
   },
   {
    "path": "cli/src/mapa-ecras.js",
@@ -312,6 +317,11 @@
    "path": "cli/test/c2-raiz-do-projeto.test.js",
    "size": 3719,
    "sha256": "e4c64b823046f51fff6f090d4d1eb5a714a75438cd78c0b292432a02cdda3697"
+  },
+  {
+   "path": "cli/test/c4-escrita-duravel.test.js",
+   "size": 7297,
+   "sha256": "02fc4ca13e73c89e4f8de8d9fda5aea0adbab5fd98de853fe9e28ee26ba9eb57"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -2611,7 +2621,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "fc45502e43d44fcbe35adb3edd9276a13e8a674f1d5d2684b63e3a8c63b21816"
+   "sha256": "77c53dc7f77f1333ad147b70ca3c085e49624cb35409b5c4d3e1f95b0786c9d2"
   }
  ]
 }

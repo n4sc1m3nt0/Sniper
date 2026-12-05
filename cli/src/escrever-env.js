@@ -3,7 +3,8 @@
 // escreve num temporário novo (modo 600; a máscara do sistema só retira permissões) e troca por `rename`, por isso nunca fica um `.env` a meio;
 // nunca substitui um valor preenchido sem pedido explícito. Os valores não entram em nenhuma
 // mensagem de erro: os erros trazem só um código fixo.
-import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { readFileSync, unlinkSync } from 'node:fs';
+import { escreverDuravel } from './escrita-duravel.js';
 import { dirname, join } from 'node:path';
 import { parseEnv } from 'node:util';
 
@@ -57,10 +58,10 @@ export function aplicarCredenciais(texto, { utilizador, palavraPasse }) {
 const CODIGOS = { EACCES: 'sem-permissao', EPERM: 'sem-permissao', ENOSPC: 'sem-espaco', EROFS: 'sem-permissao' };
 
 /**
- * @param {{ caminho: string, utilizador: string, palavraPasse: string, substituir?: boolean, modelo?: string, sistema?: { renameSync: typeof renameSync } }} pedido
+ * @param {{ caminho: string, utilizador: string, palavraPasse: string, substituir?: boolean, modelo?: string, sistema?: Record<string, any> }} pedido
  * @returns {{ criado: boolean }}
  */
-export function escreverCredenciais({ caminho, utilizador, palavraPasse, substituir = false, modelo = '', sistema = { renameSync } }) {
+export function escreverCredenciais({ caminho, utilizador, palavraPasse, substituir = false, modelo = '', sistema = {} }) {
     let texto;
     let criado = false;
     try { texto = readFileSync(caminho, 'utf8'); } catch (err) {
@@ -74,8 +75,7 @@ export function escreverCredenciais({ caminho, utilizador, palavraPasse, substit
     const novo = aplicarCredenciais(texto, { utilizador, palavraPasse });
     const temporario = join(dirname(caminho), `.env.tmp-${process.pid}-${Date.now()}`);
     try {
-        writeFileSync(temporario, novo, { mode: 0o600, flag: 'wx' });
-        sistema.renameSync(temporario, caminho);
+        escreverDuravel({ temporario, destino: caminho, texto: novo, modo: 0o600, sistema });
     } catch (err) {
         try { unlinkSync(temporario); } catch { /* nunca chegou a existir */ }
         throw new ErroDeEscrita(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-escrita');

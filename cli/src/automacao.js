@@ -4,9 +4,10 @@
 // Só macOS (a guarda do computador só está provada lá). Tudo o que toca no sistema entra por parâmetro (`executar`,
 // `privilegiado`, pastas), para se testar sem mexer em nada. Do `config.json` só saem o dia e a hora (D173).
 import { execFile, execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, renameSync, chmodSync, unlinkSync, existsSync } from 'node:fs';
+import { readFileSync, mkdirSync, unlinkSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { escreverDuravel } from './escrita-duravel.js';
 import { fileURLToPath } from 'node:url';
 
 export const ETIQUETA = 'pt.sniper.agendar';
@@ -239,9 +240,7 @@ export async function instalar(p) {
         const texto = gerarPlist({ modelo: p.modelo, node: p.node, projeto: p.projeto, casa: p.casa });
         mkdirSync(p.pastaAgentes, { recursive: true });
         const temporario = `${destino}.tmp`;
-        writeFileSync(temporario, texto, { mode: 0o644 });
-        chmodSync(temporario, 0o644);
-        renameSync(temporario, destino);
+        escreverDuravel({ temporario, destino, texto, modo: 0o644, exclusivo: false, sistema: p.sistema });
     } catch (err) { return falha('plist', err); }
     try { p.executar('plutil', ['-lint', destino]); } catch (err) { try { unlinkSync(destino); } catch { /* já não está */ } return falha('validar', err); }
     try { p.executar('launchctl', ['bootout', `gui/${p.uid}/${ETIQUETA}`]); } catch { /* não estava carregado: é o normal */ }

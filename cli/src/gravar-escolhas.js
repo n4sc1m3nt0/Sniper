@@ -2,7 +2,8 @@
 // Só mexe nesse ficheiro (recusa qualquer outro nome, por isso nunca no `config.json`, regra 2), relê-o na hora de gravar
 // e recusa se a oferta já não é a que o dono viu; escreve num temporário novo (modo 600) e troca por `rename`,
 // por isso nunca fica uma proposta a meio. Os erros trazem só um código fixo.
-import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { readFileSync, unlinkSync } from 'node:fs';
+import { escreverDuravel } from './escrita-duravel.js';
 import { basename, dirname, join } from 'node:path';
 import { NOME_DA_PROPOSTA, ofertaDoMarcador } from './proposta.js';
 
@@ -40,18 +41,17 @@ export function aplicarEscolhas(texto, grupos, escolhas) {
 }
 
 /**
- * @param {{ caminho?: string, grupos: any[], escolhas: (string[] | null)[], sistema?: { renameSync: typeof renameSync } }} pedido
+ * @param {{ caminho?: string, grupos: any[], escolhas: (string[] | null)[], sistema?: Record<string, any> }} pedido
  * @returns {{ gravadas: number, porEscolher: number }}
  */
-export function gravarEscolhas({ caminho = NOME_DA_PROPOSTA, grupos, escolhas, sistema = { renameSync } }) {
+export function gravarEscolhas({ caminho = NOME_DA_PROPOSTA, grupos, escolhas, sistema = {} }) {
     if (basename(caminho) !== NOME_DA_PROPOSTA) throw new ErroDeGravacao('ficheiro-errado');
     let texto;
     try { texto = readFileSync(caminho, 'utf8'); } catch (err) { throw new ErroDeGravacao(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-leitura'); }
     const novo = aplicarEscolhas(texto, grupos, escolhas);
     const temporario = join(dirname(caminho), `.proposta.tmp-${process.pid}-${Date.now()}`);
     try {
-        writeFileSync(temporario, novo, { mode: 0o600, flag: 'wx' });
-        sistema.renameSync(temporario, caminho);
+        escreverDuravel({ temporario, destino: caminho, texto: novo, modo: 0o600, sistema });
     } catch (err) {
         try { unlinkSync(temporario); } catch { /* nunca chegou a existir */ }
         throw new ErroDeGravacao(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-escrita');
