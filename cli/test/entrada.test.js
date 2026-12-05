@@ -52,7 +52,7 @@ function ambiente(extra = {}) {
     const stdout = new Saida(), stderr = new Saida(), stdin = new Entrada(), sinais = new EventEmitter();
     const chamadas = [];
     const lerDados = opcoes => { chamadas.push(opcoes); return dadosOk; };
-    const base = { argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, versao: '2.0.106', intervaloMs: 200 };
+    const base = { argv: [], env: {}, stdin, stdout, stderr, sinais, lerDados, lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora, lerDryRun: () => undefined, versao: '2.0.106', intervaloMs: 200 };
     return { stdout, stderr, stdin, sinais, chamadas, args: { ...base, ...extra } };
 }
 
@@ -79,13 +79,14 @@ test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma f
     assert.match(lerArgumentos(['--estado', 'a.json', '--coisa', 'x']).erro, /desconhecido.*--coisa/, 'também depois de um argumento válido');
 });
 
-test('modoEscolhido: sem pedido, o modo vem do DRY_RUN do núcleo (D28); a flag manda', () => {
+test('modoEscolhido: o modo vem do DRY_RUN do núcleo (D28); a flag só manda com --demo (D261)', () => {
     assert.equal(modoEscolhido({ env: {} }), 'simulacao', 'sem DRY_RUN simula');
     assert.equal(modoEscolhido({ env: { DRY_RUN: 'true' } }), 'simulacao');
     assert.equal(modoEscolhido({ env: { DRY_RUN: 'false' } }), 'gravacao');
     assert.equal(modoEscolhido({ env: { DRY_RUN: 'banana' } }), 'simulacao', 'valor estranho simula');
-    assert.equal(modoEscolhido({ modo: 'simulacao', env: { DRY_RUN: 'false' } }), 'simulacao');
-    assert.equal(modoEscolhido({ modo: 'gravacao', env: {} }), 'gravacao');
+    assert.equal(modoEscolhido({ modo: 'simulacao', env: { DRY_RUN: 'false' } }), 'gravacao', 'sem --demo o --modo é ignorado');
+    assert.equal(modoEscolhido({ modo: 'simulacao', demo: true, env: { DRY_RUN: 'false' } }), 'simulacao');
+    assert.equal(modoEscolhido({ modo: 'gravacao', demo: true, env: {} }), 'gravacao');
 });
 
 test('resumoNormal: modo, hora, estado por UC, simulação sem contar, incertas e caminho do registo', () => {
@@ -118,7 +119,7 @@ test('sem terminal interativo: não há interface, só texto simples no stdout, 
     assert.match(e.args.stdout.escrito, /1\/3/);
 });
 
-test('modo: o registo manda sobre o ambiente, e --modo manda sobre o registo', async () => {
+test('modo: o pior caso entre o registo e o ambiente, e --modo só manda com --demo (D261)', async () => {
     const mostra = async (argv, doRegisto, env = {}) => {
         const e = ambiente({ stdout: new Saida(false), argv });
         await executar({ ...e.args, env, lerModo: () => doRegisto });
@@ -127,7 +128,8 @@ test('modo: o registo manda sobre o ambiente, e --modo manda sobre o registo', a
     assert.match(await mostra([], 'gravacao'), /GRAVAÇÃO REAL/);
     assert.match(await mostra([], 'simulacao'), /SIMULAÇÃO/);
     assert.match(await mostra([], 'simulacao', { DRY_RUN: 'false' }), /GRAVAÇÃO REAL/);
-    assert.match(await mostra(['--modo', 'simulacao'], 'gravacao'), /SIMULAÇÃO/);
+    assert.match(await mostra(['--modo', 'simulacao'], 'gravacao'), /GRAVAÇÃO REAL/, 'sem --demo o --modo é ignorado');
+    assert.match(await mostra(['--demo', '--modo', 'simulacao'], 'gravacao'), /SIMULAÇÃO/);
 });
 
 test('argumentos inválidos: código 2, mensagem no stderr, nada lido nem desenhado', async () => {

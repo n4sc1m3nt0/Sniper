@@ -38,9 +38,10 @@ test('registo: ficheiro em falta dá null, e só o fim é lido', () => {
     } finally { fs.rmSync(pasta, { recursive: true, force: true }); }
 });
 
-test('modo escolhido: --modo manda sempre', () => {
-    assert.equal(modoEscolhido({ modo: 'simulacao', env: { DRY_RUN: 'false' }, doRegisto: 'gravacao' }), 'simulacao');
-    assert.equal(modoEscolhido({ modo: 'gravacao', env: {}, doRegisto: 'simulacao' }), 'gravacao');
+test('modo escolhido: --modo só manda com --demo (D261)', () => {
+    assert.equal(modoEscolhido({ modo: 'simulacao', demo: true, env: { DRY_RUN: 'false' }, doRegisto: 'gravacao' }), 'simulacao');
+    assert.equal(modoEscolhido({ modo: 'gravacao', demo: true, env: {}, doRegisto: 'simulacao' }), 'gravacao');
+    assert.equal(modoEscolhido({ modo: 'simulacao', env: { DRY_RUN: 'false' }, doRegisto: 'gravacao' }), 'gravacao', 'com dados reais o --modo é ignorado');
 });
 
 test('modo escolhido: na dúvida mostra GRAVAÇÃO REAL, nunca esconde uma gravação', () => {

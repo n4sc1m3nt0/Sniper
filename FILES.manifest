@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	2aa67e13	32286
+CHANGELOG.md	abeb8a50	34141
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	3070575b	80086
-README.md	e3f8680d	30123
-ROADMAP.md	fd567069	132763
-SNIPER_PROJECT_STATUS-256.md	d4752116	258665
+FILES.baseline.json	512ca6ff	80404
+README.md	4a7a2ec3	30267
+ROADMAP.md	368d1a05	133066
+SNIPER_PROJECT_STATUS-257.md	1254ff01	258521
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -22,6 +22,7 @@ cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-estado.js	ff06aa2c	4683
 cli/src/dados-tatico-real.js	fcf6bcd5	17300
 cli/src/dados-tatico.js	2cf68d15	9337
+cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-tatico-ajuda.js	47772a8d	5657
 cli/src/ecra-tatico-arranque.js	c058ede5	7957
 cli/src/ecra-tatico-assistente.js	6ab0e4e4	17536
@@ -35,7 +36,7 @@ cli/src/ecra-tatico-paleta.js	65bb442d	5858
 cli/src/ecra-tatico-turmas.js	a400cd6d	21333
 cli/src/ecra-tatico.js	c18a316c	32317
 cli/src/ensaio.js	8f07c128	5257
-cli/src/entrada.js	5311ea5d	11641
+cli/src/entrada.js	c51dcfe2	12062
 cli/src/escrever-env.js	49ab5fd3	4767
 cli/src/fundo-terminal.js	817caf71	4175
 cli/src/gravar-escolhas.js	491a0886	3708
@@ -84,7 +85,7 @@ cli/test/ecra-tatico-turmas.test.js	a4dbbc4f	5845
 cli/test/ecra-tatico.test.js	b648c175	26490
 cli/test/ensaio.test.js	f9853b6a	8101
 cli/test/entrada-tatico-por-omissao.test.js	f2a4f658	9731
-cli/test/entrada.test.js	aae62671	8847
+cli/test/entrada.test.js	58f44f42	9186
 cli/test/escrever-env.test.js	a987875e	7104
 cli/test/estado-escolher-alvo.test.js	912ff4ce	7660
 cli/test/fundo-terminal.test.js	81e6bb44	9495
@@ -94,7 +95,8 @@ cli/test/i5b2-um-so-dialogo.test.js	6d970c5d	9208
 cli/test/mapa-ecras.test.js	3c612462	5117
 cli/test/mockup-v2.test.js	10ff3885	6563
 cli/test/mockup.test.js	beda4ae5	2198
-cli/test/modo-do-registo.test.js	4696687e	3387
+cli/test/modo-do-env.test.js	374010c4	4774
+cli/test/modo-do-registo.test.js	00281988	3584
 cli/test/movimento.test.js	5cf7d05c	3867
 cli/test/navegacao-ctrl-c.test.js	90639019	5595
 cli/test/navegacao-ecras.test.js	fc177125	6685
@@ -286,6 +288,7 @@ docs/archive/status/status-archive-done-243-243.md	57636997	471
 docs/archive/status/status-archive-done-244-244.md	dd1625a0	541
 docs/archive/status/status-archive-done-245-245.md	7a27fd85	449
 docs/archive/status/status-archive-done-246-246.md	11f58f51	442
+docs/archive/status/status-archive-done-247-247.md	19716531	454
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -513,4 +516,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	28f8c781	451
+version.mjs	b0b54923	451

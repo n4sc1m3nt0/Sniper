@@ -12,6 +12,7 @@ import { terminalDe24Bits, AVISO_SEM_24_BITS } from './tema-tatico.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { lerDadosTatico } from './dados-tatico-real.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
+import { lerDryRunDoEnv } from './dry-run-do-env.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
 import { escreverCredenciais } from './escrever-env.js';
 import { lerProposta } from './proposta.js';
@@ -60,11 +61,15 @@ export function lerArgumentos(argv) {
     return r;
 }
 
-/** O pedido manda; sem ele vale o `DRY_RUN` do ambiente pela regra do núcleo (sem valor, simula). */
-export function modoEscolhido({ modo, env = {}, doRegisto = null }) {
-    if (modo) return modo; // o que o dono escreveu manda (D100)
-    // Na dúvida mostra GRAVAÇÃO REAL: esconder uma gravação seria o erro perigoso (regra 1).
+/**
+ * C5.2a (C1, D261): o modo mostrado é o pior caso entre o registo (o que o bot fez na última corrida), o `DRY_RUN` do ambiente e o do `.env`
+ * (onde o dono o escreve e o agendador o lê); basta uma dizer gravação (pela regra do núcleo, D28) para a CLI dizer gravação, porque esconder
+ * uma gravação seria o erro perigoso (regra 1). O `--modo` só vale com `--demo` (os estados fixos do modelo); com dados reais é ignorado.
+ */
+export function modoEscolhido({ modo, demo = false, env = {}, doRegisto = null, doEnv }) {
+    if (modo && demo) return modo;
     if (doRegisto === 'gravacao' || !modoDeGravacao(env.DRY_RUN).simular) return 'gravacao';
+    if (doEnv !== undefined && !modoDeGravacao(doEnv).simular) return 'gravacao';
     return 'simulacao';
 }
 
@@ -88,7 +93,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerTatico = opcoes => lerDadosTatico(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAssistente = pedido => lancarProcessoDoAssistente(pedido), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoTatico = props => h(AppTatico, props),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerTatico = opcoes => lerDadosTatico(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAssistente = pedido => lancarProcessoDoAssistente(pedido), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoTatico = props => h(AppTatico, props),
     agora = () => new Date()
 } = {}) {
     const args = lerArgumentos(argv);
@@ -97,7 +102,7 @@ export async function executar({
         return 2;
     }
     const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;
-    const modo = modoEscolhido({ modo: args.modo, env, doRegisto: args.modo ? null : lerModo(caminhoRegisto) });
+    const modo = modoEscolhido({ modo: args.modo, demo: args.demo, env, doRegisto: lerModo(caminhoRegisto), doEnv: lerDryRun('.env') });
     const ler = () => lerDados({ caminhoEstado: args.estado, caminhoRegisto, linhasDeRegisto: 8, largura: stdout.columns || 100 });
     const escreverResumo = ({ comCor = false } = {}) => { // R211 (U6c): a cor só ao sair da interface (24 bits garantidos antes); fora de um terminal interativo, texto simples
         let dados;
