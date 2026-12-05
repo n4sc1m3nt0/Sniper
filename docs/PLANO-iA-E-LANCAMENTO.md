@@ -70,7 +70,8 @@ O que o iA pode vir a ser (retrato com histórico, planeador completo, plano de 
 - **I1** ler as datas de início e fim da lista (parser puro, teste contra `lista.html`, sem browser). Fecha a D207.
 - **I2** a leitura única: nomes, turmas, horários, vagas e datas de todas as UCs (reutiliza `configurar.js` e `horarios.js`; teste com as fixtures reais e com o mock).
 - **I3** ✅ (R232, `src/proposta.js`) a proposta: ligar o resultado do I2 ao planeador (C3.1) e às preferências; explicar cada escolha; recusar o que tenha sobreposições.
-- **I4** o ecrã do assistente na CLI: o «sim», o progresso, o resumo, a confirmação, o diff e a leitura leve ao abrir (depende do polimento U6).
+- **I4a** ✅ (R234, `src/aplicarProposta.js`) o diff e o «sim» que escreve o `config.json` com cópia da versão anterior.
+- **I4b** (era a **I4**) o ecrã do assistente na CLI: o «sim», o progresso, o resumo, a confirmação, o diff e a leitura leve ao abrir (depende do polimento U6).
 - **I5** agendar: o dia e a hora H a partir das datas, e a automação do computador com o «sim» (macOS).
 - **I6** vigiar: as leituras dos dias antes, a comparação com a proposta confirmada e os alertas.
 

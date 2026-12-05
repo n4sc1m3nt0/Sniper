@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T10:42:10.929Z",
- "seal": "0bafdec171bd4ec1fedba9d435cc4d43735fd270763d6ccc9a37f010664b3b48",
+ "created": "2026-12-05T10:51:23.980Z",
+ "seal": "6012f0f4e3f652dcdd4bf3cd81b6510a0780ed58c04bebed8d261ec958d13634",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 59628,
-   "sha256": "80022dcca9080c32befd686a600bb23231a9fe736cfe1a5cb103977f97dac488"
+   "size": 61364,
+   "sha256": "3dec2b481f26524292e9fb08baa705e87a44b6833560a157becbc173b5aec632"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 23234,
-   "sha256": "cce1845f480f8e274ef11b5691322c3fecda09f8d45cd82f66657daa4e02c28b"
+   "size": 23315,
+   "sha256": "1fadd953fff0eae2040a43cd5ee90c271d26ff9bd7ba4152a7c7e4e8fd087eca"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 125104,
-   "sha256": "e00fbd94f367d3ae65399bfa50256f3ff96c55cdf6878fe989c6c9279d9f6b48"
+   "size": 125330,
+   "sha256": "f9520d595a674add70ae5dc473e1dd5bd247d9330288da72eda4b98ea24f2811"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-233.md",
-   "size": 238033,
-   "sha256": "c562100bbaae91903e0821874fc4eda9b3b36242eec0409a28dc87a5df3e69f9"
+   "path": "SNIPER_PROJECT_STATUS-234.md",
+   "size": 238761,
+   "sha256": "ee4fc7b4b6753572a1fef3590e5e5275febca56bb20a7b0053652e18e368eff9"
   },
   {
    "path": "chicla.policy.json",
@@ -680,8 +680,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 15498,
-   "sha256": "f4b19ac1d358f5009fb8f177974fd54f6e6b3c12fa97623ac8511102b73892be"
+   "size": 15640,
+   "sha256": "6c875eb7a024a11d72dbdf767d64b31cb2f2b25b923dd2d231c60eed3dbf9544"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -1529,6 +1529,11 @@
    "sha256": "858bf377daff472e099ab6f08999383150fbc949d8a9ceb0702304bae7eaf34f"
   },
   {
+   "path": "src/aplicarProposta.js",
+   "size": 5359,
+   "sha256": "cbd98e85a3382cf4c09a2bfdf8dd9f47596dbb9f7d0a013f6a671124e74f2b83"
+  },
+  {
    "path": "src/calendario.js",
    "size": 5434,
    "sha256": "32d5c9e0d9a6adb1594dcba36b021ae9e9feb44ee9f035a69dce7ba18567f7d4"
@@ -1852,6 +1857,11 @@
    "path": "test/anonimizar.test.js",
    "size": 5745,
    "sha256": "e5134554a0ec8cf65f25313106243419b5a1e359301f7db30c0138f903423728"
+  },
+  {
+   "path": "test/aplicar-proposta.test.js",
+   "size": 5821,
+   "sha256": "2c2ab87e64bb25b4d5d78b4c861abc3fc7ee9c21ed41d8ebc6f27888b504fab1"
   },
   {
    "path": "test/calendario.test.js",
@@ -2331,7 +2341,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "fe0e410448f6e7fd44e794c628e2f00b00562775063036f39c77b9348da09041"
+   "sha256": "3878507de4c84ce54c53290d1d09404e626c54156a37b216731d5cdd69bda77b"
   }
  ]
 }

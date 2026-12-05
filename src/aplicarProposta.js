@@ -1,0 +1,94 @@
+'use strict';
+/**
+ * I4a (D205): o «sim» da proposta. Mostra o que muda (`diffDeConfig`) e, só com `sim === true`, escreve o config.json (`aplicarProposta`).
+ * Sem terminal: quem pergunta e mostra é a CLI (I4b); isto só decide e escreve.
+ *
+ * Falha fechado, sem escrever nada:
+ * - sem `sim === true` (qualquer outro valor conta como «não»);
+ * - proposta recusada (sem `config`), config atual ilegível, resultado que o `validarConfig` não aceita, ou nada a mudar;
+ * - nome da cópia já existente (uma cópia nunca substitui outra).
+ * Só as `unidadesCurriculares` mudam; o resto do config.json fica como está. A versão anterior vai, em texto exato, para `pastaDeCopias`
+ * (por omissão `configs/anteriores/`, que a `chicla.policy.json` já cobre pelo `configs/`). A escrita é atómica (ficheiro temporário e
+ * renomeação) e confirmada a seguir, relendo o ficheiro.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const { validarConfig, caminhoConfig } = require('./config');
+
+const PASTA_DE_COPIAS = path.join('configs', 'anteriores');
+
+/** @param {any} uc */
+function descricao(uc) {
+    if (uc && uc.perfis && typeof uc.perfis === 'object') return Object.entries(uc.perfis).map(([tipo, turmas]) => `${tipo}: ${[].concat(/** @type {any} */ (turmas)).join(', ')}`).join('; ');
+    return Array.isArray(uc?.opcoes) ? uc.opcoes.join(', ') : '';
+}
+
+/**
+ * O que muda entre duas configs, por nome de UC.
+ * @param {{ unidadesCurriculares?: any[] } | undefined} atual
+ * @param {{ unidadesCurriculares?: any[] }} nova
+ */
+function diffDeConfig(atual, nova) {
+    const antes = new Map((atual?.unidadesCurriculares ?? []).map(uc => [uc.nome, descricao(uc)]));
+    const depois = new Map((nova.unidadesCurriculares ?? []).map(uc => [uc.nome, descricao(uc)]));
+    const adicionadas = [...depois].filter(([nome]) => !antes.has(nome)).map(([uc, para]) => ({ uc, para }));
+    const removidas = [...antes].filter(([nome]) => !depois.has(nome)).map(([uc, de]) => ({ uc, de }));
+    const alteradas = [...depois].filter(([nome, para]) => antes.has(nome) && antes.get(nome) !== para).map(([uc, para]) => ({ uc, de: antes.get(uc), para }));
+    return { igual: !adicionadas.length && !removidas.length && !alteradas.length, adicionadas, removidas, alteradas };
+}
+
+/**
+ * @param {{ config?: { unidadesCurriculares: any[] } | null }} proposta o resultado de `propostaDeTurmas`
+ * @param {{ caminho?: string, pastaDeCopias?: string, sim?: unknown, agora?: Date }} [opcoes]
+ * @returns {{ escrito: boolean, motivo: string | null, copia: string | null, diff: ReturnType<typeof diffDeConfig> | null, detalhe?: string }}
+ */
+function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, sim, agora = new Date() } = {}) {
+    /** @type {(motivo: string, detalhe?: string, diff?: ReturnType<typeof diffDeConfig> | null) => ReturnType<typeof aplicarProposta>} */
+    const recusa = (motivo, detalhe, diff = null) => ({ escrito: false, motivo, copia: null, diff, ...(detalhe ? { detalhe } : {}) });
+    if (sim !== true) return recusa('sem-sim');
+    if (!proposta || !proposta.config || !Array.isArray(proposta.config.unidadesCurriculares)) return recusa('proposta-recusada');
+
+    /** @type {string | null} */
+    let textoAtual = null;
+    /** @type {any} */
+    let atual = {};
+    if (fs.existsSync(caminho)) {
+        try {
+            textoAtual = fs.readFileSync(caminho, 'utf8');
+            atual = JSON.parse(textoAtual);
+        } catch { return recusa('config-ilegivel'); }
+        if (!atual || typeof atual !== 'object' || Array.isArray(atual)) return recusa('config-ilegivel');
+    }
+    const novo = { ...atual, unidadesCurriculares: proposta.config.unidadesCurriculares };
+    try { validarConfig(novo); } catch (erro) { return recusa('config-invalida', /** @type {Error} */ (erro).message); }
+    const diff = diffDeConfig(textoAtual === null ? undefined : atual, novo);
+    if (diff.igual) return recusa('sem-alteracoes', undefined, diff);
+
+    /** @type {string | null} */
+    let copia = null;
+    if (textoAtual !== null) {
+        const nome = `${path.basename(caminho, '.json')}-${agora.toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+        copia = path.join(pastaDeCopias, nome);
+        try {
+            fs.mkdirSync(pastaDeCopias, { recursive: true });
+            fs.writeFileSync(copia, textoAtual, { flag: 'wx' });
+        } catch (erro) {
+            return recusa(/** @type {any} */ (erro).code === 'EEXIST' ? 'copia-ja-existe' : 'copia-falhou', undefined, diff);
+        }
+    }
+    const temporario = `${caminho}.${process.pid}.tmp`;
+    try {
+        fs.writeFileSync(temporario, `${JSON.stringify(novo, null, 2)}\n`);
+        fs.renameSync(temporario, caminho);
+    } catch {
+        fs.rmSync(temporario, { force: true });
+        return recusa('escrita-falhou', undefined, diff);
+    }
+    // A confirmação é uma releitura, não o que se acabou de escrever.
+    let confirmado = false;
+    try { confirmado = JSON.stringify(JSON.parse(fs.readFileSync(caminho, 'utf8'))) === JSON.stringify(novo); } catch { confirmado = false; }
+    if (!confirmado) return { escrito: false, motivo: 'escrita-nao-confirmada', copia, diff };
+    return { escrito: true, motivo: null, copia, diff };
+}
+
+module.exports = { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS };
