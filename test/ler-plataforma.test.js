@@ -85,6 +85,15 @@ test('à primeira sessão expirada para: resultado parcial, e não pede as UCs s
     assert.deepEqual(retratoDe(r).ucs.map(u => u.pagina), [true, true, ...Array(8).fill(false)]);
 });
 
+test('múltiplos separadores e serviço indisponível também param a leitura, com o seu motivo', async () => {
+    for (const motivo of ['multiplos_separadores', 'servico_indisponivel']) {
+        const fonte = fonteDeFixtures({ 2: { motivo } });
+        const r = await lerPlataforma({ fonte, agendadorAtivo: livre, agora: AGORA });
+        assert.deepEqual({ estado: r.estado, motivo: r.motivo }, { estado: 'parcial', motivo });
+        assert.equal(fonte.pedidos.length, 2);
+    }
+});
+
 test('uma UC que falha por outra razão fica com um aviso e as outras lêem-se; a mensagem do erro não vai para o retrato', async () => {
     const fonte = fonteDeFixtures({ 2: { motivo: 'outro' } });
     const r = await lerPlataforma({ fonte, agendadorAtivo: livre, agora: AGORA });

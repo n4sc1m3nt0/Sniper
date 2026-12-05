@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	28e0610e	54014
+CHANGELOG.md	15c59801	56546
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	462d6670	71632
+FILES.baseline.json	e10100ce	72493
 README.md	95c1d977	28642
-ROADMAP.md	2332f893	123697
-SNIPER_PROJECT_STATUS-230.md	ee6e987a	234648
+ROADMAP.md	26a95d58	124507
+SNIPER_PROJECT_STATUS-231.md	386fd480	235915
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -300,7 +300,7 @@ docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
 mock/servidor.js	71eee8be	26426
 package-lock.json	b197303c	15131
-package.json	c954f7cb	1724
+package.json	a9bf5b73	1780
 scripts/check.js	cb5d7851	2407
 src/agendar.js	0d6f2cd9	14802
 src/anonimizar.js	b7a55366	15935
@@ -324,6 +324,7 @@ src/estadoAgendador.js	719018ce	3560
 src/estadoHttp.js	527dde00	1936
 src/evidencia.js	42adf1ae	4322
 src/exportarPagina.js	5ff74e01	3408
+src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
 src/heartbeat.js	6ba83462	3421
 src/horarios.js	c81df0d5	6179
@@ -332,7 +333,8 @@ src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/inscrever.js	a28257a1	54419
 src/latencia.js	9775ec0d	1555
-src/lerPlataforma.js	fb2172f7	3271
+src/ler-plataforma-cli.js	23b06325	2934
+src/lerPlataforma.js	3ab0488d	3599
 src/limpar.js	7237aa0b	4180
 src/listarTurmas.js	8b8fae59	2077
 src/lock.js	8efe22a4	4506
@@ -414,6 +416,7 @@ test/fixtures/real/10-topicos-de-fisica-moderna-feed.json	fdbd3da9	132993
 test/fixtures/real/10-topicos-de-fisica-moderna.html	bdbf3552	43032
 test/fixtures/real/README.md	536ae3a1	3228
 test/fixtures/real/lista.html	677dfc85	89381
+test/fonte-browser.test.js	38a5f4e2	7132
 test/gitignore-zips.test.js	49bb3948	1042
 test/heartbeat.test.js	a093ea16	4698
 test/host-adaptadores.test.js	4b7d8904	5025
@@ -421,7 +424,7 @@ test/host.test.js	d72bc6ef	5186
 test/ics-cli.test.js	75dd92f5	5585
 test/latencia.test.js	f96a779c	2140
 test/launchd-plist.test.js	68f3589e	2400
-test/ler-plataforma.test.js	0f852554	7174
+test/ler-plataforma.test.js	8a6a2286	7664
 test/limpar-evidencias.test.js	20861c4b	7491
 test/lock.test.js	4a7ae3ed	4919
 test/mock-replay.test.js	5e16cfd6	2585
@@ -459,4 +462,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5ecfbf6c	449
+version.mjs	46f2a1ac	451

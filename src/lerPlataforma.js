@@ -4,12 +4,15 @@
  * serve as fixtures reais pelo mock. Só lê: a fonte tem duas operações, `lista()` e `pagina(uc)`, e nenhuma grava.
  *
  * Regra 5 (uma sessão, uma aba): recusa se o agendador estiver ativo (sem pedir nada à fonte), lê uma UC de cada vez, a lista uma só vez, e
- * à primeira sessão expirada (`erro.motivo === 'sessao_expirada'`) para sem pedir as seguintes. Uma UC que falha por outra razão fica com o
+ * à primeira sessão expirada, aba duplicada ou site indisponível (`erro.motivo`, os códigos do `classificarEstadoPagina`) para sem pedir as seguintes. Uma UC que falha por outra razão fica com o
  * aviso `leitura-falhou` e as outras lêem-se. A mensagem do erro da fonte nunca vai para o resultado (pode trazer URLs com `args`).
  */
 const { agendadorAtivo: agendadorAtivoReal } = require('./lock');
 const { lerDatasDaLista } = require('./datasLista');
 const { montarRetrato } = require('./retrato');
+
+/** Os motivos em que se para sem pedir as UCs seguintes: insistir só pioraria (sessão fora, outra aba aberta, site em baixo). */
+const PARAR = new Set(['sessao_expirada', 'multiplos_separadores', 'servico_indisponivel']);
 
 /**
  * @typedef {{ codigo: string, nome: string, posicao: number }} UCParaLer
@@ -38,18 +41,20 @@ async function lerPlataforma(opcoes) {
     const paginas = [];
     /** @type {string[]} */
     const falhadas = [];
-    let expirada = false;
+    /** @type {string | null} */
+    let paragem = null;
     for (const [i, uc] of ucs.entries()) {
         try {
             paginas.push(await fonte.pagina({ codigo: uc.codigo, nome: uc.nome, posicao: i + 1 }));
         } catch (erro) {
-            if (/** @type {any} */ (erro)?.motivo === 'sessao_expirada') { expirada = true; break; }
+            const motivo = /** @type {any} */ (erro)?.motivo;
+            if (PARAR.has(motivo)) { paragem = motivo; break; }
             falhadas.push(uc.codigo);
         }
     }
     const retrato = montarRetrato({ listaHtml, paginas });
     for (const uc of falhadas) retrato.avisos.push({ uc, campo: 'pagina', motivo: 'leitura-falhou' });
-    if (expirada) return { estado: 'parcial', motivo: 'sessao_expirada', lidoEm, retrato };
+    if (paragem) return { estado: 'parcial', motivo: paragem, lidoEm, retrato };
     if (falhadas.length) return { estado: 'parcial', motivo: 'leitura-falhou', lidoEm, retrato };
     return { estado: 'completo', lidoEm, retrato };
 }

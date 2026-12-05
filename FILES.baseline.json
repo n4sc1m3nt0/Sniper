@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T10:00:39.191Z",
- "seal": "073ae850e3db6a0ea0b1da28302c2b95d8dd3794edaaa4b909b3197503c68595",
+ "created": "2026-12-05T10:08:10.143Z",
+ "seal": "f4cb042bfc651593931b8ae02fbbc109316fd3038a8df4fd9c4c933e510e2c35",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 54014,
-   "sha256": "09a15ea14d80f6f70fde3c4d8a78112a0a2257ee503e546bf4203526a0f1f7b6"
+   "size": 56546,
+   "sha256": "fd748ae4d798986360507f8afdd98573a0207b3acf9c797e808223ae51621de3"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 23052,
-   "sha256": "bbd794e422750ff148c86ec1df31043f2d2c1a777526eb3ab3ab06d398cd68e5"
+   "size": 23167,
+   "sha256": "b1d36f233da1c8e61b8649640378a5d25e90ee70cb3cbbd527ff0c368d8b1045"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 123697,
-   "sha256": "962ff70f4aed43931aed3cacdc828c9c52e6e37dbd1b2457406996c317558435"
+   "size": 124507,
+   "sha256": "b641ef4cfa61587f794896a6f5b114f8f3cac073b97d70ab2752b896fef4566e"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-230.md",
-   "size": 234648,
-   "sha256": "c6f3e4e3eca4a427b5c5d26e1e667b395f561674fe0b6de145ccbc61b95f7b6c"
+   "path": "SNIPER_PROJECT_STATUS-231.md",
+   "size": 235915,
+   "sha256": "f6657cbdbd0a59ee811bd079b24e5dc64cac03a456d86ae4d75fa6f140345039"
   },
   {
    "path": "chicla.policy.json",
@@ -1510,8 +1510,8 @@
   },
   {
    "path": "package.json",
-   "size": 1724,
-   "sha256": "02fad9e625988b134b2d93c6a72f1502a48764507eae4f6eef5791144e510c5f"
+   "size": 1780,
+   "sha256": "a89ce892a7ffd252e8c24a35a12ed3e81533902d3eae6f799c8f08f02089e964"
   },
   {
    "path": "scripts/check.js",
@@ -1629,6 +1629,11 @@
    "sha256": "9b1d0a995c80b129d9a6f79d66ea989c8d43a14f1aaf91dcb514d1c0033438d2"
   },
   {
+   "path": "src/fonteBrowser.js",
+   "size": 2399,
+   "sha256": "7fd6e5fecc17d073f91eac52109f6efdaae3d516e4da3afd51f0d81c5ae3f253"
+  },
+  {
    "path": "src/fonteReplay.js",
    "size": 1117,
    "sha256": "933afee941ec5e666eb613930aeed8ad7afbeb84c4dc0c05525d74d779f5292c"
@@ -1669,9 +1674,14 @@
    "sha256": "fa10fa54c0f70888893ca4033dfba88dc08202e28ef6622fa67daa3e12e9b28a"
   },
   {
+   "path": "src/ler-plataforma-cli.js",
+   "size": 2934,
+   "sha256": "4b5edf294d7acc99e7e21debd2e8ef60f29ef81cd33bee79f8a6cdce3008dba2"
+  },
+  {
    "path": "src/lerPlataforma.js",
-   "size": 3271,
-   "sha256": "37fa8dcf64ab83ad508009aa9583a7c0c57d3aff611da1d17c23b0100927773d"
+   "size": 3599,
+   "sha256": "716c2f66cd814ea92770505393a16d8193f2e5cb83c8ee792d447f37e79cc444"
   },
   {
    "path": "src/limpar.js",
@@ -2079,6 +2089,11 @@
    "sha256": "998448c9c4496f5b8ff5781614b7612c539c956e12fa398629fb3fa7300dff7c"
   },
   {
+   "path": "test/fonte-browser.test.js",
+   "size": 7132,
+   "sha256": "542009058c24c14e89d028ed5f74fae5e161e53b85856cbe19dff2e76b300736"
+  },
+  {
    "path": "test/gitignore-zips.test.js",
    "size": 1042,
    "sha256": "1e1a5c7f6ceb167e431ccaf5929e48a5427acf0664afa76c18493ff0971f5ca9"
@@ -2115,8 +2130,8 @@
   },
   {
    "path": "test/ler-plataforma.test.js",
-   "size": 7174,
-   "sha256": "2421f21fc9d7d7ae16c0cae9fc166ca7ad56fcc894bb67942e9db64fb33fb6be"
+   "size": 7664,
+   "sha256": "2b862f5041974aa80e64c4c9cf68b296effedd6470b400d62397c29e41d0d42c"
   },
   {
    "path": "test/limpar-evidencias.test.js",
@@ -2305,8 +2320,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "3a2de3a431272c18f27af3f2474e37f24c8ff1421f8eec6511225e17c13da2e0"
+   "size": 451,
+   "sha256": "a2b82b31057b5d3c733ebed741e36e70c64f654952655645ec8afe9d50438e82"
   }
  ]
 }
