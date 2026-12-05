@@ -14,7 +14,8 @@ const { lerTurmasDaPagina } = require('./turmasDaPagina');
 const { interpretarEvento, resumoSlots } = require('./horarios');
 
 /**
- * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null }} TurmaDoRetrato
+ * @typedef {{ inicio: number, fim: number, inicioStr: string, fimStr: string, titulo: string }} EventoDoRetrato
+ * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null, eventos: EventoDoRetrato[] }} TurmaDoRetrato
  * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[] }} UCDoRetrato
  * @typedef {{ uc: string, campo: string, motivo: string, turma?: string, n?: number }} AvisoDoRetrato
  */
@@ -60,7 +61,15 @@ function montarRetrato(entrada) {
             poId.set(ev.id, [...(poId.get(ev.id) ?? []), ev]);
         }
         if (soltos) avisos.push({ uc: cab.codigo, campo: 'feed', motivo: lidas.turmas.length ? 'evento-sem-turma' : 'feed-sem-turma', n: soltos });
-        porCodigo.set(cab.codigo, { turmas: lidas.turmas.map(t => ({ ...t, horario: t.id && poId.has(t.id) ? resumoSlots(poId.get(t.id) ?? []) : null })) });
+        // I3: os eventos (só tempo e título da aula, sem docentes) ficam na turma para o planeador.
+        const eventosDe = (/** @type {import('./turmasDaPagina').TurmaDaPagina} */ t) => (t.id ? poId.get(t.id) ?? [] : []);
+        porCodigo.set(cab.codigo, {
+            turmas: lidas.turmas.map(t => ({
+                ...t,
+                horario: eventosDe(t).length ? resumoSlots(eventosDe(t)) : null,
+                eventos: eventosDe(t).map(e => ({ inicio: e.inicio, fim: e.fim, inicioStr: e.inicioStr, fimStr: e.fimStr, titulo: e.titulo }))
+            }))
+        });
     }
     const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, pagina: porCodigo.has(u.codigo), turmas: porCodigo.get(u.codigo)?.turmas ?? [] }));
     return { ucs, datas: analisarDatas(lista.ucs), avisos };

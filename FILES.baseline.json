@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T10:08:10.143Z",
- "seal": "f4cb042bfc651593931b8ae02fbbc109316fd3038a8df4fd9c4c933e510e2c35",
+ "created": "2026-12-05T10:35:05.287Z",
+ "seal": "c274c55e0578728faf4d5b4dee04835a0cf7a1ac7356af89fcdadd7c126c597a",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 56546,
-   "sha256": "fd748ae4d798986360507f8afdd98573a0207b3acf9c797e808223ae51621de3"
+   "size": 58401,
+   "sha256": "252784734328112e9c5e3760fb2e124900301d6aa67e2aa59916ec17bbf14fc5"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 23167,
-   "sha256": "b1d36f233da1c8e61b8649640378a5d25e90ee70cb3cbbd527ff0c368d8b1045"
+   "size": 23233,
+   "sha256": "28351ea35f98704c19b5f89b2e24664a5f4b2ff81c300156b68f49ba24a06232"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 124507,
-   "sha256": "b641ef4cfa61587f794896a6f5b114f8f3cac073b97d70ab2752b896fef4566e"
+   "size": 124911,
+   "sha256": "ada4a7ffdadba43dc1a3e8d40a2bc06bd577c78548782e17d79b934d4782e0dd"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-231.md",
-   "size": 235915,
-   "sha256": "f6657cbdbd0a59ee811bd079b24e5dc64cac03a456d86ae4d75fa6f140345039"
+   "path": "SNIPER_PROJECT_STATUS-232.md",
+   "size": 237330,
+   "sha256": "9c357329148f858f16610ab283cd7a9cdf1495c099ecab3da7f5de94cfa3cfd8"
   },
   {
    "path": "chicla.policy.json",
@@ -680,8 +680,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 15468,
-   "sha256": "ec589d7fa05254ec4ea72b0a7cc4817f788e040462fadf8f3fc82372b75900ed"
+   "size": 15498,
+   "sha256": "f4b19ac1d358f5009fb8f177974fd54f6e6b3c12fa97623ac8511102b73892be"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -1754,6 +1754,11 @@
    "sha256": "aa64cccc7574d00ca7d3be16ffc94541a49ebccad439133d8c391885cf628505"
   },
   {
+   "path": "src/proposta.js",
+   "size": 5624,
+   "sha256": "73432a58b4dc37d4390a290e879b0c17f3948171146b259b99fa047889d09db3"
+  },
+  {
    "path": "src/relatorio.js",
    "size": 3715,
    "sha256": "1c76a79db71f7a38261f7632b64b707f2ecd047caed67b9da680121e90b37869"
@@ -1770,8 +1775,8 @@
   },
   {
    "path": "src/retrato.js",
-   "size": 4557,
-   "sha256": "75c320a0028593833f95f20dbfe9d60ce0a59303b03692f1e0941e51737a264b"
+   "size": 5123,
+   "sha256": "f5c3288679a6fd3ef6bc4962461aed8ef85820e0b36b27a908639c2c7d5df83b"
   },
   {
    "path": "src/rotacaoLog.js",
@@ -2219,6 +2224,11 @@
    "sha256": "ee4cb4e43867907176157da91a5163f46ab7f8eaadc2f182f0073d415ce82c07"
   },
   {
+   "path": "test/proposta.test.js",
+   "size": 8284,
+   "sha256": "5f15659c0c822d831e6c6a8ab4c22b2bbc5e0611f2b4acb86ea12d002a168ee1"
+  },
+  {
    "path": "test/propriedades-parsers.test.js",
    "size": 2514,
    "sha256": "6822dd76deb2a16c1bfb75c128e1f93e69771923318e37b2869474345bd09c44"
@@ -2240,8 +2250,8 @@
   },
   {
    "path": "test/retrato.test.js",
-   "size": 6890,
-   "sha256": "d72d3cff25e858bb26385224710962df7fe2bea73da4e2bc062cdfefb89c9538"
+   "size": 7470,
+   "sha256": "cddf24b2d8caa33a68a6dbfe20c222bd7ffb1c41979d34a2db7667eec065eb76"
   },
   {
    "path": "test/retratos-fora-da-entrega.test.js",
@@ -2320,8 +2330,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "a2b82b31057b5d3c733ebed741e36e70c64f654952655645ec8afe9d50438e82"
+   "size": 449,
+   "sha256": "b1842a3f88a1d659515bf74764ad5d209fa4d9b32787e971426d9cc9b6ae4679"
   }
  ]
 }
