@@ -14,6 +14,7 @@ const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, navegarComRetries } = require('./nucleo');
 const { normalizar, tipoTurma, obterEventos, conflitos, resumoSlots } = require('./horarios');
+const { cadeiasDeRecurso } = require('./cadeiasDeRecurso');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const HEADLESS = process.env.HEADLESS !== 'false';
@@ -101,7 +102,19 @@ async function main() {
         log(problemas === 0
             ? '\nResultado: as 1.ªs opções não se sobrepõem entre si nem às aulas já inscritas. ✓'
             : `\nResultado: ${problemas} UC(s) com 1.ª opção com problema (sobreposição ou sem aulas). Ajusta o config.json.`);
-        log('Nota: as opções seguintes só são comparadas com as 1.ªs opções das outras UCs e com as inscrições atuais.');
+
+        // P3: as cadeias de recurso. Se a 1.ª opção esgotar, o bot tenta a seguinte: qualquer opção pode acabar ao lado de qualquer outra.
+        const cadeias = cadeiasDeRecurso(dados.map(d => ({ nome: d.nome, opcoes: d.opcoes })), inscritasLista);
+        log('\nCadeias de recurso (todas as opções de cada UC contra todas as das outras e contra as aulas já inscritas):');
+        if (cadeias.seguro) {
+            log('  Nenhuma combinação possível tem sobreposições. ✓');
+        } else {
+            const rotulo = (/** @type {{ uc: string, codigo: string, posicao: number }} */ e) => `${e.uc} ${e.codigo} (${e.posicao}.ª opção)`;
+            for (const c of cadeias.combinacoes) log(`  ⚠ ${rotulo(c.a)} com ${rotulo(c.b)}: ${c.dia} ${c.horaA} / ${c.horaB}, ${c.vezes}x desde ${c.primeira}`);
+            for (const c of cadeias.contraInscritas) log(`  ⚠ ${rotulo(c)} com ${c.com} (já inscrito): ${c.dia} ${c.horaA} / ${c.horaB}, ${c.vezes}x desde ${c.primeira}`);
+            for (const e of cadeias.semAulas) log(`  ⚠ ${rotulo(e)}: sem aulas no feed, não se pode verificar`);
+            log('  Estas combinações só acontecem se as opções antes delas esgotarem; o iA não as escolhe por ti: reordena ou troca opções no config.json.');
+        }
     } finally {
         await browser.close();
     }

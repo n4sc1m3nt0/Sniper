@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T23:38:51.899Z",
- "seal": "527d1c09b2c40c69566e5d4e90ac58478558d88e41ef10182c55b95a5c11c0a4",
+ "created": "2026-12-05T23:46:23.937Z",
+ "seal": "07e69931dffcabb24526487a066b828c367bcaf901d5e5af47ae514382298973",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31096,
-   "sha256": "841632df249e57c61fed2ddc59e7f43188c8ee013892decb72c5cb7d20f1cbba"
+   "size": 32809,
+   "sha256": "3cf5a8a38ed162822e518d12b8d9aeec8f43f51c076df8ce29f9f4bab8a029fc"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26583,
-   "sha256": "234026d7480ee7c75cdf78aa326b549347b9de478f3c5e7645b9744c97886ebb"
+   "size": 26670,
+   "sha256": "7603a6db28e7f1fabde0176905c14661763d878fdd226250c71d21f2a5669861"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 141347,
-   "sha256": "6085b2b99a7a72aa326ca0030b80cf958997e42dbf4fc475fb1b1c505f113c1d"
+   "size": 141680,
+   "sha256": "88d5447333b22c199be6180ebc5faaded18088dbe0dfb07b280b80493096f6b1"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-271.md",
-   "size": 271603,
-   "sha256": "f22a7a846d5576add10359c171189f3262101e887efaa8546f98d76b905400fa"
+   "path": "SNIPER_PROJECT_STATUS-272.md",
+   "size": 272749,
+   "sha256": "f4417ac803f5775adf3dde67a2031555d57085e7510e730e56b8952b91cf8d18"
   },
   {
    "path": "chicla.policy.json",
@@ -1764,6 +1764,11 @@
    "sha256": "61129d056e3ba92f0b6a344e18e33913e94f5cb5f31dce26d2b5ee71f31528c5"
   },
   {
+   "path": "src/cadeiasDeRecurso.js",
+   "size": 3084,
+   "sha256": "bf36f8a560f44d03459011b3600a271cb8c7db3420493872400262632bc731f3"
+  },
+  {
    "path": "src/calendario.js",
    "size": 5434,
    "sha256": "32d5c9e0d9a6adb1594dcba36b021ae9e9feb44ee9f035a69dce7ba18567f7d4"
@@ -2065,8 +2070,8 @@
   },
   {
    "path": "src/verificar.js",
-   "size": 5627,
-   "sha256": "944524f4692c28f6bd60dbee24e9bced30e103c485094ba2bd9ee377c055ebc0"
+   "size": 6844,
+   "sha256": "e608b8a151cebf0019234ce24abafb1b728dfb8ea27bb119e67b0878f1d794f2"
   },
   {
    "path": "src/vigia-plataforma-cli.js",
@@ -2484,6 +2489,11 @@
    "sha256": "e3a7cac14672e37500e29cf5fe123180b1d742c7d458eaaaf397cfe96c5eecd3"
   },
   {
+   "path": "test/p3-cadeias-de-recurso.test.js",
+   "size": 4866,
+   "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 3084,
    "sha256": "023cb4ef2fae6af2fe9cd51bc060b4cfd60e80e694fdc689ddf37ce96d4d5279"
@@ -2686,7 +2696,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "a845cf9090aed1d71e8a31bab7bf1bf3e7d698535eca1c5eac86ef6fc6a002de"
+   "sha256": "4f5c4bb808ff4a575adabda74d0a707feb5ba5590380fb9f02fdeb32b9008ae2"
   }
  ]
 }

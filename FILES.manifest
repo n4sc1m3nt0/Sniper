@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	6dfcc57d	357
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	38a320fb	31096
+CHANGELOG.md	674973ce	32809
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	b1852c95	83484
+FILES.baseline.json	3787a710	83647
 README.md	48fae802	30307
-ROADMAP.md	fd370033	141347
-SNIPER_PROJECT_STATUS-271.md	1666bef7	271603
+ROADMAP.md	7e63fe67	141680
+SNIPER_PROJECT_STATUS-272.md	ad4cec2f	272749
 chicla.policy.json	2bf38970	421
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -351,6 +351,7 @@ src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	6c397a82	5622
 src/assistente-cli.js	16835028	4658
 src/assistente.js	84791376	8661
+src/cadeiasDeRecurso.js	0dabed4c	3084
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
@@ -411,7 +412,7 @@ src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	a54d6de6	13992
 src/turmasDaPagina.js	ad65055e	3909
-src/verificar.js	3c58a76d	5627
+src/verificar.js	ada9ceb2	6844
 src/vigia-plataforma-cli.js	8312849b	3006
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
@@ -495,6 +496,7 @@ test/nome-do-projeto.test.js	236622fc	4115
 test/notas-rodape.test.js	45d7effb	4310
 test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
+test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
 test/perfil-config.test.js	c111181b	3639
@@ -535,4 +537,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	b4f1967b	449
+version.mjs	5d7362c5	449
