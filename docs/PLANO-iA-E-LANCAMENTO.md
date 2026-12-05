@@ -74,7 +74,11 @@ O que o iA pode vir a ser (retrato com histórico, planeador completo, plano de 
 - **I4b-1** ✅ (R235, `src/assistente.js`, `npm run assistente`) o fluxo sem ecrã.
 - **I4b-2** (resto da **I4**) o ecrã do assistente na CLI: o «sim», o progresso, o resumo, a confirmação, o diff e a leitura leve ao abrir (depende do polimento U6).
 - **I5** agendar: o dia e a hora H a partir das datas, e a automação do computador com o «sim» (macOS).
-- **I6** vigiar: as leituras dos dias antes, a comparação com a proposta confirmada e os alertas.
+- **I6** vigiar: as leituras dos dias antes, a comparação com a proposta confirmada e os alertas. Partida na R245 em quatro rondas pequenas:
+  - **I6a** ✅ (R245, `src/diferencaDeRetratos.js`) a diferença entre duas leituras, pura e sem browser: datas, UCs, turmas, vagas, estado e horário; «não li» nunca vira «desapareceu».
+  - **I6b** (D253) cruzar a diferença com as escolhas confirmadas do `config.json` e dizer o que é alerta (e o que só vai ao registo).
+  - **I6c** (D254) guardar a leitura anterior em `retratos/` (já fora das entregas) e ler a de antes.
+  - **I6d** o comando do vigia (`npm run vigia`) e os avisos (push e CLI), só leitura, sem gravar.
 
 ## 2. Auditorias (C5.1 e C5.2)
 

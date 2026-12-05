@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	02e29b4d	80978
+CHANGELOG.md	4fc4f597	83171
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	dd0554bf	75289
+FILES.baseline.json	d8b5d260	75445
 README.md	b27797c3	29718
-ROADMAP.md	a177701a	128590
-SNIPER_PROJECT_STATUS-244.md	737f8ce8	249460
+ROADMAP.md	d82cebe7	129284
+SNIPER_PROJECT_STATUS-245.md	94003ef8	250963
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -141,7 +141,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	0e2764d7	15730
+docs/PLANO-iA-E-LANCAMENTO.md	7e6f5f4c	16307
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -324,6 +324,7 @@ src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	b69513f4	4462
 src/diagnostico.js	09bbb353	4999
 src/diagnosticoHost.js	743019e9	9082
+src/diferencaDeRetratos.js	5ede0782	6009
 src/email.js	e0d0c058	2575
 src/ensaioCaos.js	6fbb4dee	5351
 src/ensaioEstado.js	64726cfc	1738
@@ -479,7 +480,8 @@ test/sequencial.test.js	9ba94d36	6947
 test/servidor-indisponivel.test.js	a348cbc2	5404
 test/time-sync-warmup.test.js	ed30f537	2093
 test/turmas-da-pagina.test.js	52702c54	5191
+test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	31adc829	449
+version.mjs	a10999cc	449

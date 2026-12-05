@@ -21,20 +21,22 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.244 (round 244, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.245 (round 245, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=244 · app=version.mjs ·
-app_sha256_12=7ca5141eb0ea (of everything below the app file's own
+**Fingerprint:** seq=245 · app=version.mjs ·
+app_sha256_12=ba491539d57a (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=a59ce0a5050f (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 244) · matches the
+changelog_sha256_12=bbba99f417dd (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 245) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 244):** o dono disse `ok` à D252 (depois de `instala npm chicla e avança`). **Feito: I5b-2.** `cli/src/automacao.js`: `comandosAdministrador`, `criarPrivilegiadoEmLote`, `privilegiadoEmLote` (um só diálogo para todos os despertares; `instalar` lê o `pmset` depois de uma falha para dizer o que ficou agendado); `cli/src/ecra-tatico-automacao.js`: todas as horas H, «uma só vez», «despertares agendados n/N» e a lista no fim. **Corrido:** `cli` 879/879, raiz 638/638, `tsc` limpo; seis mutantes vermelhos. **Não corrido:** o `npm run check` inteiro, nada num Mac. **Gate:** a **G-21** passa a pedir também que se confirme que o macOS pede a palavra-passe uma só vez (do dono). **Open decisions (R244): nenhuma.** **Próxima tarefa: I6** (vigiar: as leituras dos dias antes, a comparação com a proposta confirmada e os alertas; começa por reler `docs/PLANO-iA-E-LANCAMENTO.md`).
+**Last updated (round 245):** o dono disse `avança` (a tarefa de «Next up», a I6, sem decisões abertas). A I6 era grande e vaga: parti-a em I6a a I6d (`docs/PLANO-iA-E-LANCAMENTO.md`) e fiz só a primeira. **Feito: I6a.** `src/diferencaDeRetratos.js` (`compararRetratos`): a diferença entre duas leituras, pura; «não li» nunca vira «desapareceu»; 13 testes novos na raiz, um deles contra as fixtures reais; seis mutantes vermelhos. **Corrido:** raiz 651/651, `tsc` limpo. **Não corrido:** a `cli/` (não mexi nela), o `npm run check` inteiro, nada num Mac nem no site real. **Open decisions (R245): D253** (o que conta como alerta: a turma escolhida ou as alternativas abrem vaga, a turma escolhida fecha, desaparece ou muda de horário, ou as datas da UC mudam vão para push; o resto só para o registo; sugestão: sim; razão: poucos avisos, só o que muda a decisão do dono). **D254** (a leitura anterior guarda-se em `retratos/ultimo.json` e `retratos/AAAA-MM-DD.json`, os últimos 14 dias; sugestão: sim; razão: `retratos/` já está fora das entregas e dá histórico). **Próxima tarefa: I6b** (cruzar a diferença com as escolhas confirmadas e dizer o que é alerta), depois de responderes à D253 e à D254.
+
+**Last updated (round 244):** o dono disse `ok` à D252 (depois de `instala npm chicla e avança`). **Feito: I5b-2.** `cli/src/automacao.js`: `comandosAdministrador`, `criarPrivilegiadoEmLote`, `privilegiadoEmLote` (um só diálogo para todos os despertares; `instalar` lê o `pmset` depois de uma falha para dizer o que ficou agendado); `cli/src/ecra-tatico-automacao.js`: todas as horas H, «uma só vez», «despertares agendados n/N» e a lista no fim. **Corrido:** `cli` 879/879, raiz 638/638, `tsc` limpo; seis mutantes vermelhos. **Não corrido:** o `npm run check` inteiro, nada num Mac. **Gate:** a **G-21** passa a pedir também que se confirme que o macOS pede a palavra-passe uma só vez (do dono). **Open decisions (R245): D253 e D254 (ver «Last updated»); a próxima é a I6b.** Histórico: **Open decisions (R244): nenhuma.** **Próxima tarefa: I6** (vigiar: as leituras dos dias antes, a comparação com a proposta confirmada e os alertas; começa por reler `docs/PLANO-iA-E-LANCAMENTO.md`).
 
 **Last updated (round 243):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a I5b, partida em I5b-1 e I5b-2). **Feito: I5b-1.** `cli/src/automacao.js`: `alvosDoTexto`/`lerAlvos`, `despertares` no plano, `instalar` e `remover` por abertura, `despertaresAgendados` no estado; `docs/AUTOMACAO-MACOS.md` ao dia. **Corrido:** `cli` 865/865, `tsc` limpo; seis mutantes vermelhos. **Não corrido:** o `npm run check` inteiro, nada num Mac. **Gate nova (do dono), G-21:** no Mac, com datas por UC diferentes no config.json, `a` na CLI e conferir com `pmset -g sched` que há um despertar por abertura (e que `remover` os tira). **Open decisions (R243): D252** (um diálogo de administrador por despertar ou um só para todos; sugestão: um só, num único `osascript` com os `pmset` validados um a um; razão: com 2 a 8 aberturas, 8 diálogos seguidos é mau uso e o risco é o mesmo). **Próxima tarefa: I5b-2** (o ecrã mostra todos os despertares e o diálogo da D252), depois a próxima do ROADMAP.
 
@@ -278,6 +280,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 245: I6a: a diferença entre duas leituras da plataforma (`src/diferencaDeRetratos.js`); 13 testes novos na raiz; I6 partida em I6a a I6d; D253 e D254 abertas.
 - Done: round 244: I5b-2 (D252 aceite): um só diálogo de administrador para todos os despertares e o ecrã da automação com todos (`cli/src/automacao.js`, `cli/src/ecra-tatico-automacao.js`); 14 testes novos na `cli/`; G-21 do dono; I5 toda feita, I6 por fazer.
 - Done: round 243: I5b-1: a automação do Mac agenda, cancela e conta um despertar por abertura (`cli/src/automacao.js`); 15 testes novos na `cli/`; G-21 do dono; I5b-2 por fazer (ecrã e D252).
 - Done: round 242: I5a-3 (D207): as datas por UC na proposta (só com momentos diferentes), no diff e nas linhas do assistente, com o mesmo «sim»; 12 testes novos na raiz; G-20 do dono; I5b por fazer.
