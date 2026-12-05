@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3fa7f22c	22466
+CHANGELOG.md	450403fb	22029
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	bcc7fa04	77027
+FILES.baseline.json	b0145184	77815
 README.md	b27797c3	29718
-ROADMAP.md	a19358c3	130504
-SNIPER_PROJECT_STATUS-248.md	7443ca4b	252085
+ROADMAP.md	a14a5daa	131067
+SNIPER_PROJECT_STATUS-249.md	7c53922b	253418
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -127,6 +127,7 @@ cli/test/u8-onboarding.test.js	a302627b	5535
 cli/test/u9-assistente-na-cli.test.js	5963348a	3992
 cli/test/u9-registo-da-corrida.test.js	9128432b	2775
 config.example.json	30d21df0	1076
+docs/AUDIT-NUCLEO-RONDA-249.md	6a363e48	9694
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
@@ -141,7 +142,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	283e1131	16450
+docs/PLANO-iA-E-LANCAMENTO.md	2ca93fa9	16534
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -160,6 +161,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md	8842b947	8575
 docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md	acb50649	62204
 docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md	14c90cdc	2493
 docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md	1b709ce6	2560
+docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md	cac48e7b	2418
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -274,6 +276,7 @@ docs/archive/status/status-archive-done-210-210.md	98b5252f	459
 docs/archive/status/status-archive-done-211-226.md	12759c7c	3687
 docs/archive/status/status-archive-done-227-227.md	be69565b	522
 docs/archive/status/status-archive-done-228-228.md	65254839	444
+docs/archive/status/status-archive-done-229-229.md	f69d08ab	487
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -497,4 +500,4 @@ test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	34671f60	451
+version.mjs	d91f558a	451

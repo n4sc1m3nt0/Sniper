@@ -84,7 +84,7 @@ O que o iA pode vir a ser (retrato com histórico, planeador completo, plano de 
 
 Duas rondas **só de leitura**, sem código, como as dos relatórios `docs/AUDIT-RONDA-71.md`, `85` e `92`: um relatório de achados, depois a correção em rondas pequenas.
 
-- **C5.1 Auditoria ao núcleo** (`src/`, `mock/`, `scripts/`): depois do modo iA, para o cobrir também. Âmbito sugerido: os caminhos que gravam (regras 1 e 4), a máquina de estados, a reconciliação, os segredos e dados pessoais nos registos e nas evidências, a guarda do host nos três sistemas, `npm audit`, docs contra código, o que nunca foi corrido, e o modo iA (leitura sem gravar, ritmo, falha fechado).
+- **C5.1 Auditoria ao núcleo** ✅ (R249, `docs/AUDIT-NUCLEO-RONDA-249.md`; correções por rondas pequenas, D258) (`src/`, `mock/`, `scripts/`): depois do modo iA, para o cobrir também. Âmbito sugerido: os caminhos que gravam (regras 1 e 4), a máquina de estados, a reconciliação, os segredos e dados pessoais nos registos e nas evidências, a guarda do host nos três sistemas, `npm audit`, docs contra código, o que nunca foi corrido, e o modo iA (leitura sem gravar, ritmo, falha fechado).
 - **C5.2 Auditoria à CLI** (`cli/`): ecrãs, teclado (Esc, `q`, `Ctrl+C`), colar e editar campos, o que escreve no `stderr`, o título da janela e a reposição à saída, o `--cores`, o isolamento do núcleo (`cli/test/cli-isolada.test.js`), as dependências (Ink, React) e a acessibilidade (contraste, só cor nunca basta). Continua a de `docs/AUDIT-UX-CLI-RONDA-188.md` (F1 a F21), que é de experiência; esta é de correção e segurança.
 
 Cada auditoria diz no fim: o que **não** se viu (por exemplo o Windows e o Linux, que os gates G-7 e G-9 ainda têm abertos).

@@ -1,4 +1,4 @@
 // The app version of this project. Edit APP_VERSION every round, as the project's rules say.
 // Line 3 below is the app leg of the status/changelog fingerprint; `chicla bump-round` rewrites it. Do not edit it by hand.
-// STATUS_FILE_FINGERPRINT: seq=248 file=SNIPER_PROJECT_STATUS-248.md app_sha256_12=13142dd4711f changelog_sha256_12=3c90e200dc1e (bump-round.mjs: app hash unchanged, changelog hash recomputed)
-export const APP_VERSION = "2.0.248";
+// STATUS_FILE_FINGERPRINT: seq=249 file=SNIPER_PROJECT_STATUS-249.md app_sha256_12=3a88a0f6cc65 changelog_sha256_12=4e0f783c5e17 (bump-round.mjs: app hash unchanged, changelog hash recomputed)
+export const APP_VERSION = "2.0.249";

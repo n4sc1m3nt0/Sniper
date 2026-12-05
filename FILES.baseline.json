@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T17:56:20.943Z",
- "seal": "56c579aba675bb365464c0984d24dedfe5a0b3f39bd8643a673827af0314a79d",
+ "created": "2026-12-05T18:07:15.431Z",
+ "seal": "cab117b3c4d3c3439c22c3d21fee55aa8723576178b574b3ecc7de0583a1a63e",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22466,
-   "sha256": "c5070dcc65225bf3a70e0711da394e882aa5e10c035320fdd8c25be6b2fe0abe"
+   "size": 22029,
+   "sha256": "d68ccb6bd25e27f8bea3f05244f945de97aa3639bfa7e6922a4ac0e6e93a9a85"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 24779,
-   "sha256": "6d749c57aad6fc67ba99c25d2c151c3c045b75eb88beff4d1abc882c1d432e7c"
+   "size": 24961,
+   "sha256": "db62a84ec7c65516a3a29c08587b71fa3d2cae278aeee5749f238fbf28792786"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 130504,
-   "sha256": "628268ad4d676bf70eab534fb57818fb280d873440a7f82729e0b2a1735d5bc4"
+   "size": 131067,
+   "sha256": "9b39fe2d581f3d45c6590c055a395e61bfdcb97fffed9d3eb3e8eadc8099efed"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-248.md",
-   "size": 252085,
-   "sha256": "1064f0bad2efae43bf4ecddef13e0753757da63c13a838d24e96257d3e89193e"
+   "path": "SNIPER_PROJECT_STATUS-249.md",
+   "size": 253418,
+   "sha256": "4ee06089ddd228916034ab0a221a2088edad7f1f4e130b88ffa6ba5a4240acf4"
   },
   {
    "path": "chicla.policy.json",
@@ -644,6 +644,11 @@
    "sha256": "14346dfa01f98231f642f058ddb7baea0e60931cceba144507f9c4bb15ec48bd"
   },
   {
+   "path": "docs/AUDIT-NUCLEO-RONDA-249.md",
+   "size": 9694,
+   "sha256": "e7d73104d636df290057b70bd44f7aa376ba469d0a7c68589de1849dce3f7f11"
+  },
+  {
    "path": "docs/AUDIT-RONDA-71.md",
    "size": 9411,
    "sha256": "b8e83743456c0b1f8f08f26416b94fee7eafadf99cc78b766163b3fe63d3bc1b"
@@ -715,8 +720,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 16450,
-   "sha256": "758e13df17e79c1c76e7f01c8508ea862990eeccfc86553320bf91116c231dd9"
+   "size": 16534,
+   "sha256": "2ee03fdedeb4bcaa29e9762922f2eb0e83c58514c56a030501362c7a9863b5db"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -807,6 +812,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md",
    "size": 2560,
    "sha256": "78a0e1c579ef11eaa4b977560f04d1de13e1d18b6b18044c02f5b8d84c0a97b0"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md",
+   "size": 2418,
+   "sha256": "6aca1d77470a8c38b1f101eb6a711976ff017297bd8e89fc8b59f065be57534f"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -1377,6 +1387,11 @@
    "path": "docs/archive/status/status-archive-done-228-228.md",
    "size": 444,
    "sha256": "06678970e8ce68eda63a63904c91a1c8adbdc27c7009ba7f76587a01c920011e"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-229-229.md",
+   "size": 487,
+   "sha256": "27745a7f320a60e943ecf79dbe2743cbe8a9cf52da566e90c927cae0b5597855"
   },
   {
    "path": "docs/archive/status/status-archive-done-24-24.md",
@@ -2496,7 +2511,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "5a0870b4d5f3353b25b1f7266be99a0760c1b5ee139a62fa66ef71baf9d810d7"
+   "sha256": "90655da668d98c5722ca1d07337b624edfe128a03454d983e93ec91f0b69f925"
   }
  ]
 }
