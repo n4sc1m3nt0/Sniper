@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3c87209c	63016
+CHANGELOG.md	a56b35fb	63957
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	d54fa124	73065
+FILES.baseline.json	73ffaa5d	73489
 README.md	95c1d977	28642
 ROADMAP.md	0d43a2e3	125583
-SNIPER_PROJECT_STATUS-235.md	82f6167b	239773
+SNIPER_PROJECT_STATUS-236.md	591730be	240361
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -35,7 +35,7 @@ cli/src/ecra-tatico.js	1e612b43	31352
 cli/src/ensaio.js	9016978d	5202
 cli/src/entrada.js	8b03177b	11476
 cli/src/escrever-env.js	49ab5fd3	4767
-cli/src/fundo-terminal.js	39e58fc8	4165
+cli/src/fundo-terminal.js	817caf71	4175
 cli/src/gravar-escolhas.js	491a0886	3708
 cli/src/mapa-ecras.js	4d8f9cb3	3481
 cli/src/modo-do-registo.js	0d161b7c	1376
@@ -46,7 +46,7 @@ cli/src/pecas-taticas.js	87c59351	4811
 cli/src/principal.js	7d2dd946	760
 cli/src/proposta.js	fa414d0e	3169
 cli/src/resumo-ao-sair.js	cda18fd9	4976
-cli/src/tema-tatico.js	1facfed1	1433
+cli/src/tema-tatico.js	0325f2b4	1529
 cli/src/tema.js	6d17f791	2387
 cli/src/titulo-janela.js	3cb7b3ca	1596
 cli/src/trilho.js	6ba56b4e	1670
@@ -83,7 +83,7 @@ cli/test/entrada-tatico-por-omissao.test.js	f2a4f658	9731
 cli/test/entrada.test.js	aae62671	8847
 cli/test/escrever-env.test.js	a987875e	7104
 cli/test/estado-escolher-alvo.test.js	912ff4ce	7660
-cli/test/fundo-terminal.test.js	9d036443	9082
+cli/test/fundo-terminal.test.js	81e6bb44	9495
 cli/test/gravar-escolhas.test.js	648a0425	5982
 cli/test/mapa-ecras.test.js	c5f58679	5082
 cli/test/mockup-v2.test.js	10ff3885	6563
@@ -125,7 +125,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	7b8c2adf	18587
 docs/AUTOMACAO-MACOS.md	e8d702c2	6002
-docs/DESIGN-CLI.md	2953c452	33812
+docs/DESIGN-CLI.md	3a5f5675	33834
 docs/DESIGN-iA.md	59dce639	21434
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -469,4 +469,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	3c468ac1	449
+version.mjs	5bbfda98	449

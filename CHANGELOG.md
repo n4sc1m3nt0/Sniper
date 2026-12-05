@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=235 file=SNIPER_PROJECT_STATUS-235.md app_sha256_12=7b59853f2fd8 changelog_sha256_12=e42535e1f286 (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=236 file=SNIPER_PROJECT_STATUS-236.md app_sha256_12=1843ba5766f5 changelog_sha256_12=10bbd6170f2b (bump-round.mjs: app hash CHANGED, changelog hash recomputed) -->
 # Changelog
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md`
+
+## Round 236 — fundo e moldura do Sniper em sRGB 25 26 28 (v2.0.236)
+
+- **Pedido do dono:** mudar a cor do fundo do Sniper para sRGB 25 26 28 e a moldura também.
+- **O que mudou:** `cli/src/tema-tatico.js`: `TATICO.fundo` e `TATICO.tintaDoSelo` passam de `#141416` a `#191A1C`. A moldura (a margem do separador no Terminal.app) usa `TATICO.fundo` por `corParaOTerminal`, por isso segue sem mais código. `docs/DESIGN-CLI.md` atualizado (a explicação histórica da R185 fica).
+- **Testes:** `R236` em `cli/test/fundo-terminal.test.js` (o fundo é `#191A1C`, 25 26 28, e a moldura vê-se 25 26 28 no modelo de gama 1,8), visto a falhar antes da mudança; dois testes passaram a usar `TATICO.fundo` em vez do valor fixo.
+- **Corrido:** raiz 597/597, `cli` 815/815, `tsc` limpo.
+- **Não corrido:** o `npm run check` inteiro, o mock end-to-end, nada no Terminal.app. **Gate do dono:** no Mac, medir a margem em sRGB (deve dar `25 26 28`).
 
 ## Round 235 — I4b-1: o fluxo do assistente, sem ecrã (v2.0.235)
 

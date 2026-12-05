@@ -6,7 +6,7 @@ import { TATICO } from './tema-tatico.js';
 
 const TEMPO_MAXIMO_MS = 3000;
 
-/** «#141416» → [5140, 5140, 5654]: o AppleScript quer 16 bits por canal (cada byte × 257). */
+/** «#141416» → [5140, 5140, 5654] (exemplo): o AppleScript quer 16 bits por canal (cada byte × 257). */
 export function corDe16Bits(hex) {
     return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) * 257);
 }

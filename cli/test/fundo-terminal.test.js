@@ -50,8 +50,8 @@ test('D170: no Terminal.app lê a cor do separador do nosso tty, põe a do tema 
     const leitura = f.chamadas.find(c => c.comando === 'osascript' && /get background color|return background color/.test(c.args.join(' ')));
     assert.ok(leitura.args.join(' ').includes('/dev/ttys003'), 'a leitura aponta ao nosso tty, não ao separador da frente');
     assert.equal(f.escritas().length, 1);
-    assert.ok(f.escritas()[0].args.join(' ').includes(corParaOTerminal('#141416').join(', ')), 'R185 (D186): o que se escreve é a cor já corrigida para o perfil do Terminal');
-    assert.ok(!f.escritas()[0].args.join(' ').includes('5140, 5140, 5654'), 'e já não é o #141416 «cru»');
+    assert.ok(f.escritas()[0].args.join(' ').includes(corParaOTerminal(TATICO.fundo).join(', ')), 'R185 (D186): o que se escreve é a cor já corrigida para o perfil do Terminal');
+    assert.ok(!f.escritas()[0].args.join(' ').includes(corDe16Bits(TATICO.fundo).join(', ')), 'e já não é o fundo «cru»');
     assert.ok(f.escritas()[0].args.join(' ').includes('/dev/ttys003'));
     fundo.repor();
     assert.equal(f.escritas().length, 2);
@@ -122,9 +122,15 @@ test('D186: o modelo (Generic RGB, gama 1,8) reproduz o que o dono mediu: o #141
     assert.deepEqual(comoSeVe(corDe16Bits('#141416')), [26, 26, 29]);
 });
 
-test('D186: a cor corrigida vê-se exatamente como o fundo do ecrã (20 20 22)', () => {
+test('D186: a cor corrigida vê-se exatamente como o fundo do ecrã (o #141416 antigo: 20 20 22)', () => {
     assert.deepEqual(comoSeVe(corParaOTerminal('#141416')), [20, 20, 22]);
-    assert.deepEqual(comoSeVe(corParaOTerminal(TATICO.fundo)), [20, 20, 22]);
+});
+
+// Pedido do dono (R236): o fundo do Sniper passa a sRGB 25 26 28, e a moldura (a margem do separador) vê-se com a mesma cor.
+test('R236: o fundo do tema é sRGB 25 26 28 (#191A1C) e a moldura vê-se exatamente assim', () => {
+    assert.equal(TATICO.fundo, '#191A1C');
+    assert.deepEqual([1, 3, 5].map(i => parseInt(TATICO.fundo.slice(i, i + 2), 16)), [25, 26, 28]);
+    assert.deepEqual(comoSeVe(corParaOTerminal(TATICO.fundo)), [25, 26, 28]);
 });
 
 test('D186: a correção vale para qualquer cor (±1 por canal), e o preto e o branco ficam onde estão', () => {

@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.221 (round 221, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=235 · app=version.mjs ·
-app_sha256_12=7b59853f2fd8 (of everything below the app file's own
+**Fingerprint:** seq=236 · app=version.mjs ·
+app_sha256_12=1843ba5766f5 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=e42535e1f286 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 235) · matches the
+changelog_sha256_12=10bbd6170f2b (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 236) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 236):** o dono pediu o fundo do Sniper em sRGB 25 26 28 e a moldura também. **Feito:** `TATICO.fundo` e `tintaDoSelo` = `#191A1C` (`cli/src/tema-tatico.js`); a moldura segue por `corParaOTerminal`; `docs/DESIGN-CLI.md` atualizado. Teste `R236` visto a falhar. **Corrido:** raiz 597/597, `cli` 815/815, `tsc` limpo. **Não corrido:** o `npm run check` inteiro, o mock end-to-end, nada no Terminal.app. **Gate nova (do dono):** no Mac, medir a margem do Terminal.app em sRGB (deve dar `25 26 28`). **Aberta:** nenhuma. Próxima tarefa: I4b-2, o ecrã do assistente.
 
 **Last updated (round 235):** o dono disse `avança`; tarefa I4b, partida: **I4b-1** (esta), o fluxo sem ecrã, e I4b-2, o ecrã. **Feito:** `src/assistente.js` (ler, propor, escrever só `config.proposto.json`, falha fechado) e `npm run assistente [-- --ucs ...]` (`src/assistente-cli.js`, excluído da paleta). Testes: 9 novos (vistos a falhar); quatro mutantes vermelhos. **Corrido:** raiz 597/597, `cli` 814/814, `tsc` limpo. **Não corrido:** o `npm run check` inteiro, o mock end-to-end, o `npm run assistente` a sério (site real), nada no Terminal.app. **Gate nova G-16 (do dono):** no Mac, com o agendador parado, `npm run assistente -- --ucs <códigos>` uma vez e conferir se a proposta faz sentido. **Aberta:** nenhuma.
 

@@ -4,7 +4,7 @@
 import { profundidadeDeCor } from './tema.js';
 
 export const TATICO = Object.freeze({
-    fundo: '#141416',
+    fundo: '#191A1C', // R236: sRGB 25 26 28 (pedido do dono); a moldura do Terminal.app segue-o por corParaOTerminal
     texto: '#E6E6E8',
     secundario: '#9A9AA2',
     linha: '#3C3C44',
@@ -14,7 +14,7 @@ export const TATICO = Object.freeze({
     sucesso: '#5FD38A',
     aviso: '#F2B84B',
     dados: '#6FB1FF',
-    tintaDoSelo: '#141416'
+    tintaDoSelo: '#191A1C'
 });
 
 export const AVISO_SEM_24_BITS = 'O Sniper desenha o ecrã em 24 bits e este terminal não o anuncia (COLORTERM não é truecolor). '
