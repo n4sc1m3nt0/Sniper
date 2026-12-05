@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T17:40:24.298Z",
- "seal": "06cfc3ec83f77b97de4670b8ce466da916ae3b52e874fdf643c3d3ba2ff2bdd5",
+ "created": "2026-12-05T17:45:40.754Z",
+ "seal": "edf920fafbade5822a29dd79f046905eb34170fe9d3261b02985e3a56d5bd203",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23202,
-   "sha256": "ff8bdafeb8025f84f5d9acc43f90eee87fadc300abd9da1ad5eab14a7121cbe8"
+   "size": 22372,
+   "sha256": "9b781e62ba2d218c74589333a9c2d8cd1e055d4484516f82b27067d89bd79bf9"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 24299,
-   "sha256": "467cf619fa840f77fa2e9253dc561d4060100eb74aa21a5bb11b5b8f4b5b6d74"
+   "size": 24521,
+   "sha256": "acf3b2be42c42c71bacb4f1c7906bcf3877c660a65699a851fc5be5034c0a4f6"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 129685,
-   "sha256": "226a34ffae2aeb5d98624eb78959a6be54acf5c10c4bf0a7057e935f5f6e0091"
+   "size": 130048,
+   "sha256": "1d3b53807a92d82acf54ebd7f546591287b8d90c843ea02b98625b405bb54f80"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-246.md",
-   "size": 249097,
-   "sha256": "d2ab8241e5c9181475e12913705da1cd6929b4f887431d2ca9b73cbae89bc5ad"
+   "path": "SNIPER_PROJECT_STATUS-247.md",
+   "size": 250124,
+   "sha256": "b822828f2e7ab8565694522c3651946fd423b77884665de64427e6bb7504df86"
   },
   {
    "path": "chicla.policy.json",
@@ -715,8 +715,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 16342,
-   "sha256": "c855c6a2692b92829f142b27b185fef73d818ea499406d7e7276d406b031e3ef"
+   "size": 16380,
+   "sha256": "bdfe4815a2eeb7e04fcefcdfb8b1a176d34165893a3c95467d49326716aa7870"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -797,6 +797,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md",
    "size": 62204,
    "sha256": "903eb067eec2bf05e83cfdf1005e2e0251e7e01cb80d54f9daeba990cc231684"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md",
+   "size": 2493,
+   "sha256": "9512e535ed595b7c1e114571c297748bde9a56c18a2dd218d7f35e7738314c64"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -1359,6 +1364,11 @@
    "sha256": "fb2deac0792575bda97fb0315c784a525f6873b3a4c5dd4b0e08784506f43575"
   },
   {
+   "path": "docs/archive/status/status-archive-done-227-227.md",
+   "size": 522,
+   "sha256": "9d7b8913a2314cd33d505e7f20417b328910d28592afc236ce3d530f359e1f48"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-24-24.md",
    "size": 399,
    "sha256": "713afd80a75e4bc8686baa1b2eaf8d0023d77bc19954670b4d8af4b9c7bdc50a"
@@ -1570,8 +1580,8 @@
   },
   {
    "path": "src/alertasDoVigia.js",
-   "size": 5746,
-   "sha256": "c994352c91ff4cd9dc23579dff8045ab226f26427acc61a124d0e423f76cc015"
+   "size": 5866,
+   "sha256": "96fdd1eb965bd96a01c065c836bbb7d05c55d48c2e89b012edfd9431ec151bfd"
   },
   {
    "path": "src/anonimizar.js",
@@ -1852,6 +1862,11 @@
    "path": "src/retrato.js",
    "size": 5123,
    "sha256": "f5c3288679a6fd3ef6bc4962461aed8ef85820e0b36b27a908639c2c7d5df83b"
+  },
+  {
+   "path": "src/retratosGuardados.js",
+   "size": 4039,
+   "sha256": "7654663210690fc35878c62eb8bb1da3d6554b27c95fbea0d7ebea78c3b5bccd"
   },
   {
    "path": "src/rotacaoLog.js",
@@ -2364,6 +2379,11 @@
    "sha256": "2c690b710536239ac8d4703f4e1561fe0d98ddf91b78f74ecd768c5bcc5a2010"
   },
   {
+   "path": "test/retratos-guardados.test.js",
+   "size": 4667,
+   "sha256": "4ff3010bdb43fd265e14f0c0c423770900261abf199b8e6845b342356134b5f8"
+  },
+  {
    "path": "test/rotacao-log.test.js",
    "size": 4469,
    "sha256": "ae61dbdafc8f5d5ef1ccef0c13338ee77a929ff0faee1bec355bd2e272307651"
@@ -2425,8 +2445,8 @@
   },
   {
    "path": "test/vigia-alertas.test.js",
-   "size": 6956,
-   "sha256": "492c2dc140cda625bbb89175979d47ceea55370cc63e262fd43237ac20ad10f9"
+   "size": 7442,
+   "sha256": "a82545430fa2a3536b4a9db8d5ac023499189dfbcc7f80b438bcf660693a982c"
   },
   {
    "path": "test/vigia-diferenca.test.js",
@@ -2451,7 +2471,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "2184ad6f05d58297c130910b8685c252d1613832e378d033ff0cbc26aa8e51b4"
+   "sha256": "8e7cd3a4dce742c464191b4b1074ab71a72249bdc5c6296ca7a6305aa6143cce"
   }
  ]
 }

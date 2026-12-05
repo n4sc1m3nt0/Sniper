@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7f651930	23202
+CHANGELOG.md	1be5487a	22372
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	4f967eac	75741
+FILES.baseline.json	94f8ec07	76381
 README.md	b27797c3	29718
-ROADMAP.md	7f96a657	129685
-SNIPER_PROJECT_STATUS-246.md	ac040af2	249097
+ROADMAP.md	18ef1f55	130048
+SNIPER_PROJECT_STATUS-247.md	109aadd7	250124
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -141,7 +141,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	41ec68d9	15069
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	16993d1d	16342
+docs/PLANO-iA-E-LANCAMENTO.md	8161f0d8	16380
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -158,6 +158,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md	814101bc	18561
 docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md	690c7ce8	1193
 docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md	8842b947	8575
 docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md	acb50649	62204
+docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md	14c90cdc	2493
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
@@ -270,6 +271,7 @@ docs/archive/status/status-archive-done-208-208.md	aa46c743	491
 docs/archive/status/status-archive-done-209-209.md	f5eaa7cf	447
 docs/archive/status/status-archive-done-210-210.md	98b5252f	459
 docs/archive/status/status-archive-done-211-226.md	12759c7c	3687
+docs/archive/status/status-archive-done-227-227.md	be69565b	522
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -312,7 +314,7 @@ package-lock.json	b197303c	15131
 package.json	24a4c18c	1828
 scripts/check.js	cb5d7851	2407
 src/agendar.js	f0e5dbd1	15552
-src/alertasDoVigia.js	1dce3da6	5746
+src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	6c397a82	5622
 src/assistente-cli.js	16835028	4658
@@ -369,6 +371,7 @@ src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
 src/retrato.js	be6f2884	5123
+src/retratosGuardados.js	03eb2306	4039
 src/rotacaoLog.js	48e40f47	1350
 src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
@@ -471,6 +474,7 @@ test/regressions.test.js	d011ad6e	5760
 test/resilience.test.js	ce029e78	1879
 test/retrato.test.js	09e7a8d4	7470
 test/retratos-fora-da-entrega.test.js	2a9ced49	1119
+test/retratos-guardados.test.js	b46a28de	4667
 test/rotacao-log.test.js	6a177981	4469
 test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
@@ -483,9 +487,9 @@ test/sequencial.test.js	9ba94d36	6947
 test/servidor-indisponivel.test.js	a348cbc2	5404
 test/time-sync-warmup.test.js	ed30f537	2093
 test/turmas-da-pagina.test.js	52702c54	5191
-test/vigia-alertas.test.js	f251c004	6956
+test/vigia-alertas.test.js	e49dcf3e	7442
 test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	cf02663a	451
+version.mjs	22d72603	451

@@ -6,7 +6,8 @@
  * É alerta, numa UC que está no config (as UCs de fora só vão ao registo):
  * - abre vaga na turma escolhida (a 1.ª opção da UC, ou a 1.ª de cada tipo num `perfis`) ou numa das alternativas (as seguintes);
  * - a turma escolhida fecha (n → 0), desaparece ou muda de horário;
- * - as datas da UC mudam.
+ * - as datas da UC mudam;
+ * - a UC desaparece da lista (D255).
  * Tudo o resto (vagas que só mudam de n para m, alternativas que fecham ou desaparecem, turmas e UCs novas, estados) vai só ao registo.
  *
  * Falha fechado (regra 4): UC do config cuja página não foi lida numa das leituras fica em `naoVerificadas`, nunca em «sem alterações»; retrato
@@ -16,7 +17,7 @@
 
 /**
  * @typedef {import('./diferencaDeRetratos').Alteracao} Alteracao
- * @typedef {'vaga-na-escolhida' | 'vaga-numa-alternativa' | 'escolhida-fechou' | 'escolhida-desapareceu' | 'escolhida-mudou-horario' | 'datas-mudaram'} MotivoDeAlerta
+ * @typedef {'vaga-na-escolhida' | 'vaga-numa-alternativa' | 'escolhida-fechou' | 'escolhida-desapareceu' | 'escolhida-mudou-horario' | 'datas-mudaram' | 'uc-desapareceu'} MotivoDeAlerta
  * @typedef {{ uc: string, nome: string, turma?: string, motivo: MotivoDeAlerta, alteracoes: Alteracao[] }} Alerta
  * @typedef {{ uc: string, nome: string }} UCNaoVerificada
  * @typedef {{ uc: string, turma?: string, motivo: string }} AvisoDoVigia
@@ -71,6 +72,7 @@ function classificarAlteracoes({ diferenca, retrato, retratoAnterior, config }) 
         const c = configuradas.get(a.uc);
         if (!c) return null;
         if (a.tipo === 'data') return 'datas-mudaram';
+        if (a.tipo === 'uc-removida') return 'uc-desapareceu';
         if (!('turma' in a)) return null;
         const papel = c.papeis.get(a.turma);
         if (!papel) return null;

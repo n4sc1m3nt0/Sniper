@@ -124,3 +124,13 @@ test('o config.json de entrada não se altera', () => {
     classificar(com('A', 'TP1', { vagas: 0, estado: 'sem-vagas' }), base());
     assert.deepEqual(config, copia);
 });
+
+test('D255: uma UC do config que desaparece da lista é alerta; uma de fora só vai ao registo', () => {
+    const sem = (r, cod) => ({ ...r, ucs: r.ucs.filter(u => u.codigo !== cod) });
+    const a = classificar(base(), sem(base(), 'A'));
+    assert.deepEqual(motivos(a), ['uc-desapareceu']);
+    assert.equal(a.alertas[0].nome, 'UC A');
+    const c = classificar(base(), sem(base(), 'C'));
+    assert.deepEqual(c.alertas, []);
+    assert.equal(c.registo[0].tipo, 'uc-removida');
+});
