@@ -7,16 +7,18 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoAssistente, resumoDaProposta, resumoDoAplicar } from './assistente.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
-import { Tecla, linha } from './ecra-ensaio.js';
+import { Tecla } from './ecra-ensaio.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
 
 const MAXIMO_DE_LINHAS = 500;
 const PEDIDO_DO_SIM = 'sim';
 const LINHAS_FIXAS = 6;
+/** Uma linha de texto do ecrã do iA: cada referência ao iA («assistente») sai na cor do iA (R271, U13b, D265). */
+const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)));
 /** O título de cada secção do ecrã do iA, na cor do iA (R270, U13b, D265). */
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
 const vazia = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
@@ -32,7 +34,7 @@ function Aviso({ texto, cursor, interior }) {
     ];
 }
 
-function ALer({ registo, fotograma, semMovimento, interior, nome = 'ASSISTENTE · A LER A LISTA', inicio = 'A arrancar o assistente…' }) {
+function ALer({ registo, fotograma, semMovimento, interior, nome = 'ASSISTENTE · A LER A LISTA', inicio = 'A arrancar…' }) {
     const n = semMovimento ? 0 : fotograma;
     const ultima = [...registo].reverse().map(semHora).find(l => l.trim());
     const frase = ultima ? ultima.slice(0, 80) : inicio;

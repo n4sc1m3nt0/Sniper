@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	6dfcc57d	357
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	a200b6ec	28378
+CHANGELOG.md	38a320fb	31096
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	f2628d8c	83318
+FILES.baseline.json	b1852c95	83484
 README.md	48fae802	30307
-ROADMAP.md	90d79719	141013
-SNIPER_PROJECT_STATUS-270.md	5fd48a90	270515
+ROADMAP.md	fd370033	141347
+SNIPER_PROJECT_STATUS-271.md	1666bef7	271603
 chicla.policy.json	2bf38970	421
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -29,7 +29,7 @@ cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	f9992953	5611
 cli/src/ecra-arranque.js	224f04ed	7921
-cli/src/ecra-assistente.js	011d27af	17696
+cli/src/ecra-assistente.js	bbab71fa	17932
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	cfa736c8	6711
 cli/src/ecra-configurar.js	3c8d78c6	9675
@@ -49,7 +49,7 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	fc2ce913	2061
-cli/src/pecas.js	f90bc8fd	5607
+cli/src/pecas.js	c9ba9090	6057
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/raiz-do-projeto.js	9458ca05	1262
@@ -124,6 +124,7 @@ cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	d6949764	5575
 cli/test/u10-consola.test.js	0591bf16	6652
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
+cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
 cli/test/u2b-titulo-da-janela.test.js	75afefb8	10297
 cli/test/u6a-fundo-da-linha.test.js	0bd029cf	7172
@@ -534,4 +535,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	dba12c5b	449
+version.mjs	b4f1967b	449

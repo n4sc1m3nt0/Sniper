@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.270 (round 270, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.271 (round 271, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=270 · app=version.mjs ·
-app_sha256_12=1508221b7e99 (of everything below the app file's own
+**Fingerprint:** seq=271 · app=version.mjs ·
+app_sha256_12=c82401987881 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=1a31a13116cd (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 270) · matches the
+changelog_sha256_12=cc3a17142458 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 271) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 271):** o dono disse `ok` (sem decisões abertas): **U13b-3**, e a **U13b fica feita**. **Feito:** `comIA` (`cli/src/pecas.js`) põe cada referência ao iA («assistente», «iA») na cor do iA; as frases do ecrã do Assistente passam por ela; o resumo ao sair e a paleta não falam do iA (nada a mudar). `cli/test/u13b3-ia-sempre-a-laranja.test.js` (4 testes: os quadros de 12 fases, da ajuda e do rodapé, e o código que não deixa uma frase nova escrita à mão; vistos a falhar, quatro mutantes vermelhos). **Corrido:** `cli` 923/923, raiz 743/743, mock 36/36, `tsc` limpo, `npm run check` inteiro. **Não corrido:** a CLI num Terminal.app, o macOS, o Windows, o CI no GitHub. **Gate nova (do dono), G-24:** ver o laranja do iA no Terminal.app (rodapé `i iA`, ajuda `?`, ecrã do Assistente com `i`, trilho) e dizer se se lê bem; até lá a U13b não conta como vista. **Open decisions (R271): nenhuma.** **Próxima tarefa:** a que o dono escolher (ROADMAP: o iA nível 2, D266 com o P3 primeiro; depois a U11, a U12 e a C6.3), a sugestão é o iA nível 2.
 
 **Last updated (round 270):** o dono disse `avança` (sem decisões abertas): **U13b-2.** **Feito:** `Titulo` aceita `ia` e o ecrã do Assistente põe todos os títulos das suas fases na cor do iA (`cli/src/ecra-assistente.js`); o trilho `ESTADO › ASSISTENTE` escreve o nome do ecrã do iA nessa cor (`NOMES_DO_IA`, `cli/src/trilho.js`). `cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js` (3 testes vistos a falhar, quatro mutantes vermelhos). **Corrido:** `cli` 919/919, raiz 743/743, mock 36/36, `tsc` limpo, `npm run check` inteiro. **Não corrido:** a CLI num Terminal.app, o macOS, o Windows, o CI no GitHub. **Open decisions (R270): nenhuma.** **Próxima tarefa:** a **U13b-3** (o resumo ao sair, a palavra «iA» escrita à mão e o teste que a vigia fora da peça), a seguir ao `ok` do dono.
 
