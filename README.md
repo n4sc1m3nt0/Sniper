@@ -49,6 +49,7 @@ cp config.example.json config.json
 | Campo | Descrição |
 | --- | --- |
 | `diaExecucao` / `horaExecucao` | Quando as inscrições abrem (`AAAA-MM-DD` e `HH:MM:SS`, hora local do computador). |
+| `diaExecucao` / `horaExecucao` dentro de uma UC | Datas próprias de uma UC (D207, R239); o que faltar vem do par global. **Ainda não usado:** o agendador recusa um config com datas por UC até saber esperar por cada uma (ver o ROADMAP, I5). |
 | `timeoutEsperaMinutos` | Quanto tempo o bot continua a tentar depois da hora de arranque (por omissão, 45). |
 | `warmupMinutos` / `keepAliveSegundos` | Antecedência para abrir a sessão e intervalo de keep-alive durante o aquecimento (por omissão, 5 min / 30 s). |
 | `unidadesCurriculares[].nome` | Nome **exato** da UC, tal como aparece no InforEstudante. |

@@ -72,6 +72,26 @@ function validarPreferenciasHorario(preferencias, erros) {
     }
 }
 
+const FORMATO_DO_DIA = /^\d{4}-\d{2}-\d{2}$/;
+const FORMATO_DA_HORA = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
+
+/**
+ * I5a-1 (D207): o momento de abertura de cada UC. O dia e a hora da UC mandam, campo a campo; o que faltar vem do par global (`diaExecucao`, `horaExecucao`).
+ * Sem nenhum dos dois o campo fica `null`: nunca se inventa. `propria` diz se a UC trouxe pelo menos um campo seu. Não valida (é o `validarConfig`).
+ * @param {any} config
+ * @returns {{ nome: string, dia: string | null, hora: string | null, propria: boolean }[]}
+ */
+function momentosPorUC(config) {
+    if (!config || !Array.isArray(config.unidadesCurriculares)) return [];
+    const texto = (/** @type {unknown} */ v) => (typeof v === 'string' ? v : null);
+    return config.unidadesCurriculares.map((/** @type {any} */ uc) => ({
+        nome: String(uc?.nome ?? ''),
+        dia: texto(uc?.diaExecucao) ?? texto(config.diaExecucao),
+        hora: texto(uc?.horaExecucao) ?? texto(config.horaExecucao),
+        propria: uc?.diaExecucao !== undefined || uc?.horaExecucao !== undefined
+    }));
+}
+
 function validarConfig(config) {
     const erros = [];
     const numeroPositivo = (valor, caminho) => {
@@ -125,6 +145,14 @@ function validarConfig(config) {
                 if (new Set(opcoesValidas).size !== opcoesValidas.length) erros.push(`${campo}.opcoes contém turmas repetidas.`);
             }
             numeroPositivo(uc.timeoutEsperaMinutos, `${campo}.timeoutEsperaMinutos`);
+            // I5a-1 (D207): dia e hora próprios da UC (opcionais; o que faltar vem do par global).
+            if (uc.diaExecucao !== undefined) {
+                if (typeof uc.diaExecucao !== 'string' || !FORMATO_DO_DIA.test(uc.diaExecucao)) erros.push(`${campo}.diaExecucao tem de usar o formato AAAA-MM-DD.`);
+                else if (new Date(`${uc.diaExecucao}T00:00:00.000Z`).toISOString().slice(0, 10) !== uc.diaExecucao) erros.push(`${campo}.diaExecucao não é uma data válida.`);
+            }
+            if (uc.horaExecucao !== undefined && (typeof uc.horaExecucao !== 'string' || !FORMATO_DA_HORA.test(uc.horaExecucao))) {
+                erros.push(`${campo}.horaExecucao tem de usar o formato HH:MM ou HH:MM:SS.`);
+            }
         });
     }
 
@@ -195,4 +223,4 @@ function lerConfig(caminho = caminhoConfig()) {
     return validarConfig(config);
 }
 
-module.exports = { validarConfig, lerConfig, perfisDaUC, caminhoConfig, caminhoDoPerfil };
+module.exports = { validarConfig, momentosPorUC, lerConfig, perfisDaUC, caminhoConfig, caminhoDoPerfil };

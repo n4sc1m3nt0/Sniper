@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T16:16:28.802Z",
- "seal": "47a9b28795a02fbc441745218b38ab09d8544cea18d59a8bcb939fedaa2740a1",
+ "created": "2026-12-05T16:20:59.529Z",
+ "seal": "7b0bcaf277c761f5c5c96758a06936237ef639461443efec4961bda264c41792",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 68424,
-   "sha256": "8f4a862e9ee766f94a6bc5dd1ce679afc6475e95bace4621fb6b2f21d861bb17"
+   "size": 70549,
+   "sha256": "766f3660e1e6917841e402b147971b87e07d07fdcb05959fbc8399b4ff993eee"
   },
   {
    "path": "CLAUDE.md",
@@ -35,23 +35,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 23656,
-   "sha256": "2a560c809b185ee57e024ad2629ab9b15d4bbba032fcff998767ca3b21f36485"
+   "size": 23696,
+   "sha256": "838ff9108771b50d61db27a97b137de7d8f1a9c72bc24d549fc2d43ee86157c2"
   },
   {
    "path": "README.md",
-   "size": 28642,
-   "sha256": "df8dfe1fd476de80621861b8773af0a813d879c5b8ba97dc4abf80aa3ff69b1f"
+   "size": 28889,
+   "sha256": "c9ee373dafdd5de3cebb416ef8c6ad7c984251528ff9fe8321d15a2c015e9b0f"
   },
   {
    "path": "ROADMAP.md",
-   "size": 126184,
-   "sha256": "2633ffcead60b52143c88e92f4ab5a6c7edc1bef3f42ee9c5701db08f6e2d4b7"
+   "size": 126681,
+   "sha256": "4814af2252fee33c7711578feca97d822a7094c15abcedb37c0f8c20886fc9e6"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-238.md",
-   "size": 242100,
-   "sha256": "b1a6b932e405836fb588fe9ae5883426304f1f9ab8e36641d9438a5f6707172c"
+   "path": "SNIPER_PROJECT_STATUS-239.md",
+   "size": 242938,
+   "sha256": "9ddd5901aa66f8860ddd84fa23e8c36331b4b8b4a85bde168d678e0d3b756b88"
   },
   {
    "path": "chicla.policy.json",
@@ -1545,8 +1545,8 @@
   },
   {
    "path": "src/agendar.js",
-   "size": 14802,
-   "sha256": "9553c22582acc3924b2f3e4032e9e8dca4795cefcf57d7e329524539adb4a7c3"
+   "size": 15226,
+   "sha256": "45a435cbbc0c28b404c91709088227e692a4960d422a059fcee230a22ee7948e"
   },
   {
    "path": "src/anonimizar.js",
@@ -1580,8 +1580,8 @@
   },
   {
    "path": "src/config.js",
-   "size": 11389,
-   "sha256": "fb68b8cfdcc80b4db498e8e8c945c4c16f631591d3aa67b7e79718aead29c711"
+   "size": 13231,
+   "sha256": "c46eb43dfe5a9017dacdf53f5c89c4786aad4bdb8732622e4fe6ba53a3f65fdd"
   },
   {
    "path": "src/configurar-cli.js",
@@ -1972,6 +1972,11 @@
    "path": "test/datas-lista.test.js",
    "size": 5108,
    "sha256": "ed95a25d9d678c55a0e3725a287f982677865320dc9713cc6c520e77db180562"
+  },
+  {
+   "path": "test/datas-por-uc.test.js",
+   "size": 3702,
+   "sha256": "c36cff908dee7770b02fef466f4121f1383994b555448927ef985323102d73d7"
   },
   {
    "path": "test/deriva.test.js",
@@ -2381,7 +2386,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "0630f78fcdfe77536dc4c167e9225d30964781e7b7297843c65cf2d8b575d2fd"
+   "sha256": "e6d2497396bb2988629dc15ef0fbdb737ff3042028a514d2605aff94a3df1405"
   }
  ]
 }

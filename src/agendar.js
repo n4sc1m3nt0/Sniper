@@ -11,7 +11,7 @@
  */
 const fs = require('fs');
 const { spawn } = require('node:child_process');
-const { lerConfig } = require('./config');
+const { lerConfig, momentosPorUC } = require('./config');
 const { adquirirLock } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
@@ -32,6 +32,10 @@ function carregarConfig() {
 }
 
 function calcularAlvo(config) {
+    // I5a-1 (D207): o formato já aceita dia e hora por UC, mas este agendador só espera por um alvo. Falha fechado: nunca ignora em silêncio as datas das UCs.
+    if (momentosPorUC(config).some(m => m.propria)) {
+        throw new Error('config.json tem datas por UC (diaExecucao/horaExecucao dentro de uma UC) e o agendador ainda não espera por cada UC. Tira-as das UCs e usa só o par global.');
+    }
     if (typeof config?.diaExecucao !== 'string' || typeof config?.horaExecucao !== 'string') {
         throw new Error('config.json tem de definir diaExecucao e horaExecucao para usar o agendador.');
     }
