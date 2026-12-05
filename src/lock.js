@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 
 function lerDono(caminho) {
     try { return JSON.parse(fs.readFileSync(caminho, 'utf8')); }
@@ -15,6 +16,37 @@ function processoAtivo(pid) {
     } catch (err) {
         return /** @type {NodeJS.ErrnoException} */ (err).code === 'EPERM';
     }
+}
+
+/**
+ * C5.1d (N4): hora a que o processo `pid` arrancou, lida com `ps` (macOS e Linux); `null` se não se conseguir saber (sem `ps`, Windows,
+ * saída ilegível). O `ps` escreve a hora local ao segundo; `LC_ALL=C` fixa o formato.
+ * @param {number} pid
+ * @returns {Date | null}
+ */
+function inicioDoProcesso(pid) {
+    try {
+        const saida = execFileSync('ps', ['-o', 'lstart=', '-p', String(pid)], { env: { ...process.env, LC_ALL: 'C' }, encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] });
+        const data = new Date(saida.trim());
+        return Number.isNaN(data.getTime()) ? null : data;
+    } catch (_) { return null; }
+}
+
+/**
+ * C5.1d (N4): o dono de um lock está vivo? Um PID vivo que arrancou DEPOIS de o lock ter sido criado (`iniciadoEm`) é outro processo, que
+ * herdou o número: o lock está preso. Falha fechado: sem `iniciadoEm`, sem hora de arranque ou com datas ilegíveis, um PID vivo conta como dono.
+ * A folga de 2 s cobre o `ps` truncar ao segundo.
+ * @param {{ pid?: number, iniciadoEm?: string } | null | undefined} dono
+ * @param {(pid: number) => Date | null} [inicioDe]
+ */
+function donoVivo(dono, inicioDe = inicioDoProcesso) {
+    if (!dono || !processoAtivo(dono.pid)) return false;
+    const criado = Date.parse(dono.iniciadoEm ?? '');
+    if (Number.isNaN(criado)) return true;
+    let inicio;
+    try { inicio = inicioDe(/** @type {number} */ (dono.pid)); } catch (_) { return true; }
+    if (!inicio || Number.isNaN(inicio.getTime())) return true;
+    return inicio.getTime() <= criado + 2000;
 }
 
 function criarFicheiroExclusivo(caminho, dados) {
@@ -46,7 +78,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
     } catch (err) {
         if (/** @type {NodeJS.ErrnoException} */ (err).code !== 'EEXIST') throw err;
         const anterior = lerDono(ficheiro);
-        if (processoAtivo(anterior?.pid)) {
+        if (donoVivo(anterior)) {
             throw new Error(`Já existe ${rotulo} em execução (PID ${anterior.pid}); lock: ${ficheiro}`);
         }
 
@@ -56,7 +88,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
         } catch (erroRecuperacao) {
             if (/** @type {NodeJS.ErrnoException} */ (erroRecuperacao).code !== 'EEXIST') throw erroRecuperacao;
             const recuperadorAnterior = lerDono(recuperacao);
-            if (processoAtivo(recuperadorAnterior?.pid)) {
+            if (donoVivo(recuperadorAnterior)) {
                 throw new Error(`Outro processo está a recuperar o lock de ${rotulo} (PID ${recuperadorAnterior.pid}).`);
             }
             try { fs.unlinkSync(recuperacao); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
@@ -65,7 +97,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
 
         try {
             const donoAtual = lerDono(ficheiro);
-            if (processoAtivo(donoAtual?.pid)) {
+            if (donoVivo(donoAtual)) {
                 throw new Error(`Já existe ${rotulo} em execução (PID ${donoAtual.pid}); lock: ${ficheiro}`);
             }
             try { fs.unlinkSync(ficheiro); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
@@ -96,7 +128,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
  */
 function agendadorAtivo(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.lock') {
     const dono = lerDono(path.resolve(caminho));
-    if (dono && processoAtivo(dono.pid)) return { ativo: true, pid: dono.pid };
+    if (dono && donoVivo(dono)) return { ativo: true, pid: dono.pid };
     return { ativo: false };
 }
 
@@ -121,7 +153,7 @@ function caminhoDaSessao(caminhoAgendador) {
 function tomarSessao(ferramenta, caminho = caminhoDaSessao()) {
     const ficheiro = path.resolve(caminho);
     const dono = lerDono(ficheiro);
-    if (dono && processoAtivo(dono.pid)) {
+    if (dono && donoVivo(dono)) {
         const ehFilho = Boolean(process.env.SESSAO_TOKEN) && dono.token === process.env.SESSAO_TOKEN;
         if (ehFilho || dono.pid === process.pid) return Object.assign(() => {}, { token: dono.token });
     }
@@ -160,4 +192,4 @@ function recusarSeAgendadorAtivo(ferramenta, caminho) {
     libertarNaSaida(tomarSessao(ferramenta, caminhoDaSessao(caminho)));
 }
 
-module.exports = { adquirirLock, tomarSessao, libertarNaSaida, caminhoDaSessao, processoAtivo, agendadorAtivo, recusarSeAgendadorAtivo };
+module.exports = { donoVivo, inicioDoProcesso, adquirirLock, tomarSessao, libertarNaSaida, caminhoDaSessao, processoAtivo, agendadorAtivo, recusarSeAgendadorAtivo };

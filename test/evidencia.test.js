@@ -93,3 +93,22 @@ test('clicarConfirmar captura a evidência antes do pedido e depois da resposta'
         fs.rmSync(diretorio, { recursive: true, force: true });
     }
 });
+
+test('N5: a pasta é 0700 e a captura de ecrã (PNG de página inteira) fica 0600, como o HTML', { skip: process.platform === 'win32' }, async () => {
+    const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'evidencia-modos-'));
+    const diretorio = path.join(raiz, 'debug', 'evidencias-gravacao');
+    const page = /** @type {any} */ (new EventEmitter());
+    page.content = async () => '<main>x</main>';
+    page.screenshot = async ({ path: ficheiro }) => fs.writeFileSync(ficheiro, 'PNG'); // o modo do umask, como o Playwright
+    page.url = () => 'https://mock.local/nonio/lista.do';
+    const umaskAntes = process.umask(0o022);
+    try {
+        const evidencia = criarEvidenciaGravacao(page, { uc: 'UC', turmas: ['TP1'], diretorio });
+        await evidencia.antes();
+        const registo = await evidencia.depois();
+        assert.equal(fs.statSync(diretorio).mode & 0o077, 0, 'a pasta só do dono');
+        for (const nome of [registo.antes.screenshot, registo.antes.html, registo.depois.screenshot, registo.depois.html]) {
+            assert.equal(fs.statSync(path.join(diretorio, nome)).mode & 0o077, 0, `${nome} só do dono`);
+        }
+    } finally { process.umask(umaskAntes); fs.rmSync(raiz, { recursive: true, force: true }); }
+});

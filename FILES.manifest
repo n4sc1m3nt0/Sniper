@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7d408e0e	28877
+CHANGELOG.md	f04d8527	30434
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	e6648083	79592
-README.md	0e3b28fd	30052
-ROADMAP.md	33be4f1a	132038
-SNIPER_PROJECT_STATUS-254.md	aa357ac5	257130
+FILES.baseline.json	f780656f	79762
+README.md	e3f8680d	30123
+ROADMAP.md	c8d3a49a	132240
+SNIPER_PROJECT_STATUS-255.md	674d5d02	257940
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -283,6 +283,7 @@ docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-242-242.md	e22f64db	478
 docs/archive/status/status-archive-done-243-243.md	57636997	471
 docs/archive/status/status-archive-done-244-244.md	dd1625a0	541
+docs/archive/status/status-archive-done-245-245.md	7a27fd85	449
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
@@ -349,7 +350,7 @@ src/estado-cli.js	40d40bb9	1417
 src/estado.js	9f1df028	4447
 src/estadoAgendador.js	719018ce	3560
 src/estadoHttp.js	527dde00	1936
-src/evidencia.js	42adf1ae	4322
+src/evidencia.js	712ce219	4568
 src/exportarPagina.js	808b11c8	3635
 src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
@@ -364,7 +365,7 @@ src/ler-plataforma-cli.js	23b06325	2934
 src/lerPlataforma.js	3ab0488d	3599
 src/limpar.js	7237aa0b	4180
 src/listarTurmas.js	8b8fae59	2077
-src/lock.js	9730b2b6	6998
+src/lock.js	2036f457	8598
 src/login.js	b4844df2	3685
 src/maquinaEstados.js	9927ad05	4511
 src/modo.js	5aa0d768	1226
@@ -427,7 +428,7 @@ test/espera-arranque.test.js	8d945108	10168
 test/estado-agendador.test.js	c104520a	6454
 test/estado-fsync.test.js	27287b36	3276
 test/estados.test.js	ac1dbc46	9122
-test/evidencia.test.js	e30c6be4	4919
+test/evidencia.test.js	ebff7eac	6171
 test/fixtures-reais.test.js	86c93844	2701
 test/fixtures/macos/README.md	31a06457	998
 test/fixtures/macos/pmset-assertions-caffeinate.txt	1cd77d89	270
@@ -464,6 +465,7 @@ test/latencia.test.js	f96a779c	2140
 test/launchd-plist.test.js	68f3589e	2400
 test/ler-plataforma.test.js	8a6a2286	7664
 test/limpar-evidencias.test.js	20861c4b	7491
+test/lock-pid-reutilizado.test.js	46daee22	4277
 test/lock.test.js	4a7ae3ed	4919
 test/mock-replay.test.js	5e16cfd6	2585
 test/modo-gravacao.test.js	122a356d	3898
@@ -509,4 +511,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	7686a78b	451
+version.mjs	43242787	451

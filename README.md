@@ -167,7 +167,7 @@ No arranque, `config.json` é validado antes de lançar o browser. Placeholders 
 
 `npm run agendar` também valida a configuração imediatamente e só calcula o alvo depois de confirmar que `diaExecucao` e `horaExecucao` são válidos; datas ou horas impossíveis são rejeitadas antes da espera.
 
-O agendador cria `agendador.lock` para impedir execuções concorrentes, remove o lock ao terminar e recupera locks de processos já terminados. O caminho pode ser alterado com `AGENDADOR_LOCK_PATH`; o ficheiro é local e está excluído do Git.
+O agendador cria `agendador.lock` para impedir execuções concorrentes, remove o lock ao terminar e recupera locks de processos já terminados (e de um número de processo que o sistema deu a outro, onde há `ps`). O caminho pode ser alterado com `AGENDADOR_LOCK_PATH`; o ficheiro é local e está excluído do Git.
 
 O agendador transmite stdout e stderr de `inscrever.js` linha a linha para o terminal e para `agendador.log`, incluindo a última linha caso o processo termine sem newline.
 

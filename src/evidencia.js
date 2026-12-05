@@ -21,7 +21,7 @@ function urlSemQuery(valor) {
 const PASTA_EVIDENCIAS = path.join('debug', 'evidencias-gravacao');
 
 function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS }) {
-    fs.mkdirSync(diretorio, { recursive: true });
+    fs.mkdirSync(diretorio, { recursive: true, mode: 0o700 }); // C5.1d (N5): só do dono (o umask pode só tirar)
     const id = `${Date.now()}-${randomUUID().slice(0, 8)}-${nomeSeguro(uc)}-${nomeSeguro(turmas.join('+'))}`;
     /** @type {{ html: string, screenshot: string, estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
     let antes = null;
@@ -43,7 +43,9 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
         const screenshotNome = `${id}-${momento}.png`;
         const html = await page.content();
         fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 });
-        await page.screenshot({ path: path.join(diretorio, screenshotNome), fullPage: true });
+        const ficheiroPng = path.join(diretorio, screenshotNome);
+        await page.screenshot({ path: ficheiroPng, fullPage: true });
+        fs.chmodSync(ficheiroPng, 0o600); // C5.1d (N5): o PNG de página inteira mostra o que o site mostra; fica só do dono, como o HTML
         return { html: htmlNome, screenshot: screenshotNome };
     }
 
