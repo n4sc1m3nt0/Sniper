@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	6dfcc57d	357
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	674973ce	32809
+CHANGELOG.md	6e496915	34415
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	3787a710	83647
+FILES.baseline.json	a454a862	83946
 README.md	48fae802	30307
 ROADMAP.md	7e63fe67	141680
-SNIPER_PROJECT_STATUS-272.md	ad4cec2f	272749
+SNIPER_PROJECT_STATUS-273.md	b38d35bf	273835
 chicla.policy.json	2bf38970	421
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -351,7 +351,7 @@ src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	6c397a82	5622
 src/assistente-cli.js	16835028	4658
 src/assistente.js	84791376	8661
-src/cadeiasDeRecurso.js	0dabed4c	3084
+src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
@@ -399,7 +399,7 @@ src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	444bd195	8165
 src/processos.js	2ffb6495	1653
-src/proposta.js	c237ea56	8402
+src/proposta.js	02cade3c	9697
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
 src/resiliencia.js	242932bc	591
@@ -497,6 +497,7 @@ test/notas-rodape.test.js	45d7effb	4310
 test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
+test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
 test/perfil-config.test.js	c111181b	3639
@@ -537,4 +538,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5d7362c5	449
+version.mjs	4bc3d38a	449

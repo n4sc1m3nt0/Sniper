@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.272 (round 272, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.273 (round 273, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=272 · app=version.mjs ·
-app_sha256_12=3d1ca133704b (of everything below the app file's own
+**Fingerprint:** seq=273 · app=version.mjs ·
+app_sha256_12=0055378ff40f (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=73cc8a093634 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 272) · matches the
+changelog_sha256_12=ed117e3718bc (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 273) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 273):** o dono disse `ok` (sem decisões abertas): a **P3b**. **Feito:** `podarCadeias` (`src/cadeiasDeRecurso.js`) e a proposta (`src/proposta.js`) retira das alternativas as que criam uma cadeia de recurso com sobreposições (nunca a escolhida; sai a de posição mais tardia); `retiradas` diz o que saiu e porquê. **Nenhuma combinação possível da config proposta tem sobreposições.** **Corrido:** raiz 757/757, `cli` 923/923, `tsc` limpo; testes de poda vistos a falhar antes, quatro mutantes vermelhos. **Não corrido:** o `npm run check` inteiro, o mock end-to-end, o assistente a sério, o macOS, o CI no GitHub. **Notado:** o assistente e a CLI ainda não mostram as `retiradas`; a poda pode deixar menos turmas de recurso. **Open decisions (R273): nenhuma.** **Próxima tarefa:** a **P2** (o planeador completo, por camadas; mede-se o espaço de procura antes de prometer) ou a **P5** (a prontidão do dia D). A sugestão é a **P5**, que junta o que já existe num go/no-go (D208: a P3, depois a P2, a P5…); depois a U11, a U12 e a C6.3 (D269).
 
 **Last updated (round 272):** o dono disse `instala npm chicla e avança` (sem decisões abertas; D266 e D269: o iA nível 2, **P3** primeiro). `npm install` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada. **Feito: P3a.** `src/cadeiasDeRecurso.js` (`cadeiasDeRecurso`): todas as opções de cada UC contra todas as das outras e contra as aulas já inscritas; o `npm run verificar` mostra a secção «Cadeias de recurso» e já não diz que só compara com as 1.ªs opções. **Corrido:** raiz 751/751, `tsc` limpo, `npm run check` inteiro; 8 testes novos vistos a falhar antes; seis mutantes vermelhos. **Não corrido:** a `cli/`, o mock end-to-end, o `npm run verificar` a sério (site real), o macOS, o CI no GitHub. **Limite:** a P3 só encontra e diz as combinações com risco; **não reordena** as opções. **Open decisions (R272): nenhuma.** **Próxima tarefa:** a **P3b** (ordenar e escolher as opções para que nenhuma cadeia tenha sobreposições, ligada a `src/proposta.js`; se não houver forma, diz quais as combinações que ficam com risco); depois a U11, a U12 e a C6.3 (D269).
 

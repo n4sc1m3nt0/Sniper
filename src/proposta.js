@@ -11,10 +11,12 @@
  *
  * D250: cada escolha traz as alternativas (as outras turmas do mesmo tipo que não se sobrepõem às outras escolhas nem às aulas inscritas), por ordem
  * de pontuação; a `config` leva-as a seguir à escolhida, para o bot ter plano B quando uma turma não tem vaga. Cada alternativa é avaliada com
- * as outras escolhas fixas: duas alternativas usadas ao mesmo tempo podem sobrepor-se (o `conflitosReserva` da config trata disso).
+ * as outras escolhas fixas; P3b: depois retiram-se as que se sobrepõem a uma opção (escolhida ou alternativa) de outro grupo, para que nenhuma cadeia
+ * de recurso tenha sobreposições (`retiradas` diz o que saiu e porquê; a escolhida nunca sai).
  */
 const { otimizarOpcoes } = require('./otimizador');
 const { conflitos, tipoTurma } = require('./horarios');
+const { podarCadeias } = require('./cadeiasDeRecurso');
 
 const LIMITE_DE_COMBINACOES = 50000;
 
@@ -69,7 +71,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
             grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, turma: t })) } });
         }
     }
-    const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), config: null, excluidas };
+    const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas };
     if (grupos.length === 0) return { estado: 'vazia', ...vazio };
     const combinacoes = grupos.reduce((n, g) => n * g.curso.opcoes.length, 1);
     if (combinacoes > LIMITE_DE_COMBINACOES) return { estado: 'demasiado-grande', combinacoes, ...vazio };
@@ -82,8 +84,14 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
     });
     /** @type {Alternativa[][]} */
     const alternativasDe = escolhidas.map((x, i) => alternativas(grupos, escolhidas, i, inscritas, preferencias));
+    // P3b: poda das alternativas que criam uma cadeia de recurso com sobreposições (só quando as escolhas não se sobrepõem; senão a proposta é recusada abaixo).
+    const eventosDe = (/** @type {number} */ i, /** @type {string} */ codigo) => grupos[i].curso.opcoes.find((/** @type {any} */ o) => o.codigo === codigo).eventos;
+    const podadas = podarCadeias(escolhidas.map((x, i) => ({ nome: x.g.rotulo, opcoes: [x.turma.codigo, ...alternativasDe[i].map(a => a.codigo)].map(codigo => ({ codigo, eventos: eventosDe(i, codigo) })) })));
+    const alternativasFinais = alternativasDe.map((alts, i) => alts.filter(a => podadas.grupos[i].opcoes.some(o => o.codigo === a.codigo)));
+    const grupoDe = (/** @type {string} */ rotulo) => escolhidas.find(e => e.g.rotulo === rotulo)?.g;
+    const retiradas = podadas.retiradas.map(r => ({ uc: grupoDe(r.nome)?.nome ?? r.nome, tipo: grupoDe(r.nome)?.tipo ?? '', codigo: r.codigo, com: `${grupoDe(r.comNome)?.nome ?? r.comNome} ${r.comCodigo}` }));
     /** @type {Escolha[]} */
-    const escolhas = escolhidas.map(({ g, turma, motivos }, i) => ({ uc: g.nome, tipo: g.tipo, codigo: turma.codigo, horario: turma.horario, vagas: turma.vagas, estado: turma.estado, motivos, alternativas: alternativasDe[i] }));
+    const escolhas = escolhidas.map(({ g, turma, motivos }, i) => ({ uc: g.nome, tipo: g.tipo, codigo: turma.codigo, horario: turma.horario, vagas: turma.vagas, estado: turma.estado, motivos, alternativas: alternativasFinais[i] }));
 
     // As sobreposições são recontadas aqui, par a par, em vez de se confiar só na contagem do otimizador.
     /** @type {Sobreposicao[]} */
@@ -95,7 +103,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
         }
         for (const c of conflitos(x.turma.eventos, inscritas)) sobreposicoes.push({ a: rotuloDe(x), b: c.nomeB.trim(), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
     });
-    if (sobreposicoes.length > 0) return { estado: 'recusada', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, config: null, excluidas };
+    if (sobreposicoes.length > 0) return { estado: 'recusada', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas };
 
     // I5a-3 (D207): dia e hora por UC só quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) herdam o par global.
     const momentos = new Set([...porUC.values()].filter(u => u.inicio).map(u => `${u.inicio?.dia} ${u.inicio?.hora}`));
@@ -104,7 +112,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
         const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
         return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
-    return { estado: 'ok', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, config: { unidadesCurriculares }, excluidas };
+    return { estado: 'ok', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { unidadesCurriculares }, excluidas };
 }
 
 module.exports = { propostaDeTurmas, LIMITE_DE_COMBINACOES };

@@ -52,4 +52,29 @@ function cadeiasDeRecurso(dados, inscritas = []) {
     return { seguro: combinacoes.length === 0 && contraInscritas.length === 0 && semAulas.length === 0, combinacoes, contraInscritas, semAulas };
 }
 
-module.exports = { cadeiasDeRecurso };
+/**
+ * P3b: retira as opções que criam uma cadeia com sobreposições, até nenhuma restar. Nunca retira a 1.ª opção de uma UC (se duas 1.ªs opções se
+ * sobrepõem não há poda que valha: é uma recusa da proposta). Entre duas opções que se sobrepõem retira a de posição mais tardia; em empate, a da
+ * UC seguinte. A ordem das que ficam não muda.
+ * @param {UCLida[]} grupos
+ * @returns {{ grupos: UCLida[], retiradas: { nome: string, codigo: string, posicao: number, comNome: string, comCodigo: string }[] }}
+ */
+function podarCadeias(grupos) {
+    const original = new Map(grupos.map(g => [g.nome, g.opcoes.map(o => o.codigo)]));
+    let atual = grupos.map(g => ({ nome: g.nome, opcoes: g.opcoes.slice() }));
+    /** @type {{ nome: string, codigo: string, posicao: number, comNome: string, comCodigo: string }[]} */
+    const retiradas = [];
+    for (;;) {
+        const par = cadeiasDeRecurso(atual, []).combinacoes.find(c => c.a.posicao > 1 || c.b.posicao > 1);
+        if (!par) break;
+        // Posições originais: depois de uma retirada as seguintes sobem uma casa e a comparação deixava de ser justa.
+        const pos = (/** @type {Elo} */ e) => (original.get(e.uc) ?? []).indexOf(e.codigo) + 1;
+        const vitimaEhA = pos(par.b) === 1 || (pos(par.a) > 1 && pos(par.a) > pos(par.b));
+        const [v, w] = vitimaEhA ? [par.a, par.b] : [par.b, par.a];
+        atual = atual.map(g => (g.nome === v.uc ? { nome: g.nome, opcoes: g.opcoes.filter(o => o.codigo !== v.codigo) } : g));
+        retiradas.push({ nome: v.uc, codigo: v.codigo, posicao: (original.get(v.uc) ?? []).indexOf(v.codigo) + 1, comNome: w.uc, comCodigo: w.codigo });
+    }
+    return { grupos: atual, retiradas };
+}
+
+module.exports = { cadeiasDeRecurso, podarCadeias };

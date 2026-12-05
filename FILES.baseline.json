@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T23:46:23.937Z",
- "seal": "07e69931dffcabb24526487a066b828c367bcaf901d5e5af47ae514382298973",
+ "created": "2026-12-05T23:55:06.326Z",
+ "seal": "1424d6b28212486172d6da18100411cd424bda1e82c9ba21facd549652ef4cbe",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 32809,
-   "sha256": "3cf5a8a38ed162822e518d12b8d9aeec8f43f51c076df8ce29f9f4bab8a029fc"
+   "size": 34415,
+   "sha256": "3c366c8704ca171205136131d1aeb0224bdc60234cf17886de9a54fb60b54f0a"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26670,
-   "sha256": "7603a6db28e7f1fabde0176905c14661763d878fdd226250c71d21f2a5669861"
+   "size": 26722,
+   "sha256": "1fb6a031c6c9a7594468ff313ed7a5e957fc3c6a8eeb47d4878953a34a81a804"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "88d5447333b22c199be6180ebc5faaded18088dbe0dfb07b280b80493096f6b1"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-272.md",
-   "size": 272749,
-   "sha256": "f4417ac803f5775adf3dde67a2031555d57085e7510e730e56b8952b91cf8d18"
+   "path": "SNIPER_PROJECT_STATUS-273.md",
+   "size": 273835,
+   "sha256": "d0b34c0492bb48f500e827c23a7ead0248806a774e6a6430cd979bbf93110d97"
   },
   {
    "path": "chicla.policy.json",
@@ -1765,8 +1765,8 @@
   },
   {
    "path": "src/cadeiasDeRecurso.js",
-   "size": 3084,
-   "sha256": "bf36f8a560f44d03459011b3600a271cb8c7db3420493872400262632bc731f3"
+   "size": 4814,
+   "sha256": "556e0587166a1b3adee6a874ce23aaef90e36f379c7ae4629b5c4daf0c38513f"
   },
   {
    "path": "src/calendario.js",
@@ -2005,8 +2005,8 @@
   },
   {
    "path": "src/proposta.js",
-   "size": 8402,
-   "sha256": "b51dc1c0be934bf60f9c65357fb247cd91051c3fff1faff086c534b0b2af0f32"
+   "size": 9697,
+   "sha256": "110a974946fe677f3bbb5b72456714cbed093a47f2e1b5d68824773163abd9e0"
   },
   {
    "path": "src/relatorio.js",
@@ -2494,6 +2494,11 @@
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
   },
   {
+   "path": "test/p3b-proposta-sem-cadeias.test.js",
+   "size": 4447,
+   "sha256": "1514845c526076055353aa193791f2a99aac97f7552d6e98a3fbd4b8cd5e2250"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 3084,
    "sha256": "023cb4ef2fae6af2fe9cd51bc060b4cfd60e80e694fdc689ddf37ce96d4d5279"
@@ -2696,7 +2701,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "4f5c4bb808ff4a575adabda74d0a707feb5ba5590380fb9f02fdeb32b9008ae2"
+   "sha256": "9621c8d04906f90cdd43d358988bed4e76945221c2bd95324ab5577d95b8a491"
   }
  ]
 }
