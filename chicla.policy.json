@@ -13,7 +13,11 @@
     ".idea",
     "capturas",
     "outputs",
-    "config.proposto.json"
+    "config.proposto.json",
+    "agendador.lock",
+    "agendador.lock.recovery",
+    "sessao.lock",
+    "sessao.lock.recovery"
   ],
   "paths": [
     "configs/",

@@ -13,7 +13,7 @@ const fs = require('fs');
 const { spawn } = require('node:child_process');
 const { lerConfig } = require('./config');
 const { planearCiclos, envDoCiclo, executarCiclos } = require('./ciclos');
-const { adquirirLock } = require('./lock');
+const { adquirirLock, tomarSessao } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { executarPontosDeControlo, executarVerificacoesDetalhe, verificarComPush, PONTOS } = require('./pontosControlo');
@@ -124,6 +124,9 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const alvo = calcularAlvo(config);
     const ciclos = planearCiclos(config); // I5a-2b (D207): um ciclo por abertura; sem datas por UC é um só, com todas as UCs
     const libertarLock = adquirirLock();
+    // C5.1a (N1): a sessão da conta; o filho `inscrever` passa com o token (SESSAO_TOKEN), qualquer outro processo é recusado.
+    let libertarSessao;
+    try { libertarSessao = tomarSessao('agendar'); } catch (err) { libertarLock(); throw err; }
     // C4.1: com o lock na mão (uma 2.ª instância não chega aqui) e antes da 1.ª linha do registo.
     rodarLogSeGrande('agendador.log');
     let sucesso = false;
@@ -241,7 +244,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
 
             estadoAgendador.atualizar({ fase: 'inscrever' });
             for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-                const resultado = await correrInscrever({ terminal, env: envDoCiclo({ alvo, ucs: ciclo.ucs, offsetServidorMs, keepAliveSegundos: config.keepAliveSegundos }) });
+                const resultado = await correrInscrever({ terminal, env: { ...envDoCiclo({ alvo, ucs: ciclo.ucs, offsetServidorMs, keepAliveSegundos: config.keepAliveSegundos }), SESSAO_TOKEN: libertarSessao.token } });
                 if (resultado.ok) {
                     cicloOk = true;
                     log('inscrever.js terminou normalmente.');
@@ -270,6 +273,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     } finally {
         estadoAgendador.atualizar({ fase: sucesso ? 'terminado' : 'parado' });
         try {
+            libertarSessao();
             libertarLock();
             log('Lock do agendador libertado.');
         } catch (err) {

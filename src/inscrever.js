@@ -961,6 +961,14 @@ async function main({ saida = () => {} } = {}) {
     notificarSemAguardar(config, resultados, log);
 }
 
+if (require.main === module) {
+    // C5.1a (N1): a regra 5 antes de tudo; recusado, pára sem ler a config, sem registo e sem o push de «erro fatal».
+    try { const { tomarSessao, libertarNaSaida } = require('./lock'); libertarNaSaida(tomarSessao('inscrever')); } catch (err) {
+        console.error(`Erro: ${/** @type {Error} */ (err).message}`);
+        process.exit(1);
+    }
+}
+
 if (require.main === module) main({ saida: linha => console.log(linha) }).catch(async err => {
     console.error('Erro fatal:', err);
     try {

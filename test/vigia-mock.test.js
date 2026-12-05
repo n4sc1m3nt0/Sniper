@@ -65,7 +65,7 @@ test('vigiar (uma vez): avisa a turma com vaga, não a esgotada, e não submete 
         assert.doesNotMatch(avisos[0].corpo, /TP2/);
         assert.ok(linhas.some(l => /TP3/.test(l)) && !linhas.some(l => /Vaga disponível em TP2/.test(l)));
         assert.ok(linhas.some(l => /Nenhuma inscrição foi submetida/.test(l)));
-        assert.deepEqual(fs.readdirSync(pasta).sort(), ['config.json'], 'o vigia não escreve nada no disco');
+        assert.deepEqual(fs.readdirSync(pasta).sort(), ['config.json', 'sessao.lock'], 'o vigia só escreve a sessão da conta (C5.1a, N2) e mais nada no disco');
     } finally {
         process.chdir(cwdAntes);
         for (const k of Object.keys(process.env)) if (!(k in ambienteAntes)) delete process.env[k];

@@ -11,6 +11,8 @@ estado.json
 agendador.lock
 agendador.estado.json
 agendador.lock.recovery
+sessao.lock
+sessao.lock.recovery
 *.log
 screenshots/
 debug/

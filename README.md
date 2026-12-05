@@ -108,6 +108,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `PREFLIGHT_DISK_MIN_MB` | Espaço livre mínimo que o `preflight` exige (por omissão 100 MB). |
 | `ESTADO_PATH` | Ficheiro do estado das UCs (por omissão `estado.json`, ou `configs/<perfil>.estado.json` com um perfil). |
 | `AGENDADOR_LOCK_PATH` | Ficheiro de bloqueio do agendador (por omissão `./agendador.lock`; comum a todos os perfis). |
+| `SESSAO_LOCK_PATH` | Ficheiro de bloqueio da sessão da conta (por omissão `sessao.lock`, ao lado do `agendador.lock`). Quem abre o site com a conta toma-o, por isso duas ferramentas, ou uma ferramenta e o `inscrever`, não correm ao mesmo tempo. O `inscrever` lançado pelo agendador passa porque traz o `SESSAO_TOKEN` do dono. |
 | `MOCK_BASE_URL` | Aponta os scripts para o mock local em vez do site real (exemplo em «Antes do dia das inscrições»). |
 | `INFORESTUDANTE_ALVO_EPOCH_MS`, `INFORESTUDANTE_KEEPALIVE_SEGUNDOS`, `INFORESTUDANTE_OFFSET_SERVIDOR_MS` | **Internas:** o `agendar` define-as para o processo da inscrição. Não as definas à mão. |
 | `INFORESTUDANTE_UCS` | **Interna (R240, I5a-2a):** uma lista JSON de nomes de UC; o `inscrever` só trata essas (pela ordem do config) e pára antes do browser se a lista for má ou tiver um nome que o config não tem. O `agendar` passa-a em cada ciclo (R241, I5a-2b). Não a definas à mão. |
