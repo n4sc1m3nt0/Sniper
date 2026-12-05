@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T17:45:40.754Z",
- "seal": "edf920fafbade5822a29dd79f046905eb34170fe9d3261b02985e3a56d5bd203",
+ "created": "2026-12-05T17:56:20.943Z",
+ "seal": "56c579aba675bb365464c0984d24dedfe5a0b3f39bd8643a673827af0314a79d",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22372,
-   "sha256": "9b781e62ba2d218c74589333a9c2d8cd1e055d4484516f82b27067d89bd79bf9"
+   "size": 22466,
+   "sha256": "c5070dcc65225bf3a70e0711da394e882aa5e10c035320fdd8c25be6b2fe0abe"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 24521,
-   "sha256": "acf3b2be42c42c71bacb4f1c7906bcf3877c660a65699a851fc5be5034c0a4f6"
+   "size": 24779,
+   "sha256": "6d749c57aad6fc67ba99c25d2c151c3c045b75eb88beff4d1abc882c1d432e7c"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 130048,
-   "sha256": "1d3b53807a92d82acf54ebd7f546591287b8d90c843ea02b98625b405bb54f80"
+   "size": 130504,
+   "sha256": "628268ad4d676bf70eab534fb57818fb280d873440a7f82729e0b2a1735d5bc4"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-247.md",
-   "size": 250124,
-   "sha256": "b822828f2e7ab8565694522c3651946fd423b77884665de64427e6bb7504df86"
+   "path": "SNIPER_PROJECT_STATUS-248.md",
+   "size": 252085,
+   "sha256": "1064f0bad2efae43bf4ecddef13e0753757da63c13a838d24e96257d3e89193e"
   },
   {
    "path": "chicla.policy.json",
@@ -225,8 +225,8 @@
   },
   {
    "path": "cli/src/paleta.js",
-   "size": 2041,
-   "sha256": "10fdc8eca64b7421c9021691646bed05dbec4ba11411b11def57fafdfafbff8c"
+   "size": 2061,
+   "sha256": "644517307a184e2fe5426f3e5ac5b154df7603a051d1099a8239f5be01e516e9"
   },
   {
    "path": "cli/src/pecas-taticas.js",
@@ -715,8 +715,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 16380,
-   "sha256": "bdfe4815a2eeb7e04fcefcdfb8b1a176d34165893a3c95467d49326716aa7870"
+   "size": 16450,
+   "sha256": "758e13df17e79c1c76e7f01c8508ea862990eeccfc86553320bf91116c231dd9"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -802,6 +802,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md",
    "size": 2493,
    "sha256": "9512e535ed595b7c1e114571c297748bde9a56c18a2dd218d7f35e7738314c64"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md",
+   "size": 2560,
+   "sha256": "78a0e1c579ef11eaa4b977560f04d1de13e1d18b6b18044c02f5b8d84c0a97b0"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -1369,6 +1374,11 @@
    "sha256": "9d7b8913a2314cd33d505e7f20417b328910d28592afc236ce3d530f359e1f48"
   },
   {
+   "path": "docs/archive/status/status-archive-done-228-228.md",
+   "size": 444,
+   "sha256": "06678970e8ce68eda63a63904c91a1c8adbdc27c7009ba7f76587a01c920011e"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-24-24.md",
    "size": 399,
    "sha256": "713afd80a75e4bc8686baa1b2eaf8d0023d77bc19954670b4d8af4b9c7bdc50a"
@@ -1565,8 +1575,8 @@
   },
   {
    "path": "package.json",
-   "size": 1828,
-   "sha256": "47bc5848cb879b35ca3fd61a21ce04a471e46d5fd08e00bcadf444d042b5fbc5"
+   "size": 1888,
+   "sha256": "157a3f0a4686540e677ef6543121fae212e87e3dda163c571838a13eb7cde415"
   },
   {
    "path": "scripts/check.js",
@@ -1909,6 +1919,11 @@
    "sha256": "6215bfb9d1a3bfa6111b52d2d741e62e4103fc22d13c4e84271ff5b699950d64"
   },
   {
+   "path": "src/vigia-plataforma-cli.js",
+   "size": 2977,
+   "sha256": "57470d3130f0d2b9ff399b86acb19675702caf6113cf5f7d45d0a3ceb874e3f9"
+  },
+  {
    "path": "src/vigia.js",
    "size": 4087,
    "sha256": "4a6c5bcc0d2201d8cd1a76b37979edc84a2dff5c12cbe85349f5a54bfcc3e6dd"
@@ -1917,6 +1932,11 @@
    "path": "src/vigiaCore.js",
    "size": 1629,
    "sha256": "cf0e9bad0ee086fd60a5e2e721c0fe866d5943535006fa31d5872939504335f4"
+  },
+  {
+   "path": "src/vigiaLeituras.js",
+   "size": 4522,
+   "sha256": "be1291df8f273c8aa05534840095cf0fced6eae9fa40284cbcfbbe96f1cbca06"
   },
   {
    "path": "src/warmup.js",
@@ -2459,6 +2479,11 @@
    "sha256": "0ef871709485f474093a2259f4252ed641570c91b1f40b5d07445e545e5d760d"
   },
   {
+   "path": "test/vigia-plataforma.test.js",
+   "size": 6890,
+   "sha256": "34ce917368326c8a4caaafd55d22657ca4f845a42d119d795c2c4df30dc1fae7"
+  },
+  {
    "path": "test/vigia-transicoes.test.js",
    "size": 1757,
    "sha256": "209d8f99886b89dd62b4f1dcd34efbef960800493180e93b9e6f0778201a9123"
@@ -2471,7 +2496,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "8e7cd3a4dce742c464191b4b1074ab71a72249bdc5c6296ca7a6305aa6143cce"
+   "sha256": "5a0870b4d5f3353b25b1f7266be99a0760c1b5ee139a62fa66ef71baf9d810d7"
   }
  ]
 }

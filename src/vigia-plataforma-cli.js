@@ -1,0 +1,51 @@
+/**
+ * `npm run vigia-plataforma`: lê a tua conta no InforEstudante (só leitura), compara com a leitura anterior (`retratos/ultimo.json`), mostra o que
+ * mudou e avisa por push o que é alerta (D253, D256). Nunca clica em «Gravar» e nunca toca no `config.json`. Recusa se o agendador estiver
+ * ativo (regra 5). Camada fina sobre `src/vigiaLeituras.js`; a lógica e os testes estão lá. (O `npm run vigia` é outra coisa: vigia vagas.)
+ */
+require('dotenv').config();
+const { chromium } = require('playwright');
+const { lerConfig } = require('./config');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { recusarSeAgendadorAtivo } = require('./lock');
+const { fonteBrowser } = require('./fonteBrowser');
+const { vigiarLeituras, textoDoAviso } = require('./vigiaLeituras');
+
+async function main() {
+    recusarSeAgendadorAtivo('vigia-plataforma');
+    const config = lerConfig();
+    const utilizador = process.env.INFORESTUDANTE_USER;
+    const palavraPasse = process.env.INFORESTUDANTE_PASS;
+    if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o vigia-plataforma.');
+
+    // Uma sessão, uma aba, uma UC de cada vez (regra 5).
+    const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
+    try {
+        const page = await (await browser.newContext()).newPage();
+        console.log('A fazer login (via .env)...');
+        await loginAutomatico(page, utilizador, palavraPasse);
+        await irParaListaDeInscricoes(page);
+        console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        const r = await vigiarLeituras({ fonte: fonteBrowser(page, { log: console.log }), config, log: console.log });
+        console.log(`\nLeitura ${r.estado}${r.motivo ? ` (${r.motivo})` : ''} às ${r.lidoEm}.`);
+        if (r.primeira) console.log('Primeira leitura: nada com que comparar; guardada para a próxima.');
+        if (r.baseMotivo) console.log(`A leitura anterior está ${r.baseMotivo}: não se comparou; a nova repõe-na.`);
+        for (const a of r.alertas) console.log(`ALERTA  ${textoDoAviso(a)}${a.nome ? `  (${a.nome})` : ''}`);
+        for (const n of r.naoVerificadas) console.log(`NÃO VERIFICADA  UC ${n.uc} (${n.nome}): a página não foi lida`);
+        if (r.registo.length) console.log(`${r.registo.length} alteração(ões) só para o registo.`);
+        if (r.alertas.length) console.log(r.avisado ? 'Aviso enviado.' : 'Aviso não enviado (push desligado ou falhou).');
+        console.log(r.guardado ? 'Leitura guardada em retratos/.' : `Leitura não guardada (${r.guardadoMotivo ?? 'sem retrato'}).`);
+        if (r.estado !== 'completo') process.exitCode = 1;
+    } finally {
+        await browser.close();
+    }
+}
+
+if (require.main === module) {
+    main().catch(err => {
+        console.error('Erro:', /** @type {Error} */ (err).message);
+        process.exit(1);
+    });
+}
+
+module.exports = { main };
