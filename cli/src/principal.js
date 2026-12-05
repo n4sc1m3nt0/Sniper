@@ -3,9 +3,14 @@
 import { pathToFileURL } from 'node:url';
 import { APP_VERSION } from '../../version.mjs';
 import { opcoesDeCor, profundidadeDeCor, valorDeForcarCor } from './tema.js';
+import { fixarRaizDoProjeto } from './raiz-do-projeto.js';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const argv = process.argv.slice(2);
+    let argv = process.argv.slice(2);
+    try { argv = fixarRaizDoProjeto({ argv }); } catch { // C2: sem a raiz do projeto a CLI não sabe onde estão o `.env` nem o registo
+        process.stderr.write('Não consegui entrar na pasta do projeto: a CLI não arranca fora dela.\n');
+        process.exit(1);
+    }
     const profundidade = profundidadeDeCor({ env: process.env, ...opcoesDeCor(argv) });
     process.env.FORCE_COLOR = valorDeForcarCor(profundidade);
     const { executar } = await import('./entrada.js');
