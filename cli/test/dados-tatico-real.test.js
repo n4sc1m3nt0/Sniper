@@ -247,7 +247,7 @@ test('contrato com o núcleo: do arranque ao fim, o que o escritor real grava é
     const caminho = path.join(dir, 'agendador.estado.json');
     const caminhoEstado = path.join(dir, 'estado.json');
     const caminhoRegisto = path.join(dir, 'agendador.log');
-    const escritor = criarEstadoAgendador({ caminho, pid: process.pid, agora: () => ANTES.getTime() });
+    const escritor = criarEstadoAgendador({ caminho, pid: process.pid }); // relógio real: o PID verdadeiro arrancou antes do estado (C3)
     const ler = agora => lerDadosTatico({ caminhoAgendador: caminho, caminhoEstado, caminhoRegisto, agora, fuso: 'UTC' }); // sem `pidVivo`: o teste verdadeiro
     escritor.atualizar({ fase: 'arranque', modo: 'simulacao', horaH: H });
     assert.equal(ler(ANTES).selo.texto, 'A ARRANCAR');
@@ -276,6 +276,66 @@ test('contrato com o núcleo: do arranque ao fim, o que o escritor real grava é
     const acabado = spawnSync(process.execPath, ['-e', '']).pid;
     criarEstadoAgendador({ caminho, pid: acabado, agora: () => ANTES.getTime() }).atualizar({ fase: 'espera', modo: 'gravacao', horaH: H });
     assert.equal(ler(ANTES).selo.texto, 'PARADO');
-    criarEstadoAgendador({ caminho, pid: process.pid, agora: () => ANTES.getTime() }).atualizar({ fase: 'espera', modo: 'gravacao', horaH: H });
+    criarEstadoAgendador({ caminho, pid: process.pid }).atualizar({ fase: 'espera', modo: 'gravacao', horaH: H });
     assert.notEqual(ler(ANTES).selo.texto, 'PARADO');
+});
+
+// R259 (C5.2c-1, C3): um PID reutilizado não é o agendador. O agendador estava vivo em `atualizadoEm`; um processo que arrancou depois é outro.
+const { pidVivoDoAgendador } = await import('../src/dados-tatico-real.js');
+const { spawn } = await import('node:child_process');
+
+test('C3: um PID vivo que arrancou depois do último estado escrito é outro processo (PARADO); antes ou com folga de 2 s é o agendador', () => {
+    const desde = new Date('2026-12-01T14:00:00.000Z');
+    const arrancouEm = ms => () => new Date(desde.getTime() + ms);
+    assert.equal(pidVivoDoAgendador(process.pid, desde, { inicioDe: arrancouEm(60_000) }), false);
+    assert.equal(pidVivoDoAgendador(process.pid, desde, { inicioDe: arrancouEm(-60_000) }), true);
+    assert.equal(pidVivoDoAgendador(process.pid, desde, { inicioDe: arrancouEm(2000) }), true);
+    assert.equal(pidVivoDoAgendador(process.pid, desde, { inicioDe: arrancouEm(2001) }), false);
+});
+
+test('C3: falha fechado — sem hora de arranque, sem `atualizadoEm` ou com o leitor a falhar, um PID vivo continua a contar como vivo', () => {
+    const desde = new Date('2026-12-01T14:00:00.000Z');
+    assert.equal(pidVivoDoAgendador(process.pid, desde, { inicioDe: () => null }), true);
+    assert.equal(pidVivoDoAgendador(process.pid, desde, { inicioDe: () => { throw new Error('sem ps'); } }), true);
+    assert.equal(pidVivoDoAgendador(process.pid, null, { inicioDe: () => new Date('2030-01-01') }), true);
+});
+
+test('C3: um PID que não existe continua a dar falso, e um inválido a dar «não sei»', () => {
+    assert.equal(pidVivoDoAgendador(2 ** 22 + 12345, new Date(), { inicioDe: () => null }), false);
+    assert.equal(pidVivoDoAgendador(null, new Date()), null);
+});
+
+test('C3: o ecrã acusa PARADO quando o PID vivo arrancou depois do último estado (passa `atualizadoEm` ao verificador)', () => {
+    const visto = [];
+    const e = construir(agendadorDe({ fase: 'espera' }), { pidVivo: (pid, desde) => { visto.push([pid, desde?.toISOString()]); return false; } });
+    assert.deepEqual(visto, [[4242, '2026-12-01T14:02:40.000Z']]);
+    assert.equal(e.selo.texto, 'PARADO');
+});
+
+test('C3 de verdade: um processo real arrancado agora, com estado escrito há uma hora, é um PID reutilizado (só onde há ps)', async t => {
+    const filho = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)'], { stdio: 'ignore' });
+    try {
+        await new Promise(r => setTimeout(r, 1500));
+        const { inicioDoProcesso } = (await import('node:module')).createRequire(import.meta.url)('../../src/lock.js');
+        if (!inicioDoProcesso(filho.pid)) return t.skip('sem ps');
+        assert.equal(pidVivoDoAgendador(filho.pid, new Date(Date.now() - 3_600_000)), false);
+        assert.equal(pidVivoDoAgendador(filho.pid, new Date(Date.now() + 60_000)), true);
+    } finally { filho.kill(); }
+});
+
+test('C3 de ponta a ponta: lerDadosTatico sem `pidVivo` acusa PARADO com um PID real que arrancou depois do estado escrito (só onde há ps)', async t => {
+    const { dir } = pasta();
+    const filho = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)'], { stdio: 'ignore' });
+    try {
+        await new Promise(r => setTimeout(r, 1500));
+        const { inicioDoProcesso } = (await import('node:module')).createRequire(import.meta.url)('../../src/lock.js');
+        if (!inicioDoProcesso(filho.pid)) return t.skip('sem ps');
+        const caminho = path.join(dir, 'agendador.estado.json');
+        const ler = atualizadoEm => {
+            fs.writeFileSync(caminho, JSON.stringify(agendadorDe({ pid: filho.pid, atualizadoEm, horaH: new Date(Date.now() + 3_600_000).toISOString() })));
+            return lerDadosTatico({ caminhoAgendador: caminho, caminhoEstado: path.join(dir, 'x.json'), caminhoRegisto: path.join(dir, 'x.log'), agora: new Date(), fuso: 'UTC' });
+        };
+        assert.equal(ler(new Date(Date.now() - 3_600_000).toISOString()).selo.texto, 'PARADO');
+        assert.notEqual(ler(new Date(Date.now() + 60_000).toISOString()).selo.texto, 'PARADO');
+    } finally { filho.kill(); }
 });

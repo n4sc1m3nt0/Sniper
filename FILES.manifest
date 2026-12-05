@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	1f13db59	36100
+CHANGELOG.md	4f466401	37566
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	05adacc8	80869
+FILES.baseline.json	7ccc3e97	81493
 README.md	7ff6692d	30415
-ROADMAP.md	5bb9f6db	133320
-SNIPER_PROJECT_STATUS-258.md	0e079140	258928
+ROADMAP.md	0b9222a6	133477
+SNIPER_PROJECT_STATUS-259.md	3f308d5c	259386
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -20,7 +20,7 @@ cli/src/configurar.js	aedc9fab	2195
 cli/src/consola.js	288cf171	1720
 cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-estado.js	ff06aa2c	4683
-cli/src/dados-tatico-real.js	fcf6bcd5	17300
+cli/src/dados-tatico-real.js	9627fccd	18336
 cli/src/dados-tatico.js	2cf68d15	9337
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-tatico-ajuda.js	47772a8d	5657
@@ -65,7 +65,7 @@ cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	1ef4343f	9166
 cli/test/dados-estado.test.js	8170183f	9168
-cli/test/dados-tatico-real.test.js	6b6343c4	18269
+cli/test/dados-tatico-real.test.js	dde0dc96	22353
 cli/test/ecra-automacao.test.js	214ac671	3110
 cli/test/ecra-tatico-ajuda-detalhes-largo.test.js	5c71c50a	4576
 cli/test/ecra-tatico-ajuda.test.js	1ed00d14	11736
@@ -520,4 +520,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	39c94b38	451
+version.mjs	9479db25	449

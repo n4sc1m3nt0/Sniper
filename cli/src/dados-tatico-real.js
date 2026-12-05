@@ -10,6 +10,7 @@ const requerer = createRequire(import.meta.url);
 const { carregarEstado } = requerer('../../src/estado.js');
 const { categoria } = requerer('../../src/posmortem.js'); // a regra é do núcleo (D99)
 const { caminhoEstadoAgendador } = requerer('../../src/estadoAgendador.js');
+const { inicioDoProcesso } = requerer('../../src/lock.js'); // C3: a leitura da hora de arranque é a do núcleo (R255), não uma segunda
 const { PONTOS } = requerer('../../src/pontosControlo.js'); // [nome, milissegundos antes da hora H]
 
 export const VERIFICACOES = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
@@ -35,13 +36,26 @@ function contagem(ms) {
     return s >= 86400 ? `${Math.floor(s / 86400)}d ${resto}` : resto;
 }
 
-/** O PID existe? `kill(pid, 0)` não envia sinal nenhum. `null` quando não se sabe (nunca acusar um agendador parado sem certeza). */
-function pidVivoPorOmissao(pid) {
-    if (!Number.isInteger(pid) || pid <= 0) return null;
-    try { process.kill(pid, 0); return true; } catch (err) {
+/**
+ * O PID existe e é o agendador? `kill(pid, 0)` não envia sinal nenhum. `desde` é o último `atualizadoEm` (o agendador estava vivo nesse instante):
+ * um PID vivo que arrancou depois dele é outro processo, que herdou o número (C3, R259). Folga de 2 s (o `ps` trunca ao segundo). Falha fechado
+ * para o lado de «vivo» quando não se sabe a hora de arranque. `null` quando não se sabe se existe (nunca acusar um agendador parado sem certeza).
+ * @param {number | null} pid
+ * @param {Date | null} [desde]
+ * @param {{ inicioDe?: (pid: number) => Date | null }} [opcoes]
+ */
+export function pidVivoDoAgendador(pid, desde, { inicioDe = inicioDoProcesso } = {}) {
+    if (!Number.isInteger(pid) || /** @type {number} */ (pid) <= 0) return null;
+    try { process.kill(/** @type {number} */ (pid), 0); } catch (err) {
         const codigo = /** @type {NodeJS.ErrnoException} */ (err).code;
-        return codigo === 'EPERM' ? true : codigo === 'ESRCH' ? false : null;
+        if (codigo === 'ESRCH') return false;
+        if (codigo !== 'EPERM') return null;
     }
+    if (!desde || Number.isNaN(desde.getTime())) return true;
+    let inicio;
+    try { inicio = inicioDe(/** @type {number} */ (pid)); } catch { return true; }
+    if (!inicio || Number.isNaN(inicio.getTime())) return true;
+    return inicio.getTime() <= desde.getTime() + 2000;
 }
 
 const itensDe = (valor, chave) => (Array.isArray(valor)
@@ -146,9 +160,9 @@ function daCorridaEmCurso(linhas, pid) {
 
 /**
  * O estado do ecrã tático a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
- * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number) => boolean | null, alvosErro?: boolean, erro?: string }} p
+ * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string }} p
  */
-export function estadoTaticoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoPorOmissao, alvosErro = false, erro }) {
+export function estadoTaticoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro }) {
     const comum = { agora: hms(agora, fuso), hora: hm(agora, fuso) };
     const { agendador, erro: erroDoFicheiro } = bruto ? validarAgendador(bruto) : { agendador: null, erro };
     if (!agendador || !agendador.fase) {
@@ -158,7 +172,7 @@ export function estadoTaticoReal({ agendador: bruto, alvos = [], registo = [], a
     const { fase, modo, horaH } = agendador;
     const lista = alvos.map(alvoDe).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
     const falta = horaH ? horaH.getTime() - agora.getTime() : null;
-    const morto = ATIVAS.includes(fase) && pidVivo(agendador.pid) === false;
+    const morto = ATIVAS.includes(fase) && pidVivo(agendador.pid, agendador.atualizadoEm) === false;
     const parado = fase === 'parado' || morto;
     const terminado = fase === 'terminado' && !parado;
     const lidas = new Map(agendador.prontidao.map(p => [p.nome, p.ok]));
@@ -205,7 +219,7 @@ export function estadoTaticoReal({ agendador: bruto, alvos = [], registo = [], a
 
 /**
  * Lê os três ficheiros e devolve o estado do ecrã. Nunca lança: um ficheiro que falta ou não se lê vira «sem dados» ou «ilegível», nunca um ecrã bonito.
- * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number) => boolean | null, env?: Record<string, string | undefined> }} [opcoes]
+ * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined> }} [opcoes]
  */
 export function lerDadosTatico({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', agora = new Date(), fuso, pidVivo, env = process.env } = {}) {
     try {

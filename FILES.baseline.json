@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T20:30:33.733Z",
- "seal": "89cfc33dc07056f22ceb2e62b861a0a451627b496a86f06388bd90c3e61490e4",
+ "created": "2026-12-05T20:40:59.009Z",
+ "seal": "7cb165d0752bdb4ef8c0c0b3391b3aaaf6a1ff95c2f6aa91f1a160031a8fce5c",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 36100,
-   "sha256": "d9fd19a08829d29695fc4b9c1e419942d44165d18dbb3d7fd941ed82dbfdc6b4"
+   "size": 37566,
+   "sha256": "ba31873508723365ce18c81aa51bb24ad1e5cbb18993b653421ae3ea4c367b0e"
   },
   {
    "path": "CLAUDE.md",
@@ -36,7 +36,7 @@
   {
    "path": "FILES.manifest",
    "size": 26019,
-   "sha256": "80e099fbab738b72664c3acce01ed97d2f2c314350018804ec5074fb75616d25"
+   "sha256": "c8282559181cbbd523fa2ffacd9c30ae66a56b0c13213732cf19c536e4ebf434"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 133320,
-   "sha256": "8c6faba9dce12bb443fff95a2c305c504a103547c105e4cd839c985b9595ea94"
+   "size": 133477,
+   "sha256": "f796f70f37329076c4dee3edf2c3c30d05494d120779f3ffa572b7e41f911b56"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-258.md",
-   "size": 258928,
-   "sha256": "0e62dc8f2cc586dd134b8ef51947125aa091b042bb9a9cae0c9d28ef1c38f5d4"
+   "path": "SNIPER_PROJECT_STATUS-259.md",
+   "size": 259386,
+   "sha256": "5c63b6a7071fd70ff3680bfaf23395f353b649406da419089f69e11982e94cba"
   },
   {
    "path": "chicla.policy.json",
@@ -110,8 +110,8 @@
   },
   {
    "path": "cli/src/dados-tatico-real.js",
-   "size": 17300,
-   "sha256": "672648ef3dff8df9ec0284dd402841718b2cb462414fe7ab07407fba085c1b56"
+   "size": 18336,
+   "sha256": "08e0bfc287d4f6691348b74d3a413aad6db2826d98f5f254486b49f1650c26da"
   },
   {
    "path": "cli/src/dados-tatico.js",
@@ -335,8 +335,8 @@
   },
   {
    "path": "cli/test/dados-tatico-real.test.js",
-   "size": 18269,
-   "sha256": "c6c7f8640f9d49f125c385698a6dcd252b420309a98852ac7b26eac241806c9b"
+   "size": 22353,
+   "sha256": "3e4004e4af65169eaca64b5964f7188a73cdeba526d04fee1c707e653520d256"
   },
   {
    "path": "cli/test/ecra-automacao.test.js",
@@ -2610,8 +2610,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "1cf1973f766305dbc99bf6a36f0f9cc95d4bf5d518f90a818a55540114a049d8"
+   "size": 449,
+   "sha256": "fc45502e43d44fcbe35adb3edd9276a13e8a674f1d5d2684b63e3a8c63b21816"
   }
  ]
 }
