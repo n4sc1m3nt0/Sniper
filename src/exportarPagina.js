@@ -72,6 +72,8 @@ async function main() {
 }
 
 if (require.main === module) {
+    // C5.1a-2 (N2): regra 5 antes de abrir o browser com a conta.
+    try { require('./lock').recusarSeAgendadorAtivo('exportar'); } catch (err) { console.error('Erro:', /** @type {Error} */ (err).message); process.exit(1); }
     main().catch(err => { console.error('Erro:', err.message); process.exit(1); });
 }
 

@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	18bb61e5	24094
+CHANGELOG.md	ea9785e2	25065
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	290fb6a6	78315
+FILES.baseline.json	567c5b5c	78625
 README.md	0e3b28fd	30052
-ROADMAP.md	635ac232	131387
-SNIPER_PROJECT_STATUS-250.md	a5d6fb8a	254524
+ROADMAP.md	be7e5503	131588
+SNIPER_PROJECT_STATUS-251.md	bf0cc9a5	255063
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -278,6 +278,7 @@ docs/archive/status/status-archive-done-227-227.md	be69565b	522
 docs/archive/status/status-archive-done-228-228.md	65254839	444
 docs/archive/status/status-archive-done-229-229.md	f69d08ab	487
 docs/archive/status/status-archive-done-230-230.md	dffce7b6	472
+docs/archive/status/status-archive-done-231-231.md	c371ab98	616
 docs/archive/status/status-archive-done-24-24.md	9d91b82e	399
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
@@ -346,7 +347,7 @@ src/estado.js	aa9a483b	3430
 src/estadoAgendador.js	719018ce	3560
 src/estadoHttp.js	527dde00	1936
 src/evidencia.js	42adf1ae	4322
-src/exportarPagina.js	5ff74e01	3408
+src/exportarPagina.js	808b11c8	3635
 src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
 src/heartbeat.js	6ba83462	3421
@@ -367,7 +368,7 @@ src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	f0cf84e5	5923
-src/otimizar.js	16af766c	3511
+src/otimizar.js	b7878410	3786
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	8590f0f3	7937
@@ -493,6 +494,7 @@ test/sem-limite-de-pedidos.test.js	bce86303	1566
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	9ba94d36	6947
 test/servidor-indisponivel.test.js	a348cbc2	5404
+test/sessao-exportar-otimizar.test.js	965d32e0	2449
 test/sessao.test.js	7dfde7ec	8881
 test/time-sync-warmup.test.js	ed30f537	2093
 test/turmas-da-pagina.test.js	52702c54	5191
@@ -502,4 +504,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	2fca41bf	451
+version.mjs	27ebea07	451

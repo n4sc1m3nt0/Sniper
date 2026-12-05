@@ -55,6 +55,11 @@ async function main() {
     return sugestao;
 }
 
+if (require.main === module) {
+    // C5.1a-2 (N2): regra 5 antes de abrir o browser com a conta.
+    try { require('./lock').recusarSeAgendadorAtivo('otimizar'); } catch (err) { console.error(`Erro ao otimizar: ${/** @type {Error} */ (err).message}`); process.exit(1); }
+}
+
 if (require.main === module) main().catch(err => { console.error(`Erro ao otimizar: ${err.message}`); process.exitCode = 1; });
 
 module.exports = { obterDadosReais, main };
