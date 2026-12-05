@@ -1,0 +1,37 @@
+# Release por tag `vX.Y.Z` (C6.2, D199 caminho 2, D202). Prepara os ficheiros (zip, .sha256, latest.json, notas) e guarda-os como artefacto
+# deste corrida; NÃO publica nada: publicar é do dono (o site da C6.3 serve o zip e o latest.json). Sem segredos (D5) e sem permissão de escrita.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: 'true'
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cli/package-lock.json
+      - run: npm ci
+      - run: npm --prefix cli ci
+      - run: npm run check
+      - run: npm --prefix cli test
+      - run: node scripts/preparar-release.js --tag "$TAG" --saida release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: release/
+          if-no-files-found: error

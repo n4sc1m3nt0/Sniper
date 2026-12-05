@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T21:18:27.522Z",
- "seal": "23a9bc6698c1c7eb7d88a2cfda74964153e480b7f0b65d50ddcca4d8dc6fd15a",
+ "created": "2026-12-05T21:32:00.191Z",
+ "seal": "cb095c11507760e42f58deba29c24f2e1d24e3fd6ff9c994ad8f47b094fdebf0",
  "files": [
   {
    "path": ".env.example",
@@ -19,6 +19,11 @@
    "sha256": "7f8a31d38ba1d9285bda6e32428a862b33e6fe61781041db55c0867665acca21"
   },
   {
+   "path": ".github/workflows/release.yml",
+   "size": 1081,
+   "sha256": "51ff1fb423368b3a860694c4976812443c9eb4958d602550f7be0d04f541396f"
+  },
+  {
    "path": ".gitignore",
    "size": 348,
    "sha256": "0e034d1445c363915fde5f1f08fc393cbfdf8d2baf53bbf1907a2f49b3875609"
@@ -30,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 42340,
-   "sha256": "b46e024abf630cc1dc2d4d21797daa6cc0ab304050b04b6d57e5f601627b4630"
+   "size": 45876,
+   "sha256": "14a9d8dda996723ac251be86930a7d5ed4cd7e223b1e41eb1036f2a9e4a07c10"
   },
   {
    "path": "CLAUDE.md",
@@ -40,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26188,
-   "sha256": "afcfaea2545c818415dfd0fc080fb2f705309085c59c23e4ecbb8af8b4124233"
+   "size": 26318,
+   "sha256": "c627b275841483bed92bed2a0eb945957d600411dfc8d314565e7429567b26d8"
   },
   {
    "path": "README.md",
@@ -50,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 133973,
-   "sha256": "76071445e5650975ca590ea002a2a2ec3c9acbd219638c7c6f75312dfdae355c"
+   "size": 134328,
+   "sha256": "42fc3f4a9109348026f10c4a02b7737d7f5a8f59bbd7ab70b98bad1cd633e6df"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-262.md",
-   "size": 261816,
-   "sha256": "038999ab69eaa72aeb11118ee48b40f61223e7eca5559245339104260d5ae734"
+   "path": "SNIPER_PROJECT_STATUS-263.md",
+   "size": 263507,
+   "sha256": "7a414533931be708d49060f8b4770f4b7471ca18bba9a4d74a233b5fd7d77333"
   },
   {
    "path": "chicla.policy.json",
@@ -1689,6 +1694,11 @@
    "sha256": "16eccc60e026e1975ad0f06cdebe3357ab49ab9d872c722fd0b532dd74c14f69"
   },
   {
+   "path": "scripts/preparar-release.js",
+   "size": 5899,
+   "sha256": "cf6b3340c9729babcb575dbe4ad51c4976e0d2abb9d86905c8cb41bd281c126a"
+  },
+  {
    "path": "src/agendar.js",
    "size": 15888,
    "sha256": "9d0c2edb4b87f55e2c0192d654f2cf9f6a02c0d2bd5935eaa423a8b828c76b54"
@@ -2479,6 +2489,11 @@
    "sha256": "e1c7441bf142baf6a2ed18147664f51faac8270d34bac61e67b325963da33841"
   },
   {
+   "path": "test/preparar-release.test.js",
+   "size": 8876,
+   "sha256": "91d0ef376e3f797fbeb0a3fe04ede0fe5f5d37e78654da90dbf9544ce347b104"
+  },
+  {
    "path": "test/primeira-leitura.test.js",
    "size": 4725,
    "sha256": "ee4cb4e43867907176157da91a5163f46ab7f8eaadc2f182f0073d415ce82c07"
@@ -2631,7 +2646,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "4a5b635ef1d8b10c5a30375158937738a5847a6ed4382a2a368ce7198d786a8e"
+   "sha256": "945245b7df1b15eb3930d3213c3c085dfad48edc1936ef9a09508791ef3cd0d0"
   }
  ]
 }

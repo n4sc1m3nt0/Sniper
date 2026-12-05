@@ -2,14 +2,15 @@
 .env.example	7bf619da	1311
 .gitattributes	e79e9206	58
 .github/workflows/ci.yml	3a58100f	750
+.github/workflows/release.yml	e2117ab4	1081
 .gitignore	8c76aff8	348
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d4cf46eb	42340
+CHANGELOG.md	df8b74a0	45876
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	863e8444	81797
+FILES.baseline.json	97f59a70	82086
 README.md	7ff6692d	30415
-ROADMAP.md	8f129879	133973
-SNIPER_PROJECT_STATUS-262.md	13771c10	261816
+ROADMAP.md	89624d21	134328
+SNIPER_PROJECT_STATUS-263.md	130c0359	263507
 chicla.policy.json	2f437593	405
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -336,6 +337,7 @@ mock/servidor.js	71eee8be	26426
 package-lock.json	b197303c	15131
 package.json	4a2f2f28	1888
 scripts/check.js	cb5d7851	2407
+scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	97e4ee2f	15888
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	b7a55366	15935
@@ -494,6 +496,7 @@ test/perfis.test.js	2add9d95	22359
 test/portabilidade.test.js	e35af571	5090
 test/posmortem.test.js	3772a5fb	4467
 test/preflight-email.test.js	66a75780	5285
+test/preparar-release.test.js	80e2216e	8876
 test/primeira-leitura.test.js	34b75fa4	4725
 test/proposta.test.js	bace1486	10832
 test/propriedades-parsers.test.js	43e218d1	2514
@@ -524,4 +527,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8b84aaae	449
+version.mjs	44a43e79	449
