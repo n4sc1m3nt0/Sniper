@@ -49,7 +49,7 @@ cp config.example.json config.json
 | Campo | Descrição |
 | --- | --- |
 | `diaExecucao` / `horaExecucao` | Quando as inscrições abrem (`AAAA-MM-DD` e `HH:MM:SS`, hora local do computador). |
-| `diaExecucao` / `horaExecucao` dentro de uma UC | Datas próprias de uma UC (D207, R239); o que faltar vem do par global. **Ainda não usado:** o agendador recusa um config com datas por UC até saber esperar por cada uma (ver o ROADMAP, I5). |
+| `diaExecucao` / `horaExecucao` dentro de uma UC | Datas próprias de uma UC (D207, R239); o que faltar vem do par global. Desde a R241 o `agendar` corre **um ciclo por abertura**: agrupa as UCs pelo instante, e por grupo espera, faz os pontos T-60/T-10/T-2, aquece e corre o `inscrever` só com as UCs do grupo. Os ciclos a seguir ao primeiro só começam 65 minutos antes da sua abertura; um que já passou da janela (`timeoutEsperaMinutos`) salta-se e diz-se no registo. |
 | `timeoutEsperaMinutos` | Quanto tempo o bot continua a tentar depois da hora de arranque (por omissão, 45). |
 | `warmupMinutos` / `keepAliveSegundos` | Antecedência para abrir a sessão e intervalo de keep-alive durante o aquecimento (por omissão, 5 min / 30 s). |
 | `unidadesCurriculares[].nome` | Nome **exato** da UC, tal como aparece no InforEstudante. |
@@ -110,7 +110,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `AGENDADOR_LOCK_PATH` | Ficheiro de bloqueio do agendador (por omissão `./agendador.lock`; comum a todos os perfis). |
 | `MOCK_BASE_URL` | Aponta os scripts para o mock local em vez do site real (exemplo em «Antes do dia das inscrições»). |
 | `INFORESTUDANTE_ALVO_EPOCH_MS`, `INFORESTUDANTE_KEEPALIVE_SEGUNDOS`, `INFORESTUDANTE_OFFSET_SERVIDOR_MS` | **Internas:** o `agendar` define-as para o processo da inscrição. Não as definas à mão. |
-| `INFORESTUDANTE_UCS` | **Interna (R240, I5a-2a):** uma lista JSON de nomes de UC; o `inscrever` só trata essas (pela ordem do config) e pára antes do browser se a lista for má ou tiver um nome que o config não tem. O `agendar` vai passá-la, um ciclo por abertura (I5a-2b). Não a definas à mão. |
+| `INFORESTUDANTE_UCS` | **Interna (R240, I5a-2a):** uma lista JSON de nomes de UC; o `inscrever` só trata essas (pela ordem do config) e pára antes do browser se a lista for má ou tiver um nome que o config não tem. O `agendar` passa-a em cada ciclo (R241, I5a-2b). Não a definas à mão. |
 
 ## Antes do dia das inscrições
 

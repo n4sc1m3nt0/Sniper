@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T16:24:42.664Z",
- "seal": "4a77d510b378e6ed1680dd3e33c4e0a22c2469f8511c2bc4fed6dc1ca6b2a2b4",
+ "created": "2026-12-05T16:31:08.394Z",
+ "seal": "e8aac1321f163c92d38ccd5c8cdca5cdf5612bbb36a4cb595ccccf83d7bc7186",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 72379,
-   "sha256": "2bad498a4650169aa9164c492669b7bd3a483a8fa21e4035241250e94b8790ff"
+   "size": 75442,
+   "sha256": "bb7b3a227148d8b0738166dbc5b56cf0917cfde557eae238debb4200bb1b45ef"
   },
   {
    "path": "CLAUDE.md",
@@ -35,23 +35,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 23772,
-   "sha256": "f6060262fd957e799245439d48aee939421de133272632e5291cee45863c4824"
+   "size": 23834,
+   "sha256": "dc4e1b7066e885ccd8a5ccf8aa2c99e0ba50ceacefe6d5e78fca21e82911744c"
   },
   {
    "path": "README.md",
-   "size": 29195,
-   "sha256": "18e49793dcc39bef834e5fe07599585d1afa9d673c3aaa0da9ce2c8fd98c5bac"
+   "size": 29416,
+   "sha256": "1c4a160d01eca723410dc0cc850d5d03c7eb96b377f7150c1ea9f016f56518cf"
   },
   {
    "path": "ROADMAP.md",
-   "size": 126957,
-   "sha256": "25ff5d779b5d93d124eb489a1fb48ff68e8f30018becb4f7c4561770e23d6f8e"
+   "size": 127184,
+   "sha256": "108544ab497862f22abfc70c47ab666126f7ba4f0165ebe676a6a505e2086a2c"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-240.md",
-   "size": 243813,
-   "sha256": "ae3a2dcc4ffdb7f09bb7ad52f4880db1d9ce9ef2e5971b3812d7075ebd160dbe"
+   "path": "SNIPER_PROJECT_STATUS-241.md",
+   "size": 244839,
+   "sha256": "37b9cec0e83dc78d4c77f4e95dc0793f440d690c324e4f726b68844c27a9197d"
   },
   {
    "path": "chicla.policy.json",
@@ -1545,8 +1545,8 @@
   },
   {
    "path": "src/agendar.js",
-   "size": 15226,
-   "sha256": "45a435cbbc0c28b404c91709088227e692a4960d422a059fcee230a22ee7948e"
+   "size": 15552,
+   "sha256": "5f92e4e42ff249a6da6da2e3a0f6f67bef9794a8d670b230a01b12b5f9b204a3"
   },
   {
    "path": "src/anonimizar.js",
@@ -1577,6 +1577,11 @@
    "path": "src/capturar.js",
    "size": 8423,
    "sha256": "b1d0101af541fe8b087a2a2eb165faa517b162ed6a63689b995c709bcd15ed0d"
+  },
+  {
+   "path": "src/ciclos.js",
+   "size": 5674,
+   "sha256": "d1027673b7f134b7b64c2ed6699ac0d43f7bcc8d23637d849ebfb7ad926eed08"
   },
   {
    "path": "src/config.js",
@@ -1875,8 +1880,8 @@
   },
   {
    "path": "test/agendar.test.js",
-   "size": 4785,
-   "sha256": "1b22bc9c827b334291a30e784047ed11721ffc6755589a0bf4d0093f5cb76231"
+   "size": 5023,
+   "sha256": "bfd29a9ea24cc37cfb5f8e34f8b7c75cc0e4e43194b755ddd04a7cf20b01875a"
   },
   {
    "path": "test/anonimizar-aluno.test.js",
@@ -1927,6 +1932,11 @@
    "path": "test/checkpoints.test.js",
    "size": 7255,
    "sha256": "bc7d546c3e208b3af6f82110da36b76ba240ce10ffbacc8bce33a82ee5228408"
+  },
+  {
+   "path": "test/ciclos.test.js",
+   "size": 7640,
+   "sha256": "430a77368b8dfef9f13dac36eae064b7d146c7f12c0ed5d9f29d7c1af3ccd94a"
   },
   {
    "path": "test/cli-isolada.test.js",
@@ -1980,8 +1990,8 @@
   },
   {
    "path": "test/datas-por-uc.test.js",
-   "size": 3702,
-   "sha256": "c36cff908dee7770b02fef466f4121f1383994b555448927ef985323102d73d7"
+   "size": 3617,
+   "sha256": "841b9febbb1b9aedb7e85e11565eb2e159fdcbc74a61e1dd676ed7a0ae1c5296"
   },
   {
    "path": "test/deriva.test.js",
@@ -2396,7 +2406,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "cf60e4b8d35c4ae8b44f352a3a6f9177d9d03b87f32d105ff92d390c9c8d4765"
+   "sha256": "b06d8beef0391ba8576623e6f3d87b39ddf88757013db83568afb2903fb8ec59"
   }
  ]
 }

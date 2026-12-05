@@ -1,6 +1,6 @@
 'use strict';
 // I5a-1 (D207, escolhida pelo dono na R239): o config.json pode dar dia e hora por UC (`diaExecucao` e `horaExecucao` dentro da UC), a herdar do par global quando faltam.
-// Esta ronda só fixa o formato, a validação e o leitor puro; o agendador ainda não espera por cada UC, por isso RECUSA um config com datas por UC (nunca as ignora em silêncio).
+// A R239 fixou o formato, a validação e o leitor puro (e o agendador recusava datas por UC); desde a R241 (I5a-2b) o agendador corre um ciclo por abertura.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { validarConfig, momentosPorUC } = require('../src/config');
@@ -44,9 +44,8 @@ test('momentosPorUC: sem par global e sem datas próprias o momento fica por def
     assert.deepEqual(momentosPorUC(null), []);
 });
 
-test('o agendador recusa um config com dia ou hora por UC (ainda não espera por cada UC) em vez de os ignorar', () => {
-    for (const extra of [{ diaExecucao: '2027-02-16' }, { horaExecucao: '09:00' }, { diaExecucao: '2027-02-15', horaExecucao: '11:00' }]) {
-        assert.throws(() => calcularAlvo(base([UC('A'), UC('B', extra)])), /datas por UC/, JSON.stringify(extra));
-    }
-    assert.ok(calcularAlvo(base([UC('A'), UC('B')])) instanceof Date, 'sem datas por UC nada muda');
+test('o agendador já não recusa datas por UC (I5a-2b): o alvo é o da abertura mais cedo, e cada UC vai no seu ciclo (ver test/ciclos.test.js)', () => {
+    const alvo = calcularAlvo(base([UC('A'), UC('B', { diaExecucao: '2027-02-14' })]));
+    assert.equal(alvo.getTime(), calcularAlvo(base([UC('A', { diaExecucao: '2027-02-14' })])).getTime());
+    assert.ok(alvo.getTime() < calcularAlvo(base([UC('A')])).getTime());
 });

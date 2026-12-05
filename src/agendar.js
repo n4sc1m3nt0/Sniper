@@ -11,7 +11,8 @@
  */
 const fs = require('fs');
 const { spawn } = require('node:child_process');
-const { lerConfig, momentosPorUC } = require('./config');
+const { lerConfig } = require('./config');
+const { planearCiclos, envDoCiclo, executarCiclos } = require('./ciclos');
 const { adquirirLock } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
 const { sincronizarRelogioServidor } = require('./relogio');
@@ -31,33 +32,9 @@ function carregarConfig() {
     return lerConfig();
 }
 
+/** O alvo do primeiro ciclo (o de abertura mais cedo). I5a-2b (D207): com datas por UC há vários ciclos (`src/ciclos.js`); sem elas, o par global, como sempre. */
 function calcularAlvo(config) {
-    // I5a-1 (D207): o formato já aceita dia e hora por UC, mas este agendador só espera por um alvo. Falha fechado: nunca ignora em silêncio as datas das UCs.
-    if (momentosPorUC(config).some(m => m.propria)) {
-        throw new Error('config.json tem datas por UC (diaExecucao/horaExecucao dentro de uma UC) e o agendador ainda não espera por cada UC. Tira-as das UCs e usa só o par global.');
-    }
-    if (typeof config?.diaExecucao !== 'string' || typeof config?.horaExecucao !== 'string') {
-        throw new Error('config.json tem de definir diaExecucao e horaExecucao para usar o agendador.');
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(config.diaExecucao)) {
-        throw new Error('diaExecucao inválido; usa o formato AAAA-MM-DD.');
-    }
-    if (!/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(config.horaExecucao)) {
-        throw new Error('horaExecucao inválida; usa o formato HH:MM ou HH:MM:SS.');
-    }
-
-    const alvo = new Date(`${config.diaExecucao}T${config.horaExecucao}`);
-    const dataUTC = new Date(`${config.diaExecucao}T00:00:00.000Z`);
-    if (Number.isNaN(alvo.getTime()) || Number.isNaN(dataUTC.getTime()) || dataUTC.toISOString().slice(0, 10) !== config.diaExecucao) {
-        throw new Error('diaExecucao não é uma data de calendário válida.');
-    }
-    const [ano, mes, dia] = config.diaExecucao.split('-').map(Number);
-    const [hora, minuto, segundo = 0] = config.horaExecucao.split(':').map(Number);
-    if (alvo.getFullYear() !== ano || alvo.getMonth() + 1 !== mes || alvo.getDate() !== dia ||
-        alvo.getHours() !== hora || alvo.getMinutes() !== minuto || alvo.getSeconds() !== segundo) {
-        throw new Error('diaExecucao/horaExecucao não correspondem a uma hora local válida.');
-    }
-    return alvo;
+    return planearCiclos(config)[0].alvo;
 }
 
 /**
@@ -145,12 +122,10 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     // A leitura e a validação acontecem antes do cálculo e antes de esperar.
     const config = carregarConfig();
     const alvo = calcularAlvo(config);
+    const ciclos = planearCiclos(config); // I5a-2b (D207): um ciclo por abertura; sem datas por UC é um só, com todas as UCs
     const libertarLock = adquirirLock();
     // C4.1: com o lock na mão (uma 2.ª instância não chega aqui) e antes da 1.ª linha do registo.
     rodarLogSeGrande('agendador.log');
-    const heartbeat = criarHeartbeat({ log: texto => log(texto) });
-    let monitorAtivo = false;
-    let monitorPronto = false;
     let sucesso = false;
     // R151 (D134): canal de saída para a CLI; nunca lança e nunca muda o fluxo (ver src/estadoAgendador.js).
     const estadoAgendador = criarEstadoAgendador();
@@ -163,114 +138,137 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const simulado = modoDeGravacao(process.env.DRY_RUN).simular;
     estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString() });
 
+    /**
+     * Um ciclo por abertura (I5a-2b, D207): espera, pontos de controlo, aquecimento e `inscrever` só com as UCs do ciclo. Devolve se o `inscrever` terminou bem.
+     * Cada ciclo tem o seu monitor (heartbeat) e os seus pontos; o lock e o estado do agendador são os do `main`. Os ciclos a seguir ao primeiro só começam
+     * 65 minutos antes da sua abertura, para o relógio do servidor e o computador se verificarem de novo perto da hora, e não dias antes.
+     * @param {import('./ciclos').Ciclo} ciclo @param {number} indice @param {number} total
+     */
+    const correrCiclo = async (ciclo, indice, total) => {
+        const alvo = ciclo.alvo;
+        const heartbeat = criarHeartbeat({ log: texto => log(texto) });
+        let monitorAtivo = false;
+        let monitorPronto = false;
+        let cicloOk = false;
+        pontosFeitos.clear();
+        estadoAgendador.atualizar({ fase: 'arranque', horaH: alvo.toISOString() });
+        try {
+            if (indice > 0) {
+                log(`Ciclo ${indice + 1}/${total}: a esperar até 65 minutos antes de ${alvo.toISOString()}.`);
+                await esperarAte(new Date(alvo.getTime() - 65 * 60_000), 0, { log });
+            }
+            if (ciclo.ucs) log(`Ciclo ${indice + 1}/${total}: alvo de execução ${alvo.toISOString()}, UCs: ${ciclo.ucs.join(', ')}.`);
+            else log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
+
+            const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
+            // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
+            // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
+            const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
+            const arranque = await esperarCondicoesDeArranque({
+                prazoMs: alvo.getTime() - 60 * 60_000,
+                sincronizar: () => sincronizarRelogioServidor(baseUrl),
+                inspecionar: opcoes => inspecionarHost(opcoes),
+                avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}Sniper: à espera de condições`,
+                    `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
+                    texto => log(texto)),
+                avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}Sniper: VERMELHO, não vai inscrever`,
+                    `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo.`,
+                    texto => log(texto)),
+                log: texto => log(texto)
+            });
+            const sincronizacao = arranque.sincronizacao;
+            const offsetServidorMs = sincronizacao.sincronizado ? sincronizacao.offsetMs : 0;
+            estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs });
+            marcarProntidao('Rede e relógio', sincronizacao.sincronizado);
+            if (sincronizacao.sincronizado) {
+                log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
+            } else {
+                log(`NO-GO: relógio do servidor indisponível (${sincronizacao.motivo}); agendador interrompido.`);
+                return false;
+            }
+
+            const host = arranque.host;
+            marcarProntidao('Computador', host.ok);
+            for (const verificacao of host.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host — ${verificacao.nome}: ${verificacao.detalhe}`);
+            if (!host.ok) {
+                log('NO-GO: host sem condições seguras; inscrição não iniciada.');
+                return false;
+            }
+
+            const warmupMinutos = Number(config.warmupMinutos || 0);
+            const instanteWarmup = new Date(alvo.getTime() - warmupMinutos * 60_000);
+            log(`Aquecimento ${warmupMinutos > 0 ? `${warmupMinutos} minutos antes` : 'desativado'}.`);
+
+            const semaforo = await executarPontosDeControlo({
+                alvo: alvo.getTime(), offsetServidorMs,
+                esperarAte: async instante => esperarAte(new Date(instante), offsetServidorMs, { log }),
+                antesDoPonto: async ponto => {
+                    if (ponto !== 'T-60') return true;
+                    const inicioMonitor = await heartbeat.iniciar();
+                    monitorAtivo = inicioMonitor.ok;
+                    monitorPronto = inicioMonitor.ok;
+                    if (!inicioMonitor.ok) log(`NO-GO: heartbeat indisponível (${inicioMonitor.motivo}); inscrição bloqueada.`);
+                    return true;
+                },
+                verificar: async ponto => {
+                    estadoAgendador.atualizar({ fase: 'pontos', pontoAtual: ponto });
+                    const redeAtual = await sincronizarRelogioServidor(baseUrl);
+                    const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
+                    for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
+                    marcarProntidao('Rede e relógio', redeAtual.sincronizado);
+                    marcarProntidao('Computador', estadoHost.ok);
+                    marcarProntidao('Monitor e avisos', monitorPronto);
+                    const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => {
+                        if (!(monitorPronto && estadoHost.ok)) return false;
+                        const detalhe = await executarVerificacoesDetalhe();
+                        for (const verificacao of detalhe.verificacoes) marcarProntidao(verificacao.nome, verificacao.ok);
+                        return detalhe.ok;
+                    } });
+                    if (verde) pontosFeitos.add(ponto);
+                    estadoAgendador.atualizar({ pontos: PONTOS.map(([nome]) => ({ nome, feito: pontosFeitos.has(nome) })) });
+                    return verde;
+                },
+                notificar: async () => true
+            });
+            if (!semaforo.ok) {
+                log(`NO-GO em ${semaforo.ponto}: ${semaforo.motivo}. Inscrição não iniciada.`);
+                return false;
+            }
+
+            await esperarAte(instanteWarmup, offsetServidorMs, { log });
+
+            log(warmupMinutos > 0 ? 'A iniciar o aquecimento do browser e da sessão...' : 'Hora atingida! A correr src/inscrever.js...');
+
+            estadoAgendador.atualizar({ fase: 'inscrever' });
+            for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
+                const resultado = await correrInscrever({ terminal, env: envDoCiclo({ alvo, ucs: ciclo.ucs, offsetServidorMs, keepAliveSegundos: config.keepAliveSegundos }) });
+                if (resultado.ok) {
+                    cicloOk = true;
+                    log('inscrever.js terminou normalmente.');
+                    return true;
+                }
+                log(`inscrever.js rebentou por completo (tentativa ${tentativa}/${MAX_TENTATIVAS}): ${resultado.erro}`);
+                if (tentativa < MAX_TENTATIVAS) {
+                    await new Promise(r => setTimeout(r, ESPERA_ENTRE_TENTATIVAS_MS));
+                }
+            }
+
+            log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
+        } finally {
+            if (monitorAtivo) {
+                const resultadoHeartbeat = await heartbeat.terminar(cicloOk);
+                if (!resultadoHeartbeat.ok) log(`Heartbeat terminou com aviso: ${resultadoHeartbeat.motivo}.`);
+            }
+        }
+        return cicloOk;
+    };
+
     try {
         log(`Lock do agendador adquirido. PID ${process.pid}.`);
-        log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
-
-        const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
-        // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
-        // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
-        const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
-        const arranque = await esperarCondicoesDeArranque({
-            prazoMs: alvo.getTime() - 60 * 60_000,
-            sincronizar: () => sincronizarRelogioServidor(baseUrl),
-            inspecionar: opcoes => inspecionarHost(opcoes),
-            avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}Sniper: à espera de condições`,
-                `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
-                texto => log(texto)),
-            avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}Sniper: VERMELHO, não vai inscrever`,
-                `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo.`,
-                texto => log(texto)),
-            log: texto => log(texto)
-        });
-        const sincronizacao = arranque.sincronizacao;
-        const offsetServidorMs = sincronizacao.sincronizado ? sincronizacao.offsetMs : 0;
-        estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs });
-        marcarProntidao('Rede e relógio', sincronizacao.sincronizado);
-        if (sincronizacao.sincronizado) {
-            log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
-        } else {
-            log(`NO-GO: relógio do servidor indisponível (${sincronizacao.motivo}); agendador interrompido.`);
-            return;
-        }
-
-        const host = arranque.host;
-        marcarProntidao('Computador', host.ok);
-        for (const verificacao of host.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host — ${verificacao.nome}: ${verificacao.detalhe}`);
-        if (!host.ok) {
-            log('NO-GO: host sem condições seguras; inscrição não iniciada.');
-            return;
-        }
-
-        const warmupMinutos = Number(config.warmupMinutos || 0);
-        const instanteWarmup = new Date(alvo.getTime() - warmupMinutos * 60_000);
-        log(`Aquecimento ${warmupMinutos > 0 ? `${warmupMinutos} minutos antes` : 'desativado'}.`);
-
-        const semaforo = await executarPontosDeControlo({
-            alvo: alvo.getTime(), offsetServidorMs,
-            esperarAte: async instante => esperarAte(new Date(instante), offsetServidorMs, { log }),
-            antesDoPonto: async ponto => {
-                if (ponto !== 'T-60') return true;
-                const inicioMonitor = await heartbeat.iniciar();
-                monitorAtivo = inicioMonitor.ok;
-                monitorPronto = inicioMonitor.ok;
-                if (!inicioMonitor.ok) log(`NO-GO: heartbeat indisponível (${inicioMonitor.motivo}); inscrição bloqueada.`);
-                return true;
-            },
-            verificar: async ponto => {
-                estadoAgendador.atualizar({ fase: 'pontos', pontoAtual: ponto });
-                const redeAtual = await sincronizarRelogioServidor(baseUrl);
-                const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
-                for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
-                marcarProntidao('Rede e relógio', redeAtual.sincronizado);
-                marcarProntidao('Computador', estadoHost.ok);
-                marcarProntidao('Monitor e avisos', monitorPronto);
-                const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => {
-                    if (!(monitorPronto && estadoHost.ok)) return false;
-                    const detalhe = await executarVerificacoesDetalhe();
-                    for (const verificacao of detalhe.verificacoes) marcarProntidao(verificacao.nome, verificacao.ok);
-                    return detalhe.ok;
-                } });
-                if (verde) pontosFeitos.add(ponto);
-                estadoAgendador.atualizar({ pontos: PONTOS.map(([nome]) => ({ nome, feito: pontosFeitos.has(nome) })) });
-                return verde;
-            },
-            notificar: async () => true
-        });
-        if (!semaforo.ok) {
-            log(`NO-GO em ${semaforo.ponto}: ${semaforo.motivo}. Inscrição não iniciada.`);
-            return;
-        }
-
-        await esperarAte(instanteWarmup, offsetServidorMs, { log });
-
-        log(warmupMinutos > 0 ? 'A iniciar o aquecimento do browser e da sessão...' : 'Hora atingida! A correr src/inscrever.js...');
-
-        estadoAgendador.atualizar({ fase: 'inscrever' });
-        for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-            const resultado = await correrInscrever({ terminal, env: {
-                INFORESTUDANTE_ALVO_EPOCH_MS: String(alvo.getTime()),
-                INFORESTUDANTE_OFFSET_SERVIDOR_MS: String(offsetServidorMs),
-                INFORESTUDANTE_KEEPALIVE_SEGUNDOS: String(config.keepAliveSegundos || 30)
-            } });
-            if (resultado.ok) {
-                sucesso = true;
-                log('inscrever.js terminou normalmente.');
-                return;
-            }
-            log(`inscrever.js rebentou por completo (tentativa ${tentativa}/${MAX_TENTATIVAS}): ${resultado.erro}`);
-            if (tentativa < MAX_TENTATIVAS) {
-                await new Promise(r => setTimeout(r, ESPERA_ENTRE_TENTATIVAS_MS));
-            }
-        }
-
-        log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
+        const resultado = await executarCiclos({ ciclos, executar: correrCiclo, janelaMs: Number(config.timeoutEsperaMinutos || 20) * 60_000, log });
+        sucesso = resultado.ok;
     } finally {
         estadoAgendador.atualizar({ fase: sucesso ? 'terminado' : 'parado' });
-        if (monitorAtivo) {
-            const resultadoHeartbeat = await heartbeat.terminar(sucesso);
-            if (!resultadoHeartbeat.ok) log(`Heartbeat terminou com aviso: ${resultadoHeartbeat.motivo}.`);
-        }
         try {
             libertarLock();
             log('Lock do agendador libertado.');

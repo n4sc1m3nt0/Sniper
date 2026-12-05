@@ -3,12 +3,12 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	aebfaf08	72379
+CHANGELOG.md	dd5e2b63	75442
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a54e8a20	74400
-README.md	df27dace	29195
-ROADMAP.md	78df5cde	126957
-SNIPER_PROJECT_STATUS-240.md	86f85655	243813
+FILES.baseline.json	b8823a6f	74688
+README.md	cd60e795	29416
+ROADMAP.md	88f0a34c	127184
+SNIPER_PROJECT_STATUS-241.md	ce17cf1f	244839
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
@@ -307,13 +307,14 @@ mock/servidor.js	71eee8be	26426
 package-lock.json	b197303c	15131
 package.json	24a4c18c	1828
 scripts/check.js	cb5d7851	2407
-src/agendar.js	d3c2be67	15226
+src/agendar.js	f0e5dbd1	15552
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	728ead1c	5359
 src/assistente-cli.js	16835028	4658
 src/assistente.js	0a102ebd	8335
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
+src/ciclos.js	5f297c1d	5674
 src/config.js	b04e5ece	13231
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
@@ -373,7 +374,7 @@ src/verificar.js	6150c363	5399
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
 src/warmup.js	be84ee03	2895
-test/agendar.test.js	4620c9bc	4785
+test/agendar.test.js	53243331	5023
 test/anonimizar-aluno.test.js	130bcdca	6551
 test/anonimizar-campos-feed.test.js	f33ff350	4225
 test/anonimizar-docentes.test.js	2e11f33c	7187
@@ -384,6 +385,7 @@ test/calendario.test.js	32160a7f	6256
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
 test/checkpoints.test.js	8a77c294	7255
+test/ciclos.test.js	fcbd82e4	7640
 test/cli-isolada.test.js	df842e4e	2725
 test/cli-tools.test.js	d88cd8cc	7952
 test/config-exemplo.test.js	886be5ca	1987
@@ -394,7 +396,7 @@ test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/datas-lista.test.js	9a51e51b	5108
-test/datas-por-uc.test.js	ac057955	3702
+test/datas-por-uc.test.js	8e36bec0	3617
 test/deriva.test.js	e8a40b75	1524
 test/diagnostico-host.test.js	3c9d9407	7968
 test/email.test.js	244cd228	8310
@@ -477,4 +479,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5e6b5b95	449
+version.mjs	363453c6	449

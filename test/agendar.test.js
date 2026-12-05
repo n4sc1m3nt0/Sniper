@@ -31,7 +31,9 @@ test('agendador recusa host ou relógio inseguros antes de iniciar a inscrição
     const main = fonte.slice(fonte.indexOf('async function main('));
     assert.ok(main.indexOf('if (!host.ok)') < main.indexOf('const semaforo ='));
     assert.ok(main.indexOf('if (!semaforo.ok)') < main.indexOf('correrInscrever('));
-    assert.match(main, /NO-GO: relógio do servidor indisponível[\s\S]*?return;/);
+    assert.match(main, /NO-GO: relógio do servidor indisponível[\s\S]*?return false;/); // I5a-2b: o NO-GO sai do ciclo com `false` (nunca com `true`)
+    assert.match(main, /NO-GO: host sem condições seguras[^\n]*\n\s*return false;/);
+    assert.match(main, /NO-GO em \$\{semaforo\.ponto\}[^\n]*\n\s*return false;/);
 });
 
 test('R154: o agendador marca a prontidão de cada verificação (Sessão, Horários, Página) e só dá verde se o monitor, o host e as três estiverem ok', () => {
