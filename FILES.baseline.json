@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T09:55:57.110Z",
- "seal": "65c9b099932df87827f8a26fffb3015cff6bb321adbb9cf9f54528cdfe30d447",
+ "created": "2026-12-05T10:00:39.191Z",
+ "seal": "073ae850e3db6a0ea0b1da28302c2b95d8dd3794edaaa4b909b3197503c68595",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 51687,
-   "sha256": "e925912e856f5c1a0d20c0de9660b372d8d6138c4905d2e95b87cf12e362d448"
+   "size": 54014,
+   "sha256": "09a15ea14d80f6f70fde3c4d8a78112a0a2257ee503e546bf4203526a0f1f7b6"
   },
   {
    "path": "CLAUDE.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 22942,
-   "sha256": "dfedc4ac311af2e58b0b154f5707e9437418524e9baab80f813df70e4b1775bb"
+   "size": 23052,
+   "sha256": "bbd794e422750ff148c86ec1df31043f2d2c1a777526eb3ab3ab06d398cd68e5"
   },
   {
    "path": "README.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 122599,
-   "sha256": "dedf7f8ae09facc9ddbd1a23a3e807a73112b47716716c93fd5ddab2ad9ef57b"
+   "size": 123697,
+   "sha256": "962ff70f4aed43931aed3cacdc828c9c52e6e37dbd1b2457406996c317558435"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-229.md",
-   "size": 233930,
-   "sha256": "d728fe3aa289ad91694c143c1efdef9e6541f87e165ff444b140acaaf31bc812"
+   "path": "SNIPER_PROJECT_STATUS-230.md",
+   "size": 234648,
+   "sha256": "c6f3e4e3eca4a427b5c5d26e1e667b395f561674fe0b6de145ccbc61b95f7b6c"
   },
   {
    "path": "chicla.policy.json",
@@ -1629,6 +1629,11 @@
    "sha256": "9b1d0a995c80b129d9a6f79d66ea989c8d43a14f1aaf91dcb514d1c0033438d2"
   },
   {
+   "path": "src/fonteReplay.js",
+   "size": 1117,
+   "sha256": "933afee941ec5e666eb613930aeed8ad7afbeb84c4dc0c05525d74d779f5292c"
+  },
+  {
    "path": "src/heartbeat.js",
    "size": 3421,
    "sha256": "0889d3bf8ae9507f34df64af3101b4cde59470246cc6fdf72621824c6891d129"
@@ -1662,6 +1667,11 @@
    "path": "src/latencia.js",
    "size": 1555,
    "sha256": "fa10fa54c0f70888893ca4033dfba88dc08202e28ef6622fa67daa3e12e9b28a"
+  },
+  {
+   "path": "src/lerPlataforma.js",
+   "size": 3271,
+   "sha256": "37fa8dcf64ab83ad508009aa9583a7c0c57d3aff611da1d17c23b0100927773d"
   },
   {
    "path": "src/limpar.js",
@@ -2104,6 +2114,11 @@
    "sha256": "d7d805692266dee29374472cb88ea9abf6b4cc83a69166ac6cfe3d9be3984737"
   },
   {
+   "path": "test/ler-plataforma.test.js",
+   "size": 7174,
+   "sha256": "2421f21fc9d7d7ae16c0cae9fc166ca7ad56fcc894bb67942e9db64fb33fb6be"
+  },
+  {
    "path": "test/limpar-evidencias.test.js",
    "size": 7491,
    "sha256": "2d4ac5062feb3d78c3bba265ea9251e624350f396789894e51ae7ba9469821b1"
@@ -2291,7 +2306,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "e0be2218472958f50036afdebec5dbf09d32007faa9b3fe2eb70b91c7edd3cce"
+   "sha256": "3a2de3a431272c18f27af3f2474e37f24c8ff1421f8eec6511225e17c13da2e0"
   }
  ]
 }
