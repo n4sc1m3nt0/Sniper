@@ -10,7 +10,7 @@ Este projeto deve usar a hora local indicada em `config.json`. O agendador valid
 
 ## Acordar o Mac antes da inscrição
 
-Liga o Mac à corrente, deixa a tampa aberta e agenda um despertar cerca de 90 minutos antes de cada abertura: o de `diaExecucao`/`horaExecucao` e, desde a R243, o de cada UC com momento próprio (sem repetidos, no máximo 8). `pmset` exige permissões de administrador:
+Liga o Mac à corrente, deixa a tampa aberta e agenda um despertar cerca de 90 minutos antes de cada abertura: o de `diaExecucao`/`horaExecucao` e, desde a R243, o de cada UC com momento próprio (sem repetidos, no máximo 8). `pmset` exige permissões de administrador (pelo ecrã `a`, desde a R244 todos os despertares pedem-se num só diálogo do macOS, D252):
 
 ```bash
 sudo pmset schedule wakeorpoweron "MM/DD/YY HH:MM:SS"

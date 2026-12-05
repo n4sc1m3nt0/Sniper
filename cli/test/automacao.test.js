@@ -134,10 +134,11 @@ function ambiente(extra = {}) {
     const chamadas = [];
     const executar = (cmd, args) => { chamadas.push([cmd, ...args]); if (extra.falha?.(cmd, args)) throw new Error('falhou'); return extra.saida?.(cmd, args) ?? ''; };
     const privilegiado = async (cmd, args) => { chamadas.push(['ADMIN', cmd, ...args]); if (extra.falhaAdmin) throw new Error('recusado'); return ''; };
+    const privilegiadoEmLote = async lista => { for (const [cmd, args] of lista) await privilegiado(cmd, args); return ''; };
     return {
         dir, chamadas,
         pedido: {
-            executar, privilegiado,
+            executar, privilegiado, privilegiadoEmLote,
             node: '/usr/local/bin/node', projeto: '/Users/ana/sniper', casa: dir, uid: 501,
             pastaAgentes: join(dir, 'LaunchAgents'), pastaLogs: join(dir, 'Logs', 'sniper'),
             modelo: MODELO, alvo: { dia: '2027-02-15', hora: '11:00:00' }, plataforma: 'darwin', agora: new Date(2027, 0, 1)

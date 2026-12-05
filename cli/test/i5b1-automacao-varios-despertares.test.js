@@ -81,8 +81,8 @@ function ambiente(extra = {}) {
     const dir = mkdtempSync(join(tmpdir(), 'i5b1-'));
     const chamadas = [];
     const executar = (cmd, args) => { chamadas.push([cmd, ...args]); return extra.saida?.(cmd, args) ?? ''; };
-    const privilegiado = async (cmd, args) => { chamadas.push(['ADMIN', cmd, ...args]); if (extra.falhaNaVez === chamadas.filter(c => c[0] === 'ADMIN').length) throw new Error('recusado'); return ''; };
-    return { chamadas, pedido: { executar, privilegiado, node: '/usr/local/bin/node', projeto: '/Users/ana/sniper', casa: dir, uid: 501, pastaAgentes: join(dir, 'LaunchAgents'), pastaLogs: join(dir, 'Logs'), modelo: MODELO, alvos: ALVOS, alvo: ALVOS[0], plataforma: 'darwin', agora: new Date(2027, 0, 1) } };
+    const privilegiadoEmLote = async lista => { chamadas.push(['LOTE', lista.length]); for (const [cmd, args] of lista) { chamadas.push(['ADMIN', cmd, ...args]); if (extra.falhaNaVez === chamadas.filter(c => c[0] === 'ADMIN').length) throw new Error('recusado'); } return ''; };
+    return { chamadas, pedido: { executar, privilegiadoEmLote, node: '/usr/local/bin/node', projeto: '/Users/ana/sniper', casa: dir, uid: 501, pastaAgentes: join(dir, 'LaunchAgents'), pastaLogs: join(dir, 'Logs'), modelo: MODELO, alvos: ALVOS, alvo: ALVOS[0], plataforma: 'darwin', agora: new Date(2027, 0, 1) } };
 }
 const admin = chamadas => chamadas.filter(c => c[0] === 'ADMIN');
 
@@ -95,13 +95,13 @@ test('instalar: pede ao administrador um despertar por abertura, por ordem', asy
     assert.equal(r.despertar, '02/15/27 09:30:00');
 });
 
-test('instalar: se o administrador recusa o segundo, diz qual ficou agendado e qual não, sem fingir que correu bem', async () => {
+test('instalar: se o administrador recusa (D252: um só diálogo), diz o que ficou agendado lendo o pmset, sem fingir que correu bem', async () => {
     const { pedido } = ambiente({ falhaNaVez: 2 });
     const r = await A.instalar(pedido);
     assert.equal(r.ok, false);
     assert.equal(r.passo, 'despertar');
     assert.equal(r.agenteInstalado, true);
-    assert.deepEqual(r.despertaresAgendados, ['02/15/27 09:30:00']);
+    assert.deepEqual(r.despertaresAgendados, [], 'o pmset falso não mostra nenhum agendado: não se adivinha');
 });
 
 test('remover: cancela cada despertar que está mesmo agendado, e só esses', async () => {

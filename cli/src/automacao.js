@@ -111,20 +111,36 @@ export function gerarPlist({ modelo, node, projeto, casa }) {
 
 // ---------- administrador ----------
 
+/** Valida um `pmset schedule [cancel] wakeorpoweron <data>` por inteiro (nada de texto livre) e devolve a linha para o script. */
+function linhaDoPmset(comando, args) {
+    const cancelar = Array.isArray(args) && args[1] === 'cancel';
+    const esperado = cancelar ? ['schedule', 'cancel', 'wakeorpoweron'] : ['schedule', 'wakeorpoweron'];
+    const data = Array.isArray(args) ? args[esperado.length] : undefined;
+    if (comando !== 'pmset' || args.length !== esperado.length + 1 || !esperado.every((a, i) => args[i] === a) || !DATA_PMSET.test(data)) {
+        throw new Error('Comando de administrador não permitido.');
+    }
+    return `/usr/bin/pmset ${esperado.join(' ')} \\\"${data}\\\"`;
+}
+
 /**
  * O único comando de administrador que esta CLI pede: `pmset schedule [cancel] wakeorpoweron <data>`. Os argumentos
  * validam-se por inteiro (nada de texto livre) e vão num script de `osascript`, que mostra o diálogo do macOS.
  * @param {string} comando @param {string[]} args
  */
 export function comandoAdministrador(comando, args) {
-    const cancelar = args[1] === 'cancel';
-    const esperado = cancelar ? ['schedule', 'cancel', 'wakeorpoweron'] : ['schedule', 'wakeorpoweron'];
-    const data = args[esperado.length];
-    if (comando !== 'pmset' || args.length !== esperado.length + 1 || !esperado.every((a, i) => args[i] === a) || !DATA_PMSET.test(data)) {
-        throw new Error('Comando de administrador não permitido.');
-    }
-    const linha = `/usr/bin/pmset ${esperado.join(' ')} \\"${data}\\"`;
-    return { comando: 'osascript', args: ['-e', `do shell script "${linha}" with administrator privileges`] };
+    return { comando: 'osascript', args: ['-e', `do shell script "${linhaDoPmset(comando, args)}" with administrator privileges`] };
+}
+
+/**
+ * I5b-2 (D252): vários `pmset` num só `osascript`, por isso num só diálogo de administrador. Cada um valida-se como antes; basta um
+ * recusado (ou a lista vazia, ou com mais de `MAXIMO_DE_DESPERTARES`) para não correr nenhum. Ligam-se com `&&`: se um falha, os seguintes não correm.
+ * @param {[string, string[]][]} lista
+ */
+export function comandosAdministrador(lista) {
+    const invalida = !Array.isArray(lista) || !lista.length || lista.length > MAXIMO_DE_DESPERTARES || !lista.every(i => Array.isArray(i) && i.length === 2 && Array.isArray(i[1]));
+    if (invalida) throw new Error('Comando de administrador não permitido.');
+    const linhas = lista.map(([comando, args]) => linhaDoPmset(comando, args));
+    return { comando: 'osascript', args: ['-e', `do shell script "${linhas.join(' && ')}" with administrator privileges`] };
 }
 
 const executarReal = (comando, args) => execFileSync(comando, args, { encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -140,7 +156,12 @@ const executarSemBloquear = (comando, args) => new Promise((resolve, reject) => 
 export function criarPrivilegiado(correr = executarSemBloquear) {
     return async (comando, args) => { const c = comandoAdministrador(comando, args); return correr(c.comando, c.args); };
 }
+/** @param {(comando: string, args: string[]) => Promise<string>} correr */
+export function criarPrivilegiadoEmLote(correr = executarSemBloquear) {
+    return async lista => { const c = comandosAdministrador(lista); return correr(c.comando, c.args); };
+}
 const privilegiadoReal = criarPrivilegiado();
+const privilegiadoEmLoteReal = criarPrivilegiadoEmLote();
 
 // ---------- plano e estado ----------
 
@@ -200,7 +221,7 @@ export function pedidoDoSistema(extra = {}) {
     let modelo = '';
     try { modelo = readFileSync(join(raizDoProjeto, 'docs', FICHEIRO_DO_AGENTE), 'utf8'); } catch { /* o passo do plist diz o erro */ }
     return {
-        executar: executarReal, privilegiado: privilegiadoReal, node: process.execPath, projeto: raizDoProjeto, casa, uid: process.getuid?.() ?? 0,
+        executar: executarReal, privilegiado: privilegiadoReal, privilegiadoEmLote: privilegiadoEmLoteReal, node: process.execPath, projeto: raizDoProjeto, casa, uid: process.getuid?.() ?? 0,
         pastaAgentes: join(casa, 'Library', 'LaunchAgents'), pastaLogs: join(casa, 'Library', 'Logs', 'sniper'),
         modelo, alvo: lerAlvo(), alvos: lerAlvos(), plataforma: process.platform, agora: new Date(), ...extra
     };
@@ -228,12 +249,19 @@ export async function instalar(p) {
         // O plist tem RunAtLoad: o bootstrap já arranca o agendador. Um `kickstart -k` a seguir matava-o e arrancava-o outra vez (R156).
         p.executar('launchctl', ['bootstrap', `gui/${p.uid}`, destino]);
     } catch (err) { return falha('carregar', err); }
-    /** @type {string[]} */
-    const agendados = [];
-    for (const d of plano.despertares ?? []) {
-        try { await p.privilegiado('pmset', ['schedule', 'wakeorpoweron', d]); agendados.push(d); } catch (err) { return falha('despertar', err, { agenteInstalado: true, despertaresAgendados: agendados }); }
+    const previstos = plano.despertares ?? [];
+    if (previstos.length) {
+        // D252: um só diálogo de administrador para todos os despertares.
+        try { await p.privilegiadoEmLote(previstos.map(d => ['pmset', ['schedule', 'wakeorpoweron', d]])); } catch (err) {
+            return falha('despertar', err, { agenteInstalado: true, despertaresAgendados: despertaresAgendadosDe(p, previstos) });
+        }
     }
-    return { ok: true, despertar: plano.despertar ?? null, despertares: agendados, aviso: plano.aviso ?? null };
+    return { ok: true, despertar: plano.despertar ?? null, despertares: [...previstos], aviso: plano.aviso ?? null };
+}
+
+/** Depois de um pedido recusado ou a meio, o que ficou mesmo agendado lê-se do `pmset`, não se adivinha; sem leitura, lista vazia. */
+function despertaresAgendadosDe(p, previstos) {
+    try { const agendado = String(p.executar('pmset', ['-g', 'sched'])); return previstos.filter(d => agendado.includes(`wakeorpoweron at ${d}`)); } catch { return []; }
 }
 
 /** @param {ReturnType<typeof pedidoDoSistema>} p */
@@ -245,10 +273,9 @@ export async function remover(p) {
     if (alvos.length) {
         let agendado = '';
         try { agendado = String(p.executar('pmset', ['-g', 'sched'])); } catch { /* sem leitura, não se pede administrador à toa */ }
-        for (const alvo of alvos) {
-            const data = formatoPmset(instanteDoDespertar(alvo));
-            if (!agendado.includes(`wakeorpoweron at ${data}`)) continue;
-            try { await p.privilegiado('pmset', ['schedule', 'cancel', 'wakeorpoweron', data]); } catch (err) { return falha('despertar', err); }
+        const cancelar = alvos.map(alvo => formatoPmset(instanteDoDespertar(alvo))).filter(data => agendado.includes(`wakeorpoweron at ${data}`));
+        if (cancelar.length) {
+            try { await p.privilegiadoEmLote(cancelar.map(data => ['pmset', ['schedule', 'cancel', 'wakeorpoweron', data]])); } catch (err) { return falha('despertar', err); }
         }
     }
     return { ok: true };

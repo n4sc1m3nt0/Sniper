@@ -24,9 +24,16 @@ const passo = (chave, estado, texto) => {
     return h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto }, h(Text, { color: cor }, `${simbolo} `), texto));
 };
 
+/** I5b-2: com mais de um despertar, o estado conta-os («despertares agendados 1/2»); com um só, como sempre. */
+const rotuloDoDespertar = (estado, plano) => {
+    const n = plano?.despertares?.length ?? 0;
+    return n > 1 ? `despertares agendados ${estado?.despertaresAgendados ?? 0}/${n}` : 'despertar agendado';
+};
+const listaDe = datas => datas.join(', ');
+
 /** R215 (U6g): o painel da direita no plano (a 100×30 ou mais): o que já está no computador, um sinal por linha, e o «remover» só com algo instalado. Só lê `estado`. */
-function PainelDoEstado({ estado, podeRemover }) {
-    const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], ['despertar agendado', estado.despertarAgendado]] : [];
+function PainelDoEstado({ estado, plano, podeRemover }) {
+    const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], [rotuloDoDespertar(estado, plano), estado.despertarAgendado]] : [];
     return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'JÁ NO COMPUTADOR', largura: DIREITA }),
         ...(ja.length ? ja.map(([nome, ok]) => h(Text, { key: nome, color: T.texto }, h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome)) : [h(Text, { key: 'x', color: T.secundario }, 'Estado não lido.')]),
         ...(podeRemover ? [h(Text, { key: 'r', color: T.secundario, wrap: 'wrap' }, 'remover tira o agente e o despertar.')] : []));
@@ -34,12 +41,14 @@ function PainelDoEstado({ estado, podeRemover }) {
 
 function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interior, comPainel = false }) {
     const { plano, alvo, estado } = dados;
-    const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], ['despertar agendado', estado.despertarAgendado]] : [];
+    const alvos = dados.alvos ?? [];
+    const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], [rotuloDoDespertar(estado, plano), estado.despertarAgendado]] : [];
     return [
         titulo('AUTOMAÇÃO · O QUE VAI MUDAR NO COMPUTADOR', interior),
-        ...(alvo ? [linha('alvo', T.dados, `Hora H: ${alvo.dia} ${alvo.hora}`)] : []),
+        ...(alvos.length > 1 ? [linha('alvo', T.dados, `Horas H: ${alvos.map(a => `${a.dia} ${a.hora}`).join(' · ')}`)] : alvo ? [linha('alvo', T.dados, `Hora H: ${alvo.dia} ${alvo.hora}`)] : []),
         ...plano.passos.map((p, i) => passo(`p${i}`, 'por-fazer', p.texto)),
         ...(plano.aviso ? [linha('aviso', T.aviso, plano.aviso)] : []),
+        ...((plano.despertares?.length ?? 0) > 1 ? [linha('umavez', T.secundario, `O macOS pede a palavra-passe uma só vez, para os ${plano.despertares.length} despertares.`)] : []),
         modo === 'gravacao'
             ? h(Box, { key: 'modo', paddingX: 1 }, h(Text, { color: T.vermelho, bold: true, wrap: 'wrap' }, 'GRAVAÇÃO REAL: o agendador vai inscrever a sério na hora H (DRY_RUN=false no .env).'))
             : linha('modo', T.secundario, 'Em simulação o agendador não grava nada. O modo muda no .env, não aqui.'),
@@ -55,7 +64,7 @@ function Fim({ resultado, qual, plano, interior }) {
     if (resultado.ok) return [
         titulo('PRONTO', interior),
         ...plano.passos.map((p, i) => passo(`p${i}`, 'feito', p.texto)),
-        linha('desp', T.texto, resultado.despertar ? `O agendador está a correr e o Mac acorda às ${resultado.despertar}.` : 'O agendador está a correr. O despertar do Mac não ficou agendado.'),
+        linha('desp', T.texto, resultado.despertar ? `O agendador está a correr e o Mac acorda às ${listaDe(resultado.despertares?.length ? resultado.despertares : [resultado.despertar])}.` : 'O agendador está a correr. O despertar do Mac não ficou agendado.'),
         linha('corrente', T.aviso, 'Até à hora H: Mac ligado à corrente e a tampa aberta.')
     ];
     const motivo = limparLinha(resultado.motivo ?? '');
@@ -67,6 +76,8 @@ function Fim({ resultado, qual, plano, interior }) {
         resultado.passo === 'despertar'
             ? linha('f', T.aviso, 'O agente ficou instalado e a correr; só o despertar do Mac falhou (cancelaste a janela do macOS?). Volta a abrir este ecrã e tenta outra vez.')
             : linha('f', T.vermelho, qual === 'remover' ? 'Não consegui remover a automação por completo.' : FRASE_DA_FALHA[resultado.passo] ?? 'Não consegui instalar a automação.'),
+        ...(resultado.passo === 'despertar' && qual !== 'remover' && Array.isArray(resultado.despertaresAgendados)
+            ? [linha('ficaram', T.texto, resultado.despertaresAgendados.length ? `Só ficaram agendados: ${listaDe(resultado.despertaresAgendados)}.` : 'Nenhum despertar ficou agendado.')] : []),
         ...(motivo ? [linha('motivo', T.secundario, motivo)] : [])
     ];
 }
@@ -141,7 +152,7 @@ export function FluxoAutomacaoTatico({ modo, hora, colunas, linhas, ler, acao, a
     return h(Box, raizTatica({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...(comPainel ? [h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoEstado, { estado: dados.estado, podeRemover }))] : corpo),
+        ...(comPainel ? [h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoEstado, { estado: dados.estado, plano, podeRemover }))] : corpo),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: nome, tecla, texto: nome })))));
 }

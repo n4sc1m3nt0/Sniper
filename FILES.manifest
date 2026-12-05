@@ -3,18 +3,18 @@
 .gitattributes	e79e9206	58
 .gitignore	55dc34dc	315
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	58076a84	78972
+CHANGELOG.md	02e29b4d	80978
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	0be88576	75118
+FILES.baseline.json	dd0554bf	75289
 README.md	b27797c3	29718
-ROADMAP.md	33778010	128062
-SNIPER_PROJECT_STATUS-243.md	dccc492b	248049
+ROADMAP.md	a177701a	128590
+SNIPER_PROJECT_STATUS-244.md	737f8ce8	249460
 chicla.policy.json	cdbac44f	305
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	069ef1da	450
 cli/src/ao-vivo.js	c86156a8	937
 cli/src/assistente.js	45e54c1f	5438
-cli/src/automacao.js	7008ae8f	16016
+cli/src/automacao.js	24f52e29	17975
 cli/src/campo-texto.js	9bed4cde	2744
 cli/src/configurar.js	aedc9fab	2195
 cli/src/consola.js	288cf171	1720
@@ -25,7 +25,7 @@ cli/src/dados-tatico.js	2cf68d15	9337
 cli/src/ecra-tatico-ajuda.js	47772a8d	5657
 cli/src/ecra-tatico-arranque.js	c058ede5	7957
 cli/src/ecra-tatico-assistente.js	6ab0e4e4	17536
-cli/src/ecra-tatico-automacao.js	aaf63d40	11102
+cli/src/ecra-tatico-automacao.js	3f9fda62	12216
 cli/src/ecra-tatico-configuracoes.js	229ad506	6765
 cli/src/ecra-tatico-configurar.js	c7ee570d	9733
 cli/src/ecra-tatico-credenciais.js	d3ee001f	9837
@@ -55,7 +55,7 @@ cli/src/trilho.js	6ba56b4e	1670
 cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/arranque.test.js	594f62cc	4865
 cli/test/assistente.test.js	7bd62fb4	7646
-cli/test/automacao.test.js	7cf83edf	17368
+cli/test/automacao.test.js	f285bd0a	17514
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
@@ -89,7 +89,8 @@ cli/test/escrever-env.test.js	a987875e	7104
 cli/test/estado-escolher-alvo.test.js	912ff4ce	7660
 cli/test/fundo-terminal.test.js	81e6bb44	9495
 cli/test/gravar-escolhas.test.js	648a0425	5982
-cli/test/i5b1-automacao-varios-despertares.test.js	a92e20dd	7804
+cli/test/i5b1-automacao-varios-despertares.test.js	7ef4bfc4	7947
+cli/test/i5b2-um-so-dialogo.test.js	6d970c5d	9208
 cli/test/mapa-ecras.test.js	3c612462	5117
 cli/test/mockup-v2.test.js	10ff3885	6563
 cli/test/mockup.test.js	beda4ae5	2198
@@ -130,7 +131,7 @@ docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	7b8c2adf	18587
-docs/AUTOMACAO-MACOS.md	c996fc26	6096
+docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
 docs/DESIGN-CLI.md	bc04ddd7	33981
 docs/DESIGN-iA.md	59dce639	21434
 docs/HEARTBEAT.md	f6f0a9a2	2271
@@ -481,4 +482,4 @@ test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-mock.test.js	d7d0953f	3609
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	05478f76	449
+version.mjs	31adc829	449
