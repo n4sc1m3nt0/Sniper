@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T16:10:17.576Z",
- "seal": "5de6f1768ffaf7a51bb0d601296cae5e055ebf833abea9dec273019402ce6e84",
+ "created": "2026-12-06T16:48:33.101Z",
+ "seal": "914e2be8d15e97446b15cd3c7e92f0e6adf1c65a2c6dceb074209108c0e799cc",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 36528,
-   "sha256": "972e9b6a22ab6b159ab74766c969a711719f66d01631c12db1b6036960033aba"
+   "size": 13769,
+   "sha256": "9c8c27b956cbc845d92406884810e897c85313127b5f19468f66b445d9e5c095"
   },
   {
    "path": "CLAUDE.md",
@@ -45,23 +45,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28580,
-   "sha256": "3510a2a2e1d94045f1ee224dcdab902e740d19cc8187b2195458ab94a0b4b856"
+   "size": 28797,
+   "sha256": "d5142a0eeeacf822e4370a1949b61766d4ebba1d0253e16058a1a29ce8880ad4"
   },
   {
    "path": "README.md",
-   "size": 31475,
-   "sha256": "3c4a3bd9c19f6b143f7501016f0af4e9ad3fc7b7f1a949afcf1756d1c450975f"
+   "size": 32311,
+   "sha256": "267c96619259541c5014da45709ecb2bd366f2debe0c20097f2ccc76e7578b1c"
   },
   {
    "path": "ROADMAP.md",
-   "size": 152112,
-   "sha256": "2db5fa8ffd1ec8d32b2118577b4c5dacfa872d23411145d576044fedfd54d5ff"
+   "size": 153831,
+   "sha256": "7a75e68485bd1a9cac00b3982e645931a93ad75d941bc405e08d3a4f39666ee3"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-297.md",
-   "size": 742596,
-   "sha256": "0ad26b31d5adeb6b2477c7807b7577ca2ec5a9648ecb7706e942521ac51b8e10"
+   "path": "SNIPER_PROJECT_STATUS-298.md",
+   "size": 744474,
+   "sha256": "3ca39cc0ec67388a1055888924c629107ae8e85531ee8eb4daaddae5317909ef"
   },
   {
    "path": "chicla.policy.json",
@@ -755,8 +755,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 28424,
-   "sha256": "1c68a985076e1caa4e72544a7f792ed48893f1449b606c5a6c95ab9c142b2618"
+   "size": 28889,
+   "sha256": "bfd2f873aa7423390251d365057c1627c5aab2d054a2b8bdc790fefc7099e694"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -922,6 +922,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md",
    "size": 2901,
    "sha256": "9c90d7f5b42dcc38da2d5312fa44d3d69a74f69aa11740563e07a2ff7e11332f"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-277-288.md",
+   "size": 24987,
+   "sha256": "fc2fd5d4c882cdb4dc3cecca206f2f3ea6bb64c65f4b1d06b6d46f0b3b1086cd"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md",
@@ -1554,6 +1559,11 @@
    "sha256": "f7da64bc06de6465e96e19a7c5d1f9278f95d36ed78f8dcdf381db427d81898f"
   },
   {
+   "path": "docs/archive/status/status-archive-done-257-257.md",
+   "size": 538,
+   "sha256": "ad606cc5712bdf45e60b247a7a4c1e0cb30032ec01afb6dc98dd2e89cd835b80"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-26-26.md",
    "size": 363,
    "sha256": "df57bb28eb7e5b76c66ac6975889e1e0b5c63484bbb27c46f20ea56532b2582d"
@@ -1835,8 +1845,8 @@
   },
   {
    "path": "src/config.js",
-   "size": 13569,
-   "sha256": "a7c51f9a72b5242dff3a4205f1593eee0721008fa8b7bb1af83f477237fd0be6"
+   "size": 13760,
+   "sha256": "478e0985742dcef24dd4a8a9d8b168801b95b438f986dfeac4bd87db19fb07b0"
   },
   {
    "path": "src/configurar-cli.js",
@@ -1847,6 +1857,11 @@
    "path": "src/configurar.js",
    "size": 8912,
    "sha256": "0ce4b41781696f45e6e4c9891c99a31f1bba8eb15cfcffe81945a49cd8bbc7fe"
+  },
+  {
+   "path": "src/custosDoDia.js",
+   "size": 8293,
+   "sha256": "203310abd0af2ebc7f875f1bb78c932fcf7d7a8439869b52ac4f33fb42345b4c"
   },
   {
    "path": "src/datasLista.js",
@@ -2045,8 +2060,8 @@
   },
   {
    "path": "src/otimizador.js",
-   "size": 16419,
-   "sha256": "47bdfb465c42bf296c31ff2ac402e2135e0c4d6d8baef97dc460c790d341b11a"
+   "size": 18481,
+   "sha256": "0dfc5ffd6aeab8485451145bed0338a2a052d17d83c4ebb50e3e8a9c2061a12a"
   },
   {
    "path": "src/otimizar.js",
@@ -2629,6 +2644,11 @@
    "sha256": "4235f64d0b92483eb5cdbe0bad526ce4145840d37721835d0f22a694b9a52352"
   },
   {
+   "path": "test/p2d-custos-do-dia.test.js",
+   "size": 13099,
+   "sha256": "4fe4c2e96396679db879c2b9dabafb80acbe7eef63d4a511455eb397ff202da4"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2880,8 +2900,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "eaef8ab3990ca3ced95708a47fe254cace5b77b3f868a3d4fa30b67973409606"
+   "size": 451,
+   "sha256": "6272d6189f9809e57b96b31c5146d5ede746d7cfd5cae2e3afe6ace125754030"
   }
  ]
 }

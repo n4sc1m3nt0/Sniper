@@ -1,0 +1,138 @@
+'use strict';
+/**
+ * P2d-1 (C3.11, D278): os custos do conjunto do horário. Ao contrário dos custos por turma (dia livre, janela, ordem) e por par de turmas (sobreposições),
+ * estes dependem de todas as aulas de um dia, por isso calculam-se sobre o horário inteiro de uma combinação:
+ * - `buracoMaximo` (minutos): cada buraco entre duas aulas seguidas do mesmo dia maior do que isto pesa `pesos.buraco` (uma vez por buraco, não por minuto);
+ * - `maxHorasPorDia` (horas): cada dia com mais horas de aulas do que isto pesa `pesos.diaCarregado` (aulas sobrepostas contam uma vez);
+ * - `almocoLivre` (`{ inicio, fim, minutos }`): cada dia com aulas em que não sobram `minutos` livres SEGUIDOS dentro da janela pesa `pesos.almoco`.
+ * Cada dia conta por data, como os outros custos (que contam por aula): uma semana a mais com o mesmo buraco pesa outra vez. Sem nenhuma destas
+ * preferências nada pesa e o resultado é o de sempre. As horas indisponíveis (`id: 'indisponivel'`) não são aulas e não contam aqui; as aulas já inscritas contam.
+ * Puro, sem ficheiros. O limite inferior destes custos é 0, e é por isso que a pesquisa com poda só os conta nas folhas.
+ *
+ * @typedef {{ inicio: string, fim: string, minutos: number }} AlmocoLivre
+ * @typedef {{ buracoMaximo?: number, maxHorasPorDia?: number, almocoLivre?: AlmocoLivre }} PreferenciasDoConjunto
+ * @typedef {{ buraco: number, diaCarregado: number, almoco: number }} PesosDoConjunto
+ */
+
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+/** «HH:MM» em minutos desde a meia-noite, ou `null` se não for uma hora válida. */
+function minutosDaHora(/** @type {unknown} */ hora) {
+    const m = /^(\d{2}):(\d{2})$/.exec(typeof hora === 'string' ? hora : '');
+    return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
+}
+
+const doisDigitos = (/** @type {number} */ n) => String(n).padStart(2, '0');
+const hhmm = (/** @type {number} */ minutos) => `${doisDigitos(Math.floor(minutos / 60))}:${doisDigitos(minutos % 60)}`;
+const horasEMinutos = (/** @type {number} */ minutos) => `${Math.floor(minutos / 60)}h${doisDigitos(minutos % 60)}`;
+
+/** Alguma das três preferências está ligada? */
+function temCustosDoDia(/** @type {any} */ preferencias) {
+    return !!preferencias && (preferencias.buracoMaximo !== undefined || preferencias.maxHorasPorDia !== undefined || preferencias.almocoLivre !== undefined);
+}
+
+/**
+ * Os erros (em português, um por problema) das três preferências; lista vazia se estiverem certas ou ausentes.
+ * @param {any} preferencias
+ * @returns {string[]}
+ */
+function validarCustosDoDia(preferencias) {
+    /** @type {string[]} */
+    const erros = [];
+    if (!preferencias || typeof preferencias !== 'object') return erros;
+    const { buracoMaximo, maxHorasPorDia, almocoLivre } = preferencias;
+    if (buracoMaximo !== undefined && (typeof buracoMaximo !== 'number' || !Number.isFinite(buracoMaximo) || buracoMaximo < 0)) {
+        erros.push('preferenciasHorario.buracoMaximo tem de ser um número de minutos, zero ou mais.');
+    }
+    if (maxHorasPorDia !== undefined && (typeof maxHorasPorDia !== 'number' || !Number.isFinite(maxHorasPorDia) || maxHorasPorDia <= 0 || maxHorasPorDia > 24)) {
+        erros.push('preferenciasHorario.maxHorasPorDia tem de ser um número de horas maior do que zero e até 24.');
+    }
+    if (almocoLivre !== undefined) {
+        if (!almocoLivre || typeof almocoLivre !== 'object' || Array.isArray(almocoLivre)) {
+            erros.push('preferenciasHorario.almocoLivre tem de ser um objeto { inicio, fim, minutos }.');
+        } else {
+            const inicio = minutosDaHora(almocoLivre.inicio);
+            const fim = minutosDaHora(almocoLivre.fim);
+            if (inicio === null || fim === null || inicio >= fim) erros.push('preferenciasHorario.almocoLivre precisa de início e fim válidos (HH:MM), com início anterior ao fim.');
+            const { minutos } = almocoLivre;
+            if (typeof minutos !== 'number' || !Number.isFinite(minutos) || minutos <= 0 || (inicio !== null && fim !== null && inicio < fim && minutos > fim - inicio)) {
+                erros.push('preferenciasHorario.almocoLivre.minutos tem de ser um número maior do que zero e que caiba na janela.');
+            }
+        }
+    }
+    return erros;
+}
+
+/** Os intervalos ocupados de um dia, por ordem, com os que se sobrepõem ou se tocam juntos. */
+function juntar(/** @type {{ de: number, ate: number }[]} */ intervalos) {
+    const ordenados = intervalos.slice().sort((a, b) => a.de - b.de || a.ate - b.ate);
+    /** @type {{ de: number, ate: number }[]} */
+    const juntos = [];
+    for (const i of ordenados) {
+        const ultimo = juntos[juntos.length - 1];
+        if (ultimo && i.de <= ultimo.ate) ultimo.ate = Math.max(ultimo.ate, i.ate);
+        else juntos.push({ de: i.de, ate: i.ate });
+    }
+    return juntos;
+}
+
+/**
+ * O custo do conjunto de um horário (as aulas escolhidas mais as já inscritas), e os motivos, um por padrão repetido («2 vezes»).
+ * Dá o mesmo resultado qualquer que seja a ordem dos eventos.
+ * @param {{ id?: string, inicio: number, fim: number }[]} eventos
+ * @param {PreferenciasDoConjunto} preferencias
+ * @param {PesosDoConjunto} pesos
+ * @returns {{ pontuacao: number, motivos: string[] }}
+ */
+function custosDoDia(eventos, preferencias, pesos) {
+    if (!temCustosDoDia(preferencias)) return { pontuacao: 0, motivos: [] };
+    /** @type {Map<number, { de: number, ate: number }[]>} */
+    const porDia = new Map();
+    for (const e of eventos) {
+        if (e.id === 'indisponivel' || !Number.isFinite(e.inicio) || !Number.isFinite(e.fim) || e.fim <= e.inicio) continue;
+        const dia = Math.floor(e.inicio / 1440);
+        if (!porDia.has(dia)) porDia.set(dia, []);
+        /** @type {{ de: number, ate: number }[]} */ (porDia.get(dia)).push({ de: e.inicio - dia * 1440, ate: e.fim - dia * 1440 });
+    }
+    const { buracoMaximo, maxHorasPorDia, almocoLivre } = preferencias;
+    const janelaDe = almocoLivre ? /** @type {number} */ (minutosDaHora(almocoLivre.inicio)) : 0;
+    const janelaAte = almocoLivre ? /** @type {number} */ (minutosDaHora(almocoLivre.fim)) : 0;
+
+    let pontuacao = 0;
+    /** @type {Map<string, { texto: string, vezes: number }>} */
+    const motivos = new Map();
+    const pesar = (/** @type {number} */ peso, /** @type {string} */ texto) => {
+        pontuacao += peso;
+        const visto = motivos.get(texto);
+        if (visto) visto.vezes++; else motivos.set(texto, { texto, vezes: 1 });
+    };
+
+    for (const dia of [...porDia.keys()].sort((a, b) => a - b)) {
+        const nome = DIAS[new Date(dia * 1440 * 60000).getUTCDay()];
+        const juntos = juntar(/** @type {{ de: number, ate: number }[]} */ (porDia.get(dia)));
+        if (buracoMaximo !== undefined) {
+            for (let i = 1; i < juntos.length; i++) {
+                const buraco = juntos[i].de - juntos[i - 1].ate;
+                if (buraco > buracoMaximo) pesar(pesos.buraco, `buraco de ${buraco} min (${nome} ${hhmm(juntos[i - 1].ate)}–${hhmm(juntos[i].de)})`);
+            }
+        }
+        if (maxHorasPorDia !== undefined) {
+            const total = juntos.reduce((soma, i) => soma + (i.ate - i.de), 0);
+            if (total > maxHorasPorDia * 60) pesar(pesos.diaCarregado, `dia pesado: ${nome} com ${horasEMinutos(total)} de aulas`);
+        }
+        if (almocoLivre) {
+            // o maior trecho livre dentro da janela: o que sobra entre as aulas, cortadas à janela
+            let livreMaximo = 0, cursor = janelaDe;
+            for (const i of juntos) {
+                if (i.ate <= janelaDe || i.de >= janelaAte) continue;
+                livreMaximo = Math.max(livreMaximo, Math.max(i.de, janelaDe) - cursor);
+                cursor = Math.max(cursor, Math.min(i.ate, janelaAte));
+            }
+            livreMaximo = Math.max(livreMaximo, janelaAte - cursor);
+            if (livreMaximo < almocoLivre.minutos) pesar(pesos.almoco, `sem ${almocoLivre.minutos} min livres entre ${almocoLivre.inicio} e ${almocoLivre.fim} na ${nome}`);
+        }
+    }
+    return { pontuacao, motivos: [...motivos.values()].map(m => (m.vezes > 1 ? `${m.texto} (${m.vezes} vezes)` : m.texto)) };
+}
+
+module.exports = { custosDoDia, validarCustosDoDia, temCustosDoDia };

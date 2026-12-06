@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const { validarIndisponiveis } = require('./indisponiveis');
 const { validarCalendarioIcs } = require('./calendarioIcs');
+const { validarCustosDoDia } = require('./custosDoDia');
 
 /**
  * `perfis` (C1.9): uma turma por tipo de aula (TP, PL, ...), com alternativas
@@ -67,7 +68,8 @@ function validarPreferenciasHorario(preferencias, erros) {
     }
     erros.push(...validarIndisponiveis(preferencias.indisponiveis)); // P2c-1: as horas indisponíveis
     erros.push(...validarCalendarioIcs(preferencias.calendarioIcs)); // P2c-2b-2: o nome do .ics em calendarios/
-    const pesosEsperados = ['diaLivre', 'foraJanela', 'ordemOpcoes'];
+    erros.push(...validarCustosDoDia(preferencias)); // P2d-1: buracos, máximo por dia e almoço
+    const pesosEsperados = ['diaLivre', 'foraJanela', 'ordemOpcoes', 'buraco', 'diaCarregado', 'almoco'];
     if (preferencias.pesos !== undefined) {
         if (!preferencias.pesos || typeof preferencias.pesos !== 'object' || Array.isArray(preferencias.pesos)) erros.push('preferenciasHorario.pesos tem de ser um objeto.');
         else for (const [peso, valor] of Object.entries(preferencias.pesos)) {

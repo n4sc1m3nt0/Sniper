@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	ef65bf4d	36528
+CHANGELOG.md	2b718810	13769
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	4e63f9a7	89618
-README.md	64074189	31475
-ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-297.md	f30eea94	742596
+FILES.baseline.json	95d4a49f	89778
+README.md	55315d33	32311
+ROADMAP.md	6d67c918	153831
+SNIPER_PROJECT_STATUS-298.md	002ab211	744474
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -149,7 +149,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
 docs/DESIGN-CLI.md	87126113	40663
-docs/DESIGN-iA.md	d2d013bf	28424
+docs/DESIGN-iA.md	30157e18	28889
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -183,6 +183,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md	2fcce7ac	1779
 docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md	d1dbf534	2032
 docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md	0b930754	2901
+docs/archive/changelog/CHANGELOG-archive-rounds-277-288.md	237293a7	24987
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
 docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md	1f551a9f	968
@@ -309,6 +310,7 @@ docs/archive/status/status-archive-done-247-247.md	19716531	454
 docs/archive/status/status-archive-done-248-248.md	c4df8838	469
 docs/archive/status/status-archive-done-249-259.md	0ca4cc78	1647
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
+docs/archive/status/status-archive-done-257-257.md	a5071c6f	538
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-260-260.md	f74dd1a7	384
 docs/archive/status/status-archive-done-261-261.md	858c960a	411
@@ -365,9 +367,10 @@ src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
-src/config.js	e11004a9	13569
+src/config.js	0ab9ab21	13760
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
+src/custosDoDia.js	799373ce	8293
 src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	761e6772	4687
 src/diagnostico.js	09bbb353	4999
@@ -407,7 +410,7 @@ src/medir-espaco-cli.js	5248a44e	3224
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
-src/otimizador.js	9c0d5792	16419
+src/otimizador.js	9794947a	18481
 src/otimizar.js	4a845d27	6793
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
@@ -524,6 +527,7 @@ test/p2c-indisponiveis.test.js	1e257317	13802
 test/p2c2-leitor-ics.test.js	6bce6cfd	19434
 test/p2c2b-proposta-calendario.test.js	9a4febef	4687
 test/p2c2b2-calendario-no-assistente.test.js	25bc8f6b	6280
+test/p2d-custos-do-dia.test.js	5ea4b643	13099
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -574,4 +578,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	9538dced	449
+version.mjs	1214318a	451

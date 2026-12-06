@@ -1,13 +1,14 @@
 const { conflitos } = require('./horarios');
+const { custosDoDia, validarCustosDoDia, temCustosDoDia } = require('./custosDoDia');
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1 };
+const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco: 3, diaCarregado: 5, almoco: 4 };
 
 /** @typedef {{ inicio: number, fim: number, uc?: string, turma?: string }} EventoHorario */
 /** @typedef {{ codigo: string, eventos: EventoHorario[] }} OpcaoTurma */
 /** @typedef {{ nome: string, opcoes: OpcaoTurma[] }} CursoHorario */
-/** @typedef {{ opcoes: any[], conflitos: number, preferencia: number, pontuacao: number }} Solucao */
-/** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number } }} PreferenciasHorario */
+/** @typedef {{ opcoes: any[], conflitos: number, preferencia: number, pontuacao: number, motivosDoHorario?: string[] }} Solucao */
+/** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, buracoMaximo?: number, maxHorasPorDia?: number, almocoLivre?: { inicio: string, fim: string, minutos: number }, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number, buraco?: number, diaCarregado?: number, almoco?: number } }} PreferenciasHorario */
 
 function minutosHora(hora) {
     const m = /^(\d{2}):(\d{2})$/.exec(hora || '');
@@ -61,6 +62,8 @@ function validarPreferencias(preferenciasHorario) {
             throw new Error('Cada janela preferida precisa de início e fim válidos, com início anterior ao fim.');
         }
     }
+    const errosDoConjunto = validarCustosDoDia(preferenciasHorario); // P2d-1: buracos, máximo por dia e almoço
+    if (errosDoConjunto.length) throw new Error(errosDoConjunto[0]);
     return pesos;
 }
 
@@ -76,9 +79,17 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
     let melhor = null;
     const escolha = [];
 
+    const comCustosDoDia = temCustosDoDia(preferenciasHorario);
     function percorrer(indice, selecionadas, totalConflitos, preferencia, pontuacao) {
         if (indice === cursos.length) {
+            /** @type {Solucao} */
             const candidato = { opcoes: [...escolha], conflitos: totalConflitos, preferencia, pontuacao };
+            if (comCustosDoDia) {
+                // P2d-1: os custos do conjunto, com o horário inteiro (as aulas inscritas e as escolhidas)
+                const conjunto = custosDoDia([...inscritas, ...selecionadas.flatMap(opcao => opcao.eventos)], preferenciasHorario, pesos);
+                candidato.pontuacao = pontuacao + conjunto.pontuacao;
+                if (conjunto.motivos.length) candidato.motivosDoHorario = conjunto.motivos;
+            }
             if (!melhor || candidato.conflitos < melhor.conflitos ||
                 (candidato.conflitos === melhor.conflitos && candidato.pontuacao < melhor.pontuacao)) melhor = candidato;
             return;
@@ -158,6 +169,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     // Com pesos inteiros a aritmética é exata e um empate é um empate; com pesos fracionários duas somas iguais podem diferir no último bit, e a exaustiva
     // desempata por esse ruído: então só se corta com folga e nunca pelo prefixo lexicográfico.
     const aritmeticaExata = Object.values(pesos).every(Number.isInteger);
+    const comCustosDoDia = temCustosDoDia(preferenciasHorario);
     const folga = (x) => aritmeticaExata ? 0 : 1e-9 * (1 + Math.abs(x));
 
     // Conflitos entre duas turmas de grupos diferentes: `conflitos(turma do grupo mais tarde, turma do grupo mais cedo)` na ordem ORIGINAL (não é simétrico).
@@ -181,7 +193,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
         }
     }
 
-    /** @type {{ conflitos: number, preferencia: number, pontuacao: number, vetor: number[], opcoes: any[] } | null} */
+    /** @type {{ conflitos: number, preferencia: number, pontuacao: number, vetor: number[], opcoes: any[], motivosDoHorario?: string[] } | null} */
     let melhor = null;
     let nos = 0;
     let interrompida = false;
@@ -213,11 +225,21 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
             }
         }
         const conflitosTotais = totalConflitos + 1000 * vazios;
+        /** @type {string[] | undefined} */
+        let motivosDoHorario;
+        if (comCustosDoDia) {
+            // P2d-1: os custos do conjunto só se sabem com o horário inteiro, e nunca são negativos: uma combinação que já não ganha sem eles não ganha com eles.
+            if (melhor && (conflitosTotais > melhor.conflitos || (conflitosTotais === melhor.conflitos && pontuacao > melhor.pontuacao))) return;
+            const escolhidas = livres.map(i => grupos[i].validas[escolhido[i]].opcao.eventos);
+            const conjunto = custosDoDia([...inscritas, ...escolhidas.flat()], preferenciasHorario, pesos);
+            pontuacao = pontuacao + conjunto.pontuacao;
+            if (conjunto.motivos.length) motivosDoHorario = conjunto.motivos;
+        }
         const vetor = escolhido.slice();
         const melhorQue = !melhor || conflitosTotais < melhor.conflitos ||
             (conflitosTotais === melhor.conflitos && (pontuacao < melhor.pontuacao ||
                 (pontuacao === melhor.pontuacao && vetorMenor(vetor, melhor.vetor))));
-        if (melhorQue) melhor = { conflitos: conflitosTotais, preferencia: totalPreferencia + 1000 * vazios, pontuacao, vetor, opcoes };
+        if (melhorQue) melhor = { conflitos: conflitosTotais, preferencia: totalPreferencia + 1000 * vazios, pontuacao, vetor, opcoes, motivosDoHorario };
     }
     function vetorMenor(a, b) {
         for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i] < b[i];
@@ -266,9 +288,9 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
 
     percorrer(0, 0, 0);
     // `melhor` só é atribuído dentro de `folha`; o TypeScript não vê essa escrita e estreita-o para `null`.
-    const encontrado = /** @type {{ conflitos: number, preferencia: number, pontuacao: number, opcoes: any[] } | null} */ (melhor);
+    const encontrado = /** @type {{ conflitos: number, preferencia: number, pontuacao: number, opcoes: any[], motivosDoHorario?: string[] } | null} */ (melhor);
     const resultado = encontrado
-        ? { opcoes: encontrado.opcoes, conflitos: encontrado.conflitos, preferencia: encontrado.preferencia, pontuacao: encontrado.pontuacao, semConflitos: encontrado.conflitos === 0 }
+        ? { opcoes: encontrado.opcoes, conflitos: encontrado.conflitos, preferencia: encontrado.preferencia, pontuacao: encontrado.pontuacao, ...(encontrado.motivosDoHorario ? { motivosDoHorario: encontrado.motivosDoHorario } : {}), semConflitos: encontrado.conflitos === 0 }
         : { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
     return { resultado, nos, completa: !interrompida };
 }
