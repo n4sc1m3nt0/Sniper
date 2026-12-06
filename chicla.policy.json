@@ -23,6 +23,7 @@
   "paths": [
     "configs/",
     "retratos/",
+    "calendarios/",
     "release/"
   ]
 }

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T14:12:31.210Z",
- "seal": "caf20e9514f7026c92b2cb2a8d348d12e4d6779126e5586eb0a08e3d391dd12a",
+ "created": "2026-12-06T14:21:18.506Z",
+ "seal": "5f3f5950a66327c9f7f094241abfdc7b8d5e76ce7b896bf700db2ca81a4d9ba8",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": ".gitignore",
-   "size": 379,
-   "sha256": "e9826b651dcdfd4b05a210d6e5bfc785071de694a1177ebc2419a9336832f7f9"
+   "size": 392,
+   "sha256": "6df5c268d9089bad4c08d885f847f1d6158ab685c13838d5e4ac6517196b418a"
   },
   {
    "path": "AGENTS.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 29703,
-   "sha256": "3bbc5733c6bc9ddc175c085122b4dd78ed4c7c25b496241a74044223936c79ca"
+   "size": 30343,
+   "sha256": "126de88b5ea30deb96f18e993f69fa93f71bf46118f772997f0df76db0ab2afc"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28147,
-   "sha256": "96669e2faf3c09777e263f8949a619c117d39dc8d01c3ec6ea66a2cc1faaa7e7"
+   "size": 28202,
+   "sha256": "e4b4ff8e20dbd71c43dbecf100b749b65b546b422bf9c49d956e7efbcbc152c6"
   },
   {
    "path": "README.md",
@@ -59,14 +59,14 @@
    "sha256": "2db5fa8ffd1ec8d32b2118577b4c5dacfa872d23411145d576044fedfd54d5ff"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-290.md",
-   "size": 728266,
-   "sha256": "de51b5f19dc2c0006a790ebf4bb303bd4c7635e6335edf552fe55d28f799a303"
+   "path": "SNIPER_PROJECT_STATUS-291.md",
+   "size": 729893,
+   "sha256": "238523e10a46a66e6f6d070f669a94ef58ea8d74adf7ccbc9ca34c642e59074c"
   },
   {
    "path": "chicla.policy.json",
-   "size": 450,
-   "sha256": "54c41260d1016bfbfe3d77a4d4c42c35c7d4aac06ae5ea4f6c75108ff7c43204"
+   "size": 470,
+   "sha256": "0b4935cb2006fb2e1bacf1bd07d8317ed224ee5532b8fac35fe0b22fc8dea569"
   },
   {
    "path": "cli/package-lock.json",
@@ -2219,6 +2219,11 @@
    "sha256": "532e2827a7ae907eca0b1abb7e1d640c8709b6a9bb47978c8685a2b4f78340f7"
   },
   {
+   "path": "test/calendarios-fora-da-entrega.test.js",
+   "size": 1206,
+   "sha256": "7601ae518d7270044d0f439b313bcbc20c294000f9b0f753b152041edc8265ae"
+  },
+  {
    "path": "test/capturar.test.js",
    "size": 6729,
    "sha256": "79c99dd405acbd86fe095815ff30264250f0c9e90302dded4dc4d64d93bddbde"
@@ -2841,7 +2846,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "8ae1ff122605ca1616371f92ff178259f2543b5b4d4f8abdd6d34a030830eb59"
+   "sha256": "3c1ef36e0ce1b625950ae6ced00e2342fc36203e83196cb1405e18969216ef65"
   }
  ]
 }

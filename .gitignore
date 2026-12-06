@@ -6,6 +6,7 @@ auth.json
 config.json
 configs/
 retratos/
+calendarios/
 config.proposto.json
 estado.json
 agendador.lock

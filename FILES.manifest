@@ -3,15 +3,15 @@
 .gitattributes	e79e9206	58
 .github/workflows/ci.yml	b063ab06	844
 .github/workflows/release.yml	e2117ab4	1081
-.gitignore	8afef5d9	379
+.gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	47e39379	29703
+CHANGELOG.md	ea4530c0	30343
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	e8a6c5a9	88497
+FILES.baseline.json	fec9dace	88497
 README.md	48fae802	30307
 ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-290.md	85078842	728266
-chicla.policy.json	bd4f87c5	450
+SNIPER_PROJECT_STATUS-291.md	d4297d1d	729893
+chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
@@ -442,6 +442,7 @@ test/anonimizar.test.js	f041a25b	5745
 test/aplicar-proposta.test.js	eb7226bb	5821
 test/assistente.test.js	48bd3c61	12959
 test/calendario.test.js	32160a7f	6256
+test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
 test/checkpoints.test.js	8a77c294	7255
@@ -566,4 +567,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	d949d1aa	449
+version.mjs	b14c399f	449
