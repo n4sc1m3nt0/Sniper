@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	6c0288dc	18301
+CHANGELOG.md	d8f509d6	18968
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	d81d9be1	86364
+FILES.baseline.json	a61d0874	86687
 README.md	48fae802	30307
-ROADMAP.md	5c57987c	147914
-SNIPER_PROJECT_STATUS-283.md	990ee5ac	762119
+ROADMAP.md	a0403a50	148783
+SNIPER_PROJECT_STATUS-284.md	3286b40e	763342
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -149,7 +149,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
 docs/DESIGN-CLI.md	87126113	40663
-docs/DESIGN-iA.md	54512c1b	25106
+docs/DESIGN-iA.md	19aecc8a	26491
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -180,6 +180,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md	cac48e7b	2418
 docs/archive/changelog/CHANGELOG-archive-rounds-240-258.md	75326e76	34097
 docs/archive/changelog/CHANGELOG-archive-rounds-259-273.md	252a3ead	32352
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
+docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md	2fcce7ac	1779
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
 docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md	1f551a9f	968
@@ -397,7 +398,7 @@ src/medir-espaco-cli.js	5248a44e	3224
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
-src/otimizador.js	671a7ec6	11789
+src/otimizador.js	b4b18a32	15824
 src/otimizar.js	b7878410	3786
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
@@ -505,7 +506,7 @@ test/notas-rodape.test.js	45d7effb	4310
 test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
 test/p2a-espaco-de-procura.test.js	b190f0a5	5390
-test/p2b-poda.test.js	29d004db	5783
+test/p2b-poda.test.js	1bc87bc5	9321
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -555,4 +556,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8572fe7e	451
+version.mjs	c665ddad	451

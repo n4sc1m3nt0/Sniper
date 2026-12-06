@@ -82,3 +82,47 @@ test('os conflitos entre duas turmas não são simétricos (a chave usa o títul
     assert.equal(exaustivo.conflitos, 2);
     assert.deepEqual(otimizarOpcoes(cursos), exaustivo);
 });
+
+test('P2b2: o limite que conta os conflitos futuros com as escolhas já feitas visita muito menos nós num cenário apertado e dá a mesma saída (nós: contagem, não tempo)', () => {
+    // Antes da P2b2: 20×3 visitava 52 726 nós e 24×3 visitava 647 353 (semente 1).
+    const a = cenarioSintetico({ grupos: 20, opcoes: 3, semente: 1 });
+    const ra = otimizarComEstatistica(a);
+    assert.ok(ra.nos < 10000, `20×3 visitou ${ra.nos} nós`);
+    const b = cenarioSintetico({ grupos: 24, opcoes: 3, semente: 1 });
+    const rb = otimizarComEstatistica(b);
+    assert.ok(rb.nos < 100000, `24×3 visitou ${rb.nos} nós`);
+    // a mesma saída que a pesquisa exaustiva, num tamanho em que esta ainda acaba (9×3 = 19 683 combinações), e em vários cenários
+    for (let semente = 1; semente <= 20; semente++) {
+        const c = cenarioSintetico({ grupos: 9, opcoes: 3, semente });
+        assert.deepEqual(otimizarComEstatistica(c).resultado, otimizarOpcoesExaustivo(c), `semente ${semente}`);
+    }
+});
+
+test('P2b2: 600 pedidos aleatórios apertados (muitos conflitos) continuam iguais ao oráculo', () => {
+    for (let semente = 1; semente <= 600; semente++) {
+        const sorteio = gerador(semente * 104729 + 7);
+        const cursos = cenarioSintetico({ grupos: 3 + Math.floor(sorteio() * 4), opcoes: 2 + Math.floor(sorteio() * 3), semanas: 1, semente: semente + 5000 });
+        const inscritas = sorteio() < 0.5 ? cenarioSintetico({ grupos: 3, opcoes: 1, semanas: 1, semente: semente + 9000 }).flatMap(c => c.opcoes[0].eventos) : [];
+        const preferencias = sorteio() < 0.5 ? { diasLivres: ['qua'], pesos: { diaLivre: 1 + Math.floor(sorteio() * 3), ordemOpcoes: Math.floor(sorteio() * 3) } } : {};
+        assert.deepEqual(otimizarOpcoes(cursos, inscritas, preferencias), otimizarOpcoesExaustivo(cursos, inscritas, preferencias), `semente ${semente}`);
+    }
+});
+
+test('P2b2: com pesos fracionários (a soma depende da ordem) a saída continua igual à do oráculo, desempate incluído', () => {
+    for (let semente = 1; semente <= 300; semente++) {
+        const sorteio = gerador(semente * 15485863 + 3);
+        const { cursos, inscritas } = pedidoAleatorio(semente + 20000);
+        const pesos = { diaLivre: [0.1, 0.7, 0.3][Math.floor(sorteio() * 3)], foraJanela: [0.2, 0.1, 0.9][Math.floor(sorteio() * 3)], ordemOpcoes: [0.3, 0.1, 0.6][Math.floor(sorteio() * 3)] };
+        const preferencias = { diasLivres: ['ter', 'qui'], janelasPreferidas: [{ inicio: '10:00', fim: '16:00' }], pesos };
+        assert.deepEqual(otimizarOpcoes(cursos, inscritas, preferencias), otimizarOpcoesExaustivo(cursos, inscritas, preferencias), `semente ${semente}`);
+    }
+});
+
+test('P2b2: o desempate é o da exaustiva (a primeira achada): com turmas iguais, sai sempre a 1.ª de cada grupo, seja qual for a ordem da procura', () => {
+    const t = (m) => new Date(m * 60000).toISOString().slice(0, 16).replace('T', ' ');
+    const ev = (dia, hora) => { const i = Date.UTC(2027, 1, 15 + dia, hora) / 60000; return { inicio: i, fim: i + 60, inicioStr: t(i), fimStr: t(i + 60), titulo: 'X (T) D' }; };
+    const cursos = Array.from({ length: 6 }, (_, g) => ({ nome: `G${g}`, opcoes: [0, 1, 2].map(o => ({ codigo: `T${o}`, eventos: [ev(g % 5, 8 + (g > 4 ? 3 : 0))] })) }));
+    const r = otimizarOpcoes(cursos, [], { pesos: { ordemOpcoes: 0 } });
+    assert.deepEqual(r, otimizarOpcoesExaustivo(cursos, [], { pesos: { ordemOpcoes: 0 } }));
+    assert.deepEqual(r.opcoes.map(o => o.codigo), ['T0', 'T0', 'T0', 'T0', 'T0', 'T0']);
+});

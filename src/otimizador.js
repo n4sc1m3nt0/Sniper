@@ -116,10 +116,14 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
 }
 
 /**
- * P2b (D278): procura com poda. Percorre as combinações pela mesma ordem da exaustiva; corta um ramo quando o que já custa, somado ao mínimo que
- * cada grupo que falta ainda tem de custar, não bate (conflitos e depois pontuação) a melhor solução já achada. Os custos só crescem, por isso o corte
- * nunca perde uma solução estritamente melhor; e como a exaustiva só troca de melhor com «estritamente menor», o desempate (a primeira achada) é o mesmo.
- * Os conflitos entre duas turmas calculam-se uma vez (cache por par).
+ * P2b e P2b2 (D278, D279): procura com poda e ordem dinâmica, com a MESMA saída que a exaustiva, desempate incluído.
+ * - Os custos são uma soma de termos por grupo e por par de grupos (o custo de um par depende da ordem ORIGINAL dos grupos, não da da procura), por isso a
+ *   procura pode escolher os grupos pela ordem que quiser: primeiro o mais apertado (mais conflitos mínimos, menos turmas nesse mínimo), com as melhores turmas primeiro.
+ * - Corta um ramo quando o custo já somado mais o mínimo de cada grupo que falta (conflitos com as aulas inscritas e com as escolhas já feitas) passa o melhor.
+ * - O desempate da exaustiva é «a primeira achada»: a menor, em ordem lexicográfica, das escolhas pela ordem original. Aqui compara-se isso nas folhas e, com o
+ *   custo igual ao melhor, só se corta quando o prefixo já decidido é lexicograficamente maior; nunca por empate.
+ * - A pontuação final recalcula-se pela ordem e pela aritmética da exaustiva (os pesos podem ser fracionários); com pesos fracionários os cortes têm folga e
+ *   o corte pelo prefixo desliga-se (duas somas iguais podem diferir no último bit, e a exaustiva desempata por isso).
  * @param {CursoHorario[]} cursos
  * @param {EventoHorario[]} [inscritas]
  * @param {PreferenciasHorario} [preferenciasHorario]
@@ -137,72 +141,127 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
             return {
                 opcao, indiceOriginal,
                 conflitosExistentes: conflitos(opcao.eventos, inscritas).length,
-                custoPontuacao: indiceOriginal * pesos.ordemOpcoes + horario.pontuacao,
+                custoOrdem: indiceOriginal * pesos.ordemOpcoes,
+                pontuacaoHorario: horario.pontuacao,
                 motivos: [`${indiceOriginal + 1}.ª opção`, ...horario.motivos]
             };
         });
         return { nome: curso.nome, validas };
     });
+    const vazios = grupos.filter(g => !g.validas.length).length;
+    const livres = grupos.map((g, i) => i).filter(i => grupos[i].validas.length);
+    // mínimo de pontuação que cada grupo ainda soma (só para o limite; a pontuação final recalcula-se à parte)
+    const minimoPontuacao = grupos.map(g => g.validas.length ? Math.min(...g.validas.map(o => o.custoOrdem + o.pontuacaoHorario)) : 0);
+    // Com pesos inteiros a aritmética é exata e um empate é um empate; com pesos fracionários duas somas iguais podem diferir no último bit, e a exaustiva
+    // desempata por esse ruído: então só se corta com folga e nunca pelo prefixo lexicográfico.
+    const aritmeticaExata = Object.values(pesos).every(Number.isInteger);
+    const folga = (x) => aritmeticaExata ? 0 : 1e-9 * (1 + Math.abs(x));
 
-    // Mínimos que cada grupo ainda tem de somar, acumulados de trás para a frente (um grupo sem opções soma sempre 1000).
-    const minimoConflitos = new Array(n + 1).fill(0), minimoPontuacao = new Array(n + 1).fill(0);
-    for (let i = n - 1; i >= 0; i--) {
-        const v = grupos[i].validas;
-        minimoConflitos[i] = minimoConflitos[i + 1] + (v.length ? Math.min(...v.map(o => o.conflitosExistentes)) : 1000);
-        minimoPontuacao[i] = minimoPontuacao[i + 1] + (v.length ? Math.min(...v.map(o => o.custoPontuacao)) : 1000);
-    }
-
-    // Conflitos entre uma turma de um grupo mais tarde e uma de um grupo mais cedo; a ordem dos argumentos é a da exaustiva (o resultado não é simétrico).
+    // Conflitos entre duas turmas de grupos diferentes: `conflitos(turma do grupo mais tarde, turma do grupo mais cedo)` na ordem ORIGINAL (não é simétrico).
     const cache = new Map();
-    function entre(tarde, cedo) {
-        const chave = `${tarde.grupo}.${tarde.indiceOriginal}|${cedo.grupo}.${cedo.indiceOriginal}`;
+    function entre(grupoA, jA, grupoB, jB) {
+        const [tarde, jTarde, cedo, jCedo] = grupoA > grupoB ? [grupoA, jA, grupoB, jB] : [grupoB, jB, grupoA, jA];
+        const chave = `${tarde}.${jTarde}|${cedo}.${jCedo}`;
         let c = cache.get(chave);
-        if (c === undefined) { c = conflitos(tarde.opcao.eventos, cedo.opcao.eventos).length; cache.set(chave, c); }
+        if (c === undefined) { c = conflitos(grupos[tarde].validas[jTarde].opcao.eventos, grupos[cedo].validas[jCedo].opcao.eventos).length; cache.set(chave, c); }
         return c;
     }
 
-    /** @type {Solucao | null} */
-    let melhor = null;
-    let nos = 0;
-    const escolha = [];
-
-    function percorrer(indice, selecionadas, totalConflitos, preferencia, pontuacao) {
-        nos++;
-        if (melhor) {
-            const minC = totalConflitos + minimoConflitos[indice], minP = pontuacao + minimoPontuacao[indice];
-            if (minC > melhor.conflitos || (minC === melhor.conflitos && minP >= melhor.pontuacao)) return;
-        }
-        if (indice === n) {
-            const candidato = { opcoes: [...escolha], conflitos: totalConflitos, preferencia, pontuacao };
-            if (!melhor || candidato.conflitos < melhor.conflitos ||
-                (candidato.conflitos === melhor.conflitos && candidato.pontuacao < melhor.pontuacao)) melhor = candidato;
-            return;
-        }
-
-        const { nome, validas } = grupos[indice];
-        if (!validas.length) {
-            escolha.push({ uc: nome, codigo: null, indice: -1, semEventos: true, motivos: ['sem eventos no feed'] });
-            percorrer(indice + 1, selecionadas, totalConflitos + 1000, preferencia + 1000, pontuacao + 1000);
-            escolha.pop();
-            return;
-        }
-
-        for (const o of validas) {
-            const atual = { grupo: indice, indiceOriginal: o.indiceOriginal, opcao: o.opcao };
-            let conflitosSelecionadas = 0;
-            for (const anterior of selecionadas) conflitosSelecionadas += entre(atual, anterior);
-            escolha.push({ uc: nome, codigo: o.opcao.codigo, indice: o.indiceOriginal, semEventos: false, motivos: o.motivos });
-            percorrer(indice + 1, [...selecionadas, atual], totalConflitos + o.conflitosExistentes + conflitosSelecionadas,
-                preferencia + o.indiceOriginal, pontuacao + o.custoPontuacao);
-            escolha.pop();
+    // `acumulado[k][j]`: conflitos da turma j do grupo k com as turmas já escolhidas, em qualquer grupo (só cresce ao descer).
+    const acumulado = grupos.map(g => new Array(g.validas.length).fill(0));
+    const escolhido = new Array(n).fill(-1);
+    function propagar(grupo, j, sinal) {
+        for (const k of livres) {
+            if (k === grupo || escolhido[k] !== -1) continue;
+            const v = grupos[k].validas;
+            for (let m = 0; m < v.length; m++) acumulado[k][m] += sinal * entre(k, m, grupo, j);
         }
     }
 
-    percorrer(0, [], 0, 0, 0);
-    // `melhor` só é atribuído dentro de `percorrer`; o TypeScript não vê essa escrita e estreita-o para `null`.
-    const encontrado = /** @type {Solucao | null} */ (melhor);
+    /** @type {{ conflitos: number, preferencia: number, pontuacao: number, vetor: number[], opcoes: any[] } | null} */
+    let melhor = null;
+    let nos = 0;
+
+    /** O prefixo já decidido (grupos antes do primeiro por escolher) é maior, em ordem lexicográfica, que o do melhor? Então nenhuma conclusão o supera no desempate. */
+    function prefixoMaiorQueOMelhor() {
+        if (!melhor) return false;
+        for (let g = 0; g < n; g++) {
+            if (!grupos[g].validas.length) continue;
+            if (escolhido[g] === -1) return false;
+            if (escolhido[g] !== melhor.vetor[g]) return escolhido[g] > melhor.vetor[g];
+        }
+        return false;
+    }
+
+    function folha(totalConflitos, totalPreferencia) {
+        // a pontuação pela ordem e pela aritmética da exaustiva
+        let pontuacao = 0;
+        const opcoes = [];
+        for (let i = 0; i < n; i++) {
+            const g = grupos[i];
+            if (!g.validas.length) {
+                opcoes.push({ uc: g.nome, codigo: null, indice: -1, semEventos: true, motivos: ['sem eventos no feed'] });
+                pontuacao = pontuacao + 1000;
+            } else {
+                const o = g.validas[escolhido[i]];
+                opcoes.push({ uc: g.nome, codigo: o.opcao.codigo, indice: o.indiceOriginal, semEventos: false, motivos: o.motivos });
+                pontuacao = pontuacao + o.custoOrdem + o.pontuacaoHorario;
+            }
+        }
+        const conflitosTotais = totalConflitos + 1000 * vazios;
+        const vetor = escolhido.slice();
+        const melhorQue = !melhor || conflitosTotais < melhor.conflitos ||
+            (conflitosTotais === melhor.conflitos && (pontuacao < melhor.pontuacao ||
+                (pontuacao === melhor.pontuacao && vetorMenor(vetor, melhor.vetor))));
+        if (melhorQue) melhor = { conflitos: conflitosTotais, preferencia: totalPreferencia + 1000 * vazios, pontuacao, vetor, opcoes };
+    }
+    function vetorMenor(a, b) {
+        for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i] < b[i];
+        return false;
+    }
+
+    function percorrer(totalConflitos, totalPreferencia, totalPontuacao) {
+        nos++;
+        // limite inferior e escolha do grupo mais apertado entre os que faltam
+        let minimoC = 0, minimoP = 0, grupoEscolhido = -1, chaveMinC = -1, chaveContagem = Infinity;
+        for (const k of livres) {
+            if (escolhido[k] !== -1) continue;
+            const v = grupos[k].validas;
+            let menor = Infinity, quantos = 0;
+            for (let m = 0; m < v.length; m++) {
+                const c = v[m].conflitosExistentes + acumulado[k][m];
+                if (c < menor) { menor = c; quantos = 1; } else if (c === menor) quantos++;
+            }
+            minimoC += menor; minimoP += minimoPontuacao[k];
+            if (menor > chaveMinC || (menor === chaveMinC && quantos < chaveContagem)) { grupoEscolhido = k; chaveMinC = menor; chaveContagem = quantos; }
+        }
+        if (melhor) {
+            const c = totalConflitos + minimoC, p = totalPontuacao + minimoP;
+            if (c > melhor.conflitos) return;
+            if (c === melhor.conflitos) {
+                if (p > melhor.pontuacao + folga(melhor.pontuacao)) return;
+                if (aritmeticaExata && p >= melhor.pontuacao && prefixoMaiorQueOMelhor()) return;
+            }
+        }
+        if (grupoEscolhido === -1) { folha(totalConflitos, totalPreferencia); return; }
+
+        const v = grupos[grupoEscolhido].validas;
+        const ordem = v.map((o, m) => ({ m, c: o.conflitosExistentes + acumulado[grupoEscolhido][m], p: o.custoOrdem + o.pontuacaoHorario }))
+            .sort((x, y) => x.c - y.c || x.p - y.p || x.m - y.m);
+        for (const { m, c } of ordem) {
+            escolhido[grupoEscolhido] = m;
+            propagar(grupoEscolhido, m, 1);
+            percorrer(totalConflitos + c, totalPreferencia + v[m].indiceOriginal, totalPontuacao + v[m].custoOrdem + v[m].pontuacaoHorario);
+            propagar(grupoEscolhido, m, -1);
+            escolhido[grupoEscolhido] = -1;
+        }
+    }
+
+    percorrer(0, 0, 0);
+    // `melhor` só é atribuído dentro de `folha`; o TypeScript não vê essa escrita e estreita-o para `null`.
+    const encontrado = /** @type {{ conflitos: number, preferencia: number, pontuacao: number, opcoes: any[] } | null} */ (melhor);
     const resultado = encontrado
-        ? { ...encontrado, semConflitos: encontrado.conflitos === 0 }
+        ? { opcoes: encontrado.opcoes, conflitos: encontrado.conflitos, preferencia: encontrado.preferencia, pontuacao: encontrado.pontuacao, semConflitos: encontrado.conflitos === 0 }
         : { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
     return { resultado, nos };
 }

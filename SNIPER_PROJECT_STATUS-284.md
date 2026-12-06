@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.282 (round 282, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=283 · app=version.mjs ·
-app_sha256_12=21e3fe9c9e43 (of everything below the app file's own
+**Fingerprint:** seq=284 · app=version.mjs ·
+app_sha256_12=aba9f93e145a (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=dc6c1cff1043 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 283) · matches the
+changelog_sha256_12=26546b767680 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 284) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 284):** o dono disse `ok avança`: **D279 aceite** com a sugestão escrita; a tarefa foi a **P2b2**. **Feito:** `src/otimizador.js` escolhe o grupo mais apertado primeiro e o limite inferior conta os conflitos dos grupos futuros com as escolhas já feitas; o desempate é a menor escolha lexicográfica pela ordem original, por isso a saída é a mesma que a da pesquisa exaustiva. **Medido:** 20×3 de 52 726 para 3 292 nós; 24×3 de 647 353 para 16 330; 30×3 (3 conflitos inevitáveis) 40 s; 40×3 ainda passa de 60 s. Corrigida uma afirmação da R283: o 20×3 não tem conflito inevitável. O limite de 50 mil da proposta não subiu. **Corrido:** raiz 846/846, `npm run check`, `tsc` limpo; testes vistos falhar antes; 7 mutantes vermelhos e 1 quase equivalente não apanhado (dito no CHANGELOG). **Não corrido:** a `cli/`, o mock, as medições no Mac, o CI no GitHub. **Open decisions (R284): D280** (P2b3: trocar o limite de 50 mil combinações por um orçamento de nós com «procura incompleta»; sugestão: sim; razão: o tempo depende do aperto do cenário e não das combinações). **Próxima tarefa:** a **P2b3**, depois de responderes à D280; depois a P2c, a U11, a U12 e a C6.3.
 
 **Last updated (round 283):** o dono disse `avança`: **D278 aceite** com a sugestão escrita; a tarefa foi a **P2b**. **Feito:** `src/otimizador.js` pesquisa com poda e conflitos entre pares em cache, com a mesma saída que a pesquisa de antes (guardada como `otimizarOpcoesExaustivo`, o oráculo dos testes); `otimizarComEstatistica` conta os nós. **Medido:** com solução sem conflitos, 10×10 turmas em 3 ms; com conflito inevitável, 20×3 em 118 ms mas 30×3 não acaba em 60 s. O limite de 50 mil da proposta não subiu. **Corrido:** raiz 842/842, `npm run check`, `tsc` limpo; 6 testes novos vistos falhar antes e 4 mutantes da poda vistos vermelhos. **Não corrido:** a `cli/`, o mock, as medições no Mac, o CI no GitHub. **Open decisions (R283): D279** (P2b2: limite inferior melhor e ordenação dos grupos, com a mesma saída; sugestão: sim; razão: sem isso o limite de 50 mil não pode subir nos horários apertados). **Próxima tarefa:** a **P2b2**, depois de responderes à D279; depois a P2c, a U11, a U12 e a C6.3.
 
