@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.273 (round 273, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.274 (round 274, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=273 · app=version.mjs ·
-app_sha256_12=0055378ff40f (of everything below the app file's own
+**Fingerprint:** seq=274 · app=version.mjs ·
+app_sha256_12=ed9ac785e621 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=ed117e3718bc (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 273) · matches the
+changelog_sha256_12=488930d52636 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 274) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 274):** o dono disse `ok` (a **P5**, sugestão da R273). **Feito: P5a.** `src/prontidao.js` (`avaliarProntidao`): sete itens com semáforo e o que fazer (credenciais, computador, relógio, sessão, cadeias de recurso, alertas, proposta confirmada) e o veredicto `go`, `incompleto` ou `no-go`; o que não foi visto é `por-ver` e nunca conta como verde. **Corrido:** raiz 769/769, `tsc` limpo, `npm run check` inteiro; 12 testes novos vistos a falhar antes; cinco mutantes vermelhos. **Não corrido:** a `cli/` (não mexida), o mock end-to-end, o macOS, o CI no GitHub. **Limite:** é só o núcleo; nenhum comando nem ecrã o usa ainda. **Open decisions (R274): nenhuma.** **Próxima tarefa:** a **P5b** (um `npm run prontidao` que recolhe os resultados que já existem, sem abrir o site por si, e os mostra; falta quem compare a proposta com o retrato); depois a P2, a U11, a U12 e a C6.3 (D208, D269).
 
 **Last updated (round 273):** o dono disse `ok` (sem decisões abertas): a **P3b**. **Feito:** `podarCadeias` (`src/cadeiasDeRecurso.js`) e a proposta (`src/proposta.js`) retira das alternativas as que criam uma cadeia de recurso com sobreposições (nunca a escolhida; sai a de posição mais tardia); `retiradas` diz o que saiu e porquê. **Nenhuma combinação possível da config proposta tem sobreposições.** **Corrido:** raiz 757/757, `cli` 923/923, `tsc` limpo; testes de poda vistos a falhar antes, quatro mutantes vermelhos. **Não corrido:** o `npm run check` inteiro, o mock end-to-end, o assistente a sério, o macOS, o CI no GitHub. **Notado:** o assistente e a CLI ainda não mostram as `retiradas`; a poda pode deixar menos turmas de recurso. **Open decisions (R273): nenhuma.** **Próxima tarefa:** a **P2** (o planeador completo, por camadas; mede-se o espaço de procura antes de prometer) ou a **P5** (a prontidão do dia D). A sugestão é a **P5**, que junta o que já existe num go/no-go (D208: a P3, depois a P2, a P5…); depois a U11, a U12 e a C6.3 (D269).
 

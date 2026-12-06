@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-05T23:55:06.326Z",
- "seal": "1424d6b28212486172d6da18100411cd424bda1e82c9ba21facd549652ef4cbe",
+ "created": "2026-12-06T00:01:38.864Z",
+ "seal": "4cc25c8bf17821812222906a2fdb46f2f6c9e54a463820b926d5e78a1179f839",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 34415,
-   "sha256": "3c366c8704ca171205136131d1aeb0224bdc60234cf17886de9a54fb60b54f0a"
+   "size": 35901,
+   "sha256": "092f8abfea6038b3754a4acd2c13e19736a0fe6f6210a058bfde9702d67e9652"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26722,
-   "sha256": "1fb6a031c6c9a7594468ff313ed7a5e957fc3c6a8eeb47d4878953a34a81a804"
+   "size": 26793,
+   "sha256": "cfed7b094f723cfe8a6580fb30c122ee1298f691cd436b71adf98f3b0e98f7dd"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "88d5447333b22c199be6180ebc5faaded18088dbe0dfb07b280b80493096f6b1"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-273.md",
-   "size": 273835,
-   "sha256": "d0b34c0492bb48f500e827c23a7ead0248806a774e6a6430cd979bbf93110d97"
+   "path": "SNIPER_PROJECT_STATUS-274.md",
+   "size": 274762,
+   "sha256": "e4206ccf4b6b21ff7176ec9a941f35d1c184b97f717b811037d1a785f0751add"
   },
   {
    "path": "chicla.policy.json",
@@ -2004,6 +2004,11 @@
    "sha256": "aa64cccc7574d00ca7d3be16ffc94541a49ebccad439133d8c391885cf628505"
   },
   {
+   "path": "src/prontidao.js",
+   "size": 5886,
+   "sha256": "1a7308e1f1bddb23f22a1cb2868ba704fdf73d25146438630a1124c8ff868499"
+  },
+  {
    "path": "src/proposta.js",
    "size": 9697,
    "sha256": "110a974946fe677f3bbb5b72456714cbed093a47f2e1b5d68824773163abd9e0"
@@ -2499,6 +2504,11 @@
    "sha256": "1514845c526076055353aa193791f2a99aac97f7552d6e98a3fbd4b8cd5e2250"
   },
   {
+   "path": "test/p5-prontidao.test.js",
+   "size": 4837,
+   "sha256": "437aa0bbc140acf6ce1cb6431bef4d7d2986d9d4cfed7dcb16120e2bf84f0ff4"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 3084,
    "sha256": "023cb4ef2fae6af2fe9cd51bc060b4cfd60e80e694fdc689ddf37ce96d4d5279"
@@ -2701,7 +2711,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "9621c8d04906f90cdd43d358988bed4e76945221c2bd95324ab5577d95b8a491"
+   "sha256": "c060a62edc1537143ca02872e30a0651d4d82c272c6d84a5b609b5044b87949c"
   }
  ]
 }
