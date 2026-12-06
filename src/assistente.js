@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarProposta');
 const { caminhoConfig } = require('./config');
+const { lerCalendario } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
 
 /**
@@ -20,15 +21,24 @@ const { NOME_DA_PROPOSTA } = require('./configurar');
  */
 
 /**
- * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number }} pedido
+ * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number }} pedido
  * @returns {Promise<ResultadoDoAssistente>}
  */
 async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento }) {
+    // P2c-2b-2: o calendário pessoal lê-se antes de abrir a plataforma; sem ele (em falta, ilegível, fora da regra) não se propõe.
+    /** @type {string | undefined} */
+    let calendarioIcs;
+    const nomeDoCalendario = preferencias?.calendarioIcs;
+    if (nomeDoCalendario !== undefined && nomeDoCalendario !== '') {
+        const calendario = lerCalendario(nomeDoCalendario, pasta);
+        if (calendario.estado !== 'ok') return { estado: 'leitura-incompleta', motivo: `calendário: ${calendario.motivo}`, lidoEm: (agora ?? (() => new Date()))().toISOString(), retrato: null, proposta: null, caminho: null };
+        calendarioIcs = calendario.texto;
+    }
     const leitura = await lerPlataforma({ fonte, agendadorAtivo, agora });
     if (leitura.estado !== 'completo' || !leitura.retrato) {
         return { estado: 'leitura-incompleta', motivo: leitura.motivo, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta: null, caminho: null };
     }
-    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento });
+    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs });
     const caminho = proposta.estado === 'ok' && proposta.config ? gravarProposta(proposta.config, pasta) : null;
     return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho };
 }
