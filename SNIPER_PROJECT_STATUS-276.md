@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.275 (round 275, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.276 (round 276, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=275 · app=version.mjs ·
-app_sha256_12=4e26bbcdb2e9 (of everything below the app file's own
+**Fingerprint:** seq=276 · app=version.mjs ·
+app_sha256_12=ecd240cb469b (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=466c3cf02d5f (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 275) · matches the
+changelog_sha256_12=c5278b5d5123 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 276) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 276):** o dono disse `instala npm chicla e avança` (aceita a **D270**, a P5c; a parte «fora das entregas» é mudança de regra e ficou à parte, D271). `npm ci` na raiz (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada. **Feito: P5c-1.** `src/prontidaoEstado.js` (`prontidao.estado.json` na raiz: a última medida de `sessao`, `cadeias`, `alertas` e `proposta`, com a data, só estados e contagens, lista fixa de campos, escrita com `fsync`, `0600`) e a vista (`src/prontidao-cli.js`) a ler essas medidas; as que mede na hora nunca são trocadas por uma guardada e o que não se lê fica «por ver». Com as quatro medidas verdes chega a `go`. **Corrido:** raiz 797/797, `tsc` limpo, `npm run check` inteiro; 17 testes novos vistos a falhar antes; doze mutantes vermelhos. **Não corrido:** a `cli/` (não mexida), o mock end-to-end, o macOS, o CI no GitHub. **Limite:** ninguém escreve ainda o ficheiro (P5c-2 e P5c-3), por isso num computador real a vista continua «incompleto». **Open decisions (R276): D271** (`prontidao.estado.json` no `.gitignore` e no `chicla.policy.json`; mudança de regra; sugestão: sim; razão: o primeiro zip depois de o `preflight` o escrever levava-o), **D272** (a P5c parte-se em P5c-1, P5c-2 e P5c-3; sugestão: sim; razão: mais de três ficheiros de código), **D273** (medidas com mais de 24 h contam como por ver; sugestão: sim; razão: a sessão expira e o resto muda) e **D274** (corrigir «Next up» e «Snapshot», parados na R267, numa ronda só de docs; sugestão: sim; razão: é o que o agente lê primeiro e engana). **Próxima tarefa:** a **P5c-2** (o `preflight` escreve a sessão e os alertas, o `verificar` as cadeias), depois de responderes à D271 e à D272; depois a P5c-3, a P2, a U11, a U12 e a C6.3 (D208, D269).
 
 **Last updated (round 275):** o dono disse `ok` (a **P5b**). **Feito:** `npm run prontidao` (`src/prontidao-cli.js`): recolhe credenciais, computador e relógio, mostra a vista da P5a e sai com 0 (go), 1 (no-go) ou 2 (incompleto); sessão, cadeias, alertas e proposta ficam «por ver» com o comando que os mede; excluído da paleta da CLI. **Corrido:** raiz 780/780, `cli` 923/923, `tsc` limpo, `npm run check` inteiro, e o comando neste sandbox (NO-GO, como devia: sem `.env`, rede nem macOS); 11 testes novos vistos a falhar antes; seis mutantes vermelhos. **Não corrido:** o comando no Mac com o `.env` e a rede reais, o mock end-to-end, o CI no GitHub. **Limite:** hoje nunca dá `go` (faltam os quatro itens por ver). **Open decisions (R275): D270** (a **P5c**: guardar o último resultado do `preflight`, do `verificar`, do `ler-plataforma` e dos alertas num ficheiro local, para a vista os ler; sugestão: sim, um ficheiro `prontidao.estado.json` na raiz, fora das entregas (`chicla.policy.json` e `.gitignore`, mudança de regra, pedida à parte), com data e só estados, nunca dados pessoais; razão: sem isto o `prontidao` nunca chega a `go` e a P5 não serve ao go/no-go do dia D). **Próxima tarefa:** a **P5c**, depois de responderes à D270; depois a P2, a U11, a U12 e a C6.3 (D208, D269).
 

@@ -1,17 +1,19 @@
 'use strict';
 /**
- * P5b (C3.11): `npm run prontidao`. Recolhe só o que se mede sem a conta (credenciais, computador, relógio do servidor) e mostra a vista da P5a.
- * Não faz login, não abre a lista de inscrições e não grava nada. Sessão, cadeias de recurso, alertas e proposta ficam «por ver» com o
- * comando que os mede (guardar esses resultados para esta vista é trabalho seguinte). Só pede a hora ao servidor (HEAD), como o preflight.
+ * P5b (C3.11): `npm run prontidao`. Mede na hora o que se mede sem a conta (credenciais, computador, relógio do servidor) e mostra a vista da P5a.
+ * Não faz login, não abre a lista de inscrições e não grava nada. Só pede a hora ao servidor (HEAD), como o preflight.
+ * P5c-1 (D270): sessão, cadeias de recurso, alertas e proposta vêm do último resultado guardado em `prontidao.estado.json` (`src/prontidaoEstado.js`);
+ * o que ainda não foi medido, ou o ficheiro que não se lê, fica «por ver» com o comando que o mede. As medidas guardadas nunca substituem o que se mede na hora.
  */
 const { avaliarProntidao } = require('./prontidao');
 
 /**
  * @param {{ env?: Record<string, string | undefined>, sincronizar?: () => Promise<{ sincronizado: boolean, offsetMs: number, motivo?: string }>,
- *   inspecionar?: (o: { redeOk: boolean }) => { ok: boolean, verificacoes: { nome: string, ok: boolean, detalhe: string }[] } }} [dep]
+ *   inspecionar?: (o: { redeOk: boolean }) => { ok: boolean, verificacoes: { nome: string, ok: boolean, detalhe: string }[] },
+ *   lerMedidas?: () => Record<string, any>, raiz?: string }} [dep]
  */
-async function reunirEntradas({ env = process.env, sincronizar, inspecionar } = {}) {
-    /** @type {{ ambiente?: any, host?: any, relogio?: any }} */
+async function reunirEntradas({ env = process.env, sincronizar, inspecionar, lerMedidas, raiz } = {}) {
+    /** @type {{ ambiente?: any, host?: any, relogio?: any, sessao?: any, cadeias?: any, alertas?: any, proposta?: any }} */
     const entradas = {};
     entradas.ambiente = { utilizador: Boolean(env.INFORESTUDANTE_USER?.trim()), password: Boolean(env.INFORESTUDANTE_PASS?.trim()) };
     try {
@@ -22,6 +24,11 @@ async function reunirEntradas({ env = process.env, sincronizar, inspecionar } = 
     try {
         entradas.host = (inspecionar ?? (o => require('./hostGuard').inspecionarHost(o)))({ redeOk: entradas.relogio.sincronizado });
     } catch (_) { /* sem medida: fica por ver, nunca verde */ }
+    try {
+        const { lerMedidas: lerDoFicheiro, caminhoDasMedidas, medidasParaEntradas } = require('./prontidaoEstado');
+        // só sessão, cadeias, alertas e proposta; as quatro medidas da hora (ambiente, host, relógio) não se trocam por uma guardada
+        Object.assign(entradas, medidasParaEntradas((lerMedidas ?? (() => lerDoFicheiro(caminhoDasMedidas(raiz))))()));
+    } catch (_) { /* ficheiro ilegível: essas medidas ficam por ver, nunca verdes */ }
     return entradas;
 }
 
