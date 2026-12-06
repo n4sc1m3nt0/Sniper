@@ -4,8 +4,8 @@
  * cima) e uma janela de datas, e devolve as horas ocupadas em hora de parede de Lisboa («AAAA-MM-DD HH:MM»).
  *
  * Lê só eventos com hora; os de dia inteiro, os cancelados e os marcados como livres não contam (os de dia inteiro e os livres com um aviso).
- * Expande a recorrência semanal (`FREQ=WEEKLY` com `BYDAY`, `INTERVAL`, `WKST`, `UNTIL` ou `COUNT`, mais `EXDATE` e as ocorrências alteradas por
- * `RECURRENCE-ID`). O que não sabe expandir é RECUSADO com a razão, nunca adivinhado: uma hora ocupada que se perde faz a proposta escolher uma
+ * Expande a recorrência semanal (`FREQ=WEEKLY` com `BYDAY`, `INTERVAL`, `WKST`, `UNTIL` ou `COUNT`) e a diária (`FREQ=DAILY` com `INTERVAL`, `UNTIL`
+ * ou `COUNT`, sem `BYDAY`; R290, D284), mais `EXDATE` e as ocorrências alteradas por `RECURRENCE-ID`. O que não sabe expandir é RECUSADO com a razão, nunca adivinhado: uma hora ocupada que se perde faz a proposta escolher uma
  * turma em cima do emprego do utilizador, por isso quem chama tem de tratar `recusados` como um motivo para não propor.
  *
  * A recorrência conta-se na hora de parede do fuso do evento (um evento «às 9h de Lisboa» fica às 9h depois da mudança de hora) e, em UTC, no
@@ -171,7 +171,7 @@ function lerEventos(texto) {
 // ---------- recorrência semanal ----------
 
 /**
- * @typedef {{ dias: number[], intervalo: number, inicioDaSemana: number, contagem: number | null, ate: { parede: number, zona: string, diaInteiro: boolean, utc: boolean } | null }} RegraSemanal
+ * @typedef {{ diaria: boolean, dias: number[], intervalo: number, inicioDaSemana: number, contagem: number | null, ate: { parede: number, zona: string, diaInteiro: boolean, utc: boolean } | null }} RegraSemanal
  */
 
 /** @param {string} valor @param {number} diaDoInicio */
@@ -184,7 +184,9 @@ function lerRegra(valor, diaDoInicio) {
         partes[chave.trim().toUpperCase()] = resto.join('=').trim();
     }
     for (const chave of Object.keys(partes)) if (!CHAVES_DA_REGRA.has(chave)) throw new Recusa(`a regra de repetição usa ${chave}, que não sei expandir`);
-    if (partes.FREQ !== 'WEEKLY') throw new Recusa(`só sei expandir repetições semanais (FREQ=WEEKLY); esta é FREQ=${partes.FREQ || '?'}`);
+    if (partes.FREQ !== 'WEEKLY' && partes.FREQ !== 'DAILY') throw new Recusa(`só sei expandir repetições semanais e diárias (FREQ=WEEKLY ou FREQ=DAILY); esta é FREQ=${partes.FREQ || '?'}`);
+    const diaria = partes.FREQ === 'DAILY';
+    if (diaria && partes.BYDAY !== undefined) throw new Recusa('FREQ=DAILY com BYDAY (um filtro de dias) não sei expandir');
     if (partes.UNTIL !== undefined && partes.COUNT !== undefined) throw new Recusa('a regra de repetição tem UNTIL e COUNT ao mesmo tempo');
     const intervalo = partes.INTERVAL === undefined ? 1 : +partes.INTERVAL;
     if (!Number.isInteger(intervalo) || intervalo < 1) throw new Recusa(`INTERVAL inválido: «${partes.INTERVAL}»`);
@@ -194,7 +196,7 @@ function lerRegra(valor, diaDoInicio) {
     if (inicioDaSemana === undefined) throw new Recusa(`WKST inválido: «${partes.WKST}»`);
     /** @type {number[]} */
     let dias = [diaDoInicio];
-    if (partes.BYDAY !== undefined) {
+    if (partes.BYDAY !== undefined) { // (só semanal: com FREQ=DAILY já foi recusado acima)
         dias = partes.BYDAY.split(',').map(d => {
             const dia = DIAS[/** @type {keyof typeof DIAS} */ (d.trim().toUpperCase())];
             if (dia === undefined) throw new Recusa(`BYDAY=${partes.BYDAY} usa uma posição ou um dia que não sei expandir`);
@@ -203,7 +205,7 @@ function lerRegra(valor, diaDoInicio) {
         if (!dias.includes(diaDoInicio)) throw new Recusa('o dia do DTSTART não está no BYDAY da regra (o DTSTART e a regra não coincidem)');
     }
     const ate = partes.UNTIL === undefined ? null : lerData(partes.UNTIL, {});
-    return /** @type {RegraSemanal} */ ({ dias: [...new Set(dias)], intervalo, inicioDaSemana, contagem, ate });
+    return /** @type {RegraSemanal} */ ({ diaria, dias: [...new Set(dias)], intervalo, inicioDaSemana, contagem, ate });
 }
 
 /**
@@ -214,6 +216,22 @@ function lerRegra(valor, diaDoInicio) {
  * @param {number} limiteParede ocorrências depois disto já não interessam à janela
  */
 function ocorrencias(regra, inicioParede, zona, limiteParede) {
+    /** O UNTIL já passou para esta ocorrência? (data, instante UTC ou hora de parede, como no semanal) */
+    const passouOUntil = (/** @type {number} */ parede, /** @type {number} */ horaDoDia) => !!regra.ate && (regra.ate.diaInteiro ? parede - horaDoDia > regra.ate.parede
+        : regra.ate.utc ? instanteDaParede(parede, zona) > regra.ate.parede
+            : parede > regra.ate.parede);
+    if (regra.diaria) { // R290 (D284): um dia de parede de cada vez, de `intervalo` em `intervalo`
+        const horaDoInicio = inicioParede - Math.floor(inicioParede / DIA_MS) * DIA_MS;
+        /** @type {number[]} */
+        const diarias = [];
+        for (let n = 0; ; n++) {
+            if (n > MAX_SEMANAS * 7) throw new Recusa('a repetição estende-se por demasiados dias');
+            const parede = inicioParede + n * regra.intervalo * DIA_MS;
+            if (parede > limiteParede || passouOUntil(parede, horaDoInicio)) return diarias;
+            if (regra.contagem !== null && n >= regra.contagem) return diarias;
+            diarias.push(parede);
+        }
+    }
     const dia0 = Math.floor(inicioParede / DIA_MS) * DIA_MS;
     const horaDoDia = inicioParede - dia0;
     const posicao = (/** @type {number} */ dia) => (dia - regra.inicioDaSemana + 7) % 7;

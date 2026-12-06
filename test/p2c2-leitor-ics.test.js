@@ -154,7 +154,7 @@ test('o que não se sabe expandir é recusado com a razão, e os outros eventos 
     const bom = vev('SUMMARY:Bom', 'DTSTART:20260915T090000', 'DTEND:20260915T100000');
     /** @type {[string[], RegExp][]} */
     const casos = [
-        [[...base, 'RRULE:FREQ=DAILY;COUNT=3'], /DAILY|semanal/i],
+        [[...base, 'RRULE:FREQ=DAILY;BYDAY=MO;COUNT=3'], /BYDAY/],
         [[...base, 'RRULE:FREQ=MONTHLY;COUNT=3'], /MONTHLY|semanal/i],
         [[...base, 'RRULE:FREQ=WEEKLY;BYDAY=1MO;COUNT=3'], /posição/],
         [[...base, 'RRULE:FREQ=WEEKLY;BYDAY=MO;BYSETPOS=1;COUNT=3'], /BYSETPOS/],
@@ -214,4 +214,33 @@ test('é puro: o módulo não lê ficheiros nem abre a rede', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'leitorIcs.js'), 'utf8');
     assert.doesNotMatch(fonte, /require\(\s*['"](?:node:)?(?:fs|path|child_process|http|https|net|os)(?:\/promises)?['"]\s*\)/);
     assert.doesNotMatch(fonte, /\bfetch\(/);
+});
+
+// R290 (D284): FREQ=DAILY, com INTERVAL, UNTIL, COUNT e EXDATE; BYDAY com FREQ=DAILY (um filtro) continua recusado.
+test('FREQ=DAILY: COUNT, INTERVAL com UNTIL, e o EXDATE sem descontar do COUNT', () => {
+    const ev = (...regras) => vev('SUMMARY:Turno', 'DTSTART;TZID=Europe/Lisbon:20260914T100000', 'DTEND;TZID=Europe/Lisbon:20260914T120000', ...regras);
+    const contagem = lerIcs(cal(ev('RRULE:FREQ=DAILY;COUNT=3')), { janela: JANELA });
+    assert.deepEqual(horas(contagem), ['2026-09-14 10:00|2026-09-14 12:00', '2026-09-15 10:00|2026-09-15 12:00', '2026-09-16 10:00|2026-09-16 12:00']);
+    const alternados = lerIcs(cal(ev('RRULE:FREQ=DAILY;INTERVAL=2;UNTIL=20260920T000000Z')), { janela: JANELA });
+    assert.deepEqual(horas(alternados).map(h => h.slice(0, 10)), ['2026-09-14', '2026-09-16', '2026-09-18']);
+    const excecao = lerIcs(cal(ev('RRULE:FREQ=DAILY;COUNT=4', 'EXDATE;TZID=Europe/Lisbon:20260915T100000')), { janela: JANELA });
+    assert.deepEqual(horas(excecao).map(h => h.slice(0, 10)), ['2026-09-14', '2026-09-16', '2026-09-17']);
+    assert.deepEqual(contagem.recusados, []);
+});
+
+test('FREQ=DAILY: a hora de parede mantém-se na mudança de hora (25 de outubro) e só entram os dias da janela', () => {
+    const r = lerIcs(cal(vev('SUMMARY:Turno', 'DTSTART;TZID=Europe/Lisbon:20261024T090000', 'DTEND;TZID=Europe/Lisbon:20261024T100000', 'RRULE:FREQ=DAILY;COUNT=5')), { janela: { de: '2026-10-25', ate: '2026-10-27' } });
+    assert.deepEqual(horas(r), ['2026-10-25 09:00|2026-10-25 10:00', '2026-10-26 09:00|2026-10-26 10:00', '2026-10-27 09:00|2026-10-27 10:00']);
+    const utc = lerIcs(cal(vev('SUMMARY:Turno', 'DTSTART:20261024T080000Z', 'DTEND:20261024T090000Z', 'RRULE:FREQ=DAILY;COUNT=3')), { janela: JANELA });
+    assert.deepEqual(horas(utc).map(h => h.slice(0, 16)), ['2026-10-24 09:00', '2026-10-25 08:00', '2026-10-26 08:00']); // em UTC o instante mantém-se: a hora de parede muda
+});
+
+test('FREQ=DAILY sem fim: só conta o que cai dentro da janela', () => {
+    const r = lerIcs(cal(vev('SUMMARY:Turno', 'DTSTART;TZID=Europe/Lisbon:20260901T090000', 'DTEND;TZID=Europe/Lisbon:20260901T100000', 'RRULE:FREQ=DAILY')), { janela: { de: '2026-09-10', ate: '2026-09-12' } });
+    assert.deepEqual(horas(r).map(h => h.slice(0, 10)), ['2026-09-10', '2026-09-11', '2026-09-12']);
+});
+
+test('FREQ=DAILY: um UNTIL só com data inclui esse dia', () => {
+    const r = lerIcs(cal(vev('SUMMARY:Turno', 'DTSTART;TZID=Europe/Lisbon:20260914T100000', 'DTEND;TZID=Europe/Lisbon:20260914T120000', 'RRULE:FREQ=DAILY;UNTIL=20260916')), { janela: JANELA });
+    assert.deepEqual(horas(r).map(h => h.slice(0, 10)), ['2026-09-14', '2026-09-15', '2026-09-16']);
 });

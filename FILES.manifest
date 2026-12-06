@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	5da9a341	28593
+CHANGELOG.md	47e39379	29703
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a76379f3	88147
+FILES.baseline.json	e8a6c5a9	88497
 README.md	48fae802	30307
 ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-289.md	0bf77011	726453
+SNIPER_PROJECT_STATUS-290.md	85078842	728266
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -393,7 +393,7 @@ src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	e692ae62	3942
 src/inscrever.js	4bd11a01	54983
 src/latencia.js	9775ec0d	1555
-src/leitorIcs.js	52802e91	18564
+src/leitorIcs.js	3feca734	20029
 src/ler-plataforma-cli.js	abb6c0ee	4620
 src/lerPlataforma.js	3ab0488d	3599
 src/limpar.js	7237aa0b	4180
@@ -515,7 +515,7 @@ test/outro-aluno.test.js	303a7d59	2378
 test/p2a-espaco-de-procura.test.js	b190f0a5	5390
 test/p2b-poda.test.js	692a37d2	11241
 test/p2c-indisponiveis.test.js	1e257317	13802
-test/p2c2-leitor-ics.test.js	6864566c	16746
+test/p2c2-leitor-ics.test.js	6bce6cfd	19434
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -566,4 +566,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	3afaf406	449
+version.mjs	d949d1aa	449
