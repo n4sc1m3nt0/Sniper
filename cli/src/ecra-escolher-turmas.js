@@ -1,10 +1,11 @@
 // Ecrã de turmas («t») no aspeto da CLI, R166 (T4a, a vista) e R167 (T4b, o estado e o teclado; D178, D179). A vista recebe a proposta já lida
 // e o estado da escolha e não lê nem grava nada (regra 2); o `FluxoTurmas` guarda o estado e trata das teclas. A gravação (`g`, R168, T4c) só escreve em `config.proposto.json`, uma vez, fora da janela da hora H.
 // Substituiu o ecrã de turmas do estilo antigo (apagado); a leitura da proposta está em `proposta.js`.
-import { createElement as h, useReducer, useRef } from 'react';
+import { createElement as h, useReducer, useRef, useEffect } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé
 const MENSAGENS = {
@@ -56,19 +57,20 @@ function visaoGeral(grupos, escolhas, indice) {
 }
 const mais = (chave, n, lado, margem = 1) => h(Box, { key: chave, paddingX: margem }, h(Text, { color: T.secundario }, `  … +${n} ${lado}`));
 
-function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, margem = 1 }) {
+function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, margem = 1, medida }) {
     const grupo = proposta.grupos[indice];
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupo.oferta.length, cursor, espaco);
+    if (medida) medida.indices.current = Array.from({ length: fim - inicio }, (_, i) => inicio + i); // R318 (U12c-4c): os índices REAIS das turmas desenhadas (a janela corta)
     return [
         h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'TURMAS', contagem: `${indice + 1}/${proposta.grupos.length}${proposta.grupos.length > 1 ? `  ${visaoGeral(proposta.grupos, escolhas, indice)}` : ''}`, largura: interior })),
         h(Box, { key: 'grupo', paddingX: margem }, h(Text, { bold: true, color: T.texto, wrap: 'truncate-end' }, nomeDoGrupo(grupo), escolhas[indice] === null ? h(Text, { bold: false, color: T.secundario }, ' · saltado') : null)),
         ...(acima ? [mais('acima', acima, 'acima', margem)] : []),
-        ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
+        h(Box, { key: 'lista', ref: medida?.no, flexDirection: 'column' }, ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
             const aqui = inicio + i === cursor;
             const ordem = marcadas.indexOf(turma);
             return h(Box, { key: turma, paddingX: margem }, h(Box, realce(aqui), h(Text, { wrap: 'truncate-end', color: aqui ? T.marca : T.texto },
                 aqui ? '❯ ' : '  ', ordem >= 0 ? h(Text, { color: T.sucesso }, `◉ ${ordem + 1} `) : h(Text, { color: T.secundario }, '○ '), turma)));
-        }),
+        })),
         ...(abaixo ? [mais('abaixo', abaixo, 'abaixo', margem)] : [])
     ];
 }
@@ -134,7 +136,13 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, marg
  *   proposta: { erro: string | null, grupos: { uc: string, tipo: string | null, oferta: string[] }[], jaPreenchidas: number },
  *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean, resultado?: { gravadas?: number, porEscolher?: number, erro?: string } | null }} props
  */
-export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false, podeConfigurar = false, nota = null }) {
+export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, cursor = 0, marcadas = [], escolhas = [], podeGravar = false, resultado = null, perguntar = false, podeConfigurar = false, nota = null, aoMedirRegioes }) {
+    const medida = { no: useRef(null), indices: useRef(/** @type {number[]} */ ([])) };
+    useEffect(() => { // R318 (U12c-4c): depois de cada desenho, as regiões das turmas do grupo aberto onde ficaram no ecrã (ids `turma:N`); nada as usa ainda (U12d)
+        const p = posicaoAbsoluta(medida.no.current);
+        aoMedirRegioes?.(p ? regioesDosAlvos({ indices: medida.indices.current, x: p.x, y: p.y, largura: p.largura, prefixo: 'turma' }) : []);
+    });
+    useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o ecrã, nada nele é clicável
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R212 (U6d): duas colunas, como o estado
@@ -160,9 +168,9 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
             h(PainelDeGravar, { podeGravar, gravado: resultado?.gravadas !== undefined }))]
             : Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }))
             : largo ? [h(Box, { key: 'corpo', paddingX: 1 },
-                h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Escolha({ proposta, indice, cursor, marcadas, escolhas, interior: interior - DIREITA - 2, espaco, margem: 0 })),
+                h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Escolha({ proposta, indice, cursor, marcadas, escolhas, interior: interior - DIREITA - 2, espaco, margem: 0, medida })),
                 h(PainelDaOrdem, { grupos: proposta.grupos, escolhas, indice, linhas: espaco + 2 }))]
-                : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco })),
+                : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, medida })),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, perguntar
             ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['Enter', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
@@ -222,7 +230,7 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
  * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas }) {
+export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
     const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
@@ -266,5 +274,5 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
             estado.current = novo; redesenhar();
         }
     });
-    return h(EcraTurmas, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current), podeConfigurar, nota: nota.current });
+    return h(EcraTurmas, { modo, hora, colunas, linhas, proposta, ...estado.current, podeGravar: podeGravar(), resultado: resultado.current, perguntar: Boolean(perguntar.current), podeConfigurar, nota: nota.current, aoMedirRegioes });
 }

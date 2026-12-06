@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T22:45:42.779Z",
- "seal": "d19fa58d747a795ef9e61cf14f4ff985919ae3c95b4d0438505bb9f1536e2f5d",
+ "created": "2026-12-06T22:58:38.403Z",
+ "seal": "a8a9256c9692b2b8fcd00d5a0ef3bb2b780427fb64a3daa9f96b3b99462fe54c",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31161,
-   "sha256": "047d836deeff2b9b4ffe88de005f76011ac41910987f2176c693bf01e85e58c6"
+   "size": 32847,
+   "sha256": "1f3ca2c366e4c2d994a52529c5019dd2f285ae6651b0eea9619086e665a7dced"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 30591,
-   "sha256": "2f9f009dea6601cf23f79fef72bfa19de49b7d99a35c746ec55ccfd7a3ccc845"
+   "size": 30712,
+   "sha256": "80351f7cb58f3082d4cbe870a31b4fb1f561ffdc94a29afaf48e96e54674f8e7"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 159020,
-   "sha256": "30fdf8ea0f87bc709bea4eab0b36206dfc9ae30b9d0b9a793cdb72d9b82f2163"
+   "size": 159365,
+   "sha256": "87aed9966ddc4ccda367ae3a3cb0e85cdb4082cecb753bcaf8fba24372722fa7"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-317.md",
-   "size": 767930,
-   "sha256": "039ad9b42d10342a64105238d0840bf57fa1feaab4e1959ae95e1c0805139eb9"
+   "path": "SNIPER_PROJECT_STATUS-318.md",
+   "size": 768927,
+   "sha256": "c5d688a2d0e0d1de4344a4e72c29ebf0f9ceb71450740ff5d4ec044f18afb6d7"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 35160,
-   "sha256": "704ab8a3f5d727ed8c53aa3310af51d280db689f5211cd6957a37572ab9e619b"
+   "size": 35222,
+   "sha256": "90355ccf2f30d437ffc1a5f3dc626774523275476bd5c0cbbe7b5a8e2d811a85"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -190,8 +190,8 @@
   },
   {
    "path": "cli/src/ecra-escolher-turmas.js",
-   "size": 21313,
-   "sha256": "e617376e134afb530fbc290c7b91cc239e3902d50a54668a97958f3eabbafafc"
+   "size": 22268,
+   "sha256": "4a5191996db177217793ca2196e71870ac84e6c1e3888859ce206ae4e0a89e3b"
   },
   {
    "path": "cli/src/ecra-paleta.js",
@@ -692,6 +692,11 @@
    "path": "cli/test/u12c4b-regioes-dos-detalhes.test.js",
    "size": 5720,
    "sha256": "67b4d45db03ca7b00603c9e5d3decccfb3284eb6d8272af3fced3f6f0dbec769"
+  },
+  {
+   "path": "cli/test/u12c4c-regioes-das-turmas.test.js",
+   "size": 5186,
+   "sha256": "58f3f3cfcb0d473a8a18ddca4bd84352677c1b0c0ed8d6e48b23dbe32fcc8f64"
   },
   {
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
@@ -1732,6 +1737,11 @@
    "path": "docs/archive/status/status-archive-done-293-293.md",
    "size": 494,
    "sha256": "29d68728c346c9f3b8894e237201189a88247f35290a193003ade56fd049762d"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-298-298.md",
+   "size": 549,
+   "sha256": "4d7e4c6d7f0d67783dd577bddc28dd699422aaefd312b915b5c33d46392e5cd4"
   },
   {
    "path": "docs/archive/status/status-archive-done-3-3.md",
@@ -3061,7 +3071,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "52606eb103ed9cafb20add9aa21d0c91ae80127e1488dbcae6faea0f74ee1cf4"
+   "sha256": "0f1d1b9d7a99054f1cafdb9b948db87b2fb4ca540681ac207e54839a9c83bf6e"
   }
  ]
 }
