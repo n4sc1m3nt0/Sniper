@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T13:36:19.719Z",
- "seal": "ca5a3c51c405e897d5cff4c15eeb8b36f209a2b7c7c324a00cf29470b50e53a8",
+ "created": "2026-12-06T13:57:31.279Z",
+ "seal": "460c52c1709b017325722831b1afdccb55e0aeb000cc66cdef7cf2e7d298bcd9",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 27313,
-   "sha256": "c8f85ef3ece95ee3b69eabbf767790fc72fcd8a29a49af308075003c0bca8d18"
+   "size": 28593,
+   "sha256": "ac1d5156657f64327b5e5ab671982a8cb513be27ea374f75049f3bb3bc217198"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28009,
-   "sha256": "402d4576de6a739249aeffa9ab2c925479bf7c147b3be01337fdd5d56b84e498"
+   "size": 28147,
+   "sha256": "5da056ddb3bd9dd8fa660f6b9911e48bea8edc0f8afafa2bf26eb34469eea22a"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "2db5fa8ffd1ec8d32b2118577b4c5dacfa872d23411145d576044fedfd54d5ff"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-288.md",
-   "size": 770335,
-   "sha256": "05fe51c0b87de027d05caa86b2345b35e7b7f27ee5789d1f028eece43121115b"
+   "path": "SNIPER_PROJECT_STATUS-289.md",
+   "size": 726453,
+   "sha256": "533cb2a295700029d6eacf682728aa015eb23f32b04721b68d64e2b480279fc3"
   },
   {
    "path": "chicla.policy.json",
@@ -1709,6 +1709,11 @@
    "sha256": "e50a4150ff8cb118f312e71ef3faa90a2cac261b93c660b91968343815d792fb"
   },
   {
+   "path": "docs/archive/status/status-archive-snapshot-next-up-duplicados-288.md",
+   "size": 45994,
+   "sha256": "7ee92b9af99db4b248036b2b156a334f914910a9c88af070e36ced1043113b10"
+  },
+  {
    "path": "docs/mockup/ASPETO-DA-CLI-v2.html",
    "size": 2988233,
    "sha256": "a6cc3f01c2bd6f27daa6240d964b571114c2a70964acd1cf21ac934c8bb8aa01"
@@ -1795,8 +1800,8 @@
   },
   {
    "path": "src/assistente.js",
-   "size": 8775,
-   "sha256": "8dd8884b0fb07a0fb0d4644abf26a4dcb8e5e667d755a9251dcfde07b41b9c36"
+   "size": 8864,
+   "sha256": "b5f228755c556015fd779e332aa730cc144584ea93cb11088e993c81a386fb57"
   },
   {
    "path": "src/cadeiasDeRecurso.js",
@@ -2035,8 +2040,8 @@
   },
   {
    "path": "src/otimizar.js",
-   "size": 3786,
-   "sha256": "9586a15d71b3976f4db038efd23584e632e2a0fd43a72931c360568347bccd8b"
+   "size": 4536,
+   "sha256": "5fc5bb7c1aadb7fc58f62e2427380a1cdfcc07ba0222020b5db59733570c5f7e"
   },
   {
    "path": "src/pontosControlo.js",
@@ -2689,6 +2694,11 @@
    "sha256": "b68a17224100ce4c9b92d249398a452ec11182a66c3e6f56e28d944c5892bb97"
   },
   {
+   "path": "test/r289-notas-fora-da-tarefa.test.js",
+   "size": 2738,
+   "sha256": "0a913a11835ebb874c9ddd2a96a3b99f0edecbac9547f59b0edba9beffe423c5"
+  },
+  {
    "path": "test/reentrada-5xx.test.js",
    "size": 5022,
    "sha256": "7014fe496f3749889f673e832ab24b3d6bc234ea3773ec5db9b21123e9efe4e7"
@@ -2830,8 +2840,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 464,
-   "sha256": "eee7a8f4250f343e63078bece839e244a619549c8da840cd858183bed4434786"
+   "size": 449,
+   "sha256": "b9d4da00190da64b7c1c84444fd2c505d133d69fe08f5d0f785c7d9b97266c8f"
   }
  ]
 }

@@ -8,6 +8,7 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { normalizar, obterEventos } = require('./horarios');
 const { otimizarOpcoes } = require('./otimizador');
+const { validarIndisponiveis, eventosIndisponiveis } = require('./indisponiveis');
 
 async function obterDadosReais(config, env = process.env) {
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
@@ -40,11 +41,24 @@ async function obterDadosReais(config, env = process.env) {
     }
 }
 
+/**
+ * R289: como a proposta (P2c-1), junta as horas indisponíveis às aulas já inscritas como aulas fixas antes de otimizar; uma lista inválida lança.
+ * @param {any[]} cursos
+ * @param {any[]} inscritas
+ * @param {any} [preferencias]
+ */
+function sugerirOpcoes(cursos, inscritas, preferencias = {}) {
+    const erros = validarIndisponiveis(preferencias.indisponiveis);
+    if (erros.length) throw new Error(erros.join(' '));
+    const fixas = eventosIndisponiveis(preferencias.indisponiveis, cursos.flatMap(c => c.opcoes.flatMap((/** @type {any} */ o) => o.eventos)));
+    return otimizarOpcoes(cursos, [...inscritas, ...fixas], preferencias);
+}
+
 async function main() {
     const config = lerConfig();
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
     const { cursos, inscritas } = await obterDadosReais(config);
-    const sugestao = otimizarOpcoes(cursos, inscritas, config.preferenciasHorario || {});
+    const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {});
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
@@ -62,4 +76,4 @@ if (require.main === module) {
 
 if (require.main === module) main().catch(err => { console.error(`Erro ao otimizar: ${err.message}`); process.exitCode = 1; });
 
-module.exports = { obterDadosReais, main };
+module.exports = { obterDadosReais, sugerirOpcoes, main };

@@ -118,7 +118,7 @@ function linhasDoAssistente(r) {
     if ('procuraCompleta' in proposta && proposta.procuraCompleta === false) linhas.push('Procura incompleta: parei ao fim do orçamento de passos; esta é a melhor combinação que achei, pode haver outra melhor. Para uma procura completa escolhe menos UCs (--ucs código,código).');
     if (r.estado === 'recusada') {
         linhas.push('Proposta recusada: as turmas escolhidas sobrepõem-se.');
-        for (const s of proposta.sobreposicoes) linhas.push(`  ${s.a} × ${s.b}: ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`);
+        for (const s of proposta.sobreposicoes) linhas.push(`  ${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`); // R289: «Indisponível: nome» já tem «:»
         linhas.push('Nada foi escrito.');
         return linhas;
     }
