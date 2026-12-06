@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T18:47:14.678Z",
- "seal": "8696307a445a73c2f308e575b3062cb9cf5c27a28158da1f7b332dd1f02ff5f6",
+ "created": "2026-12-06T18:48:36.218Z",
+ "seal": "ff46bdcac6f229483c2234ffbb16b34dde44a5e32e356386cf7c5d004ae3bf7d",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 20835,
-   "sha256": "52cd9e886ab62e73a282d8327792ac604efe3a28615066346ec90429fd14eabe"
+   "size": 22051,
+   "sha256": "bc7743b48f17f33bfa9a405a8d8b6c46f7a265fbb2562c8233985d875aa0d955"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 29250,
-   "sha256": "677cc4795bf264c3ff5cdabbf5b1f7162bd47cdb8559eb8f415ba64d814461cc"
+   "size": 29298,
+   "sha256": "dc6bb5720a94c94b6d7ac2482f50e30b504b04d754651b3794e709e2d58c2a87"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 155857,
-   "sha256": "2cf5eae043da307ffd3e20b76c084542a930a6fa1d3f3b8f9becca5d16cfe144"
+   "size": 156185,
+   "sha256": "7b8d84542a98bac84c1da4bb6190abd2c523bb3552e4cc5aadadb0ee566c7c64"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-305.md",
-   "size": 754132,
-   "sha256": "0a9e982f5f9dd24868255d656f5b722a04ffda88fb581111be36be81b4f19d3a"
+   "path": "SNIPER_PROJECT_STATUS-306.md",
+   "size": 754949,
+   "sha256": "4f9588bf5bf1723a0908bf31f10a5cc29bed21d4d99429d8c2a09974bf0b8973"
   },
   {
    "path": "chicla.policy.json",
@@ -727,6 +727,11 @@
    "path": "docs/AUDIT-CLI-RONDA-256.md",
    "size": 9123,
    "sha256": "8bdde299c8a832e97b30a3fee8e59f997ce9e2acd33d8ceeb66da69d53b7d0a2"
+  },
+  {
+   "path": "docs/AUDIT-NAVEGACAO-RONDA-306.md",
+   "size": 5742,
+   "sha256": "b0d15f738627c848fe7e913e54bf411862e2d70774da4641fc41df1f0c2f445f"
   },
   {
    "path": "docs/AUDIT-NUCLEO-RONDA-249.md",
@@ -2941,7 +2946,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "046189f7673525686518713a95738750adec6bde1a7a6ffdb0270225d7a71f6e"
+   "sha256": "01ec26d708bff23639cf672d1585e4743d87c87f1c2c7ff0682991285d2a48a5"
   }
  ]
 }
