@@ -32,6 +32,7 @@
     "anonimizar": "node src/anonimizar.js",
     "verificar": "node src/verificar.js",
     "deriva": "node src/deriva.js",
+    "medir-espaco": "node src/medir-espaco-cli.js",
     "mock": "node mock/servidor.js",
     "ensaio": "node src/testarFluxoSemelhante.js",
     "ensaio-caos": "node src/ensaioCaos.js"

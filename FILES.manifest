@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	156c8b0b	47318
+CHANGELOG.md	8060c5a9	48758
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	50cdcbb8	85768
+FILES.baseline.json	9f9e6fb7	85922
 README.md	48fae802	30307
-ROADMAP.md	988c0024	146244
-SNIPER_PROJECT_STATUS-281.md	9f96bd31	759710
+ROADMAP.md	a632e51b	147115
+SNIPER_PROJECT_STATUS-282.md	4222371d	761078
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -149,7 +149,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
 docs/DESIGN-CLI.md	87126113	40663
-docs/DESIGN-iA.md	c0100d6d	22765
+docs/DESIGN-iA.md	a2441a29	23721
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -343,7 +343,7 @@ docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
 mock/servidor.js	71eee8be	26426
 package-lock.json	b197303c	15131
-package.json	4f5e55ff	1934
+package.json	b04740c5	1986
 scripts/check.js	cb5d7851	2407
 scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	97e4ee2f	15888
@@ -368,6 +368,7 @@ src/email.js	e0d0c058	2575
 src/ensaioCaos.js	6fbb4dee	5351
 src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
+src/espacoDeProcura.js	d48c6f67	4199
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	9f1df028	4447
@@ -391,6 +392,7 @@ src/listarTurmas.js	8b8fae59	2077
 src/lock.js	2036f457	8598
 src/login.js	b4844df2	3685
 src/maquinaEstados.js	9927ad05	4511
+src/medir-espaco-cli.js	5248a44e	3224
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
@@ -501,6 +503,7 @@ test/nome-do-projeto.test.js	236622fc	4115
 test/notas-rodape.test.js	45d7effb	4310
 test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
+test/p2a-espaco-de-procura.test.js	b190f0a5	5390
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -550,4 +553,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	96f17b67	449
+version.mjs	69aa9cf5	449

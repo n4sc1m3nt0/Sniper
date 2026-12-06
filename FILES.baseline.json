@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T10:45:24.325Z",
- "seal": "3b7cb2c75675875c8c4c921dc121e1cf320385b9b7a5f0d4d966cfc3ee75c789",
+ "created": "2026-12-06T11:05:09.414Z",
+ "seal": "973bc2967a581b59a6f8ca64ef48d870e611923b57b3dfe9ca303a25c9cab1fe",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 47318,
-   "sha256": "ec2e6359656e5717910fac65cd344996f2c769559a6a7837cfc397d885488b6c"
+   "size": 48758,
+   "sha256": "556b1d36dbf9c203f8f4e4aaa54ed5873cc5109b53688f4a56c7a60a925a32a0"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27268,
-   "sha256": "aebad52045b9ccf9f199bd995962d08dda7fd51d0c82525d58aa5e7d172368e7"
+   "size": 27392,
+   "sha256": "3944b8ef30641e26e423b3697dd01ad155f8cbb93ffd7453c5c36fbc4ffce3ee"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 146244,
-   "sha256": "d5e233b1d37ec0d68062bcfd344e37a08ab014b705fa5896f06f097b51ced0ef"
+   "size": 147115,
+   "sha256": "7cc0436ec99f37f85d4155bc2bad177420d19c54cff9fcf90eb06ea3b43bf3de"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-281.md",
-   "size": 759710,
-   "sha256": "3cdac8e1b2c7376f2c9584087f5d9cc9f09438877193ef9a3b4c6cf6d39a2337"
+   "path": "SNIPER_PROJECT_STATUS-282.md",
+   "size": 761078,
+   "sha256": "33fb6ad290613b896e17fb3b882df14b75d2cf67f8348fff1d60dba226fba222"
   },
   {
    "path": "chicla.policy.json",
@@ -755,8 +755,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 22765,
-   "sha256": "5ac8ab641e2a221773193d52378d4d0915e9281a648f334b2a150e1385143876"
+   "size": 23721,
+   "sha256": "68bdd97d122d9ef2cc48e0028752a53e77c4c9326b37cf1c50dedda40e5d5bea"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1725,8 +1725,8 @@
   },
   {
    "path": "package.json",
-   "size": 1934,
-   "sha256": "ac8951a9a4a83f9b116e0c9841e2d4bbd573dbfb5f8aff0d1a9d54164231bd04"
+   "size": 1986,
+   "sha256": "ff7a89c081f1d15988a945cedd0d026c363a9726bfa40b93213991852b131ac1"
   },
   {
    "path": "scripts/check.js",
@@ -1849,6 +1849,11 @@
    "sha256": "9c27f310a63e30347680d051e5d9fc6462921065b61ca4766ce5cf8d4da64fac"
   },
   {
+   "path": "src/espacoDeProcura.js",
+   "size": 4199,
+   "sha256": "ef6c30deeb51e4b3b8a4d8007089f002fcf2b9cdb6eec182eb11b372a8090d95"
+  },
+  {
    "path": "src/esperaArranque.js",
    "size": 3919,
    "sha256": "7616dc7b953f53710f36895720d93aab001451a3462a5d7f13d7b6abe9188c93"
@@ -1962,6 +1967,11 @@
    "path": "src/maquinaEstados.js",
    "size": 4511,
    "sha256": "29cb2b13ee9e254a61a19238945263df095b37abef6f2dca6a28039ae48b400e"
+  },
+  {
+   "path": "src/medir-espaco-cli.js",
+   "size": 3224,
+   "sha256": "86682c7a7b7cc7d0cec044a2c94833c395919baca074195c5fbd440efc3516ba"
   },
   {
    "path": "src/modo.js",
@@ -2514,6 +2524,11 @@
    "sha256": "e3a7cac14672e37500e29cf5fe123180b1d742c7d458eaaaf397cfe96c5eecd3"
   },
   {
+   "path": "test/p2a-espaco-de-procura.test.js",
+   "size": 5390,
+   "sha256": "a1c7aa0d23712d47da1e9351530fb2024217bd294ba080d4c763aa77c5f67faa"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2761,7 +2776,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "0126d4c90456b1b844a804a584db1d27ef929e31d3135f8d811c427e8503e8be"
+   "sha256": "683a8493ebf55ca6a2da3c843dfb95a0eb6ee8fbba3ddfd4194ddbb4f9e67780"
   }
  ]
 }
