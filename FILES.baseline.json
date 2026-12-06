@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T15:33:49.349Z",
- "seal": "749a9deec7a555000d4264acd9ce61e0c3c0f425735539b90de92d1f4fb3170d",
+ "created": "2026-12-06T15:44:43.249Z",
+ "seal": "99a78342b8e7bdc1ccd4262a999253c12ed69c86861632ef40825c513798745d",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 33938,
-   "sha256": "bae66aeecc1c864d3c68f9c976b4194cc6070e2d264a625437b12d33b1f86fa9"
+   "size": 34987,
+   "sha256": "5204b2fbc9af6de7d7a0c5f209ef375707311b534236eeff600d9e1abc7cb649"
   },
   {
    "path": "CLAUDE.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28474,
-   "sha256": "8beee82fe6bddc8484ee697697fa6e9307162aed075ad3547b19825f7ada4695"
+   "size": 28526,
+   "sha256": "fc8c10c5de325c81e849ef2031c3f5ac5ee8cf2bdee4b8253815fa1be8d1f0fb"
   },
   {
    "path": "README.md",
-   "size": 30307,
-   "sha256": "f97e247b7dbde1f458de28d0df04115b965e7606838ea04d407d340c755ea82f"
+   "size": 31475,
+   "sha256": "3c4a3bd9c19f6b143f7501016f0af4e9ad3fc7b7f1a949afcf1756d1c450975f"
   },
   {
    "path": "ROADMAP.md",
@@ -59,9 +59,9 @@
    "sha256": "2db5fa8ffd1ec8d32b2118577b4c5dacfa872d23411145d576044fedfd54d5ff"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-294.md",
-   "size": 736000,
-   "sha256": "6e1c5ca4ac1da7a638ddd0ca7304c50c23328457c539deb3dc336ac1531b1b02"
+   "path": "SNIPER_PROJECT_STATUS-295.md",
+   "size": 738166,
+   "sha256": "83c110d12f722eb3ab11d6a9c40ccfdefdd68650cbbb5e8d5ec77f9c44f9eae8"
   },
   {
    "path": "chicla.policy.json",
@@ -2050,8 +2050,8 @@
   },
   {
    "path": "src/otimizar.js",
-   "size": 4536,
-   "sha256": "5fc5bb7c1aadb7fc58f62e2427380a1cdfcc07ba0222020b5db59733570c5f7e"
+   "size": 6318,
+   "sha256": "dfee758132d5eb295d6816980c52e2fe624db5dd2d22e53dcf667a264d2ae7e0"
   },
   {
    "path": "src/pontosControlo.js",
@@ -2307,6 +2307,11 @@
    "path": "test/d288-assistente-config-invalido.test.js",
    "size": 2601,
    "sha256": "d869226e3c71bd941071df1d310134c940cb5f6a491df0f33f7d58a472c6b227"
+  },
+  {
+   "path": "test/d289-otimizar-calendario.test.js",
+   "size": 4308,
+   "sha256": "14afb2801d27db7f57029ea0ff57becf69e0f88a9befeda0648f85998f726c34"
   },
   {
    "path": "test/datas-lista.test.js",
@@ -2870,8 +2875,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "6a536060c72a74ca82903083a26a57b4a5fcfb3f46e2500ccc6fbcb5e6f2dec7"
+   "size": 449,
+   "sha256": "ad89b137f974cf5cd83202eb68eed47e327a4eb7699e171c3c26cba1440fd7b1"
   }
  ]
 }

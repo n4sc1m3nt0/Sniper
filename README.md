@@ -58,10 +58,12 @@ cp config.example.json config.json
 | `notificacao.ativa` / `ntfyTopic` | Notificações push via ntfy.sh (ver abaixo). |
 | `INFORESTUDANTE_PERFIL` (no `.env`) | Opcional: com `2s-lei`, todos os comandos leem `configs/2s-lei.json` em vez de `config.json` (um perfil por semestre ou curso). Vazio = `config.json`. A pasta `configs/` fica fora do git e das entregas. O estado de cada perfil fica em `configs/<nome>.estado.json` (`ESTADO_PATH` manda, se estiver definido). O `agendador.lock` e o `auth.json` são comuns a todos os perfis, de propósito: a conta é a mesma e só pode haver uma sessão de cada vez. |
 | `notificacao.email` | Opcional: `{ "ativo": true, "para": "…", "de": "…" }`. Envia também cada alerta por email (API do Resend). A chave vai no `.env` como `INFORESTUDANTE_EMAIL_API_KEY`, nunca no `config.json`. |
+| `preferenciasHorario.indisponiveis` | Opcional: horas em que não podes ter aulas (um emprego, por exemplo), por dia da semana: `[{ "dia": "seg", "inicio": "09:00", "fim": "11:00", "nome": "Emprego" }]`. O `assistente` e o `otimizar` tratam-nas como aulas fixas: nunca propõem uma turma que lhes toque. Uma lista inválida recusa-se com a razão. |
+| `preferenciasHorario.calendarioIcs` | Opcional: o **nome** de um ficheiro `.ics` da tua agenda (por exemplo `"agenda.ics"`), que tens de pôr na pasta `calendarios/` (nunca um caminho, nunca outra pasta). O `assistente` e o `otimizar` leem-no antes de abrir a plataforma e juntam as horas ocupadas às aulas fixas, na janela das datas das aulas. Falha fechado: se o ficheiro faltar, for uma ligação simbólica, tiver mais de 1 MiB ou tiver um evento que o leitor não percebe (uma repetição mensal, por exemplo), **não propõe nem sugere nada** e diz porquê, em vez de ignorar a hora. Vazio ou ausente: nada muda. A pasta `calendarios/` fica fora do git e das entregas, como o `config.json`. |
 
 O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.json`.
 
-> `.env`, `config.json` e `auth.json` (sessão guardada) estão no `.gitignore` — **nunca os envies para o GitHub.**
+> `.env`, `config.json`, `auth.json` (sessão guardada) e a pasta `calendarios/` estão no `.gitignore` — **nunca os envies para o GitHub.**
 
 ## Utilização
 
@@ -69,7 +71,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | --- | --- |
 | `npm run verificar` | **Só leitura.** Lê os horários reais das turmas do `config.json` e avisa se a 1.ª opção de cada UC se sobrepõe a outra UC ou a aulas em que já estás inscrito. Corre-o na manhã do dia. |
 | `npm run preflight` | Verifica config, credenciais, espaço em disco e relógio do servidor. Usa `-- --login` para testar login/UCs/turmas reais; `-- --ntfy` para enviar um push de teste (só ntfy); `-- --email` para enviar um email de teste (só email, precisa de `notificacao.email.ativo` e da chave no `.env`). |
-| `npm run otimizar` | **Só leitura.** Sugere uma combinação de turmas sem conflitos e guarda o resultado em `outputs/otimizacao-*.json`. |
+| `npm run otimizar` | **Só leitura.** Sugere uma combinação de turmas sem conflitos (respeitando as horas indisponíveis e o `calendarioIcs`, se os tiveres no `config.json`) e guarda o resultado em `outputs/otimizacao-*.json`. |
 | `npm run estado` | Mostra a fase persistida de cada UC (pendente, gravada, confirmada, incerta, falhada) e avisa das UCs «incertas». |
 | `npm run relatorio` | Gera, em `outputs/`, um relatório Markdown da última execução, incluindo timeline e métricas. Com `-- --posmortem` acrescenta o pós-mortem: o que correu mal e o que fazer, por ordem de urgência (só lê os ficheiros da execução). |
 | `npm run diagnostico` | Cria um ZIP com ficheiros de apoio e texto mascarado. Screenshots são excluídos por omissão; `-- --incluir-screenshots` inclui imagens sem as alterar, para revisão manual. |

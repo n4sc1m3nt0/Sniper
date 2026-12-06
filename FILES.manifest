@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d193ae04	33938
+CHANGELOG.md	f5bfd91a	34987
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	9c106022	89124
-README.md	48fae802	30307
+FILES.baseline.json	8736d283	89460
+README.md	64074189	31475
 ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-294.md	1070cd69	736000
+SNIPER_PROJECT_STATUS-295.md	09ccb74a	738166
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -408,7 +408,7 @@ src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	9c0d5792	16419
-src/otimizar.js	ee58717d	4536
+src/otimizar.js	be1518bc	6318
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	a7cbcdf1	8364
@@ -460,6 +460,7 @@ test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/d288-assistente-config-invalido.test.js	7356df79	2601
+test/d289-otimizar-calendario.test.js	091f7d16	4308
 test/datas-lista.test.js	9a51e51b	5108
 test/datas-por-uc.test.js	8e36bec0	3617
 test/deriva.test.js	2f648de5	1636
@@ -572,4 +573,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a8f4f906	451
+version.mjs	1641c73d	449

@@ -8,7 +8,9 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { normalizar, obterEventos } = require('./horarios');
 const { otimizarOpcoes } = require('./otimizador');
-const { validarIndisponiveis, eventosIndisponiveis } = require('./indisponiveis');
+const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
+const { lerIcs } = require('./leitorIcs');
+const { lerCalendario } = require('./calendarioIcs');
 
 async function obterDadosReais(config, env = process.env) {
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
@@ -43,22 +45,41 @@ async function obterDadosReais(config, env = process.env) {
 
 /**
  * R289: como a proposta (P2c-1), junta as horas indisponíveis às aulas já inscritas como aulas fixas antes de otimizar; uma lista inválida lança.
+ * D289 (R294): com o texto de um `.ics` (`calendarioIcs`) junta também as horas ocupadas dele, na janela das datas das aulas; um evento que o leitor
+ * recusa lança, nomeando-o (uma hora que se perde faria escolher uma turma em cima do emprego do dono).
  * @param {any[]} cursos
  * @param {any[]} inscritas
  * @param {any} [preferencias]
+ * @param {string} [calendarioIcs]
  */
-function sugerirOpcoes(cursos, inscritas, preferencias = {}) {
+function sugerirOpcoes(cursos, inscritas, preferencias = {}, calendarioIcs = undefined) {
     const erros = validarIndisponiveis(preferencias.indisponiveis);
     if (erros.length) throw new Error(erros.join(' '));
-    const fixas = eventosIndisponiveis(preferencias.indisponiveis, cursos.flatMap(c => c.opcoes.flatMap((/** @type {any} */ o) => o.eventos)));
+    const eventosDasTurmas = cursos.flatMap(c => c.opcoes.flatMap((/** @type {any} */ o) => o.eventos));
+    const fixas = eventosIndisponiveis(preferencias.indisponiveis, eventosDasTurmas);
+    if (typeof calendarioIcs === 'string') {
+        const datas = eventosDasTurmas.map((/** @type {any} */ e) => (typeof e.inicioStr === 'string' ? e.inicioStr.slice(0, 10) : '')).filter((/** @type {string} */ d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+        const lido = datas.length ? lerIcs(calendarioIcs, { janela: { de: datas[0], ate: datas[datas.length - 1] } }) : { eventos: [], avisos: [], recusados: [] };
+        if (lido.recusados.length > 0) throw new Error(`calendário: o leitor recusou ${lido.recusados.map((/** @type {any} */ r) => `${r.nome ?? 'um evento'} (${r.motivo})`).join('; ')}.`);
+        fixas.push(...eventosDeHoras(lido.eventos));
+    }
     return otimizarOpcoes(cursos, [...inscritas, ...fixas], preferencias);
 }
 
-async function main() {
+/** @param {{ obter?: typeof obterDadosReais }} [dependencias] `obter` troca a leitura da plataforma (os testes injetam uma). */
+async function main({ obter = obterDadosReais } = {}) {
     const config = lerConfig();
+    /** @type {string | undefined} */
+    let calendarioIcs; // D289: lido antes das credenciais e do browser; em falta, ilegível ou fora da regra, não se otimiza
+    const nomeDoCalendario = config.preferenciasHorario?.calendarioIcs;
+    if (nomeDoCalendario) {
+        const calendario = lerCalendario(nomeDoCalendario);
+        if (calendario.estado !== 'ok') throw new Error(`calendário: ${calendario.motivo}`);
+        calendarioIcs = calendario.texto;
+    }
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
-    const { cursos, inscritas } = await obterDadosReais(config);
-    const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {});
+    const { cursos, inscritas } = await obter(config);
+    const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {}, calendarioIcs);
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
