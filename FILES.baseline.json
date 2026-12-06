@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T19:45:13.708Z",
- "seal": "87af240092a46a34723e6318aad70acab8204b0e4e0ad3fd1a4ba9f416552b57",
+ "created": "2026-12-06T19:55:50.667Z",
+ "seal": "2632a2a8804d4698b1529a7c4dad9b7b2b31fcc20ed6f614852af1469fea69d8",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 15508,
-   "sha256": "27b76b5fd4b96f9d58e800b38eb2315c7ef60776c65a19dc40b048b061600c95"
+   "size": 17674,
+   "sha256": "67d294e71790aee75bd4255dd9d0827e2fd49b74a94d2b3b7cd2424cd13a6128"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 29653,
-   "sha256": "881798fe8b21d96cd8b4e448bddd7b7f077e2fe2bdee8d4dfb811bdf64149c25"
+   "size": 29795,
+   "sha256": "4c359c268b0a1388fc9a50cb3373b6fbe0676d0fe38b2f4d9bbbf4610aca181f"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 156543,
-   "sha256": "b9dbe75529a5fef8811136faa897f6d55a725902ada8ffd7cd31b33040f29798"
+   "size": 156867,
+   "sha256": "207d18b2880978edd3f65f4fa7281e61206759be95194a929a89b7f0986e84ef"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-310.md",
-   "size": 758128,
-   "sha256": "c9b312cf4e05956554cab43093ba30fce42f8300fadb40c633e8213d881dae8f"
+   "path": "SNIPER_PROJECT_STATUS-311.md",
+   "size": 759704,
+   "sha256": "e84c0d573de7a39b5eaf08ac1a123a545373cd1b15ee246c34ace589edd3afd1"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 32060,
-   "sha256": "0bd6bb8417cc0a332e67ddba6a5725b9131fcb0e706a6ca75ea16114a1f2b714"
+   "size": 32138,
+   "sha256": "258db20c369201f46d3ec082cb28f6644569f2d64acd66e86b36dca59cefa783"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -272,6 +272,11 @@
    "path": "cli/src/raiz-do-projeto.js",
    "size": 1262,
    "sha256": "c7fcfe7cf4ad78e832975f3b01a361b9dce79d2a4da41fae15f2cef1f682f391"
+  },
+  {
+   "path": "cli/src/rato.js",
+   "size": 4251,
+   "sha256": "b14d3575f3b4afd72fa113b66612ce4831fb4f28191a163e0eb59fbda2cd53a4"
   },
   {
    "path": "cli/src/resumo-ao-sair.js",
@@ -644,6 +649,11 @@
    "sha256": "c1bcefd3f73eb54d8739f6a9a4f543d88e1534733c3b77489431de6c213b1b1f"
   },
   {
+   "path": "cli/test/u12a-rato-parser.test.js",
+   "size": 7164,
+   "sha256": "75235fb19c47a115aac17d3f408e419d401914825a05313fc73d2a963d4fd873"
+  },
+  {
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
    "size": 4334,
    "sha256": "35b8561481c5b64bd34fc2f2c0a91c77db9b5dd8b51e6e1ba56923d7d157f3df"
@@ -780,8 +790,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 41989,
-   "sha256": "13621f7d05f8fcc79d112ca8d67ed41598a6bb93c64a170263628a4410b12b88"
+   "size": 42601,
+   "sha256": "9254f084ebca441bce70bd4ef0282e78b099e5c30b310bf64943c025147450d1"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -1642,6 +1652,11 @@
    "path": "docs/archive/status/status-archive-done-28-28.md",
    "size": 324,
    "sha256": "cd765990c04b862b6e53fdbb4f6cc6915d6992ea5ff04e4cf58faf27942444b1"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-287-287.md",
+   "size": 482,
+   "sha256": "770b146eeadca0904ed51146cd878ebc9f7f660456fd7f5692ef66fce2329625"
   },
   {
    "path": "docs/archive/status/status-archive-done-29-29.md",
@@ -2976,7 +2991,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "8c708598649c56431dee874017b47c08aa42dcb39542a6dac31e09a3e5d673fc"
+   "sha256": "3dfece7b9c219d5352109621a72d43ecd9b3c2d9f490b09f73683a98697ee710"
   }
  ]
 }

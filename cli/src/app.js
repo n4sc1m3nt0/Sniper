@@ -27,9 +27,9 @@ import { tituloDaJanela } from './titulo-janela.js';
 import { trilhoDoEcra } from './trilho.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
-// O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques. O modo desliga-se sempre à saída.
-export const ATIVAR_RATO = '\u001B[?1000h\u001B[?1006h';
-export const DESATIVAR_RATO = '\u001B[?1006l\u001B[?1000l';
+// O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques (até à U12b). O modo desliga-se sempre à saída.
+// As sequências vivem em `rato.js` (R311, U12a), junto do leitor; aqui só se reexportam para quem já as importa daqui.
+export { ATIVAR_RATO, DESATIVAR_RATO } from './rato.js';
 const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'assistente', 'automacao', 'paleta', 'configurar']); // D193 (R202)
 
 const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');

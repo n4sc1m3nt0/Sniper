@@ -311,6 +311,7 @@ A navegação vem **antes** do rato: o rato aciona as mesmas ações que o tecla
 
 **Partes (a medir na primeira fatia):** (a) um *parser* puro das sequências SGR (`ESC [ < b ; x ; y M|m`; roda = botões 64 e 65), com testes sem terminal; (b) como a app as recebe sem o Ink as descartar (por ver: não sei hoje se se interceta o `stdin` antes do Ink ou de outra forma; decide-se com um teste); (c) regiões clicáveis por ecrã (posição e tamanho de cada linha, a medir no desenho, a 60×20, 80×24 e 120×30); (d) ligar às ações do teclado, sem caminho novo para o que tem efeito real.
 **Por ver:** o Terminal.app, o iTerm2 e o JetBrains a enviarem as sequências como se espera (gate do dono, no Mac).
+**Feito (R311, U12a):** a parte (a). `cli/src/rato.js` (puro, sem terminal): `lerEventoDeRato` lê uma sequência SGR (carregar, largar, roda, movimento, shift/alt/ctrl; `null` para o que não for válido) e `extrairEventosDeRato` tira os eventos de um bloco da entrada, devolve o resto e a sequência cortada no fim (`pendente`). O Esc sozinho é uma tecla e nunca se engole; o que parece rato e é inválido nunca chega à app como teclas. As sequências que ligam e desligam o modo vivem lá (`ATIVAR_RATO`, `DESATIVAR_RATO`). Testes: `cli/test/u12a-rato-parser.test.js`. **Ainda não ligado à app** (U12b).
 
 ### Ordem (D269)
 
