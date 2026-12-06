@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T21:54:39.969Z",
- "seal": "15296cf0d6d8b8b1506bf60a9446d9c54675f9839f1bfe8ea91c238713e3b0d6",
+ "created": "2026-12-06T22:13:30.782Z",
+ "seal": "90703a556e0fe294452d1a32f5066b1efba874b9f3066b5a33300cfb32f9eeec",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25643,
-   "sha256": "826dd10efba7bce93d2a08afd119a7e92f477c218b481df231d23685baca6c98"
+   "size": 27920,
+   "sha256": "84b47f1e938b526fa324540273035f0db272ffcd6ae69e5a7b28877661c87d1c"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 30212,
-   "sha256": "a43523e0e9b9d4c9b207020f73ef1eddcf9511f9bd4a583f319eda12c3f3e233"
+   "size": 30340,
+   "sha256": "66928ae8e5a51a13627f37cfdebf7a312c0d9c51fa67ee396e203ef468221019"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 158033,
-   "sha256": "c2956d8113472cbf92ea47dd67445c0f40f8b2d1c2000684ea1149218161dc22"
+   "size": 158470,
+   "sha256": "e7c87f05b218cdb47c8a94ae1ce2bd02e6ffa55a2b4be498d894cb03a4d3e7c1"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-314.md",
-   "size": 764172,
-   "sha256": "eb3a43f3205e8dc6e9a53293a70b219d72bbbed4b583c6f77868b16eff65276d"
+   "path": "SNIPER_PROJECT_STATUS-315.md",
+   "size": 765839,
+   "sha256": "81868c5b518e669fd47bd626ada20440bbd614dc046c3096993cd4edb54bbd53"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 33023,
-   "sha256": "c5a3101163f24cd337af15c138fb1117276f042ee2ea254e4fafbdc6fc9d2b07"
+   "size": 35036,
+   "sha256": "d4a26b44d53c8a2c72423315a17f1e5f0a61dadef0b83df832d78072b05628cc"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -285,8 +285,8 @@
   },
   {
    "path": "cli/src/regioes.js",
-   "size": 3994,
-   "sha256": "ec320f7a29be28c7cf13a5ae63739944e4a21ce2175a802f480e145fec70fc30"
+   "size": 4782,
+   "sha256": "9893abd1e62bfb0537d94eea23abc91256180dafe609a2a71647c50d82844ed1"
   },
   {
    "path": "cli/src/resumo-ao-sair.js",
@@ -677,6 +677,11 @@
    "path": "cli/test/u12c2-regioes-do-rodape.test.js",
    "size": 5910,
    "sha256": "8e501ff65f1c12fdf86597ca524e66cfe91c765e613fc08c8e19fdd416a0f71c"
+  },
+  {
+   "path": "cli/test/u12c3-regioes-dos-alvos-e-medida.test.js",
+   "size": 8512,
+   "sha256": "4305e9afcc3289b2a9da5eebf447d44cb68b7ad6109273134cd29103b9e70d24"
   },
   {
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
@@ -1702,6 +1707,11 @@
    "path": "docs/archive/status/status-archive-done-290-290.md",
    "size": 414,
    "sha256": "8c08fcb285831209a233029bbebd85a670caa839cfa04a3fe7914b40ee6c342f"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-291-291.md",
+   "size": 383,
+   "sha256": "ab76cd048ec13872ed2c56a8f5cf0de6e4b234796459c8c2ecb6d9a0c0560ddc"
   },
   {
    "path": "docs/archive/status/status-archive-done-3-3.md",
@@ -3030,8 +3040,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "7b07dcc13d7aab52ffb9cb0d544646cca4063b02ed6a56356edc88b874fb76d3"
+   "size": 451,
+   "sha256": "5802d50420d817a8c134cf7b1675dd2e8f3db301beff76135d7f1acf6a63e87b"
   }
  ]
 }

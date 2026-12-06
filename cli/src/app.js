@@ -25,9 +25,10 @@ import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaleta, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-paleta.js';
 import { tituloDaJanela } from './titulo-janela.js';
 import { trilhoDoEcra } from './trilho.js';
+import { posicaoAbsoluta, regioesDosAlvos, regioesDoRodape } from './regioes.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
-// O Ink descarta as sequências de rato; desde a U12b (R312) a `fonte-do-rato.js` tira-as do stdin e a App recebe os eventos em `aoRato` (ainda sem fazer nada com eles: U12c e U12d). O modo desliga-se sempre à saída.
+// O Ink descarta as sequências de rato; desde a U12b (R312) a `fonte-do-rato.js` tira-as do stdin e a App recebe os eventos em `aoRato` (R315, U12c-3: com as regiões medidas como 2.º argumento; ainda sem fazer nada com eles: U12d). O modo desliga-se sempre à saída.
 // As sequências vivem em `rato.js` (R311, U12a), junto do leitor; aqui só se reexportam para quem já as importa daqui.
 export { ATIVAR_RATO, DESATIVAR_RATO } from './rato.js';
 const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'assistente', 'automacao', 'paleta', 'configurar']); // D193 (R202)
@@ -153,7 +154,7 @@ function Registo({ estado, largura, n, crescer = true }) {
 }
 
 /** O 80×24: a mesma informação em menos linhas (situação, hora H e prontidão numa linha cada). */
-function CorpoCompacto({ estado, colunas, linhas, vivas, consola }) {
+function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }) {
     const interior = colunas - 2;
     const prontidao = resumoDaProntidao(estado.prontidao);
     const feitos = estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, '  ', h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓' : '○'), `${p.nome.trim()} ${p.hora}`));
@@ -162,21 +163,40 @@ function CorpoCompacto({ estado, colunas, linhas, vivas, consola }) {
         ...Veredicto({ estado }),
         h(Box, { key: 'alvos', paddingX: 1, flexDirection: 'column' },
             h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: interior }),
-            h(LinhasDosAlvos, { estado })),
+            h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado }))),
         h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
             : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4 }))
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4 })))
+    ];
+}
+
+/**
+ * As regiões clicáveis do Estado (R315, U12c-3), medidas DEPOIS de desenhar: a lista de alvos e o rodapé, onde ficaram no ecrã. Um nó que não
+ * existe (o ecrã pequeno demais, a lista vazia) não dá região. As teclas vêm de `teclasDoRodape`, a mesma fonte do desenho. Nunca lança.
+ * @returns {{ id: string, x: number, y: number, largura: number, altura: number }[]}
+ */
+export function medirRegioes({ estado, vivas, colunas, linhas, noAlvos, noRodape }) {
+    const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
+    const alvos = posicaoAbsoluta(noAlvos);
+    const rodape = posicaoAbsoluta(noRodape);
+    const { teclas } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 4 });
+    return [
+        ...(alvos ? regioesDosAlvos({ quantidade: estado.alvos.length, x: alvos.x, y: alvos.y, largura: alvos.largura }) : []),
+        ...(rodape ? regioesDoRodape({ teclas, x: rodape.x, y: rodape.y, largura: rodape.largura }) : [])
     ];
 }
 
 /** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. */
-export function EcraEstado({ estado, colunas, linhas, vivas, consola }) {
+export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes }) {
+    const refs = { alvos: useRef(null), rodape: useRef(null) };
+    useEffect(() => { aoMedirRegioes?.(medirRegioes({ estado, vivas, colunas, linhas, noAlvos: refs.alvos.current, noRodape: refs.rodape.current })); }); // depois de cada desenho: as regiões seguem o que ficou mesmo no ecrã
+    useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
     const raiz = raizDoEcra({ colunas, linhas });
     if (colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS) return h(PequenoDemais, { colunas, linhas });
-    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola }));
+    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
     const nRegisto = Math.max(1, linhas - LINHAS_FIXAS);
@@ -189,7 +209,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola }) {
         h(Box, { paddingX: 1 },
             h(Box, { flexDirection: 'column', width: esquerda, marginRight: 2 },
                 h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: esquerda }),
-                h(LinhasDosAlvos, { estado }),
+                h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado })),
                 h(Text, null, ' '),
                 h(Titulo, { nome: 'SITUAÇÃO', largura: esquerda }),
                 h(Text, { color: T.texto }, `  ${estado.situacao[0]}`),
@@ -199,7 +219,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola }) {
         ...(consola && nRegisto - registoCurto - 1 >= 2
             ? [h(Registo, { key: 'registo', estado, largura: interior, n: registoCurto, crescer: false }), h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: nRegisto - registoCurto - 1 })] // R226 (U10): o resumo em cima, o bruto por baixo
             : [h(Registo, { key: 'registo', estado, largura: interior, n: nRegisto })]),
-        h(Box, { paddingX: 1 }, h(Rodape, { janela: estado.janela, vivas, comAlvos: estado.alvos.length > 0, largura: colunas - 4 })));
+        h(Box, { paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, comAlvos: estado.alvos.length > 0, largura: colunas - 4 }))));
 }
 
 /**
@@ -280,12 +300,13 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const estadoVisto = achado >= 0 ? { ...estado, selecionado: achado } : estado; // a `▌` e os detalhes seguem a escolha
     const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
+    const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
     aoRatoAgora.current = aoRato;
     useEffect(() => {
         if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
         rato?.ligar();
-        const deixarDeOuvir = rato?.ouvir?.(evento => aoRatoAgora.current?.(evento)); // R312 (U12b): os eventos de rato chegam por aqui; o que fazem é da U12c e da U12d
+        const deixarDeOuvir = rato?.ouvir?.(evento => aoRatoAgora.current?.(evento, regioesRef.current)); // R312 (U12b): os eventos de rato chegam por aqui; o que fazem é da U12c e da U12d
         return () => { deixarDeOuvir?.(); rato?.desligar(); };
     }, [ecraDeTexto]);
     useEffect(() => {
@@ -348,7 +369,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     if (ecra === 'ajuda') return h(EcraAjuda, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
-    return h(EcraEstado, { estado: estadoVisto, vivas, consola, ...tamanho });
+    return h(EcraEstado, { estado: estadoVisto, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
     return h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior }) }, vista()); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

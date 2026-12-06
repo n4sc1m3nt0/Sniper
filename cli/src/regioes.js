@@ -43,6 +43,17 @@ export function posicaoAbsoluta(no) {
     }
 }
 
+/**
+ * As regiões das linhas da lista de alvos (R315, U12c-3): uma linha por alvo, uma por baixo da outra, a começar em `x`, `y` (a primeira
+ * linha da lista, a partir de 1), todas com a largura da lista. O id é `alvo:` e o índice. Sem alvos, ou com medida inválida, não há regiões. Nunca lança.
+ * @param {{ quantidade?: number, x?: number, y?: number, largura?: number }} [medida]
+ * @returns {{ id: string, x: number, y: number, largura: number, altura: number }[]}
+ */
+export function regioesDosAlvos({ quantidade, x, y, largura } = {}) {
+    if (![quantidade, x, y, largura].every(Number.isFinite) || quantidade <= 0 || largura <= 0) return [];
+    return Array.from({ length: Math.floor(quantidade) }, (_, i) => ({ id: `alvo:${i}`, x, y: y + i, largura, altura: 1 }));
+}
+
 /** As teclas do rodapé que só ABREM um ecrã. `q` (sai) e `↑↓` (escolhem) ficam de fora, e nunca por clique o que tem efeito fora do ecrã (D268). */
 const TECLAS_CLICAVEIS = new Set(['?', 'd', ':', 'e', 'i', 't', 'a', 'c']);
 
