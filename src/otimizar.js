@@ -12,6 +12,11 @@ const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('
 const { lerIcs } = require('./leitorIcs');
 const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 
+/** D302: os docentes de uma turma, a união dos das suas aulas, sem repetidos e por ordem. */
+function docentesDasAulas(/** @type {{ docentes?: string[] }[]} */ aulas) {
+    return [...new Set(aulas.flatMap(a => a.docentes ?? []))].sort((a, b) => a.localeCompare(b));
+}
+
 async function obterDadosReais(config, env = process.env) {
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
     const browser = await chromium.launch({ headless: true });
@@ -26,14 +31,15 @@ async function obterDadosReais(config, env = process.env) {
         for (const uc of config.unidadesCurriculares) {
             await garantirNaListaDeInscricoes(page, () => {});
             if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) throw new Error(`Não encontrei a UC "${uc.nome}".`);
-            const eventos = await obterEventos(page);
+            const eventos = await obterEventos(page, 24, { comDocentes: true }); // D302: os docentes só servem ao custo; não vão para o ficheiro de saída
             for (const e of eventos) if (e.inscrita) inscritas.set(`${e.id}|${e.inicioStr}`, e);
             const nome = normalizar(uc.nome);
             cursos.push({
                 nome: uc.nome,
                 opcoes: uc.opcoes.map(codigo => ({
                     codigo,
-                    eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase())
+                    eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase()).map(({ docentes, ...resto }) => resto),
+                    docentes: docentesDasAulas(eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase()))
                 }))
             });
         }
@@ -103,4 +109,4 @@ if (require.main === module) {
 
 if (require.main === module) main().catch(err => { console.error(`Erro ao otimizar: ${err.message}`); process.exitCode = 1; });
 
-module.exports = { obterDadosReais, sugerirOpcoes, main };
+module.exports = { obterDadosReais, sugerirOpcoes, docentesDasAulas, main };

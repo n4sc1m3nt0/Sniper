@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	e6eb3d21	19909
+CHANGELOG.md	14b1599b	20835
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	198c5841	91221
+FILES.baseline.json	2653303f	91564
 README.md	ab91fd1f	32705
-ROADMAP.md	f2699a2a	155825
-SNIPER_PROJECT_STATUS-304.md	de736094	753449
+ROADMAP.md	b63e97fa	155857
+SNIPER_PROJECT_STATUS-305.md	fe5174ac	754132
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -393,7 +393,7 @@ src/exportarPagina.js	808b11c8	3635
 src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
 src/heartbeat.js	6ba83462	3421
-src/horarios.js	aeac7caa	6833
+src/horarios.js	d9a3c9f9	7068
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
@@ -413,7 +413,7 @@ src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	484654e5	18974
-src/otimizar.js	c70617e9	6896
+src/otimizar.js	1b47223a	7487
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	a7cbcdf1	8364
@@ -467,6 +467,7 @@ test/contrato-fixtures.test.js	8275aa9b	13763
 test/d288-assistente-config-invalido.test.js	7356df79	2601
 test/d289-otimizar-calendario.test.js	0276a7b7	6667
 test/d291-assistente-avisos-ics.test.js	d7bb1266	4797
+test/d302-otimizar-docentes.test.js	9b737a25	1928
 test/datas-lista.test.js	9a51e51b	5108
 test/datas-por-uc.test.js	8e36bec0	3617
 test/deriva.test.js	2f648de5	1636
@@ -585,4 +586,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	22c849cf	449
+version.mjs	cdec723d	449

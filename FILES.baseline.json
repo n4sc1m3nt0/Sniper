@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T18:40:43.385Z",
- "seal": "7b93b03e17c1296d35fde0d3ee8a53f9e78c2ba922bed9de47112c2d4ae18ea2",
+ "created": "2026-12-06T18:47:14.678Z",
+ "seal": "8696307a445a73c2f308e575b3062cb9cf5c27a28158da1f7b332dd1f02ff5f6",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19909,
-   "sha256": "b007905aa3fdb52d8baeb4d3c0598cbe854633604a3c5d0186d26a50d3e33eeb"
+   "size": 20835,
+   "sha256": "52cd9e886ab62e73a282d8327792ac604efe3a28615066346ec90429fd14eabe"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 29200,
-   "sha256": "8f30f40e4067fbb3b019a1b028cbe56a6fb0bd73cb2bd73078870e622626f5c4"
+   "size": 29250,
+   "sha256": "677cc4795bf264c3ff5cdabbf5b1f7162bd47cdb8559eb8f415ba64d814461cc"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 155825,
-   "sha256": "1e11f3526e8ee904eb0736e0b9d9cf68f8f63b7a7b33d48fe4413ae0f5e1c3c0"
+   "size": 155857,
+   "sha256": "2cf5eae043da307ffd3e20b76c084542a930a6fa1d3f3b8f9becca5d16cfe144"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-304.md",
-   "size": 753449,
-   "sha256": "1262a6147f01958bcbf4da76c5a109d43ba54cdd938dbb3b2c45a91cf38d9428"
+   "path": "SNIPER_PROJECT_STATUS-305.md",
+   "size": 754132,
+   "sha256": "0a9e982f5f9dd24868255d656f5b722a04ffda88fb581111be36be81b4f19d3a"
   },
   {
    "path": "chicla.policy.json",
@@ -1975,8 +1975,8 @@
   },
   {
    "path": "src/horarios.js",
-   "size": 6833,
-   "sha256": "b3599579425cd331dfb3592103a06f6983dd80f5fd96e0b8b835e992b5e6f35e"
+   "size": 7068,
+   "sha256": "3cd5526efd6bf2013657ffb723fbbf6ab0879545fea4c204c6dc8bf33ff8e512"
   },
   {
    "path": "src/hostGuard.js",
@@ -2075,8 +2075,8 @@
   },
   {
    "path": "src/otimizar.js",
-   "size": 6896,
-   "sha256": "b9f3f6b88358bb6f7fa8ef8297d09029568919e70636176cd5baa93e0f4a1de4"
+   "size": 7487,
+   "sha256": "f2df5a51876b7ed4ea34b284a0f31c8382f76c6d7422d77b7e657f44b4cbdcdd"
   },
   {
    "path": "src/pontosControlo.js",
@@ -2342,6 +2342,11 @@
    "path": "test/d291-assistente-avisos-ics.test.js",
    "size": 4797,
    "sha256": "0b46206b1df57017688bb45d99a115af8ec0f866a92b2e64f5473955ae8ddf5f"
+  },
+  {
+   "path": "test/d302-otimizar-docentes.test.js",
+   "size": 1928,
+   "sha256": "bdaf10f466b07fcc40db24db901bf231aa3ba843ef5a7e20ee219601f99c7f04"
   },
   {
    "path": "test/datas-lista.test.js",
@@ -2936,7 +2941,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "a49a23cba195b3a826d8cd1aa5f185cb4071dffbb100218c7ec9378f2021515e"
+   "sha256": "046189f7673525686518713a95738750adec6bde1a7a6ffdb0270225d7a71f6e"
   }
  ]
 }

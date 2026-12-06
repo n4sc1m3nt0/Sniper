@@ -83,8 +83,11 @@ async function obterFeedBruto(page, semanas = 24) {
     }, semanas);
 }
 
-/** O feed já interpretado e sem eventos repetidos. */
-async function obterEventos(page, semanas = 24) {
+/**
+ * O feed já interpretado e sem eventos repetidos.
+ * D302: com `comDocentes` cada evento leva `docentes` (dados de terceiros, D299: só a pedido, para os nomes não irem parar a outros sítios).
+ */
+async function obterEventos(page, semanas = 24, { comDocentes = false } = {}) {
     const brutos = await obterFeedBruto(page, semanas);
 
     const vistos = new Set();
@@ -94,7 +97,7 @@ async function obterEventos(page, semanas = 24) {
         if (vistos.has(chave)) continue;
         vistos.add(chave);
         const e = interpretarEvento(b);
-        if (!Number.isNaN(e.inicio) && !Number.isNaN(e.fim)) eventos.push(e);
+        if (!Number.isNaN(e.inicio) && !Number.isNaN(e.fim)) eventos.push(comDocentes ? { ...e, docentes: docentesDoEvento(b) } : e);
     }
     return eventos;
 }
