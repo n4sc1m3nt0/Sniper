@@ -57,13 +57,17 @@ function sugerirOpcoes(cursos, inscritas, preferencias = {}, calendarioIcs = und
     if (erros.length) throw new Error(erros.join(' '));
     const eventosDasTurmas = cursos.flatMap(c => c.opcoes.flatMap((/** @type {any} */ o) => o.eventos));
     const fixas = eventosIndisponiveis(preferencias.indisponiveis, eventosDasTurmas);
+    /** @type {string[] | undefined} */
+    let calendarioAvisos; // D290: os eventos do .ics que NÃO contaram como hora ocupada (livres, dia inteiro, sem fim); só com calendário
     if (typeof calendarioIcs === 'string') {
         const datas = eventosDasTurmas.map((/** @type {any} */ e) => (typeof e.inicioStr === 'string' ? e.inicioStr.slice(0, 10) : '')).filter((/** @type {string} */ d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
         const lido = datas.length ? lerIcs(calendarioIcs, { janela: { de: datas[0], ate: datas[datas.length - 1] } }) : { eventos: [], avisos: [], recusados: [] };
         if (lido.recusados.length > 0) throw new Error(`calendário: o leitor recusou ${lido.recusados.map((/** @type {any} */ r) => `${r.nome ?? 'um evento'} (${r.motivo})`).join('; ')}.`);
         fixas.push(...eventosDeHoras(lido.eventos));
+        calendarioAvisos = lido.avisos;
     }
-    return otimizarOpcoes(cursos, [...inscritas, ...fixas], preferencias);
+    const sugestao = otimizarOpcoes(cursos, [...inscritas, ...fixas], preferencias);
+    return calendarioAvisos === undefined ? sugestao : { ...sugestao, calendarioAvisos };
 }
 
 /** @param {{ obter?: typeof obterDadosReais }} [dependencias] `obter` troca a leitura da plataforma (os testes injetam uma). */
@@ -80,6 +84,7 @@ async function main({ obter = obterDadosReais } = {}) {
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
     const { cursos, inscritas } = await obter(config);
     const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {}, calendarioIcs);
+    for (const aviso of /** @type {string[]} */ (sugestao.calendarioAvisos ?? [])) console.log(`AVISO: calendário ${aviso}`); // D290: o que o leitor de .ics não contou
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);

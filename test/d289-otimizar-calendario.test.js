@@ -66,3 +66,40 @@ test('main: lê calendarios/<nome> e passa o texto ao otimizador (a TP1, em cima
         if (pass === undefined) delete process.env.INFORESTUDANTE_PASS; else process.env.INFORESTUDANTE_PASS = pass;
     }
 });
+
+// ---- D290 (R295): os avisos do leitor de .ics (eventos que NÃO contam como hora ocupada) aparecem no otimizar ----
+const LIVRE = 'SUMMARY:Aniversario|DTSTART;TZID=Europe/Lisbon:20260914T090000|DTEND;TZID=Europe/Lisbon:20260914T110000|TRANSP:TRANSPARENT';
+const DIA_INTEIRO = 'SUMMARY:Feriado|DTSTART;VALUE=DATE:20260914|DTEND;VALUE=DATE:20260915';
+
+test('D290: sugerirOpcoes devolve os avisos do leitor (só com calendário); o evento ignorado não muda a escolha', () => {
+    assert.equal('calendarioAvisos' in sugerirOpcoes(cursos, [], {}), false);
+    const r = sugerirOpcoes(cursos, [], {}, cal(LIVRE, DIA_INTEIRO));
+    assert.equal(r.calendarioAvisos.length, 2);
+    assert.match(r.calendarioAvisos.join('\n'), /Aniversario.*livre/);
+    assert.match(r.calendarioAvisos.join('\n'), /Feriado.*dia inteiro/);
+    assert.equal(r.opcoes[0].codigo, 'TP1');
+    assert.deepEqual(sugerirOpcoes(cursos, [], {}, cal(SEG)).calendarioAvisos, []);
+});
+
+test('D290: main escreve «AVISO: …» por cada evento que não contou', async () => {
+    const antes = process.cwd();
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d290-'));
+    fs.mkdirSync(path.join(d, 'calendarios'));
+    fs.writeFileSync(path.join(d, 'calendarios', 'agenda.ics'), cal(LIVRE));
+    fs.writeFileSync(path.join(d, 'config.json'), JSON.stringify({ unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['TP1', 'TP2'] }], preferenciasHorario: { calendarioIcs: 'agenda.ics' } }));
+    const user = process.env.INFORESTUDANTE_USER, pass = process.env.INFORESTUDANTE_PASS;
+    process.env.INFORESTUDANTE_USER = 'x'; process.env.INFORESTUDANTE_PASS = 'y';
+    /** @type {string[]} */ const linhas = [];
+    const log = console.log; console.log = (/** @type {any[]} */ ...a) => { linhas.push(a.join(' ')); };
+    process.chdir(d);
+    try {
+        await main({ obter: async () => ({ cursos, inscritas: [] }) });
+        const avisos = linhas.filter(l => l.startsWith('AVISO: '));
+        assert.equal(avisos.length, 1);
+        assert.match(avisos[0], /Aniversario.*livre/);
+    } finally {
+        process.chdir(antes); console.log = log;
+        if (user === undefined) delete process.env.INFORESTUDANTE_USER; else process.env.INFORESTUDANTE_USER = user;
+        if (pass === undefined) delete process.env.INFORESTUDANTE_PASS; else process.env.INFORESTUDANTE_PASS = pass;
+    }
+});
