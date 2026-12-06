@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	9d5d6d58	19573
+CHANGELOG.md	d5b516ec	18075
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	f611926f	86866
+FILES.baseline.json	fa6c3a6f	87047
 README.md	48fae802	30307
-ROADMAP.md	0e2ac411	149746
-SNIPER_PROJECT_STATUS-285.md	60cbdeeb	764521
+ROADMAP.md	d4fff48c	149772
+SNIPER_PROJECT_STATUS-286.md	8df4fe0f	765105
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -48,7 +48,7 @@ cli/src/mapa-ecras.js	5652275f	3732
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	26f22e53	1865
-cli/src/paleta.js	e491c168	2074
+cli/src/paleta.js	aa5f9a65	2090
 cli/src/pecas.js	c9ba9090	6057
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
@@ -110,7 +110,7 @@ cli/test/navegacao-ctrl-c.test.js	bb943213	5594
 cli/test/navegacao-ecras.test.js	c301b12e	6619
 cli/test/nome-no-cabecalho.test.js	a2fca1e6	1472
 cli/test/painel-porque.test.js	1bca1556	1327
-cli/test/paleta.test.js	684a30ad	2560
+cli/test/paleta.test.js	0e85af5d	2859
 cli/test/proposta.test.js	ce66eabf	3220
 cli/test/rodape-navegacao.test.js	34ae5e75	5762
 cli/test/sem-avisos-no-stderr.test.js	8c80895c	3588
@@ -182,6 +182,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-259-273.md	252a3ead	32352
 docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md	dd625652	1149
 docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md	2fcce7ac	1779
 docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md	d1dbf534	2032
+docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md	0b930754	2901
 docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md	f2b099c8	931
 docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md	5587063a	1181
 docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md	1f551a9f	968
@@ -557,4 +558,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	469064cd	451
+version.mjs	05deddf5	451

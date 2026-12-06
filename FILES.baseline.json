@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T12:10:18.618Z",
- "seal": "3b924adf57a872d8366346114c51bffd3a4dd131a5764bdc5a2d8d4036b09537",
+ "created": "2026-12-06T12:35:55.855Z",
+ "seal": "4fe270073c43348a106726415c054722544150a6d114ac518db8396af08b805f",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19573,
-   "sha256": "86d487223ccc833bf739622bccc3d353eeb39b339c650f2250f417e119ecac3b"
+   "size": 18075,
+   "sha256": "c43d923f0ed5649344f6c33f41c6ec75b269e6c905d1a0695fb832666e9df1bc"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27651,
-   "sha256": "547cb48b425721e357426aa3bfbca572e391753c9a4619974eb90a7c935954cf"
+   "size": 27724,
+   "sha256": "fd59774e6f8c7c8ebecef1ce68e5c3b9c29ae73f2f44452b2a2114f3c8e5ee2e"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 149746,
-   "sha256": "a36adca1f610ac87048050e3cf67dd63349f4a4c5c24654ff02400e8f832719d"
+   "size": 149772,
+   "sha256": "a2317fe07e686af0d9762faed9609ffb5d262fab98e82915d60c28cb42e28f90"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-285.md",
-   "size": 764521,
-   "sha256": "18d8cb8cbf55c2f22304ec7223cb2d3bff2d682839cf2702b609a01c44ce2dc3"
+   "path": "SNIPER_PROJECT_STATUS-286.md",
+   "size": 765105,
+   "sha256": "7c16726d99f3e1593dda8387561798c93ffffbc1b1fee7a6137c7850bbdd6eaf"
   },
   {
    "path": "chicla.policy.json",
@@ -250,8 +250,8 @@
   },
   {
    "path": "cli/src/paleta.js",
-   "size": 2074,
-   "sha256": "a115eabf5ae178b52d1701d1cbffd484ecc355538186898b27377b7cf137287c"
+   "size": 2090,
+   "sha256": "ca7806fc8efd04f64668942c8e1066c90af4a821a0a9c6d99c8289775dff4a13"
   },
   {
    "path": "cli/src/pecas.js",
@@ -560,8 +560,8 @@
   },
   {
    "path": "cli/test/paleta.test.js",
-   "size": 2560,
-   "sha256": "4817f4db5c64d75313c809e8d870ad04a5cb6171e7b50a5cd48b09e9c20b141c"
+   "size": 2859,
+   "sha256": "e6b3bff906d25aa32e57c9ffefecca9523c54caa6881416cb6b3960bfa353d8d"
   },
   {
    "path": "cli/test/proposta.test.js",
@@ -917,6 +917,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md",
    "size": 2032,
    "sha256": "ff5aefd32941b8008cf9d9ae1d144788af25d22fab38848f9e8f15c73b48e169"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md",
+   "size": 2901,
+   "sha256": "9c90d7f5b42dcc38da2d5312fa44d3d69a74f69aa11740563e07a2ff7e11332f"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md",
@@ -2796,7 +2801,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "625012720f30fd77bcff3a5edd6250a07fd7e380a37c25a1b58431e43aa14c8b"
+   "sha256": "fbf1776c492cf186c2e95e9d6b3a96570eb935d4d24c23908b9b7df4f8cd840d"
   }
  ]
 }

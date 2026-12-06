@@ -38,3 +38,8 @@ test('D251: o ler-plataforma abre o site real (só leitura), por isso fica nos e
     assert.ok(EXCLUIDOS.includes('ler-plataforma'));
     assert.ok(!COMANDOS.some(c => c.nome === 'ler-plataforma'));
 });
+
+test('D281: o medir-espaco só calcula sobre dados inventados (não abre o site nem grava), mas é uma ferramenta de desenvolvimento: fica nos excluídos, fora da paleta', () => {
+    assert.ok(EXCLUIDOS.includes('medir-espaco'));
+    assert.ok(!COMANDOS.some(c => c.nome === 'medir-espaco'));
+});
