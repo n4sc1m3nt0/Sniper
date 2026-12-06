@@ -9,6 +9,11 @@ import { Rodape, branco, secao } from './ecra-arranque.js';
 
 export const LINHAS_DAS_CONFIGURACOES = Object.freeze(['credenciais', 'modo', 'horaH', 'automacao']);
 const NOMES = { credenciais: 'Credenciais', modo: 'Modo', horaH: 'Hora H', automacao: 'Automação' };
+/** R309 (U11b-2): o que o Enter diz numa linha que só se mostra (nunca abre nada); o resto da frase diz onde se muda. */
+const AVISOS_SO_PARA_VER = Object.freeze({
+    modo: 'Modo: só para ver. Muda-se à mão: DRY_RUN no .env.',
+    horaH: 'Hora H: só para ver. O dia e a hora mudam-se à mão no config.json.'
+});
 const marca = ok => h(Text, { color: ok ? T.sucesso : T.aviso }, ok ? '✓' : '✗');
 
 /** O que cada linha mostra; `null` em `credenciais` ou `false` em `comAutomacao` dizem «indisponível» em vez de prometer. */
@@ -41,9 +46,9 @@ function PainelDaLinha({ chave, indice, props }) {
 }
 
 /**
- * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, colunas: number, linhas: number }} props
+ * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, colunas: number, linhas: number }} props
  */
-export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, colunas, linhas }) {
+export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, aviso = null, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
@@ -55,7 +60,9 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
             h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao }))))),
         branco('sp2'),
-        h(Box, { key: 'nota', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo e a hora H mudam-se à mão: DRY_RUN no .env; o dia e a hora no config.json.'))
+        h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
+            ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
+            : h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo e a hora H mudam-se à mão: DRY_RUN no .env; o dia e a hora no config.json.'))
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
@@ -69,17 +76,23 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
 }
 
 /**
- * O cursor vive aqui (começa em `cursorInicial` e `aoMover` diz ao anfitrião onde está, para o repor ao voltar, R182); Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H. O Esc e o `q` são do anfitrião.
+ * O cursor vive aqui (começa em `cursorInicial` e `aoMover` diz ao anfitrião onde está, para o repor ao voltar, R182); Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H (aí o Enter só mostra o aviso «só para ver», R309). O Esc e o `q` são do anfitrião.
  * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void } & Parameters<typeof EcraConfiguracoes>[0]} props
  */
 export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, ...resto }) {
     const [cursor, definirCursor] = useState(cursorInicial);
+    const [aviso, definirAviso] = useState(/** @type {'modo' | 'horaH' | null} */ (null)); // R309 (U11b-2): o Enter numa linha só de leitura diz porquê; qualquer outra tecla tira o aviso
     useEffect(() => { aoMover?.(cursor); }, [cursor]); // R182: o anfitrião guarda a linha, porque este ecrã desmonta-se quando se abre outro por cima e, ao voltar, o cursor recomeçava na primeira
     const abrem = { credenciais: Boolean(resto.credenciais), automacao: Boolean(resto.comAutomacao) };
     useInput((_entrada, chave) => {
+        definirAviso(null);
         if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));
         else if (chave.downArrow) definirCursor(c => Math.min(LINHAS_DAS_CONFIGURACOES.length - 1, c + 1));
-        else if (chave.return) { const qual = LINHAS_DAS_CONFIGURACOES[cursor]; if (abrem[qual]) aoAbrir(/** @type {'credenciais' | 'automacao'} */ (qual)); }
+        else if (chave.return) {
+            const qual = LINHAS_DAS_CONFIGURACOES[cursor];
+            if (qual === 'modo' || qual === 'horaH') definirAviso(qual);
+            else if (abrem[qual]) aoAbrir(/** @type {'credenciais' | 'automacao'} */ (qual));
+        }
     });
-    return h(EcraConfiguracoes, { ...resto, cursor });
+    return h(EcraConfiguracoes, { ...resto, cursor, aviso });
 }

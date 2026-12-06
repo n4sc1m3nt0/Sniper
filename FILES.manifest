@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	fdb6e325	25196
+CHANGELOG.md	68d79820	26869
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	07d464fe	91874
+FILES.baseline.json	85e8fcae	92032
 README.md	ab91fd1f	32705
-ROADMAP.md	5f2cee0c	156557
-SNIPER_PROJECT_STATUS-308.md	fc51ddda	756753
+ROADMAP.md	e148f39b	156574
+SNIPER_PROJECT_STATUS-309.md	bc394eb4	757691
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -31,7 +31,7 @@ cli/src/ecra-ajuda.js	f9992953	5611
 cli/src/ecra-arranque.js	224f04ed	7921
 cli/src/ecra-assistente.js	e4954890	18371
 cli/src/ecra-automacao.js	3272e30e	12182
-cli/src/ecra-configuracoes.js	cfa736c8	6711
+cli/src/ecra-configuracoes.js	8e4aed07	7601
 cli/src/ecra-configurar.js	16bc3e87	9936
 cli/src/ecra-credenciais.js	ab008f32	9795
 cli/src/ecra-detalhes.js	1c4202f2	6166
@@ -125,6 +125,7 @@ cli/test/trilho-onde-estou.test.js	8b4dbf5f	6740
 cli/test/u1-erro-do-env-e-texto-do-arranque.test.js	d6949764	5575
 cli/test/u10-consola.test.js	0591bf16	6652
 cli/test/u11b-q-sai-sem-campo.test.js	ab6894e5	3368
+cli/test/u11b2-so-para-ver.test.js	f8524581	3231
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
@@ -145,14 +146,14 @@ cli/test/u9-assistente-na-cli.test.js	619fb9a1	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
 config.example.json	61e3b1b2	1126
 docs/AUDIT-CLI-RONDA-256.md	4fd7ce2a	9123
-docs/AUDIT-NAVEGACAO-RONDA-306.md	c4cfed53	5742
+docs/AUDIT-NAVEGACAO-RONDA-306.md	475b99d2	5795
 docs/AUDIT-NUCLEO-RONDA-249.md	6a363e48	9694
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
-docs/DESIGN-CLI.md	5bcc7058	40755
+docs/DESIGN-CLI.md	1126c9ba	40894
 docs/DESIGN-iA.md	9a327741	29102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -315,6 +316,7 @@ docs/archive/status/status-archive-done-248-248.md	c4df8838	469
 docs/archive/status/status-archive-done-249-259.md	0ca4cc78	1647
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-257-257.md	a5071c6f	538
+docs/archive/status/status-archive-done-258-258.md	58269f2a	590
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-260-260.md	f74dd1a7	384
 docs/archive/status/status-archive-done-261-261.md	858c960a	411
@@ -588,4 +590,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5ae32646	449
+version.mjs	de6277fb	451

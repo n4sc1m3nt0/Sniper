@@ -33,7 +33,7 @@ Só leitura: nada de código nem de testes mudou. Compara o que cada ecrã faz c
 ## 4. Fatias propostas (uma por ronda, testes primeiro, cada uma com o seu gate no Terminal.app)
 
 - **U11a (A1, A5):** os rodapés e as perguntas passam a dizer a ação certa; na pergunta das turmas a tecla de sair deixa de ser `s` (sugestão: `Enter` sai, qualquer outra tecla fica) e o rodapé diz-o. Um teste que compara as palavras de Esc/`q` de todos os rodapés com o modelo.
-- **U11b (A2, A4):** `q` sai onde não há campo de texto (assistente e ensaio depois de acabarem), com o rodapé a dizê-lo; Enter numa linha só de leitura mostra «só para ver».
+- **U11b (A2, A4):** `q` sai onde não há campo de texto (assistente e ensaio depois de acabarem), com o rodapé a dizê-lo; Enter numa linha só de leitura mostra «só para ver». **Feito: U11b-1 (A2) na R308, U11b-2 (A4) na R309.**
 - **U11c (A7):** PageUp, PageDown, Home e End nas listas longas, se o dono as quiser (só com muitas UCs ou turmas).
 - **A3, A6 e A8: sem mudança**, a menos que o dono dê um caso; ficam registados.
 

@@ -192,7 +192,7 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 4. **Qualquer ecrã se abre e se fecha a qualquer momento, sem efeitos.** Nada grava, corre ou instala sem confirmação escrita; fechar nunca confirma nada.
 5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
 6. **Turmas:** ← → entre grupos (incluindo voltar a um já respondido), ↑↓ entre turmas, e sair a meio sem gravar. Feito na R180 (`reduzirTurmas`): a → só passa por grupos já respondidos, por isso a lista de escolhas nunca tem buracos.
-7. **Configurações:** um ecrã próprio, aberto pela `c` do estado (feito na R181). Credenciais e automação abrem-se com Enter; o modo e a hora H só se mostram (D187 proposta).
+7. **Configurações:** um ecrã próprio, aberto pela `c` do estado (feito na R181). Credenciais e automação abrem-se com Enter; o modo e a hora H só se mostram (D187 proposta); o Enter neles não abre nada e diz «só para ver» e onde se muda (R309, U11b-2, achado A4 da auditoria da R306), até à tecla seguinte.
 8. **Este mapa é um quadro único**, o de cima, e um teste falha se um ecrã novo não tiver entrada e saída nele. Feito na R182: `cli/src/mapa-ecras.js` guarda o quadro; o teste confere-o com o `acaoDaTecla` (cada tecla abre o que diz, a partir dos ecrãs que diz, e de mais nenhum; o Esc faz o que diz) e com esta tabela (mesmos ecrãs, pela mesma ordem, com as mesmas teclas). Para um ecrã novo: acrescenta a linha aqui e a entrada no ficheiro.
 
 **Decidido (R177, `avança`):** o que há em Configurações: credenciais, modo (simulação ou gravação real), hora H e automação, cada um aberto no mesmo ecrã que já existe e só a partir daí. Nada que grave sem confirmação.
