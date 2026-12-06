@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T17:49:26.137Z",
- "seal": "7365a00b66644217379157172efe80cb49368aa93bfbca47d9636d1b9048af9e",
+ "created": "2026-12-06T18:01:49.371Z",
+ "seal": "ca0015d8f90ee0cdb2fb1aec1f7ed6c1d79c1ff372123f6aa0d833f369167976",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 15303,
-   "sha256": "706101c63148a2a29c0596b15d30e47a853c76e7df1e6b29bd6183bab64bd9c7"
+   "size": 16076,
+   "sha256": "cee0296dd0b8b7349fe879a25fc0cebbc0aac2cb3d9a2b05936f93bdc88c8c5a"
   },
   {
    "path": "CLAUDE.md",
@@ -45,23 +45,23 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28910,
-   "sha256": "1d5cff823d1d19b4d32378c311e1f19ab1f880b7623b8384d73e13559508c0b6"
+   "size": 28963,
+   "sha256": "717e4c6045f401f550d54e03449961e6314d7c3786ad0c7c8ef1c0f29a849efa"
   },
   {
    "path": "README.md",
-   "size": 32311,
-   "sha256": "267c96619259541c5014da45709ecb2bd366f2debe0c20097f2ccc76e7578b1c"
+   "size": 32705,
+   "sha256": "98ee00b49e798d4276df947cca6ed10bc50330b87a76219257b735e6eccbd13b"
   },
   {
    "path": "ROADMAP.md",
-   "size": 153837,
-   "sha256": "039181285035026e7ee1393bf7ba6b618417ed3327a34b8e0d6105cbdadadf36"
+   "size": 154764,
+   "sha256": "9684e5914949e7c65eaa4e87d3a344135d085513ab1417061b6a00e8f8198855"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-300.md",
-   "size": 747313,
-   "sha256": "f30891f6a2f133a9729946ef8cd9a91799d7b565b6e7b3795c1cd3ee96b9613c"
+   "path": "SNIPER_PROJECT_STATUS-301.md",
+   "size": 749415,
+   "sha256": "d1b6cc93c34f06a7af833c6a4845967f8640e72e3605d9d95f8a80694c2e5f6c"
   },
   {
    "path": "chicla.policy.json",
@@ -760,8 +760,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 28889,
-   "sha256": "bfd2f873aa7423390251d365057c1627c5aab2d054a2b8bdc790fefc7099e694"
+   "size": 28956,
+   "sha256": "fb3dfccc98175cc2ab9b3780152bea52712c7607563c2040fa30c234d7ca68c6"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1850,8 +1850,8 @@
   },
   {
    "path": "src/config.js",
-   "size": 13760,
-   "sha256": "478e0985742dcef24dd4a8a9d8b168801b95b438f986dfeac4bd87db19fb07b0"
+   "size": 13772,
+   "sha256": "e2092b5279d66ee0779ca729b32c1e0248acda00b61f6fc7dffc175e61778b2a"
   },
   {
    "path": "src/configurar-cli.js",
@@ -1865,8 +1865,8 @@
   },
   {
    "path": "src/custosDoDia.js",
-   "size": 8293,
-   "sha256": "203310abd0af2ebc7f875f1bb78c932fcf7d7a8439869b52ac4f33fb42345b4c"
+   "size": 10660,
+   "sha256": "31d7f2ca0d7cfa16d1ac564c650c751db05eb2a6035f96c44354237be3ad799c"
   },
   {
    "path": "src/datasLista.js",
@@ -2065,8 +2065,8 @@
   },
   {
    "path": "src/otimizador.js",
-   "size": 18481,
-   "sha256": "0dfc5ffd6aeab8485451145bed0338a2a052d17d83c4ebb50e3e8a9c2061a12a"
+   "size": 18523,
+   "sha256": "1a65ef54f7a982189d27b558a972949cb1a8af1ffb5512973ea43ec5e8773aca"
   },
   {
    "path": "src/otimizar.js",
@@ -2650,13 +2650,18 @@
   },
   {
    "path": "test/p2d-custos-do-dia.test.js",
-   "size": 13099,
-   "sha256": "4fe4c2e96396679db879c2b9dabafb80acbe7eef63d4a511455eb397ff202da4"
+   "size": 13112,
+   "sha256": "8eea30fff937508dd18df7c2b006da9f5edf07b15d219e0e6ef009ad785b0a5f"
   },
   {
    "path": "test/p2d2-motivos-do-horario.test.js",
    "size": 2428,
    "sha256": "e4afa68742cfa54151c5bfc53ed2efc8d7ef10e5509a000205e83909290d9e36"
+  },
+  {
+   "path": "test/p2e1-mudanca-de-edificio.test.js",
+   "size": 6029,
+   "sha256": "e3cca59fe9d0d03901fbfa3d1bd9212e71392d4dbf40a7b5b4c3d3b0eaa6b2c0"
   },
   {
    "path": "test/p3-cadeias-de-recurso.test.js",
@@ -2910,8 +2915,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "90c0d8e52c313c5c0e3538e1288b6428c77ac50d618f19eb3ebaeb1f76d589e0"
+   "size": 451,
+   "sha256": "5dc8eba47584d0022d93c83cb07850aba801cf59cfe4454bc778827140dad503"
   }
  ]
 }

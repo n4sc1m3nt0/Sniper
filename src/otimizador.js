@@ -2,13 +2,13 @@ const { conflitos } = require('./horarios');
 const { custosDoDia, validarCustosDoDia, temCustosDoDia } = require('./custosDoDia');
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco: 3, diaCarregado: 5, almoco: 4 };
+const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco: 3, diaCarregado: 5, almoco: 4, edificio: 3 };
 
 /** @typedef {{ inicio: number, fim: number, uc?: string, turma?: string }} EventoHorario */
 /** @typedef {{ codigo: string, eventos: EventoHorario[] }} OpcaoTurma */
 /** @typedef {{ nome: string, opcoes: OpcaoTurma[] }} CursoHorario */
 /** @typedef {{ opcoes: any[], conflitos: number, preferencia: number, pontuacao: number, motivosDoHorario?: string[] }} Solucao */
-/** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, buracoMaximo?: number, maxHorasPorDia?: number, almocoLivre?: { inicio: string, fim: string, minutos: number }, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number, buraco?: number, diaCarregado?: number, almoco?: number } }} PreferenciasHorario */
+/** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, buracoMaximo?: number, maxHorasPorDia?: number, mudancaEdificioMax?: number, almocoLivre?: { inicio: string, fim: string, minutos: number }, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number, buraco?: number, diaCarregado?: number, almoco?: number } }} PreferenciasHorario */
 
 function minutosHora(hora) {
     const m = /^(\d{2}):(\d{2})$/.exec(hora || '');

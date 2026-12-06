@@ -9,7 +9,7 @@ const { otimizarOpcoes, otimizarOpcoesExaustivo, otimizarComEstatistica } = requ
 const { validarConfig } = require('../src/config');
 const { cenarioSintetico, gerador } = require('../src/espacoDeProcura');
 
-const PESOS = { buraco: 3, diaCarregado: 5, almoco: 4 };
+const PESOS = { buraco: 3, diaCarregado: 5, almoco: 4, edificio: 3 };
 const texto = (m) => new Date(m * 60000).toISOString().slice(0, 16).replace('T', ' ');
 /** Um evento no formato do feed: `ev('2027-02-15', '09:00', '10:00')` (15 de fevereiro de 2027 é uma segunda-feira). */
 function ev(data, de, ate, extra = {}) {

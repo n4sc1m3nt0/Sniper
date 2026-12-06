@@ -69,7 +69,7 @@ function validarPreferenciasHorario(preferencias, erros) {
     erros.push(...validarIndisponiveis(preferencias.indisponiveis)); // P2c-1: as horas indisponíveis
     erros.push(...validarCalendarioIcs(preferencias.calendarioIcs)); // P2c-2b-2: o nome do .ics em calendarios/
     erros.push(...validarCustosDoDia(preferencias)); // P2d-1: buracos, máximo por dia e almoço
-    const pesosEsperados = ['diaLivre', 'foraJanela', 'ordemOpcoes', 'buraco', 'diaCarregado', 'almoco'];
+    const pesosEsperados = ['diaLivre', 'foraJanela', 'ordemOpcoes', 'buraco', 'diaCarregado', 'almoco', 'edificio'];
     if (preferencias.pesos !== undefined) {
         if (!preferencias.pesos || typeof preferencias.pesos !== 'object' || Array.isArray(preferencias.pesos)) erros.push('preferenciasHorario.pesos tem de ser um objeto.');
         else for (const [peso, valor] of Object.entries(preferencias.pesos)) {

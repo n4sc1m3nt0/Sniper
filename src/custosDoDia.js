@@ -5,13 +5,15 @@
  * - `buracoMaximo` (minutos): cada buraco entre duas aulas seguidas do mesmo dia maior do que isto pesa `pesos.buraco` (uma vez por buraco, não por minuto);
  * - `maxHorasPorDia` (horas): cada dia com mais horas de aulas do que isto pesa `pesos.diaCarregado` (aulas sobrepostas contam uma vez);
  * - `almocoLivre` (`{ inicio, fim, minutos }`): cada dia com aulas em que não sobram `minutos` livres SEGUIDOS dentro da janela pesa `pesos.almoco`.
+ * P2e-1 (D294 a D297): `mudancaEdificioMax` (minutos): duas aulas seguidas do mesmo dia, com um intervalo até isso e edifícios diferentes, pesam `pesos.edificio`
+ * (por ocorrência). O edifício vem do título do evento, `TURMA(edifício - sala)`; um título sem edifício não conta e dá uma linha «Aviso: …» (nunca se adivinha).
  * Cada dia conta por data, como os outros custos (que contam por aula): uma semana a mais com o mesmo buraco pesa outra vez. Sem nenhuma destas
  * preferências nada pesa e o resultado é o de sempre. As horas indisponíveis (`id: 'indisponivel'`) não são aulas e não contam aqui; as aulas já inscritas contam.
  * Puro, sem ficheiros. O limite inferior destes custos é 0, e é por isso que a pesquisa com poda só os conta nas folhas.
  *
  * @typedef {{ inicio: string, fim: string, minutos: number }} AlmocoLivre
- * @typedef {{ buracoMaximo?: number, maxHorasPorDia?: number, almocoLivre?: AlmocoLivre }} PreferenciasDoConjunto
- * @typedef {{ buraco: number, diaCarregado: number, almoco: number }} PesosDoConjunto
+ * @typedef {{ buracoMaximo?: number, maxHorasPorDia?: number, almocoLivre?: AlmocoLivre, mudancaEdificioMax?: number }} PreferenciasDoConjunto
+ * @typedef {{ buraco: number, diaCarregado: number, almoco: number, edificio: number }} PesosDoConjunto
  */
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -26,9 +28,15 @@ const doisDigitos = (/** @type {number} */ n) => String(n).padStart(2, '0');
 const hhmm = (/** @type {number} */ minutos) => `${doisDigitos(Math.floor(minutos / 60))}:${doisDigitos(minutos % 60)}`;
 const horasEMinutos = (/** @type {number} */ minutos) => `${Math.floor(minutos / 60)}h${doisDigitos(minutos % 60)}`;
 
+/** O edifício de um título do feed, `TURMA(edifício - sala)`: o que está antes do « - » no último parêntesis; `null` se não houver. */
+function edificioDoTitulo(/** @type {unknown} */ titulo) {
+    const m = /\(([^()]*?)\s+-\s+[^()]*\)\s*$/.exec(typeof titulo === 'string' ? titulo : '');
+    return m && m[1].trim() ? m[1].trim() : null;
+}
+
 /** Alguma das três preferências está ligada? */
 function temCustosDoDia(/** @type {any} */ preferencias) {
-    return !!preferencias && (preferencias.buracoMaximo !== undefined || preferencias.maxHorasPorDia !== undefined || preferencias.almocoLivre !== undefined);
+    return !!preferencias && (preferencias.buracoMaximo !== undefined || preferencias.maxHorasPorDia !== undefined || preferencias.almocoLivre !== undefined || preferencias.mudancaEdificioMax !== undefined);
 }
 
 /**
@@ -40,7 +48,10 @@ function validarCustosDoDia(preferencias) {
     /** @type {string[]} */
     const erros = [];
     if (!preferencias || typeof preferencias !== 'object') return erros;
-    const { buracoMaximo, maxHorasPorDia, almocoLivre } = preferencias;
+    const { buracoMaximo, maxHorasPorDia, almocoLivre, mudancaEdificioMax } = preferencias;
+    if (mudancaEdificioMax !== undefined && (typeof mudancaEdificioMax !== 'number' || !Number.isFinite(mudancaEdificioMax) || mudancaEdificioMax < 0)) {
+        erros.push('preferenciasHorario.mudancaEdificioMax tem de ser um número de minutos, zero ou mais.');
+    }
     if (buracoMaximo !== undefined && (typeof buracoMaximo !== 'number' || !Number.isFinite(buracoMaximo) || buracoMaximo < 0)) {
         erros.push('preferenciasHorario.buracoMaximo tem de ser um número de minutos, zero ou mais.');
     }
@@ -88,13 +99,17 @@ function custosDoDia(eventos, preferencias, pesos) {
     if (!temCustosDoDia(preferencias)) return { pontuacao: 0, motivos: [] };
     /** @type {Map<number, { de: number, ate: number }[]>} */
     const porDia = new Map();
+    /** @type {Map<number, { de: number, ate: number, edificio: string | null }[]>} */
+    const aulasPorDia = new Map();
     for (const e of eventos) {
         if (e.id === 'indisponivel' || !Number.isFinite(e.inicio) || !Number.isFinite(e.fim) || e.fim <= e.inicio) continue;
         const dia = Math.floor(e.inicio / 1440);
         if (!porDia.has(dia)) porDia.set(dia, []);
         /** @type {{ de: number, ate: number }[]} */ (porDia.get(dia)).push({ de: e.inicio - dia * 1440, ate: e.fim - dia * 1440 });
+        if (!aulasPorDia.has(dia)) aulasPorDia.set(dia, []);
+        /** @type {any[]} */ (aulasPorDia.get(dia)).push({ de: e.inicio - dia * 1440, ate: e.fim - dia * 1440, edificio: edificioDoTitulo(/** @type {any} */ (e).titulo) });
     }
-    const { buracoMaximo, maxHorasPorDia, almocoLivre } = preferencias;
+    const { buracoMaximo, maxHorasPorDia, almocoLivre, mudancaEdificioMax } = preferencias;
     const janelaDe = almocoLivre ? /** @type {number} */ (minutosDaHora(almocoLivre.inicio)) : 0;
     const janelaAte = almocoLivre ? /** @type {number} */ (minutosDaHora(almocoLivre.fim)) : 0;
 
@@ -120,6 +135,15 @@ function custosDoDia(eventos, preferencias, pesos) {
             const total = juntos.reduce((soma, i) => soma + (i.ate - i.de), 0);
             if (total > maxHorasPorDia * 60) pesar(pesos.diaCarregado, `dia pesado: ${nome} com ${horasEMinutos(total)} de aulas`);
         }
+        if (mudancaEdificioMax !== undefined) {
+            const aulas = /** @type {{ de: number, ate: number, edificio: string | null }[]} */ (aulasPorDia.get(dia)).slice().sort((a, b) => a.de - b.de || a.ate - b.ate || String(a.edificio).localeCompare(String(b.edificio)));
+            for (let i = 0; i < aulas.length; i++) {
+                if (aulas[i].edificio === null) { pesar(0, `Aviso: aula sem edifício no título (${nome} ${hhmm(aulas[i].de)}); não conta como mudança de edifício`); continue; }
+                const antes = aulas[i - 1];
+                if (!antes || antes.edificio === null || antes.edificio === aulas[i].edificio) continue;
+                if (aulas[i].de - antes.ate <= mudancaEdificioMax) pesar(pesos.edificio, `mudança de edifício ${antes.edificio} → ${aulas[i].edificio} (${nome} ${hhmm(antes.ate)}–${hhmm(aulas[i].de)})`);
+            }
+        }
         if (almocoLivre) {
             // o maior trecho livre dentro da janela: o que sobra entre as aulas, cortadas à janela
             let livreMaximo = 0, cursor = janelaDe;
@@ -135,4 +159,4 @@ function custosDoDia(eventos, preferencias, pesos) {
     return { pontuacao, motivos: [...motivos.values()].map(m => (m.vezes > 1 ? `${m.texto} (${m.vezes} vezes)` : m.texto)) };
 }
 
-module.exports = { custosDoDia, validarCustosDoDia, temCustosDoDia };
+module.exports = { custosDoDia, validarCustosDoDia, temCustosDoDia, edificioDoTitulo };
