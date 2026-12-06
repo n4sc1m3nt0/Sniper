@@ -5,7 +5,9 @@
  *
  * Falha fechado:
  * - uma combinação com sobreposições é «recusada»: não há `config` e as sobreposições vêm listadas;
- * - se o número de combinações passa de `LIMITE_DE_COMBINACOES` não se tenta nada («demasiado-grande»; restringe com `ucs`);
+ * - P2b3 (D280): já não se recusa pelo número de combinações (o tempo depende do aperto do cenário, não delas). A procura tem um orçamento de nós
+ *   (`ORCAMENTO_DE_NOS`); se se esgota, devolve a melhor combinação achada com `procuraCompleta: false` e quem mostra isto avisa; uma combinação com
+ *   sobreposições continua recusada;
  * - uma UC sem página, sem turmas, sem horário (feed) ou com um tipo que não cabe em `perfis` fica de fora com o motivo.
  * As vagas só são mostradas; nunca decidem a escolha (plano I, «Vagas»).
  *
@@ -14,11 +16,12 @@
  * as outras escolhas fixas; P3b: depois retiram-se as que se sobrepõem a uma opção (escolhida ou alternativa) de outro grupo, para que nenhuma cadeia
  * de recurso tenha sobreposições (`retiradas` diz o que saiu e porquê; a escolhida nunca sai).
  */
-const { otimizarOpcoes } = require('./otimizador');
+const { otimizarOpcoes, otimizarComEstatistica } = require('./otimizador');
 const { conflitos, tipoTurma } = require('./horarios');
 const { podarCadeias } = require('./cadeiasDeRecurso');
 
-const LIMITE_DE_COMBINACOES = 50000;
+// Cerca de 3 s nesta máquina (cerca de 100 mil nós por segundo, medido na R284). As 10 UCs reais resolvem-se em 58 nós.
+const ORCAMENTO_DE_NOS = 300000;
 
 /**
  * @typedef {import('./retrato').UCDoRetrato} UCDoRetrato
@@ -44,10 +47,10 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
- * @param {{ preferencias?: import('./otimizador').PreferenciasHorario, inscritas?: any[], ucs?: string[] }} [opcoes]
- *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas)
+ * @param {{ preferencias?: import('./otimizador').PreferenciasHorario, inscritas?: any[], ucs?: string[], orcamento?: number }} [opcoes]
+ *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`)
  */
-function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = {}) {
+function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS } = {}) {
     /** @type {{ uc: string, motivo: string }[]} */
     const excluidas = [];
     /** @type {{ rotulo: string, nome: string, tipo: string, curso: { nome: string, opcoes: any[] } }[]} */
@@ -73,10 +76,9 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
     }
     const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas };
     if (grupos.length === 0) return { estado: 'vazia', ...vazio };
-    const combinacoes = grupos.reduce((n, g) => n * g.curso.opcoes.length, 1);
-    if (combinacoes > LIMITE_DE_COMBINACOES) return { estado: 'demasiado-grande', combinacoes, ...vazio };
-
-    const melhor = otimizarOpcoes(grupos.map(g => g.curso), inscritas, preferencias);
+    const busca = otimizarComEstatistica(grupos.map(g => g.curso), inscritas, preferencias, orcamento);
+    const melhor = busca.resultado;
+    const procuraCompleta = busca.completa;
     /** @type {{ g: typeof grupos[number], turma: any, motivos: string[] }[]} */
     const escolhidas = melhor.opcoes.map((o, i) => {
         const g = grupos[i];
@@ -103,7 +105,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
         }
         for (const c of conflitos(x.turma.eventos, inscritas)) sobreposicoes.push({ a: rotuloDe(x), b: c.nomeB.trim(), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
     });
-    if (sobreposicoes.length > 0) return { estado: 'recusada', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas };
+    if (sobreposicoes.length > 0) return { estado: 'recusada', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas };
 
     // I5a-3 (D207): dia e hora por UC só quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) herdam o par global.
     const momentos = new Set([...porUC.values()].filter(u => u.inicio).map(u => `${u.inicio?.dia} ${u.inicio?.hora}`));
@@ -112,7 +114,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs } = 
         const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
         return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
-    return { estado: 'ok', pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { unidadesCurriculares }, excluidas };
+    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { unidadesCurriculares }, excluidas };
 }
 
-module.exports = { propostaDeTurmas, LIMITE_DE_COMBINACOES };
+module.exports = { propostaDeTurmas, ORCAMENTO_DE_NOS };

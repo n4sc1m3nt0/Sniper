@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T11:49:01.081Z",
- "seal": "fe6a6c2dd983dd4d7f0e74357fd101f7eb09f2405feba3cf9ff9c9b4caf66c24",
+ "created": "2026-12-06T12:10:18.618Z",
+ "seal": "3b924adf57a872d8366346114c51bffd3a4dd131a5764bdc5a2d8d4036b09537",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 18968,
-   "sha256": "6458bbbda3c8caf85f17b8f91d1ddae7104ba5b6d08dd81c6a3b234a19b7902e"
+   "size": 19573,
+   "sha256": "86d487223ccc833bf739622bccc3d353eeb39b339c650f2250f417e119ecac3b"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27576,
-   "sha256": "a039f62edd7ec448174a827ff4c44a4406bb64c14f3905a464187a4b6efad722"
+   "size": 27651,
+   "sha256": "547cb48b425721e357426aa3bfbca572e391753c9a4619974eb90a7c935954cf"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 148783,
-   "sha256": "9af00388d44038f7267175f60a033a552b37af0a6a07f9202483a5cbbf66779b"
+   "size": 149746,
+   "sha256": "a36adca1f610ac87048050e3cf67dd63349f4a4c5c24654ff02400e8f832719d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-284.md",
-   "size": 763342,
-   "sha256": "86088120b87d649d44f41681468ec93761ee3f878cc89831af9e35bd12daac28"
+   "path": "SNIPER_PROJECT_STATUS-285.md",
+   "size": 764521,
+   "sha256": "18d8cb8cbf55c2f22304ec7223cb2d3bff2d682839cf2702b609a01c44ce2dc3"
   },
   {
    "path": "chicla.policy.json",
@@ -755,8 +755,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 26491,
-   "sha256": "91c2f971c55111c5ce094fbd0611529445a9a2902ebf95165d009e20fb0a79b0"
+   "size": 27434,
+   "sha256": "15732bcf03a6001e483271767faec64862f57c5e08c819c841aa64f84984d046"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -912,6 +912,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md",
    "size": 1779,
    "sha256": "5f7127aeeca0b2f176939347961ba08d07e99572994cdd26d7ff437ffba5053c"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md",
+   "size": 2032,
+   "sha256": "ff5aefd32941b8008cf9d9ae1d144788af25d22fab38848f9e8f15c73b48e169"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md",
@@ -1775,8 +1780,8 @@
   },
   {
    "path": "src/assistente.js",
-   "size": 8661,
-   "sha256": "61129d056e3ba92f0b6a344e18e33913e94f5cb5f31dce26d2b5ee71f31528c5"
+   "size": 8775,
+   "sha256": "8dd8884b0fb07a0fb0d4644abf26a4dcb8e5e667d755a9251dcfde07b41b9c36"
   },
   {
    "path": "src/cadeiasDeRecurso.js",
@@ -2000,8 +2005,8 @@
   },
   {
    "path": "src/otimizador.js",
-   "size": 15824,
-   "sha256": "888b9bb082a69d77a0874cce0b28c8c2a65021139ea758dd5cf790bbe31db231"
+   "size": 16419,
+   "sha256": "47bdfb465c42bf296c31ff2ac402e2135e0c4d6d8baef97dc460c790d341b11a"
   },
   {
    "path": "src/otimizar.js",
@@ -2045,8 +2050,8 @@
   },
   {
    "path": "src/proposta.js",
-   "size": 9697,
-   "sha256": "110a974946fe677f3bbb5b72456714cbed093a47f2e1b5d68824773163abd9e0"
+   "size": 10113,
+   "sha256": "417beaa61791d414c7e754d202d3f6c49614ef3b941b3e92e38b1347e9f464c9"
   },
   {
    "path": "src/propostaVsRetrato.js",
@@ -2175,8 +2180,8 @@
   },
   {
    "path": "test/assistente.test.js",
-   "size": 12431,
-   "sha256": "538a6c6a6d11f0522cccc29f34574bedf5b705084bd16069ea4279dd8a8262eb"
+   "size": 12959,
+   "sha256": "70cf949448784aaa4ee62858431cc1f594b7fec4ba0330aec84f174993e903b3"
   },
   {
    "path": "test/calendario.test.js",
@@ -2540,8 +2545,8 @@
   },
   {
    "path": "test/p2b-poda.test.js",
-   "size": 9321,
-   "sha256": "9dbe615d5b6b47e679d04d08f4d48063a460c79697da871f2559b46e1a308594"
+   "size": 11241,
+   "sha256": "b5f85855a0186d7b61586667f39b0c94c9bda1d9db201134645f79dad2c493ef"
   },
   {
    "path": "test/p3-cadeias-de-recurso.test.js",
@@ -2640,8 +2645,8 @@
   },
   {
    "path": "test/proposta.test.js",
-   "size": 10832,
-   "sha256": "d6add8b640b2b7fdb9491b15aca935f01d26ea8e7c821cbfa07048ebd3c044f0"
+   "size": 12324,
+   "sha256": "3acce83dd768fb67e3fccea47efdeb82ab940b76d82fda3d1e2ecad9cbb98ff7"
   },
   {
    "path": "test/propriedades-parsers.test.js",
@@ -2791,7 +2796,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "e51d95f27bd065ea59a32e9245b2124e48d291ff2c53268d8a55dd8a86909614"
+   "sha256": "625012720f30fd77bcff3a5edd6250a07fd7e380a37c25a1b58431e43aa14c8b"
   }
  ]
 }

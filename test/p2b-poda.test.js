@@ -126,3 +126,33 @@ test('P2b2: o desempate é o da exaustiva (a primeira achada): com turmas iguais
     assert.deepEqual(r, otimizarOpcoesExaustivo(cursos, [], { pesos: { ordemOpcoes: 0 } }));
     assert.deepEqual(r.opcoes.map(o => o.codigo), ['T0', 'T0', 'T0', 'T0', 'T0', 'T0']);
 });
+
+test('P2b3: com um orçamento de nós a procura pára, diz que ficou incompleta e devolve a melhor solução achada (nunca melhor que a exata)', () => {
+    const cursos = cenarioSintetico({ grupos: 24, opcoes: 3, semente: 1 });
+    const exata = otimizarComEstatistica(cursos);
+    assert.equal(exata.completa, true);
+    const curta = otimizarComEstatistica(cursos, [], {}, 200);
+    assert.equal(curta.completa, false);
+    assert.ok(curta.nos <= 201, `visitou ${curta.nos} nós com orçamento 200`);
+    assert.equal(curta.resultado.opcoes.length, 24, 'é uma solução inteira, uma turma por grupo');
+    const pior = curta.resultado.conflitos > exata.resultado.conflitos || (curta.resultado.conflitos === exata.resultado.conflitos && curta.resultado.pontuacao >= exata.resultado.pontuacao);
+    assert.ok(pior, 'a achada dentro do orçamento nunca é melhor que a exata');
+});
+
+test('P2b3: com orçamento a chegar, a saída é a de sempre e a procura diz que ficou completa; sem orçamento nunca pára', () => {
+    const cursos = cenarioSintetico({ grupos: 8, opcoes: 4, semanas: 2, semente: 3 });
+    const sem = otimizarComEstatistica(cursos);
+    const grande = otimizarComEstatistica(cursos, [], {}, 1e9);
+    assert.deepEqual(grande.resultado, sem.resultado);
+    assert.deepEqual([grande.completa, sem.completa], [true, true]);
+    assert.deepEqual(grande.resultado, otimizarOpcoesExaustivo(cursos));
+    assert.equal(otimizarOpcoes(cursos).conflitos, sem.resultado.conflitos);
+});
+
+test('P2b3: mesmo com orçamento 1 há sempre uma solução inteira (só se pára depois da primeira folha)', () => {
+    const cursos = cenarioSintetico({ grupos: 12, opcoes: 3, semente: 2 });
+    const r = otimizarComEstatistica(cursos, [], {}, 1);
+    assert.equal(r.completa, false);
+    assert.equal(r.resultado.opcoes.length, 12);
+    assert.ok(r.resultado.opcoes.every(o => o.codigo !== null && o.indice >= 0));
+});

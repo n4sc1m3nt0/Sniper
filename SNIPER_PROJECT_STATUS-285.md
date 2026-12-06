@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.282 (round 282, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=284 · app=version.mjs ·
-app_sha256_12=aba9f93e145a (of everything below the app file's own
+**Fingerprint:** seq=285 · app=version.mjs ·
+app_sha256_12=6764b08d578a (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=26546b767680 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 284) · matches the
+changelog_sha256_12=b0eda8c6d4a1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 285) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 285):** o dono disse `avança`: **D280 aceite** com a sugestão escrita; a tarefa foi a **P2b3**. **Feito:** o limite de 50 mil combinações e o estado `demasiado-grande` saíram; a proposta tem um orçamento de nós (`ORCAMENTO_DE_NOS`, 300 000, cerca de 3 s), a procura pára com `completa: false` e a melhor achada, e o assistente avisa «Procura incompleta». **As 10 UCs reais de uma vez resolvem-se em 58 nós, com 0 conflitos.** Corrigida a estimativa da D280 (cerca de 100 mil nós por segundo, não 1 a 2 milhões). **Corrido:** raiz 851/851, `npm run check`, `tsc` limpo; `cli/` 922/923; testes vistos falhar antes; 7 mutantes de 7 vermelhos. **A falha da `cli/` é anterior (R282):** o D104 diz «script por classificar: medir-espaco»; não corrigida. **Não corrido:** o mock, as medições no Mac, o CI no GitHub. **Open decisions (R285): D281** (pôr o `medir-espaco` na lista de excluídos da paleta da CLI, numa ronda pequena; sugestão: sim; razão: o D104 manda decidir cada script e a `cli/` tem um teste vermelho desde a R282). **Próxima tarefa:** a **D281** (pequena) e depois a **P2c** (restrições duras), a U11, a U12 e a C6.3.
 
 **Last updated (round 284):** o dono disse `ok avança`: **D279 aceite** com a sugestão escrita; a tarefa foi a **P2b2**. **Feito:** `src/otimizador.js` escolhe o grupo mais apertado primeiro e o limite inferior conta os conflitos dos grupos futuros com as escolhas já feitas; o desempate é a menor escolha lexicográfica pela ordem original, por isso a saída é a mesma que a da pesquisa exaustiva. **Medido:** 20×3 de 52 726 para 3 292 nós; 24×3 de 647 353 para 16 330; 30×3 (3 conflitos inevitáveis) 40 s; 40×3 ainda passa de 60 s. Corrigida uma afirmação da R283: o 20×3 não tem conflito inevitável. O limite de 50 mil da proposta não subiu. **Corrido:** raiz 846/846, `npm run check`, `tsc` limpo; testes vistos falhar antes; 7 mutantes vermelhos e 1 quase equivalente não apanhado (dito no CHANGELOG). **Não corrido:** a `cli/`, o mock, as medições no Mac, o CI no GitHub. **Open decisions (R284): D280** (P2b3: trocar o limite de 50 mil combinações por um orçamento de nós com «procura incompleta»; sugestão: sim; razão: o tempo depende do aperto do cenário e não das combinações). **Próxima tarefa:** a **P2b3**, depois de responderes à D280; depois a P2c, a U11, a U12 e a C6.3.
 

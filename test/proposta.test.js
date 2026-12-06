@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { montarRetrato } = require('../src/retrato');
-const { propostaDeTurmas, LIMITE_DE_COMBINACOES } = require('../src/proposta');
+const { propostaDeTurmas, ORCAMENTO_DE_NOS } = require('../src/proposta');
 
 const min = (dia, hora) => Date.UTC(2026, 8, dia, +hora.slice(0, 2), +hora.slice(3, 5)) / 60000; // set/2026: 14 = seg, 15 = ter, 16 = qua
 const ev = (dia, de, ate) => ({ inicio: min(dia, de), fim: min(dia, ate), inicioStr: `2026-09-${dia} ${de}`, fimStr: `2026-09-${dia} ${ate}`, titulo: 'X' });
@@ -89,13 +89,23 @@ test('um tipo que não cabe em perfis (T/TP) só entra se for o único da UC', (
     assert.deepEqual(p.escolhas, []);
 });
 
-test('falha fechado: demasiadas combinações não são tentadas, e sem nada para propor o estado é «vazia»', () => {
+test('P2b3: sem hipótese de evitar sobreposições e com o orçamento esgotado, a proposta é recusada e diz que a procura ficou incompleta; sem nada para propor é «vazia»', () => {
+    // 12 UCs com 4 turmas, todas nos mesmos 3 horários: 12 aulas em 3 horários, as sobreposições são inevitáveis
     const muitas = Array.from({ length: 12 }, (_, i) => uc(String(i), `UC${i}`, [1, 2, 3, 4].map(n => turma(`TP${n}`, [ev(14 + (n % 3), '09:00', '10:00')]))));
-    assert.ok(4 ** 12 > LIMITE_DE_COMBINACOES);
-    const p = propostaDeTurmas(retrato(muitas));
-    assert.equal(p.estado, 'demasiado-grande');
+    assert.ok(Number.isInteger(ORCAMENTO_DE_NOS) && ORCAMENTO_DE_NOS > 0);
+    const p = propostaDeTurmas(retrato(muitas), { orcamento: 1000 });
+    assert.equal(p.estado, 'recusada');
+    assert.equal(p.procuraCompleta, false);
     assert.equal(p.config, null);
+    assert.ok(p.sobreposicoes.length > 0);
     assert.equal(propostaDeTurmas(retrato([])).estado, 'vazia');
+});
+
+test('P2b3: uma proposta que cabe no orçamento diz que a procura ficou completa', () => {
+    const r = retrato([uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')]), turma('TP2', [ev(15, '09:00', '11:00')])]), uc('2', 'Beta', [turma('TP1', [ev(14, '09:00', '11:00')]), turma('TP2', [ev(16, '09:00', '11:00')])])]);
+    const p = propostaDeTurmas(r);
+    assert.equal(p.estado, 'ok');
+    assert.equal(p.procuraCompleta, true);
 });
 
 test('o parâmetro `ucs` restringe a proposta às UCs pedidas (por código), as outras ficam de fora', () => {
@@ -165,6 +175,15 @@ test('fixtures reais, 2.º semestre: a proposta existe, cada turma escolhida é 
     assert.ok(p.escolhas.every(e => e.horario && e.vagas !== null && e.motivos.length > 0));
 });
 
-test('fixtures reais, as 10 UCs de uma vez: demasiado grande, falha fechado em vez de pendurar', () => {
-    assert.equal(propostaDeTurmas(real).estado, 'demasiado-grande');
+test('fixtures reais, as 10 UCs de uma vez (P2b3): já não são recusadas à partida; há proposta, a procura fica completa e nenhum par de aulas se sobrepõe (conta à parte)', () => {
+    const p = propostaDeTurmas(real);
+    assert.equal(p.estado, 'ok');
+    assert.equal(p.procuraCompleta, true);
+    assert.equal(p.escolhas.length, 10);
+    const eventos = p.escolhas.map(e => {
+        const achada = real.ucs.filter(u => u.nome === e.uc).flatMap(u => u.turmas).find(t => t.codigo === e.codigo && t.horario === e.horario); // pela UC: vários TP1 têm o mesmo horário
+        assert.ok(achada && achada.eventos.length > 0, e.uc);
+        return achada.eventos;
+    });
+    for (let i = 0; i < eventos.length; i++) for (let j = i + 1; j < eventos.length; j++) for (const a of eventos[i]) for (const b of eventos[j]) assert.ok(a.fim <= b.inicio || b.fim <= a.inicio, `${p.escolhas[i].uc} × ${p.escolhas[j].uc}`);
 });

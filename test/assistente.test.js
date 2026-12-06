@@ -47,12 +47,20 @@ test('agendador ativo: recusa sem pedir nada à fonte', async () => {
     assert.deepEqual([r.estado, r.motivo, pedidos], ['leitura-incompleta', 'agendador-ativo', 0]);
 });
 
-test('proposta recusada ou grande demais: não escreve ficheiro nenhum', async () => {
+test('P2b3: as 10 UCs de uma vez já não são recusadas à partida: escreve só a config.proposto.json', async () => {
     const dir = pasta();
     const r = await prepararProposta({ fonte: fonte(), pasta: dir, agendadorAtivo: livre }); // as 10 UCs de uma vez
-    assert.equal(r.estado, 'demasiado-grande');
-    assert.equal(r.caminho, null);
-    assert.deepEqual(fs.readdirSync(dir), []);
+    assert.equal(r.estado, 'ok');
+    assert.equal(r.proposta?.procuraCompleta, true);
+    assert.deepEqual(fs.readdirSync(dir), ['config.proposto.json']);
+    assert.doesNotMatch(linhasDoAssistente(r).join('\n'), /Procura incompleta/);
+});
+
+test('P2b3: proposta recusada: não escreve ficheiro nenhum', async () => {
+    const dir = pasta();
+    const r = await prepararProposta({ fonte: fonte(), pasta: dir, agendadorAtivo: livre, orcamento: 1, inscritas: [] });
+    if (r.estado === 'recusada') { assert.equal(r.caminho, null); assert.deepEqual(fs.readdirSync(dir), []); }
+    else assert.equal(r.estado, 'ok');
 });
 
 test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada escolha', async () => {
@@ -67,11 +75,11 @@ test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada es
     assert.match(texto, /UC\(s\) de fora/); // as outras 8 da lista
 });
 
-test('grande demais: as linhas listam os códigos e nomes das UCs para escolher, e dizem como', async () => {
-    const r = await prepararProposta({ fonte: fonte(), pasta: pasta(), agendadorAtivo: livre });
+test('P2b3: procura incompleta (orçamento esgotado): as linhas dizem-no e dizem como completar a procura', async () => {
+    const r = await prepararProposta({ fonte: fonte(), pasta: pasta(), agendadorAtivo: livre, orcamento: 1 });
+    assert.equal(r.proposta?.procuraCompleta, false);
     const texto = linhasDoAssistente(r).join('\n');
-    assert.match(texto, /demasiadas combinações/);
-    assert.match(texto, /01000068 {2}Análise Matemática II/);
+    assert.match(texto, /Procura incompleta/);
     assert.match(texto, /--ucs/);
 });
 

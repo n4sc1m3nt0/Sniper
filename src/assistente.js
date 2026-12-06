@@ -20,15 +20,15 @@ const { NOME_DA_PROPOSTA } = require('./configurar');
  */
 
 /**
- * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date }} pedido
+ * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number }} pedido
  * @returns {Promise<ResultadoDoAssistente>}
  */
-async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora }) {
+async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento }) {
     const leitura = await lerPlataforma({ fonte, agendadorAtivo, agora });
     if (leitura.estado !== 'completo' || !leitura.retrato) {
         return { estado: 'leitura-incompleta', motivo: leitura.motivo, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta: null, caminho: null };
     }
-    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs });
+    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento });
     const caminho = proposta.estado === 'ok' && proposta.config ? gravarProposta(proposta.config, pasta) : null;
     return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho };
 }
@@ -109,17 +109,13 @@ function linhasDoAssistente(r) {
     if (!proposta) return ['Sem proposta. Nada foi escrito.'];
     /** @type {string[]} */
     const linhas = [];
-    if (r.estado === 'demasiado-grande') {
-        linhas.push('São demasiadas combinações para tentar de uma vez. Escolhe as UCs (--ucs código,código):');
-        for (const uc of r.retrato?.ucs ?? []) linhas.push(`  ${uc.codigo}  ${uc.nome}`);
-        linhas.push('Nada foi escrito.');
-        return linhas;
-    }
     if (r.estado === 'vazia') return ['Nenhuma UC com turmas e horário para propor. Nada foi escrito.'];
     for (const e of proposta.escolhas) {
         linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}`);
         if (e.alternativas.length) linhas.push(`    alternativas: ${e.alternativas.map(a => a.codigo).join(', ')}`);
     }
+    // P2b3: o orçamento de nós esgotou-se; esta é a melhor combinação achada, pode haver outra melhor
+    if ('procuraCompleta' in proposta && proposta.procuraCompleta === false) linhas.push('Procura incompleta: parei ao fim do orçamento de passos; esta é a melhor combinação que achei, pode haver outra melhor. Para uma procura completa escolhe menos UCs (--ucs código,código).');
     if (r.estado === 'recusada') {
         linhas.push('Proposta recusada: as turmas escolhidas sobrepõem-se.');
         for (const s of proposta.sobreposicoes) linhas.push(`  ${s.a} × ${s.b}: ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`);

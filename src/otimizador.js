@@ -127,9 +127,12 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
  * @param {CursoHorario[]} cursos
  * @param {EventoHorario[]} [inscritas]
  * @param {PreferenciasHorario} [preferenciasHorario]
- * @returns {{ resultado: any, nos: number }} `nos`: quantas vezes entrou num nível (só para medir a poda)
+ * - P2b3 (D280): com `orcamento` (um número de nós), a procura pára quando o passa, mas só depois de ter achado uma primeira solução inteira, e devolve a melhor
+ *   achada até aí com `completa: false`. Sem orçamento (o por omissão) nunca pára e a saída é a exata.
+ * @param {number} [orcamento]
+ * @returns {{ resultado: any, nos: number, completa: boolean }} `nos`: quantas vezes entrou num nível (só para medir a poda); `completa`: a procura não foi interrompida
  */
-function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}) {
+function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}, orcamento = Infinity) {
     const pesos = validarPreferencias(preferenciasHorario);
     const n = cursos.length;
 
@@ -181,6 +184,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     /** @type {{ conflitos: number, preferencia: number, pontuacao: number, vetor: number[], opcoes: any[] } | null} */
     let melhor = null;
     let nos = 0;
+    let interrompida = false;
 
     /** O prefixo já decidido (grupos antes do primeiro por escolher) é maior, em ordem lexicográfica, que o do melhor? Então nenhuma conclusão o supera no desempate. */
     function prefixoMaiorQueOMelhor() {
@@ -221,7 +225,9 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     }
 
     function percorrer(totalConflitos, totalPreferencia, totalPontuacao) {
+        if (interrompida) return;
         nos++;
+        if (melhor && nos > orcamento) { interrompida = true; return; }
         // limite inferior e escolha do grupo mais apertado entre os que faltam
         let minimoC = 0, minimoP = 0, grupoEscolhido = -1, chaveMinC = -1, chaveContagem = Infinity;
         for (const k of livres) {
@@ -254,6 +260,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
             percorrer(totalConflitos + c, totalPreferencia + v[m].indiceOriginal, totalPontuacao + v[m].custoOrdem + v[m].pontuacaoHorario);
             propagar(grupoEscolhido, m, -1);
             escolhido[grupoEscolhido] = -1;
+            if (interrompida) return;
         }
     }
 
@@ -263,7 +270,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     const resultado = encontrado
         ? { opcoes: encontrado.opcoes, conflitos: encontrado.conflitos, preferencia: encontrado.preferencia, pontuacao: encontrado.pontuacao, semConflitos: encontrado.conflitos === 0 }
         : { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
-    return { resultado, nos };
+    return { resultado, nos, completa: !interrompida };
 }
 
 /**
