@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T18:30:37.509Z",
- "seal": "00acb8fbc12260def08045a777f29556e120c454ce0e164321461415eaa351cd",
+ "created": "2026-12-06T18:40:43.385Z",
+ "seal": "7b93b03e17c1296d35fde0d3ee8a53f9e78c2ba922bed9de47112c2d4ae18ea2",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 18477,
-   "sha256": "bb6dc482333911a8798909871bf1aa1c69a3ab6ad41eada890e0252ea8ab1b4f"
+   "size": 19909,
+   "sha256": "b007905aa3fdb52d8baeb4d3c0598cbe854633604a3c5d0186d26a50d3e33eeb"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 29069,
-   "sha256": "aaffb8d9a7ac65ebce34704bfd16f54d889bca740c8fff5b0279ae757f2d4fb8"
+   "size": 29200,
+   "sha256": "8f30f40e4067fbb3b019a1b028cbe56a6fb0bd73cb2bd73078870e622626f5c4"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 155512,
-   "sha256": "bec1fec3350fb3e40f4e191f06817a18243b759d167599e998ce5e4aff84f293"
+   "size": 155825,
+   "sha256": "1e11f3526e8ee904eb0736e0b9d9cf68f8f63b7a7b33d48fe4413ae0f5e1c3c0"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-303.md",
-   "size": 752376,
-   "sha256": "24ff8b3aab4f629341750683757237ca0ea814940b4aaa55418668c346c915a8"
+   "path": "SNIPER_PROJECT_STATUS-304.md",
+   "size": 753449,
+   "sha256": "1262a6147f01958bcbf4da76c5a109d43ba54cdd938dbb3b2c45a91cf38d9428"
   },
   {
    "path": "chicla.policy.json",
@@ -557,6 +557,11 @@
    "path": "cli/test/p2d3-motivos-do-horario-na-cli.test.js",
    "size": 1185,
    "sha256": "e045f1dcd21e4c88471529a3a652de8cd6ef8ebd0b71cd7f6afd80f15be9dde8"
+  },
+  {
+   "path": "cli/test/p2e3-edificios-e-docentes-na-cli.test.js",
+   "size": 1171,
+   "sha256": "1b11d2b8a2ed406c33ee8f6d4f982bb83abc931e618af576f82baa3234876032"
   },
   {
    "path": "cli/test/painel-porque.test.js",
@@ -2674,6 +2679,11 @@
    "sha256": "81d7e93dd98c41179e3641a4dfe18337198c1fef6b641ba49b8e481876bb3beb"
   },
   {
+   "path": "test/p2e3-edificios-e-docentes-no-assistente.test.js",
+   "size": 3552,
+   "sha256": "4be867415c536a1eb641ea70b4dbe4912f8720218a230e379b309d69b3137fde"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2926,7 +2936,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "63bb20751e7b83feec8f3d242e079ddbf094726ed9b8dddf49d25a200de72f2d"
+   "sha256": "a49a23cba195b3a826d8cd1aa5f185cb4071dffbb100218c7ec9378f2021515e"
   }
  ]
 }

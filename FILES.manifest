@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	dbd80e56	18477
+CHANGELOG.md	e6eb3d21	19909
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	37ffa0e5	91062
+FILES.baseline.json	198c5841	91221
 README.md	ab91fd1f	32705
-ROADMAP.md	21a99b53	155512
-SNIPER_PROJECT_STATUS-303.md	02c58c57	752376
+ROADMAP.md	f2699a2a	155825
+SNIPER_PROJECT_STATUS-304.md	de736094	753449
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -110,6 +110,7 @@ cli/test/navegacao-ctrl-c.test.js	bb943213	5594
 cli/test/navegacao-ecras.test.js	c301b12e	6619
 cli/test/nome-no-cabecalho.test.js	a2fca1e6	1472
 cli/test/p2d3-motivos-do-horario-na-cli.test.js	1fb0f09e	1185
+cli/test/p2e3-edificios-e-docentes-na-cli.test.js	063bc86f	1171
 cli/test/painel-porque.test.js	1bca1556	1327
 cli/test/paleta.test.js	0e85af5d	2859
 cli/test/proposta.test.js	ce66eabf	3220
@@ -533,6 +534,7 @@ test/p2d2-motivos-do-horario.test.js	23355db5	2428
 test/p2e1-mudanca-de-edificio.test.js	8cc6f88c	6029
 test/p2e2a-docentes-no-retrato.test.js	de55b708	4800
 test/p2e2b-docentes-preferidos.test.js	4b029b75	5884
+test/p2e3-edificios-e-docentes-no-assistente.test.js	8f59cd8f	3552
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -583,4 +585,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	3005d676	449
+version.mjs	22c849cf	449
