@@ -1,7 +1,15 @@
-<!-- CHANGELOG_FINGERPRINT: seq=309 file=SNIPER_PROJECT_STATUS-309.md app_sha256_12=f5c8abcb4a94 changelog_sha256_12=9414a1614718 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
+<!-- CHANGELOG_FINGERPRINT: seq=310 file=SNIPER_PROJECT_STATUS-310.md app_sha256_12=0b888d548a94 changelog_sha256_12=9cea904bf444 (bump-round.mjs: app hash unchanged, changelog hash recomputed) -->
 # Changelog
 
-Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-240-258.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-259-273.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-277-288.md`
+Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-240-258.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-259-273.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-277-288.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-289-300.md`
+
+## Round 310 — D304: as palavras do Esc como regra e teste (v2.0.310)
+
+- **Pedido do dono:** `ok` (sem decisões abertas: a tarefa de «Next up», a D304). `bump-round --verify` e `check-manifest` limpos à chegada.
+- **Feito (achado A5 da auditoria da R306):** as palavras que os rodapés usam para o Esc ficam como estavam («volta», «volta sem escrever», «cancela e volta», «cancela», «mantém», «fecha», «fechar») e passam a regra escrita: secção «Palavras do Esc» em `docs/DESIGN-CLI.md`, com o que cada uma faz e a nota de que nenhuma guarda ou grava. Nenhum código de `src/` mudou.
+- **Testes:** 3 novos (`cli/test/d304-palavras-do-esc.test.js`): os rodapés só usam palavras do vocabulário, o vocabulário não tem palavras sem uso, e os docs explicam cada uma. O 3.º visto a falhar antes de escrever a regra (os dois primeiros descrevem o código atual, passam logo e protegem-no); dois mutantes vermelhos (um rodapé com palavra nova, uma linha da regra apagada).
+- **Notado, não mexido:** a ajuda diz «fecha a ajuda» e o rodapé curto das peças diz «fechar» (duas formas da mesma ação, ambas na regra).
+- **Open decisions (R310): nenhuma.** **Próxima:** a U12 e a C6.3.
 
 ## Round 309 — U11b-2: Enter numa linha só de leitura diz «só para ver» (v2.0.309)
 
@@ -72,86 +80,4 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Feito:** `edificioDoTitulo` e o custo `mudancaEdificioMax` / `pesos.edificio` (3) em `src/custosDoDia.js`; peso em `src/otimizador.js` e `src/config.js`; docs e ROADMAP. Preferência ligada só com `mudancaEdificioMax` escrita (desvio das D295/D297, por confirmar).
 - **Testes:** 6 novos (`test/p2e1-mudanca-de-edificio.test.js`), vistos a falhar antes; três mutantes vermelhos. Raiz 950/950, `tsc` limpo, `npm run check` inteiro.
 - **Não corrido:** a `cli/`, o mock end-to-end, o site real, o macOS, o CI. **Próxima:** a P2e-2 (docentes), depois a P2e-3, a U11, a U12 e a C6.3.
-
-## Round 300 — P2d-3: os motivos do horário na CLI (v2.0.300)
-
-- **Pedido do dono:** `avança` (sem decisões abertas). `npm ci` na `cli/`; `bump-round --verify` e `check-manifest` limpos.
-- **Feito:** nenhum código novo: a CLI já mostra as linhas `Horário: …` (fazem parte do texto da proposta). Teste novo `cli/test/p2d3-motivos-do-horario-na-cli.test.js` (2), visto vermelho com um mutante; passou logo ao escrever (nada mudou no código).
-- **Corrido:** `cli` 927/927, `tsc` limpo. **Não corrido:** a CLI num Terminal.app, o mock end-to-end, o site real, o macOS, o CI. **Próxima:** a P2e, depois a U11, a U12 e a C6.3.
-
-## Round 299 — P2d-2: os motivos do horário na proposta, no assistente e no otimizar (v2.0.299)
-
-- **Pedido do dono:** `instala npm chicla e avança` (D292 e D293 aceites com as sugestões escritas). `npm install` na raiz (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada.
-- **Feito:** `propostaDeTurmas` devolve `motivosDoHorario` quando algum custo do conjunto pesa; o assistente escreve uma linha `Horário: …` por motivo; o `otimizar` escreve as mesmas linhas. A proposta «vazia» ganhou `procuraCompleta`, `pontuacao` e `calendario` (só para o `tsc`).
-- **Testes:** 3 novos (`test/p2d2-motivos-do-horario.test.js`), dois vistos a falhar antes. Raiz 944/944, `tsc` limpo, `npm run check` inteiro.
-- **Não corrido:** mutantes de propósito, a `cli/`, o mock end-to-end, o site real, o macOS, o CI. **Próxima:** a P2d-3 (CLI), depois a P2e, a U11, a U12 e a C6.3.
-
-## Round 298 — P2d-1: buracos, máximo por dia e almoço no otimizador (v2.0.298)
-
-- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a P2d). `npm install` na raiz (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada.
-- **Feito:** `src/custosDoDia.js` (`custosDoDia`, `validarCustosDoDia`): três preferências novas de `preferenciasHorario`, `buracoMaximo` (minutos), `maxHorasPorDia` (horas) e `almocoLivre` (`{ inicio, fim, minutos }`), com os pesos `buraco` (3), `diaCarregado` (5) e `almoco` (4). Dependem do horário inteiro de um dia (não de uma turma nem de um par), por isso a pesquisa exaustiva (`otimizarOpcoesExaustivo`, o oráculo) e a com poda só os contam nas folhas; o limite inferior deles é 0 e a poda continua exata. As horas indisponíveis não contam como aulas. O resultado traz `motivosDoHorario` só quando algum custo pesa (sem as preferências a saída é a de sempre). `src/config.js` valida os campos e os pesos novos; README e `docs/DESIGN-iA.md` ao dia. **Decisões novas:** D292 (partir a P2d) e D293 (o que cada custo quer dizer), por aceitar, com a sugestão escrita no ROADMAP.
-- **Testes:** 14 na raiz (`test/p2d-custos-do-dia.test.js`, vistos a falhar antes, com o módulo por escrever); a equivalência com a exaustiva em 600 pedidos aleatórios (pesos fracionários, aulas inscritas e horas indisponíveis incluídos); sete mutantes vermelhos (buraco, dia e almoço no limite, indisponíveis a contar, a poda sem o custo do conjunto, a poda a cortar empates, a validação). Raiz 941/941, `tsc` limpo.
-- **Não corrido:** a `cli/` (não mexida), o mock end-to-end, o site real, o macOS, o CI. **Limite:** os custos já mudam a escolha, mas nada os mostra ainda (P2d-2). **Próxima:** a P2d-2, depois a P2e (edifícios e docentes), a U11, a U12 e a C6.3.
-
-## Round 297 — D291: o assistente mostra os avisos do leitor de .ics (v2.0.297)
-
-- **Pedido do dono:** `ok` (D291 aceite).
-- **Feito:** `linhasDeAvisosIcs` (`src/calendarioIcs.js`): uma linha «AVISO: calendário …» por aviso, sem quebras de linha e até 200 caracteres. O assistente escreve-as no fim da proposta (também recusada); o `otimizar` passou a usar a mesma função. A CLI guarda-as como texto da proposta (contrato fixado em `cli/test/assistente.test.js`).
-- **Testes:** 5 na raiz (`test/d291-assistente-avisos-ics.test.js`, vistos a falhar antes) e 1 na `cli/`; 4 mutantes vermelhos. Raiz 927/927, `cli` 925/925, `tsc` limpo, `npm run check` inteiro.
-- **Não corrido:** o site real, um `.ics` real, o ecrã da CLI em terminal real, o mock end-to-end, o macOS, o CI. **Próxima:** a P2d.
-
-## Round 296 — D290: o otimizar mostra os avisos do leitor de .ics (v2.0.296)
-
-- **Pedido do dono:** `ok` (D290 aceite). Corrigi a premissa: o assistente também não mostrava estes avisos.
-- **Feito:** `sugerirOpcoes` devolve `calendarioAvisos` (só com calendário); o `main` do `otimizar` escreve `AVISO: calendário …` por cada evento que o leitor não contou (livre, dia inteiro, sem fim).
-- **Testes:** 2 novos em `test/d289-otimizar-calendario.test.js` (vistos a falhar antes); 3 mutantes vermelhos. Raiz 922/922, `cli` 924/924, `tsc` limpo, `npm run check` inteiro.
-- **Não corrido:** o site real, um `.ics` real, o mock end-to-end, o macOS, o CI. **Notado:** o assistente continua a não mostrar os avisos (**D291**).
-
-## Round 295 — D289: o otimizar vê o calendarioIcs; README com as chaves (v2.0.295)
-
-- **Pedido do dono:** `ok`, sem decisões abertas: a tarefa seguinte, a D289.
-- **Feito:** `sugerirOpcoes` (`src/otimizar.js`) junta as horas ocupadas de um `.ics` (4.º argumento) às aulas fixas; um evento recusado pelo leitor lança, nomeando-o. O `main` lê `calendarios/<nome>` antes das credenciais e do browser e recusa com a razão; aceita `{ obter }` para os testes. README: `preferenciasHorario.indisponiveis` e `preferenciasHorario.calendarioIcs`, a linha do `otimizar` e a pasta `calendarios/` no aviso do `.gitignore`.
-- **Testes:** `test/d289-otimizar-calendario.test.js`, 4 (vistos a falhar antes); 4 mutantes vermelhos (um só sobreviveu à primeira versão e levou ao `{ obter }`). Raiz 920/920, `cli` 924/924, `tsc` limpo, `npm run check` inteiro.
-- **Não corrido:** o site real, um `.ics` real, o mock end-to-end, o macOS, o CI. **Notado:** o `otimizar` não mostra os avisos do leitor (**D290**); a CLI ainda não escolhe o `calendarioIcs`.
-
-## Round 294 — D288: o assistente recusa um config.json inválido (v2.0.294)
-
-- **Pedido do dono:** `instala npm chicla e avança`: D288 e D289 aceites com as sugestões; esta ronda faz a D288.
-- **Feito:** `preferenciasDoConfig` (`src/assistente-cli.js`, exportada): sem `config.json` devolve `{}`; com o ficheiro presente e ilegível ou inválido recusa com o caminho e a razão, antes das credenciais e do browser. Antes devolvia `{}` em silêncio e a proposta saía sem as horas indisponíveis nem o calendário. `--listar` não usa preferências.
-- **Testes:** `test/d288-assistente-config-invalido.test.js`, 5 (vistos a falhar antes); 2 mutantes vermelhos (engolir o erro; `main` sem a verificação). Raiz 916/916, `cli` 924/924 (depois de `npm ci --prefix cli`), `tsc` limpo, `npm run check` inteiro.
-- **Não corrido:** o site real, o mock end-to-end, o macOS, o CI. **Próxima:** a **D289** (o `otimizar` e a documentação do `calendarioIcs`).
-
-## Round 293 — P2c-2b-2: o assistente lê o calendário de calendarios/ (v2.0.293)
-
-- **Pedido do dono:** `avança`, com a D286 e a D287 abertas: ambas aceites (a D286 sem mudança: o `.ics` solto fica só no `.gitignore`).
-- **Feito:** `src/calendarioIcs.js` (novo): `validarCalendarioIcs` e `lerCalendario` (só o nome de um `.ics` de `calendarios/`; ficheiro normal, nunca ligação simbólica, até 1 MiB; falha com a razão). `src/config.js` valida `preferenciasHorario.calendarioIcs`; `config.example.json` mostra-a vazia; `prepararProposta` lê o ficheiro antes de abrir a plataforma e, se não puder, devolve `leitura-incompleta` («calendário: …») sem escrever nada; senão passa o texto à proposta (P2c-2b-1). Sem a chave nada muda. **A P2c-2b fica feita.**
-- **Testes:** `test/p2c2b2-calendario-no-assistente.test.js`, 7 (vistos a falhar antes); 9 mutantes vermelhos (ligação simbólica, tamanho, não-ficheiro, `..` no nome, validação em falta, config sem validar, recusa ignorada, texto não passado à proposta, raiz errada). De ponta a ponta com as fixtures reais e `.ics` inventados.
-- **Não corrido:** um `.ics` real, o site real, o mock end-to-end, o macOS, o CI. **Notado:** o `preferenciasDoConfig` do `assistente-cli` engole um config inválido (**D288**); `otimizar` e a documentação da chave (**D289**).
-
-## Round 292 — P2c-2b-1: a proposta lê o .ics (v2.0.292)
-
-- **Pedido do dono:** `ok` (aceita a D286 e avança para a P2c-2b). **D286 não é exequível:** a policy do chicla só aceita nomes exatos, não `*.ics`; experimentei, os dois `.ics` soltos entraram no zip, e desfiz. A P2c-2b parte-se em **P2c-2b-1** (esta) e **P2c-2b-2** (**D287**).
-- **Feito:** `propostaDeTurmas` aceita `calendarioIcs` (texto): `lerIcs` na janela das datas das aulas, `eventosDeHoras` (`src/indisponiveis.js`) transforma as horas ocupadas em aulas fixas «Indisponível: nome», juntas às inscritas e às horas escritas à mão. Se o leitor recusar algum evento a proposta é `recusada`, sem escolhas nem config, e `calendario.recusados` diz porquê; `src/assistente.js` mostra a razão de cada um. Sem `calendarioIcs` nada muda.
-- **Testes:** `test/p2c2b-proposta-calendario.test.js`, 5 (4 vistos a falhar antes). **Mutantes (6 vermelhos, 1 equivalente):** sem juntar o `.ics`, sem recusar, sem o nome, sem a mensagem do assistente, hora deslocada; o equivalente é a janela (só limita a expansão).
-- **Não corrido:** o leitor com um `.ics` real, o assistente a sério, o mock end-to-end, o macOS, o CI. **Ainda não está ligado:** ninguém lê o ficheiro e o `config.json` não tem a chave (P2c-2b-2).
-
-## Round 291 — a pasta calendarios/ fora do git e das entregas (v2.0.291)
-
-- **Pedido do dono:** `ok` à **D285** (mudança de regra, pedida à parte na R290).
-- **Feito:** `calendarios/` no `.gitignore` e em `paths` da `chicla.policy.json`; `test/calendarios-fora-da-entrega.test.js` (3 testes, como o dos `retratos/` e o da `release/`). **Verificado por fora:** com um `.ics` inventado em `calendarios/`, o `make-delivery` do chicla deixa-o fora do zip; sem a linha na policy entra.
-- **Não corrido:** a `cli/` (não mexida), o mock end-to-end, o macOS, o CI. **Notado:** a policy não cobre `*.ics` soltos (**D286**, por responder).
-
-## Round 290 — FREQ=DAILY no leitor de iCalendar (v2.0.290)
-
-- **Pedido do dono:** `ok avança`, com a D283 e a D284 abertas: aceites com as sugestões, menos a pasta `calendarios/` na `.gitignore` e na `chicla.policy.json` (mudança de regra, pergunta à parte: **D285**). A P2c-2b fica à espera dela.
-- **Feito:** `src/leitorIcs.js` expande `FREQ=DAILY` com `INTERVAL`, `UNTIL` (data, instante ou hora local) e `COUNT`, mais `EXDATE`; conta-se na hora de parede do fuso do evento (e no instante, em UTC), como o semanal. `FREQ=DAILY` com `BYDAY` continua recusado, com a razão. O teste que recusava `FREQ=DAILY` passou a recusar só `FREQ=MONTHLY` e o diário com `BYDAY`.
-- **Testes:** 4 novos em `test/p2c2-leitor-ics.test.js` (vistos a falhar antes). **Mutantes (6 de 6 vermelhos, um fechado com teste):** `COUNT` com um a mais, `INTERVAL` ignorado, `UNTIL` ignorado, `BYDAY` aceite, `DAILY` não aceite, `UNTIL` só com data exclusivo.
-- **Não corrido:** a `cli/` (não mexida), o leitor com um `.ics` real, o mock end-to-end, o macOS, o CI. **Notado:** duas cópias da regra do `UNTIL` no leitor.
-
-## Round 289 — as notas fora da tarefa das rondas 287 e 288 (v2.0.289)
-
-- **Pedido do dono:** `instala npm chicla e corrige as coisas notadas fora da tarefa na ronda anterior`; à lista numerada respondeu `ok` (pontos 1 a 3). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada.
-- **Feito:** `src/otimizar.js` ganha `sugerirOpcoes`, que junta as horas indisponíveis às aulas já inscritas como a proposta faz (P2c-1); o `main` usa-a e uma lista inválida lança. `src/assistente.js`: quando o nome da outra aula já tem «:» («Indisponível: Emprego»), a linha usa « — » em vez de um segundo «:». O ficheiro de estado perdeu os blocos «## Snapshot» e «## Next up» repetidos, arquivados em `docs/archive/status/status-archive-snapshot-next-up-duplicados-288.md`.
-- **Testes:** `test/r289-notas-fora-da-tarefa.test.js`, 4 (3 vistos a falhar antes; o 4.º guarda que a linha sem «:» não mudou). **Mutantes (3 de 3 vermelhos):** sem juntar as indisponíveis, sem validar a lista, sempre «:».
-- **Não feito (pontos 4 e 5 da lista):** `FREQ=DAILY`, fusos do Windows e `X-WR-TIMEZONE` no leitor de `.ics`: **D284**, por responder. **Não corrido:** `npm run otimizar` no site real, o mock end-to-end, o macOS, o CI no GitHub.
 

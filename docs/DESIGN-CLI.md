@@ -224,6 +224,22 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 - Uma só palavra: **sair** (hoje há `fechar`, `sai` e `sair`).
 - Sair das turmas com respostas por gravar **pergunta antes**; sair sem respostas novas não pergunta.
 
+### Palavras do Esc (D304, R310)
+
+Os rodapés dizem o que o Esc faz com uma destas palavras, e só estas. Cada uma quer dizer uma coisa, e o teste `cli/test/d304-palavras-do-esc.test.js` falha com uma palavra nova ou com uma que já ninguém usa.
+
+| Palavra no rodapé | O que o Esc faz |
+|---|---|
+| `volta` | sai do ecrã para o anterior; não muda nem escreve nada |
+| `volta sem escrever` | o mesmo, quando há uma proposta por escrever: fica por escrever |
+| `cancela e volta` | pára o processo que está a correr (ensaio, `configurar`, leitura do assistente) e volta |
+| `cancela` | abandona o campo que se estava a preencher (credenciais): nunca guarda o que se escreveu |
+| `mantém` | numa confirmação, fica com o que já existe (credenciais já preenchidas): não substitui |
+| `fecha` | fecha a ajuda e volta ao ecrã por baixo |
+| `fechar` | o mesmo, no rodapé curto das peças comuns (`pecas.js`) |
+
+Nenhuma destas palavras guarda ou grava: guardar e gravar são sempre o Enter (ou o `g`), com a palavra própria no rodapé («guarda», «substitui», «escreve», «grava»).
+
 ### Colar e escrever (D193, proposta)
 
 - Todos os campos usam o `usePaste` do Ink 8 (modo de colagem do terminal); o texto colado chega inteiro e não passa pelo teclado.
