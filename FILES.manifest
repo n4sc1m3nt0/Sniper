@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	5304050f	21835
+CHANGELOG.md	53024bc4	27313
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	9fd054fc	87226
+FILES.baseline.json	0f82be2e	87689
 README.md	48fae802	30307
-ROADMAP.md	a9de5bc1	150707
-SNIPER_PROJECT_STATUS-287.md	54b9115b	767345
+ROADMAP.md	385548a5	152112
+SNIPER_PROJECT_STATUS-288.md	a45b165b	770335
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -149,7 +149,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
 docs/DESIGN-CLI.md	87126113	40663
-docs/DESIGN-iA.md	87ebb42e	27746
+docs/DESIGN-iA.md	d2d013bf	28424
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -312,6 +312,7 @@ docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-260-260.md	f74dd1a7	384
 docs/archive/status/status-archive-done-261-261.md	858c960a	411
+docs/archive/status/status-archive-done-262-262.md	b1716402	402
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
 docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
@@ -391,6 +392,7 @@ src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	e692ae62	3942
 src/inscrever.js	4bd11a01	54983
 src/latencia.js	9775ec0d	1555
+src/leitorIcs.js	52802e91	18564
 src/ler-plataforma-cli.js	abb6c0ee	4620
 src/lerPlataforma.js	3ab0488d	3599
 src/limpar.js	7237aa0b	4180
@@ -512,6 +514,7 @@ test/outro-aluno.test.js	303a7d59	2378
 test/p2a-espaco-de-procura.test.js	b190f0a5	5390
 test/p2b-poda.test.js	692a37d2	11241
 test/p2c-indisponiveis.test.js	1e257317	13802
+test/p2c2-leitor-ics.test.js	6864566c	16746
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -561,4 +564,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	bf524c4e	461
+version.mjs	55853d4f	464
