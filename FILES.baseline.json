@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T11:05:09.414Z",
- "seal": "973bc2967a581b59a6f8ca64ef48d870e611923b57b3dfe9ca303a25c9cab1fe",
+ "created": "2026-12-06T11:29:48.385Z",
+ "seal": "8e6e7753661d3e2ec8b34dc4c7db73f6ea7fa714fd4182733464d2acb88456dd",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 48758,
-   "sha256": "556b1d36dbf9c203f8f4e4aaa54ed5873cc5109b53688f4a56c7a60a925a32a0"
+   "size": 18301,
+   "sha256": "59dadf70a5d9a7c2ed5cd24681728c7c481f1ad48ff7ec56500d3ace413dee0d"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27392,
-   "sha256": "3944b8ef30641e26e423b3697dd01ad155f8cbb93ffd7453c5c36fbc4ffce3ee"
+   "size": 27503,
+   "sha256": "6cbe821f876856690a5c5b0316b1dc230b2f0c3b55c119d6a69cd3bcc3d252e8"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 147115,
-   "sha256": "7cc0436ec99f37f85d4155bc2bad177420d19c54cff9fcf90eb06ea3b43bf3de"
+   "size": 147914,
+   "sha256": "234c503c616a73bea6d0b2936b2918fdbfbd88bdcecf55c695b60178aede7c64"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-282.md",
-   "size": 761078,
-   "sha256": "33fb6ad290613b896e17fb3b882df14b75d2cf67f8348fff1d60dba226fba222"
+   "path": "SNIPER_PROJECT_STATUS-283.md",
+   "size": 762119,
+   "sha256": "baa090bc45e2b09f73269ad3242c4af77b6d6413a8e3223543290dba78115f8f"
   },
   {
    "path": "chicla.policy.json",
@@ -755,8 +755,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 23721,
-   "sha256": "68bdd97d122d9ef2cc48e0028752a53e77c4c9326b37cf1c50dedda40e5d5bea"
+   "size": 25106,
+   "sha256": "3b62cf37a6199edd579300015174a97fdbfb500230043c152c053889b6f63a6e"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -897,6 +897,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-240-258.md",
    "size": 34097,
    "sha256": "88f89e2704f92cd60e760dd1bdd64a5381631cdbab6d2cde3f085cf23e88e41c"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-259-273.md",
+   "size": 32352,
+   "sha256": "aaf5b23fb46cf537279ba9d8a642e2b83ebeed59ba11cdf6a9209a68b52aa5d5"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md",
@@ -1990,8 +1995,8 @@
   },
   {
    "path": "src/otimizador.js",
-   "size": 5923,
-   "sha256": "49cfa324c5058e2a0f3125a52ef08862c0b54fbeadfb916facb48e1346a65352"
+   "size": 11789,
+   "sha256": "dd7a8f301a9fe596189e756e03436e8cb99b4c704ef0cf0f0ffa9859c2933aa3"
   },
   {
    "path": "src/otimizar.js",
@@ -2529,6 +2534,11 @@
    "sha256": "a1c7aa0d23712d47da1e9351530fb2024217bd294ba080d4c763aa77c5f67faa"
   },
   {
+   "path": "test/p2b-poda.test.js",
+   "size": 5783,
+   "sha256": "68bcba629d27449c3abc237a14bc0c047e4d92a58586d549f3d719a68eddaf5d"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2775,8 +2785,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "683a8493ebf55ca6a2da3c843dfb95a0eb6ee8fbba3ddfd4194ddbb4f9e67780"
+   "size": 451,
+   "sha256": "f66c38157194e867d4b03cdb49a2edcb67ede0f6be6a6167fb1580c5c16cfd36"
   }
  ]
 }

@@ -47,13 +47,8 @@ function penalidadeHorario(eventos, preferencias, pesos) {
     return { pontuacao, motivos };
 }
 
-/**
- * Procura a combinação com menos conflitos; só depois compara a pontuação de preferências.
- * @param {CursoHorario[]} cursos
- * @param {EventoHorario[]} [inscritas]
- * @param {PreferenciasHorario} [preferenciasHorario]
- */
-function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
+/** Valida as preferências (lança o mesmo erro de sempre) e devolve os pesos. */
+function validarPreferencias(preferenciasHorario) {
     const pesos = pesosValidos(preferenciasHorario);
     const diasValidos = new Set(DIAS);
     for (const dia of preferenciasHorario.diasLivres || []) {
@@ -66,7 +61,17 @@ function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
             throw new Error('Cada janela preferida precisa de início e fim válidos, com início anterior ao fim.');
         }
     }
+    return pesos;
+}
 
+/**
+ * Pesquisa exaustiva (sem poda): a que existia até à R282. Fica como oráculo dos testes da P2b; `otimizarOpcoes` tem de dar a mesma saída.
+ * @param {CursoHorario[]} cursos
+ * @param {EventoHorario[]} [inscritas]
+ * @param {PreferenciasHorario} [preferenciasHorario]
+ */
+function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {}) {
+    const pesos = validarPreferencias(preferenciasHorario);
     /** @type {Solucao | null} */
     let melhor = null;
     const escolha = [];
@@ -110,4 +115,106 @@ function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
     return { ...encontrado, semConflitos: encontrado.conflitos === 0 };
 }
 
-module.exports = { otimizarOpcoes };
+/**
+ * P2b (D278): procura com poda. Percorre as combinações pela mesma ordem da exaustiva; corta um ramo quando o que já custa, somado ao mínimo que
+ * cada grupo que falta ainda tem de custar, não bate (conflitos e depois pontuação) a melhor solução já achada. Os custos só crescem, por isso o corte
+ * nunca perde uma solução estritamente melhor; e como a exaustiva só troca de melhor com «estritamente menor», o desempate (a primeira achada) é o mesmo.
+ * Os conflitos entre duas turmas calculam-se uma vez (cache por par).
+ * @param {CursoHorario[]} cursos
+ * @param {EventoHorario[]} [inscritas]
+ * @param {PreferenciasHorario} [preferenciasHorario]
+ * @returns {{ resultado: any, nos: number }} `nos`: quantas vezes entrou num nível (só para medir a poda)
+ */
+function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}) {
+    const pesos = validarPreferencias(preferenciasHorario);
+    const n = cursos.length;
+
+    // Por grupo: as opções com eventos, com o custo que não depende das outras escolhas calculado uma vez.
+    const grupos = cursos.map(curso => {
+        const validas = curso.opcoes.filter(opcao => Array.isArray(opcao.eventos) && opcao.eventos.length > 0).map(opcao => {
+            const indiceOriginal = curso.opcoes.indexOf(opcao);
+            const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos);
+            return {
+                opcao, indiceOriginal,
+                conflitosExistentes: conflitos(opcao.eventos, inscritas).length,
+                custoPontuacao: indiceOriginal * pesos.ordemOpcoes + horario.pontuacao,
+                motivos: [`${indiceOriginal + 1}.ª opção`, ...horario.motivos]
+            };
+        });
+        return { nome: curso.nome, validas };
+    });
+
+    // Mínimos que cada grupo ainda tem de somar, acumulados de trás para a frente (um grupo sem opções soma sempre 1000).
+    const minimoConflitos = new Array(n + 1).fill(0), minimoPontuacao = new Array(n + 1).fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+        const v = grupos[i].validas;
+        minimoConflitos[i] = minimoConflitos[i + 1] + (v.length ? Math.min(...v.map(o => o.conflitosExistentes)) : 1000);
+        minimoPontuacao[i] = minimoPontuacao[i + 1] + (v.length ? Math.min(...v.map(o => o.custoPontuacao)) : 1000);
+    }
+
+    // Conflitos entre uma turma de um grupo mais tarde e uma de um grupo mais cedo; a ordem dos argumentos é a da exaustiva (o resultado não é simétrico).
+    const cache = new Map();
+    function entre(tarde, cedo) {
+        const chave = `${tarde.grupo}.${tarde.indiceOriginal}|${cedo.grupo}.${cedo.indiceOriginal}`;
+        let c = cache.get(chave);
+        if (c === undefined) { c = conflitos(tarde.opcao.eventos, cedo.opcao.eventos).length; cache.set(chave, c); }
+        return c;
+    }
+
+    /** @type {Solucao | null} */
+    let melhor = null;
+    let nos = 0;
+    const escolha = [];
+
+    function percorrer(indice, selecionadas, totalConflitos, preferencia, pontuacao) {
+        nos++;
+        if (melhor) {
+            const minC = totalConflitos + minimoConflitos[indice], minP = pontuacao + minimoPontuacao[indice];
+            if (minC > melhor.conflitos || (minC === melhor.conflitos && minP >= melhor.pontuacao)) return;
+        }
+        if (indice === n) {
+            const candidato = { opcoes: [...escolha], conflitos: totalConflitos, preferencia, pontuacao };
+            if (!melhor || candidato.conflitos < melhor.conflitos ||
+                (candidato.conflitos === melhor.conflitos && candidato.pontuacao < melhor.pontuacao)) melhor = candidato;
+            return;
+        }
+
+        const { nome, validas } = grupos[indice];
+        if (!validas.length) {
+            escolha.push({ uc: nome, codigo: null, indice: -1, semEventos: true, motivos: ['sem eventos no feed'] });
+            percorrer(indice + 1, selecionadas, totalConflitos + 1000, preferencia + 1000, pontuacao + 1000);
+            escolha.pop();
+            return;
+        }
+
+        for (const o of validas) {
+            const atual = { grupo: indice, indiceOriginal: o.indiceOriginal, opcao: o.opcao };
+            let conflitosSelecionadas = 0;
+            for (const anterior of selecionadas) conflitosSelecionadas += entre(atual, anterior);
+            escolha.push({ uc: nome, codigo: o.opcao.codigo, indice: o.indiceOriginal, semEventos: false, motivos: o.motivos });
+            percorrer(indice + 1, [...selecionadas, atual], totalConflitos + o.conflitosExistentes + conflitosSelecionadas,
+                preferencia + o.indiceOriginal, pontuacao + o.custoPontuacao);
+            escolha.pop();
+        }
+    }
+
+    percorrer(0, [], 0, 0, 0);
+    // `melhor` só é atribuído dentro de `percorrer`; o TypeScript não vê essa escrita e estreita-o para `null`.
+    const encontrado = /** @type {Solucao | null} */ (melhor);
+    const resultado = encontrado
+        ? { ...encontrado, semConflitos: encontrado.conflitos === 0 }
+        : { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
+    return { resultado, nos };
+}
+
+/**
+ * Procura a combinação com menos conflitos; só depois compara a pontuação de preferências (com poda; mesma saída que `otimizarOpcoesExaustivo`).
+ * @param {CursoHorario[]} cursos
+ * @param {EventoHorario[]} [inscritas]
+ * @param {PreferenciasHorario} [preferenciasHorario]
+ */
+function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
+    return otimizarComEstatistica(cursos, inscritas, preferenciasHorario).resultado;
+}
+
+module.exports = { otimizarOpcoes, otimizarOpcoesExaustivo, otimizarComEstatistica };

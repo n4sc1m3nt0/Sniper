@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.282 (round 282, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=282 · app=version.mjs ·
-app_sha256_12=221c62cfd0d5 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=283 · app=version.mjs ·
+app_sha256_12=21e3fe9c9e43 (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=e1524cd8fe86 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 282) · matches the
+changelog_sha256_12=dc6c1cff1043 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 283) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 283):** o dono disse `avança`: **D278 aceite** com a sugestão escrita; a tarefa foi a **P2b**. **Feito:** `src/otimizador.js` pesquisa com poda e conflitos entre pares em cache, com a mesma saída que a pesquisa de antes (guardada como `otimizarOpcoesExaustivo`, o oráculo dos testes); `otimizarComEstatistica` conta os nós. **Medido:** com solução sem conflitos, 10×10 turmas em 3 ms; com conflito inevitável, 20×3 em 118 ms mas 30×3 não acaba em 60 s. O limite de 50 mil da proposta não subiu. **Corrido:** raiz 842/842, `npm run check`, `tsc` limpo; 6 testes novos vistos falhar antes e 4 mutantes da poda vistos vermelhos. **Não corrido:** a `cli/`, o mock, as medições no Mac, o CI no GitHub. **Open decisions (R283): D279** (P2b2: limite inferior melhor e ordenação dos grupos, com a mesma saída; sugestão: sim; razão: sem isso o limite de 50 mil não pode subir nos horários apertados). **Próxima tarefa:** a **P2b2**, depois de responderes à D279; depois a P2c, a U11, a U12 e a C6.3.
 
 **Last updated (round 282):** o dono disse `ok` (sem decisões abertas): a **P2**, só a primeira fatia (**P2a**, medir o espaço de procura, como manda a D211). **Feito:** `src/espacoDeProcura.js` e `npm run medir-espaco`: cenários inventados e determinísticos; o otimizador atual custa cerca de 5 a 8 µs por combinação (1,3 s a 262 mil, 12 s a 2,1 milhões, 121 s a 16,8 milhões); a pesquisa exata sem poda serve até cerca de um milhão de combinações, acima é preciso poda e uma matriz de conflitos (registado em `docs/DESIGN-iA.md`). **Corrido:** raiz 836/836, mock 36/36, `tsc` limpo; 8 testes novos (a CLI vista a falhar antes, o módulo com oito mutantes vermelhos). **Não corrido:** a `cli/` (não mexida), as medições no Mac do dono, o CI no GitHub (a correção da R279 ainda não foi vista). **Open decisions (R282): D278** (a P2 parte-se em P2a feita, P2b poda e matriz de conflitos com a mesma saída provada por testes, P2c restrições duras, P2d buracos, máximo por dia e almoço, P2e edifícios e docentes, P2f melhores N com Plano A, B e C, P2g trade-offs e «e se»; sugestão: sim; razão: sem poda não se passa de cerca de um milhão de combinações e cada camada nova encarece cada nó). **Próxima tarefa:** a **P2b**, depois de responderes à D278; depois a U11, a U12 e a C6.3 (D208, D269).
 

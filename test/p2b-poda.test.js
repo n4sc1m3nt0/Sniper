@@ -1,0 +1,84 @@
+'use strict';
+// P2b (C3.11, D278): a pesquisa com poda dá exatamente a mesma saída que a pesquisa exaustiva (a que existia até à R282, guardada como oráculo).
+// Nada aqui mede tempo (depende da máquina); só saídas iguais e contagem de nós visitados.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { otimizarOpcoes, otimizarOpcoesExaustivo, otimizarComEstatistica } = require('../src/otimizador');
+const { cenarioSintetico, gerador, combinacoesDe } = require('../src/espacoDeProcura');
+
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+/** Um pedido aleatório mas determinístico: poucos dias/horas (muitos empates e conflitos), turmas sem eventos, aulas já inscritas e preferências. */
+function pedidoAleatorio(semente) {
+    const sorteio = gerador(semente * 7919 + 13);
+    const inteiro = (n) => Math.floor(sorteio() * n);
+    const cursos = cenarioSintetico({ grupos: 1 + inteiro(5), opcoes: 1 + inteiro(4), semanas: 1 + inteiro(2), semente });
+    for (const curso of cursos) {
+        for (const opcao of curso.opcoes) if (sorteio() < 0.12) opcao.eventos = [];
+        if (sorteio() < 0.08) curso.opcoes = [];
+    }
+    const outro = cenarioSintetico({ grupos: 2, opcoes: 2, semanas: 1 + inteiro(2), semente: semente + 1000 });
+    const inscritas = sorteio() < 0.6 ? outro.flatMap(c => c.opcoes[0].eventos) : [];
+    const preferencias = {};
+    if (sorteio() < 0.5) preferencias.diasLivres = [DIAS[1 + inteiro(5)]];
+    if (sorteio() < 0.5) preferencias.janelasPreferidas = [{ inicio: '09:00', fim: '13:00' }];
+    if (sorteio() < 0.5) preferencias.pesos = { diaLivre: inteiro(4), foraJanela: inteiro(4), ordemOpcoes: inteiro(3) };
+    return { cursos, inscritas, preferencias };
+}
+
+test('a pesquisa com poda dá a mesma saída que a exaustiva em 400 pedidos aleatórios (incluindo empates, turmas sem eventos e aulas já inscritas)', () => {
+    for (let semente = 1; semente <= 400; semente++) {
+        const { cursos, inscritas, preferencias } = pedidoAleatorio(semente);
+        assert.deepEqual(otimizarOpcoes(cursos, inscritas, preferencias), otimizarOpcoesExaustivo(cursos, inscritas, preferencias), `semente ${semente}`);
+    }
+});
+
+test('sem cursos, a saída é a de sempre', () => {
+    assert.deepEqual(otimizarOpcoes([]), otimizarOpcoesExaustivo([]));
+    assert.deepEqual(otimizarOpcoes([], [], {}), { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true });
+});
+
+test('a poda visita bem menos nós do que a exaustiva e dá a mesma saída (8 grupos de 4 turmas, 65 536 combinações)', () => {
+    const cursos = cenarioSintetico({ grupos: 8, opcoes: 4, semanas: 2, semente: 3 });
+    let totalDeNos = 0, produto = 1;
+    for (const c of cursos) { produto *= c.opcoes.length; totalDeNos += produto; }
+    assert.equal(combinacoesDe(cursos), 65536);
+    const { resultado, nos } = otimizarComEstatistica(cursos);
+    assert.deepEqual(resultado, otimizarOpcoesExaustivo(cursos));
+    assert.ok(nos < totalDeNos / 10, `visitou ${nos} de ${totalDeNos} nós`);
+});
+
+test('um cenário sem conflitos possíveis para de procurar logo que acha a melhor solução possível (o limite inferior já a iguala)', () => {
+    // 5 grupos, cada um com a 1.ª opção num dia próprio e sem preferências: a 1.ª combinação (índice 0 em todos) é ótima e única com custo 0.
+    const base = Date.UTC(2027, 1, 15) / 60000;
+    const evento = (dia) => { const inicio = base + dia * 1440 + 9 * 60; const t = (m) => new Date(m * 60000).toISOString().slice(0, 16).replace('T', ' '); return { inicio, fim: inicio + 60, inicioStr: t(inicio), fimStr: t(inicio + 60), titulo: `X (TP) D` }; };
+    const cursos = Array.from({ length: 5 }, (_, g) => ({ nome: `G${g}`, opcoes: [{ codigo: 'A', eventos: [evento(g)] }, { codigo: 'B', eventos: [evento(g)] }, { codigo: 'C', eventos: [evento(g)] }] }));
+    const { resultado, nos } = otimizarComEstatistica(cursos);
+    assert.deepEqual(resultado, otimizarOpcoesExaustivo(cursos));
+    assert.equal(resultado.conflitos, 0);
+    assert.ok(nos <= 5 * 3 + 5, `visitou ${nos} nós`);
+});
+
+test('as validações das preferências continuam iguais (peso, dia e janela inválidos lançam o mesmo erro)', () => {
+    const c = [{ nome: 'a', opcoes: [{ codigo: '1', eventos: [{ inicio: 0, fim: 60, inicioStr: '1970-01-01 00:00', fimStr: '1970-01-01 01:00', titulo: 't' }] }] }];
+    for (const prefs of [{ pesos: { diaLivre: -1 } }, { diasLivres: ['xxx'] }, { janelasPreferidas: [{ inicio: '10:00', fim: '09:00' }] }]) {
+        /** @type {string} */ let esperado = '';
+        try { otimizarOpcoesExaustivo(c, [], prefs); } catch (/** @type {any} */ erro) { esperado = erro.message; }
+        assert.ok(esperado, 'a exaustiva tem de lançar');
+        assert.throws(() => otimizarOpcoes(c, [], prefs), { message: esperado });
+    }
+});
+
+test('os conflitos entre duas turmas não são simétricos (a chave usa o título do segundo conjunto) e a poda mantém a ordem dos argumentos da exaustiva', () => {
+    const t = (m) => new Date(m * 60000).toISOString().slice(0, 16).replace('T', ' ');
+    const inicio = Date.UTC(2027, 1, 15, 9) / 60000;
+    const ev = (titulo) => ({ inicio, fim: inicio + 60, inicioStr: t(inicio), fimStr: t(inicio + 60), titulo });
+    // o grupo 0 tem duas aulas à mesma hora com títulos diferentes; o grupo 1 tem uma só, à mesma hora: contada de um lado dá 2, do outro dá 1.
+    const cursos = [
+        { nome: 'a', opcoes: [{ codigo: '1', eventos: [ev('A (x)'), ev('B (x)')] }] },
+        { nome: 'b', opcoes: [{ codigo: '1', eventos: [ev('C (x)')] }] }
+    ];
+    const exaustivo = otimizarOpcoesExaustivo(cursos);
+    assert.equal(exaustivo.conflitos, 2);
+    assert.deepEqual(otimizarOpcoes(cursos), exaustivo);
+});
