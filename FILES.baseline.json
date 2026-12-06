@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T12:35:55.855Z",
- "seal": "4fe270073c43348a106726415c054722544150a6d114ac518db8396af08b805f",
+ "created": "2026-12-06T13:00:51.451Z",
+ "seal": "78f2a42b814ff4d6fff68635d422e0935e8d75b92ea7520f270e8b145f58ef42",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 18075,
-   "sha256": "c43d923f0ed5649344f6c33f41c6ec75b269e6c905d1a0695fb832666e9df1bc"
+   "size": 21835,
+   "sha256": "f1f7e9c9a0ab2e6ca0aff81860a282725804529b28db4727011fc4fbe895c37d"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27724,
-   "sha256": "fd59774e6f8c7c8ebecef1ce68e5c3b9c29ae73f2f44452b2a2114f3c8e5ee2e"
+   "size": 27869,
+   "sha256": "956e82ed3a349a1af8fa6ab902c72fd2b898a56e24dbbfdc1c5e596561ed70e3"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 149772,
-   "sha256": "a2317fe07e686af0d9762faed9609ffb5d262fab98e82915d60c28cb42e28f90"
+   "size": 150707,
+   "sha256": "c119515470fdc58a8e4c594e68115877ed6c3c0c8281b344715bf0a61d8d671d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-286.md",
-   "size": 765105,
-   "sha256": "7c16726d99f3e1593dda8387561798c93ffffbc1b1fee7a6137c7850bbdd6eaf"
+   "path": "SNIPER_PROJECT_STATUS-287.md",
+   "size": 767345,
+   "sha256": "d010bc9af572ca7c7661b6bc786de4da3e7821052a6e6b8bdb4a48107751b12f"
   },
   {
    "path": "chicla.policy.json",
@@ -710,8 +710,8 @@
   },
   {
    "path": "config.example.json",
-   "size": 1076,
-   "sha256": "14346dfa01f98231f642f058ddb7baea0e60931cceba144507f9c4bb15ec48bd"
+   "size": 1101,
+   "sha256": "cb844c54563288e9311e97ab562cd9c2a880bf6e6f96a8e7873e64f539f8656f"
   },
   {
    "path": "docs/AUDIT-CLI-RONDA-256.md",
@@ -755,8 +755,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 27434,
-   "sha256": "15732bcf03a6001e483271767faec64862f57c5e08c819c841aa64f84984d046"
+   "size": 27746,
+   "sha256": "bb1a24f56a1393809ce9e6f317bcfd476eb18a91bd3ff1de080cbb204feff0a7"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1564,6 +1564,11 @@
    "sha256": "ef3272e0116e352ecd61244a6de9d807d70c96c50a951f586e7c25ff81d34968"
   },
   {
+   "path": "docs/archive/status/status-archive-done-261-261.md",
+   "size": 411,
+   "sha256": "a2d0bd346714d8554e1ef7f7ffb84457aa963ee4aee6061b08c52ffc9f794dd1"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-27-27.md",
    "size": 365,
    "sha256": "c58c1a02b0bbd5aed5ce28fd99a38aa25158f9ca99458311f3f6ec231040238f"
@@ -1810,8 +1815,8 @@
   },
   {
    "path": "src/config.js",
-   "size": 13231,
-   "sha256": "c46eb43dfe5a9017dacdf53f5c89c4786aad4bdb8732622e4fe6ba53a3f65fdd"
+   "size": 13395,
+   "sha256": "acc1a3979445f2c6e2fc4bcc0a82504ce8165cdbbb91c42e30e89dd85276e948"
   },
   {
    "path": "src/configurar-cli.js",
@@ -1944,6 +1949,11 @@
    "sha256": "a7475b016c6a2571e6f125398b9bd430fadbd0832647ecb9c751976a2d4c49f9"
   },
   {
+   "path": "src/indisponiveis.js",
+   "size": 3942,
+   "sha256": "9ec8b91c01adc0ca0099ae6dfe9c594dfc4d7d4bca44160d48d66b17385f12f1"
+  },
+  {
    "path": "src/inscrever.js",
    "size": 54983,
    "sha256": "9dbb5d5f3b476505ce15f7534c3ee559cc10c36615570cb304776a4a4e3762f5"
@@ -2055,8 +2065,8 @@
   },
   {
    "path": "src/proposta.js",
-   "size": 10113,
-   "sha256": "417beaa61791d414c7e754d202d3f6c49614ef3b941b3e92e38b1347e9f464c9"
+   "size": 11039,
+   "sha256": "23013480d501266fcf3c598e5ef0c10ce357dcfecfb2b6f11d86b4e30f4afcb7"
   },
   {
    "path": "src/propostaVsRetrato.js",
@@ -2554,6 +2564,11 @@
    "sha256": "b5f85855a0186d7b61586667f39b0c94c9bda1d9db201134645f79dad2c493ef"
   },
   {
+   "path": "test/p2c-indisponiveis.test.js",
+   "size": 13802,
+   "sha256": "267f2ea1a1233f7c8816f3bd06224fc9efd533afe63697385f879075bf18dc9a"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2800,8 +2815,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "fbf1776c492cf186c2e95e9d6b3a96570eb935d4d24c23908b9b7df4f8cd840d"
+   "size": 461,
+   "sha256": "35e8aba9297894d02d986ac2b36fd7d597f7108d2831939c9c2b06dcf86d501c"
   }
  ]
 }

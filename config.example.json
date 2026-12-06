@@ -8,6 +8,7 @@
   "preferenciasHorario": {
     "diasLivres": ["seg", "sex"],
     "janelasPreferidas": [{ "inicio": "09:00", "fim": "18:00" }],
+    "indisponiveis": [],
     "pesos": { "diaLivre": 10, "foraJanela": 5, "ordemOpcoes": 1 }
   },
   "unidadesCurriculares": [

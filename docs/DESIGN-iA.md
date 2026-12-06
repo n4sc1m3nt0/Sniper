@@ -53,7 +53,7 @@ Ler, propor, agendar, vigiar. Ver `docs/PLANO-iA-E-LANCAMENTO.md`.
 - Os retratos têm dados pessoais (horário, turmas, docentes): ver D210.
 
 **P2 · O planeador completo.** Hoje o `src/otimizador.js` pesa dias livres, janelas horárias e a ordem das opções, e trata as sobreposições como prioridade superior. O iA acrescenta, por camadas:
-- **Restrições duras:** sem sobreposições; turmas já inscritas fixas; **horas indisponíveis** (por exemplo um emprego), que o utilizador pode **importar de um `.ics` seu**, lido só na máquina.
+- **Restrições duras:** sem sobreposições; turmas já inscritas fixas; **horas indisponíveis** (por exemplo um emprego), que o utilizador pode **importar de um `.ics` seu**, lido só na máquina. **Feito na R287 (P2c-1):** as horas indisponíveis escritas à mão em `preferenciasHorario.indisponiveis` (blocos semanais `{ dia, inicio, fim, nome? }`), tratadas como aulas fixas em cada data em que há aulas; uma turma que as toque conta como sobreposição. **Por fazer (P2c-2, D282):** importar do `.ics`.
 - **Preferências ponderadas:** dias livres, janelas, **buracos entre aulas**, máximo de horas por dia, hora de almoço livre, **mudanças de edifício** entre aulas seguidas (o edifício vem no título do evento), docentes preferidos ou a evitar.
 - **Resultado:** não uma só combinação, mas as **melhores N**, com **Plano A, B e C**, a razão de cada escolha, os **trade-offs** («para teres a sexta livre perdes a manhã de quarta») e a simulação **«e se»** («se esta turma esgotar, o que acontece ao resto?»).
 - Os docentes só entram no planeador **localmente**: as fixtures do repositório têm-nos anonimizados (D10), por isso os testes usam «Docente N».

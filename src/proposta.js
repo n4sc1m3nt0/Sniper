@@ -10,6 +10,8 @@
  *   sobreposições continua recusada;
  * - uma UC sem página, sem turmas, sem horário (feed) ou com um tipo que não cabe em `perfis` fica de fora com o motivo.
  * As vagas só são mostradas; nunca decidem a escolha (plano I, «Vagas»).
+ * P2c-1 (D278): as horas indisponíveis (`preferencias.indisponiveis`) juntam-se às aulas já inscritas como aulas fixas; uma turma que as toque conta como
+ * sobreposição (a escolha foge-lhe, a alternativa sai, sem saída a proposta é recusada e a sobreposição diz «Indisponível: nome»).
  *
  * D250: cada escolha traz as alternativas (as outras turmas do mesmo tipo que não se sobrepõem às outras escolhas nem às aulas inscritas), por ordem
  * de pontuação; a `config` leva-as a seguir à escolhida, para o bot ter plano B quando uma turma não tem vaga. Cada alternativa é avaliada com
@@ -19,6 +21,7 @@
 const { otimizarOpcoes, otimizarComEstatistica } = require('./otimizador');
 const { conflitos, tipoTurma } = require('./horarios');
 const { podarCadeias } = require('./cadeiasDeRecurso');
+const { validarIndisponiveis, eventosIndisponiveis } = require('./indisponiveis');
 
 // Cerca de 3 s nesta máquina (cerca de 100 mil nós por segundo, medido na R284). As 10 UCs reais resolvem-se em 58 nós.
 const ORCAMENTO_DE_NOS = 300000;
@@ -47,10 +50,12 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
- * @param {{ preferencias?: import('./otimizador').PreferenciasHorario, inscritas?: any[], ucs?: string[], orcamento?: number }} [opcoes]
+ * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number }} [opcoes]
  *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`)
  */
-function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS } = {}) {
+function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS } = {}) {
+    const errosIndisponiveis = validarIndisponiveis(preferencias.indisponiveis);
+    if (errosIndisponiveis.length) throw new Error(errosIndisponiveis[0]);
     /** @type {{ uc: string, motivo: string }[]} */
     const excluidas = [];
     /** @type {{ rotulo: string, nome: string, tipo: string, curso: { nome: string, opcoes: any[] } }[]} */
@@ -76,6 +81,8 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas = [], ucs, orc
     }
     const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas };
     if (grupos.length === 0) return { estado: 'vazia', ...vazio };
+    // As aulas fixas: as já inscritas e as horas indisponíveis (uma aula por data em que alguma turma tem aulas nesse dia da semana).
+    const inscritas = [...jaInscritas, ...eventosIndisponiveis(preferencias.indisponiveis, grupos.flatMap(g => g.curso.opcoes.flatMap((/** @type {any} */ o) => o.eventos)))];
     const busca = otimizarComEstatistica(grupos.map(g => g.curso), inscritas, preferencias, orcamento);
     const melhor = busca.resultado;
     const procuraCompleta = busca.completa;

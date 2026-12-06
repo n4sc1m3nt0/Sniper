@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const { validarIndisponiveis } = require('./indisponiveis');
 
 /**
  * `perfis` (C1.9): uma turma por tipo de aula (TP, PL, ...), com alternativas
@@ -63,6 +64,7 @@ function validarPreferenciasHorario(preferencias, erros) {
             if (inicio === null || fim === null || inicio >= fim) erros.push(`${campo} precisa de início e fim válidos (HH:MM), com início anterior ao fim.`);
         });
     }
+    erros.push(...validarIndisponiveis(preferencias.indisponiveis)); // P2c-1: as horas indisponíveis
     const pesosEsperados = ['diaLivre', 'foraJanela', 'ordemOpcoes'];
     if (preferencias.pesos !== undefined) {
         if (!preferencias.pesos || typeof preferencias.pesos !== 'object' || Array.isArray(preferencias.pesos)) erros.push('preferenciasHorario.pesos tem de ser um objeto.');

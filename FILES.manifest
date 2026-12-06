@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d5b516ec	18075
+CHANGELOG.md	5304050f	21835
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	fa6c3a6f	87047
+FILES.baseline.json	9fd054fc	87226
 README.md	48fae802	30307
-ROADMAP.md	d4fff48c	149772
-SNIPER_PROJECT_STATUS-286.md	8df4fe0f	765105
+ROADMAP.md	a9de5bc1	150707
+SNIPER_PROJECT_STATUS-287.md	54b9115b	767345
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -140,7 +140,7 @@ cli/test/u7c-configurar-nas-turmas.test.js	b147ecf0	6827
 cli/test/u8-onboarding.test.js	ce8def4e	5515
 cli/test/u9-assistente-na-cli.test.js	619fb9a1	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
-config.example.json	30d21df0	1076
+config.example.json	0ab4c347	1101
 docs/AUDIT-CLI-RONDA-256.md	4fd7ce2a	9123
 docs/AUDIT-NUCLEO-RONDA-249.md	6a363e48	9694
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
@@ -149,7 +149,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
 docs/DESIGN-CLI.md	87126113	40663
-docs/DESIGN-iA.md	81875ec3	27434
+docs/DESIGN-iA.md	87ebb42e	27746
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -311,6 +311,7 @@ docs/archive/status/status-archive-done-249-259.md	0ca4cc78	1647
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-260-260.md	f74dd1a7	384
+docs/archive/status/status-archive-done-261-261.md	858c960a	411
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
 docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
@@ -360,7 +361,7 @@ src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
-src/config.js	b04e5ece	13231
+src/config.js	62e2a2d7	13395
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
 src/datasLista.js	cd9ec5cb	5432
@@ -387,6 +388,7 @@ src/horarios.js	c81df0d5	6179
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
+src/indisponiveis.js	e692ae62	3942
 src/inscrever.js	4bd11a01	54983
 src/latencia.js	9775ec0d	1555
 src/ler-plataforma-cli.js	abb6c0ee	4620
@@ -409,7 +411,7 @@ src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
 src/prontidao.js	9fec20b8	7446
 src/prontidaoEstado.js	880d907d	12745
-src/proposta.js	0f487ae9	10113
+src/proposta.js	0a531c4d	11039
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
@@ -509,6 +511,7 @@ test/ntfy-titulo-utf8.test.js	6224dfd4	1570
 test/outro-aluno.test.js	303a7d59	2378
 test/p2a-espaco-de-procura.test.js	b190f0a5	5390
 test/p2b-poda.test.js	692a37d2	11241
+test/p2c-indisponiveis.test.js	1e257317	13802
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -558,4 +561,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	05deddf5	451
+version.mjs	bf524c4e	461
