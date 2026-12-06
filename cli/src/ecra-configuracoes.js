@@ -51,7 +51,7 @@ function PainelDaLinha({ chave, indice, props }) {
  */
 export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
     const noLinhas = useRef(null);
-    useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); nada as usa ainda (U12d)
+    useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); o `FluxoConfiguracoes` usa-as para o clique (R320, U12d-2)
         const p = posicaoAbsoluta(noLinhas.current);
         aoMedirRegioes?.(p ? regioesDosAlvos({ quantidade: LINHAS_DAS_CONFIGURACOES.length, x: p.x, y: p.y, largura: p.largura, prefixo: 'linha' }) : []);
     });
@@ -84,12 +84,17 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
 
 /**
  * O cursor vive aqui (começa em `cursorInicial` e `aoMover` diz ao anfitrião onde está, para o repor ao voltar, R182); Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H (aí o Enter só mostra o aviso «só para ver», R309). O Esc e o `q` são do anfitrião.
- * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void } & Parameters<typeof EcraConfiguracoes>[0]} props
+ * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void, cliqueRef?: { current: ((indice: number) => void) | null } } & Parameters<typeof EcraConfiguracoes>[0]} props
  */
-export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, ...resto }) {
+export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, cliqueRef, ...resto }) {
     const [cursor, definirCursor] = useState(cursorInicial);
     const [aviso, definirAviso] = useState(/** @type {'modo' | 'horaH' | null} */ (null)); // R309 (U11b-2): o Enter numa linha só de leitura diz porquê; qualquer outra tecla tira o aviso
     useEffect(() => { aoMover?.(cursor); }, [cursor]); // R182: o anfitrião guarda a linha, porque este ecrã desmonta-se quando se abre outro por cima e, ao voltar, o cursor recomeçava na primeira
+    useEffect(() => { // R320 (U12d-2, D305): um clique numa linha só move o cursor (como ↑↓) e tira o aviso; nunca abre nada
+        if (!cliqueRef) return undefined;
+        cliqueRef.current = indice => { if (Number.isInteger(indice) && indice >= 0 && indice < LINHAS_DAS_CONFIGURACOES.length) { definirAviso(null); definirCursor(indice); } };
+        return () => { cliqueRef.current = null; };
+    }, [cliqueRef]);
     const abrem = { credenciais: Boolean(resto.credenciais), automacao: Boolean(resto.comAutomacao) };
     useInput((_entrada, chave) => {
         definirAviso(null);

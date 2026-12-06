@@ -306,6 +306,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
     aoRatoAgora.current = aoRato;
+    const cliqueDoEcra = useRef(null); // R320 (U12d-2): o ecrã aberto regista aqui o que faz um clique numa das suas linhas
     const agirNoCliqueAgora = useRef(null); // a versão mais recente (R319, U12d-1): vê o estado de agora, não o de quando se começou a ouvir
     useEffect(() => {
         if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
@@ -348,6 +349,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
         const pedido = acaoDoClique({ evento, regioes, ecra });
         if (!pedido) return;
+        if (pedido.tipo === 'linha') { cliqueDoEcra.current?.(pedido.indice); return; } // R320 (U12d-2): a linha das Configurações; o ecrã é que sabe mover o cursor
         if (pedido.tipo === 'alvo') { const alvo = estadoVisto.alvos[pedido.indice]; if (alvo) definirAlvoNome(alvo.nome); return; } // a lista pode ter mudado desde a medida: fora dela, nada
         const acao = acaoDeTecla(pedido.tecla, {});
         if (ACOES_DO_CLIQUE.has(acao)) aplicar(acao, pedido.tecla, {});
@@ -372,7 +374,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, ...tamanho });
     if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao }) : null, nota: notaArranque, ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
-    if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { definirAnterior('configuracoes'); definirEcra(qual); }, ...tamanho });
+    if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { definirAnterior('configuracoes'); definirEcra(qual); }, ...tamanho });
     const vivas = teclasVivas({ comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });
     if (ecra === 'assistente') return h(FluxoAssistente, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarAssistente, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
     if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => voltarOu(null), ...tamanho });
