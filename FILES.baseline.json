@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T10:39:05.974Z",
- "seal": "c549e7eb6e2299dc77d3efb7f8c3fc7be3e2d48de72eaa7097d3a1c83eb8cd8a",
+ "created": "2026-12-06T10:45:24.325Z",
+ "seal": "3b7cb2c75675875c8c4c921dc121e1cf320385b9b7a5f0d4d966cfc3ee75c789",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 45843,
-   "sha256": "62ebb5cec9d2733efb50087582fbdc6e50af87e5ac8c5c4ba91562f683622678"
+   "size": 47318,
+   "sha256": "ec2e6359656e5717910fac65cd344996f2c769559a6a7837cfc397d885488b6c"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27220,
-   "sha256": "e110e59e001fec0e062e95209958bf80b6af41af21d659fc86d043739819dd40"
+   "size": 27268,
+   "sha256": "aebad52045b9ccf9f199bd995962d08dda7fd51d0c82525d58aa5e7d172368e7"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 146168,
-   "sha256": "8346e38e7e453266ce0919e3742b9a9871dc95e594cfc362cb5b473015a644f6"
+   "size": 146244,
+   "sha256": "d5e233b1d37ec0d68062bcfd344e37a08ab014b705fa5896f06f097b51ced0ef"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-280.md",
-   "size": 758822,
-   "sha256": "dbd3afad91973cb5f8b215a0ca276fcf551865beddea02cdc81131e943736e7a"
+   "path": "SNIPER_PROJECT_STATUS-281.md",
+   "size": 759710,
+   "sha256": "3cdac8e1b2c7376f2c9584087f5d9cc9f09438877193ef9a3b4c6cf6d39a2337"
   },
   {
    "path": "chicla.policy.json",
@@ -2010,18 +2010,18 @@
   },
   {
    "path": "src/prontidao-cli.js",
-   "size": 4093,
-   "sha256": "78c86ca18344a6a958f4d3071b49e3257e26044445b41caa8a1b1693dc8cbb7a"
+   "size": 4373,
+   "sha256": "19a6c53d87a578481e083dcfeb34b049eb6dd30c738dc06996060e358205e529"
   },
   {
    "path": "src/prontidao.js",
-   "size": 5937,
-   "sha256": "e953084d23e88f96ba1a540029512dcc8f8a206d3b538447de3e32694e6552fb"
+   "size": 7446,
+   "sha256": "a883eb4cfafc74a0b28772cb3e1b0505f94947a4d704f8dc3a40cb9d1b57fffe"
   },
   {
    "path": "src/prontidaoEstado.js",
-   "size": 11732,
-   "sha256": "82188cbb1df06550386c4a9a8e468583116de9a997b368e1c6fe1e163d49e5a6"
+   "size": 12745,
+   "sha256": "d145ad287f11316d19ef13dafe9dca8a1566fb7471098e038bbd70c5c2ed21e1"
   },
   {
    "path": "src/proposta.js",
@@ -2535,8 +2535,8 @@
   },
   {
    "path": "test/p5c1-prontidao-estado.test.js",
-   "size": 11218,
-   "sha256": "e3c934fee52c13c3a4a8cc6297f7efa5f7fd5dc737fc4fa4e50f2d4598fbdb8c"
+   "size": 11266,
+   "sha256": "e0d7f142c072519cc4e58eb0c80175e6a55684e4d364af55adfc475d196f0d31"
   },
   {
    "path": "test/p5c2-prontidao-escrita.test.js",
@@ -2547,6 +2547,11 @@
    "path": "test/p5c3-proposta-vs-retrato.test.js",
    "size": 5991,
    "sha256": "51668e686088353d88444a098fcc8c52587cb26e2cdd528318eb27f53f4181a3"
+  },
+  {
+   "path": "test/p5c3b-prontidao-data.test.js",
+   "size": 4850,
+   "sha256": "e8faa4b119e8f39db1ab714e6d10db404e9cf1f45525b37071f5d8423be18d35"
   },
   {
    "path": "test/page-state.test.js",
@@ -2756,7 +2761,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "67484454aa71fdd0e4da3bf2adfdc4b138049ecd7d3ed3d9a8f88a7cfc9d903a"
+   "sha256": "0126d4c90456b1b844a804a584db1d27ef929e31d3135f8d811c427e8503e8be"
   }
  ]
 }

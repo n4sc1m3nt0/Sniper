@@ -148,7 +148,7 @@ test('a vista junta as medidas guardadas às que mede na hora', async () => {
         inspecionar: () => HOST_OK,
         lerMedidas: () => ({ sessao: { valida: true, medidoEm: AGORA.toISOString() } }), agora: AGORA,
     });
-    assert.deepEqual(Object.keys(e).sort(), ['ambiente', 'host', 'relogio', 'sessao']);
+    assert.deepEqual(Object.keys(e).sort(), ['ambiente', 'datas', 'host', 'relogio', 'sessao']); // P5c-3b: `datas` só serve o detalhe
     assert.deepEqual(e.sessao, { valida: true });
 });
 

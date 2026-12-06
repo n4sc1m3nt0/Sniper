@@ -135,6 +135,26 @@ function medidasParaEntradas(medidasLidas, { agora = new Date() } = {}) {
     return entradas;
 }
 
+/**
+ * D275: as datas das medidas guardadas, para o detalhe da vista. `recentes` são as que a vista aproveita (até 24 h); `antigas` as que passaram
+ * das 24 h e por isso contam como por ver. Uma data ilegível ou no futuro não entra em nenhuma. Nunca decide o estado de nada.
+ * @param {Record<string, any>} medidasLidas
+ * @param {{ agora?: Date }} [opcoes]
+ * @returns {{ agora: Date, recentes: Record<string, string>, antigas: Record<string, string> }}
+ */
+function datasDasMedidas(medidasLidas, { agora = new Date() } = {}) {
+    /** @type {Record<string, string>} */
+    const recentes = {};
+    /** @type {Record<string, string>} */
+    const antigas = {};
+    for (const [chave, m] of Object.entries(medidasLidas)) {
+        const idade = agora.getTime() - Date.parse(m?.medidoEm);
+        if (Number.isNaN(idade) || idade < -TOLERANCIA_FUTURO_MS) continue;
+        (idade <= LIMITE_IDADE_MS ? recentes : antigas)[chave] = m.medidoEm;
+    }
+    return { agora, recentes, antigas };
+}
+
 const CANAIS_DO_PREFLIGHT = [['Notificação ntfy', 'ntfy'], ['Notificação email', 'email']];
 
 /**
@@ -201,4 +221,4 @@ function registarMedidaDaProposta(bate, { env = process.env, guardar = (k, d) =>
     }
 }
 
-module.exports = { NOME_DO_FICHEIRO, LIMITE_IDADE_MS, caminhoDasMedidas, lerMedidas, guardarMedida, medidasParaEntradas, medidasDoPreflight, registarMedidasDoPreflight, medidaDasCadeias, registarMedidaDasCadeias, registarMedidaDaProposta };
+module.exports = { NOME_DO_FICHEIRO, LIMITE_IDADE_MS, caminhoDasMedidas, lerMedidas, guardarMedida, medidasParaEntradas, datasDasMedidas, medidasDoPreflight, registarMedidasDoPreflight, medidaDasCadeias, registarMedidaDasCadeias, registarMedidaDaProposta };

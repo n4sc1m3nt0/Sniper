@@ -17,15 +17,41 @@ const LIMITE_VERMELHO_MS = 5000;
 const item = (/** @type {string} */ id, /** @type {string} */ titulo, /** @type {ItemDeProntidao['estado']} */ estado, /** @type {string} */ detalhe, /** @type {string} */ fazer = '') => ({ id, titulo, estado, detalhe, fazer });
 const porVer = (/** @type {string} */ id, /** @type {string} */ titulo, /** @type {string} */ fazer) => item(id, titulo, 'por-ver', 'ainda não foi visto', fazer);
 
+/** D275: a idade de uma medida, em palavras («menos de 1 hora», «5 horas», «3 dias»). */
+function idadeEmPalavras(/** @type {number} */ ms) {
+    const horas = Math.floor(ms / 3600e3);
+    if (horas < 1) return 'menos de 1 hora';
+    if (horas < 48) return `${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+    return `${Math.floor(horas / 24)} dias`;
+}
+
+/**
+ * D273, D275: só a sessão, as cadeias, os alertas e a proposta vêm de medidas guardadas, e só essas levam data no detalhe. Uma medida recente diz
+ * «medido há X»; uma que passou das 24 h continua por ver, mas diz há quanto tempo foi a última. A data nunca muda o estado.
+ * @param {ItemDeProntidao[]} itens
+ * @param {{ agora: Date, recentes?: Record<string, string>, antigas?: Record<string, string> } | undefined} datas
+ */
+function comDatas(itens, datas) {
+    if (!datas?.agora) return itens;
+    const idade = (/** @type {string} */ iso) => idadeEmPalavras(datas.agora.getTime() - Date.parse(iso));
+    return itens.map(i => {
+        const recente = datas.recentes?.[i.id], antiga = datas.antigas?.[i.id];
+        if (recente && i.estado !== 'por-ver') return { ...i, detalhe: `${i.detalhe} (medido há ${idade(recente)})` };
+        if (antiga && i.estado === 'por-ver') return { ...i, detalhe: `a última medida é de há ${idade(antiga)}, mais de 24 h` };
+        return i;
+    });
+}
+
 /**
  * @param {{ ambiente?: { utilizador: boolean, password: boolean }, host?: { ok: boolean, verificacoes: { nome: string, ok: boolean, detalhe: string }[] },
  *   relogio?: { sincronizado: boolean, offsetMs: number, motivo?: string }, sessao?: { valida: boolean }, cadeias?: { seguro: boolean, combinacoes: any[], contraInscritas: any[], semAulas: any[] },
- *   alertas?: { canal: string, ok: boolean }[], proposta?: { bate: boolean | null } }} entradas
+ *   alertas?: { canal: string, ok: boolean }[], proposta?: { bate: boolean | null },
+ *   datas?: { agora: Date, recentes?: Record<string, string>, antigas?: Record<string, string> } }} entradas
  */
 function avaliarProntidao(entradas = {}) {
     const { ambiente, host, relogio, sessao, cadeias, alertas, proposta } = entradas;
     /** @type {ItemDeProntidao[]} */
-    const itens = [];
+    let itens = [];
 
     if (!ambiente) itens.push(porVer('ambiente', 'Credenciais', 'corre `npm run preflight`'));
     else {
@@ -68,6 +94,7 @@ function avaliarProntidao(entradas = {}) {
     else itens.push(proposta.bate ? item('proposta', 'Proposta confirmada', 'verde', 'bate com a leitura mais recente da plataforma')
         : item('proposta', 'Proposta confirmada', 'vermelho', 'a plataforma mudou desde que a proposta foi confirmada', 'corre o assistente outra vez'));
 
+    itens = comDatas(itens, entradas.datas);
     const avisos = itens.filter(i => i.estado === 'amarelo').length;
     /** @type {'go' | 'no-go' | 'incompleto'} */
     const veredicto = itens.some(i => i.estado === 'vermelho') ? 'no-go' : itens.some(i => i.estado === 'por-ver') ? 'incompleto' : 'go';

@@ -13,7 +13,7 @@ const { avaliarProntidao } = require('./prontidao');
  *   lerMedidas?: () => Record<string, any>, raiz?: string, agora?: Date }} [dep]
  */
 async function reunirEntradas({ env = process.env, sincronizar, inspecionar, lerMedidas, raiz, agora } = {}) {
-    /** @type {{ ambiente?: any, host?: any, relogio?: any, sessao?: any, cadeias?: any, alertas?: any, proposta?: any }} */
+    /** @type {{ ambiente?: any, host?: any, relogio?: any, sessao?: any, cadeias?: any, alertas?: any, proposta?: any, datas?: any }} */
     const entradas = {};
     entradas.ambiente = { utilizador: Boolean(env.INFORESTUDANTE_USER?.trim()), password: Boolean(env.INFORESTUDANTE_PASS?.trim()) };
     try {
@@ -25,9 +25,12 @@ async function reunirEntradas({ env = process.env, sincronizar, inspecionar, ler
         entradas.host = (inspecionar ?? (o => require('./hostGuard').inspecionarHost(o)))({ redeOk: entradas.relogio.sincronizado });
     } catch (_) { /* sem medida: fica por ver, nunca verde */ }
     try {
-        const { lerMedidas: lerDoFicheiro, caminhoDasMedidas, medidasParaEntradas } = require('./prontidaoEstado');
+        const { lerMedidas: lerDoFicheiro, caminhoDasMedidas, medidasParaEntradas, datasDasMedidas } = require('./prontidaoEstado');
         // só sessão, cadeias, alertas e proposta; as quatro medidas da hora (ambiente, host, relógio) não se trocam por uma guardada
-        Object.assign(entradas, medidasParaEntradas((lerMedidas ?? (() => lerDoFicheiro(caminhoDasMedidas(raiz))))(), { agora }));
+        const guardadas = (lerMedidas ?? (() => lerDoFicheiro(caminhoDasMedidas(raiz))))();
+        Object.assign(entradas, medidasParaEntradas(guardadas, { agora }));
+        const datas = datasDasMedidas(guardadas, { agora }); // D275: as datas só entram no detalhe
+        if (Object.keys(datas.recentes).length + Object.keys(datas.antigas).length > 0) entradas.datas = datas;
     } catch (_) { /* ficheiro ilegível: essas medidas ficam por ver, nunca verdes */ }
     return entradas;
 }

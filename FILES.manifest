@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	77b753f9	45843
+CHANGELOG.md	156c8b0b	47318
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	362c00e1	85465
+FILES.baseline.json	50cdcbb8	85768
 README.md	48fae802	30307
-ROADMAP.md	986bafa5	146168
-SNIPER_PROJECT_STATUS-280.md	195462a4	758822
+ROADMAP.md	988c0024	146244
+SNIPER_PROJECT_STATUS-281.md	9f96bd31	759710
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -400,9 +400,9 @@ src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	a7cbcdf1	8364
 src/processos.js	2ffb6495	1653
-src/prontidao-cli.js	3ec1ab1c	4093
-src/prontidao.js	4ebc5058	5937
-src/prontidaoEstado.js	205ffc1a	11732
+src/prontidao-cli.js	0b5a4e4f	4373
+src/prontidao.js	9fec20b8	7446
+src/prontidaoEstado.js	880d907d	12745
 src/proposta.js	02cade3c	9697
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
@@ -505,9 +505,10 @@ test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
 test/p5b-prontidao-cli.test.js	2cee52d4	4829
-test/p5c1-prontidao-estado.test.js	52507fae	11218
+test/p5c1-prontidao-estado.test.js	bbe41283	11266
 test/p5c2-prontidao-escrita.test.js	6df3896e	6004
 test/p5c3-proposta-vs-retrato.test.js	e2cd5d23	5991
+test/p5c3b-prontidao-data.test.js	f4be75a7	4850
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
 test/perfil-config.test.js	c111181b	3639
@@ -549,4 +550,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	bc7a0ca9	449
+version.mjs	96f17b67	449
