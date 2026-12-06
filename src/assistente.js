@@ -130,6 +130,8 @@ function linhasDaProposta(r) {
         linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}`);
         if (e.alternativas.length) linhas.push(`    alternativas: ${e.alternativas.map(a => a.codigo).join(', ')}`);
     }
+    // P2d-2: porque o horário pesa (buracos, dia carregado, almoço), uma linha por motivo
+    if ('motivosDoHorario' in proposta && Array.isArray(proposta.motivosDoHorario)) for (const m of proposta.motivosDoHorario) linhas.push(`Horário: ${umaLinha(m)}`);
     // P2b3: o orçamento de nós esgotou-se; esta é a melhor combinação achada, pode haver outra melhor
     if ('procuraCompleta' in proposta && proposta.procuraCompleta === false) linhas.push('Procura incompleta: parei ao fim do orçamento de passos; esta é a melhor combinação que achei, pode haver outra melhor. Para uma procura completa escolhe menos UCs (--ucs código,código).');
     if (r.estado === 'recusada') {

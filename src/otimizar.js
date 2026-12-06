@@ -87,6 +87,7 @@ async function main({ obter = obterDadosReais } = {}) {
     for (const linha of linhasDeAvisosIcs(sugestao.calendarioAvisos)) console.log(linha); // D290: o que o leitor de .ics não contou
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
+    for (const motivo of sugestao.motivosDoHorario ?? []) console.log(`Horário: ${motivo}`); // P2d-2
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
     console.log(`Pontuação de preferências (menor é melhor): ${sugestao.pontuacao}.`);
     const destino = caminhoSaida(`otimizacao-${Date.now()}.json`); // B3: em outputs/, fora da raiz
