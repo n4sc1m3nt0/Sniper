@@ -45,13 +45,14 @@ export function posicaoAbsoluta(no) {
 
 /**
  * As regiões das linhas da lista de alvos (R315, U12c-3): uma linha por alvo, uma por baixo da outra, a começar em `x`, `y` (a primeira
- * linha da lista, a partir de 1), todas com a largura da lista. O id é o `prefixo` (`alvo`, ou `linha` nas Configurações, R316) e o índice. Sem alvos, ou com medida inválida, não há regiões. Nunca lança.
- * @param {{ quantidade?: number, x?: number, y?: number, largura?: number, prefixo?: string }} [medida]
+ * linha da lista, a partir de 1), todas com a largura da lista. Com `indices` (R317: uma lista cortada), o id leva o índice real de cada linha visível em vez da posição. O id é o `prefixo` (`alvo`, ou `linha` nas Configurações, R316) e o índice. Sem alvos, ou com medida inválida, não há regiões. Nunca lança.
+ * @param {{ quantidade?: number, indices?: number[], x?: number, y?: number, largura?: number, prefixo?: string }} [medida]
  * @returns {{ id: string, x: number, y: number, largura: number, altura: number }[]}
  */
-export function regioesDosAlvos({ quantidade, x, y, largura, prefixo = 'alvo' } = {}) {
-    if (![quantidade, x, y, largura].every(Number.isFinite) || quantidade <= 0 || largura <= 0) return [];
-    return Array.from({ length: Math.floor(quantidade) }, (_, i) => ({ id: `${prefixo}:${i}`, x, y: y + i, largura, altura: 1 }));
+export function regioesDosAlvos({ quantidade, indices, x, y, largura, prefixo = 'alvo' } = {}) {
+    const lista = Array.isArray(indices) ? indices : Number.isFinite(quantidade) && quantidade > 0 ? Array.from({ length: Math.floor(quantidade) }, (_, i) => i) : [];
+    if (![x, y, largura].every(Number.isFinite) || largura <= 0) return [];
+    return lista.map((indice, i) => ({ id: `${prefixo}:${indice}`, x, y: y + i, largura, altura: 1 }));
 }
 
 /** As teclas do rodapé que só ABREM um ecrã. `q` (sai) e `↑↓` (escolhem) ficam de fora, e nunca por clique o que tem efeito fora do ecrã (D268). */

@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	46555c53	29540
+CHANGELOG.md	70f18b86	31161
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	d2c24f08	94930
+FILES.baseline.json	86ccd6eb	95270
 README.md	ab91fd1f	32705
-ROADMAP.md	b6f81ccb	158764
-SNIPER_PROJECT_STATUS-316.md	f76086e1	766927
+ROADMAP.md	658941d6	159020
+SNIPER_PROJECT_STATUS-317.md	0e06c831	767930
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	22bb00f6	35098
+cli/src/app.js	7a937e00	35160
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -34,7 +34,7 @@ cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	940f2f8f	8261
 cli/src/ecra-configurar.js	16bc3e87	9936
 cli/src/ecra-credenciais.js	ab008f32	9795
-cli/src/ecra-detalhes.js	1c4202f2	6166
+cli/src/ecra-detalhes.js	30faf394	7009
 cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	978f995d	21313
 cli/src/ecra-paleta.js	7de48c48	5835
@@ -55,7 +55,7 @@ cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/raiz-do-projeto.js	9458ca05	1262
 cli/src/rato.js	211b0215	4251
-cli/src/regioes.js	842090f6	4875
+cli/src/regioes.js	bfa2ff28	5123
 cli/src/resumo-ao-sair.js	4c915c40	4971
 cli/src/tema.js	f96f3437	2374
 cli/src/titulo-janela.js	3cb7b3ca	1596
@@ -136,6 +136,7 @@ cli/test/u12c1-regioes.test.js	94fd1e68	4132
 cli/test/u12c2-regioes-do-rodape.test.js	fcdd454d	5910
 cli/test/u12c3-regioes-dos-alvos-e-medida.test.js	dbc9328d	8512
 cli/test/u12c4a-regioes-das-configuracoes.test.js	49c184eb	4197
+cli/test/u12c4b-regioes-dos-detalhes.test.js	10d03a9b	5720
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
@@ -343,6 +344,7 @@ docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
 docs/archive/status/status-archive-done-290-290.md	7b37d888	414
 docs/archive/status/status-archive-done-291-291.md	5d2d4a17	383
 docs/archive/status/status-archive-done-292-292.md	f342e379	482
+docs/archive/status/status-archive-done-293-293.md	89796440	494
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-30-30.md	2fe206ce	342
 docs/archive/status/status-archive-done-31-31.md	44281953	363
@@ -608,4 +610,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	04e811b8	451
+version.mjs	5334fb44	451

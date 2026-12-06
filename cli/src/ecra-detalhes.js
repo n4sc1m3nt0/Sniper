@@ -1,10 +1,11 @@
 // Detalhes («d») no aspeto da CLI (R163, T2; D178, D179). Substitui o «Detalhes técnicos» do estilo antigo.
 // Só mostra o que o ecrã de estado já leu: os ficheiros que a CLI está a ler, a hora da leitura e cada alvo com o detalhe inteiro.
 // Nunca lê nada de novo (regra 2) e nunca inventa: sem alvos diz «sem alvos».
-import { createElement as h } from 'react';
+import { createElement as h, useRef, useEffect } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, COR_DO_ESTADO, RodapeDeLeitura, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 const LINHAS_FIXAS = 12;
 const LINHAS_DO_ALVO = 4; // R207 (U5b): o bloco do alvo escolhido (título, nome e estado, e até duas linhas de detalhe) e a linha em branco antes dele // cabeçalho (2), linha em branco, DETALHES, três ficheiros, «lido às», linha em branco, ALVOS e o rodapé
@@ -29,7 +30,14 @@ function PainelDoAlvo({ alvo, indice, total }) {
 }
 
 /** @param {{ estado: any, caminhos?: { estado?: string, agendador?: string, registo?: string }, colunas: number, linhas: number, vivas?: Set<string>, janela?: boolean }} props */
-export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = new Set(['?', 'd', ':', 'q']), janela = Boolean(estado?.janela) }) {
+export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = new Set(['?', 'd', ':', 'q']), janela = Boolean(estado?.janela), aoMedirRegioes }) {
+    const noLista = useRef(null);
+    const indicesVisiveis = useRef(/** @type {number[]} */ ([])); // os índices REAIS das linhas desenhadas (a lista pode estar cortada)
+    useEffect(() => { // R317 (U12c-4b): depois de cada desenho, as regiões das linhas da lista onde ficaram no ecrã; nada as usa ainda (U12d)
+        const p = posicaoAbsoluta(noLista.current);
+        aoMedirRegioes?.(p ? regioesDosAlvos({ indices: indicesVisiveis.current, x: p.x, y: p.y, largura: p.largura }) : []);
+    });
+    useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o ecrã, nada nele é clicável
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const escolhido = estado.alvos[estado.selecionado ?? -1]; // R207 (U5b): o alvo escolhido no estado (↑↓); sem alvos não há
@@ -37,6 +45,7 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
     const esq = largo ? colunas - DIREITA - 1 : colunas;
     const larguraEsq = esq - 2;
     const { visiveis, resto } = alvosVisiveis(estado.alvos, Math.max(1, linhas - LINHAS_FIXAS - (estado.alvos.length && !largo ? LINHAS_DO_ALVO : 0)));
+    indicesVisiveis.current = visiveis.map(a => estado.alvos.indexOf(a));
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
     const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
     const ficheiro = (nome, valor) => linha(nome, h(Text, { color: T.secundario }, nome.padEnd(11)), h(Text, { color: T.texto }, valor));
@@ -49,7 +58,7 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
         h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: larguraEsq })),
         ...(estado.alvos.length ? [] : [linha('vazia', h(Text, { color: T.secundario }, '  sem alvos'))]),
-        ...visiveis.map(a => linhaDaLista(a.nome, a.nome === escolhido?.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe))),
+        h(Box, { key: 'lista', ref: noLista, flexDirection: 'column' }, ...visiveis.map(a => linhaDaLista(a.nome, a.nome === escolhido?.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe)))),
         ...(resto ? [linha('resto', h(Text, { color: T.secundario }, `  … mais ${resto}`))] : [])
     ];
     const alvoEmBaixo = escolhido ? [
