@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	56fd4800	14668
+CHANGELOG.md	03e69f74	15303
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	8c22a821	90419
+FILES.baseline.json	561562a3	90576
 README.md	55315d33	32311
 ROADMAP.md	2c49af81	153837
-SNIPER_PROJECT_STATUS-299.md	cde3a1a4	745896
+SNIPER_PROJECT_STATUS-300.md	978aa13c	747313
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -109,6 +109,7 @@ cli/test/movimento.test.js	bff76923	3859
 cli/test/navegacao-ctrl-c.test.js	bb943213	5594
 cli/test/navegacao-ecras.test.js	c301b12e	6619
 cli/test/nome-no-cabecalho.test.js	a2fca1e6	1472
+cli/test/p2d3-motivos-do-horario-na-cli.test.js	1fb0f09e	1185
 cli/test/painel-porque.test.js	1bca1556	1327
 cli/test/paleta.test.js	0e85af5d	2859
 cli/test/proposta.test.js	ce66eabf	3220
@@ -579,4 +580,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	1d1af165	449
+version.mjs	04d96e36	449

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T17:18:06.650Z",
- "seal": "7fc570f0c7386d483fd2c61409e889d1f97e43cd649c3d40fd9b206642b78d83",
+ "created": "2026-12-06T17:49:26.137Z",
+ "seal": "7365a00b66644217379157172efe80cb49368aa93bfbca47d9636d1b9048af9e",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 14668,
-   "sha256": "5493e4e2f2be016f098ef05593a952295de79e3e109bb06fc1ce2377992f4a40"
+   "size": 15303,
+   "sha256": "706101c63148a2a29c0596b15d30e47a853c76e7df1e6b29bd6183bab64bd9c7"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28848,
-   "sha256": "9c098d3aca7bb5abdb5a52d4555638359cc412724f8731f9fa7c7e39c0b147f4"
+   "size": 28910,
+   "sha256": "1d5cff823d1d19b4d32378c311e1f19ab1f880b7623b8384d73e13559508c0b6"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "039181285035026e7ee1393bf7ba6b618417ed3327a34b8e0d6105cbdadadf36"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-299.md",
-   "size": 745896,
-   "sha256": "0d2095909b86b4f695238bea4dd1daf5082765e03a2553b3dfca26067598cb8a"
+   "path": "SNIPER_PROJECT_STATUS-300.md",
+   "size": 747313,
+   "sha256": "f30891f6a2f133a9729946ef8cd9a91799d7b565b6e7b3795c1cd3ee96b9613c"
   },
   {
    "path": "chicla.policy.json",
@@ -552,6 +552,11 @@
    "path": "cli/test/nome-no-cabecalho.test.js",
    "size": 1472,
    "sha256": "737fc68c44abdd6ed0715dc357f0b48427be2a2829fb35c190f1765007e0af3b"
+  },
+  {
+   "path": "cli/test/p2d3-motivos-do-horario-na-cli.test.js",
+   "size": 1185,
+   "sha256": "e045f1dcd21e4c88471529a3a652de8cd6ef8ebd0b71cd7f6afd80f15be9dde8"
   },
   {
    "path": "cli/test/painel-porque.test.js",
@@ -2906,7 +2911,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "e4bb4c9177ca36ca7b7378dced8a95834e9bdf0d493b10345e4cfc6afec036b9"
+   "sha256": "90c0d8e52c313c5c0e3538e1288b6428c77ac50d618f19eb3ebaeb1f76d589e0"
   }
  ]
 }
