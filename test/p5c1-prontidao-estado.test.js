@@ -120,7 +120,7 @@ test('as medidas guardadas viram as entradas da avaliação, com as contagens co
         cadeias: { seguro: false, combinacoes: 2, contraInscritas: 1, semAulas: 0, medidoEm: AGORA.toISOString() },
         alertas: { canais: [{ canal: 'ntfy', ok: true }], medidoEm: AGORA.toISOString() },
         proposta: { bate: false, medidoEm: AGORA.toISOString() },
-    }));
+    }, { agora: AGORA }));
     assert.deepEqual(entradas.sessao, { valida: true });
     assert.equal(entradas.cadeias.seguro, false);
     assert.equal(entradas.cadeias.combinacoes.length, 2);
@@ -146,7 +146,7 @@ test('a vista junta as medidas guardadas às que mede na hora', async () => {
         env: { INFORESTUDANTE_USER: 'x', INFORESTUDANTE_PASS: 'y' },
         sincronizar: async () => ({ sincronizado: true, offsetMs: 40 }),
         inspecionar: () => HOST_OK,
-        lerMedidas: () => ({ sessao: { valida: true, medidoEm: AGORA.toISOString() } }),
+        lerMedidas: () => ({ sessao: { valida: true, medidoEm: AGORA.toISOString() } }), agora: AGORA,
     });
     assert.deepEqual(Object.keys(e).sort(), ['ambiente', 'host', 'relogio', 'sessao']);
     assert.deepEqual(e.sessao, { valida: true });
@@ -181,7 +181,7 @@ test('com as quatro medidas guardadas e tudo verde, a vista chega a «go» (cód
     };
     const codigo = await correr({
         env: { INFORESTUDANTE_USER: 'x', INFORESTUDANTE_PASS: 'y' },
-        sincronizar: async () => ({ sincronizado: true, offsetMs: 0 }), inspecionar: () => HOST_OK, lerMedidas: () => medidas, escrever: l => linhas.push(l),
+        sincronizar: async () => ({ sincronizado: true, offsetMs: 0 }), inspecionar: () => HOST_OK, lerMedidas: () => medidas, agora: AGORA, escrever: l => linhas.push(l),
     });
     assert.equal(codigo, 0, linhas.join('\n'));
     assert.match(linhas.join('\n'), /GO/);
@@ -189,6 +189,6 @@ test('com as quatro medidas guardadas e tudo verde, a vista chega a «go» (cód
 
 test('por omissão a vista lê o ficheiro da raiz dada', async () => numaPasta(async dir => {
     guardarMedida('sessao', { valida: false }, { caminho: caminhoDasMedidas(dir), agora: AGORA });
-    const e = await reunirEntradas({ env: {}, raiz: dir, sincronizar: async () => ({ sincronizado: true, offsetMs: 0 }), inspecionar: () => HOST_OK });
+    const e = await reunirEntradas({ env: {}, raiz: dir, agora: AGORA, sincronizar: async () => ({ sincronizado: true, offsetMs: 0 }), inspecionar: () => HOST_OK });
     assert.deepEqual(e.sessao, { valida: false });
 }));

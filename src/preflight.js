@@ -133,6 +133,9 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
     await testarCanaisAlerta({ config, testarNtfy, testarEmail, env, registar, log: linha => console.log(linha) });
 
+    // P5c-2 (D270): a vista da prontidão (`npm run prontidao`) lê estes resultados; nunca derruba o preflight.
+    require('./prontidaoEstado').registarMedidasDoPreflight(verificacoes, { env });
+
     const falhas = verificacoes.filter(v => v.estado === 'FALHA').length;
     console.log(`\nPreflight concluído: ${falhas ? `${falhas} falha(s)` : 'sem falhas'}.`);
     return falhas ? 1 : 0;

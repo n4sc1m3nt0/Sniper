@@ -15,6 +15,7 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, navegarComRetries } = require('./nucleo');
 const { normalizar, tipoTurma, obterEventos, conflitos, resumoSlots } = require('./horarios');
 const { cadeiasDeRecurso } = require('./cadeiasDeRecurso');
+const { registarMedidaDasCadeias } = require('./prontidaoEstado');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const HEADLESS = process.env.HEADLESS !== 'false';
@@ -105,6 +106,8 @@ async function main() {
 
         // P3: as cadeias de recurso. Se a 1.ª opção esgotar, o bot tenta a seguinte: qualquer opção pode acabar ao lado de qualquer outra.
         const cadeias = cadeiasDeRecurso(dados.map(d => ({ nome: d.nome, opcoes: d.opcoes })), inscritasLista);
+        // P5c-2 (D270): a vista da prontidão (`npm run prontidao`) lê este resultado; nunca derruba o verificar.
+        registarMedidaDasCadeias(cadeias);
         log('\nCadeias de recurso (todas as opções de cada UC contra todas as das outras e contra as aulas já inscritas):');
         if (cadeias.seguro) {
             log('  Nenhuma combinação possível tem sobreposições. ✓');

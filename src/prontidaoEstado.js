@@ -109,12 +109,22 @@ function sincronizarPasta(/** @type {string} */ pasta) {
     } finally { fs.closeSync(fd); }
 }
 
+/** D273: uma medida com mais de 24 horas (ou com data no futuro, relógio errado) já não diz nada sobre o dia D: conta como por ver. */
+const LIMITE_IDADE_MS = 24 * 3600e3;
+const TOLERANCIA_FUTURO_MS = 5 * 60e3;
+
 /**
- * Transforma as medidas lidas nas entradas do `avaliarProntidao`. O que não foi medido não aparece (a avaliação trata-o como por ver).
- * A avaliação só conta os elementos das cadeias, por isso as contagens guardadas voltam a ser listas do mesmo tamanho.
- * @param {Record<string, any>} medidas
+ * Transforma as medidas lidas nas entradas do `avaliarProntidao`. O que não foi medido, ou foi medido há mais de 24 horas, não aparece
+ * (a avaliação trata-o como por ver). A avaliação só conta os elementos das cadeias, por isso as contagens guardadas voltam a ser listas do
+ * mesmo tamanho.
+ * @param {Record<string, any>} medidasLidas
+ * @param {{ agora?: Date }} [opcoes]
  */
-function medidasParaEntradas(medidas) {
+function medidasParaEntradas(medidasLidas, { agora = new Date() } = {}) {
+    const medidas = Object.fromEntries(Object.entries(medidasLidas).filter(([, m]) => {
+        const idade = agora.getTime() - Date.parse(m?.medidoEm);
+        return idade <= LIMITE_IDADE_MS && idade >= -TOLERANCIA_FUTURO_MS;
+    }));
     /** @type {{ sessao?: { valida: boolean }, cadeias?: { seguro: boolean, combinacoes: any[], contraInscritas: any[], semAulas: any[] }, alertas?: { canal: string, ok: boolean }[], proposta?: { bate: boolean } }} */
     const entradas = {};
     const lista = (/** @type {number} */ n) => Array.from({ length: n }, () => ({}));
@@ -125,4 +135,57 @@ function medidasParaEntradas(medidas) {
     return entradas;
 }
 
-module.exports = { NOME_DO_FICHEIRO, caminhoDasMedidas, lerMedidas, guardarMedida, medidasParaEntradas };
+const CANAIS_DO_PREFLIGHT = [['Notificação ntfy', 'ntfy'], ['Notificação email', 'email']];
+
+/**
+ * O que o preflight mediu e a vista da prontidão aproveita. Só os alertas testados (OK ou FALHA; «ignorado» não testou nada) e, com `--login`,
+ * a sessão quando o login real correu bem: uma falha desse passo pode ser do login ou de uma UC em falta, e daí não se conclui nada sobre a sessão.
+ * @param {{ nome: string, estado: string }[]} verificacoes
+ */
+function medidasDoPreflight(verificacoes) {
+    /** @type {{ sessao?: { valida: boolean }, alertas?: { canais: { canal: string, ok: boolean }[] } }} */
+    const medidas = {};
+    const canais = CANAIS_DO_PREFLIGHT.flatMap(([nome, canal]) => {
+        const r = verificacoes.find(x => x.nome === nome);
+        return r && (r.estado === 'OK' || r.estado === 'FALHA') ? [{ canal, ok: r.estado === 'OK' }] : [];
+    });
+    if (canais.length > 0) medidas.alertas = { canais };
+    if (verificacoes.some(x => x.nome === 'Login real e turmas' && x.estado === 'OK')) medidas.sessao = { valida: true };
+    return medidas;
+}
+
+/** @param {{ combinacoes: any[], contraInscritas: any[], semAulas: any[], seguro: boolean }} cadeias */
+const medidaDasCadeias = cadeias => ({ seguro: cadeias.seguro, combinacoes: cadeias.combinacoes.length, contraInscritas: cadeias.contraInscritas.length, semAulas: cadeias.semAulas.length });
+
+/** Contra o mock não se guarda nada: um resultado do mock não é a plataforma. */
+const contraOMock = (/** @type {Record<string, string | undefined>} */ env) => Boolean(env.MOCK_BASE_URL);
+
+/**
+ * Guarda as medidas do preflight. Nunca lança: uma falha ao guardar avisa e o preflight segue. Devolve as chaves guardadas.
+ * @param {{ nome: string, estado: string }[]} verificacoes
+ * @param {{ env?: Record<string, string | undefined>, guardar?: (chave: string, dados: any) => void, log?: (linha: string) => void }} [opcoes]
+ */
+function registarMedidasDoPreflight(verificacoes, { env = process.env, guardar = (k, d) => guardarMedida(k, d), log = console.log } = {}) {
+    if (contraOMock(env)) return [];
+    /** @type {string[]} */
+    const guardadas = [];
+    for (const [chave, dados] of Object.entries(medidasDoPreflight(verificacoes))) {
+        try { guardar(chave, dados); guardadas.push(chave); } catch (err) { log(`Aviso: não guardei a medida «${chave}» para a prontidão: ${/** @type {Error} */ (err).message}`); }
+    }
+    return guardadas;
+}
+
+/**
+ * Guarda as cadeias de recurso do verificar. Nunca lança. Devolve se guardou.
+ * @param {{ combinacoes: any[], contraInscritas: any[], semAulas: any[], seguro: boolean }} cadeias
+ * @param {{ env?: Record<string, string | undefined>, guardar?: (chave: string, dados: any) => void, log?: (linha: string) => void }} [opcoes]
+ */
+function registarMedidaDasCadeias(cadeias, { env = process.env, guardar = (k, d) => guardarMedida(k, d), log = console.log } = {}) {
+    if (contraOMock(env)) return false;
+    try { guardar('cadeias', medidaDasCadeias(cadeias)); return true; } catch (err) {
+        log(`Aviso: não guardei as cadeias de recurso para a prontidão: ${/** @type {Error} */ (err).message}`);
+        return false;
+    }
+}
+
+module.exports = { NOME_DO_FICHEIRO, LIMITE_IDADE_MS, caminhoDasMedidas, lerMedidas, guardarMedida, medidasParaEntradas, medidasDoPreflight, registarMedidasDoPreflight, medidaDasCadeias, registarMedidaDasCadeias };

@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	a31a2a09	41348
+CHANGELOG.md	950c76a5	43081
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	52fffb79	84978
+FILES.baseline.json	ed1369dc	85137
 README.md	48fae802	30307
-ROADMAP.md	fa12bba6	144275
-SNIPER_PROJECT_STATUS-277.md	120b4e6e	511627
+ROADMAP.md	a3be07d0	145131
+SNIPER_PROJECT_STATUS-278.md	c79d3030	756837
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	95f10f24	488
@@ -397,11 +397,11 @@ src/otimizador.js	f0cf84e5	5923
 src/otimizar.js	b7878410	3786
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
-src/preflight.js	444bd195	8165
+src/preflight.js	a7cbcdf1	8364
 src/processos.js	2ffb6495	1653
-src/prontidao-cli.js	80b3d128	4061
+src/prontidao-cli.js	3ec1ab1c	4093
 src/prontidao.js	4ebc5058	5937
-src/prontidaoEstado.js	92a40993	7083
+src/prontidaoEstado.js	89c1046c	10947
 src/proposta.js	02cade3c	9697
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
@@ -415,7 +415,7 @@ src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	a54d6de6	13992
 src/turmasDaPagina.js	ad65055e	3909
-src/verificar.js	ada9ceb2	6844
+src/verificar.js	3b9662d7	7070
 src/vigia-plataforma-cli.js	8312849b	3006
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
@@ -503,7 +503,8 @@ test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
 test/p5b-prontidao-cli.test.js	2cee52d4	4829
-test/p5c1-prontidao-estado.test.js	12c620af	11158
+test/p5c1-prontidao-estado.test.js	52507fae	11218
+test/p5c2-prontidao-escrita.test.js	6df3896e	6004
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
 test/perfil-config.test.js	c111181b	3639
@@ -545,4 +546,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	4d3d1103	449
+version.mjs	4ff8283d	449
