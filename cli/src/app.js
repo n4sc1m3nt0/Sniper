@@ -89,9 +89,14 @@ function lerCredenciaisSeguras(reler, atual) {
     try { const c = reler(); return c && typeof c === 'object' ? c : atual; } catch { return atual; }
 }
 
-function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity }) {
+/**
+ * O que o rodapé do Estado desenha (R314, U12c-2): as teclas, por ordem, e as que se escondem perto da hora H. Uma só fonte, para o desenho
+ * (`Rodape`) e as regiões clicáveis (`regioesDoRodape`, `regioes.js`) nunca divergirem.
+ * @returns {{ teclas: [string, string][], escondidas: string[] }}
+ */
+export function teclasDoRodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
-    const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) && !(compacto && t === 'c') : t !== 'a' && t !== 'c' && t !== 'i')); // R181 (D188): a `c` não cabe nas 78 colunas do compacto (fica na ajuda); sem `vivas` (o modelo puro) não existe; R207 (U5b): o `↑↓` só quando há alvos para escolher e fora do compacto (fica na ajuda)
+    const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) && !(compacto && t === 'c') : t !== 'a' && t !== 'c' && t !== 'i')); // R181 (D188): a `c` não cabe nas 78 colunas do compacto (fica na ajuda); sem `vivas` (o modelo puro) não existe;
     const escondidas = janela ? existentes.filter(([t]) => t === 'e' || t === 't' || t === 'i').map(([t]) => t) : []; // D184 (R178): quando uma tecla não abre, o rodapé diz porquê
     const monta = lista => lista
         .filter(([t]) => !escondidas.includes(t))
@@ -99,6 +104,11 @@ function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = I
     const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, 0) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
     let teclas = monta(existentes);
     if (largo(teclas) > largura) teclas = monta(existentes.filter(([t]) => t !== '↑↓')); // R207: sem lugar, a ajuda `?` já o diz; a saída nunca se corta por causa dele
+    return { teclas, escondidas };
+}
+
+function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity }) {
+    const { teclas, escondidas } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura });
     return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')} só fora da hora H`) : null);
 }

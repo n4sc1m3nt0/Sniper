@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	00e1a7c2	23053
+CHANGELOG.md	1a8a635c	25643
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	7bab143c	93799
+FILES.baseline.json	fd7cd7f0	94259
 README.md	ab91fd1f	32705
-ROADMAP.md	44817203	157597
-SNIPER_PROJECT_STATUS-313.md	a99ba381	762693
+ROADMAP.md	7e38c740	158033
+SNIPER_PROJECT_STATUS-314.md	08535b6e	764172
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	21377f6b	32562
+cli/src/app.js	5619332e	33023
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -55,7 +55,7 @@ cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/raiz-do-projeto.js	9458ca05	1262
 cli/src/rato.js	211b0215	4251
-cli/src/regioes.js	d13ff707	2529
+cli/src/regioes.js	1f1be727	3994
 cli/src/resumo-ao-sair.js	4c915c40	4971
 cli/src/tema.js	f96f3437	2374
 cli/src/titulo-janela.js	3cb7b3ca	1596
@@ -133,6 +133,7 @@ cli/test/u11b2-so-para-ver.test.js	f8524581	3231
 cli/test/u12a-rato-parser.test.js	4f8e4a50	7164
 cli/test/u12b-rato-chega-a-app.test.js	be23ec33	7234
 cli/test/u12c1-regioes.test.js	94fd1e68	4132
+cli/test/u12c2-regioes-do-rodape.test.js	fcdd454d	5910
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
@@ -160,7 +161,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
-docs/DESIGN-CLI.md	4c2e0081	43469
+docs/DESIGN-CLI.md	5f932b78	43897
 docs/DESIGN-iA.md	9a327741	29102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -337,6 +338,7 @@ docs/archive/status/status-archive-done-287-287.md	c1264228	482
 docs/archive/status/status-archive-done-288-288.md	17d0d54d	573
 docs/archive/status/status-archive-done-289-289.md	1058fbc5	479
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
+docs/archive/status/status-archive-done-290-290.md	7b37d888	414
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-30-30.md	2fe206ce	342
 docs/archive/status/status-archive-done-31-31.md	44281953	363
@@ -602,4 +604,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8382ca73	449
+version.mjs	8a243aa0	449

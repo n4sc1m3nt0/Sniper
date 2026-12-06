@@ -42,3 +42,28 @@ export function posicaoAbsoluta(no) {
         return null;
     }
 }
+
+/** As teclas do rodapé que só ABREM um ecrã. `q` (sai) e `↑↓` (escolhem) ficam de fora, e nunca por clique o que tem efeito fora do ecrã (D268). */
+const TECLAS_CLICAVEIS = new Set(['?', 'd', ':', 'e', 'i', 't', 'a', 'c']);
+
+/**
+ * As regiões das teclas clicáveis de um rodapé de uma linha, como o `Rodape` as desenha: `tecla nome`, separadas por dois espaços, a
+ * começar em `x`. Uma região que o rodapé corta (`largura` colunas visíveis) fica só com o que se vê; a que já não aparece não existe.
+ * Nunca lança.
+ * @param {{ teclas?: ReadonlyArray<readonly [string, string]>, x: number, y: number, largura: number }} medida `x` e `y`: onde o rodapé começa, a partir de 1
+ * @returns {{ id: string, x: number, y: number, largura: number, altura: number }[]}
+ */
+export function regioesDoRodape({ teclas, x, y, largura } = /** @type {any} */ ({})) {
+    if (!Array.isArray(teclas) || ![x, y, largura].every(Number.isFinite)) return [];
+    const regioes = [];
+    let deslocamento = 0;
+    teclas.forEach(([tecla, nome], i) => {
+        if (i) deslocamento += 2;
+        const inicio = x + deslocamento;
+        const comprimento = [...tecla].length + 1 + [...nome].length;
+        deslocamento += comprimento;
+        const visivel = Math.min(comprimento, x + largura - inicio);
+        if (TECLAS_CLICAVEIS.has(tecla) && visivel > 0) regioes.push({ id: tecla, x: inicio, y, largura: visivel, altura: 1 });
+    });
+    return regioes;
+}
