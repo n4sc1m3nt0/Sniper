@@ -91,7 +91,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
-            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']]; // D184 (R178): o `q` escreve no campo, por isso o rodapé diz como sair
+            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), fase === 'a-correr' || fase === 'aviso' ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai // D184 (R178): o `q` escreve no campo, por isso o rodapé diz como sair
     const comTotais = fase === 'fim' && !bloqueio && !fim?.erro && !fim?.sinal && fim?.codigo === 0 && Boolean(resumoDoEnsaio(registo).totais);
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && !bloqueio && (fase === 'aviso' || comTotais); // R215 (U6g): o registo, o erro e o bloqueio precisam da largura toda
     const esq = comPainel ? colunas - DIREITA - 1 : colunas;
@@ -115,7 +115,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
  * Um erro ao lançar mostra só «Não consegui arrancar» (nunca a mensagem, que pode trazer caminhos).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, semMovimento?: boolean }} props
  */
-export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, semMovimento = false }) {
+export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, semMovimento = false }) {
     const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: e.current.fase === 'a-correr' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -148,6 +148,7 @@ export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lanc
             aoTerminar();
             return;
         }
+        if (entrada === 'q' && (bloqueio || s.fase === 'fim') && aoSair) { aoSair(); return; } // U11b (R308): sem campo nem processo, o `q` sai
         if (s.fase !== 'aviso' || bloqueio) return;
         if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) iniciar(); return; }
         const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });

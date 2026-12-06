@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T19:01:50.804Z",
- "seal": "0074ffe983fd7f6862bc883930b57de6a36648e640da9486e006c28a1f69b805",
+ "created": "2026-12-06T19:13:41.671Z",
+ "seal": "98943d6353a1094502aef007bd374ecd7c39723f0707a3519fec1f24ca64ea56",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23676,
-   "sha256": "ac8fc212302c8b78743c3bf0f06a8f1a872353e908388b633bd83bec5978f7c0"
+   "size": 25196,
+   "sha256": "9fe5d1b79b44ba16179df74dadfe350f29e56f29789880779c16ea6a990e1c0e"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 29298,
-   "sha256": "d92bc4fbdc6c77e4a24c7885d121770eeb979b594c1464c3459366082cf31104"
+   "size": 29350,
+   "sha256": "81a2204d4da2c4443bafe766300388db40434c85ff73eb279f367c0985a798aa"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 156506,
-   "sha256": "450159fe06750d094679149edbce6d25270a5f8fe8cf366d179b9d21a2bf1611"
+   "size": 156557,
+   "sha256": "652c71e04f3f4d18446ba5374c49067fd1c68c19a9bb9fbe38eb21066f11fd82"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-307.md",
-   "size": 755851,
-   "sha256": "0a2c1403828e439a6e91f402b59b33e1d8992cd46ff8bbba89561ee878cc9ea9"
+   "path": "SNIPER_PROJECT_STATUS-308.md",
+   "size": 756753,
+   "sha256": "433bb04db93423ba74400791c5d2140ec7262846671eed1e28acf98f9bfae88b"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 32018,
-   "sha256": "f8249c6226f24913a7a1e8d40948a9da5c641ac42a82ad2ea9f42989b360e7b6"
+   "size": 32060,
+   "sha256": "0bd6bb8417cc0a332e67ddba6a5725b9131fcb0e706a6ca75ea16114a1f2b714"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -155,8 +155,8 @@
   },
   {
    "path": "cli/src/ecra-assistente.js",
-   "size": 17932,
-   "sha256": "9c3d2dc80646f4bb735438098baf8b5247510f9735d1f03d982071f5f84905d0"
+   "size": 18371,
+   "sha256": "d36a0c9d03d29a632b3ca071e2386efc33e239e0de18cd36217cbabe7b646581"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -170,8 +170,8 @@
   },
   {
    "path": "cli/src/ecra-configurar.js",
-   "size": 9675,
-   "sha256": "04a42085c537bca44ad3876d082ed73b3fe34573ce8728ba5e50f95ed7607dfd"
+   "size": 9936,
+   "sha256": "41db7224ab62c811dfdffaf2f8b15d1c01007923f0afe52802c6d4ce4f0616d8"
   },
   {
    "path": "cli/src/ecra-credenciais.js",
@@ -185,8 +185,8 @@
   },
   {
    "path": "cli/src/ecra-ensaio.js",
-   "size": 12022,
-   "sha256": "15238dcc52790b9c13188f73f232345f923eda4c444d83051ae65120df0d9a81"
+   "size": 12283,
+   "sha256": "f196687642718c9ab113c9fd472e9e431c0173610229c259bfe142c233309f3e"
   },
   {
    "path": "cli/src/ecra-escolher-turmas.js",
@@ -230,8 +230,8 @@
   },
   {
    "path": "cli/src/mapa-ecras.js",
-   "size": 3736,
-   "sha256": "d3138c731935818db30d34f9f1b75951ac30ab35b29888485cdf41dddcc8039b"
+   "size": 3842,
+   "sha256": "7fcd528dd2843fe26cf76b2db3aba9401e830c607bb3d4091543bebe59d1df29"
   },
   {
    "path": "cli/src/modo-do-registo.js",
@@ -629,6 +629,11 @@
    "sha256": "88046c0045f5e4e8e15f82fbe2a60aa7cfb62a8c67af81fbe5029de59366e70c"
   },
   {
+   "path": "cli/test/u11b-q-sai-sem-campo.test.js",
+   "size": 3368,
+   "sha256": "548acc91f806287185437bd1560dff9adfd73fb42638f23cd4f236c62652e2e5"
+  },
+  {
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
    "size": 4334,
    "sha256": "35b8561481c5b64bd34fc2f2c0a91c77db9b5dd8b51e6e1ba56923d7d157f3df"
@@ -765,8 +770,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 40665,
-   "sha256": "3ce497e8dcb02d6c1ed49823774a06301bcd10c6a0b921c7cfa8b3b35fb0551b"
+   "size": 40755,
+   "sha256": "2604861b40e5429c47a9cd0982dbf79453ae05d88a50481cf363f7fbf1727f6d"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -2946,7 +2951,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "1c3a6f04f533d5a7a9d4e46bed5835a9eab9af9cee7929bd364e827dc09e12b7"
+   "sha256": "0e1c31992d046bef42aa2afa1cbf813251b67f9a493aa881069e4e32be9372e2"
   }
  ]
 }

@@ -137,7 +137,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
-                        : fase === 'proposta' && proposta?.diff?.estado === 'mudancas' ? [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
+                        : fase === 'proposta' && proposta?.diff?.estado === 'mudancas' ? [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']] : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('ASSISTENTE', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
@@ -160,7 +160,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não consegui arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoEscolher, semMovimento = false }) {
+export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false }) {
     const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -214,6 +214,7 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
             aoTerminar();
             return;
         }
+        if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'fim' || (s.fase === 'proposta' && !comCampo(s))) && aoSair) { aoSair(); return; } // U11b (R308): sem campo nem processo, o `q` sai
         if (bloqueio) return;
         if (comCampo(s)) {
             if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : escrever)(); return; }
