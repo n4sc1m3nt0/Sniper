@@ -81,7 +81,7 @@ test('app: sem gravador, ou sem nenhuma escolha, ou antes do fim, o `g` não faz
         await m.premir(' '); await m.premir(ENTER); await m.premir('g');
         assert.equal(n, 0, 'a meio, mesmo com uma escolha já feita');
         assert.doesNotMatch(m.quadro(), /Gravado/);
-        await m.premir(ESC); await m.premir('s'); await m.premir('t'); // R205 (U4b): com uma resposta por gravar o Esc pergunta, o `s` sai
+        await m.premir(ESC); await m.premir(ENTER); await m.premir('t'); // R205 (U4b): com uma resposta por gravar o Esc pergunta, o Enter sai (D303)
         await m.premir('s'); await m.premir('s');
         assert.match(m.quadro(), /ORDEM ESCOLHIDA/);
         assert.ok(!m.rodape().includes('g grava'), 'tudo saltado: nada para gravar');

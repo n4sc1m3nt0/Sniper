@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 
 // R205 (U4b, D191): sair das turmas com respostas por gravar pergunta antes (F11 da auditoria). Só conta como «por gravar» uma resposta
 // com turmas (`some(Boolean)`, a mesma regra do `g`), com o gravador ligado e ainda não gravada; saltar tudo não perde nada.
-// A pergunta aceita só `s` (sair sem gravar); qualquer outra tecla, o Esc incluído, fica nas turmas. Os testes usam gravadores de mentira.
+// A pergunta aceita só Enter (sair sem gravar; D303, R307: o `s` já quer dizer «salta» nas turmas); qualquer outra tecla, o Esc e o `s` incluídos, fica nas turmas. Os testes usam gravadores de mentira.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { FluxoTurmas } = await import('../src/ecra-escolher-turmas.js');
@@ -56,26 +56,26 @@ test('só com grupos saltados não há nada por gravar: `q` sai logo', async () 
 });
 
 for (const [nome, tecla, depois] of [['q', 'q', 'sair'], ['Esc', ESC, 'terminar']]) {
-    test(`com uma resposta por gravar: ${nome} pergunta antes e só \`s\` sai (sem gravar)`, async () => {
+    test(`com uma resposta por gravar: ${nome} pergunta antes e só Enter sai (sem gravar)`, async () => {
         const m = montar();
         try {
             await m.premir(' '); await m.premir(ENTER); // TP1 no primeiro grupo
             await m.premir(tecla);
             assert.deepEqual(m.chamadas, { sair: 0, terminar: 0 }, 'não saiu à primeira');
             assert.match(m.quadro(), /por gravar/);
-            assert.match(m.quadro().split('\n').at(-1), /s sair sem gravar/);
+            assert.match(m.quadro().split('\n').at(-1), /Enter sair sem gravar/);
             assert.match(m.quadro().split('\n').at(-1), /n ficar/);
-            await m.premir('s');
+            await m.premir(ENTER);
             assert.equal(m.chamadas[depois], 1);
         } finally { m.a.unmount(); }
     });
 }
 
-test('a pergunta: qualquer outra tecla (n, Esc, q, Enter) fica nas turmas, sem fazer mais nada, e a resposta mantém-se', async () => {
+test('a pergunta: qualquer outra tecla (n, Esc, q, s) fica nas turmas, sem fazer mais nada, e a resposta mantém-se', async () => {
     const m = montar();
     try {
         await m.premir(' '); await m.premir(ENTER);
-        for (const nao of ['n', ESC, 'q', ENTER, 'x']) {
+        for (const nao of ['n', ESC, 'q', 's', 'x']) {
             await m.premir('q');
             assert.match(m.quadro(), /por gravar/, `antes de ${JSON.stringify(nao)}`);
             await m.premir(nao);
@@ -131,7 +131,7 @@ test('sem gravador (não se pode gravar) ou perto da hora H (D160) não há nada
     }
 });
 
-test('app: no App, `q` nas turmas com resposta por gravar não fecha (a pergunta fica no ecrã) e o Esc volta ao estado só depois do `s`', async () => {
+test('app: no App, `q` nas turmas com resposta por gravar não fecha (a pergunta fica no ecrã) e o Esc volta ao estado só depois do Enter', async () => {
     const a = render(h(App, { lerTurmas: () => proposta, gravarTurmas: () => ({ gravadas: 1, porEscolher: 1 }) }));
     const premir = async t => { a.stdin.write(t); await esperar(); };
     try {
@@ -141,6 +141,6 @@ test('app: no App, `q` nas turmas com resposta por gravar não fecha (a pergunta
         await premir('n');
         await premir('q');
         assert.match(semCor(a.lastFrame()), /por gravar/, 'o q pergunta e a app continua aberta');
-        await premir('s'); // fecha a app: o último quadro fica
+        await premir(ENTER); // fecha a app: o último quadro fica
     } finally { a.unmount(); }
 });

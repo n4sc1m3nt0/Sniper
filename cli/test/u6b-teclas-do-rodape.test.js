@@ -106,6 +106,6 @@ test('o aviso das turmas ao sair com respostas por gravar também leva as teclas
         await premir('t');
         await premir(' '); await premir('\r'); // responde ao primeiro grupo: há respostas por gravar
         await premir('q');
-        confere(a.lastFrame(), [['s', 'sair sem gravar'], ['n', 'ficar']], 'aviso de sair');
+        confere(a.lastFrame(), [['Enter', 'sair sem gravar'], ['n', 'ficar']], 'aviso de sair');
     } finally { a.unmount(); }
 });

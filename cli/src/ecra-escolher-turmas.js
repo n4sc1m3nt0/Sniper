@@ -129,7 +129,7 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, marg
 }
 
 /**
- * `nota` (R206, U5a): o que o rodapé diz, até à tecla seguinte, quando a tecla não fez nada. `perguntar` (R205, U4b, D191): o rodapé pergunta se se sai com respostas por gravar (`s` sai, `n` fica).
+ * `nota` (R206, U5a): o que o rodapé diz, até à tecla seguinte, quando a tecla não fez nada. `perguntar` (R205, U4b, D191): o rodapé pergunta se se sai com respostas por gravar (Enter sai, `n` fica).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number,
  *   proposta: { erro: string | null, grupos: { uc: string, tipo: string | null, oferta: string[] }[], jaPreenchidas: number },
  *   indice?: number, cursor?: number, marcadas?: string[], escolhas?: (string[] | null)[], podeGravar?: boolean, resultado?: { gravadas?: number, porEscolher?: number, erro?: string } | null }} props
@@ -165,7 +165,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
                 : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco })),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Box, { key: 'rodape', paddingX: 1 }, perguntar
-            ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['s', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
+            ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['Enter', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
             : nota ? h(Text, { color: T.aviso, wrap: 'truncate-end' }, nota)
                 : h(Text, { wrap: 'truncate-end' }, ...rodape.teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto, folga: rodape.folga })))));
 }
@@ -218,7 +218,7 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
 
 /**
  * O ecrã com teclado: o estado vive numa referência (duas teclas seguidas antes de redesenhar veem o estado já atualizado) e o Esc chama `aoTerminar`.
- * Com respostas por gravar (R205, U4b, D191) o `q` e o Esc perguntam antes: só `s` sai (sem gravar), qualquer outra tecla fica. «Por gravar» é o que o `g` gravaria, mesmo antes de chegar ao fim.
+ * Com respostas por gravar (R205, U4b, D191) o `q` e o Esc perguntam antes: só Enter sai (sem gravar; D303, R307), qualquer outra tecla fica. «Por gravar» é o que o `g` gravaria, mesmo antes de chegar ao fim.
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
  * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
@@ -231,7 +231,7 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
     const podeGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.indice >= grupos.length
         && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const nota = useRef(null); // R206 (U5a): a mensagem da última tecla que não fez nada; a tecla seguinte limpa-a
-    const perguntar = useRef(null); // a saída à espera do `s`: 'sair' (q) ou 'terminar' (Esc)
+    const perguntar = useRef(null); // a saída à espera do Enter: 'sair' (q) ou 'terminar' (Esc)
     const porGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const gravarAgora = () => {
         try { resultado.current = gravar(grupos, [...estado.current.escolhas]); } catch (err) {
@@ -241,10 +241,10 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
         redesenhar();
     };
     useInput((entrada, chave) => {
-        if (perguntar.current) { // a pergunta engole a tecla: só `s` sai, o resto fecha a pergunta
+        if (perguntar.current) { // a pergunta engole a tecla: só Enter sai, o resto fecha a pergunta
             const saida = perguntar.current;
             perguntar.current = null;
-            if (entrada === 's') (saida === 'sair' ? aoSair : aoTerminar)?.();
+            if (chave.return) (saida === 'sair' ? aoSair : aoTerminar)?.();
             else redesenhar();
             return;
         }

@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	99db17fd	22051
+CHANGELOG.md	b9ee777a	23676
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	fe42a847	91720
+FILES.baseline.json	52fd568b	91874
 README.md	ab91fd1f	32705
-ROADMAP.md	ee919604	156185
-SNIPER_PROJECT_STATUS-306.md	ceccc862	754949
+ROADMAP.md	0da46721	156506
+SNIPER_PROJECT_STATUS-307.md	33ffa879	755851
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -36,7 +36,7 @@ cli/src/ecra-configurar.js	3c8d78c6	9675
 cli/src/ecra-credenciais.js	ab008f32	9795
 cli/src/ecra-detalhes.js	1c4202f2	6166
 cli/src/ecra-ensaio.js	06263067	12022
-cli/src/ecra-escolher-turmas.js	74c527da	21292
+cli/src/ecra-escolher-turmas.js	978f995d	21313
 cli/src/ecra-paleta.js	7de48c48	5835
 cli/src/ensaio.js	8f07c128	5257
 cli/src/entrada.js	9d3e4347	11849
@@ -44,7 +44,7 @@ cli/src/escrever-env.js	1f9bc528	4745
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fundo-terminal.js	2d9b91af	4165
 cli/src/gravar-escolhas.js	f2c44365	3686
-cli/src/mapa-ecras.js	5652275f	3732
+cli/src/mapa-ecras.js	fc8dc1b3	3736
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	26f22e53	1865
@@ -85,10 +85,10 @@ cli/test/ecra-credenciais.test.js	ebbc932f	18799
 cli/test/ecra-detalhes-paleta.test.js	5b11ae0c	11653
 cli/test/ecra-ensaio-fluxo.test.js	0480d839	14606
 cli/test/ecra-ensaio.test.js	fbe55731	7945
-cli/test/ecra-escolher-turmas-gravar.test.js	2cd513ab	9675
-cli/test/ecra-escolher-turmas-navegar.test.js	6fe05350	11535
+cli/test/ecra-escolher-turmas-gravar.test.js	3a5e820d	9686
+cli/test/ecra-escolher-turmas-navegar.test.js	219b36ff	11563
 cli/test/ecra-escolher-turmas-orientar.test.js	ffc3365c	5284
-cli/test/ecra-escolher-turmas-sair.test.js	d2434f64	6944
+cli/test/ecra-escolher-turmas-sair.test.js	681b885c	7014
 cli/test/ecra-escolher-turmas-teclado.test.js	77fe9765	11282
 cli/test/ecra-escolher-turmas.test.js	9fc7ed1c	5821
 cli/test/ensaio.test.js	f9853b6a	8101
@@ -130,7 +130,7 @@ cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
 cli/test/u2b-titulo-da-janela.test.js	75afefb8	10297
 cli/test/u6a-fundo-da-linha.test.js	0bd029cf	7172
-cli/test/u6b-teclas-do-rodape.test.js	4b89b80c	6969
+cli/test/u6b-teclas-do-rodape.test.js	90cf0e3c	6973
 cli/test/u6c-resumo-ao-sair.test.js	52264e90	8643
 cli/test/u6d-paineis-das-turmas.test.js	9a270ef9	7648
 cli/test/u6e-fim-das-turmas.test.js	36f0bfaf	4123
@@ -151,7 +151,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
-docs/DESIGN-CLI.md	87126113	40663
+docs/DESIGN-CLI.md	bf86cb04	40665
 docs/DESIGN-iA.md	9a327741	29102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -587,4 +587,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	1631a4fe	449
+version.mjs	88131c8d	449
