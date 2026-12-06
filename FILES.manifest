@@ -1,19 +1,19 @@
 # chicla-manifest v2
 .env.example	7bf619da	1311
 .gitattributes	e79e9206	58
-.github/workflows/ci.yml	3a58100f	750
+.github/workflows/ci.yml	b063ab06	844
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	8afef5d9	379
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	950c76a5	43081
+CHANGELOG.md	58856bba	44355
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	ed1369dc	85137
+FILES.baseline.json	899dee99	85294
 README.md	48fae802	30307
 ROADMAP.md	a3be07d0	145131
-SNIPER_PROJECT_STATUS-278.md	c79d3030	756837
+SNIPER_PROJECT_STATUS-279.md	48d01d55	757622
 chicla.policy.json	bd4f87c5	450
 cli/package-lock.json	f9d2078a	19707
-cli/package.json	95f10f24	488
+cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
 cli/src/app.js	75ce5c52	32018
 cli/src/aspeto.js	9e8b58e2	1714
@@ -92,7 +92,7 @@ cli/test/ecra-escolher-turmas-sair.test.js	d2434f64	6944
 cli/test/ecra-escolher-turmas-teclado.test.js	77fe9765	11282
 cli/test/ecra-escolher-turmas.test.js	9fc7ed1c	5821
 cli/test/ensaio.test.js	f9853b6a	8101
-cli/test/entrada-por-omissao.test.js	6154a3e1	9697
+cli/test/entrada-por-omissao.test.js	13aca620	10687
 cli/test/entrada.test.js	58f44f42	9186
 cli/test/escrever-env.test.js	a987875e	7104
 cli/test/estado-escolher-alvo.test.js	e458f29e	7626
@@ -306,6 +306,7 @@ docs/archive/status/status-archive-done-248-248.md	c4df8838	469
 docs/archive/status/status-archive-done-249-259.md	0ca4cc78	1647
 docs/archive/status/status-archive-done-25-25.md	f8c0ef30	416
 docs/archive/status/status-archive-done-26-26.md	5f09388e	363
+docs/archive/status/status-archive-done-260-260.md	f74dd1a7	384
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
 docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
@@ -546,4 +547,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	4ff8283d	449
+version.mjs	ed3c9d46	465

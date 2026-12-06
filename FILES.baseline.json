@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T10:11:50.588Z",
- "seal": "f68efc033d45e29c1adbc05813089503954c630add7982e92cb773e0d9573ef6",
+ "created": "2026-12-06T10:33:14.451Z",
+ "seal": "843d4166a0ab1911cd330266617fdbe2840abcb62987a811e0b17de801d96ac5",
  "files": [
   {
    "path": ".env.example",
@@ -15,8 +15,8 @@
   },
   {
    "path": ".github/workflows/ci.yml",
-   "size": 750,
-   "sha256": "7f8a31d38ba1d9285bda6e32428a862b33e6fe61781041db55c0867665acca21"
+   "size": 844,
+   "sha256": "a942a50392c833551a186307e1cbcedcd683a857b1f10595cc1f53fdb54d39f6"
   },
   {
    "path": ".github/workflows/release.yml",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 43081,
-   "sha256": "8d9f19b41de9984ce8c643f4815021316d358e78c707bf3e70828de5afbe0b1b"
+   "size": 44355,
+   "sha256": "dea9d678393aeffe96154e9183f8f1a307df01016358b42d9ffd791f4020a53e"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27064,
-   "sha256": "760315d2c6a0fe37a76a3a7779dc88762f431d246542abc23353fa08bdf26e36"
+   "size": 27129,
+   "sha256": "b81050c1594d2cf6def19f14f8ce744c1d486713866bb2843441d267184c902a"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "15fd29218cdde22622842f41c3b3333d2f95422e180721126394f3dbf6b40cc6"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-278.md",
-   "size": 756837,
-   "sha256": "675b9b661c1fb2ed6368001ccfa74d6b8f1dbccfce4b117956e96a2694a0223b"
+   "path": "SNIPER_PROJECT_STATUS-279.md",
+   "size": 757622,
+   "sha256": "e19eb5b3f16a584f59d9af345000e6c9da73e5a0c729fc09f43302c4db8a7103"
   },
   {
    "path": "chicla.policy.json",
@@ -75,8 +75,8 @@
   },
   {
    "path": "cli/package.json",
-   "size": 488,
-   "sha256": "d8bd2d1d2d335210e2731ec66843b5bcbbe61ddba0ab2e9f41ba8273d572ef30"
+   "size": 509,
+   "sha256": "98f3b1c45b6ccb33fa126289820ea4b3abf4dfdc498303fee209b82fa4b866f8"
   },
   {
    "path": "cli/src/ao-vivo.js",
@@ -470,8 +470,8 @@
   },
   {
    "path": "cli/test/entrada-por-omissao.test.js",
-   "size": 9697,
-   "sha256": "3f21519daf0c97c5191c756b16d405bde92986890648cd729a97c1c87b4b84a4"
+   "size": 10687,
+   "sha256": "15126f5bc9f31e99b3c7aa1d43e56699b82a9679c49676cf86f161289bd1f981"
   },
   {
    "path": "cli/test/entrada.test.js",
@@ -1537,6 +1537,11 @@
    "path": "docs/archive/status/status-archive-done-26-26.md",
    "size": 363,
    "sha256": "df57bb28eb7e5b76c66ac6975889e1e0b5c63484bbb27c46f20ea56532b2582d"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-260-260.md",
+   "size": 384,
+   "sha256": "ef3272e0116e352ecd61244a6de9d807d70c96c50a951f586e7c25ff81d34968"
   },
   {
    "path": "docs/archive/status/status-archive-done-27-27.md",
@@ -2740,8 +2745,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "a045c2ff77b18c7d9a775a4febfde86b731177158c5bd627d02dae9f8767617b"
+   "size": 465,
+   "sha256": "465b9501987f88dbde0ed927666352ff58e93bd7fa7e71e7cce9a49fa15f1967"
   }
  ]
 }

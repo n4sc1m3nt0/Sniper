@@ -104,6 +104,20 @@ test('executar: sem terminal interativo continua o texto simples, sem exigir 24 
 // O terminal fica restaurado com o ecrã a sério (o estilo antigo é testado em entrada.test.js até à T8).
 const ENTRAR = '\u001B[?1049h', SAIR = '\u001B[?1049l', ATIVAR = '\u001B[?1000h', DESATIVAR = '\u001B[?1006l\u001B[?1000l';
 const espera = ms => new Promise(r => setTimeout(r, ms));
+// Espera pela condição (e não por um tempo fixo): num runner lento o Ink demora mais de 150 ms a desenhar.
+async function ate(condicao, descricao, limite = 10000) {
+    const fim = Date.now() + limite;
+    while (!condicao()) {
+        if (Date.now() > fim) throw new Error(`tempo esgotado à espera de: ${descricao}`);
+        await espera(10);
+    }
+}
+const ecraPronto = t => ate(() => t.stdout.escrito.includes(ENTRAR), 'o ecrã alternativo');
+// Se uma asserção falhar a meio, o ecrã tem de sair na mesma; senão o intervalo e o Ink mantêm o processo vivo e o `node --test` nunca termina.
+async function comTerminal(argv, corpo, extra = {}) {
+    const t = terminalReal(argv, extra);
+    try { await corpo(t); } finally { t.sinais.emit('SIGTERM'); await Promise.race([t.execucao.catch(() => {}), espera(2000)]); }
+}
 function terminalReal(argv, extra = {}) {
     const stdin = Object.assign(new EventEmitter(), { isTTY: true, dados: null, escrever(d) { this.dados = d; this.emit('readable'); this.emit('data', d); }, read() { const d = this.dados; this.dados = null; return d; }, setEncoding() {}, setRawMode() {}, resume() {}, pause() {}, ref() {}, unref() {} });
     const stdout = tty(), sinais = new EventEmitter();
@@ -117,42 +131,45 @@ function terminalReal(argv, extra = {}) {
 }
 
 test('executar a sério: o aspeto atual entra no ecrã alternativo, «q» sai, repõe o terminal e desliga o rato', async () => {
-    const t = terminalReal(['--demo']);
-    await espera(150);
-    assert.ok(t.stdout.escrito.includes(ENTRAR), 'ecrã alternativo');
-    t.stdin.escrever('q');
-    assert.equal(await t.execucao, 0);
-    assert.ok(t.stdout.escrito.includes(SAIR));
-    assert.ok(t.stdout.escrito.lastIndexOf(DESATIVAR) > t.stdout.escrito.lastIndexOf(ATIVAR), 'rato desligado depois de ligado');
-    assert.equal(t.sinais.listenerCount('SIGTERM'), 0, 'sinais libertados');
+    await comTerminal(['--demo'], async t => {
+        await ecraPronto(t);
+        t.stdin.escrever('q');
+        assert.equal(await t.execucao, 0);
+        assert.ok(t.stdout.escrito.includes(SAIR));
+        assert.ok(t.stdout.escrito.lastIndexOf(DESATIVAR) > t.stdout.escrito.lastIndexOf(ATIVAR), 'rato desligado depois de ligado');
+        assert.equal(t.sinais.listenerCount('SIGTERM'), 0, 'sinais libertados');
+    });
 });
 
 test('executar a sério: SIGTERM no aspeto atual devolve 143 e repõe o terminal', async () => {
-    const t = terminalReal(['--demo']);
-    await espera(150);
-    t.sinais.emit('SIGTERM');
-    assert.equal(await t.execucao, 143);
-    assert.ok(t.stdout.escrito.includes(SAIR));
-    assert.ok(t.stdout.escrito.includes(DESATIVAR));
+    await comTerminal(['--demo'], async t => {
+        await ecraPronto(t);
+        t.sinais.emit('SIGTERM');
+        assert.equal(await t.execucao, 143);
+        assert.ok(t.stdout.escrito.includes(SAIR));
+        assert.ok(t.stdout.escrito.includes(DESATIVAR));
+    });
 });
 
 test('executar a sério: Ctrl+C no aspeto atual devolve 0, repõe o terminal e não deixa nenhum resumo no ecrã normal (R219)', async () => {
-    const t = terminalReal(['--demo']);
-    await espera(150);
-    t.stdin.escrever('\u0003');
-    await t.execucao;
-    assert.ok(t.stdout.escrito.includes(SAIR));
-    assert.doesNotMatch(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /Sniper|Próxima ação|Confirmadas|Registo:|SIMULAÇÃO/u, 'depois de sair do ecrã alternativo não se escreve nada');
+    await comTerminal(['--demo'], async t => {
+        await ecraPronto(t);
+        t.stdin.escrever('\u0003');
+        await t.execucao;
+        assert.ok(t.stdout.escrito.includes(SAIR));
+        assert.doesNotMatch(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /Sniper|Próxima ação|Confirmadas|Registo:|SIMULAÇÃO/u, 'depois de sair do ecrã alternativo não se escreve nada');
+    });
 });
 
 for (const [sinal, codigo] of [['SIGINT', 130], ['SIGHUP', 129]]) {
     test(`executar a sério: ${sinal} no aspeto atual devolve ${codigo}, repõe o terminal e liberta o sinal`, async () => {
-        const t = terminalReal(['--demo']);
-        await espera(150);
-        t.sinais.emit(sinal);
-        assert.equal(await t.execucao, codigo);
-        assert.ok(t.stdout.escrito.includes(SAIR));
-        assert.equal(t.sinais.listenerCount(sinal), 0);
+        await comTerminal(['--demo'], async t => {
+            await ecraPronto(t);
+            t.sinais.emit(sinal);
+            assert.equal(await t.execucao, codigo);
+            assert.ok(t.stdout.escrito.includes(SAIR));
+            assert.equal(t.sinais.listenerCount(sinal), 0);
+        });
     });
 }
 
@@ -172,10 +189,11 @@ test('um erro dentro do ecrã repõe o terminal, diz o erro no stderr e devolve 
 
 test('o aspeto atual só lê: a leitura dos dados reais recebe só caminhos, a hora e o ambiente, e nunca se escreve no estado nem no registo', async () => {
     const chamadas = [];
-    const t = terminalReal([], { lerReais: opcoes => { chamadas.push(opcoes); return { erro: 'sem dados' }; }, intervaloMs: 50 });
-    await espera(250);
-    t.stdin.escrever('q');
-    await t.execucao;
-    assert.ok(chamadas.length >= 1, 'leu pelo menos uma vez');
-    for (const c of chamadas) assert.deepEqual(Object.keys(c).sort(), ['agora', 'caminhoEstado', 'caminhoRegisto', 'env']);
+    await comTerminal([], async t => {
+        await ate(() => chamadas.length >= 1, 'a primeira leitura');
+        t.stdin.escrever('q');
+        await t.execucao;
+        assert.ok(chamadas.length >= 1, 'leu pelo menos uma vez');
+        for (const c of chamadas) assert.deepEqual(Object.keys(c).sort(), ['agora', 'caminhoEstado', 'caminhoRegisto', 'env']);
+    }, { lerReais: opcoes => { chamadas.push(opcoes); return { erro: 'sem dados' }; }, intervaloMs: 50 });
 });

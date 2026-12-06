@@ -12,6 +12,7 @@ permissions:
 jobs:
   testes:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # um teste pendurado já custou 6 h até ao cancelamento (2026-12-06)
     env:
       DRY_RUN: 'true'
     steps:
