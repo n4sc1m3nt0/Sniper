@@ -117,6 +117,13 @@ function linhasDoAssistente(r) {
     // P2b3: o orçamento de nós esgotou-se; esta é a melhor combinação achada, pode haver outra melhor
     if ('procuraCompleta' in proposta && proposta.procuraCompleta === false) linhas.push('Procura incompleta: parei ao fim do orçamento de passos; esta é a melhor combinação que achei, pode haver outra melhor. Para uma procura completa escolhe menos UCs (--ucs código,código).');
     if (r.estado === 'recusada') {
+        const recusadosIcs = 'calendario' in proposta && proposta.calendario ? proposta.calendario.recusados : [];
+        if (recusadosIcs.length > 0) { // P2c-2b: o leitor de .ics recusou eventos; não se propõe às cegas
+            linhas.push('Proposta recusada: não consegui ler todas as horas do calendário, e uma hora ocupada que se perde faria escolher uma turma em cima dela.');
+            for (const x of recusadosIcs) linhas.push(`  ${x.nome || 'evento sem nome'}: ${x.motivo}`);
+            linhas.push('Nada foi escrito.');
+            return linhas;
+        }
         linhas.push('Proposta recusada: as turmas escolhidas sobrepõem-se.');
         for (const s of proposta.sobreposicoes) linhas.push(`  ${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`); // R289: «Indisponível: nome» já tem «:»
         linhas.push('Nada foi escrito.');

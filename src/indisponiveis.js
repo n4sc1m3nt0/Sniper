@@ -64,4 +64,22 @@ function eventosIndisponiveis(indisponiveis, aulas) {
     });
 }
 
-module.exports = { validarIndisponiveis, eventosIndisponiveis };
+/**
+ * P2c-2b: as horas ocupadas lidas de um `.ics` (`lerIcs`, hora de parede de Lisboa «AAAA-MM-DD HH:MM») como aulas fixas com a forma do feed, para o
+ * `conflitos`, com o título «Indisponível: nome» como as horas escritas à mão.
+ * @param {{ nome?: string, inicioStr: string, fimStr: string }[]} horas
+ */
+function eventosDeHoras(horas) {
+    const minutos = (/** @type {string} */ str) => {
+        const [data, hora] = str.split(' ');
+        const [ano, mes, dia] = data.split('-').map(Number);
+        const [h, m] = hora.split(':').map(Number);
+        return Date.UTC(ano, mes - 1, dia, h, m) / 60000;
+    };
+    return horas.map(h => ({
+        id: 'indisponivel', turma: null, uc: '', titulo: h.nome ? `Indisponível: ${h.nome}` : 'Indisponível',
+        inicioStr: h.inicioStr, fimStr: h.fimStr, inicio: minutos(h.inicioStr), fim: minutos(h.fimStr), inscrita: true
+    }));
+}
+
+module.exports = { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras };

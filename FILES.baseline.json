@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T14:21:18.506Z",
- "seal": "5f3f5950a66327c9f7f094241abfdc7b8d5e76ce7b896bf700db2ca81a4d9ba8",
+ "created": "2026-12-06T14:31:28.875Z",
+ "seal": "38d973fe767409a8189d3d70fd2c1fef63ec8349601c253408b45bc312eddfac",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 30343,
-   "sha256": "126de88b5ea30deb96f18e993f69fa93f71bf46118f772997f0df76db0ab2afc"
+   "size": 31636,
+   "sha256": "a7b143bba79493de15ae53c05d17a954f6964d63beec34b9ebf5f56bbb7ca386"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28202,
-   "sha256": "e4b4ff8e20dbd71c43dbecf100b749b65b546b422bf9c49d956e7efbcbc152c6"
+   "size": 28255,
+   "sha256": "5dc2f918385949fc3230bf1d00a23b0a7fe634c6c1aa7f70e197ac1fea53287f"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "2db5fa8ffd1ec8d32b2118577b4c5dacfa872d23411145d576044fedfd54d5ff"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-291.md",
-   "size": 729893,
-   "sha256": "238523e10a46a66e6f6d070f669a94ef58ea8d74adf7ccbc9ca34c642e59074c"
+   "path": "SNIPER_PROJECT_STATUS-292.md",
+   "size": 732451,
+   "sha256": "5da5fbf3fab4d21df659047ddbb127507d3cec84604f230bc2d5bc37a7ca5358"
   },
   {
    "path": "chicla.policy.json",
@@ -1800,8 +1800,8 @@
   },
   {
    "path": "src/assistente.js",
-   "size": 8864,
-   "sha256": "b5f228755c556015fd779e332aa730cc144584ea93cb11088e993c81a386fb57"
+   "size": 9443,
+   "sha256": "f7adf38723e5dc44cecb3a781efd74f446dc64ef2c475aa163e5c6f6c05bac5b"
   },
   {
    "path": "src/cadeiasDeRecurso.js",
@@ -1960,8 +1960,8 @@
   },
   {
    "path": "src/indisponiveis.js",
-   "size": 3942,
-   "sha256": "9ec8b91c01adc0ca0099ae6dfe9c594dfc4d7d4bca44160d48d66b17385f12f1"
+   "size": 4857,
+   "sha256": "dde5afbaae4ae58cc95a15ca17c83bc0ebb3af5b24d20661cca2cf770785f5fd"
   },
   {
    "path": "src/inscrever.js",
@@ -2080,8 +2080,8 @@
   },
   {
    "path": "src/proposta.js",
-   "size": 11039,
-   "sha256": "23013480d501266fcf3c598e5ef0c10ce357dcfecfb2b6f11d86b4e30f4afcb7"
+   "size": 12420,
+   "sha256": "c70fd0cb3fab2ba7689fa612fccad37c528a510c9083a4e5f4d97fd7729f0d56"
   },
   {
    "path": "src/propostaVsRetrato.js",
@@ -2594,6 +2594,11 @@
    "sha256": "6142cba517e3d161c771367037097e13051ac54c40206c5b7fdd5dd65779d9eb"
   },
   {
+   "path": "test/p2c2b-proposta-calendario.test.js",
+   "size": 4687,
+   "sha256": "6fae6b5cb0976f0f62c4485ce5240a456e3b41f75e109c951a0f9e6b56d218cd"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2846,7 +2851,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "3c1ef36e0ce1b625950ae6ced00e2342fc36203e83196cb1405e18969216ef65"
+   "sha256": "f42b90d89994fb30823a02fdbb316615b3ff92c97dc615111ae7778201d9a5d0"
   }
  ]
 }

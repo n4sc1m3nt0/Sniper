@@ -21,7 +21,8 @@
 const { otimizarOpcoes, otimizarComEstatistica } = require('./otimizador');
 const { conflitos, tipoTurma } = require('./horarios');
 const { podarCadeias } = require('./cadeiasDeRecurso');
-const { validarIndisponiveis, eventosIndisponiveis } = require('./indisponiveis');
+const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
+const { lerIcs } = require('./leitorIcs');
 
 // Cerca de 3 s nesta máquina (cerca de 100 mil nós por segundo, medido na R284). As 10 UCs reais resolvem-se em 58 nós.
 const ORCAMENTO_DE_NOS = 300000;
@@ -50,10 +51,10 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
- * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number }} [opcoes]
- *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`)
+ * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string }} [opcoes]
+ *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas)
  */
-function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS } = {}) {
+function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS, calendarioIcs } = {}) {
     const errosIndisponiveis = validarIndisponiveis(preferencias.indisponiveis);
     if (errosIndisponiveis.length) throw new Error(errosIndisponiveis[0]);
     /** @type {{ uc: string, motivo: string }[]} */
@@ -82,7 +83,21 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
     const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas };
     if (grupos.length === 0) return { estado: 'vazia', ...vazio };
     // As aulas fixas: as já inscritas e as horas indisponíveis (uma aula por data em que alguma turma tem aulas nesse dia da semana).
-    const inscritas = [...jaInscritas, ...eventosIndisponiveis(preferencias.indisponiveis, grupos.flatMap(g => g.curso.opcoes.flatMap((/** @type {any} */ o) => o.eventos)))];
+    const eventosDasTurmas = grupos.flatMap(g => g.curso.opcoes.flatMap((/** @type {any} */ o) => o.eventos));
+    // P2c-2b: as horas ocupadas do `.ics`, na janela das datas das aulas. Se o leitor recusar algum evento a proposta recusa-se: uma hora que se perde
+    // faria escolher uma turma em cima do emprego do utilizador.
+    /** @type {{ avisos: string[], recusados: { nome?: string, motivo: string }[] } | undefined} */
+    let calendario;
+    /** @type {any[]} */
+    let eventosIcs = [];
+    if (typeof calendarioIcs === 'string') {
+        const datas = eventosDasTurmas.map((/** @type {any} */ e) => (typeof e.inicioStr === 'string' ? e.inicioStr.slice(0, 10) : '')).filter((/** @type {string} */ d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+        const lido = datas.length ? lerIcs(calendarioIcs, { janela: { de: datas[0], ate: datas[datas.length - 1] } }) : { eventos: [], avisos: [], recusados: [] };
+        calendario = { avisos: lido.avisos, recusados: lido.recusados };
+        if (lido.recusados.length > 0) return { estado: 'recusada', procuraCompleta: true, pontuacao: 0, ...vazio, calendario };
+        eventosIcs = eventosDeHoras(lido.eventos);
+    }
+    const inscritas = [...jaInscritas, ...eventosIndisponiveis(preferencias.indisponiveis, eventosDasTurmas), ...eventosIcs];
     const busca = otimizarComEstatistica(grupos.map(g => g.curso), inscritas, preferencias, orcamento);
     const melhor = busca.resultado;
     const procuraCompleta = busca.completa;
@@ -112,7 +127,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
         }
         for (const c of conflitos(x.turma.eventos, inscritas)) sobreposicoes.push({ a: rotuloDe(x), b: c.nomeB.trim(), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
     });
-    if (sobreposicoes.length > 0) return { estado: 'recusada', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas };
+    if (sobreposicoes.length > 0) return { estado: 'recusada', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas, calendario };
 
     // I5a-3 (D207): dia e hora por UC só quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) herdam o par global.
     const momentos = new Set([...porUC.values()].filter(u => u.inicio).map(u => `${u.inicio?.dia} ${u.inicio?.hora}`));
@@ -121,7 +136,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
         const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
         return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
-    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { unidadesCurriculares }, excluidas };
+    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { unidadesCurriculares }, excluidas, calendario };
 }
 
 module.exports = { propostaDeTurmas, ORCAMENTO_DE_NOS };

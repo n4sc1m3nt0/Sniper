@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	ea4530c0	30343
+CHANGELOG.md	ec75ad68	31636
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	fec9dace	88497
+FILES.baseline.json	f6ea0a73	88658
 README.md	48fae802	30307
 ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-291.md	d4297d1d	729893
+SNIPER_PROJECT_STATUS-292.md	af04885f	732451
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -358,7 +358,7 @@ src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	6c397a82	5622
 src/assistente-cli.js	16835028	4658
-src/assistente.js	2b787ded	8864
+src/assistente.js	e3670683	9443
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/capturar.js	faa8ab97	8423
@@ -390,7 +390,7 @@ src/horarios.js	c81df0d5	6179
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
-src/indisponiveis.js	e692ae62	3942
+src/indisponiveis.js	d8ea4ba6	4857
 src/inscrever.js	4bd11a01	54983
 src/latencia.js	9775ec0d	1555
 src/leitorIcs.js	3feca734	20029
@@ -414,7 +414,7 @@ src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
 src/prontidao.js	9fec20b8	7446
 src/prontidaoEstado.js	880d907d	12745
-src/proposta.js	0a531c4d	11039
+src/proposta.js	3f32e4ec	12420
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
@@ -517,6 +517,7 @@ test/p2a-espaco-de-procura.test.js	b190f0a5	5390
 test/p2b-poda.test.js	692a37d2	11241
 test/p2c-indisponiveis.test.js	1e257317	13802
 test/p2c2-leitor-ics.test.js	6bce6cfd	19434
+test/p2c2b-proposta-calendario.test.js	9a4febef	4687
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -567,4 +568,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	b14c399f	449
+version.mjs	3ec3496f	449
