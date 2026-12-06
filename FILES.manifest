@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	66c5d9c8	32978
+CHANGELOG.md	d193ae04	33938
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	368756bf	88817
+FILES.baseline.json	9c106022	89124
 README.md	48fae802	30307
 ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-293.md	691aa577	735215
+SNIPER_PROJECT_STATUS-294.md	1070cd69	736000
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -313,6 +313,7 @@ docs/archive/status/status-archive-done-26-26.md	5f09388e	363
 docs/archive/status/status-archive-done-260-260.md	f74dd1a7	384
 docs/archive/status/status-archive-done-261-261.md	858c960a	411
 docs/archive/status/status-archive-done-262-262.md	b1716402	402
+docs/archive/status/status-archive-done-263-267.md	16e445c8	1252
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
 docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
@@ -357,7 +358,7 @@ src/agendar.js	97e4ee2f	15888
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	6c397a82	5622
-src/assistente-cli.js	16835028	4658
+src/assistente-cli.js	cd4ad920	5344
 src/assistente.js	dc9c77ab	10208
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
@@ -458,6 +459,7 @@ test/configurar.test.js	f7cefed9	9587
 test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
+test/d288-assistente-config-invalido.test.js	7356df79	2601
 test/datas-lista.test.js	9a51e51b	5108
 test/datas-por-uc.test.js	8e36bec0	3617
 test/deriva.test.js	2f648de5	1636
@@ -570,4 +572,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	2d020bfc	449
+version.mjs	a8f4f906	451

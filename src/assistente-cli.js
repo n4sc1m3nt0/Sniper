@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
-const { lerConfig } = require('./config');
+const fs = require('node:fs');
+const { lerConfig, caminhoConfig } = require('./config');
 const { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./assistente');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
@@ -24,9 +25,16 @@ function ucsDosArgumentos(/** @type {string[]} */ argv) {
     return codigos;
 }
 
-/** As preferências de horário do config.json, se ele existir e for válido; sem elas, a proposta usa só a ordem das turmas. */
-function preferenciasDoConfig() {
-    try { return lerConfig().preferenciasHorario ?? {}; } catch { return {}; }
+/**
+ * As preferências de horário do config.json. Sem config.json devolve `{}` (a proposta usa só a ordem das turmas). Se o ficheiro existe mas
+ * não é válido, RECUSA com a razão (D288): propor sem as horas indisponíveis nem o calendário, em silêncio, é o erro que o leitor evita.
+ * @param {string} [caminho]
+ */
+function preferenciasDoConfig(caminho = caminhoConfig()) {
+    if (!fs.existsSync(caminho)) return {};
+    try { return lerConfig(caminho).preferenciasHorario ?? {}; } catch (err) {
+        throw new Error(`O ${caminho} existe mas não é válido, por isso não proponho nada (iria ignorar as tuas restrições em silêncio). Corrige-o e volta a correr. ${/** @type {Error} */ (err).message}`);
+    }
 }
 
 async function main(argv = process.argv.slice(2)) {
@@ -38,6 +46,7 @@ async function main(argv = process.argv.slice(2)) {
         return;
     }
     const ucs = ucsDosArgumentos(argv);
+    const preferencias = argv.includes('--listar') ? {} : preferenciasDoConfig(); // D288: antes das credenciais e do browser; --listar não usa preferências
     const utilizador = process.env.INFORESTUDANTE_USER;
     const palavraPasse = process.env.INFORESTUDANTE_PASS;
     if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o assistente.');
@@ -56,7 +65,7 @@ async function main(argv = process.argv.slice(2)) {
             return;
         }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
-        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias: preferenciasDoConfig() });
+        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAssistente(resultado)) console.log(linha);
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
@@ -73,4 +82,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { main, ucsDosArgumentos };
+module.exports = { main, ucsDosArgumentos, preferenciasDoConfig };
