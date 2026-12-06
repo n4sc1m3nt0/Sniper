@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d0892250	16821
+CHANGELOG.md	dbd80e56	18477
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	ee458988	90903
+FILES.baseline.json	37ffa0e5	91062
 README.md	ab91fd1f	32705
-ROADMAP.md	9d6e2d68	155508
-SNIPER_PROJECT_STATUS-302.md	2507cf61	751286
+ROADMAP.md	21a99b53	155512
+SNIPER_PROJECT_STATUS-303.md	02c58c57	752376
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -368,10 +368,10 @@ src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
-src/config.js	4b7e3599	13772
+src/config.js	834ce53d	13809
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
-src/custosDoDia.js	eb867386	10660
+src/custosDoDia.js	93572a4b	13069
 src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	761e6772	4687
 src/diagnostico.js	09bbb353	4999
@@ -411,7 +411,7 @@ src/medir-espaco-cli.js	5248a44e	3224
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
-src/otimizador.js	bcf90bda	18523
+src/otimizador.js	484654e5	18974
 src/otimizar.js	c70617e9	6896
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
@@ -420,7 +420,7 @@ src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
 src/prontidao.js	9fec20b8	7446
 src/prontidaoEstado.js	880d907d	12745
-src/proposta.js	a928961a	12851
+src/proposta.js	8b32f15d	12873
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bb137573	1143
@@ -532,6 +532,7 @@ test/p2d-custos-do-dia.test.js	d211fd4f	13112
 test/p2d2-motivos-do-horario.test.js	23355db5	2428
 test/p2e1-mudanca-de-edificio.test.js	8cc6f88c	6029
 test/p2e2a-docentes-no-retrato.test.js	de55b708	4800
+test/p2e2b-docentes-preferidos.test.js	4b029b75	5884
 test/p3-cadeias-de-recurso.test.js	68373a33	4866
 test/p3b-proposta-sem-cadeias.test.js	6b5afa60	4447
 test/p5-prontidao.test.js	a7829694	4837
@@ -582,4 +583,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	6b08dbbf	451
+version.mjs	3005d676	449

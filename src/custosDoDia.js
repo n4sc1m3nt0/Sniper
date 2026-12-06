@@ -34,6 +34,45 @@ function edificioDoTitulo(/** @type {unknown} */ titulo) {
     return m && m[1].trim() ? m[1].trim() : null;
 }
 
+/** P2e-2b (D300): o nome de um docente para comparar, inteiro, sem maiúsculas, acentos nem espaços a mais. */
+function normalizarNome(/** @type {unknown} */ nome) {
+    return String(nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+
+/** Os erros de `preferenciasHorario.docentes` (`{ preferidos?: string[], evitar?: string[] }`); lista vazia se estiver certo ou ausente. */
+function validarDocentes(/** @type {any} */ docentes) {
+    if (docentes === undefined) return [];
+    if (!docentes || typeof docentes !== 'object' || Array.isArray(docentes)) return ['preferenciasHorario.docentes tem de ser um objeto { preferidos, evitar }.'];
+    /** @type {string[]} */
+    const erros = [];
+    for (const chave of ['preferidos', 'evitar']) {
+        const lista = docentes[chave];
+        if (lista === undefined) continue;
+        if (!Array.isArray(lista) || lista.some(n => typeof n !== 'string' || !normalizarNome(n))) erros.push(`preferenciasHorario.docentes.${chave} tem de ser uma lista de nomes (texto não vazio).`);
+    }
+    return erros;
+}
+
+/**
+ * O custo de docentes de uma turma e os motivos (sem o nome, D299): `docenteEvitar` se algum docente está a evitar; `docentePreferido` se há preferidos,
+ * a turma tem docentes conhecidos e nenhum é preferido. Uma turma sem docentes conhecidos não pesa.
+ * @param {string[] | undefined} docentesDaTurma
+ * @param {any} docentes
+ * @param {{ docentePreferido: number, docenteEvitar: number }} pesos
+ */
+function custoDeDocentes(docentesDaTurma, docentes, pesos) {
+    const nomes = (Array.isArray(docentesDaTurma) ? docentesDaTurma : []).map(normalizarNome);
+    if (!docentes || !nomes.length) return { pontuacao: 0, motivos: /** @type {string[]} */ ([]) };
+    const evitar = new Set((docentes.evitar || []).map(normalizarNome));
+    const preferidos = new Set((docentes.preferidos || []).map(normalizarNome));
+    let pontuacao = 0;
+    /** @type {string[]} */
+    const motivos = [];
+    if (nomes.some(n => evitar.has(n))) { pontuacao += pesos.docenteEvitar; motivos.push('docente a evitar'); }
+    if (preferidos.size && !nomes.some(n => preferidos.has(n))) { pontuacao += pesos.docentePreferido; motivos.push('sem docente preferido'); }
+    return { pontuacao, motivos };
+}
+
 /** Alguma das três preferências está ligada? */
 function temCustosDoDia(/** @type {any} */ preferencias) {
     return !!preferencias && (preferencias.buracoMaximo !== undefined || preferencias.maxHorasPorDia !== undefined || preferencias.almocoLivre !== undefined || preferencias.mudancaEdificioMax !== undefined);
@@ -71,6 +110,7 @@ function validarCustosDoDia(preferencias) {
             }
         }
     }
+    erros.push(...validarDocentes(preferencias.docentes));
     return erros;
 }
 
@@ -159,4 +199,4 @@ function custosDoDia(eventos, preferencias, pesos) {
     return { pontuacao, motivos: [...motivos.values()].map(m => (m.vezes > 1 ? `${m.texto} (${m.vezes} vezes)` : m.texto)) };
 }
 
-module.exports = { custosDoDia, validarCustosDoDia, temCustosDoDia, edificioDoTitulo };
+module.exports = { custosDoDia, validarCustosDoDia, temCustosDoDia, edificioDoTitulo, normalizarNome, validarDocentes, custoDeDocentes };

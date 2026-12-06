@@ -1,14 +1,14 @@
 const { conflitos } = require('./horarios');
-const { custosDoDia, validarCustosDoDia, temCustosDoDia } = require('./custosDoDia');
+const { custosDoDia, validarCustosDoDia, temCustosDoDia, custoDeDocentes } = require('./custosDoDia');
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco: 3, diaCarregado: 5, almoco: 4, edificio: 3 };
+const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco: 3, diaCarregado: 5, almoco: 4, edificio: 3, docentePreferido: 2, docenteEvitar: 6 };
 
 /** @typedef {{ inicio: number, fim: number, uc?: string, turma?: string }} EventoHorario */
-/** @typedef {{ codigo: string, eventos: EventoHorario[] }} OpcaoTurma */
+/** @typedef {{ codigo: string, eventos: EventoHorario[], docentes?: string[] }} OpcaoTurma */
 /** @typedef {{ nome: string, opcoes: OpcaoTurma[] }} CursoHorario */
 /** @typedef {{ opcoes: any[], conflitos: number, preferencia: number, pontuacao: number, motivosDoHorario?: string[] }} Solucao */
-/** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, buracoMaximo?: number, maxHorasPorDia?: number, mudancaEdificioMax?: number, almocoLivre?: { inicio: string, fim: string, minutos: number }, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number, buraco?: number, diaCarregado?: number, almoco?: number } }} PreferenciasHorario */
+/** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, buracoMaximo?: number, maxHorasPorDia?: number, mudancaEdificioMax?: number, almocoLivre?: { inicio: string, fim: string, minutos: number }, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number, buraco?: number, diaCarregado?: number, almoco?: number, edificio?: number, docentePreferido?: number, docenteEvitar?: number }, docentes?: { preferidos?: string[], evitar?: string[] } }} PreferenciasHorario */
 
 function minutosHora(hora) {
     const m = /^(\d{2}):(\d{2})$/.exec(hora || '');
@@ -23,9 +23,11 @@ function pesosValidos(preferencias) {
     return pesos;
 }
 
-function penalidadeHorario(eventos, preferencias, pesos) {
-    let pontuacao = 0;
-    const motivos = [];
+function penalidadeHorario(eventos, preferencias, pesos, docentesDaTurma) {
+    // P2e-2b: o custo dos docentes é da turma (uma vez), não de cada aula
+    const docentes = custoDeDocentes(docentesDaTurma, preferencias.docentes, pesos);
+    let pontuacao = docentes.pontuacao;
+    const motivos = [...docentes.motivos];
     const diasLivres = new Set(preferencias.diasLivres || []);
     const janelas = (preferencias.janelasPreferidas || []).map(j => ({ inicio: minutosHora(j.inicio), fim: minutosHora(j.fim) }));
     for (const evento of eventos || []) {
@@ -109,7 +111,7 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
             let conflitosSelecionadas = 0;
             for (const anterior of selecionadas) conflitosSelecionadas += conflitos(opcao.eventos, anterior.eventos).length;
             const indiceOriginal = curso.opcoes.indexOf(opcao);
-            const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos);
+            const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos, opcao.docentes);
             const custoOrdem = indiceOriginal * pesos.ordemOpcoes;
             const motivos = [`${indiceOriginal + 1}.ª opção`, ...horario.motivos];
             escolha.push({ uc: curso.nome, codigo: opcao.codigo, indice: indiceOriginal, semEventos: false, motivos });
@@ -151,7 +153,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     const grupos = cursos.map(curso => {
         const validas = curso.opcoes.filter(opcao => Array.isArray(opcao.eventos) && opcao.eventos.length > 0).map(opcao => {
             const indiceOriginal = curso.opcoes.indexOf(opcao);
-            const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos);
+            const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos, opcao.docentes);
             return {
                 opcao, indiceOriginal,
                 conflitosExistentes: conflitos(opcao.eventos, inscritas).length,

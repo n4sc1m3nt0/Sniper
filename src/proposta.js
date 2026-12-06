@@ -77,7 +77,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
         porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: uc.inicio ?? null });
         for (const [tipo, turmas] of porTipo) {
             const rotulo = `${uc.codigo}|${tipo}`;
-            grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, turma: t })) } });
+            grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, docentes: t.docentes, turma: t })) } });
         }
     }
     const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas, ...(/** @type {{ motivosDoHorario?: string[] }} */ ({})) };
