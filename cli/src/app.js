@@ -26,12 +26,15 @@ import { EcraPaleta, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-p
 import { tituloDaJanela } from './titulo-janela.js';
 import { trilhoDoEcra } from './trilho.js';
 import { posicaoAbsoluta, regioesDosAlvos, regioesDoRodape } from './regioes.js';
+import { acaoDoClique } from './clique.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
-// O Ink descarta as sequências de rato; desde a U12b (R312) a `fonte-do-rato.js` tira-as do stdin e a App recebe os eventos em `aoRato` (R315, U12c-3: com as regiões medidas como 2.º argumento; ainda sem fazer nada com eles: U12d). O modo desliga-se sempre à saída.
+// O Ink descarta as sequências de rato; desde a U12b (R312) a `fonte-do-rato.js` tira-as do stdin e a App recebe os eventos em `aoRato` (R315, U12c-3: com as regiões medidas como 2.º argumento). R319 (U12d-1): no Estado, um clique numa tecla do rodapé que abre um ecrã ou numa linha de alvo faz o que faz a tecla (`clique.js`); os outros ecrãs e a roda são das fatias seguintes. O modo desliga-se sempre à saída.
 // As sequências vivem em `rato.js` (R311, U12a), junto do leitor; aqui só se reexportam para quem já as importa daqui.
 export { ATIVAR_RATO, DESATIVAR_RATO } from './rato.js';
 const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'assistente', 'automacao', 'paleta', 'configurar']); // D193 (R202)
+/** R319 (U12d-1, D268): as ações que um clique pode executar. Só abrem um ecrã; sair, escolher e escrever nunca vêm de um clique, e o que tem efeito fora do ecrã nunca passa por aqui. */
+export const ACOES_DO_CLIQUE = new Set(['alternar-ajuda', 'alternar-detalhes', 'abrir-paleta', 'abrir-turmas', 'abrir-automacao', 'abrir-ensaio', 'abrir-assistente', 'abrir-configuracoes']);
 
 const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 const SEM_LEITURA = () => null; // o --demo não lê nada
@@ -303,10 +306,11 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
     aoRatoAgora.current = aoRato;
+    const agirNoCliqueAgora = useRef(null); // a versão mais recente (R319, U12d-1): vê o estado de agora, não o de quando se começou a ouvir
     useEffect(() => {
         if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
         rato?.ligar();
-        const deixarDeOuvir = rato?.ouvir?.(evento => aoRatoAgora.current?.(evento, regioesRef.current)); // R312 (U12b): os eventos de rato chegam por aqui; o que fazem é da U12c e da U12d
+        const deixarDeOuvir = rato?.ouvir?.(evento => { agirNoCliqueAgora.current?.(evento, regioesRef.current); aoRatoAgora.current?.(evento, regioesRef.current); }); // R312 (U12b): os eventos de rato chegam por aqui; R319 (U12d-1): o clique no Estado age, e o `aoRato` continua a vê-los
         return () => { deixarDeOuvir?.(); rato?.desligar(); };
     }, [ecraDeTexto]);
     useEffect(() => {
@@ -318,9 +322,9 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         return () => { stdout.off('resize', aoRedimensionar); };
     }, [stdout]);
     usePaste(colado => definirPaleta(p => colarNaPaleta(p, colado)), { isActive: ecra === 'paleta' });
-    useInput((tecla, chave) => {
+    const acaoDeTecla = (tecla, chave) => acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comBoasVindas: Boolean(arranque && boasVindas), janela: Boolean(estado.janela) });
+    const aplicar = (acao, tecla, chave) => { // R319 (U12d-1): o que uma ação faz, num só sítio; a tecla e o clique chegam aqui pelo mesmo caminho
         const n = ESTADOS_DEMO.length;
-        const acao = acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comBoasVindas: Boolean(arranque && boasVindas), janela: Boolean(estado.janela) });
         if (acao === 'sair') exit();
         else if (acao === 'alternar-ajuda') definirEcra(e => (e === 'ajuda' ? null : 'ajuda')); // R179: da ajuda e dos detalhes passa-se de um ao outro, e cada um fecha-se com a sua tecla
         else if (acao === 'alternar-detalhes') definirEcra(e => (e === 'detalhes' ? null : 'detalhes'));
@@ -339,7 +343,16 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         else if (acao === 'continuar') { if (ecra === 'arranque' && boasVindas) seguirOnboarding(); else definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null)); }
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
-    });
+    };
+    useInput((tecla, chave) => { aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
+    const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
+        const pedido = acaoDoClique({ evento, regioes, ecra });
+        if (!pedido) return;
+        if (pedido.tipo === 'alvo') { const alvo = estadoVisto.alvos[pedido.indice]; if (alvo) definirAlvoNome(alvo.nome); return; } // a lista pode ter mudado desde a medida: fora dela, nada
+        const acao = acaoDeTecla(pedido.tecla, {});
+        if (ACOES_DO_CLIQUE.has(acao)) aplicar(acao, pedido.tecla, {});
+    };
+    agirNoCliqueAgora.current = agirNoClique;
     const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
         definirNotaArranque(null);
         if (!credenciaisCompletas(credenciais)) { definirNotaArranque(escreverCredenciais ? 'Faz primeiro as credenciais: carrega em c.' : 'Faz primeiro as credenciais no .env (copia o .env.example).'); return; }

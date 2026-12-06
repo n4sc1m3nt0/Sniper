@@ -5,21 +5,22 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3310d849	32847
+CHANGELOG.md	83c6823a	35243
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	d3d42053	95605
+FILES.baseline.json	a02f3ffb	95938
 README.md	ab91fd1f	32705
-ROADMAP.md	024fc0ca	159365
-SNIPER_PROJECT_STATUS-318.md	fb046feb	768927
+ROADMAP.md	dd2438f6	160182
+SNIPER_PROJECT_STATUS-319.md	80650e5d	771172
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	6f1b548f	35222
+cli/src/app.js	f239a52e	36882
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
 cli/src/campo-texto.js	9bed4cde	2744
+cli/src/clique.js	1d942d95	1631
 cli/src/configurar.js	aedc9fab	2195
 cli/src/consola.js	b49e41f0	1707
 cli/src/credenciais.js	1fb5d23c	1424
@@ -55,7 +56,7 @@ cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/raiz-do-projeto.js	9458ca05	1262
 cli/src/rato.js	211b0215	4251
-cli/src/regioes.js	bfa2ff28	5123
+cli/src/regioes.js	ef020d5b	5130
 cli/src/resumo-ao-sair.js	4c915c40	4971
 cli/src/tema.js	f96f3437	2374
 cli/src/titulo-janela.js	3cb7b3ca	1596
@@ -138,6 +139,7 @@ cli/test/u12c3-regioes-dos-alvos-e-medida.test.js	dbc9328d	8512
 cli/test/u12c4a-regioes-das-configuracoes.test.js	49c184eb	4197
 cli/test/u12c4b-regioes-dos-detalhes.test.js	10d03a9b	5720
 cli/test/u12c4c-regioes-das-turmas.test.js	4c924900	5186
+cli/test/u12d1-cliques-no-estado.test.js	a6bd3e07	9645
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
@@ -165,7 +167,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
-docs/DESIGN-CLI.md	5f932b78	43897
+docs/DESIGN-CLI.md	f1a822e5	44721
 docs/DESIGN-iA.md	9a327741	29102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -349,6 +351,7 @@ docs/archive/status/status-archive-done-293-293.md	89796440	494
 docs/archive/status/status-archive-done-298-298.md	b267248b	549
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-30-30.md	2fe206ce	342
+docs/archive/status/status-archive-done-309-309.md	fbb079aa	422
 docs/archive/status/status-archive-done-31-31.md	44281953	363
 docs/archive/status/status-archive-done-32-44.md	ac9bedaa	1070
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
@@ -612,4 +615,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	5c87926c	451
+version.mjs	196ed1d0	451
