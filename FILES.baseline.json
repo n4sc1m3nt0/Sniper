@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T10:33:14.451Z",
- "seal": "843d4166a0ab1911cd330266617fdbe2840abcb62987a811e0b17de801d96ac5",
+ "created": "2026-12-06T10:39:05.974Z",
+ "seal": "c549e7eb6e2299dc77d3efb7f8c3fc7be3e2d48de72eaa7097d3a1c83eb8cd8a",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 44355,
-   "sha256": "dea9d678393aeffe96154e9183f8f1a307df01016358b42d9ffd791f4020a53e"
+   "size": 45843,
+   "sha256": "62ebb5cec9d2733efb50087582fbdc6e50af87e5ac8c5c4ba91562f683622678"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 27129,
-   "sha256": "b81050c1594d2cf6def19f14f8ce744c1d486713866bb2843441d267184c902a"
+   "size": 27220,
+   "sha256": "e110e59e001fec0e062e95209958bf80b6af41af21d659fc86d043739819dd40"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 145131,
-   "sha256": "15fd29218cdde22622842f41c3b3333d2f95422e180721126394f3dbf6b40cc6"
+   "size": 146168,
+   "sha256": "8346e38e7e453266ce0919e3742b9a9871dc95e594cfc362cb5b473015a644f6"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-279.md",
-   "size": 757622,
-   "sha256": "e19eb5b3f16a584f59d9af345000e6c9da73e5a0c729fc09f43302c4db8a7103"
+   "path": "SNIPER_PROJECT_STATUS-280.md",
+   "size": 758822,
+   "sha256": "dbd3afad91973cb5f8b215a0ca276fcf551865beddea02cdc81131e943736e7a"
   },
   {
    "path": "chicla.policy.json",
@@ -1930,8 +1930,8 @@
   },
   {
    "path": "src/ler-plataforma-cli.js",
-   "size": 2934,
-   "sha256": "4b5edf294d7acc99e7e21debd2e8ef60f29ef81cd33bee79f8a6cdce3008dba2"
+   "size": 4620,
+   "sha256": "60c82a6030009aecc0c1d0a8bd9680940dda556eaa86744ddc30ce14a1b643a7"
   },
   {
    "path": "src/lerPlataforma.js",
@@ -2020,13 +2020,18 @@
   },
   {
    "path": "src/prontidaoEstado.js",
-   "size": 10947,
-   "sha256": "aaab1494a19e4e24c6f6029991f793cf0fd81407f80e5d9b9cb02ac7a831b8f8"
+   "size": 11732,
+   "sha256": "82188cbb1df06550386c4a9a8e468583116de9a997b368e1c6fe1e163d49e5a6"
   },
   {
    "path": "src/proposta.js",
    "size": 9697,
    "sha256": "110a974946fe677f3bbb5b72456714cbed093a47f2e1b5d68824773163abd9e0"
+  },
+  {
+   "path": "src/propostaVsRetrato.js",
+   "size": 2342,
+   "sha256": "7fcd3389b76c87d17fafc3bc4088a61e71e9e0f128f46d56e3af109c97b855c5"
   },
   {
    "path": "src/relatorio.js",
@@ -2539,6 +2544,11 @@
    "sha256": "b914475b2efdbf5130519d011b411114911cb92537b7e876e20975dd22d62986"
   },
   {
+   "path": "test/p5c3-proposta-vs-retrato.test.js",
+   "size": 5991,
+   "sha256": "51668e686088353d88444a098fcc8c52587cb26e2cdd528318eb27f53f4181a3"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 3084,
    "sha256": "023cb4ef2fae6af2fe9cd51bc060b4cfd60e80e694fdc689ddf37ce96d4d5279"
@@ -2745,8 +2755,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 465,
-   "sha256": "465b9501987f88dbde0ed927666352ff58e93bd7fa7e71e7cce9a49fa15f1967"
+   "size": 449,
+   "sha256": "67484454aa71fdd0e4da3bf2adfdc4b138049ecd7d3ed3d9a8f88a7cfc9d903a"
   }
  ]
 }

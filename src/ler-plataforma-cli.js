@@ -1,7 +1,7 @@
 /**
  * `npm run ler-plataforma`: lê a tua conta no InforEstudante (a lista, a página de cada UC e o feed de horários) e MOSTRA o retrato no terminal.
- * SÓ LEITURA: nunca clica em «Gravar», nunca toca no `config.json` e não escreve ficheiros (a pasta `retratos/` depende da D210). Recusa se o
- * agendador estiver ativo (regra 5). Camada fina sobre `src/lerPlataforma.js` e `src/fonteBrowser.js`; a lógica e os testes estão lá.
+ * SÓ LEITURA: nunca clica em «Gravar», nunca toca no `config.json` (só o lê) e a única coisa que escreve é a medida «proposta» em
+ * `prontidao.estado.json` (P5c-3a; a pasta `retratos/` depende da D210). Recusa se o agendador estiver ativo (regra 5). Camada fina sobre `src/lerPlataforma.js` e `src/fonteBrowser.js`; a lógica e os testes estão lá.
  */
 require('dotenv').config();
 const { chromium } = require('playwright');
@@ -9,6 +9,30 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
 const { lerPlataforma } = require('./lerPlataforma');
 const { fonteBrowser } = require('./fonteBrowser');
+const { lerConfig } = require('./config');
+const { compararConfigComRetrato } = require('./propostaVsRetrato');
+const { registarMedidaDaProposta } = require('./prontidaoEstado');
+
+/**
+ * P5c-3a: depois de uma leitura completa, compara a config em uso com ela e guarda o resultado para a prontidão. Nunca lança: sem config legível
+ * ou com leitura incompleta não conclui nada (a prontidão fica «por ver»). Devolve `bate` (true, false ou null).
+ * @param {{ estado: string, retrato?: any }} resultado
+ * @param {{ lerConfig?: () => any, registar?: (bate: boolean | null) => boolean, log?: (linha: string) => void }} [opcoes]
+ * @returns {boolean | null}
+ */
+function medirProposta(resultado, { lerConfig: ler = () => lerConfig(), registar = registarMedidaDaProposta, log = console.log } = {}) {
+    if (resultado.estado !== 'completo' || !resultado.retrato) return null;
+    let config;
+    try { config = ler(); } catch (err) {
+        log(`Proposta: não comparei (${/** @type {Error} */ (err).message.split('\n')[0]}); na prontidão fica por ver.`);
+        return null;
+    }
+    const { bate, motivos } = compararConfigComRetrato(config, resultado.retrato);
+    if (bate === true) log('Proposta: a config bate com a leitura (todas as UCs e turmas existem).');
+    else if (bate === false) { log('Proposta: a plataforma mudou desde que a config foi confirmada:'); for (const m of motivos) log(`  - ${m}`); } else log('Proposta: não deu para comparar (alguma UC sem página lida); na prontidão fica por ver.');
+    registar(bate);
+    return bate;
+}
 
 /** @param {NonNullable<Awaited<ReturnType<typeof lerPlataforma>>['retrato']>} retrato */
 function mostrar(retrato) {
@@ -39,6 +63,7 @@ async function main() {
         console.log('');
         if (resultado.retrato) mostrar(resultado.retrato);
         console.log(`\nLeitura ${resultado.estado}${resultado.motivo ? ` (${resultado.motivo})` : ''} às ${resultado.lidoEm}.`);
+        medirProposta(resultado);
         if (resultado.estado !== 'completo') process.exitCode = 1;
     } finally {
         await browser.close();
@@ -52,4 +77,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { main, mostrar };
+module.exports = { main, mostrar, medirProposta };

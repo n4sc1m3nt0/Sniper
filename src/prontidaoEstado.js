@@ -188,4 +188,17 @@ function registarMedidaDasCadeias(cadeias, { env = process.env, guardar = (k, d)
     }
 }
 
-module.exports = { NOME_DO_FICHEIRO, LIMITE_IDADE_MS, caminhoDasMedidas, lerMedidas, guardarMedida, medidasParaEntradas, medidasDoPreflight, registarMedidasDoPreflight, medidaDasCadeias, registarMedidaDasCadeias };
+/**
+ * P5c-3a: guarda se a config confirmada bate com a leitura da plataforma. Nunca lança; `null` (não se pôde julgar) não se guarda. Devolve se guardou.
+ * @param {boolean | null} bate
+ * @param {{ env?: Record<string, string | undefined>, guardar?: (chave: string, dados: any) => void, log?: (linha: string) => void }} [opcoes]
+ */
+function registarMedidaDaProposta(bate, { env = process.env, guardar = (k, d) => guardarMedida(k, d), log = console.log } = {}) {
+    if (typeof bate !== 'boolean' || contraOMock(env)) return false;
+    try { guardar('proposta', { bate }); return true; } catch (err) {
+        log(`Aviso: não guardei a comparação da proposta para a prontidão: ${/** @type {Error} */ (err).message}`);
+        return false;
+    }
+}
+
+module.exports = { NOME_DO_FICHEIRO, LIMITE_IDADE_MS, caminhoDasMedidas, lerMedidas, guardarMedida, medidasParaEntradas, medidasDoPreflight, registarMedidasDoPreflight, medidaDasCadeias, registarMedidaDasCadeias, registarMedidaDaProposta };

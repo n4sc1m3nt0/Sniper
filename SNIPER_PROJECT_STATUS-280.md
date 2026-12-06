@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.279 (round 279, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.280 (round 280, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=279 · app=version.mjs ·
-app_sha256_12=fde640526196 (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=280 · app=version.mjs ·
+app_sha256_12=94938baec482 (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=f3dfa78774c4 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 279) · matches the
+changelog_sha256_12=3b800c1b53aa (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 280) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 280):** o dono disse `ok` (D275 e D276 abertas: aceita as duas sugestões; depois a tarefa de «Next up», a P5c-3). **Feito: P5c-3a.** `src/propostaVsRetrato.js` (a config em uso bate com a leitura completa da plataforma: UCs e turmas, escolhidas e alternativas, ainda existem), `registarMedidaDaProposta` e o `ler-plataforma` a comparar e a guardar a medida «proposta»; as quatro medidas da prontidão têm agora quem as escreva. **Corrido:** raiz 820/820, mock 36/36, `tsc` limpo, `npm run check` inteiro; 10 testes novos vistos a falhar antes; sete mutantes vermelhos. **Não corrido:** o `ler-plataforma` a sério, a `cli/` (não mexida), o macOS, o CI no GitHub (a correção da R279 ainda não foi vista). **Open decisions (R280): D277** (a P5c-3 parte-se em P5c-3a, feita, e P5c-3b, a data no detalhe; «proposta» = a config em uso, não o `config.proposto.json`; «bate» = as UCs e turmas existem, sem horários nem vagas; sugestão: sim às duas coisas; razão: o dia D corre a config, e horários e vagas mudam sem a tornar errada). **Próxima tarefa:** a **P5c-3b** (a data no detalhe, D275: «medido há X horas»), depois de responderes à D277; depois a P2, a U11, a U12 e a C6.3 (D208, D269).
 
 **Last updated (round 279):** o dono disse `instala npm chicla e corrige o ci antes de avançarmos` e deu os logs do CI. `npm ci` na raiz e na `cli/`. **Feito: C6.1 (correção).** O CI falhou em 5 testes da `cli/` (`entrada-por-omissao`, 544 a 548) por esperas fixas de 150 ms e ficou pendurado 6 h porque o ecrã não fechava depois da falha; agora os testes esperam por condições, fecham sempre o ecrã, e o CI tem `timeout-minutes: 15` e o `node --test` da `cli/` `--test-timeout=60000`. **Corrido:** `npm run check` inteiro, `cli` 923/923, o ficheiro corrigido 16/16 sob carga. **Não corrido:** o CI no GitHub, o macOS. **Open decisions (R279): nenhuma.** **Próxima tarefa:** a **P5c-3** (comparar a proposta com o retrato), depois a data no detalhe (D275) e a sessão em vermelho (D276); a mesma de antes, a R279 não a tocou.
 
@@ -356,7 +358,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R278): D275 e D276.** **A próxima tarefa é a P5c-3** (comparar a proposta com o retrato e guardá-la, com a data no detalhe); depois a P2, a U11, a U12 e a C6.3. Histórico: **Open decisions (R277): nenhuma.** **Próxima tarefa:** a **P5c-2** (o `preflight` escreve a sessão e os alertas, o `verificar` as cadeias, com o limite de 24 h da D273); depois a P5c-3, a P2, a U11, a U12 e a C6.3 (D208, D269).
+**Open decisions (R280): D277.** **A próxima tarefa é a P5c-3b** (a data no detalhe, «medido há X horas»); depois a P2, a U11, a U12 e a C6.3. Histórico: **Open decisions (R277): nenhuma.** **Próxima tarefa:** a **P5c-2** (o `preflight` escreve a sessão e os alertas, o `verificar` as cadeias, com o limite de 24 h da D273); depois a P5c-3, a P2, a U11, a U12 e a C6.3 (D208, D269).
 
 **Last updated (round 276):** o dono disse `instala npm chicla e avança` (aceita a **D270**, a P5c; a parte «fora das entregas» é mudança de regra e ficou à parte, D271). `npm ci` na raiz (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada. **Feito: P5c-1.** `src/prontidaoEstado.js` (`prontidao.estado.json` na raiz: a última medida de `sessao`, `cadeias`, `alertas` e `proposta`, com a data, só estados e contagens, lista fixa de campos, escrita com `fsync`, `0600`) e a vista (`src/prontidao-cli.js`) a ler essas medidas; as que mede na hora nunca são trocadas por uma guardada e o que não se lê fica «por ver». Com as quatro medidas verdes chega a `go`. **Corrido:** raiz 797/797, `tsc` limpo, `npm run check` inteiro; 17 testes novos vistos a falhar antes; doze mutantes vermelhos. **Não corrido:** a `cli/` (não mexida), o mock end-to-end, o macOS, o CI no GitHub. **Limite:** ninguém escreve ainda o ficheiro (P5c-2 e P5c-3), por isso num computador real a vista continua «incompleto». **Open decisions (R276): D271** (`prontidao.estado.json` no `.gitignore` e no `chicla.policy.json`; mudança de regra; sugestão: sim; razão: o primeiro zip depois de o `preflight` o escrever levava-o), **D272** (a P5c parte-se em P5c-1, P5c-2 e P5c-3; sugestão: sim; razão: mais de três ficheiros de código), **D273** (medidas com mais de 24 h contam como por ver; sugestão: sim; razão: a sessão expira e o resto muda) e **D274** (corrigir «Next up» e «Snapshot», parados na R267, numa ronda só de docs; sugestão: sim; razão: é o que o agente lê primeiro e engana). **Próxima tarefa:** a **P5c-2** (o `preflight` escreve a sessão e os alertas, o `verificar` as cadeias), depois de responderes à D271 e à D272; depois a P5c-3, a P2, a U11, a U12 e a C6.3 (D208, D269).
 
