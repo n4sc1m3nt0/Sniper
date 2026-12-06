@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T00:01:38.864Z",
- "seal": "4cc25c8bf17821812222906a2fdb46f2f6c9e54a463820b926d5e78a1179f839",
+ "created": "2026-12-06T00:14:24.774Z",
+ "seal": "3e9d4aacc194722ba59d7acac7d1d325feeca151e233edca654f09a8b5433bc1",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35901,
-   "sha256": "092f8abfea6038b3754a4acd2c13e19736a0fe6f6210a058bfde9702d67e9652"
+   "size": 37640,
+   "sha256": "64cbec1b9227f7424171ab97c79a161dbd99752ef399112bf7511b097ed348cf"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 26793,
-   "sha256": "cfed7b094f723cfe8a6580fb30c122ee1298f691cd436b71adf98f3b0e98f7dd"
+   "size": 26873,
+   "sha256": "03803fc3d1e3ef060a8a2e925d99aa5da3ba55127c8f8403e80d30a0705fe3dd"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "88d5447333b22c199be6180ebc5faaded18088dbe0dfb07b280b80493096f6b1"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-274.md",
-   "size": 274762,
-   "sha256": "e4206ccf4b6b21ff7176ec9a941f35d1c184b97f717b811037d1a785f0751add"
+   "path": "SNIPER_PROJECT_STATUS-275.md",
+   "size": 276070,
+   "sha256": "a9c15b0395fbf1cf8e5ded6f6f13ac27f5577cb5453189322b4f55edca03e81d"
   },
   {
    "path": "chicla.policy.json",
@@ -250,8 +250,8 @@
   },
   {
    "path": "cli/src/paleta.js",
-   "size": 2061,
-   "sha256": "644517307a184e2fe5426f3e5ac5b154df7603a051d1099a8239f5be01e516e9"
+   "size": 2074,
+   "sha256": "a115eabf5ae178b52d1701d1cbffd484ecc355538186898b27377b7cf137287c"
   },
   {
    "path": "cli/src/pecas.js",
@@ -1720,8 +1720,8 @@
   },
   {
    "path": "package.json",
-   "size": 1888,
-   "sha256": "157a3f0a4686540e677ef6543121fae212e87e3dda163c571838a13eb7cde415"
+   "size": 1934,
+   "sha256": "ac8951a9a4a83f9b116e0c9841e2d4bbd573dbfb5f8aff0d1a9d54164231bd04"
   },
   {
    "path": "scripts/check.js",
@@ -2004,9 +2004,14 @@
    "sha256": "aa64cccc7574d00ca7d3be16ffc94541a49ebccad439133d8c391885cf628505"
   },
   {
+   "path": "src/prontidao-cli.js",
+   "size": 3288,
+   "sha256": "255445cfee301ff4b30903aba0eaccbc5de73c132dacd2bc4485663b87ca1c02"
+  },
+  {
    "path": "src/prontidao.js",
-   "size": 5886,
-   "sha256": "1a7308e1f1bddb23f22a1cb2868ba704fdf73d25146438630a1124c8ff868499"
+   "size": 5937,
+   "sha256": "e953084d23e88f96ba1a540029512dcc8f8a206d3b538447de3e32694e6552fb"
   },
   {
    "path": "src/proposta.js",
@@ -2509,6 +2514,11 @@
    "sha256": "437aa0bbc140acf6ce1cb6431bef4d7d2986d9d4cfed7dcb16120e2bf84f0ff4"
   },
   {
+   "path": "test/p5b-prontidao-cli.test.js",
+   "size": 4829,
+   "sha256": "b653ee6b27bb0213b6e853ffc0f29d6bf8a43be85f04377015c9cb9dc5ba3f58"
+  },
+  {
    "path": "test/page-state.test.js",
    "size": 3084,
    "sha256": "023cb4ef2fae6af2fe9cd51bc060b4cfd60e80e694fdc689ddf37ce96d4d5279"
@@ -2711,7 +2721,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "c060a62edc1537143ca02872e30a0651d4d82c272c6d84a5b609b5044b87949c"
+   "sha256": "5e3976674de6c6bf638f28e9d200f884ecc7c462dde711df56b6c3bd5babd23e"
   }
  ]
 }

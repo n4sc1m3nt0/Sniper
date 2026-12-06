@@ -16,7 +16,7 @@ export const COMANDOS = Object.freeze([
 /** Scripts do package.json que ficam de fora de propósito (gravam, apagam, abrem o site real ou são do desenvolvimento). */
 export const EXCLUIDOS = Object.freeze([
     'inscrever-agora', 'agendar', 'limpar', 'login-manual', 'capturar', 'ensaio', 'ensaio-caos', 'preflight',
-    'verificar', 'deriva', 'listar', 'exportar', 'vigia', 'configurar', 'ler-plataforma', 'vigia-plataforma', 'assistente', 'otimizar', 'anonimizar',
+    'verificar', 'deriva', 'listar', 'exportar', 'vigia', 'configurar', 'ler-plataforma', 'prontidao', 'vigia-plataforma', 'assistente', 'otimizar', 'anonimizar',
     'test', 'cli:test', 'cli', 'check', 'typecheck', 'mock'
 ]);
 

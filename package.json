@@ -10,6 +10,7 @@
     "check": "node scripts/check.js",
     "typecheck": "tsc --noEmit",
     "preflight": "node src/preflight.js",
+    "prontidao": "node src/prontidao-cli.js",
     "configurar": "node src/configurar-cli.js",
     "ler-plataforma": "node src/ler-plataforma-cli.js",
     "vigia-plataforma": "node src/vigia-plataforma-cli.js",

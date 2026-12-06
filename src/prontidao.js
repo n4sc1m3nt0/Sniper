@@ -41,7 +41,7 @@ function avaliarProntidao(entradas = {}) {
             : item('host', 'Computador', 'vermelho', mal.map(v => `${v.nome}: ${v.detalhe}`).join('; '), 'resolve o que está em falta antes da abertura'));
     }
 
-    if (!relogio) itens.push(porVer('relogio', 'Relógio', 'corre `npm run preflight` com rede'));
+    if (!relogio) itens.push(porVer('relogio', 'Relógio', 'corre `npm run prontidao` com rede'));
     else if (!relogio.sincronizado) itens.push(item('relogio', 'Relógio', 'amarelo', `não consegui comparar com o servidor${relogio.motivo ? ` (${relogio.motivo})` : ''}`, 'repete com rede; sem isto a hora H fica pelo relógio do computador'));
     else {
         const desvio = Math.abs(relogio.offsetMs);
@@ -59,7 +59,7 @@ function avaliarProntidao(entradas = {}) {
             : item('cadeias', 'Cadeias de recurso', 'vermelho', `${n} combinação(ões) com risco ou por verificar`, 'corre `npm run verificar` e reordena ou troca as opções'));
     }
 
-    if (!alertas) itens.push(porVer('alertas', 'Alertas', 'testa o canal (preflight com `--testar-ntfy` ou o email)'));
+    if (!alertas) itens.push(porVer('alertas', 'Alertas', 'testa o canal (`npm run preflight -- --ntfy` ou `--email`)'));
     else if (alertas.length === 0) itens.push(item('alertas', 'Alertas', 'amarelo', 'nenhum canal testado', 'testa um canal; sem ele não sabes se algo falhar'));
     else if (alertas.some(a => a.ok)) itens.push(item('alertas', 'Alertas', 'verde', `a funcionar: ${alertas.filter(a => a.ok).map(a => a.canal).join(', ')}`));
     else itens.push(item('alertas', 'Alertas', 'vermelho', `a falhar: ${alertas.map(a => a.canal).join(', ')}`, 'corrige o canal e testa de novo'));
@@ -69,6 +69,7 @@ function avaliarProntidao(entradas = {}) {
         : item('proposta', 'Proposta confirmada', 'vermelho', 'a plataforma mudou desde que a proposta foi confirmada', 'corre o assistente outra vez'));
 
     const avisos = itens.filter(i => i.estado === 'amarelo').length;
+    /** @type {'go' | 'no-go' | 'incompleto'} */
     const veredicto = itens.some(i => i.estado === 'vermelho') ? 'no-go' : itens.some(i => i.estado === 'por-ver') ? 'incompleto' : 'go';
     return { veredicto, avisos, itens };
 }

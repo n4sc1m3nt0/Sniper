@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.274 (round 274, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.275 (round 275, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=274 · app=version.mjs ·
-app_sha256_12=ed9ac785e621 (of everything below the app file's own
+**Fingerprint:** seq=275 · app=version.mjs ·
+app_sha256_12=4e26bbcdb2e9 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=488930d52636 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 274) · matches the
+changelog_sha256_12=466c3cf02d5f (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 275) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 275):** o dono disse `ok` (a **P5b**). **Feito:** `npm run prontidao` (`src/prontidao-cli.js`): recolhe credenciais, computador e relógio, mostra a vista da P5a e sai com 0 (go), 1 (no-go) ou 2 (incompleto); sessão, cadeias, alertas e proposta ficam «por ver» com o comando que os mede; excluído da paleta da CLI. **Corrido:** raiz 780/780, `cli` 923/923, `tsc` limpo, `npm run check` inteiro, e o comando neste sandbox (NO-GO, como devia: sem `.env`, rede nem macOS); 11 testes novos vistos a falhar antes; seis mutantes vermelhos. **Não corrido:** o comando no Mac com o `.env` e a rede reais, o mock end-to-end, o CI no GitHub. **Limite:** hoje nunca dá `go` (faltam os quatro itens por ver). **Open decisions (R275): D270** (a **P5c**: guardar o último resultado do `preflight`, do `verificar`, do `ler-plataforma` e dos alertas num ficheiro local, para a vista os ler; sugestão: sim, um ficheiro `prontidao.estado.json` na raiz, fora das entregas (`chicla.policy.json` e `.gitignore`, mudança de regra, pedida à parte), com data e só estados, nunca dados pessoais; razão: sem isto o `prontidao` nunca chega a `go` e a P5 não serve ao go/no-go do dia D). **Próxima tarefa:** a **P5c**, depois de responderes à D270; depois a P2, a U11, a U12 e a C6.3 (D208, D269).
 
 **Last updated (round 274):** o dono disse `ok` (a **P5**, sugestão da R273). **Feito: P5a.** `src/prontidao.js` (`avaliarProntidao`): sete itens com semáforo e o que fazer (credenciais, computador, relógio, sessão, cadeias de recurso, alertas, proposta confirmada) e o veredicto `go`, `incompleto` ou `no-go`; o que não foi visto é `por-ver` e nunca conta como verde. **Corrido:** raiz 769/769, `tsc` limpo, `npm run check` inteiro; 12 testes novos vistos a falhar antes; cinco mutantes vermelhos. **Não corrido:** a `cli/` (não mexida), o mock end-to-end, o macOS, o CI no GitHub. **Limite:** é só o núcleo; nenhum comando nem ecrã o usa ainda. **Open decisions (R274): nenhuma.** **Próxima tarefa:** a **P5b** (um `npm run prontidao` que recolhe os resultados que já existem, sem abrir o site por si, e os mostra; falta quem compare a proposta com o retrato); depois a P2, a U11, a U12 e a C6.3 (D208, D269).
 
