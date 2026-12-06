@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	66d3e8c6	17674
+CHANGELOG.md	4b33e773	20645
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	c82091a8	92865
+FILES.baseline.json	7a9f293b	93325
 README.md	ab91fd1f	32705
-ROADMAP.md	e873923e	156867
-SNIPER_PROJECT_STATUS-311.md	3c138855	759704
+ROADMAP.md	4c6a83c1	157265
+SNIPER_PROJECT_STATUS-312.md	f0cc0c57	761305
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	ca3c65f2	32138
+cli/src/app.js	21377f6b	32562
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -39,9 +39,10 @@ cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	978f995d	21313
 cli/src/ecra-paleta.js	7de48c48	5835
 cli/src/ensaio.js	8f07c128	5257
-cli/src/entrada.js	9d3e4347	11849
+cli/src/entrada.js	84a8f985	12169
 cli/src/escrever-env.js	1f9bc528	4745
 cli/src/escrita-duravel.js	3c787d34	2115
+cli/src/fonte-do-rato.js	cd5bd131	2201
 cli/src/fundo-terminal.js	2d9b91af	4165
 cli/src/gravar-escolhas.js	f2c44365	3686
 cli/src/mapa-ecras.js	b5f07955	3842
@@ -129,6 +130,7 @@ cli/test/u10-consola.test.js	0591bf16	6652
 cli/test/u11b-q-sai-sem-campo.test.js	ab6894e5	3368
 cli/test/u11b2-so-para-ver.test.js	f8524581	3231
 cli/test/u12a-rato-parser.test.js	4f8e4a50	7164
+cli/test/u12b-rato-chega-a-app.test.js	be23ec33	7234
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
@@ -156,7 +158,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	9fb9eb03	6189
-docs/DESIGN-CLI.md	7cbbd368	42601
+docs/DESIGN-CLI.md	7933c661	43124
 docs/DESIGN-iA.md	9a327741	29102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -330,6 +332,7 @@ docs/archive/status/status-archive-done-268-268.md	54c9e02a	537
 docs/archive/status/status-archive-done-27-27.md	f1922f3f	365
 docs/archive/status/status-archive-done-28-28.md	a183c07f	324
 docs/archive/status/status-archive-done-287-287.md	c1264228	482
+docs/archive/status/status-archive-done-288-288.md	17d0d54d	573
 docs/archive/status/status-archive-done-29-29.md	e6ac9d52	361
 docs/archive/status/status-archive-done-3-3.md	f3cf90ea	488
 docs/archive/status/status-archive-done-30-30.md	2fe206ce	342
@@ -596,4 +599,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	f5d22e62	451
+version.mjs	c9710411	449

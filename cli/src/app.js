@@ -2,7 +2,7 @@
 // os dados reais do núcleo (R152, `dados-reais.js`) ou, com o `--demo`, os dez estados fixos do modelo.
 // A raiz pinta o ecrã inteiro com o fundo do tema (Box com `backgroundColor`), por isso nenhuma célula fica sem fundo.
 // A partir de 100×30 desenha o ecrã completo; de 80×24 até lá, o compacto (R147, D166); abaixo de 80×24 diz o tamanho de que precisa.
-import { createElement as h, useState, useEffect } from 'react';
+import { createElement as h, useState, useEffect, useRef } from 'react';
 import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
@@ -27,7 +27,7 @@ import { tituloDaJanela } from './titulo-janela.js';
 import { trilhoDoEcra } from './trilho.js';
 
 // D168 (R148): com o modo de rato ligado, a roda deixa de rolar o histórico do shell por cima do ecrã alternativo (Terminal.app).
-// O Ink descarta as sequências de rato, por isso a app ignora a roda e os cliques (até à U12b). O modo desliga-se sempre à saída.
+// O Ink descarta as sequências de rato; desde a U12b (R312) a `fonte-do-rato.js` tira-as do stdin e a App recebe os eventos em `aoRato` (ainda sem fazer nada com eles: U12c e U12d). O modo desliga-se sempre à saída.
 // As sequências vivem em `rato.js` (R311, U12a), junto do leitor; aqui só se reexportam para quem já as importa daqui.
 export { ATIVAR_RATO, DESATIVAR_RATO } from './rato.js';
 const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'assistente', 'automacao', 'paleta', 'configurar']); // D193 (R202)
@@ -247,7 +247,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false } = {}) {
+export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -270,10 +270,13 @@ export function App({ rato, titulo, ler, caminhos, intervaloMs = 1000, arranque 
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const estadoVisto = achado >= 0 ? { ...estado, selecionado: achado } : estado; // a `▌` e os detalhes seguem a escolha
     const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
+    const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
+    aoRatoAgora.current = aoRato;
     useEffect(() => {
         if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
         rato?.ligar();
-        return () => { rato?.desligar(); };
+        const deixarDeOuvir = rato?.ouvir?.(evento => aoRatoAgora.current?.(evento)); // R312 (U12b): os eventos de rato chegam por aqui; o que fazem é da U12c e da U12d
+        return () => { deixarDeOuvir?.(); rato?.desligar(); };
     }, [ecraDeTexto]);
     useEffect(() => {
         titulo?.definir(tituloDaJanela({ ecra, modo: estado.modo })); // D196 (R200): o título da janela acompanha o ecrã e o modo; o texto vem só do quadro de ecrãs

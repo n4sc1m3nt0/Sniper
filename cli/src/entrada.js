@@ -6,6 +6,7 @@ import { createElement as h } from 'react';
 import { render } from 'ink';
 import { createRequire } from 'node:module';
 import { App, ATIVAR_RATO, DESATIVAR_RATO } from './app.js';
+import { ligarFonteDoRato } from './fonte-do-rato.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
 import { terminalDe24Bits, AVISO_SEM_24_BITS } from './aspeto.js';
@@ -124,6 +125,7 @@ export async function executar({
     let codigo = 0;
     let instancia;
     let fundo = null; // D170: só no Terminal.app
+    let fonteDoRato = null; // R312 (U12b): toma a leitura do stdin para a app receber o rato; desfaz-se à saída
     let tituloGuardado = false; // D196: o título da janela só se repõe se se guardou
     const manipuladores = new Map();
     try {
@@ -141,7 +143,8 @@ export async function executar({
         stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
-        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO) }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
+        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();
@@ -151,6 +154,7 @@ export async function executar({
         stderr.write(`Erro na interface: ${/** @type {Error} */ (err).message}\n`);
     } finally {
         for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
+        fonteDoRato?.desfazer();
         stdout.write(DESATIVAR_RATO); // D168: o terminal nunca fica com o rato capturado
         fundo?.repor(); // D170: o separador volta à cor que tinha
         if (tituloGuardado) stdout.write(REPOR_TITULO); // D196: o título volta ao que era (por confirmar no Terminal.app, G-12)
