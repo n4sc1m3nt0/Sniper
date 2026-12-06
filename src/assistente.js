@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarProposta');
 const { caminhoConfig } = require('./config');
-const { lerCalendario } = require('./calendarioIcs');
+const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
 
 /**
@@ -114,6 +114,12 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
  * @returns {string[]}
  */
 function linhasDoAssistente(r) {
+    const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
+    return [...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+}
+
+/** @param {ResultadoDoAssistente} r @returns {string[]} */
+function linhasDaProposta(r) {
     if (r.estado === 'leitura-incompleta') return [`A leitura não ficou completa (${r.motivo ?? 'sem motivo'}). Nada foi escrito.`];
     const proposta = r.proposta;
     if (!proposta) return ['Sem proposta. Nada foi escrito.'];

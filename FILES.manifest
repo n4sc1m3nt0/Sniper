@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	4c7419af	35720
+CHANGELOG.md	ef65bf4d	36528
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	2b515a58	89618
+FILES.baseline.json	4e63f9a7	89618
 README.md	64074189	31475
 ROADMAP.md	385548a5	152112
-SNIPER_PROJECT_STATUS-296.md	1ca2d4e8	740103
+SNIPER_PROJECT_STATUS-297.md	f30eea94	742596
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -62,7 +62,7 @@ cli/test/ao-vivo.test.js	b5768e07	3070
 cli/test/app-dados-reais.test.js	35d2e86e	6954
 cli/test/app.test.js	e7759492	26358
 cli/test/arranque.test.js	594f62cc	4865
-cli/test/assistente.test.js	7bd62fb4	7646
+cli/test/assistente.test.js	c3978467	8709
 cli/test/automacao.test.js	f285bd0a	17514
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/c2-raiz-do-projeto.test.js	5a4bea6c	3719
@@ -359,10 +359,10 @@ src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	6c397a82	5622
 src/assistente-cli.js	cd4ad920	5344
-src/assistente.js	dc9c77ab	10208
+src/assistente.js	7d5d54b1	10618
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
-src/calendarioIcs.js	32279d5d	2645
+src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	faa8ab97	8423
 src/ciclos.js	5f297c1d	5674
 src/config.js	e11004a9	13569
@@ -408,7 +408,7 @@ src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	9c0d5792	16419
-src/otimizar.js	147dd107	6811
+src/otimizar.js	4a845d27	6793
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	a7cbcdf1	8364
@@ -461,6 +461,7 @@ test/conflitos-reserva.test.js	7858c017	3499
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/d288-assistente-config-invalido.test.js	7356df79	2601
 test/d289-otimizar-calendario.test.js	0276a7b7	6667
+test/d291-assistente-avisos-ics.test.js	d7bb1266	4797
 test/datas-lista.test.js	9a51e51b	5108
 test/datas-por-uc.test.js	8e36bec0	3617
 test/deriva.test.js	2f648de5	1636
@@ -573,4 +574,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	7ecadd1c	449
+version.mjs	9538dced	449

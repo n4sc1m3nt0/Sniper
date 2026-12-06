@@ -113,3 +113,13 @@ test('resumoDoAplicar: escrito com cópia, escrito sem cópia, não escrito com 
     assert.deepEqual(resumoDoAplicar(['Erro: O agendador está em execução (pid 5).']), { escrito: false, copia: null, motivo: 'agendador-ativo' });
     assert.deepEqual(resumoDoAplicar([]), { escrito: false, copia: null, motivo: null });
 });
+
+// D291 (R296): o assistente passou a escrever linhas «AVISO: calendário …» (eventos do .ics que não contaram); a CLI guarda-as como texto da proposta.
+test('resumoDaProposta: as linhas AVISO do calendário ficam no texto da proposta, por ordem, sem mexer no diff nem em «escrita»', () => {
+    const aviso = 'AVISO: calendário «Aniversario»: está marcado como livre no calendário; não conta como hora indisponível.';
+    const r = resumoDaProposta(['A fazer login...', 'PROPOSTA', 'Alfa TP: TP1  (seg 09:00; vagas 3)  1.ª opção', 'Proposta escrita em config.proposto.json. O config.json não foi alterado.', aviso, 'DIFF igual']);
+    assert.deepEqual(r.linhas, ['Alfa TP: TP1  (seg 09:00; vagas 3)  1.ª opção', 'Proposta escrita em config.proposto.json. O config.json não foi alterado.', aviso]);
+    assert.equal(r.escrita, true);
+    assert.deepEqual(r.diff, { estado: 'igual', itens: [] });
+    assert.equal(resumoDaProposta(['PROPOSTA', 'x'.repeat(500)]).linhas[0].length, 200, 'uma linha comprida (um nome do .ics) é cortada');
+});

@@ -42,4 +42,14 @@ function lerCalendario(nome, raiz = '.') {
     try { return { estado: 'ok', texto: fs.readFileSync(ficheiro, 'utf8') }; } catch (_) { return { estado: 'recusado', motivo: `não consegui ler ${rotulo}` }; }
 }
 
-module.exports = { validarCalendarioIcs, lerCalendario, MAXIMO_DO_CALENDARIO, PASTA_DOS_CALENDARIOS };
+/**
+ * D291: os avisos do leitor de `.ics` (eventos que não contaram como hora ocupada) como linhas de texto para o terminal e para a CLI: uma por aviso,
+ * «AVISO: calendário «nome»: …». O nome vem do ficheiro do utilizador: achata-se o espaço (uma quebra de linha partia a linha) e corta-se a 200.
+ * @param {string[] | undefined} avisos
+ * @returns {string[]}
+ */
+function linhasDeAvisosIcs(avisos) {
+    return (avisos ?? []).map(a => `AVISO: calendário ${String(a).replace(/\s+/g, ' ').trim()}`.slice(0, 200));
+}
+
+module.exports = { linhasDeAvisosIcs, validarCalendarioIcs, lerCalendario, MAXIMO_DO_CALENDARIO, PASTA_DOS_CALENDARIOS };

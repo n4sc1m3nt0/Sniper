@@ -10,7 +10,7 @@ const { normalizar, obterEventos } = require('./horarios');
 const { otimizarOpcoes } = require('./otimizador');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
-const { lerCalendario } = require('./calendarioIcs');
+const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 
 async function obterDadosReais(config, env = process.env) {
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
@@ -84,7 +84,7 @@ async function main({ obter = obterDadosReais } = {}) {
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
     const { cursos, inscritas } = await obter(config);
     const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {}, calendarioIcs);
-    for (const aviso of /** @type {string[]} */ (sugestao.calendarioAvisos ?? [])) console.log(`AVISO: calendário ${aviso}`); // D290: o que o leitor de .ics não contou
+    for (const linha of linhasDeAvisosIcs(sugestao.calendarioAvisos)) console.log(linha); // D290: o que o leitor de .ics não contou
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);
