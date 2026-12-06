@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-06T18:01:49.371Z",
- "seal": "ca0015d8f90ee0cdb2fb1aec1f7ed6c1d79c1ff372123f6aa0d833f369167976",
+ "created": "2026-12-06T18:13:08.926Z",
+ "seal": "1c7d362105170c0eba2384e4dbbc8ecefbdc80efe826208ff63bb2abb3ce5e03",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 16076,
-   "sha256": "cee0296dd0b8b7349fe879a25fc0cebbc0aac2cb3d9a2b05936f93bdc88c8c5a"
+   "size": 16821,
+   "sha256": "fc7b1d1b2b2dd8cb150f31c531e8a50e0cea8465c0bf7ae3e6c7f1a78b8aee70"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 28963,
-   "sha256": "717e4c6045f401f550d54e03449961e6314d7c3786ad0c7c8ef1c0f29a849efa"
+   "size": 29016,
+   "sha256": "2f243d79883a283a826ef14dd5f1e465eba4f6ba313ba61ab6bbd82fcc3ec9fa"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 154764,
-   "sha256": "9684e5914949e7c65eaa4e87d3a344135d085513ab1417061b6a00e8f8198855"
+   "size": 155508,
+   "sha256": "44655ff1cdc7e9936f37db5044d965890a5ac08de15395b71c3db3546dac6931"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-301.md",
-   "size": 749415,
-   "sha256": "d1b6cc93c34f06a7af833c6a4845967f8640e72e3605d9d95f8a80694c2e5f6c"
+   "path": "SNIPER_PROJECT_STATUS-302.md",
+   "size": 751286,
+   "sha256": "04f0c75c9ce3e32437daec70e8ab7b68660603043561b6324a9e055c9fc0e0dc"
   },
   {
    "path": "chicla.policy.json",
@@ -760,8 +760,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 28956,
-   "sha256": "fb3dfccc98175cc2ab9b3780152bea52712c7607563c2040fa30c234d7ca68c6"
+   "size": 29102,
+   "sha256": "0cab78c2e7deac7b8e353e9bfe9b4c76e0a2e2b25dbe6a33b05b150db406cf73"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -1970,8 +1970,8 @@
   },
   {
    "path": "src/horarios.js",
-   "size": 6179,
-   "sha256": "a65ff0ef4958f906382e88523cf74fd90fd79c1456cd3de384498ac3f6e0c6c0"
+   "size": 6833,
+   "sha256": "b3599579425cd331dfb3592103a06f6983dd80f5fd96e0b8b835e992b5e6f35e"
   },
   {
    "path": "src/hostGuard.js",
@@ -2135,8 +2135,8 @@
   },
   {
    "path": "src/retrato.js",
-   "size": 5123,
-   "sha256": "f5c3288679a6fd3ef6bc4962461aed8ef85820e0b36b27a908639c2c7d5df83b"
+   "size": 5849,
+   "sha256": "12a51df79938d0357f2dbea90215aa97fbf8537443d2f9e725badd03524cd919"
   },
   {
    "path": "src/retratosGuardados.js",
@@ -2664,6 +2664,11 @@
    "sha256": "e3cca59fe9d0d03901fbfa3d1bd9212e71392d4dbf40a7b5b4c3d3b0eaa6b2c0"
   },
   {
+   "path": "test/p2e2a-docentes-no-retrato.test.js",
+   "size": 4800,
+   "sha256": "4843812d921afb28e83798b5f95771ca729fbb569d3cb81c48e410e6c59e35f6"
+  },
+  {
    "path": "test/p3-cadeias-de-recurso.test.js",
    "size": 4866,
    "sha256": "e44720153d2c1d87a6cb17c64bb25955a0491220f3e6eab32c5b999251cc6507"
@@ -2795,8 +2800,8 @@
   },
   {
    "path": "test/retrato.test.js",
-   "size": 7470,
-   "sha256": "cddf24b2d8caa33a68a6dbfe20c222bd7ffb1c41979d34a2db7667eec065eb76"
+   "size": 7672,
+   "sha256": "25e73838d3e61a432d681c524a95823f6de2116c9577204230212bb1ce54d8c6"
   },
   {
    "path": "test/retratos-fora-da-entrega.test.js",
@@ -2916,7 +2921,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "5dc8eba47584d0022d93c83cb07850aba801cf59cfe4454bc778827140dad503"
+   "sha256": "232e7124466346e65b04c38324626a292f084e61d2da37a400652ad4bfa5e2da"
   }
  ]
 }

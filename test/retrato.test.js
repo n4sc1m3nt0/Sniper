@@ -35,7 +35,7 @@ test('as datas vêm da lista: o 1.º semestre com datas, o 2.º ainda sem elas (
 test('01: as turmas com vagas, estado e horário (o horário vem do feed, pelo id da turma)', () => {
     const turmas = uc('01000010').turmas;
     assert.equal(turmas.length, 5);
-    assert.deepEqual({ ...turmas[0], aulas: undefined, eventos: undefined }, { codigo: 'TP1', id: '248019', aulas: undefined, eventos: undefined, vagas: 0, estado: 'sem-vagas', horario: 'seg 09:00–11:00, qua 09:00–11:00, qua 14:30–16:30' });
+    assert.deepEqual({ ...turmas[0], aulas: undefined, eventos: undefined, docentes: undefined }, { codigo: 'TP1', id: '248019', aulas: undefined, eventos: undefined, docentes: undefined, vagas: 0, estado: 'sem-vagas', horario: 'seg 09:00–11:00, qua 09:00–11:00, qua 14:30–16:30' });
     assert.deepEqual([turmas[1].codigo, turmas[1].estado, turmas[1].horario], ['TP2', 'escolhida', 'seg 11:00–13:00, qua 11:00–13:00, qua 14:30–16:30']);
 });
 
@@ -72,9 +72,10 @@ test('os eventos das turmas inscritas noutras UCs (classeHorario2) nunca entram 
     assert.ok(!retrato.avisos.some(a => a.uc === '01000010' && a.motivo === 'evento-sem-turma'));
 });
 
-test('minimização: o modelo não leva docentes nem nada de pessoal', () => {
+test('minimização: os docentes só estão no campo `docentes` das turmas (P2e-2a, D298); nada mais de pessoal', () => {
+    const semDocentes = JSON.stringify(retrato, (chave, valor) => (chave === 'docentes' ? undefined : valor));
+    assert.ok(!/Docente/.test(semDocentes));
     const texto = JSON.stringify(retrato);
-    assert.ok(!/Docente/.test(texto));
     assert.ok(!/args=/.test(texto));
 });
 

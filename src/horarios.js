@@ -44,6 +44,18 @@ function interpretarEvento(e) {
 }
 
 /**
+ * P2e-2a (D298): os docentes de uma aula do feed, do «Docente(s):» do texto, separados por « e », sem espaços nem repetidos. Sem o rótulo, lista vazia.
+ * Dados de terceiros (D299): só ficam no retrato local; nada que se mostre ou se escreva fora dele os pode levar.
+ * @param {any} e
+ * @returns {string[]}
+ */
+function docentesDoEvento(e) {
+    const texto = e && typeof e === 'object' && typeof e.text === 'string' ? e.text : '';
+    const bruto = (/Docente\(s\):\s*<\/b>\s*([^<]*)/i.exec(texto) || [])[1] || '';
+    return [...new Set(bruto.split(/\s+e\s+/).map(n => n.replace(/\s+/g, ' ').trim()).filter(Boolean))];
+}
+
+/**
  * Corre dentro da página de uma UC e pede o feed de `semanas` semanas a
  * partir da semana atual (em blocos de 6, como faz a vista "Mês"). Devolve-o
  * tal como o servidor o devolve (sem interpretar nem tirar duplicados).
@@ -136,4 +148,4 @@ function resumoSlots(eventos) {
 }
 
 module.exports = {
-    obterFeedBruto, normalizar, tipoTurma, interpretarEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };
+    obterFeedBruto, normalizar, tipoTurma, interpretarEvento, docentesDoEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };

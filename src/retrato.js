@@ -3,7 +3,9 @@
  * I2b (C3.10): o modelo único da plataforma, sem browser: a lista (UCs e datas), a página de cada UC (turmas, vagas, estado) e o feed de
  * horários dessa página, juntos num só objeto. Puro: recebe o HTML e o JSON que o browser (I2c) lerá, e devolve dados.
  *
- * O que o modelo nunca leva: docentes, nomes de alunos, `args` das ligações. Só o que o iA precisa para propor turmas.
+ * O que o modelo nunca leva: nomes de alunos, `args` das ligações. Só o que o iA precisa para propor turmas.
+ * P2e-2a (D298, D299): leva os docentes de cada turma (lidos do feed), dados de terceiros que ficam só no retrato local (`retratos/`, fora das entregas):
+ * a proposta, a diferença de retratos, os alertas e os relatórios não os mostram.
  *
  * Um evento do feed só entra numa turma que a tabela da própria página liste (mesmo id e mesmo código de turma): nas fixtures reais, os
  * feeds das UCs 09 e 10 trazem os mesmos ids e horários da 08 com outro nome, e as suas páginas não têm turmas; quem confiasse nesses feeds
@@ -11,11 +13,11 @@
  */
 const { lerDatasDaLista, analisarDatas, textoDe } = require('./datasLista');
 const { lerTurmasDaPagina } = require('./turmasDaPagina');
-const { interpretarEvento, resumoSlots } = require('./horarios');
+const { interpretarEvento, docentesDoEvento, resumoSlots } = require('./horarios');
 
 /**
  * @typedef {{ inicio: number, fim: number, inicioStr: string, fimStr: string, titulo: string }} EventoDoRetrato
- * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null, eventos: EventoDoRetrato[] }} TurmaDoRetrato
+ * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null, eventos: EventoDoRetrato[], docentes: string[] }} TurmaDoRetrato
  * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[] }} UCDoRetrato
  * @typedef {{ uc: string, campo: string, motivo: string, turma?: string, n?: number }} AvisoDoRetrato
  */
@@ -51,22 +53,28 @@ function montarRetrato(entrada) {
         if (porCodigo.has(cab.codigo)) { avisos.push({ uc: cab.codigo, campo: 'pagina', motivo: 'pagina-repetida' }); continue; }
         const lidas = lerTurmasDaPagina(html);
         for (const a of lidas.avisos) avisos.push({ uc: cab.codigo, ...a });
-        const eventos = (Array.isArray(pagina.feed) ? pagina.feed : []).filter(e => codigoDoEvento(e) === cab.codigo).map(interpretarEvento);
+        const brutos = (Array.isArray(pagina.feed) ? pagina.feed : []).filter(e => codigoDoEvento(e) === cab.codigo);
+        const eventos = brutos.map(interpretarEvento);
+        const docentesDe = brutos.map(docentesDoEvento); // alinhado com `eventos`
         /** @type {Map<string, ReturnType<typeof interpretarEvento>[]>} */
         const poId = new Map();
+        /** @type {Map<string, Set<string>>} */
+        const docentesPorId = new Map();
         let soltos = 0;
-        for (const ev of eventos) {
+        for (const [i, ev] of eventos.entries()) {
             const turma = lidas.turmas.find(t => t.id !== null && t.id === ev.id && t.codigo === ev.turma);
             if (!turma || !Number.isFinite(ev.inicio) || !Number.isFinite(ev.fim)) { soltos++; continue; }
             poId.set(ev.id, [...(poId.get(ev.id) ?? []), ev]);
+            docentesPorId.set(ev.id, new Set([...(docentesPorId.get(ev.id) ?? []), ...docentesDe[i]]));
         }
         if (soltos) avisos.push({ uc: cab.codigo, campo: 'feed', motivo: lidas.turmas.length ? 'evento-sem-turma' : 'feed-sem-turma', n: soltos });
-        // I3: os eventos (só tempo e título da aula, sem docentes) ficam na turma para o planeador.
+        // I3: os eventos (só tempo e título da aula; os docentes vão à parte, na turma) ficam na turma para o planeador.
         const eventosDe = (/** @type {import('./turmasDaPagina').TurmaDaPagina} */ t) => (t.id ? poId.get(t.id) ?? [] : []);
         porCodigo.set(cab.codigo, {
             turmas: lidas.turmas.map(t => ({
                 ...t,
                 horario: eventosDe(t).length ? resumoSlots(eventosDe(t)) : null,
+                docentes: t.id ? [...(docentesPorId.get(t.id) ?? [])].sort((a, b) => a.localeCompare(b)) : [],
                 eventos: eventosDe(t).map(e => ({ inicio: e.inicio, fim: e.fim, inicioStr: e.inicioStr, fimStr: e.fimStr, titulo: e.titulo }))
             }))
         });
