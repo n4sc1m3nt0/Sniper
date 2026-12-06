@@ -17,7 +17,8 @@
     "agendador.lock",
     "agendador.lock.recovery",
     "sessao.lock",
-    "sessao.lock.recovery"
+    "sessao.lock.recovery",
+    "prontidao.estado.json"
   ],
   "paths": [
     "configs/",
