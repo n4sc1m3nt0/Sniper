@@ -1,11 +1,12 @@
 // Ecrã de Configurações («c») no aspeto da CLI, R181 (N5; D184, D187 a D189). Quatro linhas: as credenciais e a automação abrem o ecrã que já existe
 // (o `aoAbrir` é do anfitrião, que volta aqui com o Esc); o modo e a hora H só se mostram, porque não há ecrã que os mude e passar a gravação real
 // é um ato do dono (regra 2). A vista não lê nem grava nada; o `FluxoConfiguracoes` só guarda o cursor.
-import { createElement as h, useState, useEffect } from 'react';
+import { createElement as h, useState, useEffect, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
+import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 export const LINHAS_DAS_CONFIGURACOES = Object.freeze(['credenciais', 'modo', 'horaH', 'automacao']);
 const NOMES = { credenciais: 'Credenciais', modo: 'Modo', horaH: 'Hora H', automacao: 'Automação' };
@@ -48,7 +49,13 @@ function PainelDaLinha({ chave, indice, props }) {
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, colunas: number, linhas: number }} props
  */
-export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, aviso = null, colunas, linhas }) {
+export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
+    const noLinhas = useRef(null);
+    useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); nada as usa ainda (U12d)
+        const p = posicaoAbsoluta(noLinhas.current);
+        aoMedirRegioes?.(p ? regioesDosAlvos({ quantidade: LINHAS_DAS_CONFIGURACOES.length, x: p.x, y: p.y, largura: p.largura, prefixo: 'linha' }) : []);
+    });
+    useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o ecrã, nada nele é clicável
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
@@ -56,9 +63,9 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
     const larguraEsq = esq - 2;
     const lista = [
         secao('titulo', 'CONFIGURAÇÕES', larguraEsq),
-        ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
+        h(Box, { key: 'linhas', ref: noLinhas, flexDirection: 'column' }, ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
-            h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao }))))),
+            h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao })))))),
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
             ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
