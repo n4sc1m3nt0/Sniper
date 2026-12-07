@@ -308,7 +308,6 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const [cursorConfiguracoes, definirCursorConfiguracoes] = useState(0); // R182: a linha das Configurações, para o Esc a repor onde estava; uma abertura nova com `c` volta à primeira
     const [paginaBV, definirPaginaBV] = useState(0); // R326 (U14a): a página das boas-vindas; o Esc do arranque volta à última
     const [emDemo, definirEmDemo] = useState(false); // R327 (U14b-1): o Enter do arranque sem credenciais leva ao Estado em demonstração
-    const [notaArranque, definirNotaArranque] = useState(null); // R224 (U8): o que falta quando o Enter do arranque não avança
     const [faltamTurmas, definirFaltamTurmas] = useState(boasVindas?.turmasPorEscolher ?? 0); // para a barra de passos do arranque
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
@@ -390,7 +389,6 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     };
     agirNoCliqueAgora.current = agirNoClique;
     const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
-        definirNotaArranque(null);
         if (!credenciaisCompletas(credenciais)) { definirEmDemo(true); definirEcra(null); return; } // R327 (U14b-1, D307): sem configuração obrigatória; antes ficava aqui com uma nota
         const proposta = lerPropostaSegura(lerTurmas);
         definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length);
@@ -401,12 +399,11 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const voltarOu = destino => { if (anterior === 'configuracoes') { definirAnterior(null); definirEcra('configuracoes'); } else definirEcra(destino); }; // o Esc volta um nível: às Configurações se foi delas que se veio
     const aoTerminarCredenciais = escreveu => { // ao voltar ao arranque relê-se o estado; se a leitura falha, fica o que se tinha
         if (escreveu && relerCredenciais) { try { definirCredenciais(relerCredenciais()); } catch { /* fica o estado anterior */ } }
-        definirNotaArranque(null);
         voltarOu('arranque');
     };
     const vista = () => {
     if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, pagina: paginaBV, ...tamanho });
-    if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao }) : null, nota: notaArranque, ...tamanho });
+    if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao }) : null, ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
     if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comTurmas: Boolean(lerTurmas), janela: Boolean(estado.janela), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual); }, ...tamanho });
     const vivas = teclasVivas({ comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });

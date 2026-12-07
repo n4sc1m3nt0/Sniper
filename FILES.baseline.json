@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T10:53:55.375Z",
- "seal": "95980cd014f10c8ab5ff4bacd7d5b2e8d38e89c010b1a608a45535c48097e90b",
+ "created": "2026-12-07T11:14:19.320Z",
+ "seal": "a3dc53583f6a293fd4d3839d17b8ef18df2fb881924dfa58c7251b8985698811",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 24380,
-   "sha256": "4a650a1a291d04c0103a48a5c9662e936abc953b9cf843c9ff9fd3aeb7c13477"
+   "size": 24948,
+   "sha256": "6cadcd416142018045da33971e1c7e43e6d373ccabb79045e9b31000419dc52c"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 31825,
-   "sha256": "d25d773c48d210c6137da45b0538bdb8c4c9de73bdf72f8beac67c74481d7d6d"
+   "sha256": "e08957f96a4eeb65734804f8c35d8312457d300c22a9d19f749ec1b3537ba0ad"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 163882,
-   "sha256": "527c03107f7702956bcda92cba2b4ff409f7feeed62a325f1ad7169d117f856b"
+   "size": 164024,
+   "sha256": "b178ad2fe810e902e719596eb65b7472943ddc7f5654b8712fd013210daab606"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-328.md",
-   "size": 781889,
-   "sha256": "e6dd64124a94673500776f42f26a14b23a3681fb4143b6f48b92f5555c1d0c67"
+   "path": "SNIPER_PROJECT_STATUS-329.md",
+   "size": 782346,
+   "sha256": "b4980c7064582013b029a7531ac3e87b18ccf1b5120114b1806b6493dcbb413c"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 41109,
-   "sha256": "9a3dcf24bf5a3055f9cd0de585ff2fe6ec6201b47a719661cb175ef349763d56"
+   "size": 40889,
+   "sha256": "8bdb96a1310945780b13ccffeaebea62683dcde1cc0f4510b1858b76572d9c9f"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -155,8 +155,8 @@
   },
   {
    "path": "cli/src/ecra-arranque.js",
-   "size": 10611,
-   "sha256": "78ad7eaf7da1315b94c0b9c95146bf6371c8fda1771a7861e68702a52767965a"
+   "size": 10506,
+   "sha256": "5ab7e5da5f12c680e701a41d2cc1751be138cd1b18b48357a739bd78ba357b2e"
   },
   {
    "path": "cli/src/ecra-assistente.js",
@@ -3166,7 +3166,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "e9a7559443e6bd37372348b348b58dc069c1fbfde02accf147a5d2301c39dd6f"
+   "sha256": "f840583faae36458590a5370d3b7fa705f980290b17839bee19e9d80521d7cf7"
   }
  ]
 }

@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.324 (round 324, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=328 · app=version.mjs ·
-app_sha256_12=23925f15fdd6 (of everything below the app file's own
+**Fingerprint:** seq=329 · app=version.mjs ·
+app_sha256_12=15558e937ad1 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=1fcf81405887 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 328) · matches the
+changelog_sha256_12=da9035d1e540 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 329) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 329):** o dono disse `corrige a notaArranque`. **Feito:** o estado `notaArranque` e o parâmetro `nota` do `EcraArranque` saíram (código morto desde a R327); nenhum comportamento mudou. **Corrido:** ver o CHANGELOG, ronda 329. **Não corrido:** a CLI num terminal a sério (gate do dono), o mock, o macOS, o CI. **Open decisions (R329): nenhuma.** **Próxima tarefa:** a **U16a** (o painel do iA no Estado), depois a U16b e a C6.3.
 
 **Last updated (round 328):** o dono disse `avança` (sem decisões abertas): a **U14b-2**, e a **U14b fica feita**. **Feito:** o cartão «POR CONFIGURAR» no Estado (Conta e Turmas, com onde se resolve); só na sessão do primeiro arranque e só enquanto falta algo; relê a proposta a cada regresso ao Estado; o registo cede as linhas que o cartão ocupa. **Corrido:** ver o CHANGELOG, ronda 328 (10 testes novos, 6 vistos a falhar antes; um mutante vermelho). **Não corrido:** a CLI num terminal a sério (gate do dono), o mock, o macOS, o CI. **Notado:** `notaArranque` é código morto. **Open decisions (R328): nenhuma.** **Próxima tarefa:** a **U16a** (o painel do iA no Estado), depois a U16b e a C6.3.
 

@@ -124,7 +124,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean }, comFluxo?: boolean, colunas: number, linhas: number }} props `comFluxo`: há como escrever o `.env`, por isso o rodapé promete o `c` (R165). */
-export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, passos = null, nota = null, colunas, linhas }) {
+export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, passos = null, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { existe, utilizador, palavraPasse } = credenciais;
@@ -140,8 +140,7 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
         secao('credenciais', 'CREDENCIAIS', larguraEsq),
         campo('utilizador', 'Utilizador', utilizador, 'preenchido'),
         campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),
-        ...(largo ? [] : [branco('sp2'), linha('onde', onde), ...(copiar ? [linha('copiar', copiar)] : [])]),
-        ...(nota ? [branco('sp3'), linha('nota', h(Text, { color: T.aviso }, nota))] : [])
+        ...(largo ? [] : [branco('sp2'), linha('onde', onde), ...(copiar ? [linha('copiar', copiar)] : [])])
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

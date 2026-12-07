@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	519175b2	24380
+CHANGELOG.md	80777935	24948
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	95c91447	98900
+FILES.baseline.json	82ce60cd	99065
 README.md	65ade6d7	32792
-ROADMAP.md	a64c4ab8	163882
-SNIPER_PROJECT_STATUS-328.md	efde5e27	781889
+ROADMAP.md	176096ae	164024
+SNIPER_PROJECT_STATUS-329.md	3bbb6d98	782346
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	bd9a57af	41109
+cli/src/app.js	c55bee44	40889
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -29,7 +29,7 @@ cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	8c995307	6087
-cli/src/ecra-arranque.js	75c699ed	10611
+cli/src/ecra-arranque.js	ba6524cf	10506
 cli/src/ecra-assistente.js	e4954890	18371
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	b1831dd9	10087
@@ -631,4 +631,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	8c507e4d	449
+version.mjs	c84a6d7d	449
