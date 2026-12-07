@@ -13,7 +13,7 @@ const ID_DE_LINHA = /^linha:(\d+)$/;
  * @returns {{ tipo: 'tecla', tecla: string } | { tipo: 'alvo', indice: number } | { tipo: 'linha', indice: number } | null}
  */
 export function acaoDoClique({ evento, regioes, ecra } = {}) {
-    if (ecra !== null && ecra !== 'configuracoes') return null; // R320 (U12d-2): o Estado e as Configurações; os outros ecrãs são das fatias seguintes
+    if (ecra !== null && ecra !== 'configuracoes' && ecra !== 'detalhes') return null; // R320 (U12d-2) e R321 (U12d-3): o Estado, as Configurações e os Detalhes; os outros ecrãs são das fatias seguintes
     if (!evento || evento.tipo !== 'carrega' || evento.botao !== 'esquerdo') return null;
     if (evento.shift || evento.alt || evento.ctrl) return null;
     const regiao = regiaoEm(regioes, evento.x, evento.y);
@@ -22,7 +22,7 @@ export function acaoDoClique({ evento, regioes, ecra } = {}) {
         const linha = ID_DE_LINHA.exec(regiao.id);
         return linha ? { tipo: 'linha', indice: Number(linha[1]) } : null;
     }
-    if (TECLAS_CLICAVEIS.has(regiao.id)) return { tipo: 'tecla', tecla: regiao.id };
+    if (ecra === null && TECLAS_CLICAVEIS.has(regiao.id)) return { tipo: 'tecla', tecla: regiao.id };
     const alvo = ID_DE_ALVO.exec(regiao.id);
     if (alvo) return { tipo: 'alvo', indice: Number(alvo[1]) };
     return null;
