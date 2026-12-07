@@ -1,0 +1,103 @@
+# Changelog archive — rounds 316-327
+
+Moved out of `CHANGELOG.md` verbatim by `chicla archive`. Nothing was edited or deleted;
+this file has no fingerprint and is not part of the fingerprint triple. Find an entry with
+`grep -n "^## Round 12" docs/archive/changelog/CHANGELOG-archive-*.md`.
+
+## Round 327 — U14b-1: o Estado em demonstração (v2.0.327)
+
+O dono disse `avança` (sem decisões abertas). Tarefa: a **U14b**, partida em duas porque passa da regra; esta é a primeira metade (D307).
+
+- **Leitura da D307 (dizer ao dono):** tomei «o Enter final» como o último Enter do onboarding, o do arranque. O fluxo guiado fica como estava (boas-vindas, arranque, turmas, ensaio); só deixa de ser obrigatório: **sem as credenciais completas, o Enter do arranque vai ao Estado em demonstração** em vez de ficar preso numa nota. Se o dono queria o Enter da última boa-vinda a ir logo à demonstração (sem arranque), diz-se e muda-se.
+- `cli/src/app.js`: `DEMONSTRACAO` (o estado de exemplo «espera», com `demonstracao: true` e a dica «Carrega em c para configurar.»); o Estado mostra-o enquanto `emDemo` e as credenciais não estiverem completas (relidas ao abrir as Configurações com `c`). A leitura real não se mistura.
+- `cli/src/pecas.js`: o `Cabecalho` mostra o selo `DEMONSTRAÇÃO` (tom de aviso) quando o estado o pede.
+- Testes: `cli/test/u14b1-estado-em-demonstracao.test.js` (5, 4 vistos a falhar antes; um mutante vermelho: a demonstração que nunca acaba). Atualizados `u8-onboarding` e `ecra-arranque` (já não há a nota «Faz primeiro as credenciais»).
+- **Notado, não corrigido:** `notaArranque` já nunca é posta (só limpa) e o `EcraArranque` ainda sabe mostrá-la: código morto até a U14b-2 decidir. A demonstração acaba só pelas credenciais; as turmas por escolher entram no cartão «Por configurar» (U14b-2).
+
+## Round 326 — U14a: as boas-vindas em quatro páginas (v2.0.326)
+
+O dono disse `instala npm chicla e avança`. **D311 aceite com a sugestão:** Turmas e Automação não entram na paleta `:` (a D103 mantém-se). Tarefa: a **U14a** (D307).
+
+- `cli/src/ecra-arranque.js`: `PAGINAS_DE_BOAS_VINDAS` (três páginas de texto: «O que é o Sniper», «O que faz e o que não faz», «O iA») e `TOTAL_PAGINAS_DE_BOAS_VINDAS` (4, com a dos passos de sempre); `EcraBoasVindas` ganha `pagina` (sem ela mostra a última, como antes), a linha «Página n de 4 ● ○ ○ ○» e o rodapé «Enter seguinte», «← anterior», «s salta», «q sair» (na última, «Enter começa»). O iA passa por `comIA`.
+- `cli/src/app.js`: `acaoDaTecla` ganha `paginaDeBoasVindas` e as ações `pagina-seguinte` e `pagina-anterior`: Enter e → avançam, ← e Esc recuam (na primeira, o Esc fecha como antes), o Enter da última continua para o arranque; o Esc do arranque volta à última página. Sem `paginaDeBoasVindas` tudo fica como era.
+- `cli/src/mapa-ecras.js`: a coluna «sai» das Boas-vindas.
+- Testes: `cli/test/u14a-paginas-das-boas-vindas.test.js` (19, vistos a falhar antes; um mutante vermelho: o Enter da última a «avançar»). Atualizados `ecra-arranque`, `u2b-titulo-da-janela` e `u8-onboarding` (quatro Enter em vez de um para chegar ao arranque).
+- **Não mexido:** o Enter final para o Estado em demonstração e o cartão «Por configurar» (U14b); o iA como guia opcional (U16b).
+
+## Round 325 — U15b: as teclas `t` e `a` saem do Estado (v2.0.325)
+
+- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a tarefa da secção «Próxima tarefa», a U15b). `npm ci` na raiz e na `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (627/627).
+- **Feito (U15b, D308):** `cli/src/app.js`: `t` e `a` saem de `TECLAS_DO_MODELO`, de `teclasVivas` e do `acaoDaTecla` (a tecla já não abre nada), e `abrir-turmas` e `abrir-automacao` saem de `ACOES_DO_CLIQUE`; o `q` do rodapé compacto já não precisa de encurtar. `cli/src/ecra-ajuda.js` (a secção TECLAS), `cli/src/pecas.js` (o rodapé da ajuda e dos Detalhes), `cli/src/regioes.js` (`TECLAS_CLICAVEIS`) e `cli/src/mapa-ecras.js` (Turmas e Automação sem tecla; «Enter na linha … das Configurações»). Turmas e Automação abrem-se só pelas Configurações (U15a), e o Esc volta lá. Docs: `README.md`, `docs/AUTOMACAO-MACOS.md`, `docs/DESIGN-CLI.md` (quadro e nota).
+- **Testes:** 4 novos (`cli/test/u15b-teclas-t-e-a-saem.test.js`), vistos a falhar antes; cerca de 55 testes antigos atualizados (os que abriam as turmas ou a automação com `t`/`a` passam pelas Configurações: `cli/test/ajudas/abrir-turmas.js`; os que afirmavam a tecla viram «já não abre»). 2 mutantes vermelhos (a `t` de volta ao `acaoDaTecla`; a `t` de volta ao rodapé).
+- **Fora da regra das «três ficheiros»:** a ronda mexeu em 5 ficheiros de código (a mudança é a mesma, uma tecla que sai de cinco sítios) e em muitos de teste; foi dito.
+- **Notado, não corrigido:** o trilho das Turmas abertas pelas Configurações diz «ESTADO › TURMAS» (as Credenciais e a Automação dizem «ESTADO › CONFIGURAÇÕES › …»); a paleta `:` não tem Turmas nem Automação (ver D311 no estado).
+- **Corrido:** `cli` 1058/1058, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 324 — U15a: as Configurações ganham a linha Turmas (v2.0.324)
+
+- **Pedido do dono:** antes do site, melhorar o Sniper: onboarding mais explicativo e sem configuração obrigatória, turmas e automação dentro das Configurações, e o iA mais proeminente; depois `ok` às decisões, com o **painel permanente no ecrã principal** para o iA. **D307 a D310 aceites** pelo dono com `ok` (a D309 com uma mudança dele): **D307** onboarding mais explicativo e sem configuração obrigatória (boas-vindas em 3 ou 4 páginas; o Enter final leva ao Estado em demonstração, com marca visível; o Estado ganha um cartão «Por configurar»); **D308** tudo nas Configurações (linhas Conta, Modo, Hora H, Turmas, Automação; as teclas `t` e `a` saem do rodapé e ficam nas Configurações e na paleta `:`); **D309** o iA como peça central: **um painel permanente no ecrã principal** (pedido do dono, no lugar do cartão que eu sugeria) com a próxima ajuda, mais o iA como guia opcional no onboarding e uma linha do iA no topo das Configurações (o que o iA pode fazer não muda, D205 a D207); **D310** a ordem: **U15** (Configurações), **U14** (onboarding), **U16** (iA), depois a **C6.3**. Rondas: U15a (a linha Turmas), U15b (as teclas `t` e `a` saem do rodapé, da ajuda e do mapa), U14a (as páginas das boas-vindas), U14b (o Enter vai ao Estado em demonstração; o cartão «Por configurar»), U16a (o painel do iA no Estado), U16b (o iA no onboarding e nas Configurações).
+- **Feito (U15a):** `cli/src/ecra-configuracoes.js`: a linha **Turmas** entre a Hora H e a Automação (5 linhas). O Enter abre a mesma escolha de turmas de hoje (só com leitor e fora da hora H, D160; senão a linha diz «indisponível» ou «perto da hora H: fechadas» e não abre nada); o painel da direita diz o que a linha faz. `cli/src/app.js`: passa `comTurmas` e `janela`, abre as turmas a partir das Configurações com o Esc a voltar lá (`voltarOu`); a tecla `t` do Estado não mudou (U15b).
+- **Testes:** 6 novos (`cli/test/u15a-turmas-nas-configuracoes.test.js`), 4 vistos a falhar antes; 5 testes antigos atualizados (4 para 5 linhas, a Automação passa do índice 3 ao 4). 5 mutantes vermelhos; o 6.º (`abrir-turmas` a limpar o «anterior») é equivalente: nenhum caminho o deixa preso.
+- **Corrido:** `cli` 1059/1059, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 323 — U12d-5: a roda percorre as listas e a ajuda fala do rato (v2.0.323)
+
+- **Pedido do dono:** `avança` (sem decisões abertas: a **U12d-5**, a última da U12d). `bump-round --verify` e `check-manifest` limpos à chegada.
+- **Feito:** `cli/src/clique.js`: `acaoDaRoda({ evento, ecra })` dá `-1` (cima) ou `1` (baixo) em qualquer sítio do ecrã, só no Estado, nos Detalhes, nas Configurações e nas Turmas; esquerda, direita, Shift, Alt, Ctrl e os outros ecrãs não dão nada. `cli/src/app.js`: no Estado e nos Detalhes a roda faz as mesmas ações das setas (`alvo-anterior`, `alvo-seguinte`); nas Configurações e nas Turmas chama o `rodaRef` que o ecrã regista (cursor com limites, sem dar a volta; nas Turmas nunca marca, avança nem grava, e com a pergunta de saída aberta não faz nada; nas Configurações tira o aviso e nunca abre). `cli/src/ecra-ajuda.js`: com o rato ligado (`comRato`, que a `App` dá quando recebe `rato`) a ajuda ganha a linha «Rato», que só diz o que ele faz: clicar numa tecla do rodapé ou numa linha, e a roda percorre a lista. Com isto a **U12d** fica feita.
+- **Testes:** 12 novos (`cli/test/u12d5-roda-e-ajuda.test.js`), 8 vistos a falhar antes; em cada ecrã o quadro depois de rodar é igual ao de carregar ↓, e a roda para cima volta ao topo; a ajuda cabe a 80×24 e a 100×30. 9 mutantes vermelhos (três só depois de reforçar os testes).
+- **Corrido:** `cli` 1053/1053, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono: ver se a roda e os cliques chegam como se espera no Terminal.app, no iTerm2 e no JetBrains), o macOS, o CI.
+
+## Round 322 — U12d-4: o clique numa turma move o cursor e nunca marca (v2.0.322)
+
+- **Pedido do dono:** `avança` (sem decisões abertas: a **U12d-4**, as Turmas). `bump-round --verify` e `check-manifest` limpos à chegada.
+- **Feito:** `cli/src/clique.js`: nas Turmas (`ecra` `'turmas'`) o clique numa região `turma:N` dá `{ tipo: 'turma', indice }`; o resto não dá nada. `cli/src/ecra-escolher-turmas.js`: o `FluxoTurmas` regista num `cliqueRef` o que faz o clique: move o cursor para a turma do grupo aberto (índice real) e limpa a nota da última tecla; um índice fora do grupo, sem grupos, ou com a pergunta de saída aberta, não faz nada (não confirma nem cancela). `cli/src/app.js`: passa o `cliqueRef` e encaminha o pedido. **Nunca marca, desmarca, avança nem grava** (D305): o Espaço marca, o Enter avança, o `g` grava.
+- **Testes:** 7 novos (`cli/test/u12d4-cliques-nas-turmas.test.js`), 5 vistos a falhar antes; o quadro depois de clicar na turma 3 é igual ao de carregar ↓ três vezes; clicar duas vezes na mesma turma não a marca; o Espaço depois do clique marca a turma apontada. 6 mutantes vermelhos.
+- **Corrido:** `cli` 1041/1041, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 321 — U12d-3: o clique numa linha de alvo dos Detalhes escolhe o alvo (v2.0.321)
+
+- **Pedido do dono:** `ok` (sem decisões abertas: a **U12d-3**, os Detalhes). `bump-round --verify` e `check-manifest` limpos à chegada.
+- **Feito:** `cli/src/clique.js`: com os Detalhes à vista (`ecra` `'detalhes'`) o clique numa região `alvo:N` dá `{ tipo: 'alvo', indice }` (o índice real, mesmo com a lista cortada) e a `App` escolhe o alvo como ↑↓; as teclas do rodapé só valem no Estado; linhas e turmas não dão nada. Nunca abre nem muda de ecrã (D305). Só `clique.js` mudou no código.
+- **Testes:** 5 novos (`cli/test/u12d3-cliques-nos-detalhes.test.js`), 3 vistos a falhar antes; o quadro depois de clicar no alvo 1 é igual ao de carregar ↓; o Esc volta ao Estado com a mesma escolha. 4 mutantes vermelhos.
+- **Corrido:** `cli` 1034/1034, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 320 — U12d-2: o clique numa linha das Configurações move o cursor (v2.0.320)
+
+- **Pedido do dono:** `ok` (**D305 e D306 aceites** com as sugestões escritas; a tarefa foi a **U12d-2**). `bump-round --verify` e `check-manifest` limpos à chegada.
+- **Feito:** `cli/src/clique.js`: nas Configurações (`ecra` `'configuracoes'`) o clique numa região `linha:N` dá `{ tipo: 'linha', indice }`; as mesmas guardas (só esquerdo carregado, sem modificadores); `linha:N` fora das Configurações, e alvos, teclas e turmas dentro delas, não dão nada. `cli/src/ecra-configuracoes.js`: o `FluxoConfiguracoes` regista num `cliqueRef` o que faz o clique (move o cursor e tira o aviso «só para ver», como qualquer tecla; um índice fora da lista não faz nada). `cli/src/app.js`: passa o `cliqueRef` e encaminha o pedido. **Um clique nunca abre** (D305): o Enter é que abre.
+- **Testes:** 8 novos (`cli/test/u12d2-cliques-nas-configuracoes.test.js`), 4 vistos a falhar antes; o quadro depois de clicar na linha 3 é igual ao de carregar ↓ três vezes; clicar nas Credenciais ou na Automação, duas vezes, não abre nada; o Enter depois do clique abre a linha escolhida. 7 mutantes vermelhos.
+- **Corrido:** `cli` 1029/1029, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 319 — U12d-1: os cliques no Estado fazem o que faz a tecla (v2.0.319)
+
+- **Pedido do dono:** `instala npm chicla e avança` (sem decisões abertas: a **U12d**, partida; feita só a **U12d-1**, o Estado). `npm ci` na `cli/` e `npm install` na raiz (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (614/614).
+- **Feito:** `cli/src/clique.js` (novo, puro): `acaoDoClique({ evento, regioes, ecra })` diz o que um clique quer, `{ tipo: 'tecla', tecla }` ou `{ tipo: 'alvo', indice }`, e `null` para tudo o resto. Só o botão esquerdo carregado, sem Shift, Alt nem Ctrl; só com o Estado à vista (`ecra` `null`); só as teclas de `TECLAS_CLICAVEIS` (agora exportada de `regioes.js`) e as linhas `alvo:N`. Na `App` (`cli/src/app.js`) o corpo do `useInput` passou a `aplicar(acao, tecla, chave)` e a tecla e o clique chegam lá pelo mesmo caminho: o clique numa tecla do rodapé pede ao `acaoDaTecla` (por isso `t`, `e` e `i` recusam como a tecla recusa) e só corre se a ação estiver em `ACOES_DO_CLIQUE` (só `abrir-*` e `alternar-*`); o clique numa linha de alvo escolhe-o, como ↑↓, e uma linha que já não existe não faz nada. O `aoRato` continua a ver todos os eventos.
+- **Não faz (de propósito):** um clique nunca sai (`q`), nunca escolhe com as setas, nunca escreve, e nunca faz nada fora do ecrã (D268); clicar na linha de um alvo não abre os detalhes (D305). Configurações, Detalhes, Turmas e a roda ficam para as fatias seguintes (D306).
+- **Testes:** 12 novos (`cli/test/u12d1-cliques-no-estado.test.js`); o `acaoDoClique` visto a falhar antes (o módulo não existia) e o resto contra o quadro desenhado: o quadro depois de clicar em `?`, `d`, `:`, `t`, `e` ou `i` é igual ao de carregar a tecla, e o de clicar num alvo igual ao de carregar ↓. 8 mutantes vermelhos (botão esquerdo, só no Estado, modificadores, índice do alvo, sem ligação do clique, `?` fora da lista, `q` clicável, `sair` na lista).
+- **Corrido:** `cli` 1021/1021 (1009 + 12), `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono: ver se o Terminal.app, o iTerm2 e o JetBrains mandam o clique como se espera), o macOS, o CI.
+- **Notado, não mexido:** a ajuda `?` e o resumo das teclas ainda não dizem que há rato; entra quando o rato abranger os outros ecrãs (U12d-5).
+
+## Round 318 — U12c-4c: as regiões das turmas do grupo aberto nas Turmas (v2.0.318)
+
+- **Pedido do dono:** `avança` (sem decisões abertas: a **U12c-4c**, as Turmas; fecha a U12c-4).
+- **Feito:** `cli/src/ecra-escolher-turmas.js`: o `EcraTurmas` mede as linhas de turmas do grupo aberto depois de desenhar (uma `Box` com `ref` à volta delas; o desenho não mudou) e entrega as regiões em `aoMedirRegioes`, com o id `turma:N` e o índice **real** da turma na oferta do grupo (a lista está em janela, `janelaEmTorno`); as linhas «… +N acima/abaixo» nunca são região. Só há regiões enquanto se escolhe: na revisão final, sem proposta, no ecrã pequeno demais e ao desmontar a lista é vazia. O `FluxoTurmas` e a `App` passam o callback.
+- **Ainda sem efeito:** nada usa as regiões; um clique nunca marca, confirma, salta nem grava (U12d). Os ecrãs com campo de texto continuam sem rato (D193).
+- **Testes:** 6 novos (`cli/test/u12c4c-regioes-das-turmas.test.js`), vistos a falhar antes: a 80×24, 100×30 e 120×30 cada região cobre a linha da turma (a 80 colunas há margem de uma, a 100 ou mais a coluna da lista já a traz); com 40 turmas e o cursor na 21.ª a janela corta dos dois lados e o id é o índice real; vazio sem proposta, na revisão final, a 60×20 e ao desmontar; na `App` as Turmas trocam as regiões do Estado e voltam a dá-las ao fechar. 7 mutantes vermelhos (índice real, limpeza ao fechar, `x`, `y`, os dois callbacks, a ligação da `medida` no largo).
+- **Corrido:** `cli` 1009/1009, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 317 — U12c-4b: as regiões das linhas da lista de alvos nos Detalhes (v2.0.317)
+
+- **Pedido do dono:** `avança` (sem decisões abertas: a **U12c-4b**, os Detalhes).
+- **Feito:** `cli/src/ecra-detalhes.js`: o `EcraDetalhes` mede a lista de alvos depois de desenhar (uma `Box` com `ref` à volta das linhas; o desenho não mudou) e entrega as regiões em `aoMedirRegioes` (vazias ao desmontar, sem alvos e no ecrã pequeno demais). Como a lista pode estar cortada (as incertas e as falhadas sobem à vista, `alvosVisiveis`), o id leva o **índice real** do alvo na lista do estado (`alvo:N`), e a linha «… mais N» nunca é região. `cli/src/regioes.js`: `regioesDosAlvos` aceita `indices`. `cli/src/app.js`: a `App` passa o callback aos Detalhes.
+- **Ainda sem efeito:** nada usa as regiões (U12d). Falta a **U12c-4c** (Turmas).
+- **Testes:** 7 novos (`cli/test/u12c4b-regioes-dos-detalhes.test.js`), vistos a falhar antes: a 80×24, 100×30 e 120×30 cada região cobre a linha do alvo; com 14 alvos a 80×24 a incerta (índice 11) sobe e leva o id 11; sem alvos, 60×20 e desmontar dão lista vazia; na `App` os Detalhes trocam as regiões do Estado e voltam a dá-las ao fechar. 6 mutantes vermelhos (índice real, limpeza ao fechar, `x`, `y`, o callback da `App`, `indices`); um sétimo, a reposição dos índices antes do ecrã pequeno demais, era equivalente (sem nó medido não há região) e a linha saiu.
+- **Corrido:** `cli` 1003/1003, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+
+## Round 316 — U12c-4a: as regiões das linhas das Configurações (v2.0.316)
+
+- **Pedido do dono:** `avança` (sem decisões abertas: a **U12c-4**, partida por ecrãs; esta é a **U12c-4a**, as Configurações).
+- **Feito:** `cli/src/ecra-configuracoes.js`: o `EcraConfiguracoes` mede as quatro linhas depois de desenhar (uma `Box` com `ref` à volta delas; o desenho não mudou) e entrega as regiões `linha:0` a `linha:3` em `aoMedirRegioes` (vazias ao desmontar e no ecrã pequeno demais). `cli/src/regioes.js`: `regioesDosAlvos` aceita um `prefixo` para o id (por omissão `alvo`). `cli/src/app.js`: a `App` passa o `aoMedirRegioes` às Configurações, por isso o 2.º argumento do `aoRato` traz as linhas das Configurações enquanto abertas e as do Estado ao fechar.
+- **Ainda sem efeito:** nada usa as regiões; o modo e a hora H são só de leitura e continuam a nunca abrir nada (U12d). Faltam os Detalhes e as Turmas (U12c-4b e U12c-4c).
+- **Testes:** 6 novos (`cli/test/u12c4a-regioes-das-configuracoes.test.js`), vistos a falhar antes: a 80×24, 100×30 e 120×30 cada região começa na margem da linha e cobre o nome; 60×20 e desmontar dão lista vazia; na `App` as Configurações trocam as regiões do Estado e voltam a dá-las ao fechar. 7 mutantes vermelhos; **um sobreviveu à primeira versão** (o `x` desviado: a expressão aceitava a margem opcional) e fechou-se com a expectativa exata.
+- **Corrido:** `cli` 996/996, `tsc` limpo, `npm run check` inteiro. **Não corrido:** `npm test` da raiz (não mexida; 970/970 na R315), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI.
+

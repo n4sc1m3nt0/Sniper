@@ -23,12 +23,16 @@ const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text,
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
 const vazia = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
 
-function Aviso({ texto, cursor, interior }) {
+/** O controlo manual avançado (R337, A7, D316): o que se abre a partir do aviso do iA, com a tecla de cada ecrã. */
+export const ECRAS_MANUAIS = Object.freeze([{ tecla: 'c', nome: 'Configurações', ecra: 'configuracoes' }, { tecla: 't', nome: 'Turmas', ecra: 'turmas' }, { tecla: 'a', nome: 'Automação', ecra: 'automacao' }]);
+
+function Aviso({ texto, cursor, interior, manual = [] }) {
     return [
         titulo('ASSISTENTE · SITE REAL', interior),
         linha('a1', T.aviso, 'O assistente entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
         linha('a3', T.secundario, 'Não escreve nada (só o auth.json da sessão) e nunca toca no config.json. Recusa se o agendador estiver ativo.'),
+        ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o assistente, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : []),
         vazia('sp-aviso'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
@@ -128,7 +132,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false }) {
+export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [] }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -139,7 +143,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : fase === 'proposta' && proposta?.diff?.estado === 'mudancas' ? [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']] : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('ASSISTENTE', interior), linha('bloqueio', T.aviso, bloqueio)]
-        : fase === 'aviso' ? Aviso({ texto, cursor, interior })
+        : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
@@ -160,7 +164,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não consegui arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false }) {
+export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual }) {
     const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -216,6 +220,10 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'fim' || (s.fase === 'proposta' && !comCampo(s))) && aoSair) { aoSair(); return; } // U11b (R308): sem campo nem processo, o `q` sai
         if (bloqueio) return;
+        if (s.fase === 'aviso' && s.texto === '' && aoAbrirManual && !chave.ctrl && !chave.meta) { // R337 (A7): com o campo vazio, `c`, `t` e `a` abrem o controlo manual (nenhuma começa «sim»)
+            const destino = manual.find(m => m.tecla === entrada);
+            if (destino) { aoAbrirManual(destino.ecra); return; }
+        }
         if (comCampo(s)) {
             if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : escrever)(); return; }
             const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });
@@ -236,5 +244,5 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         redesenhar();
     });
     const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado } = e.current;
-    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento });
+    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [] }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

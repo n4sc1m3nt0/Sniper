@@ -218,7 +218,7 @@ Conta (se faltar) → ler a lista de UCs (com o «sim» da D160, a primeira vez)
 | **A4** | Depois da proposta confirmada, o iA propõe a hora H e o modo (simulação por omissão, D28) e escreve-os com o «sim» | A2; `src/modo.js`, config |
 | **A5** | O iA oferece a automação (o LaunchAgent e os despertares, R155 e R244) com o mesmo «sim» que os ecrãs já têm | A4; `docs/AUTOMACAO-MACOS.md` |
 | **A6** | O iA arma a gravação real, só com «sim» próprio e com o modo e a hora H à vista (D209, D318) | A4 e A5; **gate do dono** (ver G-16 a G-22) |
-| **A7** | Turmas, Configurações e Automação ficam como «controlo manual avançado»: abrem-se a partir do iA, os textos dizem-no, nada deixa de funcionar | A1 |
+| **A7** ✅ R337 | Turmas, Configurações e Automação ficam como «controlo manual avançado»: abrem-se a partir do iA, os textos dizem-no, nada deixa de funcionar | A1 |
 | **A8** | Indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar (D266, agora aceite) | **por ver** se os ficheiros de estado dizem isso; se não, uma fatia de núcleo antes |
 | **A9** | Documentação: README, ajuda `?`, `docs/PLANO-iA-E-LANCAMENTO.md` e a secção 1 deste documento dizem que o iA é o caminho principal | A1 a A8 |
 

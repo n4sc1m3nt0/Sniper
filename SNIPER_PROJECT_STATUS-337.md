@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.334 (round 334, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.337 (round 337, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=336 · app=version.mjs ·
-app_sha256_12=d384498ef5a2 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=337 · app=version.mjs ·
+app_sha256_12=61bf71d5148a (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=a0f72f8f437c (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 336) · matches the
+changelog_sha256_12=ce5854c83c06 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 337) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 337):** o dono disse `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a **A7**). `npm install` na raiz, `npm ci` em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (640/640). **Feito: A7.** O aviso do iA diz «Controlo manual avançado» e, com o campo do «sim» vazio, `c`, `t` e `a` abrem Configurações, Turmas e Automação (os mesmos ecrãs, só dos que existem); o Esc volta ao iA e o Esc do iA leva ao Estado (`cli/src/ecra-assistente.js`, `cli/src/app.js`: `abrirManual`, `veioDoIA`). Os atalhos de antes ficam. **Corrido:** `cli` 1150/1150 (1142 + 8), raiz 970/970, `tsc` limpo; 8 testes novos, 5 vistos a falhar antes (3 guardas); 2 mutantes vermelhos. **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono: no aviso do iA carregar `c`, `t`, `a` e Esc; junta-se à **G-24**), o macOS, o CI. **Não feito (anotado):** o trilho nos ecrãs manuais abertos do iA, e estes não dizem eles próprios que são «controlo manual avançado» (só o aviso). **Open decisions (R337): nenhuma.** **Próxima tarefa:** a **A4** (depois da proposta confirmada, o iA propõe a hora H e o modo, simulação por omissão, e escreve-os com o «sim»; `src/modo.js`, config).
 
 **Last updated (round 336):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A3**). `bump-round --verify` e `check-manifest` limpos à chegada (639/639). **Feito: A3.** O Enter final do arranque (primeiro arranque) abre o iA, que começa pelo que falta (A2); Esc leva ao Estado, em demonstração se a conta faltar (D307); sem o iA, ou na hora H, o fim do onboarding é o de antes (`cli/src/app.js`: `seguirOnboarding`). A página «Como funciona» ganha «O Sniper ajuda-te a preparar tudo, passo a passo.» (`cli/src/ecra-arranque.js`). **Corrido:** `cli` 1142/1142 (1136 + 6), raiz 970/970, `tsc` limpo; 6 testes novos, 4 vistos a falhar antes (2 guardas); 2 mutantes vermelhos. **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono: primeiro arranque, carregar Enter até ao fim e ver o iA; junta-se à **G-24**), o macOS, o CI. **Escolha minha:** com o iA, os passos «Turmas» e «Ensaio» do arranque deixam de ser o fim do onboarding (continuam nas Configurações, D308). **Open decisions (R336): nenhuma.** **Próxima tarefa:** a **A7** (Turmas, Configurações e Automação como «controlo manual avançado»: abrem-se a partir do iA, os textos dizem-no, nada deixa de funcionar).
 
