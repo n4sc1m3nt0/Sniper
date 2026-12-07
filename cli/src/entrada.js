@@ -15,7 +15,7 @@ import { lerDadosReais } from './dados-reais.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerDryRunDoEnv } from './dry-run-do-env.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
-import { escreverCredenciais } from './escrever-env.js';
+import { escreverCredenciais, escreverModoSimulacao } from './escrever-env.js';
 import { lerProposta } from './proposta.js';
 import { precisaDeBoasVindas } from './onboarding.js';
 import { gravarEscolhas } from './gravar-escolhas.js';
@@ -83,6 +83,13 @@ function automacaoDisponivel(lerAutomacao) {
     try { return Boolean(lerAutomacao?.()?.plano?.ok); } catch { return false; }
 }
 
+/** A4c-2: o que o `DRY_RUN` do `.env` quer dizer, pela regra do núcleo (D28): `true` escrito, não escrito, `false` (gravação) ou um valor que não se reconhece. */
+export function estadoDoModoNoEnv(valor) {
+    const m = modoDeGravacao(valor);
+    if (m.explicito) return m.simular ? 'simulacao-escrita' : 'gravacao';
+    return String(valor ?? '').trim() === '' ? 'nao-escrito' : 'desconhecido';
+}
+
 /** Escreve no `.env` desta pasta; sem ele, parte do `.env.example` (D109). */
 function escreverNoEnv(pedido) {
     let modelo = '';
@@ -144,7 +151,7 @@ export async function executar({
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

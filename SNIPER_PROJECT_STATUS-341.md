@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.340 (round 340, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.341 (round 341, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=340 · app=version.mjs ·
-app_sha256_12=7099d1b1669e (of everything below the app file's own
+**Fingerprint:** seq=341 · app=version.mjs ·
+app_sha256_12=0d8ce633ae49 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=9948629f5e4e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 340) · matches the
+changelog_sha256_12=d9aa751f7742 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 341) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 341):** o dono disse `avança` (aceita a **D323**; sem decisões novas). **Feito: A4c-2, e a A4 fica feita.** Depois do config.json escrito, o iA diz o modo do `.env` e, se não houver `DRY_RUN=true` escrito, pede «sim» próprio para o escrever (só `true`; `cli/src/ecra-assistente.js`, `entrada.js`, `app.js`). **Corrido:** `cli` 1172/1172 (1163 + 9), `tsc` limpo; 9 testes novos, 5 vistos a falhar antes (4 guardas); 6 mutantes vermelhos e 1 redundante. **Não corrido:** a raiz (não mexida), `npm run check` inteiro, o mock end-to-end, a CLI num Terminal.app (gate do dono, junta-se à **G-24**: ver o aviso do modo e o «sim» no fim do iA), o macOS, o CI. **Notado, não corrigido:** no ecrã «feito» sem campo o rodapé diz `q sair` e o `q` não faz nada. **Open decisions (R341): D324** (corrigir o `q` do ecrã «feito» do iA, ronda pequena; sugestão: sim; razão: o rodapé promete uma tecla que não funciona, contra a regra da U11). **Próxima tarefa:** a **A5** (o iA oferece a automação, com o mesmo «sim» dos ecrãs).
 
 **Last updated (round 340):** o dono disse `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a **A4c**). `npm install` na raiz e `npm ci` em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (644/644). A A4c parte-se (**D323**): feita só a **A4c-1**. **Feito: A4c-1.** `aplicarModoSimulacao` e `escreverModoSimulacao` (`cli/src/escrever-env.js`): o iA tem como escrever `DRY_RUN=true` no `.env`, pelo caminho com `fsync` das credenciais, e não tem como escrever `false` (não recebem valor; D322). **Corrido:** `cli` 1163/1163 (1153 + 10), `tsc` limpo; 10 testes novos vistos a falhar antes, com o `dotenv`, o `parseEnv` e o `modoDeGravacao` a confirmar o que se escreveu; 6 mutantes vermelhos. **Não corrido:** a raiz (não mexida; 976/976 na R338), `npm run check` inteiro, o mock end-to-end, a CLI num Terminal.app, o macOS, o CI. **Limite:** nada chama ainda as funções novas; o iA e a CLI não mudaram. **Open decisions (R340): D323** (partir a A4c em A4c-1, feita, e A4c-2, a fase do ecrã do iA depois da proposta: mostra o modo que está no `.env` e, só se não for «simulação escrita», pede «sim» para escrever `DRY_RUN=true`; sugestão: sim; razão: o ecrã é uma ronda própria e o núcleo já está provado sozinho). **Próxima tarefa:** a **A4c-2**, depois de responderes à D323; depois a A5, a A8, a A6 e a A9.
 

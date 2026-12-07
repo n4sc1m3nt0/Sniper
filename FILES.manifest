@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	16897b08	21991
+CHANGELOG.md	199dd636	23580
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	64d53d32	100864
+FILES.baseline.json	b092eaf8	101028
 README.md	65ade6d7	32792
-ROADMAP.md	6e0dfa5e	169038
-SNIPER_PROJECT_STATUS-340.md	0fd871fb	797150
+ROADMAP.md	6f427fc9	169445
+SNIPER_PROJECT_STATUS-341.md	6b4e0f7b	798217
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	237d7599	44614
+cli/src/app.js	b0e713cc	44666
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	0a6f57e3	5792
 cli/src/automacao.js	2d164ee5	17963
@@ -30,7 +30,7 @@ cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	bb77ec03	6618
 cli/src/ecra-arranque.js	5e2bf438	10687
-cli/src/ecra-assistente.js	d9cf7a52	19621
+cli/src/ecra-assistente.js	055a4bd8	22211
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	c41c1aaa	10590
 cli/src/ecra-configurar.js	16bc3e87	9936
@@ -40,7 +40,7 @@ cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	4d2c3fb3	23702
 cli/src/ecra-paleta.js	7de48c48	5835
 cli/src/ensaio.js	8f07c128	5257
-cli/src/entrada.js	84a8f985	12169
+cli/src/entrada.js	31a88776	12717
 cli/src/escrever-env.js	99bd40fb	7037
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
@@ -67,6 +67,7 @@ cli/test/a2-ia-pede-a-conta.test.js	c3f4449f	6637
 cli/test/a3-o-fim-do-onboarding-leva-ao-ia.test.js	2ebec8d2	4855
 cli/test/a4b-hora-h-na-proposta-do-ia.test.js	c9369e97	2403
 cli/test/a4c1-modo-simulacao-no-env.test.js	95e2f540	6560
+cli/test/a4c2-modo-no-ia.test.js	5d120344	6330
 cli/test/a7-controlo-manual-avancado.test.js	7ff13e86	4962
 cli/test/ajudas/abrir-turmas.js	6cf2b12c	899
 cli/test/ajudas/cwd-isolado.js	ddf7bdac	753
@@ -187,7 +188,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	baef1761	47414
-docs/DESIGN-iA.md	1c51d8d3	35288
+docs/DESIGN-iA.md	05401b54	35301
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -643,4 +644,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	04bd38cb	449
+version.mjs	7efc3b06	449

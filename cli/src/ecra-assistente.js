@@ -21,6 +21,13 @@ const LINHAS_FIXAS = 6;
 const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)));
 /** O título de cada secção do ecrã do iA, na cor do iA (R270, U13b, D265). */
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
+/** A4c-2 (D322, D323): depois do config.json escrito, há fase do modo quando o `.env` não tem a simulação escrita (`true`). */
+export const modoPorEscrever = ({ fase, aplicado, modoEnv, modoFeito }) => fase === 'feito' && Boolean(aplicado?.escrito) && Boolean(modoEnv) && modoEnv !== 'simulacao-escrita' && !modoFeito;
+const TEXTO_DO_MODO = {
+    'nao-escrito': 'O .env não tem DRY_RUN escrito: o bot simula (nada é gravado), mas convém ficar escrito.',
+    gravacao: 'O .env diz DRY_RUN=false: o bot GRAVARIA A SÉRIO. O assistente só o pode pôr em simulação.',
+    desconhecido: 'O .env tem um DRY_RUN que o bot não reconhece: simula (nada é gravado).'
+};
 const vazia = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
 
 /** O controlo manual avançado (R337, A7, D316): o que se abre a partir do aviso do iA, com a tecla de cada ecrã. */
@@ -93,12 +100,20 @@ function Proposta({ proposta, texto, cursor, interior, espaco }) {
     ];
 }
 
-function Feito({ aplicado, interior }) {
+function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '', cursor = 0 }) {
+    const modo = aplicado.escrito && modoEnv && modoEnv !== 'simulacao-escrita' ? [
+        vazia('sp-modo'),
+        linha('modo', modoEnv === 'gravacao' ? T.vermelho : T.aviso, TEXTO_DO_MODO[modoEnv] ?? TEXTO_DO_MODO.desconhecido),
+        ...(modoFeito?.erro ? [linha('modo-erro', T.vermelho, `Não escrevi o .env (${modoFeito.erro}). O .env ficou como estava.`)]
+            : modoFeito ? [linha('modo-ok', T.sucesso, 'DRY_RUN=true escrito no .env. Nada é gravado: o bot simula. Passar a gravar a sério não é com o assistente.')]
+                : [h(Box, { key: 'pedido-modo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever DRY_RUN=true no .env (simulação): '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))])
+    ] : [];
     if (aplicado.escrito) return [
         titulo('CONFIG ESCRITO', interior),
         linha('ok', T.sucesso, 'O config.json foi escrito com a proposta.'),
         linha('copia', T.texto, aplicado.copia ? `A versão anterior ficou em ${aplicado.copia}` : 'Não havia config.json anterior: não há cópia.'),
-        linha('nada', T.dados, 'Nada foi inscrito.')
+        linha('nada', T.dados, 'Nada foi inscrito.'),
+        ...modo
     ];
     return [
         titulo('NÃO ESCREVI', interior),
@@ -133,16 +148,17 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [] }) {
+export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
+    const campoDoModo = modoPorEscrever({ fase, aplicado, modoEnv, modoFeito });
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
-                        : fase === 'proposta' && proposta?.diff?.estado === 'mudancas' ? [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']] : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+                        : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']] : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('ASSISTENTE', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
@@ -150,7 +166,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
                             : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A ESCREVER', inicio: 'A escrever o config.json…' })
-                                : fase === 'feito' && aplicado ? Feito({ aplicado, interior })
+                                : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
@@ -165,8 +181,8 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não consegui arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual }) {
-    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false });
+export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo }) {
+    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -206,10 +222,18 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         const s = e.current;
         const resumo = resumoDoAplicar(s.registo);
         s.aplicado = resumo;
+        s.modoEnv = null; s.modoFeito = null; s.texto = ''; s.cursor = 0;
+        if (resumo.escrito && lerModoEnv && escreverModo) { try { s.modoEnv = lerModoEnv() ?? null; } catch { s.modoEnv = null; } } // A4c-2: só quando o config.json foi escrito
         s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
     });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
-    const comCampo = f => f.fase === 'aviso' || (f.fase === 'proposta' && f.proposta?.diff?.estado === 'mudancas');
+    const comCampo = f => f.fase === 'aviso' || (f.fase === 'proposta' && f.proposta?.diff?.estado === 'mudancas') || modoPorEscrever(f);
+    const escreverOModo = () => { // A4c-2 (D322): só `DRY_RUN=true`; a função não recebe valor nenhum
+        const s = e.current;
+        try { s.modoFeito = { mudou: Boolean(escreverModo().mudou) }; } catch (err) { s.modoFeito = { erro: String(/** @type {any} */ (err)?.codigo ?? 'erro-de-escrita').slice(0, 40) }; }
+        s.texto = ''; s.cursor = 0;
+        redesenhar();
+    };
     usePaste(colado => { const s = e.current; if (comCampo(s) && !bloqueio) aplicar(colarVisivel({ t: s.texto, c: s.cursor }, colado, 20)); }, { isActive: comCampo(e.current) && !bloqueio });
     useInput((entrada, chave) => {
         const s = e.current;
@@ -226,7 +250,7 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
             if (destino) { aoAbrirManual(destino.ecra); return; }
         }
         if (comCampo(s)) {
-            if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : escrever)(); return; }
+            if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : s.fase === 'feito' ? escreverOModo : escrever)(); return; }
             const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });
             if (novo) aplicar(novo);
             return;
@@ -244,6 +268,6 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     });
-    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado } = e.current;
-    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [] }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito } = e.current;
+    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }
