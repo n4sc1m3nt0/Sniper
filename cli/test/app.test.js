@@ -114,7 +114,7 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
         const rodape = linhas.at(-1);
         assert.match(rodape, /q sair \(o bot continua\)/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
-        assert.equal(/t turmas/.test(rodape), !e.janela, `${e.id}: t turmas`);
+        assert.ok(!/t turmas/.test(rodape), `${e.id}: sem t turmas (R325, U15b)`);
         const grelha = celulas(quadroC);
         const linha = grelha.find(l => l.map(x => x.c).join('').includes(e.contador));
         const ini = linha.map(x => x.c).join('').indexOf(e.contador);
@@ -207,13 +207,13 @@ test('D163: o texto da paleta tem contraste mínimo de 4,5:1 com o fundo, e a ti
     }
 });
 
-test('D160: na janela da hora H o rodapé não oferece `e ensaio` nem `t turmas`; fora dela sim; `q sair (o bot continua)` sempre', () => {
+test('D160: na janela da hora H o rodapé não oferece `e ensaio` nem (R325) `t turmas` em lado nenhum; o ensaio fora dela sim; `q sair (o bot continua)` sempre', () => {
     for (const e of ESTADOS_DEMO) {
         const rodape = texto(quadro(e)).split('\n').at(-1);
         assert.match(rodape, /q sair \(o bot continua\)/, e.id);
         assert.doesNotMatch(rodape, /q fechar/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
-        assert.equal(/t turmas/.test(rodape), !e.janela, `${e.id}: t turmas`);
+        assert.ok(!/t turmas/.test(rodape), `${e.id}: sem t turmas (R325, U15b)`);
     }
     assert.deepEqual(ESTADOS_DEMO.filter(e => e.janela).map(e => e.id), ['incerta', 'falha']);
 });

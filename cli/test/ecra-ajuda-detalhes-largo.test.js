@@ -26,7 +26,7 @@ test('ajuda larga (100×30): as teclas ficam no painel da direita e o resto à e
     assert.ok(coluna(q, 'TECLAS') >= 71, 'TECLAS na coluna da direita');
     assert.ok(coluna(q, 'AJUDA') < 5 && coluna(q, 'ALVOS') < 5 && coluna(q, 'HORA H E PRONTIDÃO') < 5, 'o resto à esquerda');
     assert.match(direita(q), /ensaio/u);
-    assert.match(direita(q), /automação/u);
+    assert.doesNotMatch(direita(q), /automação/u, 'R325 (U15b): a automação já não tem tecla');
     assert.match(direita(q), /Esc fecha a ajuda/u);
 });
 

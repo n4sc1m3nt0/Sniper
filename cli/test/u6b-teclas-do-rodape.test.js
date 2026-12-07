@@ -86,8 +86,11 @@ test('ensaio, automação e credenciais (pelo anfitrião): o mesmo', async () =>
         await premir('e');
         confere(a.lastFrame(), [['Enter', 'corre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']], 'ensaio');
         await premir('\u001B');
-        await premir('a');
+        await premir('c');
+        for (let i = 0; i < 4; i += 1) await premir('\u001B[B');
+        await premir('\r');
         confere(a.lastFrame(), [['Esc', 'volta'], ['Ctrl+C', 'sair']], 'automação');
+        await premir('\u001B');
         await premir('\u001B');
         await premir('c');
         await premir('\r');
@@ -99,11 +102,12 @@ test('o aviso das turmas ao sair com respostas por gravar também leva as teclas
     const a = render(h(App, {
         ler: () => espera, intervaloMs: 50,
         lerTurmas: () => ({ erro: null, grupos: [{ indice: 0, uc: 'A', tipo: 'TP', oferta: ['TP1', 'TP2'] }, { indice: 1, uc: 'B', tipo: 'TP', oferta: ['TP1', 'TP2'] }], jaPreenchidas: 0 }),
+        escreverCredenciais: () => {}, relerCredenciais: () => CRED,
         gravarTurmas: () => ({ gravadas: 0, porEscolher: 0 })
     }));
     const premir = async t => { a.stdin.write(t); await new Promise(r => setTimeout(r, 80)); };
     try {
-        await premir('t');
+        await premir('c'); for (let i = 0; i < 3; i += 1) await premir('\u001B[B'); await premir('\r');
         await premir(' '); await premir('\r'); // responde ao primeiro grupo: há respostas por gravar
         await premir('q');
         confere(a.lastFrame(), [['Enter', 'sair sem gravar'], ['n', 'ficar']], 'aviso de sair');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // R324 (U15a, D308): as Configurações ganham a linha «Turmas» (entre a Hora H e a Automação). O Enter abre a mesma escolha de turmas de hoje
-// e o Esc volta às Configurações. Perto da hora H (D160) e sem leitor de turmas a linha diz porquê e não abre nada. As teclas `t` e `a` do Estado não mudam nesta ronda (U15b).
+// e o Esc volta às Configurações. Perto da hora H (D160) e sem leitor de turmas a linha diz porquê e não abre nada. (A U15b tirou depois as teclas `t` e `a` do Estado.)
 process.env.FORCE_COLOR = '0';
 const { render, cleanup } = await import('ink-testing-library');
 const { App } = await import('../src/app.js');
@@ -68,15 +68,13 @@ test('na App: c, três vezes ↓ e Enter abrem a escolha de turmas; o Esc volta 
     cleanup();
 });
 
-test('na App: a tecla `t` do Estado continua a abrir as turmas e o Esc volta ao Estado (não às Configurações)', async () => {
+test('na App: a tecla `t` do Estado já não abre as turmas (R325, U15b)', async () => {
     const instancia = render(h(App, PROPS));
     await esperar();
     const estado = instancia.lastFrame();
     instancia.stdin.write('t');
     await esperar();
-    assert.match(instancia.lastFrame(), /TURMAS\s+1\/1/);
-    instancia.stdin.write('\u001B');
-    await esperar();
+    assert.doesNotMatch(instancia.lastFrame(), /TURMAS\s+1\/1/);
     assert.equal(instancia.lastFrame(), estado);
     cleanup();
 });
@@ -91,10 +89,15 @@ test('na App: depois de abrir as turmas pelas Configurações, o Esc no Estado s
     instancia.stdin.write('\u001B');
     await esperar();
     const estado = instancia.lastFrame();
-    instancia.stdin.write('t');
+    instancia.stdin.write('c');
+    await esperar();
+    for (let i = 0; i < 3; i += 1) { instancia.stdin.write(BAIXO); await esperar(); }
+    instancia.stdin.write('\r');
     await esperar();
     instancia.stdin.write('\u001B');
     await esperar();
-    assert.equal(instancia.lastFrame(), estado);
+    instancia.stdin.write('\u001B');
+    await esperar();
+    assert.equal(instancia.lastFrame(), estado, 'segunda vez: o mesmo caminho, sem ficar preso');
     cleanup();
 });

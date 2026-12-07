@@ -17,7 +17,7 @@ const REGIOES = [
     { id: 'alvo:0', x: 3, y: 10, largura: 40, altura: 1 },
     { id: 'alvo:1', x: 3, y: 11, largura: 40, altura: 1 },
     { id: '?', x: 3, y: 30, largura: 8, altura: 1 },
-    { id: 't', x: 13, y: 30, largura: 8, altura: 1 },
+    { id: 'e', x: 13, y: 30, largura: 8, altura: 1 },
     { id: 'q', x: 23, y: 30, largura: 8, altura: 1 },
     { id: 'linha:0', x: 3, y: 5, largura: 10, altura: 1 },
     { id: 'turma:1', x: 3, y: 6, largura: 10, altura: 1 }
@@ -25,7 +25,7 @@ const REGIOES = [
 
 test('acaoDoClique: o botão esquerdo carregado na tecla do rodapé dá a tecla; na linha de um alvo dá o índice', () => {
     assert.deepEqual(acaoDoClique({ evento: clique(4, 30), regioes: REGIOES, ecra: null }), { tipo: 'tecla', tecla: '?' });
-    assert.deepEqual(acaoDoClique({ evento: clique(13, 30), regioes: REGIOES, ecra: null }), { tipo: 'tecla', tecla: 't' });
+    assert.deepEqual(acaoDoClique({ evento: clique(13, 30), regioes: REGIOES, ecra: null }), { tipo: 'tecla', tecla: 'e' });
     assert.deepEqual(acaoDoClique({ evento: clique(10, 11), regioes: REGIOES, ecra: null }), { tipo: 'alvo', indice: 1 });
     assert.deepEqual(acaoDoClique({ evento: clique(3, 10), regioes: REGIOES, ecra: null }), { tipo: 'alvo', indice: 0 });
 });
@@ -113,14 +113,14 @@ test('clicar duas vezes na mesma linha de alvo não abre nada: continua a ser o 
 
 const COM_TUDO = { lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 0 }), lancarEnsaio: () => {}, lancarAssistente: () => {} };
 
-test('sem o que abre `t`, `e` e `i` essas teclas nem estão vivas no rodapé, por isso não há nada para clicar', async () => {
+test('sem o que abre `e` e `i` essas teclas nem estão vivas no rodapé, por isso não há nada para clicar', async () => {
     const a = await montar();
-    for (const id of ['t', 'e', 'i']) assert.equal(a.regiao(id), undefined, `«${id}»`);
+    for (const id of ['t', 'a', 'e', 'i']) assert.equal(a.regiao(id), undefined, `«${id}»`); // R325: `t` e `a` nunca
     cleanup();
 });
 
-test('com o que as abre, clicar em `t`, `e` e `i` abre o mesmo ecrã que a tecla', async () => {
-    for (const tecla of ['t', 'e', 'i']) {
+test('com o que as abre, clicar em `e` e `i` abre o mesmo ecrã que a tecla', async () => {
+    for (const tecla of ['e', 'i']) {
         const a = await montar(COM_TUDO);
         const antes = a.instancia.lastFrame();
         await a.clicar(tecla);

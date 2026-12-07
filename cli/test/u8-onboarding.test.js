@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas } from './ajudas/abrir-turmas.js';
 
 // R224 (U8, D237): o Enter do arranque, no primeiro arranque (com boas-vindas), leva ao primeiro passo por fazer: credenciais (fica, com uma nota),
 // turmas, ensaio e, no fim, o estado. O Esc das turmas e do ensaio volta ao arranque ou ao estado. Só `--arranque` (sem boas-vindas) fica como estava.
@@ -97,9 +98,9 @@ test('depois do onboarding, o `t` do estado abre as turmas com o trilho do estad
         await m.premir(ESC); // boas-vindas
         await m.premir('s'); // salta: estado
         assert.match(m.quadro(), /ALVOS/);
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         assert.match(m.quadro(), /ESTADO › TURMAS/);
-        await m.premir(ESC);
+        await m.premir(ESC); await m.premir(ESC); // R325: das Configurações ao Estado
         assert.match(m.quadro(), /ALVOS/, 'o Esc volta ao estado, não ao arranque');
     } finally { m.a.unmount(); }
 });

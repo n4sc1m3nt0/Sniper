@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
@@ -132,10 +133,10 @@ test('sem gravador (não se pode gravar) ou perto da hora H (D160) não há nada
 });
 
 test('app: no App, `q` nas turmas com resposta por gravar não fecha (a pergunta fica no ecrã) e o Esc volta ao estado só depois do Enter', async () => {
-    const a = render(h(App, { lerTurmas: () => proposta, gravarTurmas: () => ({ gravadas: 1, porEscolher: 1 }) }));
+    const a = render(h(App, { ...PROPS_DAS_CONFIGURACOES, lerTurmas: () => proposta, gravarTurmas: () => ({ gravadas: 1, porEscolher: 1 }) }));
     const premir = async t => { a.stdin.write(t); await esperar(); };
     try {
-        await premir('t'); await premir(' '); await premir(ENTER);
+        await abrirTurmas(premir); await premir(' '); await premir(ENTER);
         await premir(ESC);
         assert.match(semCor(a.lastFrame()), /por gravar/, 'o Esc pergunta');
         await premir('n');

@@ -58,16 +58,19 @@ test('D196: o App escreve o título quando o ecrã muda (estado, ajuda, detalhes
     const titulos = [];
     const titulo = { definir: t => titulos.push(t) };
     const lerTurmas = () => { throw new Error('sem proposta'); }; // a proposta ilegível já é tratada pelo ecrã das turmas
-    const { stdin, unmount } = render(h(App, { titulo, lerTurmas }));
+    const { stdin, unmount } = render(h(App, { titulo, lerTurmas, escreverCredenciais: () => {}, relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }) }));
     assert.deepEqual(titulos, ['Sniper - Estado'], 'ao montar, o título do estado');
-    for (const [tecla, esperado] of [['?', 'Sniper - Ajuda'], ['?', 'Sniper - Estado'], ['d', 'Sniper - Detalhes'], ['d', 'Sniper - Estado'], [':', 'Sniper - Paleta'], ['\u001B', 'Sniper - Estado'], ['t', 'Sniper - Turmas']]) {
+    for (const [tecla, esperado] of [['?', 'Sniper - Ajuda'], ['?', 'Sniper - Estado'], ['d', 'Sniper - Detalhes'], ['d', 'Sniper - Estado'], [':', 'Sniper - Paleta'], ['\u001B', 'Sniper - Estado'], ['c', 'Sniper - Configurações'], ['\u001B[B', 'Sniper - Configurações'], ['\u001B[B', 'Sniper - Configurações'], ['\u001B[B', 'Sniper - Configurações'], ['\r', 'Sniper - Turmas']]) {
         stdin.write(tecla);
         await pausa(40);
         assert.equal(titulos.at(-1), esperado, `depois de «${tecla === '\u001B' ? 'Esc' : tecla}»`);
     }
     stdin.write('\u001B');
     await pausa(40);
-    assert.equal(titulos.at(-1), 'Sniper - Estado', 'o Esc nas turmas volta ao estado');
+    assert.equal(titulos.at(-1), 'Sniper - Configurações', 'o Esc nas turmas volta às Configurações (R325)');
+    stdin.write('\u001B');
+    await pausa(40);
+    assert.equal(titulos.at(-1), 'Sniper - Estado', 'e o seguinte ao estado');
     unmount();
 });
 

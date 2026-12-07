@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
@@ -82,12 +83,8 @@ test('reduzirTurmas: sem grupos (erro ou proposta vazia) nenhuma tecla faz nada'
 
 // ---- o encaminhamento da tecla `t` ----
 
-test('acaoDaTecla: `t` abre as turmas só no estado, com leitor da proposta e fora da janela da hora H (D160)', () => {
-    assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null, comTurmas: true }), 'abrir-turmas');
-    assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null, comTurmas: false }), null, 'sem leitor (--demo) não faz nada');
-    assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null }), null, 'por omissão não faz nada');
-    assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra: null, comTurmas: true, janela: true }), null, 'perto da hora H a escolha de turmas não abre');
-    for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra, comTurmas: true }), 'abrir-turmas', `abre a partir de ${ecra} (D184, R179)`);
+test('acaoDaTecla: `t` já não abre as turmas (R325, U15b): abrem-se pelas Configurações', () => {
+    for (const ecra of [null, 'ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 't', chave: {}, ecra, comTurmas: true }), null, `desde ${ecra}`);
 });
 
 test('acaoDaTecla: com as turmas abertas nada é do anfitrião (R205: o `q` também é do ecrã, que pergunta antes de sair)', () => {
@@ -101,7 +98,7 @@ test('acaoDaTecla: com as turmas abertas nada é do anfitrião (R205: o `q` tamb
 // ---- a app ----
 
 function montar({ lerTurmas, ...extra } = {}) {
-    const a = render(h(App, { lerTurmas, ...extra }));
+    const a = render(h(App, { ...PROPS_DAS_CONFIGURACOES, lerTurmas, ...extra }));
     const quadro = () => semCor(a.lastFrame());
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, quadro, premir };
@@ -110,7 +107,7 @@ function montar({ lerTurmas, ...extra } = {}) {
 test('a app: `t` abre a escolha do primeiro grupo; Espaço, Enter e `s` percorrem os grupos até ao fim; Esc volta ao estado', async () => {
     const { a, quadro, premir } = montar({ lerTurmas: () => proposta });
     try {
-        await premir('t');
+        await abrirTurmas(premir);
         assert.match(quadro(), /TURMAS\s+1\/2/);
         assert.match(quadro(), /Análise Matemática · TP/);
         await premir(BAIXO); await premir(' '); await premir(CIMA); await premir(' ');
@@ -126,7 +123,9 @@ test('a app: `t` abre a escolha do primeiro grupo; Espaço, Enter e `s` percorre
         assert.match(quadro(), /Nada foi gravado/);
         await premir(ESC);
         assert.doesNotMatch(quadro(), /ORDEM ESCOLHIDA/);
-        assert.match(quadro(), /ALVOS/, 'voltou ao estado, e a app não fechou');
+        assert.match(quadro(), /CONFIGURAÇÕES/i, 'R325: o Esc volta às Configurações, de onde as turmas se abriram');
+        await premir(ESC);
+        assert.match(quadro(), /ALVOS/, 'e o Esc seguinte ao estado, sem fechar a app');
     } finally { a.unmount(); }
 });
 
@@ -134,10 +133,10 @@ test('a app: reabrir com `t` lê a proposta de novo e recomeça do primeiro grup
     let leituras = 0;
     const { a, quadro, premir } = montar({ lerTurmas: () => { leituras++; return proposta; } });
     try {
-        await premir('t'); await premir(' '); await premir(ENTER);
+        await abrirTurmas(premir); await premir(' '); await premir(ENTER);
         assert.match(quadro(), /TURMAS\s+2\/2/);
-        await premir(ESC);
-        await premir('t');
+        await premir(ESC); await premir(ESC);
+        await abrirTurmas(premir);
         assert.equal(leituras, 2);
         assert.match(quadro(), /TURMAS\s+1\/2/, 'não guarda a escolha da vez anterior');
         assert.doesNotMatch(quadro(), /◉/);
@@ -148,35 +147,36 @@ test('a app: sem proposta (erro) mostra o aviso e só o Esc volta; um leitor que
     const erro = { erro: 'Ainda não há config.proposto.json: corre npm run configurar.', grupos: [], jaPreenchidas: 0 };
     const a1 = montar({ lerTurmas: () => erro });
     try {
-        await a1.premir('t');
+        await abrirTurmas(a1.premir);
         assert.match(a1.quadro(), /Ainda não há config\.proposto\.json/);
         await a1.premir(' '); await a1.premir(ENTER); await a1.premir('s');
         assert.match(a1.quadro(), /Ainda não há config\.proposto\.json/, 'nenhuma tecla muda nada');
-        await a1.premir(ESC);
+        await a1.premir(ESC); await a1.premir(ESC);
         assert.match(a1.quadro(), /ALVOS/);
     } finally { a1.a.unmount(); }
     const a2 = montar({ lerTurmas: () => { throw new Error('SEGREDO-DO-CAMINHO /home/x/config.proposto.json'); } });
     try {
-        await a2.premir('t');
+        await abrirTurmas(a2.premir);
         assert.match(a2.quadro(), /Não consegui ler a proposta/);
         assert.ok(a2.a.frames.every(f => !semCor(f).includes('SEGREDO-DO-CAMINHO')), 'a mensagem de um erro nunca aparece');
     } finally { a2.a.unmount(); }
 });
 
-test('a app: sem leitor da proposta a `t` não faz nada e não aparece nem no rodapé nem na ajuda; com leitor aparece nos dois', async () => {
+test('a app: sem leitor da proposta a linha Turmas das Configurações não abre; nunca há `t` no rodapé nem na ajuda (R325, U15b)', async () => {
     const sem = montar();
     try {
-        await sem.premir('t');
-        assert.match(sem.quadro(), /ALVOS/, 'continua no estado');
+        await abrirTurmas(sem.premir);
+        assert.doesNotMatch(sem.quadro(), /TURMAS\s+1\/2/, 'não abriu as turmas');
+        await sem.premir(ESC);
         assert.ok(!sem.quadro().split('\n').at(-1).includes('t turmas'));
         await sem.premir('?');
         assert.doesNotMatch(sem.quadro(), /t +turmas/);
     } finally { sem.a.unmount(); }
     const com = montar({ lerTurmas: () => proposta });
     try {
-        assert.match(com.quadro().split('\n').at(-1), /t turmas/);
+        assert.doesNotMatch(com.quadro().split('\n').at(-1), /t turmas/);
         await com.premir('?');
-        assert.match(com.quadro(), /t +turmas/);
+        assert.doesNotMatch(com.quadro(), /t +turmas/);
     } finally { com.a.unmount(); }
 });
 
@@ -185,7 +185,7 @@ test('a app: perto da hora H (janela) a `t` não abre as turmas', async () => {
     const { a, quadro, premir } = montar({ lerTurmas: () => proposta, ler: () => incerta });
     try {
         await esperar();
-        await premir('t');
+        await abrirTurmas(premir);
         assert.doesNotMatch(quadro(), /TURMAS\s+1\/2/);
         assert.ok(!quadro().split('\n').at(-1).includes('t turmas'), 'o rodapé também a esconde');
     } finally { a.unmount(); }

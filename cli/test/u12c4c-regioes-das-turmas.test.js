@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 
 // R318 (U12c-4c, D268): as regiões das linhas de turmas do grupo aberto, medidas depois de desenhar. O id leva o índice REAL da turma na oferta
 // do grupo (`turma:N`), também quando a lista está cortada em janela; as linhas «… +N acima/abaixo» nunca são região. Só há regiões enquanto se
@@ -67,13 +68,14 @@ test('na App: com as Turmas abertas o aoRato recebe as turmas; fechadas, voltam 
     const rato = { ligar() {}, desligar() {}, ouvir(fn) { ouvinte = fn; return () => { ouvinte = null; }; } };
     const recebidos = [];
     const lerTurmas = () => proposta(3);
-    const instancia = render(h(App, { rato, aoRato: (e, regioes) => recebidos.push(regioes.map(r => r.id)), lerTurmas }));
+    const instancia = render(h(App, { ...PROPS_DAS_CONFIGURACOES, rato, aoRato: (e, regioes) => recebidos.push(regioes.map(r => r.id)), lerTurmas }));
     await esperar();
     const evento = { tipo: 'carrega', botao: 'esquerdo', x: 5, y: 5, shift: false, alt: false, ctrl: false };
-    instancia.stdin.write('t');
-    await esperar(80);
+    await abrirTurmas(async t => { instancia.stdin.write(t); await esperar(80); });
     ouvinte(evento);
     instancia.stdin.write('\u001B');
+    await esperar(80);
+    instancia.stdin.write('\u001B'); // R325: o Esc volta às Configurações e o seguinte ao Estado
     await esperar(80);
     ouvinte(evento);
     assert.deepEqual(recebidos[0], ['turma:0', 'turma:1', 'turma:2']);

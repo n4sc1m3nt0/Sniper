@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 
 // R323 (U12d-5, D268, D306): a roda percorre a lista do ecrã como ↑↓ (Estado, Detalhes, Configurações, Turmas), onde estiver o rato; nada de modificadores,
 // nada nos outros ecrãs, nada com a pergunta de saída aberta; e a ajuda diz que há rato (só quando o rato está ligado).
@@ -33,9 +34,11 @@ test('acaoDaRoda: cima dá -1 e baixo dá +1 nos ecrãs com lista; esquerda, dir
 async function montar(abrir) {
     let ouvinte = null;
     const rato = { ligar() {}, desligar() {}, ouvir(fn) { ouvinte = fn; return () => { ouvinte = null; }; } };
-    const instancia = render(h(App, { rato, ...PROPS }));
+    const instancia = render(h(App, { ...PROPS_DAS_CONFIGURACOES, rato, ...PROPS }));
     await esperar();
-    if (abrir) { instancia.stdin.write(abrir); await esperar(); }
+    const premir = async t => { instancia.stdin.write(t); await esperar(); };
+    if (abrir === 't') await abrirTurmas(premir); // R325 (U15b): pelas Configurações
+    else if (abrir) await premir(abrir);
     return { instancia, rodar: async (...direcoes) => { for (const d of direcoes) { ouvinte(roda(d)); await esperar(); } }, teclar: async (n = 1) => { for (let i = 0; i < n; i += 1) { instancia.stdin.write(BAIXO); await esperar(); } } };
 }
 

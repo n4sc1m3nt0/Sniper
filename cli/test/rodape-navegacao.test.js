@@ -14,6 +14,9 @@ const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const ultimaLinha = quadro => semCor(quadro).split('\n').filter(l => l.trim()).at(-1);
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
 const grupos = [{ indice: 0, uc: 'Análise Matemática', tipo: 'TP', oferta: ['TP1', 'TP2', 'TP3'] }];
+const BAIXO = '\u001B[B';
+const PARA_TURMAS = ['c', BAIXO, BAIXO, BAIXO, '\r']; // R325 (U15b): pelas Configurações
+const PARA_AUTOMACAO = ['c', BAIXO, BAIXO, BAIXO, BAIXO, '\r'];
 const credenciais = { existe: false, utilizador: false, palavraPasse: false };
 
 /** Abre o ecrã com as teclas dadas e devolve o rodapé (a última linha com texto). */
@@ -26,6 +29,7 @@ async function rodapeDepoisDe(teclas, props) {
 }
 
 const COM_TUDO = {
+    escreverCredenciais: () => ({ ok: true }), relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
     lerTurmas: () => ({ erro: null, grupos, jaPreenchidas: 0 }),
     lancarEnsaio: () => ({ cancelar() {}, pid: 1 }),
     lerAutomacao: () => ({ plano: planoDeInstalacao({ plataforma: 'darwin', alvo: ALVO, agora: new Date(2027, 0, 1) }), estado: { agenteInstalado: false, agenteCarregado: false, despertarAgendado: false }, alvo: ALVO }),
@@ -35,7 +39,7 @@ const COM_TUDO = {
 // Os ecrãs em que o `q` não sai (escreve no campo): o rodapé tem de dizer `Ctrl+C` e como voltar (D191, R204: uma só palavra, `sair`).
 const CASOS = [
     ['o ensaio (aviso)', ['e'], COM_TUDO, /Esc volta/],
-    ['a automação', ['a'], COM_TUDO, /Esc volta/],
+    ['a automação', PARA_AUTOMACAO, COM_TUDO, /Esc volta/],
     ['a paleta', [':'], COM_TUDO, /Esc fecha/],
     ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }, /Esc (cancela|mantém)/]
 ];
@@ -48,12 +52,12 @@ for (const [nome, teclas, props, voltar] of CASOS) {
     });
 }
 
-test('o rodapé do estado, perto da hora H, diz porque `e` e `t` não abrem; fora da hora H não diz nada disso (D184, regra 3)', () => {
+test('o rodapé do estado, perto da hora H, diz porque `e` não abre (a `t` já não existe, R325); fora da hora H não diz nada disso (D184, regra 3)', () => {
     for (const e of ESTADOS_DEMO) {
         for (const [colunas, linhas] of [[140, 30], [100, 30], [80, 24]]) {
             const rodape = ultimaLinha(render(h(EcraEstado, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', ':', 'q', 'e', 't', 'a']) })).lastFrame());
             assert.equal(/só fora da hora H/.test(rodape), Boolean(e.janela), `${e.id} ${colunas}×${linhas}: «${rodape.trim()}»`);
-            if (e.janela) assert.match(rodape, /e t só fora da hora H/, `${e.id} ${colunas}×${linhas}: nomeia as duas teclas`);
+            if (e.janela) assert.match(rodape, /e só fora da hora H/, `${e.id} ${colunas}×${linhas}: nomeia a tecla`);
         }
     }
 });
@@ -76,14 +80,14 @@ const ONDE_O_Q_SAI = [
     ['o estado', [], COM_TUDO],
     ['a ajuda', ['?'], COM_TUDO],
     ['os detalhes', ['d'], COM_TUDO],
-    ['as turmas', ['t'], COM_TUDO],
+    ['as turmas', PARA_TURMAS, COM_TUDO],
     ['as configurações', ['c'], COM_CONFIGURACOES],
     ['as boas-vindas', [], { arranque: credenciais, boasVindas: { turmasPorEscolher: 2 } }],
     ['o arranque', ['\r'], { arranque: credenciais, boasVindas: { turmasPorEscolher: 2 } }]
 ];
 const ONDE_SE_ESCREVE = [
     ['o ensaio', ['e'], COM_TUDO],
-    ['a automação', ['a'], COM_TUDO],
+    ['a automação', PARA_AUTOMACAO, COM_TUDO],
     ['a paleta', [':'], COM_TUDO],
     ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }]
 ];

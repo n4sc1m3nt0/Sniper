@@ -42,7 +42,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
         assert.ok(!ids.includes('q'), 'sair nunca por clique');
         assert.ok(!ids.includes('↑↓'), 'as setas não são clicáveis');
         assert.deepEqual(ids, teclas.map(([t]) => t).filter(t => t !== 'q' && t !== '↑↓'), 'todas as que abrem um ecrã e estão desenhadas, pela ordem do rodapé');
-        assert.ok(ids.includes('a'), 'a automação está lá');
+        assert.ok(!ids.includes('a') && !ids.includes('t'), 'R325 (U15b): `t` e `a` já não são teclas do rodapé'); 
         assert.equal(ids.includes('c'), colunas >= 100, 'a `c` só existe no rodapé largo');
         const primeira = regioes[0];
         assert.equal(regiaoEm(regioes, primeira.x, y)?.id, primeira.id, 'um ponto no meio do desenho acerta na região');
@@ -52,7 +52,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
 test('com todas as teclas do modelo: só as que abrem um ecrã têm região, pela ordem; sair e as setas nunca', () => {
     const todas = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
     const regioes = regioesDoRodape({ teclas: todas, x: 2, y: 30, largura: 300 });
-    assert.deepEqual(regioes.map(r => r.id), ['?', 'd', ':', 'e', 'i', 't', 'a', 'c']);
+    assert.deepEqual(regioes.map(r => r.id), ['?', 'd', ':', 'e', 'i', 'c'], 'R325 (U15b): `t` e `a` mesmo numa lista dada não são clicáveis');
     assert.equal(regiaoEm(regioes, 2, 30), null, 'o ponto onde estaria o ↑↓ não acerta em nada');
     const ultima = regioes.at(-1);
     assert.equal(regiaoEm(regioes, ultima.x + ultima.largura, 30), null, 'o ponto onde está o q não acerta em nada');
@@ -64,7 +64,7 @@ test('perto da hora H as teclas que não abrem (e, t, i) não têm região', asy
     const { y, x } = await desenhar({ colunas: 100, linhas: 30, estado });
     const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: false, comAlvos: estado.alvos.length > 0, largura: 96 });
     const ids = regioesDoRodape({ teclas, x, y, largura: 96 }).map(r => r.id);
-    for (const escondida of ['e', 't', 'i']) assert.ok(!ids.includes(escondida), `«${escondida}» está escondida`);
+    for (const escondida of ['e', 'i']) assert.ok(!ids.includes(escondida), `«${escondida}» está escondida`);
     assert.ok(ids.includes('?'));
 });
 

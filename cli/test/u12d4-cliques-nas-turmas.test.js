@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 
 // R322 (U12d-4, D268, D306): nas Turmas um clique numa turma do grupo aberto move o cursor, como ↑↓; NUNCA marca, desmarca, avança nem grava (D305).
 // Marcar é o Espaço; o clique só aponta. Com a pergunta de saída aberta o clique não faz nada (não confirma, não cancela).
@@ -39,10 +40,9 @@ async function montar() {
     let ouvinte = null;
     const rato = { ligar() {}, desligar() {}, ouvir(fn) { ouvinte = fn; return () => { ouvinte = null; }; } };
     const vistas = [];
-    const instancia = render(h(App, { rato, lerTurmas: () => proposta, aoRato: (evento, regioes) => vistas.push(regioes) }));
+    const instancia = render(h(App, { ...PROPS_DAS_CONFIGURACOES, rato, lerTurmas: () => proposta, aoRato: (evento, regioes) => vistas.push(regioes) }));
     await esperar();
-    instancia.stdin.write('t');
-    await esperar();
+    await abrirTurmas(async t => { instancia.stdin.write(t); await esperar(); });
     const regiao = id => { ouvinte(clique(1, 1)); return vistas.at(-1).find(r => r.id === id); };
     const clicar = async id => { const r = regiao(id); assert.ok(r, `a região «${id}» existe`); ouvinte(clique(r.x + 1, r.y)); await esperar(); };
     return { instancia, clicar, regiao };

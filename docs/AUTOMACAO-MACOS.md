@@ -2,7 +2,7 @@
 
 ## Pela CLI (o caminho normal)
 
-Abre `npm run cli` e carrega na tecla `a`. O ecrã mostra o que vai mudar no computador, pede um «sim» escrito e faz tudo sozinho: escreve e valida o agente do launchd, carrega-o, arranca o agendador e agenda o despertar do Mac 90 minutos antes da hora H (a margem tem de passar de 60 minutos, porque o agendador só dá o arranque por bom se as condições estiverem verificadas até T-60). O `pmset` precisa de administrador: o macOS abre a sua própria janela e a palavra-passe nunca passa pela CLI. Para tirar tudo, escreve `remover` no mesmo ecrã (descarrega o agente, apaga-o e cancela o despertar). Só no macOS. Se alguma coisa falhar, o ecrã diz em que passo e o que ficou feito.
+Abre `npm run cli`, carrega em `c` (Configurações), desce à linha Automação e carrega em Enter (a tecla `a` saiu na R325). O ecrã mostra o que vai mudar no computador, pede um «sim» escrito e faz tudo sozinho: escreve e valida o agente do launchd, carrega-o, arranca o agendador e agenda o despertar do Mac 90 minutos antes da hora H (a margem tem de passar de 60 minutos, porque o agendador só dá o arranque por bom se as condições estiverem verificadas até T-60). O `pmset` precisa de administrador: o macOS abre a sua própria janela e a palavra-passe nunca passa pela CLI. Para tirar tudo, escreve `remover` no mesmo ecrã (descarrega o agente, apaga-o e cancela o despertar). Só no macOS. Se alguma coisa falhar, o ecrã diz em que passo e o que ficou feito.
 
 O resto deste documento é o que o ecrã faz, passo a passo, para quem quiser fazê-lo à mão ou perceber o que se passa.
 

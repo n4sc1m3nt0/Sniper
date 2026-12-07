@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 
 // R170 (D116, D178, D179, T5b): o fluxo do ensaio (o «sim» escrito, o processo, o spinner, o Esc) e a tecla `e` no anfitrião.
 // Nenhum teste lança o ensaio a sério: o lançador é sempre um falso (regra 2; nada de rede nem de processos).
@@ -244,11 +245,11 @@ test('a app: sem `lancarEnsaio` (--demo) o `e` não faz nada; com a janela da ho
     try { await sem.premir('e'); assert.match(sem.quadro(), /ALVOS/); assert.doesNotMatch(sem.quadro(), /ENSAIO/); } finally { sem.a.unmount(); }
 });
 
-test('a app: depois do ensaio, `t` volta a abrir as turmas (o ecrã fechou de verdade)', async () => {
-    const { a, quadro, premir } = montarApp({ lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 0 }) });
+test('a app: depois do ensaio, as turmas voltam a abrir-se pelas Configurações (o ecrã fechou de verdade)', async () => {
+    const { a, quadro, premir } = montarApp({ ...PROPS_DAS_CONFIGURACOES, lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 0 }) });
     try {
         await premir('e'); await premir(ESC);
-        await premir('t');
+        await abrirTurmas(premir);
         assert.match(quadro(), /TURMAS/);
     } finally { a.unmount(); }
 });

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
@@ -30,14 +31,14 @@ const espera = ESTADOS_DEMO.find(e => !e.janela);
 const incerta = ESTADOS_DEMO.find(e => e.janela);
 
 function montar({ gravarTurmas, ler, intervaloMs, lerTurmas = () => proposta } = {}) {
-    const a = render(h(App, { lerTurmas, gravarTurmas, ler, intervaloMs }));
+    const a = render(h(App, { ...PROPS_DAS_CONFIGURACOES, lerTurmas, gravarTurmas, ler, intervaloMs }));
     const quadro = () => semCor(a.lastFrame());
     const rodape = () => quadro().split('\n').at(-1);
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, quadro, rodape, premir };
 }
 // escolhe TP1 no primeiro grupo e salta o segundo: vai dar ao fim com uma escolha
-async function ateAoFim(m) { await m.premir('t'); await m.premir(' '); await m.premir(ENTER); await m.premir('s'); }
+async function ateAoFim(m) { await abrirTurmas(m.premir); await m.premir(' '); await m.premir(ENTER); await m.premir('s'); }
 
 test('vista: com resultado gravado diz onde gravou e que o config.json não foi tocado, e já não oferece `g`', () => {
     const v = semCor(render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30, proposta, indice: 2, escolhas: [['TP1'], null], podeGravar: false, resultado: { gravadas: 1, porEscolher: 1 } })).lastFrame());
@@ -76,12 +77,12 @@ test('app: sem gravador, ou sem nenhuma escolha, ou antes do fim, o `g` não faz
     let n = 0;
     const m = montar({ gravarTurmas: () => { n++; return { gravadas: 0, porEscolher: 2 }; } });
     try {
-        await m.premir('t'); await m.premir('g');
+        await abrirTurmas(m.premir); await m.premir('g');
         assert.equal(n, 0, 'antes do fim');
         await m.premir(' '); await m.premir(ENTER); await m.premir('g');
         assert.equal(n, 0, 'a meio, mesmo com uma escolha já feita');
         assert.doesNotMatch(m.quadro(), /Gravado/);
-        await m.premir(ESC); await m.premir(ENTER); await m.premir('t'); // R205 (U4b): com uma resposta por gravar o Esc pergunta, o Enter sai (D303)
+        await m.premir(ESC); await m.premir(ENTER); await m.premir(ESC); await abrirTurmas(m.premir); // R205 (U4b): com uma resposta por gravar o Esc pergunta, o Enter sai (D303); R325: sai para as Configurações, e o Esc leva ao Estado
         await m.premir('s'); await m.premir('s');
         assert.match(m.quadro(), /ORDEM ESCOLHIDA/);
         assert.ok(!m.rodape().includes('g grava'), 'tudo saltado: nada para gravar');
@@ -132,7 +133,7 @@ test('app: com o gravador verdadeiro numa pasta temporária troca o marcador pel
     writeFileSync(caminho, JSON.stringify({ unidadesCurriculares: [{ nome: 'Análise Matemática', perfis: { TP: ['PREENCHER (oferta: TP1, TP2, TP3)'] } }, { nome: 'Física', opcoes: ['PREENCHER (oferta: T1, T2)'] }] }, null, 2));
     const m = montar({ lerTurmas: () => lerProposta(caminho), gravarTurmas: (g, e) => gravarEscolhas({ caminho, grupos: g, escolhas: e }) });
     try {
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         await m.premir('\u001B[B'); await m.premir(' '); await m.premir(ENTER); // TP2
         await m.premir('s');
         await m.premir('g');

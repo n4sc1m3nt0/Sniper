@@ -166,11 +166,11 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 | Ajuda | `?` no estado e nos detalhes | `?` ou Esc | — |
 | Detalhes | `d` no estado e na ajuda | `d` ou Esc | — |
 | Paleta | `:` no estado, na ajuda e nos detalhes | Esc (o `q` escreve na pesquisa) | — |
-| Turmas | `t` no estado, na ajuda e nos detalhes | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
+| Turmas | Enter na linha Turmas das Configurações (sem tecla própria desde a R325) | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
 | Configurar | Enter nas turmas, sem proposta ou com ela ilegível | Esc volta às turmas (e pára o processo); `q` escreve no campo; depois do fim, `q` sai | sem lançador, ou perto da hora H |
 | Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
 | Assistente | `i` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
-| Automação | `a` no estado, na ajuda e nos detalhes | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
+| Automação | Enter na linha Automação das Configurações (sem tecla própria desde a R325) | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
 | Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
 | Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
 | Boas-vindas | no primeiro arranque | Enter continua, `s` salta, `q` ou Esc fecham | — |
@@ -320,6 +320,8 @@ A navegação vem **antes** do rato: o rato aciona as mesmas ações que o tecla
 **Feito (R321, U12d-3):** os Detalhes. O clique numa linha de alvo escolhe-o como ↑↓ (índice real); nunca abre. Testes: `cli/test/u12d3-cliques-nos-detalhes.test.js`. **Ainda sem rato:** Turmas e a roda (U12d-4, U12d-5).
 **Feito (R322, U12d-4):** as Turmas. O clique numa turma do grupo aberto (`turma:N`, índice real) move o cursor como ↑↓; nunca marca, avança nem grava (o Espaço marca, o Enter avança, o `g` grava); com a pergunta de saída aberta não faz nada. Testes: `cli/test/u12d4-cliques-nas-turmas.test.js`. **Feito (R323, U12d-5):** a roda e a ajuda. `acaoDaRoda` (`clique.js`): a roda percorre a lista como ↑↓ no Estado, nos Detalhes, nas Configurações e nas Turmas, em qualquer sítio do ecrã; sem modificadores; esquerda e direita nada; sem dar a volta; nunca marca, abre nem grava; sem efeito com a pergunta de saída aberta e noutros ecrãs. A ajuda ganha a linha «Rato» só com o rato ligado. Testes: `cli/test/u12d5-roda-e-ajuda.test.js`. **A U12d está feita.** Por ver, num terminal a sério (Terminal.app, iTerm2, JetBrains), os cliques e a roda (gate do dono).
 **Feito (R324, U15a, D308):** as Configurações têm cinco linhas: Credenciais, Modo, Hora H, **Turmas** e Automação. O Enter na Turmas abre a escolha de turmas de hoje e o Esc volta às Configurações; perto da hora H (D160) e sem leitor a linha diz porquê e não abre. A tecla `t` do Estado mantém-se até à U15b. Testes: `cli/test/u15a-turmas-nas-configuracoes.test.js`.
+
+**Feito (R325, U15b, D308):** as teclas `t` e `a` saem do Estado: do rodapé (largo e compacto), da ajuda `?`, do rodapé da ajuda e dos Detalhes, do mapa de ecrãs e das regiões clicáveis; a tecla já não abre nada e `abrir-turmas` e `abrir-automacao` saem do clique. Turmas e Automação abrem-se pelas Configurações (Enter na linha) e o Esc volta lá. Perto da hora H o rodapé já só nomeia a `e` (e a `i`). O quadro do mapa diz «Enter na linha … das Configurações». **Por decidir (D311):** a D308 diz que ficam também na paleta `:`, mas a D103 diz que a paleta nunca executa; ver a decisão. Testes: `cli/test/u15b-teclas-t-e-a-saem.test.js`.
 
 ### Ordem (D269)
 

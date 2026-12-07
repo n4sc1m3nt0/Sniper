@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 
 // R222 (U7c, D233 a D235): o Enter do ecrã das turmas, sem proposta ou com ela ilegível, abre o aviso do `configurar`; o Esc de lá volta às turmas
 // (que leem a proposta de novo). Nenhum teste lança o `configurar` a sério: o lançador é sempre um falso (regra 1 e 2; nada de rede nem de processos).
@@ -29,7 +30,7 @@ function montar({ proposta = SEM_PROPOSTA, ...extra } = {}) {
     const falso = lancadorFalso();
     const leituras = { n: 0, atual: proposta };
     const lerTurmas = () => { leituras.n++; return leituras.atual; };
-    const a = render(h(App, { lerTurmas, lancarConfigurar: falso.lancar, semMovimento: true, ...extra }));
+    const a = render(h(App, { ...PROPS_DAS_CONFIGURACOES, lerTurmas, lancarConfigurar: falso.lancar, semMovimento: true, ...extra }));
     const quadro = () => semCor(a.lastFrame());
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, quadro, premir, falso, leituras };
@@ -49,7 +50,7 @@ test('acaoDaTecla: com o `configurar` aberto nenhuma tecla é do anfitrião (nem
 test('turmas sem proposta: o rodapé diz que o Enter corre o configurar', async () => {
     const { a, quadro, premir } = montar();
     try {
-        await premir('t');
+        await abrirTurmas(premir);
         assert.match(quadro(), /Enter/);
         assert.match(quadro(), /configurar/i);
     } finally { a.unmount(); }
@@ -59,7 +60,7 @@ for (const [nome, proposta] of [['sem proposta', SEM_PROPOSTA], ['com a proposta
     test(`turmas ${nome}: Enter abre o aviso do configurar e não lança nada sem o «sim»`, async () => {
         const { a, quadro, premir, falso } = montar({ proposta });
         try {
-            await premir('t');
+            await abrirTurmas(premir);
             await premir(ENTER);
             assert.match(quadro(), /CONFIGURAR · SITE REAL/);
             assert.match(quadro(), /ESTADO › TURMAS › CONFIGURAR/);
@@ -72,7 +73,7 @@ for (const [nome, proposta] of [['sem proposta', SEM_PROPOSTA], ['com a proposta
 test('depois do «sim» o Enter lança uma só vez; o `q` escreve-se no campo e não fecha a app', async () => {
     const { a, quadro, premir, falso } = montar();
     try {
-        await premir('t');
+        await abrirTurmas(premir);
         await premir(ENTER);
         await premir('q');
         assert.match(quadro(), /CONFIGURAR · SITE REAL/, 'o q ficou no campo e a app não fechou');
@@ -88,7 +89,7 @@ test('depois do «sim» o Enter lança uma só vez; o `q` escreve-se no campo e 
 test('o Esc do configurar volta às turmas e lê a proposta de novo; a correr, pára o processo', async () => {
     const { a, quadro, premir, falso, leituras } = montar();
     try {
-        await premir('t');
+        await abrirTurmas(premir);
         await premir(ENTER);
         for (const c of 'sim') await premir(c);
         await premir(ENTER);
@@ -106,14 +107,14 @@ test('o Enter das turmas NÃO abre o configurar com proposta legível, nem sem g
     for (const proposta of [COM_GRUPOS, VAZIA]) {
         const { a, quadro, premir } = montar({ proposta });
         try {
-            await premir('t');
+            await abrirTurmas(premir);
             await premir(ENTER);
             assert.doesNotMatch(quadro(), /CONFIGURAR · SITE REAL/, JSON.stringify(proposta));
         } finally { a.unmount(); }
     }
     const sem = montar({ lancarConfigurar: undefined });
     try {
-        await sem.premir('t');
+        await abrirTurmas(sem.premir);
         assert.doesNotMatch(sem.quadro(), /Enter/, 'sem lançador (--demo) o rodapé não promete nada');
         await sem.premir(ENTER);
         assert.doesNotMatch(sem.quadro(), /CONFIGURAR · SITE REAL/);

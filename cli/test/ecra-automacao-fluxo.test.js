@@ -9,6 +9,7 @@ const { render } = await import('ink-testing-library');
 const { App, acaoDaTecla } = await import('../src/app.js');
 const { FluxoAutomacao } = await import('../src/ecra-automacao.js');
 const { planoDeInstalacao } = await import('../src/automacao.js');
+const { abrirAutomacao, PROPS_DAS_CONFIGURACOES } = await import('./ajudas/abrir-turmas.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -32,11 +33,8 @@ function montarFluxo({ dados = dadosDe(), acao, modo = 'simulacao', colunas = 10
 
 // ---- o encaminhamento da tecla `a` ----
 
-test('acaoDaTecla: `a` abre a automação só no estado e com automação disponível', () => {
-    assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra: null, comAutomacaoTecla: true }), 'abrir-automacao');
-    assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra: null }), null, 'sem automação (--demo, fora do macOS) não faz nada');
-    for (const ecra of ['turmas', 'ensaio']) assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra, comAutomacaoTecla: true }), null, `não abre por cima de ${ecra}`);
-    for (const ecra of ['ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra, comAutomacaoTecla: true }), 'abrir-automacao', `abre a partir de ${ecra} (D184, R179)`);
+test('acaoDaTecla: `a` já não abre a automação (R325, U15b): abre-se pela linha Automação das Configurações', () => {
+    for (const ecra of [null, 'ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 'a', chave: {}, ecra, comAutomacaoTecla: true }), null, `desde ${ecra}`);
 });
 
 test('acaoDaTecla: com a automação aberta nenhuma tecla é do anfitrião (nem `q` nem Esc)', () => {
@@ -223,42 +221,40 @@ test('o texto escrito tem no máximo 20 caracteres e o Tab não escreve', async 
 
 function montarApp(extra = {}) {
     const chamadas = [];
-    const a = render(h(App, { lerAutomacao: () => dadosDe(), executarAutomacao: qual => { chamadas.push(qual); return { ok: true, despertar: null }; }, ...extra }));
+    const a = render(h(App, { ...PROPS_DAS_CONFIGURACOES, lerAutomacao: () => dadosDe(), executarAutomacao: qual => { chamadas.push(qual); return { ok: true, despertar: null }; }, ...extra }));
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, chamadas, premir, quadro: () => semCor(a.lastFrame() ?? '') };
 }
 
-test('a app: o rodapé do estado só mostra `a automação` quando há automação', () => {
+test('a app: o rodapé do estado nunca mostra `a automação` (R325, U15b)', () => {
     const com = montarApp();
-    try { assert.match(com.quadro(), /a automação/); } finally { com.a.unmount(); }
-    const sem = montarApp({ lerAutomacao: undefined, executarAutomacao: undefined });
-    try { assert.doesNotMatch(sem.quadro(), /a automação/); } finally { sem.a.unmount(); }
+    try { assert.doesNotMatch(com.quadro(), /a automação/); } finally { com.a.unmount(); }
 });
 
-test('a app: `a` abre o plano; `q` e `?` escrevem-se no campo; Esc volta ao estado sem fechar a app e sem executar nada', async () => {
+test('a app: a linha Automação das Configurações abre o plano; `q` e `?` escrevem-se no campo; Esc volta ao estado sem fechar a app e sem executar nada', async () => {
     const { a, quadro, premir, chamadas } = montarApp();
     try {
-        await premir('a');
+        await abrirAutomacao(premir);
         assert.match(quadro(), /AUTOMAÇÃO/);
         await premir('q'); await premir('?');
         assert.match(quadro(), /q\?▏/);
         assert.match(quadro(), /AUTOMAÇÃO/, 'a app não fechou');
-        await premir(ESC);
+        await premir(ESC); await premir(ESC);
         assert.match(quadro(), /ALVOS/);
         assert.deepEqual(chamadas, []);
     } finally { a.unmount(); }
 });
 
-test('a app: `a` instala com «sim» e lê o estado do computador de cada vez que abre', async () => {
+test('a app: a automação instala com «sim» e lê o estado do computador de cada vez que abre', async () => {
     let leituras = 0;
     const { a, premir, chamadas, quadro } = montarApp({ lerAutomacao: () => { leituras++; return dadosDe(); } });
     try {
-        await premir('a');
+        await abrirAutomacao(premir);
         for (const c of 'sim') await premir(c);
         await premir(ENTER); await esperar(250);
         assert.deepEqual(chamadas, ['instalar']);
         assert.match(quadro(), /PRONTO/);
-        await premir(ESC); await premir('a');
+        await premir(ESC); await premir(ENTER);
         assert.equal(leituras, 2);
     } finally { a.unmount(); }
 });
@@ -292,28 +288,15 @@ test('entrada: só passa a automação onde ela existe (plano ok); o `--demo` e 
     assert.equal(demo.lerAutomacao, undefined);
 });
 
-test('o rodapé do modelo puro (sem `vivas`) não traz `a automação`; com todas as teclas vivas a 80×24 traz, e o `q sair` continua lá (cortado só no fim)', async () => {
-    const { EcraEstado } = await import('../src/app.js');
-    const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
-    const puro = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 100, linhas: 30 }));
-    const todas = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 80, linhas: 24, vivas: new Set(['?', 'd', ':', 'q', 't', 'e', 'a']) }));
-    try {
-        assert.doesNotMatch(semCor(puro.lastFrame()), /a automação/);
-        assert.match(semCor(todas.lastFrame()), /a automação\s+q sair/);
-    } finally { puro.unmount(); todas.unmount(); }
-});
-
-test('D180 (R172): a 80×24 com a `a` viva o rodapé acaba em «q sair» sem cortes; sem a `a` mantém «(o bot continua)»; no ecrã completo a frase fica sempre', async () => {
+test('o rodapé nunca traz `a automação` (R325, U15b), e a 80×24 o `q` mantém «(o bot continua)»', async () => {
     const { EcraEstado } = await import('../src/app.js');
     const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
     const quadro = (colunas, linhas, vivas) => { const r = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas, linhas, vivas })); const q = semCor(r.lastFrame()); r.unmount(); return q; };
     const todas = new Set(['?', 'd', ':', 'q', 't', 'e', 'a']);
-    const semA = new Set(['?', 'd', ':', 'q', 't', 'e']);
-    const compactoComA = quadro(80, 24, todas);
-    assert.match(compactoComA, /a automação\s+q sair\s*$/m);
-    assert.doesNotMatch(compactoComA, /o bot/);
-    assert.match(quadro(80, 24, semA), /q sair \(o bot continua\)/, 'sem a `a` cabe inteira');
-    assert.match(quadro(100, 30, todas), /a automação\s+q sair \(o bot continua\)/, 'no ecrã completo cabe sempre');
+    assert.doesNotMatch(quadro(100, 30, undefined), /a automação/);
+    assert.doesNotMatch(quadro(80, 24, todas), /a automação/);
+    assert.match(quadro(80, 24, todas), /q sair \(o bot continua\)/);
+    assert.match(quadro(100, 30, todas), /q sair \(o bot continua\)/);
 });
 
 // R202 (U3b, D193): colar e editar o «sim» e o «remover» da automação.

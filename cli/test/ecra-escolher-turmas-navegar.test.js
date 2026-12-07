@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
@@ -136,7 +137,7 @@ test('vista: um grupo saltado diz que foi saltado', () => {
 // ---- a app ----
 
 function montar({ gravarTurmas } = {}) {
-    const a = render(h(App, { lerTurmas: () => proposta, gravarTurmas }));
+    const a = render(h(App, { ...PROPS_DAS_CONFIGURACOES, lerTurmas: () => proposta, gravarTurmas }));
     const quadro = () => semCor(a.lastFrame());
     const rodape = () => quadro().split('\n').at(-1);
     const premir = async t => { a.stdin.write(t); await esperar(); };
@@ -146,7 +147,7 @@ function montar({ gravarTurmas } = {}) {
 test('app: voltar com ← a um grupo respondido mostra a resposta, e refazê-la troca-a no fim', async () => {
     const m = montar({ gravarTurmas: () => ({ gravadas: 3, porEscolher: 0 }) });
     try {
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         await m.premir(' '); await m.premir(ENTER); // grupo 1: TP1
         assert.match(m.quadro(), /TURMAS\s+2\/3/);
         await m.premir(ESQUERDA);
@@ -164,7 +165,7 @@ test('app: a → passa ao grupo já respondido; num por responder não passa; o 
     let gravacoes = 0;
     const m = montar({ gravarTurmas: () => { gravacoes++; return { gravadas: 1, porEscolher: 0 }; } });
     try {
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         await m.premir(DIREITA);
         assert.match(m.quadro(), /TURMAS\s+1\/3/, 'o grupo 1 ainda não tem resposta');
         await m.premir(' '); await m.premir(ENTER);
@@ -172,12 +173,13 @@ test('app: a → passa ao grupo já respondido; num por responder não passa; o 
         assert.match(m.quadro(), /TURMAS\s+2\/3/);
         await m.premir(ESC);
         assert.match(m.quadro(), /por gravar/, 'R205 (U4b): com resposta por gravar o Esc pergunta');
-        await m.premir(ENTER); // D303 (R307): Enter sai
+        await m.premir(ENTER); // D303 (R307): Enter sai (para as Configurações, R325)
+        await m.premir(ESC);
         assert.match(m.quadro(), /ALVOS/, 'voltou ao estado');
         assert.equal(gravacoes, 0, 'sair a meio não grava');
         await m.premir('g');
         assert.equal(gravacoes, 0);
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         assert.match(m.quadro(), /TURMAS\s+1\/3/, 'reabrir recomeça sem as escolhas da vez anterior');
         assert.doesNotMatch(m.quadro(), /◉/);
     } finally { m.a.unmount(); }
@@ -187,7 +189,7 @@ test('app: do fim a ← volta ao último grupo e o `g` deixa de existir até che
     const chamadas = [];
     const m = montar({ gravarTurmas: (g, e) => { chamadas.push(e); return { gravadas: 1, porEscolher: 0 }; } });
     try {
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         await m.premir(' '); await m.premir(ENTER); await m.premir('s'); await m.premir('s'); // fim: [TP1], null, null
         assert.match(m.rodape(), /g grava/);
         await m.premir(ESQUERDA);

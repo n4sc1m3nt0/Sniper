@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { abrirTurmas, abrirAutomacao } from './ajudas/abrir-turmas.js';
 
 // R208 (U5c, D192, F15 da auditoria): um trilho «ESTADO › TURMAS» no cabeçalho diz onde se está e para onde o Esc volta.
 // O texto vem só do quadro `mapa-ecras.js` (uma fonte, como o título da janela); o estado e o arranque não levam trilho.
@@ -67,12 +68,14 @@ function montar(extra = {}) {
     return { a, topo, premir: async t => { a.stdin.write(t); await esperar(); } };
 }
 
-test('app: o estado não leva trilho; as turmas dizem «ESTADO › TURMAS» e o Esc tira-o', async () => {
+test('app: o estado não leva trilho; as turmas dizem «ESTADO › TURMAS» (o trilho ainda não passa pelas Configurações, ao contrário das credenciais) e o Esc volta às Configurações (R325, U15b)', async () => {
     const m = montar();
     try {
         assert.ok(!m.topo().includes('›'), m.topo());
-        await m.premir('t');
+        await abrirTurmas(m.premir);
         assert.match(m.topo(), /ESTADO › TURMAS/);
+        await m.premir(ESC);
+        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES\s/);
         await m.premir(ESC);
         assert.ok(!m.topo().includes('›'), m.topo());
     } finally { m.a.unmount(); }
@@ -119,9 +122,9 @@ test('app: o ensaio e a automação levam trilho', async () => {
         lerAutomacao: () => ({ plano: { ok: false, motivo: 'x' }, estado: {}, alvo: ALVO }), executarAutomacao: () => ({ ok: true })
     });
     try {
-        await m.premir('a');
-        assert.match(m.topo(), /ESTADO › AUTOMAÇÃO/);
-        await m.premir(ESC);
+        await abrirAutomacao(m.premir);
+        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES › AUTOMAÇÃO/);
+        await m.premir(ESC); await m.premir(ESC);
         await m.premir('e');
         assert.match(m.topo(), /ESTADO › ENSAIO/);
     } finally { m.a.unmount(); }
