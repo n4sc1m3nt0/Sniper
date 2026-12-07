@@ -19,7 +19,7 @@ const esquerda = quadro => quadro.map(l => l.slice(0, ESQUERDA)).join('\n');
 
 test('Configurações a 100×30: o título e o painel «SELECIONADO» estão na mesma linha, o painel à direita, com a contagem', () => {
     const linha = config().find(l => l.includes('CONFIGURAÇÕES'));
-    assert.ok(linha && /SELECIONADO +1\/4/.test(linha), linha);
+    assert.ok(linha && /SELECIONADO +1\/5/.test(linha), linha);
     assert.ok(linha.indexOf('SELECIONADO') >= ESQUERDA - 1);
 });
 
@@ -27,9 +27,10 @@ test('Configurações: o painel acompanha a linha escolhida', () => {
     assert.match(direita(config({ cursor: 0 })), /Enter abre/);
     assert.match(direita(config({ cursor: 0 })), /\.env/);
     assert.match(direita(config({ cursor: 1 })), /DRY_RUN/);
-    assert.match(direita(config({ cursor: 1 })), /SELECIONADO +2\/4/);
+    assert.match(direita(config({ cursor: 1 })), /SELECIONADO +2\/5/);
     assert.match(direita(config({ cursor: 2 })), /hora H/i);
-    assert.match(direita(config({ cursor: 3 })), /agente/);
+    assert.match(direita(config({ cursor: 3, comTurmas: true })), /escolha de/); // R324 (U15a): a Turmas é a 4.ª linha
+    assert.match(direita(config({ cursor: 4 })), /agente/);
 });
 
 test('Configurações: o modo e a hora H dizem que não se mudam aqui; em gravação real o painel do modo avisa', () => {

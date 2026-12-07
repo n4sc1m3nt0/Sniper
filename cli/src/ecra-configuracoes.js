@@ -1,4 +1,4 @@
-// Ecrã de Configurações («c») no aspeto da CLI, R181 (N5; D184, D187 a D189). Quatro linhas: as credenciais e a automação abrem o ecrã que já existe
+// Ecrã de Configurações («c») no aspeto da CLI, R181 (N5; D184, D187 a D189). Cinco linhas (R324, U15a: a das turmas entrou): as credenciais, as turmas e a automação abrem o ecrã que já existe
 // (o `aoAbrir` é do anfitrião, que volta aqui com o Esc); o modo e a hora H só se mostram, porque não há ecrã que os mude e passar a gravação real
 // é um ato do dono (regra 2). A vista não lê nem grava nada; o `FluxoConfiguracoes` só guarda o cursor.
 import { createElement as h, useState, useEffect, useRef } from 'react';
@@ -8,8 +8,8 @@ import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIR
 import { Rodape, branco, secao } from './ecra-arranque.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
-export const LINHAS_DAS_CONFIGURACOES = Object.freeze(['credenciais', 'modo', 'horaH', 'automacao']);
-const NOMES = { credenciais: 'Credenciais', modo: 'Modo', horaH: 'Hora H', automacao: 'Automação' };
+export const LINHAS_DAS_CONFIGURACOES = Object.freeze(['credenciais', 'modo', 'horaH', 'turmas', 'automacao']); // R324 (U15a, D308): as turmas e a automação vivem aqui
+const NOMES = { credenciais: 'Credenciais', modo: 'Modo', horaH: 'Hora H', turmas: 'Turmas', automacao: 'Automação' };
 /** R309 (U11b-2): o que o Enter diz numa linha que só se mostra (nunca abre nada); o resto da frase diz onde se muda. */
 const AVISOS_SO_PARA_VER = Object.freeze({
     modo: 'Modo: só para ver. Muda-se à mão: DRY_RUN no .env.',
@@ -18,23 +18,25 @@ const AVISOS_SO_PARA_VER = Object.freeze({
 const marca = ok => h(Text, { color: ok ? T.sucesso : T.aviso }, ok ? '✓' : '✗');
 
 /** O que cada linha mostra; `null` em `credenciais` ou `false` em `comAutomacao` dizem «indisponível» em vez de prometer. */
-function conteudo(chave, { modo, horaH, credenciais, comAutomacao }) {
+function conteudo(chave, { modo, horaH, credenciais, comAutomacao, comTurmas, janela }) {
     const so = h(Text, { color: T.secundario }, '  só leitura');
     if (chave === 'credenciais') return credenciais
         ? [h(Text, { color: T.texto, key: 'c' }, 'utilizador ', marca(credenciais.utilizador), ' · palavra-passe ', marca(credenciais.palavraPasse))]
         : [h(Text, { color: T.secundario, key: 'c' }, 'indisponível')];
     if (chave === 'modo') return [h(Text, { color: modo === 'gravacao' ? T.vermelho : T.dados, key: 'm' }, modo === 'gravacao' ? 'gravação real' : 'simulação'), so];
     if (chave === 'horaH') return [h(Text, { color: horaH && horaH !== '--:--' ? T.texto : T.secundario, key: 'h' }, horaH && horaH !== '--:--' ? horaH : 'sem dados'), so];
+    if (chave === 'turmas') return [h(Text, { color: comTurmas && !janela ? T.texto : T.secundario, key: 't' }, !comTurmas ? 'indisponível' : janela ? 'perto da hora H: fechadas' : 'escolher as turmas')];
     return [h(Text, { color: comAutomacao ? T.texto : T.secundario, key: 'a' }, comAutomacao ? 'plano e estado do agente' : 'indisponível')];
 }
 
 /** R214 (U6f): o que o painel da direita diz de cada linha (texto fixo; nunca lê nem mostra valores). `null` em `abre` quando a linha não tem o que abrir. */
-function textoDoPainel(chave, { modo, credenciais, comAutomacao }) {
+function textoDoPainel(chave, { modo, credenciais, comAutomacao, comTurmas, janela }) {
     if (chave === 'credenciais') return credenciais
         ? ['Enter abre o fluxo.', 'Guarda o utilizador e a palavra-passe no .env, só neste computador.']
         : ['Não há leitor do .env neste ecrã.'];
     if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.', 'Não se muda aqui: DRY_RUN no .env.'];
     if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.', 'Não se muda aqui: está no config.json.'];
+    if (chave === 'turmas') return !comTurmas ? ['Não há leitor das turmas neste ecrã.'] : janela ? ['Perto da hora H as turmas não se mexem.', 'Voltam a abrir-se depois da ronda.'] : ['Enter abre a escolha de turmas.', 'Só se grava a tua ordem quando carregas g; nada vai para o site.'];
     return comAutomacao
         ? ['Enter abre o plano do agente.', 'Mostra o que muda no computador antes de instalar.']
         : ['Não há agente neste sistema.'];
@@ -49,7 +51,7 @@ function PainelDaLinha({ chave, indice, props }) {
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, colunas: number, linhas: number }} props
  */
-export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
+export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comTurmas = false, janela = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
     const noLinhas = useRef(null);
     useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); o `FluxoConfiguracoes` usa-as para o clique (R320, U12d-2)
         const p = posicaoAbsoluta(noLinhas.current);
@@ -65,7 +67,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         secao('titulo', 'CONFIGURAÇÕES', larguraEsq),
         h(Box, { key: 'linhas', ref: noLinhas, flexDirection: 'column' }, ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
-            h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao })))))),
+            h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao, comTurmas, janela })))))),
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
             ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
@@ -76,7 +78,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         branco('sp'),
         largo
             ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...lista),
-                h(PainelDaLinha, { chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao } }))
+                h(PainelDaLinha, { chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comTurmas, janela } }))
             : h(Box, { key: 'corpo', flexDirection: 'column' }, ...lista),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']] }));
@@ -84,7 +86,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
 
 /**
  * O cursor vive aqui (começa em `cursorInicial` e `aoMover` diz ao anfitrião onde está, para o repor ao voltar, R182); Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H (aí o Enter só mostra o aviso «só para ver», R309). O Esc e o `q` são do anfitrião.
- * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void, cliqueRef?: { current: ((indice: number) => void) | null }, rodaRef?: { current: ((passo: number) => void) | null } } & Parameters<typeof EcraConfiguracoes>[0]} props
+ * @param {{ aoAbrir: (qual: 'credenciais' | 'turmas' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void, cliqueRef?: { current: ((indice: number) => void) | null }, rodaRef?: { current: ((passo: number) => void) | null } } & Parameters<typeof EcraConfiguracoes>[0]} props
  */
 export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, cliqueRef, rodaRef, ...resto }) {
     const [cursor, definirCursor] = useState(cursorInicial);
@@ -100,7 +102,7 @@ export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, clique
         rodaRef.current = passo => { if (passo === 1 || passo === -1) { definirAviso(null); definirCursor(c => Math.min(LINHAS_DAS_CONFIGURACOES.length - 1, Math.max(0, c + passo))); } };
         return () => { rodaRef.current = null; };
     }, [rodaRef]);
-    const abrem = { credenciais: Boolean(resto.credenciais), automacao: Boolean(resto.comAutomacao) };
+    const abrem = { credenciais: Boolean(resto.credenciais), turmas: Boolean(resto.comTurmas) && !resto.janela, automacao: Boolean(resto.comAutomacao) };
     useInput((_entrada, chave) => {
         definirAviso(null);
         if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));
@@ -108,7 +110,7 @@ export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, clique
         else if (chave.return) {
             const qual = LINHAS_DAS_CONFIGURACOES[cursor];
             if (qual === 'modo' || qual === 'horaH') definirAviso(qual);
-            else if (abrem[qual]) aoAbrir(/** @type {'credenciais' | 'automacao'} */ (qual));
+            else if (abrem[qual]) aoAbrir(/** @type {'credenciais' | 'turmas' | 'automacao'} */ (qual));
         }
     });
     return h(EcraConfiguracoes, { ...resto, cursor, aviso });

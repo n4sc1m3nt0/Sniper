@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R316 (U12c-4a, D268): as regiões das quatro linhas das Configurações, medidas depois de desenhar, como as dos alvos no Estado (U12c-3).
-// Ids `linha:0` a `linha:3`. Nada aqui faz um clique ter efeito (U12d); o modo e a hora H são só de leitura e nunca abrem nada.
+// R316 (U12c-4a, D268): as regiões das linhas das Configurações (quatro; cinco desde a R324), medidas depois de desenhar, como as dos alvos no Estado (U12c-3).
+// Ids `linha:0` a `linha:4`. Nada aqui faz um clique ter efeito (U12d); o modo e a hora H são só de leitura e nunca abrem nada.
 process.env.FORCE_COLOR = '0';
 const { render, cleanup } = await import('ink-testing-library');
 const { EcraConfiguracoes, LINHAS_DAS_CONFIGURACOES } = await import('../src/ecra-configuracoes.js');
@@ -11,7 +11,7 @@ const { App } = await import('../src/app.js');
 const { regioesDosAlvos } = await import('../src/regioes.js');
 
 const esperar = (ms = 40) => new Promise(resolver => setTimeout(resolver, ms));
-const NOMES = ['Credenciais', 'Modo', 'Hora H', 'Automação'];
+const NOMES = ['Credenciais', 'Modo', 'Hora H', 'Turmas', 'Automação']; // R324 (U15a): a Turmas entrou
 const props = { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, comAutomacao: true };
 
 test('regioesDosAlvos aceita outro prefixo para o id (por omissão `alvo`)', () => {
@@ -33,7 +33,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
             assert.match(linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura), new RegExp(`^ [❯ ] ${NOMES[i]}`), 'a região começa na margem da linha, antes do cursor ❯');
             assert.equal(regiao.altura, 1);
         });
-        assert.deepEqual(regioes.map(r => r.y), [0, 1, 2, 3].map(i => regioes[0].y + i), 'linhas seguidas');
+        assert.deepEqual(regioes.map(r => r.y), [0, 1, 2, 3, 4].map(i => regioes[0].y + i), 'linhas seguidas');
         cleanup();
     });
 }
@@ -47,13 +47,13 @@ test('60×20: pequeno demais, lista vazia; ao desmontar também', async () => {
     const grande = [];
     const instancia = render(h(EcraConfiguracoes, { ...props, colunas: 100, linhas: 30, aoMedirRegioes: r => grande.push(r) }));
     await esperar();
-    assert.ok(grande.at(-1).length === 4);
+    assert.ok(grande.at(-1).length === 5);
     instancia.unmount();
     assert.deepEqual(grande.at(-1), [], 'desmontado, nada é clicável');
     cleanup();
 });
 
-test('na App: com as Configurações abertas o aoRato recebe as quatro linhas (e já não as do Estado); ao fechar, as do Estado voltam', async () => {
+test('na App: com as Configurações abertas o aoRato recebe as cinco linhas (e já não as do Estado); ao fechar, as do Estado voltam', async () => {
     let ouvinte = null;
     const rato = { ligar() {}, desligar() {}, ouvir(fn) { ouvinte = fn; return () => { ouvinte = null; }; } };
     const recebidos = [];
@@ -67,7 +67,7 @@ test('na App: com as Configurações abertas o aoRato recebe as quatro linhas (e
     await esperar(80);
     ouvinte(evento);
     await esperar();
-    assert.deepEqual(recebidos[0], ['linha:0', 'linha:1', 'linha:2', 'linha:3']);
+    assert.deepEqual(recebidos[0], ['linha:0', 'linha:1', 'linha:2', 'linha:3', 'linha:4']);
     assert.ok(recebidos[1].includes('alvo:0') && !recebidos[1].includes('linha:0'), 'fechadas as Configurações, voltam as regiões do Estado');
     cleanup();
 });

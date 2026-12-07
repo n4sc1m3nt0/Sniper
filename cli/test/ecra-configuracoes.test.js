@@ -183,7 +183,7 @@ test('app: Enter na automação abre o ecrã da automação, o Esc volta às Con
     const m = montar();
     try {
         await m.premir('c');
-        for (let i = 0; i < 3; i++) await m.premir(BAIXO);
+        for (let i = 0; i < 4; i++) await m.premir(BAIXO); // R324 (U15a): a Automação é a 5.ª linha
         await m.premir(ENTER);
         assert.match(m.quadro(), /AUTOMAÇÃO/);
         await m.premir(ESC);
@@ -201,7 +201,7 @@ test('app (R182): ao voltar das credenciais ou da automação o cursor fica na l
         await m.premir(ENTER); await m.premir(ESC);
         assert.match(m.quadro(), /CONFIGURAÇÕES/);
         assert.match(linhaDoCursor(m), /Credenciais/, 'credenciais: a linha de onde se saiu');
-        for (let i = 0; i < 3; i++) await m.premir(BAIXO);
+        for (let i = 0; i < 4; i++) await m.premir(BAIXO); // R324 (U15a): a Automação é a 5.ª linha
         assert.match(linhaDoCursor(m), /Automação/);
         await m.premir(ENTER);
         assert.match(m.quadro(), /AUTOMAÇÃO/);
