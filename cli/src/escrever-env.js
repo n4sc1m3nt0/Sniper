@@ -2,7 +2,7 @@
 // Muda só as linhas INFORESTUDANTE_USER e INFORESTUDANTE_PASS e deixa o resto byte a byte igual;
 // escreve num temporário novo (modo 600; a máscara do sistema só retira permissões) e troca por `rename`, por isso nunca fica um `.env` a meio;
 // nunca substitui um valor preenchido sem pedido explícito. Os valores não entram em nenhuma
-// mensagem de erro: os erros trazem só um código fixo.
+// mensagem de erro: os erros trazem só um código fixo. A4c-1 (D322): também escreve `DRY_RUN=true` (só `true`, nunca `false`), pelo mesmo caminho.
 import { readFileSync, unlinkSync } from 'node:fs';
 import { escreverDuravel } from './escrita-duravel.js';
 import { dirname, join } from 'node:path';
@@ -57,6 +57,17 @@ export function aplicarCredenciais(texto, { utilizador, palavraPasse }) {
 
 const CODIGOS = { EACCES: 'sem-permissao', EPERM: 'sem-permissao', ENOSPC: 'sem-espaco', EROFS: 'sem-permissao' };
 
+/** A escrita comum: temporário novo (600), `fsync`, `rename`; um erro apaga o temporário e sobe só com um código. */
+function gravarEnv(caminho, novo, sistema) {
+    const temporario = join(dirname(caminho), `.env.tmp-${process.pid}-${Date.now()}`);
+    try {
+        escreverDuravel({ temporario, destino: caminho, texto: novo, modo: 0o600, sistema });
+    } catch (err) {
+        try { unlinkSync(temporario); } catch { /* nunca chegou a existir */ }
+        throw new ErroDeEscrita(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-escrita');
+    }
+}
+
 /**
  * @param {{ caminho: string, utilizador: string, palavraPasse: string, substituir?: boolean, modelo?: string, sistema?: Record<string, any> }} pedido
  * @returns {{ criado: boolean }}
@@ -72,13 +83,48 @@ export function escreverCredenciais({ caminho, utilizador, palavraPasse, substit
         const atual = parseEnv(texto);
         if ((preenchida(atual.INFORESTUDANTE_USER) || preenchida(atual.INFORESTUDANTE_PASS)) && !substituir) throw new ErroDeEscrita('ja-preenchida');
     }
-    const novo = aplicarCredenciais(texto, { utilizador, palavraPasse });
-    const temporario = join(dirname(caminho), `.env.tmp-${process.pid}-${Date.now()}`);
-    try {
-        escreverDuravel({ temporario, destino: caminho, texto: novo, modo: 0o600, sistema });
-    } catch (err) {
-        try { unlinkSync(temporario); } catch { /* nunca chegou a existir */ }
-        throw new ErroDeEscrita(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-escrita');
-    }
+    gravarEnv(caminho, aplicarCredenciais(texto, { utilizador, palavraPasse }), sistema);
     return { criado };
+}
+
+const LINHA_DO_MODO = /^\s*(?:export\s+)?DRY_RUN\s*=/;
+
+/**
+ * A4c-1 (D322): o único valor que o iA escreve no `.env` para o modo é `true` (simulação). Não recebe valor nenhum, por isso não há caminho para escrever `false`:
+ * passar a gravar a sério é a A6, com «sim» próprio. Toda a linha ativa do `DRY_RUN` passa a `DRY_RUN=true` (com várias, a última ganharia no `dotenv`); uma linha
+ * comentada fica como está; sem linha acrescenta-se uma. O resto do ficheiro fica byte a byte igual.
+ * @param {string} texto o conteúdo do `.env`
+ */
+export function aplicarModoSimulacao(texto) {
+    const fim = texto.includes('\r\n') ? '\r\n' : '\n';
+    const partes = texto.split(/(\r?\n)/);
+    let visto = false;
+    for (let i = 0; i < partes.length; i += 2) {
+        if (LINHA_DO_MODO.test(partes[i])) { partes[i] = 'DRY_RUN=true'; visto = true; }
+    }
+    let novo = partes.join('');
+    if (!visto) {
+        if (novo && !/\n$/.test(novo)) novo += fim;
+        novo += `DRY_RUN=true${fim}`;
+    }
+    return novo;
+}
+
+/**
+ * Escreve `DRY_RUN=true` no `.env` pelo mesmo caminho das credenciais (temporário 600, `fsync`, `rename`). Já em `true`, escrito assim, não escreve nada.
+ * Sem `.env`, cria um só com essa linha. Os erros trazem só um código fixo; o ficheiro (e a palavra-passe) nunca entram numa mensagem.
+ * @param {{ caminho: string, sistema?: Record<string, any> }} pedido
+ * @returns {{ criado: boolean, mudou: boolean }}
+ */
+export function escreverModoSimulacao({ caminho, sistema = {} }) {
+    let texto;
+    let criado = false;
+    try { texto = readFileSync(caminho, 'utf8'); } catch (err) {
+        if (/** @type {any} */ (err).code !== 'ENOENT') throw new ErroDeEscrita(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-leitura');
+        texto = ''; criado = true;
+    }
+    const novo = aplicarModoSimulacao(texto);
+    if (!criado && novo === texto) return { criado: false, mudou: false };
+    gravarEnv(caminho, novo, sistema);
+    return { criado, mudou: true };
 }

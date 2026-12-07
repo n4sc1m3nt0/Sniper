@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.339 (round 339, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.340 (round 340, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=339 · app=version.mjs ·
-app_sha256_12=16fb206434d6 (of everything below the app file's own
+**Fingerprint:** seq=340 · app=version.mjs ·
+app_sha256_12=7099d1b1669e (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=e8d36c480715 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 339) · matches the
+changelog_sha256_12=9948629f5e4e (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 340) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 340):** o dono disse `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a **A4c**). `npm install` na raiz e `npm ci` em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (644/644). A A4c parte-se (**D323**): feita só a **A4c-1**. **Feito: A4c-1.** `aplicarModoSimulacao` e `escreverModoSimulacao` (`cli/src/escrever-env.js`): o iA tem como escrever `DRY_RUN=true` no `.env`, pelo caminho com `fsync` das credenciais, e não tem como escrever `false` (não recebem valor; D322). **Corrido:** `cli` 1163/1163 (1153 + 10), `tsc` limpo; 10 testes novos vistos a falhar antes, com o `dotenv`, o `parseEnv` e o `modoDeGravacao` a confirmar o que se escreveu; 6 mutantes vermelhos. **Não corrido:** a raiz (não mexida; 976/976 na R338), `npm run check` inteiro, o mock end-to-end, a CLI num Terminal.app, o macOS, o CI. **Limite:** nada chama ainda as funções novas; o iA e a CLI não mudaram. **Open decisions (R340): D323** (partir a A4c em A4c-1, feita, e A4c-2, a fase do ecrã do iA depois da proposta: mostra o modo que está no `.env` e, só se não for «simulação escrita», pede «sim» para escrever `DRY_RUN=true`; sugestão: sim; razão: o ecrã é uma ronda própria e o núcleo já está provado sozinho). **Próxima tarefa:** a **A4c-2**, depois de responderes à D323; depois a A5, a A8, a A6 e a A9.
 
 **Last updated (round 339):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A4b**). **Feito: A4b.** O ecrã da proposta do iA mostra «Hora H: …» numa linha própria (`resumoDaProposta` devolve `horaH`; `cli/src/assistente.js`, `cli/src/ecra-assistente.js`); o diff dizia já «~ Hora H» (A4a) e o «sim» é o de sempre. **Corrido:** `cli` 1153/1153 (1150 + 3), raiz 976/976 (não mexida; corrida na R338), `tsc` limpo; 3 testes novos, 2 vistos a falhar antes; 2 mutantes vermelhos e **1 sobrevivente** (o espaço reservado à linha, sem teste que o apanhe). **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono, junta-se à **G-24**: ver a linha «Hora H» na proposta), o macOS, o CI. **Open decisions (R339): nenhuma.** **Próxima tarefa:** a **A4c** (o modo: o iA escreve só `DRY_RUN=true` no `.env`, com «sim», pelo caminho com `fsync` das credenciais; D322).
 

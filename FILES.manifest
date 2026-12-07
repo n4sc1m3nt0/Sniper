@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	2b23ea35	20243
+CHANGELOG.md	16897b08	21991
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	58fd5e59	100698
+FILES.baseline.json	64d53d32	100864
 README.md	65ade6d7	32792
-ROADMAP.md	7e666889	168482
-SNIPER_PROJECT_STATUS-339.md	bd311252	795748
+ROADMAP.md	6e0dfa5e	169038
+SNIPER_PROJECT_STATUS-340.md	0fd871fb	797150
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -41,7 +41,7 @@ cli/src/ecra-escolher-turmas.js	4d2c3fb3	23702
 cli/src/ecra-paleta.js	7de48c48	5835
 cli/src/ensaio.js	8f07c128	5257
 cli/src/entrada.js	84a8f985	12169
-cli/src/escrever-env.js	1f9bc528	4745
+cli/src/escrever-env.js	99bd40fb	7037
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
 cli/src/fundo-terminal.js	2d9b91af	4165
@@ -66,6 +66,7 @@ cli/test/a1-enter-abre-o-ia.test.js	48ec67ae	5045
 cli/test/a2-ia-pede-a-conta.test.js	c3f4449f	6637
 cli/test/a3-o-fim-do-onboarding-leva-ao-ia.test.js	2ebec8d2	4855
 cli/test/a4b-hora-h-na-proposta-do-ia.test.js	c9369e97	2403
+cli/test/a4c1-modo-simulacao-no-env.test.js	95e2f540	6560
 cli/test/a7-controlo-manual-avancado.test.js	7ff13e86	4962
 cli/test/ajudas/abrir-turmas.js	6cf2b12c	899
 cli/test/ajudas/cwd-isolado.js	ddf7bdac	753
@@ -186,7 +187,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	baef1761	47414
-docs/DESIGN-iA.md	999d24ab	35218
+docs/DESIGN-iA.md	1c51d8d3	35288
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -642,4 +643,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	7dc476f4	449
+version.mjs	04bd38cb	449

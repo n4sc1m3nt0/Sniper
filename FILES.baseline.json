@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T20:05:23.014Z",
- "seal": "c76d6eb8381d4089aaf27a94fe64dc25a2198cd779ef6b30587e4fe900e54580",
+ "created": "2026-12-07T20:24:58.693Z",
+ "seal": "0f3e4b54ae7e92b2b87cc8a42d3f3bf4894eee2ef3fa7a72d8b96ab139de6b31",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 20243,
-   "sha256": "6d724cf295a5ca3059592a6c0acf0dbfd1e6d5a6e08e06dd5d1c099b30dd5ea2"
+   "size": 21991,
+   "sha256": "0c2d24a573689cb976e1c17a77a29b4114fddc7e64b8402c8278d4f61b227cb3"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 32459,
-   "sha256": "a5bbf310956d99614823d1ed72ed4f13b935a624891393a8482ceb43365f7819"
+   "size": 32517,
+   "sha256": "d638c7e57be904eba0edb3c84a7a7423b865c06e2fc8c48cb5ae310d744a612a"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 168482,
-   "sha256": "9faf2ec1adadca8e8ee511da9e03601f377ebd6bc620a61f57f07f8afb7ca46d"
+   "size": 169038,
+   "sha256": "11865c9d0d5e558f3ca521a4d355ae656efa59d14c9793bcfb63fac1d6adf0e2"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-339.md",
-   "size": 795748,
-   "sha256": "93fa17143db5a5714a23397f9c77d04313e39b04aff483edf5c315489459dfca"
+   "path": "SNIPER_PROJECT_STATUS-340.md",
+   "size": 797150,
+   "sha256": "9599e37b196072f4c89859d0ee6919822d888ee3b6e9d879bf97cdb61655fdfb"
   },
   {
    "path": "chicla.policy.json",
@@ -215,8 +215,8 @@
   },
   {
    "path": "cli/src/escrever-env.js",
-   "size": 4745,
-   "sha256": "9a7f3b5d2f2ebbe44bc095ba4fa6ad4de4f6acc8be210cf9225500bc3149afba"
+   "size": 7037,
+   "sha256": "50ec760d46a8393c46fa55e508f32cde501a1510f3dac7e7e75092309ad1f790"
   },
   {
    "path": "cli/src/escrita-duravel.js",
@@ -337,6 +337,11 @@
    "path": "cli/test/a4b-hora-h-na-proposta-do-ia.test.js",
    "size": 2403,
    "sha256": "ffa904355cf9c159e7a7037f17a4729383c97d97dd5daa447ae5e0b4c876ec12"
+  },
+  {
+   "path": "cli/test/a4c1-modo-simulacao-no-env.test.js",
+   "size": 6560,
+   "sha256": "6c2326584b749740c876ccfab7a54b60cecc80d64efb45c83ce7fe39144e66d9"
   },
   {
    "path": "cli/test/a7-controlo-manual-avancado.test.js",
@@ -940,8 +945,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 35218,
-   "sha256": "b6532cd39f7ec3a2e5e01dc3b5c6c4cc2cd9b2118de98c9dcb2b2ba5e003f070"
+   "size": 35288,
+   "sha256": "d210be2af392c34a6e30a9e474ca94860622a7e2ba96381e72223eb0944ff845"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -3221,7 +3226,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "210d1dd127567ca3f94c30e05b94dcfbcb15e94da030f11f7a9fd2179ee7279e"
+   "sha256": "2d36db06fccb77f713c8597d673352d042000d9c2f8b31dd75696f89b1569875"
   }
  ]
 }
