@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3f57e97d	33083
+CHANGELOG.md	ed13b8bf	34884
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	bfc89ecb	99714
+FILES.baseline.json	09d8c29b	99870
 README.md	65ade6d7	32792
-ROADMAP.md	0b99caa5	167313
-SNIPER_PROJECT_STATUS-334.md	3d5e0aa6	790136
+ROADMAP.md	b45e9ac7	167523
+SNIPER_PROJECT_STATUS-335.md	3f2991b6	791497
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	17f2ab02	42343
+cli/src/app.js	693bef20	43212
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -46,7 +46,7 @@ cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
 cli/src/fundo-terminal.js	2d9b91af	4165
 cli/src/gravar-escolhas.js	f2c44365	3686
-cli/src/mapa-ecras.js	518e4fd9	3902
+cli/src/mapa-ecras.js	2c61b656	3958
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	a0d5a9ec	2597
@@ -63,6 +63,7 @@ cli/src/tema.js	f96f3437	2374
 cli/src/titulo-janela.js	3cb7b3ca	1596
 cli/src/trilho.js	b5918fba	1830
 cli/test/a1-enter-abre-o-ia.test.js	48ec67ae	5045
+cli/test/a2-ia-pede-a-conta.test.js	c3f4449f	6637
 cli/test/ajudas/abrir-turmas.js	6cf2b12c	899
 cli/test/ajudas/cwd-isolado.js	ddf7bdac	753
 cli/test/ao-vivo.test.js	b5768e07	3070
@@ -182,7 +183,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	baef1761	47414
-docs/DESIGN-iA.md	c8d7f468	35084
+docs/DESIGN-iA.md	bdcf4c07	35093
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -636,4 +637,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	3e78bcfb	488
+version.mjs	fe3e93ec	449

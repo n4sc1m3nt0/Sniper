@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.334 (round 334, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=334 · app=version.mjs ·
-app_sha256_12=6dd8393dd7cf (of everything below the app file's own
+**Fingerprint:** seq=335 · app=version.mjs ·
+app_sha256_12=d7d7f5e0ae08 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=aca88c4884fa (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 334) · matches the
+changelog_sha256_12=78e97107b665 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 335) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 335):** o dono disse `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a **A2**) e depois `fecha a ronda já`. `npm ci` na raiz e em `cli/`, `chicla` 0.4.0; `bump-round --verify` e `check-manifest` limpos à chegada (638/638). **Feito: A2.** Abrir o iA (Enter no Estado, `i`, clique) sem conta, ou com ela incompleta, mostra primeiro o fluxo das credenciais (o das Configurações) e, ao gravar, segue para o aviso do iA; Esc ou erro voltam ao Estado; com conta completa, ou sem como a reler, o iA abre como antes (`cli/src/app.js`: `abrirIA`, `aoTerminarCredenciais`; `mapa-ecras.js`, `docs/DESIGN-iA.md`). **Corrido:** `cli` 1136/1136 (1126 + 10), raiz 970/970, `tsc` limpo; 10 testes novos, 6 vistos a falhar antes (os outros 4 são guardas); 1 mutante vermelho. **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono: sem conta, carregar Enter no Estado e ver as credenciais e depois o aviso do iA; junta-se à **G-24**), o macOS, o CI. **Escolha minha:** com a conta incompleta (só o utilizador) o fluxo abre no passo «confirmar», como nas Configurações. **Open decisions (R335): nenhuma.** **Próxima tarefa:** a **A3** (o Enter final das boas-vindas leva ao iA, Esc leva ao Estado em demonstração; a página «Como funciona» ganha a frase simples do iA, sem jargão, D313).
 
 **Last updated (round 334):** o dono disse `avança` (sem decisões abertas): a **A1** do desenho da R333. **Feito:** com o iA disponível e fora da hora H (D160), o Enter no Estado abre o iA; sem o iA ou na hora H abre o detalhe, como antes, e o `d` abre sempre os detalhes. **Visto ao ler o código:** o Enter já abria o detalhe do alvo (D192, R207); a D316 (aceite) manda-o abrir o iA, por isso o detalhe passa a ser do `d` quando há iA (o alvo escolhido segue-se pelo nome, por isso o `d` mostra o mesmo). A ajuda `?` (larga e estreita) diz «o Enter abre o iA» ou «abre o detalhe dele» conforme o caso; o mapa de ecrãs e a tabela de `docs/DESIGN-CLI.md` dizem «Enter no estado»; o nome de qualquer tecla passa por `comIA` (a cor do iA, R271). O rodapé do Estado e o clique não mudaram. Código: `cli/src/app.js`, `ecra-ajuda.js`, `pecas.js`, `mapa-ecras.js` (quatro ficheiros, o último é uma linha do quadro). **Corrido:** `cli` 1126/1126 (1118 + 8), raiz 970/970, mock 36/36, `tsc` limpo, `npm run check` até ao fim (a consistência da ronda só passa depois do `bump-round`); 8 testes novos, os 4 que contam vistos a falhar antes (os outros 4 são guardas que já passavam: o Enter só a partir do estado, `d` com iA, o mapa tem a linha antiga como base); 6 mutantes vermelhos (Enter sempre detalhe, sem a guarda da hora H, Enter sempre iA, ajuda a ignorar a hora H, ajuda sempre detalhe, «iA» da ajuda sem a cor). **Não corrido:** a CLI num Terminal.app (gate do dono: carregar Enter no Estado e ver o iA abrir; a **G-24** passa a incluir a frase da ajuda a laranja), o mock end-to-end, o macOS, o CI. **Open decisions (R334): nenhuma.** **Próxima tarefa:** a **A2** (o iA começa pelo que falta; sem conta, pede a conta com a mesma gravação das Configurações); por ver como o iA pede a conta sem a deixar em ecrã nem em registo (regra 2).
 

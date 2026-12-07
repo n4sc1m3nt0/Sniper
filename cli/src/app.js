@@ -366,7 +366,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         else if (acao === 'paleta-tecla') definirPaleta(p => reduzirPaleta(p, { tecla, chave }));
         else if (acao === 'abrir-credenciais') { definirAnterior(null); definirEcra('credenciais'); }
         else if (acao === 'abrir-configuracoes') { definirCredenciais(lerCredenciaisSeguras(relerCredenciais, credenciais)); definirAnterior(null); definirCursorConfiguracoes(0); definirEcra('configuracoes'); }
-        else if (acao === 'abrir-assistente') { definirAnterior(null); definirEcra('assistente'); }
+        else if (acao === 'abrir-assistente') abrirIA();
         else if (acao === 'abrir-ensaio') { definirAnterior(null); definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirEcra('ensaio'); }
         else if (acao === 'fechar-ecra' || acao === 'saltar') definirEcra(null);
         else if (acao === 'voltar-boas-vindas') { definirPaginaBV(TOTAL_PAGINAS_DE_BOAS_VINDAS - 1); definirEcra('boas-vindas'); }
@@ -407,9 +407,24 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         if (lancarEnsaio) { definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirAnterior('arranque'); definirEcra('ensaio'); return; }
         definirEcra(null);
     };
+    const abrirIA = () => { // R335 (A2, D315): o iA começa pelo que falta; sem conta pede-a (o mesmo fluxo das Configurações) e só depois abre o aviso
+        const atual = escreverCredenciais && relerCredenciais ? lerCredenciaisSeguras(relerCredenciais, credenciais) : null;
+        if (atual && typeof atual === 'object') {
+            definirCredenciais(atual);
+            if (!credenciaisCompletas(atual)) { definirAnterior('ia'); definirEcra('credenciais'); return; }
+        }
+        definirAnterior(null);
+        definirEcra('assistente');
+    };
     const voltarOu = destino => { if (anterior === 'configuracoes') { definirAnterior(null); definirEcra('configuracoes'); } else definirEcra(destino); }; // o Esc volta um nível: às Configurações se foi delas que se veio
     const aoTerminarCredenciais = escreveu => { // ao voltar ao arranque relê-se o estado; se a leitura falha, fica o que se tinha
-        if (escreveu && relerCredenciais) { try { definirCredenciais(relerCredenciais()); } catch { /* fica o estado anterior */ } }
+        let atual = credenciais;
+        if (escreveu && relerCredenciais) { try { atual = relerCredenciais(); definirCredenciais(atual); } catch { /* fica o estado anterior */ } }
+        if (anterior === 'ia') { // R335 (A2): a conta pedida pelo iA; com ela completa segue para o aviso do iA, senão (Esc, erro) volta ao Estado
+            definirAnterior(null);
+            definirEcra(escreveu && credenciaisCompletas(atual) ? 'assistente' : null);
+            return;
+        }
         voltarOu('arranque');
     };
     const vista = () => {
