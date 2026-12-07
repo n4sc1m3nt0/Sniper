@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T19:50:45.129Z",
- "seal": "6ddd442443041b402fb7d7ae3670c453758075bd005d68ddbf8ebc643bd2b380",
+ "created": "2026-12-07T20:05:23.014Z",
+ "seal": "c76d6eb8381d4089aaf27a94fe64dc25a2198cd779ef6b30587e4fe900e54580",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 19248,
-   "sha256": "aca12effeccdbbced9cdc06cce84b2400cc62367330c9f17502448406082744d"
+   "size": 20243,
+   "sha256": "6d724cf295a5ca3059592a6c0acf0dbfd1e6d5a6e08e06dd5d1c099b30dd5ea2"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 32399,
-   "sha256": "745a9fcb9dc16d6a85cf99b236020c0272387b6469b047746722ed936499b9e2"
+   "size": 32459,
+   "sha256": "a5bbf310956d99614823d1ed72ed4f13b935a624891393a8482ceb43365f7819"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 168250,
-   "sha256": "0402852532339b7e1ed6747d74e01e233f37f87c5c7236a275dfbf01cf382a76"
+   "size": 168482,
+   "sha256": "9faf2ec1adadca8e8ee511da9e03601f377ebd6bc620a61f57f07f8afb7ca46d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-338.md",
-   "size": 794823,
-   "sha256": "88f000d12de3d680465dcb73822cfe11a1ca3bbf01a67c10dd267911666d33df"
+   "path": "SNIPER_PROJECT_STATUS-339.md",
+   "size": 795748,
+   "sha256": "93fa17143db5a5714a23397f9c77d04313e39b04aff483edf5c315489459dfca"
   },
   {
    "path": "chicla.policy.json",
@@ -95,8 +95,8 @@
   },
   {
    "path": "cli/src/assistente.js",
-   "size": 5438,
-   "sha256": "e31b302b04b03d4ce6f817e9854a187662283825042c8aa29a7018d1284107cb"
+   "size": 5792,
+   "sha256": "2e40de4f68a32f0be0d5fd849455111622323527c136219c3ee51fc0f1c06b20"
   },
   {
    "path": "cli/src/automacao.js",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/ecra-assistente.js",
-   "size": 19432,
-   "sha256": "f42484a1201eaf37d9a121b059ec664283e764c23f40a7909ea65bb796576a02"
+   "size": 19621,
+   "sha256": "15ad5fbb6c87c5dda37127ca726f5c8afd20dc8301c74c7e6da27508bd18adf2"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -334,6 +334,11 @@
    "sha256": "f4a5d936b732437417d1498fa45332fa70cacf2426d3d9740ec1efbbe59ca5b7"
   },
   {
+   "path": "cli/test/a4b-hora-h-na-proposta-do-ia.test.js",
+   "size": 2403,
+   "sha256": "ffa904355cf9c159e7a7037f17a4729383c97d97dd5daa447ae5e0b4c876ec12"
+  },
+  {
    "path": "cli/test/a7-controlo-manual-avancado.test.js",
    "size": 4962,
    "sha256": "9ed3647e8426ec288fa36000aee2217a52b1e5ea3e28569a26b93e8889303dfc"
@@ -370,8 +375,8 @@
   },
   {
    "path": "cli/test/assistente.test.js",
-   "size": 8709,
-   "sha256": "3999a6b1852c829a1ce2445e4f208cfd7cdabb531ebfbb853cc515afff4738e2"
+   "size": 8722,
+   "sha256": "b00f31d7c2eda1402192d057ca14de99954937c6420f8984f36e4b164575409f"
   },
   {
    "path": "cli/test/automacao.test.js",
@@ -935,8 +940,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 35203,
-   "sha256": "64624b3a67f614179d38e98f7db6e60ac0a81b8a948a96d2157c22ae0898f688"
+   "size": 35218,
+   "sha256": "b6532cd39f7ec3a2e5e01dc3b5c6c4cc2cd9b2118de98c9dcb2b2ba5e003f070"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -3216,7 +3221,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "8e8189c5f7f6aa6a8e612128ee0cac653cabd53ab5772504370e39bf19441d51"
+   "sha256": "210d1dd127567ca3f94c30e05b94dcfbcb15e94da030f11f7a9fd2179ee7279e"
   }
  ]
 }

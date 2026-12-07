@@ -96,7 +96,7 @@ test('resumoDaProposta: igual, indisponível, recusada (sem «escrita») e sem n
     assert.equal(recusada.escrita, false);
     assert.equal(recusada.diff, null);
     assert.equal(recusada.linhas.length, 3);
-    assert.deepEqual(resumoDaProposta(['A fazer login (via .env)...']), { escrita: false, linhas: [], diff: null });
+    assert.deepEqual(resumoDaProposta(['A fazer login (via .env)...']), { escrita: false, horaH: null, linhas: [], diff: null });
     const grande = resumoDaProposta(['PROPOSTA', `x${'y'.repeat(500)}`, ...Array.from({ length: 300 }, (_, i) => `DIFF + UC${i}: a`)]);
     assert.equal(grande.linhas[0].length, 200);
     assert.equal(grande.diff.itens.length, 100);

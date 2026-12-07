@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.338 (round 338, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.339 (round 339, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=338 · app=version.mjs ·
-app_sha256_12=49512fe270f9 (of everything below the app file's own
+**Fingerprint:** seq=339 · app=version.mjs ·
+app_sha256_12=16fb206434d6 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=fcf25700feaf (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 338) · matches the
+changelog_sha256_12=e8d36c480715 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 339) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 339):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A4b**). **Feito: A4b.** O ecrã da proposta do iA mostra «Hora H: …» numa linha própria (`resumoDaProposta` devolve `horaH`; `cli/src/assistente.js`, `cli/src/ecra-assistente.js`); o diff dizia já «~ Hora H» (A4a) e o «sim» é o de sempre. **Corrido:** `cli` 1153/1153 (1150 + 3), raiz 976/976 (não mexida; corrida na R338), `tsc` limpo; 3 testes novos, 2 vistos a falhar antes; 2 mutantes vermelhos e **1 sobrevivente** (o espaço reservado à linha, sem teste que o apanhe). **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono, junta-se à **G-24**: ver a linha «Hora H» na proposta), o macOS, o CI. **Open decisions (R339): nenhuma.** **Próxima tarefa:** a **A4c** (o modo: o iA escreve só `DRY_RUN=true` no `.env`, com «sim», pelo caminho com `fsync` das credenciais; D322).
 
 **Last updated (round 338):** o dono disse `ok` às **D320 a D322** (a A4 inverte a I5a-3 e parte-se). **Feito: A4a.** Com um só momento de abertura para todas as UCs, a proposta leva `diaExecucao` e `horaExecucao`; o diff diz `Hora H`; o «sim» escreve-os com o resto (`src/proposta.js`, `src/aplicarProposta.js`, `src/assistente.js`). **Corrido:** raiz 976/976, `tsc` limpo, `npm run check` inteiro; 6 testes novos, 4 vistos a falhar antes; 2 mutantes vermelhos. **Não corrido:** o mock end-to-end, o assistente a sério (site real), o macOS, o CI. **Limite:** só o núcleo; o ecrã do iA ainda não tem a fase da hora H nem do modo. **Open decisions (R338): nenhuma.** **Próxima tarefa:** a **A4b** (o iA mostra a hora H da proposta e a que está no config e pede o «sim»; depois a A4c, o modo).
 

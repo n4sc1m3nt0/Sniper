@@ -72,11 +72,12 @@ function Proposta({ proposta, texto, cursor, interior, espaco }) {
     const diff = proposta.diff;
     const itens = diff?.estado === 'mudancas' ? diff.itens : [];
     const lugarDoDiff = Math.min(itens.length, Math.max(3, Math.floor(espaco / 2)));
-    const lugarDasTurmas = Math.max(1, espaco - lugarDoDiff - 7);
+    const lugarDasTurmas = Math.max(1, espaco - lugarDoDiff - 7 - (proposta.horaH ? 1 : 0));
     const turmas = proposta.linhas.slice(0, lugarDasTurmas);
     const maisTurmas = proposta.linhas.length - turmas.length;
     return [
         titulo('PROPOSTA', interior),
+        ...(proposta.horaH ? [linha('horaH', T.dados, `Hora H: ${proposta.horaH}`)] : []), // A4b (D320): o momento em que abrem as inscrições, sempre à vista
         ...turmas.map((l, i) => linha(`t${i}`, T.texto, l)),
         ...(maisTurmas > 0 ? [linha('mt', T.secundario, `  … +${maisTurmas} linhas`)] : []),
         ...(diff?.estado === 'mudancas' ? [
