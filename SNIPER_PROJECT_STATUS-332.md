@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.331 (round 331, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.332 (round 332, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=331 · app=version.mjs ·
-app_sha256_12=02dd44f7aa6b (of everything below the app file's own
+**Fingerprint:** seq=332 · app=version.mjs ·
+app_sha256_12=804fbecc8545 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=a9212d57bd7c (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 331) · matches the
+changelog_sha256_12=262e9f95f884 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 332) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 332):** o dono viu a R331 e disse que o onboarding «parece uma cópia do roadmap» e pediu algo como a saudação de um setup wizard; propus o texto e três decisões e disse `Excelente, avança`: **D312 a D314 aceites**. **Feito:** as três páginas de texto das boas-vindas passam a «Bem-vindo ao Sniper», «Como funciona» (três passos numerados e a nota de que está em simulação) e «O que vais precisar» (utilizador e palavra-passe, guardados só neste computador); a página «O iA» e o guia do iA que a R331 pusera na página dos passos saem (D313); as regras de desenvolvimento (uma conta e uma sessão, gravação incerta, `.env`) saem das boas-vindas e ficam na ajuda e no README (D314); a descrição do passo Conta fala em «guardados só neste computador». O número de páginas, as teclas e o `s` não mudaram. A linha do iA nas Configurações **fica** (a R331 só perde o guia do onboarding). Código: `cli/src/ecra-arranque.js` e uma linha em `cli/src/app.js`. **Corrido:** `cli` 1118/1118, raiz 970/970, mock 36/36, `tsc` limpo, `npm run check` inteiro; testes escritos antes e vistos a falhar (7); 5 mutantes vermelhos (`.env` e git no texto, regras de desenvolvimento, passo sem número, o iA na saudação, o título antigo). O texto do passo Ensaio ficou como estava, porque a D138 manda dizer que o ensaio entra no site real. **Não corrido:** a CLI num Terminal.app (gate do dono: ver as quatro páginas), o mock end-to-end, o macOS, o CI. **Open decisions (R332): nenhuma.** **Próxima tarefa:** a **C6.3**, depois dos gates G-13 e G-14 do dono; sem eles, o que o dono escolher.
 
 **Last updated (round 331):** o dono disse `instala npm chicla e avança` (sem decisões abertas): a **U16b**, e a **U16 fica feita**. `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (635/635). **Feito:** (1) as Configurações ganham, por baixo do título, a linha `iA  Para pedir ajuda ao iA: Esc volta ao Estado e i abre-o.` (`cli/src/ecra-configuracoes.js`, na cor do iA); (2) a página dos passos das boas-vindas ganha o guia `iA  Opcional: depois dos passos, no Estado, carrega em i e o iA ajuda a preparar a proposta de turmas.` (`cli/src/ecra-arranque.js`, na cor do iA); (3) `cli/src/app.js` passa `comAssistente` aos dois ecrãs. Ambas só aparecem com o iA disponível e são só texto: não são linhas da lista (continuam cinco), não se clicam e a tecla `i` continua a ser só do Estado (as Configurações e as boas-vindas não abrem nada por cima), por isso o texto manda sair primeiro. **Leitura da D309:** «guia opcional no onboarding» tomado como a dica na página dos passos (as boas-vindas não abrem o iA, D191); a linha das Configurações diz como chegar ao iA em vez de repetir a próxima ajuda do Estado. Se o dono queria que o iA corresse mesmo dentro do onboarding, é uma ronda própria (o iA entra no site real, D160, e no arranque ainda não há credenciais). **Corrido:** `cli` 1119/1119 (1103 + 16), raiz 970/970, mock 36/36, `tsc` limpo, `npm run check` inteiro; 16 testes novos, os 5 que contam vistos a falhar antes (os outros 11 são guardas que já passavam: sem iA nada aparece, o ecrã não ganha linhas a 80×24, 100×30 e 120×34); 7 mutantes vermelhos (linha sempre visível, sem a cor do iA nas duas, texto com a tecla errada, `comAssistente` por passar nos dois ecrãs). **Não corrido:** a CLI num Terminal.app (gate do dono: a **G-24** passa a incluir estas duas linhas a laranja), o mock end-to-end, o macOS, o CI no GitHub. **Open decisions (R331): nenhuma.** **Próxima tarefa:** a **C6.3** (publicar o site e a primeira release, depende dos gates G-13 e G-14 do dono); sem eles, o que o dono escolher.
 
@@ -446,6 +448,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 332: as boas-vindas reescritas como a saudação de um assistente de instalação (Bem-vindo, Como funciona, O que vais precisar); o iA e o jargão de desenvolvimento saem do onboarding (D312 a D314); 1118 testes na `cli/`.
 - Done: round 331: U16b: o iA como guia opcional na página dos passos das boas-vindas e uma linha do iA no topo das Configurações (só texto, na cor do iA, só com o iA disponível); a U16 fica feita; 16 testes novos na `cli/`.
 - Done: round 330: U16a: o painel permanente do iA no Estado com a próxima ajuda (regras puras, `cli/src/proxima-ajuda.js`); 13 testes novos na `cli/`.
 - Done: round 324: U15a: as Configurações ganham a linha Turmas (D307 a D310 aceites: U15, U14, U16, depois a C6.3); 6 testes novos na `cli/`.

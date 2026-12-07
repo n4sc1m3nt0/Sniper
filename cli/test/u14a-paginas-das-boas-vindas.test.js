@@ -31,16 +31,24 @@ test('as páginas: três de texto e a quarta, a dos passos, que o ecrã desenha;
     }
 });
 
-test('o texto não promete o que o projeto não faz: simula por omissão, uma conta, sem servidor', () => {
-    const todo = lido(PAGINAS_DE_BOAS_VINDAS.flatMap(p => p.paragrafos).join(' '));
-    assert.match(todo, /simula/i);
-    assert.match(todo, /Gravar/);
-    assert.match(todo, /uma conta/i);
-    assert.match(todo, /\.env/);
-    assert.doesNotMatch(todo, /inteligência artificial|modelo de linguagem de última/i);
+test('o texto fala como um assistente de instalação (R332, D312 a D314): saudação, como funciona e o que é preciso; sem jargão de desenvolvimento nem o iA', () => {
+    const todo = lido(PAGINAS_DE_BOAS_VINDAS.map(p => `${p.nome} ${p.paragrafos.join(' ')}`).join(' '));
+    assert.match(PAGINAS_DE_BOAS_VINDAS[0].nome, /Bem-vindo/);
+    assert.match(todo, /utilizador e palavra-passe/i);
+    assert.match(todo, /só neste computador/i);
+    assert.match(todo, /simulação/i);
+    assert.match(todo, /nada é gravado/i);
+    assert.match(todo, /turmas/i);
+    assert.doesNotMatch(todo, /\.env|incerta|sessão|git|zip|Intelligent|Auto\b|\biA\b|assistente|regra|modelo de linguagem|inteligência artificial/i);
 });
 
-for (const [i, titulo] of [[0, 'O QUE É O SNIPER'], [1, 'O QUE FAZ E O QUE NÃO FAZ'], [2, 'O IA']]) {
+test('«Como funciona» tem os três passos numerados', () => {
+    const p = PAGINAS_DE_BOAS_VINDAS[1];
+    assert.equal(p.nome, 'Como funciona');
+    for (const n of [1, 2, 3]) assert.ok(p.paragrafos.some(x => x.startsWith(`${n}. `)), `passo ${n}`);
+});
+
+for (const [i, titulo] of [[0, 'BEM-VINDO AO SNIPER'], [1, 'COMO FUNCIONA'], [2, 'O QUE VAIS PRECISAR']]) {
     test(`página ${i + 1}: mostra «${titulo}», o «Página ${i + 1} de 4» e o primeiro parágrafo; sem a barra de passos`, () => {
         const q = vindas(i);
         assert.ok(q.toUpperCase().includes(titulo.toUpperCase()), q);

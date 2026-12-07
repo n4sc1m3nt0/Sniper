@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R331 (U16b, D309): o iA como guia opcional no onboarding (a página dos passos das boas-vindas) e uma linha do iA no topo das Configurações.
+// R331 (U16b, D309): uma linha do iA no topo das Configurações. (R332, D313: o guia do iA no onboarding saiu; as boas-vindas não falam do iA.)
 // Só texto, na cor do iA, e só quando o iA está disponível (`comAssistente`): sem ele nada promete a tecla `i`. Nenhuma linha nova se escolhe nem
 // se clica (as cinco linhas das Configurações e as suas regiões não mudam) e o ecrã nunca ganha linhas. A tecla `i` continua a ser só do Estado
 // (as boas-vindas e as Configurações não abrem nada por cima), por isso o texto manda sair primeiro.
@@ -53,30 +53,17 @@ test('Configurações: a linha do iA não é uma linha da lista (continuam cinco
     assert.equal(LINHAS_DAS_CONFIGURACOES.length, 5);
 });
 
-test('Boas-vindas, página dos passos: com o iA disponível há um guia opcional, na cor do iA, que manda ir ao Estado e carregar em i', () => {
-    const quadro = passos({ comAssistente: true });
-    const q = lido(quadro);
-    assert.match(q, /iA .*opcional/i);
-    assert.match(q, /Estado/);
-    assert.match(q, /\bi\b/);
-    assert.match(quadro, COR_DO_IA);
-});
-
-test('Boas-vindas, página dos passos: sem o iA disponível o guia não aparece', () => {
-    const quadro = passos({});
-    assert.doesNotMatch(lido(quadro), /iA .*opcional/i);
-    assert.doesNotMatch(quadro, COR_DO_IA);
-});
-
-test('Boas-vindas: o guia só está na página dos passos, não nas três de texto', () => {
-    for (let pagina = 0; pagina < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1; pagina += 1) {
-        assert.doesNotMatch(lido(passos({ comAssistente: true, pagina })), /iA .*carrega em i/i, `página ${pagina}`);
+test('Boas-vindas (R332, D313): o iA não aparece no onboarding, nem com o iA disponível, em nenhuma das quatro páginas', () => {
+    for (let pagina = 0; pagina < TOTAL_PAGINAS_DE_BOAS_VINDAS; pagina += 1) {
+        const quadro = passos({ comAssistente: true, pagina });
+        assert.doesNotMatch(lido(quadro), /\biA\b|assistente/i, `página ${pagina}`);
+        assert.doesNotMatch(quadro, COR_DO_IA, `página ${pagina}`);
     }
 });
 
 for (const [colunas, linhas] of TAMANHOS) {
-    test(`Boas-vindas a ${colunas}×${linhas}: o guia do iA não faz o ecrã ganhar linhas e os passos continuam todos lá`, () => {
-        const q = semCor(passos({ comAssistente: true, comAutomacao: true }, colunas, linhas));
+    test(`Boas-vindas a ${colunas}×${linhas}: a página dos passos continua com ${linhas} linhas e os passos todos`, () => {
+        const q = semCor(passos({ comAutomacao: true }, colunas, linhas));
         assert.equal(q.split('\n').length, linhas);
         for (const nome of ['Conta', 'Turmas', 'Ensaio', 'Automação', 'Pronto']) assert.match(q, new RegExp(nome));
     });
@@ -100,19 +87,14 @@ test('na App: com o iA ligado, as Configurações mostram a linha do iA; sem ele
     cleanup();
 });
 
-test('na App: no primeiro arranque, a página dos passos mostra o guia só com o iA ligado', async () => {
-    const vistos = [];
-    for (const extra of [{ lancarAssistente: () => {} }, {}]) {
-        const a = render(h(App, { arranque: NADA, boasVindas: { turmasPorEscolher: 5 }, semMovimento: true, escreverCredenciais: () => ({}), relerCredenciais: () => NADA, ...extra }));
-        await esperar();
-        for (let i = 0; i < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1; i += 1) { a.stdin.write('\r'); await esperar(); }
-        vistos.push(lido(a.lastFrame()));
-        a.unmount();
+test('na App: no primeiro arranque, com o iA ligado, nenhuma página das boas-vindas fala do iA', async () => {
+    const a = render(h(App, { arranque: NADA, boasVindas: { turmasPorEscolher: 5 }, semMovimento: true, escreverCredenciais: () => ({}), relerCredenciais: () => NADA, lancarAssistente: () => {} }));
+    await esperar();
+    for (let i = 0; i < TOTAL_PAGINAS_DE_BOAS_VINDAS; i += 1) {
+        assert.doesNotMatch(lido(a.lastFrame()), /\biA\b|assistente/i, `página ${i + 1}`);
+        a.stdin.write('\r'); await esperar();
     }
-    assert.match(vistos[0], /PASSO/);
-    assert.match(vistos[0], /iA .*opcional/i);
-    assert.match(vistos[1], /PASSO/);
-    assert.doesNotMatch(vistos[1], /iA .*opcional/i);
+    a.unmount();
 });
 
 test('na App: nas Configurações e nas boas-vindas a tecla i continua a não abrir o iA por cima', async () => {

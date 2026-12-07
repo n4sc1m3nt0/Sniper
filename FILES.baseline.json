@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T11:54:52.951Z",
- "seal": "810c90e9ac7297a0191e733590e13442d71aa2dfb0a8d4fec6ad50c5fc47cfd8",
+ "created": "2026-12-07T12:13:42.867Z",
+ "seal": "46b942fe7587a4dab66ccff174075dd52a072774a16f782a09450a2164c032d6",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 28504,
-   "sha256": "924503dabc98e2e41ba4f07977300a8cbce6e9f6f4b27b34c97115145d8f3c66"
+   "size": 29973,
+   "sha256": "e4720932e1f8c1f40e2e8ed51233035b7fd04e7ae72ac0664c43853bc799a4e9"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 31986,
-   "sha256": "58cab8cf3e509e47039396914e0db04bd859f86b97bff41e868d288241dc48d4"
+   "sha256": "fb2c02b38dd5f7f233b66bb2612277c8c898ce286095846ff65149fe3516439b"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 164741,
-   "sha256": "ec6763ad8d33e9b3c886aeb6b54bfd172518f59a59e8cd01cd5e3df03234ae6e"
+   "size": 165123,
+   "sha256": "3fb2ab3b2b3fceeed03a277ae67d4137753f81d2b025063160cc3605bf9fbdd1"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-331.md",
-   "size": 785678,
-   "sha256": "d2ab5d12510373d6cb44c1c0f8c8263a39fce997c4ccc20850f5e2a556b2f958"
+   "path": "SNIPER_PROJECT_STATUS-332.md",
+   "size": 787553,
+   "sha256": "d43bb9db33403fdfd0d0fd028efedd7ba02e2d20fb07a20d51de7e4821611d20"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 42241,
-   "sha256": "d9a637d9a23f86eb568796e35d8c5528f3049a6cda1af7d3711c559b8a4235d3"
+   "size": 42199,
+   "sha256": "a97a14883dea19710b9b885a7286ec1ac634955e21eb2e247b8e14400f265db6"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -155,8 +155,8 @@
   },
   {
    "path": "cli/src/ecra-arranque.js",
-   "size": 11028,
-   "sha256": "c6b1a06f19acb82e86ac89ce0c8888d7a9fabc8d83a20455e1103837344d7969"
+   "size": 10580,
+   "sha256": "35c4094d28b7a5e3ccdf17d2253aaaa129d1d11c17933f756f3e9cffcee4514f"
   },
   {
    "path": "cli/src/ecra-assistente.js",
@@ -755,8 +755,8 @@
   },
   {
    "path": "cli/test/u14a-paginas-das-boas-vindas.test.js",
-   "size": 8550,
-   "sha256": "79dca0c6bf07f2675754719838b7abff12c4ea5c6510ef6a79836b3dc3a2df71"
+   "size": 9103,
+   "sha256": "e5b09dbadea20df2c3f4a1a4ec8ede3378382b3bac83595eea36f353c3b47265"
   },
   {
    "path": "cli/test/u14b1-estado-em-demonstracao.test.js",
@@ -785,8 +785,8 @@
   },
   {
    "path": "cli/test/u16b-ia-no-onboarding-e-nas-configuracoes.test.js",
-   "size": 6939,
-   "sha256": "6fb3e46b0d7fb7582feb12edec50802f4665f45f53d24249b0c384b218691990"
+   "size": 6248,
+   "sha256": "8dc7719139f4fd5f2b72643acd01f8f65969058cef5351e9d0ca8ce585d32d23"
   },
   {
    "path": "cli/test/u2-terminal-app-24-bits.test.js",
@@ -3181,7 +3181,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "1252160a195224fd7a05c19595a49c3d49d9efa3eb58bbad86ed458a2be1df4a"
+   "sha256": "dc427e395b453c8ed1d7318bea9f0f6001cdae38a47d6e1f1cb49c79535bfe8a"
   }
  ]
 }

@@ -4,12 +4,12 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { passosDoOnboarding } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
 const DESCRICAO = {
-    Conta: 'Credenciais do InforEstudante, guardadas só no .env desta pasta.',
+    Conta: 'O teu utilizador e palavra-passe do InforEstudante, guardados só neste computador.',
     Turmas: 'Escolher as turmas de cada grupo da proposta.',
     Ensaio: 'Um ensaio que entra no site real com a tua conta, sem gravar nada.',
     Automação: 'Agendador sozinho e despertar do Mac (só macOS).',
@@ -17,39 +17,39 @@ const DESCRICAO = {
 };
 
 /**
- * R326 (U14a, D307): as três páginas de texto das boas-vindas; a quarta, a dos passos, é desenhada pelo ecrã.
- * Só texto fixo: nada aqui lê o `.env` nem o computador, e nada promete mais do que o projeto faz (README, D28, regras 1, 4 e 5).
+ * R326 (U14a, D307), reescritas na R332 (D312 a D314): as três páginas de texto das boas-vindas, como a saudação de um assistente de instalação:
+ * bem-vindo, como funciona, o que é preciso. Sem jargão de desenvolvimento (as regras ficam na ajuda e no README) e sem o iA (D313).
+ * Só texto fixo: nada aqui lê o `.env` nem o computador, e nada promete mais do que o projeto faz (simula por omissão, README, D28).
+ * A quarta página, a dos passos, é desenhada pelo ecrã.
  */
 export const PAGINAS_DE_BOAS_VINDAS = [
     {
-        nome: 'O que é o Sniper',
+        nome: 'Bem-vindo ao Sniper',
         paragrafos: [
-            'O Sniper inscreve-te nas turmas do InforEstudante à hora em que as inscrições abrem, na tua conta e no teu computador.',
-            'Corre nesta pasta e não há servidor: as credenciais ficam no ficheiro .env, fora do git e dos zips.'
+            'Vamos deixar tudo pronto para as tuas inscrições. Demora poucos minutos e podes parar quando quiseres.',
+            'O Sniper inscreve-te nas turmas no instante em que as inscrições abrem.'
         ]
     },
     {
-        nome: 'O que faz e o que não faz',
+        nome: 'Como funciona',
         paragrafos: [
-            'Por omissão simula: faz tudo menos o clique final em «Gravar». Só grava a sério depois de o modo real ser ativado.',
-            'É para uma conta e uma sessão: serve para te inscreveres a ti, nunca a outras pessoas.',
-            'Se uma gravação não puder ser confirmada, fica «incerta» e confere-se a lista antes de tentar outra vez.'
+            '1. Escolhes as turmas, por ordem de preferência.',
+            '2. O Sniper espera pela hora de abertura e inscreve-te por ti.',
+            '3. Acompanhas tudo em direto neste ecrã.',
+            'Para já está em simulação: nada é gravado no site até ativares o modo real.'
         ]
     },
     {
-        nome: 'O iA',
+        nome: 'O que vais precisar',
         paragrafos: [
-            'O iA (Intelligent Auto) é o assistente: regras, pesquisa e estatística local, sem modelo de linguagem.',
-            'Ajuda a preparar a proposta de turmas e diz porquê. É opcional: abre-se com a tecla i no Estado.'
+            'O teu utilizador e palavra-passe do InforEstudante.',
+            'Ficam guardados só neste computador e a palavra-passe nunca aparece no ecrã.'
         ]
     }
 ];
 
 /** As três de texto mais a dos passos. */
 export const TOTAL_PAGINAS_DE_BOAS_VINDAS = PAGINAS_DE_BOAS_VINDAS.length + 1;
-
-/** R331 (U16b, D309): o guia opcional do iA na página dos passos; promete só o que é verdade (a tecla `i` no Estado; nada se grava). */
-export const GUIA_DO_IA = 'Opcional: depois dos passos, no Estado, carrega em i e o iA ajuda a preparar a proposta de turmas.';
 
 const marca = (feito, atual) => (feito ? { simbolo: '✓', cor: T.sucesso } : atual ? { simbolo: '●', cor: T.texto } : { simbolo: '○', cor: T.secundario });
 
@@ -85,7 +85,7 @@ function emColunas({ largo, colunas, corpo, painel }) {
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
-export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, comAssistente = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
+export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao });
@@ -116,7 +116,6 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
             const { simbolo, cor } = marca(p.feito, i + 1 === atual);
             return linha(p.nome, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, p.nome.padEnd(10)), h(Text, { color: T.secundario }, DESCRICAO[p.nome]));
         }),
-        ...(comAssistente ? [branco('sp4'), linha('ia', h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, GUIA_DO_IA))] : []), // R331 (U16b, D309): o iA como guia opcional; só texto, o `i` é do Estado
         ...(largo ? [] : [branco('sp3'), linha('nota', h(Text, { color: T.secundario }, nota))])
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
