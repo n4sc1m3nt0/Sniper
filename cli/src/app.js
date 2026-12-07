@@ -349,6 +349,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
         const pedido = acaoDoClique({ evento, regioes, ecra });
         if (!pedido) return;
+        if (pedido.tipo === 'turma') { cliqueDoEcra.current?.(pedido.indice); return; } // R322 (U12d-4): a turma do grupo aberto; o ecrã é que sabe mover o cursor
         if (pedido.tipo === 'linha') { cliqueDoEcra.current?.(pedido.indice); return; } // R320 (U12d-2): a linha das Configurações; o ecrã é que sabe mover o cursor
         if (pedido.tipo === 'alvo') { const alvo = estadoVisto.alvos[pedido.indice]; if (alvo) definirAlvoNome(alvo.nome); return; } // a lista pode ter mudado desde a medida: fora dela, nada
         const acao = acaoDeTecla(pedido.tecla, {});
@@ -380,7 +381,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => voltarOu(null), ...tamanho });
     if (ecra === 'ensaio') return h(FluxoEnsaio, { aoSair: exit, modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
     if (ecra === 'configurar') return h(FluxoConfigurar, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarConfigurar, semMovimento, aoTerminar: () => { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }, ...tamanho }); // R222 (U7c): o Esc volta às turmas, que leem a proposta de novo
-    if (ecra === 'turmas') return h(FluxoTurmas, { modo: estado.modo, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else definirEcra(null); }, aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
+    if (ecra === 'turmas') return h(FluxoTurmas, { modo: estado.modo, cliqueRef: cliqueDoEcra, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else definirEcra(null); }, aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjuda, { modo: estado.modo, hora: estado.hora, teclas: vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });

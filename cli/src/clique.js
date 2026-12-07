@@ -7,13 +7,14 @@ import { regiaoEm, TECLAS_CLICAVEIS } from './regioes.js';
 
 const ID_DE_ALVO = /^alvo:(\d+)$/;
 const ID_DE_LINHA = /^linha:(\d+)$/;
+const ID_DE_TURMA = /^turma:(\d+)$/;
 
 /**
  * @param {{ evento?: any, regioes?: any, ecra?: string | null }} [pedido]
- * @returns {{ tipo: 'tecla', tecla: string } | { tipo: 'alvo', indice: number } | { tipo: 'linha', indice: number } | null}
+ * @returns {{ tipo: 'tecla', tecla: string } | { tipo: 'alvo', indice: number } | { tipo: 'linha', indice: number } | { tipo: 'turma', indice: number } | null}
  */
 export function acaoDoClique({ evento, regioes, ecra } = {}) {
-    if (ecra !== null && ecra !== 'configuracoes' && ecra !== 'detalhes') return null; // R320 (U12d-2) e R321 (U12d-3): o Estado, as Configurações e os Detalhes; os outros ecrãs são das fatias seguintes
+    if (ecra !== null && ecra !== 'configuracoes' && ecra !== 'detalhes' && ecra !== 'turmas') return null; // R320 a R322 (U12d-2 a U12d-4): o Estado, as Configurações, os Detalhes e as Turmas; os outros ecrãs são das fatias seguintes
     if (!evento || evento.tipo !== 'carrega' || evento.botao !== 'esquerdo') return null;
     if (evento.shift || evento.alt || evento.ctrl) return null;
     const regiao = regiaoEm(regioes, evento.x, evento.y);
@@ -21,6 +22,10 @@ export function acaoDoClique({ evento, regioes, ecra } = {}) {
     if (ecra === 'configuracoes') { // as linhas só movem o cursor; abrir é o Enter (D305)
         const linha = ID_DE_LINHA.exec(regiao.id);
         return linha ? { tipo: 'linha', indice: Number(linha[1]) } : null;
+    }
+    if (ecra === 'turmas') { // as turmas do grupo aberto só movem o cursor; marcar é o Espaço (D305)
+        const turma = ID_DE_TURMA.exec(regiao.id);
+        return turma ? { tipo: 'turma', indice: Number(turma[1]) } : null;
     }
     if (ecra === null && TECLAS_CLICAVEIS.has(regiao.id)) return { tipo: 'tecla', tecla: regiao.id };
     const alvo = ID_DE_ALVO.exec(regiao.id);

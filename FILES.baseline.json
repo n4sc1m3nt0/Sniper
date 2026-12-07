@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T00:02:28.008Z",
- "seal": "eb4d91b4b908b8677f8679b1da2b2259779596fa46d0fb904e28f3b1819195d3",
+ "created": "2026-12-07T08:40:32.286Z",
+ "seal": "6000b0325421b6d23ef99265af767518cf4370fd8a5b94566a489bbc47494e19",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 37653,
-   "sha256": "57f1aef0a83b04d654243df2fcab68ae6476dd9dbf656e59125e2f790e841096"
+   "size": 38978,
+   "sha256": "a4c24d9d24d4bc85452b6b9edf7558ca19af952811c7a8d0964f8450f5525954"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 31112,
-   "sha256": "9df59590bb2ce628d18339790579dded23d753d2ecb9ebba6095d37b83a6f560"
+   "size": 31232,
+   "sha256": "c18e585955a0e3e96ee8919b3029b622f28e492db6501df7cf4e44bb858c6451"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 160817,
-   "sha256": "cea592aaab6ce10a3c3bcfa0bc105f22c0476cac8aa0ca3d7856989ceeed1a62"
+   "size": 161055,
+   "sha256": "2a55cbdd357cfa2b33eda584a465b8c393e5f8b22cdc2a0c1f9deb146ca7ea55"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-321.md",
-   "size": 773298,
-   "sha256": "46d9558f22bb6ae2c3ee5fbe4d21b769515298e022b05140390691d32dda9f9c"
+   "path": "SNIPER_PROJECT_STATUS-322.md",
+   "size": 774260,
+   "sha256": "58045e13499a8389a77cf7145e0aa79c8aeb58914e42227e5ce61aa30a8529ca"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 37203,
-   "sha256": "c5a8d447e6b79bb197bcd9816722f1b9aa74f046f092946931c2d274b6408dd6"
+   "size": 37394,
+   "sha256": "0134dc68e7207a6a1d7bfd2a83a50b320cc7c3b2b35a5a4592e5c083e2618990"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -110,8 +110,8 @@
   },
   {
    "path": "cli/src/clique.js",
-   "size": 2133,
-   "sha256": "eed152b00ab67e166a66f884299176697590fdcba8b2bd704ec91bbecf4b29e8"
+   "size": 2475,
+   "sha256": "b7d5e292ca42878e7c8ca8405a04d0e594179d3589539584b36db1e05d25eab4"
   },
   {
    "path": "cli/src/configurar.js",
@@ -195,8 +195,8 @@
   },
   {
    "path": "cli/src/ecra-escolher-turmas.js",
-   "size": 22268,
-   "sha256": "4a5191996db177217793ca2196e71870ac84e6c1e3888859ce206ae4e0a89e3b"
+   "size": 22938,
+   "sha256": "507aee5ac572de17fcf323067457078055ba864138ffba705ea32bf2e0aa0398"
   },
   {
    "path": "cli/src/ecra-paleta.js",
@@ -719,6 +719,11 @@
    "sha256": "0f6b0d8c6dd8eb442c20dc31b777cbe57299fa9176626c9cdb5474dee61e0bab"
   },
   {
+   "path": "cli/test/u12d4-cliques-nas-turmas.test.js",
+   "size": 5978,
+   "sha256": "7e23eb92e791d3e75e9cdcf032af179822e948dd9e95139a4de7dd1e9a58daef"
+  },
+  {
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
    "size": 4334,
    "sha256": "35b8561481c5b64bd34fc2f2c0a91c77db9b5dd8b51e6e1ba56923d7d157f3df"
@@ -855,8 +860,8 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 45272,
-   "sha256": "096635ba2432c61cad58bf307750a40087e96cc8e9f3c5463d742a20c7818bd8"
+   "size": 45625,
+   "sha256": "a422a1bcdafb8c158a27ddd9e6f3d70c7909ec238c160541513f70895eb7b759"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -1792,6 +1797,11 @@
    "path": "docs/archive/status/status-archive-done-311-311.md",
    "size": 466,
    "sha256": "dfd6df5b70dfb0cc1aee51a4d405804354b55a053f608f7d425a9d21c2de065b"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-312-312.md",
+   "size": 490,
+   "sha256": "fddf55b1cf0c69397ecceb09e0ba4447a3fc050040c71f68390d7a4cb2cd10e0"
   },
   {
    "path": "docs/archive/status/status-archive-done-32-44.md",
@@ -3106,7 +3116,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "86f97a8a1d03e4a770cb3edd4c8ed2ac479703237275325c607a48a499621a78"
+   "sha256": "2ffb834a43a749aceae99802aeb2ae65ac1e7bc47ffc043b91e1c893f94d79a7"
   }
  ]
 }

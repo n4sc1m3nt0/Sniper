@@ -230,7 +230,7 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
  * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes }) {
+export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes, cliqueRef }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
     const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
@@ -248,6 +248,17 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
         }
         redesenhar();
     };
+    useEffect(() => { // R322 (U12d-4, D305): um clique numa turma só move o cursor (como ↑↓); nunca marca, avança nem grava, e com a pergunta de saída aberta não faz nada
+        if (!cliqueRef) return undefined;
+        cliqueRef.current = indice => {
+            const grupo = grupos[estado.current.indice];
+            if (perguntar.current || !grupo || !Number.isInteger(indice) || indice < 0 || indice >= grupo.oferta.length) return;
+            nota.current = null;
+            estado.current = { ...estado.current, cursor: indice };
+            redesenhar();
+        };
+        return () => { cliqueRef.current = null; };
+    }, [cliqueRef]);
     useInput((entrada, chave) => {
         if (perguntar.current) { // a pergunta engole a tecla: só Enter sai, o resto fecha a pergunta
             const saida = perguntar.current;
