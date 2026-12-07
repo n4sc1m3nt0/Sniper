@@ -287,10 +287,10 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
     if (tecla === 'e') return livre && comEnsaio && !janela ? 'abrir-ensaio' : null;
     if (tecla === 'i') return livre && comAssistente && !janela ? 'abrir-assistente' : null; // o assistente entra no site real, como o ensaio (D160)
     if (tecla === 'c') return livre && comConfiguracoes ? 'abrir-configuracoes' : null;
-    if (!ecra || ecra === 'detalhes') { // R207 (U5b, D192): ↑↓ escolhem o alvo no estado e nos detalhes; o Enter abre o detalhe dele a partir do estado
+    if (!ecra || ecra === 'detalhes') { // R207 (U5b, D192): ↑↓ escolhem o alvo no estado e nos detalhes; o Enter, a partir do estado, abre o iA (R334, A1, D316) ou, sem iA ou perto da hora H (D160), o detalhe do alvo; o `d` abre sempre os detalhes
         if (chave.upArrow) return 'alvo-anterior';
         if (chave.downArrow) return 'alvo-seguinte';
-        if (!ecra && chave.return) return 'abrir-detalhes';
+        if (!ecra && chave.return) return comAssistente && !janela ? 'abrir-assistente' : 'abrir-detalhes';
     }
     if (ecra) return null;
     if (chave.rightArrow) return 'seguinte'; // com dados reais o índice não se usa: as setas não mudam nada

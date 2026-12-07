@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.333 (round 333, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.334 (round 334, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=333 · app=version.mjs ·
-app_sha256_12=1d3750b6012e (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=334 · app=version.mjs ·
+app_sha256_12=6dd8393dd7cf (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=a1a4a8fe4e06 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 333) · matches the
+changelog_sha256_12=aca88c4884fa (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 334) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 334):** o dono disse `avança` (sem decisões abertas): a **A1** do desenho da R333. **Feito:** com o iA disponível e fora da hora H (D160), o Enter no Estado abre o iA; sem o iA ou na hora H abre o detalhe, como antes, e o `d` abre sempre os detalhes. **Visto ao ler o código:** o Enter já abria o detalhe do alvo (D192, R207); a D316 (aceite) manda-o abrir o iA, por isso o detalhe passa a ser do `d` quando há iA (o alvo escolhido segue-se pelo nome, por isso o `d` mostra o mesmo). A ajuda `?` (larga e estreita) diz «o Enter abre o iA» ou «abre o detalhe dele» conforme o caso; o mapa de ecrãs e a tabela de `docs/DESIGN-CLI.md` dizem «Enter no estado»; o nome de qualquer tecla passa por `comIA` (a cor do iA, R271). O rodapé do Estado e o clique não mudaram. Código: `cli/src/app.js`, `ecra-ajuda.js`, `pecas.js`, `mapa-ecras.js` (quatro ficheiros, o último é uma linha do quadro). **Corrido:** `cli` 1126/1126 (1118 + 8), raiz 970/970, mock 36/36, `tsc` limpo, `npm run check` até ao fim (a consistência da ronda só passa depois do `bump-round`); 8 testes novos, os 4 que contam vistos a falhar antes (os outros 4 são guardas que já passavam: o Enter só a partir do estado, `d` com iA, o mapa tem a linha antiga como base); 6 mutantes vermelhos (Enter sempre detalhe, sem a guarda da hora H, Enter sempre iA, ajuda a ignorar a hora H, ajuda sempre detalhe, «iA» da ajuda sem a cor). **Não corrido:** a CLI num Terminal.app (gate do dono: carregar Enter no Estado e ver o iA abrir; a **G-24** passa a incluir a frase da ajuda a laranja), o mock end-to-end, o macOS, o CI. **Open decisions (R334): nenhuma.** **Próxima tarefa:** a **A2** (o iA começa pelo que falta; sem conta, pede a conta com a mesma gravação das Configurações); por ver como o iA pede a conta sem a deixar em ecrã nem em registo (regra 2).
 
 **Last updated (round 333):** o dono disse `instala npm chicla e prepara-te para trabalhar` e que o iA deve ser um componente principal e o método principal de utilização, não um assistente opcional; propus cinco decisões e disse `Ok`: **D315 a D319 aceites** (iA como caminho por omissão, Enter do Estado e fim do onboarding abrem o iA com Esc para o Estado em demonstração, sem modelo de linguagem, ações com efeito real pela D209 e o agente nunca grava a sério, desenho primeiro em docs). **Feito (só docs):** `docs/DESIGN-iA.md` secção 10 com as fatias **A1 a A9** (ordem: A1, A2, A3, A7, A4, A5, A8, A6, A9); `ROADMAP.md` com as D315 a D319 e as D204, D266, D307 e D308 marcadas como revistas. **Corrido:** `npm ci` na raiz e em `cli/`, `chicla bump-round --verify` e `chicla check-manifest` limpos à chegada (636/636); o resto, no fim desta entrada. **Não corrido:** nada de código foi tocado, por isso o iA principal não foi experimentado; a CLI num Terminal.app (gate do dono), o mock, o macOS, o CI. **Open decisions (R333): nenhuma.** **Próxima tarefa:** a **A1** (o Enter do Estado abre o iA; por ver o que o Enter faz hoje no Estado); a C6.3 continua à espera dos gates G-13 e G-14 do dono.
 

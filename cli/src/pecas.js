@@ -42,7 +42,7 @@ export function comIA(texto, props = {}) {
 
 /** O nome de uma tecla nos rodapés e na ajuda (R269, U13b): em texto secundário, e na cor do iA quando é a tecla `i`, que abre o iA. */
 export function nomeDaTecla(tecla, nome, props = {}) {
-    return tecla === 'i' ? h(TextoIA, props, nome) : h(Text, { color: T.secundario, ...props }, nome);
+    return tecla === 'i' ? h(TextoIA, props, nome) : h(Text, { color: T.secundario, ...props }, ...comIA(nome)); // R334 (A1): «Enter abre o iA» na ajuda também leva a cor do iA
 }
 
 export function Selo({ tom, texto }) {

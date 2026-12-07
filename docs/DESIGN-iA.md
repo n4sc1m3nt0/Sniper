@@ -212,7 +212,7 @@ Conta (se faltar) → ler a lista de UCs (com o «sim» da D160, a primeira vez)
 
 | Fatia | O que faz | Depende de |
 | --- | --- | --- |
-| **A1** | O Enter do Estado abre o iA; rodapé, ajuda `?` e clique dizem-no; a tecla `i` fica como atalho | só `app.js` e o Estado; **por ver** o que o Enter faz hoje no Estado |
+| **A1** ✅ R334 | O Enter do Estado abre o iA; a ajuda `?` e o mapa de ecrãs dizem-no; a tecla `i` fica como atalho. **Visto:** o Enter abria o detalhe do alvo (D192, R207); com o iA disponível e fora da hora H passa a abrir o iA, e o detalhe abre-se com `d` (e sem o iA, ou na hora H, o Enter continua a abrir o detalhe). O rodapé e o clique ficaram como estavam | só `app.js`, `ecra-ajuda.js`, `pecas.js` e `mapa-ecras.js` |
 | **A2** | O iA começa pelo que falta: sem conta, pede a conta (a mesma gravação que as Configurações, sem ecrã novo); com conta, segue para a lista de UCs | A1; `cli/src/credenciais.js` |
 | **A3** | O Enter final das boas-vindas leva ao iA (Esc leva ao Estado em demonstração); a página «Como funciona» ganha a frase simples do iA | A2; D313 e o cuidado acima |
 | **A4** | Depois da proposta confirmada, o iA propõe a hora H e o modo (simulação por omissão, D28) e escreve-os com o «sim» | A2; `src/modo.js`, config |
