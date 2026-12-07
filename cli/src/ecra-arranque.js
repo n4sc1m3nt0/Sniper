@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { passosDoOnboarding } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
@@ -48,6 +48,9 @@ export const PAGINAS_DE_BOAS_VINDAS = [
 /** As três de texto mais a dos passos. */
 export const TOTAL_PAGINAS_DE_BOAS_VINDAS = PAGINAS_DE_BOAS_VINDAS.length + 1;
 
+/** R331 (U16b, D309): o guia opcional do iA na página dos passos; promete só o que é verdade (a tecla `i` no Estado; nada se grava). */
+export const GUIA_DO_IA = 'Opcional: depois dos passos, no Estado, carrega em i e o iA ajuda a preparar a proposta de turmas.';
+
 const marca = (feito, atual) => (feito ? { simbolo: '✓', cor: T.sucesso } : atual ? { simbolo: '●', cor: T.texto } : { simbolo: '○', cor: T.secundario });
 
 /** «✓ Conta ── ● Turmas ── ○ Ensaio ── ○ Pronto»: ✓ nos feitos, ● no atual (a numeração é a de `passosDoOnboarding`, de 1). */
@@ -82,7 +85,7 @@ function emColunas({ largo, colunas, corpo, painel }) {
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
-export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
+export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, comAssistente = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao });
@@ -113,6 +116,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
             const { simbolo, cor } = marca(p.feito, i + 1 === atual);
             return linha(p.nome, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, p.nome.padEnd(10)), h(Text, { color: T.secundario }, DESCRICAO[p.nome]));
         }),
+        ...(comAssistente ? [branco('sp4'), linha('ia', h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, GUIA_DO_IA))] : []), // R331 (U16b, D309): o iA como guia opcional; só texto, o `i` é do Estado
         ...(largo ? [] : [branco('sp3'), linha('nota', h(Text, { color: T.secundario }, nota))])
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),

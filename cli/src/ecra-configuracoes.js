@@ -4,7 +4,7 @@
 import { createElement as h, useState, useEffect, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, TextoIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
@@ -15,6 +15,8 @@ const AVISOS_SO_PARA_VER = Object.freeze({
     modo: 'Modo: só para ver. Muda-se à mão: DRY_RUN no .env.',
     horaH: 'Hora H: só para ver. O dia e a hora mudam-se à mão no config.json.'
 });
+/** R331 (U16b, D309): a linha do iA no topo; as Configurações não abrem nada por cima, por isso manda sair primeiro (o `i` é do Estado). */
+export const LINHA_DO_IA = 'Para pedir ajuda ao iA: Esc volta ao Estado e i abre-o.';
 const marca = ok => h(Text, { color: ok ? T.sucesso : T.aviso }, ok ? '✓' : '✗');
 
 /** O que cada linha mostra; `null` em `credenciais` ou `false` em `comAutomacao` dizem «indisponível» em vez de prometer. */
@@ -51,7 +53,7 @@ function PainelDaLinha({ chave, indice, props }) {
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, colunas: number, linhas: number }} props
  */
-export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comTurmas = false, janela = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
+export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comTurmas = false, comAssistente = false, janela = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
     const noLinhas = useRef(null);
     useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); o `FluxoConfiguracoes` usa-as para o clique (R320, U12d-2)
         const p = posicaoAbsoluta(noLinhas.current);
@@ -65,6 +67,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
     const larguraEsq = esq - 2;
     const lista = [
         secao('titulo', 'CONFIGURAÇÕES', larguraEsq),
+        ...(comAssistente ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, LINHA_DO_IA)))] : []), // R331 (U16b, D309): só texto; o `i` é do Estado
         h(Box, { key: 'linhas', ref: noLinhas, flexDirection: 'column' }, ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
             h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao, comTurmas, janela })))))),
