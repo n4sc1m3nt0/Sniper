@@ -139,7 +139,10 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
         const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
         return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
-    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario };
+    // A4a (D320): com um só momento para todas as UCs, a proposta leva-o como par global (o iA propõe a hora H; o «sim» escreve-o).
+    const [dia, hora] = momentos.size === 1 ? [...momentos][0].split(' ') : [];
+    const global = dia && hora ? { diaExecucao: dia, horaExecucao: hora } : {};
+    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario };
 }
 
 module.exports = { propostaDeTurmas, ORCAMENTO_DE_NOS };

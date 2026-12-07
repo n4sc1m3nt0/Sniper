@@ -70,6 +70,7 @@ function linhasDoDiff(/** @type {ReturnType<typeof diffDeConfig> | null} */ diff
     if (diff.igual) return ['DIFF igual'];
     return [
         ...diff.adicionadas.map(d => `DIFF + ${umaLinha(d.uc)}: ${umaLinha(d.para)}`),
+        ...(diff.horaH ? [`DIFF ~ Hora H: ${umaLinha(diff.horaH.de || 'sem hora')} -> ${umaLinha(diff.horaH.para)}`] : []),
         ...diff.removidas.map(d => `DIFF - ${umaLinha(d.uc)}: ${umaLinha(d.de)}`),
         ...diff.alteradas.map(d => `DIFF ~ ${umaLinha(d.uc)}: ${umaLinha(d.de)} -> ${umaLinha(d.para)}`)
     ];
@@ -147,6 +148,7 @@ function linhasDaProposta(r) {
         linhas.push('Nada foi escrito.');
         return linhas;
     }
+    if (proposta.config?.diaExecucao && proposta.config?.horaExecucao) linhas.push(`Hora H: ${proposta.config.diaExecucao} ${proposta.config.horaExecucao}`); // A4a (D320): o momento comum a todas as UCs
     for (const uc of proposta.config?.unidadesCurriculares ?? []) { // I5a-3: quando abre cada UC, só se a proposta lhe deu um momento próprio
         const abre = [uc.diaExecucao, uc.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
         if (abre) linhas.push(`Abre ${umaLinha(uc.nome)}: ${abre}`);

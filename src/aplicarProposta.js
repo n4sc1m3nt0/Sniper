@@ -29,20 +29,23 @@ function descricao(uc) {
 
 /**
  * O que muda entre duas configs, por nome de UC.
- * @param {{ unidadesCurriculares?: any[] } | undefined} atual
- * @param {{ unidadesCurriculares?: any[] }} nova
+ * @param {{ diaExecucao?: string, horaExecucao?: string, unidadesCurriculares?: any[] } | undefined} atual
+ * @param {{ diaExecucao?: string, horaExecucao?: string, unidadesCurriculares?: any[] }} nova
  */
 function diffDeConfig(atual, nova) {
+    // A4a (D320): a hora H global (só quando a proposta a traz); mudar só ela já é uma alteração.
+    const momento = (/** @type {any} */ c) => [c?.diaExecucao, c?.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
+    const horaH = typeof nova.diaExecucao === 'string' && typeof nova.horaExecucao === 'string' && momento(atual) !== momento(nova) ? { de: momento(atual), para: momento(nova) } : null;
     const antes = new Map((atual?.unidadesCurriculares ?? []).map(uc => [uc.nome, descricao(uc)]));
     const depois = new Map((nova.unidadesCurriculares ?? []).map(uc => [uc.nome, descricao(uc)]));
     const adicionadas = [...depois].filter(([nome]) => !antes.has(nome)).map(([uc, para]) => ({ uc, para }));
     const removidas = [...antes].filter(([nome]) => !depois.has(nome)).map(([uc, de]) => ({ uc, de }));
     const alteradas = [...depois].filter(([nome, para]) => antes.has(nome) && antes.get(nome) !== para).map(([uc, para]) => ({ uc, de: antes.get(uc), para }));
-    return { igual: !adicionadas.length && !removidas.length && !alteradas.length, adicionadas, removidas, alteradas };
+    return { igual: !adicionadas.length && !removidas.length && !alteradas.length && !horaH, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}) };
 }
 
 /**
- * @param {{ config?: { unidadesCurriculares: any[] } | null }} proposta o resultado de `propostaDeTurmas`
+ * @param {{ config?: { diaExecucao?: string, horaExecucao?: string, unidadesCurriculares: any[] } | null }} proposta o resultado de `propostaDeTurmas`
  * @param {{ caminho?: string, pastaDeCopias?: string, sim?: unknown, agora?: Date }} [opcoes]
  * @returns {{ escrito: boolean, motivo: string | null, copia: string | null, diff: ReturnType<typeof diffDeConfig> | null, detalhe?: string }}
  */
@@ -63,7 +66,8 @@ function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = 
         } catch { return recusa('config-ilegivel'); }
         if (!atual || typeof atual !== 'object' || Array.isArray(atual)) return recusa('config-ilegivel');
     }
-    const novo = { ...atual, unidadesCurriculares: proposta.config.unidadesCurriculares };
+    const { diaExecucao, horaExecucao } = proposta.config;
+    const novo = { ...atual, ...(typeof diaExecucao === 'string' && typeof horaExecucao === 'string' ? { diaExecucao, horaExecucao } : {}), unidadesCurriculares: proposta.config.unidadesCurriculares };
     try { validarConfig(novo); } catch (erro) { return recusa('config-invalida', /** @type {Error} */ (erro).message); }
     const diff = diffDeConfig(textoAtual === null ? undefined : atual, novo);
     if (diff.igual) return recusa('sem-alteracoes', undefined, diff);
