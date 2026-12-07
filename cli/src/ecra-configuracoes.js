@@ -84,9 +84,9 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
 
 /**
  * O cursor vive aqui (começa em `cursorInicial` e `aoMover` diz ao anfitrião onde está, para o repor ao voltar, R182); Enter chama `aoAbrir('credenciais' | 'automacao')` só nas linhas que existem, e nunca no modo nem na hora H (aí o Enter só mostra o aviso «só para ver», R309). O Esc e o `q` são do anfitrião.
- * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void, cliqueRef?: { current: ((indice: number) => void) | null } } & Parameters<typeof EcraConfiguracoes>[0]} props
+ * @param {{ aoAbrir: (qual: 'credenciais' | 'automacao') => void, cursorInicial?: number, aoMover?: (cursor: number) => void, cliqueRef?: { current: ((indice: number) => void) | null }, rodaRef?: { current: ((passo: number) => void) | null } } & Parameters<typeof EcraConfiguracoes>[0]} props
  */
-export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, cliqueRef, ...resto }) {
+export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, cliqueRef, rodaRef, ...resto }) {
     const [cursor, definirCursor] = useState(cursorInicial);
     const [aviso, definirAviso] = useState(/** @type {'modo' | 'horaH' | null} */ (null)); // R309 (U11b-2): o Enter numa linha só de leitura diz porquê; qualquer outra tecla tira o aviso
     useEffect(() => { aoMover?.(cursor); }, [cursor]); // R182: o anfitrião guarda a linha, porque este ecrã desmonta-se quando se abre outro por cima e, ao voltar, o cursor recomeçava na primeira
@@ -95,6 +95,11 @@ export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, clique
         cliqueRef.current = indice => { if (Number.isInteger(indice) && indice >= 0 && indice < LINHAS_DAS_CONFIGURACOES.length) { definirAviso(null); definirCursor(indice); } };
         return () => { cliqueRef.current = null; };
     }, [cliqueRef]);
+    useEffect(() => { // R323 (U12d-5): a roda move o cursor como ↑↓ (sem dar a volta) e tira o aviso; nunca abre
+        if (!rodaRef) return undefined;
+        rodaRef.current = passo => { if (passo === 1 || passo === -1) { definirAviso(null); definirCursor(c => Math.min(LINHAS_DAS_CONFIGURACOES.length - 1, Math.max(0, c + passo))); } };
+        return () => { rodaRef.current = null; };
+    }, [rodaRef]);
     const abrem = { credenciais: Boolean(resto.credenciais), automacao: Boolean(resto.comAutomacao) };
     useInput((_entrada, chave) => {
         definirAviso(null);

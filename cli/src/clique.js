@@ -32,3 +32,19 @@ export function acaoDoClique({ evento, regioes, ecra } = {}) {
     if (alvo) return { tipo: 'alvo', indice: Number(alvo[1]) };
     return null;
 }
+
+const ECRAS_COM_LISTA = new Set([null, 'detalhes', 'configuracoes', 'turmas']);
+
+/**
+ * R323 (U12d-5, D268): a roda percorre a lista do ecrã como ↑↓: `-1` (cima) ou `1` (baixo). Em qualquer sítio do ecrã, sem região; só nos ecrãs com lista
+ * (Estado, Detalhes, Configurações, Turmas). Sem Shift, Alt nem Ctrl (com Ctrl o terminal faz zoom); esquerda e direita não fazem nada. Nunca escolhe, marca nem abre.
+ * @param {{ evento?: any, ecra?: string | null }} [pedido]
+ * @returns {-1 | 1 | null}
+ */
+export function acaoDaRoda({ evento, ecra } = {}) {
+    if (!ECRAS_COM_LISTA.has(/** @type {any} */ (ecra))) return null;
+    if (!evento || evento.tipo !== 'roda' || evento.shift || evento.alt || evento.ctrl) return null;
+    if (evento.direcao === 'cima') return -1;
+    if (evento.direcao === 'baixo') return 1;
+    return null;
+}

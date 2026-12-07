@@ -230,7 +230,7 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
  * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes, cliqueRef }) {
+export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes, cliqueRef, rodaRef }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
     const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
@@ -259,6 +259,19 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
         };
         return () => { cliqueRef.current = null; };
     }, [cliqueRef]);
+    useEffect(() => { // R323 (U12d-5): a roda move o cursor como ↑↓ (sem dar a volta); nunca marca, avança nem grava, e com a pergunta de saída aberta não faz nada
+        if (!rodaRef) return undefined;
+        rodaRef.current = passo => {
+            const grupo = grupos[estado.current.indice];
+            if (perguntar.current || !grupo || (passo !== 1 && passo !== -1)) return;
+            const cursor = Math.min(grupo.oferta.length - 1, Math.max(0, estado.current.cursor + passo));
+            nota.current = null;
+            if (cursor === estado.current.cursor) return;
+            estado.current = { ...estado.current, cursor };
+            redesenhar();
+        };
+        return () => { rodaRef.current = null; };
+    }, [rodaRef]);
     useInput((entrada, chave) => {
         if (perguntar.current) { // a pergunta engole a tecla: só Enter sai, o resto fecha a pergunta
             const saida = perguntar.current;
