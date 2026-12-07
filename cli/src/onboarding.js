@@ -27,3 +27,16 @@ export function passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomaca
 export function precisaDeBoasVindas({ credenciais, turmasPorEscolher }) {
     return !credenciaisCompletas(credenciais) || turmasPorEscolher > 0;
 }
+
+/**
+ * R328 (U14b-2, D307): o que o cartão «POR CONFIGURAR» do Estado lista e onde se resolve. Só «sim ou não» e contagens, como o resto deste ficheiro;
+ * o ensaio não entra (a CLI não sabe se já correu). Nada aqui é obrigatório: o Estado funciona em demonstração sem isto.
+ * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number }} pedido
+ * @returns {{ nome: string, detalhe: string }[]}
+ */
+export function porConfigurar({ credenciais, turmasPorEscolher }) {
+    return [
+        ...(credenciaisCompletas(credenciais) ? [] : [{ nome: 'Conta', detalhe: 'carrega em c' }]),
+        ...(turmasPorEscolher > 0 ? [{ nome: 'Turmas', detalhe: 'c › Turmas' }] : [])
+    ];
+}

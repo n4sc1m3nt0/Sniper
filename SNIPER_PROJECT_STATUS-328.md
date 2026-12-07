@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.324 (round 324, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=327 · app=version.mjs ·
-app_sha256_12=1e47f013b1b9 (of everything below the app file's own
+**Fingerprint:** seq=328 · app=version.mjs ·
+app_sha256_12=23925f15fdd6 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=086649645e6b (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 327) · matches the
+changelog_sha256_12=1fcf81405887 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 328) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 328):** o dono disse `avança` (sem decisões abertas): a **U14b-2**, e a **U14b fica feita**. **Feito:** o cartão «POR CONFIGURAR» no Estado (Conta e Turmas, com onde se resolve); só na sessão do primeiro arranque e só enquanto falta algo; relê a proposta a cada regresso ao Estado; o registo cede as linhas que o cartão ocupa. **Corrido:** ver o CHANGELOG, ronda 328 (10 testes novos, 6 vistos a falhar antes; um mutante vermelho). **Não corrido:** a CLI num terminal a sério (gate do dono), o mock, o macOS, o CI. **Notado:** `notaArranque` é código morto. **Open decisions (R328): nenhuma.** **Próxima tarefa:** a **U16a** (o painel do iA no Estado), depois a U16b e a C6.3.
 
 **Last updated (round 327):** o dono disse `avança` (sem decisões abertas): a **U14b**, partida; esta é a **U14b-1**. **Feito:** sem as credenciais completas, o Enter do arranque vai ao Estado em demonstração (dados de exemplo, selo `DEMONSTRAÇÃO` no cabeçalho, dica «Carrega em c para configurar»); acaba quando as credenciais ficam completas. **Leitura da D307:** «o Enter final» tomado como o do arranque; o fluxo guiado (boas-vindas, arranque, turmas, ensaio) fica; se o dono queria a demonstração logo a seguir à última boa-vinda, é uma mudança pequena. **Corrido:** ver o CHANGELOG, ronda 327 (5 testes novos, 4 vistos a falhar antes; um mutante vermelho). **Não corrido:** a CLI num terminal a sério (gate do dono), o mock, o macOS, o CI. **Notado:** `notaArranque` é código morto. **Open decisions (R327): nenhuma.** **Próxima tarefa:** a **U14b-2** (o cartão «Por configurar» no Estado), depois a U16a, a U16b e a C6.3.
 

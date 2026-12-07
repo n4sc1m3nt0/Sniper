@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	a4c4cb64	23082
+CHANGELOG.md	519175b2	24380
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	54917084	98734
+FILES.baseline.json	95c91447	98900
 README.md	65ade6d7	32792
-ROADMAP.md	1df08ad8	163679
-SNIPER_PROJECT_STATUS-327.md	ce004b52	781174
+ROADMAP.md	a64c4ab8	163882
+SNIPER_PROJECT_STATUS-328.md	efde5e27	781889
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	2e391a28	39398
+cli/src/app.js	bd9a57af	41109
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -49,7 +49,7 @@ cli/src/gravar-escolhas.js	f2c44365	3686
 cli/src/mapa-ecras.js	c961178b	3868
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
-cli/src/onboarding.js	26f22e53	1865
+cli/src/onboarding.js	a0d5a9ec	2597
 cli/src/paleta.js	aa5f9a65	2090
 cli/src/pecas.js	95aab1fe	6107
 cli/src/principal.js	2211001a	1092
@@ -150,6 +150,7 @@ cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
 cli/test/u14a-paginas-das-boas-vindas.test.js	2ec65d25	8550
 cli/test/u14b1-estado-em-demonstracao.test.js	c2bac61c	4410
+cli/test/u14b2-cartao-por-configurar.test.js	44a3ec2f	5081
 cli/test/u15a-turmas-nas-configuracoes.test.js	88e3a159	4884
 cli/test/u15b-teclas-t-e-a-saem.test.js	0ded047c	4310
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
@@ -630,4 +631,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	56c2dc0c	449
+version.mjs	8c507e4d	449

@@ -19,7 +19,7 @@ import { FluxoEnsaio } from './ecra-ensaio.js';
 import { FluxoAssistente } from './ecra-assistente.js';
 import { FluxoConfigurar } from './ecra-configurar.js';
 import { credenciaisCompletas } from './credenciais.js';
-import { passosDoOnboarding } from './onboarding.js';
+import { passosDoOnboarding, porConfigurar } from './onboarding.js';
 import { FluxoAutomacao } from './ecra-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaleta, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-paleta.js';
@@ -68,8 +68,15 @@ function ColunaDireita({ estado }) {
         h(Text, null, ' '),
         h(Titulo, { nome: 'PRONTIDÃO', contagem: estado.prontidao.length ? `${certas}/${estado.prontidao.length}` : '', largura: DIREITA }),
         ...(estado.prontidao.length ? [] : [h(Text, { key: 'vazia', color: T.secundario }, 'sem dados')]),
-        ...estado.prontidao.map(p => h(Text, { key: p.nome, color: p.ok === null ? T.secundario : T.texto }, marca(p.ok), p.nome)));
+        ...estado.prontidao.map(p => h(Text, { key: p.nome, color: p.ok === null ? T.secundario : T.texto }, marca(p.ok), p.nome)),
+        ...(estado.porConfigurar?.length ? [ // R328 (U14b-2): o cartão do que falta
+            h(Text, { key: 'pc-sp' }, ' '),
+            h(Titulo, { key: 'pc', nome: 'POR CONFIGURAR', largura: DIREITA }),
+            ...estado.porConfigurar.map(x => h(Text, { key: `pc-${x.nome}`, wrap: 'truncate-end' }, h(Text, { color: T.aviso }, '○ '), h(Text, { color: T.texto }, x.nome), h(Text, { color: T.secundario }, ` ${x.detalhe}`)))] : []));
 }
+
+/** As linhas que o cartão «POR CONFIGURAR» acrescenta (R328): o branco, o título e uma por item; no compacto, uma só. */
+const linhasDoCartao = (estado, compacto = false) => (estado.porConfigurar?.length ? (compacto ? 1 : estado.porConfigurar.length + 2) : 0);
 
 /** As teclas que o rodapé do modelo oferece (D160), por ordem. */
 const TECLAS_DO_MODELO = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
@@ -170,9 +177,10 @@ function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }) {
             h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado }))),
         h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
+        ...(estado.porConfigurar?.length ? [h(Box, { key: 'porConfigurar', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'POR CONFIGURAR  '), h(Text, { color: T.aviso }, estado.porConfigurar.map(x => x.nome).join(' · ')), h(Text, { color: T.secundario }, '  (c)')))] : []),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
-        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
-            : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO) }),
+        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true)) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
+            : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true)) }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4 })))
     ];
 }
@@ -203,7 +211,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
     if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
-    const nRegisto = Math.max(1, linhas - LINHAS_FIXAS);
+    const nRegisto = Math.max(1, linhas - LINHAS_FIXAS - linhasDoCartao(estado));
     const registoCurto = Math.min(6, Math.max(2, Math.floor(nRegisto / 3)));
     return h(Box, raiz,
         ...Cabecalho({ estado, interior }),
@@ -309,7 +317,12 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const emDemonstracao = emDemo && !credenciaisCompletas(credenciais); // acaba quando as credenciais ficam completas (relidas pelas Configurações)
     const estado = emDemonstracao ? DEMONSTRACAO : ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
-    const estadoVisto = achado >= 0 ? { ...estado, selecionado: achado } : estado; // a `▌` e os detalhes seguem a escolha
+    const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
+    const estadoVisto = { ...(achado >= 0 ? { ...estado, selecionado: achado } : estado), porConfigurar: cartao }; // a `▌` e os detalhes seguem a escolha
+    useEffect(() => { // R328 (U14b-2): a cada regresso ao Estado relêem-se as turmas por escolher (as credenciais já se relêem ao abrir as Configurações e ao acabar o fluxo delas)
+        if (ecra !== null || !boasVindas) return;
+        if (lerTurmas) { const proposta = lerPropostaSegura(lerTurmas); definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length); }
+    }, [ecra]);
     const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
