@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	b0756836	21514
+CHANGELOG.md	a4c4cb64	23082
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	768fd853	98567
+FILES.baseline.json	54917084	98734
 README.md	65ade6d7	32792
-ROADMAP.md	6b442ffc	163392
-SNIPER_PROJECT_STATUS-326.md	9be7992b	780218
+ROADMAP.md	1df08ad8	163679
+SNIPER_PROJECT_STATUS-327.md	ce004b52	781174
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	3c3ff574	38860
+cli/src/app.js	2e391a28	39398
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -51,7 +51,7 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	26f22e53	1865
 cli/src/paleta.js	aa5f9a65	2090
-cli/src/pecas.js	e9c96394	6005
+cli/src/pecas.js	95aab1fe	6107
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/raiz-do-projeto.js	9458ca05	1262
@@ -81,7 +81,7 @@ cli/test/dados-estado.test.js	8c696579	10734
 cli/test/dados-reais.test.js	e6aa674f	22307
 cli/test/ecra-ajuda-detalhes-largo.test.js	8e126ecf	4586
 cli/test/ecra-ajuda.test.js	30fc76bb	11651
-cli/test/ecra-arranque.test.js	ec2517a5	13890
+cli/test/ecra-arranque.test.js	1a32b8ca	13944
 cli/test/ecra-assistente.test.js	0cb3a196	12375
 cli/test/ecra-automacao-fluxo.test.js	88b82e59	16798
 cli/test/ecra-automacao.test.js	214ac671	3110
@@ -149,6 +149,7 @@ cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
 cli/test/u14a-paginas-das-boas-vindas.test.js	2ec65d25	8550
+cli/test/u14b1-estado-em-demonstracao.test.js	c2bac61c	4410
 cli/test/u15a-turmas-nas-configuracoes.test.js	88e3a159	4884
 cli/test/u15b-teclas-t-e-a-saem.test.js	0ded047c	4310
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
@@ -163,7 +164,7 @@ cli/test/u6g-paineis-ensaio-automacao.test.js	8f5ee310	8304
 cli/test/u6i-paleta-largo.test.js	5c4af771	3613
 cli/test/u6j-boas-vindas-arranque-largo.test.js	9651f21a	4680
 cli/test/u7c-configurar-nas-turmas.test.js	e89483a1	6984
-cli/test/u8-onboarding.test.js	ac2aadf3	5703
+cli/test/u8-onboarding.test.js	a7cbd76e	5743
 cli/test/u9-assistente-na-cli.test.js	619fb9a1	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
 config.example.json	61e3b1b2	1126
@@ -629,4 +630,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	98f029b2	449
+version.mjs	56c2dc0c	449

@@ -130,14 +130,14 @@ async function comApp(props, corpo) {
 const vaiAoArranque = async stdin => { for (let i = 0; i < 4; i++) { stdin.write('\r'); await esperar(); } }; // R326 (U14a): as boas-vindas têm quatro páginas
 const tudo = { arranque: nada, boasVindas: { turmasPorEscolher: 5 }, comAutomacao: false };
 
-test('App: no primeiro arranque abre nas boas-vindas, Enter leva ao arranque e, sem credenciais, outro Enter fica lá (R224, U8, D237)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
+test('App: no primeiro arranque abre nas boas-vindas, Enter leva ao arranque e, sem credenciais, outro Enter vai ao Estado em demonstração (R224, U8; R327, U14b-1)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
     assert.match(texto(lastFrame()), /Página 1 de 4/);
     await vaiAoArranque(stdin);
     assert.match(texto(lastFrame()), /CREDENCIAIS/);
     stdin.write('\r');
     await esperar();
-    assert.match(texto(lastFrame()), /primeiro as credenciais/i, 'diz o que falta em vez de saltar para o estado');
-    assert.doesNotMatch(texto(lastFrame()), /Pronto para a hora H/);
+    assert.match(texto(lastFrame()), /DEMONSTRAÇÃO/, 'sem configuração obrigatória: vai ao Estado, marcado como demonstração');
+    assert.doesNotMatch(texto(lastFrame()), /primeiro as credenciais/i);
 }));
 
 test('App: `s` salta tudo e vai direto ao estado; depois o `?` já abre a ajuda', () => comApp(tudo, async ({ lastFrame, stdin }) => {

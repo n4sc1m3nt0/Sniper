@@ -41,14 +41,14 @@ test('trilhoDoEcra: turmas, ensaio e configurar abertos a partir do arranque diz
     assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: null }), ['ESTADO', 'TURMAS']);
 });
 
-test('sem as credenciais completas o Enter do arranque não avança: fica e diz o que falta', async () => {
+test('sem as credenciais completas o Enter do arranque vai ao Estado em demonstração, sem nota a bloquear (R327, U14b-1, D307)', async () => {
     const m = montar({ credenciais: SEM_PALAVRA });
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /CREDENCIAIS/);
-        assert.match(m.quadro(), /primeiro as credenciais/i);
-        assert.doesNotMatch(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /DEMONSTRAÇÃO/);
+        assert.doesNotMatch(m.quadro(), /primeiro as credenciais/i);
     } finally { m.a.unmount(); }
 });
 

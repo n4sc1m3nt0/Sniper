@@ -37,6 +37,7 @@ const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'assistente', 'automaca
 export const ACOES_DO_CLIQUE = new Set(['alternar-ajuda', 'alternar-detalhes', 'abrir-paleta', 'abrir-ensaio', 'abrir-assistente', 'abrir-configuracoes']);
 
 const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
+const DEMONSTRACAO = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), demonstracao: true, subtitulo: 'Demonstração: dados de exemplo. Carrega em c para configurar.' }; // R327 (U14b-1, D307): o Estado do primeiro arranque sem credenciais
 const SEM_LEITURA = () => null; // o --demo não lê nada
 const LINHAS_FIXAS = 22; // tudo o que não é o registo: cabeçalho, veredicto, alvos e prontidão, título do registo, rodapé
 const LINHAS_FIXAS_COMPACTO = 15; // cabeçalho (2), veredicto (2), alvos (6), situação, hora H, prontidão, título do registo, rodapé
@@ -298,13 +299,15 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const [anterior, definirAnterior] = useState(null); // R181: 'configuracoes' quando as credenciais ou a automação foram abertas a partir delas; o Esc volta lá
     const [cursorConfiguracoes, definirCursorConfiguracoes] = useState(0); // R182: a linha das Configurações, para o Esc a repor onde estava; uma abertura nova com `c` volta à primeira
     const [paginaBV, definirPaginaBV] = useState(0); // R326 (U14a): a página das boas-vindas; o Esc do arranque volta à última
+    const [emDemo, definirEmDemo] = useState(false); // R327 (U14b-1): o Enter do arranque sem credenciais leva ao Estado em demonstração
     const [notaArranque, definirNotaArranque] = useState(null); // R224 (U8): o que falta quando o Enter do arranque não avança
     const [faltamTurmas, definirFaltamTurmas] = useState(boasVindas?.turmasPorEscolher ?? 0); // para a barra de passos do arranque
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     const bruto = useDadosAoVivo(ecra === null && lerConsola ? lerConsola : SEM_LEITURA, intervaloConsolaMs); // R226 (U10): a CONSOLA lê mais depressa que o estado e só no estado
     const consola = lerConsola ? (Array.isArray(bruto) ? bruto : []) : undefined;
-    const estado = ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
+    const emDemonstracao = emDemo && !credenciaisCompletas(credenciais); // acaba quando as credenciais ficam completas (relidas pelas Configurações)
+    const estado = emDemonstracao ? DEMONSTRACAO : ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const estadoVisto = achado >= 0 ? { ...estado, selecionado: achado } : estado; // a `▌` e os detalhes seguem a escolha
     const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
@@ -375,7 +378,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     agirNoCliqueAgora.current = agirNoClique;
     const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
         definirNotaArranque(null);
-        if (!credenciaisCompletas(credenciais)) { definirNotaArranque(escreverCredenciais ? 'Faz primeiro as credenciais: carrega em c.' : 'Faz primeiro as credenciais no .env (copia o .env.example).'); return; }
+        if (!credenciaisCompletas(credenciais)) { definirEmDemo(true); definirEcra(null); return; } // R327 (U14b-1, D307): sem configuração obrigatória; antes ficava aqui com uma nota
         const proposta = lerPropostaSegura(lerTurmas);
         definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length);
         if (lerTurmas && (proposta.erro || proposta.grupos.length > 0)) { definirTurmas(proposta); definirAnterior('arranque'); definirEcra('turmas'); return; }
