@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T11:14:19.320Z",
- "seal": "a3dc53583f6a293fd4d3839d17b8ef18df2fb881924dfa58c7251b8985698811",
+ "created": "2026-12-07T11:32:16.279Z",
+ "seal": "4fe3dcacd30a646417571472fecf69ccca086afe01bfa4387ed36c3e4dd69223",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 24948,
-   "sha256": "6cadcd416142018045da33971e1c7e43e6d373ccabb79045e9b31000419dc52c"
+   "size": 26457,
+   "sha256": "8b209ae11772069030b16ecf95eeeeeb7cd9e516b23a1a0460de0574b195b1e9"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 31825,
-   "sha256": "e08957f96a4eeb65734804f8c35d8312457d300c22a9d19f749ec1b3537ba0ad"
+   "size": 31913,
+   "sha256": "a6b0b50b35fc45c1921ef50a6c10e0fa90ba68a6dff7e7304db76389812a0d10"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 164024,
-   "sha256": "b178ad2fe810e902e719596eb65b7472943ddc7f5654b8712fd013210daab606"
+   "size": 164321,
+   "sha256": "76d56aff934d648fb48d80fec6994fffb7f693814223ab2fd911787bb5d287f8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-329.md",
-   "size": 782346,
-   "sha256": "b4980c7064582013b029a7531ac3e87b18ccf1b5120114b1806b6493dcbb413c"
+   "path": "SNIPER_PROJECT_STATUS-330.md",
+   "size": 783182,
+   "sha256": "219fd86d5fbff53cd2060cd9e9d155a6cb50bd4ddb7ce903f626729f02ca7da9"
   },
   {
    "path": "chicla.policy.json",
@@ -85,8 +85,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 40889,
-   "sha256": "8bdb96a1310945780b13ccffeaebea62683dcde1cc0f4510b1858b76572d9c9f"
+   "size": 42157,
+   "sha256": "e36a734210617e96bc5054dd67f7915f91967fa40a495e4bf546c2216bf31a6c"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -277,6 +277,11 @@
    "path": "cli/src/proposta.js",
    "size": 3176,
    "sha256": "9a8d63c25067c7bf82f5b13aa322d3b09f2ee8f9cad306dd5bf9f53bdb8665bf"
+  },
+  {
+   "path": "cli/src/proxima-ajuda.js",
+   "size": 1238,
+   "sha256": "a5e414147ba24f6e345adfd2210cc9e6374386cf2264d220ca9f32bac810ab09"
   },
   {
    "path": "cli/src/raiz-do-projeto.js",
@@ -772,6 +777,11 @@
    "path": "cli/test/u15b-teclas-t-e-a-saem.test.js",
    "size": 4310,
    "sha256": "9220d6537371a28dbc0356ee8ba8a5f145a0e5a9f32831b102b9a64794ff74e5"
+  },
+  {
+   "path": "cli/test/u16a-painel-do-ia.test.js",
+   "size": 4968,
+   "sha256": "dcb2d0ca85d888ace33a839b405df13aa2b2b5d0b305b187b62e95f7eef2426e"
   },
   {
    "path": "cli/test/u2-terminal-app-24-bits.test.js",
@@ -3166,7 +3176,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "f840583faae36458590a5370d3b7fa705f980290b17839bee19e9d80521d7cf7"
+   "sha256": "a2b84b7f5b5ad5333dc74beedbebe6558d45e7ebfcf77e9a2510d0dd4c7e2c4e"
   }
  ]
 }

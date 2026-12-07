@@ -8,7 +8,7 @@ import { ASPETO as T } from './aspeto.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { PainelConsola, INTERVALO_DA_CONSOLA_MS } from './consola.js';
-import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
+import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
 import { EcraAjuda } from './ecra-ajuda.js';
 import { EcraDetalhes } from './ecra-detalhes.js';
 import { EcraBoasVindas, EcraArranque, TOTAL_PAGINAS_DE_BOAS_VINDAS } from './ecra-arranque.js';
@@ -20,6 +20,7 @@ import { FluxoAssistente } from './ecra-assistente.js';
 import { FluxoConfigurar } from './ecra-configurar.js';
 import { credenciaisCompletas } from './credenciais.js';
 import { passosDoOnboarding, porConfigurar } from './onboarding.js';
+import { proximaAjuda } from './proxima-ajuda.js';
 import { FluxoAutomacao } from './ecra-automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaleta, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-paleta.js';
@@ -76,6 +77,13 @@ function ColunaDireita({ estado }) {
 }
 
 /** As linhas que o cartão «POR CONFIGURAR» acrescenta (R328): o branco, o título e uma por item; no compacto, uma só. */
+const linhasDoIA = (estado, compacto = false) => { // R330 (U16a): o painel do iA vai na coluna da esquerda, que costuma ter linhas livres; só custa o que passar da direita
+    if (!estado.ajudaDoIA) return 0;
+    if (compacto) return 1;
+    const direita = 1 + 1 + estado.pontos.length + 1 + 1 + Math.max(1, estado.prontidao.length) + linhasDoCartao(estado);
+    const esquerda = 1 + Math.max(1, estado.alvos.length) + 1 + 1 + 2;
+    return Math.max(esquerda + 3, direita) - Math.max(esquerda, direita);
+};
 const linhasDoCartao = (estado, compacto = false) => (estado.porConfigurar?.length ? (compacto ? 1 : estado.porConfigurar.length + 2) : 0);
 
 /** As teclas que o rodapé do modelo oferece (D160), por ordem. */
@@ -177,10 +185,11 @@ function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }) {
             h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado }))),
         h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
+        ...(estado.ajudaDoIA ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, estado.ajudaDoIA)))] : []),
         ...(estado.porConfigurar?.length ? [h(Box, { key: 'porConfigurar', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'POR CONFIGURAR  '), h(Text, { color: T.aviso }, estado.porConfigurar.map(x => x.nome).join(' · ')), h(Text, { color: T.secundario }, '  (c)')))] : []),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
-        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true)) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
-            : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true)) }),
+        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
+            : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4 })))
     ];
 }
@@ -211,7 +220,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
     if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
-    const nRegisto = Math.max(1, linhas - LINHAS_FIXAS - linhasDoCartao(estado));
+    const nRegisto = Math.max(1, linhas - LINHAS_FIXAS - linhasDoCartao(estado) - linhasDoIA(estado));
     const registoCurto = Math.min(6, Math.max(2, Math.floor(nRegisto / 3)));
     return h(Box, raiz,
         ...Cabecalho({ estado, interior }),
@@ -225,7 +234,8 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
                 h(Text, null, ' '),
                 h(Titulo, { nome: 'SITUAÇÃO', largura: esquerda }),
                 h(Text, { color: T.texto }, `  ${estado.situacao[0]}`),
-                h(Text, { color: T.secundario }, `  ${estado.situacao[1]}`)),
+                h(Text, { color: T.secundario }, `  ${estado.situacao[1]}`),
+                ...(estado.ajudaDoIA ? [h(Text, { key: 'ia-sp' }, ' '), h(Titulo, { key: 'ia', nome: 'iA', largura: esquerda, ia: true }), h(Text, { key: 'ia-t', color: T.texto, wrap: 'truncate-end' }, `  ${estado.ajudaDoIA}`)] : [])),
             h(ColunaDireita, { estado })),
         h(Text, null, ' '),
         ...(consola && nRegisto - registoCurto - 1 >= 2
@@ -317,7 +327,8 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const estado = emDemonstracao ? DEMONSTRACAO : ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
-    const estadoVisto = { ...(achado >= 0 ? { ...estado, selecionado: achado } : estado), porConfigurar: cartao }; // a `▌` e os detalhes seguem a escolha
+    const ajudaDoIA = proximaAjuda({ porConfigurar: cartao, prontidao: estado.prontidao, comAssistente: Boolean(lancarAssistente) }); // R330 (U16a, D309): o painel permanente do iA
+    const estadoVisto = { ...(achado >= 0 ? { ...estado, selecionado: achado } : estado), porConfigurar: cartao, ajudaDoIA }; // a `▌` e os detalhes seguem a escolha
     useEffect(() => { // R328 (U14b-2): a cada regresso ao Estado relêem-se as turmas por escolher (as credenciais já se relêem ao abrir as Configurações e ao acabar o fluxo delas)
         if (ecra !== null || !boasVindas) return;
         if (lerTurmas) { const proposta = lerPropostaSegura(lerTurmas); definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length); }

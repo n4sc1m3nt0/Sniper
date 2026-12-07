@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.324 (round 324, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=329 · app=version.mjs ·
-app_sha256_12=15558e937ad1 (of everything below the app file's own
+**Fingerprint:** seq=330 · app=version.mjs ·
+app_sha256_12=9949311ca00e (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=da9035d1e540 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 329) · matches the
+changelog_sha256_12=461917f98fc4 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 330) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 330):** o dono disse `avança` (sem decisões abertas): a **U16a**. **Feito:** o painel permanente do iA no Estado com a próxima ajuda (Conta, Turmas, prontidão que falhou, «tudo em ordem»; regras puras, sem IO nem modelo), na coluna da esquerda e numa linha no compacto, com o título na cor do iA. **Leitura da D309:** o que é a «próxima ajuda» e onde fica foi escolha minha, ver o CHANGELOG; muda-se com pouco. **Corrido:** ver o CHANGELOG, ronda 330 (13 testes novos vistos a falhar antes; dois mutantes vermelhos). **Não corrido:** a CLI num terminal a sério (gate do dono; o laranja do iA já tem a G-24), o mock, o macOS, o CI. **Open decisions (R330): nenhuma.** **Próxima tarefa:** a **U16b** (o iA como guia opcional no onboarding e a linha do iA no topo das Configurações), depois a C6.3.
 
 **Last updated (round 329):** o dono disse `corrige a notaArranque`. **Feito:** o estado `notaArranque` e o parâmetro `nota` do `EcraArranque` saíram (código morto desde a R327); nenhum comportamento mudou. **Corrido:** ver o CHANGELOG, ronda 329. **Não corrido:** a CLI num terminal a sério (gate do dono), o mock, o macOS, o CI. **Open decisions (R329): nenhuma.** **Próxima tarefa:** a **U16a** (o painel do iA no Estado), depois a U16b e a C6.3.
 

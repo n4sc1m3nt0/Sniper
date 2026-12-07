@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	80777935	24948
+CHANGELOG.md	19020bb6	26457
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	82ce60cd	99065
+FILES.baseline.json	083bf372	99065
 README.md	65ade6d7	32792
-ROADMAP.md	176096ae	164024
-SNIPER_PROJECT_STATUS-329.md	3bbb6d98	782346
+ROADMAP.md	c7e04459	164321
+SNIPER_PROJECT_STATUS-330.md	a7ecde9e	783182
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	c55bee44	40889
+cli/src/app.js	3468bab8	42157
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -54,6 +54,7 @@ cli/src/paleta.js	aa5f9a65	2090
 cli/src/pecas.js	95aab1fe	6107
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
+cli/src/proxima-ajuda.js	f399a40f	1238
 cli/src/raiz-do-projeto.js	9458ca05	1262
 cli/src/rato.js	211b0215	4251
 cli/src/regioes.js	12b8c231	5120
@@ -153,6 +154,7 @@ cli/test/u14b1-estado-em-demonstracao.test.js	c2bac61c	4410
 cli/test/u14b2-cartao-por-configurar.test.js	44a3ec2f	5081
 cli/test/u15a-turmas-nas-configuracoes.test.js	88e3a159	4884
 cli/test/u15b-teclas-t-e-a-saem.test.js	0ded047c	4310
+cli/test/u16a-painel-do-ia.test.js	3fab847f	4968
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
 cli/test/u2b-titulo-da-janela.test.js	4717df86	10843
 cli/test/u6a-fundo-da-linha.test.js	0bd029cf	7172
@@ -631,4 +633,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c84a6d7d	449
+version.mjs	1881185a	449
