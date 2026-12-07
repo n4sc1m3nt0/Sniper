@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	ed13b8bf	34884
+CHANGELOG.md	871342ab	36411
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	09d8c29b	99870
+FILES.baseline.json	890d9770	100026
 README.md	65ade6d7	32792
-ROADMAP.md	b45e9ac7	167523
-SNIPER_PROJECT_STATUS-335.md	3f2991b6	791497
+ROADMAP.md	183911b5	167767
+SNIPER_PROJECT_STATUS-336.md	b6858527	792740
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	693bef20	43212
+cli/src/app.js	2bc737b9	43531
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -29,7 +29,7 @@ cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	bb77ec03	6618
-cli/src/ecra-arranque.js	68a30e21	10580
+cli/src/ecra-arranque.js	5e2bf438	10687
 cli/src/ecra-assistente.js	e4954890	18371
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	c41c1aaa	10590
@@ -64,6 +64,7 @@ cli/src/titulo-janela.js	3cb7b3ca	1596
 cli/src/trilho.js	b5918fba	1830
 cli/test/a1-enter-abre-o-ia.test.js	48ec67ae	5045
 cli/test/a2-ia-pede-a-conta.test.js	c3f4449f	6637
+cli/test/a3-o-fim-do-onboarding-leva-ao-ia.test.js	2ebec8d2	4855
 cli/test/ajudas/abrir-turmas.js	6cf2b12c	899
 cli/test/ajudas/cwd-isolado.js	ddf7bdac	753
 cli/test/ao-vivo.test.js	b5768e07	3070
@@ -183,7 +184,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	baef1761	47414
-docs/DESIGN-iA.md	bdcf4c07	35093
+docs/DESIGN-iA.md	9ffa87da	35102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -637,4 +638,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	fe3e93ec	449
+version.mjs	1fa1dc8e	449

@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.334 (round 334, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=335 · app=version.mjs ·
-app_sha256_12=d7d7f5e0ae08 (of everything below the app file's own
+**Fingerprint:** seq=336 · app=version.mjs ·
+app_sha256_12=d384498ef5a2 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=78e97107b665 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 335) · matches the
+changelog_sha256_12=a0f72f8f437c (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 336) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 336):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A3**). `bump-round --verify` e `check-manifest` limpos à chegada (639/639). **Feito: A3.** O Enter final do arranque (primeiro arranque) abre o iA, que começa pelo que falta (A2); Esc leva ao Estado, em demonstração se a conta faltar (D307); sem o iA, ou na hora H, o fim do onboarding é o de antes (`cli/src/app.js`: `seguirOnboarding`). A página «Como funciona» ganha «O Sniper ajuda-te a preparar tudo, passo a passo.» (`cli/src/ecra-arranque.js`). **Corrido:** `cli` 1142/1142 (1136 + 6), raiz 970/970, `tsc` limpo; 6 testes novos, 4 vistos a falhar antes (2 guardas); 2 mutantes vermelhos. **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono: primeiro arranque, carregar Enter até ao fim e ver o iA; junta-se à **G-24**), o macOS, o CI. **Escolha minha:** com o iA, os passos «Turmas» e «Ensaio» do arranque deixam de ser o fim do onboarding (continuam nas Configurações, D308). **Open decisions (R336): nenhuma.** **Próxima tarefa:** a **A7** (Turmas, Configurações e Automação como «controlo manual avançado»: abrem-se a partir do iA, os textos dizem-no, nada deixa de funcionar).
 
 **Last updated (round 335):** o dono disse `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a **A2**) e depois `fecha a ronda já`. `npm ci` na raiz e em `cli/`, `chicla` 0.4.0; `bump-round --verify` e `check-manifest` limpos à chegada (638/638). **Feito: A2.** Abrir o iA (Enter no Estado, `i`, clique) sem conta, ou com ela incompleta, mostra primeiro o fluxo das credenciais (o das Configurações) e, ao gravar, segue para o aviso do iA; Esc ou erro voltam ao Estado; com conta completa, ou sem como a reler, o iA abre como antes (`cli/src/app.js`: `abrirIA`, `aoTerminarCredenciais`; `mapa-ecras.js`, `docs/DESIGN-iA.md`). **Corrido:** `cli` 1136/1136 (1126 + 10), raiz 970/970, `tsc` limpo; 10 testes novos, 6 vistos a falhar antes (os outros 4 são guardas); 1 mutante vermelho. **Não corrido:** o mock end-to-end, a CLI num Terminal.app (gate do dono: sem conta, carregar Enter no Estado e ver as credenciais e depois o aviso do iA; junta-se à **G-24**), o macOS, o CI. **Escolha minha:** com a conta incompleta (só o utilizador) o fluxo abre no passo «confirmar», como nas Configurações. **Open decisions (R335): nenhuma.** **Próxima tarefa:** a **A3** (o Enter final das boas-vindas leva ao iA, Esc leva ao Estado em demonstração; a página «Como funciona» ganha a frase simples do iA, sem jargão, D313).
 

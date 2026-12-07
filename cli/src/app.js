@@ -400,6 +400,11 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     };
     agirNoCliqueAgora.current = agirNoClique;
     const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
+        if (lancarAssistente && !estado.janela) { // R336 (A3, D315, D316): o iA é o fim do onboarding e começa pelo que falta (A2); o Esc leva ao Estado, em demonstração se a conta faltar
+            if (!credenciaisCompletas(credenciais)) definirEmDemo(true);
+            abrirIA();
+            return;
+        }
         if (!credenciaisCompletas(credenciais)) { definirEmDemo(true); definirEcra(null); return; } // R327 (U14b-1, D307): sem configuração obrigatória; antes ficava aqui com uma nota
         const proposta = lerPropostaSegura(lerTurmas);
         definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length);

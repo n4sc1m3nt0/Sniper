@@ -18,7 +18,7 @@ const DESCRICAO = {
 
 /**
  * R326 (U14a, D307), reescritas na R332 (D312 a D314): as três páginas de texto das boas-vindas, como a saudação de um assistente de instalação:
- * bem-vindo, como funciona, o que é preciso. Sem jargão de desenvolvimento (as regras ficam na ajuda e no README) e sem o iA (D313).
+ * bem-vindo, como funciona (com a frase simples do iA, sem lhe dar o nome, R336, D313), o que é preciso. Sem jargão de desenvolvimento (as regras ficam na ajuda e no README).
  * Só texto fixo: nada aqui lê o `.env` nem o computador, e nada promete mais do que o projeto faz (simula por omissão, README, D28).
  * A quarta página, a dos passos, é desenhada pelo ecrã.
  */
@@ -33,6 +33,7 @@ export const PAGINAS_DE_BOAS_VINDAS = [
     {
         nome: 'Como funciona',
         paragrafos: [
+            'O Sniper ajuda-te a preparar tudo, passo a passo.',
             '1. Escolhes as turmas, por ordem de preferência.',
             '2. O Sniper espera pela hora de abertura e inscreve-te por ti.',
             '3. Acompanhas tudo em direto neste ecrã.',
