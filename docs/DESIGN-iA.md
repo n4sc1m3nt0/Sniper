@@ -187,3 +187,46 @@ O dono pediu (R264) que o iA tenha uma **cor de destaque só dele**, para se not
 
 - **«Modo iA» ou assistente?** A D204 (aceite pelo dono na R192) definiu o iA como um **assistente** da CLI, não um modo persistente, e não é o `src/modo.js`. O dono escreveu agora «modo iA». A D266 pergunta se isso muda algo. Proposta: manter a D204 e acrescentar um indicador `iA ●` no cabeçalho **enquanto o iA tiver algo armado, agendado ou a vigiar**, que é onde a importância da cor mais conta (o iA pode armar a gravação real, D209). **Por ver:** se os ficheiros de estado de hoje dizem que o iA armou, agendou ou vigia; se não dizem, é uma fatia de núcleo antes de ser uma de cor.
 - **Estado do nível 1:** as fatias I1 a I6 têm todas rondas de código feitas (R227 a R248, segundo o ROADMAP); o que falta delas são gates do dono (por exemplo G-16, G-20 a G-22). O nível 2 (C3.11, P1 a P10) e o 2b (D217) continuam por construir, e a D208 (os três níveis) está **por aceitar**.
+
+## 10. O iA como componente principal (R333, D315 a D319; só docs, aceites com `ok`)
+
+O dono pediu (R333): «Vamos tornar o iA num componente principal do Sniper e não num assistente opcional. É a ferramenta mais poderosa e devemos torná-la o método principal de utilização.» Isto **revê** a D204 («assistente, não modo persistente»), a D266 (só um indicador `iA ●`) e a parte da D307/D308 que punha o iA numa linha e num painel à parte (R330, R331). **Nada foi feito em código nem em testes** e nada foi corrido; onde digo «hoje» é o que se leu em `cli/src/` nesta ronda.
+
+**Hoje.** O iA é um ecrã que se abre com `i` a partir do Estado (`cli/src/ecra-assistente.js`, fluxo: aviso com «sim» → ler a lista de UCs → escolher UCs → proposta e diferença → «sim» → aplicar). O Estado tem um painel com a «próxima ajuda» (`cli/src/proxima-ajuda.js`, regras puras). As Configurações têm uma linha a dizer como chegar ao iA. As boas-vindas não o mencionam (R332, D313). Quem não carrega em `i` nunca o vê.
+
+**O que muda (D315 a D319)**
+
+1. **D315, o iA é o caminho por omissão.** Quem chega ao Sniper é levado pelo iA, que pergunta o que falta (conta, turmas, hora H, modo, automação), propõe, mostra a razão e pede o «sim». Revoga a parte «assistente opcional» da D204. O que a D204 e a D198 dizem sobre **o que o iA é** (regras e planeador, sem modelo de linguagem) não muda.
+2. **D316, as entradas.** O Enter do Estado (com o iA disponível) abre o iA; o Enter final das boas-vindas leva ao iA, que começa pelo que falta. **Esc sai sempre para o Estado em demonstração**, por isso a D307 («sem configuração obrigatória») mantém-se. Turmas, Configurações e Automação passam a **controlo manual avançado**: abrem-se a partir do iA (e das Configurações, como hoje) e fazem o mesmo que antes. O iA nunca é a única via para algo que já se fazia à mão.
+3. **D317, sem modelo de linguagem** (D198 e D215, limite do dono). «Mais poderoso» quer dizer mais alcance no planeador (P1 a P10, nível 2) e na vigia (I6), não um modelo. O que o iA lê da conta não sai da máquina.
+4. **D318, ações com efeito real** seguem a D209: o iA arma e agenda, **quem grava é o bot**, e cada ação tem «sim» (D214). A regra 1 do `CLAUDE.md` não muda: **este agente nunca grava a sério**. O iA principal não corre a sério em nenhuma ronda; tudo se prova no mock e nas fixtures (regra 3).
+5. **D319, o plano em fatias pequenas** (abaixo). Esta ronda só escreve o desenho.
+
+**Cuidado que vem da R332.** O dono achou o onboarding da R331 «uma cópia do roadmap». O texto do iA nas boas-vindas tem de ser como o resto do «setup wizard»: uma frase simples («O Sniper ajuda-te a preparar tudo, passo a passo»), sem jargão (sem «regras», sem «D198», sem «sem modelo de linguagem»), e nada de guia de desenvolvimento.
+
+**O fluxo principal (o que o utilizador vê)**
+
+Conta (se faltar) → ler a lista de UCs (com o «sim» da D160, a primeira vez) → escolher UCs → proposta de turmas com as razões → «sim» → hora H e modo → automação → vigia até à abertura. Cada passo é um ecrã do iA que já existe ou existirá; o fim de cada um é o «sim» escrito. O ecrã de Estado passa a mostrar o iA como cabeçalho do que se segue, em vez de um painel ao lado.
+
+**Fatias (cada uma é uma ronda, com testes primeiro e vistos a falhar)**
+
+| Fatia | O que faz | Depende de |
+| --- | --- | --- |
+| **A1** | O Enter do Estado abre o iA; rodapé, ajuda `?` e clique dizem-no; a tecla `i` fica como atalho | só `app.js` e o Estado; **por ver** o que o Enter faz hoje no Estado |
+| **A2** | O iA começa pelo que falta: sem conta, pede a conta (a mesma gravação que as Configurações, sem ecrã novo); com conta, segue para a lista de UCs | A1; `cli/src/credenciais.js` |
+| **A3** | O Enter final das boas-vindas leva ao iA (Esc leva ao Estado em demonstração); a página «Como funciona» ganha a frase simples do iA | A2; D313 e o cuidado acima |
+| **A4** | Depois da proposta confirmada, o iA propõe a hora H e o modo (simulação por omissão, D28) e escreve-os com o «sim» | A2; `src/modo.js`, config |
+| **A5** | O iA oferece a automação (o LaunchAgent e os despertares, R155 e R244) com o mesmo «sim» que os ecrãs já têm | A4; `docs/AUTOMACAO-MACOS.md` |
+| **A6** | O iA arma a gravação real, só com «sim» próprio e com o modo e a hora H à vista (D209, D318) | A4 e A5; **gate do dono** (ver G-16 a G-22) |
+| **A7** | Turmas, Configurações e Automação ficam como «controlo manual avançado»: abrem-se a partir do iA, os textos dizem-no, nada deixa de funcionar | A1 |
+| **A8** | Indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar (D266, agora aceite) | **por ver** se os ficheiros de estado dizem isso; se não, uma fatia de núcleo antes |
+| **A9** | Documentação: README, ajuda `?`, `docs/PLANO-iA-E-LANCAMENTO.md` e a secção 1 deste documento dizem que o iA é o caminho principal | A1 a A8 |
+
+Ordem proposta: A1, A2, A3, A7, A4, A5, A8, A6, A9. A A6 vem quase no fim porque é a única que arma a gravação real, e depende de gates do dono.
+
+**O que fica por ver**
+
+- Se o Enter do Estado já tem outro uso (se tiver, a A1 troca-o e a ajuda diz porquê).
+- Como o iA pede a conta sem a deixar em ecrã nem em registo (a regra 2: a CLI não lê o `.env`); a A2 começa por aí.
+- A medida de sucesso desta mudança é a da secção 6 («da instalação à proposta confirmada sem editar nenhum ficheiro à mão»), a medir pelo dono num Mac e numa conta limpos; **não foi medida**.
+- A CLI num Terminal.app a sério: gate do dono, como em todas as fatias de ecrã (G-24).

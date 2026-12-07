@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d0f5adaa	29973
+CHANGELOG.md	8aa8bc36	31257
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	1ceb1d27	99544
+FILES.baseline.json	9cdd4180	99544
 README.md	65ade6d7	32792
-ROADMAP.md	300f72a6	165123
-SNIPER_PROJECT_STATUS-332.md	ceda60f6	787553
+ROADMAP.md	6d6c97ff	166930
+SNIPER_PROJECT_STATUS-333.md	15facb6f	788267
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -181,7 +181,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	bb92c500	47380
-docs/DESIGN-iA.md	9a327741	29102
+docs/DESIGN-iA.md	9a6bf5ff	34832
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -372,6 +372,7 @@ docs/archive/status/status-archive-done-311-311.md	8555abe2	466
 docs/archive/status/status-archive-done-312-312.md	dc062630	490
 docs/archive/status/status-archive-done-313-313.md	be9af237	496
 docs/archive/status/status-archive-done-314-314.md	aab02f57	529
+docs/archive/status/status-archive-done-315-317.md	b045424c	841
 docs/archive/status/status-archive-done-32-44.md	ac9bedaa	1070
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
@@ -634,4 +635,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	418032f2	449
+version.mjs	a3897d5c	451
