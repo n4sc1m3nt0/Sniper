@@ -31,7 +31,8 @@ function montar({ credenciais = COMPLETAS, proposta = FEITA, boasVindas = { turm
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, quadro, premir };
 }
-const noArranque = async m => { await m.premir(ENTER); assert.match(m.quadro(), /CREDENCIAIS/, 'das boas-vindas ao arranque'); };
+const noArranque = async m => { for (let i = 0; i < 4; i++) await m.premir(ENTER); // R326 (U14a): quatro páginas
+    assert.match(m.quadro(), /CREDENCIAIS/, 'das boas-vindas ao arranque'); };
 
 test('trilhoDoEcra: turmas, ensaio e configurar abertos a partir do arranque dizem de onde vêm', () => {
     assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: 'arranque' }), ['ARRANQUE', 'TURMAS']);

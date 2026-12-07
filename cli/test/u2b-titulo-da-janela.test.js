@@ -94,8 +94,8 @@ test('D196: no primeiro arranque o título é o das boas-vindas e depois o do ar
     const titulos = [];
     const { stdin, unmount } = render(h(App, { titulo: { definir: t => titulos.push(t) }, arranque: { existe: true, utilizador: true, palavraPasse: true }, boasVindas: { turmasPorEscolher: 0 } }));
     assert.equal(titulos.at(-1), 'Sniper - Boas-vindas');
-    stdin.write('\r');
-    await pausa(40);
+    assert.equal(titulos.at(-1), 'Sniper - Boas-vindas');
+    for (let i = 0; i < 4; i++) { stdin.write('\r'); await pausa(40); } // R326 (U14a): quatro páginas
     assert.equal(titulos.at(-1), 'Sniper - Arranque');
     unmount();
 });

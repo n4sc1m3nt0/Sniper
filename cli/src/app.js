@@ -11,7 +11,7 @@ import { PainelConsola, INTERVALO_DA_CONSOLA_MS } from './consola.js';
 import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
 import { EcraAjuda } from './ecra-ajuda.js';
 import { EcraDetalhes } from './ecra-detalhes.js';
-import { EcraBoasVindas, EcraArranque } from './ecra-arranque.js';
+import { EcraBoasVindas, EcraArranque, TOTAL_PAGINAS_DE_BOAS_VINDAS } from './ecra-arranque.js';
 import { FluxoCredenciais } from './ecra-credenciais.js';
 import { FluxoTurmas } from './ecra-escolher-turmas.js';
 import { FluxoConfiguracoes } from './ecra-configuracoes.js';
@@ -235,9 +235,9 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
  * não mexem no estado por baixo; `q` sai sempre, **menos na paleta**, onde todas as teclas são da pesquisa.
  * `comFluxo`: há como escrever o `.env`; sem isso o `c` não faz nada. `comTurmas`: há como ler a proposta; sem isso, ou com `janela` (perto da hora H, D160), o `t` não faz nada;
  * com as turmas abertas (R167) só o `q` é do anfitrião, o Esc e o resto são do ecrã.
- * @returns {'sair' | 'abrir-turmas' | 'abrir-ensaio' | 'abrir-assistente' | 'abrir-automacao' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-detalhes' | 'alvo-anterior' | 'alvo-seguinte' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'abrir-configuracoes' | 'fechar-ecra' | 'voltar-boas-vindas' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
+ * @returns {'sair' | 'abrir-turmas' | 'abrir-ensaio' | 'abrir-assistente' | 'abrir-automacao' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-detalhes' | 'alvo-anterior' | 'alvo-seguinte' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'abrir-configuracoes' | 'fechar-ecra' | 'voltar-boas-vindas' | 'pagina-seguinte' | 'pagina-anterior' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
  */
-export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = false, comEnsaio = false, comAssistente = false, comAutomacaoTecla = false, comConfiguracoes = false, comBoasVindas = false, janela = false }) {
+export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = false, comEnsaio = false, comAssistente = false, comAutomacaoTecla = false, comConfiguracoes = false, comBoasVindas = false, janela = false, paginaDeBoasVindas = null }) {
     if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : tecla === 'q' ? 'sair' : null; // as Configurações (R181, D189): Esc volta, `q` sai; Enter e as setas são do ecrã, e nada abre por cima
     if (ecra === 'automacao') return null; // a automação (R171): o campo escreve `q`, `?`..., e o Esc volta (menos a meio da ação) lá dentro; nunca aqui
     if (ecra === 'configurar') return null; // o `configurar` (R222, U7c): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
@@ -246,6 +246,11 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
     if (ecra === 'turmas') return null; // as turmas (R167): R205 (U4b, D191) o `q` também é do ecrã, que pergunta antes de sair com respostas por gravar (o `aoSair` fecha); o Esc, o Enter e as outras teclas também
     if (ecra === 'credenciais') return null; // o fluxo das credenciais (R165): `q`, Esc e as outras teclas escrevem ou cancelam lá dentro, nunca aqui
     if (ecra === 'boas-vindas' || ecra === 'arranque') { // o primeiro arranque (R164): só Enter, `s` (só nas boas-vindas) e `q`; o resto não abre nada por cima
+        const paginando = ecra === 'boas-vindas' && paginaDeBoasVindas !== null; // R326 (U14a): quatro páginas; sem dizer a página, o Enter continua como antes
+        if (paginando && chave.return) return paginaDeBoasVindas < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1 ? 'pagina-seguinte' : 'continuar';
+        if (paginando && chave.rightArrow) return paginaDeBoasVindas < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1 ? 'pagina-seguinte' : null;
+        if (paginando && chave.leftArrow) return paginaDeBoasVindas > 0 ? 'pagina-anterior' : null;
+        if (paginando && chave.escape && paginaDeBoasVindas > 0) return 'pagina-anterior';
         if (chave.return) return 'continuar';
         if (chave.escape) return ecra === 'arranque' && comBoasVindas ? 'voltar-boas-vindas' : 'sair'; // R204 (D191, D225): o Esc volta um nível; as boas-vindas (ou o arranque sem boas-vindas atrás) são a base, onde fecha a app como no estado
         if (tecla === 'q') return 'sair';
@@ -292,6 +297,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const [bloqueioEnsaio, definirBloqueioEnsaio] = useState(null); // lido ao abrir o `e` (R170): a proposta pode ter mudado
     const [anterior, definirAnterior] = useState(null); // R181: 'configuracoes' quando as credenciais ou a automação foram abertas a partir delas; o Esc volta lá
     const [cursorConfiguracoes, definirCursorConfiguracoes] = useState(0); // R182: a linha das Configurações, para o Esc a repor onde estava; uma abertura nova com `c` volta à primeira
+    const [paginaBV, definirPaginaBV] = useState(0); // R326 (U14a): a página das boas-vindas; o Esc do arranque volta à última
     const [notaArranque, definirNotaArranque] = useState(null); // R224 (U8): o que falta quando o Enter do arranque não avança
     const [faltamTurmas, definirFaltamTurmas] = useState(boasVindas?.turmasPorEscolher ?? 0); // para a barra de passos do arranque
     const [credenciais, definirCredenciais] = useState(arranque); // só «sim ou não»; o fluxo das credenciais relê-as ao terminar (R165)
@@ -322,7 +328,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         return () => { stdout.off('resize', aoRedimensionar); };
     }, [stdout]);
     usePaste(colado => definirPaleta(p => colarNaPaleta(p, colado)), { isActive: ecra === 'paleta' });
-    const acaoDeTecla = (tecla, chave) => acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comBoasVindas: Boolean(arranque && boasVindas), janela: Boolean(estado.janela) });
+    const acaoDeTecla = (tecla, chave) => acaoDaTecla({ tecla, chave, ecra, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comBoasVindas: Boolean(arranque && boasVindas), paginaDeBoasVindas: paginaBV, janela: Boolean(estado.janela) });
     const aplicar = (acao, tecla, chave) => { // R319 (U12d-1): o que uma ação faz, num só sítio; a tecla e o clique chegam aqui pelo mesmo caminho
         const n = ESTADOS_DEMO.length;
         if (acao === 'sair') exit();
@@ -337,7 +343,9 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         else if (acao === 'abrir-assistente') { definirAnterior(null); definirEcra('assistente'); }
         else if (acao === 'abrir-ensaio') { definirAnterior(null); definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirEcra('ensaio'); }
         else if (acao === 'fechar-ecra' || acao === 'saltar') definirEcra(null);
-        else if (acao === 'voltar-boas-vindas') definirEcra('boas-vindas');
+        else if (acao === 'voltar-boas-vindas') { definirPaginaBV(TOTAL_PAGINAS_DE_BOAS_VINDAS - 1); definirEcra('boas-vindas'); }
+        else if (acao === 'pagina-seguinte') definirPaginaBV(p => Math.min(p + 1, TOTAL_PAGINAS_DE_BOAS_VINDAS - 1));
+        else if (acao === 'pagina-anterior') definirPaginaBV(p => Math.max(p - 1, 0));
         else if (acao === 'continuar') { if (ecra === 'arranque' && boasVindas) seguirOnboarding(); else definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null)); }
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
@@ -381,7 +389,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         voltarOu('arranque');
     };
     const vista = () => {
-    if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, ...tamanho });
+    if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, pagina: paginaBV, ...tamanho });
     if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao }) : null, nota: notaArranque, ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
     if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comTurmas: Boolean(lerTurmas), janela: Boolean(estado.janela), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual); }, ...tamanho });

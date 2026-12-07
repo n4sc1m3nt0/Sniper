@@ -127,12 +127,12 @@ async function comApp(props, corpo) {
     const app = render(h(App, props));
     try { await corpo(app); } finally { app.unmount(); }
 }
+const vaiAoArranque = async stdin => { for (let i = 0; i < 4; i++) { stdin.write('\r'); await esperar(); } }; // R326 (U14a): as boas-vindas têm quatro páginas
 const tudo = { arranque: nada, boasVindas: { turmasPorEscolher: 5 }, comAutomacao: false };
 
 test('App: no primeiro arranque abre nas boas-vindas, Enter leva ao arranque e, sem credenciais, outro Enter fica lá (R224, U8, D237)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
-    assert.match(texto(lastFrame()), /PASSO 1 DE 4/);
-    stdin.write('\r');
-    await esperar();
+    assert.match(texto(lastFrame()), /Página 1 de 4/);
+    await vaiAoArranque(stdin);
     assert.match(texto(lastFrame()), /CREDENCIAIS/);
     stdin.write('\r');
     await esperar();
@@ -156,7 +156,7 @@ test('App: com só `arranque` (--arranque) abre no arranque; sem nenhum dos dois
 
 test('App: durante o primeiro arranque o `?`, o `d` e o `:` não abrem nada por cima (o Esc já não é ignorado: R204)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
     for (const t of ['?', 'd', ':']) { stdin.write(t); await esperar(60); }
-    assert.match(texto(lastFrame()), /PASSO 1 DE 4/);
+    assert.match(texto(lastFrame()), /Página 1 de 4/);
 }));
 
 function tty() {
@@ -209,8 +209,7 @@ test('entrada: fora do macOS (automação indisponível) ou com a leitura a falh
 });
 
 test('App (R204, D191, D225): do arranque, o Esc volta às boas-vindas e outro Enter leva-o de novo ao arranque', () => comApp(tudo, async ({ lastFrame, stdin }) => {
-    stdin.write('\r');
-    await esperar();
+    await vaiAoArranque(stdin);
     assert.match(texto(lastFrame()), /CREDENCIAIS/);
     stdin.write('\u001B');
     await esperar(80);

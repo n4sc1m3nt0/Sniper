@@ -16,6 +16,6 @@ export const MAPA_DE_ECRAS = Object.freeze([
     { ecra: 'automacao', nome: 'Automação', esc: 'ecra', como: 'Enter na linha Automação das Configurações (R325, U15b: sem tecla própria)', sai: 'Esc volta (menos a meio da ação)' },
     { ecra: 'configuracoes', nome: 'Configurações', tecla: 'c', acao: 'abrir-configuracoes', desde: [null, 'ajuda', 'detalhes'], requer: 'comConfiguracoes', como: 'c no estado, na ajuda e nos detalhes', sai: 'Esc volta; q fecha a app' },
     { ecra: 'credenciais', nome: 'Credenciais', tecla: 'c', acao: 'abrir-credenciais', desde: ['arranque'], requer: 'comFluxo', esc: 'ecra', como: 'c no arranque; Enter nas Configurações', sai: 'Esc cancela (nas Configurações volta a elas)' },
-    { ecra: 'boas-vindas', nome: 'Boas-vindas', esc: 'anfitriao', escAcao: 'sair', como: 'no primeiro arranque', sai: 'Enter continua; s salta; q ou Esc fecham' },
+    { ecra: 'boas-vindas', nome: 'Boas-vindas', esc: 'anfitriao', escAcao: 'sair', como: 'no primeiro arranque', sai: 'Enter e → avançam as quatro páginas e a última continua; ← e Esc recuam; s salta; q fecha, e o Esc fecha na primeira página' },
     { ecra: 'arranque', nome: 'Arranque', esc: 'anfitriao', escAcao: 'voltar-boas-vindas', como: 'depois das boas-vindas (ou com --arranque)', sai: 'Enter continua; Esc volta às boas-vindas (com --arranque fecha); q fecha' }
 ]);

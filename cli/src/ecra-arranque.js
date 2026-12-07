@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { passosDoOnboarding } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
@@ -15,6 +15,38 @@ const DESCRICAO = {
     Automação: 'Agendador sozinho e despertar do Mac (só macOS).',
     Pronto: 'Voltas ao ecrã de estado quando quiseres.'
 };
+
+/**
+ * R326 (U14a, D307): as três páginas de texto das boas-vindas; a quarta, a dos passos, é desenhada pelo ecrã.
+ * Só texto fixo: nada aqui lê o `.env` nem o computador, e nada promete mais do que o projeto faz (README, D28, regras 1, 4 e 5).
+ */
+export const PAGINAS_DE_BOAS_VINDAS = [
+    {
+        nome: 'O que é o Sniper',
+        paragrafos: [
+            'O Sniper inscreve-te nas turmas do InforEstudante à hora em que as inscrições abrem, na tua conta e no teu computador.',
+            'Corre nesta pasta e não há servidor: as credenciais ficam no ficheiro .env, fora do git e dos zips.'
+        ]
+    },
+    {
+        nome: 'O que faz e o que não faz',
+        paragrafos: [
+            'Por omissão simula: faz tudo menos o clique final em «Gravar». Só grava a sério depois de o modo real ser ativado.',
+            'É para uma conta e uma sessão: serve para te inscreveres a ti, nunca a outras pessoas.',
+            'Se uma gravação não puder ser confirmada, fica «incerta» e confere-se a lista antes de tentar outra vez.'
+        ]
+    },
+    {
+        nome: 'O iA',
+        paragrafos: [
+            'O iA (Intelligent Auto) é o assistente: regras, pesquisa e estatística local, sem modelo de linguagem.',
+            'Ajuda a preparar a proposta de turmas e diz porquê. É opcional: abre-se com a tecla i no Estado.'
+        ]
+    }
+];
+
+/** As três de texto mais a dos passos. */
+export const TOTAL_PAGINAS_DE_BOAS_VINDAS = PAGINAS_DE_BOAS_VINDAS.length + 1;
 
 const marca = (feito, atual) => (feito ? { simbolo: '✓', cor: T.sucesso } : atual ? { simbolo: '●', cor: T.texto } : { simbolo: '○', cor: T.secundario });
 
@@ -50,16 +82,32 @@ function emColunas({ largo, colunas, corpo, painel }) {
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
-export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, colunas, linhas }) {
+export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao });
     const largo = ecraLargo({ colunas, linhas });
     const larguraEsq = largo ? colunas - DIREITA - 3 : interior;
+    const ultima = pagina >= TOTAL_PAGINAS_DE_BOAS_VINDAS - 1;
+    const pontos = h(Box, { key: 'pagina', paddingX: 1 }, h(Text, { color: T.secundario }, `Página ${pagina + 1} de ${TOTAL_PAGINAS_DE_BOAS_VINDAS}  `), h(Text, null, Array.from({ length: TOTAL_PAGINAS_DE_BOAS_VINDAS }, (_, i) => h(Text, { key: i, color: i === pagina ? T.marca : T.secundario }, i === pagina ? '● ' : '○ '))));
+    const teclas = [['Enter', ultima ? 'começa' : 'seguinte'], ...(pagina > 0 ? [['←', 'anterior']] : []), ['s', 'salta'], ['q', 'sair']];
+    if (!ultima) {
+        const { nome, paragrafos } = PAGINAS_DE_BOAS_VINDAS[pagina];
+        return h(Box, raizDoEcra({ colunas, linhas }),
+            ...Cabecalho({ estado: { modo, hora }, interior }),
+            branco('sp1'),
+            h(Box, { key: 'corpo', flexDirection: 'column' },
+                secao('titulo', nome.toUpperCase(), interior),
+                pontos, branco('sp2'),
+                ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...comIA(p))), branco(`e${i}`)])),
+            h(Box, { key: 'enche', flexGrow: 1 }),
+            h(Rodape, { key: 'rodape', teclas }));
+    }
     const nota = 'Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.';
     const corpo = [
         secao('passo', `PASSO ${Math.min(atual, passos.length)} DE ${passos.length}`, larguraEsq),
         h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos, atual })),
+        pontos,
         branco('sp2'),
         ...passos.map((p, i) => {
             const { simbolo, cor } = marca(p.feito, i + 1 === atual);
@@ -72,7 +120,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
         branco('sp1'),
         emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'NOTA', paragrafos: [h(Text, { color: T.secundario }, nota)] }) }),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Rodape, { key: 'rodape', teclas: [['Enter', 'começa'], ['s', 'salta'], ['q', 'sair']] }));
+        h(Rodape, { key: 'rodape', teclas }));
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { existe: boolean, utilizador: boolean, palavraPasse: boolean }, comFluxo?: boolean, colunas: number, linhas: number }} props `comFluxo`: há como escrever o `.env`, por isso o rodapé promete o `c` (R165). */

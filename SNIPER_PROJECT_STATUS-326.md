@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.324 (round 324, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=325 · app=version.mjs ·
-app_sha256_12=7d0c8780fad4 (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=326 · app=version.mjs ·
+app_sha256_12=90e83dc1de84 (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=4963cc873700 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 325) · matches the
+changelog_sha256_12=552b91b94518 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 326) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 326):** o dono disse `instala npm chicla e avança`. `npm ci` na raiz e na `cli/`; `bump-round --verify` e `check-manifest` limpos à chegada (630/630). **D311 aceite** com a sugestão (não pôr Turmas e Automação na paleta; a D103 mantém-se; nenhuma regra mudou). **Feito (U14a, D307):** as boas-vindas em quatro páginas, «O que é o Sniper», «O que faz e o que não faz», «O iA» e «Os passos» (a de sempre); Enter e → avançam, ← e Esc recuam, `s` salta, `q` sai; o Enter da última continua para o arranque; o Esc do arranque volta à última página. **Corrido:** ver o CHANGELOG, ronda 326 (testes novos vistos a falhar antes; um mutante vermelho). **Não corrido:** a CLI num terminal a sério (gate do dono), o mock, o macOS, o CI. **Open decisions (R326): nenhuma.** **Próxima tarefa:** a **U14b** (o Enter final vai ao Estado em demonstração, com marca visível; o cartão «Por configurar»), depois a U16a, a U16b e a C6.3.
 
 **Last updated (round 325):** o dono disse `instala npm chicla e avança` (sem decisões abertas: a **U15b**). `npm ci` na raiz e na `cli/`; `bump-round --verify` e `check-manifest` limpos à chegada (627/627). **Feito (U15b, D308):** as teclas `t` e `a` saem do rodapé do Estado, da ajuda, do rodapé da ajuda e dos Detalhes, do mapa de ecrãs e do clique; a tecla já não abre nada. Turmas e Automação abrem-se pelas Configurações (Enter na linha; o Esc volta lá). **Corrido:** `cli` 1058/1058 (4 novos, vistos a falhar antes; cerca de 55 antigos atualizados, ver o CHANGELOG), `tsc` limpo, `npm run check` inteiro; 2 mutantes vermelhos. **Não corrido:** `npm test` da raiz (não mexida), o mock, a CLI num terminal a sério (gate do dono), o macOS, o CI. **Fora da regra:** 5 ficheiros de código (a mesma mudança em cinco sítios) e muitos de teste. **Notado, não corrigido:** o trilho das Turmas abertas pelas Configurações diz «ESTADO › TURMAS», sem «CONFIGURAÇÕES» (as Credenciais e a Automação dizem). **Open decisions (R325): D311** — a D308 diz que `t` e `a` «ficam nas Configurações e na paleta `:`», mas a D103 (aceite) diz que a paleta só lista comandos `npm run` e nunca executa nem abre ecrãs. Não mexi na paleta. Sugestão: **não pôr Turmas e Automação na paleta** e deixar só as Configurações (a D103 mantém-se); razão: abrir um ecrã a partir da paleta é executar, e mudar a D103 é mudar uma regra, que só o dono decide. Alternativa: a paleta passa a ter entradas «abrir Turmas» e «abrir Automação» (nova decisão que substitui a D103 só para isto). **Próxima tarefa:** a **U14a** (as páginas das boas-vindas), depois a U14b, a U16a, a U16b e a C6.3; a D311 pode esperar, não bloqueia.
 

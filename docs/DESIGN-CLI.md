@@ -173,7 +173,7 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 | Automação | Enter na linha Automação das Configurações (sem tecla própria desde a R325) | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
 | Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
 | Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
-| Boas-vindas | no primeiro arranque | Enter continua, `s` salta, `q` ou Esc fecham | — |
+| Boas-vindas | no primeiro arranque | quatro páginas (R326, U14a): Enter e → avançam, ← e Esc recuam; o Enter da última continua; `s` salta; `q` fecha (e o Esc, na primeira página) | — |
 | Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, Esc volta às boas-vindas (com `--arranque` fecha), `q` fecha | — |
 
 ### O que falha hoje (lido no código, `acaoDaTecla` em `app.js`)

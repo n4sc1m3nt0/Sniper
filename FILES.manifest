@@ -5,17 +5,17 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	0fde7edb	20026
+CHANGELOG.md	b0756836	21514
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	872ec911	98076
+FILES.baseline.json	768fd853	98567
 README.md	65ade6d7	32792
-ROADMAP.md	b972bb4a	163044
-SNIPER_PROJECT_STATUS-325.md	700be23b	779242
+ROADMAP.md	6b442ffc	163392
+SNIPER_PROJECT_STATUS-326.md	9be7992b	780218
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	af860807	37703
+cli/src/app.js	3c3ff574	38860
 cli/src/aspeto.js	9e8b58e2	1714
 cli/src/assistente.js	45e54c1f	5438
 cli/src/automacao.js	2d164ee5	17963
@@ -29,7 +29,7 @@ cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	8c995307	6087
-cli/src/ecra-arranque.js	224f04ed	7921
+cli/src/ecra-arranque.js	75c699ed	10611
 cli/src/ecra-assistente.js	e4954890	18371
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	b1831dd9	10087
@@ -46,7 +46,7 @@ cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
 cli/src/fundo-terminal.js	2d9b91af	4165
 cli/src/gravar-escolhas.js	f2c44365	3686
-cli/src/mapa-ecras.js	f64f2fdf	3777
+cli/src/mapa-ecras.js	c961178b	3868
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	ba98fbd0	2275
 cli/src/onboarding.js	26f22e53	1865
@@ -81,7 +81,7 @@ cli/test/dados-estado.test.js	8c696579	10734
 cli/test/dados-reais.test.js	e6aa674f	22307
 cli/test/ecra-ajuda-detalhes-largo.test.js	8e126ecf	4586
 cli/test/ecra-ajuda.test.js	30fc76bb	11651
-cli/test/ecra-arranque.test.js	281c3a26	13748
+cli/test/ecra-arranque.test.js	ec2517a5	13890
 cli/test/ecra-assistente.test.js	0cb3a196	12375
 cli/test/ecra-automacao-fluxo.test.js	88b82e59	16798
 cli/test/ecra-automacao.test.js	214ac671	3110
@@ -148,10 +148,11 @@ cli/test/u12d5-roda-e-ajuda.test.js	07dc50fd	7922
 cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	c26e297c	6364
+cli/test/u14a-paginas-das-boas-vindas.test.js	2ec65d25	8550
 cli/test/u15a-turmas-nas-configuracoes.test.js	88e3a159	4884
 cli/test/u15b-teclas-t-e-a-saem.test.js	0ded047c	4310
 cli/test/u2-terminal-app-24-bits.test.js	66db7807	3898
-cli/test/u2b-titulo-da-janela.test.js	bdec7fcb	10725
+cli/test/u2b-titulo-da-janela.test.js	4717df86	10843
 cli/test/u6a-fundo-da-linha.test.js	0bd029cf	7172
 cli/test/u6b-teclas-do-rodape.test.js	a59a2ec3	7244
 cli/test/u6c-resumo-ao-sair.test.js	52264e90	8643
@@ -162,7 +163,7 @@ cli/test/u6g-paineis-ensaio-automacao.test.js	8f5ee310	8304
 cli/test/u6i-paleta-largo.test.js	5c4af771	3613
 cli/test/u6j-boas-vindas-arranque-largo.test.js	9651f21a	4680
 cli/test/u7c-configurar-nas-turmas.test.js	e89483a1	6984
-cli/test/u8-onboarding.test.js	b3478bd0	5639
+cli/test/u8-onboarding.test.js	ac2aadf3	5703
 cli/test/u9-assistente-na-cli.test.js	619fb9a1	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
 config.example.json	61e3b1b2	1126
@@ -174,7 +175,7 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
-docs/DESIGN-CLI.md	c5c77a2f	47274
+docs/DESIGN-CLI.md	bb92c500	47380
 docs/DESIGN-iA.md	9a327741	29102
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -628,4 +629,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	0a3d0833	451
+version.mjs	98f029b2	449
