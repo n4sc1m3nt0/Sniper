@@ -43,7 +43,7 @@ function Aviso({ texto, cursor, interior, manual = [] }) {
         titulo('ASSISTENTE · SITE REAL', interior),
         linha('a1', T.aviso, 'O assistente entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
-        linha('a3', T.secundario, 'Não escreve nada (só o auth.json da sessão) e nunca toca no config.json. Recusa se o agendador estiver ativo.'),
+        linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, DRY_RUN=true no .env, a automação do computador) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
         ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o assistente, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : []),
         vazia('sp-aviso'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))

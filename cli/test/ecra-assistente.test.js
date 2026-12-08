@@ -29,12 +29,12 @@ function montarFluxo({ bloqueio = null, linhas = 30, ...resto } = {}) {
 }
 const vista = props => semCor(render(h(EcraAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase: 'aviso', ...props })).lastFrame());
 
-test('o aviso diz que entra no site real, que só lê a lista de UCs e que não escreve nada, e pede «sim»', () => {
+test('o aviso diz que entra no site real, que só lê a lista de UCs, que só escreve o auth.json agora, e pede «sim»', () => {
     const q = vista({});
     assert.match(q, /ASSISTENTE · SITE REAL/);
     assert.match(q, /entra no InforEstudante a sério/);
     assert.match(q, /só lê a lista de UCs/i);
-    assert.match(q, /não escreve nada|Não escreve nada/);
+    assert.match(q, /só escreve o auth\.json/); // D325: já não promete «não escreve nada»
     assert.match(q, /Escreve sim e carrega em Enter para correr:/);
 });
 

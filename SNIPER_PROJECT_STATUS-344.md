@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.343 (round 343, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.344 (round 344, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=343 · app=version.mjs ·
-app_sha256_12=3f3456280b8a (of everything below the app file's own
+**Fingerprint:** seq=344 · app=version.mjs ·
+app_sha256_12=ea092e2d64c7 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=67d827d1073d (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 343) · matches the
+changelog_sha256_12=09a5400583c0 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 344) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 344):** o dono disse `ok` (aceita a **D325**). `bump-round --verify` e `check-manifest` limpos à chegada. **Feito: D325.** O aviso do iA já não promete «não escreve nada» nem «nunca toca no config.json»: diz que agora só escreve o auth.json e que cada escrita seguinte (config.json, `DRY_RUN=true` no `.env`, automação) pede «sim» próprio (`cli/src/ecra-assistente.js`). **Corrido:** `cli` 1187/1187 (1186 + 1), `tsc` limpo; 1 teste novo visto a falhar antes; 2 mutantes vermelhos. **Não corrido:** a raiz (não mexida), o mock end-to-end, a CLI num Terminal.app, o macOS, o CI. **Open decisions (R344): nenhuma.** **Próxima tarefa:** a **A8** (indicador `iA ●` no cabeçalho; por ver se os ficheiros de estado dizem o que está armado, agendado ou a vigiar; se não, uma fatia de núcleo antes).
 
 **Last updated (round 343):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A5**). `bump-round --verify` e `check-manifest` limpos à chegada (647/647). **Feito: A5.** No ecrã «CONFIG ESCRITO», depois do config escrito e do modo resolvido, o iA mostra o plano da automação e a hora H e pede «sim» próprio; o «sim» chama só `executarAutomacao('instalar')` (nunca `remover`); a trabalhar, o Esc e o `q` ficam desligados; o resultado usa frases fixas (`cli/src/ecra-assistente.js`, `cli/src/app.js`). **Corrido:** `cli` 1186/1186 (1175 + 11), `tsc` limpo; 11 testes novos (um com a `App`), 7 vistos a falhar antes (os outros são guardas); 8 mutantes vermelhos. **Não corrido:** a raiz (não mexida), a instalação a sério no macOS (falsos), o mock end-to-end, a CLI num Terminal.app (gate do dono, junta-se à **G-24**: ver a oferta no fim do iA), o CI. **Notado, não corrigido:** o aviso do iA (a3) ainda diz «Não escreve nada (só o auth.json da sessão)», o que já não é verdade (o «sim» do modo e o da automação escrevem). **Open decisions (R343): D325** (corrigir esse texto do aviso, ronda pequena; sugestão: sim; razão: o aviso é o que o dono lê antes de dar o primeiro «sim» e promete menos do que o iA faz agora). **Próxima tarefa:** a **A8** (ordem da D319: A8, A6, A9); a D325 pode entrar antes, se a aceitares.
 
