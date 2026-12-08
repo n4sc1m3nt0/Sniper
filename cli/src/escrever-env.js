@@ -2,7 +2,8 @@
 // Muda só as linhas INFORESTUDANTE_USER e INFORESTUDANTE_PASS e deixa o resto byte a byte igual;
 // escreve num temporário novo (modo 600; a máscara do sistema só retira permissões) e troca por `rename`, por isso nunca fica um `.env` a meio;
 // nunca substitui um valor preenchido sem pedido explícito. Os valores não entram em nenhuma
-// mensagem de erro: os erros trazem só um código fixo. A4c-1 (D322): também escreve `DRY_RUN=true` (só `true`, nunca `false`), pelo mesmo caminho.
+// mensagem de erro: os erros trazem só um código fixo. A4c-1 (D322): também escreve `DRY_RUN=true` (`aplicarModoSimulacao` não recebe valor, por isso não tem como escrever `false`), pelo mesmo caminho.
+// A6-1 (D209, D318): o único caminho para `DRY_RUN=false` é `escreverModoGravacaoReal`, que exige `sim: true` (o «sim» próprio da A6-2) e uma conta no `.env`.
 import { readFileSync, unlinkSync } from 'node:fs';
 import { escreverDuravel } from './escrita-duravel.js';
 import { dirname, join } from 'node:path';
@@ -90,24 +91,41 @@ export function escreverCredenciais({ caminho, utilizador, palavraPasse, substit
 const LINHA_DO_MODO = /^\s*(?:export\s+)?DRY_RUN\s*=/;
 
 /**
- * A4c-1 (D322): o único valor que o iA escreve no `.env` para o modo é `true` (simulação). Não recebe valor nenhum, por isso não há caminho para escrever `false`:
- * passar a gravar a sério é a A6, com «sim» próprio. Toda a linha ativa do `DRY_RUN` passa a `DRY_RUN=true` (com várias, a última ganharia no `dotenv`); uma linha
- * comentada fica como está; sem linha acrescenta-se uma. O resto do ficheiro fica byte a byte igual.
+ * Troca toda a linha ativa do `DRY_RUN` pela linha dada (com várias, a última ganharia no `dotenv`); uma linha comentada fica como está; sem linha acrescenta-se uma.
+ * O resto do ficheiro fica byte a byte igual. Privada: quem a chama escolhe a linha, e as duas únicas linhas possíveis estão nas funções abaixo.
  * @param {string} texto o conteúdo do `.env`
+ * @param {string} linhaNova
  */
-export function aplicarModoSimulacao(texto) {
+function trocarLinhasDoModo(texto, linhaNova) {
     const fim = texto.includes('\r\n') ? '\r\n' : '\n';
     const partes = texto.split(/(\r?\n)/);
     let visto = false;
     for (let i = 0; i < partes.length; i += 2) {
-        if (LINHA_DO_MODO.test(partes[i])) { partes[i] = 'DRY_RUN=true'; visto = true; }
+        if (LINHA_DO_MODO.test(partes[i])) { partes[i] = linhaNova; visto = true; }
     }
     let novo = partes.join('');
     if (!visto) {
         if (novo && !/\n$/.test(novo)) novo += fim;
-        novo += `DRY_RUN=true${fim}`;
+        novo += `${linhaNova}${fim}`;
     }
     return novo;
+}
+
+/**
+ * A4c-1 (D322): o valor que o iA escreve no `.env` para o modo, sem «sim» próprio, é `true` (simulação). Não recebe valor nenhum, por isso não há caminho
+ * para escrever `false` por aqui: passar a gravar a sério é `aplicarModoGravacaoReal` (A6-1), com «sim» próprio.
+ * @param {string} texto o conteúdo do `.env`
+ */
+export function aplicarModoSimulacao(texto) {
+    return trocarLinhasDoModo(texto, 'DRY_RUN=true');
+}
+
+/**
+ * A6-1 (D209): o texto do `.env` com `DRY_RUN=false`, a única linha de código que escreve `false`. Puro; a confirmação e a conta são de `escreverModoGravacaoReal`.
+ * @param {string} texto o conteúdo do `.env`
+ */
+export function aplicarModoGravacaoReal(texto) {
+    return trocarLinhasDoModo(texto, 'DRY_RUN=false');
 }
 
 /**
@@ -127,4 +145,27 @@ export function escreverModoSimulacao({ caminho, sistema = {} }) {
     if (!criado && novo === texto) return { criado: false, mudou: false };
     gravarEnv(caminho, novo, sistema);
     return { criado, mudou: true };
+}
+
+/**
+ * A6-1 (D209, D318): arma a gravação real (`DRY_RUN=false`). Quem grava continua a ser o bot (`agendar`, `inscrever`); isto só escreve a linha, pelo mesmo caminho durável.
+ * Três recusas, todas antes de escrever e sem tocar no ficheiro: sem `sim: true` exato (o «sim» próprio que a A6-2 pede; nenhum outro valor conta), sem `.env` (nunca o cria:
+ * gravar a sério sem conta não faz sentido) e com o utilizador ou a palavra-passe por preencher. Já em `false` escrito, não escreve nada. O caminho de volta é `escreverModoSimulacao`.
+ * Os erros trazem só um código fixo: o ficheiro (e a palavra-passe) nunca entram numa mensagem.
+ * @param {{ caminho: string, sim?: unknown, sistema?: Record<string, any> }} pedido
+ * @returns {{ mudou: boolean }}
+ */
+export function escreverModoGravacaoReal({ caminho, sim, sistema = {} }) {
+    if (sim !== true) throw new ErroDeEscrita('sem-confirmacao');
+    let texto;
+    try { texto = readFileSync(caminho, 'utf8'); } catch (err) {
+        if (/** @type {any} */ (err).code === 'ENOENT') throw new ErroDeEscrita('sem-env');
+        throw new ErroDeEscrita(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-leitura');
+    }
+    const atual = parseEnv(texto);
+    if (!preenchida(atual.INFORESTUDANTE_USER) || !preenchida(atual.INFORESTUDANTE_PASS)) throw new ErroDeEscrita('sem-credenciais');
+    const novo = aplicarModoGravacaoReal(texto);
+    if (novo === texto) return { mudou: false };
+    gravarEnv(caminho, novo, sistema);
+    return { mudou: true };
 }

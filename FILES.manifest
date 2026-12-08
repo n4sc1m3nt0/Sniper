@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	4ea02b53	34947
+CHANGELOG.md	6395a0fe	21104
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a3fe24b2	101985
+FILES.baseline.json	170498f4	102306
 README.md	c509ec9a	34121
-ROADMAP.md	8e120662	172261
-SNIPER_PROJECT_STATUS-348.md	c9d17404	806644
+ROADMAP.md	0cf55534	173051
+SNIPER_PROJECT_STATUS-349.md	e704332c	808462
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -41,7 +41,7 @@ cli/src/ecra-escolher-turmas.js	4d2c3fb3	23702
 cli/src/ecra-paleta.js	7de48c48	5835
 cli/src/ensaio.js	8f07c128	5257
 cli/src/entrada.js	31a88776	12717
-cli/src/escrever-env.js	99bd40fb	7037
+cli/src/escrever-env.js	7e6eff29	9454
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
 cli/src/fundo-terminal.js	2d9b91af	4165
@@ -69,6 +69,7 @@ cli/test/a4b-hora-h-na-proposta-do-ia.test.js	c9369e97	2403
 cli/test/a4c1-modo-simulacao-no-env.test.js	95e2f540	6560
 cli/test/a4c2-modo-no-ia.test.js	5d120344	6330
 cli/test/a5-ia-oferece-automacao.test.js	cad847a6	10711
+cli/test/a6a-modo-gravacao-no-env.test.js	815996fd	9321
 cli/test/a7-controlo-manual-avancado.test.js	7ff13e86	4962
 cli/test/a8a-sinal-da-automacao.test.js	8e788792	4423
 cli/test/a8b-ia-no-cabecalho.test.js	0705bc4a	8327
@@ -194,7 +195,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	35f9f82d	47505
-docs/DESIGN-iA.md	f9d5ff93	36987
+docs/DESIGN-iA.md	763f4b27	37097
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -237,6 +238,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-301-315.md	67ca2a47	25483
 docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md	0480c243	1185
 docs/archive/changelog/CHANGELOG-archive-rounds-316-327.md	848baa08	20585
 docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md	8946fa0d	1086
+docs/archive/changelog/CHANGELOG-archive-rounds-328-339.md	2777ccab	17684
 docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md	4b3597a7	1171
 docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md	58391efb	1487
 docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md	af8c6972	1277
@@ -651,4 +653,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	43655f47	449
+version.mjs	c4d726ee	451

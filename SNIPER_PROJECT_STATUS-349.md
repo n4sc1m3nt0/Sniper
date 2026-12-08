@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.348 (round 348, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.349 (round 349, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=348 · app=version.mjs ·
-app_sha256_12=de3bafdbd912 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=349 · app=version.mjs ·
+app_sha256_12=16ce00a0c800 (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=99c8a8fc89bb (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 348) · matches the
+changelog_sha256_12=ed54f4bcfa6a (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 349) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 349):** o dono disse `ok, 1: A6` (a tarefa que a ronda 348 lhe perguntou; o gate G-16 a G-22 e o G-24 continuam por fazer e são dele, esta ronda não marca nenhum). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (653/653). **Feito: A6-1** (a A6 parte-se, D328). `cli/src/escrever-env.js`: `escreverModoGravacaoReal` e `aplicarModoGravacaoReal`, o único caminho para `DRY_RUN=false`: exige `sim === true` exato (recusa antes de ler), exige `.env` com conta (nunca o cria), não escreve se já está em `false`, pelo caminho durável das credenciais; a volta é o `escreverModoSimulacao`. **Corrido:** `cli` 1215/1215 (1201 + 14; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 14 testes novos vistos a falhar antes, 7 mutantes vermelhos. **Não corrido:** a A6-2 (o ecrã; não existe), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. **Notado:** `cli/test/u12d5-roda-e-ajuda.test.js` falhou uma vez sob `--test-concurrency=4` e passa sozinho e com a concorrência por omissão (provavelmente sensível ao tempo; não mexi). Este agente não correu o bot nem gravou nada a sério (regra 1). **Open decisions (R349): D328** (a A6 parte-se em A6-1 e A6-2; sugestão: sim; razão: o ecrã é uma ronda própria, como a A4c) e **D329** (a A6-2 pede o «sim» só depois da proposta escrita e do modo `DRY_RUN=true` resolvido, com o modo, a hora H e a conta à vista, e qualquer outra resposta deixa em simulação; sugestão: sim; razão: é o que a D209 e a D318 pedem). **Próxima tarefa:** a **A6-2** (a fase do ecrã do iA que pede o «sim» e chama `escreverModoGravacaoReal`; só depois de o dono responder à D328 e à D329); sem ela, o que o dono escolher (a C6.3 espera pelos gates G-13 e G-14).
 
 **Last updated (round 348):** o dono disse `instala npm chicla e avança` (aceita a **D327** com a sugestão escrita) e, à pergunta sobre a A6, respondeu `b`: **A9** em vez da A6. `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (651/651). **Feito: A9.** O README ganha a secção «O iA, o caminho principal» (linguagem simples, sem jargão) e a linha do `npm run cli` fala do iA; o plano do iA e a secção 1 do desenho dizem «caminho principal» (D315) e mantêm o que a D204 fixa; a ajuda `?` diz `iA (caminho principal)` na tecla `i` (`cli/src/ecra-ajuda.js`). **Corrido:** `cli` 1201/1201 (1199 + 2; em quatro partes), 7 testes novos vistos a falhar antes, 6 mutantes vermelhos (um só depois de apertar o teste); a raiz e o `npm run check`, ver o CHANGELOG, ronda 348. **Não corrido:** a CLI num Terminal.app (G-24: ver a linha `i` da ajuda), o macOS, o mock end-to-end, o CI. **Open decisions (R348): nenhuma.** **Próxima tarefa:** a **A6** (o iA arma a gravação real, só com «sim» próprio, o modo e a hora H à vista; D209, D318; **gate do dono** G-16 a G-22: só avança quando o dono a pedir, depois de ver o fluxo do iA no Terminal.app); sem ela, o que o dono escolher (a C6.3 espera pelos gates G-13 e G-14).
 
