@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.350 (round 350, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=350 · app=version.mjs ·
-app_sha256_12=4272b54c1948 (of everything below the app file's own
+**Fingerprint:** seq=351 · app=version.mjs ·
+app_sha256_12=735e151268cf (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=bf064db8ed00 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 350) · matches the
+changelog_sha256_12=8faf11f7f2df (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 351) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 351):** o dono disse `instala npm chicla e avança` (aceita as sugestões da **D328** a **D332**; CLAUDE.md §1b; nenhum gate marcado). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (655/655). **Feito: A6-2a.** `cli/src/armar-gravacao.js` (núcleo puro, não escreve nada): `armarPorPedir` (a fase só existe no «feito», com config escrito, `DRY_RUN=true` escrito à chegada ou nesta sessão, automação resolvida (sem automação neste computador, já ligada ou instalada agora; por instalar, a instalar ou falhada, não), hora H e conta à vista e nada armado), `linhasDoPedido` (modo, hora H, até 5 horas por UC, conta, frase do bot, pedido do «sim»; texto limpo de controlos e cortado), `fraseDaFalhaAoArmar` (uma frase fixa por código; o resto cai na da escrita) e `contaDoTexto`/`lerConta` (D331: só o utilizador, e só com palavra-passe preenchida; a palavra-passe nunca sai). **Corrido:** `cli` 1230/1230 (1215 + 15; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 15 testes novos vistos a falhar antes (módulo em falta); 14 mutantes vermelhos (2 sobreviveram à 1.ª versão e deram dois testes novos). **Não corrido:** a A6-2b a A6-2d (nada chama ainda o módulo; o ecrã e o iA não mudaram), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Notado, não corrigido:** o `linhasDoPedido` aceita horas por UC mas o `resumoDaProposta` só dá a hora H comum; a A6-2b decide se alguma vez há horas por UC. **Open decisions (R351): D333** (depois de uma automação que falhou a fase de armar não aparece, porque «grava sozinho na hora H» não seria verdade; sugestão: sim; razão: mais seguro, e o dono volta a correr o iA ou a Automação; alternativa: aparecer com a frase de «sem automação»). **Próxima tarefa:** a **A6-2b** (a ligação, sem desenho; `lerConta` e `armarGravacao` como props opcionais do `FluxoAssistente`).
 
 **Last updated (round 350):** o dono pediu `instala npm chicla e faz uma ronda de docs a dividir a próxima tarefa em fatias` (só docs; as decisões D328 e D329 não foram respondidas e continuam abertas). `chicla` 0.4.0 instalado; `bump-round --verify` e `check-manifest` limpos à chegada. **Feito:** a **A6-2** dividida em **A6-2a** (núcleo puro), **A6-2b** (ligação), **A6-2c** (o ecrã que pede o «sim») e **A6-2d** (resultado, volta atrás, textos); `docs/DESIGN-iA.md` (secção 10) e `ROADMAP.md` (R350). **Visto:** `credenciais.js` nunca devolve valores (D106), por isso mostrar a conta é a D331; os textos «gravar a sério não é com o assistente» têm de sair na A6-2d. **Não corrido:** tudo o que é código (não foi tocado). Nenhum gate marcado. **Open decisions (R350): D328, D329** (da R349), **D330** (as quatro fatias; sugestão: sim; razão: cabem numa ronda cada), **D331** (mostrar o utilizador, nunca a palavra-passe, só no ecrã; sugestão: sim; razão: o «sim» tem de dizer em que conta; alternativa: «a conta do .env»), **D332** (a fase de armar depois da automação; sugestão: sim; razão: «grava sozinho na hora H» só é verdade com ela). **Próxima tarefa:** a **A6-2a**, depois de o dono responder à D328 a D332.
 

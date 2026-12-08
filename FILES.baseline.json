@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-08T13:18:46.528Z",
- "seal": "4d9f0d3aed6bd9338a78bd40c599b2b2262afed128a18f6bdf1ec479a7ec2d25",
+ "created": "2026-12-08T13:30:30.006Z",
+ "seal": "71a166451a9c45f9eccb0f74d726c85b73fec46d913ad9efb87b9bcc8ad1be34",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 22532,
-   "sha256": "08de759907ea14e006bfd7bcb934d85dec51b19e3984eecb76359267f15ccb10"
+   "size": 23921,
+   "sha256": "c9d850018152011fe68d2c4b7d265bf6db25a5d1ee070233003df3da8da32c5b"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 33077,
-   "sha256": "e17386b235e2cbbf946fc5cd200378b118bb656c23d8dc3b470729966afb9ede"
+   "size": 33175,
+   "sha256": "68c4b97f8c83c3e57b0b49e1f67532cd415755b9750229bc4e1b5b34d7a3ae83"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 174100,
-   "sha256": "92600750bc2d9a166fd4c55f4a11595c069cdb317e2326c4eb58091792962023"
+   "size": 174582,
+   "sha256": "540cbb06b3b67f8ba2e4ae7a90e9af1568d338f3c3c6454275f149339c555164"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-350.md",
-   "size": 809725,
-   "sha256": "c5bc87c024adfb436fdf0a440efcd927e25de502fc362720912541f4806d2e67"
+   "path": "SNIPER_PROJECT_STATUS-351.md",
+   "size": 811762,
+   "sha256": "1b250810dcac36467e84adeffed922d8e513a65b0848b0b6875d5be4fbf9551f"
   },
   {
    "path": "chicla.policy.json",
@@ -87,6 +87,11 @@
    "path": "cli/src/app.js",
    "size": 45347,
    "sha256": "6c90927c1723c6c3b8f51a2b78164d6e49e7d1d50264af94ad7def656abe16f2"
+  },
+  {
+   "path": "cli/src/armar-gravacao.js",
+   "size": 5773,
+   "sha256": "aed44db8e307641c49070813314365ac5029ca6a0c74ec83537e7ddbf95c58e1"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -357,6 +362,11 @@
    "path": "cli/test/a6a-modo-gravacao-no-env.test.js",
    "size": 9321,
    "sha256": "1b9c237b07acc1bcd87050fc121184add9426adaf30b5b09f5075810ff710d48"
+  },
+  {
+   "path": "cli/test/a6b-armar-gravacao-nucleo.test.js",
+   "size": 11087,
+   "sha256": "d4d5fbca402dabdff2b4fdd92e945286a9b12e1efe6e4faaadf71e6dcc253af9"
   },
   {
    "path": "cli/test/a7-controlo-manual-avancado.test.js",
@@ -985,8 +995,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 39903,
-   "sha256": "46b16cbd4e667a4259655c2c8c537fc9a59eeb818c77accaf63e9dfc19ec251f"
+   "size": 39951,
+   "sha256": "de6531369e9548267d048e8af8040e2bbf435c1e45ba5b8f6dae792fac3caed1"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -3275,8 +3285,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 476,
-   "sha256": "37c595d0e165d241b521f8c0d5318591cdcf162a3fe3859c98836b618d334390"
+   "size": 449,
+   "sha256": "a20f153c83908858473a9e149da2c00babbdf99acc161eda9064b2411fa1888e"
   }
  ]
 }
