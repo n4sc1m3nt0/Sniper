@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.347 (round 347, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.348 (round 348, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=347 · app=version.mjs ·
-app_sha256_12=b20946a8de3c (of everything below the app file's own
+**Fingerprint:** seq=348 · app=version.mjs ·
+app_sha256_12=de3bafdbd912 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=0926cbf38715 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 347) · matches the
+changelog_sha256_12=99c8a8fc89bb (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 348) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 348):** o dono disse `instala npm chicla e avança` (aceita a **D327** com a sugestão escrita) e, à pergunta sobre a A6, respondeu `b`: **A9** em vez da A6. `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (651/651). **Feito: A9.** O README ganha a secção «O iA, o caminho principal» (linguagem simples, sem jargão) e a linha do `npm run cli` fala do iA; o plano do iA e a secção 1 do desenho dizem «caminho principal» (D315) e mantêm o que a D204 fixa; a ajuda `?` diz `iA (caminho principal)` na tecla `i` (`cli/src/ecra-ajuda.js`). **Corrido:** `cli` 1201/1201 (1199 + 2; em quatro partes), 7 testes novos vistos a falhar antes, 6 mutantes vermelhos (um só depois de apertar o teste); a raiz e o `npm run check`, ver o CHANGELOG, ronda 348. **Não corrido:** a CLI num Terminal.app (G-24: ver a linha `i` da ajuda), o macOS, o mock end-to-end, o CI. **Open decisions (R348): nenhuma.** **Próxima tarefa:** a **A6** (o iA arma a gravação real, só com «sim» próprio, o modo e a hora H à vista; D209, D318; **gate do dono** G-16 a G-22: só avança quando o dono a pedir, depois de ver o fluxo do iA no Terminal.app); sem ela, o que o dono escolher (a C6.3 espera pelos gates G-13 e G-14).
 
 **Last updated (round 347):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A8b**). **Feito: A8b.** O cabeçalho de todos os ecrãs (`SinalDoIAContext` em `cli/src/pecas.js`) mostra `iA ●` na cor do iA, depois do modo e antes do trilho; a App (`cli/src/app.js`) lê o sinal uma vez ao arrancar e depois de cada `instalar` ou `remover` (invólucro do `executarAutomacao`, usado pelo iA e pela Automação), com sucesso ou sem ele. **Corrido:** `cli` 1199/1199 (1191 + 8; em quatro partes), `tsc` limpo; 8 testes novos (7 vistos a falhar antes), 9 mutantes vermelhos; dois testes antigos ajustados e explicados no CHANGELOG (a contagem de leituras da Automação passa de 2 para 4; o vigia da U13 não exige que o `pecas.js` se importe a si próprio e exige que o `iA ●` passe por `TextoIA`). **Não corrido:** a raiz (não mexida), o macOS a sério, a cor num Terminal.app (G-24: ver o `iA ●` laranja depois de instalar), o mock end-to-end, o CI. **Open decisions (R347): D327** (em demonstração o `iA ●` também aparece se a automação do Mac estiver mesmo ligada, porque é o estado real; esconder em demonstração é uma linha; sugestão: manter visível; razão: diz a verdade sobre o computador e o selo DEMONSTRAÇÃO já avisa que os dados do ecrã são de exemplo). **Próxima tarefa:** a **A6** (o iA arma a gravação real, só com «sim» próprio, o modo e a hora H à vista; D209, D318; **gate do dono** G-16 a G-22: confirma se a queres já ou se passas à **A9**, a documentação).
 

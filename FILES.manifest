@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3f1008ae	33006
+CHANGELOG.md	4ea02b53	34947
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	3c14cca2	101828
-README.md	65ade6d7	32792
-ROADMAP.md	ff8f5f3a	171533
-SNIPER_PROJECT_STATUS-347.md	86cf6dfe	805355
+FILES.baseline.json	a3fe24b2	101985
+README.md	c509ec9a	34121
+ROADMAP.md	8e120662	172261
+SNIPER_PROJECT_STATUS-348.md	c9d17404	806644
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -28,7 +28,7 @@ cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
-cli/src/ecra-ajuda.js	bb77ec03	6618
+cli/src/ecra-ajuda.js	6a0114e5	6706
 cli/src/ecra-arranque.js	5e2bf438	10687
 cli/src/ecra-assistente.js	271de730	27345
 cli/src/ecra-automacao.js	3272e30e	12182
@@ -72,6 +72,7 @@ cli/test/a5-ia-oferece-automacao.test.js	cad847a6	10711
 cli/test/a7-controlo-manual-avancado.test.js	7ff13e86	4962
 cli/test/a8a-sinal-da-automacao.test.js	8e788792	4423
 cli/test/a8b-ia-no-cabecalho.test.js	0705bc4a	8327
+cli/test/a9-ajuda-ia-caminho-principal.test.js	3711fbe9	1444
 cli/test/ajudas/abrir-turmas.js	6cf2b12c	899
 cli/test/ajudas/cwd-isolado.js	ddf7bdac	753
 cli/test/ao-vivo.test.js	b5768e07	3070
@@ -158,7 +159,7 @@ cli/test/u12d2-cliques-nas-configuracoes.test.js	8346a226	5621
 cli/test/u12d3-cliques-nos-detalhes.test.js	74923e12	3730
 cli/test/u12d4-cliques-nas-turmas.test.js	76186a87	6116
 cli/test/u12d5-roda-e-ajuda.test.js	07dc50fd	7922
-cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	a3cf181f	4334
+cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	0df30b7c	4323
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	2ded1dcc	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	b456cfbb	6836
 cli/test/u14a-paginas-das-boas-vindas.test.js	a7fa8b9d	9103
@@ -193,7 +194,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	35f9f82d	47505
-docs/DESIGN-iA.md	0698f2f7	36602
+docs/DESIGN-iA.md	f9d5ff93	36987
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -201,7 +202,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	6ed2d8e9	15065
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	d3c7e392	16457
-docs/PLANO-iA-E-LANCAMENTO.md	085735d0	16577
+docs/PLANO-iA-E-LANCAMENTO.md	8740bb76	16929
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -504,6 +505,7 @@ src/vigiaCore.js	2aafcb29	1629
 src/vigiaLeituras.js	594c0439	4520
 src/warmup.js	be84ee03	2895
 test/a4a-hora-h-na-proposta.test.js	ce38ac06	6158
+test/a9-docs-ia-principal.test.js	a7f23eb5	3672
 test/agendar.test.js	53243331	5023
 test/anonimizar-aluno.test.js	130bcdca	6551
 test/anonimizar-campos-feed.test.js	f33ff350	4225
@@ -649,4 +651,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	2f06f12e	449
+version.mjs	43655f47	449

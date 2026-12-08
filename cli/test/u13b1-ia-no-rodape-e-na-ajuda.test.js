@@ -64,12 +64,12 @@ test('o rodapé da ajuda e o dos detalhes escrevem o iA na cor do iA', () => {
 test('a linha da tecla `i` na ajuda tem o nome na cor do iA, nas duas disposições', () => {
     for (const [colunas, linhas] of [[80, 24], [120, 36]]) {
         const quadro = render(h(EcraAjuda, { modo: 'simulacao', hora: '09:00:00', colunas, linhas, teclas: VIVAS })).lastFrame();
-        const linha = quadro.split('\n').find(l => celulas(l).map(x => x.c).join('').includes('assistente (lê'));
-        assert.ok(linha, `${colunas}×${linhas}: sem a linha do assistente`);
+        const linha = quadro.split('\n').find(l => celulas(l).map(x => x.c).join('').includes('iA (caminho'));
+        assert.ok(linha, `${colunas}×${linhas}: sem a linha do iA`);
         const cs = celulas(linha);
-        const k = texto(cs).indexOf('assistente');
+        const k = texto(cs).indexOf('iA (caminho');
         const resto = cs.slice(k).filter(x => x.c.trim()); // no painel largo a frase quebra linha: a que sobra fica na linha de baixo
-        assert.ok(resto.length >= 'assistente'.length);
+        assert.ok(resto.length >= 'iA(caminho'.length);
         assert.ok(resto.every(x => x.fg === rgb(ASPETO.ia)), `${colunas}×${linhas}: ${JSON.stringify(resto.filter(x => x.fg !== rgb(ASPETO.ia)).slice(0, 3))}`);
         assert.ok(cs.slice(0, k).filter(x => x.c.trim()).every(x => x.fg !== rgb(ASPETO.ia)), `${colunas}×${linhas}: o laranja fora do nome`);
     }

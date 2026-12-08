@@ -13,6 +13,8 @@ Duas frases que o produto tem de cumprir, e que servem de medida:
 1. **O utilizador não escreve nada.** Da instalação à configuração confirmada, tudo o que a plataforma já sabe (UCs, turmas, horários, salas, vagas, datas) vem de lá; o utilizador só diz o que quer.
 2. **O utilizador sabe sempre o que vai acontecer e porquê.** Cada escolha tem uma razão; cada plano de recurso está verificado; cada mudança da plataforma é notada; e no dia D há uma só vista que diz «pronto» ou «falta isto».
 
+**O iA é o caminho principal** (D315, R333; escrito na R348). O Enter do Estado e o fim das boas-vindas abrem-no, e ele começa pelo que falta. Turmas, Configurações e Automação são o controlo manual avançado: fazem o mesmo de sempre e o iA nunca é a única via para algo que já se fazia à mão. Esta secção descreve a promessa; a secção 10 descreve o caminho.
+
 ## 2. Os limites (só os do dono) e o que ficou permitido
 
 **Reescrito na R194, por instrução do dono.** Na R193 escrevi aqui uma lista de «bloqueios» tirada das regras do projeto. O dono disse que não escreveu essas regras, que **os únicos limites que impôs são três**, e que de resto se pode permitir tudo (D215). Fica assim:
@@ -220,7 +222,7 @@ Conta (se faltar) → ler a lista de UCs (com o «sim» da D160, a primeira vez)
 | **A6** | O iA arma a gravação real, só com «sim» próprio e com o modo e a hora H à vista (D209, D318) | A4 e A5; **gate do dono** (ver G-16 a G-22) |
 | **A7** ✅ R337 | Turmas, Configurações e Automação ficam como «controlo manual avançado»: abrem-se a partir do iA, os textos dizem-no, nada deixa de funcionar | A1 |
 | **A8 ✅** | Indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar (D266, agora aceite) | **R345 viu que os ficheiros de estado não dizem isso**; **D326 aceite**; **A8a ✅ R346** (núcleo: `sinalDoIA` e `automacaoLigada` em `cli/src/automacao.js`); **A8b ✅ R347** (o cabeçalho de todos os ecrãs mostra `iA ●` na cor do iA, lido ao arrancar e depois de cada `instalar` ou `remover`, venha do iA ou da Automação) |
-| **A9** | Documentação: README, ajuda `?`, `docs/PLANO-iA-E-LANCAMENTO.md` e a secção 1 deste documento dizem que o iA é o caminho principal | A1 a A8 |
+| **A9** ✅ R348 | Documentação: README, ajuda `?`, `docs/PLANO-iA-E-LANCAMENTO.md` e a secção 1 deste documento dizem que o iA é o caminho principal | A1 a A8 |
 
 **A8, o que se viu (R345, só leitura de `src/` e `cli/src/`; nada corrido):** (1) **armado:** a gravação real já aparece em todos os ecrãs como «GRAVAÇÃO REAL» no cabeçalho (D90, lida do registo), por isso o indicador não acrescentava nada aí; (2) **agendado:** só `estadoDaAutomacao` (`cli/src/automacao.js`) o sabe, e fá-lo com `launchctl print` e `pmset -g sched` (comandos do sistema, síncronos, só macOS); não há ficheiro de estado que o diga, e não convém lê-los de segundo a segundo no cabeçalho; (3) **a vigiar:** o agendador ativo vê-se pelo `lock.js` (o dono do bloqueio), e a CLI só o usa para recusar; (4) **quem armou:** nada guarda se foi o iA ou o controlo manual (não há campo de origem em lado nenhum). Conclusão: o que se pode dizer com verdade é «a automação do computador está ligada», não «o iA armou».
 

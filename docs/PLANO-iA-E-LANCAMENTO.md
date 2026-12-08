@@ -12,7 +12,7 @@ Tudo aqui está **por aceitar** (D197 a D203 no ROADMAP), exceto a definição d
 
 **Em uma frase:** um assistente da CLI que lê sozinho da plataforma tudo o que o utilizador hoje escreve à mão (UCs, turmas, horários, vagas, datas), propõe a configuração, agenda o dia e a hora H e fica a vigiar mudanças até à abertura, sempre com o «sim» do utilizador nos passos que mudam alguma coisa, e **sem nunca gravar uma inscrição**.
 
-**É um assistente, não um modo persistente** (D204): um fluxo que se corre quando se quer; não tem interruptor nas Configurações; não muda o comportamento do bot por si. Não se confunde com `src/modo.js`, que trata do `DRY_RUN` (D28): o iA nunca lhe toca.
+**É o caminho principal de utilização** (D315, R333, que revê a parte «assistente opcional» da D204): o Enter do Estado e o fim das boas-vindas abrem o iA, que começa pelo que falta; Turmas, Configurações e Automação ficam como controlo manual avançado e nada deixa de se poder fazer à mão. O que a D204 fixa não muda: continua a ser um fluxo com o «sim» do utilizador em cada passo, não tem interruptor, não muda o comportamento do bot por si, não usa modelo de linguagem e **nunca grava uma inscrição**. Não se confunde com `src/modo.js`, que trata do `DRY_RUN` (D28): o iA nunca lhe toca.
 
 ### As quatro etapas
 
