@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.346 (round 346, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.347 (round 347, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=346 · app=version.mjs ·
-app_sha256_12=1b9a06469329 (of everything below the app file's own
+**Fingerprint:** seq=347 · app=version.mjs ·
+app_sha256_12=b20946a8de3c (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=2fa6a911907e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 346) · matches the
+changelog_sha256_12=0926cbf38715 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 347) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 347):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A8b**). **Feito: A8b.** O cabeçalho de todos os ecrãs (`SinalDoIAContext` em `cli/src/pecas.js`) mostra `iA ●` na cor do iA, depois do modo e antes do trilho; a App (`cli/src/app.js`) lê o sinal uma vez ao arrancar e depois de cada `instalar` ou `remover` (invólucro do `executarAutomacao`, usado pelo iA e pela Automação), com sucesso ou sem ele. **Corrido:** `cli` 1199/1199 (1191 + 8; em quatro partes), `tsc` limpo; 8 testes novos (7 vistos a falhar antes), 9 mutantes vermelhos; dois testes antigos ajustados e explicados no CHANGELOG (a contagem de leituras da Automação passa de 2 para 4; o vigia da U13 não exige que o `pecas.js` se importe a si próprio e exige que o `iA ●` passe por `TextoIA`). **Não corrido:** a raiz (não mexida), o macOS a sério, a cor num Terminal.app (G-24: ver o `iA ●` laranja depois de instalar), o mock end-to-end, o CI. **Open decisions (R347): D327** (em demonstração o `iA ●` também aparece se a automação do Mac estiver mesmo ligada, porque é o estado real; esconder em demonstração é uma linha; sugestão: manter visível; razão: diz a verdade sobre o computador e o selo DEMONSTRAÇÃO já avisa que os dados do ecrã são de exemplo). **Próxima tarefa:** a **A6** (o iA arma a gravação real, só com «sim» próprio, o modo e a hora H à vista; D209, D318; **gate do dono** G-16 a G-22: confirma se a queres já ou se passas à **A9**, a documentação).
 
 **Last updated (round 346):** o dono disse `ok` (aceita a **D326**). **Feito: A8a.** `automacaoLigada` e `sinalDoIA` em `cli/src/automacao.js`: o sinal é «a automação do computador está ligada» (agente instalado e carregado e despertar agendado), lido uma vez, só com as leituras da `lerAutomacao`, falha fechada, devolve só `{ ligada }`; o iA usa agora a mesma regra (uma cópia em vez de duas). Ainda não aparece em ecrã nenhum. **Corrido:** `cli` 1191/1191 (1187 + 4; em quatro partes: o computador desta sessão está mais lento e a suite inteira já não cabe nos 300 s de uma chamada), `tsc` limpo; testes vistos a falhar antes; 6 mutantes vermelhos (2 sobreviveram à 1.ª versão e deram casos novos). **Não corrido:** a raiz (não mexida), o macOS a sério, o mock end-to-end, o CI. **Open decisions (R346): nenhuma.** **Próxima tarefa:** a **A8b** (o cabeçalho mostra `iA ●` quando `ligada`; ler ao arrancar e depois de cada ação do iA ou da Automação, nunca de segundo a segundo; cor do iA da U13; cabe a 80×24).
 

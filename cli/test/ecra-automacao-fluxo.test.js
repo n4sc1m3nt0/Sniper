@@ -255,7 +255,8 @@ test('a app: a automação instala com «sim» e lê o estado do computador de c
         assert.deepEqual(chamadas, ['instalar']);
         assert.match(quadro(), /PRONTO/);
         await premir(ESC); await premir(ENTER);
-        assert.equal(leituras, 2);
+        // 4 = a leitura do sinal do `iA ●` ao arrancar (A8b, D326) + a que se faz depois da ação + as duas aberturas do ecrã (cada abertura lê o computador)
+        assert.equal(leituras, 4);
     } finally { a.unmount(); }
 });
 

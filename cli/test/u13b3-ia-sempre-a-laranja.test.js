@@ -96,5 +96,10 @@ test('código: uma frase com a palavra do iA escrita num ecrã tem de passar pel
     const usaPeca = t => /import\s*\{[^}]*\b(?:comIA|TextoIA|nomeDaTecla)\b[^}]*\}\s*from '\.\/pecas\.js'/.test(t);
     const comFrase = fs.readdirSync(src).filter(f => f.endsWith('.js')).filter(f => fraseComPalavra(semComentarios(fs.readFileSync(path.join(src, f), 'utf8')))).sort();
     assert.ok(comFrase.includes('ecra-assistente.js') && comFrase.includes('ecra-ajuda.js'), `o vigia leu poucos ficheiros: ${comFrase}`);
-    for (const f of comFrase) assert.ok(usaPeca(fs.readFileSync(path.join(src, f), 'utf8')), `${f}: escreve o iA numa frase sem importar a peça (comIA, TextoIA ou nomeDaTecla) de pecas.js`);
+    for (const f of comFrase.filter(f => f !== 'pecas.js')) assert.ok(usaPeca(fs.readFileSync(path.join(src, f), 'utf8')), `${f}: escreve o iA numa frase sem importar a peça (comIA, TextoIA ou nomeDaTecla) de pecas.js`);
+    // A8b (R347): o `pecas.js` é onde as peças vivem e não se importa a si próprio; a única frase com o iA que ele escreve (o indicador `iA ●`) tem de passar pela peça `TextoIA`
+    if (comFrase.includes('pecas.js')) {
+        const pecas = semComentarios(fs.readFileSync(path.join(src, 'pecas.js'), 'utf8'));
+        assert.ok(/h\(TextoIA, \{[^}]*\}, 'iA ●'\)/.test(pecas), 'o indicador `iA ●` passa pela peça TextoIA');
+    }
 });

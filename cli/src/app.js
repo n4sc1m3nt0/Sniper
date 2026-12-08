@@ -8,7 +8,7 @@ import { ASPETO as T } from './aspeto.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { PainelConsola, INTERVALO_DA_CONSOLA_MS } from './consola.js';
-import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
+import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, SinalDoIAContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
 import { EcraAjuda } from './ecra-ajuda.js';
 import { EcraDetalhes } from './ecra-detalhes.js';
 import { EcraBoasVindas, EcraArranque, TOTAL_PAGINAS_DE_BOAS_VINDAS } from './ecra-arranque.js';
@@ -22,6 +22,7 @@ import { credenciaisCompletas } from './credenciais.js';
 import { passosDoOnboarding, porConfigurar } from './onboarding.js';
 import { proximaAjuda } from './proxima-ajuda.js';
 import { FluxoAutomacao } from './ecra-automacao.js';
+import { sinalDoIA } from './automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaleta, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-paleta.js';
 import { tituloDaJanela } from './titulo-janela.js';
@@ -309,6 +310,10 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
     const [tamanho, definirTamanho] = useState(medir);
     const [indice, definirIndice] = useState(0);
+    const [sinal, definirSinal] = useState(() => sinalDoIA(lerAutomacao)); // A8b (D326): lido uma vez ao arrancar; depois, só a seguir a cada ação da automação (abaixo), nunca ao ritmo do relógio
+    const executarEAtualizar = executarAutomacao ? async (...args) => { // o iA e o ecrã da Automação executam por aqui: seja qual for o resultado, o computador pode ter mudado
+        try { return await executarAutomacao(...args); } finally { definirSinal(sinalDoIA(lerAutomacao)); }
+    } : undefined;
     const [ecra, definirEcra] = useState(() => (arranque && boasVindas ? 'boas-vindas' : arranque ? 'arranque' : null)); // o ecrã aberto por cima do estado: ajuda «?», detalhes «d» ou paleta «:»; Esc fecha (R162, R163)
     const [paleta, definirPaleta] = useState(PALETA_VAZIA);
     const [alvoNome, definirAlvoNome] = useState(null); // R207 (U5b): o alvo escolhido com ↑↓, pelo nome; `null` = o da atenção
@@ -447,8 +452,8 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
     if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comTurmas: Boolean(lerTurmas), comAssistente: Boolean(lancarAssistente), janela: Boolean(estado.janela), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual); }, ...tamanho });
     const vivas = teclasVivas({ comEnsaio: Boolean(lancarEnsaio), comAssistente: Boolean(lancarAssistente), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });
-    if (ecra === 'assistente') return h(FluxoAssistente, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarAssistente, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, ...tamanho });
-    if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarAutomacao, aoTerminar: () => voltarOu(null), ...tamanho });
+    if (ecra === 'assistente') return h(FluxoAssistente, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarAssistente, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao: executarEAtualizar, ...tamanho });
+    if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarEAtualizar, aoTerminar: () => voltarOu(null), ...tamanho });
     if (ecra === 'ensaio') return h(FluxoEnsaio, { aoSair: exit, modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
     if (ecra === 'configurar') return h(FluxoConfigurar, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarConfigurar, semMovimento, aoTerminar: () => { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }, ...tamanho }); // R222 (U7c): o Esc volta às turmas, que leem a proposta de novo
     if (ecra === 'turmas') return h(FluxoTurmas, { modo: estado.modo, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else voltarOu(null); }, aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
@@ -457,5 +462,5 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
-    return h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior }) }, vista()); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
+    return h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior }) }, vista())); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

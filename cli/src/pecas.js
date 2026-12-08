@@ -63,11 +63,18 @@ function Trilho() {
     return trilho?.length ? h(Text, { color: T.secundario }, '  ', ...trilho.flatMap((nome, i) => [i ? ' › ' : '', NOMES_DO_IA.has(nome) ? h(TextoIA, { key: nome }, nome) : nome])) : null; // R270 (U13b): o nome do ecrã do iA na cor do iA
 }
 
+/** A8b (D326): se a automação do computador está ligada, posto pela App (que a lê ao arrancar e depois de cada ação, nunca de segundo a segundo); o cabeçalho de cada ecrã lê-o daqui. */
+export const SinalDoIAContext = createContext(false);
+
+function IndicadorDoIA() {
+    return useContext(SinalDoIAContext) === true ? h(Text, null, '  ', h(TextoIA, { negrito: true }, 'iA ●')) : null; // texto, não só cor: o «iA ●» lê-se sem cor
+}
+
 /** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */
 export function Cabecalho({ estado, interior }) {
     return [
         h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo }), estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null, h(Trilho)),
+            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'SNIPER'), '  ', h(EtiquetaDoModo, { modo: estado.modo }), estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null, h(IndicadorDoIA), h(Trilho)),
             h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, { color: T.texto }, estado.hora))),
         h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
     ];
