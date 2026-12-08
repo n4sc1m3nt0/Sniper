@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.345 (round 345, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.346 (round 346, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=345 · app=version.mjs ·
-app_sha256_12=4a0721cdbb98 (of everything below the app file's own
+**Fingerprint:** seq=346 · app=version.mjs ·
+app_sha256_12=1b9a06469329 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=05024ae88da7 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 345) · matches the
+changelog_sha256_12=2fa6a911907e (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 346) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 346):** o dono disse `ok` (aceita a **D326**). **Feito: A8a.** `automacaoLigada` e `sinalDoIA` em `cli/src/automacao.js`: o sinal é «a automação do computador está ligada» (agente instalado e carregado e despertar agendado), lido uma vez, só com as leituras da `lerAutomacao`, falha fechada, devolve só `{ ligada }`; o iA usa agora a mesma regra (uma cópia em vez de duas). Ainda não aparece em ecrã nenhum. **Corrido:** `cli` 1191/1191 (1187 + 4; em quatro partes: o computador desta sessão está mais lento e a suite inteira já não cabe nos 300 s de uma chamada), `tsc` limpo; testes vistos a falhar antes; 6 mutantes vermelhos (2 sobreviveram à 1.ª versão e deram casos novos). **Não corrido:** a raiz (não mexida), o macOS a sério, o mock end-to-end, o CI. **Open decisions (R346): nenhuma.** **Próxima tarefa:** a **A8b** (o cabeçalho mostra `iA ●` quando `ligada`; ler ao arrancar e depois de cada ação do iA ou da Automação, nunca de segundo a segundo; cor do iA da U13; cabe a 80×24).
 
 **Last updated (round 345):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A8**). **Só docs: a A8 foi vista, não construída.** Lido em `src/` e `cli/src/`: a gravação real já tem o seu selo no cabeçalho (D90); o «agendado» só se sabe com `launchctl print` e `pmset -g sched` (`estadoDaAutomacao`, síncronos, só macOS); o agendador ativo vê-se pelo `lock.js`; nada guarda se foi o iA ou o controlo manual a armar. O que se pode dizer com verdade é «a automação do computador está ligada». Escrito em `docs/DESIGN-iA.md` (A8) e no ROADMAP. **Corrido:** `bump-round --verify`, `check-manifest`, `npm run check`. **Não corrido:** os testes do `cli` (nenhum código mudou), a raiz, o macOS, o CI. **Open decisions (R345): D326** (o `iA ●` quer dizer «a automação do computador está ligada» — agente carregado e despertar agendado —, lido ao arrancar e depois de cada ação do iA ou da Automação, nunca de segundo a segundo, sem campo de origem novo; sugestão: sim; razão: não cria ficheiros nem formas novas de estar errado, e a gravação real já tem o seu selo). **Próxima tarefa:** com a D326 aceite, a **A8a** (núcleo: ler o sinal uma vez, com comandos falsos nos testes); depois a **A8b** (o cabeçalho), a A6 e a A9.
 

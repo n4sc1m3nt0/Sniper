@@ -12,6 +12,7 @@ import { semHora } from './ensaio.js';
 import { resumoDoAssistente, resumoDaProposta, resumoDoAplicar } from './assistente.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { Tecla } from './ecra-ensaio.js';
+import { automacaoLigada } from './automacao.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
 
 const MAXIMO_DE_LINHAS = 500;
@@ -25,7 +26,7 @@ const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titu
 export const modoPorEscrever = ({ fase, aplicado, modoEnv, modoFeito }) => fase === 'feito' && Boolean(aplicado?.escrito) && Boolean(modoEnv) && modoEnv !== 'simulacao-escrita' && !modoFeito;
 /** A5 (D316, D318): depois do config escrito e do modo resolvido, o iA oferece a automação (LaunchAgent e despertares) com «sim» próprio. Só `instalar`: o `remover` é do ecrã da Automação. */
 const automacaoPorResolver = ({ fase, aplicado, modoEnv, modoFeito, auto }) => fase === 'feito' && Boolean(aplicado?.escrito) && !modoPorEscrever({ fase, aplicado, modoEnv, modoFeito }) && Boolean(auto?.dados?.plano?.ok);
-const automacaoJaInstalada = estado => Boolean(estado?.agenteInstalado && estado?.agenteCarregado && estado?.despertarAgendado);
+const automacaoJaInstalada = automacaoLigada; // a regra é uma só (A8a, D326), a do núcleo da automação
 export const automacaoPorEscrever = f => automacaoPorResolver(f) && !f.auto.aCorrer && !f.auto.resultado && !automacaoJaInstalada(f.auto.dados.estado);
 const FRASE_DA_FALHA_AUTOMACAO = { logs: 'Não consegui criar a pasta dos registos.', plist: 'Não consegui escrever o ficheiro do agente.', validar: 'O macOS recusou o ficheiro do agente.', carregar: 'Não consegui carregar o agente.' };
 const TEXTO_DO_MODO = {

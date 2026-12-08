@@ -280,6 +280,22 @@ export async function remover(p) {
     return { ok: true };
 }
 
+/** D326 (A8a): a automação do computador está ligada = agente instalado e carregado e todos os despertares previstos agendados. É a mesma regra do iA («já está instalada») e a do indicador `iA ●`. */
+export const automacaoLigada = estado => Boolean(estado?.agenteInstalado && estado?.agenteCarregado && estado?.despertarAgendado);
+
+/**
+ * O sinal do indicador `iA ●` (D326): lê UMA vez, só com leituras (`launchctl print`, `pmset -g sched`, as de `lerAutomacao`), falha fechada e nunca lança.
+ * Quem a chama (o arranque e o fim de cada ação do iA ou da Automação) decide quando; nunca se lê de segundo a segundo.
+ * @param {(() => any) | undefined} ler a `lerAutomacao` da App (ou uma falsa nos testes)
+ * @returns {{ ligada: boolean }}
+ */
+export function sinalDoIA(ler) {
+    try {
+        const dados = typeof ler === 'function' ? ler() : null;
+        return { ligada: Boolean(dados?.plano?.ok) && automacaoLigada(dados?.estado) };
+    } catch { return { ligada: false }; }
+}
+
 /** O que o ecrã mostra: o plano, o que já está no computador e os alvos (`alvo` é o primeiro, como antes). Fora do macOS não consulta o sistema. */
 export function lerAutomacao(p = pedidoDoSistema()) {
     const alvos = alvosDe(p);

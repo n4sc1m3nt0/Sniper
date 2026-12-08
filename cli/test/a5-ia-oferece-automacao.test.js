@@ -129,6 +129,9 @@ test('sem automação disponível, com plano recusado, ou já tudo instalado, n�
     assert.doesNotMatch(feita.quadro(), /Escreve sim e carrega em Enter para instalar a automação/);
     await feita.premir('q'); assert.equal(feita.sai(), 1);
     assert.equal(feita.chamadas.length, 0);
+    const aMeio = await ate({ dados: DADOS({ agenteInstalado: true, agenteCarregado: false, despertarAgendado: false }) });
+    assert.match(aMeio.quadro(), /Escreve sim e carrega em Enter para instalar a automação/, 'agente instalado mas não carregado: ainda se oferece');
+    assert.doesNotMatch(aMeio.quadro(), /já está instalada/);
 });
 
 test('com um `lerAutomacao` que rebenta não há oferta e nada rebenta', async () => {
