@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.341 (round 341, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.342 (round 342, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=341 · app=version.mjs ·
-app_sha256_12=0d8ce633ae49 (of everything below the app file's own
+**Fingerprint:** seq=342 · app=version.mjs ·
+app_sha256_12=a4776f5b6125 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=d9aa751f7742 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 341) · matches the
+changelog_sha256_12=a85ac35fa303 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 342) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 342):** o dono disse `instala npm chicla e avança` (aceita a **D324** com a sugestão escrita; CLAUDE.md §1b). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (646/646). **Feito: D324.** O `q` sai no ecrã «feito» do iA quando não há campo à espera de «sim» (`cli/src/ecra-assistente.js`); com o campo do modo aberto o rodapé diz `Ctrl+C sair` e o `q` é uma letra do campo. **Corrido:** `cli` 1175/1175 (1172 + 3), `tsc` limpo; 3 testes novos, 2 vistos a falhar antes (1 guarda); 2 mutantes vermelhos. **Não corrido:** a raiz (não mexida), o mock end-to-end, a CLI num Terminal.app (junta-se à **G-24**), o macOS, o CI. **Notado, não corrigido:** as secções «Snapshot» e «Next up» deste ficheiro estão paradas na R324/R332 (o que se lê primeiro engana); o estado verdadeiro está nas entradas «Last updated». **Open decisions (R342): nenhuma.** **Próxima tarefa:** a **A5** (o iA oferece a automação, com o mesmo «sim» dos ecrãs).
 
 **Last updated (round 341):** o dono disse `avança` (aceita a **D323**; sem decisões novas). **Feito: A4c-2, e a A4 fica feita.** Depois do config.json escrito, o iA diz o modo do `.env` e, se não houver `DRY_RUN=true` escrito, pede «sim» próprio para o escrever (só `true`; `cli/src/ecra-assistente.js`, `entrada.js`, `app.js`). **Corrido:** `cli` 1172/1172 (1163 + 9), `tsc` limpo; 9 testes novos, 5 vistos a falhar antes (4 guardas); 6 mutantes vermelhos e 1 redundante. **Não corrido:** a raiz (não mexida), `npm run check` inteiro, o mock end-to-end, a CLI num Terminal.app (gate do dono, junta-se à **G-24**: ver o aviso do modo e o «sim» no fim do iA), o macOS, o CI. **Notado, não corrigido:** no ecrã «feito» sem campo o rodapé diz `q sair` e o `q` não faz nada. **Open decisions (R341): D324** (corrigir o `q` do ecrã «feito» do iA, ronda pequena; sugestão: sim; razão: o rodapé promete uma tecla que não funciona, contra a regra da U11). **Próxima tarefa:** a **A5** (o iA oferece a automação, com o mesmo «sim» dos ecrãs).
 

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-07T20:36:06.475Z",
- "seal": "80ea4dc54e0e23fb4d29f2525b8e7f627d786742f7b374371000a475b637b769",
+ "created": "2026-12-08T00:07:53.317Z",
+ "seal": "b2cbcd9058615ad167dbc682da7c486c0513f534c226e1da1aa106f50cc95bdd",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23580,
-   "sha256": "2590013afdfed676e0cb435b26107677048355e2372af6d607ecf3042ed5c150"
+   "size": 24700,
+   "sha256": "c2304eb03911037c9419fd44982ba4099c3f882c7bd755bdfb042f58b686491d"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 32564,
-   "sha256": "7c8890199e55d1c01aaed738e3984441c92d2b9c993a66fc0eaccb096e24e535"
+   "size": 32615,
+   "sha256": "d83059b83d7cee3f8639565827f0e6cf3a4b4dd4add022720f7e057da891243a"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 169445,
-   "sha256": "d5ad23f2e27441924b9b54239b0b3e3d1ab52a72f8ffa1c62db1862f3ee2a003"
+   "size": 169757,
+   "sha256": "91fb1834de80555ffbf6407124217a54f452bbfe7eb90b661b5c7ce1a0d1d910"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-341.md",
-   "size": 798217,
-   "sha256": "12aec04547e3d766ce3242857dc45c3a36e16cb83a95e8c9118712c96f316dcf"
+   "path": "SNIPER_PROJECT_STATUS-342.md",
+   "size": 799258,
+   "sha256": "0b948c81e3397c44c13e13241435ad8621b7e3c253299891844cef12a1bba7c5"
   },
   {
    "path": "chicla.policy.json",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/ecra-assistente.js",
-   "size": 22211,
-   "sha256": "b0732e6057dbc7f26aecda8314846924bf71c0e41e4c7068b2c1e35049ff7493"
+   "size": 22271,
+   "sha256": "d94990b81e73c1fcf8ba00b93b59c257186d3c389dcec2650fc515795cb1a376"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -432,6 +432,11 @@
    "path": "cli/test/d304-palavras-do-esc.test.js",
    "size": 2511,
    "sha256": "2b097f45c3eea4262f19fcb3681eb62020d369daaf964f6d6f513ac090da69b6"
+  },
+  {
+   "path": "cli/test/d324-q-sai-no-feito.test.js",
+   "size": 3361,
+   "sha256": "37db25757d42e44d41f598862c9783555116b763475b303358220af80b578cbf"
   },
   {
    "path": "cli/test/dados-estado.test.js",
@@ -3231,7 +3236,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "ed5ab57c0064794a8e6ac96e7189ece2224fe5d05da3b278b0f37a4875cdf9d6"
+   "sha256": "9f78e76b322b743d32de0097b43467c90154d483e07dd498ece3f6e82afa69fb"
   }
  ]
 }

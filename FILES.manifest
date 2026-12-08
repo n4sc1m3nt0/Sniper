@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	199dd636	23580
+CHANGELOG.md	e2c6d8c6	24700
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	b092eaf8	101028
+FILES.baseline.json	fc901410	101181
 README.md	65ade6d7	32792
-ROADMAP.md	6f427fc9	169445
-SNIPER_PROJECT_STATUS-341.md	6b4e0f7b	798217
+ROADMAP.md	8b10960d	169757
+SNIPER_PROJECT_STATUS-342.md	d3e145ad	799258
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -30,7 +30,7 @@ cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	bb77ec03	6618
 cli/src/ecra-arranque.js	5e2bf438	10687
-cli/src/ecra-assistente.js	055a4bd8	22211
+cli/src/ecra-assistente.js	d8eef491	22271
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	c41c1aaa	10590
 cli/src/ecra-configurar.js	16bc3e87	9936
@@ -85,6 +85,7 @@ cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	f654e4ce	9048
 cli/test/cor-do-ia.test.js	b464e9ed	4362
 cli/test/d304-palavras-do-esc.test.js	b73b88a5	2511
+cli/test/d324-q-sai-no-feito.test.js	45cf8824	3361
 cli/test/dados-estado.test.js	8c696579	10734
 cli/test/dados-reais.test.js	e6aa674f	22307
 cli/test/ecra-ajuda-detalhes-largo.test.js	8e126ecf	4586
@@ -644,4 +645,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	7efc3b06	449
+version.mjs	8e2d6e52	449

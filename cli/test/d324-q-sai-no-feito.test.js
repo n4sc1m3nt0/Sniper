@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+
+// D324 (R342): no ecrã «feito» do iA, sem campo à espera de «sim», o rodapé diz `q sair`; a tecla tem de fazer o que o rodapé promete (regra da U11).
+// Com o campo do modo aberto o rodapé diz `Ctrl+C sair` e o `q` é uma letra do campo. Os lançadores e a escrita são falsos (regras 1 e 2).
+process.env.FORCE_COLOR = '3';
+const { render } = await import('ink-testing-library');
+const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+
+const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
+const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const ENTER = '\r';
+const UCS = ['UC 01000068 Análise Matemática I', 'UCs: 1'];
+const PROPOSTA = ['PROPOSTA', 'Física T: T1  (seg 10h; vagas 5)', 'Proposta escrita em /pasta/config.proposto.json. O config.json não foi alterado.', 'DIFF + Beta: TP: TP1'];
+
+async function ateAoFeito({ modoEnv }) {
+    const f = { pedido: null };
+    const lancar = pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; };
+    let sai = 0;
+    const a = render(h(FluxoAssistente, {
+        modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar, aoTerminar: () => {}, aoSair: () => { sai++; }, semMovimento: true,
+        lerModoEnv: () => modoEnv, escreverModo: () => ({ criado: false, mudou: true })
+    }));
+    const quadro = () => semCor(a.lastFrame());
+    const premir = async t => { a.stdin.write(t); await esperar(); };
+    const escrever = async texto => { for (const c of texto) await premir(c); };
+    await escrever('sim'); await premir(ENTER);
+    for (const l of UCS) f.pedido.aoLinha(l);
+    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
+    await premir(' '); await premir(ENTER);
+    for (const l of PROPOSTA) f.pedido.aoLinha(l);
+    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
+    await escrever('sim'); await premir(ENTER);
+    f.pedido.aoLinha('Config escrito. Cópia anterior: nenhuma.');
+    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
+    return { quadro, premir, escrever, sai: () => sai };
+}
+
+test('«feito» sem campo (DRY_RUN=true já escrito): o rodapé diz `q sair` e o `q` sai', async () => {
+    const t = await ateAoFeito({ modoEnv: 'simulacao-escrita' });
+    assert.match(t.quadro(), /CONFIG ESCRITO/);
+    assert.match(t.quadro(), /q sair/);
+    assert.equal(t.sai(), 0);
+    await t.premir('q');
+    assert.equal(t.sai(), 1, 'o rodapé promete `q sair`: a tecla tem de sair');
+});
+
+test('«feito» com o campo do modo aberto: o rodapé diz Ctrl+C e o `q` é uma letra do campo, não sai', async () => {
+    const t = await ateAoFeito({ modoEnv: 'gravacao' });
+    assert.match(t.quadro(), /Ctrl\+C sair/);
+    assert.doesNotMatch(t.quadro(), /q sair/);
+    await t.premir('q');
+    assert.equal(t.sai(), 0, 'com o campo aberto o `q` não sai');
+});
+
+test('«feito» depois de escrever DRY_RUN=true: o campo fecha, o rodapé volta a `q sair` e o `q` sai', async () => {
+    const t = await ateAoFeito({ modoEnv: 'gravacao' });
+    await t.escrever('sim'); await t.premir(ENTER);
+    assert.match(t.quadro(), /DRY_RUN=true escrito no \.env/);
+    assert.match(t.quadro(), /q sair/);
+    await t.premir('q');
+    assert.equal(t.sai(), 1);
+});

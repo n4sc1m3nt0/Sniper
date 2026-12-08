@@ -243,7 +243,7 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
             aoTerminar();
             return;
         }
-        if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'fim' || (s.fase === 'proposta' && !comCampo(s))) && aoSair) { aoSair(); return; } // U11b (R308): sem campo nem processo, o `q` sai
+        if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'fim' || ((s.fase === 'proposta' || s.fase === 'feito') && !comCampo(s))) && aoSair) { aoSair(); return; } // U11b (R308), D324 (R342): sem campo nem processo, o `q` sai (também no «feito»)
         if (bloqueio) return;
         if (s.fase === 'aviso' && s.texto === '' && aoAbrirManual && !chave.ctrl && !chave.meta) { // R337 (A7): com o campo vazio, `c`, `t` e `a` abrem o controlo manual (nenhuma começa «sim»)
             const destino = manual.find(m => m.tecla === entrada);
