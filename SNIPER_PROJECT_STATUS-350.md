@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.349 (round 349, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.350 (round 350, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=349 · app=version.mjs ·
-app_sha256_12=16ce00a0c800 (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=350 · app=version.mjs ·
+app_sha256_12=4272b54c1948 (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=ed54f4bcfa6a (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 349) · matches the
+changelog_sha256_12=bf064db8ed00 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 350) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 350):** o dono pediu `instala npm chicla e faz uma ronda de docs a dividir a próxima tarefa em fatias` (só docs; as decisões D328 e D329 não foram respondidas e continuam abertas). `chicla` 0.4.0 instalado; `bump-round --verify` e `check-manifest` limpos à chegada. **Feito:** a **A6-2** dividida em **A6-2a** (núcleo puro), **A6-2b** (ligação), **A6-2c** (o ecrã que pede o «sim») e **A6-2d** (resultado, volta atrás, textos); `docs/DESIGN-iA.md` (secção 10) e `ROADMAP.md` (R350). **Visto:** `credenciais.js` nunca devolve valores (D106), por isso mostrar a conta é a D331; os textos «gravar a sério não é com o assistente» têm de sair na A6-2d. **Não corrido:** tudo o que é código (não foi tocado). Nenhum gate marcado. **Open decisions (R350): D328, D329** (da R349), **D330** (as quatro fatias; sugestão: sim; razão: cabem numa ronda cada), **D331** (mostrar o utilizador, nunca a palavra-passe, só no ecrã; sugestão: sim; razão: o «sim» tem de dizer em que conta; alternativa: «a conta do .env»), **D332** (a fase de armar depois da automação; sugestão: sim; razão: «grava sozinho na hora H» só é verdade com ela). **Próxima tarefa:** a **A6-2a**, depois de o dono responder à D328 a D332.
 
 **Last updated (round 349):** o dono disse `ok, 1: A6` (a tarefa que a ronda 348 lhe perguntou; o gate G-16 a G-22 e o G-24 continuam por fazer e são dele, esta ronda não marca nenhum). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (653/653). **Feito: A6-1** (a A6 parte-se, D328). `cli/src/escrever-env.js`: `escreverModoGravacaoReal` e `aplicarModoGravacaoReal`, o único caminho para `DRY_RUN=false`: exige `sim === true` exato (recusa antes de ler), exige `.env` com conta (nunca o cria), não escreve se já está em `false`, pelo caminho durável das credenciais; a volta é o `escreverModoSimulacao`. **Corrido:** `cli` 1215/1215 (1201 + 14; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 14 testes novos vistos a falhar antes, 7 mutantes vermelhos. **Não corrido:** a A6-2 (o ecrã; não existe), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. **Notado:** `cli/test/u12d5-roda-e-ajuda.test.js` falhou uma vez sob `--test-concurrency=4` e passa sozinho e com a concorrência por omissão (provavelmente sensível ao tempo; não mexi). Este agente não correu o bot nem gravou nada a sério (regra 1). **Open decisions (R349): D328** (a A6 parte-se em A6-1 e A6-2; sugestão: sim; razão: o ecrã é uma ronda própria, como a A4c) e **D329** (a A6-2 pede o «sim» só depois da proposta escrita e do modo `DRY_RUN=true` resolvido, com o modo, a hora H e a conta à vista, e qualquer outra resposta deixa em simulação; sugestão: sim; razão: é o que a D209 e a D318 pedem). **Próxima tarefa:** a **A6-2** (a fase do ecrã do iA que pede o «sim» e chama `escreverModoGravacaoReal`; só depois de o dono responder à D328 e à D329); sem ela, o que o dono escolher (a C6.3 espera pelos gates G-13 e G-14).
 

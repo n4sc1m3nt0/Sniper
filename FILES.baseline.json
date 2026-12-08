@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-08T12:56:11.483Z",
- "seal": "c66dc25c4160b30db81b1e137d44a7712cacbb22859a083012a81ae3f617c1d1",
+ "created": "2026-12-08T13:18:46.528Z",
+ "seal": "4d9f0d3aed6bd9338a78bd40c599b2b2262afed128a18f6bdf1ec479a7ec2d25",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 21104,
-   "sha256": "5ed73dd92156be7fd453a856300749e77e9c7705996a9db01cd3bec711e94fbb"
+   "size": 22532,
+   "sha256": "08de759907ea14e006bfd7bcb934d85dec51b19e3984eecb76359267f15ccb10"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 33077,
-   "sha256": "149a2fb080c4d03eb8e2377a44a3687acac0a99ec4bf7388ea3d716d00745657"
+   "sha256": "e17386b235e2cbbf946fc5cd200378b118bb656c23d8dc3b470729966afb9ede"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 173051,
-   "sha256": "af3e6881278e292252a0dc83b3c2e677ff142b2ced7d9ae98d95fc0aa1d4dfa9"
+   "size": 174100,
+   "sha256": "92600750bc2d9a166fd4c55f4a11595c069cdb317e2326c4eb58091792962023"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-349.md",
-   "size": 808462,
-   "sha256": "2b84ad33899937b167c0ba6e58ac0b3549eda44fc33f2f0f685c92ac5c184ab9"
+   "path": "SNIPER_PROJECT_STATUS-350.md",
+   "size": 809725,
+   "sha256": "c5bc87c024adfb436fdf0a440efcd927e25de502fc362720912541f4806d2e67"
   },
   {
    "path": "chicla.policy.json",
@@ -985,8 +985,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 37097,
-   "sha256": "d28ea1e2c7c7cd6450bcbf53e473bc82b5680c10e07db4e97505fe5a4b4d38c5"
+   "size": 39903,
+   "sha256": "46b16cbd4e667a4259655c2c8c537fc9a59eeb818c77accaf63e9dfc19ec251f"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -3275,8 +3275,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "c740c83c6ea5aaebbffe5c36e9136bd6b011f1f85fea85adc0d43b56ff33a97c"
+   "size": 476,
+   "sha256": "37c595d0e165d241b521f8c0d5318591cdcf162a3fe3859c98836b618d334390"
   }
  ]
 }
