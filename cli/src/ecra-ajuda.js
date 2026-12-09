@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, comIA as comCorDoIA, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
@@ -35,7 +35,7 @@ export function teclasDaAjuda({ teclas, janela = false }) {
 export function textoDaAjudaDoEcra(modo) {
     return modo === 'gravacao'
         ? 'Em GRAVAÇÃO REAL as inscrições ficam gravadas na tua conta.'
-        : 'Em SIMULAÇÃO nada é gravado.';
+        : 'Em SIMULAÇÃO nada é gravado. O iA arma a gravação real.';
 }
 
 /** R323 (U12d-5): só diz o que o rato faz de verdade: abre ecrãs e escolhe linhas; marcar, confirmar e gravar continuam no teclado. */
@@ -66,7 +66,7 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
         : linha(nome, h(Text, { color: cor }, `${simbolo} ${nome.padEnd(11)}`), h(Text, { color: T.secundario }, sentido));
     const corpo = [
         h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'AJUDA', largura: larguraEsq })),
-        linha('modo', h(Text, { color: T.texto }, textoDaAjudaDoEcra(modo))),
+        linha('modo', h(Text, { color: T.texto }, ...comCorDoIA(textoDaAjudaDoEcra(modo)))),
         branco('sp2'),
         h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', largura: larguraEsq })),
         ...ESTADOS.map(estadoDoAlvo),

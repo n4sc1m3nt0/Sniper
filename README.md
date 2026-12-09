@@ -34,6 +34,7 @@ O **iA** (*Intelligent Auto*) é a forma principal de usar o Sniper: em vez de e
 - **Como se abre:** `npm run cli` e, no ecrã de estado, Enter (ou `i`). No primeiro arranque, o fim das boas-vindas leva-te lá. Se faltar a conta, o iA começa por aí.
 - **O que faz:** pede a conta, lê a lista de UCs, deixa-te escolher, mostra a proposta de turmas e a diferença para o que já tens, e propõe a hora a que as inscrições abrem, o modo e a automação do computador.
 - **Cada passo pede o teu «sim».** Nada se escreve sem ele, e o modo por omissão é a simulação: nada fica gravado na tua conta.
+- **O iA pode armar a gravação real** (escrever `DRY_RUN=false` no `.env`), só com um «sim» próprio, depois de te mostrar o modo, a hora H e a conta. Para voltar à simulação, corres o iA outra vez e respondes «sim» à fase do modo.
 - **O iA nunca grava uma inscrição.** Quem grava, na hora, é o bot.
 - **Controlo manual:** Turmas, Configurações e Automação continuam a abrir-se a partir do iA e das Configurações e fazem o mesmo de sempre. O iA nunca é a única via para algo que já podias fazer à mão. Esc volta sempre ao estado.
 

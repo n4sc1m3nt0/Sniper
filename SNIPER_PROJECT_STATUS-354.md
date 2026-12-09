@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=353 · app=version.mjs ·
-app_sha256_12=45c1e5df3083 (of everything below the app file's own
+**Fingerprint:** seq=354 · app=version.mjs ·
+app_sha256_12=ad9117c6a74b (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=364890085530 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 353) · matches the
+changelog_sha256_12=eb84da914eee (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 354) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 354):** o dono disse `avança` (aceita a **D334** com a sugestão escrita; CLAUDE.md §1b; nenhum gate marcado). `bump-round --verify` e `check-manifest` limpos à chegada (659/659). **Feito: A6-2d, e com ela a A6 e o plano do iA (A1 a A9).** O resultado de armar (aviso de que grava a sério, Mac ligado à corrente ou `npm run agendar`, como voltar à simulação), os textos antigos trocados (`TEXTO_DO_MODO.gravacao`, `modo-ok`, linha `a3`), a ajuda `?` e o README; um teste falha se as frases antigas voltarem. **Corrido:** `cli` 1261/1261 (1252 + 9; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 9 testes novos (8 vistos a falhar antes, 1 guarda); 8 mutantes vermelhos; três testes antigos apanharam a primeira versão da ajuda. **Não corrido:** o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Open decisions (R354): D335** (qual é a próxima tarefa: não há tarefa de código do iA na fila; sugestão: fazes o G-24, ver no Terminal.app a fase de armar com um `.env` de teste, e dizes o que viste; alternativa: indicas uma tarefa nova). **Próxima tarefa:** a que responderes à D335.
 
 **Last updated (round 353):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A6-2c**; CLAUDE.md §1b; nenhum gate marcado). `bump-round --verify` e `check-manifest` limpos à chegada (658/658). **Feito: A6-2c.** O «feito» do iA ganha a fase de armar a gravação real (`cli/src/ecra-assistente.js`): linhas do pedido (modo, hora H, conta, se grava sozinho) e campo; só o «sim» escrito chama `armarGravacao`; outra resposta fecha o pedido em simulação sem chamar nada; Esc volta; `q` é letra do campo; fechado o pedido, só o resultado (frase fixa por código). **Corrido:** `cli` 1252/1252 (1239 + 13; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 13 testes novos (9 vistos a falhar antes, 4 guardas); 10 mutantes (9 vermelhos, 1 equivalente). **Não corrido:** a A6-2d, o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Escolhas minhas:** a página de armar substitui o resto do «feito» (cabe em 80×24; o despertar da automação deixa de se ver aí); o campo vazio não conta como resposta; o resultado é mínimo até à A6-2d; o rodapé diz «Esc volta» (vocabulário D304). **Open decisions (R353): D334** (com o `.env` a dizer `DRY_RUN=false` e o dono a pôr simulação, a fase de armar não abre nessa corrida, é o núcleo da A6-2a; para armar corre-se o iA outra vez; sugestão: manter; razão: quem acabou de escolher simulação não é convidado logo a gravar a sério; alternativa: abrir a fase logo a seguir). **Próxima tarefa:** a **A6-2d** (resultado completo: aviso de que grava a sério, Mac ligado à corrente, como voltar atrás; troca dos textos «gravar a sério não é com o assistente»; ajuda `?`, README e docs).
 

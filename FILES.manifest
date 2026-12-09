@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	6d27f7f5	28400
+CHANGELOG.md	5e274ff8	30661
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	4be212f8	103118
-README.md	c509ec9a	34121
-ROADMAP.md	e717f4dd	175495
-SNIPER_PROJECT_STATUS-353.md	c34a4115	814964
+FILES.baseline.json	e6dae73d	103276
+README.md	009eabc1	34364
+ROADMAP.md	7cde24c5	175950
+SNIPER_PROJECT_STATUS-354.md	6f605518	816186
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -29,9 +29,9 @@ cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	d5355e29	18287
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
-cli/src/ecra-ajuda.js	6a0114e5	6706
+cli/src/ecra-ajuda.js	264a333f	6771
 cli/src/ecra-arranque.js	5e2bf438	10687
-cli/src/ecra-assistente.js	d52d3ec5	30619
+cli/src/ecra-assistente.js	ee4d825e	31187
 cli/src/ecra-automacao.js	3272e30e	12182
 cli/src/ecra-configuracoes.js	c41c1aaa	10590
 cli/src/ecra-configurar.js	16bc3e87	9936
@@ -74,6 +74,7 @@ cli/test/a6a-modo-gravacao-no-env.test.js	815996fd	9321
 cli/test/a6b-armar-gravacao-nucleo.test.js	9acae2bf	11087
 cli/test/a6b2-ligacao-do-armar.test.js	e9fc7af6	10837
 cli/test/a6c-ecra-pede-o-sim.test.js	14454b1c	10820
+cli/test/a6d-resultado-de-armar-e-textos.test.js	c8b77d7d	8926
 cli/test/a7-controlo-manual-avancado.test.js	7ff13e86	4962
 cli/test/a8a-sinal-da-automacao.test.js	8e788792	4423
 cli/test/a8b-ia-no-cabecalho.test.js	0705bc4a	8327
@@ -199,7 +200,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	35f9f82d	47505
-docs/DESIGN-iA.md	3045e8d7	40046
+docs/DESIGN-iA.md	bf476b24	40071
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
@@ -657,4 +658,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c4e4e980	449
+version.mjs	f2e50b54	449

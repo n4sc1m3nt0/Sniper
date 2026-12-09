@@ -32,7 +32,7 @@ export const automacaoPorEscrever = f => automacaoPorResolver(f) && !f.auto.aCor
 const FRASE_DA_FALHA_AUTOMACAO = { logs: 'Não consegui criar a pasta dos registos.', plist: 'Não consegui escrever o ficheiro do agente.', validar: 'O macOS recusou o ficheiro do agente.', carregar: 'Não consegui carregar o agente.' };
 const TEXTO_DO_MODO = {
     'nao-escrito': 'O .env não tem DRY_RUN escrito: o bot simula (nada é gravado), mas convém ficar escrito.',
-    gravacao: 'O .env diz DRY_RUN=false: o bot GRAVARIA A SÉRIO. O assistente só o pode pôr em simulação.',
+    gravacao: 'O .env diz DRY_RUN=false: o bot GRAVARIA A SÉRIO. Aqui podes pô-lo em simulação.',
     desconhecido: 'O .env tem um DRY_RUN que o bot não reconhece: simula (nada é gravado).'
 };
 const vazia = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
@@ -45,7 +45,7 @@ function Aviso({ texto, cursor, interior, manual = [] }) {
         titulo('ASSISTENTE · SITE REAL', interior),
         linha('a1', T.aviso, 'O assistente entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
-        linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, DRY_RUN=true no .env, a automação do computador) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
+        linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, o modo no .env, a automação do computador, a gravação real) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
         ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o assistente, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : []),
         vazia('sp-aviso'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
@@ -129,10 +129,14 @@ function LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito }
 
 /** A6-2c (D209, D318, D329): a fase de armar a gravação real, no «feito», depois do modo e da automação: o pedido do «sim» ou, fechado o pedido, só o resultado (o resto do «feito» sai, para caber em 80×24 e não contradizer). */
 function Armar({ interior, auto, proposta, conta, armado, texto, cursor }) {
-    const resultado = armado?.erro ? [linha('armado-erro', armado.erro === 'sem-confirmacao' ? T.aviso : T.vermelho, fraseDaFalhaAoArmar(armado.erro))]
-        : [linha('armado-ok', T.aviso, armado?.mudou ? 'DRY_RUN=false escrito no .env. O bot passa a gravar a sério na hora H.' : 'O .env já tinha DRY_RUN=false: não escrevi nada. O bot grava a sério.')];
-    if (armado) return [titulo('GRAVAÇÃO REAL', interior), ...resultado];
     const automacao = Boolean(auto?.dados?.plano?.ok) && (auto.resultado?.ok === true || automacaoLigada(auto.dados.estado));
+    const resultado = armado?.erro ? [linha('armado-erro', armado.erro === 'sem-confirmacao' ? T.aviso : T.vermelho, fraseDaFalhaAoArmar(armado.erro))]
+        : !armado?.mudou ? [linha('armado-ok', T.aviso, 'O .env já tinha DRY_RUN=false: não escrevi nada. O bot grava a sério.')]
+            : [linha('armado-ok', T.aviso, 'DRY_RUN=false escrito no .env. O bot passa a gravar a sério na hora H.'),
+                linha('armado-serio', T.vermelho, 'Agora é a sério: na hora H o bot inscreve e grava na tua conta. O iA não grava nada.'),
+                linha('armado-corrente', T.aviso, automacao ? 'Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.' : 'A automação não está ligada: corre npm run agendar bem antes da hora H.'),
+                linha('armado-volta', T.secundario, 'Para voltar à simulação: corre o iA outra vez e responde «sim» à fase do modo.')];
+    if (armado) return [titulo('GRAVAÇÃO REAL', interior), ...resultado];
     const cor = { modo: T.vermelho, horaH: T.dados, conta: T.dados, sozinho: T.aviso, pedido: T.vermelho };
     return [titulo('GRAVAÇÃO REAL', interior),
         ...linhasDoPedido({ horaH: String(proposta.horaH), conta: { utilizador: conta.utilizador }, automacao }).map(l => linha(l.chave, cor[l.chave] ?? T.texto, l.texto)),
@@ -145,7 +149,7 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
         vazia('sp-modo'),
         linha('modo', modoEnv === 'gravacao' ? T.vermelho : T.aviso, TEXTO_DO_MODO[modoEnv] ?? TEXTO_DO_MODO.desconhecido),
         ...(modoFeito?.erro ? [linha('modo-erro', T.vermelho, `Não escrevi o .env (${modoFeito.erro}). O .env ficou como estava.`)]
-            : modoFeito ? [linha('modo-ok', T.sucesso, 'DRY_RUN=true escrito no .env. Nada é gravado: o bot simula. Passar a gravar a sério não é com o assistente.')]
+            : modoFeito ? [linha('modo-ok', T.sucesso, 'DRY_RUN=true escrito no .env. Nada é gravado: o bot simula. Para gravar a sério, corre o iA outra vez: arma-o com um «sim» próprio.')]
                 : [h(Box, { key: 'pedido-modo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever DRY_RUN=true no .env (simulação): '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))])
     ] : [];
     if (aplicado.escrito) return [
