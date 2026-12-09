@@ -91,7 +91,7 @@ Cada auditoria diz no fim: o que **não** se viu (por exemplo o Windows e o Linu
 
 ## 3. CI, release e site (C6.1 a C6.3)
 
-> **Atualizado na R357:** a D199 foi aceite com o caminho 2 (R263) e refinada nas D336 a D343; o desenho atual (site e `api/` na Vercel, release privada, assinatura do dono, instalador, atualização) está em `docs/DESIGN-SITE-E-RELEASE.md`. O texto desta secção é o de origem (R191) e fica como história.
+> **Atualizado na R357 e outra vez na R358:** a D199 foi aceite com o caminho 2 (R263), refinada nas D336 a D343 (R357) e **substituída na R358 pela D344**: o zip dos utilizadores é público, num repositório só de releases (`sniper-releases`), sem token nem funções; o repositório de desenvolvimento e o histórico continuam privados; a integridade vem da assinatura do dono (duas chaves, D346); o dono publica com `npm run publicar` (D345). O desenho atual (site estático na Vercel, instalador, atualização, zip curado, ensaio de instalação) está em `docs/DESIGN-SITE-E-RELEASE.md`. O texto desta secção é o de origem (R191) e fica como história.
 
 ### O que já está decidido e o que isto muda
 
