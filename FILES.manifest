@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	36d0d413	31290
+CHANGELOG.md	bdf32244	33340
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	14b6d20e	104671
+FILES.baseline.json	c2d54ca0	104968
 README.md	b85182d1	34525
 ROADMAP.md	a7d69fe8	183950
-SNIPER_PROJECT_STATUS-363.md	94eee9d5	832277
+SNIPER_PROJECT_STATUS-364.md	53b1919c	833440
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -399,6 +399,7 @@ docs/archive/status/status-archive-done-314-314.md	aab02f57	529
 docs/archive/status/status-archive-done-315-317.md	b045424c	841
 docs/archive/status/status-archive-done-318-349.md	1ede947b	3051
 docs/archive/status/status-archive-done-32-44.md	ac9bedaa	1070
+docs/archive/status/status-archive-done-350-351.md	700bc213	408
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -472,7 +473,7 @@ src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	6e1113e3	54034
+src/inscrever.js	fcfeb428	54163
 src/latencia.js	9775ec0d	1555
 src/leitorIcs.js	3feca734	20029
 src/ler-plataforma-cli.js	abb6c0ee	4620
@@ -489,6 +490,7 @@ src/notificacoes.js	bc2fd516	2500
 src/nucleo.js	74fede2b	14607
 src/otimizador.js	484654e5	18974
 src/otimizar.js	1b47223a	7487
+src/pausaEntreRondas.js	5e00b60c	1029
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	401081b1	3406
 src/preflight.js	a7cbcdf1	8364
@@ -626,6 +628,7 @@ test/p5c3-proposta-vs-retrato.test.js	e2cd5d23	5991
 test/p5c3b-prontidao-data.test.js	f4be75a7	4850
 test/page-state.test.js	995b9bd3	3084
 test/parcial-leitura.test.js	55f6f838	7164
+test/pausa-entre-rondas.test.js	9746635c	1529
 test/perfil-config.test.js	c111181b	3639
 test/perfil-estado.test.js	bf97d435	4192
 test/perfis.test.js	2add9d95	22359
@@ -655,7 +658,7 @@ test/scripts-sem-efeitos.test.js	0f9b46a9	2860
 test/selecao-de-ucs.test.js	15bc7d79	2967
 test/sem-limite-de-pedidos.test.js	bce86303	1566
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
-test/sequencial.test.js	9ba94d36	6947
+test/sequencial.test.js	49e077f6	7443
 test/servidor-indisponivel.test.js	a348cbc2	5404
 test/sessao-exportar-otimizar.test.js	673cf554	2515
 test/sessao.test.js	b8e2ca83	8881
@@ -668,4 +671,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	345a3749	449
+version.mjs	3d08912e	451

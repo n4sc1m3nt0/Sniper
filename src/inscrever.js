@@ -10,6 +10,7 @@ const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
 const { linhasDoResultado } = require('./linhasDoResultado');
+const { pausaEntreRondas } = require('./pausaEntreRondas');
 const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
@@ -722,7 +723,6 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
         }
     }
     const ultimoMotivo = new Map();
-    const INTERVALO_RONDA_MS = 1500; // pausa entre RONDAS completas (não por UC)
 
     // A sessão tem de ser verificada antes de navegar para a lista; no caso
     // de expiração, os seletores da aplicação já não existem na página login.
@@ -813,7 +813,8 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
         }
 
         if (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs) {
-            await new Promise(r => setTimeout(r, INTERVALO_RONDA_MS));
+            const pausaMs = pausaEntreRondas(timeoutEsperaMs - (Date.now() - inicio)); // entre RONDAS completas, nunca para lá do limite global
+            if (pausaMs > 0) await new Promise(r => setTimeout(r, pausaMs));
         }
     }
 

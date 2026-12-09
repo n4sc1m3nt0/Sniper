@@ -125,3 +125,13 @@ test('marca deteção de abertura e UC atual para medir o primeiro POST de grava
     });
     assert.deepEqual(eventos, ['uc:UC A', 'aberta:UC A']);
 });
+
+test('R364: com as inscrições fechadas o ciclo acaba perto do limite global, não 1500 ms depois dele', async () => {
+    const estado = preparar({});
+    estadoPagina = 'inscricoes_fechadas';
+    const inicio = Date.now();
+    const { resultados } = await correr([uc('UC A')], estado, null, 300);
+    const gasto = Date.now() - inicio;
+    assert.equal(resultados[0].sucesso, false);
+    assert.ok(gasto < 1000, `demorou ${gasto} ms para um limite de 300 ms (a pausa passava o limite)`);
+});
