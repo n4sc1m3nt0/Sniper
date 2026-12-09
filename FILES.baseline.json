@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T22:58:04.852Z",
- "seal": "cb3acc9735b5d628c43ab88f4dfbcb4c1539645043a55680e962539287f46c48",
+ "created": "2026-12-09T23:42:39.022Z",
+ "seal": "3d13231ecb4e22c22f781c74202e65aebc0ad8dea233bb02fe83078873b0dae5",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 42742,
-   "sha256": "491b84aaeb9b0cf278b3ae5c1bbd1453b4bc0163fbfb0eed5e52bd4dd52e8e9f"
+   "size": 44041,
+   "sha256": "78685e0299ef2a2c6fa4f772ba02c958a540077348f85770b6b60613c22805e6"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 34537,
-   "sha256": "fba362e6c9e4cd3f2dfe94bb30845ed22e796dac2a9c3ec6be3f2bd49369b6a5"
+   "size": 34628,
+   "sha256": "63742d6fc498a248eea208d78bc603c3ed4a258da8fecd600aa7553856ba4abc"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 185749,
-   "sha256": "dae9d1106f1f3cb252043701de3de292f903b4851e4fbec65af3cfaffffecb7b"
+   "size": 200607,
+   "sha256": "7811f5be39605acb56ceed23b788cc3e390f7efb7a6b6dad1908d6e2c02f5593"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-369.md",
-   "size": 840489,
-   "sha256": "3d21ba844af37deccc27db3694011145dd64d106203dc2ca0f5b069f14d6fb51"
+   "path": "SNIPER_PROJECT_STATUS-370.md",
+   "size": 841834,
+   "sha256": "47d1aa4d9193b4c2eef52a013cd1510d24185a26e31d7f7a894b040cfffa28e7"
   },
   {
    "path": "chicla.policy.json",
@@ -969,6 +969,11 @@
    "sha256": "8bdde299c8a832e97b30a3fee8e59f997ce9e2acd33d8ceeb66da69d53b7d0a2"
   },
   {
+   "path": "docs/AUDIT-CLI-UX-RONDA-369.md",
+   "size": 11399,
+   "sha256": "6310b1fb2fc6edcb2a843b9e6ec13b926e48f712073615fa5ea255e5d718d9c3"
+  },
+  {
    "path": "docs/AUDIT-NAVEGACAO-RONDA-306.md",
    "size": 5835,
    "sha256": "5b9b53c300ddbdce4294cee1423ac562b000fb2b132e654e6baa9add75160655"
@@ -977,6 +982,11 @@
    "path": "docs/AUDIT-NUCLEO-RONDA-249.md",
    "size": 9694,
    "sha256": "e7d73104d636df290057b70bd44f7aa376ba469d0a7c68589de1849dce3f7f11"
+  },
+  {
+   "path": "docs/AUDIT-NUCLEO-RONDA-369.md",
+   "size": 9573,
+   "sha256": "5b61df9b43066f6bdaa1e9fd4e28fdc095b61e3e13baccd1be2ac8a25674544c"
   },
   {
    "path": "docs/AUDIT-RONDA-71.md",
@@ -3420,8 +3430,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "3b27404afcf2ac9984a6eefd8a4850d058d9de6509f8c8c05e8ce0df2ed6756e"
+   "size": 449,
+   "sha256": "64c38457f81a1655b3adcca96d7556ef7901d54e5174c40a309dadb23066f774"
   }
  ]
 }

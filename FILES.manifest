@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	49d989bf	42742
+CHANGELOG.md	d80f9c69	44041
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	4b1d5975	107012
+FILES.baseline.json	875541d2	107182
 README.md	b85182d1	34525
-ROADMAP.md	3559e0dc	185749
-SNIPER_PROJECT_STATUS-369.md	b12ab503	840489
+ROADMAP.md	98b1bdc6	200607
+SNIPER_PROJECT_STATUS-370.md	4befffa2	841834
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -192,8 +192,10 @@ cli/test/u9-autopiloto-na-cli.test.js	5965732b	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
 config.example.json	61e3b1b2	1126
 docs/AUDIT-CLI-RONDA-256.md	4fd7ce2a	9123
+docs/AUDIT-CLI-UX-RONDA-369.md	ba7e102b	11399
 docs/AUDIT-NAVEGACAO-RONDA-306.md	a7115c98	5835
 docs/AUDIT-NUCLEO-RONDA-249.md	6a363e48	9694
+docs/AUDIT-NUCLEO-RONDA-369.md	a325a96c	9573
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
@@ -682,4 +684,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	4bc79015	451
+version.mjs	ca3b2caf	449
