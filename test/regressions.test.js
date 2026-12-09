@@ -7,11 +7,12 @@ const raiz = path.join(__dirname, '..');
 const ler = ficheiro => fs.readFileSync(path.join(raiz, ficheiro), 'utf8');
 const inscrever = ler('src/inscrever.js');
 const ciclo = ler('src/cicloDeInscricao.js'); // R366: o ciclo de rondas saiu de inscrever.js
+const perfisRota = ler('src/inscricaoPorPerfis.js'); // R367: a rota dos perfis saiu de inscrever.js
 const nucleo = ler('src/nucleo.js');
 const horarios = ler('src/horarios.js');
 const estadoFonte = ler('src/estado.js');
 const errosFonte = ler('src/erros.js');
-const codigo = `${inscrever}\n${ciclo}\n${nucleo}\n${horarios}`;
+const codigo = `${inscrever}\n${ciclo}\n${perfisRota}\n${nucleo}\n${horarios}`;
 const { confirmarEventoInscrito, avaliarOpcaoReserva } = require('../src/horarios');
 const { carregarEstado, guardarResultado, resultadoConcluido } = require('../src/estado');
 const { classificarErro } = require('../src/erros');

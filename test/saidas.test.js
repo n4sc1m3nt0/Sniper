@@ -131,6 +131,8 @@ test('guarda: a inscrição escreve os três ficheiros por caminhoSaida e o ensa
     for (const prefixo of ['execucao-', 'resultado-', 'pedidos-']) {
         assert.match(inscrever, new RegExp('caminhoSaida\\(`' + prefixo), `inscrever.js tem de escrever ${prefixo}* por caminhoSaida`);
         assert.doesNotMatch(inscrever, new RegExp('(?:writeFileSync|appendFileSync)\\(`' + prefixo), `inscrever.js não pode escrever ${prefixo}* na raiz`);
+        const rota = fs.readFileSync(path.join(RAIZ, 'src', 'inscricaoPorPerfis.js'), 'utf8'); // R367
+        assert.doesNotMatch(rota, new RegExp('(?:writeFileSync|appendFileSync)\\(`' + prefixo), `inscricaoPorPerfis.js não pode escrever ${prefixo}* na raiz`);
     }
     assert.match(fs.readFileSync(path.join(RAIZ, 'src', 'ensaioCaos.js'), 'utf8'), /ficheirosDeSaida/);
 });

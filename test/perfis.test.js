@@ -355,9 +355,12 @@ test('C1.1: clicarConfirmar corre o gancho ANTES do clique (página falsa)', asy
 
 test('C1.1/C1.3: as duas rotas persistem «gravada» e capturam evidência antes/depois do clique', () => {
     const fonte = fs.readFileSync(path.join(RAIZ, 'src', 'inscrever.js'), 'utf8');
+    const fontePerfis = fs.readFileSync(path.join(RAIZ, 'src', 'inscricaoPorPerfis.js'), 'utf8'); // R367: a rota dos perfis saiu de inscrever.js
     for (const nome of ['executarInscricao', 'executarInscricaoPorPerfis']) {
-        const inicio = fonte.indexOf(`async function ${nome}(`);
-        const corpo = fonte.slice(inicio, fonte.indexOf('\n}\n', inicio));
+        const origem = nome === 'executarInscricao' ? fonte : fontePerfis;
+        const inicio = origem.indexOf(`async function ${nome}(`);
+        assert.notEqual(inicio, -1, `${nome} encontrada`);
+        const corpo = origem.slice(inicio, origem.indexOf('\n}\n', inicio));
         assert.match(corpo, /const gravarAntes = async \(\) => \{[\s\S]*?registar\(ciclo, uc\.nome, 'gravada'/, `${nome}: falta o registo da fase «gravada»`);
         assert.match(corpo, /if \(evidencia\) \{[\s\S]*?evidencia\.antes\(/, `${nome}: falta evidência antes de gravar`);
         assert.match(corpo, /evidencia\.depois\(dados\)/, `${nome}: falta evidência depois de gravar`);

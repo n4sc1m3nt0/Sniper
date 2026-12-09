@@ -13,8 +13,10 @@ test('já não existe o módulo do limitador de pedidos', () => {
 });
 
 test('o fluxo de inscrição não instala nenhum limite de pedidos nem lê a variável antiga', () => {
-    const fonte = fs.readFileSync(path.join(raiz, 'src', 'inscrever.js'), 'utf8');
-    assert.doesNotMatch(fonte, /limitePedidos|instalarLimitadorPedidos|MAX_PEDIDOS_POR_SEGUNDO/);
+    for (const nome of ['inscrever.js', 'inscricaoPorPerfis.js']) { // R367: a rota dos perfis saiu de inscrever.js
+        const fonte = fs.readFileSync(path.join(raiz, 'src', nome), 'utf8');
+        assert.doesNotMatch(fonte, /limitePedidos|instalarLimitadorPedidos|MAX_PEDIDOS_POR_SEGUNDO/, nome);
+    }
 });
 
 test('nenhuma interceção de rotas atrasa os pedidos do browser em src/', () => {
