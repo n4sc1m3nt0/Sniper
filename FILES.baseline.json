@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T19:04:30.955Z",
- "seal": "1ba3b8d05ed8e46497a4a27924e3ee648dc7800caa66436983c03a32c67bfbc6",
+ "created": "2026-12-09T19:12:34.486Z",
+ "seal": "514e8c7f5d94cb3dedbe631b3ff32b3b00451c2dabe3491008c20ea57f9f22b6",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35210,
-   "sha256": "014956b7ff17a0f01efb7b319a00a1115648fa0f8b79b935ab32836aafd4f9d1"
+   "size": 37421,
+   "sha256": "bcc1008ef233c7c261afb4de9dc32cd0d538113a5ce7b526133396d644aa1810"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 34019,
-   "sha256": "79e39a163a64b804a57c489df9b0ba071784e5fffb57829c6b19a99793399767"
+   "size": 34168,
+   "sha256": "9862aa87a913d6977d1ad3255bdcc97e2a4514c2804bd57790d74307d97019e7"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "fde2eb2031b3d5b528433e26587ceac6ac930c0be5fcbe2fb1ca6e3753c27bc0"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-365.md",
-   "size": 834875,
-   "sha256": "8aa699804453bfc8d80a3368d04704c4a10a8fcb58de54eec751af867cc2588f"
+   "path": "SNIPER_PROJECT_STATUS-366.md",
+   "size": 836356,
+   "sha256": "2551571ad2b9ba4bc26c25805fcfba020e30067c38ff311eb98cab44333cf6c6"
   },
   {
    "path": "chicla.policy.json",
@@ -2014,6 +2014,11 @@
    "sha256": "d356ef2abbacfdd596e8b3c23a068271127df69d5833660b7549388d72e30eac"
   },
   {
+   "path": "docs/archive/status/status-archive-done-355-355.md",
+   "size": 370,
+   "sha256": "ee5a6013cf260cd3f1832c8157db446bc13460e4300a9599f464690a0e90153f"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-4-4.md",
    "size": 578,
    "sha256": "c8f21dce4430434b7d19cfc51f0acb24f88e4894d2704ba58cb44516a129b395"
@@ -2229,6 +2234,11 @@
    "sha256": "b1d0101af541fe8b087a2a2eb165faa517b162ed6a63689b995c709bcd15ed0d"
   },
   {
+   "path": "src/cicloDeInscricao.js",
+   "size": 10956,
+   "sha256": "318d6669304bdd05c058f3fb65f9916f9aa88e0d7d02f30aeac9ee2a4c2221fe"
+  },
+  {
    "path": "src/ciclos.js",
    "size": 5674,
    "sha256": "d1027673b7f134b7b64c2ed6699ac0d43f7bcc8d23637d849ebfb7ad926eed08"
@@ -2380,8 +2390,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 54290,
-   "sha256": "6301f689b51cc3f3762a1ae4f7c2763cb86f906e347053d32242389421879b8e"
+   "size": 45547,
+   "sha256": "501ba48a2688e4a489524f63fbbff832c9d3413f43a01960b0018e237cc5feb1"
   },
   {
    "path": "src/latencia.js",
@@ -2687,6 +2697,11 @@
    "path": "test/ci-workflow.test.js",
    "size": 2883,
    "sha256": "a3560234d8ae8b157268a64a8f7f6fb07b1edb50940aff6f94bd42ddc265b12e"
+  },
+  {
+   "path": "test/ciclo-de-inscricao.test.js",
+   "size": 3564,
+   "sha256": "15ff6ceb132025af0c985f84e4df6daf157869f03c24566174c830e4e3138c31"
   },
   {
    "path": "test/ciclos.test.js",
@@ -3225,8 +3240,8 @@
   },
   {
    "path": "test/regressions.test.js",
-   "size": 5760,
-   "sha256": "618fd821d91fbf7d0d429b259d9eef1fea18f58da9713ba28a4d643e16af85dc"
+   "size": 5846,
+   "sha256": "b227bdd5d42ca72e8a95c57a38298201aef40789b15dacb0e3e581fb2ff6ed3d"
   },
   {
    "path": "test/release-fora-da-entrega.test.js",
@@ -3370,8 +3385,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 506,
-   "sha256": "54197dbb7245112be4047ba0b62efbac3517045ef850ff9f17a5c0a0e3cef498"
+   "size": 485,
+   "sha256": "b7294b7e9e1be6e31b9d9a7427bab25d6fcf4171cae77227b660da47c09024a5"
   }
  ]
 }

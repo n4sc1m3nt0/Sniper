@@ -6,11 +6,12 @@ const path = require('node:path');
 const raiz = path.join(__dirname, '..');
 const ler = ficheiro => fs.readFileSync(path.join(raiz, ficheiro), 'utf8');
 const inscrever = ler('src/inscrever.js');
+const ciclo = ler('src/cicloDeInscricao.js'); // R366: o ciclo de rondas saiu de inscrever.js
 const nucleo = ler('src/nucleo.js');
 const horarios = ler('src/horarios.js');
 const estadoFonte = ler('src/estado.js');
 const errosFonte = ler('src/erros.js');
-const codigo = `${inscrever}\n${nucleo}\n${horarios}`;
+const codigo = `${inscrever}\n${ciclo}\n${nucleo}\n${horarios}`;
 const { confirmarEventoInscrito, avaliarOpcaoReserva } = require('../src/horarios');
 const { carregarEstado, guardarResultado, resultadoConcluido } = require('../src/estado');
 const { classificarErro } = require('../src/erros');
@@ -23,9 +24,9 @@ function funcao(fonte, nome, seguinte) {
 }
 
 test('re-login verifica a sessão antes de reconstruir o caminho da lista', () => {
-    const recuperar = funcao(inscrever, 'recuperarSessaoSeNecessario', 'processarTodasSequencialmente');
+    const recuperar = funcao(ciclo, 'recuperarSessaoSeNecessario', 'configurarTimeoutDaPagina');
     assert.ok(recuperar.indexOf("page.url().toLowerCase().includes('login')") < recuperar.indexOf('loginAutomatico('));
-    const processar = funcao(inscrever, 'processarTodasSequencialmente', 'enviarPush');
+    const processar = funcao(ciclo, 'processarTodasSequencialmente', 'ESTA_FUNCAO_NAO_EXISTE');
     const ronda = processar.slice(processar.indexOf('try {'));
     assert.ok(ronda.indexOf('recuperarSessaoSeNecessario(') < ronda.indexOf('garantirNaListaDeInscricoes(page, log)'));
 });
@@ -63,7 +64,7 @@ test('guarda e recupera progresso por UC em estado.json', () => {
 
 test('valida conflitos horários antes de tentar opções de reserva', () => {
     assert.match(inscrever, /require\(['"].*horarios['"]\)/);
-    const executar = funcao(inscrever, 'executarInscricao', 'recuperarSessaoSeNecessario');
+    const executar = funcao(inscrever, 'executarInscricao', 'notificar');
     assert.match(executar, /saltarPorConflito\(/); // ronda 11: a avaliação vive numa função comum às duas rotas
     assert.ok(executar.indexOf('saltarPorConflito(') < executar.indexOf('selecionarTurma('));
     const comum = inscrever.slice(inscrever.indexOf('async function saltarPorConflito('), inscrever.indexOf('async function executarInscricao('));

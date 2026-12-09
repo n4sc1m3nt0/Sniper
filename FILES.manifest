@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	275752ab	35210
+CHANGELOG.md	159dba56	37421
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a6858291	105434
+FILES.baseline.json	d8ca751c	105604
 README.md	b85182d1	34525
 ROADMAP.md	a7d69fe8	183950
-SNIPER_PROJECT_STATUS-365.md	e58db3de	834875
+SNIPER_PROJECT_STATUS-366.md	990f5854	836356
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -401,6 +401,7 @@ docs/archive/status/status-archive-done-318-349.md	1ede947b	3051
 docs/archive/status/status-archive-done-32-44.md	ac9bedaa	1070
 docs/archive/status/status-archive-done-350-351.md	700bc213	408
 docs/archive/status/status-archive-done-352-354.md	9a5e1f3a	499
+docs/archive/status/status-archive-done-355-355.md	dedbf179	370
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -444,6 +445,7 @@ src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	faa8ab97	8423
+src/cicloDeInscricao.js	f11ae4c0	10956
 src/ciclos.js	5f297c1d	5674
 src/config.js	834ce53d	13809
 src/configurar-cli.js	fcb8784e	2031
@@ -474,7 +476,7 @@ src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	c0bbaa23	54290
+src/inscrever.js	95e063de	45547
 src/latencia.js	9775ec0d	1555
 src/leitorIcs.js	3feca734	20029
 src/ler-plataforma-cli.js	abb6c0ee	4620
@@ -536,6 +538,7 @@ test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
 test/checkpoints.test.js	8a77c294	7255
 test/ci-workflow.test.js	6b64e041	2883
+test/ciclo-de-inscricao.test.js	1f8d3598	3564
 test/ciclos.test.js	74c7d403	7689
 test/cli-isolada.test.js	df842e4e	2725
 test/cli-tools.test.js	d88cd8cc	7952
@@ -643,7 +646,7 @@ test/proposta.test.js	a1c4f224	12324
 test/propriedades-parsers.test.js	abb2bc4d	2626
 test/r289-notas-fora-da-tarefa.test.js	ebae4f38	2738
 test/reentrada-5xx.test.js	91c2a6d4	5022
-test/regressions.test.js	d011ad6e	5760
+test/regressions.test.js	9bbf41c4	5846
 test/release-fora-da-entrega.test.js	06aad4b1	1191
 test/resilience.test.js	ce029e78	1879
 test/resposta-do-gravar.test.js	1334be30	3821
@@ -672,4 +675,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	85752675	506
+version.mjs	4b837db1	485
