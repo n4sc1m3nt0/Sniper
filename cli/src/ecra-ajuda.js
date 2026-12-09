@@ -20,7 +20,7 @@ const TECLAS = {
     d: 'detalhes',
     ':': 'comandos',
     e: 'ensaio',
-    i: 'iA (caminho principal)',  // R348 (A9, D315): o iA é o caminho principal; antes dizia «assistente (lê a lista de UCs)'
+    i: 'iA (caminho principal)',  // R348 (A9, D315): o iA é o caminho principal; antes dizia «autopiloto (lê a lista de UCs)'
     c: 'configurações',
     q: 'sair (o bot continua)'
 };

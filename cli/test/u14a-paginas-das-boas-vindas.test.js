@@ -39,7 +39,7 @@ test('o texto fala como um assistente de instalação (R332, D312 a D314): sauda
     assert.match(todo, /simulação/i);
     assert.match(todo, /nada é gravado/i);
     assert.match(todo, /turmas/i);
-    assert.doesNotMatch(todo, /\.env|incerta|sessão|git|zip|Intelligent|Auto\b|\biA\b|assistente|regra|modelo de linguagem|inteligência artificial/i);
+    assert.doesNotMatch(todo, /\.env|incerta|sessão|git|zip|Intelligent|Auto\b|\biA\b|autopiloto|regra|modelo de linguagem|inteligência artificial/i);
 });
 
 test('«Como funciona» tem os três passos numerados', () => {

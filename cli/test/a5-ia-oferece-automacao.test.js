@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // o mesmo que o ecrã da Automação já pede. O iA só chama `executarAutomacao('instalar')`: nunca `remover`, nunca outro valor. Tudo falso (regras 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -23,7 +23,7 @@ async function ate({ modoEnv = 'simulacao-escrita', dados = DADOS(), acao, semAu
     const chamadas = [];
     let sai = 0; let terminou = 0;
     const extra = semAutomacao ? {} : { lerAutomacao: () => { if (dados === 'rebenta') throw new Error('x'); return dados; }, executarAutomacao: (...args) => { chamadas.push(args); return acao ? acao(...args) : { ok: true, despertar: '2027-02-15 10:30', despertares: ['2027-02-15 10:30'] }; } };
-    const a = render(h(FluxoAssistente, {
+    const a = render(h(FluxoAutopiloto, {
         modo: 'simulacao', hora: '10:00:00', colunas, linhas, lancar, aoTerminar: () => { terminou++; }, aoSair: () => { sai++; }, semMovimento: true,
         lerModoEnv: () => modoEnv, escreverModo: () => ({ criado: false, mudou: true }), ...extra
     }));
@@ -150,7 +150,7 @@ test('na App: o `lerAutomacao` e o `executarAutomacao` da App chegam ao iA (a of
     const { App } = await import('../src/app.js');
     const f = { pedido: null, chamadas: [] };
     const a = render(h(App, {
-        lancarAssistente: pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; },
+        lancarAutopiloto: pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; },
         escreverCredenciais: () => ({ criado: true }), relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
         lerModoEnv: () => 'simulacao-escrita', escreverModo: () => ({ criado: false, mudou: false }),
         lerAutomacao: () => DADOS(), executarAutomacao: (...args) => { f.chamadas.push(args); return { ok: true, despertar: '2027-02-15 10:30' }; },

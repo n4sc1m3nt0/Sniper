@@ -1,12 +1,12 @@
 'use strict';
-// D288 (R293): se o config.json existe mas não é válido, o assistente recusa com a razão, em vez de propor em silêncio sem as horas
+// D288 (R293): se o config.json existe mas não é válido, o autopiloto recusa com a razão, em vez de propor em silêncio sem as horas
 // indisponíveis nem o calendário. Sem config.json (ainda não existe) continua a propor só com a ordem das turmas.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { preferenciasDoConfig, main } = require('../src/assistente-cli');
+const { preferenciasDoConfig, main } = require('../src/autopiloto-cli');
 
 const pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d288-'));
 const escrever = (dir, texto) => { const f = path.join(dir, 'config.json'); fs.writeFileSync(f, texto); return f; };

@@ -33,11 +33,11 @@ export function TextoIA({ children, negrito = false, ...resto }) {
 }
 
 /**
- * Um texto com as referências ao iA («assistente», «iA») na cor do iA (R271, U13b, D265): devolve os filhos de um `Text`. Só a palavra inteira, como está escrita:
+ * Um texto com as referências ao iA («autopiloto», «iA») na cor do iA (R271, U13b, D265): devolve os filhos de um `Text`. Só a palavra inteira, como está escrita:
  * «ia» (o verbo) e «Ásia» não contam.
  */
 export function comIA(texto, props = {}) {
-    return String(texto).split(/(\b(?:[Aa]ssistente|ASSISTENTE|iA)\b)/).map((parte, i) => (i % 2 ? h(TextoIA, { key: i, ...props }, parte) : parte)).filter(parte => parte !== '');
+    return String(texto).split(/(\b(?:[Aa]utopiloto|AUTOPILOTO|iA)\b)/).map((parte, i) => (i % 2 ? h(TextoIA, { key: i, ...props }, parte) : parte)).filter(parte => parte !== '');
 }
 
 /** O nome de uma tecla nos rodapés e na ajuda (R269, U13b): em texto secundário, e na cor do iA quando é a tecla `i`, que abre o iA. */

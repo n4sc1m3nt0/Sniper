@@ -14,7 +14,7 @@ const { MAPA_DE_ECRAS } = await import('../src/mapa-ecras.js');
 const { TECLAS_CLICAVEIS } = await import('../src/regioes.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
-const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAssistente: true, comAutomacaoTecla: true, comConfiguracoes: true, comBoasVindas: true, janela: false };
+const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, comBoasVindas: true, janela: false };
 const VIVAS = new Set([...TECLAS_VIVAS, 'e', 'i', 't', 'a', 'c']); // até com `t` e `a` «vivas» o rodapé e a ajuda não as mostram
 const estado = ESTADOS_DEMO[0];
 

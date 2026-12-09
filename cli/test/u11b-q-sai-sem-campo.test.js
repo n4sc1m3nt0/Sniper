@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // com o campo do «sim» ou com o processo a correr, `q` não faz nada (escreve no campo; o Esc cancela). Lançadores falsos: nada de rede nem de processos.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { FluxoEnsaio } = await import('../src/ecra-ensaio.js');
 const { FluxoConfigurar } = await import('../src/ecra-configurar.js');
 
@@ -25,7 +25,7 @@ function montar(Fluxo) {
     return { a, f, c, premir, correr, ultima, quadro: () => semCor(a.lastFrame()) };
 }
 
-for (const [nome, Fluxo] of [['assistente', FluxoAssistente], ['ensaio', FluxoEnsaio], ['configurar', FluxoConfigurar]]) {
+for (const [nome, Fluxo] of [['autopiloto', FluxoAutopiloto], ['ensaio', FluxoEnsaio], ['configurar', FluxoConfigurar]]) {
     test(`${nome}: no aviso (campo do «sim») e a correr, o \`q\` não sai`, async () => {
         const m = montar(Fluxo);
         try {
@@ -56,8 +56,8 @@ for (const [nome, Fluxo] of [['assistente', FluxoAssistente], ['ensaio', FluxoEn
     });
 }
 
-test('assistente: na escolha das UCs o `q` sai e o rodapé di-lo', async () => {
-    const m = montar(FluxoAssistente);
+test('autopiloto: na escolha das UCs o `q` sai e o rodapé di-lo', async () => {
+    const m = montar(FluxoAutopiloto);
     try {
         await m.correr();
         for (const l of UCS) m.f.pedido.aoLinha(l);

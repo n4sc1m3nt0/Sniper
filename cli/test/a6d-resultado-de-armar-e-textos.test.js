@@ -4,10 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 
 // A6-2d (D209, D318, D334): o resultado completo de armar (aviso de que grava a sério, Mac ligado à corrente, como voltar à simulação), a troca dos textos que diziam que gravar a sério
-// não é com o assistente, a ajuda `?` e o README. Um teste falha se as frases antigas voltarem. Tudo falso (regras 1 e 2): nada se grava a sério.
+// não é com o autopiloto, a ajuda `?` e o README. Um teste falha se as frases antigas voltarem. Tudo falso (regras 1 e 2): nada se grava a sério.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { textoDaAjudaDoEcra } = await import('../src/ecra-ajuda.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
@@ -27,7 +27,7 @@ async function ate({ modoEnv = 'simulacao-escrita', proposta = PROPOSTA, conta =
     let sai = 0; let terminou = 0;
     const props = semProps ? {} : { lerConta: () => conta, armarGravacao: () => { chamadas.armar++; return armar ? armar() : { mudou: true }; } };
     const comAuto = auto === undefined ? {} : { lerAutomacao: () => auto, executarAutomacao: (...args) => { chamadas.auto.push(args); return { ok: true, despertar: '2027-02-15 10:30', despertares: ['2027-02-15 10:30'] }; } };
-    const a = render(h(FluxoAssistente, {
+    const a = render(h(FluxoAutopiloto, {
         modo: 'simulacao', hora: '10:00:00', colunas, linhas, lancar, aoTerminar: () => { terminou++; }, aoSair: () => { sai++; }, semMovimento: true,
         lerModoEnv: () => modoEnv, escreverModo: () => ({ criado: false, mudou: true }), ...comAuto, ...props
     }));
@@ -101,12 +101,12 @@ test('os textos antigos saíram: o iA já pode armar, e diz-o (modo a gravar, mo
     assert.doesNotMatch(q, /só o pode pôr em simulação/);
     await t.escrever('sim'); await t.premir(ENTER);
     assert.match(t.quadro(), /DRY_RUN=true escrito no \.env/);
-    assert.doesNotMatch(t.quadro(), /não é com o assistente|não é com o iA/);
+    assert.doesNotMatch(t.quadro(), /não é com o autopiloto|não é com o iA/);
     assert.match(t.quadro().replace(/\s+/g, ' '), /Para gravar a sério, corre o iA outra vez: arma-o com um «sim» próprio/, 'a frase quebra a linha, mas não se corta');
 });
 
 test('o aviso do iA conta que também se arma a gravação real, com «sim» próprio', async () => {
-    const a = render(h(FluxoAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 34, lancar: () => ({ cancelar() {}, pid: 1 }), aoTerminar() {}, semMovimento: true }));
+    const a = render(h(FluxoAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 34, lancar: () => ({ cancelar() {}, pid: 1 }), aoTerminar() {}, semMovimento: true }));
     const q = semCor(a.lastFrame());
     assert.match(q, /cada escrita.*config\.json.*\.env.*automação.*gravação real.*«sim» próprio/s);
     assert.match(q, /só escreve o auth\.json da sessão/);
@@ -132,10 +132,10 @@ test('o README conta que o iA arma a gravação real só com «sim» próprio e 
     assert.match(readme, /O iA nunca grava uma inscrição/);
 });
 
-test('nenhum texto da CLI nem o README volta a dizer que gravar a sério não é com o assistente', () => {
+test('nenhum texto da CLI nem o README volta a dizer que gravar a sério não é com o autopiloto', () => {
     const ficheiros = [...readdirSync(new URL('../src/', import.meta.url)).filter(n => n.endsWith('.js')).map(n => new URL(`../src/${n}`, import.meta.url)), new URL('../../README.md', import.meta.url)];
     for (const f of ficheiros) {
         const texto = readFileSync(f, 'utf8');
-        assert.doesNotMatch(texto, /não é com o assistente|só o pode pôr em simulação|Passar a gravar a sério não é/i, f.pathname);
+        assert.doesNotMatch(texto, /não é com o autopiloto|só o pode pôr em simulação|Passar a gravar a sério não é/i, f.pathname);
     }
 });

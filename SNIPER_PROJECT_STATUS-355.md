@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=354 · app=version.mjs ·
-app_sha256_12=ad9117c6a74b (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=355 · app=version.mjs ·
+app_sha256_12=e1623abcbf3e (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=eb84da914eee (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 354) · matches the
+changelog_sha256_12=94afb5da5a14 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 355) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 355):** o dono perguntou o que achava de chamar ao iA *Intelligent Autopilot*, e à resposta disse `Renomeia tudo` e `entrega a ronda já` (nenhum gate marcado; CLAUDE.md §1b). `npm install` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (660/660). **Feito: a renomeação.** «Intelligent Auto» passa a «Intelligent Autopilot» (a sigla iA fica) e «assistente» a «autopiloto» em `src/`, `cli/src/`, `test/`, `cli/test/`, `package.json` (`npm run autopiloto`) e nos docs vivos; o histórico (CHANGELOG antigo, `docs/archive/`, `docs/AUDIT-*`, entradas antigas deste ficheiro) não foi reescrito. O README ganha uma frase a dizer que o iA prepara, agenda e vigia e que quem grava é o bot. Raiz 981/981, `cli` 1261/1261, `tsc` e `npm run check` limpos. **Não corrido:** o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Nenhum gate marcado; nada gravado a sério (regra 1). **Nota:** os documentos antigos e as entradas das rondas ≤354 dizem «assistente» / «Intelligent Auto»: é o nome de então.
 
 **Last updated (round 354):** o dono disse `avança` (aceita a **D334** com a sugestão escrita; CLAUDE.md §1b; nenhum gate marcado). `bump-round --verify` e `check-manifest` limpos à chegada (659/659). **Feito: A6-2d, e com ela a A6 e o plano do iA (A1 a A9).** O resultado de armar (aviso de que grava a sério, Mac ligado à corrente ou `npm run agendar`, como voltar à simulação), os textos antigos trocados (`TEXTO_DO_MODO.gravacao`, `modo-ok`, linha `a3`), a ajuda `?` e o README; um teste falha se as frases antigas voltarem. **Corrido:** `cli` 1261/1261 (1252 + 9; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 9 testes novos (8 vistos a falhar antes, 1 guarda); 8 mutantes vermelhos; três testes antigos apanharam a primeira versão da ajuda. **Não corrido:** o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Open decisions (R354): D335** (qual é a próxima tarefa: não há tarefa de código do iA na fila; sugestão: fazes o G-24, ver no Terminal.app a fase de armar com um `.env` de teste, e dizes o que viste; alternativa: indicas uma tarefa nova). **Próxima tarefa:** a que responderes à D335.
 

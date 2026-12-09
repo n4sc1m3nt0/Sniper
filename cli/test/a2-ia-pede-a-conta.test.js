@@ -21,7 +21,7 @@ const SEGREDO = 'segredo-A2-nunca-no-ecra';
 const montar = (conta = SEM_CONTA, extra = {}) => {
     const f = { lancamentos: 0, escritas: [], conta: { ...conta } };
     const a = render(h(App, {
-        lancarAssistente: () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; },
+        lancarAutopiloto: () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; },
         escreverCredenciais: pedido => { f.escritas.push(pedido); f.conta = COMPLETA; return { criado: true }; },
         relerCredenciais: () => f.conta,
         semMovimento: true,
@@ -72,7 +72,7 @@ test('depois de escrever a conta o iA segue para o aviso, sem lançar nada, e a 
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         assert.match(quadro(), /Credenciais guardadas/);
         await premir(ENTER);
-        assert.match(quadro(), /ASSISTENTE · SITE REAL/);
+        assert.match(quadro(), /AUTOPILOTO · SITE REAL/);
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         assert.equal(f.lancamentos, 0, 'o iA só corre com o «sim» escrito');
     } finally { a.unmount(); }

@@ -22,7 +22,7 @@ import { precisaDeBoasVindas } from './onboarding.js';
 import { gravarEscolhas } from './gravar-escolhas.js';
 import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
 import { lancarConfigurar as lancarProcessoDoConfigurar } from './configurar.js';
-import { lancarAssistente as lancarProcessoDoAssistente } from './assistente.js';
+import { lancarAutopiloto as lancarProcessoDoAutopiloto } from './autopiloto.js';
 import { lerConsola as lerConsolaDoLog } from './consola.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao } from './automacao.js';
 import { readFileSync } from 'node:fs';
@@ -101,7 +101,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAssistente = pedido => lancarProcessoDoAssistente(pedido), lerConta = () => lerContaDoEnv('.env'),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     agora = () => new Date()
 } = {}) {
@@ -153,7 +153,7 @@ export async function executar({
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAssistente, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoDaApp({ rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

@@ -64,7 +64,7 @@ test('TextoIA escreve o texto na cor do iA, e só nela', () => {
     const letras = coresDoQuadro(q).filter(x => x.c === 'i' || x.c === 'A');
     assert.equal(letras.length, 2);
     assert.ok(letras.every(x => x.fg === rgb(ASPETO.ia)), JSON.stringify(letras));
-    const negrito = render(h(pecas.TextoIA, { negrito: true }, 'Assistente iA')).lastFrame();
+    const negrito = render(h(pecas.TextoIA, { negrito: true }, 'Autopiloto iA')).lastFrame();
     assert.match(negrito, /\u001B\[1m/);
     assert.ok(coresDoQuadro(negrito).filter(x => x.c.trim()).every(x => x.fg === rgb(ASPETO.ia)));
 });

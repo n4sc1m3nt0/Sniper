@@ -34,8 +34,8 @@ test('proximaAjuda: sem leitura da prontidão (vazia ou por verificar) nunca diz
 });
 
 test('proximaAjuda: a tecla i só é prometida quando o iA está disponível', () => {
-    assert.match(proximaAjuda({ porConfigurar: [], prontidao: [ok('A')], comAssistente: true }), /\bi\b/);
-    assert.doesNotMatch(proximaAjuda({ porConfigurar: [], prontidao: [ok('A')], comAssistente: false }), /carrega em i/i);
+    assert.match(proximaAjuda({ porConfigurar: [], prontidao: [ok('A')], comAutopiloto: true }), /\bi\b/);
+    assert.doesNotMatch(proximaAjuda({ porConfigurar: [], prontidao: [ok('A')], comAutopiloto: false }), /carrega em i/i);
 });
 
 const quadroCru = (estado, colunas, linhas) => render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', ':', 'q']), colunas, linhas })).lastFrame();

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * I4b-1 (C3.10): o fluxo do assistente, sem ecrã nem browser: lê a plataforma (fonte injetável, só leitura), propõe (`propostaDeTurmas`) e, se a
+ * I4b-1 (C3.10): o fluxo do autopiloto, sem ecrã nem browser: lê a plataforma (fonte injetável, só leitura), propõe (`propostaDeTurmas`) e, se a
  * proposta for boa, escreve **só** `config.proposto.json`. Quem muda o `config.json` é o `aplicarProposta`, com o «sim» do utilizador (D205).
  * Falha fechado: uma leitura que não ficou completa não propõe nada (uma UC por ler podia sobrepor-se às outras) e nada se escreve.
  */
@@ -17,12 +17,12 @@ const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
 
 /**
- * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null }} ResultadoDoAssistente
+ * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null }} ResultadoDoAutopiloto
  */
 
 /**
  * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number }} pedido
- * @returns {Promise<ResultadoDoAssistente>}
+ * @returns {Promise<ResultadoDoAutopiloto>}
  */
 async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento }) {
     // P2c-2b-2: o calendário pessoal lê-se antes de abrir a plataforma; sem ele (em falta, ilegível, fora da regra) não se propõe.
@@ -89,7 +89,7 @@ function diffDaProposta(/** @type {{ config?: { unidadesCurriculares: any[] } | 
 const MAXIMO_DA_PROPOSTA = 1_000_000;
 
 /**
- * I4b-2b: o «sim» (D205). Lê a `config.proposto.json` que o assistente escreveu e chama o `aplicarProposta` com `sim: true`; é o único sítio que o diz.
+ * I4b-2b: o «sim» (D205). Lê a `config.proposto.json` que o autopiloto escreveu e chama o `aplicarProposta` com `sim: true`; é o único sítio que o diz.
  * Quem o chama já pediu o «sim» ao utilizador. Falha fechado: sem proposta legível, nada se escreve.
  * @param {{ pasta?: string, caminho?: string, pastaDeCopias?: string, agora?: Date }} [opcoes]
  * @returns {{ escrito: boolean, linhas: string[] }}
@@ -111,15 +111,15 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
 
 /**
  * O texto que o terminal (e depois o ecrã da CLI) mostra.
- * @param {ResultadoDoAssistente} r
+ * @param {ResultadoDoAutopiloto} r
  * @returns {string[]}
  */
-function linhasDoAssistente(r) {
+function linhasDoAutopiloto(r) {
     const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
     return [...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
-/** @param {ResultadoDoAssistente} r @returns {string[]} */
+/** @param {ResultadoDoAutopiloto} r @returns {string[]} */
 function linhasDaProposta(r) {
     if (r.estado === 'leitura-incompleta') return [`A leitura não ficou completa (${r.motivo ?? 'sem motivo'}). Nada foi escrito.`];
     const proposta = r.proposta;
@@ -158,4 +158,4 @@ function linhasDaProposta(r) {
     return linhas;
 }
 
-module.exports = { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
+module.exports = { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };

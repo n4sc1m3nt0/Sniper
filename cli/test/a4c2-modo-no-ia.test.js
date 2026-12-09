@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // `DRY_RUN=true`. Só `true`: o ecrã não tem como pedir `false` (A6). Os lançadores e a escrita são falsos (regras 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { estadoDoModoNoEnv } = await import('../src/entrada.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
@@ -22,7 +22,7 @@ async function ateAoConfigEscrito({ modoEnv, escreverModo, escrito = true, comMo
     const chamadas = [];
     let terminou = 0;
     const extra = comModo ? { lerModoEnv: () => modoEnv, escreverModo: (...args) => { chamadas.push(args); return escreverModo ? escreverModo() : { criado: false, mudou: true }; } } : {};
-    const a = render(h(FluxoAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar, aoTerminar: () => { terminou++; }, semMovimento: true, ...extra }));
+    const a = render(h(FluxoAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar, aoTerminar: () => { terminou++; }, semMovimento: true, ...extra }));
     const quadro = () => semCor(a.lastFrame());
     const premir = async t => { a.stdin.write(t); await esperar(); };
     const escrever = async texto => { for (const c of texto) await premir(c); };

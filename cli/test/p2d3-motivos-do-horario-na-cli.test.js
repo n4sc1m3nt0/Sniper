@@ -1,8 +1,8 @@
-// P2d-3 (C3.11): as linhas «Horário: …» que o assistente do núcleo escreve (P2d-2) chegam à CLI como texto da proposta, na ordem, sem se perderem
+// P2d-3 (C3.11): as linhas «Horário: …» que o autopiloto do núcleo escreve (P2d-2) chegam à CLI como texto da proposta, na ordem, sem se perderem
 // nem se confundirem com o diff ou com a linha de «proposta escrita».
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resumoDaProposta } from '../src/assistente.js';
+import { resumoDaProposta } from '../src/autopiloto.js';
 
 const LINHAS = [
     'PROPOSTA',

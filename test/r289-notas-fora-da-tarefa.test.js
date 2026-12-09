@@ -2,10 +2,10 @@
 // R289: o que se notou fora da tarefa na R287 e na R288, corrigido com testes vistos a falhar antes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { linhasDoAssistente } = require('../src/assistente');
+const { linhasDoAutopiloto } = require('../src/autopiloto');
 const { sugerirOpcoes } = require('../src/otimizar');
 
-const recusada = (/** @type {any[]} */ sobreposicoes) => linhasDoAssistente(/** @type {any} */ ({
+const recusada = (/** @type {any[]} */ sobreposicoes) => linhasDoAutopiloto(/** @type {any} */ ({
     estado: 'recusada', lidoEm: '', retrato: null, caminho: null,
     proposta: { estado: 'recusada', escolhas: [], sobreposicoes, config: null, excluidas: [] }
 })).join('\n');

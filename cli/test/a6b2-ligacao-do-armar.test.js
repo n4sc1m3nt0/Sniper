@@ -5,11 +5,11 @@ import { readFileSync, readdirSync, writeFileSync, rmSync, existsSync } from 'no
 import { createElement as h } from 'react';
 
 // A6-2b (D209, D318, D328 a D333): a ligação sem desenho. `entrada.js` dá à app `lerConta` e `armarGravacao` (o `sim: true` fixo está só ali), a app passa-os ao
-// `FluxoAssistente` e o fluxo lê a conta quando o config.json é escrito. Nada chama ainda `armarGravacao`: o ecrã que pede o «sim» é a A6-2c. Sem os props, o ecrã é o de antes.
+// `FluxoAutopiloto` e o fluxo lê a conta quando o config.json é escrito. Nada chama ainda `armarGravacao`: o ecrã que pede o «sim» é a A6-2c. Sem os props, o ecrã é o de antes.
 // Tudo corre na pasta temporária do teste (`cwd-isolado`), com contas inventadas; nunca se grava a sério (regra 1).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { executar } = await import('../src/entrada.js');
 const { armarEResultado } = await import('../src/armar-gravacao.js');
 
@@ -88,14 +88,14 @@ test('o `sim: true` que arma a gravação real está numa só linha de código d
     }
     assert.equal(linhas.length, 1, linhas.join(', '));
     assert.match(linhas[0], /^entrada\.js:/);
-    const fluxo = readFileSync(new URL('ecra-assistente.js', src), 'utf8');
+    const fluxo = readFileSync(new URL('ecra-autopiloto.js', src), 'utf8');
     assert.doesNotMatch(fluxo, /escreverModoGravacaoReal/, 'o fluxo não conhece a função que escreve false');
 });
 
 async function ateAoConfigEscrito({ escrito = true, props = {} } = {}) {
     const f = { pedido: null };
     const lancar = pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; };
-    const a = render(h(FluxoAssistente, {
+    const a = render(h(FluxoAutopiloto, {
         modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar, aoTerminar() {}, semMovimento: true,
         lerModoEnv: () => 'simulacao-escrita', escreverModo: () => ({ criado: false, mudou: false }), ...props
     }));
@@ -150,7 +150,7 @@ test('na App: o `lerConta` e o `armarGravacao` da App chegam ao fluxo do iA (a c
     const { App } = await import('../src/app.js');
     const f = { pedido: null, conta: 0, armar: 0 };
     const a = render(h(App, {
-        lancarAssistente: pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; },
+        lancarAutopiloto: pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; },
         escreverCredenciais: () => ({ criado: true }), relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
         lerModoEnv: () => 'simulacao-escrita', escreverModo: () => ({ criado: false, mudou: false }),
         lerConta: () => { f.conta++; return { utilizador: 'a12345' }; }, armarGravacao: () => { f.armar++; return { mudou: true }; },

@@ -53,7 +53,7 @@ test('acaoDoClique: sair (q), as linhas de outros ecrãs, o que não é região 
 });
 
 test('acaoDoClique: só no Estado (ecra null); com outro ecrã por cima nada do Estado se clica, mesmo com as regiões à vista', () => {
-    for (const ecra of ['ajuda', 'detalhes', 'paleta', 'turmas', 'configuracoes', 'ensaio', 'arranque', 'boas-vindas', 'automacao', 'assistente', 'credenciais', 'configurar', undefined]) {
+    for (const ecra of ['ajuda', 'detalhes', 'paleta', 'turmas', 'configuracoes', 'ensaio', 'arranque', 'boas-vindas', 'automacao', 'autopiloto', 'credenciais', 'configurar', undefined]) {
         assert.equal(acaoDoClique({ evento: clique(4, 30), regioes: REGIOES, ecra }), null, String(ecra));
     }
 });
@@ -111,7 +111,7 @@ test('clicar duas vezes na mesma linha de alvo não abre nada: continua a ser o 
     cleanup();
 });
 
-const COM_TUDO = { lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 0 }), lancarEnsaio: () => {}, lancarAssistente: () => {} };
+const COM_TUDO = { lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 0 }), lancarEnsaio: () => {}, lancarAutopiloto: () => {} };
 
 test('sem o que abre `e` e `i` essas teclas nem estão vivas no rodapé, por isso não há nada para clicar', async () => {
     const a = await montar();
@@ -141,7 +141,7 @@ test('as ações que um clique pode executar só abrem ecrãs; cada tecla clicá
     for (const proibida of ['sair', 'paleta-tecla', 'continuar', 'saltar', 'seguinte', 'anterior', 'alvo-anterior', 'alvo-seguinte', 'abrir-detalhes', 'fechar-ecra', 'voltar-boas-vindas']) {
         assert.ok(!ACOES_DO_CLIQUE.has(proibida), proibida);
     }
-    const tudo = { chave: {}, ecra: null, comFluxo: true, comTurmas: true, comEnsaio: true, comAssistente: true, comAutomacaoTecla: true, comConfiguracoes: true, janela: false };
+    const tudo = { chave: {}, ecra: null, comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, janela: false };
     for (const tecla of TECLAS_CLICAVEIS) assert.ok(ACOES_DO_CLIQUE.has(acaoDaTecla({ ...tudo, tecla })), `a tecla «${tecla}» dá uma ação de abrir`);
     assert.ok(!TECLAS_CLICAVEIS.has('q') && !TECLAS_CLICAVEIS.has('↑↓'));
 });

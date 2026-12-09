@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // e só o «sim» escrito chama `armarGravacao`; Esc e qualquer outra resposta deixam em simulação. O `armarGravacao` e o leitor da conta são falsos (regras 1 e 2): nada se grava a sério.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -25,7 +25,7 @@ async function ate({ modoEnv = 'simulacao-escrita', proposta = PROPOSTA, conta =
     let sai = 0; let terminou = 0;
     const props = semProps ? {} : { lerConta: () => conta, armarGravacao: () => { chamadas.armar++; return armar ? armar() : { mudou: true }; } };
     const comAuto = auto === undefined ? {} : { lerAutomacao: () => auto, executarAutomacao: (...args) => { chamadas.auto.push(args); return { ok: true, despertar: '2027-02-15 10:30', despertares: ['2027-02-15 10:30'] }; } };
-    const a = render(h(FluxoAssistente, {
+    const a = render(h(FluxoAutopiloto, {
         modo: 'simulacao', hora: '10:00:00', colunas, linhas, lancar, aoTerminar: () => { terminou++; }, aoSair: () => { sai++; }, semMovimento: true,
         lerModoEnv: () => modoEnv, escreverModo: () => ({ criado: false, mudou: true }), ...comAuto, ...props
     }));

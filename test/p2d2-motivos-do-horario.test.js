@@ -1,9 +1,9 @@
 'use strict';
-// P2d-2 (C3.11): os motivos dos custos do conjunto (`motivosDoHorario`, P2d-1) chegam à proposta, ao texto do assistente e ao `otimizar`.
+// P2d-2 (C3.11): os motivos dos custos do conjunto (`motivosDoHorario`, P2d-1) chegam à proposta, ao texto do autopiloto e ao `otimizar`.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { propostaDeTurmas } = require('../src/proposta');
-const { linhasDoAssistente } = require('../src/assistente');
+const { linhasDoAutopiloto } = require('../src/autopiloto');
 const { sugerirOpcoes } = require('../src/otimizar');
 
 const texto = (m) => new Date(m * 60000).toISOString().slice(0, 16).replace('T', ' ');
@@ -28,12 +28,12 @@ test('proposta: traz `motivosDoHorario` quando algum custo pesa, e nada quando n
     assert.ok(!('motivosDoHorario' in propostaDeTurmas(retrato, {})));
 });
 
-test('assistente: uma linha «Horário:» por motivo, antes do fim; sem custos não aparece', () => {
+test('autopiloto: uma linha «Horário:» por motivo, antes do fim; sem custos não aparece', () => {
     const p = propostaDeTurmas(retrato, { preferencias: { buracoMaximo: 60 } });
-    const linhas = linhasDoAssistente({ estado: 'ok', lidoEm: '', retrato: null, proposta: p, caminho: 'x.json' });
+    const linhas = linhasDoAutopiloto({ estado: 'ok', lidoEm: '', retrato: null, proposta: p, caminho: 'x.json' });
     const l = linhas.filter(x => x.startsWith('Horário: '));
     assert.equal(l.length, 1);
     assert.match(l[0], /buraco/);
-    const sem = linhasDoAssistente({ estado: 'ok', lidoEm: '', retrato: null, proposta: propostaDeTurmas(retrato, {}), caminho: 'x.json' });
+    const sem = linhasDoAutopiloto({ estado: 'ok', lidoEm: '', retrato: null, proposta: propostaDeTurmas(retrato, {}), caminho: 'x.json' });
     assert.ok(!sem.some(x => x.startsWith('Horário: ')));
 });

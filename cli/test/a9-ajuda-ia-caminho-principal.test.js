@@ -1,4 +1,4 @@
-// R348 (A9, D315): a ajuda `?` diz que o iA é o caminho principal; a linha da tecla `i` já não o apresenta como «assistente» opcional que só lê a lista.
+// R348 (A9, D315): a ajuda `?` diz que o iA é o caminho principal; a linha da tecla `i` já não o apresenta como «autopiloto» opcional que só lê a lista.
 process.env.FORCE_COLOR = '3';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,9 +19,9 @@ test('a linha da tecla `i` diz que o iA é o caminho principal, nas duas disposi
     }
 });
 
-test('a ajuda já não chama «assistente» ao iA nem diz que só lê a lista de UCs', () => {
+test('a ajuda já não chama «autopiloto» ao iA nem diz que só lê a lista de UCs', () => {
     for (const [colunas, linhas] of [[80, 24], [120, 36]]) {
         const q = quadro(colunas, linhas);
-        assert.ok(!/assistente \(lê/.test(q), `${colunas}×${linhas}: ainda diz «assistente (lê a lista de UCs)»`);
+        assert.ok(!/autopiloto \(lê/.test(q), `${colunas}×${linhas}: ainda diz «autopiloto (lê a lista de UCs)»`);
     }
 });

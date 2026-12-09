@@ -1,6 +1,6 @@
 # Plano: modo iA, auditorias e lançamento (R191 e R192, só docs)
 
-Pedido do dono na ronda 191: acrescentar ao roadmap, **para depois da correção de bugs** (a U1 e o resto do polimento da CLI, C3.8c), três blocos: (1) o **modo iA** (*Intelligent Auto*; na R191 escrevi «IA» e «intelligent automation», o dono corrigiu na R192), (2) **duas auditorias** (núcleo e CLI) e (3) o **CI, a release e o site**, com as releases do GitHub a alimentar o `curl` para ele estar sempre atualizado.
+Pedido do dono na ronda 191: acrescentar ao roadmap, **para depois da correção de bugs** (a U1 e o resto do polimento da CLI, C3.8c), três blocos: (1) o **modo iA** (*Intelligent Autopilot*; na R191 escrevi «IA» e «intelligent automation», o dono corrigiu na R192), (2) **duas auditorias** (núcleo e CLI) e (3) o **CI, a release e o site**, com as releases do GitHub a alimentar o `curl` para ele estar sempre atualizado.
 
 Tudo aqui está **por aceitar** (D197 a D203 no ROADMAP), exceto a definição do iA, que o dono fechou na R192 (D204). Nada foi feito em código nem em testes. O texto diz o que existe hoje, o que falta e o que o dono tem de decidir.
 
@@ -8,11 +8,11 @@ Tudo aqui está **por aceitar** (D197 a D203 no ROADMAP), exceto a definição d
 
 ### O que é
 
-**iA = *Intelligent Auto*.** Não é inteligência artificial: não usa modelo de linguagem nem serviço externo; usa regras e o planeador que já existe (C3.1, `src/otimizador.js`). Escreve-se sempre «iA» (nunca «IA»). Definido pelo dono na R192 (D204).
+**iA = *Intelligent Autopilot*.** Não é inteligência artificial: não usa modelo de linguagem nem serviço externo; usa regras e o planeador que já existe (C3.1, `src/otimizador.js`). Escreve-se sempre «iA» (nunca «IA»). Definido pelo dono na R192 (D204).
 
-**Em uma frase:** um assistente da CLI que lê sozinho da plataforma tudo o que o utilizador hoje escreve à mão (UCs, turmas, horários, vagas, datas), propõe a configuração, agenda o dia e a hora H e fica a vigiar mudanças até à abertura, sempre com o «sim» do utilizador nos passos que mudam alguma coisa, e **sem nunca gravar uma inscrição**.
+**Em uma frase:** um autopiloto da CLI que lê sozinho da plataforma tudo o que o utilizador hoje escreve à mão (UCs, turmas, horários, vagas, datas), propõe a configuração, agenda o dia e a hora H e fica a vigiar mudanças até à abertura, sempre com o «sim» do utilizador nos passos que mudam alguma coisa, e **sem nunca gravar uma inscrição**.
 
-**É o caminho principal de utilização** (D315, R333, que revê a parte «assistente opcional» da D204): o Enter do Estado e o fim das boas-vindas abrem o iA, que começa pelo que falta; Turmas, Configurações e Automação ficam como controlo manual avançado e nada deixa de se poder fazer à mão. O que a D204 fixa não muda: continua a ser um fluxo com o «sim» do utilizador em cada passo, não tem interruptor, não muda o comportamento do bot por si, não usa modelo de linguagem e **nunca grava uma inscrição**. Não se confunde com `src/modo.js`, que trata do `DRY_RUN` (D28): o iA nunca lhe toca.
+**É o caminho principal de utilização** (D315, R333, que revê a parte «autopiloto opcional» da D204): o Enter do Estado e o fim das boas-vindas abrem o iA, que começa pelo que falta; Turmas, Configurações e Automação ficam como controlo manual avançado e nada deixa de se poder fazer à mão. O que a D204 fixa não muda: continua a ser um fluxo com o «sim» do utilizador em cada passo, não tem interruptor, não muda o comportamento do bot por si, não usa modelo de linguagem e **nunca grava uma inscrição**. Não se confunde com `src/modo.js`, que trata do `DRY_RUN` (D28): o iA nunca lhe toca.
 
 ### As quatro etapas
 
@@ -71,8 +71,8 @@ O que o iA pode vir a ser (retrato com histórico, planeador completo, plano de 
 - **I2** a leitura única: nomes, turmas, horários, vagas e datas de todas as UCs (reutiliza `configurar.js` e `horarios.js`; teste com as fixtures reais e com o mock).
 - **I3** ✅ (R232, `src/proposta.js`) a proposta: ligar o resultado do I2 ao planeador (C3.1) e às preferências; explicar cada escolha; recusar o que tenha sobreposições.
 - **I4a** ✅ (R234, `src/aplicarProposta.js`) o diff e o «sim» que escreve o `config.json` com cópia da versão anterior.
-- **I4b-1** ✅ (R235, `src/assistente.js`, `npm run assistente`) o fluxo sem ecrã.
-- **I4b-2** (resto da **I4**) o ecrã do assistente na CLI: o «sim», o progresso, o resumo, a confirmação, o diff e a leitura leve ao abrir (depende do polimento U6).
+- **I4b-1** ✅ (R235, `src/autopiloto.js`, `npm run autopiloto`) o fluxo sem ecrã.
+- **I4b-2** (resto da **I4**) o ecrã do autopiloto na CLI: o «sim», o progresso, o resumo, a confirmação, o diff e a leitura leve ao abrir (depende do polimento U6).
 - **I5** agendar: o dia e a hora H a partir das datas, e a automação do computador com o «sim» (macOS).
 - **I6** vigiar: as leituras dos dias antes, a comparação com a proposta confirmada e os alertas. Partida na R245 em quatro rondas pequenas:
   - **I6a** ✅ (R245, `src/diferencaDeRetratos.js`) a diferença entre duas leituras, pura e sem browser: datas, UCs, turmas, vagas, estado e horário; «não li» nunca vira «desapareceu».

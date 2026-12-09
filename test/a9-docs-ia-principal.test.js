@@ -1,6 +1,6 @@
 'use strict';
 
-// R348 (A9, D315): os documentos dizem que o iA é o caminho principal (e não um assistente opcional), sem tirar o que a D204 fixa
+// R348 (A9, D315): os documentos dizem que o iA é o caminho principal (e não um autopiloto opcional), sem tirar o que a D204 fixa
 // (regras e planeador, sem modelo de linguagem; «sim» em cada passo; o iA nunca grava uma inscrição) e sem jargão do desenvolvimento no README.
 
 const test = require('node:test');
@@ -31,11 +31,11 @@ test('o README já não deixa a linha do `npm run cli` sem dizer que o Enter abr
     assert.match(linha, /iA/, 'a linha do `npm run cli` não menciona o iA');
 });
 
-test('o plano do iA diz que é o caminho principal e já não «um assistente, não um modo persistente»', () => {
+test('o plano do iA diz que é o caminho principal e já não «um autopiloto, não um modo persistente»', () => {
     const plano = ler('docs', 'PLANO-iA-E-LANCAMENTO.md');
     assert.match(plano, /caminho principal/, 'o plano não diz «caminho principal»');
     assert.match(plano, /D315/, 'o plano não cita a D315');
-    assert.ok(!/\*\*É um assistente, não um modo persistente\*\*/.test(plano), 'o plano ainda abre com «É um assistente, não um modo persistente»');
+    assert.ok(!/\*\*É um autopiloto, não um modo persistente\*\*/.test(plano), 'o plano ainda abre com «É um autopiloto, não um modo persistente»');
     const par = plano.split('\n').find(l => l.startsWith('**É o caminho principal de utilização**'));
     assert.ok(par, 'falta o parágrafo «É o caminho principal de utilização»');
     assert.match(par, /não usa modelo de linguagem/, 'o parágrafo perdeu o que a D204 fixa (sem modelo de linguagem)');

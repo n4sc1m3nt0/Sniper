@@ -1,5 +1,5 @@
 // A CLI trabalha sempre na raiz do projeto (C5.2b, C2): o `.env`, a proposta, o registo, o estado e a pasta dos filhos (ensaio,
-// assistente, configurar) são relativos à pasta atual, e vinda de outra pasta a CLI criava um `.env` com a palavra-passe fora do
+// autopiloto, configurar) são relativos à pasta atual, e vinda de outra pasta a CLI criava um `.env` com a palavra-passe fora do
 // projeto, que o bot não lê. Os caminhos que o dono escreve (`--estado`, `--registo`) resolvem-se primeiro pela pasta de onde correu.
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';

@@ -25,7 +25,7 @@ const primeiraLinha = quadro => quadro.split('\n').find(l => l.includes('SNIPER'
 function abrir({ estado = DESLIGADA, semLeitor = false, executar } = {}) {
     const f = { estado, leituras: 0, chamadas: [], pedido: null };
     const props = {
-        lancarAssistente: pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; },
+        lancarAutopiloto: pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; },
         escreverCredenciais: () => ({ criado: true }), relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
         lerModoEnv: () => 'simulacao-escrita', escreverModo: () => ({ criado: false, mudou: false }), semMovimento: true, intervaloMs: 40
     };

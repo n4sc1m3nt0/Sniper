@@ -6,7 +6,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { propostaDeTurmas } = require('../src/proposta');
-const { linhasDoAssistente } = require('../src/assistente');
+const { linhasDoAutopiloto } = require('../src/autopiloto');
 
 const min = (dia, hora) => Date.UTC(2026, 8, dia, +hora.slice(0, 2), +hora.slice(3, 5)) / 60000; // set/2026: 14 = seg, 15 = ter
 const ev = (dia, de, ate) => ({ inicio: min(dia, de), fim: min(dia, ate), inicioStr: `2026-09-${dia} ${de}`, fimStr: `2026-09-${dia} ${ate}`, titulo: 'X' });
@@ -31,7 +31,7 @@ test('sem saída (todas as turmas tocam o .ics) a proposta é recusada e nomeia 
     const p = propostaDeTurmas(r, { calendarioIcs: ics(emprego) });
     assert.equal(p.estado, 'recusada');
     assert.match(p.sobreposicoes[0].b, /Indisponível: Emprego/);
-    const texto = linhasDoAssistente(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: p })).join('\n');
+    const texto = linhasDoAutopiloto(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: p })).join('\n');
     assert.match(texto, /Alfa TP1 × Indisponível: Emprego — seg/);
 });
 
@@ -49,7 +49,7 @@ test('o leitor recusa um evento: a proposta recusa-se com a razão, sem escolhas
     assert.deepEqual(p.escolhas, []);
     assert.equal(p.calendario?.recusados.length, 1);
     assert.match(String(p.calendario?.recusados[0]?.motivo), /MONTHLY/);
-    const texto = linhasDoAssistente(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: p })).join('\n');
+    const texto = linhasDoAutopiloto(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: p })).join('\n');
     assert.match(texto, /Proposta recusada: não consegui ler todas as horas do calendário/);
     assert.doesNotMatch(texto, /as turmas escolhidas sobrepõem-se/);
     assert.match(texto, /Reuniao.*MONTHLY/);

@@ -74,7 +74,7 @@ test('a sessão toma-se e liberta-se, e o mesmo processo pode voltar a pedi-la',
         const libertar = comAmbiente({ SESSAO_TOKEN: undefined }, () => tomarSessao('vigia', ficheiro));
         assert.equal(JSON.parse(fs.readFileSync(ficheiro, 'utf8')).pid, process.pid);
         assert.equal(typeof libertar.token, 'string');
-        const segunda = tomarSessao('assistente', ficheiro);
+        const segunda = tomarSessao('autopiloto', ficheiro);
         segunda();
         assert.equal(fs.existsSync(ficheiro), true, 'o segundo pedido do mesmo processo não liberta o primeiro');
         libertar();

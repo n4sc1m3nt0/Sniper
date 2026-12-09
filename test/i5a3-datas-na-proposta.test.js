@@ -1,5 +1,5 @@
 'use strict';
-// I5a-3 (D207): as datas de abertura por UC entram na proposta (config) e no diff do assistente, com o mesmo «sim» (D205).
+// I5a-3 (D207): as datas de abertura por UC entram na proposta (config) e no diff do autopiloto, com o mesmo «sim» (D205).
 // Regra: só se escreve dia e hora numa UC quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) a config fica como estava.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { propostaDeTurmas } = require('../src/proposta');
 const { diffDeConfig, aplicarProposta } = require('../src/aplicarProposta');
-const { linhasDoAssistente, linhasDoDiff } = require('../src/assistente');
+const { linhasDoAutopiloto, linhasDoDiff } = require('../src/autopiloto');
 const { validarConfig, momentosPorUC } = require('../src/config');
 
 const min = (dia, hora) => Date.UTC(2026, 8, dia, +hora.slice(0, 2), +hora.slice(3, 5)) / 60000;
@@ -79,13 +79,13 @@ test('diff: com só o dia ou só a hora diz o que há e não inventa o resto', (
     assert.equal(diffDeConfig(so({}), so({ horaExecucao: '11:00' })).alteradas[0].para, 'TP1 · abre 11:00');
 });
 
-test('as linhas do assistente dizem quando abre cada UC, e só quando há datas por UC', () => {
+test('as linhas do autopiloto dizem quando abre cada UC, e só quando há datas por UC', () => {
     const com = propostaDeTurmas(retrato([uc('1', 'Alfa', 14, A), uc('2', 'Beta', 15, B)]));
-    const linhas = linhasDoAssistente({ estado: 'ok', lidoEm: 'x', retrato: null, proposta: com, caminho: 'config.proposto.json' });
+    const linhas = linhasDoAutopiloto({ estado: 'ok', lidoEm: 'x', retrato: null, proposta: com, caminho: 'config.proposto.json' });
     assert.ok(linhas.includes('Abre Alfa: 2027-02-15 11:00'), linhas.join('\n'));
     assert.ok(linhas.includes('Abre Beta: 2027-02-16 14:30'), linhas.join('\n'));
     const sem = propostaDeTurmas(retrato([uc('1', 'Alfa', 14, A), uc('2', 'Beta', 15, A)]));
-    const linhasSem = linhasDoAssistente({ estado: 'ok', lidoEm: 'x', retrato: null, proposta: sem, caminho: 'config.proposto.json' });
+    const linhasSem = linhasDoAutopiloto({ estado: 'ok', lidoEm: 'x', retrato: null, proposta: sem, caminho: 'config.proposto.json' });
     assert.ok(!linhasSem.some(l => l.startsWith('Abre ')));
 });
 

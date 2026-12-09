@@ -6,11 +6,11 @@ import { createElement as h } from 'react';
 // e o diff diz o que muda nela; o «sim» é o mesmo de sempre. O `resumoDaProposta` tira a linha «Hora H: …» do texto das turmas. Só falsos: nada lê o `.env` nem toca no site.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraAssistente } = await import('../src/ecra-assistente.js');
-const { resumoDaProposta } = await import('../src/assistente.js');
+const { EcraAutopiloto } = await import('../src/ecra-autopiloto.js');
+const { resumoDaProposta } = await import('../src/autopiloto.js');
 
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
-const vista = proposta => semCor(render(h(EcraAssistente, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 24, fase: 'proposta', proposta })).lastFrame());
+const vista = proposta => semCor(render(h(EcraAutopiloto, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 24, fase: 'proposta', proposta })).lastFrame());
 
 test('resumoDaProposta: a linha «Hora H» sai do texto das turmas e fica no campo próprio; sem ela, nulo', () => {
     const com = resumoDaProposta(['PROPOSTA', 'Alfa TP1', 'Hora H: 2027-02-15 11:00', 'Proposta escrita em x.json. O config.json não foi alterado.', 'DIFF ~ Hora H: 2027-01-01 09:00 -> 2027-02-15 11:00']);

@@ -1,10 +1,10 @@
 /**
- * `npm run assistente [-- --ucs código,código]`: lê a tua conta no InforEstudante (só leitura), propõe uma turma por tipo de aula de cada UC
+ * `npm run autopiloto [-- --ucs código,código]`: lê a tua conta no InforEstudante (só leitura), propõe uma turma por tipo de aula de cada UC
  * (sem sobreposições, com as tuas preferências do config.json, se as tiveres) e escreve a proposta em `config.proposto.json`.
  * Com `--aplicar` (depois do «sim» no ecrã) escreve o config.json a partir da proposta, com cópia da versão anterior; sem browser. Depois da proposta escreve o diff («DIFF …»).
  * Com `--listar` só escreve a lista de UCs («UC código nome»), sem abrir nenhuma (é o que o ecrã da CLI usa para deixar escolher as UCs).
  * Nunca clica em «Gravar» e nunca toca no `config.json`: quem o muda, com o teu «sim», é o `aplicarProposta` (D205). Recusa se o agendador
- * estiver ativo (regra 5). Camada fina sobre `src/assistente.js`; a lógica e os testes estão lá.
+ * estiver ativo (regra 5). Camada fina sobre `src/autopiloto.js`; a lógica e os testes estão lá.
  */
 require('dotenv').config();
 const { chromium } = require('playwright');
@@ -13,7 +13,7 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
 const fs = require('node:fs');
 const { lerConfig, caminhoConfig } = require('./config');
-const { prepararProposta, linhasDoAssistente, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./assistente');
+const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
 function ucsDosArgumentos(/** @type {string[]} */ argv) {
@@ -38,7 +38,7 @@ function preferenciasDoConfig(caminho = caminhoConfig()) {
 }
 
 async function main(argv = process.argv.slice(2)) {
-    recusarSeAgendadorAtivo('assistente');
+    recusarSeAgendadorAtivo('autopiloto');
     if (argv.includes('--aplicar')) { // I4b-2b: o «sim» já foi dado no ecrã; escreve o config.json a partir da config.proposto.json (com cópia). Sem browser, sem rede.
         const aplicado = aplicarPropostaEscrita();
         for (const linha of aplicado.linhas) console.log(linha);
@@ -49,7 +49,7 @@ async function main(argv = process.argv.slice(2)) {
     const preferencias = argv.includes('--listar') ? {} : preferenciasDoConfig(); // D288: antes das credenciais e do browser; --listar não usa preferências
     const utilizador = process.env.INFORESTUDANTE_USER;
     const palavraPasse = process.env.INFORESTUDANTE_PASS;
-    if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o assistente.');
+    if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o autopiloto.');
 
     // Uma sessão, uma aba, uma UC de cada vez (regra 5).
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
@@ -67,7 +67,7 @@ async function main(argv = process.argv.slice(2)) {
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
         const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
-        for (const linha of linhasDoAssistente(resultado)) console.log(linha);
+        for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
         if (resultado.estado !== 'ok') process.exitCode = 1;
     } finally {

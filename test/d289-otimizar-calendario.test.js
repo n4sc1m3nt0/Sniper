@@ -1,5 +1,5 @@
 'use strict';
-// D289 (R294): o `otimizar` passa a ver o `preferenciasHorario.calendarioIcs`, como o assistente: as horas ocupadas do `.ics` entram como aulas fixas;
+// D289 (R294): o `otimizar` passa a ver o `preferenciasHorario.calendarioIcs`, como o autopiloto: as horas ocupadas do `.ics` entram como aulas fixas;
 // um evento que o leitor recusa, ou um calendário que falta, recusa com a razão (nunca se otimiza por cima do emprego do dono). Calendários inventados.
 const test = require('node:test');
 const assert = require('node:assert/strict');

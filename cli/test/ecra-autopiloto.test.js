@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// I4b-2a: o ecrã do assistente («ASSISTENTE · SITE REAL»): aviso com «sim» escrito, a ler a lista, escolher as UCs, fim. O lançador é sempre um falso (regra 1 e 2).
+// I4b-2a: o ecrã do autopiloto («AUTOPILOTO · SITE REAL»): aviso com «sim» escrito, a ler a lista, escolher as UCs, fim. O lançador é sempre um falso (regra 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { EcraAssistente, FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { EcraAutopiloto, FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -20,18 +20,18 @@ function montarFluxo({ bloqueio = null, linhas = 30, ...resto } = {}) {
     const lancar = pedido => { f.lancamentos++; f.pedido = pedido; return { cancelar: () => { f.cancelamentos++; }, pid: 1 }; };
     let terminou = 0;
     const escolhas = [];
-    const a = render(h(FluxoAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas, bloqueio, lancar, aoTerminar: () => { terminou++; }, aoEscolher: c => escolhas.push(c), semMovimento: true, ...resto }));
+    const a = render(h(FluxoAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas, bloqueio, lancar, aoTerminar: () => { terminou++; }, aoEscolher: c => escolhas.push(c), semMovimento: true, ...resto }));
     const quadro = () => semCor(a.lastFrame());
     const premir = async t => { a.stdin.write(t); await esperar(); };
     const escrever = async texto => { for (const c of texto) await premir(c); };
     const ate = async (ucs = UCS, fim = { codigo: 0, sinal: null }) => { await escrever('sim'); await premir(ENTER); for (const l of ucs) f.pedido.aoLinha(l); f.pedido.aoFim(fim); await esperar(); };
     return { a, quadro, premir, escrever, f, ate, escolhas, terminou: () => terminou };
 }
-const vista = props => semCor(render(h(EcraAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase: 'aviso', ...props })).lastFrame());
+const vista = props => semCor(render(h(EcraAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase: 'aviso', ...props })).lastFrame());
 
 test('o aviso diz que entra no site real, que só lê a lista de UCs, que só escreve o auth.json agora, e pede «sim»', () => {
     const q = vista({});
-    assert.match(q, /ASSISTENTE · SITE REAL/);
+    assert.match(q, /AUTOPILOTO · SITE REAL/);
     assert.match(q, /entra no InforEstudante a sério/);
     assert.match(q, /só lê a lista de UCs/i);
     assert.match(q, /só escreve o auth\.json/); // D325: já não promete «não escreve nada»
@@ -200,7 +200,7 @@ test('diff igual ou indisponível: não pede «sim» e diz porquê; proposta rec
 test('a proposta que falhou sem texto (agendador ativo, erro) mostra a recusa ou o erro, e o botão de escrever não existe', async () => {
     const t = montarFluxo();
     await ateProposta(t, ['Erro: O agendador está em execução (pid 5). Pára-o primeiro.'], { codigo: 1, sinal: null });
-    assert.match(t.quadro(), /ASSISTENTE RECUSADO/);
+    assert.match(t.quadro(), /AUTOPILOTO RECUSADO/);
     assert.doesNotMatch(t.quadro(), /Escreve sim/);
 });
 
@@ -225,10 +225,10 @@ test('Esc a propor pára o processo; a escrever o Esc espera (não interrompe a 
 test('agendador ativo, erro e sem UCs: mensagens claras e nada de lista', async () => {
     const a = montarFluxo();
     await a.ate(['Erro: O agendador está em execução (pid 5). Pára-o primeiro.'], { codigo: 1, sinal: null });
-    assert.match(a.quadro(), /ASSISTENTE RECUSADO/);
+    assert.match(a.quadro(), /AUTOPILOTO RECUSADO/);
     const b = montarFluxo();
     await b.ate(['Erro: Não consegui ler a lista de UCs (sem-tabela).'], { codigo: 1, sinal: null });
-    assert.match(b.quadro(), /O ASSISTENTE FALHOU/);
+    assert.match(b.quadro(), /O AUTOPILOTO FALHOU/);
     assert.match(b.quadro(), /sem-tabela/);
     const c = montarFluxo();
     await c.ate(['UCs: 0'], { codigo: 0, sinal: null });
@@ -255,7 +255,7 @@ test('Esc volta em todas as fases e, a correr, pára o processo (uma só vez)', 
 });
 
 test('um erro ao lançar mostra só «Não consegui arrancar», sem a mensagem do erro', async () => {
-    const a = render(h(FluxoAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar: () => { throw new Error('/casa/segredo/x'); }, aoTerminar() {}, aoEscolher() {}, semMovimento: true }));
+    const a = render(h(FluxoAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar: () => { throw new Error('/casa/segredo/x'); }, aoTerminar() {}, aoEscolher() {}, semMovimento: true }));
     for (const c of 'sim') { a.stdin.write(c); await esperar(); }
     a.stdin.write(ENTER); await esperar();
     const q = semCor(a.lastFrame());

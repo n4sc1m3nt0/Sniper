@@ -4,25 +4,25 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// I4b-2a: o lançador do assistente (`src/assistente-cli.js --listar`) e a leitura da lista de UCs que ele escreve. Nenhum teste lança o assistente a sério.
-const { lancarAssistente, ucsDoRegisto, resumoDoAssistente, resumoDaProposta, resumoDoAplicar, SCRIPT_DO_ASSISTENTE } = await import('../src/assistente.js');
+// I4b-2a: o lançador do autopiloto (`src/autopiloto-cli.js --listar`) e a leitura da lista de UCs que ele escreve. Nenhum teste lança o autopiloto a sério.
+const { lancarAutopiloto, ucsDoRegisto, resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar, SCRIPT_DO_AUTOPILOTO } = await import('../src/autopiloto.js');
 
 function pasta(scripts) {
-    const p = mkdtempSync(join(tmpdir(), 'assistente-'));
+    const p = mkdtempSync(join(tmpdir(), 'autopiloto-'));
     for (const [nome, codigo] of Object.entries(scripts)) writeFileSync(join(p, nome), codigo);
     return p;
 }
 const correr = opcoes => new Promise(resolve => {
     const linhas = [];
-    lancarAssistente({ ...opcoes, aoLinha: l => linhas.push(l), aoFim: fim => resolve({ linhas, fim }) });
+    lancarAutopiloto({ ...opcoes, aoLinha: l => linhas.push(l), aoFim: fim => resolve({ linhas, fim }) });
 });
 
-test('contrato: o lançador aponta ao script do assistente do bot, que existe e sabe o --listar', () => {
-    assert.ok(existsSync(SCRIPT_DO_ASSISTENTE));
-    assert.ok(SCRIPT_DO_ASSISTENTE.endsWith('/src/assistente-cli.js'));
-    const fonte = readFileSync(SCRIPT_DO_ASSISTENTE, 'utf8');
+test('contrato: o lançador aponta ao script do autopiloto do bot, que existe e sabe o --listar', () => {
+    assert.ok(existsSync(SCRIPT_DO_AUTOPILOTO));
+    assert.ok(SCRIPT_DO_AUTOPILOTO.endsWith('/src/autopiloto-cli.js'));
+    const fonte = readFileSync(SCRIPT_DO_AUTOPILOTO, 'utf8');
     assert.ok(fonte.includes("'--listar'"), 'o script já não conhece o --listar');
-    const nucleo = readFileSync(new URL('../../src/assistente.js', import.meta.url), 'utf8');
+    const nucleo = readFileSync(new URL('../../src/autopiloto.js', import.meta.url), 'utf8');
     assert.ok(nucleo.includes('`UC ${u.codigo} '), 'o formato «UC código nome» mudou no núcleo');
 });
 
@@ -52,18 +52,18 @@ test('ucsDoRegisto: corta nomes enormes e o número de UCs (o texto vem do site)
     assert.equal(r.length, 100);
 });
 
-test('resumoDoAssistente: lista, recusa do agendador, erro; sem lista não inventa', () => {
-    assert.deepEqual(resumoDoAssistente(['UC 01000068 A', 'UCs: 1']), { ucs: [{ codigo: '01000068', nome: 'A' }], recusa: null, erro: null });
-    assert.equal(resumoDoAssistente(['Erro: O agendador está em execução (pid 5). Pára-o.']).recusa, 'agendador-ativo');
-    assert.equal(resumoDoAssistente(['Erro: Não consegui ler a lista de UCs (sem-tabela).']).erro, 'Não consegui ler a lista de UCs (sem-tabela).');
-    assert.deepEqual(resumoDoAssistente([]), { ucs: [], recusa: null, erro: null });
+test('resumoDoAutopiloto: lista, recusa do agendador, erro; sem lista não inventa', () => {
+    assert.deepEqual(resumoDoAutopiloto(['UC 01000068 A', 'UCs: 1']), { ucs: [{ codigo: '01000068', nome: 'A' }], recusa: null, erro: null });
+    assert.equal(resumoDoAutopiloto(['Erro: O agendador está em execução (pid 5). Pára-o.']).recusa, 'agendador-ativo');
+    assert.equal(resumoDoAutopiloto(['Erro: Não consegui ler a lista de UCs (sem-tabela).']).erro, 'Não consegui ler a lista de UCs (sem-tabela).');
+    assert.deepEqual(resumoDoAutopiloto([]), { ucs: [], recusa: null, erro: null });
 });
 
 // ---- I4b-2b: a proposta, o diff e o «sim» ----
-test('contrato: o script do assistente sabe o --aplicar e escreve «PROPOSTA», «Config escrito.» e «Não escrevi:»; o núcleo escreve «DIFF »', () => {
-    const fonte = readFileSync(SCRIPT_DO_ASSISTENTE, 'utf8');
+test('contrato: o script do autopiloto sabe o --aplicar e escreve «PROPOSTA», «Config escrito.» e «Não escrevi:»; o núcleo escreve «DIFF »', () => {
+    const fonte = readFileSync(SCRIPT_DO_AUTOPILOTO, 'utf8');
     for (const frase of ["'--aplicar'", "console.log('PROPOSTA')"]) assert.ok(fonte.includes(frase), `o script mudou: já não tem ${frase}`);
-    const nucleo = readFileSync(new URL('../../src/assistente.js', import.meta.url), 'utf8');
+    const nucleo = readFileSync(new URL('../../src/autopiloto.js', import.meta.url), 'utf8');
     for (const frase of ['`Config escrito. Cópia anterior: ', '`Não escrevi: ', "'DIFF igual'", "'DIFF indisponivel'", '`DIFF + ', '`DIFF - ', '`DIFF ~ ']) assert.ok(nucleo.includes(frase), `o núcleo mudou: já não tem ${frase}`);
 });
 
@@ -114,7 +114,7 @@ test('resumoDoAplicar: escrito com cópia, escrito sem cópia, não escrito com 
     assert.deepEqual(resumoDoAplicar([]), { escrito: false, copia: null, motivo: null });
 });
 
-// D291 (R296): o assistente passou a escrever linhas «AVISO: calendário …» (eventos do .ics que não contaram); a CLI guarda-as como texto da proposta.
+// D291 (R296): o autopiloto passou a escrever linhas «AVISO: calendário …» (eventos do .ics que não contaram); a CLI guarda-as como texto da proposta.
 test('resumoDaProposta: as linhas AVISO do calendário ficam no texto da proposta, por ordem, sem mexer no diff nem em «escrita»', () => {
     const aviso = 'AVISO: calendário «Aniversario»: está marcado como livre no calendário; não conta como hora indisponível.';
     const r = resumoDaProposta(['A fazer login...', 'PROPOSTA', 'Alfa TP: TP1  (seg 09:00; vagas 3)  1.ª opção', 'Proposta escrita em config.proposto.json. O config.json não foi alterado.', aviso, 'DIFF igual']);

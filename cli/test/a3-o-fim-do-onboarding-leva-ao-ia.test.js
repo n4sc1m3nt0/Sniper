@@ -21,7 +21,7 @@ function montar({ credenciais = SEM, extra = {} } = {}) {
     const f = { lancamentos: 0, escritas: [], conta: credenciais };
     const a = render(h(App, {
         arranque: credenciais, boasVindas: { turmasPorEscolher: 0 }, semMovimento: true,
-        lancarAssistente: () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; },
+        lancarAutopiloto: () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; },
         escreverCredenciais: p => { f.escritas.push(p); f.conta = COMPLETAS; return {}; }, relerCredenciais: () => f.conta,
         lerTurmas: () => ({ erro: null, grupos: [], jaPreenchidas: 1 }), lancarEnsaio: () => ({ cancelar() {}, pid: 1 }),
         ...extra
@@ -54,10 +54,10 @@ test('sem conta: escrever a conta leva ao aviso do iA, sem lançar nada; o Esc d
         await m.premir('segredo-A3'); await m.premir(ENTER);
         assert.doesNotMatch(m.q(), /segredo-A3/);
         await m.premir(ENTER);
-        assert.match(m.q(), /ASSISTENTE · SITE REAL/);
+        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
         assert.equal(m.f.lancamentos, 0);
         await m.premir(ESC);
-        assert.doesNotMatch(m.q(), /ASSISTENTE/);
+        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
         assert.doesNotMatch(m.q(), /DEMONSTRAÇÃO/);
     } finally { m.a.unmount(); }
 });
@@ -67,21 +67,21 @@ test('com a conta completa, o Enter final do arranque abre o aviso do iA e o Esc
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.q(), /ASSISTENTE · SITE REAL/);
+        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
         assert.equal(m.f.lancamentos, 0);
         await m.premir(ESC);
         assert.match(m.q(), /ALVOS/);
-        assert.doesNotMatch(m.q(), /ASSISTENTE/);
+        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
     } finally { m.a.unmount(); }
 });
 
 test('sem o iA, o fim do onboarding é o de antes: sem conta vai ao Estado em demonstração', async () => {
-    const m = montar({ extra: { lancarAssistente: undefined } });
+    const m = montar({ extra: { lancarAutopiloto: undefined } });
     try {
         await noArranque(m);
         await m.premir(ENTER);
         assert.match(m.q(), /DEMONSTRAÇÃO/);
-        assert.doesNotMatch(m.q(), /ASSISTENTE/);
+        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
     } finally { m.a.unmount(); }
 });
 
@@ -90,7 +90,7 @@ test('perto da hora H o iA não abre (D160): o fim do onboarding é o de antes',
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.doesNotMatch(m.q(), /ASSISTENTE/);
+        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
     } finally { m.a.unmount(); }
 });
 

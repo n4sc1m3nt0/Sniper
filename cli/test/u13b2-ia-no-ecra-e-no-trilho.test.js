@@ -1,4 +1,4 @@
-// R270 (U13b, 2.ª fatia, D265): o ecrã do iA (o «Assistente») escreve os títulos das suas secções na cor do iA, e o trilho `ESTADO › ASSISTENTE` escreve nela o nome desse ecrã.
+// R270 (U13b, 2.ª fatia, D265): o ecrã do iA (o «Autopiloto») escreve os títulos das suas secções na cor do iA, e o trilho `ESTADO › AUTOPILOTO` escreve nela o nome desse ecrã.
 // Os outros ecrãs e o resto do trilho ficam como estavam: o laranja só significa iA.
 process.env.FORCE_COLOR = '3';
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { createElement as h } from 'react';
 
 const { render } = await import('ink-testing-library');
 const { ASPETO } = await import('../src/aspeto.js');
-const { EcraAssistente } = await import('../src/ecra-assistente.js');
+const { EcraAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { EcraEnsaio } = await import('../src/ecra-ensaio.js');
 const { App } = await import('../src/app.js');
 
@@ -53,7 +53,7 @@ const FASES = [
 
 test('o título de cada fase do ecrã do iA está na cor do iA', () => {
     for (const [fase, extra] of FASES) {
-        const quadro = render(h(EcraAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase, semMovimento: true, ...extra })).lastFrame();
+        const quadro = render(h(EcraAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase, semMovimento: true, ...extra })).lastFrame();
         const t = titulo(quadro);
         assert.ok(t.length >= 5, `${fase}: título curto «${texto(t)}»`);
         assert.ok(t.every(x => x.fg === IA), `${fase}: «${texto(t)}» fora da cor do iA: ${JSON.stringify(t.filter(x => x.fg !== IA).slice(0, 2))}`);
@@ -67,15 +67,15 @@ test('o título de um ecrã que não é do iA não está na cor do iA', () => {
 });
 
 test('o trilho do ecrã do iA tem o nome dele na cor do iA, e o resto do trilho não', async () => {
-    const a = render(h(App, { lancarAssistente: () => ({ cancelar() {}, pid: 1 }), lancarEnsaio: () => ({ cancelar() {}, pid: 1 }), semMovimento: true }));
+    const a = render(h(App, { lancarAutopiloto: () => ({ cancelar() {}, pid: 1 }), lancarEnsaio: () => ({ cancelar() {}, pid: 1 }), semMovimento: true }));
     try {
         a.stdin.write('i'); await esperar();
-        const cabecalho = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('ESTADO › ASSISTENTE'));
-        assert.ok(cabecalho, 'sem o trilho ESTADO › ASSISTENTE');
+        const cabecalho = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('ESTADO › AUTOPILOTO'));
+        assert.ok(cabecalho, 'sem o trilho ESTADO › AUTOPILOTO');
         const cs = celulas(cabecalho);
-        const k = texto(cs).indexOf('ESTADO › ASSISTENTE');
-        const nome = letras(cs.slice(k + 'ESTADO › '.length, k + 'ESTADO › ASSISTENTE'.length));
-        assert.equal(nome.length, 'ASSISTENTE'.length);
+        const k = texto(cs).indexOf('ESTADO › AUTOPILOTO');
+        const nome = letras(cs.slice(k + 'ESTADO › '.length, k + 'ESTADO › AUTOPILOTO'.length));
+        assert.equal(nome.length, 'AUTOPILOTO'.length);
         assert.ok(nome.every(x => x.fg === IA), JSON.stringify(nome.filter(x => x.fg !== IA).slice(0, 2)));
         assert.ok(letras(cs.slice(k, k + 'ESTADO ›'.length)).every(x => x.fg !== IA), 'o laranja fora do nome do iA');
         a.stdin.write('\u001B'); await esperar();

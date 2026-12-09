@@ -6,11 +6,11 @@ import { createElement as h } from 'react';
 // computador) com «sim» próprio. Não pode prometer que «não escreve nada» nem que «nunca toca no config.json»: com o «sim» escreve-o (regra 1: nunca grava a sério).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 
 test('o aviso não promete que não escreve nada nem que nunca toca no config.json, e diz que cada escrita pede «sim» próprio', () => {
-    const a = render(h(FluxoAssistente, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 34, lancar: () => ({ cancelar() {} }), aoTerminar: () => {}, semMovimento: true }));
+    const a = render(h(FluxoAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 34, lancar: () => ({ cancelar() {} }), aoTerminar: () => {}, semMovimento: true }));
     const q = semCor(a.lastFrame()).replace(/\s+/g, ' ');
     assert.doesNotMatch(q, /não escreve nada/i);
     assert.doesNotMatch(q, /nunca toca no config\.json/i);

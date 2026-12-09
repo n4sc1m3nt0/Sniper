@@ -17,21 +17,21 @@ const ESC = '\u001B';
 const lancadorFalso = () => { const f = { lancamentos: 0 }; f.lancar = () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; }; return f; };
 const montar = extra => {
     const falso = lancadorFalso();
-    const a = render(h(App, { lancarAssistente: falso.lancar, semMovimento: true, ...extra }));
+    const a = render(h(App, { lancarAutopiloto: falso.lancar, semMovimento: true, ...extra }));
     return { a, falso, quadro: () => semCor(a.lastFrame()), premir: async t => { a.stdin.write(t); await esperar(); } };
 };
 const ajuda = props => semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 34, ...props })).lastFrame());
 
 test('acaoDaTecla: o Enter no estado abre o iA com o iA disponível; sem ele, ou na janela da hora H, abre o detalhe como antes', () => {
     const enter = { tecla: '', chave: { return: true }, ecra: null };
-    assert.equal(acaoDaTecla({ ...enter, comAssistente: true }), 'abrir-assistente');
+    assert.equal(acaoDaTecla({ ...enter, comAutopiloto: true }), 'abrir-autopiloto');
     assert.equal(acaoDaTecla({ ...enter }), 'abrir-detalhes', 'sem o iA');
-    assert.equal(acaoDaTecla({ ...enter, comAssistente: true, janela: true }), 'abrir-detalhes', 'perto da hora H o iA não abre (D160)');
+    assert.equal(acaoDaTecla({ ...enter, comAutopiloto: true, janela: true }), 'abrir-detalhes', 'perto da hora H o iA não abre (D160)');
 });
 
 test('acaoDaTecla: o Enter só abre o iA a partir do estado (na ajuda, nos detalhes e nos outros ecrãs continua a não ser do anfitrião)', () => {
-    for (const ecra of ['ajuda', 'detalhes', 'turmas', 'ensaio', 'assistente', 'automacao', 'configuracoes', 'credenciais', 'paleta']) {
-        assert.notEqual(acaoDaTecla({ tecla: '', chave: { return: true }, ecra, comAssistente: true, comTurmas: true, comEnsaio: true }), 'abrir-assistente', `Enter em ${ecra}`);
+    for (const ecra of ['ajuda', 'detalhes', 'turmas', 'ensaio', 'autopiloto', 'automacao', 'configuracoes', 'credenciais', 'paleta']) {
+        assert.notEqual(acaoDaTecla({ tecla: '', chave: { return: true }, ecra, comAutopiloto: true, comTurmas: true, comEnsaio: true }), 'abrir-autopiloto', `Enter em ${ecra}`);
     }
 });
 
@@ -39,21 +39,21 @@ test('no estado, o Enter abre o aviso do iA, não lança nada sem o «sim», e o
     const { a, quadro, premir, falso } = montar();
     try {
         await premir(ENTER);
-        assert.match(quadro(), /ASSISTENTE · SITE REAL/);
-        assert.match(quadro(), /ESTADO › ASSISTENTE/);
+        assert.match(quadro(), /AUTOPILOTO · SITE REAL/);
+        assert.match(quadro(), /ESTADO › AUTOPILOTO/);
         assert.equal(falso.lancamentos, 0);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /ASSISTENTE/);
+        assert.doesNotMatch(quadro(), /AUTOPILOTO/);
     } finally { a.unmount(); }
 });
 
 test('o `d` continua a abrir os detalhes com o iA disponível, e sem o iA o Enter abre-os', async () => {
     const com = montar();
-    const sem = montar({ lancarAssistente: undefined });
+    const sem = montar({ lancarAutopiloto: undefined });
     try {
         await com.premir('d');
         assert.match(com.quadro(), /ESTADO › DETALHES/);
-        assert.doesNotMatch(com.quadro(), /ASSISTENTE/);
+        assert.doesNotMatch(com.quadro(), /AUTOPILOTO/);
         await sem.premir(ENTER);
         assert.match(sem.quadro(), /ESTADO › DETALHES/);
     } finally { com.a.unmount(); sem.a.unmount(); }
@@ -83,7 +83,7 @@ test('a ajuda larga (duas colunas) também muda: com o iA já não promete o det
 });
 
 test('o mapa de ecrãs diz que o Enter também abre o iA', () => {
-    const e = MAPA_DE_ECRAS.find(x => x.ecra === 'assistente');
+    const e = MAPA_DE_ECRAS.find(x => x.ecra === 'autopiloto');
     assert.match(e.como, /Enter/);
     assert.match(e.como, /`?i`?/);
 });

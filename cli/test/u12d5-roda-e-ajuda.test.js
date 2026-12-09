@@ -27,7 +27,7 @@ test('acaoDaRoda: cima dá -1 e baixo dá +1 nos ecrãs com lista; esquerda, dir
         { ...roda('baixo'), tipo: 'carrega' }, { ...roda('baixo'), tipo: 'movimento' }, undefined, null, {}, 'x']) {
         assert.equal(acaoDaRoda({ evento, ecra: null }), null, JSON.stringify(evento));
     }
-    for (const ecra of ['ajuda', 'paleta', 'ensaio', 'credenciais', 'arranque', 'boas-vindas', 'automacao', 'assistente', 'configurar', undefined]) assert.equal(acaoDaRoda({ evento: roda('baixo'), ecra }), null, String(ecra));
+    for (const ecra of ['ajuda', 'paleta', 'ensaio', 'credenciais', 'arranque', 'boas-vindas', 'automacao', 'autopiloto', 'configurar', undefined]) assert.equal(acaoDaRoda({ evento: roda('baixo'), ecra }), null, String(ecra));
     assert.equal(acaoDaRoda(undefined), null);
 });
 

@@ -1,6 +1,6 @@
 'use strict';
 // P2c-2b-2 (D287): a chave `preferenciasHorario.calendarioIcs` é só o NOME de um ficheiro de `calendarios/` (a pasta que a policy e o .gitignore cobrem),
-// nunca um caminho. O assistente lê-o antes de abrir a plataforma, com tamanho máximo, e passa-o à proposta; em falta, ilegível ou fora da regra, não propõe.
+// nunca um caminho. O autopiloto lê-o antes de abrir a plataforma, com tamanho máximo, e passa-o à proposta; em falta, ilegível ou fora da regra, não propõe.
 // Os calendários são inventados; nenhum `.ics` real foi lido.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { validarCalendarioIcs, lerCalendario, MAXIMO_DO_CALENDARIO } = require('../src/calendarioIcs');
 const { validarConfig } = require('../src/config');
-const { prepararProposta, linhasDoAssistente } = require('../src/assistente');
+const { prepararProposta, linhasDoAutopiloto } = require('../src/autopiloto');
 
 const DIR = path.join(__dirname, 'fixtures', 'real');
 const ler = nome => fs.readFileSync(path.join(DIR, nome), 'utf8');
@@ -54,35 +54,35 @@ test('o config valida a chave calendarioIcs com a mesma regra', () => {
     assert.throws(() => validarConfig(config), /preferenciasHorario\.calendarioIcs/);
 });
 
-test('o assistente com calendário em falta não abre a plataforma nem escreve nada', async () => {
+test('o autopiloto com calendário em falta não abre a plataforma nem escreve nada', async () => {
     const dir = raiz();
     let pedidos = 0;
     const f = fonte({ lista: async () => { pedidos++; return ''; } });
     const r = await prepararProposta({ fonte: f, pasta: dir, agendadorAtivo: livre, preferencias: { calendarioIcs: 'agenda.ics' } });
     assert.deepEqual([r.estado, r.proposta, r.caminho, pedidos], ['leitura-incompleta', null, null, 0]);
     assert.match(r.motivo ?? '', /calendário.*agenda\.ics.*não existe/);
-    assert.match(linhasDoAssistente(r).join('\n'), /Nada foi escrito/);
+    assert.match(linhasDoAutopiloto(r).join('\n'), /Nada foi escrito/);
     assert.deepEqual(fs.readdirSync(dir), []);
 });
 
-test('o assistente lê o calendário: uma hora ocupada sempre cheia recusa a proposta e nomeia o evento', async () => {
+test('o autopiloto lê o calendário: uma hora ocupada sempre cheia recusa a proposta e nomeia o evento', async () => {
     const dir = raiz();
     comCalendario(dir, 'agenda.ics', cal(SEMPRE));
     const r = await prepararProposta({ fonte: fonte(), ucs: ['01000068', '01000079'], pasta: dir, agendadorAtivo: livre, preferencias: { calendarioIcs: 'agenda.ics' } });
     assert.equal(r.estado, 'recusada');
-    assert.match(linhasDoAssistente(r).join('\n'), /× Indisponível: Emprego — /);
+    assert.match(linhasDoAutopiloto(r).join('\n'), /× Indisponível: Emprego — /);
     assert.deepEqual(fs.readdirSync(dir), ['calendarios'], 'não escreveu proposta');
 });
 
-test('o assistente com um evento que o leitor recusa não propõe e diz a razão', async () => {
+test('o autopiloto com um evento que o leitor recusa não propõe e diz a razão', async () => {
     const dir = raiz();
     comCalendario(dir, 'agenda.ics', cal('SUMMARY:Reuniao|DTSTART;TZID=Europe/Lisbon:20260916T100000|DTEND;TZID=Europe/Lisbon:20260916T110000|RRULE:FREQ=MONTHLY;COUNT=3'));
     const r = await prepararProposta({ fonte: fonte(), ucs: ['01000068', '01000079'], pasta: dir, agendadorAtivo: livre, preferencias: { calendarioIcs: 'agenda.ics' } });
     assert.equal(r.estado, 'recusada');
-    assert.match(linhasDoAssistente(r).join('\n'), /Reuniao.*MONTHLY/);
+    assert.match(linhasDoAutopiloto(r).join('\n'), /Reuniao.*MONTHLY/);
 });
 
-test('sem a chave (ou vazia) o assistente não procura calendarios/', async () => {
+test('sem a chave (ou vazia) o autopiloto não procura calendarios/', async () => {
     for (const preferencias of [{}, { calendarioIcs: '' }]) {
         const dir = raiz();
         const r = await prepararProposta({ fonte: fonte(), ucs: ['01000068', '01000079'], pasta: dir, agendadorAtivo: livre, preferencias });

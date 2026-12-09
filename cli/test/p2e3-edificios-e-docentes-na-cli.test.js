@@ -1,7 +1,7 @@
-// P2e-3 (C3.11): as linhas de edifício e de docentes do assistente do núcleo (P2e-1, P2e-2b) chegam à CLI como texto da proposta, sem se perderem.
+// P2e-3 (C3.11): as linhas de edifício e de docentes do autopiloto do núcleo (P2e-1, P2e-2b) chegam à CLI como texto da proposta, sem se perderem.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resumoDaProposta } from '../src/assistente.js';
+import { resumoDaProposta } from '../src/autopiloto.js';
 
 const LINHAS = [
     'PROPOSTA',

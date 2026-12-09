@@ -20,7 +20,7 @@ function montar({ extra = {} } = {}) {
     const f = { lancamentos: 0, acoes: 0, gravacoes: 0 };
     const a = render(h(App, {
         semMovimento: true,
-        lancarAssistente: () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; },
+        lancarAutopiloto: () => { f.lancamentos++; return { cancelar() {}, pid: 1 }; },
         escreverCredenciais: () => { f.gravacoes++; return {}; }, relerCredenciais: () => COMPLETAS,
         lerTurmas: () => GRUPOS, gravarTurmas: () => { f.gravacoes++; },
         lerAutomacao: () => ({ plano: { ok: true, passos: [] }, estado: null, alvo: null }), executarAutomacao: () => { f.acoes++; return Promise.resolve({}); },
@@ -28,7 +28,7 @@ function montar({ extra = {} } = {}) {
     }));
     return { a, f, q: () => semCor(a.lastFrame()), premir: async t => { a.stdin.write(t); await esperar(); } };
 }
-const noAviso = async m => { await m.premir(ENTER); assert.match(m.q(), /ASSISTENTE · SITE REAL/); };
+const noAviso = async m => { await m.premir(ENTER); assert.match(m.q(), /AUTOPILOTO · SITE REAL/); };
 
 test('o aviso do iA diz que Configurações, Turmas e Automação são o controlo manual avançado, com as teclas', async () => {
     const m = montar();
@@ -46,9 +46,9 @@ for (const [tecla, titulo] of [['c', /CONFIGURAÇÕES/], ['t', /TURMAS/], ['a', 
             await noAviso(m);
             await m.premir(tecla);
             assert.match(m.q(), titulo);
-            assert.doesNotMatch(m.q(), /ASSISTENTE · SITE REAL/);
+            assert.doesNotMatch(m.q(), /AUTOPILOTO · SITE REAL/);
             await m.premir(ESC);
-            assert.match(m.q(), /ASSISTENTE · SITE REAL/);
+            assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
             assert.equal(m.f.lancamentos, 0);
             assert.equal(m.f.gravacoes, 0);
             assert.equal(m.f.acoes, 0);
@@ -67,7 +67,7 @@ test('das Configurações abertas a partir do iA, o Enter na linha Turmas abre-a
         await m.premir(ESC);
         assert.match(m.q(), /CONFIGURAÇÕES/);
         await m.premir(ESC);
-        assert.match(m.q(), /ASSISTENTE · SITE REAL/);
+        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
     } finally { m.a.unmount(); }
 });
 
@@ -77,7 +77,7 @@ test('com texto já escrito no campo do «sim», `c`, `t` e `a` são texto: não
         await noAviso(m);
         await m.premir('s');
         await m.premir('t');
-        assert.match(m.q(), /ASSISTENTE · SITE REAL/);
+        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
         assert.match(m.q(), /st/);
         assert.equal(m.f.lancamentos, 0);
     } finally { m.a.unmount(); }
@@ -90,7 +90,7 @@ test('sem o fluxo de um ecrã manual, o aviso não o oferece e a tecla não faz 
         assert.doesNotMatch(m.q(), /Turmas/);
         assert.doesNotMatch(m.q(), /Automação/);
         await m.premir('t'); await m.premir('a');
-        assert.match(m.q(), /ASSISTENTE · SITE REAL/);
+        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
     } finally { m.a.unmount(); }
 });
 
@@ -100,8 +100,8 @@ test('o Esc do iA, depois de uma ida ao controlo manual, leva ao Estado (não fi
         await noAviso(m);
         await m.premir('t'); await m.premir(ESC);
         await m.premir(ESC);
-        assert.doesNotMatch(m.q(), /ASSISTENTE/);
+        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
         await m.premir('c'); await m.premir(ESC);
-        assert.doesNotMatch(m.q(), /ASSISTENTE/); // aberto a partir do Estado, o Esc volta ao Estado como antes
+        assert.doesNotMatch(m.q(), /AUTOPILOTO/); // aberto a partir do Estado, o Esc volta ao Estado como antes
     } finally { m.a.unmount(); }
 });

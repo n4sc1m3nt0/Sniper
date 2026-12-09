@@ -1,4 +1,4 @@
-// R271 (U13b, 3.ª fatia, D265): TODA a referência ao iA («iA», «assistente») está na cor do iA, em qualquer ecrã, e só ela. Dois vigias:
+// R271 (U13b, 3.ª fatia, D265): TODA a referência ao iA («iA», «autopiloto») está na cor do iA, em qualquer ecrã, e só ela. Dois vigias:
 // 1) os quadros: em cada ecrã que fala do iA, cada ocorrência da palavra tem todas as letras na cor do iA; 2) o código: um ecrã que escreva a palavra
 // numa frase tem de passar pela peça (`comIA`, `TextoIA` ou `nomeDaTecla`), por isso uma frase nova escrita à mão faz o teste falhar.
 process.env.FORCE_COLOR = '3';
@@ -13,13 +13,13 @@ const { render } = await import('ink-testing-library');
 const { Text: Text0 } = await import('ink');
 const { ASPETO } = await import('../src/aspeto.js');
 const pecas = await import('../src/pecas.js');
-const { EcraAssistente } = await import('../src/ecra-assistente.js');
+const { EcraAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 const { EcraEstado, TECLAS_VIVAS } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const IA = [1, 3, 5].map(i => parseInt(ASPETO.ia.slice(i, i + 2), 16)).join(',');
-const PALAVRA = /\b(?:[Aa]ssistente|ASSISTENTE|iA)\b/g;
+const PALAVRA = /\b(?:[Aa]utopiloto|AUTOPILOTO|iA)\b/g;
 
 function celulas(linha) {
     let fg = null;
@@ -52,15 +52,15 @@ function conferir(nome, quadro, { minimo = 0 } = {}) {
 }
 
 const base = { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, semMovimento: true };
-const assistente = extra => render(h(EcraAssistente, { ...base, fase: 'aviso', ...extra })).lastFrame();
+const autopiloto = extra => render(h(EcraAutopiloto, { ...base, fase: 'aviso', ...extra })).lastFrame();
 
 test('comIA põe só a palavra na cor do iA, sem apanhar «ia» dentro de outras palavras nem o verbo «ia»', () => {
-    const quadro = render(h(Text0, null, ...pecas.comIA('O assistente ia dizer: a Ásia e o iA, as ASSISTENTE.'))).lastFrame();
+    const quadro = render(h(Text0, null, ...pecas.comIA('O autopiloto ia dizer: a Ásia e o iA, as AUTOPILOTO.'))).lastFrame();
     const achadas = ocorrencias(quadro);
-    assert.deepEqual(achadas.map(o => o.palavra), ['assistente', 'iA', 'ASSISTENTE']);
+    assert.deepEqual(achadas.map(o => o.palavra), ['autopiloto', 'iA', 'AUTOPILOTO']);
     assert.ok(achadas.every(o => o.cores.every(c => c === IA)));
     const laranja = quadro.split('\n').flatMap(l => celulas(l)).filter(x => x.fg === IA).map(x => x.c).join('');
-    assert.equal(laranja, 'assistenteiAASSISTENTE', 'só as palavras do iA são laranja: nem «ia» (o verbo) nem «Ásia»');
+    assert.equal(laranja, 'autopilotoiAAUTOPILOTO', 'só as palavras do iA são laranja: nem «ia» (o verbo) nem «Ásia»');
     assert.equal(pecas.comIA('sem palavra').length, 1);
 });
 test('o ecrã do iA, em todas as fases e finais, tem cada referência ao iA na cor do iA', () => {
@@ -78,7 +78,7 @@ test('o ecrã do iA, em todas as fases e finais, tem cada referência ao iA na c
         ['proposta', { fase: 'proposta', proposta: { linhas: ['UC 1: T1'], diff: { estado: 'igual', itens: [] } } }, 0],
         ['feito', { fase: 'feito', aplicado: { escrito: true, copia: null } }, 0]
     ];
-    for (const [nome, extra, minimo] of FASES) conferir(nome, assistente(extra), { minimo });
+    for (const [nome, extra, minimo] of FASES) conferir(nome, autopiloto(extra), { minimo });
 });
 
 test('a ajuda (estreita e larga) e o rodapé do estado têm o iA na cor do iA', () => {
@@ -92,10 +92,10 @@ test('a ajuda (estreita e larga) e o rodapé do estado têm o iA na cor do iA', 
 test('código: uma frase com a palavra do iA escrita num ecrã tem de passar pela peça', () => {
     const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
     const semComentarios = t => t.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l => l.replace(/(?<![:'"`])\/\/.*$/, '')).join('\n');
-    const fraseComPalavra = t => [...t.matchAll(/(['"`])((?:(?!\1).)*?)\1/g)].some(m => /\b(?:[Aa]ssistente|ASSISTENTE|iA)\b/.test(m[2]) && m[2].includes(' '));
+    const fraseComPalavra = t => [...t.matchAll(/(['"`])((?:(?!\1).)*?)\1/g)].some(m => /\b(?:[Aa]utopiloto|AUTOPILOTO|iA)\b/.test(m[2]) && m[2].includes(' '));
     const usaPeca = t => /import\s*\{[^}]*\b(?:comIA|TextoIA|nomeDaTecla)\b[^}]*\}\s*from '\.\/pecas\.js'/.test(t);
     const comFrase = fs.readdirSync(src).filter(f => f.endsWith('.js')).filter(f => fraseComPalavra(semComentarios(fs.readFileSync(path.join(src, f), 'utf8')))).sort();
-    assert.ok(comFrase.includes('ecra-assistente.js') && comFrase.includes('ecra-ajuda.js'), `o vigia leu poucos ficheiros: ${comFrase}`);
+    assert.ok(comFrase.includes('ecra-autopiloto.js') && comFrase.includes('ecra-ajuda.js'), `o vigia leu poucos ficheiros: ${comFrase}`);
     for (const f of comFrase.filter(f => f !== 'pecas.js')) assert.ok(usaPeca(fs.readFileSync(path.join(src, f), 'utf8')), `${f}: escreve o iA numa frase sem importar a peça (comIA, TextoIA ou nomeDaTecla) de pecas.js`);
     // A8b (R347): o `pecas.js` é onde as peças vivem e não se importa a si próprio; a única frase com o iA que ele escreve (o indicador `iA ●`) tem de passar pela peça `TextoIA`
     if (comFrase.includes('pecas.js')) {

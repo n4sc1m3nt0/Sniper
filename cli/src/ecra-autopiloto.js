@@ -1,5 +1,5 @@
-// Ecrã do assistente («ASSISTENTE · SITE REAL»), I4b-2a (C3.10). A vista (`EcraAssistente`) só desenha: recebe a fase (aviso, a ler, escolher, escolhidas, fim),
-// o texto do «sim», a lista de UCs, as marcadas e o cursor, e não lança nem lê nada (regra 2). O fluxo (`FluxoAssistente`) trata do «sim» escrito, do processo
+// Ecrã do autopiloto («AUTOPILOTO · SITE REAL»), I4b-2a (C3.10). A vista (`EcraAutopiloto`) só desenha: recebe a fase (aviso, a ler, escolher, escolhidas, fim),
+// o texto do «sim», a lista de UCs, as marcadas e o cursor, e não lança nem lê nada (regra 2). O fluxo (`FluxoAutopiloto`) trata do «sim» escrito, do processo
 // filho (`--listar`, lançado uma só vez, só depois do «sim»), da escolha das UCs e do Esc, como o ensaio e o configurar. O `--listar` entra no site real mas só lê a lista
 // e não escreve nada. Com as UCs escolhidas (I4b-2b) o fluxo lança o mesmo script com `--ucs` (a proposta e o diff, que escreve só a config.proposto.json), mostra o diff e,
 // só com o «sim» escrito, lança `--aplicar` (escreve o config.json com cópia da versão anterior). A CLI nunca lê nem escreve o config.json: quem o faz é o script (regra 2). O texto vem do site: já limpo.
@@ -9,7 +9,7 @@ import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA } from './pecas.js';
 import { semHora } from './ensaio.js';
-import { resumoDoAssistente, resumoDaProposta, resumoDoAplicar } from './assistente.js';
+import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar } from './autopiloto.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { Tecla } from './ecra-ensaio.js';
 import { automacaoLigada } from './automacao.js';
@@ -19,7 +19,7 @@ import { janelaEmTorno } from './ecra-escolher-turmas.js';
 const MAXIMO_DE_LINHAS = 500;
 const PEDIDO_DO_SIM = 'sim';
 const LINHAS_FIXAS = 6;
-/** Uma linha de texto do ecrã do iA: cada referência ao iA («assistente») sai na cor do iA (R271, U13b, D265). */
+/** Uma linha de texto do ecrã do iA: cada referência ao iA («autopiloto») sai na cor do iA (R271, U13b, D265). */
 const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)));
 /** O título de cada secção do ecrã do iA, na cor do iA (R270, U13b, D265). */
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
@@ -42,17 +42,17 @@ export const ECRAS_MANUAIS = Object.freeze([{ tecla: 'c', nome: 'Configurações
 
 function Aviso({ texto, cursor, interior, manual = [] }) {
     return [
-        titulo('ASSISTENTE · SITE REAL', interior),
-        linha('a1', T.aviso, 'O assistente entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
+        titulo('AUTOPILOTO · SITE REAL', interior),
+        linha('a1', T.aviso, 'O autopiloto entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
         linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, o modo no .env, a automação do computador, a gravação real) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
-        ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o assistente, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : []),
+        ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o autopiloto, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : []),
         vazia('sp-aviso'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
 }
 
-function ALer({ registo, fotograma, semMovimento, interior, nome = 'ASSISTENTE · A LER A LISTA', inicio = 'A arrancar…' }) {
+function ALer({ registo, fotograma, semMovimento, interior, nome = 'AUTOPILOTO · A LER A LISTA', inicio = 'A arrancar…' }) {
     const n = semMovimento ? 0 : fotograma;
     const ultima = [...registo].reverse().map(semHora).find(l => l.trim());
     const frase = ultima ? ultima.slice(0, 80) : inicio;
@@ -118,7 +118,7 @@ function LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito }
     if (r?.ok) return [...cabeca, linha('auto-ok', T.sucesso, r.despertar ? `Automação instalada. O agendador está a correr e o Mac acorda às ${(r.despertares?.length ? r.despertares : [r.despertar]).join(', ')}.` : 'Automação instalada. O agendador está a correr; o despertar do Mac não ficou agendado.'),
         linha('auto-corrente', T.aviso, 'Até à hora H: Mac ligado à corrente e a tampa aberta.')];
     if (r) return [...cabeca, linha('auto-falhou', r.passo === 'despertar' ? T.aviso : T.vermelho, r.passo === 'despertar'
-        ? 'O agente ficou instalado e a correr; só o despertar do Mac falhou (cancelaste a janela do macOS?). O ecrã da Automação (tecla a, no aviso do assistente) tenta outra vez.'
+        ? 'O agente ficou instalado e a correr; só o despertar do Mac falhou (cancelaste a janela do macOS?). O ecrã da Automação (tecla a, no aviso do autopiloto) tenta outra vez.'
         : FRASE_DA_FALHA_AUTOMACAO[r.passo] ?? 'Não consegui instalar a automação.')];
     return [...cabeca,
         linha('auto-t', T.dados, `Automação${alvo ? ` · hora H ${alvo.dia} ${alvo.hora}` : ''}: o que vai mudar no computador`),
@@ -169,21 +169,21 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
 
 function Fim({ fim, registo, interior, espaco }) {
     const registoEm = n => registo.slice(-n).map((l, i) => h(Box, { key: `r${i}`, paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, semHora(l))));
-    if (fim?.erro) return [titulo('ASSISTENTE', interior), linha('erro', T.vermelho, 'Não consegui arrancar o assistente. Nada foi tocado no site.')];
-    if (fim?.sinal) return [titulo('ASSISTENTE', interior), linha('sinal', T.vermelho, `O assistente foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito.`)];
-    const resumo = resumoDoAssistente(registo);
+    if (fim?.erro) return [titulo('AUTOPILOTO', interior), linha('erro', T.vermelho, 'Não consegui arrancar o autopiloto. Nada foi tocado no site.')];
+    if (fim?.sinal) return [titulo('AUTOPILOTO', interior), linha('sinal', T.vermelho, `O autopiloto foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito.`)];
+    const resumo = resumoDoAutopiloto(registo);
     if (resumo.recusa === 'agendador-ativo') return [
-        titulo('ASSISTENTE RECUSADO', interior),
-        linha('recusa', T.aviso, 'O agendador está ativo e o assistente não corre ao mesmo tempo (uma sessão por conta). Pára o agendador e tenta outra vez. Nada foi tocado.')
+        titulo('AUTOPILOTO RECUSADO', interior),
+        linha('recusa', T.aviso, 'O agendador está ativo e o autopiloto não corre ao mesmo tempo (uma sessão por conta). Pára o agendador e tenta outra vez. Nada foi tocado.')
     ];
     if (fim?.codigo !== 0) return [
-        titulo('O ASSISTENTE FALHOU', interior),
-        linha('codigo', T.vermelho, `O assistente parou com um erro (código ${fim?.codigo}).${resumo.erro ? ` ${resumo.erro}` : ''}`),
+        titulo('O AUTOPILOTO FALHOU', interior),
+        linha('codigo', T.vermelho, `O autopiloto parou com um erro (código ${fim?.codigo}).${resumo.erro ? ` ${resumo.erro}` : ''}`),
         ...registoEm(Math.max(1, espaco - 3))
     ];
     return [
-        titulo('ASSISTENTE', interior),
-        linha('sem', T.aviso, 'Não encontrei UCs: o assistente terminou sem a lista de UCs. Vê as últimas linhas.'),
+        titulo('AUTOPILOTO', interior),
+        linha('sem', T.aviso, 'Não encontrei UCs: o autopiloto terminou sem a lista de UCs. Vê as últimas linhas.'),
         ...registoEm(Math.max(1, espaco - 3))
     ];
 }
@@ -193,7 +193,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null }) {
+export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -206,13 +206,13 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
-    const corpo = bloqueio ? [titulo('ASSISTENTE', interior), linha('bloqueio', T.aviso, bloqueio)]
+    const corpo = bloqueio ? [titulo('AUTOPILOTO', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
-                    : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
+                    : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
-                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A ESCREVER', inicio: 'A escrever o config.json…' })
+                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A ESCREVER', inicio: 'A escrever o config.json…' })
                                 : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
@@ -228,7 +228,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não consegui arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
+export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
     const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -257,7 +257,7 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
     const limpo = fim => fim?.codigo === 0 && !fim?.sinal && !fim?.erro;
     const iniciar = () => lancarFase('a-ler', undefined, fim => {
         const s = e.current;
-        const resumo = limpo(fim) ? resumoDoAssistente(s.registo) : null;
+        const resumo = limpo(fim) ? resumoDoAutopiloto(s.registo) : null;
         if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.fase = 'escolher'; } else s.fase = 'fim';
     });
     const propor = codigos => lancarFase('a-propor', ['--ucs', codigos.join(',')], fim => {
@@ -346,5 +346,5 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         redesenhar();
     });
     const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
-    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

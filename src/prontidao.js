@@ -92,7 +92,7 @@ function avaliarProntidao(entradas = {}) {
 
     if (!proposta || proposta.bate === null || proposta.bate === undefined) itens.push(porVer('proposta', 'Proposta confirmada', 'corre `npm run ler-plataforma` e compara com a proposta'));
     else itens.push(proposta.bate ? item('proposta', 'Proposta confirmada', 'verde', 'bate com a leitura mais recente da plataforma')
-        : item('proposta', 'Proposta confirmada', 'vermelho', 'a plataforma mudou desde que a proposta foi confirmada', 'corre o assistente outra vez'));
+        : item('proposta', 'Proposta confirmada', 'vermelho', 'a plataforma mudou desde que a proposta foi confirmada', 'corre o autopiloto outra vez'));
 
     itens = comDatas(itens, entradas.datas);
     const avisos = itens.filter(i => i.estado === 'amarelo').length;

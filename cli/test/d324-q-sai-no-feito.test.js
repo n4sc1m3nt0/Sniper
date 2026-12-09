@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 // Com o campo do modo aberto o rodapé diz `Ctrl+C sair` e o `q` é uma letra do campo. Os lançadores e a escrita são falsos (regras 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
-const { FluxoAssistente } = await import('../src/ecra-assistente.js');
+const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
@@ -18,7 +18,7 @@ async function ateAoFeito({ modoEnv }) {
     const f = { pedido: null };
     const lancar = pedido => { f.pedido = pedido; return { cancelar() {}, pid: 1 }; };
     let sai = 0;
-    const a = render(h(FluxoAssistente, {
+    const a = render(h(FluxoAutopiloto, {
         modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, lancar, aoTerminar: () => {}, aoSair: () => { sai++; }, semMovimento: true,
         lerModoEnv: () => modoEnv, escreverModo: () => ({ criado: false, mudou: true })
     }));

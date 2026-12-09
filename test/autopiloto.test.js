@@ -1,12 +1,12 @@
 'use strict';
-// I4b-1 (C3.10): o fluxo do assistente sem ecrã nem browser: ler a plataforma, propor e escrever só a `config.proposto.json`.
+// I4b-1 (C3.10): o fluxo do autopiloto sem ecrã nem browser: ler a plataforma, propor e escrever só a `config.proposto.json`.
 // A fonte é a das fixtures reais, em memória. Nada toca no config.json (regra 2) nem na rede (regra 3).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { prepararProposta, linhasDoAssistente } = require('../src/assistente');
+const { prepararProposta, linhasDoAutopiloto } = require('../src/autopiloto');
 
 const DIR = path.join(__dirname, 'fixtures', 'real');
 const ler = nome => fs.readFileSync(path.join(DIR, nome), 'utf8');
@@ -20,7 +20,7 @@ const fonte = (extra = {}) => ({
     ...extra
 });
 const livre = () => ({ ativo: false });
-const pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-assistente-'));
+const pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-autopiloto-'));
 const UCS = ['01000068', '01000079'];
 
 test('ler, propor e escrever só a config.proposto.json (a proposta é a config da proposta, sem mais nada na pasta)', async () => {
@@ -53,7 +53,7 @@ test('P2b3: as 10 UCs de uma vez já não são recusadas à partida: escreve só
     assert.equal(r.estado, 'ok');
     assert.equal(r.proposta?.procuraCompleta, true);
     assert.deepEqual(fs.readdirSync(dir), ['config.proposto.json']);
-    assert.doesNotMatch(linhasDoAssistente(r).join('\n'), /Procura incompleta/);
+    assert.doesNotMatch(linhasDoAutopiloto(r).join('\n'), /Procura incompleta/);
 });
 
 test('P2b3: proposta recusada: não escreve ficheiro nenhum', async () => {
@@ -65,7 +65,7 @@ test('P2b3: proposta recusada: não escreve ficheiro nenhum', async () => {
 
 test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada escolha', async () => {
     const r = await prepararProposta({ fonte: fonte(), ucs: UCS, pasta: pasta(), agendadorAtivo: livre });
-    const texto = linhasDoAssistente(r).join('\n');
+    const texto = linhasDoAutopiloto(r).join('\n');
     for (const e of r.proposta?.escolhas ?? []) {
         assert.ok(texto.includes(`${e.uc} ${e.tipo}: ${e.codigo}`), e.uc);
         assert.ok(texto.includes(e.horario ?? 'sem horário'));
@@ -78,14 +78,14 @@ test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada es
 test('P2b3: procura incompleta (orçamento esgotado): as linhas dizem-no e dizem como completar a procura', async () => {
     const r = await prepararProposta({ fonte: fonte(), pasta: pasta(), agendadorAtivo: livre, orcamento: 1 });
     assert.equal(r.proposta?.procuraCompleta, false);
-    const texto = linhasDoAssistente(r).join('\n');
+    const texto = linhasDoAutopiloto(r).join('\n');
     assert.match(texto, /Procura incompleta/);
     assert.match(texto, /--ucs/);
 });
 
 test('leitura incompleta: as linhas dizem o motivo e que nada foi escrito', async () => {
     const r = await prepararProposta({ fonte: fonte(), ucs: UCS, pasta: pasta(), agendadorAtivo: () => ({ ativo: true, pid: 1 }) });
-    const texto = linhasDoAssistente(r).join('\n');
+    const texto = linhasDoAutopiloto(r).join('\n');
     assert.match(texto, /agendador-ativo/);
     assert.match(texto, /Nada foi escrito/);
 });
@@ -93,13 +93,13 @@ test('leitura incompleta: as linhas dizem o motivo e que nada foi escrito', asyn
 test('proposta recusada: as linhas mostram quem se sobrepõe e que nada foi escrito', () => {
     const escolhas = [{ uc: 'Alfa', tipo: 'TP', codigo: 'TP1', horario: 'seg 09:00–11:00', vagas: 3, estado: 'livre', motivos: ['1.ª opção'], alternativas: [] }];
     const sobreposicoes = [{ a: 'Alfa TP1', b: 'Beta TP1', dia: 'seg', horaA: '09:00–11:00', horaB: '10:00–12:00', vezes: 12, primeira: '2026-09-14' }];
-    const texto = linhasDoAssistente(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: { estado: 'recusada', escolhas, sobreposicoes, config: null, excluidas: [] } })).join('\n');
+    const texto = linhasDoAutopiloto(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: { estado: 'recusada', escolhas, sobreposicoes, config: null, excluidas: [] } })).join('\n');
     assert.match(texto, /Alfa TP1 × Beta TP1: seg 09:00–11:00 \/ 10:00–12:00 \(12×, desde 2026-09-14\)/);
     assert.match(texto, /Nada foi escrito/);
 });
 
 test('--ucs: aceita as duas formas, recusa códigos que não têm 8 dígitos e vale undefined sem a opção', () => {
-    const { ucsDosArgumentos } = require('../src/assistente-cli');
+    const { ucsDosArgumentos } = require('../src/autopiloto-cli');
     assert.deepEqual(ucsDosArgumentos(['--ucs', '01000068,01000079']), ['01000068', '01000079']);
     assert.deepEqual(ucsDosArgumentos(['--ucs=01000068']), ['01000068']);
     assert.equal(ucsDosArgumentos([]), undefined);
@@ -108,7 +108,7 @@ test('--ucs: aceita as duas formas, recusa códigos que não têm 8 dígitos e v
 });
 
 // ---- I4b-2a: só a lista de UCs (para o ecrã escolher antes da leitura completa) ----
-const { listarUcs, linhasDaListaDeUcs } = require('../src/assistente');
+const { listarUcs, linhasDaListaDeUcs } = require('../src/autopiloto');
 
 test('I4b-2a: listarUcs lê só a lista (nunca pede uma página de UC) e devolve código e nome', async () => {
     let paginas = 0;
@@ -135,7 +135,7 @@ test('I4b-2a: as linhas da lista são «UC código nome» (uma por linha) e acab
 });
 
 // ---- I4b-2b: o diff em linhas e o «sim» que escreve o config.json (sempre em pastas temporárias) ----
-const { linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('../src/assistente');
+const { linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('../src/autopiloto');
 const AGORA = new Date('2026-12-05T10:44:00Z');
 const ATUAL = { diaExecucao: '2027-02-15', notificacao: { ativa: false }, unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['TP1'] }, { nome: 'Velha', opcoes: ['TP9'] }] };
 const NOVAS = [{ nome: 'Alfa', opcoes: ['TP2', 'TP1'] }, { nome: 'Beta', perfis: { TP: ['TP1'], PL: ['PL3'] } }];

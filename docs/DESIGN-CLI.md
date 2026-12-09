@@ -77,7 +77,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 ## Estrutura de cada ecrã
 
-- **Cabeçalho:** nome, versão, modo (D90), contexto do ecrã (por exemplo «Assistente · passo 2 de 5»), hora e desvio do relógio do servidor quando for relevante.
+- **Cabeçalho:** nome, versão, modo (D90), contexto do ecrã (por exemplo «Autopiloto · passo 2 de 5»), hora e desvio do relógio do servidor quando for relevante.
 - **Corpo:** painéis com borda arredondada e um título; no máximo duas colunas.
 - **Ajuda:** no modo guiado, um painel «Porquê isto?» com uma ou duas frases.
 - **Barra de estado:** as teclas do ecrã e `? ajuda · d detalhes · : comandos`.
@@ -169,7 +169,7 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 | Turmas | Enter na linha Turmas das Configurações (sem tecla própria desde a R325) | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
 | Configurar | Enter nas turmas, sem proposta ou com ela ilegível | Esc volta às turmas (e pára o processo); `q` escreve no campo; depois do fim, `q` sai | sem lançador, ou perto da hora H |
 | Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
-| Assistente | `i` no estado, na ajuda e nos detalhes; Enter no estado (R334, A1, D316) | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
+| Autopiloto | `i` no estado, na ajuda e nos detalhes; Enter no estado (R334, A1, D316) | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
 | Automação | Enter na linha Automação das Configurações (sem tecla própria desde a R325) | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
 | Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
 | Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
@@ -232,7 +232,7 @@ Os rodapés dizem o que o Esc faz com uma destas palavras, e só estas. Cada uma
 |---|---|
 | `volta` | sai do ecrã para o anterior; não muda nem escreve nada |
 | `volta sem escrever` | o mesmo, quando há uma proposta por escrever: fica por escrever |
-| `cancela e volta` | pára o processo que está a correr (ensaio, `configurar`, leitura do assistente) e volta |
+| `cancela e volta` | pára o processo que está a correr (ensaio, `configurar`, leitura do autopiloto) e volta |
 | `cancela` | abandona o campo que se estava a preencher (credenciais): nunca guarda o que se escreveu |
 | `mantém` | numa confirmação, fica com o que já existe (credenciais já preenchidas): não substitui |
 | `fecha` | fecha a ajuda e volta ao ecrã por baixo |
@@ -282,9 +282,9 @@ Pedido do dono na ronda 264: o iA ganha uma **cor de destaque própria**, «para
 - **Porque não amarelo:** o amarelo já é o aviso e o «incerto» (`#F2B84B`, e o ponto da simulação). Os amarelos medidos (`#E8A317`, `#FFA94D`) ficam a 14 do aviso, perto demais para um erro de leitura num sítio onde ler mal custa (um «incerto» a parecer iA, ou ao contrário). Um laranja mais claro (`#FF9A3C`) fica a 21. O `#FF8A3D` é o mais afastado do aviso e do vermelho que ainda se lê como «amarelo/laranja».
 - **Regra nova:** o laranja só significa iA, como o verde, o amarelo e o rosa só significam estado. O iA nunca usa as cores de estado para se identificar, e o estado nunca usa o laranja.
 - **Só 24 bits** (D167): não há arredondamento para 256 nem 16 cores. Sem cor (`NO_COLOR`, `--cores 0`) o iA reconhece-se pelo texto «iA»; nada depende só da cor.
-- **O que ganha a cor (proposta, D266):** a palavra «iA» onde quer que apareça; a tecla `i` e o seu texto no rodapé; o nome do ecrã do assistente, o trilho e o título dos painéis dentro dele; as linhas em que o iA propõe, com os motivos; o texto da ajuda que fala do iA; e, **se o D266 for aceite**, um indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar (**feito na R347 (A8b)**, com o sentido da D326: a automação do computador está ligada).
-- **O que não ganha a cor:** os dados (UCs, turmas, horas, vagas) e os estados (verde, amarelo, vermelho) mesmo dentro do assistente, para o laranja não se confundir com um aviso por estar em todo o lado. O título da janela não leva cor (é texto).
-- **Como se garante:** uma só peça (`pecas.js`) escreve o iA; um teste de contraste com o fundo e com a linha selecionada (junto ao da D163); e um teste que **falha se aparecer a palavra «iA» escrita à mão** num ecrã fora dessa peça. Hoje a palavra aparece em `ecra-assistente.js`, `app.js` e `pecas.js`; o ecrã chama-se «Assistente», por isso o inventário da fatia tem de procurar também isso.
+- **O que ganha a cor (proposta, D266):** a palavra «iA» onde quer que apareça; a tecla `i` e o seu texto no rodapé; o nome do ecrã do autopiloto, o trilho e o título dos painéis dentro dele; as linhas em que o iA propõe, com os motivos; o texto da ajuda que fala do iA; e, **se o D266 for aceite**, um indicador `iA ●` no cabeçalho enquanto o iA tiver algo armado, agendado ou a vigiar (**feito na R347 (A8b)**, com o sentido da D326: a automação do computador está ligada).
+- **O que não ganha a cor:** os dados (UCs, turmas, horas, vagas) e os estados (verde, amarelo, vermelho) mesmo dentro do autopiloto, para o laranja não se confundir com um aviso por estar em todo o lado. O título da janela não leva cor (é texto).
+- **Como se garante:** uma só peça (`pecas.js`) escreve o iA; um teste de contraste com o fundo e com a linha selecionada (junto ao da D163); e um teste que **falha se aparecer a palavra «iA» escrita à mão** num ecrã fora dessa peça. Hoje a palavra aparece em `ecra-autopiloto.js`, `app.js` e `pecas.js`; o ecrã chama-se «Autopiloto», por isso o inventário da fatia tem de procurar também isso.
 - **Por ver:** o aspeto no Terminal.app do Mac do dono (gate do dono, a abrir quando a U13b puser a cor nos ecrãs).
 
 ### Navegação e controlos (D267)
