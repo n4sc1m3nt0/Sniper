@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T17:58:42.987Z",
- "seal": "2963254d886a918fb1c978b2a3909039a489439e72d4ce03439e529b27e29f56",
+ "created": "2026-12-09T18:33:38.957Z",
+ "seal": "6ec02c37521f2361097656489c4326723232aae1675edbeb48f45aa1440821f1",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 27791,
-   "sha256": "8290e1204b7f969e79b98f711e762555c290a8049785cb4ac6ed2ec21e4ed885"
+   "size": 31290,
+   "sha256": "fd5471b82e22f42a361f6e4407ec34aaa05ee998ddb179ceeba5a73fc1e7dd6b"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 33647,
-   "sha256": "06ba111cea5d2912c526b543cc1c98cd1c5ace2608f6425d413bc0c7e048dae5"
+   "size": 33807,
+   "sha256": "303ab1c7f11364a28cc6634053a7ed382ce1d137ff31d3e6bc7cdec8238eaaf6"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "fde2eb2031b3d5b528433e26587ceac6ac930c0be5fcbe2fb1ca6e3753c27bc0"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-361.md",
-   "size": 829540,
-   "sha256": "c9e1d2a45cc840fee3cfe027845e081faf2717938afbd5e7191017c34bd45de4"
+   "path": "SNIPER_PROJECT_STATUS-363.md",
+   "size": 832277,
+   "sha256": "52a2302fa83b554dfe39f03b2b42d86b212d1607a99254eb059ed7a7a51994d1"
   },
   {
    "path": "chicla.policy.json",
@@ -2370,8 +2370,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 54037,
-   "sha256": "808d6741cf71285876bace73319ffc36312d8c9b5956abae49e8ed5f75f069ca"
+   "size": 54034,
+   "sha256": "ff4b976cd10b2bca8544982b1c1be875f0d52377f2d2de260ebf47d9f9bd7b20"
   },
   {
    "path": "src/latencia.js",
@@ -2397,6 +2397,11 @@
    "path": "src/limpar.js",
    "size": 4180,
    "sha256": "c8bcb788fc3d14dda1cd7c9843e1b5e7f4da5cbf58190f2ff584e778c0929079"
+  },
+  {
+   "path": "src/linhasDoResultado.js",
+   "size": 639,
+   "sha256": "865238824caa48b8cf6da4301b35e3fed78b7fbfaef2460d2db883ca0e3880b5"
   },
   {
    "path": "src/listarTurmas.js",
@@ -2552,6 +2557,11 @@
    "path": "src/testarFluxoSemelhante.js",
    "size": 13992,
    "sha256": "738883d9b79767df410451e0a09e3f0c825dc94f8a43e569dd62e4af6f08eceb"
+  },
+  {
+   "path": "src/turmaNaLista.js",
+   "size": 735,
+   "sha256": "4180495f7ce7bc70695cae73e6183ab273eb420731c7d2a757cea463dd95ae7b"
   },
   {
    "path": "src/turmasDaPagina.js",
@@ -2974,6 +2984,11 @@
    "sha256": "2d4ac5062feb3d78c3bba265ea9251e624350f396789894e51ae7ba9469821b1"
   },
   {
+   "path": "test/linhas-do-resultado.test.js",
+   "size": 1757,
+   "sha256": "292a838df0930a43bc172c4a04f47fca55028f5bf7d918429a374c263cc0f2b8"
+  },
+  {
    "path": "test/lock-pid-reutilizado.test.js",
    "size": 4277,
    "sha256": "03c8a90f089c8e108cc7cfeeaa8735c8e3dba68f5ecdc0dcc2cb90691d392d31"
@@ -3294,6 +3309,11 @@
    "sha256": "c87cf6903efe567804a9941237208e23789138bed7234b36104b6bcca3f8f3b2"
   },
   {
+   "path": "test/turma-na-lista.test.js",
+   "size": 1503,
+   "sha256": "c93761bcb7f9c6a2cd4f8a63303f3e386206cd20ece81dd36e0c4aa3be965a97"
+  },
+  {
    "path": "test/turmas-da-pagina.test.js",
    "size": 5191,
    "sha256": "4d055228600d642d9feb3ed2fa3fbdca3de5b24b9b75c5eea6cbf27b248543d9"
@@ -3330,8 +3350,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "42ec23e5dfc6c4ed5481535950dfe7ade3ec84e63b4b6ac929c0fee103701aac"
+   "size": 449,
+   "sha256": "67226184f025caacbf659275bf868a9e356ac68006ae7fe48cedcc80ee71fcc3"
   }
  ]
 }

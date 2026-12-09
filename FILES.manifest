@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	03f43f88	27791
+CHANGELOG.md	36d0d413	31290
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	24b512e2	103908
+FILES.baseline.json	14b6d20e	104671
 README.md	b85182d1	34525
 ROADMAP.md	a7d69fe8	183950
-SNIPER_PROJECT_STATUS-361.md	572e1303	829540
+SNIPER_PROJECT_STATUS-363.md	94eee9d5	832277
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -472,12 +472,13 @@ src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	01fc1a89	54037
+src/inscrever.js	6e1113e3	54034
 src/latencia.js	9775ec0d	1555
 src/leitorIcs.js	3feca734	20029
 src/ler-plataforma-cli.js	abb6c0ee	4620
 src/lerPlataforma.js	3ab0488d	3599
 src/limpar.js	7237aa0b	4180
+src/linhasDoResultado.js	a6b1a5eb	639
 src/listarTurmas.js	8b8fae59	2077
 src/lock.js	2036f457	8598
 src/login.js	b4844df2	3685
@@ -509,6 +510,7 @@ src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	a54d6de6	13992
+src/turmaNaLista.js	752c2040	735
 src/turmasDaPagina.js	ad65055e	3909
 src/verificar.js	3b9662d7	7070
 src/vigia-plataforma-cli.js	8312849b	3006
@@ -593,6 +595,7 @@ test/latencia.test.js	f96a779c	2140
 test/launchd-plist.test.js	68f3589e	2400
 test/ler-plataforma.test.js	8a6a2286	7664
 test/limpar-evidencias.test.js	20861c4b	7491
+test/linhas-do-resultado.test.js	561a7e95	1757
 test/lock-pid-reutilizado.test.js	46daee22	4277
 test/lock.test.js	4a7ae3ed	4919
 test/mock-replay.test.js	5e16cfd6	2585
@@ -657,6 +660,7 @@ test/servidor-indisponivel.test.js	a348cbc2	5404
 test/sessao-exportar-otimizar.test.js	673cf554	2515
 test/sessao.test.js	b8e2ca83	8881
 test/time-sync-warmup.test.js	ed30f537	2093
+test/turma-na-lista.test.js	ca92c318	1503
 test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-alertas.test.js	e49dcf3e	7442
 test/vigia-diferenca.test.js	61ea6735	8530
@@ -664,4 +668,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	02531c76	451
+version.mjs	345a3749	449

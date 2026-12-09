@@ -9,6 +9,7 @@ const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPush, enviarPushSemAguardar } = require('./notificacoes');
+const { linhasDoResultado } = require('./linhasDoResultado');
 const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
@@ -31,6 +32,7 @@ const {
 } = require('./nucleo');
 const { exigirServidorDisponivel } = require('./estadoHttp');
 const { decidirRespostaDoGravar, linhaDaRespostaDoServidor } = require('./respostaDoGravar');
+const { codigoDoPerfilNaLista } = require('./turmaNaLista');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
@@ -567,7 +569,8 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
             }
             const naLista = lida;
             for (const { perfil } of grupos) {
-                const codigo = (naLista.match(/[A-Z]+\d+/g) || []).find(c => new RegExp(`^${perfil}\\d+$`).test(c));
+                if (perfil === null) continue; // sem perfil não há turma a reconciliar (antes o padrão «null\d+» nunca batia)
+                const codigo = codigoDoPerfilNaLista(naLista, perfil);
                 if (codigo) mantidas.set(perfil, codigo);
             }
             ciclo.leiturasParcial.set(uc.nome, new Map(mantidas)); // só chega aqui com a lista lida
@@ -829,17 +832,13 @@ async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEspe
 }
 
 async function notificar(config, resultados, log) {
-    const linhas = resultados.map(r =>
-        `${r.uc}: ${r.sucesso ? `OK (${r.turma}${r.simulado ? ', simulado' : ''})` : `FALHOU (${r.motivo})`}`
-    );
+    const linhas = linhasDoResultado(resultados);
     await enviarPush(config, 'Resultado das inscrições', linhas.join('\n'), log);
     log('Notificação de resultado enviada (se ativa).');
 }
 
 function notificarSemAguardar(config, resultados, log) {
-    const linhas = resultados.map(r =>
-        `${r.uc}: ${r.sucesso ? `OK (${r.turma}${r.simulado ? ', simulado' : ''})` : `FALHOU (${r.motivo})`}`
-    );
+    const linhas = linhasDoResultado(resultados);
     enviarPushSemAguardar(config, 'Resultado das inscrições', linhas.join('\n'), log);
 }
 
