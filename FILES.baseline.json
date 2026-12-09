@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T23:42:39.022Z",
- "seal": "3d13231ecb4e22c22f781c74202e65aebc0ad8dea233bb02fe83078873b0dae5",
+ "created": "2026-12-09T23:44:22.273Z",
+ "seal": "31841fcdbf352115a92a623a97776d3a3efe11187442b37c1c21c6a2fa6edcd5",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 44041,
-   "sha256": "78685e0299ef2a2c6fa4f772ba02c958a540077348f85770b6b60613c22805e6"
+   "size": 44468,
+   "sha256": "fee6ddb625a9485cb87faa0fe2b2c743c2ef966b463a79964d92b4607e0eea80"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 34628,
-   "sha256": "63742d6fc498a248eea208d78bc603c3ed4a258da8fecd600aa7553856ba4abc"
+   "sha256": "79c8db689ccef4473f47aea4c37cbd7a47ab21d34909062479ae168c41dd731c"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 200607,
-   "sha256": "7811f5be39605acb56ceed23b788cc3e390f7efb7a6b6dad1908d6e2c02f5593"
+   "size": 200944,
+   "sha256": "2734370b16211c406ae579bc3ffb78713972eade0cc0621de83c26346390854d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-370.md",
-   "size": 841834,
-   "sha256": "47d1aa4d9193b4c2eef52a013cd1510d24185a26e31d7f7a894b040cfffa28e7"
+   "path": "SNIPER_PROJECT_STATUS-371.md",
+   "size": 842393,
+   "sha256": "ab790c687fa059fd0e7a0ac0c5154f84390c165e1e26d232b9c89c9155e45f0f"
   },
   {
    "path": "chicla.policy.json",
@@ -3431,7 +3431,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "64c38457f81a1655b3adcca96d7556ef7901d54e5174c40a309dadb23066f774"
+   "sha256": "10bab43f672396ebdddf9e330e97e7a79f1240d2f33a785c6fb93c72f0729fd9"
   }
  ]
 }

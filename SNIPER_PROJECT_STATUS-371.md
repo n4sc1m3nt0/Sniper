@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.370 (round 370, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.371 (round 371, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=370 · app=version.mjs ·
-app_sha256_12=515690b3e430 (of everything below the app file's own
+**Fingerprint:** seq=371 · app=version.mjs ·
+app_sha256_12=fc5524887cd6 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=b8a384717c9e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 370) · matches the
+changelog_sha256_12=160f8b9af2f2 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 371) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 371):** o dono respondeu `ok` à pergunta à parte (CLAUDE.md §1b; nenhum gate marcado): **D373 aceite** (arquivar o ficheiro de estado com `chicla archive --keep N`) e **D376 aceite** (ficheiro «já vi as boas-vindas» em `chicla.policy.json`), registadas no `ROADMAP.md`. Só docs; nenhum código mexido; `npm run check` não corrido nesta ronda (só texto). **Open decisions (R371): nenhuma.** **Próxima tarefa:** a **C5.4a** (o ajudante de escrita privada e o `auth.json` a 0600), ou o G-24, a D201 ou a R5a, à escolha do dono.
 
 **Last updated (round 370):** o dono entregou duas auditorias à 2.0.369 (núcleo e CLI/UX) e pediu o plano de trabalho no `ROADMAP.md`; depois disse `ok` (CLAUDE.md §1b; nenhum gate marcado). **Feito (só docs, nenhum código mexido):** cartões **C5.4** (C5.4a a C5.4l), **C5.5** (C5.5a a C5.5m) e **C5.6**, riscos R11 a R13, **Fase 9** com a ordem, gates **G-29 a G-32** (do dono, por fazer), e os dois relatórios em `docs/AUDIT-NUCLEO-RONDA-369.md` e `docs/AUDIT-CLI-UX-RONDA-369.md`. **Aceites com `ok`:** D370 a D372, D374, D375, D377 a D380 (a D374 revoga em parte a D96). **Corrido:** `npm run check` inteiro (raiz 1025/1025, mock, `tsc`). **Não corrido:** os testes da `cli/`, o macOS, a CLI num Terminal.app (G-24, do dono), o CI. **Notado:** a C6.1 diz «por aceitar» mas o CI já existe (`.github/workflows/ci.yml`). **Open decisions (R370): D373** (arquivar o ficheiro de estado com `chicla archive --keep N`; sugestão: sim; razão: 840 KB lidos em cada sessão; muda uma regra, só do dono; a C5.4l espera) e **D376** (ficheiro «já vi as boas-vindas» em `chicla.policy.json`; sugestão: sim; razão: as boas-vindas voltam a cada arranque; muda a política, só do dono; a C5.5h espera). **Próxima tarefa:** a **C5.4a** (o ajudante de escrita privada e o `auth.json` a 0600), ou o G-24, a D201 ou a R5a, à escolha do dono.
 
