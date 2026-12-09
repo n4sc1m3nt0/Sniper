@@ -13,6 +13,7 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
+const { guardarSessao } = require('./escritaPrivada');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
@@ -532,7 +533,7 @@ async function main({ saida = () => {} } = {}) {
         if (page.url().toLowerCase().includes('login')) {
             log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
             await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
-            await context.storageState({ path: 'auth.json' });
+            await guardarSessao(context);
         }
         await irParaListaDeInscricoes(page);
 

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T23:44:22.273Z",
- "seal": "31841fcdbf352115a92a623a97776d3a3efe11187442b37c1c21c6a2fa6edcd5",
+ "created": "2026-12-09T23:48:56.651Z",
+ "seal": "5f30f136f291ab1a1ae27aa6ab01fe9fc284d6357b6b27efbc21deef6b49f5c4",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 44468,
-   "sha256": "fee6ddb625a9485cb87faa0fe2b2c743c2ef966b463a79964d92b4607e0eea80"
+   "size": 45801,
+   "sha256": "875286660ea7e6dd12e667cf430b0d34f9fc1bfa08b2c553707abb04a2681e3d"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 34628,
-   "sha256": "79c8db689ccef4473f47aea4c37cbd7a47ab21d34909062479ae168c41dd731c"
+   "size": 34707,
+   "sha256": "3277b4c4c8ce8922fc09009007b6b85f2a814b089f933ae06bfa8d3621f0cdc6"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 200944,
-   "sha256": "2734370b16211c406ae579bc3ffb78713972eade0cc0621de83c26346390854d"
+   "size": 202655,
+   "sha256": "6419c82ea0bc190e8a61a03a42234ec9772f63e6cad831ddff19ce78c471cea8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-371.md",
-   "size": 842393,
-   "sha256": "ab790c687fa059fd0e7a0ac0c5154f84390c165e1e26d232b9c89c9155e45f0f"
+   "path": "SNIPER_PROJECT_STATUS-372.md",
+   "size": 843356,
+   "sha256": "caf182ac91874b6ef6114a366a0e7b549bea5734b3bb1be70f4cba3f3567e872"
   },
   {
    "path": "chicla.policy.json",
@@ -2334,6 +2334,11 @@
    "sha256": "9c27f310a63e30347680d051e5d9fc6462921065b61ca4766ce5cf8d4da64fac"
   },
   {
+   "path": "src/escritaPrivada.js",
+   "size": 1629,
+   "sha256": "4efadb0bfd501db3dd23b31c2c69c90c0c8e05c0ef0588a09bc75fa0885e2220"
+  },
+  {
    "path": "src/espacoDeProcura.js",
    "size": 4199,
    "sha256": "ef6c30deeb51e4b3b8a4d8007089f002fcf2b9cdb6eec182eb11b372a8090d95"
@@ -2415,8 +2420,8 @@
   },
   {
    "path": "src/inscrever.js",
-   "size": 31712,
-   "sha256": "1ca4a76dcb04eaa681017173da258857552f076dcedc2b5b4a4f2afe0cdad678"
+   "size": 31746,
+   "sha256": "804acea0b8097d8cab5eff4479c44c7fc005346b530459829b6f91d316d1980e"
   },
   {
    "path": "src/inscricaoPorOpcoes.js",
@@ -2842,6 +2847,11 @@
    "path": "test/ensaio-estado.test.js",
    "size": 3403,
    "sha256": "6fe13cde6dc8be5e4c4b3ca4350283fd16fc0e38f4fd29316452f96982e5bcb5"
+  },
+  {
+   "path": "test/escrita-privada.test.js",
+   "size": 3948,
+   "sha256": "6cc6fed8579d14fb24e2bd14fba414cd7617262463dec92278558cc76fa7bec0"
   },
   {
    "path": "test/espera-arranque.test.js",
@@ -3431,7 +3441,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "10bab43f672396ebdddf9e330e97e7a79f1240d2f33a785c6fb93c72f0729fd9"
+   "sha256": "8e352586e229a9c90ad775c37ad83f4e40e9b2610d55d7f23c17d58d0633e7e1"
   }
  ]
 }

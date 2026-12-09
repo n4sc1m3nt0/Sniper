@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	21159930	44468
+CHANGELOG.md	17fd92dd	45801
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	01f8891e	107485
+FILES.baseline.json	5491a91c	107485
 README.md	b85182d1	34525
-ROADMAP.md	aab41a9b	200944
-SNIPER_PROJECT_STATUS-371.md	cd59e7b9	842393
+ROADMAP.md	10ed96b9	202655
+SNIPER_PROJECT_STATUS-372.md	1f03d37d	843356
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -465,6 +465,7 @@ src/email.js	e0d0c058	2575
 src/ensaioCaos.js	6fbb4dee	5351
 src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
+src/escritaPrivada.js	3e88138f	1629
 src/espacoDeProcura.js	d48c6f67	4199
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
@@ -481,7 +482,7 @@ src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	e6a1b79a	31712
+src/inscrever.js	52510b6c	31746
 src/inscricaoPorOpcoes.js	2ae8ccea	7733
 src/inscricaoPorPerfis.js	8d708ca2	12083
 src/latencia.js	9775ec0d	1555
@@ -567,6 +568,7 @@ test/diagnostico-host.test.js	3c9d9407	7968
 test/email.test.js	244cd228	8310
 test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
+test/escrita-privada.test.js	4b0ba5f4	3948
 test/espera-arranque.test.js	8d945108	10168
 test/estado-agendador.test.js	c104520a	6454
 test/estado-fsync.test.js	27287b36	3276
@@ -684,4 +686,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ad3ee262	449
+version.mjs	a78f3436	449
