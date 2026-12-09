@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-08T13:30:30.006Z",
- "seal": "71a166451a9c45f9eccb0f74d726c85b73fec46d913ad9efb87b9bcc8ad1be34",
+ "created": "2026-12-08T19:17:53.516Z",
+ "seal": "05ae82139f5880ce1bbb10874fdce9e270d296dfd0da6e4a6487f722b9ca0aa9",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23921,
-   "sha256": "c9d850018152011fe68d2c4b7d265bf6db25a5d1ee070233003df3da8da32c5b"
+   "size": 25967,
+   "sha256": "d3bd32f5768b529cdf372b2b8ae5df6569fee69e0e78bc169be0ca6161aa67b2"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 33175,
-   "sha256": "68c4b97f8c83c3e57b0b49e1f67532cd415755b9750229bc4e1b5b34d7a3ae83"
+   "size": 33229,
+   "sha256": "5b2a3e87308d30f7e6ea090d09489d871215964b27275130ac914d975fe5357a"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 174582,
-   "sha256": "540cbb06b3b67f8ba2e4ae7a90e9af1568d338f3c3c6454275f149339c555164"
+   "size": 175027,
+   "sha256": "62c56a4858d4987890f7286eb75a7ee084d365efc30ac251d353d24db4325e4a"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-351.md",
-   "size": 811762,
-   "sha256": "1b250810dcac36467e84adeffed922d8e513a65b0848b0b6875d5be4fbf9551f"
+   "path": "SNIPER_PROJECT_STATUS-352.md",
+   "size": 813178,
+   "sha256": "9d5bc136014b3368d5f1771299f614840d31da1b7fcb4b2230dfd2b4b50ebb2b"
   },
   {
    "path": "chicla.policy.json",
@@ -85,13 +85,13 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 45347,
-   "sha256": "6c90927c1723c6c3b8f51a2b78164d6e49e7d1d50264af94ad7def656abe16f2"
+   "size": 45397,
+   "sha256": "d54281524c9e398f254a130dd29bf172679c33a96355450910d3cbfe0efac21f"
   },
   {
    "path": "cli/src/armar-gravacao.js",
-   "size": 5773,
-   "sha256": "aed44db8e307641c49070813314365ac5029ca6a0c74ec83537e7ddbf95c58e1"
+   "size": 6372,
+   "sha256": "5aa292e148ee8b6a2df04dfd0cb7482e05dec6a8af58bd1889e1f38c8711c827"
   },
   {
    "path": "cli/src/aspeto.js",
@@ -165,8 +165,8 @@
   },
   {
    "path": "cli/src/ecra-assistente.js",
-   "size": 27345,
-   "sha256": "fc47bfedc68edb5c5ac4c75a9d5e78c8a2d2ac83fb6cbc89b5102e8c8a36f9f0"
+   "size": 28016,
+   "sha256": "0cebf3aabb68446c634308640d411b78a7f9ab8724c984a8f5b2eb3c3e09ff28"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -215,8 +215,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 12717,
-   "sha256": "ed59d403cd7b497b2132daeeef0ccfcfe63e454d5e52a08caf46e95a63c3bbb5"
+   "size": 12957,
+   "sha256": "8b89f58f8b6886a427cb3e72153f0b1b4926cb5cab1050f68c6e0a360adcdbf4"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -367,6 +367,11 @@
    "path": "cli/test/a6b-armar-gravacao-nucleo.test.js",
    "size": 11087,
    "sha256": "d4d5fbca402dabdff2b4fdd92e945286a9b12e1efe6e4faaadf71e6dcc253af9"
+  },
+  {
+   "path": "cli/test/a6b2-ligacao-do-armar.test.js",
+   "size": 10837,
+   "sha256": "99b27927577ab15756b72f6faf85900bef721ad099fe93f529799b06bf8cd5b2"
   },
   {
    "path": "cli/test/a7-controlo-manual-avancado.test.js",
@@ -995,8 +1000,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 39951,
-   "sha256": "de6531369e9548267d048e8af8040e2bbf435c1e45ba5b8f6dae792fac3caed1"
+   "size": 40021,
+   "sha256": "b030158d73678b7a997b46668f53cd8676856cf3086232d43dae24d582c1799b"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -3286,7 +3291,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "a20f153c83908858473a9e149da2c00babbdf99acc161eda9064b2411fa1888e"
+   "sha256": "3ccb6cbcb07d8186d558f8624fcf03fca363291f7e0b466975d77a9dcb17fa54"
   }
  ]
 }

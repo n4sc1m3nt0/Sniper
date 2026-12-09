@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=351 · app=version.mjs ·
-app_sha256_12=735e151268cf (of everything below the app file's own
+**Fingerprint:** seq=352 · app=version.mjs ·
+app_sha256_12=394bdec85320 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=8faf11f7f2df (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 351) · matches the
+changelog_sha256_12=155adce59651 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 352) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 352):** o dono disse `instala npm chicla e avança` (aceita a **D333**; CLAUDE.md §1b; nenhum gate marcado). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (657/657). **Feito: A6-2b.** A `entrada.js` dá à app `lerConta` e `armarGravacao` (o `sim: true` que arma está só ali, numa só linha de código da CLI; fora da demonstração); a `app.js` passa-os ao `FluxoAssistente`, que lê a conta uma vez ao escrever o config.json e tem `armar` (resultado em `e.current.armado`) por chamar; `armarEResultado` em `cli/src/armar-gravacao.js`. **Corrido:** `cli` 1239/1239 (1230 + 9; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 9 testes novos (6 vistos a falhar antes, 3 guardas); 8 mutantes vermelhos (1 sobreviveu à 1.ª versão e deu um teste). **Não corrido:** a A6-2c e a A6-2d (o ecrã não mudou e nada chama `armar`), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Notado, não corrigido:** o desenho dizia `principal.js`; as ligações vivem na `entrada.js` (tabela corrigida); `armar` e `armado` ficam sem leitor até à A6-2c. **Open decisions (R352): nenhuma.** **Próxima tarefa:** a **A6-2c** (o ecrã pede o «sim»: fase no «feito» com as linhas do pedido e o campo; só o «sim» escrito arma; cabe em 80×24).
 
 **Last updated (round 351):** o dono disse `instala npm chicla e avança` (aceita as sugestões da **D328** a **D332**; CLAUDE.md §1b; nenhum gate marcado). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (655/655). **Feito: A6-2a.** `cli/src/armar-gravacao.js` (núcleo puro, não escreve nada): `armarPorPedir` (a fase só existe no «feito», com config escrito, `DRY_RUN=true` escrito à chegada ou nesta sessão, automação resolvida (sem automação neste computador, já ligada ou instalada agora; por instalar, a instalar ou falhada, não), hora H e conta à vista e nada armado), `linhasDoPedido` (modo, hora H, até 5 horas por UC, conta, frase do bot, pedido do «sim»; texto limpo de controlos e cortado), `fraseDaFalhaAoArmar` (uma frase fixa por código; o resto cai na da escrita) e `contaDoTexto`/`lerConta` (D331: só o utilizador, e só com palavra-passe preenchida; a palavra-passe nunca sai). **Corrido:** `cli` 1230/1230 (1215 + 15; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 15 testes novos vistos a falhar antes (módulo em falta); 14 mutantes vermelhos (2 sobreviveram à 1.ª versão e deram dois testes novos). **Não corrido:** a A6-2b a A6-2d (nada chama ainda o módulo; o ecrã e o iA não mudaram), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Notado, não corrigido:** o `linhasDoPedido` aceita horas por UC mas o `resumoDaProposta` só dá a hora H comum; a A6-2b decide se alguma vez há horas por UC. **Open decisions (R351): D333** (depois de uma automação que falhou a fase de armar não aparece, porque «grava sozinho na hora H» não seria verdade; sugestão: sim; razão: mais seguro, e o dono volta a correr o iA ou a Automação; alternativa: aparecer com a frase de «sem automação»). **Próxima tarefa:** a **A6-2b** (a ligação, sem desenho; `lerConta` e `armarGravacao` como props opcionais do `FluxoAssistente`).
 

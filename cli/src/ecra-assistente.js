@@ -13,6 +13,7 @@ import { resumoDoAssistente, resumoDaProposta, resumoDoAplicar } from './assiste
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { Tecla } from './ecra-ensaio.js';
 import { automacaoLigada } from './automacao.js';
+import { armarEResultado } from './armar-gravacao.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
 
 const MAXIMO_DE_LINHAS = 500;
@@ -209,8 +210,8 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não consegui arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao }) {
-    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null });
+export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
+    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -254,6 +255,8 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         if (resumo.escrito && lerModoEnv && escreverModo) { try { s.modoEnv = lerModoEnv() ?? null; } catch { s.modoEnv = null; } } // A4c-2: só quando o config.json foi escrito
         s.auto = null;
         if (resumo.escrito && lerAutomacao && executarAutomacao) { try { s.auto = { dados: lerAutomacao() ?? null, aCorrer: false, resultado: null }; } catch { s.auto = null; } } // A5: só quando o config.json foi escrito e há automação neste computador
+        s.conta = null; s.armado = null;
+        if (resumo.escrito && lerConta && armarGravacao) { try { s.conta = lerConta() ?? null; } catch { s.conta = null; } } // A6-2b (D331): só o utilizador; ainda nada o mostra (A6-2c)
         s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
     });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
@@ -261,6 +264,12 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
     const escreverOModo = () => { // A4c-2 (D322): só `DRY_RUN=true`; a função não recebe valor nenhum
         const s = e.current;
         try { s.modoFeito = { mudou: Boolean(escreverModo().mudou) }; } catch (err) { s.modoFeito = { erro: String(/** @type {any} */ (err)?.codigo ?? 'erro-de-escrita').slice(0, 40) }; }
+        s.texto = ''; s.cursor = 0;
+        redesenhar();
+    };
+    const armar = () => { // A6-2b: ainda sem tecla que a chame; a A6-2c liga-a ao «sim» escrito do pedido. `armarGravacao` não recebe valor nenhum (o «sim» fixo está em `entrada.js`)
+        const s = e.current;
+        s.armado = armarEResultado(armarGravacao);
         s.texto = ''; s.cursor = 0;
         redesenhar();
     };

@@ -77,3 +77,13 @@ export function contaDoTexto(texto) {
 export function lerConta(caminho = '.env') {
     try { return contaDoTexto(readFileSync(caminho, 'utf8')); } catch { return { utilizador: null }; }
 }
+
+/**
+ * A6-2b: corre a escrita que arma a gravação real (`armar`, que vem de `entrada.js`) e devolve só o que o ecrã precisa: `{ mudou }` ou `{ erro }` com o código (cortado).
+ * Nunca lança e nunca deixa passar a mensagem do erro, que pode trazer o caminho ou o que está no ficheiro.
+ * @param {() => { mudou?: boolean }} armar
+ * @returns {{ mudou: boolean } | { erro: string }}
+ */
+export function armarEResultado(armar) {
+    try { return { mudou: Boolean(armar()?.mudou) }; } catch (err) { return { erro: String(/** @type {any} */ (err)?.codigo ?? 'erro-de-escrita').slice(0, 40) }; }
+}
