@@ -13,7 +13,7 @@ import { resumoDoAssistente, resumoDaProposta, resumoDoAplicar } from './assiste
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { Tecla } from './ecra-ensaio.js';
 import { automacaoLigada } from './automacao.js';
-import { armarEResultado } from './armar-gravacao.js';
+import { armarEResultado, armarPorPedir, linhasDoPedido, fraseDaFalhaAoArmar } from './armar-gravacao.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
 
 const MAXIMO_DE_LINHAS = 500;
@@ -127,7 +127,20 @@ function LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito }
         h(Box, { key: 'pedido-auto', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para instalar a automação: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))];
 }
 
-function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '', cursor = 0, auto = null }) {
+/** A6-2c (D209, D318, D329): a fase de armar a gravação real, no «feito», depois do modo e da automação: o pedido do «sim» ou, fechado o pedido, só o resultado (o resto do «feito» sai, para caber em 80×24 e não contradizer). */
+function Armar({ interior, auto, proposta, conta, armado, texto, cursor }) {
+    const resultado = armado?.erro ? [linha('armado-erro', armado.erro === 'sem-confirmacao' ? T.aviso : T.vermelho, fraseDaFalhaAoArmar(armado.erro))]
+        : [linha('armado-ok', T.aviso, armado?.mudou ? 'DRY_RUN=false escrito no .env. O bot passa a gravar a sério na hora H.' : 'O .env já tinha DRY_RUN=false: não escrevi nada. O bot grava a sério.')];
+    if (armado) return [titulo('GRAVAÇÃO REAL', interior), ...resultado];
+    const automacao = Boolean(auto?.dados?.plano?.ok) && (auto.resultado?.ok === true || automacaoLigada(auto.dados.estado));
+    const cor = { modo: T.vermelho, horaH: T.dados, conta: T.dados, sozinho: T.aviso, pedido: T.vermelho };
+    return [titulo('GRAVAÇÃO REAL', interior),
+        ...linhasDoPedido({ horaH: String(proposta.horaH), conta: { utilizador: conta.utilizador }, automacao }).map(l => linha(l.chave, cor[l.chave] ?? T.texto, l.texto)),
+        h(Box, { key: 'campo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, '> '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))];
+}
+
+function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '', cursor = 0, auto = null, proposta = null, conta = null, armado = null }) {
+    if (aplicado.escrito && (armado || armarPorPedir({ fase: 'feito', aplicado, modoEnv, modoFeito, auto, proposta, conta, armado }))) return Armar({ interior, auto, proposta, conta, armado, texto, cursor });
     const modo = aplicado.escrito && modoEnv && modoEnv !== 'simulacao-escrita' ? [
         vazia('sp-modo'),
         linha('modo', modoEnv === 'gravacao' ? T.vermelho : T.aviso, TEXTO_DO_MODO[modoEnv] ?? TEXTO_DO_MODO.desconhecido),
@@ -176,18 +189,19 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null }) {
+export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const campoDaAuto = automacaoPorEscrever({ fase, aplicado, modoEnv, modoFeito, auto }); // A5: o campo do «sim» da automação
-    const campoDoModo = modoPorEscrever({ fase, aplicado, modoEnv, modoFeito }) || campoDaAuto;
+    const campoDoArmar = armarPorPedir({ fase, aplicado, modoEnv, modoFeito, auto, proposta, conta, armado }); // A6-2c: o campo do «sim» para armar a gravação real
+    const campoDoModo = modoPorEscrever({ fase, aplicado, modoEnv, modoFeito }) || campoDaAuto || campoDoArmar;
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
-                        : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? (campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+                        : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('ASSISTENTE', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
@@ -195,7 +209,7 @@ export function EcraAssistente({ modo, hora, colunas, linhas, fase, bloqueio = n
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
                             : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'ASSISTENTE · A ESCREVER', inicio: 'A escrever o config.json…' })
-                                : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto })
+                                : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
@@ -260,7 +274,7 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
     });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
-    const comCampo = f => f.fase === 'aviso' || (f.fase === 'proposta' && f.proposta?.diff?.estado === 'mudancas') || modoPorEscrever(f) || automacaoPorEscrever(f);
+    const comCampo = f => f.fase === 'aviso' || (f.fase === 'proposta' && f.proposta?.diff?.estado === 'mudancas') || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
     const escreverOModo = () => { // A4c-2 (D322): só `DRY_RUN=true`; a função não recebe valor nenhum
         const s = e.current;
         try { s.modoFeito = { mudou: Boolean(escreverModo().mudou) }; } catch (err) { s.modoFeito = { erro: String(/** @type {any} */ (err)?.codigo ?? 'erro-de-escrita').slice(0, 40) }; }
@@ -271,6 +285,11 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         const s = e.current;
         s.armado = armarEResultado(armarGravacao);
         s.texto = ''; s.cursor = 0;
+        redesenhar();
+    };
+    const recusarArmar = () => { // A6-2c: uma resposta que não é «sim» fecha o pedido em simulação; `armarGravacao` não é chamado
+        const s = e.current;
+        s.armado = { erro: 'sem-confirmacao' }; s.texto = ''; s.cursor = 0;
         redesenhar();
     };
     const vivo = useRef(true);
@@ -303,6 +322,7 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
             if (destino) { aoAbrirManual(destino.ecra); return; }
         }
         if (comCampo(s)) {
+            if (chave.return && armarPorPedir(s)) { const resposta = s.texto.trim().toLowerCase(); if (resposta === PEDIDO_DO_SIM) armar(); else if (resposta) recusarArmar(); return; } // A6-2c: o campo vazio não conta como resposta
             if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : s.fase === 'feito' ? (modoPorEscrever(s) ? escreverOModo : instalarAutomacao) : escrever)(); return; }
             const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });
             if (novo) aplicar(novo);
@@ -321,6 +341,6 @@ export function FluxoAssistente({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     });
-    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito, auto } = e.current;
-    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
+    return h(EcraAssistente, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-08T19:17:53.516Z",
- "seal": "05ae82139f5880ce1bbb10874fdce9e270d296dfd0da6e4a6487f722b9ca0aa9",
+ "created": "2026-12-09T03:39:11.986Z",
+ "seal": "406175f14507bfa20d26be43086d25b545aa4609b7944d8b542e69a5ef9be1cb",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25967,
-   "sha256": "d3bd32f5768b529cdf372b2b8ae5df6569fee69e0e78bc169be0ca6161aa67b2"
+   "size": 28400,
+   "sha256": "3264e999a73dcac9d83a73d32e88f7e019bf6a8bd3f7642f4a13d3dfaab9d7d5"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 33229,
-   "sha256": "5b2a3e87308d30f7e6ea090d09489d871215964b27275130ac914d975fe5357a"
+   "size": 33281,
+   "sha256": "74a378adb88dad1febf80311918cadd30c145b7c5132df8a35178c1dc2779546"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 175027,
-   "sha256": "62c56a4858d4987890f7286eb75a7ee084d365efc30ac251d353d24db4325e4a"
+   "size": 175495,
+   "sha256": "d2c4de7d5f0ff499b89dcf73dc2b50562c131f701fa745e6b698d1d6d0378589"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-352.md",
-   "size": 813178,
-   "sha256": "9d5bc136014b3368d5f1771299f614840d31da1b7fcb4b2230dfd2b4b50ebb2b"
+   "path": "SNIPER_PROJECT_STATUS-353.md",
+   "size": 814964,
+   "sha256": "d327c17904308ba478dbeaf7fdc04dca828cf571faff2283973983377b701dca"
   },
   {
    "path": "chicla.policy.json",
@@ -165,8 +165,8 @@
   },
   {
    "path": "cli/src/ecra-assistente.js",
-   "size": 28016,
-   "sha256": "0cebf3aabb68446c634308640d411b78a7f9ab8724c984a8f5b2eb3c3e09ff28"
+   "size": 30619,
+   "sha256": "6cee4adc1fbbb6bb227f40732c60d6126a00030dea1915212d1c5126679c6b48"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -372,6 +372,11 @@
    "path": "cli/test/a6b2-ligacao-do-armar.test.js",
    "size": 10837,
    "sha256": "99b27927577ab15756b72f6faf85900bef721ad099fe93f529799b06bf8cd5b2"
+  },
+  {
+   "path": "cli/test/a6c-ecra-pede-o-sim.test.js",
+   "size": 10820,
+   "sha256": "221e44edfdc709273f017afacc802e89f2ed16640354ce2451947744df0e3037"
   },
   {
    "path": "cli/test/a7-controlo-manual-avancado.test.js",
@@ -1000,8 +1005,8 @@
   },
   {
    "path": "docs/DESIGN-iA.md",
-   "size": 40021,
-   "sha256": "b030158d73678b7a997b46668f53cd8676856cf3086232d43dae24d582c1799b"
+   "size": 40046,
+   "sha256": "8fc4d0d6cd62c0f7b12455b1e83f8d386bd36e5c2937f1833c0d547aafd0977c"
   },
   {
    "path": "docs/HEARTBEAT.md",
@@ -3291,7 +3296,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "3ccb6cbcb07d8186d558f8624fcf03fca363291f7e0b466975d77a9dcb17fa54"
+   "sha256": "3683c6559a269fc05b5c1df7a317afda01d303cf6411b0c7f4357fc4da03ecad"
   }
  ]
 }

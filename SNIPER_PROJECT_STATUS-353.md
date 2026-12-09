@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=352 · app=version.mjs ·
-app_sha256_12=394bdec85320 (of everything below the app file's own
+**Fingerprint:** seq=353 · app=version.mjs ·
+app_sha256_12=45c1e5df3083 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=155adce59651 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 352) · matches the
+changelog_sha256_12=364890085530 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 353) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 353):** o dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A6-2c**; CLAUDE.md §1b; nenhum gate marcado). `bump-round --verify` e `check-manifest` limpos à chegada (658/658). **Feito: A6-2c.** O «feito» do iA ganha a fase de armar a gravação real (`cli/src/ecra-assistente.js`): linhas do pedido (modo, hora H, conta, se grava sozinho) e campo; só o «sim» escrito chama `armarGravacao`; outra resposta fecha o pedido em simulação sem chamar nada; Esc volta; `q` é letra do campo; fechado o pedido, só o resultado (frase fixa por código). **Corrido:** `cli` 1252/1252 (1239 + 13; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 13 testes novos (9 vistos a falhar antes, 4 guardas); 10 mutantes (9 vermelhos, 1 equivalente). **Não corrido:** a A6-2d, o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Escolhas minhas:** a página de armar substitui o resto do «feito» (cabe em 80×24; o despertar da automação deixa de se ver aí); o campo vazio não conta como resposta; o resultado é mínimo até à A6-2d; o rodapé diz «Esc volta» (vocabulário D304). **Open decisions (R353): D334** (com o `.env` a dizer `DRY_RUN=false` e o dono a pôr simulação, a fase de armar não abre nessa corrida, é o núcleo da A6-2a; para armar corre-se o iA outra vez; sugestão: manter; razão: quem acabou de escolher simulação não é convidado logo a gravar a sério; alternativa: abrir a fase logo a seguir). **Próxima tarefa:** a **A6-2d** (resultado completo: aviso de que grava a sério, Mac ligado à corrente, como voltar atrás; troca dos textos «gravar a sério não é com o assistente»; ajuda `?`, README e docs).
 
 **Last updated (round 352):** o dono disse `instala npm chicla e avança` (aceita a **D333**; CLAUDE.md §1b; nenhum gate marcado). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (657/657). **Feito: A6-2b.** A `entrada.js` dá à app `lerConta` e `armarGravacao` (o `sim: true` que arma está só ali, numa só linha de código da CLI; fora da demonstração); a `app.js` passa-os ao `FluxoAssistente`, que lê a conta uma vez ao escrever o config.json e tem `armar` (resultado em `e.current.armado`) por chamar; `armarEResultado` em `cli/src/armar-gravacao.js`. **Corrido:** `cli` 1239/1239 (1230 + 9; em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos; 9 testes novos (6 vistos a falhar antes, 3 guardas); 8 mutantes vermelhos (1 sobreviveu à 1.ª versão e deu um teste). **Não corrido:** a A6-2c e a A6-2d (o ecrã não mudou e nada chama `armar`), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Este agente não correu o bot nem gravou nada a sério (regra 1). **Notado, não corrigido:** o desenho dizia `principal.js`; as ligações vivem na `entrada.js` (tabela corrigida); `armar` e `armado` ficam sem leitor até à A6-2c. **Open decisions (R352): nenhuma.** **Próxima tarefa:** a **A6-2c** (o ecrã pede o «sim»: fase no «feito» com as linhas do pedido e o campo; só o «sim» escrito arma; cabe em 80×24).
 
