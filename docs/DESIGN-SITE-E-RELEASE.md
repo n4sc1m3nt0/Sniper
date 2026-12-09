@@ -1,4 +1,4 @@
-# Design do site e da release — instalar, atualizar e confiar (R357; revisto na R358, só docs)
+# Design do site e da release — instalar, atualizar e confiar (R357; revisto na R358; o site passa a `docs/DESIGN-SITE.md` na R359; só docs)
 
 Pedido do dono na ronda 357: o site é HTML **dentro do próprio projeto**, com a **Vercel** (publica ao dar *push*) e as **releases do GitHub** como fonte da última versão, com o `curl` a servir a mais recente e uma mensagem de atualização; e «uma maneira *no compromise* de garantir a melhor experiência possível para o utilizador, mantendo o nosso workflow do Chicla e a integração». **D336 a D343 aceites com `ok` na R357.**
 
@@ -120,6 +120,8 @@ Hoje o zip é a árvore toda (6,06 MB comprimidos). O que pesa **não** é o his
 
 ## 10. A página (C6.3, D203)
 
+> **Substituída na R359 por `docs/DESIGN-SITE.md`** (D351 a D359): o site passa a um projeto Astro em `site/`, com várias páginas, JavaScript onde for útil e cabeçalhos de segurança no `vercel.json`; a regra «funciona sem JavaScript» e a página de avisos caem. O que está abaixo fica só como história; o que não é do site (a release, a assinatura, o `publicar`, o ensaio) não mudou.
+
 - `site/index.html`, estático, em português, rápido, sem analytics nem recursos de terceiros; funciona sem JavaScript (a linha do comando e o aviso estão no HTML) e melhora com ele: botão de copiar, separador do sistema escolhido sozinho, versão, data e «o que mudou» lidos do `latest.json` (com texto estático e a ligação à página de releases se falhar).
 - Leva: o que é o Sniper; o aviso (conta real; simula por omissão, D28; o aluno é responsável); o que é público e o que não é (secção 1); requisitos; **a linha do comando**; a alternativa «descarregar, ler e correr»; as **impressões digitais das duas chaves**; o histórico de versões (a ligação às releases do `sniper-releases`); os limites da S8, da secção 5 e da secção 7; a ligação para a documentação.
 - A Vercel serve só ficheiros estáticos. O `vercel.json` tem **só redirecionamentos** (`/install` e `/latest.json` para os endereços do GitHub), sem funções e sem variáveis de ambiente: **não há segredos na Vercel**, por isso uma pré-visualização de um branch não tem nada para ler. A ligação «descarregar o zip» da página vem do `latest.json` e, sem JavaScript, leva à página `…/releases/latest`.
@@ -129,8 +131,8 @@ Hoje o zip é a árvore toda (6,06 MB comprimidos). O que pesa **não** é o his
 
 | Ficheiro | O que é |
 | --- | --- |
-| `site/index.html`, `site/install`, (depois) `site/install.ps1` | a página e os instaladores servidos |
-| `vercel.json` | só redirecionamentos estáticos |
+| `site/` (R359: projeto Astro, `docs/DESIGN-SITE.md`), `site/install`, (depois) `site/install.ps1` | o site e os instaladores servidos |
+| `vercel.json` | redirecionamentos, `rewrites` de `/latest.json` e `/versoes.json` e cabeçalhos de segurança (R359, D355; sem funções) |
 | `src/assinatura.js`, `src/chavePublica.js`, `src/chaves.inicial.json` | verificar ed25519, a lista de chaves, a série e o retrocesso (cliente e instalador) |
 | `scripts/chaves.js` | gerar as duas chaves, cifrá-las, mostrar as impressões digitais (o dono corre-o, G-25) |
 | `scripts/publicar.js` | o comando do dono (secção 6) |
@@ -163,7 +165,7 @@ Ordem sugerida: R1, R2, R3, R4, R5, R6, R10, R9a, R7, R9b; a R8 antes do G-25.
 ## 12. Gates (só o dono; o agente nunca marca nenhum)
 
 - **G-13** (já existe): o repositório privado no GitHub e o Actions ligado.
-- **G-14** (revisto na R358): escolher o **domínio** e ligar o **projeto da Vercel** ao repositório (Git integration), com `site/` e **sem** `api/` nem variáveis de ambiente.
+- **G-14** (revisto na R358): escolher o **domínio** e ligar o **projeto da Vercel** ao repositório (Git integration), com `site/` e **sem** `api/` nem variáveis de ambiente (R359: o site é um projeto Astro; a raiz do projeto na Vercel e o comando de build ficam por ver na R5a).
 - **G-25** (revisto na R358): gerar as **duas** chaves ed25519 (principal e reserva), **cifradas**; guardar a reserva offline noutro sítio; dizer as duas impressões digitais.
 - **G-26: cancelado na R358** (D344: já não há token).
 - **G-27** (reescrito na R358): o ensaio da primeira release de ponta a ponta com `npm run publicar -- vX.Y.Z --confirmar`; ver o ensaio em macOS e Ubuntu passar contra a prerelease; promover; e o `curl | sh` numa conta de utilizador limpa do Mac. Confirmar também o que a secção 10 dá por não visto. **Substitui o G-23** quando a R3 estiver feita.
@@ -179,6 +181,8 @@ Ordem sugerida: R1, R2, R3, R4, R5, R6, R10, R9a, R7, R9b; a R8 antes do G-25.
 - **D346:** **duas chaves com papéis diferentes** desde a primeira versão: a principal assina as releases, a reserva (offline) assina só a lista de chaves autorizadas; privadas cifradas; assinatura com prefixo de domínio; `minimo` no `latest.json`. Razão: perder a principal não custa nada, e o roubo tem saída; a rotação fica desenhada de raiz.
 - **D347:** zip dos utilizadores **curado por lista de permissão**, derivado do zip completo verificado, com auditoria do conteúdo, licença e aviso; `npm ci --omit=dev`. Razão: menos exposição e cerca de 0,7 MB em vez de 6,06 MB. Depende da D348.
 - **D348:** ensaio de instalação em macOS e Ubuntu limpos, **contra a prerelease pública e com a assinatura verdadeira**, antes de poder ser «latest». Razão: cada release provada instalável, sem chave de teste na CLI. Não prova que inscreve nem toca nos G-7 a G-9.
+
+**Aceites na R359 (`ok`; o desenho do site está em `docs/DESIGN-SITE.md`):** **D351** o site é Astro com ilhas de JavaScript, MDX e TypeScript (as dependências do `site/` estão listadas lá). **D352** as páginas (sem termos nem avisos legais). **D353** exceção de tamanho das rondas só para `site/` (o CLAUDE.md muda só com um `ok` à parte). **D354** a política do Chicla ignora `site/node_modules` e `site/dist` (também à parte). **D355** cabeçalhos e CSP estrita no `vercel.json`. **D356** público mas não listado. **D357** só português. **D358** sem analytics; descarregamentos pelo contador do GitHub. **D359** (do dono) JavaScript onde quiser, sem avisos legais; as impressões digitais e os comandos de verificação ficam em HTML puro. A **D335** fica respondida: a próxima tarefa de código é a **R5a**.
 
 **Por decidir (R358):** **D335** a próxima tarefa de código. **D349** a regra no CLAUDE.md (secção 5) e a política do Chicla: o agente nunca corre `publicar`, nunca lê nem copia as chaves, e a lista de ficheiros do `chicla.policy.json` ganha as chaves (a R8). **D350** o fluxo por branch em vez de colar o zip (muda o CLAUDE.md, secção 4); pré-requisitos a fechar antes: um gate para ligar o repositório à sessão (o G-13 não o cobre), `main` protegido (PR obrigatório, sem *force-push*), as tags `v*` só do dono, o agente nunca faz *merge*, tag nem `--force`, e redefinir o «zip anterior» do `--against` e do `git-plan`.
 
