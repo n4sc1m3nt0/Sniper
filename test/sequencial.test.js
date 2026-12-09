@@ -45,7 +45,7 @@ function preparar(ucs) {
 /** @param {any} ucs @param {any} estado @param {any} [sinal] @param {number} [timeoutMs] @param {any} [latencia] */
 const correr = (ucs, estado, sinal = null, timeoutMs = 3000, latencia = null) => { // curto: um ciclo que não acaba tem de falhar depressa, não ao fim de minutos
     const logs = [];
-    return processarTodasSequencialmente(paginaFalsa(), ucs, m => logs.push(m), timeoutMs, { utilizador: 'x', password: 'x' }, {}, estado, sinal, latencia)
+    return processarTodasSequencialmente(paginaFalsa(), ucs, { log: m => logs.push(m), timeoutEsperaMs: timeoutMs, credenciais: { utilizador: 'x', password: 'x' }, config: {}, estadoExecucao: estado, sinalAbort: sinal, latencia })
         .then(resultados => ({ resultados, logs }));
 };
 const noDisco = (nome) => JSON.parse(fs.readFileSync(/** @type {string} */ (process.env.ESTADO_PATH), 'utf8')).ucs[nome];

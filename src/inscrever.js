@@ -690,15 +690,11 @@ function configurarTimeoutDaPagina(page, restanteMs) {
  * tempo limite global esgotar.
  * @param {any} page
  * @param {any[]} ucsIniciais
- * @param {(mensagem: string) => void} log
- * @param {number} timeoutEsperaMs
- * @param {any} credenciais
- * @param {any} [config]
- * @param {any} [estadoExecucao]
- * @param {AbortSignal | null} [sinalAbort]
- * @param {any} [latencia]
+ * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any }} opcoes
+ *   R365: um objeto em vez de nove parâmetros posicionais; `log`, `timeoutEsperaMs` e `credenciais` são obrigatórios.
  */
-async function processarTodasSequencialmente(page, ucsIniciais, log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null) {
+async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
+    const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null } = opcoes;
     page.on('dialog', async dialog => {
         log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
         await dialog.accept().catch(() => {});
@@ -923,7 +919,7 @@ async function main({ saida = () => {} } = {}) {
             });
         }
         if (controller.signal.aborted) return;
-        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, log, timeoutEsperaMs, credenciais, config, estadoExecucao, controller.signal, medidorLatencia);
+        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia });
 
         log('Resumo final:');
         for (const r of resultados) {
