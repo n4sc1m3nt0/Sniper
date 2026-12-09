@@ -1,4 +1,6 @@
-# Design do site — o melhor possível (R359, só docs)
+# Design do site — o melhor possível (R359), versão enxuta (R360, só docs)
+
+**R360 — revisão: o plano estava inflacionado para o que se pediu.** O dono trouxe uma análise que deixa a arquitetura como está (site estático, sem funções nem token, `latest.json` assinado, impressões digitais em HTML puro, sem analytics nem recursos de terceiros) e corta o que há à volta. **D360 a D366 aceites com `ok`** (CLAUDE.md §1b) e **substituem o que o resto deste documento diz em contrário**: R5 em **três fatias** (D360); site **só escuro** (D361); demonstração em **quadros SVG com um passador mínimo, sem leitor próprio** (D362); **sem MDX, sem `@astrojs/rss` e `feed.xml`, sem `@astrojs/sitemap`** (D363); testes reduzidos a `check-site.js` e `axe`, **sem regressão visual, Lighthouse nem orçamentos como portões** (D364); **quatro páginas** (D365); **ordem: G-24 primeiro, depois a R5a** (D366). As secções abaixo já estão reescritas; o que mudou está marcado «(R360)».
 
 Pedido do dono na ronda 359: «um website profissional completo», sem compromissos; onde uma regra já definida atrapalhar, muda-se a regra. Este documento **substitui a secção 10 («A página») e o que a secção 11 diz de `site/` e `vercel.json`** do `docs/DESIGN-SITE-E-RELEASE.md`; o resto desse desenho (repositório público de releases, assinatura, publicar, ensaio) **não muda**. **D351 a D359 aceites com `ok` na R359** (CLAUDE.md §1b), menos a mudança dos ficheiros de regras, que se pede à parte (secção 9).
 
@@ -8,8 +10,8 @@ Um aluno chega, percebe em 30 segundos o que o Sniper faz, **vê-o a funcionar**
 
 ## 2. Decisões desta ronda
 
-- **D351 — a tecnologia.** **Astro** (saída estática) com **ilhas** de JavaScript, **MDX** e **TypeScript**, em vez de HTML à mão. Razão: várias páginas com o mesmo cabeçalho e rodapé, notas de versão geradas do Markdown, tema, imagens de partilha e mapa do site de raiz, sem servidor nem funções (D344). O Next.js e uma aplicação de página única ficam recusados: servidor e dependências a mais, e o site não precisa de estado no servidor. **Dependências do `site/` pedidas já** (o `ok` à D351 cobre esta lista; qualquer outra pede-se à parte): `astro`, `@astrojs/mdx`, `@astrojs/sitemap`, `@astrojs/rss`, `typescript`, `@axe-core/playwright`. Versões fixadas e `package-lock.json` no `site/`; nada disto entra no zip dos utilizadores.
-- **D352 — as páginas.** Início; Como funciona; Instalar; Segurança; Versões (e uma página por versão); FAQ; Documentação. Mais `404`, `sitemap.xml`, `feed.xml` (Atom), `/.well-known/security.txt`, `robots.txt` e as imagens de partilha. **Sem página de termos nem avisos legais** (pedido do dono).
+- **D351 — a tecnologia.** **Astro** (saída estática) com **ilhas** de JavaScript e **TypeScript**, em vez de HTML à mão (R360: sem MDX; Markdown simples chega para as notas). Razão: poucas páginas com o mesmo cabeçalho e rodapé e notas de versão geradas do Markdown, sem servidor nem funções (D344). O Next.js e uma aplicação de página única ficam recusados: servidor e dependências a mais, e o site não precisa de estado no servidor. **Dependências do `site/` pedidas já** (o `ok` à D351 cobre esta lista; qualquer outra pede-se à parte): `astro`, `typescript`, `@axe-core/playwright` (R360: saem `@astrojs/mdx`, `@astrojs/sitemap` e `@astrojs/rss`, D363). Versões fixadas e `package-lock.json` no `site/`; nada disto entra no zip dos utilizadores.
+- **D352 — as páginas.** **(R360, D365)** quatro páginas: **Início** (inclui o «Como funciona»), **Instalar** (com a verificação à mão), **Segurança** e **Versões** (uma só página com todas as notas). FAQ e Documentação passam a **ligações para o README** até haver perguntas reais. Mais `404`, `/.well-known/security.txt` e `robots.txt`; **sem sitemap, sem `feed.xml`** (o site é `noindex` e ninguém subscreve um feed de um bot de inscrições, D363). **Sem página de termos nem avisos legais** (pedido do dono). Se afinal só o dono e uns colegas instalarem, uma única página longa chega e a R5 fica em duas fatias.
 - **D353 — o tamanho das rondas.** Para `site/` (e só para ele) a regra «cerca de três ficheiros e 200 linhas» (CLAUDE.md §2) é substituída por: **uma fatia por ronda, até cerca de dez ficheiros**, com os testes da secção 7 como guarda. Mudar o CLAUDE.md pede um `ok` à parte.
 - **D354 — a política do Chicla.** O `chicla.policy.json` ignora `site/node_modules` e `site/dist` (e o `site/.astro`); o `site/package-lock.json` entra no manifesto. Mudar a política pede um `ok` à parte.
 - **D355 — cabeçalhos.** O `vercel.json` deixa de ser «só redirecionamentos»: passa a ter também **cabeçalhos de segurança** (CSP estrita, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS, `X-Robots-Tag`). Continua sem funções, sem variáveis de ambiente e sem segredos (D5).
@@ -20,27 +22,23 @@ Um aluno chega, percebe em 30 segundos o que o Sniper faz, **vê-o a funcionar**
 
 ## 3. As páginas
 
-- **Início.** Faixa de abertura com a **demonstração do iA** (secção 5) e a linha de instalação; três pilares (o iA prepara, agenda e vigia; o bot grava; os teus dados não saem do teu computador); o passo a passo em quatro ecrãs; a versão atual e a data (do `latest.json`); ligação para Instalar.
-- **Como funciona.** O percurso da primeira vez à hora H, com os ecrãs reais: conta, turmas, ensaio, automação, vigia. A frase da D359.
+- **Início.** Faixa de abertura com a **demonstração do iA** (secção 5) e a linha de instalação; três pilares (o iA prepara, agenda e vigia; o bot grava; os teus dados não saem do teu computador); o **«Como funciona»** (R360): o percurso da primeira vez à hora H, conta, turmas, ensaio, automação, vigia, e a frase da D359; a versão atual e a data (do `latest.json`); ligação para Instalar.
 - **Instalar.** Separadores por sistema (o certo escolhido sozinho), a linha de comando com botão de copiar, requisitos, o que o instalador faz, **verificar à mão** (impressões digitais, hash, assinatura, em HTML puro), atualizar, voltar atrás, desinstalar. Windows só depois do G-9 (D155).
 - **Segurança.** O que sai da máquina (nada, D198); o modelo de ameaças em linguagem simples (quem assina, o que a assinatura prova e o que não prova, o que acontece se uma chave se perder ou for roubada, a versão mínima); as duas impressões digitais; o que é público e o que não é (D356).
-- **Versões.** Linha do tempo com as notas do aluno (D340), a versão atual e a mínima, as retiradas, `feed.xml`; uma página por versão.
-- **FAQ.** Perguntas reais dos alunos (a escrever na R5g a partir do `docs/`).
-- **Documentação.** Os docs de utilizador escolhidos (a lista fixa-se na R5g); nada do histórico das rondas, do ROADMAP nem das auditorias.
+- **Versões.** Uma só página, linha do tempo com as notas do aluno (D340), a versão atual e a mínima, as retiradas.
+- **FAQ e Documentação.** (R360) Ligações para o README; páginas próprias só quando houver perguntas reais. Nada do histórico das rondas, do ROADMAP nem das auditorias.
 
 ## 4. O aspeto
 
-- **Os mesmos tokens da CLI**: a cor do iA (`#FF8A3D`), os tons do claro e do escuro. Uma só fonte, exportada para `site/src/styles/tokens.css` por um script, com um teste que falha se os dois divergirem (onde estão hoje os tokens vê-se na R5a).
-- **Contraste:** o laranja não chega a texto sobre fundo claro; o tema claro usa o tom escuro já definido para a CLI no claro. Metas: **WCAG 2.2 AA** em todos os pares de cores, foco visível, navegação só por teclado.
-- **Claro e escuro** (segue o sistema, com escolha manual guardada no navegador), animação desligada com `prefers-reduced-motion`.
-- **Tipografia:** uma fonte sem serifa e uma monoespaçada, variáveis, **alojadas por nós** (licença aberta, a fixar na R5a); sem pedir nada a serviços de fontes.
+- **Os mesmos tokens da CLI**: a cor do iA (`#FF8A3D`) e os tons do escuro. Uma só fonte, exportada para `site/src/styles/tokens.css` por um script, com um teste que falha se os dois divergirem (onde estão hoje os tokens vê-se na R5a).
+- **(R360, D361) Só escuro**, como a CLI (D167, «nunca haverá tema claro»); sem escolha manual de tema. Metas: **WCAG 2.2 AA** em todos os pares de cores (o laranja passa sobre fundo escuro), foco visível, navegação só por teclado; animação desligada com `prefers-reduced-motion`.
+- **Tipografia (R360):** a pilha de fontes do sistema; uma monoespaçada só nas molduras de terminal. Nada alojado nem pedido fora.
 - **Dois pontos de partida:** a interface é a da CLI (terminal) dentro de molduras; fora delas, páginas com muito espaço, texto curto e um só apelo à ação.
 
 ## 5. A demonstração
 
-- A galeria `npm run cli -- --mockup` (D153) tem os 20 ecrãs com os componentes reais. Um script (`scripts/capturar-demo.js`) grava a sequência do percurso como **quadros** (texto com cores e posição, em JSON) e a página reproduz-os com um **leitor próprio**, pequeno, sem serviços de terceiros.
-- Interativa: pausar, avançar, escolher o ecrã; teclado completo. Sem JavaScript (ou antes de carregar) mostra um quadro estático.
-- Para as imagens de partilha e as capturas fixas usa-se o mesmo pipeline (quadros → SVG → PNG).
+- A galeria `npm run cli -- --mockup` (D153) tem os 20 ecrãs com os componentes reais. Um script (`scripts/capturar-demo.js`) grava a sequência do percurso como **quadros pré-renderizados em SVG**, e a página passa-os com um **passador mínimo** (cerca de 30 linhas de JavaScript: anterior, seguinte, escolher o ecrã, teclado). **(R360, D362) Sem leitor próprio.** Sem JavaScript mostra o primeiro quadro.
+- Se o mockup não se gravar de forma determinística, serve uma **sequência de capturas fixas**; o site não espera por isso.
 - **Por ver:** o peso final dos quadros e se o mockup se grava de forma determinística (R5b).
 
 ## 6. A ligação à release
@@ -52,25 +50,21 @@ Um aluno chega, percebe em 30 segundos o que o Sniper faz, **vê-o a funcionar**
 
 ## 7. Testes e orçamentos (`npm run check` e o CI)
 
+**(R360, D364) Só estes dois testes são portões.** Tiram-se a regressão visual por capturas, o Lighthouse ≥ 95 e os orçamentos em KB como portões; o dono mede uma vez no fim, a olho.
+
 - **`site/scripts/check-site.js` sobre `dist/`**: HTML válido, todas as ligações internas e âncoras, um só `h1` por página, `lang="pt-PT"`, `title` e `description`, **nenhum pedido a um domínio que não é nosso** (o teste carrega as páginas com a rede bloqueada), CSP sem `unsafe-inline`, **sem chaves privadas nem segredos** (o mesmo varrimento do Chicla), cópia das notas igual à dos ficheiros.
-- **Acessibilidade:** `axe` (`@axe-core/playwright`) em todas as páginas, nos dois temas, em 375 px e 1280 px; zero violações.
-- **Regressão visual:** capturas de ecrã do Playwright (já no projeto) por página, tema e largura, comparadas com as aprovadas.
-- **Orçamentos:** a página inicial, sem fontes nem quadros da demonstração, até **100 KB** comprimidos; JavaScript total de uma página até **60 KB** comprimidos; **CLS 0**; **Lighthouse ≥ 95** nas quatro categorias em móvel (medido pelo dono na pré-visualização, G-14).
+- **Acessibilidade:** `axe` (`@axe-core/playwright`) **uma vez por página**; zero violações.
 - **Os espaços «por preencher»** (impressões digitais, comando de instalação, versão): a página tem-nos marcados desde a R5c; `check-site.js` **falha com eles só a partir do G-27** (uma variável do `check` diz em que fase está o projeto).
 - Os mutantes à mão do projeto: ligação partida, imagem sem texto alternativo, pedido a um domínio de fora, segredo em `dist/`, espaço por preencher com o G-27 ligado: cada um tem de pôr um teste a vermelho.
 
-## 8. Fatias (ordem sugerida; com a D353, até cerca de dez ficheiros cada)
+## 8. Fatias (R360, D360: três em vez de sete; com a D353, até cerca de dez ficheiros cada)
 
-1. **R5a** a base: `site/` com o Astro, o `package.json` e o lockfile, os tokens, o cabeçalho, o rodapé, o tema, as fontes, `check-site.js` e o varrimento; o `vercel.json` com cabeçalhos; a entrada no `npm run check` e no CI.
-2. **R5b** a demonstração: `scripts/capturar-demo.js`, o leitor e a página inicial.
-3. **R5c** Instalar e Segurança (com os espaços marcados).
-4. **R5d** Versões: a cópia das notas, o `latest.json` e o `versoes.json` de teste (um ficheiro de exemplo, nunca assinado), o `feed.xml`.
-5. **R5e** Como funciona.
-6. **R5f** acabamento: imagens de partilha, `security.txt`, 404, mapa do site, orçamentos, `axe` e capturas.
-7. **R5g** FAQ e Documentação (a lista dos docs de utilizador).
-8. Depois, no desenho da release: **R1** a **R4** (assinatura, notas, release, zip curado), **R6** (instalador), **R7** (CLI), **R9** a **R10**; a **R8** pede o `ok` à D349.
+1. **R5a** a base: `site/` com o Astro, o `package.json` e o lockfile, os tokens, o cabeçalho, o rodapé, `check-site.js` e o varrimento, o `axe`; o `vercel.json` com cabeçalhos; a entrada no `npm run check` e no CI.
+2. **R5b** o início com a demonstração estática: `scripts/capturar-demo.js`, os quadros SVG, o passador e o «Como funciona».
+3. **R5c** Instalar, Segurança e Versões (com os espaços marcados; a cópia das notas; o `latest.json` e o `versoes.json` de teste, um ficheiro de exemplo nunca assinado); `security.txt` e 404.
+4. Depois, no desenho da release: **R1** a **R4** (assinatura, notas, release, zip curado), **R6** (instalador), **R7** (CLI), **R9** a **R10**; a **R8** pede o `ok` à D349.
 
-A R5 vai à frente das R1 a R4: o site pode crescer com ficheiros de exemplo, e fixa o que o instalador e a CLI têm de cumprir. Responde à **D335**: a próxima tarefa de código é a **R5a**.
+**(R360, D366) Ordem: o G-24 primeiro** (ver a CLI num Terminal.app, gate do dono; decide mais o bot nas inscrições do 2.º semestre do que o site), **depois a R5a**, a não ser que o dono já tenha visto a CLI no Terminal.app. O site só pode ir ao ar depois da assinatura e da release (R1 a R4, G-13, G-14, G-25, G-28), porque o conteúdo mais importante (impressões digitais, comando de instalação, versão) depende disso; a versão enxuta fica pequena e não bloqueia nada. A R5 vai à frente das R1 a R4 só se o G-24 estiver feito: o site pode crescer com ficheiros de exemplo e fixa o que o instalador e a CLI têm de cumprir. Responde à **D335**: a próxima tarefa de código é o **G-24 (do dono)** e a seguir a **R5a**.
 
 ## 9. O que muda nas regras, e o que fica como está
 
@@ -93,4 +87,4 @@ A R5 vai à frente das R1 a R4: o site pode crescer com ficheiros de exemplo, e 
 - O CORS e a cache do GitHub para o `latest.json`, o `rewrite` externo da Vercel, a raiz do projeto na Vercel (`docs/releases/` fora de `site/`), o peso dos quadros da demonstração, e se o mockup se grava de forma determinística.
 - Onde estão hoje os tokens da CLI e se se exportam sem mexer no tema.
 - Se o Playwright e o Chromium correm neste ambiente para as capturas e o `axe` (a R5a diz).
-- Os valores dos orçamentos da secção 7 são propostas por medir.
+- (R360) Não se corrigiu nada fora dos docs. No `npm run check` uma primeira corrida teve 1 teste unitário a falhar (não identificado) e a repetição deu 981/981: parece intermitente, por apurar.

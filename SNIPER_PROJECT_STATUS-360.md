@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=359 · app=version.mjs ·
-app_sha256_12=17cdf980dd01 (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=360 · app=version.mjs ·
+app_sha256_12=9a4aba074102 (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=b49cc9ab9302 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 359) · matches the
+changelog_sha256_12=cc89bdf07421 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 360) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 360):** o dono trouxe uma análise do plano do site e disse `ok` (CLAUDE.md §1b; nenhum gate marcado). `npm install` sem vulnerabilidades; `bump-round --verify` e `check-manifest` limpos à chegada (663/663). **Feito (só docs):** `docs/DESIGN-SITE.md` reescrito na versão enxuta, **D360 a D366 aceites** (R5 em três fatias; só escuro; quadros SVG com passador mínimo; sem MDX, RSS nem sitemap; só `check-site.js` e `axe` como portões; quatro páginas; **G-24 primeiro, depois a R5a**), mais o `ROADMAP.md` (C6.3 e a entrada da R360) e o CHANGELOG. **Corrido:** `npm run check` na raiz (uma primeira corrida com 1 teste a falhar, não identificado; repetição 981/981, parece intermitente, por apurar). **Não corrido:** os testes da `cli/`, o mock end-to-end, o macOS, a CLI num Terminal.app (G-24, do dono), o CI; nada do site foi construído. **À parte, só com o `ok` do dono:** CLAUDE.md §2 (D353) e `chicla.policy.json` (D354). **Open decisions (R360): D349, D350.** **Próxima tarefa:** o G-24 (do dono), depois a R5a.
 
 **Last updated (round 359):** o dono pediu o site «o melhor possível», sem compromissos (pode quebrar-se uma regra já definida), disse que o JavaScript se pode usar onde quiser e que se esquecem os avisos legais, e `ok` (nenhum gate marcado; CLAUDE.md §1b). `bump-round --verify` e `check-manifest` limpos à chegada (661/661). **Feito (só docs):** `docs/DESIGN-SITE.md` (novo): o site como projeto Astro com ilhas de JavaScript, MDX e TypeScript, sete páginas, demonstração do iA, aspeto da CLI, testes e orçamentos, fatias R5a a R5g à frente das R1 a R4; o `docs/DESIGN-SITE-E-RELEASE.md` (secção 10 substituída, `rewrites` em vez de `redirects` para o `latest.json`, G-14), o `ROADMAP.md` (C6.3 e a entrada da R359) e o CHANGELOG. **D351 a D359 aceites; D335 respondida (a R5a).** **À parte, só com o `ok` do dono:** o CLAUDE.md §2 (D353) e o `chicla.policy.json` (D354), que se mudam na R5a. **Não corrido:** nada do site foi construído nem testado; o Astro, a Vercel e o GitHub não foram tocados; o macOS, a CLI num Terminal.app (G-24), o CI. **Open decisions (R359): D349, D350.**
 

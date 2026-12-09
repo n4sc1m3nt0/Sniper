@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T12:09:48.184Z",
- "seal": "bcad020f9ded59791a261b8824e57a20e536943d83de4477ab448e1225469a13",
+ "created": "2026-12-09T16:43:16.867Z",
+ "seal": "3e3336b0ea6f91e008fb6a5a49eab2f5587ef85adf412d8b1d291cc54609cf7f",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 44622,
-   "sha256": "bef1919af7afc802ca6b2876d1acf636aeab8432ad20e7a2886fc7ad22e0ec11"
+   "size": 46522,
+   "sha256": "a695f01805eada587cd65ac4b2e4a4ae4d1f99d9d8d52207ceca65f93201958b"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 33489,
-   "sha256": "996a987353e2b8fee3f5e6e028211c7c3dd82b8f2fa433e29ccca68dc71eb760"
+   "sha256": "2ad9362c4962c122753eb90497abd54806bd79714a2ee1459d9b20aa871887a4"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 183095,
-   "sha256": "f13d0c5ff06a2f91f6f85972bf2d8f151f10c0079f8ca9326d617f5ce0dea854"
+   "size": 183950,
+   "sha256": "fde2eb2031b3d5b528433e26587ceac6ac930c0be5fcbe2fb1ca6e3753c27bc0"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-359.md",
-   "size": 827121,
-   "sha256": "6f0e7df9cc291485f17abe43423b2e49fc42a4439050be4ab9312050b9ccfeb8"
+   "path": "SNIPER_PROJECT_STATUS-360.md",
+   "size": 828178,
+   "sha256": "0a24f455a967323cad332430dd2efae9dd71f498800fe536d6e8960ef3ddd75e"
   },
   {
    "path": "chicla.policy.json",
@@ -1015,8 +1015,8 @@
   },
   {
    "path": "docs/DESIGN-SITE.md",
-   "size": 12840,
-   "sha256": "78cd05d8ff47c529455e05d0d9349181c31b385105d62ebe6146dd5b9b93bef3"
+   "size": 14177,
+   "sha256": "efc103893d23895b6fa08ef89336a58a8cefcb9f850970860b83e74b48b75b7a"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -3315,8 +3315,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "c5315517ad4d1bf9df4624b8814380f253abc9bcb91d6936300acb18bb00baa1"
+   "size": 449,
+   "sha256": "ffb9317c3ce4562729a70dce292c59a4821cc7ecbbce511e6d6f46cafeaf427c"
   }
  ]
 }
