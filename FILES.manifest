@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	a6ea557d	42305
+CHANGELOG.md	49d989bf	42742
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	e8fc2d0e	106542
+FILES.baseline.json	4b1d5975	107012
 README.md	b85182d1	34525
-ROADMAP.md	bfd9ff61	185399
-SNIPER_PROJECT_STATUS-368.md	471eda48	839931
+ROADMAP.md	3559e0dc	185749
+SNIPER_PROJECT_STATUS-369.md	b12ab503	840489
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -404,6 +404,7 @@ docs/archive/status/status-archive-done-352-354.md	9a5e1f3a	499
 docs/archive/status/status-archive-done-355-355.md	dedbf179	370
 docs/archive/status/status-archive-done-356-356.md	f74d0eaa	477
 docs/archive/status/status-archive-done-357-357.md	4c61c6a4	410
+docs/archive/status/status-archive-done-358-358.md	5831f89a	443
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -681,4 +682,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	175aa246	451
+version.mjs	4bc79015	451

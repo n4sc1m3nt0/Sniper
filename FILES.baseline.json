@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T22:49:40.282Z",
- "seal": "c276641497503faf76de1d00c58fd98d320fb79a6b57130d6d903fc439ff1382",
+ "created": "2026-12-09T22:58:04.852Z",
+ "seal": "cb3acc9735b5d628c43ab88f4dfbcb4c1539645043a55680e962539287f46c48",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 42305,
-   "sha256": "63d1219252094567d062c19232bceff2c15cbc8bb0547fd582309c20e2d5bca4"
+   "size": 42742,
+   "sha256": "491b84aaeb9b0cf278b3ae5c1bbd1453b4bc0163fbfb0eed5e52bd4dd52e8e9f"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 34473,
-   "sha256": "be3e700012ce144220ce8673ee9d0db834ff1c7603f71081fa73df2e45110797"
+   "size": 34537,
+   "sha256": "fba362e6c9e4cd3f2dfe94bb30845ed22e796dac2a9c3ec6be3f2bd49369b6a5"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 185399,
-   "sha256": "01530433fca113dd54dc12ef2c6fa6dbb20dc321b7ef09b469506351bc8328b5"
+   "size": 185749,
+   "sha256": "dae9d1106f1f3cb252043701de3de292f903b4851e4fbec65af3cfaffffecb7b"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-368.md",
-   "size": 839931,
-   "sha256": "f5009d7bdd1cdbf7738aa61aa9b340c9a52f1f903a229f239524dfa0c82581f5"
+   "path": "SNIPER_PROJECT_STATUS-369.md",
+   "size": 840489,
+   "sha256": "3d21ba844af37deccc27db3694011145dd64d106203dc2ca0f5b069f14d6fb51"
   },
   {
    "path": "chicla.policy.json",
@@ -2029,6 +2029,11 @@
    "sha256": "7eb4ff584e275193341a47732faf0635f41ffded9d6e675594dd9b8e33117045"
   },
   {
+   "path": "docs/archive/status/status-archive-done-358-358.md",
+   "size": 443,
+   "sha256": "d7ef11d7341d602bc11faa8a9d892f9bbb3ce61fc336c83165bf5caedf7d5a2e"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-4-4.md",
    "size": 578,
    "sha256": "c8f21dce4430434b7d19cfc51f0acb24f88e4894d2704ba58cb44516a129b395"
@@ -3416,7 +3421,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "f37a46d1c050338d9553586cf35a75ede6bc74b7e54a6c534f3b345e90269d5c"
+   "sha256": "3b27404afcf2ac9984a6eefd8a4850d058d9de6509f8c8c05e8ce0df2ed6756e"
   }
  ]
 }
