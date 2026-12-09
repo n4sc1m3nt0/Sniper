@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T10:13:02.884Z",
- "seal": "21c6671e6bb13e1cd5409da42c5f5eeb07cec65095388dc7fac94af5cddd9dd5",
+ "created": "2026-12-09T10:42:52.915Z",
+ "seal": "85e03d5323776ec06d2ef3e47cfde72ca57d4ebb89199e80183385bb07791cb1",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 33155,
-   "sha256": "823334248578f067022d3798a14a01587bf18917c15e5bbf937bd4f874fed1b1"
+   "size": 37632,
+   "sha256": "7c741796a08d0715bd67675035585b50dc4547f8b6e18fd712d860c72dc005b5"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 33344,
-   "sha256": "16d8e32f21d577aed861ab299d1b788835c74955fd7dd8cce355610edd74dc27"
+   "size": 33389,
+   "sha256": "769079056f76262bcfa8856e85367b310a65f8269a3494f990432bad89d18af9"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 175965,
-   "sha256": "a4df43f174d5bf301bc30469c0ccdbdab38d82ba9b09d1c24b82e41eeab83485"
+   "size": 177917,
+   "sha256": "1dc2f576af51bf550db850e3b872966ebd1e87af2fa2011a14127e280c04fd69"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-355.md",
-   "size": 817265,
-   "sha256": "dd08d7b72c6452e00e32a612cec0da36911ec48137ec54200ad1e1f6c295caad"
+   "path": "SNIPER_PROJECT_STATUS-357.md",
+   "size": 823086,
+   "sha256": "83da2b0ff85142824ff6f729d9a244f8c1d482deda1d01c7018b63ce129aff94"
   },
   {
    "path": "chicla.policy.json",
@@ -1005,8 +1005,13 @@
   },
   {
    "path": "docs/DESIGN-CLI.md",
-   "size": 47505,
-   "sha256": "3a48c732b5e8e7e369af935eac1469a7986b6cae9f381acd2c561610182f6d7a"
+   "size": 47551,
+   "sha256": "c9bd6510cc5347ad648edb3a8e6511d885de9d3210c932f3e075bd9622a80532"
+  },
+  {
+   "path": "docs/DESIGN-SITE-E-RELEASE.md",
+   "size": 12941,
+   "sha256": "15a5b213bec76b5129f982f7d3c961b87c3aed4e30c87a572a1991e0422452ad"
   },
   {
    "path": "docs/DESIGN-iA.md",
@@ -1050,8 +1055,8 @@
   },
   {
    "path": "docs/PLANO-iA-E-LANCAMENTO.md",
-   "size": 16939,
-   "sha256": "cd6e632a634e57edc3fab9384aba814ed6e339c89ce7e3fdac280f310292db10"
+   "size": 17251,
+   "sha256": "85063d00b77462cbcab9a64aa46b1d941be37f58efc7d1be71cca12bee58f83a"
   },
   {
    "path": "docs/RUNBOOK-DIA-D.md",
@@ -3300,8 +3305,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 451,
-   "sha256": "bd6d10dadcd7dde22cd4836cfda5f29ef2cadefed4bde46f5087534a4a480731"
+   "size": 449,
+   "sha256": "0fa0bf5b2162e80cce6feaec74b4f504ffc9e8a2dc239f3d05084f49deddfaf9"
   }
  ]
 }

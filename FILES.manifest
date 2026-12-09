@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7648b957	33155
+CHANGELOG.md	c0bd03e1	37632
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	dc8fbe78	103445
+FILES.baseline.json	ff6b5322	103445
 README.md	b85182d1	34525
-ROADMAP.md	d7ba9dfe	175965
-SNIPER_PROJECT_STATUS-355.md	b63decdc	817265
+ROADMAP.md	319b3df0	177917
+SNIPER_PROJECT_STATUS-357.md	aebede1f	823086
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -199,7 +199,8 @@ docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
-docs/DESIGN-CLI.md	41c5b451	47505
+docs/DESIGN-CLI.md	f4431e72	47551
+docs/DESIGN-SITE-E-RELEASE.md	fd0f0aae	12941
 docs/DESIGN-iA.md	2d5ecedf	40081
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
@@ -208,7 +209,7 @@ docs/OUTRO-ALUNO.md	d7d81997	3256
 docs/PLANO-CLI-NOVA.md	6ed2d8e9	15065
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	72964c6f	16457
-docs/PLANO-iA-E-LANCAMENTO.md	dbe46982	16939
+docs/PLANO-iA-E-LANCAMENTO.md	7fe5ba58	17251
 docs/RUNBOOK-DIA-D.md	1a14e30d	5164
 docs/archive/changelog/CHANGELOG-archive-rounds-1-12.md	94dd2d9a	14905
 docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md	69424710	22581
@@ -658,4 +659,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	579d0f0d	451
+version.mjs	9714933b	449
