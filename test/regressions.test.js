@@ -8,11 +8,12 @@ const ler = ficheiro => fs.readFileSync(path.join(raiz, ficheiro), 'utf8');
 const inscrever = ler('src/inscrever.js');
 const ciclo = ler('src/cicloDeInscricao.js'); // R366: o ciclo de rondas saiu de inscrever.js
 const perfisRota = ler('src/inscricaoPorPerfis.js'); // R367: a rota dos perfis saiu de inscrever.js
+const opcoesRota = ler('src/inscricaoPorOpcoes.js'); // R368: a rota das opcoes também
 const nucleo = ler('src/nucleo.js');
 const horarios = ler('src/horarios.js');
 const estadoFonte = ler('src/estado.js');
 const errosFonte = ler('src/erros.js');
-const codigo = `${inscrever}\n${ciclo}\n${perfisRota}\n${nucleo}\n${horarios}`;
+const codigo = `${inscrever}\n${ciclo}\n${perfisRota}\n${opcoesRota}\n${nucleo}\n${horarios}`;
 const { confirmarEventoInscrito, avaliarOpcaoReserva } = require('../src/horarios');
 const { carregarEstado, guardarResultado, resultadoConcluido } = require('../src/estado');
 const { classificarErro } = require('../src/erros');
@@ -65,7 +66,7 @@ test('guarda e recupera progresso por UC em estado.json', () => {
 
 test('valida conflitos horários antes de tentar opções de reserva', () => {
     assert.match(inscrever, /require\(['"].*horarios['"]\)/);
-    const executar = funcao(inscrever, 'executarInscricao', 'notificar');
+    const executar = funcao(opcoesRota, 'executarInscricaoPorOpcoes', 'ESTA_FUNCAO_NAO_EXISTE'); // R368: a rota das opcoes saiu de inscrever.js
     assert.match(executar, /saltarPorConflito\(/); // ronda 11: a avaliação vive numa função comum às duas rotas
     assert.ok(executar.indexOf('saltarPorConflito(') < executar.indexOf('selecionarTurma('));
     const comum = inscrever.slice(inscrever.indexOf('async function saltarPorConflito('), inscrever.indexOf('async function executarInscricao('));

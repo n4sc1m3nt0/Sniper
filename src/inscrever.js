@@ -16,7 +16,6 @@ const { modoDeGravacao } = require('./modo');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
-const { criarEvidenciaGravacao } = require('./evidencia');
 const {
     guardarScreenshot,
     navegarComRetries,
@@ -29,8 +28,8 @@ const {
     guardarHtml
 } = require('./nucleo');
 const { exigirServidorDisponivel } = require('./estadoHttp');
-const { decidirRespostaDoGravar, linhaDaRespostaDoServidor } = require('./respostaDoGravar');
 const { criarRotaPorPerfis } = require('./inscricaoPorPerfis');
+const { criarRotaPorOpcoes } = require('./inscricaoPorOpcoes');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
@@ -426,6 +425,13 @@ async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamen
     return false;
 }
 
+/** A rota das `opcoes` vive em `inscricaoPorOpcoes.js` (R368); recebe daqui o que só este ficheiro sabe fazer. */
+const executarInscricaoPorOpcoes = criarRotaPorOpcoes({
+    dryRun: DRY_RUN, MAX_GRAVACOES_SEM_CONFIRMACAO, MOTIVO_GRAVACOES, gravacoesSemConfirmacao, registar,
+    reentrarNaUC, saltarPorConflito, selecionarTurma, clicarConfirmar, confirmarSucesso,
+    categoriaDaResposta, registarRecusaDoServidor
+});
+
 /**
  * Já sabemos que a UC está aberta — percorre as opções de turma por ordem
  * de prioridade, tentando selecionar + gravar cada uma até uma resultar.
@@ -440,88 +446,7 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
     const primeiraTentativa = await reconciliarPrimeiraTentativa(page, uc, log, ciclo);
     if (primeiraTentativa) return primeiraTentativa;
     if (uc.perfis) return executarInscricaoPorPerfis(page, uc, log, config, ciclo);
-    log(`  [${uc.nome}] Coluna "Inscrever" detetada! A tentar inscrever...`);
-    if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', motivo: MOTIVO_GRAVACOES(MAX_GRAVACOES_SEM_CONFIRMACAO) };
-    }
-    await guardarScreenshot(page, `${uc.nome}-antes`);
-    /** @type {string | null} */
-    let motivoUltimaRecusa = null;
-
-    for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {
-        log(`  [${uc.nome}] A tentar a turma ${codigoTurma}...`);
-
-        if (await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, config.conflitosReserva || 'avisar', log)) continue;
-
-        const selecionou = await selecionarTurma(page, codigoTurma, log);
-        if (!selecionou) {
-            log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção.`);
-            continue;
-        }
-        registar(ciclo, uc.nome, 'selecionada', { turma: codigoTurma });
-
-        const evidencia = DRY_RUN ? null : criarEvidenciaGravacao(page, { uc: uc.nome, turmas: [codigoTurma] });
-        const gravarAntes = async () => {
-            registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] });
-            if (evidencia) {
-                const estadoPagina = await capturarErroDaPagina(page);
-                await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
-            }
-        };
-        const gravarDepois = evidencia ? dados => evidencia.depois(dados) : null;
-        let cliqueGravar;
-        try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
-        catch (err) { evidencia?.cancelar(); throw err; }
-        await guardarScreenshot(page, `${uc.nome}-${codigoTurma}-depois`);
-
-        if (!cliqueGravar) {
-            log(`  [${uc.nome}] Não consegui clicar em "Gravar" — próxima opção...`);
-            continue;
-        }
-
-        const erroServidor = await capturarErroDaPagina(page);
-        const categoriaResposta = categoriaDaResposta(page, erroServidor);
-        const linhaResposta = linhaDaRespostaDoServidor(erroServidor, categoriaResposta);
-        if (linhaResposta) log(`  ${linhaResposta}`);
-
-        const decisao = decidirRespostaDoGravar(categoriaResposta, { varias: false });
-        if (decisao.acao === 'proxima-opcao') {
-            const detalhe = erroServidor.mensagens.join(' | ');
-            registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
-            motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por falta de vaga; última resposta: ${detalhe || 'vaga esgotada'}`;
-            log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por falta de vaga; vou tentar a próxima opção já.`);
-            if (indiceOpcao + 1 < uc.opcoes.length) {
-                await garantirNaListaDeInscricoes(page, log);
-                // R68: com a lista em 5xx a UC «não aparece» e isto desistia dela por um erro passageiro (o `desistir`
-                // abaixo tira-a das rondas seguintes); falha-se logo e tenta-se outra vez na ronda seguinte.
-                exigirServidorDisponivel(page, 'ao voltar à lista depois de uma recusa por falta de vaga');
-                if (!(await reentrarNaUC(page, uc, log))) {
-                    return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por falta de vaga e não consegui reabrir a UC` };
-                }
-            }
-            continue;
-        }
-        if (decisao.acao === 'parar') {
-            registarRecusaDoServidor(ciclo, uc, categoriaResposta, erroServidor.mensagens.join(' | '));
-            log(`  [${uc.nome}] ${decisao.motivo}.`);
-            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: decisao.motivo };
-        }
-
-        if (DRY_RUN) {
-            return { uc: uc.nome, turma: codigoTurma, sucesso: true, simulado: true, fase: 'pendente', motivo: 'simulação (DRY_RUN): nada foi gravado' };
-        }
-
-        const sucessoReal = await confirmarSucesso(page, uc, codigoTurma, log);
-        if (sucessoReal) {
-            return { uc: uc.nome, turma: codigoTurma, sucesso: true, fase: 'confirmada', gravacoesSemConfirmacao: 0 };
-        }
-        const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
-        const resultado = { uc: uc.nome, turma: codigoTurma, sucesso: false, fase: 'incerta', tentativa: [codigoTurma], gravacoesSemConfirmacao: gravacoes };
-        if (gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO) return { ...resultado, desistir: true, motivo: MOTIVO_GRAVACOES(gravacoes) };
-        return { ...resultado, motivo: `gravei ${codigoTurma} mas não consegui confirmar na lista; reconcilio com a lista antes de gravar outra vez` };
-    }
-
-    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: motivoUltimaRecusa || 'todas as opções esgotaram/falharam' };
+    return executarInscricaoPorOpcoes(page, uc, log, config, ciclo);
 }
 
 /** A rota dos `perfis` vive em `inscricaoPorPerfis.js` (R367); recebe daqui o que só este ficheiro sabe fazer. */

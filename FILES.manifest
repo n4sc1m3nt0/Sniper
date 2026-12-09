@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	bfb49816	40057
+CHANGELOG.md	a6ea557d	42305
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	5ce622cb	106071
+FILES.baseline.json	e8fc2d0e	106542
 README.md	b85182d1	34525
-ROADMAP.md	25597a3c	184627
-SNIPER_PROJECT_STATUS-367.md	44afb20e	838209
+ROADMAP.md	bfd9ff61	185399
+SNIPER_PROJECT_STATUS-368.md	471eda48	839931
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -403,6 +403,7 @@ docs/archive/status/status-archive-done-350-351.md	700bc213	408
 docs/archive/status/status-archive-done-352-354.md	9a5e1f3a	499
 docs/archive/status/status-archive-done-355-355.md	dedbf179	370
 docs/archive/status/status-archive-done-356-356.md	f74d0eaa	477
+docs/archive/status/status-archive-done-357-357.md	4c61c6a4	410
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -477,7 +478,8 @@ src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	43fe730b	36365
+src/inscrever.js	e6a1b79a	31712
+src/inscricaoPorOpcoes.js	2ae8ccea	7733
 src/inscricaoPorPerfis.js	8d708ca2	12083
 src/latencia.js	9775ec0d	1555
 src/leitorIcs.js	3feca734	20029
@@ -549,7 +551,7 @@ test/config-shutdown.test.js	424db7d0	2937
 test/configurar-mock.test.js	6365b282	5213
 test/configurar.test.js	f7cefed9	9587
 test/confirmacao-lista.test.js	0a8b66bb	3329
-test/conflitos-reserva.test.js	b4609530	3782
+test/conflitos-reserva.test.js	880edfed	3829
 test/contrato-fixtures.test.js	8275aa9b	13763
 test/d288-autopiloto-config-invalido.test.js	c9606434	2601
 test/d289-otimizar-calendario.test.js	9961219a	6667
@@ -599,6 +601,7 @@ test/host-adaptadores.test.js	4b7d8904	5025
 test/host.test.js	d72bc6ef	5186
 test/i5a3-datas-na-proposta.test.js	dfb6ab17	8701
 test/ics-cli.test.js	75dd92f5	5585
+test/inscricao-por-opcoes.test.js	9f60f9d2	8581
 test/inscricao-por-perfis.test.js	55e83300	6385
 test/latencia.test.js	f96a779c	2140
 test/launchd-plist.test.js	68f3589e	2400
@@ -638,7 +641,7 @@ test/parcial-leitura.test.js	55f6f838	7164
 test/pausa-entre-rondas.test.js	9746635c	1529
 test/perfil-config.test.js	c111181b	3639
 test/perfil-estado.test.js	bf97d435	4192
-test/perfis.test.js	206c1eb2	22642
+test/perfis.test.js	ae48cc60	22689
 test/portabilidade.test.js	e35af571	5090
 test/posmortem.test.js	3772a5fb	4467
 test/preflight-email.test.js	66a75780	5285
@@ -649,10 +652,10 @@ test/proposta.test.js	a1c4f224	12324
 test/propriedades-parsers.test.js	abb2bc4d	2626
 test/r289-notas-fora-da-tarefa.test.js	ebae4f38	2738
 test/reentrada-5xx.test.js	91c2a6d4	5022
-test/regressions.test.js	8bfad8e1	5962
+test/regressions.test.js	2106dd4e	6136
 test/release-fora-da-entrega.test.js	06aad4b1	1191
 test/resilience.test.js	ce029e78	1879
-test/resposta-do-gravar.test.js	0355fe2c	4104
+test/resposta-do-gravar.test.js	65e34d36	4151
 test/retrato.test.js	f01fec15	7672
 test/retratos-fora-da-entrega.test.js	2a9ced49	1119
 test/retratos-guardados.test.js	b46a28de	4667
@@ -660,10 +663,10 @@ test/retratos-por-perfil.test.js	96a7f220	2718
 test/rotacao-log.test.js	6a177981	4469
 test/runbook.test.js	b3a66f45	2039
 test/saida-injetada.test.js	83697c3e	4528
-test/saidas.test.js	db278f9d	7780
+test/saidas.test.js	40c45281	7886
 test/scripts-sem-efeitos.test.js	0f9b46a9	2860
 test/selecao-de-ucs.test.js	15bc7d79	2967
-test/sem-limite-de-pedidos.test.js	2856bad1	1692
+test/sem-limite-de-pedidos.test.js	77f579a2	1717
 test/sem-rede-nos-testes.test.js	28f5b2de	1136
 test/sequencial.test.js	4832f61f	7518
 test/servidor-indisponivel.test.js	a348cbc2	5404
@@ -678,4 +681,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ea79976e	451
+version.mjs	175aa246	451

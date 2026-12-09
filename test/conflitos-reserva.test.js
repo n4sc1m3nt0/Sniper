@@ -61,9 +61,10 @@ test('horário ilegível: «saltar» salta por segurança, «avisar» tenta a op
 
 test('as duas rotas usam a função comum e já não repetem a lógica', () => {
     const fonte = fs.readFileSync(path.join(RAIZ, 'src', 'inscrever.js'), 'utf8');
-    const fontePerfis = fs.readFileSync(path.join(RAIZ, 'src', 'inscricaoPorPerfis.js'), 'utf8'); // R367: a rota dos perfis saiu de inscrever.js
-    for (const nome of ['executarInscricao', 'executarInscricaoPorPerfis']) {
-        const origem = nome === 'executarInscricao' ? fonte : fontePerfis;
+    // R367/R368: as duas rotas saíram de inscrever.js, cada uma para o seu módulo
+    const fontes = { executarInscricaoPorOpcoes: 'inscricaoPorOpcoes.js', executarInscricaoPorPerfis: 'inscricaoPorPerfis.js' };
+    for (const nome of Object.keys(fontes)) {
+        const origem = fs.readFileSync(path.join(RAIZ, 'src', fontes[nome]), 'utf8');
         const inicio = origem.indexOf(`async function ${nome}(`);
         assert.notEqual(inicio, -1, `${nome} encontrada`);
         const corpo = origem.slice(inicio, origem.indexOf('\n}\n', inicio));
