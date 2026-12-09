@@ -30,6 +30,7 @@ const {
     guardarHtml
 } = require('./nucleo');
 const { exigirServidorDisponivel } = require('./estadoHttp');
+const { decidirRespostaDoGravar, linhaDaRespostaDoServidor } = require('./respostaDoGravar');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
@@ -480,12 +481,11 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
 
         const erroServidor = await capturarErroDaPagina(page);
         const categoriaResposta = categoriaDaResposta(page, erroServidor);
-        if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
-            const detalhe = erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`;
-            log(`  Resposta do servidor após "Gravar" (${categoriaResposta}): ${detalhe}`);
-        }
+        const linhaResposta = linhaDaRespostaDoServidor(erroServidor, categoriaResposta);
+        if (linhaResposta) log(`  ${linhaResposta}`);
 
-        if (categoriaResposta === 'vaga_esgotada') {
+        const decisao = decidirRespostaDoGravar(categoriaResposta, { varias: false });
+        if (decisao.acao === 'proxima-opcao') {
             const detalhe = erroServidor.mensagens.join(' | ');
             registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
             motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por falta de vaga; última resposta: ${detalhe || 'vaga esgotada'}`;
@@ -501,14 +501,10 @@ async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemo
             }
             continue;
         }
-        if (['sessao_expirada', 'conflito_horario'].includes(categoriaResposta)) {
-            const detalhe = erroServidor.mensagens.join(' | ');
-            registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
-            const motivo = categoriaResposta === 'sessao_expirada'
-                ? 'a sessão expirou ao gravar; parei esta UC para renovar a sessão antes de tentar outra turma'
-                : 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação';
-            log(`  [${uc.nome}] ${motivo}.`);
-            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo };
+        if (decisao.acao === 'parar') {
+            registarRecusaDoServidor(ciclo, uc, categoriaResposta, erroServidor.mensagens.join(' | '));
+            log(`  [${uc.nome}] ${decisao.motivo}.`);
+            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: decisao.motivo };
         }
 
         if (DRY_RUN) {
@@ -635,19 +631,13 @@ async function executarInscricaoPorPerfis(page, uc, log, config = {}, ciclo = ci
 
     const erroServidor = await capturarErroDaPagina(page);
     const categoriaResposta = categoriaDaResposta(page, erroServidor);
-    if (erroServidor.mensagens.length || (erroServidor.status && erroServidor.status >= 400)) {
-        log(`  Resposta do servidor após "Gravar" (${categoriaResposta}): ${erroServidor.mensagens.join(' | ') || `HTTP ${erroServidor.status}`}`);
-    }
-    if (['vaga_esgotada', 'sessao_expirada', 'conflito_horario'].includes(categoriaResposta)) {
-        const detalhe = erroServidor.mensagens.join(' | ');
-        registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
-        const motivo = categoriaResposta === 'vaga_esgotada'
-            ? 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não tento combinações às cegas'
-            : categoriaResposta === 'sessao_expirada'
-                ? 'a sessão expirou ao gravar; parei esta UC para renovar a sessão antes de tentar outra turma'
-                : 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação';
-        log(`  [${uc.nome}] ${motivo}.`);
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo };
+    const linhaResposta = linhaDaRespostaDoServidor(erroServidor, categoriaResposta);
+    if (linhaResposta) log(`  ${linhaResposta}`);
+    const decisao = decidirRespostaDoGravar(categoriaResposta, { varias: true });
+    if (decisao.acao === 'parar') {
+        registarRecusaDoServidor(ciclo, uc, categoriaResposta, erroServidor.mensagens.join(' | '));
+        log(`  [${uc.nome}] ${decisao.motivo}.`);
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: decisao.motivo };
     }
     const todas = [...jaInscritas, ...escolhidas];
     if (DRY_RUN) {

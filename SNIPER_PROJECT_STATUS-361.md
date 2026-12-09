@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.351 (round 351, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=360 · app=version.mjs ·
-app_sha256_12=9a4aba074102 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=361 · app=version.mjs ·
+app_sha256_12=1db887ed84ff (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=cc89bdf07421 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 360) · matches the
+changelog_sha256_12=be1d940e51c7 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 361) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 361):** o dono pediu para continuar a trabalhar no sniper antes do site e encontrar melhorias; da lista disse `ok` (CLAUDE.md §1b; nenhum gate marcado): **D349 e D350 aceites como sugestões**, a mudança ao CLAUDE.md §5 e à política do Chicla fica à parte (o `ok` não cobre mudar regras). `npm install` sem vulnerabilidades; `bump-round --verify` e `check-manifest` limpos à chegada (663/663). **Feito:** `src/respostaDoGravar.js` (decisão pura sobre a resposta do servidor depois de «Gravar») usado pelas duas rotas de `src/inscrever.js`, que deixam de repetir os motivos; 6 testes vistos a falhar antes e quatro mutantes vermelhos. **Corrido:** `npm run check` inteiro, raiz 987/987, `tsc` limpo. **Não corrido:** os testes da `cli/` (não mexida), o macOS, a CLI num Terminal.app (G-24, do dono), o CI. **Notado, não mexido:** `inscrever.js` com 981 linhas, `notificar` duplicado, `processarTodasSequencialmente` com 9 parâmetros e pausa fixa de 1500 ms, `RegExp` com `perfil` sem escape, testes lentos, CI sem Chromium (D201), a linha «Current version» parada em v2.0.351. **Open decisions (R361): nenhuma nova;** D349 e D350 aceites (ver acima). **Próxima tarefa:** o dono escolhe entre mais uma melhoria da lista, o G-24 (dele) e a R5a (que precisa do `ok` à parte para o CLAUDE.md §2 e o `chicla.policy.json`).
 
 **Last updated (round 360):** o dono trouxe uma análise do plano do site e disse `ok` (CLAUDE.md §1b; nenhum gate marcado). `npm install` sem vulnerabilidades; `bump-round --verify` e `check-manifest` limpos à chegada (663/663). **Feito (só docs):** `docs/DESIGN-SITE.md` reescrito na versão enxuta, **D360 a D366 aceites** (R5 em três fatias; só escuro; quadros SVG com passador mínimo; sem MDX, RSS nem sitemap; só `check-site.js` e `axe` como portões; quatro páginas; **G-24 primeiro, depois a R5a**), mais o `ROADMAP.md` (C6.3 e a entrada da R360) e o CHANGELOG. **Corrido:** `npm run check` na raiz (uma primeira corrida com 1 teste a falhar, não identificado; repetição 981/981, parece intermitente, por apurar). **Não corrido:** os testes da `cli/`, o mock end-to-end, o macOS, a CLI num Terminal.app (G-24, do dono), o CI; nada do site foi construído. **À parte, só com o `ok` do dono:** CLAUDE.md §2 (D353) e `chicla.policy.json` (D354). **Open decisions (R360): D349, D350.** **Próxima tarefa:** o G-24 (do dono), depois a R5a.
 

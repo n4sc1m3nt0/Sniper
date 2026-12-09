@@ -1,0 +1,124 @@
+# Changelog archive — rounds 340-351
+
+Moved out of `CHANGELOG.md` verbatim by `chicla archive`. Nothing was edited or deleted;
+this file has no fingerprint and is not part of the fingerprint triple. Find an entry with
+`grep -n "^## Round 12" docs/archive/changelog/CHANGELOG-archive-*.md`.
+
+## Round 351 — A6-2a: o núcleo puro da fase de armar a gravação real (v2.0.351)
+
+O dono disse `instala npm chicla e avança` (aceita as sugestões D328 a D332). `npm ci` na raiz e em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (655/655).
+
+- **Novo `cli/src/armar-gravacao.js`** (puro; não escreve nada, quem escreve `DRY_RUN=false` continua a ser só `escreverModoGravacaoReal`): `armarPorPedir` (quando a fase existe; D329, D332), `linhasDoPedido` (modo, hora H, horas por UC, conta, frase do bot, pedido do «sim»; sem a automação ligada a frase não promete gravar sozinho), `fraseDaFalhaAoArmar` (uma frase fixa por código, nunca o motivo bruto) e `contaDoTexto`/`lerConta` (D331, exceção à D106: só o utilizador; a palavra-passe lê-se lá dentro e não sai).
+- **Escolha desta ronda (D333, aberta):** com a automação falhada a fase de armar não existe.
+- **Testes:** `cli/test/a6b-armar-gravacao-nucleo.test.js`, 15, vistos a falhar antes; 14 mutantes vermelhos (dois sobreviveram à 1.ª versão: «a instalar com o estado já ligado» e os controlos C1; viraram testes). `cli` 1230/1230 (em quatro partes), raiz 981/981, `tsc` e `npm run check` limpos.
+- **Não corrido:** a A6-2b a A6-2d (nada chama o módulo; o ecrã não mudou), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI. Nenhum gate marcado; nada gravado a sério (regra 1).
+
+## Round 350 — só docs: a A6-2 dividida em fatias (v2.0.350)
+
+O dono pediu `instala npm chicla e faz uma ronda de docs a dividir a próxima tarefa em fatias`. `chicla` 0.4.0 instalado; `bump-round --verify` e `check-manifest` limpos à chegada (655/655). Só documentação: nenhum ficheiro de código nem de teste mudou, e nada foi corrido (nem o bot, nem os testes).
+
+- A **A6-2** (a fase do ecrã do iA que arma a gravação real) fica em quatro fatias: **A6-2a** núcleo puro (regra, linhas do pedido, frases fixas por código), **A6-2b** ligação com props opcionais, **A6-2c** o ecrã que pede o «sim», **A6-2d** resultado, volta atrás e troca dos textos. Detalhe em `docs/DESIGN-iA.md`, secção 10, e `ROADMAP.md` (R350).
+- **Visto na leitura:** `cli/src/credenciais.js` só devolve «sim ou não» (D106), por isso mostrar a conta pede um leitor novo (D331); `ecra-assistente.js` diz duas vezes que gravar a sério não é com o assistente (a A6-2d troca-as); o pior caso 80×24 já tem a fase do modo e a da automação.
+- **Decisões abertas:** **D328** e **D329** (da R349), **D330** as quatro fatias (sim), **D331** mostrar o utilizador da conta, nunca a palavra-passe (sim; alternativa: «a conta do .env»), **D332** a fase de armar depois da automação (sim).
+- **Não corrido:** tudo o que é código (esta ronda não o toca), o macOS, o CI. Esta ronda não marca nenhum gate.
+
+## Round 349 — A6-1: o núcleo que arma a gravação real, só com «sim» (v2.0.349)
+
+O dono disse `ok, 1: A6` (a tarefa seguinte, depois de a ronda 348 lhe perguntar). A A6 faz duas coisas perigosas (escrever `DRY_RUN=false` e o ecrã que o pede); como a A4c (D323), parte-se: esta ronda é só a **A6-1**, o núcleo. **D328 e D329 abertas** (abaixo). Este agente não correu o bot nem gravou nada a sério (regra 1): os testes só usam pastas temporárias.
+
+- `cli/src/escrever-env.js`: `escreverModoGravacaoReal({ caminho, sim, sistema })` e `aplicarModoGravacaoReal(texto)`: o **único** caminho que escreve `DRY_RUN=false` (uma só linha de código; um teste conta-a). Exige `sim === true` exato (nenhum outro valor conta: `'sim'`, `1`, `{}`, `undefined`...) e recusa **antes de ler** com `sem-confirmacao`; recusa com `sem-env` se não há `.env` (nunca o cria) e com `sem-credenciais` se o utilizador ou a palavra-passe estão por preencher; já em `false` escrito não escreve nada (`{ mudou: false }`). Escreve pelo mesmo caminho durável das credenciais (temporário 600, `fsync`, `rename`); os erros trazem só um código fixo.
+- A troca da linha do `DRY_RUN` passa a uma função privada (`trocarLinhasDoModo`) que `aplicarModoSimulacao` (A4c-1) e `aplicarModoGravacaoReal` usam; `aplicarModoSimulacao` continua sem receber valor, por isso continua sem caminho para `false`. O caminho de volta («desarmar») é o `escreverModoSimulacao` que já existia; um teste prova a ida e volta byte a byte.
+- Nada se liga ainda ao ecrã do iA: isso é a **A6-2**. Os três códigos novos (`sem-confirmacao`, `sem-env`, `sem-credenciais`) ainda não têm texto de ecrã; é da A6-2.
+- Testes: `cli/test/a6a-modo-gravacao-no-env.test.js` (14), todos vistos a falhar antes. Verificação independente: o `dotenv` do bot, o `parseEnv` do Node e a regra do núcleo `modoDeGravacao` (D28) leem `false` / «grava a sério» em dez valores de partida (`true`, `TRUE`, aspas, vazio, `1`, comentário no fim...) e só o `DRY_RUN` muda. **7 mutantes vermelhos** (`sim` truthy, sem verificar a conta, cria o `.env`, escreve `true`, escreve sem mudança, a simulação a escrever `false`, só a 1.ª linha).
+- **Corrido:** `cli` 1215/1215 (1201 + 14; em quatro partes), raiz 981/981, `tsc` limpo, `npm run check` limpo (com `DRY_RUN=true`).
+- **Não corrido:** a A6-2 (não existe), o macOS, a CLI num Terminal.app (G-24), o mock end-to-end, o CI.
+- **Notado, não corrigido:** `cli/test/u12d5-roda-e-ajuda.test.js` («Estado: duas voltas da roda para baixo...») falhou uma vez na parte 4 quando corri com `--test-concurrency=4` (carga do computador desta sessão); sozinho passa (3 de 3, também com o código de antes desta ronda) e a parte 4 inteira passou 230/230 com a concorrência por omissão. Provavelmente um teste sensível ao tempo; não mexi.
+- **Decisões abertas:** **D328** a A6 parte-se em A6-1 (feita) e A6-2 (a fase do ecrã do iA); sugestão: sim; razão: o ecrã é uma ronda própria, como a A4c. **D329** o que a A6-2 mostra e quando pede o «sim»: só depois da proposta escrita e do modo `DRY_RUN=true` resolvido, com o modo atual, a hora H (e as horas por UC, se as houver), a conta (só o utilizador, nunca a palavra-passe) e a frase de que o bot grava na hora H sozinho; um «sim» próprio, que só vale para esta ação; qualquer outra resposta deixa em simulação; sugestão: sim; razão: é o que a D209 e a D318 pedem, sem pôr nada à frente do «sim».
+
+## Round 348 — A9: a documentação diz que o iA é o caminho principal (v2.0.348)
+
+O dono escolheu a **A9** (opção b) em vez da A6; a A6, que arma a gravação real, fica para depois de ele ver o iA no Terminal.app. **Aceite com o `avança`: D327** (o `iA ●` fica visível também em demonstração).
+
+- `README.md`: secção nova «O iA, o caminho principal» (como se abre, o que faz, o «sim» em cada passo, simulação por omissão, o iA nunca grava uma inscrição, o controlo manual continua), em linguagem simples e sem jargão do desenvolvimento; a linha do `npm run cli` fala do iA.
+- `docs/PLANO-iA-E-LANCAMENTO.md`: o parágrafo «É um assistente, não um modo persistente» passa a «É o caminho principal de utilização» (D315, que revê só a parte «assistente opcional» da D204); mantém o que a D204 fixa (o «sim», sem modelo de linguagem, nunca grava uma inscrição, `src/modo.js` intocado). `docs/DESIGN-iA.md`: secção 1 com o parágrafo do caminho principal; linha da A9 marcada como feita. ROADMAP com a entrada da R348.
+- `cli/src/ecra-ajuda.js`: a linha da tecla `i` da ajuda `?` passa de «assistente (lê a lista de UCs)» a «iA (caminho principal)» (continua toda na cor do iA).
+- Testes: `cli/test/a9-ajuda-ia-caminho-principal.test.js` (2) e `test/a9-docs-ia-principal.test.js` (5), todos vistos a falhar antes; o `cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js` ajustado só no texto da linha (a regra, o laranja do nome e nada de laranja fora dele, não mudou). 6 mutantes vermelhos (jargão no README, sem «nunca grava», plano com a frase antiga, plano sem «sem modelo de linguagem» — este só depois de apertar o teste, que antes olhava para o plano todo —, plano a dizer que grava, ajuda com o texto antigo).
+- **Corrido:** `cli` 1201/1201 (1199 + 2; em quatro partes). **Não corrido:** a CLI num Terminal.app (G-24: ver a linha `i` da ajuda), o macOS, o mock end-to-end, o CI.
+
+## Round 347 — A8b: o cabeçalho mostra `iA ●` (v2.0.347)
+
+O dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A8b**).
+
+- `cli/src/pecas.js`: `SinalDoIAContext` e o `IndicadorDoIA`; o `Cabecalho` (o de todos os ecrãs) mostra `iA ●` na cor do iA (U13), em negrito, **depois do modo e do selo de demonstração e antes do trilho**: a 80 colunas o que se corta é o trilho, nunca o indicador nem a hora. É texto, não só cor.
+- `cli/src/app.js`: `const [sinal] = useState(() => sinalDoIA(lerAutomacao))` lê UMA vez ao arrancar; o `executarAutomacao` que o iA e o ecrã da Automação recebem passa por um invólucro que relê o sinal depois de cada ação (`instalar` ou `remover`), com sucesso ou sem ele (o computador pode ter mudado a meio, e uma exceção não rebenta a App). Nunca se lê ao ritmo do relógio. Sem `lerAutomacao` (fora do macOS) não há indicador.
+- Testes: `cli/test/a8b-ia-no-cabecalho.test.js` (8): o Estado com ligada e desligada, sem leitor, uma só leitura ao arrancar apesar do relógio a 40 ms, depois de o iA instalar, depois de remover pela Automação, uma ação que falha, 80 colunas com trilho comprido, a cor do iA e o texto; 7 vistos a falhar antes (o 2.º é uma guarda); **9 mutantes vermelhos** (sem indicador, sem cor, sem reler, só reler com sucesso, o iA sem invólucro, a Automação sem invólucro, leitura ao ritmo do relógio, sempre ligado, indicador depois do trilho).
+- **Dois testes antigos mexidos, com razão:** `cli/test/ecra-automacao-fluxo.test.js` contava 2 leituras do computador (as 2 aberturas do ecrã) e passa a contar 4 (+ a do arranque e a da ação), escrito no próprio teste; `cli/test/u13b3-ia-sempre-a-laranja.test.js` (o vigia «uma frase com o iA tem de passar pela peça») passa a não exigir que o `pecas.js` se importe a si próprio e, em troca, exige que o `iA ●` passe por `TextoIA` (mutante: com `Text` o vigia falha).
+- **Corrido:** `cli` 1199/1199 (1191 + 8; em quatro partes, o computador desta sessão continua lento), `tsc` limpo.
+- **Não corrido:** a raiz (não mexida), o macOS a sério (comandos falsos), a cor num Terminal.app a sério (junta-se à **G-24**: ver o `iA ●` laranja no cabeçalho depois de instalar), o mock end-to-end, o CI.
+- **Notado, não decidido:** em modo demonstração o indicador também aparece se a automação do computador estiver mesmo ligada (é o estado real do Mac, não dado de demonstração). Se preferires que a demonstração o esconda, é uma linha.
+
+## Round 346 — A8a: o sinal do `iA ●` no núcleo (v2.0.346)
+
+O dono disse `ok` (aceita a **D326**: o `iA ●` quer dizer «a automação do computador está ligada», lido ao arrancar e depois de cada ação, nunca de segundo a segundo, sem campo de origem novo). Sem decisões novas.
+
+- `cli/src/automacao.js`: `automacaoLigada(estado)` (agente instalado e carregado e despertar agendado) e `sinalDoIA(ler)` (lê UMA vez com a `lerAutomacao` que lhe derem, devolve só `{ ligada }`, falha fechada com plano recusado, estado nulo, lixo, leitura que rebenta ou sem leitor; nunca lança). A regra «já está instalada» do iA (`cli/src/ecra-assistente.js`) passa a usar a mesma `automacaoLigada`: deixa de haver duas cópias.
+- Nada se liga ainda ao cabeçalho: isso é a **A8b**. O sinal só faz as leituras que a `lerAutomacao` já fazia (`launchctl print`, `pmset -g sched`), nunca pede privilégios.
+- Testes: `cli/test/a8a-sinal-da-automacao.test.js` (4: a regra, o sinal e as falhas, o sistema falso só com leituras e sem privilégios, Linux e Windows sem correr comandos) e um caso novo em `cli/test/a5-ia-oferece-automacao.test.js` (agente instalado mas não carregado: ainda se oferece). Vistos a falhar antes; 6 mutantes vermelhos (sem «carregado», sem o plano `ok`, a lançar, com chave a mais, regra duplicada no ecrã, duas leituras); 2 deles sobreviveram à primeira versão e deram dois casos novos.
+- **Corrido:** `cli` 1191/1191 (1187 + 4; corrido em quatro partes, porque o computador desta sessão está mais lento e a suite inteira já não cabe numa só chamada), `tsc` limpo.
+- **Não corrido:** a raiz (não mexida), o macOS a sério (comandos falsos), o mock end-to-end, o CI.
+
+## Round 345 — A8 vista, só docs: os ficheiros de estado não dizem o que o iA armou (v2.0.345)
+
+O dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A8**). A A8 estava «por ver»; nesta ronda viu-se e **não se mexeu em código**.
+
+- `docs/DESIGN-iA.md` (A8, junto à tabela): o que se leu em `src/` e `cli/src/`. **Armado:** a gravação real já aparece no cabeçalho (D90). **Agendado:** só `estadoDaAutomacao` o sabe, com `launchctl print` e `pmset -g sched` (síncronos, só macOS; não se leem de segundo a segundo). **A vigiar:** o agendador ativo vê-se pelo `lock.js`, que a CLI só usa para recusar. **Quem armou:** nada guarda se foi o iA ou o controlo manual. Por isso o que se pode dizer com verdade é «a automação do computador está ligada», não «o iA armou». A linha da A8 passa a «visto: falta uma fatia de núcleo (A8a) e a **D326**».
+- **Nova decisão D326** (em «Open decisions» do ficheiro de estado e no ROADMAP): o que o indicador `iA ●` significa e quando se lê.
+- **Corrido:** só o `bump-round --verify`, o `check-manifest` e o `npm run check` (docs e versão). **Não corrido:** os testes do `cli` (nenhum código mudou), a raiz, o macOS, o CI.
+
+## Round 344 — D325: o aviso do iA diz o que escreve (v2.0.344)
+
+O dono disse `ok` (aceita a **D325**). Sem decisões novas.
+
+- `cli/src/ecra-assistente.js`: a linha do aviso «Não escreve nada (só o auth.json da sessão) e nunca toca no config.json» passa a «Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, DRY_RUN=true no .env, a automação do computador) pede um «sim» próprio. Recusa se o agendador estiver ativo.» (a antiga deixou de ser verdade com o «sim» do config, do modo e da automação).
+- Testes: `cli/test/d325-aviso-do-ia-diz-a-verdade.test.js` (1), visto a falhar antes; 2 mutantes vermelhos (texto antigo; sem o `.env` na lista). `cli/test/ecra-assistente.test.js`: uma expectativa ajustada ao texto novo.
+- **Corrido:** `cli` 1187/1187 (1186 + 1), `tsc` limpo.
+- **Não corrido:** a raiz (não mexida), o mock end-to-end, a CLI num Terminal.app, o macOS, o CI.
+
+## Round 343 — A5: o iA oferece a automação com «sim» próprio (v2.0.343)
+
+O dono disse `avança` (sem decisões abertas: a tarefa de «Next up», a **A5**).
+
+- `cli/src/ecra-assistente.js`: no ecrã «CONFIG ESCRITO», depois do config.json escrito e de o modo estar resolvido (A4c-2), se há automação neste computador (`lerAutomacao` com plano `ok`) o iA mostra o que ela muda (os passos do plano e a hora H) e pede «sim» próprio para instalar. O «sim» chama `executarAutomacao('instalar')` uma só vez: o iA nunca passa `remover` nem outro valor (o `remover` é do ecrã da Automação). A trabalhar, o Esc e o `q` ficam desligados (a janela do macOS pode demorar); o resultado diz o despertar, ou uma frase fixa por passo que falhou (nunca o motivo bruto). Com tudo já instalado diz-o e não pede nada; sem automação, com plano recusado, ou sem o config escrito, nada muda. O rodapé do campo diz `Enter instala (só com sim)` e `Esc volta` (palavra que já existe na D304).
+- `cli/src/app.js`: passa `lerAutomacao` e `executarAutomacao` ao iA (uma linha).
+- Testes: `cli/test/a5-ia-oferece-automacao.test.js` (11, um deles com a `App`): 7 vistos a falhar antes (os outros são guardas: sem automação, sem config, `lerAutomacao` que rebenta); 8 mutantes vermelhos (App sem as funções, `remover` em vez de `instalar`, sem exigir o «sim», Esc a meio, sem esperar pelo modo, oferta com tudo instalado, `q` a meio, motivo bruto no ecrã).
+- **Corrido:** `cli` 1186/1186 (1175 + 11), `tsc` limpo.
+- **Não corrido:** a raiz (não mexida), a instalação a sério no macOS (os testes usam um `executarAutomacao` falso, regras 1 e 2), o mock end-to-end, a CLI num Terminal.app (junta-se à **G-24**: ver a oferta no fim do iA), o CI.
+- **Notado, não corrigido:** o aviso do iA (a3) ainda diz «Não escreve nada (só o auth.json da sessão)», o que deixou de ser verdade com o «sim» do modo (R341) e da automação.
+
+## Round 342 — D324: o `q` sai no ecrã «feito» do iA (v2.0.342)
+
+O dono disse `instala npm chicla e avança` (a D324 estava aberta e o `avança` aceita a sugestão escrita, CLAUDE.md §1b; precedente: R299). Sem decisões novas.
+
+- `cli/src/ecra-assistente.js`: o `q` sai também na fase `feito` quando não há campo à espera de «sim» (`(fase === 'proposta' || fase === 'feito') && !comCampo(s)`). Com o campo do modo aberto o rodapé continua a dizer `Ctrl+C sair` e o `q` continua a ser uma letra do campo. Nada mais mudou: o rodapé já dizia a verdade, faltava a tecla.
+- Testes: `cli/test/d324-q-sai-no-feito.test.js` (3): sem campo o rodapé diz `q sair` e o `q` sai; com o campo aberto o `q` não sai; depois de escrever `DRY_RUN=true` o campo fecha e o `q` sai. 2 vistos a falhar antes (o 3.º é uma guarda que já passava); 2 mutantes vermelhos (a fase `feito` fora da condição; a condição sem a guarda `!comCampo`).
+- **Corrido:** `cli` 1175/1175 (1172 + 3), `tsc` limpo.
+- **Não corrido:** a raiz (não mexida), o mock end-to-end, a CLI num Terminal.app (junta-se à **G-24**), o macOS, o CI.
+
+## Round 341 — A4c-2: o iA diz o modo do `.env` e escreve `DRY_RUN=true` com «sim» próprio (v2.0.341)
+
+O dono disse `avança` (aceita a **D323**: a A4c parte-se em A4c-1 e A4c-2). Sem decisões novas abertas.
+
+- `cli/src/ecra-assistente.js`: depois de o config.json ser escrito, se o `.env` não tem a simulação escrita, o ecrã «CONFIG ESCRITO» diz o modo (`DRY_RUN=false`: «GRAVARIA A SÉRIO»; sem `DRY_RUN`; ou valor que não se reconhece) e pede «sim» próprio para escrever `DRY_RUN=true`. O Enter sem «sim» não escreve; o Esc volta sem escrever; com «sim» chama `escreverModo()` uma só vez, sem passar valor nenhum (só `true`, D322). Uma falha mostra só o código e diz que o `.env` ficou como estava. Com `DRY_RUN=true` já escrito, com o config.json por escrever ou sem os leitores do modo, o ecrã é o de antes.
+- `cli/src/entrada.js`: `estadoDoModoNoEnv` (a regra do núcleo, D28) e a ligação de `lerModoEnv` e `escreverModo` (`escreverModoSimulacao`, A4c-1); `cli/src/app.js` passa-os ao iA. Fora da demonstração.
+- Testes: `cli/test/a4c2-modo-no-ia.test.js` (9), 5 vistos a falhar antes (4 guardas); 6 mutantes vermelhos (passar `false`, pedir sempre, sem exigir o «sim», `false` lido como simulação, mensagem do erro no ecrã) e **1 redundante** (falar do modo sem o config escrito: a guarda do ecrã já o cobre).
+- **A A4 fica feita** (A4a, A4b, A4c-1, A4c-2).
+- **Notado, não corrigido:** no ecrã «feito» (sem campo) o rodapé diz `q sair` mas o `q` não faz nada (`useInput` não inclui a fase `feito`); visto com um teste descartável.
+
+## Round 340 — A4c-1: o núcleo que escreve `DRY_RUN=true` no `.env` (v2.0.340)
+
+O dono disse `instala npm chicla e avança` (sem decisões abertas: a tarefa de «Next up», a **A4c**; D322). A A4c parte-se em **A4c-1** (esta, o núcleo) e **A4c-2** (a fase do ecrã do iA), **D323**. `npm install` na raiz, `npm ci` em `cli/` (chicla 0.4.0); `bump-round --verify` e `check-manifest` limpos à chegada (644/644).
+
+- `cli/src/escrever-env.js`: `aplicarModoSimulacao(texto)` (pura) e `escreverModoSimulacao({ caminho })`. Não recebem valor nenhum: o único que escrevem é `true`, por isso não há caminho para escrever `false` (passar a gravar a sério é a A6, com «sim» próprio). Toda a linha ativa do `DRY_RUN` (com `export`, espaços, aspas ou comentário no fim) passa a `DRY_RUN=true`; uma linha comentada fica; sem linha acrescenta-se uma (LF ou CRLF); o resto do ficheiro fica byte a byte igual. Já em `true`, escrito assim, não escreve nada. Sem `.env`, cria um só com essa linha (600). Pelo mesmo caminho das credenciais (temporário 600, `fsync`, `rename`; `gravarEnv`, tirado de `escreverCredenciais` sem mudar o que ela faz); os erros trazem só um código fixo.
+- Testes: `cli/test/a4c1-modo-simulacao-no-env.test.js` (10), vistos a falhar antes (a função não existia); a verificação é independente do código que escreve: o `dotenv` do bot, o `parseEnv` do Node e a regra do núcleo (`modoDeGravacao`, D28) leem o ficheiro e as outras variáveis não mudam. 6 mutantes vermelhos (escrever `false`, só a primeira linha, escrever sempre, deixar o temporário, apanhar comentários, permissões 644).
+- **Não feito:** a fase do ecrã do iA (A4c-2): nada chama ainda `escreverModoSimulacao`; a CLI e o iA não mudaram.
+
