@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T12:38:00.335Z",
- "seal": "695e3057419a872bffc027b4dca847b139092df55b1c47fa29523846cf2a5223",
+ "created": "2026-12-10T12:52:09.003Z",
+ "seal": "c1b3bb1e111c23471d1373f0083be86da3210742720c57d93cb57f75c5bb769e",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 20709,
-   "sha256": "d2c2a78ba8d8e388d3cbf6de19c192b4f0fc7eec937d64f88f596fec1b6f8447"
+   "size": 21940,
+   "sha256": "4790e99ccbb46dd9be8044fc680bb0886e41e76a18c3fe1ff7fd86471046cb90"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 35717,
-   "sha256": "5d72778174ab6928c6ce37b131115ff240adee6ac08857870aad7facccfac2b3"
+   "size": 35770,
+   "sha256": "c13382ae86293db49db2580ac5b057604a8e5d0dc302a739af06c8a5732d0601"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-381.md",
-   "size": 852782,
-   "sha256": "23a878d967a624f00ff244cb4b6a7b01395b8825bc22b6ac264912763d4a5c2c"
+   "path": "SNIPER_PROJECT_STATUS-382.md",
+   "size": 854085,
+   "sha256": "b1e8f129c43ed03e4b64334d13ea7b09d9410aa9eb9c18d21304ebf01e69602c"
   },
   {
    "path": "chicla.policy.json",
@@ -90,8 +90,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 46384,
-   "sha256": "b016f827e6cbc2790397903ab39999e1f4a532a64dcd066d57507bd872d2f33f"
+   "size": 47111,
+   "sha256": "1facfd14b7a15466aadfe8ce5194cd12e0db2433b1544f0220f79fa227aa570e"
   },
   {
    "path": "cli/src/armar-gravacao.js",
@@ -265,8 +265,8 @@
   },
   {
    "path": "cli/src/onboarding.js",
-   "size": 2597,
-   "sha256": "33167a5a0b2234cc370889907dc46139e932515aa9979bffb387043b8015d9fb"
+   "size": 3228,
+   "sha256": "0c766eb7702cf3f1b681f0648dbc76e49058f07f1659d97323edf6b04811b204"
   },
   {
    "path": "cli/src/paleta.js",
@@ -487,6 +487,11 @@
    "path": "cli/test/c55f-ecra-pequeno-demais.test.js",
    "size": 3181,
    "sha256": "8b69a2daf4972757d19842d436a05f65ed2f0c6828247800e9357eeb5178952f"
+  },
+  {
+   "path": "cli/test/c55g1-enter-sem-dados.test.js",
+   "size": 4345,
+   "sha256": "7ef911632b95420a959cca1da4ea6c4aee933f67b257f2932fd44373aff2b0b5"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -3526,7 +3531,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "f44963e3cca13123fb1e4a10194db1bd25ff7ffb7d6c402b955a3d45e509c96f"
+   "sha256": "537fff296468cc7b59d15478c086f69e64ee49bb58a2d2e71a5b6e159efd32b6"
   }
  ]
 }

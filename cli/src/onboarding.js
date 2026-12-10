@@ -40,3 +40,13 @@ export function porConfigurar({ credenciais, turmasPorEscolher }) {
         ...(turmasPorEscolher > 0 ? [{ nome: 'Turmas', detalhe: 'c › Turmas' }] : [])
     ];
 }
+
+/**
+ * C5.5g-1 (AC-U10): a linha das Configurações onde o cursor abre quando o Enter do estado «SEM DADOS» leva aos passos por fazer: a das credenciais
+ * se faltam, a das turmas se há grupos por escolher, senão a primeira. Os índices seguem `LINHAS_DAS_CONFIGURACOES` (credenciais 0 ... turmas 3).
+ * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean } | null, turmasPorEscolher: number }} pedido
+ */
+export function linhaDoPrimeiroPasso({ credenciais, turmasPorEscolher }) {
+    if (credenciais && !credenciaisCompletas(credenciais)) return 0;
+    return credenciais && turmasPorEscolher > 0 ? 3 : 0;
+}
