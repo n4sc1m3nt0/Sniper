@@ -8,10 +8,18 @@ const nomeDe = ecra => MAPA_DE_ECRAS.find(e => e.ecra === ecra)?.nome?.trim().to
 export const NOMES_DO_IA = new Set(['autopiloto'].map(nomeDe));
 
 /**
- * @param {{ ecra: string | null | undefined, anterior?: string | null }} pedido `anterior`: 'configuracoes' quando o ecrã foi aberto a partir delas (o Esc volta lá)
+ * @param {{ ecra: string | null | undefined, anterior?: string | null, veioDoIA?: boolean }} pedido `anterior`: 'configuracoes' quando o ecrã foi aberto a partir delas (o Esc volta lá); `veioDoIA`: o controlo manual aberto a partir do aviso do iA (C5.5g-2c: o Esc volta ao iA, por isso o trilho passa por ele)
  * @returns {string[] | null} os nomes por ordem, do mais longe ao ecrã atual; `null` sem trilho
  */
-export function trilhoDoEcra({ ecra, anterior = null }) {
+export function trilhoDoEcra({ ecra, anterior = null, veioDoIA = false }) {
+    const trilho = trilhoSemIA({ ecra, anterior });
+    if (!veioDoIA || !trilho || !MANUAL_DO_IA.has(ecra) && !(ecra === 'credenciais' && anterior === 'configuracoes') && ecra !== 'configurar') return trilho;
+    return [trilho[0], nomeDe('autopiloto'), ...trilho.slice(1)]; // ESTADO › AUTOPILOTO › … (a raiz fica; o iA entra a seguir)
+}
+
+const MANUAL_DO_IA = new Set(['configuracoes', 'turmas', 'automacao']);
+
+function trilhoSemIA({ ecra, anterior }) {
     const nome = nomeDe(ecra);
     if (!ecra || !nome || ecra === 'boas-vindas' || ecra === 'arranque') return null;
     if (anterior === 'arranque') { // R224 (U8): o onboarding abre as turmas e o ensaio a partir do arranque, e o Esc volta lá

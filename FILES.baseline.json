@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T19:17:20.876Z",
- "seal": "1ca059cbd1eeaca34dfe38f90f0ee1b4aac522944ae34f7bf0f003cacfdc0602",
+ "created": "2026-12-10T21:22:47.434Z",
+ "seal": "69892bc80446364b2e6bdfd1ed557e138b3b681d48673ed1c33505ad171d387d",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25499,
-   "sha256": "da47d06821652bcd2a1987a9f095cb3ba060b522c5086d0a3dabcc1f63487f84"
+   "size": 26990,
+   "sha256": "e5abac844ac0bf52011735066c80c539d3c73c1179f97a4f629d6b1a40c75810"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 35884,
-   "sha256": "429f11b76db4dee7d9dec6d5a9fca6c5e3ae11be3532be57eddab5ea2bd6bb03"
+   "size": 35935,
+   "sha256": "7dfe9d8511019fd172e68e0c1ecfdcc24719e728893b6cb00599a09933368b74"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-384.md",
-   "size": 857270,
-   "sha256": "7904683aeebe87442369260e411da1110a3c5a5c150eaf2583a743559f0e74bf"
+   "path": "SNIPER_PROJECT_STATUS-385.md",
+   "size": 858198,
+   "sha256": "9a323f26c27f58c89a331d80aae20503e2a7cd8fa3dd2ba7934bc1e97a8687be"
   },
   {
    "path": "chicla.policy.json",
@@ -90,8 +90,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 47318,
-   "sha256": "315b457b278f88afa7e59bb448119a6ebefaace6616065f0aa35a35b0130a2d0"
+   "size": 47328,
+   "sha256": "421979a26e2f80c4eb0af5a428f14c4d3ec4f72be33e7587d1bc552602b54794"
   },
   {
    "path": "cli/src/armar-gravacao.js",
@@ -325,8 +325,8 @@
   },
   {
    "path": "cli/src/trilho.js",
-   "size": 1830,
-   "sha256": "63b3e73ac1db9bfedd4824e0350b5524e58f2fd862aee44f59e53ff6190c5a2e"
+   "size": 2456,
+   "sha256": "f7653c86415682c936bcaa13fbead94447067af271e3f2c9ae1947b3b83ba788"
   },
   {
    "path": "cli/test/a1-enter-abre-o-ia.test.js",
@@ -502,6 +502,11 @@
    "path": "cli/test/c55g2b-aviso-em-tres-linhas.test.js",
    "size": 5737,
    "sha256": "6293066449b6055ff0c9f2cded6f54518f68d091eeed824492aa568f83ae322c"
+  },
+  {
+   "path": "cli/test/c55g2c-trilho-do-ia.test.js",
+   "size": 3683,
+   "sha256": "12f61941d41aa638bcff3679f3a2192c3b3ce0d2a2657869008a18e67c2dceb3"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -3541,7 +3546,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "edf3a1359a3d5180d11c2b0f5751a63f58d9e5b7aae008832f09899af603869a"
+   "sha256": "311de6f06efa296ed9d978490f216be2334ad0b6bdd8e2784ea1f604dfeaa630"
   }
  ]
 }

@@ -5,18 +5,18 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	ed4349d6	25499
+CHANGELOG.md	ee627b90	26990
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	47e09964	110908
+FILES.baseline.json	0e974b4e	111073
 README.md	b85182d1	34525
 ROADMAP.md	c7ca7a50	206944
-SNIPER_PROJECT_STATUS-384.md	11ca654e	857270
+SNIPER_PROJECT_STATUS-385.md	fd2aafef	858198
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ajuda-da-linha.js	92eafac8	1724
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	10a815ee	47318
+cli/src/app.js	55c25b69	47328
 cli/src/armar-gravacao.js	2179266a	6372
 cli/src/aspeto.js	48c8a589	1704
 cli/src/automacao.js	3fbc4611	18966
@@ -63,7 +63,7 @@ cli/src/regioes.js	12b8c231	5120
 cli/src/resumo-ao-sair.js	4c915c40	4971
 cli/src/tema.js	f96f3437	2374
 cli/src/titulo-janela.js	3cb7b3ca	1596
-cli/src/trilho.js	6464c222	1830
+cli/src/trilho.js	a4285407	2456
 cli/test/a1-enter-abre-o-ia.test.js	998817c2	5045
 cli/test/a2-ia-pede-a-conta.test.js	a005af40	6637
 cli/test/a3-o-fim-do-onboarding-leva-ao-ia.test.js	0e8749aa	4855
@@ -99,6 +99,7 @@ cli/test/c55f-ecra-pequeno-demais.test.js	eb4f9809	3181
 cli/test/c55g1-enter-sem-dados.test.js	525960e2	4345
 cli/test/c55g2a-indicador-com-ia.test.js	2aa03d4e	5605
 cli/test/c55g2b-aviso-em-tres-linhas.test.js	83c602fa	5737
+cli/test/c55g2c-trilho-do-ia.test.js	06e7f00e	3683
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	f654e4ce	9048
@@ -706,4 +707,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	305056fd	449
+version.mjs	4b537ec3	449

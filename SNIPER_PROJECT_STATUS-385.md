@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.384 (round 384, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.385 (round 385, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=384 · app=version.mjs ·
-app_sha256_12=58692b52e3fb (of everything below the app file's own
+**Fingerprint:** seq=385 · app=version.mjs ·
+app_sha256_12=2f88d58ee591 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=6ce8bfb0a4d9 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 384) · matches the
+changelog_sha256_12=cefba2878db1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 385) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 385):** o dono disse `avança` (aceita a **D384**; CLAUDE.md §1b; nenhum gate marcado). A **C5.5g-2c** (AC-U2): o trilho dos ecrãs do controlo manual aberto pelo iA passa por ele, porque é para lá que o Esc volta («ESTADO › AUTOPILOTO › TURMAS»; `cli/src/trilho.js`, uma palavra em `cli/src/app.js`; `cli/test/c55g2c-trilho-do-ia.test.js`, 3 testes, dois vistos a falhar antes, cinco mutantes vermelhos). O iA aberto do arranque já dizia a verdade. **Corrido:** `cli` em 8 lotes (1216 testes): 3 falhas só com a carga, que passam isoladas; `tsc` limpo. **Não corrido:** a raiz (não mexida), o mock end-to-end, `npm run check` num só comando, a CLI num Terminal.app, o macOS, o CI. **Open decisions (R385): nenhuma** (a D384 aceite). **Próxima tarefa:** a **g-2d** (a ajuda `?` acompanha o Enter de «SEM DADOS»), ou o G-24, a D201 ou a R5a, à escolha do dono (a C5.5d espera pela D374).
 
 **Last updated (round 384):** o dono disse `instala npm chicla e avança` (aceita a **D383**; CLAUDE.md §1b; nenhum gate marcado). A **C5.5g-2b** (AC-U2): o aviso do iA abre em três linhas e o resto (auth.json, agendador, controlo manual) fica em «mais detalhes», que a tecla `d` abre e fecha só com o campo vazio; `c`, `t` e `a` continuam a abrir o controlo manual (`cli/src/ecra-autopiloto.js`; `cli/test/c55g2b-aviso-em-tres-linhas.test.js`, 6 testes, cinco vistos a falhar antes, cinco mutantes vermelhos). Quatro testes antigos ajustados (`d325`, `ecra-autopiloto`, `a6d`, `a7`): abrem os detalhes antes de ler o texto longo. **Corrido:** raiz 1047/1047, `tsc` limpo, `cli` em 8 lotes (1211 testes): 4 falhas só com a carga, que passam isoladas. **Não corrido:** a `cli` toda numa só corrida, o mock end-to-end, `npm run check` num só comando, a CLI num Terminal.app, o macOS, o CI. **Notado e corrigido (só texto):** a linha «Current version» estava parada em v2.0.380. **Texto meu:** as três linhas do aviso e «mais detalhes» / «menos detalhes». **Open decisions (R384): D384** (a tecla `d` para «mais detalhes», só com o campo vazio; sugestão: sim; razão: nenhuma resposta começa por `d`, como já acontece com `c`, `t` e `a`; alternativa: `?`, que já abre a ajuda). **Próxima tarefa:** a **g-2c** (o trilho diz de onde se veio) ou a **g-2d** (a ajuda `?` acompanha o Enter de «SEM DADOS»), ou o G-24, a D201 ou a R5a, à escolha do dono (a C5.5d espera pela D374). A **g-2b** do ecrã do iA fica só no aviso de entrada; o ecrã «ESCOLHER UCs» e a proposta não mudaram.
 
