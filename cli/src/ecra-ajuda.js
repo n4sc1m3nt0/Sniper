@@ -14,7 +14,7 @@ const ESTADOS = [
     ['○', 'em mira', T.secundario, 'ainda por inscrever']
 ];
 
-const TECLAS = {
+export const TECLAS = {
     '↑↓': 'escolhe o alvo; no estado o Enter abre o detalhe dele',  // com o iA disponível e fora da hora H diz «abre o iA» (`teclasDaAjuda`)
     '?': 'ajuda',
     d: 'detalhes',

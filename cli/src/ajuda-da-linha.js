@@ -1,0 +1,36 @@
+// C5.5e (AC-U7, R379): o texto de `--help`. As teclas vêm da mesma lista da ajuda do ecrã (`TECLAS`, `ecra-ajuda.js`), por isso não há duas.
+// Texto simples, sem cor: sai no stdout, em qualquer terminal, com o código 0.
+import { TECLAS } from './ecra-ajuda.js';
+
+const OPCOES = [
+    ['--estado <ficheiro>', 'o estado.json a ler (por omissão o da pasta)'],
+    ['--registo <ficheiro>', 'o registo do agendador a ler (por omissão agendador.log)'],
+    ['--modo simulacao|gravacao', 'só com --demo: o modo dos estados de exemplo'],
+    ['--cores 24|256|16|0', 'afirma a profundidade de cor do terminal; só 24 desenha o ecrã'],
+    ['--arranque', 'mostra o ecrã de arranque e as boas-vindas'],
+    ['--demo', 'estados de exemplo em vez dos dados reais (← → mudam de estado)'],
+    ['--texto', 'escreve o resumo em texto simples e sai, sem desenhar o ecrã'],
+    ['--no-motion', 'sem spinner nem brilho'],
+    ['-h, --help', 'mostra esta ajuda'],
+    ['-v, --version', 'mostra a versão']
+];
+
+const coluna = (linhas, largura) => linhas.map(([a, b]) => `  ${a.padEnd(largura)}  ${b}`);
+
+/** O texto completo de `--help`, sem escapes de cor. */
+export function textoDeAjudaDaLinha() {
+    const teclas = Object.entries(TECLAS);
+    return [
+        'Sniper: a CLI que acompanha as inscrições em turmas à hora H.',
+        '',
+        'Uso: npm run cli -- [opções]',
+        '',
+        'Opções:',
+        ...coluna(OPCOES, Math.max(...OPCOES.map(([a]) => a.length))),
+        '',
+        'Teclas no ecrã:',
+        ...coluna(teclas, Math.max(...teclas.map(([t]) => t.length))),
+        '',
+        'Sem 24 bits de cor (ou com NO_COLOR) escreve o resumo em texto simples e sai com 0.'
+    ].join('\n');
+}

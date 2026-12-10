@@ -9,6 +9,7 @@ import { App, ATIVAR_RATO, DESATIVAR_RATO } from './app.js';
 import { ligarFonteDoRato } from './fonte-do-rato.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
+import { textoDeAjudaDaLinha } from './ajuda-da-linha.js';
 import { terminalDe24Bits, NOTA_TEXTO_SIMPLES } from './aspeto.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { lerDadosReais } from './dados-reais.js';
@@ -43,16 +44,18 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, erro: null };
+    const r = { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--cores': 'cores' };
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
         if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o Sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
         if (nome === '--demo') { r.demo = true; continue; } // os estados fixos do modelo em vez dos dados reais (R152)
+        if (nome === '--help' || nome === '-h') { r.ajuda = true; continue; } // C5.5e (AC-U7)
+        if (nome === '--version' || nome === '-v') { r.versao = true; continue; }
         if (nome === '--texto') { r.texto = true; continue; } // C5.5c (AC-U1, AC-U12): o resumo em texto simples, mesmo num terminal que faz 24 bits
         if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem spinner nem brilho (D128)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo, --texto ou --no-motion.` };
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo, --texto, --no-motion, --help ou --version (--help lista tudo).` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -104,13 +107,15 @@ export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
     sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
-    agora = () => new Date()
+    agora = () => new Date(), versao = ''
 } = {}) {
     const args = lerArgumentos(argv);
     if (args.erro) {
         stderr.write(`${args.erro}\n`);
         return 2;
     }
+    if (args.versao) { stdout.write(`${versao}\n`); return 0; } // C5.5e (AC-U7): antes de ler nada
+    if (args.ajuda) { stdout.write(`${textoDeAjudaDaLinha()}\n`); return 0; }
     const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;
     const modo = modoEscolhido({ modo: args.modo, demo: args.demo, env, doRegisto: lerModo(caminhoRegisto), doEnv: lerDryRun('.env') });
     const ler = () => lerDados({ caminhoEstado: args.estado, caminhoRegisto, linhasDeRegisto: 8, largura: stdout.columns || 100 });
