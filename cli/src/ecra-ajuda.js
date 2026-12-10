@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, comIA as comCorDoIA, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, comIA as comCorDoIA, quebrarEmLinhas, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
@@ -44,14 +44,19 @@ export function textoDaAjudaDoEcra(modo) {
 /** R323 (U12d-5): só diz o que o rato faz de verdade: abre ecrãs e escolhe linhas; marcar, confirmar e gravar continuam no teclado. */
 const TEXTO_DO_RATO = 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista';
 
-/** O painel da direita nos ecrãs largos (R216, U6h): as teclas, cada uma com o nome a quebrar linha em vez de ser cortado. */
+/** C5.5i-2b (AC-U8): a largura do rótulo da tecla, igual para todas (a «Rato» cabe com um espaço), para as descrições começarem na mesma coluna. */
+const COLUNA_DA_TECLA = 5;
+
+/** O painel da direita nos ecrãs largos (R216, U6h): as teclas, cada uma com a descrição partida por nós em linhas (`quebrarEmLinhas`, C5.5i-2b), todas à mesma coluna e sem o espaço a mais do `wrap` do Ink. */
 function PainelDasTeclas({ teclas, janela = false, comRato = false, semDados = false }) {
-    const linha = (chave, tecla, nome, largura = 4) => h(Box, { key: chave }, h(Box, { width: largura, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)), h(Box, { flexGrow: 1 }, nomeDaTecla(tecla, nome, { wrap: 'wrap' })));
+    const linha = (chave, tecla, nome) => h(Box, { key: chave },
+        h(Box, { width: COLUNA_DA_TECLA, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)),
+        h(Box, { flexDirection: 'column', flexGrow: 1 }, ...quebrarEmLinhas(nome, DIREITA - COLUNA_DA_TECLA).map((l, i) => h(Box, { key: i }, nomeDaTecla(tecla, l, { wrap: 'truncate-end' })))));
     return h(Box, { flexDirection: 'column', width: DIREITA },
         h(Titulo, { nome: 'TECLAS', largura: DIREITA }),
         ...teclasDaAjuda({ teclas, janela, semDados }).map(([t, nome]) => linha(`t${t}`, t, nome)),
         linha('esc', 'Esc', 'fecha a ajuda'),
-        ...(comRato ? [linha('rato', 'Rato', TEXTO_DO_RATO, 5)] : []));
+        ...(comRato ? [linha('rato', 'Rato', TEXTO_DO_RATO)] : []));
 }
 
 /** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string>, janela?: boolean, comRato?: boolean }} props */
@@ -81,9 +86,9 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
     const teclasEmBaixo = [
         branco('sp4'),
         h(Box, { key: 'teclas', paddingX: 1 }, h(Titulo, { nome: 'TECLAS', largura: interior })),
-        ...teclasDaAjuda({ teclas, janela, semDados }).map(([t, nome]) => linha(`t${t}`, h(Text, { color: T.texto }, t.padEnd(4)), nomeDaTecla(t, nome))),
-        linha('esc', h(Text, { color: T.texto }, 'Esc '), h(Text, { color: T.secundario }, 'fecha a ajuda')),
-        ...(comRato ? [linha('rato', h(Text, { color: T.texto }, 'Rato '), h(Text, { color: T.secundario }, TEXTO_DO_RATO))] : [])
+        ...teclasDaAjuda({ teclas, janela, semDados }).map(([t, nome]) => linha(`t${t}`, h(Text, { color: T.texto }, t.padEnd(COLUNA_DA_TECLA)), nomeDaTecla(t, nome))),
+        linha('esc', h(Text, { color: T.texto }, 'Esc'.padEnd(COLUNA_DA_TECLA)), h(Text, { color: T.secundario }, 'fecha a ajuda')),
+        ...(comRato ? [linha('rato', h(Text, { color: T.texto }, 'Rato'.padEnd(COLUNA_DA_TECLA)), h(Text, { color: T.secundario }, TEXTO_DO_RATO))] : [])
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

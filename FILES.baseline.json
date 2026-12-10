@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T23:02:41.950Z",
- "seal": "843d8bc7917f66c2e77013b0f9a9c6458cd20036933a10f7963b91bacab56a5d",
+ "created": "2026-12-10T23:30:01.102Z",
+ "seal": "e08c938bd718095aa00b15cb4c5db2ba82134286d32cedb22e9fa7da34c3dfbc",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 21148,
-   "sha256": "01a16f30215f8cec4094957a619affa8abed34d29c34b20e164f6ef01a7f7416"
+   "size": 23133,
+   "sha256": "3489d1c94e4bca8a9e80eb02289d27f6b3436c9af6b4f425e2f90200237ade63"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36308,
-   "sha256": "f92f55ec52a80917d343b6d23fe5815d46f9aa900505d54592c1aac626870a95"
+   "size": 36369,
+   "sha256": "086236ad3fe993cfa41fd5237e1ebc85a59cf357792b7a3e5f752acd3c548167"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "e7d20216a92bda628f1ee21a4d60ee0060e5592127b4bf8a294e14b47cb81e92"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-390.md",
-   "size": 864712,
-   "sha256": "d20ce8c136c28940f2d791fdc28966bb6d5d51c1c0bef60a1b9eaef70bd6c667"
+   "path": "SNIPER_PROJECT_STATUS-391.md",
+   "size": 866086,
+   "sha256": "3506cfb7b1a8038fe401a21c35371db48ff954ddb5f6ceac2572265d29324d17"
   },
   {
    "path": "chicla.policy.json",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/ecra-ajuda.js",
-   "size": 7184,
-   "sha256": "91912eb2f4e8a8272764bd2d012d7f1f1c50a0c25d1140498f7607017c220818"
+   "size": 7659,
+   "sha256": "e39db8b2389cd8b5576716d11a72580e904babdf082e85f185378674e2d23424"
   },
   {
    "path": "cli/src/ecra-arranque.js",
@@ -515,8 +515,8 @@
   },
   {
    "path": "cli/test/c55g2d-ajuda-sem-dados.test.js",
-   "size": 3705,
-   "sha256": "481443bff5ac7ac9843bb5b724112dd9b89b6f3391f52d48ffcb0bb1fb032b48"
+   "size": 3779,
+   "sha256": "537fd862ca5c0e15fb9cc7d0246a3ea6edab61ce3f70e35cbdec6bdfe31f3f66"
   },
   {
    "path": "cli/test/c55i1-caminhos-relativos-a-raiz.test.js",
@@ -527,6 +527,11 @@
    "path": "cli/test/c55i2a-linhas-quebradas-com-recuo.test.js",
    "size": 6227,
    "sha256": "0f02b3d09f3f44feb363f0d05a7c37c0405439e887bd6571d74fbc68ad7e6662"
+  },
+  {
+   "path": "cli/test/c55i2b-ajuda-linhas-alinhadas.test.js",
+   "size": 5077,
+   "sha256": "38fe7583dd58657b29e8e604caa0ab4670ef1d7c61921e8dab27dc66e6159cd0"
   },
   {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
@@ -586,7 +591,7 @@
   {
    "path": "cli/test/ecra-ajuda.test.js",
    "size": 11651,
-   "sha256": "effe5aa0bc9f3c55b2514c0fb82dbb887ef48bdccbb628932db09726af0e8788"
+   "sha256": "b11b7483175cdff9afb894aa1825c014829c88b14b47f0981e87ebde9ad15ac7"
   },
   {
    "path": "cli/test/ecra-arranque.test.js",
@@ -3576,7 +3581,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "b583d8ac19a108162230b60909f9da3c7bbf8812cb1391d9247677b8bdedf07f"
+   "sha256": "ba05fb7642fefa6666e1716f0d0ea51a1b11a723b934c0f215a622f3e7154cd4"
   }
  ]
 }

@@ -48,13 +48,13 @@ test('na app, o `?` em SEM DADOS diz «abre os passos»; com dados diz «abre o 
     const premir = async t => { a.stdin.write(t); await esperar(); };
     try {
         await premir('?');
-        assert.match(quadro(), /Enter abre o iA/, 'com dados');
+        assert.match(quadro(), /Enter abre o(?!s)/, 'com dados'); // C5.5i-2b: o «iA» pode quebrar para a linha seguinte (23 colunas)
         await premir('\u001B');
         await premir(ESQUERDA); // o --demo dá a volta: SEM DADOS
         assert.match(quadro(), /SEM DADOS/);
         await premir('?');
         assert.match(quadro(), /Enter abre os/);
         assert.match(quadro(), /passos por fazer/);
-        assert.doesNotMatch(quadro(), /Enter abre o iA/);
+        assert.doesNotMatch(quadro(), /Enter abre o(?!s)/);
     } finally { a.unmount(); }
 });
