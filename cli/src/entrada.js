@@ -10,7 +10,6 @@ import { ligarFonteDoRato } from './fonte-do-rato.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
 import { textoDeAjudaDaLinha } from './ajuda-da-linha.js';
-import { terminalDe24Bits, NOTA_TEXTO_SIMPLES } from './aspeto.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { lerDadosReais } from './dados-reais.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
@@ -131,8 +130,7 @@ export async function executar({
         return 0;
     }
 
-    if (args.texto || !terminalDe24Bits({ env, cores: args.cores })) { // C5.5c (AC-U1, a D96 não muda): o ecrã assume 24 bits; sem eles (ou com NO_COLOR, ou com `--texto`) escreve o resumo em texto simples e sai com 0, em vez de recusar
-        if (!args.texto) stderr.write(`${NOTA_TEXTO_SIMPLES}\n`);
+    if (args.texto) { // C5.5c/C5.5d (AC-U1, D374): o ecrã desenha-se em 24 bits, 256 cores, 16 cores e sem cor (o chalk do Ink arredonda); `--texto` pede o resumo em texto simples, e `TERM=dumb` já o dava acima
         escreverResumo();
         return 0;
     }

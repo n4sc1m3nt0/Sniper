@@ -6,7 +6,7 @@ const OPCOES = [
     ['--estado <ficheiro>', 'o estado.json a ler (por omissão o da pasta)'],
     ['--registo <ficheiro>', 'o registo do agendador a ler (por omissão agendador.log)'],
     ['--modo simulacao|gravacao', 'só com --demo: o modo dos estados de exemplo'],
-    ['--cores 24|256|16|0', 'afirma a profundidade de cor do terminal; só 24 desenha o ecrã'],
+    ['--cores 24|256|16|0', 'afirma a profundidade de cor do terminal (o ecrã desenha-se em qualquer uma; 24 é o aspeto principal)'],
     ['--arranque', 'mostra o ecrã de arranque e as boas-vindas'],
     ['--demo', 'estados de exemplo em vez dos dados reais (← → mudam de estado)'],
     ['--texto', 'escreve o resumo em texto simples e sai, sem desenhar o ecrã'],
@@ -31,6 +31,6 @@ export function textoDeAjudaDaLinha() {
         'Teclas no ecrã:',
         ...coluna(teclas, Math.max(...teclas.map(([t]) => t.length))),
         '',
-        'Sem 24 bits de cor (ou com NO_COLOR) escreve o resumo em texto simples e sai com 0.'
+        'Em 256 cores, 16 cores ou sem cor (NO_COLOR) o ecrã desenha-se na mesma; só num terminal dumb, fora de um terminal ou com --texto, escreve o resumo em texto simples e sai com 0.'
     ].join('\n');
 }

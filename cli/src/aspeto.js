@@ -1,5 +1,6 @@
-// Tema do aspeto da CLI (D167, R146): um único tema escuro, fundo fixo pintado, 24 bits.
-// Não há tema claro nem arredondamento para 256 cores: o ecrã só se desenha num terminal de 24 bits (aviso no arranque).
+// Tema do aspeto da CLI (D167, R146): um único tema escuro, fundo fixo pintado; os 24 bits são o aspeto principal.
+// Não há tema claro. C5.5d (D374, revoga em parte a D96): em 256 cores, 16 cores ou sem cor o Ink arredonda estas cores e os símbolos
+// (▌ ❯ ✓ ▲ ✗ ◇ ○) dizem o que a cor dizia; os contrastes de 4,5:1 medem-se só nos 24 bits.
 // Contrastes mínimos de 4,5:1 com o fundo, medidos em teste (D163).
 import { profundidadeDeCor } from './tema.js';
 
@@ -17,9 +18,6 @@ export const ASPETO = Object.freeze({
     ia: '#FF8A3D', // R266 (U13a, D265): o laranja só significa iA; 7,4:1 com o fundo e com a linha selecionada, ΔE76 30 do aviso, 35 do vermelho e 56 da marca (o amarelo já é o aviso)
     tintaDoSelo: '#191A1C'
 });
-
-export const NOTA_TEXTO_SIMPLES = 'Este terminal não anuncia 24 bits (ou há NO_COLOR): resumo em texto simples. '
-    + 'Para o ecrã completo usa um terminal de 24 bits, ou escreve --cores 24 se o teu o faz.';
 
 /** O terminal faz 24 bits? Mesma regra das cores da CLI: `--cores`, NO_COLOR, FORCE_COLOR, COLORTERM. */
 export function terminalDe24Bits({ env = {}, cores } = {}) {

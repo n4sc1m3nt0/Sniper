@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.386 (round 386, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.387 (round 387, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=386 · app=version.mjs ·
-app_sha256_12=e663ff40937b (of everything below the app file's own
+**Fingerprint:** seq=387 · app=version.mjs ·
+app_sha256_12=efc43cf80454 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=d7e09e610b93 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 386) · matches the
+changelog_sha256_12=a824ee3a2aed (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 387) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 387):** o dono pediu `mostra-me a d374`, depois `faz isso` e `faz já` (sem decisões abertas; nenhum gate marcado). A D374 estava **aceite** (R370); a C5.5d não estava bloqueada, só as notas o repetiam. A **C5.5d** (AC-U1 parte 2): o ecrã desenha-se em 256 cores, 16 cores e sem cor (`NO_COLOR`, `--cores 0`), com os símbolos de sempre; o chalk do Ink já arredondava as cores, a mudança foi tirar a recusa (`cli/src/entrada.js`, `aspeto.js`, `ajuda-da-linha.js`; `cli/test/c55d-degradar-as-cores.test.js`, 5 testes, três vistos a falhar antes e duas guardas que já passavam, três mutantes). Só `--texto` e `TERM=dumb` ficam em texto simples. Cinco testes antigos ajustados (c55c, app, u2, entrada-por-omissao). **Corrido:** `npm test` na `cli` 1316/1316 e `tsc` limpo. **Não corrido:** a raiz, o mock end-to-end, `npm run check` num só comando, a CLI num Terminal.app, `tmux` sem `COLORTERM` e `NO_COLOR=1` (**G-31**, do dono), o macOS, o CI. **Não medido:** os contrastes de 4,5:1 fora dos 24 bits. **Texto meu:** as duas frases do `--help` sobre as cores. **Open decisions (R387): nenhuma.** **Próxima tarefa:** o G-24 e o G-31 (do dono), a D201 (CI com Chromium), a R5a (precisa do `ok` à parte), ou a C5.5k (AC-U12, variável de ambiente), à escolha do dono.
 
 **Last updated (round 386):** o dono disse `instala npm chicla e avança` (sem decisões abertas; CLAUDE.md §1b; nenhum gate marcado). A **C5.5g-2d** (AC-U10), a última peça da g-2: a ajuda `?` diz «no estado o Enter abre os passos por fazer» em «SEM DADOS» com as Configurações à mão (antes dizia «abre o iA»), na hora H ou fora dela; com dados, sem `c` ou sem o iA, o texto é o de antes (`cli/src/ecra-ajuda.js`, uma propriedade em `cli/src/app.js`; `cli/test/c55g2d-ajuda-sem-dados.test.js`, 4 testes, todos vistos a falhar antes, cinco mutantes vermelhos). **Corrido:** `npm test` na `cli` 1313/1313 e `tsc` limpo. **Não corrido:** a raiz (não mexida), o mock end-to-end, `npm run check` num só comando, a CLI num Terminal.app, o macOS, o CI. **Texto meu:** «no estado o Enter abre os passos por fazer». **Open decisions (R386): nenhuma.** **Próxima tarefa:** o G-24 (do dono), a D201 (CI com Chromium) ou a R5a (precisa do `ok` à parte), à escolha do dono (a C5.5d espera pela D374).
 

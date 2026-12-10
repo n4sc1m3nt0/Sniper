@@ -9,7 +9,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraEstado, App, ATIVAR_RATO, DESATIVAR_RATO } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
-const { ASPETO, terminalDe24Bits, NOTA_TEXTO_SIMPLES } = await import('../src/aspeto.js');
+const { ASPETO, terminalDe24Bits } = await import('../src/aspeto.js');
 const { executar, lerArgumentos } = await import('../src/entrada.js');
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
@@ -348,14 +348,12 @@ test('R150: o modo de gravação real mostra sempre ◉ e a simulação sempre �
     for (const e of ESTADOS_DEMO) for (const [c, l] of TAMANHOS) assert.match(texto(quadro(e, c, l)).split('\n')[0], e.modo === 'gravacao' ? /◉ GRAVAÇÃO REAL/ : /● SIMULAÇÃO/, `${e.id} ${c}×${l}`);
 });
 
-test('D167: terminalDe24Bits e o aviso do arranque', () => {
+test('D167: terminalDe24Bits (C5.5d: já não decide se o ecrã se desenha, só se são 24 bits)', () => {
     assert.equal(terminalDe24Bits({ env: { COLORTERM: 'truecolor' } }), true);
     assert.equal(terminalDe24Bits({ env: { COLORTERM: '24bit' } }), true);
     assert.equal(terminalDe24Bits({ env: { TERM: 'xterm-256color' } }), false);
     assert.equal(terminalDe24Bits({ env: { TERM: 'xterm-256color' }, cores: '24' }), true, '--cores 24 é o dono a afirmar que o terminal faz 24 bits');
     assert.equal(terminalDe24Bits({ env: { COLORTERM: 'truecolor', NO_COLOR: '1' } }), false);
-    assert.match(NOTA_TEXTO_SIMPLES, /24 bits/);
-    assert.match(NOTA_TEXTO_SIMPLES, /--cores 24/);
 });
 
 test('--demo: opção sem valor; a app muda de estado com ← → e sai com q', async () => {
@@ -371,7 +369,7 @@ test('--demo: opção sem valor; a app muda de estado com ← → e sai com q', 
     stdin.write('q');
 });
 
-test('24 bits: sem 24 bits a entrada escreve texto simples e não desenha (C5.5c); com 24 bits desenha o ecrã', async () => {
+test('24 bits: só `--texto` e o terminal dumb escrevem texto simples e não desenham (C5.5c, C5.5d); em 256 cores e em 24 bits desenha o ecrã', async () => {
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async (env, argv = []) => {
         const escolhidos = [];
@@ -389,15 +387,16 @@ test('24 bits: sem 24 bits a entrada escreve texto simples e não desenha (C5.5c
         });
         return { codigo, escolhidos, erros: erros.join('') };
     };
-    const sem = await correr({ TERM: 'xterm-256color' });
+    const sem = await correr({ TERM: 'dumb' });
     assert.equal(sem.codigo, 0);
     assert.deepEqual(sem.escolhidos, []);
-    assert.match(sem.erros, /24 bits/);
     const com = await correr({ TERM: 'xterm-256color', COLORTERM: 'truecolor' });
     assert.equal(com.codigo, 0);
     assert.deepEqual(com.escolhidos, ['app']);
-    const semOpcao = await correr({ TERM: 'xterm-256color' }, []);
-    assert.deepEqual([semOpcao.codigo, semOpcao.escolhidos], [0, []], 'sem opções é o aspeto atual (T7, D181): também escreve texto simples e não recua ao estado antigo');
+    const em256 = await correr({ TERM: 'xterm-256color' }, []);
+    assert.deepEqual([em256.codigo, em256.escolhidos], [0, ['app']], 'C5.5d (D374): 256 cores desenham o ecrã (o chalk arredonda), não recuam ao estado antigo');
+    const texto = await correr({ TERM: 'xterm-256color', COLORTERM: 'truecolor' }, ['--texto']);
+    assert.deepEqual([texto.codigo, texto.escolhidos], [0, []]);
 });
 
 // R148 (D168): a roda do rato deixa de rolar o histórico do shell por cima do ecrã alternativo.

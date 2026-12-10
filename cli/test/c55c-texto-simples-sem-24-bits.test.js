@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 
-// C5.5c (AC-U1 parte 1, AC-U12, R378; a D96 não muda): sem 24 bits, ou com NO_COLOR, a CLI já não recusa com o código 1: escreve o resumo em texto
-// simples (sem escapes de cor) e sai com 0. `--texto` pede o mesmo dentro de um terminal que faz 24 bits. Nada se desenha.
+// C5.5c (AC-U1 parte 1, AC-U12, R378): a CLI já não recusa com o código 1: escreve o resumo em texto simples (sem escapes de cor) e sai com 0.
+// `--texto` pede-o dentro de um terminal que faz 24 bits. Nada se desenha. R387 (C5.5d, D374): 256 cores, 16 cores e NO_COLOR desenham o ecrã
+// (`c55d-degradar-as-cores.test.js`); aqui ficam o `TERM=dumb`, o `--texto` e os 24 bits.
 process.env.FORCE_COLOR = '3';
 const { executar, lerArgumentos } = await import('../src/entrada.js');
 
@@ -26,25 +27,12 @@ async function correr({ argv = [], env }) {
 }
 const temEscapes = t => /\u001B\[/.test(t);
 
-test('sem 24 bits: resumo em texto simples no stdout, sem cor, sem desenhar, e sai com 0', async () => {
-    const r = await correr({ env: { TERM: 'xterm-256color' } });
+test('num terminal dumb: resumo em texto simples no stdout, sem cor, sem desenhar, e sai com 0', async () => {
+    const r = await correr({ env: { TERM: 'dumb', COLORTERM: 'truecolor' } });
     assert.equal(r.codigo, 0);
     assert.deepEqual(r.desenhou, []);
     assert.ok(r.saida.trim().length > 0, 'escreveu o resumo');
     assert.ok(!temEscapes(r.saida), 'sem escapes de cor');
-});
-
-test('com NO_COLOR, mesmo num terminal de 24 bits: texto simples e sai com 0', async () => {
-    const r = await correr({ env: { ...ENV_24, NO_COLOR: '1' } });
-    assert.equal(r.codigo, 0);
-    assert.deepEqual(r.desenhou, []);
-    assert.ok(r.saida.trim().length > 0 && !temEscapes(r.saida));
-});
-
-test('uma nota curta no stderr diz porquê e como ter o ecrã completo; não é um erro', async () => {
-    const r = await correr({ env: { TERM: 'xterm-256color' } });
-    assert.match(r.erros, /texto simples/);
-    assert.match(r.erros, /--cores 24/);
 });
 
 test('`--texto` num terminal de 24 bits: texto simples, sem desenhar, sai com 0', async () => {
