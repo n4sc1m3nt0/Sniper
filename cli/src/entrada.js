@@ -7,6 +7,7 @@ import { render } from 'ink';
 import { createRequire } from 'node:module';
 import { App, ATIVAR_RATO, DESATIVAR_RATO } from './app.js';
 import { ligarFonteDoRato } from './fonte-do-rato.js';
+import { semMovimentoPedido, movimentoReduzidoDoSistema } from './movimento.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
 import { textoDeAjudaDaLinha } from './ajuda-da-linha.js';
@@ -105,7 +106,7 @@ function escreverNoEnv(pedido) {
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
     sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
-    armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
+    lerMovimentoReduzido = movimentoReduzidoDoSistema, armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     agora = () => new Date(), versao = ''
 } = {}) {
     const args = lerArgumentos(argv);
@@ -158,7 +159,7 @@ export async function executar({
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ agora, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: args.semMovimento, ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoDaApp({ agora, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: args.estado ?? 'estado.json', agendador: caminhoDoAgendador(env), registo: caminhoRegisto }, ...(args.demo ? {} : { arranque, boasVindas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: () => lerConsolaDoLog(caminhoRegisto), semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

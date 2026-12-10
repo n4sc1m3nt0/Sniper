@@ -5,16 +5,16 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	c3ead4f6	31181
+CHANGELOG.md	c3dcdd79	33327
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	53e4a95b	111390
-README.md	b85182d1	34525
+FILES.baseline.json	898bcea8	111550
+README.md	002b4000	34583
 ROADMAP.md	c7ca7a50	206944
-SNIPER_PROJECT_STATUS-387.md	cf8a2798	860513
+SNIPER_PROJECT_STATUS-388.md	501c0bde	861926
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
-cli/src/ajuda-da-linha.js	51b7d139	1859
+cli/src/ajuda-da-linha.js	62bd387b	1956
 cli/src/ao-vivo.js	c86156a8	937
 cli/src/app.js	55cbadcf	47365
 cli/src/armar-gravacao.js	2179266a	6372
@@ -42,7 +42,7 @@ cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	234d59d8	24111
 cli/src/ecra-paleta.js	a53c9770	5845
 cli/src/ensaio.js	8f07c128	5257
-cli/src/entrada.js	0de9992d	13615
+cli/src/entrada.js	8abeb1fe	13817
 cli/src/escrever-env.js	7e6eff29	9454
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
@@ -50,7 +50,7 @@ cli/src/fundo-terminal.js	2d9b91af	4165
 cli/src/gravar-escolhas.js	f2c44365	3686
 cli/src/mapa-ecras.js	a0035f4c	3958
 cli/src/modo-do-registo.js	0d161b7c	1376
-cli/src/movimento.js	ba98fbd0	2275
+cli/src/movimento.js	d9f18c33	3635
 cli/src/onboarding.js	9e026d25	3986
 cli/src/paleta.js	302e37c7	2090
 cli/src/pecas.js	e4cc0bee	7351
@@ -102,6 +102,7 @@ cli/test/c55g2a-indicador-com-ia.test.js	2aa03d4e	5605
 cli/test/c55g2b-aviso-em-tres-linhas.test.js	83c602fa	5737
 cli/test/c55g2c-trilho-do-ia.test.js	06e7f00e	3683
 cli/test/c55g2d-ajuda-sem-dados.test.js	a5999137	3705
+cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	f654e4ce	9048
@@ -709,4 +710,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	9437e9a8	449
+version.mjs	a952c7bf	449

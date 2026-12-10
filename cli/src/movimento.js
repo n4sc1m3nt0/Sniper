@@ -4,6 +4,7 @@
 // qualquer modo (D176: a 1 por segundo no dia D o spinner soluçava), e nada se mexe com `--no-motion` (`ativo` falso). O brilho é
 // negrito, para se ver também sem cor (NO_COLOR). Fora de um terminal interativo a CLI nem
 // desenha (entrada.js), por isso aqui não há nada a verificar.
+import { execFileSync } from 'node:child_process';
 import { useEffect, useState } from 'react';
 
 export const PONTOS = Object.freeze(['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']);
@@ -27,6 +28,30 @@ export function segmentosDoBrilho(texto, n, largura = LARGURA_DO_BRILHO) {
         { texto: texto.slice(de, ate), brilho: true },
         { texto: texto.slice(ate), brilho: false }
     ].filter(s => s.texto);
+}
+
+/**
+ * C5.5k (AC-U12, R388): a preferência «Reduzir movimento» do macOS. Só no macOS (`defaults read`, só leitura, meio segundo no máximo);
+ * qualquer falha (sem o comando, sem a chave, sem acesso) conta como «não pedida», nunca como erro.
+ */
+export function movimentoReduzidoDoSistema({ plataforma = process.platform, executar = execFileSync } = {}) {
+    if (plataforma !== 'darwin') return false;
+    try {
+        const saida = executar('defaults', ['read', 'com.apple.universalaccess', 'reduceMotion'], { encoding: 'utf8', timeout: 500, stdio: ['ignore', 'pipe', 'ignore'] });
+        return String(saida).trim() === '1';
+    } catch { return false; }
+}
+
+const NAO_PEDE = new Set(['', '0', 'false', 'no']);
+
+/**
+ * Pediu-se silêncio? A opção `--no-motion`, a variável `SNIPER_NO_MOTION` (qualquer valor que não seja vazio, 0, false ou no) e a preferência
+ * do sistema somam-se. A preferência só se lê se as outras duas não pediram já, e uma leitura que falha não pede nada.
+ */
+export function semMovimentoPedido({ opcao = false, env = {}, lerSistema = movimentoReduzidoDoSistema } = {}) {
+    if (opcao) return true;
+    if (!NAO_PEDE.has(String(env.SNIPER_NO_MOTION ?? '').trim().toLowerCase())) return true;
+    try { return lerSistema() === true; } catch { return false; }
 }
 
 /** 10 por segundo em qualquer modo (D176). O `modo` fica no contrato para os chamadores não mudarem, mas já não conta. */

@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.387 (round 387, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.388 (round 388, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=387 · app=version.mjs ·
-app_sha256_12=efc43cf80454 (of everything below the app file's own
+**Fingerprint:** seq=388 · app=version.mjs ·
+app_sha256_12=707348ff3168 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=a824ee3a2aed (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 387) · matches the
+changelog_sha256_12=40132cc3a8a1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 388) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 388):** o dono disse `podes fechar os gates, já confirmei e está tudo bem. avança para o c5.5k`: **G-24 e G-31 registados como confirmados pelo dono** (as palavras são dele; eu não os marquei por mim, CLAUDE.md §2). A **C5.5k** (AC-U12): o que o `--no-motion` faz pede-se também com `SNIPER_NO_MOTION` e, no macOS, com «Reduzir movimento» (`defaults read com.apple.universalaccess reduceMotion`); somam-se, a preferência só se lê se o ecrã se desenha e nada pediu já o silêncio, e uma leitura que falha não pede nada (`cli/src/movimento.js`, `entrada.js`, `ajuda-da-linha.js`, `README.md`; `cli/test/c55k-sem-movimento-por-ambiente.test.js`, 6 testes, todos vistos a falhar antes, cinco mutantes vermelhos). **Corrido:** `npm test` na `cli` 1322/1322 e `tsc` limpo. **Não corrido:** a leitura da preferência num macOS a sério (o `defaults` é um falso nos testes), a raiz, o mock end-to-end, `npm run check` num só comando, o CI, a prova com leitor de ecrã (do dono). **Notado:** o ecrã alternativo e o refresco a 1 Hz não mudam; para um leitor de ecrã o caminho é `--texto`. **Texto meu:** a linha do `--no-motion` no `--help`. **Open decisions (R388): nenhuma.** **Próxima tarefa:** a D201 (o CI não instala o Chromium; por ver), a R5a (precisa do `ok` à parte para a D353 e a D354), ou o resto da C5.5 (C5.5h, C5.5i, C5.5j, C5.5l, C5.5m), à escolha do dono.
 
 **Last updated (round 387):** o dono pediu `mostra-me a d374`, depois `faz isso` e `faz já` (sem decisões abertas; nenhum gate marcado). A D374 estava **aceite** (R370); a C5.5d não estava bloqueada, só as notas o repetiam. A **C5.5d** (AC-U1 parte 2): o ecrã desenha-se em 256 cores, 16 cores e sem cor (`NO_COLOR`, `--cores 0`), com os símbolos de sempre; o chalk do Ink já arredondava as cores, a mudança foi tirar a recusa (`cli/src/entrada.js`, `aspeto.js`, `ajuda-da-linha.js`; `cli/test/c55d-degradar-as-cores.test.js`, 5 testes, três vistos a falhar antes e duas guardas que já passavam, três mutantes). Só `--texto` e `TERM=dumb` ficam em texto simples. Cinco testes antigos ajustados (c55c, app, u2, entrada-por-omissao). **Corrido:** `npm test` na `cli` 1316/1316 e `tsc` limpo. **Não corrido:** a raiz, o mock end-to-end, `npm run check` num só comando, a CLI num Terminal.app, `tmux` sem `COLORTERM` e `NO_COLOR=1` (**G-31**, do dono), o macOS, o CI. **Não medido:** os contrastes de 4,5:1 fora dos 24 bits. **Texto meu:** as duas frases do `--help` sobre as cores. **Open decisions (R387): nenhuma.** **Próxima tarefa:** o G-24 e o G-31 (do dono), a D201 (CI com Chromium), a R5a (precisa do `ok` à parte), ou a C5.5k (AC-U12, variável de ambiente), à escolha do dono.
 

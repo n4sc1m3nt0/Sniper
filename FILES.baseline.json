@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T22:16:49.244Z",
- "seal": "57537fef3a9d07ac9490a645b94608608e9962caa13dc03c3e20474a11fb76fc",
+ "created": "2026-12-10T22:32:06.128Z",
+ "seal": "df11be64960a88ad6c730bc9eb4145f95323a26dd1df3d0e602672ca674e992e",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 31181,
-   "sha256": "ab70ae975dacc5e8cd0cb7870481087f55ea0cffb6da836900f8d76985965565"
+   "size": 33327,
+   "sha256": "81d82b66725851e63043a7415106f335c4943a88aba2d14f6e46e7e8d22d0fe0"
   },
   {
    "path": "CLAUDE.md",
@@ -45,13 +45,13 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36043,
-   "sha256": "49eaa181b332405ccaafefb9bd5847a1d7d2881bf0adf81b35b98ccbccb306c6"
+   "size": 36106,
+   "sha256": "8f01431b8a34b6e1982f7796034a776b5609783c3fac83595d9546893356afe7"
   },
   {
    "path": "README.md",
-   "size": 34525,
-   "sha256": "44e2ae3c1204acdda9764808b49797c14eea772d2f67d4e0a383c01a527c8d15"
+   "size": 34583,
+   "sha256": "d3fadbcf3436dd9e6cac70ee655ceae28b6abf2b75f0ef52e9fc38e16564e633"
   },
   {
    "path": "ROADMAP.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-387.md",
-   "size": 860513,
-   "sha256": "f8783c1f13064565de44f1a591fb38f68c0b6d917c36c9d0d4258614cd75987d"
+   "path": "SNIPER_PROJECT_STATUS-388.md",
+   "size": 861926,
+   "sha256": "23ef87d7f8c3522239d2f6b8276d58506a54a146f3027d830f908e01dec9c703"
   },
   {
    "path": "chicla.policy.json",
@@ -80,8 +80,8 @@
   },
   {
    "path": "cli/src/ajuda-da-linha.js",
-   "size": 1859,
-   "sha256": "efa10ed1e0d5c8ac40ae2964012e72d93e6c2edc360f38a85b61c3450fb61cde"
+   "size": 1956,
+   "sha256": "e45e675444b59a5e0943ccb7008fc86eaff64adab46ab5526820ecbac1e08bd3"
   },
   {
    "path": "cli/src/ao-vivo.js",
@@ -220,8 +220,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 13615,
-   "sha256": "3f7df7f53ce581853048b428e60d7f247137f7d95f8e100ebcabbf97472c0654"
+   "size": 13817,
+   "sha256": "16758e040570c0b879ba7b402ab73bd13a5242ed89bb452904ecc88350399641"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -260,8 +260,8 @@
   },
   {
    "path": "cli/src/movimento.js",
-   "size": 2275,
-   "sha256": "9f7f41520a2c658f0c4eb45feaaf2e51f41a20d2209abc8c91de7699837cb520"
+   "size": 3635,
+   "sha256": "175b3c61f322b752267cbdc6594464c6f16b0780169d0d032646f4a5a350a92a"
   },
   {
    "path": "cli/src/onboarding.js",
@@ -517,6 +517,11 @@
    "path": "cli/test/c55g2d-ajuda-sem-dados.test.js",
    "size": 3705,
    "sha256": "481443bff5ac7ac9843bb5b724112dd9b89b6f3391f52d48ffcb0bb1fb032b48"
+  },
+  {
+   "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
+   "size": 5912,
+   "sha256": "c314c1580fc8ea1dc1a7cfd803e3676fcfdc4b4d77267feba884873da713bd48"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -3556,7 +3561,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "9d7a3a6a468d8916ac6d015acf605a283b56558c87da317d88e9b6bd50b1d720"
+   "sha256": "252867ffad9a727b2137e5e77286073c8ceede89648e03cbe96aded6514c9427"
   }
  ]
 }

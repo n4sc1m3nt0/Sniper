@@ -287,7 +287,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   └── src/
 │       ├── principal.js / entrada.js # arranque e argumentos; decide entre interface e texto simples
 │       ├── app*.js # os ecrãs: estado, arranque, turmas, ensaio, automação, detalhes e ajuda
-│       ├── movimento.js        # o spinner de pontos e o brilho do «a trabalhar» (10 por segundo, `--no-motion`)
+│       ├── movimento.js        # o spinner de pontos e o brilho do «a trabalhar» (10 por segundo; `--no-motion`, `SNIPER_NO_MOTION=1` ou, no macOS, «Reduzir movimento»)
 │       ├── tema.js / aspeto.js / pecas.js / paleta.js # cor do terminal, tema, peças comuns e a lista de comandos da paleta
 │       ├── dados-*.js / ao-vivo.js / modo-do-registo.js # leitura do estado e do registo (só leitura)
 │       ├── credenciais.js / escrever-env.js # credenciais: só dois «sim ou não» e a escrita atómica no `.env`

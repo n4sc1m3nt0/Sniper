@@ -10,7 +10,7 @@ const OPCOES = [
     ['--arranque', 'mostra o ecrã de arranque e as boas-vindas'],
     ['--demo', 'estados de exemplo em vez dos dados reais (← → mudam de estado)'],
     ['--texto', 'escreve o resumo em texto simples e sai, sem desenhar o ecrã'],
-    ['--no-motion', 'sem spinner nem brilho'],
+    ['--no-motion', 'sem spinner nem brilho (também com SNIPER_NO_MOTION=1 ou, no macOS, com «Reduzir movimento» ligado nas Definições)'],
     ['-h, --help', 'mostra esta ajuda'],
     ['-v, --version', 'mostra a versão']
 ];
