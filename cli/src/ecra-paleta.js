@@ -40,7 +40,7 @@ function PainelDoComando({ comando, indice, total }) {
 
 /** @param {{ modo: string, hora?: string, paleta: { texto: string, cursor?: number, indice: number, mostrado: string | null }, colunas: number, linhas: number }} props */
 export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const achados = filtrarComandos(paleta.texto);
     const atual = indiceValido(paleta.indice, achados.length);

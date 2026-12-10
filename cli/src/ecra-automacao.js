@@ -130,7 +130,7 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
         definirCampo(c => editarComTecla(c, entrada, chave, { maximo: 20 }) ?? c);
     });
 
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const plano = dados?.plano;
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && Boolean(dados) && Boolean(plano.ok) && fase === 'plano'; // R215 (U6g): só o plano; a trabalhar e o fim ficam numa coluna

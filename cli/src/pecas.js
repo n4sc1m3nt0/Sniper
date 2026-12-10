@@ -85,8 +85,17 @@ export function raizDoEcra({ colunas, linhas }) {
     return { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: T.fundo };
 }
 
-export function PequenoDemais({ colunas, linhas }) {
-    return h(Box, { ...raizDoEcra({ colunas, linhas }), paddingX: 1, paddingY: 1 }, h(Text, { color: T.texto }, `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`));
+export const LARGURA_DO_TEXTO_SIMPLES = 40; // C5.5f (AC-U6): abaixo disto o aviso é texto simples, sem fundo pintado nem recuo
+
+/**
+ * O aviso do terminal pequeno demais. C5.5f (AC-U6): diz também como sair; `q: false` onde o `q` não sai (a paleta e os ecrãs com campo
+ * de texto) e fica só «Ctrl+C sai». Abaixo de 40 colunas: texto simples (sem cores nem recuo), que se lê em qualquer painel.
+ */
+export function PequenoDemais({ colunas, linhas, q = true }) {
+    const aviso = `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`;
+    const saida = q ? 'q sai · Ctrl+C sai' : 'Ctrl+C sai';
+    if (colunas < LARGURA_DO_TEXTO_SIMPLES) return h(Box, { flexDirection: 'column', width: colunas }, h(Text, null, aviso), h(Text, null, saida));
+    return h(Box, { ...raizDoEcra({ colunas, linhas }), paddingX: 1, paddingY: 1, gap: 1 }, h(Text, { color: T.texto }, aviso), h(Text, { color: T.texto }, saida));
 }
 
 /**

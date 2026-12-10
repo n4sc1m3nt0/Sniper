@@ -143,7 +143,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
         aoMedirRegioes?.(p ? regioesDosAlvos({ indices: medida.indices.current, x: p.x, y: p.y, largura: p.largura, prefixo: 'turma' }) : []);
     });
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o ecrã, nada nele é clicável
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R212 (U6d): duas colunas, como o estado
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
