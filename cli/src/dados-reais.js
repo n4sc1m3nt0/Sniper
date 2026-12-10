@@ -26,6 +26,8 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const formatar = (data, fuso, opcoes) => new Intl.DateTimeFormat('pt-PT', { timeZone: fuso, hourCycle: 'h23', ...opcoes }).format(data);
 const hm = (d, fuso) => formatar(d, fuso, { hour: '2-digit', minute: '2-digit' });
 const hms = (d, fuso) => formatar(d, fuso, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+/** C5.5a (AC-U3): a hora do cabeçalho tirada do relógio, para os estados que não vêm de uma leitura (sem dados, demonstração, boas-vindas). */
+export const horasDoRelogio = (d, fuso) => ({ agora: hms(d, fuso), hora: hm(d, fuso) });
 const diaMes = (d, fuso) => formatar(d, fuso, { day: '2-digit', month: '2-digit' });
 const diaCompleto = (d, fuso) => formatar(d, fuso, { year: 'numeric', month: '2-digit', day: '2-digit' });
 

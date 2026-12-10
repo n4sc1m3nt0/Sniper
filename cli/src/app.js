@@ -6,6 +6,7 @@ import { createElement as h, useState, useEffect, useRef } from 'react';
 import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
+import { horasDoRelogio } from './dados-reais.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { PainelConsola, INTERVALO_DA_CONSOLA_MS } from './consola.js';
 import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, SinalDoIAContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
@@ -304,7 +305,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false } = {}) {
+export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -330,7 +331,17 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     const bruto = useDadosAoVivo(ecra === null && lerConsola ? lerConsola : SEM_LEITURA, intervaloConsolaMs); // R226 (U10): a CONSOLA lê mais depressa que o estado e só no estado
     const consola = lerConsola ? (Array.isArray(bruto) ? bruto : []) : undefined;
     const emDemonstracao = emDemo && !credenciaisCompletas(credenciais); // acaba quando as credenciais ficam completas (relidas pelas Configurações)
-    const estado = emDemonstracao ? DEMONSTRACAO : ler ? (dados?.alvos ? dados : SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
+    const [relogio, definirRelogio] = useState(() => agora()); // C5.5a (AC-U3): o cabeçalho lê sempre o relógio; a hora fixa do modelo só vale com o `--demo` (sem `ler`)
+    useEffect(() => {
+        if (!ler) return undefined;
+        const id = setInterval(() => definirRelogio(agora()), intervaloMs);
+        return () => clearInterval(id);
+    }, [ler, intervaloMs]); // eslint-disable-line react-hooks/exhaustive-deps -- `agora` é uma dependência de arranque, como o `ler`
+    const lido = ler && dados?.alvos ? dados : null;
+    const base = emDemonstracao ? DEMONSTRACAO : ler ? (lido ?? SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
+    const horas = horasDoRelogio(relogio);
+    const estado = ler && (emDemonstracao || !lido) ? { ...base, ...horas, ...(base === SEM_DADOS ? { registo: base.registo.map(r => ({ ...r, hora: horas.agora })) } : {}) } : base; // a linha única do «sem dados» também leva a hora de agora
+ // com dados reais a hora é a da leitura (R152); sem eles (ou em demonstração) é a do relógio
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
     const ajudaDoIA = proximaAjuda({ porConfigurar: cartao, prontidao: estado.prontidao, comAutopiloto: Boolean(lancarAutopiloto) }); // R330 (U16a, D309): o painel permanente do iA
