@@ -66,6 +66,7 @@ function criarDiagnostico({ raiz = process.cwd(), destino, incluirScreenshots = 
         const zip = spawnSync('zip', ['-qr', destinoFinal, '.'], { cwd: temporario, encoding: 'utf8' });
         if (zip.error) throw zip.error;
         if (zip.status !== 0) throw new Error(zip.stderr || `zip terminou com código ${zip.status}`);
+        fs.chmodSync(destinoFinal, 0o600); // C5.4c (AN-M2): o zip leva dados pessoais; o `zip` cria-o com a máscara do sistema
         return { destino: destinoFinal, ficheiros: lista.length, screenshotsIncluidos: incluirScreenshots };
     } finally {
         fs.rmSync(temporario, { recursive: true, force: true });

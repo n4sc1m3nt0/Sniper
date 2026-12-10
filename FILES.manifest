@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	c8443571	17232
+CHANGELOG.md	dc9f13e1	16131
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	a4c48687	107932
+FILES.baseline.json	816d3ff2	108440
 README.md	b85182d1	34525
-ROADMAP.md	b0c30c81	206041
-SNIPER_PROJECT_STATUS-375.md	7a6875d5	846610
+ROADMAP.md	c7ca7a50	206944
+SNIPER_PROJECT_STATUS-376.md	625ed316	847709
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -254,6 +254,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-340-351.md	ffa9ce7e	21300
 docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md	af8c6972	1277
 docs/archive/changelog/CHANGELOG-archive-rounds-352-365.md	3b2d9d68	32470
 docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md	81de31ee	1137
+docs/archive/changelog/CHANGELOG-archive-rounds-366-366.md	8dffae8b	2525
 docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md	93fd949e	1370
 docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md	359ea205	15599
 docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md	3d537028	20828
@@ -409,6 +410,7 @@ docs/archive/status/status-archive-done-356-356.md	f74d0eaa	477
 docs/archive/status/status-archive-done-357-357.md	4c61c6a4	410
 docs/archive/status/status-archive-done-358-358.md	5831f89a	443
 docs/archive/status/status-archive-done-359-359.md	382d552c	413
+docs/archive/status/status-archive-done-361-361.md	c7f3c2eb	381
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -460,7 +462,7 @@ src/configurar.js	bb2a00e8	8912
 src/custosDoDia.js	93572a4b	13069
 src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	761e6772	4687
-src/diagnostico.js	09bbb353	4999
+src/diagnostico.js	e254b56e	5128
 src/diagnosticoHost.js	743019e9	9082
 src/diferencaDeRetratos.js	5ede0782	6009
 src/email.js	e0d0c058	2575
@@ -484,7 +486,7 @@ src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	46e1719a	31944
+src/inscrever.js	b2c3e6b1	31988
 src/inscricaoPorOpcoes.js	2ae8ccea	7733
 src/inscricaoPorPerfis.js	8d708ca2	12083
 src/latencia.js	9775ec0d	1555
@@ -524,7 +526,7 @@ src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
-src/testarFluxoSemelhante.js	834452b8	14026
+src/testarFluxoSemelhante.js	4f383180	14037
 src/turmaNaLista.js	752c2040	735
 src/turmasDaPagina.js	ad65055e	3909
 src/verificar.js	68b63836	7104
@@ -572,6 +574,7 @@ test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
 test/escrita-privada-nucleo.test.js	b50b6465	3929
 test/escrita-privada-registos.test.js	ec1ba165	4706
+test/escrita-privada-varrimento.test.js	e2c9d6b6	3305
 test/escrita-privada.test.js	08988d27	4546
 test/espera-arranque.test.js	8d945108	10168
 test/estado-agendador.test.js	c104520a	6454
@@ -690,4 +693,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	c0a541cb	451
+version.mjs	3ee7a13d	451

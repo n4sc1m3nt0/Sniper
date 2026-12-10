@@ -14,7 +14,7 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
-const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
+const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado } = require('./escritaPrivada');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
@@ -560,7 +560,7 @@ async function main({ saida = () => {} } = {}) {
         for (const r of resultados) {
             log(`  ${r.uc}: ${r.sucesso ? `sucesso (${r.turma}${r.simulado ? ', simulado' : ''})` : `falhou (${r.motivo})`}`);
         }
-        fs.writeFileSync(caminhoSaida(`resultado-${idExecucao}.json`), JSON.stringify(resultados, null, 2));
+        escreverPrivado(caminhoSaida(`resultado-${idExecucao}.json`), JSON.stringify(resultados, null, 2));
 
         if (process.env.PAUSAR_NO_FIM === 'true' && !controller.signal.aborted) await page.pause();
     } catch (err) {
@@ -571,11 +571,12 @@ async function main({ saida = () => {} } = {}) {
         await fecharBrowser().catch(err => log(`Erro ao fechar o browser: ${err.message}`));
         if (metricasPedidos) {
             await metricasPedidos.finalizar();
-            fs.writeFileSync(caminhoSaida(`pedidos-${idExecucao}.json`), `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
+            escreverPrivado(caminhoSaida(`pedidos-${idExecucao}.json`), `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
         }
         if (medidorLatencia) {
-            fs.mkdirSync('debug/latencias', { recursive: true });
-            fs.writeFileSync(`debug/latencias/latencias-${idExecucao}.json`, `${JSON.stringify(medidorLatencia.metricas, null, 2)}\n`);
+            garantirPastaPrivada('debug');
+            garantirPastaPrivada('debug/latencias');
+            escreverPrivado(`debug/latencias/latencias-${idExecucao}.json`, `${JSON.stringify(medidorLatencia.metricas, null, 2)}\n`);
         }
     }
 

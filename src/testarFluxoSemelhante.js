@@ -32,7 +32,7 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
-const { guardarSessao } = require('./escritaPrivada');
+const { guardarSessao, anexarPrivado } = require('./escritaPrivada');
 const {
     guardarScreenshot,
     navegarComRetries,
@@ -226,7 +226,7 @@ async function main() {
     const log = (...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         console.log(linha);
-        fs.appendFileSync(ficheiroLog, linha + '\n');
+        anexarPrivado(ficheiroLog, linha + '\n');
     };
 
     log('Início do ENSAIO (não é o bot real — não vai clicar em "Gravar" nem inscrever em nada).');
