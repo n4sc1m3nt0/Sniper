@@ -40,6 +40,28 @@ export function comIA(texto, props = {}) {
     return String(texto).split(/(\b(?:[Aa]utopiloto|AUTOPILOTO|iA)\b)/).map((parte, i) => (i % 2 ? h(TextoIA, { key: i, ...props }, parte) : parte)).filter(parte => parte !== '');
 }
 
+/**
+ * C5.5i-2a (AC-U8): parte um texto em linhas de `largura` colunas, a quebrar nos espaços, para nenhuma linha começar nem acabar por um espaço. O `wrap` do Ink deixa o espaço
+ * no início da linha seguinte quando a anterior enche exatamente (a linha ficava com um espaço a mais e o texto desalinhado); partindo o texto por nós, cada linha desenha-se
+ * à parte. Espaços repetidos contam como um; uma palavra maior que a largura parte-se; `largura` inválida conta como 1; texto vazio dá uma linha vazia. Conta pontos de código.
+ * @param {string} texto @param {number} largura @returns {string[]}
+ */
+export function quebrarEmLinhas(texto, largura) {
+    const maximo = Math.max(1, Math.floor(largura) || 1);
+    const linhas = [];
+    let atual = [];
+    for (const palavra of String(texto).split(/\s+/u)) {
+        if (palavra === '') continue;
+        let letras = [...palavra];
+        if (atual.length && atual.length + 1 + letras.length <= maximo) { atual.push(' ', ...letras); continue; }
+        if (atual.length) { linhas.push(atual.join('')); atual = []; }
+        while (letras.length > maximo) { linhas.push(letras.slice(0, maximo).join('')); letras = letras.slice(maximo); }
+        atual = letras;
+    }
+    if (atual.length) linhas.push(atual.join(''));
+    return linhas.length ? linhas : [''];
+}
+
 /** O nome de uma tecla nos rodapés e na ajuda (R269, U13b): em texto secundário, e na cor do iA quando é a tecla `i`, que abre o iA. */
 export function nomeDaTecla(tecla, nome, props = {}) {
     return tecla === 'i' ? h(TextoIA, props, nome) : h(Text, { color: T.secundario, ...props }, ...comIA(nome)); // R334 (A1): «Enter abre o iA» na ajuda também leva a cor do iA

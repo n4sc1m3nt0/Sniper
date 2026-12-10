@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T22:39:05.172Z",
- "seal": "3438133784fa3d5ebb7318e17e0c6aa6e7e314c81487e1bf3e13065a90ca4eea",
+ "created": "2026-12-10T23:02:41.950Z",
+ "seal": "843d8bc7917f66c2e77013b0f9a9c6458cd20036933a10f7963b91bacab56a5d",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 35059,
-   "sha256": "749ccbc30399993634e3f4596838636f214aa82fb984b0b22be908392b031d32"
+   "size": 21148,
+   "sha256": "01a16f30215f8cec4094957a619affa8abed34d29c34b20e164f6ef01a7f7416"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36169,
-   "sha256": "e0020d36d14852b46987f491f77776ec61742170be2296974fe36f6a04b27136"
+   "size": 36308,
+   "sha256": "f92f55ec52a80917d343b6d23fe5815d46f9aa900505d54592c1aac626870a95"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 206944,
-   "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
+   "size": 207489,
+   "sha256": "e7d20216a92bda628f1ee21a4d60ee0060e5592127b4bf8a294e14b47cb81e92"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-389.md",
-   "size": 862936,
-   "sha256": "235750f84407cd7467ea737d5e9c2650063c4e93ebcef225b2cb8d150b69304a"
+   "path": "SNIPER_PROJECT_STATUS-390.md",
+   "size": 864712,
+   "sha256": "d20ce8c136c28940f2d791fdc28966bb6d5d51c1c0bef60a1b9eaef70bd6c667"
   },
   {
    "path": "chicla.policy.json",
@@ -165,8 +165,8 @@
   },
   {
    "path": "cli/src/ecra-arranque.js",
-   "size": 10761,
-   "sha256": "7cff8ab4ff1a3f3e7cef68e3c3c676d3381d30fac807c6e5a57ba1e60110ea8c"
+   "size": 11291,
+   "sha256": "de6f4e2afe1e4303e3476f2eb16cfb52ea520754ea710ba9083a6307fa888880"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -175,8 +175,8 @@
   },
   {
    "path": "cli/src/ecra-autopiloto.js",
-   "size": 31772,
-   "sha256": "25e060eac5b1bbd4161a503352b8eaedd94fbcad5e8386e39c6f440cdfbb04d7"
+   "size": 32296,
+   "sha256": "8b099b0ee7d8b92e95fca82b758a4072769113bf9445b4d71ab501e6aabac6ff"
   },
   {
    "path": "cli/src/ecra-configuracoes.js",
@@ -275,8 +275,8 @@
   },
   {
    "path": "cli/src/pecas.js",
-   "size": 7351,
-   "sha256": "a072c91be7271cacac452b5feec6459bd7d7bfa55d932de2d6ecfd1ae27e4d78"
+   "size": 8680,
+   "sha256": "c7c26e2e06c55fcc87e796bbc1a7945704f283d4a8d96728cb24a63a30cb90d8"
   },
   {
    "path": "cli/src/principal.js",
@@ -522,6 +522,11 @@
    "path": "cli/test/c55i1-caminhos-relativos-a-raiz.test.js",
    "size": 3683,
    "sha256": "1f421861c87260ea4d4ddfa95bc59443dd1068d1e45a4203fbc38929151ccb8e"
+  },
+  {
+   "path": "cli/test/c55i2a-linhas-quebradas-com-recuo.test.js",
+   "size": 6227,
+   "sha256": "0f02b3d09f3f44feb363f0d05a7c37c0405439e887bd6571d74fbc68ad7e6662"
   },
   {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
@@ -1352,6 +1357,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-366-366.md",
    "size": 2525,
    "sha256": "8c84b6fb222e8ff9b41f588e9f1deb18d4f32ed5eb98ff48e675b66e5a343364"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-367-380.md",
+   "size": 16830,
+   "sha256": "1a3b3f11274cb74b5a31d0565fdbba2303ab6dfdb794966b9b78848d9e3d5ff4"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md",
@@ -3566,7 +3576,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "3f775407de8031f0aae0676d5131142b1370e6347a48d64199d8327649aa05d7"
+   "sha256": "b583d8ac19a108162230b60909f9da3c7bbf8812cb1391d9247677b8bdedf07f"
   }
  ]
 }

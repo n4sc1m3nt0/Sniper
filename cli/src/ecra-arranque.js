@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, quebrarEmLinhas, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { passosDoOnboarding, tituloDosPassos } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
@@ -53,6 +53,8 @@ export const PAGINAS_DE_BOAS_VINDAS = [
 /** As três de texto mais a dos passos. */
 export const TOTAL_PAGINAS_DE_BOAS_VINDAS = PAGINAS_DE_BOAS_VINDAS.length + 1;
 
+/** C5.5i-2a (AC-U8): a coluna do marcador e do nome nos passos («● » mais o nome a 10); a descrição começa logo a seguir e as linhas dela alinham aí. */
+const LARGURA_DO_NOME_DO_PASSO = 12;
 const marca = (feito, atual) => (feito ? { simbolo: '✓', cor: T.sucesso } : atual ? { simbolo: '●', cor: T.texto } : { simbolo: '○', cor: T.secundario });
 
 /** «✓ Conta ── ● Turmas ── ○ Ensaio ── ○ Pronto»: ✓ nos feitos, ● no atual (a numeração é a de `passosDoOnboarding`, de 1). */
@@ -116,7 +118,10 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
         branco('sp2'),
         ...passos.map((p, i) => {
             const { simbolo, cor } = marca(p.feito, i + 1 === atual);
-            return linha(p.nome, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, p.nome.padEnd(10)), h(Text, { color: T.secundario }, DESCRICAO[p.nome]));
+            const descricao = quebrarEmLinhas(DESCRICAO[p.nome], larguraEsq - LARGURA_DO_NOME_DO_PASSO);
+            return h(Box, { key: p.nome, paddingX: 1 },
+                h(Box, { width: LARGURA_DO_NOME_DO_PASSO, flexShrink: 0 }, h(Text, null, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, p.nome.padEnd(10)))),
+                h(Box, { flexDirection: 'column' }, ...descricao.map((l, j) => h(Text, { key: j, color: T.secundario, wrap: 'truncate-end' }, l))));
         }),
         ...(largo ? [] : [branco('sp3'), linha('nota', h(Text, { color: T.secundario }, nota))])
     ];

@@ -7,7 +7,7 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar } from './autopiloto.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
@@ -21,6 +21,8 @@ const PEDIDO_DO_SIM = 'sim';
 const LINHAS_FIXAS = 6;
 /** Uma linha de texto do ecrã do iA: cada referência ao iA («autopiloto») sai na cor do iA (R271, U13b, D265). */
 const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)));
+/** C5.5i-2a (AC-U8): um parágrafo partido por nós em linhas de `largura` colunas (`quebrarEmLinhas`), cada uma à parte, para nenhuma começar por um espaço a mais; devolve uma lista de linhas. */
+const paragrafo = (chave, cor, texto, largura) => quebrarEmLinhas(texto, largura).map((l, i) => h(Box, { key: `${chave}-${i}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'truncate-end' }, ...comIA(l))));
 /** O título de cada secção do ecrã do iA, na cor do iA (R270, U13b, D265). */
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
 /** A4c-2 (D322, D323): depois do config.json escrito, há fase do modo quando o `.env` não tem a simulação escrita (`true`). */
@@ -43,14 +45,14 @@ export const ECRAS_MANUAIS = Object.freeze([{ tecla: 'c', nome: 'Configurações
 function Aviso({ texto, cursor, interior, manual = [], detalhes = false }) {
     return [
         titulo('AUTOPILOTO · SITE REAL', interior),
-        linha('a1', T.aviso, 'O autopiloto entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
+        ...paragrafo('a1', T.aviso, 'O autopiloto entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.', interior),
         ...(detalhes ? [
-            linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
-            linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, o modo no .env, a automação do computador, a gravação real) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
-            ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o autopiloto, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : [])
+            ...paragrafo('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.', interior),
+            ...paragrafo('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, o modo no .env, a automação do computador, a gravação real) pede um «sim» próprio. Recusa se o agendador estiver ativo.', interior),
+            ...(manual.length ? [...paragrafo('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o autopiloto, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`, interior)] : [])
         ] : [
-            linha('a2', T.texto, 'Primeiro só lê a lista de UCs. Não clica em Gravar e não inscreve em nada.'),
-            linha('a3', T.secundario, 'Cada escrita que vier depois pede um «sim» próprio.')
+            ...paragrafo('a2', T.texto, 'Primeiro só lê a lista de UCs. Não clica em Gravar e não inscreve em nada.', interior),
+            ...paragrafo('a3', T.secundario, 'Cada escrita que vier depois pede um «sim» próprio.', interior)
         ]),
         vazia('sp-aviso'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))

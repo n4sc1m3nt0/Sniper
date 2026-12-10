@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	49b67d25	35059
+CHANGELOG.md	e6047a7b	21148
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	7a92f6f7	111719
+FILES.baseline.json	539fdaad	111888
 README.md	002b4000	34583
-ROADMAP.md	c7ca7a50	206944
-SNIPER_PROJECT_STATUS-389.md	76aa1b12	862936
+ROADMAP.md	f2771944	207489
+SNIPER_PROJECT_STATUS-390.md	e12859e4	864712
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -31,9 +31,9 @@ cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	e7213663	18526
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	8b999ae2	7184
-cli/src/ecra-arranque.js	a7cd188e	10761
+cli/src/ecra-arranque.js	42efa03c	11291
 cli/src/ecra-automacao.js	bb734230	12192
-cli/src/ecra-autopiloto.js	c146c521	31772
+cli/src/ecra-autopiloto.js	a2ec39c2	32296
 cli/src/ecra-configuracoes.js	f1d16c49	10590
 cli/src/ecra-configurar.js	9bf3e0ff	9946
 cli/src/ecra-credenciais.js	ab008f32	9795
@@ -53,7 +53,7 @@ cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	d9f18c33	3635
 cli/src/onboarding.js	9e026d25	3986
 cli/src/paleta.js	302e37c7	2090
-cli/src/pecas.js	e4cc0bee	7351
+cli/src/pecas.js	634d3a57	8680
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/proxima-ajuda.js	f7f75e8c	1238
@@ -103,6 +103,7 @@ cli/test/c55g2b-aviso-em-tres-linhas.test.js	83c602fa	5737
 cli/test/c55g2c-trilho-do-ia.test.js	06e7f00e	3683
 cli/test/c55g2d-ajuda-sem-dados.test.js	a5999137	3705
 cli/test/c55i1-caminhos-relativos-a-raiz.test.js	3b3ac29a	3683
+cli/test/c55i2a-linhas-quebradas-com-recuo.test.js	45579ba9	6227
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
@@ -269,6 +270,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md	af8c6972	1277
 docs/archive/changelog/CHANGELOG-archive-rounds-352-365.md	3b2d9d68	32470
 docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md	81de31ee	1137
 docs/archive/changelog/CHANGELOG-archive-rounds-366-366.md	8dffae8b	2525
+docs/archive/changelog/CHANGELOG-archive-rounds-367-380.md	813f9851	16830
 docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md	93fd949e	1370
 docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md	359ea205	15599
 docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md	3d537028	20828
@@ -711,4 +713,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ca29feb1	449
+version.mjs	6b0dbe08	449
