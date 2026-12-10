@@ -1,5 +1,6 @@
 require('dotenv').config();
 const fs = require('fs');
+const path = require('node:path');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
@@ -13,7 +14,7 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
-const { guardarSessao } = require('./escritaPrivada');
+const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
 const { aquecerSessao } = require('./warmup');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
@@ -477,10 +478,11 @@ async function main({ saida = () => {} } = {}) {
     const config = selecionarUCs(carregarConfig(), process.env[VARIAVEL_DAS_UCS]); // I5a-2a: o agendador pode pedir só as UCs de uma abertura
     const idExecucao = Date.now();
     const ficheiroLog = caminhoSaida(`execucao-${idExecucao}.log`); // R90: em outputs/, fora da raiz
+    garantirPastaPrivada(path.dirname(ficheiroLog)); // C5.4c (AN-M2): `outputs/` só do dono (também uma que já existia a 755)
     const log = (...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         saida(linha);
-        fs.appendFileSync(ficheiroLog, linha + '\n');
+        anexarPrivado(ficheiroLog, linha + '\n');
     };
 
     log(`Início da execução. Modo: ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`);

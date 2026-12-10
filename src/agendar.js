@@ -15,6 +15,7 @@ const { lerConfig } = require('./config');
 const { planearCiclos, envDoCiclo, executarCiclos } = require('./ciclos');
 const { adquirirLock, tomarSessao } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
+const { anexarPrivado } = require('./escritaPrivada');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { executarPontosDeControlo, executarVerificacoesDetalhe, verificarComPush, PONTOS } = require('./pontosControlo');
 const { criarEstadoAgendador } = require('./estadoAgendador');
@@ -46,7 +47,7 @@ function criarLog({ ficheiro = 'agendador.log', saida = () => {} } = {}) {
     return (/** @type {unknown[]} */ ...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         saida(linha);
-        fs.appendFileSync(ficheiro, linha + '\n');
+        anexarPrivado(ficheiro, linha + '\n');
     };
 }
 
@@ -77,7 +78,7 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
         const texto = linha.replace(/\r$/, '');
         if (tipo === 'stderr') terminal.error(texto);
         else terminal.log(texto);
-        fs.appendFileSync(ficheiroLog, `${texto}\n`);
+        anexarPrivado(ficheiroLog, `${texto}\n`);
     };
 
     stream.setEncoding('utf8');

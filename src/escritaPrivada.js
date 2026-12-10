@@ -39,6 +39,25 @@ function garantirPastaPrivada(pasta) {
     fs.chmodSync(pasta, 0o700);
 }
 
+/** Ficheiros de registo já tratados nesta corrida (o `chmod` de um que existia a 644 faz-se uma vez, não a cada linha). */
+const registosTratados = new Set();
+
+/**
+ * C5.4c (AN-M2): acrescenta ao registo a 0600 sem sair do caminho quente: continua a ser um `appendFileSync` por linha (a velocidade
+ * é um objetivo do produto). Um registo novo nasce a 0600; um que já existia (um `agendador.log` a 644 de corridas antigas) fecha-se
+ * uma só vez por ficheiro; um que foi rodado ou apagado a meio da corrida nasce outra vez a 0600.
+ * @param {string} ficheiro
+ * @param {string} texto
+ */
+function anexarPrivado(ficheiro, texto) {
+    if (!registosTratados.has(ficheiro)) {
+        const fd = fs.openSync(ficheiro, 'a', 0o600);
+        try { fs.fchmodSync(fd, 0o600); } finally { fs.closeSync(fd); }
+        registosTratados.add(ficheiro);
+    }
+    fs.appendFileSync(ficheiro, texto, { mode: 0o600 });
+}
+
 /**
  * Guarda a sessão do browser a 0600. Não passa `path` ao `storageState`: o Playwright escreve com a máscara do sistema (644).
  * @param {{ storageState: () => Promise<unknown> }} contexto
@@ -49,4 +68,4 @@ async function guardarSessao(contexto, destino = 'auth.json') {
     escreverPrivado(destino, JSON.stringify(estado, null, 2));
 }
 
-module.exports = { escreverPrivado, garantirPastaPrivada, guardarSessao };
+module.exports = { escreverPrivado, garantirPastaPrivada, guardarSessao, anexarPrivado };
