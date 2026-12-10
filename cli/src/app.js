@@ -418,8 +418,9 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         if (ACOES_DO_CLIQUE.has(acao)) aplicar(acao, pedido.tecla, {});
     };
     agirNoCliqueAgora.current = agirNoClique;
+    const comIAnoOnboarding = Boolean(lancarAutopiloto) && !estado.janela; // C5.5g-2a (AC-U2): a mesma condição decide para onde vai o Enter e o que o indicador promete
     const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
-        if (lancarAutopiloto && !estado.janela) { // R336 (A3, D315, D316): o iA é o fim do onboarding e começa pelo que falta (A2); o Esc leva ao Estado, em demonstração se a conta faltar
+        if (comIAnoOnboarding) { // R336 (A3, D315, D316): o iA é o fim do onboarding e começa pelo que falta (A2); o Esc leva ao Estado, em demonstração se a conta faltar
             if (!credenciaisCompletas(credenciais)) definirEmDemo(true);
             abrirIA();
             return;
@@ -460,8 +461,8 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         voltarOu('arranque');
     };
     const vista = () => {
-    if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, pagina: paginaBV, ...tamanho });
-    if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao }) : null, ...tamanho });
+    if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, comIA: comIAnoOnboarding, pagina: paginaBV, ...tamanho });
+    if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao, comIA: comIAnoOnboarding }) : null, ...tamanho });
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
     if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comTurmas: Boolean(lerTurmas), comAutopiloto: Boolean(lancarAutopiloto), janela: Boolean(estado.janela), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual); }, ...tamanho });
     const vivas = teclasVivas({ comEnsaio: Boolean(lancarEnsaio), comAutopiloto: Boolean(lancarAutopiloto), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais) });

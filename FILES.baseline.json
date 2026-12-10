@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T12:52:09.003Z",
- "seal": "c1b3bb1e111c23471d1373f0083be86da3210742720c57d93cb57f75c5bb769e",
+ "created": "2026-12-10T18:50:56.554Z",
+ "seal": "e7ca701e0863a49f7dae547c5453ccc43583af835d35089cafedcce050969d4f",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 21940,
-   "sha256": "4790e99ccbb46dd9be8044fc680bb0886e41e76a18c3fe1ff7fd86471046cb90"
+   "size": 23141,
+   "sha256": "777fcf992606547be73f246a8335cfb115a59b693e7e54f5e9ffeef1150eef55"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 35770,
-   "sha256": "c13382ae86293db49db2580ac5b057604a8e5d0dc302a739af06c8a5732d0601"
+   "size": 35825,
+   "sha256": "e03556caeea11a97115aa82b4eaade2073d11ad1dfce70b3912737b784ca2466"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-382.md",
-   "size": 854085,
-   "sha256": "b1e8f129c43ed03e4b64334d13ea7b09d9410aa9eb9c18d21304ebf01e69602c"
+   "path": "SNIPER_PROJECT_STATUS-383.md",
+   "size": 855660,
+   "sha256": "3a80026a8b3cad3c30ba24d80cc63106d9cdce7b4f402fe7cb9da23657cd2f12"
   },
   {
    "path": "chicla.policy.json",
@@ -90,8 +90,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 47111,
-   "sha256": "1facfd14b7a15466aadfe8ce5194cd12e0db2433b1544f0220f79fa227aa570e"
+   "size": 47318,
+   "sha256": "315b457b278f88afa7e59bb448119a6ebefaace6616065f0aa35a35b0130a2d0"
   },
   {
    "path": "cli/src/armar-gravacao.js",
@@ -165,8 +165,8 @@
   },
   {
    "path": "cli/src/ecra-arranque.js",
-   "size": 10687,
-   "sha256": "a92aedef9b717fe5995009ef47a5c8f73731fc55166360aafea6db9be29e877f"
+   "size": 10761,
+   "sha256": "7cff8ab4ff1a3f3e7cef68e3c3c676d3381d30fac807c6e5a57ba1e60110ea8c"
   },
   {
    "path": "cli/src/ecra-automacao.js",
@@ -265,8 +265,8 @@
   },
   {
    "path": "cli/src/onboarding.js",
-   "size": 3228,
-   "sha256": "0c766eb7702cf3f1b681f0648dbc76e49058f07f1659d97323edf6b04811b204"
+   "size": 3986,
+   "sha256": "2a99dde0edc90f07f758bdf6568fd48d3e721ef3ce0da56d782e244baeaf8f1a"
   },
   {
    "path": "cli/src/paleta.js",
@@ -492,6 +492,11 @@
    "path": "cli/test/c55g1-enter-sem-dados.test.js",
    "size": 4345,
    "sha256": "7ef911632b95420a959cca1da4ea6c4aee933f67b257f2932fd44373aff2b0b5"
+  },
+  {
+   "path": "cli/test/c55g2a-indicador-com-ia.test.js",
+   "size": 5605,
+   "sha256": "9c902ff51b9fe0a5fb5cb0bfe1e4cd076d0e5b0293b9907f23df5d4ecf4f7154"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -915,8 +920,8 @@
   },
   {
    "path": "cli/test/u16b-ia-no-onboarding-e-nas-configuracoes.test.js",
-   "size": 6248,
-   "sha256": "e865dbcc20a1e91879970e114e07673e3981ceaf60eaf96a0329c26171fb6f67"
+   "size": 6547,
+   "sha256": "7d2b47c3af12110542f23c732392e7466c37176244f4d92c52e06f29730e4135"
   },
   {
    "path": "cli/test/u2-terminal-app-24-bits.test.js",
@@ -3531,7 +3536,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "537fff296468cc7b59d15478c086f69e64ee49bb58a2d2e71a5b6e159efd32b6"
+   "sha256": "c44d5a886a1e518798aaf84380eec19de472bb562057637462a305e1a327e88f"
   }
  ]
 }

@@ -4,14 +4,15 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
-import { passosDoOnboarding } from './onboarding.js';
+import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { passosDoOnboarding, tituloDosPassos } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
 const DESCRICAO = {
     Conta: 'O teu utilizador e palavra-passe do InforEstudante, guardados só neste computador.',
     Turmas: 'Escolher as turmas de cada grupo da proposta.',
     Ensaio: 'Um ensaio que entra no site real com a tua conta, sem gravar nada.',
+    iA: 'Pergunta o que falta (turmas, ensaio, automação) e cada escrita pede o teu «sim».',
     Automação: 'Agendador sozinho e despertar do Mac (só macOS).',
     Pronto: 'Voltas ao ecrã de estado quando quiseres.'
 };
@@ -86,10 +87,10 @@ function emColunas({ largo, colunas, corpo, painel }) {
 }
 
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
-export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
+export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, comIA = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
-    const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao });
+    const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao, comIA });
     const largo = ecraLargo({ colunas, linhas });
     const larguraEsq = largo ? colunas - DIREITA - 3 : interior;
     const ultima = pagina >= TOTAL_PAGINAS_DE_BOAS_VINDAS - 1;
@@ -103,13 +104,13 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
             h(Box, { key: 'corpo', flexDirection: 'column' },
                 secao('titulo', nome.toUpperCase(), interior),
                 pontos, branco('sp2'),
-                ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...comIA(p))), branco(`e${i}`)])),
+                ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...realcarIA(p))), branco(`e${i}`)])),
             h(Box, { key: 'enche', flexGrow: 1 }),
             h(Rodape, { key: 'rodape', teclas }));
     }
     const nota = 'Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.';
     const corpo = [
-        secao('passo', `PASSO ${Math.min(atual, passos.length)} DE ${passos.length}`, larguraEsq),
+        secao('passo', tituloDosPassos({ passos, atual, comIA }), larguraEsq),
         h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos, atual })),
         pontos,
         branco('sp2'),
@@ -140,7 +141,7 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
         ? 'Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.'
         : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.');
     const corpo = [
-        ...(passos ? [secao('passo', `PASSO ${Math.min(passos.atual, passos.passos.length)} DE ${passos.passos.length}`, larguraEsq), h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos: passos.passos, atual: passos.atual })), branco('sp0')] : []), // R224 (U8): a barra do onboarding também no arranque
+        ...(passos ? [secao('passo', tituloDosPassos(passos), larguraEsq), h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos: passos.passos, atual: passos.atual })), branco('sp0')] : []), // R224 (U8): a barra do onboarding também no arranque
         secao('credenciais', 'CREDENCIAIS', larguraEsq),
         campo('utilizador', 'Utilizador', utilizador, 'preenchido'),
         campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),

@@ -6,21 +6,29 @@ import { credenciaisCompletas } from './credenciais.js';
 const NOMES = ['Conta', 'Turmas', 'Ensaio', 'Pronto'];
 /** R157: com a automação disponível (só no macOS) entra antes de «Pronto»; fora dela a barra tem os quatro passos de sempre. */
 const NOMES_COM_AUTOMACAO = ['Conta', 'Turmas', 'Ensaio', 'Automação', 'Pronto'];
+/** C5.5g-2a (AC-U2, D375, D316): com o iA disponível o Enter final abre o iA, que trata das turmas, do ensaio e da automação; a barra só promete o que acontece. */
+const NOMES_COM_IA = ['Conta', 'iA', 'Pronto'];
 
 /**
  * «Conta» fica feita com as credenciais completas e «Turmas» sem grupos por escolher na proposta.
  * A CLI não guarda se o ensaio já correu, por isso «Ensaio» e «Pronto» nunca contam como feitos
  * aqui: o ensaio é um gesto do dono, não um estado que a CLI possa afirmar (regra «uncertain is not failed»);
  * a «Automação» também não: o onboarding não lê o computador.
- * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean }} pedido
+ * C5.5g-2a: com `comIA` os passos são «Conta · iA · Pronto» (a automação e as turmas são do iA); só a conta se sabe feita, como o resto.
+ * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, comIA?: boolean }} pedido
  */
-export function passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao = false }) {
+export function passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao = false, comIA = false }) {
     const conta = credenciaisCompletas(credenciais);
-    const nomes = comAutomacao ? NOMES_COM_AUTOMACAO : NOMES;
-    const feitos = [conta, conta && turmasPorEscolher === 0];
+    const nomes = comIA ? NOMES_COM_IA : comAutomacao ? NOMES_COM_AUTOMACAO : NOMES;
+    const feitos = comIA ? [conta] : [conta, conta && turmasPorEscolher === 0];
     const passos = nomes.map((nome, i) => ({ nome, feito: feitos[i] ?? false }));
     const primeiro = passos.findIndex(p => !p.feito);
-    return { passos, atual: primeiro === -1 ? passos.length : primeiro + 1 };
+    return { passos, atual: primeiro === -1 ? passos.length : primeiro + 1, comIA };
+}
+
+/** C5.5g-2a: o título da secção dos passos; «PASSO n DE m» só no caminho manual, onde os m passos são os que se percorrem um a um. */
+export function tituloDosPassos({ passos, atual, comIA = false }) {
+    return comIA ? 'OS TEUS PASSOS' : `PASSO ${Math.min(atual, passos.length)} DE ${passos.length}`;
 }
 
 /** D121: primeiro arranque = sem `.env` completo ou com turmas ainda por escolher. */

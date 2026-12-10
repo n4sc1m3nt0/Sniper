@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.380 (round 380, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=382 · app=version.mjs ·
-app_sha256_12=b1c7e7457d1a (of everything below the app file's own
+**Fingerprint:** seq=383 · app=version.mjs ·
+app_sha256_12=7df36bd37f73 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=ae2aa94e904f (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 382) · matches the
+changelog_sha256_12=ac14bb0b80b1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 383) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 383):** o dono disse `instala npm chicla e avança` (sem decisões abertas; nenhum gate marcado). A **C5.5g-2** tem cinco peças, por isso fiz só a primeira, a **g-2a** (AC-U2): com o iA disponível o indicador passa a «Conta · iA · Pronto» e a quarta página das boas-vindas e o arranque deixam de dizer «PASSO n DE m» (título «OS TEUS PASSOS»; sem o iA fica o caminho manual de sempre) (`cli/src/onboarding.js`, `cli/src/ecra-arranque.js`, `cli/src/app.js`; `cli/test/c55g2a-indicador-com-ia.test.js`, 7 testes, 4 vistos a falhar antes, seis mutantes vermelhos). Um teste antigo ajustado (`u16b`: as páginas de texto não nomeiam o iA, a dos passos sim). **Corrido:** `npm run check` inteiro, `tsc` limpo; `cli` em 8 lotes paralelos (1208 testes): 4 falhas só com a carga, que passam isoladas, e o teste antigo ajustado. **Não corrido:** a `cli` toda numa só corrida (a contagem não é comparável com a 1293 da R382), a CLI num Terminal.app, o macOS, o CI. **Texto meu:** «OS TEUS PASSOS» e a descrição do passo iA («Pergunta o que falta (turmas, ensaio, automação) e cada escrita pede o teu «sim».»). **Open decisions (R383): D383** (partir a g-2 em g-2a feita, g-2b ecrã do iA em três linhas com o resto em «mais detalhes», g-2c trilho que diz de onde se veio, g-2d ajuda `?` acompanha o Enter de SEM DADOS; sugestão: sim; razão: cada peça é verificável sozinha e a ronda fica dentro de três ficheiros). **Próxima tarefa:** a **g-2b**, ou o G-24, a D201 ou a R5a, à escolha do dono (a C5.5d espera pela D374).
 
 **Last updated (round 382):** o dono disse `avança` e respondeu `ok` a três decisões: a **C5.5g** parte-se em **g-1** (AC-U10) e **g-2** (AC-U2). **g-1 feita:** em «SEM DADOS» o Enter abre as Configurações no primeiro passo por fazer (credenciais, turmas, senão a primeira linha) em vez do iA no site real; o `i` continua a abri-lo (`cli/src/app.js`, `cli/src/onboarding.js`; `cli/test/c55g1-enter-sem-dados.test.js`, 5 testes, três vistos a falhar antes, dois mutantes vermelhos). **Corrido:** `cli` 1293/1293, `tsc` limpo, `npm run check` inteiro. **Não corrido:** a CLI num Terminal.app, o macOS, o CI no GitHub, a raiz à parte. **Notado:** a ajuda `?` ainda diz «o Enter abre o iA» em SEM DADOS. **Open decisions (R382): nenhuma.** **Próxima tarefa (R382):** a **C5.5g-2** (AC-U2: com o iA disponível o indicador passa a «Conta · iA · Pronto», as boas-vindas deixam de dizer «PASSO 1 DE 4», o ecrã do iA em três linhas com o resto em «mais detalhes», o trilho diz de onde se veio, e a ajuda acompanha o Enter de SEM DADOS), ou o G-24, a D201 ou a R5a, à escolha do dono (a C5.5d espera pela D374).
 

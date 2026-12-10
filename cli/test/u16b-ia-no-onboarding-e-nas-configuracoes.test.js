@@ -87,13 +87,15 @@ test('na App: com o iA ligado, as Configurações mostram a linha do iA; sem ele
     cleanup();
 });
 
-test('na App: no primeiro arranque, com o iA ligado, nenhuma página das boas-vindas fala do iA', async () => {
+// R383 (C5.5g-2a, D375): as três páginas de texto continuam sem o nome do iA (D313); a quarta, a dos passos, passa a dizê-lo na barra «Conta · iA · Pronto».
+test('na App: no primeiro arranque, com o iA ligado, as páginas de texto das boas-vindas não falam do iA e a dos passos sim', async () => {
     const a = render(h(App, { arranque: NADA, boasVindas: { turmasPorEscolher: 5 }, semMovimento: true, escreverCredenciais: () => ({}), relerCredenciais: () => NADA, lancarAutopiloto: () => {} }));
     await esperar();
-    for (let i = 0; i < TOTAL_PAGINAS_DE_BOAS_VINDAS; i += 1) {
+    for (let i = 0; i < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1; i += 1) {
         assert.doesNotMatch(lido(a.lastFrame()), /\biA\b|autopiloto/i, `página ${i + 1}`);
         a.stdin.write('\r'); await esperar();
     }
+    assert.match(lido(a.lastFrame()), /Conta ── .*iA ── .*Pronto/, 'a página dos passos');
     a.unmount();
 });
 
