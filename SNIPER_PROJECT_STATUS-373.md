@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.372 (round 372, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.373 (round 373, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=372 · app=version.mjs ·
-app_sha256_12=815931489cdc (of everything below the app file's own
+**Fingerprint:** seq=373 · app=version.mjs ·
+app_sha256_12=233f65b3fb7f (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=18f9db9d165b (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 372) · matches the
+changelog_sha256_12=315257c64533 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 373) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 373):** o dono disse `ok` (**D381 aceite**; CLAUDE.md §1b; nenhum gate marcado). **C5.4a-2 feita, e com ela a C5.4a (AN-M1):** os cinco ficheiros que faltavam (`capturar.js`, `exportarPagina.js`, `listarTurmas.js`, `testarFluxoSemelhante.js`, `verificar.js`) guardam a sessão por `guardarSessao`; o teste exige lista vazia e a chamada certa em cada um, visto a falhar antes e com um mutante vermelho. **Corrido:** `npm run check` inteiro (raiz 1032/1032, mock 36/36, `tsc` limpo). **Não corrido:** os testes da `cli/`, o macOS, um login real (o G-29, do dono, vê o modo no Mac), o CI. **Open decisions (R373): nenhuma.** **Próxima tarefa:** a **C5.4b** (AN-M2, parte 1: `debug/*.html` e capturas de ecrã em `nucleo.js`, pastas a 0700), ou o G-24, a D201 ou a R5a, à escolha do dono.
 
 **Last updated (round 372):** o dono disse `ok` (a tarefa seguinte; CLAUDE.md §1b; nenhum gate marcado). **C5.4a-1 feita:** `src/escritaPrivada.js` (`escreverPrivado`, `guardarSessao`) e `inscrever.js` guarda o `auth.json` a 0600; `test/escrita-privada.test.js` (6) visto a falhar antes e três mutantes vermelhos. **Achado fora do relatório:** o defeito está em seis sítios; os outros cinco (`capturar.js`, `listarTurmas.js`, `verificar.js`, `testarFluxoSemelhante.js`, `exportarPagina.js`) ficam na C5.4a-2, e um teste fixa a lista. **Corrido:** `npm run check` inteiro (raiz 1031/1031, mock 36/36, `tsc` limpo). **Não corrido:** os testes da `cli/`, o macOS, um login real, o G-24 (do dono), o CI. **Open decisions (R372): D381** (a C5.4a-2 numa só ronda, mesmo com cinco ficheiros; sugestão: sim; razão: são cinco mudanças de uma linha e a sessão ficava legível mais tempo se se partisse). **Próxima tarefa:** a **C5.4a-2**, depois a **C5.4b**.
 

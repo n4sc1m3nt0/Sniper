@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { guardarSessao } = require('./escritaPrivada');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, classificarEstadoPagina } = require('./nucleo');
 const { obterFeedBruto } = require('./horarios');
 const { recusarSeAgendadorAtivo } = require('./lock');
@@ -102,7 +103,7 @@ async function main() {
         await navegarComRetries(page, `${BASE_URL}/nonio/`, () => {});
         if (page.url().toLowerCase().includes('login')) {
             await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
-            await contexto.storageState({ path: 'auth.json' });
+            await guardarSessao(contexto);
         }
         await irParaListaDeInscricoes(page);
 

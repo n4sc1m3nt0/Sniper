@@ -32,6 +32,7 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { guardarSessao } = require('./escritaPrivada');
 const {
     guardarScreenshot,
     navegarComRetries,
@@ -245,7 +246,7 @@ async function main() {
     if (page.url().toLowerCase().includes('login')) {
         log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
         await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
-        await context.storageState({ path: 'auth.json' });
+        await guardarSessao(context);
     }
     await irParaListaDeInscricoes(page);
 

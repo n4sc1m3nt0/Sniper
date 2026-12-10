@@ -12,6 +12,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { caminhoConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { guardarSessao } = require('./escritaPrivada');
 const { entrarNaPaginaDaUC, guardarHtml, guardarScreenshot, navegarComRetries } = require('./nucleo');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
@@ -43,7 +44,7 @@ async function main() {
     await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
     if (page.url().toLowerCase().includes('login')) {
         await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
-        await context.storageState({ path: 'auth.json' });
+        await guardarSessao(context);
     }
     await irParaListaDeInscricoes(page);
     if (!(await entrarNaPaginaDaUC(page, uc, log))) {

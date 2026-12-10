@@ -68,8 +68,18 @@ test('inscrever.js guarda a sessão pelo ajudante e já não chama storageState(
     assert.match(texto, /guardarSessao\(context\)/);
 });
 
-test('só estes ficheiros ainda chamam storageState({ path }): a C5.4a-2 esvazia a lista, e nenhum ficheiro novo entra', () => {
+test('nenhum ficheiro de src/ chama storageState({ path }): a sessão só se guarda por guardarSessao (C5.4a-2)', () => {
     const src = path.join(__dirname, '..', 'src');
     const encontrados = fs.readdirSync(src).filter(n => n.endsWith('.js') && /storageState\(\s*\{\s*path/.test(fs.readFileSync(path.join(src, n), 'utf8'))).sort();
-    assert.deepEqual(encontrados, ['capturar.js', 'exportarPagina.js', 'listarTurmas.js', 'testarFluxoSemelhante.js', 'verificar.js']);
+    assert.deepEqual(encontrados, []);
+});
+
+test('cada sítio que guardava a sessão chama guardarSessao, com o contexto que tem', () => {
+    const src = path.join(__dirname, '..', 'src');
+    const esperado = { 'capturar.js': 'contexto', 'exportarPagina.js': 'context', 'listarTurmas.js': 'context', 'testarFluxoSemelhante.js': 'context', 'verificar.js': 'context' };
+    for (const [ficheiro, variavel] of Object.entries(esperado)) {
+        const texto = fs.readFileSync(path.join(src, ficheiro), 'utf8');
+        assert.ok(texto.includes(`guardarSessao(${variavel})`), `${ficheiro} devia chamar guardarSessao(${variavel})`);
+        assert.match(texto, /require\('\.\/escritaPrivada'\)/, `${ficheiro} devia importar o ajudante`);
+    }
 });

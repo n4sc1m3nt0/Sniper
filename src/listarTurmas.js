@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { guardarSessao } = require('./escritaPrivada');
 const { recusarSeAgendadorAtivo } = require('./lock');
 
 const HEADLESS = process.env.HEADLESS === 'true';
@@ -15,7 +16,7 @@ async function main() {
     await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
     console.log('Login conseguido.');
 
-    await context.storageState({ path: 'auth.json' });
+    await guardarSessao(context);
     console.log('Sessão guardada em auth.json.');
 
     await irParaListaDeInscricoes(page);

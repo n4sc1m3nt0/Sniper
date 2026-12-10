@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	17fd92dd	45801
+CHANGELOG.md	3f016dc8	46680
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	5491a91c	107485
+FILES.baseline.json	f1539bc6	107776
 README.md	b85182d1	34525
-ROADMAP.md	10ed96b9	202655
-SNIPER_PROJECT_STATUS-372.md	1f03d37d	843356
+ROADMAP.md	e6ea7cd0	203485
+SNIPER_PROJECT_STATUS-373.md	59fe6a9a	844169
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -449,7 +449,7 @@ src/autopiloto.js	bd047a56	11207
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
-src/capturar.js	faa8ab97	8423
+src/capturar.js	0a3b1d8c	8457
 src/cicloDeInscricao.js	f11ae4c0	10956
 src/ciclos.js	5f297c1d	5674
 src/config.js	834ce53d	13809
@@ -473,7 +473,7 @@ src/estado.js	9f1df028	4447
 src/estadoAgendador.js	719018ce	3560
 src/estadoHttp.js	527dde00	1936
 src/evidencia.js	712ce219	4568
-src/exportarPagina.js	808b11c8	3635
+src/exportarPagina.js	622cc6c2	3669
 src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
 src/heartbeat.js	6ba83462	3421
@@ -491,7 +491,7 @@ src/ler-plataforma-cli.js	abb6c0ee	4620
 src/lerPlataforma.js	3ab0488d	3599
 src/limpar.js	7237aa0b	4180
 src/linhasDoResultado.js	a6b1a5eb	639
-src/listarTurmas.js	8b8fae59	2077
+src/listarTurmas.js	6771f896	2111
 src/lock.js	2036f457	8598
 src/login.js	b4844df2	3685
 src/maquinaEstados.js	9927ad05	4511
@@ -522,10 +522,10 @@ src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	c402dbdb	1524
 src/telemetria.js	f54b215b	1697
-src/testarFluxoSemelhante.js	a54d6de6	13992
+src/testarFluxoSemelhante.js	834452b8	14026
 src/turmaNaLista.js	752c2040	735
 src/turmasDaPagina.js	ad65055e	3909
-src/verificar.js	3b9662d7	7070
+src/verificar.js	68b63836	7104
 src/vigia-plataforma-cli.js	8312849b	3006
 src/vigia.js	9021255a	4087
 src/vigiaCore.js	2aafcb29	1629
@@ -568,7 +568,7 @@ test/diagnostico-host.test.js	3c9d9407	7968
 test/email.test.js	244cd228	8310
 test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
-test/escrita-privada.test.js	4b0ba5f4	3948
+test/escrita-privada.test.js	08988d27	4546
 test/espera-arranque.test.js	8d945108	10168
 test/estado-agendador.test.js	c104520a	6454
 test/estado-fsync.test.js	27287b36	3276
@@ -686,4 +686,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a78f3436	449
+version.mjs	15e1fced	449

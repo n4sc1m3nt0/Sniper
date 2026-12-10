@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-09T23:48:56.651Z",
- "seal": "5f30f136f291ab1a1ae27aa6ab01fe9fc284d6357b6b27efbc21deef6b49f5c4",
+ "created": "2026-12-10T00:00:30.511Z",
+ "seal": "ffbc72467618465003979c7e10413c56282e01e077e423ea916cbeddff961fe0",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 45801,
-   "sha256": "875286660ea7e6dd12e667cf430b0d34f9fc1bfa08b2c553707abb04a2681e3d"
+   "size": 46680,
+   "sha256": "3fa6e088d4c3f4ca160189cc5dffb74fe5fa1fb4c265f13d360b9a7665245e21"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 34707,
-   "sha256": "3277b4c4c8ce8922fc09009007b6b85f2a814b089f933ae06bfa8d3621f0cdc6"
+   "sha256": "60866cd4e0d2ce1a199cbae249e844aa0fdcf2e8ab4dab96cefd2149d78481cb"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 202655,
-   "sha256": "6419c82ea0bc190e8a61a03a42234ec9772f63e6cad831ddff19ce78c471cea8"
+   "size": 203485,
+   "sha256": "d2e14d738d226d5a73c6d4bccb16234561d642ac59f2b680403a359ca640d819"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-372.md",
-   "size": 843356,
-   "sha256": "caf182ac91874b6ef6114a366a0e7b549bea5734b3bb1be70f4cba3f3567e872"
+   "path": "SNIPER_PROJECT_STATUS-373.md",
+   "size": 844169,
+   "sha256": "6899f2a34605e261ab8b834e0453a9a1a5cc35504c987450b5892249f3f319c5"
   },
   {
    "path": "chicla.policy.json",
@@ -2255,8 +2255,8 @@
   },
   {
    "path": "src/capturar.js",
-   "size": 8423,
-   "sha256": "b1d0101af541fe8b087a2a2eb165faa517b162ed6a63689b995c709bcd15ed0d"
+   "size": 8457,
+   "sha256": "012ecc4d66aa71387ac23c47908e9a9283e215406f299693ffae0d8b0a02bb90"
   },
   {
    "path": "src/cicloDeInscricao.js",
@@ -2375,8 +2375,8 @@
   },
   {
    "path": "src/exportarPagina.js",
-   "size": 3635,
-   "sha256": "7ff806820bdbdf639bba81a7100f1879540105b9326732ae74b869f1f442dc66"
+   "size": 3669,
+   "sha256": "b4359b3fbb7772ba300349c8466912fb77ed0d64d2b69c8fe3313991eecbd53f"
   },
   {
    "path": "src/fonteBrowser.js",
@@ -2465,8 +2465,8 @@
   },
   {
    "path": "src/listarTurmas.js",
-   "size": 2077,
-   "sha256": "f62247b3aad8e731cd085bd7c94d287ff5c33d11b46f898b201169566a616973"
+   "size": 2111,
+   "sha256": "99331992300a2f6c84192b68e1dcd209b9452cfc9b06db43c6bd7466f69cf996"
   },
   {
    "path": "src/lock.js",
@@ -2620,8 +2620,8 @@
   },
   {
    "path": "src/testarFluxoSemelhante.js",
-   "size": 13992,
-   "sha256": "738883d9b79767df410451e0a09e3f0c825dc94f8a43e569dd62e4af6f08eceb"
+   "size": 14026,
+   "sha256": "9a614a87c47084bd53903eedd54387ee26abf64322a8fefa3b1fb7b33b73b15d"
   },
   {
    "path": "src/turmaNaLista.js",
@@ -2635,8 +2635,8 @@
   },
   {
    "path": "src/verificar.js",
-   "size": 7070,
-   "sha256": "fb0684dee1e7ff6b86281dc6fc7c65504d0a6d6eb6de4ddc16c3a23e89fa1b53"
+   "size": 7104,
+   "sha256": "beb0700db55ac4f883553dfc79538fc928f1df21facb848db6cdc54774b5b3eb"
   },
   {
    "path": "src/vigia-plataforma-cli.js",
@@ -2850,8 +2850,8 @@
   },
   {
    "path": "test/escrita-privada.test.js",
-   "size": 3948,
-   "sha256": "6cc6fed8579d14fb24e2bd14fba414cd7617262463dec92278558cc76fa7bec0"
+   "size": 4546,
+   "sha256": "10eb52e0868b5712d8361a3c7cc8dd495a2698c3516436ad15dafa4b24e53204"
   },
   {
    "path": "test/espera-arranque.test.js",
@@ -3441,7 +3441,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "8e352586e229a9c90ad775c37ad83f4e40e9b2610d55d7f23c17d58d0633e7e1"
+   "sha256": "864ae5cd0c22a9fd0c5319b7b05a501eb9d9bc1c0b666513fc9c633ce0cc9495"
   }
  ]
 }
