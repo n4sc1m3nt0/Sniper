@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T21:22:47.434Z",
- "seal": "69892bc80446364b2e6bdfd1ed557e138b3b681d48673ed1c33505ad171d387d",
+ "created": "2026-12-10T21:38:33.122Z",
+ "seal": "0d2f1622b0df6ae85d1c80dd51a95c152e991cfc4082cac6c9add9ee54517a9e",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26990,
-   "sha256": "e5abac844ac0bf52011735066c80c539d3c73c1179f97a4f629d6b1a40c75810"
+   "size": 28618,
+   "sha256": "b05250d5f6b5e757c9a4d291b3a7f6f03169f40e7e851dc296846bee68c208c4"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 35935,
-   "sha256": "7dfe9d8511019fd172e68e0c1ecfdcc24719e728893b6cb00599a09933368b74"
+   "size": 35989,
+   "sha256": "1f8931997b8bd0cce1d5a66c737b82c13fd243b2d8f2930e921e93dbb558f099"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-385.md",
-   "size": 858198,
-   "sha256": "9a323f26c27f58c89a331d80aae20503e2a7cd8fa3dd2ba7934bc1e97a8687be"
+   "path": "SNIPER_PROJECT_STATUS-386.md",
+   "size": 859210,
+   "sha256": "2a7223f7618761e5e6513d9e19317a0975c274f5ed7a950dedcd49b1ee71dce2"
   },
   {
    "path": "chicla.policy.json",
@@ -90,8 +90,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 47328,
-   "sha256": "421979a26e2f80c4eb0af5a428f14c4d3ec4f72be33e7587d1bc552602b54794"
+   "size": 47365,
+   "sha256": "66da245408ed8732f59d86cdbce8354bb4c335fc14d36e488c0a1817081e5ddb"
   },
   {
    "path": "cli/src/armar-gravacao.js",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/ecra-ajuda.js",
-   "size": 6778,
-   "sha256": "2010019f11848ffae65923a6fd05cbe5822c950c5566724e98dac7e44322598f"
+   "size": 7184,
+   "sha256": "91912eb2f4e8a8272764bd2d012d7f1f1c50a0c25d1140498f7607017c220818"
   },
   {
    "path": "cli/src/ecra-arranque.js",
@@ -507,6 +507,11 @@
    "path": "cli/test/c55g2c-trilho-do-ia.test.js",
    "size": 3683,
    "sha256": "12f61941d41aa638bcff3679f3a2192c3b3ce0d2a2657869008a18e67c2dceb3"
+  },
+  {
+   "path": "cli/test/c55g2d-ajuda-sem-dados.test.js",
+   "size": 3705,
+   "sha256": "481443bff5ac7ac9843bb5b724112dd9b89b6f3391f52d48ffcb0bb1fb032b48"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -3546,7 +3551,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "311de6f06efa296ed9d978490f216be2334ad0b6bdd8e2784ea1f604dfeaa630"
+   "sha256": "57857092326cc56e111e15951832f0c35a525333d10af0b9cfe0d86804e0ff04"
   }
  ]
 }
