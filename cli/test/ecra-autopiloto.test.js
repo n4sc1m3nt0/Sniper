@@ -30,7 +30,7 @@ function montarFluxo({ bloqueio = null, linhas = 30, ...resto } = {}) {
 const vista = props => semCor(render(h(EcraAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase: 'aviso', ...props })).lastFrame());
 
 test('o aviso diz que entra no site real, que só lê a lista de UCs, que só escreve o auth.json agora, e pede «sim»', () => {
-    const q = vista({});
+    const q = vista({ detalhes: true }); // C5.5g-2b: o auth.json está em «mais detalhes»; as três linhas de entrada têm o seu teste
     assert.match(q, /AUTOPILOTO · SITE REAL/);
     assert.match(q, /entra no InforEstudante a sério/);
     assert.match(q, /só lê a lista de UCs/i);

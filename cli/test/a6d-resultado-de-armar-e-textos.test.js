@@ -107,6 +107,8 @@ test('os textos antigos saíram: o iA já pode armar, e diz-o (modo a gravar, mo
 
 test('o aviso do iA conta que também se arma a gravação real, com «sim» próprio', async () => {
     const a = render(h(FluxoAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 34, lancar: () => ({ cancelar() {}, pid: 1 }), aoTerminar() {}, semMovimento: true }));
+    a.stdin.write('d'); // C5.5g-2b: o texto longo do aviso está em «mais detalhes» (o campo está vazio)
+    await new Promise(r => setTimeout(r, 40));
     const q = semCor(a.lastFrame());
     assert.match(q, /cada escrita.*config\.json.*\.env.*automação.*gravação real.*«sim» próprio/s);
     assert.match(q, /só escreve o auth\.json da sessão/);

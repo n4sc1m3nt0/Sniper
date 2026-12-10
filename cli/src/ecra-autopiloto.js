@@ -40,13 +40,18 @@ const vazia = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
 /** O controlo manual avançado (R337, A7, D316): o que se abre a partir do aviso do iA, com a tecla de cada ecrã. */
 export const ECRAS_MANUAIS = Object.freeze([{ tecla: 'c', nome: 'Configurações', ecra: 'configuracoes' }, { tecla: 't', nome: 'Turmas', ecra: 'turmas' }, { tecla: 'a', nome: 'Automação', ecra: 'automacao' }]);
 
-function Aviso({ texto, cursor, interior, manual = [] }) {
+function Aviso({ texto, cursor, interior, manual = [], detalhes = false }) {
     return [
         titulo('AUTOPILOTO · SITE REAL', interior),
         linha('a1', T.aviso, 'O autopiloto entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
-        linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
-        linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, o modo no .env, a automação do computador, a gravação real) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
-        ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o autopiloto, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : []),
+        ...(detalhes ? [
+            linha('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.'),
+            linha('a3', T.secundario, 'Agora só escreve o auth.json da sessão. Depois, cada escrita (o config.json, o modo no .env, a automação do computador, a gravação real) pede um «sim» próprio. Recusa se o agendador estiver ativo.'),
+            ...(manual.length ? [linha('a4', T.secundario, `Controlo manual avançado (faz o mesmo que o autopiloto, à mão): ${manual.map(m => `${m.tecla} ${m.nome}`).join(' · ')}. Só com o campo vazio.`)] : [])
+        ] : [
+            linha('a2', T.texto, 'Primeiro só lê a lista de UCs. Não clica em Gravar e não inscreve em nada.'),
+            linha('a3', T.secundario, 'Cada escrita que vier depois pede um «sim» próprio.')
+        ]),
         vazia('sp-aviso'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
@@ -193,7 +198,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null }) {
+export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -201,13 +206,13 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
     const campoDoArmar = armarPorPedir({ fase, aplicado, modoEnv, modoFeito, auto, proposta, conta, armado }); // A6-2c: o campo do «sim» para armar a gravação real
     const campoDoModo = modoPorEscrever({ fase, aplicado, modoEnv, modoFeito }) || campoDaAuto || campoDoArmar;
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
-        : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
+        : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ...(texto === '' ? [['d', detalhes ? 'menos detalhes' : 'mais detalhes']] : []), ['Esc', 'volta']]
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('AUTOPILOTO', interior), linha('bloqueio', T.aviso, bloqueio)]
-        : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual })
+        : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
@@ -229,7 +234,7 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
 export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
-    const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
+    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -321,8 +326,9 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'fim' || ((s.fase === 'proposta' || s.fase === 'feito') && !comCampo(s) && !s.auto?.aCorrer)) && aoSair) { aoSair(); return; } // U11b (R308), D324 (R342): sem campo nem processo, o `q` sai (também no «feito»)
         if (bloqueio) return;
-        if (s.fase === 'aviso' && s.texto === '' && aoAbrirManual && !chave.ctrl && !chave.meta) { // R337 (A7): com o campo vazio, `c`, `t` e `a` abrem o controlo manual (nenhuma começa «sim»)
-            const destino = manual.find(m => m.tecla === entrada);
+        if (s.fase === 'aviso' && s.texto === '' && !chave.ctrl && !chave.meta) { // com o campo vazio, `d` abre e fecha «mais detalhes» (C5.5g-2b); `c`, `t` e `a` abrem o controlo manual (R337, A7); nenhuma começa «sim»
+            if (entrada === 'd') { s.detalhes = !s.detalhes; redesenhar(); return; }
+            const destino = aoAbrirManual ? manual.find(m => m.tecla === entrada) : null;
             if (destino) { aoAbrirManual(destino.ecra); return; }
         }
         if (comCampo(s)) {
@@ -345,6 +351,6 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     });
-    const { fase, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
-    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
+    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

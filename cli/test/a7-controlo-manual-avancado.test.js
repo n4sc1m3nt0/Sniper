@@ -34,6 +34,8 @@ test('o aviso do iA diz que Configurações, Turmas e Automação são o control
     const m = montar();
     try {
         await noAviso(m);
+        assert.doesNotMatch(m.q(), /controlo manual avançado/i, 'C5.5g-2b: o aviso abre em três linhas; o controlo manual está em «mais detalhes»');
+        await m.premir('d');
         assert.match(m.q(), /controlo manual avançado/i);
         for (const nome of ['Configurações', 'Turmas', 'Automação']) assert.match(m.q(), new RegExp(nome));
     } finally { m.a.unmount(); }

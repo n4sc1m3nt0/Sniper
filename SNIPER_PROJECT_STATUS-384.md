@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.380 (round 380, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.384 (round 384, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=383 · app=version.mjs ·
-app_sha256_12=7df36bd37f73 (of everything below the app file's own
+**Fingerprint:** seq=384 · app=version.mjs ·
+app_sha256_12=58692b52e3fb (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=ac14bb0b80b1 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 383) · matches the
+changelog_sha256_12=6ce8bfb0a4d9 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 384) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 384):** o dono disse `instala npm chicla e avança` (aceita a **D383**; CLAUDE.md §1b; nenhum gate marcado). A **C5.5g-2b** (AC-U2): o aviso do iA abre em três linhas e o resto (auth.json, agendador, controlo manual) fica em «mais detalhes», que a tecla `d` abre e fecha só com o campo vazio; `c`, `t` e `a` continuam a abrir o controlo manual (`cli/src/ecra-autopiloto.js`; `cli/test/c55g2b-aviso-em-tres-linhas.test.js`, 6 testes, cinco vistos a falhar antes, cinco mutantes vermelhos). Quatro testes antigos ajustados (`d325`, `ecra-autopiloto`, `a6d`, `a7`): abrem os detalhes antes de ler o texto longo. **Corrido:** raiz 1047/1047, `tsc` limpo, `cli` em 8 lotes (1211 testes): 4 falhas só com a carga, que passam isoladas. **Não corrido:** a `cli` toda numa só corrida, o mock end-to-end, `npm run check` num só comando, a CLI num Terminal.app, o macOS, o CI. **Notado e corrigido (só texto):** a linha «Current version» estava parada em v2.0.380. **Texto meu:** as três linhas do aviso e «mais detalhes» / «menos detalhes». **Open decisions (R384): D384** (a tecla `d` para «mais detalhes», só com o campo vazio; sugestão: sim; razão: nenhuma resposta começa por `d`, como já acontece com `c`, `t` e `a`; alternativa: `?`, que já abre a ajuda). **Próxima tarefa:** a **g-2c** (o trilho diz de onde se veio) ou a **g-2d** (a ajuda `?` acompanha o Enter de «SEM DADOS»), ou o G-24, a D201 ou a R5a, à escolha do dono (a C5.5d espera pela D374). A **g-2b** do ecrã do iA fica só no aviso de entrada; o ecrã «ESCOLHER UCs» e a proposta não mudaram.
 
 **Last updated (round 383):** o dono disse `instala npm chicla e avança` (sem decisões abertas; nenhum gate marcado). A **C5.5g-2** tem cinco peças, por isso fiz só a primeira, a **g-2a** (AC-U2): com o iA disponível o indicador passa a «Conta · iA · Pronto» e a quarta página das boas-vindas e o arranque deixam de dizer «PASSO n DE m» (título «OS TEUS PASSOS»; sem o iA fica o caminho manual de sempre) (`cli/src/onboarding.js`, `cli/src/ecra-arranque.js`, `cli/src/app.js`; `cli/test/c55g2a-indicador-com-ia.test.js`, 7 testes, 4 vistos a falhar antes, seis mutantes vermelhos). Um teste antigo ajustado (`u16b`: as páginas de texto não nomeiam o iA, a dos passos sim). **Corrido:** `npm run check` inteiro, `tsc` limpo; `cli` em 8 lotes paralelos (1208 testes): 4 falhas só com a carga, que passam isoladas, e o teste antigo ajustado. **Não corrido:** a `cli` toda numa só corrida (a contagem não é comparável com a 1293 da R382), a CLI num Terminal.app, o macOS, o CI. **Texto meu:** «OS TEUS PASSOS» e a descrição do passo iA («Pergunta o que falta (turmas, ensaio, automação) e cada escrita pede o teu «sim».»). **Open decisions (R383): D383** (partir a g-2 em g-2a feita, g-2b ecrã do iA em três linhas com o resto em «mais detalhes», g-2c trilho que diz de onde se veio, g-2d ajuda `?` acompanha o Enter de SEM DADOS; sugestão: sim; razão: cada peça é verificável sozinha e a ronda fica dentro de três ficheiros). **Próxima tarefa:** a **g-2b**, ou o G-24, a D201 ou a R5a, à escolha do dono (a C5.5d espera pela D374).
 
