@@ -37,7 +37,7 @@ test('os outros terminais não mudam: sem COLORTERM continuam a não ser 24 bits
     assert.equal(terminalDe24Bits({ env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' } }), true);
 });
 
-test('a entrada: no Terminal.app arranca o ecrã sem aviso; noutro terminal sem 24 bits avisa e sai com 1 (D181)', async () => {
+test('a entrada: no Terminal.app arranca o ecrã sem aviso; noutro terminal sem 24 bits escreve texto simples e sai com 0 (D181, C5.5c)', async () => {
     const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
     const correr = async env => {
         const escolhidos = [];
@@ -60,7 +60,7 @@ test('a entrada: no Terminal.app arranca o ecrã sem aviso; noutro terminal sem 
     assert.deepEqual(app.escolhidos, ['app']);
     assert.equal(app.erros, '');
     const outro = await correr({ TERM: 'xterm-256color', TERM_PROGRAM: 'iTerm.app' });
-    assert.equal(outro.codigo, 1);
+    assert.equal(outro.codigo, 0);
     assert.deepEqual(outro.escolhidos, []);
     assert.match(outro.erros, /24 bits/);
 });

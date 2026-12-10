@@ -61,9 +61,9 @@ test('executar: sem opções, num terminal de 24 bits, desenha o aspeto atual (e
     assert.equal(typeof r.props.app.ler, 'function', 'dados reais, não o --demo');
 });
 
-test('executar: sem opções e sem 24 bits avisa e sai com 1, sem recuar ao estilo antigo (D181)', async () => {
+test('executar: sem opções e sem 24 bits escreve o resumo em texto simples e sai com 0, sem desenhar nem recuar ao estilo antigo (D181; C5.5c)', async () => {
     const r = await correr({ env: ENV_256 });
-    assert.equal(r.codigo, 1);
+    assert.equal(r.codigo, 0);
     assert.match(r.stderr, /24 bits/);
     assert.deepEqual(r.usados, []);
 });

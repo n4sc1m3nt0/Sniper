@@ -9,7 +9,7 @@ import { App, ATIVAR_RATO, DESATIVAR_RATO } from './app.js';
 import { ligarFonteDoRato } from './fonte-do-rato.js';
 import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
-import { terminalDe24Bits, AVISO_SEM_24_BITS } from './aspeto.js';
+import { terminalDe24Bits, NOTA_TEXTO_SIMPLES } from './aspeto.js';
 import { lerDadosEstado } from './dados-estado.js';
 import { lerDadosReais } from './dados-reais.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
@@ -43,15 +43,16 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, erro: null };
+    const r = { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--cores': 'cores' };
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
         if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o Sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
         if (nome === '--demo') { r.demo = true; continue; } // os estados fixos do modelo em vez dos dados reais (R152)
+        if (nome === '--texto') { r.texto = true; continue; } // C5.5c (AC-U1, AC-U12): o resumo em texto simples, mesmo num terminal que faz 24 bits
         if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem spinner nem brilho (D128)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo ou --no-motion.` };
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo, --texto ou --no-motion.` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -125,9 +126,10 @@ export async function executar({
         return 0;
     }
 
-    if (!terminalDe24Bits({ env, cores: args.cores })) { // D167: o ecrã assume 24 bits; sem eles avisa em vez de desenhar com cores erradas
-        stderr.write(`${AVISO_SEM_24_BITS}\n`);
-        return 1;
+    if (args.texto || !terminalDe24Bits({ env, cores: args.cores })) { // C5.5c (AC-U1, a D96 não muda): o ecrã assume 24 bits; sem eles (ou com NO_COLOR, ou com `--texto`) escreve o resumo em texto simples e sai com 0, em vez de recusar
+        if (!args.texto) stderr.write(`${NOTA_TEXTO_SIMPLES}\n`);
+        escreverResumo();
+        return 0;
     }
 
     const lerReaisAoVivo = () => lerReais({ caminhoEstado: args.estado, caminhoRegisto, agora: agora(), env }); // R152: só leitura, a cada intervalo

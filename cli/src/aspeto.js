@@ -18,8 +18,8 @@ export const ASPETO = Object.freeze({
     tintaDoSelo: '#191A1C'
 });
 
-export const AVISO_SEM_24_BITS = 'O Sniper desenha o ecrã em 24 bits e este terminal não o anuncia (COLORTERM não é truecolor). '
-    + 'Corre-o num terminal de 24 bits, ou escreve --cores 24 se o teu terminal o faz.';
+export const NOTA_TEXTO_SIMPLES = 'Este terminal não anuncia 24 bits (ou há NO_COLOR): resumo em texto simples. '
+    + 'Para o ecrã completo usa um terminal de 24 bits, ou escreve --cores 24 se o teu o faz.';
 
 /** O terminal faz 24 bits? Mesma regra das cores da CLI: `--cores`, NO_COLOR, FORCE_COLOR, COLORTERM. */
 export function terminalDe24Bits({ env = {}, cores } = {}) {

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T10:06:42.912Z",
- "seal": "2bf9fe697979217bdadf0d173d60d666eb7598c09780914e2fc7a941ee924f8d",
+ "created": "2026-12-10T10:20:54.196Z",
+ "seal": "7e44954891af075b777630a6444c40768bdf1c46fadd20c749c6f40b87daec1a",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 17828,
-   "sha256": "d826a01e7c137c5acf18237ff4b0278ec41675bbc135fb78644f88f5df2beed7"
+   "size": 18761,
+   "sha256": "705669fdd40e80c73f621c46a392529fd7e89c1bd97432f75506d76cc3ed9d02"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 35380,
-   "sha256": "136f59ec001ba20efdd850e83233f863befcdd182cc754f0131d2d0964c40ab9"
+   "size": 35506,
+   "sha256": "6eca88252b8c9566297e854f2c7afea60f7f81f5217e0b8f77b87f52c4652958"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-378.md",
-   "size": 849638,
-   "sha256": "b9c97413cec927ffb7cf084c4015fbcc26e9bf25a1099bc959c46b9e4a8c47eb"
+   "path": "SNIPER_PROJECT_STATUS-379.md",
+   "size": 850702,
+   "sha256": "9532a7f1ae5edd85985732a3a8bc6f18e2f3d601cb99e46bbdf4ebfb7a198b78"
   },
   {
    "path": "chicla.policy.json",
@@ -95,8 +95,8 @@
   },
   {
    "path": "cli/src/aspeto.js",
-   "size": 1714,
-   "sha256": "b11c5c63d9bb8a9bfd372d52f4e528fd18b12d97c284c76606611ae5eaffd88b"
+   "size": 1704,
+   "sha256": "395713fcee6fd64395b319f8ab628ed5f7aa17e02ec7b3f96420a6d80a3de643"
   },
   {
    "path": "cli/src/automacao.js",
@@ -215,8 +215,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 12964,
-   "sha256": "92b26683be858fdf0e435ac9502a7f3801bbc41bae7582c497cae5c0eaa2f905"
+   "size": 13280,
+   "sha256": "07113e6329d4b24968fda9bd69bb0b4244ea84ceef322b75ca844bc47e310790"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -425,8 +425,8 @@
   },
   {
    "path": "cli/test/app.test.js",
-   "size": 26397,
-   "sha256": "87229570a5218ffbdfb7d4cf7651459b6b45be1b5633946fce157f8b72650f63"
+   "size": 26441,
+   "sha256": "877d224c640ad9cd72268c8bcb641d8498f75bce71e60649bba17dd08e022cf8"
   },
   {
    "path": "cli/test/arranque.test.js",
@@ -467,6 +467,11 @@
    "path": "cli/test/c55b-marcas-por-confirmar.test.js",
    "size": 4324,
    "sha256": "6b8221dc773ac81e955df968ac3af02e480ecd55bdbe976c8f1d95e5ab173a00"
+  },
+  {
+   "path": "cli/test/c55c-texto-simples-sem-24-bits.test.js",
+   "size": 3341,
+   "sha256": "b3399ad78c1d3b82ebb7bfaf3d1e39a8090e62f5b63fc315673b4f8c4514f640"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -610,13 +615,13 @@
   },
   {
    "path": "cli/test/entrada-por-omissao.test.js",
-   "size": 10687,
-   "sha256": "15126f5bc9f31e99b3c7aa1d43e56699b82a9679c49676cf86f161289bd1f981"
+   "size": 10735,
+   "sha256": "921db30c4493950710408acf1dfe44c835b094223f04826e45a4357e5e5f690f"
   },
   {
    "path": "cli/test/entrada.test.js",
-   "size": 9186,
-   "sha256": "d9033a0155a646017f32d82064a714b592e04d199d081759722bf34bf3532744"
+   "size": 9200,
+   "sha256": "01011e6a3a420722e5c4a4754244d0206957cf1af10be64784a228f4d11f9724"
   },
   {
    "path": "cli/test/escrever-env.test.js",
@@ -895,8 +900,8 @@
   },
   {
    "path": "cli/test/u2-terminal-app-24-bits.test.js",
-   "size": 3898,
-   "sha256": "b0ed21984203510cd4ba74946d81b5b5210b52254ebddef3882164222587acd7"
+   "size": 3921,
+   "sha256": "ad08336c0b44fe71a8782d2bb17f4311981a664aec3f8779e6b2d173ea48edd8"
   },
   {
    "path": "cli/test/u2b-titulo-da-janela.test.js",
@@ -2082,6 +2087,11 @@
    "path": "docs/archive/status/status-archive-done-363-363.md",
    "size": 382,
    "sha256": "89e4497f34d4aa6a5403c9724d837291c77923be3ba343f0702370eddf3370d7"
+  },
+  {
+   "path": "docs/archive/status/status-archive-done-364-364.md",
+   "size": 381,
+   "sha256": "defb0f7895dba3da7e5a6249c53a8b3e75c32c985f944c21d65756939f6a294c"
   },
   {
    "path": "docs/archive/status/status-archive-done-4-4.md",
@@ -3496,7 +3506,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "7b3f129fbe2e904b7926d3bb72b648266229ea2d1accfcc34109616f9f8d3c8d"
+   "sha256": "cbd480b2ef07a26d9cf9b72d8ae1143efa4ef53e53275d784b8d16becb0242c1"
   }
  ]
 }
