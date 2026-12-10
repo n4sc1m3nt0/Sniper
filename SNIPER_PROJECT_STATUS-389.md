@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.388 (round 388, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.389 (round 389, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=388 · app=version.mjs ·
-app_sha256_12=707348ff3168 (of everything below the app file's own
+**Fingerprint:** seq=389 · app=version.mjs ·
+app_sha256_12=9c41e6da4ebd (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=40132cc3a8a1 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 388) · matches the
+changelog_sha256_12=358b6c1f5ce8 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 389) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 389):** o dono disse `ordena as tarefas pela ordem que quiseres e avança` (sem decisões abertas; nenhum gate marcado). **Ordem escolhida:** C5.5i (i-1, i-2), C5.5l, C5.5m, C5.5j (várias rondas), D201 (por ver); a C5.5h e a R5a esperam o `ok` à parte do dono. A **C5.5i-1** (AC-U11): os três caminhos dos detalhes saem relativos à raiz, e um caminho fora dela mostra só «…/nome» (`cli/src/raiz-do-projeto.js`, `cli/src/entrada.js`; `cli/test/c55i1-caminhos-relativos-a-raiz.test.js`, 4 testes, todos vistos a falhar antes, quatro mutantes vermelhos). **Corrido:** `npm test` na `cli` 1326/1326 e `tsc` limpo. **Não corrido:** o ecrã dos detalhes num terminal a sério, o Windows, a raiz, o mock end-to-end, `npm run check` num só comando, o CI. **Open decisions (R389): nenhuma.** **Próxima tarefa:** a **C5.5i-2** (AC-U8: as linhas quebradas com recuo, em três sítios: os passos das boas-vindas, o parágrafo do autopiloto e a ajuda), depois a C5.5l, a C5.5m e a C5.5j.
 
 **Last updated (round 388):** o dono disse `podes fechar os gates, já confirmei e está tudo bem. avança para o c5.5k`: **G-24 e G-31 registados como confirmados pelo dono** (as palavras são dele; eu não os marquei por mim, CLAUDE.md §2). A **C5.5k** (AC-U12): o que o `--no-motion` faz pede-se também com `SNIPER_NO_MOTION` e, no macOS, com «Reduzir movimento» (`defaults read com.apple.universalaccess reduceMotion`); somam-se, a preferência só se lê se o ecrã se desenha e nada pediu já o silêncio, e uma leitura que falha não pede nada (`cli/src/movimento.js`, `entrada.js`, `ajuda-da-linha.js`, `README.md`; `cli/test/c55k-sem-movimento-por-ambiente.test.js`, 6 testes, todos vistos a falhar antes, cinco mutantes vermelhos). **Corrido:** `npm test` na `cli` 1322/1322 e `tsc` limpo. **Não corrido:** a leitura da preferência num macOS a sério (o `defaults` é um falso nos testes), a raiz, o mock end-to-end, `npm run check` num só comando, o CI, a prova com leitor de ecrã (do dono). **Notado:** o ecrã alternativo e o refresco a 1 Hz não mudam; para um leitor de ecrã o caminho é `--texto`. **Texto meu:** a linha do `--no-motion` no `--help`. **Open decisions (R388): nenhuma.** **Próxima tarefa:** a D201 (o CI não instala o Chromium; por ver), a R5a (precisa do `ok` à parte para a D353 e a D354), ou o resto da C5.5 (C5.5h, C5.5i, C5.5j, C5.5l, C5.5m), à escolha do dono.
 

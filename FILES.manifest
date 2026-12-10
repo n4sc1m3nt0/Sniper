@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	c3dcdd79	33327
+CHANGELOG.md	49b67d25	35059
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	898bcea8	111550
+FILES.baseline.json	7a92f6f7	111719
 README.md	002b4000	34583
 ROADMAP.md	c7ca7a50	206944
-SNIPER_PROJECT_STATUS-388.md	501c0bde	861926
+SNIPER_PROJECT_STATUS-389.md	76aa1b12	862936
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -42,7 +42,7 @@ cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	234d59d8	24111
 cli/src/ecra-paleta.js	a53c9770	5845
 cli/src/ensaio.js	8f07c128	5257
-cli/src/entrada.js	8abeb1fe	13817
+cli/src/entrada.js	cba5488f	13976
 cli/src/escrever-env.js	7e6eff29	9454
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
@@ -57,7 +57,7 @@ cli/src/pecas.js	e4cc0bee	7351
 cli/src/principal.js	2211001a	1092
 cli/src/proposta.js	5973d411	3176
 cli/src/proxima-ajuda.js	f7f75e8c	1238
-cli/src/raiz-do-projeto.js	b79c8fe8	1262
+cli/src/raiz-do-projeto.js	6d57471e	1996
 cli/src/rato.js	211b0215	4251
 cli/src/regioes.js	12b8c231	5120
 cli/src/resumo-ao-sair.js	4c915c40	4971
@@ -102,6 +102,7 @@ cli/test/c55g2a-indicador-com-ia.test.js	2aa03d4e	5605
 cli/test/c55g2b-aviso-em-tres-linhas.test.js	83c602fa	5737
 cli/test/c55g2c-trilho-do-ia.test.js	06e7f00e	3683
 cli/test/c55g2d-ajuda-sem-dados.test.js	a5999137	3705
+cli/test/c55i1-caminhos-relativos-a-raiz.test.js	3b3ac29a	3683
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
@@ -710,4 +711,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a952c7bf	449
+version.mjs	ca29feb1	449

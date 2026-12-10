@@ -2,7 +2,7 @@
 // autopiloto, configurar) são relativos à pasta atual, e vinda de outra pasta a CLI criava um `.env` com a palavra-passe fora do
 // projeto, que o bot não lê. Os caminhos que o dono escreve (`--estado`, `--registo`) resolvem-se primeiro pela pasta de onde correu.
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 
 export const RAIZ_DO_PROJETO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const OPCOES_COM_CAMINHO = new Set(['--estado', '--registo']);
@@ -19,4 +19,17 @@ export function fixarRaizDoProjeto({ argv, cwd = process.cwd(), chdir = pasta =>
     }
     chdir(raiz);
     return novo;
+}
+
+/**
+ * C5.5i-1 (AC-U11, R389): o caminho como se mostra no ecrã. Dentro da raiz fica relativo a ela; fora dela só o nome do ficheiro, «…/nome»,
+ * porque um caminho absoluto (ou um `../..`) expõe a pasta pessoal numa captura de ecrã. Sem caminho devolve-o como veio.
+ * @param {string | undefined} caminho
+ * @param {string} [raiz]
+ */
+export function caminhoParaMostrar(caminho, raiz = process.cwd()) {
+    if (typeof caminho !== 'string' || !caminho) return caminho;
+    const r = relative(raiz, isAbsolute(caminho) ? caminho : resolve(raiz, caminho));
+    if (r === '') return '.';
+    return r === '..' || r.startsWith(`..${sep}`) || isAbsolute(r) ? `…/${basename(caminho)}` : r;
 }

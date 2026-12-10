@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T22:32:06.128Z",
- "seal": "df11be64960a88ad6c730bc9eb4145f95323a26dd1df3d0e602672ca674e992e",
+ "created": "2026-12-10T22:39:05.172Z",
+ "seal": "3438133784fa3d5ebb7318e17e0c6aa6e7e314c81487e1bf3e13065a90ca4eea",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 33327,
-   "sha256": "81d82b66725851e63043a7415106f335c4943a88aba2d14f6e46e7e8d22d0fe0"
+   "size": 35059,
+   "sha256": "749ccbc30399993634e3f4596838636f214aa82fb984b0b22be908392b031d32"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36106,
-   "sha256": "8f01431b8a34b6e1982f7796034a776b5609783c3fac83595d9546893356afe7"
+   "size": 36169,
+   "sha256": "e0020d36d14852b46987f491f77776ec61742170be2296974fe36f6a04b27136"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-388.md",
-   "size": 861926,
-   "sha256": "23ef87d7f8c3522239d2f6b8276d58506a54a146f3027d830f908e01dec9c703"
+   "path": "SNIPER_PROJECT_STATUS-389.md",
+   "size": 862936,
+   "sha256": "235750f84407cd7467ea737d5e9c2650063c4e93ebcef225b2cb8d150b69304a"
   },
   {
    "path": "chicla.policy.json",
@@ -220,8 +220,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 13817,
-   "sha256": "16758e040570c0b879ba7b402ab73bd13a5242ed89bb452904ecc88350399641"
+   "size": 13976,
+   "sha256": "3be4ef397c262ea4223b21ddbc042abcb65c61026306b574ace35d59bd782039"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -295,8 +295,8 @@
   },
   {
    "path": "cli/src/raiz-do-projeto.js",
-   "size": 1262,
-   "sha256": "b43580bcda0976fabb8f8ac699052896cb2a602b72196a50f89c51b0ef5df32f"
+   "size": 1996,
+   "sha256": "01b21f3b93f91751c7c64aacc5d3ea08750db984168055cbd8f1c35c60279b37"
   },
   {
    "path": "cli/src/rato.js",
@@ -517,6 +517,11 @@
    "path": "cli/test/c55g2d-ajuda-sem-dados.test.js",
    "size": 3705,
    "sha256": "481443bff5ac7ac9843bb5b724112dd9b89b6f3391f52d48ffcb0bb1fb032b48"
+  },
+  {
+   "path": "cli/test/c55i1-caminhos-relativos-a-raiz.test.js",
+   "size": 3683,
+   "sha256": "1f421861c87260ea4d4ddfa95bc59443dd1068d1e45a4203fbc38929151ccb8e"
   },
   {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
@@ -3561,7 +3566,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "252867ffad9a727b2137e5e77286073c8ceede89648e03cbe96aded6514c9427"
+   "sha256": "3f775407de8031f0aae0676d5131142b1370e6347a48d64199d8327649aa05d7"
   }
  ]
 }
