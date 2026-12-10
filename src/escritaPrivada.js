@@ -7,7 +7,7 @@ const path = require('node:path');
 
 /**
  * @param {string} destino
- * @param {string} texto
+ * @param {string | Uint8Array} texto texto, ou bytes (as capturas PNG)
  */
 function escreverPrivado(destino, texto) {
     const tmp = `${destino}.${process.pid}.tmp`;
@@ -31,6 +31,15 @@ function escreverPrivado(destino, texto) {
 }
 
 /**
+ * Cria a pasta (e as que faltam) a 0700 e fecha uma que já existia com outro modo (755 de corridas antigas).
+ * @param {string} pasta
+ */
+function garantirPastaPrivada(pasta) {
+    fs.mkdirSync(pasta, { recursive: true, mode: 0o700 });
+    fs.chmodSync(pasta, 0o700);
+}
+
+/**
  * Guarda a sessão do browser a 0600. Não passa `path` ao `storageState`: o Playwright escreve com a máscara do sistema (644).
  * @param {{ storageState: () => Promise<unknown> }} contexto
  * @param {string} [destino]
@@ -40,4 +49,4 @@ async function guardarSessao(contexto, destino = 'auth.json') {
     escreverPrivado(destino, JSON.stringify(estado, null, 2));
 }
 
-module.exports = { escreverPrivado, guardarSessao };
+module.exports = { escreverPrivado, garantirPastaPrivada, guardarSessao };

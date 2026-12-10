@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { irParaListaDeInscricoes } = require('./login');
+const { escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
 const { classificarErro } = require('./erros');
 const { calcularBackoff } = require('./resiliencia');
 const { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina } = require('./estadoHttp');
@@ -82,17 +83,18 @@ const PASTA_DEBUG = 'debug';
 /** Guarda o HTML completo da página — para perceber DEPOIS o que o bot viu. */
 async function guardarHtml(page, nome) {
     try {
-        if (!fs.existsSync(PASTA_DEBUG)) fs.mkdirSync(PASTA_DEBUG);
+        garantirPastaPrivada(PASTA_DEBUG);
         const ficheiro = path.join(PASTA_DEBUG, `${Date.now()}-${nome.replace(/[^\w.-]+/g, '_')}.html`);
-        fs.writeFileSync(ficheiro, await page.content());
+        escreverPrivado(ficheiro, await page.content());
         return ficheiro;
     } catch (_) { return null; }
 }
 
 async function guardarScreenshot(page, nome) {
-    if (!fs.existsSync(PASTA_SCREENSHOTS)) fs.mkdirSync(PASTA_SCREENSHOTS);
+    garantirPastaPrivada(PASTA_SCREENSHOTS);
     const ficheiro = path.join(PASTA_SCREENSHOTS, `${Date.now()}-${nome}.png`);
-    await page.screenshot({ path: ficheiro, fullPage: true }).catch(() => {});
+    // Sem `path`: o Playwright escreveria com a máscara do sistema (644); os bytes vão pelo ajudante, a 0600 (C5.4b, AN-M2).
+    try { escreverPrivado(ficheiro, await page.screenshot({ fullPage: true })); } catch (_) { /* como antes: uma captura falhada nunca derruba a inscrição */ }
     return ficheiro;
 }
 

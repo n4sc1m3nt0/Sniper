@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.373 (round 373, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.374 (round 374, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=373 · app=version.mjs ·
-app_sha256_12=233f65b3fb7f (of everything below the app file's own
+**Fingerprint:** seq=374 · app=version.mjs ·
+app_sha256_12=b5b4ba42e02a (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=315257c64533 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 373) · matches the
+changelog_sha256_12=d01788eed53c (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 374) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 374):** o dono disse `ok` (a tarefa seguinte; CLAUDE.md §1b; nenhum gate marcado). **C5.4b feita (AN-M2, parte 1):** o HTML de depuração (`debug/`) e as capturas de ecrã (`screenshots/`) saem a 0600 em pastas a 0700, também as pastas antigas a 755; o PNG vem do browser sem `path`. `test/escrita-privada-nucleo.test.js` (6) visto a falhar antes e três mutantes vermelhos. **Corrido:** `npm run check` inteiro (raiz 1038/1038, mock 36/36, `tsc` limpo). **Não corrido:** os testes da `cli/`, o macOS, um login real (G-29, do dono), o CI. **Notado, não mexido:** `debug/latencias/` e os registos ficam na C5.4c. **Open decisions (R374): nenhuma.** **Próxima tarefa:** a **C5.4c** (AN-M2, parte 2: `outputs/execucao-*.log`, `agendador.log`, `debug/latencias/`, `diagnostico-*.zip` e o teste que varre os caminhos), ou o G-24, a D201 ou a R5a, à escolha do dono.
 
 **Last updated (round 373):** o dono disse `ok` (**D381 aceite**; CLAUDE.md §1b; nenhum gate marcado). **C5.4a-2 feita, e com ela a C5.4a (AN-M1):** os cinco ficheiros que faltavam (`capturar.js`, `exportarPagina.js`, `listarTurmas.js`, `testarFluxoSemelhante.js`, `verificar.js`) guardam a sessão por `guardarSessao`; o teste exige lista vazia e a chamada certa em cada um, visto a falhar antes e com um mutante vermelho. **Corrido:** `npm run check` inteiro (raiz 1032/1032, mock 36/36, `tsc` limpo). **Não corrido:** os testes da `cli/`, o macOS, um login real (o G-29, do dono, vê o modo no Mac), o CI. **Open decisions (R373): nenhuma.** **Próxima tarefa:** a **C5.4b** (AN-M2, parte 1: `debug/*.html` e capturas de ecrã em `nucleo.js`, pastas a 0700), ou o G-24, a D201 ou a R5a, à escolha do dono.
 

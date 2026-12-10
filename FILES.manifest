@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	3f016dc8	46680
+CHANGELOG.md	cb1e7f16	47714
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	f1539bc6	107776
+FILES.baseline.json	eae99283	107776
 README.md	b85182d1	34525
-ROADMAP.md	e6ea7cd0	203485
-SNIPER_PROJECT_STATUS-373.md	59fe6a9a	844169
+ROADMAP.md	9aa8d348	204494
+SNIPER_PROJECT_STATUS-374.md	e0911c12	845060
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -465,7 +465,7 @@ src/email.js	e0d0c058	2575
 src/ensaioCaos.js	6fbb4dee	5351
 src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
-src/escritaPrivada.js	3e88138f	1629
+src/escritaPrivada.js	641c291a	1975
 src/espacoDeProcura.js	d48c6f67	4199
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
@@ -498,7 +498,7 @@ src/maquinaEstados.js	9927ad05	4511
 src/medir-espaco-cli.js	5248a44e	3224
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	bc2fd516	2500
-src/nucleo.js	74fede2b	14607
+src/nucleo.js	c072bb09	14840
 src/otimizador.js	484654e5	18974
 src/otimizar.js	1b47223a	7487
 src/pausaEntreRondas.js	5e00b60c	1029
@@ -568,6 +568,7 @@ test/diagnostico-host.test.js	3c9d9407	7968
 test/email.test.js	244cd228	8310
 test/ensaio-caos.test.js	558eead5	1874
 test/ensaio-estado.test.js	6aedce36	3403
+test/escrita-privada-nucleo.test.js	b50b6465	3929
 test/escrita-privada.test.js	08988d27	4546
 test/espera-arranque.test.js	8d945108	10168
 test/estado-agendador.test.js	c104520a	6454
@@ -686,4 +687,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	15e1fced	449
+version.mjs	b55e2ac8	449

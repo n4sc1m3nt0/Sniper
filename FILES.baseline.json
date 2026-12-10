@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T00:00:30.511Z",
- "seal": "ffbc72467618465003979c7e10413c56282e01e077e423ea916cbeddff961fe0",
+ "created": "2026-12-10T00:08:31.542Z",
+ "seal": "6300d25b1a74234e8c02d18799b5e52a3716a285242e10ec0006fd04280bd803",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 46680,
-   "sha256": "3fa6e088d4c3f4ca160189cc5dffb74fe5fa1fb4c265f13d360b9a7665245e21"
+   "size": 47714,
+   "sha256": "5dd62be8d8ba8588e7402064446fc0c79bb7af0dea841b988d90be236ce5a07e"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 34707,
-   "sha256": "60866cd4e0d2ce1a199cbae249e844aa0fdcf2e8ab4dab96cefd2149d78481cb"
+   "size": 34757,
+   "sha256": "6e47e94edfad6440021255ce318b9560d87aed5ba36a4cced1d73150f9b4eb29"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 203485,
-   "sha256": "d2e14d738d226d5a73c6d4bccb16234561d642ac59f2b680403a359ca640d819"
+   "size": 204494,
+   "sha256": "2157403a0db15365dad197a99787b03515607c82c0b7f811935bee3a313b9c92"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-373.md",
-   "size": 844169,
-   "sha256": "6899f2a34605e261ab8b834e0453a9a1a5cc35504c987450b5892249f3f319c5"
+   "path": "SNIPER_PROJECT_STATUS-374.md",
+   "size": 845060,
+   "sha256": "e202849a05c2ab148ad28b430b190754b105acf5dedd23fd8f4b53f43e148dc9"
   },
   {
    "path": "chicla.policy.json",
@@ -2335,8 +2335,8 @@
   },
   {
    "path": "src/escritaPrivada.js",
-   "size": 1629,
-   "sha256": "4efadb0bfd501db3dd23b31c2c69c90c0c8e05c0ef0588a09bc75fa0885e2220"
+   "size": 1975,
+   "sha256": "fb9f44307b566d3ff42a6d82a3a4f00070b592a1942e528f919b727a5cab7edc"
   },
   {
    "path": "src/espacoDeProcura.js",
@@ -2500,8 +2500,8 @@
   },
   {
    "path": "src/nucleo.js",
-   "size": 14607,
-   "sha256": "3fca0dbbb10f66c8bc6446443441856267c571db4abec868c16d5280dad4e9bf"
+   "size": 14840,
+   "sha256": "c647a24eb35cdace11f8a9db44ff5a08badf20878bcd3ba00be217559eecf2a3"
   },
   {
    "path": "src/otimizador.js",
@@ -2847,6 +2847,11 @@
    "path": "test/ensaio-estado.test.js",
    "size": 3403,
    "sha256": "6fe13cde6dc8be5e4c4b3ca4350283fd16fc0e38f4fd29316452f96982e5bcb5"
+  },
+  {
+   "path": "test/escrita-privada-nucleo.test.js",
+   "size": 3929,
+   "sha256": "18df589375d7a136673b7980e2d898eb12faead67c7f3274e1b9d5069d589809"
   },
   {
    "path": "test/escrita-privada.test.js",
@@ -3441,7 +3446,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "864ae5cd0c22a9fd0c5319b7b05a501eb9d9bc1c0b666513fc9c633ce0cc9495"
+   "sha256": "cf2964b2bbeeff69b71da63ef602c24a4a011a95e7c0d6e185d85cd182dcdf9c"
   }
  ]
 }
