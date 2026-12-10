@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	6ea2c0a9	16947
+CHANGELOG.md	39807fca	17828
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	496b8c92	108949
+FILES.baseline.json	b3d144f3	109282
 README.md	b85182d1	34525
 ROADMAP.md	c7ca7a50	206944
-SNIPER_PROJECT_STATUS-377.md	9e68f42a	848636
+SNIPER_PROJECT_STATUS-378.md	ab996134	849638
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -38,7 +38,7 @@ cli/src/ecra-configurar.js	16bc3e87	9936
 cli/src/ecra-credenciais.js	ab008f32	9795
 cli/src/ecra-detalhes.js	30faf394	7009
 cli/src/ecra-ensaio.js	79f46458	12283
-cli/src/ecra-escolher-turmas.js	4d2c3fb3	23702
+cli/src/ecra-escolher-turmas.js	5d68fdc9	24101
 cli/src/ecra-paleta.js	7de48c48	5835
 cli/src/ensaio.js	8f07c128	5257
 cli/src/entrada.js	8d94f89d	12964
@@ -91,6 +91,7 @@ cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/c2-raiz-do-projeto.test.js	5a4bea6c	3719
 cli/test/c4-escrita-duravel.test.js	3f9eea42	7297
 cli/test/c55a-relogio-no-cabecalho.test.js	03c2b9fb	3374
+cli/test/c55b-marcas-por-confirmar.test.js	d6a1d181	4324
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	f654e4ce	9048
@@ -413,6 +414,7 @@ docs/archive/status/status-archive-done-358-358.md	5831f89a	443
 docs/archive/status/status-archive-done-359-359.md	382d552c	413
 docs/archive/status/status-archive-done-361-361.md	c7f3c2eb	381
 docs/archive/status/status-archive-done-362-362.md	be529c68	370
+docs/archive/status/status-archive-done-363-363.md	f93febb4	382
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -695,4 +697,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	94336bd5	451
+version.mjs	4ae91986	451

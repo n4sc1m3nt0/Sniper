@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T09:56:07.825Z",
- "seal": "57f65668cc60c7122b88b3c377185b0ff68242efe2e7af6c276d68f56577186b",
+ "created": "2026-12-10T10:06:42.912Z",
+ "seal": "2bf9fe697979217bdadf0d173d60d666eb7598c09780914e2fc7a941ee924f8d",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 16947,
-   "sha256": "f87c0d4315f1215a23ed5fd2d8cc4ab76d75e5a7726b75bb3b59c8acddc83727"
+   "size": 17828,
+   "sha256": "d826a01e7c137c5acf18237ff4b0278ec41675bbc135fb78644f88f5df2beed7"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 35259,
-   "sha256": "8dc388fb2316c0d250d4aa3320cd3e8dc12bd9fb385d63124d154fb7af4c8252"
+   "size": 35380,
+   "sha256": "136f59ec001ba20efdd850e83233f863befcdd182cc754f0131d2d0964c40ab9"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "0e27ca4ef9d49c8d352cb2e9da5dae2684452bad89b841f4e1040d213874c1d8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-377.md",
-   "size": 848636,
-   "sha256": "864c47d4aa93ed02f84af521c4da2d5f7c5a4282a6d2c4d06366a71f98e0859c"
+   "path": "SNIPER_PROJECT_STATUS-378.md",
+   "size": 849638,
+   "sha256": "b9c97413cec927ffb7cf084c4015fbcc26e9bf25a1099bc959c46b9e4a8c47eb"
   },
   {
    "path": "chicla.policy.json",
@@ -200,8 +200,8 @@
   },
   {
    "path": "cli/src/ecra-escolher-turmas.js",
-   "size": 23702,
-   "sha256": "f8fe4f215ee853641ed5f81024c3dfea9c2bd3f5d87a37c4933525eaca9f1c02"
+   "size": 24101,
+   "sha256": "6dfda6887c3172e877a3592b9041566848d8d9f3c196e42b001df2b0e99da326"
   },
   {
    "path": "cli/src/ecra-paleta.js",
@@ -462,6 +462,11 @@
    "path": "cli/test/c55a-relogio-no-cabecalho.test.js",
    "size": 3374,
    "sha256": "8814fef5407a49ca6994bf60f2274157f1c6c5b93d057d16c3c9d55f826c840c"
+  },
+  {
+   "path": "cli/test/c55b-marcas-por-confirmar.test.js",
+   "size": 4324,
+   "sha256": "6b8221dc773ac81e955df968ac3af02e480ecd55bdbe976c8f1d95e5ab173a00"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -2074,6 +2079,11 @@
    "sha256": "377a74f4c980d92acc00d5079f95abc6d586126983ee73ab535d7185011a769c"
   },
   {
+   "path": "docs/archive/status/status-archive-done-363-363.md",
+   "size": 382,
+   "sha256": "89e4497f34d4aa6a5403c9724d837291c77923be3ba343f0702370eddf3370d7"
+  },
+  {
    "path": "docs/archive/status/status-archive-done-4-4.md",
    "size": 578,
    "sha256": "c8f21dce4430434b7d19cfc51f0acb24f88e4894d2704ba58cb44516a129b395"
@@ -3486,7 +3496,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "6c6b1e02b6d01679d6e8feb058d958a3fa72558847fac19751ea9855047d0179"
+   "sha256": "7b3f129fbe2e904b7926d3bb72b648266229ea2d1accfcc34109616f9f8d3c8d"
   }
  ]
 }

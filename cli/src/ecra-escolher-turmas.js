@@ -4,7 +4,7 @@
 import { createElement as h, useReducer, useRef, useEffect } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé
@@ -24,7 +24,7 @@ function notasDoResultado(resultado) {
         return [
             [T.sucesso, `Gravado em config.proposto.json (${resultado.gravadas} grupo(s)).`],
             ...(resultado.porEscolher ? [[T.secundario, `${resultado.porEscolher} por escolher continuam como estavam.`]] : []),
-            [T.secundario, 'O config.json não foi tocado: copia a ordem para lá à mão.']
+            [T.secundario, 'O config.json não foi tocado: o iA aplica a ordem com o «sim».']
         ];
     }
     if (resultado?.erro) return [[T.vermelho, `Não consegui gravar: ${MENSAGENS[resultado.erro] ?? 'houve um erro ao escrever o ficheiro.'}`]];
@@ -103,10 +103,10 @@ function PainelDaOrdem({ grupos, escolhas, indice, linhas }) {
 
 /** R213 (U6e): o painel da direita no fim (a 100×30 ou mais): o que o `g` faz, ou porque não faz; só texto fixo. */
 function PainelDeGravar({ podeGravar, gravado }) {
-    const linhas = gravado ? ['Já está gravado em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: copia a ordem', 'para lá à mão.']
-        : podeGravar ? ['g grava a ordem em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: copia a ordem', 'para lá à mão.']
+    const linhas = gravado ? ['Já está gravado em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
+        : podeGravar ? ['g grava a ordem em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
             : ['Agora não se grava.', '', 'A configuração real não é', 'tocada por este ecrã.'];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'GRAVAR', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, l)));
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'GRAVAR', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, ...comIA(l))));
 }
 
 function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, margem = 1 }) {
@@ -119,7 +119,7 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, marg
     return [
         h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'ORDEM ESCOLHIDA', largura: interior })),
         ...(gravado ? [] : [h(Box, { key: 'estado', paddingX: margem }, h(Text, { color: T.dados, wrap: 'truncate-end' }, podeGravar ? 'Ainda nada foi gravado. A configuração real não é tocada.' : algumaEscolha ? 'Nada foi gravado.' : 'Não escolheste nenhuma turma: não há nada para gravar.'))]),
-        ...notas.map(([cor, texto], i) => h(Box, { key: `nota${i}`, paddingX: margem }, h(Text, { color: cor, wrap: 'wrap' }, texto))),
+        ...notas.map(([cor, texto], i) => h(Box, { key: `nota${i}`, paddingX: margem }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)))),
         ...grupos.slice(inicio, fim).map((g, i) => {
             const ordem = escolhas[inicio + i];
             return h(Box, { key: `g${inicio + i}`, paddingX: margem }, h(Text, { wrap: 'truncate-end', color: T.texto },
@@ -240,7 +240,11 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
         && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const nota = useRef(null); // R206 (U5a): a mensagem da última tecla que não fez nada; a tecla seguinte limpa-a
     const perguntar = useRef(null); // a saída à espera do Enter: 'sair' (q) ou 'terminar' (Esc)
-    const porGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
+    const marcasPorConfirmar = () => { // C5.5b (AC-U4): turmas marcadas com o espaço e ainda sem o Enter (diferentes do que já está confirmado nesse grupo)
+        const { indice, marcadas, escolhas } = estado.current;
+        return marcadas.length > 0 && JSON.stringify(marcadas) !== JSON.stringify(escolhas[indice] ?? []);
+    };
+    const porGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && (estado.current.escolhas.some(Boolean) || marcasPorConfirmar()) && resultado.current?.gravadas === undefined;
     const gravarAgora = () => {
         try { resultado.current = gravar(grupos, [...estado.current.escolhas]); } catch (err) {
             const c = /** @type {any} */ (err)?.codigo;
