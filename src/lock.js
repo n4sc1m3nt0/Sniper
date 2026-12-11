@@ -8,6 +8,16 @@ function lerDono(caminho) {
     catch (_) { return null; }
 }
 
+/**
+ * C5.4e (AN-B1): um lock ilegível (vazio ou com JSON parcial) e acabado de criar é de quem o está a escrever: o `wx` cria e só depois escreve,
+ * e `donoVivo(null)` seria `false`. Conta como «em criação» durante 2 s; passado isso é lixo de uma morte a meio e recupera-se como antes.
+ * @param {string} caminho
+ */
+function emCriacao(caminho) {
+    if (lerDono(caminho)) return false;
+    try { return Date.now() - fs.statSync(caminho).mtimeMs < 2000; } catch (_) { return false; }
+}
+
 function processoAtivo(pid) {
     if (!Number.isInteger(pid) || pid <= 0) return false;
     try {
@@ -81,6 +91,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
         if (donoVivo(anterior)) {
             throw new Error(`Já existe ${rotulo} em execução (PID ${anterior.pid}); lock: ${ficheiro}`);
         }
+        if (!anterior && emCriacao(ficheiro)) throw new Error(`Já existe ${rotulo} em execução (a criar o lock); lock: ${ficheiro}`); // C5.4e (AN-B1)
 
         const donoRecuperacao = { pid: process.pid, token };
         try {
@@ -91,6 +102,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
             if (donoVivo(recuperadorAnterior)) {
                 throw new Error(`Outro processo está a recuperar o lock de ${rotulo} (PID ${recuperadorAnterior.pid}).`);
             }
+            if (!recuperadorAnterior && emCriacao(recuperacao)) throw new Error(`Outro processo está a recuperar o lock de ${rotulo}.`); // C5.4e (AN-B1)
             try { fs.unlinkSync(recuperacao); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
             criarFicheiroExclusivo(recuperacao, donoRecuperacao);
         }
@@ -100,6 +112,7 @@ function adquirirLock(caminho = process.env.AGENDADOR_LOCK_PATH || './agendador.
             if (donoVivo(donoAtual)) {
                 throw new Error(`Já existe ${rotulo} em execução (PID ${donoAtual.pid}); lock: ${ficheiro}`);
             }
+            if (!donoAtual && emCriacao(ficheiro)) throw new Error(`Já existe ${rotulo} em execução (a criar o lock); lock: ${ficheiro}`); // C5.4e (AN-B1)
             try { fs.unlinkSync(ficheiro); } catch (erro) { if (/** @type {NodeJS.ErrnoException} */ (erro).code !== 'ENOENT') throw erro; }
         } finally {
             const recuperadorAtual = lerDono(recuperacao);

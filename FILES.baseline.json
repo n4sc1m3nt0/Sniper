@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T23:36:22.882Z",
- "seal": "edc1f5bdaccdda2aaad361eabfed5daef9c2b0dddbcda086920e4373257b82c4",
+ "created": "2026-12-11T23:44:03.206Z",
+ "seal": "e0d9750376ef77a41ae9c56d590c22aa29afc7e98635868b4c459ebbd39c58ab",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 24413,
-   "sha256": "ff41582f890b73553f2c0522a710e552e11c5d1a0892e09907b2baee4f6c021c"
+   "size": 25607,
+   "sha256": "c41c4151fbb7f854c8221bbdde03020de0edb5d0371f27fcc8d7ae2251512dc3"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37227,
-   "sha256": "281e9204c578dc31b40f6993ab6e00e463b755d451b71111afcfea09a5b33e2a"
+   "size": 37278,
+   "sha256": "bd9dc507ca34ebb83581810983945b0642f075c037381b44543a55f7d314d350"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 209683,
-   "sha256": "8b48264f8ecac3f5eee654299a033264d8bef0382ac9bfb0c6d51ad2121ccf4a"
+   "size": 209863,
+   "sha256": "e170f8819cdb220f09a9718112e90aecbb2203b09f3d3f63cfd704da07e1e052"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-404.md",
-   "size": 881076,
-   "sha256": "39c1000d8a26ac8d1b7128daa93abb8fb2170f5d471f05cc4ae0bb1f87107fd4"
+   "path": "SNIPER_PROJECT_STATUS-405.md",
+   "size": 881889,
+   "sha256": "b8ebe2413bf9f6aa03eb1915366691f5feb215fef4f96944ee4952e399036253"
   },
   {
    "path": "chicla.policy.json",
@@ -2655,8 +2655,8 @@
   },
   {
    "path": "src/lock.js",
-   "size": 8598,
-   "sha256": "09a5e7e27e2abed321b48fc388645096635af90842b6d1dae14658560df7cfe7"
+   "size": 9564,
+   "sha256": "48892049db1b07b4c3a337b0d52f5c5c02fec78764103eb6b57ac4f8809fc310"
   },
   {
    "path": "src/login.js",
@@ -2902,6 +2902,11 @@
    "path": "test/c54d-libertar-independentes.test.js",
    "size": 2373,
    "sha256": "c1dce8349d81812ecc8389a0509cc2999a82fbecca079ab9f9f765eb331df2ee"
+  },
+  {
+   "path": "test/c54e-lock-vazio-recente.test.js",
+   "size": 2691,
+   "sha256": "dd46915ced80bd5bba1c4e4c8b037f4ec68b698b675f09c5b8c8b5ec58548f04"
   },
   {
    "path": "test/calendario.test.js",
@@ -3651,7 +3656,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "4b15bdf88da1c922ed1dfb1a87d0c7beceb2edf0251451272c2dd21a8eab6832"
+   "sha256": "8ea0c29a20717f97aa74b988ddef8e2708162a29e5b83f1fbab452827039733c"
   }
  ]
 }

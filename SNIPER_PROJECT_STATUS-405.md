@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.397 (round 397, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=404 · app=version.mjs ·
-app_sha256_12=bd939a742c71 (of everything below the app file's own
+**Fingerprint:** seq=405 · app=version.mjs ·
+app_sha256_12=3195e231759e (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=c3400f727821 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 404) · matches the
+changelog_sha256_12=7ccf71c52c63 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 405) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 405):** o dono disse `avança`: a **C5.4e** (AN-B1) fica **feita**, pela via do `mtime`: em `src/lock.js` um lock ilegível (vazio ou parcial) com menos de 2 s conta como em criação e não se toma; com mais de 2 s recupera-se. `test/c54e-lock-vazio-recente.test.js` (6, vistos a falhar antes; dois mutantes vermelhos). **Corrido:** raiz 1061/1061, `cli` 1396/1396, `tsc` limpo. **Não corrido:** duas instâncias reais, o mock (C5.4h1), `npm run check` num só comando, CI. **Open decisions (R405): nenhuma. Próxima tarefa:** a **C5.4f** (AN-B3 e AN-B2: `encodeURIComponent` no tópico do ntfy e `mascararTexto` a cobrir `*_API_KEY`, `ntfyTopic` e `hc-ping`; a D372 pede validar o tópico sem recusar o arranque com o atual); depois C5.4g e C5.4h; a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 404):** o dono disse `podes avançar já`: a **C5.4d** (AN-B5) fica **feita**. `libertarSessaoELock` (`src/agendar.js`) liberta a sessão e o lock em dois `try` independentes; antes, uma falha na sessão deixava o lock preso. `test/c54d-libertar-independentes.test.js` (4, vistos a falhar antes; um mutante vermelho). **Corrido:** raiz 1055/1055, `cli` 1396/1396, `tsc` limpo. **Não corrido:** o agendador contra o mock de ponta a ponta (C5.4h1), `npm run check` num só comando, CI. **Corrigi o ROADMAP:** C5.5d e C5.5i ✅ (a R403 dizia que podiam faltar; estavam feitas). **Open decisions (R404): nenhuma. Próxima tarefa:** a **C5.4e** (AN-B1: um lock vazio ou parcial não é «caducado»); depois C5.4f, C5.4g, C5.4h; a C5.4l e a R5a pedem o `ok` à parte do dono.
 
