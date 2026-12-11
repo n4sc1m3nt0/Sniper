@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.397 (round 397, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=397 · app=version.mjs ·
-app_sha256_12=da36d656701b (of everything below the app file's own
+**Fingerprint:** seq=398 · app=version.mjs ·
+app_sha256_12=29457c97d406 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=e01bfd129620 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 397) · matches the
+changelog_sha256_12=d77fc8d609cb (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 398) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 398):** o dono disse `instala npm chicla e avança` (sem decisões abertas na R397; CLAUDE.md §1b; nenhum gate marcado): a tarefa do «Next up», a **C5.5j-3**. Tinha cinco ficheiros de código, por isso **parti-a em j-3a e j-3b (D389)** e fiz a **j-3a**: o `config.json` e o `auth.json` saem das frases do iA (`cli/src/ecra-autopiloto.js`, fora a do bloco «mais detalhes») e das Configurações (`cli/src/ecra-configuracoes.js`) e passam a ver-se nos Detalhes (`cli/src/ecra-detalhes.js`, duas linhas novas «config» e «sessão»). **O texto novo é rascunho meu, para o dono rever.** `cli/test/c55j3a-config-e-auth-so-nos-detalhes.test.js`, 7 testes (todos vistos a falhar antes), quatro mutantes vermelhos; quatro testes antigos ajustados. **Corrido:** `cli` 1380/1380, raiz 1047/1047 e `tsc` limpo. **Não corrido:** a vista num terminal a sério, o Windows, o mock end-to-end, `npm run check` num só comando, o CI. **Notado, não mexido:** as linhas que o script escreve («Proposta escrita em … O config.json não foi alterado.») aparecem na proposta do iA tal como vêm do `src/` da raiz. **Open decisions (R398): D389** (partir a C5.5j-3 em j-3a, feita, e j-3b, `ecra-configurar.js`, `ecra-ensaio.js` e `ecra-escolher-turmas.js`; sugestão: sim; razão: cinco ficheiros de código passavam a regra). **Próxima tarefa:** a **C5.5j-3b**, depois a j-4; a C5.5h e a R5a esperam o `ok` à parte do dono.
 
 **Last updated (round 397):** o dono disse `ok` (sem decisões abertas; a D388 aceite com o `ok` da R396; CLAUDE.md §1b; nenhum gate marcado). A **C5.5j-2b**: as frases do iA (`cli/src/ecra-autopiloto.js`), de armar (`cli/src/armar-gravacao.js`) e do aviso da automação (`cli/src/ecra-automacao.js`) deixam de dizer `DRY_RUN` e dizem «simulação» e «gravação real», sempre com o `.env` à vista; o código continua a escrever os mesmos valores pelo mesmo caminho e com os mesmos «sim». **Com ela a C5.5j-2 fica feita.** `cli/test/c55j2b-dry-run-fora-do-ia-e-de-armar.test.js`, 5 testes (quatro vistos a falhar antes), cinco mutantes vermelhos; seis testes antigos ajustados (`a4c2`, `a5`, `a6b`, `a6c`, `a6d`, `d324`). **O texto novo é rascunho meu, para o dono rever.** **Corrido:** `cli` 1373/1373, raiz 1047/1047 e `tsc` limpo. **Não corrido:** a vista num terminal a sério, o Windows, o mock end-to-end, `npm run check` num só comando, o CI. **Open decisions (R397): nenhuma.** **Próxima tarefa:** a **C5.5j-3** (`config.json` e `auth.json` fora do texto principal), depois a j-4; a C5.5h e a R5a esperam o `ok` à parte do dono.
 

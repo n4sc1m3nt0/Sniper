@@ -39,7 +39,8 @@ test('Enter na hora H diz «só para ver» e onde se muda; nada abre', async () 
         await m.premir(BAIXO); await m.premir(BAIXO); // hora H
         await m.premir(ENTER);
         assert.match(m.quadro(), /Hora H: só para ver/);
-        assert.match(m.quadro(), /config\.json/);
+        assert.match(m.quadro(), /detalhes/); // C5.5j-3a: o nome do ficheiro saiu daqui; diz-se onde se muda (os detalhes técnicos)
+        assert.doesNotMatch(m.quadro(), /config\.json/);
         assert.deepEqual(m.abertos, []);
     } finally { m.a.unmount(); }
 });

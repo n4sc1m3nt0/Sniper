@@ -102,15 +102,15 @@ function Proposta({ proposta, texto, cursor, interior, espaco }) {
         ...turmas.map((l, i) => linha(`t${i}`, T.texto, l)),
         ...(maisTurmas > 0 ? [linha('mt', T.secundario, `  … +${maisTurmas} linhas`)] : []),
         ...(diff?.estado === 'mudancas' ? [
-            h(Box, { key: 'tdiff', paddingX: 1 }, h(Text, { color: T.secundario }, 'O que muda no config.json:')),
+            h(Box, { key: 'tdiff', paddingX: 1 }, h(Text, { color: T.secundario }, 'O que muda na configuração:')),
             ...itens.slice(0, lugarDoDiff).map((d, i) => h(Box, { key: `d${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto }, h(Text, { color: SINAL_DO_DIFF[d.sinal][1] }, `${SINAL_DO_DIFF[d.sinal][0]} `), d.texto))),
             ...(itens.length > lugarDoDiff ? [linha('md', T.secundario, `  … +${itens.length - lugarDoDiff} mudanças`)] : []),
             vazia('sp-sim'),
-            linha('copia', T.secundario, 'A versão anterior do config.json fica guardada em configs/anteriores/.'),
-            h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever o config.json: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
-        ] : diff?.estado === 'igual' ? [linha('igual', T.dados, 'O config.json já tem isto: nada a escrever.')]
-            : diff?.estado === 'indisponivel' ? [linha('indisp', T.aviso, 'Não consegui comparar com o config.json: não escrevo nada. A proposta ficou em config.proposto.json.')]
-                : [linha('nada', T.dados, 'Nada foi escrito: o config.json não foi alterado e nada foi inscrito.')])
+            linha('copia', T.secundario, 'A versão anterior da configuração fica guardada em configs/anteriores/.'),
+            h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para guardar a configuração: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
+        ] : diff?.estado === 'igual' ? [linha('igual', T.dados, 'A configuração já tem isto: nada a escrever.')]
+            : diff?.estado === 'indisponivel' ? [linha('indisp', T.aviso, 'Não consegui comparar com a configuração: não escrevo nada. A proposta ficou guardada à parte.')]
+                : [linha('nada', T.dados, 'Nada foi escrito: a configuração não foi alterada e nada foi inscrito.')])
     ];
 }
 
@@ -161,16 +161,16 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
     ] : [];
     if (aplicado.escrito) return [
         titulo('CONFIG ESCRITO', interior),
-        linha('ok', T.sucesso, 'O config.json foi escrito com a proposta.'),
-        linha('copia', T.texto, aplicado.copia ? `A versão anterior ficou em ${aplicado.copia}` : 'Não havia config.json anterior: não há cópia.'),
+        linha('ok', T.sucesso, 'A configuração foi escrita com a proposta.'),
+        linha('copia', T.texto, aplicado.copia ? `A versão anterior ficou em ${aplicado.copia}` : 'Não havia configuração anterior: não há cópia.'),
         linha('nada', T.dados, 'Nada foi inscrito.'),
         ...modo,
         ...LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito })
     ];
     return [
         titulo('NÃO ESCREVI', interior),
-        linha('motivo', T.vermelho, `O config.json não foi escrito (${aplicado.motivo ?? 'sem motivo'}).`),
-        linha('nada', T.dados, 'O config.json ficou como estava e nada foi inscrito.')
+        linha('motivo', T.vermelho, `A configuração não foi escrita (${aplicado.motivo ?? 'sem motivo'}).`),
+        linha('nada', T.dados, 'A configuração ficou como estava e nada foi inscrito.')
     ];
 }
 
@@ -219,7 +219,7 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
-                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A ESCREVER', inicio: 'A escrever o config.json…' })
+                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A ESCREVER', inicio: 'A escrever a configuração…' })
                                 : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),

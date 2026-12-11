@@ -49,7 +49,7 @@ test('Configurações: uma linha sem o que abrir não promete o Enter', () => {
 test('Configurações: a lista e a nota ficam à esquerda; «só leitura» continua só nas duas linhas', () => {
     const e = esquerda(config()).replace(/\s+/g, ' ');
     assert.match(e, /Credenciais.*utilizador ✓/);
-    assert.match(e, /O modo muda-se à mão/);
+    assert.match(e, /O modo, o dia e a hora mudam-se à mão/);
     assert.equal((config().join('\n').match(/só leitura/g) ?? []).length, 2);
 });
 

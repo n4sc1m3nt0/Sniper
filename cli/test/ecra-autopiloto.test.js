@@ -135,7 +135,7 @@ async function ateProposta(t, linhas = PROPOSTA, fim = { codigo: 0, sinal: null 
     await esperar();
 }
 
-test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e pede «sim» para escrever o config.json', async () => {
+test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e pede «sim» para guardar a configuração', async () => {
     const t = montarFluxo();
     await ateProposta(t);
     const q = t.quadro();
@@ -145,7 +145,7 @@ test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e
     assert.match(q, /- Velha: TP9/);
     assert.match(q, /~ Alfa: TP1 -> TP2, TP1/);
     assert.doesNotMatch(q, /A fazer login/);
-    assert.match(q, /Escreve sim e carrega em Enter para escrever o config\.json/);
+    assert.match(q, /Escreve sim e carrega em Enter para guardar a configuração/);
     assert.match(q, /configs\/anteriores/);
 });
 
@@ -168,7 +168,7 @@ test('sem «sim» o Enter não escreve nada; com «sim» lança o --aplicar uma 
     assert.match(q, /configs\/anteriores\/config-2026-12-05T10-44-00\.json/);
 });
 
-test('o --aplicar que não escreveu diz o motivo e que o config.json ficou como estava', async () => {
+test('o --aplicar que não escreveu diz o motivo e que a configuração ficou como estava', async () => {
     const t = montarFluxo();
     await ateProposta(t);
     await t.escrever('sim'); await t.premir(ENTER);
@@ -178,7 +178,7 @@ test('o --aplicar que não escreveu diz o motivo e que o config.json ficou como 
     const q = t.quadro();
     assert.match(q, /NÃO ESCREVI/);
     assert.match(q, /config-invalida/);
-    assert.match(q, /config\.json ficou como estava/);
+    assert.match(q, /A configuração ficou como estava/);
 });
 
 test('diff igual ou indisponível: não pede «sim» e diz porquê; proposta recusada: mostra as linhas e não pede «sim»', async () => {
