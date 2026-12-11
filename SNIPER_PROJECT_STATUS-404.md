@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.397 (round 397, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=403 · app=version.mjs ·
-app_sha256_12=afd5f4650141 (of everything below the app file's own
+**Fingerprint:** seq=404 · app=version.mjs ·
+app_sha256_12=bd939a742c71 (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=7d34aeafd5a1 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 403) · matches the
+changelog_sha256_12=c3400f727821 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 404) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 404):** o dono disse `podes avançar já`: a **C5.4d** (AN-B5) fica **feita**. `libertarSessaoELock` (`src/agendar.js`) liberta a sessão e o lock em dois `try` independentes; antes, uma falha na sessão deixava o lock preso. `test/c54d-libertar-independentes.test.js` (4, vistos a falhar antes; um mutante vermelho). **Corrido:** raiz 1055/1055, `cli` 1396/1396, `tsc` limpo. **Não corrido:** o agendador contra o mock de ponta a ponta (C5.4h1), `npm run check` num só comando, CI. **Corrigi o ROADMAP:** C5.5d e C5.5i ✅ (a R403 dizia que podiam faltar; estavam feitas). **Open decisions (R404): nenhuma. Próxima tarefa:** a **C5.4e** (AN-B1: um lock vazio ou parcial não é «caducado»); depois C5.4f, C5.4g, C5.4h; a C5.4l e a R5a pedem o `ok` à parte do dono.
 
 **Last updated (round 403):** o dono disse `instala npm chicla e avança para a C5.5h` (sem decisões abertas; D376 já aceite na R371): a **C5.5h** (AC-U5) fica **feita**. `cli/src/boas-vindas-vistas.js` guarda «já vi» no ficheiro `boas-vindas.vistas` (0600, pelo `escreverPrivado` da C5.4a) com o `s` e com o Enter da última página; as boas-vindas só voltam com `--arranque`; `chicla.policy.json` e `.gitignore` cobrem o nome. Testes novos: `cli` 8 e raiz 4, vistos a falhar antes, quatro mutantes vermelhos. **Corrido:** `cli` 1396/1396, raiz 1051/1051, `tsc` limpo. **Não corrido:** terminal a sério, Windows, mock end-to-end, `npm run check` num só comando, CI. **Notado:** sem a sessão de boas-vindas deixa de aparecer o cartão «POR CONFIGURAR» (R328). **Open decisions (R403): nenhuma.** **Próxima tarefa:** da C5.5 só restam a **C5.5d** e as partes pendentes da **C5.5i** se o ROADMAP as listar; a fila da Fase 9 continua com a C5.4i a C5.4l (a C5.4l precisa do `ok` do dono) e a **R5a** (o site) pede o `ok` à parte.
 

@@ -115,6 +115,25 @@ function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', termi
 }
 
 /**
+ * C5.4d (AN-B5): liberta a sessão da conta e o lock do agendador em dois `try` independentes; se a sessão falhar o lock liberta-se na mesma.
+ * Nunca lança: cada falha diz-se por `erro`, e «libertado» só se escreve quando o lock se libertou.
+ * @param {{ libertarSessao: () => void, libertarLock: () => void, log: (t: string) => void, erro: (t: string) => void }} pedido
+ */
+function libertarSessaoELock({ libertarSessao, libertarLock, log, erro }) {
+    try {
+        libertarSessao();
+    } catch (err) {
+        erro(`Não consegui libertar a sessão da conta: ${/** @type {Error} */ (err).message}`);
+    }
+    try {
+        libertarLock();
+        log('Lock do agendador libertado.');
+    } catch (err) {
+        erro(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}: ${/** @type {Error} */ (err).message}`);
+    }
+}
+
+/**
  * @param {{ saida?: (linha: string) => void, erro?: (texto: string) => void, terminal?: { log: (texto: string) => void, error: (texto: string) => void } }} [opcoes]
  *   `saida`/`erro`/`terminal`: para onde vai o que o agendador diz (a camada fina passa o console).
  */
@@ -273,13 +292,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         sucesso = resultado.ok;
     } finally {
         estadoAgendador.atualizar({ fase: sucesso ? 'terminado' : 'parado' });
-        try {
-            libertarSessao();
-            libertarLock();
-            log('Lock do agendador libertado.');
-        } catch (err) {
-            erro(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}: ${/** @type {Error} */ (err).message}`);
-        }
+        libertarSessaoELock({ libertarSessao, libertarLock, log, erro });
     }
 }
 
@@ -291,4 +304,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, main };
+module.exports = { carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };

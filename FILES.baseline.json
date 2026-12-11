@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T23:25:21.582Z",
- "seal": "22f74ed8b648a67c66979a15cf01953670346272b0216b682e28c7435219fe34",
+ "created": "2026-12-11T23:36:22.882Z",
+ "seal": "edc1f5bdaccdda2aaad361eabfed5daef9c2b0dddbcda086920e4373257b82c4",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23305,
-   "sha256": "09fae93aecb217b23377e39a663aeb2683653eb3f16a352fddc384f60b580a57"
+   "size": 24413,
+   "sha256": "ff41582f890b73553f2c0522a710e552e11c5d1a0892e09907b2baee4f6c021c"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37172,
-   "sha256": "c31eb78885fb34abc19a5fde51b9484c0e6d68ed3cd74a5e4037a7b992d5665a"
+   "size": 37227,
+   "sha256": "281e9204c578dc31b40f6993ab6e00e463b755d451b71111afcfea09a5b33e2a"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 209432,
-   "sha256": "24708d56f2c57eedac29afe8951235ab566cdc9a0fe25476ae6250e8d5c5c83f"
+   "size": 209683,
+   "sha256": "8b48264f8ecac3f5eee654299a033264d8bef0382ac9bfb0c6d51ad2121ccf4a"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-403.md",
-   "size": 880281,
-   "sha256": "0a49236a37bb81be3489951dad63e1e79c0312a1fcc390656f9eb8f909fd4291"
+   "path": "SNIPER_PROJECT_STATUS-404.md",
+   "size": 881076,
+   "sha256": "39c1000d8a26ac8d1b7128daa93abb8fb2170f5d471f05cc4ae0bb1f87107fd4"
   },
   {
    "path": "chicla.policy.json",
@@ -2395,8 +2395,8 @@
   },
   {
    "path": "src/agendar.js",
-   "size": 15935,
-   "sha256": "4dbb28779516254989c74b76778ff623c6143eb2f322c89bab9e47235cfc76b4"
+   "size": 16601,
+   "sha256": "5ffba363cb86d57a2848ad4d2c2cf84e0f26d05ed0bc97b84bf47695d33bb6fa"
   },
   {
    "path": "src/alertasDoVigia.js",
@@ -2897,6 +2897,11 @@
    "path": "test/boas-vindas-vistas-fora-da-entrega.test.js",
    "size": 1546,
    "sha256": "3a3f5becedad56e50b704bac1596db8dcee81d8211dd683390e5389d67a544f0"
+  },
+  {
+   "path": "test/c54d-libertar-independentes.test.js",
+   "size": 2373,
+   "sha256": "c1dce8349d81812ecc8389a0509cc2999a82fbecca079ab9f9f765eb331df2ee"
   },
   {
    "path": "test/calendario.test.js",
@@ -3646,7 +3651,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "5cbfc490e02fa2a00c08d6bc4b0606761dd8237d43f5974e8d9b8d22bd849887"
+   "sha256": "4b15bdf88da1c922ed1dfb1a87d0c7beceb2edf0251451272c2dd21a8eab6832"
   }
  ]
 }
