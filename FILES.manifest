@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	11177ad5	44609
+CHANGELOG.md	299023ae	45820
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	cf3d632b	113928
+FILES.baseline.json	9e117e1b	113928
 README.md	002b4000	34583
-ROADMAP.md	c7a98ff6	209099
-SNIPER_PROJECT_STATUS-401.md	6eedbd92	878545
+ROADMAP.md	de09be59	209135
+SNIPER_PROJECT_STATUS-402.md	e56193f2	879236
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -723,4 +723,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	f5d9d814	473
+version.mjs	23180107	472
