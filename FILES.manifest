@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	fbb0bea9	29774
+CHANGELOG.md	87c3f7df	32491
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	16889bfa	112734
+FILES.baseline.json	76aea025	112899
 README.md	002b4000	34583
-ROADMAP.md	512670d2	208130
-SNIPER_PROJECT_STATUS-394.md	a90c37b0	869656
+ROADMAP.md	4a19c64f	208534
+SNIPER_PROJECT_STATUS-395.md	27aa25e2	870972
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -30,7 +30,7 @@ cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	e7213663	18526
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
-cli/src/ecra-ajuda.js	fc3dea1c	8552
+cli/src/ecra-ajuda.js	862c2a03	10251
 cli/src/ecra-arranque.js	42efa03c	11291
 cli/src/ecra-automacao.js	bb734230	12192
 cli/src/ecra-autopiloto.js	a2ec39c2	32296
@@ -105,6 +105,7 @@ cli/test/c55g2d-ajuda-sem-dados.test.js	13168e25	3779
 cli/test/c55i1-caminhos-relativos-a-raiz.test.js	3b3ac29a	3683
 cli/test/c55i2a-linhas-quebradas-com-recuo.test.js	45579ba9	6227
 cli/test/c55i2b-ajuda-linhas-alinhadas.test.js	e37f9bed	5336
+cli/test/c55j1-glossario-na-ajuda.test.js	0363f52e	5135
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
 cli/test/c55l-ink-fixado-e-verificado.test.js	14c74eba	4186
 cli/test/c55m-consola-so-le-se-mudou.test.js	17f9e819	5543
@@ -717,4 +718,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	a4599613	449
+version.mjs	607e7ee6	449

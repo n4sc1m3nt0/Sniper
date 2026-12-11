@@ -44,6 +44,21 @@ export function textoDaAjudaDoEcra(modo) {
 /** R323 (U12d-5): só diz o que o rato faz de verdade: abre ecrãs e escolhe linhas; marcar, confirmar e gravar continuam no teclado. */
 const TEXTO_DO_RATO = 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista';
 
+/**
+ * C5.5j-1 (AC-U9, D385 a D387): o glossário curto dos nomes internos que aparecem ao utilizador e não se explicam noutro sítio («assegurado», «em mira» e os T-60/T-10/T-2 já
+ * têm a sua explicação nos ALVOS e na HORA H). RASCUNHO do texto para o dono rever (D387). Cada descrição cabe numa linha a 100 colunas.
+ */
+export const GLOSSARIO = [
+    ['iA', 'lê a tua conta e propõe as turmas; nunca grava'],
+    ['autopiloto', 'o ecrã onde o iA trabalha; cada escrita pede um «sim»'],
+    ['agendador', 'o bot que espera pela hora H e inscreve por ti'],
+    ['hora H', 'o dia e a hora em que as inscrições abrem'],
+    ['alvo', 'uma turma onde queres entrar']
+];
+const COLUNA_DO_TERMO = 12;
+/** O desenho compacto só leva o glossário quando sobra espaço: o conteúdo cheio (oito teclas, `Esc` e o rato) tem 23 linhas, o glossário 7 (branco, título e cinco termos) e fica uma de folga. */
+const LINHAS_COMPACTAS_COM_GLOSSARIO = 23 + 7 + 1;
+
 /** C5.5i-2b (AC-U8): a largura do rótulo da tecla, igual para todas (a «Rato» cabe com um espaço), para as descrições começarem na mesma coluna. */
 const COLUNA_DA_TECLA = 5;
 const FECHA_A_AJUDA = 'fecha a ajuda'; // o texto do Esc no desenho compacto, guardado à parte porque o teste do vocabulário do Esc (D304) lê os pares escritos à letra
@@ -73,6 +88,10 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
     const estadoDoAlvo = ([simbolo, nome, cor, sentido]) => largo
         ? h(Box, { key: nome, paddingX: 1 }, h(Box, { width: 14, flexShrink: 0 }, h(Text, { color: cor }, `${simbolo} ${nome}`)), h(Box, { flexGrow: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, sentido)))
         : linha(nome, h(Text, { color: cor }, `${simbolo} ${nome.padEnd(11)}`), h(Text, { color: T.secundario }, sentido));
+    const comGlossario = largo || linhas >= LINHAS_COMPACTAS_COM_GLOSSARIO;
+    const termoDoGlossario = ([termo, sentido]) => largo
+        ? h(Box, { key: `g${termo}`, paddingX: 1 }, h(Box, { width: COLUNA_DO_TERMO, flexShrink: 0 }, h(Text, { color: T.texto }, ...comCorDoIA(termo))), h(Box, { flexGrow: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, ...comCorDoIA(sentido))))
+        : linha(`g${termo}`, h(Text, { color: T.texto }, ...comCorDoIA(termo.padEnd(COLUNA_DO_TERMO))), h(Text, { color: T.secundario }, ...comCorDoIA(sentido)));
     const corpo = [
         h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'AJUDA', largura: larguraEsq })),
         linha('modo', h(Text, { color: T.texto }, ...comCorDoIA(textoDaAjudaDoEcra(modo)))),
@@ -82,7 +101,8 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
         branco('sp3'),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'HORA H E PRONTIDÃO', largura: larguraEsq })),
         linha('pontos', h(Text, { color: T.texto }, 'T-60, T-10 e T-2: '), h(Text, { color: T.secundario }, 'minutos antes da hora H, quando o bot verifica o que precisa.')),
-        linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado   '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou   '), h(Text, { color: T.secundario }, '· sem dados (o bot ainda não verificou; nunca conta como certo)'))
+        linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado   '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou   '), h(Text, { color: T.secundario }, '· sem dados (o bot ainda não verificou; nunca conta como certo)')),
+        ...(comGlossario ? [branco('sp4'), h(Box, { key: 'glossario', paddingX: 1 }, h(Titulo, { nome: 'GLOSSÁRIO', largura: larguraEsq })), ...GLOSSARIO.map(termoDoGlossario)] : [])
     ];
     // C5.5n (D384): no desenho compacto as teclas curtas vão duas por linha (a descrição cabe numa meia largura) e as longas (`↑↓`, o rato) ficam sozinhas, na mesma ordem; assim o
     // ecrã de 80×24 com todas as teclas e o rato cabe, em vez de o Ink esmagar as linhas.

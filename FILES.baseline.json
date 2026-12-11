@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T08:58:06.457Z",
- "seal": "a92a84e45980558783241303ba3701e8d2cac02a46a44e1dcd03241ba5d11ba7",
+ "created": "2026-12-11T09:13:35.975Z",
+ "seal": "751979790d21595f4f63237d4e579a9ef5df8fe0a4c75de0658e0ab742be6cba",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 29774,
-   "sha256": "7da994b662adbd669f64c0abd044de1ce36ad771c84ee49b55824d6cd40d4aba"
+   "size": 32491,
+   "sha256": "ae54d0491c1c84394a0482607e9d3102ac55f37461b1038d5e4971b37db56c19"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36544,
-   "sha256": "f2b57fb0e3c41018493b6ffbbe412683b981c2fd74d03fadaf5280be6f298e75"
+   "size": 36601,
+   "sha256": "b17254947bb40749c210b8ea131bc8f4f552159d13c81393ecbcc75dd2ec8842"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 208130,
-   "sha256": "b524d50bb996ef18db411353c7022bc405c54facccbcc27ddcb2acb66366b17f"
+   "size": 208534,
+   "sha256": "9edfaa2a85b898c4478c17f5aafffc462d09e9d07fac129dff7c57d7a4cf391f"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-394.md",
-   "size": 869656,
-   "sha256": "4724c0280865dbc18c8039ab2df2256897b0793b2c64b0d9cc7bc6df24894132"
+   "path": "SNIPER_PROJECT_STATUS-395.md",
+   "size": 870972,
+   "sha256": "794f913cf5204665dc5a140f4485e8b64af38102997283e3370c077fe7a18de7"
   },
   {
    "path": "chicla.policy.json",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/ecra-ajuda.js",
-   "size": 8552,
-   "sha256": "b724c4a7222ba0c07fbc6df34f6b71def33d4aed6804f45e9e0f1d806310f854"
+   "size": 10251,
+   "sha256": "6bc8e1f42566510e4132a73f0bfbaee1fae54f39bf5188ff05ba3b98bdb317f9"
   },
   {
    "path": "cli/src/ecra-arranque.js",
@@ -532,6 +532,11 @@
    "path": "cli/test/c55i2b-ajuda-linhas-alinhadas.test.js",
    "size": 5336,
    "sha256": "51844119a0f68fa107125e19e424b9f2d8f5b7ced7df7ab085259f45a85e9344"
+  },
+  {
+   "path": "cli/test/c55j1-glossario-na-ajuda.test.js",
+   "size": 5135,
+   "sha256": "3f2723d3c11981d3fbcede0d184199ea89d035149854b68c1e5d940841130f5b"
   },
   {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
@@ -3596,7 +3601,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "cedf0c7cb90c4a82a00d7577b78aedf7ebd97d82f35b2d3a65ac5d8a10223f08"
+   "sha256": "4be703eb11c73b9618f82432fbcfb3ab1c61bf5eb2b55f61016b269958bb39cb"
   }
  ]
 }
