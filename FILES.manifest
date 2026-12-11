@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	afe82754	23133
+CHANGELOG.md	6de8a048	25406
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	e4ba1cad	112239
+FILES.baseline.json	7953d947	112406
 README.md	002b4000	34583
 ROADMAP.md	f2771944	207489
-SNIPER_PROJECT_STATUS-391.md	48eb13f4	866086
+SNIPER_PROJECT_STATUS-392.md	00ff20ab	867262
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -30,7 +30,7 @@ cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	e7213663	18526
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
-cli/src/ecra-ajuda.js	70889954	7659
+cli/src/ecra-ajuda.js	fc3dea1c	8552
 cli/src/ecra-arranque.js	42efa03c	11291
 cli/src/ecra-automacao.js	bb734230	12192
 cli/src/ecra-autopiloto.js	a2ec39c2	32296
@@ -104,8 +104,9 @@ cli/test/c55g2c-trilho-do-ia.test.js	06e7f00e	3683
 cli/test/c55g2d-ajuda-sem-dados.test.js	13168e25	3779
 cli/test/c55i1-caminhos-relativos-a-raiz.test.js	3b3ac29a	3683
 cli/test/c55i2a-linhas-quebradas-com-recuo.test.js	45579ba9	6227
-cli/test/c55i2b-ajuda-linhas-alinhadas.test.js	214b2f1b	5077
+cli/test/c55i2b-ajuda-linhas-alinhadas.test.js	e37f9bed	5336
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
+cli/test/c55n-ajuda-compacta-cabe.test.js	07a8b7c5	5192
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	f654e4ce	9048
@@ -181,7 +182,7 @@ cli/test/u12d2-cliques-nas-configuracoes.test.js	8346a226	5621
 cli/test/u12d3-cliques-nos-detalhes.test.js	74923e12	3730
 cli/test/u12d4-cliques-nas-turmas.test.js	76186a87	6116
 cli/test/u12d5-roda-e-ajuda.test.js	5286ecaf	7922
-cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	0df30b7c	4323
+cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js	217919f4	4426
 cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js	19c151aa	4669
 cli/test/u13b3-ia-sempre-a-laranja.test.js	22384105	6836
 cli/test/u14a-paginas-das-boas-vindas.test.js	2b669541	9103
@@ -714,4 +715,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	ab72a4c3	449
+version.mjs	6a523de3	449

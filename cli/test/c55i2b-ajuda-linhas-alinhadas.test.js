@@ -68,13 +68,14 @@ test('ajuda larga: o texto do rato fica inteiro e na mesma ordem em qualquer lar
 test('ajuda compacta: Esc, Rato e as teclas têm a descrição na mesma coluna', () => {
     for (const [c, l] of [[80, 24], [90, 24]]) {
         const q = ajuda(c, l);
+        // C5.5n: no desenho compacto as teclas curtas vão duas por linha; o `Esc` fica na segunda coluna de um par. A descrição fica sempre COLUNA colunas depois do rótulo.
         const colunas = [];
         for (const [rotulo, palavra] of [['?', 'ajuda'], ['Esc', 'fecha'], ['Rato', 'clica']]) {
-            const linha = q.find(x => new RegExp(`^ ${rotulo.replace('?', '\\?')} +${palavra}`, 'u').test(x));
+            const linha = q.find(x => new RegExp(`(^| )${rotulo.replace('?', '\\?')} +${palavra}`, 'u').test(x));
             assert.ok(linha, `${c}×${l}: sem a linha «${rotulo}»`);
-            colunas.push(linha.indexOf(palavra));
+            colunas.push(linha.indexOf(palavra, linha.indexOf(rotulo)) - linha.indexOf(rotulo));
         }
-        assert.equal(new Set(colunas).size, 1, `${c}×${l}: as descrições começam em colunas diferentes: ${colunas}`);
+        assert.deepEqual(colunas, [COLUNA, COLUNA, COLUNA], `${c}×${l}: a descrição devia começar ${COLUNA} colunas depois do rótulo: ${colunas}`);
         assert.ok(q.some(x => x.includes(`Rato ${RATO}`)), `${c}×${l}: o texto do rato não cabe inteiro`);
     }
 });

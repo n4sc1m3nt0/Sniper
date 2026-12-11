@@ -68,7 +68,7 @@ test('a linha da tecla `i` na ajuda tem o nome na cor do iA, nas duas disposiç�
         assert.ok(linha, `${colunas}×${linhas}: sem a linha do iA`);
         const cs = celulas(linha);
         const k = texto(cs).indexOf('iA (caminho');
-        const resto = cs.slice(k).filter(x => x.c.trim()); // no painel largo a frase quebra linha: a que sobra fica na linha de baixo
+        const resto = cs.slice(k, k + 'iA (caminho principal)'.length).filter(x => x.c.trim()); // só o nome (C5.5n: no desenho compacto a tecla `c` vai ao lado; no painel largo a frase quebra linha e a que sobra fica na linha de baixo)
         assert.ok(resto.length >= 'iA(caminho'.length);
         assert.ok(resto.every(x => x.fg === rgb(ASPETO.ia)), `${colunas}×${linhas}: ${JSON.stringify(resto.filter(x => x.fg !== rgb(ASPETO.ia)).slice(0, 3))}`);
         assert.ok(cs.slice(0, k).filter(x => x.c.trim()).every(x => x.fg !== rgb(ASPETO.ia)), `${colunas}×${linhas}: o laranja fora do nome`);

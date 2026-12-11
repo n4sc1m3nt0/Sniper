@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-10T23:30:01.102Z",
- "seal": "e08c938bd718095aa00b15cb4c5db2ba82134286d32cedb22e9fa7da34c3dfbc",
+ "created": "2026-12-11T00:02:29.125Z",
+ "seal": "4a31037480a7c7d91c783cc3b84142b29c8285d233109d635d9a99f439ce4205",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 23133,
-   "sha256": "3489d1c94e4bca8a9e80eb02289d27f6b3436c9af6b4f425e2f90200237ade63"
+   "size": 25406,
+   "sha256": "ff87c565eae4eff7e6be17d3958fa4dfe1c4107e22239693c65939f7365c09b8"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36369,
-   "sha256": "086236ad3fe993cfa41fd5237e1ebc85a59cf357792b7a3e5f752acd3c548167"
+   "size": 36425,
+   "sha256": "a6aaa0ea3d1abbd1929d69673e3ba909d78b207b81eee855b34aed378752400b"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "e7d20216a92bda628f1ee21a4d60ee0060e5592127b4bf8a294e14b47cb81e92"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-391.md",
-   "size": 866086,
-   "sha256": "3506cfb7b1a8038fe401a21c35371db48ff954ddb5f6ceac2572265d29324d17"
+   "path": "SNIPER_PROJECT_STATUS-392.md",
+   "size": 867262,
+   "sha256": "4d69316c5ce41b546b22a9ae5f6f24c3283c073620f8797139860ddd27c4cefa"
   },
   {
    "path": "chicla.policy.json",
@@ -160,8 +160,8 @@
   },
   {
    "path": "cli/src/ecra-ajuda.js",
-   "size": 7659,
-   "sha256": "e39db8b2389cd8b5576716d11a72580e904babdf082e85f185378674e2d23424"
+   "size": 8552,
+   "sha256": "b724c4a7222ba0c07fbc6df34f6b71def33d4aed6804f45e9e0f1d806310f854"
   },
   {
    "path": "cli/src/ecra-arranque.js",
@@ -530,13 +530,18 @@
   },
   {
    "path": "cli/test/c55i2b-ajuda-linhas-alinhadas.test.js",
-   "size": 5077,
-   "sha256": "38fe7583dd58657b29e8e604caa0ab4670ef1d7c61921e8dab27dc66e6159cd0"
+   "size": 5336,
+   "sha256": "51844119a0f68fa107125e19e424b9f2d8f5b7ced7df7ab085259f45a85e9344"
   },
   {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
    "size": 5912,
    "sha256": "c314c1580fc8ea1dc1a7cfd803e3676fcfdc4b4d77267feba884873da713bd48"
+  },
+  {
+   "path": "cli/test/c55n-ajuda-compacta-cabe.test.js",
+   "size": 5192,
+   "sha256": "0276ae4211efe76b44b132d367842e82c94f2b19f34278528923f194cfeedc14"
   },
   {
    "path": "cli/test/campo-texto.test.js",
@@ -915,8 +920,8 @@
   },
   {
    "path": "cli/test/u13b1-ia-no-rodape-e-na-ajuda.test.js",
-   "size": 4323,
-   "sha256": "c42b6610d65d22086214aae97aa9c93734097cfc88405290cd203dbffbfc247a"
+   "size": 4426,
+   "sha256": "0f45fadb3435beeec0b5b0678a8f995b99b3d6fda831d3b86b9fb6a57b283ef1"
   },
   {
    "path": "cli/test/u13b2-ia-no-ecra-e-no-trilho.test.js",
@@ -3581,7 +3586,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "ba05fb7642fefa6666e1716f0d0ea51a1b11a723b934c0f215a622f3e7154cd4"
+   "sha256": "bbc59591ab46dc6443cf28c20c4ae9b1772a2a607958d57b867ba885550a358c"
   }
  ]
 }
