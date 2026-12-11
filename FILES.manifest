@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	de80df7f	41387
+CHANGELOG.md	dc86767d	43568
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	b7c578de	113578
+FILES.baseline.json	94d2800d	113756
 README.md	002b4000	34583
-ROADMAP.md	464ade98	208891
-SNIPER_PROJECT_STATUS-399.md	a2f868dc	876501
+ROADMAP.md	ea6b7129	208954
+SNIPER_PROJECT_STATUS-400.md	69386560	877643
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -19,7 +19,7 @@ cli/src/ao-vivo.js	c86156a8	937
 cli/src/app.js	55cbadcf	47365
 cli/src/armar-gravacao.js	a3804f98	6359
 cli/src/aspeto.js	e507fd44	1636
-cli/src/automacao.js	3fbc4611	18966
+cli/src/automacao.js	a702deed	18972
 cli/src/autopiloto.js	37f3d3b7	5792
 cli/src/campo-texto.js	9bed4cde	2744
 cli/src/clique.js	e7ec968d	3323
@@ -41,7 +41,7 @@ cli/src/ecra-detalhes.js	52a8e737	7510
 cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	9edb7c4a	24074
 cli/src/ecra-paleta.js	a53c9770	5845
-cli/src/ensaio.js	8f07c128	5257
+cli/src/ensaio.js	179dc134	5260
 cli/src/entrada.js	f20e6766	14076
 cli/src/escrever-env.js	7e6eff29	9454
 cli/src/escrita-duravel.js	3c787d34	2115
@@ -55,7 +55,7 @@ cli/src/onboarding.js	9e026d25	3986
 cli/src/paleta.js	302e37c7	2090
 cli/src/pecas.js	634d3a57	8680
 cli/src/principal.js	2211001a	1092
-cli/src/proposta.js	5973d411	3176
+cli/src/proposta.js	ae345faf	3175
 cli/src/proxima-ajuda.js	f7f75e8c	1238
 cli/src/raiz-do-projeto.js	6d57471e	1996
 cli/src/rato.js	211b0215	4251
@@ -110,6 +110,7 @@ cli/test/c55j2a-dry-run-so-nos-detalhes.test.js	a8a9d375	3824
 cli/test/c55j2b-dry-run-fora-do-ia-e-de-armar.test.js	daf67a10	2147
 cli/test/c55j3a-config-e-auth-so-nos-detalhes.test.js	a5e544ab	3832
 cli/test/c55j3b-config-e-auth-fora-dos-tres-ecras.test.js	5d25a884	1937
+cli/test/c55j4a-avisos-sem-nome-de-ficheiro.test.js	7d16e45a	3267
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
 cli/test/c55l-ink-fixado-e-verificado.test.js	14c74eba	4186
 cli/test/c55m-consola-so-le-se-mudou.test.js	17f9e819	5543
@@ -722,4 +723,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	d4e4a389	459
+version.mjs	dcfde8ea	459

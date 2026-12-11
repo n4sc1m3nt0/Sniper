@@ -24,7 +24,7 @@ export function bloqueioDoEnsaio(lerTurmas) {
     let faltam = 0;
     try { const proposta = lerTurmas?.(); if (proposta && !proposta.erro) faltam = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não se bloqueia */ }
     if (!faltam) return null;
-    return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio lê o config.json: escolhe as turmas (t) e preenche-o primeiro.`;
+    return `Ainda há ${faltam === 1 ? '1 grupo' : `${faltam} grupos`} de turmas por escolher na proposta. O ensaio usa a configuração: escolhe as turmas (t) e preenche-a primeiro.`;
 }
 
 export const semHora = linha => linha.replace(HORA, '');

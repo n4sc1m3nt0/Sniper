@@ -180,10 +180,10 @@ export function planoDeInstalacao({ plataforma = process.platform, alvo = null, 
     const agendaveis = futuros.slice(0, MAXIMO_DE_DESPERTARES);
     const despertares = agendaveis.map(a => formatoPmset(instanteDoDespertar(a)));
     /** @type {string | undefined} */ let aviso;
-    if (!todos.length) aviso = 'Não consegui ler o dia e a hora do config.json: o despertar do Mac não fica agendado.';
+    if (!todos.length) aviso = 'Não consegui ler o dia e a hora da configuração: o despertar do Mac não fica agendado.';
     else if (!futuros.length && todos.length === 1) {
         aviso = instanteDoAlvo(todos[0]).getTime() <= agora.getTime()
-            ? 'A hora de execução do config.json já passou: o despertar do Mac não fica agendado.'
+            ? 'A hora de execução da configuração já passou: o despertar do Mac não fica agendado.'
             : 'O momento do despertar já passou (falta menos de 90 minutos para a hora H): o despertar do Mac não fica agendado.';
     } else if (!futuros.length) aviso = 'Todos os momentos de abertura já passaram, ou falta menos de 90 minutos para eles: nenhum despertar do Mac fica agendado.';
     else {

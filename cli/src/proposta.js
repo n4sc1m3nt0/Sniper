@@ -51,7 +51,7 @@ export function lerProposta(caminho = NOME_DA_PROPOSTA) {
         if (statSync(caminho).size > MAXIMO_DE_BYTES) return comErro('A proposta é grande demais para ser a do configurar.');
         return gruposDaProposta(readFileSync(caminho, 'utf8'));
     } catch (err) {
-        if (/** @type {any} */ (err)?.code === 'ENOENT') return comErro(`Ainda não há ${NOME_DA_PROPOSTA}: corre npm run configurar (só lê o site, não grava nada).`);
+        if (/** @type {any} */ (err)?.code === 'ENOENT') return comErro('Ainda não há proposta de turmas: corre npm run configurar (só lê o site, não grava nada).');
         return comErro('Não consegui ler a proposta.');
     }
 }

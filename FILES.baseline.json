@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T19:07:05.775Z",
- "seal": "3719f3b302396335225942edf2bfdb802ae473a52ae98aebc2a8f738cb2ec527",
+ "created": "2026-12-11T22:18:46.539Z",
+ "seal": "bae68f0fc2bf173ede9e06555be372aac2d8199301f39989c576628b9a166b90",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 41387,
-   "sha256": "a8e9b0e7dc407499c43583a2c48955279e238997c08cb3e45d068140f88e3b3c"
+   "size": 43568,
+   "sha256": "0244b4cb760a49113fda241361eae9032c67d05bd571daf93188d4ef4f27622a"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36871,
-   "sha256": "d9c91ce67c49e2a7e01eca5e93f4c362c37ef06e4775bb91694f940a1db1b2cf"
+   "size": 36937,
+   "sha256": "a9fc75d4ffa2d96d706c25b07c498d74e9165e58941bab32f00ff5d5ff3448c8"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 208891,
-   "sha256": "036a7d0fab48d5ce27744aeaad9e272877a782d072b60cab53ec9e40b62670d2"
+   "size": 208954,
+   "sha256": "6511eec99bc427843b041fdae17fdab37bb82a3387c3352738e01451497e006d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-399.md",
-   "size": 876501,
-   "sha256": "ba7f36d09005c1511d509d76679b41eabaca1b3d67a58372e5ae2f67bbffdaf8"
+   "path": "SNIPER_PROJECT_STATUS-400.md",
+   "size": 877643,
+   "sha256": "62777890caefe14fd9311993a58d8063b4c9833cfe2a5ff413f498f34a6600a9"
   },
   {
    "path": "chicla.policy.json",
@@ -105,8 +105,8 @@
   },
   {
    "path": "cli/src/automacao.js",
-   "size": 18966,
-   "sha256": "c44813a21ced7eb3d0ad8654f75d01a5f83f019c7f18a2c67ee4cc3928f51da2"
+   "size": 18972,
+   "sha256": "0d17d5bb745818e5d4812035a0bd5804e7bf27ca6f627f787447beeaca62aaef"
   },
   {
    "path": "cli/src/autopiloto.js",
@@ -215,8 +215,8 @@
   },
   {
    "path": "cli/src/ensaio.js",
-   "size": 5257,
-   "sha256": "93290f707a003927cd82212bdc105a9c69d1adea628512b3c8b34bd706cc3492"
+   "size": 5260,
+   "sha256": "5892e9f44c89e19734368f29cca040c8a886924b1aceec130677d5fa8857d83e"
   },
   {
    "path": "cli/src/entrada.js",
@@ -285,8 +285,8 @@
   },
   {
    "path": "cli/src/proposta.js",
-   "size": 3176,
-   "sha256": "9a8d63c25067c7bf82f5b13aa322d3b09f2ee8f9cad306dd5bf9f53bdb8665bf"
+   "size": 3175,
+   "sha256": "66213cc122d2e6d475a2a6c15e0370932f6c4ebf867be156295282ccc93e4d3e"
   },
   {
    "path": "cli/src/proxima-ajuda.js",
@@ -557,6 +557,11 @@
    "path": "cli/test/c55j3b-config-e-auth-fora-dos-tres-ecras.test.js",
    "size": 1937,
    "sha256": "0aab3f1b7728dad64a09dc34557cc498e026fb5cbd4324ae7764f80d0800c38c"
+  },
+  {
+   "path": "cli/test/c55j4a-avisos-sem-nome-de-ficheiro.test.js",
+   "size": 3267,
+   "sha256": "cf88900f71a841a163c2702655247ed2057ede54d0e8a4b3a55fb1507c126c39"
   },
   {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
@@ -3621,7 +3626,7 @@
   {
    "path": "version.mjs",
    "size": 459,
-   "sha256": "783be4001d18a413ee461aea9b09429bbe26245f55a47b221b5e6210d55f3019"
+   "sha256": "87894d41b71bab47e38fc95e164e9df1e742d83b851f27608c07c93e98a32c61"
   }
  ]
 }
