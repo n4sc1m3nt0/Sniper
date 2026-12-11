@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T23:44:03.206Z",
- "seal": "e0d9750376ef77a41ae9c56d590c22aa29afc7e98635868b4c459ebbd39c58ab",
+ "created": "2026-12-11T23:52:25.448Z",
+ "seal": "484722383167c1bcad8bb30644eaedd76efcbed28de89a6c2d2a1d8221c09bc2",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 25607,
-   "sha256": "c41c4151fbb7f854c8221bbdde03020de0edb5d0371f27fcc8d7ae2251512dc3"
+   "size": 26978,
+   "sha256": "0c8b1ea72f1f5172299414876ba8442592f6d6e8a515f2ce8c2eaa87d91b7941"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37278,
-   "sha256": "bd9dc507ca34ebb83581810983945b0642f075c037381b44543a55f7d314d350"
+   "size": 37325,
+   "sha256": "e901df8c18ee8e56cdf79249251a2c4c0bc3d6b2435fd1135eeef0749fac1e9b"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 209863,
-   "sha256": "e170f8819cdb220f09a9718112e90aecbb2203b09f3d3f63cfd704da07e1e052"
+   "size": 210062,
+   "sha256": "ffa0dd9d24504452a2f7af7203f0aec341bec5da3c3d29e88205615ddef7ce75"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-405.md",
-   "size": 881889,
-   "sha256": "b8ebe2413bf9f6aa03eb1915366691f5feb215fef4f96944ee4952e399036253"
+   "path": "SNIPER_PROJECT_STATUS-406.md",
+   "size": 882709,
+   "sha256": "87067442cee32ed30c698709eb6afc1136210f20e59a24303c7a9e423856cbf8"
   },
   {
    "path": "chicla.policy.json",
@@ -2485,8 +2485,8 @@
   },
   {
    "path": "src/diagnostico.js",
-   "size": 5128,
-   "sha256": "9ce948be075a7732cf356fae2ddb1b50055604ebb5194fdd9957ba1cf8e3e755"
+   "size": 5385,
+   "sha256": "5263a8b0623bd3f015f7ed28a49ba9e793815efa09e391d50541c81b5aae2e81"
   },
   {
    "path": "src/diagnosticoHost.js",
@@ -2680,8 +2680,8 @@
   },
   {
    "path": "src/notificacoes.js",
-   "size": 2500,
-   "sha256": "d5aa2c9708cd4f72cff77cab64020313fb5059ffd8c95ffcf2a18550a86073ea"
+   "size": 2596,
+   "sha256": "a7574d86852477dc193c034567899d7a0d7bac0360f1940557f10d8cf5cb72d4"
   },
   {
    "path": "src/nucleo.js",
@@ -2907,6 +2907,11 @@
    "path": "test/c54e-lock-vazio-recente.test.js",
    "size": 2691,
    "sha256": "dd46915ced80bd5bba1c4e4c8b037f4ec68b698b675f09c5b8c8b5ec58548f04"
+  },
+  {
+   "path": "test/c54f-ntfy-e-mascara.test.js",
+   "size": 2844,
+   "sha256": "c94beaffc58175f2f9da8eb14fb1506a4ef71fa52701b4822067e7a685c11434"
   },
   {
    "path": "test/calendario.test.js",
@@ -3656,7 +3661,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "8ea0c29a20717f97aa74b988ddef8e2708162a29e5b83f1fbab452827039733c"
+   "sha256": "ef33d2d3797f173f3c7c0e53527f55eec4fae0163cf7f5f97a9418f7a34c601c"
   }
  ]
 }

@@ -18,7 +18,7 @@ async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        const resposta = await fetchImpl(`https://ntfy.sh/${config.notificacao.ntfyTopic}`, {
+        const resposta = await fetchImpl(`https://ntfy.sh/${encodeURIComponent(String(config.notificacao.ntfyTopic))}`, { // C5.4f (AN-B3): um `/`, `?` ou `#` no tópico não muda o caminho
             method: 'POST',
             headers: { Title: tituloParaCabecalho(titulo) },
             body: corpo,

@@ -13,6 +13,9 @@ function mascararTexto(texto) {
             return input.replace(/(\bvalue\s*=\s*)(["'])[^"']*\2/i, '$1$2[REDACTED]$2');
         })
         .replace(/^(INFORESTUDANTE_USER|INFORESTUDANTE_PASS|PASSWORD|PASS|TOKEN|COOKIE)\s*=.*$/gim, '$1=[REDACTED]')
+        .replace(/^([A-Z0-9_]*(?:API_KEY|SECRET))\s*=.*$/gim, '$1=[REDACTED]') // C5.4f (AN-B2)
+        .replace(/("?ntfyTopic"?\s*[:=]\s*)(["'])[^"']*\2/gi, '$1$2[REDACTED]$2')
+        .replace(/((?:ntfy\.sh|hc-ping\.com)\/)[^\s"'?#/]+/gi, '$1[REDACTED]')
         .replace(/(authorization\s*:\s*bearer\s+)[^\s"']+/gi, '$1[REDACTED]')
         .replace(/(set-cookie\s*:\s*)[^\r\n]+/gi, '$1[REDACTED]')
         .replace(/[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,255}\.[A-Z]{2,}/gi, '[EMAIL REDACTED]') // C0.5: limites para não ser quadrático
