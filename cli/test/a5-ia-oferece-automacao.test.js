@@ -76,7 +76,7 @@ test('com o campo do modo por responder (DRY_RUN=false) a automação só aparec
     const t = await ate({ modoEnv: 'gravacao' });
     assert.doesNotMatch(t.quadro(), /instalar a automação/);
     await t.escrever('sim'); await t.premir(ENTER);
-    assert.match(t.quadro(), /DRY_RUN=true escrito no \.env/);
+    assert.match(t.quadro(), /Simulação escrita no \.env/);
     assert.match(t.quadro(), /Escreve sim e carrega em Enter para instalar a automação/);
     assert.equal(t.chamadas.length, 0);
 });

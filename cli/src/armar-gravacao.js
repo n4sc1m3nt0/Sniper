@@ -40,7 +40,7 @@ export function linhasDoPedido({ horaH, horasPorUc = [], conta, automacao }) {
     const porUc = (Array.isArray(horasPorUc) ? horasPorUc : []).slice(0, MAXIMO_DE_UCS)
         .map((uc, i) => ({ chave: `uc-${i}`, texto: limpo(`  ${limpo(uc?.nome, 50)}: ${limpo(uc?.hora, 20)}`, MAXIMO_DA_LINHA) }));
     return [
-        { chave: 'modo', texto: 'Modo: GRAVAÇÃO REAL. O .env passa de DRY_RUN=true (simulação) a DRY_RUN=false.' },
+        { chave: 'modo', texto: 'Modo: GRAVAÇÃO REAL. O .env passa de simulação a gravação real.' },
         { chave: 'horaH', texto: limpo(`Hora H: ${limpo(horaH, 30)}`, MAXIMO_DA_LINHA) },
         ...porUc,
         { chave: 'conta', texto: limpo(`Conta: ${limpo(conta?.utilizador, 60)}`, MAXIMO_DA_LINHA) },

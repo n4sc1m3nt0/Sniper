@@ -50,7 +50,7 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
         ...(plano.aviso ? [linha('aviso', T.aviso, plano.aviso)] : []),
         ...((plano.despertares?.length ?? 0) > 1 ? [linha('umavez', T.secundario, `O macOS pede a palavra-passe uma só vez, para os ${plano.despertares.length} despertares.`)] : []),
         modo === 'gravacao'
-            ? h(Box, { key: 'modo', paddingX: 1 }, h(Text, { color: T.vermelho, bold: true, wrap: 'wrap' }, 'GRAVAÇÃO REAL: o agendador vai inscrever a sério na hora H (DRY_RUN=false no .env).'))
+            ? h(Box, { key: 'modo', paddingX: 1 }, h(Text, { color: T.vermelho, bold: true, wrap: 'wrap' }, 'GRAVAÇÃO REAL: o agendador vai inscrever a sério na hora H (o .env está em gravação real).'))
             : linha('modo', T.secundario, 'Em simulação o agendador não grava nada. O modo muda no .env, não aqui.'),
         linha('nota', T.secundario, 'Deixa o Mac ligado à corrente e com a tampa aberta; o macOS pede a palavra-passe do administrador numa janela sua.'),
         ...(ja.length && !comPainel ? [h(Box, { key: 'ja', paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.secundario }, 'Já no computador:  ',

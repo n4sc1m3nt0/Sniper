@@ -56,7 +56,7 @@ async function armado(opcoes = {}) {
 test('armado com a automação ligada: diz que grava a sério na hora H, que o iA não grava, o Mac à corrente e como voltar à simulação', async () => {
     const t = await armado({ auto: LIGADA });
     const q = t.quadro();
-    assert.match(q, /DRY_RUN=false escrito no \.env/);
+    assert.match(q, /Gravação real escrita no \.env/);
     assert.match(q, /Agora é a sério: na hora H o bot inscreve e grava na tua conta\. O iA não grava nada/);
     assert.match(q, /Mac ligado à corrente e com a tampa aberta até à hora H/);
     assert.match(q, /Para voltar à simulação: corre o iA outra vez e responde «sim» à fase do modo/);
@@ -84,7 +84,7 @@ test('o resultado cabe em 80×24', async () => {
 
 test('o «já estava» e as falhas não trazem o aviso de que agora é a sério: nada mudou', async () => {
     const ja = await armado({ armar: () => ({ mudou: false }) });
-    assert.match(ja.quadro(), /O \.env já tinha DRY_RUN=false: não escrevi nada/);
+    assert.match(ja.quadro(), /O \.env já estava em gravação real: não escrevi nada/);
     assert.doesNotMatch(ja.quadro(), /Agora é a sério/);
     const falha = await armado({ armar: () => { throw Object.assign(new Error('x'), { codigo: 'sem-espaco' }); } });
     assert.match(falha.quadro(), /O \.env ficou como estava/);
@@ -100,7 +100,7 @@ test('os textos antigos saíram: o iA já pode armar, e diz-o (modo a gravar, mo
     assert.match(q, /GRAVARIA A SÉRIO/);
     assert.doesNotMatch(q, /só o pode pôr em simulação/);
     await t.escrever('sim'); await t.premir(ENTER);
-    assert.match(t.quadro(), /DRY_RUN=true escrito no \.env/);
+    assert.match(t.quadro(), /Simulação escrita no \.env/);
     assert.doesNotMatch(t.quadro(), /não é com o autopiloto|não é com o iA/);
     assert.match(t.quadro().replace(/\s+/g, ' '), /Para gravar a sério, corre o iA outra vez: arma-o com um «sim» próprio/, 'a frase quebra a linha, mas não se corta');
 });

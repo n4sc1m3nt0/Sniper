@@ -42,19 +42,19 @@ test('com DRY_RUN=false no .env diz que gravaria a sério e pede «sim» própri
     const t = await ateAoConfigEscrito({ modoEnv: 'gravacao' });
     const q = t.quadro();
     assert.match(q, /CONFIG ESCRITO/);
-    assert.match(q, /DRY_RUN=false/);
+    assert.match(q, /em gravação real/);
     assert.match(q, /GRAVARIA A SÉRIO/);
-    assert.match(q, /Escreve sim e carrega em Enter para escrever DRY_RUN=true no \.env/);
+    assert.match(q, /Escreve sim e carrega em Enter para escrever a simulação no \.env/);
     assert.equal(t.chamadas.length, 0, 'sem «sim» nada se escreve');
 });
 
 test('sem DRY_RUN escrito, ou com um valor que não se reconhece, diz-o e pede o «sim»', async () => {
     const a = await ateAoConfigEscrito({ modoEnv: 'nao-escrito' });
-    assert.match(a.quadro(), /não tem DRY_RUN escrito/);
-    assert.match(a.quadro(), /Escreve sim e carrega em Enter para escrever DRY_RUN=true/);
+    assert.match(a.quadro(), /não tem o modo escrito/);
+    assert.match(a.quadro(), /Escreve sim e carrega em Enter para escrever a simulação/);
     const b = await ateAoConfigEscrito({ modoEnv: 'desconhecido' });
     assert.match(b.quadro(), /não reconhece/);
-    assert.match(b.quadro(), /Escreve sim e carrega em Enter para escrever DRY_RUN=true/);
+    assert.match(b.quadro(), /Escreve sim e carrega em Enter para escrever a simulação/);
 });
 
 test('o Enter sem «sim» não escreve; com «sim» escreve uma só vez, sem passar valor nenhum, e diz que ficou', async () => {
@@ -66,8 +66,8 @@ test('o Enter sem «sim» não escreve; com «sim» escreve uma só vez, sem pas
     await t.escrever('SIM'); await t.premir(ENTER); await t.premir(ENTER);
     assert.deepEqual(t.chamadas, [[]]);
     const q = t.quadro();
-    assert.match(q, /DRY_RUN=true escrito no \.env/);
-    assert.doesNotMatch(q, /Escreve sim e carrega em Enter para escrever DRY_RUN/);
+    assert.match(q, /Simulação escrita no \.env/);
+    assert.doesNotMatch(q, /Escreve sim e carrega em Enter para escrever a simulação/);
 });
 
 test('o Esc volta sem escrever o modo', async () => {

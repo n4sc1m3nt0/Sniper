@@ -78,8 +78,8 @@ test('linhasDoPedido: o modo, a hora H, a conta e a frase de que o bot grava soz
     assert.deepEqual(linhas.map(l => l.chave), ['modo', 'horaH', 'conta', 'sozinho', 'pedido']);
     const texto = linhas.map(l => l.texto).join('\n');
     assert.match(linhas[0].texto, /GRAVAÇÃO REAL/);
-    assert.match(linhas[0].texto, /DRY_RUN=true/);
-    assert.match(linhas[0].texto, /DRY_RUN=false/);
+    assert.match(linhas[0].texto, /passa de simulação/);
+    assert.match(linhas[0].texto, /a gravação real/);
     assert.equal(linhas[1].texto, 'Hora H: 2026-12-10 09:00:00');
     assert.equal(linhas[2].texto, 'Conta: a99999999');
     assert.match(linhas[3].texto, /grava sozinho na hora H/);

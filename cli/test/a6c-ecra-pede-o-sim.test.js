@@ -48,7 +48,7 @@ test('com o modo em simulação, sem automação neste computador, o iA pede «s
     const t = await ate();
     const q = t.quadro();
     assert.match(q, /GRAVAÇÃO REAL/);
-    assert.match(q, /DRY_RUN=true \(simulação\) a DRY_RUN=false/);
+    assert.match(q, /passa de simulação a gravação real/);
     assert.match(q, /Hora H: 2027-02-15 11:00/);
     assert.match(q, /Conta: a12345/);
     assert.match(q, /A automação do computador não está ligada/);
@@ -83,7 +83,7 @@ test('o Enter só arma com «sim» escrito: chama `armarGravacao` uma só vez, s
     await t.escrever('SIM'); await t.premir(ENTER);
     assert.equal(t.chamadas.armar, 1, 'o «sim» em maiúsculas conta, como nos outros pedidos');
     const q = t.quadro();
-    assert.match(q, /DRY_RUN=false escrito no \.env/);
+    assert.match(q, /Gravação real escrita no \.env/);
     assert.doesNotMatch(q, /Escreve sim e carrega em Enter para armar/, 'depois de armado o pedido fecha');
     await t.premir(ENTER);
     assert.equal(t.chamadas.armar, 1, 'um segundo Enter não arma outra vez');
@@ -145,7 +145,7 @@ test('sem a fase: sem os props, sem a hora H, sem conta, com o modo por resolver
 
 test('com o modo por escrever («sim» a «sim»): depois do DRY_RUN=true escrito vem o pedido de armar', async () => {
     const t = await ate({ modoEnv: 'nao-escrito' });
-    assert.match(t.quadro(), /Escreve sim e carrega em Enter para escrever DRY_RUN=true/);
+    assert.match(t.quadro(), /Escreve sim e carrega em Enter para escrever a simulação/);
     assert.doesNotMatch(t.quadro(), /para armar/);
     await t.escrever('sim'); await t.premir(ENTER);
     assert.match(t.quadro(), /Escreve sim e carrega em Enter para armar/);
@@ -155,7 +155,7 @@ test('com o modo por escrever («sim» a «sim»): depois do DRY_RUN=true escrit
 test('com o `.env` que dizia DRY_RUN=false e o dono a pôr simulação, a fase não abre nesta corrida (o núcleo da A6-2a): para armar corre-se o iA outra vez', async () => {
     const t = await ate({ modoEnv: 'gravacao' });
     await t.escrever('sim'); await t.premir(ENTER);
-    assert.match(t.quadro(), /DRY_RUN=true escrito no \.env/);
+    assert.match(t.quadro(), /Simulação escrita no \.env/);
     assert.doesNotMatch(t.quadro(), /para armar/);
     assert.equal(t.chamadas.armar, 0);
 });

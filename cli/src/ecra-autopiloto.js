@@ -33,9 +33,9 @@ const automacaoJaInstalada = automacaoLigada; // a regra é uma só (A8a, D326),
 export const automacaoPorEscrever = f => automacaoPorResolver(f) && !f.auto.aCorrer && !f.auto.resultado && !automacaoJaInstalada(f.auto.dados.estado);
 const FRASE_DA_FALHA_AUTOMACAO = { logs: 'Não consegui criar a pasta dos registos.', plist: 'Não consegui escrever o ficheiro do agente.', validar: 'O macOS recusou o ficheiro do agente.', carregar: 'Não consegui carregar o agente.' };
 const TEXTO_DO_MODO = {
-    'nao-escrito': 'O .env não tem DRY_RUN escrito: o bot simula (nada é gravado), mas convém ficar escrito.',
-    gravacao: 'O .env diz DRY_RUN=false: o bot GRAVARIA A SÉRIO. Aqui podes pô-lo em simulação.',
-    desconhecido: 'O .env tem um DRY_RUN que o bot não reconhece: simula (nada é gravado).'
+    'nao-escrito': 'O .env não tem o modo escrito: o bot simula (nada é gravado), mas convém ficar escrito.',
+    gravacao: 'O .env está em gravação real: o bot GRAVARIA A SÉRIO. Aqui podes pô-lo em simulação.',
+    desconhecido: 'O .env tem um modo que o bot não reconhece: simula (nada é gravado).'
 };
 const vazia = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));
 
@@ -138,8 +138,8 @@ function LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito }
 function Armar({ interior, auto, proposta, conta, armado, texto, cursor }) {
     const automacao = Boolean(auto?.dados?.plano?.ok) && (auto.resultado?.ok === true || automacaoLigada(auto.dados.estado));
     const resultado = armado?.erro ? [linha('armado-erro', armado.erro === 'sem-confirmacao' ? T.aviso : T.vermelho, fraseDaFalhaAoArmar(armado.erro))]
-        : !armado?.mudou ? [linha('armado-ok', T.aviso, 'O .env já tinha DRY_RUN=false: não escrevi nada. O bot grava a sério.')]
-            : [linha('armado-ok', T.aviso, 'DRY_RUN=false escrito no .env. O bot passa a gravar a sério na hora H.'),
+        : !armado?.mudou ? [linha('armado-ok', T.aviso, 'O .env já estava em gravação real: não escrevi nada. O bot grava a sério.')]
+            : [linha('armado-ok', T.aviso, 'Gravação real escrita no .env. O bot passa a gravar a sério na hora H.'),
                 linha('armado-serio', T.vermelho, 'Agora é a sério: na hora H o bot inscreve e grava na tua conta. O iA não grava nada.'),
                 linha('armado-corrente', T.aviso, automacao ? 'Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.' : 'A automação não está ligada: corre npm run agendar bem antes da hora H.'),
                 linha('armado-volta', T.secundario, 'Para voltar à simulação: corre o iA outra vez e responde «sim» à fase do modo.')];
@@ -156,8 +156,8 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
         vazia('sp-modo'),
         linha('modo', modoEnv === 'gravacao' ? T.vermelho : T.aviso, TEXTO_DO_MODO[modoEnv] ?? TEXTO_DO_MODO.desconhecido),
         ...(modoFeito?.erro ? [linha('modo-erro', T.vermelho, `Não escrevi o .env (${modoFeito.erro}). O .env ficou como estava.`)]
-            : modoFeito ? [linha('modo-ok', T.sucesso, 'DRY_RUN=true escrito no .env. Nada é gravado: o bot simula. Para gravar a sério, corre o iA outra vez: arma-o com um «sim» próprio.')]
-                : [h(Box, { key: 'pedido-modo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever DRY_RUN=true no .env (simulação): '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))])
+            : modoFeito ? [linha('modo-ok', T.sucesso, 'Simulação escrita no .env. Nada é gravado: o bot simula. Para gravar a sério, corre o iA outra vez: arma-o com um «sim» próprio.')]
+                : [h(Box, { key: 'pedido-modo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever a simulação no .env: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))])
     ] : [];
     if (aplicado.escrito) return [
         titulo('CONFIG ESCRITO', interior),

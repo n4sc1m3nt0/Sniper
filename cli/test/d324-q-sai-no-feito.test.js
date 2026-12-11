@@ -57,7 +57,7 @@ test('«feito» com o campo do modo aberto: o rodapé diz Ctrl+C e o `q` é uma 
 test('«feito» depois de escrever DRY_RUN=true: o campo fecha, o rodapé volta a `q sair` e o `q` sai', async () => {
     const t = await ateAoFeito({ modoEnv: 'gravacao' });
     await t.escrever('sim'); await t.premir(ENTER);
-    assert.match(t.quadro(), /DRY_RUN=true escrito no \.env/);
+    assert.match(t.quadro(), /Simulação escrita no \.env/);
     assert.match(t.quadro(), /q sair/);
     await t.premir('q');
     assert.equal(t.sai(), 1);
