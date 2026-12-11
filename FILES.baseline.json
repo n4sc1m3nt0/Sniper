@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T08:46:12.116Z",
- "seal": "2e306c8539d23c53f5352bd5be0e3a0a8adc7846f9f2c492053323e4ab5aa8b5",
+ "created": "2026-12-11T08:58:06.457Z",
+ "seal": "a92a84e45980558783241303ba3701e8d2cac02a46a44e1dcd03241ba5d11ba7",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 27287,
-   "sha256": "bddfd579b333e2d0effe8fb241d5bea93d75789ddc2b52a148766d1d3426d78c"
+   "size": 29774,
+   "sha256": "7da994b662adbd669f64c0abd044de1ce36ad771c84ee49b55824d6cd40d4aba"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36485,
-   "sha256": "4dd7e03f07a941ea6b7d54d4ca684e487323ec44949fab82af1c244db218bb48"
+   "size": 36544,
+   "sha256": "f2b57fb0e3c41018493b6ffbbe412683b981c2fd74d03fadaf5280be6f298e75"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 207836,
-   "sha256": "1b496d946b7969b1b571e5db1c45fb79ab2c71b8de779aeb2fbaee396545624d"
+   "size": 208130,
+   "sha256": "b524d50bb996ef18db411353c7022bc405c54facccbcc27ddcb2acb66366b17f"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-393.md",
-   "size": 868434,
-   "sha256": "5a7f4aac05d7e1e8d0f930e81178591cfc1c1abda835b136f8175622e306770c"
+   "path": "SNIPER_PROJECT_STATUS-394.md",
+   "size": 869656,
+   "sha256": "4724c0280865dbc18c8039ab2df2256897b0793b2c64b0d9cc7bc6df24894132"
   },
   {
    "path": "chicla.policy.json",
@@ -130,8 +130,8 @@
   },
   {
    "path": "cli/src/consola.js",
-   "size": 1707,
-   "sha256": "b85b8a735bd19ba253bd7900bdeafcfbef1bf1e9ed4cce0768ce79a0782b32ed"
+   "size": 3050,
+   "sha256": "2c17b2b98f462381631810979f61e3282bc273b5e3d28586def68f8472d9a06e"
   },
   {
    "path": "cli/src/credenciais.js",
@@ -220,8 +220,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 13976,
-   "sha256": "3be4ef397c262ea4223b21ddbc042abcb65c61026306b574ace35d59bd782039"
+   "size": 14076,
+   "sha256": "2740ec2b822960ad0f728a9e8eab5d4d455594eaeffbcc3d5060d5bcacda8423"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -542,6 +542,11 @@
    "path": "cli/test/c55l-ink-fixado-e-verificado.test.js",
    "size": 4186,
    "sha256": "9eb0e41eca602f8fc6bef4756251d3397799080db6b401d96be780f89fc88f7e"
+  },
+  {
+   "path": "cli/test/c55m-consola-so-le-se-mudou.test.js",
+   "size": 5543,
+   "sha256": "326d4774cbd3cb60911857bba341d387ce76aba4fcb7c27846a8216f9fb990ae"
   },
   {
    "path": "cli/test/c55n-ajuda-compacta-cabe.test.js",
@@ -3591,7 +3596,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "7a507dc0070acde087fba22444625595f83a772fe1e91a0cff86b0a3d3318f7b"
+   "sha256": "cedf0c7cb90c4a82a00d7577b78aedf7ebd97d82f35b2d3a65ac5d8a10223f08"
   }
  ]
 }

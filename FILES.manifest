@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7955808f	27287
+CHANGELOG.md	fbb0bea9	29774
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	e3a7db69	112568
+FILES.baseline.json	16889bfa	112734
 README.md	002b4000	34583
-ROADMAP.md	70a835f0	207836
-SNIPER_PROJECT_STATUS-393.md	c6ef1855	868434
+ROADMAP.md	512670d2	208130
+SNIPER_PROJECT_STATUS-394.md	a90c37b0	869656
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -24,7 +24,7 @@ cli/src/autopiloto.js	37f3d3b7	5792
 cli/src/campo-texto.js	9bed4cde	2744
 cli/src/clique.js	e7ec968d	3323
 cli/src/configurar.js	aedc9fab	2195
-cli/src/consola.js	b49e41f0	1707
+cli/src/consola.js	e2a2a172	3050
 cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
@@ -42,7 +42,7 @@ cli/src/ecra-ensaio.js	79f46458	12283
 cli/src/ecra-escolher-turmas.js	234d59d8	24111
 cli/src/ecra-paleta.js	a53c9770	5845
 cli/src/ensaio.js	8f07c128	5257
-cli/src/entrada.js	cba5488f	13976
+cli/src/entrada.js	f20e6766	14076
 cli/src/escrever-env.js	7e6eff29	9454
 cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
@@ -107,6 +107,7 @@ cli/test/c55i2a-linhas-quebradas-com-recuo.test.js	45579ba9	6227
 cli/test/c55i2b-ajuda-linhas-alinhadas.test.js	e37f9bed	5336
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
 cli/test/c55l-ink-fixado-e-verificado.test.js	14c74eba	4186
+cli/test/c55m-consola-so-le-se-mudou.test.js	17f9e819	5543
 cli/test/c55n-ajuda-compacta-cabe.test.js	07a8b7c5	5192
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
@@ -716,4 +717,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	d3551ef3	449
+version.mjs	a4599613	449
