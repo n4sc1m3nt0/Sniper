@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	b8354f43	392
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	6de8a048	25406
+CHANGELOG.md	7955808f	27287
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	7953d947	112406
+FILES.baseline.json	e3a7db69	112568
 README.md	002b4000	34583
-ROADMAP.md	f2771944	207489
-SNIPER_PROJECT_STATUS-392.md	00ff20ab	867262
+ROADMAP.md	70a835f0	207836
+SNIPER_PROJECT_STATUS-393.md	c6ef1855	868434
 chicla.policy.json	ddd11ba8	470
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -106,6 +106,7 @@ cli/test/c55i1-caminhos-relativos-a-raiz.test.js	3b3ac29a	3683
 cli/test/c55i2a-linhas-quebradas-com-recuo.test.js	45579ba9	6227
 cli/test/c55i2b-ajuda-linhas-alinhadas.test.js	e37f9bed	5336
 cli/test/c55k-sem-movimento-por-ambiente.test.js	2c633764	5912
+cli/test/c55l-ink-fixado-e-verificado.test.js	14c74eba	4186
 cli/test/c55n-ajuda-compacta-cabe.test.js	07a8b7c5	5192
 cli/test/campo-texto.test.js	d575887c	4470
 cli/test/configurar.test.js	e8b71227	5306
@@ -715,4 +716,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	6a523de3	449
+version.mjs	d3551ef3	449
