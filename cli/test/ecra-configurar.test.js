@@ -57,7 +57,7 @@ test('terminal pequeno demais: não desenha o ecrã', () => {
     assert.doesNotMatch(q, /Escreve sim/);
 });
 
-test('o fim com proposta mostra o número de UCs, o sítio, os avisos e que o config.json ficou como estava', () => {
+test('o fim com proposta mostra o número de UCs, o sítio, os avisos e que a configuração ficou como estava', () => {
     const registo = [
         `${TS} Proposta com 3 UC(s) escrita em /pasta/config.proposto.json.`,
         `${TS}   AVISO: UC Física sem turmas abertas`
@@ -67,7 +67,7 @@ test('o fim com proposta mostra o número de UCs, o sítio, os avisos e que o co
     assert.match(q, /3 UC\(s\)/);
     assert.match(q, /config\.proposto\.json/);
     assert.match(q, /UC Física sem turmas abertas/);
-    assert.match(q, /O config\.json não foi alterado/);
+    assert.match(q, /A configuração não foi alterada/);
     assert.match(q, /PREENCHER/);
 });
 

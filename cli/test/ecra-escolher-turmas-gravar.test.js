@@ -40,11 +40,11 @@ function montar({ gravarTurmas, ler, intervaloMs, lerTurmas = () => proposta } =
 // escolhe TP1 no primeiro grupo e salta o segundo: vai dar ao fim com uma escolha
 async function ateAoFim(m) { await abrirTurmas(m.premir); await m.premir(' '); await m.premir(ENTER); await m.premir('s'); }
 
-test('vista: com resultado gravado diz onde gravou e que o config.json não foi tocado, e já não oferece `g`', () => {
+test('vista: com resultado gravado diz que gravou como proposta e que a configuração não foi tocada, e já não oferece `g`', () => {
     const v = semCor(render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30, proposta, indice: 2, escolhas: [['TP1'], null], podeGravar: false, resultado: { gravadas: 1, porEscolher: 1 } })).lastFrame());
-    assert.match(v, /Gravado em config\.proposto\.json \(1 grupo\(s\)\)/);
+    assert.match(v, /Gravado como proposta \(1 grupo\(s\)\)/);
     assert.match(v, /1 por escolher continuam como estavam/);
-    assert.match(v, /config\.json não foi tocado/);
+    assert.match(v, /A configuração não foi tocada/);
     assert.ok(!v.split('\n').at(-1).includes('g grava'));
 });
 
@@ -64,7 +64,7 @@ test('app: no fim com uma escolha o rodapé oferece `g`; `g` grava uma vez com o
         await m.premir('g');
         assert.equal(chamadas.length, 1);
         assert.deepEqual(chamadas[0], [grupos, [['TP1'], null]]);
-        assert.match(m.quadro(), /Gravado em config\.proposto\.json/);
+        assert.match(m.quadro(), /Gravado como proposta/);
         assert.ok(!m.rodape().includes('g grava'));
         await m.premir('g'); await m.premir('g');
         assert.equal(chamadas.length, 1, 'só grava uma vez');
@@ -122,7 +122,7 @@ test('app: um erro ao gravar mostra a mensagem fixa (nunca a do erro) e deixa te
         await m.premir('g');
         assert.match(m.quadro(), /houve um erro ao escrever o ficheiro/);
         await m.premir('g');
-        assert.match(m.quadro(), /Gravado em config\.proposto\.json/);
+        assert.match(m.quadro(), /Gravado como proposta/);
         assert.ok(m.a.frames.every(f => !semCor(f).includes('SEGREDO')));
     } finally { m.a.unmount(); }
 });
@@ -137,7 +137,7 @@ test('app: com o gravador verdadeiro numa pasta temporária troca o marcador pel
         await m.premir('\u001B[B'); await m.premir(' '); await m.premir(ENTER); // TP2
         await m.premir('s');
         await m.premir('g');
-        assert.match(m.quadro(), /Gravado em config\.proposto\.json \(1 grupo\(s\)\)/);
+        assert.match(m.quadro(), /Gravado como proposta \(1 grupo\(s\)\)/);
         const novo = JSON.parse(readFileSync(caminho, 'utf8'));
         assert.deepEqual(novo.unidadesCurriculares[0].perfis.TP, ['TP2']);
         assert.deepEqual(novo.unidadesCurriculares[1].opcoes, ['PREENCHER (oferta: T1, T2)'], 'o grupo saltado fica como estava');

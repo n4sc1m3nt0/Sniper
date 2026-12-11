@@ -29,7 +29,7 @@ test('a 100×30 o título «ORDEM ESCOLHIDA» e o painel «GRAVAR» estão na me
 test('com a gravação possível o painel diz o que o g faz e que a configuração real não é tocada', () => {
     const d = direita(desenhar());
     assert.match(d, /g grava/);
-    assert.match(d, /config\.proposto\.json/);
+    assert.match(d, /grava a ordem como/);
     assert.match(d, /configuração real não é tocada/);
     assert.doesNotMatch(d, /config\.json/);
 });
@@ -47,7 +47,7 @@ test('depois de gravar o painel diz que já está gravado, e não promete o g', 
 
 test('a ordem escolhida continua à esquerda, ✔ e ○ incluídos, e a mensagem de gravado não passa para o painel', () => {
     const esq = desenhar({ podeGravar: false, resultado: { gravadas: 2, porEscolher: 1 } }).map(l => l.slice(0, ESQUERDA)).join('\n');
-    assert.match(esq, /Gravado em config\.proposto\.json \(2 grupo\(s\)\)/);
+    assert.match(esq, /Gravado como proposta \(2 grupo\(s\)\)/);
     assert.match(esq, /✔ Análise · TP: TP2, TP1/);
 });
 

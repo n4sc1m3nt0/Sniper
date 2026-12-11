@@ -104,7 +104,7 @@ test('depois de gravar não há nada por gravar; mudar a escolha volta a haver',
     try {
         await m.premir(' '); await m.premir(ENTER); await m.premir('s');
         await m.premir('g');
-        assert.match(m.quadro(), /Gravado em config\.proposto\.json/);
+        assert.match(m.quadro(), /Gravado como proposta/);
         await m.premir('q');
         assert.equal(m.chamadas.sair, 1, 'gravado: sai sem perguntar');
         // outra sessão de ecrã: grava, volta atrás, muda a escolha e sai

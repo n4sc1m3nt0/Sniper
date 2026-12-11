@@ -66,7 +66,7 @@ function Fim({ fim, registo, interior, espaco }) {
         linha('ucs', T.texto, `${resumo.ucs} UC(s) em ${resumo.caminho}`),
         ...resumo.avisos.slice(0, Math.max(1, espaco - 6)).map((a, i) => linha(`av${i}`, T.aviso, `AVISO: ${a}`)),
         linha('passo', T.secundario, 'Substitui cada «PREENCHER» pelas turmas que queres, por ordem de preferência.'),
-        linha('nada', T.dados, 'O config.json não foi alterado e nada foi inscrito.')
+        linha('nada', T.dados, 'A configuração não foi alterada e nada foi inscrito.')
     ];
 }
 

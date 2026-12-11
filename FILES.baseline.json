@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T14:20:09.192Z",
- "seal": "e2e9fbb715fe562abb80009c167abb0ab78ec413d8b04775e9c36c20b53682a9",
+ "created": "2026-12-11T19:07:05.775Z",
+ "seal": "3719f3b302396335225942edf2bfdb802ae473a52ae98aebc2a8f738cb2ec527",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 39032,
-   "sha256": "04903224a2fa2651ba985dc10f5b7e9cb3bfe2788d23362a946c4f4836e1878a"
+   "size": 41387,
+   "sha256": "a8e9b0e7dc407499c43583a2c48955279e238997c08cb3e45d068140f88e3b3c"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36799,
-   "sha256": "d0ed3f19ca83c6d35616c3e3ff7e06074664c11b550cdfa294810c91eac3e736"
+   "size": 36871,
+   "sha256": "d9c91ce67c49e2a7e01eca5e93f4c362c37ef06e4775bb91694f940a1db1b2cf"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 208845,
-   "sha256": "0b5eac9eed0dec33c667bcaac19b94db7e5e93675ee5f8cb8dc5db39ba5ef2e0"
+   "size": 208891,
+   "sha256": "036a7d0fab48d5ce27744aeaad9e272877a782d072b60cab53ec9e40b62670d2"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-398.md",
-   "size": 875033,
-   "sha256": "e7231c194fe0b51f78db45c1163f7bc8428b0f4fd10002ec45035e95a76a13a9"
+   "path": "SNIPER_PROJECT_STATUS-399.md",
+   "size": 876501,
+   "sha256": "ba7f36d09005c1511d509d76679b41eabaca1b3d67a58372e5ae2f67bbffdaf8"
   },
   {
    "path": "chicla.policy.json",
@@ -185,8 +185,8 @@
   },
   {
    "path": "cli/src/ecra-configurar.js",
-   "size": 9946,
-   "sha256": "a922e191ebc321eb86787a3338f1e323103941c8abfc35f41d147d3e70fe6c96"
+   "size": 9949,
+   "sha256": "cdfa99a82c3b87c3db96a7ee5dca08a0a170b5d4203cd7d0e9f15769cc3261b5"
   },
   {
    "path": "cli/src/ecra-credenciais.js",
@@ -205,8 +205,8 @@
   },
   {
    "path": "cli/src/ecra-escolher-turmas.js",
-   "size": 24111,
-   "sha256": "73e1d9a6d21e08301265f191b099428cbd0d1905ea946ccf6a2c1f206e9477e2"
+   "size": 24074,
+   "sha256": "b577d7111f69cdb37bd9a224b16db86e038ad35daafb482f4b51eda71e955caa"
   },
   {
    "path": "cli/src/ecra-paleta.js",
@@ -554,6 +554,11 @@
    "sha256": "e7a36fefe3a676026230957f9acb2d93dbc5088c2496e2cd8807a08422a0fe13"
   },
   {
+   "path": "cli/test/c55j3b-config-e-auth-fora-dos-tres-ecras.test.js",
+   "size": 1937,
+   "sha256": "0aab3f1b7728dad64a09dc34557cc498e026fb5cbd4324ae7764f80d0800c38c"
+  },
+  {
    "path": "cli/test/c55k-sem-movimento-por-ambiente.test.js",
    "size": 5912,
    "sha256": "c314c1580fc8ea1dc1a7cfd803e3676fcfdc4b4d77267feba884873da713bd48"
@@ -655,8 +660,8 @@
   },
   {
    "path": "cli/test/ecra-configurar.test.js",
-   "size": 8474,
-   "sha256": "4a4e0d4d9bfd2e0fb8a8ee57365b7630d744c3e79730aa4166c5c885bd40f799"
+   "size": 8479,
+   "sha256": "3474c458bf32e842cdc9741e81275404b138f16d09e5365cb569ffb4b5ed3289"
   },
   {
    "path": "cli/test/ecra-credenciais.test.js",
@@ -680,8 +685,8 @@
   },
   {
    "path": "cli/test/ecra-escolher-turmas-gravar.test.js",
-   "size": 9907,
-   "sha256": "2de7d283f58a3b246ccf94ecc9f01d03cd87d0b24204126802534e7096fbf2f0"
+   "size": 9879,
+   "sha256": "833b58241c05dcb1a76f74c30b2ae9a6c99dfc21aebc164780fc9f7986772bf2"
   },
   {
    "path": "cli/test/ecra-escolher-turmas-navegar.test.js",
@@ -695,8 +700,8 @@
   },
   {
    "path": "cli/test/ecra-escolher-turmas-sair.test.js",
-   "size": 7131,
-   "sha256": "cf3931cc4dda2a3706a87264c5918252d484df538fd0862ad82bddc933ae70fd"
+   "size": 7119,
+   "sha256": "1e152de8547a14062ff09f16bd4f79a08217b64e37cc51269581e5e45e5d756e"
   },
   {
    "path": "cli/test/ecra-escolher-turmas-teclado.test.js",
@@ -1030,8 +1035,8 @@
   },
   {
    "path": "cli/test/u6e-fim-das-turmas.test.js",
-   "size": 4123,
-   "sha256": "b9a58e5d769a90ca0f4e6fa549d9efb6111825ab4d56b53457b0126bdd4c657d"
+   "size": 4107,
+   "sha256": "6466a8322a37dda834959f5274352c656432b5dd3cd8796e755ac99b3f1612c0"
   },
   {
    "path": "cli/test/u6f-paineis-configuracoes-credenciais.test.js",
@@ -3616,7 +3621,7 @@
   {
    "path": "version.mjs",
    "size": 459,
-   "sha256": "f18a42d83de7f3f5295cc4b34ee65669984c1dbf64cb134c79782e6d27b0e9db"
+   "sha256": "783be4001d18a413ee461aea9b09429bbe26245f55a47b221b5e6210d55f3019"
   }
  ]
 }

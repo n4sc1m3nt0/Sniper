@@ -22,9 +22,9 @@ const CODIGO_SEGURO = /^[a-z-]{3,30}$/;
 function notasDoResultado(resultado) {
     if (resultado?.gravadas !== undefined) {
         return [
-            [T.sucesso, `Gravado em config.proposto.json (${resultado.gravadas} grupo(s)).`],
+            [T.sucesso, `Gravado como proposta (${resultado.gravadas} grupo(s)).`],
             ...(resultado.porEscolher ? [[T.secundario, `${resultado.porEscolher} por escolher continuam como estavam.`]] : []),
-            [T.secundario, 'O config.json não foi tocado: o iA aplica a ordem com o «sim».']
+            [T.secundario, 'A configuração não foi tocada: o iA aplica a ordem com o «sim».']
         ];
     }
     if (resultado?.erro) return [[T.vermelho, `Não consegui gravar: ${MENSAGENS[resultado.erro] ?? 'houve um erro ao escrever o ficheiro.'}`]];
@@ -103,8 +103,8 @@ function PainelDaOrdem({ grupos, escolhas, indice, linhas }) {
 
 /** R213 (U6e): o painel da direita no fim (a 100×30 ou mais): o que o `g` faz, ou porque não faz; só texto fixo. */
 function PainelDeGravar({ podeGravar, gravado }) {
-    const linhas = gravado ? ['Já está gravado em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
-        : podeGravar ? ['g grava a ordem em', 'config.proposto.json.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
+    const linhas = gravado ? ['Já está gravado como', 'proposta.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
+        : podeGravar ? ['g grava a ordem como', 'proposta.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
             : ['Agora não se grava.', '', 'A configuração real não é', 'tocada por este ecrã.'];
     return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'GRAVAR', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, ...comIA(l))));
 }
@@ -162,7 +162,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
         ...(semGrupos ? [
             h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', largura: interior })),
             h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')),
-            ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve config.proposto.json.'))] : [])
+            ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve a proposta.'))] : [])
         ] : acabou ? (largo ? [h(Box, { key: 'corpo', paddingX: 1 },
             h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Fim({ proposta, escolhas, podeGravar, resultado, interior: interior - DIREITA - 2, espaco, margem: 0 })),
             h(PainelDeGravar, { podeGravar, gravado: resultado?.gravadas !== undefined }))]
