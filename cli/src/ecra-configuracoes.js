@@ -12,7 +12,7 @@ export const LINHAS_DAS_CONFIGURACOES = Object.freeze(['credenciais', 'modo', 'h
 const NOMES = { credenciais: 'Credenciais', modo: 'Modo', horaH: 'Hora H', turmas: 'Turmas', automacao: 'Automação' };
 /** R309 (U11b-2): o que o Enter diz numa linha que só se mostra (nunca abre nada); o resto da frase diz onde se muda. */
 const AVISOS_SO_PARA_VER = Object.freeze({
-    modo: 'Modo: só para ver. Muda-se à mão: DRY_RUN no .env.',
+    modo: 'Modo: só para ver. Muda-se à mão; os detalhes técnicos (d no Estado) dizem onde.',
     horaH: 'Hora H: só para ver. O dia e a hora mudam-se à mão no config.json.'
 });
 /** R331 (U16b, D309): a linha do iA no topo; as Configurações não abrem nada por cima, por isso manda sair primeiro (o `i` é do Estado). */
@@ -36,7 +36,7 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comTurmas, jane
     if (chave === 'credenciais') return credenciais
         ? ['Enter abre o fluxo.', 'Guarda o utilizador e a palavra-passe no .env, só neste computador.']
         : ['Não há leitor do .env neste ecrã.'];
-    if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.', 'Não se muda aqui: DRY_RUN no .env.'];
+    if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.', 'Não se muda aqui. Onde se muda: nos detalhes técnicos (d no Estado).'];
     if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.', 'Não se muda aqui: está no config.json.'];
     if (chave === 'turmas') return !comTurmas ? ['Não há leitor das turmas neste ecrã.'] : janela ? ['Perto da hora H as turmas não se mexem.', 'Voltam a abrir-se depois da ronda.'] : ['Enter abre a escolha de turmas.', 'Só se grava a tua ordem quando carregas g; nada vai para o site.'];
     return comAutomacao
@@ -74,7 +74,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
             ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
-            : h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo e a hora H mudam-se à mão: DRY_RUN no .env; o dia e a hora no config.json.'))
+            : h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo muda-se à mão (os detalhes técnicos, d no Estado, dizem onde); o dia e a hora no config.json.'))
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

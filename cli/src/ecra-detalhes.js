@@ -7,7 +7,7 @@ import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, COR_DO_ESTADO, RodapeDeLeitura, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
-const LINHAS_FIXAS = 12;
+const LINHAS_FIXAS = 13; // R396 (C5.5j-2a): a linha «modo» entrou nos detalhes técnicos
 const LINHAS_DO_ALVO = 4; // R207 (U5b): o bloco do alvo escolhido (título, nome e estado, e até duas linhas de detalhe) e a linha em branco antes dele // cabeçalho (2), linha em branco, DETALHES, três ficheiros, «lido às», linha em branco, ALVOS e o rodapé
 
 /** Com a lista cortada, as incertas e as falhadas ficam sempre à vista (regra 4: nunca se esconde uma incerteza). */
@@ -54,6 +54,7 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
         ficheiro('estado', caminhos.estado ?? 'estado.json'),
         ficheiro('agendador', caminhos.agendador ?? 'agendador.estado.json'),
         ficheiro('registo', caminhos.registo ?? 'agendador.log'),
+        ficheiro('modo', estado.modo === 'gravacao' ? 'DRY_RUN=false no .env (grava a sério)' : 'DRY_RUN=true no .env (simula)'), // R396 (C5.5j-2a, AC-U9): o único sítio onde o nome técnico se vê
         linha('lido', h(Text, { color: T.secundario }, `lido às ${estado.agora}`)),
         h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: larguraEsq })),

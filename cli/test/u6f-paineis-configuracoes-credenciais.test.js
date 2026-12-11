@@ -26,7 +26,7 @@ test('Configurações a 100×30: o título e o painel «SELECIONADO» estão na 
 test('Configurações: o painel acompanha a linha escolhida', () => {
     assert.match(direita(config({ cursor: 0 })), /Enter abre/);
     assert.match(direita(config({ cursor: 0 })), /\.env/);
-    assert.match(direita(config({ cursor: 1 })), /DRY_RUN/);
+    assert.match(direita(config({ cursor: 1 })).replace(/\s+/g, ' '), /detalhes técnicos/); // R396 (C5.5j-2a): o nome DRY_RUN vê-se só nos detalhes técnicos
     assert.match(direita(config({ cursor: 1 })), /SELECIONADO +2\/5/);
     assert.match(direita(config({ cursor: 2 })), /hora H/i);
     assert.match(direita(config({ cursor: 3, comTurmas: true })), /escolha de/); // R324 (U15a): a Turmas é a 4.ª linha
@@ -49,7 +49,7 @@ test('Configurações: uma linha sem o que abrir não promete o Enter', () => {
 test('Configurações: a lista e a nota ficam à esquerda; «só leitura» continua só nas duas linhas', () => {
     const e = esquerda(config()).replace(/\s+/g, ' ');
     assert.match(e, /Credenciais.*utilizador ✓/);
-    assert.match(e, /O modo e a hora H mudam-se à mão/);
+    assert.match(e, /O modo muda-se à mão/);
     assert.equal((config().join('\n').match(/só leitura/g) ?? []).length, 2);
 });
 

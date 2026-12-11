@@ -28,7 +28,7 @@ test('Enter no modo diz «só para ver» e onde se muda; nada abre', async () =>
         assert.doesNotMatch(m.quadro(), /só para ver/, 'antes do Enter não há aviso');
         await m.premir(ENTER);
         assert.match(m.quadro(), /Modo: só para ver/);
-        assert.match(m.quadro(), /DRY_RUN/);
+        assert.match(m.quadro(), /detalhes técnicos/); // R396 (C5.5j-2a): o nome DRY_RUN vê-se só nos detalhes técnicos
         assert.deepEqual(m.abertos, []);
     } finally { m.a.unmount(); }
 });
