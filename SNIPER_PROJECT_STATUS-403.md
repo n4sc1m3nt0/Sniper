@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.397 (round 397, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=402 · app=version.mjs ·
-app_sha256_12=667f911db637 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=403 · app=version.mjs ·
+app_sha256_12=afd5f4650141 (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=e153cf32ad76 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 402) · matches the
+changelog_sha256_12=7d34aeafd5a1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 403) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 403):** o dono disse `instala npm chicla e avança para a C5.5h` (sem decisões abertas; D376 já aceite na R371): a **C5.5h** (AC-U5) fica **feita**. `cli/src/boas-vindas-vistas.js` guarda «já vi» no ficheiro `boas-vindas.vistas` (0600, pelo `escreverPrivado` da C5.4a) com o `s` e com o Enter da última página; as boas-vindas só voltam com `--arranque`; `chicla.policy.json` e `.gitignore` cobrem o nome. Testes novos: `cli` 8 e raiz 4, vistos a falhar antes, quatro mutantes vermelhos. **Corrido:** `cli` 1396/1396, raiz 1051/1051, `tsc` limpo. **Não corrido:** terminal a sério, Windows, mock end-to-end, `npm run check` num só comando, CI. **Notado:** sem a sessão de boas-vindas deixa de aparecer o cartão «POR CONFIGURAR» (R328). **Open decisions (R403): nenhuma.** **Próxima tarefa:** da C5.5 só restam a **C5.5d** e as partes pendentes da **C5.5i** se o ROADMAP as listar; a fila da Fase 9 continua com a C5.4i a C5.4l (a C5.4l precisa do `ok` do dono) e a **R5a** (o site) pede o `ok` à parte.
 
 **Last updated (round 402):** ronda só de documentação, sem código. O dono disse `avança`; ao abrir a **C5.5k** vi que já estava feita na R388 (código e teste existem) e que só o ROADMAP não a marcava; na R401 escrevi por engano que era a próxima. Corrigi o ROADMAP (C5.5k ✅ R388, C5.5j ✅ R401). **Open decisions (R402): nenhuma. Pedidos de `ok` do dono:** a **C5.5h** (mexe em `chicla.policy.json`) e a **R5a** (o site). **Próxima tarefa:** nenhuma sem o `ok` do dono: a C5.5h ou a R5a, à escolha dele.
 

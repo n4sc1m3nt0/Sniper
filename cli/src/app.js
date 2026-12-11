@@ -306,7 +306,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
+export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -387,11 +387,11 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
         else if (acao === 'abrir-passos') { const atual = lerCredenciaisSeguras(relerCredenciais, credenciais); definirCredenciais(atual); definirAnterior(null); definirCursorConfiguracoes(linhaDoPrimeiroPasso({ credenciais: atual && typeof atual === 'object' ? atual : null, turmasPorEscolher: faltamTurmas })); definirEcra('configuracoes'); } // C5.5g-1 (AC-U10): as Configurações, com o cursor no primeiro passo por fazer
         else if (acao === 'abrir-autopiloto') abrirIA();
         else if (acao === 'abrir-ensaio') { definirAnterior(null); definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirEcra('ensaio'); }
-        else if (acao === 'fechar-ecra' || acao === 'saltar') definirEcra(ecra === 'configuracoes' && veioDoIA ? 'autopiloto' : null);
+        else if (acao === 'fechar-ecra' || acao === 'saltar') { if (acao === 'saltar') marcarVistas(); definirEcra(ecra === 'configuracoes' && veioDoIA ? 'autopiloto' : null); } // C5.5h (AC-U5): o `s` guarda «já vi»
         else if (acao === 'voltar-boas-vindas') { definirPaginaBV(TOTAL_PAGINAS_DE_BOAS_VINDAS - 1); definirEcra('boas-vindas'); }
         else if (acao === 'pagina-seguinte') definirPaginaBV(p => Math.min(p + 1, TOTAL_PAGINAS_DE_BOAS_VINDAS - 1));
         else if (acao === 'pagina-anterior') definirPaginaBV(p => Math.max(p - 1, 0));
-        else if (acao === 'continuar') { if (ecra === 'arranque' && boasVindas) seguirOnboarding(); else definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null)); }
+        else if (acao === 'continuar') { if (ecra === 'boas-vindas') marcarVistas(); /* C5.5h (AC-U5): a última página também */ if (ecra === 'arranque' && boasVindas) seguirOnboarding(); else definirEcra(e => (e === 'boas-vindas' ? 'arranque' : null)); }
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     };
@@ -419,6 +419,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, a
     };
     agirNoCliqueAgora.current = agirNoClique;
     const comIAnoOnboarding = Boolean(lancarAutopiloto) && !estado.janela; // C5.5g-2a (AC-U2): a mesma condição decide para onde vai o Enter e o que o indicador promete
+    const marcarVistas = () => { try { marcarBoasVindasVistas?.(); } catch { /* não poder guardar só faz as boas-vindas voltarem */ } }; // C5.5h (AC-U5, D376)
     const seguirOnboarding = () => { // R224 (U8, D237): o Enter do arranque, no primeiro arranque, vai ao primeiro passo por fazer: credenciais, turmas, ensaio, estado
         if (comIAnoOnboarding) { // R336 (A3, D315, D316): o iA é o fim do onboarding e começa pelo que falta (A2); o Esc leva ao Estado, em demonstração se a conta faltar
             if (!credenciaisCompletas(credenciais)) definirEmDemo(true);

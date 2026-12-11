@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T23:09:09.695Z",
- "seal": "c1d23d32eff800f9e649a1caadb69f188cb313bef7f3e253181ceb78e69fc6a6",
+ "created": "2026-12-11T23:25:21.582Z",
+ "seal": "22f74ed8b648a67c66979a15cf01953670346272b0216b682e28c7435219fe34",
  "files": [
   {
    "path": ".env.example",
@@ -25,8 +25,8 @@
   },
   {
    "path": ".gitignore",
-   "size": 392,
-   "sha256": "6df5c268d9089bad4c08d885f847f1d6158ab685c13838d5e4ac6517196b418a"
+   "size": 411,
+   "sha256": "2d9e3d38cbf2f0d34463011a713ca2e7022b078e19e89d1a3e1e8c1c4dc80aa5"
   },
   {
    "path": "AGENTS.md",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 45820,
-   "sha256": "ce92830e5ca5002fb4e85c3254a73f80a6f52a7dd37318413fb652396a7ad17e"
+   "size": 23305,
+   "sha256": "09fae93aecb217b23377e39a663aeb2683653eb3f16a352fddc384f60b580a57"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 36937,
-   "sha256": "0caf3d5006d96c71d45ea1f1175e735578464074bae2f8d5439070a1d02f4a59"
+   "size": 37172,
+   "sha256": "c31eb78885fb34abc19a5fde51b9484c0e6d68ed3cd74a5e4037a7b992d5665a"
   },
   {
    "path": "README.md",
@@ -55,18 +55,18 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 209135,
-   "sha256": "3f0d65a7d211f724635a3c0be68c689a63a013987763c7a39b04f1b342295910"
+   "size": 209432,
+   "sha256": "24708d56f2c57eedac29afe8951235ab566cdc9a0fe25476ae6250e8d5c5c83f"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-402.md",
-   "size": 879236,
-   "sha256": "b2b711a3886b17623061424a4fa34e1a6ac069d5141ea31f51e1f70eb8afee2b"
+   "path": "SNIPER_PROJECT_STATUS-403.md",
+   "size": 880281,
+   "sha256": "0a49236a37bb81be3489951dad63e1e79c0312a1fcc390656f9eb8f909fd4291"
   },
   {
    "path": "chicla.policy.json",
-   "size": 470,
-   "sha256": "0b4935cb2006fb2e1bacf1bd07d8317ed224ee5532b8fac35fe0b22fc8dea569"
+   "size": 496,
+   "sha256": "beb46148f108dcec4f37d443818f32b21796bb4cbbdf90242ce9b71461244f79"
   },
   {
    "path": "cli/package-lock.json",
@@ -90,8 +90,8 @@
   },
   {
    "path": "cli/src/app.js",
-   "size": 47365,
-   "sha256": "66da245408ed8732f59d86cdbce8354bb4c335fc14d36e488c0a1817081e5ddb"
+   "size": 47727,
+   "sha256": "da5c0028092c199f256f00d6003b84d03c9b56dbc1aefa4a74429f119ced17c4"
   },
   {
    "path": "cli/src/armar-gravacao.js",
@@ -112,6 +112,11 @@
    "path": "cli/src/autopiloto.js",
    "size": 5792,
    "sha256": "c62c7e9aa170a45d70840136c965fe8149c142f6efbb4f71d94f74ff94b33a96"
+  },
+  {
+   "path": "cli/src/boas-vindas-vistas.js",
+   "size": 1192,
+   "sha256": "3d7901fcaed68fcac8cef3cbb25ab23d5f4820cabf09dac10ef75dcac015d139"
   },
   {
    "path": "cli/src/campo-texto.js",
@@ -220,8 +225,8 @@
   },
   {
    "path": "cli/src/entrada.js",
-   "size": 14076,
-   "sha256": "2740ec2b822960ad0f728a9e8eab5d4d455594eaeffbcc3d5060d5bcacda8423"
+   "size": 14429,
+   "sha256": "5d8a25ecca090f782625e7fb75ae7aced6f8feac8a778c6c4eca721748ba201f"
   },
   {
    "path": "cli/src/escrever-env.js",
@@ -517,6 +522,11 @@
    "path": "cli/test/c55g2d-ajuda-sem-dados.test.js",
    "size": 3779,
    "sha256": "537fd862ca5c0e15fb9cc7d0246a3ea6edab61ce3f70e35cbdec6bdfe31f3f66"
+  },
+  {
+   "path": "cli/test/c55h-boas-vindas-vistas.test.js",
+   "size": 6203,
+   "sha256": "34cb94e275211297af8db07350ffc792acf4fead9706cf96bd450127797349ce"
   },
   {
    "path": "cli/test/c55i1-caminhos-relativos-a-raiz.test.js",
@@ -1422,6 +1432,11 @@
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md",
    "size": 15599,
    "sha256": "14d7f85c8a0d924c50be85cf04730df31d36107ca8e71a68a5fe44b3076caf6f"
+  },
+  {
+   "path": "docs/archive/changelog/CHANGELOG-archive-rounds-381-393.md",
+   "size": 24418,
+   "sha256": "2142e3487970c3f45f246158681608e7079e087a9d2a4e284816f69e83dc9b2e"
   },
   {
    "path": "docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md",
@@ -2879,6 +2894,11 @@
    "sha256": "4de033c31161b65c37cde5c8505c5b73383666028f7db9bb900f33e73695c7c0"
   },
   {
+   "path": "test/boas-vindas-vistas-fora-da-entrega.test.js",
+   "size": 1546,
+   "sha256": "3a3f5becedad56e50b704bac1596db8dcee81d8211dd683390e5389d67a544f0"
+  },
+  {
    "path": "test/calendario.test.js",
    "size": 6256,
    "sha256": "532e2827a7ae907eca0b1abb7e1d640c8709b6a9bb47978c8685a2b4f78340f7"
@@ -3625,8 +3645,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 472,
-   "sha256": "0c07d59bae4f3cca7a55b3b7be5562f78d2948dd80a0348104b5d631551d9796"
+   "size": 451,
+   "sha256": "5cbfc490e02fa2a00c08d6bc4b0606761dd8237d43f5974e8d9b8d22bd849887"
   }
  ]
 }
