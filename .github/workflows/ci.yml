@@ -1,5 +1,6 @@
 # CI do Sniper (C6.1, D201). Sem segredos (D5), só Ubuntu por agora (macOS e Windows quando os gates G-7 a G-9 saírem da suspensão),
-# e nunca corre o bot: só o `npm run check` (testes, mock, tipos, consistência da ronda) e os testes da CLI.
+# e nunca corre o bot: só o `npm run check` (testes com o limiar de cobertura por ficheiro de `cobertura.limiares.json`, mock, tipos,
+# consistência da ronda) e os testes da CLI.
 name: CI
 
 on:

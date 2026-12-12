@@ -1,0 +1,361 @@
+{
+  "versao": 1,
+  "ficheiros": {
+    "src/agendar.js": {
+      "linhas": 89.2,
+      "ramos": 73.3
+    },
+    "src/alertasDoVigia.js": {
+      "linhas": 100,
+      "ramos": 94
+    },
+    "src/anonimizar.js": {
+      "linhas": 95,
+      "ramos": 96.2
+    },
+    "src/aplicarProposta.js": {
+      "linhas": 97,
+      "ramos": 91.6
+    },
+    "src/autopiloto-cli.js": {
+      "linhas": 62.3,
+      "ramos": 76
+    },
+    "src/autopiloto.js": {
+      "linhas": 100,
+      "ramos": 90.6
+    },
+    "src/cadeiasDeRecurso.js": {
+      "linhas": 100,
+      "ramos": 91.8
+    },
+    "src/calendario.js": {
+      "linhas": 100,
+      "ramos": 73.1
+    },
+    "src/calendarioIcs.js": {
+      "linhas": 100,
+      "ramos": 95.8
+    },
+    "src/capturar.js": {
+      "linhas": 95.7,
+      "ramos": 73.1
+    },
+    "src/cicloDeInscricao.js": {
+      "linhas": 82.8,
+      "ramos": 68.2
+    },
+    "src/ciclos.js": {
+      "linhas": 97.9,
+      "ramos": 95.9
+    },
+    "src/config.js": {
+      "linhas": 94.8,
+      "ramos": 89.4
+    },
+    "src/configurar-cli.js": {
+      "linhas": 36.3,
+      "ramos": 50
+    },
+    "src/configurar.js": {
+      "linhas": 96.3,
+      "ramos": 95.4
+    },
+    "src/custosDoDia.js": {
+      "linhas": 100,
+      "ramos": 96.2
+    },
+    "src/datasLista.js": {
+      "linhas": 100,
+      "ramos": 92.8
+    },
+    "src/deriva.js": {
+      "linhas": 39.7,
+      "ramos": 100
+    },
+    "src/diagnostico.js": {
+      "linhas": 84.2,
+      "ramos": 55.5
+    },
+    "src/diagnosticoHost.js": {
+      "linhas": 97.4,
+      "ramos": 76.7
+    },
+    "src/diferencaDeRetratos.js": {
+      "linhas": 100,
+      "ramos": 95.7
+    },
+    "src/email.js": {
+      "linhas": 100,
+      "ramos": 92
+    },
+    "src/ensaioCaos.js": {
+      "linhas": 56.5,
+      "ramos": 76.4
+    },
+    "src/ensaioEstado.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/erros.js": {
+      "linhas": 100,
+      "ramos": 88.4
+    },
+    "src/escritaPrivada.js": {
+      "linhas": 100,
+      "ramos": 88.8
+    },
+    "src/espacoDeProcura.js": {
+      "linhas": 100,
+      "ramos": 93.7
+    },
+    "src/esperaArranque.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/estado.js": {
+      "linhas": 92.8,
+      "ramos": 84.3
+    },
+    "src/estadoAgendador.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/estadoHttp.js": {
+      "linhas": 100,
+      "ramos": 93.3
+    },
+    "src/evidencia.js": {
+      "linhas": 96.9,
+      "ramos": 68.4
+    },
+    "src/exportarPagina.js": {
+      "linhas": 35.8,
+      "ramos": 100
+    },
+    "src/fonteBrowser.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/fonteReplay.js": {
+      "linhas": 100,
+      "ramos": 83.3
+    },
+    "src/heartbeat.js": {
+      "linhas": 97.2,
+      "ramos": 91.1
+    },
+    "src/horarios.js": {
+      "linhas": 88.3,
+      "ramos": 96.7
+    },
+    "src/hostGuard.js": {
+      "linhas": 100,
+      "ramos": 92.5
+    },
+    "src/hostMacos.js": {
+      "linhas": 100,
+      "ramos": 95.2
+    },
+    "src/ics-cli.js": {
+      "linhas": 95.1,
+      "ramos": 89.7
+    },
+    "src/indisponiveis.js": {
+      "linhas": 100,
+      "ramos": 92.6
+    },
+    "src/inscrever.js": {
+      "linhas": 100,
+      "ramos": 97.4
+    },
+    "src/inscricaoPorOpcoes.js": {
+      "linhas": 97.6,
+      "ramos": 95.2
+    },
+    "src/inscricaoPorPerfis.js": {
+      "linhas": 97.8,
+      "ramos": 87.3
+    },
+    "src/latencia.js": {
+      "linhas": 100,
+      "ramos": 85.7
+    },
+    "src/leitorIcs.js": {
+      "linhas": 98.9,
+      "ramos": 91.9
+    },
+    "src/ler-plataforma-cli.js": {
+      "linhas": 52.5,
+      "ramos": 81.8
+    },
+    "src/lerPlataforma.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/limpar.js": {
+      "linhas": 97.5,
+      "ramos": 83.7
+    },
+    "src/linhasDoResultado.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/listarTurmas.js": {
+      "linhas": 20.6,
+      "ramos": 50
+    },
+    "src/lock.js": {
+      "linhas": 98,
+      "ramos": 89.4
+    },
+    "src/login.js": {
+      "linhas": 84.7,
+      "ramos": 70
+    },
+    "src/maquinaEstados.js": {
+      "linhas": 100,
+      "ramos": 96
+    },
+    "src/medir-espaco-cli.js": {
+      "linhas": 100,
+      "ramos": 90
+    },
+    "src/modo.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/notificacoes.js": {
+      "linhas": 98.3,
+      "ramos": 88.8
+    },
+    "src/nucleo.js": {
+      "linhas": 93.1,
+      "ramos": 81.5
+    },
+    "src/otimizador.js": {
+      "linhas": 99.3,
+      "ramos": 93.8
+    },
+    "src/otimizar.js": {
+      "linhas": 72.3,
+      "ramos": 76.9
+    },
+    "src/pausaEntreRondas.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/pontosControlo.js": {
+      "linhas": 97.6,
+      "ramos": 89.3
+    },
+    "src/posmortem.js": {
+      "linhas": 100,
+      "ramos": 93.1
+    },
+    "src/preflight.js": {
+      "linhas": 100,
+      "ramos": 95.6
+    },
+    "src/processos.js": {
+      "linhas": 100,
+      "ramos": 75
+    },
+    "src/prontidao-cli.js": {
+      "linhas": 95.5,
+      "ramos": 90
+    },
+    "src/prontidao.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/prontidaoEstado.js": {
+      "linhas": 97.7,
+      "ramos": 95.8
+    },
+    "src/proposta.js": {
+      "linhas": 100,
+      "ramos": 95
+    },
+    "src/propostaVsRetrato.js": {
+      "linhas": 100,
+      "ramos": 93.1
+    },
+    "src/relatorio.js": {
+      "linhas": 100,
+      "ramos": 83.3
+    },
+    "src/relogio.js": {
+      "linhas": 100,
+      "ramos": 80
+    },
+    "src/resiliencia.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/respostaDoGravar.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/retrato.js": {
+      "linhas": 100,
+      "ramos": 91.2
+    },
+    "src/retratosGuardados.js": {
+      "linhas": 97.7,
+      "ramos": 90
+    },
+    "src/rotacaoLog.js": {
+      "linhas": 93.5,
+      "ramos": 87.5
+    },
+    "src/saidas.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/selecaoDeUCs.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/shutdown.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/telemetria.js": {
+      "linhas": 100,
+      "ramos": 50
+    },
+    "src/testarFluxoSemelhante.js": {
+      "linhas": 27.4,
+      "ramos": 100
+    },
+    "src/turmaNaLista.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/turmasDaPagina.js": {
+      "linhas": 100,
+      "ramos": 94.4
+    },
+    "src/verificar.js": {
+      "linhas": 24.8,
+      "ramos": 100
+    },
+    "src/vigia.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "src/vigiaCore.js": {
+      "linhas": 100,
+      "ramos": 92.3
+    },
+    "src/vigiaLeituras.js": {
+      "linhas": 100,
+      "ramos": 82.7
+    },
+    "src/warmup.js": {
+      "linhas": 100,
+      "ramos": 97.1
+    }
+  }
+}

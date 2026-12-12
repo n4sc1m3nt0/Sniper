@@ -54,5 +54,6 @@ test('os testes da raiz não apanham os da CLI e a CLI tem o seu comando (D86)',
     assert.equal(raiz.scripts.test, 'node --test "test/**/*.test.js"');
     assert.equal(raiz.scripts['cli:test'], 'npm --prefix cli test');
     const etapa = etapas().find(e => e.nome === 'Testes unitários e de integração');
-    assert.deepEqual(etapa?.args, ['--test', 'test/**/*.test.js']);
+    assert.deepEqual(etapa?.args, ['scripts/cobertura.js']); // C5.4h4: o passo corre os testes pelo script da cobertura
+    assert.equal(require('../scripts/cobertura').GLOB, 'test/**/*.test.js', 'e o script corre só os da raiz');
 });

@@ -1,16 +1,16 @@
 # chicla-manifest v2
 .env.example	7bf619da	1311
 .gitattributes	e79e9206	58
-.github/workflows/ci.yml	b063ab06	844
+.github/workflows/ci.yml	ae3271c2	914
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	d7f70cd3	39643
+CHANGELOG.md	8c26ac94	42682
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	91c146d3	115856
+FILES.baseline.json	4aa15f61	116460
 README.md	002b4000	34583
-ROADMAP.md	e4966d76	211058
-SNIPER_PROJECT_STATUS-411.md	2a897e0f	888949
+ROADMAP.md	600d1be1	211463
+SNIPER_PROJECT_STATUS-412.md	1945dd83	890181
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -217,6 +217,7 @@ cli/test/u7c-configurar-nas-turmas.test.js	e89483a1	6984
 cli/test/u8-onboarding.test.js	a7cbd76e	5743
 cli/test/u9-autopiloto-na-cli.test.js	5965732b	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
+cobertura.limiares.json	d436df86	6785
 config.example.json	61e3b1b2	1126
 docs/AUDIT-CLI-RONDA-256.md	4fd7ce2a	9123
 docs/AUDIT-CLI-UX-RONDA-369.md	ba7e102b	11399
@@ -475,7 +476,8 @@ mock/replay.js	735d25be	916
 mock/servidor.js	eab0b28a	27566
 package-lock.json	b197303c	15131
 package.json	391d0a42	1986
-scripts/check.js	cb5d7851	2407
+scripts/check.js	3666234b	2468
+scripts/cobertura.js	2ce65eba	6348
 scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	88a11a88	16601
 src/alertasDoVigia.js	3bab56c2	5866
@@ -587,6 +589,7 @@ test/c54h1-agendador-main-contra-o-mock.test.js	f7437fbe	7952
 test/c54h2-warmup-e-preflight.test.js	138a69f1	29467
 test/c54h3a-vigia-ciclo-e-erros.test.js	72af23c2	15332
 test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
+test/c54h4-cobertura-por-ficheiro.test.js	61b2bb96	8789
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -595,7 +598,7 @@ test/checkpoints.test.js	8a77c294	7255
 test/ci-workflow.test.js	6b64e041	2883
 test/ciclo-de-inscricao.test.js	1f8d3598	3564
 test/ciclos.test.js	74c7d403	7689
-test/cli-isolada.test.js	df842e4e	2725
+test/cli-isolada.test.js	937a4e46	2890
 test/cli-tools.test.js	d88cd8cc	7952
 test/config-exemplo.test.js	886be5ca	1987
 test/config-shutdown.test.js	424db7d0	2937
@@ -736,4 +739,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	4af11623	449
+version.mjs	0a9f1d1a	451

@@ -23,7 +23,7 @@ function etapas(pasta = RAIZ) {
     const node = process.execPath;
     const chicla = comandoChicla(pasta);
     return [
-        { nome: 'Testes unitários e de integração', comando: node, args: ['--test', 'test/**/*.test.js'] },
+        { nome: 'Testes unitários e de integração', comando: node, args: ['scripts/cobertura.js'] }, // C5.4h4: os testes da raiz com o limiar de cobertura por ficheiro
         { nome: 'Mock end-to-end', comando: node, args: ['--test', 'test/perfis.test.js', 'test/capturar.test.js', 'test/mock-replay.test.js'] },
         { nome: 'Tipos JSDoc', comando: node, args: ['node_modules/typescript/bin/tsc', '--noEmit'] },
         { nome: 'Consistência da ronda Chicla', comando: chicla.comando, args: [...chicla.args, 'bump-round', '--verify'] },

@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-12T01:01:48.105Z",
- "seal": "e909780f47e858bd6f53618b91cc06686a920a568845ee3752142c7e8393755c",
+ "created": "2026-12-12T12:22:21.711Z",
+ "seal": "8ddb273361f989f38b9d5af0ef0ac0988ec507320d74a78fb1785bb52c3670be",
  "files": [
   {
    "path": ".env.example",
@@ -15,8 +15,8 @@
   },
   {
    "path": ".github/workflows/ci.yml",
-   "size": 844,
-   "sha256": "a942a50392c833551a186307e1cbcedcd683a857b1f10595cc1f53fdb54d39f6"
+   "size": 914,
+   "sha256": "e2154865afc0c2157f345b062c401892665281889b854013851f926fdc9ad0e6"
   },
   {
    "path": ".github/workflows/release.yml",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 39643,
-   "sha256": "5bd739c6721af0903fdbb52ccc1139cf310cadb750e68550750cc64fd0921cda"
+   "size": 42682,
+   "sha256": "0f8aec7fbf2bb9b2caa256d70f826ee2218df8df340233528da9ad0c27596fff"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37644,
-   "sha256": "7dc114baf4e05bba1dc016a9c4c3d71db4f482aba8f0b17c967af54113c2201b"
+   "size": 37773,
+   "sha256": "0dfbcbcc8e329e11f23381cef808d4c4098fb1a3a099ff56e141ef596e02a951"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 211058,
-   "sha256": "e9a624c42e6d5bb3f94d2dffafe36f15cfc501e775b28061229da823aa79ffa2"
+   "size": 211463,
+   "sha256": "ccb8767b69fbe2317dd01f0c1d4ff7f0a3759f0c31a9c1dea2741c5ba5aed16e"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-411.md",
-   "size": 888949,
-   "sha256": "f02567ed8fffcc5d27abdb4f02a7f2c17507d39a2b836b5bf4bb18671377bf63"
+   "path": "SNIPER_PROJECT_STATUS-412.md",
+   "size": 890181,
+   "sha256": "970acb60bdeb85ad9e5f57c1630e409c6a5b6abfef827acd05db383ebe1510e4"
   },
   {
    "path": "chicla.policy.json",
@@ -1092,6 +1092,11 @@
    "path": "cli/test/u9-registo-da-corrida.test.js",
    "size": 2757,
    "sha256": "7953c2cd705f90e0b02e748b75f27d34f92c7c14f99a3b62ad18b7dd29c1f0d6"
+  },
+  {
+   "path": "cobertura.limiares.json",
+   "size": 6785,
+   "sha256": "16639df1326f5c160eba9aa71c0740e02df9a237d5bbacc14d6c6403599ca4e9"
   },
   {
    "path": "config.example.json",
@@ -2385,8 +2390,13 @@
   },
   {
    "path": "scripts/check.js",
-   "size": 2407,
-   "sha256": "16eccc60e026e1975ad0f06cdebe3357ab49ab9d872c722fd0b532dd74c14f69"
+   "size": 2468,
+   "sha256": "9fcff0e776ed1210434ed6a5300686a14771626f8ded93485b752040e6422ef6"
+  },
+  {
+   "path": "scripts/cobertura.js",
+   "size": 6348,
+   "sha256": "4ca287e6d7a7d8b6897d8506b809855ef6663310d3a321b3fb17229fdfbba014"
   },
   {
    "path": "scripts/preparar-release.js",
@@ -2944,6 +2954,11 @@
    "sha256": "b79b28db85c8d0a276bc00d86be621bae0fbfa4109fac5682b0a2f4ddd33d7f7"
   },
   {
+   "path": "test/c54h4-cobertura-por-ficheiro.test.js",
+   "size": 8789,
+   "sha256": "da1caef28e7d228d373138bf1b3ef7d31929eaf8458830ace61e0d26bb50b581"
+  },
+  {
    "path": "test/calendario.test.js",
    "size": 6256,
    "sha256": "532e2827a7ae907eca0b1abb7e1d640c8709b6a9bb47978c8685a2b4f78340f7"
@@ -2985,8 +3000,8 @@
   },
   {
    "path": "test/cli-isolada.test.js",
-   "size": 2725,
-   "sha256": "57c4608b2e135a1a7de324266565345b056734d2e23fc112a523cbe0b3820f52"
+   "size": 2890,
+   "sha256": "e7a3f2df463c28b866e4fd327802e873fc18fd27a46454f7be185477954ff62b"
   },
   {
    "path": "test/cli-tools.test.js",
@@ -3690,8 +3705,8 @@
   },
   {
    "path": "version.mjs",
-   "size": 449,
-   "sha256": "033515a3ba009770670d810a3d5957f0384749a86db1078723cbcd736f85b6b6"
+   "size": 451,
+   "sha256": "a3d0c0e13b40adf5e66635ba1dc097ac388ce01762eef60098d0705b8670badf"
   }
  ]
 }

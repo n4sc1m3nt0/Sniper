@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.411 (round 411, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=411 · app=version.mjs ·
-app_sha256_12=4ccbefff4bac (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=412 · app=version.mjs ·
+app_sha256_12=256b103ec85b (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=aa193ddeca45 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 411) · matches the
+changelog_sha256_12=acfc24c99807 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 412) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 412):** o dono disse `avança` (sem decisões abertas na R411; CLAUDE.md §1b; nenhum gate marcado): a **C5.4h4** (D371) fica **feita** para a raiz, sem mexer em `src/`: `scripts/cobertura.js` corre os testes com a cobertura do Node, lê o lcov e compara com `cobertura.limiares.json` (89 ficheiros de `src/`, linhas e ramos, no valor medido; só sobem com `--escrever`; falha também se um ficheiro com limiar deixa de aparecer). O `npm run check` corre-o no lugar do primeiro passo, por isso o CI faz-o cumprir numa só corrida. `test/c54h4-cobertura-por-ficheiro.test.js` (10, vistos a falhar antes), 12 de 13 mutantes vermelhos (o 13.º é equivalente: a tolerância de 1e-9). **Mudei um teste antigo:** `test/cli-isolada.test.js` (o passo agora corre `scripts/cobertura.js`; a CLI continua fora). **Não corrido:** a `cli/` (a **h4b** mede-a e dá-lhe limiar), o macOS (limiares medidos no Linux; ramos que dependam da plataforma podem diferir), o CI a sério. **Open decisions (R412): nenhuma. Próxima tarefa:** a **h4b** (cobertura da `cli/`: medir e dar limiar; é dela que a auditoria não tinha número); depois a C5.4i (medir o custo do `appendFileSync`); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 411):** o dono disse `instala npm chicla e avança` (D392 aceite com o `avança`, CLAUDE.md §1b; nenhum gate marcado): a **C5.4h3b** (AN-M3, `inscrever.js`) fica **feita**, só em testes: `test/c54h3b-inscrever-ramos.test.js` (37). Em processo: a escolha da turma, as reconciliações com a lista (incerta, gravada, antes da 1.ª gravação), o clique em «Gravar» (simulação e a sério, com página falsa) e a confirmação pela lista e pelo feed. Como programa, com uma pré-carga que troca o Chromium, o login, o aquecimento, o ciclo e as notificações: o `main` (sessão, tempo máximo, aquecimento, modo, paragem em cada ponto, erros, ficheiros) e a linha de comandos (regra 5 e erro fatal). **Cobertura** (suite inteira): `inscrever.js` de 77,0 % das linhas e 76,4 % dos ramos para 100 % e 97,4 %. **Mutantes:** 25 de 25 vermelhos. **Corrido:** raiz 1176/1176, `tsc` limpo. **Não corrido:** a `cli/` (não mexida), o `inscrever` com o Chromium e o site a sério, o macOS, `npm run check` num só comando, o CI. **Notado, não mexido:** com a paragem durante o ciclo, o `main` guarda na mesma o `resultado-*.json` do que o ciclo devolveu (só a pausa é protegida); agora fixado por teste. **Open decisions (R411): nenhuma. Próxima tarefa:** a **h4** (limiar mínimo de cobertura por ficheiro no CI, D371; valores de partida no CHANGELOG da R409; mexe no `.github/workflows/ci.yml`); a C5.4l e a R5a pedem o `ok` à parte.
 

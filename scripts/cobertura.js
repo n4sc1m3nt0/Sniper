@@ -1,0 +1,114 @@
+'use strict';
+// C5.4h4 (AN-M3): limiar mínimo de cobertura por ficheiro. Corre os testes da raiz com a cobertura do Node (relatório lcov, que dá linhas e
+// ramos por ficheiro) e compara cada ficheiro de `cobertura.limiares.json` com o que mediu. Só gera falha, nunca baixa um limiar: `--escrever`
+// só os sobe. O `npm run check` corre isto no lugar do primeiro passo, por isso é uma só corrida da suite.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const RAIZ = path.join(__dirname, '..');
+const LIMIARES = path.join(RAIZ, 'cobertura.limiares.json');
+const GLOB = 'test/**/*.test.js'; // a mesma da raiz: os testes da `cli/` não entram (D86)
+
+/**
+ * @param {string} texto lcov
+ * @returns {Record<string, { linhas: [number, number], ramos: [number, number] }>} por ficheiro: [cobertas, totais]
+ */
+function lerLcov(texto) {
+    /** @type {Record<string, { linhas: [number, number], ramos: [number, number] }>} */
+    const medido = {};
+    /** @type {any} */
+    let atual = null;
+    for (const linha of texto.split(/\r?\n/)) {
+        const [chave, ...resto] = linha.split(':');
+        const valor = resto.join(':');
+        if (chave === 'SF') atual = medido[valor] = { linhas: [0, 0], ramos: [0, 0] };
+        else if (!atual) continue;
+        else if (chave === 'LF') atual.linhas[1] = Number(valor);
+        else if (chave === 'LH') atual.linhas[0] = Number(valor);
+        else if (chave === 'BRF') atual.ramos[1] = Number(valor);
+        else if (chave === 'BRH') atual.ramos[0] = Number(valor);
+        else if (linha === 'end_of_record') atual = null;
+    }
+    return medido;
+}
+
+/** Nada por cobrir (total 0) conta como 100 %. @param {[number, number]} par */
+const percentagem = ([cobertas, total]) => (total === 0 ? 100 : (100 * cobertas) / total);
+
+/** @param {ReturnType<typeof lerLcov>} medido @param {Record<string, { linhas: number, ramos: number }>} limiares @returns {string[]} */
+function avaliar(medido, limiares) {
+    /** @type {string[]} */
+    const falhas = [];
+    for (const [ficheiro, minimo] of Object.entries(limiares)) {
+        const m = medido[ficheiro];
+        if (!m) { falhas.push(`${ficheiro}: sem cobertura medida (apagado, renomeado ou já nenhum teste o carrega)`); continue; }
+        for (const tipo of /** @type {const} */ (['linhas', 'ramos'])) {
+            const p = percentagem(m[tipo]);
+            if (p + 1e-9 < minimo[tipo]) falhas.push(`${ficheiro}: ${tipo} ${p.toFixed(1)} % < ${minimo[tipo].toFixed(1)} %`);
+        }
+    }
+    return falhas;
+}
+
+/** Os limiares novos: o maior entre o que havia e o que se mediu (a uma casa decimal, para baixo); acrescenta os ficheiros de `src/`. */
+function subir(/** @type {ReturnType<typeof lerLcov>} */ medido, /** @type {Record<string, { linhas: number, ramos: number }>} */ limiares) {
+    const baixo = (/** @type {number} */ p) => Math.floor(p * 10 + 1e-9) / 10;
+    /** @type {Record<string, { linhas: number, ramos: number }>} */
+    const novo = { ...limiares };
+    for (const [ficheiro, m] of Object.entries(medido)) {
+        if (!ficheiro.startsWith('src/')) continue;
+        const antes = limiares[ficheiro] || { linhas: 0, ramos: 0 };
+        novo[ficheiro] = { linhas: Math.max(antes.linhas, baixo(percentagem(m.linhas))), ramos: Math.max(antes.ramos, baixo(percentagem(m.ramos))) };
+    }
+    return Object.fromEntries(Object.entries(novo).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/** @param {string[]} argv @param {(mensagem: string) => void} [dizer] @param {typeof spawnSync} [correr] quem corre os testes (injetável, para os provar sem correr a suite) @returns {number} o código de saída */
+function main(argv, dizer = console.log, correr = spawnSync) {
+    const valorDe = (/** @type {string} */ opcao) => (argv.includes(opcao) ? argv[argv.indexOf(opcao) + 1] : undefined);
+    const ficheiroLimiares = valorDe('--limiares') || LIMIARES;
+    /** @type {Record<string, { linhas: number, ramos: number }>} */
+    let limiares;
+    try {
+        const j = JSON.parse(fs.readFileSync(ficheiroLimiares, 'utf8'));
+        if (j.versao !== 1 || !j.ficheiros || typeof j.ficheiros !== 'object') throw new Error('falta `versao: 1` ou `ficheiros`');
+        limiares = j.ficheiros;
+    } catch (err) {
+        dizer(`Ficheiro de limiares inválido (${path.basename(ficheiroLimiares)}): ${/** @type {Error} */ (err).message}`);
+        return 1;
+    }
+
+    let ficheiroLcov = valorDe('--lcov');
+    if (!ficheiroLcov) {
+        const pastaTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-cobertura-'));
+        ficheiroLcov = path.join(pastaTmp, 'cobertura.lcov');
+        const r = correr(process.execPath, ['--test', '--experimental-test-coverage', '--test-reporter=spec', '--test-reporter-destination=stdout',
+            '--test-reporter=lcov', `--test-reporter-destination=${ficheiroLcov}`, GLOB], { cwd: RAIZ, stdio: 'inherit' });
+        if (r.error) { dizer(`Não foi possível correr os testes: ${r.error.message}`); return 1; }
+        if (r.status !== 0) return r.status || 1; // testes vermelhos: não se avalia a cobertura
+    }
+    let medido;
+    try { medido = lerLcov(fs.readFileSync(ficheiroLcov, 'utf8')); } catch (err) { dizer(`Não consegui ler o relatório de cobertura: ${/** @type {Error} */ (err).message}`); return 1; }
+
+    if (argv.includes('--escrever')) {
+        const novo = subir(medido, limiares);
+        fs.writeFileSync(ficheiroLimiares, `${JSON.stringify({ versao: 1, ficheiros: novo }, null, 2)}\n`);
+        dizer(`Limiares regravados (só sobem): ${Object.keys(novo).length} ficheiro(s).`);
+        return 0;
+    }
+    const falhas = avaliar(medido, limiares);
+    if (falhas.length) {
+        dizer(`Cobertura abaixo do limiar em ${falhas.length} caso(s):`);
+        for (const f of falhas) dizer(`  ${f}`);
+        dizer('Escreve testes para o que perdeu cobertura. Os limiares só sobem (`node scripts/cobertura.js --escrever`); baixar um é mudar uma regra e pede o `ok` do dono.');
+        return 1;
+    }
+    dizer(`Cobertura por ficheiro: ${Object.keys(limiares).length} ficheiro(s) cumprem o limiar.`);
+    return 0;
+}
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
+
+module.exports = { lerLcov, percentagem, avaliar, subir, main, GLOB };
