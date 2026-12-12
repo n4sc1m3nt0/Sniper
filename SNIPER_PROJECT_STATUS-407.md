@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.397 (round 397, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=406 · app=version.mjs ·
-app_sha256_12=1e482900fdc3 (of everything below the app file's own
+**Fingerprint:** seq=407 · app=version.mjs ·
+app_sha256_12=a4028934be27 (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=37c0e0594f86 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 406) · matches the
+changelog_sha256_12=24f09e25bad5 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 407) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 407):** o dono disse `avança`: a **C5.4g** (AN-B4) fica **feita**: o mock ouve só em `127.0.0.1` e recusa corpos de POST acima de 1 MB com 413. `test/c54g-mock-so-em-loopback.test.js` (3, vistos a falhar antes; dois mutantes vermelhos). **Corrido:** raiz 1075/1075, `cli` 1396/1396, `tsc` limpo. **Não corrido:** o mock num Mac (`localhost` pode resolver para `::1`), `npm run check` num só comando, CI. **Open decisions (R407): nenhuma. Próxima tarefa:** a **C5.4h** (AN-M3: cobertura do caminho do dia D, em h1 a h4; a h1 é o `main()` do agendador contra o mock); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 406):** o dono disse `avança`: a **C5.4f** (AN-B3 e AN-B2) fica **feita**. O tópico do ntfy vai com `encodeURIComponent`; `mascararTexto` cobre `*_API_KEY`, `*_SECRET`, `ntfyTopic` e o segredo de `ntfy.sh/…` e `hc-ping.com/…`. **A validação do formato do tópico não se fez** (D372: não recusar o atual; a rotação é a G-30, do dono). `test/c54f-ntfy-e-mascara.test.js` (11, vistos a falhar antes; dois mutantes vermelhos). **Corrido:** raiz 1072/1072, `cli` 1396/1396, `tsc` limpo. **Não corrido:** push real, pacote de diagnóstico a sério, `npm run check` num só comando, CI. **Open decisions (R406): nenhuma. Próxima tarefa:** a **C5.4g** (AN-B4: o mock a ouvir só em `127.0.0.1` e com limite de 1 MB no corpo dos POST); depois a C5.4h; a C5.4l e a R5a pedem o `ok` à parte.
 

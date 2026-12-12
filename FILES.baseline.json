@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-11T23:52:25.448Z",
- "seal": "484722383167c1bcad8bb30644eaedd76efcbed28de89a6c2d2a1d8221c09bc2",
+ "created": "2026-12-12T00:01:06.115Z",
+ "seal": "36d50ef8a9dc83ff3a2a199edf6bbd28e9fc95c533d74469bfd5b34a99327dda",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 26978,
-   "sha256": "0c8b1ea72f1f5172299414876ba8442592f6d6e8a515f2ce8c2eaa87d91b7941"
+   "size": 28140,
+   "sha256": "5539cd988c4d7fdf1e3372637762c77973cdb084698888ee2e5cfc6f6bcb88ec"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37325,
-   "sha256": "e901df8c18ee8e56cdf79249251a2c4c0bc3d6b2435fd1135eeef0749fac1e9b"
+   "size": 37377,
+   "sha256": "8e7aa9766ce5001f75d1ed667c6b583f58aadc43098eec2b8d21a73841749a11"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 210062,
-   "sha256": "ffa0dd9d24504452a2f7af7203f0aec341bec5da3c3d29e88205615ddef7ce75"
+   "size": 210142,
+   "sha256": "7d374a63d7e48ca7b83c6c052f342041b9d0558f1b3f66851dd6893fdbb985ca"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-406.md",
-   "size": 882709,
-   "sha256": "87067442cee32ed30c698709eb6afc1136210f20e59a24303c7a9e423856cbf8"
+   "path": "SNIPER_PROJECT_STATUS-407.md",
+   "size": 883343,
+   "sha256": "3c71dabccce3bfb2011b833f0aa76c91230d80ec7633691f47a22cf28752fe77"
   },
   {
    "path": "chicla.policy.json",
@@ -2370,8 +2370,8 @@
   },
   {
    "path": "mock/servidor.js",
-   "size": 26426,
-   "sha256": "720c8f67ef37b19216248bebb81d72f20fa7843b1fd162136df597f12f6894af"
+   "size": 27566,
+   "sha256": "242d69350129034adaf0887d394ec8a58d0d6c84623ac3b0d8510fd79712c716"
   },
   {
    "path": "package-lock.json",
@@ -2912,6 +2912,11 @@
    "path": "test/c54f-ntfy-e-mascara.test.js",
    "size": 2844,
    "sha256": "c94beaffc58175f2f9da8eb14fb1506a4ef71fa52701b4822067e7a685c11434"
+  },
+  {
+   "path": "test/c54g-mock-so-em-loopback.test.js",
+   "size": 3271,
+   "sha256": "f7ef5980aa3f50d4214b9d568aac1d267dc19e1b01e1d63444a6846559061d52"
   },
   {
    "path": "test/calendario.test.js",
@@ -3661,7 +3666,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "ef33d2d3797f173f3c7c0e53527f55eec4fae0163cf7f5f97a9418f7a34c601c"
+   "sha256": "0f3d0edfd39260b84affab952937510b1343b19b307955f337795f22ca4afc25"
   }
  ]
 }

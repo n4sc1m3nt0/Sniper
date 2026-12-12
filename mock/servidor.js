@@ -339,11 +339,31 @@ function eventosDoMock(startMs, endMs) {
 // ---------------------------------------------------------------------------
 // Servidor
 // ---------------------------------------------------------------------------
-function lerCorpo(req) {
+/** C5.4g (AN-B4): o corpo de um POST passa de 1 MB, o mock recusa com 413 (a ligação fecha-se); o mock aceita qualquer credencial, por isso não lê sem limite. */
+const LIMITE_DO_CORPO = 1024 * 1024;
+
+/**
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} [res] se vier, um corpo acima do limite responde 413 e devolve `null`
+ */
+function lerCorpo(req, res) {
     return new Promise((resolve) => {
         let dados = '';
-        req.on('data', chunk => { dados += chunk; });
-        req.on('end', () => resolve(querystring.parse(dados)));
+        let tamanho = 0;
+        let recusado = false;
+        req.on('data', chunk => {
+            if (recusado) return;
+            tamanho += chunk.length;
+            if (tamanho > LIMITE_DO_CORPO) {
+                recusado = true;
+                dados = '';
+                if (res) { res.writeHead(413, { 'Content-Type': 'text/plain; charset=utf-8', Connection: 'close' }); res.end('Corpo demasiado grande (mock).'); }
+                resolve(null);
+                return;
+            }
+            dados += chunk;
+        });
+        req.on('end', () => { if (!recusado) resolve(querystring.parse(dados)); });
     });
 }
 
@@ -402,7 +422,8 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/nonio/security/login.do' && req.method === 'POST') {
-        await lerCorpo(req); // não validamos credenciais, é só um mock
+        if ((await lerCorpo(req, res)) === null) return; // C5.4g: acima de 1 MB já respondeu 413
+        // não validamos credenciais, é só um mock
         estado.sessaoCriadaEm = Date.now();
         res.writeHead(302, { Location: '/nonio/', 'Set-Cookie': 'mockSessao=1; Path=/' });
         return res.end();
@@ -447,7 +468,8 @@ const servidor = http.createServer(async (req, res) => {
 
     if (pathname === '/nonio/gravar.do' && req.method === 'POST') {
         const slug = /** @type {string} */ (query.get('id'));
-        const body = await lerCorpo(req);
+        const body = await lerCorpo(req, res);
+        if (body === null) return; // C5.4g: acima de 1 MB já respondeu 413
         if (MOCK_GRAVAR_DELAY_MS > 0) await new Promise(resolve => setTimeout(resolve, MOCK_GRAVAR_DELAY_MS));
         const chaveGravacao = `${slug}:${/** @type {any[]} */ ([]).concat(body.inscrever || []).sort().join(',')}`;
         if (temCenario('duplo-clique') && estado.gravacoes.has(chaveGravacao)) {
@@ -505,7 +527,7 @@ const servidor = http.createServer(async (req, res) => {
     enviar('Não encontrado (mock).', 404);
 });
 
-servidor.listen(PORTA, () => {
+servidor.listen(Number(PORTA), '127.0.0.1', () => { // C5.4g (AN-B4): só no loopback; o mock aceita qualquer credencial
     const portaReal = /** @type {import('node:net').AddressInfo} */ (servidor.address()).port;
     console.log(`[mock] A correr em http://localhost:${portaReal}`);
     console.log(`[mock] Aponta o bot com: MOCK_BASE_URL=http://localhost:${portaReal}`);

@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	84f5a91b	26978
+CHANGELOG.md	c2bf33a5	28140
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	927d3983	114905
+FILES.baseline.json	0de1ef90	115058
 README.md	002b4000	34583
-ROADMAP.md	332ef59e	210062
-SNIPER_PROJECT_STATUS-406.md	3a02f2cd	882709
+ROADMAP.md	13bdfdae	210142
+SNIPER_PROJECT_STATUS-407.md	7cae8e69	883343
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -472,7 +472,7 @@ docs/modelo/LEIA-ME.md	ac89540b	3084
 docs/modelo/SNIPER-CLI-INK.html	b9e48d10	204290
 docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
-mock/servidor.js	71eee8be	26426
+mock/servidor.js	eab0b28a	27566
 package-lock.json	b197303c	15131
 package.json	391d0a42	1986
 scripts/check.js	cb5d7851	2407
@@ -581,6 +581,7 @@ test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
 test/c54f-ntfy-e-mascara.test.js	a397616d	2844
+test/c54g-mock-so-em-loopback.test.js	7e73dd0b	3271
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -730,4 +731,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	1fe1d808	451
+version.mjs	d5eef5aa	451
