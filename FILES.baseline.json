@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-12T00:44:03.134Z",
- "seal": "82f8f13be3eee9d0c1e5fdf8c62e56675cf89bce04c9c3d0dc1b405cacd12294",
+ "created": "2026-12-12T01:01:48.105Z",
+ "seal": "e909780f47e858bd6f53618b91cc06686a920a568845ee3752142c7e8393755c",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 36042,
-   "sha256": "730a93210bae56b05c0b5e968b1bf812e1719d539201ed1a388c10770f960ed4"
+   "size": 39643,
+   "sha256": "5bd739c6721af0903fdbb52ccc1139cf310cadb750e68550750cc64fd0921cda"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37593,
-   "sha256": "67f6fbd32279cb904f3fbd6c8d6492aed537d8f73c6d86ac06172d3853c5918d"
+   "size": 37644,
+   "sha256": "7dc114baf4e05bba1dc016a9c4c3d71db4f482aba8f0b17c967af54113c2201b"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 210808,
-   "sha256": "cdf1cb819b491d7cf92ac534d2289e294532fbc377e6580e0a81708096ae0dd7"
+   "size": 211058,
+   "sha256": "e9a624c42e6d5bb3f94d2dffafe36f15cfc501e775b28061229da823aa79ffa2"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-410.md",
-   "size": 887491,
-   "sha256": "85f88211056fce66b741792f5edb8c67b486add3539ddee9a294f2273335f4dc"
+   "path": "SNIPER_PROJECT_STATUS-411.md",
+   "size": 888949,
+   "sha256": "f02567ed8fffcc5d27abdb4f02a7f2c17507d39a2b836b5bf4bb18671377bf63"
   },
   {
    "path": "chicla.policy.json",
@@ -2939,6 +2939,11 @@
    "sha256": "351cb4c07a441072e3a0370a84a5688ecf31eda07bec886ad80295fe0e241c95"
   },
   {
+   "path": "test/c54h3b-inscrever-ramos.test.js",
+   "size": 37446,
+   "sha256": "b79b28db85c8d0a276bc00d86be621bae0fbfa4109fac5682b0a2f4ddd33d7f7"
+  },
+  {
    "path": "test/calendario.test.js",
    "size": 6256,
    "sha256": "532e2827a7ae907eca0b1abb7e1d640c8709b6a9bb47978c8685a2b4f78340f7"
@@ -3686,7 +3691,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "737c7d774f13e366ae7d20ad8b9a58dcabd348f2646290a28b31993e9998258f"
+   "sha256": "033515a3ba009770670d810a3d5957f0384749a86db1078723cbcd736f85b6b6"
   }
  ]
 }
