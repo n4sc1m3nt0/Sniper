@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.409 (round 409, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.410 (round 410, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=409 · app=version.mjs ·
-app_sha256_12=b38789f170f7 (of everything below the app file's own
+**Fingerprint:** seq=410 · app=version.mjs ·
+app_sha256_12=c8d6a9167a89 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=f80854e7dc98 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 409) · matches the
+changelog_sha256_12=985950fe4619 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 410) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 410):** o dono disse `avança` (sem decisões abertas na R409; CLAUDE.md §1b; nenhum gate marcado): a **C5.4h3**. **Parti-a em h3a (`vigia.js`, feita) e h3b (`inscrever.js`)** (**D392**, por responder) e fiz a **h3a**, só em testes: `test/c54h3a-vigia-ciclo-e-erros.test.js` (17) corre `vigiar` em processo com o Chromium, o login, a navegação e a leitura falsos e o `Date` simulado (recusa com o agendador vivo, duração e credenciais inválidas, `HEADLESS`, `auth.json`, login só se preciso, browser sempre fechado, UC não encontrada, e o ciclo: quatro rondas exatas, avisa quando a vaga abre, não repete e volta a avisar se fecha e reabre, para no limite) e o ficheiro como programa (opções da linha de comandos e agendador vivo). **Cobertura** (suite inteira): `vigia.js` de 80,3 % das linhas e 18,2 % dos ramos para 100 % e 100 %. **Mutantes:** 16 de 18 vermelhos; os dois que sobreviveram são equivalentes por pares (o `break` e a condição do `while` param o ciclo no mesmo ponto; juntos, vermelho). **Corrido:** raiz 1139/1139, `tsc` limpo. **Não corrido:** a `cli/` (não mexida), o vigia com o Chromium e o site a sério, o macOS, `npm run check` num só comando, o CI. **Open decisions (R410): D392** (partir a C5.4h3 em h3a, feita, e h3b, `inscrever.js`; sugestão: sim; razão: `inscrever.js` tem 77 % das linhas e blocos grandes por cobrir, o que pede uma ronda própria). **Próxima tarefa:** a **h3b**; depois a h4 (limiar por ficheiro no CI, D371; valores de partida no CHANGELOG da R409); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 409):** o dono disse `instala npm chicla e avança` (sem decisões abertas na R408; CLAUDE.md §1b; nenhum gate marcado): a **C5.4h2** (AN-M3, a 2.ª das quatro fatias da C5.4h) fica **feita**, só em testes: `test/c54h2-warmup-e-preflight.test.js` (40) prova `esperar` e `aquecerSessao` (alvo inválido ou passado, minutos e desvio do relógio, 5xx a partir do 500, login e falha da renovação, abort em três momentos, o pedido na página e os 8 s) e o `preflight` (`main` com config em falta, credenciais, disco, relógio inacessível e canais de alerta; `--login` com o Chromium, o login e a lista substituídos; o ficheiro corrido como programa, com saída 0 e 1 e o agendador vivo recusado). **Cobertura** (suite inteira): `warmup.js` de 60,7 % para 100 % das linhas e `preflight.js` de 33,8 % para 100 %. **17 mutantes vermelhos** (um sobrevivia, o 500 exato, e apertei o teste). **Corrido:** raiz 1122/1122, `tsc` limpo. **Não corrido:** a `cli/` (não mexida), o `--login` com o Chromium e a conta a sério, a escrita das medidas da prontidão a partir do `main`, o macOS, `npm run check` num só comando, o CI. **Notado, não mexido:** o preflight lê `./config.json` e `auth.json` da pasta atual, por isso corre-se na raiz. **Corrigido:** a linha «Current version» (estava em v2.0.397). **Open decisions (R409): nenhuma. Próxima tarefa:** a **C5.4h3** (ramos de `vigia.js`, 18 %, e de `inscrever.js`); depois a h4 (limiar por ficheiro no CI, D371; os valores de partida estão no CHANGELOG da R409); a C5.4l e a R5a pedem o `ok` à parte.
 

@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	16a75b49	33608
+CHANGELOG.md	92fc932d	36042
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	bd13a35e	115536
+FILES.baseline.json	56fe2fc0	115695
 README.md	002b4000	34583
-ROADMAP.md	827a3392	210581
-SNIPER_PROJECT_STATUS-409.md	12d488d5	885909
+ROADMAP.md	90c443ee	210808
+SNIPER_PROJECT_STATUS-410.md	8d785e39	887491
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -585,6 +585,7 @@ test/c54f-ntfy-e-mascara.test.js	a397616d	2844
 test/c54g-mock-so-em-loopback.test.js	7e73dd0b	3271
 test/c54h1-agendador-main-contra-o-mock.test.js	f7437fbe	7952
 test/c54h2-warmup-e-preflight.test.js	138a69f1	29467
+test/c54h3a-vigia-ciclo-e-erros.test.js	72af23c2	15332
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -734,4 +735,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	985816e5	449
+version.mjs	df2c1beb	449
