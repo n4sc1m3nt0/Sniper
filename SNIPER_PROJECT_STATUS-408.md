@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.397 (round 397, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=407 · app=version.mjs ·
-app_sha256_12=a4028934be27 (of everything below the app file's own
+**Fingerprint:** seq=408 · app=version.mjs ·
+app_sha256_12=e134ee610603 (of everything below the app file's own
 fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=24f09e25bad5 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 407) · matches the
+changelog_sha256_12=c777366141cc (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 408) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 408):** o dono disse `avança`: a **C5.4h1** (AN-M3, a 1.ª das quatro fatias da C5.4h) fica **feita**, só em testes: `test/ajudas/correr-agendador.js` e `test/c54h1-agendador-main-contra-o-mock.test.js` (7) correm o `main()` do agendador contra o mock (NO-GO do relógio, do computador e do T-60, sucesso à primeira, três tentativas, lock vivo, sessão ocupada) e provam o lock e a sessão libertados. `agendar.js`: de 39,6 % para cerca de 87 % das linhas (70 % dos ramos). Três mutantes vermelhos (um sobrevivia e apertei o teste). **Corrido:** raiz 1082/1082, `cli` 1396/1396, `tsc` limpo. **Não corrido:** horas H no futuro (esperas T-60/T-10/T-2: pedem relógio injetado), macOS, `npm run check` num só comando, CI. **Open decisions (R408): nenhuma. Próxima tarefa:** a **C5.4h2** (`warmup.js` 60,7 % e `preflight.js` 33,8 %); depois h3 (ramos de `vigia.js` e `inscrever.js`) e h4 (limiar por ficheiro no CI, D371); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 407):** o dono disse `avança`: a **C5.4g** (AN-B4) fica **feita**: o mock ouve só em `127.0.0.1` e recusa corpos de POST acima de 1 MB com 413. `test/c54g-mock-so-em-loopback.test.js` (3, vistos a falhar antes; dois mutantes vermelhos). **Corrido:** raiz 1075/1075, `cli` 1396/1396, `tsc` limpo. **Não corrido:** o mock num Mac (`localhost` pode resolver para `::1`), `npm run check` num só comando, CI. **Open decisions (R407): nenhuma. Próxima tarefa:** a **C5.4h** (AN-M3: cobertura do caminho do dia D, em h1 a h4; a h1 é o `main()` do agendador contra o mock); a C5.4l e a R5a pedem o `ok` à parte.
 

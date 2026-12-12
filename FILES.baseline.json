@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-12T00:01:06.115Z",
- "seal": "36d50ef8a9dc83ff3a2a199edf6bbd28e9fc95c533d74469bfd5b34a99327dda",
+ "created": "2026-12-12T00:12:10.045Z",
+ "seal": "fd254a7db4a6446808c95384ec26cb47564c750bebf6a86bb0b9608fd5fd7caa",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 28140,
-   "sha256": "5539cd988c4d7fdf1e3372637762c77973cdb084698888ee2e5cfc6f6bcb88ec"
+   "size": 30325,
+   "sha256": "ae552b972fc95f61c2f4fa12695e78d4fa915ffff328562763ded9eaeb918b1a"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37377,
-   "sha256": "8e7aa9766ce5001f75d1ed667c6b583f58aadc43098eec2b8d21a73841749a11"
+   "size": 37485,
+   "sha256": "c6eccb42b2ac11f222d8b0bed0a6903d0eb4bed8ce33fb1e4e2efb516e540146"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 210142,
-   "sha256": "7d374a63d7e48ca7b83c6c052f342041b9d0558f1b3f66851dd6893fdbb985ca"
+   "size": 210400,
+   "sha256": "f04c7cd15ccb848e3b7cf966831ad7708ce5e9acc7da2891d7e9291da4e058d7"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-407.md",
-   "size": 883343,
-   "sha256": "3c71dabccce3bfb2011b833f0aa76c91230d80ec7633691f47a22cf28752fe77"
+   "path": "SNIPER_PROJECT_STATUS-408.md",
+   "size": 884333,
+   "sha256": "c6795839f84aec3e40f8e0f520b72a9e2d30c642d276d4a6f9c62a7850586b28"
   },
   {
    "path": "chicla.policy.json",
@@ -2864,6 +2864,11 @@
    "sha256": "bfd29a9ea24cc37cfb5f8e34f8b7c75cc0e4e43194b755ddd04a7cf20b01875a"
   },
   {
+   "path": "test/ajudas/correr-agendador.js",
+   "size": 1569,
+   "sha256": "c274751f515822adc88bb60fa04835b18c57df255e4e84cad3cfe82c4895f8da"
+  },
+  {
    "path": "test/anonimizar-aluno.test.js",
    "size": 6551,
    "sha256": "fb18b6b4a53cfe45a516aedca4c52d2453f3bbcfd3c44a4550081a0c26ab1ffe"
@@ -2917,6 +2922,11 @@
    "path": "test/c54g-mock-so-em-loopback.test.js",
    "size": 3271,
    "sha256": "f7ef5980aa3f50d4214b9d568aac1d267dc19e1b01e1d63444a6846559061d52"
+  },
+  {
+   "path": "test/c54h1-agendador-main-contra-o-mock.test.js",
+   "size": 7952,
+   "sha256": "cd7d21e2a9122b462bdaabf0bad66ac2d2a2b435c64c82dd25bbec6bd7684130"
   },
   {
    "path": "test/calendario.test.js",
@@ -3666,7 +3676,7 @@
   {
    "path": "version.mjs",
    "size": 451,
-   "sha256": "0f3d0edfd39260b84affab952937510b1343b19b307955f337795f22ca4afc25"
+   "sha256": "859d35389d409c8b00a80bd6fac5df1ca44818ed09d465ca0738069314dd299c"
   }
  ]
 }
