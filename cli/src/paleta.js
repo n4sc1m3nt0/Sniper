@@ -17,7 +17,7 @@ export const COMANDOS = Object.freeze([
 export const EXCLUIDOS = Object.freeze([
     'inscrever-agora', 'agendar', 'limpar', 'login-manual', 'capturar', 'ensaio', 'ensaio-caos', 'preflight',
     'verificar', 'deriva', 'listar', 'exportar', 'vigia', 'configurar', 'ler-plataforma', 'prontidao', 'vigia-plataforma', 'autopiloto', 'otimizar', 'anonimizar',
-    'test', 'cli:test', 'cli', 'check', 'typecheck', 'mock', 'medir-espaco'
+    'test', 'cli:test', 'cli', 'check', 'typecheck', 'mock', 'medir-espaco', 'postinstall'
 ]);
 
 /** Minúsculas e sem acentos, para a pesquisa (D105). */

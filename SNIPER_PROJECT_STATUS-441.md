@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=440 · app=version.mjs ·
-app_sha256_12=5e6787bc3cef (of everything below the app file's own
+**Fingerprint:** seq=441 · app=version.mjs ·
+app_sha256_12=b25c4a622037 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=4cbd1c811bce (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 440) · matches the
+changelog_sha256_12=8d66cc103e82 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 441) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 441):** o dono disse `ok`: **as decisões 1 a 26 da R440 ficam aceites** e a **C7** (beta estável) avança pela ordem das fases, em trabalho autónomo. **Fase A1 feita (decisão 19):** o `npm install` da raiz instala a `cli/` (postinstall) e a CLI, sem as dependências, explica em português e sai com 1. **Corrido:** `npm run check` e os testes e a cobertura da CLI (`node scripts/cobertura.js --cli`: 1399/1399, 51 ficheiros no limiar); 3 de 3 mutantes vermelhos; o `postinstall` numa pasta vazia. **Não corrido:** o CI, macOS, Windows. **Open decisions (R441): nenhuma.** **Próxima tarefa:** a **A2** (decisão 18, U8: `docs/OUTRO-ALUNO.md`).
 
 **Last updated (round 440):** ronda de análise e docs, sem código. O dono pediu um olhar novo (velocidade e resistência no dia D, o iA para qualquer aluno) e uma última auditoria à CLI e à UX, para fechar o plano de melhorias numa **beta estável antes do site**. **Feito:** `docs/AUDIT-CLI-UX-RONDA-440.md`: o percurso de um aluno novo executado num terminal simulado e o iA contra o mock; 1 alta (U1: seguir o README deixa a CLI a rebentar), 7 médias, 6 baixas; o plano em seis fases (cartão **C7** no ROADMAP) e as **decisões 1 a 26**, cada uma com sugestão. **Corrido:** a CLI num terminal simulado (100×30, 100×32, 80×24), o iA contra o mock (simulação), a medição da reação à abertura no mock, `npm run check` (ver o CHANGELOG). **Não corrido:** o site real, Terminal.app, macOS, Windows, rato real, leitor de ecrã, o CI. **Open decisions (R440): 1 a 26** (ver o «Next up»). **Próxima tarefa:** a resposta do dono às decisões; depois a C7 pela ordem A → F.
 
@@ -68,6 +70,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 441: beta A1: o `npm install` instala a CLI; sem dependências a CLI explica (decisões 1 a 26 aceites).
 - Done: round 440: auditoria final à CLI e à UX (1 alta, 7 médias, 6 baixas) e o plano da beta (C7, decisões 1 a 26 por aceitar).
 - Done: round 439: S2: o README pede o Node 22, como o `engines`; a Fase 9 fica fechada.
 - Done: round 438: S1: o `capturar` escreve as capturas a 0600 em pastas a 0700.
@@ -87,7 +90,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R436): nenhuma.** **Próxima tarefa:** a **C5.6** (auditoria de seguimento, só leitura: `ciclos`, `cicloDeInscricao`, `otimizador`, `leitorIcs` e `anonimizar` linha a linha, os ecrãs `ecra-*.js` da CLI e o `ensaio-caos`), depois o que ela pedir antes do site; a seguir, a **R5a** (o site, C6.3), que precisa do G-24 (do dono). Trabalho autónomo pedido pelo dono na R432 («faz tudo autonomamente até não haver nada para fazer antes do site»). O parágrafo antigo (R402) está em `docs/archive/status/status-archive-next-up-r402.md`.
+**Open decisions (R441): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **A2** (decisão 18, U8): reescrever `docs/OUTRO-ALUNO.md` à volta de `npm install` → `npm run cli` → iA, com o teste da versão do Node alargado a esse guia. Depois a fase **B**. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

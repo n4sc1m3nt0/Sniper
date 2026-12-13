@@ -46,6 +46,11 @@
       "ramos": 79.2,
       "ramosCobertos": 38
     },
+    "cli/src/carregar-entrada.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 6
+    },
     "cli/src/clique.js": {
       "linhas": 100,
       "ramos": 95.8,

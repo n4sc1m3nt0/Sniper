@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	23b49fb1	19930
+CHANGELOG.md	72e109d2	21122
 CLAUDE.md	559bc2d3	7832
-README.md	93ff1815	34583
-ROADMAP.md	aabbae44	214644
-SNIPER_PROJECT_STATUS-440.md	c4e5f254	36993
+README.md	ecdb34af	34757
+ROADMAP.md	9ad879bc	214683
+SNIPER_PROJECT_STATUS-441.md	6c3371cc	37830
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -23,6 +23,7 @@ cli/src/automacao.js	a702deed	18972
 cli/src/autopiloto.js	37f3d3b7	5792
 cli/src/boas-vindas-vistas.js	0ac0bb72	1192
 cli/src/campo-texto.js	9bed4cde	2744
+cli/src/carregar-entrada.js	345c7689	907
 cli/src/clique.js	e7ec968d	3323
 cli/src/configurar.js	aedc9fab	2195
 cli/src/consola.js	e2a2a172	3050
@@ -53,9 +54,9 @@ cli/src/mapa-ecras.js	a0035f4c	3958
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	d9f18c33	3635
 cli/src/onboarding.js	9e026d25	3986
-cli/src/paleta.js	302e37c7	2090
+cli/src/paleta.js	27e39f76	2105
 cli/src/pecas.js	634d3a57	8680
-cli/src/principal.js	2211001a	1092
+cli/src/principal.js	a8c935c5	1209
 cli/src/proposta.js	ae345faf	3175
 cli/src/proxima-ajuda.js	f7f75e8c	1238
 cli/src/raiz-do-projeto.js	6d57471e	1996
@@ -89,6 +90,7 @@ cli/test/app.test.js	d3ab8fd0	26495
 cli/test/arranque.test.js	594f62cc	4865
 cli/test/automacao.test.js	f285bd0a	17514
 cli/test/autopiloto.test.js	774ffe3f	8722
+cli/test/beta-a1-carregar-entrada.test.js	f6c68f39	1275
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/c2-raiz-do-projeto.test.js	5a4bea6c	3719
 cli/test/c4-escrita-duravel.test.js	3f9eea42	7297
@@ -481,7 +483,7 @@ docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
 mock/servidor.js	eab0b28a	27566
 package-lock.json	894fee07	15136
-package.json	67d55d02	1986
+package.json	af46ca24	2049
 scripts/arquivar-estado.js	06b20bf8	5299
 scripts/check.js	3f4cfa8e	2648
 scripts/claude-guarda.js	38d98211	6645
@@ -590,6 +592,7 @@ test/anonimizar-docentes.test.js	2e11f33c	7187
 test/anonimizar.test.js	f041a25b	5745
 test/aplicar-proposta.test.js	eb7226bb	5821
 test/autopiloto.test.js	fdae9659	12959
+test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -757,4 +760,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	5768a780	2494
 tsconfig.json	33c0ccb9	627
-version.mjs	d6400f94	449
+version.mjs	175de0a9	449

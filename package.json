@@ -35,7 +35,8 @@
     "medir-espaco": "node src/medir-espaco-cli.js",
     "mock": "node mock/servidor.js",
     "ensaio": "node src/testarFluxoSemelhante.js",
-    "ensaio-caos": "node src/ensaioCaos.js"
+    "ensaio-caos": "node src/ensaioCaos.js",
+    "postinstall": "npm --prefix cli ci --no-audit --no-fund"
   },
   "type": "commonjs",
   "dependencies": {
