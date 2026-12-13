@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=429 · app=version.mjs ·
-app_sha256_12=58421adf10b1 (of everything below the app file's own
+**Fingerprint:** seq=430 · app=version.mjs ·
+app_sha256_12=04e589910a2e (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=b4a72df33f4f (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 429) · matches the
+changelog_sha256_12=275662ba0c06 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 430) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 430):** o dono disse «sim, apaga o FILES.baseline.json» (**D-1** da R429, pedida à parte por ser um apagamento). **Feito:** `git rm FILES.baseline.json`; só o `make-delivery` o usava, e o `check-manifest --write` e o `bump-round` não o recriam. **Corrido:** `npm run check`. **Não corrido:** a `cli/` (não mexida), o CI, o macOS. **Notado, não mexido:** `docs/DESIGN-SITE-E-RELEASE.md` ainda o nomeia na lista do que fica fora do zip da release; o resto do notado na R429 continua. **Open decisions (R430): nenhuma.** **Próxima tarefa:** a **C5.4j-12** (`cicloDeInscricao.js`, `preflight.js`, `hostGuard.js`...).
 
 **Last updated (round 429):** o dono pediu «adapta o chicla deste projeto para o claude code; já não precisas de respeitar os limites de tarefas e as entregas» (**mudança de regra, pedida por ele**) e depois disse `ok` (fechar a ronda). **Feito:** `.claude/settings.json` com dois hooks: o SessionStart (`scripts/claude-inicio.js`: `npm ci` se faltar o chicla, `bump-round --verify`, `check-manifest` e o início deste ficheiro) e o PreToolUse (`scripts/claude-guarda.js`: trava o modo real escrito num comando ou armado no `.env`/ambiente ao correr o bot, e a leitura dos ficheiros privados; regras 1 e 2 do §5), mais `permissions.deny` para o Read. `CLAUDE.md` e `AGENTS.md` reescritos: sem o limite de três ficheiros e 200 linhas, a entrega é um commit no ramo da sessão (sem zip, `make-delivery` nem `git-plan`), nunca `bump-round` sobre um ficheiro LOST; itens 8 e 12 das instruções acima acompanham. **Reposto:** `src/turmaNaLista.js` (R362), que faltava no repositório desde a R379 (nunca entrou no git) e partia 43 testes e o `inscrever.js`; o dono deu o ficheiro e bate com o manifesto. **Corrido:** `npm run check` (raiz 1227/1227 com o limiar de cobertura, mock 36/36, `tsc` normal e estrito, consistência da ronda; o manifesto só acusava os 5 ficheiros novos, que este `bump-round` regista); 13 testes novos vistos a falhar antes; mutantes vermelhos (dois sobreviventes fechados com um teste e retirando um filtro redundante). A guarda travou o próprio agente três vezes nesta sessão (texto com a atribuição do modo real num comando). **Não corrido:** a `cli/`, o CI, o macOS, o arranque do hook numa sessão nova. **Notado, não mexido:** o README pede Node 18, o `package.json` exige 22; este ficheiro tem 904 KB e o CHANGELOG 35 rondas (o chicla sugere `chicla archive`); o CI do `main` falhava nas rondas 326 a 344; «Snapshot» e «Next up» estão parados (R380 e R402). **Open decisions (R429): D-1** (apagar `FILES.baseline.json`, que só servia às entregas em zip; apagar é do dono, à parte; sugestão: sim). **Próxima tarefa:** a **C5.4j-12** (`cicloDeInscricao.js`, `preflight.js`, `hostGuard.js`...).
 
@@ -642,6 +644,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 430: sai o `FILES.baseline.json` (só servia às entregas em zip).
 - Done: round 429: o chicla adaptado ao Claude Code (hooks de arranque e guarda, entrega por git, sem limite de tamanho) e `src/turmaNaLista.js` reposto.
 - Done: round 376: C5.4c-2 (AN-M2 fechada): resultado, pedidos, latências, zip do diagnóstico e log do ensaio a 0600, com o varrimento dos caminhos.
 - Done: round 380: C5.5e: `--help` e `--version` (`cli/src/ajuda-da-linha.js`).
