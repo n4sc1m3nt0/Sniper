@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=412 · app=version.mjs ·
-app_sha256_12=256b103ec85b (of everything below the app file's own
-fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=413 · app=version.mjs ·
+app_sha256_12=30b2cce1842e (of everything below the app file's own
+fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=acfc24c99807 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 412) · matches the
+changelog_sha256_12=8e236cab98be (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 413) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 413):** o dono disse `instala npm chicla e avança` e `ok` às D393 e D394 (CLAUDE.md §1b; nenhum gate marcado): a **C5.4h4b** fica **feita**. `scripts/cobertura.js --cli` mede a `cli/` (51 ficheiros de `cli/src/` com limiar, linhas 99,6 % e ramos 79,5 % no conjunto); o CI corre a `cli/` por esse script (**D394**) e os ramos toleram um ramo de oscilação (**D393**; as linhas, nada). `test/c54h4b-cobertura-da-cli.test.js` (10, vistos a falhar antes), 11 de 12 mutantes vermelhos (o 12.º é equivalente) e 3 de 3 da tolerância. **Mudei testes antigos:** `ci-workflow`, `c54h4`. **Corrido:** raiz 1195/1195, mock 36/36, `tsc` limpo, `cli` 1396/1396 em 8 blocos. **Não corrido:** o `npm run check` inteiro, a `cli/` numa só corrida, o macOS, o CI (tempo total perto dos 15 min de `timeout-minutes`; decisão tua se o subir). **Notado, não mexido:** a causa da oscilação dos ramos. **Open decisions (R413): nenhuma.** **Próxima tarefa:** a C5.4i (medir o custo do `appendFileSync`); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 412):** o dono disse `avança` (sem decisões abertas na R411; CLAUDE.md §1b; nenhum gate marcado): a **C5.4h4** (D371) fica **feita** para a raiz, sem mexer em `src/`: `scripts/cobertura.js` corre os testes com a cobertura do Node, lê o lcov e compara com `cobertura.limiares.json` (89 ficheiros de `src/`, linhas e ramos, no valor medido; só sobem com `--escrever`; falha também se um ficheiro com limiar deixa de aparecer). O `npm run check` corre-o no lugar do primeiro passo, por isso o CI faz-o cumprir numa só corrida. `test/c54h4-cobertura-por-ficheiro.test.js` (10, vistos a falhar antes), 12 de 13 mutantes vermelhos (o 13.º é equivalente: a tolerância de 1e-9). **Mudei um teste antigo:** `test/cli-isolada.test.js` (o passo agora corre `scripts/cobertura.js`; a CLI continua fora). **Não corrido:** a `cli/` (a **h4b** mede-a e dá-lhe limiar), o macOS (limiares medidos no Linux; ramos que dependam da plataforma podem diferir), o CI a sério. **Open decisions (R412): nenhuma. Próxima tarefa:** a **h4b** (cobertura da `cli/`: medir e dar limiar; é dela que a auditoria não tinha número); depois a C5.4i (medir o custo do `appendFileSync`); a C5.4l e a R5a pedem o `ok` à parte.
 

@@ -22,11 +22,11 @@ test('corre em push e pull request, em Ubuntu, com Node 22 (o do package.json)',
     assert.doesNotMatch(semComentarios, /macos|windows/i, 'macOS e Windows só quando os gates G-7 a G-9 saírem da suspensão (D201)');
 });
 
-test('instala com `npm ci` na raiz e na cli/ e corre `npm run check` e os testes da CLI', () => {
+test('instala com `npm ci` na raiz e na cli/ e corre `npm run check` e os testes da CLI (com o limiar de cobertura)', () => {
     assert.match(semComentarios, /run:\s*npm ci\s*$/m);
     assert.match(semComentarios, /run:\s*npm --prefix cli ci\s*$/m);
     assert.match(semComentarios, /run:\s*npm run check\s*$/m);
-    assert.match(semComentarios, /run:\s*npm --prefix cli test\s*$/m);
+    assert.match(semComentarios, /run:\s*node scripts\/cobertura\.js --cli\s*$/m); // C5.4h4b: os testes da CLI, com o limiar de cobertura (o `npm --prefix cli test` já não corre à parte)
     assert.ok(semComentarios.indexOf('npm ci') < semComentarios.indexOf('npm run check'), 'instalar antes de testar');
 });
 

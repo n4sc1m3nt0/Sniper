@@ -35,10 +35,10 @@ test('C5.4h4: a percentagem de nada por cobrir (total 0) é 100', () => {
 test('C5.4h4: passa no limiar exato e falha abaixo, em linhas e em ramos, dizendo qual', () => {
     const m = lerLcov(LCOV);
     assert.deepEqual(avaliar(m, { 'src/a.js': { linhas: 90, ramos: 50 }, 'src/b.js': { linhas: 100, ramos: 100 } }), []);
-    const f = avaliar(m, { 'src/a.js': { linhas: 90.1, ramos: 50.1 } });
+    const f = avaliar(m, { 'src/a.js': { linhas: 90.1, ramos: 75.1 } });
     assert.equal(f.length, 2);
     assert.match(f[0], /src\/a\.js: linhas 90\.0 % < 90\.1 %/);
-    assert.match(f[1], /src\/a\.js: ramos 50\.0 % < 50\.1 %/);
+    assert.match(f[1], /src\/a\.js: ramos 50\.0 % < 75\.1 %/);
 });
 
 test('C5.4h4: um ficheiro com limiar que não aparece na cobertura falha (foi apagado, renomeado ou já nenhum teste o carrega)', () => {
@@ -124,7 +124,7 @@ test('C5.4h4: o `npm run check` corre os testes pelo script da cobertura (uma s�
 test('C5.4h4: o ficheiro de limiares do projeto é válido: versão 1, só ficheiros que existem, valores de 0 a 100', () => {
     const j = JSON.parse(fs.readFileSync(path.join(RAIZ, 'cobertura.limiares.json'), 'utf8'));
     assert.equal(j.versao, 1);
-    const nomes = Object.keys(j.ficheiros);
+    const nomes = Object.keys(j.ficheiros).filter(n => !n.startsWith('cli/')); // os da `cli/` são da h4b
     assert.ok(nomes.length >= 20, 'cobre a maioria de `src/`');
     for (const n of nomes) {
         assert.ok(n.startsWith('src/') && fs.existsSync(path.join(RAIZ, n)), `${n} existe`);

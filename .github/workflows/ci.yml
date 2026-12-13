@@ -1,6 +1,6 @@
 # CI do Sniper (C6.1, D201). Sem segredos (D5), só Ubuntu por agora (macOS e Windows quando os gates G-7 a G-9 saírem da suspensão),
 # e nunca corre o bot: só o `npm run check` (testes com o limiar de cobertura por ficheiro de `cobertura.limiares.json`, mock, tipos,
-# consistência da ronda) e os testes da CLI.
+# consistência da ronda) e os testes da CLI, também com o limiar por ficheiro (`scripts/cobertura.js --cli`, C5.4h4b; é a única corrida deles).
 name: CI
 
 on:
@@ -28,4 +28,4 @@ jobs:
       - run: npm ci
       - run: npm --prefix cli ci
       - run: npm run check
-      - run: npm --prefix cli test
+      - run: node scripts/cobertura.js --cli

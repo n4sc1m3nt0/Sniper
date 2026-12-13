@@ -1,6 +1,210 @@
 {
   "versao": 1,
   "ficheiros": {
+    "cli/src/ajuda-da-linha.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/ao-vivo.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/app.js": {
+      "linhas": 99.7,
+      "ramos": 80.6
+    },
+    "cli/src/armar-gravacao.js": {
+      "linhas": 100,
+      "ramos": 76.2
+    },
+    "cli/src/aspeto.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/automacao.js": {
+      "linhas": 100,
+      "ramos": 69.7
+    },
+    "cli/src/autopiloto.js": {
+      "linhas": 100,
+      "ramos": 79
+    },
+    "cli/src/boas-vindas-vistas.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/campo-texto.js": {
+      "linhas": 100,
+      "ramos": 79.2
+    },
+    "cli/src/clique.js": {
+      "linhas": 100,
+      "ramos": 95.8
+    },
+    "cli/src/configurar.js": {
+      "linhas": 100,
+      "ramos": 90.9
+    },
+    "cli/src/consola.js": {
+      "linhas": 100,
+      "ramos": 73.5
+    },
+    "cli/src/credenciais.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/dados-demo.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/dados-estado.js": {
+      "linhas": 100,
+      "ramos": 72
+    },
+    "cli/src/dados-reais.js": {
+      "linhas": 98.7,
+      "ramos": 66.8
+    },
+    "cli/src/dry-run-do-env.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/ecra-ajuda.js": {
+      "linhas": 100,
+      "ramos": 89.2
+    },
+    "cli/src/ecra-arranque.js": {
+      "linhas": 100,
+      "ramos": 85.6
+    },
+    "cli/src/ecra-automacao.js": {
+      "linhas": 100,
+      "ramos": 68.4
+    },
+    "cli/src/ecra-autopiloto.js": {
+      "linhas": 100,
+      "ramos": 77.9
+    },
+    "cli/src/ecra-configuracoes.js": {
+      "linhas": 100,
+      "ramos": 82.9
+    },
+    "cli/src/ecra-configurar.js": {
+      "linhas": 100,
+      "ramos": 82.9
+    },
+    "cli/src/ecra-credenciais.js": {
+      "linhas": 100,
+      "ramos": 82.6
+    },
+    "cli/src/ecra-detalhes.js": {
+      "linhas": 100,
+      "ramos": 86.7
+    },
+    "cli/src/ecra-ensaio.js": {
+      "linhas": 100,
+      "ramos": 79.6
+    },
+    "cli/src/ecra-escolher-turmas.js": {
+      "linhas": 99.6,
+      "ramos": 82.8
+    },
+    "cli/src/ecra-paleta.js": {
+      "linhas": 100,
+      "ramos": 73.7
+    },
+    "cli/src/ensaio.js": {
+      "linhas": 100,
+      "ramos": 87.6
+    },
+    "cli/src/entrada.js": {
+      "linhas": 97.2,
+      "ramos": 69
+    },
+    "cli/src/escrever-env.js": {
+      "linhas": 100,
+      "ramos": 78.7
+    },
+    "cli/src/escrita-duravel.js": {
+      "linhas": 100,
+      "ramos": 78.5
+    },
+    "cli/src/fonte-do-rato.js": {
+      "linhas": 100,
+      "ramos": 70.9
+    },
+    "cli/src/fundo-terminal.js": {
+      "linhas": 96.2,
+      "ramos": 83.7
+    },
+    "cli/src/gravar-escolhas.js": {
+      "linhas": 100,
+      "ramos": 68.7
+    },
+    "cli/src/mapa-ecras.js": {
+      "linhas": 100,
+      "ramos": 100
+    },
+    "cli/src/modo-do-registo.js": {
+      "linhas": 100,
+      "ramos": 78.9
+    },
+    "cli/src/movimento.js": {
+      "linhas": 100,
+      "ramos": 74.2
+    },
+    "cli/src/onboarding.js": {
+      "linhas": 100,
+      "ramos": 88.6
+    },
+    "cli/src/paleta.js": {
+      "linhas": 100,
+      "ramos": 93.7
+    },
+    "cli/src/pecas.js": {
+      "linhas": 100,
+      "ramos": 89.4
+    },
+    "cli/src/principal.js": {
+      "linhas": 83.3,
+      "ramos": 50
+    },
+    "cli/src/proposta.js": {
+      "linhas": 96.4,
+      "ramos": 65.2
+    },
+    "cli/src/proxima-ajuda.js": {
+      "linhas": 100,
+      "ramos": 87
+    },
+    "cli/src/raiz-do-projeto.js": {
+      "linhas": 100,
+      "ramos": 89.2
+    },
+    "cli/src/rato.js": {
+      "linhas": 100,
+      "ramos": 94.4
+    },
+    "cli/src/regioes.js": {
+      "linhas": 100,
+      "ramos": 88
+    },
+    "cli/src/resumo-ao-sair.js": {
+      "linhas": 100,
+      "ramos": 82.8
+    },
+    "cli/src/tema.js": {
+      "linhas": 100,
+      "ramos": 84
+    },
+    "cli/src/titulo-janela.js": {
+      "linhas": 100,
+      "ramos": 88.2
+    },
+    "cli/src/trilho.js": {
+      "linhas": 100,
+      "ramos": 83.5
+    },
     "src/agendar.js": {
       "linhas": 89.2,
       "ramos": 73.3
