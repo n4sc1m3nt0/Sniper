@@ -4,9 +4,13 @@
 const SINAIS_EM_TODOS = ['SIGINT', 'SIGTERM'];
 const SINAIS_SO_NO_WINDOWS = ['SIGBREAK', 'SIGHUP'];
 
+/**
+ * @param {{ controller: AbortController, log?: (mensagem: string) => void, fecharBrowser?: () => unknown, emitter?: { on: Function, removeListener: Function }, plataforma?: string }} opcoes
+ */
 function instalarHandlersShutdown({ controller, log = (_mensagem) => {}, fecharBrowser = async () => {}, emitter = process, plataforma = process.platform }) {
+    /** @type {string | null} */
     let primeiroSinal = null;
-    const receberSinal = sinal => {
+    const receberSinal = (/** @type {string} */ sinal) => {
         if (controller.signal.aborted) return;
         primeiroSinal = sinal;
         log(`Sinal ${sinal} recebido; a parar o processamento e a guardar o estado.`);

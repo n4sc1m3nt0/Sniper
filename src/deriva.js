@@ -7,9 +7,10 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, classificarEstadoPagina } = require('./nucleo');
 
 const PASTA_FIXTURAS = path.join(__dirname, '..', 'test', 'fixtures', 'real');
-const slug = texto => normalizar(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const slug = (/** @type {string} */ texto) => normalizar(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/** @param {string} nome */
 function referenciaFixture(nome) {
     const ficheiro = fs.readdirSync(PASTA_FIXTURAS).find(f => /^\d{2}-.+\.html$/.test(f) && f.slice(3, -5) === slug(nome));
     if (!ficheiro) return null;
@@ -17,9 +18,10 @@ function referenciaFixture(nome) {
     return { ficheiro, estado: numero <= 5 ? 'inscricoes_abertas' : 'desconhecido' };
 }
 
+/** @param {any} page a página do Playwright (ou um duplo de teste) */
 async function assinaturaEstrutural(page) {
     return page.evaluate(() => Array.from(document.querySelectorAll('table.displaytable'), tabela => {
-        const normalizarTexto = valor => (valor || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+        const normalizarTexto = (/** @type {string | null | undefined} */ valor) => (valor || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
         const linhas = Array.from(tabela.querySelectorAll(':scope > tbody > tr'));
         const cabecalho = Array.from(tabela.querySelectorAll(':scope > thead th'), th => normalizarTexto(/** @type {HTMLElement} */ (th).innerText));
         const celulas = linhas.map(linha => linha.querySelectorAll(':scope > td').length);

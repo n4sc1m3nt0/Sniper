@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.426 (round 426, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.427 (round 427, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=426 · app=version.mjs ·
-app_sha256_12=9555586400f2 (of everything below the app file's own
+**Fingerprint:** seq=427 · app=version.mjs ·
+app_sha256_12=6c725524acbc (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=670725cbc7ac (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 426) · matches the
+changelog_sha256_12=b7dc82f5e817 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 427) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 427):** o dono disse `avança` (sem decisões abertas na R426; CLAUDE.md §1b): a **C5.4j-10** fica **feita**. `deriva.js`, `otimizar.js` e `shutdown.js` entram em `tsconfig.estrito.json` (13 erros a 0, só JSDoc). A pasta de trabalho da sessão perdeu-se e foi refeita a partir do zip da R426. **Corrido:** `tsc` normal e estrito, raiz completa; 3 de 3 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Open decisions (R427): nenhuma.** **Próxima tarefa:** a **C5.4j-11** (`proposta.js` e os 5 que dependem dela, por fatias; depois os restantes com erros). A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 426):** o dono disse `avança` (sem decisões abertas na R425; CLAUDE.md §1b): a **C5.4j-9** fica **feita**. `vigia.js`, `vigiaCore.js`, `exportarPagina.js` e `notificacoes.js` entram em `tsconfig.estrito.json` (21 erros a 0, só JSDoc). **Quatro ficheiros, não três:** o `vigia.js` importa a `notificacoes.js`; `email.js` ganha 1 linha de JSDoc (`FetchMinimo`). **Corrido:** `tsc` normal e estrito, raiz completa; 3 de 3 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Open decisions (R426): nenhuma.** **Próxima tarefa:** a **C5.4j-10** (as seguintes mais pequenas: `deriva.js`, `otimizar.js`, `shutdown.js`; depois `proposta.js` e os 5 que dependem dela). A C5.4l e a R5a pedem o `ok` à parte.
 

@@ -123,3 +123,8 @@ test('C5.4j-9: `vigia.js`, `vigiaCore.js`, `exportarPagina.js` e `notificacoes.j
     const e = lerJson('tsconfig.estrito.json');
     for (const f of ['src/vigia.js', 'src/vigiaCore.js', 'src/exportarPagina.js', 'src/notificacoes.js']) assert.ok(e.files.includes(f), f);
 });
+
+test('C5.4j-10: `deriva.js`, `otimizar.js` e `shutdown.js` estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/deriva.js', 'src/otimizar.js', 'src/shutdown.js']) assert.ok(e.files.includes(f), f);
+});

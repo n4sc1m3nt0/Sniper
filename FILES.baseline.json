@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T18:46:06.178Z",
- "seal": "4227d548869d2658f3974e4b2efd97c354b011ffebf57c34a7873bac9a3b56cf",
+ "created": "2026-12-13T19:14:36.297Z",
+ "seal": "c6de5a229fa4874ffbbaa679ddfe5088dc2733dd2885e4849c60428c8e87a113",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 67033,
-   "sha256": "799b96e416a82e075db3183cd3e71f6de2f4aad4fe8e186d410cdc8136099cf1"
+   "size": 68074,
+   "sha256": "b0f4162a95426e73e6150259f5dbc56434ab27a0201066acaefecc1925c96e98"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 37995,
-   "sha256": "430c47355d084caae002f1b84e1905a0da07172db343986f3158f5325a876b5c"
+   "sha256": "8210ee3ce7dfca72310ca365b5fecc13b5c0c53b45d5309923349b1a29acfa29"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 212464,
-   "sha256": "60fafe73b77ac66704e39b6ff5f378cbfa2bff6878d71585f96685f28d029775"
+   "size": 212523,
+   "sha256": "81b7fd81555ab9e529e411ee765542c4ff695c617c63bb208de5fce8d9edd73d"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-426.md",
-   "size": 902712,
-   "sha256": "57b121f7753f03c6995282687e0667e1f89daac0f816a9246a939bda43784d1f"
+   "path": "SNIPER_PROJECT_STATUS-427.md",
+   "size": 903359,
+   "sha256": "aed60ba031a033a004d57a1323357fb6e8d1406fb73a2f80521ad6dd08f382a0"
   },
   {
    "path": "chicla.policy.json",
@@ -2495,8 +2495,8 @@
   },
   {
    "path": "src/deriva.js",
-   "size": 4687,
-   "sha256": "fb62588edd754eb08c024b0038a2e4817657dfcc14f6d5e047881001f0c4cae1"
+   "size": 4854,
+   "sha256": "3b28c36cd9b5dbe8af3f89690fe3f397141038985916098635f11e1b1fbff01d"
   },
   {
    "path": "src/diagnostico.js",
@@ -2710,8 +2710,8 @@
   },
   {
    "path": "src/otimizar.js",
-   "size": 7568,
-   "sha256": "bd83af57d4fa4a4ce8d2456e2189d64e8a6857dfbf33dd543a11746c14bc4b62"
+   "size": 7754,
+   "sha256": "96bb15e3dd1dab332c7d1a45cfb38c993af9253f8809258bcd709c8165321bcc"
   },
   {
    "path": "src/pausaEntreRondas.js",
@@ -2810,8 +2810,8 @@
   },
   {
    "path": "src/shutdown.js",
-   "size": 1524,
-   "sha256": "7082af39549b4791a3d3061dd5c5ab0ca08f6a76f82e0b59ad15c733e0f72298"
+   "size": 1780,
+   "sha256": "1a6cd6b8075d7a1a93da94053789df80fd99ce512d140e5289b39ea2ce2de16e"
   },
   {
    "path": "src/telemetria.js",
@@ -2975,8 +2975,8 @@
   },
   {
    "path": "test/c54j-tipos-estritos.test.js",
-   "size": 6871,
-   "sha256": "3d8223b17943f54ee0b5ab9ea6781ab4f755a290b3830fbb8d7ef42b52298d32"
+   "size": 7129,
+   "sha256": "44e433969ed49c13db885ae92882096f338b0695ccd7e4a05e7f47dc2c7bbb52"
   },
   {
    "path": "test/calendario.test.js",
@@ -3720,8 +3720,8 @@
   },
   {
    "path": "tsconfig.estrito.json",
-   "size": 1828,
-   "sha256": "97587df836b19866971d216f440882bdde75444d6125318d1a49d2f974964f1a"
+   "size": 1895,
+   "sha256": "162345e7deb067bdebe0e717449cafaff33e1fc66667105145c7ace1da7660c0"
   },
   {
    "path": "tsconfig.json",
@@ -3731,7 +3731,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "ea7d103dad9a5fa74e964a2d87db0d32445b93501b283f26db8a5094fafc3fe0"
+   "sha256": "4d5c4b70b756b1efa07b9086aa8e11c10139f1ad59d1070a3ecc60555701c6a5"
   }
  ]
 }

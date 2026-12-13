@@ -5,12 +5,12 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	c1ac6ec5	67033
+CHANGELOG.md	9fa6e9c8	68074
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	bc1cfa6b	117212
+FILES.baseline.json	c82137b1	117212
 README.md	002b4000	34583
-ROADMAP.md	248e06e0	212464
-SNIPER_PROJECT_STATUS-426.md	fae8014c	902712
+ROADMAP.md	12e4f6f6	212523
+SNIPER_PROJECT_STATUS-427.md	9f1f302f	903359
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -497,7 +497,7 @@ src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	bb2a00e8	8912
 src/custosDoDia.js	93572a4b	13069
 src/datasLista.js	cd9ec5cb	5432
-src/deriva.js	761e6772	4687
+src/deriva.js	7dbe55d7	4854
 src/diagnostico.js	c00d0a88	5466
 src/diagnosticoHost.js	743019e9	9082
 src/diferencaDeRetratos.js	5ede0782	6009
@@ -540,7 +540,7 @@ src/modo.js	5aa0d768	1226
 src/notificacoes.js	7f5e1b2f	3397
 src/nucleo.js	7ebd047a	16181
 src/otimizador.js	24915aae	20847
-src/otimizar.js	3799b87f	7568
+src/otimizar.js	7af03e39	7754
 src/pausaEntreRondas.js	5e00b60c	1029
 src/pontosControlo.js	54a1f153	4575
 src/posmortem.js	b8651ddb	3444
@@ -560,7 +560,7 @@ src/retratosGuardados.js	156ddf81	4808
 src/rotacaoLog.js	48e40f47	1350
 src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
-src/shutdown.js	c402dbdb	1524
+src/shutdown.js	d877c8d5	1780
 src/telemetria.js	f54b215b	1697
 src/testarFluxoSemelhante.js	4f383180	14037
 src/turmaNaLista.js	752c2040	735
@@ -593,7 +593,7 @@ test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
 test/c54h4-cobertura-por-ficheiro.test.js	69c7c286	8975
 test/c54h4b-cobertura-da-cli.test.js	6badcbe7	12677
 test/c54i-medir-registo.test.js	c98c0ae0	2850
-test/c54j-tipos-estritos.test.js	bcd58954	6871
+test/c54j-tipos-estritos.test.js	740b9c8c	7129
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -742,6 +742,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	851eecab	1828
+tsconfig.estrito.json	fdd2d931	1895
 tsconfig.json	33c0ccb9	627
-version.mjs	3a3531b8	449
+version.mjs	fb7af0b2	449
