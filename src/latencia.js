@@ -1,3 +1,7 @@
+/**
+ * @param {unknown} metodo
+ * @param {string} url
+ */
 function ehPedidoDeGravacao(metodo, url) {
     if (String(metodo || '').toUpperCase() !== 'POST') return false;
     try { return /(?:gravar|inscrever)\.do$/i.test(new URL(url).pathname); } catch (_) { return false; }
@@ -9,7 +13,9 @@ function ehPedidoDeGravacao(metodo, url) {
  */
 function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(process.hrtime.bigint()) / 1e6, log = (_mensagem) => {} } = {}) {
     const aberturaPorUC = new Map();
+    /** @type {{ uc: string, detetadaEm: string, gravadaEm: string, latenciaMs: number }[]} */
     const metricas = [];
+    /** @type {string | null} */
     let ucAtual = null;
     page.on('request', pedido => {
         if (!ucAtual || !ehPedidoDeGravacao(pedido.method?.(), pedido.url?.())) return;
@@ -22,7 +28,9 @@ function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(
     });
     return {
         metricas,
+        /** @param {string} nome */
         definirUC(nome) { ucAtual = nome; },
+        /** @param {string} nome */
         marcarAberta(nome) {
             if (!aberturaPorUC.has(nome)) aberturaPorUC.set(nome, { parede: agora(), monotono: monotono() });
         }

@@ -34,6 +34,7 @@ function carregarConfig() {
 }
 
 /** O alvo do primeiro ciclo (o de abertura mais cedo). I5a-2b (D207): com datas por UC há vários ciclos (`src/ciclos.js`); sem elas, o par global, como sempre. */
+/** @param {any} config o `config.json` já validado por `lerConfig` */
 function calcularAlvo(config) {
     return planearCiclos(config)[0].alvo;
 }
@@ -51,6 +52,11 @@ function criarLog({ ficheiro = 'agendador.log', saida = () => {} } = {}) {
     };
 }
 
+/**
+ * @param {Date} alvo
+ * @param {number} [offsetServidorMs]
+ * @param {{ agora?: () => number, monotono?: () => number, toleranciaSaltoMs?: number, log?: (...args: unknown[]) => void }} [opcoes]
+ */
 async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000, log = (/** @type {unknown[]} */ ..._args) => {} } = {}) {
     while (true) {
         const paredeInicio = agora();
@@ -72,9 +78,15 @@ async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monoto
     }
 }
 
+/**
+ * @param {NodeJS.ReadableStream} stream
+ * @param {'stdout' | 'stderr'} tipo
+ * @param {string} ficheiroLog
+ * @param {{ log: (texto: string) => void, error: (texto: string) => void }} terminal
+ */
 function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     let pendente = '';
-    const escreverLinha = linha => {
+    const escreverLinha = (/** @type {string} */ linha) => {
         const texto = linha.replace(/\r$/, '');
         if (tipo === 'stderr') terminal.error(texto);
         else terminal.log(texto);
@@ -82,7 +94,7 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     };
 
     stream.setEncoding('utf8');
-    stream.on('data', bloco => {
+    stream.on('data', (/** @type {string} */ bloco) => {
         pendente += bloco;
         const linhas = pendente.split('\n');
         pendente = /** @type {string} */ (linhas.pop());
@@ -154,7 +166,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const estadoAgendador = criarEstadoAgendador();
     const prontidao = new Map();
     const pontosFeitos = new Set();
-    const marcarProntidao = (nome, ok) => {
+    const marcarProntidao = (/** @type {string} */ nome, /** @type {boolean} */ ok) => {
         prontidao.set(nome, ok);
         estadoAgendador.atualizar({ prontidao: [...prontidao].map(([n, o]) => ({ nome: n, ok: o })) });
     };

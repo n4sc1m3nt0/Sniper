@@ -139,3 +139,8 @@ test('C5.4j-12: os sete de 6 a 8 erros (`cicloDeInscricao.js`, `hostGuard.js`, `
     const e = lerJson('tsconfig.estrito.json');
     for (const f of ['src/cicloDeInscricao.js', 'src/hostGuard.js', 'src/inscricaoPorOpcoes.js', 'src/pontosControlo.js', 'src/preflight.js', 'src/testarFluxoSemelhante.js', 'src/verificar.js', 'src/prontidao-cli.js']) assert.ok(e.files.includes(f), f);
 });
+
+test('C5.4j-13: os cinco de 10 erros (`agendar.js`, `ensaioCaos.js`, `estadoAgendador.js`, `latencia.js`, `telemetria.js`) estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/agendar.js', 'src/ensaioCaos.js', 'src/estadoAgendador.js', 'src/latencia.js', 'src/telemetria.js']) assert.ok(e.files.includes(f), f);
+});

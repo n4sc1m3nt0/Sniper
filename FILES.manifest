@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	bfddf4ae	74004
+CHANGELOG.md	931b8202	74896
 CLAUDE.md	559bc2d3	7832
 README.md	002b4000	34583
 ROADMAP.md	0812c6c8	212574
-SNIPER_PROJECT_STATUS-432.md	0166c746	909580
+SNIPER_PROJECT_STATUS-433.md	33f9e835	910370
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -482,7 +482,7 @@ scripts/claude-inicio.js	03ef29a9	4269
 scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
-src/agendar.js	88a11a88	16601
+src/agendar.js	cf4017b3	17172
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	b7a55366	15935
 src/aplicarProposta.js	e6c1179c	6388
@@ -504,7 +504,7 @@ src/diagnostico.js	c00d0a88	5466
 src/diagnosticoHost.js	743019e9	9082
 src/diferencaDeRetratos.js	5ede0782	6009
 src/email.js	7ebd8b38	2599
-src/ensaioCaos.js	6fbb4dee	5351
+src/ensaioCaos.js	41ee5bf0	5795
 src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
 src/escritaPrivada.js	be1a05aa	2901
@@ -512,7 +512,7 @@ src/espacoDeProcura.js	d48c6f67	4199
 src/esperaArranque.js	4b8ee7c3	3919
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	f7d5f713	4698
-src/estadoAgendador.js	719018ce	3560
+src/estadoAgendador.js	b1871f5c	3826
 src/estadoHttp.js	29cd1a03	2029
 src/evidencia.js	90c51682	4832
 src/exportarPagina.js	b2b37c0a	3727
@@ -527,7 +527,7 @@ src/indisponiveis.js	d8ea4ba6	4857
 src/inscrever.js	b2c3e6b1	31988
 src/inscricaoPorOpcoes.js	a243b0e7	8085
 src/inscricaoPorPerfis.js	8d708ca2	12083
-src/latencia.js	9775ec0d	1555
+src/latencia.js	ff55b76c	1813
 src/leitorIcs.js	3feca734	20029
 src/ler-plataforma-cli.js	abb6c0ee	4620
 src/lerPlataforma.js	3ab0488d	3599
@@ -563,7 +563,7 @@ src/rotacaoLog.js	48e40f47	1350
 src/saidas.js	1505c102	1436
 src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	d877c8d5	1780
-src/telemetria.js	f54b215b	1697
+src/telemetria.js	17851423	2103
 src/testarFluxoSemelhante.js	1c3716e8	14300
 src/turmaNaLista.js	752c2040	735
 src/turmasDaPagina.js	ad65055e	3909
@@ -595,7 +595,7 @@ test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
 test/c54h4-cobertura-por-ficheiro.test.js	69c7c286	8975
 test/c54h4b-cobertura-da-cli.test.js	6badcbe7	12677
 test/c54i-medir-registo.test.js	c98c0ae0	2850
-test/c54j-tipos-estritos.test.js	96a47b7e	8108
+test/c54j-tipos-estritos.test.js	861d5b72	8480
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -746,6 +746,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	19e48a41	2264
+tsconfig.estrito.json	0df0e9c6	2389
 tsconfig.json	33c0ccb9	627
-version.mjs	75a189b1	449
+version.mjs	6f856457	449

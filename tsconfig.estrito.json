@@ -86,6 +86,11 @@
     "src/preflight.js",
     "src/testarFluxoSemelhante.js",
     "src/verificar.js",
-    "src/prontidao-cli.js"
+    "src/prontidao-cli.js",
+    "src/agendar.js",
+    "src/ensaioCaos.js",
+    "src/estadoAgendador.js",
+    "src/latencia.js",
+    "src/telemetria.js"
   ]
 }
