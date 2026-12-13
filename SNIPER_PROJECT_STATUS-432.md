@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=431 · app=version.mjs ·
-app_sha256_12=76dc9eb5bac8 (of everything below the app file's own
+**Fingerprint:** seq=432 · app=version.mjs ·
+app_sha256_12=88f83c19aff9 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=3ce876426358 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 431) · matches the
+changelog_sha256_12=2a165ccc2ab1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 432) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 432):** o dono disse «sim, corrige a guarda e ignora os limites de tarefas por ronda. Faz tudo autonomamente até não haver nada para fazer antes do site»: **D-2 aceite**. `scripts/claude-guarda.js` já não confunde `console.log(` com um ficheiro `.log` (uma palavra seguida de `(` é uma chamada). **Corrido:** `npm run check` verde (raiz 1229/1229, mock 36/36); o teste novo visto a falhar; 2 de 2 mutantes vermelhos. **Não corrido:** a `cli/`, o CI. **Plano autónomo até ao site (R5a):** C5.4j-13 em diante (9 ficheiros, 160 erros), C5.4l (arquivar este ficheiro; a D373 foi aceite na R371 e esta mensagem do dono é o `ok` à parte que faltava) e a C5.6 (auditoria de seguimento, só leitura). **Open decisions (R432): nenhuma.** **Próxima tarefa:** a **C5.4j-13**.
 
 **Last updated (round 431):** o dono disse `ok` (sem decisões abertas na R430; CLAUDE.md §1b): a **C5.4j-12** fica **feita**, de uma vez (sem o limite de tamanho desde a R429). `cicloDeInscricao.js`, `preflight.js`, `hostGuard.js`, `inscricaoPorOpcoes.js`, `pontosControlo.js`, `testarFluxoSemelhante.js` e `verificar.js` (50 erros a 0, só JSDoc) e `prontidao-cli.js` (limpo com eles) entram em `tsconfig.estrito.json`. Em `verificar.js` os tipos ficam na linha das declarações, para não baixar a cobertura de linhas do `main()` sem testes (o limiar não se mexeu). **Corrido:** `npm run check` inteiro verde (raiz 1228/1228, mock 36/36, `tsc` normal e estrito); 9 de 9 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Ficam:** 9 ficheiros, 160 erros (`inscrever.js` 57, `anonimizar.js` 25, `capturar.js` 16, `inscricaoPorPerfis.js` 12, e cinco com 10). **Notado:** a guarda trava `console.log(` num comando (falso positivo do `.log`); corrigi-la foi recusado pelo controlo de permissões do Claude Code por mexer na guarda. **Open decisions (R431): D-2** (corrigir a guarda: uma palavra seguida de `(` é uma chamada de função, não um ficheiro, com um teste; sugestão: sim; razão: o falso positivo trava comandos `node -e` normais; mexe na guarda, por isso é do dono, à parte). **Próxima tarefa:** a **C5.4j-13** (`agendar.js`, `ensaioCaos.js`, `estadoAgendador.js`, `latencia.js`, `telemetria.js`, 10 erros cada; vê-se primeiro quais dependem uns dos outros).
 
@@ -646,6 +648,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 432: D-2: a guarda deixa passar `console.log(...)`.
 - Done: round 431: C5.4j-12: sete ficheiros de 6 a 8 erros e `prontidao-cli.js` no `tsc` estrito.
 - Done: round 430: sai o `FILES.baseline.json` (só servia às entregas em zip).
 - Done: round 429: o chicla adaptado ao Claude Code (hooks de arranque e guarda, entrega por git, sem limite de tamanho) e `src/turmaNaLista.js` reposto.

@@ -83,6 +83,15 @@ test('Bash que lê um ficheiro privado é travado; o nome entre aspas (um padrã
     }
 });
 
+test('D-2: uma palavra seguida de «(» é uma chamada de função (`console.log(...)` num `node -e`), não um ficheiro', () => {
+    for (const comando of ["node -e 'console.log(1)'", 'node -e "console.log (2)"', "node -e 'x.forEach(f => console.log(f))'"]) {
+        assert.equal(bash(comando).bloquear, false, comando);
+    }
+    for (const comando of ['cat agendador.log', 'cat agendador.log | head', 'tail -f outputs/execucao-1.log', 'cat agendador.log && echo (ok)']) {
+        assert.equal(bash(comando).bloquear, true, comando);
+    }
+});
+
 test('Read, Grep e Edit num ficheiro privado são travados; nos outros passam', () => {
     const raiz = SEM_ENV;
     const ferramenta = (tool_name, tool_input) => avaliar({ tool_name, tool_input }, { raiz, env: {} });

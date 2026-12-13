@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	80153fdb	73192
+CHANGELOG.md	bfddf4ae	74004
 CLAUDE.md	559bc2d3	7832
 README.md	002b4000	34583
 ROADMAP.md	0812c6c8	212574
-SNIPER_PROJECT_STATUS-431.md	243a4020	908713
+SNIPER_PROJECT_STATUS-432.md	0166c746	909580
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -477,7 +477,7 @@ mock/servidor.js	eab0b28a	27566
 package-lock.json	894fee07	15136
 package.json	67d55d02	1986
 scripts/check.js	3f4cfa8e	2648
-scripts/claude-guarda.js	13b6c588	6444
+scripts/claude-guarda.js	38d98211	6645
 scripts/claude-inicio.js	03ef29a9	4269
 scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
@@ -604,7 +604,7 @@ test/checkpoints.test.js	8a77c294	7255
 test/ci-workflow.test.js	59c54aff	3728
 test/ciclo-de-inscricao.test.js	1f8d3598	3564
 test/ciclos.test.js	74c7d403	7689
-test/claude-guarda.test.js	c7b44a35	6098
+test/claude-guarda.test.js	5fcf2850	6646
 test/claude-inicio.test.js	a07e5752	2925
 test/cli-isolada.test.js	937a4e46	2890
 test/cli-tools.test.js	d88cd8cc	7952
@@ -748,4 +748,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	19e48a41	2264
 tsconfig.json	33c0ccb9	627
-version.mjs	50f6d202	449
+version.mjs	75a189b1	449

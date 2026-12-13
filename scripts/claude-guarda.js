@@ -54,9 +54,13 @@ function caminhoPrivado(caminho, raiz) {
 }
 
 /** As palavras de um comando de shell (separadas por espaços e operadores). Uma palavra entre aspas leva a aspa e já não
- * bate com nenhum nome: é assim que um padrão de pesquisa como `'estado.json'` passa. */
+ * bate com nenhum nome: é assim que um padrão de pesquisa como `'estado.json'` passa. D-2 (R432): uma palavra seguida
+ * de `(` é uma chamada de função num `node -e` (`console.log(...)`), não um ficheiro. */
 function palavras(comando) {
-    return comando.split(/[\s;|&()<>]+/).filter(p => p && !p.startsWith('-'));
+    return [...comando.matchAll(/[^\s;|&()<>]+(?=\s*(\()?)/g)]
+        .filter(m => !m[1])
+        .map(m => m[0])
+        .filter(p => !p.startsWith('-'));
 }
 
 /**
