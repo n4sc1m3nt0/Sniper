@@ -128,3 +128,9 @@ test('C5.4j-10: `deriva.js`, `otimizar.js` e `shutdown.js` estão na lista estri
     const e = lerJson('tsconfig.estrito.json');
     for (const f of ['src/deriva.js', 'src/otimizar.js', 'src/shutdown.js']) assert.ok(e.files.includes(f), f);
 });
+
+test('C5.4j-11: `proposta.js` e os que dependem dela (`autopiloto.js`, `autopiloto-cli.js`, `vigiaLeituras.js`, `vigia-plataforma-cli.js`) estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/autopiloto-cli.js', 'src/autopiloto.js', 'src/proposta.js', 'src/vigia-plataforma-cli.js', 'src/vigiaLeituras.js']) assert.ok(e.files.includes(f), f);
+});
+

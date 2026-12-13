@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.427 (round 427, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=427 · app=version.mjs ·
-app_sha256_12=6c725524acbc (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
+**Fingerprint:** seq=428 · app=version.mjs ·
+app_sha256_12=d96a5a4496ec (of everything below the app file's own
+fingerprint comment; unchanged at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=b7dc82f5e817 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 427) · matches the
+changelog_sha256_12=8df0824ee974 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 428) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 428):** o dono disse `avança` (sem decisões abertas na R427; CLAUDE.md §1b): a **C5.4j-11** fica **feita**. `proposta.js` (5 erros a 0, só JSDoc) e os dependentes `autopiloto.js`, `autopiloto-cli.js`, `vigiaLeituras.js` e `vigia-plataforma-cli.js` entram em `tsconfig.estrito.json`. **Corrido:** `tsc` normal e estrito, raiz completa; 3 de 3 mutantes vermelhos (uma anotação redundante foi retirada). **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Open decisions (R428): nenhuma.** **Próxima tarefa:** a **C5.4j-12** (os de 6 a 8 erros, por fatias de cerca de três: `cicloDeInscricao.js`, `preflight.js`, `hostGuard.js`...; `inscrever.js`, com 57, fica para o fim e parte-se). A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 427):** o dono disse `avança` (sem decisões abertas na R426; CLAUDE.md §1b): a **C5.4j-10** fica **feita**. `deriva.js`, `otimizar.js` e `shutdown.js` entram em `tsconfig.estrito.json` (13 erros a 0, só JSDoc). A pasta de trabalho da sessão perdeu-se e foi refeita a partir do zip da R426. **Corrido:** `tsc` normal e estrito, raiz completa; 3 de 3 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Open decisions (R427): nenhuma.** **Próxima tarefa:** a **C5.4j-11** (`proposta.js` e os 5 que dependem dela, por fatias; depois os restantes com erros). A C5.4l e a R5a pedem o `ok` à parte.
 

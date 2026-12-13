@@ -73,6 +73,11 @@
     "src/notificacoes.js",
     "src/deriva.js",
     "src/otimizar.js",
-    "src/shutdown.js"
+    "src/shutdown.js",
+    "src/autopiloto-cli.js",
+    "src/autopiloto.js",
+    "src/proposta.js",
+    "src/vigia-plataforma-cli.js",
+    "src/vigiaLeituras.js"
   ]
 }

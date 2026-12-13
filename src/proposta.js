@@ -45,8 +45,8 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
     return candidatas.map((/** @type {any} */ o, /** @type {number} */ ordem) => {
         const r = otimizarOpcoes([fixa(grupos[i].curso, o.codigo), ...outros], inscritas, preferencias);
         return { o, ordem, r };
-    }).filter(({ r }) => r.conflitos === 0).sort((x, y) => x.r.pontuacao - y.r.pontuacao || x.ordem - y.ordem)
-        .map(({ o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: r.opcoes[0].motivos }));
+    }).filter((/** @type {{ r: import('./otimizador').Resultado }} */ { r }) => r.conflitos === 0).sort((/** @type {any} */ x, /** @type {any} */ y) => x.r.pontuacao - y.r.pontuacao || x.ordem - y.ordem)
+        .map((/** @type {{ o: any, r: import('./otimizador').Resultado }} */ { o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: r.opcoes[0].motivos }));
 }
 
 /**
