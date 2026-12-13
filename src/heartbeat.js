@@ -1,5 +1,9 @@
+/**
+ * @param {string | undefined} valor
+ * @returns {valor is string}
+ */
 function urlHttps(valor) {
-    try { return new URL(valor).protocol === 'https:'; } catch (_) { return false; }
+    try { return new URL(/** @type {string} */ (valor)).protocol === 'https:'; } catch (_) { return false; }
 }
 
 function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
@@ -7,13 +11,14 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
     apiKey = process.env.INFORESTUDANTE_HEARTBEAT_API_KEY,
     intervaloMs = Number(process.env.INFORESTUDANTE_HEARTBEAT_INTERVALO_MS) || 60_000,
     fetchImpl = globalThis.fetch, agendarIntervalo = setInterval, cancelarIntervalo = clearInterval,
-    log = (_mensagem) => {}, timeoutMs = 5000 } = {}) {
+    log = (/** @type {string} */ _mensagem) => {}, timeoutMs = 5000 } = {}) {
     /** @type {ReturnType<typeof setInterval> | null} */
     let timer = null;
     let iniciado = false;
     /** @type {Promise<boolean> | null} */
     let inFlight = null;
 
+    /** @param {string} url */
     async function enviar(url) {
         if (inFlight) return false;
         const tarefa = (async () => {
@@ -43,6 +48,7 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
         return { ok: true };
     }
 
+    /** @param {boolean} sucesso */
     async function terminar(sucesso) {
         if (timer !== null) { cancelarIntervalo(timer); timer = null; }
         if (!iniciado) return { ok: false, motivo: 'heartbeat não iniciado' };
@@ -51,7 +57,7 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
             const urlFalha = `${/** @type {string} */ (pingUrl).replace(/\/$/, '')}/fail`;
             return { ok: await enviar(urlFalha), motivo: 'execução terminou sem sucesso' };
         }
-        const pingOk = await enviar(pingUrl);
+        const pingOk = await enviar(/** @type {string} */ (pingUrl));
         let pausaOk = false;
         const controlador = new AbortController();
         const limite = setTimeout(() => controlador.abort(), timeoutMs);

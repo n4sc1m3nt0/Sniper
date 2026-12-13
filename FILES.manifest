@@ -5,12 +5,12 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	e3e216ae	52750
+CHANGELOG.md	bfb523ac	54273
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	4fc099d3	117210
+FILES.baseline.json	7f75d774	117210
 README.md	002b4000	34583
 ROADMAP.md	7bfe227b	211934
-SNIPER_PROJECT_STATUS-418.md	7b56beb4	895571
+SNIPER_PROJECT_STATUS-419.md	2c62a103	896427
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -498,7 +498,7 @@ src/configurar.js	bb2a00e8	8912
 src/custosDoDia.js	93572a4b	13069
 src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	761e6772	4687
-src/diagnostico.js	74f67b4e	5385
+src/diagnostico.js	c00d0a88	5466
 src/diagnosticoHost.js	743019e9	9082
 src/diferencaDeRetratos.js	5ede0782	6009
 src/email.js	e0d0c058	2575
@@ -516,7 +516,7 @@ src/evidencia.js	712ce219	4568
 src/exportarPagina.js	622cc6c2	3669
 src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
-src/heartbeat.js	6ba83462	3421
+src/heartbeat.js	fc8b02ec	3633
 src/horarios.js	d9a3c9f9	7068
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
@@ -543,7 +543,7 @@ src/otimizador.js	484654e5	18974
 src/otimizar.js	1b47223a	7487
 src/pausaEntreRondas.js	5e00b60c	1029
 src/pontosControlo.js	54a1f153	4575
-src/posmortem.js	401081b1	3406
+src/posmortem.js	b8651ddb	3444
 src/preflight.js	a7cbcdf1	8364
 src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
@@ -593,7 +593,7 @@ test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
 test/c54h4-cobertura-por-ficheiro.test.js	e6ef87c0	8852
 test/c54h4b-cobertura-da-cli.test.js	36102f17	9341
 test/c54i-medir-registo.test.js	c98c0ae0	2850
-test/c54j-tipos-estritos.test.js	ac79638d	4161
+test/c54j-tipos-estritos.test.js	5cd9d078	4264
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -742,6 +742,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	1652fa00	263
+tsconfig.estrito.json	a142934d	325
 tsconfig.json	33c0ccb9	627
-version.mjs	90dcdcd3	449
+version.mjs	45ccc2fe	449

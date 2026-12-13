@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=418 · app=version.mjs ·
-app_sha256_12=d7bbe61bcd49 (of everything below the app file's own
+**Fingerprint:** seq=419 · app=version.mjs ·
+app_sha256_12=492311620a85 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=a1cee2d27755 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 418) · matches the
+changelog_sha256_12=224c7ae396e9 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 419) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 419):** o dono disse `avança` (sem decisões abertas na R418; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-4** fica **feita**. `posmortem.js`, `diagnostico.js` e `heartbeat.js` entram em `tsconfig.estrito.json` (9 erros a 0, só JSDoc e um predicado de tipo; nenhuma linha de código mudou); `test/c54j-tipos-estritos.test.js` exige-os, 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, os três testes dos módulos (27/27), `npm run check` inteiro. **Não corrido:** a `cli/`, o macOS, o CI. **Open decisions (R419): nenhuma.** **Próxima tarefa:** a **C5.4j-5**: já não há ficheiros de `src/` que fiquem limpos sozinhos, por isso começa-se por `evidencia.js` (7 erros) mais `limpar.js` (1) e `retrato.js` com `horarios.js` (26) à parte; depois `nucleo.js`, `login.js`. A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 418):** o dono disse `avança` (sem decisões abertas na R417; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-3** fica **feita**. Medidos os 91 ficheiros de `src/` em estrito: só seis não arrastam outros ficheiros (`relogio`, `estadoHttp`, `posmortem`, `diagnostico`, `resiliencia`, `heartbeat`); entram `relogio.js`, `estadoHttp.js` e `resiliencia.js` em `tsconfig.estrito.json` (6 erros a 0, só JSDoc); `test/c54j-tipos-estritos.test.js` exige-os, 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, `npm run check` inteiro. **Não corrido:** a `cli/`, o macOS, o CI. **Open decisions (R418): nenhuma.** **Próxima tarefa:** a **C5.4j-4** (`posmortem.js`, `diagnostico.js` e `heartbeat.js`, os que faltam sem arrastar; depois `evidencia.js` e `limpar.js`, `nucleo.js`, `login.js`); a C5.4l e a R5a pedem o `ok` à parte.
 

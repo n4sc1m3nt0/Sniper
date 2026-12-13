@@ -5,6 +5,7 @@
  */
 
 /** Menor número = mais urgente. */
+/** @type {Record<string, number>} */
 const URGENCIA = { incerta: 0, falhada: 1, parcial: 2, pendente: 3 };
 
 /** @param {any} r */

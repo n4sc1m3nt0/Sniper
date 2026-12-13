@@ -4,6 +4,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { ficheirosDeSaida } = require('./saidas');
 
+/** @param {string} texto */
 function mascararTexto(texto) {
     return String(texto)
         .replace(/<input\b[^>]*>/gi, input => {
@@ -23,9 +24,10 @@ function mascararTexto(texto) {
         .replace(/((?:n[º°.]?\s*mecanogr[aá]fico|student\s*id|n[uú]mero\s*de\s*aluno)\s*[:=]?\s*)\d{5,}/gi, '$1[ID REDACTED]');
 }
 
+/** @param {string} raiz */
 function recolherFicheiros(raiz) {
     const ficheiros = [];
-    const adicionarDir = dir => {
+    const adicionarDir = (/** @type {string} */ dir) => {
         if (!fs.existsSync(dir)) return;
         for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
             const absoluto = path.join(dir, item.name);

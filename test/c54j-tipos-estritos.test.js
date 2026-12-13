@@ -28,7 +28,7 @@ test('C5.4j: `tsconfig.estrito.json` herda o `tsconfig.json`, liga o `noImplicit
     assert.equal(e.extends, './tsconfig.json');
     assert.equal(e.compilerOptions.noImplicitAny, true);
     assert.deepEqual(e.include, []);
-    for (const f of ['src/lock.js', 'src/modo.js', 'src/estado.js', 'src/config.js', 'src/maquinaEstados.js', 'src/relogio.js', 'src/estadoHttp.js', 'src/resiliencia.js']) assert.ok(e.files.includes(f), f); // j-1: lock e modo; j-2: o estado e o que ele carrega; j-3: relogio, estadoHttp e resiliencia (os que não arrastam outros)
+    for (const f of ['src/lock.js', 'src/modo.js', 'src/estado.js', 'src/config.js', 'src/maquinaEstados.js', 'src/relogio.js', 'src/estadoHttp.js', 'src/resiliencia.js', 'src/posmortem.js', 'src/diagnostico.js', 'src/heartbeat.js']) assert.ok(e.files.includes(f), f); // j-1: lock e modo; j-2: o estado e o que ele carrega; j-3: relogio, estadoHttp e resiliencia (os que não arrastam outros); j-4: posmortem, diagnostico e heartbeat
     for (const f of e.files) assert.ok(fs.existsSync(path.join(RAIZ, f)), `${f} existe`);
     assert.equal(lerJson('tsconfig.json').compilerOptions.noImplicitAny, undefined, 'o resto fica como estava: o estrito é por ficheiros');
 });
