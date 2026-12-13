@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
 
-**Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.0.424 (round 424, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=423 · app=version.mjs ·
-app_sha256_12=0179846fc644 (of everything below the app file's own
+**Fingerprint:** seq=424 · app=version.mjs ·
+app_sha256_12=c9bb4b12bbba (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=42fd117f8b0e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 423) · matches the
+changelog_sha256_12=7211a2dac25f (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 424) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 424):** o dono disse `instala npm chicla e avança` (sem decisões abertas na R423; CLAUDE.md §1b): a **C5.4j-7** fica **feita**. `nucleo.js`, `login.js` e `otimizador.js` entram em `tsconfig.estrito.json` (64 erros a 0, só JSDoc; nenhuma linha de código mudou); no `otimizador.js` as escolhas, as soluções e o resultado deixam de ser `any`. **Fora dos três ficheiros:** 1 linha em `src/otimizar.js` (`@returns` de `sugerirOpcoes`) e quatro testes que leem campos opcionais com `?.` (a regra diz «cerca de três ficheiros»). **Notado:** `loginAutomatico` aceita `string | undefined` porque 9 chamadores passam `process.env.*`; não verifiquei se todos confirmam antes. **Corrido:** `tsc` normal e estrito, raiz 1210/1210, `scripts/cobertura.js`, mock 36/36; 5 de 5 mutantes vermelhos. **Não corrido:** a `cli/`, o `npm run check` de uma só vez, o CI, o macOS, o Windows. **Open decisions (R424): nenhuma.** **Próxima tarefa:** a **C5.4j-8** (os 49 ficheiros de `src/` que já passam o `noImplicitAny` entram na lista, sem mexer em código; depois os 24 com erros, por fatias). A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 423):** o dono disse `ok` (à D395, R422; CLAUDE.md §1b): **D395 feita**. O limiar de ramos de `cobertura.limiares.json` é agora `ramosCobertos` (140 ficheiros, raiz e `cli/`), com a folga da D393 (1 ramo ou 1 %) aplicada aos cobertos; a percentagem de ramos fica informativa e as linhas não mudaram. **Pormenor a rever pelo dono:** a folga nos cobertos não estava na proposta (a medição na suite inteira mostrou 27 contra 28 em `cicloDeInscricao.js`); sem ela o `check` falha por vezes. **Corrido:** `tsc`, `npm run check` 5 vezes (4 a passar com a folga), `scripts/cobertura.js --cli`. **Não corrido:** o CI, o macOS, o Windows. **Open decisions (R423): nenhuma** (a folga acima é um pormenor, veta-se com `ok, folga não`). **Próxima tarefa:** a **C5.4j-7** (`nucleo.js`, `login.js`, e apertar os tipos dos eventos em `otimizador.js`). A C5.4l e a R5a pedem o `ok` à parte.
 

@@ -32,6 +32,8 @@ const PASTA_SCREENSHOTS = 'screenshots';
  * Na lista real (captura de 2026-11-26) a coluna «Turmas» não tem nenhum <sup>
  * (só etiquetas como «TP1»); os <sup>*</sup> estão nos nomes das UCs do 2.º
  * semestre e não atrapalham (test/contrato-fixtures.test.js).
+ * @param {string} texto
+ * @returns {RegExp}
  */
 function regexTextoIsolado(texto) {
     const escapado = texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -55,6 +57,8 @@ function regexTextoIsolado(texto) {
  * linhas para o TP1. Por isso a célula lê-se SEM os <sup> e tem de ser
  * exatamente o código. O formato antigo «PL11)» (nota em texto, sem <sup>)
  * só vale se a página não tiver nenhuma nota em <sup>.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {string} codigoTurma
  */
 async function linhasDaTurma(page, codigoTurma) {
     const codigo = codigoTurma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -69,7 +73,7 @@ async function linhasDaTurma(page, codigoTurma) {
     const resultado = [];
     for (let i = 0; i < total; i++) {
         const linha = folhas.nth(i);
-        const primeira = (await linha.locator('td, th').first().evaluate(celula => {
+        const primeira = (await linha.locator('td, th').first().evaluate((/** @type {Element} */ celula) => {
             const copia = /** @type {Element} */ (celula.cloneNode(true));
             copia.querySelectorAll('sup').forEach(nota => nota.remove());
             return copia.textContent || '';
@@ -80,7 +84,12 @@ async function linhasDaTurma(page, codigoTurma) {
 }
 
 const PASTA_DEBUG = 'debug';
-/** Guarda o HTML completo da página — para perceber DEPOIS o que o bot viu. */
+/**
+ * Guarda o HTML completo da página — para perceber DEPOIS o que o bot viu.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {string} nome
+ * @returns {Promise<string | null>}
+ */
 async function guardarHtml(page, nome) {
     try {
         garantirPastaPrivada(PASTA_DEBUG);
@@ -90,6 +99,11 @@ async function guardarHtml(page, nome) {
     } catch (_) { return null; }
 }
 
+/**
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {string} nome
+ * @returns {Promise<string>}
+ */
 async function guardarScreenshot(page, nome) {
     garantirPastaPrivada(PASTA_SCREENSHOTS);
     const ficheiro = path.join(PASTA_SCREENSHOTS, `${Date.now()}-${nome}.png`);
@@ -102,6 +116,12 @@ async function guardarScreenshot(page, nome) {
  * Navega para um URL com re-tentativas — útil no momento de abertura das
  * inscrições, quando o servidor pode estar sobrecarregado e uma falha de
  * rede momentânea não deve interromper a execução toda.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {string} url
+ * @param {(mensagem: string) => void} log
+ * @param {number} [tentativas]
+ * @param {{ baseMs?: number, maxMs?: number, jitterRatio?: number, random?: () => number }} [opcoesBackoff]
+ * @returns {Promise<void>}
  */
 async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff = {}) {
     observarEstadoHttp(page);
@@ -132,6 +152,8 @@ async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff =
  * Classifica o estado visível da aplicação. `desconhecido` é deliberado:
  * ausência da coluna Inscrever, por si só, não prova que as inscrições estão
  * fechadas e não deve esconder manutenção, sessão expirada ou bloqueios.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @returns {Promise<string>}
  */
 async function classificarEstadoPagina(page) {
     observarEstadoHttp(page);
@@ -165,7 +187,10 @@ async function classificarEstadoPagina(page) {
     return 'desconhecido';
 }
 
-/** Recolhe mensagens explícitas do servidor e associa-as ao último HTTP da página. */
+/**
+ * Recolhe mensagens explícitas do servidor e associa-as ao último HTTP da página.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ */
 async function capturarErroDaPagina(page) {
     const status = estadoHttpDaPagina(page) || null;
     /** @type {string[]} */
@@ -184,6 +209,10 @@ async function capturarErroDaPagina(page) {
     return { status, mensagens, categoria };
 }
 
+/**
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @returns {Promise<boolean>}
+ */
 async function secaoDeInscricaoAberta(page) {
     return (await classificarEstadoPagina(page)) === 'inscricoes_abertas';
 }
@@ -229,6 +258,9 @@ async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
  * real do calendário, a turma da PRÓPRIA UC em que estás inscrito NÃO vem
  * marcada com classeHorario2 (só as das outras UCs) — ver
  * docs/NOTAS-DE-DESENVOLVIMENTO.md. Devolve null se não conseguir ler.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {{ nome: string }} uc
+ * @returns {Promise<string | null>}
  */
 async function turmasNaLista(page, uc) {
     const regexNome = regexTextoIsolado(uc.nome);
@@ -239,9 +271,9 @@ async function turmasNaLista(page, uc) {
         if (!regexNome.test(await linha.innerText().catch(() => ''))) continue;
         if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() !== 1) continue;
 
-        const celulas = (await linha.locator('td').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
+        const celulas = (/** @type {string[]} */ (await linha.locator('td').allInnerTexts())).map(t => t.replace(/\s+/g, ' ').trim());
         const tabela = linha.locator('xpath=ancestor::table[1]');
-        const cabecalhos = (await tabela.locator('th').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
+        const cabecalhos = (/** @type {string[]} */ (await tabela.locator('th').allInnerTexts())).map(t => t.replace(/\s+/g, ' ').trim());
         const indice = cabecalhos.findIndex(t => /^turmas$/i.test(t));
         if (indice >= 0 && cabecalhos.length === celulas.length) return celulas[indice];
 
@@ -264,6 +296,9 @@ async function turmasNaLista(page, uc) {
  * lado do botão "Gravar"); se não existir ou não resultar, reconstrói o
  * caminho todo a partir da página inicial (navegação nova para a frente,
  * nunca histórico do browser).
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {(mensagem: string) => void} log
+ * @returns {Promise<void>}
  */
 async function garantirNaListaDeInscricoes(page, log) {
     observarEstadoHttp(page);

@@ -7,22 +7,42 @@ const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco:
 /** @typedef {{ inicio: number, fim: number, uc?: string, turma?: string }} EventoHorario */
 /** @typedef {{ codigo: string, eventos: EventoHorario[], docentes?: string[] }} OpcaoTurma */
 /** @typedef {{ nome: string, opcoes: OpcaoTurma[] }} CursoHorario */
-/** @typedef {{ opcoes: any[], conflitos: number, preferencia: number, pontuacao: number, motivosDoHorario?: string[] }} Solucao */
+/** @typedef {{ uc: string, codigo: string | null | undefined, indice: number, semEventos: boolean, motivos: string[] }} EscolhaDaUC a turma escolhida (ou a falta dela) para uma UC */
+/** @typedef {{ opcoes: EscolhaDaUC[], conflitos: number, preferencia: number, pontuacao: number, motivosDoHorario?: string[] }} Solucao */
+/** @typedef {Solucao & { semConflitos: boolean }} Resultado */
+/** @typedef {Solucao & { vetor: number[] }} MelhorAchada a melhor solução até ao momento, com o vetor das escolhas (para o desempate) */
+/** @typedef {typeof PESOS_POR_OMISSAO} Pesos */
 /** @typedef {{ diasLivres?: string[], janelasPreferidas?: Array<{ inicio: string, fim: string }>, buracoMaximo?: number, maxHorasPorDia?: number, mudancaEdificioMax?: number, almocoLivre?: { inicio: string, fim: string, minutos: number }, pesos?: { diaLivre?: number, foraJanela?: number, ordemOpcoes?: number, buraco?: number, diaCarregado?: number, almoco?: number, edificio?: number, docentePreferido?: number, docenteEvitar?: number }, docentes?: { preferidos?: string[], evitar?: string[] } }} PreferenciasHorario */
 
+/**
+ * @param {string | null | undefined} hora «HH:MM»
+ * @returns {number | null}
+ */
 function minutosHora(hora) {
     const m = /^(\d{2}):(\d{2})$/.exec(hora || '');
     return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
 }
 
+/**
+ * @param {PreferenciasHorario} preferencias
+ * @returns {Pesos}
+ */
 function pesosValidos(preferencias) {
+    /** @type {Pesos} */
     const pesos = { ...PESOS_POR_OMISSAO, ...(preferencias.pesos || {}) };
-    for (const chave of Object.keys(PESOS_POR_OMISSAO)) {
+    for (const chave of /** @type {Array<keyof Pesos>} */ (Object.keys(PESOS_POR_OMISSAO))) {
         if (!Number.isFinite(pesos[chave]) || pesos[chave] < 0) throw new Error(`Peso inválido em preferenciasHorario.pesos.${chave}.`);
     }
     return pesos;
 }
 
+/**
+ * @param {EventoHorario[] | undefined} eventos
+ * @param {PreferenciasHorario} preferencias
+ * @param {Pesos} pesos
+ * @param {string[] | undefined} docentesDaTurma
+ * @returns {{ pontuacao: number, motivos: string[] }}
+ */
 function penalidadeHorario(eventos, preferencias, pesos, docentesDaTurma) {
     // P2e-2b: o custo dos docentes é da turma (uma vez), não de cada aula
     const docentes = custoDeDocentes(docentesDaTurma, preferencias.docentes, pesos);
@@ -50,7 +70,11 @@ function penalidadeHorario(eventos, preferencias, pesos, docentesDaTurma) {
     return { pontuacao, motivos };
 }
 
-/** Valida as preferências (lança o mesmo erro de sempre) e devolve os pesos. */
+/**
+ * Valida as preferências (lança o mesmo erro de sempre) e devolve os pesos.
+ * @param {PreferenciasHorario} preferenciasHorario
+ * @returns {Pesos}
+ */
 function validarPreferencias(preferenciasHorario) {
     const pesos = pesosValidos(preferenciasHorario);
     const diasValidos = new Set(DIAS);
@@ -74,14 +98,24 @@ function validarPreferencias(preferenciasHorario) {
  * @param {CursoHorario[]} cursos
  * @param {EventoHorario[]} [inscritas]
  * @param {PreferenciasHorario} [preferenciasHorario]
+ * @returns {Resultado}
  */
 function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {}) {
     const pesos = validarPreferencias(preferenciasHorario);
     /** @type {Solucao | null} */
     let melhor = null;
+    /** @type {EscolhaDaUC[]} */
     const escolha = [];
 
     const comCustosDoDia = temCustosDoDia(preferenciasHorario);
+    /**
+     * @param {number} indice
+     * @param {OpcaoTurma[]} selecionadas
+     * @param {number} totalConflitos
+     * @param {number} preferencia
+     * @param {number} pontuacao
+     * @returns {void}
+     */
     function percorrer(indice, selecionadas, totalConflitos, preferencia, pontuacao) {
         if (indice === cursos.length) {
             /** @type {Solucao} */
@@ -143,7 +177,7 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
  * - P2b3 (D280): com `orcamento` (um número de nós), a procura pára quando o passa, mas só depois de ter achado uma primeira solução inteira, e devolve a melhor
  *   achada até aí com `completa: false`. Sem orçamento (o por omissão) nunca pára e a saída é a exata.
  * @param {number} [orcamento]
- * @returns {{ resultado: any, nos: number, completa: boolean }} `nos`: quantas vezes entrou num nível (só para medir a poda); `completa`: a procura não foi interrompida
+ * @returns {{ resultado: Resultado, nos: number, completa: boolean }} `nos`: quantas vezes entrou num nível (só para medir a poda); `completa`: a procura não foi interrompida
  */
 function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}, orcamento = Infinity) {
     const pesos = validarPreferencias(preferenciasHorario);
@@ -172,10 +206,18 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     // desempata por esse ruído: então só se corta com folga e nunca pelo prefixo lexicográfico.
     const aritmeticaExata = Object.values(pesos).every(Number.isInteger);
     const comCustosDoDia = temCustosDoDia(preferenciasHorario);
-    const folga = (x) => aritmeticaExata ? 0 : 1e-9 * (1 + Math.abs(x));
+    const folga = (/** @type {number} */ x) => aritmeticaExata ? 0 : 1e-9 * (1 + Math.abs(x));
 
     // Conflitos entre duas turmas de grupos diferentes: `conflitos(turma do grupo mais tarde, turma do grupo mais cedo)` na ordem ORIGINAL (não é simétrico).
+    /** @type {Map<string, number>} */
     const cache = new Map();
+    /**
+     * @param {number} grupoA
+     * @param {number} jA
+     * @param {number} grupoB
+     * @param {number} jB
+     * @returns {number}
+     */
     function entre(grupoA, jA, grupoB, jB) {
         const [tarde, jTarde, cedo, jCedo] = grupoA > grupoB ? [grupoA, jA, grupoB, jB] : [grupoB, jB, grupoA, jA];
         const chave = `${tarde}.${jTarde}|${cedo}.${jCedo}`;
@@ -186,7 +228,14 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
 
     // `acumulado[k][j]`: conflitos da turma j do grupo k com as turmas já escolhidas, em qualquer grupo (só cresce ao descer).
     const acumulado = grupos.map(g => new Array(g.validas.length).fill(0));
+    /** @type {number[]} */
     const escolhido = new Array(n).fill(-1);
+    /**
+     * @param {number} grupo
+     * @param {number} j
+     * @param {number} sinal
+     * @returns {void}
+     */
     function propagar(grupo, j, sinal) {
         for (const k of livres) {
             if (k === grupo || escolhido[k] !== -1) continue;
@@ -195,7 +244,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
         }
     }
 
-    /** @type {{ conflitos: number, preferencia: number, pontuacao: number, vetor: number[], opcoes: any[], motivosDoHorario?: string[] } | null} */
+    /** @type {MelhorAchada | null} */
     let melhor = null;
     let nos = 0;
     let interrompida = false;
@@ -211,9 +260,15 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
         return false;
     }
 
+    /**
+     * @param {number} totalConflitos
+     * @param {number} totalPreferencia
+     * @returns {void}
+     */
     function folha(totalConflitos, totalPreferencia) {
         // a pontuação pela ordem e pela aritmética da exaustiva
         let pontuacao = 0;
+        /** @type {EscolhaDaUC[]} */
         const opcoes = [];
         for (let i = 0; i < n; i++) {
             const g = grupos[i];
@@ -243,11 +298,22 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
                 (pontuacao === melhor.pontuacao && vetorMenor(vetor, melhor.vetor))));
         if (melhorQue) melhor = { conflitos: conflitosTotais, preferencia: totalPreferencia + 1000 * vazios, pontuacao, vetor, opcoes, motivosDoHorario };
     }
+    /**
+     * @param {number[]} a
+     * @param {number[]} b
+     * @returns {boolean}
+     */
     function vetorMenor(a, b) {
         for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i] < b[i];
         return false;
     }
 
+    /**
+     * @param {number} totalConflitos
+     * @param {number} totalPreferencia
+     * @param {number} totalPontuacao
+     * @returns {void}
+     */
     function percorrer(totalConflitos, totalPreferencia, totalPontuacao) {
         if (interrompida) return;
         nos++;
@@ -290,7 +356,8 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
 
     percorrer(0, 0, 0);
     // `melhor` só é atribuído dentro de `folha`; o TypeScript não vê essa escrita e estreita-o para `null`.
-    const encontrado = /** @type {{ conflitos: number, preferencia: number, pontuacao: number, opcoes: any[], motivosDoHorario?: string[] } | null} */ (melhor);
+    const encontrado = /** @type {MelhorAchada | null} */ (melhor);
+    /** @type {Resultado} */
     const resultado = encontrado
         ? { opcoes: encontrado.opcoes, conflitos: encontrado.conflitos, preferencia: encontrado.preferencia, pontuacao: encontrado.pontuacao, ...(encontrado.motivosDoHorario ? { motivosDoHorario: encontrado.motivosDoHorario } : {}), semConflitos: encontrado.conflitos === 0 }
         : { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
@@ -302,6 +369,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
  * @param {CursoHorario[]} cursos
  * @param {EventoHorario[]} [inscritas]
  * @param {PreferenciasHorario} [preferenciasHorario]
+ * @returns {Resultado}
  */
 function otimizarOpcoes(cursos, inscritas = [], preferenciasHorario = {}) {
     return otimizarComEstatistica(cursos, inscritas, preferenciasHorario).resultado;

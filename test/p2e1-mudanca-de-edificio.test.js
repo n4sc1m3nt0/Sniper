@@ -84,6 +84,6 @@ test('o otimizador foge à mudança de edifício e a pesquisa com poda dá o mes
     const forcado = [cursos[0], { nome: 'B|TP', opcoes: [cursos[1].opcoes[0]] }];
     const f = otimizarOpcoes(forcado, [], prefs);
     assert.equal(f.pontuacao, 3);
-    assert.ok(f.motivosDoHorario.some(m => /DEI → DCT/.test(m)));
+    assert.ok(f.motivosDoHorario?.some(m => /DEI → DCT/.test(m)));
     assert.deepEqual(f, otimizarOpcoesExaustivo(forcado, [], prefs));
 });

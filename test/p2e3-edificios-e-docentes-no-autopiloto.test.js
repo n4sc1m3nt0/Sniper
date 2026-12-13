@@ -46,5 +46,5 @@ test('otimizar: os motivos de docentes e de edifício chegam à sugestão', () =
     const cursos = [{ nome: 'Alfa', opcoes: [{ codigo: 'TP1', eventos: aulas('Alfa TP1(DEI - C5.4)', 'Alfa TP1(DQ - 2.1)'), docentes: ['Ana Teste'] }] }];
     const s = sugerirOpcoes(cursos, [], { mudancaEdificioMax: 30, docentes: { evitar: ['Ana Teste'] } });
     assert.ok(s.opcoes[0].motivos.includes('docente a evitar'));
-    assert.match(s.motivosDoHorario?.[0], /mudança de edifício/);
+    assert.match(String(s.motivosDoHorario?.[0]), /mudança de edifício/);
 });

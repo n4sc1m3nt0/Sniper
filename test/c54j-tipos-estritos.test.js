@@ -23,12 +23,12 @@ test('C5.4j: `@types/node` está fixado à linha 22, em versão exata, no `packa
     assert.equal(lerJson('package.json').engines.node, '>=22');
 });
 
-test('C5.4j: `tsconfig.estrito.json` herda o `tsconfig.json`, liga o `noImplicitAny` e lista só ficheiros que existem (`lock.js`, `modo.js`, `estado.js`, `config.js` e `maquinaEstados.js`)', () => {
+test('C5.4j: `tsconfig.estrito.json` herda o `tsconfig.json`, liga o `noImplicitAny` e lista só ficheiros que existem (de `lock.js` a `otimizador.js`, por fatias)', () => {
     const e = lerJson('tsconfig.estrito.json');
     assert.equal(e.extends, './tsconfig.json');
     assert.equal(e.compilerOptions.noImplicitAny, true);
     assert.deepEqual(e.include, []);
-    for (const f of ['src/lock.js', 'src/modo.js', 'src/estado.js', 'src/config.js', 'src/maquinaEstados.js', 'src/relogio.js', 'src/estadoHttp.js', 'src/resiliencia.js', 'src/posmortem.js', 'src/diagnostico.js', 'src/heartbeat.js', 'src/evidencia.js', 'src/limpar.js', 'src/horarios.js', 'src/retrato.js']) assert.ok(e.files.includes(f), f); // j-1: lock e modo; j-2: o estado e o que ele carrega; j-3: relogio, estadoHttp e resiliencia (os que não arrastam outros); j-4: posmortem, diagnostico e heartbeat; j-5: evidencia e limpar; j-6: horarios e retrato
+    for (const f of ['src/lock.js', 'src/modo.js', 'src/estado.js', 'src/config.js', 'src/maquinaEstados.js', 'src/relogio.js', 'src/estadoHttp.js', 'src/resiliencia.js', 'src/posmortem.js', 'src/diagnostico.js', 'src/heartbeat.js', 'src/evidencia.js', 'src/limpar.js', 'src/horarios.js', 'src/retrato.js', 'src/nucleo.js', 'src/login.js', 'src/otimizador.js']) assert.ok(e.files.includes(f), f); // j-1: lock e modo; j-2: o estado e o que ele carrega; j-3: relogio, estadoHttp e resiliencia (os que não arrastam outros); j-4: posmortem, diagnostico e heartbeat; j-5: evidencia e limpar; j-6: horarios e retrato; j-7: nucleo, login e otimizador
     for (const f of e.files) assert.ok(fs.existsSync(path.join(RAIZ, f)), `${f} existe`);
     assert.equal(lerJson('tsconfig.json').compilerOptions.noImplicitAny, undefined, 'o resto fica como estava: o estrito é por ficheiros');
 });
@@ -59,4 +59,10 @@ test('C5.4j: o `npm run check` corre o `tsc` estrito logo a seguir ao dos tipos 
     const e = etapas()[i + 1];
     assert.deepEqual(e.args, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.estrito.json']);
     assert.equal(e.comando, process.execPath);
+});
+
+test('C5.4j-7: os tipos do `otimizador.js` já não dizem `any` nas escolhas, nas soluções nem no resultado (só nos dados que o ficheiro não controla)', () => {
+    const linhas = fs.readFileSync(path.join(RAIZ, 'src', 'otimizador.js'), 'utf8').split('\n');
+    const comAny = linhas.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => /^\s*(\/\*\*|\*)/.test(l) && /\bany\b/.test(l));
+    assert.deepEqual(comAny, [], 'JSDoc do otimizador com `any`: ' + comAny.map(x => x.n).join(', '));
 });

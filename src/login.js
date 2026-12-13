@@ -7,6 +7,11 @@
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const { observarEstadoHttp, exigirServidorDisponivel } = require('./estadoHttp');
 
+/**
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {string | undefined} utilizador vem do ambiente e pode faltar
+ * @param {string | undefined} password vem do ambiente e pode faltar
+ */
 async function loginAutomatico(page, utilizador, password) {
     await page.goto(`${BASE_URL}/nonio/security/login.do`, {
         waitUntil: 'domcontentloaded'
@@ -17,7 +22,7 @@ async function loginAutomatico(page, utilizador, password) {
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     // Confirma que saímos da página de login
-    await page.waitForURL(url => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 });
+    await page.waitForURL((/** @type {URL} */ url) => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 });
 }
 
 /**
@@ -28,6 +33,7 @@ async function loginAutomatico(page, utilizador, password) {
  *   1. link "Inscrições em Turmas"
  *   2. link "Selecionar"
  *   3. lista de UCs, cada uma com um link "Inscrições" (várias ocorrências)
+ * @param {any} page a página do Playwright (ou um duplo de teste)
  */
 async function irParaListaDeInscricoes(page) {
     observarEstadoHttp(page);
@@ -49,13 +55,15 @@ async function irParaListaDeInscricoes(page) {
  * A lista tem um filtro "Período Letivo". Se não estiver em "Todos", UCs de
  * outro semestre podem não aparecer na lista e o bot diz "UC não encontrada".
  * Melhor esforço: se o filtro existir e tiver a opção "Todos", seleciona-a.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {(...args: unknown[]) => void} [log]
  */
 async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
     try {
         const porLabel = page.getByLabel('Período Letivo');
         const alvo = (await porLabel.count()) > 0 ? porLabel.first() : page.locator('select').first();
         if ((await alvo.count()) === 0) return;
-        const info = await alvo.evaluate(el => ({
+        const info = await alvo.evaluate((/** @type {HTMLSelectElement} */ el) => ({
             atual: el.options[el.selectedIndex] ? el.options[el.selectedIndex].text.trim() : '',
             opcoes: Array.from(el.options).map(o => o.text.trim())
         }));

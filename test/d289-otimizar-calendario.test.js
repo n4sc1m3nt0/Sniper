@@ -74,9 +74,10 @@ const DIA_INTEIRO = 'SUMMARY:Feriado|DTSTART;VALUE=DATE:20260914|DTEND;VALUE=DAT
 test('D290: sugerirOpcoes devolve os avisos do leitor (só com calendário); o evento ignorado não muda a escolha', () => {
     assert.equal('calendarioAvisos' in sugerirOpcoes(cursos, [], {}), false);
     const r = sugerirOpcoes(cursos, [], {}, cal(LIVRE, DIA_INTEIRO));
-    assert.equal(r.calendarioAvisos.length, 2);
-    assert.match(r.calendarioAvisos.join('\n'), /Aniversario.*livre/);
-    assert.match(r.calendarioAvisos.join('\n'), /Feriado.*dia inteiro/);
+    const avisos = r.calendarioAvisos ?? [];
+    assert.equal(avisos.length, 2);
+    assert.match(avisos.join('\n'), /Aniversario.*livre/);
+    assert.match(avisos.join('\n'), /Feriado.*dia inteiro/);
     assert.equal(r.opcoes[0].codigo, 'TP1');
     assert.deepEqual(sugerirOpcoes(cursos, [], {}, cal(SEG)).calendarioAvisos, []);
 });

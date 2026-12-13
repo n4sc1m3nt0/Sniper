@@ -57,6 +57,7 @@ async function obterDadosReais(config, env = process.env) {
  * @param {any[]} inscritas
  * @param {any} [preferencias]
  * @param {string} [calendarioIcs]
+ * @returns {import('./otimizador').Resultado & { calendarioAvisos?: string[] }}
  */
 function sugerirOpcoes(cursos, inscritas, preferencias = {}, calendarioIcs = undefined) {
     const erros = validarIndisponiveis(preferencias.indisponiveis);

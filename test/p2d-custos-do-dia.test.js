@@ -136,7 +136,7 @@ test('o resultado só traz `motivosDoHorario` quando algum custo do conjunto pes
     assert.ok(!('motivosDoHorario' in otimizarOpcoes(cursos, [], { buracoMaximo: 300 })));
     const r = otimizarOpcoes(cursos, [], { buracoMaximo: 60 });
     assert.equal(r.pontuacao, 3);
-    assert.equal(r.motivosDoHorario.length, 1);
+    assert.equal(r.motivosDoHorario?.length, 1);
     assert.deepEqual(r, otimizarOpcoesExaustivo(cursos, [], { buracoMaximo: 60 }));
 });
 
