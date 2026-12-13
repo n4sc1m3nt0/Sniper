@@ -1,0 +1,62 @@
+'use strict';
+// C5.4j (AN-M4): os tipos davam menos garantia do que parece: `@types/node@26` com `engines: node >=22`, e `noImplicitAny` desligado em tudo.
+// 1) `@types/node` fixado à linha 22 (versão exata, no `package.json` e no lockfile); 2) `tsconfig.estrito.json` liga o `noImplicitAny` só
+// nos ficheiros que já estão limpos (a lista só cresce, por fatias) e o `npm run check` corre-o. Sem rede nem browser.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { etapas } = require('../scripts/check');
+
+const RAIZ = path.join(__dirname, '..');
+const lerJson = (/** @type {string} */ caminho) => JSON.parse(fs.readFileSync(path.join(RAIZ, caminho), 'utf8'));
+const TSC = path.join(RAIZ, 'node_modules', 'typescript', 'bin', 'tsc');
+const tsc = (/** @type {string[]} */ ...args) => spawnSync(process.execPath, [TSC, ...args], { cwd: RAIZ, encoding: 'utf8' });
+
+test('C5.4j: `@types/node` está fixado à linha 22, em versão exata, no `package.json`, no lockfile e instalado', () => {
+    const versao = lerJson('package.json').devDependencies['@types/node'];
+    assert.match(versao, /^22\.\d+\.\d+$/, 'sem ^ nem ~: exata');
+    assert.equal(lerJson('package-lock.json').packages['node_modules/@types/node'].version, versao);
+    assert.equal(lerJson('node_modules/@types/node/package.json').version, versao);
+    assert.equal(lerJson('package.json').engines.node, '>=22');
+});
+
+test('C5.4j: `tsconfig.estrito.json` herda o `tsconfig.json`, liga o `noImplicitAny` e lista só ficheiros que existem (começa por `lock.js` e `modo.js`)', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    assert.equal(e.extends, './tsconfig.json');
+    assert.equal(e.compilerOptions.noImplicitAny, true);
+    assert.deepEqual(e.include, []);
+    for (const f of ['src/lock.js', 'src/modo.js']) assert.ok(e.files.includes(f), f);
+    for (const f of e.files) assert.ok(fs.existsSync(path.join(RAIZ, f)), `${f} existe`);
+    assert.equal(lerJson('tsconfig.json').compilerOptions.noImplicitAny, undefined, 'o resto fica como estava: o estrito é por ficheiros');
+});
+
+test('C5.4j: os ficheiros da lista passam o `tsc` estrito', () => {
+    const r = tsc('-p', 'tsconfig.estrito.json');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('C5.4j: a configuração estrita morde: um parâmetro sem tipo falha nela (e passa na normal)', () => {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-c54j-'));
+    try {
+        fs.writeFileSync(path.join(pasta, 'a.js'), 'function f(x) { return x; }\nf(1);\n');
+        const base = { allowJs: true, checkJs: true, noEmit: true, module: 'Node16', moduleResolution: 'Node16', skipLibCheck: true, strict: false, types: [], typeRoots: [] };
+        fs.writeFileSync(path.join(pasta, 'normal.json'), JSON.stringify({ compilerOptions: base, files: ['a.js'] }));
+        fs.writeFileSync(path.join(pasta, 'estrita.json'), JSON.stringify({ compilerOptions: { ...base, noImplicitAny: true }, files: ['a.js'] }));
+        assert.equal(tsc('-p', path.join(pasta, 'normal.json')).status, 0);
+        const r = tsc('-p', path.join(pasta, 'estrita.json'));
+        assert.equal(r.status, 1);
+        assert.match(r.stdout, /TS7006/);
+    } finally { fs.rmSync(pasta, { recursive: true, force: true }); }
+});
+
+test('C5.4j: o `npm run check` corre o `tsc` estrito logo a seguir ao dos tipos JSDoc', () => {
+    const nomes = etapas().map(e => e.nome);
+    const i = nomes.indexOf('Tipos JSDoc');
+    assert.ok(i >= 0 && nomes[i + 1] === 'Tipos JSDoc estritos');
+    const e = etapas()[i + 1];
+    assert.deepEqual(e.args, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.estrito.json']);
+    assert.equal(e.comando, process.execPath);
+});

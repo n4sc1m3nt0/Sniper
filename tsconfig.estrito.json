@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noImplicitAny": true },
+  "include": [],
+  "files": ["src/lock.js", "src/modo.js"]
+}

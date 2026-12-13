@@ -3,6 +3,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
+/** @param {string} caminho */
 function lerDono(caminho) {
     try { return JSON.parse(fs.readFileSync(caminho, 'utf8')); }
     catch (_) { return null; }
@@ -18,8 +19,9 @@ function emCriacao(caminho) {
     try { return Date.now() - fs.statSync(caminho).mtimeMs < 2000; } catch (_) { return false; }
 }
 
+/** @param {number | undefined} pid */
 function processoAtivo(pid) {
-    if (!Number.isInteger(pid) || pid <= 0) return false;
+    if (typeof pid !== 'number' || !Number.isInteger(pid) || pid <= 0) return false; // `typeof` só para o tipo: `Number.isInteger` já recusava o que não é número
     try {
         process.kill(pid, 0);
         return true;
@@ -59,6 +61,7 @@ function donoVivo(dono, inicioDe = inicioDoProcesso) {
     return inicio.getTime() <= criado + 2000;
 }
 
+/** @param {string} caminho @param {object} dados */
 function criarFicheiroExclusivo(caminho, dados) {
     const fd = fs.openSync(caminho, 'wx', 0o600);
     try {
@@ -181,6 +184,7 @@ function tomarSessao(ferramenta, caminho = caminhoDaSessao()) {
 const sessoesParaLibertar = [];
 
 /** Liberta à saída do processo; se morrer sem isso (Ctrl+C), o PID morto deixa o ficheiro recuperável. */
+/** @param {() => void} libertar */
 function libertarNaSaida(libertar) {
     if (sessoesParaLibertar.length === 0) {
         process.on('exit', () => {

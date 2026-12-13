@@ -26,6 +26,7 @@ function etapas(pasta = RAIZ) {
         { nome: 'Testes unitários e de integração', comando: node, args: ['scripts/cobertura.js'] }, // C5.4h4: os testes da raiz com o limiar de cobertura por ficheiro
         { nome: 'Mock end-to-end', comando: node, args: ['--test', 'test/perfis.test.js', 'test/capturar.test.js', 'test/mock-replay.test.js'] },
         { nome: 'Tipos JSDoc', comando: node, args: ['node_modules/typescript/bin/tsc', '--noEmit'] },
+        { nome: 'Tipos JSDoc estritos', comando: node, args: ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.estrito.json'] }, // C5.4j: `noImplicitAny` nos ficheiros da lista
         { nome: 'Consistência da ronda Chicla', comando: chicla.comando, args: [...chicla.args, 'bump-round', '--verify'] },
         { nome: 'Manifesto Chicla', comando: chicla.comando, args: [...chicla.args, 'check-manifest'] },
         ...ficheirosDeCodigo(pasta).map(arquivo => ({ nome: `Sintaxe: ${path.relative(pasta, arquivo)}`, comando: node, args: ['--check', arquivo] }))

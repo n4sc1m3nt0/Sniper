@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=414 · app=version.mjs ·
-app_sha256_12=ae10eb8b4ee4 (of everything below the app file's own
+**Fingerprint:** seq=415 · app=version.mjs ·
+app_sha256_12=4aad28fe1bf0 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=52c1a559188e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 414) · matches the
+changelog_sha256_12=cee30d8f14ba (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 415) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 415):** o dono disse `avança` (sem decisões abertas na R414; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-1** fica **feita**. **Parti a C5.4j em j-1 e j-2** (o `estado.js` arrasta o `config.js` e o `maquinaEstados.js`: cerca de 36 anotações em 5 ficheiros). `@types/node` fixado a `22.20.7`, `tsconfig.estrito.json` com `noImplicitAny` em `lock.js` e `modo.js` e o passo «Tipos JSDoc estritos» no `check`; `test/c54j-tipos-estritos.test.js` (5), 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, testes do lock e do modo. **Não corrido:** a suite inteira e o `check` inteiro, a `cli/`, o macOS, o CI. **Open decisions (R415): nenhuma.** **Próxima tarefa:** a **C5.4j-2** (`estado.js` com `config.js` e `maquinaEstados.js` na lista estrita); depois a C5.4k; a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 414):** o dono disse `avança` (sem decisões abertas na R413; CLAUDE.md §1b; nenhum gate marcado): a **C5.4i** fica **feita**, só a medir: `scripts/medir-registo.js` (4 testes vistos a falhar antes, 5 de 5 mutantes vermelhos). **Medido no sandbox:** `anexarPrivado` p50 ~1,4 µs, p99 ~4 a 6 µs, máximo de 0,5 a 8 ms em pontas isoladas; não conta frente a um pedido ao site, por isso o `appendFileSync` fica e não se faz `WriteStream`. **Não corrido:** no Mac dele (`node scripts/medir-registo.js`), o `npm run check` inteiro, o CI. **Open decisions (R414): nenhuma.** **Próxima tarefa:** a **C5.4j** (`@types/node` fixado à linha 22 e `noImplicitAny` por pastas, a começar em `src/lock.js`, `src/estado.js` e `src/modo.js`); a C5.4l e a R5a pedem o `ok` à parte.
 
