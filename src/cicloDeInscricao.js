@@ -16,6 +16,11 @@ const {
     garantirNaListaDeInscricoes
 } = require('./nucleo');
 
+/**
+ * @param {any} page
+ * @param {{ utilizador: string | undefined, password: string | undefined }} credenciais vêm do ambiente e podem faltar (o login diz o que falta)
+ * @param {(mensagem: string) => void} log
+ */
 async function recuperarSessaoSeNecessario(page, credenciais, log) {
     if (!page.url().toLowerCase().includes('login')) return false;
     log('  Sessão expirou — a fazer login automático antes de continuar a navegação...');
@@ -24,6 +29,10 @@ async function recuperarSessaoSeNecessario(page, credenciais, log) {
     return true;
 }
 
+/**
+ * @param {any} page
+ * @param {number} restanteMs
+ */
 function configurarTimeoutDaPagina(page, restanteMs) {
     const timeoutMs = Math.max(100, Math.min(20000, restanteMs));
     page.__inforestudanteTimeoutMs = timeoutMs;
@@ -54,7 +63,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
      */
     async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
         const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null } = opcoes;
-        page.on('dialog', async dialog => {
+        page.on('dialog', async (/** @type {import('playwright').Dialog} */ dialog) => {
             log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
             await dialog.accept().catch(() => {});
         });

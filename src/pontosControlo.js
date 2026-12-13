@@ -7,8 +7,20 @@ const { enviarPush } = require('./notificacoes');
  * @type {Array<[string, number]>} */
 const PONTOS = [['T-60', 60 * 60_000], ['T-10', 10 * 60_000], ['T-2', 2 * 60_000]];
 
+/**
+ * @param {{
+ *   alvo: number,
+ *   offsetServidorMs?: number,
+ *   agora?: () => number,
+ *   esperarAte: (instante: number, offsetServidorMs: number) => Promise<unknown>,
+ *   verificar: (ponto: string) => Promise<boolean> | boolean,
+ *   notificar: (ponto: string, ok: boolean) => Promise<boolean> | boolean,
+ *   antesDoPonto?: (ponto: string) => Promise<boolean> | boolean
+ * }} opcoes
+ * @returns {Promise<{ ok: boolean, ponto?: string, motivo?: string }>}
+ */
 async function executarPontosDeControlo({ alvo, offsetServidorMs = 0, agora = Date.now,
-    esperarAte, verificar, notificar, antesDoPonto = async (_ponto) => true }) {
+    esperarAte, verificar, notificar, antesDoPonto = async (/** @type {string} */ _ponto) => true }) {
     for (const [ponto, antecedencia] of PONTOS) {
         const instante = alvo - antecedencia;
         if (agora() + offsetServidorMs > instante) return { ok: false, ponto, motivo: 'ponto de controlo ultrapassado' };
@@ -28,6 +40,13 @@ async function executarPontosDeControlo({ alvo, offsetServidorMs = 0, agora = Da
     return { ok: true };
 }
 
+/**
+ * @param {string} comando
+ * @param {string[]} argumentos
+ * @param {typeof spawn} [spawnFn]
+ * @param {NodeJS.Platform} [plataforma]
+ * @returns {Promise<{ status: number | null, error: Error | null }>}
+ */
 function correrComando(comando, argumentos, spawnFn = spawn, plataforma = process.platform) {
     return new Promise(resolve => {
         /** @type {Error | null} */
@@ -45,6 +64,7 @@ function correrComando(comando, argumentos, spawnFn = spawn, plataforma = proces
  * @returns {Promise<{ ok: boolean, verificacoes: Array<{ nome: string, ok: boolean }> }>}
  */
 async function executarVerificacoesDetalhe({ correr = correrComando, log = console.log } = {}) {
+    /** @type {Array<[string, string, string[]]>} */
     const comandos = [
         ['Sessão', 'preflight --login', ['run', 'preflight', '--', '--login']],
         ['Horários', 'verificar horários', ['run', 'verificar']],

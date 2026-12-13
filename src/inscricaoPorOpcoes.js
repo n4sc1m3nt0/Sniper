@@ -12,6 +12,12 @@ const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina } =
  * Percorre as opções de turma por ordem de prioridade, tentando selecionar + gravar cada uma até uma resultar.
  * C1.1: depois de uma gravação que não se confirma a UC fica «incerta» e esta chamada acaba aí; a opção seguinte só
  * se tenta numa ronda seguinte, depois de reconciliar com a lista. O resultado traz `fase`, para `fecharResultado`.
+ * @param {any} deps o que só `inscrever.js` sabe fazer (ver `criarRotaPorOpcoes`)
+ * @param {any} page
+ * @param {{ nome: string, opcoes: string[] }} uc
+ * @param {(mensagem: string) => void} log
+ * @param {{ conflitosReserva?: string }} [config]
+ * @param {any} [ciclo]
  * @returns {Promise<any>}
  */
 async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, ciclo) {
@@ -48,7 +54,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
                 await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
             }
         };
-        const gravarDepois = evidencia ? dados => evidencia.depois(dados) : null;
+        const gravarDepois = evidencia ? (/** @type {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} */ dados) => evidencia.depois(dados) : null;
         let cliqueGravar;
         try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
         catch (err) { evidencia?.cancelar(); throw err; }

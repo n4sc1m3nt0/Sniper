@@ -134,3 +134,8 @@ test('C5.4j-11: `proposta.js` e os que dependem dela (`autopiloto.js`, `autopilo
     for (const f of ['src/autopiloto-cli.js', 'src/autopiloto.js', 'src/proposta.js', 'src/vigia-plataforma-cli.js', 'src/vigiaLeituras.js']) assert.ok(e.files.includes(f), f);
 });
 
+
+test('C5.4j-12: os sete de 6 a 8 erros (`cicloDeInscricao.js`, `hostGuard.js`, `inscricaoPorOpcoes.js`, `pontosControlo.js`, `preflight.js`, `testarFluxoSemelhante.js`, `verificar.js`) e `prontidao-cli.js`, que só esperava por eles, estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/cicloDeInscricao.js', 'src/hostGuard.js', 'src/inscricaoPorOpcoes.js', 'src/pontosControlo.js', 'src/preflight.js', 'src/testarFluxoSemelhante.js', 'src/verificar.js', 'src/prontidao-cli.js']) assert.ok(e.files.includes(f), f);
+});

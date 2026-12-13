@@ -52,6 +52,7 @@ function carregarConfig() {
  * Na tabela de turmas, encontra a checkbox de "Ver Horário" (a PRIMEIRA
  * checkbox de cada linha — ao contrário de `selecionarTurma` em
  * inscrever.js, que usa a ÚLTIMA, porque essa é a de "Inscrever").
+ * @param {import('playwright').Locator} linha
  */
 function checkboxVerHorarioDaLinha(linha) {
     return linha.locator('input[type="checkbox"]').first();
@@ -61,6 +62,8 @@ function checkboxVerHorarioDaLinha(linha) {
  * Verdadeiro só se `codigoTurma` aparecer no texto como um código isolado
  * (ver `regexTextoIsolado` em nucleo.js, partilhada com o script real, para
  * as duas nunca ficarem dessincronizadas).
+ * @param {string} texto
+ * @param {string} codigoTurma
  */
 function textoContemCodigoIsolado(texto, codigoTurma) {
     return regexTextoIsolado(codigoTurma).test(texto);
@@ -77,6 +80,10 @@ function textoContemCodigoIsolado(texto, codigoTurma) {
  *
  * Devolve o estado da turma alvo (ver `estadoDaTurmaAlvo`): só mexe nela se for 'ativa';
  * 'ja-inscrito' (linha desativada e marcada) não é falha, só não há nada a ensaiar.
+ * @param {any} page
+ * @param {{ nome: string }} uc
+ * @param {string} codigoTurmaAlvo
+ * @param {(...partes: unknown[]) => void} log
  * @returns {Promise<import('./ensaioEstado').EstadoAlvo>}
  */
 async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
@@ -223,7 +230,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
 async function main() {
     const config = carregarConfig();
     const ficheiroLog = `teste-fluxo-${Date.now()}.log`;
-    const log = (...args) => {
+    const log = (/** @type {unknown[]} */ ...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         console.log(linha);
         anexarPrivado(ficheiroLog, linha + '\n');

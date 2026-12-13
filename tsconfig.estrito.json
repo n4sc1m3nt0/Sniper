@@ -78,6 +78,14 @@
     "src/autopiloto.js",
     "src/proposta.js",
     "src/vigia-plataforma-cli.js",
-    "src/vigiaLeituras.js"
+    "src/vigiaLeituras.js",
+    "src/cicloDeInscricao.js",
+    "src/hostGuard.js",
+    "src/inscricaoPorOpcoes.js",
+    "src/pontosControlo.js",
+    "src/preflight.js",
+    "src/testarFluxoSemelhante.js",
+    "src/verificar.js",
+    "src/prontidao-cli.js"
   ]
 }
