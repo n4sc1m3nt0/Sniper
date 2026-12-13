@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=421 · app=version.mjs ·
-app_sha256_12=a5eb454251a0 (of everything below the app file's own
+**Fingerprint:** seq=422 · app=version.mjs ·
+app_sha256_12=d4dda117307e (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=f14f23de40cb (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 421) · matches the
+changelog_sha256_12=7f0260f5dfce (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 422) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 422):** o dono disse `avança` (sem decisões abertas na R421; CLAUDE.md §1b; nenhum gate marcado): investigada a oscilação do limiar de ramos, **só medida e escrita** (nada mudou além da versão e dos textos). Causa: o total de ramos que o V8 reporta oscila em ramos **sem nenhum acerto** (`anonimizar.js`: 152 cobertos sempre, total 158 ou 160); a tolerância da D393 (1 ramo ou 1 ponto) é curta. `--no-flush-bytecode` só atenua. **Open decisions (R422): 1.** **D395** (sugestão: aceitar): o limiar de ramos passa a ser um número de ramos cobertos (`ramosCobertos`) em `cobertura.limiares.json` e em `scripts/cobertura.js`, a percentagem fica informativa e os limiares continuam a só subir (a alternativa, tolerância de 2 ramos, não chega ao caso do `relatorio.js`). **Próxima tarefa:** com o `ok` à D395, implementá-la (testes primeiro); sem ela, a **C5.4j-7** (`nucleo.js`, `login.js`, apertar os tipos dos eventos em `otimizador.js`). A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 421):** o dono disse `avança` (sem decisões abertas na R420; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-6** fica **feita**. `horarios.js` e `retrato.js` entram em `tsconfig.estrito.json` (26 erros a 0, só JSDoc; nenhuma linha de código mudou); `test/c54j-tipos-estritos.test.js` exige-os, 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, 48 testes de horários e retratos, `npm run check` inteiro (à terceira: duas falhas intermitentes de cobertura em `anonimizar.js`, ficheiro intocado, sem causa encontrada; ver o CHANGELOG). **Não corrido:** a `cli/`, o macOS, o CI. **Open decisions (R421): nenhuma.** **Próxima tarefa:** investigar a oscilação do limiar de ramos (R418 `relatorio.js`, R421 `anonimizar.js`; as duas a seguir aos mutantes), em ronda própria e sem baixar limiares; depois a **C5.4j-7** (`nucleo.js`, `login.js`, e apertar os tipos dos eventos em `otimizador.js`). A C5.4l e a R5a pedem o `ok` à parte.
 
