@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	b67a4ce3	76954
+CHANGELOG.md	314fcc8c	16018
 CLAUDE.md	559bc2d3	7832
 README.md	002b4000	34583
-ROADMAP.md	a81af95b	212897
-SNIPER_PROJECT_STATUS-435.md	188535ec	911876
+ROADMAP.md	683211b9	213352
+SNIPER_PROJECT_STATUS-436.md	0ba24aee	32573
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -287,6 +287,7 @@ docs/archive/changelog/CHANGELOG-archive-rounds-367-380.md	813f9851	16830
 docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md	93fd949e	1370
 docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md	359ea205	15599
 docs/archive/changelog/CHANGELOG-archive-rounds-381-393.md	32443478	24418
+docs/archive/changelog/CHANGELOG-archive-rounds-394-425.md	04cca99e	62992
 docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md	3d537028	20828
 docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md	523afe53	43206
 docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md	498a46b6	23037
@@ -445,6 +446,7 @@ docs/archive/status/status-archive-done-362-362.md	be529c68	370
 docs/archive/status/status-archive-done-363-363.md	f93febb4	382
 docs/archive/status/status-archive-done-364-364.md	79cb7560	381
 docs/archive/status/status-archive-done-365-365.md	dfa8d973	404
+docs/archive/status/status-archive-done-366-378.md	be93a824	984
 docs/archive/status/status-archive-done-4-4.md	2ff43286	578
 docs/archive/status/status-archive-done-45-45.md	4797346e	340
 docs/archive/status/status-archive-done-46-47.md	ad3beae9	379
@@ -465,6 +467,8 @@ docs/archive/status/status-archive-done-77-100.md	7b4355c0	2831
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/archive/status/status-archive-gates-164.md	ff54336d	1220
+docs/archive/status/status-archive-last-updated-75-425.md	2eb59f86	869264
+docs/archive/status/status-archive-next-up-r402.md	c1106429	11816
 docs/archive/status/status-archive-snapshot-next-up-duplicados-288.md	fd93ea04	45994
 docs/mockup/ASPETO-DA-CLI-v2.html	7152e68e	2988233
 docs/mockup/ASPETO-DA-CLI.html	81a9aafb	2786088
@@ -476,6 +480,7 @@ mock/replay.js	735d25be	916
 mock/servidor.js	eab0b28a	27566
 package-lock.json	894fee07	15136
 package.json	67d55d02	1986
+scripts/arquivar-estado.js	06b20bf8	5299
 scripts/check.js	3f4cfa8e	2648
 scripts/claude-guarda.js	38d98211	6645
 scripts/claude-inicio.js	03ef29a9	4269
@@ -596,6 +601,7 @@ test/c54h4-cobertura-por-ficheiro.test.js	69c7c286	8975
 test/c54h4b-cobertura-da-cli.test.js	6badcbe7	12677
 test/c54i-medir-registo.test.js	c98c0ae0	2850
 test/c54j-tipos-estritos.test.js	1dc4fe69	9276
+test/c54l-estado-arquivado.test.js	30ab47a4	3819
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -748,4 +754,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	5768a780	2494
 tsconfig.json	33c0ccb9	627
-version.mjs	c83f3265	449
+version.mjs	d3ecf8cf	449
