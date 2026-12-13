@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	bc199d0a	16947
+CHANGELOG.md	1008915f	17807
 CLAUDE.md	559bc2d3	7832
 README.md	002b4000	34583
-ROADMAP.md	dee1ace2	213484
-SNIPER_PROJECT_STATUS-437.md	c76ae097	33976
+ROADMAP.md	10e8a3cd	213488
+SNIPER_PROJECT_STATUS-438.md	9dbb82bb	34619
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -497,7 +497,7 @@ src/autopiloto.js	bd047a56	11207
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
-src/capturar.js	4c824ff1	8803
+src/capturar.js	11766b5e	9029
 src/cicloDeInscricao.js	3dd897e2	11279
 src/ciclos.js	5f297c1d	5674
 src/config.js	88aca041	14442
@@ -605,7 +605,7 @@ test/c54j-tipos-estritos.test.js	1dc4fe69	9276
 test/c54l-estado-arquivado.test.js	30ab47a4	3819
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
-test/capturar.test.js	b6e58edf	6729
+test/capturar.test.js	cb46c5fc	7667
 test/check-runner.test.js	3cd8eff4	1393
 test/checkpoints.test.js	8a77c294	7255
 test/ci-workflow.test.js	59c54aff	3728
@@ -755,4 +755,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	5768a780	2494
 tsconfig.json	33c0ccb9	627
-version.mjs	156c86f5	449
+version.mjs	2d09eaed	449

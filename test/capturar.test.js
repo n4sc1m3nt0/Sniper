@@ -132,6 +132,9 @@ test('contra o mock: guarda lista, páginas e feeds e não grava nada', { timeou
     mock.stdout.on('data', d => { saidaMock += d; });
     mock.stderr.on('data', d => { saidaMock += d; });
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'capturar-'));
+    // S1: uma capturas/ de corridas antigas (a do G-2) ficou a 755; a captura nova tem de a fechar.
+    fs.mkdirSync(path.join(cwd, 'capturas'));
+    fs.chmodSync(path.join(cwd, 'capturas'), 0o755);
     try {
         await esperarPeloMock(porta);
         const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'capturar.js'), '--pausa', '500'], {
@@ -163,6 +166,15 @@ test('contra o mock: guarda lista, páginas e feeds e não grava nada', { timeou
             assert.ok(uc.eventosNoFeed > 0, `feed vazio em ${uc.uc}`);
         }
         assert.doesNotMatch(saidaMock, /gravou/, 'o mock registou uma gravação');
+        // S1 (auditoria da R437): as capturas trazem o nome e o número de aluno; só o dono as lê, como as do `nucleo` e da `evidencia`.
+        if (process.platform !== 'win32') {
+            const modo = f => (fs.statSync(f).mode & 0o777).toString(8);
+            assert.equal(modo(path.join(cwd, 'capturas')), '700', 'a pasta capturas/ não ficou a 0700');
+            assert.equal(modo(pasta), '700', 'a pasta da captura não ficou a 0700');
+            const ficheiros = fs.readdirSync(pasta);
+            assert.ok(ficheiros.some(f => f.endsWith('.png')) && ficheiros.some(f => f.endsWith('-feed.json')));
+            for (const f of ficheiros) assert.equal(modo(path.join(pasta, f)), '600', `${f} não ficou a 0600`);
+        }
     } finally {
         mock.kill();
         fs.rmSync(cwd, { recursive: true, force: true });

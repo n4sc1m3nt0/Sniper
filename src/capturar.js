@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
-const { guardarSessao } = require('./escritaPrivada');
+const { guardarSessao, escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, classificarEstadoPagina } = require('./nucleo');
 const { obterFeedBruto } = require('./horarios');
 const { recusarSeAgendadorAtivo } = require('./lock');
@@ -87,8 +87,10 @@ async function main() {
     recusarSeAgendadorAtivo('capturar');
     const opcoes = lerArgumentos(process.argv.slice(2));
     const pasta = path.join(PASTA_BASE, carimbo());
-    fs.mkdirSync(pasta, { recursive: true });
-    fs.writeFileSync(path.join(pasta, 'LEIA-ME.txt'),
+    // S1 (auditoria da R437): as capturas trazem o nome e o número de aluno; pastas a 0700 e ficheiros a 0600, como em `nucleo` e `evidencia`.
+    garantirPastaPrivada(PASTA_BASE);
+    garantirPastaPrivada(pasta);
+    escreverPrivado(path.join(pasta, 'LEIA-ME.txt'),
         'Esta pasta tem DADOS PESSOAIS (nome, número de aluno, horário).\n' +
         'Não a faças commit, não a envies a ninguém e não a cole em conversas.\n' +
         'Para fixtures do repositório usa o anonimizador (C0.2, fatia b).\n');
@@ -110,8 +112,8 @@ async function main() {
         await irParaListaDeInscricoes(page);
 
         await page.waitForLoadState('networkidle').catch(() => {});
-        fs.writeFileSync(path.join(pasta, 'lista.html'), await page.content());
-        await page.screenshot({ path: path.join(pasta, 'lista.png'), fullPage: true });
+        escreverPrivado(path.join(pasta, 'lista.html'), await page.content());
+        escreverPrivado(path.join(pasta, 'lista.png'), await page.screenshot({ fullPage: true }));
         const todas = await lerNomesDasUCs(page);
         manifesto.lista = { html: 'lista.html', png: 'lista.png', ucs: todas.length };
         log(`Lista guardada: ${todas.length} UC(s) encontradas.`);
@@ -132,12 +134,12 @@ async function main() {
                 await page.waitForLoadState('networkidle').catch(() => {});
                 await page.waitForTimeout(ESPERA_MS);
                 entrada.estado = await classificarEstadoPagina(page);
-                fs.writeFileSync(path.join(pasta, `${base}.html`), await page.content());
-                await page.screenshot({ path: path.join(pasta, `${base}.png`), fullPage: true });
+                escreverPrivado(path.join(pasta, `${base}.html`), await page.content());
+                escreverPrivado(path.join(pasta, `${base}.png`), await page.screenshot({ fullPage: true }));
                 entrada.ficheiros = [`${base}.html`, `${base}.png`];
                 try {
                     const feed = await obterFeedBruto(page, opcoes.semanas);
-                    fs.writeFileSync(path.join(pasta, `${base}-feed.json`), JSON.stringify(feed, null, 2));
+                    escreverPrivado(path.join(pasta, `${base}-feed.json`), JSON.stringify(feed, null, 2));
                     entrada.ficheiros.push(`${base}-feed.json`);
                     entrada.eventosNoFeed = feed.length;
                 } catch (err) {
@@ -152,7 +154,7 @@ async function main() {
             await page.waitForTimeout(opcoes.pausaMs);
         }
     } finally {
-        fs.writeFileSync(path.join(pasta, 'MANIFESTO.json'), JSON.stringify(manifesto, null, 2));
+        escreverPrivado(path.join(pasta, 'MANIFESTO.json'), JSON.stringify(manifesto, null, 2));
         await browser.close();
     }
 

@@ -23,20 +23,22 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=437 · app=version.mjs ·
-app_sha256_12=80c37c0a2e82 (of everything below the app file's own
+**Fingerprint:** seq=438 · app=version.mjs ·
+app_sha256_12=903f2ab3c234 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=7e7efa391ac0 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 437) · matches the
+changelog_sha256_12=8b23925fad58 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 438) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
+**Last updated (round 438):** ronda autónoma (R432). A **S1** da auditoria de seguimento fica **feita**: o `capturar` escreve as capturas a 0600 em pastas a 0700 (`escritaPrivada`), e fecha uma `capturas/` antiga a 755. **Teste:** o e2e do `capturar` contra o mock verifica os modos; visto a falhar antes; 5 de 5 mutantes vermelhos. **Corrido:** `npm run check` (ver o CHANGELOG). **Não corrido:** a `cli/` (não mudou), o CI, macOS (o G-29 do dono já cobre o `ls -l`; a pasta `capturas/` real do G-2 fecha-se na próxima captura, ou com `chmod 700` à mão). **Open decisions (R438): nenhuma.** **Próxima tarefa:** a **S2** (R439).
+
 **Last updated (round 437):** ronda autónoma (R432). A **C5.6** fica **feita**: `docs/AUDIT-SEGUIMENTO-RONDA-437.md`. Os cinco módulos do núcleo que faltavam (`ciclos`, `cicloDeInscricao`, `otimizador`, `leitorIcs`, `anonimizar`) não têm defeitos; nos 11 ecrãs da CLI a fase de armar só grava a sério com o `sim` exato. **Achados:** **S1** (média) o `capturar` escreve as capturas com dados pessoais a 644 em pastas 755; **S2** (baixa) o README diz Node 18 e o `engines` diz 22. **Corrido:** `npm run ensaio-caos` (mock, simulado: 15 falhas 503, 4 de 4 UCs recuperadas); `npm --prefix cli test` (1396/1396); `npm run check` (ver o CHANGELOG). **Não corrido:** o site real, macOS, Windows, Terminal.app, leitores de ecrã (do dono), o CI. **Open decisions (R437): nenhuma.** **Próxima tarefa:** a **S1** (R438), depois a **S2** (R439).
 
-**Last updated (round 436):** ronda autónoma (R432). A **C5.4l** fica **feita** e a **AN-B8** fecha: o ficheiro de estado passou de 892 KB a 42 KB. `scripts/arquivar-estado.js` (novo) moveu 589 entradas «Last updated» antigas, sem mudar uma letra, para `docs/archive/status/status-archive-last-updated-75-425.md`; o «Next up» parado na R402 foi para `docs/archive/status/status-archive-next-up-r402.md`; `chicla archive` tirou do CHANGELOG as rondas 394–425 e do Snapshot as linhas 366–378. `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou 30 entradas (a instrução 6 diz como arquivar). **Corrido:** `npm run check` (raiz 1238/1238, mock 36/36); 4 de 4 mutantes vermelhos; verificação independente das 679 linhas. **Não corrido:** a `cli/`, o CI. **Open decisions (R437): nenhuma.** **Próxima tarefa:** a **S1** da auditoria de seguimento (`docs/AUDIT-SEGUIMENTO-RONDA-437.md`): o `capturar` passa a escrever as capturas a 0600 em pastas a 0700, com `escritaPrivada`; depois a **S2** (o README diz Node 18, o `engines` diz 22). A seguir, a **R5a** (o site, C6.3), que precisa do G-24 (do dono). Trabalho autónomo pedido pelo dono na R432 («faz tudo autonomamente até não haver nada para fazer antes do site»). O parágrafo antigo (R402) está em `docs/archive/status/status-archive-next-up-r402.md`.
+**Last updated (round 436):** ronda autónoma (R432). A **C5.4l** fica **feita** e a **AN-B8** fecha: o ficheiro de estado passou de 892 KB a 42 KB. `scripts/arquivar-estado.js` (novo) moveu 589 entradas «Last updated» antigas, sem mudar uma letra, para `docs/archive/status/status-archive-last-updated-75-425.md`; o «Next up» parado na R402 foi para `docs/archive/status/status-archive-next-up-r402.md`; `chicla archive` tirou do CHANGELOG as rondas 394–425 e do Snapshot as linhas 366–378. `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou 30 entradas (a instrução 6 diz como arquivar). **Corrido:** `npm run check` (raiz 1238/1238, mock 36/36); 4 de 4 mutantes vermelhos; verificação independente das 679 linhas. **Não corrido:** a `cli/`, o CI. **Open decisions (R438): nenhuma.** **Próxima tarefa:** a **S2** da auditoria de seguimento (`docs/AUDIT-SEGUIMENTO-RONDA-437.md`): o README diz Node 18 e o `engines` diz 22. A **S1** ficou feita na R438. A seguir, a **R5a** (o site, C6.3), que precisa do G-24 (do dono). Trabalho autónomo pedido pelo dono na R432 («faz tudo autonomamente até não haver nada para fazer antes do site»). O parágrafo antigo (R402) está em `docs/archive/status/status-archive-next-up-r402.md`.
 
 **Last updated (round 435):** ronda autónoma (R432). A **C5.4j-15** fica **feita** e, com ela, **a C5.4j e a AN-M4 fecham**: `inscrever.js` (57 erros a 0, só JSDoc) entra em `tsconfig.estrito.json`, que agora tem todos os ficheiros de `src/`; um teste falha se um ficheiro novo de `src/` ficar fora. **Corrido:** `npm run check` verde (raiz 1232/1232, mock 36/36, `tsc` normal e estrito); 8 de 8 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Open decisions (R435): nenhuma.** **Próxima tarefa:** a **C5.4l** (arquivar este ficheiro com `chicla archive`; D373 aceite na R371, o `ok` à parte dado na R432).
 
@@ -62,6 +64,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 438: S1: o `capturar` escreve as capturas a 0600 em pastas a 0700.
 - Done: round 437: C5.6: auditoria de seguimento (0 altas, S1 média no `capturar`, S2 baixa no README).
 - Done: round 436: C5.4l: o ficheiro de estado arquivado (892 KB → 42 KB) com `scripts/arquivar-estado.js` e `chicla archive`.
 - Done: round 435: C5.4j-15: `inscrever.js` no `tsc` estrito; C5.4j e AN-M4 fechadas.
