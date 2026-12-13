@@ -19,7 +19,7 @@ function listarAntigos(pasta, dias = 30, agora = Date.now(), opcoes = {}) {
     const evidencias = path.join(raiz, PASTA_EVIDENCIAS);
     const limite = agora - dias * 24 * 60 * 60 * 1000;
     const encontrados = [];
-    const visitar = (dir, apenasSuportes = false) => {
+    const visitar = (/** @type {string} */ dir, apenasSuportes = false) => {
         if (!fs.existsSync(dir)) return;
         for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
             const absoluto = path.join(dir, item.name);

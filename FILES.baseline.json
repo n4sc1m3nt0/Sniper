@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T15:08:32.977Z",
- "seal": "e80e9f3058efbdb66670d5d15bf331b0457e9ceb2c78a4f65dda99dbb3ada488",
+ "created": "2026-12-13T15:13:16.094Z",
+ "seal": "0750261fcf746bd67f6832520734703ecc7885c00f3b1fdfdc61ed586c373a34",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 54273,
-   "sha256": "5590abbdbd40ee36641d508938bc9d429a7090d602b9854fee10d0ac01eb9c02"
+   "size": 55604,
+   "sha256": "181be8e9321e7d019a9e041d83a148f494c879ef487686b6cb20a7e5d34e65b6"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 37993,
-   "sha256": "929c7508cdd19aa09ab5bba133c4b3d509c3c6f2f61bf477664a0774398dc89b"
+   "sha256": "df31b8fd2e4e9ddad12b54b0ff9a2c9d7be5b8332fdc2876457aeea1ceff57a3"
   },
   {
    "path": "README.md",
@@ -59,9 +59,9 @@
    "sha256": "6b062d6e1aaf1c2df49611bf92b81caa0efaa23dfcdbacdaec5be0c89a3fb21b"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-419.md",
-   "size": 896427,
-   "sha256": "c23a0411e117ab429e85c41ea11d64fef5129bbe5a15815e06b282f7efb5dfdd"
+   "path": "SNIPER_PROJECT_STATUS-420.md",
+   "size": 897162,
+   "sha256": "d13349cc904926da4c02a213a50c4f9f9c09887954e21c99ee2b0f4dcec560e9"
   },
   {
    "path": "chicla.policy.json",
@@ -2570,8 +2570,8 @@
   },
   {
    "path": "src/evidencia.js",
-   "size": 4568,
-   "sha256": "823963082ed6130870a68fdd969dd8a582a54ff2b7b30b92ae0a30ea1dd7429a"
+   "size": 4832,
+   "sha256": "7dd8b36b5662bde668a0cc2b30bb82ceb2a5cb1d38dc5b21012867f1e4b49bbf"
   },
   {
    "path": "src/exportarPagina.js",
@@ -2655,8 +2655,8 @@
   },
   {
    "path": "src/limpar.js",
-   "size": 4180,
-   "sha256": "c8bcb788fc3d14dda1cd7c9843e1b5e7f4da5cbf58190f2ff584e778c0929079"
+   "size": 4202,
+   "sha256": "d001b196f91096c17969ff629aaa8e165d62fba3b3e5678cf5af7359d285fae5"
   },
   {
    "path": "src/linhasDoResultado.js",
@@ -2975,8 +2975,8 @@
   },
   {
    "path": "test/c54j-tipos-estritos.test.js",
-   "size": 4264,
-   "sha256": "90c641c5542b7c9b014467ebd631450ba6a4b006d29cdb4666111ef389c3e4a8"
+   "size": 4326,
+   "sha256": "5519ea694f4065696698a3fc44ffbfec99e7adcdbc6ce026dc4b64679849bec4"
   },
   {
    "path": "test/calendario.test.js",
@@ -3720,8 +3720,8 @@
   },
   {
    "path": "tsconfig.estrito.json",
-   "size": 325,
-   "sha256": "3350e35b0a281986c228c2bf09e4d10b3f20002f33e150ee9198ea9d309fc175"
+   "size": 362,
+   "sha256": "affeb8d7d653a6da71a61bfd3e810df9ce4e5ce7238552498d0b2d2804985e31"
   },
   {
    "path": "tsconfig.json",
@@ -3731,7 +3731,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "44c49678b90fe79ec05af806ed1e5dac8a6aea8ad7151f0d455386cb6593d61c"
+   "sha256": "a8250d542622e900066a46ad00eba417732f681b0f6ff1e50845b1eaf3874210"
   }
  ]
 }

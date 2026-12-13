@@ -3,11 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
+/** @param {unknown} valor */
 function nomeSeguro(valor) {
     return String(valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'UC';
 }
 
+/** @param {string} valor */
 function urlSemQuery(valor) {
     try {
         const url = new URL(valor);
@@ -20,6 +22,10 @@ function urlSemQuery(valor) {
 // `diretorio` serve só para os testes; em produção ninguém o passa.
 const PASTA_EVIDENCIAS = path.join('debug', 'evidencias-gravacao');
 
+/**
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {{ uc: unknown, turmas: string[], diretorio?: string }} opcoes
+ */
 function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS }) {
     fs.mkdirSync(diretorio, { recursive: true, mode: 0o700 }); // C5.1d (N5): só do dono (o umask pode só tirar)
     const id = `${Date.now()}-${randomUUID().slice(0, 8)}-${nomeSeguro(uc)}-${nomeSeguro(turmas.join('+'))}`;
@@ -29,7 +35,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
     let resposta = null;
     let encerrada = false;
 
-    const aoReceberResposta = response => {
+    const aoReceberResposta = (/** @type {any} */ response) => {
         try {
             const pedido = response.request();
             const url = new URL(pedido.url());
@@ -38,6 +44,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
         } catch (_) { /* resposta não legível: o registo final mostra status null */ }
     };
 
+    /** @param {string} momento */
     async function snapshot(momento) {
         const htmlNome = `${id}-${momento}.html`;
         const screenshotNome = `${id}-${momento}.png`;
