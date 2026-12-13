@@ -15,11 +15,11 @@ Created by `chicla init`. This file is the memory of the project between session
 5. **Keep the docs true.** New work goes into the plan in its place, never done silently. Record what is finished.
 6. **History is never deleted.** Move old entries to an archive; do not erase them.
 7. **Round consistency.** The round in the changelog and in this file, the version in `version.mjs` and the newest files must agree.
-8. **Status file number.** `SNIPER_PROJECT_STATUS-N.md`, one running integer, raised by `chicla bump-round` each time the file is delivered.
+8. **Status file number.** `SNIPER_PROJECT_STATUS-N.md`, one running integer, raised by `chicla bump-round` each time a round closes.
 9. **App version.** Edit `APP_VERSION` in `version.mjs` in every output that changes the project.
 10. **Session-start check.** After item 1 run `chicla bump-round --verify`. If it fails, STOP and tell the owner; do not work on top of files that disagree.
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
-12. **Delivery commands.** After a delivery the reply gives the git commands to paste, printed by `chicla git-plan --against <the previous zip or its FILES.manifest>` and copied as they are: the code box holds commands only, never a comment and never a `chicla` command; the explanation goes outside the box.
+12. **Delivery.** Since round 429 the delivery is a git commit pushed to the session branch (`CLAUDE.md` §4): no zip, no `make-delivery`, no `git-plan`. Commands for the owner still go in a code box that holds commands only, never a comment; the explanation goes outside the box.
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 

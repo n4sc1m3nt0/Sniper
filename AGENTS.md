@@ -1,12 +1,12 @@
 # AGENTS.md — instructions for coding agents (not only Claude)
 
-Written by `chicla init`. The full rules are in `CLAUDE.md`: read it first; it applies to you whatever agent you are. The essentials:
+Written by `chicla init`, adapted in round 429 (git instead of zips, no size limit on a task). The full rules are in `CLAUDE.md`: read it first; it applies to you whatever agent you are. The essentials:
 
-1. **Start:** read `SNIPER_PROJECT_STATUS-N.md`, then run `chicla bump-round --verify` and `chicla check-manifest`. If one fails, stop and report. List the open decisions IN YOUR REPLY, numbered, each with your suggestion and a one-line reason, and wait for the owner; «it is in the status file» does not count. Do the same in the reply that ends a round.
-2. **Emergency:** if the owner writes `/dump`, run `chicla dump` at once and hand over the zip, with no questions. To restore one: `chicla recovery <dump.zip>`.
-3. **Work:** one small task per round; tests first and watch them fail; check dangerous behaviour with something other than the code that did it.
-4. **Never leaves the machine:** `.env` and `.env.*`, private keys, credentials, `node_modules/`, caches. Do not put them in a zip or in a conversation.
+1. **Start:** read `SNIPER_PROJECT_STATUS-N.md` (its Instructions, item 1, say which part), then run `npx chicla bump-round --verify` and `npx chicla check-manifest` (after `npm ci` if `node_modules/` is missing). If one fails, stop and report. List the open decisions IN YOUR REPLY, numbered, each with your suggestion and a one-line reason, and wait for the owner; «it is in the status file» does not count. Do the same in the reply that ends a round. In Claude Code the SessionStart hook (`.claude/settings.json`) does the reading and the checks for you.
+2. **Emergency:** if the owner writes `/dump`, run `npx chicla dump --outdir <a folder outside the repo>` at once and hand over the zip, with no questions. To restore one: `npx chicla recovery <dump.zip>`.
+3. **Work:** a round is one task the owner gave, of any size, in commits that each leave the tests green; tests first and watch them fail; check dangerous behaviour with something other than the code that did it. Never run the bot with `DRY_RUN=false` and never open `.env`, `auth.json`, `estado.json`, `config.json`, logs, `screenshots/`, `debug/` or `capturas/` (`CLAUDE.md` §5). In Claude Code a guard (`scripts/claude-guarda.js`) enforces this; with any other agent, you do.
+4. **Never leaves the machine:** `.env` and `.env.*`, private keys, credentials, `node_modules/`, caches. Do not put them in git, a zip or a conversation.
 5. **Be honest:** say what you did not run; never mark a gate done (they are the owner's); report what you notice outside the task instead of fixing it silently.
-6. **Close:** `chicla bump-round`, then `chicla make-delivery <out.zip> --against <previous.zip>` and `chicla verify-delivery <out.zip> --against <previous.zip>`.
+6. **Close:** run the tests, update the status file, `CHANGELOG.md` and `APP_VERSION`, run `npx chicla bump-round`, then commit (`round N: <task> (vX.Y.Z)`) and push to the session branch. No delivery zip. Never bump over a LOST file in `check-manifest`.
 7. **How the owner answers** (`CLAUDE.md` has the full text): `ok` (or `confirmo tudo`, `avança`) accepts every suggestion; `ok, 2 não` leaves 2 open; `ok, 2: <text>` takes 2 as written; with no decision open, `ok` is the task under «Next up». It never covers a gate, publishing a release, a deletion or a change of rule.
 8. **Commands for the owner:** the code box holds commands only, never a comment; the explanation goes outside the box.

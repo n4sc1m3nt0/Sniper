@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-inicio.js\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-guarda.js\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./auth.json)",
+      "Read(./estado.json)",
+      "Read(./config.json)",
+      "Read(./config.proposto.json)",
+      "Read(./agendador.estado.json)",
+      "Read(./screenshots/**)",
+      "Read(./debug/**)",
+      "Read(./capturas/**)",
+      "Read(./retratos/**)",
+      "Read(./calendarios/**)",
+      "Read(./configs/**)",
+      "Read(./outputs/**)",
+      "Read(./**/*.log)"
+    ]
+  }
+}
