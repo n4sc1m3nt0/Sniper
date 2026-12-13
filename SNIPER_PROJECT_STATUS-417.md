@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=416 · app=version.mjs ·
-app_sha256_12=3ae6d55a4453 (of everything below the app file's own
+**Fingerprint:** seq=417 · app=version.mjs ·
+app_sha256_12=38cc01fcedf7 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=8c6f71451872 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 416) · matches the
+changelog_sha256_12=d4247be247b4 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 417) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 417):** o dono disse `instala npm chicla e avança` (sem decisões abertas na R416; CLAUDE.md §1b; nenhum gate marcado): a **C5.4k** fica **feita** (AN-B7, D379). As ações do `ci.yml` e do `release.yml` ficam fixadas por SHA (os mesmos a que a `v4` apontava hoje) e o CI corre `npm audit` na raiz e na `cli/` antes do `check`; `test/ci-workflow.test.js` e `test/preparar-release.test.js` exigem-no (3 vistos a falhar antes, 5 de 5 mutantes vermelhos). **Corrido:** `npm run check` inteiro, `npm audit` (0, raiz e `cli/`). **Não corrido:** o workflow num runner do GitHub, a `cli/` à parte, o macOS, o Windows. **Do dono:** o Dependabot (configuração no GitHub) e o `chicla` G-32. **Open decisions (R417): nenhuma.** **Próxima tarefa:** por vontade do dono, ampliar a lista estrita aos outros ficheiros de `src/`; a C5.4l (arquivar o estado, `chicla archive --keep N`) e a R5a pedem o `ok` à parte.
 
 **Last updated (round 416):** o dono disse `avança` (sem decisões abertas na R415; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-2** fica **feita**, e com ela a **C5.4j**. `tsconfig.estrito.json` lista `lock.js`, `modo.js`, `estado.js`, `config.js` e `maquinaEstados.js` com `noImplicitAny` (32 erros a 0; só anotações JSDoc e um cast; `config` fica `any` por ser o JSON por validar). `test/c54j-tipos-estritos.test.js` exige a lista; 5 de 5 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, 268 testes dos módulos tocados. **Não corrido:** a suite inteira e o `check` inteiro, a `cli/`, o macOS, o CI. **Open decisions (R416): nenhuma.** **Próxima tarefa:** a **C5.4k** (ações do GitHub fixadas por SHA e `npm audit` no CI, D379; o `chicla` G-32 é do dono); depois, por vontade do dono, ampliar a lista estrita aos outros ficheiros de `src/`; a C5.4l e a R5a pedem o `ok` à parte.
 

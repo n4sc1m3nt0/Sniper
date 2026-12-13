@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T00:59:17.087Z",
- "seal": "5946f5e87937ee00405c104af3d749062761fbbb8e9e812e62ee97d7b5b7ae2f",
+ "created": "2026-12-13T01:28:25.067Z",
+ "seal": "dc710c82c4847aee96bb08f8744ffa59dc4e787784b6a9bd8ce716cef071c373",
  "files": [
   {
    "path": ".env.example",
@@ -15,13 +15,13 @@
   },
   {
    "path": ".github/workflows/ci.yml",
-   "size": 1026,
-   "sha256": "ea4402b35dd371169ba56d49dc59e1dddf8e493e48cd51f2bdad7f8809b8633d"
+   "size": 1179,
+   "sha256": "8d9a39fa5d1431fc9cb0f0731290ba3d17c670b6c50da9a32d76bd9a3055417b"
   },
   {
    "path": ".github/workflows/release.yml",
-   "size": 1081,
-   "sha256": "51ff1fb423368b3a860694c4976812443c9eb4958d602550f7be0d04f541396f"
+   "size": 1222,
+   "sha256": "fc11df15c9183534a1728d3bec8d82252d75744f2d979baf57f670bd3266f5fc"
   },
   {
    "path": ".gitignore",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 49869,
-   "sha256": "709584f7c2d422324749be5b474b26310c7309ffc0f6261ab5fc73f403fd0831"
+   "size": 51380,
+   "sha256": "bdfb38866a1b56cb58a427035381e424eeb1f33b26f355c8a234c8d0763f706c"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 37993,
-   "sha256": "f62af2eefd978ba5e7ecdaa8f823d8a557b9f47c6866f0dd5d0ad146514a5e0c"
+   "sha256": "826a1614ea5236a62be7dbba0c91f055f1b66245b361904c92488efaf721e072"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 211808,
-   "sha256": "e2a71491049ffbe36417ec468d3f34c911561cdd34ee3382b9a58137d0565242"
+   "size": 211934,
+   "sha256": "6b062d6e1aaf1c2df49611bf92b81caa0efaa23dfcdbacdaec5be0c89a3fb21b"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-416.md",
-   "size": 893779,
-   "sha256": "fdf57b324917be8adeb7d1888b794d5ef57aebb7052a522c96d2c2c8f104c1b7"
+   "path": "SNIPER_PROJECT_STATUS-417.md",
+   "size": 894709,
+   "sha256": "e8f1eab54070e0c9d39840db00e1d346448c61681ecd61627e16017f5edff008"
   },
   {
    "path": "chicla.policy.json",
@@ -3005,8 +3005,8 @@
   },
   {
    "path": "test/ci-workflow.test.js",
-   "size": 3031,
-   "sha256": "8bb8c5abb3a936916ba0b4002b489619c5284eb878a735a14297f979f07ea553"
+   "size": 3728,
+   "sha256": "1ed35633299a2bc6ab833b2b46a09c14e688d3dfbce9520b0b31854f70e12cf9"
   },
   {
    "path": "test/ciclo-de-inscricao.test.js",
@@ -3545,8 +3545,8 @@
   },
   {
    "path": "test/preparar-release.test.js",
-   "size": 8876,
-   "sha256": "91d0ef376e3f797fbeb0a3fe04ede0fe5f5d37e78654da90dbf9544ce347b104"
+   "size": 8933,
+   "sha256": "394204a6c5cbdfa243af8646cc44e56b7ae8ae9473ce138747fa40b53570665b"
   },
   {
    "path": "test/primeira-leitura.test.js",
@@ -3731,7 +3731,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "d33fcac0eabdc57ea2a74f5d16125ad10b6d6def889c79b91281f2748b612207"
+   "sha256": "33da93cac624f3f4c16ca62c50aa490108e14d1c9cbddb624eab4f2be37df3a0"
   }
  ]
 }

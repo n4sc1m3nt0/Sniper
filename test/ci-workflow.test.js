@@ -39,12 +39,22 @@ test('sem segredos, sem gravação real, com permissões só de leitura (D5, reg
     assert.doesNotMatch(semComentarios, /pull_request_target/, 'um PR de fora não corre com permissões do repositório');
 });
 
-test('as ações vêm de fontes oficiais, com versão fixa (não `@main` nem `@master`)', () => {
+test('as ações vêm de fontes oficiais, fixadas por SHA de 40 caracteres com a versão em comentário (C5.4k, AN-B7, D379)', () => {
     const usos = [...semComentarios.matchAll(/uses:\s*(\S+)/g)].map(m => m[1]);
     assert.ok(usos.length >= 2, 'checkout e setup-node');
     for (const uso of usos) {
-        assert.match(uso, /^actions\/[a-z-]+@v\d+$/, `ação não oficial ou sem versão fixa: ${uso}`);
+        assert.match(uso, /^actions\/[a-z-]+@[0-9a-f]{40}$/, `ação não oficial ou não fixada por SHA: ${uso}`);
     }
+    for (const linha of texto.split('\n').filter(l => /^\s*-?\s*uses:/.test(l))) {
+        assert.match(linha, /@[0-9a-f]{40}\s+# v\d+\.\d+\.\d+\s*$/, `falta a versão em comentário a seguir ao SHA: ${linha.trim()}`);
+    }
+});
+
+test('corre `npm audit` na raiz e na cli/, depois de instalar e antes do check (C5.4k, AN-B7, D379)', () => {
+    assert.match(semComentarios, /run:\s*npm audit\s*$/m);
+    assert.match(semComentarios, /run:\s*npm --prefix cli audit\s*$/m);
+    const i = s => semComentarios.indexOf(s);
+    assert.ok(i('npm --prefix cli ci') < i('npm audit') && i('npm audit') < i('npm run check'), 'ordem: instalar, auditar, check');
 });
 
 test('o CI não acende o browser: não instala o Chromium do Playwright', () => {

@@ -133,8 +133,8 @@ test('release.yml: instala, corre o check e só depois prepara a release com a t
     assert.match(wfLimpo, /run:\s*node scripts\/preparar-release\.js --tag "\$TAG" --saida release/);
     assert.match(wfLimpo, /TAG:\s*\$\{\{ github\.ref_name \}\}/, 'o nome da tag passa por uma variável, nunca dentro do comando');
     assert.doesNotMatch(wfLimpo, /run:.*\$\{\{/, 'nenhum comando leva `${{ }}` por dentro (injeção pelo nome da tag)');
-    assert.match(wfLimpo, /uses:\s*actions\/upload-artifact@v\d+/);
-    for (const uso of [...wfLimpo.matchAll(/uses:\s*(\S+)/g)].map(m => m[1])) assert.match(uso, /^actions\/[a-z-]+@v\d+$/, uso);
+    assert.match(wfLimpo, /uses:\s*actions\/upload-artifact@[0-9a-f]{40}/);
+    for (const uso of [...wfLimpo.matchAll(/uses:\s*(\S+)/g)].map(m => m[1])) assert.match(uso, /^actions\/[a-z-]+@[0-9a-f]{40}$/, `ação não fixada por SHA (C5.4k): ${uso}`);
     assert.match(wfLimpo, /runs-on:\s*ubuntu-latest/);
     assert.match(wfLimpo, /node-version:\s*['"]?22['"]?/);
 });

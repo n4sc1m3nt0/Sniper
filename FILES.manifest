@@ -1,16 +1,16 @@
 # chicla-manifest v2
 .env.example	7bf619da	1311
 .gitattributes	e79e9206	58
-.github/workflows/ci.yml	576bc8f6	1026
-.github/workflows/release.yml	e2117ab4	1081
+.github/workflows/ci.yml	1774475d	1179
+.github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	7469500a	49869
+CHANGELOG.md	446df165	51380
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	b390c6f0	117210
+FILES.baseline.json	79d4d74f	117210
 README.md	002b4000	34583
-ROADMAP.md	822a76dd	211808
-SNIPER_PROJECT_STATUS-416.md	94440c8a	893779
+ROADMAP.md	7bfe227b	211934
+SNIPER_PROJECT_STATUS-417.md	2814d3b6	894709
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -599,7 +599,7 @@ test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
 test/check-runner.test.js	3cd8eff4	1393
 test/checkpoints.test.js	8a77c294	7255
-test/ci-workflow.test.js	96c31154	3031
+test/ci-workflow.test.js	59c54aff	3728
 test/ciclo-de-inscricao.test.js	1f8d3598	3564
 test/ciclos.test.js	74c7d403	7689
 test/cli-isolada.test.js	937a4e46	2890
@@ -707,7 +707,7 @@ test/perfis.test.js	ae48cc60	22689
 test/portabilidade.test.js	e35af571	5090
 test/posmortem.test.js	3772a5fb	4467
 test/preflight-email.test.js	66a75780	5285
-test/preparar-release.test.js	80e2216e	8876
+test/preparar-release.test.js	8e612131	8933
 test/primeira-leitura.test.js	34b75fa4	4725
 test/prontidao-fora-da-entrega.test.js	64d6df4e	1202
 test/proposta.test.js	a1c4f224	12324
@@ -744,4 +744,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	7ac518ac	202
 tsconfig.json	33c0ccb9	627
-version.mjs	872b1f29	449
+version.mjs	db9fcf25	449
