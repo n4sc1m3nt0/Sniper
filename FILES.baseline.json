@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T00:47:24.075Z",
- "seal": "1f6f2b5911a736ea89cb560f3501220edbb61627dd76e9205d77e0fcdded7e2c",
+ "created": "2026-12-13T00:49:41.134Z",
+ "seal": "4a1470207ec21bbc021f2e70b8759f50344d0ee5c2119c562908440e2351970c",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 44745,
-   "sha256": "73ddc15694208b26a28fde91e05845cf2ed3fa47354a1c37855a5b8dff3d6466"
+   "size": 46257,
+   "sha256": "98faed4c33d352fb31e16c45adceb47263b911a3af4f31a9e829a656f9edddeb"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37826,
-   "sha256": "66cffa99eedebafc43e1084b4a1b89d6d6b9e8112d4eb8408c116e6131758f85"
+   "size": 37911,
+   "sha256": "1632d83e0b806329273b2ac01fb1493cc56d6213187e6d65120f6c50f6520465"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 211577,
-   "sha256": "b45b1f736e7f35816b82b1c50a04b0a1bdcdd097d367eae6c4458df13a973ed3"
+   "size": 211670,
+   "sha256": "04df97b03e9f080692abcd46f942c5b422df5394fc47b95f51cee28d8a030973"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-413.md",
-   "size": 891233,
-   "sha256": "84124b1788a8fae6bb64ed855e078dc1e24febf418f8e6df4abe93a52edb281a"
+   "path": "SNIPER_PROJECT_STATUS-414.md",
+   "size": 892031,
+   "sha256": "e3a7e80dc70f5535f41a191e22ac7914996cd42bc75c0a9b3032b36ad1ba6438"
   },
   {
    "path": "chicla.policy.json",
@@ -2399,6 +2399,11 @@
    "sha256": "c9b9e7beb9e8493704f8f0852e5e75fe2b02d8b51469a10f7992a716aaa4b4aa"
   },
   {
+   "path": "scripts/medir-registo.js",
+   "size": 2827,
+   "sha256": "670a89fa5a8bdc1cee616babaac05d1e2f65891242e57ec0917ea62223d0022f"
+  },
+  {
    "path": "scripts/preparar-release.js",
    "size": 5899,
    "sha256": "cf6b3340c9729babcb575dbe4ad51c4976e0d2abb9d86905c8cb41bd281c126a"
@@ -2962,6 +2967,11 @@
    "path": "test/c54h4b-cobertura-da-cli.test.js",
    "size": 9341,
    "sha256": "e9b57ebc3f2bf1617f16b0410f7549dbe97d885ba7ff33b71a5cea152b6b629c"
+  },
+  {
+   "path": "test/c54i-medir-registo.test.js",
+   "size": 2850,
+   "sha256": "959260c223595a7271472cd0e133b065d83ca421c48b9d101de14a29450ce03c"
   },
   {
    "path": "test/calendario.test.js",
@@ -3711,7 +3721,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "bbd85a33e3aebfcf460b22936624fdb5f6659125ac4838054d02219be05c08dc"
+   "sha256": "b9174383788597af3da3bae734d379d6610feb365404a68b3700ebf983fbe3eb"
   }
  ]
 }

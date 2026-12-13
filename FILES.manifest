@@ -5,12 +5,12 @@
 .github/workflows/release.yml	e2117ab4	1081
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	b200705b	44745
+CHANGELOG.md	97e2ca9e	46257
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	54976fe9	116460
+FILES.baseline.json	b8edc735	116619
 README.md	002b4000	34583
-ROADMAP.md	b14b2155	211577
-SNIPER_PROJECT_STATUS-413.md	b706dcbd	891233
+ROADMAP.md	708c31b8	211670
+SNIPER_PROJECT_STATUS-414.md	6884001f	892031
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -478,6 +478,7 @@ package-lock.json	b197303c	15131
 package.json	391d0a42	1986
 scripts/check.js	3666234b	2468
 scripts/cobertura.js	c247d1de	8168
+scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	88a11a88	16601
 src/alertasDoVigia.js	3bab56c2	5866
@@ -591,6 +592,7 @@ test/c54h3a-vigia-ciclo-e-erros.test.js	72af23c2	15332
 test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
 test/c54h4-cobertura-por-ficheiro.test.js	e6ef87c0	8852
 test/c54h4b-cobertura-da-cli.test.js	36102f17	9341
+test/c54i-medir-registo.test.js	c98c0ae0	2850
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -740,4 +742,4 @@ test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.json	33c0ccb9	627
-version.mjs	f537d27c	449
+version.mjs	e1e50309	449

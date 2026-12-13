@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=413 · app=version.mjs ·
-app_sha256_12=30b2cce1842e (of everything below the app file's own
+**Fingerprint:** seq=414 · app=version.mjs ·
+app_sha256_12=ae10eb8b4ee4 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=8e236cab98be (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 413) · matches the
+changelog_sha256_12=52c1a559188e (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 414) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 414):** o dono disse `avança` (sem decisões abertas na R413; CLAUDE.md §1b; nenhum gate marcado): a **C5.4i** fica **feita**, só a medir: `scripts/medir-registo.js` (4 testes vistos a falhar antes, 5 de 5 mutantes vermelhos). **Medido no sandbox:** `anexarPrivado` p50 ~1,4 µs, p99 ~4 a 6 µs, máximo de 0,5 a 8 ms em pontas isoladas; não conta frente a um pedido ao site, por isso o `appendFileSync` fica e não se faz `WriteStream`. **Não corrido:** no Mac dele (`node scripts/medir-registo.js`), o `npm run check` inteiro, o CI. **Open decisions (R414): nenhuma.** **Próxima tarefa:** a **C5.4j** (`@types/node` fixado à linha 22 e `noImplicitAny` por pastas, a começar em `src/lock.js`, `src/estado.js` e `src/modo.js`); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 413):** o dono disse `instala npm chicla e avança` e `ok` às D393 e D394 (CLAUDE.md §1b; nenhum gate marcado): a **C5.4h4b** fica **feita**. `scripts/cobertura.js --cli` mede a `cli/` (51 ficheiros de `cli/src/` com limiar, linhas 99,6 % e ramos 79,5 % no conjunto); o CI corre a `cli/` por esse script (**D394**) e os ramos toleram um ramo de oscilação (**D393**; as linhas, nada). `test/c54h4b-cobertura-da-cli.test.js` (10, vistos a falhar antes), 11 de 12 mutantes vermelhos (o 12.º é equivalente) e 3 de 3 da tolerância. **Mudei testes antigos:** `ci-workflow`, `c54h4`. **Corrido:** raiz 1195/1195, mock 36/36, `tsc` limpo, `cli` 1396/1396 em 8 blocos. **Não corrido:** o `npm run check` inteiro, a `cli/` numa só corrida, o macOS, o CI (tempo total perto dos 15 min de `timeout-minutes`; decisão tua se o subir). **Notado, não mexido:** a causa da oscilação dos ramos. **Open decisions (R413): nenhuma.** **Próxima tarefa:** a C5.4i (medir o custo do `appendFileSync`); a C5.4l e a R5a pedem o `ok` à parte.
 
