@@ -9,6 +9,7 @@ const { validarCustosDoDia } = require('./custosDoDia');
  * {"TP": ["TP1", "TP2"], "PL": ["PL9", "PL7"]}. A página real só deixa marcar
  * uma turma por tipo (fixture 04), por isso um tipo é o código sem o número.
  * Preenche `opcoes` com todas as turmas, para as ferramentas que só leem.
+ * @param {Record<string, any>} uc @param {string} campo @param {string[]} erros
  */
 function validarPerfis(uc, campo, erros) {
     const perfis = uc.perfis;
@@ -39,25 +40,27 @@ function validarPerfis(uc, campo, erros) {
 }
 
 /** Grupos de alternativas de uma UC: um por tipo (`perfis`) ou um só (`opcoes`). */
+/** @param {Record<string, any>} uc */
 function perfisDaUC(uc) {
     if (uc.perfis) return Object.entries(uc.perfis).map(([perfil, opcoes]) => ({ perfil, opcoes }));
     return [{ perfil: null, opcoes: uc.opcoes }];
 }
 
+/** @param {any} preferencias valor lido do ficheiro, ainda por validar @param {string[]} erros */
 function validarPreferenciasHorario(preferencias, erros) {
     if (!preferencias || typeof preferencias !== 'object' || Array.isArray(preferencias)) {
         erros.push('preferenciasHorario tem de ser um objeto.');
         return;
     }
     const diasValidos = new Set(['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']);
-    if (preferencias.diasLivres !== undefined && (!Array.isArray(preferencias.diasLivres) || preferencias.diasLivres.some(dia => !diasValidos.has(dia)))) {
+    if (preferencias.diasLivres !== undefined && (!Array.isArray(preferencias.diasLivres) || preferencias.diasLivres.some((/** @type {string} */ dia) => !diasValidos.has(dia)))) {
         erros.push('preferenciasHorario.diasLivres só pode conter seg, ter, qua, qui, sex, sáb ou dom.');
     }
     if (preferencias.janelasPreferidas !== undefined) {
         if (!Array.isArray(preferencias.janelasPreferidas)) erros.push('preferenciasHorario.janelasPreferidas tem de ser uma lista.');
-        else preferencias.janelasPreferidas.forEach((janela, indice) => {
+        else preferencias.janelasPreferidas.forEach((/** @type {any} */ janela, /** @type {number} */ indice) => {
             const campo = `preferenciasHorario.janelasPreferidas[${indice}]`;
-            const hora = valor => {
+            const hora = (/** @type {any} */ valor) => {
                 const m = /^(\d{2}):(\d{2})$/.exec(valor || '');
                 return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
             };
@@ -98,9 +101,11 @@ function momentosPorUC(config) {
     }));
 }
 
+/** @param {any} config o JSON lido do ficheiro, ainda por validar (devolve-se tal como veio: quem a usa depois fixa o tipo) */
 function validarConfig(config) {
+    /** @type {string[]} */
     const erros = [];
-    const numeroPositivo = (valor, caminho) => {
+    const numeroPositivo = (/** @type {unknown} */ valor, /** @type {string} */ caminho) => {
         if (valor !== undefined && (!Number.isFinite(Number(valor)) || Number(valor) <= 0)) {
             erros.push(`${caminho} tem de ser um número maior que zero.`);
         }
@@ -130,7 +135,7 @@ function validarConfig(config) {
     if (!Array.isArray(config.unidadesCurriculares) || config.unidadesCurriculares.length === 0) {
         erros.push('unidadesCurriculares tem de ser uma lista com pelo menos uma UC.');
     } else {
-        config.unidadesCurriculares.forEach((uc, indice) => {
+        config.unidadesCurriculares.forEach((/** @type {Record<string, any>} */ uc, /** @type {number} */ indice) => {
             const campo = `unidadesCurriculares[${indice}]`;
             if (!uc || typeof uc !== 'object' || Array.isArray(uc)) {
                 erros.push(`${campo} tem de ser um objeto.`);
@@ -143,11 +148,11 @@ function validarConfig(config) {
             } else if (!Array.isArray(uc.opcoes) || uc.opcoes.length === 0) {
                 erros.push(`${campo}.opcoes (ou ${campo}.perfis) tem de conter pelo menos uma turma.`);
             } else {
-                uc.opcoes.forEach((opcao, i) => {
+                uc.opcoes.forEach((/** @type {unknown} */ opcao, /** @type {number} */ i) => {
                     if (typeof opcao !== 'string' || !opcao.trim()) erros.push(`${campo}.opcoes[${i}] tem de ser texto não vazio.`);
                     else if (/PREENCHER/i.test(opcao)) erros.push(`${campo}.opcoes[${i}] ainda contém "PREENCHER".`);
                 });
-                const opcoesValidas = uc.opcoes.filter(opcao => typeof opcao === 'string');
+                const opcoesValidas = uc.opcoes.filter((/** @type {unknown} */ opcao) => typeof opcao === 'string');
                 if (new Set(opcoesValidas).size !== opcoesValidas.length) erros.push(`${campo}.opcoes contém turmas repetidas.`);
             }
             numeroPositivo(uc.timeoutEsperaMinutos, `${campo}.timeoutEsperaMinutos`);

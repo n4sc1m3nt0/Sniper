@@ -2,5 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "noImplicitAny": true },
   "include": [],
-  "files": ["src/lock.js", "src/modo.js"]
+  "files": ["src/lock.js", "src/modo.js", "src/estado.js", "src/config.js", "src/maquinaEstados.js"]
 }

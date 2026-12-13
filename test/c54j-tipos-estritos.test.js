@@ -23,12 +23,12 @@ test('C5.4j: `@types/node` está fixado à linha 22, em versão exata, no `packa
     assert.equal(lerJson('package.json').engines.node, '>=22');
 });
 
-test('C5.4j: `tsconfig.estrito.json` herda o `tsconfig.json`, liga o `noImplicitAny` e lista só ficheiros que existem (começa por `lock.js` e `modo.js`)', () => {
+test('C5.4j: `tsconfig.estrito.json` herda o `tsconfig.json`, liga o `noImplicitAny` e lista só ficheiros que existem (`lock.js`, `modo.js`, `estado.js`, `config.js` e `maquinaEstados.js`)', () => {
     const e = lerJson('tsconfig.estrito.json');
     assert.equal(e.extends, './tsconfig.json');
     assert.equal(e.compilerOptions.noImplicitAny, true);
     assert.deepEqual(e.include, []);
-    for (const f of ['src/lock.js', 'src/modo.js']) assert.ok(e.files.includes(f), f);
+    for (const f of ['src/lock.js', 'src/modo.js', 'src/estado.js', 'src/config.js', 'src/maquinaEstados.js']) assert.ok(e.files.includes(f), f); // j-1: lock e modo; j-2: o estado e o que ele carrega
     for (const f of e.files) assert.ok(fs.existsSync(path.join(RAIZ, f)), `${f} existe`);
     assert.equal(lerJson('tsconfig.json').compilerOptions.noImplicitAny, undefined, 'o resto fica como estava: o estrito é por ficheiros');
 });

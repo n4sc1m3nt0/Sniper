@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T00:52:53.067Z",
- "seal": "10fc395731a58eda07e80f3a3a66548b0ad54da89fd11260419a9566b500563c",
+ "created": "2026-12-13T00:59:17.087Z",
+ "seal": "5946f5e87937ee00405c104af3d749062761fbbb8e9e812e62ee97d7b5b7ae2f",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 48273,
-   "sha256": "6cd76ae637542b5be4745f15faf8a72081a721dee70d85594662751581567ce6"
+   "size": 49869,
+   "sha256": "709584f7c2d422324749be5b474b26310c7309ffc0f6261ab5fc73f403fd0831"
   },
   {
    "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
   {
    "path": "FILES.manifest",
    "size": 37993,
-   "sha256": "5a419f4b93f555df9411a3bf634a89b58d39116cbee34ea0804f0dd4aed55a1c"
+   "sha256": "f62af2eefd978ba5e7ecdaa8f823d8a557b9f47c6866f0dd5d0ad146514a5e0c"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 211816,
-   "sha256": "243c0055bf4d962d09b3a44f629aa3e270aea99b36eab00c6d3a11afb7ce4b41"
+   "size": 211808,
+   "sha256": "e2a71491049ffbe36417ec468d3f34c911561cdd34ee3382b9a58137d0565242"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-415.md",
-   "size": 892875,
-   "sha256": "89374eec6bd7f4d5c75537eba5f6ddff3386c36be8e9a80ea95614268e3a769c"
+   "path": "SNIPER_PROJECT_STATUS-416.md",
+   "size": 893779,
+   "sha256": "fdf57b324917be8adeb7d1888b794d5ef57aebb7052a522c96d2c2c8f104c1b7"
   },
   {
    "path": "chicla.policy.json",
@@ -2470,8 +2470,8 @@
   },
   {
    "path": "src/config.js",
-   "size": 13809,
-   "sha256": "9e371a3297730094b5f6844fd7ea95de490d4945667324346baec96954d27e40"
+   "size": 14442,
+   "sha256": "1fc29e17389b059edac98f56bad92777cd271bf7768d46a1ead13608f089517e"
   },
   {
    "path": "src/configurar-cli.js",
@@ -2555,8 +2555,8 @@
   },
   {
    "path": "src/estado.js",
-   "size": 4447,
-   "sha256": "f459ffd859726c0c96ae440557cc9e37a47f0fc66b82e5ed2203b77ccb3cf7cc"
+   "size": 4698,
+   "sha256": "3c4db620568e5a855a41c063444fce6ce96adda5583dfa18d17aac8854d02024"
   },
   {
    "path": "src/estadoAgendador.js",
@@ -2680,8 +2680,8 @@
   },
   {
    "path": "src/maquinaEstados.js",
-   "size": 4511,
-   "sha256": "29cb2b13ee9e254a61a19238945263df095b37abef6f2dca6a28039ae48b400e"
+   "size": 4726,
+   "sha256": "31a78df5ed451a2b862c49db00f7b5defd8230fab73b586b62eb061f1a038c5b"
   },
   {
    "path": "src/medir-espaco-cli.js",
@@ -2975,8 +2975,8 @@
   },
   {
    "path": "test/c54j-tipos-estritos.test.js",
-   "size": 3881,
-   "sha256": "6a5a001b30d1a6f914ac519fa4da123a60538030b59acc5ebbb5a6aed2e0b015"
+   "size": 4030,
+   "sha256": "820829ef79393a19d0febf41fb918b6a807b6945d6e274bba273a5a13c23608e"
   },
   {
    "path": "test/calendario.test.js",
@@ -3720,8 +3720,8 @@
   },
   {
    "path": "tsconfig.estrito.json",
-   "size": 143,
-   "sha256": "bde62f6bdabae8b0bab651cdf04d3dcade33c1ea88789f9b51c759a9b124fd99"
+   "size": 202,
+   "sha256": "82e0a0067dd2d8ac87aa7115c9a20ca52a45422d0695659f30833be580184f1c"
   },
   {
    "path": "tsconfig.json",
@@ -3731,7 +3731,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "cf6e7eba46a8cc5f46c45ef2bcac74ad32807d1859feeb8e44d1a5928e06cb4a"
+   "sha256": "d33fcac0eabdc57ea2a74f5d16125ad10b6d6def889c79b91281f2748b612207"
   }
  ]
 }

@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=415 · app=version.mjs ·
-app_sha256_12=4aad28fe1bf0 (of everything below the app file's own
+**Fingerprint:** seq=416 · app=version.mjs ·
+app_sha256_12=3ae6d55a4453 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=cee30d8f14ba (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 415) · matches the
+changelog_sha256_12=8c6f71451872 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 416) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 416):** o dono disse `avança` (sem decisões abertas na R415; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-2** fica **feita**, e com ela a **C5.4j**. `tsconfig.estrito.json` lista `lock.js`, `modo.js`, `estado.js`, `config.js` e `maquinaEstados.js` com `noImplicitAny` (32 erros a 0; só anotações JSDoc e um cast; `config` fica `any` por ser o JSON por validar). `test/c54j-tipos-estritos.test.js` exige a lista; 5 de 5 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, 268 testes dos módulos tocados. **Não corrido:** a suite inteira e o `check` inteiro, a `cli/`, o macOS, o CI. **Open decisions (R416): nenhuma.** **Próxima tarefa:** a **C5.4k** (ações do GitHub fixadas por SHA e `npm audit` no CI, D379; o `chicla` G-32 é do dono); depois, por vontade do dono, ampliar a lista estrita aos outros ficheiros de `src/`; a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 415):** o dono disse `avança` (sem decisões abertas na R414; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-1** fica **feita**. **Parti a C5.4j em j-1 e j-2** (o `estado.js` arrasta o `config.js` e o `maquinaEstados.js`: cerca de 36 anotações em 5 ficheiros). `@types/node` fixado a `22.20.7`, `tsconfig.estrito.json` com `noImplicitAny` em `lock.js` e `modo.js` e o passo «Tipos JSDoc estritos» no `check`; `test/c54j-tipos-estritos.test.js` (5), 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, testes do lock e do modo. **Não corrido:** a suite inteira e o `check` inteiro, a `cli/`, o macOS, o CI. **Open decisions (R415): nenhuma.** **Próxima tarefa:** a **C5.4j-2** (`estado.js` com `config.js` e `maquinaEstados.js` na lista estrita); depois a C5.4k; a C5.4l e a R5a pedem o `ok` à parte.
 

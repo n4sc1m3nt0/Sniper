@@ -24,7 +24,7 @@ const TRANSICOES = Object.freeze({
     falhada: ['pendente']
 });
 
-/** Fase de um registo; os antigos (sem `fase`) são lidos com prudência. */
+/** Fase de um registo; os antigos (sem `fase`) são lidos com prudência. @param {Record<string, any>|null|undefined} [registo] @returns {keyof typeof TRANSICOES} */
 function faseDe(registo) {
     if (!registo) return 'pendente';
     if (FASES.includes(registo.fase)) return registo.fase;
@@ -33,7 +33,7 @@ function faseDe(registo) {
     return 'pendente';
 }
 
-/** Só se pode gravar a partir de pendente ou selecionada. */
+/** Só se pode gravar a partir de pendente ou selecionada. @param {Record<string, any>|null|undefined} registo */
 function podeGravar(registo) {
     const fase = faseDe(registo);
     return fase === 'pendente' || fase === 'selecionada';
@@ -48,7 +48,7 @@ function podeGravar(registo) {
 function transitar(registo, para, dados = {}) {
     if (!FASES.includes(para)) throw new Error(`Fase desconhecida: «${para}».`);
     const de = faseDe(registo);
-    if (!TRANSICOES[de].includes(para)) {
+    if (!(/** @type {readonly string[]} */ (TRANSICOES[de])).includes(para)) {
         throw new Error(`Transição não permitida: ${de} → ${para}${de === 'incerta' ? ' (reconcilia primeiro com a lista de inscrições)' : ''}.`);
     }
     if ((de === 'incerta' || de === 'pendente') && (para === 'pendente' || para === 'confirmada') && de !== para && dados.reconciliada !== true) {
@@ -70,7 +70,7 @@ function transitar(registo, para, dados = {}) {
     return novo;
 }
 
-/** Um processo que parou depois do clique em «Gravar» deixa «gravada»: no arranque passa a «incerta». */
+/** Um processo que parou depois do clique em «Gravar» deixa «gravada»: no arranque passa a «incerta». @param {Record<string, any>} registo */
 function aposReinicio(registo) {
     const fase = faseDe(registo);
     if (fase === 'gravada') {

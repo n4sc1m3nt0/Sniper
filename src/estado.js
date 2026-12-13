@@ -17,6 +17,7 @@ function caminhoEstado(caminho = caminhoEstadoPadrao()) {
     return path.resolve(caminho);
 }
 
+/** @param {string} [caminho] */
 function carregarEstado(caminho) {
     const ficheiro = caminhoEstado(caminho);
     if (!fs.existsSync(ficheiro)) return { versao: VERSAO, atualizadoEm: null, ucs: {} };
@@ -34,6 +35,7 @@ function carregarEstado(caminho) {
     return { versao: VERSAO, atualizadoEm: estado.atualizadoEm || null, ucs };
 }
 
+/** @param {Record<string, any>} estado @param {Record<string, any>} resultado @param {string} [caminho] */
 function guardarResultado(estado, resultado, caminho) {
     if (!resultado || typeof resultado.uc !== 'string' || !resultado.uc.trim()) {
         throw new Error('Resultado inválido: falta o nome da UC.');
@@ -62,6 +64,7 @@ function guardarResultado(estado, resultado, caminho) {
 }
 
 /** O fsync de uma pasta não existe em todos os sistemas (o Windows recusa abri-la); aí só se perde a garantia da pasta. */
+/** @param {string} pasta */
 function sincronizarPasta(pasta) {
     let fd;
     try { fd = fs.openSync(pasta, 'r'); } catch (_) { return; }
@@ -70,6 +73,7 @@ function sincronizarPasta(pasta) {
     } finally { fs.closeSync(fd); }
 }
 
+/** @param {Record<string, any>|null|undefined} estado @param {string} nomeUc */
 function resultadoConcluido(estado, nomeUc) {
     const resultado = estado?.ucs?.[nomeUc];
     return faseDe(resultado) === 'confirmada' && resultado?.simulado !== true;
