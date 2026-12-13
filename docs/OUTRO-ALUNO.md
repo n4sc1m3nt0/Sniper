@@ -10,23 +10,25 @@ Para quem recebe este projeto de um colega e o quer usar **na sua própria conta
 
 ## Instalar
 
-1. Instala o [Node.js](https://nodejs.org) 18 ou superior.
-2. Na pasta do projeto: `npm install` e depois `npx playwright install chromium`.
-3. Confirma que tudo está bem com `npm test`.
+1. Instala o [Node.js](https://nodejs.org) 22 ou superior.
+2. Na pasta do projeto: `npm install` (instala também a CLI guiada) e depois `npx playwright install chromium`.
+3. Abre a CLI: `npm run cli`.
 
-## Configurar
+## Preparar, com o iA
 
-1. Copia `.env.example` para `.env` e preenche só o teu utilizador e a tua palavra-passe. Deixa `DRY_RUN=true`.
-2. Copia `config.example.json` para `config.json`.
-3. Corre `npm run configurar`: lê a tua lista de UCs (só leitura, uma de cada vez, com pausa) e escreve `config.proposto.json` com os nomes exatos e as turmas oferecidas. Nunca toca no `config.json`.
-4. Passa para o `config.json`, à mão, o que queres, e substitui cada «PREENCHER» pelas turmas por ordem de preferência. Define o dia e a hora em que as inscrições abrem. O bot não arranca com «PREENCHER» por resolver.
+Tudo se faz na CLI, sem editar ficheiros à mão:
+
+1. **Boas-vindas e conta.** No primeiro arranque a CLI explica o que vai fazer e pede o teu utilizador e a tua palavra-passe do InforEstudante. Ficam no `.env`, só neste computador; a palavra-passe nunca aparece no ecrã.
+2. **O iA** (tecla `i`, ou Enter no ecrã de estado). Entra na tua conta **só para ler**: a lista de inscrições já é a tua, por isso encontra sozinho as tuas UCs, sem precisares de dizer o curso nem o ano. Lê as turmas e os horários de cada UC e propõe uma turma por tipo de aula, sem sobreposições, com a razão de cada escolha e as alternativas.
+3. **O teu «sim».** Nada se escreve sem escreveres `sim`: nem a configuração, nem o modo, nem a automação. A gravação real também só se arma com um «sim» próprio, e até lá o bot **simula** (faz tudo menos o clique final em «Gravar»).
+
+Comandos avançados, para quem prefere o terminal: `npm run autopiloto` (a mesma proposta do iA, em texto) e `npm run preflight -- --login` (verifica a conta, as UCs e as turmas, sem gravar).
 
 ## Testar sem risco
 
-1. `npm run preflight` verifica a configuração, as credenciais e o relógio; com `-- --login` testa também o login, as UCs e as turmas reais, sem gravar.
-2. `npm run verificar` e `npm run otimizar` só leem: avisam de sobreposições de horário e sugerem turmas.
-3. `npm run mock` arranca um site de brincar na tua máquina, para ensaiares sem tocar no real.
-4. O bot **simula por omissão**: faz tudo menos o clique final em «Gravar». O arranque diz «SIMULAÇÃO» no registo e no push.
+1. O bot **simula por omissão**. O cabeçalho da CLI, o registo e o push dizem «SIMULAÇÃO».
+2. `npm run mock` arranca um site de brincar na tua máquina, para ensaiares sem tocar no real.
+3. `npm run preflight` verifica a configuração, as credenciais e o relógio.
 
 ## O que nunca partilhar
 

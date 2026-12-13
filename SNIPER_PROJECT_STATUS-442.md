@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=441 · app=version.mjs ·
-app_sha256_12=b25c4a622037 (of everything below the app file's own
+**Fingerprint:** seq=442 · app=version.mjs ·
+app_sha256_12=63e8d4864e20 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=8d66cc103e82 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 441) · matches the
+changelog_sha256_12=366c806edb0c (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 442) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 442):** beta, **fase A feita**. **A2 (decisão 18):** `docs/OUTRO-ALUNO.md` reescrito à volta de `npm install` → `npm run cli` → iA; o teste da versão do Node passa a cobrir o guia e exige a CLI e o iA, sem «PREENCHER». **Visto para a fase E:** o runbook (D-7, passo 3) ainda ensina o caminho antigo. **Corrido:** `npm run check` (ver o CHANGELOG). **Não corrido:** a `cli/` (não mudou), o CI. **Open decisions (R442): nenhuma.** **Próxima tarefa:** a fase **B**, começando pela **B1** (decisão 1: aquecimento de 5 min por omissão).
 
 **Last updated (round 441):** o dono disse `ok`: **as decisões 1 a 26 da R440 ficam aceites** e a **C7** (beta estável) avança pela ordem das fases, em trabalho autónomo. **Fase A1 feita (decisão 19):** o `npm install` da raiz instala a `cli/` (postinstall) e a CLI, sem as dependências, explica em português e sai com 1. **Corrido:** `npm run check` e os testes e a cobertura da CLI (`node scripts/cobertura.js --cli`: 1399/1399, 51 ficheiros no limiar); 3 de 3 mutantes vermelhos; o `postinstall` numa pasta vazia. **Não corrido:** o CI, macOS, Windows. **Open decisions (R441): nenhuma.** **Próxima tarefa:** a **A2** (decisão 18, U8: `docs/OUTRO-ALUNO.md`).
 
@@ -70,6 +72,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 442: beta A2: o guia para outro aluno passa pela CLI e pelo iA (fase A feita).
 - Done: round 441: beta A1: o `npm install` instala a CLI; sem dependências a CLI explica (decisões 1 a 26 aceites).
 - Done: round 440: auditoria final à CLI e à UX (1 alta, 7 médias, 6 baixas) e o plano da beta (C7, decisões 1 a 26 por aceitar).
 - Done: round 439: S2: o README pede o Node 22, como o `engines`; a Fase 9 fica fechada.
@@ -90,7 +93,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R441): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **A2** (decisão 18, U8): reescrever `docs/OUTRO-ALUNO.md` à volta de `npm install` → `npm run cli` → iA, com o teste da versão do Node alargado a esse guia. Depois a fase **B**. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R442): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a fase **B** (o dia D rápido e seguro), começando pela **B1** (decisão 1: o aquecimento passa a 5 min por omissão, como diz o README), depois B2 (decisão 7, alerta rápido), B3 (decisão 2, ritmo na abertura) e B4 (decisão 3, relógio ao milissegundo). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

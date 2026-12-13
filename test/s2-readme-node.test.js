@@ -20,3 +20,14 @@ test('S2: o README pede a mesma versão mínima do Node que o engines (raiz e cl
     assert.equal(minimo('package.json'), minimo('cli/package.json'));
     assert.equal(pedidas[0], minimo('package.json'));
 });
+
+// Beta A2 (decisão 18, U8 da R440): o guia para outro aluno é o que um aluno da beta lê primeiro; pede o mesmo Node e leva-o pela CLI e pelo iA.
+test('A2: o guia para outro aluno pede o Node do engines e leva pela CLI e pelo iA, sem configuração à mão', () => {
+    const guia = fs.readFileSync(path.join(RAIZ, 'docs', 'OUTRO-ALUNO.md'), 'utf8');
+    const pedidas = [...guia.matchAll(/Node\.js\]\([^)]*\)\s+(\d+)\s+ou superior/g)].map(m => Number(m[1]));
+    assert.deepEqual(pedidas, [minimo('package.json')]);
+    assert.match(guia, /npm run cli/);
+    assert.match(guia, /\biA\b/);
+    assert.doesNotMatch(guia, /PREENCHER/, 'o caminho principal já não é preencher o config.json à mão');
+    assert.doesNotMatch(guia, /cd cli/, 'o npm install da raiz já instala a CLI');
+});

@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	72e109d2	21122
+CHANGELOG.md	2cf62081	22090
 CLAUDE.md	559bc2d3	7832
 README.md	ecdb34af	34757
-ROADMAP.md	9ad879bc	214683
-SNIPER_PROJECT_STATUS-441.md	6c3371cc	37830
+ROADMAP.md	38db92b5	214711
+SNIPER_PROJECT_STATUS-442.md	69a85abb	38565
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -219,7 +219,7 @@ cli/test/u7c-configurar-nas-turmas.test.js	e89483a1	6984
 cli/test/u8-onboarding.test.js	a7cbd76e	5743
 cli/test/u9-autopiloto-na-cli.test.js	5965732b	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
-cobertura.limiares.json	f989712b	14617
+cobertura.limiares.json	427d0ba0	14727
 config.example.json	61e3b1b2	1126
 docs/AUDIT-CLI-RONDA-256.md	4fd7ce2a	9123
 docs/AUDIT-CLI-UX-RONDA-369.md	ba7e102b	11399
@@ -240,7 +240,7 @@ docs/DESIGN-iA.md	2d5ecedf	40081
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
-docs/OUTRO-ALUNO.md	d7d81997	3256
+docs/OUTRO-ALUNO.md	9aff8635	3537
 docs/PLANO-CLI-NOVA.md	6ed2d8e9	15065
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	72964c6f	16457
@@ -739,7 +739,7 @@ test/retratos-guardados.test.js	b46a28de	4667
 test/retratos-por-perfil.test.js	96a7f220	2718
 test/rotacao-log.test.js	6a177981	4469
 test/runbook.test.js	b3a66f45	2039
-test/s2-readme-node.test.js	0b996ae0	1171
+test/s2-readme-node.test.js	4ee233ed	1965
 test/saida-injetada.test.js	83697c3e	4528
 test/saidas.test.js	40c45281	7886
 test/scripts-sem-efeitos.test.js	0f9b46a9	2860
@@ -760,4 +760,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	5768a780	2494
 tsconfig.json	33c0ccb9	627
-version.mjs	175de0a9	449
+version.mjs	f0ba987d	449
