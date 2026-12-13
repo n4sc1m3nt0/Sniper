@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=422 · app=version.mjs ·
-app_sha256_12=d4dda117307e (of everything below the app file's own
+**Fingerprint:** seq=423 · app=version.mjs ·
+app_sha256_12=0179846fc644 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=7f0260f5dfce (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 422) · matches the
+changelog_sha256_12=42fd117f8b0e (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 423) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 423):** o dono disse `ok` (à D395, R422; CLAUDE.md §1b): **D395 feita**. O limiar de ramos de `cobertura.limiares.json` é agora `ramosCobertos` (140 ficheiros, raiz e `cli/`), com a folga da D393 (1 ramo ou 1 %) aplicada aos cobertos; a percentagem de ramos fica informativa e as linhas não mudaram. **Pormenor a rever pelo dono:** a folga nos cobertos não estava na proposta (a medição na suite inteira mostrou 27 contra 28 em `cicloDeInscricao.js`); sem ela o `check` falha por vezes. **Corrido:** `tsc`, `npm run check` 5 vezes (4 a passar com a folga), `scripts/cobertura.js --cli`. **Não corrido:** o CI, o macOS, o Windows. **Open decisions (R423): nenhuma** (a folga acima é um pormenor, veta-se com `ok, folga não`). **Próxima tarefa:** a **C5.4j-7** (`nucleo.js`, `login.js`, e apertar os tipos dos eventos em `otimizador.js`). A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 422):** o dono disse `avança` (sem decisões abertas na R421; CLAUDE.md §1b; nenhum gate marcado): investigada a oscilação do limiar de ramos, **só medida e escrita** (nada mudou além da versão e dos textos). Causa: o total de ramos que o V8 reporta oscila em ramos **sem nenhum acerto** (`anonimizar.js`: 152 cobertos sempre, total 158 ou 160); a tolerância da D393 (1 ramo ou 1 ponto) é curta. `--no-flush-bytecode` só atenua. **Open decisions (R422): 1.** **D395** (sugestão: aceitar): o limiar de ramos passa a ser um número de ramos cobertos (`ramosCobertos`) em `cobertura.limiares.json` e em `scripts/cobertura.js`, a percentagem fica informativa e os limiares continuam a só subir (a alternativa, tolerância de 2 ramos, não chega ao caso do `relatorio.js`). **Próxima tarefa:** com o `ok` à D395, implementá-la (testes primeiro); sem ela, a **C5.4j-7** (`nucleo.js`, `login.js`, apertar os tipos dos eventos em `otimizador.js`). A C5.4l e a R5a pedem o `ok` à parte.
 

@@ -30,8 +30,8 @@ test('C5.4h4b: lê o lcov da `cli/`: só os `src/` dela, com o prefixo `cli/` (o
 
 test('C5.4h4b: «subir» acrescenta e sobe os `cli/src/` medidos, nunca os de teste, e nunca baixa', () => {
     const m = lerLcov(LCOV_CLI, true);
-    assert.deepEqual(subir(m, {})['cli/src/app.js'], { linhas: 90, ramos: 50 });
-    assert.deepEqual(subir(m, { 'cli/src/app.js': { linhas: 95, ramos: 10 } })['cli/src/app.js'], { linhas: 95, ramos: 50 });
+    assert.deepEqual(subir(m, {})['cli/src/app.js'], { linhas: 90, ramos: 50, ramosCobertos: 2 });
+    assert.deepEqual(subir(m, { 'cli/src/app.js': { linhas: 95, ramos: 10 } })['cli/src/app.js'], { linhas: 95, ramos: 50, ramosCobertos: 2 });
     const misto = subir(lerLcov('SF:cli/test/x.test.js\nLF:1\nLH:1\nBRF:0\nBRH:0\nend_of_record'), {});
     assert.deepEqual(Object.keys(misto), [], 'um ficheiro de teste da `cli/` nunca ganha limiar');
 });
@@ -74,7 +74,7 @@ test('C5.4h4b: `--escrever --cli` sobe só os da `cli/` e deixa os da raiz como 
     const alvo = limiares('alvo.json', { 'cli/src/app.js': { linhas: 10, ramos: 10 }, 'src/b.js': { linhas: 33, ramos: 44 } });
     assert.equal(main(['--cli', '--lcov', lcov, '--limiares', alvo, '--escrever'], () => {}), 0);
     const lido = JSON.parse(fs.readFileSync(alvo, 'utf8')).ficheiros;
-    assert.deepEqual(lido['cli/src/app.js'], { linhas: 90, ramos: 50 });
+    assert.deepEqual(lido['cli/src/app.js'], { linhas: 90, ramos: 50, ramosCobertos: 2 });
     assert.deepEqual(lido['src/b.js'], { linhas: 33, ramos: 44 });
 });
 
@@ -129,4 +129,35 @@ test('D393: os ramos toleram a oscilação de um ramo (ou 1 ponto, o que for mai
     assert.deepEqual(avaliar(m, { 'src/g.js': { linhas: 100, ramos: 90.9 } }), [], 'num ficheiro grande a tolerância é 1 ponto');
     assert.equal(avaliar(m, { 'src/g.js': { linhas: 100, ramos: 91.1 } }).length, 1);
     assert.equal(avaliar(m, { 'src/p.js': { linhas: 90.1, ramos: 0 } }).length, 1, 'as linhas continuam exatas');
+});
+
+test('D395: com `ramosCobertos` o limiar de ramos conta os ramos cobertos, não a percentagem: o total que oscila (158 ou 160) não faz falhar, e a folga é a da D393 (1 ramo ou 1 %) mas nos cobertos', () => {
+    const { avaliar } = require('../scripts/cobertura');
+    const lim = { 'src/p.js': { linhas: 90, ramos: 96.2, ramosCobertos: 152 } };
+    assert.deepEqual(avaliar(lerLcov('SF:src/p.js\nLF:10\nLH:9\nBRF:158\nBRH:152\nend_of_record'), lim), [], '152 de 158');
+    assert.deepEqual(avaliar(lerLcov('SF:src/p.js\nLF:10\nLH:9\nBRF:160\nBRH:152\nend_of_record'), lim), [], '152 de 160 (95,0 %): o V8 acrescentou 2 ramos sem acertos');
+    assert.deepEqual(avaliar(lerLcov('SF:src/p.js\nLF:10\nLH:9\nBRF:300\nBRH:153\nend_of_record'), lim), [], 'mais cobertos do que o mínimo passa, mesmo com a percentagem muito abaixo');
+    assert.deepEqual(avaliar(lerLcov('SF:src/p.js\nLF:10\nLH:9\nBRF:158\nBRH:151\nend_of_record'), lim), [], 'um ramo coberto a menos passa: há ramos que dependem da temporização (cicloDeInscricao: 27 ou 28 na suite inteira)');
+    const f = avaliar(lerLcov('SF:src/p.js\nLF:10\nLH:9\nBRF:158\nBRH:150\nend_of_record'), lim);
+    assert.equal(f.length, 1, 'dois ramos cobertos a menos falham');
+    assert.match(f[0], /src\/p\.js: ramos cobertos 150 < 152 \(tolerância 1\)/);
+    const grande = { 'src/g.js': { linhas: 90, ramos: 90, ramosCobertos: 550 } };
+    assert.deepEqual(avaliar(lerLcov('SF:src/g.js\nLF:10\nLH:9\nBRF:600\nBRH:545\nend_of_record'), grande), [], 'num ficheiro grande a folga é 1 % dos cobertos (5 de 550)');
+    assert.equal(avaliar(lerLcov('SF:src/g.js\nLF:10\nLH:9\nBRF:600\nBRH:544\nend_of_record'), grande).length, 1);
+    assert.equal(avaliar(lerLcov('SF:src/q.js\nLF:10\nLH:9\nBRF:4\nBRH:0\nend_of_record'), { 'src/q.js': { linhas: 90, ramos: 0, ramosCobertos: 1 } }).length, 0, 'com 1 coberto a folga de 1 deixa cair a 0: é a folga mínima da D393');
+    assert.equal(avaliar(lerLcov('SF:src/p.js\nLF:10\nLH:9\nBRF:158\nBRH:152\nend_of_record'), { 'src/p.js': { linhas: 90.1, ramos: 0, ramosCobertos: 0 } }).length, 1, 'as linhas continuam exatas');
+});
+
+test('D395: «subir» grava `ramosCobertos` (nunca baixa) e um limiar antigo, sem o campo, continua a valer em percentagem com a tolerância da D393', () => {
+    const { avaliar, subir } = require('../scripts/cobertura');
+    const m = lerLcov('SF:src/p.js\nLF:10\nLH:10\nBRF:20\nBRH:18\nend_of_record');
+    assert.equal(subir(m, {})['src/p.js'].ramosCobertos, 18);
+    assert.equal(subir(m, { 'src/p.js': { linhas: 0, ramos: 0, ramosCobertos: 25 } })['src/p.js'].ramosCobertos, 25, 'o limiar maior fica');
+    assert.deepEqual(avaliar(m, { 'src/p.js': { linhas: 100, ramos: 90 } }), [], 'sem o campo: percentagem (18 de 20 = 90 %)');
+    assert.equal(avaliar(m, { 'src/p.js': { linhas: 100, ramos: 96 } }).length, 1, 'sem o campo: abaixo da tolerância falha');
+});
+
+test('D395: todos os ficheiros de `cobertura.limiares.json` têm `ramosCobertos` inteiro (um ficheiro novo pede `--escrever`)', () => {
+    const j = JSON.parse(fs.readFileSync(path.join(RAIZ, 'cobertura.limiares.json'), 'utf8')).ficheiros;
+    for (const [nome, l] of Object.entries(j)) assert.ok(Number.isInteger(l.ramosCobertos) && l.ramosCobertos >= 0, `${nome}: ramosCobertos`);
 });

@@ -50,13 +50,13 @@ test('C5.4h4: um ficheiro com limiar que não aparece na cobertura falha (foi ap
 test('C5.4h4: «subir» só sobe, nunca baixa, e acrescenta os ficheiros de `src/` medidos (nunca os de teste), a uma casa decimal para baixo', () => {
     const m = lerLcov(LCOV);
     const novo = subir(m, { 'src/a.js': { linhas: 95, ramos: 80 }, 'src/b.js': { linhas: 10, ramos: 10 }, 'src/velho.js': { linhas: 50, ramos: 50 } });
-    assert.deepEqual(novo['src/a.js'], { linhas: 95, ramos: 80 }, 'o medido (90 e 50) é menor: nenhum dos dois baixa');
-    assert.deepEqual(novo['src/b.js'], { linhas: 100, ramos: 100 }, 'o medido é maior: os dois sobem');
-    assert.deepEqual(subir(m, { 'src/a.js': { linhas: 10, ramos: 10 } })['src/a.js'], { linhas: 90, ramos: 50 });
+    assert.deepEqual(novo['src/a.js'], { linhas: 95, ramos: 80, ramosCobertos: 2 }, 'o medido (90 e 50) é menor: nenhum dos dois baixa; os ramos cobertos (D395) entram');
+    assert.deepEqual(novo['src/b.js'], { linhas: 100, ramos: 100, ramosCobertos: 0 }, 'o medido é maior: os dois sobem');
+    assert.deepEqual(subir(m, { 'src/a.js': { linhas: 10, ramos: 10 } })['src/a.js'], { linhas: 90, ramos: 50, ramosCobertos: 2 });
     assert.deepEqual(novo['src/velho.js'], { linhas: 50, ramos: 50 }, 'o que já não se mede fica como estava');
     assert.equal(novo['test/x.test.js'], undefined);
     const a = subir(lerLcov('SF:src/c.js\nLF:3\nLH:2\nBRF:0\nBRH:0\nend_of_record'), {});
-    assert.deepEqual(a['src/c.js'], { linhas: 66.6, ramos: 100 }, '66,67 % arredonda para baixo');
+    assert.deepEqual(a['src/c.js'], { linhas: 66.6, ramos: 100, ramosCobertos: 0 }, '66,67 % arredonda para baixo');
 });
 
 test('C5.4h4: `main` com um lcov dado: sai 0 se cumpre e 1 se não, e diz o que falhou', () => {
@@ -78,7 +78,7 @@ test('C5.4h4: `main --escrever` regrava o ficheiro de limiares a subir; um fiche
     assert.equal(main(['--lcov', lcov, '--limiares', alvo, '--escrever'], () => {}), 0);
     const lido = JSON.parse(fs.readFileSync(alvo, 'utf8'));
     assert.equal(lido.versao, 1);
-    assert.deepEqual(lido.ficheiros['src/a.js'], { linhas: 90, ramos: 50 });
+    assert.deepEqual(lido.ficheiros['src/a.js'], { linhas: 90, ramos: 50, ramosCobertos: 2 });
     for (const [nome, texto] of [['lixo.json', '{'], ['v2.json', '{"versao":2,"ficheiros":{}}'], ['sem.json', '{"versao":1}']]) {
         /** @type {string[]} */
         const out = [];

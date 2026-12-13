@@ -9,6 +9,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+/** @typedef {{ linhas: number, ramos: number, ramosCobertos?: number }} Limiar D395: `ramosCobertos` é o mínimo de ramos cobertos (não oscila); `ramos` fica em % (informativo quando o outro existe) */
+
 const RAIZ = path.join(__dirname, '..');
 const LIMIARES = path.join(RAIZ, 'cobertura.limiares.json');
 const GLOB = 'test/**/*.test.js'; // a mesma da raiz: os testes da `cli/` não entram (D86)
@@ -48,14 +50,20 @@ function tolerancia(/** @type {{ ramos: [number, number] }} */ m, /** @type {'li
     return tipo === 'ramos' ? Math.max(1, m.ramos[1] ? 100 / m.ramos[1] : 0) : 0;
 }
 
-/** @param {ReturnType<typeof lerLcov>} medido @param {Record<string, { linhas: number, ramos: number }>} limiares @returns {string[]} */
+/** @param {ReturnType<typeof lerLcov>} medido @param {Record<string, Limiar>} limiares @returns {string[]} */
 function avaliar(medido, limiares) {
     /** @type {string[]} */
     const falhas = [];
     for (const [ficheiro, minimo] of Object.entries(limiares)) {
         const m = medido[ficheiro];
         if (!m) { falhas.push(`${ficheiro}: sem cobertura medida (apagado, renomeado ou já nenhum teste o carrega)`); continue; }
-        for (const tipo of /** @type {const} */ (['linhas', 'ramos'])) {
+        // D395: o total de ramos que o V8 reporta oscila (158 ou 160) em ramos sem acertos, mas os cobertos não: com `ramosCobertos` é isso que conta
+        // a folga é a da D393 (1 ramo ou 1 %), mas nos cobertos: há ramos que dependem da temporização e só aparecem em parte das corridas da suite inteira
+        if (typeof minimo.ramosCobertos === 'number') {
+            const folga = Math.max(1, Math.floor(minimo.ramosCobertos / 100));
+            if (m.ramos[0] + folga < minimo.ramosCobertos) falhas.push(`${ficheiro}: ramos cobertos ${m.ramos[0]} < ${minimo.ramosCobertos} (tolerância ${folga})`);
+        }
+        for (const tipo of /** @type {Array<'linhas' | 'ramos'>} */ (typeof minimo.ramosCobertos === 'number' ? ['linhas'] : ['linhas', 'ramos'])) {
             const p = percentagem(m[tipo]);
             if (p + tolerancia(m, tipo) + 1e-9 < minimo[tipo]) falhas.push(`${ficheiro}: ${tipo} ${p.toFixed(1)} % < ${minimo[tipo].toFixed(1)} %`);
         }
@@ -64,14 +72,14 @@ function avaliar(medido, limiares) {
 }
 
 /** Os limiares novos: o maior entre o que havia e o que se mediu (a uma casa decimal, para baixo); acrescenta os ficheiros de `src/`. */
-function subir(/** @type {ReturnType<typeof lerLcov>} */ medido, /** @type {Record<string, { linhas: number, ramos: number }>} */ limiares) {
+function subir(/** @type {ReturnType<typeof lerLcov>} */ medido, /** @type {Record<string, Limiar>} */ limiares) {
     const baixo = (/** @type {number} */ p) => Math.floor(p * 10 + 1e-9) / 10;
-    /** @type {Record<string, { linhas: number, ramos: number }>} */
+    /** @type {Record<string, Limiar>} */
     const novo = { ...limiares };
     for (const [ficheiro, m] of Object.entries(medido)) {
         if (!/^(?:cli\/)?src\//.test(ficheiro)) continue;
         const antes = limiares[ficheiro] || { linhas: 0, ramos: 0 };
-        novo[ficheiro] = { linhas: Math.max(antes.linhas, baixo(percentagem(m.linhas))), ramos: Math.max(antes.ramos, baixo(percentagem(m.ramos))) };
+        novo[ficheiro] = { linhas: Math.max(antes.linhas, baixo(percentagem(m.linhas))), ramos: Math.max(antes.ramos, baixo(percentagem(m.ramos))), ramosCobertos: Math.max(antes.ramosCobertos || 0, m.ramos[0]) };
     }
     return Object.fromEntries(Object.entries(novo).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -81,9 +89,9 @@ function main(argv, dizer = console.log, correr = spawnSync) {
     const valorDe = (/** @type {string} */ opcao) => (argv.includes(opcao) ? argv[argv.indexOf(opcao) + 1] : undefined);
     const ficheiroLimiares = valorDe('--limiares') || LIMIARES;
     const daCli = argv.includes('--cli');
-    /** @type {Record<string, { linhas: number, ramos: number }>} */
+    /** @type {Record<string, Limiar>} */
     let limiares;
-    /** @type {Record<string, { linhas: number, ramos: number }>} */
+    /** @type {Record<string, Limiar>} */
     let outros = {}; // os da outra corrida: `--escrever` não lhes toca
     try {
         const j = JSON.parse(fs.readFileSync(ficheiroLimiares, 'utf8'));

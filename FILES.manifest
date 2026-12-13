@@ -5,12 +5,12 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	195317a6	59885
+CHANGELOG.md	45ebef7c	62291
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	15e744c9	117210
+FILES.baseline.json	8829759d	117210
 README.md	002b4000	34583
-ROADMAP.md	7bfe227b	211934
-SNIPER_PROJECT_STATUS-422.md	64adb27e	899154
+ROADMAP.md	380199f4	212262
+SNIPER_PROJECT_STATUS-423.md	fd6d505d	900064
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -217,7 +217,7 @@ cli/test/u7c-configurar-nas-turmas.test.js	e89483a1	6984
 cli/test/u8-onboarding.test.js	a7cbd76e	5743
 cli/test/u9-autopiloto-na-cli.test.js	5965732b	3956
 cli/test/u9-registo-da-corrida.test.js	ae25335a	2757
-cobertura.limiares.json	229675f2	10848
+cobertura.limiares.json	f989712b	14617
 config.example.json	61e3b1b2	1126
 docs/AUDIT-CLI-RONDA-256.md	4fd7ce2a	9123
 docs/AUDIT-CLI-UX-RONDA-369.md	ba7e102b	11399
@@ -477,7 +477,7 @@ mock/servidor.js	eab0b28a	27566
 package-lock.json	894fee07	15136
 package.json	67d55d02	1986
 scripts/check.js	3f4cfa8e	2648
-scripts/cobertura.js	c247d1de	8168
+scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	88a11a88	16601
@@ -590,8 +590,8 @@ test/c54h1-agendador-main-contra-o-mock.test.js	f7437fbe	7952
 test/c54h2-warmup-e-preflight.test.js	138a69f1	29467
 test/c54h3a-vigia-ciclo-e-erros.test.js	72af23c2	15332
 test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
-test/c54h4-cobertura-por-ficheiro.test.js	e6ef87c0	8852
-test/c54h4b-cobertura-da-cli.test.js	36102f17	9341
+test/c54h4-cobertura-por-ficheiro.test.js	69c7c286	8975
+test/c54h4b-cobertura-da-cli.test.js	6badcbe7	12677
 test/c54i-medir-registo.test.js	c98c0ae0	2850
 test/c54j-tipos-estritos.test.js	cf2b469b	4388
 test/calendario.test.js	32160a7f	6256
@@ -744,4 +744,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	2ac7fde8	399
 tsconfig.json	33c0ccb9	627
-version.mjs	3bfff8cd	449
+version.mjs	0c707067	449

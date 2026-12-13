@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T15:31:15.004Z",
- "seal": "bb643160198fddcd8e4c44f5aa9281ca5453cf7dfcae49002329ce7d910298c4",
+ "created": "2026-12-13T16:17:14.855Z",
+ "seal": "e66f27f05b689a2c7f8137ac8a471fc7244acd0a8bf0aeceefcadb0162409a15",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 59885,
-   "sha256": "fb0f0eb3a88e448e6f64bcb4621264ed1827725eced4e5dfec6d6482edf658fa"
+   "size": 62291,
+   "sha256": "306749125c7e25ad9a3b27bbf2f7070b5c1b85abf6c9ca9e1e0f31c27f7c7006"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37993,
-   "sha256": "728908c77644265cb7d409697d8d6bb44a49051ee1e0d75f6d4c2c9121898fc7"
+   "size": 37994,
+   "sha256": "1ce6a12cfda5ad9daa4ef3b5773e504234f1a67be8ad0d2d754ae14a1f1f05c4"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 211934,
-   "sha256": "6b062d6e1aaf1c2df49611bf92b81caa0efaa23dfcdbacdaec5be0c89a3fb21b"
+   "size": 212262,
+   "sha256": "099593e2e6df2de5657715d88f3c4b3c93d592abbc58e218c6a585352f900392"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-422.md",
-   "size": 899154,
-   "sha256": "9a70de7c62c74e2daa6ee59d0b42ecc3552adcaa483d888225798d6bdc1f503e"
+   "path": "SNIPER_PROJECT_STATUS-423.md",
+   "size": 900064,
+   "sha256": "da86f730b4e72f48b76d00c66bdb4f6ae9ed288b02063a1d984092b1d5ef6c72"
   },
   {
    "path": "chicla.policy.json",
@@ -1095,8 +1095,8 @@
   },
   {
    "path": "cobertura.limiares.json",
-   "size": 10848,
-   "sha256": "5662ff4f65d42336ffc5e03c57dfef39b026b5fabda686108dbcdc10f9068035"
+   "size": 14617,
+   "sha256": "4264d2d8dd984070ebad22c3fba367e210c3ff52f1a877f7b17c941963b1200e"
   },
   {
    "path": "config.example.json",
@@ -2395,8 +2395,8 @@
   },
   {
    "path": "scripts/cobertura.js",
-   "size": 8168,
-   "sha256": "c9b9e7beb9e8493704f8f0852e5e75fe2b02d8b51469a10f7992a716aaa4b4aa"
+   "size": 9004,
+   "sha256": "05b7bc728664bd81d627427fc99bedd58e4d40226be6cc879413661ed7ae4113"
   },
   {
    "path": "scripts/medir-registo.js",
@@ -2960,13 +2960,13 @@
   },
   {
    "path": "test/c54h4-cobertura-por-ficheiro.test.js",
-   "size": 8852,
-   "sha256": "9e42dfacc9e930fd2e5ee535726cf6911196a7a9de7b2a5791dac4cfb2d21025"
+   "size": 8975,
+   "sha256": "f5f27008a41fa369490a3e75164832398c754c8cbe2864f0a723d09aef0d6c06"
   },
   {
    "path": "test/c54h4b-cobertura-da-cli.test.js",
-   "size": 9341,
-   "sha256": "e9b57ebc3f2bf1617f16b0410f7549dbe97d885ba7ff33b71a5cea152b6b629c"
+   "size": 12677,
+   "sha256": "4ca2e60cc4c37f093afe28f03fe6044e58d163569cb330e3515a6f7f1d77b8c7"
   },
   {
    "path": "test/c54i-medir-registo.test.js",
@@ -3731,7 +3731,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "4d7fdbdbdcc4baaf3e9385ce0cdb4b3227344b341b96524316126699b6c447e3"
+   "sha256": "73f59b6cc6b66c75eba769b0146254119393d03ad3ba615c335ef6a2ff0a3dfb"
   }
  ]
 }
