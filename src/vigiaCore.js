@@ -1,10 +1,19 @@
 const { linhasDaTurma } = require('./nucleo');
 
+/**
+ * @param {unknown} valor
+ * @returns {number}
+ */
 function limitarIntervaloSegundos(valor) {
     const segundos = Number(valor);
     return Math.max(30, Number.isFinite(segundos) && segundos > 0 ? segundos : 60);
 }
 
+/**
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {{ opcoes: string[] }} uc
+ * @returns {Promise<string[]>}
+ */
 async function consultarDisponibilidade(page, uc) {
     const disponiveis = [];
     for (const codigo of uc.opcoes) {

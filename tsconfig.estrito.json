@@ -66,6 +66,10 @@
     "src/selecaoDeUCs.js",
     "src/turmaNaLista.js",
     "src/turmasDaPagina.js",
-    "src/warmup.js"
+    "src/warmup.js",
+    "src/vigia.js",
+    "src/vigiaCore.js",
+    "src/exportarPagina.js",
+    "src/notificacoes.js"
   ]
 }

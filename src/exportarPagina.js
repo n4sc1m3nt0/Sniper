@@ -17,6 +17,7 @@ const { entrarNaPaginaDaUC, guardarHtml, guardarScreenshot, navegarComRetries } 
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const HEADLESS = process.env.HEADLESS === 'true';
+/** @param {...unknown} a */
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 async function main() {
@@ -33,6 +34,7 @@ async function main() {
         : await browser.newContext();
     const page = await context.newPage();
 
+    /** @type {unknown[]} */
     const jsons = [];
     page.on('response', async resp => {
         try {

@@ -1,5 +1,7 @@
 const { enviarEmail } = require('./email');
 
+/** @typedef {(url: string, opcoes?: any) => Promise<{ ok: boolean, status: number }>} FetchMinimo o que o código usa do `fetch` (os testes injetam um duplo) */
+
 /**
  * Um cabeçalho HTTP só leva ASCII: com «ã» o byte sai em Latin-1 e o ntfy mostra «?».
  * Com acentos, o título vai em RFC 2047 («=?UTF-8?B?…?=»), que o ntfy decodifica.
@@ -11,6 +13,14 @@ function tituloParaCabecalho(titulo) {
     return `=?UTF-8?B?${Buffer.from(texto, 'utf8').toString('base64')}?=`;
 }
 
+/**
+ * @param {any} config
+ * @param {string} titulo
+ * @param {string} corpo
+ * @param {(mensagem: string) => void} log
+ * @param {FetchMinimo} fetchImpl
+ * @returns {Promise<boolean>}
+ */
 async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
     if (!config?.notificacao?.ativa || !config.notificacao.ntfyTopic) return false;
     const timeout = Number(config.notificacao.timeoutMs);
@@ -42,6 +52,15 @@ async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
  * Envia o alerta por todos os canais ligados (ntfy e email), em paralelo e de forma
  * independente: a falha de um não afeta o outro. Devolve true se algum entregou.
  */
+/**
+ * @param {any} config
+ * @param {string} titulo
+ * @param {string} corpo
+ * @param {(mensagem: string) => void} [log]
+ * @param {FetchMinimo} [fetchImpl]
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {Promise<boolean>}
+ */
 async function enviarPush(config, titulo, corpo, log = (_mensagem) => {}, fetchImpl = globalThis.fetch, env = process.env) {
     const resultados = await Promise.all([
         enviarNtfy(config, titulo, corpo, log, fetchImpl),
@@ -50,6 +69,15 @@ async function enviarPush(config, titulo, corpo, log = (_mensagem) => {}, fetchI
     return resultados.some(Boolean);
 }
 
+/**
+ * @param {any} config
+ * @param {string} titulo
+ * @param {string} corpo
+ * @param {(mensagem: string) => void} [log]
+ * @param {FetchMinimo} [fetchImpl]
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {void}
+ */
 function enviarPushSemAguardar(config, titulo, corpo, log = (_mensagem) => {}, fetchImpl = globalThis.fetch, env = process.env) {
     void enviarPush(config, titulo, corpo, log, fetchImpl, env).catch(err => {
         log(`Falha inesperada ao enviar notificação "${titulo}": ${err.message}`);

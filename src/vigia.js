@@ -60,6 +60,10 @@ async function vigiar({ intervaloSegundos = 60, duracaoMinutos = 60, umaVez = fa
 
 if (require.main === module) {
     const args = process.argv.slice(2);
+    /**
+     * @param {string} chave
+     * @param {number} padrao
+     */
     const obter = (chave, padrao) => {
         const i = args.indexOf(chave);
         return i >= 0 ? Number(args[i + 1]) : padrao;

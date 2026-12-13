@@ -118,3 +118,8 @@ test('C5.4j-8: os 44 ficheiros de `src/` que já passavam o `noImplicitAny` (e s
     for (const f of limpos) assert.ok(e.files.includes(f), f);
     assert.equal(new Set(e.files).size, e.files.length, 'sem repetidos');
 });
+
+test('C5.4j-9: `vigia.js`, `vigiaCore.js`, `exportarPagina.js` e `notificacoes.js` (que o `vigia.js` importa) estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/vigia.js', 'src/vigiaCore.js', 'src/exportarPagina.js', 'src/notificacoes.js']) assert.ok(e.files.includes(f), f);
+});

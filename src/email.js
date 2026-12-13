@@ -14,7 +14,7 @@ function reiniciarAvisos() { avisouChaveEmFalta = false; }
  * @param {string} titulo
  * @param {string} corpo
  * @param {(mensagem: string) => void} [log]
- * @param {typeof fetch} [fetchImpl]
+ * @param {import('./notificacoes').FetchMinimo} [fetchImpl]
  * @param {Record<string, string | undefined>} [env]
  * @returns {Promise<boolean>}
  */
