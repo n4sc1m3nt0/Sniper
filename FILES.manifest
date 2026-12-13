@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	314fcc8c	16018
+CHANGELOG.md	bc199d0a	16947
 CLAUDE.md	559bc2d3	7832
 README.md	002b4000	34583
-ROADMAP.md	683211b9	213352
-SNIPER_PROJECT_STATUS-436.md	0ba24aee	32573
+ROADMAP.md	dee1ace2	213484
+SNIPER_PROJECT_STATUS-437.md	c76ae097	33976
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -227,6 +227,7 @@ docs/AUDIT-NUCLEO-RONDA-369.md	a325a96c	9573
 docs/AUDIT-RONDA-71.md	ba5d4291	9411
 docs/AUDIT-RONDA-85.md	08bde33e	8428
 docs/AUDIT-RONDA-92.md	b632e7d8	6051
+docs/AUDIT-SEGUIMENTO-RONDA-437.md	df3d9182	6438
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/DESIGN-CLI.md	41c5b451	47505
@@ -754,4 +755,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	5768a780	2494
 tsconfig.json	33c0ccb9	627
-version.mjs	d3ecf8cf	449
+version.mjs	156c86f5	449
