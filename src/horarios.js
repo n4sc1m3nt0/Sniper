@@ -10,25 +10,37 @@
  */
 
 const DIAS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/**
+ * @typedef {{ id: string, turma: string | null, uc: string, titulo: string, inicioStr: string, fimStr: string, inicio: number, fim: number, inscrita: boolean }} EventoHorario
+ */
+
+/** @type {Record<string, number>} */
 const ORDEM_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, 'sáb': 6, dom: 7 };
 
+/** @param {string | null | undefined} texto */
 function normalizar(texto) {
     return (texto || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+/** @param {string | null | undefined} str */
 function minutos(str) {
     const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(str || '');
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 60000 : NaN;
 }
 
+/** @param {string | null | undefined} codigo */
 function tipoTurma(codigo) {
     return (codigo || '').replace(/\d+$/, '').toUpperCase();
 }
 
-/** Converte um evento do feed num objeto simples. */
+/**
+ * Converte um evento do feed num objeto simples.
+ * @param {any} e
+ * @returns {EventoHorario}
+ */
 function interpretarEvento(e) {
     e = e && typeof e === 'object' ? e : {};
-    const texto = valor => typeof valor === 'string' ? valor : '';
+    const texto = (/** @type {unknown} */ valor) => typeof valor === 'string' ? valor : '';
     const turma = (/Turma:\s*<\/b>\s*([^<\s]+)/i.exec(texto(e.text)) || [])[1] || null;
     return {
         id: String(e.id ?? ''),
@@ -59,9 +71,11 @@ function docentesDoEvento(e) {
  * Corre dentro da página de uma UC e pede o feed de `semanas` semanas a
  * partir da semana atual (em blocos de 6, como faz a vista "Mês"). Devolve-o
  * tal como o servidor o devolve (sem interpretar nem tirar duplicados).
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {number} [semanas]
  */
 async function obterFeedBruto(page, semanas = 24) {
-    return page.evaluate(async (semanas) => {
+    return page.evaluate(async (/** @type {number} */ semanas) => {
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
         const segunda = new Date(hoje);
@@ -86,6 +100,9 @@ async function obterFeedBruto(page, semanas = 24) {
 /**
  * O feed já interpretado e sem eventos repetidos.
  * D302: com `comDocentes` cada evento leva `docentes` (dados de terceiros, D299: só a pedido, para os nomes não irem parar a outros sítios).
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {number} [semanas]
+ * @param {{ comDocentes?: boolean }} [opcoes]
  */
 async function obterEventos(page, semanas = 24, { comDocentes = false } = {}) {
     const brutos = await obterFeedBruto(page, semanas);
@@ -102,7 +119,11 @@ async function obterEventos(page, semanas = 24, { comDocentes = false } = {}) {
     return eventos;
 }
 
-/** Sobreposições entre dois conjuntos de eventos, agrupadas por dia da semana/hora. */
+/**
+ * Sobreposições entre dois conjuntos de eventos, agrupadas por dia da semana/hora.
+ * @param {Array<Record<string, any>>} A
+ * @param {Array<Record<string, any>>} B
+ */
 function conflitos(A, B) {
     const grupos = new Map();
     for (const a of A) {
@@ -123,14 +144,26 @@ function conflitos(A, B) {
     return [...grupos.values()].sort((x, y) => ORDEM_DIA[x.dia] - ORDEM_DIA[y.dia] || x.horaA.localeCompare(y.horaA));
 }
 
-/** Só considera confirmação um evento da UC/turma pedida marcado como inscrito pelo servidor. */
+/**
+ * Só considera confirmação um evento da UC/turma pedida marcado como inscrito pelo servidor.
+ * @param {Array<Record<string, any>>} eventos
+ * @param {string | null | undefined} nomeUc
+ * @param {string | null | undefined} codigoTurma
+ */
 function confirmarEventoInscrito(eventos, nomeUc, codigoTurma) {
     const ucNormalizada = normalizar(nomeUc);
     return eventos.some(evento => evento.inscrita &&
         evento.turma === codigoTurma && normalizar(evento.uc) === ucNormalizada);
 }
 
-/** Avalia sobreposições nas opções de reserva (a partir da segunda opção). */
+/**
+ * Avalia sobreposições nas opções de reserva (a partir da segunda opção).
+ * @param {Array<Record<string, any>>} eventos
+ * @param {string | null | undefined} nomeUc
+ * @param {string | null | undefined} codigoTurma
+ * @param {number} indiceOpcao
+ * @param {string} [comportamento]
+ */
 function avaliarOpcaoReserva(eventos, nomeUc, codigoTurma, indiceOpcao, comportamento = 'avisar') {
     if (indiceOpcao < 1 || comportamento === 'ignorar') return { conflitos: [], saltar: false };
     const ucNormalizada = normalizar(nomeUc);
@@ -140,7 +173,10 @@ function avaliarOpcaoReserva(eventos, nomeUc, codigoTurma, indiceOpcao, comporta
     return { conflitos: encontrados, saltar: comportamento === 'saltar' && encontrados.length > 0 };
 }
 
-/** "seg 09:00–11:00, qua 09:00–11:00" */
+/**
+ * "seg 09:00–11:00, qua 09:00–11:00"
+ * @param {Array<Record<string, any>>} eventos
+ */
 function resumoSlots(eventos) {
     const slots = new Set();
     for (const e of eventos) {

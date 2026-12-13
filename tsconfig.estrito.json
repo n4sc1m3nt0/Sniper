@@ -2,5 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "noImplicitAny": true },
   "include": [],
-  "files": ["src/lock.js", "src/modo.js", "src/estado.js", "src/config.js", "src/maquinaEstados.js", "src/relogio.js", "src/estadoHttp.js", "src/resiliencia.js", "src/posmortem.js", "src/diagnostico.js", "src/heartbeat.js", "src/evidencia.js", "src/limpar.js"]
+  "files": ["src/lock.js", "src/modo.js", "src/estado.js", "src/config.js", "src/maquinaEstados.js", "src/relogio.js", "src/estadoHttp.js", "src/resiliencia.js", "src/posmortem.js", "src/diagnostico.js", "src/heartbeat.js", "src/evidencia.js", "src/limpar.js", "src/horarios.js", "src/retrato.js"]
 }

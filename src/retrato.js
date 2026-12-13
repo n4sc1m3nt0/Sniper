@@ -53,7 +53,7 @@ function montarRetrato(entrada) {
         if (porCodigo.has(cab.codigo)) { avisos.push({ uc: cab.codigo, campo: 'pagina', motivo: 'pagina-repetida' }); continue; }
         const lidas = lerTurmasDaPagina(html);
         for (const a of lidas.avisos) avisos.push({ uc: cab.codigo, ...a });
-        const brutos = (Array.isArray(pagina.feed) ? pagina.feed : []).filter(e => codigoDoEvento(e) === cab.codigo);
+        const brutos = (Array.isArray(pagina.feed) ? pagina.feed : []).filter((/** @type {any} */ e) => codigoDoEvento(e) === cab.codigo);
         const eventos = brutos.map(interpretarEvento);
         const docentesDe = brutos.map(docentesDoEvento); // alinhado com `eventos`
         /** @type {Map<string, ReturnType<typeof interpretarEvento>[]>} */

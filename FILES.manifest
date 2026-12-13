@@ -5,12 +5,12 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	ce4ed5cb	1790
-CHANGELOG.md	23e11351	55604
+CHANGELOG.md	c9ec820a	57863
 CLAUDE.md	4d3967cb	5973
-FILES.baseline.json	65c17b50	117210
+FILES.baseline.json	876365ad	117210
 README.md	002b4000	34583
 ROADMAP.md	7bfe227b	211934
-SNIPER_PROJECT_STATUS-420.md	85d880e7	897162
+SNIPER_PROJECT_STATUS-421.md	51db8942	898137
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -517,7 +517,7 @@ src/exportarPagina.js	622cc6c2	3669
 src/fonteBrowser.js	401213cb	2399
 src/fonteReplay.js	d7a62c0b	1117
 src/heartbeat.js	fc8b02ec	3633
-src/horarios.js	d9a3c9f9	7068
+src/horarios.js	54174973	8267
 src/hostGuard.js	f9fe7874	4077
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
@@ -555,7 +555,7 @@ src/relatorio.js	38e5bce9	3715
 src/relogio.js	7ec393a9	1170
 src/resiliencia.js	7f513c8b	721
 src/respostaDoGravar.js	36040bc6	2343
-src/retrato.js	debf3c93	5849
+src/retrato.js	c9c681bf	5870
 src/retratosGuardados.js	156ddf81	4808
 src/rotacaoLog.js	48e40f47	1350
 src/saidas.js	1505c102	1436
@@ -593,7 +593,7 @@ test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
 test/c54h4-cobertura-por-ficheiro.test.js	e6ef87c0	8852
 test/c54h4b-cobertura-da-cli.test.js	36102f17	9341
 test/c54i-medir-registo.test.js	c98c0ae0	2850
-test/c54j-tipos-estritos.test.js	6f3b05d3	4326
+test/c54j-tipos-estritos.test.js	cf2b469b	4388
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -742,6 +742,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	c70cdc87	362
+tsconfig.estrito.json	2ac7fde8	399
 tsconfig.json	33c0ccb9	627
-version.mjs	fae5163e	449
+version.mjs	3d1e8523	449

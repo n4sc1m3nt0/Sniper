@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=420 · app=version.mjs ·
-app_sha256_12=3ca8fb7576b4 (of everything below the app file's own
+**Fingerprint:** seq=421 · app=version.mjs ·
+app_sha256_12=a5eb454251a0 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=7b40d7634545 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 420) · matches the
+changelog_sha256_12=f14f23de40cb (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 421) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 421):** o dono disse `avança` (sem decisões abertas na R420; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-6** fica **feita**. `horarios.js` e `retrato.js` entram em `tsconfig.estrito.json` (26 erros a 0, só JSDoc; nenhuma linha de código mudou); `test/c54j-tipos-estritos.test.js` exige-os, 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, 48 testes de horários e retratos, `npm run check` inteiro (à terceira: duas falhas intermitentes de cobertura em `anonimizar.js`, ficheiro intocado, sem causa encontrada; ver o CHANGELOG). **Não corrido:** a `cli/`, o macOS, o CI. **Open decisions (R421): nenhuma.** **Próxima tarefa:** investigar a oscilação do limiar de ramos (R418 `relatorio.js`, R421 `anonimizar.js`; as duas a seguir aos mutantes), em ronda própria e sem baixar limiares; depois a **C5.4j-7** (`nucleo.js`, `login.js`, e apertar os tipos dos eventos em `otimizador.js`). A C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 420):** o dono disse `avança` (sem decisões abertas na R419; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-5** fica **feita**. `evidencia.js` e `limpar.js` entram em `tsconfig.estrito.json` (8 erros a 0, só JSDoc; nenhuma linha de código mudou); `test/c54j-tipos-estritos.test.js` exige-os, 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, os testes dos dois módulos (11/11), `npm run check` inteiro. **Não corrido:** a `cli/`, o macOS, o CI. **Open decisions (R420): nenhuma.** **Próxima tarefa:** a **C5.4j-6**: `horarios.js` (cerca de 25 erros) com `retrato.js` (1), que pode ter de ser repartida em duas rondas; depois `nucleo.js` e `login.js`. A C5.4l e a R5a pedem o `ok` à parte.
 
