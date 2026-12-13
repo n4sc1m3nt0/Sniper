@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	931b8202	74896
+CHANGELOG.md	ecda56f9	76026
 CLAUDE.md	559bc2d3	7832
 README.md	002b4000	34583
 ROADMAP.md	0812c6c8	212574
-SNIPER_PROJECT_STATUS-433.md	33f9e835	910370
+SNIPER_PROJECT_STATUS-434.md	d83ed4dd	911150
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -484,14 +484,14 @@ scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	cf4017b3	17172
 src/alertasDoVigia.js	3bab56c2	5866
-src/anonimizar.js	b7a55366	15935
+src/anonimizar.js	f9a28cde	16660
 src/aplicarProposta.js	e6c1179c	6388
 src/autopiloto-cli.js	0ff2dc78	5344
 src/autopiloto.js	bd047a56	11207
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
-src/capturar.js	0a3b1d8c	8457
+src/capturar.js	4c824ff1	8803
 src/cicloDeInscricao.js	3dd897e2	11279
 src/ciclos.js	5f297c1d	5674
 src/config.js	88aca041	14442
@@ -526,7 +526,7 @@ src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
 src/inscrever.js	b2c3e6b1	31988
 src/inscricaoPorOpcoes.js	a243b0e7	8085
-src/inscricaoPorPerfis.js	8d708ca2	12083
+src/inscricaoPorPerfis.js	4d61e231	12593
 src/latencia.js	ff55b76c	1813
 src/leitorIcs.js	3feca734	20029
 src/ler-plataforma-cli.js	abb6c0ee	4620
@@ -595,7 +595,7 @@ test/c54h3b-inscrever-ramos.test.js	9b129ba3	37446
 test/c54h4-cobertura-por-ficheiro.test.js	69c7c286	8975
 test/c54h4b-cobertura-da-cli.test.js	6badcbe7	12677
 test/c54i-medir-registo.test.js	c98c0ae0	2850
-test/c54j-tipos-estritos.test.js	861d5b72	8480
+test/c54j-tipos-estritos.test.js	48472d88	8766
 test/calendario.test.js	32160a7f	6256
 test/calendarios-fora-da-entrega.test.js	f03a968b	1206
 test/capturar.test.js	b6e58edf	6729
@@ -746,6 +746,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	0df0e9c6	2389
+tsconfig.estrito.json	dcf230df	2470
 tsconfig.json	33c0ccb9	627
-version.mjs	6f856457	449
+version.mjs	e2df9af7	449

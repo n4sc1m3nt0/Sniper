@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=433 · app=version.mjs ·
-app_sha256_12=a02d332b5144 (of everything below the app file's own
+**Fingerprint:** seq=434 · app=version.mjs ·
+app_sha256_12=48a7d515232a (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=efa53131ae73 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 433) · matches the
+changelog_sha256_12=f0d671d05f77 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 434) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 434):** ronda autónoma (R432). A **C5.4j-14** fica **feita**: `inscricaoPorPerfis.js`, `capturar.js` e `anonimizar.js` (53 erros a 0; só JSDoc e um `quem = undefined` equivalente em `anonimizar.js`) entram em `tsconfig.estrito.json`. **Corrido:** `npm run check` verde (raiz 1231/1231, mock 36/36, `tsc` normal e estrito); 8 de 8 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Notado, para a C5.6:** `capturar.js` escreve dados pessoais com o modo da máscara (`fs.writeFileSync`, `page.screenshot({ path })`). **Open decisions (R434): nenhuma.** **Próxima tarefa:** a **C5.4j-15** (`inscrever.js`, 57 erros; o último).
 
 **Last updated (round 433):** ronda autónoma (R432). A **C5.4j-13** fica **feita**: `agendar.js`, `ensaioCaos.js`, `estadoAgendador.js`, `latencia.js` e `telemetria.js` (50 erros a 0, só JSDoc) entram em `tsconfig.estrito.json`. **Corrido:** `npm run check` verde (raiz 1230/1230, mock 36/36, `tsc` normal e estrito); 6 mutantes vermelhos e um redundante retirado. **Não corrido:** a `cli/`, o CI, o macOS, o Windows. **Ficam:** `inscrever.js` (57), `anonimizar.js` (25), `capturar.js` (16), `inscricaoPorPerfis.js` (12). **Open decisions (R433): nenhuma.** **Próxima tarefa:** a **C5.4j-14** (`inscricaoPorPerfis.js`, `capturar.js` e `anonimizar.js`).
 
@@ -650,6 +652,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 434: C5.4j-14: `inscricaoPorPerfis.js`, `capturar.js` e `anonimizar.js` no `tsc` estrito.
 - Done: round 433: C5.4j-13: `agendar.js`, `ensaioCaos.js`, `estadoAgendador.js`, `latencia.js` e `telemetria.js` no `tsc` estrito.
 - Done: round 432: D-2: a guarda deixa passar `console.log(...)`.
 - Done: round 431: C5.4j-12: sete ficheiros de 6 a 8 erros e `prontidao-cli.js` no `tsc` estrito.

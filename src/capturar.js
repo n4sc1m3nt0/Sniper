@@ -30,7 +30,7 @@ const PASTA_BASE = process.env.CAPTURAS_DIR || 'capturas';
 const HEADLESS = process.env.HEADLESS !== 'false';
 const ESPERA_MS = Number(process.env.CAPTURAR_ESPERA_MS || 3000); // tempo para o calendário carregar
 
-/** "Análise Matemática I" -> "analise-matematica-i" */
+/** "Análise Matemática I" -> "analise-matematica-i" @param {unknown} texto */
 function slug(texto) {
     const s = String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
@@ -39,15 +39,16 @@ function slug(texto) {
 
 /** AAAA-MM-DD_HHMMSS, hora local. */
 function carimbo(d = new Date()) {
-    const p = n => String(n).padStart(2, '0');
+    const p = (/** @type {number} */ n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/** "Análise Matemática II *" -> "Análise Matemática II" (o asterisco marca UCs por inscrever). */
+/** "Análise Matemática II *" -> "Análise Matemática II" (o asterisco marca UCs por inscrever). @param {unknown} texto */
 function limparNomeUC(texto) {
     return String(texto || '').replace(/\s+/g, ' ').replace(/\s*\*+\s*$/, '').trim();
 }
 
+/** @param {string[]} argv */
 function lerArgumentos(argv) {
     /** @type {{ semanas: number, pausaMs: number, ucs: string[] }} */
     const opcoes = { semanas: 24, pausaMs: 1500, ucs: [] };
@@ -64,10 +65,11 @@ function lerArgumentos(argv) {
     return opcoes;
 }
 
-/** Nomes das UCs da lista: linhas folha com exatamente 1 link "Inscrições"; o nome é a 2.ª célula. */
+/** Nomes das UCs da lista: linhas folha com exatamente 1 link "Inscrições"; o nome é a 2.ª célula. @param {import('playwright').Page} page */
 async function lerNomesDasUCs(page) {
     const folhas = page.locator('tr').filter({ hasNot: page.locator('tr') });
     const total = await folhas.count();
+    /** @type {string[]} */
     const nomes = [];
     for (let i = 0; i < total; i++) {
         const linha = folhas.nth(i);
@@ -79,7 +81,7 @@ async function lerNomesDasUCs(page) {
     return nomes;
 }
 
-const log = (...a) => console.log(...a);
+const log = (/** @type {unknown[]} */ ...a) => console.log(...a);
 
 async function main() {
     recusarSeAgendadorAtivo('capturar');
@@ -122,6 +124,7 @@ async function main() {
         for (let i = 0; i < alvo.length; i++) {
             const nome = alvo[i];
             const base = `${String(i + 1).padStart(2, '0')}-${slug(nome)}`;
+            /** @type {{ uc: string, base: string, estado?: string, ficheiros?: string[], eventosNoFeed?: number, erroFeed?: string, erro?: string }} */
             const entrada = { uc: nome, base };
             try {
                 await garantirNaListaDeInscricoes(page, () => {});

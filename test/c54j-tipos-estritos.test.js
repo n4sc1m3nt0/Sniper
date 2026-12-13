@@ -144,3 +144,8 @@ test('C5.4j-13: os cinco de 10 erros (`agendar.js`, `ensaioCaos.js`, `estadoAgen
     const e = lerJson('tsconfig.estrito.json');
     for (const f of ['src/agendar.js', 'src/ensaioCaos.js', 'src/estadoAgendador.js', 'src/latencia.js', 'src/telemetria.js']) assert.ok(e.files.includes(f), f);
 });
+
+test('C5.4j-14: `inscricaoPorPerfis.js`, `capturar.js` e `anonimizar.js` estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/inscricaoPorPerfis.js', 'src/capturar.js', 'src/anonimizar.js']) assert.ok(e.files.includes(f), f);
+});

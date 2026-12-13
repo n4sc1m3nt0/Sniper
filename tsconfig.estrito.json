@@ -91,6 +91,9 @@
     "src/ensaioCaos.js",
     "src/estadoAgendador.js",
     "src/latencia.js",
-    "src/telemetria.js"
+    "src/telemetria.js",
+    "src/inscricaoPorPerfis.js",
+    "src/capturar.js",
+    "src/anonimizar.js"
   ]
 }
