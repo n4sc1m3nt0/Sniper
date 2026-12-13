@@ -15,7 +15,7 @@ Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org) 18 ou superior
+- [Node.js](https://nodejs.org) 22 ou superior
 - Uma conta no InforEstudante
 
 ## Instalação
