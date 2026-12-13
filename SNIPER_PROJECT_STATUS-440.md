@@ -23,18 +23,20 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=439 · app=version.mjs ·
-app_sha256_12=2abd1843008a (of everything below the app file's own
+**Fingerprint:** seq=440 · app=version.mjs ·
+app_sha256_12=5e6787bc3cef (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=853e14c05e3e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 439) · matches the
+changelog_sha256_12=4cbd1c811bce (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 440) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
 
-**Last updated (round 439):** ronda autónoma (R432). A **S2** da auditoria de seguimento fica **feita**: o README pede o Node 22, como o `engines`; `test/s2-readme-node.test.js` prende-os um ao outro (visto a falhar antes). Com a S1 (R438) e a S2, a **Fase 9 fica fechada** e o trabalho autónomo pedido na R432 acaba aqui: o que vem a seguir é a **R5a** (o site), que precisa do **G-24**. **Corrido:** `npm run check` (ver o CHANGELOG). **Não corrido:** a `cli/` nesta ronda (não mudou; correu na R437, 1396/1396), o CI. **Open decisions (R439): nenhuma.** **Próxima tarefa:** a **R5a**, depois do G-24 (do dono).
+**Last updated (round 440):** ronda de análise e docs, sem código. O dono pediu um olhar novo (velocidade e resistência no dia D, o iA para qualquer aluno) e uma última auditoria à CLI e à UX, para fechar o plano de melhorias numa **beta estável antes do site**. **Feito:** `docs/AUDIT-CLI-UX-RONDA-440.md`: o percurso de um aluno novo executado num terminal simulado e o iA contra o mock; 1 alta (U1: seguir o README deixa a CLI a rebentar), 7 médias, 6 baixas; o plano em seis fases (cartão **C7** no ROADMAP) e as **decisões 1 a 26**, cada uma com sugestão. **Corrido:** a CLI num terminal simulado (100×30, 100×32, 80×24), o iA contra o mock (simulação), a medição da reação à abertura no mock, `npm run check` (ver o CHANGELOG). **Não corrido:** o site real, Terminal.app, macOS, Windows, rato real, leitor de ecrã, o CI. **Open decisions (R440): 1 a 26** (ver o «Next up»). **Próxima tarefa:** a resposta do dono às decisões; depois a C7 pela ordem A → F.
+
+**Last updated (round 439):** ronda autónoma (R432). A **S2** da auditoria de seguimento fica **feita**: o README pede o Node 22, como o `engines`; `test/s2-readme-node.test.js` prende-os um ao outro (visto a falhar antes). Com a S1 (R438) e a S2, a **Fase 9 fica fechada** e o trabalho autónomo pedido na R432 acaba aqui: o que vem a seguir é a **R5a** (o site), que precisa do **G-24**. **Corrido:** `npm run check` (ver o CHANGELOG). **Não corrido:** a `cli/` nesta ronda (não mudou; correu na R437, 1396/1396), o CI. **Open decisions (R440): 1 a 26**, todas com sugestão e razão na tabela da secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md` (1 a 18 levantadas na conversa da R440: velocidade na abertura, resistência a mudanças do site e o iA para qualquer aluno; 19 a 26 da auditoria final à CLI). **Próxima tarefa:** depois da resposta do dono, a **C7** (beta estável) pela ordem das fases A → F; a **R5a** (o site, C6.3, precisa do G-24) passa para depois da beta, se a decisão 26 for aceite. O parágrafo antigo (R402) está em `docs/archive/status/status-archive-next-up-r402.md`.
 
 **Last updated (round 438):** ronda autónoma (R432). A **S1** da auditoria de seguimento fica **feita**: o `capturar` escreve as capturas a 0600 em pastas a 0700 (`escritaPrivada`), e fecha uma `capturas/` antiga a 755. **Teste:** o e2e do `capturar` contra o mock verifica os modos; visto a falhar antes; 5 de 5 mutantes vermelhos. **Corrido:** `npm run check` (ver o CHANGELOG). **Não corrido:** a `cli/` (não mudou), o CI, macOS (o G-29 do dono já cobre o `ls -l`; a pasta `capturas/` real do G-2 fecha-se na próxima captura, ou com `chmod 700` à mão). **Open decisions (R438): nenhuma.** **Próxima tarefa:** a **S2** (R439).
 
@@ -66,6 +68,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 440: auditoria final à CLI e à UX (1 alta, 7 médias, 6 baixas) e o plano da beta (C7, decisões 1 a 26 por aceitar).
 - Done: round 439: S2: o README pede o Node 22, como o `engines`; a Fase 9 fica fechada.
 - Done: round 438: S1: o `capturar` escreve as capturas a 0600 em pastas a 0700.
 - Done: round 437: C5.6: auditoria de seguimento (0 altas, S1 média no `capturar`, S2 baixa no README).
