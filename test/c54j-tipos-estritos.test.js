@@ -66,3 +66,55 @@ test('C5.4j-7: os tipos do `otimizador.js` já não dizem `any` nas escolhas, na
     const comAny = linhas.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => /^\s*(\/\*\*|\*)/.test(l) && /\bany\b/.test(l));
     assert.deepEqual(comAny, [], 'JSDoc do otimizador com `any`: ' + comAny.map(x => x.n).join(', '));
 });
+
+test('C5.4j-8: os 44 ficheiros de `src/` que já passavam o `noImplicitAny` (e só importam ficheiros que também passam) estão na lista estrita, sem mexer em código', () => {
+    const limpos = [
+    'src/alertasDoVigia.js',
+    'src/aplicarProposta.js',
+    'src/cadeiasDeRecurso.js',
+    'src/calendario.js',
+    'src/calendarioIcs.js',
+    'src/ciclos.js',
+    'src/configurar-cli.js',
+    'src/configurar.js',
+    'src/custosDoDia.js',
+    'src/datasLista.js',
+    'src/diagnosticoHost.js',
+    'src/diferencaDeRetratos.js',
+    'src/email.js',
+    'src/ensaioEstado.js',
+    'src/erros.js',
+    'src/escritaPrivada.js',
+    'src/espacoDeProcura.js',
+    'src/esperaArranque.js',
+    'src/estado-cli.js',
+    'src/fonteBrowser.js',
+    'src/fonteReplay.js',
+    'src/hostMacos.js',
+    'src/ics-cli.js',
+    'src/indisponiveis.js',
+    'src/leitorIcs.js',
+    'src/ler-plataforma-cli.js',
+    'src/lerPlataforma.js',
+    'src/linhasDoResultado.js',
+    'src/listarTurmas.js',
+    'src/medir-espaco-cli.js',
+    'src/pausaEntreRondas.js',
+    'src/processos.js',
+    'src/prontidao.js',
+    'src/prontidaoEstado.js',
+    'src/propostaVsRetrato.js',
+    'src/relatorio.js',
+    'src/respostaDoGravar.js',
+    'src/retratosGuardados.js',
+    'src/rotacaoLog.js',
+    'src/saidas.js',
+    'src/selecaoDeUCs.js',
+    'src/turmaNaLista.js',
+    'src/turmasDaPagina.js',
+    'src/warmup.js'
+    ];
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of limpos) assert.ok(e.files.includes(f), f);
+    assert.equal(new Set(e.files).size, e.files.length, 'sem repetidos');
+});

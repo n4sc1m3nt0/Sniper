@@ -1,7 +1,7 @@
 {
  "format": "chicla-baseline-v1",
- "created": "2026-12-13T18:36:33.811Z",
- "seal": "7a32fc6dd09370e5258f759c5252fcf4928da2ded81543c8ae5a1ce7d292d61b",
+ "created": "2026-12-13T18:41:55.913Z",
+ "seal": "f480f7205590115c67d1a43f092ccbc730adca70eb5661e7b371a8c2fb151f1f",
  "files": [
   {
    "path": ".env.example",
@@ -35,8 +35,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 64758,
-   "sha256": "c9c14415e7619baac8215a77d3aaa095bd7bfe5d099391a753d59ffc16559ad5"
+   "size": 65923,
+   "sha256": "eaaf8f32ad448ff0e2f333742228dad5df7e7257fb3b321a20cb37c8c5d51563"
   },
   {
    "path": "CLAUDE.md",
@@ -45,8 +45,8 @@
   },
   {
    "path": "FILES.manifest",
-   "size": 37994,
-   "sha256": "38ed3ec5ea3250d4cfe3a1f7daa92acf2c13c1e5c09696506f7d3a1bb543cc9e"
+   "size": 37995,
+   "sha256": "124663941630b736fd1c6918d29057c861b338c20e28711c5207cd5d6bc050bc"
   },
   {
    "path": "README.md",
@@ -55,13 +55,13 @@
   },
   {
    "path": "ROADMAP.md",
-   "size": 212319,
-   "sha256": "7f7f5bb14e4160c9224731561ab6695d629cb61013012221ee851854bb209d90"
+   "size": 212381,
+   "sha256": "ec7afa4080bf387602f0d4f4833030fcaac862a3309e9e1be84bac104d7ea0f8"
   },
   {
-   "path": "SNIPER_PROJECT_STATUS-424.md",
-   "size": 901214,
-   "sha256": "eb176501d61cbca2cd48c22b5966e1b985e6bf5b1f890afab60bc1b5d4519789"
+   "path": "SNIPER_PROJECT_STATUS-425.md",
+   "size": 901959,
+   "sha256": "2f60a56a3959cfba961b6ad08eceb077e84d9a13a4ffae5b14c477e9dcadda70"
   },
   {
    "path": "chicla.policy.json",
@@ -2975,8 +2975,8 @@
   },
   {
    "path": "test/c54j-tipos-estritos.test.js",
-   "size": 4945,
-   "sha256": "642c8e8060dd8c41dac98c7fceac7294e29135c9e835e678fad66e8e0a99efb5"
+   "size": 6533,
+   "sha256": "37b13fdac8144384d77c43dc11a6e6a9607e474a7753803ee5d3b43e328417c4"
   },
   {
    "path": "test/calendario.test.js",
@@ -3720,8 +3720,8 @@
   },
   {
    "path": "tsconfig.estrito.json",
-   "size": 453,
-   "sha256": "bcd9b46ca57c2c6fc85ee63ab58edd2f6f35436a36b7832d0d8bda168985f4ed"
+   "size": 1728,
+   "sha256": "d7c2f6c9fc4e290fe96d371d5b9dd39b75864f2c134956ac52ac2e4efb54a520"
   },
   {
    "path": "tsconfig.json",
@@ -3731,7 +3731,7 @@
   {
    "path": "version.mjs",
    "size": 449,
-   "sha256": "4873448b20b93ee5848c49e7620e352a5642a156c73be97c9dcef7197060b6f8"
+   "sha256": "a940c1d0a6dda9fc90999e4dbd545ed5fa48e68ad4dd866416455b1aeda8e963"
   }
  ]
 }
