@@ -7,11 +7,14 @@
 const ESTADO_HTTP_POR_PAGINA = new WeakMap();
 const PAGINAS_COM_OBSERVADOR_HTTP = new WeakSet();
 
-/** Começa a registar o estado HTTP das navegações da página (idempotente). */
+/**
+ * Começa a registar o estado HTTP das navegações da página (idempotente).
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ */
 function observarEstadoHttp(page) {
     if (!page || typeof page.on !== 'function' || PAGINAS_COM_OBSERVADOR_HTTP.has(page)) return;
     PAGINAS_COM_OBSERVADOR_HTTP.add(page);
-    page.on('response', response => {
+    page.on('response', (/** @type {any} */ response) => {
         try {
             const pedido = response.request();
             if (pedido.isNavigationRequest && !pedido.isNavigationRequest()) return;

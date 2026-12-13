@@ -1,3 +1,4 @@
+/** @param {string} url */
 async function sincronizarRelogioServidor(url, { fetchImpl = globalThis.fetch, timeoutMs = 4000, agora = Date.now } = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);

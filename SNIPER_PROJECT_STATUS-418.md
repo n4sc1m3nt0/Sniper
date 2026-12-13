@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.412 (round 412, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=417 · app=version.mjs ·
-app_sha256_12=38cc01fcedf7 (of everything below the app file's own
+**Fingerprint:** seq=418 · app=version.mjs ·
+app_sha256_12=d7bbe61bcd49 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=d4247be247b4 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 417) · matches the
+changelog_sha256_12=a1cee2d27755 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 418) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 418):** o dono disse `avança` (sem decisões abertas na R417; CLAUDE.md §1b; nenhum gate marcado): a **C5.4j-3** fica **feita**. Medidos os 91 ficheiros de `src/` em estrito: só seis não arrastam outros ficheiros (`relogio`, `estadoHttp`, `posmortem`, `diagnostico`, `resiliencia`, `heartbeat`); entram `relogio.js`, `estadoHttp.js` e `resiliencia.js` em `tsconfig.estrito.json` (6 erros a 0, só JSDoc); `test/c54j-tipos-estritos.test.js` exige-os, 4 de 4 mutantes vermelhos. **Corrido:** `tsc` normal e estrito, `npm run check` inteiro. **Não corrido:** a `cli/`, o macOS, o CI. **Open decisions (R418): nenhuma.** **Próxima tarefa:** a **C5.4j-4** (`posmortem.js`, `diagnostico.js` e `heartbeat.js`, os que faltam sem arrastar; depois `evidencia.js` e `limpar.js`, `nucleo.js`, `login.js`); a C5.4l e a R5a pedem o `ok` à parte.
 
 **Last updated (round 417):** o dono disse `instala npm chicla e avança` (sem decisões abertas na R416; CLAUDE.md §1b; nenhum gate marcado): a **C5.4k** fica **feita** (AN-B7, D379). As ações do `ci.yml` e do `release.yml` ficam fixadas por SHA (os mesmos a que a `v4` apontava hoje) e o CI corre `npm audit` na raiz e na `cli/` antes do `check`; `test/ci-workflow.test.js` e `test/preparar-release.test.js` exigem-no (3 vistos a falhar antes, 5 de 5 mutantes vermelhos). **Corrido:** `npm run check` inteiro, `npm audit` (0, raiz e `cli/`). **Não corrido:** o workflow num runner do GitHub, a `cli/` à parte, o macOS, o Windows. **Do dono:** o Dependabot (configuração no GitHub) e o `chicla` G-32. **Open decisions (R417): nenhuma.** **Próxima tarefa:** por vontade do dono, ampliar a lista estrita aos outros ficheiros de `src/`; a C5.4l (arquivar o estado, `chicla archive --keep N`) e a R5a pedem o `ok` à parte.
 
