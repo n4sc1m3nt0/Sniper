@@ -149,3 +149,11 @@ test('C5.4j-14: `inscricaoPorPerfis.js`, `capturar.js` e `anonimizar.js` estão 
     const e = lerJson('tsconfig.estrito.json');
     for (const f of ['src/inscricaoPorPerfis.js', 'src/capturar.js', 'src/anonimizar.js']) assert.ok(e.files.includes(f), f);
 });
+
+test('C5.4j-15: `inscrever.js` está na lista estrita e, com ele, todos os ficheiros de `src/` (um ficheiro novo entra na lista ou este teste falha)', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    assert.ok(e.files.includes('src/inscrever.js'));
+    const deSrc = fs.readdirSync(path.join(RAIZ, 'src')).filter(f => f.endsWith('.js')).map(f => `src/${f}`);
+    const fora = deSrc.filter(f => !e.files.includes(f));
+    assert.deepEqual(fora, [], `fora da lista estrita: ${fora.join(', ')}`);
+});

@@ -50,6 +50,11 @@ function carregarConfig() {
  * - A confirmação faz-se com um botão verde "Gravar" no fundo da página
  *   (à esquerda do botão "Voltar").
  */
+/**
+ * @param {any} page
+ * @param {string} codigoTurma
+ * @param {Log} log
+ */
 async function selecionarTurma(page, codigoTurma, log) {
     // Quatro cautelas, não só uma:
     //  1. Tabelas aninhadas: várias "tr" podem corresponder ao filtro de
@@ -134,12 +139,23 @@ async function selecionarTurma(page, codigoTurma, log) {
 /** Envia já uma notificação push, fora do fluxo normal de fim de execução —
  * para anomalias que merecem ser vistas imediatamente, não só no resumo final. */
 const ALERTAS_ENVIADOS = new Set();
+/**
+ * @param {string} chave
+ * @param {string} titulo
+ * @param {string} corpo
+ * @param {Log} log
+ */
 async function alertarUmaVez(chave, titulo, corpo, log) {
     if (ALERTAS_ENVIADOS.has(chave)) return;
     ALERTAS_ENVIADOS.add(chave);
     await alertarImediatamente(titulo, corpo, log);
 }
 
+/**
+ * @param {string} titulo
+ * @param {string} corpo
+ * @param {Log} log
+ */
 async function alertarImediatamente(titulo, corpo, log) {
     try {
         await enviarPush(carregarConfig(), titulo, corpo, log);
@@ -150,19 +166,21 @@ async function alertarImediatamente(titulo, corpo, log) {
 
 // ---- C1.1: fases por UC (ver maquinaEstados.js) ----
 
-/** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>> }} Ciclo */
-/** @typedef {{ sucesso: boolean, uc?: string, turma?: string | null, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
+/** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>>, leiturasPrimeira?: Map<string, { lida: boolean, falhas: number }> }} Ciclo */
+/** @typedef {{ nome: string, opcoes?: string[], perfis?: Record<string, string[]>, [outro: string]: any }} UC */
+/** @typedef {(mensagem: string) => void} Log */
+/** @typedef {{ sucesso: boolean, uc: string, turma?: string | null, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
 
 /**
  * Ciclo por omissão: tudo em memória, nada vai para o disco. O bot real passa o estado carregado de estado.json.
  * @returns {Ciclo}
  */
 function cicloEmMemoria() { return { estado: { versao: 1, atualizadoEm: null, ucs: {} }, persistir: false }; }
-const registar = (ciclo, nomeUc, fase, dados) => registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
-const gravacoesSemConfirmacao = (ciclo, nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
-const MOTIVO_GRAVACOES = n => `gravei ${n} vezes sem conseguir confirmar — verifica à mão no InforEstudante`;
+const registar = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc, /** @type {string} */ fase, /** @type {Record<string, any>} */ dados) => registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
+const gravacoesSemConfirmacao = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
+const MOTIVO_GRAVACOES = (/** @type {number} */ n) => `gravei ${n} vezes sem conseguir confirmar — verifica à mão no InforEstudante`;
 
-/** O que um registo anterior sabe das turmas, para não o perder ao mudar de fase. */
+/** O que um registo anterior sabe das turmas, para não o perder ao mudar de fase. @param {any} anterior o registo da UC no estado */
 function herdar(anterior) {
     const { tentativa, faltam } = anterior || {};
     const jaInscritas = anterior?.parcial ? anterior.turmas : anterior?.jaInscritas;
@@ -173,6 +191,8 @@ function herdar(anterior) {
  * Regista na máquina de estados o resultado devolvido por `executarInscricao`
  * (o campo `fase` diz para onde vai a UC). Não escreve quando nada mudou, para
  * não regravar o ficheiro a cada ronda.
+ * @param {Ciclo} ciclo
+ * @param {ResultadoInscricao} resultado
  */
 function fecharResultado(ciclo, resultado) {
     const { fase, ...dados } = resultado;
@@ -182,19 +202,33 @@ function fecharResultado(ciclo, resultado) {
     registar(ciclo, resultado.uc, fase, dados);
 }
 
-/** UC que fica por resolver no fim da execução: «incerta» se pode ter gravado, «falhada» se não. */
+/**
+ * UC que fica por resolver no fim da execução: «incerta» se pode ter gravado, «falhada» se não.
+ * @param {Ciclo} ciclo
+ * @param {ResultadoInscricao} resultado
+ */
 function fecharSemSucesso(ciclo, resultado) {
     const anterior = ciclo.estado.ucs[resultado.uc];
     const fase = ['gravada', 'incerta'].includes(faseDe(anterior)) ? 'incerta' : 'falhada';
     fecharResultado(ciclo, { ...herdar(anterior), ...resultado, fase });
 }
 
+/**
+ * @param {any} page
+ * @param {{ categoria?: string }} erro
+ */
 function categoriaDaResposta(page, erro) {
     const url = typeof page.url === 'function' ? page.url().toLowerCase() : '';
     if (/\/login(?:\.do)?(?:[/?#]|$)/.test(url)) return 'sessao_expirada';
     return erro.categoria;
 }
 
+/**
+ * @param {Ciclo} ciclo
+ * @param {UC} uc
+ * @param {string | undefined} categoria
+ * @param {any} detalhe
+ */
 function registarRecusaDoServidor(ciclo, uc, categoria, detalhe) {
     registar(ciclo, uc.nome, 'pendente', {
         respostaRejeitada: true,
@@ -224,6 +258,13 @@ async function reentrarNaUC(page, uc, log) {
  * Devolve um resultado quando a ronda acaba aqui; `null` quando a UC voltou a
  * `pendente` (a lista prova que a gravação não aconteceu) e se pode continuar.
  */
+/**
+ * @param {any} page
+ * @param {UC} uc
+ * @param {Log} log
+ * @param {Ciclo} ciclo
+ * @returns {Promise<any>}
+ */
 async function reconciliarIncerta(page, uc, log, ciclo) {
     let registo = ciclo.estado.ucs[uc.nome];
     if (faseDe(registo) === 'gravada') { // a ronda anterior parou ou falhou depois do clique em «Gravar»
@@ -242,7 +283,7 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     if (naLista === null) {
         return { ...base, motivo: 'incerta: não consegui ler a lista de inscrições para reconciliar; não gravo' };
     }
-    const presentes = tentativa.filter(codigo => regexTextoIsolado(codigo).test(naLista));
+    const presentes = tentativa.filter((/** @type {string} */ codigo) => regexTextoIsolado(codigo).test(naLista));
     log(`  [${uc.nome}] Reconciliação com a lista ("${naLista}"): ${presentes.length} de ${tentativa.length} turma(s) da última gravação aparecem.`);
 
     if (presentes.length === tentativa.length) { // afinal gravou
@@ -266,6 +307,13 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
 
 /** C1.2: antes da primeira gravação, confirma na lista se a UC já está nas turmas alvo. */
 const MAX_LEITURAS_FALHADAS = 2;
+/**
+ * @param {any} page
+ * @param {UC} uc
+ * @param {Log} log
+ * @param {Ciclo} ciclo
+ * @returns {Promise<any>}
+ */
 async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     const anterior = ciclo.estado.ucs[uc.nome];
     if (faseDe(anterior) !== 'pendente' || anterior?.parcial || anterior?.jaInscritas?.length) return null;
@@ -366,6 +414,12 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
  *    por isso o feed sozinho dava falsos "não confirmado" (e o bot voltava a
  *    gravar em loop). Serve só como segunda opinião.
  */
+/**
+ * @param {any} page
+ * @param {UC} uc
+ * @param {string} codigoTurma
+ * @param {Log} log
+ */
 async function confirmarSucesso(page, uc, codigoTurma, log) {
     await page.waitForLoadState('domcontentloaded').catch(() => {});
 
@@ -406,6 +460,15 @@ const MAX_GRAVACOES_SEM_CONFIRMACAO = 3;
  * `conflitosReserva` é «saltar», ou não foi possível ler o horário e a regra é
  * «saltar» (por segurança). Com «avisar» só regista; com «ignorar» nem lê o horário.
  */
+/**
+ * @param {any} page
+ * @param {UC} uc
+ * @param {string} codigoTurma
+ * @param {number} indiceOpcao
+ * @param {string} comportamento
+ * @param {Log} log
+ * @param {typeof obterEventos} [obterEventosFn]
+ */
 async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamento, log, obterEventosFn = obterEventos) {
     if (indiceOpcao < 1 || comportamento === 'ignorar') return false;
     try {
@@ -440,6 +503,11 @@ const executarInscricaoPorOpcoes = criarRotaPorOpcoes({
  * C1.1: depois de uma gravação que não se confirma a UC fica «incerta» e esta
  * chamada acaba aí; a opção seguinte só se tenta numa ronda seguinte, depois
  * de reconciliar com a lista. O resultado traz `fase`, para `fecharResultado`.
+ * @param {any} page
+ * @param {UC} uc
+ * @param {Log} log
+ * @param {any} [config]
+ * @param {Ciclo} [ciclo]
  * @returns {Promise<ResultadoInscricao>}
  */
 async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemoria()) {
@@ -462,12 +530,22 @@ const { criarCiclo, recuperarSessaoSeNecessario } = require('./cicloDeInscricao'
 /** O ciclo de rondas vive em `cicloDeInscricao.js` (R366); recebe daqui o que só este ficheiro sabe fazer. */
 const processarTodasSequencialmente = criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, alertarUmaVez });
 
+/**
+ * @param {any} config
+ * @param {Parameters<typeof linhasDoResultado>[0]} resultados
+ * @param {Log} log
+ */
 async function notificar(config, resultados, log) {
     const linhas = linhasDoResultado(resultados);
     await enviarPush(config, 'Resultado das inscrições', linhas.join('\n'), log);
     log('Notificação de resultado enviada (se ativa).');
 }
 
+/**
+ * @param {any} config
+ * @param {Parameters<typeof linhasDoResultado>[0]} resultados
+ * @param {Log} log
+ */
 function notificarSemAguardar(config, resultados, log) {
     const linhas = linhasDoResultado(resultados);
     enviarPushSemAguardar(config, 'Resultado das inscrições', linhas.join('\n'), log);
@@ -479,7 +557,7 @@ async function main({ saida = () => {} } = {}) {
     const idExecucao = Date.now();
     const ficheiroLog = caminhoSaida(`execucao-${idExecucao}.log`); // R90: em outputs/, fora da raiz
     garantirPastaPrivada(path.dirname(ficheiroLog)); // C5.4c (AN-M2): `outputs/` só do dono (também uma que já existia a 755)
-    const log = (...args) => {
+    const log = (/** @type {unknown[]} */ ...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         saida(linha);
         anexarPrivado(ficheiroLog, linha + '\n');
