@@ -34,7 +34,7 @@ test('o script existe e exporta as peças', () => {
 
 test('versaoDoApp lê APP_VERSION do version.mjs e bate com a ronda do CHANGELOG', () => {
     const v = R.versaoDoApp(RAIZ);
-    assert.match(v, /^\d+\.\d+\.\d+$/);
+    assert.match(v, /^\d+\.\d+\.\d+(?:-beta\.\d+)?$/); // R479 (D400)
     assert.match(fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8'), new RegExp(`\\(v${v.replaceAll('.', '\\.')}\\)`));
 });
 

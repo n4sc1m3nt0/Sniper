@@ -45,8 +45,7 @@ const COMANDOS = Object.freeze([
 /** O que só o dono pode fazer: fora do alcance do agente, nunca marcado como cumprido aqui. */
 const DO_DONO = Object.freeze([
     'G-24: a CLI no Terminal.app, num Mac',
-    'G-29: os modos dos ficheiros privados, num Mac',
-    'o nome da versão da beta (hoje 2.0.N; por exemplo 2.1.0-beta)'
+    'G-29: os modos dos ficheiros privados, num Mac'
 ]);
 
 /**

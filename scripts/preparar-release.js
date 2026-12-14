@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { comandoChicla } = require('../src/processos');
 
-const VERSAO = /^\d+\.\d+\.\d+$/;
+const VERSAO = /^\d+\.\d+\.\d+(?:-beta\.\d+)?$/; // R479 (D400): a beta é `2.1.0-beta.N`, N a ronda
 const SHA256 = /^[0-9a-f]{64}$/;
 const NOME = /^[A-Za-z0-9._-]+$/;
 const escapar = texto => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
