@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	ac1e7b4a	82118
+CHANGELOG.md	8985c109	84532
 CLAUDE.md	5ffd820f	8322
 README.md	1ed85c67	39508
-ROADMAP.md	6dc4014f	216688
-SNIPER_PROJECT_STATUS-474.md	a2a06df8	44037
+ROADMAP.md	18050c1d	216863
+SNIPER_PROJECT_STATUS-475.md	f98a4293	44688
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -30,7 +30,7 @@ cli/src/consola.js	e2a2a172	3050
 cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
-cli/src/dados-reais.js	edf4e5ce	20918
+cli/src/dados-reais.js	b683be3b	22142
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	e2d629cf	10499
 cli/src/ecra-arranque.js	2075764e	11524
@@ -182,6 +182,7 @@ cli/test/paleta.test.js	0e85af5d	2859
 cli/test/proposta.test.js	ce66eabf	3220
 cli/test/r471-ajuda-sem-bot.test.js	50062d2a	2485
 cli/test/r472-agendador-sem-estado.test.js	9868b2a3	5436
+cli/test/r475-versao-antiga.test.js	0d2cf489	3870
 cli/test/rodape-navegacao.test.js	b9cf6a71	6111
 cli/test/sem-avisos-no-stderr.test.js	8c80895c	3588
 cli/test/sem-estilo-antigo.test.js	8c9bce9b	2611
@@ -511,7 +512,7 @@ scripts/cobertura.js	55a61a74	9004
 scripts/garantias.js	4abea063	4113
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
-src/agendar.js	ff4aa5e8	20022
+src/agendar.js	356477b2	20821
 src/alertaDoSite.js	396eaa70	2559
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
@@ -544,7 +545,7 @@ src/espacoDeProcura.js	d48c6f67	4199
 src/esperaArranque.js	b898fea5	3941
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	f7d5f713	4698
-src/estadoAgendador.js	b1871f5c	3826
+src/estadoAgendador.js	d0c06632	3975
 src/estadoHttp.js	29cd1a03	2029
 src/evidencia.js	90c51682	4832
 src/exportarPagina.js	b2b37c0a	3727
@@ -606,6 +607,7 @@ src/testarFluxoSemelhante.js	1c3716e8	14300
 src/turmaNaLista.js	4649d38d	1383
 src/turmasDaPagina.js	ad65055e	3909
 src/verificar.js	4d3c0ed5	7362
+src/versaoNoDisco.js	80a0e5d5	2754
 src/vigia-plataforma-cli.js	8312849b	3006
 src/vigia.js	e64d3fbf	4162
 src/vigiaCore.js	092fd4ad	1828
@@ -783,6 +785,7 @@ test/proposta.test.js	ddb2567b	12632
 test/propriedades-parsers.test.js	abb2bc4d	2626
 test/r289-notas-fora-da-tarefa.test.js	ebae4f38	2738
 test/r473-contagem-espacada.test.js	d300c347	4288
+test/r475-versao-no-disco.test.js	d5703c3b	5028
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	2106dd4e	6136
 test/release-fora-da-entrega.test.js	06aad4b1	1191
@@ -815,4 +818,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	eb16a803	2847
 tsconfig.json	33c0ccb9	627
-version.mjs	0eb50abe	449
+version.mjs	51d49674	449

@@ -27,6 +27,7 @@ const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
 const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
 const { planoManual } = require('./alertaDoSite');
+const { lerVersaoNoDisco, criarVigiaDaVersao } = require('./versaoNoDisco');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -190,7 +191,9 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         estadoAgendador.atualizar({ prontidao: [...prontidao].map(([n, o]) => ({ nome: n, ok: o })) });
     };
     const simulado = modoDeGravacao(process.env.DRY_RUN).simular;
-    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString() });
+    // R475 (D399): a versão com que arrancou; em cada ponto de controlo compara-se com a do disco (ver src/versaoNoDisco.js).
+    const versaoDoArranque = lerVersaoNoDisco();
+    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString(), versaoApp: versaoDoArranque });
 
     /**
      * Um ciclo por abertura (I5a-2b, D207): espera, pontos de controlo, aquecimento e `inscrever` só com as UCs do ciclo. Devolve se o `inscrever` terminou bem.
@@ -220,6 +223,12 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
             // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
             const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
+            const vigiaDaVersao = criarVigiaDaVersao({
+                versaoDoArranque,
+                avisar: (titulo, corpo) => enviarPush(config, `${prefixoModo}${titulo}`, corpo, texto => log(texto)),
+                log: texto => log(texto),
+                atualizarEstado: parcial => estadoAgendador.atualizar(parcial)
+            });
             const arranque = await esperarCondicoesDeArranque({
                 prazoMs: alvo.getTime() - 60 * 60_000,
                 sincronizar: () => sincronizarRelogioServidor(baseUrl),
@@ -281,6 +290,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 },
                 verificar: async ponto => {
                     estadoAgendador.atualizar({ fase: 'pontos', pontoAtual: ponto });
+                    await vigiaDaVersao.verificar(ponto); // R475: só avisa; não muda o veredicto do ponto
                     const redeAtual = await sincronizarRelogioServidor(baseUrl);
                     const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
                     for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
@@ -335,6 +345,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
 
     try {
         log(`Lock do agendador adquirido. PID ${process.pid}.`);
+        log(`Versão ${versaoDoArranque ?? 'desconhecida'}.`);
         const resultado = await executarCiclos({ ciclos, executar: correrCiclo, janelaMs: Number(config.timeoutEsperaMinutos || 20) * 60_000, log });
         sucesso = resultado.ok;
     } finally {

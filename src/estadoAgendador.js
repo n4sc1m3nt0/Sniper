@@ -44,7 +44,9 @@ const CAMPOS = {
     prontidao: (/** @type {unknown} */ v) => itens(v, 'ok'),
     desvioRelogioMs: numero,
     proximaRondaEm: texto,
-    motivo: texto
+    motivo: texto,
+    versaoApp: texto, // R475: a versão com que o agendador arrancou
+    versaoNoDisco: texto // R475: a do disco, quando mudou depois do arranque
 };
 
 /**

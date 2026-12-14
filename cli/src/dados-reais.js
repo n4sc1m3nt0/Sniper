@@ -11,6 +11,7 @@ const { carregarEstado } = requerer('../../src/estado.js');
 const { categoria } = requerer('../../src/posmortem.js'); // a regra é do núcleo (D99)
 const { caminhoEstadoAgendador } = requerer('../../src/estadoAgendador.js');
 const { inicioDoProcesso, agendadorAtivo } = requerer('../../src/lock.js'); // C3: a leitura da hora de arranque é a do núcleo (R255), não uma segunda
+const { lerVersaoNoDisco } = requerer('../../src/versaoNoDisco.js'); // R475: a versão instalada, lida do disco como o agendador a lê
 const { PONTOS } = requerer('../../src/pontosControlo.js'); // [nome, milissegundos antes da hora H]
 
 export const VERIFICACOES = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
@@ -88,7 +89,8 @@ function validarAgendador(a) {
             pontoAtual: typeof a.pontoAtual === 'string' ? limpo(a.pontoAtual) : null,
             motivo: typeof a.motivo === 'string' ? limpo(a.motivo) : null,
             pontos: itensDe(a.pontos, 'feito'),
-            prontidao: itensDe(a.prontidao, 'ok')
+            prontidao: itensDe(a.prontidao, 'ok'),
+            versaoApp: typeof a.versaoApp === 'string' ? limpo(a.versaoApp) : null
         }
     };
 }
@@ -177,9 +179,10 @@ function daCorridaEmCurso(linhas, pid) {
 /**
  * O estado do ecrã a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
  * `agendadorVivo`: o lock lido pelo núcleo (`agendadorAtivo`); só conta quando não há estado legível (R472).
- * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string, agendadorVivo?: { ativo: boolean, pid?: number } | null }} p
+ * `versaoInstalada`: o `APP_VERSION` no disco; se o agendador arrancou com outra e ainda espera pela hora H, o ecrã avisa (R475).
+ * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string, agendadorVivo?: { ativo: boolean, pid?: number } | null, versaoInstalada?: string | null }} p
  */
-export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro, agendadorVivo = null }) {
+export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro, agendadorVivo = null, versaoInstalada = null }) {
     const comum = { agora: hms(agora, fuso), hora: hm(agora, fuso) };
     const { agendador, erro: erroDoFicheiro } = bruto ? validarAgendador(bruto) : { agendador: null, erro };
     if (!agendador || !agendador.fase) {
@@ -229,6 +232,11 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         veredicto = veredictoDaEspera(prontidao, { modo, arranque: fase === 'arranque' });
         if (fase === 'arranque') situacao = ['A arrancar', 'a verificar o computador, a rede e o relógio'];
         else if (agendador.pontoAtual && agendador.pontos.some(p => p.nome === agendador.pontoAtual && !p.feito)) situacao[0] = `A verificar o ponto ${agendador.pontoAtual}`;
+        // R475 (D399): à hora H o agendador lança o código do disco; se este já é de outra versão, as duas misturam-se. Só avisa.
+        if (agendador.versaoApp && versaoInstalada && agendador.versaoApp !== versaoInstalada && veredicto.selo.tom !== 'vermelho') {
+            veredicto = { selo: { tom: 'aviso', texto: 'VERSÃO ANTIGA' }, titulo: 'O agendador corre uma versão antiga', subtitulo: `Arrancou com a ${agendador.versaoApp}, mas a instalada é a ${limpo(versaoInstalada)}. Para-o e arranca-o de novo antes da hora H.` };
+            situacao = ['Versão antiga', 'para-o e arranca-o de novo'];
+        }
     }
     const fim = agendador.atualizadoEm;
     const linhasDoRegisto = (parado || terminado ? SEM_CORRIDA : daCorridaEmCurso(registo, agendador.pid).map(l => linhaDoRegisto(l, fuso))); // D238: só a corrida em curso
@@ -249,9 +257,10 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
 /**
  * Lê os três ficheiros e devolve o estado do ecrã. Nunca lança: um ficheiro que falta ou não se lê vira «sem dados» ou «ilegível», nunca um ecrã bonito.
  * `caminhoLock`: o lock do agendador (por omissão o do núcleo: `AGENDADOR_LOCK_PATH` ou `./agendador.lock`); só se lê, e só quando não há estado (R472).
- * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, caminhoLock?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined> }} [opcoes]
+ * `versaoInstalada`: por omissão o `APP_VERSION` do `version.mjs` do projeto, lido do disco (R475).
+ * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, caminhoLock?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined>, versaoInstalada?: string | null }} [opcoes]
  */
-export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', caminhoLock, agora = new Date(), fuso, pidVivo, env = process.env } = {}) {
+export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', caminhoLock, agora = new Date(), fuso, pidVivo, env = process.env, versaoInstalada = lerVersaoNoDisco() } = {}) {
     try {
         const lido = lerAgendador(caminhoAgendador ?? caminhoEstadoAgendador(env));
         const registo = ultimasLinhas(lerFim(caminhoRegisto), 40, 400);
@@ -263,7 +272,7 @@ export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto 
         let alvos = [];
         let alvosErro = false;
         try { alvos = Object.values(carregarEstado(caminhoEstado).ucs).map(r => ({ r })); } catch { alvosErro = true; }
-        return estadoReal({ agendador: lido.bruto, alvos, registo, agora, fuso, pidVivo, alvosErro });
+        return estadoReal({ agendador: lido.bruto, alvos, registo, agora, fuso, pidVivo, alvosErro, versaoInstalada });
     } catch (err) {
         return estadoReal({ agendador: null, agora, fuso, erro: 'erro a ler o estado' });
     }
