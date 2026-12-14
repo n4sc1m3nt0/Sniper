@@ -4,13 +4,13 @@
 .gitattributes	e79e9206	58
 .github/workflows/ci.yml	1774475d	1179
 .github/workflows/release.yml	3a792a99	1222
-.gitignore	e548c6cc	411
+.gitignore	789a7abf	500
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	5409aca8	92742
+CHANGELOG.md	59633394	94447
 CLAUDE.md	5ffd820f	8322
-README.md	f953ca03	40109
-ROADMAP.md	b3871f4f	217818
-SNIPER_PROJECT_STATUS-480.md	bce3ce80	34322
+README.md	5c1d6b02	40087
+ROADMAP.md	1e3f1420	218469
+SNIPER_PROJECT_STATUS-481.md	cdd7709c	35161
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -250,7 +250,7 @@ docs/AUDIT-SEGUIMENTO-RONDA-437.md	df3d9182	6438
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
 docs/BETA-ESTAVEL.md	219f089f	2858
-docs/DESIGN-CLI.md	d90a89a3	47801
+docs/DESIGN-CLI.md	bb7748c0	47847
 docs/DESIGN-SITE-E-RELEASE.md	3b0774e7	29161
 docs/DESIGN-SITE.md	b5362070	14177
 docs/DESIGN-iA.md	dd28581d	40472
@@ -505,7 +505,7 @@ instalar.sh	92f09cb0	4307
 mock/replay.js	735d25be	916
 mock/servidor.js	b6fceb7f	29479
 mock/universo.js	9c60bf8e	5741
-package-lock.json	894fee07	15136
+package-lock.json	148f8c1b	15168
 package.json	2da58c12	2163
 scripts/arquivar-estado.js	06b20bf8	5299
 scripts/beta-estavel.js	71eed01b	5306
@@ -793,6 +793,7 @@ test/r475-versao-no-disco.test.js	99b67bd6	5119
 test/r478-garantia-agendador-vivo.test.js	9deec233	2358
 test/r479-versao-beta.test.js	c5e152cb	2311
 test/r480-instalar.test.js	8f4a9176	7946
+test/r481-copia-limpa.test.js	86c97fcf	5683
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	2106dd4e	6136
 test/release-fora-da-entrega.test.js	06aad4b1	1191
@@ -825,4 +826,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	53ae62f2	2875
 tsconfig.json	33c0ccb9	627
-version.mjs	a500e742	456
+version.mjs	848ee6fa	456
