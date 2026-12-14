@@ -10,7 +10,7 @@ CHANGELOG.md	f6d88e4b	87414
 CLAUDE.md	5ffd820f	8322
 README.md	1ed85c67	39508
 ROADMAP.md	b647ed2b	216903
-SNIPER_PROJECT_STATUS-477.md	3f2e96e1	45800
+SNIPER_PROJECT_STATUS-477.md	84dc5511	32411
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -491,6 +491,7 @@ docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/archive/status/status-archive-gates-164.md	ff54336d	1220
 docs/archive/status/status-archive-last-updated-426-446.md	bd4e96e6	17939
+docs/archive/status/status-archive-last-updated-447-467.md	76d77f56	13747
 docs/archive/status/status-archive-last-updated-75-425.md	2eb59f86	869264
 docs/archive/status/status-archive-next-up-r402.md	c1106429	11816
 docs/archive/status/status-archive-snapshot-next-up-duplicados-288.md	fd93ea04	45994
