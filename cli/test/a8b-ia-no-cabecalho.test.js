@@ -44,7 +44,7 @@ async function ateAoFimDoIA(t) {
     await t.premir('i'); await t.escrever('sim'); await t.premir(ENTER);
     for (const l of UCS) t.f.pedido.aoLinha(l);
     t.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
-    await t.premir(' '); await t.premir(ENTER);
+    await t.premir(' '); await t.premir(ENTER); await t.premir(ENTER);
     for (const l of PROPOSTA) t.f.pedido.aoLinha(l);
     t.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
     await t.escrever('sim'); await t.premir(ENTER);

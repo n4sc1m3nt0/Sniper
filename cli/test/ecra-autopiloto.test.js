@@ -104,9 +104,12 @@ test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega
     await t.premir(BAIXO); await t.premir(BAIXO); await t.premir(' ');
     await t.premir(CIMA); await t.premir(CIMA); await t.premir(' ');
     await t.premir(ENTER);
+    assert.equal(t.f.lancamentos, 1); // Beta D2: primeiro o passo das preferências
+    assert.match(t.quadro(), /AS TUAS PREFERÊNCIAS/);
+    await t.premir(ENTER);
     assert.deepEqual(t.escolhas, [['01000068', '01000080']]);
     assert.equal(t.f.lancamentos, 2);
-    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080']);
+    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080', '--preferencias', 'livres=;periodo=qualquer;almoco=sim;buracos=sim']);
     assert.match(t.quadro(), /A PROPOR/);
 });
 
@@ -129,7 +132,7 @@ const PROPOSTA = [
 ];
 async function ateProposta(t, linhas = PROPOSTA, fim = { codigo: 0, sinal: null }) {
     await t.ate();
-    await t.premir(' '); await t.premir(ENTER);
+    await t.premir(' '); await t.premir(ENTER); await t.premir(ENTER);
     for (const l of linhas) t.f.pedido.aoLinha(l);
     t.f.pedido.aoFim(fim);
     await esperar();
@@ -207,7 +210,7 @@ test('a proposta que falhou sem texto (agendador ativo, erro) mostra a recusa ou
 test('Esc a propor pára o processo; a escrever o Esc espera (não interrompe a escrita); depois de escrever o Esc volta', async () => {
     const a = montarFluxo();
     await a.ate();
-    await a.premir(' '); await a.premir(ENTER);
+    await a.premir(' '); await a.premir(ENTER); await a.premir(ENTER);
     await a.premir(ESC);
     assert.equal(a.f.cancelamentos, 1);
     assert.equal(a.terminou(), 1);

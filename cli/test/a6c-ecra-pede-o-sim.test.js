@@ -35,7 +35,7 @@ async function ate({ modoEnv = 'simulacao-escrita', proposta = PROPOSTA, conta =
     await escrever('sim'); await premir(ENTER);
     for (const l of UCS) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
-    await premir(' '); await premir(ENTER);
+    await premir(' '); await premir(ENTER); await premir(ENTER);
     for (const l of proposta) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     await escrever('sim'); await premir(ENTER);

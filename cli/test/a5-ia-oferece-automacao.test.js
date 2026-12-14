@@ -33,7 +33,7 @@ async function ate({ modoEnv = 'simulacao-escrita', dados = DADOS(), acao, semAu
     await escrever('sim'); await premir(ENTER);
     for (const l of UCS) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
-    await premir(' '); await premir(ENTER);
+    await premir(' '); await premir(ENTER); await premir(ENTER);
     for (const l of PROPOSTA) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     await escrever('sim'); await premir(ENTER);
@@ -163,7 +163,7 @@ test('na App: o `lerAutomacao` e o `executarAutomacao` da App chegam ao iA (a of
         await premir(ENTER);
         for (const l of UCS) f.pedido.aoLinha(l);
         f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
-        await premir(' '); await premir(ENTER);
+        await premir(' '); await premir(ENTER); await premir(ENTER);
         for (const l of PROPOSTA) f.pedido.aoLinha(l);
         f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
         for (const c of 'sim') await premir(c);

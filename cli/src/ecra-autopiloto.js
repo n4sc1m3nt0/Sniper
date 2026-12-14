@@ -15,6 +15,7 @@ import { Tecla } from './ecra-ensaio.js';
 import { automacaoLigada } from './automacao.js';
 import { armarEResultado, armarPorPedir, linhasDoPedido, fraseDaFalhaAoArmar } from './armar-gravacao.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
+import { PREFERENCIAS_INICIAIS, teclaNasPreferencias, argumentoDasPreferencias, linhasDasPreferencias } from './preferencias-do-ia.js';
 
 const MAXIMO_DE_LINHAS = 500;
 const PEDIDO_DO_SIM = 'sim';
@@ -84,6 +85,17 @@ function Escolher({ ucs, marcadas, cursor, nota, interior, espaco }) {
         }),
         ...(abaixo ? [linha('abaixo', T.secundario, `  … +${abaixo} abaixo`)] : []),
         ...(nota ? [linha('nota', T.aviso, nota)] : [])
+    ];
+}
+
+/** Beta D2 (decisão 20): o passo «As tuas preferências», entre a escolha das UCs e a proposta. */
+function Preferencias({ preferencias, interior }) {
+    return [
+        titulo('AS TUAS PREFERÊNCIAS', interior),
+        ...paragrafo('p0', T.secundario, 'O iA escolhe as turmas com estes critérios. Ficam na configuração com o mesmo «sim» da proposta.', interior),
+        vazia('sp-pref'),
+        ...linhasDasPreferencias(preferencias).map((l, i) => h(Box, { key: `pref${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto, backgroundColor: l.aqui ? T.selecao : undefined },
+            h(Text, { color: T.marca }, l.aqui ? '❯ ' : '  '), h(Text, { color: T.secundario }, `${l.pergunta}: `), l.resposta)))
     ];
 }
 
@@ -196,11 +208,11 @@ function Fim({ fim, registo, interior, espaco }) {
 }
 
 /**
- * @param {{ modo: string, hora: string, colunas: number, linhas: number, fase: 'aviso' | 'a-ler' | 'escolher' | 'a-propor' | 'proposta' | 'a-aplicar' | 'feito' | 'fim', bloqueio?: string | null, texto?: string, cursor?: number,
+ * @param {{ modo: string, hora: string, colunas: number, linhas: number, fase: 'aviso' | 'a-ler' | 'escolher' | 'preferencias' | 'a-propor' | 'proposta' | 'a-aplicar' | 'feito' | 'fim', bloqueio?: string | null, texto?: string, cursor?: number,
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false }) {
+export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -211,12 +223,14 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ...(texto === '' ? [['d', detalhes ? 'menos detalhes' : 'mais detalhes']] : []), ['Esc', 'volta']]
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
-                    : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'propõe'], ['Esc', 'volta']]
+                    : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'segue'], ['Esc', 'volta']]
+                        : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('AUTOPILOTO', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
+                    : fase === 'preferencias' ? Preferencias({ preferencias, interior })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
                             : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A ESCREVER', inicio: 'A escrever a configuração…' })
@@ -236,7 +250,7 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
 export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
-    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
+    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -267,7 +281,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         const resumo = limpo(fim) ? resumoDoAutopiloto(s.registo) : null;
         if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.fase = 'escolher'; } else s.fase = 'fim';
     });
-    const propor = codigos => lancarFase('a-propor', ['--ucs', codigos.join(',')], fim => {
+    const propor = (codigos, preferencias) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias)], fim => {
         const s = e.current;
         const resumo = fim?.erro || fim?.sinal ? null : resumoDaProposta(s.registo);
         if (resumo && resumo.linhas.length) { s.proposta = resumo; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
@@ -321,12 +335,13 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     useInput((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
+            if (s.fase === 'preferencias') { s.fase = 'escolher'; redesenhar(); return; } // Beta D2: volta à escolha das UCs, com as marcas e as respostas
             if (s.fase === 'a-aplicar' || s.auto?.aCorrer) return; // a escrever o config.json (ou a instalar a automação) não se interrompe: espera pelo resultado
             if (s.fase === 'a-ler' || s.fase === 'a-propor') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
             aoTerminar();
             return;
         }
-        if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'fim' || ((s.fase === 'proposta' || s.fase === 'feito') && !comCampo(s) && !s.auto?.aCorrer)) && aoSair) { aoSair(); return; } // U11b (R308), D324 (R342): sem campo nem processo, o `q` sai (também no «feito»)
+        if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'preferencias' || s.fase === 'fim' || ((s.fase === 'proposta' || s.fase === 'feito') && !comCampo(s) && !s.auto?.aCorrer)) && aoSair) { aoSair(); return; } // U11b (R308), D324 (R342): sem campo nem processo, o `q` sai (também no «feito»)
         if (bloqueio) return;
         if (s.fase === 'aviso' && s.texto === '' && !chave.ctrl && !chave.meta) { // com o campo vazio, `d` abre e fecha «mais detalhes» (C5.5g-2b); `c`, `t` e `a` abrem o controlo manual (R337, A7); nenhuma começa «sim»
             if (entrada === 'd') { s.detalhes = !s.detalhes; redesenhar(); return; }
@@ -340,6 +355,12 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             if (novo) aplicar(novo);
             return;
         }
+        if (s.fase === 'preferencias') { // Beta D2
+            if (chave.return) { aoEscolher?.(s.codigos); propor(s.codigos, s.preferencias); return; }
+            s.preferencias = teclaNasPreferencias(s.preferencias, { cima: chave.upArrow, baixo: chave.downArrow, esquerda: chave.leftArrow, direita: chave.rightArrow, espaco: entrada === ' ' });
+            redesenhar();
+            return;
+        }
         if (s.fase !== 'escolher') return;
         s.nota = null;
         if (chave.upArrow) s.posicao = Math.max(0, s.posicao - 1);
@@ -349,10 +370,10 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         else if (chave.return) {
             const codigos = s.ucs.map(u => u.codigo).filter(c => s.marcadas.has(c));
             if (!codigos.length) s.nota = 'Marca pelo menos uma UC (Espaço).';
-            else { aoEscolher?.(codigos); propor(codigos); return; }
+            else { s.codigos = codigos; s.fase = 'preferencias'; } // Beta D2: antes da proposta, as preferências
         }
         redesenhar();
     });
-    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
-    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
+    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

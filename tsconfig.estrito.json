@@ -98,6 +98,7 @@
     "src/inscrever.js",
     "src/alertaDoSite.js",
     "src/segundoCaminho.js",
-    "src/vigiaDiaria.js"
+    "src/vigiaDiaria.js",
+    "src/preferenciasSimples.js"
   ]
 }

@@ -211,6 +211,11 @@
       "ramos": 89.4,
       "ramosCobertos": 71
     },
+    "cli/src/preferencias-do-ia.js": {
+      "linhas": 100,
+      "ramos": 97.5,
+      "ramosCobertos": 40
+    },
     "cli/src/principal.js": {
       "linhas": 83.3,
       "ramos": 50,
