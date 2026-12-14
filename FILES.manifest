@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	3d444a38	90333
+CHANGELOG.md	5409aca8	92742
 CLAUDE.md	5ffd820f	8322
-README.md	1ed85c67	39508
-ROADMAP.md	6912624c	217295
-SNIPER_PROJECT_STATUS-479.md	ebc150de	33441
+README.md	f953ca03	40109
+ROADMAP.md	b3871f4f	217818
+SNIPER_PROJECT_STATUS-480.md	bce3ce80	34322
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -501,6 +501,7 @@ docs/mockup/LEIA-ME.md	27e95f48	18518
 docs/modelo/LEIA-ME.md	ac89540b	3084
 docs/modelo/SNIPER-CLI-INK.html	b9e48d10	204290
 docs/pt.sniper.agendar.plist	c49d95e2	921
+instalar.sh	92f09cb0	4307
 mock/replay.js	735d25be	916
 mock/servidor.js	b6fceb7f	29479
 mock/universo.js	9c60bf8e	5741
@@ -791,6 +792,7 @@ test/r473-contagem-espacada.test.js	d300c347	4288
 test/r475-versao-no-disco.test.js	99b67bd6	5119
 test/r478-garantia-agendador-vivo.test.js	9deec233	2358
 test/r479-versao-beta.test.js	c5e152cb	2311
+test/r480-instalar.test.js	8f4a9176	7946
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	2106dd4e	6136
 test/release-fora-da-entrega.test.js	06aad4b1	1191
@@ -823,4 +825,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	53ae62f2	2875
 tsconfig.json	33c0ccb9	627
-version.mjs	4c464ca5	456
+version.mjs	a500e742	456
