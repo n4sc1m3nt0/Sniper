@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=463 · app=version.mjs ·
-app_sha256_12=0d097ff60d48 (of everything below the app file's own
+**Fingerprint:** seq=464 · app=version.mjs ·
+app_sha256_12=13dbb294cd71 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=f6d70b91e980 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 463) · matches the
+changelog_sha256_12=340a1ee523b2 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 464) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 464):** **Decisão 22 feita** (U6): fora do macOS, Configurações › Automação abre «Como vai correr no dia D», com o comando, até quando o correr (uma hora antes da abertura do próximo alvo), a corrente e a suspensão, e se o agendador já está a correr. **Corrido:** `npm run check`, `npm --prefix cli test`, cobertura da `cli/`; 15 de 15 mutantes vermelhos. **Não corrido:** o CI, Linux e Windows a sério, o site real. **Open decisions (R464): nenhuma.** **Próxima tarefa:** a **decisão 23** (U7: Turmas abre o iA; o `configurar` fica avançado), a última da fase E.
 
 **Last updated (round 463):** **E3 feita** (decisão 24, U11): a 80×24 a ajuda já não corta frases e o rodapé do estado mostra «c configurações» sempre que cabe (sem bot, cabe). **A decisão 24 (polimento U3, U4, U9 a U13) está feita.** **Corrido:** `npm run check`, `npm --prefix cli test`, cobertura da `cli/`; 6 de 6 mutantes vermelhos. **Não corrido:** o CI, terminais reais, o site real. **Open decisions (R463): nenhuma.** **Próxima tarefa:** a **decisão 22** (U6: o dia D fora do macOS, um ecrã «Como vai correr no dia D»).
 
@@ -74,6 +76,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 464: E4, «Como vai correr no dia D» fora do macOS (decisão 22).
 - Done: round 463: E3, 80×24 sem cortes e o «c» quando cabe (decisão 24 feita).
 - Done: round 462: E2, boas-vindas e ensaio sem jargão (U12, U13).
 - Done: round 461: E1, próximo passo e «q» honesto (corrige a paleta D104 da R460).
@@ -116,7 +119,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R463): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **decisão 22** da fase E (U6: fora do macOS não há caminho para o dia D; um ecrã «Como vai correr no dia D»); depois a 23 (um só caminho para as turmas). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R464): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **decisão 23** da fase E (U7: Turmas abre o iA; o `configurar` fica como comando avançado), a última da fase E; depois a fase F. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

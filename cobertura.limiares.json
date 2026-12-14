@@ -131,6 +131,11 @@
       "ramos": 86.7,
       "ramosCobertos": 53
     },
+    "cli/src/ecra-dia-d.js": {
+      "linhas": 98.8,
+      "ramos": 90.3,
+      "ramosCobertos": 28
+    },
     "cli/src/ecra-ensaio.js": {
       "linhas": 100,
       "ramos": 79.6,
