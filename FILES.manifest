@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	494aa15a	45249
+CHANGELOG.md	40f0f5e0	47330
 CLAUDE.md	559bc2d3	7832
-README.md	d1045f32	36766
-ROADMAP.md	cb3e13f7	214916
-SNIPER_PROJECT_STATUS-455.md	29473fe4	47594
+README.md	6b43a7b6	36964
+ROADMAP.md	1512a2eb	214917
+SNIPER_PROJECT_STATUS-456.md	ad367edb	31127
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -475,6 +475,7 @@ docs/archive/status/status-archive-done-77-100.md	7b4355c0	2831
 docs/archive/status/status-archive-done-8-8.md	c450aaf6	429
 docs/archive/status/status-archive-done-9-9.md	86b2e00c	375
 docs/archive/status/status-archive-gates-164.md	ff54336d	1220
+docs/archive/status/status-archive-last-updated-426-446.md	bd4e96e6	17939
 docs/archive/status/status-archive-last-updated-75-425.md	2eb59f86	869264
 docs/archive/status/status-archive-next-up-r402.md	c1106429	11816
 docs/archive/status/status-archive-snapshot-next-up-duplicados-288.md	fd93ea04	45994
@@ -485,7 +486,8 @@ docs/modelo/LEIA-ME.md	ac89540b	3084
 docs/modelo/SNIPER-CLI-INK.html	b9e48d10	204290
 docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
-mock/servidor.js	74b6e5a9	29177
+mock/servidor.js	b6fceb7f	29479
+mock/universo.js	c9efabef	5362
 package-lock.json	894fee07	15136
 package.json	af46ca24	2049
 scripts/arquivar-estado.js	06b20bf8	5299
@@ -615,7 +617,8 @@ test/beta-d1-sem-vies-da-ordem.test.js	4167f01f	3627
 test/beta-d2-preferencias-no-ia.test.js	fc8d829e	8444
 test/beta-d3-proposta-vazia-diz-porque.test.js	6e1ee8e6	3338
 test/beta-d4-hora-h-na-cli.test.js	7faf9d48	5497
-test/beta-d5-ia-contra-o-mock.test.js	783560b1	4385
+test/beta-d5-ia-contra-o-mock.test.js	f14094c7	6277
+test/beta-d5-universo-sintetico.test.js	e2e1f253	5883
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -783,4 +786,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	f6c195f9	2636
 tsconfig.json	33c0ccb9	627
-version.mjs	a5a8fef2	449
+version.mjs	a4b93ee2	449
