@@ -95,3 +95,32 @@ test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e 
         outro.kill();
     }
 });
+
+test('D7: com um universo sem horário possível, o iA recusa e diz que é inevitável; com --aceitar-sobreposicoes escreve a proposta e lista-as', { timeout: 240000 }, async () => {
+    const SEED = 68; // 4 UCs, uma sobreposição inevitável
+    const porta = await portaLivre();
+    const outro = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) }, stdio: ['ignore', 'ignore', 'ignore'] });
+    const pastaD7 = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d7-'));
+    try {
+        for (let i = 0; i < 60; i++) {
+            try { await fetch(`http://localhost:${porta}/nonio/security/login.do`); break; } catch (_) { await new Promise(r => setTimeout(r, 50)); }
+        }
+        const envU = { ...env, HOME: pastaD7, MOCK_BASE_URL: `http://localhost:${porta}` };
+        const corre = (/** @type {string[]} */ a) => spawnSync(process.execPath, [path.join(RAIZ, 'src', 'autopiloto-cli.js'), ...a], { cwd: pastaD7, env: envU, encoding: 'utf8', timeout: 90000 });
+        const codigos = [...corre(['--listar']).stdout.matchAll(/^UC (\d{8}) /gm)].map(m => m[1]);
+        assert.equal(codigos.length, 4);
+        const sem = corre(['--ucs', codigos.join(',')]);
+        assert.equal(sem.status, 1, sem.stdout + sem.stderr); // uma proposta recusada sai com 1, como antes da D7
+        assert.match(sem.stdout, /Não há nenhuma combinação sem sobreposições: procurei todas\./, sem.stdout);
+        assert.doesNotMatch(sem.stdout, /Proposta escrita em /, sem.stdout);
+        assert.equal(fs.existsSync(path.join(pastaD7, 'config.proposto.json')), false);
+        const com = corre(['--ucs', codigos.join(','), '--aceitar-sobreposicoes']);
+        assert.equal(com.status, 0, com.stdout + com.stderr);
+        assert.match(com.stdout, /^Sobreposição aceite: UC Sintética 68-\d \S+ × UC Sintética 68-\d \S+: /m, com.stdout);
+        assert.match(com.stdout, /Proposta escrita em /, com.stdout);
+        assert.equal(fs.existsSync(path.join(pastaD7, 'config.proposto.json')), true);
+    } finally {
+        outro.kill();
+        fs.rmSync(pastaD7, { recursive: true, force: true });
+    }
+});

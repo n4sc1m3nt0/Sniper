@@ -62,10 +62,11 @@ const SEM_VAGAS = Object.freeze({ custoExtra: 1_000_000, motivoExtra: 'sem vagas
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
- * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string }} [opcoes]
- *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas)
+ * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string, aceitarSobreposicoes?: boolean }} [opcoes]
+ *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas);
+ *   `aceitarSobreposicoes`: o «sim» próprio da Beta D7 (decisão 14): aceita uma sobreposição inevitável (procura completa, só entre turmas da proposta)
  */
-function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS, calendarioIcs } = {}) {
+function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS, calendarioIcs, aceitarSobreposicoes = false } = {}) {
     // Beta D1 (decisão 13): aqui a ordem das turmas é a da página, não uma preferência do aluno; o seu peso é 0 (os empates continuam a
     // decidir-se pela ordem da página, por ser preciso uma regra fixa).
     const preferencias = { ...preferenciasDoAluno, pesos: { ...(preferenciasDoAluno.pesos ?? {}), ordemOpcoes: 0 } };
@@ -138,13 +139,21 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     /** @type {Sobreposicao[]} */
     const sobreposicoes = [];
     const rotuloDe = (/** @type {typeof escolhidas[number]} */ e) => `${e.g.nome} ${e.turma.codigo}`;
+    let comAulasFixas = 0; // sobreposições com o que a proposta não escolhe (já inscritas, horas indisponíveis, o `.ics`)
     escolhidas.forEach((x, i) => {
         for (const y of escolhidas.slice(i + 1)) {
             for (const c of conflitos(x.turma.eventos, y.turma.eventos)) sobreposicoes.push({ a: rotuloDe(x), b: rotuloDe(y), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
         }
-        for (const c of conflitos(x.turma.eventos, inscritas)) sobreposicoes.push({ a: rotuloDe(x), b: c.nomeB.trim(), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
+        for (const c of conflitos(x.turma.eventos, inscritas)) {
+            comAulasFixas++;
+            sobreposicoes.push({ a: rotuloDe(x), b: c.nomeB.trim(), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
+        }
     });
-    if (sobreposicoes.length > 0) return { estado: 'recusada', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas, calendario, ...motivosDoHorario };
+    // Beta D7 (decisão 14): a sobreposição é inevitável quando a procura foi completa (o otimizador põe as sobreposições antes de tudo, por isso
+    // estas são o mínimo possível) e é só entre turmas da proposta. Só essa se aceita, e só com o «sim» próprio; sem ele, recusa como antes.
+    const inevitavel = procuraCompleta && comAulasFixas === 0;
+    if (sobreposicoes.length > 0 && !(aceitarSobreposicoes && inevitavel)) return { estado: 'recusada', procuraCompleta, inevitavel, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas, calendario, ...motivosDoHorario };
+    const aceites = sobreposicoes.length > 0 ? { sobreposicoesAceites: true } : {};
 
     // I5a-3 (D207): dia e hora por UC só quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) herdam o par global.
     const momentos = new Set([...porUC.values()].filter(u => u.inicio).map(u => `${u.inicio?.dia} ${u.inicio?.hora}`));
@@ -156,7 +165,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     // A4a (D320): com um só momento para todas as UCs, a proposta leva-o como par global (o iA propõe a hora H; o «sim» escreve-o).
     const [dia, hora] = momentos.size === 1 ? [...momentos][0].split(' ') : [];
     const global = dia && hora ? { diaExecucao: dia, horaExecucao: hora } : {};
-    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario };
+    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario, ...aceites };
 }
 
 module.exports = { propostaDeTurmas, NENHUMA_PREFERENCIA, ORCAMENTO_DE_NOS };

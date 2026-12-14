@@ -21,10 +21,10 @@ const { NOME_DA_PROPOSTA } = require('./configurar');
  */
 
 /**
- * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number, guardarPreferencias?: boolean }} pedido
+ * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number, guardarPreferencias?: boolean, aceitarSobreposicoes?: boolean }} pedido
  * @returns {Promise<ResultadoDoAutopiloto>}
  */
-async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento, guardarPreferencias = false }) {
+async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento, guardarPreferencias = false, aceitarSobreposicoes = false }) {
     // P2c-2b-2: o calendário pessoal lê-se antes de abrir a plataforma; sem ele (em falta, ilegível, fora da regra) não se propõe.
     /** @type {string | undefined} */
     let calendarioIcs;
@@ -38,7 +38,7 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     if (leitura.estado !== 'completo' || !leitura.retrato) {
         return { estado: 'leitura-incompleta', motivo: leitura.motivo, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta: null, caminho: null };
     }
-    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs });
+    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes }); // Beta D7: o «sim» próprio
     // Beta D2: com o passo das preferências, a proposta leva-as, para o mesmo «sim» as guardar no config.json.
     const paraGravar = proposta.config && guardarPreferencias ? { ...proposta.config, preferenciasHorario: preferencias ?? {} } : proposta.config;
     const caminho = proposta.estado === 'ok' && paraGravar ? gravarProposta(paraGravar, pasta) : null;
@@ -159,6 +159,12 @@ function linhasDoAutopiloto(r) {
     return [...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
+/** Beta D7: a linha que diz que a sobreposição é inevitável; a CLI reconhece-a (`cli/src/autopiloto.js`) para pedir o «sim» próprio. */
+const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições: procurei todas.';
+
+/** Uma sobreposição numa linha. R289: «Indisponível: nome» já tem «:». @param {import('./proposta').Sobreposicao} s */
+const linhaDaSobreposicao = s => `${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`;
+
 /** @param {ResultadoDoAutopiloto} r @returns {string[]} */
 function linhasDaProposta(r) {
     if (r.estado === 'leitura-incompleta') return [`A leitura não ficou completa (${r.motivo ?? 'sem motivo'}). Nada foi escrito.`];
@@ -184,7 +190,8 @@ function linhasDaProposta(r) {
             return linhas;
         }
         linhas.push('Proposta recusada: as turmas escolhidas sobrepõem-se.');
-        for (const s of proposta.sobreposicoes) linhas.push(`  ${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`); // R289: «Indisponível: nome» já tem «:»
+        for (const s of proposta.sobreposicoes) linhas.push(`  ${linhaDaSobreposicao(s)}`);
+        if ('inevitavel' in proposta && proposta.inevitavel) linhas.push(LINHA_INEVITAVEL, 'Podes aceitá-las com um «sim» só para isto, se a tua faculdade o deixar.', 'Atenção: aulas sobrepostas podem ir contra as regras da faculdade.'); // Beta D7
         linhas.push('Nada foi escrito.');
         return linhas;
     }
@@ -193,10 +200,14 @@ function linhasDaProposta(r) {
         const abre = [uc.diaExecucao, uc.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
         if (abre) linhas.push(`Abre ${umaLinha(uc.nome)}: ${abre}`);
     }
+    if ('sobreposicoesAceites' in proposta && proposta.sobreposicoesAceites) { // Beta D7: aceites com o «sim» próprio; ficam à vista
+        for (const s of proposta.sobreposicoes) linhas.push(`Sobreposição aceite: ${linhaDaSobreposicao(s)}`);
+        linhas.push('Aceitaste sobreposições: confirma com a tua faculdade que é permitido.');
+    }
     const fora = frasesDeFora(proposta.excluidas); // Beta D3: em português, sem as que não marcaste
     if (fora.length) linhas.push(`${fora.length} UC(s) de fora: ${fora.join('; ')}`);
     linhas.push(`Proposta escrita em ${r.caminho}. O config.json não foi alterado.`);
     return linhas;
 }
 
-module.exports = { prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
+module.exports = { LINHA_INEVITAVEL, prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };

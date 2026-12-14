@@ -33,6 +33,8 @@ const { lerHoraHManual } = requerer('../../src/horaHManual.js'); // Beta D4: a m
 /** Beta D4 (decisão 21): a proposta escrita não traz a hora H (a lista ainda não tem datas) e o aluno ainda não respondeu ao campo dela. */
 export const horaHPorPedir = ({ fase, proposta, horaManual }) => fase === 'proposta' && Boolean(proposta?.escrita) && !proposta?.horaH && proposta?.diff?.estado !== 'indisponivel' && !horaManual?.respondida;
 /** O campo do «sim» da proposta: há mudanças, ou só a hora H escrita pelo aluno muda. */
+/** Beta D7: a proposta foi recusada por uma sobreposição inevitável; o campo pede um «sim» só para a aceitar. */
+export const sobreposicoesPorAceitar = ({ fase, proposta }) => fase === 'proposta' && Boolean(proposta?.inevitavel);
 export const simDaProposta = f => f.fase === 'proposta' && !horaHPorPedir(f) && (f.proposta?.diff?.estado === 'mudancas' || (f.proposta?.diff?.estado === 'igual' && Boolean(f.horaManual?.valor)));
 
 /** A4c-2 (D322, D323): depois do config.json escrito, há fase do modo quando o `.env` não tem a simulação escrita (`true`). */
@@ -114,6 +116,7 @@ function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null
     const diff = proposta.diff;
     const pedirHora = horaHPorPedir({ fase: 'proposta', proposta, horaManual }); // Beta D4
     const comSim = simDaProposta({ fase: 'proposta', proposta, horaManual });
+    const aceitarSobreposicoes = sobreposicoesPorAceitar({ fase: 'proposta', proposta }); // Beta D7
     const itens = diff?.estado === 'mudancas' && !pedirHora ? diff.itens : [];
     const lugarDoDiff = Math.min(itens.length, Math.max(3, Math.floor(espaco / 2)));
     const lugarDasTurmas = Math.max(1, espaco - lugarDoDiff - 7 - (proposta.horaH || horaManual?.valor ? 1 : 0) - (pedirHora ? 1 + (horaManual?.erro ? 1 : 0) : 0));
@@ -141,6 +144,7 @@ function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null
             ...(itens.length > lugarDoDiff ? [linha('md', T.secundario, `  … +${itens.length - lugarDoDiff} mudanças`)] : []),
             ...pedidoDoSim
         ] : comSim ? [linha('so-hora', T.secundario, 'O que muda na configuração: só a hora H.'), ...pedidoDoSim]
+            : aceitarSobreposicoes ? [vazia('sp-sob'), h(Box, { key: 'pedido-sob', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para aceitar estas sobreposições: '), h(Text, { color: T.texto }, campo)))]
             : diff?.estado === 'igual' ? [linha('igual', T.dados, 'A configuração já tem isto: nada a escrever.')]
             : diff?.estado === 'indisponivel' ? [linha('indisp', T.aviso, 'Não consegui comparar com a configuração: não escrevo nada. A proposta ficou guardada à parte.')]
                 : [linha('nada', T.dados, 'Nada foi escrito: a configuração não foi alterada e nada foi inscrito.')])
@@ -242,6 +246,7 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
     const campoDoModo = modoPorEscrever({ fase, aplicado, modoEnv, modoFeito }) || campoDaAuto || campoDoArmar;
     const campoDaHora = horaHPorPedir({ fase, proposta, horaManual }); // Beta D4
     const campoDoSim = simDaProposta({ fase, proposta, horaManual });
+    const campoDasSobreposicoes = sobreposicoesPorAceitar({ fase, proposta }); // Beta D7
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ...(texto === '' ? [['d', detalhes ? 'menos detalhes' : 'mais detalhes']] : []), ['Esc', 'volta']]
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
@@ -249,7 +254,8 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'segue'], ['Esc', 'volta']]
                         : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta sem escrever']]
-                        : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+                        : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta sem escrever']]
+                        : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDasSobreposicoes || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('AUTOPILOTO', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
@@ -305,7 +311,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         const resumo = limpo(fim) ? resumoDoAutopiloto(s.registo) : null;
         if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.marcadas = new Set(resumo.ucs.map(u => u.codigo)); s.fase = 'escolher'; } else s.fase = 'fim'; // Beta D3 (U9): a lista é a do aluno; começam todas marcadas
     });
-    const propor = (codigos, preferencias) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias)], fim => {
+    const propor = (codigos, preferencias, aceitar = false) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias), ...(aceitar ? ['--aceitar-sobreposicoes'] : [])], fim => { // Beta D7: `aceitar` só depois do «sim» próprio
         const s = e.current;
         const resumo = fim?.erro || fim?.sinal ? null : resumoDaProposta(s.registo);
         if (resumo && resumo.linhas.length) { s.proposta = resumo; s.horaManual = null; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
@@ -324,7 +330,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
     });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
-    const comCampo = f => f.fase === 'aviso' || horaHPorPedir(f) || simDaProposta(f) || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
+    const comCampo = f => f.fase === 'aviso' || horaHPorPedir(f) || sobreposicoesPorAceitar(f) || simDaProposta(f) || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
     const escreverOModo = () => { // A4c-2 (D322): só `DRY_RUN=true`; a função não recebe valor nenhum
         const s = e.current;
         try { s.modoFeito = { mudou: Boolean(escreverModo().mudou) }; } catch (err) { s.modoFeito = { erro: String(/** @type {any} */ (err)?.codigo ?? 'erro-de-escrita').slice(0, 40) }; }
@@ -382,6 +388,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
                 }
                 s.texto = ''; s.cursor = 0; redesenhar(); return;
             }
+            if (chave.return && sobreposicoesPorAceitar(s)) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) propor(s.codigos, s.preferencias, true); return; } // Beta D7: só o «sim» aceita; outra resposta não faz nada
             if (chave.return && armarPorPedir(s)) { const resposta = s.texto.trim().toLowerCase(); if (resposta === PEDIDO_DO_SIM) armar(); else if (resposta) recusarArmar(); return; } // A6-2c: o campo vazio não conta como resposta
             if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : s.fase === 'feito' ? (modoPorEscrever(s) ? escreverOModo : instalarAutomacao) : escrever)(); return; }
             const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });
