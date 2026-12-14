@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=444 · app=version.mjs ·
-app_sha256_12=f481d8d0a509 (of everything below the app file's own
+**Fingerprint:** seq=445 · app=version.mjs ·
+app_sha256_12=637da9101169 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=f485a527f6d6 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 444) · matches the
+changelog_sha256_12=f7f81af66ef1 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 445) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 445):** beta, **B3 feita (decisão 2):** sem pausa depois de uma volta que encontrou inscrições abertas, 200 ms entre voltas de H-3 s a H+60 s, e as rondas começam 3 s antes de H. **Medido no mock:** 1.ª UC detetada 0,16–0,25 s depois da abertura (antes 0,25–1,5 s); 4.ª UC pronta 1,7–1,9 s (antes 1,8–3,4 s). **Corrido:** `npm run check` (ver o CHANGELOG); 7 de 7 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real. **Open decisions (R445): nenhuma.** **Próxima tarefa:** a **B4** (decisão 3: relógio ao milissegundo).
 
 **Last updated (round 444):** beta, **B2 feita (decisão 7):** no dia D, se 30 s depois do início das rondas nenhuma UC avançou e todas as pendentes estão presas por algo que parece uma mudança do site, sai um push «faz à mão já» com as turmas de cada UC por ordem; o bot continua a tentar. Páginas que o bot entende (fechadas, sessão, 503, outra aba) nunca disparam o alerta. **Corrido:** `npm run check` (ver o CHANGELOG); 6 de 6 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real. **Open decisions (R444): nenhuma.** **Próxima tarefa:** a **B3** (decisão 2: ritmo na abertura).
 
@@ -76,6 +78,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 445: beta B3: o ritmo na abertura (1.ª UC 0,16–0,25 s no mock).
 - Done: round 444: beta B2: o alerta rápido «o site pode ter mudado, faz à mão» em 30 s.
 - Done: round 443: beta B1: o aquecimento passa a 5 min por omissão.
 - Done: round 442: beta A2: o guia para outro aluno passa pela CLI e pelo iA (fase A feita).
@@ -99,7 +102,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R444): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **B3** (decisão 2): ritmo na abertura (sem pausa depois de uma ronda que encontrou algo aberto, pausa curta no 1.º minuto depois de H, começar a vigiar 3 s antes de H). Depois a B4 (relógio ao milissegundo). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R445): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **B4** (decisão 3): o relógio ao milissegundo (vários pedidos HEAD para apanhar a mudança de segundo do cabeçalho `Date`, em vez de um só com 1 s de resolução). Depois a fase **C**. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

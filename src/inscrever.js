@@ -16,6 +16,7 @@ const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado } = require('./escritaPrivada');
 const { aquecerSessao } = require('./warmup');
+const { JANELA_ANTES_MS } = require('./pausaEntreRondas');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
 const {
@@ -623,7 +624,7 @@ async function main({ saida = () => {} } = {}) {
         if (Number.isFinite(alvoWarmup) && alvoWarmup > 0) {
             await aquecerSessao({
                 page,
-                alvoMs: alvoWarmup,
+                alvoMs: alvoWarmup - JANELA_ANTES_MS, // Beta B3: as rondas começam 3 s antes de H, para cobrir o erro do relógio
                 offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0,
                 intervaloMs: Math.max(15, Number(process.env.INFORESTUDANTE_KEEPALIVE_SEGUNDOS) || 30) * 1000,
                 signal: controller.signal,
@@ -632,7 +633,7 @@ async function main({ saida = () => {} } = {}) {
             });
         }
         if (controller.signal.aborted) return;
-        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia });
+        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0 });
 
         log('Resumo final:');
         for (const r of resultados) {

@@ -435,6 +435,7 @@ function preCarga() {
     m('shutdown').instalarHandlersShutdown = (/** @type {any} */ o) => { controller = o.controller; return { sinal: cen.sinal, remover: () => nota('removerHandlers') }; };
     m('cicloDeInscricao').criarCiclo = () => async (/** @type {any} */ _p, /** @type {any[]} */ ucs, /** @type {any} */ o) => {
         nota('ciclo', { ucs: ucs.length, timeoutEsperaMs: o.timeoutEsperaMs, utilizador: o.credenciais.utilizador });
+        nota('cicloH', { alvoMs: o.alvoMs, offsetMs: o.offsetMs });
         if (cen.abortarNoCiclo) controller.abort();
         if (cen.erroNoCiclo) throw new Error(cen.erroNoCiclo);
         return cen.resultados || [];
@@ -553,8 +554,9 @@ test('C5.4h3b: o aquecimento só corre com um alvo válido e leva o desvio e o i
     const alvo = '4102444800000';
     const aquecer = (/** @type {Record<string, string>} */ env) => programa({ env: { INFORESTUDANTE_ALVO_EPOCH_MS: alvo, ...env } }).dados('warmup');
     assert.deepEqual(aquecer({ INFORESTUDANTE_OFFSET_SERVIDOR_MS: '250', INFORESTUDANTE_KEEPALIVE_SEGUNDOS: '5' }),
-        [{ alvoMs: 4102444800000, offsetMs: 250, intervaloMs: 15000, temSinal: true, temRecuperar: true }]);
+        [{ alvoMs: 4102444800000 - 3000, offsetMs: 250, intervaloMs: 15000, temSinal: true, temRecuperar: true }]); // Beta B3: as rondas começam 3 s antes de H
     assert.equal(aquecer({ INFORESTUDANTE_KEEPALIVE_SEGUNDOS: '60' })[0].intervaloMs, 60000);
+    assert.deepEqual(programa({ env: { INFORESTUDANTE_ALVO_EPOCH_MS: alvo, INFORESTUDANTE_OFFSET_SERVIDOR_MS: '250' } }).dados('cicloH'), [{ alvoMs: 4102444800000, offsetMs: 250 }], 'B3: o ciclo sabe a hora H, para a pausa curta na abertura');
     assert.deepEqual([aquecer({ INFORESTUDANTE_OFFSET_SERVIDOR_MS: 'x', INFORESTUDANTE_KEEPALIVE_SEGUNDOS: 'x' })[0].offsetMs, aquecer({ INFORESTUDANTE_KEEPALIVE_SEGUNDOS: 'x' })[0].intervaloMs], [0, 30000]);
     for (const invalido of ['0', '-1', 'x', '']) {
         assert.deepEqual(programa({ env: { INFORESTUDANTE_ALVO_EPOCH_MS: invalido } }).dados('warmup'), [], `alvo «${invalido}»`);
