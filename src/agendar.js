@@ -26,6 +26,7 @@ const { inspecionarHost, saltoRelogioExcede } = require('./hostGuard');
 const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
 const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
+const { planoManual } = require('./alertaDoSite');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -204,6 +205,8 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             if (ciclo.ucs) log(`Ciclo ${indice + 1}/${total}: alvo de execução ${alvo.toISOString()}, UCs: ${ciclo.ucs.join(', ')}.`);
             else log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
 
+            // Beta C4 (decisão 11): as UCs do ciclo, para o plano manual dos pushes que pedem «faz à mão».
+            const ucsDoCiclo = ciclo.ucs ? config.unidadesCurriculares.filter((/** @type {any} */ uc) => /** @type {string[]} */ (ciclo.ucs).includes(uc.nome)) : config.unidadesCurriculares;
             const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
             // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
             // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
@@ -216,7 +219,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                     `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
                     texto => log(texto)),
                 avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}Sniper: VERMELHO, não vai inscrever`,
-                    `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo.`,
+                    `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo, ou faz à mão à hora H, por esta ordem:\n${planoManual(ucsDoCiclo)}`,
                     texto => log(texto)),
                 log: texto => log(texto)
             });
@@ -275,7 +278,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                     marcarProntidao('Rede e relógio', redeAtual.sincronizado);
                     marcarProntidao('Computador', estadoHost.ok);
                     marcarProntidao('Monitor e avisos', monitorPronto);
-                    const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => {
+                    const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), ucs: ucsDoCiclo, verificar: async () => {
                         if (!(monitorPronto && estadoHost.ok)) return false;
                         const detalhe = await executarVerificacoesDetalhe();
                         for (const verificacao of detalhe.verificacoes) marcarProntidao(verificacao.nome, verificacao.ok);
@@ -311,6 +314,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             }
 
             log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
+            await enviarPush(config, `${prefixoModo}Sniper: o bot parou — faz à mão já`, `O inscrever rebentou ${MAX_TENTATIVAS} vezes e o agendador desistiu. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`, texto => log(texto));
         } finally {
             if (monitorAtivo) {
                 const resultadoHeartbeat = await heartbeat.terminar(cicloOk);

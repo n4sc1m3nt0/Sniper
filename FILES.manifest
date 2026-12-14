@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	90240a75	33224
+CHANGELOG.md	8ece6480	34457
 CLAUDE.md	559bc2d3	7832
 README.md	de6e86f8	35447
-ROADMAP.md	adc6c64e	214817
-SNIPER_PROJECT_STATUS-449.md	1dcc4cc8	43635
+ROADMAP.md	c07cd500	214845
+SNIPER_PROJECT_STATUS-450.md	147b5d4c	44406
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -491,7 +491,7 @@ scripts/claude-inicio.js	03ef29a9	4269
 scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
-src/agendar.js	2a8b60ac	18644
+src/agendar.js	1728b7ee	19365
 src/alertaDoSite.js	396eaa70	2559
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
@@ -502,7 +502,7 @@ src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	11766b5e	9029
-src/cicloDeInscricao.js	6d387071	13070
+src/cicloDeInscricao.js	64d5d9e4	13144
 src/ciclos.js	5f297c1d	5674
 src/config.js	88aca041	14442
 src/configurar-cli.js	fcb8784e	2031
@@ -554,7 +554,7 @@ src/nucleo.js	7ebd047a	16181
 src/otimizador.js	24915aae	20847
 src/otimizar.js	7af03e39	7754
 src/pausaEntreRondas.js	5c0904cd	2115
-src/pontosControlo.js	887b8b03	5335
+src/pontosControlo.js	d4f5e262	5768
 src/posmortem.js	b8651ddb	3444
 src/preflight.js	5e53dd67	8637
 src/processos.js	2ffb6495	1653
@@ -604,6 +604,7 @@ test/beta-c1-ensaio-de-mudancas.test.js	77b8112b	16493
 test/beta-c2-segundo-caminho.test.js	65a3abae	2115
 test/beta-c3-vigia-diaria.test.js	60c95c75	10201
 test/beta-c3-vigia-mock.test.js	bb222654	3022
+test/beta-c4-plano-manual.test.js	739fd3c0	5303
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -771,4 +772,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	52832a1e	2576
 tsconfig.json	33c0ccb9	627
-version.mjs	c76683aa	449
+version.mjs	d8ed0c75	449

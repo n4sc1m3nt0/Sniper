@@ -2,6 +2,7 @@ const { spawn } = require('node:child_process');
 const { opcoesDeLancamento } = require('./processos');
 const { lerConfig } = require('./config');
 const { enviarPush } = require('./notificacoes');
+const { planoManual } = require('./alertaDoSite');
 
 /** D172 (R153): T-60, T-10 e T-2 são minutos antes da hora H (o dono confirmou); a antecedência está em milissegundos.
  * @type {Array<[string, number]>} */
@@ -91,14 +92,18 @@ async function executarVerificacoes(opcoes = {}) {
  * D33: o push de T-60 começa pelo modo («SIMULAÇÃO» ou «GRAVAÇÃO REAL»), para o dono o ver no
  * telemóvel um minuto antes de abrir. T-10 e T-2 não mudam; sem `modo` também não muda nada.
  * @param {string} ponto
- * @param {{ config?: any, verificar?: () => any, notificar?: Function, modo?: { simular: boolean } }} [opcoes]
+ * @param {{ config?: any, verificar?: () => any, notificar?: Function, modo?: { simular: boolean }, ucs?: any[] }} [opcoes]
  */
-async function verificarComPush(ponto, { config = lerConfig(), verificar = executarVerificacoes, notificar = enviarPush, modo } = {}) {
+async function verificarComPush(ponto, { config = lerConfig(), verificar = executarVerificacoes, notificar = enviarPush, modo, ucs = [] } = {}) {
     let ok = false;
     try { ok = await verificar(); } catch (_) { ok = false; }
     const prefixoModo = ponto === 'T-60' && modo ? `${modo.simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · ` : '';
-    const push = await notificar(config, `${prefixoModo}Sniper ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`,
-        ok ? 'Verificações concluídas; autorização provisória.' : 'Verificações falharam; inscrição bloqueada.');
+    let corpo = ok ? 'Verificações concluídas; autorização provisória.' : 'Verificações falharam; inscrição bloqueada.';
+    // Beta C4 (decisão 11): o último push antes da hora (T-2) e qualquer ponto vermelho dizem o que fazer à mão.
+    if (ucs.length && (!ok || ponto === 'T-2')) {
+        corpo += ok ? `\nSe o bot falhar à hora H, faz à mão, por esta ordem:\n${planoManual(ucs)}` : `\nFaz à mão à hora H, por esta ordem:\n${planoManual(ucs)}`;
+    }
+    const push = await notificar(config, `${prefixoModo}Sniper ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`, corpo);
     return ok && push;
 }
 

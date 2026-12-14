@@ -154,7 +154,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                             log(`  [${nome}] A desistir desta UC: ${resultado.motivo}.`);
                             resultados.push(resultado);
                             pendentes.delete(nome);
-                            await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, resultado.motivo, log);
+                            await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, `${resultado.motivo}\nSe ainda não estiveres inscrito, faz à mão: ${planoManual([uc])}`, log);
                         } else {
                             ultimoMotivo.set(nome, resultado.motivo);
                         }
