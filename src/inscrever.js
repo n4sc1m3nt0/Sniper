@@ -33,6 +33,7 @@ const {
 const { exigirServidorDisponivel } = require('./estadoHttp');
 const { criarRotaPorPerfis } = require('./inscricaoPorPerfis');
 const { criarRotaPorOpcoes } = require('./inscricaoPorOpcoes');
+const { linhasPelaColunaTurma, caixasPelaColunaInscrever, marcadasNaColuna, idsDaLinha } = require('./segundoCaminho');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
@@ -51,24 +52,6 @@ function carregarConfig() {
  * - A confirmação faz-se com um botão verde "Gravar" no fundo da página
  *   (à esquerda do botão "Voltar").
  */
-/**
- * C1: a caixa «inscrever» pertence à linha? Compara o seu `value` com o da caixa do horário da mesma linha.
- * Sem caixa do horário (ou sem valores), não há com que comparar e a resposta é sim, como antes.
- * @param {any} linha
- * @param {any} caixa
- * @returns {Promise<boolean>}
- */
-async function caixaEhDaLinha(linha, caixa) {
-    try {
-        const horario = linha.locator('input[name="visibilidade"]');
-        if ((await horario.count()) !== 1) return true;
-        const [valor, valorHorario] = [await caixa.getAttribute('value'), await horario.first().getAttribute('value')];
-        return !valor || !valorHorario || valor === valorHorario;
-    } catch (_) {
-        return true;
-    }
-}
-
 /**
  * @param {any} page
  * @param {string} codigoTurma
@@ -92,7 +75,14 @@ async function selecionarTurma(page, codigoTurma, log) {
     //     Teórico-Práticas. A verificação final (mais abaixo) tem de ficar
     //     restrita à tabela da turma-alvo, nunca à página toda, senão o
     //     estado de uma tabela irrelevante faria abortar uma seleção correta.
-    const linhasTurma = await linhasDaTurma(page, codigoTurma);
+    let linhasTurma = await linhasDaTurma(page, codigoTurma);
+    // C2 (decisão 9, R448): se a 1.ª célula já não tem o código, procura-o pela coluna «Turma». O que vier por
+    // um segundo caminho só se marca se o id da caixa concordar com o da caixa do horário (mais abaixo).
+    let segundoCaminho = '';
+    if (linhasTurma.length === 0) {
+        linhasTurma = await linhasPelaColunaTurma(page, codigoTurma);
+        if (linhasTurma.length > 0) segundoCaminho = 'a turma pela coluna «Turma»';
+    }
 
     if (linhasTurma.length === 0) {
         log(`  Turma "${codigoTurma}" não encontrada na página (código inexistente nesta UC?).`);
@@ -113,7 +103,17 @@ async function selecionarTurma(page, codigoTurma, log) {
     // HTML real (confirmado em 23/11): a checkbox de "Inscrever" tem
     // name="inscrever". Quando NÃO há vagas, a célula não tem checkbox
     // nenhuma — tem <span class="remember">Sem vagas</span>.
-    const checkboxInscrever = linhaAlvo.locator('input[name="inscrever"]');
+    let checkboxInscrever = linhaAlvo.locator('input[name="inscrever"]');
+    let colunaInscrever = -1;
+    if (await checkboxInscrever.count() === 0) {
+        // C2: a caixa pode ter mudado de nome; procura-a na coluna «Inscrever» da tabela.
+        const pelaColuna = await caixasPelaColunaInscrever(linhaAlvo);
+        if (pelaColuna && (await pelaColuna.caixas.count()) > 0) {
+            checkboxInscrever = pelaColuna.caixas;
+            colunaInscrever = pelaColuna.coluna;
+            segundoCaminho = segundoCaminho ? `${segundoCaminho} e a caixa pela coluna «Inscrever»` : 'a caixa pela coluna «Inscrever»';
+        }
+    }
     if (await checkboxInscrever.count() === 0) {
         const texto = (await linhaAlvo.innerText().catch(() => '')).replace(/\s+/g, ' ');
         if (/sem vagas/i.test(texto)) {
@@ -135,11 +135,19 @@ async function selecionarTurma(page, codigoTurma, log) {
     }
     // C1: na página real a caixa «inscrever» e a do horário da mesma linha têm o mesmo valor (o id da turma).
     // Se discordarem, a caixa desta linha é de outra turma: não se marca.
-    if (!(await caixaEhDaLinha(linhaAlvo, checkboxInscrever.first()))) {
+    // C2: o que veio por um segundo caminho exige o acordo (sem termo de comparação, também para).
+    const ids = await idsDaLinha(linhaAlvo, checkboxInscrever.first());
+    if (ids === 'discordam') {
         log(`  ATENÇÃO: a caixa «inscrever» da linha "${codigoTurma}" tem outro id de turma que a do horário — a abortar esta opção.`);
         await guardarHtml(page, `id-trocado-${codigoTurma}`);
         return false;
     }
+    if (segundoCaminho && ids !== 'concordam') {
+        log(`  ATENÇÃO: achei ${segundoCaminho} para "${codigoTurma}", mas sem o id do horário para confirmar — a abortar esta opção.`);
+        await guardarHtml(page, `sem-confirmacao-${codigoTurma}`);
+        return false;
+    }
+    if (segundoCaminho) log(`  [site mudou?] Achei ${segundoCaminho} para "${codigoTurma}"; confirmado pelo id do horário.`);
 
     if (await checkboxInscrever.first().isDisabled()) {
         log(`  Turma "${codigoTurma}": checkbox de "Inscrever" desativada.`);
@@ -159,7 +167,9 @@ async function selecionarTurma(page, codigoTurma, log) {
     // ver cautela 4), tem de haver EXATAMENTE 1 "Inscrever" marcada. O
     // JS da página (checkInscricao) desmarca as outras do mesmo tipo.
     const tabelaAlvo = linhaAlvo.locator('xpath=ancestor::table[1]');
-    const totalMarcadas = await tabelaAlvo.locator('input[name="inscrever"]:checked').count();
+    const totalMarcadas = colunaInscrever >= 0
+        ? await marcadasNaColuna(linhaAlvo, colunaInscrever)
+        : await tabelaAlvo.locator('input[name="inscrever"]:checked').count();
     if (totalMarcadas !== 1) {
         const msg = `  ATENÇÃO: depois de marcar a turma "${codigoTurma}", encontrei ${totalMarcadas} checkbox(es) de "Inscrever" marcada(s) na mesma tabela (esperava exatamente 1) — a abortar antes de gravar.`;
         log(msg);

@@ -64,8 +64,10 @@ test('B3 no ciclo: com a hora H agora, faz muitas mais voltas no mesmo tempo', {
     };
     const semH = await correr(NaN);
     const naJanela = await correr(Date.now());
-    assert.ok(semH <= 2, `sem H: ${semH} voltas`);
-    assert.ok(naJanela >= 5, `na janela: ${naJanela} voltas`);
+    // Relativo e com folga (R449: com a máquina carregada, «sem H» chegou a dar 3 voltas em 1,6 s): sem H a pausa é 1,5 s
+    // (2 a 3 voltas); na janela é 200 ms (7 a 8). Sem a pausa da janela, as duas dariam o mesmo e isto falha.
+    assert.ok(semH <= 3, `sem H: ${semH} voltas`);
+    assert.ok(naJanela >= semH + 3, `na janela: ${naJanela} voltas, sem H: ${semH}`);
 });
 
 test('B3 no ciclo: depois de uma volta que encontrou inscrições abertas, a seguinte começa logo (mesmo sem hora H)', { timeout: 10000 }, async () => {

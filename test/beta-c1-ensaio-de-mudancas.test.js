@@ -110,10 +110,10 @@ const MUDANCAS = [
     { nome: 'a caixa do horário também passa a chamar-se «inscrever»', esperado: 'para', mudar: () => {
         for (const ver of document.querySelectorAll('input[name="visibilidade"]')) ver.setAttribute('name', 'inscrever');
     } },
-    { nome: 'a caixa muda de nome («inscricao»)', esperado: 'para', mudar: () => {
+    { nome: 'a caixa muda de nome («inscricao»)', esperado: 'inscreve', mudar: () => {
         for (const caixa of document.querySelectorAll('input[name="inscrever"]')) caixa.setAttribute('name', 'inscricao');
     } },
-    { nome: 'o código sai da 1.ª coluna (o docente passa para a frente)', esperado: 'para', mudar: () => {
+    { nome: 'o código sai da 1.ª coluna (o docente passa para a frente)', esperado: 'inscreve', mudar: () => {
         for (const linha of document.querySelectorAll('table.displaytable tr')) { const c = linha.children; if (c.length >= 2) linha.insertBefore(c[1], c[0]); }
     } },
     { nome: 'nota de rodapé em texto («TP3 (1)») em vez de <sup>', esperado: 'para', mudar: alvo => {
@@ -152,6 +152,32 @@ const MUDANCAS = [
         const minha = /** @type {Element} */ (linha.querySelector('input[name="inscrever"]'));
         const dela = /** @type {Element} */ (outraLinha.querySelector('input[name="inscrever"]'));
         minha.replaceWith(dela);
+    } },
+    // C2 (decisão 9, R448): o segundo caminho (coluna «Turma», coluna «Inscrever») só age se o id da caixa concordar com o da
+    // caixa do horário da mesma linha. Sem esse termo de comparação, ou com ids diferentes, para.
+    { nome: 'C2: caixa com outro nome e sem a caixa do horário (nada com que confirmar)', esperado: 'para', mudar: () => {
+        for (const caixa of document.querySelectorAll('input[name="inscrever"]')) caixa.setAttribute('name', 'inscricao');
+        for (const ver of document.querySelectorAll('input[name="visibilidade"]')) ver.remove();
+    } },
+    { nome: 'C2: código fora da 1.ª coluna e sem a caixa do horário', esperado: 'para', mudar: () => {
+        for (const linha of document.querySelectorAll('table.displaytable tr')) { const c = linha.children; if (c.length >= 2) linha.insertBefore(c[1], c[0]); }
+        for (const ver of document.querySelectorAll('input[name="visibilidade"]')) ver.remove();
+    } },
+    { nome: 'C2: caixa com outro nome e de outra turma', esperado: 'para', mudar: alvo => {
+        const linha = linhaDoAlvo(alvo); const tabela = /** @type {Element} */ (linha.closest('table'));
+        const outraLinha = /** @type {HTMLTableRowElement} */ ([...tabela.querySelectorAll('tbody > tr')].find(l => l !== linha && l.querySelector('input[name="inscrever"]')));
+        /** @type {Element} */ (linha.querySelector('input[name="inscrever"]')).replaceWith(/** @type {Element} */ (outraLinha.querySelector('input[name="inscrever"]')));
+        for (const caixa of document.querySelectorAll('input[name="inscrever"]')) caixa.setAttribute('name', 'inscricao');
+    } },
+    { nome: 'C2: caixa com outro nome e outra turma já marcada na coluna', esperado: 'para', mudar: alvo => {
+        const tabela = /** @type {Element} */ (linhaDoAlvo(alvo).closest('table'));
+        const outra = /** @type {HTMLInputElement} */ ([...tabela.querySelectorAll('input[name="inscrever"]')].find(c => c.getAttribute('data-verdade') !== alvo));
+        outra.checked = true;
+        for (const caixa of document.querySelectorAll('input[name="inscrever"]')) caixa.setAttribute('name', 'inscricao');
+    } },
+    { nome: 'C2: o código sai da 1.ª coluna e a caixa muda de nome (as duas coisas)', esperado: 'inscreve', mudar: () => {
+        for (const linha of document.querySelectorAll('table.displaytable tr')) { const c = linha.children; if (c.length >= 2) linha.insertBefore(c[1], c[0]); }
+        for (const caixa of document.querySelectorAll('input[name="inscrever"]')) caixa.setAttribute('name', 'inscricao');
     } },
     { nome: 'página sem nenhuma tabela de turmas', esperado: 'para', mudar: () => {
         for (const tabela of document.querySelectorAll('table.displaytable')) tabela.remove();

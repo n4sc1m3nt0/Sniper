@@ -96,6 +96,7 @@
     "src/capturar.js",
     "src/anonimizar.js",
     "src/inscrever.js",
-    "src/alertaDoSite.js"
+    "src/alertaDoSite.js",
+    "src/segundoCaminho.js"
   ]
 }
