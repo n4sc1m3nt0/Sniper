@@ -13,8 +13,9 @@ export const COMANDOS = Object.freeze([
     comando('ics', 'Calendário .ics das aulas escolhidas (escreve em outputs/)')
 ]);
 
-/** Scripts do package.json que ficam de fora de propósito (gravam, apagam, abrem o site real ou são do desenvolvimento). */
+/** Scripts do package.json que ficam de fora de propósito (gravam, apagam, abrem o site real, escrevem fora do projeto ou são do desenvolvimento). */
 export const EXCLUIDOS = Object.freeze([
+    'comando', // R485: escreve ~/.local/bin/sniper e o ficheiro do shell, fora do projeto (D405)
     'inscrever-agora', 'agendar', 'limpar', 'login-manual', 'capturar', 'ensaio', 'ensaio-caos', 'preflight',
     'verificar', 'deriva', 'listar', 'exportar', 'vigia', 'configurar', 'ler-plataforma', 'prontidao', 'vigia-plataforma', 'autopiloto', 'compatibilidade', 'otimizar', 'anonimizar',
     'test', 'cli:test', 'cli', 'check', 'typecheck', 'mock', 'medir-espaco', 'medir-abertura', 'postinstall'

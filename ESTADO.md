@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.484 (round 484)
+**Current version:** v2.1.0-beta.485 (round 485)
+
+**Last updated (round 485):** **O comando fora da paleta:** a cópia limpa da tag 484 travou a release com um teste da `cli/` (o script `comando` por classificar); vai para os excluídos, e a suite da `cli/` passa a correr em todas as rondas (CLAUDE.md §4). **Corrido:** `npm run check`, a suite da `cli/` e a cobertura da `cli/` no Mac. **Open decisions (R485): nenhuma.** **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.485`.
 
 **Last updated (round 484):** **O comando sniper (D405):** `scripts/instalar-comando.js` escreve `~/.local/bin/sniper` e, se faltar, a linha do PATH no ficheiro do shell; o `instalar.sh` corre-o e no fim diz «escreve: sniper»; numa cópia instalada, `npm run comando`. **Corrido:** `npm run check` no Mac; 9 de 9 mutantes vermelhos. **Não corrido:** o comando num terminal novo a sério; o instalador contra o GitHub real. **Open decisions (R484): nenhuma.** **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.484`.
 
@@ -107,7 +109,7 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 ## Next up
 
-**Open decisions (R484): nenhuma** (D396 a D399 aceites com `ok`; D400 a D402, D404 e D405 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.484` a partir de uma cópia limpa da tag, com os testes verdes lá, e experimentar o instalador contra ela; a tag `v2.1.0-beta.481` ficou sem release. Depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** correr `npm run comando` na cópia dele (muda o `~/.zshrc`), o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R485): nenhuma** (D396 a D399 aceites com `ok`; D400 a D402, D404 e D405 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.485` a partir de uma cópia limpa da tag, com os testes verdes lá, e experimentar o instalador contra ela; as tags `v2.1.0-beta.481` e `v2.1.0-beta.484` ficaram sem release (apagá-las é do dono). Depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** correr `npm run comando` na cópia dele (muda o `~/.zshrc`), o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 

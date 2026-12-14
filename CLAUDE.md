@@ -37,7 +37,7 @@ Isto nunca cobre o que só o dono pode fazer: um gate, publicar uma release, apa
 
 ## 4. Fechar uma ronda
 
-1. Corre `DRY_RUN=true npm run check` e, se `cli/` mudou, `npm --prefix cli test` e `node scripts/cobertura.js --cli`. Diz os números e o que não correu.
+1. Corre `DRY_RUN=true npm run check` e `DRY_RUN=true npm --prefix cli test`, sempre, porque a suite da `cli/` também lê a raiz (o `package.json`, por exemplo; R485). Se `cli/` mudou, também `node scripts/cobertura.js --cli`. Diz os números e o que não correu.
 2. `CHANGELOG.md`: uma secção nova no topo, `## Round N — <tarefa> (v2.1.0-beta.N)`.
 3. `ESTADO.md`: a linha `**Current version:** v2.1.0-beta.N (round N)`, uma entrada `**Last updated (round N):**` (um só parágrafo) acima das outras, e o parágrafo «Open decisions» com a próxima tarefa. Com mais de 30 entradas, corre `node scripts/arquivar-estado.js`. As decisões novas (Dnnn) vão para o `ROADMAP.md`.
 4. `version.mjs`: `APP_VERSION = "2.1.0-beta.N"`. O `test/r479-versao-beta.test.js` confere que a versão, o CHANGELOG e o ESTADO.md dizem a mesma ronda.
