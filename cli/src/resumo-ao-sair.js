@@ -14,12 +14,12 @@ const COR_DO_ESTADO = Object.freeze({ feito: T.sucesso, falhou: T.vermelho, ince
 /**
  * O que fazer a seguir, numa frase. A ordem é a do perigo: uma incerta pode estar gravada, por isso vê-se
  * primeiro (regra 4: incerto não é falhado, e nunca se grava de novo sem ver a lista).
- * @param {{ dados: any, modo: string, caminhoRegisto: string }} pedido
+ * @param {{ dados: any, modo: string, caminhoRegisto: string, semTurmas?: boolean }} pedido `semTurmas` (Beta E1, U4): a configuração ainda não tem UCs
  */
-export function proximaAcao({ dados, modo, caminhoRegisto }) {
+export function proximaAcao({ dados, modo, caminhoRegisto, semTurmas = false }) {
     if (dados.erro) return 'corrigir o ficheiro de estado (o motivo está acima) e abrir o Sniper de novo.';
     const resumo = dados.resumo;
-    if (!resumo?.total) return 'nenhuma por agora; o estado enche-se quando o bot correr.';
+    if (!resumo?.total) return semTurmas ? 'abrir o Sniper (npm run cli) e carregar em i, que lê as tuas UCs e propõe as turmas.' : 'nenhuma por agora; o estado enche-se quando o bot correr.';
     if (resumo.incertas.length) return `confirmar à mão no InforEstudante: ${resumo.incertas.map(limpo).join(', ')}. Não gravar outra vez antes de ver a lista.`;
     const falhadas = resumo.itens.filter(item => item.estado === 'falhou').map(item => limpo(item.nome));
     if (falhadas.length) return `ver porque falhou ${falhadas.join(', ')} (registo: ${limpo(caminhoRegisto)}) e inscrever-te à mão se ainda houver vaga.`;
@@ -35,7 +35,7 @@ export function proximaAcao({ dados, modo, caminhoRegisto }) {
  * @param {{ dados: any, modo: string, hora: Date, caminhoRegisto: string }} pedido
  * @returns {Array<Array<[string, { cor?: string, negrito?: boolean }]>>}
  */
-export function linhasDoResumo({ dados, modo, hora, caminhoRegisto }) {
+export function linhasDoResumo({ dados, modo, hora, caminhoRegisto, semTurmas = false }) {
     const etiqueta = etiquetaDoModo(modo).texto.trim();
     const linhas = [[
         ['Sniper', { cor: T.marca, negrito: true }], [' · ', { cor: T.secundario }],
@@ -56,7 +56,7 @@ export function linhasDoResumo({ dados, modo, hora, caminhoRegisto }) {
         }
         if (incertas.length) linhas.push([[`${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.map(limpo).join(', ')}`, { cor: T.aviso }]]);
     }
-    linhas.push([['Próxima ação:', { cor: T.marca, negrito: true }], [` ${proximaAcao({ dados, modo, caminhoRegisto })}`, { cor: T.texto }]]);
+    linhas.push([['Próxima ação:', { cor: T.marca, negrito: true }], [` ${proximaAcao({ dados, modo, caminhoRegisto, semTurmas })}`, { cor: T.texto }]]);
     linhas.push([['Registo: ', { cor: T.secundario }], [limpo(caminhoRegisto), { cor: T.secundario }]]);
     return linhas;
 }

@@ -68,6 +68,25 @@ export function lerAlvos(caminho = join(raizDoProjeto, 'config.json')) {
     try { return alvosDoTexto(readFileSync(caminho, 'utf8')); } catch { return []; }
 }
 
+/**
+ * Beta E1 (U4): se a configuração já tem alguma UC. Só sai um booleano (como as credenciais da D106 e o dia e a hora da D173): `true`, `false`,
+ * ou `null` quando o texto não se lê (não se sabe).
+ * @param {string} texto
+ * @returns {boolean | null}
+ */
+export function temUCsDoTexto(texto) {
+    let config;
+    try { config = JSON.parse(texto); } catch { return null; }
+    return Boolean(config && typeof config === 'object' && Array.isArray(config.unidadesCurriculares) && config.unidadesCurriculares.length > 0);
+}
+
+/** Beta E1: sem `config.json` não há turmas (`false`); um que não se lê é «não sei» (`null`). */
+export function lerTemUCs(caminho = join(raizDoProjeto, 'config.json')) {
+    let texto;
+    try { texto = readFileSync(caminho, 'utf8'); } catch (err) { return /** @type {NodeJS.ErrnoException} */ (err)?.code === 'ENOENT' ? false : null; }
+    return temUCsDoTexto(texto);
+}
+
 /** Os alvos de um pedido: `alvos`, ou o `alvo` único de antes. */
 const alvosDe = p => (Array.isArray(p.alvos) ? p.alvos : p.alvo ? [p.alvo] : []);
 /** Mais despertares do que isto não se agendam: cada um é uma entrada no `pmset` do dono e um pedido de administrador. */
