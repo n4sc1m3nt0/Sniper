@@ -4,17 +4,16 @@
 //   1. O modo real: `DRY_RUN=false` escrito num comando, ou correr o bot (`inscrever`, `agendar`, `autopiloto`) quando o
 //      `.env` ou o ambiente o armam e o comando não escreve `DRY_RUN=true`. O `.env` é lido aqui, pelo hook, só para a
 //      linha do DRY_RUN; nada dele sai para a conversa.
-//   2. Os ficheiros privados: `.env`, `auth.json`, `estado.json`, `config.json`, os logs e as pastas `screenshots/`,
-//      `debug/`, `capturas/`... No Bash conta um nome sem aspas (um argumento de ficheiro); entre aspas é um padrão de
-//      pesquisa e passa.
+//   2. As credenciais: `.env` (e `.env.*`, menos o `.env.example`) e `auth.json`. No Bash conta um nome sem aspas (um
+//      argumento de ficheiro); entre aspas é um padrão de pesquisa e passa. Desde a R474 (o dono mudou a regra 2), os
+//      ficheiros de diagnóstico (estado, config, logs, capturas) já se podem ler: só as credenciais ficam fechadas.
 // Trava com o código 2 e a razão no stderr (o Claude Code mostra-a ao agente). Uma entrada que não percebe deixa passar:
 // a guarda é uma segunda linha, a primeira são as regras.
 const fs = require('node:fs');
 const path = require('node:path');
 const { modoDeGravacao } = require('../src/modo');
 
-const NOMES_PRIVADOS = new Set(['.env', 'auth.json', 'estado.json', 'config.json', 'config.proposto.json', 'agendador.estado.json']);
-const PASTAS_PRIVADAS = ['screenshots', 'debug', 'capturas', 'retratos', 'calendarios', 'configs', 'outputs', 'logs'];
+const CREDENCIAIS = new Set(['.env', 'auth.json']);
 
 const DRY_RUN_FALSE = /\bDRY_RUN\s*=\s*["']?\s*false\b/i;
 const DRY_RUN_TRUE = /\bDRY_RUN\s*=\s*["']?\s*true\b/i;
@@ -40,17 +39,12 @@ function dryRunDoEnv(raiz) {
     return valor;
 }
 
-/** Diz se um caminho aponta para um ficheiro privado. Os logs e as pastas só contam dentro da raiz. */
-function caminhoPrivado(caminho, raiz) {
+/** Diz se um caminho aponta para uma credencial: `.env`, `.env.<qualquer>` (menos o `.env.example`) ou `auth.json`. */
+function caminhoPrivado(caminho) {
     if (!caminho || /node_modules/.test(caminho)) return false;
-    const normal = caminho.replace(/\\/g, '/');
-    if (NOMES_PRIVADOS.has(path.posix.basename(normal))) return true;
-    const relativo = path.isAbsolute(caminho) ? path.relative(raiz, caminho).replace(/\\/g, '/') : normal.replace(/^(?:\.\/)+/, '');
-    if (relativo.startsWith('..') || path.isAbsolute(relativo)) return false;
-    if (/\.log$/.test(relativo)) return true;
-    const partes = relativo.split('/').filter(Boolean);
-    const pastas = normal.endsWith('/') ? partes : partes.slice(0, -1);
-    return pastas.some(p => PASTAS_PRIVADAS.includes(p));
+    const nome = path.posix.basename(String(caminho).replace(/\\/g, '/'));
+    if (CREDENCIAIS.has(nome)) return true;
+    return /^\.env\.[^/]+$/.test(nome) && nome !== '.env.example';
 }
 
 /** As palavras de um comando de shell (separadas por espaços e operadores). Uma palavra entre aspas leva a aspa e já não
@@ -74,7 +68,7 @@ function avaliar(entrada, { raiz, env }) {
     const dados = (entrada && entrada.tool_input) || {};
     const privado = caminho => ({
         bloquear: true,
-        razao: `Travado pela guarda (CLAUDE.md §5, regra 2): «${caminho}» é um ficheiro privado (credenciais, sessão ou dados pessoais). Não o leias nem o copies; se precisas do que ele tem, pede ao dono.`
+        razao: `Travado pela guarda (CLAUDE.md §5, regra 2): «${caminho}» tem credenciais (a palavra-passe da UC ou os cookies da sessão). Não o leias nem o copies; se precisas do que ele tem, pede ao dono.`
     });
 
     if (ferramenta === 'Bash') {
@@ -89,16 +83,16 @@ function avaliar(entrada, { raiz, env }) {
                 return { bloquear: true, razao: `Travado pela guarda (CLAUDE.md §5, regra 1): ${armadoNoEnv ? 'o .env' : 'o ambiente'} tem DRY_RUN=false e este comando corre o bot, por isso gravaria a sério. Escreve DRY_RUN=true no início do comando para simular.` };
             }
         }
-        const palavra = palavras(comando).find(p => caminhoPrivado(p, raiz));
+        const palavra = palavras(comando).find(p => caminhoPrivado(p));
         return palavra ? privado(palavra) : deixar;
     }
     if (['Read', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(String(ferramenta))) {
         const caminho = dados.file_path || dados.notebook_path;
-        return caminhoPrivado(caminho, raiz) ? privado(caminho) : deixar;
+        return caminhoPrivado(caminho) ? privado(caminho) : deixar;
     }
     if (ferramenta === 'Grep' || ferramenta === 'Glob') {
         const pasta = dados.path ? String(dados.path) : '';
-        return pasta && caminhoPrivado(`${pasta.replace(/\/+$/, '')}/`, raiz) ? privado(pasta) : deixar;
+        return pasta && caminhoPrivado(`${pasta.replace(/\/+$/, '')}/`) ? privado(pasta) : deixar;
     }
     return deixar;
 }

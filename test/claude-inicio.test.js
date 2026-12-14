@@ -19,7 +19,7 @@ test('.claude/settings.json é JSON válido e liga os dois hooks a ficheiros que
     assert.match(definicoes.hooks.PreToolUse[0].matcher, /Bash/);
     assert.match(definicoes.hooks.PreToolUse[0].matcher, /Read/);
     for (const ficheiro of ['scripts/claude-inicio.js', 'scripts/claude-guarda.js']) assert.ok(fs.existsSync(path.join(RAIZ, ficheiro)), ficheiro);
-    assert.ok(definicoes.permissions.deny.includes('Read(./.env)'));
+    assert.deepEqual(definicoes.permissions.deny, ['Read(./.env)', 'Read(./auth.json)'], 'R474: só as credenciais ficam fechadas');
 });
 
 test('ficheiroDeEstado escolhe o N maior, mesmo com 99 e 100', () => {
