@@ -9,7 +9,7 @@
  *   (`ORCAMENTO_DE_NOS`); se se esgota, devolve a melhor combinação achada com `procuraCompleta: false` e quem mostra isto avisa; uma combinação com
  *   sobreposições continua recusada;
  * - uma UC sem página, sem turmas, sem horário (feed) ou com um tipo que não cabe em `perfis` fica de fora com o motivo.
- * As vagas só são mostradas; nunca decidem a escolha (plano I, «Vagas»).
+ * O número de vagas só se mostra (plano I, «Vagas»); desde a decisão 27 (R457), uma turma que a página marca «Sem vagas» (inscrições abertas) só fica se nenhuma outra couber.
  * P2c-1 (D278): as horas indisponíveis (`preferencias.indisponiveis`) juntam-se às aulas já inscritas como aulas fixas; uma turma que as toque conta como
  * sobreposição (a escolha foge-lhe, a alternativa sai, sem saída a proposta é recusada e a sobreposição diz «Indisponível: nome»).
  *
@@ -54,6 +54,12 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
 }
 
 /**
+ * Decisão 27 (R457): com as inscrições abertas, uma turma «Sem vagas» custa mais que qualquer preferência (só fica se nenhuma outra couber sem
+ * sobreposições; as sobreposições continuam a contar primeiro). Antes da abertura não há «Sem vagas» na página (estado «sem-coluna»): nada muda.
+ */
+const SEM_VAGAS = Object.freeze({ custoExtra: 1_000_000, motivoExtra: 'sem vagas: as outras sobrepõem-se' });
+
+/**
  * @param {{ ucs: UCDoRetrato[] }} retrato
  * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string }} [opcoes]
  *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas)
@@ -84,7 +90,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: uc.inicio ?? null });
         for (const [tipo, turmas] of porTipo) {
             const rotulo = `${uc.codigo}|${tipo}`;
-            grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, docentes: t.docentes, turma: t })) } });
+            grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, docentes: t.docentes, turma: t, ...(t.estado === 'sem-vagas' ? SEM_VAGAS : {}) })) } });
         }
     }
     const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas, ...(/** @type {{ motivosDoHorario?: string[] }} */ ({})) };

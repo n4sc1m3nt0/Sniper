@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=456 · app=version.mjs ·
-app_sha256_12=ed5276a740fe (of everything below the app file's own
+**Fingerprint:** seq=457 · app=version.mjs ·
+app_sha256_12=fe1d4028dc06 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=c207d9dc84ff (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 456) · matches the
+changelog_sha256_12=68f24fce8d9f (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 457) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 457):** **decisão 27 feita** (aceite com `ok`): com as inscrições abertas, uma turma «Sem vagas» só fica na proposta do iA se nenhuma outra couber sem sobreposições, e o motivo di-lo; antes da abertura nada muda. **Corrido:** `npm run check`; 5 de 5 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o site real. **Open decisions (R457): nenhuma.** **Próxima tarefa:** a **D6** (decisão 17: mais formatos de código de turma, só o que o universo mostrar).
 
 **Last updated (round 456):** beta, **D5 feita (decisão 15 e U14):** o universo sintético de cursos (`mock/universo.js`, `MOCK_UNIVERSO`) e 5 testes de propriedades sobre 150 universos (leitor, proposta sem sobreposições quando existe, recusa quando não existe), mais o iA contra o mock com um universo. **Corrido:** `npm run check`; 7 de 8 mutantes vermelhos (o sobrevivente é o oráculo, que a proposta não usa). **Não corrido:** a `cli/`, o CI, o site real. **Open decisions (R456):** 27. Turmas «Sem vagas» na proposta do iA: hoje as vagas nunca decidem e a proposta escolhe turmas «Sem vagas» mesmo com alternativas com vagas (106 vezes em 150 universos). Sugestão: com as inscrições abertas, uma turma «Sem vagas» passa a custar mais que qualquer preferência (fica só se não houver outra sem sobreposições), e o motivo di-lo; antes da abertura nada muda. Razão: na hora H uma turma sem vagas falha sempre. **Próxima tarefa:** a **D6** (decisão 17: mais formatos de código de turma, só o que o universo mostrar).
 
@@ -60,6 +62,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 457: decisão 27, turmas «Sem vagas» só quando nenhuma outra cabe.
 - Done: round 456: beta D5 (decisão 15): universo sintético e testes de propriedades.
 - Done: round 455: beta D5 (U14): o iA de ponta a ponta contra o mock.
 - Done: round 454: beta D4: a hora H na CLI quando a lista não a traz.
@@ -95,7 +98,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R456): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D6 (decisão 17 da R440): mais formatos de código de turma, só o que o universo mostrar. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R457): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D6 (decisão 17 da R440): mais formatos de código de turma, só o que o universo mostrar. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 
