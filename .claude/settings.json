@@ -28,19 +28,7 @@
   "permissions": {
     "deny": [
       "Read(./.env)",
-      "Read(./auth.json)",
-      "Read(./estado.json)",
-      "Read(./config.json)",
-      "Read(./config.proposto.json)",
-      "Read(./agendador.estado.json)",
-      "Read(./screenshots/**)",
-      "Read(./debug/**)",
-      "Read(./capturas/**)",
-      "Read(./retratos/**)",
-      "Read(./calendarios/**)",
-      "Read(./configs/**)",
-      "Read(./outputs/**)",
-      "Read(./**/*.log)"
+      "Read(./auth.json)"
     ]
   }
 }

@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-// A guarda do Claude Code (regras 1 e 2 do CLAUDE.md, §5): trava o modo real e a leitura dos ficheiros privados
+// A guarda do Claude Code (regras 1 e 2 do CLAUDE.md, §5): trava o modo real e a leitura das credenciais
 // antes de a ferramenta correr. É outro código, fora do bot, a verificar o que é perigoso.
 const { avaliar } = require('../scripts/claude-guarda');
 
@@ -65,19 +65,22 @@ test('DRY_RUN=false no ambiente do Claude Code também trava o bot', () => {
     assert.equal(bash('node src/agendar.js', SEM_ENV, { DRY_RUN: 'true' }).bloquear, false);
 });
 
-test('Bash que lê um ficheiro privado é travado; o nome entre aspas (um padrão de pesquisa) passa', () => {
-    for (const comando of [
-        'cat .env', 'head -5 auth.json', 'cat ./estado.json', 'less config.json', 'cp config.proposto.json /tmp/',
-        'tail -f agendador.log', 'ls screenshots/', 'cat debug/x.html', 'unzip -l capturas/a.zip', 'cat /home/u/Sniper/.env',
-        'cat retratos/foto.html', 'cat calendarios/aulas.ics', 'cat configs/b.json', 'cat outputs/execucao-1.log', 'cat agendador.estado.json'
-    ]) {
+test('R474: Bash que lê uma credencial (.env, .env.*, auth.json) é travado; o nome entre aspas (um padrão de pesquisa) passa', () => {
+    for (const comando of ['cat .env', 'head -5 auth.json', 'cat ./auth.json', 'cp auth.json /tmp/', 'cat /home/u/Sniper/.env', 'cat .env.local', 'cat .env.producao']) {
         const r = bash(comando);
         assert.equal(r.bloquear, true, comando);
-        assert.match(r.razao, /privad/);
+        assert.match(r.razao, /credencia/);
     }
+    for (const comando of ['cat .env.example', "grep -rn 'auth.json' src", 'grep -rn ".env" test', 'node src/estado-cli.js', 'cat docs/RUNBOOK-DIA-D.md']) {
+        assert.equal(bash(comando).bloquear, false, comando);
+    }
+});
+
+test('R474: os ficheiros de diagnóstico (estado, config, logs, capturas) já se podem ler (regra 2 mudada pelo dono)', () => {
     for (const comando of [
-        'cat .env.example', 'cat config.example.json', "grep -rn 'estado.json' src", 'grep -rn "auth.json" test',
-        'node src/estado-cli.js', 'cat test/fixtures/x.json', 'cat docs/RUNBOOK-DIA-D.md', 'cat src/debug.js'
+        'cat ./estado.json', 'less config.json', 'cp config.proposto.json /tmp/', 'tail -f agendador.log', 'ls screenshots/',
+        'cat debug/x.html', 'unzip -l capturas/a.zip', 'cat retratos/foto.html', 'cat calendarios/aulas.ics', 'cat configs/b.json',
+        'cat outputs/execucao-1.log', 'cat agendador.estado.json', 'cat agendador.log | head'
     ]) {
         assert.equal(bash(comando).bloquear, false, comando);
     }
@@ -87,22 +90,24 @@ test('D-2: uma palavra seguida de «(» é uma chamada de função (`console.log
     for (const comando of ["node -e 'console.log(1)'", 'node -e "console.log (2)"', "node -e 'x.forEach(f => console.log(f))'"]) {
         assert.equal(bash(comando).bloquear, false, comando);
     }
-    for (const comando of ['cat agendador.log', 'cat agendador.log | head', 'tail -f outputs/execucao-1.log', 'cat agendador.log && echo (ok)']) {
+    for (const comando of ['cat .env', 'cat auth.json | head', 'cat .env && echo (ok)']) {
         assert.equal(bash(comando).bloquear, true, comando);
     }
 });
 
-test('Read, Grep e Edit num ficheiro privado são travados; nos outros passam', () => {
+test('Read, Grep e Edit numa credencial são travados; nos outros, diagnóstico incluído, passam', () => {
     const raiz = SEM_ENV;
     const ferramenta = (tool_name, tool_input) => avaliar({ tool_name, tool_input }, { raiz, env: {} });
     assert.equal(ferramenta('Read', { file_path: path.join(raiz, '.env') }).bloquear, true);
-    assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'debug', 'pagina.html') }).bloquear, true);
-    assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'logs', 'x.log') }).bloquear, true);
-    assert.equal(ferramenta('Edit', { file_path: path.join(raiz, 'config.json') }).bloquear, true);
-    assert.equal(ferramenta('Grep', { pattern: 'x', path: path.join(raiz, 'capturas') }).bloquear, true);
+    assert.equal(ferramenta('Read', { file_path: path.join(raiz, '.env.local') }).bloquear, true);
+    assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'auth.json') }).bloquear, true);
+    assert.equal(ferramenta('Edit', { file_path: path.join(raiz, 'auth.json') }).bloquear, true);
     assert.equal(ferramenta('Read', { file_path: path.join(raiz, '.env.example') }).bloquear, false);
+    assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'debug', 'pagina.html') }).bloquear, false);
+    assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'agendador.log') }).bloquear, false);
+    assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'config.json') }).bloquear, false);
+    assert.equal(ferramenta('Grep', { pattern: 'x', path: path.join(raiz, 'capturas') }).bloquear, false);
     assert.equal(ferramenta('Read', { file_path: path.join(raiz, 'src', 'inscrever.js') }).bloquear, false);
-    assert.equal(ferramenta('Grep', { pattern: 'estado.json', path: path.join(raiz, 'src') }).bloquear, false);
     assert.equal(ferramenta('Write', { file_path: path.join(raiz, 'test', 'novo.test.js') }).bloquear, false);
 });
 

@@ -94,3 +94,10 @@ Com o computador sem condições (por exemplo, pode adormecer) ou sem o relógio
 
 - Prova: `test/beta-f1-medir-abertura.test.js` › «F1: o ambiente do bot é mínimo e seguro: simulação, mock em 127.0.0.1, credenciais falsas; nada do teu ambiente passa»
 - Prova: `test/capturar.test.js` › «só leitura: o código de capturar.js não tem nenhuma forma de marcar ou gravar»
+
+## G16 · A CLI não esconde um agendador vivo, e avisa quando ele corre uma versão antiga
+
+Sem estado do agendador mas com o lock de um processo vivo, ou com o `agendador.log` escrito há menos de 2 minutos, a CLI diz que há um agendador a correr sem estado e que deve ser arrancado de novo, em vez de «sem corrida em curso» (R472). Com o agendador à espera da hora H e outra versão instalada no disco, diz «VERSÃO ANTIGA» (R475).
+
+- Prova: `test/r478-garantia-agendador-vivo.test.js` › «G16: sem estado, com o lock de um agendador vivo ou o log escrito há pouco, a CLI não diz «sem corrida em curso»»
+- Prova: `test/r478-garantia-agendador-vivo.test.js` › «G16: com o agendador à espera e outra versão instalada, a CLI avisa «VERSÃO ANTIGA»; com a mesma, não»

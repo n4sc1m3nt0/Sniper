@@ -358,7 +358,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, t
     const estado = ler && (emDemonstracao || !lido) ? { ...base, ...horas, ...(base === SEM_DADOS ? { registo: base.registo.map(r => ({ ...r, hora: horas.agora })) } : {}) } : base; // a linha única do «sem dados» também leva a hora de agora
  // com dados reais a hora é a da leitura (R152); sem eles (ou em demonstração) é a do relógio
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
-    const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
+    const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas, comIA: Boolean(lancarAutopiloto) }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
     const ajudaDoIA = proximaAjuda({ porConfigurar: cartao, prontidao: estado.prontidao, comAutopiloto: Boolean(lancarAutopiloto), semTurmas: temTurmasAgora === false && !emDemonstracao }); // R330 (U16a, D309): o painel permanente do iA
     const estadoVisto = { ...(achado >= 0 ? { ...estado, selecionado: achado } : estado), porConfigurar: cartao, ajudaDoIA }; // a `▌` e os detalhes seguem a escolha
     useEffect(() => { // R328 (U14b-2): a cada regresso ao Estado relêem-se as turmas por escolher (as credenciais já se relêem ao abrir as Configurações e ao acabar o fluxo delas)

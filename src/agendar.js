@@ -27,6 +27,7 @@ const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
 const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
 const { planoManual } = require('./alertaDoSite');
+const { lerVersaoNoDisco, criarVigiaDaVersao } = require('./versaoNoDisco');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -62,12 +63,17 @@ function minutosDeAquecimento(config) {
     return config.warmupMinutos === undefined ? AQUECIMENTO_POR_OMISSAO_MIN : Number(config.warmupMinutos);
 }
 
+/** R473 (decisão 3 da R471): com a hora H a mais de uma hora, a linha «Faltam» escreve-se só a cada `INTERVALO_DA_CONTAGEM_LONGE_MS` (a verificação continua de 30 em 30 s). */
+const INTERVALO_DA_CONTAGEM_LONGE_MS = 30 * 60_000;
+const CONTAGEM_LONGE_A_PARTIR_DE_MS = 60 * 60_000;
+
 /**
  * @param {Date} alvo
  * @param {number} [offsetServidorMs]
- * @param {{ agora?: () => number, monotono?: () => number, toleranciaSaltoMs?: number, log?: (...args: unknown[]) => void }} [opcoes]
+ * @param {{ agora?: () => number, monotono?: () => number, toleranciaSaltoMs?: number, log?: (...args: unknown[]) => void, dormir?: (ms: number) => Promise<unknown> }} [opcoes]
  */
-async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000, log = (/** @type {unknown[]} */ ..._args) => {} } = {}) {
+async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000, log = (/** @type {unknown[]} */ ..._args) => {}, dormir = (/** @type {number} */ ms) => new Promise(r => setTimeout(r, ms)) } = {}) {
+    let ultimaLinhaMono = -Infinity;
     while (true) {
         const paredeInicio = agora();
         const monotonoInicio = monotono();
@@ -76,11 +82,15 @@ async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monoto
         if (faltamMs <= 0) return;
 
         if (faltamMs > 60_000) {
-            log(`Faltam ${(faltamMs / 60000).toFixed(1)} minutos. A verificar de novo em 30s...`);
-            await new Promise(r => setTimeout(r, 30_000));
+            const longe = faltamMs > CONTAGEM_LONGE_A_PARTIR_DE_MS;
+            if (!longe || monotonoInicio - ultimaLinhaMono >= INTERVALO_DA_CONTAGEM_LONGE_MS) {
+                log(`Faltam ${(faltamMs / 60000).toFixed(1)} minutos. A verificar de novo em 30s...`);
+                ultimaLinhaMono = monotonoInicio;
+            }
+            await dormir(30_000);
         } else {
             log(`Faltam ${(faltamMs / 1000).toFixed(1)} segundos...`);
-            await new Promise(r => setTimeout(r, Math.min(1000, faltamMs)));
+            await dormir(Math.min(1000, faltamMs));
         }
         if (saltoRelogioExcede(paredeInicio, agora(), monotonoInicio, monotono(), toleranciaSaltoMs)) {
             throw new Error('Salto do relógio detetado durante a espera; agendador interrompido por segurança.');
@@ -181,7 +191,9 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         estadoAgendador.atualizar({ prontidao: [...prontidao].map(([n, o]) => ({ nome: n, ok: o })) });
     };
     const simulado = modoDeGravacao(process.env.DRY_RUN).simular;
-    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString() });
+    // R475 (D399): a versão com que arrancou; em cada ponto de controlo compara-se com a do disco (ver src/versaoNoDisco.js).
+    const versaoDoArranque = lerVersaoNoDisco();
+    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString(), versaoApp: versaoDoArranque });
 
     /**
      * Um ciclo por abertura (I5a-2b, D207): espera, pontos de controlo, aquecimento e `inscrever` só com as UCs do ciclo. Devolve se o `inscrever` terminou bem.
@@ -211,6 +223,12 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
             // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
             const prefixoModo = `${modoDeGravacao(process.env.DRY_RUN).simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · `;
+            const vigiaDaVersao = criarVigiaDaVersao({
+                versaoDoArranque,
+                avisar: (titulo, corpo) => enviarPush(config, `${prefixoModo}${titulo}`, corpo, texto => log(texto)),
+                log: texto => log(texto),
+                atualizarEstado: parcial => estadoAgendador.atualizar(parcial)
+            });
             const arranque = await esperarCondicoesDeArranque({
                 prazoMs: alvo.getTime() - 60 * 60_000,
                 sincronizar: () => sincronizarRelogioServidor(baseUrl),
@@ -272,6 +290,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 },
                 verificar: async ponto => {
                     estadoAgendador.atualizar({ fase: 'pontos', pontoAtual: ponto });
+                    await vigiaDaVersao.verificar(ponto); // R475: só avisa; não muda o veredicto do ponto
                     const redeAtual = await sincronizarRelogioServidor(baseUrl);
                     const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
                     for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
@@ -326,6 +345,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
 
     try {
         log(`Lock do agendador adquirido. PID ${process.pid}.`);
+        log(`Versão ${versaoDoArranque ?? 'desconhecida'}.`);
         const resultado = await executarCiclos({ ciclos, executar: correrCiclo, janelaMs: Number(config.timeoutEsperaMinutos || 20) * 60_000, log });
         sucesso = resultado.ok;
     } finally {
@@ -342,4 +362,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { minutosDeAquecimento, AQUECIMENTO_POR_OMISSAO_MIN, carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };
+module.exports = { minutosDeAquecimento, AQUECIMENTO_POR_OMISSAO_MIN, INTERVALO_DA_CONTAGEM_LONGE_MS, carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };
