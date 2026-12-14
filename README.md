@@ -322,6 +322,8 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 
 ## Segurança
 
+O que o Sniper promete (por omissão nada se grava, incerto não é falhado, uma só sessão, a tua configuração só muda com o teu «sim», …), cada promessa com o teste que a prova, está em [`docs/GARANTIAS.md`](docs/GARANTIAS.md); o `npm run check` falha se uma promessa ficar sem prova.
+
 - `.env` e `auth.json` dão acesso à tua conta. Não os partilhes nem os commits.
 - Os logs, screenshots e a pasta `debug/` podem conter dados pessoais — estão no `.gitignore`.
 - Se algum segredo chegar a ser enviado para o GitHub, muda a password e trata-o como comprometido.

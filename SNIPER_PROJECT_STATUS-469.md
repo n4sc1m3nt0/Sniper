@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=468 · app=version.mjs ·
-app_sha256_12=3accbe121e00 (of everything below the app file's own
+**Fingerprint:** seq=469 · app=version.mjs ·
+app_sha256_12=55fdbd35857c (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=333358b6fc8d (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 468) · matches the
+changelog_sha256_12=7a2330cbe0b3 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 469) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 469):** **F3 feita** (decisão 12): `docs/GARANTIAS.md` lista 15 promessas, cada uma com os testes que a provam; `test/beta-f3-garantias.test.js` corre no `npm run check` e falha quando uma promessa fica sem prova, um teste muda de nome ou é desligado. **Corrido:** `npm run check` (1396); 15 de 15 mutantes vermelhos. **Não corrido:** a suite da `cli/` (não mudou), o CI, o site real. **Open decisions (R469): nenhuma.** **Próxima tarefa:** a decisão 25 (o critério de «beta estável»).
 
 **Last updated (round 468):** **F2 feita** (decisão 4): `"ordemDasUCs": "escassez"` no `config.json` faz o bot tentar primeiro as UCs com menos `vagasVistas` (inteiro opcional, escrito pelo aluno) e, sem esse número, as que têm menos turmas aceites; por omissão a ordem é a da lista e nada muda. O iA não escreve `vagasVistas` (antes da abertura a página quase nunca mostra as vagas). **Corrido:** `npm run check` (1391); 12 de 12 mutantes vermelhos. **Não corrido:** a suite da `cli/` (não mudou), o CI, o site real. **Open decisions (R468): nenhuma.** **Próxima tarefa:** a decisão 12 (`docs/GARANTIAS.md`).
 
@@ -84,6 +86,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 469: F3, docs/GARANTIAS.md com prova verificada no check (decisão 12).
 - Done: round 468: F2, ordem das UCs por escassez como opção (decisão 4).
 - Done: round 467: F1, npm run medir-abertura (só mock) e o limiar de ecra-dia-d.js (decisão 28).
 - Done: round 466: corrige a R464 (fora do macOS, inscrever-agora e não agendar).
@@ -131,7 +134,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R468): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** continuar a **fase F**: a decisão 12 (`docs/GARANTIAS.md`, cada promessa ligada ao seu teste e verificada no check), depois a 25 (o critério de «beta estável»). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R469): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** acabar a **fase F** com a decisão 25: o critério de «beta estável» da secção 6 da auditoria, com o teste automático do percurso de um aluno novo numa pasta vazia, e o relatório final ao dono (gates G-24 e G-29, nome da versão). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

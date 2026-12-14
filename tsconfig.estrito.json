@@ -105,6 +105,7 @@
     "src/compatibilidade-cli.js",
     "src/medir-abertura.js",
     "src/medir-abertura-cli.js",
-    "src/ordemDasUCs.js"
+    "src/ordemDasUCs.js",
+    "scripts/garantias.js"
   ]
 }
