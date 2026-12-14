@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { lerFim, ultimasLinhas } from './dados-estado.js';
+import { lerAlvo, instanteDoAlvo } from './automacao.js'; // R477: do config.json só o dia e a hora (D173)
 
 const requerer = createRequire(import.meta.url);
 const { carregarEstado } = requerer('../../src/estado.js');
@@ -180,26 +181,34 @@ function daCorridaEmCurso(linhas, pid) {
  * O estado do ecrã a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
  * `agendadorVivo`: o lock lido pelo núcleo (`agendadorAtivo`); só conta quando não há estado legível (R472).
  * `versaoInstalada`: o `APP_VERSION` no disco; se o agendador arrancou com outra e ainda espera pela hora H, o ecrã avisa (R475).
- * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string, agendadorVivo?: { ativo: boolean, pid?: number } | null, versaoInstalada?: string | null }} p
+ * `horaHDoConfig`: a hora H escrita no `config.json`; só conta sem estado legível, e só se ainda não passou (R477).
+ * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string, agendadorVivo?: { ativo: boolean, pid?: number } | null, versaoInstalada?: string | null, horaHDoConfig?: Date | null }} p
  */
-export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro, agendadorVivo = null, versaoInstalada = null }) {
+export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro, agendadorVivo = null, versaoInstalada = null, horaHDoConfig = null }) {
     const comum = { agora: hms(agora, fuso), hora: hm(agora, fuso) };
     const { agendador, erro: erroDoFicheiro } = bruto ? validarAgendador(bruto) : { agendador: null, erro };
     if (!agendador || !agendador.fase) {
         erro = erroDoFicheiro ?? (bruto ? 'agendador.estado.json sem fase' : erro);
+        // R477 (D399, item 3): sem estado, a hora H do config.json (se ainda não passou), para o ecrã não dizer «sem hora H» com ela escrita.
+        const faltaConfig = horaHDoConfig ? horaHDoConfig.getTime() - agora.getTime() : NaN;
+        const doConfig = faltaConfig > 0 ? /** @type {Date} */ (horaHDoConfig) : null;
+        const horaDoConfig = doConfig ? {
+            horaH: hm(doConfig, fuso), diaH: diaCompleto(doConfig, fuso) === diaCompleto(agora, fuso) ? 'hoje' : diaMes(doConfig, fuso), contador: `T-${contagem(faltaConfig)}`
+        } : { diaH: 'hoje' };
         // R472 (decisão 2 da R471): sem estado mas com um agendador vivo (lock com PID a correr, ou o log escrito há pouco), o ecrã não pode dizer
         // «sem corrida em curso» com a CONSOLA a mostrar as linhas dele: é um agendador de uma versão que não escreve o estado.
         const pid = agendadorVivo?.ativo ? agendadorVivo.pid : undefined;
         if (agendadorVivo?.ativo || registoVivo(registo, agora)) {
             const quem = pid ? `Um agendador (PID ${pid}) está a correr` : 'O agendador.log está a ser escrito';
             return {
-                ...SEM_DADOS, ...comum, botACorrer: true, diaH: 'hoje', selo: { tom: 'aviso', texto: 'SEM ESTADO' }, titulo: 'Há um agendador a correr sem estado',
+                ...SEM_DADOS, ...comum, botACorrer: true, ...horaDoConfig, selo: { tom: 'aviso', texto: 'SEM ESTADO' }, titulo: 'Há um agendador a correr sem estado',
                 subtitulo: `${quem}, mas não há estado: é de uma versão antiga. Para-o e arranca-o de novo.`,
                 situacao: ['Agendador sem estado', 'versão antiga: para-o e arranca-o de novo'],
                 registo: daCorridaEmCurso(registo, pid ?? null).map(l => linhaDoRegisto(l, fuso))
             };
         }
-        return { ...SEM_DADOS, ...comum, botACorrer: false, diaH: 'hoje', subtitulo: erro ? `${erro}; nada a mostrar.` : SEM_DADOS.subtitulo, registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
+        const subtitulo = erro ? `${erro}; nada a mostrar.` : doConfig ? `A hora H do config.json é ${horaDoConfig.diaH === 'hoje' ? 'hoje' : horaDoConfig.diaH} às ${horaDoConfig.horaH}, mas o agendador ainda não escreveu o estado.` : SEM_DADOS.subtitulo;
+        return { ...SEM_DADOS, ...comum, botACorrer: false, ...horaDoConfig, subtitulo, ...(doConfig ? { situacao: [SEM_DADOS.situacao[0], 'hora H lida do config.json'] } : {}), registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
     }
     const { fase, modo, horaH } = agendador;
     const lista = alvos.map(alvoDe).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
@@ -258,16 +267,18 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
  * Lê os três ficheiros e devolve o estado do ecrã. Nunca lança: um ficheiro que falta ou não se lê vira «sem dados» ou «ilegível», nunca um ecrã bonito.
  * `caminhoLock`: o lock do agendador (por omissão o do núcleo: `AGENDADOR_LOCK_PATH` ou `./agendador.lock`); só se lê, e só quando não há estado (R472).
  * `versaoInstalada`: por omissão o `APP_VERSION` do `version.mjs` do projeto, lido do disco (R475).
- * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, caminhoLock?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined>, versaoInstalada?: string | null }} [opcoes]
+ * `caminhoConfig`: o `config.json` (por omissão o da pasta onde a CLI corre, como o registo); só se lê sem estado, e só o dia e a hora (R477, D173).
+ * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, caminhoLock?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined>, versaoInstalada?: string | null, caminhoConfig?: string }} [opcoes]
  */
-export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', caminhoLock, agora = new Date(), fuso, pidVivo, env = process.env, versaoInstalada = lerVersaoNoDisco() } = {}) {
+export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', caminhoLock, agora = new Date(), fuso, pidVivo, env = process.env, versaoInstalada = lerVersaoNoDisco(), caminhoConfig = 'config.json' } = {}) {
     try {
         const lido = lerAgendador(caminhoAgendador ?? caminhoEstadoAgendador(env));
         const registo = ultimasLinhas(lerFim(caminhoRegisto), 40, 400);
         if (!lido.bruto) {
             let agendadorVivo = null;
             try { agendadorVivo = agendadorAtivo(caminhoLock); } catch { /* um lock que não se lê não diz nada */ }
-            return estadoReal({ agendador: null, registo, agora, fuso, erro: lido.erro, agendadorVivo });
+            const alvo = lerAlvo(caminhoConfig);
+            return estadoReal({ agendador: null, registo, agora, fuso, erro: lido.erro, agendadorVivo, horaHDoConfig: alvo ? instanteDoAlvo(alvo) : null });
         }
         let alvos = [];
         let alvosErro = false;

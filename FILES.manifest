@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	c473f6b9	85924
+CHANGELOG.md	f6d88e4b	87414
 CLAUDE.md	5ffd820f	8322
 README.md	1ed85c67	39508
-ROADMAP.md	b52a6ae8	216883
-SNIPER_PROJECT_STATUS-476.md	6dde8a1c	45267
+ROADMAP.md	b647ed2b	216903
+SNIPER_PROJECT_STATUS-477.md	3f2e96e1	45800
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -30,7 +30,7 @@ cli/src/consola.js	e2a2a172	3050
 cli/src/credenciais.js	1fb5d23c	1424
 cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
-cli/src/dados-reais.js	b683be3b	22142
+cli/src/dados-reais.js	ee2c97eb	23605
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	e2d629cf	10499
 cli/src/ecra-arranque.js	2075764e	11524
@@ -184,6 +184,7 @@ cli/test/r471-ajuda-sem-bot.test.js	50062d2a	2485
 cli/test/r472-agendador-sem-estado.test.js	9868b2a3	5436
 cli/test/r475-versao-antiga.test.js	0d2cf489	3870
 cli/test/r476-turmas-pelo-ia.test.js	01c101ca	2497
+cli/test/r477-hora-h-do-config.test.js	6ff9dd97	4226
 cli/test/rodape-navegacao.test.js	b9cf6a71	6111
 cli/test/sem-avisos-no-stderr.test.js	8c80895c	3588
 cli/test/sem-estilo-antigo.test.js	8c9bce9b	2611
@@ -819,4 +820,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	53ae62f2	2875
 tsconfig.json	33c0ccb9	627
-version.mjs	61e99120	449
+version.mjs	9a863e17	449
