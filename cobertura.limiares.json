@@ -56,6 +56,11 @@
       "ramos": 95.8,
       "ramosCobertos": 47
     },
+    "cli/src/como-abrir.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 3
+    },
     "cli/src/configurar.js": {
       "linhas": 100,
       "ramos": 90.9,

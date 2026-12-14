@@ -1,6 +1,7 @@
 // C5.5e (AC-U7, R379): o texto de `--help`. As teclas vêm da mesma lista da ajuda do ecrã (`TECLAS`, `ecra-ajuda.js`), por isso não há duas.
 // Texto simples, sem cor: sai no stdout, em qualquer terminal, com o código 0.
 import { TECLAS } from './ecra-ajuda.js';
+import { comandoParaAbrir } from './como-abrir.js';
 
 const OPCOES = [
     ['--estado <ficheiro>', 'o estado.json a ler (por omissão o da pasta)'],
@@ -17,13 +18,14 @@ const OPCOES = [
 
 const coluna = (linhas, largura) => linhas.map(([a, b]) => `  ${a.padEnd(largura)}  ${b}`);
 
-/** O texto completo de `--help`, sem escapes de cor. */
-export function textoDeAjudaDaLinha() {
+/** O texto completo de `--help`, sem escapes de cor. @param {string} [plataforma] */
+export function textoDeAjudaDaLinha(plataforma) {
+    const abrir = comandoParaAbrir(plataforma);
     const teclas = Object.entries(TECLAS);
     return [
         'Sniper: a CLI que acompanha as inscrições em turmas à hora H.',
         '',
-        'Uso: npm run cli -- [opções]',
+        `Uso: ${abrir === 'sniper' ? 'sniper' : `${abrir} --`} [opções]`,
         '',
         'Opções:',
         ...coluna(OPCOES, Math.max(...OPCOES.map(([a]) => a.length))),

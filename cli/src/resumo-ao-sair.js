@@ -4,6 +4,7 @@
 import { ASPETO as T } from './aspeto.js';
 import { SIMBOLOS } from './tema.js';
 import { etiquetaDoModo } from './modo-do-registo.js';
+import { comandoParaAbrir } from './como-abrir.js';
 
 const CONTROLO = /[\u0000-\u001F\u007F-\u009F]/g;
 /** O que vem do estado e do registo nunca escreve controlos no terminal (nome, motivo, erro). */
@@ -14,12 +15,12 @@ const COR_DO_ESTADO = Object.freeze({ feito: T.sucesso, falhou: T.vermelho, ince
 /**
  * O que fazer a seguir, numa frase. A ordem é a do perigo: uma incerta pode estar gravada, por isso vê-se
  * primeiro (regra 4: incerto não é falhado, e nunca se grava de novo sem ver a lista).
- * @param {{ dados: any, modo: string, caminhoRegisto: string, semTurmas?: boolean }} pedido `semTurmas` (Beta E1, U4): a configuração ainda não tem UCs
+ * @param {{ dados: any, modo: string, caminhoRegisto: string, semTurmas?: boolean, plataforma?: string }} pedido `semTurmas` (Beta E1, U4): a configuração ainda não tem UCs; `plataforma` (R486) só para os testes
  */
-export function proximaAcao({ dados, modo, caminhoRegisto, semTurmas = false }) {
+export function proximaAcao({ dados, modo, caminhoRegisto, semTurmas = false, plataforma }) {
     if (dados.erro) return 'corrigir o ficheiro de estado (o motivo está acima) e abrir o Sniper de novo.';
     const resumo = dados.resumo;
-    if (!resumo?.total) return semTurmas ? 'abrir o Sniper (npm run cli) e carregar em i, que lê as tuas UCs e propõe as turmas.' : 'nenhuma por agora; o estado enche-se quando o bot correr.';
+    if (!resumo?.total) return semTurmas ? `abrir o Sniper (${comandoParaAbrir(plataforma)}) e carregar em i, que lê as tuas UCs e propõe as turmas.` : 'nenhuma por agora; o estado enche-se quando o bot correr.';
     if (resumo.incertas.length) return `confirmar à mão no InforEstudante: ${resumo.incertas.map(limpo).join(', ')}. Não gravar outra vez antes de ver a lista.`;
     const falhadas = resumo.itens.filter(item => item.estado === 'falhou').map(item => limpo(item.nome));
     if (falhadas.length) return `ver porque falhou ${falhadas.join(', ')} (registo: ${limpo(caminhoRegisto)}) e inscrever-te à mão se ainda houver vaga.`;

@@ -1,4 +1,4 @@
-// Ponto de arranque da CLI guiada: `npm run cli` (na raiz) ou `npm start` (em cli/).
+// Ponto de arranque da CLI guiada: `sniper` (o comando da R484), `npm run cli` (na raiz) ou `npm start` (em cli/).
 // A profundidade de cor escolhe-se antes de carregar o Ink: o chalk lê FORCE_COLOR ao carregar (D119).
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

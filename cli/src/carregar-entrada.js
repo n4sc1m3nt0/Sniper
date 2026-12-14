@@ -1,5 +1,9 @@
 // Beta A1 (U1, R440): carrega o ecrã (Ink e React). Sem as dependências da `cli/`, diz o que fazer em vez do rasto de pilha.
-export const MENSAGEM_SEM_DEPENDENCIAS = 'Faltam as dependências da CLI. Na pasta do projeto, corre `npm install` e volta a abrir com `npm run cli`.\n';
+import { comandoParaAbrir } from './como-abrir.js';
+
+/** @param {string} [plataforma] */
+export const mensagemSemDependencias = plataforma => `Faltam as dependências da CLI. Na pasta do projeto, corre \`npm install\` e volta a abrir com \`${comandoParaAbrir(plataforma)}\`.\n`;
+export const MENSAGEM_SEM_DEPENDENCIAS = mensagemSemDependencias();
 
 /**
  * @param {{ importar?: () => Promise<{ executar: Function }>, escrever?: (texto: string) => void }} [opcoes]
