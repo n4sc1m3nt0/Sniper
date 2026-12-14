@@ -66,11 +66,14 @@ test('armado com a automação ligada: diz que grava a sério na hora H, que o i
     assert.match(q, /q sair/);
 });
 
-test('armado sem a automação ligada: manda correr o agendador bem antes da hora H, sem prometer o Mac acordado', async () => {
+// R466: este caso só existe sem a automação oferecida (fora do macOS, ou sem alvo válido); o agendador só corre no macOS (hostGuard), por isso a frase já
+// não manda correr o `npm run agendar` e aponta para o guia do dia D (Configurações › Automação), que manda arrancar a inscrição à mão.
+test('armado sem a automação: não manda correr o agendador, diz onde está o guia do dia D, sem prometer o Mac acordado', async () => {
     const t = await armado();
-    const q = t.quadro();
+    const q = t.quadro().replace(/\s+/gu, ' ');
     assert.match(q, /Agora é a sério/);
-    assert.match(q, /A automação não está ligada: corre npm run agendar bem antes da hora H/);
+    assert.doesNotMatch(q, /npm run agendar/);
+    assert.match(q, /Configurações › Automação/);
     assert.doesNotMatch(q, /tampa aberta/);
     assert.match(q, /Para voltar à simulação/);
 });

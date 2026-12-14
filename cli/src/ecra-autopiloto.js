@@ -178,7 +178,7 @@ function Armar({ interior, auto, proposta, conta, armado, texto, cursor }) {
         : !armado?.mudou ? [linha('armado-ok', T.aviso, 'O .env já estava em gravação real: não escrevi nada. O bot grava a sério.')]
             : [linha('armado-ok', T.aviso, 'Gravação real escrita no .env. O bot passa a gravar a sério na hora H.'),
                 linha('armado-serio', T.vermelho, 'Agora é a sério: na hora H o bot inscreve e grava na tua conta. O iA não grava nada.'),
-                linha('armado-corrente', T.aviso, automacao ? 'Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.' : 'A automação não está ligada: corre npm run agendar bem antes da hora H.'),
+                linha('armado-corrente', T.aviso, automacao ? 'Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.' : 'A automação não está ligada: Configurações › Automação diz como arrancar a inscrição no dia D.'),
                 linha('armado-volta', T.secundario, 'Para voltar à simulação: corre o iA outra vez e responde «sim» à fase do modo.')];
     if (armado) return [titulo('GRAVAÇÃO REAL', interior), ...resultado];
     const cor = { modo: T.vermelho, horaH: T.dados, conta: T.dados, sozinho: T.aviso, pedido: T.vermelho };

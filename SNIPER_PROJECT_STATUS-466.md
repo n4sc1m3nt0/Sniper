@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=465 · app=version.mjs ·
-app_sha256_12=ffb51d1690c5 (of everything below the app file's own
+**Fingerprint:** seq=466 · app=version.mjs ·
+app_sha256_12=0159e49da6eb (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=cc42d4e67a1b (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 465) · matches the
+changelog_sha256_12=526e9a74454f (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 466) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 466):** **Correção da R464**: fora do macOS o agendador recusa (hostGuard), por isso o guia do dia D manda arrancar `npm run inscrever-agora` entre 15 e 5 minutos antes da abertura, avisa que não há os pontos de controlo e já não diz se o agendador corre; o fim do iA deixou de mandar correr o `agendar` sem automação. Corrigido também um teste da `cli/` que a R465 partiu (o «iA» sem a peça no mapa de ecrãs). **Corrido:** `npm run check`, `npm --prefix cli test`; 17 de 17 mutantes vermelhos. **Cobertura da `cli/` vermelha** só em `cli/src/ecra-dia-d.js` (24 ramos cobertos de 26; o limiar da R464 pede 28). **Não corrido:** o CI, Linux e Windows a sério, o site real. **Open decisions (R466):** 28. Baixar o limiar de ramos de `cli/src/ecra-dia-d.js` de 28 para 24 (sugestão: sim; o ficheiro já só tem 26 ramos, os da verificação saíram). **Próxima tarefa:** a **fase F**, começando pela decisão 5 (`npm run medir-abertura`, só contra o mock).
 
 **Last updated (round 465):** **Decisão 23 feita** (U7): com o iA, Configurações › Turmas abre o iA e o `npm run configurar` fica como comando avançado; sem o iA, perto da hora H ou vindo do controlo manual do iA, fica como antes. **A fase E está feita.** **Corrido:** `npm run check`, `npm --prefix cli test`, cobertura da `cli/`; 10 de 10 mutantes vermelhos. **Não corrido:** o CI, terminais reais, o site real. **Open decisions (R465): nenhuma.** **Próxima tarefa:** a **fase F**, começando pela decisão 5 (`npm run medir-abertura`, só contra o mock).
 
@@ -78,6 +80,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 466: corrige a R464 (fora do macOS, inscrever-agora e não agendar).
 - Done: round 465: E5, um só caminho para as turmas (decisão 23; fase E feita).
 - Done: round 464: E4, «Como vai correr no dia D» fora do macOS (decisão 22).
 - Done: round 463: E3, 80×24 sem cortes e o «c» quando cabe (decisão 24 feita).
@@ -122,7 +125,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R465): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **fase F**: a decisão 5 (`npm run medir-abertura`, só contra o mock), depois a 4 (ordem por escassez, opcional), a 12 (`docs/GARANTIAS.md`) e a 25 (o critério de «beta estável»). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R466):** 28. Baixar o limiar de ramos de `cli/src/ecra-dia-d.js` de 28 para 24 (sugestão: sim; o ficheiro só tem 26 ramos desde que a verificação saiu). As 1 a 26 da R440 foram aceites com `ok` na R441. **Próxima tarefa:** a decisão 28 (o limiar de `ecra-dia-d.js`), depois a **fase F**: a decisão 5 (`npm run medir-abertura`, só contra o mock), a 4 (ordem por escassez, opcional), a 12 (`docs/GARANTIAS.md`) e a 25 (o critério de «beta estável»). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

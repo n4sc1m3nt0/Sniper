@@ -6,17 +6,17 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	f16d1b13	64380
+CHANGELOG.md	378a6390	67044
 CLAUDE.md	559bc2d3	7832
 README.md	93554e7f	38067
 ROADMAP.md	4bfdc10b	215069
-SNIPER_PROJECT_STATUS-465.md	a3c2dd80	37097
+SNIPER_PROJECT_STATUS-466.md	a8caa05b	38360
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ajuda-da-linha.js	62bd387b	1956
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	5788da69	50191
+cli/src/app.js	b46d37ce	50142
 cli/src/armar-gravacao.js	a3804f98	6359
 cli/src/aspeto.js	e507fd44	1636
 cli/src/automacao.js	368bd97c	19889
@@ -35,12 +35,12 @@ cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	df920665	10229
 cli/src/ecra-arranque.js	2075764e	11524
 cli/src/ecra-automacao.js	c2bd9c85	12202
-cli/src/ecra-autopiloto.js	bb9770ef	38786
+cli/src/ecra-autopiloto.js	fac0dcb5	38817
 cli/src/ecra-configuracoes.js	d5addecf	11886
 cli/src/ecra-configurar.js	98df0ede	9949
 cli/src/ecra-credenciais.js	ab008f32	9795
 cli/src/ecra-detalhes.js	52a8e737	7510
-cli/src/ecra-dia-d.js	2d318c6f	5691
+cli/src/ecra-dia-d.js	e7f50a04	5901
 cli/src/ecra-ensaio.js	6bd37c62	12236
 cli/src/ecra-escolher-turmas.js	9edb7c4a	24074
 cli/src/ecra-paleta.js	a53c9770	5845
@@ -51,7 +51,7 @@ cli/src/escrita-duravel.js	3c787d34	2115
 cli/src/fonte-do-rato.js	cd5bd131	2201
 cli/src/fundo-terminal.js	2d9b91af	4165
 cli/src/gravar-escolhas.js	f2c44365	3686
-cli/src/mapa-ecras.js	062f50c7	4191
+cli/src/mapa-ecras.js	51f3e864	4240
 cli/src/modo-do-registo.js	0d161b7c	1376
 cli/src/movimento.js	d9f18c33	3635
 cli/src/onboarding.js	9e026d25	3986
@@ -79,7 +79,7 @@ cli/test/a6a-modo-gravacao-no-env.test.js	815996fd	9321
 cli/test/a6b-armar-gravacao-nucleo.test.js	c4e8df22	11099
 cli/test/a6b2-ligacao-do-armar.test.js	9c0a75ba	11111
 cli/test/a6c-ecra-pede-o-sim.test.js	8b52e771	10858
-cli/test/a6d-resultado-de-armar-e-textos.test.js	8705d228	9131
+cli/test/a6d-resultado-de-armar-e-textos.test.js	b6c4cbf8	9476
 cli/test/a7-controlo-manual-avancado.test.js	abb2f65a	5145
 cli/test/a8a-sinal-da-automacao.test.js	8e788792	4423
 cli/test/a8b-ia-no-cabecalho.test.js	a5ac5175	8466
@@ -100,7 +100,7 @@ cli/test/beta-d7-sobreposicao-inevitavel.test.js	4451ca59	6210
 cli/test/beta-e1-proximo-passo.test.js	28d1adbb	7995
 cli/test/beta-e2-boas-vindas-e-ensaio.test.js	2f72656b	7161
 cli/test/beta-e3-80x24.test.js	1075468b	3490
-cli/test/beta-e4-dia-d-fora-do-mac.test.js	3de06d08	7732
+cli/test/beta-e4-dia-d-fora-do-mac.test.js	dcd78eb8	8114
 cli/test/beta-e5-turmas-pelo-ia.test.js	b21a8efa	4934
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/c2-raiz-do-projeto.test.js	5a4bea6c	3719
@@ -244,7 +244,7 @@ docs/AUDIT-RONDA-92.md	b632e7d8	6051
 docs/AUDIT-SEGUIMENTO-RONDA-437.md	df3d9182	6438
 docs/AUDIT-UX-CLI-RONDA-188.md	e199fefd	18527
 docs/AUTOMACAO-MACOS.md	67c8ce9a	6274
-docs/DESIGN-CLI.md	0501ed58	47748
+docs/DESIGN-CLI.md	d90a89a3	47801
 docs/DESIGN-SITE-E-RELEASE.md	3b0774e7	29161
 docs/DESIGN-SITE.md	b5362070	14177
 docs/DESIGN-iA.md	2d5ecedf	40081
@@ -799,4 +799,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	86e7e221	2700
 tsconfig.json	33c0ccb9	627
-version.mjs	c06cfa70	449
+version.mjs	4f2e084d	449

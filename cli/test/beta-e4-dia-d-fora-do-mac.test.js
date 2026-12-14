@@ -4,8 +4,10 @@ import { EventEmitter } from 'node:events';
 import { createElement as h } from 'react';
 
 // Beta, decisão 22 da R440 (U6): fora do macOS as Configurações diziam «Automação · indisponível» e «Não há agente neste sistema» (jargão), e só no fim do iA
-// aparecia «corre npm run agendar bem antes da hora H». Agora a linha diz «como vai correr no dia D» e o Enter abre um guia: o comando, até quando o correr
-// (uma hora antes da abertura, pelo próximo alvo), a corrente e a suspensão, e se o agendador já está a correr (o estado sabe-o desde a E1). Só leitura:
+// aparecia «corre npm run agendar bem antes da hora H». Agora a linha diz «como vai correr no dia D» e o Enter abre um guia: o comando, a janela em que o
+// arrancar (pelo próximo alvo), a corrente e a suspensão. R466 corrige a R464: o agendador só corre no macOS (`src/hostGuard.js` recusa os outros com NO-GO),
+// por isso o guia manda arrancar a inscrição à mão (`npm run inscrever-agora`, que espera pela abertura até 20 minutos), diz que sem o agendador não há os
+// pontos de controlo e já não diz se «o agendador está a correr» (o `inscrever-agora` não escreve o estado que a CLI lê, e diria «não» com ele a correr). Só leitura:
 // não instala nada nem lança nada. A automação para Linux e Windows fica para depois do site (`docs/PLANO-VARIOS-SISTEMAS.md`).
 process.env.FORCE_COLOR = '0';
 const { render, cleanup } = await import('ink-testing-library');
@@ -17,15 +19,18 @@ const lido = q => q.replace(/\s+/gu, ' ');
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const AGORA = new Date(2027, 1, 1, 12, 0, 0);
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
-const texto = plano => [...plano.passos, plano.verificacao?.texto ?? ''].join('\n');
+const texto = plano => plano.passos.join('\n');
 
-test('o plano: o comando, até quando (uma hora antes da abertura do próximo alvo) e a abertura', () => {
+test('o plano (R466): o comando que corre fora do macOS, a janela para o arrancar (entre 15 e 5 minutos antes) e a abertura', () => {
     const p = planoDoDiaD({ alvos: [ALVO], agora: AGORA, plataforma: 'linux' });
     assert.equal(p.passou, false);
     assert.deepEqual(p.proximo, ALVO);
     const t = texto(p);
-    assert.match(t, /npm run agendar/u);
-    assert.match(t, /até às 10:00 de 15\/02/u);
+    assert.match(t, /npm run inscrever-agora/u);
+    assert.doesNotMatch(t, /npm run agendar/u, 'o agendador recusa fora do macOS (hostGuard)');
+    assert.match(t, /entre as 10:45 e as 10:55 de 15\/02/u);
+    assert.match(t, /pontos de controlo/u);
+    assert.match(t, /ensaio/u);
     assert.match(t, /às 11:00/u);
     assert.match(t, /terminal/u);
     assert.doesNotMatch(t, /\.env|config\.json|launchd|agente|plist/u);
@@ -43,35 +48,35 @@ test('o plano: o próximo alvo é o primeiro que ainda não passou; à meia-noit
     assert.deepEqual(planoDoDiaD({ alvos: [passado, ALVO], agora: AGORA }).proximo, ALVO);
     assert.deepEqual(planoDoDiaD({ alvos: [{ dia: '2027-03-01', hora: '09:00:00' }, ALVO], agora: AGORA }).proximo, ALVO, 'fora de ordem, o mais cedo');
     const cedo = planoDoDiaD({ alvos: [{ dia: '2027-02-15', hora: '00:30:00' }], agora: AGORA });
-    assert.match(texto(cedo), /até às 23:30 de 14\/02/u);
+    assert.match(texto(cedo), /entre as 00:15 e as 00:25 de 15\/02/u);
+    assert.match(texto(planoDoDiaD({ alvos: [{ dia: '2027-02-15', hora: '00:10:00' }], agora: AGORA })), /entre as 23:55 de 14\/02 e as 00:05 de 15\/02/u, 'a janela passa a meia-noite');
 });
 
-test('o plano: sem alvos diz «uma hora antes da abertura» sem hora; com todos passados diz que já passou', () => {
+test('o plano: sem alvos diz «uns 10 minutos antes da abertura» sem hora; com todos passados diz que já passou', () => {
     const sem = planoDoDiaD({ alvos: [], agora: AGORA });
     assert.equal(sem.proximo, null);
-    assert.match(texto(sem), /uma hora antes da abertura/u);
-    assert.doesNotMatch(texto(sem), /até às \d/u);
+    assert.match(texto(sem), /uns 10 minutos antes da abertura/u);
+    assert.doesNotMatch(texto(sem), /entre as \d/u);
     const passou = planoDoDiaD({ alvos: [{ dia: '2027-01-20', hora: '09:00:00' }], agora: AGORA });
     assert.equal(passou.passou, true);
     assert.match(texto(passou), /já passou/u);
 });
 
-test('a verificação: com o bot a correr ✓, sem ele diz que ainda não; sem saber não diz nada', () => {
-    assert.equal(planoDoDiaD({ alvos: [ALVO], agora: AGORA, botACorrer: true }).verificacao.ok, true);
-    assert.match(planoDoDiaD({ alvos: [ALVO], agora: AGORA, botACorrer: true }).verificacao.texto, /está a correr/u);
-    assert.equal(planoDoDiaD({ alvos: [ALVO], agora: AGORA, botACorrer: false }).verificacao.ok, false);
-    assert.match(planoDoDiaD({ alvos: [ALVO], agora: AGORA, botACorrer: false }).verificacao.texto, /ainda não está a correr/u);
-    assert.equal(planoDoDiaD({ alvos: [ALVO], agora: AGORA }).verificacao, null);
+test('R466: o guia nunca diz se o bot está a correr (o inscrever-agora não escreve o estado que a CLI lê)', () => {
+    for (const botACorrer of [true, false, undefined]) {
+        const p = /** @type {any} */ (planoDoDiaD)({ alvos: [ALVO], agora: AGORA, botACorrer });
+        assert.equal(p.verificacao, undefined);
+        assert.doesNotMatch(texto(p), /está a correr/u);
+    }
 });
 
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
-    test(`o ecrã a ${colunas}×${linhas}: o título, os passos inteiros e a verificação, em ${linhas} linhas`, () => {
-        const plano = planoDoDiaD({ alvos: [ALVO], agora: AGORA, plataforma: 'linux', botACorrer: false });
+    test(`o ecrã a ${colunas}×${linhas}: o título e os passos inteiros, em ${linhas} linhas`, () => {
+        const plano = planoDoDiaD({ alvos: [ALVO], agora: AGORA, plataforma: 'linux' });
         const q = render(h(EcraDiaD, { modo: 'simulacao', hora: '12:00', colunas, linhas, plano })).lastFrame();
         assert.equal(q.split('\n').length, linhas);
         assert.match(q, /COMO VAI CORRER NO DIA D/u);
         for (const p of plano.passos) assert.ok(lido(q).includes(lido(p).slice(-25)), `falta o fim de «${p}»\n${q}`);
-        assert.match(lido(q), /ainda não está a correr/u);
         assert.match(q, /Esc volta/u);
     });
 }
@@ -88,7 +93,7 @@ test('na App, sem o agente: a linha diz «como vai correr no dia D», o Enter ab
         for (let i = 0; i < 4; i += 1) { a.stdin.write('\u001B[B'); await esperar(); }
         a.stdin.write('\r'); await esperar();
         assert.match(a.lastFrame(), /COMO VAI CORRER NO DIA D/u);
-        assert.match(lido(a.lastFrame()), /até às 10:00 de 15\/02/u);
+        assert.match(lido(a.lastFrame()), /entre as 10:45 e as 10:55 de 15\/02/u);
         a.stdin.write('\u001B'); await esperar();
         assert.match(a.lastFrame(), /CONFIGURAÇÕES/u);
     } finally { a.unmount(); cleanup(); }
