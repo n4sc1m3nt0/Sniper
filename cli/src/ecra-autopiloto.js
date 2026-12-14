@@ -15,6 +15,7 @@ import { Tecla } from './ecra-ensaio.js';
 import { automacaoLigada } from './automacao.js';
 import { armarEResultado, armarPorPedir, linhasDoPedido, fraseDaFalhaAoArmar } from './armar-gravacao.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
+import { createRequire } from 'node:module';
 import { PREFERENCIAS_INICIAIS, teclaNasPreferencias, argumentoDasPreferencias, linhasDasPreferencias } from './preferencias-do-ia.js';
 
 const MAXIMO_DE_LINHAS = 500;
@@ -26,6 +27,14 @@ const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text,
 const paragrafo = (chave, cor, texto, largura) => quebrarEmLinhas(texto, largura).map((l, i) => h(Box, { key: `${chave}-${i}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'truncate-end' }, ...comIA(l))));
 /** O título de cada secção do ecrã do iA, na cor do iA (R270, U13b, D265). */
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
+const requerer = createRequire(import.meta.url);
+const { lerHoraHManual } = requerer('../../src/horaHManual.js'); // Beta D4: a mesma regra do núcleo (que valida outra vez antes de escrever)
+
+/** Beta D4 (decisão 21): a proposta escrita não traz a hora H (a lista ainda não tem datas) e o aluno ainda não respondeu ao campo dela. */
+export const horaHPorPedir = ({ fase, proposta, horaManual }) => fase === 'proposta' && Boolean(proposta?.escrita) && !proposta?.horaH && proposta?.diff?.estado !== 'indisponivel' && !horaManual?.respondida;
+/** O campo do «sim» da proposta: há mudanças, ou só a hora H escrita pelo aluno muda. */
+export const simDaProposta = f => f.fase === 'proposta' && !horaHPorPedir(f) && (f.proposta?.diff?.estado === 'mudancas' || (f.proposta?.diff?.estado === 'igual' && Boolean(f.horaManual?.valor)));
+
 /** A4c-2 (D322, D323): depois do config.json escrito, há fase do modo quando o `.env` não tem a simulação escrita (`true`). */
 export const modoPorEscrever = ({ fase, aplicado, modoEnv, modoFeito }) => fase === 'feito' && Boolean(aplicado?.escrito) && Boolean(modoEnv) && modoEnv !== 'simulacao-escrita' && !modoFeito;
 /** A5 (D316, D318): depois do config escrito e do modo resolvido, o iA oferece a automação (LaunchAgent e despertares) com «sim» próprio. Só `instalar`: o `remover` é do ecrã da Automação. */
@@ -101,26 +110,38 @@ function Preferencias({ preferencias, interior }) {
 
 const SINAL_DO_DIFF = { '+': ['+', T.sucesso], '-': ['-', T.aviso], '~': ['~', T.dados] };
 /** A proposta do iA: as turmas (o texto do núcleo), o diff e, só se há mudanças, o campo do «sim». */
-function Proposta({ proposta, texto, cursor, interior, espaco }) {
+function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null }) {
     const diff = proposta.diff;
-    const itens = diff?.estado === 'mudancas' ? diff.itens : [];
+    const pedirHora = horaHPorPedir({ fase: 'proposta', proposta, horaManual }); // Beta D4
+    const comSim = simDaProposta({ fase: 'proposta', proposta, horaManual });
+    const itens = diff?.estado === 'mudancas' && !pedirHora ? diff.itens : [];
     const lugarDoDiff = Math.min(itens.length, Math.max(3, Math.floor(espaco / 2)));
-    const lugarDasTurmas = Math.max(1, espaco - lugarDoDiff - 7 - (proposta.horaH ? 1 : 0));
+    const lugarDasTurmas = Math.max(1, espaco - lugarDoDiff - 7 - (proposta.horaH || horaManual?.valor ? 1 : 0) - (pedirHora ? 1 + (horaManual?.erro ? 1 : 0) : 0));
+    const campo = `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`;
+    const pedidoDoSim = [
+        vazia('sp-sim'),
+        linha('copia', T.secundario, 'A versão anterior da configuração fica guardada em configs/anteriores/.'),
+        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para guardar a configuração: '), h(Text, { color: T.texto }, campo)))
+    ];
     const turmas = proposta.linhas.slice(0, lugarDasTurmas);
     const maisTurmas = proposta.linhas.length - turmas.length;
     return [
         titulo('PROPOSTA', interior),
         ...(proposta.horaH ? [linha('horaH', T.dados, `Hora H: ${proposta.horaH}`)] : []), // A4b (D320): o momento em que abrem as inscrições, sempre à vista
+        ...(!proposta.horaH && horaManual?.valor ? [linha('horaH', T.dados, `Hora H: ${horaManual.valor} (escrita por ti)`)] : []), // Beta D4
         ...turmas.map((l, i) => linha(`t${i}`, T.texto, l)),
         ...(maisTurmas > 0 ? [linha('mt', T.secundario, `  … +${maisTurmas} linhas`)] : []),
-        ...(diff?.estado === 'mudancas' ? [
+        ...(pedirHora ? [ // Beta D4: a lista ainda não tem datas; o aluno escreve a hora H (ou deixa como está)
+            linha('sem-hora', T.aviso, 'A lista ainda não diz quando abrem as inscrições.'),
+            ...(horaManual?.erro ? [linha('hora-erro', T.vermelho, horaManual.erro)] : []),
+            h(Box, { key: 'pedido-hora', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Hora H (AAAA-MM-DD HH:MM; Enter vazio deixa como está): '), h(Text, { color: T.texto }, campo)))
+        ] : diff?.estado === 'mudancas' ? [
             h(Box, { key: 'tdiff', paddingX: 1 }, h(Text, { color: T.secundario }, 'O que muda na configuração:')),
             ...itens.slice(0, lugarDoDiff).map((d, i) => h(Box, { key: `d${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto }, h(Text, { color: SINAL_DO_DIFF[d.sinal][1] }, `${SINAL_DO_DIFF[d.sinal][0]} `), d.texto))),
             ...(itens.length > lugarDoDiff ? [linha('md', T.secundario, `  … +${itens.length - lugarDoDiff} mudanças`)] : []),
-            vazia('sp-sim'),
-            linha('copia', T.secundario, 'A versão anterior da configuração fica guardada em configs/anteriores/.'),
-            h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para guardar a configuração: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
-        ] : diff?.estado === 'igual' ? [linha('igual', T.dados, 'A configuração já tem isto: nada a escrever.')]
+            ...pedidoDoSim
+        ] : comSim ? [linha('so-hora', T.secundario, 'O que muda na configuração: só a hora H.'), ...pedidoDoSim]
+            : diff?.estado === 'igual' ? [linha('igual', T.dados, 'A configuração já tem isto: nada a escrever.')]
             : diff?.estado === 'indisponivel' ? [linha('indisp', T.aviso, 'Não consegui comparar com a configuração: não escrevo nada. A proposta ficou guardada à parte.')]
                 : [linha('nada', T.dados, 'Nada foi escrito: a configuração não foi alterada e nada foi inscrito.')])
     ];
@@ -212,27 +233,30 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false }) {
+export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const campoDaAuto = automacaoPorEscrever({ fase, aplicado, modoEnv, modoFeito, auto }); // A5: o campo do «sim» da automação
     const campoDoArmar = armarPorPedir({ fase, aplicado, modoEnv, modoFeito, auto, proposta, conta, armado }); // A6-2c: o campo do «sim» para armar a gravação real
     const campoDoModo = modoPorEscrever({ fase, aplicado, modoEnv, modoFeito }) || campoDaAuto || campoDoArmar;
+    const campoDaHora = horaHPorPedir({ fase, proposta, horaManual }); // Beta D4
+    const campoDoSim = simDaProposta({ fase, proposta, horaManual });
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ...(texto === '' ? [['d', detalhes ? 'menos detalhes' : 'mais detalhes']] : []), ['Esc', 'volta']]
             : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'segue'], ['Esc', 'volta']]
                         : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
-                        : (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || (fase === 'proposta' && proposta?.diff?.estado === 'mudancas') || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+                        : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta sem escrever']]
+                        : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
     const corpo = bloqueio ? [titulo('AUTOPILOTO', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
                     : fase === 'preferencias' ? Preferencias({ preferencias, interior })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
-                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco })
+                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual })
                             : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A ESCREVER', inicio: 'A escrever a configuração…' })
                                 : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
@@ -250,7 +274,7 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
 export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
-    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null });
+    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -284,12 +308,13 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     const propor = (codigos, preferencias) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias)], fim => {
         const s = e.current;
         const resumo = fim?.erro || fim?.sinal ? null : resumoDaProposta(s.registo);
-        if (resumo && resumo.linhas.length) { s.proposta = resumo; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
+        if (resumo && resumo.linhas.length) { s.proposta = resumo; s.horaManual = null; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
     });
-    const escrever = () => lancarFase('a-aplicar', ['--aplicar'], fim => {
+    const escrever = () => lancarFase('a-aplicar', ['--aplicar', ...(e.current.horaManual?.valor ? ['--hora-h', e.current.horaManual.valor] : [])], fim => {
         const s = e.current;
         const resumo = resumoDoAplicar(s.registo);
         s.aplicado = resumo;
+        if (resumo.horaH && s.proposta) s.proposta = { ...s.proposta, horaH: resumo.horaH }; // Beta D4: a hora H que o núcleo confirmou; o armar mostra-a
         s.modoEnv = null; s.modoFeito = null; s.texto = ''; s.cursor = 0;
         if (resumo.escrito && lerModoEnv && escreverModo) { try { s.modoEnv = lerModoEnv() ?? null; } catch { s.modoEnv = null; } } // A4c-2: só quando o config.json foi escrito
         s.auto = null;
@@ -299,7 +324,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
     });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
-    const comCampo = f => f.fase === 'aviso' || (f.fase === 'proposta' && f.proposta?.diff?.estado === 'mudancas') || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
+    const comCampo = f => f.fase === 'aviso' || horaHPorPedir(f) || simDaProposta(f) || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
     const escreverOModo = () => { // A4c-2 (D322): só `DRY_RUN=true`; a função não recebe valor nenhum
         const s = e.current;
         try { s.modoFeito = { mudou: Boolean(escreverModo().mudou) }; } catch (err) { s.modoFeito = { erro: String(/** @type {any} */ (err)?.codigo ?? 'erro-de-escrita').slice(0, 40) }; }
@@ -349,6 +374,14 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             if (destino) { aoAbrirManual(destino.ecra); return; }
         }
         if (comCampo(s)) {
+            if (chave.return && horaHPorPedir(s)) { // Beta D4: vazio deixa como está; senão a regra do núcleo valida
+                const escrito = s.texto.trim();
+                if (!escrito) s.horaManual = { respondida: true, valor: null };
+                else {
+                    try { const par = lerHoraHManual(escrito); s.horaManual = { respondida: true, valor: `${par.diaExecucao} ${par.horaExecucao}` }; } catch (err) { s.horaManual = { respondida: false, erro: String(/** @type {any} */ (err)?.message ?? 'Hora H inválida.').slice(0, 120) }; }
+                }
+                s.texto = ''; s.cursor = 0; redesenhar(); return;
+            }
             if (chave.return && armarPorPedir(s)) { const resposta = s.texto.trim().toLowerCase(); if (resposta === PEDIDO_DO_SIM) armar(); else if (resposta) recusarArmar(); return; } // A6-2c: o campo vazio não conta como resposta
             if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) (s.fase === 'aviso' ? iniciar : s.fase === 'feito' ? (modoPorEscrever(s) ? escreverOModo : instalarAutomacao) : escrever)(); return; }
             const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });
@@ -374,6 +407,6 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     });
-    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado } = e.current;
-    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual } = e.current;
+    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

@@ -14,6 +14,7 @@ const { fonteBrowser } = require('./fonteBrowser');
 const fs = require('node:fs');
 const { lerConfig, caminhoConfig } = require('./config');
 const { lerPreferenciasSimples, juntarPreferencias } = require('./preferenciasSimples');
+const { lerHoraHManual } = require('./horaHManual');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
@@ -35,6 +36,15 @@ function preferenciasDosArgumentos(/** @type {string[]} */ argv) {
     return lerPreferenciasSimples(valor);
 }
 
+/** Beta D4: a hora H que o aluno escreveu na CLI (`--hora-h "AAAA-MM-DD HH:MM"` ou `--hora-h=…`); `undefined` sem a opção. Valida antes de escrever. */
+function horaHDosArgumentos(/** @type {string[]} */ argv, agora = new Date()) {
+    const i = argv.findIndex(a => a === '--hora-h' || a.startsWith('--hora-h='));
+    if (i < 0) return undefined;
+    const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1];
+    if (valor === undefined || valor.startsWith('--')) throw new Error('--hora-h precisa do dia e da hora (AAAA-MM-DD HH:MM).');
+    return lerHoraHManual(valor, agora);
+}
+
 /**
  * As preferências de horário do config.json. Sem config.json devolve `{}` (a proposta usa só a ordem das turmas). Se o ficheiro existe mas
  * não é válido, RECUSA com a razão (D288): propor sem as horas indisponíveis nem o calendário, em silêncio, é o erro que o leitor evita.
@@ -50,7 +60,7 @@ function preferenciasDoConfig(caminho = caminhoConfig()) {
 async function main(argv = process.argv.slice(2)) {
     recusarSeAgendadorAtivo('autopiloto');
     if (argv.includes('--aplicar')) { // I4b-2b: o «sim» já foi dado no ecrã; escreve o config.json a partir da config.proposto.json (com cópia). Sem browser, sem rede.
-        const aplicado = aplicarPropostaEscrita();
+        const aplicado = aplicarPropostaEscrita({ horaH: horaHDosArgumentos(argv) }); // Beta D4: a hora H da CLI, validada antes de escrever
         for (const linha of aplicado.linhas) console.log(linha);
         if (!aplicado.escrito) process.exitCode = 1;
         return;
@@ -94,4 +104,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { main, ucsDosArgumentos, preferenciasDoConfig, preferenciasDosArgumentos };
+module.exports = { main, ucsDosArgumentos, preferenciasDoConfig, preferenciasDosArgumentos, horaHDosArgumentos };

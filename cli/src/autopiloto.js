@@ -18,6 +18,7 @@ const LINHA_DE_DIFF = /^DIFF ([+~-]) (.+)$/;
 const HORA_H = /^Hora H: (\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)$/; // A4b (D320): o momento comum a todas as UCs, escrito pelo núcleo (A4a)
 const CONFIG_ESCRITO = /^Config escrito\. Cópia anterior: (.+)\.$/;
 const NAO_ESCREVI = /^Não escrevi: (.+)$/;
+const HORA_H_ESCRITA = /^Hora H escrita: (\d{4}-\d{2}-\d{2} \d{2}:\d{2})\.$/; // Beta D4: a que o núcleo confirmou ter escrito
 const MAXIMO_DO_NOME = 80;
 
 /** @param {string[]} linhas @returns {{ codigo: string, nome: string }[]} */
@@ -81,13 +82,15 @@ export function resumoDaProposta(linhas) {
 /**
  * I4b-2b: o que o `--aplicar` disse: escrito (e a cópia da versão anterior) ou o motivo de não escrever. Sem linhas não inventa nada.
  * @param {string[]} linhas
- * @returns {{ escrito: boolean, copia: string | null, motivo: string | null }}
+ * @returns {{ escrito: boolean, copia: string | null, motivo: string | null, horaH: string | null }}
  */
 export function resumoDoAplicar(linhas) {
-    const resumo = { escrito: false, copia: null, motivo: null };
+    const resumo = { escrito: false, copia: null, motivo: null, horaH: null };
     for (const linha of linhas.map(semHora)) {
         const ok = CONFIG_ESCRITO.exec(linha);
         if (ok) { resumo.escrito = true; resumo.copia = ok[1] === 'nenhuma' ? null : ok[1].slice(0, MAXIMO_DA_LINHA); continue; }
+        const hora = HORA_H_ESCRITA.exec(linha);
+        if (hora) { resumo.horaH = hora[1]; continue; }
         const nao = NAO_ESCREVI.exec(linha);
         if (nao) { resumo.motivo = nao[1].slice(0, 100); continue; }
         const erro = ERRO.exec(linha);

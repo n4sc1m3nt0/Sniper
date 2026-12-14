@@ -46,7 +46,7 @@ async function ateAoFimDoIA(t) {
     t.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
     await t.premir(ENTER); await t.premir(ENTER); // Beta D3: a única UC já vem marcada
     for (const l of PROPOSTA) t.f.pedido.aoLinha(l);
-    t.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
+    t.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80); await t.premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está
     await t.escrever('sim'); await t.premir(ENTER);
     t.f.pedido.aoLinha('Config escrito. Cópia anterior: nenhuma.');
     t.f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);

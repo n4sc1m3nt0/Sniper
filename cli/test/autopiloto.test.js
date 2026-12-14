@@ -107,11 +107,11 @@ test('resumoDaProposta: uma linha «DIFF» antes de «PROPOSTA» (ruído do site
 });
 
 test('resumoDoAplicar: escrito com cópia, escrito sem cópia, não escrito com o motivo; sem nada não inventa', () => {
-    assert.deepEqual(resumoDoAplicar(['Config escrito. Cópia anterior: configs/anteriores/config-2026-12-05T10-44-00.json.']), { escrito: true, copia: 'configs/anteriores/config-2026-12-05T10-44-00.json', motivo: null });
-    assert.deepEqual(resumoDoAplicar(['Config escrito. Cópia anterior: nenhuma.']), { escrito: true, copia: null, motivo: null });
-    assert.deepEqual(resumoDoAplicar(['Não escrevi: sem-alteracoes']), { escrito: false, copia: null, motivo: 'sem-alteracoes' });
-    assert.deepEqual(resumoDoAplicar(['Erro: O agendador está em execução (pid 5).']), { escrito: false, copia: null, motivo: 'agendador-ativo' });
-    assert.deepEqual(resumoDoAplicar([]), { escrito: false, copia: null, motivo: null });
+    assert.deepEqual(resumoDoAplicar(['Config escrito. Cópia anterior: configs/anteriores/config-2026-12-05T10-44-00.json.']), { escrito: true, copia: 'configs/anteriores/config-2026-12-05T10-44-00.json', motivo: null, horaH: null });
+    assert.deepEqual(resumoDoAplicar(['Config escrito. Cópia anterior: nenhuma.']), { escrito: true, copia: null, motivo: null, horaH: null });
+    assert.deepEqual(resumoDoAplicar(['Não escrevi: sem-alteracoes']), { escrito: false, copia: null, motivo: 'sem-alteracoes', horaH: null });
+    assert.deepEqual(resumoDoAplicar(['Erro: O agendador está em execução (pid 5).']), { escrito: false, copia: null, motivo: 'agendador-ativo', horaH: null });
+    assert.deepEqual(resumoDoAplicar([]), { escrito: false, copia: null, motivo: null, horaH: null });
 });
 
 // D291 (R296): o autopiloto passou a escrever linhas «AVISO: calendário …» (eventos do .ics que não contaram); a CLI guarda-as como texto da proposta.

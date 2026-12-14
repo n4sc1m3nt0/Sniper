@@ -30,7 +30,7 @@ async function ateAoFeito({ modoEnv }) {
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     await premir(ENTER); await premir(ENTER); // Beta D3: a única UC já vem marcada
     for (const l of PROPOSTA) f.pedido.aoLinha(l);
-    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
+    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(); await premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está
     await escrever('sim'); await premir(ENTER);
     f.pedido.aoLinha('Config escrito. Cópia anterior: nenhuma.');
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();

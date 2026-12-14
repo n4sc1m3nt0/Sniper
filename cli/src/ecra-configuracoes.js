@@ -74,7 +74,9 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
             ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
-            : h(Text, { color: T.secundario, wrap: 'wrap' }, 'O modo, o dia e a hora mudam-se à mão; os detalhes técnicos (d no Estado) dizem onde.'))
+            : h(Text, { color: T.secundario, wrap: 'wrap' }, comAutopiloto // Beta D4: o iA escreve o modo e, quando a lista não a diz, a hora H; sem o iA, só à mão
+                ? 'O modo e a hora H mudam-se no iA (Enter no Estado), cada um com o seu «sim»; à mão, os detalhes técnicos (d no Estado) dizem onde.'
+                : 'O modo, o dia e a hora mudam-se à mão; os detalhes técnicos (d no Estado) dizem onde.'))
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

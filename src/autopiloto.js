@@ -123,10 +123,11 @@ const MAXIMO_DA_PROPOSTA = 1_000_000;
 /**
  * I4b-2b: o «sim» (D205). Lê a `config.proposto.json` que o autopiloto escreveu e chama o `aplicarProposta` com `sim: true`; é o único sítio que o diz.
  * Quem o chama já pediu o «sim» ao utilizador. Falha fechado: sem proposta legível, nada se escreve.
- * @param {{ pasta?: string, caminho?: string, pastaDeCopias?: string, agora?: Date }} [opcoes]
+ * Beta D4: `horaH` é a hora H que o aluno escreveu na CLI; só conta quando a proposta não traz nenhuma (a lista ganha).
+ * @param {{ pasta?: string, caminho?: string, pastaDeCopias?: string, agora?: Date, horaH?: { diaExecucao: string, horaExecucao: string } }} [opcoes]
  * @returns {{ escrito: boolean, linhas: string[] }}
  */
-function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, agora = new Date() } = {}) {
+function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, agora = new Date(), horaH } = {}) {
     const recusa = (/** @type {string} */ motivo) => ({ escrito: false, linhas: [`Não escrevi: ${motivo}`] });
     const ficheiro = path.join(pasta, NOME_DA_PROPOSTA);
     let texto;
@@ -136,9 +137,16 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
     } catch (_) { return recusa('sem-proposta'); }
     let config;
     try { config = JSON.parse(texto); } catch (_) { return recusa('proposta-ilegivel'); }
+    /** @type {string[]} */
+    const notas = [];
+    if (horaH && config && typeof config === 'object') { // Beta D4: a hora H do aluno só entra se a lista não disse nada (nem global, nem por UC)
+        const daLista = Boolean(config.diaExecucao || config.horaExecucao) || (Array.isArray(config.unidadesCurriculares) && config.unidadesCurriculares.some((/** @type {any} */ uc) => uc?.diaExecucao || uc?.horaExecucao));
+        if (daLista) notas.push('A lista já diz quando abrem as inscrições: a hora H que escreveste não conta.');
+        else { config = { ...config, diaExecucao: horaH.diaExecucao, horaExecucao: horaH.horaExecucao }; notas.push(`Hora H escrita: ${horaH.diaExecucao} ${horaH.horaExecucao}.`); }
+    }
     const r = aplicarProposta({ config }, { caminho, pastaDeCopias, sim: true, agora });
     if (!r.escrito) return recusa(r.motivo ?? 'desconhecido');
-    return { escrito: true, linhas: [`Config escrito. Cópia anterior: ${r.copia ?? 'nenhuma'}.`] };
+    return { escrito: true, linhas: [`Config escrito. Cópia anterior: ${r.copia ?? 'nenhuma'}.`, ...notas] };
 }
 
 /**

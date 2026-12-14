@@ -99,6 +99,7 @@
     "src/alertaDoSite.js",
     "src/segundoCaminho.js",
     "src/vigiaDiaria.js",
-    "src/preferenciasSimples.js"
+    "src/preferenciasSimples.js",
+    "src/horaHManual.js"
   ]
 }

@@ -140,6 +140,7 @@ async function ateProposta(t, linhas = PROPOSTA, fim = { codigo: 0, sinal: null 
     for (const l of linhas) t.f.pedido.aoLinha(l);
     t.f.pedido.aoFim(fim);
     await esperar();
+    await t.premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está (sem campo da hora, não faz nada)
 }
 
 test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e pede «sim» para guardar a configuração', async () => {

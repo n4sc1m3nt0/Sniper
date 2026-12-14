@@ -44,7 +44,7 @@ test('as Configurações continuam a dizer onde se muda a hora H (nos detalhes t
     assert.match(config({ aviso: 'horaH' }), /detalhes/u); // a frase quebra-se em linhas, por isso aqui só a palavra; a frase inteira confere-se na fonte
     assert.match(config({}), /detalhes/u);
     const fonte = codigo('../src/ecra-configuracoes.js');
-    assert.equal(fonte.match(/detalhes técnicos \(d no Estado\)/gu)?.length, 5, 'modo e hora H (aviso e painel de cada) e a nota');
+    assert.equal(fonte.match(/detalhes técnicos \(d no Estado\)/gu)?.length, 6, 'modo e hora H (aviso e painel de cada) e a nota (com e sem o iA, desde a beta D4)');
 });
 
 for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
