@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery.** Since round 429 the delivery is a git commit pushed to the session branch (`CLAUDE.md` §4): no zip, no `make-delivery`, no `git-plan`. Commands for the owner still go in a code box that holds commands only, never a comment; the explanation goes outside the box.
 
-**Current version:** v2.1.0-beta.479 (round 479, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.1.0-beta.480 (round 480, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=479 · app=version.mjs ·
-app_sha256_12=0301dbadb6e1 (of everything below the app file's own
+**Fingerprint:** seq=480 · app=version.mjs ·
+app_sha256_12=1a421be203ce (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=8b0f1b215eac (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 479) · matches the
+changelog_sha256_12=7b08596c1131 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 480) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 480):** **Instalação num só comando (D401):** `instalar.sh` descarrega a release mais recente, confere o sha256 antes de extrair, instala em `~/Sniper` sem escrever por cima de nada, instala as dependências e o Chromium e abre a CLI; o README dá o comando. **Corrido:** `npm run check`; 8 de 8 mutantes vermelhos. **Não corrido:** o instalador contra o GitHub real (depois da release), no macOS e no Windows; a suite da `cli/` (não mudou). **Open decisions (R480): nenhuma.** **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.480` (pedida pelo dono) a partir de uma cópia limpa no Mac, depois do merge; depois, a R5a (o site), que pede o G-24 e o `ok` à parte do dono.
 
 **Last updated (round 479):** **Versão beta com nome (D400):** `2.1.0-beta.N`, com N a ronda; esta é a `2.1.0-beta.479`. A release aceita o formato, o critério de beta estável já não o lista como tarefa do dono, e a linha «Current version» volta a dizer a versão atual. **Corrido:** `npm run check`; 3 de 3 mutantes vermelhos. **Não corrido:** a suite da `cli/` (não mudou), o CI, uma release. **Open decisions (R479): nenhuma.** **Próxima tarefa:** a R5a (o site), que pede o G-24 antes (D366) e o `ok` à parte do dono.
 
@@ -66,6 +68,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 480: instalar a beta com um só comando (`instalar.sh`, D401).
 - Done: round 479: a versão passa a chamar-se 2.1.0-beta.N (D400).
 - Done: round 478: garantia G16 (agendador vivo e versão antiga); D399 completa.
 - Done: round 477: sem estado, a CLI mostra a hora H do `config.json` (D399, item 3).
@@ -124,7 +127,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R479): nenhuma** (D396 a D399 aceites com `ok`; D400, o nome da versão, dado pelo dono na R479). **Próxima tarefa:** a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R480): nenhuma** (D396 a D399 aceites com `ok`; D400 e D401 pedidas pelo dono). **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.480` a partir de uma cópia limpa no Mac (pedida pelo dono na R480); depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 

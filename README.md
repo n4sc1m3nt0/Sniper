@@ -20,9 +20,19 @@ Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://
 
 ## Instalação
 
+**Num só comando (macOS e Linux).** Com o Node.js dos Requisitos instalado, abre o Terminal e cola:
+
 ```bash
-git clone <URL-DO-REPOSITÓRIO>
-cd sniper
+curl -fsSL https://raw.githubusercontent.com/n4sc1m3nt0/Sniper/main/instalar.sh | bash
+```
+
+O `instalar.sh` descarrega a release mais recente do GitHub, confere o sha256 antes de extrair, instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, e abre a CLI. Da próxima vez: `cd ~/Sniper && npm run cli`. No Windows usa a instalação à mão.
+
+**À mão:**
+
+```bash
+git clone https://github.com/n4sc1m3nt0/Sniper.git
+cd Sniper
 npm install
 npx playwright install chromium
 ```
