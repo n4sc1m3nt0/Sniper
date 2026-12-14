@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=446 · app=version.mjs ·
-app_sha256_12=a442a29080e3 (of everything below the app file's own
+**Fingerprint:** seq=447 · app=version.mjs ·
+app_sha256_12=8922b7e77622 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=4a4255f67fbe (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 446) · matches the
+changelog_sha256_12=fb99138f4dea (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 447) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 447):** beta, **C1 feita (decisão 8):** o ensaio de mudanças do site corre 21 mudanças nas 5 páginas reais abertas (105 casos); cada uma inscreve a turma certa ou para, nunca marca outra. **Encontrou e corrigiu dois erros:** duas caixas «inscrever» na linha (marcava a primeira) e a caixa de outra turma na linha certa (marcava-a); agora para nos dois, comparando o id da caixa com o da caixa do horário. **Corrido:** `npm run check` (ver o CHANGELOG); 6 de 6 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real. **Open decisions (R447): nenhuma.** **Próxima tarefa:** a **C2** (decisão 9: mais de um caminho para cada peça).
 
 **Last updated (round 446):** beta, **B4 feita (decisão 3), fase B terminada:** o relógio do servidor é medido com várias amostras HEAD até o cabeçalho `Date` mudar de segundo; o desvio vem com a incerteza («offset X ms ± Y ms»). **Medido** contra um servidor HTTP local: erro 0–20 ms (antes até 1 s). **Corrido:** `npm run check` (ver o CHANGELOG); 6 de 6 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real (o servidor real pode ter vários nós com relógios diferentes; as amostras incoerentes são ignoradas). **Open decisions (R446): nenhuma.** **Próxima tarefa:** a **C1** (decisão 8: ensaio de mudanças do site).
 
@@ -80,6 +82,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 447: beta C1: ensaio de 21 mudanças do site nas 5 páginas reais (2 erros encontrados e corrigidos).
 - Done: round 446: beta B4: o relógio ao milissegundo (erro 0–20 ms num servidor local).
 - Done: round 445: beta B3: o ritmo na abertura (1.ª UC 0,16–0,25 s no mock).
 - Done: round 444: beta B2: o alerta rápido «o site pode ter mudado, faz à mão» em 30 s.
@@ -105,7 +108,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R446): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **C1** (decisão 8): o ensaio de mudanças do site, cerca de 20 mutações das fixtures reais abertas (`test/fixtures/real/01`–`05`); cada uma inscreve a turma certa ou para em segurança, nunca clica na errada. Depois C2 (vários caminhos por peça), C3 (vigia diária), C4 (plano manual no push). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R447): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **C2** (decisão 9): mais de um caminho para cada peça (a caixa pelo `name` ou pela coluna «Inscrever»; a turma pela 1.ª célula ou pela coluna «Turma»); age só quando concordam. O ensaio da C1 mostra o efeito: algumas mudanças passam de «para» a «inscreve». Depois C3 (vigia diária) e C4 (plano manual no push). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

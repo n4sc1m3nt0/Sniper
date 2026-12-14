@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	8994ab31	27100
+CHANGELOG.md	84a8c2c6	29260
 CLAUDE.md	559bc2d3	7832
 README.md	ecdb34af	34757
-ROADMAP.md	4a21be3a	214778
-SNIPER_PROJECT_STATUS-446.md	111721d3	41189
+ROADMAP.md	6d448e73	214791
+SNIPER_PROJECT_STATUS-447.md	73f3db93	42102
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -519,7 +519,7 @@ src/ensaioEstado.js	64726cfc	1738
 src/erros.js	e2cfc30a	1327
 src/escritaPrivada.js	be1a05aa	2901
 src/espacoDeProcura.js	d48c6f67	4199
-src/esperaArranque.js	4b8ee7c3	3919
+src/esperaArranque.js	b898fea5	3941
 src/estado-cli.js	40d40bb9	1417
 src/estado.js	f7d5f713	4698
 src/estadoAgendador.js	b1871f5c	3826
@@ -534,7 +534,7 @@ src/hostGuard.js	b5b47493	4313
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	454f4aaf	34190
+src/inscrever.js	03c7e3b4	35964
 src/inscricaoPorOpcoes.js	a243b0e7	8085
 src/inscricaoPorPerfis.js	4d61e231	12593
 src/latencia.js	ff55b76c	1813
@@ -597,7 +597,8 @@ test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/beta-b1-aquecimento.test.js	ac745b77	1384
 test/beta-b2-alerta-do-site.test.js	e61a1794	6061
 test/beta-b3-ritmo-na-abertura.test.js	ca6e456c	4849
-test/beta-b4-relogio-ao-milissegundo.test.js	37437052	4579
+test/beta-b4-relogio-ao-milissegundo.test.js	d8fdd321	4600
+test/beta-c1-ensaio-de-mudancas.test.js	63f0acc6	13908
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -765,4 +766,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	acabfafa	2521
 tsconfig.json	33c0ccb9	627
-version.mjs	9e0a6c0c	449
+version.mjs	b3af1834	449

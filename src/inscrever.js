@@ -52,6 +52,24 @@ function carregarConfig() {
  *   (à esquerda do botão "Voltar").
  */
 /**
+ * C1: a caixa «inscrever» pertence à linha? Compara o seu `value` com o da caixa do horário da mesma linha.
+ * Sem caixa do horário (ou sem valores), não há com que comparar e a resposta é sim, como antes.
+ * @param {any} linha
+ * @param {any} caixa
+ * @returns {Promise<boolean>}
+ */
+async function caixaEhDaLinha(linha, caixa) {
+    try {
+        const horario = linha.locator('input[name="visibilidade"]');
+        if ((await horario.count()) !== 1) return true;
+        const [valor, valorHorario] = [await caixa.getAttribute('value'), await horario.first().getAttribute('value')];
+        return !valor || !valorHorario || valor === valorHorario;
+    } catch (_) {
+        return true;
+    }
+}
+
+/**
  * @param {any} page
  * @param {string} codigoTurma
  * @param {Log} log
@@ -104,6 +122,22 @@ async function selecionarTurma(page, codigoTurma, log) {
             log(`  Turma "${codigoTurma}" sem checkbox de "Inscrever" (coluna ainda não existe?).`);
             await guardarHtml(page, `sem-checkbox-${codigoTurma}`);
         }
+        return false;
+    }
+
+    // C1 (ensaio de mudanças do site, R447): duas caixas «inscrever» na mesma linha (ex.: a do horário passou a
+    // ter o mesmo nome) deixavam o bot marcar a primeira, que podia ser a errada. Uma só, ou para.
+    const caixasNaLinha = await checkboxInscrever.count();
+    if (caixasNaLinha > 1) {
+        log(`  ATENÇÃO: ${caixasNaLinha} caixas «inscrever» na linha da turma "${codigoTurma}" — a abortar esta opção em vez de adivinhar.`);
+        await guardarHtml(page, `caixas-${codigoTurma}`);
+        return false;
+    }
+    // C1: na página real a caixa «inscrever» e a do horário da mesma linha têm o mesmo valor (o id da turma).
+    // Se discordarem, a caixa desta linha é de outra turma: não se marca.
+    if (!(await caixaEhDaLinha(linhaAlvo, checkboxInscrever.first()))) {
+        log(`  ATENÇÃO: a caixa «inscrever» da linha "${codigoTurma}" tem outro id de turma que a do horário — a abortar esta opção.`);
+        await guardarHtml(page, `id-trocado-${codigoTurma}`);
         return false;
     }
 
@@ -679,4 +713,4 @@ if (require.main === module) main({ saida: linha => console.log(linha) }).catch(
     process.exit(1);
 });
 
-module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito };
+module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito, selecionarTurma };
