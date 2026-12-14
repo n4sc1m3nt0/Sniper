@@ -6,17 +6,17 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	0ce0c749	59087
+CHANGELOG.md	33717690	60579
 CLAUDE.md	559bc2d3	7832
 README.md	eee65cbf	37954
-ROADMAP.md	97a0595a	214997
-SNIPER_PROJECT_STATUS-462.md	74e845a1	35131
+ROADMAP.md	d54eeea6	215010
+SNIPER_PROJECT_STATUS-463.md	04c16d47	35735
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
 cli/src/ajuda-da-linha.js	62bd387b	1956
 cli/src/ao-vivo.js	c86156a8	937
-cli/src/app.js	0b61c858	48972
+cli/src/app.js	f635d2bc	49049
 cli/src/armar-gravacao.js	a3804f98	6359
 cli/src/aspeto.js	e507fd44	1636
 cli/src/automacao.js	368bd97c	19889
@@ -32,7 +32,7 @@ cli/src/dados-demo.js	9f6803c5	9326
 cli/src/dados-estado.js	7a70dbee	4957
 cli/src/dados-reais.js	bfe675cc	18591
 cli/src/dry-run-do-env.js	2b4fbe8a	1031
-cli/src/ecra-ajuda.js	862c2a03	10251
+cli/src/ecra-ajuda.js	df920665	10229
 cli/src/ecra-arranque.js	2075764e	11524
 cli/src/ecra-automacao.js	c2bd9c85	12202
 cli/src/ecra-autopiloto.js	bb9770ef	38786
@@ -98,6 +98,7 @@ cli/test/beta-d4-hora-h-na-cli.test.js	98d38df9	6613
 cli/test/beta-d7-sobreposicao-inevitavel.test.js	4451ca59	6210
 cli/test/beta-e1-proximo-passo.test.js	28d1adbb	7995
 cli/test/beta-e2-boas-vindas-e-ensaio.test.js	2f72656b	7161
+cli/test/beta-e3-80x24.test.js	1075468b	3490
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/c2-raiz-do-projeto.test.js	5a4bea6c	3719
 cli/test/c4-escrita-duravel.test.js	3f9eea42	7297
@@ -795,4 +796,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	86e7e221	2700
 tsconfig.json	33c0ccb9	627
-version.mjs	9924c954	449
+version.mjs	c74179b7	449

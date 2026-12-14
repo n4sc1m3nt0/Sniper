@@ -118,14 +118,14 @@ function lerCredenciaisSeguras(reler, atual) {
  */
 export function teclasDoRodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, botACorrer = true }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
-    const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) && !(compacto && t === 'c') : t !== 'c' && t !== 'i')); // R181 (D188): a `c` não cabe nas 78 colunas do compacto (fica na ajuda); sem `vivas` (o modelo puro) não existe;
+    const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) : t !== 'c' && t !== 'i')); // R181 (D188): no compacto a `c` só cabia sem bot; a beta E3 (U11) põe-na sempre que cabe (senão fica na ajuda); sem `vivas` (o modelo puro) não existe;
     const escondidas = janela ? existentes.filter(([t]) => t === 'e' || t === 'i').map(([t]) => t) : []; // D184 (R178): quando uma tecla não abre, o rodapé diz porquê
     const monta = lista => lista
         .filter(([t]) => !escondidas.includes(t))
         .map(([t, nome]) => [t, t === 'q' && !botACorrer ? 'sair' : nome]); // Beta E1 (U10): «(o bot continua)» só com o bot a correr
     const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, 0) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
     let teclas = monta(existentes);
-    if (largo(teclas) > largura) teclas = monta(existentes.filter(([t]) => t !== '↑↓')); // R207: sem lugar, a ajuda `?` já o diz; a saída nunca se corta por causa dele
+    for (const sai of ['↑↓', 'c']) if (largo(teclas) > largura) teclas = teclas.filter(([t]) => t !== sai); // R207 e beta E3: sem lugar saem o `↑↓` e depois a `c` (a ajuda `?` diz as duas); a saída nunca se corta por causa delas
     return { teclas, escondidas };
 }
 

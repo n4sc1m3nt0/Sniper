@@ -100,8 +100,8 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
         ...ESTADOS.map(estadoDoAlvo),
         branco('sp3'),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'HORA H E PRONTIDÃO', largura: larguraEsq })),
-        linha('pontos', h(Text, { color: T.texto }, 'T-60, T-10 e T-2: '), h(Text, { color: T.secundario }, 'minutos antes da hora H, quando o bot verifica o que precisa.')),
-        linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado   '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou   '), h(Text, { color: T.secundario }, '· sem dados (o bot ainda não verificou; nunca conta como certo)')),
+        linha('pontos', h(Text, { color: T.texto }, 'T-60, T-10 e T-2: '), h(Text, { color: T.secundario }, 'os minutos antes da hora H em que o bot verifica tudo.')),
+        linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado  '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou  '), h(Text, { color: T.secundario }, '· sem dados, por verificar (nunca conta como certo)')),
         ...(comGlossario ? [branco('sp4'), h(Box, { key: 'glossario', paddingX: 1 }, h(Titulo, { nome: 'GLOSSÁRIO', largura: larguraEsq })), ...GLOSSARIO.map(termoDoGlossario)] : [])
     ];
     // C5.5n (D384): no desenho compacto as teclas curtas vão duas por linha (a descrição cabe numa meia largura) e as longas (`↑↓`, o rato) ficam sozinhas, na mesma ordem; assim o
