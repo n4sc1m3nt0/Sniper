@@ -10,7 +10,7 @@ const requerer = createRequire(import.meta.url);
 const { carregarEstado } = requerer('../../src/estado.js');
 const { categoria } = requerer('../../src/posmortem.js'); // a regra é do núcleo (D99)
 const { caminhoEstadoAgendador } = requerer('../../src/estadoAgendador.js');
-const { inicioDoProcesso } = requerer('../../src/lock.js'); // C3: a leitura da hora de arranque é a do núcleo (R255), não uma segunda
+const { inicioDoProcesso, agendadorAtivo } = requerer('../../src/lock.js'); // C3: a leitura da hora de arranque é a do núcleo (R255), não uma segunda
 const { PONTOS } = requerer('../../src/pontosControlo.js'); // [nome, milissegundos antes da hora H]
 
 export const VERIFICACOES = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
@@ -150,6 +150,20 @@ function linhaDoRegisto(linha, fuso) {
 const ARRANQUE_DA_CORRIDA = /^\S+\s+Lock do agendador adquirido\. PID (\d+)\.$/;
 const SEM_CORRIDA = Object.freeze([Object.freeze({ hora: '--:--:--', texto: 'sem corrida em curso' })]);
 
+/** R472 (decisão 2 da R471): um log escrito há menos disto conta como agendador vivo (à espera, ele escreve de 30 em 30 segundos). */
+export const REGISTO_VIVO_MS = 2 * 60_000;
+
+/** R472: a hora da última linha do log com data, se for de há menos de `REGISTO_VIVO_MS` (uma data no futuro não conta). */
+function registoVivo(linhas, agora) {
+    for (let i = linhas.length - 1; i >= 0; i--) {
+        const m = /^(\d{4}-\d{2}-\d{2}T\S+)\s/.exec(linhas[i]);
+        if (!m) continue;
+        const idade = agora.getTime() - new Date(m[1]).getTime();
+        return Number.isFinite(idade) && idade >= 0 && idade < REGISTO_VIVO_MS;
+    }
+    return false;
+}
+
 /**
  * R225 (U9, D238): as linhas da corrida em curso, a partir da última «Lock do agendador adquirido. PID n.» com o PID do agendador. Se essa linha já não está
  * na cauda lida (corrida longa), ficam as linhas que lá estão: um agendador vivo escreve sem parar. Não lê nem apaga o ficheiro: só escolhe o que mostrar.
@@ -162,13 +176,26 @@ function daCorridaEmCurso(linhas, pid) {
 
 /**
  * O estado do ecrã a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
- * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string }} p
+ * `agendadorVivo`: o lock lido pelo núcleo (`agendadorAtivo`); só conta quando não há estado legível (R472).
+ * @param {{ agendador: any, alvos?: { r: any }[], registo?: string[], agora: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, alvosErro?: boolean, erro?: string, agendadorVivo?: { ativo: boolean, pid?: number } | null }} p
  */
-export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro }) {
+export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, fuso, pidVivo = pidVivoDoAgendador, alvosErro = false, erro, agendadorVivo = null }) {
     const comum = { agora: hms(agora, fuso), hora: hm(agora, fuso) };
     const { agendador, erro: erroDoFicheiro } = bruto ? validarAgendador(bruto) : { agendador: null, erro };
     if (!agendador || !agendador.fase) {
         erro = erroDoFicheiro ?? (bruto ? 'agendador.estado.json sem fase' : erro);
+        // R472 (decisão 2 da R471): sem estado mas com um agendador vivo (lock com PID a correr, ou o log escrito há pouco), o ecrã não pode dizer
+        // «sem corrida em curso» com a CONSOLA a mostrar as linhas dele: é um agendador de uma versão que não escreve o estado.
+        const pid = agendadorVivo?.ativo ? agendadorVivo.pid : undefined;
+        if (agendadorVivo?.ativo || registoVivo(registo, agora)) {
+            const quem = pid ? `Um agendador (PID ${pid}) está a correr` : 'O agendador.log está a ser escrito';
+            return {
+                ...SEM_DADOS, ...comum, botACorrer: true, diaH: 'hoje', selo: { tom: 'aviso', texto: 'SEM ESTADO' }, titulo: 'Há um agendador a correr sem estado',
+                subtitulo: `${quem}, mas não há estado: é de uma versão antiga. Para-o e arranca-o de novo.`,
+                situacao: ['Agendador sem estado', 'versão antiga: para-o e arranca-o de novo'],
+                registo: daCorridaEmCurso(registo, pid ?? null).map(l => linhaDoRegisto(l, fuso))
+            };
+        }
         return { ...SEM_DADOS, ...comum, botACorrer: false, diaH: 'hoje', subtitulo: erro ? `${erro}; nada a mostrar.` : SEM_DADOS.subtitulo, registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
     }
     const { fase, modo, horaH } = agendador;
@@ -221,13 +248,18 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
 
 /**
  * Lê os três ficheiros e devolve o estado do ecrã. Nunca lança: um ficheiro que falta ou não se lê vira «sem dados» ou «ilegível», nunca um ecrã bonito.
- * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined> }} [opcoes]
+ * `caminhoLock`: o lock do agendador (por omissão o do núcleo: `AGENDADOR_LOCK_PATH` ou `./agendador.lock`); só se lê, e só quando não há estado (R472).
+ * @param {{ caminhoAgendador?: string, caminhoEstado?: string, caminhoRegisto?: string, caminhoLock?: string, agora?: Date, fuso?: string, pidVivo?: (pid: number, desde?: Date | null) => boolean | null, env?: Record<string, string | undefined> }} [opcoes]
  */
-export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', agora = new Date(), fuso, pidVivo, env = process.env } = {}) {
+export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', caminhoLock, agora = new Date(), fuso, pidVivo, env = process.env } = {}) {
     try {
         const lido = lerAgendador(caminhoAgendador ?? caminhoEstadoAgendador(env));
         const registo = ultimasLinhas(lerFim(caminhoRegisto), 40, 400);
-        if (!lido.bruto) return estadoReal({ agendador: null, registo, agora, fuso, erro: lido.erro });
+        if (!lido.bruto) {
+            let agendadorVivo = null;
+            try { agendadorVivo = agendadorAtivo(caminhoLock); } catch { /* um lock que não se lê não diz nada */ }
+            return estadoReal({ agendador: null, registo, agora, fuso, erro: lido.erro, agendadorVivo });
+        }
         let alvos = [];
         let alvosErro = false;
         try { alvos = Object.values(carregarEstado(caminhoEstado).ucs).map(r => ({ r })); } catch { alvosErro = true; }
