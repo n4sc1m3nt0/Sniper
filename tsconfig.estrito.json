@@ -102,6 +102,8 @@
     "src/preferenciasSimples.js",
     "src/horaHManual.js",
     "src/compatibilidade.js",
-    "src/compatibilidade-cli.js"
+    "src/compatibilidade-cli.js",
+    "src/medir-abertura.js",
+    "src/medir-abertura-cli.js"
   ]
 }
