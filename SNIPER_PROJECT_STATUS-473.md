@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=472 · app=version.mjs ·
-app_sha256_12=fa66fedccaf5 (of everything below the app file's own
+**Fingerprint:** seq=473 · app=version.mjs ·
+app_sha256_12=7c0c552a9b2c (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=35c374b397fa (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 472) · matches the
+changelog_sha256_12=e9a16caf6e1f (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 473) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 473):** **Decisão 3 feita:** com a hora H a mais de uma hora, o agendador escreve «Faltam …» de 30 em 30 minutos (48 linhas por dia em vez de 2900); a verificação e a deteção do salto do relógio continuam de 30 em 30 segundos, e a menos de uma hora nada muda. As três decisões da R471 estão feitas. **Corrido:** `npm run check` (1405); 8 de 8 mutantes vermelhos. **Não corrido:** a suite da `cli/` (não mudou), o CI, um agendador a sério no Mac, o site real. **Open decisions (R473): nenhuma.** **Próxima tarefa:** a R5a (o site), que pede o G-24 antes (D366) e o `ok` à parte do dono.
 
 **Last updated (round 472):** **A CLI deixa de se contradizer:** sem estado mas com um agendador vivo (lock com PID a correr, ou log escrito há menos de 2 minutos), diz «Há um agendador a correr sem estado» e pede para o parar e arrancar de novo. **O agendador antigo do dono foi parado** (decisão 1; corria desde 29 de novembro com o código desse dia). **Corrido:** a suite da `cli/` (1473), a cobertura da `cli/`, `npm run check` (1401); 10 de 10 mutantes vermelhos. **Não corrido:** o CI, a CLI no Mac com esta versão, o site real. **Open decisions (R472): nenhuma.** **Próxima tarefa:** a decisão 3 da R471 (menos linhas de contagem com a hora H longe).
 
@@ -92,6 +94,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 473: contagem «Faltam» de 30 em 30 minutos com a hora H longe (decisão 3 da R471).
 - Done: round 472: a CLI diz «agendador a correr sem estado» em vez de «sem corrida em curso»; agendador antigo parado.
 - Done: round 471: decisões 29 e 30; a ajuda só promete «o bot continua» com o bot a correr.
 - Done: round 470: F4, critério de «beta estável» e percurso do aluno novo (decisão 25); fase F feita.
@@ -143,7 +146,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R472): nenhuma** (as 1 a 3 da R471 foram aceites com `ok`; a 1 e a 2 estão feitas). **Próxima tarefa:** a decisão 3 da R471: com a hora H a mais de uma hora, o agendador escreve a linha «Faltam …» só de 30 em 30 minutos (a verificação continua de 30 em 30 segundos). Depois, a **R5a** (o site), que pede o G-24 antes (D366) e o `ok` à parte do dono. **Só do dono, à parte:** o G-24, o G-29 e o nome da versão da beta (sugestão: `2.1.0-beta`).
+**Open decisions (R473): nenhuma** (as 1 a 3 da R471 estão feitas). **Próxima tarefa:** a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), o nome da versão da beta (sugestão: `2.1.0-beta`), e voltar a arrancar o agendador com esta versão quando quiser (o antigo foi parado na R472).
 
 ## Gates
 
