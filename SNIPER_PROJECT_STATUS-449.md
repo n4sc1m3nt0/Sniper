@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=448 · app=version.mjs ·
-app_sha256_12=d52006501fef (of everything below the app file's own
+**Fingerprint:** seq=449 · app=version.mjs ·
+app_sha256_12=bd530ced7d7c (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=d97f44aff0a0 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 448) · matches the
+changelog_sha256_12=65f894332aa5 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 449) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 449):** beta, **C3 feita (decisão 10):** o agendador, enquanto espera, lê uma vez por dia de D-14 até 2 h antes de T-65 as páginas das UCs do ciclo (só leitura) e avisa por push quando o bot deixa de entender alguma (turma desaparecida ou repetida, código ou caixa só achados pelo segundo caminho, caixa em falta ou de outra turma); só o que é novo; `VIGIA_DIARIA=false` desliga. **Corrido:** `npm run check` (ver o CHANGELOG); 10 de 10 mutantes vermelhos; a leitura de ponta a ponta contra o mock. **Não corrido:** a `cli/` (não mudou), o CI, o site real (a leitura com o browser nunca correu contra o InforEstudante). **Open decisions (R449): nenhuma.** **Próxima tarefa:** a **C4** (decisão 11: plano manual no push de T-2 e no alerta).
 
 **Last updated (round 448):** beta, **C2 feita (decisão 9):** a linha da turma também pela coluna «Turma» e a caixa também pela coluna «Inscrever», usadas só quando o caminho principal falha e só se o id da caixa concordar com o da caixa do horário (sem termo de comparação, para). No ensaio, a caixa com outro nome e o código fora da 1.ª coluna passam a inscrever; 26 mudanças, 130 casos, nenhum marca outra turma. **Corrido:** `npm run check` (ver o CHANGELOG); 7 de 7 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real. **Open decisions (R448): nenhuma.** **Próxima tarefa:** a **C3** (decisão 10: vigia diária só de leitura desde D-14).
 
@@ -84,6 +86,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 449: beta C3: vigia diária do site desde D-14 no agendador (só leitura, push do que é novo).
 - Done: round 448: beta C2: segundo caminho para a linha e a caixa, só com o acordo dos ids.
 - Done: round 447: beta C1: ensaio de 21 mudanças do site nas 5 páginas reais (2 erros encontrados e corrigidos).
 - Done: round 446: beta B4: o relógio ao milissegundo (erro 0–20 ms num servidor local).
@@ -111,7 +114,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R448): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **C3** (decisão 10): a vigia diária só de leitura desde D-14 (deriva das páginas, push quando algo muda). Depois a C4 (plano manual no push de T-2 e no alerta). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R449): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **C4** (decisão 11): o plano manual (as turmas por ordem, para fazer à mão) no push de T-2 e em todos os alertas que pedem «faz à mão». É a última da fase C; depois a fase **D** (o iA para qualquer aluno). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

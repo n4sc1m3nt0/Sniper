@@ -128,6 +128,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `ESTADO_PATH` | Ficheiro do estado das UCs (por omissão `estado.json`, ou `configs/<perfil>.estado.json` com um perfil). |
 | `AGENDADOR_LOCK_PATH` | Ficheiro de bloqueio do agendador (por omissão `./agendador.lock`; comum a todos os perfis). |
 | `SESSAO_LOCK_PATH` | Ficheiro de bloqueio da sessão da conta (por omissão `sessao.lock`, ao lado do `agendador.lock`). Quem abre o site com a conta toma-o, por isso duas ferramentas, ou uma ferramenta e o `inscrever`, não correm ao mesmo tempo. O `inscrever` lançado pelo agendador passa porque traz o `SESSAO_TOKEN` do dono. |
+| `VIGIA_DIARIA` | **C3 (R449):** por omissão o `agendar`, enquanto espera, lê uma vez por dia (de D-14 até 2 h antes de T-65) a página de cada UC do ciclo, só de leitura, e avisa por push se o bot deixou de entender alguma (turma que desapareceu, coluna mudada, caixa com outro nome). Cada leitura faz login: nesses minutos, uma sessão aberta noutro dispositivo cai. `VIGIA_DIARIA=false` desliga-a. |
 | `MOCK_BASE_URL` | Aponta os scripts para o mock local em vez do site real (exemplo em «Antes do dia das inscrições»). |
 | `INFORESTUDANTE_ALVO_EPOCH_MS`, `INFORESTUDANTE_KEEPALIVE_SEGUNDOS`, `INFORESTUDANTE_OFFSET_SERVIDOR_MS` | **Internas:** o `agendar` define-as para o processo da inscrição. Não as definas à mão. |
 | `INFORESTUDANTE_UCS` | **Interna (R240, I5a-2a):** uma lista JSON de nomes de UC; o `inscrever` só trata essas (pela ordem do config) e pára antes do browser se a lista for má ou tiver um nome que o config não tem. O `agendar` passa-a em cada ciclo (R241, I5a-2b). Não a definas à mão. |
@@ -222,6 +223,7 @@ caffeinate -i npm run agendar
 
 - Liga o portátil à corrente e deixa a tampa aberta (a tampa fechada suspende o Mac, mesmo com `caffeinate`).
 - `agendar` confirma corrente, rede, espaço em disco e `caffeinate` no arranque e em T-60/T-10/T-2; qualquer falha interrompe a inscrição. Um salto de relógio acima de 5 segundos também interrompe o processo.
+- Se arrancares o `agendar` com dias de antecedência, desde D-14 ele lê uma vez por dia as páginas das tuas UCs (só leitura) e avisa por push se o site mudou de forma que o bot deixe de entender; tens dias para adaptar, em vez de o saber em T-60 (`VIGIA_DIARIA=false` desliga).
 - Desativa as atualizações automáticas do macOS durante a janela.
 - Prefere Ethernet a Wi-Fi e confirma que a data/hora automática está ativada.
 

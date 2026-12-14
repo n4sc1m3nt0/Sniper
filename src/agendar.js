@@ -25,6 +25,7 @@ const { esperarCondicoesDeArranque } = require('./esperaArranque');
 const { inspecionarHost, saltoRelogioExcede } = require('./hostGuard');
 const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
+const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -236,6 +237,19 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             if (!host.ok) {
                 log('NO-GO: host sem condições seguras; inscrição não iniciada.');
                 return false;
+            }
+
+            // C3 (decisão 10, R449): enquanto espera, de D-14 até 2 h antes de T-65, uma leitura por dia das páginas das UCs do ciclo
+            // (só leitura, neste processo e nesta sessão); push só com o que é novo. `VIGIA_DIARIA=false` desliga-a.
+            if (process.env.VIGIA_DIARIA !== 'false') {
+                await esperarComVigiaDiaria({
+                    alvoMs: alvo.getTime(), ateMs: alvo.getTime() - 65 * 60_000,
+                    agora: () => Date.now() + offsetServidorMs,
+                    esperarAte: ms => esperarAte(new Date(ms), offsetServidorMs, { log }),
+                    vigiar: () => vigiarComBrowser(config.unidadesCurriculares, { nomes: ciclo.ucs, log: texto => log(texto) }),
+                    avisar: (titulo, corpo) => enviarPush(config, `${prefixoModo}${titulo}`, corpo, texto => log(texto)),
+                    log: texto => log(texto)
+                });
             }
 
             const warmupMinutos = minutosDeAquecimento(config);

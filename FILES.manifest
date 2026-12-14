@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	085a8a52	31011
+CHANGELOG.md	90240a75	33224
 CLAUDE.md	559bc2d3	7832
-README.md	ecdb34af	34757
-ROADMAP.md	05aab406	214804
-SNIPER_PROJECT_STATUS-448.md	4bfea83f	42910
+README.md	de6e86f8	35447
+ROADMAP.md	adc6c64e	214817
+SNIPER_PROJECT_STATUS-449.md	1dcc4cc8	43635
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -491,7 +491,7 @@ scripts/claude-inicio.js	03ef29a9	4269
 scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
-src/agendar.js	e037e879	17637
+src/agendar.js	2a8b60ac	18644
 src/alertaDoSite.js	396eaa70	2559
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
@@ -582,6 +582,7 @@ src/verificar.js	4d3c0ed5	7362
 src/vigia-plataforma-cli.js	8312849b	3006
 src/vigia.js	e64d3fbf	4162
 src/vigiaCore.js	092fd4ad	1828
+src/vigiaDiaria.js	77580380	8981
 src/vigiaLeituras.js	594c0439	4520
 src/warmup.js	be84ee03	2895
 test/a4a-hora-h-na-proposta.test.js	87f43f4a	6158
@@ -597,10 +598,12 @@ test/autopiloto.test.js	fdae9659	12959
 test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/beta-b1-aquecimento.test.js	ac745b77	1384
 test/beta-b2-alerta-do-site.test.js	e61a1794	6061
-test/beta-b3-ritmo-na-abertura.test.js	ca6e456c	4849
+test/beta-b3-ritmo-na-abertura.test.js	92c79308	5111
 test/beta-b4-relogio-ao-milissegundo.test.js	d8fdd321	4600
 test/beta-c1-ensaio-de-mudancas.test.js	77b8112b	16493
 test/beta-c2-segundo-caminho.test.js	65a3abae	2115
+test/beta-c3-vigia-diaria.test.js	60c95c75	10201
+test/beta-c3-vigia-mock.test.js	bb222654	3022
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -766,6 +769,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	c2543196	2550
+tsconfig.estrito.json	52832a1e	2576
 tsconfig.json	33c0ccb9	627
-version.mjs	65036fcf	449
+version.mjs	c76683aa	449

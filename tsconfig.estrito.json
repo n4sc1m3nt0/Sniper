@@ -97,6 +97,7 @@
     "src/anonimizar.js",
     "src/inscrever.js",
     "src/alertaDoSite.js",
-    "src/segundoCaminho.js"
+    "src/segundoCaminho.js",
+    "src/vigiaDiaria.js"
   ]
 }
