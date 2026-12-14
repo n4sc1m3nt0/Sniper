@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	80785fcc	23062
+CHANGELOG.md	f3717ead	24459
 CLAUDE.md	559bc2d3	7832
 README.md	ecdb34af	34757
-ROADMAP.md	c47fa5b9	214724
-SNIPER_PROJECT_STATUS-443.md	c72e6cc7	39146
+ROADMAP.md	e2393213	214737
+SNIPER_PROJECT_STATUS-444.md	b339b127	39787
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -492,6 +492,7 @@ scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
 src/agendar.js	cf0879dc	17595
+src/alertaDoSite.js	396eaa70	2559
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
 src/aplicarProposta.js	e6c1179c	6388
@@ -501,7 +502,7 @@ src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	11766b5e	9029
-src/cicloDeInscricao.js	3dd897e2	11279
+src/cicloDeInscricao.js	97749188	12779
 src/ciclos.js	5f297c1d	5674
 src/config.js	88aca041	14442
 src/configurar-cli.js	fcb8784e	2031
@@ -594,6 +595,7 @@ test/aplicar-proposta.test.js	eb7226bb	5821
 test/autopiloto.test.js	fdae9659	12959
 test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/beta-b1-aquecimento.test.js	ac745b77	1384
+test/beta-b2-alerta-do-site.test.js	e61a1794	6061
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -759,6 +761,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	5768a780	2494
+tsconfig.estrito.json	acabfafa	2521
 tsconfig.json	33c0ccb9	627
-version.mjs	0200afc5	449
+version.mjs	3486e356	449

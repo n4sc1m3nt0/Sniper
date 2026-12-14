@@ -95,6 +95,7 @@
     "src/inscricaoPorPerfis.js",
     "src/capturar.js",
     "src/anonimizar.js",
-    "src/inscrever.js"
+    "src/inscrever.js",
+    "src/alertaDoSite.js"
   ]
 }
