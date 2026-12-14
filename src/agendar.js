@@ -52,6 +52,14 @@ function criarLog({ ficheiro = 'agendador.log', saida = () => {} } = {}) {
     };
 }
 
+/** Beta B1 (decisão 1, R440): sem `warmupMinutos`, o browser abre e entra 5 minutos antes de H (o README sempre o disse). */
+const AQUECIMENTO_POR_OMISSAO_MIN = 5;
+
+/** @param {{ warmupMinutos?: number | string }} config */
+function minutosDeAquecimento(config) {
+    return config.warmupMinutos === undefined ? AQUECIMENTO_POR_OMISSAO_MIN : Number(config.warmupMinutos);
+}
+
 /**
  * @param {Date} alvo
  * @param {number} [offsetServidorMs]
@@ -230,7 +238,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 return false;
             }
 
-            const warmupMinutos = Number(config.warmupMinutos || 0);
+            const warmupMinutos = minutosDeAquecimento(config);
             const instanteWarmup = new Date(alvo.getTime() - warmupMinutos * 60_000);
             log(`Aquecimento ${warmupMinutos > 0 ? `${warmupMinutos} minutos antes` : 'desativado'}.`);
 
@@ -316,4 +324,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };
+module.exports = { minutosDeAquecimento, AQUECIMENTO_POR_OMISSAO_MIN, carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };
