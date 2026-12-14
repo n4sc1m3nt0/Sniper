@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	8ece6480	34457
+CHANGELOG.md	fbab059a	35740
 CLAUDE.md	559bc2d3	7832
 README.md	de6e86f8	35447
-ROADMAP.md	c07cd500	214845
-SNIPER_PROJECT_STATUS-450.md	147b5d4c	44406
+ROADMAP.md	5081a527	214858
+SNIPER_PROJECT_STATUS-451.md	4d635424	45191
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -551,7 +551,7 @@ src/medir-espaco-cli.js	5248a44e	3224
 src/modo.js	5aa0d768	1226
 src/notificacoes.js	7f5e1b2f	3397
 src/nucleo.js	7ebd047a	16181
-src/otimizador.js	24915aae	20847
+src/otimizador.js	d50c555e	21010
 src/otimizar.js	7af03e39	7754
 src/pausaEntreRondas.js	5c0904cd	2115
 src/pontosControlo.js	d4f5e262	5768
@@ -561,7 +561,7 @@ src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
 src/prontidao.js	0e314128	7446
 src/prontidaoEstado.js	880d907d	12745
-src/proposta.js	0247f87a	13337
+src/proposta.js	7f4f630b	14036
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bde6c049	3532
@@ -605,6 +605,7 @@ test/beta-c2-segundo-caminho.test.js	65a3abae	2115
 test/beta-c3-vigia-diaria.test.js	60c95c75	10201
 test/beta-c3-vigia-mock.test.js	bb222654	3022
 test/beta-c4-plano-manual.test.js	739fd3c0	5303
+test/beta-d1-sem-vies-da-ordem.test.js	4167f01f	3627
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -772,4 +773,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	52832a1e	2576
 tsconfig.json	33c0ccb9	627
-version.mjs	d8ed0c75	449
+version.mjs	952add79	449

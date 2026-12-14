@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=450 · app=version.mjs ·
-app_sha256_12=cb5ebcf5dd15 (of everything below the app file's own
+**Fingerprint:** seq=451 · app=version.mjs ·
+app_sha256_12=be3500eafd0d (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=82cf8ad30454 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 450) · matches the
+changelog_sha256_12=8d2b2920836d (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 451) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 451):** beta, **D1 feita (decisão 13):** na proposta do iA a ordem da página deixa de pesar (peso 0) e o motivo «n.ª opção» desaparece; sem preferências que pesem, a escolha diz «nenhuma preferência pesou nesta escolha». No config do aluno a ordem continua a ser dele. **Corrido:** `npm run check` (ver o CHANGELOG); 5 de 5 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real. **Open decisions (R451): nenhuma.** **Próxima tarefa:** a **D2** (decisão 20: o passo das preferências no iA, na CLI).
 
 **Last updated (round 450):** beta, **C4 feita (decisão 11), fase C terminada:** o plano manual (as turmas por ordem) vai no push de T-2, em qualquer ponto vermelho, no «não vai inscrever», no «confirma à mão» de uma UC e num push novo quando o agendador desiste depois das tentativas. **Corrido:** `npm run check` (ver o CHANGELOG); 7 de 7 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real, um push real (os testes usam dublês). **Open decisions (R450): nenhuma.** **Próxima tarefa:** a fase **D**, a começar pela **D1** (decisão 13: sem viés da ordem da página no iA).
 
@@ -88,6 +90,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 451: beta D1: a ordem da página deixa de pesar na proposta do iA.
 - Done: round 450: beta C4: o plano manual nos pushes de T-2, vermelhos e de desistência (fase C feita).
 - Done: round 449: beta C3: vigia diária do site desde D-14 no agendador (só leitura, push do que é novo).
 - Done: round 448: beta C2: segundo caminho para a linha e a caixa, só com o acordo dos ids.
@@ -117,7 +120,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R450): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a fase **D** (o iA para qualquer aluno), a começar pela **D1** (decisão 13): tirar o viés da ordem da página (o peso `ordemOpcoes` e o motivo «1.ª opção»). Depois D2 (preferências no iA), D3 (U3 e U9), D4 (hora H na CLI), D5 (universo sintético no mock), D6 (formatos de código), D7 (sobreposição inevitável), D8 (relatório de compatibilidade). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R451): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **D2** (decisão 20): o passo das preferências no iA, na CLI (dias livres, janela, almoço, buracos), para um aluno novo não ter de as escrever no config. Depois D3 (U3 e U9), D4 (hora H na CLI), D5 (universo sintético no mock), D6 (formatos de código), D7 (sobreposição inevitável), D8 (relatório de compatibilidade). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

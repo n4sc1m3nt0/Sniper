@@ -147,7 +147,8 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
             const indiceOriginal = curso.opcoes.indexOf(opcao);
             const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos, opcao.docentes);
             const custoOrdem = indiceOriginal * pesos.ordemOpcoes;
-            const motivos = [`${indiceOriginal + 1}.ª opção`, ...horario.motivos];
+            // Beta D1: com o peso da ordem a 0 (a proposta do iA), a posição não é um motivo.
+            const motivos = [...(pesos.ordemOpcoes ? [`${indiceOriginal + 1}.ª opção`] : []), ...horario.motivos];
             escolha.push({ uc: curso.nome, codigo: opcao.codigo, indice: indiceOriginal, semEventos: false, motivos });
             percorrer(indice + 1, [...selecionadas, opcao], totalConflitos + conflitosExistentes + conflitosSelecionadas,
                 preferencia + indiceOriginal, pontuacao + custoOrdem + horario.pontuacao);
@@ -193,7 +194,7 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
                 conflitosExistentes: conflitos(opcao.eventos, inscritas).length,
                 custoOrdem: indiceOriginal * pesos.ordemOpcoes,
                 pontuacaoHorario: horario.pontuacao,
-                motivos: [`${indiceOriginal + 1}.ª opção`, ...horario.motivos]
+                motivos: [...(pesos.ordemOpcoes ? [`${indiceOriginal + 1}.ª opção`] : []), ...horario.motivos]
             };
         });
         return { nome: curso.nome, validas };

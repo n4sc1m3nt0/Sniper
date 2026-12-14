@@ -24,6 +24,10 @@ const { podarCadeias } = require('./cadeiasDeRecurso');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
 
+// Beta D1: sem o motivo da ordem, uma escolha sem preferências que pesem ficava sem motivo nenhum; diz-se isso mesmo.
+const NENHUMA_PREFERENCIA = 'nenhuma preferência pesou nesta escolha';
+const comMotivo = (/** @type {string[]} */ motivos) => (motivos.length ? motivos : [NENHUMA_PREFERENCIA]);
+
 // Cerca de 3 s nesta máquina (cerca de 100 mil nós por segundo, medido na R284). As 10 UCs reais resolvem-se em 58 nós.
 const ORCAMENTO_DE_NOS = 300000;
 
@@ -46,7 +50,7 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
         const r = otimizarOpcoes([fixa(grupos[i].curso, o.codigo), ...outros], inscritas, preferencias);
         return { o, ordem, r };
     }).filter((/** @type {{ r: import('./otimizador').Resultado }} */ { r }) => r.conflitos === 0).sort((/** @type {any} */ x, /** @type {any} */ y) => x.r.pontuacao - y.r.pontuacao || x.ordem - y.ordem)
-        .map((/** @type {{ o: any, r: import('./otimizador').Resultado }} */ { o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: r.opcoes[0].motivos }));
+        .map((/** @type {{ o: any, r: import('./otimizador').Resultado }} */ { o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: comMotivo(r.opcoes[0].motivos) }));
 }
 
 /**
@@ -54,7 +58,10 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
  * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string }} [opcoes]
  *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas)
  */
-function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS, calendarioIcs } = {}) {
+function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS, calendarioIcs } = {}) {
+    // Beta D1 (decisão 13): aqui a ordem das turmas é a da página, não uma preferência do aluno; o seu peso é 0 (os empates continuam a
+    // decidir-se pela ordem da página, por ser preciso uma regra fixa).
+    const preferencias = { ...preferenciasDoAluno, pesos: { ...(preferenciasDoAluno.pesos ?? {}), ordemOpcoes: 0 } };
     const errosIndisponiveis = validarIndisponiveis(preferencias.indisponiveis);
     if (errosIndisponiveis.length) throw new Error(errosIndisponiveis[0]);
     /** @type {{ uc: string, motivo: string }[]} */
@@ -107,7 +114,7 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
     /** @type {{ g: typeof grupos[number], turma: any, motivos: string[] }[]} */
     const escolhidas = melhor.opcoes.map((o, i) => {
         const g = grupos[i];
-        return { g, turma: g.curso.opcoes[o.indice].turma, motivos: o.motivos.slice() };
+        return { g, turma: g.curso.opcoes[o.indice].turma, motivos: comMotivo(o.motivos.slice()) };
     });
     /** @type {Alternativa[][]} */
     const alternativasDe = escolhidas.map((x, i) => alternativas(grupos, escolhidas, i, inscritas, preferencias));
@@ -145,4 +152,4 @@ function propostaDeTurmas(retrato, { preferencias = {}, inscritas: jaInscritas =
     return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario };
 }
 
-module.exports = { propostaDeTurmas, ORCAMENTO_DE_NOS };
+module.exports = { propostaDeTurmas, NENHUMA_PREFERENCIA, ORCAMENTO_DE_NOS };
