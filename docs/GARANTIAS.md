@@ -66,8 +66,8 @@ Com o computador sem condições (por exemplo, pode adormecer) ou sem o relógio
 
 ## G10 · O que é teu não vai para o repositório nem para um zip
 
-- Prova: `test/saidas.test.js` › «outputs/ está na policy e no .gitignore»
-- Prova: `test/estado-agendador.test.js` › «o ficheiro está no .gitignore e no chicla.policy.json (nunca vai num zip nem para o repositório)»
+- Prova: `test/saidas.test.js` › «outputs/ está no .gitignore»
+- Prova: `test/estado-agendador.test.js` › «o ficheiro está no .gitignore (nunca vai num zip nem para o repositório)»
 - Prova: `test/gitignore-zips.test.js` › «o .gitignore ignora qualquer zip (entregas, dumps, fixtures reais), não só os diagnostico-*.zip (A5)»
 
 ## G11 · Páginas reais só entram anonimizadas

@@ -1,6 +1,6 @@
 'use strict';
 // C5.4l (AN-B8, D373): o ficheiro de estado tinha 840 KB, quase tudo entradas «Last updated» antigas, que o agente
-// não devia ler e que o `chicla archive` não sabe mover. `scripts/arquivar-estado.js` move-as, sem mudar uma letra,
+// não devia ler e que nada movia. `scripts/arquivar-estado.js` move-as, sem mudar uma letra,
 // para `docs/archive/status/`, e deixa as N mais recentes e uma linha de índice. Sem rede nem browser.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -53,7 +53,7 @@ test('nomeDoArquivo diz as rondas, da mais antiga à mais recente', () => {
 });
 
 test('o ficheiro de estado do projeto está arquivado: menos de 200 KB e no máximo 30 entradas «Last updated»', () => {
-    const nome = fs.readdirSync(RAIZ).find(f => /^SNIPER_PROJECT_STATUS-\d+\.md$/.test(f));
+    const nome = 'ESTADO.md'; // R483 (D404): até à R482, SNIPER_PROJECT_STATUS-N.md
     assert.ok(nome);
     const texto = fs.readFileSync(path.join(RAIZ, nome), 'utf8');
     assert.ok(texto.length < 200 * 1024, `${Math.round(texto.length / 1024)} KB: corre node scripts/arquivar-estado.js`);

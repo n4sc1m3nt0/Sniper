@@ -150,3 +150,46 @@ test('prepararRelease: nunca sobrepõe uma release que já está na pasta de sa�
     assert.equal(construidos, 0);
     assert.equal(fs.readFileSync(path.join(saida, 'latest.json'), 'utf8'), '{"antiga":true}');
 });
+
+// ---------- R483 (D404): o zip é o `git archive` da tag ----------
+const { execFileSync } = require('node:child_process');
+
+/** Um repositório git de mentira com dois ficheiros seguidos, um ignorado e a tag v2.0.12. */
+function repositorio() {
+    const raiz = pasta();
+    const git = (/** @type {string[]} */ a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { cwd: raiz, encoding: 'utf8' });
+    git(['init', '-q']);
+    fs.writeFileSync(path.join(raiz, 'version.mjs'), 'export const APP_VERSION = "2.0.12";\n');
+    fs.writeFileSync(path.join(raiz, 'CHANGELOG.md'), CHANGELOG);
+    fs.mkdirSync(path.join(raiz, 'src'));
+    fs.writeFileSync(path.join(raiz, 'src', 'a.js'), 'a\n');
+    fs.writeFileSync(path.join(raiz, '.gitignore'), 'segredo.log\n');
+    git(['add', '-A']);
+    git(['commit', '-q', '-m', 'um']);
+    git(['tag', 'v2.0.12']);
+    fs.writeFileSync(path.join(raiz, 'segredo.log'), 'da pasta de trabalho\n');
+    fs.writeFileSync(path.join(raiz, 'por-gravar.txt'), 'novo\n');
+    return { raiz, git };
+}
+
+test('R483: construirZipDaTag põe no zip só o que o git segue na tag, na raiz do zip', () => {
+    const { raiz } = repositorio();
+    const zip = path.join(pasta(), 'a.zip');
+    R.construirZipDaTag(raiz, zip, 'v2.0.12');
+    const nomes = execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).split('\n').filter(Boolean).filter(n => !n.endsWith('/')).sort();
+    assert.deepEqual(nomes, ['.gitignore', 'CHANGELOG.md', 'src/a.js', 'version.mjs']);
+    assert.throws(() => R.construirZipDaTag(raiz, path.join(pasta(), 'b.zip'), 'v9.9.9'), /git archive/);
+});
+
+test('R483: conferirTagNoHead só deixa construir com a tag no HEAD e o version.mjs e o CHANGELOG como na tag', () => {
+    const { raiz, git } = repositorio();
+    assert.doesNotThrow(() => R.conferirTagNoHead(raiz, 'v2.0.12'));
+    assert.throws(() => R.conferirTagNoHead(raiz, 'v9.9.9'), /tag/);
+    fs.appendFileSync(path.join(raiz, 'CHANGELOG.md'), 'mais\n');
+    assert.throws(() => R.conferirTagNoHead(raiz, 'v2.0.12'), /CHANGELOG\.md/);
+    git(['checkout', '-q', '--', 'CHANGELOG.md']);
+    fs.writeFileSync(path.join(raiz, 'src', 'a.js'), 'b\n');
+    git(['commit', '-qam', 'dois']);
+    assert.throws(() => R.conferirTagNoHead(raiz, 'v2.0.12'), /HEAD/);
+});
+

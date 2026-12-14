@@ -1,6 +1,6 @@
 // C5.5h (AC-U5, D376): «já vi as boas-vindas». Um ficheiro pequeno na raiz, a 0600, escrito pelo ajudante da C5.4a (`src/escritaPrivada.js`).
-// Guarda só «sim ou não» (nunca valores do `.env`); sem ele, ou ilegível, as boas-vindas contam como por ver. O nome está em `chicla.policy.json`
-// e no `.gitignore`: é do computador de quem usa a CLI e não entra numa entrega.
+// Guarda só «sim ou não» (nunca valores do `.env`); sem ele, ou ilegível, as boas-vindas contam como por ver. O nome está no
+// `.gitignore`: é do computador de quem usa a CLI e não entra numa entrega.
 import { createRequire } from 'node:module';
 import { statSync } from 'node:fs';
 

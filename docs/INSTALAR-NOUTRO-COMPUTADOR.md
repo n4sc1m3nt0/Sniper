@@ -1,6 +1,6 @@
 # Instalar noutro computador (release privada)
 
-Para instalar o bot noutro computador teu, ou para um colega o instalar no dele. Os passos de configuração e de teste sem risco estão em [OUTRO-ALUNO.md](OUTRO-ALUNO.md); aqui fica só o que é específico de mudar de máquina. A release é o zip que o `chicla make-delivery` verifica: não leva segredos, e não deve ser servida num endereço aberto a quem não conheças.
+Para instalar o bot noutro computador teu, ou para um colega o instalar no dele. Os passos de configuração e de teste sem risco estão em [OUTRO-ALUNO.md](OUTRO-ALUNO.md); aqui fica só o que é específico de mudar de máquina. A release é o zip que o `scripts/preparar-release.js` constrói com `git archive` a partir da tag: não leva segredos, e não deve ser servida num endereço aberto a quem não conheças.
 
 ## O que vem na release e o que não vem
 
@@ -14,7 +14,7 @@ Para instalar o bot noutro computador teu, ou para um colega o instalar no dele.
 2. Descompacta a release, entra na pasta e corre `npm install` e depois `npx playwright install chromium`.
 3. Cria o `.env` e o `config.json` a partir dos exemplos (ver [OUTRO-ALUNO.md](OUTRO-ALUNO.md), «Configurar»). Deixa `DRY_RUN=true`.
 4. `npm run login-manual` e faz o login à mão.
-5. `npm run check` (testes, tipos, manifesto e o resto das verificações do projeto) e `npm run preflight -- --login`.
+5. `npm run check` (testes, tipos e o resto das verificações do projeto) e `npm run preflight -- --login`.
 6. Para os alertas, preenche o ntfy e, se quiseres, o email no `.env` e no `config.json`, e testa com `npm run preflight -- --ntfy --email`. Cada pessoa usa o seu tópico e a sua chave; não reutilizes os de outra.
 
 ## O que só funciona no macOS hoje

@@ -8,14 +8,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { spawnSync } = require('node:child_process');
-const { opcoesDeLancamento, comandoChicla } = require('../src/processos');
+const { opcoesDeLancamento } = require('../src/processos');
 const { correrComando } = require('../src/pontosControlo');
 const { instalarHandlersShutdown } = require('../src/shutdown');
 const { etapas } = require('../scripts/check');
 
 const RAIZ = path.join(__dirname, '..');
 
-test('.gitattributes fixa os fins de linha em LF (o Git do Windows converteria para CRLF e estragava os hashes do Chicla)', () => {
+test('.gitattributes fixa os fins de linha em LF (o Git do Windows converteria para CRLF)', () => {
     const texto = fs.readFileSync(path.join(RAIZ, '.gitattributes'), 'utf8');
     assert.match(texto, /^\* text=auto eol=lf$/m);
     assert.match(texto, /^\*\.zip binary$/m);
@@ -42,28 +42,6 @@ test('correrComando: no macOS as opções ficam exatamente como eram; no Windows
     await correrComando('npm', ['run', 'x'], /** @type {any} */ (falso), 'win32');
     assert.deepEqual(vistas[0], { stdio: 'inherit' });
     assert.deepEqual(vistas[1], { stdio: 'inherit', shell: true });
-});
-
-test('comandoChicla corre o chicla pelo node, sem passar por node_modules/.bin (que no Windows é um .cmd)', () => {
-    const { comando, args } = comandoChicla(RAIZ);
-    assert.equal(comando, process.execPath);
-    assert.ok(path.isAbsolute(args[0]) && args[0].replaceAll('\\', '/').endsWith('chicla/src/cli.mjs'), args[0]);
-    assert.ok(fs.existsSync(args[0]));
-    const r = spawnSync(comando, [...args, '--help'], { encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /chicla/i);
-});
-
-test('check usa o chicla pelo node e mantém as etapas e os argumentos', () => {
-    const lista = etapas();
-    const ronda = lista.find(e => e.nome === 'Consistência da ronda Chicla');
-    const manifesto = lista.find(e => e.nome === 'Manifesto Chicla');
-    assert.ok(ronda && manifesto);
-    assert.equal(ronda.comando, process.execPath);
-    assert.equal(manifesto.comando, process.execPath);
-    assert.deepEqual(ronda.args.slice(-2), ['bump-round', '--verify']);
-    assert.deepEqual(manifesto.args.slice(-1), ['check-manifest']);
-    assert.ok(!ronda.args[0].includes('.bin'));
 });
 
 /** @param {string} plataforma */

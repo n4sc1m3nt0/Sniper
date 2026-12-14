@@ -96,8 +96,7 @@ test('agendar.js usa-o só como canal de saída: escreve em todas as fases e nad
     assert.doesNotMatch(main.slice(main.indexOf('criarEstadoAgendador(')), /estadoAgendador\.atualizar\([^)]*(config\.|process\.env|heartbeat|ntfy)/i, 'nada de config, ambiente ou monitor no ficheiro');
 });
 
-test('o ficheiro está no .gitignore e no chicla.policy.json (nunca vai num zip nem para o repositório)', () => {
+test('o ficheiro está no .gitignore (nunca vai num zip nem para o repositório)', () => {
     const raiz = path.join(__dirname, '..');
     assert.match(fs.readFileSync(path.join(raiz, '.gitignore'), 'utf8'), /^agendador\.estado\.json$/m);
-    assert.ok(JSON.parse(fs.readFileSync(path.join(raiz, 'chicla.policy.json'), 'utf8')).names.includes('agendador.estado.json'));
 });

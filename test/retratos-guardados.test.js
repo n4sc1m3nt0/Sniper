@@ -70,9 +70,7 @@ test('não deixa ficheiros temporários para trás e os ficheiros são só do do
     if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(p, 'ultimo.json')).mode & 0o077, 0);
 });
 
-test('a pasta por omissão é retratos/ e está coberta pela policy e pelo .gitignore', () => {
+test('a pasta por omissão é retratos/ e está coberta pelo .gitignore', () => {
     assert.equal(require('../src/retratosGuardados').PASTA_DOS_RETRATOS, 'retratos');
-    const policy = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'chicla.policy.json'), 'utf8'));
-    assert.ok(policy.paths.includes('retratos/'));
     assert.match(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8'), /^\/?retratos\/?$/m);
 });

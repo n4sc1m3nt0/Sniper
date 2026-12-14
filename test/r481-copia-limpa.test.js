@@ -64,8 +64,6 @@ const ESCRITOS_EM_EXECUCAO = [
     'otimizacao-1795597537140.json',                 // src/otimizar.js
     'resultado-1.json', 'pedidos-1.json', 'relatorio-1.md',
     'release/sniper-v2.1.0-beta.481.zip', 'release/NOTAS.md', 'release/latest.json', // scripts/preparar-release.js
-    'sniper-dump.zip',                               // chicla dump
-    'FILES.baseline.json',                           // chicla make-delivery (já não usado, §4)
     'node_modules/x/index.js', 'cli/node_modules/x/index.js',
     '.DS_Store', 'docs/.DS_Store', '.idea/workspace.xml',
 ];
@@ -78,8 +76,8 @@ test('R481: o .gitignore não esconde ficheiros do projeto', () => {
     // Um ficheiro seguido que o .gitignore apanha seria uma regra larga demais.
     assert.strictEqual(git(['ls-files', '-ci', '--exclude-standard']).trim(), '');
     assert.deepStrictEqual(
-        naoIgnorados(['package-lock.json', 'cli/package-lock.json', 'version.mjs', 'FILES.manifest', '.env.example']),
-        ['package-lock.json', 'cli/package-lock.json', 'version.mjs', 'FILES.manifest', '.env.example'],
+        naoIgnorados(['package-lock.json', 'cli/package-lock.json', 'version.mjs', 'ESTADO.md', '.env.example']),
+        ['package-lock.json', 'cli/package-lock.json', 'version.mjs', 'ESTADO.md', '.env.example'],
     );
 });
 

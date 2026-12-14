@@ -58,7 +58,5 @@ test('nenhum módulo de src lê "./config.json" à mão (só o config.js o nomei
 
 test('os perfis ficam fora das entregas e do git', () => {
     const raiz = path.join(__dirname, '..');
-    const politica = JSON.parse(fs.readFileSync(path.join(raiz, 'chicla.policy.json'), 'utf8'));
-    assert.ok([...(politica.paths || []), ...(politica.names || [])].some(x => x.replace(/\/$/, '') === 'configs'), 'chicla.policy.json tem de listar configs/');
     assert.match(fs.readFileSync(path.join(raiz, '.gitignore'), 'utf8'), /^configs\/$/m);
 });

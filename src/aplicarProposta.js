@@ -8,7 +8,7 @@
  * - proposta recusada (sem `config`), config atual ilegível, resultado que o `validarConfig` não aceita, ou nada a mudar;
  * - nome da cópia já existente (uma cópia nunca substitui outra).
  * Só as `unidadesCurriculares` mudam; o resto do config.json fica como está. A versão anterior vai, em texto exato, para `pastaDeCopias`
- * (por omissão `configs/anteriores/`, que a `chicla.policy.json` já cobre pelo `configs/`). A escrita é atómica (ficheiro temporário e
+ * (por omissão `configs/anteriores/`, que o `.gitignore` já cobre pelo `configs/`). A escrita é atómica (ficheiro temporário e
  * renomeação) e confirmada a seguir, relendo o ficheiro.
  */
 const fs = require('node:fs');

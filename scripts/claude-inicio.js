@@ -1,45 +1,38 @@
 #!/usr/bin/env node
-// Arranque de uma sessão do Claude Code (hook SessionStart em `.claude/settings.json`). Faz o que o CLAUDE.md §1 pede
+// Arranque de uma sessão do Claude Code (hook SessionStart em `.claude/settings.json`). Faz o que o CLAUDE.md §2 pede
 // antes de qualquer trabalho e deixa o resultado no contexto do agente (o que este programa escreve no stdout):
-//   1. instala as dependências (`npm ci`) se faltar o chicla em node_modules (numa sessão na nuvem a pasta vem vazia);
-//   2. corre `chicla bump-round --verify` e `chicla check-manifest` e mostra o que disseram;
-//   3. mostra o início do ficheiro de estado: as instruções, a impressão digital e só a entrada «Last updated» mais
-//      recente (o ficheiro inteiro tem centenas de KB).
-// Sai sempre com 0: uma verificação que falha é dita ao agente, que pára e avisa o dono (CLAUDE.md §1).
+//   1. instala as dependências (`npm ci`) se faltarem em node_modules;
+//   2. mostra o ramo e o `git status` (alterações que não são do agente não se mexem: pergunta-se ao dono);
+//   3. mostra o essencial do ESTADO.md: a versão, só a entrada «Last updated» mais recente, e as decisões em aberto com a
+//      próxima tarefa (o ficheiro inteiro é grande).
+// Sai sempre com 0: o que falha é dito ao agente, que avisa o dono.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const RAIZ = process.env.CLAUDE_PROJECT_DIR || path.join(__dirname, '..');
+const ESTADO = 'ESTADO.md'; // R483 (D404): até à R482, `SNIPER_PROJECT_STATUS-N.md`
 
-/** O ficheiro de estado com o N maior (`<PREFIXO>_PROJECT_STATUS-N.md`), ou null. */
-function ficheiroDeEstado(nomes) {
-    let melhor = null;
-    let maior = -1;
-    for (const nome of nomes) {
-        const m = /^[A-Z][A-Z0-9_]*_PROJECT_STATUS-(\d+)\.md$/.exec(nome);
-        if (m && Number(m[1]) > maior) { maior = Number(m[1]); melhor = nome; }
-    }
-    return melhor;
+/** O parágrafo (um bloco sem linhas em branco) que começa na linha `i`. */
+function paragrafo(linhas, i) {
+    let fim = i + 1;
+    while (fim < linhas.length && linhas[fim].trim() !== '') fim++;
+    return linhas.slice(i, fim).join('\n');
 }
 
-/** As linhas antes de «Current version», e da «Fingerprint» até ao fim da primeira entrada «Last updated». */
+/** A linha «Current version», a primeira entrada «Last updated» e o parágrafo das decisões em aberto (que diz a próxima tarefa). */
 function resumoDoEstado(texto) {
     const linhas = texto.split('\n');
-    const versao = linhas.findIndex(l => l.startsWith('**Current version:**'));
-    const impressao = linhas.findIndex(l => l.startsWith('**Fingerprint:**'));
-    const ultima = linhas.findIndex(l => l.startsWith('**Last updated (round'));
-    const partes = [linhas.slice(0, versao < 0 ? 0 : versao).join('\n')];
-    if (impressao >= 0 && ultima >= impressao) {
-        let fim = ultima + 1;
-        while (fim < linhas.length && linhas[fim].trim() !== '' && !linhas[fim].startsWith('**') && !linhas[fim].startsWith('#')) fim++;
-        partes.push(linhas.slice(impressao, fim).join('\n'));
+    const partes = [];
+    for (const inicio of ['**Current version:**', '**Last updated (round', '**Open decisions']) {
+        const i = linhas.findIndex(l => l.startsWith(inicio));
+        if (i >= 0) partes.push(paragrafo(linhas, i));
     }
-    return partes.join('\n').trim();
+    return partes.join('\n\n').trim();
 }
 
 function precisaDeInstalar(raiz, existe = fs.existsSync) {
-    return !existe(path.join(raiz, 'node_modules', 'chicla', 'package.json'));
+    return !existe(path.join(raiz, 'node_modules', 'typescript', 'package.json'));
 }
 
 function correr(comando, args) {
@@ -49,25 +42,22 @@ function correr(comando, args) {
 }
 
 function principal() {
-    const linhas = ['# Arranque da sessão (scripts/claude-inicio.js, CLAUDE.md §1)', ''];
+    const linhas = ['# Arranque da sessão (scripts/claude-inicio.js, CLAUDE.md §2)', ''];
     if (precisaDeInstalar(RAIZ)) {
         const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
         const r = correr(npm, ['ci', '--no-audit', '--no-fund']);
-        linhas.push(r.ok ? '- `npm ci`: dependências instaladas.' : `- \`npm ci\` FALHOU:\n\n${r.saida.split('\n').slice(-15).join('\n')}`);
+        linhas.push(r.ok ? '- `npm ci`: dependências instaladas.' : `- \`npm ci\` FALHOU:\n\n${r.saida.split('\n').slice(-15).join('\n')}`, '');
     }
-    if (precisaDeInstalar(RAIZ)) {
-        linhas.push('- Sem o chicla em node_modules: as verificações do §1 NÃO correram. Pára e avisa o dono.');
-    } else {
-        const { comandoChicla } = require('../src/processos');
-        const chicla = comandoChicla(RAIZ);
-        for (const args of [['bump-round', '--verify'], ['check-manifest']]) {
-            const r = correr(chicla.comando, [...chicla.args, ...args]);
-            linhas.push(`- \`chicla ${args.join(' ')}\`: ${r.ok ? 'passou' : 'FALHOU (pára e avisa o dono, CLAUDE.md §1)'}`, '', '```', r.saida, '```', '');
-        }
-    }
-    const nome = ficheiroDeEstado(fs.readdirSync(RAIZ));
-    if (nome) linhas.push(`## ${nome} (início; o resto abre-se a pedido)`, '', resumoDoEstado(fs.readFileSync(path.join(RAIZ, nome), 'utf8')));
-    else linhas.push('- Não há ficheiro de estado: diz isso ao dono antes de fazer o que quer que seja.');
+    const ramo = correr('git', ['branch', '--show-current']);
+    const estado = correr('git', ['status', '--short']);
+    const alteracoes = estado.saida.split('\n').filter(Boolean);
+    linhas.push(`- Ramo: \`${ramo.saida || '?'}\`.`);
+    linhas.push(alteracoes.length
+        ? `- \`git status\`: ${alteracoes.length} alteração(ões) por gravar. Se não forem tuas, não as mexas: pergunta ao dono.\n\n\`\`\`\n${alteracoes.slice(0, 20).join('\n')}\n\`\`\``
+        : '- `git status`: limpo.', '');
+    const caminho = path.join(RAIZ, ESTADO);
+    if (fs.existsSync(caminho)) linhas.push(`## ${ESTADO} (o essencial; o resto abre-se a pedido)`, '', resumoDoEstado(fs.readFileSync(caminho, 'utf8')));
+    else linhas.push(`- Não há ${ESTADO}: diz isso ao dono antes de fazer o que quer que seja.`);
     process.stdout.write(`${linhas.join('\n')}\n`);
 }
 
@@ -76,4 +66,4 @@ if (require.main === module) {
     process.exit(0);
 }
 
-module.exports = { ficheiroDeEstado, resumoDoEstado, precisaDeInstalar };
+module.exports = { resumoDoEstado, precisaDeInstalar, ESTADO };

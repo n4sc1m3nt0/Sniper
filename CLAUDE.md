@@ -1,64 +1,60 @@
-# CLAUDE.md — rules for the coding agent in this project
-status-prefix: SNIPER
+# CLAUDE.md — regras do agente neste projeto
 
-Written by `chicla init` and adapted to Claude Code in round 429 at the owner's request: the work is delivered through git, not zips, and a task has no size limit. Read all of these rules at the start of every session.
+O Sniper inscreve o dono nas turmas do InforEstudante (Universidade de Coimbra). É Node 22 ou superior com Playwright: a CLI (`cli/`, Ink/React, ESM) é a porta de entrada e o núcleo (`src/`) é CommonJS. Lê estas regras no início de cada sessão. Reescritas na ronda 483, a pedido do dono, quando o chicla saiu do projeto (D404).
 
-The app version is `APP_VERSION` in `version.mjs`, which is the one you edit; `package.json` keeps `2.0.0` and marks the project root for `chicla`.
+## 0. Onde se trabalha
 
-## 0. Claude Code in this project
+- **Na cópia do dono, no Mac:** `/Users/rodrigonascimento/Documents/Sniper`, diretamente no ramo `main`. Numa sessão na nuvem, os comandos e os ficheiros vão para essa máquina; a cópia da nuvem não se usa para trabalhar.
+- **Entregar é fazer push:** no fim de cada ronda, commit no `main` e `git push origin main`. Sem PRs, sem ramos de sessão, sem zips de entrega. O último commit no `main` é o ponto de restauro.
+- **O agendador corre desta pasta.** Antes de mudar código, vê se está a correr (`pgrep -fl agendar` e o fim do `agendador.log`). Perto da hora H não se mexe na pasta. Depois de uma ronda que mude o núcleo com o agendador ligado, diz ao dono para o voltar a arrancar. Uma CLI aberta pelo dono não se fecha.
+- **A versão** é `APP_VERSION` em `version.mjs`: `2.1.0-beta.N`, com N a ronda (D400). O `package.json` fica em `2.0.0`.
+- **Os hooks** em `.claude/settings.json` não se desligam nem se contornam. O SessionStart (`scripts/claude-inicio.js`) instala as dependências se faltarem e mostra o ramo, o `git status` e o essencial do `ESTADO.md`. O PreToolUse (`scripts/claude-guarda.js`) trava o modo real e as credenciais (§5, regras 1 e 2) e diz porquê. Quando te travar, muda o que estavas a fazer, nunca a guarda. Um comando de shell que só menciona essas palavras (um teste, uma mensagem de commit) também é travado: escreve esse texto com as ferramentas de edição de ficheiros.
 
-`.claude/settings.json` (in git) sets up two hooks; do not turn them off or work around them:
+## 1. Início de cada sessão
 
-- **SessionStart** (`scripts/claude-inicio.js`): installs the dependencies with `npm ci` when `node_modules/chicla` is missing, runs `chicla bump-round --verify` and `chicla check-manifest`, and prints the start of the status file (Instructions, Fingerprint, newest «Last updated»). Its output is already in your context: read it instead of running the same commands again.
-- **PreToolUse** (`scripts/claude-guarda.js`): stops the real mode and the credential files of §5 (rules 1 and 2) before a tool runs. When it stops you, it says why in Portuguese: change what you were doing, never the guard. A shell command that only mentions those words (a test, a commit message) is stopped too; write that text with the Edit or Write tool, which the guard judges by the file path.
+1. Lê o que o hook SessionStart escreveu. Se não correu, lê tu a linha «Current version», a entrada «Last updated» mais recente e o parágrafo «Open decisions» do `ESTADO.md`, e corre `git status`.
+2. Alterações no `git status` que não são tuas são do dono: não as mexes nem as juntas a um commit; pergunta.
+3. Lista na resposta as decisões em aberto, numeradas, cada uma com a tua sugestão e uma linha de razão, e espera pela resposta. «Está no ESTADO.md» não conta. Uma tarefa sem decisões em aberto começa logo. Faz o mesmo na resposta que fecha uma ronda, se surgirem decisões novas.
 
-`chicla` is a dev dependency: run it as `npx chicla <command>`.
+## 2. Como o dono responde
 
-**Emergency `/dump`.** If the owner writes `/dump` (or «dump»), stop what you are doing, run `npx chicla dump --outdir <a folder outside the repo>`, and hand over the zip (`*.zip` is in `.gitignore`; never commit it). No questions, no checks, no cleaning up first. To restore a dump in a new session: `npx chicla recovery <dump.zip>`. The last commit pushed to the session branch is also a restore point.
+O dono responde às decisões numeradas numa linha:
+- `ok` (ou `confirmo tudo`, `avança`): aceita todas as sugestões; regista-as e faz a tarefa.
+- `ok, 2 não`: aceita todas menos a 2, que fica em aberto.
+- `ok, 2: <texto>`: aceita todas, mas a 2 fica como o dono escreveu.
+- Sem decisões em aberto, `ok` é a «Próxima tarefa» do `ESTADO.md`.
 
-## 1. Start of every session
+Isto nunca cobre o que só o dono pode fazer: um gate, publicar uma release, apagar o que o projeto lista, mudar uma regra. Isso pergunta-se à parte e responde-se à parte.
 
-1. Read the SessionStart output: the checks and the start of `SNIPER_PROJECT_STATUS-N.md` (N is the round). If the hook did not run, do the same by hand (the status file's Instructions, item 1, then the two checks). If there is no status file, say so to the owner before doing anything else.
-2. If `bump-round --verify` or `check-manifest` failed, stop and report; do not work on top of a project whose files do not agree with each other.
-3. List the open decisions IN YOUR REPLY, numbered, each with your suggestion and a one-line reason, and wait for the owner to answer them before you start; a task with no open decision starts at once. «It is in the status file» does not count as a list. Do the same in the reply that ends a round, if new decisions came up.
+## 3. Como trabalhar
 
-## 1b. How the owner answers
+- **Uma ronda é uma tarefa do dono**, de qualquer tamanho. Uma tarefa grande parte-se em commits que deixam os testes verdes; a entrada do `ESTADO.md` diz o que está feito e o que falta. O que notares fora da tarefa, diz; não o corrijas em silêncio.
+- **Testes primeiro, e vê-los falhar.** Um teste que passa antes do código não protege nada.
+- **Parte de propósito a garantia que acabaste de construir** (mutantes) e vê o teste ficar vermelho. O que é perigoso (escrever, apagar, extrair) verifica-se com algo que não é o código que o fez.
+- **Diz o que não correste.** Uma verificação que não correu diz-se «não corrida», nunca «passou». Um gate (uma revisão, uma release, uma corrida noutra máquina) é do dono: nunca o dás por feito.
+- **Pergunta antes** de juntar uma dependência, apagar o que o projeto lista ou mudar uma regra.
+- Os testes correm na pasta de trabalho do dono, que tem os ficheiros dele fora do git. Um teste sobre o que vai para o repositório ou para a release olha para o que o git segue (`test/ajudas/git.js`), não para o disco.
 
-The owner answers the numbered decisions in one line:
-- `ok` (or `confirmo tudo`, `avança`): accept every suggestion; record them, then do the task.
-- `ok, 2 não`: accept all but 2, which stays open.
-- `ok, 2: <text>`: accept all, but 2 is as the owner wrote it.
-- With no decision open, `ok` means the task under «Next up».
+## 4. Fechar uma ronda
 
-This never covers what only the owner can do: a gate, publishing a release, deleting anything the project lists, changing a rule. Those are asked apart and answered apart.
+1. Corre `DRY_RUN=true npm run check` e, se `cli/` mudou, `npm --prefix cli test` e `node scripts/cobertura.js --cli`. Diz os números e o que não correu.
+2. `CHANGELOG.md`: uma secção nova no topo, `## Round N — <tarefa> (v2.1.0-beta.N)`.
+3. `ESTADO.md`: a linha `**Current version:** v2.1.0-beta.N (round N)`, uma entrada `**Last updated (round N):**` (um só parágrafo) acima das outras, e o parágrafo «Open decisions» com a próxima tarefa. Com mais de 30 entradas, corre `node scripts/arquivar-estado.js`. As decisões novas (Dnnn) vão para o `ROADMAP.md`.
+4. `version.mjs`: `APP_VERSION = "2.1.0-beta.N"`. O `test/r479-versao-beta.test.js` confere que a versão, o CHANGELOG e o ESTADO.md dizem a mesma ronda.
+5. Vê o `git status`: um ficheiro que não reconheces não entra. Um ficheiro que sai do projeto sai com `git rm` no mesmo commit. Commit com a mensagem `round N: <tarefa> (v2.1.0-beta.N)` e `git push origin main`.
+6. Comandos para o dono: a caixa de código só tem comandos, nunca um comentário (nem numa linha própria, nem no fim de uma). A explicação vai fora da caixa.
 
-## 2. How to work
+**Releases** (publicar é do dono: só quando ele pede). Cria-se a tag `v2.1.0-beta.N` no commit da ronda e envia-se. A tag clona-se para uma pasta temporária fora do projeto, onde se correm `npm ci`, `DRY_RUN=true npm run check` e `npm --prefix cli test`; só com tudo verde se segue. Na mesma cópia, `node scripts/preparar-release.js --tag v2.1.0-beta.N --saida <pasta>` constrói o zip com `git archive`, com só o que o git segue, na raiz do zip. Publica-se com `gh release create <tag> --repo n4sc1m3nt0/Sniper --prerelease`, com o zip, o `.sha256` e as notas. O `instalar.sh` instala sempre a release mais recente.
 
-- **A round is one task the owner gave**, of any size. Split a large one into commits that each leave the tests green, and say in the status entry what is done and what is left. Report what you notice outside the task; do not fix it silently.
-- **Tests first, and watch them fail.** A test that passes before the code is written protects nothing.
-- Break the guarantee you just built on purpose and see its test go red. Dangerous behaviour (writing, deleting, extracting) is checked by something other than the code that produced it.
-- **Say what you did not run.** A check that was not run is reported as not run, never as passed. A gate (a review, a release, a run on another machine) belongs to the owner: you never mark one done.
-- Ask before you add a dependency, delete anything the project lists, or change a rule.
+## 5. Regras do Sniper
 
-## 3. What never leaves the machine
+O bot age na conta real do dono na universidade. Estas regras estão acima de tudo o resto.
 
-Secrets and junk never go into git, a zip or a conversation: `.env` and `.env.*` (except `.env.example`), private keys and credential files, `node_modules/`, caches and operating-system files. `.gitignore` and `chicla.policy.json` list the project's own. Before a commit, look at `git status`: a file you do not recognise is not added. If you find a secret in the tree, say so and stop; do not copy it anywhere.
+1. **Nunca gravar a sério (este agente).** A regra é sobre as sessões do agente, não sobre o que o produto pode fazer (o iA pode armar o modo real, `ROADMAP.md`, D209). Nunca corras `inscrever` nem `agendar` com `DRY_RUN=false`, e nunca carregues em «Gravar» no site real, a não ser que o dono o peça nessa mesma mensagem. Os testes e os ensaios usam só o mock. A guarda trava qualquer comando de shell que escreva `DRY_RUN=false` e qualquer corrida do bot com o `.env` ou o ambiente a armar o modo real, a não ser que o comando comece por `DRY_RUN=true`. Quando o dono pede uma gravação real, é ele que corre o comando.
+2. **As credenciais nunca entram na conversa.** Nunca leias, mostres nem copies o `.env` (nem os `.env.*`, exceto o `.env.example`) nem o `auth.json`: têm a palavra-passe da universidade e os cookies da sessão. A guarda e a lista `deny` de `.claude/settings.json` impedem as ferramentas de os abrir. Os ficheiros de diagnóstico (`estado.json`, `agendador.estado.json`, `config.json`, `config.proposto.json`, os registos, `screenshots/`, `debug/`, `capturas/`, `retratos/`, `calendarios/`, `configs/`, `outputs/`) podem ler-se para diagnosticar um problema. Têm dados pessoais, e o `config.json` e os `configs/` têm o tópico privado do ntfy: cita deles só o que o diagnóstico precisa. Nenhum vai para o git nem para uma release (o `.gitignore` cobre-os; `test/r481-copia-limpa.test.js`). O produto tem a sua própria regra de privacidade, que os comentários do código citam como «regra 2»: a CLI nunca mostra um segredo e lê do `config.json` só o que uma decisão permite (D173).
+3. **Dados reais entram no repositório só anonimizados.** As fixtures capturadas do site real perdem primeiro os nomes, o número de estudante, os URLs das fotografias e os ids. Um seletor ou um parser só mudam com um teste contra uma fixture real, não só contra o mock escrito à mão.
+4. **Incerto não é falhado.** Quando uma gravação não se pode confirmar, o estado é «incerto»: reconcilia-se com a lista antes de gravar outra vez. Nunca em ciclo no «Gravar».
+5. **Uma aba, uma sessão por conta.** O site não permite duas sessões na mesma conta, nem várias abas (regra do dono; ver `docs/NOTAS-DE-DESENVOLVIMENTO.md`). O bot é para o dono se inscrever a si próprio: uma conta só, nunca várias, e nunca para inscrever outras pessoas (regra do dono, ronda 195). Não há limite de pedidos por segundo: a velocidade é um objetivo do produto.
+6. **Língua.** O conteúdo do projeto (código, comentários, registos, README, ROADMAP, ESTADO, CHANGELOG, este ficheiro) é em português.
 
-## 4. Closing a round
-
-1. Run the tests (`npm run check`, and `npm --prefix cli test` when `cli/` changed); report the numbers and what you did not run.
-2. Update the status file and `CHANGELOG.md`, edit `APP_VERSION` in `version.mjs`, then close the round: `npx chicla bump-round` (N becomes N+1, the fingerprint and `FILES.manifest` are rewritten and verified). Never bump over a LOST file in `check-manifest`: the bump rewrites the manifest and the loss would vanish from it.
-3. Commit everything with the message `round N: <task> (vX.Y.Z)`, as the history does, and push to the session branch. A file that leaves the project goes out with `git rm` in the same commit. No delivery zip, no `make-delivery`, no `git-plan`: git is the delivery.
-4. Never push to `main` and never open a pull request unless the owner asks for it.
-5. When you give commands to run, the code box holds commands only, never a comment (not on its own line, not at the end of one). The explanation goes in a separate reply outside the box.
-
-## 5. Rules of this project (Sniper)
-
-The bot acts on the owner's real university account (InforEstudante, Universidade de Coimbra). These rules come on top of the ones above.
-
-1. **Never save for real (this agent).** This rule is about the coding agent's own sessions, not about what the product may do (the iA may arm the real mode, `ROADMAP.md`, D209). Never run `inscrever` or `agendar` with `DRY_RUN=false`, and never click «Gravar» on the real site, unless the owner asks for it in that very message. Tests and rehearsals use the mock only. In Claude Code the guard stops any shell command that writes `DRY_RUN=false`, and any run of the bot while `.env` or the environment arms the real mode, unless the command starts with `DRY_RUN=true`; when the owner asks for a real save, he runs the command himself.
-2. **Credentials never enter the conversation.** Never read, print or copy `.env` (nor `.env.*`, except `.env.example`) or `auth.json`: they hold the university password and the session cookies. In Claude Code the guard and the `deny` list in `.claude/settings.json` stop the tools from opening them. The diagnostic files (`estado.json`, `agendador.estado.json`, `config.json`, `config.proposto.json`, the logs, `screenshots/`, `debug/`, `capturas/`, `retratos/`, `calendarios/`, `configs/`, `outputs/`) may be read to diagnose a problem: they hold personal data and `config.json` holds the private ntfy topic, so quote from them only what the diagnosis needs. None of them ever goes into git or a zip (§3 and rule 3; `.gitignore` and `chicla.policy.json`). The product keeps its own privacy rule, which code comments cite as «regra 2»: the CLI never shows a secret and reads from `config.json` only what a decision allows (D173). (Changed in round 474 at the owner's request: before, the diagnostic files were closed to the agent too.)
-3. **Real data enters the repo only anonymised.** Fixtures captured from the real site lose names, student number, photo URLs and ids first. A selector or a parser changes only with a test against a real fixture, not only against the hand-written mock.
-4. **Uncertain is not failed.** When a save cannot be confirmed, the state is «uncertain»: reconcile with the list before saving again. Never loop on «Gravar».
-5. **One tab, one session per account.** The site does not allow two sessions on the same account, nor several tabs (the owner's rule; see `docs/NOTAS-DE-DESENVOLVIMENTO.md`). The bot is for the owner to enrol himself: one account only, never several, and never to enrol other people (the owner's rule, round 195). There is no request-rate limit: speed is a goal of the product.
-6. **Language.** The content of this project (code comments, logs, README, ROADMAP, status entries) is in Portuguese, like the rest of the project. The instruction files of the kit stay in English.
+**O que nunca sai da máquina:** segredos e lixo nunca vão para o git, para um zip nem para uma conversa. Isso inclui o `.env` e os `.env.*` (exceto o `.env.example`), as chaves privadas e os ficheiros de credenciais, o `node_modules/`, as caches e os ficheiros do sistema operativo. O `.gitignore` tem a lista. Se encontrares um segredo na árvore, diz e pára: não o copies para lado nenhum.

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * P2c-2b-2 (D287): o `.ics` pessoal do utilizador (a agenda dele) vive em `calendarios/`, a pasta que a `chicla.policy.json` e o `.gitignore` cobrem.
+ * P2c-2b-2 (D287): o `.ics` pessoal do utilizador (a agenda dele) vive em `calendarios/`, a pasta que o `.gitignore` cobre.
  * `preferenciasHorario.calendarioIcs` é só o NOME de um ficheiro dessa pasta, nunca um caminho: assim nada se lê fora da pasta coberta. Lê um ficheiro
  * normal (nunca uma ligação simbólica, que podia apontar para fora) de tamanho limitado. Falha fechado: devolve a razão, nunca texto parcial.
  */

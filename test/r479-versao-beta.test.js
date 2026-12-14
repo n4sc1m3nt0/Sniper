@@ -10,18 +10,35 @@ const RAIZ = path.join(__dirname, '..');
 const { versaoDoApp, verificarTag } = require('../scripts/preparar-release');
 const { DO_DONO } = require('../scripts/beta-estavel');
 
+// R483 (D404): a ronda atual é a primeira secção do CHANGELOG (até à R482 era o número no nome do ficheiro de estado).
+// Estes testes são a verificação de consistência da ronda: a versão, o CHANGELOG e o ESTADO.md dizem a mesma ronda.
+const changelog = () => fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8');
+const estado = () => fs.readFileSync(path.join(RAIZ, 'ESTADO.md'), 'utf8');
+
 function rondaAtual() {
-    const ficheiros = fs.readdirSync(RAIZ).filter(f => /^SNIPER_PROJECT_STATUS-\d+\.md$/.test(f));
-    return Math.max(...ficheiros.map(f => Number(/-(\d+)\.md$/.exec(f)?.[1])));
+    const m = /^## Round (\d+) — .*\(v([^)]+)\)[ \t]*$/m.exec(changelog());
+    assert.ok(m, 'o CHANGELOG.md não tem nenhuma secção «## Round N — … (vX)»');
+    return Number(m[1]);
 }
 
 test('R479: a APP_VERSION é 2.1.0-beta.<ronda atual>', () => {
     assert.equal(versaoDoApp(RAIZ), `2.1.0-beta.${rondaAtual()}`);
 });
 
-test('R479: o ficheiro de estado diz a versão atual na linha «Current version»', () => {
-    const estado = fs.readFileSync(path.join(RAIZ, `SNIPER_PROJECT_STATUS-${rondaAtual()}.md`), 'utf8');
-    assert.match(estado, new RegExp(`^\\*\\*Current version:\\*\\* v${versaoDoApp(RAIZ).replaceAll('.', '\\.')} \\(round ${rondaAtual()},`, 'm'));
+test('R483: a primeira secção do CHANGELOG é a da versão atual e não há rondas acima dela', () => {
+    const m = /^## Round (\d+) — .*\(v([^)]+)\)[ \t]*$/m.exec(changelog());
+    assert.equal(m && m[2], versaoDoApp(RAIZ));
+    const rondas = [...changelog().matchAll(/^## Round (\d+) /gm)].map(x => Number(x[1]));
+    assert.equal(Math.max(...rondas), rondaAtual());
+});
+
+test('R479: o ESTADO.md diz a versão atual na linha «Current version»', () => {
+    assert.match(estado(), new RegExp(`^\\*\\*Current version:\\*\\* v${versaoDoApp(RAIZ).replaceAll('.', '\\.')} \\(round ${rondaAtual()}\\b`, 'm'));
+});
+
+test('R483: a primeira entrada «Last updated» do ESTADO.md é a da ronda atual', () => {
+    const m = /^\*\*Last updated \(round (\d+)\):\*\*/m.exec(estado());
+    assert.equal(Number(m && m[1]), rondaAtual());
 });
 
 test('R479: a release aceita 2.1.0-beta.N e recusa outros sufixos', () => {

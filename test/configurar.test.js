@@ -165,8 +165,6 @@ test('gravarProposta: escreve só config.proposto.json e nunca toca no config.js
     }
 });
 
-test('a proposta fica fora das entregas (chicla.policy.json e .gitignore)', () => {
-    const politica = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'chicla.policy.json'), 'utf8'));
-    assert.ok(politica.names.includes('config.proposto.json'));
+test('a proposta fica fora das entregas e do git (.gitignore)', () => {
     assert.match(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8'), /^config\.proposto\.json$/m);
 });

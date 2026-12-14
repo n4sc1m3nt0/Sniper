@@ -1,6 +1,6 @@
 'use strict';
 // B3 (audit R85, D79): o horário (.ics), o relatório e a otimização trazem dados pessoais (UCs, turmas, salas).
-// Por omissão vão para `outputs/`, que a policy do Chicla e o .gitignore já protegem, e não para a raiz,
+// Por omissão vão para `outputs/`, que o .gitignore já protege, e não para a raiz,
 // onde um `make-delivery` os levaria num zip.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -52,9 +52,7 @@ test('o otimizar e o relatório escolhem o destino por caminhoSaida (guarda cont
     assert.doesNotMatch(otimizar, /const destino = `otimizacao-/, 'o otimizar não pode escrever na raiz');
 });
 
-test('outputs/ está na policy e no .gitignore', () => {
-    const politica = JSON.parse(fs.readFileSync(path.join(RAIZ, 'chicla.policy.json'), 'utf8'));
-    assert.ok([...(politica.paths || []), ...(politica.names || [])].some(x => x.replace(/\/$/, '') === 'outputs'));
+test('outputs/ está no .gitignore', () => {
     assert.match(fs.readFileSync(path.join(RAIZ, '.gitignore'), 'utf8'), /^\/outputs\/$/m);
 });
 

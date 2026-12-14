@@ -11,7 +11,7 @@
  * "Voltar". Não precisa do config.json.
  *
  * ATENÇÃO: o que fica em capturas/ tem dados pessoais (nome, número de aluno,
- * horário). A pasta está no .gitignore e no chicla.policy.json; não a envies
+ * horário). A pasta está no .gitignore; não a envies
  * a ninguém. As fixtures que entram no repositório saem do anonimizador
  * (C0.2, fatia b).
  */

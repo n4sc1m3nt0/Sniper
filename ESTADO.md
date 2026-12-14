@@ -1,38 +1,10 @@
-# Project status
+# Estado do projeto
 
-Created by `chicla init`. This file is the memory of the project between sessions: the state, the decisions, the gates and the next task. Keep it true; the agent reads it first, every session.
+A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-## Instructions
+**Current version:** v2.1.0-beta.483 (round 483)
 
-1. **Cold start.** Read `CLAUDE.md`, then only the Instructions block, the Fingerprint paragraph and the newest «Last updated» entry of this file. One command prints exactly these:
-   ```
-   f=$(ls SNIPER_PROJECT_STATUS-*.md | sort -t- -k2 -n | tail -1); n=$(grep -n '^\*\*Current version:\*\*' $f | head -1 | cut -d: -f1); sed -n "1,$((n-1))p" $f; sed -n '/^\*\*Fingerprint:\*\*/,/^\*\*Last updated (round/p' $f
-   ```
-   Open everything else on demand: search for a term, do not re-read everything.
-2. **Short commands.** `next` means the task under «Next up».
-3. **Roadmap.** If the project has a `ROADMAP.md`, read only the part for the task at hand.
-4. **Map.** `CLAUDE.md` holds the rules; this file holds the process and the state; `CHANGELOG.md` holds what each round did.
-5. **Keep the docs true.** New work goes into the plan in its place, never done silently. Record what is finished.
-6. **History is never deleted.** Move old entries to an archive; do not erase them. `chicla archive` moves old CHANGELOG rounds (`--keep 10`) and Snapshot lines (`--snapshot`); `node scripts/arquivar-estado.js` moves old «Last updated» entries (keeps the 10 newest); `test/c54l-estado-arquivado.test.js` fails when this file passes 200 KB or 30 entries.
-7. **Round consistency.** The round in the changelog and in this file, the version in `version.mjs` and the newest files must agree.
-8. **Status file number.** `SNIPER_PROJECT_STATUS-N.md`, one running integer, raised by `chicla bump-round` each time a round closes.
-9. **App version.** Edit `APP_VERSION` in `version.mjs` in every output that changes the project.
-10. **Session-start check.** After item 1 run `chicla bump-round --verify`. If it fails, STOP and tell the owner; do not work on top of files that disagree.
-11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
-12. **Delivery.** Since round 429 the delivery is a git commit pushed to the session branch (`CLAUDE.md` §4): no zip, no `make-delivery`, no `git-plan`. Commands for the owner still go in a code box that holds commands only, never a comment; the explanation goes outside the box.
-
-**Current version:** v2.1.0-beta.482 (round 482, prefixo do ficheiro de estado: SNIPER)
-
-**Fingerprint:** seq=482 · app=version.mjs ·
-app_sha256_12=63f8cb5ebd33 (of everything below the app file's own
-fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
-changelog=CHANGELOG.md ·
-changelog_sha256_12=66810aaa8526 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 482) · matches the
-`STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
-`CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
-these three don't match what you're looking at, stop and see
-instructions item 11 above before doing anything else.
+**Last updated (round 483):** **Sem o chicla (D404):** o trabalho faz-se no `main` da cópia do dono no Mac, com push no fim de cada ronda; o chicla saiu (dependência, manifesto, policy, impressões digitais, etapas do check); o ficheiro de estado é o `ESTADO.md`; a release faz o zip com `git archive`; o CLAUDE.md foi reescrito. **Corrido:** `npm run check` no Mac; 9 de 9 mutantes vermelhos. **Não corrido:** a suite da `cli/` (só um comentário mudou). **Open decisions (R483): nenhuma.** **Próxima tarefa:** o comando `sniper` no terminal (R484), depois a pré-release.
 
 **Last updated (round 482):** **O primeiro Mac (D403):** a CLI abre por um caminho com um atalho; o universo do mock deixa de depender do V8 (o D7 passa à semente 327); os testes que trocam o HOME encontram os browsers. **Corrido:** `npm run check` e a suite da `cli/` (Linux); 7 de 7 mutantes vermelhos. **Não corrido:** a suite no Mac com a correção (na cópia limpa da release). **Open decisions (R482): nenhuma.** **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.482` a partir de uma cópia limpa no Mac, depois do merge; depois, a R5a (o site), que pede o G-24 e o `ok` à parte do dono.
 
@@ -133,7 +105,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R482): nenhuma** (D396 a D399 aceites com `ok`; D400 a D402 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** depois do merge, publicar a pré-release `v2.1.0-beta.482` a partir de uma cópia limpa no Mac (pedida pelo dono na R480), com o `npm run check` e a suite da `cli/` verdes lá; a tag `v2.1.0-beta.481` ficou sem release (apagá-la é do dono). Depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R483): nenhuma** (D396 a D399 aceites com `ok`; D400 a D402 e D404 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** o comando `sniper` no terminal (pedido do dono na R483: depois de instalado, escrever `sniper` abre a aplicação), e depois publicar a pré-release a partir de uma cópia limpa da tag, com os testes verdes lá; a tag `v2.1.0-beta.481` ficou sem release. Depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 

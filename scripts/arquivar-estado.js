@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// C5.4l (AN-B8, D373): arquiva as entradas «Last updated (round N)» antigas do ficheiro de estado, que o `chicla archive`
-// não sabe mover. Ficam as N mais recentes (por número de ronda) e uma linha de índice logo a seguir à última mantida;
+// C5.4l (AN-B8, D373): arquiva as entradas «Last updated (round N)» antigas do `ESTADO.md`. Ficam as N mais recentes (por número de ronda) e uma linha de índice logo a seguir à última mantida;
 // as outras vão, sem mudar uma letra e pela ordem em que estavam, para `docs/archive/status/status-archive-last-updated-<min>-<max>.md`.
 // Nada se apaga (instrução 6 do ficheiro de estado): antes de escrever, confirma que os parágrafos do original são os
-// mantidos mais os arquivados. Corre-se ANTES de escrever a entrada da ronda e o `chicla bump-round` vem depois.
+// mantidos mais os arquivados. Corre-se ANTES de escrever a entrada da ronda.
 //   node scripts/arquivar-estado.js [--manter N] [--dry-run]      (N por omissão: 10)
 'use strict';
 const fs = require('node:fs');
@@ -70,9 +69,8 @@ function principal() {
     const i = args.indexOf('--manter');
     const manter = i >= 0 ? Number(args[i + 1]) : 10;
     if (!Number.isInteger(manter) || manter < 1) throw new Error('--manter precisa de um inteiro a partir de 1');
-    const nome = fs.readdirSync(RAIZ).filter(f => /^[A-Z][A-Z0-9_]*_PROJECT_STATUS-\d+\.md$/.test(f))
-        .sort((a, b) => Number(/-(\d+)\.md$/.exec(b)?.[1]) - Number(/-(\d+)\.md$/.exec(a)?.[1]))[0];
-    if (!nome) throw new Error('Não encontrei o ficheiro de estado.');
+    const nome = 'ESTADO.md'; // R483 (D404): até à R482, `SNIPER_PROJECT_STATUS-N.md`
+    if (!fs.existsSync(path.join(RAIZ, nome))) throw new Error('Não encontrei o ESTADO.md.');
     const texto = fs.readFileSync(path.join(RAIZ, nome), 'utf8');
     const previa = partirEstado(texto, { manter, indice: 'x' });
     if (!previa.arquivado.length) { process.stdout.write(`Nada a arquivar: ${nome} tem ${manter} entradas ou menos.\n`); return; }

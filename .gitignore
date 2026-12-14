@@ -30,5 +30,3 @@ otimizacao-*.json
 release/
 prontidao.estado.json
 boas-vindas.vistas
-# Escrito pelo chicla make-delivery (já não usado, CLAUDE.md §4).
-FILES.baseline.json

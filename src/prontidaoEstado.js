@@ -7,7 +7,7 @@
  * Só entram estados e contagens, com a data da medida. Cada medida passa por uma lista fixa de campos: o que vier a mais (um utilizador,
  * um tópico do ntfy, uma turma) nunca chega ao disco. O que no ficheiro não passa a validação lê-se como «não medido» (por ver), nunca
  * como verde. A escrita é durável (o ficheiro vai para o disco antes do `rename`, a pasta depois), como a do `estado.json`.
- * O ficheiro fica na raiz do projeto e é só um resultado local; mantê-lo fora das entregas é uma mudança de regra (`chicla.policy.json`).
+ * O ficheiro fica na raiz do projeto e é só um resultado local; mantê-lo fora das entregas é uma mudança de regra (`.gitignore`).
  */
 const fs = require('node:fs');
 const path = require('node:path');

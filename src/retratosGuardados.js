@@ -1,8 +1,8 @@
 'use strict';
 /**
  * I6c (C3.10, D254): guarda a leitura da plataforma (o retrato de `src/retrato.js`) em `retratos/ultimo.json` e `retratos/AAAA-MM-DD.json`, e
- * lê a anterior, para o vigia (I6d) comparar. Só escreve na pasta dada (por omissão `retratos/<perfil>/`, que a `chicla.policy.json` e o `.gitignore` já
- * cobrem: os retratos têm dados pessoais). Guarda os últimos 14 dias; só apaga ficheiros que se chamem `AAAA-MM-DD.json` e sejam mais velhos.
+ * lê a anterior, para o vigia (I6d) comparar. Só escreve na pasta dada (por omissão `retratos/<perfil>/`, que o `.gitignore` já
+ * cobre: os retratos têm dados pessoais). Guarda os últimos 14 dias; só apaga ficheiros que se chamem `AAAA-MM-DD.json` e sejam mais velhos.
  *
  * Falha fechado: um retrato sem a forma certa não se guarda (e não estraga o que lá está); um `ultimo.json` estragado nunca devolve um retrato
  * (diz «ilegivel» ou «invalido»), para o vigia não o tomar por «primeira leitura» sem dizer. A escrita é atómica (temporário e renomeação),

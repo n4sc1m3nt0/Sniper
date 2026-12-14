@@ -1,6 +1,6 @@
 'use strict';
 // B3: os ficheiros gerados com dados pessoais (horário .ics, relatório, otimização) vão por omissão para
-// `outputs/`, que a policy do Chicla e o .gitignore já protegem; na raiz entrariam numa entrega.
+// `outputs/`, que o .gitignore já protege; na raiz entrariam numa entrega.
 const fs = require('node:fs');
 const path = require('node:path');
 

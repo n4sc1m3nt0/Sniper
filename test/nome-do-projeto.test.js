@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gerarIcs } = require('../src/calendario');
+const { seguidosPeloGit } = require('./ajudas/git');
 
 // R135: o projeto chama-se Sniper (D143). «InforEstudante» continua a ser o nome da plataforma
 // (URLs, variáveis INFORESTUDANTE_*, «verifica à mão no InforEstudante»); o que não pode voltar é o
@@ -12,18 +13,11 @@ const RAIZ = path.join(__dirname, '..');
 const NOME_ANTIGO = /inforestudante[-. ]bot|bot[-. ]inforestudante|INFORESTUDANTE_BOT/i;
 const FICHEIROS_VIVOS = /\.(?:js|mjs|json|md|plist)$/;
 const IGNORAR = [/^node_modules\//, /^cli\/node_modules\//, /^docs\/archive\//, /^docs\/mockup\//, /^docs\/AUDIT-RONDA-/, /^test\/fixtures\//,
-    /^CHANGELOG\.md$/, /^ROADMAP\.md$/, /^FILES\./, /package-lock\.json$/, /^(?:UC_)?SNIPER_PROJECT_STATUS-\d+\.md$/, /^test\/nome-do-projeto\.test\.js$/];
+    /^CHANGELOG\.md$/, /^ROADMAP\.md$/, /package-lock\.json$/, /^ESTADO\.md$/, /^test\/nome-do-projeto\.test\.js$/];
 
+// R483: só o que o git segue; a pasta de trabalho do dono tem configurações e registos dele (fora do git) que não contam.
 function ficheirosVivos() {
-    const lista = [];
-    (function visitar(pasta) {
-        for (const item of fs.readdirSync(pasta, { withFileTypes: true })) {
-            const rel = path.relative(RAIZ, path.join(pasta, item.name)).split(path.sep).join('/');
-            if (item.isDirectory()) { if (item.name !== '.git' && !IGNORAR.some(r => r.test(`${rel}/`))) visitar(path.join(pasta, item.name)); }
-            else if (FICHEIROS_VIVOS.test(item.name) && !IGNORAR.some(r => r.test(rel))) lista.push(rel);
-        }
-    })(RAIZ);
-    return lista.sort();
+    return seguidosPeloGit('.').filter(rel => FICHEIROS_VIVOS.test(path.basename(rel)) && !IGNORAR.some(r => r.test(rel))).sort();
 }
 
 test('o nome antigo do bot não aparece em nenhum ficheiro vivo (exceto o sufixo dos UID do .ics, que tem de ficar estável)', () => {
