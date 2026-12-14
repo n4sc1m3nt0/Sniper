@@ -72,7 +72,7 @@ test('D5: o iA contra o mock lista as UCs, propõe turmas com horário para toda
 
 test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e propõe uma turma por UC e tipo, sem nenhuma de fora', { timeout: 240000 }, async () => {
     const { gerarUniverso } = require('../mock/universo');
-    const SEED = 12; // 4 UCs, 10 tipos de turma, com solução sem sobreposições
+    const SEED = 12; // 4 UCs, 8 tipos de turma (um deles «T/TP», D6), com solução sem sobreposições
     const porta = await portaLivre();
     const outro = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) }, stdio: ['ignore', 'ignore', 'ignore'] });
     try {
@@ -87,7 +87,7 @@ test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e 
         assert.equal(codigos.length, universo.length, lista.stdout + lista.stderr);
         const proposta = corre(['--ucs', codigos.join(',')]);
         assert.equal(proposta.status, 0, proposta.stdout + proposta.stderr);
-        const escolhas = proposta.stdout.split('\n').filter(l => /^UC Sintética \S+ [A-Z]+: [A-Z]+\d+\s+\(/.test(l));
+        const escolhas = proposta.stdout.split('\n').filter(l => /^UC Sintética \S+ [A-Z]+(?:\/[A-Z]+)*: [A-Z]+(?:\/[A-Z]+)*\d+\s+\(/.test(l));
         assert.equal(escolhas.length, universo.reduce((n, uc) => n + uc.tabelas.length, 0), proposta.stdout);
         assert.doesNotMatch(proposta.stdout, /UC\(s\) de fora|Nenhuma UC/, proposta.stdout);
         assert.match(proposta.stdout, /Proposta escrita em /);

@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	b54c55b6	48910
+CHANGELOG.md	207e8676	50947
 CLAUDE.md	559bc2d3	7832
 README.md	6b43a7b6	36964
-ROADMAP.md	1512a2eb	214917
-SNIPER_PROJECT_STATUS-457.md	7725580e	31705
+ROADMAP.md	02b6c200	214930
+SNIPER_PROJECT_STATUS-458.md	e52f006d	32362
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -487,7 +487,7 @@ docs/modelo/SNIPER-CLI-INK.html	b9e48d10	204290
 docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
 mock/servidor.js	b6fceb7f	29479
-mock/universo.js	c9efabef	5362
+mock/universo.js	9c60bf8e	5741
 package-lock.json	894fee07	15136
 package.json	af46ca24	2049
 scripts/arquivar-estado.js	06b20bf8	5299
@@ -510,9 +510,9 @@ src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	11766b5e	9029
 src/cicloDeInscricao.js	64d5d9e4	13144
 src/ciclos.js	5f297c1d	5674
-src/config.js	88aca041	14442
+src/config.js	fec013d5	14500
 src/configurar-cli.js	fcb8784e	2031
-src/configurar.js	bb2a00e8	8912
+src/configurar.js	6152c2b6	8983
 src/custosDoDia.js	93572a4b	13069
 src/datasLista.js	cd9ec5cb	5432
 src/deriva.js	7dbe55d7	4854
@@ -541,7 +541,7 @@ src/hostGuard.js	b5b47493	4313
 src/hostMacos.js	2902d950	3534
 src/ics-cli.js	4db00ca7	4546
 src/indisponiveis.js	d8ea4ba6	4857
-src/inscrever.js	c3623ccb	37029
+src/inscrever.js	95ef71ca	37073
 src/inscricaoPorOpcoes.js	a243b0e7	8085
 src/inscricaoPorPerfis.js	4d61e231	12593
 src/latencia.js	ff55b76c	1813
@@ -569,7 +569,7 @@ src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
 src/prontidao.js	0e314128	7446
 src/prontidaoEstado.js	880d907d	12745
-src/proposta.js	7faf56d4	14621
+src/proposta.js	7a6b8e78	14677
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
 src/relogio.js	bde6c049	3532
@@ -584,7 +584,7 @@ src/selecaoDeUCs.js	7b6599ee	1894
 src/shutdown.js	d877c8d5	1780
 src/telemetria.js	17851423	2103
 src/testarFluxoSemelhante.js	1c3716e8	14300
-src/turmaNaLista.js	752c2040	735
+src/turmaNaLista.js	4649d38d	1383
 src/turmasDaPagina.js	ad65055e	3909
 src/verificar.js	4d3c0ed5	7362
 src/vigia-plataforma-cli.js	8312849b	3006
@@ -601,7 +601,7 @@ test/anonimizar-aluno.test.js	130bcdca	6551
 test/anonimizar-campos-feed.test.js	f33ff350	4225
 test/anonimizar-docentes.test.js	2e11f33c	7187
 test/anonimizar.test.js	f041a25b	5745
-test/aplicar-proposta.test.js	eb7226bb	5821
+test/aplicar-proposta.test.js	1f6eda43	5817
 test/autopiloto.test.js	83431d47	13029
 test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/beta-b1-aquecimento.test.js	ac745b77	1384
@@ -618,8 +618,9 @@ test/beta-d2-preferencias-no-ia.test.js	fc8d829e	8444
 test/beta-d27-sem-vagas.test.js	306c6638	4088
 test/beta-d3-proposta-vazia-diz-porque.test.js	6e1ee8e6	3338
 test/beta-d4-hora-h-na-cli.test.js	7faf9d48	5497
-test/beta-d5-ia-contra-o-mock.test.js	f14094c7	6277
+test/beta-d5-ia-contra-o-mock.test.js	3015782f	6326
 test/beta-d5-universo-sintetico.test.js	e2e1f253	5883
+test/beta-d6-formatos-de-turma.test.js	26b78809	8008
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -649,7 +650,7 @@ test/cli-tools.test.js	d88cd8cc	7952
 test/config-exemplo.test.js	886be5ca	1987
 test/config-shutdown.test.js	424db7d0	2937
 test/configurar-mock.test.js	6365b282	5213
-test/configurar.test.js	f7cefed9	9587
+test/configurar.test.js	2519539a	9720
 test/confirmacao-lista.test.js	0a8b66bb	3329
 test/conflitos-reserva.test.js	880edfed	3829
 test/contrato-fixtures.test.js	8275aa9b	13763
@@ -752,7 +753,7 @@ test/preflight-email.test.js	66a75780	5285
 test/preparar-release.test.js	8e612131	8933
 test/primeira-leitura.test.js	34b75fa4	4725
 test/prontidao-fora-da-entrega.test.js	64d6df4e	1202
-test/proposta.test.js	a1c4f224	12324
+test/proposta.test.js	ddb2567b	12632
 test/propriedades-parsers.test.js	abb2bc4d	2626
 test/r289-notas-fora-da-tarefa.test.js	ebae4f38	2738
 test/reentrada-5xx.test.js	91c2a6d4	5022
@@ -787,4 +788,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	f6c195f9	2636
 tsconfig.json	33c0ccb9	627
-version.mjs	8fdfb0db	449
+version.mjs	4b929524	449

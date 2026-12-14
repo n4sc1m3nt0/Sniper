@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=457 · app=version.mjs ·
-app_sha256_12=fe1d4028dc06 (of everything below the app file's own
+**Fingerprint:** seq=458 · app=version.mjs ·
+app_sha256_12=9cdc8a7fb08b (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=68f24fce8d9f (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 457) · matches the
+changelog_sha256_12=7526b6661f1d (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 458) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 458):** **D6 feita** (decisão 17): o iA, os perfis e a lista de inscrições aceitam o formato «T/TP» (visto na fixture real 08), e o universo sintético mostra-o; corrigido um defeito do dia D em que «T/TP1» na lista se lia «TP1» e o bot desistia da UC. **Corrido:** `npm run check`; 13 de 13 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o site real. **Open decisions (R458): nenhuma.** **Próxima tarefa:** a **D7** (decisão 14: propor com sobreposição inevitável, com «sim» próprio).
 
 **Last updated (round 457):** **decisão 27 feita** (aceite com `ok`): com as inscrições abertas, uma turma «Sem vagas» só fica na proposta do iA se nenhuma outra couber sem sobreposições, e o motivo di-lo; antes da abertura nada muda. **Corrido:** `npm run check`; 5 de 5 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o site real. **Open decisions (R457): nenhuma.** **Próxima tarefa:** a **D6** (decisão 17: mais formatos de código de turma, só o que o universo mostrar).
 
@@ -62,6 +64,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 458: D6, o formato de turma «T/TP» no iA, nos perfis e na lista.
 - Done: round 457: decisão 27, turmas «Sem vagas» só quando nenhuma outra cabe.
 - Done: round 456: beta D5 (decisão 15): universo sintético e testes de propriedades.
 - Done: round 455: beta D5 (U14): o iA de ponta a ponta contra o mock.
@@ -98,7 +101,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R457): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D6 (decisão 17 da R440): mais formatos de código de turma, só o que o universo mostrar. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R458): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **D7** (decisão 14: propor com sobreposição inevitável, com um «sim» próprio, porque pode ir contra as regras da faculdade). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

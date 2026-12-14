@@ -80,13 +80,15 @@ test('uma UC com TP e PL escolhe uma turma de cada tipo e a config usa perfis', 
     assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { TP: ['TP1'], PL: ['PL2'] } }] });
 });
 
-test('um tipo que não cabe em perfis (T/TP) só entra se for o único da UC', () => {
-    const so = retrato([uc('1', 'Alfa', [turma('T/TP1', [ev(14, '09:00', '11:00')])])]);
-    assert.deepEqual(propostaDeTurmas(so).config, { unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['T/TP1'] }] });
-    const misto = retrato([uc('1', 'Alfa', [turma('T/TP1', [ev(14, '09:00', '11:00')]), turma('PL1', [ev(15, '09:00', '11:00')])])]);
+test('um tipo que não cabe em perfis só entra se for o único da UC; o T/TP cabe desde a D6 (decisão 17)', () => {
+    const so = retrato([uc('1', 'Alfa', [turma('T-P1', [ev(14, '09:00', '11:00')])])]);
+    assert.deepEqual(propostaDeTurmas(so).config, { unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['T-P1'] }] });
+    const misto = retrato([uc('1', 'Alfa', [turma('T-P1', [ev(14, '09:00', '11:00')]), turma('PL1', [ev(15, '09:00', '11:00')])])]);
     const p = propostaDeTurmas(misto);
     assert.deepEqual(p.excluidas, [{ uc: 'Alfa', motivo: 'tipo-sem-perfil' }]);
     assert.deepEqual(p.escolhas, []);
+    const comTTP = retrato([uc('1', 'Alfa', [turma('T/TP1', [ev(14, '09:00', '11:00')]), turma('PL1', [ev(15, '09:00', '11:00')])])]);
+    assert.deepEqual(propostaDeTurmas(comTTP).config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { 'T/TP': ['T/TP1'], PL: ['PL1'] } }] });
 });
 
 test('P2b3: sem hipótese de evitar sobreposições e com o orçamento esgotado, a proposta é recusada e diz que a procura ficou incompleta; sem nada para propor é «vazia»', () => {

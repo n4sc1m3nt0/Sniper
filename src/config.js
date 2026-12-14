@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const { validarIndisponiveis } = require('./indisponiveis');
 const { validarCalendarioIcs } = require('./calendarioIcs');
 const { validarCustosDoDia } = require('./custosDoDia');
+const { TIPO_DE_TURMA } = require('./turmaNaLista');
 
 /**
  * `perfis` (C1.9): uma turma por tipo de aula (TP, PL, ...), com alternativas
@@ -20,7 +21,7 @@ function validarPerfis(uc, campo, erros) {
     const todas = [];
     for (const [tipo, lista] of Object.entries(perfis)) {
         const caminho = `${campo}.perfis.${tipo}`;
-        if (!/^[A-Z]+$/.test(tipo)) { erros.push(`${caminho}: o tipo tem de ser só letras maiúsculas (TP, PL, ...).`); continue; }
+        if (!TIPO_DE_TURMA.test(tipo)) { erros.push(`${caminho}: o tipo tem de ser letras maiúsculas (TP, PL, T/TP, ...).`); continue; }
         if (!Array.isArray(lista) || lista.length === 0) { erros.push(`${caminho} tem de ser uma lista com pelo menos uma turma.`); continue; }
         for (const turma of lista) {
             if (typeof turma !== 'string' || !turma.trim()) erros.push(`${caminho} só pode ter texto não vazio.`);

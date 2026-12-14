@@ -33,6 +33,7 @@ const {
 const { exigirServidorDisponivel } = require('./estadoHttp');
 const { criarRotaPorPerfis } = require('./inscricaoPorPerfis');
 const { criarRotaPorOpcoes } = require('./inscricaoPorOpcoes');
+const { codigosNoTexto } = require('./turmaNaLista');
 const { linhasPelaColunaTurma, caixasPelaColunaInscrever, marcadasNaColuna, idsDaLinha } = require('./segundoCaminho');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
@@ -379,7 +380,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         return (await reentrarNaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de tentar ler a lista; tento na ronda seguinte' };
     }
     memoria.lida = true;
-    const codigos = naLista.match(/[A-Z]+\d+/g) || [];
+    const codigos = codigosNoTexto(naLista);
     const grupos = uc.perfis ? perfisDaUC(uc) : [{ perfil: null, opcoes: uc.opcoes || [] }];
     const encontrados = new Map();
     for (const grupo of grupos) {

@@ -142,12 +142,12 @@ test('propostaDeConfig: UC da lista sem página lida, ou página de outra UC, d�
     assert.match(avisos[0], /UC Dois.*página não lida/);
 });
 
-test('propostaDeConfig: tipo que não cabe em perfis (T/TP) com outro tipo dá aviso', () => {
+test('propostaDeConfig: tipo que não cabe em perfis com outro tipo dá aviso; o T/TP cabe desde a D6', () => {
     const { propostaDeConfig } = require('../src/configurar');
     const lista = [{ codigo: '1', nome: 'UC Um', regime: '', turmasGravadas: '', inicio: '', fim: '' }];
-    const paginas = [{ codigo: '1', nome: 'UC Um', estado: 'inscricoes_abertas', turmas: ['T/TP1', 'PL1'] }];
-    const { avisos } = propostaDeConfig(lista, paginas);
-    assert.ok(avisos.some(a => /T\/TP/.test(a) && /perfis/.test(a)), JSON.stringify(avisos));
+    const { avisos } = propostaDeConfig(lista, [{ codigo: '1', nome: 'UC Um', estado: 'inscricoes_abertas', turmas: ['T-P1', 'PL1'] }]);
+    assert.ok(avisos.some(a => /T-P/.test(a) && /perfis/.test(a)), JSON.stringify(avisos));
+    assert.deepEqual(propostaDeConfig(lista, [{ codigo: '1', nome: 'UC Um', estado: 'inscricoes_abertas', turmas: ['T/TP1', 'PL1'] }]).avisos, []);
 });
 
 test('gravarProposta: escreve só config.proposto.json e nunca toca no config.json', () => {

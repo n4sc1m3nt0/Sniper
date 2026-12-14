@@ -23,6 +23,7 @@ const { conflitos, tipoTurma } = require('./horarios');
 const { podarCadeias } = require('./cadeiasDeRecurso');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
+const { TIPO_DE_TURMA } = require('./turmaNaLista');
 
 // Beta D1: sem o motivo da ordem, uma escolha sem preferências que pesem ficava sem motivo nenhum; diz-se isso mesmo.
 const NENHUMA_PREFERENCIA = 'nenhuma preferência pesou nesta escolha';
@@ -86,7 +87,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         /** @type {Map<string, typeof comHorario>} */
         const porTipo = new Map();
         for (const t of comHorario) porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), t]);
-        if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !/^[A-Z]+$/.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
+        if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !TIPO_DE_TURMA.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
         porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: uc.inicio ?? null });
         for (const [tipo, turmas] of porTipo) {
             const rotulo = `${uc.codigo}|${tipo}`;

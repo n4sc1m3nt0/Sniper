@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Beta D5, 2.ª parte (decisão 15 da R440): um universo sintético de cursos, gerado a partir de uma seed, para provar «qualquer aluno» sem dados
- * de outros alunos. Cada universo tem de 3 a 7 UCs; cada UC de 1 a 3 tipos de turma (T, TP, PL, OT), cada tipo de 1 a 6 turmas com códigos às
+ * de outros alunos. Cada universo tem de 3 a 7 UCs; cada UC de 1 a 3 tipos de turma (T, TP, PL, OT, e o «T/TP» da D6 em vez de T e TP), cada tipo de 1 a 6 turmas com códigos às
  * vezes salteados (TP1, TP3, TP10), um horário semanal de 1 a 3 horas entre as 8h e as 20h, de segunda a sexta, e algumas turmas sem vagas.
  *
  * - `gerarUniverso(seed)`: as UCs no formato do mock (`mock/servidor.js` serve-as com `MOCK_UNIVERSO=<seed>`).
@@ -41,7 +41,10 @@ function gerarUniverso(seed) {
     const ucs = [];
     const nUcs = inteiro(3, 7);
     for (let u = 1; u <= nUcs; u++) {
-        const tipos = [...TIPOS].sort(() => r() - 0.5).slice(0, inteiro(1, 3)).sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b));
+        const sorteados = [...TIPOS].sort(() => r() - 0.5).slice(0, inteiro(1, 3)).sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b));
+        // D6 (decisão 17): metade das UCs que sorteiam T e TP juntam-nos num só tipo «T/TP», como a Estatística no site real (fixture 08).
+        const juntar = sorteados.includes('T') && sorteados.includes('TP') && r() < 0.5;
+        const tipos = juntar ? ['T/TP', ...sorteados.filter(t => t !== 'T' && t !== 'TP')] : sorteados;
         const tabelas = tipos.map(tipo => {
             const n = inteiro(1, 6);
             /** @type {TurmaDoMock[]} */
