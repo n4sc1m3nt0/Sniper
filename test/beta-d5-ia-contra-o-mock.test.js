@@ -124,3 +124,25 @@ test('D7: com um universo sem horário possível, o iA recusa e diz que é inevi
         fs.rmSync(pastaD7, { recursive: true, force: true });
     }
 });
+
+test('D8: `npm run compatibilidade` contra o mock escreve o relatório em outputs/, sem os nomes nem os códigos das UCs, e não escreve a proposta', { timeout: 240000 }, () => {
+    const lista = correr(['--listar']);
+    const ucs = [...lista.stdout.matchAll(/^UC (\d{8}) (.+)$/gm)].map(m => ({ codigo: m[1], nome: m[2].trim() }));
+    assert.equal(ucs.length, 5, lista.stdout);
+    const pastaD8 = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d8-'));
+    try {
+        const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'compatibilidade-cli.js')], { cwd: pastaD8, env: { ...env, HOME: pastaD8 }, encoding: 'utf8', timeout: 90000 });
+        assert.equal(r.status, 0, r.stdout + r.stderr);
+        const saidas = path.join(pastaD8, 'outputs');
+        const ficheiro = fs.readdirSync(saidas).find(f => /^compatibilidade-\d{4}-\d{2}-\d{2}\.txt$/.test(f));
+        assert.ok(ficheiro, r.stdout);
+        const texto = fs.readFileSync(path.join(saidas, String(ficheiro)), 'utf8');
+        assert.match(texto, /^UCs na lista: 5; com página lida: 5; sem turmas: 0\.$/m);
+        assert.match(texto, /Formas de turma que o Sniper não conhece: nenhuma\./);
+        for (const uc of ucs) assert.ok(!texto.includes(uc.nome) && !texto.includes(uc.codigo), 'o relatório tem uma UC do aluno');
+        assert.match(r.stdout, /Relatório escrito em .*compatibilidade-/);
+        assert.deepEqual(fs.readdirSync(pastaD8).sort(), ['outputs'], 'o relatório só escreve em outputs/ (nem a proposta, nem a configuração)');
+    } finally {
+        fs.rmSync(pastaD8, { recursive: true, force: true });
+    }
+});

@@ -100,6 +100,8 @@
     "src/segundoCaminho.js",
     "src/vigiaDiaria.js",
     "src/preferenciasSimples.js",
-    "src/horaHManual.js"
+    "src/horaHManual.js",
+    "src/compatibilidade.js",
+    "src/compatibilidade-cli.js"
   ]
 }

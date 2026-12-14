@@ -24,6 +24,8 @@ Tudo se faz na CLI, sem editar ficheiros à mão:
 
 Comandos avançados, para quem prefere o terminal: `npm run autopiloto` (a mesma proposta do iA, em texto) e `npm run preflight -- --login` (verifica a conta, as UCs e as turmas, sem gravar).
 
+Se o iA não perceber alguma coisa do teu curso (uma UC de fora, uma forma de turma que não conhece), corre `npm run compatibilidade` e envia o ficheiro que ele escreve em `outputs/` a quem mantém o Sniper: diz só a forma do que o site te mostrou, sem nomes, códigos, docentes nem horários.
+
 ## Testar sem risco
 
 1. O bot **simula por omissão**. O cabeçalho da CLI, o registo e o push dizem «SIMULAÇÃO».

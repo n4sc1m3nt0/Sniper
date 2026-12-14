@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	930aed1f	53194
+CHANGELOG.md	24c646ac	55128
 CLAUDE.md	559bc2d3	7832
-README.md	6b43a7b6	36964
-ROADMAP.md	a1b81226	214943
-SNIPER_PROJECT_STATUS-459.md	289a0d52	33008
+README.md	eee65cbf	37954
+ROADMAP.md	5374f767	214971
+SNIPER_PROJECT_STATUS-460.md	7a3f6b8b	33704
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -245,7 +245,7 @@ docs/DESIGN-iA.md	2d5ecedf	40081
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/NOTAS-DE-DESENVOLVIMENTO.md	63750317	30532
-docs/OUTRO-ALUNO.md	874c757c	3539
+docs/OUTRO-ALUNO.md	086deedc	3836
 docs/PLANO-CLI-NOVA.md	6ed2d8e9	15065
 docs/PLANO-DE-IMPLEMENTACAO.md	b3dac739	5638
 docs/PLANO-VARIOS-SISTEMAS.md	72964c6f	16457
@@ -490,7 +490,7 @@ mock/replay.js	735d25be	916
 mock/servidor.js	b6fceb7f	29479
 mock/universo.js	9c60bf8e	5741
 package-lock.json	894fee07	15136
-package.json	af46ca24	2049
+package.json	274a45d1	2107
 scripts/arquivar-estado.js	06b20bf8	5299
 scripts/check.js	3f4cfa8e	2648
 scripts/claude-guarda.js	38d98211	6645
@@ -511,6 +511,8 @@ src/calendarioIcs.js	0064d92c	3193
 src/capturar.js	11766b5e	9029
 src/cicloDeInscricao.js	64d5d9e4	13144
 src/ciclos.js	5f297c1d	5674
+src/compatibilidade-cli.js	436b3cce	3101
+src/compatibilidade.js	09ccb3c6	7058
 src/config.js	fec013d5	14500
 src/configurar-cli.js	fcb8784e	2031
 src/configurar.js	6152c2b6	8983
@@ -619,10 +621,11 @@ test/beta-d2-preferencias-no-ia.test.js	fc8d829e	8444
 test/beta-d27-sem-vagas.test.js	306c6638	4088
 test/beta-d3-proposta-vazia-diz-porque.test.js	6e1ee8e6	3338
 test/beta-d4-hora-h-na-cli.test.js	7faf9d48	5497
-test/beta-d5-ia-contra-o-mock.test.js	acfe52da	8545
+test/beta-d5-ia-contra-o-mock.test.js	63350fd3	10159
 test/beta-d5-universo-sintetico.test.js	e2e1f253	5883
 test/beta-d6-formatos-de-turma.test.js	26b78809	8008
 test/beta-d7-sobreposicao-inevitavel.test.js	0c0fc8d1	9527
+test/beta-d8-compatibilidade.test.js	7aa323ee	7871
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -788,6 +791,6 @@ test/vigia-diferenca.test.js	61ea6735	8530
 test/vigia-mock.test.js	b7ac07d9	3661
 test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
-tsconfig.estrito.json	f6c195f9	2636
+tsconfig.estrito.json	86e7e221	2700
 tsconfig.json	33c0ccb9	627
-version.mjs	03a21194	449
+version.mjs	f812f6e6	449

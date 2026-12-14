@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=459 · app=version.mjs ·
-app_sha256_12=b6a511fcecda (of everything below the app file's own
+**Fingerprint:** seq=460 · app=version.mjs ·
+app_sha256_12=a923bbe04c22 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=2c88ac4ac974 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 459) · matches the
+changelog_sha256_12=8a3b1b98fb89 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 460) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 460):** **D8 feita** (decisão 16): `npm run compatibilidade` escreve em `outputs/` um relatório só com a forma do que o site mostrou (UCs numeradas, formas de código, estados, avisos, o que ficou de fora), com um guarda que não escreve nada se escapar um nome, código, docente, id, número comprido ou email. **A fase D está feita.** **Corrido:** `npm run check`; 18 de 18 mutantes vermelhos. **Não corrido:** a `cli/`, o CI, o site real. **Open decisions (R460): nenhuma.** **Próxima tarefa:** a **fase E**, começando pelo polimento da decisão 24 (U4, U10 a U13).
 
 **Last updated (round 459):** **D7 feita** (decisão 14): quando não há horário sem sobreposições, o iA diz que é inevitável e deixa aceitar com um «sim» próprio (CLI e `--aceitar-sobreposicoes`), só para sobreposições entre turmas da proposta, com a procura completa e o mínimo possível; avisa das regras da faculdade. **Corrido:** `npm run check`, a `cli/` e a cobertura; 17 de 17 mutantes vermelhos. **Não corrido:** o CI, o site real. **Open decisions (R459): nenhuma.** **Próxima tarefa:** a **D8** (decisão 16: relatório de compatibilidade anonimizado).
 
@@ -66,6 +68,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 460: D8, relatório de compatibilidade anonimizado (fase D feita).
 - Done: round 459: D7, sobreposição inevitável com um «sim» próprio.
 - Done: round 458: D6, o formato de turma «T/TP» no iA, nos perfis e na lista.
 - Done: round 457: decisão 27, turmas «Sem vagas» só quando nenhuma outra cabe.
@@ -104,7 +107,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R459): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **D8** (decisão 16: relatório de compatibilidade anonimizado, para aprender formas novas do site sem quebrar a regra 3). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R460): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **fase E**: primeiro o polimento da decisão 24 (U4 e U10; depois U11 a U13), depois a 22 (dia D fora do macOS) e a 23 (Turmas abre o iA). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 
