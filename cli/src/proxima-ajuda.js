@@ -11,7 +11,7 @@ export function proximaAjuda({ porConfigurar = [], prontidao = [], comAutopiloto
     const falta = porConfigurar[0];
     if (falta?.nome === 'Conta') return 'Falta a conta: carrega em c para a pôr.';
     if (semTurmas && comAutopiloto) return 'Próximo passo: carrega em i para ler as tuas UCs e propor as turmas.'; // Beta E1 (U4)
-    if (falta?.nome === 'Turmas') return 'Há turmas por escolher: carrega em c e abre as Turmas.';
+    if (falta?.nome === 'Turmas') return comAutopiloto ? 'Há turmas por escolher: carrega em i para as escolher.' : 'Há turmas por escolher: carrega em c e abre as Turmas.'; // R476 (decisão 23)
     const falhada = prontidao.find(p => p.ok === false);
     if (falhada) return `${falhada.nome} precisa de atenção: carrega em d para ver os detalhes.`;
     const lida = prontidao.length > 0 && prontidao.every(p => p.ok === true);

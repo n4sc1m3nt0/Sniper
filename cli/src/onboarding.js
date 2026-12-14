@@ -39,13 +39,14 @@ export function precisaDeBoasVindas({ credenciais, turmasPorEscolher }) {
 /**
  * R328 (U14b-2, D307): o que o cartão «POR CONFIGURAR» do Estado lista e onde se resolve. Só «sim ou não» e contagens, como o resto deste ficheiro;
  * o ensaio não entra (a CLI não sabe se já correu). Nada aqui é obrigatório: o Estado funciona em demonstração sem isto.
- * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number }} pedido
+ * R476 (D399, decisão 23): com o iA (`comIA`) as turmas escolhem-se na tecla `i`; sem ele, na linha Turmas das Configurações (`c`).
+ * @param {{ credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comIA?: boolean }} pedido
  * @returns {{ nome: string, detalhe: string }[]}
  */
-export function porConfigurar({ credenciais, turmasPorEscolher }) {
+export function porConfigurar({ credenciais, turmasPorEscolher, comIA = false }) {
     return [
         ...(credenciaisCompletas(credenciais) ? [] : [{ nome: 'Conta', detalhe: 'carrega em c' }]),
-        ...(turmasPorEscolher > 0 ? [{ nome: 'Turmas', detalhe: 'c › Turmas' }] : [])
+        ...(turmasPorEscolher > 0 ? [{ nome: 'Turmas', detalhe: comIA ? 'carrega em i' : 'c › Turmas' }] : [])
     ];
 }
 
