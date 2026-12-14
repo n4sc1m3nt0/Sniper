@@ -147,14 +147,15 @@ function porLinha(fluxo, cada) {
 /**
  * Uma corrida: o mock abre `atrasoMs` depois de arrancar; o bot entra antes, aquece e espera. Acaba quando todas as UCs ficam prontas, quando o bot
  * sai ou ao fim de `limiteMs`; mata os dois processos e apaga a pasta temporária.
- * @param {{ atrasoMs?: number, ucs?: readonly string[], limiteMs?: number }} [opcoes]
+ * `maisConfig` junta campos ao config da corrida (Beta F2: `ordemDasUCs`) e `porUC` à UC com esse nome (Beta F2: `vagasVistas`).
+ * @param {{ atrasoMs?: number, ucs?: readonly string[], limiteMs?: number, maisConfig?: Record<string, unknown>, porUC?: Record<string, Record<string, unknown>> }} [opcoes]
  * @returns {Promise<{ aberturaMs: number, medicoes: ReturnType<typeof medicoesDoRegisto>, registo: string[], pasta: string }>}
  */
-async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_000 } = {}) {
+async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_000, maisConfig = {}, porUC = {} } = {}) {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-medir-abertura-'));
     const porta = await portaLivre();
     const config = { diaExecucao: '2000-01-01', horaExecucao: '00:00:00', timeoutEsperaMinutos: 1, warmupMinutos: 5, keepAliveSegundos: 30,
-        unidadesCurriculares: ucs.map(nome => ({ nome, opcoes: ['TP1'] })), notificacao: { ativa: false, ntfyTopic: 'medir-abertura', timeoutMs: 1000 } };
+        unidadesCurriculares: ucs.map(nome => ({ nome, opcoes: ['TP1'], ...(porUC[nome] ?? {}) })), notificacao: { ativa: false, ntfyTopic: 'medir-abertura', timeoutMs: 1000 }, ...maisConfig };
     fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify(config));
     /** @type {string[]} */
     const registo = [];

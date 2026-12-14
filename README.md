@@ -184,6 +184,8 @@ O progresso é guardado em `estado.json`. Cada UC tem uma fase (`src/maquinaEsta
 
 `conflitosReserva` no `config.json` controla as opções de reserva (`avisar`, por omissão; `saltar`; ou `ignorar`). O bot consulta o feed atualizado antes de tentar uma opção a partir da segunda, comparando-a com as UCs já inscritas.
 
+`ordemDasUCs` no `config.json` diz por que ordem o bot tenta as UCs, numa só aba: `lista` (por omissão) é a ordem da lista, que pode ser a tua prioridade; `escassez` tenta primeiro as UCs com mais risco de esgotar, pelas vagas que viste nas turmas aceites (`vagasVistas`, um inteiro que escreves em cada UC, se quiseres) e, sem esse número, pelo número de turmas aceites (menos alternativas, mais cedo). A ordem das turmas dentro de cada UC nunca muda. O registo diz a ordem escolhida.
+
 Após submeter "Gravar", o bot regista mensagens explícitas do servidor e classifica falhas comuns como sessão expirada, vaga esgotada, conflito de horário, serviço indisponível, timeout ou erro de rede.
 
 O limite global continua em `timeoutEsperaMinutos`; cada UC pode substituí-lo com o próprio campo `timeoutEsperaMinutos`. As navegações repetidas usam backoff exponencial com jitter. O ntfy tem timeout configurável (`notificacao.timeoutMs`, 5 s por omissão), e os avisos individuais de inscrição são enviados em segundo plano para o fecho do browser não esperar pela rede.

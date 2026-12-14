@@ -35,6 +35,7 @@ const { criarRotaPorPerfis } = require('./inscricaoPorPerfis');
 const { criarRotaPorOpcoes } = require('./inscricaoPorOpcoes');
 const { codigosNoTexto } = require('./turmaNaLista');
 const { linhasPelaColunaTurma, caixasPelaColunaInscrever, marcadasNaColuna, idsDaLinha } = require('./segundoCaminho');
+const { ordenarUCs, linhaDaOrdem } = require('./ordemDasUCs');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
@@ -678,7 +679,11 @@ async function main({ saida = () => {} } = {}) {
             });
         }
         if (controller.signal.aborted) return;
-        resultados = await processarTodasSequencialmente(page, config.unidadesCurriculares, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0 });
+        // Beta F2 (decisão 4): com "ordemDasUCs": "escassez", primeiro as UCs com mais risco de esgotar; por omissão, a ordem da lista.
+        const ucsPorOrdem = ordenarUCs(config.unidadesCurriculares, config.ordemDasUCs);
+        const linhaOrdem = linhaDaOrdem(ucsPorOrdem, config.ordemDasUCs);
+        if (linhaOrdem) log(linhaOrdem);
+        resultados = await processarTodasSequencialmente(page, ucsPorOrdem, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0 });
 
         log('Resumo final:');
         for (const r of resultados) {

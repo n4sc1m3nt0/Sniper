@@ -131,6 +131,8 @@ function validarConfig(config) {
     if (config.conflitosReserva !== undefined && !['ignorar', 'avisar', 'saltar'].includes(config.conflitosReserva)) {
         erros.push('conflitosReserva tem de ser "ignorar", "avisar" ou "saltar".');
     }
+    // Beta F2 (decisão 4): a ordem por que o bot tenta as UCs (opção; por omissão, a da lista).
+    if (config.ordemDasUCs !== undefined && !['lista', 'escassez'].includes(config.ordemDasUCs)) erros.push('ordemDasUCs tem de ser "lista" ou "escassez".');
     if (config.preferenciasHorario !== undefined) validarPreferenciasHorario(config.preferenciasHorario, erros);
 
     if (!Array.isArray(config.unidadesCurriculares) || config.unidadesCurriculares.length === 0) {
@@ -157,6 +159,8 @@ function validarConfig(config) {
                 if (new Set(opcoesValidas).size !== opcoesValidas.length) erros.push(`${campo}.opcoes contém turmas repetidas.`);
             }
             numeroPositivo(uc.timeoutEsperaMinutos, `${campo}.timeoutEsperaMinutos`);
+            // Beta F2 (decisão 4): as vagas que o aluno viu nas turmas aceites, o sinal da ordem por escassez.
+            if (uc.vagasVistas !== undefined && !(Number.isInteger(uc.vagasVistas) && uc.vagasVistas >= 0)) erros.push(`${campo}.vagasVistas tem de ser um número inteiro maior ou igual a zero.`);
             // I5a-1 (D207): dia e hora próprios da UC (opcionais; o que faltar vem do par global).
             if (uc.diaExecucao !== undefined) {
                 if (typeof uc.diaExecucao !== 'string' || !FORMATO_DO_DIA.test(uc.diaExecucao)) erros.push(`${campo}.diaExecucao tem de usar o formato AAAA-MM-DD.`);
