@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=469 · app=version.mjs ·
-app_sha256_12=55fdbd35857c (of everything below the app file's own
+**Fingerprint:** seq=470 · app=version.mjs ·
+app_sha256_12=438911920e98 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=7a2330cbe0b3 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 469) · matches the
+changelog_sha256_12=fb8dc90d9325 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 470) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 470):** **F4 feita, e com ela a fase F e a beta do C7**: `docs/BETA-ESTAVEL.md` dá o critério de «beta estável», `node scripts/beta-estavel.js` verifica-o (os seis critérios verificáveis cumprem-se; check 1401, `cli/` 1464), e `test/beta-f4-aluno-novo.test.js` corre no check o percurso de um aluno novo numa pasta vazia, das credenciais ao dia D, contra o mock e em simulação. **Do dono:** os gates G-24 (CLI no Terminal.app) e G-29 (modos dos ficheiros no Mac), e o nome da versão da beta (hoje 2.0.N). **Não corrido:** o CI, um Mac, Windows, o site real. **Open decisions (R470):** ver «Next up».
 
 **Last updated (round 469):** **F3 feita** (decisão 12): `docs/GARANTIAS.md` lista 15 promessas, cada uma com os testes que a provam; `test/beta-f3-garantias.test.js` corre no `npm run check` e falha quando uma promessa fica sem prova, um teste muda de nome ou é desligado. **Corrido:** `npm run check` (1396); 15 de 15 mutantes vermelhos. **Não corrido:** a suite da `cli/` (não mudou), o CI, o site real. **Open decisions (R469): nenhuma.** **Próxima tarefa:** a decisão 25 (o critério de «beta estável»).
 
@@ -86,6 +88,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 470: F4, critério de «beta estável» e percurso do aluno novo (decisão 25); fase F feita.
 - Done: round 469: F3, docs/GARANTIAS.md com prova verificada no check (decisão 12).
 - Done: round 468: F2, ordem das UCs por escassez como opção (decisão 4).
 - Done: round 467: F1, npm run medir-abertura (só mock) e o limiar de ecra-dia-d.js (decisão 28).
@@ -134,7 +137,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R469): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** acabar a **fase F** com a decisão 25: o critério de «beta estável» da secção 6 da auditoria, com o teste automático do percurso de um aluno novo numa pasta vazia, e o relatório final ao dono (gates G-24 e G-29, nome da versão). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R470):** **29.** A ajuda da CLI diz «q sair (o bot continua)» mesmo quando não há bot a correr (notado na R463): sugiro corrigir numa ronda curta, porque é a única frase que engana que ficou da auditoria. **30.** O iA escrever `vagasVistas` (F2) quando a página mostra vagas: sugiro não, por agora, porque antes da abertura a página quase nunca as mostra e partia o contrato da proposta em 10 testes. **Só do dono, à parte:** os gates G-24 (CLI no Terminal.app) e G-29 (modos dos ficheiros no Mac), e o nome da versão da beta (sugestão: `2.1.0-beta`). **Próxima tarefa:** a decisão 29; depois a **R5a** (o site, C6.3), que o C7 punha a seguir à beta. A beta do C7 está feita (fases A a F; `docs/BETA-ESTAVEL.md`).
 
 ## Gates
 

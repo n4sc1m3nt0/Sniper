@@ -106,6 +106,7 @@
     "src/medir-abertura.js",
     "src/medir-abertura-cli.js",
     "src/ordemDasUCs.js",
-    "scripts/garantias.js"
+    "scripts/garantias.js",
+    "scripts/beta-estavel.js"
   ]
 }
