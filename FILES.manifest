@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	f6d88e4b	87414
+CHANGELOG.md	24862aab	88768
 CLAUDE.md	5ffd820f	8322
 README.md	1ed85c67	39508
-ROADMAP.md	b647ed2b	216903
-SNIPER_PROJECT_STATUS-477.md	84dc5511	32411
+ROADMAP.md	c162a17b	216948
+SNIPER_PROJECT_STATUS-478.md	824970a3	32993
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -254,7 +254,7 @@ docs/DESIGN-CLI.md	d90a89a3	47801
 docs/DESIGN-SITE-E-RELEASE.md	3b0774e7	29161
 docs/DESIGN-SITE.md	b5362070	14177
 docs/DESIGN-iA.md	dd28581d	40472
-docs/GARANTIAS.md	c4ad9a5e	7298
+docs/GARANTIAS.md	a6fea68f	8088
 docs/HEARTBEAT.md	f6f0a9a2	2271
 docs/INSTALAR-NOUTRO-COMPUTADOR.md	d1c429f0	2926
 docs/MEDIR-ABERTURA.md	a542ff95	2286
@@ -789,6 +789,7 @@ test/propriedades-parsers.test.js	abb2bc4d	2626
 test/r289-notas-fora-da-tarefa.test.js	ebae4f38	2738
 test/r473-contagem-espacada.test.js	d300c347	4288
 test/r475-versao-no-disco.test.js	99b67bd6	5119
+test/r478-garantia-agendador-vivo.test.js	9deec233	2358
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	2106dd4e	6136
 test/release-fora-da-entrega.test.js	06aad4b1	1191
@@ -821,4 +822,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	53ae62f2	2875
 tsconfig.json	33c0ccb9	627
-version.mjs	9a863e17	449
+version.mjs	72bc736f	449

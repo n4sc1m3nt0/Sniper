@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=477 · app=version.mjs ·
-app_sha256_12=a31dae404daa (of everything below the app file's own
+**Fingerprint:** seq=478 · app=version.mjs ·
+app_sha256_12=05beff6aa2ac (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=9e05f0a3d6ea (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 477) · matches the
+changelog_sha256_12=26e04f2aecdd (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 478) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 478):** **D399 completa.** Item 5: a garantia G16 em `docs/GARANTIAS.md` (a CLI não esconde um agendador vivo e avisa da versão antiga), com provas no `npm run check`. Item 6: a cópia antiga `turmaNaLista.local.js` apagada no Mac do dono. **Corrido:** `npm run check`; 3 de 3 mutantes vermelhos contra a prova. **Não corrido:** a suite da `cli/` (não mudou), o CI. **Open decisions (R478): nenhuma.** **Próxima tarefa:** a R5a (o site), que pede o G-24 antes (D366) e o `ok` à parte do dono.
 
 **Last updated (round 477):** **D399, item 3 feito:** sem estado do agendador, a CLI mostra a hora H do `config.json` (dia, hora, contagem e de onde vem; só o dia e a hora saem do config, D173); com estado, ganha o estado. **Corrido:** `npm run check`, a suite da `cli/` (1491), a cobertura da `cli/` (54 OK); 9 de 9 mutantes vermelhos. **Não corrido:** o CI, a CLI no Mac do dono. **Open decisions (R477): nenhuma.** **Próxima tarefa:** D399, item 5 (a garantia da R472 em `docs/GARANTIAS.md`).
 
@@ -62,6 +64,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 478: garantia G16 (agendador vivo e versão antiga); D399 completa.
 - Done: round 477: sem estado, a CLI mostra a hora H do `config.json` (D399, item 3).
 - Done: round 476: com o iA, as turmas apontam para a tecla `i` no painel e no cartão POR CONFIGURAR (D399, item 2).
 - Done: round 475: o agendador e a CLI avisam quando a versão no disco mudou depois do arranque (D399, item 1).
@@ -118,7 +121,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R477): nenhuma** (D396 a D399 aceites com `ok`). **Próxima tarefa:** o resto da **D399** (os itens 1 a 3 foram feitos nas R475 a R477, e o 4 já existia): a garantia da R472 em `docs/GARANTIAS.md`, e apagar `~/Documents/turmaNaLista.local.js` no Mac (com o Mac ligado). Depois, a **R5a** (o site, C6.3), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24, o G-29, o nome da versão da beta (sugestão: `2.1.0-beta`), um pull request novo para as R472 em diante, e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R478): nenhuma** (D396 a D399 aceites com `ok`; a D399 ficou completa na R478). **Próxima tarefa:** a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), o nome da versão da beta (sugestão: `2.1.0-beta`), um pull request novo para as R472 em diante, atualizar a cópia do Mac (ainda tem a regra 2 antiga e não tem as R472 a R478), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 
