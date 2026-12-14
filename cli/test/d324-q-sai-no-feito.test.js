@@ -28,7 +28,7 @@ async function ateAoFeito({ modoEnv }) {
     await escrever('sim'); await premir(ENTER);
     for (const l of UCS) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
-    await premir(' '); await premir(ENTER); await premir(ENTER);
+    await premir(ENTER); await premir(ENTER); // Beta D3: a única UC já vem marcada
     for (const l of PROPOSTA) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     await escrever('sim'); await premir(ENTER);

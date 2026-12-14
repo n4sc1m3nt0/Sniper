@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	d37e5f7f	38366
+CHANGELOG.md	6895bc29	40346
 CLAUDE.md	559bc2d3	7832
-README.md	6945c132	35956
-ROADMAP.md	8001ef08	214871
-SNIPER_PROJECT_STATUS-452.md	c85b63e5	45954
+README.md	4eafc084	36011
+ROADMAP.md	a0713b10	214884
+SNIPER_PROJECT_STATUS-453.md	7e2ac7df	46300
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -35,7 +35,7 @@ cli/src/dry-run-do-env.js	2b4fbe8a	1031
 cli/src/ecra-ajuda.js	862c2a03	10251
 cli/src/ecra-arranque.js	42efa03c	11291
 cli/src/ecra-automacao.js	c2bd9c85	12202
-cli/src/ecra-autopiloto.js	cd1ca382	34290
+cli/src/ecra-autopiloto.js	be8d0b1a	34407
 cli/src/ecra-configuracoes.js	7f068d16	10724
 cli/src/ecra-configurar.js	98df0ede	9949
 cli/src/ecra-credenciais.js	ab008f32	9795
@@ -72,16 +72,16 @@ cli/test/a2-ia-pede-a-conta.test.js	a005af40	6637
 cli/test/a3-o-fim-do-onboarding-leva-ao-ia.test.js	0e8749aa	4855
 cli/test/a4b-hora-h-na-proposta-do-ia.test.js	aec4f752	2403
 cli/test/a4c1-modo-simulacao-no-env.test.js	95e2f540	6560
-cli/test/a4c2-modo-no-ia.test.js	b57d29d3	6363
-cli/test/a5-ia-oferece-automacao.test.js	ac2df238	10752
+cli/test/a4c2-modo-no-ia.test.js	256f799d	6384
+cli/test/a5-ia-oferece-automacao.test.js	9c8286e9	10794
 cli/test/a6a-modo-gravacao-no-env.test.js	815996fd	9321
 cli/test/a6b-armar-gravacao-nucleo.test.js	c4e8df22	11099
-cli/test/a6b2-ligacao-do-armar.test.js	14aa7414	10879
-cli/test/a6c-ecra-pede-o-sim.test.js	a8131ddb	10837
-cli/test/a6d-resultado-de-armar-e-textos.test.js	c13f482d	9110
+cli/test/a6b2-ligacao-do-armar.test.js	c4dad6f5	10921
+cli/test/a6c-ecra-pede-o-sim.test.js	8b52e771	10858
+cli/test/a6d-resultado-de-armar-e-textos.test.js	8705d228	9131
 cli/test/a7-controlo-manual-avancado.test.js	abb2f65a	5145
 cli/test/a8a-sinal-da-automacao.test.js	8e788792	4423
-cli/test/a8b-ia-no-cabecalho.test.js	e1332204	8350
+cli/test/a8b-ia-no-cabecalho.test.js	b2d7cd80	8369
 cli/test/a9-ajuda-ia-caminho-principal.test.js	6d655fb9	1444
 cli/test/ajudas/abrir-turmas.js	6cf2b12c	899
 cli/test/ajudas/cwd-isolado.js	ddf7bdac	753
@@ -92,7 +92,8 @@ cli/test/arranque.test.js	594f62cc	4865
 cli/test/automacao.test.js	f285bd0a	17514
 cli/test/autopiloto.test.js	774ffe3f	8722
 cli/test/beta-a1-carregar-entrada.test.js	f6c68f39	1275
-cli/test/beta-d2-preferencias-no-ia.test.js	6673baf8	6615
+cli/test/beta-d2-preferencias-no-ia.test.js	2829fab8	6687
+cli/test/beta-d3-ucs-marcadas.test.js	427edc9d	2357
 cli/test/boas-vindas.test.js	18da0cd8	4773
 cli/test/c2-raiz-do-projeto.test.js	5a4bea6c	3719
 cli/test/c4-escrita-duravel.test.js	3f9eea42	7297
@@ -126,7 +127,7 @@ cli/test/configurar.test.js	e8b71227	5306
 cli/test/cor-de-marca.test.js	f654e4ce	9048
 cli/test/cor-do-ia.test.js	f2da5ac9	4362
 cli/test/d304-palavras-do-esc.test.js	b73b88a5	2511
-cli/test/d324-q-sai-no-feito.test.js	510c9ead	3381
+cli/test/d324-q-sai-no-feito.test.js	7bd1b429	3402
 cli/test/d325-aviso-do-ia-diz-a-verdade.test.js	bc88a9be	1635
 cli/test/dados-estado.test.js	8c696579	10734
 cli/test/dados-reais.test.js	e6aa674f	22307
@@ -135,7 +136,7 @@ cli/test/ecra-ajuda.test.js	5c8df78f	11651
 cli/test/ecra-arranque.test.js	1a32b8ca	13944
 cli/test/ecra-automacao-fluxo.test.js	0c0524de	16962
 cli/test/ecra-automacao.test.js	214ac671	3110
-cli/test/ecra-autopiloto.test.js	aac12090	12828
+cli/test/ecra-autopiloto.test.js	32557896	13212
 cli/test/ecra-configuracoes.test.js	e19ca56d	13945
 cli/test/ecra-configurar.test.js	203b8b76	8479
 cli/test/ecra-credenciais.test.js	ebbc932f	18799
@@ -499,7 +500,7 @@ src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
 src/aplicarProposta.js	3443d937	7149
 src/autopiloto-cli.js	bdb46db2	6394
-src/autopiloto.js	5d2cbabf	11657
+src/autopiloto.js	7473c6a0	14033
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
@@ -597,7 +598,7 @@ test/anonimizar-campos-feed.test.js	f33ff350	4225
 test/anonimizar-docentes.test.js	2e11f33c	7187
 test/anonimizar.test.js	f041a25b	5745
 test/aplicar-proposta.test.js	eb7226bb	5821
-test/autopiloto.test.js	fdae9659	12959
+test/autopiloto.test.js	83431d47	13029
 test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/beta-b1-aquecimento.test.js	ac745b77	1384
 test/beta-b2-alerta-do-site.test.js	e61a1794	6061
@@ -610,6 +611,7 @@ test/beta-c3-vigia-mock.test.js	bb222654	3022
 test/beta-c4-plano-manual.test.js	739fd3c0	5303
 test/beta-d1-sem-vies-da-ordem.test.js	4167f01f	3627
 test/beta-d2-preferencias-no-ia.test.js	fc8d829e	8444
+test/beta-d3-proposta-vazia-diz-porque.test.js	767d8779	3331
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -777,4 +779,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	5940a457	2610
 tsconfig.json	33c0ccb9	627
-version.mjs	8257ebca	449
+version.mjs	f92ccdcb	449

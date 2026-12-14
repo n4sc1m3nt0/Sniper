@@ -279,7 +279,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     const iniciar = () => lancarFase('a-ler', undefined, fim => {
         const s = e.current;
         const resumo = limpo(fim) ? resumoDoAutopiloto(s.registo) : null;
-        if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.fase = 'escolher'; } else s.fase = 'fim';
+        if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.marcadas = new Set(resumo.ucs.map(u => u.codigo)); s.fase = 'escolher'; } else s.fase = 'fim'; // Beta D3 (U9): a lista é a do aluno; começam todas marcadas
     });
     const propor = (codigos, preferencias) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias)], fim => {
         const s = e.current;

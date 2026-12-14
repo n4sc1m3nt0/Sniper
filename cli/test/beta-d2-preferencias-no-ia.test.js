@@ -29,7 +29,7 @@ async function atePreferencias({ colunas = 100, linhas = 30 } = {}) {
     await premir(ENTER);
     for (const l of UCS) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
-    await premir(' '); await premir(ENTER);
+    await premir('a'); await premir(' '); await premir(ENTER); // Beta D3: vêm todas marcadas; fica só a primeira
     return { quadro, premir, f, escolhas, saiu: () => saiu };
 }
 

@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=452 · app=version.mjs ·
-app_sha256_12=98dbc18c6a52 (of everything below the app file's own
+**Fingerprint:** seq=453 · app=version.mjs ·
+app_sha256_12=ed9f4b7d3d7f (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=c0ef7f9dbe3e (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 452) · matches the
+changelog_sha256_12=db05cc520aa6 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 453) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 453):** beta, **D3 feita (decisão 24: U3 e U9):** a proposta vazia diz porquê por UC, em português, e o que fazer a seguir; a escolha das UCs começa com todas marcadas. **Corrido:** `npm run check` e `npm --prefix cli test` (ver o CHANGELOG); 9 de 9 mutantes vermelhos. **Não corrido:** o CI, o site real. **Open decisions (R453): nenhuma.** **Próxima tarefa:** a **D4** (decisão 21: a hora H editável na CLI quando a lista não traz data).
 
 **Last updated (round 452):** beta, **D2 feita (decisão 20):** o iA pergunta as preferências (dias sem aulas, manhã/tarde, almoço livre, sem buracos longos) entre a escolha das UCs e a proposta; as respostas vão ao autopiloto em `--preferencias`, mandam nesses quatro campos, aparecem no diff e guardam-se com o «sim» da proposta. **Corrido:** `npm run check` e `npm --prefix cli test` (ver o CHANGELOG); 30 de 30 mutantes vermelhos. **Não corrido:** o CI, o site real (o passo só muda os argumentos do autopiloto; a leitura da lista e a proposta são as mesmas). **Open decisions (R452): nenhuma.** **Próxima tarefa:** a **D3** (24-U3 e U9: dizer porquê quando a proposta fica vazia; as UCs todas marcadas por omissão).
 
@@ -92,6 +94,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 453: beta D3: proposta vazia com motivos; UCs marcadas por omissão.
 - Done: round 452: beta D2: o passo das preferências no iA.
 - Done: round 451: beta D1: a ordem da página deixa de pesar na proposta do iA.
 - Done: round 450: beta C4: o plano manual nos pushes de T-2, vermelhos e de desistência (fase C feita).
@@ -123,7 +126,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R452): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D3 (decisão 24-U3 e U9 da R440): dizer porquê quando a proposta do iA fica vazia; as UCs todas marcadas por omissão. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R453): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D4 (decisão 21 da R440): a hora H editável na CLI quando a lista não traz data. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 
