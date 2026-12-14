@@ -224,7 +224,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs });
             marcarProntidao('Rede e relógio', sincronizacao.sincronizado);
             if (sincronizacao.sincronizado) {
-                log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
+                log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms ± ${sincronizacao.incertezaMs ?? '?'} ms).`);
             } else {
                 log(`NO-GO: relógio do servidor indisponível (${sincronizacao.motivo}); agendador interrompido.`);
                 return false;

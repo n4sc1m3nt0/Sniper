@@ -112,7 +112,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
     const relogio = await sincronizarRelogioServidor(base);
-    registar('Relógio do servidor', relogio.sincronizado ? 'OK' : 'AVISO', relogio.sincronizado ? `offset ${relogio.offsetMs} ms` : relogio.motivo);
+    registar('Relógio do servidor', relogio.sincronizado ? 'OK' : 'AVISO', relogio.sincronizado ? `offset ${relogio.offsetMs} ms ± ${relogio.incertezaMs} ms` : relogio.motivo);
 
     if (verificarLogin) {
         if (!credenciais.utilizador || !credenciais.password) {

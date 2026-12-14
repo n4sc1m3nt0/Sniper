@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	2aa98090	25714
+CHANGELOG.md	8994ab31	27100
 CLAUDE.md	559bc2d3	7832
 README.md	ecdb34af	34757
-ROADMAP.md	e9515ee0	214750
-SNIPER_PROJECT_STATUS-445.md	79b85800	40433
+ROADMAP.md	4a21be3a	214778
+SNIPER_PROJECT_STATUS-446.md	111721d3	41189
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -491,7 +491,7 @@ scripts/claude-inicio.js	03ef29a9	4269
 scripts/cobertura.js	55a61a74	9004
 scripts/medir-registo.js	08df7a76	2827
 scripts/preparar-release.js	5f339bc6	5899
-src/agendar.js	cf0879dc	17595
+src/agendar.js	e037e879	17637
 src/alertaDoSite.js	396eaa70	2559
 src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
@@ -556,7 +556,7 @@ src/otimizar.js	7af03e39	7754
 src/pausaEntreRondas.js	5c0904cd	2115
 src/pontosControlo.js	887b8b03	5335
 src/posmortem.js	b8651ddb	3444
-src/preflight.js	1c3bd3a9	8608
+src/preflight.js	5e53dd67	8637
 src/processos.js	2ffb6495	1653
 src/prontidao-cli.js	0b5a4e4f	4373
 src/prontidao.js	0e314128	7446
@@ -564,7 +564,7 @@ src/prontidaoEstado.js	880d907d	12745
 src/proposta.js	0247f87a	13337
 src/propostaVsRetrato.js	07fc8a55	2342
 src/relatorio.js	38e5bce9	3715
-src/relogio.js	7ec393a9	1170
+src/relogio.js	bde6c049	3532
 src/resiliencia.js	7f513c8b	721
 src/respostaDoGravar.js	36040bc6	2343
 src/retrato.js	c9c681bf	5870
@@ -597,6 +597,7 @@ test/beta-a1-instalar-e-abrir.test.js	0dda9030	2086
 test/beta-b1-aquecimento.test.js	ac745b77	1384
 test/beta-b2-alerta-do-site.test.js	e61a1794	6061
 test/beta-b3-ritmo-na-abertura.test.js	ca6e456c	4849
+test/beta-b4-relogio-ao-milissegundo.test.js	37437052	4579
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -754,7 +755,7 @@ test/sequencial.test.js	4832f61f	7518
 test/servidor-indisponivel.test.js	a348cbc2	5404
 test/sessao-exportar-otimizar.test.js	673cf554	2515
 test/sessao.test.js	b8e2ca83	8881
-test/time-sync-warmup.test.js	ed30f537	2093
+test/time-sync-warmup.test.js	0b5a2b6f	2277
 test/turma-na-lista.test.js	18c230ad	1750
 test/turmas-da-pagina.test.js	52702c54	5191
 test/vigia-alertas.test.js	e49dcf3e	7442
@@ -764,4 +765,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	acabfafa	2521
 tsconfig.json	33c0ccb9	627
-version.mjs	13c771ae	449
+version.mjs	9e0a6c0c	449

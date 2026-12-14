@@ -6,11 +6,14 @@ const { aquecerSessao } = require('../src/warmup');
 test('sincroniza o relógio pelo cabeçalho HTTP Date usando o ponto médio do pedido', async () => {
     let chamadas = 0;
     const resultado = await sincronizarRelogioServidor('http://mock/nonio/', {
-        agora: () => [1000, 1100][chamadas++],
+        agora: () => [1000, 1100, 1100][chamadas++],
+        orcamentoMs: 0,
         fetchImpl: /** @type {any} */ (async () => ({ headers: { get: () => new Date(2000).toUTCString() } }))
     });
+    // B4: uma só amostra limita o desvio a [2000 − 1100, 3000 − 1000] = [900, 2000]; o meio é 1450.
     assert.equal(resultado.sincronizado, true);
-    assert.equal(resultado.offsetMs, 950);
+    assert.equal(resultado.offsetMs, 1450);
+    assert.equal(resultado.incertezaMs, 550);
 });
 
 test('usa offset zero se o servidor não fornece Date', async () => {
