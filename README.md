@@ -26,7 +26,7 @@ Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://
 curl -fsSL https://raw.githubusercontent.com/n4sc1m3nt0/Sniper/main/instalar.sh | bash
 ```
 
-O `instalar.sh` descarrega a release mais recente do GitHub, confere o sha256 antes de extrair, instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, e abre a CLI. Da próxima vez: `cd ~/Sniper && npm run cli`. No Windows usa a instalação à mão.
+O `instalar.sh` descarrega a release mais recente do GitHub, confere o sha256 antes de extrair, instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, cria o comando `sniper` e abre a CLI. Da próxima vez, num terminal novo, escreve `sniper`. No Windows usa a instalação à mão.
 
 **À mão:**
 
@@ -37,7 +37,7 @@ npm install
 npx playwright install chromium
 ```
 
-O `npm install` instala também as dependências da CLI guiada (`cli/`). Depois abre-a com `npm run cli`.
+O `npm install` instala também as dependências da CLI guiada (`cli/`). Depois abre-a com `npm run cli`, ou corre uma vez `npm run comando` e, num terminal novo, escreve `sniper`: o comando fica em `~/.local/bin/sniper`, e o PATH, se faltar, vai para o `.zshrc` (ou o `.bash_profile`/`.bashrc`).
 
 ## O iA, o caminho principal
 

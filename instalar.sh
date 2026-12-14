@@ -4,7 +4,7 @@ set -euo pipefail
 #   curl -fsSL https://raw.githubusercontent.com/n4sc1m3nt0/Sniper/main/instalar.sh | bash
 # Precisa só do Node.js 22 ou superior. Descarrega o zip da release mais recente do GitHub (pré-releases incluídas), confere o sha256 ANTES
 # de extrair, extrai para ~/Sniper (ou ~/Sniper-<versão> se essa já existir; nunca escreve por cima de nada), instala as dependências e o
-# Chromium, e abre a CLI. Não lê nem envia nada teu: a conta só se pede depois, na CLI, e fica no teu computador.
+# Chromium, cria o comando «sniper» (R484) e abre a CLI. Não lê nem envia nada teu: a conta só se pede depois, na CLI, e fica no teu computador.
 # Compatível com o bash 3.2 do macOS. Variáveis para testes: SNIPER_VERSAO, SNIPER_API_URL, SNIPER_DOWNLOAD_URL, SNIPER_SEM_DEPENDENCIAS=1.
 
 REPO="n4sc1m3nt0/Sniper"
@@ -61,6 +61,16 @@ unzip -q "${tmp}/${nome}" -d "${tmp}/sniper"
 mv "${tmp}/sniper" "$destino"
 echo "Sniper ${versao} instalado em ${destino}."
 
+# 5b. O comando «sniper» (R484, D405): ~/.local/bin/sniper e, se faltar, o PATH no ficheiro do shell. Se falhar, abre-se pela pasta.
+abrir="cd \"${destino}\" && npm run cli"
+if [ -f "${destino}/scripts/instalar-comando.js" ]; then
+    if node "${destino}/scripts/instalar-comando.js"; then
+        abrir="sniper"
+    else
+        echo "Não criei o comando sniper; abre o Sniper com: ${abrir}"
+    fi
+fi
+
 # 6. As dependências, o Chromium e a CLI.
 if [ "${SNIPER_SEM_DEPENDENCIAS:-}" = "1" ]; then
     echo "Para abrir: cd \"${destino}\" && npm install && npx playwright install chromium && npm run cli"
@@ -71,7 +81,7 @@ echo "A instalar as dependências (pode demorar uns minutos)..."
 npm install --no-fund --no-audit
 echo "A instalar o Chromium (o browser que o Sniper usa)..."
 npx playwright install chromium
-echo "Pronto. Da próxima vez abre-o com: cd \"${destino}\" && npm run cli"
+echo "Pronto. Da próxima vez, num terminal novo, escreve: ${abrir}"
 if [ -r /dev/tty ]; then
     npm run cli < /dev/tty
 else
