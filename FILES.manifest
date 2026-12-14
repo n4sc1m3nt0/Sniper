@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	e548c6cc	411
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	a8fa6a8f	42973
+CHANGELOG.md	494aa15a	45249
 CLAUDE.md	559bc2d3	7832
-README.md	8540ccec	36426
-ROADMAP.md	abc4598b	214897
-SNIPER_PROJECT_STATUS-454.md	15391559	46904
+README.md	d1045f32	36766
+ROADMAP.md	cb3e13f7	214916
+SNIPER_PROJECT_STATUS-455.md	29473fe4	47594
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -485,7 +485,7 @@ docs/modelo/LEIA-ME.md	ac89540b	3084
 docs/modelo/SNIPER-CLI-INK.html	b9e48d10	204290
 docs/pt.sniper.agendar.plist	c49d95e2	921
 mock/replay.js	735d25be	916
-mock/servidor.js	eab0b28a	27566
+mock/servidor.js	74b6e5a9	29177
 package-lock.json	894fee07	15136
 package.json	af46ca24	2049
 scripts/arquivar-estado.js	06b20bf8	5299
@@ -501,7 +501,7 @@ src/alertasDoVigia.js	3bab56c2	5866
 src/anonimizar.js	f9a28cde	16660
 src/aplicarProposta.js	3443d937	7149
 src/autopiloto-cli.js	b0242048	7180
-src/autopiloto.js	45c93ced	14958
+src/autopiloto.js	cf26b8b7	14972
 src/cadeiasDeRecurso.js	c91a3cad	4814
 src/calendario.js	1059ce7f	5434
 src/calendarioIcs.js	0064d92c	3193
@@ -613,8 +613,9 @@ test/beta-c3-vigia-mock.test.js	bb222654	3022
 test/beta-c4-plano-manual.test.js	739fd3c0	5303
 test/beta-d1-sem-vies-da-ordem.test.js	4167f01f	3627
 test/beta-d2-preferencias-no-ia.test.js	fc8d829e	8444
-test/beta-d3-proposta-vazia-diz-porque.test.js	767d8779	3331
+test/beta-d3-proposta-vazia-diz-porque.test.js	6e1ee8e6	3338
 test/beta-d4-hora-h-na-cli.test.js	7faf9d48	5497
+test/beta-d5-ia-contra-o-mock.test.js	783560b1	4385
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
 test/c54e-lock-vazio-recente.test.js	a11f7011	2691
@@ -782,4 +783,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	f6c195f9	2636
 tsconfig.json	33c0ccb9	627
-version.mjs	83d75117	449
+version.mjs	a5a8fef2	449

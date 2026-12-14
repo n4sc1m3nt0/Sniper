@@ -72,7 +72,7 @@ const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').tr
  */
 const MOTIVOS_DE_FORA = {
     'nao-pedida': { frase: 'não a marcaste', passo: null },
-    'sem-pagina': { frase: 'a página da UC não abriu', passo: 'Uma página que não abriu: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
+    'sem-pagina': { frase: 'não consegui ler a página da UC', passo: 'Uma página que não consegui ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
     'sem-turmas': { frase: 'a página da UC ainda não tem turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o Sniper conheça', passo: 'Códigos que o Sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }

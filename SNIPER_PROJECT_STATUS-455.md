@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=454 · app=version.mjs ·
-app_sha256_12=42f61bb7a365 (of everything below the app file's own
+**Fingerprint:** seq=455 · app=version.mjs ·
+app_sha256_12=430ce9ba333f (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=42b704ec40b1 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 454) · matches the
+changelog_sha256_12=70f631a308fe (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 455) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 455):** beta, **D5 1.ª parte feita (U14):** o mock gerado tem a forma que o iA lê (cabeçalho com o código, ids das turmas nas caixas e no feed, vagas, aulas à volta de hoje) e o iA corre de ponta a ponta contra ele num teste (listar, propor, escrever com a hora H). **Corrido:** `npm run check` (ver o CHANGELOG); 8 de 8 mutantes vermelhos. **Não corrido:** a `cli/` (não mudou), o CI, o site real. **Open decisions (R455): nenhuma.** **Próxima tarefa:** a **D5, 2.ª parte** (decisão 15: o universo sintético de cursos no mock, com testes de propriedades).
 
 **Last updated (round 454):** beta, **D4 feita (decisão 21):** quando a lista não traz a data, a proposta do iA pede a hora H (AAAA-MM-DD HH:MM, validada na CLI e outra vez no núcleo) e grava-a com o «sim» da proposta; quando a lista a traz, a lista ganha. **Corrido:** `npm run check` e `npm --prefix cli test` (ver o CHANGELOG); 22 de 22 mutantes vermelhos. **Não corrido:** o CI, o site real. **Open decisions (R454): nenhuma.** **Próxima tarefa:** a **D5** (decisão 15 e U14: um universo sintético no mock, com horários, para o iA propor contra o mock).
 
@@ -96,6 +98,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 455: beta D5 (U14): o iA de ponta a ponta contra o mock.
 - Done: round 454: beta D4: a hora H na CLI quando a lista não a traz.
 - Done: round 453: beta D3: proposta vazia com motivos; UCs marcadas por omissão.
 - Done: round 452: beta D2: o passo das preferências no iA.
@@ -129,7 +132,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R454): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D5 (decisão 15 e U14 da R440): um universo sintético no mock, com horários, para o iA propor contra o mock. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R455): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** D5, 2.ª parte (decisão 15 da R440): o universo sintético de cursos no mock, com testes de propriedades. O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 
