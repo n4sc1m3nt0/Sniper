@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=470 · app=version.mjs ·
-app_sha256_12=438911920e98 (of everything below the app file's own
+**Fingerprint:** seq=471 · app=version.mjs ·
+app_sha256_12=cb3d5b13ae0b (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=fb8dc90d9325 (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 470) · matches the
+changelog_sha256_12=1b3188af9d39 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 471) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 471):** **Decisões 29 e 30 aceites com `ok`.** A 29 está feita: a ajuda («?») diz «q sair» sem bot a correr, e «sair (o bot continua)» só com ele. A 30 fica registada: o iA não escreve `vagasVistas`. **Corrido:** `npm run check` (1401), a suite da `cli/` (1467), a cobertura da `cli/`; 5 de 5 mutantes vermelhos. **Não corrido:** o CI, um Mac, o site real. **Open decisions (R471): nenhuma.** **Próxima tarefa:** a R5a (o site), que pede o G-24 antes (D366) e o `ok` à parte do dono.
 
 **Last updated (round 470):** **F4 feita, e com ela a fase F e a beta do C7**: `docs/BETA-ESTAVEL.md` dá o critério de «beta estável», `node scripts/beta-estavel.js` verifica-o (os seis critérios verificáveis cumprem-se; check 1401, `cli/` 1464), e `test/beta-f4-aluno-novo.test.js` corre no check o percurso de um aluno novo numa pasta vazia, das credenciais ao dia D, contra o mock e em simulação. **Do dono:** os gates G-24 (CLI no Terminal.app) e G-29 (modos dos ficheiros no Mac), e o nome da versão da beta (hoje 2.0.N). **Não corrido:** o CI, um Mac, Windows, o site real. **Open decisions (R470):** ver «Next up».
 
@@ -88,6 +90,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 471: decisões 29 e 30; a ajuda só promete «o bot continua» com o bot a correr.
 - Done: round 470: F4, critério de «beta estável» e percurso do aluno novo (decisão 25); fase F feita.
 - Done: round 469: F3, docs/GARANTIAS.md com prova verificada no check (decisão 12).
 - Done: round 468: F2, ordem das UCs por escassez como opção (decisão 4).
@@ -137,7 +140,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R470):** **29.** A ajuda da CLI diz «q sair (o bot continua)» mesmo quando não há bot a correr (notado na R463): sugiro corrigir numa ronda curta, porque é a única frase que engana que ficou da auditoria. **30.** O iA escrever `vagasVistas` (F2) quando a página mostra vagas: sugiro não, por agora, porque antes da abertura a página quase nunca as mostra e partia o contrato da proposta em 10 testes. **Só do dono, à parte:** os gates G-24 (CLI no Terminal.app) e G-29 (modos dos ficheiros no Mac), e o nome da versão da beta (sugestão: `2.1.0-beta`). **Próxima tarefa:** a decisão 29; depois a **R5a** (o site, C6.3), que o C7 punha a seguir à beta. A beta do C7 está feita (fases A a F; `docs/BETA-ESTAVEL.md`).
+**Open decisions (R471): nenhuma** (a 29 e a 30 foram aceites com `ok` na R471). A beta do C7 está feita (`docs/BETA-ESTAVEL.md`). **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac) e o nome da versão da beta (sugestão: `2.1.0-beta`). **Próxima tarefa:** a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono.
 
 ## Gates
 
