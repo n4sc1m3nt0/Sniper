@@ -21,18 +21,20 @@ Created by `chicla init`. This file is the memory of the project between session
 11. **Fingerprint.** The paragraph below, the third line of `version.mjs` and the first line of `CHANGELOG.md` carry the same numbers. `chicla bump-round` writes them; never edit them by hand. If they do not match, stop and tell the owner.
 12. **Delivery.** Since round 429 the delivery is a git commit pushed to the session branch (`CLAUDE.md` §4): no zip, no `make-delivery`, no `git-plan`. Commands for the owner still go in a code box that holds commands only, never a comment; the explanation goes outside the box.
 
-**Current version:** v2.1.0-beta.481 (round 481, prefixo do ficheiro de estado: SNIPER)
+**Current version:** v2.1.0-beta.482 (round 482, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=481 · app=version.mjs ·
-app_sha256_12=06d6d264f902 (of everything below the app file's own
+**Fingerprint:** seq=482 · app=version.mjs ·
+app_sha256_12=63f8cb5ebd33 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=2344646f75bc (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 481) · matches the
+changelog_sha256_12=66810aaa8526 (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 482) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 482):** **O primeiro Mac (D403):** a CLI abre por um caminho com um atalho; o universo do mock deixa de depender do V8 (o D7 passa à semente 327); os testes que trocam o HOME encontram os browsers. **Corrido:** `npm run check` e a suite da `cli/` (Linux); 7 de 7 mutantes vermelhos. **Não corrido:** a suite no Mac com a correção (na cópia limpa da release). **Open decisions (R482): nenhuma.** **Próxima tarefa:** publicar a pré-release `v2.1.0-beta.482` a partir de uma cópia limpa no Mac, depois do merge; depois, a R5a (o site), que pede o G-24 e o `ok` à parte do dono.
 
 **Last updated (round 481):** **Cópia limpa (D402):** tudo o que o Sniper, o npm e as ferramentas escrevem fica fora do git, e um teste guarda-o; o `package-lock.json` passa a ser o que o npm escreve (`hasInstallScript`) e a linha da D311 corrigida pelo dono entra no git. **Corrido:** `npm run check`; 7 de 7 mutantes vermelhos. **Não corrido:** a suite da `cli/` (não mudou); o npm do Mac contra o lock novo. **Open decisions (R481): nenhuma.** **Próxima tarefa:** depois do merge, limpar a cópia do Mac e publicar a pré-release `v2.1.0-beta.481` a partir de uma cópia limpa; depois, a R5a (o site), que pede o G-24 e o `ok` à parte do dono.
 
@@ -70,6 +72,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 482: a CLI por um atalho, o universo do mock e os browsers no Mac (D403).
 - Done: round 481: a cópia do dono fica limpa (`.gitignore`, `package-lock.json`, D402).
 - Done: round 480: instalar a beta com um só comando (`instalar.sh`, D401).
 - Done: round 479: a versão passa a chamar-se 2.1.0-beta.N (D400).
@@ -130,7 +133,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R481): nenhuma** (D396 a D399 aceites com `ok`; D400 a D402 pedidas pelo dono). **Próxima tarefa:** depois do merge, limpar a cópia do Mac (as duas alterações locais são iguais às da R481) e publicar a pré-release `v2.1.0-beta.481` a partir de uma cópia limpa no Mac (pedida pelo dono na R480); depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R482): nenhuma** (D396 a D399 aceites com `ok`; D400 a D402 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** depois do merge, publicar a pré-release `v2.1.0-beta.482` a partir de uma cópia limpa no Mac (pedida pelo dono na R480), com o `npm run check` e a suite da `cli/` verdes lá; a tag `v2.1.0-beta.481` ficou sem release (apagá-la é do dono). Depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 

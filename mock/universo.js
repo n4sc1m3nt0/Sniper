@@ -37,11 +37,20 @@ function gerarUniverso(seed) {
     const r = aleatorio(seed);
     const inteiro = (/** @type {number} */ min, /** @type {number} */ max) => min + Math.floor(r() * (max - min + 1));
     const dois = (/** @type {number} */ n) => String(n).padStart(2, '0');
+    // R482 (D403): Fisher-Yates com o gerador da semente. Um `sort(() => r() - 0.5)` dependia do algoritmo de ordenação do V8, e a mesma
+    // semente dava universos diferentes no Node 22 e no Node 26.
+    const baralhar = (/** @type {string[]} */ lista) => {
+        for (let i = lista.length - 1; i > 0; i--) {
+            const j = Math.floor(r() * (i + 1));
+            [lista[i], lista[j]] = [lista[j], lista[i]];
+        }
+        return lista;
+    };
     /** @type {UCDoMock[]} */
     const ucs = [];
     const nUcs = inteiro(3, 7);
     for (let u = 1; u <= nUcs; u++) {
-        const sorteados = [...TIPOS].sort(() => r() - 0.5).slice(0, inteiro(1, 3)).sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b));
+        const sorteados = baralhar([...TIPOS]).slice(0, inteiro(1, 3)).sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b));
         // D6 (decisão 17): metade das UCs que sorteiam T e TP juntam-nos num só tipo «T/TP», como a Estatística no site real (fixture 08).
         const juntar = sorteados.includes('T') && sorteados.includes('TP') && r() < 0.5;
         const tipos = juntar ? ['T/TP', ...sorteados.filter(t => t !== 'T' && t !== 'TP')] : sorteados;

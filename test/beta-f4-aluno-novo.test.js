@@ -14,6 +14,7 @@ const path = require('node:path');
 const net = require('node:net');
 const { spawn, spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
+const { pastaDosBrowsers } = require('./ajudas/browsers');
 
 const RAIZ = path.join(__dirname, '..');
 
@@ -47,7 +48,7 @@ test('F4: um aluno novo, numa pasta vazia, vai das credenciais ao dia D (contra 
         // O ambiente dos filhos: mínimo, sem credenciais (vêm do .env que se acabou de escrever), simulação, sem janela, o mock em 127.0.0.1.
         /** @type {Record<string, string>} */
         const env = { PATH: process.env.PATH ?? '', HOME: pasta, DRY_RUN: 'true', HEADLESS: 'true', MOCK_BASE_URL: `http://127.0.0.1:${porta}` };
-        if (process.env.PLAYWRIGHT_BROWSERS_PATH) env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH;
+        env.PLAYWRIGHT_BROWSERS_PATH = pastaDosBrowsers(); // R482: o HOME é outro, os browsers ficam no verdadeiro
         const iA = (/** @type {string[]} */ argumentos) => spawnSync(process.execPath, [path.join(RAIZ, 'src', 'autopiloto-cli.js'), ...argumentos], { cwd: pasta, env, encoding: 'utf8', timeout: 90_000 });
 
         // 2. O iA contra o mock: a lista, a proposta (com o passo das preferências) e o «sim» com a hora H.

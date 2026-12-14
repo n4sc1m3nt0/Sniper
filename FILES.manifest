@@ -6,11 +6,11 @@
 .github/workflows/release.yml	3a792a99	1222
 .gitignore	789a7abf	500
 AGENTS.md	4e47e155	2534
-CHANGELOG.md	59633394	94447
+CHANGELOG.md	7a3cdc9c	96070
 CLAUDE.md	5ffd820f	8322
 README.md	5c1d6b02	40087
-ROADMAP.md	1e3f1420	218469
-SNIPER_PROJECT_STATUS-481.md	cdd7709c	35161
+ROADMAP.md	d2ec7db1	219441
+SNIPER_PROJECT_STATUS-482.md	20b8a243	35921
 chicla.policy.json	8c56751c	496
 cli/package-lock.json	f9d2078a	19707
 cli/package.json	440fff8c	509
@@ -58,7 +58,7 @@ cli/src/onboarding.js	e477eece	4179
 cli/src/paleta.js	0ce436ae	2142
 cli/src/pecas.js	634d3a57	8680
 cli/src/preferencias-do-ia.js	e538db23	3582
-cli/src/principal.js	a8c935c5	1209
+cli/src/principal.js	2ad77142	1541
 cli/src/proposta.js	ae345faf	3175
 cli/src/proxima-ajuda.js	1559b53a	1583
 cli/src/raiz-do-projeto.js	6d57471e	1996
@@ -504,7 +504,7 @@ docs/pt.sniper.agendar.plist	c49d95e2	921
 instalar.sh	92f09cb0	4307
 mock/replay.js	735d25be	916
 mock/servidor.js	b6fceb7f	29479
-mock/universo.js	9c60bf8e	5741
+mock/universo.js	54802e3a	6191
 package-lock.json	148f8c1b	15168
 package.json	2da58c12	2163
 scripts/arquivar-estado.js	06b20bf8	5299
@@ -621,6 +621,7 @@ src/warmup.js	be84ee03	2895
 test/a4a-hora-h-na-proposta.test.js	87f43f4a	6158
 test/a9-docs-ia-principal.test.js	089e2d7e	3672
 test/agendar.test.js	53243331	5023
+test/ajudas/browsers.js	1e10b2d7	1037
 test/ajudas/correr-agendador.js	c8f61579	1569
 test/anonimizar-aluno.test.js	130bcdca	6551
 test/anonimizar-campos-feed.test.js	f33ff350	4225
@@ -643,15 +644,15 @@ test/beta-d2-preferencias-no-ia.test.js	fc8d829e	8444
 test/beta-d27-sem-vagas.test.js	306c6638	4088
 test/beta-d3-proposta-vazia-diz-porque.test.js	6e1ee8e6	3338
 test/beta-d4-hora-h-na-cli.test.js	7faf9d48	5497
-test/beta-d5-ia-contra-o-mock.test.js	63350fd3	10159
+test/beta-d5-ia-contra-o-mock.test.js	b77bb038	10266
 test/beta-d5-universo-sintetico.test.js	e2e1f253	5883
 test/beta-d6-formatos-de-turma.test.js	26b78809	8008
-test/beta-d7-sobreposicao-inevitavel.test.js	0c0fc8d1	9527
+test/beta-d7-sobreposicao-inevitavel.test.js	6fc01e8a	9547
 test/beta-d8-compatibilidade.test.js	7aa323ee	7871
 test/beta-f1-medir-abertura.test.js	b2536f06	7598
 test/beta-f2-ordem-por-escassez.test.js	a14b7dcb	5021
 test/beta-f3-garantias.test.js	61fdd4bd	4444
-test/beta-f4-aluno-novo.test.js	bef360ff	6838
+test/beta-f4-aluno-novo.test.js	0a6e036d	6895
 test/beta-f4-beta-estavel.test.js	24325df2	3080
 test/boas-vindas-vistas-fora-da-entrega.test.js	91eee2f6	1546
 test/c54d-libertar-independentes.test.js	2cb2188c	2373
@@ -794,6 +795,7 @@ test/r478-garantia-agendador-vivo.test.js	9deec233	2358
 test/r479-versao-beta.test.js	c5e152cb	2311
 test/r480-instalar.test.js	8f4a9176	7946
 test/r481-copia-limpa.test.js	86c97fcf	5683
+test/r482-macos.test.js	3581fad0	3924
 test/reentrada-5xx.test.js	91c2a6d4	5022
 test/regressions.test.js	2106dd4e	6136
 test/release-fora-da-entrega.test.js	06aad4b1	1191
@@ -826,4 +828,4 @@ test/vigia-plataforma.test.js	e5daee43	6890
 test/vigia-transicoes.test.js	a56628a1	1757
 tsconfig.estrito.json	53ae62f2	2875
 tsconfig.json	33c0ccb9	627
-version.mjs	848ee6fa	456
+version.mjs	29cac990	456

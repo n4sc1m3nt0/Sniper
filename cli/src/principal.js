@@ -1,12 +1,19 @@
 // Ponto de arranque da CLI guiada: `npm run cli` (na raiz) ou `npm start` (em cli/).
 // A profundidade de cor escolhe-se antes de carregar o Ink: o chalk lê FORCE_COLOR ao carregar (D119).
-import { pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { APP_VERSION } from '../../version.mjs';
 import { opcoesDeCor, profundidadeDeCor, valorDeForcarCor } from './tema.js';
 import { fixarRaizDoProjeto } from './raiz-do-projeto.js';
 import { carregarEntrada } from './carregar-entrada.js';
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** R482 (D403): compara caminhos reais; por um atalho (o `/tmp` do macOS, uma pasta ligada) o argv não bate com o módulo, e a CLI saía calada. */
+function eOPontoDeArranque(argv1) {
+    if (!argv1) return false;
+    try { return realpathSync(argv1) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+}
+
+if (eOPontoDeArranque(process.argv[1])) {
     let argv = process.argv.slice(2);
     try { argv = fixarRaizDoProjeto({ argv }); } catch { // C2: sem a raiz do projeto a CLI não sabe onde estão o `.env` nem o registo
         process.stderr.write('Não consegui entrar na pasta do projeto: a CLI não arranca fora dela.\n');

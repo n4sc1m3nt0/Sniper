@@ -125,7 +125,7 @@ test('D7 (propriedade): nos universos sem horário possível, o «sim» próprio
 test('D7: o prepararProposta passa o «sim» próprio e escreve a config.proposto.json só com ele', async () => {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'beta-d7-'));
     try {
-        const { listaHtml, paginas } = fonteDoUniverso(gerarUniverso(68)); // 4 UCs sem horário possível (uma sobreposição inevitável)
+        const { listaHtml, paginas } = fonteDoUniverso(gerarUniverso(327)); // 4 UCs sem horário possível (uma sobreposição inevitável; a 68 até à R482)
         const fonte = { lista: async () => listaHtml, pagina: async (/** @type {{ posicao: number }} */ u) => paginas[u.posicao - 1] };
         const sem = await prepararProposta(/** @type {any} */ ({ fonte, pasta, agendadorAtivo: () => ({ ativo: false }) }));
         assert.equal(sem.estado, 'recusada');
