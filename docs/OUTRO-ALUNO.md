@@ -14,7 +14,7 @@ Para quem recebe este projeto de um colega e o quer usar **na sua própria conta
 2. Na pasta do projeto: `npm install` (instala também a CLI guiada) e depois `npx playwright install chromium`.
 3. Abre a CLI: `npm run cli`.
 
-## Preparar, com o iA
+## Configurar, com o iA
 
 Tudo se faz na CLI, sem editar ficheiros à mão:
 
