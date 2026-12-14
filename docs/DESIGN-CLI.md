@@ -166,7 +166,7 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 | Ajuda | `?` no estado e nos detalhes | `?` ou Esc | — |
 | Detalhes | `d` no estado e na ajuda | `d` ou Esc | — |
 | Paleta | `:` no estado, na ajuda e nos detalhes | Esc (o `q` escreve na pesquisa) | — |
-| Turmas | Enter na linha Turmas das Configurações (sem tecla própria desde a R325) | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
+| Turmas | Enter na linha Turmas das Configurações, sem o iA ou vindo dele (com o iA, a linha abre o iA: beta, decisão 23); sem tecla própria desde a R325 | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
 | Configurar | Enter nas turmas, sem proposta ou com ela ilegível | Esc volta às turmas (e pára o processo); `q` escreve no campo; depois do fim, `q` sai | sem lançador, ou perto da hora H |
 | Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
 | Autopiloto | `i` no estado, na ajuda e nos detalhes; Enter no estado (R334, A1, D316) | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |

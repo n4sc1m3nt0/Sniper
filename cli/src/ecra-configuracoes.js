@@ -4,7 +4,7 @@
 import { createElement as h, useState, useEffect, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, TextoIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
@@ -20,25 +20,27 @@ export const LINHA_DO_IA = 'Para pedir ajuda ao iA: Esc volta ao Estado e i abre
 const marca = ok => h(Text, { color: ok ? T.sucesso : T.aviso }, ok ? '✓' : '✗');
 
 /** O que cada linha mostra; `null` em `credenciais` ou `false` em `comAutomacao` dizem «indisponível» em vez de prometer. */
-function conteudo(chave, { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, janela }) {
+function conteudo(chave, { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela }) {
     const so = h(Text, { color: T.secundario }, '  só leitura');
     if (chave === 'credenciais') return credenciais
         ? [h(Text, { color: T.texto, key: 'c' }, 'utilizador ', marca(credenciais.utilizador), ' · palavra-passe ', marca(credenciais.palavraPasse))]
         : [h(Text, { color: T.secundario, key: 'c' }, 'indisponível')];
     if (chave === 'modo') return [h(Text, { color: modo === 'gravacao' ? T.vermelho : T.dados, key: 'm' }, modo === 'gravacao' ? 'gravação real' : 'simulação'), so];
     if (chave === 'horaH') return [h(Text, { color: horaH && horaH !== '--:--' ? T.texto : T.secundario, key: 'h' }, horaH && horaH !== '--:--' ? horaH : 'sem dados'), so];
+    if (chave === 'turmas' && turmasPeloIA && !janela) return [h(Text, { color: T.texto, key: 't' }, 'propor com o '), h(TextoIA, { key: 'ia' }, 'iA')]; // beta, decisão 23 (U7): um só caminho
     if (chave === 'turmas') return [h(Text, { color: comTurmas && !janela ? T.texto : T.secundario, key: 't' }, !comTurmas ? 'indisponível' : janela ? 'perto da hora H: fechadas' : 'escolher as turmas')];
     if (!comAutomacao && comDiaD) return [h(Text, { color: T.texto, key: 'a' }, 'como vai correr no dia D')]; // beta, decisão 22 (U6): fora do macOS, o guia
     return [h(Text, { color: comAutomacao ? T.texto : T.secundario, key: 'a' }, comAutomacao ? 'plano e estado do agente' : 'indisponível')];
 }
 
 /** R214 (U6f): o que o painel da direita diz de cada linha (texto fixo; nunca lê nem mostra valores). `null` em `abre` quando a linha não tem o que abrir. */
-function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTurmas, janela }) {
+function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela }) {
     if (chave === 'credenciais') return credenciais
         ? ['Enter abre o fluxo.', 'Guarda o utilizador e a palavra-passe no .env, só neste computador.']
         : ['Não há leitor do .env neste ecrã.'];
     if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.', 'Não se muda aqui. Onde se muda: nos detalhes técnicos (d no Estado).'];
     if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.', 'Não se muda aqui. Onde se muda: nos detalhes técnicos (d no Estado).'];
+    if (chave === 'turmas' && turmasPeloIA && !janela) return ['Enter abre o iA: lê as tuas UCs e propõe as turmas.', 'À mão (avançado): npm run configurar, fora desta CLI.'];
     if (chave === 'turmas') return !comTurmas ? ['Não há leitor das turmas neste ecrã.'] : janela ? ['Perto da hora H as turmas não se mexem.', 'Voltam a abrir-se depois da ronda.'] : ['Enter abre a escolha de turmas.', 'Só se grava a tua ordem quando carregas g; nada vai para o site.'];
     if (!comAutomacao && comDiaD) return ['Enter abre o guia do dia D.', 'Neste computador o Sniper corre num terminal que deixas aberto.'];
     return comAutomacao
@@ -49,13 +51,13 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
 function PainelDaLinha({ chave, indice, props }) {
     return h(Box, { flexDirection: 'column', width: DIREITA },
         h(Titulo, { nome: 'SELECIONADO', contagem: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: DIREITA }),
-        ...textoDoPainel(chave, props).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, l)));
+        ...textoDoPainel(chave, props).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, ...comIA(l))));
 }
 
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, colunas: number, linhas: number }} props
  */
-export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comDiaD = false, comTurmas = false, comAutopiloto = false, janela = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
+export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comDiaD = false, comTurmas = false, comAutopiloto = false, turmasPeloIA = false, janela = false, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
     const noLinhas = useRef(null);
     useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); o `FluxoConfiguracoes` usa-as para o clique (R320, U12d-2)
         const p = posicaoAbsoluta(noLinhas.current);
@@ -72,7 +74,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         ...(comAutopiloto ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, LINHA_DO_IA)))] : []), // R331 (U16b, D309): só texto; o `i` é do Estado
         h(Box, { key: 'linhas', ref: noLinhas, flexDirection: 'column' }, ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
-            h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, janela })))))),
+            h(Text, { bold: i === cursor, color: T.texto }, NOMES[chave].padEnd(12)), ...conteudo(chave, { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela })))))),
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
             ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
@@ -85,7 +87,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         branco('sp'),
         largo
             ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...lista),
-                h(PainelDaLinha, { chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comDiaD, comTurmas, janela } }))
+                h(PainelDaLinha, { chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela } }))
             : h(Box, { key: 'corpo', flexDirection: 'column' }, ...lista),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']] }));
@@ -109,7 +111,7 @@ export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, clique
         rodaRef.current = passo => { if (passo === 1 || passo === -1) { definirAviso(null); definirCursor(c => Math.min(LINHAS_DAS_CONFIGURACOES.length - 1, Math.max(0, c + passo))); } };
         return () => { rodaRef.current = null; };
     }, [rodaRef]);
-    const abrem = { credenciais: Boolean(resto.credenciais), turmas: Boolean(resto.comTurmas) && !resto.janela, automacao: Boolean(resto.comAutomacao || resto.comDiaD) };
+    const abrem = { credenciais: Boolean(resto.credenciais), turmas: Boolean(resto.comTurmas || resto.turmasPeloIA) && !resto.janela, automacao: Boolean(resto.comAutomacao || resto.comDiaD) };
     useInput((_entrada, chave) => {
         definirAviso(null);
         if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));
