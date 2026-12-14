@@ -105,9 +105,9 @@ async function ateAoConfigEscrito({ escrito = true, props = {} } = {}) {
     await escrever('sim'); await premir(ENTER);
     for (const l of UCS) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
-    await premir(' '); await premir(ENTER);
+    await premir(ENTER); await premir(ENTER); // Beta D3: a única UC já vem marcada
     for (const l of PROPOSTA) f.pedido.aoLinha(l);
-    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
+    f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(); await premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está
     await escrever('sim');
     const antes = quadro();
     await premir(ENTER);
@@ -163,9 +163,9 @@ test('na App: o `lerConta` e o `armarGravacao` da App chegam ao fluxo do iA (a c
         await premir(ENTER);
         for (const l of UCS) f.pedido.aoLinha(l);
         f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
-        await premir(' '); await premir(ENTER);
+        await premir(ENTER); await premir(ENTER); // Beta D3: a única UC já vem marcada
         for (const l of PROPOSTA) f.pedido.aoLinha(l);
-        f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
+        f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80); await premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está
         for (const c of 'sim') await premir(c);
         await premir(ENTER);
         assert.equal(f.conta, 0, 'antes de o config ser escrito não se lê');

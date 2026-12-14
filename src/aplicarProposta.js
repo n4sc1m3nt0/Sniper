@@ -14,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { validarConfig, caminhoConfig } = require('./config');
+const { resumoDasPreferencias } = require('./preferenciasSimples');
 
 const PASTA_DE_COPIAS = path.join('configs', 'anteriores');
 
@@ -29,8 +30,8 @@ function descricao(uc) {
 
 /**
  * O que muda entre duas configs, por nome de UC.
- * @param {{ diaExecucao?: string, horaExecucao?: string, unidadesCurriculares?: any[] } | undefined} atual
- * @param {{ diaExecucao?: string, horaExecucao?: string, unidadesCurriculares?: any[] }} nova
+ * @param {{ diaExecucao?: string, horaExecucao?: string, unidadesCurriculares?: any[], preferenciasHorario?: any } | undefined} atual
+ * @param {{ diaExecucao?: string, horaExecucao?: string, unidadesCurriculares?: any[], preferenciasHorario?: any }} nova
  */
 function diffDeConfig(atual, nova) {
     // A4a (D320): a hora H global (só quando a proposta a traz); mudar só ela já é uma alteração.
@@ -41,11 +42,14 @@ function diffDeConfig(atual, nova) {
     const adicionadas = [...depois].filter(([nome]) => !antes.has(nome)).map(([uc, para]) => ({ uc, para }));
     const removidas = [...antes].filter(([nome]) => !depois.has(nome)).map(([uc, de]) => ({ uc, de }));
     const alteradas = [...depois].filter(([nome, para]) => antes.has(nome) && antes.get(nome) !== para).map(([uc, para]) => ({ uc, de: antes.get(uc), para }));
-    return { igual: !adicionadas.length && !removidas.length && !alteradas.length && !horaH, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}) };
+    // Beta D2: as preferências do passo do iA (só quando a proposta as traz); mudá-las já é uma alteração.
+    const preferencias = nova.preferenciasHorario && JSON.stringify(atual?.preferenciasHorario ?? {}) !== JSON.stringify(nova.preferenciasHorario)
+        ? { de: resumoDasPreferencias(atual?.preferenciasHorario), para: resumoDasPreferencias(nova.preferenciasHorario) } : null;
+    return { igual: !adicionadas.length && !removidas.length && !alteradas.length && !horaH && !preferencias, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}), ...(preferencias ? { preferencias } : {}) };
 }
 
 /**
- * @param {{ config?: { diaExecucao?: string, horaExecucao?: string, unidadesCurriculares: any[] } | null }} proposta o resultado de `propostaDeTurmas`
+ * @param {{ config?: { diaExecucao?: string, horaExecucao?: string, unidadesCurriculares: any[], preferenciasHorario?: any } | null }} proposta o resultado de `propostaDeTurmas`
  * @param {{ caminho?: string, pastaDeCopias?: string, sim?: unknown, agora?: Date }} [opcoes]
  * @returns {{ escrito: boolean, motivo: string | null, copia: string | null, diff: ReturnType<typeof diffDeConfig> | null, detalhe?: string }}
  */
@@ -66,8 +70,9 @@ function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = 
         } catch { return recusa('config-ilegivel'); }
         if (!atual || typeof atual !== 'object' || Array.isArray(atual)) return recusa('config-ilegivel');
     }
-    const { diaExecucao, horaExecucao } = proposta.config;
-    const novo = { ...atual, ...(typeof diaExecucao === 'string' && typeof horaExecucao === 'string' ? { diaExecucao, horaExecucao } : {}), unidadesCurriculares: proposta.config.unidadesCurriculares };
+    const { diaExecucao, horaExecucao, preferenciasHorario } = proposta.config;
+    const novo = { ...atual, ...(typeof diaExecucao === 'string' && typeof horaExecucao === 'string' ? { diaExecucao, horaExecucao } : {}), unidadesCurriculares: proposta.config.unidadesCurriculares,
+        ...(preferenciasHorario && typeof preferenciasHorario === 'object' ? { preferenciasHorario } : {}) }; // Beta D2: as do passo do iA
     try { validarConfig(novo); } catch (erro) { return recusa('config-invalida', /** @type {Error} */ (erro).message); }
     const diff = diffDeConfig(textoAtual === null ? undefined : atual, novo);
     if (diff.igual) return recusa('sem-alteracoes', undefined, diff);

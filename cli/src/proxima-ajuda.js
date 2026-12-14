@@ -3,12 +3,14 @@
 // de linguagem (D198). Nunca diz «tudo em ordem» sem a prontidão toda lida.
 
 /**
- * @param {{ porConfigurar?: { nome: string }[], prontidao?: { nome: string, ok: boolean | null }[], comAutopiloto?: boolean }} pedido
+ * @param {{ porConfigurar?: { nome: string }[], prontidao?: { nome: string, ok: boolean | null }[], comAutopiloto?: boolean, semTurmas?: boolean }} pedido
+ *   `semTurmas` (Beta E1, U4): a configuração ainda não tem nenhuma UC
  * @returns {string}
  */
-export function proximaAjuda({ porConfigurar = [], prontidao = [], comAutopiloto = false }) {
+export function proximaAjuda({ porConfigurar = [], prontidao = [], comAutopiloto = false, semTurmas = false }) {
     const falta = porConfigurar[0];
     if (falta?.nome === 'Conta') return 'Falta a conta: carrega em c para a pôr.';
+    if (semTurmas && comAutopiloto) return 'Próximo passo: carrega em i para ler as tuas UCs e propor as turmas.'; // Beta E1 (U4)
     if (falta?.nome === 'Turmas') return 'Há turmas por escolher: carrega em c e abre as Turmas.';
     const falhada = prontidao.find(p => p.ok === false);
     if (falhada) return `${falhada.nome} precisa de atenção: carrega em d para ver os detalhes.`;

@@ -6,7 +6,7 @@
 
 const UM_MINUTO_MS = 60_000;
 
-/** @typedef {{ sincronizado: boolean, offsetMs: number, motivo?: string }} Sincronizacao */
+/** @typedef {{ sincronizado: boolean, offsetMs: number, motivo?: string, incertezaMs?: number }} Sincronizacao */
 /** @typedef {{ ok: boolean, verificacoes: { nome: string, ok: boolean, detalhe: string }[] }} EstadoHost */
 
 /**

@@ -27,7 +27,7 @@ import { lancarEnsaio as lancarProcessoDoEnsaio } from './ensaio.js';
 import { lancarConfigurar as lancarProcessoDoConfigurar } from './configurar.js';
 import { lancarAutopiloto as lancarProcessoDoAutopiloto } from './autopiloto.js';
 import { criarLeitorDaConsola } from './consola.js';
-import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao } from './automacao.js';
+import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao, lerTemUCs } from './automacao.js';
 import { readFileSync } from 'node:fs';
 import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
 
@@ -81,8 +81,8 @@ export function modoEscolhido({ modo, demo = false, env = {}, doRegisto = null, 
 }
 
 /** Texto simples (sem escapes): o que se escreve quando não há terminal interativo. As linhas são as de `resumo-ao-sair.js` (R211, U6c), as mesmas que ao sair levam cor. */
-export function resumoNormal({ dados, modo, hora, caminhoRegisto }) {
-    return resumoEmTexto({ dados, modo, hora, caminhoRegisto });
+export function resumoNormal({ dados, modo, hora, caminhoRegisto, semTurmas = false }) {
+    return resumoEmTexto({ dados, modo, hora, caminhoRegisto, semTurmas });
 }
 
 /** O passo «Automação» só entra na barra onde a automação existe (macOS); uma leitura que falha conta como «não existe» (R157, R164). */
@@ -107,7 +107,7 @@ function escreverNoEnv(pedido) {
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
-    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
+    sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), lerTemTurmas = () => lerTemUCs(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     lerMovimentoReduzido = movimentoReduzidoDoSistema, raiz = process.cwd(), armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     lerBoasVindasVistas = () => boasVindasJaVistas(), marcarBoasVindasVistas = () => marcarVistasNoDisco(),
     agora = () => new Date(), versao = ''
@@ -125,7 +125,9 @@ export async function executar({
     const escreverResumo = ({ comCor = false } = {}) => { // R211 (U6c): a cor só ao sair da interface (24 bits garantidos antes); fora de um terminal interativo, texto simples
         let dados;
         try { dados = ler(); } catch (err) { dados = { erro: /** @type {Error} */ (err).message, resumo: null, registo: [] }; }
-        const pedido = { dados, modo, hora: agora(), caminhoRegisto };
+        let temTurmas = null;
+        try { temTurmas = lerTemTurmas(); } catch { temTurmas = null; } // Beta E1 (U4): só «há UCs ou não»
+        const pedido = { dados, modo, hora: agora(), caminhoRegisto, semTurmas: temTurmas === false };
         stdout.write(`${comCor ? resumoComCor(pedido) : resumoNormal(pedido)}\n`);
     };
 
@@ -159,11 +161,13 @@ export async function executar({
         const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }) && (args.arranque || !lerBoasVindasVistas()); // D121: só no primeiro arranque; C5.5h (AC-U5, D376): depois de vistas só voltam com `--arranque`
         const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
         const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
+        let temTurmas = null;
+        try { temTurmas = lerTemTurmas(); } catch { temTurmas = null; } // Beta E1 (U4): o painel do iA diz o passo seguinte sem turmas
         stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ agora, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : {}) }) }), {
+        instancia = renderizar(criarElementoDaApp({ agora, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin
         });
         await instancia.waitUntilExit();

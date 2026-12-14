@@ -20,7 +20,7 @@ const SEM_CONTROLO = /^[^\u0000-\u001F\u007F-\u009F]+$/u;
 
 test('D196: cada ecrã do quadro tem o título «Sniper - <nome>»; o estado (ecra null) é «Sniper - Estado»', () => {
     assert.equal(tituloDaJanela({ ecra: null, modo: 'simulacao' }), 'Sniper - Estado');
-    const esperados = { ajuda: 'Ajuda', detalhes: 'Detalhes', paleta: 'Paleta', turmas: 'Turmas', configurar: 'Configurar', ensaio: 'Ensaio', autopiloto: 'Autopiloto', automacao: 'Automação', configuracoes: 'Configurações', credenciais: 'Credenciais', 'boas-vindas': 'Boas-vindas', arranque: 'Arranque' };
+    const esperados = { ajuda: 'Ajuda', detalhes: 'Detalhes', paleta: 'Paleta', turmas: 'Turmas', configurar: 'Configurar', ensaio: 'Ensaio', autopiloto: 'Autopiloto', automacao: 'Automação', 'dia-d': 'Dia D', configuracoes: 'Configurações', credenciais: 'Credenciais', 'boas-vindas': 'Boas-vindas', arranque: 'Arranque' };
     assert.equal(MAPA_DE_ECRAS.length, Object.keys(esperados).length + 1, 'um ecrã novo no quadro tem de entrar aqui com o seu título');
     for (const e of MAPA_DE_ECRAS) {
         assert.ok(e.nome && e.nome.trim(), `${e.ecra}: o quadro não dá nome ao ecrã, por isso não há título`);

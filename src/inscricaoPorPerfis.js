@@ -28,6 +28,13 @@ const {
  * não estiverem, não gravamos, para não as perder. O sucesso exige TODAS as
  * turmas na coluna «Turmas» da lista. C1.1: o parcial fica em estado.json
  * (`pendente` com `parcial`, `turmas` e `faltam`) e sobrevive a um reinício.
+ * @param {any} deps o que só `inscrever.js` sabe fazer (ver `criarRotaPorPerfis`)
+ * @param {any} page
+ * @param {Record<string, any> & { nome: string }} uc
+ * @param {(mensagem: string) => void} log
+ * @param {{ conflitosReserva?: string }} [config]
+ * @param {any} [ciclo]
+ * @returns {Promise<any>}
  */
 async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, ciclo) {
     const {
@@ -77,7 +84,9 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
     await guardarScreenshot(page, `${uc.nome}-antes`);
 
     const comportamentoConflitos = config.conflitosReserva || 'avisar';
+    /** @type {string[]} */
     const escolhidas = []; // as que vamos marcar agora
+    /** @type {(string | null)[]} */ // o perfil é `null` numa UC só com `opcoes` (`perfisDaUC`)
     const faltam = [];
     for (const { perfil, opcoes } of grupos) {
         if (mantidas.has(perfil)) continue;
@@ -119,7 +128,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
             await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
         }
     };
-    const gravarDepois = evidencia ? dados => evidencia.depois(dados) : null;
+    const gravarDepois = evidencia ? (/** @type {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} */ dados) => evidencia.depois(dados) : null;
     let cliqueGravar;
     try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
     catch (err) { evidencia?.cancelar(); throw err; }

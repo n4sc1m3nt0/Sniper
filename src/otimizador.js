@@ -5,7 +5,8 @@ const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const PESOS_POR_OMISSAO = { diaLivre: 10, foraJanela: 5, ordemOpcoes: 1, buraco: 3, diaCarregado: 5, almoco: 4, edificio: 3, docentePreferido: 2, docenteEvitar: 6 };
 
 /** @typedef {{ inicio: number, fim: number, uc?: string, turma?: string }} EventoHorario */
-/** @typedef {{ codigo: string, eventos: EventoHorario[], docentes?: string[] }} OpcaoTurma */
+/** Decisão 27: `custoExtra` (inteiro) soma-se à pontuação da opção e `motivoExtra` diz porquê; a proposta usa-os nas turmas «Sem vagas». */
+/** @typedef {{ codigo: string, eventos: EventoHorario[], docentes?: string[], custoExtra?: number, motivoExtra?: string }} OpcaoTurma */
 /** @typedef {{ nome: string, opcoes: OpcaoTurma[] }} CursoHorario */
 /** @typedef {{ uc: string, codigo: string | null | undefined, indice: number, semEventos: boolean, motivos: string[] }} EscolhaDaUC a turma escolhida (ou a falta dela) para uma UC */
 /** @typedef {{ opcoes: EscolhaDaUC[], conflitos: number, preferencia: number, pontuacao: number, motivosDoHorario?: string[] }} Solucao */
@@ -147,10 +148,11 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
             const indiceOriginal = curso.opcoes.indexOf(opcao);
             const horario = penalidadeHorario(opcao.eventos, preferenciasHorario, pesos, opcao.docentes);
             const custoOrdem = indiceOriginal * pesos.ordemOpcoes;
-            const motivos = [`${indiceOriginal + 1}.ª opção`, ...horario.motivos];
+            // Beta D1: com o peso da ordem a 0 (a proposta do iA), a posição não é um motivo.
+            const motivos = [...(pesos.ordemOpcoes ? [`${indiceOriginal + 1}.ª opção`] : []), ...horario.motivos, ...(opcao.motivoExtra ? [opcao.motivoExtra] : [])];
             escolha.push({ uc: curso.nome, codigo: opcao.codigo, indice: indiceOriginal, semEventos: false, motivos });
             percorrer(indice + 1, [...selecionadas, opcao], totalConflitos + conflitosExistentes + conflitosSelecionadas,
-                preferencia + indiceOriginal, pontuacao + custoOrdem + horario.pontuacao);
+                preferencia + indiceOriginal, pontuacao + custoOrdem + horario.pontuacao + (opcao.custoExtra ?? 0));
             escolha.pop();
         }
     }
@@ -192,8 +194,8 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
                 opcao, indiceOriginal,
                 conflitosExistentes: conflitos(opcao.eventos, inscritas).length,
                 custoOrdem: indiceOriginal * pesos.ordemOpcoes,
-                pontuacaoHorario: horario.pontuacao,
-                motivos: [`${indiceOriginal + 1}.ª opção`, ...horario.motivos]
+                pontuacaoHorario: horario.pontuacao + (opcao.custoExtra ?? 0), // decisão 27
+                motivos: [...(pesos.ordemOpcoes ? [`${indiceOriginal + 1}.ª opção`] : []), ...horario.motivos, ...(opcao.motivoExtra ? [opcao.motivoExtra] : [])]
             };
         });
         return { nome: curso.nome, validas };

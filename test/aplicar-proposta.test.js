@@ -68,7 +68,7 @@ test('falha fechado: o config.json fica intacto se a proposta foi recusada, se o
         ['proposta-recusada', ATUAL, { estado: 'recusada', config: null }],
         ['config-ilegivel', '{isto não é json', proposta(NOVAS)],
         ['config-invalida', { ...ATUAL, diaExecucao: '2027-13-45' }, proposta(NOVAS)],
-        ['config-invalida', ATUAL, proposta([{ nome: 'Alfa', perfis: { 'T/TP': ['T/TP1'] } }])],
+        ['config-invalida', ATUAL, proposta([{ nome: 'Alfa', perfis: { TP: ['T/TP1'] } }])],
         ['sem-alteracoes', ATUAL, proposta(ATUAL.unidadesCurriculares)]
     ];
     for (const [motivo, atual, p] of casos) {

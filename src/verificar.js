@@ -21,10 +21,10 @@ const { registarMedidaDasCadeias } = require('./prontidaoEstado');
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const HEADLESS = process.env.HEADLESS !== 'false';
 const SEMANAS = Number(process.env.SEMANAS || 24);
-const log = (...a) => console.log(...a);
+const log = (/** @type {unknown[]} */ ...a) => console.log(...a);
 
 async function main() {
-    const config = JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8'));
+    const config = /** @type {{ unidadesCurriculares: { nome: string, opcoes: string[] }[] }} */ (JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8')));
     const ucs = config.unidadesCurriculares;
     if (ucs.some(u => /PREENCHER/i.test(u.nome) || u.opcoes.some(o => /PREENCHER/i.test(o)))) {
         throw new Error('config.json ainda tem campos "PREENCHER".');
@@ -45,7 +45,7 @@ async function main() {
         await irParaListaDeInscricoes(page);
 
         const inscritas = new Map();
-        const dados = [];
+        const dados = /** @type {{ uc: { nome: string, opcoes: string[] }, nome: string, opcoes: { codigo: string, eventos: import('./horarios').EventoHorario[] }[] }[]} */ ([]);
         for (const uc of ucs) {
             await garantirNaListaDeInscricoes(page, () => {});
             if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) {

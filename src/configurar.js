@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { classificarEstadoPagina, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { tipoTurma } = require('./horarios');
+const { TIPO_DE_TURMA } = require('./turmaNaLista');
 
 const NOME_DA_PROPOSTA = 'config.proposto.json';
 const CODIGO_DE_TURMA = /^[A-Z]+(?:\/[A-Z]+)*\d+$/;
@@ -126,7 +127,7 @@ function propostaDeConfig(lista, paginas) {
         }
         const perfis = Object.fromEntries([...porTipo].map(([tipo, turmas]) => [tipo, [marcador(turmas)]]));
         for (const tipo of porTipo.keys()) {
-            if (!/^[A-Z]+$/.test(tipo)) avisos.push(`«${nome}»: o tipo ${tipo} não cabe em perfis (só letras maiúsculas); acerta-o à mão.`);
+            if (!TIPO_DE_TURMA.test(tipo)) avisos.push(`«${nome}»: o tipo ${tipo} não cabe em perfis (letras maiúsculas: TP, PL, T/TP, ...); acerta-o à mão.`);
         }
         unidadesCurriculares.push({ nome, perfis });
     }

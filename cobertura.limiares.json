@@ -46,6 +46,11 @@
       "ramos": 79.2,
       "ramosCobertos": 38
     },
+    "cli/src/carregar-entrada.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 6
+    },
     "cli/src/clique.js": {
       "linhas": 100,
       "ramos": 95.8,
@@ -126,6 +131,11 @@
       "ramos": 86.7,
       "ramosCobertos": 53
     },
+    "cli/src/ecra-dia-d.js": {
+      "linhas": 98.8,
+      "ramos": 90.3,
+      "ramosCobertos": 24
+    },
     "cli/src/ecra-ensaio.js": {
       "linhas": 100,
       "ramos": 79.6,
@@ -205,6 +215,11 @@
       "linhas": 100,
       "ramos": 89.4,
       "ramosCobertos": 71
+    },
+    "cli/src/preferencias-do-ia.js": {
+      "linhas": 100,
+      "ramos": 97.5,
+      "ramosCobertos": 40
     },
     "cli/src/principal.js": {
       "linhas": 83.3,

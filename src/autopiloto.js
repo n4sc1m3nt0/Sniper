@@ -21,10 +21,10 @@ const { NOME_DA_PROPOSTA } = require('./configurar');
  */
 
 /**
- * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number }} pedido
+ * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number, guardarPreferencias?: boolean, aceitarSobreposicoes?: boolean }} pedido
  * @returns {Promise<ResultadoDoAutopiloto>}
  */
-async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento }) {
+async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento, guardarPreferencias = false, aceitarSobreposicoes = false }) {
     // P2c-2b-2: o calendário pessoal lê-se antes de abrir a plataforma; sem ele (em falta, ilegível, fora da regra) não se propõe.
     /** @type {string | undefined} */
     let calendarioIcs;
@@ -38,8 +38,10 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     if (leitura.estado !== 'completo' || !leitura.retrato) {
         return { estado: 'leitura-incompleta', motivo: leitura.motivo, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta: null, caminho: null };
     }
-    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs });
-    const caminho = proposta.estado === 'ok' && proposta.config ? gravarProposta(proposta.config, pasta) : null;
+    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes }); // Beta D7: o «sim» próprio
+    // Beta D2: com o passo das preferências, a proposta leva-as, para o mesmo «sim» as guardar no config.json.
+    const paraGravar = proposta.config && guardarPreferencias ? { ...proposta.config, preferenciasHorario: preferencias ?? {} } : proposta.config;
+    const caminho = proposta.estado === 'ok' && paraGravar ? gravarProposta(paraGravar, pasta) : null;
     return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho };
 }
 
@@ -64,6 +66,35 @@ function linhasDaListaDeUcs(/** @type {{ codigo: string, nome: string }[]} */ uc
 
 const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').trim();
 
+/**
+ * Beta D3 (U3): o porquê de cada UC de fora, em português, e o que fazer a seguir. O código do núcleo (`proposta.excluidas`) nunca vai cru para o ecrã.
+ * @type {Record<string, { frase: string, passo: string | null }>}
+ */
+const MOTIVOS_DE_FORA = {
+    'nao-pedida': { frase: 'não a marcaste', passo: null },
+    'sem-pagina': { frase: 'não consegui ler a página da UC', passo: 'Uma página que não consegui ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
+    'sem-turmas': { frase: 'a página da UC ainda não tem turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o Sniper conheça', passo: 'Códigos que o Sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }
+};
+const fraseDeFora = (/** @type {string} */ motivo) => MOTIVOS_DE_FORA[motivo]?.frase ?? `motivo desconhecido (${umaLinha(motivo)})`;
+
+/** As UCs de fora numa frase cada («nome: porquê»), sem as que o aluno não marcou. @param {{ uc: string, motivo: string }[]} excluidas */
+function frasesDeFora(excluidas) {
+    return excluidas.filter(x => x.motivo !== 'nao-pedida').map(x => `${umaLinha(x.uc)}: ${fraseDeFora(x.motivo)}`);
+}
+
+/** O caso vazio: o porquê de cada UC e o que fazer, sem conselhos repetidos. @param {{ uc: string, motivo: string }[]} excluidas */
+function linhasDaPropostaVazia(excluidas) {
+    const linhas = ['Nenhuma UC com turmas e horário para propor. Nada foi escrito.'];
+    const fora = frasesDeFora(excluidas);
+    if (!fora.length) return [...linhas, 'Nenhuma das UCs pedidas está na lista de UCs da tua conta.'];
+    linhas.push(...fora.map(f => `  ${f}`));
+    const passos = [...new Set(excluidas.map(x => MOTIVOS_DE_FORA[x.motivo]?.passo ?? (x.motivo in MOTIVOS_DE_FORA ? null : 'Um motivo que o Sniper não conhece: corre o iA outra vez e, se se repetir, guarda o registo.')).filter(Boolean))];
+    if (passos.length) linhas.push('O que fazer:', ...passos.map(p => `  ${p}`));
+    return linhas;
+}
+
 /** I4b-2b: o diff do que o «sim» mudaria, em linhas que a CLI lê: «DIFF + uc: para», «DIFF - uc: de», «DIFF ~ uc: de -> para», «DIFF igual», «DIFF indisponivel». */
 function linhasDoDiff(/** @type {ReturnType<typeof diffDeConfig> | null} */ diff) {
     if (!diff) return ['DIFF indisponivel'];
@@ -71,6 +102,7 @@ function linhasDoDiff(/** @type {ReturnType<typeof diffDeConfig> | null} */ diff
     return [
         ...diff.adicionadas.map(d => `DIFF + ${umaLinha(d.uc)}: ${umaLinha(d.para)}`),
         ...(diff.horaH ? [`DIFF ~ Hora H: ${umaLinha(diff.horaH.de || 'sem hora')} -> ${umaLinha(diff.horaH.para)}`] : []),
+        ...(diff.preferencias ? [`DIFF ~ Preferências: ${umaLinha(diff.preferencias.de)} -> ${umaLinha(diff.preferencias.para)}`] : []),
         ...diff.removidas.map(d => `DIFF - ${umaLinha(d.uc)}: ${umaLinha(d.de)}`),
         ...diff.alteradas.map(d => `DIFF ~ ${umaLinha(d.uc)}: ${umaLinha(d.de)} -> ${umaLinha(d.para)}`)
     ];
@@ -91,10 +123,11 @@ const MAXIMO_DA_PROPOSTA = 1_000_000;
 /**
  * I4b-2b: o «sim» (D205). Lê a `config.proposto.json` que o autopiloto escreveu e chama o `aplicarProposta` com `sim: true`; é o único sítio que o diz.
  * Quem o chama já pediu o «sim» ao utilizador. Falha fechado: sem proposta legível, nada se escreve.
- * @param {{ pasta?: string, caminho?: string, pastaDeCopias?: string, agora?: Date }} [opcoes]
+ * Beta D4: `horaH` é a hora H que o aluno escreveu na CLI; só conta quando a proposta não traz nenhuma (a lista ganha).
+ * @param {{ pasta?: string, caminho?: string, pastaDeCopias?: string, agora?: Date, horaH?: { diaExecucao: string, horaExecucao: string } }} [opcoes]
  * @returns {{ escrito: boolean, linhas: string[] }}
  */
-function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, agora = new Date() } = {}) {
+function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, agora = new Date(), horaH } = {}) {
     const recusa = (/** @type {string} */ motivo) => ({ escrito: false, linhas: [`Não escrevi: ${motivo}`] });
     const ficheiro = path.join(pasta, NOME_DA_PROPOSTA);
     let texto;
@@ -104,9 +137,16 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
     } catch (_) { return recusa('sem-proposta'); }
     let config;
     try { config = JSON.parse(texto); } catch (_) { return recusa('proposta-ilegivel'); }
+    /** @type {string[]} */
+    const notas = [];
+    if (horaH && config && typeof config === 'object') { // Beta D4: a hora H do aluno só entra se a lista não disse nada (nem global, nem por UC)
+        const daLista = Boolean(config.diaExecucao || config.horaExecucao) || (Array.isArray(config.unidadesCurriculares) && config.unidadesCurriculares.some((/** @type {any} */ uc) => uc?.diaExecucao || uc?.horaExecucao));
+        if (daLista) notas.push('A lista já diz quando abrem as inscrições: a hora H que escreveste não conta.');
+        else { config = { ...config, diaExecucao: horaH.diaExecucao, horaExecucao: horaH.horaExecucao }; notas.push(`Hora H escrita: ${horaH.diaExecucao} ${horaH.horaExecucao}.`); }
+    }
     const r = aplicarProposta({ config }, { caminho, pastaDeCopias, sim: true, agora });
     if (!r.escrito) return recusa(r.motivo ?? 'desconhecido');
-    return { escrito: true, linhas: [`Config escrito. Cópia anterior: ${r.copia ?? 'nenhuma'}.`] };
+    return { escrito: true, linhas: [`Config escrito. Cópia anterior: ${r.copia ?? 'nenhuma'}.`, ...notas] };
 }
 
 /**
@@ -119,6 +159,12 @@ function linhasDoAutopiloto(r) {
     return [...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
+/** Beta D7: a linha que diz que a sobreposição é inevitável; a CLI reconhece-a (`cli/src/autopiloto.js`) para pedir o «sim» próprio. */
+const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições: procurei todas.';
+
+/** Uma sobreposição numa linha. R289: «Indisponível: nome» já tem «:». @param {import('./proposta').Sobreposicao} s */
+const linhaDaSobreposicao = s => `${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`;
+
 /** @param {ResultadoDoAutopiloto} r @returns {string[]} */
 function linhasDaProposta(r) {
     if (r.estado === 'leitura-incompleta') return [`A leitura não ficou completa (${r.motivo ?? 'sem motivo'}). Nada foi escrito.`];
@@ -126,7 +172,7 @@ function linhasDaProposta(r) {
     if (!proposta) return ['Sem proposta. Nada foi escrito.'];
     /** @type {string[]} */
     const linhas = [];
-    if (r.estado === 'vazia') return ['Nenhuma UC com turmas e horário para propor. Nada foi escrito.'];
+    if (r.estado === 'vazia') return linhasDaPropostaVazia(proposta.excluidas ?? []); // Beta D3: o porquê de cada UC, não só «nenhuma»
     for (const e of proposta.escolhas) {
         linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}`);
         if (e.alternativas.length) linhas.push(`    alternativas: ${e.alternativas.map(a => a.codigo).join(', ')}`);
@@ -144,7 +190,8 @@ function linhasDaProposta(r) {
             return linhas;
         }
         linhas.push('Proposta recusada: as turmas escolhidas sobrepõem-se.');
-        for (const s of proposta.sobreposicoes) linhas.push(`  ${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`); // R289: «Indisponível: nome» já tem «:»
+        for (const s of proposta.sobreposicoes) linhas.push(`  ${linhaDaSobreposicao(s)}`);
+        if ('inevitavel' in proposta && proposta.inevitavel) linhas.push(LINHA_INEVITAVEL, 'Podes aceitá-las com um «sim» só para isto, se a tua faculdade o deixar.', 'Atenção: aulas sobrepostas podem ir contra as regras da faculdade.'); // Beta D7
         linhas.push('Nada foi escrito.');
         return linhas;
     }
@@ -153,9 +200,14 @@ function linhasDaProposta(r) {
         const abre = [uc.diaExecucao, uc.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
         if (abre) linhas.push(`Abre ${umaLinha(uc.nome)}: ${abre}`);
     }
-    if (proposta.excluidas.length) linhas.push(`${proposta.excluidas.length} UC(s) de fora: ${proposta.excluidas.map(x => `${x.uc} (${x.motivo})`).join(', ')}`);
+    if ('sobreposicoesAceites' in proposta && proposta.sobreposicoesAceites) { // Beta D7: aceites com o «sim» próprio; ficam à vista
+        for (const s of proposta.sobreposicoes) linhas.push(`Sobreposição aceite: ${linhaDaSobreposicao(s)}`);
+        linhas.push('Aceitaste sobreposições: confirma com a tua faculdade que é permitido.');
+    }
+    const fora = frasesDeFora(proposta.excluidas); // Beta D3: em português, sem as que não marcaste
+    if (fora.length) linhas.push(`${fora.length} UC(s) de fora: ${fora.join('; ')}`);
     linhas.push(`Proposta escrita em ${r.caminho}. O config.json não foi alterado.`);
     return linhas;
 }
 
-module.exports = { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
+module.exports = { LINHA_INEVITAVEL, prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };

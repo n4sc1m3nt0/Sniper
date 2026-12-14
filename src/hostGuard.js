@@ -25,6 +25,7 @@ function adaptadorPara(plataforma, adaptadores = ADAPTADORES) {
  * @param {{ plataforma: string, corrente: boolean, rede: boolean | undefined, discoMb: number, sono?: boolean, caffeinate?: boolean, minimoDiscoMb?: number, adaptadores?: Record<string, AdaptadorHost> }} dados
  */
 function avaliarHost({ plataforma, corrente, rede, discoMb, sono, caffeinate, minimoDiscoMb = 250, adaptadores = ADAPTADORES }) {
+    /** @type {{ nome: string, ok: boolean, detalhe: string }[]} */
     const verificacoes = [];
     const adicionar = (/** @type {string} */ nome, /** @type {unknown} */ ok, /** @type {string} */ detalhe) => verificacoes.push({ nome, ok: Boolean(ok), detalhe });
     const adaptador = adaptadorPara(plataforma, adaptadores);
@@ -58,6 +59,13 @@ function inspecionarHost({ redeOk, executar, statfs = fs.statfsSync, plataforma 
     return avaliarHost({ plataforma, corrente, rede: redeOk, discoMb, sono, adaptadores });
 }
 
+/**
+ * @param {number} paredeInicio
+ * @param {number} paredeFim
+ * @param {number} monotonoInicio
+ * @param {number} monotonoFim
+ * @param {number} [toleranciaMs]
+ */
 function saltoRelogioExcede(paredeInicio, paredeFim, monotonoInicio, monotonoFim, toleranciaMs = 5000) {
     return Math.abs((paredeFim - paredeInicio) - (monotonoFim - monotonoInicio)) > toleranciaMs;
 }

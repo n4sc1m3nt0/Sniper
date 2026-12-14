@@ -160,6 +160,15 @@ const UCS = [
     }
 ];
 
+// Beta D5 (U14): como no site real, cada turma tem um id numérico: é o valor da caixa «Ver Horário» (`name="visibilidade"`), da caixa
+// «Inscrever» da mesma linha e o `id` dos eventos do feed. O «Gravar» recebe ids e o mock guarda os códigos (o resto do mock fala em códigos).
+// Beta D5 (decisão 15): com MOCK_UNIVERSO=<seed> o mock serve um universo sintético de cursos (`mock/universo.js`) em vez das cinco UCs fixas.
+if (process.env.MOCK_UNIVERSO) UCS.splice(0, UCS.length, .../** @type {any[]} */ (require('./universo').gerarUniverso(Number(process.env.MOCK_UNIVERSO))));
+let proximoId = 300000;
+for (const uc of UCS) for (const tabela of uc.tabelas) for (const turma of tabela.turmas) turma.id = String(++proximoId);
+/** O código da turma com este id nesta UC (um valor que não é id fica como veio). */
+const codigoDoId = (/** @type {any} */ uc, /** @type {string} */ valor) => uc?.tabelas.flatMap((/** @type {any} */ t) => t.turmas).find((/** @type {any} */ t) => t.id === valor)?.codigo ?? valor;
+
 // ---------------------------------------------------------------------------
 // HTML
 // ---------------------------------------------------------------------------
@@ -223,30 +232,31 @@ function paginaLista() {
     `);
 }
 
-function linhaTurma(codigo, prof, horario, disabled, notaRodape, aberto, jaAtribuida, tipo) {
+function linhaTurma(codigo, prof, horario, disabled, notaRodape, aberto, jaAtribuida, tipo, id) {
     const nota = notaRodape ? '<sup><b>1)</b></sup>' : '';
     // Como no HTML real: com vagas -> checkbox name="inscrever"; sem vagas ->
     // <span class="remember">Sem vagas</span> (não há checkbox nenhuma).
     const colunaInscrever = aberto
         ? (disabled
             ? `<td><span class="remember">Sem vagas</span></td>`
-            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${codigo}" ${!temCenario('nao-pre-marca') && /** @type {any[]} */ ([]).concat(jaAtribuida || []).includes(codigo) ? 'checked' : ''}></td>`)
+            : `<td><input type="checkbox" name="inscrever" alt="${tipo}" value="${id}" ${!temCenario('nao-pre-marca') && /** @type {any[]} */ ([]).concat(jaAtribuida || []).includes(codigo) ? 'checked' : ''}></td>`)
         : '';
     return `
         <tr>
             <td class="contentCenter" style="width: 10%">${codigo}${nota}</td>
             <td>${prof} — ${horario}</td>
             ${temCenario('coluna-extra') ? '<td>Informação adicional</td>' : ''}
-            <td><input type="checkbox" class="verHorario"></td>
+            <td>${disabled ? 0 : 20}</td>
+            <td><input type="checkbox" class="verHorario" name="visibilidade" alt="${tipo}" value="${id}"></td>
             ${colunaInscrever}
         </tr>`;
 }
 
 function tabelaTurmas(tabela, aberto, jaAtribuida) {
     const linhas = tabela.turmas.map(t =>
-        linhaTurma(t.codigo, t.prof, t.horario, t.disabled, t.notaRodape, aberto, jaAtribuida, tabela.tipo)
+        linhaTurma(t.codigo, t.prof, t.horario, t.disabled, t.notaRodape, aberto, jaAtribuida, tabela.tipo, t.id)
     ).join('');
-    const colunaInscreverHeader = `${temCenario('coluna-extra') ? '<th>Observações</th>' : ''}${aberto ? '<th>Inscrever</th>' : ''}`;
+    const colunaInscreverHeader = `${aberto ? '<th>Inscrever</th>' : ''}`;
     // Tabela-contentor aninhada de propósito: uma "tr" de layout à volta da
     // tabela real de turmas — é isto que faz uma varredura "todas as tr da
     // página" contar linhas a mais, se não se filtrar bem.
@@ -254,7 +264,7 @@ function tabelaTurmas(tabela, aberto, jaAtribuida) {
         <p><strong>${tabela.tipo === 'PL' ? 'Práticas e Laboratórios' : 'Teórico-Práticas'}</strong></p>
         <table class="layout"><tr><td><table class="layout"><tr><td><table class="layout"><tr><td>
             <table class="turmas">
-                <tr><th>Turma</th><th>Docente / Horário</th><th>Ver Horário</th>${colunaInscreverHeader}</tr>
+                <tr><th>Turma</th><th>Docente / Horário</th>${temCenario('coluna-extra') ? '<th>Observações</th>' : ''}<th>Vagas</th><th>Ver Horário</th>${colunaInscreverHeader}</tr>
                 ${linhas}
             </table>
         </td></tr></table></td></tr></table></td></tr></table>`;
@@ -267,6 +277,7 @@ function paginaUC(uc) {
     const notaRodapeExiste = uc.tabelas.some(t => t.turmas.some(x => x.notaRodape));
     return pagina(uc.nome, `
         <h1>${uc.nome} - ${codigoDaUC(uc)}</h1>
+        <table class="layout"><tr><td class="subtitle">${uc.nome} - ${codigoDaUC(uc)}</td></tr></table>
         ${temCenario('multiplos-separadores') ? '<div role="alert" class="aviso-separadores"><strong>Aviso:</strong> existem múltiplos separadores abertos. Feche os restantes separadores antes de continuar.</div>' : ''}
         ${jaAtribuida ? `<p role="status" class="ja-inscrita">Esta UC já se encontra inscrita na turma ${/** @type {any[]} */ ([]).concat(jaAtribuida).join(' e ')}.</p>` : ''}
         ${temCenario('conflito-horario') ? '<p role="alert" class="erro-horario">Conflito de horário: a turma selecionada sobrepõe-se a uma UC já inscrita.</p>' : ''}
@@ -305,16 +316,19 @@ function eventosDoMock(startMs, endMs) {
     if (temCenario('feed-vazio')) return [];
     const out = [];
     const pad = n => String(n).padStart(2, '0');
-    const primeiro = Date.UTC(2026, 10, 23);          // segunda 23/11/2026
-    const ultimo = Date.UTC(2027, 0, 31);
+    // Beta D5: as aulas vão de 3 semanas antes da segunda-feira desta semana a 12 semanas depois (antes: datas fixas, que um dia passavam).
+    const hoje = new Date();
+    const segunda = Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate()) - ((hoje.getUTCDay() + 6) % 7) * 86400000;
+    const primeiro = segunda - 21 * 86400000;
+    const ultimo = segunda + 84 * 86400000;
     const uc = UCS.find(u => u.slug === estado.ucAtual);
     const alvos = [];
-    if (uc) uc.tabelas.forEach(t => t.turmas.forEach(x => alvos.push({ uc, codigo: x.codigo, horario: x.horario, enrolled: false })));
+    if (uc) uc.tabelas.forEach(t => t.turmas.forEach(x => alvos.push({ uc, codigo: x.codigo, id: x.id, horario: x.horario, enrolled: false })));
     UCS.forEach(o => {
         if (uc && o.slug === uc.slug) return;
         const cod = estado.turmasAtribuidas[o.slug];
         if (!cod) return;
-        o.tabelas.forEach(t => t.turmas.forEach(x => { if (/** @type {any[]} */ ([]).concat(cod).includes(x.codigo)) alvos.push({ uc: o, codigo: x.codigo, horario: x.horario, enrolled: true }); }));
+        o.tabelas.forEach(t => t.turmas.forEach(x => { if (/** @type {any[]} */ ([]).concat(cod).includes(x.codigo)) alvos.push({ uc: o, codigo: x.codigo, id: x.id, horario: x.horario, enrolled: true }); }));
     });
     for (let dia = Math.max(startMs, primeiro); dia < Math.min(endMs, ultimo); dia += 86400000) {
         const d = new Date(dia);
@@ -324,9 +338,9 @@ function eventosDoMock(startMs, endMs) {
             if (!m || DIAS[m[1]] !== dow) continue;
             const data = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
             const e = {
-                id: `${a.uc.slug}-${a.codigo}`, title: `${a.uc.slug.toUpperCase()}${a.codigo}(DEI - C1.1)`,
+                id: a.id, title: `${a.uc.slug.toUpperCase()}${a.codigo}(DEI - C1.1)`, // Beta D5: o id da turma e o código da UC, como no feed real
                 allDay: false, start: `${data} ${m[2]}:00`, end: `${data} ${m[3]}:00`,
-                description: `${a.uc.nome} (0100${a.uc.slug.length})`,
+                description: `${a.uc.nome} (${codigoDaUC(a.uc)})`,
                 text: `<b>Turma:</b> ${a.codigo}<br/><b>Hora:</b> ${m[2]}h00`
             };
             if (a.enrolled) e.className = temCenario('className-novo') ? 'horarioInscrito' : 'classeHorario2';
@@ -470,6 +484,10 @@ const servidor = http.createServer(async (req, res) => {
         const slug = /** @type {string} */ (query.get('id'));
         const body = await lerCorpo(req, res);
         if (body === null) return; // C5.4g: acima de 1 MB já respondeu 413
+        if (body.inscrever) { // Beta D5: as caixas levam o id da turma, como no site real; o mock guarda o código
+            const daUC = UCS.find(x => x.slug === slug);
+            body.inscrever = Array.isArray(body.inscrever) ? body.inscrever.map(v => codigoDoId(daUC, String(v))) : codigoDoId(daUC, String(body.inscrever));
+        }
         if (MOCK_GRAVAR_DELAY_MS > 0) await new Promise(resolve => setTimeout(resolve, MOCK_GRAVAR_DELAY_MS));
         const chaveGravacao = `${slug}:${/** @type {any[]} */ ([]).concat(body.inscrever || []).sort().join(',')}`;
         if (temCenario('duplo-clique') && estado.gravacoes.has(chaveGravacao)) {

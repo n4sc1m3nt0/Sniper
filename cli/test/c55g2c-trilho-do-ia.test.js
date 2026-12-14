@@ -43,7 +43,7 @@ function montar() {
     return { a, q: () => semCor(a.lastFrame()).replace(/\s+/g, ' '), premir: async t => { a.stdin.write(t); await esperar(); } };
 }
 
-test('na app: de Turmas aberto pelo iA o trilho passa pelo AUTOPILOTO e o Esc volta ao iA; de Turmas aberto do Estado fica «ESTADO › TURMAS»', async () => {
+test('na app: de Turmas aberto pelo iA o trilho passa pelo AUTOPILOTO e o Esc volta ao iA; do Estado, Configurações › Turmas abre o iA (beta, decisão 23)', async () => {
     const m = montar();
     try {
         await m.premir(ENTER);
@@ -53,8 +53,8 @@ test('na app: de Turmas aberto pelo iA o trilho passa pelo AUTOPILOTO e o Esc vo
         await m.premir(ESC);
         assert.match(m.q(), /AUTOPILOTO · SITE REAL/, 'o Esc volta ao iA, como o trilho diz');
         await m.premir(ESC);
-        await abrirTurmas(m.premir); // do Estado, pelas Configurações (R325)
-        assert.match(m.q(), /ESTADO › TURMAS/);
-        assert.doesNotMatch(m.q(), /AUTOPILOTO/, 'depois de sair do iA, o trilho volta ao de sempre');
+        await abrirTurmas(m.premir); // do Estado, pelas Configurações (R325); desde a beta (decisão 23, U7) a linha Turmas abre o iA
+        assert.match(m.q(), /AUTOPILOTO · SITE REAL/, 'um só caminho para as turmas: o iA');
+        assert.doesNotMatch(m.q(), /AUTOPILOTO › TURMAS/, 'depois de sair do iA, o controlo manual já não está no trilho');
     } finally { m.a.unmount(); }
 });

@@ -59,19 +59,21 @@ test('sem «sim» o Enter não lança nada; com «sim» lança uma só vez', asy
     assert.match(u.quadro(), /A LER/);
 });
 
-test('depois da lista mostra as UCs com caixas, todas por marcar, e o cursor na primeira', async () => {
+test('depois da lista mostra as UCs com caixas, todas marcadas (Beta D3, U9), e o cursor na primeira', async () => {
     const t = montarFluxo();
     await t.ate();
     const q = t.quadro();
     assert.match(q, /ESCOLHER UCs/);
     for (const nome of ['Análise Matemática I', 'Estatística', 'Física']) assert.match(q, new RegExp(nome));
-    assert.equal((q.match(/\[ \]/g) ?? []).length, 3);
-    assert.match(q, /0 de 3 marcadas/);
+    assert.equal((q.match(/\[x\]/g) ?? []).length, 3);
+    assert.match(q, /3 de 3 marcadas/);
+    assert.match(q, /❯ \[x\] 01000068/);
 });
 
 test('setas movem, espaço marca e desmarca, «a» marca todas e depois nenhuma', async () => {
     const t = montarFluxo();
     await t.ate();
+    await t.premir('a'); // Beta D3: vêm todas marcadas; parte-se de nenhuma
     await t.premir(' ');
     assert.match(t.quadro(), /1 de 3 marcadas/);
     await t.premir(BAIXO); await t.premir(BAIXO); await t.premir(' ');
@@ -87,6 +89,7 @@ test('setas movem, espaço marca e desmarca, «a» marca todas e depois nenhuma'
 test('o cursor não sai da lista (nem por cima nem por baixo)', async () => {
     const t = montarFluxo();
     await t.ate();
+    await t.premir('a'); // Beta D3: vêm todas marcadas; parte-se de nenhuma
     for (let i = 0; i < 6; i++) await t.premir(BAIXO);
     await t.premir(' ');
     for (let i = 0; i < 6; i++) await t.premir(CIMA);
@@ -97,6 +100,7 @@ test('o cursor não sai da lista (nem por cima nem por baixo)', async () => {
 test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega os códigos, por ordem da lista, e lança a proposta com eles', async () => {
     const t = montarFluxo();
     await t.ate();
+    await t.premir('a'); // Beta D3: vêm todas marcadas; parte-se de nenhuma
     await t.premir(ENTER);
     assert.deepEqual(t.escolhas, []);
     assert.equal(t.f.lancamentos, 1);
@@ -104,9 +108,12 @@ test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega
     await t.premir(BAIXO); await t.premir(BAIXO); await t.premir(' ');
     await t.premir(CIMA); await t.premir(CIMA); await t.premir(' ');
     await t.premir(ENTER);
+    assert.equal(t.f.lancamentos, 1); // Beta D2: primeiro o passo das preferências
+    assert.match(t.quadro(), /AS TUAS PREFERÊNCIAS/);
+    await t.premir(ENTER);
     assert.deepEqual(t.escolhas, [['01000068', '01000080']]);
     assert.equal(t.f.lancamentos, 2);
-    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080']);
+    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080', '--preferencias', 'livres=;periodo=qualquer;almoco=sim;buracos=sim']);
     assert.match(t.quadro(), /A PROPOR/);
 });
 
@@ -129,10 +136,11 @@ const PROPOSTA = [
 ];
 async function ateProposta(t, linhas = PROPOSTA, fim = { codigo: 0, sinal: null }) {
     await t.ate();
-    await t.premir(' '); await t.premir(ENTER);
+    await t.premir('a'); await t.premir(' '); await t.premir(ENTER); await t.premir(ENTER); // Beta D3: vêm todas marcadas; fica só a primeira
     for (const l of linhas) t.f.pedido.aoLinha(l);
     t.f.pedido.aoFim(fim);
     await esperar();
+    await t.premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está (sem campo da hora, não faz nada)
 }
 
 test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e pede «sim» para guardar a configuração', async () => {
@@ -207,7 +215,7 @@ test('a proposta que falhou sem texto (agendador ativo, erro) mostra a recusa ou
 test('Esc a propor pára o processo; a escrever o Esc espera (não interrompe a escrita); depois de escrever o Esc volta', async () => {
     const a = montarFluxo();
     await a.ate();
-    await a.premir(' '); await a.premir(ENTER);
+    await a.premir('a'); await a.premir(' '); await a.premir(ENTER); await a.premir(ENTER);
     await a.premir(ESC);
     assert.equal(a.f.cancelamentos, 1);
     assert.equal(a.terminou(), 1);

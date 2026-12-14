@@ -25,6 +25,8 @@ const { esperarCondicoesDeArranque } = require('./esperaArranque');
 const { inspecionarHost, saltoRelogioExcede } = require('./hostGuard');
 const { criarHeartbeat } = require('./heartbeat');
 const { performance } = require('node:perf_hooks');
+const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
+const { planoManual } = require('./alertaDoSite');
 
 const MAX_TENTATIVAS = 3;
 const ESPERA_ENTRE_TENTATIVAS_MS = 5000;
@@ -34,6 +36,7 @@ function carregarConfig() {
 }
 
 /** O alvo do primeiro ciclo (o de abertura mais cedo). I5a-2b (D207): com datas por UC há vários ciclos (`src/ciclos.js`); sem elas, o par global, como sempre. */
+/** @param {any} config o `config.json` já validado por `lerConfig` */
 function calcularAlvo(config) {
     return planearCiclos(config)[0].alvo;
 }
@@ -51,6 +54,19 @@ function criarLog({ ficheiro = 'agendador.log', saida = () => {} } = {}) {
     };
 }
 
+/** Beta B1 (decisão 1, R440): sem `warmupMinutos`, o browser abre e entra 5 minutos antes de H (o README sempre o disse). */
+const AQUECIMENTO_POR_OMISSAO_MIN = 5;
+
+/** @param {{ warmupMinutos?: number | string }} config */
+function minutosDeAquecimento(config) {
+    return config.warmupMinutos === undefined ? AQUECIMENTO_POR_OMISSAO_MIN : Number(config.warmupMinutos);
+}
+
+/**
+ * @param {Date} alvo
+ * @param {number} [offsetServidorMs]
+ * @param {{ agora?: () => number, monotono?: () => number, toleranciaSaltoMs?: number, log?: (...args: unknown[]) => void }} [opcoes]
+ */
 async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monotono = () => performance.now(), toleranciaSaltoMs = 5000, log = (/** @type {unknown[]} */ ..._args) => {} } = {}) {
     while (true) {
         const paredeInicio = agora();
@@ -72,9 +88,15 @@ async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monoto
     }
 }
 
+/**
+ * @param {NodeJS.ReadableStream} stream
+ * @param {'stdout' | 'stderr'} tipo
+ * @param {string} ficheiroLog
+ * @param {{ log: (texto: string) => void, error: (texto: string) => void }} terminal
+ */
 function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     let pendente = '';
-    const escreverLinha = linha => {
+    const escreverLinha = (/** @type {string} */ linha) => {
         const texto = linha.replace(/\r$/, '');
         if (tipo === 'stderr') terminal.error(texto);
         else terminal.log(texto);
@@ -82,7 +104,7 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     };
 
     stream.setEncoding('utf8');
-    stream.on('data', bloco => {
+    stream.on('data', (/** @type {string} */ bloco) => {
         pendente += bloco;
         const linhas = pendente.split('\n');
         pendente = /** @type {string} */ (linhas.pop());
@@ -154,7 +176,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const estadoAgendador = criarEstadoAgendador();
     const prontidao = new Map();
     const pontosFeitos = new Set();
-    const marcarProntidao = (nome, ok) => {
+    const marcarProntidao = (/** @type {string} */ nome, /** @type {boolean} */ ok) => {
         prontidao.set(nome, ok);
         estadoAgendador.atualizar({ prontidao: [...prontidao].map(([n, o]) => ({ nome: n, ok: o })) });
     };
@@ -183,6 +205,8 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             if (ciclo.ucs) log(`Ciclo ${indice + 1}/${total}: alvo de execução ${alvo.toISOString()}, UCs: ${ciclo.ucs.join(', ')}.`);
             else log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
 
+            // Beta C4 (decisão 11): as UCs do ciclo, para o plano manual dos pushes que pedem «faz à mão».
+            const ucsDoCiclo = ciclo.ucs ? config.unidadesCurriculares.filter((/** @type {any} */ uc) => /** @type {string[]} */ (ciclo.ucs).includes(uc.nome)) : config.unidadesCurriculares;
             const baseUrl = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
             // A2 (D70): se faltar algo à partida (corrente, rede, relógio do servidor...), espera e repete a
             // verificação até T-60, com um único push, em vez de sair em silêncio (ver src/esperaArranque.js).
@@ -195,7 +219,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                     `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
                     texto => log(texto)),
                 avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}Sniper: VERMELHO, não vai inscrever`,
-                    `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo.`,
+                    `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo, ou faz à mão à hora H, por esta ordem:\n${planoManual(ucsDoCiclo)}`,
                     texto => log(texto)),
                 log: texto => log(texto)
             });
@@ -204,7 +228,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs });
             marcarProntidao('Rede e relógio', sincronizacao.sincronizado);
             if (sincronizacao.sincronizado) {
-                log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms).`);
+                log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs} ms ± ${sincronizacao.incertezaMs ?? '?'} ms).`);
             } else {
                 log(`NO-GO: relógio do servidor indisponível (${sincronizacao.motivo}); agendador interrompido.`);
                 return false;
@@ -218,7 +242,20 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 return false;
             }
 
-            const warmupMinutos = Number(config.warmupMinutos || 0);
+            // C3 (decisão 10, R449): enquanto espera, de D-14 até 2 h antes de T-65, uma leitura por dia das páginas das UCs do ciclo
+            // (só leitura, neste processo e nesta sessão); push só com o que é novo. `VIGIA_DIARIA=false` desliga-a.
+            if (process.env.VIGIA_DIARIA !== 'false') {
+                await esperarComVigiaDiaria({
+                    alvoMs: alvo.getTime(), ateMs: alvo.getTime() - 65 * 60_000,
+                    agora: () => Date.now() + offsetServidorMs,
+                    esperarAte: ms => esperarAte(new Date(ms), offsetServidorMs, { log }),
+                    vigiar: () => vigiarComBrowser(config.unidadesCurriculares, { nomes: ciclo.ucs, log: texto => log(texto) }),
+                    avisar: (titulo, corpo) => enviarPush(config, `${prefixoModo}${titulo}`, corpo, texto => log(texto)),
+                    log: texto => log(texto)
+                });
+            }
+
+            const warmupMinutos = minutosDeAquecimento(config);
             const instanteWarmup = new Date(alvo.getTime() - warmupMinutos * 60_000);
             log(`Aquecimento ${warmupMinutos > 0 ? `${warmupMinutos} minutos antes` : 'desativado'}.`);
 
@@ -241,7 +278,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                     marcarProntidao('Rede e relógio', redeAtual.sincronizado);
                     marcarProntidao('Computador', estadoHost.ok);
                     marcarProntidao('Monitor e avisos', monitorPronto);
-                    const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), verificar: async () => {
+                    const verde = await verificarComPush(ponto, { config, modo: modoDeGravacao(process.env.DRY_RUN), ucs: ucsDoCiclo, verificar: async () => {
                         if (!(monitorPronto && estadoHost.ok)) return false;
                         const detalhe = await executarVerificacoesDetalhe();
                         for (const verificacao of detalhe.verificacoes) marcarProntidao(verificacao.nome, verificacao.ok);
@@ -277,6 +314,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             }
 
             log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
+            await enviarPush(config, `${prefixoModo}Sniper: o bot parou — faz à mão já`, `O inscrever rebentou ${MAX_TENTATIVAS} vezes e o agendador desistiu. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`, texto => log(texto));
         } finally {
             if (monitorAtivo) {
                 const resultadoHeartbeat = await heartbeat.terminar(cicloOk);
@@ -304,4 +342,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };
+module.exports = { minutosDeAquecimento, AQUECIMENTO_POR_OMISSAO_MIN, carregarConfig, calcularAlvo, criarLog, esperarAte, encaminharFluxo, correrInscrever, libertarSessaoELock, main };

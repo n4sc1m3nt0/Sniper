@@ -169,7 +169,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
     const { agendador, erro: erroDoFicheiro } = bruto ? validarAgendador(bruto) : { agendador: null, erro };
     if (!agendador || !agendador.fase) {
         erro = erroDoFicheiro ?? (bruto ? 'agendador.estado.json sem fase' : erro);
-        return { ...SEM_DADOS, ...comum, diaH: 'hoje', subtitulo: erro ? `${erro}; nada a mostrar.` : SEM_DADOS.subtitulo, registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
+        return { ...SEM_DADOS, ...comum, botACorrer: false, diaH: 'hoje', subtitulo: erro ? `${erro}; nada a mostrar.` : SEM_DADOS.subtitulo, registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
     }
     const { fase, modo, horaH } = agendador;
     const lista = alvos.map(alvoDe).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
@@ -210,7 +210,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         : falta === null ? '' : falta > 0 ? `T-${contagem(falta)}` : `H+${contagem(-falta)}`;
     const atencao = lista.findIndex(a => a.cat === 'falhada' || a.cat === 'incerta');
     return {
-        ...comum, id: 'real', modo, horaH: horaH ? hm(horaH, fuso) : '--:--', diaH: horaH && diaCompleto(horaH, fuso) !== diaCompleto(agora, fuso) ? diaMes(horaH, fuso) : 'hoje',
+        ...comum, id: 'real', botACorrer: ATIVAS.includes(fase) && !parado, modo, horaH: horaH ? hm(horaH, fuso) : '--:--', diaH: horaH && diaCompleto(horaH, fuso) !== diaCompleto(agora, fuso) ? diaMes(horaH, fuso) : 'hoje',
         janela: fase === 'inscrever' || (ATIVAS.includes(fase) && !parado && falta !== null && falta > 0 && falta <= JANELA_MS),
         selecionado: lista.length ? Math.max(0, atencao) : null, prontidao, ...veredicto, contador,
         contagem: lista.length ? `${lista.filter(a => a.cat === 'confirmada' || a.cat === 'simulada').length}/${lista.length}` : '',

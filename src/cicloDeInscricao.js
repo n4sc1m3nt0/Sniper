@@ -8,7 +8,11 @@ const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPushSemAguardar } = require('./notificacoes');
-const { pausaEntreRondas } = require('./pausaEntreRondas');
+const { pausaDaRonda } = require('./pausaEntreRondas');
+const { criarVigiaDoSite, planoManual, ALERTA_DO_SITE_MS } = require('./alertaDoSite');
+
+/** Beta B2: páginas que o bot reconhece e em que espera; qualquer outra, sem inscrições abertas, conta como possível mudança do site. */
+const ESTADOS_QUE_O_BOT_ENTENDE = new Set(['inscricoes_fechadas', 'sessao_expirada', 'servico_indisponivel', 'multiplos_separadores']);
 const {
     guardarScreenshot,
     classificarEstadoPagina,
@@ -16,6 +20,11 @@ const {
     garantirNaListaDeInscricoes
 } = require('./nucleo');
 
+/**
+ * @param {any} page
+ * @param {{ utilizador: string | undefined, password: string | undefined }} credenciais vêm do ambiente e podem faltar (o login diz o que falta)
+ * @param {(mensagem: string) => void} log
+ */
 async function recuperarSessaoSeNecessario(page, credenciais, log) {
     if (!page.url().toLowerCase().includes('login')) return false;
     log('  Sessão expirou — a fazer login automático antes de continuar a navegação...');
@@ -24,6 +33,10 @@ async function recuperarSessaoSeNecessario(page, credenciais, log) {
     return true;
 }
 
+/**
+ * @param {any} page
+ * @param {number} restanteMs
+ */
 function configurarTimeoutDaPagina(page, restanteMs) {
     const timeoutMs = Math.max(100, Math.min(20000, restanteMs));
     page.__inforestudanteTimeoutMs = timeoutMs;
@@ -49,12 +62,12 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
      * tempo limite global esgotar.
      * @param {any} page
      * @param {any[]} ucsIniciais
-     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any }} opcoes
+     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number }} opcoes
      *   R365: um objeto em vez de nove parâmetros posicionais; `log`, `timeoutEsperaMs` e `credenciais` são obrigatórios.
      */
     async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
-        const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null } = opcoes;
-        page.on('dialog', async dialog => {
+        const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0 } = opcoes;
+        page.on('dialog', async (/** @type {import('playwright').Dialog} */ dialog) => {
             log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
             await dialog.accept().catch(() => {});
         });
@@ -78,6 +91,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             }
         }
         const ultimoMotivo = new Map();
+        const vigiaDoSite = criarVigiaDoSite({ limiteMs: alertaDoSiteMs }); // Beta B2: o site que mudou avisa-se em 30 s, não no fim
 
         // A sessão tem de ser verificada antes de navegar para a lista; no caso
         // de expiração, os seletores da aplicação já não existem na página login.
@@ -92,6 +106,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         }
 
         while (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
+            let houveAbertas = false; // Beta B3: uma volta que encontrou inscrições abertas não espera pela seguinte
             for (const [nome, uc] of pendentes) {
                 if (sinalAbort?.aborted) break;
                 if (Date.now() - inicio >= timeoutEsperaMs) break;
@@ -118,15 +133,19 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                     if (!(await entrarNaPaginaDaUC(page, uc, log))) {
                         log(`  [${nome}] Não encontrei a UC nesta ronda — a tentar de novo na próxima.`);
                         ultimoMotivo.set(nome, 'UC não encontrada na lista (confirma o nome exato em config.json se isto persistir)');
+                        vigiaDoSite.observar(nome, 'site');
                         await guardarScreenshot(page, `${nome}-nao-encontrada`).catch(() => {});
                         continue;
                     }
 
                     const estadoPagina = await classificarEstadoPagina(page);
+                    if (estadoPagina !== 'inscricoes_abertas') vigiaDoSite.observar(nome, ESTADOS_QUE_O_BOT_ENTENDE.has(estadoPagina) ? 'neutro' : 'site');
                     if (estadoPagina === 'inscricoes_abertas') {
+                        houveAbertas = true;
                         latencia?.marcarAberta(nome);
                         const resultado = await executarInscricao(page, uc, log, config, ciclo);
                         fecharResultado(ciclo, resultado);
+                        vigiaDoSite.observar(nome, resultado.sucesso || resultado.desistir ? 'progresso' : 'site');
                         if (resultado.sucesso) {
                             resultados.push(resultado);
                             enviarPushSemAguardar(config, `Inscrição concluída: ${resultado.uc}`, `Inscrição confirmada na turma ${resultado.turma}${resultado.simulado ? ' (simulação)' : ''}.`, log);
@@ -135,7 +154,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                             log(`  [${nome}] A desistir desta UC: ${resultado.motivo}.`);
                             resultados.push(resultado);
                             pendentes.delete(nome);
-                            await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, resultado.motivo, log);
+                            await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, `${resultado.motivo}\nSe ainda não estiveres inscrito, faz à mão: ${planoManual([uc])}`, log);
                         } else {
                             ultimoMotivo.set(nome, resultado.motivo);
                         }
@@ -164,11 +183,17 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                     log(`  [${nome}] ERRO (${categoria}) nesta ronda: ${/** @type {Error} */ (err).message} — a tentar de novo...`);
                     await guardarScreenshot(page, `${nome}-ERRO`).catch(() => {});
                     ultimoMotivo.set(nome, `${categoria}: ${/** @type {Error} */ (err).message}`);
+                    vigiaDoSite.observar(nome, 'site');
                 }
             }
 
+            if (vigiaDoSite.fimDaRonda([...pendentes.keys()])) {
+                log('  ALERTA: nenhuma UC avança e as páginas não são as que o bot conhece; o site pode ter mudado. Continuo a tentar.');
+                await alertarUmaVez('site-mudou', 'Bot: o site pode ter mudado — faz à mão já',
+                    `Há ${Math.round(alertaDoSiteMs / 1000)} s que nenhuma UC avança. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual([...pendentes.values()])}\nO bot continua a tentar.`, log);
+            }
             if (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs) {
-                const pausaMs = pausaEntreRondas(timeoutEsperaMs - (Date.now() - inicio)); // entre RONDAS completas, nunca para lá do limite global
+                const pausaMs = pausaDaRonda({ restanteMs: timeoutEsperaMs - (Date.now() - inicio), agoraMs: Date.now() + offsetMs, alvoMs, houveAbertas }); // B3: curta na abertura, nunca para lá do limite global
                 if (pausaMs > 0) await new Promise(r => setTimeout(r, pausaMs));
             }
         }

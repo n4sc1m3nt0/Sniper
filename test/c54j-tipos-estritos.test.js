@@ -134,3 +134,26 @@ test('C5.4j-11: `proposta.js` e os que dependem dela (`autopiloto.js`, `autopilo
     for (const f of ['src/autopiloto-cli.js', 'src/autopiloto.js', 'src/proposta.js', 'src/vigia-plataforma-cli.js', 'src/vigiaLeituras.js']) assert.ok(e.files.includes(f), f);
 });
 
+
+test('C5.4j-12: os sete de 6 a 8 erros (`cicloDeInscricao.js`, `hostGuard.js`, `inscricaoPorOpcoes.js`, `pontosControlo.js`, `preflight.js`, `testarFluxoSemelhante.js`, `verificar.js`) e `prontidao-cli.js`, que só esperava por eles, estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/cicloDeInscricao.js', 'src/hostGuard.js', 'src/inscricaoPorOpcoes.js', 'src/pontosControlo.js', 'src/preflight.js', 'src/testarFluxoSemelhante.js', 'src/verificar.js', 'src/prontidao-cli.js']) assert.ok(e.files.includes(f), f);
+});
+
+test('C5.4j-13: os cinco de 10 erros (`agendar.js`, `ensaioCaos.js`, `estadoAgendador.js`, `latencia.js`, `telemetria.js`) estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/agendar.js', 'src/ensaioCaos.js', 'src/estadoAgendador.js', 'src/latencia.js', 'src/telemetria.js']) assert.ok(e.files.includes(f), f);
+});
+
+test('C5.4j-14: `inscricaoPorPerfis.js`, `capturar.js` e `anonimizar.js` estão na lista estrita', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    for (const f of ['src/inscricaoPorPerfis.js', 'src/capturar.js', 'src/anonimizar.js']) assert.ok(e.files.includes(f), f);
+});
+
+test('C5.4j-15: `inscrever.js` está na lista estrita e, com ele, todos os ficheiros de `src/` (um ficheiro novo entra na lista ou este teste falha)', () => {
+    const e = lerJson('tsconfig.estrito.json');
+    assert.ok(e.files.includes('src/inscrever.js'));
+    const deSrc = fs.readdirSync(path.join(RAIZ, 'src')).filter(f => f.endsWith('.js')).map(f => `src/${f}`);
+    const fora = deSrc.filter(f => !e.files.includes(f));
+    assert.deepEqual(fora, [], `fora da lista estrita: ${fora.join(', ')}`);
+});

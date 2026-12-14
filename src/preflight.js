@@ -11,6 +11,10 @@ function verificarAmbiente(env = process.env) {
     };
 }
 
+/**
+ * @param {any} config o `config.json` já validado por `lerConfig`
+ * @param {Record<string, string | undefined>} [env]
+ */
 async function testarLoginReal(config, env = process.env) {
     const { chromium } = require('playwright');
     const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
@@ -78,8 +82,9 @@ async function main(args = process.argv.slice(2), env = process.env) {
     const verificarLogin = args.includes('--login');
     const testarNtfy = args.includes('--ntfy');
     const testarEmail = args.includes('--email');
+    /** @type {{ nome: string, estado: string, detalhe: string }[]} */
     const verificacoes = [];
-    const registar = (nome, estado, detalhe = '') => {
+    const registar = (/** @type {string} */ nome, /** @type {string} */ estado, detalhe = '') => {
         verificacoes.push({ nome, estado, detalhe });
         console.log(`[${estado}] ${nome}${detalhe ? ` — ${detalhe}` : ''}`);
     };
@@ -107,7 +112,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
     const base = env.MOCK_BASE_URL || 'https://inforestudante.uc.pt/nonio/';
     const relogio = await sincronizarRelogioServidor(base);
-    registar('Relógio do servidor', relogio.sincronizado ? 'OK' : 'AVISO', relogio.sincronizado ? `offset ${relogio.offsetMs} ms` : relogio.motivo);
+    registar('Relógio do servidor', relogio.sincronizado ? 'OK' : 'AVISO', relogio.sincronizado ? `offset ${relogio.offsetMs} ms ± ${relogio.incertezaMs} ms` : relogio.motivo);
 
     if (verificarLogin) {
         if (!credenciais.utilizador || !credenciais.password) {

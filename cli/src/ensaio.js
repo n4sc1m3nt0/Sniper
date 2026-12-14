@@ -19,8 +19,14 @@ export function limparLinha(texto) {
     return String(texto).replace(ESCAPES, '').replace(CONTROLOS, '').trimEnd().slice(0, 300);
 }
 
-/** O ensaio lê o `config.json`, que a CLI não lê: com grupos por escolher na proposta, ainda não está pronto (D116). Vive aqui desde a R170 (T5b). */
-export function bloqueioDoEnsaio(lerTurmas) {
+/**
+ * O ensaio lê o `config.json`, que a CLI não lê: com grupos por escolher na proposta, ainda não está pronto (D116). Vive aqui desde a R170 (T5b).
+ * Beta E2 (U13): sem turmas nenhumas (`temTurmas === false`, o «há UCs?» da E1) o ensaio falharia; diz o caminho, pelo iA (i) se o há, senão pelas turmas (t).
+ * @param {(() => any) | undefined} lerTurmas
+ * @param {{ temTurmas?: boolean | null, comAutopiloto?: boolean }} [opcoes]
+ */
+export function bloqueioDoEnsaio(lerTurmas, { temTurmas = null, comAutopiloto = false } = {}) {
+    if (temTurmas === false) return `Ainda não tens turmas, e o ensaio usa-as. Carrega em Esc e depois em ${comAutopiloto ? 'i para ler as tuas UCs e propor as turmas' : 't para escolher as turmas'}.`;
     let faltam = 0;
     try { const proposta = lerTurmas?.(); if (proposta && !proposta.erro) faltam = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não se bloqueia */ }
     if (!faltam) return null;

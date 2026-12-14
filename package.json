@@ -15,6 +15,7 @@
     "ler-plataforma": "node src/ler-plataforma-cli.js",
     "vigia-plataforma": "node src/vigia-plataforma-cli.js",
     "autopiloto": "node src/autopiloto-cli.js",
+    "compatibilidade": "node src/compatibilidade-cli.js",
     "otimizar": "node src/otimizar.js",
     "estado": "node src/estado-cli.js",
     "relatorio": "node src/relatorio.js",
@@ -32,10 +33,12 @@
     "anonimizar": "node src/anonimizar.js",
     "verificar": "node src/verificar.js",
     "deriva": "node src/deriva.js",
+    "medir-abertura": "node src/medir-abertura-cli.js",
     "medir-espaco": "node src/medir-espaco-cli.js",
     "mock": "node mock/servidor.js",
     "ensaio": "node src/testarFluxoSemelhante.js",
-    "ensaio-caos": "node src/ensaioCaos.js"
+    "ensaio-caos": "node src/ensaioCaos.js",
+    "postinstall": "npm --prefix cli ci --no-audit --no-fund"
   },
   "type": "commonjs",
   "dependencies": {

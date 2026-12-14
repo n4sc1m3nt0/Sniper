@@ -18,11 +18,19 @@ async function portaLivre() {
     return porta;
 }
 
+/**
+ * @param {string} comando
+ * @param {string[]} args
+ * @param {NodeJS.ProcessEnv} env
+ * @param {string} cwd
+ * @param {(texto: string) => void} [aoReceber]
+ * @returns {Promise<{ codigo: number | null, sinal: NodeJS.Signals | null, saida: string }>}
+ */
 function executar(comando, args, env, cwd, aoReceber = (_texto) => {}) {
     return new Promise((resolve, reject) => {
         const filho = spawn(comando, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
         let saida = '';
-        const acumular = bloco => {
+        const acumular = (/** @type {Buffer} */ bloco) => {
             const texto = bloco.toString();
             saida += texto;
             process.stdout.write(texto);
@@ -35,6 +43,10 @@ function executar(comando, args, env, cwd, aoReceber = (_texto) => {}) {
     });
 }
 
+/**
+ * @param {string} url
+ * @param {import('node:child_process').ChildProcess} filho
+ */
 async function esperarMock(url, filho) {
     const limite = Date.now() + 10_000;
     while (Date.now() < limite) {
@@ -84,7 +96,7 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {})
         if (!logMock.includes('Caos injetado')) throw new Error('A seed do ensaio não injetou nenhuma falha 503.');
         const ficheiroResultado = ficheirosDeSaida(pasta, /^resultado-.*\.json$/)[0];
         if (!ficheiroResultado) throw new Error('O bot não produziu o ficheiro de resultados.');
-        const resultados = JSON.parse(fs.readFileSync(ficheiroResultado, 'utf8'));
+        const resultados = /** @type {{ uc: string, sucesso: boolean, motivo?: string }[]} */ (JSON.parse(fs.readFileSync(ficheiroResultado, 'utf8')));
         const falhas = resultados.filter(item => !item.sucesso);
         if (falhas.length) throw new Error(`O bot não recuperou todas as UCs: ${falhas.map(x => `${x.uc}: ${x.motivo}`).join('; ')}`);
         console.log(`Ensaio concluído: ${resultados.length} UC(s) simuladas; falhas HTTP 503 injetadas e recuperadas; nenhuma inscrição real foi submetida.`);

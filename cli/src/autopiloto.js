@@ -13,11 +13,14 @@ const AGENDADOR_ATIVO = /^O agendador está em execução/;
 const MAXIMO_DE_UCS = 100;
 const MAXIMO_DE_LINHAS_DA_PROPOSTA = 100;
 const MAXIMO_DA_LINHA = 200;
+/** Beta D7: a linha do núcleo (`LINHA_INEVITAVEL` em `src/autopiloto.js`) que diz que a sobreposição é inevitável; o teste confere que são iguais. */
+export const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições: procurei todas.';
 const PROPOSTA_ESCRITA = /^Proposta escrita em .+\. O config\.json não foi alterado\.$/;
 const LINHA_DE_DIFF = /^DIFF ([+~-]) (.+)$/;
 const HORA_H = /^Hora H: (\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)$/; // A4b (D320): o momento comum a todas as UCs, escrito pelo núcleo (A4a)
 const CONFIG_ESCRITO = /^Config escrito\. Cópia anterior: (.+)\.$/;
 const NAO_ESCREVI = /^Não escrevi: (.+)$/;
+const HORA_H_ESCRITA = /^Hora H escrita: (\d{4}-\d{2}-\d{2} \d{2}:\d{2})\.$/; // Beta D4: a que o núcleo confirmou ter escrito
 const MAXIMO_DO_NOME = 80;
 
 /** @param {string[]} linhas @returns {{ codigo: string, nome: string }[]} */
@@ -54,12 +57,12 @@ export function resumoDoAutopiloto(linhas) {
  * I4b-2b: o que o autopiloto disse depois da linha «PROPOSTA»: o texto da proposta (sem o progresso da leitura, sem as linhas «DIFF»), se a proposta foi escrita
  * (a linha do núcleo que diz que o config.json não foi alterado) e o diff. Sem a linha «PROPOSTA» não há nada: não inventa. O texto vem do site: corta-se.
  * @param {string[]} linhas
- * @returns {{ escrita: boolean, horaH: string | null, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null }}
+ * @returns {{ escrita: boolean, horaH: string | null, inevitavel: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null }}
  */
 export function resumoDaProposta(linhas) {
     const texto = linhas.map(semHora);
     const inicio = texto.lastIndexOf('PROPOSTA');
-    const resumo = { escrita: false, horaH: null, linhas: [], diff: null };
+    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null };
     if (inicio < 0) return resumo;
     for (const linha of texto.slice(inicio + 1)) {
         if (linha === 'DIFF igual') { resumo.diff = { estado: 'igual', itens: [] }; continue; }
@@ -73,6 +76,7 @@ export function resumoDaProposta(linhas) {
         const hora = HORA_H.exec(linha);
         if (hora) { resumo.horaH = hora[1]; continue; } // A4b: tem linha própria no ecrã, fora do texto das turmas (que se corta)
         if (PROPOSTA_ESCRITA.test(linha)) resumo.escrita = true;
+        if (linha === LINHA_INEVITAVEL) resumo.inevitavel = true; // Beta D7: o ecrã pede o «sim» próprio
         if (linha.trim() && resumo.linhas.length < MAXIMO_DE_LINHAS_DA_PROPOSTA) resumo.linhas.push(linha.slice(0, MAXIMO_DA_LINHA));
     }
     return resumo;
@@ -81,13 +85,15 @@ export function resumoDaProposta(linhas) {
 /**
  * I4b-2b: o que o `--aplicar` disse: escrito (e a cópia da versão anterior) ou o motivo de não escrever. Sem linhas não inventa nada.
  * @param {string[]} linhas
- * @returns {{ escrito: boolean, copia: string | null, motivo: string | null }}
+ * @returns {{ escrito: boolean, copia: string | null, motivo: string | null, horaH: string | null }}
  */
 export function resumoDoAplicar(linhas) {
-    const resumo = { escrito: false, copia: null, motivo: null };
+    const resumo = { escrito: false, copia: null, motivo: null, horaH: null };
     for (const linha of linhas.map(semHora)) {
         const ok = CONFIG_ESCRITO.exec(linha);
         if (ok) { resumo.escrito = true; resumo.copia = ok[1] === 'nenhuma' ? null : ok[1].slice(0, MAXIMO_DA_LINHA); continue; }
+        const hora = HORA_H_ESCRITA.exec(linha);
+        if (hora) { resumo.horaH = hora[1]; continue; }
         const nao = NAO_ESCREVI.exec(linha);
         if (nao) { resumo.motivo = nao[1].slice(0, 100); continue; }
         const erro = ERRO.exec(linha);

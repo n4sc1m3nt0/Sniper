@@ -1,0 +1,96 @@
+# Garantias do Sniper
+
+O que o Sniper promete, e o teste que o prova. Beta F3 (decisão 12 de `docs/AUDIT-CLI-UX-RONDA-440.md`).
+
+**Como se lê.** Cada promessa é um título `## Gn · …`; por baixo, uma ou mais linhas `- Prova:` com o ficheiro de teste e o título exato do teste. O `npm run check` corre `test/beta-f3-garantias.test.js`, que falha quando uma promessa não tem prova, quando uma prova aponta para um ficheiro ou um teste que já não existe (por exemplo, porque mudou de nome), quando o teste está desligado (`skip` ou `todo`) ou quando o ficheiro não é dos que o `check` corre. Para ver o mesmo à mão: `node scripts/garantias.js`.
+
+**O que isto não promete.** Que consegues a vaga: quem decide é o servidor da universidade. As provas correm contra o mock e páginas falsas, nunca contra o site real; o que o site real faz no dia D só se sabe no dia D. Uma promessa nova entra aqui só com o seu teste.
+
+## G1 · Por omissão, nada se grava
+
+Sem `DRY_RUN`, ou com um valor que o bot não conhece, o bot simula: marca a turma mas não clica em «Gravar», e diz no registo e no push em que modo está. Só o valor exato `false` grava.
+
+- Prova: `test/modo-gravacao.test.js` › «qualquer outro valor simula e avisa (nunca grava por engano)»
+- Prova: `test/modo-gravacao.test.js` › «o clique em «Gravar»: sem DRY_RUN não clica»
+- Prova: `test/modo-gravacao.test.js` › «o arranque diz o modo no registo e no push, e avisa quando o modo é por omissão»
+- Prova: `test/c54h3b-inscrever-ramos.test.js` › «C5.4h3b: em simulação nunca clica nem chama os ganchos»
+
+## G2 · Nem o agente de código nem o CI gravam a sério
+
+O agente que trabalha no projeto é travado antes de correr um comando que arme o modo real, e o CI corre sem segredos e sem gravação real.
+
+- Prova: `test/claude-guarda.test.js` › «Bash com DRY_RUN=false é travado, em qualquer forma de o escrever»
+- Prova: `test/ci-workflow.test.js` › «sem segredos, sem gravação real, com permissões só de leitura (D5, regra 1)»
+
+## G3 · Incerto não é falhado, e nunca se regrava às cegas
+
+Quando não se consegue confirmar uma gravação, a UC fica «incerta» e o bot confere a lista antes de voltar a gravar; com a lista ilegível não grava outra vez.
+
+- Prova: `test/c54h3b-inscrever-ramos.test.js` › «C5.4h3b: uma UC «gravada» (a ronda anterior parou depois do clique) passa a «incerta», conta +1 e reconcilia com a lista»
+- Prova: `test/c54h3b-inscrever-ramos.test.js` › «C5.4h3b: lista ilegível ou com outra turma e o feed a lançar: não confirma e fica «incerta» (nunca regrava)»
+
+## G4 · Só se grava com exatamente uma turma marcada
+
+- Prova: `test/c54h3b-inscrever-ramos.test.js` › «C5.4h3b: com 0 ou 2 marcadas na tabela aborta e avisa antes de gravar; com exatamente 1 segue (simulado)»
+
+## G5 · Uma conta, uma sessão, um agendador
+
+O bot recusa arrancar quando a sessão da conta já está tomada por outro processo, e um segundo agendador não mexe no lock do primeiro.
+
+- Prova: `test/c54e-lock-vazio-recente.test.js` › «C5.4e: a sessão da conta também recusa um sessao.lock vazio e recente (regra 5)»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «C5.4h1: um agendador já em execução (lock de um processo vivo): recusa e não toca no lock do outro»
+
+## G6 · O que está confirmado não se repete
+
+- Prova: `test/sequencial.test.js` › «UC já confirmada no estado: não volta a ser tentada (idempotência)»
+- Prova: `test/estados.test.js` › «só «confirmada» (e não simulada) conta como concluída»
+
+## G7 · A tua configuração só muda com o teu «sim», e fica uma cópia
+
+- Prova: `test/aplicar-proposta.test.js` › «sem «sim» nunca escreve: nem o config.json nem a cópia»
+- Prova: `test/aplicar-proposta.test.js` › «com «sim»: troca só as unidadesCurriculares, guarda o resto e a cópia é o texto exato anterior»
+- Prova: `test/aplicar-proposta.test.js` › «a cópia nunca substitui outra: se o nome já existe, recusa e não escreve»
+
+## G8 · Sem condições seguras, o agendador não inscreve
+
+Com o computador sem condições (por exemplo, pode adormecer) ou sem o relógio do servidor, o agendador dá NO-GO, não inscreve e liberta os locks.
+
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «C5.4h1: o computador sem condições seguras: NO-GO, não inscreve e locks libertados»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «C5.4h1: relógio do servidor indisponível: NO-GO, não inscreve, estado «parado» e locks libertados»
+
+## G9 · Os segredos não aparecem nos registos, e os ficheiros privados só tu os lês
+
+- Prova: `test/c54f-ntfy-e-mascara.test.js` › «C5.4f: mascararTexto cobre o tópico do ntfy (em JSON e em URL) e o segredo do hc-ping»
+- Prova: `test/c54f-ntfy-e-mascara.test.js` › «C5.4f: mascararTexto cobre as chaves de API e os segredos (…_API_KEY, …_SECRET)»
+- Prova: `test/escrita-privada.test.js` › «escreverPrivado cria o ficheiro a 0600 mesmo com a máscara 022 e não deixa temporários»
+
+## G10 · O que é teu não vai para o repositório nem para um zip
+
+- Prova: `test/saidas.test.js` › «outputs/ está na policy e no .gitignore»
+- Prova: `test/estado-agendador.test.js` › «o ficheiro está no .gitignore e no chicla.policy.json (nunca vai num zip nem para o repositório)»
+- Prova: `test/gitignore-zips.test.js` › «o .gitignore ignora qualquer zip (entregas, dumps, fixtures reais), não só os diagnostico-*.zip (A5)»
+
+## G11 · Páginas reais só entram anonimizadas
+
+- Prova: `test/anonimizar.test.js` › «anonimizarPasta: escreve HTML e feed, ignora PNG e MANIFESTO, e o que sai não tem resíduos»
+- Prova: `test/anonimizar-aluno.test.js` › «anonimizarPasta sem --nome nem --numero: lê-os das páginas e não sobra nada»
+
+## G12 · O iA não inventa e não favorece a ordem da página
+
+- Prova: `test/beta-d1-sem-vies-da-ordem.test.js` › «D1: na proposta o peso da ordem é sempre 0, mesmo que as preferências tragam outro»
+- Prova: `test/retrato.test.js` › «um feed que não é uma lista, ou eventos estranhos, não rebentam nem inventam horários»
+- Prova: `test/perfis.test.js` › «C1.4: formulário com várias turmas não inventa qual ficou sem vaga»
+
+## G13 · Quando o site muda e o bot não entende a página, avisa-te para fazeres à mão
+
+- Prova: `test/beta-b2-alerta-do-site.test.js` › «B2 no ciclo: uma página que o bot não reconhece dá o alerta «faz à mão» com as turmas, uma só vez»
+- Prova: `test/beta-b2-alerta-do-site.test.js` › «B2 no ciclo: «inscrições ainda fechadas» não alerta (o bot entende a página e espera)»
+
+## G14 · A ordem das UCs é a tua, salvo se pedires a da escassez
+
+- Prova: `test/beta-f2-ordem-por-escassez.test.js` › «F2: por omissão e com "lista" a ordem é a da lista, sem cópias nem mudanças»
+
+## G15 · As ferramentas de ensaio e medição não tocam no site real nem gravam
+
+- Prova: `test/beta-f1-medir-abertura.test.js` › «F1: o ambiente do bot é mínimo e seguro: simulação, mock em 127.0.0.1, credenciais falsas; nada do teu ambiente passa»
+- Prova: `test/capturar.test.js` › «só leitura: o código de capturar.js não tem nenhuma forma de marcar ou gravar»

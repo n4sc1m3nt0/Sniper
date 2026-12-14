@@ -18,10 +18,14 @@ function caminhoEstadoAgendador(env = process.env) {
     return path.resolve(env.AGENDADOR_ESTADO_PATH || caminhoDoPerfil('agendador.estado.json', env) || 'agendador.estado.json');
 }
 
-const texto = valor => (typeof valor === 'string' ? valor.slice(0, MAX_TEXTO) : undefined);
-const numero = valor => (typeof valor === 'number' && Number.isFinite(valor) ? valor : undefined);
-const emLista = (valor, lista) => (lista.includes(valor) ? valor : undefined);
+const texto = (/** @type {unknown} */ valor) => (typeof valor === 'string' ? valor.slice(0, MAX_TEXTO) : undefined);
+const numero = (/** @type {unknown} */ valor) => (typeof valor === 'number' && Number.isFinite(valor) ? valor : undefined);
+const emLista = (/** @type {unknown} */ valor, /** @type {readonly unknown[]} */ lista) => (lista.includes(valor) ? valor : undefined);
 /** Lista de `{ nome, <chave booleana> }`: de cada item só ficam esses dois campos; sem nenhum item válido, nada. */
+/**
+ * @param {unknown} valor
+ * @param {string} chave
+ */
 function itens(valor, chave) {
     if (!Array.isArray(valor)) return undefined;
     const limpos = valor
@@ -32,12 +36,12 @@ function itens(valor, chave) {
 
 /** A lista branca: cada campo conhecido com o seu validador; o que não passa no validador não entra. */
 const CAMPOS = {
-    fase: v => emLista(v, FASES),
-    modo: v => emLista(v, MODOS),
+    fase: (/** @type {unknown} */ v) => emLista(v, FASES),
+    modo: (/** @type {unknown} */ v) => emLista(v, MODOS),
     horaH: texto,
     pontoAtual: texto,
-    pontos: v => itens(v, 'feito'),
-    prontidao: v => itens(v, 'ok'),
+    pontos: (/** @type {unknown} */ v) => itens(v, 'feito'),
+    prontidao: (/** @type {unknown} */ v) => itens(v, 'ok'),
     desvioRelogioMs: numero,
     proximaRondaEm: texto,
     motivo: texto

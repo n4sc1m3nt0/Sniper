@@ -37,14 +37,15 @@ const path = require('path');
 const MARCADOR_NUMERO = '0000000000';
 const SAIDA_POR_DEFEITO = path.join('test', 'fixtures', 'real');
 
-const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const escapar = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const tokens = nome => fold(nome).split(/\s+/).filter(Boolean);
+const fold = (/** @type {string} */ s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const escapar = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const tokens = (/** @type {string} */ nome) => fold(nome).split(/\s+/).filter(Boolean);
 
+/** @param {string[]} argv */
 function lerArgumentos(argv) {
     /** @type {{ pasta: any, nome: any, numero: any, docentes: string[], saida: any }} */
     const o = { pasta: null, nome: null, numero: null, docentes: [], saida: SAIDA_POR_DEFEITO };
-    const valor = (i, flag) => {
+    const valor = (/** @type {number} */ i, /** @type {string} */ flag) => {
         if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) throw new Error(`${flag} precisa de um valor`);
         return argv[i + 1];
     };
@@ -63,7 +64,12 @@ function lerArgumentos(argv) {
     return o;
 }
 
-/** Troca, sem distinguir maiúsculas nem acentos, as ocorrências de `termo` (tokens separados por espaços ou &nbsp;). */
+/**
+ * Troca, sem distinguir maiúsculas nem acentos, as ocorrências de `termo` (tokens separados por espaços ou &nbsp;).
+ * @param {string} texto
+ * @param {string} termo
+ * @param {string} marcador
+ */
 function substituir(texto, termo, marcador) {
     const t = texto.normalize('NFC');
     const f = fold(t);
@@ -77,9 +83,9 @@ function substituir(texto, termo, marcador) {
     return out + t.slice(ultimo);
 }
 
-const colapsar = s => s.replace(/\s+/g, ' ').trim();
+const colapsar = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim();
 
-/** Nomes que uma célula HTML ou um texto do feed contém: separados por <br>, quebra de linha ou « e ». */
+/** Nomes que uma célula HTML ou um texto do feed contém: separados por <br>, quebra de linha ou « e ». @param {string} bruto */
 function nomesDeTexto(bruto) {
     return bruto
         .replace(/<br\s*\/?>/gi, '\n')
@@ -91,9 +97,9 @@ function nomesDeTexto(bruto) {
         .filter(n => n.length >= 3 && /\p{L}{2}/u.test(n));
 }
 
-/** Junta listas de nomes sem repetir (ignora maiúsculas, acentos e espaços a mais), pela ordem em que aparecem. */
+/** Junta listas de nomes sem repetir (ignora maiúsculas, acentos e espaços a mais), pela ordem em que aparecem. @param {string[][]} listas */
 function juntarNomes(...listas) {
-    const vistos = new Set(), saida = [];
+    const vistos = new Set(), saida = /** @type {string[]} */ ([]);
     for (const nome of listas.flat()) {
         const chave = fold(colapsar(nome));
         if (!chave || vistos.has(chave)) continue;
@@ -105,11 +111,13 @@ function juntarNomes(...listas) {
 
 const ROTULO_DOCENTES = /<b>\s*Docente\(s\):\s*<\/b>\s*([^<]*)/gi;
 
+/** @param {string} texto */
 function docentesDoFeed(texto) {
     let dados;
     try { dados = JSON.parse(texto); } catch { return []; }
+    /** @type {string[]} */
     const nomes = [];
-    (function visitar(v) {
+    (function visitar(/** @type {unknown} */ v) {
         if (typeof v === 'string') {
             for (const m of v.matchAll(ROTULO_DOCENTES)) nomes.push(...nomesDeTexto(m[1]));
         } else if (Array.isArray(v)) v.forEach(visitar);
@@ -118,6 +126,7 @@ function docentesDoFeed(texto) {
     return nomes;
 }
 
+/** @param {string} texto */
 function docentesDoHtml(texto) {
     // Os tooltips do horário trazem «<b>Docente(s):</b> A e B», como o feed.
     const nomes = [...texto.matchAll(ROTULO_DOCENTES)].flatMap(m => nomesDeTexto(m[1]));
@@ -166,7 +175,7 @@ function descobrirDocentes(texto, tipo) {
 const CAMPOS_DO_FEED_POR_LER = ['listaDocentesAula', 'listaPessoas', 'siglasDocentes', 'numAluno', 'matrId'];
 
 /** Vazio, nulo, 0, falso, texto vazio ou lista vazia: sem dados. */
-const semDados = valor => valor === undefined || valor === null || valor === false || valor === 0 || valor === '' || (Array.isArray(valor) && valor.length === 0);
+const semDados = (/** @type {unknown} */ valor) => valor === undefined || valor === null || valor === false || valor === 0 || valor === '' || (Array.isArray(valor) && valor.length === 0);
 
 /**
  * Os campos do feed que vêm preenchidos e que não se sabem anonimizar (R70).
@@ -208,11 +217,12 @@ function anonimizarTexto(texto, { nome, numero, docentes = [] }) {
  */
 function procurarResiduos(texto, { nome, numero, docentes = [] }) {
     const nomes = new Set(tokens(nome).filter(p => p.length >= 4));
-    const inteira = (p, f) => new RegExp(`(?<![a-z0-9])${escapar(p)}(?![a-z0-9])`).test(f);
+    const inteira = (/** @type {string} */ p, /** @type {string} */ f) => new RegExp(`(?<![a-z0-9])${escapar(p)}(?![a-z0-9])`).test(f);
+    /** @type {{ tipo: string, linha: number, quem?: string[] }[]} */
     const achados = [];
     texto.split('\n').forEach((linha, i) => {
         const f = fold(linha);
-        const add = (tipo, quem) => achados.push(quem ? { tipo, linha: i + 1, quem } : { tipo, linha: i + 1 });
+        const add = (/** @type {string} */ tipo, /** @type {string[] | undefined} */ quem = undefined) => achados.push(quem ? { tipo, linha: i + 1, quem } : { tipo, linha: i + 1 });
         if ([...nomes].some(p => inteira(p, f))) add('nome');
         // Os docentes não são dados sensíveis (ROADMAP, C0.6): diz-se qual ficou. O aluno nunca.
         const quem = docentes.filter(d => tokens(d).some(p => p.length >= 4 && !nomes.has(p) && inteira(p, f)));
@@ -225,7 +235,7 @@ function procurarResiduos(texto, { nome, numero, docentes = [] }) {
     return achados;
 }
 
-/** O aluno do cabeçalho de todas as páginas; recusa se houver mais de um (sem dizer quais). */
+/** O aluno do cabeçalho de todas as páginas; recusa se houver mais de um (sem dizer quais). @param {Iterable<[string, string]>} originais */
 function alunoDasPaginas(originais) {
     const vistos = new Map();
     for (const [f, texto] of originais) {
@@ -251,7 +261,7 @@ function anonimizarPasta(dados) {
     const ignorados = ficheiros.filter(f => !usaveis.includes(f));
     if (!usaveis.length) throw new Error(`Não há nenhum HTML nem feed JSON em ${pasta}`);
 
-    const originais = usaveis.map(f => [f, fs.readFileSync(path.join(origem, f), 'utf8')]);
+    const originais = usaveis.map(f => /** @type {[string, string]} */ ([f, fs.readFileSync(path.join(origem, f), 'utf8')]));
     const lido = alunoDasPaginas(originais);
     // Dados à mão e lidos têm de bater: se o --nome fosse outro, o nome das páginas ficava lá sem ninguém o procurar.
     if (lido && ((nome && fold(colapsar(nome)) !== fold(lido.nome)) || (numero && numero !== lido.numero))) {

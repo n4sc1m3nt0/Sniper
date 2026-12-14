@@ -72,7 +72,7 @@ test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada es
     }
     assert.match(texto, /vagas \d+/);
     assert.match(texto, /alternativas: /);
-    assert.match(texto, /UC\(s\) de fora/); // as outras 8 da lista
+    assert.doesNotMatch(texto, /UC\(s\) de fora/); // Beta D3: as outras 8 da lista não foram marcadas; já não se listam (eram ruído)
 });
 
 test('P2b3: procura incompleta (orçamento esgotado): as linhas dizem-no e dizem como completar a procura', async () => {

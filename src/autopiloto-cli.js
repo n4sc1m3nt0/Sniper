@@ -2,6 +2,7 @@
  * `npm run autopiloto [-- --ucs código,código]`: lê a tua conta no InforEstudante (só leitura), propõe uma turma por tipo de aula de cada UC
  * (sem sobreposições, com as tuas preferências do config.json, se as tiveres) e escreve a proposta em `config.proposto.json`.
  * Com `--aplicar` (depois do «sim» no ecrã) escreve o config.json a partir da proposta, com cópia da versão anterior; sem browser. Depois da proposta escreve o diff («DIFF …»).
+ * Com `--aceitar-sobreposicoes` (Beta D7, depois do «sim» próprio no ecrã) aceita uma sobreposição inevitável em vez de recusar a proposta.
  * Com `--listar` só escreve a lista de UCs («UC código nome»), sem abrir nenhuma (é o que o ecrã da CLI usa para deixar escolher as UCs).
  * Nunca clica em «Gravar» e nunca toca no `config.json`: quem o muda, com o teu «sim», é o `aplicarProposta` (D205). Recusa se o agendador
  * estiver ativo (regra 5). Camada fina sobre `src/autopiloto.js`; a lógica e os testes estão lá.
@@ -13,6 +14,8 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
 const fs = require('node:fs');
 const { lerConfig, caminhoConfig } = require('./config');
+const { lerPreferenciasSimples, juntarPreferencias } = require('./preferenciasSimples');
+const { lerHoraHManual } = require('./horaHManual');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
@@ -23,6 +26,24 @@ function ucsDosArgumentos(/** @type {string[]} */ argv) {
     const codigos = valor.split(',').map(c => c.trim()).filter(Boolean);
     if (!codigos.length || codigos.some(c => !/^\d{8}$/.test(c))) throw new Error('--ucs leva códigos de UC com 8 dígitos, separados por vírgulas.');
     return codigos;
+}
+
+/** Beta D2: as respostas do passo «As tuas preferências» (`--preferencias texto` ou `--preferencias=texto`); `undefined` sem a opção. */
+function preferenciasDosArgumentos(/** @type {string[]} */ argv) {
+    const i = argv.findIndex(a => a === '--preferencias' || a.startsWith('--preferencias='));
+    if (i < 0) return undefined;
+    const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1];
+    if (valor === undefined || valor.startsWith('--')) throw new Error('--preferencias precisa das respostas (livres=…;periodo=…;almoco=…;buracos=…).');
+    return lerPreferenciasSimples(valor);
+}
+
+/** Beta D4: a hora H que o aluno escreveu na CLI (`--hora-h "AAAA-MM-DD HH:MM"` ou `--hora-h=…`); `undefined` sem a opção. Valida antes de escrever. */
+function horaHDosArgumentos(/** @type {string[]} */ argv, agora = new Date()) {
+    const i = argv.findIndex(a => a === '--hora-h' || a.startsWith('--hora-h='));
+    if (i < 0) return undefined;
+    const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1];
+    if (valor === undefined || valor.startsWith('--')) throw new Error('--hora-h precisa do dia e da hora (AAAA-MM-DD HH:MM).');
+    return lerHoraHManual(valor, agora);
 }
 
 /**
@@ -40,13 +61,15 @@ function preferenciasDoConfig(caminho = caminhoConfig()) {
 async function main(argv = process.argv.slice(2)) {
     recusarSeAgendadorAtivo('autopiloto');
     if (argv.includes('--aplicar')) { // I4b-2b: o «sim» já foi dado no ecrã; escreve o config.json a partir da config.proposto.json (com cópia). Sem browser, sem rede.
-        const aplicado = aplicarPropostaEscrita();
+        const aplicado = aplicarPropostaEscrita({ horaH: horaHDosArgumentos(argv) }); // Beta D4: a hora H da CLI, validada antes de escrever
         for (const linha of aplicado.linhas) console.log(linha);
         if (!aplicado.escrito) process.exitCode = 1;
         return;
     }
     const ucs = ucsDosArgumentos(argv);
-    const preferencias = argv.includes('--listar') ? {} : preferenciasDoConfig(); // D288: antes das credenciais e do browser; --listar não usa preferências
+    const doPasso = preferenciasDosArgumentos(argv); // Beta D2: as respostas do passo do iA; antes do browser, para uma resposta má parar já
+    const doConfig = argv.includes('--listar') ? {} : preferenciasDoConfig(); // D288: antes das credenciais e do browser; --listar não usa preferências
+    const preferencias = doPasso && !argv.includes('--listar') ? juntarPreferencias(doConfig, doPasso) : doConfig;
     const utilizador = process.env.INFORESTUDANTE_USER;
     const palavraPasse = process.env.INFORESTUDANTE_PASS;
     if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o autopiloto.');
@@ -65,7 +88,7 @@ async function main(argv = process.argv.slice(2)) {
             return;
         }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
-        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias });
+        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes') });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
@@ -82,4 +105,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { main, ucsDosArgumentos, preferenciasDoConfig };
+module.exports = { main, ucsDosArgumentos, preferenciasDoConfig, preferenciasDosArgumentos, horaHDosArgumentos };
