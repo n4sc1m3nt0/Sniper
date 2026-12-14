@@ -113,3 +113,9 @@ test('E1 (U4): na App, sem turmas e com o iA, o painel diz o passo seguinte; com
         } finally { a.unmount(); }
     }
 });
+
+test('E2: a entrada passa à App também o leitor, para o «há turmas?» se reler durante a sessão', async () => {
+    const { props } = await correr({ temTurmas: false });
+    assert.equal(typeof props.lerTemTurmas, 'function');
+    assert.equal(props.lerTemTurmas(), false);
+});

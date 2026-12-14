@@ -15,10 +15,8 @@ test('o configurar: só a frase a3 («mais detalhes») diz os nomes', () => {
     assert.match(l[0], /linha\('a3'/u);
 });
 
-test('o ensaio: só a frase a3 («mais detalhes») diz os nomes', () => {
-    const l = frasesComOsNomes('../src/ecra-ensaio.js');
-    assert.equal(l.length, 1, JSON.stringify(l));
-    assert.match(l[0], /linha\('a3'/u);
+test('o ensaio: nenhuma frase diz os nomes (beta E2, U13: a a3 deixou de os dizer)', () => {
+    assert.deepEqual(frasesComOsNomes('../src/ecra-ensaio.js'), []);
 });
 
 test('escolher turmas: nenhuma frase escrita no código diz os nomes', () => {

@@ -309,7 +309,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
+export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -320,6 +320,10 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, t
         try { return await executarAutomacao(...args); } finally { definirSinal(sinalDoIA(lerAutomacao)); }
     } : undefined;
     const [ecra, definirEcra] = useState(() => (arranque && boasVindas ? 'boas-vindas' : arranque ? 'arranque' : null)); // o ecrã aberto por cima do estado: ajuda «?», detalhes «d» ou paleta «:»; Esc fecha (R162, R163)
+    // Beta E2: o «há turmas?» da E1 (só um booleano) relê-se a cada mudança de ecrã e no `e`; o do arranque fica até lá (ou para sempre, sem leitor)
+    const lerTemTurmasAgora = () => { if (!lerTemTurmas) return temTurmasAgora; try { return lerTemTurmas(); } catch { return null; } };
+    const [temTurmasAgora, definirTemTurmas] = useState(temTurmas);
+    useEffect(() => { if (lerTemTurmas) definirTemTurmas(lerTemTurmasAgora()); }, [ecra]); // eslint-disable-line react-hooks/exhaustive-deps -- relê-se só ao mudar de ecrã
     const [paleta, definirPaleta] = useState(PALETA_VAZIA);
     const [alvoNome, definirAlvoNome] = useState(null); // R207 (U5b): o alvo escolhido com ↑↓, pelo nome; `null` = o da atenção
     const [turmas, definirTurmas] = useState(PROPOSTA_ILEGIVEL); // a proposta lida ao abrir o `t` (R167); lê-se de novo de cada vez
@@ -348,7 +352,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, t
  // com dados reais a hora é a da leitura (R152); sem eles (ou em demonstração) é a do relógio
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
-    const ajudaDoIA = proximaAjuda({ porConfigurar: cartao, prontidao: estado.prontidao, comAutopiloto: Boolean(lancarAutopiloto), semTurmas: temTurmas === false && !emDemonstracao }); // R330 (U16a, D309): o painel permanente do iA
+    const ajudaDoIA = proximaAjuda({ porConfigurar: cartao, prontidao: estado.prontidao, comAutopiloto: Boolean(lancarAutopiloto), semTurmas: temTurmasAgora === false && !emDemonstracao }); // R330 (U16a, D309): o painel permanente do iA
     const estadoVisto = { ...(achado >= 0 ? { ...estado, selecionado: achado } : estado), porConfigurar: cartao, ajudaDoIA }; // a `▌` e os detalhes seguem a escolha
     useEffect(() => { // R328 (U14b-2): a cada regresso ao Estado relêem-se as turmas por escolher (as credenciais já se relêem ao abrir as Configurações e ao acabar o fluxo delas)
         if (ecra !== null || !boasVindas) return;
@@ -389,7 +393,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, t
         else if (acao === 'abrir-configuracoes') { definirCredenciais(lerCredenciaisSeguras(relerCredenciais, credenciais)); definirAnterior(null); definirCursorConfiguracoes(0); definirEcra('configuracoes'); }
         else if (acao === 'abrir-passos') { const atual = lerCredenciaisSeguras(relerCredenciais, credenciais); definirCredenciais(atual); definirAnterior(null); definirCursorConfiguracoes(linhaDoPrimeiroPasso({ credenciais: atual && typeof atual === 'object' ? atual : null, turmasPorEscolher: faltamTurmas })); definirEcra('configuracoes'); } // C5.5g-1 (AC-U10): as Configurações, com o cursor no primeiro passo por fazer
         else if (acao === 'abrir-autopiloto') abrirIA();
-        else if (acao === 'abrir-ensaio') { definirAnterior(null); definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirEcra('ensaio'); }
+        else if (acao === 'abrir-ensaio') { definirAnterior(null); definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas, { temTurmas: lerTemTurmasAgora(), comAutopiloto: Boolean(lancarAutopiloto) })); definirEcra('ensaio'); }
         else if (acao === 'fechar-ecra' || acao === 'saltar') { if (acao === 'saltar') marcarVistas(); definirEcra(ecra === 'configuracoes' && veioDoIA ? 'autopiloto' : null); } // C5.5h (AC-U5): o `s` guarda «já vi»
         else if (acao === 'voltar-boas-vindas') { definirPaginaBV(TOTAL_PAGINAS_DE_BOAS_VINDAS - 1); definirEcra('boas-vindas'); }
         else if (acao === 'pagina-seguinte') definirPaginaBV(p => Math.min(p + 1, TOTAL_PAGINAS_DE_BOAS_VINDAS - 1));
@@ -433,7 +437,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, t
         const proposta = lerPropostaSegura(lerTurmas);
         definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length);
         if (lerTurmas && (proposta.erro || proposta.grupos.length > 0)) { definirTurmas(proposta); definirAnterior('arranque'); definirEcra('turmas'); return; }
-        if (lancarEnsaio) { definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas)); definirAnterior('arranque'); definirEcra('ensaio'); return; }
+        if (lancarEnsaio) { definirBloqueioEnsaio(bloqueioDoEnsaio(lerTurmas, { temTurmas: lerTemTurmasAgora(), comAutopiloto: Boolean(lancarAutopiloto) })); definirAnterior('arranque'); definirEcra('ensaio'); return; }
         definirEcra(null);
     };
     const abrirIA = () => { // R335 (A2, D315): o iA começa pelo que falta; sem conta pede-a (o mesmo fluxo das Configurações) e só depois abre o aviso

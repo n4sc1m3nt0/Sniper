@@ -23,16 +23,18 @@ Created by `chicla init`. This file is the memory of the project between session
 
 **Current version:** v2.0.428 (round 428, prefixo do ficheiro de estado: SNIPER)
 
-**Fingerprint:** seq=461 · app=version.mjs ·
-app_sha256_12=f7732fb71cd1 (of everything below the app file's own
+**Fingerprint:** seq=462 · app=version.mjs ·
+app_sha256_12=d1da33773272 (of everything below the app file's own
 fingerprint comment; CHANGED at this seq — rewritten by `chicla bump-round`) ·
 changelog=CHANGELOG.md ·
-changelog_sha256_12=c2ff3963575a (hash of `CHANGELOG.md` below its own
-fingerprint line; recomputed by `chicla bump-round` at seq 461) · matches the
+changelog_sha256_12=8922694fd79d (hash of `CHANGELOG.md` below its own
+fingerprint line; recomputed by `chicla bump-round` at seq 462) · matches the
 `STATUS_FILE_FINGERPRINT` comment on line 2–3 of the app file and the
 `CHANGELOG_FINGERPRINT` comment on line 1 of `CHANGELOG.md`. If any of
 these three don't match what you're looking at, stop and see
 instructions item 11 above before doing anything else.
+
+**Last updated (round 462):** **E2 feita** (decisão 24, U12 e U13): as boas-vindas dizem que o Sniper propõe as turmas e o aluno confirma com «sim», e pedem o computador acordado à hora de abertura e o ntfy no telemóvel; o ensaio deixou de falar de ficheiros e fica bloqueado sem turmas. O «há turmas?» da E1 relê-se a cada mudança de ecrã. **Corrido:** `npm run check`, `npm --prefix cli test`, cobertura da `cli/`; 13 de 13 mutantes vermelhos. **Não corrido:** o CI, macOS/Windows, o site real. **Open decisions (R462): nenhuma.** **Próxima tarefa:** a **E3** (U11: a 80×24 a ajuda corta frases e o rodapé do estado perde «c configurações»).
 
 **Last updated (round 461):** **E1 feita** (decisão 24, U4 e U10): sem turmas, o ecrã principal e o resumo ao sair dizem para carregar em i; o rodapé só diz «o bot continua» quando há bot a correr. Corrigida a paleta D104 que a R460 partiu sem correr a `cli/`. **Corrido:** `npm run check`, `npm --prefix cli test`, cobertura da `cli/`; 15 de 15 mutantes vermelhos. **Não corrido:** o CI, macOS/Windows, o site real. **Open decisions (R461): nenhuma.** **Próxima tarefa:** a **E2** (U12 boas-vindas, U13 ensaio sem jargão e bloqueado sem turmas).
 
@@ -70,6 +72,7 @@ instructions item 11 above before doing anything else.
 
 ## Snapshot
 
+- Done: round 462: E2, boas-vindas e ensaio sem jargão (U12, U13).
 - Done: round 461: E1, próximo passo e «q» honesto (corrige a paleta D104 da R460).
 - Done: round 460: D8, relatório de compatibilidade anonimizado (fase D feita).
 - Done: round 459: D7, sobreposição inevitável com um «sim» próprio.
@@ -110,7 +113,7 @@ instructions item 11 above before doing anything else.
 
 ## Next up
 
-**Open decisions (R461): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **E2** da fase E: U12 (boas-vindas: o iA propõe e o aluno confirma com «sim»; computador ligado e acordado à hora H; telemóvel com o ntfy) e U13 (ensaio sem jargão, bloqueado quando ainda não há turmas). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
+**Open decisions (R462): nenhuma** (as 1 a 26 da R440 foram aceites com `ok` na R441). **Próxima tarefa:** a **E3** da fase E: U11 (a 80×24 a ajuda corta frases e o rodapé do estado perde «c configurações»); depois as decisões 22 (dia D fora do macOS) e 23 (um só caminho para as turmas). O plano completo está no cartão **C7** do ROADMAP e na secção 5 de `docs/AUDIT-CLI-UX-RONDA-440.md`; trabalho autónomo pedido pelo dono na R441 («avança com a beta pela ordem das fases; podes trabalhar autonomamente sem interrupções até estar concluído»). A **R5a** (o site) vem depois da beta.
 
 ## Gates
 

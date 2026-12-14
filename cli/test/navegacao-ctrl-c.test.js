@@ -31,6 +31,7 @@ function abrir(argv = []) {
         lerReais: () => ({ erro: 'sem dados' }),
         lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }),
         escreverCredenciais: () => { contagem.gravacoes++; return { ok: true }; },
+        lerTemTurmas: () => true, // beta E2: o «há turmas?» é injetado, para o ensaio não depender da configuração desta máquina
         lerTurmas: () => ({ grupos: [] }), gravarTurmas: () => { contagem.gravacoes++; return { ok: true }; },
         lancarEnsaio: () => { contagem.lancamentos++; return { cancelar: () => { contagem.cancelamentos++; }, pid: 1 }; },
         lerAutomacao: () => ({ plano: planoDeInstalacao({ plataforma: 'darwin', alvo: ALVO, agora: new Date(2027, 0, 1) }), estado: { agenteInstalado: false, agenteCarregado: false, despertarAgendado: false }, alvo: ALVO }),
