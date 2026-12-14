@@ -99,10 +99,10 @@ test('480: nunca escreve por cima de uma pasta que já existe: usa ~/Sniper-<ver
     assert.match(outra.stderr, /já existe/);
 });
 
-test('480: sem Node 22 ou superior, diz onde o instalar e não descarrega nada', () => {
+test('480: sem Node 22 ou superior e sem chegar ao nodejs.org, diz onde o instalar e não descarrega nada (R487: com rede, descarrega-o)', () => {
     for (const versao of ['v18.19.0', 'v20.11.1']) {
         const rel = releaseFalsa();
-        const r = instalar(rel, { path: `${nodeFalso(versao)}:${process.env.PATH}` });
+        const r = instalar(rel, { path: `${nodeFalso(versao)}:${process.env.PATH}`, env: { SNIPER_NODE_DIST: `file://${rel.base}/sem-nodejs` } });
         assert.notEqual(r.status, 0, versao);
         assert.match(r.stderr, /nodejs\.org/);
         assert.deepEqual(fs.readdirSync(rel.casa), [], versao);

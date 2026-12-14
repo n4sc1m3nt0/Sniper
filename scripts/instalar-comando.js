@@ -19,9 +19,22 @@ const entrePlicas = (/** @type {string} */ texto) => `'${texto.replace(/'/g, `'\
 /**
  * O lançador: um script de shell que corre a CLI desta pasta com os argumentos todos.
  * @param {string} raiz a pasta do projeto
+ * @param {string | null} [pastaDoNode] R487 (D407): a pasta `bin` do Node que o instalador descarregou; vai à frente no PATH, para a CLI
+ *   e os processos que ela lança (`npm`, `npx`) o encontrarem mesmo sem Node no sistema
  */
-function textoDoLancador(raiz) {
-    return `#!/bin/sh\n${MARCA}\n# Abre o Sniper instalado em ${raiz.replace(/\n/g, ' ')}.\nexec node ${entrePlicas(path.join(raiz, 'cli', 'src', 'principal.js'))} "$@"\n`;
+function textoDoLancador(raiz, pastaDoNode = null) {
+    const path_ = pastaDoNode ? `PATH=${entrePlicas(pastaDoNode)}:"$PATH"\nexport PATH\n` : '';
+    return `#!/bin/sh\n${MARCA}\n# Abre o Sniper instalado em ${raiz.replace(/\n/g, ' ')}.\n${path_}exec node ${entrePlicas(path.join(raiz, 'cli', 'src', 'principal.js'))} "$@"\n`;
+}
+
+/**
+ * R487 (D407): a pasta `bin` do Node que corre isto, se for um dos que o instalador descarrega (`~/.local/share/sniper/node-…`).
+ * @param {string} node o executável do Node (`process.execPath`)
+ * @param {string} casa
+ */
+function pastaDoNodeDoSniper(node, casa) {
+    const dosNodes = path.join(casa, '.local', 'share', 'sniper') + path.sep;
+    return path.resolve(node).startsWith(dosNodes) ? path.dirname(path.resolve(node)) : null;
 }
 
 /**
@@ -36,10 +49,10 @@ function ficheiroDoShell({ casa, shell, plataforma }) {
 }
 
 /**
- * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, plataforma?: string }} [p]
+ * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, plataforma?: string, node?: string }} [p]
  * @returns {{ lancador: string | null, ficheiroDoShell: string | null, pathMudado: boolean, mensagens: string[] }}
  */
-function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, plataforma = process.platform } = {}) {
+function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, plataforma = process.platform, node = process.execPath } = {}) {
     if (plataforma === 'win32') {
         return { lancador: null, ficheiroDoShell: null, pathMudado: false, mensagens: ['No Windows não há o comando «sniper»: abre o Sniper com «npm run cli» na pasta dele.'] };
     }
@@ -50,7 +63,7 @@ function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     }
     fs.mkdirSync(pasta, { recursive: true });
     const temporario = `${lancador}.${process.pid}.tmp`;
-    fs.writeFileSync(temporario, textoDoLancador(raiz), { mode: 0o755 });
+    fs.writeFileSync(temporario, textoDoLancador(raiz, pastaDoNodeDoSniper(node, casa)), { mode: 0o755 });
     fs.chmodSync(temporario, 0o755);
     fs.renameSync(temporario, lancador);
 

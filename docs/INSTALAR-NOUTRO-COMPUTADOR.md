@@ -10,7 +10,7 @@ Para instalar o bot noutro computador teu, ou para um colega o instalar no dele.
 
 ## Passos
 
-1. Instala o [Node.js](https://nodejs.org) 18 ou superior.
+1. Instala o [Node.js](https://nodejs.org) 22 ou superior.
 2. Descompacta a release, entra na pasta e corre `npm install` e depois `npx playwright install chromium`.
 3. Cria o `.env` e o `config.json` a partir dos exemplos (ver [OUTRO-ALUNO.md](OUTRO-ALUNO.md), «Configurar»). Deixa `DRY_RUN=true`.
 4. `npm run login-manual` e faz o login à mão.

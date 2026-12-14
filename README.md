@@ -15,18 +15,18 @@ Automatiza a **tua própria** inscrição em turmas no [InforEstudante](https://
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org) 22 ou superior
+- [Node.js](https://nodejs.org) 22 ou superior (o instalador de um só comando trata dele, se faltar)
 - Uma conta no InforEstudante
 
 ## Instalação
 
-**Num só comando (macOS e Linux).** Com o Node.js dos Requisitos instalado, abre o Terminal e cola:
+**Num só comando (macOS e Linux).** Abre o Terminal e cola:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/n4sc1m3nt0/Sniper/main/instalar.sh | bash
 ```
 
-O `instalar.sh` descarrega a release mais recente do GitHub, confere o sha256 antes de extrair, instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, cria o comando `sniper` e abre a CLI. Da próxima vez, num terminal novo, escreve `sniper`. No Windows usa a instalação à mão.
+Se não houver um Node.js 22 ou superior, o `instalar.sh` descarrega primeiro o Node LTS oficial de nodejs.org para `~/.local/share/sniper` (confere o SHASUMS256 antes de extrair; não pede a palavra-passe de administrador nem mexe noutro Node), e o comando `sniper` passa a usá-lo. Depois descarrega a release mais recente do Sniper do GitHub, confere o sha256 antes de extrair, instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, cria o comando `sniper` e abre a CLI. Da próxima vez, num terminal novo, escreve `sniper`. No Windows usa a instalação à mão.
 
 **À mão:**
 
