@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.488 (round 488)
+**Current version:** v2.1.0-beta.489 (round 489)
+
+**Last updated (round 489):** **Assinatura Ed25519 das releases, e o plano do R2** (D409): `scripts/assinatura.js` assina e verifica em Node puro (falha fechado), o `preparar-release.js` assina quando se lhe dá `--chave` (sem chave nada muda), e o `docs/DISTRIBUICAO-R2.md` passa à sessão nova o que falta — o bucket R2, o envio por `wrangler` e a mudança do `instalar.sh` (que não se mexeu, para o `curl` não parar). **Corrido:** `npm run check` (1473+36) e a suite da `cli/` (1496) no Mac; a garantia da assinatura posta a vermelho (o mutante `verificarFicheiro`→`true` deu 3 testes vermelhos); foi preciso reinstalar o Chromium do Playwright no Mac, que tinha desaparecido da cache, para o check passar. **Não corrido:** o `instalar.sh` contra o R2 (faltam o bucket e os dois valores do dono) e a assinatura no instalador a sério. **Open decisions (R489): nenhuma.** **Próxima tarefa:** terminar a distribuição por R2 na sessão nova (o bucket, o envio e a mudança do `instalar.sh`), com o URL público e a chave pública do dono; depois a R5a (o site), que pede o G-24 e o `ok` à parte do dono.
 
 **Last updated (round 488):** **Os testes que falhavam às vezes no Mac** (D408): o mock nos testes arranca por `test/ajudas/mock.js` (porta do sistema, espera pela linha «A correr em», erro claro), e o teste do anonimizador deixa de depender dos caracteres sorteados da pasta temporária. **Corrido:** `npm run check` e a suite da `cli/` no Mac; 7 de 7 mutantes vermelhos; a falha reproduzida numa cópia acabada de clonar, e os 11 ficheiros verdes com o mock atrasado 6 s. **Não corrido:** uma cópia acabada de clonar com a correção. **Open decisions (R488): nenhuma.** **Próxima tarefa:** a R5a (o site), que pede o G-24 e o `ok` à parte do dono.
 
@@ -115,7 +117,7 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 ## Next up
 
-**Open decisions (R488): nenhuma** (D396 a D399 e D407 aceites com `ok`; D400 a D402, D404 a D406 e D408 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** correr `npm run comando` na cópia dele (muda o `~/.zshrc`), o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R489): nenhuma** (D396 a D399 e D407 aceites com `ok`; D400 a D402, D404 a D406, D408 e D409 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** terminar a distribuição por R2 (a sessão nova), e depois a **R5a** (o site, C6.3, `docs/DESIGN-SITE.md`), que pela D366 vem depois do G-24 e precisa do `ok` à parte do dono. **Só do dono, à parte:** gerar o par de chaves Ed25519 e criar o bucket R2 (URL público + token S3) para a sessão nova; apagar as tags soltas `v2.1.0-beta.481` e `v2.1.0-beta.484`; correr `npm run comando` na cópia dele (muda o `~/.zshrc`); o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 

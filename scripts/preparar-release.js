@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { assinarFicheiro } = require('./assinatura.js'); // R489 (D409): assinatura Ed25519, opcional (só quando se dá uma chave)
 
 const VERSAO = /^\d+\.\d+\.\d+(?:-beta\.\d+)?$/; // R479 (D400): a beta é `2.1.0-beta.N`, N a ronda
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -47,12 +48,14 @@ function linhaSha256(hash, nome) {
     return `${hash}  ${nomeValido(nome)}\n`;
 }
 
-/** O que o site serve: sem datas nem endereços (a C6.3 resolve-os). */
-function latestJson({ versao, ficheiro, sha256, tamanho }) {
+/** O que o site serve: sem datas nem endereços (a C6.3 resolve-os). `assinatura` só entra quando a release foi assinada (R489, D409). */
+function latestJson({ versao, ficheiro, sha256, tamanho, assinatura }) {
     if (!VERSAO.test(versao)) throw new Error('versão inválida');
     if (!SHA256.test(sha256)) throw new Error('sha256 inválido');
     if (!Number.isInteger(tamanho) || tamanho <= 0) throw new Error('tamanho inválido');
-    return { versao, ficheiro: nomeValido(ficheiro), sha256, tamanho };
+    const json = { versao, ficheiro: nomeValido(ficheiro), sha256, tamanho };
+    if (assinatura !== undefined) json.assinatura = nomeValido(assinatura);
+    return json;
 }
 
 /** @param {string} raiz @param {string[]} args */
@@ -85,9 +88,9 @@ function conferirTagNoHead(raiz, tag) {
 }
 
 /**
- * @param {{ raiz?: string, tag: string, saida: string, construirZip?: (destino: string, raiz: string) => void }} p
+ * @param {{ raiz?: string, tag: string, saida: string, chavePrivada?: string, construirZip?: (destino: string, raiz: string) => void }} p
  */
-function prepararRelease({ raiz = path.join(__dirname, '..'), tag, saida, construirZip = (destino, r) => { conferirTagNoHead(r, tag); construirZipDaTag(r, destino, tag); } }) {
+function prepararRelease({ raiz = path.join(__dirname, '..'), tag, saida, chavePrivada, construirZip = (destino, r) => { conferirTagNoHead(r, tag); construirZipDaTag(r, destino, tag); } }) {
     const versao = verificarTag(tag, versaoDoApp(raiz));
     const notas = notasDaVersao(fs.readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'), versao);
     if (fs.existsSync(saida) && fs.readdirSync(saida).length) throw new Error('A pasta de saída já tem ficheiros: não se sobrepõe uma release.');
@@ -98,14 +101,16 @@ function prepararRelease({ raiz = path.join(__dirname, '..'), tag, saida, constr
         construirZip(zip, raiz);
         if (!fs.existsSync(zip) || fs.statSync(zip).size === 0) throw new Error('O zip não foi construído (ou está vazio).');
         const hash = sha256DoFicheiro(zip);
-        const json = latestJson({ versao, ficheiro: nome, sha256: hash, tamanho: fs.statSync(zip).size });
+        const assinatura = chavePrivada ? `${nome}.sig` : undefined;
+        const json = latestJson({ versao, ficheiro: nome, sha256: hash, tamanho: fs.statSync(zip).size, assinatura });
         const sha = linhaSha256(hash, nome);
         fs.mkdirSync(saida, { recursive: true });
         fs.copyFileSync(zip, path.join(saida, nome));
         fs.writeFileSync(path.join(saida, `${nome}.sha256`), sha);
+        if (chavePrivada) fs.writeFileSync(path.join(saida, nomeValido(assinatura)), `${assinarFicheiro(zip, chavePrivada)}\n`);
         fs.writeFileSync(path.join(saida, 'latest.json'), `${JSON.stringify(json, null, 2)}\n`);
         fs.writeFileSync(path.join(saida, 'NOTAS.md'), notas);
-        return { versao, nome, sha256: hash, saida };
+        return { versao, nome, sha256: hash, saida, assinatura };
     } finally { fs.rmSync(trabalho, { recursive: true, force: true }); }
 }
 
@@ -118,10 +123,11 @@ if (require.main === module) {
     const args = process.argv.slice(2);
     const tag = argumento(args, '--tag');
     const saida = argumento(args, '--saida');
-    if (!tag || !saida) { console.error('Uso: node scripts/preparar-release.js --tag vX.Y.Z --saida <pasta>'); process.exit(2); }
+    const chave = argumento(args, '--chave'); // caminho do PEM da chave privada; opcional — sem ela a release não é assinada
+    if (!tag || !saida) { console.error('Uso: node scripts/preparar-release.js --tag vX.Y.Z --saida <pasta> [--chave <chave-privada.pem>]'); process.exit(2); }
     try {
-        const r = prepararRelease({ tag, saida: path.resolve(saida) });
-        console.log(`Release v${r.versao} preparada em ${r.saida} (${r.nome}, sha256 ${r.sha256.slice(0, 12)}…). Nada foi publicado.`);
+        const r = prepararRelease({ tag, saida: path.resolve(saida), chavePrivada: chave ? fs.readFileSync(chave, 'utf8') : undefined });
+        console.log(`Release v${r.versao} preparada em ${r.saida} (${r.nome}, sha256 ${r.sha256.slice(0, 12)}…${r.assinatura ? ', assinada' : ', sem assinatura'}). Nada foi publicado.`);
     } catch (err) { console.error(`[release] ${/** @type {Error} */ (err).message}`); process.exit(1); }
 }
 
