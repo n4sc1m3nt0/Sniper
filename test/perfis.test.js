@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 const { validarConfig, perfisDaUC } = require('../src/config');
 
 const RAIZ = path.join(__dirname, '..');
@@ -44,35 +44,23 @@ test('config: recusa combinações inválidas de perfis', () => {
 
 // ---- contra o mock: tabelas PL e TP da mesma UC, uma só gravação ----
 
-async function esperarPeloMock(porta) {
-    for (let i = 0; i < 50; i++) {
-        try { await fetch(`http://localhost:${porta}/nonio/`); return; } catch (_) { await new Promise(r => setTimeout(r, 100)); }
-    }
-    throw new Error('o mock não arrancou');
-}
-
 async function browserDisponivel() {
     try { const b = await require('playwright').chromium.launch(); await b.close(); return true; } catch (_) { return false; }
 }
 
-// Uma porta só para o ficheiro: o login.js lê MOCK_BASE_URL uma única vez, ao ser carregado.
-const PORTA = 4700 + Math.floor(Math.random() * 250);
+// Uma porta só para o ficheiro: o login.js lê MOCK_BASE_URL uma única vez, ao ser carregado. R488: o sistema escolhe-a no primeiro mock,
+// e os seguintes (cada um depois de o anterior sair) ficam com a mesma.
+let PORTA = 0;
 
 async function correrContraMock(passos, cenarios = '', inscritas = {}) {
     if (!Array.isArray(passos)) passos = [passos];
-    const porta = PORTA;
-    const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_CENARIOS: cenarios, MOCK_INSCRITAS: JSON.stringify(inscritas) },
-    });
-    let saida = '';
-    mock.stdout.on('data', d => { saida += d; });
-    mock.stderr.on('data', d => { saida += d; });
+    const arrancado = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_CENARIOS: cenarios, MOCK_INSCRITAS: JSON.stringify(inscritas) }, porta: PORTA });
+    const { mock, porta } = arrancado;
+    PORTA = porta;
     const cwdAntes = process.cwd();
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'perfis-'));
     let browser;
     try {
-        await esperarPeloMock(porta);
-        await new Promise(r => setTimeout(r, 300));
         process.env.MOCK_BASE_URL = `http://localhost:${porta}`;
         process.env.DRY_RUN = 'false'; // só o mock: nunca o site real
         process.chdir(cwd);
@@ -108,13 +96,13 @@ async function correrContraMock(passos, cenarios = '', inscritas = {}) {
             const resultado = await executarInscricao(page, uc, m => logs.push(m), {}, ciclo);
             fecharResultado(ciclo, resultado); // o que o ciclo do bot faz com o resultado
             resultados.push(resultado);
-            gravacoesPorPasso.push((saida.match(/gravou/g) || []).length);
+            gravacoesPorPasso.push((arrancado.saida().match(/gravou/g) || []).length);
         }
         const resultado = resultados[resultados.length - 1];
         await page.goto(`${process.env.MOCK_BASE_URL}/nonio/lista.do`);
         const lista = await page.locator('body').innerText();
         const noDisco = fs.existsSync(ficheiro) ? JSON.parse(fs.readFileSync(ficheiro, 'utf8')).ucs['Tecnologias da Informática e Computadores'] : null;
-        return { resultado, resultados, lista, gravacoes: (saida.match(/gravou/g) || []).length, gravacoesPorPasso, logs, noDisco, fasesNoPedido };
+        return { resultado, resultados, lista, gravacoes: (arrancado.saida().match(/gravou/g) || []).length, gravacoesPorPasso, logs, noDisco, fasesNoPedido };
     } finally {
         if (browser) await browser.close();
         process.chdir(cwdAntes);

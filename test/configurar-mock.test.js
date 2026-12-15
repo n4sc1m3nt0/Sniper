@@ -8,39 +8,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const net = require('node:net');
-const { spawn } = require('node:child_process');
-
-const RAIZ = path.join(__dirname, '..');
-
-/** @returns {Promise<number>} */
-function portaLivre() {
-    return new Promise((resolve, reject) => {
-        const srv = net.createServer();
-        srv.listen(0, () => { const { port } = /** @type {import('node:net').AddressInfo} */ (srv.address()); srv.close(() => resolve(port)); });
-        srv.on('error', reject);
-    });
-}
-
-/** @param {number} porta */
-async function esperarPeloMock(porta) {
-    for (let i = 0; i < 60; i++) {
-        try { await fetch(`http://localhost:${porta}/nonio/security/login.do`); return; }
-        catch (_) { await new Promise(resolve => setTimeout(resolve, 50)); }
-    }
-    throw new Error('o mock não arrancou');
-}
+const { arrancarMock } = require('./ajudas/mock');
 
 // Um só mock por ficheiro: o login.js lê MOCK_BASE_URL uma única vez, ao ser carregado.
 /** @type {import('node:child_process').ChildProcess | undefined} */
 let mock;
 test.before(async () => {
-    const porta = await portaLivre();
-    mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0' },
-        stdio: ['ignore', 'ignore', 'ignore']
-    });
-    await esperarPeloMock(porta);
+    const arrancado = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
+    mock = arrancado.mock;
+    const porta = arrancado.porta;
     process.env.MOCK_BASE_URL = `http://localhost:${porta}`;
 });
 test.after(() => { if (mock) mock.kill(); });

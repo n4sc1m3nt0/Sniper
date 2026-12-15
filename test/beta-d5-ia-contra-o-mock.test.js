@@ -8,8 +8,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const net = require('node:net');
-const { spawn, spawnSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 const { pastaDosBrowsers } = require('./ajudas/browsers');
 
 const RAIZ = path.join(__dirname, '..');
@@ -19,21 +19,10 @@ let mock;
 /** @type {NodeJS.ProcessEnv} */
 let env = {};
 
-/** @returns {Promise<number>} */
-function portaLivre() {
-    return new Promise((resolve, reject) => {
-        const srv = net.createServer();
-        srv.listen(0, () => { const { port } = /** @type {import('node:net').AddressInfo} */ (srv.address()); srv.close(() => resolve(port)); });
-        srv.on('error', reject);
-    });
-}
-
 test.before(async () => {
-    const porta = await portaLivre();
-    mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0' }, stdio: ['ignore', 'ignore', 'ignore'] });
-    for (let i = 0; i < 60; i++) {
-        try { await fetch(`http://localhost:${porta}/nonio/security/login.do`); break; } catch (_) { await new Promise(r => setTimeout(r, 50)); }
-    }
+    const arrancado = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
+    mock = arrancado.mock;
+    const porta = arrancado.porta;
     env = { PATH: process.env.PATH, HOME: pasta, DRY_RUN: 'true', HEADLESS: 'true', MOCK_BASE_URL: `http://localhost:${porta}`, INFORESTUDANTE_USER: 'qualquer', INFORESTUDANTE_PASS: 'qualquer', PLAYWRIGHT_BROWSERS_PATH: pastaDosBrowsers() }; // R482: o HOME é outro, os browsers ficam no verdadeiro
 });
 test.after(() => {
@@ -74,12 +63,8 @@ test('D5: o iA contra o mock lista as UCs, propõe turmas com horário para toda
 test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e propõe uma turma por UC e tipo, sem nenhuma de fora', { timeout: 240000 }, async () => {
     const { gerarUniverso } = require('../mock/universo');
     const SEED = 12; // 4 UCs, 8 tipos de turma (um deles «T/TP», D6), com solução sem sobreposições
-    const porta = await portaLivre();
-    const outro = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) }, stdio: ['ignore', 'ignore', 'ignore'] });
+    const { mock: outro, porta } = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) } }); // R488
     try {
-        for (let i = 0; i < 60; i++) {
-            try { await fetch(`http://localhost:${porta}/nonio/security/login.do`); break; } catch (_) { await new Promise(r => setTimeout(r, 50)); }
-        }
         const envU = { ...env, MOCK_BASE_URL: `http://localhost:${porta}` };
         const corre = (/** @type {string[]} */ a) => spawnSync(process.execPath, [path.join(RAIZ, 'src', 'autopiloto-cli.js'), ...a], { cwd: pasta, env: envU, encoding: 'utf8', timeout: 90000 });
         const universo = gerarUniverso(SEED);
@@ -99,13 +84,9 @@ test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e 
 
 test('D7: com um universo sem horário possível, o iA recusa e diz que é inevitável; com --aceitar-sobreposicoes escreve a proposta e lista-as', { timeout: 240000 }, async () => {
     const SEED = 327; // 4 UCs, uma sobreposição inevitável (era a 68 até a R482 tirar o sort aleatório do gerador)
-    const porta = await portaLivre();
-    const outro = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) }, stdio: ['ignore', 'ignore', 'ignore'] });
+    const { mock: outro, porta } = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) } }); // R488
     const pastaD7 = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d7-'));
     try {
-        for (let i = 0; i < 60; i++) {
-            try { await fetch(`http://localhost:${porta}/nonio/security/login.do`); break; } catch (_) { await new Promise(r => setTimeout(r, 50)); }
-        }
         const envU = { ...env, HOME: pastaD7, MOCK_BASE_URL: `http://localhost:${porta}` };
         const corre = (/** @type {string[]} */ a) => spawnSync(process.execPath, [path.join(RAIZ, 'src', 'autopiloto-cli.js'), ...a], { cwd: pastaD7, env: envU, encoding: 'utf8', timeout: 90000 });
         const codigos = [...corre(['--listar']).stdout.matchAll(/^UC (\d{8}) /gm)].map(m => m[1]);

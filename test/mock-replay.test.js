@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 const { resolverFixture } = require('../mock/replay');
 
 const RAIZ = path.join(__dirname, '..');
@@ -22,22 +22,13 @@ test('rejeita caminhos, nomes desconhecidos e ficheiros fora da lista de fixture
     assert.equal(resolverFixture('01-README'), null);
 });
 
-test('servidor no modo replay só serve fixtures e recusa gravações', { timeout: 10000 }, async () => {
-    const porta = 5400 + Math.floor(Math.random() * 400);
-    const servidor = spawn(process.execPath, [path.join(RAIZ, 'mock/servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_MODO: 'replay', MOCK_DELAY_MS: '0' },
-        stdio: ['ignore', 'ignore', 'ignore']
-    });
+test('servidor no modo replay só serve fixtures e recusa gravações', { timeout: 60000 }, async () => {
+    const { mock: servidor, porta } = await arrancarMock({ env: { ...process.env, MOCK_MODO: 'replay', MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
     const terminou = new Promise(resolve => servidor.once('exit', resolve));
     try {
-        let resposta;
-        for (let i = 0; i < 40; i++) {
-            try { resposta = await fetch(`http://localhost:${porta}/replay/01`); break; }
-            catch (_) { await new Promise(resolve => setTimeout(resolve, 50)); }
-        }
-        assert.ok(resposta, 'servidor iniciou');
+        const resposta = await fetch(`http://localhost:${porta}/replay/01`);
         assert.equal(resposta.status, 200);
-        assert.match(resposta.headers.get('content-type'), /text\/html/);
+        assert.match(resposta.headers.get('content-type') ?? '', /text\/html/);
         assert.equal(await resposta.text(), /** @type {any} */ (resolverFixture('01')).conteudo);
         assert.equal((await fetch(`http://localhost:${porta}/replay/01-feed`)).status, 200);
         assert.equal((await fetch(`http://localhost:${porta}/nonio/gravar.do`, { method: 'POST' })).status, 405);

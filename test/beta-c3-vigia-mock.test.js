@@ -7,33 +7,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const net = require('node:net');
-const { spawn } = require('node:child_process');
-
-const RAIZ = path.join(__dirname, '..');
-
-/** @returns {Promise<number>} */
-function portaLivre() {
-    return new Promise((resolve, reject) => {
-        const srv = net.createServer();
-        srv.listen(0, () => { const { port } = /** @type {import('node:net').AddressInfo} */ (srv.address()); srv.close(() => resolve(port)); });
-        srv.on('error', reject);
-    });
-}
+const { arrancarMock } = require('./ajudas/mock');
 
 /** @type {import('node:child_process').ChildProcess | undefined} */
 let mock;
 const cwdAntes = process.cwd();
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-c3-'));
 test.before(async () => {
-    const porta = await portaLivre();
-    mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0' }, stdio: ['ignore', 'ignore', 'ignore']
-    });
-    for (let i = 0; i < 60; i++) {
-        try { await fetch(`http://localhost:${porta}/nonio/security/login.do`); break; }
-        catch (_) { await new Promise(resolve => setTimeout(resolve, 50)); }
-    }
+    const arrancado = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
+    mock = arrancado.mock;
+    const porta = arrancado.porta;
     process.env.MOCK_BASE_URL = `http://localhost:${porta}`;
     process.chdir(pasta);
 });

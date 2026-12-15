@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn, spawnSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 const { slug, carimbo, limparNomeUC, lerArgumentos, lerNomesDasUCs } = require('../src/capturar');
 
 const RAIZ = path.join(__dirname, '..');
@@ -115,28 +116,14 @@ async function browserDisponivel() {
     }
 }
 
-async function esperarPeloMock(porta) {
-    for (let i = 0; i < 50; i++) {
-        try { await fetch(`http://localhost:${porta}/nonio/`); return; } catch (_) { await new Promise(r => setTimeout(r, 100)); }
-    }
-    throw new Error('o mock não arrancou');
-}
-
 test('contra o mock: guarda lista, páginas e feeds e não grava nada', { timeout: 120000 }, async (t) => {
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
-    const porta = 4300 + Math.floor(Math.random() * 400);
-    const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0' },
-    });
-    let saidaMock = '';
-    mock.stdout.on('data', d => { saidaMock += d; });
-    mock.stderr.on('data', d => { saidaMock += d; });
+    const { mock, porta, saida: saidaDoMock } = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'capturar-'));
     // S1: uma capturas/ de corridas antigas (a do G-2) ficou a 755; a captura nova tem de a fechar.
     fs.mkdirSync(path.join(cwd, 'capturas'));
     fs.chmodSync(path.join(cwd, 'capturas'), 0o755);
     try {
-        await esperarPeloMock(porta);
         const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'capturar.js'), '--pausa', '500'], {
             cwd,
             env: {
@@ -165,7 +152,7 @@ test('contra o mock: guarda lista, páginas e feeds e não grava nada', { timeou
             for (const f of uc.ficheiros) assert.ok(fs.existsSync(path.join(pasta, f)), `falta ${f}`);
             assert.ok(uc.eventosNoFeed > 0, `feed vazio em ${uc.uc}`);
         }
-        assert.doesNotMatch(saidaMock, /gravou/, 'o mock registou uma gravação');
+        assert.doesNotMatch(saidaDoMock(), /gravou/, 'o mock registou uma gravação');
         // S1 (auditoria da R437): as capturas trazem o nome e o número de aluno; só o dono as lê, como as do `nucleo` e da `evidencia`.
         if (process.platform !== 'win32') {
             const modo = f => (fs.statSync(f).mode & 0o777).toString(8);

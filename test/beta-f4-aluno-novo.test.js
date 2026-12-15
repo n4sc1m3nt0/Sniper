@@ -11,33 +11,20 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const net = require('node:net');
-const { spawn, spawnSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { pastaDosBrowsers } = require('./ajudas/browsers');
+const { arrancarMock } = require('./ajudas/mock');
 
 const RAIZ = path.join(__dirname, '..');
-
-/** @returns {Promise<number>} */
-function portaLivre() {
-    return new Promise((resolve, reject) => {
-        const srv = net.createServer();
-        srv.listen(0, '127.0.0.1', () => { const { port } = /** @type {import('node:net').AddressInfo} */ (srv.address()); srv.close(() => resolve(port)); });
-        srv.on('error', reject);
-    });
-}
 
 const estadoDoGit = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: RAIZ, encoding: 'utf8' }).stdout;
 
 test('F4: um aluno novo, numa pasta vazia, vai das credenciais ao dia D (contra o mock, em simulação) sem editar nenhum ficheiro à mão', { timeout: 300_000 }, async () => {
     const gitAntes = estadoDoGit();
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-aluno-novo-'));
-    const porta = await portaLivre();
-    const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { cwd: pasta, env: { PATH: process.env.PATH ?? '', MOCK_PORT: String(porta), MOCK_DELAY_MS: '0' }, stdio: 'ignore' });
+    const { mock, porta } = await arrancarMock({ cwd: pasta, env: { PATH: process.env.PATH ?? '', MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
     try {
-        for (let i = 0; i < 100; i++) {
-            try { await fetch(`http://127.0.0.1:${porta}/nonio/security/login.do`); break; } catch (_) { await new Promise(r => setTimeout(r, 50)); }
-        }
         assert.deepEqual(fs.readdirSync(pasta), [], 'a pasta começa vazia');
 
         // 1. Credenciais: a função do ecrã das credenciais, com o .env.example por modelo (como `escreverNoEnv` da CLI).

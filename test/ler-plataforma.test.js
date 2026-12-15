@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 const { lerPlataforma } = require('../src/lerPlataforma');
 const { fonteReplay } = require('../src/fonteReplay');
 const { montarRetrato } = require('../src/retrato');
@@ -122,15 +122,9 @@ test('entradas más não rebentam', async () => {
     }
 });
 
-test('com o mock em modo replay (HTTP, só leitura) o retrato é o mesmo que o das fixtures', { timeout: 15000 }, async () => {
-    const porta = 5800 + Math.floor(Math.random() * 400);
-    const servidor = spawn(process.execPath, [path.join(RAIZ, 'mock/servidor.js')], {
-        env: { ...process.env, MOCK_PORT: String(porta), MOCK_MODO: 'replay', MOCK_DELAY_MS: '0' },
-        stdio: ['ignore', 'ignore', 'ignore']
-    });
+test('com o mock em modo replay (HTTP, só leitura) o retrato é o mesmo que o das fixtures', { timeout: 60000 }, async () => {
+    const { mock: servidor, base } = await arrancarMock({ env: { ...process.env, MOCK_MODO: 'replay', MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
     try {
-        const base = `http://127.0.0.1:${porta}`;
-        for (let i = 0; i < 50; i++) { try { await fetch(`${base}/replay/lista`); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
         const r = await lerPlataforma({ fonte: fonteReplay(base), agendadorAtivo: livre, agora: AGORA });
         assert.equal(r.estado, 'completo');
         assert.deepEqual(r.retrato, montarRetrato({ listaHtml: LISTA, paginas: PAGINAS }));

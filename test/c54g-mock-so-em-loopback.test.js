@@ -7,19 +7,13 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { spawn } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 
-const RAIZ = path.join(__dirname, '..');
 const externo = () => Object.values(os.networkInterfaces()).flat().find(i => i && i.family === 'IPv4' && !i.internal)?.address;
 
 async function comMock(fn) {
-    const porta = 4800 + Math.floor(Math.random() * 400);
-    const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(porta), MOCK_DELAY_MS: '0' } });
+    const { mock, porta } = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
     try {
-        for (let i = 0; i < 50; i++) {
-            try { await fetch(`http://127.0.0.1:${porta}/nonio/security/login.do`); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); }
-            if (i === 49) throw new Error('o mock não arrancou');
-        }
         await fn(porta);
     } finally { mock.kill(); }
 }

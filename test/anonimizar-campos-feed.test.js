@@ -55,11 +55,14 @@ test('listaDocentesAula preenchida: recusa, nada é escrito e a mensagem não tr
 });
 
 test('listaPessoas e siglasDocentes preenchidas: recusa e diz quais', () => {
-    const { origem, saida } = origemComFeed(e => { e.listaPessoas = [SEGREDO]; e.siglasDocentes = ['ZQ']; });
+    const { origem, saida: aleatoria } = origemComFeed(e => { e.listaPessoas = [SEGREDO]; e.siglasDocentes = ['ZQ']; });
+    // R488: a pasta temporária tem 6 caracteres sorteados que às vezes traziam «ZQ»; aqui traz sempre, e a mensagem confere-se sem o caminho.
+    const saida = path.join(path.dirname(aleatoria), 'saida-ZQ-Quintela', 'real');
     const mensagem = recusa(() => anonimizarPasta({ pasta: origem, saida, nome: NOME, numero: NUMERO }));
     assert.match(mensagem, /listaPessoas/);
     assert.match(mensagem, /siglasDocentes/);
-    assert.ok(!mensagem.includes('Quintela') && !mensagem.includes('ZQ'));
+    const semCaminho = mensagem.split(saida).join('');
+    assert.ok(!semCaminho.includes('Quintela') && !semCaminho.includes('ZQ'));
 });
 
 test('numAluno e matrId diferentes de 0: recusa e não imprime o valor', () => {

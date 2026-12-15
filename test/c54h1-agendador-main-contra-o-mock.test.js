@@ -8,21 +8,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { arrancarMock } = require('./ajudas/mock');
 
-const RAIZ = path.join(__dirname, '..');
 const CORRER = path.join(__dirname, 'ajudas', 'correr-agendador.js');
-const PORTA = 5300 + Math.floor(Math.random() * 400);
-const MOCK = `http://127.0.0.1:${PORTA}/nonio/`;
+let MOCK = ''; // R488: a porta é a que o sistema dá ao mock
 const CONFIG = { diaExecucao: '2026-01-02', horaExecucao: '11:00:00', timeoutEsperaMinutos: 1, warmupMinutos: 5, keepAliveSegundos: 30, conflitosReserva: 'avisar',
     unidadesCurriculares: [{ nome: 'UC Teste', opcoes: ['T1'] }], notificacao: { ativa: false, ntfyTopic: 'x', timeoutMs: 1000 } };
 
 let mock;
 test.before(async () => {
-    mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { env: { ...process.env, MOCK_PORT: String(PORTA), MOCK_DELAY_MS: '0' } });
-    for (let i = 0; i < 50; i++) {
-        try { await fetch(`${MOCK}security/login.do`); return; } catch (_) { await new Promise(r => setTimeout(r, 100)); }
-    }
-    throw new Error('o mock não arrancou');
+    const arrancado = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock
+    mock = arrancado.mock;
+    MOCK = `${arrancado.base}/nonio/`;
 });
 test.after(() => { mock?.kill(); });
 
