@@ -1,103 +1,89 @@
-# Distribuição por R2 (passagem de testemunho)
+# Distribuição por R2
 
-> Escrito na R489 (D409). Metade do trabalho está feita e testada neste commit (a assinatura); a outra
-> metade precisa de dois valores que só o dono tem (o URL público do bucket e a chave pública), por isso
-> fica aqui descrita para a sessão nova a terminar. **Até lá, o `instalar.sh` continua a ir buscar a release
-> ao GitHub — não se mexeu nele nesta ronda, de propósito, para a instalação por `curl` não parar.**
+> Escrito na R489 (D409) e completado na R490 com os valores reais. O objetivo: distribuir o Sniper sem o
+> repositório ser público, mantendo a instalação fácil por `curl` (incluindo para o dono se instalar noutro
+> computador seu). A fonte fica num repositório privado; cada release é construída e **assinada** localmente e
+> enviada para um bucket **Cloudflare R2** com URL público. O `curl` vai buscar o zip a esse URL e confere o
+> **sha256** (chegou inteiro) e a **assinatura Ed25519** (veio de quem tem a chave privada). O URL esconde o
+> repositório; a assinatura impede que um zip trocado no caminho passe por bom. Protege a *cadeia de entrega*,
+> não os *bytes* — não é obfuscação (o dono descartou esse caminho).
 
-## Porquê, numa frase
+## Estado
 
-O objetivo é distribuir o Sniper sem o repositório ser público, mantendo a instalação fácil por `curl` (o
-dono quer poder instalá-lo noutro computador seu com um comando). A fonte fica num repositório privado; cada
-release é construída e **assinada** localmente pelo dono e enviada para um bucket **Cloudflare R2** com URL
-público. O `curl` vai buscar o zip a esse URL e confere duas coisas: o **sha256** (chegou inteiro) e a
-**assinatura Ed25519** (veio de quem tem a chave privada). O URL esconde o repositório; a assinatura é o que
-impede que um zip trocado no caminho passe por bom. Isto protege a *cadeia de entrega*, não os *bytes*: quem
-tiver o zip lê o código à mesma — não é obfuscação (o dono já descartou esse caminho).
+- **Feito e testado** (R489): `scripts/assinatura.js` (Ed25519 em Node puro, falha fechado) e a assinatura
+  **opcional** no `scripts/preparar-release.js` (`--chave <pem>` grava o `.sig` e põe `assinatura` no `latest.json`;
+  sem chave nada muda).
+- **Feito** (R490): o par de chaves gerado, os valores reais aqui gravados (abaixo).
+- **Por fazer, só no momento de lançar uma release** (o dono dá a ordem; o agente faz tudo): enviar os ficheiros
+  para o R2 e apontar o `instalar.sh` ao R2. **Falta uma credencial de escrita do R2** — ver «O que falta».
+- **De propósito por mexer:** o `instalar.sh` continua a ir buscar a release ao GitHub. Enquanto o R2 estiver
+  vazio, apontá-lo ao R2 partiria a instalação. A troca faz-se **depois** do primeiro envio, no mesmo momento.
 
-## O que já está feito e testado neste commit
+## Os valores (reais)
 
-- `scripts/assinatura.js` — Ed25519 em Node puro (`crypto`), sem dependências novas nem binários. Três funções:
-  `gerarParDeChaves()` → `{ publicaPem, privadaPem }`; `assinarFicheiro(caminho, privadaPem)` → base64;
-  `verificarFicheiro(caminho, assinaturaB64, publicaPem)` → `true`/`false` (falha fechado, D11: qualquer erro dá
-  `false`, nunca exceção).
-- `scripts/preparar-release.js` — assinatura **opcional**. Com `--chave <pem>` (ou `chavePrivada` na API) grava
-  também `sniper-vX.zip.sig` e o `latest.json` ganha o campo `assinatura`. Sem chave, nada muda (continua a dar
-  os mesmos quatro ficheiros e os mesmos quatro campos — os testes antigos continuam verdes).
-- `test/r489-assinatura.test.js` — assina/verifica, adulteração → falso, chave errada → falso, lixo → falso, e a
-  release assinada vs. não assinada.
+- **`BASE_URL` (URL público do bucket):** `https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev`
+- **Chave pública Ed25519** (vai embutida no `instalar.sh` como `CHAVE_PUBLICA`):
 
-Gerar o par de chaves (o dono corre isto **uma vez**, no computador dele, e guarda a privada fora do repositório):
+  ```
+  -----BEGIN PUBLIC KEY-----
+  MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
+  -----END PUBLIC KEY-----
+  ```
+
+- **Chave privada** (segredo do dono, **nunca** no git, num zip nem numa conversa — regra 2): está em
+  `/Users/rodrigonascimento/sniper-release.key` no Mac do dono, só de leitura para ele (`chmod 600`). É com ela que
+  se assina cada release. Se se perder, gera-se um par novo (ver abaixo) e troca-se a `CHAVE_PUBLICA` no instalador.
+
+Gerar um par novo (só se for preciso; escreve a privada fora do repositório e imprime a pública):
 
 ```
-node -e "const a=require('./scripts/assinatura.js'); const p=a.gerarParDeChaves(); require('fs').writeFileSync('sniper-release.key', p.privadaPem, {mode:0o600}); console.log(p.publicaPem)"
+node -e "const a=require('./scripts/assinatura.js'); const p=a.gerarParDeChaves(); require('fs').writeFileSync('/Users/rodrigonascimento/sniper-release.key', p.privadaPem, {mode:0o600}); console.log(p.publicaPem)"
 ```
 
-Isto escreve a chave privada em `sniper-release.key` (nunca entra no git — é um ficheiro de credenciais, §3) e
-imprime a **chave pública** no terminal. É a pública que se embute no instalador.
+## O que falta: a credencial de escrita do R2
 
-## O que falta (a sessão nova)
+Para escrever num bucket R2 privado é preciso uma credencial da conta Cloudflare do dono — não há forma de a
+contornar, e é a única coisa que o agente não consegue criar sozinho. O dono cria-a uma vez; o agente trata do
+resto (incluindo instalar a ferramenta de envio) no momento de lançar.
 
-### 1. O bucket R2 (do dono, no painel da Cloudflare)
-- Criar um bucket (ex.: `sniper-releases`) e ligar-lhe um **domínio público** (o `*.r2.dev` serve, ou um
-  domínio próprio). Chama-se a esse URL `BASE_URL` daqui para a frente — ex.: `https://pub-XXXX.r2.dev`.
-- Criar um **token da API S3 do R2** (Access Key ID + Secret) com escrita só nesse bucket. Fica no ambiente do
-  dono, nunca no repositório nem na CI (ver ponto 4).
+1. No painel da Cloudflare: **R2 → Manage R2 API Tokens → Create API token**, com permissão **Object Read & Write**
+   e, de preferência, limitado ao bucket desta distribuição.
+2. Guarda os três valores que ele dá — **Access Key ID**, **Secret Access Key** e o **endpoint S3** da conta
+   (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
+3. Põe-nos onde uma ferramenta os lê sem o agente os imprimir — ex.: `~/.aws/credentials`, num perfil `[sniper-r2]`:
 
-### 2. Publicar (passo local do dono, não a CI)
-A CI deste projeto é, de propósito, **sem segredos** (`test/preparar-release.test.js` recusa `secrets.` no
-`release.yml`). Por isso a publicação é um passo que o dono corre, como já corre o `preparar-release.js` e o
-`gh release create`. Recomendado: o `wrangler` da Cloudflare, por `npx` (sem dependência no repositório):
+   ```
+   [sniper-r2]
+   aws_access_key_id = <Access Key ID>
+   aws_secret_access_key = <Secret Access Key>
+   ```
 
-```
-npx wrangler r2 object put sniper-releases/latest.json --file release/latest.json --remote
-npx wrangler r2 object put sniper-releases/sniper-vX.Y.Z.zip --file release/sniper-vX.Y.Z.zip --remote
-npx wrangler r2 object put sniper-releases/sniper-vX.Y.Z.zip.sha256 --file release/sniper-vX.Y.Z.zip.sha256 --remote
-npx wrangler r2 object put sniper-releases/sniper-vX.Y.Z.zip.sig --file release/sniper-vX.Y.Z.zip.sig --remote
-npx wrangler r2 object put sniper-releases/instalar.sh --file instalar.sh --remote
-```
+   O Secret é um segredo: escreve-o tu, o agente nunca o lê (como a palavra-passe da universidade).
+   O `~/.aws/credentials` não entra no git nem numa conversa.
 
-(Alternativas equivalentes: `rclone` ou o `aws s3` apontado ao endpoint S3 do R2. O que não muda: o envio é
-local, autenticado com o token do dono.) O fluxo completo da release passa a ser: criar a tag → `preparar-release
---tag … --saida release --chave sniper-release.key` → enviar a pasta `release/` + o `instalar.sh` para o R2.
+> O `wrangler` **não** está instalado no Mac. No momento de lançar, o agente instala a ferramenta de envio que
+> precisar (`rclone` ou o `aws` CLI, ambos falam o S3 do R2 com o perfil acima) — ou usa o conector Cloudflare, se
+> a sessão desse momento o tiver. As GitHub Actions estão sem faturação, por isso o envio é sempre local, não por CI;
+> e a CI do projeto mantém-se sem segredos (o `release.yml` não publica).
 
-> **GitHub Actions:** a faturação das Actions está desligada (item pendente do dono), por isso não dá para
-> publicar por Action mesmo que se quisesse — e, com a regra de a CI não ter segredos, o passo tinha de ser
-> local de qualquer forma. Se um dia se quiser automatizar, é com um runner do dono, não com segredos no repo.
+## O procedimento de lançar uma release (o agente, autónomo, à ordem do dono)
 
-### 3. Ligar o `instalar.sh` ao R2 (e tornar a verificação obrigatória)
-Mudar o `instalar.sh` (hoje aponta ao GitHub) para:
-- `BASE_URL="https://pub-XXXX.r2.dev"` — o URL público do bucket (valor **do dono**).
-- Embutir a chave pública numa variável, literal no script:
-  ```
-  CHAVE_PUBLICA="-----BEGIN PUBLIC KEY-----
-  ...
-  -----END PUBLIC KEY-----"
-  ```
-- Ir buscar `"$BASE_URL/latest.json"`, ler dele `ficheiro`, `sha256` e `assinatura`, descarregar o zip, o
-  `.sha256` e o `.sig` de `"$BASE_URL/<ficheiro>"`.
-- Conferir o **sha256** (como hoje) **e** a assinatura, com o Node que o próprio instalador já garante (R487):
-  ```
-  node -e 'const a=require("PATH/scripts/assinatura.js"); process.exit(a.verificarFicheiro(process.argv[1], require("fs").readFileSync(process.argv[2],"utf8").trim(), process.env.CHAVE_PUBLICA)?0:1)' "$ZIP" "$SIG"
-  ```
-  (No instalador o zip ainda não está extraído, por isso a verificação tem de usar uma cópia embutida da função
-  `verificarFicheiro` em JS, escrita num ficheiro temporário, ou a mesma lógica inline com `crypto.verify`. Não
-  dá para `require` do `scripts/assinatura.js` antes de extrair — manter a função curta e inline.)
-- A verificação é **obrigatória**: se o `.sig` faltar ou não conferir, o instalador **pára** (não instala). Hoje
-  o sha256 já é obrigatório; a assinatura passa a sê-lo também.
-- O `README.md` e o `docs/INSTALAR-NOUTRO-COMPUTADOR.md` passam a apontar o `curl` ao `BASE_URL`.
+1. Criar e empurrar a tag `vX.Y.Z` (a `APP_VERSION` tem de bater certo).
+2. Construir **e assinar** a pasta da release:
+   ```
+   node scripts/preparar-release.js --tag vX.Y.Z --saida release --chave /Users/rodrigonascimento/sniper-release.key
+   ```
+   Fica `release/` com o `sniper-vX.Y.Z.zip`, o `.sha256`, o `.sig`, o `latest.json` (com `assinatura`) e `NOTAS.md`.
+3. Enviar para o R2 (com a credencial acima) o `latest.json`, o zip, o `.sha256`, o `.sig` e o `instalar.sh`.
+4. **Só na primeira vez:** mudar o `instalar.sh` para ir buscar a `"$BASE_URL/latest.json"` e aos ficheiros em
+   `"$BASE_URL/<ficheiro>"`, conferir o sha256 **e** a assinatura (com a `CHAVE_PUBLICA` embutida, verificação
+   **obrigatória** — se o `.sig` faltar ou não conferir, o instalador pára), e apontar o `curl` do `README.md` e do
+   `docs/INSTALAR-NOUTRO-COMPUTADOR.md` ao `BASE_URL`. A verificação Ed25519 usa o Node que o próprio instalador já
+   garante (D407); como o zip ainda não está extraído, a função de verificar vai inline (não dá para `require` do
+   `scripts/assinatura.js` antes de extrair). Acrescentar um teste do instalador (padrão do `test/r480-instalar.test.js`)
+   que sirva um `latest.json` + zip + `.sig` de mentira de um servidor local e confirme: assinatura boa → instala;
+   adulterada → pára; sem `.sig` → pára.
+5. Confirmar, de uma máquina limpa, que `curl -fsSL "$BASE_URL/instalar.sh" | bash` instala e verifica.
 
-### 4. Testes a acrescentar na sessão nova
-- Um teste do `instalar.sh` que sirva um `latest.json` + zip + `.sig` de mentira a partir de um servidor local e
-  confirme que (a) com assinatura boa instala, (b) com assinatura adulterada **pára**, (c) sem `.sig` **pára**.
-  Seguir o padrão do `test/r480-instalar.test.js` (variáveis de ambiente a apontar a URLs/paths de teste).
-- Não pôr segredos nos testes nem na CI.
-
-## Os dois valores que faltam (só o dono os tem)
-
-1. **`BASE_URL`** — o URL público do bucket R2 (ex.: `https://pub-XXXX.r2.dev`).
-2. **A chave pública Ed25519** (o bloco `-----BEGIN PUBLIC KEY-----…`) que sai do comando de gerar o par, para
-   embutir como `CHAVE_PUBLICA` no `instalar.sh`.
-
-A chave **privada** (`sniper-release.key`) fica com o dono e nunca entra no repositório, num zip nem na conversa
-(§3, regra 2).
+O GitHub guarda a fonte (privada) e pode continuar a ter uma release por compatibilidade; o caminho oficial de
+instalação passa a ser o R2.
