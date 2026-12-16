@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.507 (round 507)
+**Current version:** v2.1.0-beta.508 (round 508)
+
+**Last updated (round 508):** **A demonstração do Início outra vez realista** (pedido do dono): saem os efeitos da R507 no terminal (relógio na barra, borda acesa, clarão, linhas desenhadas); as linhas aparecem de uma vez e, depois da hora H, com os intervalos reais de cada cenário. Visto no browser e publicado. **Open decisions (R508): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 507):** **As animações e o site melhorados** (pedido do dono): a hora H do terminal do Início passa a ser o único momento forte (contagem ao milissegundo na barra, borda acesa, clarão na abertura); as secções deixam de aparecer uma a uma; as capacidades sem cartões; o percurso enche-se ao descer; o ecrã da CLI desliza no telemóvel; a CLI escreve «sniper» em minúsculas no cabeçalho. Visto no browser (computador e telemóvel) e publicado. **Open decisions (R507): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 

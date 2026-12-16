@@ -101,20 +101,10 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 @keyframes pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sucesso) 70%, transparent); } 100% { box-shadow: 0 0 0 .55rem transparent; } }
 
 .terminal { position: relative; border-radius: 16px; background: color-mix(in srgb, #141518 92%, transparent); border: 1px solid var(--linha); box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02) inset; overflow: hidden; }
-.terminal::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--angulo, 0deg), transparent 0 60%, var(--marca) 75%, var(--ia) 85%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: roda 2.4s linear infinite; pointer-events: none; opacity: 0; transition: opacity .6s; }
-/* A hora H (R507): o único momento forte da página. A borda acende e roda enquanto a contagem decorre; na abertura, o terminal dá um clarão. */
-.terminal.ao-vivo::before { opacity: 1; }
-.terminal.hora-h { animation: clarao 1.4s cubic-bezier(.2,.8,.2,1); }
-@keyframes clarao { 0% { box-shadow: 0 0 0 1px var(--marca), 0 0 80px 10px color-mix(in srgb, var(--marca) 55%, transparent), 0 40px 100px -30px rgba(0,0,0,.9); } 100% { box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02) inset; } }
-@property --angulo { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes roda { to { --angulo: 360deg; } }
 .terminal-barra { display: flex; align-items: center; gap: .45rem; padding: .75rem 1rem; border-bottom: 1px solid var(--linha); font-size: .75rem; color: var(--secundario); }
 .terminal-barra i { width: .7rem; height: .7rem; border-radius: 50%; background: #3a3b41; }
 .terminal-barra i:nth-child(1) { background: #FF5F57; } .terminal-barra i:nth-child(2) { background: #FEBC2E; } .terminal-barra i:nth-child(3) { background: #28C840; }
-.terminal-nome { margin-left: auto; margin-right: auto; padding-left: 4.6rem; }
-.terminal-hora { min-width: 9.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--secundario); transition: color .3s; }
-.terminal.ao-vivo .terminal-hora { color: #fff; }
-.terminal.hora-h .terminal-hora { color: var(--marca); font-weight: 700; }
+.terminal-nome { margin-left: auto; margin-right: auto; transform: translateX(-1.2rem); }
 .sessao { list-style: none; margin: 0; padding: 1.1rem 1.2rem 1.3rem; font-size: clamp(.72rem, 1.25vw, .84rem); line-height: 1.85; min-height: 21.5em; }
 /* Duas colunas: a hora e o texto. O texto quebra dentro da sua coluna em vez de ser cortado (R501). */
 .sessao li { display: grid; grid-template-columns: 12.5ch minmax(0, 1fr); column-gap: .9rem; }
@@ -124,11 +114,9 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 .sessao .ia { font-weight: 700; } .sessao .ok { color: var(--sucesso); } .sessao .h { color: var(--aviso); } .sessao .d { color: var(--dados); } .sessao .m { color: var(--marca); font-weight: 700; }
 .sessao .cursor::after { content: ""; display: inline-block; width: .55em; height: 1.1em; vertical-align: -.2em; background: var(--marca); margin-left: .15em; animation: pisca 1s steps(1) infinite; }
 @keyframes pisca { 50% { opacity: 0; } }
-.sessao[data-animado] li { opacity: 0; clip-path: inset(0 100% 0 0); }
-.sessao[data-animado] li.visivel { opacity: 1; clip-path: inset(0 0 0 0); transition: clip-path .45s cubic-bezier(.3,.7,.2,1), opacity .15s; }
-.sessao[data-animado] li.visivel .ok { display: inline-block; animation: salto .4s .3s cubic-bezier(.2,1.6,.4,1) backwards; }
-.sessao[data-animado] li.visivel .m { background: linear-gradient(90deg, color-mix(in srgb, var(--marca) 30%, transparent), transparent) no-repeat; animation: varre 1.6s ease-out forwards; padding: 0 .3em; margin-left: -.3em; border-radius: 4px; }
-@keyframes varre { from { background-size: 0% 100%; } 40% { background-size: 100% 100%; } to { background-size: 100% 100%; } }
+/* R508: as linhas aparecem de uma vez, como num terminal a sério; sem efeitos à volta. */
+.sessao[data-animado] li { visibility: hidden; }
+.sessao[data-animado] li.visivel { visibility: visible; }
 
 /* Números com fonte: uma faixa. */
 .numeros { max-width: var(--larga); margin: 6rem auto 0; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
@@ -226,8 +214,6 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
     .ecra { overflow-x: auto; margin: 0 -1.5rem; padding: 0 1.5rem 1rem; }
     .ecra img { min-width: 40rem; }
     .ecra::before { display: none; }
-    .terminal-nome { padding-left: 0; }
-    .terminal-hora { min-width: 0; }
     .sessao { min-height: 0; padding: 1rem; }
     .sessao li { column-gap: .6rem; }
 }
