@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.506 (round 506)
+**Current version:** v2.1.0-beta.507 (round 507)
+
+**Last updated (round 507):** **As animações e o site melhorados** (pedido do dono): a hora H do terminal do Início passa a ser o único momento forte (contagem ao milissegundo na barra, borda acesa, clarão na abertura); as secções deixam de aparecer uma a uma; as capacidades sem cartões; o percurso enche-se ao descer; o ecrã da CLI desliza no telemóvel; a CLI escreve «sniper» em minúsculas no cabeçalho. Visto no browser (computador e telemóvel) e publicado. **Open decisions (R507): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 506):** **As pastas em minúsculas e o nome sem logo** (pedido do dono): o instalador usa `~/sniper` e o `sniper atualizar` cria `sniper-<versão>` (as antigas `Sniper-…` continuam a ser encontradas); o site volta ao nome em JetBrains Mono e o ícone é um «s» rosa no fundo da CLI. Site publicado; a pasta nova chega aos utilizadores na próxima release (`npm run lancar`, do dono). **Open decisions (R506): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 

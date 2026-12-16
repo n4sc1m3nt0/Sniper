@@ -105,7 +105,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
             ...Cabecalho({ estado: { modo, hora }, interior }),
             branco('sp1'),
             h(Box, { key: 'corpo', flexDirection: 'column' },
-                secao('titulo', nome.toUpperCase(), interior),
+                secao('titulo', nome.toUpperCase().replace('SNIPER', 'sniper'), interior), // R507: o nome fica em minúsculas mesmo num título em maiúsculas
                 pontos, branco('sp2'),
                 ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...realcarIA(p))), branco(`e${i}`)])),
             h(Box, { key: 'enche', flexGrow: 1 }),

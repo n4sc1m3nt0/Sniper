@@ -74,7 +74,7 @@ test('C5.5h: se não se consegue escrever, marcar devolve false e não rebenta a
 test('C5.5h: no primeiro arranque as boas-vindas aparecem e `s` grava «já vi»', async () => {
     const pasta = pastaNova();
     const { inicio, caminho } = await corre({ teclas: ['s'], pasta });
-    assert.match(inicio, /BEM-VINDO AO SNIPER/);
+    assert.match(inicio, /BEM-VINDO AO sniper/);
     assert.equal(existsSync(caminho), true, 'o `s` guarda o «já vi»');
     rmSync(pasta, { recursive: true, force: true });
 });
@@ -89,7 +89,7 @@ test('C5.5h: percorrer as quatro páginas até ao fim também grava «já vi»',
 test('C5.5h: sair com `q` nas boas-vindas não conta como «já vi» (não as viu)', async () => {
     const pasta = pastaNova();
     const { inicio, caminho } = await corre({ teclas: [], pasta });
-    assert.match(inicio, /BEM-VINDO AO SNIPER/);
+    assert.match(inicio, /BEM-VINDO AO sniper/);
     assert.equal(existsSync(caminho), false);
     rmSync(pasta, { recursive: true, force: true });
 });
@@ -98,7 +98,7 @@ test('C5.5h: com «já vi» gravado, o arranque seguinte não mostra as boas-vin
     const pasta = pastaNova();
     writeFileSync(join(pasta, NOME_DO_FICHEIRO), 'visto\n', { mode: 0o600 });
     const { inicio } = await corre({ pasta });
-    assert.doesNotMatch(inicio, /BEM-VINDO AO SNIPER/);
+    assert.doesNotMatch(inicio, /BEM-VINDO AO sniper/);
     rmSync(pasta, { recursive: true, force: true });
 });
 
@@ -106,7 +106,7 @@ test('C5.5h: `--arranque` volta a mostrar as boas-vindas apesar do «já vi»', 
     const pasta = pastaNova();
     writeFileSync(join(pasta, NOME_DO_FICHEIRO), 'visto\n', { mode: 0o600 });
     const { inicio } = await corre({ argv: ['--arranque'], pasta });
-    assert.match(inicio, /BEM-VINDO AO SNIPER/);
+    assert.match(inicio, /BEM-VINDO AO sniper/);
     rmSync(pasta, { recursive: true, force: true });
 });
 

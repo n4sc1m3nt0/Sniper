@@ -1,4 +1,4 @@
-// R184 (D185, opção A): a cor de marca é um vermelho diferente do vermelho de erro. Marca o nome «SNIPER», a linha `━` do cabeçalho e a marca da linha
+// R184 (D185, opção A): a cor de marca é um vermelho diferente do vermelho de erro. Marca o nome «sniper», a linha `━` do cabeçalho e a marca da linha
 // selecionada (`▌`, `❯`); o vermelho de erro continua a querer dizer só «falhou» ou perigo (D150). Contraste mínimo de 4,5:1 com o fundo, medido (D163).
 process.env.FORCE_COLOR = '3';
 import { test } from 'node:test';
@@ -46,7 +46,7 @@ function celulas(quadro) {
 }
 /** As cores (r,g,b) das células de um símbolo no quadro. */
 const coresDe = (quadro, simbolo) => celulas(quadro).flat().filter(x => x.c === simbolo).map(x => x.fg);
-const coresDoNome = quadro => { const l = celulas(quadro).find(l => l.map(x => x.c).join('').includes('SNIPER')); const i = l.map(x => x.c).join('').indexOf('SNIPER'); return l.slice(i, i + 6).map(x => x.fg); };
+const coresDoNome = quadro => { const l = celulas(quadro).find(l => l.map(x => x.c).join('').includes('sniper')); const i = l.map(x => x.c).join('').indexOf('sniper'); return l.slice(i, i + 6).map(x => x.fg); };
 
 const SEM_FALHA = ESTADOS_DEMO.find(e => e.id === 'espera');
 const estado = (e = SEM_FALHA) => render(h(EcraEstado, { estado: e, colunas: 100, linhas: 30 })).lastFrame();
@@ -58,7 +58,7 @@ test('a cor de marca existe, tem 4,5:1 com o fundo e distingue-se do vermelho de
     assert.ok(distancia(ASPETO.marca, ASPETO.vermelho) >= 15, `ΔE ${distancia(ASPETO.marca, ASPETO.vermelho).toFixed(1)}: tem de se ver que não é a mesma cor`);
 });
 
-test('o nome «SNIPER» e a linha ━ do cabeçalho têm a cor de marca, no estado, na ajuda e nas Configurações', () => {
+test('o nome «sniper» e a linha ━ do cabeçalho têm a cor de marca, no estado, na ajuda e nas Configurações', () => {
     const quadros = {
         estado: estado(),
         ajuda: render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30 })).lastFrame(),

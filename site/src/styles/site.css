@@ -66,7 +66,7 @@ h1 { font-size: clamp(2rem, 4.4vw, 3.5rem); margin: 0 0 1.4rem; }
 h2 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); margin: 0 0 1.2rem; }
 h3 { font-size: 1.05rem; margin: 0 0 .5rem; letter-spacing: -.02em; }
 p { margin: 0 0 1rem; text-wrap: pretty; }
-.brilho { background: var(--gradiente); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: brilho 6s ease-in-out infinite alternate; }
+.brilho { background: var(--gradiente); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: brilho 10s ease-in-out infinite alternate; }
 @keyframes brilho { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .entrada { font-size: clamp(1rem, 1.6vw, 1.12rem); color: var(--secundario); max-width: 38rem; line-height: 1.75; }
 .secundario { color: var(--secundario); }
@@ -101,13 +101,20 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 @keyframes pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sucesso) 70%, transparent); } 100% { box-shadow: 0 0 0 .55rem transparent; } }
 
 .terminal { position: relative; border-radius: 16px; background: color-mix(in srgb, #141518 92%, transparent); border: 1px solid var(--linha); box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02) inset; overflow: hidden; }
-.terminal::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--angulo, 0deg), transparent 0 60%, var(--marca) 75%, var(--ia) 85%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: roda 6s linear infinite; pointer-events: none; }
+.terminal::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--angulo, 0deg), transparent 0 60%, var(--marca) 75%, var(--ia) 85%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: roda 2.4s linear infinite; pointer-events: none; opacity: 0; transition: opacity .6s; }
+/* A hora H (R507): o único momento forte da página. A borda acende e roda enquanto a contagem decorre; na abertura, o terminal dá um clarão. */
+.terminal.ao-vivo::before { opacity: 1; }
+.terminal.hora-h { animation: clarao 1.4s cubic-bezier(.2,.8,.2,1); }
+@keyframes clarao { 0% { box-shadow: 0 0 0 1px var(--marca), 0 0 80px 10px color-mix(in srgb, var(--marca) 55%, transparent), 0 40px 100px -30px rgba(0,0,0,.9); } 100% { box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02) inset; } }
 @property --angulo { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes roda { to { --angulo: 360deg; } }
 .terminal-barra { display: flex; align-items: center; gap: .45rem; padding: .75rem 1rem; border-bottom: 1px solid var(--linha); font-size: .75rem; color: var(--secundario); }
 .terminal-barra i { width: .7rem; height: .7rem; border-radius: 50%; background: #3a3b41; }
 .terminal-barra i:nth-child(1) { background: #FF5F57; } .terminal-barra i:nth-child(2) { background: #FEBC2E; } .terminal-barra i:nth-child(3) { background: #28C840; }
-.terminal-barra span { margin-left: auto; margin-right: auto; transform: translateX(-1.2rem); }
+.terminal-nome { margin-left: auto; margin-right: auto; padding-left: 4.6rem; }
+.terminal-hora { min-width: 9.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--secundario); transition: color .3s; }
+.terminal.ao-vivo .terminal-hora { color: #fff; }
+.terminal.hora-h .terminal-hora { color: var(--marca); font-weight: 700; }
 .sessao { list-style: none; margin: 0; padding: 1.1rem 1.2rem 1.3rem; font-size: clamp(.72rem, 1.25vw, .84rem); line-height: 1.85; min-height: 21.5em; }
 /* Duas colunas: a hora e o texto. O texto quebra dentro da sua coluna em vez de ser cortado (R501). */
 .sessao li { display: grid; grid-template-columns: 12.5ch minmax(0, 1fr); column-gap: .9rem; }
@@ -117,8 +124,11 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 .sessao .ia { font-weight: 700; } .sessao .ok { color: var(--sucesso); } .sessao .h { color: var(--aviso); } .sessao .d { color: var(--dados); } .sessao .m { color: var(--marca); font-weight: 700; }
 .sessao .cursor::after { content: ""; display: inline-block; width: .55em; height: 1.1em; vertical-align: -.2em; background: var(--marca); margin-left: .15em; animation: pisca 1s steps(1) infinite; }
 @keyframes pisca { 50% { opacity: 0; } }
-.sessao[data-animado] li { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
-.sessao[data-animado] li.visivel { opacity: 1; transform: none; }
+.sessao[data-animado] li { opacity: 0; clip-path: inset(0 100% 0 0); }
+.sessao[data-animado] li.visivel { opacity: 1; clip-path: inset(0 0 0 0); transition: clip-path .45s cubic-bezier(.3,.7,.2,1), opacity .15s; }
+.sessao[data-animado] li.visivel .ok { display: inline-block; animation: salto .4s .3s cubic-bezier(.2,1.6,.4,1) backwards; }
+.sessao[data-animado] li.visivel .m { background: linear-gradient(90deg, color-mix(in srgb, var(--marca) 30%, transparent), transparent) no-repeat; animation: varre 1.6s ease-out forwards; padding: 0 .3em; margin-left: -.3em; border-radius: 4px; }
+@keyframes varre { from { background-size: 0% 100%; } 40% { background-size: 100% 100%; } to { background-size: 100% 100%; } }
 
 /* Números com fonte: uma faixa. */
 .numeros { max-width: var(--larga); margin: 6rem auto 0; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
@@ -128,18 +138,26 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 .numeros span { color: var(--secundario); font-size: .82rem; }
 
 /* Capacidades: blocos com uma borda que acende ao passar. */
-.grelha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
-.bloco { position: relative; padding: 1.6rem 1.5rem 1.5rem; border-radius: 16px; background: linear-gradient(color-mix(in srgb, var(--superficie) 88%, transparent), color-mix(in srgb, var(--superficie) 88%, transparent)) padding-box, linear-gradient(160deg, var(--linha), var(--linha)) border-box; border: 1px solid transparent; transition: transform .3s cubic-bezier(.2,.8,.2,1), background .3s; }
-.bloco:hover { transform: translateY(-4px); background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; }
-.bloco .simbolo { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 10px; margin-bottom: 1.1rem; background: color-mix(in srgb, var(--marca) 16%, transparent); color: var(--marca); font-weight: 800; font-size: 1.1rem; }
-.bloco:nth-child(3n+2) .simbolo { background: color-mix(in srgb, var(--ia) 16%, transparent); color: var(--ia); }
-.bloco:nth-child(3n) .simbolo { background: color-mix(in srgb, var(--dados) 16%, transparent); color: var(--dados); }
+.grelha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.4rem; row-gap: 0; }
+.bloco { position: relative; padding: 1.6rem 0 2rem; border-top: 1px solid var(--linha); }
+.bloco::before { content: ""; position: absolute; left: 0; top: -1px; height: 1px; width: 0; background: var(--gradiente); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.bloco:hover::before { width: 100%; }
+.bloco .simbolo { display: block; margin-bottom: .8rem; color: var(--marca); font-weight: 800; font-size: 1.4rem; line-height: 1; }
+.bloco:nth-child(3n+2) .simbolo { color: var(--ia); }
+.bloco:nth-child(3n) .simbolo { color: var(--dados); }
 .bloco p { color: var(--secundario); font-size: .88rem; margin: 0; }
 
 /* O percurso: é uma sequência, por isso tem números; a linha é um gradiente. */
 ol.percurso { list-style: none; counter-reset: passo; padding: 0; margin: 0; max-width: var(--coluna); position: relative; }
-ol.percurso::before { content: ""; position: absolute; left: 1.05rem; top: .6rem; bottom: .6rem; width: 2px; background: linear-gradient(var(--marca), var(--ia), var(--sucesso)); border-radius: 2px; opacity: .7; }
-ol.percurso li { counter-increment: passo; position: relative; padding: 0 0 1.9rem 3.4rem; }
+ol.percurso::before, ol.percurso::after { content: ""; position: absolute; left: 1.05rem; top: .6rem; bottom: .6rem; width: 2px; border-radius: 2px; }
+ol.percurso::before { background: var(--linha); }
+ol.percurso::after { background: linear-gradient(var(--marca), var(--ia), var(--sucesso)); transform-origin: top; }
+/* A linha do percurso enche-se à medida que se desce a página (só onde o browser o sabe fazer; nos outros, fica cheia). */
+@supports (animation-timeline: view()) {
+    ol.percurso::after { animation: enche linear both; animation-timeline: view(); animation-range: entry 30% cover 65%; }
+    @keyframes enche { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}
+ol.percurso li { counter-increment: passo; position: relative; z-index: 1; padding: 0 0 1.9rem 3.4rem; }
 ol.percurso li:last-child { padding-bottom: 0; }
 ol.percurso li::before { content: counter(passo); position: absolute; left: 0; top: -.1rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--fundo); border: 1.5px solid var(--marca); display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; }
 ol.percurso li:last-child::before { background: var(--gradiente); border-color: transparent; color: var(--fundo); }
@@ -173,8 +191,6 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
 .etiqueta { display: inline-block; font-size: .7rem; font-weight: 800; color: var(--fundo); background: var(--gradiente); border-radius: 999px; padding: .15rem .6rem; margin-left: .7rem; vertical-align: .35em; letter-spacing: 0; }
 
 /* Aparecer ao entrar no ecrã (só com JavaScript; sem ele tudo fica visível). */
-.js [data-aparece] { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--atraso, 0s); }
-.js [data-aparece].visto { opacity: 1; transform: none; }
 .entra { animation: entra .9s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: var(--atraso, 0s); }
 @keyframes entra { from { opacity: 0; transform: translateY(18px); } }
 
@@ -194,10 +210,8 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    .js [data-aparece] { opacity: 1; transform: none; }
 }
 .saltar-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.atraso-1 { --atraso: .08s; } .atraso-2 { --atraso: .16s; }
 .abertura > div > .entra:nth-child(2) { --atraso: .12s; }
 .abertura > div > .entra:nth-child(4) { --atraso: .24s; } .abertura > div > .entra:nth-child(5) { --atraso: .3s; }
 .abertura > .terminal.entra { --atraso: .35s; }
@@ -209,6 +223,11 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
     .abertura > div:first-child { order: 1; } .abertura > .instalar { order: 2; margin-top: 0; align-items: stretch; text-align: left; } .abertura > .terminal { order: 3; }
 }
 @media (max-width: 40rem) {
+    .ecra { overflow-x: auto; margin: 0 -1.5rem; padding: 0 1.5rem 1rem; }
+    .ecra img { min-width: 40rem; }
+    .ecra::before { display: none; }
+    .terminal-nome { padding-left: 0; }
+    .terminal-hora { min-width: 0; }
     .sessao { min-height: 0; padding: 1rem; }
     .sessao li { column-gap: .6rem; }
 }

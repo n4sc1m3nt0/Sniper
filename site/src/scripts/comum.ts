@@ -1,5 +1,5 @@
-// O que todas as páginas fazem: copiar o comando, mostrar a versão mais recente (do latest.json deste site) e fazer aparecer as
-// secções quando entram no ecrã. Sem JavaScript, tudo fica visível e o comando seleciona-se à mão.
+// O que todas as páginas fazem: copiar o comando e mostrar a versão mais recente (do latest.json deste site). Desde a R507 as secções
+// já não aparecem uma a uma: o movimento da página é a hora H do terminal. Sem JavaScript, o comando seleciona-se à mão.
 document.documentElement.classList.add('js');
 
 for (const botao of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
@@ -34,11 +34,3 @@ if (alvos.length) {
         })
         .catch(() => {});
 }
-
-const aparecem = document.querySelectorAll<HTMLElement>('[data-aparece]');
-if ('IntersectionObserver' in window) {
-    const obs = new IntersectionObserver(entradas => {
-        for (const e of entradas) if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .12 });
-    aparecem.forEach(el => obs.observe(el));
-} else aparecem.forEach(el => el.classList.add('visto'));

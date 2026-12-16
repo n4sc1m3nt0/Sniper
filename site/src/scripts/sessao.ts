@@ -1,7 +1,8 @@
 // O terminal do Início conta o que o sniper faz, linha a linha: o iA prepara, a hora H chega, as turmas ficam gravadas. Volta ao
 // início depois de uma pausa e, a cada volta, conta outro cenário inteiro (R503): outra hora H e outras horas antes dela, outras
 // preferências, outras UCs e turmas, outros tempos de abertura e de gravação, e outro destino do resultado. Sem JavaScript, ou com
-// o movimento reduzido, fica o primeiro cenário, que já está no HTML.
+// o movimento reduzido, fica o primeiro cenário, que já está no HTML. R507: a barra do terminal tem a hora; antes da abertura conta os
+// últimos segundos ao milissegundo, a borda acende e, na hora H, o terminal dá um clarão.
 
 interface Cenario {
     /** A hora H, "HH:MM". */
@@ -56,6 +57,21 @@ if (sessao && !reduzido) {
     const campo = (nome: string) => sessao.querySelector<HTMLElement>(`[data-c="${nome}"]`);
     const ucs = [...sessao.querySelectorAll<HTMLElement>('[data-uc]')];
     const comando = sessao.querySelector<HTMLElement>('.eu');
+    const terminal = sessao.closest<HTMLElement>('.terminal');
+    const barra = terminal?.querySelector<HTMLElement>('[data-hora]');
+    let atual: Cenario = CENARIOS[0];
+    const porNaBarra = (texto: string) => { if (barra) barra.textContent = texto; };
+    /** Os últimos segundos antes da abertura, ao milissegundo, até à abertura vista. */
+    const contagem = (c: Cenario) => new Promise<void>(fim => {
+        const de = -2600, ate = c.aberta, duracao = 1700, inicio = performance.now();
+        const passo = (agora: number) => {
+            const f = Math.min(1, (agora - inicio) / duracao);
+            const ms = Math.round(de + (ate - de) * (1 - Math.pow(1 - f, 2)));
+            porNaBarra(relogio(c.hora, ms, true));
+            if (f < 1) requestAnimationFrame(passo); else fim();
+        };
+        requestAnimationFrame(passo);
+    });
     const textoComando = comando?.textContent ?? '';
     const esperar = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -70,6 +86,8 @@ if (sessao && !reduzido) {
         const p = campo('preferencias'); if (p) p.textContent = c.preferencias;
         const d = campo('destino'); if (d) d.textContent = c.destino === 'email' ? 'resultado enviado por email' : 'resultado enviado para o telemóvel';
         c.disciplinas.forEach((nome, i) => { if (ucs[i]) ucs[i].textContent = nome; });
+        atual = c;
+        porNaBarra(relogio(c.hora, leitura - 4000, false));
     };
 
     sessao.dataset.animado = '';
@@ -80,7 +98,14 @@ if (sessao && !reduzido) {
             if (comando) comando.textContent = '';
             await esperar(500);
             for (const [i, linha] of linhas.entries()) {
+                if (linha.querySelector('.m') && terminal) {
+                    terminal.classList.add('ao-vivo');
+                    await contagem(atual);
+                    terminal.classList.add('hora-h');
+                    setTimeout(() => terminal.classList.remove('hora-h'), 1500);
+                }
                 linha.classList.add('visivel');
+                if (i > 0 && horas[i - 1]) porNaBarra(horas[i - 1].textContent ?? '');
                 if (i === 0 && comando) {
                     linha.classList.add('cursor');
                     for (let n = 1; n <= textoComando.length; n++) { comando.textContent = textoComando.slice(0, n); await esperar(90); }
@@ -90,6 +115,7 @@ if (sessao && !reduzido) {
                 }
                 await esperar(Number(linha.dataset.pausa ?? 650));
             }
+            terminal?.classList.remove('ao-vivo');
             linhas.at(-1)?.classList.add('cursor');
             await esperar(5200);
         }

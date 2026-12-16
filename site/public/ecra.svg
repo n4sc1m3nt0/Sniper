@@ -4,7 +4,7 @@
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>
 <text x="440" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">sniper</text>
 <g font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">
-<text x="28.4" y="67" fill="#f0386b" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">SNIPER</text>
+<text x="28.4" y="67" fill="#f0386b" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">sniper</text>
 <text x="95.6" y="67" fill="#6fb1ff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
 <text x="112.4" y="67" fill="#6fb1ff" textLength="75.6" lengthAdjust="spacingAndGlyphs">SIMULAÇÃO</text>
 <text x="809.6" y="67" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">14:32</text>
@@ -181,6 +181,6 @@
 <text x="440.0" y="589" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">(o</text>
 <text x="465.2" y="589" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
 <text x="498.8" y="589" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">continua)</text>
-<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.506</text>
+<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.507</text>
 </g>
 </svg>

@@ -18,7 +18,7 @@ const blocos = [
     <p class="entrada entra">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
   </div>
   <div class="terminal entra" role="img" aria-label="Uma sessão do sniper: o iA lê as UCs e propõe o horário, à hora H as inscrições abrem e, menos de um segundo depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
-    <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span>~ sniper</span></div>
+    <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span class="terminal-nome">~ sniper</span><span class="terminal-hora" data-hora>10:00:02,318</span></div>
     <ol class="sessao" data-sessao aria-hidden="true">
       <li><span class="eu">sniper</span></li>
       <li data-pausa="700"><span class="t">09:41:02</span><span><span class="ia">iA</span> <span data-c="leitura">5 UCs, 14 turmas lidas da tua conta</span></span></li>
@@ -38,7 +38,7 @@ const blocos = [
   </div>
 </section>
 
-<div class="numeros" data-aparece>
+<div class="numeros">
   <div><strong class="brilho">{SEGUNDOS} s</strong><span>da abertura a pronto a gravar, no ensaio</span></div>
   <div><strong>200 ms</strong><span>entre passagens por cada UC, à volta da abertura</span></div>
   <div><strong>{GARANTIAS}</strong><span>garantias por escrito, presas aos testes</span></div>
@@ -46,13 +46,13 @@ const blocos = [
 </div>
 
 <section class="seccao" aria-labelledby="porque">
-  <div class="cabeca" data-aparece>
+  <div class="cabeca">
     <h2 id="porque">Enquanto os outros atualizam a página sem parar</h2>
     <p>Tu já tens o horário feito. Tudo o que o sniper faz para isso acontecer:</p>
   </div>
   <div class="grelha">
     {blocos.map((b, i) => (
-      <article class={`bloco atraso-${i % 3}`} data-aparece>
+      <article class="bloco">
         <span class="simbolo" aria-hidden="true">{b.s}</span>
         <h3>{b.t}</h3>
         <p>{b.p}</p>
@@ -62,19 +62,19 @@ const blocos = [
 </section>
 
 <section class="seccao" aria-labelledby="ecra-titulo">
-  <div class="cabeca" data-aparece>
+  <div class="cabeca">
     <h2 id="ecra-titulo">Vês tudo, sem adivinhar</h2>
     <p>O ecrã de estado diz-te o que está na fila, quando é a hora H e se o computador está pronto.</p>
   </div>
-  <figure class="ecra" data-aparece>
+  <figure class="ecra">
     <img src="/ecra.svg" alt="O ecrã de estado do sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
     <figcaption>Desenhado a partir do código da própria CLI.</figcaption>
   </figure>
 </section>
 
 <section class="seccao" aria-labelledby="como">
-  <div class="cabeca" data-aparece><h2 id="como">Da instalação à hora H</h2></div>
-  <ol class="percurso" data-aparece>
+  <div class="cabeca"><h2 id="como">Da instalação à hora H</h2></div>
+  <ol class="percurso">
     <li><strong>Instalas</strong><p>Um comando. O instalador confere a assinatura antes de extrair e traz o Node.js se não o tiveres.</p></li>
     <li><strong>Dás-lhe a conta</strong><p>A palavra-passe fica no teu computador e só vai para o login da universidade.</p></li>
     <li><strong>O <span class="ia">iA</span> propõe o horário</strong><p>Dias sem aulas, manhã ou tarde, almoço livre, sem buracos. Aprovas cada passo com um «sim».</p></li>
@@ -85,7 +85,7 @@ const blocos = [
 </section>
 
 <section class="final" aria-labelledby="final-titulo">
-  <div class="final-dentro" data-aparece>
+  <div class="final-dentro">
     <h2 id="final-titulo">Na próxima abertura, chega primeiro.</h2>
     <p class="secundario">Um comando para instalar, um «sim» para agendar.</p>
     <Comando id="comando-final" />

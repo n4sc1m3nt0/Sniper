@@ -20,7 +20,7 @@ const PLANO = { ok: true, passos: [{ id: 'plist', texto: 'Escrever o agente do l
 const dadosCom = estado => ({ plano: PLANO, alvo: { dia: '2027-02-15', hora: '11:00' }, alvos: [{ dia: '2027-02-15', hora: '11:00' }], estado });
 const UCS = ['UC 01000068 Análise Matemática I', 'UCs: 1'];
 const PROPOSTA = ['PROPOSTA', 'Física T: T1  (seg 10h; vagas 5)', 'Proposta escrita em /pasta/config.proposto.json. O config.json não foi alterado.', 'DIFF + Beta: TP: TP1'];
-const primeiraLinha = quadro => quadro.split('\n').find(l => l.includes('SNIPER')) ?? '';
+const primeiraLinha = quadro => quadro.split('\n').find(l => l.includes('sniper')) ?? '';
 
 function abrir({ estado = DESLIGADA, semLeitor = false, executar } = {}) {
     const f = { estado, leituras: 0, chamadas: [], pedido: null };
@@ -54,14 +54,14 @@ async function ateAoFimDoIA(t) {
 
 test('com a automação ligada o cabeçalho do Estado mostra `iA ●`; desligada, não mostra nada do iA', async () => {
     const ligada = abrir({ estado: LIGADA });
-    try { await esperar(120); assert.match(primeiraLinha(ligada.quadro()), /SNIPER.*iA ●/); } finally { ligada.a.unmount(); }
+    try { await esperar(120); assert.match(primeiraLinha(ligada.quadro()), /sniper.*iA ●/); } finally { ligada.a.unmount(); }
     const desligada = abrir({ estado: DESLIGADA });
     try { await esperar(120); assert.doesNotMatch(primeiraLinha(desligada.quadro()), /iA ●/); } finally { desligada.a.unmount(); }
 });
 
 test('sem `lerAutomacao` (fora do macOS) não há indicador e nada rebenta', async () => {
     const t = abrir({ semLeitor: true });
-    try { await esperar(120); assert.doesNotMatch(primeiraLinha(t.quadro()), /iA ●/); assert.match(primeiraLinha(t.quadro()), /SNIPER/); } finally { t.a.unmount(); }
+    try { await esperar(120); assert.doesNotMatch(primeiraLinha(t.quadro()), /iA ●/); assert.match(primeiraLinha(t.quadro()), /sniper/); } finally { t.a.unmount(); }
 });
 
 test('lê o sinal uma só vez ao arrancar: o relógio da App (a cada 40 ms) não volta a lê-lo', async () => {
@@ -115,7 +115,7 @@ test('a 80 colunas o `iA ●` e a hora ficam; o que se corta é o trilho, nunca 
         h(Box, { flexDirection: 'column', width: 80 }, ...Cabecalho({ estado: { modo: 'gravacao', hora: '10:00:00', demonstracao: true }, interior: 78 })))));
     const linha = semCor(a.lastFrame()).split('\n')[0];
     assert.ok(linha.length <= 80, `a linha tem ${linha.length} colunas`);
-    assert.match(linha, /SNIPER/);
+    assert.match(linha, /sniper/);
     assert.match(linha, /iA ●/);
     assert.match(linha, /10:00:00/);
     a.unmount();
