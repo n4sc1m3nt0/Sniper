@@ -8,6 +8,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - `.github/workflows/ci.yml` e `release.yml`: `npx playwright install --with-deps chromium` antes do `npm run check` (D412, substitui a parte da D201 que o proibia). `test/ci-workflow.test.js` e `test/preparar-release.test.js` exigem-no, por esta ordem; vistos vermelhos antes.
 - `test/ajudas/browsers.js`: `chromiumInstalado()`. Os oito testes (`beta-c3`, `beta-d5` ×4, `beta-f1`, `beta-f2`, `beta-f4`) saltam-se numa máquina sem o Chromium, em vez de falharem. Simulado aqui com uma pasta de browsers vazia: 1403 passam, 102 saltados, 0 falhas.
 - A primeira corrida do CI com o Chromium mostrou uma falha que o Mac esconde: no Linux o Chromium escreve a cache em `~/.cache`, e o `D8` (o relatório de compatibilidade só escreve em `outputs/`) corria com o HOME na pasta do teste. O `XDG_CACHE_HOME` e o `XDG_CONFIG_HOME` desse processo vão para uma pasta à parte; a verificação continua igual.
+- A corrida seguinte mostrou um teste de tempo frágil: o R364 (com as inscrições fechadas, o ciclo acaba perto do limite global) media o tempo total com 1000 ms de margem, e no CI o certo demorou 1067 ms. Passa a registar as pausas que o ciclo pede ao `setTimeout` e a exigir que nenhuma passe do limite de 300 ms: determinístico; o mutante que repõe a pausa inteira fica vermelho («pediu uma pausa de 1500 ms»).
 
 ## Round 493 — a release e o site servidos do root, rodrigonascimento.dev (v2.1.0-beta.493)
 

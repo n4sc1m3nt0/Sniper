@@ -127,11 +127,27 @@ test('marca deteção de abertura e UC atual para medir o primeiro POST de grava
 });
 
 test('R364: com as inscrições fechadas o ciclo acaba perto do limite global, não 1500 ms depois dele', async () => {
+    // R494: em vez de medir o tempo total (que numa máquina carregada, como o CI do GitHub, chegou a 1067 ms para o certo e a margem era
+    // 1000 ms), regista as pausas que o ciclo pede: nenhuma pode passar do limite global de 300 ms (o defeito pedia os 1500 ms inteiros).
     const estado = preparar({});
     estadoPagina = 'inscricoes_fechadas';
+    /** @type {number[]} */
+    const pausas = [];
+    const original = global.setTimeout;
+    global.setTimeout = /** @type {any} */ (Object.assign((/** @type {(...a: any[]) => void} */ fn, /** @type {number} */ ms, /** @type {any[]} */ ...resto) => {
+        pausas.push(Number(ms) || 0);
+        return original(fn, ms, ...resto);
+    }, original));
     const inicio = Date.now();
-    const { resultados } = await correr([uc('UC A')], estado, null, 300);
+    let resultados;
+    try {
+        ({ resultados } = await correr([uc('UC A')], estado, null, 300));
+    } finally {
+        global.setTimeout = original;
+    }
     const gasto = Date.now() - inicio;
     assert.equal(resultados[0].sucesso, false);
-    assert.ok(gasto < 1000, `demorou ${gasto} ms para um limite de 300 ms (a pausa passava o limite)`);
+    assert.ok(pausas.length > 0, 'o ciclo pausou pelo menos uma vez');
+    assert.ok(Math.max(...pausas) <= 300, `pediu uma pausa de ${Math.max(...pausas)} ms para um limite de 300 ms (a pausa passava o limite)`);
+    assert.ok(gasto < 5000, `demorou ${gasto} ms`); // só para um ciclo que não acaba não ficar pendurado
 });
