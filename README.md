@@ -4,7 +4,7 @@
 
 Inscrição em turmas no [InforEstudante](https://inforestudante.uc.pt) (Universidade de Coimbra), em piloto automático. Tu dizes que horário queres. Ele acorda à hora exata, já com a sessão aberta, grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.
 
-Enquanto os outros carregam no F5 com o coração aos saltos, tu já tens o horário feito.
+Enquanto os outros atualizam a página sem parar, com o coração aos saltos, tu já tens o horário feito.
 
 ```bash
 curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash
