@@ -2,68 +2,103 @@
 import Base from '../layouts/Base.astro';
 import Comando from '../components/Comando.astro';
 import { GARANTIAS, SEGUNDOS } from '../dados';
+const blocos = [
+    { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».' },
+    { s: 'iA', t: 'O horário em dois minutos', p: 'O iA lê as tuas UCs e as turmas que te oferecem, faz quatro perguntas e propõe a combinação, com o porquê de cada escolha.' },
+    { s: '↻', t: 'Plano B, C e D', p: 'As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar.' },
+    { s: '✓', t: 'Nunca grava às cegas', p: 'Se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».' },
+    { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.' },
+    { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no Sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' }
+];
 ---
 <Base titulo="Sniper: as tuas turmas, gravadas na hora H" descricao="O Sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
 <section class="abertura" aria-labelledby="titulo">
-  <p class="relogio" data-relogio data-estado="aberto" aria-hidden="true"><span class="hms">10:00:00</span><span class="ms">,665</span></p>
-  <p class="legenda" data-legenda aria-hidden="true"><span class="ok">✓</span> Às 10:00:00,665 a primeira UC já estava pronta a gravar.</p>
-  <h1 id="titulo">As melhores turmas esgotam em segundos. O Sniper chega lá primeiro.</h1>
-  <p class="entrada">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o Sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
-  <Comando />
-  <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Mais sobre a instalação</a></p>
-</section>
-
-<figure class="ecra">
-  <img src="/ecra-espera.svg" alt="O ecrã de estado do Sniper no terminal: as UCs na fila, a hora H e a contagem decrescente." width="880" height="614" loading="eager">
-  <figcaption>O ecrã de estado, desenhado a partir do código da própria CLI.</figcaption>
-</figure>
-
-<div class="pagina">
-<section aria-labelledby="porque">
-  <h2 id="porque">Enquanto os outros carregam no F5</h2>
-  <div class="razoes">
-    <div>
-      <h3>Chega antes</h3>
-      <p>Acerta o relógio pelo servidor da universidade e entra na conta minutos antes. Na abertura não perde tempo com o login. No ensaio, a primeira UC fica pronta a gravar {SEGUNDOS} s depois.</p>
-    </div>
-    <div>
-      <h3>Escolhe bem</h3>
-      <p>O <span class="ia">iA</span> lê as tuas UCs e as turmas que te oferecem, faz quatro perguntas e propõe um horário. Se a primeira turma esgota, passa à seguinte sem hesitar.</p>
-    </div>
-    <div>
-      <h3>Não falha às cegas</h3>
-      <p>Por omissão só simula. Nunca te inscreve duas vezes e, se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tentar outra vez.</p>
-    </div>
+  <div>
+    <p class="selo entra"><b></b>InforEstudante · Universidade de Coimbra</p>
+    <h1 id="titulo" class="entra">As melhores turmas esgotam em segundos. <span class="brilho">O Sniper chega lá primeiro.</span></h1>
+    <p class="entrada entra">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o Sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
+  </div>
+  <div class="terminal entra" role="img" aria-label="Uma sessão do Sniper: o iA lê as UCs e propõe o horário, às 10:00 as inscrições abrem e, 665 milissegundos depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
+    <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span>~ sniper</span></div>
+    <ol class="sessao" data-sessao aria-hidden="true">
+      <li><span class="eu">sniper</span></li>
+      <li data-pausa="700"><span class="t">09:41:02</span><span><span class="ia">iA</span> 5 UCs, 14 turmas lidas da tua conta</span></li>
+      <li data-pausa="900"><span class="t">09:41:40</span><span><span class="ia">iA</span> sem aulas à sexta, almoço livre <span class="ok">✓ sim</span></span></li>
+      <li data-pausa="800"><span class="t">09:50:00</span><span>sessão aberta · relógio do servidor <span class="ok">✓</span></span></li>
+      <li data-pausa="1200"><span class="t">09:58:00</span><span class="h">T-2 · corrente, rede, disco <span class="ok">✓</span></span></li>
+      <li data-pausa="500"><span class="t">10:00:00,412</span><span class="m">inscrições abertas</span></li>
+      <li data-pausa="500"><span class="t">10:00:00,665</span><span><span class="ok">✓</span> Sistemas Operativos · PL3</span></li>
+      <li data-pausa="400"><span class="t">10:00:01,104</span><span><span class="ok">✓</span> Bases de Dados · TP2</span></li>
+      <li data-pausa="400"><span class="t">10:00:01,690</span><span><span class="ok">✓</span> Redes de Computadores · PL1</span></li>
+      <li data-pausa="600"><span class="t">10:00:02,318</span><span class="d">resultado enviado para o telemóvel</span></li>
+    </ol>
+  </div>
+  <div class="instalar entra">
+    <Comando />
+    <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Como funciona a instalação</a></p>
   </div>
 </section>
 
-<section class="leitura" aria-labelledby="como">
-  <h2 id="como">Como funciona</h2>
-  <ol class="percurso">
+<div class="numeros" data-aparece>
+  <div><strong class="brilho">{SEGUNDOS} s</strong><span>da abertura a pronto a gravar, no ensaio</span></div>
+  <div><strong>200 ms</strong><span>entre passagens por cada UC, à volta da abertura</span></div>
+  <div><strong>{GARANTIAS}</strong><span>garantias por escrito, presas aos testes</span></div>
+  <div><strong>0</strong><span>servidores nossos com dados teus</span></div>
+</div>
+
+<section class="seccao" aria-labelledby="porque">
+  <div class="cabeca" data-aparece>
+    <h2 id="porque">Enquanto os outros carregam no F5</h2>
+    <p>Tu já tens o horário feito. Tudo o que o Sniper faz para isso acontecer:</p>
+  </div>
+  <div class="grelha">
+    {blocos.map((b, i) => (
+      <article class={`bloco atraso-${i % 3}`} data-aparece>
+        <span class="simbolo" aria-hidden="true">{b.s}</span>
+        <h3>{b.t}</h3>
+        <p>{b.p}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="seccao" aria-labelledby="ecra-titulo">
+  <div class="cabeca" data-aparece>
+    <h2 id="ecra-titulo">Vês tudo, sem adivinhar</h2>
+    <p>O ecrã de estado diz-te o que está na fila, quando é a hora H e se o computador está pronto.</p>
+  </div>
+  <figure class="ecra" data-aparece>
+    <img src="/ecra-espera.svg" alt="O ecrã de estado do Sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
+    <figcaption>Desenhado a partir do código da própria CLI.</figcaption>
+  </figure>
+</section>
+
+<section class="seccao" aria-labelledby="como">
+  <div class="cabeca" data-aparece><h2 id="como">Da instalação à hora H</h2></div>
+  <ol class="percurso" data-aparece>
     <li><strong>Instalas</strong><p>Um comando. O instalador confere a assinatura antes de extrair e traz o Node.js se não o tiveres.</p></li>
     <li><strong>Dás-lhe a conta</strong><p>A palavra-passe fica no teu computador e só vai para o login da universidade.</p></li>
-    <li><strong>O iA propõe o horário</strong><p>Dias sem aulas, manhã ou tarde, almoço livre, sem buracos. Tu aprovas cada passo com um «sim».</p></li>
+    <li><strong>O <span class="ia">iA</span> propõe o horário</strong><p>Dias sem aulas, manhã ou tarde, almoço livre, sem buracos. Aprovas cada passo com um «sim».</p></li>
     <li><strong>Ensaias</strong><p>Uma corrida em simulação, de ponta a ponta, sem gravar nada na tua conta.</p></li>
-    <li><strong>Fica agendado</strong><p>No Mac, o Sniper acorda o computador e arranca à hora certa. A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio.</p></li>
-    <li><strong>Hora H</strong><p>Grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel ou por email.</p></li>
+    <li><strong>Fica agendado</strong><p>A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio.</p></li>
+    <li><strong>Hora H</strong><p>Grava a melhor turma com vagas em cada UC e diz-te o resultado.</p></li>
   </ol>
 </section>
 
-<section class="leitura" aria-labelledby="teu">
-  <h2 id="teu">O que é teu fica contigo</h2>
-  <ul class="pontos">
-    <li>Corre no teu computador. Não há conta no Sniper, e nada do que é teu passa por um servidor nosso.</li>
-    <li>O iA não é inteligência artificial na nuvem: são regras e pesquisa feitas na tua máquina.</li>
-    <li>Cada versão é assinada, e há {GARANTIAS} garantias por escrito, cada uma presa aos testes que a provam. <a href="/seguranca">Como confirmar</a></li>
-  </ul>
+<section class="seccao" aria-labelledby="uso">
+  <div class="leitura" data-aparece>
+    <h2 id="uso">Uso responsável</h2>
+    <p>O Sniper é para te inscreveres a ti próprio, na tua conta. Confirma que o regulamento da tua faculdade permite automatizar o processo: usa-o por tua conta e risco.</p>
+    <p class="aviso">Nenhum bot cria vagas, e quem decide é o servidor da universidade. O Sniper faz com que, quando há uma vaga, sejas tu a ficar com ela primeiro.</p>
+  </div>
 </section>
 
-<section class="leitura" aria-labelledby="uso">
-  <h2 id="uso">Uso responsável</h2>
-  <p>O Sniper é para te inscreveres a ti próprio, na tua conta. Confirma que o regulamento da tua faculdade permite automatizar o processo: usa-o por tua conta e risco.</p>
-  <p class="aviso">Nenhum bot cria vagas, e quem decide é o servidor da universidade. O Sniper faz com que, quando há uma vaga, sejas tu a ficar com ela primeiro.</p>
+<section class="final" aria-labelledby="final-titulo">
+  <div class="final-dentro" data-aparece>
+    <h2 id="final-titulo">Na próxima abertura, chega primeiro.</h2>
+    <p class="secundario">Um comando para instalar, um «sim» para agendar.</p>
+    <Comando id="comando-final" />
+  </div>
 </section>
-</div>
-<script src="../scripts/relogio.ts"></script>
-<script src="../scripts/comum.ts"></script>
+<script src="../scripts/sessao.ts"></script>
 </Base>

@@ -4,8 +4,8 @@ import { CHAVE_PEM, IMPRESSAO, GARANTIAS } from '../dados';
 ---
 <Base titulo="Segurança" descricao="O que sai do teu computador, como cada versão do Sniper é assinada e como o confirmas à mão." pagina="seguranca">
 <div class="pagina leitura">
-  <h1>Segurança</h1>
-  <p class="entrada">O Sniper mexe na tua conta da universidade. Isto é o que ele faz com ela, e como confirmas que a versão que tens é a verdadeira.</p>
+  <h1 class="cabeca-pagina entra"><span class="brilho">Segurança</span></h1>
+  <p class="entrada entra">O Sniper mexe na tua conta da universidade. Isto é o que ele faz com ela, e como confirmas que a versão que tens é a verdadeira.</p>
 
   <h2>O que sai do teu computador</h2>
   <ul class="pontos">
@@ -25,20 +25,19 @@ import { CHAVE_PEM, IMPRESSAO, GARANTIAS } from '../dados';
   <h2>Cada versão é assinada</h2>
   <p>Cada zip tem um sha256 e uma assinatura Ed25519. O instalador e o <code>sniper atualizar</code> conferem os dois antes de extrair. Se alguma coisa não bater certo, não instalam nada.</p>
   <p>A chave pública, que também está dentro do <code>instalar.sh</code>:</p>
-  <pre class="bloco">{CHAVE_PEM}</pre>
+  <pre class="bloco-codigo">{CHAVE_PEM}</pre>
   <p>A impressão digital (sha256 da chave em DER):</p>
   <p class="impressao">{IMPRESSAO}</p>
 
   <h2>Confirmar à mão</h2>
   <p>Descarrega o zip, o <code>.sha256</code> e o <code>.sig</code> da versão que o <a href="/latest.json"><code>latest.json</code></a> indica, e corre na mesma pasta (troca <code>VERSAO</code> pela versão, por exemplo <code>2.1.0-beta.497</code>):</p>
-  <pre class="bloco">shasum -a 256 sniper-vVERSAO.zip
+  <pre class="bloco-codigo">shasum -a 256 sniper-vVERSAO.zip
 cat sniper-vVERSAO.zip.sha256</pre>
   <p>Os dois valores têm de ser iguais. Depois, a assinatura, com o Node.js:</p>
-  <pre class="bloco">node -e 'const c=require("crypto"),f=require("fs");const k=c.createPublicKey(f.readFileSync("chave.pem"));console.log(c.verify(null,f.readFileSync(process.argv[1]),k,Buffer.from(f.readFileSync(process.argv[1]+".sig","utf8").trim(),"base64"))?"assinatura certa":"ASSINATURA ERRADA")' sniper-vVERSAO.zip</pre>
+  <pre class="bloco-codigo">node -e 'const c=require("crypto"),f=require("fs");const k=c.createPublicKey(f.readFileSync("chave.pem"));console.log(c.verify(null,f.readFileSync(process.argv[1]),k,Buffer.from(f.readFileSync(process.argv[1]+".sig","utf8").trim(),"base64"))?"assinatura certa":"ASSINATURA ERRADA")' sniper-vVERSAO.zip</pre>
   <p>Antes, guarda a chave pública de cima num ficheiro <code>chave.pem</code>, na mesma pasta.</p>
 
   <h2>O que a assinatura prova</h2>
   <p>Prova que o zip foi assinado pela chave do Sniper e não foi alterado depois. Não prova que o código não tem erros: para isso servem as garantias e os testes. A chave privada nunca sai do computador de quem publica.</p>
 </div>
-<script src="../scripts/comum.ts"></script>
 </Base>

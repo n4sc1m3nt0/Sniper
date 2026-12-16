@@ -1,111 +1,215 @@
-/* O site do Sniper (R499): as cores da CLI (cli/src/aspeto.js), só escuro (D361). Um só elemento forte, o relógio da hora H; o resto
-   é texto quieto, alinhado à esquerda, numa coluna de leitura. */
+/* O site do Sniper (R500): JetBrains Mono, as cores da CLI (cli/src/aspeto.js), só escuro. Gradientes da marca (#F0386B) ao laranja
+   do iA (#FF8A3D), com o azul dos dados (#6FB1FF) como terceira luz. As animações desligam-se com prefers-reduced-motion. */
+@import '@fontsource-variable/jetbrains-mono';
+
 :root {
     --fundo: #191A1C;
+    --fundo-fundo: #131416;
     --superficie: #202125;
+    --superficie-2: #26272C;
     --texto: #E6E6E8;
     --secundario: #9A9AA2;
-    --linha: #3C3C44;
+    --linha: #34353C;
     --marca: #F0386B;
     --ia: #FF8A3D;
+    --dados: #6FB1FF;
     --sucesso: #5FD38A;
-    --coluna: 42rem;
-    --larga: 64rem;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --aviso: #F2B84B;
+    --gradiente: linear-gradient(100deg, var(--marca) 0%, #FF5E57 45%, var(--ia) 100%);
+    --coluna: 44rem;
+    --larga: 72rem;
+    --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--fundo); color: var(--texto); font: 400 1.0625rem/1.6 var(--sans); -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
-body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+html { background: var(--fundo-fundo); color: var(--texto); font: 400 1rem/1.7 var(--mono); -webkit-text-size-adjust: 100%; font-feature-settings: "calt" 1; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 main { flex: 1; }
-a { color: var(--texto); text-decoration-color: var(--marca); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-a:hover { color: #fff; text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--marca); outline-offset: 3px; border-radius: 3px; }
+::selection { background: color-mix(in srgb, var(--marca) 45%, transparent); }
+a { color: var(--texto); text-decoration-color: var(--marca); text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
+a:hover { color: #fff; text-decoration-color: var(--ia); }
+:focus-visible { outline: 2px solid var(--ia); outline-offset: 3px; border-radius: 4px; }
 img { max-width: 100%; height: auto; display: block; }
-code { font-family: var(--mono); font-size: .92em; background: var(--superficie); border: 1px solid var(--linha); border-radius: 5px; padding: .08em .35em; }
+code { font: inherit; font-size: .92em; color: #fff; background: var(--superficie-2); border: 1px solid var(--linha); border-radius: 6px; padding: .05em .4em; }
 
-.saltar { position: absolute; left: -999px; top: .5rem; background: var(--marca); color: var(--fundo); padding: .5rem .8rem; border-radius: 6px; font-weight: 600; z-index: 2; }
+.saltar { position: absolute; left: -999px; top: .5rem; background: var(--marca); color: var(--fundo); padding: .5rem .8rem; border-radius: 6px; font-weight: 700; z-index: 20; }
 .saltar:focus { left: .75rem; }
 
-.topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: var(--larga); width: 100%; margin: 0 auto; padding: 1.25rem 1.5rem; flex-wrap: wrap; }
-.marca { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; text-decoration: none; }
-.topo ul { list-style: none; display: flex; gap: 1.4rem; margin: 0; padding: 0; flex-wrap: wrap; }
-.topo nav a { text-decoration: none; color: var(--secundario); font-size: .95rem; }
-.topo nav a:hover, .topo nav a[aria-current="page"] { color: var(--texto); }
-.topo nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--marca); }
+/* A luz de fundo: três manchas desfocadas que se movem devagar, atrás de tudo. */
+.luz { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at 50% -20%, #22232a 0%, var(--fundo-fundo) 60%); }
+.luz::before, .luz::after, .luz span { content: ""; position: absolute; border-radius: 50%; filter: blur(90px); opacity: .32; will-change: transform; }
+.luz::before { width: 46vw; height: 46vw; left: -10vw; top: -14vw; background: var(--marca); animation: deriva-a 22s ease-in-out infinite alternate; }
+.luz::after { width: 40vw; height: 40vw; right: -12vw; top: 4vw; background: var(--ia); opacity: .24; animation: deriva-b 26s ease-in-out infinite alternate; }
+.luz span { width: 34vw; height: 34vw; left: 30vw; top: 60vh; background: var(--dados); opacity: .12; animation: deriva-a 30s ease-in-out infinite alternate-reverse; }
+.luz i { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%); }
+@keyframes deriva-a { to { transform: translate(8vw, 6vw) scale(1.15); } }
+@keyframes deriva-b { to { transform: translate(-10vw, 8vw) scale(.9); } }
 
-.rodape { max-width: var(--larga); width: 100%; margin: 6rem auto 0; padding: 2rem 1.5rem 3rem; border-top: 1px solid var(--linha); color: var(--secundario); font-size: .9rem; }
-.rodape p { margin: .3rem 0; max-width: var(--coluna); }
+/* Topo */
+.topo { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); background: color-mix(in srgb, var(--fundo-fundo) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--linha) 60%, transparent); }
+.topo-dentro { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: var(--larga); margin: 0 auto; padding: .85rem 1.5rem; flex-wrap: wrap; }
+.marca { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em; text-decoration: none; }
+.marca img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.marca:hover img { transform: rotate(90deg); }
+.topo ul { list-style: none; display: flex; gap: .3rem; margin: 0; padding: 0; flex-wrap: wrap; }
+.topo nav a { display: block; text-decoration: none; color: var(--secundario); font-size: .88rem; padding: .35rem .75rem; border-radius: 8px; transition: color .2s, background .2s; }
+.topo nav a:hover { color: var(--texto); background: var(--superficie); }
+.topo nav a[aria-current="page"] { color: #fff; background: linear-gradient(var(--superficie-2), var(--superficie-2)) padding-box, var(--gradiente) border-box; border: 1px solid transparent; }
 
-/* Secções de texto */
+.rodape { margin-top: 7rem; border-top: 1px solid var(--linha); background: color-mix(in srgb, var(--fundo-fundo) 85%, transparent); color: var(--secundario); font-size: .82rem; }
+.rodape-dentro { max-width: var(--larga); margin: 0 auto; padding: 2.2rem 1.5rem 3rem; display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.rodape p { margin: 0; max-width: 34rem; }
+
+/* Tipografia */
 .pagina { max-width: var(--larga); margin: 0 auto; padding: 0 1.5rem; }
 .leitura { max-width: var(--coluna); }
-h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
-h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); font-weight: 800; margin: 3rem 0 1rem; }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 750; margin: 4.5rem 0 1rem; }
-h3 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .4rem; letter-spacing: -.01em; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; font-weight: 800; }
+h1 { font-size: clamp(2rem, 4.4vw, 3.5rem); margin: 0 0 1.4rem; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); margin: 0 0 1.2rem; }
+h3 { font-size: 1.05rem; margin: 0 0 .5rem; letter-spacing: -.02em; }
 p { margin: 0 0 1rem; text-wrap: pretty; }
-.entrada { font-size: 1.2rem; color: var(--secundario); max-width: 36rem; }
+.brilho { background: var(--gradiente); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: brilho 6s ease-in-out infinite alternate; }
+@keyframes brilho { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.entrada { font-size: clamp(1rem, 1.6vw, 1.12rem); color: var(--secundario); max-width: 38rem; line-height: 1.75; }
 .secundario { color: var(--secundario); }
-ul.pontos { padding-left: 1.1rem; margin: 0 0 1rem; }
-ul.pontos li { margin: .45rem 0; }
-ul.pontos li::marker { color: var(--marca); }
-
-/* O comando de instalação: o botão copia; sem JavaScript, seleciona-se à mão. */
-.comando { display: flex; align-items: stretch; max-width: 40rem; margin: 1.5rem 0 .6rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); overflow: hidden; }
-.comando pre { margin: 0; padding: .95rem 1.1rem; overflow-x: auto; flex: 1; font: 500 .95rem/1.4 var(--mono); white-space: pre; }
-.comando pre::before { content: "$ "; color: var(--secundario); user-select: none; }
-.comando button { font: 600 .9rem var(--sans); color: var(--fundo); background: var(--marca); border: 0; padding: 0 1.1rem; cursor: pointer; min-width: 5.8rem; }
-.comando button:hover { background: #ff5583; }
-.comando-nota { color: var(--secundario); font-size: .93rem; }
-
-/* O topo do Início: o relógio da hora H é o elemento forte da página. */
-.abertura { max-width: var(--larga); margin: 0 auto; padding: 2.5rem 1.5rem 0; }
-.relogio { font-weight: 800; font-size: clamp(3.4rem, 13vw, 9.5rem); line-height: .95; letter-spacing: -.045em; font-variant-numeric: tabular-nums; margin: 0; color: var(--texto); white-space: nowrap; }
-.relogio .ms { color: var(--secundario); font-size: .42em; letter-spacing: -.02em; margin-left: .08em; }
-.relogio[data-estado="aberto"] .ms { color: var(--marca); }
-.legenda { margin: 1rem 0 0; font: 500 1rem/1.5 var(--mono); color: var(--secundario); min-height: 3em; }
-.legenda .ok { color: var(--sucesso); }
-.abertura h1 { margin-top: 2.5rem; max-width: 18ch; }
-
-.ecra { max-width: var(--larga); margin: 4rem auto 0; padding: 0 1.5rem; }
-.ecra img { border-radius: 12px; box-shadow: 0 30px 80px -30px #000, 0 0 0 1px var(--linha); }
-.ecra figcaption { color: var(--secundario); font-size: .9rem; margin-top: .9rem; }
-
-/* Três razões, lado a lado em ecrãs largos; não são cartões, são colunas de texto. */
-.razoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; margin-top: 1.5rem; }
-.razoes h3 { margin-top: 0; }
-.razoes p { color: var(--secundario); margin: 0; }
-
-/* O percurso: é uma sequência, por isso tem números. */
-ol.percurso { list-style: none; counter-reset: passo; padding: 0; margin: 1.5rem 0 0; max-width: var(--coluna); }
-ol.percurso li { counter-increment: passo; position: relative; padding: 0 0 1.6rem 3.2rem; border-left: 1px solid var(--linha); margin-left: 1rem; }
-ol.percurso li:last-child { border-left-color: transparent; padding-bottom: 0; }
-ol.percurso li::before { content: counter(passo); position: absolute; left: -1rem; top: -.15rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--fundo); border: 1px solid var(--linha); display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: var(--texto); font-variant-numeric: tabular-nums; }
-ol.percurso li:last-child::before { background: var(--marca); border-color: var(--marca); color: var(--fundo); }
-ol.percurso strong { display: block; margin-bottom: .15rem; }
-ol.percurso p { color: var(--secundario); margin: 0; }
-
+ul.pontos { list-style: none; padding: 0; margin: 0 0 1rem; }
+ul.pontos li { position: relative; padding-left: 1.6rem; margin: .7rem 0; }
+ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(--marca); }
 .ia { color: var(--ia); font-weight: 700; }
-.aviso { border-left: 3px solid var(--linha); padding: .2rem 0 .2rem 1.1rem; color: var(--secundario); }
 
-/* Segurança: a chave e os comandos em texto simples. */
-pre.bloco { font: .88rem/1.5 var(--mono); background: var(--superficie); border: 1px solid var(--linha); border-radius: 8px; padding: .9rem 1.1rem; overflow-x: auto; margin: .6rem 0 1.2rem; }
-.impressao { font-family: var(--mono); word-break: break-all; font-size: .95rem; }
+/* Secções da página */
+.seccao { max-width: var(--larga); margin: 0 auto; padding: 7rem 1.5rem 0; }
+.seccao > .cabeca { max-width: 40rem; margin-bottom: 2.6rem; }
+.cabeca p { color: var(--secundario); }
+
+/* O comando de instalação: todo visível, a quebrar a linha se não couber; o ícone de copiar fica no seu próprio espaço. */
+.comando { position: relative; display: flex; align-items: center; gap: .5rem; max-width: 46rem; margin: 2rem 0 .8rem; padding: .3rem .4rem .3rem 1.2rem; border-radius: 14px; background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; border: 1px solid transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 18px 50px -20px color-mix(in srgb, var(--marca) 55%, transparent); }
+.comando pre { margin: 0; flex: 1; min-width: 0; padding: .8rem 0; font: 500 clamp(.78rem, 1.9vw, .95rem)/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; color: #fff; }
+.comando pre::before { content: "$ "; color: var(--marca); font-weight: 700; user-select: none; }
+.copiar { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 10px; background: transparent; color: var(--secundario); cursor: pointer; transition: color .2s, background .2s, transform .15s; }
+.copiar:hover { color: #fff; background: var(--superficie-2); }
+.copiar:active { transform: scale(.92); }
+.copiar svg { width: 1.15rem; height: 1.15rem; }
+.copiar .feito { display: none; color: var(--sucesso); }
+.copiar[data-copiado] .copia { display: none; }
+.copiar[data-copiado] .feito { display: block; animation: salto .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes salto { from { transform: scale(.4); } to { transform: scale(1); } }
+.comando-nota { color: var(--secundario); font-size: .85rem; }
+
+/* A abertura do Início: o texto à esquerda, o terminal animado à direita. */
+.abertura { max-width: var(--larga); margin: 0 auto; padding: 5.5rem 1.5rem 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; }
+.selo { display: inline-flex; align-items: center; gap: .55rem; font-size: .8rem; color: var(--secundario); border: 1px solid var(--linha); background: color-mix(in srgb, var(--superficie) 70%, transparent); border-radius: 999px; padding: .3rem .85rem .3rem .6rem; margin-bottom: 1.6rem; }
+.selo b { width: .5rem; height: .5rem; border-radius: 50%; background: var(--sucesso); box-shadow: 0 0 0 0 var(--sucesso); animation: pulso 2s ease-out infinite; }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sucesso) 70%, transparent); } 100% { box-shadow: 0 0 0 .55rem transparent; } }
+
+.terminal { position: relative; border-radius: 16px; background: color-mix(in srgb, #141518 92%, transparent); border: 1px solid var(--linha); box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02) inset; overflow: hidden; }
+.terminal::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--angulo, 0deg), transparent 0 60%, var(--marca) 75%, var(--ia) 85%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: roda 6s linear infinite; pointer-events: none; }
+@property --angulo { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes roda { to { --angulo: 360deg; } }
+.terminal-barra { display: flex; align-items: center; gap: .45rem; padding: .75rem 1rem; border-bottom: 1px solid var(--linha); font-size: .75rem; color: var(--secundario); }
+.terminal-barra i { width: .7rem; height: .7rem; border-radius: 50%; background: #3a3b41; }
+.terminal-barra i:nth-child(1) { background: #FF5F57; } .terminal-barra i:nth-child(2) { background: #FEBC2E; } .terminal-barra i:nth-child(3) { background: #28C840; }
+.terminal-barra span { margin-left: auto; margin-right: auto; transform: translateX(-1.2rem); }
+.sessao { list-style: none; margin: 0; padding: 1.1rem 1.2rem 1.3rem; font-size: clamp(.72rem, 1.25vw, .84rem); line-height: 1.85; min-height: 21.5em; }
+.sessao li { display: flex; gap: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sessao .t { color: #6b6c74; flex: none; min-width: 7.6em; font-variant-numeric: tabular-nums; }
+.sessao .eu { color: #fff; } .sessao .eu::before { content: "$ "; color: var(--marca); }
+.sessao .ia { font-weight: 700; } .sessao .ok { color: var(--sucesso); } .sessao .h { color: var(--aviso); } .sessao .d { color: var(--dados); } .sessao .m { color: var(--marca); font-weight: 700; }
+.sessao .cursor::after { content: ""; display: inline-block; width: .55em; height: 1.1em; vertical-align: -.2em; background: var(--marca); margin-left: .15em; animation: pisca 1s steps(1) infinite; }
+@keyframes pisca { 50% { opacity: 0; } }
+.sessao[data-animado] li { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.sessao[data-animado] li.visivel { opacity: 1; transform: none; }
+
+/* Números com fonte: uma faixa. */
+.numeros { max-width: var(--larga); margin: 6rem auto 0; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
+.numeros > div { padding: 1.6rem 1.4rem; background: color-mix(in srgb, var(--superficie) 75%, transparent); border: 1px solid var(--linha); }
+.numeros > div:first-child { border-radius: 14px 0 0 14px; } .numeros > div:last-child { border-radius: 0 14px 14px 0; }
+.numeros strong { display: block; font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.1; }
+.numeros span { color: var(--secundario); font-size: .82rem; }
+
+/* Capacidades: blocos com uma borda que acende ao passar. */
+.grelha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.bloco { position: relative; padding: 1.6rem 1.5rem 1.5rem; border-radius: 16px; background: linear-gradient(color-mix(in srgb, var(--superficie) 88%, transparent), color-mix(in srgb, var(--superficie) 88%, transparent)) padding-box, linear-gradient(160deg, var(--linha), var(--linha)) border-box; border: 1px solid transparent; transition: transform .3s cubic-bezier(.2,.8,.2,1), background .3s; }
+.bloco:hover { transform: translateY(-4px); background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; }
+.bloco .simbolo { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 10px; margin-bottom: 1.1rem; background: color-mix(in srgb, var(--marca) 16%, transparent); color: var(--marca); font-weight: 800; font-size: 1.1rem; }
+.bloco:nth-child(3n+2) .simbolo { background: color-mix(in srgb, var(--ia) 16%, transparent); color: var(--ia); }
+.bloco:nth-child(3n) .simbolo { background: color-mix(in srgb, var(--dados) 16%, transparent); color: var(--dados); }
+.bloco p { color: var(--secundario); font-size: .88rem; margin: 0; }
+
+/* O percurso: é uma sequência, por isso tem números; a linha é um gradiente. */
+ol.percurso { list-style: none; counter-reset: passo; padding: 0; margin: 0; max-width: var(--coluna); position: relative; }
+ol.percurso::before { content: ""; position: absolute; left: 1.05rem; top: .6rem; bottom: .6rem; width: 2px; background: linear-gradient(var(--marca), var(--ia), var(--sucesso)); border-radius: 2px; opacity: .7; }
+ol.percurso li { counter-increment: passo; position: relative; padding: 0 0 1.9rem 3.4rem; }
+ol.percurso li:last-child { padding-bottom: 0; }
+ol.percurso li::before { content: counter(passo); position: absolute; left: 0; top: -.1rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--fundo); border: 1.5px solid var(--marca); display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; }
+ol.percurso li:last-child::before { background: var(--gradiente); border-color: transparent; color: var(--fundo); }
+ol.percurso strong { display: block; margin-bottom: .2rem; color: #fff; }
+ol.percurso p { color: var(--secundario); margin: 0; font-size: .92rem; }
+
+/* O ecrã da CLI, com um halo. */
+.ecra { max-width: 60rem; margin: 0 auto; position: relative; }
+.ecra::before { content: ""; position: absolute; inset: 8% 6% -4%; background: var(--gradiente); filter: blur(70px); opacity: .28; z-index: -1; border-radius: 40px; }
+.ecra img { border-radius: 14px; box-shadow: 0 40px 90px -30px #000, 0 0 0 1px var(--linha); }
+.ecra figcaption { color: var(--secundario); font-size: .8rem; margin-top: 1rem; text-align: center; }
+
+.aviso { border-left: 2px solid; border-image: var(--gradiente) 1; padding: .3rem 0 .3rem 1.2rem; color: var(--secundario); }
+
+/* O apelo final */
+.final { text-align: left; max-width: var(--larga); margin: 7rem auto 0; padding: 0 1.5rem; }
+.final-dentro { position: relative; overflow: hidden; border-radius: 22px; padding: clamp(2rem, 5vw, 3.5rem); background: linear-gradient(135deg, color-mix(in srgb, var(--marca) 22%, var(--superficie)), var(--superficie) 55%, color-mix(in srgb, var(--ia) 18%, var(--superficie))); border: 1px solid var(--linha); }
+.final h2 { max-width: 22ch; }
+
+/* Páginas de texto */
+.cabeca-pagina { padding-top: 4.5rem; margin-bottom: 1rem; }
+.leitura h2 { margin-top: 3.8rem; font-size: clamp(1.3rem, 2.6vw, 1.75rem); }
+pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, #141518 90%, transparent); border: 1px solid var(--linha); border-radius: 12px; padding: 1rem 1.2rem; overflow-x: auto; margin: .6rem 0 1.4rem; color: #fff; }
+.impressao { font-size: .9rem; word-break: break-all; padding: 1rem 1.2rem; border-radius: 12px; background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; border: 1px solid transparent; color: #fff; }
 
 /* Versões */
-.versao { border-top: 1px solid var(--linha); padding-top: 1.6rem; margin-top: 2rem; }
-.versao h2 { margin: 0 0 .2rem; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-.versao .data { color: var(--secundario); margin-bottom: .8rem; font-size: .95rem; }
-.etiqueta { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--fundo); background: var(--sucesso); border-radius: 999px; padding: .1rem .6rem; margin-left: .6rem; vertical-align: .2em; letter-spacing: 0; }
+.versao { position: relative; padding: 1.8rem 1.6rem; margin-top: 1.4rem; border-radius: 16px; border: 1px solid var(--linha); background: color-mix(in srgb, var(--superficie) 80%, transparent); }
+.versao:first-of-type { background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; border-color: transparent; }
+.versao h2 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.versao .data { color: var(--secundario); margin-bottom: .6rem; font-size: .82rem; }
+.etiqueta { display: inline-block; font-size: .7rem; font-weight: 800; color: var(--fundo); background: var(--gradiente); border-radius: 999px; padding: .15rem .6rem; margin-left: .7rem; vertical-align: .35em; letter-spacing: 0; }
 
+/* Aparecer ao entrar no ecrã (só com JavaScript; sem ele tudo fica visível). */
+.js [data-aparece] { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--atraso, 0s); }
+.js [data-aparece].visto { opacity: 1; transform: none; }
+.entra { animation: entra .9s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: var(--atraso, 0s); }
+@keyframes entra { from { opacity: 0; transform: translateY(18px); } }
+
+@media (max-width: 60rem) {
+    .abertura { grid-template-columns: 1fr; padding-top: 3.5rem; gap: 2.5rem; }
+    .grelha { grid-template-columns: 1fr 1fr; }
+    .numeros { grid-template-columns: 1fr 1fr; }
+    .numeros > div { border-radius: 0 !important; }
+    .numeros > div:first-child { border-radius: 14px 0 0 0 !important; } .numeros > div:nth-child(2) { border-radius: 0 14px 0 0 !important; }
+    .numeros > div:nth-child(3) { border-radius: 0 0 0 14px !important; } .numeros > div:last-child { border-radius: 0 0 14px 0 !important; }
+}
 @media (max-width: 40rem) {
-    html { font-size: 1rem; }
-    .topo ul { gap: 1rem; }
-    .comando { flex-direction: column; }
-    .comando button { padding: .7rem; }
+    html { font-size: .94rem; }
+    .grelha { grid-template-columns: 1fr; }
+    .topo nav a { padding: .3rem .5rem; font-size: .8rem; }
+    .seccao { padding-top: 5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .js [data-aparece] { opacity: 1; transform: none; }
+}
+.saltar-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.atraso-1 { --atraso: .08s; } .atraso-2 { --atraso: .16s; }
+.abertura > div > .entra:nth-child(2) { --atraso: .08s; } .abertura > div > .entra:nth-child(3) { --atraso: .16s; }
+.abertura > div > .entra:nth-child(4) { --atraso: .24s; } .abertura > div > .entra:nth-child(5) { --atraso: .3s; }
+.abertura > .terminal.entra { --atraso: .35s; }
+.instalar { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -.5rem; }
+.instalar .comando { width: 100%; margin: 0 0 .9rem; }
+.abertura > .terminal.entra { --atraso: .35s; } .abertura > .instalar.entra { --atraso: .45s; }
+.instalar .comando pre { text-align: left; }
+@media (max-width: 60rem) {
+    .abertura > div:first-child { order: 1; } .abertura > .instalar { order: 2; margin-top: 0; align-items: stretch; text-align: left; } .abertura > .terminal { order: 3; }
+}
+@media (max-width: 40rem) {
+    .sessao { min-height: 0; padding: 1rem; }
+    .sessao li { white-space: normal; gap: .6rem; }
+    .sessao .t { min-width: 0; }
 }

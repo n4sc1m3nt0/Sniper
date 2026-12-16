@@ -4,8 +4,8 @@ import Comando from '../components/Comando.astro';
 ---
 <Base titulo="Instalar" descricao="Instala o Sniper com um comando, no macOS e no Linux, e atualiza-o com sniper atualizar." pagina="instalar">
 <div class="pagina leitura">
-  <h1>Instalar</h1>
-  <p class="entrada">Abre o Terminal e cola isto. Funciona no macOS e no Linux.</p>
+  <h1 class="cabeca-pagina entra"><span class="brilho">Instalar</span></h1>
+  <p class="entrada entra">Abre o Terminal e cola isto. Funciona no macOS e no Linux.</p>
   <Comando />
   <p class="comando-nota" data-versao>Instala sempre a versão mais recente.</p>
 
@@ -26,7 +26,7 @@ import Comando from '../components/Comando.astro';
 
   <h2>Atualizar</h2>
   <p>Quando sair uma versão nova, o rodapé do Sniper avisa-te. Depois é um comando:</p>
-  <pre class="bloco">sniper atualizar</pre>
+  <pre class="bloco-codigo">sniper atualizar</pre>
   <ul class="pontos">
     <li>Confere a assinatura antes de instalar e passa à versão nova a tua conta, a configuração e o estado.</li>
     <li>Perto de uma abertura recusa-se a mexer, para não arriscar a hora H.</li>
@@ -34,5 +34,4 @@ import Comando from '../components/Comando.astro';
   </ul>
   <p class="secundario">Para o Sniper não perguntar ao site se há versão nova, abre-o com <code>SNIPER_SEM_VERIFICAR_VERSAO=1</code>.</p>
 </div>
-<script src="../scripts/comum.ts"></script>
 </Base>

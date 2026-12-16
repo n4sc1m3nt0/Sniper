@@ -5,8 +5,8 @@ const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${p}</c
 ---
 <Base titulo="Versões" descricao="O que mudou em cada versão do Sniper." pagina="versoes">
 <div class="pagina leitura">
-  <h1>Versões</h1>
-  <p class="entrada" data-versao>A versão mais recente é a <span data-versao-texto>v{VERSOES[0].versao}</span>. Para lá chegares: <code>sniper atualizar</code>.</p>
+  <h1 class="cabeca-pagina entra"><span class="brilho">Versões</span></h1>
+  <p class="entrada entra" data-versao>A versão mais recente é a <span data-versao-texto>v{VERSOES[0].versao}</span>. Para lá chegares: <code>sniper atualizar</code>.</p>
   {VERSOES.map((v, i) => (
     <section class="versao" aria-labelledby={`v-${v.versao}`}>
       <h2 id={`v-${v.versao}`}>v{v.versao}{i === 0 && <span class="etiqueta">mais recente</span>}</h2>
@@ -15,5 +15,4 @@ const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${p}</c
     </section>
   ))}
 </div>
-<script src="../scripts/comum.ts"></script>
 </Base>

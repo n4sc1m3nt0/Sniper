@@ -27,20 +27,26 @@ const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · Sniper`;
 </head>
 <body>
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<div class="luz" aria-hidden="true"><i></i><span></span></div>
 <header class="topo">
-  <a class="marca" href="/" aria-label="Sniper, início"><img src="/icone.svg" alt="" width="22" height="22">Sniper</a>
+  <div class="topo-dentro">
+  <a class="marca" href="/" aria-label="Sniper, início"><img src="/icone.svg" alt="" width="24" height="24">sniper</a>
   <nav aria-label="Principal">
     <ul>
       {ligacoes.map(l => <li><a href={l.href} aria-current={l.id === pagina ? 'page' : undefined}>{l.nome}</a></li>)}
     </ul>
   </nav>
+  </div>
 </header>
 <main id="conteudo">
 <slot />
 </main>
 <footer class="rodape">
+  <div class="rodape-dentro">
   <p>Feito em Coimbra por um aluno, para alunos. Não é um projeto oficial nem tem ligação à Universidade de Coimbra.</p>
-  <p class="rodape-versao" data-versao>Versão mais recente: <a href="/versoes">ver as versões</a></p>
+  <p><a href="/versoes" data-versao><span data-versao-texto>Versões</span></a></p>
+  </div>
 </footer>
+<script src="../scripts/comum.ts"></script>
 </body>
 </html>
