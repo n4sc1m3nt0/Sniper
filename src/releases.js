@@ -1,0 +1,54 @@
+'use strict';
+/**
+ * R497 (D413): as peças comuns às releases, para o `scripts/atualizar.js`, o `scripts/lancar-r2.js` e o aviso de versão nova da CLI.
+ * Puras: só leem o texto que lhes dão.
+ */
+
+const VERSAO = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
+
+/** Uma versão do Sniper (`2.1.0-beta.N` ou `X.Y.Z`); nada mais passa, porque o texto entra em nomes de ficheiros e pastas. @param {unknown} v */
+function versaoValida(v) {
+    return typeof v === 'string' && VERSAO.test(v);
+}
+
+/**
+ * Compara duas versões: > 0 se `a` é mais nova, < 0 se mais antiga, 0 se iguais. Uma sem beta vem depois de todas as betas da mesma X.Y.Z.
+ * @param {string} a @param {string} b
+ */
+function compararVersoes(a, b) {
+    const pa = VERSAO.exec(a), pb = VERSAO.exec(b);
+    if (!pa || !pb) throw new Error(`Versão ilegível: ${!pa ? a : b}`);
+    for (let i = 1; i <= 3; i++) if (Number(pa[i]) !== Number(pb[i])) return Number(pa[i]) - Number(pb[i]);
+    const beta = (/** @type {RegExpExecArray} */ m) => (m[4] === undefined ? Infinity : Number(m[4]));
+    const [ba, bb] = [beta(pa), beta(pb)];
+    return ba === bb ? 0 : ba > bb ? 1 : -1;
+}
+
+/** O BASE_URL de que o instalador vai buscar a release (a linha `BASE_URL="${SNIPER_BASE_URL:-…}"`). @param {string} texto */
+function baseUrlDoInstalador(texto) {
+    const m = /^BASE_URL="\$\{SNIPER_BASE_URL:-(https:\/\/[^}"]+)\}"$/m.exec(texto);
+    if (!m) throw new Error('Não encontrei o BASE_URL no instalar.sh.');
+    return m[1];
+}
+
+/** A chave pública Ed25519 embutida no instalador (`CHAVE_OFICIAL='…'`). @param {string} texto */
+function chaveDoInstalador(texto) {
+    const m = /^CHAVE_OFICIAL='(-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----)'$/m.exec(texto);
+    if (!m) throw new Error('Não encontrei a CHAVE_OFICIAL no instalar.sh.');
+    return `${m[1]}\n`;
+}
+
+/**
+ * O `latest.json`, validado: a versão tem a forma de uma versão e o zip é `sniper-v<versão>.zip`, como o instalador exige.
+ * @param {string} texto
+ * @returns {{ versao: string, ficheiro: string, sha256: string | null }}
+ */
+function lerLatest(texto) {
+    let j;
+    try { j = JSON.parse(texto); } catch { throw new Error('o latest.json não é JSON.'); }
+    if (!j || !versaoValida(j.versao) || j.ficheiro !== `sniper-v${j.versao}.zip`) throw new Error('o latest.json não tem a forma de uma release do Sniper.');
+    const sha256 = typeof j.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256) ? j.sha256 : null;
+    return { versao: j.versao, ficheiro: j.ficheiro, sha256 };
+}
+
+module.exports = { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, lerLatest };

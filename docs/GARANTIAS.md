@@ -101,3 +101,14 @@ Sem estado do agendador mas com o lock de um processo vivo, ou com o `agendador.
 
 - Prova: `test/r478-garantia-agendador-vivo.test.js` › «G16: sem estado, com o lock de um agendador vivo ou o log escrito há pouco, a CLI não diz «sem corrida em curso»»
 - Prova: `test/r478-garantia-agendador-vivo.test.js` › «G16: com o agendador à espera e outra versão instalada, a CLI avisa «VERSÃO ANTIGA»; com a mesma, não»
+
+## G17 · Uma atualização só instala a release oficial, não perde a tua configuração e não apaga a versão anterior
+
+O `sniper atualizar` (R497) confere o sha256 e a assinatura antes de extrair, instala a versão nova numa pasta ao lado, copia para ela os teus ficheiros com as mesmas permissões, e deixa a anterior como estava. Se alguma coisa falhar a meio, não fica nada instalado nem muda o comando `sniper`. Perto da hora H, ou com o agendador a correr fora da automação, recusa.
+
+- Prova: `test/r497-atualizar.test.js` › «R497: sha256 errado: não instala nada»
+- Prova: `test/r497-atualizar.test.js` › «R497: assinada por outra chave: não instala nada»
+- Prova: `test/r497-atualizar.test.js` › «R497: atualiza para uma pasta nova ao lado, copia os ficheiros do dono com as permissões, e deixa a antiga intacta»
+- Prova: `test/r497-atualizar.test.js` › «R497: se as dependências falham, não fica nada a meio e o comando sniper não muda»
+- Prova: `test/r497-atualizar.test.js` › «R497: perto da hora H recusa (de 3 h antes a 2 h depois de uma abertura)»
+- Prova: `test/r497-atualizar.test.js` › «R497: com o agendador a correr à mão recusa; os ficheiros dele ficam como estão»

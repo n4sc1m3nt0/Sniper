@@ -29,6 +29,9 @@ import { lancarAutopiloto as lancarProcessoDoAutopiloto } from './autopiloto.js'
 import { criarLeitorDaConsola } from './consola.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao, lerTemUCs } from './automacao.js';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { procurarVersaoNova } from './versao-nova.js';
+import { join } from 'node:path';
 import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
 
 const requerer = createRequire(import.meta.url);
@@ -46,8 +49,11 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
+    const r = { atualizar: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--cores': 'cores' };
+    if (argv[0] === 'atualizar') { // R497 (D413): `sniper atualizar`, um subcomando sozinho
+        return argv.length === 1 ? { ...r, atualizar: true } : { ...r, erro: '«sniper atualizar» não leva opções.' };
+    }
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
         if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o Sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
@@ -104,19 +110,26 @@ function escreverNoEnv(pedido) {
     return escreverCredenciais({ caminho: '.env', modelo, ...pedido });
 }
 
+/** R497 (D413): corre o `scripts/atualizar.js` desta instalação no mesmo terminal e devolve o código dele. @param {string} raiz */
+function correrAtualizarDaPasta(raiz) {
+    const r = spawnSync(process.execPath, [join(raiz, 'scripts', 'atualizar.js')], { stdio: 'inherit' });
+    return r.status ?? 1;
+}
+
 /** Devolve o código de saída: 0 normal, 1 erro, 2 argumentos inválidos, 129/130/143 por sinal. */
 export async function executar({
     argv = [], env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr,
     sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), lerTemTurmas = () => lerTemUCs(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     lerMovimentoReduzido = movimentoReduzidoDoSistema, raiz = process.cwd(), armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     lerBoasVindasVistas = () => boasVindasJaVistas(), marcarBoasVindasVistas = () => marcarVistasNoDisco(),
-    agora = () => new Date(), versao = ''
+    agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env })
 } = {}) {
     const args = lerArgumentos(argv);
     if (args.erro) {
         stderr.write(`${args.erro}\n`);
         return 2;
     }
+    if (args.atualizar) return correrAtualizar(); // R497 (D413): antes de ler ou desenhar o que quer que seja
     if (args.versao) { stdout.write(`${versao}\n`); return 0; } // C5.5e (AC-U7): antes de ler nada
     if (args.ajuda) { stdout.write(`${textoDeAjudaDaLinha()}\n`); return 0; }
     const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;
@@ -167,7 +180,7 @@ export async function executar({
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ agora, versao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
+        instancia = renderizar(criarElementoDaApp({ agora, versao, procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin,
             interactive: true // R494: só se chega aqui num terminal interativo; sem isto, o Ink 8 com CI=true no ambiente não desenha o ecrã
         });

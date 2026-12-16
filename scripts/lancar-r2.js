@@ -25,19 +25,8 @@ const WRANGLER = 'wrangler@4';
 const CHAVE_POR_OMISSAO = path.join(os.homedir(), 'sniper-release.key');
 const IMUTAVEL = 'public, max-age=31536000, immutable';
 
-/** O BASE_URL de que o instalador vai buscar a release (a linha `BASE_URL="${SNIPER_BASE_URL:-…}"`). @param {string} texto */
-function baseUrlDoInstalador(texto) {
-    const m = /^BASE_URL="\$\{SNIPER_BASE_URL:-(https:\/\/[^}"]+)\}"$/m.exec(texto);
-    if (!m) throw new Error('Não encontrei o BASE_URL no instalar.sh.');
-    return m[1];
-}
-
-/** A chave pública Ed25519 embutida no instalador (`CHAVE_OFICIAL='…'`). @param {string} texto */
-function chaveDoInstalador(texto) {
-    const m = /^CHAVE_OFICIAL='(-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----)'$/m.exec(texto);
-    if (!m) throw new Error('Não encontrei a CHAVE_OFICIAL no instalar.sh.');
-    return `${m[1]}\n`;
-}
+// R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
+const { baseUrlDoInstalador, chaveDoInstalador } = require('../src/releases.js');
 
 /** Os ficheiros a enviar, pela ordem: os que têm versão primeiro, o instalar.sh e o latest.json (sem cache) no fim. @param {string} versao */
 function ordemDeEnvio(versao) {

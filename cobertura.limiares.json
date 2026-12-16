@@ -276,6 +276,11 @@
       "ramos": 83.5,
       "ramosCobertos": 36
     },
+    "cli/src/versao-nova.js": {
+      "linhas": 85,
+      "ramos": 90,
+      "ramosCobertos": 10
+    },
     "src/agendar.js": {
       "linhas": 89.2,
       "ramos": 73.3,

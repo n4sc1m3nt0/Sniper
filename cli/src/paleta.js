@@ -15,6 +15,7 @@ export const COMANDOS = Object.freeze([
 
 /** Scripts do package.json que ficam de fora de propósito (gravam, apagam, abrem o site real, escrevem fora do projeto ou são do desenvolvimento). */
 export const EXCLUIDOS = Object.freeze([
+    'atualizar', // R497: instala a versão nova noutra pasta e reaponta o comando; corre-se fora da CLI (D413)
     'comando', // R485: escreve ~/.local/bin/sniper e o ficheiro do shell, fora do projeto (D405)
     'lancar', // R492: publica a release no R2 (D410); é do agente, à ordem do dono
     'inscrever-agora', 'agendar', 'limpar', 'login-manual', 'capturar', 'ensaio', 'ensaio-caos', 'preflight',

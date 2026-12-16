@@ -36,7 +36,7 @@ Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
 - **Nunca te inscreve duas vezes.** O que está confirmado fica confirmado, mesmo depois de um reinício. E se o bot cair, levanta-se sozinho.
 - **Contagem decrescente com verificações.** A 60, 10 e 2 minutos da hora H confirma a corrente, a rede, o disco e o relógio. Se alguma coisa não está segura, não arrisca e diz-te o quê.
 - **Avisa-te dias antes.** Duas semanas antes, lê uma vez por dia as páginas das tuas UCs. Se a universidade mudar o site, sabes com dias de folga, não à hora H.
-- **Promessas com prova.** [16 garantias por escrito](docs/GARANTIAS.md), cada uma presa aos testes que a provam, e mais de 3000 testes automáticos a correr antes de cada versão.
+- **Promessas com prova.** [17 garantias por escrito](docs/GARANTIAS.md), cada uma presa aos testes que a provam, e mais de 3000 testes automáticos a correr antes de cada versão.
 
 ## 📱 Dormes descansado
 
@@ -45,9 +45,16 @@ Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
 
 ## 🔒 O que é teu fica contigo
 
-- **Corre no teu computador.** Não há conta no Sniper nem servidor nosso pelo meio. A tua palavra-passe só vai para o login da universidade.
+- **Corre no teu computador.** Não há conta no Sniper, e nada do que é teu passa por um servidor nosso. A tua palavra-passe só vai para o login da universidade.
 - **O iA não manda os teus dados para lado nenhum.** Não é inteligência artificial na nuvem: são regras e pesquisa feitas na tua máquina.
 - **Instalação assinada.** Cada versão é assinada, e o instalador confere a assinatura antes de extrair. Se não bater certo, não instala nada.
+
+## 🔄 Sempre na versão mais recente
+
+- **Sabes logo quando há versão nova.** Ao abrir, o Sniper pergunta ao site qual é a última versão, sem enviar nada teu, e o rodapé diz-te se há uma mais nova.
+- **Um comando e está feito.** `sniper atualizar` descarrega a versão nova, confere a assinatura, passa-lhe a tua conta, a configuração e o estado, e põe o comando `sniper` e a automação do Mac a apontar para ela.
+- **Sem arriscar a hora H.** Perto de uma abertura recusa-se a mexer, e a versão anterior fica guardada para voltares atrás.
+- **Preferes que não pergunte?** `SNIPER_SEM_VERIFICAR_VERSAO=1` desliga a verificação.
 
 ---
 
@@ -56,6 +63,8 @@ Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
 1. **Instala.** Cola o comando lá de cima. Precisas do [Node.js](https://nodejs.org) 22 ou superior; se não o tiveres, o instalador traz um, sem pedir a palavra-passe de administrador.
 2. **Abre.** Num terminal novo, escreve `sniper` e carrega em Enter. O iA pede-te a conta, lê as tuas UCs e propõe-te o horário.
 3. **Diz «sim».** No dia, o Sniper trata do resto.
+
+Quando sair uma versão nova, o rodapé avisa-te: `sniper atualizar` e pronto.
 
 No Windows, a instalação é à mão: está na [referência técnica](docs/REFERENCIA.md). Vais usá-lo na tua conta a partir da cópia de um colega? Começa pelo [guia para outro aluno](docs/OUTRO-ALUNO.md).
 

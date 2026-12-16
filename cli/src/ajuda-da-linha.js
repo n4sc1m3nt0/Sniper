@@ -26,6 +26,7 @@ export function textoDeAjudaDaLinha(plataforma) {
         'Sniper: a CLI que acompanha as inscrições em turmas à hora H.',
         '',
         `Uso: ${abrir === 'sniper' ? 'sniper' : `${abrir} --`} [opções]`,
+        `     ${abrir === 'sniper' ? 'sniper atualizar' : 'npm run atualizar'}   instala a versão mais recente ao lado desta e passa-lhe a tua configuração`,
         '',
         'Opções:',
         ...coluna(OPCOES, Math.max(...OPCOES.map(([a]) => a.length))),
