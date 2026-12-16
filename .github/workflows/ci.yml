@@ -29,5 +29,7 @@ jobs:
       - run: npm --prefix cli ci
       - run: npm audit
       - run: npm --prefix cli audit
+      # R494 (D412): o Chromium do Playwright, para os testes que correm o bot contra o mock; os limiares de cobertura medem-se com eles.
+      - run: npx playwright install --with-deps chromium
       - run: npm run check
       - run: node scripts/cobertura.js --cli

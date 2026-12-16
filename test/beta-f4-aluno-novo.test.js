@@ -13,14 +13,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
-const { pastaDosBrowsers } = require('./ajudas/browsers');
+const { pastaDosBrowsers, chromiumInstalado, SEM_CHROMIUM } = require('./ajudas/browsers');
 const { arrancarMock } = require('./ajudas/mock');
 
 const RAIZ = path.join(__dirname, '..');
 
 const estadoDoGit = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: RAIZ, encoding: 'utf8' }).stdout;
 
-test('F4: um aluno novo, numa pasta vazia, vai das credenciais ao dia D (contra o mock, em simulação) sem editar nenhum ficheiro à mão', { timeout: 300_000 }, async () => {
+test('F4: um aluno novo, numa pasta vazia, vai das credenciais ao dia D (contra o mock, em simulação) sem editar nenhum ficheiro à mão', { timeout: 300_000 }, async (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const gitAntes = estadoDoGit();
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-aluno-novo-'));
     const { mock, porta } = await arrancarMock({ cwd: pasta, env: { PATH: process.env.PATH ?? '', MOCK_DELAY_MS: '0' } }); // R488: espera pelo mock

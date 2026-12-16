@@ -10,7 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { arrancarMock } = require('./ajudas/mock');
-const { pastaDosBrowsers } = require('./ajudas/browsers');
+const { pastaDosBrowsers, chromiumInstalado, SEM_CHROMIUM } = require('./ajudas/browsers');
 
 const RAIZ = path.join(__dirname, '..');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d5-'));
@@ -32,7 +32,8 @@ test.after(() => {
 
 const correr = (/** @type {string[]} */ argumentos) => spawnSync(process.execPath, [path.join(RAIZ, 'src', 'autopiloto-cli.js'), ...argumentos], { cwd: pasta, env, encoding: 'utf8', timeout: 90000 });
 
-test('D5: o iA contra o mock lista as UCs, propõe turmas com horário para todas, e o «sim» escreve a configuração com a hora H', { timeout: 240000 }, () => {
+test('D5: o iA contra o mock lista as UCs, propõe turmas com horário para todas, e o «sim» escreve a configuração com a hora H', { timeout: 240000 }, (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const lista = correr(['--listar']);
     assert.equal(lista.status, 0, lista.stdout + lista.stderr);
     const codigos = [...lista.stdout.matchAll(/^UC (\d{8}) /gm)].map(m => m[1]);
@@ -60,7 +61,8 @@ test('D5: o iA contra o mock lista as UCs, propõe turmas com horário para toda
     assert.ok(config.preferenciasHorario?.almocoLivre, 'as preferências do passo vão com o «sim»');
 });
 
-test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e propõe uma turma por UC e tipo, sem nenhuma de fora', { timeout: 240000 }, async () => {
+test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e propõe uma turma por UC e tipo, sem nenhuma de fora', { timeout: 240000 }, async (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const { gerarUniverso } = require('../mock/universo');
     const SEED = 12; // 4 UCs, 8 tipos de turma (um deles «T/TP», D6), com solução sem sobreposições
     const { mock: outro, porta } = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) } }); // R488
@@ -82,7 +84,8 @@ test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e 
     }
 });
 
-test('D7: com um universo sem horário possível, o iA recusa e diz que é inevitável; com --aceitar-sobreposicoes escreve a proposta e lista-as', { timeout: 240000 }, async () => {
+test('D7: com um universo sem horário possível, o iA recusa e diz que é inevitável; com --aceitar-sobreposicoes escreve a proposta e lista-as', { timeout: 240000 }, async (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const SEED = 327; // 4 UCs, uma sobreposição inevitável (era a 68 até a R482 tirar o sort aleatório do gerador)
     const { mock: outro, porta } = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_UNIVERSO: String(SEED) } }); // R488
     const pastaD7 = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d7-'));
@@ -107,7 +110,8 @@ test('D7: com um universo sem horário possível, o iA recusa e diz que é inevi
     }
 });
 
-test('D8: `npm run compatibilidade` contra o mock escreve o relatório em outputs/, sem os nomes nem os códigos das UCs, e não escreve a proposta', { timeout: 240000 }, () => {
+test('D8: `npm run compatibilidade` contra o mock escreve o relatório em outputs/, sem os nomes nem os códigos das UCs, e não escreve a proposta', { timeout: 240000 }, (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const lista = correr(['--listar']);
     const ucs = [...lista.stdout.matchAll(/^UC (\d{8}) (.+)$/gm)].map(m => ({ codigo: m[1], nome: m[2].trim() }));
     assert.equal(ucs.length, 5, lista.stdout);

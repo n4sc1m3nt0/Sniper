@@ -130,6 +130,8 @@ test('release.yml: só em tags vX.Y.Z, sem poder escrever no repositório nem pu
 test('release.yml: instala, corre o check e só depois prepara a release com a tag, e guarda o resultado como artefacto', () => {
     const i = s => wfLimpo.indexOf(s);
     assert.ok(i('npm ci') >= 0 && i('npm ci') < i('npm run check') && i('npm run check') < i('preparar-release'), 'ordem: instalar, check, preparar');
+    assert.match(wfLimpo, /run:\s*npx playwright install --with-deps chromium\s*$/m, 'R494 (D412): o Chromium, como no CI');
+    assert.ok(i('npm --prefix cli ci') < i('playwright install') && i('playwright install') < i('npm run check'), 'ordem: instalar, Chromium, check');
     assert.match(wfLimpo, /run:\s*node scripts\/preparar-release\.js --tag "\$TAG" --saida release/);
     assert.match(wfLimpo, /TAG:\s*\$\{\{ github\.ref_name \}\}/, 'o nome da tag passa por uma variável, nunca dentro do comando');
     assert.doesNotMatch(wfLimpo, /run:.*\$\{\{/, 'nenhum comando leva `${{ }}` por dentro (injeção pelo nome da tag)');

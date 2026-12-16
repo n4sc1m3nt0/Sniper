@@ -5,6 +5,7 @@
 // turmas dentro de cada UC nunca muda (é a preferência do aluno).
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { chromiumInstalado, SEM_CHROMIUM } = require('./ajudas/browsers');
 const { ordenarUCs, sinalDeEscassez, linhaDaOrdem } = require('../src/ordemDasUCs');
 const { validarConfig } = require('../src/config');
 
@@ -61,7 +62,8 @@ test('F2: o config aceita "lista" e "escassez" e recusa o resto; vagasVistas é 
     }
 });
 
-test('F2: o bot a sério, contra o mock e em simulação, visita primeiro a UC com menos vagas vistas e di-lo no registo', { timeout: 120_000 }, async () => {
+test('F2: o bot a sério, contra o mock e em simulação, visita primeiro a UC com menos vagas vistas e di-lo no registo', { timeout: 120_000 }, async (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const { correrUmaVez, UCS_DO_MOCK } = require('../src/medir-abertura');
     const ultima = UCS_DO_MOCK[UCS_DO_MOCK.length - 1];
     const r = await correrUmaVez({ atrasoMs: 4000, maisConfig: { ordemDasUCs: 'escassez' }, porUC: { [ultima]: { vagasVistas: 1 } } });

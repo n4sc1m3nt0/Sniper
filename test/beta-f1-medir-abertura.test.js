@@ -5,6 +5,7 @@
 // teu), nunca lê nem toca na tua configuração, no `.env`, na sessão ou no estado.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { chromiumInstalado, SEM_CHROMIUM } = require('./ajudas/browsers');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -90,7 +91,8 @@ test('F1: o ambiente do bot é mínimo e seguro: simulação, mock em 127.0.0.1,
     for (const k of ['ESTADO_PATH', 'AGENDADOR_LOCK_PATH', 'SESSAO_LOCK_PATH']) assert.ok(env[k].startsWith(pasta), `${k} fica na pasta temporária`);
 });
 
-test('F1 contra o mock, a sério: as três UCs ficam prontas a gravar, depois da abertura e em poucos segundos; nada fica no projeto', { timeout: 120_000 }, async () => {
+test('F1 contra o mock, a sério: as três UCs ficam prontas a gravar, depois da abertura e em poucos segundos; nada fica no projeto', { timeout: 120_000 }, async (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const antes = fs.readdirSync(path.join(__dirname, '..')).sort();
     const r = await correrUmaVez({ atrasoMs: 4000, ucs: UCS_DO_MOCK });
     assert.ok(r.aberturaMs > 0);

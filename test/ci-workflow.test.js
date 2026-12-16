@@ -57,6 +57,8 @@ test('corre `npm audit` na raiz e na cli/, depois de instalar e antes do check (
     assert.ok(i('npm --prefix cli ci') < i('npm audit') && i('npm audit') < i('npm run check'), 'ordem: instalar, auditar, check');
 });
 
-test('o CI não acende o browser: não instala o Chromium do Playwright', () => {
-    assert.doesNotMatch(semComentarios, /playwright install/i);
+test('o CI instala o Chromium do Playwright (com as dependências do Ubuntu) antes do check (R494, D412: os limiares de cobertura medem-se com os testes do browser)', () => {
+    assert.match(semComentarios, /run:\s*npx playwright install --with-deps chromium\s*$/m);
+    const i = (/** @type {string} */ s) => semComentarios.indexOf(s);
+    assert.ok(i('npm --prefix cli ci') < i('playwright install') && i('playwright install') < i('npm run check'), 'ordem: instalar, Chromium, check');
 });

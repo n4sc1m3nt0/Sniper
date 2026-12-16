@@ -27,6 +27,8 @@ jobs:
             cli/package-lock.json
       - run: npm ci
       - run: npm --prefix cli ci
+      # R494 (D412): o Chromium do Playwright, como no CI.
+      - run: npx playwright install --with-deps chromium
       - run: npm run check
       - run: npm --prefix cli test
       - run: node scripts/preparar-release.js --tag "$TAG" --saida release

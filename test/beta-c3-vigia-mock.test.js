@@ -4,6 +4,7 @@
 // que marque caixas ou clique em «Gravar»; isso guarda-se pela leitura do código, não aqui.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { chromiumInstalado, SEM_CHROMIUM } = require('./ajudas/browsers');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -26,7 +27,8 @@ test.after(() => {
     fs.rmSync(pasta, { recursive: true, force: true });
 });
 
-test('C3 no mock: lê só as UCs do ciclo, diz a turma que não existe, e aceita «Sem vagas»', { timeout: 60000 }, async () => {
+test('C3 no mock: lê só as UCs do ciclo, diz a turma que não existe, e aceita «Sem vagas»', { timeout: 60000 }, async (t) => {
+    if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const { vigiarComBrowser } = require('../src/vigiaDiaria');
     const ucs = [
         { nome: 'Análise Matemática I', opcoes: ['TP2', 'TP9'] },
