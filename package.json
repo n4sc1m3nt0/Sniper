@@ -8,6 +8,7 @@
     "cli:test": "npm --prefix cli test",
     "cli": "node cli/src/principal.js",
     "comando": "node scripts/instalar-comando.js",
+    "lancar": "node scripts/lancar-r2.js",
     "check": "node scripts/check.js",
     "typecheck": "tsc --noEmit",
     "preflight": "node src/preflight.js",

@@ -117,7 +117,7 @@ test('480: sem dependências pedidas, diz como abrir a CLI; com elas, instala o 
 
 test('480: só descarrega do bucket R2 do projeto e do nodejs.org (R491)', () => {
     const fonte = fs.readFileSync(SCRIPT, 'utf8');
-    const PERMITIDOS = ['https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev', 'https://nodejs.org'];
+    const PERMITIDOS = ['https://sniper.rodrigonascimento.dev', 'https://nodejs.org'];
     const fecha = (/** @type {string} */ u) => (u.split('}').length > u.split('{').length ? u.slice(0, -1) : u); // o «}» final do ${VAR:-…}
     const urls = [...fonte.matchAll(/https:\/\/[^\s"']+/g)].map(m => fecha(m[0]));
     assert.ok(urls.length >= 2);
@@ -149,5 +149,5 @@ test('480: um zip que falha a meio da extração não deixa pasta a meio', () =>
 
 test('480: o README dá o comando de uma linha, com o URL do instalar.sh no bucket R2 (R491)', () => {
     const readme = fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8');
-    assert.ok(readme.includes('curl -fsSL https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev/instalar.sh | bash'));
+    assert.ok(readme.includes('curl -fsSL https://sniper.rodrigonascimento.dev/instalar.sh | bash'));
 });

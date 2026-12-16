@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Instalador do Sniper (R480, D401): um só comando para instalar a beta e abrir a CLI.
-#   curl -fsSL https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev/instalar.sh | bash
+#   curl -fsSL https://sniper.rodrigonascimento.dev/instalar.sh | bash
 # Sem um Node.js 22 ou superior no PATH, descarrega o Node LTS oficial de nodejs.org para ~/.local/share/sniper (R487, D407; sem
 # administrador, e sem mexer noutro Node), com o SHASUMS256 conferido ANTES de extrair. Descarrega o zip da release do bucket R2 do
 # projeto (R491, D409; a versão vem do latest.json) e confere ANTES de extrair o sha256 (chegou inteiro) e a assinatura Ed25519 com a
@@ -11,7 +11,7 @@ set -euo pipefail
 # Compatível com o bash 3.2 do macOS. Variáveis para testes: SNIPER_VERSAO, SNIPER_BASE_URL, SNIPER_CHAVE_PUBLICA, SNIPER_NODE_DIST,
 # SNIPER_SEM_DEPENDENCIAS=1.
 
-BASE_URL="${SNIPER_BASE_URL:-https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev}"
+BASE_URL="${SNIPER_BASE_URL:-https://sniper.rodrigonascimento.dev}"
 NODE_DIST="${SNIPER_NODE_DIST:-https://nodejs.org/dist}"
 # A chave pública Ed25519 das releases (docs/DISTRIBUICAO-R2.md). A privada fica só com o dono.
 CHAVE_OFICIAL='-----BEGIN PUBLIC KEY-----

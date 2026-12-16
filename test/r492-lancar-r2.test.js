@@ -1,0 +1,200 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { gerarParDeChaves, assinarFicheiro } = require('../scripts/assinatura.js');
+const L = require('../scripts/lancar-r2.js');
+
+// R492 (D410, pedido do dono: «faz um só comando, lembra-te que és tu que tratas de tudo»): `npm run lancar` lança a release da ronda
+// no R2. Confere o repositório, cria a tag, corre os testes numa cópia limpa da tag, constrói e assina, envia (o `latest.json` por
+// último) e confere pelo URL público. Aqui o git, o npm, o wrangler e o R2 são falsos: nada sai da máquina.
+
+const VERSAO = '2.1.0-beta.492';
+const TAG = `v${VERSAO}`;
+const BASE = 'https://exemplo.invalid';
+const PAR = gerarParDeChaves();
+
+const temp = (/** @type {string} */ nome) => fs.mkdtempSync(path.join(os.tmpdir(), `sniper-r492-${nome}-`));
+
+function instalarFalso(chave = PAR.publicaPem) {
+    return `#!/usr/bin/env bash\nBASE_URL="\${SNIPER_BASE_URL:-${BASE}}"\nCHAVE_OFICIAL='${chave.trim()}'\n`;
+}
+
+/**
+ * Um mundo falso: o repositório, o npm, o wrangler (que escreve num bucket em memória) e o URL público (que lê desse bucket).
+ * @param {{ ramo?: string, sujo?: string, head?: string, remoto?: string, tagEm?: string|null, testesFalham?: boolean,
+ *   semLogin?: boolean, chaveDoInstalador?: string, publicoAdulterado?: boolean, jaNoR2?: Record<string, Buffer> }} [o]
+ */
+function mundo(o = {}) {
+    const raiz = temp('raiz');
+    fs.writeFileSync(path.join(raiz, 'version.mjs'), `export const APP_VERSION = "${VERSAO}";\n`);
+    const chave = path.join(temp('chave'), 'release.key');
+    fs.writeFileSync(chave, PAR.privadaPem, { mode: 0o600 });
+    /** @type {Map<string, Buffer>} */
+    const bucket = new Map(Object.entries(o.jaNoR2 || {}));
+    /** @type {string[]} */
+    const chamadas = [];
+    /** @type {string[]} */
+    const envios = [];
+    let tagEm = o.tagEm === undefined ? null : o.tagEm;
+    let tagEnviada = false;
+    const head = o.head || 'c0ffee';
+
+    /** @param {string} cmd @param {string[]} args @param {{ cwd?: string }} [op] */
+    function correr(cmd, args, op = {}) {
+        const linha = [cmd, ...args].join(' ');
+        chamadas.push(linha);
+        const ok = (/** @type {string} */ stdout = '') => ({ status: 0, stdout, stderr: '' });
+        const falha = (/** @type {string} */ stderr = 'falhou') => ({ status: 1, stdout: '', stderr });
+        if (cmd === 'git') {
+            const a = args.join(' ');
+            if (a === 'rev-parse --abbrev-ref HEAD') return ok(`${o.ramo || 'main'}\n`);
+            if (a === 'status --porcelain') return ok(o.sujo || '');
+            if (a === 'fetch --quiet origin') return ok();
+            if (a === 'rev-parse HEAD') return ok(`${head}\n`);
+            if (a === 'rev-parse origin/main') return ok(`${o.remoto || head}\n`);
+            if (a === `rev-parse --verify --quiet refs/tags/${TAG}^{commit}`) return tagEm ? ok(`${tagEm}\n`) : falha('');
+            if (a === `tag ${TAG}`) { tagEm = head; return ok(); }
+            if (a === `tag -d ${TAG}`) { tagEm = null; return ok(); }
+            if (a === `push --quiet origin refs/tags/${TAG}`) { tagEnviada = true; return ok(); }
+            if (args[0] === 'clone') {
+                const destino = args[args.length - 1];
+                fs.mkdirSync(path.join(destino, 'scripts'), { recursive: true });
+                fs.writeFileSync(path.join(destino, 'instalar.sh'), instalarFalso(o.chaveDoInstalador));
+                return ok();
+            }
+            return falha(`git inesperado: ${a}`);
+        }
+        const semCafe = cmd === 'caffeinate' ? args.slice(1) : [cmd, ...args];
+        const [c, ...r] = semCafe;
+        if (c === 'npm') {
+            if (o.testesFalham && r.join(' ').includes('check')) return falha('testes vermelhos');
+            return ok();
+        }
+        if (c === 'node' && r[0] === 'scripts/preparar-release.js') {
+            const saida = r[r.indexOf('--saida') + 1];
+            fs.mkdirSync(saida, { recursive: true });
+            const nome = `sniper-v${VERSAO}.zip`;
+            const zip = path.join(saida, nome);
+            fs.writeFileSync(zip, `zip de ${VERSAO}`);
+            fs.writeFileSync(`${zip}.sha256`, `abc  ${nome}\n`);
+            fs.writeFileSync(`${zip}.sig`, `${assinarFicheiro(zip, fs.readFileSync(r[r.indexOf('--chave') + 1], 'utf8'))}\n`);
+            fs.writeFileSync(path.join(saida, 'latest.json'), JSON.stringify({ versao: VERSAO, ficheiro: nome }));
+            fs.writeFileSync(path.join(saida, 'NOTAS.md'), 'notas\n');
+            assert.equal(op.cwd && path.basename(op.cwd), 'sniper', 'constrói na cópia limpa');
+            return ok();
+        }
+        if (c === 'npx' && r.includes('whoami')) return o.semLogin ? ok('You are not authenticated.') : ok('You are logged in with an OAuth Token');
+        if (c === 'npx' && r.includes('put')) {
+            const alvo = r[r.indexOf('put') + 1];
+            const nome = alvo.split('/').slice(1).join('/');
+            bucket.set(nome, fs.readFileSync(r[r.indexOf('--file') + 1]));
+            envios.push(nome);
+            return ok();
+        }
+        return falha(`comando inesperado: ${linha}`);
+    }
+
+    /** @param {string} url */
+    async function descarregar(url) {
+        const nome = new URL(url).pathname.slice(1);
+        const b = bucket.get(nome);
+        if (!b) return null;
+        return o.publicoAdulterado && nome.endsWith('.zip') && envios.length ? Buffer.concat([b, Buffer.from('x')]) : b;
+    }
+
+    return {
+        raiz, chave, bucket, chamadas, envios,
+        get tagEm() { return tagEm; }, get tagEnviada() { return tagEnviada; },
+        opcoes: { raiz, chavePrivada: chave, correr, descarregar, temp: temp('trabalho'), plataforma: 'linux', log: () => {} }
+    };
+}
+
+test('492: lança: testes na cópia limpa antes de enviar, o zip primeiro e o latest.json por último, e confere pelo URL público', async () => {
+    const m = mundo();
+    const r = await L.lancar(m.opcoes);
+    assert.equal(r.versao, VERSAO);
+    assert.equal(r.baseUrl, BASE);
+    assert.deepEqual(m.envios, [`sniper-v${VERSAO}.zip`, `sniper-v${VERSAO}.zip.sha256`, `sniper-v${VERSAO}.zip.sig`, 'NOTAS.md', 'instalar.sh', 'latest.json']);
+    const primeiroEnvio = m.chamadas.findIndex(c => c.includes(' put '));
+    const check = m.chamadas.findIndex(c => c.includes('npm run check'));
+    const cli = m.chamadas.findIndex(c => c.includes('--prefix cli test'));
+    assert.ok(check >= 0 && cli >= 0 && check < primeiroEnvio && cli < primeiroEnvio, 'os testes correm antes de qualquer envio');
+    assert.ok(m.chamadas.every(c => !c.includes('DRY_RUN=false')));
+    assert.equal(m.tagEm, 'c0ffee');
+    assert.ok(m.tagEnviada);
+    assert.deepEqual(fs.readdirSync(m.opcoes.temp), [], 'a cópia limpa apaga-se no fim');
+});
+
+test('492: o latest.json e o instalar.sh vão sem cache; os ficheiros com versão, imutáveis', async () => {
+    const m = mundo();
+    await L.lancar(m.opcoes);
+    const cache = (/** @type {string} */ nome) => {
+        const c = m.chamadas.find(x => x.includes(` sniper-releases/${nome} `));
+        return c && c.split('--cache-control ')[1].split(' --')[0];
+    };
+    assert.equal(cache('latest.json'), 'no-cache');
+    assert.equal(cache('instalar.sh'), 'no-cache');
+    assert.match(String(cache(`sniper-v${VERSAO}.zip`)), /immutable/);
+});
+
+test('492: com os testes vermelhos não envia nada, não empurra a tag e apaga a tag que criou', async () => {
+    const m = mundo({ testesFalham: true });
+    await assert.rejects(L.lancar(m.opcoes), /testes/);
+    assert.deepEqual(m.envios, []);
+    assert.equal(m.tagEnviada, false);
+    assert.equal(m.tagEm, null);
+});
+
+for (const [caso, o, erro] of /** @type {const} */ ([
+    ['fora do main', { ramo: 'outro' }, /main/],
+    ['com alterações por gravar', { sujo: ' M README.md\n' }, /alterações/],
+    ['com o HEAD por enviar', { remoto: 'deadbeef' }, /origin\/main/],
+    ['com a tag noutro commit', { tagEm: 'deadbeef' }, /tag/],
+    ['sem sessão do wrangler', { semLogin: true }, /wrangler login/]
+])) {
+    test(`492: ${caso}, para antes de clonar e não envia nada`, async () => {
+        const m = mundo(o);
+        await assert.rejects(L.lancar(m.opcoes), erro);
+        assert.ok(!m.chamadas.some(c => c.startsWith('git clone')), 'não clonou');
+        assert.deepEqual(m.envios, []);
+    });
+}
+
+test('492: sem a chave privada, para logo', async () => {
+    const m = mundo();
+    await assert.rejects(L.lancar({ ...m.opcoes, chavePrivada: path.join(temp('nada'), 'nao-existe.key') }), /chave privada/);
+    assert.deepEqual(m.chamadas, []);
+});
+
+test('492: se a assinatura não confere com a chave do instalar.sh da tag, não envia nada', async () => {
+    const m = mundo({ chaveDoInstalador: gerarParDeChaves().publicaPem });
+    await assert.rejects(L.lancar(m.opcoes), /assinatura/);
+    assert.deepEqual(m.envios, []);
+});
+
+test('492: se já há no R2 um zip desta versão com outros bytes, recusa sobrepô-lo', async () => {
+    const m = mundo({ jaNoR2: { [`sniper-v${VERSAO}.zip`]: Buffer.from('outro zip') } });
+    await assert.rejects(L.lancar(m.opcoes), /já está no R2/);
+    assert.deepEqual(m.envios, []);
+});
+
+test('492: se o que se descarrega do URL público não é igual ao enviado, falha e diz qual', async () => {
+    const m = mundo({ publicoAdulterado: true });
+    await assert.rejects(L.lancar(m.opcoes), new RegExp(`sniper-v${VERSAO.replaceAll('.', '\\.')}\\.zip`));
+});
+
+test('492: lê o BASE_URL e a chave pública do instalar.sh; o do repositório é o domínio do projeto', () => {
+    const texto = instalarFalso();
+    assert.equal(L.baseUrlDoInstalador(texto), BASE);
+    assert.equal(L.chaveDoInstalador(texto).trim(), PAR.publicaPem.trim());
+    const real = fs.readFileSync(path.join(__dirname, '..', 'instalar.sh'), 'utf8');
+    assert.equal(L.baseUrlDoInstalador(real), 'https://sniper.rodrigonascimento.dev');
+    assert.throws(() => L.baseUrlDoInstalador('nada'), /BASE_URL/);
+});
+
+test('492: o package.json tem `npm run lancar`', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+    assert.equal(pkg.scripts.lancar, 'node scripts/lancar-r2.js');
+});

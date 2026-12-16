@@ -13,7 +13,7 @@ Para instalar o bot noutro computador teu, ou para um colega o instalar no dele.
 Abre o Terminal e cola:
 
 ```bash
-curl -fsSL https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev/instalar.sh | bash
+curl -fsSL https://sniper.rodrigonascimento.dev/instalar.sh | bash
 ```
 
 O instalador traz o Node.js se faltar, descarrega a release mais recente, confere o sha256 e a assinatura antes de extrair, instala em `~/Sniper` e abre a CLI. Depois segue do passo 3 abaixo (o `.env`, o `config.json` e o login).

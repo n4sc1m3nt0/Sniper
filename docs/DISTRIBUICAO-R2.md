@@ -18,10 +18,13 @@
   confere o sha256 **e** a assinatura com a `CHAVE_PUBLICA` embutida, antes de extrair; a assinatura é obrigatória
   (`test/r491-instalar-r2.test.js`). O `curl` do `README.md` e do `docs/INSTALAR-NOUTRO-COMPUTADOR.md` aponta ao R2.
   A primeira release no R2 é a v2.1.0-beta.491, enviada com o `wrangler` (abaixo).
+- **Feito** (R492): o domínio `sniper.rodrigonascimento.dev` e o lançamento num só comando, `npm run lancar`
+  (`scripts/lancar-r2.js`, `test/r492-lancar-r2.test.js`).
 
 ## Os valores (reais)
 
-- **`BASE_URL` (URL público do bucket):** `https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev`
+- **`BASE_URL` (URL público do bucket):** `https://sniper.rodrigonascimento.dev` — domínio próprio ligado ao bucket
+  `sniper-releases` (R492, D410). O endereço `r2.dev` do bucket fica desligado (tinha limite de pedidos).
 - **Chave pública Ed25519** (vai embutida no `instalar.sh` como `CHAVE_PUBLICA`):
 
   ```
@@ -59,21 +62,30 @@ O `wrangler` não se instala: corre por `npx`, fora do `package.json`. As GitHub
 
 ## O procedimento de lançar uma release (o agente, autónomo, à ordem do dono)
 
-1. Criar e empurrar a tag `vX.Y.Z` (a `APP_VERSION` tem de bater certo).
-2. Construir **e assinar** a pasta da release:
-   ```
-   node scripts/preparar-release.js --tag vX.Y.Z --saida release --chave /Users/rodrigonascimento/sniper-release.key
-   ```
-   Fica `release/` com o `sniper-vX.Y.Z.zip`, o `.sha256`, o `.sig`, o `latest.json` (com `assinatura`) e `NOTAS.md`.
-3. Enviar para o R2 (com a credencial acima) o zip, o `.sha256`, o `.sig`, o `instalar.sh` **da tag**
-   (`git show vX.Y.Z:instalar.sh`) e, **por último**, o `latest.json` — assim o instalador nunca vê uma versão cujos
-   ficheiros ainda não chegaram. As versões antigas ficam no bucket (cada uma tem o seu nome).
-4. Confirmar pelo URL público que os ficheiros descarregados têm o sha256 da pasta `release/` e que a assinatura
-   confere com a `CHAVE_PUBLICA`.
-5. Confirmar, de uma máquina limpa, que `curl -fsSL "$BASE_URL/instalar.sh" | bash` instala e verifica (gate do dono).
+Depois do commit e do push da ronda (CLAUDE.md §4), um só comando:
 
-Nota: o domínio `r2.dev` é o endereço de desenvolvimento da Cloudflare, com limite de pedidos; chega para a beta. Para
-o site (C6.3) liga-se um domínio próprio ao bucket e troca-se o `BASE_URL` (no instalador, no README e neste documento).
+```
+npm run lancar
+```
+
+O `scripts/lancar-r2.js` faz tudo pela ordem e para ao primeiro problema, sem enviar nada:
+
+1. confere a chave privada (`~/sniper-release.key`, ou `SNIPER_CHAVE_PRIVADA`), o ramo `main` limpo e igual ao
+   `origin/main`, a tag `v<APP_VERSION>` (nova, ou já no HEAD) e a sessão do `wrangler`;
+2. cria a tag, clona-a para uma pasta temporária e corre lá `npm ci`, `npm run check` e os testes da CLI, com
+   `DRY_RUN=true` (no macOS, com o `caffeinate`, para o Mac não adormecer a meio);
+3. constrói e assina a release (`scripts/preparar-release.js --chave`) e confere a assinatura com a chave do
+   `instalar.sh` da tag;
+4. recusa sobrepor no R2 um zip desta versão com outros bytes; empurra a tag; envia o zip, o `.sha256`, o `.sig`, o
+   `NOTAS.md`, o `instalar.sh` e, por último, o `latest.json` (estes dois e as notas sem cache; os ficheiros com versão,
+   imutáveis);
+5. descarrega cada ficheiro do URL público e confere que é igual, byte a byte, ao enviado.
+
+Se o `wrangler` não tiver sessão, o comando para e pede `npx wrangler login` (abre o browser; o dono aprova). O teste
+numa máquina limpa (`curl -fsSL "$BASE_URL/instalar.sh" | bash`, com as dependências e a CLI) é um gate do dono.
+
+Nota: o site (C6.3) pode viver no mesmo nome (`sniper.rodrigonascimento.dev`), com um Worker à frente que serve as
+páginas e deixa os ficheiros da release ao R2; os caminhos dos ficheiros não mudam.
 
 O GitHub guarda a fonte (privada) e pode continuar a ter uma release por compatibilidade; o caminho oficial de
 instalação passa a ser o R2.
