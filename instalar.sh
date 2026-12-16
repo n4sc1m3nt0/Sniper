@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Instalador do Sniper (R480, D401): um só comando para instalar a beta e abrir a CLI.
-#   curl -fsSL https://raw.githubusercontent.com/n4sc1m3nt0/Sniper/main/instalar.sh | bash
+#   curl -fsSL https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev/instalar.sh | bash
 # Sem um Node.js 22 ou superior no PATH, descarrega o Node LTS oficial de nodejs.org para ~/.local/share/sniper (R487, D407; sem
-# administrador, e sem mexer noutro Node), com o SHASUMS256 conferido ANTES de extrair. Descarrega o zip da release mais recente do GitHub
-# (pré-releases incluídas), confere o sha256 ANTES de extrair, extrai para ~/Sniper (ou ~/Sniper-<versão> se essa já existir; nunca
-# escreve por cima de nada), instala as dependências e o Chromium, cria o comando «sniper» (R484) e abre a CLI. Não lê nem envia nada teu: a conta só se pede depois, na CLI, e fica no teu computador.
-# Compatível com o bash 3.2 do macOS. Variáveis para testes: SNIPER_VERSAO, SNIPER_API_URL, SNIPER_DOWNLOAD_URL, SNIPER_NODE_DIST,
+# administrador, e sem mexer noutro Node), com o SHASUMS256 conferido ANTES de extrair. Descarrega o zip da release do bucket R2 do
+# projeto (R491, D409; a versão vem do latest.json) e confere ANTES de extrair o sha256 (chegou inteiro) e a assinatura Ed25519 com a
+# CHAVE_PUBLICA abaixo (veio de quem tem a chave privada; obrigatória: sem ela, ou se não conferir, não instala nada). Extrai para
+# ~/Sniper (ou ~/Sniper-<versão> se essa já existir; nunca escreve por cima de nada), instala as dependências e o Chromium, cria o
+# comando «sniper» (R484) e abre a CLI. Não lê nem envia nada teu: a conta só se pede depois, na CLI, e fica no teu computador.
+# Compatível com o bash 3.2 do macOS. Variáveis para testes: SNIPER_VERSAO, SNIPER_BASE_URL, SNIPER_CHAVE_PUBLICA, SNIPER_NODE_DIST,
 # SNIPER_SEM_DEPENDENCIAS=1.
 
-REPO="n4sc1m3nt0/Sniper"
-API_URL="${SNIPER_API_URL:-https://api.github.com/repos/${REPO}/releases?per_page=10}"
-DOWNLOAD_URL="${SNIPER_DOWNLOAD_URL:-https://github.com/${REPO}/releases/download}"
+BASE_URL="${SNIPER_BASE_URL:-https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev}"
 NODE_DIST="${SNIPER_NODE_DIST:-https://nodejs.org/dist}"
+# A chave pública Ed25519 das releases (docs/DISTRIBUICAO-R2.md). A privada fica só com o dono.
+CHAVE_OFICIAL='-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
+-----END PUBLIC KEY-----'
+CHAVE_PUBLICA="${SNIPER_CHAVE_PUBLICA:-$CHAVE_OFICIAL}"
 
 erro() { printf 'Sniper: %s\n' "$1" >&2; exit 1; }
 precisa() { command -v "$1" >/dev/null 2>&1 || erro "falta o comando «$1». $2"; }
@@ -74,16 +79,21 @@ else
     export PATH
 fi
 
-# 2. A versão: a pedida em SNIPER_VERSAO, ou a release mais recente (a primeira da lista, pré-releases incluídas).
+# 2. A versão: a pedida em SNIPER_VERSAO, ou a do latest.json do R2. O nome do zip é sempre sniper-v<versão>.zip; um latest.json que
+#    diga outro não passa.
 if [ -n "${SNIPER_VERSAO:-}" ]; then
-    tag="v${SNIPER_VERSAO#v}"
+    versao="${SNIPER_VERSAO#v}"
 else
-    lista="$(curl -fsSL "$API_URL")" || erro "não consegui ver as releases no GitHub. Confirma a ligação à internet e tenta de novo."
-    tag="$(printf '%s\n' "$lista" | grep -o '"tag_name": *"[^"]*"' | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')"
-    [ -n "$tag" ] || erro "não encontrei nenhuma release do Sniper no GitHub."
+    curl -fsSL "${BASE_URL}/latest.json" -o "${tmp}/latest.json" || erro "não consegui ler a release mais recente (latest.json). Confirma a ligação à internet e tenta de novo."
+    lido="$(node -e '
+        const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+        if (typeof j.versao !== "string" || j.ficheiro !== "sniper-v" + j.versao + ".zip") process.exit(1);
+        process.stdout.write(j.versao);
+    ' "${tmp}/latest.json" 2>/dev/null)" || erro "o latest.json da release não se percebe: não instalei nada."
+    versao="$lido"
 fi
-case "$tag" in v[0-9]*.[0-9]*.[0-9]*) ;; *) erro "versão inválida: ${tag}." ;; esac
-versao="${tag#v}"
+case "$versao" in [0-9]*.[0-9]*.[0-9]*) ;; *) erro "versão inválida: ${versao}." ;; esac
+case "$versao" in *[!0-9A-Za-z.-]*) erro "versão inválida: ${versao}." ;; esac
 nome="sniper-v${versao}.zip"
 
 # 3. A pasta: ~/Sniper, ou ~/Sniper-<versão>; nunca uma que já exista.
@@ -91,14 +101,23 @@ destino="${HOME}/Sniper"
 [ -e "$destino" ] && destino="${HOME}/Sniper-${versao}"
 [ -e "$destino" ] && erro "a pasta ${destino} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr este comando."
 
-# 4. Descarregar e conferir o sha256 antes de extrair.
+# 4. Descarregar e conferir o sha256 e a assinatura antes de extrair.
 echo "A descarregar o Sniper ${versao}..."
-curl -fsSL "${DOWNLOAD_URL}/${tag}/${nome}" -o "${tmp}/${nome}" || erro "não consegui descarregar ${nome}."
-curl -fsSL "${DOWNLOAD_URL}/${tag}/${nome}.sha256" -o "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
+curl -fsSL "${BASE_URL}/${nome}" -o "${tmp}/${nome}" || erro "não consegui descarregar ${nome}."
+curl -fsSL "${BASE_URL}/${nome}.sha256" -o "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
 esperado="$(awk '{ print $1; exit }' "${tmp}/${nome}.sha256")"
 obtido="$(sha256_de "${tmp}/${nome}")"
 [ -n "$esperado" ] && [ "$esperado" = "$obtido" ] || erro "o sha256 do zip não bate com o da release: não instalei nada. Tenta de novo; se repetir, avisa quem te enviou o Sniper."
 echo "sha256 conferido."
+curl -fsSL "${BASE_URL}/${nome}.sig" -o "${tmp}/${nome}.sig" || erro "não consegui descarregar a assinatura de ${nome}: não instalei nada."
+SNIPER_CHAVE="$CHAVE_PUBLICA" node -e '
+    const fs = require("fs"), crypto = require("crypto");
+    try {
+        const sig = Buffer.from(fs.readFileSync(process.argv[2], "utf8").trim(), "base64");
+        process.exit(crypto.verify(null, fs.readFileSync(process.argv[1]), process.env.SNIPER_CHAVE, sig) ? 0 : 1);
+    } catch (_) { process.exit(1); }
+' "${tmp}/${nome}" "${tmp}/${nome}.sig" || erro "a assinatura do zip não confere: não instalei nada. Não foi a release oficial que chegou; avisa quem te enviou o Sniper."
+echo "assinatura conferida."
 
 # 5. Extrair para uma pasta temporária e só depois pôr no sítio.
 unzip -q "${tmp}/${nome}" -d "${tmp}/sniper"

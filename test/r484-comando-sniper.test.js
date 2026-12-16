@@ -8,8 +8,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { releaseR2, ambienteR2 } = require('./ajudas/release-r2.js');
 const { textoDoLancador, ficheiroDoShell, instalarComando, MARCA } = require('../scripts/instalar-comando');
 
 const RAIZ = path.join(__dirname, '..');
@@ -112,23 +112,19 @@ test('R484: o package.json tem `npm run comando`, e o README explica o Â«sniperÂ
 });
 
 test('R484: o instalar.sh cria o comando depois de extrair, e no fim diz para escrever sniper', () => {
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-r484-rel-'));
-    const conteudo = path.join(base, 'conteudo');
-    fs.mkdirSync(path.join(conteudo, 'scripts'), { recursive: true });
-    fs.mkdirSync(path.join(conteudo, 'cli', 'src'), { recursive: true });
-    fs.copyFileSync(path.join(RAIZ, 'scripts', 'instalar-comando.js'), path.join(conteudo, 'scripts', 'instalar-comando.js'));
-    fs.writeFileSync(path.join(conteudo, 'cli', 'src', 'principal.js'), "console.log('CLI ' + JSON.stringify(process.argv.slice(2)));\n");
-    const versao = '2.1.0-beta.484';
-    const pastaTag = path.join(base, 'download', `v${versao}`);
-    fs.mkdirSync(pastaTag, { recursive: true });
-    const zip = path.join(pastaTag, `sniper-v${versao}.zip`);
-    assert.equal(spawnSync('zip', ['-q', '-r', zip, '.'], { cwd: conteudo }).status, 0);
-    fs.writeFileSync(`${zip}.sha256`, `${crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex')}  sniper-v${versao}.zip\n`);
-    fs.writeFileSync(path.join(base, 'releases.json'), JSON.stringify([{ tag_name: `v${versao}` }]));
+    const rel = releaseR2({
+        versao: '2.1.0-beta.484', prefixo: 'sniper-r484',
+        conteudo: pasta => {
+            fs.mkdirSync(path.join(pasta, 'scripts'), { recursive: true });
+            fs.mkdirSync(path.join(pasta, 'cli', 'src'), { recursive: true });
+            fs.copyFileSync(path.join(RAIZ, 'scripts', 'instalar-comando.js'), path.join(pasta, 'scripts', 'instalar-comando.js'));
+            fs.writeFileSync(path.join(pasta, 'cli', 'src', 'principal.js'), "console.log('CLI ' + JSON.stringify(process.argv.slice(2)));\n");
+        }
+    });
     const casa = casaFalsa();
     const r = spawnSync('bash', [path.join(RAIZ, 'instalar.sh')], {
         encoding: 'utf8',
-        env: { PATH: process.env.PATH, HOME: casa, SHELL: '/bin/zsh', SNIPER_API_URL: `file://${base}/releases.json`, SNIPER_DOWNLOAD_URL: `file://${base}/download`, SNIPER_SEM_DEPENDENCIAS: '1' }
+        env: { PATH: process.env.PATH, HOME: casa, SHELL: '/bin/zsh', ...ambienteR2(rel), SNIPER_SEM_DEPENDENCIAS: '1' }
     });
     assert.equal(r.status, 0, r.stderr);
     const lancador = path.join(casa, '.local', 'bin', 'sniper');

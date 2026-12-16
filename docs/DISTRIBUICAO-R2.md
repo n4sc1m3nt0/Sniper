@@ -14,10 +14,10 @@
   **opcional** no `scripts/preparar-release.js` (`--chave <pem>` grava o `.sig` e põe `assinatura` no `latest.json`;
   sem chave nada muda).
 - **Feito** (R490): o par de chaves gerado, os valores reais aqui gravados (abaixo).
-- **Por fazer, só no momento de lançar uma release** (o dono dá a ordem; o agente faz tudo): enviar os ficheiros
-  para o R2 e apontar o `instalar.sh` ao R2. **Falta uma credencial de escrita do R2** — ver «O que falta».
-- **De propósito por mexer:** o `instalar.sh` continua a ir buscar a release ao GitHub. Enquanto o R2 estiver
-  vazio, apontá-lo ao R2 partiria a instalação. A troca faz-se **depois** do primeiro envio, no mesmo momento.
+- **Feito** (R491): o `instalar.sh` vai buscar a release ao R2 (`$BASE_URL/latest.json` e os ficheiros ao lado) e
+  confere o sha256 **e** a assinatura com a `CHAVE_PUBLICA` embutida, antes de extrair; a assinatura é obrigatória
+  (`test/r491-instalar-r2.test.js`). O `curl` do `README.md` e do `docs/INSTALAR-NOUTRO-COMPUTADOR.md` aponta ao R2.
+  O envio faz-se pelo **conector Cloudflare** da sessão (endpoint «Upload Object» da API), sem token S3.
 
 ## Os valores (reais)
 
@@ -40,31 +40,20 @@ Gerar um par novo (só se for preciso; escreve a privada fora do repositório e 
 node -e "const a=require('./scripts/assinatura.js'); const p=a.gerarParDeChaves(); require('fs').writeFileSync('/Users/rodrigonascimento/sniper-release.key', p.privadaPem, {mode:0o600}); console.log(p.publicaPem)"
 ```
 
-## O que falta: a credencial de escrita do R2
+## A credencial de escrita do R2
 
-Para escrever num bucket R2 privado é preciso uma credencial da conta Cloudflare do dono — não há forma de a
-contornar, e é a única coisa que o agente não consegue criar sozinho. O dono cria-a uma vez; o agente trata do
-resto (incluindo instalar a ferramenta de envio) no momento de lançar.
+Para escrever no bucket é preciso uma credencial da conta Cloudflare do dono. Há dois caminhos:
 
-1. No painel da Cloudflare: **R2 → Manage R2 API Tokens → Create API token**, com permissão **Object Read & Write**
-   e, de preferência, limitado ao bucket desta distribuição.
-2. Guarda os três valores que ele dá — **Access Key ID**, **Secret Access Key** e o **endpoint S3** da conta
-   (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
-3. Põe-nos onde uma ferramenta os lê sem o agente os imprimir — ex.: `~/.aws/credentials`, num perfil `[sniper-r2]`:
+1. **O conector Cloudflare da sessão** (usado na R491): o dono autoriza-o uma vez com `/mcp`; o agente envia cada
+   ficheiro com `PUT /accounts/{account_id}/r2/buckets/sniper-releases/objects/{nome}` (o «Upload Object» da API).
+   Não há token para guardar nem segredo no disco. O bucket chama-se `sniper-releases`.
+2. **Um token S3 do R2** (alternativa, se o conector não estiver disponível): no painel da Cloudflare, **R2 → Manage
+   R2 API Tokens → Create API token**, com **Object Read & Write** limitado ao bucket. O dono põe o Access Key ID e o
+   Secret num perfil `[sniper-r2]` do `~/.aws/credentials` (o agente nunca lê o Secret), e o envio faz-se com o
+   `rclone` ou o `aws` CLI contra `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
 
-   ```
-   [sniper-r2]
-   aws_access_key_id = <Access Key ID>
-   aws_secret_access_key = <Secret Access Key>
-   ```
-
-   O Secret é um segredo: escreve-o tu, o agente nunca o lê (como a palavra-passe da universidade).
-   O `~/.aws/credentials` não entra no git nem numa conversa.
-
-> O `wrangler` **não** está instalado no Mac. No momento de lançar, o agente instala a ferramenta de envio que
-> precisar (`rclone` ou o `aws` CLI, ambos falam o S3 do R2 com o perfil acima) — ou usa o conector Cloudflare, se
-> a sessão desse momento o tiver. As GitHub Actions estão sem faturação, por isso o envio é sempre local, não por CI;
-> e a CI do projeto mantém-se sem segredos (o `release.yml` não publica).
+O `wrangler` **não** está instalado no Mac e não é preciso. As GitHub Actions estão sem faturação, por isso o envio
+é sempre local, não por CI; e a CI do projeto mantém-se sem segredos (o `release.yml` não publica).
 
 ## O procedimento de lançar uma release (o agente, autónomo, à ordem do dono)
 
@@ -74,16 +63,15 @@ resto (incluindo instalar a ferramenta de envio) no momento de lançar.
    node scripts/preparar-release.js --tag vX.Y.Z --saida release --chave /Users/rodrigonascimento/sniper-release.key
    ```
    Fica `release/` com o `sniper-vX.Y.Z.zip`, o `.sha256`, o `.sig`, o `latest.json` (com `assinatura`) e `NOTAS.md`.
-3. Enviar para o R2 (com a credencial acima) o `latest.json`, o zip, o `.sha256`, o `.sig` e o `instalar.sh`.
-4. **Só na primeira vez:** mudar o `instalar.sh` para ir buscar a `"$BASE_URL/latest.json"` e aos ficheiros em
-   `"$BASE_URL/<ficheiro>"`, conferir o sha256 **e** a assinatura (com a `CHAVE_PUBLICA` embutida, verificação
-   **obrigatória** — se o `.sig` faltar ou não conferir, o instalador pára), e apontar o `curl` do `README.md` e do
-   `docs/INSTALAR-NOUTRO-COMPUTADOR.md` ao `BASE_URL`. A verificação Ed25519 usa o Node que o próprio instalador já
-   garante (D407); como o zip ainda não está extraído, a função de verificar vai inline (não dá para `require` do
-   `scripts/assinatura.js` antes de extrair). Acrescentar um teste do instalador (padrão do `test/r480-instalar.test.js`)
-   que sirva um `latest.json` + zip + `.sig` de mentira de um servidor local e confirme: assinatura boa → instala;
-   adulterada → pára; sem `.sig` → pára.
-5. Confirmar, de uma máquina limpa, que `curl -fsSL "$BASE_URL/instalar.sh" | bash` instala e verifica.
+3. Enviar para o R2 (com a credencial acima) o zip, o `.sha256`, o `.sig`, o `instalar.sh` **da tag**
+   (`git show vX.Y.Z:instalar.sh`) e, **por último**, o `latest.json` — assim o instalador nunca vê uma versão cujos
+   ficheiros ainda não chegaram. As versões antigas ficam no bucket (cada uma tem o seu nome).
+4. Confirmar pelo URL público que os ficheiros descarregados têm o sha256 da pasta `release/` e que a assinatura
+   confere com a `CHAVE_PUBLICA`.
+5. Confirmar, de uma máquina limpa, que `curl -fsSL "$BASE_URL/instalar.sh" | bash` instala e verifica (gate do dono).
+
+Nota: o domínio `r2.dev` é o endereço de desenvolvimento da Cloudflare, com limite de pedidos; chega para a beta. Para
+o site (C6.3) liga-se um domínio próprio ao bucket e troca-se o `BASE_URL` (no instalador, no README e neste documento).
 
 O GitHub guarda a fonte (privada) e pode continuar a ter uma release por compatibilidade; o caminho oficial de
 instalação passa a ser o R2.

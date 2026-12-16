@@ -6,6 +6,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { instalarComando } = require('../scripts/instalar-comando.js');
+const { releaseR2, scriptNodeFalso, ambienteR2 } = require('./ajudas/release-r2.js');
 
 // R487 (D407, pedido do dono: o comando de instalação traz também o Node). Sem um Node 22 ou superior no PATH, o `instalar.sh`
 // descarrega o Node LTS oficial de nodejs.org para `~/.local/share/sniper/node-<versão>-<so>-<arq>`, confere o SHASUMS256 ANTES de
@@ -14,8 +15,6 @@ const { instalarComando } = require('../scripts/instalar-comando.js');
 const RAIZ = path.join(__dirname, '..');
 const SCRIPT = path.join(RAIZ, 'instalar.sh');
 const VERSAO = '2.1.0-beta.487';
-const TAG = `v${VERSAO}`;
-const NOME = `sniper-v${VERSAO}.zip`;
 const LTS = 'v26.9.9';
 const SO = process.platform === 'darwin' ? 'darwin' : 'linux';
 const ARQ = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -29,23 +28,22 @@ const sha = (/** @type {string} */ ficheiro) => crypto.createHash('sha256').upda
  * @param {{ shaDoNodeErrado?: boolean, versaoQueONodeDiz?: string, indice?: string }} [opcoes]
  */
 function cenario({ shaDoNodeErrado = false, versaoQueONodeDiz = LTS, indice } = {}) {
-    const base = temp('base');
-    const conteudo = path.join(base, 'conteudo');
-    fs.mkdirSync(conteudo);
-    fs.writeFileSync(path.join(conteudo, 'version.mjs'), `export const APP_VERSION = "${VERSAO}";\n`);
-    fs.mkdirSync(path.join(conteudo, 'scripts'));
-    fs.writeFileSync(path.join(conteudo, 'scripts', 'instalar-comando.js'), '// o instalar.sh corre-o com o node do PATH; o node falso só diz a versão\n');
-    const pastaTag = path.join(base, 'download', TAG);
-    fs.mkdirSync(pastaTag, { recursive: true });
-    const zip = path.join(pastaTag, NOME);
-    assert.equal(spawnSync('zip', ['-q', '-r', zip, '.'], { cwd: conteudo }).status, 0, 'zip');
-    fs.writeFileSync(`${zip}.sha256`, `${sha(zip)}  ${NOME}\n`);
-    fs.writeFileSync(path.join(base, 'releases.json'), JSON.stringify([{ tag_name: TAG, prerelease: true }]));
+    const rel = releaseR2({
+        versao: VERSAO, prefixo: 'sniper-r487',
+        conteudo: pasta => {
+            fs.writeFileSync(path.join(pasta, 'version.mjs'), `export const APP_VERSION = "${VERSAO}";\n`);
+            fs.mkdirSync(path.join(pasta, 'scripts'));
+            fs.writeFileSync(path.join(pasta, 'scripts', 'instalar-comando.js'), '// o instalar.sh corre-o com o node do PATH; o node falso só diz a versão\n');
+        }
+    });
+    const base = rel.base;
 
     const dist = path.join(base, 'dist');
     const obra = path.join(base, 'obra', PASTA_NODE, 'bin');
     fs.mkdirSync(obra, { recursive: true });
-    fs.writeFileSync(path.join(obra, 'node'), `#!/bin/sh\necho ${versaoQueONodeDiz}\n`, { mode: 0o755 });
+    // Diz a versão no `-v` e quando corre o instalar-comando.js (para o teste ver que foi ele a correr); o resto (a verificação da
+    // assinatura, R491) passa ao Node verdadeiro.
+    fs.writeFileSync(path.join(obra, 'node'), `#!/bin/sh\ncase "$1" in -v|*instalar-comando.js) echo ${versaoQueONodeDiz}; exit 0 ;; esac\nexec "${process.execPath}" "$@"\n`, { mode: 0o755 });
     fs.mkdirSync(path.join(dist, LTS), { recursive: true });
     const tarball = path.join(dist, LTS, `${PASTA_NODE}.tar.gz`);
     assert.equal(spawnSync('tar', ['-czf', tarball, '-C', path.join(base, 'obra'), PASTA_NODE]).status, 0, 'tar');
@@ -58,23 +56,22 @@ function cenario({ shaDoNodeErrado = false, versaoQueONodeDiz = LTS, indice } = 
         '{"version":"v24.0.0","date":"2026-10-01","files":["osx-arm64-tar"],"npm":"11.0.0","lts":"Jod","security":false}',
         ']'
     ].join('\n'));
-    return { base, casa: temp('casa') };
+    return { ...rel, casa: temp('casa') };
 }
 
 /** Um `node` falso, para fingir a versão instalada. */
 function nodeFalso(/** @type {string} */ versao) {
     const pasta = temp('node');
-    fs.writeFileSync(path.join(pasta, 'node'), `#!/bin/sh\necho ${versao}\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(pasta, 'node'), scriptNodeFalso(versao), { mode: 0o755 });
     return pasta;
 }
 
-function instalar(/** @type {{ base: string, casa: string }} */ { base, casa }, { caminho = `${nodeFalso('v20.11.1')}:${process.env.PATH}`, dist = `file://${base}/dist` } = {}) {
+function instalar(/** @type {{ base: string, casa: string, chavePublica: string }} */ c, { caminho = `${nodeFalso('v20.11.1')}:${process.env.PATH}`, dist = `file://${c.base}/dist` } = {}) {
     return spawnSync('bash', [SCRIPT], {
         encoding: 'utf8',
         env: {
-            PATH: caminho, HOME: casa,
-            SNIPER_API_URL: `file://${base}/releases.json`,
-            SNIPER_DOWNLOAD_URL: `file://${base}/download`,
+            PATH: caminho, HOME: c.casa,
+            ...ambienteR2(c),
             SNIPER_NODE_DIST: dist,
             SNIPER_SEM_DEPENDENCIAS: '1'
         }
@@ -87,7 +84,7 @@ test('487: sem Node 22 no PATH, descarrega o Node LTS mais recente para ~/.local
     const c = cenario();
     const r = instalar(c);
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(spawnSync(path.join(pastaDoNode(c.casa), 'bin', 'node'), { encoding: 'utf8' }).stdout.trim(), LTS, 'o LTS, não o v27 nem o v24');
+    assert.equal(spawnSync(path.join(pastaDoNode(c.casa), 'bin', 'node'), ['-v'], { encoding: 'utf8' }).stdout.trim(), LTS, 'o LTS, não o v27 nem o v24');
     assert.match(r.stdout, /sha256 do Node\.js conferido/);
     assert.match(r.stdout, new RegExp(`Node\\.js ${LTS.replaceAll('.', '\\.')} instalado em`));
     assert.ok(fs.existsSync(path.join(c.casa, 'Sniper', 'version.mjs')));

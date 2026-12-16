@@ -8,7 +8,17 @@ Para instalar o bot noutro computador teu, ou para um colega o instalar no dele.
 - **Nunca vem, e cada pessoa cria o seu:** `.env`, `config.json` (ou `configs/<perfil>.json`), `auth.json`, `estado.json`, `capturas/`, `outputs/` e os registos. São da conta de quem os criou; não os copies de uma máquina para outra nem de um colega.
 - O `auth.json` é uma sessão da conta. Na máquina nova faz um login novo (`npm run login-manual`) em vez de o copiares.
 
-## Passos
+## Com um comando (macOS e Linux)
+
+Abre o Terminal e cola:
+
+```bash
+curl -fsSL https://pub-b879e03b9ca94c8093a689912c9b3642.r2.dev/instalar.sh | bash
+```
+
+O instalador traz o Node.js se faltar, descarrega a release mais recente, confere o sha256 e a assinatura antes de extrair, instala em `~/Sniper` e abre a CLI. Depois segue do passo 3 abaixo (o `.env`, o `config.json` e o login).
+
+## Passos (à mão)
 
 1. Instala o [Node.js](https://nodejs.org) 22 ou superior.
 2. Descompacta a release, entra na pasta e corre `npm install` e depois `npx playwright install chromium`.
