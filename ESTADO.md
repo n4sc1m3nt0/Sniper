@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.502 (round 502)
+**Current version:** v2.1.0-beta.503 (round 503)
+
+**Last updated (round 503):** **A demonstração do site com cenários inteiros** (pedido do dono): cada volta conta outro cenário (hora H, horas, UCs e turmas, preferências, tempos, disciplinas, destino do resultado). Visto no browser em três voltas e publicado. **Open decisions (R503): nenhuma.** **Próxima tarefa:** o que o dono pedir sobre o site.
 
 **Last updated (round 502):** **O Início mais limpo e o mockup novo** (pedido do dono): saem o «Uso responsável» e a etiqueta do InforEstudante; o mockup passa a ser a app inteira da CLI (com o painel do iA e a versão), gerado por `site/scripts/ecra.mjs`; as disciplinas da demonstração mudam a cada volta. Visto no browser e publicado. **Quando a CLI mudar de aspeto:** `node site/scripts/ecra.mjs`, build e deploy. **Open decisions (R502): nenhuma.** **Próxima tarefa:** o que o dono pedir sobre o site.
 
@@ -103,7 +105,7 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 ## Next up
 
-**Open decisions (R502): nenhuma** (D396 a D399, D407 e D411 aceites com `ok`; D412 pedida pelo dono; D400 a D402, D404 a D406 e D408 a D410 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** a segunda volta do site (a demonstração animada do iA, D417). **A 6 de janeiro de 2027** (D410): o dono torna o repositório privado; tira-se da `docs/REFERENCIA.md` o «git clone» (saiu do README na R495) e apaga-se a release v2.1.0-beta.487 do GitHub. **Só do dono, à parte:** experimentar `curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash` numa máquina nova; guardar a `~/sniper-release.key` no gestor de palavras-passe; correr `npm run comando` na cópia dele (muda o `~/.zshrc`); o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R503): nenhuma** (D396 a D399, D407 e D411 aceites com `ok`; D412 pedida pelo dono; D400 a D402, D404 a D406 e D408 a D410 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** a segunda volta do site (a demonstração animada do iA, D417). **A 6 de janeiro de 2027** (D410): o dono torna o repositório privado; tira-se da `docs/REFERENCIA.md` o «git clone» (saiu do README na R495) e apaga-se a release v2.1.0-beta.487 do GitHub. **Só do dono, à parte:** experimentar `curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash` numa máquina nova; guardar a `~/sniper-release.key` no gestor de palavras-passe; correr `npm run comando` na cópia dele (muda o `~/.zshrc`); o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 
