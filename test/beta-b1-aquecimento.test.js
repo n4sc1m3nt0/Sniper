@@ -18,9 +18,9 @@ test('B1: um valor escrito no config conta (também em texto)', () => {
     assert.equal(minutosDeAquecimento({ warmupMinutos: '3' }), 3);
 });
 
-test('B1: o README diz o mesmo valor por omissão que o código', () => {
-    const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+test('B1: a referência técnica diz o mesmo valor por omissão que o código (R495: a tabela saiu do README)', () => {
+    const readme = fs.readFileSync(path.join(__dirname, '..', 'docs', 'REFERENCIA.md'), 'utf8');
     const linha = readme.split('\n').find(l => l.includes('`warmupMinutos`'));
-    assert.ok(linha, 'o README documenta o warmupMinutos');
+    assert.ok(linha, 'a referência documenta o warmupMinutos');
     assert.match(linha, new RegExp(`por omissão, ${AQUECIMENTO_POR_OMISSAO_MIN} min`));
 });

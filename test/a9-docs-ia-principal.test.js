@@ -13,8 +13,8 @@ const ler = (...p) => fs.readFileSync(path.join(RAIZ, ...p), 'utf8');
 
 test('o README apresenta o iA como o caminho principal da CLI, em linguagem simples', () => {
     const readme = ler('README.md');
-    const m = readme.match(/^## O iA, o caminho principal\n([\s\S]*?)(?=^## )/m);
-    assert.ok(m, 'falta a secção «O iA, o caminho principal» no README');
+    const m = readme.match(/^## O iA\b[^\n]*\n([\s\S]*?)(?=^## )/m); // R495: o título mudou com o tom novo do README
+    assert.ok(m, 'falta a secção do iA no README');
     const corpo = m[1];
     assert.match(corpo, /npm run cli/, 'a secção não diz como se abre');
     assert.match(corpo, /Enter/, 'a secção não diz que o Enter do estado abre o iA');
@@ -25,8 +25,8 @@ test('o README apresenta o iA como o caminho principal da CLI, em linguagem simp
     assert.ok(!/\bD\d{2,3}\b|modelo de linguagem|\bregra \d\b/.test(corpo), 'a secção do README tem jargão do desenvolvimento (D…, regra N, modelo de linguagem)');
 });
 
-test('o README já não deixa a linha do `npm run cli` sem dizer que o Enter abre o iA', () => {
-    const linha = ler('README.md').split('\n').find(l => l.startsWith('| `npm run cli` |'));
+test('a referência técnica já não deixa a linha do `npm run cli` sem dizer que o Enter abre o iA (R495: a tabela saiu do README)', () => {
+    const linha = ler('docs', 'REFERENCIA.md').split('\n').find(l => l.startsWith('| `npm run cli` |'));
     assert.ok(linha, 'falta a linha do npm run cli');
     assert.match(linha, /iA/, 'a linha do `npm run cli` não menciona o iA');
 });
