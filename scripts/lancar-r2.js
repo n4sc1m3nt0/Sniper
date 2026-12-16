@@ -61,6 +61,17 @@ async function descarregarDeVerdade(url) {
 }
 
 /**
+ * A versão da primeira entrada da página Versões (`VERSOES` em `site/src/dados.ts`), ou null se não houver.
+ * @param {string} raiz
+ */
+function primeiraVersaoDoSite(raiz) {
+    const ficheiro = path.join(raiz, 'site', 'src', 'dados.ts');
+    if (!fs.existsSync(ficheiro)) return null;
+    const lista = fs.readFileSync(ficheiro, 'utf8').split(/export const VERSOES\b/)[1];
+    return lista?.match(/versao:\s*'([^']+)'/)?.[1] ?? null;
+}
+
+/**
  * @param {{ raiz?: string, chavePrivada?: string, correr?: Correr, descarregar?: (url: string) => Promise<Buffer|null>,
  *   temp?: string, plataforma?: string, log?: (texto: string) => void }} [p]
  */
@@ -69,6 +80,11 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
     if (!fs.existsSync(chavePrivada)) throw new Error(`Não encontrei a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
     const versao = versaoDoApp(raiz);
     const tag = `v${versao}`;
+    const noSite = primeiraVersaoDoSite(raiz);
+    if (noSite !== versao) {
+        throw new Error(`A página Versões do site começa por ${noSite ? `v${noSite}` : 'nada'}, não por ${tag}: escreve em site/src/dados.ts `
+            + 'o que mudou para quem usa, publica o site e faz o commit antes de lançar.');
+    }
     const git = (/** @type {string[]} */ args, cwd = raiz) => correr('git', args, { cwd });
     const exigir = (/** @type {Resultado} */ r, /** @type {string} */ msg) => {
         if (r.status !== 0) throw new Error(`${msg}${r.stderr.trim() ? `: ${r.stderr.trim().slice(-400)}` : ''}`);

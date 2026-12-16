@@ -24,11 +24,14 @@ function instalarFalso(chave = PAR.publicaPem) {
 /**
  * Um mundo falso: o repositório, o npm, o wrangler (que escreve num bucket em memória) e o URL público (que lê desse bucket).
  * @param {{ ramo?: string, sujo?: string, head?: string, remoto?: string, tagEm?: string|null, testesFalham?: boolean,
- *   semLogin?: boolean, chaveDoInstalador?: string, publicoAdulterado?: boolean, jaNoR2?: Record<string, Buffer> }} [o]
+ *   semLogin?: boolean, chaveDoInstalador?: string, publicoAdulterado?: boolean, jaNoR2?: Record<string, Buffer>,
+ *   versaoNoSite?: string }} [o]
  */
 function mundo(o = {}) {
     const raiz = temp('raiz');
     fs.writeFileSync(path.join(raiz, 'version.mjs'), `export const APP_VERSION = "${VERSAO}";\n`);
+    fs.mkdirSync(path.join(raiz, 'site', 'src'), { recursive: true });
+    fs.writeFileSync(path.join(raiz, 'site', 'src', 'dados.ts'), `export const VERSOES = [\n    {\n        versao: '${o.versaoNoSite ?? VERSAO}', data: 'hoje',\n        pontos: []\n    },\n    {\n        versao: '2.1.0-beta.491', data: 'ontem',\n        pontos: []\n    }\n];\n`);
     const chave = path.join(temp('chave'), 'release.key');
     fs.writeFileSync(chave, PAR.privadaPem, { mode: 0o600 });
     /** @type {Map<string, Buffer>} */
@@ -161,6 +164,16 @@ for (const [caso, o, erro] of /** @type {const} */ ([
         assert.deepEqual(m.envios, []);
     });
 }
+
+// Pedido do dono (depois da 509, que saiu sem entrada na página Versões): o lançador recusa uma versão que o site ainda não descreve.
+test('492: se a página Versões do site não começa por esta versão, para logo, sem tocar no git', async () => {
+    const m = mundo({ versaoNoSite: '2.1.0-beta.491' });
+    await assert.rejects(L.lancar(m.opcoes), /página Versões[\s\S]*2\.1\.0-beta\.491[\s\S]*site\/src\/dados\.ts/);
+    assert.deepEqual(m.chamadas, []);
+    fs.rmSync(path.join(m.raiz, 'site', 'src', 'dados.ts'));
+    await assert.rejects(L.lancar(m.opcoes), /página Versões/, 'sem o ficheiro também para');
+    assert.deepEqual(m.chamadas, []);
+});
 
 test('492: sem a chave privada, para logo', async () => {
     const m = mundo();

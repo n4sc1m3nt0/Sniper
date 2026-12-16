@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.509 (round 509)
+**Current version:** v2.1.0-beta.510 (round 510)
+
+**Last updated (round 510):** **O lançador exige a versão na página Versões** (pedido do dono, depois de a 509 sair sem entrada no site): o `npm run lancar` para antes de tocar no git se a primeira entrada de `VERSOES` em `site/src/dados.ts` não for a versão a lançar. Teste novo, visto a falhar, e um mutante vermelho. Corridos só o `test/r492-lancar-r2.test.js`, os testes da versão e os dois `tsc`. **Open decisions (R510): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 509):** **A demonstração com os ecrãs reais da CLI** (D417, segunda volta; as três decisões aceites com `ok`): no Início, a imagem fixa dá lugar a seis ecrãs gravados dos componentes da CLI (`site/scripts/demo.mjs`), com um passador que não passa sozinho. Visto no browser (computador e telemóvel) e publicado. **Open decisions (R509): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
