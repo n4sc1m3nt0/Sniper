@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createElement as h } from 'react';
 
-// C5.5m (AC, custo em repouso, R394): a CONSOLA relia e reprocessava o fim do `agendador.log` a cada 250 ms mesmo sem nada a mudar, e devolvia um array novo de cada vez,
+// C5.5m (AC, custo em repouso, R394): a Consola relia e reprocessava o fim do `agendador.log` a cada 250 ms mesmo sem nada a mudar, e devolvia um array novo de cada vez,
 // o que obrigava a app a redesenhar-se a 4 Hz em repouso (7,5 % de CPU no estado sem dados, medido na R369). `criarLeitorDaConsola` compara o `mtime` e o tamanho antes de ler e,
 // se nada mudou, devolve o MESMO array da leitura anterior (o React não redesenha). Só lê; nunca escreve. Dados inventados, numa pasta temporária.
 process.env.FORCE_COLOR = '3';

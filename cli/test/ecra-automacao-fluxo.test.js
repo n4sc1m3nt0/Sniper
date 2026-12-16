@@ -48,7 +48,7 @@ test('plano: diz o que vai mudar, a hora H, o despertar e o estado atual, e pede
     const { a, quadro } = montarFluxo();
     try {
         const q = quadro();
-        assert.match(q, /AUTOMAÇÃO/);
+        assert.match(q, /Automação/);
         assert.match(q, /LaunchAgents/);
         assert.match(q, /2027-02-15 11:00:00/);
         assert.match(q, /02\/15\/27 09:30:00/);
@@ -127,7 +127,7 @@ test('«remover» só vale quando há algo para tirar', async () => {
     try {
         await com.escrever('remover'); await com.premir(ENTER); await esperar(250);
         assert.deepEqual(com.chamadas, ['remover']);
-        assert.match(com.quadro(), /AUTOMAÇÃO REMOVIDA/);
+        assert.match(com.quadro(), /Automação removida/);
     } finally { com.a.unmount(); }
 });
 
@@ -135,7 +135,7 @@ test('fim com sucesso: passos feitos, o despertar e o lembrete da corrente; o Es
     const { a, escrever, premir, quadro, terminou } = montarFluxo();
     try {
         await escrever('sim'); await premir(ENTER); await esperar(250);
-        assert.match(quadro(), /PRONTO/);
+        assert.match(quadro(), /Pronto ─/);
         assert.match(quadro(), /Mac acorda às 02\/15\/27 09:30:00/);
         assert.match(quadro(), /à corrente e a tampa aberta/);
         await premir(ESC);
@@ -149,7 +149,7 @@ test('a correr: mostra o contador, avisa que está ocupado e o Esc não fecha; a
     const { a, escrever, premir, quadro, terminou, ocupacoes } = montarFluxo({ acao });
     try {
         await escrever('sim'); await premir(ENTER); await esperar(150);
-        assert.match(quadro(), /A INSTALAR/);
+        assert.match(quadro(), /a instalar/);
         assert.match(quadro(), /À espera há \d+ s/);
         assert.equal(ocupacoes.at(-1), true);
         await premir(ESC);
@@ -167,7 +167,7 @@ test('falha: mostra o passo que falhou com a frase fixa e o motivo limpo de esca
     const plist = montarFluxo({ acao: () => ({ ok: false, passo: 'plist', motivo: 'EACCES \u001B[31mvermelho\u001B[0m' }) });
     try {
         await plist.escrever('sim'); await plist.premir(ENTER); await esperar(250);
-        assert.match(plist.quadro(), /NÃO FICOU TUDO FEITO/);
+        assert.match(plist.quadro(), /Não ficou tudo feito/);
         assert.match(plist.quadro(), /Não consegui escrever o ficheiro do agente/);
         assert.match(plist.quadro(), /EACCES vermelho/);
         assert.doesNotMatch(plist.a.lastFrame(), /\u001B\[31mvermelho/, 'o escape do site não passa');
@@ -184,7 +184,7 @@ test('uma ação que rebenta mostra o motivo (limpo) e deixa voltar; fechar a me
     const r = montarFluxo({ acao: () => { throw new Error('boom'); } });
     try {
         await r.escrever('sim'); await r.premir(ENTER); await esperar(250);
-        assert.match(r.quadro(), /NÃO FICOU TUDO FEITO/);
+        assert.match(r.quadro(), /Não ficou tudo feito/);
         await r.premir(ESC);
         assert.equal(r.terminou(), 1);
     } finally { r.a.unmount(); }
@@ -235,12 +235,12 @@ test('a app: a linha Automação das Configurações abre o plano; `q` e `?` esc
     const { a, quadro, premir, chamadas } = montarApp();
     try {
         await abrirAutomacao(premir);
-        assert.match(quadro(), /AUTOMAÇÃO/);
+        assert.match(quadro(), /Automação/);
         await premir('q'); await premir('?');
         assert.match(quadro(), /q\?▏/);
-        assert.match(quadro(), /AUTOMAÇÃO/, 'a app não fechou');
+        assert.match(quadro(), /Automação/, 'a app não fechou');
         await premir(ESC); await premir(ESC);
-        assert.match(quadro(), /ALVOS/);
+        assert.match(quadro(), /Alvos/);
         assert.deepEqual(chamadas, []);
     } finally { a.unmount(); }
 });
@@ -253,7 +253,7 @@ test('a app: a automação instala com «sim» e lê o estado do computador de c
         for (const c of 'sim') await premir(c);
         await premir(ENTER); await esperar(250);
         assert.deepEqual(chamadas, ['instalar']);
-        assert.match(quadro(), /PRONTO/);
+        assert.match(quadro(), /Pronto ─/);
         await premir(ESC); await premir(ENTER);
         // 4 = a leitura do sinal do `iA ●` ao arrancar (A8b, D326) + a que se faz depois da ação + as duas aberturas do ecrã (cada abertura lê o computador)
         assert.equal(leituras, 4);

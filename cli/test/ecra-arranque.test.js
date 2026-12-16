@@ -63,14 +63,14 @@ test('barra de passos: ✓ nos feitos, ● no atual, ○ nos que faltam; quatro 
     const passos = [{ nome: 'Conta', feito: true }, { nome: 'Turmas', feito: false }, { nome: 'Ensaio', feito: false }, { nome: 'Pronto', feito: false }];
     const t = texto(render(h(BarraDePassos, { passos, atual: 2 })).lastFrame());
     assert.match(t, /✓ Conta.*● Turmas.*○ Ensaio.*○ Pronto/);
-    assert.match(texto(vindas({})), /PASSO 1 DE 4/);
-    assert.match(texto(vindas({ comAutomacao: true })), /PASSO 1 DE 5/);
+    assert.match(texto(vindas({})), /Passo 1 de 4/);
+    assert.match(texto(vindas({ comAutomacao: true })), /Passo 1 de 5/);
     assert.match(texto(vindas({ comAutomacao: true })), /○ Automação/);
 });
 
 test('boas-vindas: com a conta feita o passo atual é o 2; «Ensaio», «Automação» e «Pronto» nunca contam como feitos', () => {
     const t = texto(vindas({ credenciais: completas, turmasPorEscolher: 3, comAutomacao: true }));
-    assert.match(t, /PASSO 2 DE 5/);
+    assert.match(t, /Passo 2 de 5/);
     assert.match(t, /✓ Conta/);
     assert.match(t, /● Turmas/);
     for (const nome of ['Ensaio', 'Automação', 'Pronto']) assert.doesNotMatch(t, new RegExp(`✓ ${nome}`), nome);
@@ -89,7 +89,7 @@ test('boas-vindas: honestas (D138): o ensaio entra no site real e não grava; na
 
 test('arranque: utilizador e palavra-passe só como «preenchido» ou «em falta», sem valores; diz onde ficam', () => {
     const t = lido(arranque({ existe: true, utilizador: true, palavraPasse: false }));
-    assert.match(t, /CREDENCIAIS/);
+    assert.match(t, /Credenciais/);
     assert.match(t, /✓ Utilizador +preenchido/);
     assert.match(t, /○ Palavra-passe +em falta/);
     assert.match(t, /\.env desta pasta/);
@@ -133,7 +133,7 @@ const tudo = { arranque: nada, boasVindas: { turmasPorEscolher: 5 }, comAutomaca
 test('App: no primeiro arranque abre nas boas-vindas, Enter leva ao arranque e, sem credenciais, outro Enter vai ao Estado em demonstração (R224, U8; R327, U14b-1)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
     assert.match(texto(lastFrame()), /Página 1 de 4/);
     await vaiAoArranque(stdin);
-    assert.match(texto(lastFrame()), /CREDENCIAIS/);
+    assert.match(texto(lastFrame()), /Credenciais/);
     stdin.write('\r');
     await esperar();
     assert.match(texto(lastFrame()), /DEMONSTRAÇÃO/, 'sem configuração obrigatória: vai ao Estado, marcado como demonstração');
@@ -146,11 +146,11 @@ test('App: `s` salta tudo e vai direto ao estado; depois o `?` já abre a ajuda'
     assert.match(texto(lastFrame()), /Pronto para a hora H/);
     stdin.write('?');
     await esperar();
-    assert.match(texto(lastFrame()), /AJUDA/);
+    assert.match(texto(lastFrame()), /Ajuda/);
 }));
 
 test('App: com só `arranque` (--arranque) abre no arranque; sem nenhum dos dois abre no estado, como antes', async () => {
-    await comApp({ arranque: completas }, async ({ lastFrame }) => assert.match(texto(lastFrame()), /CREDENCIAIS/));
+    await comApp({ arranque: completas }, async ({ lastFrame }) => assert.match(texto(lastFrame()), /Credenciais/));
     await comApp({}, async ({ lastFrame }) => assert.match(texto(lastFrame()), /Pronto para a hora H/));
 });
 
@@ -210,12 +210,12 @@ test('entrada: fora do macOS (automação indisponível) ou com a leitura a falh
 
 test('App (R204, D191, D225): do arranque, o Esc volta às boas-vindas e outro Enter leva-o de novo ao arranque', () => comApp(tudo, async ({ lastFrame, stdin }) => {
     await vaiAoArranque(stdin);
-    assert.match(texto(lastFrame()), /CREDENCIAIS/);
+    assert.match(texto(lastFrame()), /Credenciais/);
     stdin.write('\u001B');
     await esperar(80);
-    assert.match(texto(lastFrame()), /PASSO 1 DE 4/, 'o Esc volta um nível');
-    assert.doesNotMatch(texto(lastFrame()), /CREDENCIAIS/);
+    assert.match(texto(lastFrame()), /Passo 1 de 4/, 'o Esc volta um nível');
+    assert.doesNotMatch(texto(lastFrame()), /Credenciais/);
     stdin.write('\r');
     await esperar();
-    assert.match(texto(lastFrame()), /CREDENCIAIS/);
+    assert.match(texto(lastFrame()), /Credenciais/);
 }));

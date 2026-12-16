@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // R212 (U6d, D194, D229, F18 da auditoria): o ecrã das turmas usava um terço do ecrã. A 100×30 ou mais passa a ter duas colunas, como o estado:
-// a lista à esquerda (a largura do estado, 68 a 100 colunas) e à direita o painel «ORDEM ESCOLHIDA» (um grupo por linha, com o sinal do estado)
+// a lista à esquerda (a largura do estado, 68 a 100 colunas) e à direita o painel «Ordem escolhida» (um grupo por linha, com o sinal do estado)
 // e uma linha de ajuda. Abaixo de 100×30 fica uma só coluna, como estava. O fim ganhou o seu painel na R213 (`u6e-fim-das-turmas.test.js`); o ecrã sem grupos não muda.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -42,12 +42,12 @@ const ESTADO = { indice: 2, cursor: 1, marcadas: ['PL3'], escolhas: [['TP2', 'TP
 const desenhar = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: PROPOSTA, ...ESTADO, ...extra, colunas, linhas })).lastFrame();
 const ESQUERDA = 68; // 100 - 2 - 28 - 2, a mesma largura do estado
 
-test('a 100×30 o título da lista e o painel «ORDEM ESCOLHIDA» estão na mesma linha, o painel à direita da lista', () => {
+test('a 100×30 o título da lista e o painel «Ordem escolhida» estão na mesma linha, o painel à direita da lista', () => {
     const linhas = simples(desenhar());
-    const linha = linhas.find(l => l.includes('TURMAS'));
-    assert.ok(linha, 'há uma linha com TURMAS');
-    assert.ok(linha.includes('ORDEM ESCOLHIDA'), `o painel está na linha do título: «${linha}»`);
-    assert.ok(linha.indexOf('ORDEM ESCOLHIDA') >= ESQUERDA, `o painel começa depois da lista (coluna ${linha.indexOf('ORDEM ESCOLHIDA')})`);
+    const linha = linhas.find(l => l.includes('Turmas'));
+    assert.ok(linha, 'há uma linha com Turmas');
+    assert.ok(linha.includes('Ordem escolhida'), `o painel está na linha do título: «${linha}»`);
+    assert.ok(linha.indexOf('Ordem escolhida') >= ESQUERDA, `o painel começa depois da lista (coluna ${linha.indexOf('Ordem escolhida')})`);
 });
 
 test('o painel diz cada grupo: ✔ com a ordem, – saltado, ▸ o que está aberto; nunca só a cor', () => {
@@ -82,7 +82,7 @@ test('o fundo de realce só pinta a coluna da lista, nunca o painel', () => {
 
 test('o painel começa a seguir ao título, não no meio do ecrã: a lista continua onde estava', () => {
     const linhas = simples(desenhar());
-    const i = linhas.findIndex(l => l.includes('TURMAS'));
+    const i = linhas.findIndex(l => l.includes('Turmas'));
     assert.match(linhas[i + 1], /^ Física · PL/);
     assert.match(linhas[i + 2], /PL1/);
 });
@@ -97,7 +97,7 @@ test('o ecrã continua a ter a altura e a largura do terminal e nenhuma linha pa
 
 for (const [colunas, linhas] of [[99, 30], [100, 29], [80, 24]]) {
     test(`a ${colunas}×${linhas} fica uma só coluna, sem o painel`, () => {
-        assert.ok(!simples(desenhar({}, colunas, linhas)).join('\n').includes('ORDEM ESCOLHIDA'));
+        assert.ok(!simples(desenhar({}, colunas, linhas)).join('\n').includes('Ordem escolhida'));
     });
 }
 
@@ -118,17 +118,17 @@ test('um nome de grupo comprido corta-se no painel e não parte a linha da lista
     for (const l of quadro) assert.ok([...l].length <= 100);
 });
 
-test('o fim («ORDEM ESCOLHIDA», com o painel «GRAVAR» desde a R213) e o ecrã sem grupos: o título «ORDEM ESCOLHIDA» uma só vez, nenhum painel sem grupos', () => {
+test('o fim («Ordem escolhida», com o painel «Gravar» desde a R213) e o ecrã sem grupos: o título «Ordem escolhida» uma só vez, nenhum painel sem grupos', () => {
     const fim = simples(desenhar({ indice: 3, escolhas: [['TP2'], null, ['PL1']], marcadas: [] })).join('\n');
-    assert.equal(fim.split('ORDEM ESCOLHIDA').length - 1, 1);
+    assert.equal(fim.split('Ordem escolhida').length - 1, 1);
     const vazio = simples(desenhar({ proposta: { erro: null, grupos: [], jaPreenchidas: 0 } })).join('\n');
-    assert.ok(!vazio.includes('ORDEM ESCOLHIDA'));
+    assert.ok(!vazio.includes('Ordem escolhida'));
 });
 
-test('com um só grupo o painel não resume nada (sem sinais, sem «ORDEM ESCOLHIDA») e fica só a ajuda', () => {
+test('com um só grupo o painel não resume nada (sem sinais, sem «Ordem escolhida») e fica só a ajuda', () => {
     const um = { erro: null, grupos: [GRUPOS[0]], jaPreenchidas: 0 };
     const direita = simples(desenhar({ proposta: um, indice: 0, cursor: 0, marcadas: [], escolhas: [] })).map(l => l.slice(ESQUERDA)).join('\n');
-    assert.ok(!direita.includes('ORDEM ESCOLHIDA'));
+    assert.ok(!direita.includes('Ordem escolhida'));
     assert.ok(!/[▸✔–]/.test(direita));
     assert.match(direita, /preferência/);
 });

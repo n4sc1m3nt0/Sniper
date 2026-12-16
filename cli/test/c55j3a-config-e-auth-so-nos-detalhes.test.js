@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 
 // C5.5j-3a (AC-U9, D385 a D388, R398): os nomes `config.json` e `auth.json` deixam de aparecer no texto principal do iA (autopiloto) e das Configurações
-// e passam a ver-se nos DETALHES («d» no Estado), que são os detalhes técnicos. Fica de fora, de propósito: a frase do bloco «mais detalhes» do iA (a2/a3, que se
+// e passam a ver-se nos Detalhes («d» no Estado), que são os detalhes técnicos. Fica de fora, de propósito: a frase do bloco «mais detalhes» do iA (a2/a3, que se
 // abre com `d`), que é ela própria um detalhe técnico, e as linhas que vêm do script (`resumoDaProposta`), que a CLI só repassa. A j-3b trata do resto.
 // O texto novo é um RASCUNHO para o dono rever (D387): estes testes fixam o SÍTIO dos nomes, não as palavras.
 process.env.FORCE_COLOR = '3';

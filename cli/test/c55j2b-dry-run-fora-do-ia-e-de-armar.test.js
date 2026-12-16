@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // C5.5j-2b (AC-U9, D385 a D388, R397): o nome `DRY_RUN` deixa de aparecer nas frases do iA (autopiloto), de armar a gravação real e do ecrã da automação;
-// o nome técnico fica só nos DETALHES (R396, c55j2a). O texto novo é um RASCUNHO para o dono rever (D387): estes testes fixam o SÍTIO do nome, não as palavras.
+// o nome técnico fica só nos Detalhes (R396, c55j2a). O texto novo é um RASCUNHO para o dono rever (D387): estes testes fixam o SÍTIO do nome, não as palavras.
 // Dizer «simulação» e «gravação real» continua obrigatório onde se pede um «sim»: quem confirma tem de saber o que muda no `.env`.
 const FICHEIROS = ['../src/ecra-autopiloto.js', '../src/armar-gravacao.js', '../src/ecra-automacao.js'];
 const semComentarios = texto => texto.split('\n').map(l => l.replace(/\s\/\/.*$/u, '')).filter(l => !l.trimStart().startsWith('//') && !l.trimStart().startsWith('*') && !l.trimStart().startsWith('/*')).join('\n');

@@ -52,7 +52,7 @@ const PAINEL = {
 };
 
 function PainelDasCredenciais({ passo }) {
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'ONDE FICA', largura: DIREITA }),
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Onde fica', largura: DIREITA }),
         ...(PAINEL[passo] ?? PAINEL.erro).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, l)));
 }
 
@@ -79,8 +79,8 @@ export function EcraCredenciais({ modo, hora = '', passo, codigo = '', detalhe =
         ...Cabecalho({ estado: { modo, hora }, interior }),
         branco('sp1'),
         largo
-            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, secao('credenciais', 'CREDENCIAIS', esq - 2), ...corpo), h(PainelDasCredenciais, { passo }))
-            : h(Box, { key: 'corpo', flexDirection: 'column' }, secao('credenciais', 'CREDENCIAIS', interior), ...corpo),
+            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, secao('credenciais', 'Credenciais', esq - 2), ...corpo), h(PainelDasCredenciais, { passo }))
+            : h(Box, { key: 'corpo', flexDirection: 'column' }, secao('credenciais', 'Credenciais', interior), ...corpo),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: TECLAS[passo] ?? TECLAS.erro }));
 }

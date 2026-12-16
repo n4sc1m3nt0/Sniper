@@ -19,8 +19,8 @@ const montar = extra => {
     return { a, falso, quadro: () => semCor(a.lastFrame()), premir: async t => { a.stdin.write(t); await esperar(); } };
 };
 
-test('o mapa e o trilho conhecem o ecrã «autopiloto»: título da janela e ESTADO › AUTOPILOTO', () => {
-    assert.deepEqual(trilhoDoEcra({ ecra: 'autopiloto' }), ['ESTADO', 'AUTOPILOTO']);
+test('o mapa e o trilho conhecem o ecrã «autopiloto»: título da janela e Estado › Autopiloto', () => {
+    assert.deepEqual(trilhoDoEcra({ ecra: 'autopiloto' }), ['Estado', 'Autopiloto']);
     assert.equal(tituloDaJanela({ ecra: 'autopiloto', modo: 'simulacao' }), 'sniper - Autopiloto');
 });
 
@@ -36,11 +36,11 @@ test('no estado, `i` abre o aviso do autopiloto, não lança nada sem o «sim»,
     const { a, quadro, premir, falso } = montar();
     try {
         await premir('i');
-        assert.match(quadro(), /AUTOPILOTO · SITE REAL/);
-        assert.match(quadro(), /ESTADO › AUTOPILOTO/);
+        assert.match(quadro(), /Autopiloto · site real/);
+        assert.match(quadro(), /Estado › Autopiloto/);
         assert.equal(falso.lancamentos, 0);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /AUTOPILOTO/);
+        assert.doesNotMatch(quadro(), /Autopiloto/);
     } finally { a.unmount(); }
 });
 
@@ -59,7 +59,7 @@ test('a ajuda e os detalhes também oferecem o `i`, e `i` abre-se a partir deles
         await premir('?');
         assert.match(quadro(), /i iA|autopiloto/);
         await premir('i');
-        assert.match(quadro(), /AUTOPILOTO · SITE REAL/);
+        assert.match(quadro(), /Autopiloto · site real/);
     } finally { a.unmount(); }
 });
 

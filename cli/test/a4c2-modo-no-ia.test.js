@@ -41,7 +41,7 @@ async function ateAoConfigEscrito({ modoEnv, escreverModo, escrito = true, comMo
 test('com DRY_RUN=false no .env diz que gravaria a sério e pede «sim» próprio para escrever DRY_RUN=true', async () => {
     const t = await ateAoConfigEscrito({ modoEnv: 'gravacao' });
     const q = t.quadro();
-    assert.match(q, /CONFIG ESCRITO/);
+    assert.match(q, /Config escrito/);
     assert.match(q, /em gravação real/);
     assert.match(q, /GRAVARIA A SÉRIO/);
     assert.match(q, /Escreve sim e carrega em Enter para escrever a simulação no \.env/);
@@ -89,7 +89,7 @@ test('uma falha ao escrever mostra só o código e diz que o .env ficou como est
 test('com a simulação já escrita (DRY_RUN=true) não há fase do modo', async () => {
     const t = await ateAoConfigEscrito({ modoEnv: 'simulacao-escrita' });
     const q = t.quadro();
-    assert.match(q, /CONFIG ESCRITO/);
+    assert.match(q, /Config escrito/);
     assert.doesNotMatch(q, /DRY_RUN/);
     await t.escrever('sim'); await t.premir(ENTER);
     assert.equal(t.chamadas.length, 0);
@@ -104,7 +104,7 @@ test('com o config.json por escrever não se fala do modo', async () => {
 test('sem os leitores do modo o ecrã é o de antes', async () => {
     const t = await ateAoConfigEscrito({ comModo: false });
     const q = t.quadro();
-    assert.match(q, /CONFIG ESCRITO/);
+    assert.match(q, /Config escrito/);
     assert.doesNotMatch(q, /DRY_RUN/);
 });
 

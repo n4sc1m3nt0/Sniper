@@ -27,7 +27,7 @@ test('Configurações: com o iA disponível, a linha do iA vem no topo, antes da
     const q = lido(configuracoes({ comAutopiloto: true }));
     assert.match(q, /iA .*Esc.* i\b/);
     assert.ok(q.indexOf('iA ') < q.indexOf('Credenciais'), 'a linha do iA fica antes da primeira linha');
-    assert.ok(q.indexOf('CONFIGURAÇÕES') < q.indexOf('iA '), 'e depois do título do ecrã');
+    assert.ok(q.indexOf('Configurações') < q.indexOf('iA '), 'e depois do título do ecrã');
 });
 
 test('Configurações: sem o iA disponível a linha não existe e nada promete a tecla i', () => {
@@ -75,14 +75,14 @@ test('na App: com o iA ligado, as Configurações mostram a linha do iA; sem ele
     await esperar();
     com.stdin.write('c');
     await esperar();
-    assert.match(lido(com.lastFrame()), /CONFIGURAÇÕES/);
+    assert.match(lido(com.lastFrame()), /Configurações/);
     assert.match(lido(com.lastFrame()), /iA .*Esc.* i\b/);
     cleanup();
     const sem = render(h(App, PROPS));
     await esperar();
     sem.stdin.write('c');
     await esperar();
-    assert.match(lido(sem.lastFrame()), /CONFIGURAÇÕES/);
+    assert.match(lido(sem.lastFrame()), /Configurações/);
     assert.doesNotMatch(lido(sem.lastFrame()), /iA .*Esc.* i\b/);
     cleanup();
 });

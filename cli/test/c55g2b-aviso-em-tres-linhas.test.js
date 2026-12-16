@@ -22,7 +22,7 @@ function fluxo(extra = {}) {
 /** As linhas de texto do aviso: as que não estão vazias entre o título e o campo do «sim». */
 const linhasDoAviso = quadro => {
     const l = quadro.split('\n').map(x => x.trim());
-    const de = l.findIndex(x => x.includes('AUTOPILOTO · SITE REAL'));
+    const de = l.findIndex(x => x.includes('Autopiloto · site real'));
     const ate = l.findIndex(x => x.includes('Escreve sim'));
     return l.slice(de + 1, ate).filter(Boolean);
 };

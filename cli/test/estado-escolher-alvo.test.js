@@ -77,19 +77,19 @@ test('estado: a escolha sobrevive às releituras (segue o nome) e sem escolha a 
     } finally { m.a.unmount(); }
 });
 
-test('Enter abre os detalhes com o alvo escolhido (ALVO n/N e o detalhe inteiro); ↓ nos detalhes muda-o; Esc volta ao estado na mesma escolha', async () => {
+test('Enter abre os detalhes com o alvo escolhido (Alvo n/N e o detalhe inteiro); ↓ nos detalhes muda-o; Esc volta ao estado na mesma escolha', async () => {
     const m = montar(incerta);
     try {
         await m.premir(CIMA); // Bases de Dados
         await m.premir(ENTER);
-        assert.match(m.quadro(), /DETALHES/);
-        assert.match(m.quadro(), /ALVO\s+3\/5/);
+        assert.match(m.quadro(), /Detalhes/);
+        assert.match(m.quadro(), /Alvo\s+3\/5/);
         assert.match(m.quadro(), /Bases de Dados[\s\S]*assegurado/);
         await m.premir(BAIXO);
-        assert.match(m.quadro(), /ALVO\s+4\/5/);
+        assert.match(m.quadro(), /Alvo\s+4\/5/);
         assert.match(m.quadro(), /gravações sem confirmação: 1/, 'o detalhe inteiro do incerto');
         await m.premir(ESC);
-        assert.match(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /Alvos/);
         assert.match(m.marcada(), /04 .*Redes de Computadores/, 'o Esc volta com a escolha dos detalhes');
     } finally { m.a.unmount(); }
 });
@@ -99,7 +99,7 @@ test('o `d` continua a abrir os detalhes e mostra também o alvo escolhido; a `�
     try {
         await m.premir(BAIXO);
         await m.premir('d');
-        assert.match(m.quadro(), /ALVO\s+2\/5/);
+        assert.match(m.quadro(), /Alvo\s+2\/5/);
         assert.match(m.marcada(), /Programação II/);
     } finally { m.a.unmount(); }
 });
@@ -108,7 +108,7 @@ test('sem alvos (sem dados) ↑↓ e Enter não fazem nada: nem abrem os detalhe
     const m = montar(vazio);
     try {
         await m.premir(BAIXO); await m.premir(CIMA); await m.premir(ENTER);
-        assert.doesNotMatch(m.quadro(), /DETALHES/);
+        assert.doesNotMatch(m.quadro(), /Detalhes/);
         assert.match(m.quadro(), /sem alvos/);
     } finally { m.a.unmount(); }
 });

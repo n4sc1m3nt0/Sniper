@@ -55,7 +55,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
 
 test('a escolha mostra o grupo, a contagem, o cursor e a ordem das marcas', () => {
     const t = texto(desenhar({ cursor: 1, marcadas: ['TP3', 'TP1'] }));
-    assert.match(t, /TURMAS\s+1\/2/);
+    assert.match(t, /Turmas\s+1\/2/);
     assert.match(t, /Análise Matemática · TP/);
     assert.match(t, /◉ 2 TP1/, 'TP1 foi a segunda marcada');
     assert.match(t, /◉ 1 TP3/, 'TP3 foi a primeira marcada');
@@ -69,7 +69,7 @@ test('um grupo sem tipo mostra só o nome da UC', () => {
     const t = texto(desenhar({ indice: 1 }));
     assert.match(t, /Física/);
     assert.doesNotMatch(t, /Física ·/);
-    assert.match(t, /TURMAS\s+2\/2/);
+    assert.match(t, /Turmas\s+2\/2/);
 });
 
 test('com erro ou sem grupos mostra o aviso e nenhuma lista', () => {
@@ -82,7 +82,7 @@ test('com erro ou sem grupos mostra o aviso e nenhuma lista', () => {
 
 test('o fim lista a ordem de cada grupo, os por escolher e as já preenchidas', () => {
     const t = texto(desenhar({ ...VISTAS.fim, proposta: { ...proposta, jaPreenchidas: 3 } }));
-    assert.match(t, /ORDEM ESCOLHIDA/);
+    assert.match(t, /Ordem escolhida/);
     assert.match(t, /✔ Análise Matemática · TP: TP2, TP1/);
     assert.match(t, /○ Física: por escolher/);
     assert.match(t, /3 já preenchida\(s\) no ficheiro ficaram de fora\./);

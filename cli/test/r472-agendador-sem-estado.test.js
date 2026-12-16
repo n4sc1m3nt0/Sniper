@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createElement as h } from 'react';
 
 // Decisão 2 (R471, aceite com `ok`): no Mac do dono corria um agendador de uma versão antiga, arrancado antes do update, que escrevia o
-// `agendador.log` mas não deixava o `agendador.estado.json` legível. A CLI dizia «SEM DADOS» e «sem corrida em curso» enquanto a CONSOLA, logo por
+// `agendador.log` mas não deixava o `agendador.estado.json` legível. A CLI dizia «SEM DADOS» e «sem corrida em curso» enquanto a Consola, logo por
 // baixo, mostrava as linhas dele a chegar: o ecrã contradizia-se. Agora, sem estado mas com um agendador vivo (o lock com um PID a correr, ou o
 // log escrito há menos de 2 minutos), o ecrã diz que há um agendador a correr sem estado e que deve ser parado e arrancado de novo.
 process.env.FORCE_COLOR = '3';

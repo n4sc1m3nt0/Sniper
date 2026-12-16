@@ -31,13 +31,13 @@ function montar() {
 }
 
 test('visão geral: o título mostra um sinal por grupo (respondido, saltado, aberto, por responder)', () => {
-    assert.match(vista({ indice: 0 }), /TURMAS\s+1\/3\s+▸ ○ ○/);
-    assert.match(vista({ indice: 2, escolhas: [['TP1'], null] }), /TURMAS\s+3\/3\s+✔ – ▸/);
-    assert.match(vista({ indice: 1, escolhas: [['TP1']] }), /TURMAS\s+2\/3\s+✔ ▸ ○/);
+    assert.match(vista({ indice: 0 }), /Turmas\s+1\/3\s+▸ ○ ○/);
+    assert.match(vista({ indice: 2, escolhas: [['TP1'], null] }), /Turmas\s+3\/3\s+✔ – ▸/);
+    assert.match(vista({ indice: 1, escolhas: [['TP1']] }), /Turmas\s+2\/3\s+✔ ▸ ○/);
 });
 
 test('visão geral: um grupo já respondido, aberto outra vez com ←, continua a mostrar-se como aberto', () => {
-    assert.match(vista({ indice: 0, escolhas: [['TP1'], null] }), /TURMAS\s+1\/3\s+▸ – ○/);
+    assert.match(vista({ indice: 0, escolhas: [['TP1'], null] }), /Turmas\s+1\/3\s+▸ – ○/);
 });
 
 test('visão geral: com um só grupo não há nada para ver (sem sinais) e o fim não a repete', () => {
@@ -63,7 +63,7 @@ test('Enter sem nenhuma turma marcada diz o que fazer, e a tecla seguinte limpa 
     try {
         await m.premir(ENTER);
         assert.match(m.rodape(), /Marca uma turma com Espaço/);
-        assert.match(m.quadro(), /TURMAS\s+1\/3/, 'não saiu do grupo');
+        assert.match(m.quadro(), /Turmas\s+1\/3/, 'não saiu do grupo');
         await m.premir('x');
         assert.doesNotMatch(m.rodape(), /Marca uma turma/);
         assert.match(m.rodape(), /Espaço marca/, 'o rodapé voltou');
@@ -75,7 +75,7 @@ test('→ num grupo por responder diz porquê; ← no primeiro grupo diz que é 
     try {
         await m.premir(DIREITA);
         assert.match(m.rodape(), /Responde primeiro a este grupo/);
-        assert.match(m.quadro(), /TURMAS\s+1\/3/);
+        assert.match(m.quadro(), /Turmas\s+1\/3/);
         await m.premir(ESQUERDA);
         assert.match(m.rodape(), /primeiro grupo/);
         assert.doesNotMatch(m.rodape(), /Responde primeiro/, 'só a mensagem da última tecla');
@@ -89,9 +89,9 @@ test('uma tecla que faz alguma coisa não deixa mensagem: marcar, confirmar e �
         await m.premir(' ');
         assert.doesNotMatch(m.rodape(), /Marca uma turma/);
         await m.premir(ENTER); // confirma, passa ao grupo 2
-        assert.match(m.quadro(), /TURMAS\s+2\/3\s+✔ ▸ ○/, 'a visão geral acompanha');
+        assert.match(m.quadro(), /Turmas\s+2\/3\s+✔ ▸ ○/, 'a visão geral acompanha');
         await m.premir(ESQUERDA);
-        assert.match(m.quadro(), /TURMAS\s+1\/3/);
+        assert.match(m.quadro(), /Turmas\s+1\/3/);
         assert.doesNotMatch(m.rodape(), /primeiro grupo/, 'a ← que andou não se queixa');
     } finally { m.a.unmount(); }
 });

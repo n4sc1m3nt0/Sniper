@@ -138,7 +138,7 @@ test('sem a fase: sem os props, sem a hora H, sem conta, com o modo por resolver
         assert.doesNotMatch(t.quadro(), /para armar|GRAVAÇÃO REAL\b(?! A SÉRIO)/, nome);
         assert.equal(t.chamadas.armar, 0, nome);
     }
-    assert.match(semProps.quadro(), /CONFIG ESCRITO/);
+    assert.match(semProps.quadro(), /Config escrito/);
     assert.match(semProps.quadro(), /Esc volta/);
     assert.match(semProps.quadro(), /q sair/, 'sem campo, o `q` sai, como antes');
 });

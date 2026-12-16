@@ -86,7 +86,7 @@ test('D2 (módulo): ↑↓ mudam de pergunta sem sair das quatro; o período rod
 test('D2 (ecrã): depois das UCs vem o passo das preferências; nada é lançado até ao Enter, que propõe com as respostas', async () => {
     const t = await atePreferencias();
     const q = t.quadro();
-    assert.match(q, /AS TUAS PREFERÊNCIAS/);
+    assert.match(q, /As tuas preferências/);
     assert.match(q, /Dias sem aulas/);
     assert.match(q, /Enter propõe/);
     assert.equal(t.f.lancamentos, 1);
@@ -100,14 +100,14 @@ test('D2 (ecrã): depois das UCs vem o passo das preferências; nada é lançado
     assert.equal(t.f.lancamentos, 2);
     assert.deepEqual(t.escolhas, [['01000068']]);
     assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068', '--preferencias', 'livres=sex;periodo=manha;almoco=nao;buracos=sim']);
-    assert.match(t.quadro(), /A PROPOR/);
+    assert.match(t.quadro(), /a propor/);
 });
 
 test('D2 (ecrã): o Esc volta às UCs com as marcas; o Enter seguinte volta às preferências com as respostas dadas', async () => {
     const t = await atePreferencias();
     await t.premir(BAIXO); await t.premir(DIREITA);
     await t.premir(ESC);
-    assert.match(t.quadro(), /ESCOLHER UCs/);
+    assert.match(t.quadro(), /Escolher UCs/);
     assert.match(t.quadro(), /1 de 2 marcadas/);
     assert.equal(t.f.lancamentos, 1);
     await t.premir(ENTER);

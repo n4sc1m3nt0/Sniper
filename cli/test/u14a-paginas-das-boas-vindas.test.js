@@ -48,14 +48,14 @@ test('«Como funciona» tem os três passos numerados', () => {
     for (const n of [1, 2, 3]) assert.ok(p.paragrafos.some(x => x.startsWith(`${n}. `)), `passo ${n}`);
 });
 
-// R511 (pedido do dono): o nome em minúsculas chocava com o título em maiúsculas («BEM-VINDO AO sniper»). Os títulos não levam o nome;
+// R511 (pedido do dono): o nome em minúsculas chocava com o título em maiúsculas («Bem-vindo AO sniper»). Os títulos não levam o nome;
 // o nome fica só na primeira linha, como marca.
 test('R511: nenhum título das boas-vindas leva o nome', () => {
     assert.equal(PAGINAS_DE_BOAS_VINDAS[0].nome, 'Bem-vindo');
     for (const p of PAGINAS_DE_BOAS_VINDAS) assert.doesNotMatch(p.nome, /sniper/i, p.nome);
 });
 
-for (const [i, titulo] of [[0, 'BEM-VINDO ─'], [1, 'COMO FUNCIONA'], [2, 'O QUE VAIS PRECISAR']]) {
+for (const [i, titulo] of [[0, 'Bem-vindo ─'], [1, 'Como funciona'], [2, 'O que vais precisar']]) {
     test(`página ${i + 1}: mostra «${titulo}», o «Página ${i + 1} de 4» e o primeiro parágrafo; sem a barra de passos`, () => {
         const q = vindas(i);
         assert.ok(q.toUpperCase().includes(titulo.toUpperCase()), q);
@@ -72,9 +72,9 @@ test('só a primeira página não tem «← anterior» no rodapé', () => {
     for (const i of [1, 2, 3]) assert.match(vindas(i), /← anterior/);
 });
 
-test('a quarta página é a dos passos de sempre: «PASSO n DE 4», a barra e «Enter começa»', () => {
+test('a quarta página é a dos passos de sempre: «Passo n de 4», a barra e «Enter começa»', () => {
     const q = vindas(3);
-    assert.match(q, /PASSO 1 DE 4/);
+    assert.match(q, /Passo 1 de 4/);
     assert.match(q, /Página 4 de 4/);
     assert.match(q, /Conta/);
     assert.match(q, /Enter começa/);
@@ -82,7 +82,7 @@ test('a quarta página é a dos passos de sempre: «PASSO n DE 4», a barra e «
 });
 
 test('sem dizer a página o ecrã mostra a última (a dos passos), como antes da U14a', () => {
-    assert.match(vindas(undefined), /PASSO 1 DE 4/);
+    assert.match(vindas(undefined), /Passo 1 de 4/);
 });
 
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
@@ -149,8 +149,8 @@ test('a App abre na página 1 e o Enter percorre as quatro antes de chegar ao ar
         await m.premir(ENTER); assert.match(m.quadro(), /Página 2 de 4/);
         await m.premir(ENTER); assert.match(m.quadro(), /Página 3 de 4/);
         await m.premir(ENTER); assert.match(m.quadro(), /Página 4 de 4/);
-        assert.match(m.quadro(), /PASSO \d DE 4/);
-        await m.premir(ENTER); assert.match(m.quadro(), /CREDENCIAIS/, 'a seguir à quarta, o arranque');
+        assert.match(m.quadro(), /Passo \d de 4/);
+        await m.premir(ENTER); assert.match(m.quadro(), /Credenciais/, 'a seguir à quarta, o arranque');
     } finally { m.a.unmount(); }
 });
 
@@ -170,12 +170,12 @@ test('a App: `s` salta as boas-vindas a meio e o Esc do arranque volta à últim
     const m = montar();
     try {
         await m.premir('s');
-        assert.match(m.quadro(), /ALVOS/, '`s` na página 1 vai ao estado');
+        assert.match(m.quadro(), /Alvos/, '`s` na página 1 vai ao estado');
     } finally { m.a.unmount(); }
     const n = montar();
     try {
         for (let i = 0; i < 4; i++) await n.premir(ENTER);
-        assert.match(n.quadro(), /CREDENCIAIS/);
+        assert.match(n.quadro(), /Credenciais/);
         await n.premir(ESC);
         assert.match(n.quadro(), /Página 4 de 4/, 'volta às boas-vindas, na última página');
     } finally { n.a.unmount(); }

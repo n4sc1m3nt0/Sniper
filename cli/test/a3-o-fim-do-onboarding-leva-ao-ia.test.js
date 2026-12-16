@@ -28,18 +28,18 @@ function montar({ credenciais = SEM, extra = {} } = {}) {
     }));
     return { a, f, q: () => semCor(a.lastFrame()), premir: async t => { a.stdin.write(t); await esperar(); } };
 }
-const noArranque = async m => { for (let i = 0; i < 4; i++) await m.premir(ENTER); assert.match(m.q(), /CREDENCIAIS/); };
+const noArranque = async m => { for (let i = 0; i < 4; i++) await m.premir(ENTER); assert.match(m.q(), /Credenciais/); };
 
 test('sem conta, o Enter final do arranque abre as credenciais do iA (não o Estado), e o Esc leva ao Estado em demonstração', async () => {
     const m = montar();
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.q(), /ESTADO › CREDENCIAIS|Utilizador:/);
+        assert.match(m.q(), /Estado › Credenciais|Utilizador:/);
         assert.doesNotMatch(m.q(), /DEMONSTRAÇÃO/);
         await m.premir(ESC);
         assert.match(m.q(), /DEMONSTRAÇÃO/);
-        assert.match(m.q(), /ALVOS/);
+        assert.match(m.q(), /Alvos/);
         assert.equal(m.f.escritas.length, 0);
         assert.equal(m.f.lancamentos, 0);
     } finally { m.a.unmount(); }
@@ -54,10 +54,10 @@ test('sem conta: escrever a conta leva ao aviso do iA, sem lançar nada; o Esc d
         await m.premir('segredo-A3'); await m.premir(ENTER);
         assert.doesNotMatch(m.q(), /segredo-A3/);
         await m.premir(ENTER);
-        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
+        assert.match(m.q(), /Autopiloto · site real/);
         assert.equal(m.f.lancamentos, 0);
         await m.premir(ESC);
-        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
+        assert.doesNotMatch(m.q(), /Autopiloto/);
         assert.doesNotMatch(m.q(), /DEMONSTRAÇÃO/);
     } finally { m.a.unmount(); }
 });
@@ -67,11 +67,11 @@ test('com a conta completa, o Enter final do arranque abre o aviso do iA e o Esc
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.q(), /AUTOPILOTO · SITE REAL/);
+        assert.match(m.q(), /Autopiloto · site real/);
         assert.equal(m.f.lancamentos, 0);
         await m.premir(ESC);
-        assert.match(m.q(), /ALVOS/);
-        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
+        assert.match(m.q(), /Alvos/);
+        assert.doesNotMatch(m.q(), /Autopiloto/);
     } finally { m.a.unmount(); }
 });
 
@@ -81,7 +81,7 @@ test('sem o iA, o fim do onboarding é o de antes: sem conta vai ao Estado em de
         await noArranque(m);
         await m.premir(ENTER);
         assert.match(m.q(), /DEMONSTRAÇÃO/);
-        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
+        assert.doesNotMatch(m.q(), /Autopiloto/);
     } finally { m.a.unmount(); }
 });
 
@@ -90,7 +90,7 @@ test('perto da hora H o iA não abre (D160): o fim do onboarding é o de antes',
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.doesNotMatch(m.q(), /AUTOPILOTO/);
+        assert.doesNotMatch(m.q(), /Autopiloto/);
     } finally { m.a.unmount(); }
 });
 

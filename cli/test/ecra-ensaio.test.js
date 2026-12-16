@@ -59,7 +59,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
 test('o aviso diz que o ensaio entra no site real, que não grava, e mostra o que se escreveu com o cursor', () => {
     const q = desenhar({ texto: 'si' });
     const t = texto(q);
-    assert.match(t, /ENSAIO/);
+    assert.match(t, /Ensaio/);
     assert.match(t, /entra no InforEstudante a sério, com a tua conta/);
     assert.match(t, /Não clica em Gravar e não inscreve em nada/);
     assert.match(t, /Escreve sim e carrega em Enter para correr: si▏/);
@@ -101,7 +101,7 @@ test('o spinner anda com o fotograma e fica parado com `semMovimento`', () => {
 test('o fim com resumo lista cada UC com o seu estado, os totais e que nada foi inscrito', () => {
     const q = desenhar(VISTAS['fim-resumo']);
     const t = texto(q);
-    assert.match(t, /RESUMO DO ENSAIO/);
+    assert.match(t, /Resumo do ensaio/);
     assert.match(t, /✓.*Análise Matemática/);
     assert.match(t, /○.*Física.*turma T1/);
     assert.match(t, /✗.*Química.*sem vaga/);
@@ -116,12 +116,12 @@ test('o fim com erro, sinal, código ≠ 0 ou sem resumo diz o que aconteceu sem
     assert.match(texto(desenhar(VISTAS['fim-erro'])), /Não consegui arrancar o ensaio\. Nada foi tocado no site\./);
     assert.match(texto(desenhar({ fase: 'fim', fim: { sinal: 'SIGTERM' }, registo: [] })), /O ensaio foi parado \(SIGTERM\)/);
     const falha = texto(desenhar(VISTAS['fim-falha']));
-    assert.match(falha, /O ENSAIO FALHOU/);
+    assert.match(falha, /O ensaio falhou/);
     assert.match(falha, /parou com um erro \(código 2\)/);
     assert.match(falha, /\[Física\] a marcar T1/, 'mostra as últimas linhas do registo');
     const sem = texto(desenhar({ fase: 'fim', fim: { codigo: 0 }, registo: REGISTO }));
     assert.match(sem, /terminou sem o resumo final/);
-    assert.doesNotMatch(sem, /RESUMO DO ENSAIO/);
+    assert.doesNotMatch(sem, /Resumo do ensaio/);
 });
 
 test('com muitas UCs no resumo a lista cabe no ecrã e diz quantas ficam fora', () => {

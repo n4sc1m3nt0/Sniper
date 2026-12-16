@@ -12,7 +12,6 @@ const { render } = await import(requerer.resolve('ink-testing-library'));
 const { App } = await import(daCli('src/app.js'));
 const { EcraBoasVindas } = await import(daCli('src/ecra-arranque.js'));
 const { FluxoAutopiloto } = await import(daCli('src/ecra-autopiloto.js'));
-const { APP_VERSION } = await import(daCli('../version.mjs'));
 
 process.stdout.columns = COLUNAS;
 process.stdout.rows = LINHAS;
@@ -73,8 +72,10 @@ const guardar = (nome, quadro, rotulo) => ecras.push({ nome, quadro, rotulo });
 }
 
 // 5 e 6. O ecrã de estado em gravação real: pronto para a hora H e, depois, o resultado (estados fixos do modelo).
+// R512: com o lançador do iA, como na instalação de quem usa (o rodapé mostra «i iA»; nunca se carrega no i, por isso nada corre),
+// e sem a versão no rodapé, para os ecrãs não envelhecerem a cada release.
 {
-    const r = render(h(App, { versao: APP_VERSION, semMovimento: true }));
+    const r = render(h(App, { semMovimento: true, lancarAutopiloto: () => {} }));
     await esperar(800);
     for (let i = 0; i < 4; i++) { r.stdin.write(DIREITA); await esperar(); }
     guardar('5-pronto', r.lastFrame(), 'O ecrã de estado, pronto para a hora H');
@@ -87,5 +88,5 @@ const pasta = fileURLToPath(new URL('../public/demo/', import.meta.url));
 mkdirSync(pasta, { recursive: true });
 for (const e of ecras) writeFileSync(`${pasta}${e.nome}.svg`, svg(e.quadro, e.rotulo));
 if (process.env.DEMO_TEXTO) for (const e of ecras) console.log(`\n=== ${e.nome}\n${e.quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '')}`);
-console.log(`escritos ${ecras.length} ecrãs em ${pasta} (v${APP_VERSION})`);
+console.log(`escritos ${ecras.length} ecrãs em ${pasta}`);
 process.exit(0);

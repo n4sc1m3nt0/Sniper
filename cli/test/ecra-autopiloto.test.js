@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// I4b-2a: o ecrã do autopiloto («AUTOPILOTO · SITE REAL»): aviso com «sim» escrito, a ler a lista, escolher as UCs, fim. O lançador é sempre um falso (regra 1 e 2).
+// I4b-2a: o ecrã do autopiloto («Autopiloto · site real»): aviso com «sim» escrito, a ler a lista, escolher as UCs, fim. O lançador é sempre um falso (regra 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraAutopiloto, FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
@@ -31,7 +31,7 @@ const vista = props => semCor(render(h(EcraAutopiloto, { modo: 'simulacao', hora
 
 test('o aviso diz que entra no site real, que só lê a lista de UCs, que só escreve o auth.json agora, e pede «sim»', () => {
     const q = vista({ detalhes: true }); // C5.5g-2b: o auth.json está em «mais detalhes»; as três linhas de entrada têm o seu teste
-    assert.match(q, /AUTOPILOTO · SITE REAL/);
+    assert.match(q, /Autopiloto · site real/);
     assert.match(q, /entra no InforEstudante a sério/);
     assert.match(q, /só lê a lista de UCs/i);
     assert.match(q, /só escreve o auth\.json/); // D325: já não promete «não escreve nada»
@@ -56,14 +56,14 @@ test('sem «sim» o Enter não lança nada; com «sim» lança uma só vez', asy
     await u.premir(ENTER);
     await u.premir(ENTER);
     assert.equal(u.f.lancamentos, 1);
-    assert.match(u.quadro(), /A LER/);
+    assert.match(u.quadro(), /a ler a lista/);
 });
 
 test('depois da lista mostra as UCs com caixas, todas marcadas (Beta D3, U9), e o cursor na primeira', async () => {
     const t = montarFluxo();
     await t.ate();
     const q = t.quadro();
-    assert.match(q, /ESCOLHER UCs/);
+    assert.match(q, /Escolher UCs/);
     for (const nome of ['Análise Matemática I', 'Estatística', 'Física']) assert.match(q, new RegExp(nome));
     assert.equal((q.match(/\[x\]/g) ?? []).length, 3);
     assert.match(q, /3 de 3 marcadas/);
@@ -109,12 +109,12 @@ test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega
     await t.premir(CIMA); await t.premir(CIMA); await t.premir(' ');
     await t.premir(ENTER);
     assert.equal(t.f.lancamentos, 1); // Beta D2: primeiro o passo das preferências
-    assert.match(t.quadro(), /AS TUAS PREFERÊNCIAS/);
+    assert.match(t.quadro(), /As tuas preferências/);
     await t.premir(ENTER);
     assert.deepEqual(t.escolhas, [['01000068', '01000080']]);
     assert.equal(t.f.lancamentos, 2);
     assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080', '--preferencias', 'livres=;periodo=qualquer;almoco=sim;buracos=sim']);
-    assert.match(t.quadro(), /A PROPOR/);
+    assert.match(t.quadro(), /a propor/);
 });
 
 test('uma lista grande rola com o cursor e mostra quantas ficam abaixo', async () => {
@@ -147,7 +147,7 @@ test('a proposta mostra as turmas e o diff (+ novas, - retiradas, ~ alteradas) e
     const t = montarFluxo();
     await ateProposta(t);
     const q = t.quadro();
-    assert.match(q, /PROPOSTA/);
+    assert.match(q, /Proposta ─/);
     assert.match(q, /Física T: T1/);
     assert.match(q, /\+ Beta: TP: TP1/);
     assert.match(q, /- Velha: TP9/);
@@ -167,12 +167,12 @@ test('sem «sim» o Enter não escreve nada; com «sim» lança o --aplicar uma 
     await t.escrever('sim'); await t.premir(ENTER); await t.premir(ENTER);
     assert.equal(t.f.lancamentos, 3);
     assert.deepEqual(t.f.pedido.argumentos, ['--aplicar']);
-    assert.match(t.quadro(), /A ESCREVER/);
+    assert.match(t.quadro(), /a escrever/);
     t.f.pedido.aoLinha('Config escrito. Cópia anterior: configs/anteriores/config-2026-12-05T10-44-00.json.');
     t.f.pedido.aoFim({ codigo: 0, sinal: null });
     await esperar();
     const q = t.quadro();
-    assert.match(q, /CONFIG ESCRITO/);
+    assert.match(q, /Config escrito/);
     assert.match(q, /configs\/anteriores\/config-2026-12-05T10-44-00\.json/);
 });
 
@@ -184,7 +184,7 @@ test('o --aplicar que não escreveu diz o motivo e que a configuração ficou co
     t.f.pedido.aoFim({ codigo: 1, sinal: null });
     await esperar();
     const q = t.quadro();
-    assert.match(q, /NÃO ESCREVI/);
+    assert.match(q, /Não escrevi/);
     assert.match(q, /config-invalida/);
     assert.match(q, /A configuração ficou como estava/);
 });
@@ -208,7 +208,7 @@ test('diff igual ou indisponível: não pede «sim» e diz porquê; proposta rec
 test('a proposta que falhou sem texto (agendador ativo, erro) mostra a recusa ou o erro, e o botão de escrever não existe', async () => {
     const t = montarFluxo();
     await ateProposta(t, ['Erro: O agendador está em execução (pid 5). Pára-o primeiro.'], { codigo: 1, sinal: null });
-    assert.match(t.quadro(), /AUTOPILOTO RECUSADO/);
+    assert.match(t.quadro(), /Autopiloto recusado/);
     assert.doesNotMatch(t.quadro(), /Escreve sim/);
 });
 
@@ -233,15 +233,15 @@ test('Esc a propor pára o processo; a escrever o Esc espera (não interrompe a 
 test('agendador ativo, erro e sem UCs: mensagens claras e nada de lista', async () => {
     const a = montarFluxo();
     await a.ate(['Erro: O agendador está em execução (pid 5). Pára-o primeiro.'], { codigo: 1, sinal: null });
-    assert.match(a.quadro(), /AUTOPILOTO RECUSADO/);
+    assert.match(a.quadro(), /Autopiloto recusado/);
     const b = montarFluxo();
     await b.ate(['Erro: Não consegui ler a lista de UCs (sem-tabela).'], { codigo: 1, sinal: null });
-    assert.match(b.quadro(), /O AUTOPILOTO FALHOU/);
+    assert.match(b.quadro(), /O autopiloto falhou/);
     assert.match(b.quadro(), /sem-tabela/);
     const c = montarFluxo();
     await c.ate(['UCs: 0'], { codigo: 0, sinal: null });
     assert.match(c.quadro(), /sem a lista de UCs|Não encontrei UCs/);
-    assert.doesNotMatch(c.quadro(), /ESCOLHER UCs/);
+    assert.doesNotMatch(c.quadro(), /Escolher UCs/);
 });
 
 test('Esc volta em todas as fases e, a correr, pára o processo (uma só vez)', async () => {

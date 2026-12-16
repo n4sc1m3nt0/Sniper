@@ -32,13 +32,13 @@ function montar({ credenciais = COMPLETAS, proposta = FEITA, boasVindas = { turm
     return { a, quadro, premir };
 }
 const noArranque = async m => { for (let i = 0; i < 4; i++) await m.premir(ENTER); // R326 (U14a): quatro páginas
-    assert.match(m.quadro(), /CREDENCIAIS/, 'das boas-vindas ao arranque'); };
+    assert.match(m.quadro(), /Credenciais/, 'das boas-vindas ao arranque'); };
 
 test('trilhoDoEcra: turmas, ensaio e configurar abertos a partir do arranque dizem de onde vêm', () => {
-    assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: 'arranque' }), ['ARRANQUE', 'TURMAS']);
-    assert.deepEqual(trilhoDoEcra({ ecra: 'ensaio', anterior: 'arranque' }), ['ARRANQUE', 'ENSAIO']);
-    assert.deepEqual(trilhoDoEcra({ ecra: 'configurar', anterior: 'arranque' }), ['ARRANQUE', 'TURMAS', 'CONFIGURAR']);
-    assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: null }), ['ESTADO', 'TURMAS']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: 'arranque' }), ['Arranque', 'Turmas']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'ensaio', anterior: 'arranque' }), ['Arranque', 'Ensaio']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'configurar', anterior: 'arranque' }), ['Arranque', 'Turmas', 'Configurar']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'turmas', anterior: null }), ['Estado', 'Turmas']);
 });
 
 test('sem as credenciais completas o Enter do arranque vai ao Estado em demonstração, sem nota a bloquear (R327, U14b-1, D307)', async () => {
@@ -46,7 +46,7 @@ test('sem as credenciais completas o Enter do arranque vai ao Estado em demonstr
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /Alvos/);
         assert.match(m.quadro(), /DEMONSTRAÇÃO/);
         assert.doesNotMatch(m.quadro(), /primeiro as credenciais/i);
     } finally { m.a.unmount(); }
@@ -58,10 +58,10 @@ for (const [nome, proposta] of [['sem proposta', SEM_PROPOSTA], ['com grupos por
         try {
             await noArranque(m);
             await m.premir(ENTER);
-            assert.match(m.quadro(), /ARRANQUE › TURMAS/);
+            assert.match(m.quadro(), /Arranque › Turmas/);
             await m.premir(ESC);
-            assert.match(m.quadro(), /CREDENCIAIS/, 'o Esc volta ao arranque, não ao estado');
-            assert.doesNotMatch(m.quadro(), /ALVOS/);
+            assert.match(m.quadro(), /Credenciais/, 'o Esc volta ao arranque, não ao estado');
+            assert.doesNotMatch(m.quadro(), /Alvos/);
         } finally { m.a.unmount(); }
     });
 }
@@ -71,22 +71,22 @@ test('conta e turmas feitas: o Enter do arranque abre o ensaio e o Esc dele term
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /ENSAIO · SITE REAL/);
-        assert.match(m.quadro(), /ARRANQUE › ENSAIO/);
+        assert.match(m.quadro(), /Ensaio · site real/);
+        assert.match(m.quadro(), /Arranque › Ensaio/);
         await m.premir(ESC);
-        assert.match(m.quadro(), /ALVOS/, 'o onboarding acabou: estado');
+        assert.match(m.quadro(), /Alvos/, 'o onboarding acabou: estado');
     } finally { m.a.unmount(); }
 });
 
 test('o arranque do primeiro arranque mostra a barra de passos; só com --arranque (sem boas-vindas) não, e o Enter vai ao estado como antes', async () => {
     const com = montar({ proposta: POR_ESCOLHER, boasVindas: { turmasPorEscolher: 1 } });
-    try { await noArranque(com); assert.match(com.quadro(), /PASSO 2 DE 4/); } finally { com.a.unmount(); }
+    try { await noArranque(com); assert.match(com.quadro(), /Passo 2 de 4/); } finally { com.a.unmount(); }
     const so = montar({ boasVindas: null, proposta: POR_ESCOLHER });
     try {
-        assert.match(so.quadro(), /CREDENCIAIS/);
+        assert.match(so.quadro(), /Credenciais/);
         assert.doesNotMatch(so.quadro(), /PASSO \d DE/);
         await so.premir(ENTER);
-        assert.match(so.quadro(), /ALVOS/);
+        assert.match(so.quadro(), /Alvos/);
     } finally { so.a.unmount(); }
 });
 
@@ -98,10 +98,10 @@ test('depois do onboarding, o `t` do estado abre as turmas com o trilho do estad
         await m.premir(ESC); // arranque
         await m.premir(ESC); // boas-vindas
         await m.premir('s'); // salta: estado
-        assert.match(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /Alvos/);
         await abrirTurmas(m.premir);
-        assert.match(m.quadro(), /ESTADO › TURMAS/);
+        assert.match(m.quadro(), /Estado › Turmas/);
         await m.premir(ESC); await m.premir(ESC); // R325: das Configurações ao Estado
-        assert.match(m.quadro(), /ALVOS/, 'o Esc volta ao estado, não ao arranque');
+        assert.match(m.quadro(), /Alvos/, 'o Esc volta ao estado, não ao arranque');
     } finally { m.a.unmount(); }
 });

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R328 (U14b-2, D307): o Estado ganha o cartão «POR CONFIGURAR» com o que falta (Conta, Turmas), só na sessão do primeiro arranque
+// R328 (U14b-2, D307): o Estado ganha o cartão «Por configurar» com o que falta (Conta, Turmas), só na sessão do primeiro arranque
 // (a que tem boas-vindas) e só enquanto falta algo. Nada é obrigatório: o cartão diz onde se resolve. Lê-se de novo a cada regresso ao Estado.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -32,14 +32,14 @@ const quadro = (estado, colunas, linhas) => semCor(render(h(EcraEstado, { estado
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
     test(`o Estado com \`porConfigurar\` mostra o cartão a ${colunas}×${linhas} e o ecrã continua com ${linhas} linhas`, () => {
         const q = quadro({ ...ESTADOS_DEMO[0], porConfigurar: cartao }, colunas, linhas);
-        assert.match(q, /POR CONFIGURAR/);
+        assert.match(q, /Por configurar/);
         assert.match(q, /Conta/);
         assert.match(q, /Turmas/);
         assert.equal(q.split('\n').length, linhas);
     });
     test(`sem \`porConfigurar\` (ou vazio) não há cartão a ${colunas}×${linhas}`, () => {
-        assert.doesNotMatch(quadro(ESTADOS_DEMO[0], colunas, linhas), /POR CONFIGURAR/);
-        assert.doesNotMatch(quadro({ ...ESTADOS_DEMO[0], porConfigurar: [] }, colunas, linhas), /POR CONFIGURAR/);
+        assert.doesNotMatch(quadro(ESTADOS_DEMO[0], colunas, linhas), /Por configurar/);
+        assert.doesNotMatch(quadro({ ...ESTADOS_DEMO[0], porConfigurar: [] }, colunas, linhas), /Por configurar/);
     });
 }
 
@@ -52,11 +52,11 @@ function montar({ credenciais = SEM, relida = credenciais, boasVindas = { turmas
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, q, premir };
 }
-const aoEstado = async m => { for (let i = 0; i < 5; i++) await m.premir(ENTER); assert.match(m.q(), /ALVOS/); };
+const aoEstado = async m => { for (let i = 0; i < 5; i++) await m.premir(ENTER); assert.match(m.q(), /Alvos/); };
 
 test('a demonstração do primeiro arranque mostra o cartão com a Conta por fazer', async () => {
     const m = montar();
-    try { await aoEstado(m); assert.match(m.q(), /POR CONFIGURAR/); assert.match(m.q(), /Conta/); } finally { m.a.unmount(); }
+    try { await aoEstado(m); assert.match(m.q(), /Por configurar/); assert.match(m.q(), /Conta/); } finally { m.a.unmount(); }
 });
 
 test('com a conta feita, o regresso ao Estado relê e o cartão perde a Conta; sobra a Turma por escolher até ela ficar feita', async () => {
@@ -67,16 +67,16 @@ test('com a conta feita, o regresso ao Estado relê e o cartão perde a Conta; s
         assert.match(m.q(), /DEMONSTRAÇÃO/);
         await m.premir('c'); await m.premir(ESC);
         assert.doesNotMatch(m.q(), /DEMONSTRAÇÃO/);
-        assert.match(m.q(), /POR CONFIGURAR/);
-        assert.doesNotMatch(m.q().split('POR CONFIGURAR')[1].slice(0, 200), /Conta/);
+        assert.match(m.q(), /Por configurar/);
+        assert.doesNotMatch(m.q().split('Por configurar')[1].slice(0, 200), /Conta/);
         assert.match(m.q(), /Turmas/);
         grupos = [];
         await m.premir('c'); await m.premir(ESC);
-        assert.doesNotMatch(m.q(), /POR CONFIGURAR/, 'tudo feito: o cartão desaparece');
+        assert.doesNotMatch(m.q(), /Por configurar/, 'tudo feito: o cartão desaparece');
     } finally { m.a.unmount(); }
 });
 
 test('numa sessão sem boas-vindas (arranque normal) nunca há cartão, mesmo com algo por fazer', async () => {
     const a = render(h(App, { arranque: null, boasVindas: null, semMovimento: true }));
-    try { await esperar(); assert.doesNotMatch(semCor(a.lastFrame()), /POR CONFIGURAR/); } finally { a.unmount(); }
+    try { await esperar(); assert.doesNotMatch(semCor(a.lastFrame()), /Por configurar/); } finally { a.unmount(); }
 });

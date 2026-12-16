@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // R215 (U6g, D194, D229, D230): o ensaio e a automação deixavam metade do ecrã vazio. A 100×30 ou mais passam a duas colunas, com um painel de texto fixo à direita:
-// «DEPOIS DO «SIM»» no aviso do ensaio, «LEGENDA» no resumo do ensaio (só quando há totais) e «JÁ NO COMPUTADOR» no plano da automação. A correr, nos erros e no bloqueio
+// «Depois do «sim»» no aviso do ensaio, «Legenda» no resumo do ensaio (só quando há totais) e «Já no computador» no plano da automação. A correr, nos erros e no bloqueio
 // o ecrã fica numa coluna (o registo precisa da largura). Abaixo de 100×30 uma só coluna, como estava. Nada aqui lança, lê ou instala (regra 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -30,10 +30,10 @@ const automacao = ({ estado = VAZIO, colunas = 100, linhas = 30, acao = () => ({
     return { a, quadro: () => simples(a.lastFrame() ?? '') };
 };
 
-test('ensaio, aviso a 100×30: o título e o painel «DEPOIS DO «SIM»» estão na mesma linha, o painel à direita', () => {
-    const linha = ensaio().find(l => l.includes('ENSAIO · SITE REAL'));
-    assert.ok(linha && linha.includes('DEPOIS DO «SIM»'), linha);
-    assert.ok(linha.indexOf('DEPOIS DO') >= ESQUERDA - 1);
+test('ensaio, aviso a 100×30: o título e o painel «Depois do «sim»» estão na mesma linha, o painel à direita', () => {
+    const linha = ensaio().find(l => l.includes('Ensaio · site real'));
+    assert.ok(linha && linha.includes('Depois do «sim»'), linha);
+    assert.ok(linha.indexOf('Depois do') >= ESQUERDA - 1);
 });
 
 test('ensaio, aviso: o painel diz o que o ensaio faz e como parar; o pedido do «sim» fica à esquerda com o que se escreveu', () => {
@@ -45,10 +45,10 @@ test('ensaio, aviso: o painel diz o que o ensaio faz e como parar; o pedido do �
     assert.match(esquerda(ensaio({ texto: 'si' })), /Escreve sim e carrega em Enter para correr: si▏/);
 });
 
-test('ensaio, resumo com totais: o painel «LEGENDA» explica os três sinais', () => {
+test('ensaio, resumo com totais: o painel «Legenda» explica os três sinais', () => {
     const q = ensaio({ fase: 'fim', fim: { codigo: 0 }, registo: RESUMO });
-    const linha = q.find(l => l.includes('RESUMO DO ENSAIO'));
-    assert.ok(linha && linha.includes('LEGENDA'), linha);
+    const linha = q.find(l => l.includes('Resumo do ensaio'));
+    assert.ok(linha && linha.includes('Legenda'), linha);
     const d = direita(q);
     for (const t of [/✓ ensaiada/, /○ já inscrita/, /✗ falhou/]) assert.match(d, t);
     assert.match(esquerda(q), /✗ Química/);
@@ -57,21 +57,21 @@ test('ensaio, resumo com totais: o painel «LEGENDA» explica os três sinais', 
 
 test('ensaio: a correr, no bloqueio e nos erros fica numa coluna, sem painel', () => {
     for (const extra of [{ fase: 'a-correr', registo: REGISTO, fotograma: 2 }, { bloqueio: 'Ainda há 2 grupos por escolher.' }, { fase: 'fim', fim: { codigo: 2 }, registo: REGISTO }, { fase: 'fim', fim: { erro: 'nao-arrancou' } }, { fase: 'fim', fim: { sinal: 'SIGTERM' } }, { fase: 'fim', fim: { codigo: 0 }, registo: [] }]) {
-        assert.doesNotMatch(ensaio(extra).join('\n'), /DEPOIS DO|LEGENDA/, JSON.stringify(extra).slice(0, 60));
+        assert.doesNotMatch(ensaio(extra).join('\n'), /Depois do|Legenda/, JSON.stringify(extra).slice(0, 60));
     }
 });
 
 test('ensaio abaixo de 100×30: uma só coluna, sem painel', () => {
     for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) {
-        assert.doesNotMatch(ensaio({}, c, l).join('\n'), /DEPOIS DO/, `${c}×${l}`);
-        assert.doesNotMatch(ensaio({ fase: 'fim', fim: { codigo: 0 }, registo: RESUMO }, c, l).join('\n'), /LEGENDA/, `${c}×${l}`);
+        assert.doesNotMatch(ensaio({}, c, l).join('\n'), /Depois do/, `${c}×${l}`);
+        assert.doesNotMatch(ensaio({ fase: 'fim', fim: { codigo: 0 }, registo: RESUMO }, c, l).join('\n'), /Legenda/, `${c}×${l}`);
     }
 });
 
-test('automação, plano a 100×30: o título e o painel «JÁ NO COMPUTADOR» estão na mesma linha, o painel à direita', () => {
-    const linha = automacao().quadro().find(l => l.includes('AUTOMAÇÃO · O QUE VAI MUDAR'));
-    assert.ok(linha && linha.includes('JÁ NO COMPUTADOR'), linha);
-    assert.ok(linha.indexOf('JÁ NO COMPUTADOR') >= ESQUERDA - 1);
+test('automação, plano a 100×30: o título e o painel «Já no computador» estão na mesma linha, o painel à direita', () => {
+    const linha = automacao().quadro().find(l => l.includes('Automação · o que vai mudar'));
+    assert.ok(linha && linha.includes('Já no computador'), linha);
+    assert.ok(linha.indexOf('Já no computador') >= ESQUERDA - 1);
 });
 
 test('automação: o painel mostra os três sinais do estado e a linha «Já no computador:» só existe no estreito', () => {
@@ -106,18 +106,18 @@ test('automação: a correr, no fim e sem estado fica numa coluna sem painel; no
         for (const c of 'sim') { a.stdin.write(c); await esperar(40); }
         a.stdin.write('\r');
         await esperar(300);
-        assert.match(quadro().join('\n'), /A INSTALAR/);
-        assert.doesNotMatch(quadro().join('\n'), /JÁ NO COMPUTADOR/);
+        assert.match(quadro().join('\n'), /a instalar/);
+        assert.doesNotMatch(quadro().join('\n'), /Já no computador ─/);
         const pronto = automacao();
         abertos.push(pronto.a);
         for (const c of 'sim') { pronto.a.stdin.write(c); await esperar(40); }
         pronto.a.stdin.write('\r');
         await esperar(400);
-        assert.match(pronto.quadro().join('\n'), /PRONTO/);
-        assert.doesNotMatch(pronto.quadro().join('\n'), /JÁ NO COMPUTADOR/);
+        assert.match(pronto.quadro().join('\n'), /Pronto ─/);
+        assert.doesNotMatch(pronto.quadro().join('\n'), /Já no computador ─/);
         const estreito = automacao({ colunas: 99, linhas: 30 });
         abertos.push(estreito.a);
-        assert.doesNotMatch(estreito.quadro().join('\n'), /JÁ NO COMPUTADOR/);
+        assert.doesNotMatch(estreito.quadro().join('\n'), /Já no computador ─/);
     } finally { for (const x of abertos) x.unmount(); } // o relógio da ação a correr manteria o processo vivo, mesmo com o teste a falhar
 });
 

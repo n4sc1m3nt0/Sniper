@@ -50,7 +50,7 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
 
 function PainelDaLinha({ chave, indice, props }) {
     return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'SELECIONADO', contagem: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: DIREITA }),
+        h(Titulo, { nome: 'Selecionado', contagem: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: DIREITA }),
         ...textoDoPainel(chave, props).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, ...comIA(l))));
 }
 
@@ -70,7 +70,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
     const esq = largo ? colunas - DIREITA - 1 : colunas;
     const larguraEsq = esq - 2;
     const lista = [
-        secao('titulo', 'CONFIGURAÇÕES', larguraEsq),
+        secao('titulo', 'Configurações', larguraEsq),
         ...(comAutopiloto ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, LINHA_DO_IA)))] : []), // R331 (U16b, D309): só texto; o `i` é do Estado
         h(Box, { key: 'linhas', ref: noLinhas, flexDirection: 'column' }, ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),

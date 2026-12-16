@@ -66,16 +66,16 @@ function ColunaDireita({ estado }) {
     const marca = ok => (ok === null ? h(Text, { color: T.secundario }, '· ') : h(Text, { color: ok ? T.sucesso : T.vermelho }, ok ? '✓ ' : '✗ ')); // R152: `null` = o núcleo não verificou
     const certas = estado.prontidao.filter(p => p.ok).length;
     return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'HORA H', largura: DIREITA }),
+        h(Titulo, { nome: 'Hora H', largura: DIREITA }),
         h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`),
         ...estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓ ' : '○ '), `${p.nome} ${p.hora}`)),
         h(Text, null, ' '),
-        h(Titulo, { nome: 'PRONTIDÃO', contagem: estado.prontidao.length ? `${certas}/${estado.prontidao.length}` : '', largura: DIREITA }),
+        h(Titulo, { nome: 'Prontidão', contagem: estado.prontidao.length ? `${certas}/${estado.prontidao.length}` : '', largura: DIREITA }),
         ...(estado.prontidao.length ? [] : [h(Text, { key: 'vazia', color: T.secundario }, 'sem dados')]),
         ...estado.prontidao.map(p => h(Text, { key: p.nome, color: p.ok === null ? T.secundario : T.texto }, marca(p.ok), p.nome)),
         ...(estado.porConfigurar?.length ? [ // R328 (U14b-2): o cartão do que falta
             h(Text, { key: 'pc-sp' }, ' '),
-            h(Titulo, { key: 'pc', nome: 'POR CONFIGURAR', largura: DIREITA }),
+            h(Titulo, { key: 'pc', nome: 'Por configurar', largura: DIREITA }),
             ...estado.porConfigurar.map(x => h(Text, { key: `pc-${x.nome}`, wrap: 'truncate-end' }, h(Text, { color: T.aviso }, '○ '), h(Text, { color: T.texto }, x.nome), h(Text, { color: T.secundario }, ` ${x.detalhe}`)))] : []));
 }
 
@@ -195,7 +195,7 @@ function Veredicto({ estado }) {
 
 function Registo({ estado, largura, n, crescer = true }) {
     return h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: crescer ? 1 : 0 },
-        h(Titulo, { nome: 'REGISTO', largura }),
+        h(Titulo, { nome: 'Registo', largura }),
         ...estado.registo.slice(-n).map((r, i) => h(Text, { key: i, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, `${r.hora}  `), h(Text, { color: T.texto }, r.texto))));
 }
 
@@ -208,13 +208,13 @@ function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs, versao =
         ...Cabecalho({ estado, interior }),
         ...Veredicto({ estado }),
         h(Box, { key: 'alvos', paddingX: 1, flexDirection: 'column' },
-            h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: interior }),
+            h(Titulo, { nome: 'Alvos', contagem: estado.contagem, largura: interior }),
             h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado }))),
-        h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'SITUAÇÃO  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
+        h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Situação  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         ...(estado.ajudaDoIA ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, estado.ajudaDoIA)))] : []),
-        ...(estado.porConfigurar?.length ? [h(Box, { key: 'porConfigurar', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'POR CONFIGURAR  '), h(Text, { color: T.aviso }, estado.porConfigurar.map(x => x.nome).join(' · ')), h(Text, { color: T.secundario }, '  (c)')))] : []),
-        h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
+        ...(estado.porConfigurar?.length ? [h(Box, { key: 'porConfigurar', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Por configurar  '), h(Text, { color: T.aviso }, estado.porConfigurar.map(x => x.nome).join(' · ')), h(Text, { color: T.secundario }, '  (c)')))] : []),
+        h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Prontidão '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
             : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado), versao, versaoNova })))
@@ -256,10 +256,10 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
         h(Text, null, ' '),
         h(Box, { paddingX: 1 },
             h(Box, { flexDirection: 'column', width: esquerda, marginRight: 2 },
-                h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: esquerda }),
+                h(Titulo, { nome: 'Alvos', contagem: estado.contagem, largura: esquerda }),
                 h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado })),
                 h(Text, null, ' '),
-                h(Titulo, { nome: 'SITUAÇÃO', largura: esquerda }),
+                h(Titulo, { nome: 'Situação', largura: esquerda }),
                 h(Text, { color: T.texto }, `  ${estado.situacao[0]}`),
                 h(Text, { color: T.secundario }, `  ${estado.situacao[1]}`),
                 ...(estado.ajudaDoIA ? [h(Text, { key: 'ia-sp' }, ' '), h(Titulo, { key: 'ia', nome: 'iA', largura: esquerda, ia: true }), h(Text, { key: 'ia-t', color: T.texto, wrap: 'truncate-end' }, `  ${estado.ajudaDoIA}`)] : [])),

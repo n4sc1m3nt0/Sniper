@@ -44,20 +44,20 @@ test('as boas-vindas com o iA: a barra diz Conta · iA · Pronto e não há «PA
     assert.match(q, /iA/);
 });
 
-test('as boas-vindas sem o iA: «PASSO 1 DE 4» e os quatro passos, como antes', () => {
+test('as boas-vindas sem o iA: «Passo 1 de 4» e os quatro passos, como antes', () => {
     const q = vindas({});
-    assert.match(q, /PASSO 1 DE 4/);
+    assert.match(q, /Passo 1 de 4/);
     assert.match(q, /Turmas/);
     assert.match(q, /Ensaio/);
 });
 
-test('o arranque com os passos do iA: a barra com o iA e sem «PASSO n DE m»; com os passos de sempre mantém o «PASSO 2 DE 4»', () => {
+test('o arranque com os passos do iA: a barra com o iA e sem «PASSO n DE m»; com os passos de sempre mantém o «Passo 2 de 4»', () => {
     const arranque = passos => semCor(render(h(EcraArranque, { modo: 'simulacao', hora: '14:32', credenciais: COMPLETAS, comFluxo: true, passos, colunas: 100, linhas: 30 })).lastFrame());
     const comIA = arranque(passosDoOnboarding({ credenciais: COMPLETAS, turmasPorEscolher: 0, comIA: true }));
     assert.match(comIA, /Conta ── .*iA ── .*Pronto/);
     assert.doesNotMatch(comIA, /PASSO \d DE \d/);
     const antigo = arranque(passosDoOnboarding({ credenciais: COMPLETAS, turmasPorEscolher: 1 }));
-    assert.match(antigo, /PASSO 2 DE 4/);
+    assert.match(antigo, /Passo 2 de 4/);
 });
 
 async function montar(extra) {
@@ -74,20 +74,20 @@ test('na app, com o lançador do iA a quarta página e o arranque mostram o iA, 
         assert.match(m.quadro(), /Conta ── .*iA ── .*Pronto/);
         assert.doesNotMatch(m.quadro(), /PASSO \d DE \d/);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /CREDENCIAIS/);
+        assert.match(m.quadro(), /Credenciais/);
         assert.match(m.quadro(), /Conta ── .*iA ── .*Pronto/);
         assert.doesNotMatch(m.quadro(), /PASSO \d DE \d/);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /AUTOPILOTO/, 'o iA é o passo a seguir à conta');
+        assert.match(m.quadro(), /Autopiloto/, 'o iA é o passo a seguir à conta');
     } finally { m.a.unmount(); }
 });
 
 test('na app, sem o lançador do iA o onboarding continua a ser o de sempre', async () => {
     const m = await montar({});
     try {
-        assert.match(m.quadro(), /PASSO \d DE 4/);
+        assert.match(m.quadro(), /Passo \d de 4/);
         assert.match(m.quadro(), /Turmas/);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /PASSO 2 DE 4/);
+        assert.match(m.quadro(), /Passo 2 de 4/);
     } finally { m.a.unmount(); }
 });

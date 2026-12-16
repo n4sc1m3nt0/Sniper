@@ -28,7 +28,7 @@ export function passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomaca
 
 /** C5.5g-2a: o título da secção dos passos; «PASSO n DE m» só no caminho manual, onde os m passos são os que se percorrem um a um. */
 export function tituloDosPassos({ passos, atual, comIA = false }) {
-    return comIA ? 'OS TEUS PASSOS' : `PASSO ${Math.min(atual, passos.length)} DE ${passos.length}`;
+    return comIA ? 'Os teus passos' : `Passo ${Math.min(atual, passos.length)} de ${passos.length}`;
 }
 
 /** D121: primeiro arranque = sem `.env` completo ou com turmas ainda por escolher. */

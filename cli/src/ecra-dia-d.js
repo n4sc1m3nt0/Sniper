@@ -63,7 +63,7 @@ export function EcraDiaD({ modo, hora, colunas, linhas, plano }) {
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        titulo('COMO VAI CORRER NO DIA D', interior),
+        titulo('Como vai correr no dia D', interior),
         linha('intro', T.texto, intro),
         h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
         ...numerados.map((p, i) => linha(`p${i}`, i === 0 ? T.texto : T.secundario, p)),

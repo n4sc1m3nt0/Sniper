@@ -121,7 +121,7 @@ test('o fluxo lê a conta uma só vez, quando o config.json é escrito, e nunca 
     const props = { lerConta: () => { chamadas.conta++; return { utilizador: 'a12345' }; }, armarGravacao: () => { chamadas.armar++; return { mudou: true }; } };
     const t = await ateAoConfigEscrito({ props });
     assert.equal(chamadas.conta, 1);
-    assert.match(t.quadro(), /CONFIG ESCRITO/);
+    assert.match(t.quadro(), /Config escrito/);
     await t.premir('x'); await t.premir('\u007F');
     await t.escrever('sim'); await t.premir(ENTER);
     assert.equal(chamadas.armar, 0, 'nem o «sim» do feito arma: o ecrã que o pede é a A6-2c');
@@ -133,9 +133,9 @@ test('sem o config.json escrito a conta não se lê; um leitor que falha não es
     const chamadas = { conta: 0 };
     const nao = await ateAoConfigEscrito({ escrito: false, props: { lerConta: () => { chamadas.conta++; return { utilizador: 'a12345' }; }, armarGravacao: () => ({ mudou: true }) } });
     assert.equal(chamadas.conta, 0);
-    assert.doesNotMatch(nao.quadro(), /CONFIG ESCRITO/);
+    assert.doesNotMatch(nao.quadro(), /Config escrito/);
     const falha = await ateAoConfigEscrito({ props: { lerConta: () => { throw new Error('segredo-inventado-xyz'); }, armarGravacao: () => ({ mudou: true }) } });
-    assert.match(falha.quadro(), /CONFIG ESCRITO/);
+    assert.match(falha.quadro(), /Config escrito/);
     assert.doesNotMatch(falha.quadro(), /segredo/);
 });
 
@@ -171,7 +171,7 @@ test('na App: o `lerConta` e o `armarGravacao` da App chegam ao fluxo do iA (a c
         assert.equal(f.conta, 0, 'antes de o config ser escrito não se lê');
         f.pedido.aoLinha('Config escrito. Cópia anterior: nenhuma.');
         f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(80);
-        assert.match(semCor(a.lastFrame()), /CONFIG ESCRITO/);
+        assert.match(semCor(a.lastFrame()), /Config escrito/);
         assert.equal(f.conta, 1);
         assert.equal(f.armar, 0);
     } finally { a.unmount(); }

@@ -32,7 +32,7 @@ test('prontidão com «sem dados»: nem «✓ 6/6» nem «✓» onde o núcleo n
 
 test('ecrã completo: as três verificações sem dados aparecem apagadas e sem marca, e a contagem é 3/6', () => {
     const quadro = texto(render(h(EcraEstado, { estado: real(), colunas: 100, linhas: 30 })).lastFrame());
-    assert.match(quadro, /PRONTIDÃO\s+3\/6/);
+    assert.match(quadro, /Prontidão\s+3\/6/);
     assert.match(quadro, /✓ Computador/);
     assert.match(quadro, /· Sessão/);
     assert.doesNotMatch(quadro, /[✓✗] Sessão/);
@@ -52,7 +52,7 @@ test('compacto: uma segunda linha da situação vazia não deixa um « · » sol
     const inscrever = real({ fase: 'inscrever', modo: 'gravacao', horaH: '2026-12-01T14:00:00.000Z' });
     assert.equal(inscrever.situacao[1], '');
     const quadro = texto(render(h(EcraEstado, { estado: inscrever, colunas: 80, linhas: 24 })).lastFrame());
-    assert.match(quadro, /SITUAÇÃO\s+A inscrever\s*$/m);
+    assert.match(quadro, /Situação\s+A inscrever\s*$/m);
 });
 
 test('App com `ler`: mostra os dados reais, atualiza ao vivo e as setas já não mudam de estado', async () => {

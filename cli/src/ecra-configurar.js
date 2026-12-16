@@ -20,7 +20,7 @@ const registoEm = (registo, n, chave = 'registo') => registo.slice(-n).map((l, i
 
 function Aviso({ texto, cursor, interior }) {
     return [
-        titulo('CONFIGURAR · SITE REAL', interior),
+        titulo('Configurar · site real', interior),
         linha('a1', T.aviso, 'O configurar entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
         linha('a2', T.texto, 'Só lê: percorre a lista e cada UC, com pausas. Não clica em Gravar e não inscreve em nada.'),
         linha('a3', T.secundario, 'Escreve só config.proposto.json (e auth.json) nesta pasta; nunca o config.json. Recusa se o agendador estiver ativo.'),
@@ -34,35 +34,35 @@ function ACorrer({ registo, fotograma, semMovimento, interior, espaco }) {
     const ultima = [...registo].reverse().map(semHora).find(l => l.trim()) ;
     const frase = ultima ? ultima.slice(0, 80) : 'A arrancar o configurar…';
     return [
-        titulo('CONFIGURAR · A CORRER', interior),
+        titulo('Configurar · a correr', interior),
         h(Box, { key: 'spinner', paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
             h(Text, { color: T.vermelho }, `${fotogramaDosPontos(n)} `),
             ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? T.texto : T.dados, bold: s.brilho }, s.texto)))),
-        h(Box, { key: 'tr', paddingX: 1 }, h(Titulo, { nome: 'REGISTO', largura: interior })),
+        h(Box, { key: 'tr', paddingX: 1 }, h(Titulo, { nome: 'Registo', largura: interior })),
         ...registoEm(registo, Math.max(1, espaco - 2))
     ];
 }
 
 function Fim({ fim, registo, interior, espaco }) {
-    if (fim?.erro) return [titulo('CONFIGURAR', interior), linha('erro', T.vermelho, 'Não consegui arrancar o configurar. Nada foi tocado no site.')];
-    if (fim?.sinal) return [titulo('CONFIGURAR', interior), linha('sinal', T.vermelho, `O configurar foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito além do que o registo mostra.`)];
+    if (fim?.erro) return [titulo('Configurar', interior), linha('erro', T.vermelho, 'Não consegui arrancar o configurar. Nada foi tocado no site.')];
+    if (fim?.sinal) return [titulo('Configurar', interior), linha('sinal', T.vermelho, `O configurar foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito além do que o registo mostra.`)];
     const resumo = resumoDoConfigurar(registo);
     if (resumo.recusa === 'agendador-ativo') return [
-        titulo('CONFIGURAR RECUSADO', interior),
+        titulo('Configurar recusado', interior),
         linha('recusa', T.aviso, 'O agendador está ativo e o configurar não corre ao mesmo tempo (uma sessão por conta). Pára o agendador e tenta outra vez. Nada foi tocado.')
     ];
     if (fim?.codigo !== 0) return [
-        titulo('O CONFIGURAR FALHOU', interior),
+        titulo('O configurar falhou', interior),
         linha('codigo', T.vermelho, `O configurar parou com um erro (código ${fim?.codigo}). Vê as últimas linhas abaixo.`),
         ...registoEm(registo, Math.max(1, espaco - 3))
     ];
     if (resumo.ucs === null) return [
-        titulo('CONFIGURAR', interior),
+        titulo('Configurar', interior),
         linha('sem', T.aviso, 'O configurar terminou sem a proposta: não confirmou que a escreveu. Vê as últimas linhas.'),
         ...registoEm(registo, Math.max(1, espaco - 3))
     ];
     return [
-        titulo('PROPOSTA ESCRITA', interior),
+        titulo('Proposta escrita', interior),
         linha('ucs', T.texto, `${resumo.ucs} UC(s) em ${resumo.caminho}`),
         ...resumo.avisos.slice(0, Math.max(1, espaco - 6)).map((a, i) => linha(`av${i}`, T.aviso, `AVISO: ${a}`)),
         linha('passo', T.secundario, 'Substitui cada «PREENCHER» pelas turmas que queres, por ordem de preferência.'),
@@ -81,7 +81,7 @@ export function EcraConfigurar({ modo, hora, colunas, linhas, fase, bloqueio = n
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
             : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), fase === 'a-correr' || fase === 'aviso' ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
-    const corpo = bloqueio ? [titulo('CONFIGURAR', interior), linha('bloqueio', T.aviso, bloqueio)]
+    const corpo = bloqueio ? [titulo('Configurar', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior })
             : fase === 'a-correr' ? ACorrer({ registo, fotograma, semMovimento, interior, espaco })
                 : Fim({ fim, registo, interior, espaco });

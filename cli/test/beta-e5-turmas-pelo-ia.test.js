@@ -50,7 +50,7 @@ test('U7 na App: com o iA, o Enter em Turmas abre o iA (não a escolha da propos
     try {
         await enterNasTurmas(a);
         const q = lido(a.lastFrame());
-        assert.doesNotMatch(q, /CONFIGURAÇÕES/u, 'saiu das Configurações');
+        assert.doesNotMatch(q, /Configurações/u, 'saiu das Configurações');
         assert.doesNotMatch(q, /Ainda não há proposta/u);
         assert.doesNotMatch(q, /ESCOLHER TURMAS|TURMAS ─/u);
         assert.match(q, /Escreve sim/u, 'o aviso do iA, que pede o «sim» antes de entrar no site');

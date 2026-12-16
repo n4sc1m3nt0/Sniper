@@ -23,8 +23,8 @@ const detalhes = (colunas = 100, linhas = 30, extra = {}) => render(h(EcraDetalh
 
 test('ajuda larga (100×30): as teclas ficam no painel da direita e o resto à esquerda', () => {
     const q = ajuda();
-    assert.ok(coluna(q, 'TECLAS') >= 71, 'TECLAS na coluna da direita');
-    assert.ok(coluna(q, 'AJUDA') < 5 && coluna(q, 'ALVOS') < 5 && coluna(q, 'HORA H E PRONTIDÃO') < 5, 'o resto à esquerda');
+    assert.ok(coluna(q, 'Teclas') >= 71, 'Teclas na coluna da direita');
+    assert.ok(coluna(q, 'Ajuda') < 5 && coluna(q, 'Alvos') < 5 && coluna(q, 'Hora H e prontidão') < 5, 'o resto à esquerda');
     assert.match(direita(q), /ensaio/u);
     assert.doesNotMatch(direita(q), /automação/u, 'R325 (U15b): a automação já não tem tecla');
     assert.match(direita(q), /Esc fecha a ajuda/u);
@@ -39,7 +39,7 @@ test('ajuda larga: o texto comprido faz quebra de linha em vez de ser cortado', 
 });
 
 test('ajuda: abaixo de 100×30 (ou com menos de 30 linhas) fica numa coluna só', () => {
-    for (const [c, l] of [[99, 30], [100, 29], [80, 24]]) assert.ok(coluna(ajuda(c, l), 'TECLAS') < 5, `${c}×${l}`);
+    for (const [c, l] of [[99, 30], [100, 29], [80, 24]]) assert.ok(coluna(ajuda(c, l), 'Teclas') < 5, `${c}×${l}`);
 });
 
 test('ajuda larga: o ecrã ocupa a altura e a largura todas', () => {
@@ -51,21 +51,21 @@ test('ajuda larga: o ecrã ocupa a altura e a largura todas', () => {
 test('detalhes largos (100×30): o alvo escolhido vai para o painel da direita, com o detalhe inteiro', () => {
     const q = detalhes();
     const alvo = estado.alvos[estado.selecionado];
-    assert.ok(coluna(q, 'ALVO ') >= 71 || linhasDe(q).some(l => l.slice(71).includes('ALVO ')), 'título ALVO à direita');
+    assert.ok(coluna(q, 'Alvo ') >= 71 || linhasDe(q).some(l => l.slice(71).includes('Alvo ')), 'título Alvo à direita');
     assert.ok(direita(q).includes(alvo.detalhe.replace(/\s+/gu, ' ')), 'detalhe inteiro no painel');
-    assert.ok(coluna(q, 'DETALHES') < 5 && linhasDe(q).some(l => /^\s*ALVOS/u.test(l)), 'ficheiros e lista à esquerda');
+    assert.ok(coluna(q, 'Detalhes') < 5 && linhasDe(q).some(l => /^\s*Alvos/u.test(l)), 'ficheiros e lista à esquerda');
 });
 
 test('detalhes: abaixo de 100×30 o alvo escolhido continua por baixo da lista', () => {
     const q = detalhes(99, 30);
-    assert.ok(linhasDe(q).every(l => !l.slice(71).includes('ALVO ') || l.slice(0, 71).trim() === ''), 'sem painel à direita');
-    assert.ok(linhasDe(q).some(l => /^\s*ALVO\s+\d+\/\d+/u.test(l)), 'bloco ALVO n/N por baixo');
+    assert.ok(linhasDe(q).every(l => !l.slice(71).includes('Alvo ') || l.slice(0, 71).trim() === ''), 'sem painel à direita');
+    assert.ok(linhasDe(q).some(l => /^\s*Alvo\s+\d+\/\d+/u.test(l)), 'bloco Alvo n/N por baixo');
 });
 
 test('detalhes largos sem alvos: uma coluna só, diz «sem alvos» uma vez e não inventa painel', () => {
     const q = limpo(detalhes(100, 30, { estado: { ...estado, alvos: [], selecionado: undefined } }));
     assert.equal(q.match(/sem alvos/gu).length, 1);
-    assert.ok(!/ALVO \d/u.test(q));
+    assert.ok(!/Alvo \d/u.test(q));
 });
 
 test('detalhes largos: com a lista cortada a incerta continua à vista (regra 4) e a altura é a do terminal', () => {

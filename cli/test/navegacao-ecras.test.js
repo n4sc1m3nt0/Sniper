@@ -68,7 +68,7 @@ async function aposTeclas(teclas, props = COM_TUDO) {
     } finally { a.unmount(); }
 }
 
-const DESTINOS = [['e', /ENSAIO/], [':', /COMANDOS/]]; // R325 (U15b): `t` e `a` já não abrem ecrãs
+const DESTINOS = [['e', /Ensaio/], [':', /Comandos/]]; // R325 (U15b): `t` e `a` já não abrem ecrãs
 for (const [abrir, nome] of [['?', 'a ajuda'], ['d', 'os detalhes']]) {
     for (const [tecla, quadro] of DESTINOS) {
         test(`a app: com ${nome} aberta, «${tecla}» abre o ecrã seguinte sem fechar primeiro`, async () => {
@@ -77,9 +77,9 @@ for (const [abrir, nome] of [['?', 'a ajuda'], ['d', 'os detalhes']]) {
     }
 }
 test('a app: da ajuda `d` abre os detalhes, e dos detalhes `?` abre a ajuda; Esc fecha e volta ao estado', async () => {
-    assert.match(await aposTeclas(['?', 'd']), /DETALHES/);
-    assert.match(await aposTeclas(['d', '?']), /AJUDA/);
-    assert.match(await aposTeclas(['?', 'd', '\u001B']), /SITUAÇÃO/, 'um Esc fecha o ecrã aberto e volta ao estado');
+    assert.match(await aposTeclas(['?', 'd']), /Detalhes/);
+    assert.match(await aposTeclas(['d', '?']), /Ajuda/);
+    assert.match(await aposTeclas(['?', 'd', '\u001B']), /Situação/, 'um Esc fecha o ecrã aberto e volta ao estado');
 });
 
 // ---- o rodapé diz como abrir os outros ----

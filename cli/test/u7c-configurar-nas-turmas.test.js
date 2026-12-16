@@ -36,8 +36,8 @@ function montar({ proposta = SEM_PROPOSTA, ...extra } = {}) {
     return { a, quadro, premir, falso, leituras };
 }
 
-test('o mapa e o trilho conhecem o ecrã «configurar»: título da janela e ESTADO › TURMAS › CONFIGURAR', () => {
-    assert.deepEqual(trilhoDoEcra({ ecra: 'configurar' }), ['ESTADO', 'TURMAS', 'CONFIGURAR']);
+test('o mapa e o trilho conhecem o ecrã «configurar»: título da janela e Estado › Turmas › Configurar', () => {
+    assert.deepEqual(trilhoDoEcra({ ecra: 'configurar' }), ['Estado', 'Turmas', 'Configurar']);
     assert.equal(tituloDaJanela({ ecra: 'configurar', modo: 'simulacao' }), 'sniper - Configurar');
 });
 
@@ -62,8 +62,8 @@ for (const [nome, proposta] of [['sem proposta', SEM_PROPOSTA], ['com a proposta
         try {
             await abrirTurmas(premir);
             await premir(ENTER);
-            assert.match(quadro(), /CONFIGURAR · SITE REAL/);
-            assert.match(quadro(), /ESTADO › TURMAS › CONFIGURAR/);
+            assert.match(quadro(), /Configurar · site real/);
+            assert.match(quadro(), /Estado › Turmas › Configurar/);
             await premir(ENTER);
             assert.equal(falso.lancamentos, 0, 'só o «sim» escrito lança');
         } finally { a.unmount(); }
@@ -76,13 +76,13 @@ test('depois do «sim» o Enter lança uma só vez; o `q` escreve-se no campo e 
         await abrirTurmas(premir);
         await premir(ENTER);
         await premir('q');
-        assert.match(quadro(), /CONFIGURAR · SITE REAL/, 'o q ficou no campo e a app não fechou');
+        assert.match(quadro(), /Configurar · site real/, 'o q ficou no campo e a app não fechou');
         await premir('\u0015'); // Ctrl+U limpa o campo
         for (const c of 'sim') await premir(c);
         await premir(ENTER);
         await premir(ENTER);
         assert.equal(falso.lancamentos, 1);
-        assert.match(quadro(), /CONFIGURAR · A CORRER/);
+        assert.match(quadro(), /Configurar · a correr/);
     } finally { a.unmount(); }
 });
 
@@ -99,7 +99,7 @@ test('o Esc do configurar volta às turmas e lê a proposta de novo; a correr, p
         assert.equal(falso.cancelamentos, 1);
         assert.ok(leituras.n > antes, 'releu a proposta ao voltar');
         assert.match(quadro(), /Física/, 'as turmas mostram a proposta nova');
-        assert.doesNotMatch(quadro(), /CONFIGURAR/);
+        assert.doesNotMatch(quadro(), /Configurar/);
     } finally { a.unmount(); }
 });
 
@@ -109,7 +109,7 @@ test('o Enter das turmas NÃO abre o configurar com proposta legível, nem sem g
         try {
             await abrirTurmas(premir);
             await premir(ENTER);
-            assert.doesNotMatch(quadro(), /CONFIGURAR · SITE REAL/, JSON.stringify(proposta));
+            assert.doesNotMatch(quadro(), /Configurar · site real/, JSON.stringify(proposta));
         } finally { a.unmount(); }
     }
     const sem = montar({ lancarConfigurar: undefined });
@@ -117,7 +117,7 @@ test('o Enter das turmas NÃO abre o configurar com proposta legível, nem sem g
         await abrirTurmas(sem.premir);
         assert.doesNotMatch(sem.quadro(), /Enter/, 'sem lançador (--demo) o rodapé não promete nada');
         await sem.premir(ENTER);
-        assert.doesNotMatch(sem.quadro(), /CONFIGURAR · SITE REAL/);
+        assert.doesNotMatch(sem.quadro(), /Configurar · site real/);
     } finally { sem.a.unmount(); }
 });
 

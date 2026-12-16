@@ -154,7 +154,7 @@ test('ecrã: no fim lista todos os despertares', async () => {
     try {
         await escrever('sim'); await escrever('\r'); await esperar(250);
         const q = quadro();
-        assert.match(q, /PRONTO/);
+        assert.match(q, /Pronto ─/);
         assert.match(q, /acorda às 02\/15\/27 09:30:00, 02\/16\/27 13:00:00/);
     } finally { a.unmount(); }
 });
@@ -165,7 +165,7 @@ test('ecrã: se só um despertar ficou, o fim diz quais ficaram', async () => {
     try {
         await escrever('sim'); await escrever('\r'); await esperar(250);
         const q = quadro();
-        assert.match(q, /NÃO FICOU TUDO FEITO/);
+        assert.match(q, /Não ficou tudo feito/);
         assert.match(q, /ficaram agendados.*02\/15\/27 09:30:00/s);
     } finally { a.unmount(); }
 });

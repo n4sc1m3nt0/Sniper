@@ -108,24 +108,24 @@ test('a app: `t` abre a escolha do primeiro grupo; Espaço, Enter e `s` percorre
     const { a, quadro, premir } = montar({ lerTurmas: () => proposta });
     try {
         await abrirTurmas(premir);
-        assert.match(quadro(), /TURMAS\s+1\/2/);
+        assert.match(quadro(), /Turmas\s+1\/2/);
         assert.match(quadro(), /Análise Matemática · TP/);
         await premir(BAIXO); await premir(' '); await premir(CIMA); await premir(' ');
         assert.match(quadro(), /◉ 1 TP2/);
         assert.match(quadro(), /◉ 2 TP1/);
         await premir(ENTER);
-        assert.match(quadro(), /TURMAS\s+2\/2/);
+        assert.match(quadro(), /Turmas\s+2\/2/);
         assert.match(quadro(), /Física/);
         await premir('s');
-        assert.match(quadro(), /ORDEM ESCOLHIDA/);
+        assert.match(quadro(), /Ordem escolhida/);
         assert.match(quadro(), /Análise Matemática · TP: TP2, TP1/);
         assert.match(quadro(), /Física: por escolher/);
         assert.match(quadro(), /Nada foi gravado/);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /ORDEM ESCOLHIDA/);
-        assert.match(quadro(), /CONFIGURAÇÕES/i, 'R325: o Esc volta às Configurações, de onde as turmas se abriram');
+        assert.doesNotMatch(quadro(), /Ordem escolhida/);
+        assert.match(quadro(), /Configurações/i, 'R325: o Esc volta às Configurações, de onde as turmas se abriram');
         await premir(ESC);
-        assert.match(quadro(), /ALVOS/, 'e o Esc seguinte ao estado, sem fechar a app');
+        assert.match(quadro(), /Alvos/, 'e o Esc seguinte ao estado, sem fechar a app');
     } finally { a.unmount(); }
 });
 
@@ -134,11 +134,11 @@ test('a app: reabrir com `t` lê a proposta de novo e recomeça do primeiro grup
     const { a, quadro, premir } = montar({ lerTurmas: () => { leituras++; return proposta; } });
     try {
         await abrirTurmas(premir); await premir(' '); await premir(ENTER);
-        assert.match(quadro(), /TURMAS\s+2\/2/);
+        assert.match(quadro(), /Turmas\s+2\/2/);
         await premir(ESC); await premir(ESC);
         await abrirTurmas(premir);
         assert.equal(leituras, 2);
-        assert.match(quadro(), /TURMAS\s+1\/2/, 'não guarda a escolha da vez anterior');
+        assert.match(quadro(), /Turmas\s+1\/2/, 'não guarda a escolha da vez anterior');
         assert.doesNotMatch(quadro(), /◉/);
     } finally { a.unmount(); }
 });
@@ -152,7 +152,7 @@ test('a app: sem proposta (erro) mostra o aviso e só o Esc volta; um leitor que
         await a1.premir(' '); await a1.premir(ENTER); await a1.premir('s');
         assert.match(a1.quadro(), /Ainda não há config\.proposto\.json/, 'nenhuma tecla muda nada');
         await a1.premir(ESC); await a1.premir(ESC);
-        assert.match(a1.quadro(), /ALVOS/);
+        assert.match(a1.quadro(), /Alvos/);
     } finally { a1.a.unmount(); }
     const a2 = montar({ lerTurmas: () => { throw new Error('SEGREDO-DO-CAMINHO /home/x/config.proposto.json'); } });
     try {
@@ -166,7 +166,7 @@ test('a app: sem leitor da proposta a linha Turmas das Configurações não abre
     const sem = montar();
     try {
         await abrirTurmas(sem.premir);
-        assert.doesNotMatch(sem.quadro(), /TURMAS\s+1\/2/, 'não abriu as turmas');
+        assert.doesNotMatch(sem.quadro(), /Turmas\s+1\/2/, 'não abriu as turmas');
         await sem.premir(ESC);
         assert.ok(!sem.quadro().split('\n').at(-1).includes('t turmas'));
         await sem.premir('?');
@@ -186,7 +186,7 @@ test('a app: perto da hora H (janela) a `t` não abre as turmas', async () => {
     try {
         await esperar();
         await abrirTurmas(premir);
-        assert.doesNotMatch(quadro(), /TURMAS\s+1\/2/);
+        assert.doesNotMatch(quadro(), /Turmas\s+1\/2/);
         assert.ok(!quadro().split('\n').at(-1).includes('t turmas'), 'o rodapé também a esconde');
     } finally { a.unmount(); }
 });

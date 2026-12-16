@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 // R476 (D399, item 2): desde a decisão 23 (R465) as turmas escolhem-se pelo iA, tecla `i`; a linha Turmas das Configurações só abre o ecrã próprio
-// quando não há tecla `i`. Mas o painel do iA dizia «carrega em c e abre as Turmas» e o cartão POR CONFIGURAR «c › Turmas» mesmo com a tecla `i`:
+// quando não há tecla `i`. Mas o painel do iA dizia «carrega em c e abre as Turmas» e o cartão Por configurar «c › Turmas» mesmo com a tecla `i`:
 // a CLI contradizia o caminho único. Agora, com o iA, apontam para o `i`; sem ele, continua o `c`.
 const { proximaAjuda } = await import('../src/proxima-ajuda.js');
 const { porConfigurar } = await import('../src/onboarding.js');
 
 const CONTA_OK = { utilizador: true, palavraPasse: true };
 
-test('476: com o iA, o cartão POR CONFIGURAR manda as turmas para o i', () => {
+test('476: com o iA, o cartão Por configurar manda as turmas para o i', () => {
     assert.deepEqual(porConfigurar({ credenciais: CONTA_OK, turmasPorEscolher: 2, comIA: true }), [{ nome: 'Turmas', detalhe: 'carrega em i' }]);
 });
 

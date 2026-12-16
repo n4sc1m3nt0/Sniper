@@ -73,7 +73,7 @@ test('abaixo de 80×24 o ecrã diz o tamanho de que precisa, e o fundo continua 
     }
 });
 
-// R147 (D166): o 80×24 compacto. Mesmos quatro estados, mesmo fundo pintado; HORA H e PRONTIDÃO ficam numa linha cada.
+// R147 (D166): o 80×24 compacto. Mesmos quatro estados, mesmo fundo pintado; Hora H e Prontidão ficam numa linha cada.
 const compactos = [[80, 24], [90, 26], [100, 24], [80, 30]];
 const comFalhas = (estado, ...nomes) => ({ ...estado, prontidao: estado.prontidao.map(p => ({ ...p, ok: !nomes.includes(p.nome) })) });
 
@@ -100,7 +100,7 @@ test('R147: o compacto mostra tudo o que importa: modo, hora, selo, título, con
         for (const parte of [e.selo.texto, e.titulo, e.contador, e.horaH, e.situacao[0]]) assert.ok(t.includes(parte), `${e.id}: ${parte}`);
         for (const a of e.alvos) assert.ok(t.includes(a.nome) && t.includes(a.estado), `${e.id}: alvo ${a.nome}`);
         assert.ok(t.includes(e.registo.at(-1).hora) && t.includes(e.registo.at(-1).texto.slice(0, 40)), `${e.id}: a última linha do registo está à vista (o fim pode ser cortado com …)`);
-        assert.match(t, /REGISTO/);
+        assert.match(t, /Registo/);
     }
 });
 
@@ -124,9 +124,9 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
 
 test('R147 (D166): com tudo certo a prontidão diz «✓ 6/6»; se uma falha, é nomeada em vez disso', () => {
     const certo = texto(quadro(porId('espera'), 80, 24));
-    assert.match(certo, /PRONTIDÃO\s+✓ 6\/6/);
+    assert.match(certo, /Prontidão\s+✓ 6\/6/);
     const uma = texto(quadro(comFalhas(porId('espera'), 'Sessão'), 80, 24));
-    assert.match(uma, /PRONTIDÃO\s+✗ Sessão/);
+    assert.match(uma, /Prontidão\s+✗ Sessão/);
     assert.doesNotMatch(uma, /✓ 6\/6/);
     const duas = texto(quadro(comFalhas(porId('espera'), 'Sessão', 'Página'), 80, 24));
     assert.match(duas, /✗ Sessão, Página/);
@@ -152,9 +152,9 @@ test('R147: a lista de alvos com 5 UCs cabe em 80×24 e o registo ocupa o resto 
     assert.match(mostradas(80, 24)[0], /linha 11/);
 });
 
-test('a partir de 100×30 continua o ecrã completo (HORA H e PRONTIDÃO em colunas), não o compacto', () => {
+test('a partir de 100×30 continua o ecrã completo (Hora H e Prontidão em colunas), não o compacto', () => {
     const t = texto(quadro(porId('espera'), 100, 30));
-    assert.match(t, /PRONTIDÃO\s+6\/6/);
+    assert.match(t, /Prontidão\s+6\/6/);
     assert.match(t, /✓ Computador/);
     assert.doesNotMatch(texto(quadro(porId('espera'), 80, 24)), /✓ Computador/, 'o compacto não lista as seis verificações');
 });
@@ -333,7 +333,7 @@ test('R150: «sem dados»: zero alvos, nenhum ▌, nada de «✓ 0/0», e diz qu
         assert.match(t, /sem dados/i, `${c}×${l}`);
         assert.doesNotMatch(t, /✓ 0\/0|0\/0|✗/, `${c}×${l}: nada de contagens vazias nem falhas inventadas`);
         assert.ok(!t.includes('▌'));
-        assert.match(t, /REGISTO/);
+        assert.match(t, /Registo/);
     }
     assert.match(texto(quadro(e, 100, 30)), /sem alvos/i);
 });

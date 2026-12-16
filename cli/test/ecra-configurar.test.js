@@ -36,7 +36,7 @@ const vista = props => semCor(render(h(EcraConfigurar, { modo: 'simulacao', hora
 
 test('o aviso diz o que o configurar faz e o que não faz, e pede «sim»', () => {
     const q = vista({});
-    assert.match(q, /CONFIGURAR · SITE REAL/);
+    assert.match(q, /Configurar · site real/);
     assert.match(q, /entra no InforEstudante a sério/);
     assert.match(q, /só lê/i);
     assert.match(q, /config\.proposto\.json/);
@@ -63,7 +63,7 @@ test('o fim com proposta mostra o número de UCs, o sítio, os avisos e que a co
         `${TS}   AVISO: UC Física sem turmas abertas`
     ];
     const q = vista({ fase: 'fim', registo, fim: { codigo: 0, sinal: null } });
-    assert.match(q, /PROPOSTA ESCRITA/);
+    assert.match(q, /Proposta escrita/);
     assert.match(q, /3 UC\(s\)/);
     assert.match(q, /config\.proposto\.json/);
     assert.match(q, /UC Física sem turmas abertas/);
@@ -76,19 +76,19 @@ test('o fim com a recusa «agendador ativo» diz que nada foi tocado', () => {
     const q = vista({ fase: 'fim', registo, fim: { codigo: 1, sinal: null } });
     assert.match(q, /agendador/i);
     assert.match(q, /Nada foi tocado|nada foi escrito/i);
-    assert.doesNotMatch(q, /PROPOSTA ESCRITA/);
+    assert.doesNotMatch(q, /Proposta escrita/);
 });
 
 test('o fim com código diferente de zero mostra as últimas linhas do registo', () => {
     const q = vista({ fase: 'fim', registo: [`${TS} A fazer login (via .env)...`, `${TS} Erro: o site não respondeu`], fim: { codigo: 1, sinal: null } });
-    assert.match(q, /O CONFIGURAR FALHOU/);
+    assert.match(q, /O configurar falhou/);
     assert.match(q, /código 1/);
     assert.match(q, /o site não respondeu/);
 });
 
 test('o fim com código 0 mas sem a linha da proposta não inventa uma proposta', () => {
     const q = vista({ fase: 'fim', registo: [`${TS} A fazer login (via .env)...`], fim: { codigo: 0, sinal: null } });
-    assert.doesNotMatch(q, /PROPOSTA ESCRITA/);
+    assert.doesNotMatch(q, /Proposta escrita/);
     assert.match(q, /sem a proposta|não confirmou/i);
 });
 
@@ -102,7 +102,7 @@ test('o fim por sinal ou por erro de arranque', () => {
 test('o fluxo: sem «sim» o Enter não lança nada; com «sim» (qualquer caixa, com espaços) lança uma vez', async () => {
     const { a, quadro, premir, escrever, falso } = montarFluxo();
     try {
-        assert.match(quadro(), /CONFIGURAR · SITE REAL/);
+        assert.match(quadro(), /Configurar · site real/);
         await premir(ENTER);
         assert.equal(falso.lancamentos, 0, 'o Enter vazio não lança');
         await escrever('nao'); await premir(ENTER);
@@ -110,7 +110,7 @@ test('o fluxo: sem «sim» o Enter não lança nada; com «sim» (qualquer caixa
         for (let i = 0; i < 3; i++) await premir('\u007F');
         await escrever(' SiM '); await premir(ENTER);
         assert.equal(falso.lancamentos, 1);
-        assert.match(quadro(), /CONFIGURAR · A CORRER/);
+        assert.match(quadro(), /Configurar · a correr/);
         await premir(ENTER);
         assert.equal(falso.lancamentos, 1, 'a correr, o Enter não lança outra vez');
     } finally { a.unmount(); }
@@ -127,7 +127,7 @@ test('o fluxo: a correr mostra o registo sem a hora; no fim mostra a proposta; o
         falso.pedido.aoLinha(`${TS} Proposta com 2 UC(s) escrita em /pasta/config.proposto.json.`);
         falso.pedido.aoFim({ codigo: 0, sinal: null });
         await esperar();
-        assert.match(quadro(), /PROPOSTA ESCRITA/);
+        assert.match(quadro(), /Proposta escrita/);
         assert.match(quadro(), /2 UC\(s\)/);
         await premir(ESC);
         assert.equal(falso.cancelamentos, 0, 'o processo já tinha acabado');

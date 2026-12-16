@@ -61,7 +61,7 @@ test('fluxo: `c` pede o utilizador (visível) e depois a palavra-passe (sem eco)
     const { a, chamadas, quadro, escrever, semSegredo } = montar();
     try {
         await escrever('c');
-        assert.match(quadro(), /CREDENCIAIS/);
+        assert.match(quadro(), /Credenciais/);
         assert.match(quadro(), /Utilizador:/);
         await escrever(UTILIZADOR);
         assert.match(quadro(), new RegExp(UTILIZADOR), 'o utilizador não é segredo e vê-se');
@@ -77,7 +77,7 @@ test('fluxo: `c` pede o utilizador (visível) e depois a palavra-passe (sem eco)
         assert.ok(semSegredo(), 'o segredo nunca foi desenhado');
         await escrever(ENTER);
         assert.match(quadro(), /Utilizador\s+✓ preenchido|✓ Utilizador\s+preenchido/, 'o arranque relê o estado das credenciais');
-        assert.match(quadro(), /CREDENCIAIS/);
+        assert.match(quadro(), /Credenciais/);
     } finally { a.unmount(); }
 });
 
@@ -171,7 +171,7 @@ test('fluxo: no campo do utilizador `q`, `?`, `d`, `:` e `c` são texto; não fe
         await escrever('c');
         await escrever('q?d:c');
         assert.match(quadro(), /Utilizador:\s*q\?d:c/);
-        assert.doesNotMatch(quadro(), /AJUDA|DETALHES|PALETA/);
+        assert.doesNotMatch(quadro(), /Ajuda|Detalhes|Paleta/);
     } finally { a.unmount(); }
 });
 
@@ -213,7 +213,7 @@ test('fluxo: se reler as credenciais falha, o arranque mantém o estado que tinh
         await escrever(ENTER);
         await escrever(ENTER);
         assert.equal(chamadas.length, 1);
-        assert.match(quadro(), /CREDENCIAIS/);
+        assert.match(quadro(), /Credenciais/);
         assert.match(quadro(), /em falta/);
     } finally { a.unmount(); }
 });

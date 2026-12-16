@@ -56,7 +56,7 @@ export const ECRAS_MANUAIS = Object.freeze([{ tecla: 'c', nome: 'Configurações
 
 function Aviso({ texto, cursor, interior, manual = [], detalhes = false }) {
     return [
-        titulo('AUTOPILOTO · SITE REAL', interior),
+        titulo('Autopiloto · site real', interior),
         ...paragrafo('a1', T.aviso, 'O autopiloto entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.', interior),
         ...(detalhes ? [
             ...paragrafo('a2', T.texto, 'Primeiro só lê a lista de UCs, para escolheres quais entram. Não abre nenhuma UC, não clica em Gravar e não inscreve em nada.', interior),
@@ -71,7 +71,7 @@ function Aviso({ texto, cursor, interior, manual = [], detalhes = false }) {
     ];
 }
 
-function ALer({ registo, fotograma, semMovimento, interior, nome = 'AUTOPILOTO · A LER A LISTA', inicio = 'A arrancar…' }) {
+function ALer({ registo, fotograma, semMovimento, interior, nome = 'Autopiloto · a ler a lista', inicio = 'A arrancar…' }) {
     const n = semMovimento ? 0 : fotograma;
     const ultima = [...registo].reverse().map(semHora).find(l => l.trim());
     const frase = ultima ? ultima.slice(0, 80) : inicio;
@@ -86,7 +86,7 @@ function ALer({ registo, fotograma, semMovimento, interior, nome = 'AUTOPILOTO �
 function Escolher({ ucs, marcadas, cursor, nota, interior, espaco }) {
     const { inicio, fim, acima, abaixo } = janelaEmTorno(ucs.length, cursor, Math.max(3, espaco - 3));
     return [
-        titulo('ESCOLHER UCs', interior),
+        titulo('Escolher UCs', interior),
         linha('conta', T.secundario, `${marcadas.size} de ${ucs.length} marcadas`),
         ...(acima ? [linha('acima', T.secundario, `  … +${acima} acima`)] : []),
         ...ucs.slice(inicio, fim).map((uc, i) => {
@@ -102,7 +102,7 @@ function Escolher({ ucs, marcadas, cursor, nota, interior, espaco }) {
 /** Beta D2 (decisão 20): o passo «As tuas preferências», entre a escolha das UCs e a proposta. */
 function Preferencias({ preferencias, interior }) {
     return [
-        titulo('AS TUAS PREFERÊNCIAS', interior),
+        titulo('As tuas preferências', interior),
         ...paragrafo('p0', T.secundario, 'O iA escolhe as turmas com estes critérios. Ficam na configuração com o mesmo «sim» da proposta.', interior),
         vazia('sp-pref'),
         ...linhasDasPreferencias(preferencias).map((l, i) => h(Box, { key: `pref${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto, backgroundColor: l.aqui ? T.selecao : undefined },
@@ -129,7 +129,7 @@ function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null
     const turmas = proposta.linhas.slice(0, lugarDasTurmas);
     const maisTurmas = proposta.linhas.length - turmas.length;
     return [
-        titulo('PROPOSTA', interior),
+        titulo('Proposta', interior),
         ...(proposta.horaH ? [linha('horaH', T.dados, `Hora H: ${proposta.horaH}`)] : []), // A4b (D320): o momento em que abrem as inscrições, sempre à vista
         ...(!proposta.horaH && horaManual?.valor ? [linha('horaH', T.dados, `Hora H: ${horaManual.valor} (escrita por ti)`)] : []), // Beta D4
         ...turmas.map((l, i) => linha(`t${i}`, T.texto, l)),
@@ -180,9 +180,9 @@ function Armar({ interior, auto, proposta, conta, armado, texto, cursor }) {
                 linha('armado-serio', T.vermelho, 'Agora é a sério: na hora H o bot inscreve e grava na tua conta. O iA não grava nada.'),
                 linha('armado-corrente', T.aviso, automacao ? 'Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.' : 'A automação não está ligada: Configurações › Automação diz como arrancar a inscrição no dia D.'),
                 linha('armado-volta', T.secundario, 'Para voltar à simulação: corre o iA outra vez e responde «sim» à fase do modo.')];
-    if (armado) return [titulo('GRAVAÇÃO REAL', interior), ...resultado];
+    if (armado) return [titulo('Gravação real', interior), ...resultado];
     const cor = { modo: T.vermelho, horaH: T.dados, conta: T.dados, sozinho: T.aviso, pedido: T.vermelho };
-    return [titulo('GRAVAÇÃO REAL', interior),
+    return [titulo('Gravação real', interior),
         ...linhasDoPedido({ horaH: String(proposta.horaH), conta: { utilizador: conta.utilizador }, automacao }).map(l => linha(l.chave, cor[l.chave] ?? T.texto, l.texto)),
         h(Box, { key: 'campo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, '> '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))];
 }
@@ -197,7 +197,7 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
                 : [h(Box, { key: 'pedido-modo', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para escrever a simulação no .env: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))])
     ] : [];
     if (aplicado.escrito) return [
-        titulo('CONFIG ESCRITO', interior),
+        titulo('Config escrito', interior),
         linha('ok', T.sucesso, 'A configuração foi escrita com a proposta.'),
         linha('copia', T.texto, aplicado.copia ? `A versão anterior ficou em ${aplicado.copia}` : 'Não havia configuração anterior: não há cópia.'),
         linha('nada', T.dados, 'Nada foi inscrito.'),
@@ -205,7 +205,7 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
         ...LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito })
     ];
     return [
-        titulo('NÃO ESCREVI', interior),
+        titulo('Não escrevi', interior),
         linha('motivo', T.vermelho, `A configuração não foi escrita (${aplicado.motivo ?? 'sem motivo'}).`),
         linha('nada', T.dados, 'A configuração ficou como estava e nada foi inscrito.')
     ];
@@ -213,20 +213,20 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
 
 function Fim({ fim, registo, interior, espaco }) {
     const registoEm = n => registo.slice(-n).map((l, i) => h(Box, { key: `r${i}`, paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, semHora(l))));
-    if (fim?.erro) return [titulo('AUTOPILOTO', interior), linha('erro', T.vermelho, 'Não consegui arrancar o autopiloto. Nada foi tocado no site.')];
-    if (fim?.sinal) return [titulo('AUTOPILOTO', interior), linha('sinal', T.vermelho, `O autopiloto foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito.`)];
+    if (fim?.erro) return [titulo('Autopiloto', interior), linha('erro', T.vermelho, 'Não consegui arrancar o autopiloto. Nada foi tocado no site.')];
+    if (fim?.sinal) return [titulo('Autopiloto', interior), linha('sinal', T.vermelho, `O autopiloto foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito.`)];
     const resumo = resumoDoAutopiloto(registo);
     if (resumo.recusa === 'agendador-ativo') return [
-        titulo('AUTOPILOTO RECUSADO', interior),
+        titulo('Autopiloto recusado', interior),
         linha('recusa', T.aviso, 'O agendador está ativo e o autopiloto não corre ao mesmo tempo (uma sessão por conta). Pára o agendador e tenta outra vez. Nada foi tocado.')
     ];
     if (fim?.codigo !== 0) return [
-        titulo('O AUTOPILOTO FALHOU', interior),
+        titulo('O autopiloto falhou', interior),
         linha('codigo', T.vermelho, `O autopiloto parou com um erro (código ${fim?.codigo}).${resumo.erro ? ` ${resumo.erro}` : ''}`),
         ...registoEm(Math.max(1, espaco - 3))
     ];
     return [
-        titulo('AUTOPILOTO', interior),
+        titulo('Autopiloto', interior),
         linha('sem', T.aviso, 'Não encontrei UCs: o autopiloto terminou sem a lista de UCs. Vê as últimas linhas.'),
         ...registoEm(Math.max(1, espaco - 3))
     ];
@@ -256,14 +256,14 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta sem escrever']]
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta sem escrever']]
                         : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDasSobreposicoes || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
-    const corpo = bloqueio ? [titulo('AUTOPILOTO', interior), linha('bloqueio', T.aviso, bloqueio)]
+    const corpo = bloqueio ? [titulo('Autopiloto', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
                     : fase === 'preferencias' ? Preferencias({ preferencias, interior })
-                    : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A PROPOR', inicio: 'A ler as UCs escolhidas…' })
+                    : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'Autopiloto · a propor', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual })
-                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'AUTOPILOTO · A ESCREVER', inicio: 'A escrever a configuração…' })
+                            : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'Autopiloto · a escrever', inicio: 'A escrever a configuração…' })
                                 : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),

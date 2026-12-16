@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-// R225 (U9, D238): o REGISTO do estado só mostra as linhas da corrida do agendador em curso (desde a linha «Lock do agendador adquirido. PID n.» com o PID do
+// R225 (U9, D238): o Registo do estado só mostra as linhas da corrida do agendador em curso (desde a linha «Lock do agendador adquirido. PID n.» com o PID do
 // `agendador.estado.json`); sem agendador a correr diz «sem corrida em curso», em vez de linhas de corridas passadas. Dados inventados; nenhum log real é lido.
 const { estadoReal } = await import('../src/dados-reais.js');
 
@@ -35,7 +35,7 @@ for (const [nome, agendador, opcoes] of [
     ['com o processo morto', agendadorDe({}), { pidVivo: () => false }],
     ['sem agendador.estado.json', null, {}]
 ]) {
-    test(`agendador ${nome}: o REGISTO diz «sem corrida em curso» e não mostra linhas antigas`, () => {
+    test(`agendador ${nome}: o Registo diz «sem corrida em curso» e não mostra linhas antigas`, () => {
         const e = construir(agendador, [...ANTIGA, ...ATUAL], opcoes);
         assert.deepEqual(textos(e), ['sem corrida em curso']);
         assert.equal(e.registo[0].hora, '--:--:--');

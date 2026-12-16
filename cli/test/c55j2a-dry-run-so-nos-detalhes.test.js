@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // C5.5j-2a (AC-U9, D385 a D388, R396): o nome `DRY_RUN` deixa de aparecer no texto principal das Configurações (linha de nota, aviso do Enter e painel da direita)
-// e passa a ver-se só nos DETALHES («d» no Estado), que são os detalhes técnicos. O texto novo é um RASCUNHO para o dono rever (D387): estes testes fixam o
+// e passa a ver-se só nos Detalhes («d» no Estado), que são os detalhes técnicos. O texto novo é um RASCUNHO para o dono rever (D387): estes testes fixam o
 // SÍTIO onde o nome está e onde não está, não as palavras do rascunho, para a revisão não os partir.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -44,7 +44,7 @@ test('o painel da direita da linha «Modo» diz o que o modo faz e manda para os
 
 for (const modo of ['simulacao', 'gravacao']) {
     for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
-        test(`${colunas}×${linhas}: os DETALHES têm a linha «modo» com o DRY_RUN (${modo})`, () => {
+        test(`${colunas}×${linhas}: os Detalhes têm a linha «modo» com o DRY_RUN (${modo})`, () => {
             const q = detalhes(modo, colunas, linhas);
             const l = q.split('\n').find(x => /^\s*modo\s/u.test(x));
             assert.ok(l, `sem a linha «modo»:\n${q}`);
@@ -55,8 +55,8 @@ for (const modo of ['simulacao', 'gravacao']) {
     }
 }
 
-test('os DETALHES continuam a mostrar os três ficheiros, a hora da leitura e os alvos (a linha nova não os empurra para fora)', () => {
+test('os Detalhes continuam a mostrar os três ficheiros, a hora da leitura e os alvos (a linha nova não os empurra para fora)', () => {
     const q = detalhes('simulacao', 100, 30);
-    for (const p of [/estado\s/u, /agendador\s/u, /registo\s/u, /lido às/u, /ALVOS/u]) assert.match(q, p);
+    for (const p of [/estado\s/u, /agendador\s/u, /registo\s/u, /lido às/u, /Alvos/u]) assert.match(q, p);
     assert.match(q, new RegExp(ESTADOS_DEMO[0].alvos[0].nome, 'u'));
 });

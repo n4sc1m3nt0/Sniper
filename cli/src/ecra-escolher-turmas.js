@@ -62,7 +62,7 @@ function Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espac
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupo.oferta.length, cursor, espaco);
     if (medida) medida.indices.current = Array.from({ length: fim - inicio }, (_, i) => inicio + i); // R318 (U12c-4c): os índices REAIS das turmas desenhadas (a janela corta)
     return [
-        h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'TURMAS', contagem: `${indice + 1}/${proposta.grupos.length}${proposta.grupos.length > 1 ? `  ${visaoGeral(proposta.grupos, escolhas, indice)}` : ''}`, largura: interior })),
+        h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'Turmas', contagem: `${indice + 1}/${proposta.grupos.length}${proposta.grupos.length > 1 ? `  ${visaoGeral(proposta.grupos, escolhas, indice)}` : ''}`, largura: interior })),
         h(Box, { key: 'grupo', paddingX: margem }, h(Text, { bold: true, color: T.texto, wrap: 'truncate-end' }, nomeDoGrupo(grupo), escolhas[indice] === null ? h(Text, { bold: false, color: T.secundario }, ' · saltado') : null)),
         ...(acima ? [mais('acima', acima, 'acima', margem)] : []),
         h(Box, { key: 'lista', ref: medida?.no, flexDirection: 'column' }, ...grupo.oferta.slice(inicio, fim).map((turma, i) => {
@@ -80,14 +80,14 @@ const AJUDA_DA_ORDEM = ['A ordem das marcas é', 'a tua ordem de', 'preferência
 /** R212 (U6d): o painel da direita (a 100×30 ou mais): um grupo por linha, com o sinal do estado (`✔` respondido, `–` saltado, `▸` o aberto, `○` por responder), e a ajuda. */
 function PainelDaOrdem({ grupos, escolhas, indice, linhas }) {
     if (grupos.length < 2) { // um só grupo: não há ordem entre grupos para resumir (R206), fica só a ajuda
-        return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'PREFERÊNCIA', largura: DIREITA }), ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
+        return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Preferência', largura: DIREITA }), ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
     }
     const respondidos = grupos.filter((_, i) => escolhas[i] !== undefined).length;
     const lugares = Math.max(1, linhas - 1 - 1 - AJUDA_DA_ORDEM.length); // o título, a linha em branco e a ajuda
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, Math.min(indice, grupos.length - 1), lugares);
     const sinal = i => (i === indice ? ['▸', T.marca] : escolhas[i] === undefined ? ['○', T.secundario] : escolhas[i] === null ? ['–', T.secundario] : ['✔', T.sucesso]);
     return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'ORDEM ESCOLHIDA', contagem: `${respondidos}/${grupos.length}`, largura: DIREITA }),
+        h(Titulo, { nome: 'Ordem escolhida', contagem: `${respondidos}/${grupos.length}`, largura: DIREITA }),
         ...(acima ? [h(Text, { key: 'acima', color: T.secundario }, `  … +${acima} acima`)] : []),
         ...grupos.slice(inicio, fim).map((g, j) => {
             const i = inicio + j;
@@ -106,7 +106,7 @@ function PainelDeGravar({ podeGravar, gravado }) {
     const linhas = gravado ? ['Já está gravado como', 'proposta.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
         : podeGravar ? ['g grava a ordem como', 'proposta.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
             : ['Agora não se grava.', '', 'A configuração real não é', 'tocada por este ecrã.'];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'GRAVAR', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, ...comIA(l))));
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Gravar', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, ...comIA(l))));
 }
 
 function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, margem = 1 }) {
@@ -117,7 +117,7 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, marg
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, 0, Math.max(1, espaco - reserva));
     const algumaEscolha = escolhas.some(Boolean);
     return [
-        h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'ORDEM ESCOLHIDA', largura: interior })),
+        h(Box, { key: 'titulo', paddingX: margem }, h(Titulo, { nome: 'Ordem escolhida', largura: interior })),
         ...(gravado ? [] : [h(Box, { key: 'estado', paddingX: margem }, h(Text, { color: T.dados, wrap: 'truncate-end' }, podeGravar ? 'Ainda nada foi gravado. A configuração real não é tocada.' : algumaEscolha ? 'Nada foi gravado.' : 'Não escolheste nenhuma turma: não há nada para gravar.'))]),
         ...notas.map(([cor, texto], i) => h(Box, { key: `nota${i}`, paddingX: margem }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)))),
         ...grupos.slice(inicio, fim).map((g, i) => {
@@ -160,7 +160,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
         ...(semGrupos ? [
-            h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'TURMAS', largura: interior })),
+            h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Turmas', largura: interior })),
             h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')),
             ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve a proposta.'))] : [])
         ] : acabou ? (largo ? [h(Box, { key: 'corpo', paddingX: 1 },

@@ -52,7 +52,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
     test(`com o cartão «Por configurar» e o painel juntos a ${colunas}×${linhas} o ecrã continua com ${linhas} linhas e o registo não some`, () => {
         const q = semCor(quadroCru({ ...ESTADOS_DEMO[0], ajudaDoIA: TEXTO, porConfigurar: [{ nome: 'Conta', detalhe: 'carrega em c' }, { nome: 'Turmas', detalhe: 'c › Turmas' }] }, colunas, linhas));
         assert.equal(q.split('\n').length, linhas);
-        assert.match(q, /REGISTO|Agendador iniciado/);
+        assert.match(q, /Registo|Agendador iniciado/);
     });
 }
 
@@ -72,9 +72,9 @@ test('a App no primeiro arranque (demonstração) mostra a ajuda da Conta; numa 
     const m = montar({ arranque: SEM, boasVindas: { turmasPorEscolher: 0 }, extra: { escreverCredenciais: () => ({}), relerCredenciais: () => SEM } });
     try {
         for (let i = 0; i < 5; i++) { m.a.stdin.write('\r'); await esperar(); }
-        assert.match(m.q(), /ALVOS/);
+        assert.match(m.q(), /Alvos/);
         assert.ok(m.q().replace(/\s+/gu, ' ').includes('Falta a conta'));
     } finally { m.a.unmount(); }
     const n = montar({ extra: { lerTurmas: undefined } });
-    try { await esperar(); assert.match(n.q(), /ALVOS/); assert.doesNotMatch(n.q(), /Falta a conta/); assert.match(n.q().replace(/\s+/gu, ' '), /iA/); } finally { n.a.unmount(); }
+    try { await esperar(); assert.match(n.q(), /Alvos/); assert.doesNotMatch(n.q(), /Falta a conta/); assert.match(n.q().replace(/\s+/gu, ' '), /iA/); } finally { n.a.unmount(); }
 });

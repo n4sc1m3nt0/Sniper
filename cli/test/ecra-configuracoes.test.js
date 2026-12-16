@@ -54,7 +54,7 @@ test('acaoDaTecla: dentro das Configurações só o Esc volta e o `q` sai; as ou
 
 test('vista: mostra as quatro linhas com o que cada uma tem, e diz que o modo e a hora H só se leem', () => {
     const v = vista({});
-    assert.match(v, /CONFIGURAÇÕES/);
+    assert.match(v, /Configurações/);
     assert.match(v, /Credenciais.*utilizador ✓.*palavra-passe ✓/);
     assert.match(v, /Modo.*simulação/);
     assert.match(v, /Hora H.*16:46/);
@@ -135,13 +135,13 @@ function montar(extra = {}) {
 test('app: `c` abre as Configurações e o Esc volta ao estado', async () => {
     const m = montar();
     try {
-        assert.doesNotMatch(m.quadro(), /CONFIGURAÇÕES/);
+        assert.doesNotMatch(m.quadro(), /Configurações/);
         await m.premir('c');
-        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(m.quadro(), /Configurações/);
         assert.match(m.quadro(), /Credenciais.*utilizador ✓/);
         await m.premir(ESC);
-        assert.doesNotMatch(m.quadro(), /CONFIGURAÇÕES/);
-        assert.match(m.quadro(), /ALVOS/);
+        assert.doesNotMatch(m.quadro(), /Configurações/);
+        assert.match(m.quadro(), /Alvos/);
     } finally { m.a.unmount(); }
 });
 
@@ -149,12 +149,12 @@ test('app: Enter nas credenciais abre o fluxo; o Esc volta às Configurações (
     const m = montar();
     try {
         await m.premir('c'); await m.premir(ENTER);
-        assert.match(m.quadro(), /CREDENCIAIS/);
+        assert.match(m.quadro(), /Credenciais/);
         await m.premir(ESC);
-        assert.match(m.quadro(), /CONFIGURAÇÕES/, 'volta às Configurações, não ao arranque');
+        assert.match(m.quadro(), /Configurações/, 'volta às Configurações, não ao arranque');
         assert.equal(m.chamadas.escrever, 0);
         await m.premir(ESC);
-        assert.match(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /Alvos/);
     } finally { m.a.unmount(); }
 });
 
@@ -173,7 +173,7 @@ test('app: escrever as credenciais a partir das Configurações volta a elas, re
         await m.premir(ENTER);
         assert.equal(pedidos.length, 1);
         await m.premir(ENTER); // «feito»
-        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(m.quadro(), /Configurações/);
         assert.match(m.quadro(), /Credenciais.*utilizador ✓.*palavra-passe ✓/, 'o estado foi relido');
         assert.doesNotMatch(m.quadro(), /segredo/);
     } finally { m.a.unmount(); }
@@ -185,9 +185,9 @@ test('app: Enter na automação abre o ecrã da automação, o Esc volta às Con
         await m.premir('c');
         for (let i = 0; i < 4; i++) await m.premir(BAIXO); // R324 (U15a): a Automação é a 5.ª linha
         await m.premir(ENTER);
-        assert.match(m.quadro(), /AUTOMAÇÃO/);
+        assert.match(m.quadro(), /Automação/);
         await m.premir(ESC);
-        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(m.quadro(), /Configurações/);
         assert.equal(m.chamadas.executar, 0);
     } finally { m.a.unmount(); }
 });
@@ -199,17 +199,17 @@ test('app (R182): ao voltar das credenciais ou da automação o cursor fica na l
         await m.premir('c');
         assert.match(linhaDoCursor(m), /Credenciais/);
         await m.premir(ENTER); await m.premir(ESC);
-        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(m.quadro(), /Configurações/);
         assert.match(linhaDoCursor(m), /Credenciais/, 'credenciais: a linha de onde se saiu');
         for (let i = 0; i < 4; i++) await m.premir(BAIXO); // R324 (U15a): a Automação é a 5.ª linha
         assert.match(linhaDoCursor(m), /Automação/);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /AUTOMAÇÃO/);
+        assert.match(m.quadro(), /Automação/);
         await m.premir(ESC);
-        assert.match(m.quadro(), /CONFIGURAÇÕES/);
+        assert.match(m.quadro(), /Configurações/);
         assert.match(linhaDoCursor(m), /Automação/, 'automação: a linha de onde se saiu, não a primeira');
         await m.premir(ESC);
-        assert.match(m.quadro(), /ALVOS/);
+        assert.match(m.quadro(), /Alvos/);
         await m.premir('c');
         assert.match(linhaDoCursor(m), /Credenciais/, 'uma abertura nova recomeça na primeira linha');
     } finally { m.a.unmount(); }
@@ -223,7 +223,7 @@ test('app: o modo e a hora H não se mudam por nenhuma tecla, e nada abre por ci
         const antes = m.quadro();
         for (const t of ['?', 'd', ':', 't', 'e', 'a', 's', ' ', 'g', 'y', 'sim', ENTER]) await m.premir(t);
         await m.premir(BAIXO); await m.premir(ENTER); // hora H
-        assert.match(m.quadro(), /CONFIGURAÇÕES/, 'continua nas Configurações');
+        assert.match(m.quadro(), /Configurações/, 'continua nas Configurações');
         assert.match(m.quadro(), /Modo.*simulação/);
         assert.deepEqual(m.chamadas, { escrever: 0, executar: 0, ensaio: 0, gravar: 0 });
         assert.match(antes, /Modo.*simulação/);
@@ -234,7 +234,7 @@ test('app: sem leitor das credenciais (o demo) o `c` não faz nada, e não apare
     const a = render(h(App, {}));
     try {
         a.stdin.write('c'); await esperar();
-        assert.doesNotMatch(semCor(a.lastFrame()), /CONFIGURAÇÕES/);
+        assert.doesNotMatch(semCor(a.lastFrame()), /Configurações/);
         assert.doesNotMatch(semCor(a.lastFrame()), /c configurações/);
     } finally { a.unmount(); }
     const ajuda = semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', ':', 'q']) })).lastFrame());

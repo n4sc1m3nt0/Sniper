@@ -99,7 +99,7 @@ test('U13 na App: o «e» sem turmas abre o bloqueio (relido nesse momento); com
         a.stdin.write(ESC); await esperar();
         tem = true;
         a.stdin.write('e'); await esperar();
-        assert.match(semCor(a.lastFrame()), /ENSAIO · SITE REAL/u);
+        assert.match(semCor(a.lastFrame()), /Ensaio · site real/u);
         assert.doesNotMatch(a.lastFrame(), /Ainda não tens turmas/u);
     } finally { a.unmount(); cleanup(); }
 });
@@ -112,9 +112,9 @@ test('E1 sem ficar velho: depois de o iA escrever as turmas, ao voltar ao estado
         assert.match(lido(semCor(a.lastFrame())), /Próximo passo: carrega em i/u);
         tem = true;
         a.stdin.write('e'); await esperar();
-        assert.match(semCor(a.lastFrame()), /ENSAIO/u, 'saiu do estado');
+        assert.match(semCor(a.lastFrame()), /Ensaio/u, 'saiu do estado');
         a.stdin.write(ESC); await esperar();
-        assert.match(semCor(a.lastFrame()), /ALVOS/u, 'voltou ao estado');
+        assert.match(semCor(a.lastFrame()), /Alvos/u, 'voltou ao estado');
         assert.doesNotMatch(lido(semCor(a.lastFrame())), /Próximo passo: carrega em i/u);
     } finally { a.unmount(); cleanup(); }
 });

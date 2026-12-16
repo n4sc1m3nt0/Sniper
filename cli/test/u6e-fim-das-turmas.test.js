@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R213 (U6e, D194, D229; o notado fora da tarefa na R212): o fim das turmas («ORDEM ESCOLHIDA») usava um terço do ecrã. A 100×30 ou mais passa a duas colunas:
-// a ordem escolhida à esquerda (68 colunas) e à direita o painel «GRAVAR», que diz o que o `g` faz (ou porque não faz). Abaixo de 100×30 e sem grupos, uma só coluna.
+// R213 (U6e, D194, D229; o notado fora da tarefa na R212): o fim das turmas («Ordem escolhida») usava um terço do ecrã. A 100×30 ou mais passa a duas colunas:
+// a ordem escolhida à esquerda (68 colunas) e à direita o painel «Gravar», que diz o que o `g` faz (ou porque não faz). Abaixo de 100×30 e sem grupos, uma só coluna.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
@@ -20,10 +20,10 @@ const desenhar = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(Ec
 const ESQUERDA = 68;
 const direita = quadro => quadro.map(l => l.slice(ESQUERDA)).join(' ').replace(/\s+/g, ' ');
 
-test('a 100×30 o título «ORDEM ESCOLHIDA» e o painel «GRAVAR» estão na mesma linha, o painel à direita', () => {
-    const linha = desenhar().find(l => l.includes('ORDEM ESCOLHIDA'));
-    assert.ok(linha && linha.includes('GRAVAR'), linha);
-    assert.ok(linha.indexOf('GRAVAR') >= ESQUERDA);
+test('a 100×30 o título «Ordem escolhida» e o painel «Gravar» estão na mesma linha, o painel à direita', () => {
+    const linha = desenhar().find(l => l.includes('Ordem escolhida'));
+    assert.ok(linha && linha.includes('Gravar'), linha);
+    assert.ok(linha.indexOf('Gravar') >= ESQUERDA);
 });
 
 test('com a gravação possível o painel diz o que o g faz e que a configuração real não é tocada', () => {
@@ -63,11 +63,11 @@ test('a altura e a largura do terminal mantêm-se, com poucos e com muitos grupo
 });
 
 for (const [colunas, linhas] of [[99, 30], [100, 29], [80, 24]]) {
-    test(`a ${colunas}×${linhas} o fim fica numa só coluna, sem o painel «GRAVAR»`, () => {
-        assert.ok(!desenhar({}, colunas, linhas).join('\n').includes('GRAVAR'));
+    test(`a ${colunas}×${linhas} o fim fica numa só coluna, sem o painel «Gravar»`, () => {
+        assert.ok(!desenhar({}, colunas, linhas).join('\n').includes('Gravar'));
     });
 }
 
-test('sem grupos não há painel «GRAVAR»', () => {
-    assert.ok(!desenhar({ proposta: { erro: null, grupos: [], jaPreenchidas: 0 }, indice: 0, escolhas: [] }).join('\n').includes('GRAVAR'));
+test('sem grupos não há painel «Gravar»', () => {
+    assert.ok(!desenhar({ proposta: { erro: null, grupos: [], jaPreenchidas: 0 }, indice: 0, escolhas: [] }).join('\n').includes('Gravar'));
 });

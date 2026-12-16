@@ -2,7 +2,7 @@
 // Os nomes vêm só do quadro `mapa-ecras.js` (uma fonte, como o título da janela). O estado e o fluxo de arranque não levam trilho.
 import { MAPA_DE_ECRAS } from './mapa-ecras.js';
 
-const nomeDe = ecra => MAPA_DE_ECRAS.find(e => e.ecra === ecra)?.nome?.trim().toLocaleUpperCase('pt-PT') ?? null;
+const nomeDe = ecra => MAPA_DE_ECRAS.find(e => e.ecra === ecra)?.nome?.trim() ?? null; // R512: em texto normal, como os títulos
 
 /** Os nomes (do trilho) dos ecrãs do iA, que se escrevem na cor do iA (R270, U13b, D265). */
 export const NOMES_DO_IA = new Set(['autopiloto'].map(nomeDe));

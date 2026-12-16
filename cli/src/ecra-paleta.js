@@ -32,7 +32,7 @@ export function colarNaPaleta(p, colado) {
 /** O painel da direita nos ecrãs largos (R217, U6i): o comando escolhido com a descrição inteira, a quebrar linha em vez de cortada na lista. */
 function PainelDoComando({ comando, indice, total }) {
     return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'SELECIONADO', contagem: `${indice + 1}/${total}`, largura: DIREITA }),
+        h(Titulo, { nome: 'Selecionado', contagem: `${indice + 1}/${total}`, largura: DIREITA }),
         h(Text, { bold: true, color: T.texto, wrap: 'wrap' }, comando.comando),
         h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, comando.descricao)),
         h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter mostra o comando; corre-o tu noutro terminal.')));
@@ -52,7 +52,7 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas }) {
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
     const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
     const corpo = [
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'COMANDOS', largura: larguraEsq })),
+        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Comandos', largura: larguraEsq })),
         linha('pesquisa', h(Text, { color: T.texto }, `: ${paleta.texto.slice(0, paleta.cursor ?? paleta.texto.length)}▏${paleta.texto.slice(paleta.cursor ?? paleta.texto.length)}`)),
         ...(achados.length
             ? achados.slice(inicio, inicio + lugares).map((c, i) => linhaDaLista(c.nome, inicio + i === atual, h(Text, { color: T.marca }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.comando}`), ...(largo ? [] : [h(Text, { color: T.secundario }, `  ${c.descricao}`)])))

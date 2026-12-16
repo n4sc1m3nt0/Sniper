@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { abrirTurmas, abrirAutomacao } from './ajudas/abrir-turmas.js';
 
-// R208 (U5c, D192, F15 da auditoria): um trilho «ESTADO › TURMAS» no cabeçalho diz onde se está e para onde o Esc volta.
+// R208 (U5c, D192, F15 da auditoria): um trilho «Estado › Turmas» no cabeçalho diz onde se está e para onde o Esc volta.
 // O texto vem só do quadro `mapa-ecras.js` (uma fonte, como o título da janela); o estado e o arranque não levam trilho.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -25,15 +25,15 @@ const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
 
 test('trilhoDoEcra: o estado, as boas-vindas e o arranque não levam trilho; os outros ecrãs dizem de onde vêm', () => {
     for (const ecra of [null, 'boas-vindas', 'arranque', 'nao-existe', undefined]) assert.equal(trilhoDoEcra({ ecra, anterior: null }), null, String(ecra));
-    const nomes = { ajuda: 'AJUDA', detalhes: 'DETALHES', paleta: 'PALETA', turmas: 'TURMAS', ensaio: 'ENSAIO', automacao: 'AUTOMAÇÃO', configuracoes: 'CONFIGURAÇÕES' };
-    for (const [ecra, nome] of Object.entries(nomes)) assert.deepEqual(trilhoDoEcra({ ecra, anterior: null }), ['ESTADO', nome], ecra);
+    const nomes = { ajuda: 'Ajuda', detalhes: 'Detalhes', paleta: 'Paleta', turmas: 'Turmas', ensaio: 'Ensaio', automacao: 'Automação', configuracoes: 'Configurações' };
+    for (const [ecra, nome] of Object.entries(nomes)) assert.deepEqual(trilhoDoEcra({ ecra, anterior: null }), ['Estado', nome], ecra);
 });
 
 test('trilhoDoEcra: credenciais e automação abertas das Configurações passam por elas; as credenciais do arranque vêm do arranque', () => {
-    assert.deepEqual(trilhoDoEcra({ ecra: 'credenciais', anterior: 'configuracoes' }), ['ESTADO', 'CONFIGURAÇÕES', 'CREDENCIAIS']);
-    assert.deepEqual(trilhoDoEcra({ ecra: 'automacao', anterior: 'configuracoes' }), ['ESTADO', 'CONFIGURAÇÕES', 'AUTOMAÇÃO']);
-    assert.deepEqual(trilhoDoEcra({ ecra: 'credenciais', anterior: null }), ['ARRANQUE', 'CREDENCIAIS']);
-    assert.deepEqual(trilhoDoEcra({ ecra: 'automacao', anterior: null }), ['ESTADO', 'AUTOMAÇÃO']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'credenciais', anterior: 'configuracoes' }), ['Estado', 'Configurações', 'Credenciais']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'automacao', anterior: 'configuracoes' }), ['Estado', 'Configurações', 'Automação']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'credenciais', anterior: null }), ['Arranque', 'Credenciais']);
+    assert.deepEqual(trilhoDoEcra({ ecra: 'automacao', anterior: null }), ['Estado', 'Automação']);
 });
 
 test('Cabecalho: sem trilho fica como estava; com trilho mostra «A › B» e a hora continua à vista a 80 colunas em gravação real', () => {
@@ -44,14 +44,14 @@ test('Cabecalho: sem trilho fica como estava; com trilho mostra «A › B» e a 
     const sem = pintar(null, 'simulacao', 80);
     assert.ok(!sem[0].includes('›'), sem[0]);
     assert.match(sem[0], /sniper  │  ● SIMULAÇÃO\s+09:41:07$/);
-    const com = pintar(['ESTADO', 'TURMAS'], 'simulacao', 80);
-    assert.match(com[0], /sniper  │  ● SIMULAÇÃO  ESTADO › TURMAS\s+09:41:07$/);
-    const pior = pintar(['ESTADO', 'CONFIGURAÇÕES', 'CREDENCIAIS'], 'gravacao', 80);
+    const com = pintar(['Estado', 'Turmas'], 'simulacao', 80);
+    assert.match(com[0], /sniper  │  ● SIMULAÇÃO  Estado › Turmas\s+09:41:07$/);
+    const pior = pintar(['Estado', 'Configurações', 'Credenciais'], 'gravacao', 80);
     assert.equal(pior.length, 2, 'o cabeçalho não passa a três linhas');
     assert.match(pior[0], /◉ GRAVAÇÃO REAL/);
     assert.match(pior[0], /09:41:07$/, 'a hora nunca é cortada');
-    assert.match(pior[0], /CREDENCIAIS/);
-    const apertado = pintar(['ESTADO', 'CONFIGURAÇÕES', 'CREDENCIAIS'], 'gravacao', 56); // mais estreito do que o mínimo: o trilho corta-se, a hora fica
+    assert.match(pior[0], /Credenciais/);
+    const apertado = pintar(['Estado', 'Configurações', 'Credenciais'], 'gravacao', 56); // mais estreito do que o mínimo: o trilho corta-se, a hora fica
     assert.equal(apertado.length, 2, 'o trilho corta-se em vez de quebrar a linha');
     assert.match(apertado[0], /09:41:07$/);
 });
@@ -68,14 +68,14 @@ function montar(extra = {}) {
     return { a, topo, premir: async t => { a.stdin.write(t); await esperar(); } };
 }
 
-test('app: o estado não leva trilho; as turmas dizem «ESTADO › TURMAS» (o trilho ainda não passa pelas Configurações, ao contrário das credenciais) e o Esc volta às Configurações (R325, U15b)', async () => {
+test('app: o estado não leva trilho; as turmas dizem «Estado › Turmas» (o trilho ainda não passa pelas Configurações, ao contrário das credenciais) e o Esc volta às Configurações (R325, U15b)', async () => {
     const m = montar();
     try {
         assert.ok(!m.topo().includes('›'), m.topo());
         await abrirTurmas(m.premir);
-        assert.match(m.topo(), /ESTADO › TURMAS/);
+        assert.match(m.topo(), /Estado › Turmas/);
         await m.premir(ESC);
-        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES\s/);
+        assert.match(m.topo(), /Estado › Configurações\s/);
         await m.premir(ESC);
         assert.ok(!m.topo().includes('›'), m.topo());
     } finally { m.a.unmount(); }
@@ -85,34 +85,34 @@ test('app: a ajuda e os detalhes levam trilho, também quando se passa de um ao 
     const m = montar();
     try {
         await m.premir('?');
-        assert.match(m.topo(), /ESTADO › AJUDA/);
+        assert.match(m.topo(), /Estado › Ajuda/);
         await m.premir('d');
-        assert.match(m.topo(), /ESTADO › DETALHES/);
+        assert.match(m.topo(), /Estado › Detalhes/);
     } finally { m.a.unmount(); }
 });
 
-test('app: credenciais abertas das Configurações dizem ESTADO › CONFIGURAÇÕES › CREDENCIAIS e o Esc volta às Configurações, com o trilho certo', async () => {
+test('app: credenciais abertas das Configurações dizem Estado › Configurações › Credenciais e o Esc volta às Configurações, com o trilho certo', async () => {
     const m = montar();
     try {
         await m.premir('c');
-        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES$|ESTADO › CONFIGURAÇÕES\s/);
-        assert.ok(!m.topo().includes('CREDENCIAIS'));
+        assert.match(m.topo(), /Estado › Configurações$|Estado › Configurações\s/);
+        assert.ok(!m.topo().includes('Credenciais'));
         await m.premir(ENTER);
-        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES › CREDENCIAIS/);
+        assert.match(m.topo(), /Estado › Configurações › Credenciais/);
         await m.premir(ESC);
-        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES\s/);
-        assert.ok(!m.topo().includes('CREDENCIAIS'), m.topo());
+        assert.match(m.topo(), /Estado › Configurações\s/);
+        assert.ok(!m.topo().includes('Credenciais'), m.topo());
         await m.premir(ESC);
         assert.ok(!m.topo().includes('›'), 'o segundo Esc volta ao estado, sem trilho');
     } finally { m.a.unmount(); }
 });
 
-test('app: as credenciais do arranque dizem ARRANQUE › CREDENCIAIS', async () => {
+test('app: as credenciais do arranque dizem Arranque › Credenciais', async () => {
     const m = montar({ arranque: { utilizador: false, palavraPasse: false } });
     try {
         assert.ok(!m.topo().includes('›'), 'o arranque não leva trilho');
         await m.premir('c');
-        assert.match(m.topo(), /ARRANQUE › CREDENCIAIS/);
+        assert.match(m.topo(), /Arranque › Credenciais/);
     } finally { m.a.unmount(); }
 });
 
@@ -123,9 +123,9 @@ test('app: o ensaio e a automação levam trilho', async () => {
     });
     try {
         await abrirAutomacao(m.premir);
-        assert.match(m.topo(), /ESTADO › CONFIGURAÇÕES › AUTOMAÇÃO/);
+        assert.match(m.topo(), /Estado › Configurações › Automação/);
         await m.premir(ESC); await m.premir(ESC);
         await m.premir('e');
-        assert.match(m.topo(), /ESTADO › ENSAIO/);
+        assert.match(m.topo(), /Estado › Ensaio/);
     } finally { m.a.unmount(); }
 });

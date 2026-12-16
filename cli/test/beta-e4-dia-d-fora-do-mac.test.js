@@ -75,7 +75,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
         const plano = planoDoDiaD({ alvos: [ALVO], agora: AGORA, plataforma: 'linux' });
         const q = render(h(EcraDiaD, { modo: 'simulacao', hora: '12:00', colunas, linhas, plano })).lastFrame();
         assert.equal(q.split('\n').length, linhas);
-        assert.match(q, /COMO VAI CORRER NO DIA D/u);
+        assert.match(q, /Como vai correr no dia D/u);
         for (const p of plano.passos) assert.ok(lido(q).includes(lido(p).slice(-25)), `falta o fim de «${p}»\n${q}`);
         assert.match(q, /Esc volta/u);
     });
@@ -92,10 +92,10 @@ test('na App, sem o agente: a linha diz «como vai correr no dia D», o Enter ab
         assert.doesNotMatch(lido(a.lastFrame()), /Não há agente/u);
         for (let i = 0; i < 4; i += 1) { a.stdin.write('\u001B[B'); await esperar(); }
         a.stdin.write('\r'); await esperar();
-        assert.match(a.lastFrame(), /COMO VAI CORRER NO DIA D/u);
+        assert.match(a.lastFrame(), /Como vai correr no dia D/u);
         assert.match(lido(a.lastFrame()), /entre as 10:45 e as 10:55 de 15\/02/u);
         a.stdin.write('\u001B'); await esperar();
-        assert.match(a.lastFrame(), /CONFIGURAÇÕES/u);
+        assert.match(a.lastFrame(), /Configurações/u);
     } finally { a.unmount(); cleanup(); }
 });
 

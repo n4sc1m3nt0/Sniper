@@ -1,4 +1,4 @@
-// R270 (U13b, 2.ª fatia, D265): o ecrã do iA (o «Autopiloto») escreve os títulos das suas secções na cor do iA, e o trilho `ESTADO › AUTOPILOTO` escreve nela o nome desse ecrã.
+// R270 (U13b, 2.ª fatia, D265): o ecrã do iA (o «Autopiloto») escreve os títulos das suas secções na cor do iA, e o trilho `Estado › Autopiloto` escreve nela o nome desse ecrã.
 // Os outros ecrãs e o resto do trilho ficam como estavam: o laranja só significa iA.
 process.env.FORCE_COLOR = '3';
 import { test } from 'node:test';
@@ -70,18 +70,18 @@ test('o trilho do ecrã do iA tem o nome dele na cor do iA, e o resto do trilho 
     const a = render(h(App, { lancarAutopiloto: () => ({ cancelar() {}, pid: 1 }), lancarEnsaio: () => ({ cancelar() {}, pid: 1 }), semMovimento: true }));
     try {
         a.stdin.write('i'); await esperar();
-        const cabecalho = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('ESTADO › AUTOPILOTO'));
-        assert.ok(cabecalho, 'sem o trilho ESTADO › AUTOPILOTO');
+        const cabecalho = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('Estado › Autopiloto'));
+        assert.ok(cabecalho, 'sem o trilho Estado › Autopiloto');
         const cs = celulas(cabecalho);
-        const k = texto(cs).indexOf('ESTADO › AUTOPILOTO');
-        const nome = letras(cs.slice(k + 'ESTADO › '.length, k + 'ESTADO › AUTOPILOTO'.length));
-        assert.equal(nome.length, 'AUTOPILOTO'.length);
+        const k = texto(cs).indexOf('Estado › Autopiloto');
+        const nome = letras(cs.slice(k + 'Estado › '.length, k + 'Estado › Autopiloto'.length));
+        assert.equal(nome.length, 'Autopiloto'.length);
         assert.ok(nome.every(x => x.fg === IA), JSON.stringify(nome.filter(x => x.fg !== IA).slice(0, 2)));
-        assert.ok(letras(cs.slice(k, k + 'ESTADO ›'.length)).every(x => x.fg !== IA), 'o laranja fora do nome do iA');
+        assert.ok(letras(cs.slice(k, k + 'Estado ›'.length)).every(x => x.fg !== IA), 'o laranja fora do nome do iA');
         a.stdin.write('\u001B'); await esperar();
         a.stdin.write('e'); await esperar();
-        const ensaio = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('ESTADO › ENSAIO'));
-        assert.ok(ensaio, 'sem o trilho ESTADO › ENSAIO');
+        const ensaio = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('Estado › Ensaio'));
+        assert.ok(ensaio, 'sem o trilho Estado › Ensaio');
         assert.ok(letras(celulas(ensaio)).every(x => x.fg !== IA), 'o trilho do ensaio não tem laranja');
     } finally { a.unmount(); }
 });

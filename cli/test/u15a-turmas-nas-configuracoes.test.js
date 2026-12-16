@@ -61,7 +61,7 @@ test('na App: c, três vezes ↓ e Enter abrem a escolha de turmas; o Esc volta 
     const antes = instancia.lastFrame();
     instancia.stdin.write('\r');
     await esperar();
-    assert.match(instancia.lastFrame(), /TURMAS\s+1\/1/);
+    assert.match(instancia.lastFrame(), /Turmas\s+1\/1/);
     instancia.stdin.write('\u001B');
     await esperar();
     assert.equal(instancia.lastFrame(), antes);
@@ -74,7 +74,7 @@ test('na App: a tecla `t` do Estado já não abre as turmas (R325, U15b)', async
     const estado = instancia.lastFrame();
     instancia.stdin.write('t');
     await esperar();
-    assert.doesNotMatch(instancia.lastFrame(), /TURMAS\s+1\/1/);
+    assert.doesNotMatch(instancia.lastFrame(), /Turmas\s+1\/1/);
     assert.equal(instancia.lastFrame(), estado);
     cleanup();
 });

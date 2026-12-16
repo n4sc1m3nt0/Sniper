@@ -23,7 +23,7 @@ export function alvosVisiveis(alvos, max) {
 /** O painel da direita nos ecrãs largos (R216, U6h): o alvo escolhido com o detalhe inteiro, a quebrar linha em vez de cortado em duas linhas. */
 function PainelDoAlvo({ alvo, indice, total }) {
     return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'ALVO', contagem: `${indice + 1}/${total}`, largura: DIREITA }),
+        h(Titulo, { nome: 'Alvo', contagem: `${indice + 1}/${total}`, largura: DIREITA }),
         h(Text, { wrap: 'wrap' }, h(Text, { color: COR_DO_ESTADO[alvo.estado] }, `${alvo.simbolo} `), h(Text, { bold: true, color: T.texto }, alvo.nome)),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, alvo.estado),
         h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, alvo.detalhe)));
@@ -50,7 +50,7 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
     const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
     const ficheiro = (nome, valor) => linha(nome, h(Text, { color: T.secundario }, nome.padEnd(11)), h(Text, { color: T.texto }, valor));
     const corpo = [
-        h(Box, { key: 'detalhes', paddingX: 1 }, h(Titulo, { nome: 'DETALHES', largura: larguraEsq })),
+        h(Box, { key: 'detalhes', paddingX: 1 }, h(Titulo, { nome: 'Detalhes', largura: larguraEsq })),
         ficheiro('estado', caminhos.estado ?? 'estado.json'),
         ficheiro('agendador', caminhos.agendador ?? 'agendador.estado.json'),
         ficheiro('registo', caminhos.registo ?? 'agendador.log'),
@@ -59,14 +59,14 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
         ficheiro('modo', estado.modo === 'gravacao' ? 'DRY_RUN=false no .env (grava a sério)' : 'DRY_RUN=true no .env (simula)'), // R396 (C5.5j-2a, AC-U9): o único sítio onde o nome técnico se vê
         linha('lido', h(Text, { color: T.secundario }, `lido às ${estado.agora}`)),
         h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
-        h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', contagem: estado.contagem, largura: larguraEsq })),
+        h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'Alvos', contagem: estado.contagem, largura: larguraEsq })),
         ...(estado.alvos.length ? [] : [linha('vazia', h(Text, { color: T.secundario }, '  sem alvos'))]),
         h(Box, { key: 'lista', ref: noLista, flexDirection: 'column' }, ...visiveis.map(a => linhaDaLista(a.nome, a.nome === escolhido?.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe)))),
         ...(resto ? [linha('resto', h(Text, { color: T.secundario }, `  … mais ${resto}`))] : [])
     ];
     const alvoEmBaixo = escolhido ? [
         h(Box, { key: 'sp3', paddingX: 1 }, h(Text, null, ' ')),
-        h(Box, { key: 'escolhido', paddingX: 1 }, h(Titulo, { nome: 'ALVO', contagem: `${estado.selecionado + 1}/${estado.alvos.length}`, largura: interior })),
+        h(Box, { key: 'escolhido', paddingX: 1 }, h(Titulo, { nome: 'Alvo', contagem: `${estado.selecionado + 1}/${estado.alvos.length}`, largura: interior })),
         linha('escolhido-nome', h(Text, { color: COR_DO_ESTADO[escolhido.estado] }, `${escolhido.simbolo} `), h(Text, { bold: true, color: T.texto }, escolhido.nome), h(Text, { color: COR_DO_ESTADO[escolhido.estado] }, `  ${escolhido.estado}`)),
         h(Box, { key: 'escolhido-detalhe', paddingX: 1, height: 2 }, h(Text, { color: T.secundario, wrap: 'wrap' }, escolhido.detalhe))
     ] : [];

@@ -23,7 +23,7 @@ const registoEm = (registo, n, chave = 'registo') => registo.slice(-n).map((l, i
 
 function Aviso({ texto, cursor = texto.length, interior }) {
     return [
-        titulo('ENSAIO · SITE REAL', interior),
+        titulo('Ensaio · site real', interior),
         linha('a1', T.aviso, 'Este ensaio entra no InforEstudante a sério, com a tua conta. Abre um browser.'),
         linha('a2', T.texto, 'Não clica em Gravar e não inscreve em nada: marca checkboxes de «Ver Horário» e restaura-as no fim.'),
         linha('a3', T.secundario, 'Ensaia as tuas turmas e guarda nesta pasta um registo e capturas de ecrã, para veres depois.'),
@@ -37,21 +37,21 @@ function ACorrer({ registo, fotograma, semMovimento, interior, espaco }) {
     const n = semMovimento ? 0 : fotograma;
     const frase = uc ? `A ensaiar: ${uc}` : 'A arrancar o ensaio…';
     return [
-        titulo('ENSAIO · A CORRER', interior),
+        titulo('Ensaio · a correr', interior),
         h(Box, { key: 'spinner', paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
             h(Text, { color: T.vermelho }, `${fotogramaDosPontos(n)} `),
             ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? T.texto : T.dados, bold: s.brilho }, s.texto)))),
-        h(Box, { key: 'tr', paddingX: 1 }, h(Titulo, { nome: 'REGISTO', largura: interior })),
+        h(Box, { key: 'tr', paddingX: 1 }, h(Titulo, { nome: 'Registo', largura: interior })),
         ...registoEm(registo, Math.max(1, espaco - 2))
     ];
 }
 
 function Fim({ fim, registo, interior, espaco }) {
     const { resultados, totais } = resumoDoEnsaio(registo);
-    if (fim?.erro) return [titulo('ENSAIO', interior), linha('erro', T.vermelho, 'Não consegui arrancar o ensaio. Nada foi tocado no site.')];
-    if (fim?.sinal) return [titulo('ENSAIO', interior), linha('sinal', T.vermelho, `O ensaio foi parado (${String(fim.sinal).slice(0, 12)}). Vê o ficheiro teste-fluxo-*.log desta pasta.`)];
+    if (fim?.erro) return [titulo('Ensaio', interior), linha('erro', T.vermelho, 'Não consegui arrancar o ensaio. Nada foi tocado no site.')];
+    if (fim?.sinal) return [titulo('Ensaio', interior), linha('sinal', T.vermelho, `O ensaio foi parado (${String(fim.sinal).slice(0, 12)}). Vê o ficheiro teste-fluxo-*.log desta pasta.`)];
     if (fim?.codigo !== 0) return [
-        titulo('O ENSAIO FALHOU', interior),
+        titulo('O ensaio falhou', interior),
         linha('codigo', T.vermelho, `O ensaio parou com um erro (código ${fim?.codigo}). Vê as últimas linhas e o ficheiro teste-fluxo-*.log desta pasta.`),
         ...registoEm(registo, Math.max(1, espaco - 3))
     ];
@@ -62,9 +62,9 @@ function Fim({ fim, registo, interior, espaco }) {
             h(Text, { color: cor }, `${simbolo} `), r.uc, r.motivo ? h(Text, { color: T.secundario }, `  ${r.motivo}`) : null));
     });
     const mais = abaixo ? [h(Box, { key: 'mais', paddingX: 1 }, h(Text, { color: T.secundario }, `  … +${abaixo} abaixo`))] : [];
-    if (!totais) return [titulo('ENSAIO', interior), linha('sem', T.aviso, 'O ensaio terminou sem o resumo final. Vê o ficheiro teste-fluxo-*.log desta pasta.'), ...lista, ...mais];
+    if (!totais) return [titulo('Ensaio', interior), linha('sem', T.aviso, 'O ensaio terminou sem o resumo final. Vê o ficheiro teste-fluxo-*.log desta pasta.'), ...lista, ...mais];
     return [
-        titulo('RESUMO DO ENSAIO', interior), ...lista, ...mais,
+        titulo('Resumo do ensaio', interior), ...lista, ...mais,
         linha('totais', T.texto, `${totais.ensaiadas} de ${totais.total} ensaiadas · ${totais.jaInscritas} já inscrita(s) · ${totais.falhas} falha(s)`),
         ...(totais.falhas ? [linha('falhas', T.aviso, 'Há falhas: vê o ficheiro teste-fluxo-*.log desta pasta e as capturas de ecrã.')] : []),
         linha('nada', T.dados, 'Nada foi inscrito: o ensaio não clica em Gravar.')
@@ -77,7 +77,7 @@ function PainelDoEnsaio({ fase }) {
     const linhas = aviso
         ? [['1 Abre o browser e entra', T.texto], ['2 Marca e restaura as checkboxes', T.texto], ['3 Nunca clica em Gravar', T.dados], ['Esc cancela e fecha o browser.', T.secundario]]
         : [['✓ ensaiada', SIMBOLO.ok[1]], ['○ já inscrita', SIMBOLO['ja-inscrito'][1]], ['✗ falhou', SIMBOLO.falhou[1]]];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: aviso ? 'DEPOIS DO «SIM»' : 'LEGENDA', largura: DIREITA }),
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: aviso ? 'Depois do «sim»' : 'Legenda', largura: DIREITA }),
         ...linhas.map(([l, cor], i) => h(Text, { key: `p${i}`, color: cor }, l)));
 }
 
@@ -96,7 +96,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && !bloqueio && (fase === 'aviso' || comTotais); // R215 (U6g): o registo, o erro e o bloqueio precisam da largura toda
     const esq = comPainel ? colunas - DIREITA - 1 : colunas;
     const largura = esq - 2;
-    const corpo = bloqueio ? [titulo('ENSAIO', interior), linha('bloqueio', T.aviso, bloqueio)]
+    const corpo = bloqueio ? [titulo('Ensaio', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior: largura })
             : fase === 'a-correr' ? ACorrer({ registo, fotograma, semMovimento, interior, espaco })
                 : Fim({ fim, registo, interior: largura, espaco });

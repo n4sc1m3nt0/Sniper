@@ -34,7 +34,7 @@ const listaDe = datas => datas.join(', ');
 /** R215 (U6g): o painel da direita no plano (a 100×30 ou mais): o que já está no computador, um sinal por linha, e o «remover» só com algo instalado. Só lê `estado`. */
 function PainelDoEstado({ estado, plano, podeRemover }) {
     const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], [rotuloDoDespertar(estado, plano), estado.despertarAgendado]] : [];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'JÁ NO COMPUTADOR', largura: DIREITA }),
+    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Já no computador', largura: DIREITA }),
         ...(ja.length ? ja.map(([nome, ok]) => h(Text, { key: nome, color: T.texto }, h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome)) : [h(Text, { key: 'x', color: T.secundario }, 'Estado não lido.')]),
         ...(podeRemover ? [h(Text, { key: 'r', color: T.secundario, wrap: 'wrap' }, 'remover tira o agente e o despertar.')] : []));
 }
@@ -44,7 +44,7 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
     const alvos = dados.alvos ?? [];
     const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], [rotuloDoDespertar(estado, plano), estado.despertarAgendado]] : [];
     return [
-        titulo('AUTOMAÇÃO · O QUE VAI MUDAR NO COMPUTADOR', interior),
+        titulo('Automação · o que vai mudar no computador', interior),
         ...(alvos.length > 1 ? [linha('alvo', T.dados, `Horas H: ${alvos.map(a => `${a.dia} ${a.hora}`).join(' · ')}`)] : alvo ? [linha('alvo', T.dados, `Hora H: ${alvo.dia} ${alvo.hora}`)] : []),
         ...plano.passos.map((p, i) => passo(`p${i}`, 'por-fazer', p.texto)),
         ...(plano.aviso ? [linha('aviso', T.aviso, plano.aviso)] : []),
@@ -60,9 +60,9 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
 }
 
 function Fim({ resultado, qual, plano, interior }) {
-    if (resultado.ok && qual === 'remover') return [titulo('AUTOMAÇÃO REMOVIDA', interior), linha('r', T.sucesso, 'Removi o agente e cancelei o despertar do Mac. O agendador já não arranca sozinho.')];
+    if (resultado.ok && qual === 'remover') return [titulo('Automação removida', interior), linha('r', T.sucesso, 'Removi o agente e cancelei o despertar do Mac. O agendador já não arranca sozinho.')];
     if (resultado.ok) return [
-        titulo('PRONTO', interior),
+        titulo('Pronto', interior),
         ...plano.passos.map((p, i) => passo(`p${i}`, 'feito', p.texto)),
         linha('desp', T.texto, resultado.despertar ? `O agendador está a correr e o Mac acorda às ${listaDe(resultado.despertares?.length ? resultado.despertares : [resultado.despertar])}.` : 'O agendador está a correr. O despertar do Mac não ficou agendado.'),
         linha('corrente', T.aviso, 'Até à hora H: Mac ligado à corrente e a tampa aberta.')
@@ -71,7 +71,7 @@ function Fim({ resultado, qual, plano, interior }) {
     const ids = plano.passos.map(p => p.id);
     const falhou = ids.indexOf(resultado.passo);
     return [
-        titulo('NÃO FICOU TUDO FEITO', interior),
+        titulo('Não ficou tudo feito', interior),
         ...plano.passos.map((p, i) => passo(`p${i}`, falhou < 0 ? 'por-fazer' : i < falhou ? 'feito' : i === falhou ? 'falhou' : 'por-fazer', p.texto)),
         resultado.passo === 'despertar'
             ? linha('f', T.aviso, 'O agente ficou instalado e a correr; só o despertar do Mac falhou (cancelaste a janela do macOS?). Volta a abrir este ecrã e tenta outra vez.')
@@ -137,10 +137,10 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
     const esq = comPainel ? colunas - DIREITA - 1 : colunas;
     let corpo;
     let teclas = [['Esc', 'volta'], ['Ctrl+C', 'sair']];
-    if (!dados) corpo = [titulo('AUTOMAÇÃO', interior), linha('erro', T.vermelho, 'Não consegui ler o estado do computador.')];
-    else if (!plano.ok) corpo = [titulo('AUTOMAÇÃO', interior), linha('motivo', T.aviso, plano.motivo)];
+    if (!dados) corpo = [titulo('Automação', interior), linha('erro', T.vermelho, 'Não consegui ler o estado do computador.')];
+    else if (!plano.ok) corpo = [titulo('Automação', interior), linha('motivo', T.aviso, plano.motivo)];
     else if (fase === 'a-correr') {
-        corpo = [titulo(qual.current === 'remover' ? 'AUTOMAÇÃO · A REMOVER' : 'AUTOMAÇÃO · A INSTALAR', interior),
+        corpo = [titulo(qual.current === 'remover' ? 'Automação · a remover' : 'Automação · a instalar', interior),
             linha('t', T.texto, 'A trabalhar… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.'),
             linha('s', T.secundario, `À espera há ${segundos} s (a janela do macOS espera até 2 minutos; o Esc fica desligado até acabar).`)];
         teclas = [['', 'a aguardar'], ['Ctrl+C', 'sair']];

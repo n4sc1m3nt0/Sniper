@@ -36,7 +36,7 @@ function montar({ credenciais = SEM, relida = credenciais, ler = () => REAL } = 
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, q, premir };
 }
-const noArranque = async m => { for (let i = 0; i < 4; i++) await m.premir(ENTER); assert.match(m.q(), /CREDENCIAIS/); };
+const noArranque = async m => { for (let i = 0; i < 4; i++) await m.premir(ENTER); assert.match(m.q(), /Credenciais/); };
 
 test('sem credenciais, o Enter do arranque vai ao Estado em demonstração: marca, dados de exemplo, dica do `c`; nada do estado real', async () => {
     const m = montar();
@@ -44,7 +44,7 @@ test('sem credenciais, o Enter do arranque vai ao Estado em demonstração: marc
         await noArranque(m);
         await m.premir(ENTER);
         const q = m.q();
-        assert.match(q, /ALVOS/);
+        assert.match(q, /Alvos/);
         assert.match(q, /DEMONSTRAÇÃO/);
         assert.match(q, /Álgebra Linear/, 'alvos de exemplo');
         assert.doesNotMatch(q, /UC Real Inventada/, 'a leitura real não se mistura com o exemplo');
@@ -59,7 +59,7 @@ test('na demonstração o `c` abre as Configurações e o Esc volta à demonstra
         await noArranque(m);
         await m.premir(ENTER);
         await m.premir('c');
-        assert.match(m.q(), /CONFIGURAÇÕES/i);
+        assert.match(m.q(), /Configurações/i);
         await m.premir(ESC);
         assert.match(m.q(), /DEMONSTRAÇÃO/);
     } finally { m.a.unmount(); }
@@ -83,7 +83,7 @@ test('com as credenciais completas desde o início não há demonstração: o on
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.q(), /ENSAIO/);
+        assert.match(m.q(), /Ensaio/);
         assert.doesNotMatch(m.q(), /DEMONSTRAÇÃO/);
     } finally { m.a.unmount(); }
 });

@@ -66,7 +66,7 @@ test('detalhes e paleta: abaixo de 80×24 dizem o tamanho de que precisam', () =
 
 test('detalhes: mostram os ficheiros que a CLI está a ler, a hora da leitura e cada alvo com o detalhe inteiro', () => {
     const t = texto(detalhes());
-    assert.match(t, /DETALHES/);
+    assert.match(t, /Detalhes/);
     assert.match(t, /estado +estado\.json/);
     assert.match(t, /agendador +agendador\.estado\.json/);
     assert.match(t, /registo +agendador\.log/);
@@ -95,7 +95,7 @@ test('detalhes: com muitos alvos para a altura, a linha «… mais N» aparece e
 
 test('paleta: lista os comandos seguros, com o cursor ▌ só na linha escolhida (D163), e nenhum dos excluídos', () => {
     const t = texto(paleta({ texto: '', indice: 1, mostrado: null }));
-    assert.match(t, /COMANDOS/);
+    assert.match(t, /Comandos/);
     for (const c of COMANDOS) assert.ok(t.includes(c.comando), c.comando);
     assert.equal((t.match(/▌/g) ?? []).length, 1);
     assert.match(t.split('\n').find(l => l.includes('▌')), /npm run relatorio/);
@@ -141,7 +141,7 @@ test('App: `d` abre os detalhes e volta ao estado com `d` ou Esc, sem sair da ap
     const antes = texto(lastFrame());
     stdin.write('d');
     await esperar();
-    assert.match(texto(lastFrame()), /DETALHES/);
+    assert.match(texto(lastFrame()), /Detalhes/);
     stdin.write('d');
     await esperar();
     assert.equal(texto(lastFrame()), antes);
@@ -156,7 +156,7 @@ test('App: `:` abre a paleta; o `q` escreve na pesquisa em vez de sair; Esc fech
     const antes = texto(lastFrame());
     stdin.write(':');
     await esperar();
-    assert.match(texto(lastFrame()), /COMANDOS/);
+    assert.match(texto(lastFrame()), /Comandos/);
     stdin.write('q');
     await esperar();
     assert.match(texto(lastFrame()), /: q▏/);

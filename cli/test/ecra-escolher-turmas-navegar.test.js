@@ -149,12 +149,12 @@ test('app: voltar com ← a um grupo respondido mostra a resposta, e refazê-la 
     try {
         await abrirTurmas(m.premir);
         await m.premir(' '); await m.premir(ENTER); // grupo 1: TP1
-        assert.match(m.quadro(), /TURMAS\s+2\/3/);
+        assert.match(m.quadro(), /Turmas\s+2\/3/);
         await m.premir(ESQUERDA);
-        assert.match(m.quadro(), /TURMAS\s+1\/3/);
+        assert.match(m.quadro(), /Turmas\s+1\/3/);
         assert.match(m.quadro(), /◉ 1 TP1/);
         await m.premir(' '); await m.premir(BAIXO); await m.premir(' '); await m.premir(ENTER); // tira TP1, marca TP2
-        assert.match(m.quadro(), /TURMAS\s+2\/3/);
+        assert.match(m.quadro(), /Turmas\s+2\/3/);
         await m.premir('s'); await m.premir('s');
         assert.match(m.quadro(), /Análise Matemática · TP: TP2\b/);
         assert.doesNotMatch(m.quadro(), /TP: TP1/);
@@ -167,20 +167,20 @@ test('app: a → passa ao grupo já respondido; num por responder não passa; o 
     try {
         await abrirTurmas(m.premir);
         await m.premir(DIREITA);
-        assert.match(m.quadro(), /TURMAS\s+1\/3/, 'o grupo 1 ainda não tem resposta');
+        assert.match(m.quadro(), /Turmas\s+1\/3/, 'o grupo 1 ainda não tem resposta');
         await m.premir(' '); await m.premir(ENTER);
         await m.premir(ESQUERDA); await m.premir(DIREITA);
-        assert.match(m.quadro(), /TURMAS\s+2\/3/);
+        assert.match(m.quadro(), /Turmas\s+2\/3/);
         await m.premir(ESC);
         assert.match(m.quadro(), /por gravar/, 'R205 (U4b): com resposta por gravar o Esc pergunta');
         await m.premir(ENTER); // D303 (R307): Enter sai (para as Configurações, R325)
         await m.premir(ESC);
-        assert.match(m.quadro(), /ALVOS/, 'voltou ao estado');
+        assert.match(m.quadro(), /Alvos/, 'voltou ao estado');
         assert.equal(gravacoes, 0, 'sair a meio não grava');
         await m.premir('g');
         assert.equal(gravacoes, 0);
         await abrirTurmas(m.premir);
-        assert.match(m.quadro(), /TURMAS\s+1\/3/, 'reabrir recomeça sem as escolhas da vez anterior');
+        assert.match(m.quadro(), /Turmas\s+1\/3/, 'reabrir recomeça sem as escolhas da vez anterior');
         assert.doesNotMatch(m.quadro(), /◉/);
     } finally { m.a.unmount(); }
 });
@@ -193,19 +193,19 @@ test('app: do fim a ← volta ao último grupo e o `g` deixa de existir até che
         await m.premir(' '); await m.premir(ENTER); await m.premir('s'); await m.premir('s'); // fim: [TP1], null, null
         assert.match(m.rodape(), /g grava/);
         await m.premir(ESQUERDA);
-        assert.match(m.quadro(), /TURMAS\s+3\/3/);
+        assert.match(m.quadro(), /Turmas\s+3\/3/);
         assert.doesNotMatch(m.rodape(), /g grava/);
         await m.premir('g');
         assert.equal(chamadas.length, 0, 'fora do fim o `g` não grava');
         await m.premir(DIREITA);
-        assert.match(m.quadro(), /ORDEM ESCOLHIDA/);
+        assert.match(m.quadro(), /Ordem escolhida/);
         await m.premir('g');
         assert.equal(chamadas.length, 1);
         assert.deepEqual(chamadas[0], [['TP1'], null, null]);
         await m.premir(ESQUERDA); await m.premir(DIREITA); await m.premir('g');
         assert.equal(chamadas.length, 1, 'andar sem mudar nada não deixa gravar duas vezes o mesmo');
         await m.premir(ESQUERDA); await m.premir(' '); await m.premir(ENTER); // grupo 3 passa de saltado a PL1
-        assert.match(m.quadro(), /ORDEM ESCOLHIDA/);
+        assert.match(m.quadro(), /Ordem escolhida/);
         assert.match(m.rodape(), /g grava/, 'a escolha mudou: já se pode gravar');
         await m.premir('g');
         assert.deepEqual(chamadas.at(-1), [['TP1'], null, ['PL1']]);

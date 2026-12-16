@@ -70,7 +70,7 @@ function PainelDasTeclas({ teclas, janela = false, comRato = false, semDados = f
         h(Box, { width: COLUNA_DA_TECLA, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)),
         h(Box, { flexDirection: 'column', flexGrow: 1 }, ...quebrarEmLinhas(nome, DIREITA - COLUNA_DA_TECLA).map((l, i) => h(Box, { key: i }, nomeDaTecla(tecla, l, { wrap: 'truncate-end' })))));
     return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'TECLAS', largura: DIREITA }),
+        h(Titulo, { nome: 'Teclas', largura: DIREITA }),
         ...teclasDaAjuda({ teclas, janela, semDados, botACorrer }).map(([t, nome]) => linha(`t${t}`, t, nome)),
         linha('esc', 'Esc', 'fecha a ajuda'),
         ...(comRato ? [linha('rato', 'Rato', TEXTO_DO_RATO)] : []));
@@ -94,16 +94,16 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
         ? h(Box, { key: `g${termo}`, paddingX: 1 }, h(Box, { width: COLUNA_DO_TERMO, flexShrink: 0 }, h(Text, { color: T.texto }, ...comCorDoIA(termo))), h(Box, { flexGrow: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, ...comCorDoIA(sentido))))
         : linha(`g${termo}`, h(Text, { color: T.texto }, ...comCorDoIA(termo.padEnd(COLUNA_DO_TERMO))), h(Text, { color: T.secundario }, ...comCorDoIA(sentido)));
     const corpo = [
-        h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'AJUDA', largura: larguraEsq })),
+        h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'Ajuda', largura: larguraEsq })),
         linha('modo', h(Text, { color: T.texto }, ...comCorDoIA(textoDaAjudaDoEcra(modo)))),
         branco('sp2'),
-        h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'ALVOS', largura: larguraEsq })),
+        h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'Alvos', largura: larguraEsq })),
         ...ESTADOS.map(estadoDoAlvo),
         branco('sp3'),
-        h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'HORA H E PRONTIDÃO', largura: larguraEsq })),
+        h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'Hora H e prontidão', largura: larguraEsq })),
         linha('pontos', h(Text, { color: T.texto }, 'T-60, T-10 e T-2: '), h(Text, { color: T.secundario }, 'os minutos antes da hora H em que o bot verifica tudo.')),
         linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado  '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou  '), h(Text, { color: T.secundario }, '· sem dados, por verificar (nunca conta como certo)')),
-        ...(comGlossario ? [branco('sp4'), h(Box, { key: 'glossario', paddingX: 1 }, h(Titulo, { nome: 'GLOSSÁRIO', largura: larguraEsq })), ...GLOSSARIO.map(termoDoGlossario)] : [])
+        ...(comGlossario ? [branco('sp4'), h(Box, { key: 'glossario', paddingX: 1 }, h(Titulo, { nome: 'Glossário', largura: larguraEsq })), ...GLOSSARIO.map(termoDoGlossario)] : [])
     ];
     // C5.5n (D384): no desenho compacto as teclas curtas vão duas por linha (a descrição cabe numa meia largura) e as longas (`↑↓`, o rato) ficam sozinhas, na mesma ordem; assim o
     // ecrã de 80×24 com todas as teclas e o rato cabe, em vez de o Ink esmagar as linhas.
@@ -117,7 +117,7 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
         linhasDeTeclas.push(h(Box, { key: `par${itens[i][0]}`, paddingX: 1 }, par ? [celula(itens[i], meia), celula(itens[++i], meia)] : celula(itens[i])));
     }
     const teclasEmBaixo = [
-        h(Box, { key: 'teclas', paddingX: 1 }, h(Titulo, { nome: 'TECLAS', largura: interior })),
+        h(Box, { key: 'teclas', paddingX: 1 }, h(Titulo, { nome: 'Teclas', largura: interior })),
         ...linhasDeTeclas
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),

@@ -51,7 +51,7 @@ export function criarLeitorDaConsola(caminho, n = LINHAS_DA_CONSOLA, ganchos = {
 /** @param {{ linhas: string[], largura: number, n: number }} props `n`: quantas linhas cabem por baixo do título */
 export function PainelConsola({ linhas, largura, n }) {
     return h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: 1 },
-        h(Titulo, { nome: 'CONSOLA', contagem: 'ao vivo', largura }),
+        h(Titulo, { nome: 'Consola', contagem: 'ao vivo', largura }),
         ...(linhas.length ? linhas.slice(-n) : ['à espera de linhas do agendador.log…']).map((l, i) =>
             h(Text, { key: i, wrap: 'truncate-end', color: linhas.length ? T.dados : T.secundario }, l)));
 }

@@ -39,7 +39,7 @@ async function ateAoFeito({ modoEnv }) {
 
 test('«feito» sem campo (DRY_RUN=true já escrito): o rodapé diz `q sair` e o `q` sai', async () => {
     const t = await ateAoFeito({ modoEnv: 'simulacao-escrita' });
-    assert.match(t.quadro(), /CONFIG ESCRITO/);
+    assert.match(t.quadro(), /Config escrito/);
     assert.match(t.quadro(), /q sair/);
     assert.equal(t.sai(), 0);
     await t.premir('q');

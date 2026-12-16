@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // R214 (U6f, D194, D229, D230): as Configurações e as Credenciais deixavam metade do ecrã vazio. A 100×30 ou mais passam a duas colunas, como o estado e as turmas:
-// o ecrã à esquerda e à direita um painel de texto fixo (SELECIONADO nas Configurações, ONDE FICA nas Credenciais). Abaixo de 100×30 uma só coluna, como estava.
+// o ecrã à esquerda e à direita um painel de texto fixo (Selecionado nas Configurações, Onde fica nas Credenciais). Abaixo de 100×30 uma só coluna, como estava.
 // O painel das Credenciais nunca fala da palavra-passe escrita (D107) nem do config.json (regra 2); nada aqui lê ou grava.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -17,17 +17,17 @@ const cred = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraCr
 const direita = quadro => quadro.map(l => l.slice(ESQUERDA)).join(' ').replace(/\s+/g, ' ');
 const esquerda = quadro => quadro.map(l => l.slice(0, ESQUERDA)).join('\n');
 
-test('Configurações a 100×30: o título e o painel «SELECIONADO» estão na mesma linha, o painel à direita, com a contagem', () => {
-    const linha = config().find(l => l.includes('CONFIGURAÇÕES'));
-    assert.ok(linha && /SELECIONADO +1\/5/.test(linha), linha);
-    assert.ok(linha.indexOf('SELECIONADO') >= ESQUERDA - 1);
+test('Configurações a 100×30: o título e o painel «Selecionado» estão na mesma linha, o painel à direita, com a contagem', () => {
+    const linha = config().find(l => l.includes('Configurações'));
+    assert.ok(linha && /Selecionado +1\/5/.test(linha), linha);
+    assert.ok(linha.indexOf('Selecionado') >= ESQUERDA - 1);
 });
 
 test('Configurações: o painel acompanha a linha escolhida', () => {
     assert.match(direita(config({ cursor: 0 })), /Enter abre/);
     assert.match(direita(config({ cursor: 0 })), /\.env/);
     assert.match(direita(config({ cursor: 1 })).replace(/\s+/g, ' '), /detalhes técnicos/); // R396 (C5.5j-2a): o nome DRY_RUN vê-se só nos detalhes técnicos
-    assert.match(direita(config({ cursor: 1 })), /SELECIONADO +2\/5/);
+    assert.match(direita(config({ cursor: 1 })), /Selecionado +2\/5/);
     assert.match(direita(config({ cursor: 2 })), /hora H/i);
     assert.match(direita(config({ cursor: 3, comTurmas: true })), /escolha de/); // R324 (U15a): a Turmas é a 4.ª linha
     assert.match(direita(config({ cursor: 4 })), /agente/);
@@ -54,13 +54,13 @@ test('Configurações: a lista e a nota ficam à esquerda; «só leitura» conti
 });
 
 test('Configurações abaixo de 100×30: uma só coluna, sem painel', () => {
-    for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(config({}, c, l).join('\n'), /SELECIONADO/, `${c}×${l}`);
+    for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(config({}, c, l).join('\n'), /Selecionado/, `${c}×${l}`);
 });
 
-test('Credenciais a 100×30: o título e o painel «ONDE FICA» estão na mesma linha, o painel à direita', () => {
-    const linha = cred().find(l => l.includes('CREDENCIAIS'));
-    assert.ok(linha && linha.includes('ONDE FICA'), linha);
-    assert.ok(linha.indexOf('ONDE FICA') >= ESQUERDA - 1);
+test('Credenciais a 100×30: o título e o painel «Onde fica» estão na mesma linha, o painel à direita', () => {
+    const linha = cred().find(l => l.includes('Credenciais'));
+    assert.ok(linha && linha.includes('Onde fica'), linha);
+    assert.ok(linha.indexOf('Onde fica') >= ESQUERDA - 1);
     assert.match(direita(cred()), /neste computador/);
 });
 
@@ -88,7 +88,7 @@ test('Credenciais: o erro com motivo continua legível e o cursor do utilizador 
 });
 
 test('Credenciais abaixo de 100×30: uma só coluna, sem painel', () => {
-    for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(cred({}, c, l).join('\n'), /ONDE FICA/, `${c}×${l}`);
+    for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(cred({}, c, l).join('\n'), /Onde fica/, `${c}×${l}`);
 });
 
 test('a altura e a largura do terminal mantêm-se nos dois ecrãs, em todos os passos e tamanhos', () => {

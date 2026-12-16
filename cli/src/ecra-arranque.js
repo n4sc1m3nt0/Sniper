@@ -105,7 +105,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
             ...Cabecalho({ estado: { modo, hora }, interior }),
             branco('sp1'),
             h(Box, { key: 'corpo', flexDirection: 'column' },
-                secao('titulo', nome.toUpperCase(), interior), // R511: os títulos não levam o nome; ele fica na primeira linha, como marca
+                secao('titulo', nome, interior), // R512: os títulos em texto normal; as maiúsculas ficam só nas etiquetas (modo e estado)
                 pontos, branco('sp2'),
                 ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...realcarIA(p))), branco(`e${i}`)])),
             h(Box, { key: 'enche', flexGrow: 1 }),
@@ -129,7 +129,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         branco('sp1'),
-        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'NOTA', paragrafos: [h(Text, { color: T.secundario }, nota)] }) }),
+        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'Nota', paragrafos: [h(Text, { color: T.secundario }, nota)] }) }),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas }));
 }
@@ -148,7 +148,7 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
         : 'Copia .env.example para .env e preenche INFORESTUDANTE_USER e INFORESTUDANTE_PASS.');
     const corpo = [
         ...(passos ? [secao('passo', tituloDosPassos(passos), larguraEsq), h(Box, { key: 'barra', paddingX: 1 }, h(BarraDePassos, { passos: passos.passos, atual: passos.atual })), branco('sp0')] : []), // R224 (U8): a barra do onboarding também no arranque
-        secao('credenciais', 'CREDENCIAIS', larguraEsq),
+        secao('credenciais', 'Credenciais', larguraEsq),
         campo('utilizador', 'Utilizador', utilizador, 'preenchido'),
         campo('palavra', 'Palavra-passe', palavraPasse, 'preenchida'),
         ...(largo ? [] : [branco('sp2'), linha('onde', onde), ...(copiar ? [linha('copiar', copiar)] : [])])
@@ -156,7 +156,7 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         branco('sp1'),
-        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'ONDE FICA', paragrafos: copiar ? [onde, copiar] : [onde] }) }),
+        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'Onde fica', paragrafos: copiar ? [onde, copiar] : [onde] }) }),
         h(Box, { key: 'enche', flexGrow: 1 }),
         h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'sair']] }));
 }

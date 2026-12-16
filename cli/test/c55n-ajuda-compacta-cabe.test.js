@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// C5.5n (D384, R392): a ajuda a 80×24 com todas as teclas vivas e o rato ligado tinha cerca de 30 linhas de conteúdo para 24 de ecrã; o Ink esmagava-as: o título «TECLAS»
-// ficava sobreposto pela primeira tecla, «configurações» colava-se a «principal)» e o «d detalhes» desaparecia (até sem rato faltavam o «d» e o título «ALVOS»). No desenho
+// C5.5n (D384, R392): a ajuda a 80×24 com todas as teclas vivas e o rato ligado tinha cerca de 30 linhas de conteúdo para 24 de ecrã; o Ink esmagava-as: o título «Teclas»
+// ficava sobreposto pela primeira tecla, «configurações» colava-se a «principal)» e o «d detalhes» desaparecia (até sem rato faltavam o «d» e o título «Alvos»). No desenho
 // compacto (menos de 100 colunas ou 30 linhas) as teclas curtas passam a ir duas por linha, as longas (`↑↓`, o rato) ficam sozinhas, e saem os dois espaços em branco que sobram.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -13,7 +13,7 @@ const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
 const TODAS = new Set(['?', 'd', ':', 'q', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TODAS, comRato: true, ...extra })).lastFrame()).split('\n');
 
-const TITULOS = ['AJUDA', 'ALVOS', 'HORA H E PRONTIDÃO', 'TECLAS'];
+const TITULOS = ['Ajuda', 'Alvos', 'Hora H e prontidão', 'Teclas'];
 const DESCRICOES = ['escolhe o alvo; no estado o Enter abre o iA', 'ajuda', 'detalhes', 'comandos', 'ensaio', 'iA (caminho principal)', 'configurações', 'sair (o bot continua)', 'fecha a ajuda', 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista'];
 const ESTADOS = ['assegurado', 'incerto', 'falhado', 'simulado', 'em mira'];
 
@@ -34,7 +34,7 @@ test('ajuda compacta: a 80×24, com e sem rato, cabe: todos os títulos, estados
 
 test('ajuda compacta: cada tecla aparece uma só vez e as segundas colunas dos pares ficam alinhadas', () => {
     const q = ajuda(80, 24);
-    const i = q.findIndex(l => /^ TECLAS ─/u.test(l));
+    const i = q.findIndex(l => /^ Teclas ─/u.test(l));
     const linhas = q.slice(i + 1, q.findIndex(l => l.startsWith(' Esc fechar')));
     for (const t of ['?', 'd', ':', 'e', 'i', 'c', 'q']) {
         assert.equal(linhas.filter(l => new RegExp(`(^| )${t.replace(/\?/gu, "\\?")} {2,}\\S`, 'u').test(l)).length, 1, `a tecla «${t}» deve aparecer uma vez`);

@@ -106,11 +106,11 @@ test('a marca da linha selecionada da paleta (▌) e das turmas (❯ e a turma) 
     assert.ok(outra.slice(j, j + 3).every(x => x.fg !== rgb(ASPETO.marca)), 'as outras turmas não');
 });
 
-test('os títulos de secção (ALVOS, AJUDA, CONFIGURAÇÕES, TURMAS...) têm a cor de marca, e o resto do texto não', () => {
+test('os títulos de secção (Alvos, Ajuda, Configurações, Turmas...) têm a cor de marca, e o resto do texto não', () => {
     const quadros = {
-        ALVOS: estado(),
-        AJUDA: render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30 })).lastFrame(),
-        'CONFIGURAÇÕES': render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 100, linhas: 30 })).lastFrame()
+        Alvos: estado(),
+        Ajuda: render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30 })).lastFrame(),
+        'Configurações': render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 100, linhas: 30 })).lastFrame()
     };
     for (const [titulo, q] of Object.entries(quadros)) {
         const linha = celulas(q).find(l => l.map(x => x.c).join('').trimStart().startsWith(titulo));
@@ -118,17 +118,17 @@ test('os títulos de secção (ALVOS, AJUDA, CONFIGURAÇÕES, TURMAS...) têm a 
         const i = linha.map(x => x.c).join('').indexOf(titulo);
         assert.ok(linha.slice(i, i + titulo.length).every(x => x.fg === rgb(ASPETO.marca)), `${titulo}: letras na cor de marca`);
     }
-    const ajuda = celulas(quadros.AJUDA).flat();
+    const ajuda = celulas(quadros.Ajuda).flat();
     const frase = 'Em SIMULAÇÃO nada é gravado.';
-    const l = celulas(quadros.AJUDA).find(x => x.map(y => y.c).join('').includes(frase));
+    const l = celulas(quadros.Ajuda).find(x => x.map(y => y.c).join('').includes(frase));
     const k = l.map(x => x.c).join('').indexOf(frase);
     assert.ok(l.slice(k, k + frase.length).every(x => x.fg === rgb(ASPETO.texto)), 'o texto corrente continua na cor do texto');
     assert.ok(ajuda.length > 0);
 });
 
-test('num título só o nome leva a cor de marca: a contagem («ALVOS  3/5») fica na cor do texto', () => {
+test('num título só o nome leva a cor de marca: a contagem («Alvos  3/5») fica na cor do texto', () => {
     const e = ESTADOS_DEMO.find(x => x.alvos.length && x.contagem);
-    const linha = celulas(estado(e)).find(l => l.map(x => x.c).join('').trimStart().startsWith('ALVOS'));
+    const linha = celulas(estado(e)).find(l => l.map(x => x.c).join('').trimStart().startsWith('Alvos'));
     const t = linha.map(x => x.c).join('');
     const i = t.indexOf(e.contagem);
     assert.ok(i > 0, 'a contagem está no título');

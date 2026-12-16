@@ -34,8 +34,8 @@ test('sem conta, o Enter no estado abre as credenciais e não o aviso do iA; nad
     const { a, f, quadro, premir } = montar();
     try {
         await premir(ENTER);
-        assert.match(quadro(), /CREDENCIAIS/);
-        assert.doesNotMatch(quadro(), /SITE REAL/);
+        assert.match(quadro(), /Credenciais/);
+        assert.doesNotMatch(quadro(), /site real/);
         assert.equal(f.escritas.length, 0);
         assert.equal(f.lancamentos, 0);
     } finally { a.unmount(); }
@@ -45,8 +45,8 @@ test('a tecla `i` também pede a conta quando falta', async () => {
     const { a, quadro, premir } = montar();
     try {
         await premir('i');
-        assert.match(quadro(), /CREDENCIAIS/);
-        assert.doesNotMatch(quadro(), /SITE REAL/);
+        assert.match(quadro(), /Credenciais/);
+        assert.doesNotMatch(quadro(), /site real/);
     } finally { a.unmount(); }
 });
 
@@ -54,8 +54,8 @@ test('com a conta incompleta (só o utilizador) também pede a conta', async () 
     const { a, quadro, premir } = montar(SO_UTILIZADOR);
     try {
         await premir(ENTER);
-        assert.match(quadro(), /CREDENCIAIS/);
-        assert.doesNotMatch(quadro(), /SITE REAL/);
+        assert.match(quadro(), /Credenciais/);
+        assert.doesNotMatch(quadro(), /site real/);
     } finally { a.unmount(); }
 });
 
@@ -72,7 +72,7 @@ test('depois de escrever a conta o iA segue para o aviso, sem lançar nada, e a 
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         assert.match(quadro(), /Credenciais guardadas/);
         await premir(ENTER);
-        assert.match(quadro(), /AUTOPILOTO · SITE REAL/);
+        assert.match(quadro(), /Autopiloto · site real/);
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         assert.equal(f.lancamentos, 0, 'o iA só corre com o «sim» escrito');
     } finally { a.unmount(); }
@@ -83,11 +83,11 @@ test('o Esc nas credenciais volta ao Estado: não escreve, não abre o iA, e o E
     try {
         await premir(ENTER);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /CREDENCIAIS/);
-        assert.doesNotMatch(quadro(), /SITE REAL/);
+        assert.doesNotMatch(quadro(), /Credenciais/);
+        assert.doesNotMatch(quadro(), /site real/);
         assert.equal(f.escritas.length, 0);
         await premir(ENTER);
-        assert.match(quadro(), /CREDENCIAIS/, 'o iA volta a pedir a conta, que continua a faltar');
+        assert.match(quadro(), /Credenciais/, 'o iA volta a pedir a conta, que continua a faltar');
     } finally { a.unmount(); }
 });
 
@@ -100,10 +100,10 @@ test('o Esc no aviso do iA, aberto depois da conta, volta ao Estado e não às c
         await premir(SEGREDO);
         await premir(ENTER);
         await premir(ENTER);
-        assert.match(quadro(), /SITE REAL/);
+        assert.match(quadro(), /site real/);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /SITE REAL/);
-        assert.doesNotMatch(quadro(), /CREDENCIAIS/);
+        assert.doesNotMatch(quadro(), /site real/);
+        assert.doesNotMatch(quadro(), /Credenciais/);
     } finally { a.unmount(); }
 });
 
@@ -111,8 +111,8 @@ test('com a conta completa o iA abre logo, sem passar pelas credenciais', async 
     const { a, f, quadro, premir } = montar(COMPLETA);
     try {
         await premir(ENTER);
-        assert.match(quadro(), /SITE REAL/);
-        assert.doesNotMatch(quadro(), /CREDENCIAIS/);
+        assert.match(quadro(), /site real/);
+        assert.doesNotMatch(quadro(), /Credenciais/);
         assert.equal(f.escritas.length, 0);
     } finally { a.unmount(); }
 });
@@ -122,7 +122,7 @@ test('sem poder escrever ou reler a conta, o iA abre como antes (nunca se fica p
         const { a, quadro, premir } = montar(SEM_CONTA, extra);
         try {
             await premir(ENTER);
-            assert.match(quadro(), /SITE REAL/);
+            assert.match(quadro(), /site real/);
         } finally { a.unmount(); }
     }
 });
@@ -131,7 +131,7 @@ test('se a leitura da conta falha, o iA abre como antes e a mensagem do erro nã
     const { a, quadro, premir } = montar(SEM_CONTA, { relerCredenciais: () => { throw new Error('segredo-do-erro'); } });
     try {
         await premir(ENTER);
-        assert.match(quadro(), /SITE REAL/);
+        assert.match(quadro(), /site real/);
         assert.doesNotMatch(quadro(), /segredo-do-erro/);
     } finally { a.unmount(); }
 });
@@ -147,7 +147,7 @@ test('se a gravação falha, o iA não segue: o Enter volta ao Estado e o iA nã
         assert.match(quadro(), /Não consegui escrever/);
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         await premir(ENTER);
-        assert.doesNotMatch(quadro(), /SITE REAL/);
+        assert.doesNotMatch(quadro(), /site real/);
         assert.equal(f.lancamentos, 0);
     } finally { a.unmount(); }
 });

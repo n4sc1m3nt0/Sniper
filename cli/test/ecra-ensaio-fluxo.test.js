@@ -67,7 +67,7 @@ function montarFluxo({ bloqueio = null, semMovimento = true, ...resto } = {}) {
 test('o fluxo: sem «sim» o Enter não lança nada; com «sim» (qualquer caixa, com espaços) lança uma vez', async () => {
     const { a, quadro, premir, falso } = montarFluxo();
     try {
-        assert.match(quadro(), /ENSAIO · SITE REAL/);
+        assert.match(quadro(), /Ensaio · site real/);
         await premir(ENTER);
         assert.equal(falso.lancamentos, 0, 'o Enter vazio não lança');
         await premir('n'); await premir('a'); await premir('o'); await premir(ENTER);
@@ -77,7 +77,7 @@ test('o fluxo: sem «sim» o Enter não lança nada; com «sim» (qualquer caixa
         assert.match(quadro(), /Escreve sim e carrega em Enter para correr:\s+ SiM /);
         await premir(ENTER);
         assert.equal(falso.lancamentos, 1);
-        assert.match(quadro(), /ENSAIO · A CORRER/);
+        assert.match(quadro(), /Ensaio · a correr/);
         await premir(ENTER);
         assert.equal(falso.lancamentos, 1, 'a correr, o Enter não lança outra vez');
     } finally { a.unmount(); }
@@ -97,7 +97,7 @@ test('o fluxo: a correr mostra a UC e o registo (sem a hora); no fim mostra o re
         for (const l of RESUMO) falso.pedido.aoLinha(l);
         falso.pedido.aoFim({ codigo: 0, sinal: null });
         await esperar();
-        assert.match(quadro(), /RESUMO DO ENSAIO/);
+        assert.match(quadro(), /Resumo do ensaio/);
         assert.match(quadro(), /1 de 2 ensaiadas · 1 já inscrita\(s\) · 0 falha\(s\)/);
         assert.match(quadro(), /Nada foi inscrito/);
         await premir(ESC);
@@ -203,13 +203,13 @@ test('a app: `e` abre o aviso; escrever sim e Enter lança; Esc cancela e volta 
     const { a, quadro, premir, falso } = montarApp();
     try {
         await premir('e');
-        assert.match(quadro(), /ENSAIO · SITE REAL/);
+        assert.match(quadro(), /Ensaio · site real/);
         for (const c of 'sim') await premir(c); // o `q`, o `t` e o `?` também se escrevem lá dentro
         await premir(ENTER);
         assert.equal(falso.lancamentos, 1);
         await premir(ESC);
         assert.equal(falso.cancelamentos, 1);
-        assert.match(quadro(), /ALVOS/, 'voltou ao estado');
+        assert.match(quadro(), /Alvos/, 'voltou ao estado');
     } finally { a.unmount(); }
 });
 
@@ -219,7 +219,7 @@ test('a app: `q` e `?` escrevem-se no campo do «sim» e não fecham nem abrem n
         await premir('e');
         await premir('q'); await premir('?'); await premir('d');
         assert.match(quadro(), /q\?d▏/);
-        assert.match(quadro(), /ENSAIO · SITE REAL/);
+        assert.match(quadro(), /Ensaio · site real/);
     } finally { a.unmount(); }
 });
 
@@ -236,13 +236,13 @@ test('a app: com grupos por escolher o `e` mostra o bloqueio, lido ao abrir (nã
         await premir(ESC);
         grupos = [];
         await premir('e');
-        assert.match(quadro(), /ENSAIO · SITE REAL/, 'reabrir lê outra vez');
+        assert.match(quadro(), /Ensaio · site real/, 'reabrir lê outra vez');
     } finally { a.unmount(); }
 });
 
 test('a app: sem `lancarEnsaio` (--demo) o `e` não faz nada; com a janela da hora H também não', async () => {
     const sem = montarApp({ lancarEnsaio: undefined });
-    try { await sem.premir('e'); assert.match(sem.quadro(), /ALVOS/); assert.doesNotMatch(sem.quadro(), /ENSAIO/); } finally { sem.a.unmount(); }
+    try { await sem.premir('e'); assert.match(sem.quadro(), /Alvos/); assert.doesNotMatch(sem.quadro(), /Ensaio/); } finally { sem.a.unmount(); }
 });
 
 test('a app: depois do ensaio, as turmas voltam a abrir-se pelas Configurações (o ecrã fechou de verdade)', async () => {
@@ -250,7 +250,7 @@ test('a app: depois do ensaio, as turmas voltam a abrir-se pelas Configurações
     try {
         await premir('e'); await premir(ESC);
         await abrirTurmas(premir);
-        assert.match(quadro(), /TURMAS/);
+        assert.match(quadro(), /Turmas/);
     } finally { a.unmount(); }
 });
 

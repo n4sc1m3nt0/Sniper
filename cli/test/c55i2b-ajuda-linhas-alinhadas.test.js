@@ -16,11 +16,11 @@ const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo
 const RATO = 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista';
 const COLUNA = 5; // largura do rótulo da tecla: «Rato» cabe com um espaço
 
-/** O painel das teclas (desenho largo): as linhas desde a seguir ao título «TECLAS» até à primeira linha em branco, cortadas na coluna do painel. */
+/** O painel das teclas (desenho largo): as linhas desde a seguir ao título «Teclas» até à primeira linha em branco, cortadas na coluna do painel. */
 function painel(q) {
-    const titulo = q.findIndex(l => l.includes('TECLAS') && l.includes('AJUDA'));
-    assert.ok(titulo >= 0, 'sem o painel TECLAS ao lado da AJUDA');
-    const x0 = q[titulo].indexOf('TECLAS');
+    const titulo = q.findIndex(l => l.includes('Teclas') && l.includes('Ajuda'));
+    assert.ok(titulo >= 0, 'sem o painel Teclas ao lado da Ajuda');
+    const x0 = q[titulo].indexOf('Teclas');
     const linhas = [];
     for (const l of q.slice(titulo + 1)) {
         const parte = [...l].slice(x0).join('');
