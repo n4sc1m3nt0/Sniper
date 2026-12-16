@@ -111,8 +111,10 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 .terminal-barra i:nth-child(1) { background: #FF5F57; } .terminal-barra i:nth-child(2) { background: #FEBC2E; } .terminal-barra i:nth-child(3) { background: #28C840; }
 .terminal-barra span { margin-left: auto; margin-right: auto; transform: translateX(-1.2rem); }
 .sessao { list-style: none; margin: 0; padding: 1.1rem 1.2rem 1.3rem; font-size: clamp(.72rem, 1.25vw, .84rem); line-height: 1.85; min-height: 21.5em; }
-.sessao li { display: flex; gap: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sessao .t { color: #6b6c74; flex: none; min-width: 7.6em; font-variant-numeric: tabular-nums; }
+/* Duas colunas: a hora e o texto. O texto quebra dentro da sua coluna em vez de ser cortado (R501). */
+.sessao li { display: grid; grid-template-columns: 12.5ch minmax(0, 1fr); column-gap: .9rem; }
+.sessao li:first-child { display: block; }
+.sessao .t { color: #6b6c74; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sessao .eu { color: #fff; } .sessao .eu::before { content: "$ "; color: var(--marca); }
 .sessao .ia { font-weight: 700; } .sessao .ok { color: var(--sucesso); } .sessao .h { color: var(--aviso); } .sessao .d { color: var(--dados); } .sessao .m { color: var(--marca); font-weight: 700; }
 .sessao .cursor::after { content: ""; display: inline-block; width: .55em; height: 1.1em; vertical-align: -.2em; background: var(--marca); margin-left: .15em; animation: pisca 1s steps(1) infinite; }
@@ -210,6 +212,5 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
 }
 @media (max-width: 40rem) {
     .sessao { min-height: 0; padding: 1rem; }
-    .sessao li { white-space: normal; gap: .6rem; }
-    .sessao .t { min-width: 0; }
+    .sessao li { column-gap: .6rem; }
 }
