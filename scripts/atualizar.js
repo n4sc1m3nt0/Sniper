@@ -33,12 +33,28 @@ function executarReal(comando, args, opcoes = {}) {
     return { status: r.status ?? 1, stdout: '', stderr: '' };
 }
 
-/** @param {string} url */
-async function obter(url) {
+/** @param {string} url @param {Record<string, string>} [cabecalhos] */
+async function obterReal(url, cabecalhos = {}) {
     if (url.startsWith('file://')) return fs.readFileSync(fileURLToPath(url));
-    const r = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    const r = await fetch(url, { headers: cabecalhos, signal: AbortSignal.timeout(120_000) });
     if (!r.ok) throw new Error(`${url} respondeu ${r.status}`);
     return Buffer.from(await r.arrayBuffer());
+}
+
+/**
+ * O canal e a chave de um beta tester (R514), em ~/.config/sniper/acesso.json, escrito pelo instalador. Sem ficheiro, é a stable (null).
+ * Um ficheiro que não se percebe não se usa: diz-se, em vez de cair em silêncio para a stable.
+ * @param {string} casa @returns {{ canal: 'beta' | 'nightly', chave: string } | null}
+ */
+function lerAcesso(casa) {
+    const f = path.join(casa, '.config', 'sniper', 'acesso.json');
+    if (!fs.existsSync(f)) return null;
+    let j;
+    try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { j = null; }
+    if (!j || !['beta', 'nightly'].includes(j.canal) || typeof j.chave !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(j.chave)) {
+        throw new Error(`o ${f} (o canal de beta tester) não se percebe: instala outra vez com a tua chave, ou apaga-o para voltares à versão stable.`);
+    }
+    return { canal: j.canal, chave: j.chave };
 }
 
 const escaparXml = (/** @type {string} */ t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -82,11 +98,11 @@ function copiar(de, para) {
 
 /**
  * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, plataforma?: string, uid?: number, agora?: Date,
- *   executar?: typeof executarReal, escrever?: (t: string) => void, node?: string }} [p]
+ *   executar?: typeof executarReal, escrever?: (t: string) => void, node?: string, obter?: (url: string, cabecalhos?: Record<string, string>) => Promise<Buffer> }} [p]
  * @returns {Promise<{ atualizado: boolean, versao: string, destino?: string }>}
  */
 async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, plataforma = process.platform, uid = process.getuid?.() ?? 0,
-    agora = new Date(), executar = executarReal, escrever = t => console.log(t), node = process.execPath } = {}) {
+    agora = new Date(), executar = executarReal, escrever = t => console.log(t), node = process.execPath, obter = obterReal } = {}) {
     raiz = path.resolve(raiz);
     if (plataforma === 'win32') throw new Error('no Windows a atualização é à mão: instala a versão nova numa pasta nova (docs/REFERENCIA.md) e copia o .env, o config.json e o estado.json.');
     if (fs.existsSync(path.join(raiz, '.git'))) throw new Error('esta pasta é uma cópia do git: atualiza-a com «git pull», não com o «sniper atualizar».');
@@ -96,9 +112,16 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     const instalador = fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8');
     const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(instalador)).replace(/\/$/, '');
     const chave = env.SNIPER_CHAVE_PUBLICA || chaveDoInstalador(instalador);
+    // R514 (D419, D420): um beta tester continua no canal dele. O latest.json do canal é público; a chave vai só nos ficheiros do zip.
+    const acesso = lerAcesso(casa);
+    const canal = acesso ? `${base}/${acesso.canal}` : base;
+    /** @type {Record<string, string>} */
+    const doZip = acesso ? { authorization: `Bearer ${acesso.chave}` } : {};
+    const recusada = (/** @type {unknown} */ err) => (acesso && /respondeu 40[13]\b/.test(String(/** @type {Error} */ (err)?.message))
+        ? new Error(`a tua chave do canal ${acesso.canal} deixou de valer: pede outra a quem ta deu. Não instalei nada.`) : null);
 
     let latest;
-    try { latest = lerLatest((await obter(`${base}/latest.json`)).toString('utf8')); } catch (err) { throw new Error(`não consegui ler o latest.json: ${/** @type {Error} */ (err).message}`); }
+    try { latest = lerLatest((await obter(`${canal}/latest.json`)).toString('utf8')); } catch (err) { throw new Error(`não consegui ler o latest.json: ${/** @type {Error} */ (err).message}`); }
     if (compararVersoes(latest.versao, atual) <= 0) {
         escrever(`Já tens a versão mais recente (v${atual}).`);
         return { atualizado: false, versao: atual };
@@ -132,13 +155,13 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-atualizar-'));
     try {
         const zip = path.join(tmp, latest.ficheiro);
-        fs.writeFileSync(zip, await obter(`${base}/${latest.ficheiro}`));
+        try { fs.writeFileSync(zip, await obter(`${canal}/${latest.ficheiro}`, doZip)); } catch (err) { throw recusada(err) || err; }
         const obtido = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
         let esperado = '';
-        try { esperado = (await obter(`${base}/${latest.ficheiro}.sha256`)).toString('utf8').trim().split(/\s+/)[0]; } catch { /* fica vazio: não bate */ }
+        try { esperado = (await obter(`${canal}/${latest.ficheiro}.sha256`, doZip)).toString('utf8').trim().split(/\s+/)[0]; } catch { /* fica vazio: não bate */ }
         if (obtido !== esperado || (latest.sha256 && latest.sha256 !== obtido)) throw new Error('o sha256 do zip não bate com o da release: não instalei nada.');
         let assinatura;
-        try { assinatura = (await obter(`${base}/${latest.ficheiro}.sig`)).toString('utf8').trim(); } catch { throw new Error('não consegui descarregar a assinatura da release: não instalei nada.'); }
+        try { assinatura = (await obter(`${canal}/${latest.ficheiro}.sig`, doZip)).toString('utf8').trim(); } catch { throw new Error('não consegui descarregar a assinatura da release: não instalei nada.'); }
         if (!verificarFicheiro(zip, assinatura, chave)) throw new Error('a assinatura do zip não confere: não foi a release oficial que chegou. Não instalei nada.');
         escrever('sha256 e assinatura conferidos.');
 

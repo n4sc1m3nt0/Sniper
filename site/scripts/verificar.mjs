@@ -44,6 +44,11 @@ for (const f of paginas) {
         }
     } else if (/rel="canonical"|property="og:url"/.test(html)) e('a página de erro não tem endereço oficial');
 }
+// R514: a nota de privacidade dos testers tem de dizer para onde se escreve; sem o contacto, não se publica.
+for (const f of ['testers.html']) {
+    const html = existsSync(join(dist, f)) ? readFileSync(join(dist, f), 'utf8') : '';
+    if (!/href="mailto:[^"@]+@[^"]+"/.test(html)) erros.push(`${f}: a nota de privacidade não tem o contacto (CONTACTO_TESTERS em src/dados.ts)`);
+}
 for (const f of readdirSync(join(dist, 'a'))) {
     const t = readFileSync(join(dist, 'a', f), 'utf8');
     for (const [, url] of t.matchAll(/https?:\/\/[a-z0-9.-]+/gi)) if (!/rodrigonascimento\.dev|www\.w3\.org/.test(url)) erros.push(`a/${f}: pede ${url}`);

@@ -1,12 +1,13 @@
 ---
 import '../styles/site.css';
-interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'versoes' | '' }
+interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'versoes' | 'testers' | '' }
 const { titulo, descricao, pagina = '' } = Astro.props;
 const ligacoes = [
     { href: '/', nome: 'Início', id: 'inicio' },
     { href: '/instalar', nome: 'Instalar', id: 'instalar' },
     { href: '/seguranca', nome: 'Segurança', id: 'seguranca' },
-    { href: '/versoes', nome: 'Versões', id: 'versoes' }
+    { href: '/versoes', nome: 'Versões', id: 'versoes' },
+    { href: '/testers', nome: 'Beta', id: 'testers' }
 ];
 const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
 // R513: o endereço oficial é o que o Worker serve (`/`, `/instalar`); com `build.format: 'file'` o caminho do build traz o `.html`.

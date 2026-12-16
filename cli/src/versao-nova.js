@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { homedir } from 'node:os';
 
 const requerer = createRequire(import.meta.url);
 const { baseUrlDoInstalador, lerLatest, compararVersoes, versaoValida } = requerer('../../src/releases.js');
@@ -18,14 +19,30 @@ async function obterTexto(url) {
 }
 
 /**
+ * O canal de um beta tester (R514, D419), lido de ~/.config/sniper/acesso.json; só o canal, nunca a chave. Sem ficheiro, ou com um que
+ * não se percebe, é a stable (`null`): o aviso nunca falha por isto.
+ * @param {string} casa @returns {'beta' | 'nightly' | null}
+ */
+function canalDoTester(casa) {
+    try {
+        const { canal } = JSON.parse(readFileSync(join(casa, '.config', 'sniper', 'acesso.json'), 'utf8'));
+        return canal === 'beta' || canal === 'nightly' ? canal : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
  * A versão mais nova que a `atual`, ou `null` (sem versão nova, desligado, ou qualquer falha). Nunca lança.
- * @param {{ atual: string, raiz: string, env?: Record<string, string | undefined>, obter?: (url: string) => Promise<string>, tempoMs?: number }} p
+ * @param {{ atual: string, raiz: string, env?: Record<string, string | undefined>, obter?: (url: string) => Promise<string>, tempoMs?: number, casa?: string }} p
  * @returns {Promise<string | null>}
  */
-export async function procurarVersaoNova({ atual, raiz, env = process.env, obter = obterTexto, tempoMs = TEMPO_MAXIMO_MS }) {
+export async function procurarVersaoNova({ atual, raiz, env = process.env, obter = obterTexto, tempoMs = TEMPO_MAXIMO_MS, casa = homedir() }) {
     if (env.SNIPER_SEM_VERIFICAR_VERSAO === '1' || !versaoValida(atual)) return null;
     try {
-        const base = baseUrlDoInstalador(readFileSync(join(raiz, 'instalar.sh'), 'utf8'));
+        const raizDoSite = baseUrlDoInstalador(readFileSync(join(raiz, 'instalar.sh'), 'utf8'));
+        const canal = canalDoTester(casa);
+        const base = canal ? `${raizDoSite}/${canal}` : raizDoSite;
         let limite;
         const esgotado = new Promise((_, rejeitar) => { limite = setTimeout(() => rejeitar(new Error('tempo esgotado')), tempoMs); });
         try {

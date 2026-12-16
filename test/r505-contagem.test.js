@@ -29,14 +29,14 @@ async function pedir(/** @type {string} */ caminho, { metodo = 'GET', ua = 'curl
     return { r, env };
 }
 
-test('505: conta o instalador, o latest.json e o zip, com o que foi, a versão e a origem', async () => {
+test('505: conta o instalador, o latest.json e o zip, com o que foi, a versão, a origem e o canal (R514)', async () => {
     const casos = [
-        ['/instalar.sh', 'curl/8.7.1', ['instalador', '', 'curl']],
-        ['/latest.json', 'curl/8.7.1', ['latest', '', 'curl']],
-        ['/latest.json', 'node', ['latest', '', 'node']],
-        ['/sniper-v2.1.0-beta.505.zip', 'curl/8.7.1', ['zip', '2.1.0-beta.505', 'curl']],
-        ['/sniper-v2.1.0-beta.505.zip', 'node', ['zip', '2.1.0-beta.505', 'node']],
-        ['/sniper-v2.1.0-beta.505.zip', 'Mozilla/5.0 (Macintosh)', ['zip', '2.1.0-beta.505', 'outro']]
+        ['/instalar.sh', 'curl/8.7.1', ['instalador', '', 'curl', 'stable']],
+        ['/latest.json', 'curl/8.7.1', ['latest', '', 'curl', 'stable']],
+        ['/latest.json', 'node', ['latest', '', 'node', 'stable']],
+        ['/sniper-v2.1.0-beta.505.zip', 'curl/8.7.1', ['zip', '2.1.0-beta.505', 'curl', 'stable']],
+        ['/sniper-v2.1.0-beta.505.zip', 'node', ['zip', '2.1.0-beta.505', 'node', 'stable']],
+        ['/sniper-v2.1.0-beta.505.zip', 'Mozilla/5.0 (Macintosh)', ['zip', '2.1.0-beta.505', 'outro', 'stable']]
     ];
     for (const [caminho, ua, blobs] of casos) {
         const { env } = await pedir(/** @type {string} */ (caminho), { ua: /** @type {string} */ (ua) });

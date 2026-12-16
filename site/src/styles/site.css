@@ -45,6 +45,20 @@ code { font: inherit; font-size: .92em; color: #fff; background: var(--superfici
 @keyframes deriva-a { to { transform: translate(8vw, 6vw) scale(1.15); } }
 @keyframes deriva-b { to { transform: translate(-10vw, 8vw) scale(.9); } }
 
+/* Inscrição dos beta testers (R514) */
+.inscricao { display: grid; gap: .7rem; margin: 2.2rem 0 1rem; padding: 1.6rem; border: 1px solid var(--linha); border-radius: 16px; background: color-mix(in srgb, var(--superficie) 80%, transparent); }
+.inscricao > label:first-child { font-weight: 700; }
+.inscricao input[type="email"] { font: inherit; color: var(--texto); background: var(--fundo-fundo); border: 1px solid var(--linha); border-radius: 8px; padding: .6rem .8rem; }
+.inscricao input[type="email"]:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; border-color: transparent; }
+.inscricao fieldset { border: 0; margin: .6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.inscricao legend { font-weight: 700; margin-bottom: .4rem; padding: 0; }
+.inscricao .opcao { display: inline-flex; gap: .5rem; align-items: center; color: var(--secundario); }
+.inscricao .opcao input { accent-color: var(--marca); }
+.inscricao button { justify-self: start; margin-top: .6rem; font: inherit; font-weight: 700; color: var(--fundo); background: var(--marca); border: 0; border-radius: 8px; padding: .6rem 1.2rem; cursor: pointer; }
+.inscricao button:hover { background: color-mix(in srgb, var(--marca) 85%, #fff); }
+.inscricao button:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+.armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
 /* Topo (R511): a primeira linha da CLI. O nome em rosa, as páginas em texto, a linha rosa por baixo; fundo sólido, sem desfoque. */
 .topo { position: sticky; top: 0; z-index: 10; background: var(--fundo-fundo); border-bottom: 1px solid var(--marca); }
 .topo-dentro { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem 1.5rem; max-width: var(--larga); margin: 0 auto; padding: .9rem 1.5rem .75rem; flex-wrap: wrap; }

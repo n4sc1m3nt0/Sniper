@@ -12,6 +12,9 @@
 //      instalador nunca vê uma versão cujos ficheiros ainda não chegaram);
 //   5. descarrega cada ficheiro do URL público e confere que é igual, byte a byte, ao que se construiu.
 // A chave privada nunca se lê para a consola nem sai da máquina: só o preparar-release.js a usa, e só para assinar.
+// R514 (D419): o canal é obrigatório (`npm run lancar -- --canal stable|beta|nightly`), para uma release dos testers nunca ir parar à raiz
+// por engano. O stable é a raiz de sempre e exige a entrada na página Versões. O beta e o nightly vão para `beta/` e `nightly/`, com o
+// instalador e as notas do canal; os zips deles conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave.
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -24,6 +27,8 @@ const BUCKET = 'sniper-releases';
 const WRANGLER = 'wrangler@4';
 const CHAVE_POR_OMISSAO = path.join(os.homedir(), 'sniper-release.key');
 const IMUTAVEL = 'public, max-age=31536000, immutable';
+const CANAIS = ['stable', 'beta', 'nightly'];
+const FECHADO = /^sniper-v.*\.zip(?:\.sha256|\.sig)?$/;
 
 // R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
 const { baseUrlDoInstalador, chaveDoInstalador } = require('../src/releases.js');
@@ -73,14 +78,16 @@ function primeiraVersaoDoSite(raiz) {
 
 /**
  * @param {{ raiz?: string, chavePrivada?: string, correr?: Correr, descarregar?: (url: string) => Promise<Buffer|null>,
- *   temp?: string, plataforma?: string, log?: (texto: string) => void }} [p]
+ *   temp?: string, plataforma?: string, log?: (texto: string) => void, canal?: string }} [p]
  */
 async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = process.env.SNIPER_CHAVE_PRIVADA || CHAVE_POR_OMISSAO,
-    correr = correrDeVerdade, descarregar = descarregarDeVerdade, temp = os.tmpdir(), plataforma = process.platform, log = console.log } = {}) {
+    correr = correrDeVerdade, descarregar = descarregarDeVerdade, temp = os.tmpdir(), plataforma = process.platform, log = console.log, canal } = {}) {
+    if (!canal || !CANAIS.includes(canal)) throw new Error(`Diz o canal: npm run lancar -- --canal ${CANAIS.join('|')}.`);
+    const prefixo = canal === 'stable' ? '' : `${canal}/`;
     if (!fs.existsSync(chavePrivada)) throw new Error(`Não encontrei a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
     const versao = versaoDoApp(raiz);
     const tag = `v${versao}`;
-    const noSite = primeiraVersaoDoSite(raiz);
+    const noSite = canal === 'stable' ? primeiraVersaoDoSite(raiz) : versao; // a página Versões é da stable
     if (noSite !== versao) {
         throw new Error(`A página Versões do site começa por ${noSite ? `v${noSite}` : 'nada'}, não por ${tag}: escreve em site/src/dados.ts `
             + 'o que mudou para quem usa, publica o site e faz o commit antes de lançar.');
@@ -135,26 +142,34 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
 
         // 4. Não sobrepor outra release com a mesma versão; empurrar a tag; enviar.
         const ordem = ordemDeEnvio(versao);
-        const fresco = (/** @type {string} */ nome) => `${baseUrl}/${nome}?conferir=${Date.now()}`; // fora da cache da Cloudflare
-        const noR2 = await descarregar(fresco(zip));
+        const fresco = (/** @type {string} */ nome) => `${baseUrl}/${prefixo}${nome}?conferir=${Date.now()}`; // fora da cache da Cloudflare
+        /** Os bytes como estão servidos: pelo URL público ou, num canal fechado, os zips lidos do R2 (o URL público pede a chave). @param {string} nome */
+        const servido = async nome => {
+            if (!prefixo || !FECHADO.test(nome)) return descarregar(fresco(nome));
+            const ficheiro = path.join(trabalho, `do-r2-${nome}`);
+            const r = correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'get', `${BUCKET}/${prefixo}${nome}`, '--file', ficheiro, '--remote'], { env: ambiente });
+            return r.status === 0 && fs.existsSync(ficheiro) ? fs.readFileSync(ficheiro) : null;
+        };
+        const noR2 = await servido(zip);
         if (noR2 && !noR2.equals(fs.readFileSync(path.join(saida, zip)))) throw new Error(`O ${zip} já está no R2 com outros bytes: não o sobreponho.`);
         exigir(git(['push', '--quiet', 'origin', `refs/tags/${tag}`]), 'não consegui enviar a tag');
         tagEnviada = true;
         for (const f of ordem) {
             log(`[lançar] a enviar ${f.nome}...`);
-            exigir(correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'put', `${BUCKET}/${f.nome}`, '--file', path.join(saida, f.nome),
+            exigir(correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'put', `${BUCKET}/${prefixo}${f.nome}`, '--file', path.join(saida, f.nome),
                 '--content-type', f.tipo, '--cache-control', f.cache, '--remote'], { env: ambiente }), `não consegui enviar ${f.nome}`);
         }
 
         // 5. Conferir pelo URL público.
         for (const f of ordem) {
-            const publico = await descarregar(fresco(f.nome));
+            const publico = await servido(f.nome);
             if (!publico || !publico.equals(fs.readFileSync(path.join(saida, f.nome)))) throw new Error(`O ${f.nome} do URL público não é igual ao que se enviou.`);
         }
-        log(`[lançar] ${tag} lançada: ${baseUrl}/latest.json aponta para ${zip}, e os ${ordem.length} ficheiros do URL público conferem.`);
-        log(`[lançar] Para instalar: curl -fsSL ${baseUrl}/instalar.sh | bash`);
+        log(`[lançar] ${tag} lançada no canal ${canal}: ${baseUrl}/${prefixo}latest.json aponta para ${zip}, e os ${ordem.length} ficheiros servidos conferem.`);
+        log(canal === 'stable' ? `[lançar] Para instalar: curl -fsSL ${baseUrl}/instalar.sh | bash`
+            : `[lançar] Os testers do ${canal} recebem-na com o sniper atualizar; para instalar: curl -fsSL ${baseUrl}/${prefixo}instalar.sh | bash -s -- --chave <chave>`);
         fs.rmSync(trabalho, { recursive: true, force: true });
-        return { versao, tag, baseUrl, enviados: ordem.map(f => f.nome) };
+        return { versao, tag, baseUrl, canal, enviados: ordem.map(f => `${prefixo}${f.nome}`) };
     } catch (err) {
         if (criouTag && !tagEnviada) git(['tag', '-d', tag]);
         log(`[lançar] a pasta de trabalho ficou em ${trabalho}, para se ver o que falhou.`);
@@ -163,7 +178,9 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
 }
 
 if (require.main === module) {
-    lancar().catch(err => { console.error(`[lançar] ${/** @type {Error} */ (err).message}`); process.exit(1); });
+    const i = process.argv.indexOf('--canal');
+    const canal = i >= 0 ? process.argv[i + 1] : (process.argv.find(a => a.startsWith('--canal=')) || '').slice('--canal='.length) || undefined;
+    lancar({ canal }).catch(err => { console.error(`[lançar] ${/** @type {Error} */ (err).message}`); process.exit(1); });
 }
 
 module.exports = { lancar, baseUrlDoInstalador, chaveDoInstalador, ordemDeEnvio, BUCKET };

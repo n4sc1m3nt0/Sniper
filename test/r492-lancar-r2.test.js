@@ -89,6 +89,13 @@ function mundo(o = {}) {
             return ok();
         }
         if (c === 'npx' && r.includes('whoami')) return o.semLogin ? ok('You are not authenticated.') : ok('You are logged in with an OAuth Token');
+        if (c === 'npx' && r.includes('object') && r.includes('get')) { // R514: ler do R2 o que o URL público só dá com a chave
+            const alvo = r[r.indexOf('get') + 1];
+            const b = bucket.get(alvo.split('/').slice(1).join('/'));
+            if (!b) return falha('The specified key does not exist.');
+            fs.writeFileSync(r[r.indexOf('--file') + 1], o.publicoAdulterado && alvo.endsWith('.zip') && envios.length ? Buffer.concat([b, Buffer.from('x')]) : b);
+            return ok();
+        }
         if (c === 'npx' && r.includes('put')) {
             const alvo = r[r.indexOf('put') + 1];
             const nome = alvo.split('/').slice(1).join('/');
@@ -102,6 +109,7 @@ function mundo(o = {}) {
     /** @param {string} url */
     async function descarregar(url) {
         const nome = new URL(url).pathname.slice(1);
+        if (/^(beta|nightly)\/sniper-v/.test(nome)) throw new Error(`O URL público respondeu 401: ${url}`); // R514: como o Worker
         const b = bucket.get(nome);
         if (!b) return null;
         return o.publicoAdulterado && nome.endsWith('.zip') && envios.length ? Buffer.concat([b, Buffer.from('x')]) : b;
@@ -110,7 +118,7 @@ function mundo(o = {}) {
     return {
         raiz, chave, bucket, chamadas, envios,
         get tagEm() { return tagEm; }, get tagEnviada() { return tagEnviada; },
-        opcoes: { raiz, chavePrivada: chave, correr, descarregar, temp: temp('trabalho'), plataforma: 'linux', log: () => {} }
+        opcoes: { raiz, chavePrivada: chave, correr, descarregar, temp: temp('trabalho'), plataforma: 'linux', log: () => {}, canal: 'stable' }
     };
 }
 
@@ -210,4 +218,34 @@ test('492: lê o BASE_URL e a chave pública do instalar.sh; o do repositório �
 test('492: o package.json tem `npm run lancar`', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
     assert.equal(pkg.scripts.lancar, 'node scripts/lancar-r2.js');
+});
+
+// R514 (D419): o canal é obrigatório. O stable é a raiz de sempre (e exige a página Versões); o beta e o nightly vão para `beta/` e
+// `nightly/`, com o instalador e as notas do canal, e os zips conferem-se no R2 com o wrangler (o URL público só os dá com a chave).
+test('514: sem o canal, ou com um que não existe, para logo, sem tocar no git', async () => {
+    for (const canal of [undefined, 'alpha']) {
+        const m = mundo();
+        await assert.rejects(L.lancar({ ...m.opcoes, canal }), /canal/);
+        assert.deepEqual(m.chamadas, []);
+    }
+});
+
+test('514: o beta vai todo para beta/, o latest.json por último, e a raiz (stable) fica intacta', async () => {
+    const m = mundo({ versaoNoSite: '2.1.0-beta.491' });
+    const r = await L.lancar({ ...m.opcoes, canal: 'beta' });
+    assert.equal(r.canal, 'beta');
+    assert.deepEqual(m.envios, [`beta/sniper-v${VERSAO}.zip`, `beta/sniper-v${VERSAO}.zip.sha256`, `beta/sniper-v${VERSAO}.zip.sig`, 'beta/NOTAS.md', 'beta/instalar.sh', 'beta/latest.json']);
+    assert.ok(![...m.bucket.keys()].some(k => !k.startsWith('beta/')), 'nada na raiz');
+    assert.ok(m.chamadas.some(c => / r2 object get .*beta\/sniper-v.*\.zip /.test(c)), 'conferiu o zip no R2');
+});
+
+test('514: no beta, um zip adulterado no R2 também se apanha', async () => {
+    const m = mundo({ publicoAdulterado: true });
+    await assert.rejects(L.lancar({ ...m.opcoes, canal: 'beta' }), new RegExp(`sniper-v${VERSAO.replaceAll('.', '\\.')}\\.zip`));
+});
+
+test('514: o nightly vai para nightly/', async () => {
+    const m = mundo();
+    await L.lancar({ ...m.opcoes, canal: 'nightly' });
+    assert.ok(m.envios.every(e => e.startsWith('nightly/')));
 });

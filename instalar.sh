@@ -10,6 +10,11 @@ set -euo pipefail
 # comando «sniper» (R484) e abre a CLI. Não lê nem envia nada teu: a conta só se pede depois, na CLI, e fica no teu computador.
 # Compatível com o bash 3.2 do macOS. Variáveis para testes: SNIPER_VERSAO, SNIPER_BASE_URL, SNIPER_CHAVE_PUBLICA, SNIPER_NODE_DIST,
 # SNIPER_SEM_DEPENDENCIAS=1.
+# R514 (D419, D420): os beta testers instalam com a chave pessoal que o dono lhes manda:
+#   curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash -s -- --chave <chave> [--canal nightly]
+# Com a chave, o canal é o beta (ou o nightly), em ${BASE_URL}/beta/. O latest.json do canal é público; a chave só vai nos pedidos dos
+# zips, num cabeçalho lido de um ficheiro temporário (nunca na linha de comandos, onde o ps a mostraria), e nunca se imprime. Fica em
+# ~/.config/sniper/acesso.json (só legível por ti) para o `sniper atualizar` continuar no mesmo canal.
 
 BASE_URL="${SNIPER_BASE_URL:-https://rodrigonascimento.dev}"
 NODE_DIST="${SNIPER_NODE_DIST:-https://nodejs.org/dist}"
@@ -22,12 +27,42 @@ CHAVE_PUBLICA="${SNIPER_CHAVE_PUBLICA:-$CHAVE_OFICIAL}"
 erro() { printf 'sniper: %s\n' "$1" >&2; exit 1; }
 precisa() { command -v "$1" >/dev/null 2>&1 || erro "falta o comando «$1». $2"; }
 
+# 0. O canal e a chave (R514). Tudo se confere antes de descarregar o que quer que seja.
+canal="stable"
+chave=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --chave) [ $# -ge 2 ] || erro "falta a chave depois de --chave."; chave="$2"; shift 2 ;;
+        --chave=*) chave="${1#--chave=}"; shift ;;
+        --canal) [ $# -ge 2 ] || erro "falta o canal depois de --canal."; canal="$2"; shift 2 ;;
+        --canal=*) canal="${1#--canal=}"; shift ;;
+        *) erro "não conheço a opção «$1». Usa: bash -s -- --chave <chave> [--canal nightly]" ;;
+    esac
+done
+[ -n "$chave" ] && [ "$canal" = "stable" ] && canal="beta"
+case "$canal" in stable|beta|nightly) ;; *) erro "não há o canal «${canal}»: os canais são stable, beta e nightly." ;; esac
+if [ "$canal" != "stable" ]; then
+    [ -n "$chave" ] || erro "o canal ${canal} é só para os beta testers: instala com a tua chave (--chave). Inscreve-te em https://rodrigonascimento.dev/testers."
+    case "$chave" in *[!A-Za-z0-9_-]*) erro "a chave não está bem escrita: copia-a outra vez do email." ;; esac
+    [ "${#chave}" -ge 20 ] || erro "a chave não está bem escrita: copia-a outra vez do email."
+    CANAL_URL="${BASE_URL}/${canal}"
+else
+    CANAL_URL="${BASE_URL}"
+fi
+
 precisa curl "Instala-o e volta a correr este comando."
 precisa unzip "Instala-o e volta a correr este comando."
 precisa tar "Instala-o e volta a correr este comando."
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# Descarrega um ficheiro da release; nos canais fechados, com a chave num cabeçalho lido de um ficheiro só nosso.
+if [ -n "$chave" ]; then
+    (umask 077; printf 'Authorization: Bearer %s\n' "$chave" > "${tmp}/cabecalho")
+fi
+descarregar_zip() {
+    if [ -n "$chave" ]; then curl -fsSL -H "@${tmp}/cabecalho" "$1" -o "$2"; else curl -fsSL "$1" -o "$2"; fi
+}
 
 sha256_de() {
     if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{ print $1 }'; else shasum -a 256 "$1" | awk '{ print $1 }'; fi
@@ -84,7 +119,7 @@ fi
 if [ -n "${SNIPER_VERSAO:-}" ]; then
     versao="${SNIPER_VERSAO#v}"
 else
-    curl -fsSL "${BASE_URL}/latest.json" -o "${tmp}/latest.json" || erro "não consegui ler a release mais recente (latest.json). Confirma a ligação à internet e tenta de novo."
+    curl -fsSL "${CANAL_URL}/latest.json" -o "${tmp}/latest.json" || erro "não consegui ler a release mais recente (latest.json). Confirma a ligação à internet e tenta de novo."
     lido="$(node -e '
         const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
         if (typeof j.versao !== "string" || j.ficheiro !== "sniper-v" + j.versao + ".zip") process.exit(1);
@@ -104,13 +139,15 @@ destino="${HOME}/sniper"
 
 # 4. Descarregar e conferir o sha256 e a assinatura antes de extrair.
 echo "A descarregar o sniper ${versao}..."
-curl -fsSL "${BASE_URL}/${nome}" -o "${tmp}/${nome}" || erro "não consegui descarregar ${nome}."
-curl -fsSL "${BASE_URL}/${nome}.sha256" -o "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
+SEM_ACESSO=""
+[ -n "$chave" ] && SEM_ACESSO=" Se a chave foi recusada, confirma-a no email ou pede outra."
+descarregar_zip "${CANAL_URL}/${nome}" "${tmp}/${nome}" || erro "não consegui descarregar ${nome}.${SEM_ACESSO}"
+descarregar_zip "${CANAL_URL}/${nome}.sha256" "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
 esperado="$(awk '{ print $1; exit }' "${tmp}/${nome}.sha256")"
 obtido="$(sha256_de "${tmp}/${nome}")"
 [ -n "$esperado" ] && [ "$esperado" = "$obtido" ] || erro "o sha256 do zip não bate com o da release: não instalei nada. Tenta de novo; se repetir, avisa quem te enviou o sniper."
 echo "sha256 conferido."
-curl -fsSL "${BASE_URL}/${nome}.sig" -o "${tmp}/${nome}.sig" || erro "não consegui descarregar a assinatura de ${nome}: não instalei nada."
+descarregar_zip "${CANAL_URL}/${nome}.sig" "${tmp}/${nome}.sig" || erro "não consegui descarregar a assinatura de ${nome}: não instalei nada."
 SNIPER_CHAVE="$CHAVE_PUBLICA" node -e '
     const fs = require("fs"), crypto = require("crypto");
     try {
@@ -124,6 +161,12 @@ echo "assinatura conferida."
 unzip -q "${tmp}/${nome}" -d "${tmp}/sniper"
 mv "${tmp}/sniper" "$destino"
 echo "sniper ${versao} instalado em ${destino}."
+if [ -n "$chave" ]; then
+    mkdir -p "${HOME}/.config/sniper"
+    (umask 077; printf '{"canal":"%s","chave":"%s"}\n' "$canal" "$chave" > "${HOME}/.config/sniper/acesso.json")
+    chmod 600 "${HOME}/.config/sniper/acesso.json"
+    echo "Canal ${canal}: o sniper atualizar vai buscar as versões deste canal."
+fi
 
 # 5b. O comando «sniper» (R484, D405): ~/.local/bin/sniper e, se faltar, o PATH no ficheiro do shell. Se falhar, abre-se pela pasta.
 abrir="cd \"${destino}\" && npm run cli"

@@ -69,8 +69,10 @@ O `wrangler` não se instala: corre por `npx`, fora do `package.json`. As GitHub
 Depois do commit e do push da ronda (CLAUDE.md §4), um só comando:
 
 ```
-npm run lancar
+npm run lancar -- --canal stable
 ```
+
+(Ou `--canal beta`, `--canal nightly`: ver «Os canais e os beta testers».)
 
 O `scripts/lancar-r2.js` faz tudo pela ordem e para ao primeiro problema, sem enviar nada:
 
@@ -94,6 +96,25 @@ mesmo nome não os tapa).
 
 O GitHub guarda a fonte (privada) e pode continuar a ter uma release por compatibilidade; o caminho oficial de
 instalação passa a ser o R2.
+
+## Os canais e os beta testers (R514, D419 a D421)
+
+Há três canais. O **stable** é a raiz de sempre (`/latest.json`, `/sniper-v….zip`) e é público. O **beta** e o
+**nightly** vivem em `beta/` e `nightly/` no mesmo bucket: o `latest.json`, o `instalar.sh` e as `NOTAS.md` de cada um
+são públicos (D414), mas os zips, o `.sha256` e o `.sig` só saem com `Authorization: Bearer <chave>` de um tester
+aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-control: private, no-store`).
+
+- **Lançar:** o canal é obrigatório, `npm run lancar -- --canal stable|beta|nightly`. Só o stable exige a entrada na
+  página Versões. Nos canais fechados, a conferência final lê os zips do R2 com o `wrangler r2 object get`.
+- **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na
+  D1 `sniper-testers` (ligação `TESTERS`, tabela em `site/migracoes/`) como `pendente`. Tem um campo-armadilha para robôs.
+- **Aprovar:** `npm run testers -- listar | aprovar <email> [--nightly] | revogar <email> | apagar <email>` (só o dono,
+  porque a chave aparece no terminal). O `aprovar` gera a chave, guarda só o sha256 e mostra a chave e o comando de
+  instalação, que o dono manda à mão por email. Uma chave perdida não se recupera: aprova-se outra vez.
+- **No computador do tester:** `curl -fsSL …/beta/instalar.sh | bash -s -- --chave <chave> [--canal nightly]`. A chave
+  vai num cabeçalho lido de um ficheiro (nunca na linha de comandos) e fica em `~/.config/sniper/acesso.json` (modo 600).
+  O `sniper atualizar` segue o canal e a chave desse ficheiro; o aviso de versão nova lê só o canal.
+- **Contagem:** o `blob4` passa a ser o canal. A chave, o sha e o email nunca entram.
 
 ## A contagem dos descarregamentos (R505)
 

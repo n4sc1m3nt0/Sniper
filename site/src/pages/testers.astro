@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACTO_TESTERS } from '../dados';
+---
+<Base titulo="Beta testers" descricao="Inscreve-te para testar as versões beta do sniper antes de toda a gente." pagina="testers">
+<div class="pagina leitura">
+  <h1 class="cabeca-pagina entra"><span class="brilho">Beta testers</span></h1>
+  <p class="entrada entra">As versões beta saem antes da versão estável e só para quem testa. Inscreve-te, e quando o teu acesso for aprovado recebes por email uma chave pessoal para as instalar.</p>
+
+  <form class="inscricao" method="post" action="/api/testers">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
+    <fieldset>
+      <legend>Onde vais usar o sniper</legend>
+      <label class="opcao"><input type="radio" name="sistema" value="mac" required> macOS</label>
+      <label class="opcao"><input type="radio" name="sistema" value="linux"> Linux</label>
+    </fieldset>
+    <div class="armadilha" aria-hidden="true"><label for="site">Não preenchas este campo</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="opcao"><input type="checkbox" name="aceito" value="sim" required> Li a nota de privacidade abaixo e aceito.</label>
+    <button type="submit">Inscrever-me</button>
+  </form>
+
+  <h2>Como funciona</h2>
+  <ol class="percurso">
+    <li><strong>Inscreves-te</strong><p>Ficas na lista de espera. Nada é instalado nem enviado do teu computador.</p></li>
+    <li><strong>Recebes a chave</strong><p>Quando o acesso for aprovado, recebes por email uma chave só tua e o comando para instalar a beta.</p></li>
+    <li><strong>Testas e contas como correu</strong><p>O <code>sniper atualizar</code> passa a ir buscar as betas. Se a chave deixar de valer, continuas com a versão que tens.</p></li>
+  </ol>
+
+  <h2 id="privacidade">Nota de privacidade</h2>
+  <ul class="pontos">
+    <li>Guardamos o teu email, o sistema que escolheste e a data da inscrição. Mais nada: nem o IP, nem o browser.</li>
+    <li>Servem só para aprovar o teu acesso, enviar-te a chave e falar contigo sobre a beta. Nunca são partilhados nem usados para publicidade.</li>
+    <li>Ficam guardados enquanto estiveres na beta. A chave guarda-se só como uma impressão digital (sha256), que não deixa recuperá-la.</li>
+    <li>Para saíres da beta ou apagares os teus dados, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. Apagamos tudo em 30 dias, no máximo.</li>
+  </ul>
+</div>
+</Base>

@@ -38,3 +38,6 @@ export const VERSOES: { versao: string; data: string; pontos: string[] }[] = [
         pontos: ['Instalação num só comando, com o sha256 e a assinatura conferidos antes de extrair.']
     }
 ];
+
+/** R514 (D420): para onde um tester escreve para sair da beta ou pedir que se apaguem os dados. O dono escolhe-o; vazio, o build recusa publicar. */
+export const CONTACTO_TESTERS = '';

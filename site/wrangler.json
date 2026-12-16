@@ -22,7 +22,10 @@
       "/instalar.sh",
       "/latest.json",
       "/NOTAS.md",
-      "/sniper-v*"
+      "/sniper-v*",
+      "/beta/*",
+      "/nightly/*",
+      "/api/*"
     ],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash"
@@ -31,6 +34,14 @@
     {
       "binding": "CONTAGEM",
       "dataset": "sniper_descarregamentos"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "TESTERS",
+      "database_name": "sniper-testers",
+      "database_id":"b6e77299-9c07-4bb0-9c94-861bc0ada243",
+      "migrations_dir": "migracoes"
     }
   ]
 }
