@@ -116,8 +116,11 @@ test('D8: `npm run compatibilidade` contra o mock escreve o relatório em output
     const ucs = [...lista.stdout.matchAll(/^UC (\d{8}) (.+)$/gm)].map(m => ({ codigo: m[1], nome: m[2].trim() }));
     assert.equal(ucs.length, 5, lista.stdout);
     const pastaD8 = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d8-'));
+    // R494: no Linux o Chromium guarda a cache dele em $XDG_CACHE_HOME (por omissão ~/.cache, aqui a pasta do teste); vai para fora, para
+    // a verificação de que o relatório só escreve em outputs/ olhar só para o que o Sniper escreve (visto no CI, que agora tem o browser).
+    const xdg = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d8-xdg-'));
     try {
-        const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'compatibilidade-cli.js')], { cwd: pastaD8, env: { ...env, HOME: pastaD8 }, encoding: 'utf8', timeout: 90000 });
+        const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'compatibilidade-cli.js')], { cwd: pastaD8, env: { ...env, HOME: pastaD8, XDG_CACHE_HOME: path.join(xdg, 'cache'), XDG_CONFIG_HOME: path.join(xdg, 'config') }, encoding: 'utf8', timeout: 90000 });
         assert.equal(r.status, 0, r.stdout + r.stderr);
         const saidas = path.join(pastaD8, 'outputs');
         const ficheiro = fs.readdirSync(saidas).find(f => /^compatibilidade-\d{4}-\d{2}-\d{2}\.txt$/.test(f));
@@ -130,5 +133,6 @@ test('D8: `npm run compatibilidade` contra o mock escreve o relatório em output
         assert.deepEqual(fs.readdirSync(pastaD8).sort(), ['outputs'], 'o relatório só escreve em outputs/ (nem a proposta, nem a configuração)');
     } finally {
         fs.rmSync(pastaD8, { recursive: true, force: true });
+        fs.rmSync(xdg, { recursive: true, force: true });
     }
 });

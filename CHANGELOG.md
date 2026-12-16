@@ -7,6 +7,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - O CI falhava nos oito testes que correm o bot contra o mock (o GitHub não tinha o Chromium do Playwright) e, sem eles, nos limiares de cobertura do núcleo, medidos no Mac. Nunca tinha ficado verde: as corridas de dezembro foram recusadas por faturação, e as de hoje foram as primeiras a chegar aos testes.
 - `.github/workflows/ci.yml` e `release.yml`: `npx playwright install --with-deps chromium` antes do `npm run check` (D412, substitui a parte da D201 que o proibia). `test/ci-workflow.test.js` e `test/preparar-release.test.js` exigem-no, por esta ordem; vistos vermelhos antes.
 - `test/ajudas/browsers.js`: `chromiumInstalado()`. Os oito testes (`beta-c3`, `beta-d5` ×4, `beta-f1`, `beta-f2`, `beta-f4`) saltam-se numa máquina sem o Chromium, em vez de falharem. Simulado aqui com uma pasta de browsers vazia: 1403 passam, 102 saltados, 0 falhas.
+- A primeira corrida do CI com o Chromium mostrou uma falha que o Mac esconde: no Linux o Chromium escreve a cache em `~/.cache`, e o `D8` (o relatório de compatibilidade só escreve em `outputs/`) corria com o HOME na pasta do teste. O `XDG_CACHE_HOME` e o `XDG_CONFIG_HOME` desse processo vão para uma pasta à parte; a verificação continua igual.
 
 ## Round 493 — a release e o site servidos do root, rodrigonascimento.dev (v2.1.0-beta.493)
 
