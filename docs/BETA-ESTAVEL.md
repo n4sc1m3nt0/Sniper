@@ -19,7 +19,7 @@ Beta F4 (decisão 25 de `docs/AUDIT-CLI-UX-RONDA-440.md`, secção 6). Diz quand
 
 ## Do dono (fora do alcance do agente)
 
-- **G-24:** a CLI no Terminal.app, num Mac.
+- **G-24:** a CLI no Terminal.app, num Mac. **Fechado pelo dono a 2026-12-16 (R498)**, com a v2.1.0-beta.497 instalada pelo `curl`.
 - **G-29:** os modos dos ficheiros privados, num Mac.
 - **O nome da versão da beta:** decidido pelo dono na R479 (D400): `2.1.0-beta.N`, com N a ronda.
 

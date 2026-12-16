@@ -33,7 +33,8 @@ test('F4: o resultado diz cumpre/FALTA por critério, lista o que é do dono e n
     assert.equal(tudo[0], 'cumpre  1. a');
     assert.equal(tudo.at(-1), 'Os critérios verificáveis cumprem-se; falta o que é do dono.');
     assert.equal(tudo.filter(l => l.startsWith('do dono ')).length, DO_DONO.length);
-    assert.ok(DO_DONO.some(d => d.startsWith('G-24')) && DO_DONO.some(d => d.startsWith('G-29')));
+    assert.ok(DO_DONO.some(d => d.startsWith('G-29')));
+    assert.ok(!DO_DONO.some(d => d.startsWith('G-24')), 'R498: o G-24 foi fechado pelo dono');
     const falta = linhasDoResultado([{ criterio: 4, texto: 'medir', cumpre: false, detalhe: 'sem depois' }]);
     assert.equal(falta[0], 'FALTA   4. medir (sem depois)');
     assert.equal(falta.at(-1), 'Beta ainda não estável: 1 critério(s) por cumprir.');
