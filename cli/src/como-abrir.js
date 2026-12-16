@@ -1,4 +1,4 @@
-// R486 (D406): o comando que abre o Sniper, para os textos da CLI. O instalador cria o `sniper` (R484, D405);
+// R486 (D406): o comando que abre o sniper, para os textos da CLI. O instalador cria o `sniper` (R484, D405);
 // no Windows não há o comando (scripts/instalar-comando.js), e abre-se com `npm run cli` na pasta do projeto.
 
 /** @param {string} [plataforma] */

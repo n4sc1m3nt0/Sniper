@@ -94,7 +94,7 @@ const ms = (/** @type {number | null} */ v) => (v === null ? '—' : `+${Math.ro
 /** @param {ReturnType<typeof resumoDasCorridas>} resumo @param {{ versao: string, hoje: string }} opcoes @returns {string[]} */
 function linhasDoRelatorio(resumo, { versao, hoje }) {
     return [
-        `Sniper ${versao} · medir-abertura · ${hoje}`,
+        `sniper ${versao} · medir-abertura · ${hoje}`,
         `Só contra o mock local e em simulação (nada é gravado). ${resumo.corridas} corrida(s); mediana do tempo depois da abertura.`,
         '',
         ...resumo.porUc.map((u, i) => (u.corridas

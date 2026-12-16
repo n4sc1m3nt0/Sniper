@@ -1,4 +1,4 @@
-// Título da janela e do separador do terminal (R200, U2b; D196, F21): «Sniper - <Ecrã>», a acompanhar o ecrã em que se está.
+// Título da janela e do separador do terminal (R200, U2b; D196, F21): «sniper - <Ecrã>», a acompanhar o ecrã em que se está.
 // O texto vem só do quadro `mapa-ecras.js` (uma fonte) e do modo; nunca de ficheiros nem de dados do site. Em gravação real acrescenta « · GRAVAÇÃO REAL»
 // (quem troca de janela vê o perigo sem abrir a CLI); na dúvida sobre o modo mostra-se o perigo, como no resto da CLI (regra 1).
 import { MAPA_DE_ECRAS } from './mapa-ecras.js';
@@ -7,10 +7,10 @@ import { MAPA_DE_ECRAS } from './mapa-ecras.js';
 export const GUARDAR_TITULO = '\u001B[22;0t';
 export const REPOR_TITULO = '\u001B[23;0t';
 
-const MARCA = 'Sniper';
+const MARCA = 'sniper';
 const CONTROLOS = /[\u0000-\u001F\u007F-\u009F]/gu;
 
-/** O nome do ecrã só vem do quadro; um ecrã que lá não esteja (ou um valor de fora) dá só «Sniper». */
+/** O nome do ecrã só vem do quadro; um ecrã que lá não esteja (ou um valor de fora) dá só «sniper». */
 function nomeDoEcra(ecra) {
     const entrada = MAPA_DE_ECRAS.find(e => e.ecra === ecra);
     return entrada?.nome?.trim() ? entrada.nome.trim() : null;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// Beta E2 (decisão 24 da R440, U12 e U13). U12: as boas-vindas diziam «Escolhes as turmas, por ordem de preferência», mas quem as propõe é o Sniper
+// Beta E2 (decisão 24 da R440, U12 e U13). U12: as boas-vindas diziam «Escolhes as turmas, por ordem de preferência», mas quem as propõe é o sniper
 // (o aluno confirma com «sim»); e «O que vais precisar» só falava das credenciais, sem o essencial do dia D: o computador ligado e acordado à hora
 // de abertura e o telemóvel com o ntfy. As páginas de texto continuam sem o nome do iA (D313). U13: o aviso do ensaio falava de ficheiros
 // (`auth.json`, `teste-fluxo-….log`, «lê o config.json (que esta CLI não lê)») e o ensaio abria-se sem turmas nenhumas, onde falharia.
@@ -23,7 +23,7 @@ const ESC = '\u001B';
 const NOMES_DE_FICHEIROS = /\.env|auth\.json|config\.json|teste-fluxo|\.log\b/u;
 const TAMANHOS = [[80, 24], [100, 30], [120, 34]];
 
-test('U12: «Como funciona» diz que o Sniper propõe as turmas e que tu confirmas com «sim»; sem «Escolhes as turmas» nem o nome do iA', () => {
+test('U12: «Como funciona» diz que o sniper propõe as turmas e que tu confirmas com «sim»; sem «Escolhes as turmas» nem o nome do iA', () => {
     const p = PAGINAS_DE_BOAS_VINDAS.find(x => x.nome === 'Como funciona');
     const texto = p.paragrafos.join(' ');
     assert.doesNotMatch(texto, /Escolhes as turmas/u);

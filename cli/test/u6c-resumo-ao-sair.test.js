@@ -39,7 +39,7 @@ test('próxima ação: cada situação diz o que fazer, e o que não fazer quand
     assert.match(acao(PARCIAL), /1 por resolver/);
     assert.match(acao(VAZIO), /nenhuma por agora/i);
     assert.match(acao(ERRO), /estado/i);
-    assert.match(acao(ERRO), /abrir o Sniper de novo/i);
+    assert.match(acao(ERRO), /abrir o sniper de novo/i);
     assert.match(acao(SIMULADA, 'simulacao'), /nada foi gravado/i, 'uma simulação nunca parece uma inscrição');
 });
 
@@ -62,7 +62,7 @@ test('o resumo a cor diz o mesmo que o texto simples, palavra por palavra', () =
 
 test('o resumo a cor usa as cores do tema: marca no nome e na próxima ação, uma cor por estado', () => {
     const cor = resumoComCor(pedido(INCERTA));
-    assert.ok(cor.includes(`${rgb(ASPETO.marca)}${ESC}[1mSniper`) || cor.includes(`${ESC}[1m${rgb(ASPETO.marca)}Sniper`), 'o nome na cor de marca, a negrito');
+    assert.ok(cor.includes(`${rgb(ASPETO.marca)}${ESC}[1mSniper`) || cor.includes(`${ESC}[1m${rgb(ASPETO.marca)}sniper`), 'o nome na cor de marca, a negrito');
     const linhas = cor.split('\n');
     const de = texto => linhas.find(l => semCor(l).includes(texto)) ?? '';
     assert.ok(de('✔ Álgebra').includes(rgb(ASPETO.sucesso)), 'feito: sucesso');

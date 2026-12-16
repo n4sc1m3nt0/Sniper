@@ -8,16 +8,16 @@ const blocos = [
     { s: '↻', t: 'Plano B, C e D', p: 'As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar.' },
     { s: '✓', t: 'Nunca grava às cegas', p: 'Se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».' },
     { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.' },
-    { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no Sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' }
+    { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' }
 ];
 ---
-<Base titulo="Sniper: as tuas turmas, gravadas na hora H" descricao="O Sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
+<Base titulo="sniper: as tuas turmas, gravadas na hora H" descricao="O sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
 <section class="abertura" aria-labelledby="titulo">
   <div>
-    <h1 id="titulo" class="entra">As melhores turmas esgotam em segundos. <span class="brilho">O Sniper chega lá primeiro.</span></h1>
-    <p class="entrada entra">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o Sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
+    <h1 id="titulo" class="entra">As melhores turmas esgotam em segundos. <span class="brilho">O sniper chega lá primeiro.</span></h1>
+    <p class="entrada entra">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
   </div>
-  <div class="terminal entra" role="img" aria-label="Uma sessão do Sniper: o iA lê as UCs e propõe o horário, à hora H as inscrições abrem e, menos de um segundo depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
+  <div class="terminal entra" role="img" aria-label="Uma sessão do sniper: o iA lê as UCs e propõe o horário, à hora H as inscrições abrem e, menos de um segundo depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
     <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span>~ sniper</span></div>
     <ol class="sessao" data-sessao aria-hidden="true">
       <li><span class="eu">sniper</span></li>
@@ -48,7 +48,7 @@ const blocos = [
 <section class="seccao" aria-labelledby="porque">
   <div class="cabeca" data-aparece>
     <h2 id="porque">Enquanto os outros carregam no F5</h2>
-    <p>Tu já tens o horário feito. Tudo o que o Sniper faz para isso acontecer:</p>
+    <p>Tu já tens o horário feito. Tudo o que o sniper faz para isso acontecer:</p>
   </div>
   <div class="grelha">
     {blocos.map((b, i) => (
@@ -67,7 +67,7 @@ const blocos = [
     <p>O ecrã de estado diz-te o que está na fila, quando é a hora H e se o computador está pronto.</p>
   </div>
   <figure class="ecra" data-aparece>
-    <img src="/ecra.svg" alt="O ecrã de estado do Sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
+    <img src="/ecra.svg" alt="O ecrã de estado do sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
     <figcaption>Desenhado a partir do código da própria CLI.</figcaption>
   </figure>
 </section>

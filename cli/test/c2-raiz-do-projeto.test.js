@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const { RAIZ_DO_PROJETO, fixarRaizDoProjeto } = await import('../src/raiz-do-projeto.js');
 const PRINCIPAL = fileURLToPath(new URL('../src/principal.js', import.meta.url));
 
-test('a raiz do projeto é a pasta do package.json do Sniper, uma acima da cli/', () => {
+test('a raiz do projeto é a pasta do package.json do sniper, uma acima da cli/', () => {
     const pacote = JSON.parse(fs.readFileSync(path.join(RAIZ_DO_PROJETO, 'package.json'), 'utf8'));
     assert.equal(pacote.name, 'sniper');
     assert.ok(path.isAbsolute(RAIZ_DO_PROJETO) && !RAIZ_DO_PROJETO.endsWith(path.sep));

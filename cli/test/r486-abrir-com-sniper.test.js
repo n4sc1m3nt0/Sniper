@@ -1,4 +1,4 @@
-// R486 (D406): os textos da CLI dizem para abrir o Sniper com `sniper` (o comando da R484, D405).
+// R486 (D406): os textos da CLI dizem para abrir o sniper com `sniper` (o comando da R484, D405).
 // No Windows não há o comando (scripts/instalar-comando.js), por isso lá continuam a dizer `npm run cli`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,9 +26,9 @@ test('R486: o `--help` mostra `sniper [opções]`, sem o `--` do npm', () => {
     assert.match(textoDeAjudaDaLinha('win32'), /^Uso: npm run cli -- \[opções\]$/m);
 });
 
-test('R486: o resumo ao sair, sem turmas, diz para abrir o Sniper com `sniper`', () => {
-    assert.match(proximaAcao({ ...SEM_TURMAS, plataforma: 'darwin' }), /^abrir o Sniper \(sniper\) e carregar em i/);
-    assert.match(proximaAcao({ ...SEM_TURMAS, plataforma: 'win32' }), /^abrir o Sniper \(npm run cli\) e carregar em i/);
+test('R486: o resumo ao sair, sem turmas, diz para abrir o sniper com `sniper`', () => {
+    assert.match(proximaAcao({ ...SEM_TURMAS, plataforma: 'darwin' }), /^abrir o sniper \(sniper\) e carregar em i/);
+    assert.match(proximaAcao({ ...SEM_TURMAS, plataforma: 'win32' }), /^abrir o sniper \(npm run cli\) e carregar em i/);
 });
 
 test('R486: nenhum texto da CLI escreve `npm run cli` à mão (só o como-abrir.js o sabe)', () => {

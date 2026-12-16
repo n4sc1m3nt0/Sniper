@@ -46,9 +46,9 @@ test('E1 (U4): sem turmas, a próxima ajuda do iA é o passo seguinte; a conta v
     assert.match(proximaAjuda({ semTurmas: false, comAutopiloto: true }), /Sem avisos por agora/);
 });
 
-test('E1 (U4): o `--texto` sem turmas diz para abrir o Sniper e carregar em i; com turmas, como antes', () => {
+test('E1 (U4): o `--texto` sem turmas diz para abrir o sniper e carregar em i; com turmas, como antes', () => {
     const dados = { erro: null, resumo: { total: 0, itens: [], incertas: [] } };
-    assert.match(proximaAcao({ dados, modo: 'simulacao', caminhoRegisto: 'x', semTurmas: true }), /abrir o Sniper \((sniper|npm run cli)\) e carregar em i/);
+    assert.match(proximaAcao({ dados, modo: 'simulacao', caminhoRegisto: 'x', semTurmas: true }), /abrir o sniper \((sniper|npm run cli)\) e carregar em i/);
     assert.match(proximaAcao({ dados, modo: 'simulacao', caminhoRegisto: 'x', semTurmas: false }), /nenhuma por agora/);
     assert.match(proximaAcao({ dados, modo: 'simulacao', caminhoRegisto: 'x' }), /nenhuma por agora/);
 });

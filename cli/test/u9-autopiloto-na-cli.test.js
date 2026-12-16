@@ -21,7 +21,7 @@ const montar = extra => {
 
 test('o mapa e o trilho conhecem o ecrã «autopiloto»: título da janela e ESTADO › AUTOPILOTO', () => {
     assert.deepEqual(trilhoDoEcra({ ecra: 'autopiloto' }), ['ESTADO', 'AUTOPILOTO']);
-    assert.equal(tituloDaJanela({ ecra: 'autopiloto', modo: 'simulacao' }), 'Sniper - Autopiloto');
+    assert.equal(tituloDaJanela({ ecra: 'autopiloto', modo: 'simulacao' }), 'sniper - Autopiloto');
 });
 
 test('acaoDaTecla: `i` abre o autopiloto só com lançador e fora da hora H; com o autopiloto aberto nenhuma tecla é do anfitrião', () => {

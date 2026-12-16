@@ -75,7 +75,7 @@ const MOTIVOS_DE_FORA = {
     'sem-pagina': { frase: 'não consegui ler a página da UC', passo: 'Uma página que não consegui ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
     'sem-turmas': { frase: 'a página da UC ainda não tem turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
-    'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o Sniper conheça', passo: 'Códigos que o Sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }
+    'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o sniper conheça', passo: 'Códigos que o sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }
 };
 const fraseDeFora = (/** @type {string} */ motivo) => MOTIVOS_DE_FORA[motivo]?.frase ?? `motivo desconhecido (${umaLinha(motivo)})`;
 
@@ -90,7 +90,7 @@ function linhasDaPropostaVazia(excluidas) {
     const fora = frasesDeFora(excluidas);
     if (!fora.length) return [...linhas, 'Nenhuma das UCs pedidas está na lista de UCs da tua conta.'];
     linhas.push(...fora.map(f => `  ${f}`));
-    const passos = [...new Set(excluidas.map(x => MOTIVOS_DE_FORA[x.motivo]?.passo ?? (x.motivo in MOTIVOS_DE_FORA ? null : 'Um motivo que o Sniper não conhece: corre o iA outra vez e, se se repetir, guarda o registo.')).filter(Boolean))];
+    const passos = [...new Set(excluidas.map(x => MOTIVOS_DE_FORA[x.motivo]?.passo ?? (x.motivo in MOTIVOS_DE_FORA ? null : 'Um motivo que o sniper não conhece: corre o iA outra vez e, se se repetir, guarda o registo.')).filter(Boolean))];
     if (passos.length) linhas.push('O que fazer:', ...passos.map(p => `  ${p}`));
     return linhas;
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
 
-// R496 (G-24): o Sniper é todo local e não avisa de versões novas; o rodapé do estado mostra a versão (`v2.1.0-beta.N`), para se comparar
+// R496 (G-24): o sniper é todo local e não avisa de versões novas; o rodapé do estado mostra a versão (`v2.1.0-beta.N`), para se comparar
 // com a do site. Só quando cabe: nunca tira lugar às teclas.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');

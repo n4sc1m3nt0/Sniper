@@ -24,7 +24,7 @@ const entrePlicas = (/** @type {string} */ texto) => `'${texto.replace(/'/g, `'\
  */
 function textoDoLancador(raiz, pastaDoNode = null) {
     const path_ = pastaDoNode ? `PATH=${entrePlicas(pastaDoNode)}:"$PATH"\nexport PATH\n` : '';
-    return `#!/bin/sh\n${MARCA}\n# Abre o Sniper instalado em ${raiz.replace(/\n/g, ' ')}.\n${path_}exec node ${entrePlicas(path.join(raiz, 'cli', 'src', 'principal.js'))} "$@"\n`;
+    return `#!/bin/sh\n${MARCA}\n# Abre o sniper instalado em ${raiz.replace(/\n/g, ' ')}.\n${path_}exec node ${entrePlicas(path.join(raiz, 'cli', 'src', 'principal.js'))} "$@"\n`;
 }
 
 /**
@@ -54,12 +54,12 @@ function ficheiroDoShell({ casa, shell, plataforma }) {
  */
 function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, plataforma = process.platform, node = process.execPath } = {}) {
     if (plataforma === 'win32') {
-        return { lancador: null, ficheiroDoShell: null, pathMudado: false, mensagens: ['No Windows não há o comando «sniper»: abre o Sniper com «npm run cli» na pasta dele.'] };
+        return { lancador: null, ficheiroDoShell: null, pathMudado: false, mensagens: ['No Windows não há o comando «sniper»: abre o sniper com «npm run cli» na pasta dele.'] };
     }
     const pasta = path.join(casa, '.local', 'bin');
     const lancador = path.join(pasta, 'sniper');
     if (fs.existsSync(lancador) && !fs.readFileSync(lancador, 'utf8').includes(MARCA)) {
-        throw new Error(`${lancador} já existe e não é do Sniper: não escrevo por cima. Muda-lhe o nome e volta a correr «npm run comando».`);
+        throw new Error(`${lancador} já existe e não é do sniper: não escrevo por cima. Muda-lhe o nome e volta a correr «npm run comando».`);
     }
     fs.mkdirSync(pasta, { recursive: true });
     const temporario = `${lancador}.${process.pid}.tmp`;
@@ -69,7 +69,7 @@ function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(
 
     const mensagens = [`Comando «sniper» instalado em ${lancador}.`];
     const noPath = (env.PATH || '').split(path.delimiter).some(p => p && path.resolve(p) === pasta);
-    if (noPath) return { lancador, ficheiroDoShell: null, pathMudado: false, mensagens: [...mensagens, 'Para abrir o Sniper, escreve sniper num terminal.'] };
+    if (noPath) return { lancador, ficheiroDoShell: null, pathMudado: false, mensagens: [...mensagens, 'Para abrir o sniper, escreve sniper num terminal.'] };
 
     const ficheiro = ficheiroDoShell({ casa, shell: env.SHELL, plataforma });
     if (!ficheiro) {
@@ -91,7 +91,7 @@ if (require.main === module) {
     try {
         for (const linha of instalarComando().mensagens) console.log(linha);
     } catch (erro) {
-        console.error(`Sniper: ${erro instanceof Error ? erro.message : String(erro)}`);
+        console.error(`sniper: ${erro instanceof Error ? erro.message : String(erro)}`);
         process.exit(1);
     }
 }

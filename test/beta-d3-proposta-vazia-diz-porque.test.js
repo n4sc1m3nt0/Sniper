@@ -18,7 +18,7 @@ test('D3: a proposta vazia diz, por UC, porque ficou de fora, e o que fazer a se
     assert.match(linhas[0], /Nenhuma UC com turmas e horário para propor\. Nada foi escrito\./);
     assert.match(texto, /Análise: as turmas ainda não têm horário publicado/);
     assert.match(texto, /Física: não consegui ler a página da UC/);
-    assert.match(texto, /Química: os códigos das turmas não seguem um formato que o Sniper conheça/);
+    assert.match(texto, /Química: os códigos das turmas não seguem um formato que o sniper conheça/);
     assert.match(texto, /Estatística: a página da UC ainda não tem turmas/);
     assert.match(texto, /O que fazer:/);
     assert.match(texto, /mais perto da abertura/);

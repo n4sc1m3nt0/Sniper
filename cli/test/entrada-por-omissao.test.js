@@ -104,7 +104,7 @@ test('executar: sem terminal interativo continua o texto simples, sem exigir 24 
     });
     assert.equal(codigo, 0);
     assert.deepEqual(usados, []);
-    assert.match(stdout.escrito, /Sniper/);
+    assert.match(stdout.escrito, /sniper/);
 });
 
 // O terminal fica restaurado com o ecrã a sério (o estilo antigo é testado em entrada.test.js até à T8).
@@ -163,7 +163,7 @@ test('executar a sério: Ctrl+C no aspeto atual devolve 0, repõe o terminal e n
         t.stdin.escrever('\u0003');
         await t.execucao;
         assert.ok(t.stdout.escrito.includes(SAIR));
-        assert.doesNotMatch(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /Sniper|Próxima ação|Confirmadas|Registo:|SIMULAÇÃO/u, 'depois de sair do ecrã alternativo não se escreve nada');
+        assert.doesNotMatch(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /sniper ·|Próxima ação|Confirmadas|Registo:|SIMULAÇÃO/u, 'depois de sair do ecrã alternativo não se escreve nada');
     });
 });
 

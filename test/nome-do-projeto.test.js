@@ -50,11 +50,11 @@ test('o .ics é produzido por sniper, mas os UID mantêm o sufixo antigo para um
 
 test('os títulos das notificações e do pacote de diagnóstico dizem Sniper (as mensagens «verifica à mão no InforEstudante» ficam, é a plataforma)', () => {
     const ler = (/** @type {string} */ f) => fs.readFileSync(path.join(RAIZ, f), 'utf-8');
-    assert.match(ler('src/agendar.js'), /\$\{prefixoModo\}Sniper: à espera de condições/);
-    assert.match(ler('src/agendar.js'), /\$\{prefixoModo\}Sniper: VERMELHO, não vai inscrever/);
-    assert.match(ler('src/pontosControlo.js'), /\$\{prefixoModo\}Sniper \$\{ponto\}/);
-    assert.match(ler('src/preflight.js'), /Teste preflight Sniper/);
-    assert.match(ler('src/diagnostico.js'), /Pacote de diagnóstico Sniper\./);
+    assert.match(ler('src/agendar.js'), /\$\{prefixoModo\}sniper: à espera de condições/);
+    assert.match(ler('src/agendar.js'), /\$\{prefixoModo\}sniper: VERMELHO, não vai inscrever/);
+    assert.match(ler('src/pontosControlo.js'), /\$\{prefixoModo\}sniper \$\{ponto\}/);
+    assert.match(ler('src/preflight.js'), /Teste preflight sniper/);
+    assert.match(ler('src/diagnostico.js'), /Pacote de diagnóstico sniper\./);
     for (const f of ['src/agendar.js', 'src/pontosControlo.js', 'src/preflight.js', 'src/diagnostico.js']) {
         assert.doesNotMatch(ler(f), /(?:\}|: |preflight |diagnóstico )InforEstudante(?:[:.]| \$\{ponto\}|\s*['`])/, f);
     }

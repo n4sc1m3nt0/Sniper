@@ -233,10 +233,10 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 prazoMs: alvo.getTime() - 60 * 60_000,
                 sincronizar: () => sincronizarRelogioServidor(baseUrl),
                 inspecionar: opcoes => inspecionarHost(opcoes),
-                avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}Sniper: à espera de condições`,
+                avisar: (faltas, prazoMs) => enviarPush(config, `${prefixoModo}sniper: à espera de condições`,
                     `Falta: ${faltas.join('; ')}. O agendador repete a verificação a cada minuto até ${new Date(prazoMs).toISOString()} (T-60); se continuar assim, não se inscreve.`,
                     texto => log(texto)),
-                avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}Sniper: VERMELHO, não vai inscrever`,
+                avisarDesistencia: faltas => enviarPush(config, `${prefixoModo}sniper: VERMELHO, não vai inscrever`,
                     `Falta: ${faltas.join('; ')}. O agendador desistiu em T-60 e não se inscreve. Resolve e arranca-o de novo, ou faz à mão à hora H, por esta ordem:\n${planoManual(ucsDoCiclo)}`,
                     texto => log(texto)),
                 log: texto => log(texto)
@@ -333,7 +333,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             }
 
             log(`Desisti depois de ${MAX_TENTATIVAS} tentativas. Vê "agendador.log" e a pasta screenshots/.`);
-            await enviarPush(config, `${prefixoModo}Sniper: o bot parou — faz à mão já`, `O inscrever rebentou ${MAX_TENTATIVAS} vezes e o agendador desistiu. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`, texto => log(texto));
+            await enviarPush(config, `${prefixoModo}sniper: o bot parou — faz à mão já`, `O inscrever rebentou ${MAX_TENTATIVAS} vezes e o agendador desistiu. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`, texto => log(texto));
         } finally {
             if (monitorAtivo) {
                 const resultadoHeartbeat = await heartbeat.terminar(cicloOk);

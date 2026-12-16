@@ -60,7 +60,7 @@ test('480: instala a release do latest.json em ~/Sniper, com o sha256 conferido'
     const destino = path.join(rel.casa, 'Sniper');
     assert.match(fs.readFileSync(path.join(destino, 'version.mjs'), 'utf8'), /2\.1\.0-beta\.480/);
     assert.match(r.stdout, /sha256 conferido/);
-    assert.match(r.stdout, new RegExp(`Sniper ${VERSAO.replaceAll('.', '\\.')} instalado em`));
+    assert.match(r.stdout, new RegExp(`sniper ${VERSAO.replaceAll('.', '\\.')} instalado em`));
 });
 
 test('480: SNIPER_VERSAO escolhe a versão sem ler o latest.json', () => {

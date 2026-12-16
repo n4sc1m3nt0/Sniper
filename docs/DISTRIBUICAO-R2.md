@@ -94,3 +94,19 @@ mesmo nome não os tapa).
 
 O GitHub guarda a fonte (privada) e pode continuar a ter uma release por compatibilidade; o caminho oficial de
 instalação passa a ser o R2.
+
+## A contagem dos descarregamentos (R505)
+
+O Worker escreve um ponto no Analytics Engine (dataset `sniper_descarregamentos`, ligação `CONTAGEM`) por cada GET do `instalar.sh`, do `latest.json` e de cada `sniper-v<versão>.zip`. Os campos são só estes: `blob1` é o tipo (`instalador`, `latest`, `zip`), `blob2` a versão do zip e `blob3` a origem (`curl` é o instalador, `node` é a CLI ou o `sniper atualizar`, `outro` é um browser). Não há IP, país nem User-Agent.
+
+Lê-se pela API de SQL da Cloudflare (`POST /accounts/<conta>/analytics_engine/sql`, com um token com «Account Analytics: Read»):
+
+```sql
+SELECT blob1 AS tipo, blob2 AS versao, blob3 AS origem, SUM(_sample_interval) AS vezes
+FROM sniper_descarregamentos
+WHERE timestamp > NOW() - INTERVAL '30' DAY
+GROUP BY tipo, versao, origem
+ORDER BY vezes DESC
+```
+
+Uma instalação nova é um `zip` com origem `curl`; uma atualização é um `zip` com origem `node`. O `latest` com origem `node` conta as vezes que a CLI abriu e perguntou pela versão nova. Os dados ficam 3 meses.

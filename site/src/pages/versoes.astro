@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { VERSOES } from '../dados';
 const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${p}</code>` : p.replace(/&/g, '&amp;').replace(/</g, '&lt;'))).join('');
 ---
-<Base titulo="Versões" descricao="O que mudou em cada versão do Sniper." pagina="versoes">
+<Base titulo="Versões" descricao="O que mudou em cada versão do sniper." pagina="versoes">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Versões</span></h1>
   <p class="entrada entra" data-versao>A versão mais recente é a <span data-versao-texto>v{VERSOES[0].versao}</span>. Para lá chegares: <code>sniper atualizar</code>.</p>

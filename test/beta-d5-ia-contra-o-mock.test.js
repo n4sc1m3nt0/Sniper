@@ -127,7 +127,7 @@ test('D8: `npm run compatibilidade` contra o mock escreve o relatório em output
         assert.ok(ficheiro, r.stdout);
         const texto = fs.readFileSync(path.join(saidas, String(ficheiro)), 'utf8');
         assert.match(texto, /^UCs na lista: 5; com página lida: 5; sem turmas: 0\.$/m);
-        assert.match(texto, /Formas de turma que o Sniper não conhece: nenhuma\./);
+        assert.match(texto, /Formas de turma que o sniper não conhece: nenhuma\./);
         for (const uc of ucs) assert.ok(!texto.includes(uc.nome) && !texto.includes(uc.codigo), 'o relatório tem uma UC do aluno');
         assert.match(r.stdout, /Relatório escrito em .*compatibilidade-/);
         assert.deepEqual(fs.readdirSync(pastaD8).sort(), ['outputs'], 'o relatório só escreve em outputs/ (nem a proposta, nem a configuração)');

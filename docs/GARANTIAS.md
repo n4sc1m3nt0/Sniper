@@ -1,6 +1,6 @@
-# Garantias do Sniper
+# Garantias do sniper
 
-O que o Sniper promete, e o teste que o prova. Beta F3 (decisão 12 de `docs/AUDIT-CLI-UX-RONDA-440.md`).
+O que o sniper promete, e o teste que o prova. Beta F3 (decisão 12 de `docs/AUDIT-CLI-UX-RONDA-440.md`).
 
 **Como se lê.** Cada promessa é um título `## Gn · …`; por baixo, uma ou mais linhas `- Prova:` com o ficheiro de teste e o título exato do teste. O `npm run check` corre `test/beta-f3-garantias.test.js`, que falha quando uma promessa não tem prova, quando uma prova aponta para um ficheiro ou um teste que já não existe (por exemplo, porque mudou de nome), quando o teste está desligado (`skip` ou `todo`) ou quando o ficheiro não é dos que o `check` corre. Para ver o mesmo à mão: `node scripts/garantias.js`.
 

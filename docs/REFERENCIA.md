@@ -1,4 +1,4 @@
-# Sniper — referência técnica
+# sniper — referência técnica
 
 Tudo o que o [README](../README.md) não diz: como funciona por dentro, a configuração campo a campo, os comandos, as variáveis de ambiente, o mock e a estrutura do projeto. Para começar, basta o README.
 
@@ -24,13 +24,13 @@ Tudo o que o [README](../README.md) não diz: como funciona por dentro, a config
 curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash
 ```
 
-Se não houver um Node.js 22 ou superior, o `instalar.sh` descarrega primeiro o Node LTS oficial de nodejs.org para `~/.local/share/sniper` (confere o SHASUMS256 antes de extrair; não pede a palavra-passe de administrador nem mexe noutro Node), e o comando `sniper` passa a usá-lo. Depois descarrega a release mais recente do Sniper e, antes de extrair, confere o sha256 e a assinatura Ed25519 da release (se a assinatura não conferir, não instala nada), instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, cria o comando `sniper` e abre a CLI. Da próxima vez, num terminal novo, escreve `sniper`. No Windows usa a instalação à mão.
+Se não houver um Node.js 22 ou superior, o `instalar.sh` descarrega primeiro o Node LTS oficial de nodejs.org para `~/.local/share/sniper` (confere o SHASUMS256 antes de extrair; não pede a palavra-passe de administrador nem mexe noutro Node), e o comando `sniper` passa a usá-lo. Depois descarrega a release mais recente do sniper e, antes de extrair, confere o sha256 e a assinatura Ed25519 da release (se a assinatura não conferir, não instala nada), instala em `~/Sniper` (ou `~/Sniper-<versão>`, se essa pasta já existir: nunca escreve por cima de nada), instala as dependências e o Chromium, cria o comando `sniper` e abre a CLI. Da próxima vez, num terminal novo, escreve `sniper`. No Windows usa a instalação à mão.
 
 **À mão:**
 
 ```bash
 git clone https://github.com/n4sc1m3nt0/Sniper.git
-cd Sniper
+cd sniper
 npm install
 npx playwright install chromium
 ```
@@ -39,14 +39,14 @@ O `npm install` instala também as dependências da CLI guiada (`cli/`). Depois 
 
 ## O iA, o caminho principal
 
-O **iA** (*Intelligent Autopilot*) é a forma principal de usar o Sniper: em vez de escreveres a configuração à mão, o iA lê da tua conta as unidades curriculares e as turmas, propõe as turmas com a razão de cada escolha e prepara o resto, passo a passo. É um piloto automático que prepara, agenda e vigia, não um que decide por ti: tu autorizas com um «sim» e quem grava a inscrição, na hora, é o bot. Não é inteligência artificial e não envia nada para fora: usa regras e pesquisa feitas no teu computador.
+O **iA** (*Intelligent Autopilot*) é a forma principal de usar o sniper: em vez de escreveres a configuração à mão, o iA lê da tua conta as unidades curriculares e as turmas, propõe as turmas com a razão de cada escolha e prepara o resto, passo a passo. É um piloto automático que prepara, agenda e vigia, não um que decide por ti: tu autorizas com um «sim» e quem grava a inscrição, na hora, é o bot. Não é inteligência artificial e não envia nada para fora: usa regras e pesquisa feitas no teu computador.
 
 - **Como se abre:** `npm run cli` e, no ecrã de estado, Enter (ou `i`). No primeiro arranque, o fim das boas-vindas leva-te lá. Se faltar a conta, o iA começa por aí.
 - **O que faz:** pede a conta, lê a lista de UCs, deixa-te escolher (vêm todas marcadas; Espaço desmarca uma, `a` todas), mostra a proposta de turmas e a diferença para o que já tens, e propõe a hora a que as inscrições abrem, o modo e a automação do computador.
 - **As tuas preferências (beta D2):** depois de escolheres as UCs, o iA faz quatro perguntas antes de propor: dias sem aulas, de manhã ou à tarde, almoço livre (1 h entre as 12h e as 14h30) e evitar buracos de mais de 1h30. As respostas mandam nessas quatro coisas; o resto das tuas `preferenciasHorario` (horas indisponíveis, calendário, pesos) fica. O diff mostra a mudança das preferências e elas guardam-se com o mesmo «sim» da proposta. A ordem das turmas na página não pesa na escolha (D1).
 - **A hora H (beta D4):** quando a lista ainda não diz quando abrem as inscrições (a do 2.º semestre vem sem datas), a proposta pede-a num campo: `AAAA-MM-DD HH:MM`, uma data futura; Enter vazio deixa a que já tens. Vai com o mesmo «sim» da proposta (`npm run autopiloto -- --aplicar --hora-h "2027-02-03 10:00"`), e o núcleo valida-a outra vez antes de escrever. Quando a lista traz a data, a lista ganha.
 - **Sobreposições inevitáveis (beta D7):** quando nenhuma combinação de turmas evita sobreposições (acontece com UCs de dois anos), o iA diz-o e deixa-te aceitá-las com um «sim» só para isso (`npm run autopiloto -- --aceitar-sobreposicoes`). Só aceita o mínimo possível e só entre turmas da proposta: uma sobreposição com uma hora indisponível, com o calendário ou com uma turma já inscrita nunca se aceita. Aulas sobrepostas podem ir contra as regras da tua faculdade; confirma antes.
-- **Relatório de compatibilidade (beta D8):** `npm run compatibilidade` lê a tua conta (só leitura) e escreve em `outputs/compatibilidade-<dia>.txt` a forma do que o site te mostrou (quantas UCs e turmas, a forma dos códigos de turma, os estados, os avisos do leitor e o que ficou de fora), sem nomes, códigos de UC, docentes, ids nem horários. Se alguma coisa tua escapasse, não escreve nada. Podes enviá-lo a quem mantém o Sniper, para o bot aprender formas novas do site.
+- **Relatório de compatibilidade (beta D8):** `npm run compatibilidade` lê a tua conta (só leitura) e escreve em `outputs/compatibilidade-<dia>.txt` a forma do que o site te mostrou (quantas UCs e turmas, a forma dos códigos de turma, os estados, os avisos do leitor e o que ficou de fora), sem nomes, códigos de UC, docentes, ids nem horários. Se alguma coisa tua escapasse, não escreve nada. Podes enviá-lo a quem mantém o sniper, para o bot aprender formas novas do site.
 - **Cada passo pede o teu «sim».** Nada se escreve sem ele, e o modo por omissão é a simulação: nada fica gravado na tua conta.
 - **O iA pode armar a gravação real** (escrever `DRY_RUN=false` no `.env`), só com um «sim» próprio, depois de te mostrar o modo, a hora H e a conta. Para voltar à simulação, corres o iA outra vez e respondes «sim» à fase do modo.
 - **O iA nunca grava uma inscrição.** Quem grava, na hora, é o bot.
@@ -331,7 +331,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 
 ## Segurança
 
-O que o Sniper promete (por omissão nada se grava, incerto não é falhado, uma só sessão, a tua configuração só muda com o teu «sim», …), cada promessa com o teste que a prova, está em [`docs/GARANTIAS.md`](GARANTIAS.md); o `npm run check` falha se uma promessa ficar sem prova.
+O que o sniper promete (por omissão nada se grava, incerto não é falhado, uma só sessão, a tua configuração só muda com o teu «sim», …), cada promessa com o teste que a prova, está em [`docs/GARANTIAS.md`](GARANTIAS.md); o `npm run check` falha se uma promessa ficar sem prova.
 
 Quando a beta está pronta para passar ao site diz-o [`docs/BETA-ESTAVEL.md`](BETA-ESTAVEL.md); `node scripts/beta-estavel.js` verifica os critérios (só o mock, em simulação) e lista o que é do dono.
 

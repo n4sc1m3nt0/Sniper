@@ -1,6 +1,6 @@
-# Sniper
+# sniper
 
-**As melhores turmas esgotam em segundos. O Sniper chega lá primeiro.**
+**As melhores turmas esgotam em segundos. O sniper chega lá primeiro.**
 
 Inscrição em turmas no [InforEstudante](https://inforestudante.uc.pt) (Universidade de Coimbra), em piloto automático. Tu dizes que horário queres. Ele acorda à hora exata, já com a sessão aberta, grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.
 
@@ -16,7 +16,7 @@ Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
 
 ## ⚡ Chega antes de toda a gente
 
-- **Hora do servidor, não a tua.** O Sniper acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».
+- **Hora do servidor, não a tua.** O sniper acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».
 - **Já está lá dentro.** Entra na conta minutos antes e mantém a sessão viva. Quando as inscrições abrem, não perde tempo com o login.
 - **Sem travão de mão.** Não limita pedidos. À volta da abertura, passa por cada UC de 200 em 200 ms, e quando encontra uma aberta não pára para respirar.
 - **Medido, não prometido.** No ensaio contra o simulador, a primeira UC fica pronta a gravar 0,7 s depois de as inscrições abrirem (`npm run medir-abertura`).
@@ -41,17 +41,17 @@ Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
 ## 📱 Dormes descansado
 
 - **O resultado vem ter contigo.** No telemóvel (ntfy) ou por email: o que ficou gravado, em que turma, e o motivo quando alguma coisa falha.
-- **O Mac acorda sozinho.** No macOS, o Sniper agenda o despertar do computador e arranca o bot à hora certa.
+- **O Mac acorda sozinho.** No macOS, o sniper agenda o despertar do computador e arranca o bot à hora certa.
 
 ## 🔒 O que é teu fica contigo
 
-- **Corre no teu computador.** Não há conta no Sniper, e nada do que é teu passa por um servidor nosso. A tua palavra-passe só vai para o login da universidade.
+- **Corre no teu computador.** Não há conta no sniper, e nada do que é teu passa por um servidor nosso. A tua palavra-passe só vai para o login da universidade.
 - **O iA não manda os teus dados para lado nenhum.** Não é inteligência artificial na nuvem: são regras e pesquisa feitas na tua máquina.
 - **Instalação assinada.** Cada versão é assinada, e o instalador confere a assinatura antes de extrair. Se não bater certo, não instala nada.
 
 ## 🔄 Sempre na versão mais recente
 
-- **Sabes logo quando há versão nova.** Ao abrir, o Sniper pergunta ao site qual é a última versão, sem enviar nada teu, e o rodapé diz-te se há uma mais nova.
+- **Sabes logo quando há versão nova.** Ao abrir, o sniper pergunta ao site qual é a última versão, sem enviar nada teu, e o rodapé diz-te se há uma mais nova.
 - **Um comando e está feito.** `sniper atualizar` descarrega a versão nova, confere a assinatura, passa-lhe a tua conta, a configuração e o estado, e põe o comando `sniper` e a automação do Mac a apontar para ela.
 - **Sem arriscar a hora H.** Perto de uma abertura recusa-se a mexer, e a versão anterior fica guardada para voltares atrás.
 - **Preferes que não pergunte?** `SNIPER_SEM_VERIFICAR_VERSAO=1` desliga a verificação.
@@ -62,7 +62,7 @@ Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
 
 1. **Instala.** Cola o comando lá de cima. Precisas do [Node.js](https://nodejs.org) 22 ou superior; se não o tiveres, o instalador traz um, sem pedir a palavra-passe de administrador.
 2. **Abre.** Num terminal novo, escreve `sniper` e carrega em Enter. O iA pede-te a conta, lê as tuas UCs e propõe-te o horário.
-3. **Diz «sim».** No dia, o Sniper trata do resto.
+3. **Diz «sim».** No dia, o sniper trata do resto.
 
 Quando sair uma versão nova, o rodapé avisa-te: `sniper atualizar` e pronto.
 
@@ -80,9 +80,9 @@ O **iA** (*Intelligent Autopilot*) é o caminho principal: prepara, agenda e vig
 
 ## Uso responsável
 
-O Sniper é para te inscreveres **a ti próprio**, na tua conta. Confirma que o regulamento da tua faculdade permite automatizar o processo: usa-o por tua conta e risco. Não é um projeto oficial nem tem qualquer ligação à Universidade de Coimbra.
+O sniper é para te inscreveres **a ti próprio**, na tua conta. Confirma que o regulamento da tua faculdade permite automatizar o processo: usa-o por tua conta e risco. Não é um projeto oficial nem tem qualquer ligação à Universidade de Coimbra.
 
-E sem ilusões: nenhum bot cria vagas, e quem decide é o servidor da universidade. O Sniper faz com que, quando há uma vaga, sejas tu a ficar com ela primeiro.
+E sem ilusões: nenhum bot cria vagas, e quem decide é o servidor da universidade. O sniper faz com que, quando há uma vaga, sejas tu a ficar com ela primeiro.
 
 ## Saber mais
 

@@ -38,7 +38,7 @@ function montar({ proposta = SEM_PROPOSTA, ...extra } = {}) {
 
 test('o mapa e o trilho conhecem o ecrã «configurar»: título da janela e ESTADO › TURMAS › CONFIGURAR', () => {
     assert.deepEqual(trilhoDoEcra({ ecra: 'configurar' }), ['ESTADO', 'TURMAS', 'CONFIGURAR']);
-    assert.equal(tituloDaJanela({ ecra: 'configurar', modo: 'simulacao' }), 'Sniper - Configurar');
+    assert.equal(tituloDaJanela({ ecra: 'configurar', modo: 'simulacao' }), 'sniper - Configurar');
 });
 
 test('acaoDaTecla: com o `configurar` aberto nenhuma tecla é do anfitrião (nem `q`, nem Esc)', () => {

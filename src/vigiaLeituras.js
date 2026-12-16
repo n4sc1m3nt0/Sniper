@@ -54,7 +54,7 @@ async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora
     }
 
     if (vazio.alertas.length && pushLigado(config)) {
-        const titulo = `Sniper: ${vazio.alertas.length} ${vazio.alertas.length === 1 ? 'alerta' : 'alertas'}`;
+        const titulo = `sniper: ${vazio.alertas.length} ${vazio.alertas.length === 1 ? 'alerta' : 'alertas'}`;
         try { vazio.avisado = Boolean(await avisar(config, titulo, vazio.alertas.map(textoDoAviso).join('\n'), log)); } catch (_) { vazio.avisado = false; }
     }
 

@@ -6,7 +6,7 @@
 
 const VERSAO = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
 
-/** Uma versão do Sniper (`2.1.0-beta.N` ou `X.Y.Z`); nada mais passa, porque o texto entra em nomes de ficheiros e pastas. @param {unknown} v */
+/** Uma versão do sniper (`2.1.0-beta.N` ou `X.Y.Z`); nada mais passa, porque o texto entra em nomes de ficheiros e pastas. @param {unknown} v */
 function versaoValida(v) {
     return typeof v === 'string' && VERSAO.test(v);
 }
@@ -46,7 +46,7 @@ function chaveDoInstalador(texto) {
 function lerLatest(texto) {
     let j;
     try { j = JSON.parse(texto); } catch { throw new Error('o latest.json não é JSON.'); }
-    if (!j || !versaoValida(j.versao) || j.ficheiro !== `sniper-v${j.versao}.zip`) throw new Error('o latest.json não tem a forma de uma release do Sniper.');
+    if (!j || !versaoValida(j.versao) || j.ficheiro !== `sniper-v${j.versao}.zip`) throw new Error('o latest.json não tem a forma de uma release do sniper.');
     const sha256 = typeof j.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256) ? j.sha256 : null;
     return { versao: j.versao, ficheiro: j.ficheiro, sha256 };
 }

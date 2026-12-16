@@ -1,4 +1,4 @@
-// Beta, decisão 22 da R440 (U6): fora do macOS não há agente que arranque o Sniper sozinho, e as Configurações só diziam «Automação · indisponível».
+// Beta, decisão 22 da R440 (U6): fora do macOS não há agente que arranque o sniper sozinho, e as Configurações só diziam «Automação · indisponível».
 // Este ecrã («Como vai correr no dia D», Enter na linha Automação das Configurações) diz o caminho: o comando, a janela em que o arrancar, a corrente e a suspensão.
 // R466 corrige a R464: o agendador só corre no macOS (`src/hostGuard.js` recusa os outros sistemas com NO-GO), por isso o caminho é arrancar a inscrição à mão
 // (`npm run inscrever-agora`, que entra e espera pela abertura até `timeoutEsperaMinutos`, 20 por omissão), entre 15 e 5 minutos antes; sem os pontos de controlo
@@ -46,8 +46,8 @@ export function planoDoDiaD({ alvos = [], agora = new Date(), plataforma = proce
         quando = '2. Corre-o uns 10 minutos antes da abertura das inscrições. Ele entra e espera pela abertura (até 20 minutos).';
     }
     const passos = [
-        'Neste computador o Sniper ainda não arranca sozinho (o agendador só corre no macOS): no dia D arrancas tu a inscrição, num terminal.',
-        '1. Abre um terminal na pasta do Sniper e corre: npm run inscrever-agora',
+        'Neste computador o sniper ainda não arranca sozinho (o agendador só corre no macOS): no dia D arrancas tu a inscrição, num terminal.',
+        '1. Abre um terminal na pasta do sniper e corre: npm run inscrever-agora',
         quando,
         linhaDaSuspensao(plataforma),
         '4. Não feches esse terminal até ele acabar. Sem o agendador não há os pontos de controlo de antes da hora: faz um ensaio (e no Estado) uns dias antes.'

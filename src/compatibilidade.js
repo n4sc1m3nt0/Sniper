@@ -31,7 +31,7 @@ function formaDoCodigo(codigo) {
     return forma.slice(0, MAXIMO_DA_FORMA);
 }
 
-/** Uma forma que o Sniper sabe ler: o tipo (letras maiúsculas, às vezes juntas por «/») seguido do número (Beta D6). @param {string} codigo */
+/** Uma forma que o sniper sabe ler: o tipo (letras maiúsculas, às vezes juntas por «/») seguido do número (Beta D6). @param {string} codigo */
 const formaConhecida = codigo => codigosNoTexto(codigo)[0] === codigo && TIPO_DE_TURMA.test(codigo.replace(/\d+$/, ''));
 
 /** @param {Record<string, number>} contagem */
@@ -47,7 +47,7 @@ function linhasDoRelatorio(retrato, proposta, { versao, hoje }) {
     const numero = new Map(retrato.ucs.map((u, i) => [u.codigo, `UC ${i + 1}`]));
     const numeroPorNome = new Map(retrato.ucs.map((u, i) => [u.nome, `UC ${i + 1}`]));
     const linhas = [
-        `Relatório de compatibilidade do Sniper (v${versao}, ${hoje}). Sem nomes, códigos de UC, docentes, ids nem horários: só a forma do que o site mostrou.`,
+        `Relatório de compatibilidade do sniper (v${versao}, ${hoje}). Sem nomes, códigos de UC, docentes, ids nem horários: só a forma do que o site mostrou.`,
         `UCs na lista: ${retrato.ucs.length}; com página lida: ${retrato.ucs.filter(u => u.pagina).length}; sem turmas: ${retrato.ucs.filter(u => u.pagina && u.turmas.length === 0).length}.`
     ];
     /** @type {string[]} */
@@ -69,7 +69,7 @@ function linhasDoRelatorio(retrato, proposta, { versao, hoje }) {
         linhas.push(n === 0 ? `${nome}: página lida; 0 turmas.`
             : `${nome}: página lida; ${n} turma${n === 1 ? '' : 's'} (${listaDeContagem(formas)}); estados: ${listaDeContagem(estados)}; com id ${u.turmas.filter(t => t.id).length}; com horário ${u.turmas.filter(t => t.eventos.length > 0).length}.`);
     });
-    linhas.push(`Formas de turma que o Sniper não conhece: ${desconhecidas.length ? desconhecidas.join(', ') : 'nenhuma'}.`);
+    linhas.push(`Formas de turma que o sniper não conhece: ${desconhecidas.length ? desconhecidas.join(', ') : 'nenhuma'}.`);
     const avisos = retrato.avisos.map(a => `${numero.get(a.uc) ?? (a.uc ? 'UC ?' : 'sem UC')} ${a.campo} ${a.motivo}${typeof a.n === 'number' ? ` (${a.n})` : ''}${a.turma ? ` ${formaDoCodigo(a.turma)}` : ''}`);
     linhas.push(`Avisos do leitor: ${avisos.length ? avisos.join('; ') : 'nenhum'}.`);
     if (proposta) {

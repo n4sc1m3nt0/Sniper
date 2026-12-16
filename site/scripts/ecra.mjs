@@ -67,7 +67,7 @@ function svg(quadro) {
             x = fim;
         }
     });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="O ecrã principal do Sniper no terminal">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="O ecrã principal do sniper no terminal">
 <rect width="${largura}" height="${altura}" rx="12" fill="${ASPETO.fundo}"/>
 <rect width="${largura}" height="${BARRA}" rx="12" fill="#2A2B2F"/><rect y="${BARRA - 12}" width="${largura}" height="12" fill="#2A2B2F"/>
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>

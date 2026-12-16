@@ -23,7 +23,7 @@ export function textoDeAjudaDaLinha(plataforma) {
     const abrir = comandoParaAbrir(plataforma);
     const teclas = Object.entries(TECLAS);
     return [
-        'Sniper: a CLI que acompanha as inscrições em turmas à hora H.',
+        'sniper: a CLI que acompanha as inscrições em turmas à hora H.',
         '',
         `Uso: ${abrir === 'sniper' ? 'sniper' : `${abrir} --`} [opções]`,
         `     ${abrir === 'sniper' ? 'sniper atualizar' : 'npm run atualizar'}   instala a versão mais recente ao lado desta e passa-lhe a tua configuração`,

@@ -94,9 +94,9 @@ test('perto da hora H o iA não abre (D160): o fim do onboarding é o de antes',
     } finally { m.a.unmount(); }
 });
 
-test('a página «Como funciona» diz, em linguagem simples, que o Sniper ajuda a preparar tudo, passo a passo, sem jargão', () => {
+test('a página «Como funciona» diz, em linguagem simples, que o sniper ajuda a preparar tudo, passo a passo, sem jargão', () => {
     const pagina = PAGINAS_DE_BOAS_VINDAS.find(p => p.nome === 'Como funciona');
     const texto = pagina.paragrafos.join('\n');
-    assert.match(texto, /O Sniper ajuda-te a preparar tudo, passo a passo\./);
+    assert.match(texto, /O sniper ajuda-te a preparar tudo, passo a passo\./);
     assert.doesNotMatch(texto, /\bD\d{2,3}\b|regras|modelo de linguagem|planeador/i);
 });

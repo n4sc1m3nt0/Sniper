@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// R497 (D413, pedido do dono): `sniper atualizar` (ou `npm run atualizar`). Atualiza uma instalação do Sniper para a versão do latest.json:
+// R497 (D413, pedido do dono): `sniper atualizar` (ou `npm run atualizar`). Atualiza uma instalação do sniper para a versão do latest.json:
 //   1. recusa no Windows, numa cópia do git, perto da hora H, com o agendador a correr fora da automação ou com a conta em uso;
 //   2. descarrega o zip, confere o sha256 e a assinatura Ed25519 (a chave do instalar.sh desta instalação) antes de extrair;
 //   3. extrai para `Sniper-<versão>.a-instalar`, ao lado desta pasta, copia os ficheiros do dono (a conta, a configuração, o estado,
@@ -121,14 +121,14 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     }
     try {
         const dono = JSON.parse(fs.readFileSync(caminhoDaSessao(path.join(raiz, 'agendador.lock')), 'utf8'));
-        if (!agendador.ativo && dono && donoVivo(dono)) throw new Error('uma ferramenta do Sniper está a usar a tua conta agora: espera que acabe e volta a correr «sniper atualizar».');
+        if (!agendador.ativo && dono && donoVivo(dono)) throw new Error('uma ferramenta do sniper está a usar a tua conta agora: espera que acabe e volta a correr «sniper atualizar».');
     } catch (err) { if (/está a usar/.test(String(/** @type {Error} */ (err)?.message))) throw err; }
     const destino = path.join(path.dirname(raiz), `Sniper-${versao}`);
     const obra = `${destino}.a-instalar`;
     for (const p of [destino, obra]) if (fs.existsSync(p)) throw new Error(`a pasta ${p} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr «sniper atualizar».`);
 
     // 2. Descarregar e conferir, antes de extrair.
-    escrever(`A descarregar o Sniper ${versao}...`);
+    escrever(`A descarregar o sniper ${versao}...`);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-atualizar-'));
     try {
         const zip = path.join(tmp, latest.ficheiro);
@@ -174,7 +174,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
     }
-    escrever(`Sniper ${versao} instalado em ${destino}.`);
+    escrever(`sniper ${versao} instalado em ${destino}.`);
 
     // 4. Apontar o comando e a automação.
     if (executar(node, [path.join(destino, 'scripts', 'instalar-comando.js')], { cwd: destino }).status === 0) escrever('O comando «sniper» abre agora a versão nova.');

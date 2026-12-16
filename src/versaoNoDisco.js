@@ -39,7 +39,7 @@ function criarVigiaDaVersao({ versaoDoArranque, lerVersao = () => lerVersaoNoDis
             if (!avisado) {
                 avisado = true;
                 try {
-                    await avisar('Sniper: o agendador corre uma versão antiga',
+                    await avisar('sniper: o agendador corre uma versão antiga',
                         `O agendador arrancou com a versão ${versaoDoArranque}, mas o projeto no disco já é a ${noDisco}. À hora H ele lança o código do disco e mistura as duas. Para o agendador e arranca-o de novo antes da hora H.`);
                 } catch { /* um push que falha não pára o ponto de controlo */ }
             }

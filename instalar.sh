@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Instalador do Sniper (R480, D401): um só comando para instalar a beta e abrir a CLI.
+# Instalador do sniper (R480, D401): um só comando para instalar a beta e abrir a CLI.
 #   curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash
 # Sem um Node.js 22 ou superior no PATH, descarrega o Node LTS oficial de nodejs.org para ~/.local/share/sniper (R487, D407; sem
 # administrador, e sem mexer noutro Node), com o SHASUMS256 conferido ANTES de extrair. Descarrega o zip da release do bucket R2 do
@@ -19,7 +19,7 @@ MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
 -----END PUBLIC KEY-----'
 CHAVE_PUBLICA="${SNIPER_CHAVE_PUBLICA:-$CHAVE_OFICIAL}"
 
-erro() { printf 'Sniper: %s\n' "$1" >&2; exit 1; }
+erro() { printf 'sniper: %s\n' "$1" >&2; exit 1; }
 precisa() { command -v "$1" >/dev/null 2>&1 || erro "falta o comando «$1». $2"; }
 
 precisa curl "Instala-o e volta a correr este comando."
@@ -42,7 +42,7 @@ principal() {
 A_MAO="Instala o Node.js 22 ou superior (LTS) em https://nodejs.org e volta a correr este comando."
 
 # 1. O Node.js 22 ou superior (R487, D407): o do PATH, se servir; senão um que uma instalação anterior já descarregou; senão o LTS
-#    oficial de nodejs.org, só para o Sniper, em ~/.local/share/sniper.
+#    oficial de nodejs.org, só para o sniper, em ~/.local/share/sniper.
 node_serve() { [ -x "$1" ] && [ "$(principal "$("$1" -v 2>/dev/null || true)")" -ge 22 ]; }
 if node_serve "$(command -v node 2>/dev/null || true)"; then
     :
@@ -62,7 +62,7 @@ else
         nome_node="node-${versao_lts}-${so}-${arq}"
         pasta_node="${HOME}/.local/share/sniper/${nome_node}"
         [ -e "$pasta_node" ] && erro "a pasta ${pasta_node} existe mas não tem um Node.js que funcione. Apaga-a e volta a correr este comando."
-        echo "Não encontrei o Node.js 22 ou superior: a descarregar o Node.js ${versao_lts} (LTS) de nodejs.org, só para o Sniper..."
+        echo "Não encontrei o Node.js 22 ou superior: a descarregar o Node.js ${versao_lts} (LTS) de nodejs.org, só para o sniper..."
         curl -fsSL "${NODE_DIST}/${versao_lts}/${nome_node}.tar.gz" -o "${tmp}/${nome_node}.tar.gz" || erro "não consegui descarregar o Node.js. ${A_MAO}"
         curl -fsSL "${NODE_DIST}/${versao_lts}/SHASUMS256.txt" -o "${tmp}/SHASUMS256.txt" || erro "não consegui descarregar o sha256 do Node.js. ${A_MAO}"
         esperado_node="$(awk -v f="${nome_node}.tar.gz" '$2 == f { print $1; exit }' "${tmp}/SHASUMS256.txt")"
@@ -102,12 +102,12 @@ destino="${HOME}/Sniper"
 [ -e "$destino" ] && erro "a pasta ${destino} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr este comando."
 
 # 4. Descarregar e conferir o sha256 e a assinatura antes de extrair.
-echo "A descarregar o Sniper ${versao}..."
+echo "A descarregar o sniper ${versao}..."
 curl -fsSL "${BASE_URL}/${nome}" -o "${tmp}/${nome}" || erro "não consegui descarregar ${nome}."
 curl -fsSL "${BASE_URL}/${nome}.sha256" -o "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
 esperado="$(awk '{ print $1; exit }' "${tmp}/${nome}.sha256")"
 obtido="$(sha256_de "${tmp}/${nome}")"
-[ -n "$esperado" ] && [ "$esperado" = "$obtido" ] || erro "o sha256 do zip não bate com o da release: não instalei nada. Tenta de novo; se repetir, avisa quem te enviou o Sniper."
+[ -n "$esperado" ] && [ "$esperado" = "$obtido" ] || erro "o sha256 do zip não bate com o da release: não instalei nada. Tenta de novo; se repetir, avisa quem te enviou o sniper."
 echo "sha256 conferido."
 curl -fsSL "${BASE_URL}/${nome}.sig" -o "${tmp}/${nome}.sig" || erro "não consegui descarregar a assinatura de ${nome}: não instalei nada."
 SNIPER_CHAVE="$CHAVE_PUBLICA" node -e '
@@ -116,13 +116,13 @@ SNIPER_CHAVE="$CHAVE_PUBLICA" node -e '
         const sig = Buffer.from(fs.readFileSync(process.argv[2], "utf8").trim(), "base64");
         process.exit(crypto.verify(null, fs.readFileSync(process.argv[1]), process.env.SNIPER_CHAVE, sig) ? 0 : 1);
     } catch (_) { process.exit(1); }
-' "${tmp}/${nome}" "${tmp}/${nome}.sig" || erro "a assinatura do zip não confere: não instalei nada. Não foi a release oficial que chegou; avisa quem te enviou o Sniper."
+' "${tmp}/${nome}" "${tmp}/${nome}.sig" || erro "a assinatura do zip não confere: não instalei nada. Não foi a release oficial que chegou; avisa quem te enviou o sniper."
 echo "assinatura conferida."
 
 # 5. Extrair para uma pasta temporária e só depois pôr no sítio.
 unzip -q "${tmp}/${nome}" -d "${tmp}/sniper"
 mv "${tmp}/sniper" "$destino"
-echo "Sniper ${versao} instalado em ${destino}."
+echo "sniper ${versao} instalado em ${destino}."
 
 # 5b. O comando «sniper» (R484, D405): ~/.local/bin/sniper e, se faltar, o PATH no ficheiro do shell. Se falhar, abre-se pela pasta.
 abrir="cd \"${destino}\" && npm run cli"
@@ -130,7 +130,7 @@ if [ -f "${destino}/scripts/instalar-comando.js" ]; then
     if node "${destino}/scripts/instalar-comando.js"; then
         abrir="sniper"
     else
-        echo "Não criei o comando sniper; abre o Sniper com: ${abrir}"
+        echo "Não criei o comando sniper; abre o sniper com: ${abrir}"
     fi
 fi
 
@@ -142,7 +142,7 @@ fi
 cd "$destino"
 echo "A instalar as dependências (pode demorar uns minutos)..."
 npm install --no-fund --no-audit
-echo "A instalar o Chromium (o browser que o Sniper usa)..."
+echo "A instalar o Chromium (o browser que o sniper usa)..."
 npx playwright install chromium
 echo "Pronto. Da próxima vez, num terminal novo, escreve: ${abrir}"
 if [ -r /dev/tty ]; then

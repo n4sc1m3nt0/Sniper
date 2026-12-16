@@ -56,7 +56,7 @@ export function lerArgumentos(argv) {
     }
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
-        if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o Sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
+        if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
         if (nome === '--demo') { r.demo = true; continue; } // os estados fixos do modelo em vez dos dados reais (R152)
         if (nome === '--help' || nome === '-h') { r.ajuda = true; continue; } // C5.5e (AC-U7)

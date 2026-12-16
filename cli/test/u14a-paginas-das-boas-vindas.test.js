@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R326 (U14a, D307): as boas-vindas passam a quatro páginas, «O que é o Sniper», «O que faz e o que não faz», «O iA» e «Os passos» (a de sempre,
+// R326 (U14a, D307): as boas-vindas passam a quatro páginas, «O que é o sniper», «O que faz e o que não faz», «O iA» e «Os passos» (a de sempre,
 // com a barra). Enter e → avançam, ← e Esc recuam, `s` salta de qualquer página, `q` sai. O Enter da última continua para o arranque, como antes
 // (o Enter final para o Estado em demonstração é a U14b). Só texto: nenhuma página lê nem mostra valores do `.env`.
 process.env.FORCE_COLOR = '3';

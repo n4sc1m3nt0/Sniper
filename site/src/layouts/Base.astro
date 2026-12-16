@@ -8,7 +8,7 @@ const ligacoes = [
     { href: '/seguranca', nome: 'Segurança', id: 'seguranca' },
     { href: '/versoes', nome: 'Versões', id: 'versoes' }
 ];
-const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · Sniper`;
+const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
 ---
 <!doctype html>
 <html lang="pt-PT">
@@ -26,13 +26,21 @@ const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · Sniper`;
 <meta property="og:title" content={tituloCompleto}>
 <meta property="og:description" content={descricao}>
 <meta property="og:locale" content="pt_PT">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sniper">
+<meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)}>
+<meta property="og:image" content={new URL('/partilha.png', Astro.site)}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logo do sniper e a frase: as melhores turmas esgotam em segundos, o sniper chega lá primeiro.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <div class="luz" aria-hidden="true"><i></i><span></span></div>
 <header class="topo">
   <div class="topo-dentro">
-  <a class="marca" href="/" aria-label="Sniper, início"><img src="/marca/logo.svg" alt="" width="122" height="22"></a>
+  <a class="marca" href="/" aria-label="sniper, início"><img src="/marca/logo.svg" alt="" width="97" height="28"></a>
   <nav aria-label="Principal">
     <ul>
       {ligacoes.map(l => <li><a href={l.href} aria-current={l.id === pagina ? 'page' : undefined}>{l.nome}</a></li>)}

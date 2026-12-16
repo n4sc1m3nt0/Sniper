@@ -1,4 +1,4 @@
-// O terminal do Início conta o que o Sniper faz, linha a linha: o iA prepara, a hora H chega, as turmas ficam gravadas. Volta ao
+// O terminal do Início conta o que o sniper faz, linha a linha: o iA prepara, a hora H chega, as turmas ficam gravadas. Volta ao
 // início depois de uma pausa e, a cada volta, conta outro cenário inteiro (R503): outra hora H e outras horas antes dela, outras
 // preferências, outras UCs e turmas, outros tempos de abertura e de gravação, e outro destino do resultado. Sem JavaScript, ou com
 // o movimento reduzido, fica o primeiro cenário, que já está no HTML.

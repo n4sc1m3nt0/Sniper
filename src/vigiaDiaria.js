@@ -111,7 +111,7 @@ async function esperarComVigiaDiaria({ alvoMs, ateMs, agora = Date.now, esperarA
             if (!problemas.length) log('Vigia diária: o bot entende as páginas de todas as UCs do ciclo.');
             for (const p of problemas) log(`Vigia diária: ${p.nome} — ${textoDoProblema(p)}${novos.includes(p) ? ' (novo)' : ''}.`);
             if (novos.length) {
-                await avisar(`Sniper: o site mudou? (vigia diária)`, `${novos.map(textoDoProblema).join('\n')}\nVê o registo do agendador; faltam dias para a hora H.`);
+                await avisar(`sniper: o site mudou? (vigia diária)`, `${novos.map(textoDoProblema).join('\n')}\nVê o registo do agendador; faltam dias para a hora H.`);
             }
         } catch (err) {
             log(`Vigia diária: a leitura falhou (${/** @type {Error} */ (err).message}); tento outra vez daqui a 24 h.`);

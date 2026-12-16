@@ -26,5 +26,11 @@
     ],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash"
-  }
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "CONTAGEM",
+      "dataset": "sniper_descarregamentos"
+    }
+  ]
 }

@@ -55,7 +55,7 @@ test('C4: o agendador passa as UCs do ciclo aos pontos, ao «não vai inscrever�
     assert.match(main, /avisarDesistencia: faltas => enviarPush\([^\n]*\n[^\n]*planoManual\(ucsDoCiclo\)/);
     const desisti = main.indexOf('Desisti depois de ${MAX_TENTATIVAS} tentativas');
     assert.ok(desisti > 0);
-    assert.match(main.slice(desisti, desisti + 600), /await enviarPush\(config, `\$\{prefixoModo\}Sniper: o bot parou[^`]*`, `[^`]*\$\{planoManual\(ucsDoCiclo\)\}/);
+    assert.match(main.slice(desisti, desisti + 600), /await enviarPush\(config, `\$\{prefixoModo\}sniper: o bot parou[^`]*`, `[^`]*\$\{planoManual\(ucsDoCiclo\)\}/);
 });
 
 // ---------- o «confirma à mão» de uma UC, no ciclo ----------

@@ -126,7 +126,7 @@ test('D186: a cor corrigida vê-se exatamente como o fundo do ecrã (o #141416 a
     assert.deepEqual(comoSeVe(corParaOTerminal('#141416')), [20, 20, 22]);
 });
 
-// Pedido do dono (R236): o fundo do Sniper passa a sRGB 25 26 28, e a moldura (a margem do separador) vê-se com a mesma cor.
+// Pedido do dono (R236): o fundo do sniper passa a sRGB 25 26 28, e a moldura (a margem do separador) vê-se com a mesma cor.
 test('R236: o fundo do tema é sRGB 25 26 28 (#191A1C) e a moldura vê-se exatamente assim', () => {
     assert.equal(ASPETO.fundo, '#191A1C');
     assert.deepEqual([1, 3, 5].map(i => parseInt(ASPETO.fundo.slice(i, i + 2), 16)), [25, 26, 28]);

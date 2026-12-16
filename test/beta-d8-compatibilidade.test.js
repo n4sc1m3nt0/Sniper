@@ -44,12 +44,12 @@ test('D8 (fixtures reais): o relatório diz as formas e os estados, sem nenhum n
     const texto = linhas.join('\n');
     for (const valor of proibidos(REAL)) assert.ok(!texto.includes(valor), 'o relatório tem um valor do retrato');
     assert.doesNotMatch(texto, /\d{5,}|@/);
-    assert.match(texto, /^Relatório de compatibilidade do Sniper \(v2\.0\.460, 2026-12-14\)/);
+    assert.match(texto, /^Relatório de compatibilidade do sniper \(v2\.0\.460, 2026-12-14\)/);
     assert.match(texto, new RegExp(`UCs na lista: ${REAL.ucs.length}\\b`));
     assert.match(texto, /TPN ×5/);
     assert.match(texto, /T\/TPN ×4/);
     assert.match(texto, /PLN ×9/);
-    assert.match(texto, /Formas de turma que o Sniper não conhece: nenhuma\./);
+    assert.match(texto, /Formas de turma que o sniper não conhece: nenhuma\./);
     assert.deepEqual(problemasDeAnonimato(texto, /** @type {any} */ (REAL)), []);
 });
 
@@ -69,7 +69,7 @@ test('D8: uma forma que o Sniper não conhece aparece, com a UC numerada, e o qu
     const turma = (/** @type {string} */ codigo) => ({ codigo, id: codigo, aulas: 1, vagas: 5, estado: 'livre', horario: 'h', eventos: [ev], docentes: ['Fulano de Tal'] });
     const r = { ucs: [{ codigo: '01234567', nome: 'Química Física', regime: 'S1', inicio: null, fim: null, pagina: true, turmas: [turma('T-P1'), turma('PL1')] }], datas: {}, avisos: [{ uc: '01234567', campo: 'feed', motivo: 'evento-sem-turma', n: 3 }] };
     const texto = linhasDoRelatorio(/** @type {any} */ (r), /** @type {any} */ (propostaDeTurmas(/** @type {any} */ (r))), { versao: 'x', hoje: HOJE }).join('\n');
-    assert.match(texto, /Formas de turma que o Sniper não conhece: T-PN \(UC 1\)\./);
+    assert.match(texto, /Formas de turma que o sniper não conhece: T-PN \(UC 1\)\./);
     assert.match(texto, /Avisos do leitor: UC 1 feed evento-sem-turma \(3\)\./);
     assert.match(texto, /De fora da proposta: UC 1 \(tipo-sem-perfil\)\./);
     assert.doesNotMatch(texto, /Química|01234567|Fulano/);

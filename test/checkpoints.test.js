@@ -125,9 +125,9 @@ test('D33: o push de T-60 diz o modo, em simulação e em gravação real', asyn
     await verificarComPush('T-60', { config: {}, verificar: async () => true, notificar, modo: { simular: true } });
     await verificarComPush('T-60', { config: {}, verificar: async () => true, notificar, modo: { simular: false } });
     await verificarComPush('T-60', { config: {}, verificar: async () => false, notificar, modo: { simular: true } });
-    assert.equal(titulos[0], 'SIMULAÇÃO · Sniper T-60: VERDE');
-    assert.equal(titulos[1], 'GRAVAÇÃO REAL · Sniper T-60: VERDE');
-    assert.equal(titulos[2], 'SIMULAÇÃO · Sniper T-60: VERMELHO');
+    assert.equal(titulos[0], 'SIMULAÇÃO · sniper T-60: VERDE');
+    assert.equal(titulos[1], 'GRAVAÇÃO REAL · sniper T-60: VERDE');
+    assert.equal(titulos[2], 'SIMULAÇÃO · sniper T-60: VERMELHO');
 });
 
 test('D33: T-10 e T-2 mantêm o título, e sem modo o T-60 também', async () => {
@@ -136,5 +136,5 @@ test('D33: T-10 e T-2 mantêm o título, e sem modo o T-60 também', async () =>
     await verificarComPush('T-10', { config: {}, verificar: async () => true, notificar, modo: { simular: false } });
     await verificarComPush('T-2', { config: {}, verificar: async () => true, notificar, modo: { simular: true } });
     await verificarComPush('T-60', { config: {}, verificar: async () => true, notificar });
-    assert.deepEqual(titulos, ['Sniper T-10: VERDE', 'Sniper T-2: VERDE', 'Sniper T-60: VERDE']);
+    assert.deepEqual(titulos, ['sniper T-10: VERDE', 'sniper T-2: VERDE', 'sniper T-60: VERDE']);
 });

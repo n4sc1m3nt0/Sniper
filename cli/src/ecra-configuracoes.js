@@ -42,10 +42,10 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
     if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.', 'Não se muda aqui. Onde se muda: nos detalhes técnicos (d no Estado).'];
     if (chave === 'turmas' && turmasPeloIA && !janela) return ['Enter abre o iA: lê as tuas UCs e propõe as turmas.', 'À mão (avançado): npm run configurar, fora desta CLI.'];
     if (chave === 'turmas') return !comTurmas ? ['Não há leitor das turmas neste ecrã.'] : janela ? ['Perto da hora H as turmas não se mexem.', 'Voltam a abrir-se depois da ronda.'] : ['Enter abre a escolha de turmas.', 'Só se grava a tua ordem quando carregas g; nada vai para o site.'];
-    if (!comAutomacao && comDiaD) return ['Enter abre o guia do dia D.', 'Neste computador o Sniper corre num terminal que deixas aberto.'];
+    if (!comAutomacao && comDiaD) return ['Enter abre o guia do dia D.', 'Neste computador o sniper corre num terminal que deixas aberto.'];
     return comAutomacao
         ? ['Enter abre o plano do agente.', 'Mostra o que muda no computador antes de instalar.']
-        : ['Neste computador o Sniper não arranca sozinho.'];
+        : ['Neste computador o sniper não arranca sozinho.'];
 }
 
 function PainelDaLinha({ chave, indice, props }) {

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 614" role="img" aria-label="O ecrã principal do Sniper no terminal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 614" role="img" aria-label="O ecrã principal do sniper no terminal">
 <rect width="880" height="614" rx="12" fill="#191A1C"/>
 <rect width="880" height="34" rx="12" fill="#2A2B2F"/><rect y="22" width="880" height="12" fill="#2A2B2F"/>
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>
@@ -181,6 +181,6 @@
 <text x="440.0" y="589" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">(o</text>
 <text x="465.2" y="589" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
 <text x="498.8" y="589" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">continua)</text>
-<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.503</text>
+<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.505</text>
 </g>
 </svg>

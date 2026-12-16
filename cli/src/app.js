@@ -141,7 +141,7 @@ const botACorrerDe = estado => estado.botACorrer ?? true;
 const AVISO_DAS_ESCONDIDAS = ' só fora da hora H';
 
 /**
- * R496 (G-24): a versão no fim do rodapé (`v2.1.0-beta.N`), para comparar com a do site, porque o Sniper é local e não avisa de versões
+ * R496 (G-24): a versão no fim do rodapé (`v2.1.0-beta.N`), para comparar com a do site, porque o sniper é local e não avisa de versões
  * novas. Só quando cabe depois das teclas: nunca lhes tira lugar. Devolve o texto a desenhar, ou `null`.
  */
 export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova = null }) {

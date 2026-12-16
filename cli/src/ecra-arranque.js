@@ -25,18 +25,18 @@ const DESCRICAO = {
  */
 export const PAGINAS_DE_BOAS_VINDAS = [
     {
-        nome: 'Bem-vindo ao Sniper',
+        nome: 'Bem-vindo ao sniper',
         paragrafos: [
             'Vamos deixar tudo pronto para as tuas inscrições. Demora poucos minutos e podes parar quando quiseres.',
-            'O Sniper inscreve-te nas turmas no instante em que as inscrições abrem.'
+            'O sniper inscreve-te nas turmas no instante em que as inscrições abrem.'
         ]
     },
     {
         nome: 'Como funciona',
         paragrafos: [
-            'O Sniper ajuda-te a preparar tudo, passo a passo.',
-            '1. O Sniper lê as tuas UCs e propõe as turmas; tu confirmas com «sim».',
-            '2. O Sniper espera pela hora de abertura e inscreve-te por ti.',
+            'O sniper ajuda-te a preparar tudo, passo a passo.',
+            '1. O sniper lê as tuas UCs e propõe as turmas; tu confirmas com «sim».',
+            '2. O sniper espera pela hora de abertura e inscreve-te por ti.',
             '3. Acompanhas tudo em direto neste ecrã.',
             'Para já está em simulação: nada é gravado no site até ativares o modo real.'
         ]
@@ -45,7 +45,7 @@ export const PAGINAS_DE_BOAS_VINDAS = [
         nome: 'O que vais precisar',
         paragrafos: [
             'O teu utilizador e palavra-passe do InforEstudante. Ficam guardados só neste computador e a palavra-passe nunca aparece no ecrã.',
-            'No dia das inscrições, este computador ligado e acordado à hora de abertura (o Sniper corre aqui).',
+            'No dia das inscrições, este computador ligado e acordado à hora de abertura (o sniper corre aqui).',
             'No telemóvel, a app ntfy, para receberes os avisos do que acontece (opcional, mas ajuda).'
         ]
     }

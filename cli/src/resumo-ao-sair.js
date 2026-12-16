@@ -18,16 +18,16 @@ const COR_DO_ESTADO = Object.freeze({ feito: T.sucesso, falhou: T.vermelho, ince
  * @param {{ dados: any, modo: string, caminhoRegisto: string, semTurmas?: boolean, plataforma?: string }} pedido `semTurmas` (Beta E1, U4): a configuração ainda não tem UCs; `plataforma` (R486) só para os testes
  */
 export function proximaAcao({ dados, modo, caminhoRegisto, semTurmas = false, plataforma }) {
-    if (dados.erro) return 'corrigir o ficheiro de estado (o motivo está acima) e abrir o Sniper de novo.';
+    if (dados.erro) return 'corrigir o ficheiro de estado (o motivo está acima) e abrir o sniper de novo.';
     const resumo = dados.resumo;
-    if (!resumo?.total) return semTurmas ? `abrir o Sniper (${comandoParaAbrir(plataforma)}) e carregar em i, que lê as tuas UCs e propõe as turmas.` : 'nenhuma por agora; o estado enche-se quando o bot correr.';
+    if (!resumo?.total) return semTurmas ? `abrir o sniper (${comandoParaAbrir(plataforma)}) e carregar em i, que lê as tuas UCs e propõe as turmas.` : 'nenhuma por agora; o estado enche-se quando o bot correr.';
     if (resumo.incertas.length) return `confirmar à mão no InforEstudante: ${resumo.incertas.map(limpo).join(', ')}. Não gravar outra vez antes de ver a lista.`;
     const falhadas = resumo.itens.filter(item => item.estado === 'falhou').map(item => limpo(item.nome));
     if (falhadas.length) return `ver porque falhou ${falhadas.join(', ')} (registo: ${limpo(caminhoRegisto)}) e inscrever-te à mão se ainda houver vaga.`;
-    if (resumo.porResolver > 0) return `${resumo.porResolver} por resolver; abrir o Sniper para ver o que falta.`;
+    if (resumo.porResolver > 0) return `${resumo.porResolver} por resolver; abrir o sniper para ver o que falta.`;
     if (resumo.confirmadas === resumo.total) return 'nenhuma, está tudo confirmado.';
     return modo === 'gravacao'
-        ? 'abrir o Sniper para ver o que falta.'
+        ? 'abrir o sniper para ver o que falta.'
         : 'nenhuma; é só simulação e nada foi gravado.';
 }
 
@@ -39,7 +39,7 @@ export function proximaAcao({ dados, modo, caminhoRegisto, semTurmas = false, pl
 export function linhasDoResumo({ dados, modo, hora, caminhoRegisto, semTurmas = false }) {
     const etiqueta = etiquetaDoModo(modo).texto.trim();
     const linhas = [[
-        ['Sniper', { cor: T.marca, negrito: true }], [' · ', { cor: T.secundario }],
+        ['sniper', { cor: T.marca, negrito: true }], [' · ', { cor: T.secundario }],
         [etiqueta, modo === 'gravacao' ? { cor: T.vermelho, negrito: true } : { cor: T.dados }],
         [` · ${hora.toLocaleTimeString('pt-PT')}`, { cor: T.secundario }]
     ]];

@@ -103,7 +103,7 @@ async function verificarComPush(ponto, { config = lerConfig(), verificar = execu
     if (ucs.length && (!ok || ponto === 'T-2')) {
         corpo += ok ? `\nSe o bot falhar à hora H, faz à mão, por esta ordem:\n${planoManual(ucs)}` : `\nFaz à mão à hora H, por esta ordem:\n${planoManual(ucs)}`;
     }
-    const push = await notificar(config, `${prefixoModo}Sniper ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`, corpo);
+    const push = await notificar(config, `${prefixoModo}sniper ${ponto}: ${ok ? 'VERDE' : 'VERMELHO'}`, corpo);
     return ok && push;
 }
 
