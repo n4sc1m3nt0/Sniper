@@ -14,7 +14,6 @@ const blocos = [
 <Base titulo="Sniper: as tuas turmas, gravadas na hora H" descricao="O Sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
 <section class="abertura" aria-labelledby="titulo">
   <div>
-    <p class="selo entra"><b></b>InforEstudante · Universidade de Coimbra</p>
     <h1 id="titulo" class="entra">As melhores turmas esgotam em segundos. <span class="brilho">O Sniper chega lá primeiro.</span></h1>
     <p class="entrada entra">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o Sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
   </div>
@@ -27,9 +26,9 @@ const blocos = [
       <li data-pausa="800"><span class="t">09:50:00</span><span>sessão aberta · relógio do servidor <span class="ok">✓</span></span></li>
       <li data-pausa="1200"><span class="t">09:58:00</span><span class="h">T-2 · corrente, rede, disco <span class="ok">✓</span></span></li>
       <li data-pausa="500"><span class="t">10:00:00,412</span><span class="m">inscrições abertas</span></li>
-      <li data-pausa="500"><span class="t">10:00:00,665</span><span><span class="ok">✓</span> Sistemas Operativos · PL3</span></li>
-      <li data-pausa="400"><span class="t">10:00:01,104</span><span><span class="ok">✓</span> Bases de Dados · TP2</span></li>
-      <li data-pausa="400"><span class="t">10:00:01,690</span><span><span class="ok">✓</span> Redes de Computadores · PL1</span></li>
+      <li data-pausa="500"><span class="t">10:00:00,665</span><span><span class="ok">✓</span> <span data-uc>Sistemas Operativos · PL3</span></span></li>
+      <li data-pausa="400"><span class="t">10:00:01,104</span><span><span class="ok">✓</span> <span data-uc>Bases de Dados · TP2</span></span></li>
+      <li data-pausa="400"><span class="t">10:00:01,690</span><span><span class="ok">✓</span> <span data-uc>Redes de Computadores · PL1</span></span></li>
       <li data-pausa="600"><span class="t">10:00:02,318</span><span class="d">resultado enviado para o telemóvel</span></li>
     </ol>
   </div>
@@ -68,7 +67,7 @@ const blocos = [
     <p>O ecrã de estado diz-te o que está na fila, quando é a hora H e se o computador está pronto.</p>
   </div>
   <figure class="ecra" data-aparece>
-    <img src="/ecra-espera.svg" alt="O ecrã de estado do Sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
+    <img src="/ecra.svg" alt="O ecrã de estado do Sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
     <figcaption>Desenhado a partir do código da própria CLI.</figcaption>
   </figure>
 </section>
@@ -83,14 +82,6 @@ const blocos = [
     <li><strong>Fica agendado</strong><p>A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio.</p></li>
     <li><strong>Hora H</strong><p>Grava a melhor turma com vagas em cada UC e diz-te o resultado.</p></li>
   </ol>
-</section>
-
-<section class="seccao" aria-labelledby="uso">
-  <div class="leitura" data-aparece>
-    <h2 id="uso">Uso responsável</h2>
-    <p>O Sniper é para te inscreveres a ti próprio, na tua conta. Confirma que o regulamento da tua faculdade permite automatizar o processo: usa-o por tua conta e risco.</p>
-    <p class="aviso">Nenhum bot cria vagas, e quem decide é o servidor da universidade. O Sniper faz com que, quando há uma vaga, sejas tu a ficar com ela primeiro.</p>
-  </div>
 </section>
 
 <section class="final" aria-labelledby="final-titulo">

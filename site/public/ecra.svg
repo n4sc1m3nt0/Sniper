@@ -120,8 +120,13 @@
 <text x="633.2" y="337" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">Sessão</text>
 <text x="616.4" y="355" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
 <text x="633.2" y="355" fill="#e6e6e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">Horários</text>
+<text x="28.4" y="373" fill="#ff8a3d" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">iA</text>
+<text x="53.6" y="373" fill="#3c3c44" textLength="546.0" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────────────</text>
 <text x="616.4" y="373" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
 <text x="633.2" y="373" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">Página</text>
+<text x="45.2" y="391" fill="#e6e6e8" textLength="33.6" lengthAdjust="spacingAndGlyphs">Tudo</text>
+<text x="87.2" y="391" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="112.4" y="391" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">ordem.</text>
 <text x="616.4" y="391" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
 <text x="633.2" y="391" fill="#e6e6e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">Monitor</text>
 <text x="700.4" y="391" fill="#e6e6e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">e</text>
@@ -163,18 +168,19 @@
 <text x="431.6" y="517" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
 <text x="456.8" y="517" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">30</text>
 <text x="482.0" y="517" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">min...</text>
-<text x="28.4" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
-<text x="45.2" y="589" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">ajuda</text>
-<text x="104.0" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">d</text>
-<text x="120.8" y="589" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">detalhes</text>
-<text x="204.8" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</text>
-<text x="221.6" y="589" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">comandos</text>
-<text x="305.6" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">e</text>
-<text x="322.4" y="589" fill="#9a9aa2" textLength="50.4" lengthAdjust="spacingAndGlyphs">ensaio</text>
-<text x="389.6" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">q</text>
-<text x="406.4" y="589" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">sair</text>
-<text x="448.4" y="589" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">(o</text>
-<text x="473.6" y="589" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
-<text x="507.2" y="589" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">continua)</text>
+<text x="28.4" y="589" fill="#f0386b" textLength="16.8" lengthAdjust="spacingAndGlyphs">↑↓</text>
+<text x="53.6" y="589" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">alvo</text>
+<text x="104.0" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="120.8" y="589" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">ajuda</text>
+<text x="179.6" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="196.4" y="589" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">detalhes</text>
+<text x="280.4" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="297.2" y="589" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">comandos</text>
+<text x="381.2" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">q</text>
+<text x="398.0" y="589" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">sair</text>
+<text x="440.0" y="589" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">(o</text>
+<text x="465.2" y="589" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
+<text x="498.8" y="589" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">continua)</text>
+<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.502</text>
 </g>
 </svg>

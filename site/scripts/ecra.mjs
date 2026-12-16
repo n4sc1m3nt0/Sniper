@@ -1,5 +1,6 @@
-// R499 (D417): a imagem do ecrã principal da CLI para o Início, gerada do código da própria CLI (os estados de demonstração), não
-// desenhada à mão: desenha o `EcraEstado` com o Ink, lê as cores dos escapes de 24 bits e escreve um SVG em `public/ecra-<id>.svg`.
+// R499 (D417), R502: a imagem do ecrã principal da CLI para o Início, gerada do código da própria CLI, não desenhada à mão: desenha a
+// app inteira (`App`, como abre no terminal, em demonstração) com o Ink, lê as cores dos escapes de 24 bits e escreve um SVG em
+// `public/ecra.svg`. Antes da R502 desenhava só o `EcraEstado` e ficava sem o painel do iA, o rodapé e a versão.
 // Corre-se à mão (`npm run ecra`) quando o ecrã muda; o SVG fica no repositório.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
@@ -10,8 +11,8 @@ const cli = new URL('../../cli/', import.meta.url);
 const requerer = createRequire(new URL('package.json', cli));
 const { createElement: h } = requerer('react');
 const { render } = await import(requerer.resolve('ink-testing-library'));
-const { EcraEstado } = await import(new URL('src/app.js', cli));
-const { ESTADOS_DEMO } = await import(new URL('src/dados-demo.js', cli));
+const { App } = await import(new URL('src/app.js', cli));
+const { APP_VERSION } = await import(new URL('../version.mjs', cli));
 const { ASPETO } = await import(new URL('src/aspeto.js', cli));
 
 const COLUNAS = 100, LINHAS = 30, CW = 8.4, LH = 18, FONTE = 14, MARGEM = 20, BARRA = 34;
@@ -78,12 +79,12 @@ ${partes.join('\n')}
 `;
 }
 
-for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ['espera', 'terminou']) {
-    const estado = ESTADOS_DEMO.find(e => e.id === id);
-    if (!estado) throw new Error(`não há o estado ${id}`);
-    const r = render(h(EcraEstado, { estado, colunas: COLUNAS, linhas: LINHAS, versao: '' }));
-    const destino = fileURLToPath(new URL(`../public/ecra-${id}.svg`, import.meta.url));
-    writeFileSync(destino, svg(r.lastFrame()));
-    r.unmount();
-    console.log(`escrito ${destino}`);
-}
+process.stdout.columns = COLUNAS;
+process.stdout.rows = LINHAS;
+const r = render(h(App, { versao: APP_VERSION, semMovimento: true }));
+await new Promise(res => setTimeout(res, 800));
+const destino = fileURLToPath(new URL('../public/ecra.svg', import.meta.url));
+writeFileSync(destino, svg(r.lastFrame()));
+r.unmount();
+console.log(`escrito ${destino} (v${APP_VERSION})`);
+process.exit(0);
