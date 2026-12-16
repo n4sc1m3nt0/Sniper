@@ -40,4 +40,4 @@ export const VERSOES: { versao: string; data: string; pontos: string[] }[] = [
 ];
 
 /** R514 (D420): para onde um tester escreve para sair da beta ou pedir que se apaguem os dados. O dono escolhe-o; vazio, o build recusa publicar. */
-export const CONTACTO_TESTERS = '';
+export const CONTACTO_TESTERS = 'rodrigo@rodrigonascimento.dev';

@@ -10,7 +10,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Instalador:** `bash -s -- --chave <chave> [--canal nightly]`; a chave vai num cabeçalho lido de um ficheiro, nunca na linha de comandos nem na saída, e fica em `~/.config/sniper/acesso.json` (600). Sem argumentos, tudo igual.
 - **`sniper atualizar`** segue o canal e a chave desse ficheiro e diz quando a chave deixou de valer; **o aviso de versão nova** lê só o canal. **`npm run lancar`** exige `--canal stable|beta|nightly` e, nos fechados, confere os zips lendo o R2.
 - Testes novos: `r514-canais` (13), `r514-testers` (7), `r514-instalar-canal` (6), `r514-atualizar-canal` (4), `r514-versao-nova-canal` (2) e 4 no `r492`; mutantes (a verificação do canal no Worker, o cabeçalho da chave no instalador) deixaram-nos vermelhos.
-- **Não publicado:** o site com a página `/testers` só vai para o ar quando houver o contacto da nota de privacidade (`CONTACTO_TESTERS`); o build recusa-o sem ele.
+- **Site publicado** com o contacto `rodrigo@rodrigonascimento.dev` na nota de privacidade e conferido no ar (401 sem chave, 403 com uma falsa, 400 num email inválido, a armadilha não grava nada).
 
 ## Round 513 — o endereço oficial das páginas do site (v2.1.0-beta.513)
 
