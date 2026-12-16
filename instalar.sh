@@ -6,7 +6,7 @@ set -euo pipefail
 # administrador, e sem mexer noutro Node), com o SHASUMS256 conferido ANTES de extrair. Descarrega o zip da release do bucket R2 do
 # projeto (R491, D409; a versão vem do latest.json) e confere ANTES de extrair o sha256 (chegou inteiro) e a assinatura Ed25519 com a
 # CHAVE_PUBLICA abaixo (veio de quem tem a chave privada; obrigatória: sem ela, ou se não conferir, não instala nada). Extrai para
-# ~/Sniper (ou ~/Sniper-<versão> se essa já existir; nunca escreve por cima de nada), instala as dependências e o Chromium, cria o
+# ~/sniper (ou ~/sniper-<versão> se essa já existir; nunca escreve por cima de nada), instala as dependências e o Chromium, cria o
 # comando «sniper» (R484) e abre a CLI. Não lê nem envia nada teu: a conta só se pede depois, na CLI, e fica no teu computador.
 # Compatível com o bash 3.2 do macOS. Variáveis para testes: SNIPER_VERSAO, SNIPER_BASE_URL, SNIPER_CHAVE_PUBLICA, SNIPER_NODE_DIST,
 # SNIPER_SEM_DEPENDENCIAS=1.
@@ -96,9 +96,10 @@ case "$versao" in [0-9]*.[0-9]*.[0-9]*) ;; *) erro "versão inválida: ${versao}
 case "$versao" in *[!0-9A-Za-z.-]*) erro "versão inválida: ${versao}." ;; esac
 nome="sniper-v${versao}.zip"
 
-# 3. A pasta: ~/Sniper, ou ~/Sniper-<versão>; nunca uma que já exista.
-destino="${HOME}/Sniper"
-[ -e "$destino" ] && destino="${HOME}/Sniper-${versao}"
+# 3. A pasta: ~/sniper, ou ~/sniper-<versão>; nunca uma que já exista (em minúsculas desde a R506; no Mac, uma ~/Sniper antiga conta como
+#    a mesma pasta, e a nova vai para ~/sniper-<versão>).
+destino="${HOME}/sniper"
+[ -e "$destino" ] && destino="${HOME}/sniper-${versao}"
 [ -e "$destino" ] && erro "a pasta ${destino} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr este comando."
 
 # 4. Descarregar e conferir o sha256 e a assinatura antes de extrair.

@@ -3,8 +3,8 @@
 // R497 (D413, pedido do dono): `sniper atualizar` (ou `npm run atualizar`). Atualiza uma instalação do sniper para a versão do latest.json:
 //   1. recusa no Windows, numa cópia do git, perto da hora H, com o agendador a correr fora da automação ou com a conta em uso;
 //   2. descarrega o zip, confere o sha256 e a assinatura Ed25519 (a chave do instalar.sh desta instalação) antes de extrair;
-//   3. extrai para `Sniper-<versão>.a-instalar`, ao lado desta pasta, copia os ficheiros do dono (a conta, a configuração, o estado,
-//      a sessão, os perfis e as agendas), instala as dependências e o Chromium, e só então lhe dá o nome `Sniper-<versão>`;
+//   3. extrai para `sniper-<versão>.a-instalar`, ao lado desta pasta, copia os ficheiros do dono (a conta, a configuração, o estado,
+//      a sessão, os perfis e as agendas), instala as dependências e o Chromium, e só então lhe dá o nome `sniper-<versão>` (em minúsculas desde a R506);
 //   4. aponta o comando `sniper` e, se a automação do Mac apontava para esta pasta, o LaunchAgent para a nova (o agendador volta a arrancar nela).
 // A versão anterior fica intacta, para se voltar atrás. Se algo falhar antes do passo 4, nada muda: a pasta a meio apaga-se.
 // Nunca mostra o conteúdo de um ficheiro do dono: copia-os byte a byte, com as mesmas permissões.
@@ -123,7 +123,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         const dono = JSON.parse(fs.readFileSync(caminhoDaSessao(path.join(raiz, 'agendador.lock')), 'utf8'));
         if (!agendador.ativo && dono && donoVivo(dono)) throw new Error('uma ferramenta do sniper está a usar a tua conta agora: espera que acabe e volta a correr «sniper atualizar».');
     } catch (err) { if (/está a usar/.test(String(/** @type {Error} */ (err)?.message))) throw err; }
-    const destino = path.join(path.dirname(raiz), `Sniper-${versao}`);
+    const destino = path.join(path.dirname(raiz), `sniper-${versao}`);
     const obra = `${destino}.a-instalar`;
     for (const p of [destino, obra]) if (fs.existsSync(p)) throw new Error(`a pasta ${p} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr «sniper atualizar».`);
 
@@ -191,7 +191,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     }
     escrever(`A versão anterior (v${atual}) fica em ${raiz}. Para voltar a ela: node "${path.join(raiz, 'scripts', 'instalar-comando.js')}".`);
     const antigas = fs.readdirSync(path.dirname(raiz))
-        .filter(n => /^Sniper(?:-\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(n))
+        .filter(n => /^sniper(?:-\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/i.test(n)) // R506: as antigas podem ser «Sniper»
         .map(n => path.join(path.dirname(raiz), n))
         .filter(p => p !== raiz && p !== destino && fs.existsSync(path.join(p, 'version.mjs')) && !fs.existsSync(path.join(p, '.git')));
     if (antigas.length) escrever(`Versões mais antigas que podes apagar quando quiseres: ${antigas.join(', ')}.`);

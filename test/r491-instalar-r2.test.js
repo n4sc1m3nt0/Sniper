@@ -36,7 +36,7 @@ test('491: com o sha256 e a assinatura certos, instala a versão do latest.json 
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /sha256 conferido/);
     assert.match(r.stdout, /assinatura conferida/);
-    assert.ok(fs.existsSync(path.join(c.casa, 'Sniper', 'version.mjs')));
+    assert.ok(fs.existsSync(path.join(c.casa, 'sniper', 'version.mjs')));
 });
 
 for (const [caso, opcoes] of /** @type {const} */ ([

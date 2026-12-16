@@ -53,11 +53,11 @@ test('480: o instalar.sh existe na raiz, é bash e sai ao primeiro erro', () => 
     assert.match(fonte, /\nset -euo pipefail\n/);
 });
 
-test('480: instala a release do latest.json em ~/Sniper, com o sha256 conferido', () => {
+test('480: instala a release do latest.json em ~/sniper (em minúsculas desde a R506), com o sha256 conferido', () => {
     const rel = releaseFalsa();
     const r = instalar(rel);
     assert.equal(r.status, 0, r.stderr);
-    const destino = path.join(rel.casa, 'Sniper');
+    const destino = path.join(rel.casa, 'sniper');
     assert.match(fs.readFileSync(path.join(destino, 'version.mjs'), 'utf8'), /2\.1\.0-beta\.480/);
     assert.match(r.stdout, /sha256 conferido/);
     assert.match(r.stdout, new RegExp(`sniper ${VERSAO.replaceAll('.', '\\.')} instalado em`));
@@ -68,7 +68,7 @@ test('480: SNIPER_VERSAO escolhe a versão sem ler o latest.json', () => {
     fs.rmSync(path.join(rel.base, 'latest.json'));
     const r = instalar(rel, { env: { SNIPER_VERSAO: VERSAO } });
     assert.equal(r.status, 0, r.stderr);
-    assert.ok(fs.existsSync(path.join(rel.casa, 'Sniper', 'version.mjs')));
+    assert.ok(fs.existsSync(path.join(rel.casa, 'sniper', 'version.mjs')));
 });
 
 test('480: com o sha256 errado não extrai nada e diz porquê', () => {
@@ -79,15 +79,15 @@ test('480: com o sha256 errado não extrai nada e diz porquê', () => {
     assert.deepEqual(fs.readdirSync(rel.casa), [], 'nenhuma pasta criada');
 });
 
-test('480: nunca escreve por cima de uma pasta que já existe: usa ~/Sniper-<versão>, e sem essa também livre, para', () => {
+test('480: nunca escreve por cima de uma pasta que já existe: usa ~/sniper-<versão>, e sem essa também livre, para', () => {
     const rel = releaseFalsa();
-    const antiga = path.join(rel.casa, 'Sniper');
+    const antiga = path.join(rel.casa, 'sniper');
     fs.mkdirSync(antiga);
     fs.writeFileSync(path.join(antiga, 'config.json'), 'meu');
     const r = instalar(rel);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(fs.readFileSync(path.join(antiga, 'config.json'), 'utf8'), 'meu');
-    assert.ok(fs.existsSync(path.join(rel.casa, `Sniper-${VERSAO}`, 'version.mjs')));
+    assert.ok(fs.existsSync(path.join(rel.casa, `sniper-${VERSAO}`, 'version.mjs')));
     const outra = instalar(rel);
     assert.notEqual(outra.status, 0);
     assert.match(outra.stderr, /já existe/);

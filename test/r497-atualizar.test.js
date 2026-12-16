@@ -70,7 +70,7 @@ const correr = (m, rel, extra = {}) => {
         env: { SNIPER_BASE_URL: `file://${rel.base}`, SNIPER_CHAVE_PUBLICA: rel.chavePublica }, executar, escrever: t => saida.push(t), ...extra
     }).then(r => ({ ...r, saida: saida.join('\n'), executar }));
 };
-const irmas = m => fs.readdirSync(m.mae).filter(n => n.startsWith('Sniper')).sort();
+const irmas = m => fs.readdirSync(m.mae).filter(n => n.toLowerCase().startsWith('sniper')).sort();
 
 test('R497: as versões comparam-se pelo número da beta, e uma sem beta vem depois das betas', () => {
     assert.ok(compararVersoes('2.1.0-beta.497', '2.1.0-beta.496') > 0);
@@ -84,10 +84,10 @@ test('R497: as versões comparam-se pelo número da beta, e uma sem beta vem dep
 test('R497: atualiza para uma pasta nova ao lado, copia os ficheiros do dono com as permissões, e deixa a antiga intacta', async () => {
     const m = mundo(), rel = release();
     const r = await correr(m, rel);
-    const nova = path.join(m.mae, `Sniper-${NOVA}`);
+    const nova = path.join(m.mae, `sniper-${NOVA}`);
     assert.equal(r.atualizado, true);
     assert.equal(r.destino, nova);
-    assert.deepEqual(irmas(m), ['Sniper', `Sniper-${NOVA}`], 'nenhuma pasta a meio fica para trás');
+    assert.deepEqual(irmas(m), ['Sniper', `sniper-${NOVA}`], 'nenhuma pasta a meio fica para trás');
     assert.equal(fs.readFileSync(path.join(nova, 'version.mjs'), 'utf8'), versaoMjs(NOVA));
     for (const f of ['.env', '.env.2s', 'auth.json', 'config.json', 'estado.json', 'boas-vindas.vistas', path.join('configs', '2s.json'), path.join('calendarios', 'agenda.ics')]) {
         assert.equal(fs.readFileSync(path.join(nova, f), 'utf8'), fs.readFileSync(path.join(m.raiz, f), 'utf8'), f);
@@ -176,7 +176,7 @@ test('R497: com a automação do Mac a apontar para esta pasta, reaponta-a para 
     const libertar = adquirirLock(path.join(m.raiz, 'agendador.lock')); // o agendador da automação, à espera
     try {
         const r = await correr(m, rel);
-        const nova = path.join(m.mae, `Sniper-${NOVA}`);
+        const nova = path.join(m.mae, `sniper-${NOVA}`);
         const texto = fs.readFileSync(plist, 'utf8');
         assert.ok(texto.includes(`<string>${nova}/src/agendar.js</string>`) && texto.includes(`<string>${nova}</string>`), texto);
         assert.ok(!texto.includes(`<string>${m.raiz}/`) && !texto.includes(`<string>${m.raiz}</string>`), 'nada aponta para a antiga');
@@ -209,10 +209,10 @@ test('R497: se as dependências falham, não fica nada a meio e o comando sniper
 
 test('R497: se a pasta da versão nova já existe, não escreve por cima', async () => {
     const m = mundo(), rel = release();
-    fs.mkdirSync(path.join(m.mae, `Sniper-${NOVA}`));
-    fs.writeFileSync(path.join(m.mae, `Sniper-${NOVA}`, 'meu.txt'), 'x');
+    fs.mkdirSync(path.join(m.mae, `sniper-${NOVA}`));
+    fs.writeFileSync(path.join(m.mae, `sniper-${NOVA}`, 'meu.txt'), 'x');
     await assert.rejects(correr(m, rel), /já existe/);
-    assert.deepEqual(fs.readdirSync(path.join(m.mae, `Sniper-${NOVA}`)), ['meu.txt']);
+    assert.deepEqual(fs.readdirSync(path.join(m.mae, `sniper-${NOVA}`)), ['meu.txt']);
 });
 
 test('R497: um ficheiro do dono que é uma ligação simbólica não se segue nem se copia', async () => {
@@ -233,4 +233,16 @@ test('R497: no Windows diz que é à mão e não faz nada', async () => {
     const m = mundo(), rel = release();
     await assert.rejects(correr(m, rel, { plataforma: 'win32' }), /Windows/);
     assert.deepEqual(irmas(m), ['Sniper']);
+});
+
+test('R506: a pasta nova é «sniper-<versão>», em minúsculas, e as versões antigas que se podem apagar contam com as duas grafias', async () => {
+    const m = mundo(), rel = release();
+    for (const n of ['Sniper-2.1.0-beta.490', 'sniper-2.1.0-beta.491']) {
+        fs.mkdirSync(path.join(m.mae, n));
+        fs.writeFileSync(path.join(m.mae, n, 'version.mjs'), versaoMjs('2.1.0-beta.490'));
+    }
+    const r = await correr(m, rel);
+    assert.equal(path.basename(/** @type {string} */ (r.destino)), `sniper-${NOVA}`);
+    assert.match(r.saida, /podes apagar[^\n]*Sniper-2\.1\.0-beta\.490/);
+    assert.match(r.saida, /podes apagar[^\n]*sniper-2\.1\.0-beta\.491/);
 });

@@ -19,8 +19,7 @@ const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
 <meta name="description" content={descricao}>
 <meta name="theme-color" content="#191A1C">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
 <meta property="og:title" content={tituloCompleto}>
@@ -32,7 +31,7 @@ const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
 <meta property="og:image" content={new URL('/partilha.png', Astro.site)}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="O logo do sniper e a frase: as melhores turmas esgotam em segundos, o sniper chega lá primeiro.">
+<meta property="og:image:alt" content="O nome sniper e a frase: as melhores turmas esgotam em segundos, o sniper chega lá primeiro.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -40,7 +39,7 @@ const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
 <div class="luz" aria-hidden="true"><i></i><span></span></div>
 <header class="topo">
   <div class="topo-dentro">
-  <a class="marca" href="/" aria-label="sniper, início"><img src="/marca/logo.svg" alt="" width="97" height="28"></a>
+  <a class="marca" href="/" aria-label="sniper, início">sniper</a>
   <nav aria-label="Principal">
     <ul>
       {ligacoes.map(l => <li><a href={l.href} aria-current={l.id === pagina ? 'page' : undefined}>{l.nome}</a></li>)}

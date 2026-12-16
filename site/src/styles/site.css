@@ -49,8 +49,6 @@ code { font: inherit; font-size: .92em; color: #fff; background: var(--superfici
 .topo { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); background: color-mix(in srgb, var(--fundo-fundo) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--linha) 60%, transparent); }
 .topo-dentro { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: var(--larga); margin: 0 auto; padding: .85rem 1.5rem; flex-wrap: wrap; }
 .marca { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em; text-decoration: none; }
-.marca img { display: block; height: 28px; width: auto; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.marca:hover img { transform: translateX(3px); }
 .topo ul { list-style: none; display: flex; gap: .3rem; margin: 0; padding: 0; flex-wrap: wrap; }
 .topo nav a { display: block; text-decoration: none; color: var(--secundario); font-size: .88rem; padding: .35rem .75rem; border-radius: 8px; transition: color .2s, background .2s; }
 .topo nav a:hover { color: var(--texto); background: var(--superficie); }

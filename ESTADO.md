@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.505 (round 505)
+**Current version:** v2.1.0-beta.506 (round 506)
+
+**Last updated (round 506):** **As pastas em minúsculas e o nome sem logo** (pedido do dono): o instalador usa `~/sniper` e o `sniper atualizar` cria `sniper-<versão>` (as antigas `Sniper-…` continuam a ser encontradas); o site volta ao nome em JetBrains Mono e o ícone é um «s» rosa no fundo da CLI. Site publicado; a pasta nova chega aos utilizadores na próxima release (`npm run lancar`, do dono). **Open decisions (R506): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 505):** **sniper em minúsculas, a contagem e a imagem de partilha** (pedido do dono): o nome passa a «sniper» no logo, no site, na CLI, nos avisos, no instalador e nas docs da release (as pastas `~/Sniper` e as marcas do `npm run comando` ficam, para não partir instalações). O Worker conta os descarregamentos no Analytics Engine, sem IP nem nada que identifique; confirmado com um pedido real. O site tem a imagem de partilha. Publicado. Para ver a contagem: a consulta SQL em `docs/DISTRIBUICAO-R2.md`. **Open decisions (R505):** mudar também as pastas de instalação para `~/sniper` (sugestão: não, porque no Mac `~/Sniper` e `~/sniper` são a mesma pasta e o `sniper atualizar` procura as irmãs por nome). **Próxima tarefa:** o que o dono pedir.
 
@@ -109,7 +111,7 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 ## Next up
 
-**Open decisions (R505):** as pastas de instalação em minúsculas (ver a entrada da R505). As anteriores estão fechadas (D396 a D399, D407 e D411 aceites com `ok`; D412 pedida pelo dono; D400 a D402, D404 a D406 e D408 a D410 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** o que o dono pedir. **A 6 de janeiro de 2027** (D410): o dono torna o repositório privado; tira-se da `docs/REFERENCIA.md` o «git clone» (saiu do README na R495) e apaga-se a release v2.1.0-beta.487 do GitHub. **Só do dono, à parte:** experimentar `curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash` numa máquina nova; guardar a `~/sniper-release.key` no gestor de palavras-passe; correr `npm run comando` na cópia dele (muda o `~/.zshrc`); o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
+**Open decisions (R506): nenhuma.** As anteriores estão fechadas (D396 a D399, D407 e D411 aceites com `ok`; D412 pedida pelo dono; D400 a D402, D404 a D406 e D408 a D410 pedidas pelo dono; D403 é uma correção). **Próxima tarefa:** o que o dono pedir. **A 6 de janeiro de 2027** (D410): o dono torna o repositório privado; tira-se da `docs/REFERENCIA.md` o «git clone» (saiu do README na R495) e apaga-se a release v2.1.0-beta.487 do GitHub. **Só do dono, à parte:** experimentar `curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash` numa máquina nova; guardar a `~/sniper-release.key` no gestor de palavras-passe; correr `npm run comando` na cópia dele (muda o `~/.zshrc`); o G-24 (CLI no Terminal.app), o G-29 (modos dos ficheiros no Mac), e voltar a arrancar o agendador com a versão nova.
 
 ## Gates
 

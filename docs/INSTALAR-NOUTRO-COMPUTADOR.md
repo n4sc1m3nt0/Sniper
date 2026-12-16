@@ -16,7 +16,7 @@ Abre o Terminal e cola:
 curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash
 ```
 
-O instalador traz o Node.js se faltar, descarrega a release mais recente, confere o sha256 e a assinatura antes de extrair, instala em `~/Sniper` e abre a CLI. Depois segue do passo 3 abaixo (o `.env`, o `config.json` e o login).
+O instalador traz o Node.js se faltar, descarrega a release mais recente, confere o sha256 e a assinatura antes de extrair, instala em `~/sniper` e abre a CLI. Depois segue do passo 3 abaixo (o `.env`, o `config.json` e o login).
 
 ## Passos (à mão)
 

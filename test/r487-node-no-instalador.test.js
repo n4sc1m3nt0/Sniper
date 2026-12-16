@@ -87,7 +87,7 @@ test('487: sem Node 22 no PATH, descarrega o Node LTS mais recente para ~/.local
     assert.equal(spawnSync(path.join(pastaDoNode(c.casa), 'bin', 'node'), ['-v'], { encoding: 'utf8' }).stdout.trim(), LTS, 'o LTS, não o v27 nem o v24');
     assert.match(r.stdout, /sha256 do Node\.js conferido/);
     assert.match(r.stdout, new RegExp(`Node\\.js ${LTS.replaceAll('.', '\\.')} instalado em`));
-    assert.ok(fs.existsSync(path.join(c.casa, 'Sniper', 'version.mjs')));
+    assert.ok(fs.existsSync(path.join(c.casa, 'sniper', 'version.mjs')));
     assert.ok(r.stdout.split('\n').includes(LTS), 'o resto da instalação (o comando sniper) corre com o Node descarregado, não com o v20');
 });
 
@@ -115,7 +115,7 @@ test('487: com o sha256 do Node errado não extrai nada: nem o Node nem o Sniper
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /sha256 do Node\.js/);
     assert.ok(!fs.existsSync(path.join(c.casa, '.local', 'share', 'sniper', PASTA_NODE)));
-    assert.ok(!fs.existsSync(path.join(c.casa, 'Sniper')));
+    assert.ok(!fs.existsSync(path.join(c.casa, 'sniper')));
 });
 
 test('487: um Node descarregado que não é 22 ou superior não se usa', () => {
@@ -123,7 +123,7 @@ test('487: um Node descarregado que não é 22 ou superior não se usa', () => {
     const r = instalar(c);
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /nodejs\.org/);
-    assert.ok(!fs.existsSync(path.join(c.casa, 'Sniper')));
+    assert.ok(!fs.existsSync(path.join(c.casa, 'sniper')));
 });
 
 test('487: sem uma versão LTS 22 ou superior na lista do nodejs.org, para e diz onde instalar à mão', () => {
@@ -132,14 +132,14 @@ test('487: sem uma versão LTS 22 ou superior na lista do nodejs.org, para e diz
         const r = instalar(c);
         assert.notEqual(r.status, 0, indice);
         assert.match(r.stderr, /não encontrei uma versão LTS do Node\.js em nodejs\.org\. Instala o Node\.js 22/, indice);
-        assert.ok(!fs.existsSync(path.join(c.casa, 'Sniper')), indice);
+        assert.ok(!fs.existsSync(path.join(c.casa, 'sniper')), indice);
     }
 });
 
 test('487: um Node já descarregado antes reaproveita-se, sem ir ao nodejs.org', () => {
     const c = cenario();
     assert.equal(instalar(c).status, 0);
-    fs.renameSync(path.join(c.casa, 'Sniper'), path.join(c.casa, 'Sniper-antigo'));
+    fs.renameSync(path.join(c.casa, 'sniper'), path.join(c.casa, 'sniper-antigo'));
     const r = instalar(c, { dist: `file://${c.base}/nao-existe` });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /Uso o Node\.js já descarregado/);
