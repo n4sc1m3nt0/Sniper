@@ -16,13 +16,15 @@
     }
   ],
   "assets": {
-    "directory": "provisorio",
+    "directory": "dist",
     "binding": "ASSETS",
     "run_worker_first": [
       "/instalar.sh",
       "/latest.json",
       "/NOTAS.md",
       "/sniper-v*"
-    ]
+    ],
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
   }
 }

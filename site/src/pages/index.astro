@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Comando from '../components/Comando.astro';
+import { GARANTIAS, SEGUNDOS } from '../dados';
+---
+<Base titulo="Sniper: as tuas turmas, gravadas na hora H" descricao="O Sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
+<section class="abertura" aria-labelledby="titulo">
+  <p class="relogio" data-relogio data-estado="aberto" aria-hidden="true"><span class="hms">10:00:00</span><span class="ms">,665</span></p>
+  <p class="legenda" data-legenda aria-hidden="true"><span class="ok">✓</span> Às 10:00:00,665 a primeira UC já estava pronta a gravar.</p>
+  <h1 id="titulo">As melhores turmas esgotam em segundos. O Sniper chega lá primeiro.</h1>
+  <p class="entrada">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o Sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
+  <Comando />
+  <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Mais sobre a instalação</a></p>
+</section>
+
+<figure class="ecra">
+  <img src="/ecra-espera.svg" alt="O ecrã de estado do Sniper no terminal: as UCs na fila, a hora H e a contagem decrescente." width="880" height="614" loading="eager">
+  <figcaption>O ecrã de estado, desenhado a partir do código da própria CLI.</figcaption>
+</figure>
+
+<div class="pagina">
+<section aria-labelledby="porque">
+  <h2 id="porque">Enquanto os outros carregam no F5</h2>
+  <div class="razoes">
+    <div>
+      <h3>Chega antes</h3>
+      <p>Acerta o relógio pelo servidor da universidade e entra na conta minutos antes. Na abertura não perde tempo com o login. No ensaio, a primeira UC fica pronta a gravar {SEGUNDOS} s depois.</p>
+    </div>
+    <div>
+      <h3>Escolhe bem</h3>
+      <p>O <span class="ia">iA</span> lê as tuas UCs e as turmas que te oferecem, faz quatro perguntas e propõe um horário. Se a primeira turma esgota, passa à seguinte sem hesitar.</p>
+    </div>
+    <div>
+      <h3>Não falha às cegas</h3>
+      <p>Por omissão só simula. Nunca te inscreve duas vezes e, se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tentar outra vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="leitura" aria-labelledby="como">
+  <h2 id="como">Como funciona</h2>
+  <ol class="percurso">
+    <li><strong>Instalas</strong><p>Um comando. O instalador confere a assinatura antes de extrair e traz o Node.js se não o tiveres.</p></li>
+    <li><strong>Dás-lhe a conta</strong><p>A palavra-passe fica no teu computador e só vai para o login da universidade.</p></li>
+    <li><strong>O iA propõe o horário</strong><p>Dias sem aulas, manhã ou tarde, almoço livre, sem buracos. Tu aprovas cada passo com um «sim».</p></li>
+    <li><strong>Ensaias</strong><p>Uma corrida em simulação, de ponta a ponta, sem gravar nada na tua conta.</p></li>
+    <li><strong>Fica agendado</strong><p>No Mac, o Sniper acorda o computador e arranca à hora certa. A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio.</p></li>
+    <li><strong>Hora H</strong><p>Grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel ou por email.</p></li>
+  </ol>
+</section>
+
+<section class="leitura" aria-labelledby="teu">
+  <h2 id="teu">O que é teu fica contigo</h2>
+  <ul class="pontos">
+    <li>Corre no teu computador. Não há conta no Sniper, e nada do que é teu passa por um servidor nosso.</li>
+    <li>O iA não é inteligência artificial na nuvem: são regras e pesquisa feitas na tua máquina.</li>
+    <li>Cada versão é assinada, e há {GARANTIAS} garantias por escrito, cada uma presa aos testes que a provam. <a href="/seguranca">Como confirmar</a></li>
+  </ul>
+</section>
+
+<section class="leitura" aria-labelledby="uso">
+  <h2 id="uso">Uso responsável</h2>
+  <p>O Sniper é para te inscreveres a ti próprio, na tua conta. Confirma que o regulamento da tua faculdade permite automatizar o processo: usa-o por tua conta e risco.</p>
+  <p class="aviso">Nenhum bot cria vagas, e quem decide é o servidor da universidade. O Sniper faz com que, quando há uma vaga, sejas tu a ficar com ela primeiro.</p>
+</section>
+</div>
+<script src="../scripts/relogio.ts"></script>
+<script src="../scripts/comum.ts"></script>
+</Base>

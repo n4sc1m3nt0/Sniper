@@ -1,0 +1,111 @@
+/* O site do Sniper (R499): as cores da CLI (cli/src/aspeto.js), só escuro (D361). Um só elemento forte, o relógio da hora H; o resto
+   é texto quieto, alinhado à esquerda, numa coluna de leitura. */
+:root {
+    --fundo: #191A1C;
+    --superficie: #202125;
+    --texto: #E6E6E8;
+    --secundario: #9A9AA2;
+    --linha: #3C3C44;
+    --marca: #F0386B;
+    --ia: #FF8A3D;
+    --sucesso: #5FD38A;
+    --coluna: 42rem;
+    --larga: 64rem;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--fundo); color: var(--texto); font: 400 1.0625rem/1.6 var(--sans); -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+a { color: var(--texto); text-decoration-color: var(--marca); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: #fff; text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 3px; border-radius: 3px; }
+img { max-width: 100%; height: auto; display: block; }
+code { font-family: var(--mono); font-size: .92em; background: var(--superficie); border: 1px solid var(--linha); border-radius: 5px; padding: .08em .35em; }
+
+.saltar { position: absolute; left: -999px; top: .5rem; background: var(--marca); color: var(--fundo); padding: .5rem .8rem; border-radius: 6px; font-weight: 600; z-index: 2; }
+.saltar:focus { left: .75rem; }
+
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: var(--larga); width: 100%; margin: 0 auto; padding: 1.25rem 1.5rem; flex-wrap: wrap; }
+.marca { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; text-decoration: none; }
+.topo ul { list-style: none; display: flex; gap: 1.4rem; margin: 0; padding: 0; flex-wrap: wrap; }
+.topo nav a { text-decoration: none; color: var(--secundario); font-size: .95rem; }
+.topo nav a:hover, .topo nav a[aria-current="page"] { color: var(--texto); }
+.topo nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--marca); }
+
+.rodape { max-width: var(--larga); width: 100%; margin: 6rem auto 0; padding: 2rem 1.5rem 3rem; border-top: 1px solid var(--linha); color: var(--secundario); font-size: .9rem; }
+.rodape p { margin: .3rem 0; max-width: var(--coluna); }
+
+/* Secções de texto */
+.pagina { max-width: var(--larga); margin: 0 auto; padding: 0 1.5rem; }
+.leitura { max-width: var(--coluna); }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); font-weight: 800; margin: 3rem 0 1rem; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 750; margin: 4.5rem 0 1rem; }
+h3 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .4rem; letter-spacing: -.01em; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+.entrada { font-size: 1.2rem; color: var(--secundario); max-width: 36rem; }
+.secundario { color: var(--secundario); }
+ul.pontos { padding-left: 1.1rem; margin: 0 0 1rem; }
+ul.pontos li { margin: .45rem 0; }
+ul.pontos li::marker { color: var(--marca); }
+
+/* O comando de instalação: o botão copia; sem JavaScript, seleciona-se à mão. */
+.comando { display: flex; align-items: stretch; max-width: 40rem; margin: 1.5rem 0 .6rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); overflow: hidden; }
+.comando pre { margin: 0; padding: .95rem 1.1rem; overflow-x: auto; flex: 1; font: 500 .95rem/1.4 var(--mono); white-space: pre; }
+.comando pre::before { content: "$ "; color: var(--secundario); user-select: none; }
+.comando button { font: 600 .9rem var(--sans); color: var(--fundo); background: var(--marca); border: 0; padding: 0 1.1rem; cursor: pointer; min-width: 5.8rem; }
+.comando button:hover { background: #ff5583; }
+.comando-nota { color: var(--secundario); font-size: .93rem; }
+
+/* O topo do Início: o relógio da hora H é o elemento forte da página. */
+.abertura { max-width: var(--larga); margin: 0 auto; padding: 2.5rem 1.5rem 0; }
+.relogio { font-weight: 800; font-size: clamp(3.4rem, 13vw, 9.5rem); line-height: .95; letter-spacing: -.045em; font-variant-numeric: tabular-nums; margin: 0; color: var(--texto); white-space: nowrap; }
+.relogio .ms { color: var(--secundario); font-size: .42em; letter-spacing: -.02em; margin-left: .08em; }
+.relogio[data-estado="aberto"] .ms { color: var(--marca); }
+.legenda { margin: 1rem 0 0; font: 500 1rem/1.5 var(--mono); color: var(--secundario); min-height: 3em; }
+.legenda .ok { color: var(--sucesso); }
+.abertura h1 { margin-top: 2.5rem; max-width: 18ch; }
+
+.ecra { max-width: var(--larga); margin: 4rem auto 0; padding: 0 1.5rem; }
+.ecra img { border-radius: 12px; box-shadow: 0 30px 80px -30px #000, 0 0 0 1px var(--linha); }
+.ecra figcaption { color: var(--secundario); font-size: .9rem; margin-top: .9rem; }
+
+/* Três razões, lado a lado em ecrãs largos; não são cartões, são colunas de texto. */
+.razoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; margin-top: 1.5rem; }
+.razoes h3 { margin-top: 0; }
+.razoes p { color: var(--secundario); margin: 0; }
+
+/* O percurso: é uma sequência, por isso tem números. */
+ol.percurso { list-style: none; counter-reset: passo; padding: 0; margin: 1.5rem 0 0; max-width: var(--coluna); }
+ol.percurso li { counter-increment: passo; position: relative; padding: 0 0 1.6rem 3.2rem; border-left: 1px solid var(--linha); margin-left: 1rem; }
+ol.percurso li:last-child { border-left-color: transparent; padding-bottom: 0; }
+ol.percurso li::before { content: counter(passo); position: absolute; left: -1rem; top: -.15rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--fundo); border: 1px solid var(--linha); display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: var(--texto); font-variant-numeric: tabular-nums; }
+ol.percurso li:last-child::before { background: var(--marca); border-color: var(--marca); color: var(--fundo); }
+ol.percurso strong { display: block; margin-bottom: .15rem; }
+ol.percurso p { color: var(--secundario); margin: 0; }
+
+.ia { color: var(--ia); font-weight: 700; }
+.aviso { border-left: 3px solid var(--linha); padding: .2rem 0 .2rem 1.1rem; color: var(--secundario); }
+
+/* Segurança: a chave e os comandos em texto simples. */
+pre.bloco { font: .88rem/1.5 var(--mono); background: var(--superficie); border: 1px solid var(--linha); border-radius: 8px; padding: .9rem 1.1rem; overflow-x: auto; margin: .6rem 0 1.2rem; }
+.impressao { font-family: var(--mono); word-break: break-all; font-size: .95rem; }
+
+/* Versões */
+.versao { border-top: 1px solid var(--linha); padding-top: 1.6rem; margin-top: 2rem; }
+.versao h2 { margin: 0 0 .2rem; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.versao .data { color: var(--secundario); margin-bottom: .8rem; font-size: .95rem; }
+.etiqueta { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--fundo); background: var(--sucesso); border-radius: 999px; padding: .1rem .6rem; margin-left: .6rem; vertical-align: .2em; letter-spacing: 0; }
+
+@media (max-width: 40rem) {
+    html { font-size: 1rem; }
+    .topo ul { gap: 1rem; }
+    .comando { flex-direction: column; }
+    .comando button { padding: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

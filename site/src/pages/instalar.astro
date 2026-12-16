@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Comando from '../components/Comando.astro';
+---
+<Base titulo="Instalar" descricao="Instala o Sniper com um comando, no macOS e no Linux, e atualiza-o com sniper atualizar." pagina="instalar">
+<div class="pagina leitura">
+  <h1>Instalar</h1>
+  <p class="entrada">Abre o Terminal e cola isto. Funciona no macOS e no Linux.</p>
+  <Comando />
+  <p class="comando-nota" data-versao>Instala sempre a versão mais recente.</p>
+
+  <h2>O que o instalador faz</h2>
+  <ol class="percurso">
+    <li><strong>Vai buscar a versão mais recente</strong><p>Lê o <code>latest.json</code> deste site e descarrega o zip dessa versão.</p></li>
+    <li><strong>Confere antes de abrir</strong><p>Confere o sha256 e a assinatura Ed25519 do zip com a chave que vem dentro do próprio instalador. Se alguma não bater certo, pára sem instalar nada.</p></li>
+    <li><strong>Instala sem escrever por cima</strong><p>Em <code>~/Sniper</code> ou, se já existir, em <code>~/Sniper-&lt;versão&gt;</code>. Instala as dependências e o browser que o bot usa.</p></li>
+    <li><strong>Abre o Sniper</strong><p>Deixa o comando <code>sniper</code> pronto e abre-o logo. O <span class="ia">iA</span> pede-te a conta e propõe-te o horário.</p></li>
+  </ol>
+
+  <h2>O que precisas</h2>
+  <ul class="pontos">
+    <li>Um Mac ou um computador com Linux. No Mac, a automação acorda o computador à hora H.</li>
+    <li>O Node.js 22 ou superior. Se não o tiveres, o instalador traz um, sem pedir a palavra-passe de administrador.</li>
+    <li>No Windows, a instalação é à mão e está na referência técnica que vem com o Sniper.</li>
+  </ul>
+
+  <h2>Atualizar</h2>
+  <p>Quando sair uma versão nova, o rodapé do Sniper avisa-te. Depois é um comando:</p>
+  <pre class="bloco">sniper atualizar</pre>
+  <ul class="pontos">
+    <li>Confere a assinatura antes de instalar e passa à versão nova a tua conta, a configuração e o estado.</li>
+    <li>Perto de uma abertura recusa-se a mexer, para não arriscar a hora H.</li>
+    <li>A versão anterior fica guardada, e a saída diz como voltar a ela.</li>
+  </ul>
+  <p class="secundario">Para o Sniper não perguntar ao site se há versão nova, abre-o com <code>SNIPER_SEM_VERIFICAR_VERSAO=1</code>.</p>
+</div>
+<script src="../scripts/comum.ts"></script>
+</Base>

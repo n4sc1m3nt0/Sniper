@@ -94,11 +94,18 @@ test('493: a configuração liga o Worker ao root, ao bucket e corre-o antes dos
     assert.equal(cfg.workers_dev, false, 'só o domínio do projeto');
 });
 
-test('493: a página provisória não pede nada a outro domínio e dá o comando de instalar', () => {
-    const html = fs.readFileSync(path.join(RAIZ, 'site', 'provisorio', 'index.html'), 'utf8');
-    assert.match(html, /<html lang="pt-PT">/);
-    assert.ok(html.includes('curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash'));
-    assert.doesNotMatch(html, /(src|href)="https?:\/\//, 'sem recursos de fora');
+test('R499: o Worker serve o site construído (dist/, com a 404), e o que o site afirma bate com o repositório', () => {
+    const cfg = JSON.parse(fs.readFileSync(path.join(RAIZ, 'site', 'wrangler.json'), 'utf8'));
+    assert.equal(cfg.assets.directory, 'dist');
+    assert.equal(cfg.assets.not_found_handling, '404-page');
+    const dados = fs.readFileSync(path.join(RAIZ, 'site', 'src', 'dados.ts'), 'utf8');
+    const pem = fs.readFileSync(path.join(RAIZ, 'instalar.sh'), 'utf8').match(/CHAVE_OFICIAL='(-----BEGIN PUBLIC KEY-----[\s\S]*?-----END PUBLIC KEY-----)'/)[1];
+    const crypto = require('node:crypto');
+    assert.ok(dados.includes(pem), 'a chave pública do site é a do instalar.sh');
+    assert.ok(dados.includes(crypto.createHash('sha256').update(crypto.createPublicKey(pem).export({ type: 'spki', format: 'der' })).digest('hex')), 'a impressão digital');
+    const garantias = (fs.readFileSync(path.join(RAIZ, 'docs', 'GARANTIAS.md'), 'utf8').match(/^## G\d+ ·/gm) || []).length;
+    assert.ok(dados.includes(`GARANTIAS = ${garantias};`), `as garantias (${garantias})`);
+    assert.ok(fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8').includes(dados.match(/COMANDO = '([^']+)'/)[1]), 'o comando de instalação');
 });
 
 test('493: o site/ fica fora do zip dos utilizadores (export-ignore; o git archive respeita-o)', () => {

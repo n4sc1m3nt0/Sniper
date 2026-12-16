@@ -1,0 +1,13 @@
+{
+  "name": "sniper-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ecra": "node scripts/ecra.mjs",
+    "build": "astro build && node scripts/verificar.mjs",
+    "dev": "astro dev"
+  },
+  "dependencies": {
+    "astro": "7.5.2"
+  }
+}

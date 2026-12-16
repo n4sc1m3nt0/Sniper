@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { VERSOES } from '../dados';
+const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${p}</code>` : p.replace(/&/g, '&amp;').replace(/</g, '&lt;'))).join('');
+---
+<Base titulo="Versões" descricao="O que mudou em cada versão do Sniper." pagina="versoes">
+<div class="pagina leitura">
+  <h1>Versões</h1>
+  <p class="entrada" data-versao>A versão mais recente é a <span data-versao-texto>v{VERSOES[0].versao}</span>. Para lá chegares: <code>sniper atualizar</code>.</p>
+  {VERSOES.map((v, i) => (
+    <section class="versao" aria-labelledby={`v-${v.versao}`}>
+      <h2 id={`v-${v.versao}`}>v{v.versao}{i === 0 && <span class="etiqueta">mais recente</span>}</h2>
+      <p class="data">{v.data}</p>
+      <ul class="pontos">{v.pontos.map(p => <li set:html={codigo(p)} />)}</ul>
+    </section>
+  ))}
+</div>
+<script src="../scripts/comum.ts"></script>
+</Base>

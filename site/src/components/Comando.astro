@@ -1,0 +1,8 @@
+---
+import { COMANDO } from '../dados';
+const { id = 'comando' } = Astro.props;
+---
+<div class="comando">
+  <pre id={id}>{COMANDO}</pre>
+  <button type="button" data-copiar={id}>Copiar</button>
+</div>

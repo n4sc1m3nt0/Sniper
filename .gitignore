@@ -30,3 +30,9 @@ otimizacao-*.json
 release/
 prontidao.estado.json
 boas-vindas.vistas
+
+# O site (R499): o que o Astro e o npm escrevem
+site/node_modules/
+site/dist/
+site/.astro/
+site/.wrangler/

@@ -1,0 +1,46 @@
+---
+import '../styles/site.css';
+interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'versoes' | '' }
+const { titulo, descricao, pagina = '' } = Astro.props;
+const ligacoes = [
+    { href: '/', nome: 'Início', id: 'inicio' },
+    { href: '/instalar', nome: 'Instalar', id: 'instalar' },
+    { href: '/seguranca', nome: 'Segurança', id: 'seguranca' },
+    { href: '/versoes', nome: 'Versões', id: 'versoes' }
+];
+const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · Sniper`;
+---
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{tituloCompleto}</title>
+<meta name="description" content={descricao}>
+<meta name="theme-color" content="#191A1C">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+<meta property="og:title" content={tituloCompleto}>
+<meta property="og:description" content={descricao}>
+<meta property="og:locale" content="pt_PT">
+</head>
+<body>
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="/" aria-label="Sniper, início"><img src="/icone.svg" alt="" width="22" height="22">Sniper</a>
+  <nav aria-label="Principal">
+    <ul>
+      {ligacoes.map(l => <li><a href={l.href} aria-current={l.id === pagina ? 'page' : undefined}>{l.nome}</a></li>)}
+    </ul>
+  </nav>
+</header>
+<main id="conteudo">
+<slot />
+</main>
+<footer class="rodape">
+  <p>Feito em Coimbra por um aluno, para alunos. Não é um projeto oficial nem tem ligação à Universidade de Coimbra.</p>
+  <p class="rodape-versao" data-versao>Versão mais recente: <a href="/versoes">ver as versões</a></p>
+</footer>
+</body>
+</html>
