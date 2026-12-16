@@ -2,4 +2,4 @@
 *.zip binary
 *.png binary
 *.jpg binary
-site/** export-ignore
+/site export-ignore

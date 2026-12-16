@@ -103,9 +103,9 @@ test('493: a página provisória não pede nada a outro domínio e dá o comando
 
 test('493: o site/ fica fora do zip dos utilizadores (export-ignore; o git archive respeita-o)', () => {
     const { spawnSync } = require('node:child_process');
-    const r = spawnSync('git', ['check-attr', 'export-ignore', '--', 'site/worker.mjs', 'site/provisorio/index.html', 'instalar.sh'], { cwd: RAIZ, encoding: 'utf8' });
+    // A pasta inteira, não só o conteúdo: com `site/**` o zip levava uma pasta `site/` vazia (visto na v493).
+    const r = spawnSync('git', ['check-attr', 'export-ignore', '--', 'site', 'instalar.sh'], { cwd: RAIZ, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^site\/worker\.mjs: export-ignore: set$/m);
-    assert.match(r.stdout, /^site\/provisorio\/index\.html: export-ignore: set$/m);
+    assert.match(r.stdout, /^site: export-ignore: set$/m);
     assert.match(r.stdout, /^instalar\.sh: export-ignore: unspecified$/m);
 });

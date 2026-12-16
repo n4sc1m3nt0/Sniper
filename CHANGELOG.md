@@ -6,7 +6,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 
 - `site/worker.mjs` e `site/wrangler.json`: um Worker da Cloudflare em `rodrigonascimento.dev` (domínio próprio, sem `workers.dev`). Serve do bucket R2 `sniper-releases` só os nomes de ficheiro da release (`/instalar.sh`, `/latest.json`, `/NOTAS.md`, `sniper-v<versão>.zip`, `.sha256`, `.sig`), com o tipo, a cache e o etag do objeto e `nosniff`; só GET e HEAD (o HEAD não descarrega o objeto); tudo o resto vai aos ficheiros estáticos, por agora a página provisória `site/provisorio/index.html`. O `run_worker_first` impede um ficheiro do site de tapar os da release. Publicado; o registo DNS do root, que apontava para um projeto vazio da Vercel, foi apagado.
 - O `BASE_URL` do `instalar.sh` passa a `https://rodrigonascimento.dev`, e com ele o README, o guia de outro computador, o CLAUDE.md e os testes. `docs/DISTRIBUICAO-R2.md` e `docs/DESIGN-SITE.md` registam a mudança (D411): o site sai da Vercel e os `rewrites` para o GitHub caem.
-- `site/` fica fora do zip dos utilizadores (`export-ignore` no `.gitattributes`).
+- `site/` fica fora do zip dos utilizadores (`/site export-ignore` no `.gitattributes`; o primeiro `site/**` deixava no zip da v493 uma pasta `site/` vazia). O `sniper.rodrigonascimento.dev` foi desligado.
 - `test/r493-worker-root.test.js` (8 testes, com o R2 e os ficheiros estáticos falsos); 5 de 5 mutantes do Worker vermelhos, e o teste do `export-ignore` visto vermelho antes da linha.
 
 ## Round 492 — o domínio da distribuição e o lançamento num só comando (v2.1.0-beta.492)
