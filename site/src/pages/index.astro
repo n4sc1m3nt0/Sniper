@@ -10,6 +10,15 @@ const blocos = [
     { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.' },
     { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' }
 ];
+// R509 (D417): os ecrãs reais da CLI, gravados por `scripts/demo.mjs`: ficheiro, nome no passador, texto alternativo e legenda.
+const DEMO = [
+    ['1-boas-vindas', 'Boas-vindas', 'O primeiro ecrã do sniper no terminal: as boas-vindas, na página 1 de 4.', 'Na primeira vez, o sniper diz o que vai fazer. Demora poucos minutos e podes parar quando quiseres.'],
+    ['2-ucs', 'As tuas UCs', 'O ecrã Escolher UCs: cinco UCs lidas da conta, todas marcadas.', 'O iA lê as UCs da tua conta e marca-as todas. Desmarcas as que não queres.'],
+    ['3-preferencias', 'Preferências', 'O ecrã das preferências: sexta sem aulas, almoço livre e sem buracos.', 'Dizes como queres o horário: dias sem aulas, manhã ou tarde, almoço livre, sem buracos.'],
+    ['4-proposta', 'Proposta', 'A proposta do iA: uma turma por UC, com a razão, e o campo onde se escreve sim.', 'O iA propõe uma turma por UC, com a razão. A configuração só muda depois de escreveres «sim».'],
+    ['5-pronto', 'Pronto', 'O ecrã de estado em gravação real: cinco UCs em mira, a hora H e as seis verificações feitas.', 'No dia, o ecrã de estado mostra as UCs em mira, a hora H e se o computador está pronto.'],
+    ['6-resultado', 'Resultado', 'O ecrã de estado depois da hora H: cinco de cinco turmas inscritas e confirmadas.', 'Depois da hora H, cada turma fica confirmada na lista do site e o resultado chega-te ao telemóvel.']
+];
 ---
 <Base titulo="sniper: as tuas turmas, gravadas na hora H" descricao="O sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
 <section class="abertura" aria-labelledby="titulo">
@@ -64,12 +73,29 @@ const blocos = [
 <section class="seccao" aria-labelledby="ecra-titulo">
   <div class="cabeca">
     <h2 id="ecra-titulo">Vês tudo, sem adivinhar</h2>
-    <p>O ecrã de estado diz-te o que está na fila, quando é a hora H e se o computador está pronto.</p>
+    <p>Os ecrãs da CLI, do primeiro arranque ao resultado da hora H.</p>
   </div>
-  <figure class="ecra">
-    <img src="/ecra.svg" alt="O ecrã de estado do sniper no terminal: as UCs na fila, a hora H e as verificações do computador." width="880" height="614" loading="lazy">
-    <figcaption>Desenhado a partir do código da própria CLI.</figcaption>
+  <figure class="ecra" data-demo>
+    <ol class="demo-passos" aria-label="Ecrãs da demonstração">
+      {DEMO.map(([, nome], i) => (
+        <li><button type="button" data-passo={i} aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span>{nome}</button></li>
+      ))}
+    </ol>
+    <div class="demo-quadros">
+      {DEMO.map(([ficheiro, , alt], i) => (
+        <img src={`/demo/${ficheiro}.svg`} alt={alt} width="880" height="614" loading="lazy" data-quadro={i} hidden={i > 0}>
+      ))}
+    </div>
+    <figcaption>
+      {DEMO.map(([, , , legenda], i) => <p data-legenda={i} hidden={i > 0}>{legenda}</p>)}
+      <span class="demo-setas">
+        <button type="button" data-ir="-1" aria-label="Ecrã anterior">←</button>
+        <span class="demo-conta" data-conta>1 / {DEMO.length}</span>
+        <button type="button" data-ir="1" aria-label="Ecrã seguinte">→</button>
+      </span>
+    </figcaption>
   </figure>
+  <p class="demo-nota">Gravados a partir do código da própria CLI.</p>
 </section>
 
 <section class="seccao" aria-labelledby="como">
@@ -92,4 +118,5 @@ const blocos = [
   </div>
 </section>
 <script src="../scripts/sessao.ts"></script>
+<script src="../scripts/demo.ts"></script>
 </Base>

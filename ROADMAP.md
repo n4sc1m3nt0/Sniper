@@ -215,7 +215,7 @@ Decisões da ronda 64, **confirmadas pelo dono a 2026-11-25** (`ok` às três su
 - **D414 (R497, o dono: «podes abrir a exceção à regra 100%»):** a única exceção ao «tudo local»: ao abrir, a CLI pede o `latest.json` ao site do `instalar.sh` (um pedido só de leitura, sem nada do dono) e, se houver uma versão mais nova, o rodapé diz-o (`↑ vX: sniper atualizar`). Qualquer falha é «sem aviso»; `SNIPER_SEM_VERIFICAR_VERSAO=1` desliga-o. Não se instala nada sem o dono correr o `sniper atualizar`.
 - **D415 (R499, `ok` do dono):** o site é **público e indexável** (substitui a D356): sem `noindex`, com `robots.txt` a deixar entrar.
 - **D416 (R499, `ok`):** as quatro páginas (Início, Instalar, Segurança, Versões) e a 404 numa só ronda, já no ar em `rodrigonascimento.dev` no lugar da página provisória (substitui as fatias R5a a R5c da D360 e a espera pelos G-13, G-14, G-25 e G-28, que eram do desenho das releases no GitHub; a distribuição pelo R2 já funciona).
-- **D417 (R499, `ok`):** a demonstração animada do iA fica para uma segunda volta; o Início leva uma imagem fixa do ecrã principal da CLI, gerada do código (`site/scripts/ecra.mjs`).
+- **D417 (R499, `ok`):** a demonstração animada do iA fica para uma segunda volta; o Início leva uma imagem fixa do ecrã principal da CLI, gerada do código (`site/scripts/ecra.mjs`). **Feita na R509:** seis ecrãs reais da CLI (`site/scripts/demo.mjs`) com um passador; fica na secção «Vês tudo, sem adivinhar» (substitui a imagem fixa), seis ecrãs pela ordem do percurso, sem passar sozinho (`ok` do dono).
 - **D418 (R499, `ok`):** a página Versões mostra a versão atual (do `latest.json`) e as notas da release (`NOTAS.md`), não o CHANGELOG.
 
 ## Gates (só o dono)

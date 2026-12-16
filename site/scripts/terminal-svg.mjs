@@ -1,21 +1,15 @@
-// R499 (D417), R502: a imagem do ecrã principal da CLI para o Início, gerada do código da própria CLI, não desenhada à mão: desenha a
-// app inteira (`App`, como abre no terminal, em demonstração) com o Ink, lê as cores dos escapes de 24 bits e escreve um SVG em
-// `public/ecra.svg`. Antes da R502 desenhava só o `EcraEstado` e ficava sem o painel do iA, o rodapé e a versão.
-// Corre-se à mão (`npm run ecra`) quando o ecrã muda; o SVG fica no repositório.
+// R509: o desenho de um quadro do Ink (texto com escapes de 24 bits) em SVG, para os ecrãs da demonstração (`demo.mjs`). Vem do
+// `ecra.mjs` (R499, R502), que desenhava a imagem fixa do ecrã principal e saiu quando a demonstração a substituiu.
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
-process.env.FORCE_COLOR = '3';
 const cli = new URL('../../cli/', import.meta.url);
-const requerer = createRequire(new URL('package.json', cli));
-const { createElement: h } = requerer('react');
-const { render } = await import(requerer.resolve('ink-testing-library'));
-const { App } = await import(new URL('src/app.js', cli));
-const { APP_VERSION } = await import(new URL('../version.mjs', cli));
 const { ASPETO } = await import(new URL('src/aspeto.js', cli));
+export const requerer = createRequire(new URL('package.json', cli));
+export const daCli = caminho => new URL(caminho, cli);
 
-const COLUNAS = 100, LINHAS = 30, CW = 8.4, LH = 18, FONTE = 14, MARGEM = 20, BARRA = 34;
+export const COLUNAS = 100;
+export const LINHAS = 30;
+const CW = 8.4, LH = 18, FONTE = 14, MARGEM = 20, BARRA = 34;
 const xml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const hex = (r, g, b) => `#${[r, g, b].map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
 
@@ -40,7 +34,7 @@ function celulas(linha) {
     return fora;
 }
 
-function svg(quadro) {
+export function svg(quadro, rotulo) {
     const linhas = quadro.split('\n').slice(0, LINHAS);
     const largura = Math.round(COLUNAS * CW + 2 * MARGEM), altura = Math.round(LINHAS * LH + 2 * MARGEM + BARRA);
     const partes = [];
@@ -67,7 +61,7 @@ function svg(quadro) {
             x = fim;
         }
     });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="O ecrã principal do sniper no terminal">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="${xml(rotulo)}">
 <rect width="${largura}" height="${altura}" rx="12" fill="${ASPETO.fundo}"/>
 <rect width="${largura}" height="${BARRA}" rx="12" fill="#2A2B2F"/><rect y="${BARRA - 12}" width="${largura}" height="12" fill="#2A2B2F"/>
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>
@@ -79,12 +73,3 @@ ${partes.join('\n')}
 `;
 }
 
-process.stdout.columns = COLUNAS;
-process.stdout.rows = LINHAS;
-const r = render(h(App, { versao: APP_VERSION, semMovimento: true }));
-await new Promise(res => setTimeout(res, 800));
-const destino = fileURLToPath(new URL('../public/ecra.svg', import.meta.url));
-writeFileSync(destino, svg(r.lastFrame()));
-r.unmount();
-console.log(`escrito ${destino} (v${APP_VERSION})`);
-process.exit(0);

@@ -156,7 +156,22 @@ ol.percurso p { color: var(--secundario); margin: 0; font-size: .92rem; }
 .ecra { max-width: 60rem; margin: 0 auto; position: relative; }
 .ecra::before { content: ""; position: absolute; inset: 8% 6% -4%; background: var(--gradiente); filter: blur(70px); opacity: .28; z-index: -1; border-radius: 40px; }
 .ecra img { border-radius: 14px; box-shadow: 0 40px 90px -30px #000, 0 0 0 1px var(--linha); }
-.ecra figcaption { color: var(--secundario); font-size: .8rem; margin-top: 1rem; text-align: center; }
+.ecra figcaption { color: var(--secundario); font-size: .85rem; margin-top: 1.1rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; }
+.ecra figcaption p { margin: 0; max-width: 44rem; }
+/* R509: o passador da demonstração; sem JavaScript fica só o primeiro ecrã, sem botões. */
+.demo-passos, .demo-setas { display: none; }
+[data-demo][data-pronto] .demo-passos { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+[data-demo][data-pronto] .demo-setas { display: inline-flex; align-items: center; gap: .6rem; flex: none; }
+.ecra button { font: inherit; color: var(--secundario); background: none; border: 1px solid var(--linha); border-radius: 8px; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
+.ecra button:hover { color: var(--texto); border-color: var(--secundario); }
+.demo-passos button { font-size: .8rem; padding: .3rem .7rem; display: inline-flex; gap: .5rem; }
+.demo-passos button span { color: color-mix(in srgb, var(--secundario) 55%, transparent); font-variant-numeric: tabular-nums; transition: color .15s; }
+.demo-passos button[aria-current] { color: var(--texto); border-color: var(--marca); background: color-mix(in srgb, var(--marca) 10%, transparent); }
+.demo-passos button[aria-current] span { color: var(--marca); }
+.demo-setas button { width: 2.2rem; height: 2.2rem; }
+.demo-conta { font-variant-numeric: tabular-nums; min-width: 3.2rem; text-align: center; }
+.demo-quadros img[hidden] { display: none; }
+.demo-nota { color: var(--secundario); font-size: .75rem; text-align: center; margin-top: 1.4rem; opacity: .8; }
 
 .aviso { border-left: 2px solid; border-image: var(--gradiente) 1; padding: .3rem 0 .3rem 1.2rem; color: var(--secundario); }
 
@@ -211,7 +226,10 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
     .abertura > div:first-child { order: 1; } .abertura > .instalar { order: 2; margin-top: 0; align-items: stretch; text-align: left; } .abertura > .terminal { order: 3; }
 }
 @media (max-width: 40rem) {
-    .ecra { overflow-x: auto; margin: 0 -1.5rem; padding: 0 1.5rem 1rem; }
+    .demo-quadros { overflow-x: auto; margin: 0 -1.5rem; padding: 0 1.5rem 1rem; }
+    [data-demo][data-pronto] .demo-passos { display: none; }
+    .ecra figcaption { flex-direction: column; align-items: stretch; gap: .8rem; }
+    [data-demo][data-pronto] .demo-setas { justify-content: space-between; }
     .ecra img { min-width: 40rem; }
     .ecra::before { display: none; }
     .sessao { min-height: 0; padding: 1rem; }

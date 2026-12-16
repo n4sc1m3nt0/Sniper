@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ecra": "node scripts/ecra.mjs",
+    "demo": "node scripts/demo.mjs",
     "build": "astro build && node scripts/verificar.mjs",
     "dev": "astro dev"
   },

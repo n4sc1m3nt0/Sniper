@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 614" role="img" aria-label="O ecrã principal do sniper no terminal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 614" role="img" aria-label="O ecrã de estado, pronto para a hora H">
 <rect width="880" height="614" rx="12" fill="#191A1C"/>
 <rect width="880" height="34" rx="12" fill="#2A2B2F"/><rect y="22" width="880" height="12" fill="#2A2B2F"/>
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>
 <text x="440" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">sniper</text>
 <g font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">
 <text x="28.4" y="67" fill="#f0386b" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">sniper</text>
-<text x="95.6" y="67" fill="#6fb1ff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
-<text x="112.4" y="67" fill="#6fb1ff" textLength="75.6" lengthAdjust="spacingAndGlyphs">SIMULAÇÃO</text>
+<text x="95.6" y="67" fill="#ff5f5f" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">◉</text>
+<text x="112.4" y="67" fill="#ff5f5f" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">GRAVAÇÃO</text>
+<text x="188.0" y="67" fill="#ff5f5f" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">REAL</text>
 <text x="809.6" y="67" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">14:32</text>
 <text x="28.4" y="85" fill="#f0386b" textLength="823.2" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</text>
 <rect x="28.4" y="108" width="100.8" height="18" fill="#5fd38a"/>
@@ -18,12 +19,16 @@
 <text x="263.6" y="121" fill="#e6e6e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">hora</text>
 <text x="305.6" y="121" fill="#e6e6e8" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">H</text>
 <text x="776.0" y="121" fill="#e6e6e8" font-weight="700" textLength="75.6" lengthAdjust="spacingAndGlyphs">T-2:14:00</text>
-<text x="28.4" y="139" fill="#9a9aa2" textLength="84.0" lengthAdjust="spacingAndGlyphs">Simulação:</text>
-<text x="120.8" y="139" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">nada</text>
-<text x="162.8" y="139" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">será</text>
-<text x="204.8" y="139" fill="#9a9aa2" textLength="58.8" lengthAdjust="spacingAndGlyphs">gravado</text>
-<text x="272.0" y="139" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">no</text>
-<text x="297.2" y="139" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">site.</text>
+<text x="28.4" y="139" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">Gravação</text>
+<text x="104.0" y="139" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">real:</text>
+<text x="154.4" y="139" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="171.2" y="139" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
+<text x="204.8" y="139" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">vai</text>
+<text x="238.4" y="139" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">inscrever</text>
+<text x="322.4" y="139" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">no</text>
+<text x="347.6" y="139" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">site</text>
+<text x="389.6" y="139" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">à</text>
+<text x="406.4" y="139" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">abertura.</text>
 <text x="28.4" y="175" fill="#f0386b" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ALVOS</text>
 <text x="87.2" y="175" fill="#e6e6e8" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs">0/5</text>
 <text x="120.8" y="175" fill="#3c3c44" textLength="478.8" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────</text>
@@ -136,7 +141,8 @@
 <text x="28.4" y="445" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:02:40</text>
 <text x="112.4" y="445" fill="#e6e6e8" textLength="75.6" lengthAdjust="spacingAndGlyphs">Agendador</text>
 <text x="196.4" y="445" fill="#e6e6e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">iniciado</text>
-<text x="272.0" y="445" fill="#e6e6e8" textLength="100.8" lengthAdjust="spacingAndGlyphs">(simulação).</text>
+<text x="272.0" y="445" fill="#e6e6e8" textLength="75.6" lengthAdjust="spacingAndGlyphs">(gravação</text>
+<text x="356.0" y="445" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">real).</text>
 <text x="28.4" y="463" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">14:02:41</text>
 <text x="112.4" y="463" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">Sessão</text>
 <text x="171.2" y="463" fill="#e6e6e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">válida;</text>
@@ -181,6 +187,6 @@
 <text x="440.0" y="589" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">(o</text>
 <text x="465.2" y="589" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
 <text x="498.8" y="589" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">continua)</text>
-<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.508</text>
+<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.509</text>
 </g>
 </svg>
