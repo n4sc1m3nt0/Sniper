@@ -53,15 +53,27 @@ export function executarProcesso(comando, args, { herdarStdin = false } = {}) {
 }
 
 /**
+ * O tty do nosso separador. Primeiro o `tty` (o stdin); se não der um /dev/ttysNNN, o terminal controlador pelo `ps` (R496): o instalar.sh
+ * abre a CLI com `npm run cli < /dev/tty`, e aí o `tty` responde «/dev/tty». Devolve `null` se nenhum dos dois servir.
+ */
+function ttyDoSeparador(executar) {
+    const tty = executar('tty', [], { herdarStdin: true });
+    const nome = String(tty.stdout).trim();
+    if (tty.status === 0 && ttyValido(nome)) return nome;
+    const ps = executar('ps', ['-o', 'tty=', '-p', String(process.pid)]);
+    const doPs = `/dev/${String(ps.stdout).trim()}`;
+    return ps.status === 0 && ttyValido(doPs) ? doPs : null;
+}
+
+/**
  * Devolve `{ repor }` se mudou o fundo do separador, ou `null` se não fez nada (outro terminal, outro sistema, ou algo não se
  * pôde ler). `repor()` é idempotente e nunca lança.
  */
 export function ligarFundoDoTerminal({ env = process.env, plataforma = process.platform, executar = executarProcesso, fundo = ASPETO.fundo } = {}) {
     if (plataforma !== 'darwin' || env.TERM_PROGRAM !== 'Apple_Terminal') return null;
     try {
-        const tty = executar('tty', [], { herdarStdin: true });
-        const nome = String(tty.stdout).trim();
-        if (tty.status !== 0 || !ttyValido(nome)) return null;
+        const nome = ttyDoSeparador(executar);
+        if (!nome) return null;
         const leitura = executar('osascript', argumentosDe(scriptDeLeitura(nome)));
         const original = leitura.status === 0 ? lerCor(leitura.stdout) : null;
         if (!original) return null; // sem a cor original não há como repor: não se muda nada

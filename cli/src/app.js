@@ -138,10 +138,25 @@ function alvosDoDiaD(ler) {
 /** Beta E1 (U10): o estado real diz se o bot está a correr; as demonstrações e o modelo, que não o dizem, mostram um bot a correr (como antes). */
 const botACorrerDe = estado => estado.botACorrer ?? true;
 
-function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, botACorrer = true }) {
+const AVISO_DAS_ESCONDIDAS = ' só fora da hora H';
+
+/**
+ * R496 (G-24): a versão no fim do rodapé (`v2.1.0-beta.N`), para comparar com a do site, porque o Sniper é local e não avisa de versões
+ * novas. Só quando cabe depois das teclas: nunca lhes tira lugar. Devolve o texto a desenhar, ou `null`.
+ */
+export function versaoNoRodape({ teclas, escondidas, largura, versao }) {
+    if (!versao) return null;
+    const ocupado = teclas.reduce((n, [t, nome], i) => n + (i ? 2 : 0) + t.length + 1 + nome.length, 0) + (escondidas.length ? 2 + escondidas.join(' ').length + AVISO_DAS_ESCONDIDAS.length : 0);
+    const texto = `v${versao}`;
+    return ocupado + 2 + texto.length <= largura ? texto : null;
+}
+
+function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, botACorrer = true, versao = '' }) {
     const { teclas, escondidas } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura, botACorrer });
-    return h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
-        escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')} só fora da hora H`) : null);
+    const marca = versaoNoRodape({ teclas, escondidas, largura, versao });
+    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
+        escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
+    return marca ? h(Box, { flexGrow: 1 }, h(Box, { flexGrow: 1 }, linha), h(Text, { color: T.secundario }, `  ${marca}`)) : linha;
 }
 
 /**
@@ -184,7 +199,7 @@ function Registo({ estado, largura, n, crescer = true }) {
 }
 
 /** O 80×24: a mesma informação em menos linhas (situação, hora H e prontidão numa linha cada). */
-function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }) {
+function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs, versao = '' }) {
     const interior = colunas - 2;
     const prontidao = resumoDaProntidao(estado.prontidao);
     const feitos = estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, '  ', h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓' : '○'), `${p.nome.trim()} ${p.hora}`));
@@ -201,7 +216,7 @@ function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }) {
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'PRONTIDÃO '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
         consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
             : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado) })))
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado), versao })))
     ];
 }
 
@@ -222,13 +237,13 @@ export function medirRegioes({ estado, vivas, colunas, linhas, noAlvos, noRodape
 }
 
 /** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. */
-export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes }) {
+export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes, versao = '' }) {
     const refs = { alvos: useRef(null), rodape: useRef(null) };
     useEffect(() => { aoMedirRegioes?.(medirRegioes({ estado, vivas, colunas, linhas, noAlvos: refs.alvos.current, noRodape: refs.rodape.current })); }); // depois de cada desenho: as regiões seguem o que ficou mesmo no ecrã
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
     const raiz = raizDoEcra({ colunas, linhas });
     if (colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS) return h(PequenoDemais, { colunas, linhas });
-    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs }));
+    if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs, versao }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
     const nRegisto = Math.max(1, linhas - LINHAS_FIXAS - linhasDoCartao(estado) - linhasDoIA(estado));
@@ -252,7 +267,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
         ...(consola && nRegisto - registoCurto - 1 >= 2
             ? [h(Registo, { key: 'registo', estado, largura: interior, n: registoCurto, crescer: false }), h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: nRegisto - registoCurto - 1 })] // R226 (U10): o resumo em cima, o bruto por baixo
             : [h(Registo, { key: 'registo', estado, largura: interior, n: nRegisto })]),
-        h(Box, { paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado) }))));
+        h(Box, { paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado), versao }))));
 }
 
 /**
@@ -316,7 +331,7 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
+export function App({ versao = '', rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date() } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -490,7 +505,7 @@ export function App({ rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, t
     if (ecra === 'ajuda') return h(EcraAjuda, { modo: estado.modo, hora: estado.hora, teclas: vivas, comRato: Boolean(rato), janela: Boolean(estado.janela), semDados: estado.id === 'sem-dados', botACorrer: botACorrerDe(estado), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, ...tamanho });
-    return h(EcraEstado, { estado: estadoVisto, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
+    return h(EcraEstado, { estado: estadoVisto, versao, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
     return h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, vista())); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }
