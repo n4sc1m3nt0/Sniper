@@ -35,6 +35,14 @@ for (const f of paginas) {
         else if (url.startsWith('#') && url.length > 1 && !html.includes(`id="${url.slice(1)}"`)) e(`âncora partida: ${url}`);
     }
     if (/noindex/.test(html)) e('tem noindex (D415: o site é indexável)');
+    // R513: o endereço oficial é o que o Worker serve e o sitemap lista (`/`, `/instalar`), nunca o ficheiro do build (`/instalar.html`, que redireciona).
+    if (f !== '404.html') {
+        const oficial = `https://rodrigonascimento.dev/${f === 'index.html' ? '' : f.replace(/\.html$/, '')}`;
+        for (const [nome, re] of [['canonical', /<link rel="canonical" href="([^"]*)"/], ['og:url', /<meta property="og:url" content="([^"]*)"/]]) {
+            const achado = html.match(re)?.[1];
+            if (achado !== oficial) e(`o ${nome} é ${achado ?? 'nenhum'}, não ${oficial}`);
+        }
+    } else if (/rel="canonical"|property="og:url"/.test(html)) e('a página de erro não tem endereço oficial');
 }
 for (const f of readdirSync(join(dist, 'a'))) {
     const t = readFileSync(join(dist, 'a', f), 'utf8');

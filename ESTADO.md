@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.512 (round 512)
+**Current version:** v2.1.0-beta.513 (round 513)
+
+**Last updated (round 513):** **O endereço oficial das páginas do site**: o `canonical` e o `og:url` passam a ser os endereços servidos (`/`, `/instalar`…) em vez dos ficheiros do build, que redirecionavam; a 404 fica sem eles, e o `verificar.mjs` confere-o em cada build (visto a falhar antes). Publicado e conferido no ar. O logo fica como está (decisão do dono). **Open decisions (R513): nenhuma.** **Próxima tarefa:** o que o dono pedir. A próxima release precisa de uma entrada na página Versões com o que as rondas 510 a 512 mudaram na CLI.
 
 **Last updated (round 512):** **Os títulos da CLI em texto normal e a tecla i nos ecrãs do site** (pedido do dono): as maiúsculas ficam só nas etiquetas (o modo e os selos do estado); os títulos, os painéis e o trilho passam a texto normal, com um teste que lê o código e falha num título em maiúsculas. Os ecrãs do site mostram «i iA» e já não têm a versão. Corrida a suite da CLI (1519); o check completo e a cobertura da CLI, não. A mudança da CLI chega a quem usa na próxima release, que precisa de uma entrada na página Versões. **Open decisions (R512): nenhuma.** **Próxima tarefa:** o logo (o dono quer voltar a falar dele).
 
