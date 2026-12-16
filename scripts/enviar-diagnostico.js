@@ -1,0 +1,115 @@
+'use strict';
+// R515 (D422): `sniper enviar-diagnostico`, a 2.ª exceção ao «tudo local» (a 1.ª é o aviso de versão nova, D414). Só para beta testers,
+// com a chave que o instalador guardou em ~/.config/sniper/acesso.json.
+// 1. Junta o que ajuda a perceber um problema: a versão, o canal, o sistema, o Node, o fim do agendador.log e os ficheiros de estado.
+//    Nunca lê as credenciais, o ficheiro da sessão nem o config.json (que tem o tópico do ntfy).
+// 2. Tira o que identifica: o nome e o número do cabeçalho do site, qualquer número com 9 ou mais algarismos, os emails, os caminhos da
+//    tua casa, o nome do utilizador e da máquina, e os segredos dos URLs (fica só o caminho nos do site da UC, só o domínio nos outros).
+// 3. Mostra tudo, tal e qual, e só envia se escreveres «sim». O site guarda-o num sítio privado, apaga-o ao fim de 30 dias, e devolve um
+//    código curto: é esse código que mandas ao dono.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { baseUrlDoInstalador } = require('../src/releases.js');
+const { anonimizar } = require('../src/diagnosticoHost.js');
+const { lerAcesso } = require('./atualizar.js');
+
+const LINHAS_DO_REGISTO = 200;
+const MAX_POR_FICHEIRO = 200 * 1024;
+const FICHEIROS = ['agendador.log', 'estado.json', 'agendador.estado.json', 'prontidao.estado.json'];
+const CABECALHO = /^[ \t]*(\p{L}[\p{L}'.\- ]*?\p{L})[ \t]+-[ \t]+\d{7,}/gmu;
+const EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[A-Za-z]{2,}/g;
+const NUMERO = /(?<![\w.])\d{9,}(?!\w)/g;
+const URL_ = /https?:\/\/[^\s"'<>)]+/g;
+
+const escapar = (/** @type {string} */ t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Tira o que identifica a pessoa ou a máquina. @param {string} texto
+ * @param {{ casa?: string, utilizador?: string, maquina?: string, chave?: string }} quem
+ */
+function limpar(texto, { casa, utilizador, maquina, chave } = {}) {
+    let t = String(texto);
+    if (chave) t = t.split(chave).join('<chave>');
+    const nomes = new Set([...t.matchAll(CABECALHO)].map(m => m[1].trim()).filter(n => n.split(/\s+/).length >= 2));
+    for (const nome of nomes) t = t.replace(new RegExp(escapar(nome), 'giu'), '<nome>');
+    t = t.replace(URL_, url => {
+        try {
+            const u = new URL(url);
+            if (/(^|\.)uc\.pt$/.test(u.hostname)) return `${u.origin}${u.pathname}`;
+            return u.pathname === '/' && !u.search ? u.origin : `${u.origin}/<…>`;
+        } catch { return '<url>'; }
+    });
+    t = t.replace(EMAIL, '<email>');
+    t = anonimizar(t, { home: casa || '', utilizador: utilizador || '', hostname: maquina || '' });
+    return t.replace(NUMERO, '<numero>');
+}
+
+/** O fim de um ficheiro: as últimas linhas do registo, ou os últimos bytes. @param {string} caminho @param {string} nome */
+function lerFim(caminho, nome) {
+    let t = fs.readFileSync(caminho, 'utf8');
+    if (nome.endsWith('.log')) t = t.trimEnd().split('\n').slice(-LINHAS_DO_REGISTO).join('\n');
+    return t.length > MAX_POR_FICHEIRO ? t.slice(-MAX_POR_FICHEIRO) : t;
+}
+
+/**
+ * @param {{ raiz: string, casa?: string, agora?: Date, chave?: string, acesso?: { canal: string } | null }} p
+ */
+function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chave, acesso = null }) {
+    const quem = { casa, utilizador: os.userInfo().username, maquina: os.hostname(), chave };
+    const versao = (/export const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(raiz, 'version.mjs'), 'utf8')) || [])[1] || '?';
+    /** @type {Record<string, string>} */
+    const ficheiros = {};
+    for (const nome of FICHEIROS) {
+        const caminho = path.join(raiz, nome);
+        if (fs.existsSync(caminho)) ficheiros[nome] = limpar(lerFim(caminho, nome), quem);
+    }
+    const d = {
+        formato: 1, criado: agora.toISOString(), versao, canal: acesso?.canal ?? lerAcesso(casa)?.canal ?? 'stable',
+        sistema: `${process.platform} ${os.release()} ${process.arch}`, node: process.version, ficheiros
+    };
+    const texto = JSON.stringify(d);
+    if (new RegExp(NUMERO.source).test(texto.replace(/\.nightly\.\d{12}/g, '')) || /[^\s@<>"']+@[^\s@<>"']+\.[A-Za-z]{2,}/.test(texto)) {
+        throw new Error('ficou no diagnóstico algo com forma de número de aluno ou de email: não envio. Avisa o dono por email, sem os registos.');
+    }
+    return d;
+}
+
+/**
+ * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, escrever?: (t: string) => void,
+ *   perguntar: (pergunta: string) => Promise<string>, pedir?: typeof fetch, agora?: Date }} p
+ * @returns {Promise<{ enviado: boolean, codigo?: string }>}
+ */
+async function enviarDiagnostico({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, escrever = t => console.log(t), perguntar, pedir = fetch, agora = new Date() }) {
+    const acesso = lerAcesso(casa);
+    if (!acesso) throw new Error('o envio de diagnósticos é só para os beta testers (inscreve-te em https://rodrigonascimento.dev/testers). Se precisas de ajuda, escreve ao dono.');
+    const d = montarDiagnostico({ raiz, casa, agora, chave: acesso.chave, acesso });
+    const texto = JSON.stringify(d, null, 2);
+    escrever(texto);
+    escrever('');
+    escrever('Isto é tudo o que vai, tal e qual: o nome, o número, os emails e os caminhos da tua casa já foram trocados por <…>.');
+    escrever('Fica guardado num sítio privado do site do sniper, que só o dono lê, e apaga-se ao fim de 30 dias.');
+    const resposta = String(await perguntar('Enviar ao dono do sniper? Escreve «sim» para enviar: ')).trim().toLowerCase();
+    if (resposta !== 'sim') {
+        escrever('Não enviei nada.');
+        return { enviado: false };
+    }
+    const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8'))).replace(/\/$/, '');
+    const r = await pedir(`${base}/api/diagnostico`, { method: 'POST', body: texto, headers: { authorization: `Bearer ${acesso.chave}`, 'content-type': 'application/json' } });
+    let corpo = {};
+    try { corpo = JSON.parse(await r.text()); } catch { /* fica vazio */ }
+    const codigo = /** @type {any} */ (corpo).codigo;
+    if (r.status !== 201 || typeof codigo !== 'string') throw new Error(`o site não aceitou o diagnóstico (${r.status}): ${/** @type {any} */ (corpo).erro || 'sem explicação'}.`);
+    escrever(`Enviado. O código é ${codigo}: manda-o ao dono por email, para ele saber qual é o teu.`);
+    return { enviado: true, codigo };
+}
+
+if (require.main === module) {
+    const readline = require('node:readline/promises');
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    enviarDiagnostico({ perguntar: p => rl.question(p) })
+        .catch(err => { console.error(`sniper: ${/** @type {Error} */ (err).message}`); process.exitCode = 1; })
+        .finally(() => rl.close());
+}
+
+module.exports = { montarDiagnostico, enviarDiagnostico, limpar };

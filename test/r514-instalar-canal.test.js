@@ -40,9 +40,9 @@ exec "${curlReal}" "$@"
     return { ...rel, casa, bin, registo };
 }
 
-const instalar = (/** @type {ReturnType<typeof cenario>} */ c, /** @type {string[]} */ args) => spawnSync('bash', [SCRIPT, ...args], {
+const instalar = (/** @type {ReturnType<typeof cenario>} */ c, /** @type {string[]} */ args, /** @type {Record<string, string>} */ extra = {}) => spawnSync('bash', [SCRIPT, ...args], {
     encoding: 'utf8',
-    env: { PATH: `${c.bin}:${process.env.PATH}`, HOME: c.casa, ...ambienteR2(c), SNIPER_SEM_DEPENDENCIAS: '1' }
+    env: { PATH: `${c.bin}:${process.env.PATH}`, HOME: c.casa, ...ambienteR2(c), SNIPER_SEM_DEPENDENCIAS: '1', ...extra }
 });
 const chamadas = (/** @type {ReturnType<typeof cenario>} */ c) => fs.readFileSync(c.registo, 'utf8').trim().split('\n');
 
@@ -77,7 +77,7 @@ test('514: guarda o canal e a chave em ~/.config/sniper/acesso.json, só legíve
 
 test('514: --canal nightly com a chave vai à pasta nightly', () => {
     const c = cenario('nightly');
-    const r = instalar(c, ['--chave', CHAVE, '--canal', 'nightly']);
+    const r = instalar(c, ['--chave', CHAVE, '--canal', 'nightly'], { SNIPER_CHAVE_NIGHTLY_PUBLICA: c.chavePublica }); // R515: a chave das nightlies
     assert.equal(r.status, 0, r.stderr);
     assert.ok(chamadas(c).some(l => /\/nightly\/latest\.json/.test(l)));
     assert.equal(JSON.parse(fs.readFileSync(path.join(c.casa, '.config', 'sniper', 'acesso.json'), 'utf8')).canal, 'nightly');
@@ -99,4 +99,20 @@ test('514: sem argumentos continua a instalar a stable da raiz, sem chave e sem 
     assert.equal(r.status, 0, r.stderr);
     assert.ok(chamadas(c).every(l => !/CABECALHO/.test(l)));
     assert.ok(!fs.existsSync(path.join(c.casa, '.config', 'sniper', 'acesso.json')));
+});
+
+// R515 (D424): o canal nightly só aceita a chave das nightlies, e o beta nunca a aceita.
+test('515: uma nightly que não foi assinada com a chave das nightlies não se instala', () => {
+    const c = cenario('nightly');
+    const r = instalar(c, ['--chave', CHAVE, '--canal', 'nightly'], { SNIPER_CHAVE_NIGHTLY_PUBLICA: require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }).toString() });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /assinatura/);
+    assert.ok(!fs.existsSync(path.join(c.casa, 'sniper')));
+});
+
+test('515: o canal beta não aceita a chave das nightlies', () => {
+    const c = cenario('beta');
+    const r = instalar(c, ['--chave', CHAVE], { SNIPER_CHAVE_PUBLICA: require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }).toString(), SNIPER_CHAVE_NIGHTLY_PUBLICA: c.chavePublica });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /assinatura/);
 });

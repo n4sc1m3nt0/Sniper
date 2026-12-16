@@ -4,7 +4,8 @@
  * Puras: só leem o texto que lhes dão.
  */
 
-const VERSAO = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
+// R515 (D424): a nightly junta `.nightly.<AAAAMMDDhhmm>` (UTC) à beta do main: vem depois dela e antes da beta seguinte.
+const VERSAO = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+)(?:\.nightly\.(\d{12}))?)?$/;
 
 /** Uma versão do sniper (`2.1.0-beta.N` ou `X.Y.Z`); nada mais passa, porque o texto entra em nomes de ficheiros e pastas. @param {unknown} v */
 function versaoValida(v) {
@@ -21,7 +22,9 @@ function compararVersoes(a, b) {
     for (let i = 1; i <= 3; i++) if (Number(pa[i]) !== Number(pb[i])) return Number(pa[i]) - Number(pb[i]);
     const beta = (/** @type {RegExpExecArray} */ m) => (m[4] === undefined ? Infinity : Number(m[4]));
     const [ba, bb] = [beta(pa), beta(pb)];
-    return ba === bb ? 0 : ba > bb ? 1 : -1;
+    if (ba !== bb) return ba > bb ? 1 : -1;
+    const [na, nb] = [pa[5] ?? '', pb[5] ?? '']; // sem nightly ('') antes de qualquer nightly; as horas têm todas 12 algarismos
+    return na === nb ? 0 : na > nb ? 1 : -1;
 }
 
 /** O BASE_URL de que o instalador vai buscar a release (a linha `BASE_URL="${SNIPER_BASE_URL:-…}"`). @param {string} texto */
@@ -38,6 +41,13 @@ function chaveDoInstalador(texto) {
     return `${m[1]}\n`;
 }
 
+/** A chave pública das nightlies (`CHAVE_NIGHTLY='…'`, R515, D424): só esta assina o canal nightly, e nunca outro. @param {string} texto */
+function chaveNightlyDoInstalador(texto) {
+    const m = /^CHAVE_NIGHTLY='(-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----)'$/m.exec(texto);
+    if (!m) throw new Error('Não encontrei a CHAVE_NIGHTLY no instalar.sh.');
+    return `${m[1]}\n`;
+}
+
 /**
  * O `latest.json`, validado: a versão tem a forma de uma versão e o zip é `sniper-v<versão>.zip`, como o instalador exige.
  * @param {string} texto
@@ -51,4 +61,4 @@ function lerLatest(texto) {
     return { versao: j.versao, ficheiro: j.ficheiro, sha256 };
 }
 
-module.exports = { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, lerLatest };
+module.exports = { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, chaveNightlyDoInstalador, lerLatest };

@@ -15,7 +15,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { fileURLToPath } = require('node:url');
-const { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, lerLatest } = require('../src/releases.js');
+const { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, chaveNightlyDoInstalador, lerLatest } = require('../src/releases.js');
 const { verificarFicheiro } = require('./assinatura.js');
 const { agendadorAtivo, caminhoDaSessao, donoVivo } = require('../src/lock.js');
 const { momentosPorUC } = require('../src/config.js');
@@ -111,9 +111,11 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     if (!versaoValida(atual)) throw new Error('não consegui ler a versão desta instalação (version.mjs).');
     const instalador = fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8');
     const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(instalador)).replace(/\/$/, '');
-    const chave = env.SNIPER_CHAVE_PUBLICA || chaveDoInstalador(instalador);
     // R514 (D419, D420): um beta tester continua no canal dele. O latest.json do canal é público; a chave vai só nos ficheiros do zip.
     const acesso = lerAcesso(casa);
+    // R515 (D424): o canal nightly confere a assinatura com a chave das nightlies, e só com ela.
+    const chave = acesso?.canal === 'nightly' ? (env.SNIPER_CHAVE_NIGHTLY_PUBLICA || chaveNightlyDoInstalador(instalador))
+        : (env.SNIPER_CHAVE_PUBLICA || chaveDoInstalador(instalador));
     const canal = acesso ? `${base}/${acesso.canal}` : base;
     /** @type {Record<string, string>} */
     const doZip = acesso ? { authorization: `Bearer ${acesso.chave}` } : {};
@@ -228,4 +230,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { atualizar, FICHEIROS_DO_DONO };
+module.exports = { atualizar, lerAcesso, FICHEIROS_DO_DONO };

@@ -23,6 +23,11 @@ CHAVE_OFICIAL='-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
 -----END PUBLIC KEY-----'
 CHAVE_PUBLICA="${SNIPER_CHAVE_PUBLICA:-$CHAVE_OFICIAL}"
+# R515 (D424): as nightlies são assinadas no CI com uma chave só delas (scripts/configurar-nightly.js escreve aqui a pública). O canal
+# nightly só aceita esta; o stable e o beta nunca a aceitam.
+CHAVE_NIGHTLY='-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAHOhBgfr4EgCm6dtR3IRJjBygEjkN5HNF5vlcvzqxP5Y=
+-----END PUBLIC KEY-----'
 
 erro() { printf 'sniper: %s\n' "$1" >&2; exit 1; }
 precisa() { command -v "$1" >/dev/null 2>&1 || erro "falta o comando «$1». $2"; }
@@ -46,6 +51,7 @@ if [ "$canal" != "stable" ]; then
     case "$chave" in *[!A-Za-z0-9_-]*) erro "a chave não está bem escrita: copia-a outra vez do email." ;; esac
     [ "${#chave}" -ge 20 ] || erro "a chave não está bem escrita: copia-a outra vez do email."
     CANAL_URL="${BASE_URL}/${canal}"
+    [ "$canal" = "nightly" ] && CHAVE_PUBLICA="${SNIPER_CHAVE_NIGHTLY_PUBLICA:-$CHAVE_NIGHTLY}"
 else
     CANAL_URL="${BASE_URL}"
 fi

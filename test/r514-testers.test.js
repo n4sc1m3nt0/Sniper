@@ -5,6 +5,8 @@ const crypto = require('node:crypto');
 // R514 (D420): `npm run testers`, no Mac do dono, aprova, revoga e apaga os beta testers no D1 através do wrangler. A chave nasce aqui,
 // mostra-se uma só vez ao dono (para ele a mandar ao tester) e no D1 fica só o sha256. Aqui o wrangler é falso.
 const T = require('../scripts/testers.js');
+const path = require('node:path');
+const { correrComando } = T;
 
 function wranglerFalso(resultados = []) {
     /** @type {string[]} */
@@ -77,4 +79,21 @@ test('514: listar mostra email, estado, canais e data, nunca o sha256', async ()
 
 test('514: o package.json tem `npm run testers`', () => {
     assert.equal(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'package.json'), 'utf8')).scripts.testers, 'node scripts/testers.js');
+});
+
+test('515: diagnostico <código> traz o ficheiro do bucket privado para diagnosticos/, e só aceita um código', async () => {
+    const os = require('node:os');
+    const raiz = require('node:fs').mkdtempSync(path.join(os.tmpdir(), 'sniper-r515t-'));
+    /** @type {string[][]} */
+    const chamadas = [];
+    const log = [];
+    await correrComando(['diagnostico', 'abcd2345'], { raiz, log: t => log.push(t), correr: (cmd, args) => { chamadas.push([cmd, ...args]); return { status: 0, stdout: '', stderr: '' }; } });
+    assert.deepEqual(chamadas, [['npx', '--yes', 'wrangler@4', 'r2', 'object', 'get', 'sniper-diagnosticos/abcd2345.json', '--file', path.join(raiz, 'diagnosticos', 'abcd2345.json'), '--remote']]);
+    for (const mau of ['../../x', 'ABCD2345', 'abcd234', 'abcd2345; rm', undefined]) {
+        await assert.rejects(correrComando(['diagnostico', /** @type {any} */ (mau)], { raiz, log: () => {}, correr: () => { throw new Error('não devia'); } }), /código/);
+    }
+});
+
+test('515: a pasta diagnosticos/ não vai para o git', () => {
+    assert.match(require('node:fs').readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8'), /^\/?diagnosticos\/$/m);
 });

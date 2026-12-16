@@ -9,10 +9,20 @@
 // no R2: o `latest.json`, o `instalar.sh` e as `NOTAS.md` deles são públicos, os zips só saem com a chave de um tester aprovado para esse canal
 // (`Authorization: Bearer <chave>`). A tabela `testers` do D1 guarda só o sha256 da chave. A única escrita é a inscrição de um
 // tester (`POST /api/testers`): fica pendente até o dono a aprovar no Mac dele (`npm run testers`).
+// R515 (D424, D422): mais duas escritas, ambas atrás de uma chave. O CI publica as nightlies em `PUT /api/nightly/<ficheiro>` com uma
+// chave de publicação (o Worker guarda só o sha256, no segredo NIGHTLY_PUBLICAR_SHA256) que só escreve em `nightly/`, só ficheiros com
+// nome de nightly (nunca o instalar.sh), nunca por cima de um ficheiro com versão, e o latest.json só depois do zip. Um tester aprovado
+// envia um diagnóstico em `POST /api/diagnostico`: vai para o bucket privado DIAGNOSTICOS (apaga ao fim de 30 dias) e volta um código.
 
-const FICHEIRO = /^(instalar\.sh|latest\.json|NOTAS\.md|sniper-v\d+\.\d+\.\d+(?:-beta\.\d+)?\.zip(?:\.sha256|\.sig)?)$/;
+const VERSAO = '\\d+\\.\\d+\\.\\d+(?:-beta\\.\\d+(?:\\.nightly\\.\\d{12})?)?';
+const FICHEIRO = new RegExp(`^(instalar\\.sh|latest\\.json|NOTAS\\.md|sniper-v${VERSAO}\\.zip(?:\\.sha256|\\.sig)?)$`);
+const NIGHTLY = /^\d+\.\d+\.\d+-beta\.\d+\.nightly\.\d{12}$/;
+const DA_NIGHTLY = /^(?:latest\.json|NOTAS\.md|sniper-v(\d+\.\d+\.\d+-beta\.\d+\.nightly\.\d{12})\.zip(?:\.sha256|\.sig)?)$/;
+const MAX_NIGHTLY = 64 * 1024 * 1024;
+const MAX_DIAGNOSTICO = 1024 * 1024;
+const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789'; // sem i, l, o, 0 e 1, que se confundem ao ditar
 const CANAIS_FECHADOS = new Set(['beta', 'nightly']);
-const CONTADOS = /^(?:(instalar)\.sh|(latest)\.json|sniper-v(\d+\.\d+\.\d+(?:-beta\.\d+)?)\.zip)$/;
+const CONTADOS = new RegExp(`^(?:(instalar)\\.sh|(latest)\\.json|sniper-v(${VERSAO})\\.zip)$`);
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,180}\.[a-z]{2,24}$/i;
 const SISTEMAS = new Set(['mac', 'linux']);
 const TEXTO = { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache' };
@@ -57,10 +67,64 @@ async function inscrever(pedido, env) {
     return obrigado;
 }
 
-/** @param {Request} pedido @param {{ RELEASES: any, ASSETS: { fetch: (r: Request) => Promise<Response> }, TESTERS?: any, CONTAGEM?: any }} env */
+const json = (/** @type {number} */ status, /** @type {any} */ corpo) => new Response(`${JSON.stringify(corpo)}\n`, { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const bearer = (/** @type {Request} */ pedido) => (/^Bearer\s+([A-Za-z0-9_-]{20,200})$/.exec(pedido.headers.get('authorization') || '') || [])[1];
+async function hex(/** @type {ArrayBuffer} */ dados) {
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', dados))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/** O corpo, se couber no máximo; senão null. @param {Request} pedido @param {number} max */
+async function corpoAte(pedido, max) {
+    if (Number(pedido.headers.get('content-length') || 0) > max) return null;
+    const dados = await pedido.arrayBuffer();
+    return dados.byteLength > max ? null : dados;
+}
+
+/** Uma nightly publicada pelo CI (R515, D424). @param {Request} pedido @param {any} env @param {string} ficheiro */
+async function publicarNightly(pedido, env, ficheiro) {
+    const chave = bearer(pedido);
+    if (!chave) return json(401, { erro: 'falta a chave de publicação' });
+    if (!env.NIGHTLY_PUBLICAR_SHA256 || (await sha256(chave)) !== env.NIGHTLY_PUBLICAR_SHA256) return json(403, { erro: 'chave de publicação recusada' });
+    const m = DA_NIGHTLY.exec(ficheiro);
+    if (!m) return json(400, { erro: 'só ficheiros de uma nightly' });
+    const dados = await corpoAte(pedido, MAX_NIGHTLY);
+    if (!dados) return json(413, { erro: 'grande demais' });
+    const destino = `nightly/${ficheiro}`;
+    const comVersao = Boolean(m[1]);
+    if (comVersao && await env.RELEASES.head(destino)) return json(409, { erro: `${ficheiro} já existe: um ficheiro com versão não se substitui` });
+    if (ficheiro === 'latest.json') {
+        let j;
+        try { j = JSON.parse(new TextDecoder().decode(dados)); } catch { return json(400, { erro: 'o latest.json não é JSON' }); }
+        if (!j || typeof j.versao !== 'string' || !NIGHTLY.test(j.versao) || j.ficheiro !== `sniper-v${j.versao}.zip`) return json(400, { erro: 'o latest.json não é de uma nightly' });
+        for (const f of [j.ficheiro, `${j.ficheiro}.sha256`, `${j.ficheiro}.sig`]) {
+            if (!await env.RELEASES.head(`nightly/${f}`)) return json(409, { erro: `falta ${f}: o latest.json vai por último` });
+        }
+    }
+    const tipo = ficheiro.endsWith('.zip') ? 'application/zip' : ficheiro.endsWith('.json') ? 'application/json' : ficheiro.endsWith('.md') ? 'text/markdown; charset=utf-8' : 'text/plain; charset=utf-8';
+    await env.RELEASES.put(destino, dados, { httpMetadata: { contentType: tipo, cacheControl: comVersao ? 'public, max-age=31536000, immutable' : 'no-cache' } });
+    return json(201, { ficheiro: destino, sha256: await hex(dados) });
+}
+
+/** O diagnóstico de um tester aprovado (R515, D422). @param {Request} pedido @param {any} env */
+async function receberDiagnostico(pedido, env) {
+    const chave = bearer(pedido);
+    if (!chave) return json(401, { erro: 'falta a tua chave de tester' });
+    const tester = await env.TESTERS.prepare('SELECT canais, email FROM testers WHERE chave_sha256 = ?1 AND estado = \'aprovado\'').bind(await sha256(chave)).first();
+    if (!tester) return json(403, { erro: 'esta chave não é de um tester aprovado' });
+    const dados = await corpoAte(pedido, MAX_DIAGNOSTICO);
+    if (!dados) return json(413, { erro: 'o diagnóstico é grande demais (máximo 1 MB)' });
+    try { JSON.parse(new TextDecoder().decode(dados)); } catch { return json(400, { erro: 'o diagnóstico não é JSON' }); }
+    const aleatorio = crypto.getRandomValues(new Uint8Array(8));
+    const codigo = [...aleatorio].map(b => LETRAS[b % LETRAS.length]).join('');
+    await env.DIAGNOSTICOS.put(`${codigo}.json`, dados, { httpMetadata: { contentType: 'application/json' }, customMetadata: { tester: String(tester.email), recebido: new Date().toISOString() } });
+    return json(201, { codigo });
+}
+
+/** @param {Request} pedido @param {{ RELEASES: any, ASSETS: { fetch: (r: Request) => Promise<Response> }, TESTERS?: any, CONTAGEM?: any, DIAGNOSTICOS?: any, NIGHTLY_PUBLICAR_SHA256?: string }} env */
 async function fetch(pedido, env) {
     const caminho = new URL(pedido.url).pathname;
     if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env);
+    if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
+    if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
     if (pedido.method !== 'GET' && pedido.method !== 'HEAD') {
         return new Response('Só GET e HEAD.\n', { status: 405, headers: { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' } });
     }

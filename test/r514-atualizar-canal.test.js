@@ -14,7 +14,7 @@ const NOVA = '2.1.0-beta.514';
 const CHAVE = 'AbCdEf0123456789_-AbCdEf0123456789';
 const versaoMjs = (/** @type {string} */ v) => `export const APP_VERSION = "${v}";\n`;
 
-function mundo(/** @type {object|null} */ acesso) {
+function mundo(/** @type {object|null} */ acesso, /** @type {Record<string, string>} */ envExtra = {}) {
     const mae = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-r514a-'));
     const raiz = path.join(mae, 'sniper');
     const casa = path.join(mae, 'casa');
@@ -45,10 +45,10 @@ function mundo(/** @type {object|null} */ acesso) {
     const saida = [];
     const correr = () => atualizar({
         raiz, casa, plataforma: 'darwin', uid: 501, agora: new Date('2027-01-10T12:00:00'),
-        env: { SNIPER_BASE_URL: 'https://exemplo.invalid', SNIPER_CHAVE_PUBLICA: rel.chavePublica },
+        env: { SNIPER_BASE_URL: 'https://exemplo.invalid', SNIPER_CHAVE_PUBLICA: rel.chavePublica, ...envExtra },
         executar: () => ({ status: 0, stdout: '', stderr: '' }), escrever: t => saida.push(t), obter
     });
-    return { mae, raiz, casa, pedidos, saida, correr };
+    return { mae, raiz, casa, pedidos, saida, correr, rel };
 }
 
 test('514: um tester do beta atualiza para a versão do canal beta, com a chave só nos ficheiros do zip', async () => {
@@ -84,4 +84,19 @@ test('514: uma chave recusada diz que deixou de valer, sem instalar nada', async
     const m = mundo({ canal: 'beta', chave: 'outra-chave-que-ja-nao-vale-0123' });
     await assert.rejects(m.correr(), /chave/);
     assert.ok(!fs.readdirSync(m.mae).some(n => n.startsWith(`sniper-${NOVA}`)));
+});
+
+// R515 (D424): no canal nightly a assinatura confere-se com a chave das nightlies, e só com ela.
+test('515: um tester das nightlies só aceita o que a chave das nightlies assinou', async () => {
+    const outra = require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }).toString();
+    const recusa = mundo({ canal: 'nightly', chave: CHAVE }, { SNIPER_CHAVE_NIGHTLY_PUBLICA: outra });
+    await assert.rejects(recusa.correr(), /assinatura/);
+    const aceita = mundo({ canal: 'nightly', chave: CHAVE });
+    const r = await atualizar({
+        raiz: aceita.raiz, casa: aceita.casa, plataforma: 'darwin', uid: 501, agora: new Date('2027-01-10T12:00:00'),
+        env: { SNIPER_BASE_URL: 'https://exemplo.invalid', SNIPER_CHAVE_PUBLICA: outra, SNIPER_CHAVE_NIGHTLY_PUBLICA: aceita.rel.chavePublica },
+        executar: () => ({ status: 0, stdout: '', stderr: '' }), escrever: () => {},
+        obter: async (url) => { const m = /\/nightly\/(.+)$/.exec(new URL(url).pathname); if (!m) throw new Error(`${url} respondeu 404`); return fs.readFileSync(path.join(aceita.rel.base, m[1])); }
+    });
+    assert.equal(r.atualizado, true);
 });

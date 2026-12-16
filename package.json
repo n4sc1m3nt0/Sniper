@@ -11,6 +11,7 @@
     "lancar": "node scripts/lancar-r2.js",
     "testers": "node scripts/testers.js",
     "atualizar": "node scripts/atualizar.js",
+    "enviar-diagnostico": "node scripts/enviar-diagnostico.js",
     "check": "node scripts/check.js",
     "typecheck": "tsc --noEmit",
     "preflight": "node src/preflight.js",

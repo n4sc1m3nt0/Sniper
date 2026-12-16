@@ -116,6 +116,28 @@ aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-con
   O `sniper atualizar` segue o canal e a chave desse ficheiro; o aviso de versão nova lê só o canal.
 - **Contagem:** o `blob4` passa a ser o canal. A chave, o sha e o email nunca entram.
 
+## As nightlies (R515, D424)
+
+- **Quando:** `.github/workflows/nightly.yml`, todas as noites às 03:17 UTC e à mão (Actions → Nightly → Run workflow). O primeiro
+  passo (`node scripts/publicar-nightly.js --so-verificar`) vê se o `nightly/latest.json` já é do commit do main; se for, não faz
+  mais nada. Senão corre os testes e publica.
+- **O quê:** o zip é o que o git segue no main, com o `version.mjs` trocado por `<APP_VERSION>.nightly.<AAAAMMDDhhmm>` (UTC). Vem
+  depois da beta da mesma ronda e antes da seguinte. O `latest.json` leva o `commit`.
+- **Chaves:** a nightly assina-se com uma chave Ed25519 só dela (segredo `SNIPER_CHAVE_NIGHTLY` no GitHub; a pública é a
+  `CHAVE_NIGHTLY` do `instalar.sh`). Envia-se ao Worker (`PUT /api/nightly/<ficheiro>`) com a chave de publicação (segredo
+  `SNIPER_PUBLICAR_NIGHTLY`; o Worker tem só o sha256, no segredo `NIGHTLY_PUBLICAR_SHA256`). Essa chave só escreve em `nightly/`, nunca
+  o instalador, nunca por cima de um ficheiro com versão, e o `latest.json` só depois do zip. A chave das releases não está no CI.
+- **Renovar as chaves:** `node scripts/configurar-nightly.js` no Mac (precisa do `gh` e do `wrangler` com sessão), depois commit e push
+  do `instalar.sh`. Quem tem uma nightly assinada com a chave antiga reinstala.
+- **Testers:** aprovar com `npm run testers -- aprovar <email> --nightly`; instalam com o `beta/instalar.sh` e `--canal nightly`.
+
+## Os diagnósticos dos testers (R515, D422, D425)
+
+`sniper enviar-diagnostico` (ou `npm run enviar-diagnostico`) junta a versão, o canal, o sistema, o Node, o fim do `agendador.log` e os
+ficheiros de estado, tira o que identifica, mostra tudo e só envia com «sim», com a chave do tester (`POST /api/diagnostico`). Fica
+no bucket privado `sniper-diagnosticos` (apaga ao fim de 30 dias) e o tester recebe um código de 8 letras. O dono traz-o com
+`npm run testers -- diagnostico <código>` para `diagnosticos/`, fora do git.
+
 ## A contagem dos descarregamentos (R505)
 
 O Worker escreve um ponto no Analytics Engine (dataset `sniper_descarregamentos`, ligação `CONTAGEM`) por cada GET do `instalar.sh`, do `latest.json` e de cada `sniper-v<versão>.zip`. Os campos são só estes: `blob1` é o tipo (`instalador`, `latest`, `zip`), `blob2` a versão do zip e `blob3` a origem (`curl` é o instalador, `node` é a CLI ou o `sniper atualizar`, `outro` é um browser). Não há IP, país nem User-Agent.

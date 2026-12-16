@@ -18,6 +18,7 @@ sessao.lock.recovery
 screenshots/
 debug/
 capturas/
+diagnosticos/
 resultado-*.json
 pedidos-*.json
 relatorio-*.md

@@ -88,7 +88,7 @@ test('493: a configuração liga o Worker ao root, ao bucket e corre-o antes dos
     const cfg = JSON.parse(fs.readFileSync(path.join(RAIZ, 'site', 'wrangler.json'), 'utf8'));
     assert.equal(cfg.main, 'worker.mjs');
     assert.deepEqual(cfg.routes, [{ pattern: 'rodrigonascimento.dev', custom_domain: true }]);
-    assert.deepEqual(cfg.r2_buckets, [{ binding: 'RELEASES', bucket_name: 'sniper-releases' }]);
+    assert.deepEqual(cfg.r2_buckets.find((/** @type {any} */ b) => b.binding === 'RELEASES'), { binding: 'RELEASES', bucket_name: 'sniper-releases' }); // R515: e o dos diagnósticos (r515-worker)
     assert.equal(cfg.assets.binding, 'ASSETS');
     for (const c of ['/instalar.sh', '/latest.json', '/NOTAS.md', '/sniper-v*']) assert.ok(cfg.assets.run_worker_first.includes(c), c);
     assert.equal(cfg.workers_dev, false, 'só o domínio do projeto');

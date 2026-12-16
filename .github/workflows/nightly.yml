@@ -1,0 +1,52 @@
+# As nightlies (R515, D424): todas as noites, se o main tem um commit novo, corre os testes e publica a nightly no canal nightly
+# (scripts/publicar-nightly.js). É o único workflow com segredos, e só o último passo os vê: a chave privada das nightlies (nunca a das
+# releases, que só existe no Mac do dono) e a chave de publicação, que no Worker só escreve em nightly/. Nunca corre o bot a sério.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DRY_RUN: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          fetch-depth: 20
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cli/package-lock.json
+      - id: verificar
+        run: node scripts/publicar-nightly.js --so-verificar
+      - if: steps.verificar.outputs.novo == 'true'
+        run: npm ci
+      - if: steps.verificar.outputs.novo == 'true'
+        run: npm --prefix cli ci
+      - if: steps.verificar.outputs.novo == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.verificar.outputs.novo == 'true'
+        run: npm run check
+      - if: steps.verificar.outputs.novo == 'true'
+        run: npm --prefix cli test
+      - if: steps.verificar.outputs.novo == 'true'
+        run: node scripts/publicar-nightly.js
+        env:
+          SNIPER_CHAVE_NIGHTLY: ${{ secrets.SNIPER_CHAVE_NIGHTLY }}
+          SNIPER_PUBLICAR_NIGHTLY: ${{ secrets.SNIPER_PUBLICAR_NIGHTLY }}

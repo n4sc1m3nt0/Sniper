@@ -49,10 +49,13 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { atualizar: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
+    const r = { atualizar: false, diagnostico: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--cores': 'cores' };
     if (argv[0] === 'atualizar') { // R497 (D413): `sniper atualizar`, um subcomando sozinho
         return argv.length === 1 ? { ...r, atualizar: true } : { ...r, erro: '«sniper atualizar» não leva opções.' };
+    }
+    if (argv[0] === 'enviar-diagnostico') { // R515 (D422): só para beta testers; mostra tudo e pergunta antes de enviar
+        return argv.length === 1 ? { ...r, diagnostico: true } : { ...r, erro: '«sniper enviar-diagnostico» não leva opções.' };
     }
     for (let i = 0; i < argv.length; i++) {
         const nome = argv[i];
@@ -110,9 +113,9 @@ function escreverNoEnv(pedido) {
     return escreverCredenciais({ caminho: '.env', modelo, ...pedido });
 }
 
-/** R497 (D413): corre o `scripts/atualizar.js` desta instalação no mesmo terminal e devolve o código dele. @param {string} raiz */
-function correrAtualizarDaPasta(raiz) {
-    const r = spawnSync(process.execPath, [join(raiz, 'scripts', 'atualizar.js')], { stdio: 'inherit' });
+/** R497 (D413), R515: corre um script desta instalação (o atualizar.js, o enviar-diagnostico.js) no mesmo terminal e devolve o código dele. @param {string} raiz @param {string} [script] */
+function correrAtualizarDaPasta(raiz, script = 'atualizar.js') {
+    const r = spawnSync(process.execPath, [join(raiz, 'scripts', script)], { stdio: 'inherit' });
     return r.status ?? 1;
 }
 
@@ -122,7 +125,7 @@ export async function executar({
     sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), lerTemTurmas = () => lerTemUCs(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     lerMovimentoReduzido = movimentoReduzidoDoSistema, raiz = process.cwd(), armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     lerBoasVindasVistas = () => boasVindasJaVistas(), marcarBoasVindasVistas = () => marcarVistasNoDisco(),
-    agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env })
+    agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), correrDiagnostico = () => correrAtualizarDaPasta(raiz, 'enviar-diagnostico.js'), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env })
 } = {}) {
     const args = lerArgumentos(argv);
     if (args.erro) {
@@ -130,6 +133,7 @@ export async function executar({
         return 2;
     }
     if (args.atualizar) return correrAtualizar(); // R497 (D413): antes de ler ou desenhar o que quer que seja
+    if (args.diagnostico) return correrDiagnostico(); // R515 (D422)
     if (args.versao) { stdout.write(`${versao}\n`); return 0; } // C5.5e (AC-U7): antes de ler nada
     if (args.ajuda) { stdout.write(`${textoDeAjudaDaLinha()}\n`); return 0; }
     const caminhoRegisto = args.registo ?? REGISTO_POR_OMISSAO;

@@ -27,6 +27,7 @@ export function textoDeAjudaDaLinha(plataforma) {
         '',
         `Uso: ${abrir === 'sniper' ? 'sniper' : `${abrir} --`} [opções]`,
         `     ${abrir === 'sniper' ? 'sniper atualizar' : 'npm run atualizar'}   instala a versão mais recente ao lado desta e passa-lhe a tua configuração`,
+        `     ${abrir === 'sniper' ? 'sniper enviar-diagnostico' : 'npm run enviar-diagnostico'}   (beta testers) mostra os teus registos sem dados pessoais e, se disseres sim, envia-os ao dono`,
         '',
         'Opções:',
         ...coluna(OPCOES, Math.max(...OPCOES.map(([a]) => a.length))),
