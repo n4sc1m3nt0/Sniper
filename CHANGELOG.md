@@ -8,6 +8,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Gravados do código, não desenhados**: `site/scripts/demo.mjs` (`npm run demo`) desenha os componentes da CLI com o Ink e escreve `public/demo/*.svg`. O iA corre com um lançador falso que escreve as linhas do núcleo, como nos testes da CLI; nada entra no site da universidade. O desenho em SVG passa para `site/scripts/terminal-svg.mjs`; saem o `ecra.mjs` e o `ecra.svg`.
 - **Um passador mínimo** (`site/src/scripts/demo.ts`, D362): os nomes dos ecrãs, as setas e as teclas ← →. Não passa sozinho. Sem JavaScript fica o primeiro ecrã, sem botões; no telemóvel ficam só as setas.
 - Site publicado.
+- **A release parava na verificação de tipos**: o `test/r493-worker-root.test.js` (da R499) tinha dois `match(...)[1]` que podem ser `null`; o `npm run lancar` da 509 parou aí antes de publicar. Passam a `?.[1]`.
 
 ## Round 508 — a demonstração do Início outra vez realista (v2.1.0-beta.508)
 

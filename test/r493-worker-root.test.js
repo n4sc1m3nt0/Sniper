@@ -99,13 +99,13 @@ test('R499: o Worker serve o site construído (dist/, com a 404), e o que o site
     assert.equal(cfg.assets.directory, 'dist');
     assert.equal(cfg.assets.not_found_handling, '404-page');
     const dados = fs.readFileSync(path.join(RAIZ, 'site', 'src', 'dados.ts'), 'utf8');
-    const pem = fs.readFileSync(path.join(RAIZ, 'instalar.sh'), 'utf8').match(/CHAVE_OFICIAL='(-----BEGIN PUBLIC KEY-----[\s\S]*?-----END PUBLIC KEY-----)'/)[1];
+    const pem = fs.readFileSync(path.join(RAIZ, 'instalar.sh'), 'utf8').match(/CHAVE_OFICIAL='(-----BEGIN PUBLIC KEY-----[\s\S]*?-----END PUBLIC KEY-----)'/)?.[1] ?? '';
     const crypto = require('node:crypto');
     assert.ok(dados.includes(pem), 'a chave pública do site é a do instalar.sh');
     assert.ok(dados.includes(crypto.createHash('sha256').update(crypto.createPublicKey(pem).export({ type: 'spki', format: 'der' })).digest('hex')), 'a impressão digital');
     const garantias = (fs.readFileSync(path.join(RAIZ, 'docs', 'GARANTIAS.md'), 'utf8').match(/^## G\d+ ·/gm) || []).length;
     assert.ok(dados.includes(`GARANTIAS = ${garantias};`), `as garantias (${garantias})`);
-    assert.ok(fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8').includes(dados.match(/COMANDO = '([^']+)'/)[1]), 'o comando de instalação');
+    assert.ok(fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8').includes(dados.match(/COMANDO = '([^']+)'/)?.[1] ?? '\u0000'), 'o comando de instalação');
 });
 
 test('493: o site/ fica fora do zip dos utilizadores (export-ignore; o git archive respeita-o)', () => {
