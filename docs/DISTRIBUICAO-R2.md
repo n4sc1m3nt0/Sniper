@@ -17,7 +17,7 @@
 - **Feito** (R491): o `instalar.sh` vai buscar a release ao R2 (`$BASE_URL/latest.json` e os ficheiros ao lado) e
   confere o sha256 **e** a assinatura com a `CHAVE_PUBLICA` embutida, antes de extrair; a assinatura é obrigatória
   (`test/r491-instalar-r2.test.js`). O `curl` do `README.md` e do `docs/INSTALAR-NOUTRO-COMPUTADOR.md` aponta ao R2.
-  O envio faz-se pelo **conector Cloudflare** da sessão (endpoint «Upload Object» da API), sem token S3.
+  A primeira release no R2 é a v2.1.0-beta.491, enviada com o `wrangler` (abaixo).
 
 ## Os valores (reais)
 
@@ -44,15 +44,17 @@ node -e "const a=require('./scripts/assinatura.js'); const p=a.gerarParDeChaves(
 
 Para escrever no bucket é preciso uma credencial da conta Cloudflare do dono. Há dois caminhos:
 
-1. **O conector Cloudflare da sessão** (usado na R491): o dono autoriza-o uma vez com `/mcp`; o agente envia cada
-   ficheiro com `PUT /accounts/{account_id}/r2/buckets/sniper-releases/objects/{nome}` (o «Upload Object» da API).
-   Não há token para guardar nem segredo no disco. O bucket chama-se `sniper-releases`.
+1. **O `wrangler` com login OAuth** (usado na R491): `npx --yes wrangler@latest login` abre o browser e o dono aprova;
+   depois `npx wrangler r2 object put sniper-releases/<nome> --file <nome> --content-type <tipo> --remote`. Não há
+   segredo na conversa nem no repositório (o `wrangler` guarda a sessão na pasta dele). O bucket chama-se
+   `sniper-releases`. O conector Cloudflare da sessão escreve no bucket («Upload Object» da API), mas os bytes têm de
+   ir dentro do pedido: serve para ficheiros pequenos, não para o zip.
 2. **Um token S3 do R2** (alternativa, se o conector não estiver disponível): no painel da Cloudflare, **R2 → Manage
    R2 API Tokens → Create API token**, com **Object Read & Write** limitado ao bucket. O dono põe o Access Key ID e o
    Secret num perfil `[sniper-r2]` do `~/.aws/credentials` (o agente nunca lê o Secret), e o envio faz-se com o
    `rclone` ou o `aws` CLI contra `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
 
-O `wrangler` **não** está instalado no Mac e não é preciso. As GitHub Actions estão sem faturação, por isso o envio
+O `wrangler` não se instala: corre por `npx`, fora do `package.json`. As GitHub Actions estão sem faturação, por isso o envio
 é sempre local, não por CI; e a CI do projeto mantém-se sem segredos (o `release.yml` não publica).
 
 ## O procedimento de lançar uma release (o agente, autónomo, à ordem do dono)
