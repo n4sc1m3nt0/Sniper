@@ -5,9 +5,10 @@
 <text x="440" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">sniper</text>
 <g font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">
 <text x="28.4" y="67" fill="#f0386b" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">sniper</text>
-<text x="95.6" y="67" fill="#ff5f5f" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">◉</text>
-<text x="112.4" y="67" fill="#ff5f5f" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">GRAVAÇÃO</text>
-<text x="188.0" y="67" fill="#ff5f5f" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">REAL</text>
+<text x="95.6" y="67" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="120.8" y="67" fill="#ff5f5f" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">◉</text>
+<text x="137.6" y="67" fill="#ff5f5f" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">GRAVAÇÃO</text>
+<text x="213.2" y="67" fill="#ff5f5f" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">REAL</text>
 <text x="809.6" y="67" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">14:32</text>
 <text x="28.4" y="85" fill="#f0386b" textLength="823.2" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</text>
 <rect x="28.4" y="108" width="100.8" height="18" fill="#5fd38a"/>
@@ -187,6 +188,6 @@
 <text x="440.0" y="589" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">(o</text>
 <text x="465.2" y="589" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">bot</text>
 <text x="498.8" y="589" fill="#9a9aa2" textLength="75.6" lengthAdjust="spacingAndGlyphs">continua)</text>
-<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.509</text>
+<text x="725.6" y="589" fill="#9a9aa2" textLength="126.0" lengthAdjust="spacingAndGlyphs">v2.1.0-beta.511</text>
 </g>
 </svg>

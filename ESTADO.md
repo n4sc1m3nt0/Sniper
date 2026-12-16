@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.510 (round 510)
+**Current version:** v2.1.0-beta.511 (round 511)
+
+**Last updated (round 511):** **O nome sem chocar com as maiúsculas e o cabeçalho do site** (três decisões aceites com `ok`): na CLI, um traço vertical separa o nome do modo na primeira linha e o título das boas-vindas passa a «BEM-VINDO»; o modo mantém as cores, porque o vermelho da gravação real é um aviso. O cabeçalho do site imita a primeira linha da CLI e tem fundo sólido; a página já não estica para lá do topo e do fundo, e no telemóvel já não passa da largura do ecrã. Corrigido também o `<versão>` que a página Versões escondia. A mudança da CLI só chega a quem usa na próxima release, que precisa de uma entrada na página Versões. Corridos a suite da CLI (1517) e os testes da versão; o check completo, não. **Open decisions (R511): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 510):** **O lançador exige a versão na página Versões** (pedido do dono, depois de a 509 sair sem entrada no site): o `npm run lancar` para antes de tocar no git se a primeira entrada de `VERSOES` em `site/src/dados.ts` não for a versão a lançar. Teste novo, visto a falhar, e um mutante vermelho. Corridos só o `test/r492-lancar-r2.test.js`, os testes da versão e os dois `tsc`. **Open decisions (R510): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 

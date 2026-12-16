@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { VERSOES } from '../dados';
-const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${p}</code>` : p.replace(/&/g, '&amp;').replace(/</g, '&lt;'))).join('');
+const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${escapar(p)}</code>` : escapar(p))).join('');
 ---
 <Base titulo="Versões" descricao="O que mudou em cada versão do sniper." pagina="versoes">
 <div class="pagina leitura">

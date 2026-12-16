@@ -43,9 +43,9 @@ test('Cabecalho: sem trilho fica como estava; com trilho mostra «A › B» e a 
     };
     const sem = pintar(null, 'simulacao', 80);
     assert.ok(!sem[0].includes('›'), sem[0]);
-    assert.match(sem[0], /sniper  ● SIMULAÇÃO\s+09:41:07$/);
+    assert.match(sem[0], /sniper  │  ● SIMULAÇÃO\s+09:41:07$/);
     const com = pintar(['ESTADO', 'TURMAS'], 'simulacao', 80);
-    assert.match(com[0], /sniper  ● SIMULAÇÃO  ESTADO › TURMAS\s+09:41:07$/);
+    assert.match(com[0], /sniper  │  ● SIMULAÇÃO  ESTADO › TURMAS\s+09:41:07$/);
     const pior = pintar(['ESTADO', 'CONFIGURAÇÕES', 'CREDENCIAIS'], 'gravacao', 80);
     assert.equal(pior.length, 2, 'o cabeçalho não passa a três linhas');
     assert.match(pior[0], /◉ GRAVAÇÃO REAL/);

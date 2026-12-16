@@ -92,11 +92,11 @@ function IndicadorDoIA() {
     return useContext(SinalDoIAContext) === true ? h(Text, null, '  ', h(TextoIA, { negrito: true }, 'iA ●')) : null; // texto, não só cor: o «iA ●» lê-se sem cor
 }
 
-/** Nome, modo e hora, e a linha `━`; `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */
+/** Nome, modo e hora, e a linha `━`. R511: um traço vertical separa o nome (marca, em minúsculas) do modo (etiqueta, em maiúsculas); `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */
 export function Cabecalho({ estado, interior }) {
     return [
         h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), '  ', h(EtiquetaDoModo, { modo: estado.modo }), estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null, h(IndicadorDoIA), h(Trilho)),
+            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Text, { color: T.secundario }, '  │  '), h(EtiquetaDoModo, { modo: estado.modo }), estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null, h(IndicadorDoIA), h(Trilho)),
             h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, { color: T.texto }, estado.hora))),
         h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
     ];

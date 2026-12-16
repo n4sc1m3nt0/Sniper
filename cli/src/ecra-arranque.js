@@ -25,7 +25,7 @@ const DESCRICAO = {
  */
 export const PAGINAS_DE_BOAS_VINDAS = [
     {
-        nome: 'Bem-vindo ao sniper',
+        nome: 'Bem-vindo',
         paragrafos: [
             'Vamos deixar tudo pronto para as tuas inscrições. Demora poucos minutos e podes parar quando quiseres.',
             'O sniper inscreve-te nas turmas no instante em que as inscrições abrem.'
@@ -105,7 +105,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
             ...Cabecalho({ estado: { modo, hora }, interior }),
             branco('sp1'),
             h(Box, { key: 'corpo', flexDirection: 'column' },
-                secao('titulo', nome.toUpperCase().replace('SNIPER', 'sniper'), interior), // R507: o nome fica em minúsculas mesmo num título em maiúsculas
+                secao('titulo', nome.toUpperCase(), interior), // R511: os títulos não levam o nome; ele fica na primeira linha, como marca
                 pontos, branco('sp2'),
                 ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...realcarIA(p))), branco(`e${i}`)])),
             h(Box, { key: 'enche', flexGrow: 1 }),

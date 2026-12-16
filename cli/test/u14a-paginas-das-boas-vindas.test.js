@@ -48,7 +48,14 @@ test('«Como funciona» tem os três passos numerados', () => {
     for (const n of [1, 2, 3]) assert.ok(p.paragrafos.some(x => x.startsWith(`${n}. `)), `passo ${n}`);
 });
 
-for (const [i, titulo] of [[0, 'BEM-VINDO AO SNIPER'], [1, 'COMO FUNCIONA'], [2, 'O QUE VAIS PRECISAR']]) {
+// R511 (pedido do dono): o nome em minúsculas chocava com o título em maiúsculas («BEM-VINDO AO sniper»). Os títulos não levam o nome;
+// o nome fica só na primeira linha, como marca.
+test('R511: nenhum título das boas-vindas leva o nome', () => {
+    assert.equal(PAGINAS_DE_BOAS_VINDAS[0].nome, 'Bem-vindo');
+    for (const p of PAGINAS_DE_BOAS_VINDAS) assert.doesNotMatch(p.nome, /sniper/i, p.nome);
+});
+
+for (const [i, titulo] of [[0, 'BEM-VINDO ─'], [1, 'COMO FUNCIONA'], [2, 'O QUE VAIS PRECISAR']]) {
     test(`página ${i + 1}: mostra «${titulo}», o «Página ${i + 1} de 4» e o primeiro parágrafo; sem a barra de passos`, () => {
         const q = vindas(i);
         assert.ok(q.toUpperCase().includes(titulo.toUpperCase()), q);
