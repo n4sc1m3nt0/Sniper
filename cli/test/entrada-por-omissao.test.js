@@ -23,7 +23,7 @@ async function correr({ argv = [], env = ENV_24 } = {}) {
         lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null,
         lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerTurmas: () => ({ grupos: [] }),
         lerAutomacao: () => ({ plano: { ok: false } }), fundoDoTerminal: () => null,
-        renderizar: () => { usados.push('renderizar'); return { waitUntilExit: async () => {}, unmount() {} }; },
+        renderizar: (_el, opcoes) => { usados.push('renderizar'); props.opcoes = opcoes; return { waitUntilExit: async () => {}, unmount() {} }; },
         criarElementoDaApp: p => { usados.push('app'); props.app = p; return null; }
     });
     return { codigo, usados, props, stderr: stderr.escrito, stdout: stdout.escrito };
@@ -66,6 +66,12 @@ test('executar: sem opções e em 256 cores desenha o ecrã, sem aviso e sem rec
     assert.equal(r.codigo, 0);
     assert.equal(r.stderr, '');
     assert.deepEqual(r.usados, ['app', 'renderizar']);
+});
+
+test('executar: pede ao Ink o modo interativo, mesmo com CI=true no ambiente (R494: sem isto, o Ink 8 num CI não desenha o ecrã)', async () => {
+    const r = await correr({ env: ENV_256 });
+    assert.equal(r.props.opcoes?.interactive, true);
+    assert.equal(r.props.opcoes?.alternateScreen, true);
 });
 
 test('executar: --cores 24 faz o aspeto atual arrancar num terminal que não o anuncia', async () => {
