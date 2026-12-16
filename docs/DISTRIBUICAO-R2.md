@@ -18,13 +18,17 @@
   confere o sha256 **e** a assinatura com a `CHAVE_PUBLICA` embutida, antes de extrair; a assinatura é obrigatória
   (`test/r491-instalar-r2.test.js`). O `curl` do `README.md` e do `docs/INSTALAR-NOUTRO-COMPUTADOR.md` aponta ao R2.
   A primeira release no R2 é a v2.1.0-beta.491, enviada com o `wrangler` (abaixo).
-- **Feito** (R492): o domínio `sniper.rodrigonascimento.dev` e o lançamento num só comando, `npm run lancar`
+- **Feito** (R492): o lançamento num só comando, `npm run lancar`
   (`scripts/lancar-r2.js`, `test/r492-lancar-r2.test.js`).
+- **Feito** (R493): o root `rodrigonascimento.dev` serve a release (o Worker, `test/r493-worker-root.test.js`).
 
 ## Os valores (reais)
 
-- **`BASE_URL` (URL público do bucket):** `https://sniper.rodrigonascimento.dev` — domínio próprio ligado ao bucket
-  `sniper-releases` (R492, D410). O endereço `r2.dev` do bucket fica desligado (tinha limite de pedidos).
+- **`BASE_URL`:** `https://rodrigonascimento.dev` (R493, D411) — o root, onde também vive o site. Um Worker da
+  Cloudflare (`site/worker.mjs`, `site/wrangler.json`) serve `/instalar.sh`, `/latest.json`, `/NOTAS.md` e os
+  `sniper-v*.zip*` do bucket `sniper-releases` e o resto dos ficheiros estáticos do site. O bucket não tem endereço
+  público próprio: o `r2.dev` e o `sniper.rodrigonascimento.dev` (R492) estão desligados. O Worker publica-se com
+  `npx wrangler deploy --config site/wrangler.json` (só quando o Worker ou o site mudam; uma release não precisa).
 - **Chave pública Ed25519** (vai embutida no `instalar.sh` como `CHAVE_PUBLICA`):
 
   ```
@@ -84,8 +88,9 @@ O `scripts/lancar-r2.js` faz tudo pela ordem e para ao primeiro problema, sem en
 Se o `wrangler` não tiver sessão, o comando para e pede `npx wrangler login` (abre o browser; o dono aprova). O teste
 numa máquina limpa (`curl -fsSL "$BASE_URL/instalar.sh" | bash`, com as dependências e a CLI) é um gate do dono.
 
-Nota: o site (C6.3) pode viver no mesmo nome (`sniper.rodrigonascimento.dev`), com um Worker à frente que serve as
-páginas e deixa os ficheiros da release ao R2; os caminhos dos ficheiros não mudam.
+Nota: o site (C6.3, R5a) entra no mesmo Worker: o Astro constrói para a pasta dos ficheiros estáticos e os caminhos
+da release continuam a ir ao R2 (o `run_worker_first` do `site/wrangler.json` garante que um ficheiro do site com o
+mesmo nome não os tapa).
 
 O GitHub guarda a fonte (privada) e pode continuar a ter uma release por compatibilidade; o caminho oficial de
 instalação passa a ser o R2.

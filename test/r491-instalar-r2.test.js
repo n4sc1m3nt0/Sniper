@@ -12,7 +12,7 @@ const { releaseR2, ambienteR2 } = require('./ajudas/release-r2.js');
 const RAIZ = path.join(__dirname, '..');
 const SCRIPT = path.join(RAIZ, 'instalar.sh');
 const VERSAO = '2.1.0-beta.491';
-const BASE_URL = 'https://sniper.rodrigonascimento.dev';
+const BASE_URL = 'https://rodrigonascimento.dev';
 
 /** @param {{ semSig?: boolean, sigDeOutraChave?: boolean, zipTrocado?: boolean }} [opcoes] */
 function cenario(opcoes = {}) {

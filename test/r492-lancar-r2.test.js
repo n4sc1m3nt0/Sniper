@@ -190,7 +190,7 @@ test('492: lê o BASE_URL e a chave pública do instalar.sh; o do repositório �
     assert.equal(L.baseUrlDoInstalador(texto), BASE);
     assert.equal(L.chaveDoInstalador(texto).trim(), PAR.publicaPem.trim());
     const real = fs.readFileSync(path.join(__dirname, '..', 'instalar.sh'), 'utf8');
-    assert.equal(L.baseUrlDoInstalador(real), 'https://sniper.rodrigonascimento.dev');
+    assert.equal(L.baseUrlDoInstalador(real), 'https://rodrigonascimento.dev');
     assert.throws(() => L.baseUrlDoInstalador('nada'), /BASE_URL/);
 });
 
