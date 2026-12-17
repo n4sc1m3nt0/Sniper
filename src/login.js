@@ -22,7 +22,18 @@ async function loginAutomatico(page, utilizador, password) {
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     // Confirma que saímos da página de login
-    await page.waitForURL((/** @type {URL} */ url) => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 });
+    try {
+        await page.waitForURL((/** @type {URL} */ url) => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 });
+    } catch (err) {
+        // R523: ao fim de 30 s ainda na página de login, o site recusou o login (credenciais erradas ou um captcha); o timeout
+        // técnico não dizia isto a ninguém. Outros erros (a rede, o browser) passam tal e qual.
+        let aindaNoLogin = false;
+        try { aindaNoLogin = new URL(page.url()).pathname.toLowerCase().includes('login'); } catch { /* sem URL, fica o erro original */ }
+        if (/** @type {any} */ (err)?.name === 'TimeoutError' && aindaNoLogin) {
+            throw new Error('O site não aceitou o login: ao fim de 30 s continuava na página de entrada. Confirma o utilizador e a palavra-passe nas Configurações (credenciais). Se, ao entrares à mão no InforEstudante, o site te pedir um captcha, resolve-o e tenta outra vez.');
+        }
+        throw err;
+    }
 }
 
 /**

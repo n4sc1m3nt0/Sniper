@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.522 (round 522)
+**Current version:** v2.1.0-beta.523 (round 523)
+
+**Last updated (round 523):** **O login recusado diz-se em português.** O diagnóstico da 522 mostrou o erro do iA do dono: o site ficou na página de login ao fim de 30 s (login recusado). A causa provável são as credenciais escritas no onboarding da beta (o `.env` da instalação, que o agente não lê); a página de login tem um captcha escondido, que pode aparecer depois de logins falhados (não confirmado). O erro passa a dizer o que aconteceu e o que fazer. **Falta:** o dono confirma o login à mão e corrige as credenciais nas Configurações; se aparecer um captcha, guarda a página para uma fixture anonimizada (detetar o captcha precisa dela). **Open decisions (R523):** nenhuma. **Próxima tarefa:** os relatórios com rascunhos.
 
 **Last updated (round 522):** **Os erros da CLI chegam ao diagnóstico** (D432). O dono instalou a beta 521, o iA deu erro e o diagnóstico (`b9uxvhyk`) chegou vazio: o erro só aparecia no ecrã. Agora a CLI guarda as falhas do iA, do ensaio e das configurações no `cli.log` da instalação, o `sniper enviar-diagnostico` leva-o (limpo e mostrado antes do «sim»), e cada diagnóstico recebido manda um email ao dono com o comando que o descarrega. **O erro do iA continua por diagnosticar:** falta a mensagem; com a 522 instalada, o dono repete o iA e envia o diagnóstico. **Open decisions (R522):** nenhuma. **Próxima tarefa:** o erro do iA, com o diagnóstico da 522; depois os relatórios com rascunhos.
 
