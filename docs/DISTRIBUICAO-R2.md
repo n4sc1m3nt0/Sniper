@@ -118,6 +118,9 @@ aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-con
   com `node scripts/reconstruir-historico.js`, que recusa substituir um `releases.json` que já exista.
 - **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na
   D1 `sniper-testers` (ligação `TESTERS`, tabela em `site/migracoes/`) como `pendente`. Tem um campo-armadilha para robôs.
+- **Aviso de inscrição** (R519, D429): cada inscrição nova manda um email ao dono, com o comando para aprovar. Sai pela
+  ligação `send_email` `AVISO` do Worker; o destino é o segredo `AVISO_PARA` (o endereço verificado do Email Routing).
+  Para mudar o destino: `npx wrangler secret put AVISO_PARA` na pasta `site/`, com um endereço verificado no Email Routing.
 - **Aprovar:** `npm run testers -- listar | aprovar <email> [--nightly] [--sem-rascunho] | revogar <email> | apagar <email>`
   (só o dono, porque a chave aparece no terminal). O `aprovar` gera a chave, guarda só o sha256 e mostra o email de
   boas-vindas inteiro: a chave, o comando do canal certo, o `sniper atualizar`, o `sniper enviar-diagnostico` e o guia

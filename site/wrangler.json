@@ -52,5 +52,13 @@
       "database_id": "b6e77299-9c07-4bb0-9c94-861bc0ada243",
       "migrations_dir": "migracoes"
     }
+  ],
+  "send_email": [
+    {
+      "name": "AVISO",
+      "allowed_sender_addresses": [
+        "avisos@rodrigonascimento.dev"
+      ]
+    }
   ]
 }

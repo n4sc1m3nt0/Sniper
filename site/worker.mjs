@@ -54,8 +54,37 @@ async function acesso(pedido, env, canal) {
     return tester && String(tester.canais).split(',').includes(canal) ? 'ok' : 'recusada';
 }
 
-/** A inscrição de um tester: guarda o email e o sistema como pendente. @param {Request} pedido @param {any} env */
-async function inscrever(pedido, env) {
+/**
+ * R519 (D429): avisa o dono por email de uma inscrição nova. Corre depois da resposta e nunca lança: se falhar, a inscrição fica feita.
+ * @param {any} env @param {string} email @param {string} sistema
+ */
+async function avisarInscricao(env, email, sistema) {
+    if (!env.AVISO || !env.AVISO_PARA) return;
+    const nome = sistema === 'mac' ? 'macOS' : 'Linux';
+    try {
+        await env.AVISO.send({
+            to: env.AVISO_PARA,
+            from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
+            subject: `Nova inscrição na beta: ${email}`,
+            text: [
+                `${email} inscreveu-se como beta tester (${nome}).`,
+                '',
+                'Para aprovar (dá o email de boas-vindas e abre-o como rascunho):',
+                `npm run testers -- aprovar ${email}`,
+                '',
+                'Para ver todas as inscrições: npm run testers -- listar'
+            ].join('\n')
+        });
+    } catch (err) {
+        console.log(`[aviso] o email da inscrição não saiu: ${/** @type {any} */ (err)?.code || /** @type {Error} */ (err)?.message}`);
+    }
+}
+
+/**
+ * A inscrição de um tester: guarda o email e o sistema como pendente e, se for nova, avisa o dono (R519).
+ * @param {Request} pedido @param {any} env @param {{ waitUntil?: (p: Promise<any>) => void }} [ctx]
+ */
+async function inscrever(pedido, env, ctx) {
     let campos;
     try { campos = await pedido.formData(); } catch { return new Response('Pedido inválido.\n', { status: 400, headers: TEXTO }); }
     const obrigado = new Response(null, { status: 303, headers: { location: '/testers/obrigado', 'cache-control': 'no-cache' } });
@@ -65,8 +94,12 @@ async function inscrever(pedido, env) {
     if (!EMAIL.test(email) || email.length > 254) return new Response('O email não parece válido. Volta atrás e corrige-o.\n', { status: 400, headers: TEXTO });
     if (!SISTEMAS.has(sistema)) return new Response('Escolhe macOS ou Linux.\n', { status: 400, headers: TEXTO });
     if (campos.get('aceito') !== 'sim') return new Response('Para te inscreveres, tens de aceitar a nota de privacidade.\n', { status: 400, headers: TEXTO });
-    await env.TESTERS.prepare('INSERT INTO testers (email, sistema, estado, canais, criado) VALUES (?1, ?2, \'pendente\', \'beta\', ?3) ON CONFLICT(email) DO NOTHING')
+    const r = await env.TESTERS.prepare('INSERT INTO testers (email, sistema, estado, canais, criado) VALUES (?1, ?2, \'pendente\', \'beta\', ?3) ON CONFLICT(email) DO NOTHING')
         .bind(email, sistema, new Date().toISOString()).run();
+    if (r?.meta?.changes === 1) { // só uma inscrição nova avisa
+        const aviso = avisarInscricao(env, email, sistema);
+        if (ctx?.waitUntil) ctx.waitUntil(aviso); else await aviso;
+    }
     return obrigado;
 }
 
@@ -168,10 +201,13 @@ async function releases(pedido, env) {
     return new Response(paginaReleases(await casca.text(), { historico, nightly, notas }).html, { headers: h });
 }
 
-/** @param {Request} pedido @param {{ RELEASES: any, ASSETS: { fetch: (r: Request) => Promise<Response> }, TESTERS?: any, CONTAGEM?: any, DIAGNOSTICOS?: any, NIGHTLY_PUBLICAR_SHA256?: string }} env */
-async function fetch(pedido, env) {
+/**
+ * @param {Request} pedido @param {{ RELEASES: any, ASSETS: { fetch: (r: Request) => Promise<Response> }, TESTERS?: any, CONTAGEM?: any, DIAGNOSTICOS?: any, NIGHTLY_PUBLICAR_SHA256?: string, AVISO?: any, AVISO_PARA?: string }} env
+ * @param {{ waitUntil?: (p: Promise<any>) => void }} [ctx]
+ */
+async function fetch(pedido, env, ctx) {
     const caminho = new URL(pedido.url).pathname;
-    if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env);
+    if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env, ctx);
     if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
     if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
     if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
