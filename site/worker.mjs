@@ -216,6 +216,13 @@ async function fetch(pedido, env, ctx) {
     if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
     if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
     if (PAGINAS_DA_INSTALACAO.has(caminho) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return paginaDaInstalacao(pedido, env);
+    if (caminho.startsWith('/a/')) { // R521: um 404 aqui não pode herdar o «imutável» dos ficheiros que existem
+        const r = await env.ASSETS.fetch(pedido);
+        if (r.status !== 404) return r;
+        const h = new Headers(r.headers);
+        h.set('cache-control', 'no-store');
+        return new Response(r.body, { status: 404, headers: h });
+    }
     if (pedido.method !== 'GET' && pedido.method !== 'HEAD') {
         return new Response('Só GET e HEAD.\n', { status: 405, headers: { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' } });
     }
