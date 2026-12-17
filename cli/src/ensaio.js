@@ -2,6 +2,7 @@
 // filho e entrega as linhas que ele escreve. O ensaio entra no site real com a conta do dono; esta CLI não o altera, só o
 // lança (depois de o dono escrever «sim»), mostra o que ele diz e pára-o se o dono cancelar. Não lê o `config.json`
 // (regra 2): quem o lê é o ensaio. As linhas vêm do site (nomes, mensagens): limpam-se de escapes e controlos antes de se desenhar.
+import { registarFalha, acabouMal } from './registo-erros.js';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -64,17 +65,24 @@ export function ucAEnsaiar(linhas) {
  * @param {{ aoLinha: (linha: string) => void, aoFim: (fim: { codigo?: number | null, sinal?: string | null, erro?: string }) => void, script?: string, argumentos?: string[], executavel?: string, cwd?: string, env?: NodeJS.ProcessEnv, esperaMs?: number, criar?: typeof spawn }} pedido
  * @returns {{ cancelar: () => void, pid: number | undefined }}
  */
-export function lancarEnsaio({ aoLinha, aoFim, script = SCRIPT_DO_ENSAIO, argumentos = [], executavel = process.execPath, cwd = process.cwd(), env = process.env, esperaMs = 5000, criar = spawn }) {
+export function lancarEnsaio({ aoLinha, aoFim, script = SCRIPT_DO_ENSAIO, argumentos = [], executavel = process.execPath, cwd = process.cwd(), env = process.env, esperaMs = 5000, criar = spawn, registar = registarFalha }) {
     let cancelado = false;
     let terminou = false;
     const restos = { out: '', err: '' };
-    const emitir = linha => { const limpa = limparLinha(linha); if (limpa && !cancelado) aoLinha(limpa); };
+    /** @type {string[]} as últimas linhas, para o registo de erros (R522) */
+    const ultimas = [];
+    const emitir = linha => { const limpa = limparLinha(linha); if (limpa && !cancelado) { ultimas.push(limpa); if (ultimas.length > 200) ultimas.shift(); aoLinha(limpa); } };
     const juntar = (chave, pedaco) => {
         const partes = (restos[chave] + pedaco).split(/\r?\n/);
         restos[chave] = /** @type {string} */ (partes.pop());
         partes.forEach(emitir);
     };
-    const acabar = fim => { if (terminou || cancelado) return; terminou = true; aoFim(fim); };
+    const acabar = fim => {
+        if (terminou || cancelado) return;
+        terminou = true;
+        if (acabouMal(fim)) registar({ cwd, script, argumentos, fim, linhas: ultimas });
+        aoFim(fim);
+    };
 
     const filho = criar(executavel, [script, ...argumentos], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     filho.stdout?.setEncoding('utf8').on('data', p => juntar('out', p));

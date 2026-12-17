@@ -111,3 +111,17 @@ test('515: um erro do site diz-se, sem código inventado', async () => {
         pedir: /** @type {any} */ (async () => new Response('{"erro":"esta chave não é de um tester aprovado"}', { status: 403 }))
     }), /não é de um tester aprovado/);
 });
+
+test('522: o diagnóstico leva o cli.log (os erros que a CLI mostrou), limpo como os outros registos', () => {
+    const { raiz, casa } = instalacao();
+    fs.writeFileSync(path.join(raiz, 'cli.log'), [
+        '[2026-12-17T11:53:00.000Z] autopiloto.js --listar: acabou com o código 1',
+        `  a entrar como uc${NUMERO}@student.uc.pt`,
+        `  Error: falhou em ${path.join(casa, 'sniper-2.1.0-beta.521', 'src', 'x.js')}`,
+        '  Maria Joana Silva - 2021123456<br>'
+    ].join('\n') + '\n');
+    const d = montarDiagnostico({ raiz, casa, agora: new Date('2026-12-17T12:00:00Z') });
+    assert.match(d.ficheiros['cli.log'], /autopiloto\.js --listar: acabou com o código 1/);
+    assert.match(d.ficheiros['cli.log'], /Error: falhou em/);
+    for (const segredo of ['Maria', NUMERO, '@student.uc.pt', casa]) assert.ok(!d.ficheiros['cli.log'].includes(segredo), `ficou: ${segredo}`);
+});

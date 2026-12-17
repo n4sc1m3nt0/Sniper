@@ -16,7 +16,7 @@ const { lerAcesso } = require('./atualizar.js');
 
 const LINHAS_DO_REGISTO = 200;
 const MAX_POR_FICHEIRO = 200 * 1024;
-const FICHEIROS = ['agendador.log', 'estado.json', 'agendador.estado.json', 'prontidao.estado.json'];
+const FICHEIROS = ['agendador.log', 'cli.log', 'estado.json', 'agendador.estado.json', 'prontidao.estado.json']; // R522: o cli.log tem os erros que a CLI mostrou
 const CABECALHO = /^[ \t]*(\p{L}[\p{L}'.\- ]*?\p{L})[ \t]+-[ \t]+\d{7,}/gmu;
 const EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[A-Za-z]{2,}/g;
 const NUMERO = /(?<![\w.])\d{9,}(?!\w)/g;

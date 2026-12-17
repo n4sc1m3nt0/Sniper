@@ -144,8 +144,43 @@ async function publicarNightly(pedido, env, ficheiro) {
     return json(201, { ficheiro: destino, sha256: await hex(dados) });
 }
 
-/** O diagnóstico de um tester aprovado (R515, D422). @param {Request} pedido @param {any} env */
-async function receberDiagnostico(pedido, env) {
+/**
+ * R522: o aviso ao dono de cada diagnóstico recebido. Leva o código, o tester, a versão, o canal, o nome dos registos e o comando que
+ * o descarrega; nunca o conteúdo dos registos. Uma falha no envio fica no registo do Worker e não estraga a receção.
+ * @param {any} env @param {string} codigo @param {string} email @param {Uint8Array} dados
+ */
+async function avisarDiagnostico(env, codigo, email, dados) {
+    if (!env.AVISO || !env.AVISO_PARA) return;
+    let d = {};
+    try { d = JSON.parse(new TextDecoder().decode(dados)) || {}; } catch { /* já foi conferido */ }
+    const texto = (/** @type {any} */ v) => (typeof v === 'string' ? v.slice(0, 80) : '?');
+    const ficheiros = d && typeof (/** @type {any} */ (d).ficheiros) === 'object' ? Object.keys(/** @type {any} */ (d).ficheiros) : [];
+    try {
+        await env.AVISO.send({
+            to: env.AVISO_PARA,
+            from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
+            subject: `Diagnóstico novo: ${codigo} (${email})`,
+            text: [
+                `${email} enviou um diagnóstico.`,
+                '',
+                `Código: ${codigo}`,
+                `Versão: ${texto(/** @type {any} */ (d).versao)} (canal ${texto(/** @type {any} */ (d).canal)})`,
+                `Sistema: ${texto(/** @type {any} */ (d).sistema)}`,
+                `Registos: ${ficheiros.length ? ficheiros.join(', ') : 'nenhum'}`,
+                '',
+                'Para o ler (na pasta site/ do Sniper):',
+                `npx wrangler r2 object get sniper-diagnosticos/${codigo}.json --remote --pipe`,
+                '',
+                'Apaga-se sozinho ao fim de 30 dias.'
+            ].join('\n')
+        });
+    } catch (e) {
+        console.error('aviso do diagnóstico falhou:', /** @type {any} */ (e)?.message || e);
+    }
+}
+
+/** O diagnóstico de um tester aprovado (R515, D422). @param {Request} pedido @param {any} env @param {{ waitUntil?: (p: Promise<any>) => void }} [ctx] */
+async function receberDiagnostico(pedido, env, ctx) {
     const chave = bearer(pedido);
     if (!chave) return json(401, { erro: 'falta a tua chave de tester' });
     const tester = await env.TESTERS.prepare('SELECT canais, email FROM testers WHERE chave_sha256 = ?1 AND estado = \'aprovado\'').bind(await sha256(chave)).first();
@@ -156,6 +191,8 @@ async function receberDiagnostico(pedido, env) {
     const aleatorio = crypto.getRandomValues(new Uint8Array(8));
     const codigo = [...aleatorio].map(b => LETRAS[b % LETRAS.length]).join('');
     await env.DIAGNOSTICOS.put(`${codigo}.json`, dados, { httpMetadata: { contentType: 'application/json' }, customMetadata: { tester: String(tester.email), recebido: new Date().toISOString() } });
+    const aviso = avisarDiagnostico(env, codigo, String(tester.email), dados);
+    if (ctx?.waitUntil) ctx.waitUntil(aviso); else await aviso;
     return json(201, { codigo });
 }
 
@@ -213,7 +250,7 @@ async function fetch(pedido, env, ctx) {
     if (caminho === '/api/conta/chave' && pedido.method === 'POST' && env.TESTERS) return novaChave(pedido, env); // R521
     if (caminho === '/api/conta' && pedido.method === 'DELETE' && env.TESTERS) return apagarConta(pedido, env);
     if (caminho === '/api/conta/inscrita' && pedido.method === 'POST') return contaInscrita(pedido, env, ctx);
-    if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
+    if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env, ctx);
     if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
     if (PAGINAS_DA_INSTALACAO.has(caminho) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return paginaDaInstalacao(pedido, env);
     if (caminho.startsWith('/a/')) { // R521: um 404 aqui não pode herdar o «imutável» dos ficheiros que existem
