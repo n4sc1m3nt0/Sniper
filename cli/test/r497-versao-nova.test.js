@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // R497 (D414, exceção do dono ao «100% local»): ao abrir, a CLI pede o latest.json do site (só leitura, sem dados teus) e, se houver uma
 // versão mais nova, o rodapé diz-o. Uma falha (sem rede, resposta estranha, tempo esgotado) é «sem aviso», nunca um erro.
@@ -21,11 +24,13 @@ const texto = q => q.replace(/\u001B\[[0-9;]*m/g, '');
 const ultima = q => texto(q).split('\n').filter(l => l.trim()).at(-1);
 
 test('R497: pede o latest.json do site do instalar.sh, e só diz a versão se for mais nova', async () => {
+    // R521: sem casa própria, o teste lia o ~/.config/sniper/acesso.json de quem o corre (um tester recebia o canal beta).
+    const casa = mkdtempSync(join(tmpdir(), 'sniper-r497-'));
     const pedidos = [];
     const obter = v => async url => { pedidos.push(url); return latest(v); };
-    assert.equal(await procurarVersaoNova({ atual: ATUAL, raiz: RAIZ, env: {}, obter: obter(NOVA) }), NOVA);
-    assert.equal(await procurarVersaoNova({ atual: ATUAL, raiz: RAIZ, env: {}, obter: obter(ATUAL) }), null);
-    assert.equal(await procurarVersaoNova({ atual: ATUAL, raiz: RAIZ, env: {}, obter: obter('2.1.0-beta.495') }), null);
+    assert.equal(await procurarVersaoNova({ atual: ATUAL, raiz: RAIZ, env: {}, casa, obter: obter(NOVA) }), NOVA);
+    assert.equal(await procurarVersaoNova({ atual: ATUAL, raiz: RAIZ, env: {}, casa, obter: obter(ATUAL) }), null);
+    assert.equal(await procurarVersaoNova({ atual: ATUAL, raiz: RAIZ, env: {}, casa, obter: obter('2.1.0-beta.495') }), null);
     assert.deepEqual([...new Set(pedidos)], ['https://rodrigonascimento.dev/latest.json']);
 });
 

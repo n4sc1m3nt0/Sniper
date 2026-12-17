@@ -14,8 +14,8 @@ test('521: os três modelos e os assuntos vão para os campos certos da API', ()
     assert.equal(d.mailer_subjects_confirmation, 'Confirma o teu email no sniper');
     assert.equal(d.mailer_subjects_reauthentication, 'Confirma a mudança na tua conta do sniper');
     for (const k of ['mailer_templates_magic_link_content', 'mailer_templates_confirmation_content', 'mailer_templates_reauthentication_content']) {
-        assert.match(d[k], /\{\{ \.Token \}\}/, k);
-        assert.doesNotMatch(d[k], /<!--/, `${k}: sem o comentário interno`);
+        assert.match(String(d[k]), /\{\{ \.Token \}\}/, k);
+        assert.doesNotMatch(String(d[k]), /<!--/, `${k}: sem o comentário interno`);
     }
 });
 

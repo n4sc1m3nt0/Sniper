@@ -20,6 +20,7 @@ export const EXCLUIDOS = Object.freeze([
     'comando', // R485: escreve ~/.local/bin/sniper e o ficheiro do shell, fora do projeto (D405)
     'lancar', // R492: publica a release no R2 (D410); é do agente, à ordem do dono
     'testers', // R514: aprova e revoga os beta testers no D1 do site (D420); só do dono
+    'supabase-auth', // R521: aplica a configuração da entrada das contas no Supabase (D431); só do dono
     'inscrever-agora', 'agendar', 'limpar', 'login-manual', 'capturar', 'ensaio', 'ensaio-caos', 'preflight',
     'verificar', 'deriva', 'listar', 'exportar', 'vigia', 'configurar', 'ler-plataforma', 'prontidao', 'vigia-plataforma', 'autopiloto', 'compatibilidade', 'otimizar', 'anonimizar',
     'test', 'cli:test', 'cli', 'check', 'typecheck', 'mock', 'medir-espaco', 'medir-abertura', 'postinstall'

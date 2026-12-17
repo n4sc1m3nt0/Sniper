@@ -64,7 +64,8 @@ function chaveDeAcesso() {
     }
 }
 
-async function pedir(/** @type {string} */ metodo, /** @type {any} */ corpo) {
+/** @param {string} metodo @param {any} [corpo] */
+async function pedir(metodo, corpo) {
     const r = await fetch(API, {
         method: metodo,
         headers: { authorization: `Bearer ${chaveDeAcesso()}`, 'content-type': 'application/json' },
