@@ -19,14 +19,16 @@ for (const botao of document.querySelectorAll<HTMLButtonElement>('[data-copiar]'
     });
 }
 
-const alvos = document.querySelectorAll<HTMLElement>('[data-versao]');
-if (alvos.length) {
-    fetch('/latest.json', { cache: 'no-cache' })
+// A versão mais recente de cada canal (R516): o stable no /latest.json, o beta e o nightly no latest.json da pasta deles, que é público.
+const alvos = [...document.querySelectorAll<HTMLElement>('[data-versao]')];
+for (const canal of new Set(alvos.map(a => a.dataset.canal ?? ''))) {
+    if (canal && canal !== 'beta' && canal !== 'nightly') continue;
+    fetch(canal ? `/${canal}/latest.json` : '/latest.json', { cache: 'no-cache' })
         .then(r => (r.ok ? r.json() : null))
         .then((dados: { versao?: unknown } | null) => {
-            const versao = typeof dados?.versao === 'string' && /^\d+\.\d+\.\d+(-beta\.\d+)?$/.test(dados.versao) ? dados.versao : null;
+            const versao = typeof dados?.versao === 'string' && /^\d+\.\d+\.\d+(-beta\.\d+(\.nightly\.\d{12})?)?$/.test(dados.versao) ? dados.versao : null;
             if (!versao) return;
-            for (const alvo of alvos) {
+            for (const alvo of alvos.filter(a => (a.dataset.canal ?? '') === canal)) {
                 const sitio = alvo.querySelector('[data-versao-texto]');
                 if (sitio) sitio.textContent = `v${versao}`;
                 alvo.dataset.versao = versao;

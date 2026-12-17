@@ -39,5 +39,17 @@ export const VERSOES: { versao: string; data: string; pontos: string[] }[] = [
     }
 ];
 
+/** As releases do canal beta, só para os beta testers (D419); a mais recente primeiro. As nightlies não se listam: há uma por noite. */
+export const VERSOES_BETA: { versao: string; data: string; pontos: string[] }[] = [
+    {
+        versao: '2.1.0-beta.515', data: '16 de dezembro de 2026',
+        pontos: [
+            'A primeira beta só para testers. O `sniper atualizar` passa a seguir o teu canal (stable, beta ou nightly) e diz-te quando a tua chave deixou de valer.',
+            '`sniper enviar-diagnostico`: mostra-te o fim dos registos sem o teu nome, o número, os emails nem os caminhos do teu computador e, se disseres que sim, envia-os ao dono. Recebes um código para lhe mandar.',
+            'O cabeçalho da CLI fica `sniper  │  ● MODO`. Os títulos passam a texto normal; só as etiquetas, como GRAVAÇÃO REAL ou EM POSIÇÃO, ficam em maiúsculas.'
+        ]
+    }
+];
+
 /** R514 (D420): para onde um tester escreve para sair da beta ou pedir que se apaguem os dados. O dono escolhe-o; vazio, o build recusa publicar. */
 export const CONTACTO_TESTERS = 'rodrigo@rodrigonascimento.dev';

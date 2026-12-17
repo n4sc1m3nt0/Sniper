@@ -14,7 +14,7 @@ const paginas = readdirSync(dist).filter(f => f.endsWith('.html'));
 const existe = caminho => {
     const p = caminho.split('#')[0].split('?')[0];
     if (p === '/' ) return existsSync(join(dist, 'index.html'));
-    if (['/latest.json', '/instalar.sh', '/NOTAS.md'].includes(p)) return true; // servidos pelo Worker, do R2
+    if (/^\/(?:(?:beta|nightly)\/)?(?:latest\.json|NOTAS\.md)$|^\/(?:beta\/)?instalar\.sh$/.test(p)) return true; // servidos pelo Worker, do R2 (R516: e os ficheiros públicos de cada canal)
     return existsSync(join(dist, p)) || existsSync(join(dist, `${p}.html`));
 };
 

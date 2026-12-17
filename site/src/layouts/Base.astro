@@ -1,12 +1,12 @@
 ---
 import '../styles/site.css';
-interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'versoes' | 'testers' | '' }
+interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'releases' | 'testers' | '' }
 const { titulo, descricao, pagina = '' } = Astro.props;
 const ligacoes = [
     { href: '/', nome: 'Início', id: 'inicio' },
     { href: '/instalar', nome: 'Instalar', id: 'instalar' },
     { href: '/seguranca', nome: 'Segurança', id: 'seguranca' },
-    { href: '/versoes', nome: 'Versões', id: 'versoes' },
+    { href: '/releases', nome: 'Releases', id: 'releases' },
     { href: '/testers', nome: 'Beta', id: 'testers' }
 ];
 const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
@@ -57,7 +57,7 @@ const oficial = new URL(Astro.url.pathname.replace(/(?:index)?\.html$/, ''), Ast
 <footer class="rodape">
   <div class="rodape-dentro">
   <p>Feito em Coimbra por um aluno, para alunos. Não é um projeto oficial nem tem ligação à Universidade de Coimbra.</p>
-  <p><a href="/versoes" data-versao><span data-versao-texto>Versões</span></a></p>
+  <p><a href="/releases" data-versao><span data-versao-texto>Releases</span></a></p>
   </div>
 </footer>
 <script src="../scripts/comum.ts"></script>

@@ -202,8 +202,13 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
 
 /* Versões */
 .versao { position: relative; padding: 1.8rem 1.6rem; margin-top: 1.4rem; border-radius: 16px; border: 1px solid var(--linha); background: color-mix(in srgb, var(--superficie) 80%, transparent); }
-.versao:first-of-type { background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; border-color: transparent; }
-.versao h2 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.canal .versao:first-of-type { background: linear-gradient(var(--superficie), var(--superficie)) padding-box, var(--gradiente) border-box; border-color: transparent; }
+.versao h3 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.canal { margin-top: 3rem; }
+.canal > h2 { margin-bottom: .4rem; }
+.canais { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
+.canais li { display: flex; gap: .6rem; align-items: baseline; }
+.canais [data-versao] { color: var(--secundario); font-size: .85rem; font-family: var(--mono, monospace); }
 .versao .data { color: var(--secundario); margin-bottom: .6rem; font-size: .82rem; }
 .etiqueta { display: inline-block; font-size: .7rem; font-weight: 800; color: var(--fundo); background: var(--gradiente); border-radius: 999px; padding: .15rem .6rem; margin-left: .7rem; vertical-align: .35em; letter-spacing: 0; }
 
