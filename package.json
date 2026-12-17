@@ -43,7 +43,8 @@
     "mock": "node mock/servidor.js",
     "ensaio": "node src/testarFluxoSemelhante.js",
     "ensaio-caos": "node src/ensaioCaos.js",
-    "postinstall": "npm --prefix cli ci --no-audit --no-fund"
+    "postinstall": "npm --prefix cli ci --no-audit --no-fund",
+    "supabase-auth": "node scripts/supabase-auth.js"
   },
   "type": "commonjs",
   "dependencies": {
