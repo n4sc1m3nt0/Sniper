@@ -13,3 +13,10 @@ export const SEGUNDOS = '0,7';
 
 /** R514 (D420): para onde um tester escreve para sair da beta ou pedir que se apaguem os dados. O dono escolhe-o; vazio, o build recusa publicar. */
 export const CONTACTO_TESTERS = 'rodrigo@rodrigonascimento.dev';
+
+/**
+ * R521 (D431): o projeto Supabase das contas dos testers. O endereço e a chave publicável são públicos por natureza (vão para o
+ * browser); quem decide o que cada um vê são as regras da base de dados (supabase/migrations). A chave secreta nunca vem para aqui.
+ */
+export const SUPABASE_URL = 'https://kdugwsihfujrjrxixdvm.supabase.co';
+export const SUPABASE_PUBLICAVEL = 'sb_publishable_UYLGN6MIjniI2Hucwjt2fQ_4gBK9bAg';

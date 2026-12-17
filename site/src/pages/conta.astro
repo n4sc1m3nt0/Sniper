@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACTO_TESTERS } from '../dados';
+// R521 (D431): a conta dos beta testers. Entra-se com uma passkey; o código por email serve para a primeira vez e para recuperar o
+// acesso; a palavra-passe só existe com o segundo fator. Tudo o que esta página mostra vem do Supabase com a sessão da própria
+// pessoa, e as regras da base de dados decidem o que ela vê. A chave de download pede-se ao Worker (`/api/conta/chave`).
+---
+<Base titulo="A tua conta" descricao="A conta dos beta testers do sniper: o teu acesso, a tua chave e a segurança da conta." pagina="conta">
+<div class="pagina leitura conta">
+  <h1 class="cabeca-pagina entra"><span class="brilho">A tua conta</span></h1>
+  <noscript><p class="entrada">A conta precisa de JavaScript ligado.</p></noscript>
+  <p class="entrada" data-sem-contas hidden>As contas ainda não estão abertas. Entretanto, a inscrição em <a href="/testers">Beta</a> continua a funcionar.</p>
+  <p class="entrada" data-a-carregar>A abrir a tua conta…</p>
+
+  <section data-vista="entrar" hidden aria-labelledby="titulo-entrar">
+    <h2 id="titulo-entrar" class="saltar-leitor">Entrar</h2>
+    <p class="entrada">Para quem testa as versões beta. Ainda não tens conta? <a href="/testers">Inscreve-te</a>.</p>
+    <div class="caixa-conta">
+      <button type="button" class="botao" data-passkey-entrar>Entrar com passkey</button>
+      <p class="nota">Com o Face ID, o Touch ID, uma chave física ou o teu gestor de palavras-passe.</p>
+    </div>
+
+    <form class="inscricao" data-form-codigo novalidate>
+      <label for="email-codigo">Sem passkey neste dispositivo? Recebe um código por email</label>
+      <input id="email-codigo" name="email" type="email" required maxlength="254" autocomplete="username webauthn">
+      <div data-passo-codigo hidden>
+        <label for="codigo">O código de 6 algarismos que te enviámos</label>
+        <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+      </div>
+      <button type="submit" data-botao-codigo>Enviar código</button>
+    </form>
+
+    <details class="alternativa">
+      <summary>Entrar com palavra-passe</summary>
+      <form class="inscricao" data-form-palavra novalidate>
+        <label for="email-palavra">Email</label>
+        <input id="email-palavra" name="email" type="email" required maxlength="254" autocomplete="username">
+        <label for="palavra">Palavra-passe</label>
+        <input id="palavra" name="palavra" type="password" required autocomplete="current-password">
+        <button type="submit">Entrar</button>
+      </form>
+      <p class="nota">Só existe para quem ativou o segundo fator: a seguir pedimos o código da tua aplicação de autenticação.</p>
+    </details>
+  </section>
+
+  <section data-vista="fator" hidden aria-labelledby="titulo-fator">
+    <h2 id="titulo-fator">Segundo fator</h2>
+    <form class="inscricao" data-form-fator novalidate>
+      <label for="codigo-fator">O código de 6 algarismos da tua aplicação de autenticação</label>
+      <input id="codigo-fator" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <button type="submit">Confirmar</button>
+    </form>
+  </section>
+
+  <section data-vista="portal" hidden>
+    <p class="entrada">Entraste como <strong data-email></strong>.</p>
+
+    <div class="caixa-conta destaque" data-convite-passkey hidden>
+      <p><strong>Cria uma passkey.</strong> Da próxima vez entras com o Face ID, o Touch ID ou o gestor de palavras-passe, sem esperar por um código. É também a forma mais segura: não funciona num site falso.</p>
+      <button type="button" class="botao" data-passkey-nova>Criar uma passkey</button>
+    </div>
+
+    <h2>O teu acesso</h2>
+    <dl class="ficha">
+      <dt>Estado</dt><dd data-estado></dd>
+      <dt>Canais</dt><dd data-canais></dd>
+      <dt>Sistema</dt><dd data-sistema></dd>
+    </dl>
+    <p data-pendente hidden>A tua inscrição está à espera de aprovação. Quando for aprovada, recebes um email e a chave passa a estar aqui.</p>
+    <p data-revogado hidden>O teu acesso foi revogado. Se achas que é um engano, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>.</p>
+    <div data-chave hidden>
+      <p>A chave instala e atualiza as versões dos teus canais. Gerar uma nova faz a anterior deixar de valer: o sniper que já instalaste pede-ta no próximo <code>sniper atualizar</code>.</p>
+      <button type="button" class="botao" data-gerar-chave>Gerar a minha chave</button>
+      <div data-chave-nova hidden>
+        <div class="comando">
+          <pre id="comando-chave"></pre>
+          <button type="button" class="copiar" data-copiar="comando-chave" aria-label="Copiar o comando" title="Copiar">
+            <svg class="copia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+            <svg class="feito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button>
+          <span class="saltar-leitor" role="status" aria-live="polite" data-estado-copia></span>
+        </div>
+        <p class="nota">Só a mostramos agora: guardamos apenas uma impressão digital dela. Cola o comando no Terminal (macOS ou Linux). O resto está no <a href="/testers/guia">guia dos testers</a>.</p>
+      </div>
+    </div>
+
+    <h2>Segurança</h2>
+    <h3>Passkeys</h3>
+    <ul class="lista-conta" data-passkeys></ul>
+    <button type="button" class="secundario" data-passkey-nova>Adicionar uma passkey</button>
+
+    <h3>Segundo fator</h3>
+    <p data-fator-estado></p>
+    <button type="button" class="secundario" data-fator-ativar hidden>Ativar o segundo fator</button>
+    <div data-fator-novo hidden>
+      <p>Lê o código QR com a tua aplicação de autenticação (1Password, Google Authenticator, Authy…), ou escreve a chave à mão:</p>
+      <div class="qr" data-qr></div>
+      <p><code class="segredo" data-segredo></code></p>
+      <form class="inscricao" data-form-fator-novo novalidate>
+        <label for="codigo-fator-novo">O código de 6 algarismos que a aplicação mostra</label>
+        <input id="codigo-fator-novo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        <button type="submit">Ativar</button>
+      </form>
+    </div>
+
+    <h3>Palavra-passe</h3>
+    <p data-palavra-sem-fator>Para definir uma palavra-passe, ativa primeiro o segundo fator. Assim, quem a descobrir não entra só com ela.</p>
+    <form class="inscricao" data-form-palavra-nova hidden novalidate>
+      <label for="palavra-nova">Palavra-passe nova (12 caracteres ou mais)</label>
+      <input id="palavra-nova" name="palavra" type="password" minlength="12" maxlength="72" required autocomplete="new-password">
+      <button type="submit">Guardar a palavra-passe</button>
+    </form>
+
+    <h2>Sessão</h2>
+    <div class="acoes">
+      <button type="button" class="secundario" data-sair>Terminar sessão</button>
+      <button type="button" class="secundario" data-sair-todos>Terminar a sessão em todos os dispositivos</button>
+    </div>
+
+    <h2>Sair da beta</h2>
+    <p>Apaga a tua conta e os teus dados, e a tua chave deixa de valer no mesmo instante. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
+    <button type="button" class="perigo" data-apagar>Apagar a minha conta</button>
+  </section>
+
+  <p class="mensagem" role="status" aria-live="polite" data-mensagem></p>
+</div>
+<script src="../scripts/conta.ts"></script>
+</Base>

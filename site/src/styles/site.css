@@ -262,3 +262,39 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
     .sessao { min-height: 0; padding: 1rem; }
     .sessao li { column-gap: .6rem; }
 }
+
+/* A conta dos testers (R521) */
+.conta h3 { margin: 1.6rem 0 .5rem; font-size: 1rem; }
+.caixa-conta { margin: 1.6rem 0; padding: 1.4rem 1.6rem; border: 1px solid var(--linha); border-radius: 16px; background: color-mix(in srgb, var(--superficie) 80%, transparent); }
+.caixa-conta.destaque { border-color: color-mix(in srgb, var(--marca) 55%, var(--linha)); }
+.caixa-conta p { margin: 0 0 1rem; }
+.caixa-conta .nota { margin: .8rem 0 0; }
+.conta .nota, .inscricao + .nota { font-size: .88rem; color: var(--secundario); }
+.conta button.botao { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.conta button.secundario, .conta button.perigo { font: inherit; font-size: .9rem; color: var(--texto); background: none; border: 1px solid var(--linha); border-radius: 8px; padding: .5rem 1rem; cursor: pointer; }
+.conta button.secundario:hover { border-color: var(--secundario); }
+.conta button.perigo { color: var(--marca); border-color: color-mix(in srgb, var(--marca) 50%, transparent); }
+.conta button.perigo:hover { background: color-mix(in srgb, var(--marca) 10%, transparent); }
+.conta button.pequeno { font-size: .8rem; padding: .25rem .7rem; }
+.conta button:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+.conta button:disabled, .inscricao button:disabled { opacity: .55; cursor: progress; }
+.inscricao input[type="text"], .inscricao input[type="password"] { font: inherit; color: var(--texto); background: var(--fundo-fundo); border: 1px solid var(--linha); border-radius: 8px; padding: .6rem .8rem; }
+.inscricao input[inputmode="numeric"] { font-family: var(--mono); letter-spacing: .3em; max-width: 10rem; }
+.inscricao input:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; border-color: transparent; }
+.inscricao [data-passo-codigo] { display: grid; gap: .7rem; }
+.inscricao [data-passo-codigo][hidden] { display: none; }
+.alternativa { margin: 1rem 0; }
+.alternativa summary { cursor: pointer; color: var(--secundario); }
+.alternativa summary:hover { color: var(--texto); }
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.4rem; margin: 1rem 0; }
+.ficha dt { color: var(--secundario); }
+.ficha dd { margin: 0; }
+.lista-conta { list-style: none; margin: .5rem 0 1rem; padding: 0; display: grid; gap: .5rem; }
+.lista-conta li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem .9rem; border: 1px solid var(--linha); border-radius: 10px; }
+.acoes { display: flex; flex-wrap: wrap; gap: .6rem; }
+.qr { width: 12rem; padding: .6rem; background: #fff; border-radius: 10px; }
+.qr svg { display: block; width: 100%; height: auto; }
+.segredo { font-family: var(--mono); overflow-wrap: anywhere; }
+.mensagem { min-height: 1.5em; color: var(--sucesso); }
+.mensagem.erro { color: var(--marca); }
+.mensagem:empty { display: none; }

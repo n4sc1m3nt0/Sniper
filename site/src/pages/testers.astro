@@ -5,9 +5,9 @@ import { CONTACTO_TESTERS } from '../dados';
 <Base titulo="Beta testers" descricao="Inscreve-te para testar as versões beta do sniper antes de toda a gente." pagina="testers">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Beta testers</span></h1>
-  <p class="entrada entra">As novidades saem primeiro em versões beta, só para quem testa. Inscreve-te, e quando o teu acesso for aprovado recebes por email uma chave pessoal para as instalar.</p>
+  <p class="entrada entra">As novidades saem primeiro em versões beta, só para quem testa. Inscreve-te: crias a tua conta, e quando o teu acesso for aprovado a tua chave pessoal fica lá, com o comando para instalar. Já tens conta? <a href="/conta">Entra</a>.</p>
 
-  <form class="inscricao" method="post" action="/api/testers">
+  <form class="inscricao" method="post" action="/api/testers" data-inscricao>
     <label for="email">Email</label>
     <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
     <fieldset>
@@ -17,13 +17,18 @@ import { CONTACTO_TESTERS } from '../dados';
     </fieldset>
     <div class="armadilha" aria-hidden="true"><label for="site">Não preenchas este campo</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
     <label class="opcao"><input type="checkbox" name="aceito" value="sim" required> Li a nota de privacidade abaixo e aceito.</label>
-    <button type="submit">Inscrever-me</button>
+    <div data-passo-codigo hidden>
+      <label for="codigo">O código de 6 algarismos que te enviámos por email</label>
+      <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+    </div>
+    <button type="submit" data-botao>Inscrever-me</button>
+    <p class="mensagem" role="status" aria-live="polite" data-mensagem></p>
   </form>
 
   <h2>Como funciona</h2>
   <ol class="percurso">
-    <li><strong>Inscreves-te</strong><p>Ficas na lista de espera. Nada é instalado nem enviado do teu computador.</p></li>
-    <li><strong>Recebes a chave</strong><p>Quando o acesso for aprovado, recebes por email uma chave só tua e o comando para instalar.</p></li>
+    <li><strong>Inscreves-te</strong><p>Confirmas o email com um código e crias uma passkey para entrares na tua conta. Ficas na lista de espera; nada é instalado nem enviado do teu computador.</p></li>
+    <li><strong>Recebes a chave</strong><p>Quando o acesso for aprovado, avisamos-te por email, e a chave só tua e o comando para instalar ficam na tua <a href="/conta">conta</a>.</p></li>
     <li><strong>Testas e contas como correu</strong><p>O <a href="/testers/guia">guia dos testers</a> explica como instalar, atualizar e enviar um diagnóstico quando algo corre mal.</p></li>
   </ol>
 
@@ -36,11 +41,13 @@ import { CONTACTO_TESTERS } from '../dados';
 
   <h2 id="privacidade">Nota de privacidade</h2>
   <ul class="pontos">
-    <li>Guardamos o teu email, o sistema que escolheste e a data da inscrição. Mais nada: nem o IP, nem o browser.</li>
+    <li>Guardamos o teu email, o sistema que escolheste e a data da inscrição, e, se as criares, as tuas passkeys e o segundo fator (só a parte pública e o segredo do código, nunca a tua impressão digital nem o rosto).</li>
+    <li>As contas ficam no Supabase, na Irlanda (União Europeia). Para te proteger, o Supabase regista os acessos à conta, com o IP, durante o tempo que precisa para a segurança do serviço. Os códigos de entrada chegam-te pelo Resend, que só recebe o teu email para os enviar. O site em si não guarda o IP nem o browser.</li>
     <li>Servem só para aprovar o teu acesso, enviar-te a chave e falar contigo sobre a beta. Nunca são partilhados nem usados para publicidade.</li>
     <li>Ficam guardados enquanto estiveres na beta. A chave guarda-se só como uma impressão digital (sha256), que não deixa recuperá-la.</li>
     <li>Se enviares um diagnóstico, vai só o que o <code>sniper enviar-diagnostico</code> te mostrou antes de dizeres que sim: a versão, o sistema e o fim dos registos, sem o teu nome, o número, os emails nem os segredos. Fica num sítio privado e apaga-se sozinho ao fim de 30 dias.</li>
-    <li>Para saíres da beta ou apagares os teus dados, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. Apagamos tudo em 30 dias, no máximo.</li>
+    <li>Para saíres da beta, apaga a conta na página <a href="/conta">Conta</a>: a chave deixa de valer e os teus dados apagam-se no mesmo instante. Também podes escrever para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. Apagamos tudo em 30 dias, no máximo.</li>
   </ul>
 </div>
+<script src="../scripts/inscricao.ts"></script>
 </Base>

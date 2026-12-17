@@ -67,9 +67,23 @@ for (const f of ['testers.html']) {
     const html = existsSync(join(dist, f)) ? readFileSync(join(dist, f), 'utf8') : '';
     if (!/href="mailto:[^"@]+@[^"]+"/.test(html)) erros.push(`${f}: a nota de privacidade não tem o contacto (CONTACTO_TESTERS em src/dados.ts)`);
 }
+// Os scripts só pedem a este site e, desde a R521 (D431), ao projeto Supabase das contas (SUPABASE_URL em src/dados.ts). Na
+// biblioteca do Supabase há endereços que nunca se pedem: as ligações das mensagens para o GitHub e o localhost por omissão.
+const projetoSupabase = (/export const SUPABASE_URL = '([^']*)'/.exec(readFileSync(new URL('../src/dados.ts', import.meta.url), 'utf8')) || [])[1] || '';
+if (projetoSupabase && !/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(projetoSupabase)) erros.push(`SUPABASE_URL não é o endereço de um projeto Supabase: ${projetoSupabase}`);
+if (projetoSupabase) {
+    const csp = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+    if (!new RegExp(`connect-src 'self' ${projetoSupabase.replace(/\./g, '\\.')};`).test(csp)) erros.push('a CSP (public/_headers) não deixa ligar ao projeto Supabase de src/dados.ts');
+    const vars = JSON.parse(readFileSync(new URL('../wrangler.json', import.meta.url), 'utf8')).vars || {};
+    if (vars.SUPABASE_URL !== projetoSupabase) erros.push('o SUPABASE_URL do Worker (wrangler.json) não é o de src/dados.ts');
+}
 for (const f of readdirSync(join(dist, 'a'))) {
     const t = readFileSync(join(dist, 'a', f), 'utf8');
-    for (const [, url] of t.matchAll(/https?:\/\/[a-z0-9.-]+/gi)) if (!/rodrigonascimento\.dev|www\.w3\.org/.test(url)) erros.push(`a/${f}: pede ${url}`);
+    for (const [url] of t.matchAll(/https?:\/\/[a-z0-9.-]+(:\d+)?/gi)) {
+        if (/^https:\/\/(www\.)?rodrigonascimento\.dev$|^http:\/\/www\.w3\.org$/.test(url) || (projetoSupabase && url === projetoSupabase)) continue;
+        if (/^supabase\./.test(f) && /^https:\/\/github\.com$|^http:\/\/localhost:9999$/.test(url)) continue;
+        erros.push(`a/${f}: pede ${url}`);
+    }
 }
 
 const dados = readFileSync(new URL('../src/dados.ts', import.meta.url), 'utf8');

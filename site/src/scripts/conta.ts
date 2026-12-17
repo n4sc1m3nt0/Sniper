@@ -1,0 +1,236 @@
+// R521 (D431): a página da conta. Três vistas: entrar (passkey, código por email, palavra-passe), o segundo fator de quem entrou com
+// a palavra-passe, e o portal (o acesso, a chave, a segurança da conta).
+import type { Session } from '@supabase/supabase-js';
+import { contasAbertas, supabase, emPortugues } from './supabase';
+
+const $ = <T extends HTMLElement = HTMLElement>(seletor: string) => document.querySelector<T>(seletor)!;
+const todos = <T extends HTMLElement = HTMLElement>(seletor: string) => [...document.querySelectorAll<T>(seletor)];
+const mensagem = $('[data-mensagem]');
+const dizer = (texto: string, erro = false) => { mensagem.textContent = texto; mensagem.classList.toggle('erro', erro); };
+const vista = (nome: 'entrar' | 'fator' | 'portal' | null) => {
+    $('[data-a-carregar]').hidden = true;
+    for (const v of todos('[data-vista]')) v.hidden = v.dataset.vista !== nome;
+};
+/** Corre uma ação com o botão desligado, e diz o erro em português. */
+async function acao(botao: HTMLButtonElement | null, fazer: () => Promise<void>) {
+    if (botao) botao.disabled = true;
+    dizer('');
+    try { await fazer(); } catch (e) { dizer(emPortugues(e), true); } finally { if (botao) botao.disabled = false; }
+}
+const falhou = (erro: unknown) => { if (erro) throw erro; };
+const data = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+
+if (!contasAbertas) {
+    $('[data-a-carregar]').hidden = true;
+    $('[data-sem-contas]').hidden = false;
+} else {
+    const sb = supabase();
+
+    /** Decide a vista pela sessão: sem sessão, entrar; com palavra-passe e o segundo fator por confirmar, o fator; senão o portal. */
+    async function abrir(sessao: Session | null) {
+        if (!sessao) return vista('entrar');
+        const { data: nivel } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (nivel && nivel.nextLevel === 'aal2' && nivel.currentLevel !== 'aal2') {
+            vista('fator');
+            $<HTMLInputElement>('#codigo-fator').focus();
+            return;
+        }
+        vista('portal');
+        await portal(sessao);
+    }
+
+    // Entrar com passkey.
+    $<HTMLButtonElement>('[data-passkey-entrar]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        const { data: d, error } = await sb.auth.signInWithPasskey();
+        falhou(error);
+        await abrir(d?.session ?? (await sb.auth.getSession()).data.session);
+    }));
+
+    // Código por email: primeiro pede-se, depois confirma-se. Só para contas que já existem (a inscrição cria-as).
+    const formCodigo = $<HTMLFormElement>('[data-form-codigo]');
+    formCodigo.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const email = $<HTMLInputElement>('#email-codigo').value.trim().toLowerCase();
+        const passo = $('[data-passo-codigo]');
+        const botao = $<HTMLButtonElement>('[data-botao-codigo]');
+        acao(botao, async () => {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('escreve um email válido');
+            if (passo.hidden) {
+                const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+                falhou(error);
+                passo.hidden = false;
+                botao.textContent = 'Entrar';
+                $<HTMLInputElement>('#codigo').focus();
+                dizer(`Enviámos um código para ${email}. Vê também o spam.`);
+                return;
+            }
+            const codigo = $<HTMLInputElement>('#codigo').value.trim();
+            if (!/^\d{6}$/.test(codigo)) throw new Error('o código tem 6 algarismos');
+            const { data: d, error } = await sb.auth.verifyOtp({ email, token: codigo, type: 'email' });
+            falhou(error);
+            await abrir(d.session);
+        });
+    });
+
+    // Palavra-passe, seguida do segundo fator.
+    $<HTMLFormElement>('[data-form-palavra]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const form = ev.currentTarget as HTMLFormElement;
+        acao(form.querySelector('button'), async () => {
+            const { data: d, error } = await sb.auth.signInWithPassword({ email: $<HTMLInputElement>('#email-palavra').value.trim().toLowerCase(), password: $<HTMLInputElement>('#palavra').value });
+            falhou(error);
+            $<HTMLInputElement>('#palavra').value = '';
+            await abrir(d.session);
+        });
+    });
+    $<HTMLFormElement>('[data-form-fator]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const form = ev.currentTarget as HTMLFormElement;
+        acao(form.querySelector('button'), async () => {
+            const { data: fatores, error: e1 } = await sb.auth.mfa.listFactors();
+            falhou(e1);
+            const totp = fatores?.totp?.[0];
+            if (!totp) throw new Error('esta conta não tem o segundo fator ativo: entra com a passkey ou o código por email');
+            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: totp.id, code: $<HTMLInputElement>('#codigo-fator').value.trim() });
+            falhou(error);
+            await abrir((await sb.auth.getSession()).data.session);
+        });
+    });
+
+    /** O portal: o perfil (lido com a sessão; as regras da base de dados só deixam ver o próprio), as passkeys e o segundo fator. */
+    async function portal(sessao: Session) {
+        $('[data-email]').textContent = sessao.user.email ?? '';
+        const { data: perfil, error } = await sb.from('perfis').select('estado, canais, sistema, criado').eq('id', sessao.user.id).maybeSingle();
+        if (error) dizer(emPortugues(error), true);
+        const estados: Record<string, string> = { pendente: 'À espera de aprovação', aprovado: 'Aprovado', revogado: 'Revogado' };
+        $('[data-estado]').textContent = perfil ? (estados[perfil.estado] ?? perfil.estado) : '—';
+        $('[data-canais]').textContent = perfil ? (perfil.canais as string[]).join(', ') : '—';
+        $('[data-sistema]').textContent = perfil ? (perfil.sistema === 'mac' ? 'macOS' : 'Linux') : '—';
+        $('[data-pendente]').hidden = perfil?.estado !== 'pendente';
+        $('[data-revogado]').hidden = perfil?.estado !== 'revogado';
+        $('[data-chave]').hidden = perfil?.estado !== 'aprovado';
+        await seguranca();
+    }
+
+    async function seguranca() {
+        const { data: lista } = await sb.auth.passkey.list();
+        const passkeys = (lista as { id: string; friendly_name?: string; created_at: string; last_used_at?: string }[] | null) ?? [];
+        const ul = $('[data-passkeys]');
+        ul.replaceChildren();
+        for (const p of passkeys) {
+            const li = document.createElement('li');
+            const texto = document.createElement('span');
+            texto.textContent = `${p.friendly_name || 'Passkey'}: criada a ${data(p.created_at)}${p.last_used_at ? `, usada a ${data(p.last_used_at)}` : ''}`;
+            const apagar = document.createElement('button');
+            apagar.type = 'button';
+            apagar.className = 'secundario pequeno';
+            apagar.textContent = 'Apagar';
+            apagar.addEventListener('click', () => acao(apagar, async () => {
+                if (passkeys.length === 1 && !confirm('É a tua única passkey. Depois disto, entras com o código por email. Apagar?')) return;
+                const { error } = await sb.auth.passkey.delete({ passkeyId: p.id });
+                falhou(error);
+                dizer('Passkey apagada.');
+                await seguranca();
+            }));
+            li.append(texto, apagar);
+            ul.append(li);
+        }
+        if (!passkeys.length) {
+            const li = document.createElement('li');
+            li.textContent = 'Ainda não tens nenhuma.';
+            ul.append(li);
+        }
+        $('[data-convite-passkey]').hidden = passkeys.length > 0;
+
+        const { data: fatores } = await sb.auth.mfa.listFactors();
+        const ativo = (fatores?.totp ?? []).length > 0;
+        $('[data-fator-estado]').textContent = ativo
+            ? 'Ativo: quem entrar com a palavra-passe tem de dar também o código da aplicação de autenticação.'
+            : 'Desligado. Só é preciso para entrar com palavra-passe.';
+        $('[data-fator-ativar]').hidden = ativo;
+        $('[data-palavra-sem-fator]').hidden = ativo;
+        $('[data-form-palavra-nova]').hidden = !ativo;
+    }
+
+    for (const b of todos<HTMLButtonElement>('[data-passkey-nova]')) {
+        b.addEventListener('click', () => acao(b, async () => {
+            const { error } = await sb.auth.registerPasskey();
+            falhou(error);
+            dizer('Passkey criada. Da próxima vez, entra com ela.');
+            await seguranca();
+        }));
+    }
+
+    // A chave de download: o Worker gera-a e mostra-a uma vez.
+    $<HTMLButtonElement>('[data-gerar-chave]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        const token = (await sb.auth.getSession()).data.session?.access_token;
+        const r = await fetch('/api/conta/chave', { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+        const corpo = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(corpo.erro ?? `o site respondeu ${r.status}`);
+        $('#comando-chave').textContent = corpo.comando;
+        $('[data-chave-nova]').hidden = false;
+        dizer('A tua chave nova está pronta.');
+    }));
+
+    // O segundo fator (TOTP).
+    let fatorNovo = '';
+    $<HTMLButtonElement>('[data-fator-ativar]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        const { data: d, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `sniper ${new Date().toISOString().slice(0, 10)}` });
+        falhou(error);
+        fatorNovo = d!.id;
+        const svg = new DOMParser().parseFromString(decodeURIComponent(d!.totp.qr_code.replace(/^[^<]*/, '')), 'image/svg+xml').documentElement;
+        for (const perigoso of svg.querySelectorAll('script, foreignObject')) perigoso.remove();
+        $('[data-qr]').replaceChildren(document.importNode(svg, true));
+        $('[data-segredo]').textContent = d!.totp.secret;
+        $('[data-fator-novo]').hidden = false;
+        $<HTMLInputElement>('#codigo-fator-novo').focus();
+    }));
+    $<HTMLFormElement>('[data-form-fator-novo]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const form = ev.currentTarget as HTMLFormElement;
+        acao(form.querySelector('button'), async () => {
+            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: fatorNovo, code: $<HTMLInputElement>('#codigo-fator-novo').value.trim() });
+            falhou(error);
+            $('[data-fator-novo]').hidden = true;
+            dizer('Segundo fator ativo.');
+            await seguranca();
+        });
+    });
+
+    $<HTMLFormElement>('[data-form-palavra-nova]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const form = ev.currentTarget as HTMLFormElement;
+        acao(form.querySelector('button'), async () => {
+            const campo = $<HTMLInputElement>('#palavra-nova');
+            if (campo.value.length < 12) throw new Error('a palavra-passe precisa de 12 caracteres ou mais');
+            const { error } = await sb.auth.updateUser({ password: campo.value });
+            falhou(error);
+            campo.value = '';
+            dizer('Palavra-passe guardada.');
+        });
+    });
+
+    $<HTMLButtonElement>('[data-sair]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        await sb.auth.signOut({ scope: 'local' });
+        vista('entrar');
+        dizer('Sessão terminada.');
+    }));
+    $<HTMLButtonElement>('[data-sair-todos]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        const { error } = await sb.auth.signOut({ scope: 'global' });
+        falhou(error);
+        vista('entrar');
+        dizer('Sessão terminada em todos os dispositivos.');
+    }));
+    $<HTMLButtonElement>('[data-apagar]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        if (!confirm('Apagar a tua conta? A chave deixa de valer e os teus dados apagam-se. Não se pode desfazer.')) return;
+        const token = (await sb.auth.getSession()).data.session?.access_token;
+        const r = await fetch('/api/conta', { method: 'DELETE', headers: { authorization: `Bearer ${token}` } });
+        const corpo = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(corpo.erro ?? `o site respondeu ${r.status}`);
+        await sb.auth.signOut({ scope: 'local' });
+        vista('entrar');
+        dizer('A tua conta foi apagada.');
+    }));
+
+    sb.auth.getSession().then(({ data: d }) => abrir(d.session)).catch(e => { vista('entrar'); dizer(emPortugues(e), true); });
+}

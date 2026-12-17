@@ -60,5 +60,9 @@
         "avisos@rodrigonascimento.dev"
       ]
     }
-  ]
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://kdugwsihfujrjrxixdvm.supabase.co",
+    "SUPABASE_PUBLICAVEL": "sb_publishable_UYLGN6MIjniI2Hucwjt2fQ_4gBK9bAg"
+  }
 }

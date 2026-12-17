@@ -16,6 +16,7 @@
 
 import { paginaReleases, notasPorLer } from './releases-html.mjs';
 import historico from '../src/historico-releases.js';
+import { novaChave, apagarConta, contaInscrita } from './contas.mjs';
 
 const VERSAO = '\\d+\\.\\d+\\.\\d+(?:-beta\\.\\d+(?:\\.nightly\\.\\d{12})?)?';
 const FICHEIRO = new RegExp(`^(instalar\\.sh|latest\\.json|releases\\.json|NOTAS\\.md|sniper-v${VERSAO}\\.zip(?:\\.sha256|\\.sig)?)$`);
@@ -209,6 +210,9 @@ async function fetch(pedido, env, ctx) {
     const caminho = new URL(pedido.url).pathname;
     if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env, ctx);
     if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
+    if (caminho === '/api/conta/chave' && pedido.method === 'POST' && env.TESTERS) return novaChave(pedido, env); // R521
+    if (caminho === '/api/conta' && pedido.method === 'DELETE' && env.TESTERS) return apagarConta(pedido, env);
+    if (caminho === '/api/conta/inscrita' && pedido.method === 'POST') return contaInscrita(pedido, env, ctx);
     if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
     if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
     if (PAGINAS_DA_INSTALACAO.has(caminho) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return paginaDaInstalacao(pedido, env);
