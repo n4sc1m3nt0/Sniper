@@ -208,8 +208,17 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
 .canal > h2 { margin-bottom: .4rem; }
 .canais { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
 .canais li { display: flex; gap: .6rem; align-items: baseline; }
-.canais [data-versao] { color: var(--secundario); font-size: .85rem; font-family: var(--mono, monospace); }
-.versao .data { color: var(--secundario); margin-bottom: .6rem; font-size: .82rem; }
+.canais li > span { color: var(--secundario); font-size: .85rem; font-family: var(--mono, monospace); }
+.versao h3 { overflow-wrap: anywhere; }
+.versao .data { color: var(--secundario); margin: 0; font-size: .82rem; }
+.versao .onde { margin: .2rem 0 .8rem; font-size: .88rem; color: var(--secundario); }
+.versao .ficha { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: 1rem 0 0; font-size: .78rem; color: var(--secundario); }
+.versao .ficha code { font-size: .78rem; }
+.versao details.notas { margin-top: .4rem; border-top: 1px solid var(--linha); padding-top: .8rem; }
+.versao details.notas summary { cursor: pointer; color: var(--marca); font-weight: 700; font-size: .9rem; }
+.versao details.notas h4 { margin: 1.2rem 0 .2rem; font-size: .95rem; }
+.versao details.notas ul.pontos li { margin: .4rem 0; font-size: .9rem; }
+.vazio { margin-top: 1.4rem; padding: 1.4rem 1.6rem; border-radius: 16px; border: 1px dashed var(--linha); color: var(--secundario); }
 .etiqueta { display: inline-block; font-size: .7rem; font-weight: 800; color: var(--fundo); background: var(--gradiente); border-radius: 999px; padding: .15rem .6rem; margin-left: .7rem; vertical-align: .35em; letter-spacing: 0; }
 
 /* Aparecer ao entrar no ecrã (só com JavaScript; sem ele tudo fica visível). */

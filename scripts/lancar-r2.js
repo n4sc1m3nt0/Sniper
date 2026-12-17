@@ -12,13 +12,16 @@
 //      instalador nunca vê uma versão cujos ficheiros ainda não chegaram);
 //   5. descarrega cada ficheiro do URL público e confere que é igual, byte a byte, ao que se construiu.
 // A chave privada nunca se lê para a consola nem sai da máquina: só o preparar-release.js a usa, e só para assinar.
-// R514 (D419): o canal é obrigatório (`npm run lancar -- --canal stable|beta|nightly`), para uma release dos testers nunca ir parar à raiz
-// por engano. O stable é a raiz de sempre e exige a entrada na página Versões. O beta e o nightly vão para `beta/` e `nightly/`, com o
-// instalador e as notas do canal; os zips deles conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave.
+// R514 (D419): o canal é obrigatório (`npm run lancar -- --canal stable|beta`), para uma release dos testers nunca ir parar à raiz
+// por engano. O `stable` é a raiz (o comando público da página Instalar); o beta vai para `beta/`, com o instalador e as notas do canal,
+// e os zips dele conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave. O nightly é só do CI (D424).
+// R516 (D426): cada release escreve o seu lugar no histórico (`releases.json` e `notas/sniper-v<versão>.md`, na raiz): as rondas do
+// CHANGELOG desde a release anterior. A página Releases desenha-se disso; ninguém a escreve à mão.
 
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { verificarFicheiro } = require('./assinatura.js');
 const { versaoDoApp } = require('./preparar-release.js');
@@ -27,11 +30,12 @@ const BUCKET = 'sniper-releases';
 const WRANGLER = 'wrangler@4';
 const CHAVE_POR_OMISSAO = path.join(os.homedir(), 'sniper-release.key');
 const IMUTAVEL = 'public, max-age=31536000, immutable';
-const CANAIS = ['stable', 'beta', 'nightly'];
+const CANAIS = ['stable', 'beta']; // R516: o nightly é só do CI, com a chave dele (D424)
 const FECHADO = /^sniper-v.*\.zip(?:\.sha256|\.sig)?$/;
 
 // R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
 const { baseUrlDoInstalador, chaveDoInstalador } = require('../src/releases.js');
+const { rondasDoChangelog, rondasDaRelease, notasDaRelease, lerHistorico, anterior, juntar } = require('../src/historico-releases.js'); // R516 (D426)
 
 /** Os ficheiros a enviar, pela ordem: os que têm versão primeiro, o instalar.sh e o latest.json (sem cache) no fim. @param {string} versao */
 function ordemDeEnvio(versao) {
@@ -66,17 +70,6 @@ async function descarregarDeVerdade(url) {
 }
 
 /**
- * A versão da primeira entrada da página Versões (`VERSOES` em `site/src/dados.ts`), ou null se não houver.
- * @param {string} raiz
- */
-function primeiraVersaoDoSite(raiz) {
-    const ficheiro = path.join(raiz, 'site', 'src', 'dados.ts');
-    if (!fs.existsSync(ficheiro)) return null;
-    const lista = fs.readFileSync(ficheiro, 'utf8').split(/export const VERSOES\b/)[1];
-    return lista?.match(/versao:\s*'([^']+)'/)?.[1] ?? null;
-}
-
-/**
  * @param {{ raiz?: string, chavePrivada?: string, correr?: Correr, descarregar?: (url: string) => Promise<Buffer|null>,
  *   temp?: string, plataforma?: string, log?: (texto: string) => void, canal?: string }} [p]
  */
@@ -87,11 +80,6 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
     if (!fs.existsSync(chavePrivada)) throw new Error(`Não encontrei a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
     const versao = versaoDoApp(raiz);
     const tag = `v${versao}`;
-    const noSite = canal === 'stable' ? primeiraVersaoDoSite(raiz) : versao; // a página Versões é da stable
-    if (noSite !== versao) {
-        throw new Error(`A página Versões do site começa por ${noSite ? `v${noSite}` : 'nada'}, não por ${tag}: escreve em site/src/dados.ts `
-            + 'o que mudou para quem usa, publica o site e faz o commit antes de lançar.');
-    }
     const git = (/** @type {string[]} */ args, cwd = raiz) => correr('git', args, { cwd });
     const exigir = (/** @type {Resultado} */ r, /** @type {string} */ msg) => {
         if (r.status !== 0) throw new Error(`${msg}${r.stderr.trim() ? `: ${r.stderr.trim().slice(-400)}` : ''}`);
@@ -140,14 +128,37 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
             throw new Error('A assinatura não confere com a chave pública do instalar.sh: a chave privada não é a da release. Não enviei nada.');
         }
 
+        // 3b. O histórico (R516, D426): as rondas do CHANGELOG da tag desde a release anterior, as notas delas e a entrada no
+        // releases.json, que a página Releases desenha. As NOTAS.md do canal passam a ser essas notas.
+        const textoHistorico = await descarregar(`${baseUrl}/releases.json?conferir=${Date.now()}`);
+        const historico = lerHistorico(textoHistorico ? textoHistorico.toString('utf8') : null);
+        const rondas = rondasDaRelease(rondasDoChangelog(fs.readFileSync(path.join(copia, 'CHANGELOG.md'), 'utf8')), versao, anterior(historico, versao)?.versao ?? null);
+        const notas = notasDaRelease(rondas);
+        const bytesDoZip = fs.readFileSync(path.join(saida, zip));
+        const entrada = {
+            versao, onde: canal === 'stable' ? 'raiz' : 'beta', data: new Date().toISOString(),
+            sha256: crypto.createHash('sha256').update(bytesDoZip).digest('hex'), tamanho: bytesDoZip.length,
+            rondas: rondas.map(r => ({ ronda: r.ronda, titulo: r.titulo })), notas: `notas/sniper-v${versao}.md`
+        };
+        fs.writeFileSync(path.join(saida, 'NOTAS.md'), notas);
+        fs.mkdirSync(path.join(saida, 'notas'));
+        fs.writeFileSync(path.join(saida, entrada.notas), notas);
+        fs.writeFileSync(path.join(saida, 'releases.json'), `${JSON.stringify(juntar(historico, entrada), null, 2)}\n`);
+        /** O histórico vive na raiz, para todos os canais: as notas (imutáveis) e, por último, o releases.json. */
+        const doHistorico = [
+            { nome: entrada.notas, tipo: 'text/markdown; charset=utf-8', cache: IMUTAVEL, raiz: true },
+            { nome: 'releases.json', tipo: 'application/json', cache: 'no-cache', raiz: true }
+        ];
+
         // 4. Não sobrepor outra release com a mesma versão; empurrar a tag; enviar.
-        const ordem = ordemDeEnvio(versao);
+        const ordem = [...ordemDeEnvio(versao).map(f => ({ ...f, raiz: false })), ...doHistorico];
         const fresco = (/** @type {string} */ nome) => `${baseUrl}/${prefixo}${nome}?conferir=${Date.now()}`; // fora da cache da Cloudflare
         /** Os bytes como estão servidos: pelo URL público ou, num canal fechado, os zips lidos do R2 (o URL público pede a chave). @param {string} nome */
-        const servido = async nome => {
-            if (!prefixo || !FECHADO.test(nome)) return descarregar(fresco(nome));
-            const ficheiro = path.join(trabalho, `do-r2-${nome}`);
-            const r = correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'get', `${BUCKET}/${prefixo}${nome}`, '--file', ficheiro, '--remote'], { env: ambiente });
+        const servido = async (/** @type {string} */ nome, emRaiz = false) => {
+            if (emRaiz && nome === 'releases.json') return descarregar(`${baseUrl}/releases.json?conferir=${Date.now()}`);
+            if (!emRaiz && (!prefixo || !FECHADO.test(nome))) return descarregar(fresco(nome));
+            const ficheiro = path.join(trabalho, `do-r2-${nome.replace(/\//g, '_')}`);
+            const r = correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'get', `${BUCKET}/${emRaiz ? '' : prefixo}${nome}`, '--file', ficheiro, '--remote'], { env: ambiente });
             return r.status === 0 && fs.existsSync(ficheiro) ? fs.readFileSync(ficheiro) : null;
         };
         const noR2 = await servido(zip);
@@ -156,20 +167,20 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         tagEnviada = true;
         for (const f of ordem) {
             log(`[lançar] a enviar ${f.nome}...`);
-            exigir(correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'put', `${BUCKET}/${prefixo}${f.nome}`, '--file', path.join(saida, f.nome),
+            exigir(correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'put', `${BUCKET}/${f.raiz ? '' : prefixo}${f.nome}`, '--file', path.join(saida, f.nome),
                 '--content-type', f.tipo, '--cache-control', f.cache, '--remote'], { env: ambiente }), `não consegui enviar ${f.nome}`);
         }
 
         // 5. Conferir pelo URL público.
         for (const f of ordem) {
-            const publico = await servido(f.nome);
+            const publico = await servido(f.nome, f.raiz);
             if (!publico || !publico.equals(fs.readFileSync(path.join(saida, f.nome)))) throw new Error(`O ${f.nome} do URL público não é igual ao que se enviou.`);
         }
         log(`[lançar] ${tag} lançada no canal ${canal}: ${baseUrl}/${prefixo}latest.json aponta para ${zip}, e os ${ordem.length} ficheiros servidos conferem.`);
         log(canal === 'stable' ? `[lançar] Para instalar: curl -fsSL ${baseUrl}/instalar.sh | bash`
             : `[lançar] Os testers do ${canal} recebem-na com o sniper atualizar; para instalar: curl -fsSL ${baseUrl}/${prefixo}instalar.sh | bash -s -- --chave <chave>`);
         fs.rmSync(trabalho, { recursive: true, force: true });
-        return { versao, tag, baseUrl, canal, enviados: ordem.map(f => `${prefixo}${f.nome}`) };
+        return { versao, tag, baseUrl, canal, enviados: ordem.map(f => `${f.raiz ? '' : prefixo}${f.nome}`) };
     } catch (err) {
         if (criouTag && !tagEnviada) git(['tag', '-d', tag]);
         log(`[lançar] a pasta de trabalho ficou em ${trabalho}, para se ver o que falhou.`);

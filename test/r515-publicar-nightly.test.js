@@ -52,7 +52,7 @@ test('515: publica a nightly do HEAD: zip com a versão da nightly, assinado com
     const v = '2.1.0-beta.515.nightly.202612170317';
     assert.deepEqual(r, { novo: true, versao: v, commit });
     const puts = s.pedidos.filter(p => p.startsWith('PUT'));
-    assert.deepEqual(puts, [`PUT /api/nightly/sniper-v${v}.zip`, `PUT /api/nightly/sniper-v${v}.zip.sha256`, `PUT /api/nightly/sniper-v${v}.zip.sig`, 'PUT /api/nightly/NOTAS.md', 'PUT /api/nightly/latest.json']);
+    assert.deepEqual(puts, [`PUT /api/nightly/sniper-v${v}.zip`, `PUT /api/nightly/sniper-v${v}.zip.sha256`, `PUT /api/nightly/sniper-v${v}.zip.sig`, 'PUT /api/nightly/NOTAS.md', 'PUT /api/nightly/latest.json', 'PUT /api/nightly/releases.json']); // R516: o histórico depois
     const zip = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-r515z-')), 'n.zip');
     fs.writeFileSync(zip, /** @type {Buffer} */ (s.m.get(`nightly/sniper-v${v}.zip`)));
     assert.ok(verificarFicheiro(zip, String(s.m.get(`nightly/sniper-v${v}.zip.sig`)).trim(), par.publicaPem));
@@ -62,6 +62,24 @@ test('515: publica a nightly do HEAD: zip com a versão da nightly, assinado com
     assert.equal(latest.commit, commit);
     assert.equal(latest.sha256, sha(fs.readFileSync(zip)));
     assert.ok(!log.join('\n').includes(PUBLICAR) && !log.join('\n').includes('PRIVATE KEY'), 'nenhuma chave na saída');
+});
+
+// R516 (D426): cada nightly entra no nightly/releases.json (as últimas 14), com os commits desde a anterior; é o que a página desenha.
+test('516: a nightly entra no histórico das nightlies, com os commits desde a anterior, depois do latest.json', async () => {
+    const par = gerarParDeChaves();
+    const { raiz, commit, g } = repositorio(par.publicaPem);
+    const s = await site();
+    const env = { SNIPER_CHAVE_NIGHTLY: par.privadaPem, SNIPER_PUBLICAR_NIGHTLY: PUBLICAR };
+    await publicarNightly({ raiz, agora: AGORA, pedir: s.pedir, log: () => {}, env });
+    const puts = s.pedidos.filter(p => p.startsWith('PUT'));
+    assert.deepEqual(puts.slice(-2), ['PUT /api/nightly/latest.json', 'PUT /api/nightly/releases.json']);
+    let h = JSON.parse(String(s.m.get('nightly/releases.json')));
+    assert.deepEqual(h.releases.map((/** @type {any} */ e) => [e.versao, e.commit, e.alteracoes]), [['2.1.0-beta.515.nightly.202612170317', commit, ['round 515: coisa']]]);
+    for (const m of ['mais uma', 'e outra']) { fs.writeFileSync(path.join(raiz, `${m}.txt`), m); g(['add', '.']); g(['commit', '-qm', m]); }
+    await publicarNightly({ raiz, agora: new Date('2026-12-18T03:17:00Z'), pedir: s.pedir, log: () => {}, env });
+    h = JSON.parse(String(s.m.get('nightly/releases.json')));
+    assert.deepEqual(h.releases.map((/** @type {any} */ e) => e.alteracoes), [['e outra', 'mais uma'], ['round 515: coisa']]);
+    assert.equal((await (await s.pedir('https://exemplo.invalid/nightly/releases.json')).text()), String(s.m.get('nightly/releases.json')), 'é público');
 });
 
 test('515: sem commit novo não faz nada; com --so-verificar só diz se há', async () => {

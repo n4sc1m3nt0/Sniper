@@ -97,6 +97,7 @@
     "src/anonimizar.js",
     "src/inscrever.js",
         "src/releases.js",
+        "src/historico-releases.js",
     "src/alertaDoSite.js",
     "src/segundoCaminho.js",
     "src/vigiaDiaria.js",

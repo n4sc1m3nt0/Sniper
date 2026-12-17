@@ -19,7 +19,7 @@ for (const botao of document.querySelectorAll<HTMLButtonElement>('[data-copiar]'
     });
 }
 
-// A versão mais recente de cada canal (R516): o stable no /latest.json, o beta e o nightly no latest.json da pasta deles, que é público.
+// A versão mais recente de cada canal (R516): a pública no /latest.json, o beta e o nightly no latest.json da pasta deles, que é público.
 const alvos = [...document.querySelectorAll<HTMLElement>('[data-versao]')];
 for (const canal of new Set(alvos.map(a => a.dataset.canal ?? ''))) {
     if (canal && canal !== 'beta' && canal !== 'nightly') continue;

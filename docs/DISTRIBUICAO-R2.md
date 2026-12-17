@@ -72,7 +72,7 @@ Depois do commit e do push da ronda (CLAUDE.md §4), um só comando:
 npm run lancar -- --canal stable
 ```
 
-(Ou `--canal beta`, `--canal nightly`: ver «Os canais e os beta testers».)
+(Ou `--canal beta`: ver «Os canais e os beta testers». As nightlies saem só do CI.)
 
 O `scripts/lancar-r2.js` faz tudo pela ordem e para ao primeiro problema, sem enviar nada:
 
@@ -104,8 +104,14 @@ Há três canais. O **stable** é a raiz de sempre (`/latest.json`, `/sniper-v�
 são públicos (D414), mas os zips, o `.sha256` e o `.sig` só saem com `Authorization: Bearer <chave>` de um tester
 aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-control: private, no-store`).
 
-- **Lançar:** o canal é obrigatório, `npm run lancar -- --canal stable|beta|nightly`. Só o stable exige a entrada na
-  página Versões. Nos canais fechados, a conferência final lê os zips do R2 com o `wrangler r2 object get`.
+- **Lançar:** o canal é obrigatório, `npm run lancar -- --canal stable|beta` (`stable` é a raiz pública, mesmo com uma
+  versão beta). Nos canais fechados, a conferência final lê os zips do R2 com o `wrangler r2 object get`.
+- **A página Releases** (R516, D426) escreve-se sozinha. Cada release junta ao `releases.json` da raiz (público) a sua
+  entrada: onde está, a data, o sha256, o tamanho e as rondas do CHANGELOG desde a release anterior. Junta também as notas
+  dessas rondas (`notas/sniper-v<versão>.md`, só no R2), que passam a ser também as `NOTAS.md` do canal. Cada nightly junta
+  a sua ao `nightly/releases.json` (as últimas 14, com os commits). O Worker desenha `/releases` em cada pedido a partir
+  disso. Stable ou beta diz-o a versão: uma beta na raiz é uma «beta pública». O histórico anterior à R516 reconstruiu-se
+  com `node scripts/reconstruir-historico.js`, que recusa substituir um `releases.json` que já exista.
 - **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na
   D1 `sniper-testers` (ligação `TESTERS`, tabela em `site/migracoes/`) como `pendente`. Tem um campo-armadilha para robôs.
 - **Aprovar:** `npm run testers -- listar | aprovar <email> [--nightly] | revogar <email> | apagar <email>` (só o dono,

@@ -1,39 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import { VERSOES, VERSOES_BETA } from '../dados';
-const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const codigo = (t: string) => t.split('`').map((p, i) => (i % 2 ? `<code>${escapar(p)}</code>` : escapar(p))).join('');
-const canais = [
-    { id: 'stable', nome: 'Stable', lista: VERSOES, texto: 'Para toda a gente. É a que o comando da página Instalar instala.' },
-    { id: 'beta', nome: 'Beta', lista: VERSOES_BETA, texto: 'Só para os beta testers, com a chave que recebem por email. As novidades chegam aqui primeiro e passam à stable depois de testadas.' }
-];
+// R516 (D426): os cartões não se escrevem aqui. O Worker desenha-os em cada pedido, a partir do histórico que o lançador e o CI
+// escrevem no R2, e põe-nos no lugar dos marcadores <!--releases:…-->.
 ---
-<Base titulo="Releases" descricao="O que mudou em cada versão do sniper, nos canais stable, beta e nightly." pagina="releases">
+<Base titulo="Releases" descricao="Todas as versões do sniper, nos canais stable, beta e nightly, com o que mudou em cada uma." pagina="releases">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Releases</span></h1>
-  <p class="entrada entra">O sniper sai em três canais. Fica no stable, a não ser que estejas <a href="/testers">inscrito como beta tester</a>. Para passares à versão mais recente do teu canal: <code>sniper atualizar</code>.</p>
-  <ul class="canais">
-    <li><a href="#stable">Stable</a> <span data-versao><span data-versao-texto>v{VERSOES[0].versao}</span></span></li>
-    <li><a href="#beta">Beta</a> <span data-versao data-canal="beta"><span data-versao-texto>v{VERSOES_BETA[0].versao}</span></span></li>
-    <li><a href="#nightly">Nightly</a> <span data-versao data-canal="nightly"><span data-versao-texto>todas as noites</span></span></li>
-  </ul>
-  {canais.map(c => (
-    <section class="canal" aria-labelledby={c.id}>
-      <h2 id={c.id}>{c.nome}</h2>
-      <p>{c.texto}</p>
-      {c.lista.map((v, i) => (
-        <section class="versao" aria-labelledby={`v-${v.versao}`}>
-          <h3 id={`v-${v.versao}`}>v{v.versao}{i === 0 && <span class="etiqueta">mais recente</span>}</h3>
-          <p class="data">{v.data}</p>
-          <ul class="pontos">{v.pontos.map(p => <li set:html={codigo(p)} />)}</ul>
-        </section>
-      ))}
-    </section>
-  ))}
+  <p class="entrada entra">O sniper sai em três canais. Sem ser <a href="/testers">beta tester</a>, instalas a versão pública. Para passares à mais recente do teu canal: <code>sniper atualizar</code>.</p>
+  <Fragment set:html="<!--releases:resumo-->" />
+  <section class="canal" aria-labelledby="stable">
+    <h2 id="stable">Stable</h2>
+    <p>As versões testadas, para toda a gente.</p>
+    <Fragment set:html="<!--releases:stable-->" />
+  </section>
+  <section class="canal" aria-labelledby="beta">
+    <h2 id="beta">Beta</h2>
+    <p>As novidades chegam aqui primeiro. As betas públicas instalam-se com o comando da página Instalar; as outras são só para os beta testers, com a chave que recebem por email.</p>
+    <Fragment set:html="<!--releases:beta-->" />
+  </section>
   <section class="canal" aria-labelledby="nightly">
     <h2 id="nightly">Nightly</h2>
-    <p>Uma versão por noite, construída do código mais recente, só quando há alterações e depois de passar nos testes. Pode ter coisas a meio. É só para os testers com acesso às nightlies, e assinada com uma chave só delas.</p>
-    <p>A mais recente diz-se no <a href="/nightly/latest.json">latest.json</a>, e o que mudou nas <a href="/nightly/NOTAS.md">notas da nightly</a>.</p>
+    <p>Uma versão por noite, do código mais recente, só quando há alterações e depois de passar nos testes. Pode ter coisas a meio. É só para os testers com acesso às nightlies, e assinada com uma chave só delas.</p>
+    <Fragment set:html="<!--releases:nightly-->" />
   </section>
 </div>
 </Base>

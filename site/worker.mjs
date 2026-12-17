@@ -14,10 +14,13 @@
 // nome de nightly (nunca o instalar.sh), nunca por cima de um ficheiro com versão, e o latest.json só depois do zip. Um tester aprovado
 // envia um diagnóstico em `POST /api/diagnostico`: vai para o bucket privado DIAGNOSTICOS (apaga ao fim de 30 dias) e volta um código.
 
+import { paginaReleases, notasPorLer } from './releases-html.mjs';
+import historico from '../src/historico-releases.js';
+
 const VERSAO = '\\d+\\.\\d+\\.\\d+(?:-beta\\.\\d+(?:\\.nightly\\.\\d{12})?)?';
-const FICHEIRO = new RegExp(`^(instalar\\.sh|latest\\.json|NOTAS\\.md|sniper-v${VERSAO}\\.zip(?:\\.sha256|\\.sig)?)$`);
+const FICHEIRO = new RegExp(`^(instalar\\.sh|latest\\.json|releases\\.json|NOTAS\\.md|sniper-v${VERSAO}\\.zip(?:\\.sha256|\\.sig)?)$`);
 const NIGHTLY = /^\d+\.\d+\.\d+-beta\.\d+\.nightly\.\d{12}$/;
-const DA_NIGHTLY = /^(?:latest\.json|NOTAS\.md|sniper-v(\d+\.\d+\.\d+-beta\.\d+\.nightly\.\d{12})\.zip(?:\.sha256|\.sig)?)$/;
+const DA_NIGHTLY = /^(?:latest\.json|releases\.json|NOTAS\.md|sniper-v(\d+\.\d+\.\d+-beta\.\d+\.nightly\.\d{12})\.zip(?:\.sha256|\.sig)?)$/;
 const MAX_NIGHTLY = 64 * 1024 * 1024;
 const MAX_DIAGNOSTICO = 1024 * 1024;
 const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789'; // sem i, l, o, 0 e 1, que se confundem ao ditar
@@ -99,6 +102,9 @@ async function publicarNightly(pedido, env, ficheiro) {
             if (!await env.RELEASES.head(`nightly/${f}`)) return json(409, { erro: `falta ${f}: o latest.json vai por último` });
         }
     }
+    if (ficheiro === 'releases.json') { // R516: só um histórico de nightlies que se percebe
+        try { historico.lerHistoricoNightly(new TextDecoder().decode(dados)); } catch { return json(400, { erro: 'o histórico das nightlies não se percebe' }); }
+    }
     const tipo = ficheiro.endsWith('.zip') ? 'application/zip' : ficheiro.endsWith('.json') ? 'application/json' : ficheiro.endsWith('.md') ? 'text/markdown; charset=utf-8' : 'text/plain; charset=utf-8';
     await env.RELEASES.put(destino, dados, { httpMetadata: { contentType: tipo, cacheControl: comVersao ? 'public, max-age=31536000, immutable' : 'no-cache' } });
     return json(201, { ficheiro: destino, sha256: await hex(dados) });
@@ -119,12 +125,27 @@ async function receberDiagnostico(pedido, env) {
     return json(201, { codigo });
 }
 
+/** A página Releases, desenhada com o histórico do R2 (R516, D426). @param {Request} pedido @param {any} env */
+async function releases(pedido, env) {
+    const casca = await env.ASSETS.fetch(new Request(new URL('/releases', pedido.url)));
+    if (!casca.ok) return casca;
+    const h = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' });
+    if (pedido.method === 'HEAD') return new Response(null, { headers: h });
+    const ler = async (/** @type {string} */ chave) => { const o = await env.RELEASES.get(chave); return o ? o.text() : null; };
+    const [historico, nightly] = await Promise.all([ler('releases.json'), ler('nightly/releases.json')]);
+    /** @type {Record<string, string | null>} */
+    const notas = {};
+    await Promise.all(notasPorLer(historico).map(async ({ versao, chave }) => { notas[versao] = await ler(chave); }));
+    return new Response(paginaReleases(await casca.text(), { historico, nightly, notas }).html, { headers: h });
+}
+
 /** @param {Request} pedido @param {{ RELEASES: any, ASSETS: { fetch: (r: Request) => Promise<Response> }, TESTERS?: any, CONTAGEM?: any, DIAGNOSTICOS?: any, NIGHTLY_PUBLICAR_SHA256?: string }} env */
 async function fetch(pedido, env) {
     const caminho = new URL(pedido.url).pathname;
     if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env);
     if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
     if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
+    if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
     if (pedido.method !== 'GET' && pedido.method !== 'HEAD') {
         return new Response('Só GET e HEAD.\n', { status: 405, headers: { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' } });
     }

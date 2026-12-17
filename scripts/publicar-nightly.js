@@ -6,8 +6,8 @@
 //    (`<APP_VERSION>.nightly.<AAAAMMDDhhmm>`, UTC), para o `sniper atualizar` e o aviso de versão nova a compararem.
 // 3. Assina com a chave das nightlies (segredo SNIPER_CHAVE_NIGHTLY) e confere a assinatura com a CHAVE_NIGHTLY do instalar.sh do zip:
 //    uma chave trocada para aqui, antes de enviar.
-// 4. Envia ao Worker (`PUT /api/nightly/<ficheiro>`, chave SNIPER_PUBLICAR_NIGHTLY) o zip, o .sha256, o .sig, as notas e, por último,
-//    o latest.json, e confere o latest.json público. As chaves nunca se escrevem na saída.
+// 4. Envia ao Worker (`PUT /api/nightly/<ficheiro>`, chave SNIPER_PUBLICAR_NIGHTLY) o zip, o .sha256, o .sig, as notas, o latest.json
+//    e, por último, o histórico das nightlies (R516, D426), e confere o latest.json público. As chaves nunca se escrevem na saída.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -15,6 +15,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { assinarFicheiro, verificarFicheiro } = require('./assinatura.js');
 const { baseUrlDoInstalador, chaveNightlyDoInstalador, versaoValida } = require('../src/releases.js');
+const { lerHistoricoNightly, juntarNightly } = require('../src/historico-releases.js');
 
 /** @typedef {(cmd: string, args: string[], op?: { cwd?: string }) => { status: number | null, stdout: string, stderr: string }} Correr */
 
@@ -90,13 +91,22 @@ async function publicarNightly({ raiz = path.join(__dirname, '..'), env = proces
         const sha256 = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
         const tamanho = fs.statSync(zip).size;
         const historia = correr('git', ['log', '--format=- %s', '-15', 'HEAD'], { cwd: raiz });
+        // R516 (D426): o histórico das nightlies, com os commits desde a anterior (ou os últimos 10, se ela não estiver no clone).
+        const desde = anterior?.commit && /^[0-9a-f]{40}$/.test(anterior.commit) ? correr('git', ['log', '--format=%s', '-30', `${anterior.commit}..HEAD`], { cwd: raiz }) : null;
+        const alteracoes = (desde && desde.status === 0 ? desde : correr('git', ['log', '--format=%s', '-10', 'HEAD'], { cwd: raiz })).stdout
+            .split('\n').map(l => l.trim()).filter(Boolean).slice(0, 30).map(l => l.slice(0, 300));
+        const rh = await pedir(`${base}/nightly/releases.json?conferir=${agora.getTime()}`, { cache: 'no-store' });
+        if (!rh.ok && rh.status !== 404) throw new Error(`o nightly/releases.json respondeu ${rh.status}`);
+        const historicoNightly = juntarNightly(lerHistoricoNightly(rh.ok ? await rh.text() : null),
+            { versao, data: agora.toISOString(), sha256: crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex'), tamanho: fs.statSync(zip).size, commit, alteracoes });
         const ficheiros = {
             [nome]: fs.readFileSync(zip),
             [`${nome}.sha256`]: `${sha256}  ${nome}\n`,
             [`${nome}.sig`]: `${assinatura}\n`,
             'NOTAS.md': `## Nightly ${versao}\n\nConstruída do main (commit ${commit.slice(0, 12)}) a ${agora.toISOString().slice(0, 16).replace('T', ' ')} UTC. ` +
                 'Não é uma release: pode ter coisas a meio.\n\nOs últimos commits:\n\n' + (historia.status === 0 ? historia.stdout.trim() : '(sem histórico)') + '\n',
-            'latest.json': `${JSON.stringify({ versao, ficheiro: nome, sha256, tamanho, assinatura: `${nome}.sig`, commit }, null, 2)}\n`
+            'latest.json': `${JSON.stringify({ versao, ficheiro: nome, sha256, tamanho, assinatura: `${nome}.sig`, commit }, null, 2)}\n`,
+            'releases.json': `${JSON.stringify(historicoNightly, null, 2)}\n`
         };
 
         // 4. Enviar, o latest.json por último, e conferir.

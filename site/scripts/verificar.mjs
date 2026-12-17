@@ -45,6 +45,12 @@ for (const f of paginas) {
     } else if (/rel="canonical"|property="og:url"/.test(html)) e('a página de erro não tem endereço oficial');
 }
 // R514: a nota de privacidade dos testers tem de dizer para onde se escreve; sem o contacto, não se publica.
+// R516 (D426): a página Releases é uma casca; sem os marcadores, o Worker não tem onde pôr os cartões.
+if (paginas.includes('releases.html')) {
+    const html = readFileSync(join(dist, 'releases.html'), 'utf8');
+    for (const m of ['resumo', 'stable', 'beta', 'nightly']) if (!html.includes(`<!--releases:${m}-->`)) erros.push(`releases.html: falta o marcador <!--releases:${m}--> (o Worker põe lá os cartões)`);
+} else erros.push('falta a página releases.html');
+
 for (const f of ['testers.html']) {
     const html = existsSync(join(dist, f)) ? readFileSync(join(dist, f), 'utf8') : '';
     if (!/href="mailto:[^"@]+@[^"]+"/.test(html)) erros.push(`${f}: a nota de privacidade não tem o contacto (CONTACTO_TESTERS em src/dados.ts)`);

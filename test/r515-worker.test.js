@@ -134,3 +134,16 @@ test('515: o wrangler.json liga o bucket privado dos diagnósticos', () => {
     const w = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'wrangler.json'), 'utf8'));
     assert.ok(w.r2_buckets.some((/** @type {any} */ b) => b.binding === 'DIAGNOSTICOS' && b.bucket_name === 'sniper-diagnosticos'));
 });
+
+// R516 (D426): a chave de publicação também escreve o nightly/releases.json, mas só um histórico de nightlies que se percebe.
+test('516: o histórico das nightlies aceita-se se for válido; lixo ou versões que não são nightly recusam-se', async () => {
+    const bom = JSON.stringify({ formato: 1, releases: [{ versao: V, data: '2026-12-17T03:17:00Z', sha256: 'a'.repeat(64), tamanho: 3, commit: 'c'.repeat(40), alteracoes: ['x'] }] });
+    const env = ambiente();
+    assert.equal((await pedir('/api/nightly/releases.json', pub(bom), env)).r.status, 201);
+    assert.equal(env.RELEASES.m.get('nightly/releases.json')?.op.httpMetadata.cacheControl, 'no-cache');
+    for (const mau of ['lixo', JSON.stringify({ formato: 1, releases: [{ versao: '2.1.0-beta.515' }] })]) {
+        const e = ambiente();
+        assert.equal((await pedir('/api/nightly/releases.json', pub(mau), e)).r.status, 400);
+        assert.equal(e.RELEASES.m.size, 0);
+    }
+});
