@@ -1,4 +1,4 @@
-# ROADMAP — UC-Sniper
+# ROADMAP — Sniper
 
 Estado e próxima tarefa: ver `SNIPER_PROJECT_STATUS-N.md`. Este ficheiro guarda o plano, os cartões (C), as decisões (D), os marcos (M) e os gates (G).
 
