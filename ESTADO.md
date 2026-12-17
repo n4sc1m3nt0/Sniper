@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.523 (round 523)
+**Current version:** v2.1.0-beta.524 (round 524)
+
+**Last updated (round 524):** **O iA respeita as turmas em que já estás inscrito** (D433). Com as credenciais corrigidas, o iA do dono funcionou, mas propôs como se não houvesse inscrições: a proposta ignorava o estado `escolhida` que a leitura da página já dava. Agora uma turma inscrita fica fixa (única opção do seu tipo, sem alternativas, com o motivo) e as suas aulas pesam nas outras UCs. Testes contra as fixtures reais e um caso sintético; dois mutantes vistos a vermelho. **Não corrido:** o iA contra a conta real (é o dono que o corre). **Open decisions (R524):** nenhuma; trocar uma turma já inscrita, se o dono a quiser, é uma opção futura. **Próxima tarefa:** os relatórios com rascunhos.
 
 **Last updated (round 523):** **O login recusado diz-se em português.** O diagnóstico da 522 mostrou o erro do iA do dono: o site ficou na página de login ao fim de 30 s (login recusado). A causa provável são as credenciais escritas no onboarding da beta (o `.env` da instalação, que o agente não lê); a página de login tem um captcha escondido, que pode aparecer depois de logins falhados (não confirmado). O erro passa a dizer o que aconteceu e o que fazer. **Falta:** o dono confirma o login à mão e corrige as credenciais nas Configurações; se aparecer um captcha, guarda a página para uma fixture anonimizada (detetar o captcha precisa dela). **Open decisions (R523):** nenhuma. **Próxima tarefa:** os relatórios com rascunhos.
 

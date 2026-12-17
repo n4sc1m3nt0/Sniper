@@ -27,6 +27,8 @@ const { TIPO_DE_TURMA } = require('./turmaNaLista');
 
 // Beta D1: sem o motivo da ordem, uma escolha sem preferências que pesem ficava sem motivo nenhum; diz-se isso mesmo.
 const NENHUMA_PREFERENCIA = 'nenhuma preferência pesou nesta escolha';
+// R524 (D433): uma turma já inscrita (caixa «inscrever» marcada na página) fica fixa; trocá-la arriscava o lugar.
+const JA_INSCRITO = 'já estás inscrito nesta turma: fica como está';
 const comMotivo = (/** @type {string[]} */ motivos) => (motivos.length ? motivos : [NENHUMA_PREFERENCIA]);
 
 // Cerca de 3 s nesta máquina (cerca de 100 mil nós por segundo, medido na R284). As 10 UCs reais resolvem-se em 58 nós.
@@ -74,7 +76,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     if (errosIndisponiveis.length) throw new Error(errosIndisponiveis[0]);
     /** @type {{ uc: string, motivo: string }[]} */
     const excluidas = [];
-    /** @type {{ rotulo: string, nome: string, tipo: string, curso: { nome: string, opcoes: any[] } }[]} */
+    /** @type {{ rotulo: string, nome: string, tipo: string, fixa: boolean, curso: { nome: string, opcoes: any[] } }[]} */
     const grupos = [];
     /** @type {Map<string, { nome: string, tipos: string[], inicio: import('./datasLista').DataHora | null }>} */
     const porUC = new Map();
@@ -90,9 +92,12 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         for (const t of comHorario) porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), t]);
         if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !TIPO_DE_TURMA.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
         porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: uc.inicio ?? null });
-        for (const [tipo, turmas] of porTipo) {
+        for (const [tipo, todas] of porTipo) {
             const rotulo = `${uc.codigo}|${tipo}`;
-            grupos.push({ rotulo, nome: uc.nome, tipo, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, docentes: t.docentes, turma: t, ...(t.estado === 'sem-vagas' ? SEM_VAGAS : {}) })) } });
+            // R524 (D433): com uma turma já inscrita neste tipo, ela é a única opção; as suas aulas pesam nas escolhas das outras UCs.
+            const inscritas = todas.filter(t => t.estado === 'escolhida');
+            const turmas = inscritas.length ? inscritas : todas;
+            grupos.push({ rotulo, nome: uc.nome, tipo, fixa: inscritas.length > 0, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, docentes: t.docentes, turma: t, ...(t.estado === 'sem-vagas' ? SEM_VAGAS : {}) })) } });
         }
     }
     const vazio = { escolhas: /** @type {Escolha[]} */ ([]), sobreposicoes: /** @type {Sobreposicao[]} */ ([]), retiradas: /** @type {{ uc: string, tipo: string, codigo: string, com: string }[]} */ ([]), config: null, excluidas, ...(/** @type {{ motivosDoHorario?: string[] }} */ ({})) };
@@ -122,7 +127,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     /** @type {{ g: typeof grupos[number], turma: any, motivos: string[] }[]} */
     const escolhidas = melhor.opcoes.map((o, i) => {
         const g = grupos[i];
-        return { g, turma: g.curso.opcoes[o.indice].turma, motivos: comMotivo(o.motivos.slice()) };
+        return { g, turma: g.curso.opcoes[o.indice].turma, motivos: g.fixa ? [JA_INSCRITO] : comMotivo(o.motivos.slice()) };
     });
     /** @type {Alternativa[][]} */
     const alternativasDe = escolhidas.map((x, i) => alternativas(grupos, escolhidas, i, inscritas, preferencias));
