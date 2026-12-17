@@ -33,7 +33,7 @@ if (form && contasAbertas) {
                 dizer(`Enviámos um código para ${email}. Vê também o spam.`);
                 return;
             }
-            const codigo = String(campos.get('codigo') ?? '').trim();
+            const codigo = String(campos.get('codigo') ?? '').replace(/\D/g, '');
             if (!/^\d{6}$/.test(codigo)) throw new Error('o código tem 6 algarismos');
             const { data, error } = await sb.auth.verifyOtp({ email, token: codigo, type: 'email' });
             if (error) throw error;

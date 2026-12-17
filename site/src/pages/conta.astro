@@ -25,7 +25,7 @@ import { CONTACTO_TESTERS } from '../dados';
       <input id="email-codigo" name="email" type="email" required maxlength="254" autocomplete="username webauthn">
       <div data-passo-codigo hidden>
         <label for="codigo">O código de 6 algarismos que te enviámos</label>
-        <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+        <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code">
       </div>
       <button type="submit" data-botao-codigo>Enviar código</button>
     </form>
@@ -47,7 +47,7 @@ import { CONTACTO_TESTERS } from '../dados';
     <h2 id="titulo-fator">Segundo fator</h2>
     <form class="inscricao" data-form-fator novalidate>
       <label for="codigo-fator">O código de 6 algarismos da tua aplicação de autenticação</label>
-      <input id="codigo-fator" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <input id="codigo-fator" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code" required>
       <button type="submit">Confirmar</button>
     </form>
   </section>
@@ -98,7 +98,7 @@ import { CONTACTO_TESTERS } from '../dados';
       <p><code class="segredo" data-segredo></code></p>
       <form class="inscricao" data-form-fator-novo novalidate>
         <label for="codigo-fator-novo">O código de 6 algarismos que a aplicação mostra</label>
-        <input id="codigo-fator-novo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        <input id="codigo-fator-novo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code" required>
         <button type="submit">Ativar</button>
       </form>
     </div>

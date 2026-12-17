@@ -19,7 +19,7 @@ import { CONTACTO_TESTERS } from '../dados';
     <label class="opcao"><input type="checkbox" name="aceito" value="sim" required> Li a nota de privacidade abaixo e aceito.</label>
     <div data-passo-codigo hidden>
       <label for="codigo">O código de 6 algarismos que te enviámos por email</label>
-      <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+      <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code">
     </div>
     <button type="submit" data-botao>Inscrever-me</button>
     <p class="mensagem" role="status" aria-live="polite" data-mensagem></p>

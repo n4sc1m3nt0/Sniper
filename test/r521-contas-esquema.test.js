@@ -42,3 +42,16 @@ test('521: uma conta nova precisa do consentimento, e apagar a conta é só a pr
     assert.match(texto, /consentimento[\s\S]*raise exception/);
     assert.match(texto, /delete from auth\.users where id = auth\.uid\(\)/);
 });
+
+test('521: os modelos dos emails do Supabase mostram o código e não pedem nada de fora', () => {
+    const pasta = path.join(__dirname, '..', 'supabase', 'templates');
+    const modelos = fs.readdirSync(pasta).filter(f => f.endsWith('.html'));
+    assert.deepEqual(modelos.sort(), ['confirmar-inscricao.html', 'confirmar-mudanca.html', 'entrar.html']);
+    for (const f of modelos) {
+        const html = fs.readFileSync(path.join(pasta, f), 'utf8');
+        assert.equal(html.match(/\{\{ \.Token \}\}/g)?.length, 1, `${f}: o código, uma vez`);
+        assert.doesNotMatch(html, /\{\{ \.ConfirmationURL \}\}|<img|<script|<link|@import|url\(/i, f);
+        for (const [url] of html.matchAll(/https?:\/\/[^"'\s<)]+/g)) assert.equal(url, 'https://rodrigonascimento.dev', `${f}: ${url}`);
+        assert.match(html, /Assunto: «[^»]+»/, `${f}: o assunto, para colar no painel`);
+    }
+});

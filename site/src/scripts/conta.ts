@@ -64,7 +64,7 @@ if (!contasAbertas) {
                 dizer(`Enviámos um código para ${email}. Vê também o spam.`);
                 return;
             }
-            const codigo = $<HTMLInputElement>('#codigo').value.trim();
+            const codigo = $<HTMLInputElement>('#codigo').value.replace(/\D/g, '');
             if (!/^\d{6}$/.test(codigo)) throw new Error('o código tem 6 algarismos');
             const { data: d, error } = await sb.auth.verifyOtp({ email, token: codigo, type: 'email' });
             falhou(error);
@@ -91,7 +91,7 @@ if (!contasAbertas) {
             falhou(e1);
             const totp = fatores?.totp?.[0];
             if (!totp) throw new Error('esta conta não tem o segundo fator ativo: entra com a passkey ou o código por email');
-            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: totp.id, code: $<HTMLInputElement>('#codigo-fator').value.trim() });
+            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: totp.id, code: $<HTMLInputElement>('#codigo-fator').value.replace(/\D/g, '') });
             falhou(error);
             await abrir((await sb.auth.getSession()).data.session);
         });
@@ -189,7 +189,7 @@ if (!contasAbertas) {
         ev.preventDefault();
         const form = ev.currentTarget as HTMLFormElement;
         acao(form.querySelector('button'), async () => {
-            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: fatorNovo, code: $<HTMLInputElement>('#codigo-fator-novo').value.trim() });
+            const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: fatorNovo, code: $<HTMLInputElement>('#codigo-fator-novo').value.replace(/\D/g, '') });
             falhou(error);
             $('[data-fator-novo]').hidden = true;
             dizer('Segundo fator ativo.');
