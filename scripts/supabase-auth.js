@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R521 (D431): a configuração da entrada das contas no Supabase, a partir do repositório. Os modelos dos emails estão em
-// supabase/templates e aplicam-se pela API de gestão do Supabase; o resto da configuração da entrada (o endereço do site, o código
+// supabase/templates e aplicam-se pela API de gestão do Supabase, com a palavra-passe mínima (12); o resto da configuração da entrada (o endereço do site, o código
 // de 6 algarismos, as palavras-passe, o SMTP do Resend, o segundo fator) confere-se e diz-se o que está mal, sem lhe mexer.
 //
 //   npm run supabase-auth              mostra o que difere (não muda nada)
@@ -18,10 +18,10 @@ const API = `https://api.supabase.com/v1/projects/${PROJETO}/config/auth`;
 const PASTA = path.join(__dirname, '..', 'supabase', 'templates');
 const MODELOS = { magic_link: 'entrar.html', confirmation: 'confirmar-inscricao.html', reauthentication: 'confirmar-mudanca.html' };
 
-/** Os campos da API que este script gere: o assunto e o corpo de cada modelo. */
+/** Os campos da API que este script gere: o assunto e o corpo de cada modelo, e a palavra-passe mínima. */
 function desejado() {
-    /** @type {Record<string, string>} */
-    const d = {};
+    /** @type {Record<string, string | number>} */
+    const d = { password_min_length: 12 };
     for (const [tipo, ficheiro] of Object.entries(MODELOS)) {
         const html = fs.readFileSync(path.join(PASTA, ficheiro), 'utf8');
         const assunto = (/Assunto: «([^»]+)»/.exec(html) || [])[1];
@@ -34,7 +34,7 @@ function desejado() {
 
 /** O que mudar: só os campos geridos que diferem do que está no Supabase. @param {Record<string, any>} remoto */
 function mudancas(remoto) {
-    /** @type {Record<string, string>} */
+    /** @type {Record<string, string | number>} */
     const m = {};
     for (const [k, v] of Object.entries(desejado())) if (remoto[k] !== v) m[k] = v;
     return m;
@@ -79,13 +79,13 @@ async function principal() {
     const remoto = await pedir('GET');
     const m = mudancas(remoto);
     const problemas = conferir(remoto);
-    console.log(Object.keys(m).length ? `Modelos por atualizar: ${Object.keys(m).join(', ')}` : 'Os modelos dos emails estão iguais aos do repositório.');
+    console.log(Object.keys(m).length ? `Por atualizar: ${Object.keys(m).join(', ')}` : 'A configuração gerida está igual à do repositório.');
     for (const p of problemas) console.log(`Atenção: ${p}.`);
     if (!aplicar || !Object.keys(m).length) return;
     await pedir('PATCH', m);
     const falta = Object.keys(mudancas(await pedir('GET')));
     if (falta.length) throw new Error(`depois de aplicar, ainda diferem: ${falta.join(', ')}`);
-    console.log('Modelos aplicados e conferidos.');
+    console.log('Aplicado e conferido.');
 }
 
 module.exports = { desejado, mudancas, conferir };

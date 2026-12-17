@@ -10,6 +10,7 @@ const { desejado, conferir, mudancas } = require('../scripts/supabase-auth.js');
 test('521: os três modelos e os assuntos vão para os campos certos da API', () => {
     const d = desejado();
     assert.equal(d.mailer_subjects_magic_link, 'O teu código para entrar no sniper');
+    assert.equal(d.password_min_length, 12);
     assert.equal(d.mailer_subjects_confirmation, 'Confirma o teu email no sniper');
     assert.equal(d.mailer_subjects_reauthentication, 'Confirma a mudança na tua conta do sniper');
     for (const k of ['mailer_templates_magic_link_content', 'mailer_templates_confirmation_content', 'mailer_templates_reauthentication_content']) {
