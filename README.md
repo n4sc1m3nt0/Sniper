@@ -6,11 +6,19 @@ Inscrição em turmas no [InforEstudante](https://inforestudante.uc.pt) (Univers
 
 Enquanto os outros atualizam a página sem parar, com o coração aos saltos, tu já tens o horário feito.
 
+**Ainda não há uma versão stable**, por isso ainda não há instalação pública: por agora, o sniper é só para os beta testers. Inscreve-te em https://rodrigonascimento.dev/testers; quando o acesso for aprovado, recebes por email a tua chave e instalas com:
+
+```bash
+curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave <a tua chave>
+```
+
+Quando sair a primeira versão stable, instala-se com um comando, no macOS e no Linux:
+
 ```bash
 curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash
 ```
 
-Um comando, no macOS e no Linux. Depois, num terminal novo, escreve `sniper`.
+Depois, num terminal novo, escreve `sniper`.
 
 ---
 

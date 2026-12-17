@@ -104,13 +104,17 @@ Há três canais. O **stable** é a raiz de sempre (`/latest.json`, `/sniper-v�
 são públicos (D414), mas os zips, o `.sha256` e o `.sig` só saem com `Authorization: Bearer <chave>` de um tester
 aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-control: private, no-store`).
 
-- **Lançar:** o canal é obrigatório, `npm run lancar -- --canal stable|beta` (`stable` é a raiz pública, mesmo com uma
-  versão beta). Nos canais fechados, a conferência final lê os zips do R2 com o `wrangler r2 object get`.
+- **Lançar:** o canal é obrigatório, `npm run lancar -- --canal stable|beta`. O stable (a raiz pública) só aceita versões
+  stable e o beta só betas (R517, D427).
+- **Sem stable não há instalação pública** (R517, D427): o Worker só distribui da raiz versões stable. Sem uma, o
+  `/latest.json` e as `/NOTAS.md` dão 404, o `/instalar.sh` só explica e sai com erro, e os zips beta antigos da raiz
+  ficam no R2 mas não saem. As páginas Início, Instalar e `testers/obrigado` trazem as duas versões
+  (`<!--se-stable-->`/`<!--sem-stable-->`), e o Worker deixa só a que vale. Quando sair a primeira stable, tudo volta sozinho. Nos canais fechados, a conferência final lê os zips do R2 com o `wrangler r2 object get`.
 - **A página Releases** (R516, D426) escreve-se sozinha. Cada release junta ao `releases.json` da raiz (público) a sua
   entrada: onde está, a data, o sha256, o tamanho e as rondas do CHANGELOG desde a release anterior. Junta também as notas
   dessas rondas (`notas/sniper-v<versão>.md`, só no R2), que passam a ser também as `NOTAS.md` do canal. Cada nightly junta
   a sua ao `nightly/releases.json` (as últimas 14, com os commits). O Worker desenha `/releases` em cada pedido a partir
-  disso. Stable ou beta diz-o a versão: uma beta na raiz é uma «beta pública». O histórico anterior à R516 reconstruiu-se
+  disso. Stable ou beta diz-o a versão. O histórico anterior à R516 reconstruiu-se
   com `node scripts/reconstruir-historico.js`, que recusa substituir um `releases.json` que já exista.
 - **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na
   D1 `sniper-testers` (ligação `TESTERS`, tabela em `site/migracoes/`) como `pendente`. Tem um campo-armadilha para robôs.

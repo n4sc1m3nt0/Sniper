@@ -123,7 +123,13 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         ? new Error(`a tua chave do canal ${acesso.canal} deixou de valer: pede outra a quem ta deu. Não instalei nada.`) : null);
 
     let latest;
-    try { latest = lerLatest((await obter(`${canal}/latest.json`)).toString('utf8')); } catch (err) { throw new Error(`não consegui ler o latest.json: ${/** @type {Error} */ (err).message}`); }
+    try { latest = lerLatest((await obter(`${canal}/latest.json`)).toString('utf8')); } catch (err) {
+        // R517 (D427): sem uma versão stable, a raiz não distribui nada.
+        if (!acesso && /respondeu 404\b/.test(String(/** @type {Error} */ (err)?.message))) {
+            throw new Error(`ainda não há uma versão stable, por isso não há atualizações públicas. As betas são só para os beta testers: inscreve-te em ${base}/testers e, com a chave, instala com o comando que vem no email.`);
+        }
+        throw new Error(`não consegui ler o latest.json: ${/** @type {Error} */ (err).message}`);
+    }
     if (compararVersoes(latest.versao, atual) <= 0) {
         escrever(`Já tens a versão mais recente (v${atual}).`);
         return { atualizado: false, versao: atual };

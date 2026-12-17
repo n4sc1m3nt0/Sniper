@@ -18,7 +18,13 @@ Tudo o que o [README](../README.md) não diz: como funciona por dentro, a config
 
 ## Instalação
 
-**Num só comando (macOS e Linux).** Abre o Terminal e cola:
+**Ainda não há uma versão stable**, por isso ainda não há instalação pública: por agora, o sniper é só para os beta testers. Inscreve-te em https://rodrigonascimento.dev/testers; quando o acesso for aprovado, recebes por email a tua chave e instalas com:
+
+```bash
+curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave <a tua chave>
+```
+
+**Num só comando (macOS e Linux), quando houver uma versão stable.** Abre o Terminal e cola:
 
 ```bash
 curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash

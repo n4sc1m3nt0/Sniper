@@ -45,6 +45,18 @@ for (const f of paginas) {
     } else if (/rel="canonical"|property="og:url"/.test(html)) e('a página de erro não tem endereço oficial');
 }
 // R514: a nota de privacidade dos testers tem de dizer para onde se escreve; sem o contacto, não se publica.
+// R517 (D427): uma página com as duas versões da instalação tem de passar pelo Worker, que deixa só uma.
+{
+    const primeiro = JSON.parse(readFileSync(new URL('../wrangler.json', import.meta.url), 'utf8')).assets.run_worker_first;
+    for (const p of readdirSync(dist, { recursive: true }).map(String).filter(f => f.endsWith('.html'))) {
+        const html = readFileSync(join(dist, p), 'utf8');
+        const aberturas = (html.match(/<!--se-stable-->/g) || []).length;
+        if (aberturas !== (html.match(/<!--\/se-stable-->/g) || []).length || (html.match(/<!--sem-stable-->/g) || []).length !== (html.match(/<!--\/sem-stable-->/g) || []).length) erros.push(`${p}: marcadores se-stable/sem-stable desemparelhados`);
+        const caminho = '/' + p.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
+        if (aberturas && !primeiro.includes(caminho)) erros.push(`${p}: tem as duas versões da instalação, mas ${caminho} não passa pelo Worker (run_worker_first)`);
+    }
+}
+
 // R516 (D426): a página Releases é uma casca; sem os marcadores, o Worker não tem onde pôr os cartões.
 if (paginas.includes('releases.html')) {
     const html = readFileSync(join(dist, 'releases.html'), 'utf8');

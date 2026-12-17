@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Comando from '../components/Comando.astro';
+import Instalacao from '../components/Instalacao.astro';
 import { GARANTIAS, SEGUNDOS } from '../dados';
 const blocos = [
     { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».' },
@@ -42,8 +42,9 @@ const DEMO = [
     </ol>
   </div>
   <div class="instalar entra">
-    <Comando />
-    <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Como funciona a instalação</a></p>
+    <Instalacao>
+      <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Como funciona a instalação</a></p>
+    </Instalacao>
   </div>
 </section>
 
@@ -113,8 +114,9 @@ const DEMO = [
 <section class="final" aria-labelledby="final-titulo">
   <div class="final-dentro">
     <h2 id="final-titulo">Na próxima abertura, chega primeiro.</h2>
-    <p class="secundario">Um comando para instalar, um «sim» para agendar.</p>
-    <Comando id="comando-final" />
+    <Instalacao id="comando-final">
+      <p class="secundario" slot="antes">Um comando para instalar, um «sim» para agendar.</p>
+    </Instalacao>
   </div>
 </section>
 <script src="../scripts/sessao.ts"></script>

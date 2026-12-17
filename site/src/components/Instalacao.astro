@@ -1,0 +1,17 @@
+---
+// R517 (D427): a instalação com as duas versões. O Worker deixa uma: com uma versão stable na raiz, o comando; sem ela, a
+// inscrição dos beta testers. Uma página que use isto tem de estar no `run_worker_first` (o build confere).
+import Comando from './Comando.astro';
+const { id = 'comando' } = Astro.props;
+---
+<Fragment set:html="<!--se-stable-->" />
+<slot name="antes" />
+<Comando id={id} />
+<slot />
+<Fragment set:html="<!--/se-stable-->" />
+<Fragment set:html="<!--sem-stable-->" />
+<div class="sem-publica">
+  <p>Ainda não há uma versão pública: o sniper está em beta, só para beta testers. Quando a tua inscrição for aprovada, recebes por email uma chave tua e o comando para instalar.</p>
+  <a class="botao" href="/testers">Inscrever-me como beta tester</a>
+</div>
+<Fragment set:html="<!--/sem-stable-->" />

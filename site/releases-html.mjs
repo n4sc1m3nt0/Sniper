@@ -47,12 +47,16 @@ const etiqueta = (/** @type {boolean} */ sim) => (sim ? ' <span class="etiqueta"
 const ficha = (/** @type {{ tamanho: number, sha256: string }} */ e, extra = '') =>
     `<p class="ficha"><span>${mb(e.tamanho)}</span><span>sha256 <code title="${escapar(e.sha256)}">${escapar(e.sha256.slice(0, 12))}…</code></span>${extra}</p>`;
 
-/** @param {any} e @param {string | null} notas @param {{ primeira: boolean, publicaAtual: boolean }} o */
-function cartao(e, notas, { primeira, publicaAtual }) {
-    const onde = e.onde === 'beta' ? 'Só para beta testers'
-        : publicaAtual ? 'Pública: é a que o comando da página <a href="/instalar">Instalar</a> instala' : 'Pública';
+/**
+ * Só o cartão mais recente de cada secção diz onde se instala (R517, D427): as stable na página Instalar, as betas só com a chave
+ * dos testers. As versões antigas não se instalam.
+ * @param {any} e @param {string | null} notas @param {{ primeira: boolean }} o
+ */
+function cartao(e, notas, { primeira }) {
+    const onde = !primeira ? '' : e.versao.includes('-') ? 'Só para beta testers, com a chave que recebem por email'
+        : 'Pública: é a que o comando da página <a href="/instalar">Instalar</a> instala';
     return `<article class="versao" id="v-${escapar(e.versao)}"><h3>v${escapar(e.versao)}${etiqueta(primeira)}</h3>`
-        + `<p class="data">${dataPt(e.data)}</p><p class="onde">${onde}</p>`
+        + `<p class="data">${dataPt(e.data)}</p>${onde ? `<p class="onde">${onde}</p>` : ''}`
         + `<ul class="pontos">${e.rondas.map((/** @type {any} */ r) => `<li>${emLinha(maiuscula(r.titulo))}</li>`).join('')}</ul>`
         + (notas ? `<details class="notas"><summary>Notas completas</summary>${markdown(notas)}</details>` : '')
         + `${ficha(e)}</article>`;
@@ -82,7 +86,6 @@ export function paginaReleases(casca, { historico: textoHistorico, nightly: text
     const n = ouVazio(() => lerHistoricoNightly(textoNightly));
     const stable = h.releases.filter((/** @type {any} */ e) => !e.versao.includes('-'));
     const beta = h.releases.filter((/** @type {any} */ e) => e.versao.includes('-'));
-    const publica = h.releases.find((/** @type {any} */ e) => e.onde === 'raiz')?.versao;
     const primeiraStable = (beta[0]?.versao ?? '2.1.0').split('-')[0];
     const secoes = {
         resumo: `<ul class="canais">${[
@@ -91,10 +94,10 @@ export function paginaReleases(casca, { historico: textoHistorico, nightly: text
             ['nightly', 'Nightly', n.releases[0] ? `v${escapar(n.releases[0].versao)}` : 'ainda não há']
         ].map(([id, nome, v]) => `<li><a href="#${id}">${nome}</a> <span>${v}</span></li>`).join('')}</ul>`,
         stable: stable.length
-            ? stable.map((/** @type {any} */ e, i) => cartao(e, notas[e.versao] ?? null, { primeira: i === 0, publicaAtual: e.versao === publica })).join('')
-            : vazio(`Ainda não há uma versão stable. A primeira vai ser a ${escapar(primeiraStable)}, quando as betas estiverem testadas. Até lá, o comando da página <a href="/instalar">Instalar</a> instala a beta pública mais recente.`),
+            ? stable.map((/** @type {any} */ e, i) => cartao(e, notas[e.versao] ?? null, { primeira: i === 0 })).join('')
+            : vazio(`Ainda não há uma versão stable, e por isso ainda não há instalação pública. A primeira vai ser a ${escapar(primeiraStable)}, quando as betas estiverem testadas. Até lá, o sniper é só para os <a href="/testers">beta testers</a>.`),
         beta: beta.length
-            ? beta.map((/** @type {any} */ e, i) => cartao(e, notas[e.versao] ?? null, { primeira: i === 0, publicaAtual: e.versao === publica })).join('')
+            ? beta.map((/** @type {any} */ e, i) => cartao(e, notas[e.versao] ?? null, { primeira: i === 0 })).join('')
             : vazio('Ainda não há betas.'),
         nightly: n.releases.length ? n.releases.map((/** @type {any} */ e, i) => cartaoNightly(e, i === 0)).join('') : vazio('Ainda não há nightlies.')
     };

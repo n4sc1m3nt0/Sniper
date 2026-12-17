@@ -10,12 +10,13 @@ const L = require('../scripts/lancar-r2.js');
 // no R2. Confere o repositório, cria a tag, corre os testes numa cópia limpa da tag, constrói e assina, envia (o `latest.json` por
 // último) e confere pelo URL público. Aqui o git, o npm, o wrangler e o R2 são falsos: nada sai da máquina.
 
-const VERSAO = '2.1.0-beta.492';
-const TAG = `v${VERSAO}`;
+// R517 (D427): o canal stable só aceita versões stable, e o beta só betas.
+const VERSAO = '2.1.0';
+const VB = '2.1.0-beta.493';
 const BASE = 'https://exemplo.invalid';
 const PAR = gerarParDeChaves();
 
-const CHANGELOG = `# Changelog\n\n## Round 492 — o lançamento num só comando (v${VERSAO})\n\n- **Lançar:** \`npm run lancar\`.\n\n## Round 491 — o instalador do R2 (v2.1.0-beta.491)\n\n- R2.\n\n## Round 490 — antes (v2.1.0-beta.490)\n\n- Antes.\n`;
+const CHANGELOG = `# Changelog\n\n## Round 493 — uma beta (v${VB})\n\n- Beta.\n\n## Round 492 — o lançamento num só comando (v${VERSAO})\n\n- **Lançar:** \`npm run lancar\`.\n\n## Round 491 — o instalador do R2 (v2.1.0-beta.491)\n\n- R2.\n\n## Round 490 — antes (v2.1.0-beta.490)\n\n- Antes.\n`;
 const temp = (/** @type {string} */ nome) => fs.mkdtempSync(path.join(os.tmpdir(), `sniper-r492-${nome}-`));
 
 function instalarFalso(chave = PAR.publicaPem) {
@@ -26,11 +27,13 @@ function instalarFalso(chave = PAR.publicaPem) {
  * Um mundo falso: o repositório, o npm, o wrangler (que escreve num bucket em memória) e o URL público (que lê desse bucket).
  * @param {{ ramo?: string, sujo?: string, head?: string, remoto?: string, tagEm?: string|null, testesFalham?: boolean,
  *   semLogin?: boolean, chaveDoInstalador?: string, publicoAdulterado?: boolean, jaNoR2?: Record<string, Buffer>,
- *   changelog?: string }} [o]
+ *   changelog?: string, versao?: string }} [o]
  */
 function mundo(o = {}) {
     const raiz = temp('raiz');
-    fs.writeFileSync(path.join(raiz, 'version.mjs'), `export const APP_VERSION = "${VERSAO}";\n`);
+    const versao = o.versao ?? VERSAO;
+    const TAG = `v${versao}`;
+    fs.writeFileSync(path.join(raiz, 'version.mjs'), `export const APP_VERSION = "${versao}";\n`);
     const chave = path.join(temp('chave'), 'release.key');
     fs.writeFileSync(chave, PAR.privadaPem, { mode: 0o600 });
     /** @type {Map<string, Buffer>} */
@@ -78,12 +81,12 @@ function mundo(o = {}) {
         if (c === 'node' && r[0] === 'scripts/preparar-release.js') {
             const saida = r[r.indexOf('--saida') + 1];
             fs.mkdirSync(saida, { recursive: true });
-            const nome = `sniper-v${VERSAO}.zip`;
+            const nome = `sniper-v${versao}.zip`;
             const zip = path.join(saida, nome);
-            fs.writeFileSync(zip, `zip de ${VERSAO}`);
+            fs.writeFileSync(zip, `zip de ${versao}`);
             fs.writeFileSync(`${zip}.sha256`, `abc  ${nome}\n`);
             fs.writeFileSync(`${zip}.sig`, `${assinarFicheiro(zip, fs.readFileSync(r[r.indexOf('--chave') + 1], 'utf8'))}\n`);
-            fs.writeFileSync(path.join(saida, 'latest.json'), JSON.stringify({ versao: VERSAO, ficheiro: nome }));
+            fs.writeFileSync(path.join(saida, 'latest.json'), JSON.stringify({ versao, ficheiro: nome }));
             fs.writeFileSync(path.join(saida, 'NOTAS.md'), 'notas\n');
             assert.equal(op.cwd && path.basename(op.cwd), 'sniper', 'constrói na cópia limpa');
             return ok();
@@ -195,11 +198,11 @@ test('516: escreve no releases.json a entrada desta release, com as rondas desde
 });
 
 test('516: a primeira release leva só a ronda dela; uma beta fica com onde: beta', async () => {
-    const m = mundo();
+    const m = mundo({ versao: VB });
     await L.lancar({ ...m.opcoes, canal: 'beta' });
     const e = JSON.parse(String(m.bucket.get('releases.json'))).releases[0];
     assert.equal(e.onde, 'beta');
-    assert.deepEqual(e.rondas.map((/** @type {any} */ r) => r.ronda), [492]);
+    assert.deepEqual(e.rondas.map((/** @type {any} */ r) => r.ronda), [493]);
 });
 
 test('516: sem a ronda desta versão no CHANGELOG, ou com um releases.json estragado, não envia nada', async () => {
@@ -259,17 +262,25 @@ test('514: sem o canal, ou com um que não existe, para logo, sem tocar no git',
 });
 
 test('514: o beta vai todo para beta/, o latest.json por último, e a raiz (stable) fica intacta', async () => {
-    const m = mundo();
+    const m = mundo({ versao: VB });
     const r = await L.lancar({ ...m.opcoes, canal: 'beta' });
     assert.equal(r.canal, 'beta');
-    assert.deepEqual(m.envios, [`beta/sniper-v${VERSAO}.zip`, `beta/sniper-v${VERSAO}.zip.sha256`, `beta/sniper-v${VERSAO}.zip.sig`, 'beta/NOTAS.md', 'beta/instalar.sh', 'beta/latest.json', `notas/sniper-v${VERSAO}.md`, 'releases.json']);
-    assert.deepEqual([...m.bucket.keys()].filter(k => !k.startsWith('beta/')).sort(), [`notas/sniper-v${VERSAO}.md`, 'releases.json'], 'na raiz, só o histórico e as notas');
+    assert.deepEqual(m.envios, [`beta/sniper-v${VB}.zip`, `beta/sniper-v${VB}.zip.sha256`, `beta/sniper-v${VB}.zip.sig`, 'beta/NOTAS.md', 'beta/instalar.sh', 'beta/latest.json', `notas/sniper-v${VB}.md`, 'releases.json']);
+    assert.deepEqual([...m.bucket.keys()].filter(k => !k.startsWith('beta/')).sort(), [`notas/sniper-v${VB}.md`, 'releases.json'], 'na raiz, só o histórico e as notas');
     assert.ok(m.chamadas.some(c => / r2 object get .*beta\/sniper-v.*\.zip /.test(c)), 'conferiu o zip no R2');
 });
 
 test('514: no beta, um zip adulterado no R2 também se apanha', async () => {
-    const m = mundo({ publicoAdulterado: true });
-    await assert.rejects(L.lancar({ ...m.opcoes, canal: 'beta' }), new RegExp(`sniper-v${VERSAO.replaceAll('.', '\\.')}\\.zip`));
+    const m = mundo({ versao: VB, publicoAdulterado: true });
+    await assert.rejects(L.lancar({ ...m.opcoes, canal: 'beta' }), new RegExp(`sniper-v${VB.replaceAll('.', '\\.')}\\.zip`));
+});
+
+test('517: o canal stable recusa uma beta e o beta recusa uma stable, antes de tocar no git', async () => {
+    for (const [versao, canal] of [[VB, 'stable'], [VERSAO, 'beta']]) {
+        const m = mundo({ versao });
+        await assert.rejects(L.lancar({ ...m.opcoes, canal }), new RegExp(`v${versao.replaceAll('.', '\\.')}[\\s\\S]*canal ${canal}`));
+        assert.deepEqual(m.chamadas, []);
+    }
 });
 
 test('516: o nightly não se lança daqui (é do CI, com a chave só dele, D424)', async () => {

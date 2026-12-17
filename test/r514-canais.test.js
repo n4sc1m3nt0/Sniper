@@ -47,7 +47,7 @@ function d1Falso() {
 
 function ambiente() {
     const objetos = {
-        'latest.json': '{"versao":"2.1.0-beta.509"}', 'sniper-v2.1.0-beta.509.zip': 'ZIP-STABLE',
+        'latest.json': '{"versao":"2.1.0"}', 'sniper-v2.1.0.zip': 'ZIP-STABLE',
         'beta/latest.json': '{"versao":"2.1.0-beta.514"}', 'beta/instalar.sh': '#!/usr/bin/env bash beta', 'beta/sniper-v2.1.0-beta.514.zip': 'ZIP-BETA', 'beta/sniper-v2.1.0-beta.514.zip.sig': 'SIG-BETA',
         'nightly/latest.json': '{"versao":"2.1.0-beta.515"}', 'nightly/sniper-v2.1.0-beta.515.zip': 'ZIP-NIGHTLY'
     };
@@ -73,8 +73,8 @@ const pedir = async (/** @type {string} */ caminho, /** @type {RequestInit} */ o
 const comChave = (/** @type {string} */ chave) => ({ headers: { authorization: `Bearer ${chave}` } });
 
 test('514: o stable continua na raiz, aberto a todos', async () => {
-    assert.equal((await pedir('/latest.json')).corpo, '{"versao":"2.1.0-beta.509"}');
-    assert.equal((await pedir('/sniper-v2.1.0-beta.509.zip')).corpo, 'ZIP-STABLE');
+    assert.equal((await pedir('/latest.json')).corpo, '{"versao":"2.1.0"}');
+    assert.equal((await pedir('/sniper-v2.1.0.zip')).corpo, 'ZIP-STABLE');
 });
 
 test('514: o latest.json, o instalador e as notas de cada canal são públicos; só os zips pedem a chave', async () => {

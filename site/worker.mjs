@@ -125,6 +125,35 @@ async function receberDiagnostico(pedido, env) {
     return json(201, { codigo });
 }
 
+// R517 (D427, o dono: «Enquanto não houver uma versão stable, não há instalação pública.»): a raiz só distribui versões stable.
+const PAGINAS_DA_INSTALACAO = new Set(['/', '/instalar', '/testers/obrigado']);
+const SEM_STABLE = 'Ainda não há uma versão stable do sniper, por isso ainda não há instalação pública. As betas são só para os beta testers: inscreve-te em https://rodrigonascimento.dev/testers';
+const INSTALADOR_SEM_STABLE = `#!/usr/bin/env bash\n# O sniper ainda não tem uma versão stable (R517, D427).\nprintf '%s\\n' '${SEM_STABLE}.' >&2\nexit 1\n`;
+
+/** A versão stable publicada na raiz, ou null (sem latest.json, ou com uma beta). @param {any} env */
+async function stableDaRaiz(env) {
+    const o = await env.RELEASES.get('latest.json');
+    if (!o) return null;
+    try {
+        const v = JSON.parse(await new Response(o.body).text())?.versao;
+        return typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v) ? v : null;
+    } catch { return null; }
+}
+
+/** Uma página com as duas versões da instalação: fica a que vale agora. @param {Request} pedido @param {any} env */
+async function paginaDaInstalacao(pedido, env) {
+    const r = await env.ASSETS.fetch(new Request(pedido.url));
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('text/html')) return r;
+    const h = new Headers(r.headers);
+    h.set('cache-control', 'public, max-age=60');
+    h.delete('etag');
+    if (pedido.method === 'HEAD') return new Response(null, { headers: h });
+    const fica = (await stableDaRaiz(env)) ? 'se-stable' : 'sem-stable';
+    const sai = fica === 'se-stable' ? 'sem-stable' : 'se-stable';
+    const html = (await r.text()).replace(new RegExp(`<!--${sai}-->[\\s\\S]*?<!--/${sai}-->`, 'g'), '').replace(new RegExp(`<!--/?${fica}-->`, 'g'), '');
+    return new Response(html, { headers: h });
+}
+
 /** A página Releases, desenhada com o histórico do R2 (R516, D426). @param {Request} pedido @param {any} env */
 async function releases(pedido, env) {
     const casca = await env.ASSETS.fetch(new Request(new URL('/releases', pedido.url)));
@@ -146,6 +175,7 @@ async function fetch(pedido, env) {
     if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
     if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env);
     if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
+    if (PAGINAS_DA_INSTALACAO.has(caminho) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return paginaDaInstalacao(pedido, env);
     if (pedido.method !== 'GET' && pedido.method !== 'HEAD') {
         return new Response('Só GET e HEAD.\n', { status: 405, headers: { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' } });
     }
@@ -153,6 +183,13 @@ async function fetch(pedido, env) {
     const canal = partes.length === 2 && CANAIS_FECHADOS.has(partes[0]) ? partes[0] : partes.length === 1 ? 'stable' : null;
     const ficheiro = canal ? partes[partes.length - 1] : '';
     if (!canal || !FICHEIRO.test(ficheiro)) return env.ASSETS.fetch(pedido);
+    if (canal === 'stable' && ficheiro !== 'releases.json') { // R517: a raiz só distribui versões stable
+        if (/^sniper-v\d+\.\d+\.\d+-/.test(ficheiro)) return new Response('Na raiz só há versões stable.\n', { status: 404, headers: TEXTO });
+        if (!(await stableDaRaiz(env))) {
+            if (ficheiro === 'instalar.sh') return new Response(pedido.method === 'HEAD' ? null : INSTALADOR_SEM_STABLE, { headers: { ...TEXTO, 'cache-control': 'no-cache' } });
+            return new Response(`${SEM_STABLE}\n`, { status: 404, headers: TEXTO });
+        }
+    }
     const fechado = canal !== 'stable' && ficheiro.startsWith('sniper-v'); // nos canais fechados, só os zips pedem a chave
     if (fechado) {
         const a = env.TESTERS ? await acesso(pedido, env, canal) : 'recusada';

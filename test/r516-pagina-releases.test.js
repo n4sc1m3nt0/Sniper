@@ -45,8 +45,10 @@ test('516: sem nenhuma stable, a secção Stable diz que ainda não há, e as be
     assert.match(secao(html, 'stable'), /2\.1\.0/, 'diz qual vai ser a primeira');
     const beta = secao(html, 'beta');
     assert.deepEqual([...beta.matchAll(/id="v-([^"]+)"/g)].map(m => m[1]), ['2.1.0-beta.515', '2.1.0-beta.509', '2.1.0-beta.497']);
-    assert.match(beta, /Só para beta testers/);
-    assert.match(beta, /Pública/);
+    assert.equal(beta.match(/Só para beta testers/g)?.length, 1, 'só a mais recente diz onde se instala');
+    assert.doesNotMatch(beta, /Pública/, 'R517: sem stable, nenhuma beta é pública');
+    assert.match(secao(html, 'stable'), /beta testers/);
+    assert.doesNotMatch(secao(html, 'stable'), /Instalar/);
 });
 
 test('516: o cartão traz o que a release diz: a data, os títulos das rondas, o tamanho, o sha256 e as notas', async () => {

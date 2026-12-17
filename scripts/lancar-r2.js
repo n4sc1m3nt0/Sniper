@@ -13,7 +13,7 @@
 //   5. descarrega cada ficheiro do URL público e confere que é igual, byte a byte, ao que se construiu.
 // A chave privada nunca se lê para a consola nem sai da máquina: só o preparar-release.js a usa, e só para assinar.
 // R514 (D419): o canal é obrigatório (`npm run lancar -- --canal stable|beta`), para uma release dos testers nunca ir parar à raiz
-// por engano. O `stable` é a raiz (o comando público da página Instalar); o beta vai para `beta/`, com o instalador e as notas do canal,
+// por engano. O `stable` é a raiz (o comando público da página Instalar) e só leva versões stable (R517, D427); o beta vai para `beta/`, com o instalador e as notas do canal,
 // e os zips dele conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave. O nightly é só do CI (D424).
 // R516 (D426): cada release escreve o seu lugar no histórico (`releases.json` e `notas/sniper-v<versão>.md`, na raiz): as rondas do
 // CHANGELOG desde a release anterior. A página Releases desenha-se disso; ninguém a escreve à mão.
@@ -79,6 +79,12 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
     const prefixo = canal === 'stable' ? '' : `${canal}/`;
     if (!fs.existsSync(chavePrivada)) throw new Error(`Não encontrei a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
     const versao = versaoDoApp(raiz);
+    // R517 (D427): a raiz pública só leva versões stable, e o canal beta só betas. Sem stable, não há instalação pública.
+    const eBeta = versao.includes('-');
+    if (eBeta === (canal === 'stable')) {
+        throw new Error(eBeta ? `A v${versao} é uma beta: não vai para o canal stable (a instalação pública). Lança-a com --canal beta.`
+            : `A v${versao} é uma versão stable: não vai para o canal beta. Lança-a com --canal stable.`);
+    }
     const tag = `v${versao}`;
     const git = (/** @type {string[]} */ args, cwd = raiz) => correr('git', args, { cwd });
     const exigir = (/** @type {Resultado} */ r, /** @type {string} */ msg) => {

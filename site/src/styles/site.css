@@ -54,6 +54,12 @@ code { font: inherit; font-size: .92em; color: #fff; background: var(--superfici
 .inscricao legend { font-weight: 700; margin-bottom: .4rem; padding: 0; }
 .inscricao .opcao { display: inline-flex; gap: .5rem; align-items: center; color: var(--secundario); }
 .inscricao .opcao input { accent-color: var(--marca); }
+/* R517: sem uma versão stable, a instalação dá lugar à inscrição dos beta testers. */
+.sem-publica { max-width: 36rem; }
+.sem-publica p { margin: 0 0 1.1rem; }
+.botao { display: inline-block; font-weight: 700; color: var(--fundo); background: var(--marca); border-radius: 8px; padding: .7rem 1.3rem; text-decoration: none; }
+.botao:hover { background: color-mix(in srgb, var(--marca) 85%, #fff); color: var(--fundo); }
+.botao:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
 .inscricao button { justify-self: start; margin-top: .6rem; font: inherit; font-weight: 700; color: var(--fundo); background: var(--marca); border: 0; border-radius: 8px; padding: .6rem 1.2rem; cursor: pointer; }
 .inscricao button:hover { background: color-mix(in srgb, var(--marca) 85%, #fff); }
 .inscricao button:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }

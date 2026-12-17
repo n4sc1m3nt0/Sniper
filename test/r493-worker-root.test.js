@@ -25,7 +25,7 @@ function r2Falso(objetos) {
     };
 }
 
-function ambiente(objetos = { 'instalar.sh': '#!/usr/bin/env bash\n', 'latest.json': '{"versao":"2.1.0-beta.493"}', 'sniper-v2.1.0-beta.493.zip': 'ZIP', 'sniper-v2.1.0-beta.493.zip.sig': 'SIG' }) {
+function ambiente(objetos = { 'instalar.sh': '#!/usr/bin/env bash\n', 'latest.json': '{"versao":"2.1.0"}', 'sniper-v2.1.0.zip': 'ZIP', 'sniper-v2.1.0.zip.sig': 'SIG' }) {
     /** @type {string[]} */
     const estaticos = [];
     return {
@@ -42,7 +42,7 @@ const pedir = async (/** @type {string} */ caminho, metodo = 'GET', env = ambien
 };
 
 test('493: os ficheiros da release vêm do R2, com o tipo, a cache e o etag do objeto', async () => {
-    for (const [caminho, corpo] of [['/instalar.sh', '#!/usr/bin/env bash\n'], ['/latest.json', '{"versao":"2.1.0-beta.493"}'], ['/sniper-v2.1.0-beta.493.zip', 'ZIP'], ['/sniper-v2.1.0-beta.493.zip.sig', 'SIG']]) {
+    for (const [caminho, corpo] of [['/instalar.sh', '#!/usr/bin/env bash\n'], ['/latest.json', '{"versao":"2.1.0"}'], ['/sniper-v2.1.0.zip', 'ZIP'], ['/sniper-v2.1.0.zip.sig', 'SIG']]) {
         const { r, env, corpo: c } = await pedir(caminho);
         assert.equal(r.status, 200, caminho);
         assert.equal(c, corpo, caminho);
@@ -60,14 +60,15 @@ test('493: um ficheiro da release que não existe dá 404, sem ir aos ficheiros 
 });
 
 test('493: HEAD responde sem corpo e não descarrega o objeto', async () => {
-    const { r, env } = await pedir('/latest.json', 'HEAD');
+    const { r, env } = await pedir('/sniper-v2.1.0.zip', 'HEAD');
     assert.equal(r.status, 200);
     assert.equal(r.body, null);
-    assert.deepEqual(env.RELEASES.pedidos, ['head latest.json']);
+    // R517: lê o latest.json (pequeno) para saber se há uma stable; o zip só se confere com head.
+    assert.deepEqual(env.RELEASES.pedidos, ['get latest.json', 'head sniper-v2.1.0.zip']);
 });
 
 test('493: só se lê do R2 o que tem nome de ficheiro da release; o resto é do site', async () => {
-    for (const caminho of ['/', '/index.html', '/config.json', '/.env', '/sniper-v1.zip', '/x/latest.json', '/latest.json/', '/sniper-v2.1.0-beta.493.zip.exe', '/..%2flatest.json']) {
+    for (const caminho of ['/index.html', '/config.json', '/.env', '/sniper-v1.zip', '/x/latest.json', '/latest.json/', '/sniper-v2.1.0.zip.exe', '/..%2flatest.json']) {
         const { r, env } = await pedir(caminho);
         assert.deepEqual(env.RELEASES.pedidos, [], caminho);
         assert.deepEqual(env.estaticos.length, 1, caminho);

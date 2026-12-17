@@ -246,3 +246,11 @@ test('R506: a pasta nova é «sniper-<versão>», em minúsculas, e as versões 
     assert.match(r.saida, /podes apagar[^\n]*Sniper-2\.1\.0-beta\.490/);
     assert.match(r.saida, /podes apagar[^\n]*sniper-2\.1\.0-beta\.491/);
 });
+
+// R517 (D427): sem uma versão stable, a raiz não tem latest.json. Quem não é tester percebe porquê e para onde ir.
+test('R517: no canal público, sem versão stable, explica que é só para os beta testers e não instala nada', async () => {
+    const m = mundo(), rel = release();
+    const obter = async (/** @type {string} */ url) => { throw new Error(`${url} respondeu 404`); };
+    await assert.rejects(correr(m, rel, { obter }), /ainda não há uma versão stable[\s\S]*\/testers/);
+    assert.deepEqual(irmas(m), ['Sniper']);
+});

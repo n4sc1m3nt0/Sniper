@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import Comando from '../components/Comando.astro';
+import Instalacao from '../components/Instalacao.astro';
 ---
-<Base titulo="Instalar" descricao="Instala o sniper com um comando, no macOS e no Linux, e atualiza-o com sniper atualizar." pagina="instalar">
+<Base titulo="Instalar" descricao="Como se instala e atualiza o sniper, no macOS e no Linux." pagina="instalar">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Instalar</span></h1>
-  <p class="entrada entra">Abre o Terminal e cola isto. Funciona no macOS e no Linux.</p>
-  <Comando />
-  <p class="comando-nota" data-versao>Instala sempre a versão mais recente.</p>
+  <Instalacao>
+    <p class="entrada entra" slot="antes">Abre o Terminal e cola isto. Funciona no macOS e no Linux.</p>
+    <p class="comando-nota" data-versao>Instala sempre a versão mais recente.</p>
+  </Instalacao>
 
   <h2>O que o instalador faz</h2>
   <ol class="percurso">

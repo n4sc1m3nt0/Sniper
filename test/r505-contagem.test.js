@@ -12,7 +12,7 @@ const carregar = () => import(path.join(RAIZ, 'site', 'worker.mjs'));
 function ambiente({ rebenta = false } = {}) {
     /** @type {any[]} */
     const pontos = [];
-    const objetos = { 'instalar.sh': '#!/usr/bin/env bash\n', 'latest.json': '{}', 'NOTAS.md': '# notas', 'sniper-v2.1.0-beta.505.zip': 'ZIP', 'sniper-v2.1.0-beta.505.zip.sig': 'SIG', 'sniper-v2.1.0-beta.505.zip.sha256': 'SHA' };
+    const objetos = { 'instalar.sh': '#!/usr/bin/env bash\n', 'latest.json': '{"versao":"2.1.0"}', 'NOTAS.md': '# notas', 'sniper-v2.1.0.zip': 'ZIP', 'sniper-v2.1.0.zip.sig': 'SIG', 'sniper-v2.1.0.zip.sha256': 'SHA' };
     const objeto = (/** @type {string} */ c) => ({ body: objetos[/** @type {keyof typeof objetos} */ (c)], httpEtag: '"e"', writeHttpMetadata: () => {} });
     return {
         pontos,
@@ -34,9 +34,9 @@ test('505: conta o instalador, o latest.json e o zip, com o que foi, a versão, 
         ['/instalar.sh', 'curl/8.7.1', ['instalador', '', 'curl', 'stable']],
         ['/latest.json', 'curl/8.7.1', ['latest', '', 'curl', 'stable']],
         ['/latest.json', 'node', ['latest', '', 'node', 'stable']],
-        ['/sniper-v2.1.0-beta.505.zip', 'curl/8.7.1', ['zip', '2.1.0-beta.505', 'curl', 'stable']],
-        ['/sniper-v2.1.0-beta.505.zip', 'node', ['zip', '2.1.0-beta.505', 'node', 'stable']],
-        ['/sniper-v2.1.0-beta.505.zip', 'Mozilla/5.0 (Macintosh)', ['zip', '2.1.0-beta.505', 'outro', 'stable']]
+        ['/sniper-v2.1.0.zip', 'curl/8.7.1', ['zip', '2.1.0', 'curl', 'stable']],
+        ['/sniper-v2.1.0.zip', 'node', ['zip', '2.1.0', 'node', 'stable']],
+        ['/sniper-v2.1.0.zip', 'Mozilla/5.0 (Macintosh)', ['zip', '2.1.0', 'outro', 'stable']]
     ];
     for (const [caminho, ua, blobs] of casos) {
         const { env } = await pedir(/** @type {string} */ (caminho), { ua: /** @type {string} */ (ua) });
@@ -46,7 +46,7 @@ test('505: conta o instalador, o latest.json e o zip, com o que foi, a versão, 
 });
 
 test('505: não conta o resto (assinatura, sha256, notas, HEAD, 404, páginas do site)', async () => {
-    for (const caminho of ['/sniper-v2.1.0-beta.505.zip.sig', '/sniper-v2.1.0-beta.505.zip.sha256', '/NOTAS.md', '/sniper-v9.9.9.zip', '/', '/instalar']) {
+    for (const caminho of ['/sniper-v2.1.0.zip.sig', '/sniper-v2.1.0.zip.sha256', '/NOTAS.md', '/sniper-v9.9.9.zip', '/', '/instalar']) {
         const { env } = await pedir(caminho);
         assert.deepEqual(env.pontos, [], caminho);
     }
@@ -55,14 +55,14 @@ test('505: não conta o resto (assinatura, sha256, notas, HEAD, 404, páginas do
 });
 
 test('505: nada que identifique quem pediu entra na contagem', async () => {
-    const { env } = await pedir('/sniper-v2.1.0-beta.505.zip', { ua: 'curl/8.7.1 (x86_64-apple-darwin24.0) rodrigo' });
+    const { env } = await pedir('/sniper-v2.1.0.zip', { ua: 'curl/8.7.1 (x86_64-apple-darwin24.0) rodrigo' });
     const texto = JSON.stringify(env.pontos);
     for (const proibido of ['203.0.113.7', 'darwin', 'rodrigo', 'x86_64']) assert.ok(!texto.includes(proibido), proibido);
     assert.deepEqual(Object.keys(env.pontos[0]).sort(), ['blobs', 'indexes'], 'sem doubles nem outros campos');
 });
 
 test('505: um erro a contar, ou um Worker sem a ligação, não estraga o descarregamento', async () => {
-    const { r } = await pedir('/sniper-v2.1.0-beta.505.zip', { env: ambiente({ rebenta: true }) });
+    const { r } = await pedir('/sniper-v2.1.0.zip', { env: ambiente({ rebenta: true }) });
     assert.equal(r.status, 200);
     const semLigacao = ambiente();
     delete (/** @type {any} */ (semLigacao)).CONTAGEM;
