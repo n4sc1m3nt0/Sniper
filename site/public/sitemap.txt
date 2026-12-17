@@ -3,3 +3,4 @@ https://rodrigonascimento.dev/instalar
 https://rodrigonascimento.dev/seguranca
 https://rodrigonascimento.dev/releases
 https://rodrigonascimento.dev/testers
+https://rodrigonascimento.dev/testers/guia

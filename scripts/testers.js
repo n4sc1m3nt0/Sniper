@@ -2,7 +2,9 @@
 
 // R514 (D420): os beta testers, no Mac do dono. Mexe na tabela `testers` do D1 do site (`sniper-testers`) através do wrangler:
 //   npm run testers -- listar
-//   npm run testers -- aprovar <email> [--nightly]   gera a chave, mostra-a uma vez e guarda só o sha256
+//   npm run testers -- aprovar <email> [--nightly] [--sem-rascunho]
+//                                                    gera a chave, mostra-a uma vez e guarda só o sha256; dá o email de boas-vindas
+//                                                    e, no Mac, abre-o como rascunho (R518, D428)
 //   npm run testers -- revogar <email>               tira a chave e o acesso (a inscrição fica)
 //   npm run testers -- apagar <email>                apaga a inscrição (quando o tester pede)
 //   npm run testers -- diagnostico <código>          traz um diagnóstico enviado por um tester para diagnosticos/ (R515, D422)
@@ -37,8 +39,42 @@ function d1(correr, sql) {
     try { return JSON.parse(r.stdout)[0]?.results ?? []; } catch { throw new Error('Não percebi a resposta do wrangler.'); }
 }
 
-/** @param {string[]} argv @param {{ correr?: Correr, log?: (t: string) => void, raiz?: string }} [op] */
-async function correrComando(argv, { correr = correrDeVerdade, log = console.log, raiz = require('node:path').join(__dirname, '..') } = {}) {
+/** Abre um URL no Mac (o rascunho do email); noutros sistemas não faz nada. @param {string} url */
+function abrirDeVerdade(url) {
+    if (process.platform === 'darwin') spawnSync('open', [url], { stdio: 'ignore' });
+}
+
+const SITE = 'https://rodrigonascimento.dev';
+/**
+ * O email de boas-vindas de um tester aprovado (R518, D428): a chave, o comando do canal e o que fazer a seguir.
+ * @param {string} chave @param {boolean} nightly
+ */
+function emailDeBoasVindas(chave, nightly) {
+    const comando = `curl -fsSL ${SITE}/beta/instalar.sh | bash -s -- --chave ${chave}${nightly ? ' --canal nightly' : ''}`;
+    const assunto = 'O teu acesso à beta do sniper';
+    const corpo = [
+        'Olá,',
+        '',
+        `O teu acesso à beta do sniper foi aprovado${nightly ? ', com as nightlies (uma versão por noite, do código mais recente)' : ''}.`,
+        '',
+        'Para instalar, abre o Terminal (macOS ou Linux) e cola:',
+        '',
+        comando,
+        '',
+        `A tua chave é pessoal: não a partilhes. É ela que te deixa instalar e atualizar ${nightly ? 'as nightlies' : 'as betas'}.`,
+        '',
+        'A seguir:',
+        '- Para passares à versão mais recente: sniper atualizar.',
+        '- Se algo correr mal: sniper enviar-diagnostico. Mostra-te o que vai enviar, sem os teus dados; responde a este email com o código que te der e com o que aconteceu.',
+        `- O guia dos testers, com tudo isto e mais: ${SITE}/testers/guia`,
+        '',
+        'Obrigado por testares!'
+    ].join('\n');
+    return { assunto, corpo, comando };
+}
+
+/** @param {string[]} argv @param {{ correr?: Correr, log?: (t: string) => void, raiz?: string, abrir?: (url: string) => void }} [op] */
+async function correrComando(argv, { correr = correrDeVerdade, log = console.log, raiz = require('node:path').join(__dirname, '..'), abrir = abrirDeVerdade } = {}) {
     const [acao, alvo, ...resto] = argv;
     if (acao === 'diagnostico') { // R515 (D422): do bucket privado para a pasta diagnosticos/ (fora do git)
         if (!/^[a-hjkmnp-z2-9]{8}$/.test(String(alvo || ''))) throw new Error(`Isso não é um código de diagnóstico: «${String(alvo || '').slice(0, 20)}» (são 8 letras e algarismos).`);
@@ -56,7 +92,7 @@ async function correrComando(argv, { correr = correrDeVerdade, log = console.log
         return;
     }
     if (!['aprovar', 'revogar', 'apagar'].includes(acao)) {
-        throw new Error('Uso: npm run testers -- listar | aprovar <email> [--nightly] | revogar <email> | apagar <email> | diagnostico <código>');
+        throw new Error('Uso: npm run testers -- listar | aprovar <email> [--nightly] [--sem-rascunho] | revogar <email> | apagar <email> | diagnostico <código>');
     }
     const email = emailValido(alvo);
     if (acao === 'aprovar') {
@@ -68,10 +104,17 @@ async function correrComando(argv, { correr = correrDeVerdade, log = console.log
         d1(correr, `UPDATE testers SET estado = 'aprovado', canais = '${canais}', chave_sha256 = '${impressao}', aprovado = '${new Date().toISOString()}' WHERE email = '${email}'`);
         log(`${email} aprovado (${canais}).`);
         log(`Chave: ${chave}`);
-        log('Manda-lhe a chave por email, com o comando para instalar a beta:');
-        log(`  curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave ${chave}`);
-        if (canais.includes('nightly')) log(`  (para as nightlies, junta no fim: --canal nightly)`);
-        log('Esta é a única vez que a chave aparece: no site fica só a impressão digital dela.');
+        const { assunto, corpo } = emailDeBoasVindas(chave, canais.includes('nightly'));
+        log(`Email para ${email} (é a única vez que a chave aparece: no site fica só a impressão digital dela):`);
+        log('');
+        log(`Assunto: ${assunto}`);
+        log('');
+        log(corpo);
+        if (!resto.includes('--sem-rascunho')) {
+            abrir(`mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`);
+            log('');
+            log('Abri-o como rascunho no teu programa de email: confere e carrega em enviar.');
+        }
         return;
     }
     if (acao === 'revogar') {

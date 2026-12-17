@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 <Base titulo="Releases" descricao="Todas as versões do sniper, nos canais stable, beta e nightly, com o que mudou em cada uma." pagina="releases">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Releases</span></h1>
-  <p class="entrada entra">O sniper sai em três canais. Enquanto não houver uma versão stable, é só para os <a href="/testers">beta testers</a>. Para passares à mais recente do teu canal: <code>sniper atualizar</code>.</p>
+  <p class="entrada entra">Todas as versões do sniper, com o que mudou em cada uma. Os canais explicam-se na página <a href="/testers">Beta</a>.</p>
   <Fragment set:html="<!--releases:resumo-->" />
   <section class="canal" aria-labelledby="stable">
     <h2 id="stable">Stable</h2>
@@ -15,12 +15,12 @@ import Base from '../layouts/Base.astro';
   </section>
   <section class="canal" aria-labelledby="beta">
     <h2 id="beta">Beta</h2>
-    <p>As novidades chegam aqui primeiro, só para os beta testers, com a chave que recebem por email.</p>
+    <p>As novidades, antes da stable. Só para os beta testers.</p>
     <Fragment set:html="<!--releases:beta-->" />
   </section>
   <section class="canal" aria-labelledby="nightly">
     <h2 id="nightly">Nightly</h2>
-    <p>Uma versão por noite, do código mais recente, só quando há alterações e depois de passar nos testes. Pode ter coisas a meio. É só para os testers com acesso às nightlies, e assinada com uma chave só delas.</p>
+    <p>Uma por noite, do código mais recente. Só para os testers com acesso às nightlies.</p>
     <Fragment set:html="<!--releases:nightly-->" />
   </section>
 </div>

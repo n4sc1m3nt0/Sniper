@@ -57,6 +57,7 @@ code { font: inherit; font-size: .92em; color: #fff; background: var(--superfici
 /* R517: sem uma versão stable, a instalação dá lugar à inscrição dos beta testers. */
 .sem-publica { max-width: 36rem; }
 .sem-publica p { margin: 0 0 1.1rem; }
+.sem-publica .ja-tens { margin: 1rem 0 0; font-size: .88rem; }
 .botao { display: inline-block; font-weight: 700; color: var(--fundo); background: var(--marca); border-radius: 8px; padding: .7rem 1.3rem; text-decoration: none; }
 .botao:hover { background: color-mix(in srgb, var(--marca) 85%, #fff); color: var(--fundo); }
 .botao:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
@@ -92,7 +93,8 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .secundario { color: var(--secundario); }
 ul.pontos { list-style: none; padding: 0; margin: 0 0 1rem; }
 ul.pontos li { position: relative; padding-left: 1.6rem; margin: .7rem 0; }
-ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(--marca); }
+/* R518: um ponto pequeno, que não se confunde com um menu que abre. */
+ul.pontos li::before { content: ""; position: absolute; left: .35rem; top: .62em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--marca); }
 .ia { color: var(--ia); font-weight: 700; }
 
 /* Secções da página */
@@ -155,20 +157,11 @@ ul.pontos li::before { content: "▸"; position: absolute; left: 0; color: var(-
 .bloco:nth-child(3n) .simbolo { color: var(--dados); }
 .bloco p { color: var(--secundario); font-size: .88rem; margin: 0; }
 
-/* O percurso: é uma sequência, por isso tem números; a linha é um gradiente. */
-ol.percurso { list-style: none; counter-reset: passo; padding: 0; margin: 0; max-width: var(--coluna); position: relative; }
-ol.percurso::before, ol.percurso::after { content: ""; position: absolute; left: 1.05rem; top: .6rem; bottom: .6rem; width: 2px; border-radius: 2px; }
-ol.percurso::before { background: var(--linha); }
-ol.percurso::after { background: linear-gradient(var(--marca), var(--ia), var(--sucesso)); transform-origin: top; }
-/* A linha do percurso enche-se à medida que se desce a página (só onde o browser o sabe fazer; nos outros, fica cheia). */
-@supports (animation-timeline: view()) {
-    ol.percurso::after { animation: enche linear both; animation-timeline: view(); animation-range: entry 30% cover 65%; }
-    @keyframes enche { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-}
-ol.percurso li { counter-increment: passo; position: relative; z-index: 1; padding: 0 0 1.9rem 3.4rem; }
+/* O percurso: é uma sequência, por isso tem números, simples (R518). */
+ol.percurso { list-style: none; counter-reset: passo; padding: 0; margin: 0; max-width: var(--coluna); }
+ol.percurso li { counter-increment: passo; position: relative; padding: 0 0 1.5rem 2.2rem; }
 ol.percurso li:last-child { padding-bottom: 0; }
-ol.percurso li::before { content: counter(passo); position: absolute; left: 0; top: -.1rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--fundo); border: 1.5px solid var(--marca); display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; }
-ol.percurso li:last-child::before { background: var(--gradiente); border-color: transparent; color: var(--fundo); }
+ol.percurso li::before { content: counter(passo) "."; position: absolute; left: 0; top: 0; font-weight: 800; color: var(--marca); font-variant-numeric: tabular-nums; }
 ol.percurso strong { display: block; margin-bottom: .2rem; color: #fff; }
 ol.percurso p { color: var(--secundario); margin: 0; font-size: .92rem; }
 

@@ -23,9 +23,16 @@ import { CONTACTO_TESTERS } from '../dados';
   <h2>Como funciona</h2>
   <ol class="percurso">
     <li><strong>Inscreves-te</strong><p>Ficas na lista de espera. Nada é instalado nem enviado do teu computador.</p></li>
-    <li><strong>Recebes a chave</strong><p>Quando o acesso for aprovado, recebes por email uma chave só tua e o comando para instalar a beta.</p></li>
-    <li><strong>Testas e contas como correu</strong><p>O <code>sniper atualizar</code> passa a ir buscar as betas. Quando algo correr mal, o <code>sniper enviar-diagnostico</code> mostra-te os registos sem os teus dados e, se disseres que sim, envia-os ao dono.</p></li>
+    <li><strong>Recebes a chave</strong><p>Quando o acesso for aprovado, recebes por email uma chave só tua e o comando para instalar.</p></li>
+    <li><strong>Testas e contas como correu</strong><p>O <a href="/testers/guia">guia dos testers</a> explica como instalar, atualizar e enviar um diagnóstico quando algo corre mal.</p></li>
   </ol>
+
+  <h2>Beta ou nightly</h2>
+  <ul class="pontos">
+    <li><strong>Beta:</strong> as novidades, antes da versão stable. É o canal de todos os testers.</li>
+    <li><strong>Nightly:</strong> uma versão por noite, do código mais recente, depois de passar nos testes. Pode ter coisas a meio. Se a quiseres, diz-nos por email.</li>
+  </ul>
+  <p>O que saiu em cada canal está em <a href="/releases">Releases</a>.</p>
 
   <h2 id="privacidade">Nota de privacidade</h2>
   <ul class="pontos">
@@ -33,7 +40,6 @@ import { CONTACTO_TESTERS } from '../dados';
     <li>Servem só para aprovar o teu acesso, enviar-te a chave e falar contigo sobre a beta. Nunca são partilhados nem usados para publicidade.</li>
     <li>Ficam guardados enquanto estiveres na beta. A chave guarda-se só como uma impressão digital (sha256), que não deixa recuperá-la.</li>
     <li>Se enviares um diagnóstico, vai só o que o <code>sniper enviar-diagnostico</code> te mostrou antes de dizeres que sim: a versão, o sistema e o fim dos registos, sem o teu nome, o número, os emails nem os segredos. Fica num sítio privado e apaga-se sozinho ao fim de 30 dias.</li>
-    <li>Também podes pedir as nightlies (uma versão por noite, do código mais recente), que podem ter coisas a meio.</li>
     <li>Para saíres da beta ou apagares os teus dados, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. Apagamos tudo em 30 dias, no máximo.</li>
   </ul>
 </div>

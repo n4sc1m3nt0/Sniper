@@ -118,9 +118,11 @@ aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-con
   com `node scripts/reconstruir-historico.js`, que recusa substituir um `releases.json` que já exista.
 - **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na
   D1 `sniper-testers` (ligação `TESTERS`, tabela em `site/migracoes/`) como `pendente`. Tem um campo-armadilha para robôs.
-- **Aprovar:** `npm run testers -- listar | aprovar <email> [--nightly] | revogar <email> | apagar <email>` (só o dono,
-  porque a chave aparece no terminal). O `aprovar` gera a chave, guarda só o sha256 e mostra a chave e o comando de
-  instalação, que o dono manda à mão por email. Uma chave perdida não se recupera: aprova-se outra vez.
+- **Aprovar:** `npm run testers -- listar | aprovar <email> [--nightly] [--sem-rascunho] | revogar <email> | apagar <email>`
+  (só o dono, porque a chave aparece no terminal). O `aprovar` gera a chave, guarda só o sha256 e mostra o email de
+  boas-vindas inteiro: a chave, o comando do canal certo, o `sniper atualizar`, o `sniper enviar-diagnostico` e o guia
+  `/testers/guia` (R518, D428). No Mac abre-o como rascunho no programa de email; o dono confere e envia. Uma chave
+  perdida não se recupera: aprova-se outra vez.
 - **No computador do tester:** `curl -fsSL …/beta/instalar.sh | bash -s -- --chave <chave> [--canal nightly]`. A chave
   vai num cabeçalho lido de um ficheiro (nunca na linha de comandos) e fica em `~/.config/sniper/acesso.json` (modo 600).
   O `sniper atualizar` segue o canal e a chave desse ficheiro; o aviso de versão nova lê só o canal.

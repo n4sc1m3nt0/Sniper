@@ -97,3 +97,35 @@ test('515: diagnostico <código> traz o ficheiro do bucket privado para diagnost
 test('515: a pasta diagnosticos/ não vai para o git', () => {
     assert.match(require('node:fs').readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8'), /^\/?diagnosticos\/$/m);
 });
+
+// R518 (D428): o onboarding completo. Aprovar dá ao dono o email inteiro, pronto a enviar (assunto, chave, o comando do canal certo e
+// o guia dos testers), e abre-o como rascunho no programa de email do Mac, para o dono só carregar em enviar.
+test('518: aprovar dá o email inteiro e abre-o como rascunho, com o comando certo para o canal', async () => {
+    for (const nightly of [false, true]) {
+        const w = wranglerFalso([[{ email: 'a@exemplo.invalid', estado: 'pendente' }], []]);
+        /** @type {string[]} */
+        const saida = [];
+        /** @type {string[]} */
+        const abertos = [];
+        await T.correrComando(['aprovar', 'a@exemplo.invalid', ...(nightly ? ['--nightly'] : [])], { correr: w.correr, log: t => saida.push(t), abrir: u => abertos.push(u) });
+        const texto = saida.join('\n');
+        const chave = texto.match(/Chave: (\S+)/)?.[1];
+        assert.match(texto, /Assunto: .*beta/i);
+        assert.ok(texto.includes(`curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave ${chave}${nightly ? ' --canal nightly' : ''}\n`) || texto.endsWith(`--chave ${chave}${nightly ? ' --canal nightly' : ''}`), 'o comando completo do canal');
+        assert.match(texto, /https:\/\/rodrigonascimento\.dev\/testers\/guia/);
+        assert.match(texto, /sniper enviar-diagnostico/);
+        assert.equal(abertos.length, 1);
+        const u = new URL(abertos[0]);
+        assert.equal(u.protocol, 'mailto:');
+        assert.equal(decodeURIComponent(u.pathname), 'a@exemplo.invalid');
+        assert.ok(decodeURIComponent(u.search).includes(String(chave)), 'o rascunho leva a chave');
+    }
+});
+
+test('518: com --sem-rascunho, não abre nada', async () => {
+    const w = wranglerFalso([[{ email: 'a@exemplo.invalid', estado: 'pendente' }], []]);
+    /** @type {string[]} */
+    const abertos = [];
+    await T.correrComando(['aprovar', 'a@exemplo.invalid', '--sem-rascunho'], { correr: w.correr, log: () => {}, abrir: u => abertos.push(u) });
+    assert.deepEqual(abertos, []);
+});
