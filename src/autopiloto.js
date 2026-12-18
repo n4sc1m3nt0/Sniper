@@ -15,7 +15,7 @@ const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarPro
 const { caminhoConfig } = require('./config');
 const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
-const { resumoDaSituacao } = require('./situacao');
+const { resumoDaSituacao, ucsDoAlvo, notaDaUC } = require('./situacao');
 
 /**
  * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[] }} ResultadoDoAutopiloto
@@ -50,21 +50,26 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
 
 /**
  * I4b-2a: só a lista de UCs (uma página, sem abrir nenhuma UC), para o ecrã deixar escolher antes da leitura completa. Só lê; falha fechado.
- * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, agendadorAtivo?: () => { ativo: boolean, pid?: number } }} pedido
- * @returns {Promise<{ estado: 'ok' | 'recusado' | 'falhou', motivo?: string, ucs: { codigo: string, nome: string }[] }>}
+ * R525 (D434): cada UC leva a nota do semestre e da fase, e `sugeridas` são as do semestre a preparar (o ecrã começa com essas marcadas).
+ * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date }} pedido
+ * @returns {Promise<{ estado: 'ok' | 'recusado' | 'falhou', motivo?: string, ucs: { codigo: string, nome: string, nota?: string }[], sugeridas?: string[] }>}
  */
-async function listarUcs({ fonte, agendadorAtivo = agendadorAtivoReal }) {
+async function listarUcs({ fonte, agendadorAtivo = agendadorAtivoReal, agora = () => new Date() }) {
     if (agendadorAtivo()?.ativo) return { estado: 'recusado', motivo: 'agendador-ativo', ucs: [] };
     if (!fonte || typeof fonte.lista !== 'function') return { estado: 'falhou', motivo: 'fonte-invalida', ucs: [] };
     let html;
     try { html = await fonte.lista(); } catch (_) { return { estado: 'falhou', motivo: 'lista-falhou', ucs: [] }; }
-    const ucs = lerDatasDaLista(html).ucs.map(u => ({ codigo: u.codigo, nome: u.nome }));
-    return ucs.length ? { estado: 'ok', ucs } : { estado: 'falhou', motivo: 'sem-tabela', ucs: [] };
+    const lidas = lerDatasDaLista(html).ucs;
+    const hoje = agora();
+    const ucs = lidas.map(u => ({ codigo: u.codigo, nome: u.nome, nota: notaDaUC(u, hoje) }));
+    return ucs.length ? { estado: 'ok', ucs, sugeridas: ucsDoAlvo(lidas, hoje) } : { estado: 'falhou', motivo: 'sem-tabela', ucs: [] };
 }
 
 /** As linhas que o `--listar` escreve e a CLI lê: «UC código nome» e o total. O nome vem do site: uma linha só. */
-function linhasDaListaDeUcs(/** @type {{ codigo: string, nome: string }[]} */ ucs) {
-    return [...ucs.map(u => `UC ${u.codigo} ${String(u.nome).replace(/\s+/g, ' ').trim()}`), `UCs: ${ucs.length}`];
+function linhasDaListaDeUcs(/** @type {{ codigo: string, nome: string, nota?: string }[]} */ ucs, /** @type {string[] | undefined} */ sugeridas = undefined) {
+    const notas = ucs.filter(u => u.nota).map(u => `NOTA ${u.codigo} ${String(u.nota).replace(/\s+/g, ' ').trim()}`); // R525 (D434)
+    const sugestao = sugeridas ? [`SUGERIDAS ${sugeridas.length ? sugeridas.join(',') : '-'}`] : [];
+    return [...ucs.map(u => `UC ${u.codigo} ${String(u.nome).replace(/\s+/g, ' ').trim()}`), ...notas, ...sugestao, `UCs: ${ucs.length}`];
 }
 
 const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').trim();

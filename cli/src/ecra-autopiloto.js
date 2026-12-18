@@ -92,7 +92,7 @@ function Escolher({ ucs, marcadas, cursor, nota, interior, espaco }) {
         ...ucs.slice(inicio, fim).map((uc, i) => {
             const aqui = inicio + i === cursor;
             return h(Box, { key: `uc${uc.codigo}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto, backgroundColor: aqui ? T.selecao : undefined },
-                h(Text, { color: T.marca }, aqui ? '❯ ' : '  '), marcadas.has(uc.codigo) ? h(Text, { color: T.sucesso }, '[x] ') : '[ ] ', h(Text, { color: T.secundario }, `${uc.codigo}  `), uc.nome));
+                h(Text, { color: T.marca }, aqui ? '❯ ' : '  '), marcadas.has(uc.codigo) ? h(Text, { color: T.sucesso }, '[x] ') : '[ ] ', h(Text, { color: T.secundario }, `${uc.codigo}  `), uc.nome, ...(uc.nota ? [h(Text, { color: T.secundario }, `  ${uc.nota}`)] : []))); // R525: o semestre e a fase
         }),
         ...(abaixo ? [linha('abaixo', T.secundario, `  … +${abaixo} abaixo`)] : []),
         ...(nota ? [linha('nota', T.aviso, nota)] : [])
@@ -309,7 +309,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     const iniciar = () => lancarFase('a-ler', undefined, fim => {
         const s = e.current;
         const resumo = limpo(fim) ? resumoDoAutopiloto(s.registo) : null;
-        if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.marcadas = new Set(resumo.ucs.map(u => u.codigo)); s.fase = 'escolher'; } else s.fase = 'fim'; // Beta D3 (U9): a lista é a do aluno; começam todas marcadas
+        if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.marcadas = new Set(resumo.sugeridas ?? resumo.ucs.map(u => u.codigo)); s.fase = 'escolher'; } else s.fase = 'fim'; // Beta D3 (U9): a lista é a do aluno; R525 (D434): começam marcadas as do semestre a preparar (sem sugestão, todas)
     });
     const propor = (codigos, preferencias, aceitar = false) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias), ...(aceitar ? ['--aceitar-sobreposicoes'] : [])], fim => { // Beta D7: `aceitar` só depois do «sim» próprio
         const s = e.current;

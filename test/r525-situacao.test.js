@@ -128,3 +128,25 @@ test('525: o iA começa a proposta pela situação de cada semestre', () => {
     assert.match(linhas[0], /^Situação: 1\.º Semestre: /);
     assert.match(linhas[1], /^Situação: 2\.º Semestre: /);
 });
+
+const { listarUcs, linhasDaListaDeUcs } = require('../src/autopiloto');
+const { notaDaUC } = require('../src/situacao');
+
+test('525: a lista de UCs diz o semestre e a fase de cada uma e sugere só as do semestre a preparar (fixtures reais)', async () => {
+    const r = await listarUcs({ fonte: /** @type {any} */ ({ lista: async () => ler('lista.html') }), agendadorAtivo: () => ({ ativo: false }), agora: () => HOJE });
+    assert.equal(r.estado, 'ok');
+    const s2 = real.ucs.filter(u => u.regime === '2.º Semestre').map(u => u.codigo);
+    assert.deepEqual(r.sugeridas, s2);
+    const linhas = linhasDaListaDeUcs(r.ucs, r.sugeridas);
+    assert.ok(linhas.includes(`SUGERIDAS ${s2.join(',')}`), linhas.join('\n'));
+    assert.ok(linhas.includes('NOTA 01000010 1.º Semestre, inscrições fechadas'));
+    assert.ok(linhas.includes('NOTA 01000068 2.º Semestre, datas por anunciar'));
+    assert.equal(linhas[linhas.length - 1], `UCs: ${real.ucs.length}`);
+    assert.ok(linhasDaListaDeUcs(r.ucs, []).includes('SUGERIDAS -'), 'nada a preparar diz-se, não se marca tudo');
+});
+
+test('525: a nota de cada fase', () => {
+    assert.equal(notaDaUC(uc({ inicio: dh('2027-02-01 14:00'), fim: dh('2027-02-10 10:00') }), HOJE), '2.º Semestre, abrem a 01/02 às 14:00');
+    assert.equal(notaDaUC(uc({ inicio: dh('2026-12-01 14:00'), fim: dh('2026-12-20 10:00') }), HOJE), '2.º Semestre, abertas até 20/12 às 10:00');
+    assert.equal(notaDaUC(uc({ regime: '' }), HOJE), 'datas por anunciar');
+});

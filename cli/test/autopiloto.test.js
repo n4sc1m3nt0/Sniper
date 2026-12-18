@@ -53,10 +53,10 @@ test('ucsDoRegisto: corta nomes enormes e o número de UCs (o texto vem do site)
 });
 
 test('resumoDoAutopiloto: lista, recusa do agendador, erro; sem lista não inventa', () => {
-    assert.deepEqual(resumoDoAutopiloto(['UC 01000068 A', 'UCs: 1']), { ucs: [{ codigo: '01000068', nome: 'A' }], recusa: null, erro: null });
+    assert.deepEqual(resumoDoAutopiloto(['UC 01000068 A', 'UCs: 1']), { ucs: [{ codigo: '01000068', nome: 'A' }], recusa: null, erro: null, sugeridas: null }); // R525: sem a linha SUGERIDAS, null
     assert.equal(resumoDoAutopiloto(['Erro: O agendador está em execução (pid 5). Pára-o.']).recusa, 'agendador-ativo');
     assert.equal(resumoDoAutopiloto(['Erro: Não consegui ler a lista de UCs (sem-tabela).']).erro, 'Não consegui ler a lista de UCs (sem-tabela).');
-    assert.deepEqual(resumoDoAutopiloto([]), { ucs: [], recusa: null, erro: null });
+    assert.deepEqual(resumoDoAutopiloto([]), { ucs: [], recusa: null, erro: null, sugeridas: null });
 });
 
 // ---- I4b-2b: a proposta, o diff e o «sim» ----

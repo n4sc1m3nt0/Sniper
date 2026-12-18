@@ -8,6 +8,8 @@ import { lancarEnsaio, semHora } from './ensaio.js';
 export const SCRIPT_DO_AUTOPILOTO = fileURLToPath(new URL('../../src/autopiloto-cli.js', import.meta.url));
 
 const LINHA_DE_UC = /^UC (\d{8}) (.+)$/;
+const LINHA_DE_NOTA = /^NOTA (\d{8}) (.+)$/; // R525 (D434): o semestre e a fase de cada UC
+const LINHA_DE_SUGERIDAS = /^SUGERIDAS (-|\d{8}(?:,\d{8})*)$/;
 const ERRO = /^Erro: (.+)$/;
 const AGENDADOR_ATIVO = /^O agendador está em execução/;
 const MAXIMO_DE_UCS = 100;
@@ -34,17 +36,24 @@ export function ucsDoRegisto(linhas) {
         ucs.push({ codigo: achado[1], nome: achado[2].slice(0, MAXIMO_DO_NOME) });
         if (ucs.length >= MAXIMO_DE_UCS) break;
     }
+    for (const linha of linhas.map(semHora)) {
+        const nota = LINHA_DE_NOTA.exec(linha);
+        const uc = nota && ucs.find(u => u.codigo === nota[1]);
+        if (uc && !uc.nota) uc.nota = nota[2].slice(0, MAXIMO_DO_NOME);
+    }
     return ucs;
 }
 
 /**
  * O que o `--listar` disse: as UCs, e se recusou (agendador ativo) ou falhou. Sem linhas de UC não inventa nada.
  * @param {string[]} linhas
- * @returns {{ ucs: { codigo: string, nome: string }[], recusa: 'agendador-ativo' | null, erro: string | null }}
+ * @returns {{ ucs: { codigo: string, nome: string, nota?: string }[], recusa: 'agendador-ativo' | null, erro: string | null, sugeridas: string[] | null }}
  */
 export function resumoDoAutopiloto(linhas) {
-    const resumo = { ucs: ucsDoRegisto(linhas), recusa: null, erro: null };
+    const resumo = { ucs: ucsDoRegisto(linhas), recusa: null, erro: null, sugeridas: null };
     for (const linha of linhas.map(semHora)) {
+        const sugeridas = LINHA_DE_SUGERIDAS.exec(linha); // R525: só as que estão na lista; sem a linha, `null` (o ecrã marca todas)
+        if (sugeridas) { resumo.sugeridas = sugeridas[1] === '-' ? [] : sugeridas[1].split(',').filter(c => resumo.ucs.some(u => u.codigo === c)); continue; }
         const erro = ERRO.exec(linha);
         if (!erro) continue;
         if (AGENDADOR_ATIVO.test(erro[1])) resumo.recusa = 'agendador-ativo';

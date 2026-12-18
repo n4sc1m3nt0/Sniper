@@ -84,7 +84,7 @@ async function main(argv = process.argv.slice(2)) {
         if (argv.includes('--listar')) { // I4b-2a: só a lista de UCs (para o ecrã da CLI escolher); não abre nenhuma UC
             const lista = await listarUcs({ fonte: fonteBrowser(page, { log: console.log }) });
             if (lista.estado !== 'ok') throw new Error(`Não consegui ler a lista de UCs (${lista.motivo}).`);
-            for (const linha of linhasDaListaDeUcs(lista.ucs)) console.log(linha);
+            for (const linha of linhasDaListaDeUcs(lista.ucs, lista.sugeridas)) console.log(linha); // R525: com a nota e as sugeridas
             return;
         }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');

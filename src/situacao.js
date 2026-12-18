@@ -87,4 +87,18 @@ function resumoDaSituacao(ucs, agora) {
     });
 }
 
-module.exports = { faseDaUC, ucsDoAlvo, resumoDaSituacao, agoraNoPortal };
+/**
+ * A nota curta de uma UC na lista do iA: o semestre e a fase («2.º Semestre, abrem a 01/02 às 14:00»).
+ * @param {{ regime?: string, inicio?: DataHora, fim?: DataHora }} uc
+ * @param {Date} agora
+ */
+function notaDaUC(uc, agora) {
+    const fase = faseDaUC(uc, agora);
+    const qual = fase === 'fechada' ? 'inscrições fechadas'
+        : fase === 'aberta' ? (uc.fim ? `abertas até ${curta(uc.fim)}` : 'abertas')
+            : fase === 'por-abrir' ? `abrem a ${curta(/** @type {any} */ (uc.inicio))}`
+                : 'datas por anunciar';
+    return [uc.regime, qual].filter(Boolean).join(', ');
+}
+
+module.exports = { faseDaUC, ucsDoAlvo, resumoDaSituacao, agoraNoPortal, notaDaUC };
