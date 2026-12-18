@@ -113,7 +113,7 @@ test('Enter sem nenhuma marcada não avança e diz porquê; com marcadas entrega
     await t.premir(ENTER);
     assert.deepEqual(t.escolhas, [['01000068', '01000080']]);
     assert.equal(t.f.lancamentos, 2);
-    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080', '--preferencias', 'livres=;periodo=qualquer;almoco=sim;buracos=sim']);
+    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068,01000080', '--preferencias', 'livres=;periodo=qualquer;almoco=sim;buracos=sim;edificio=nao;horas=qualquer']);
     assert.match(t.quadro(), /a propor/);
 });
 

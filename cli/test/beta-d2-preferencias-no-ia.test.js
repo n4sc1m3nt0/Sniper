@@ -36,10 +36,10 @@ async function atePreferencias({ colunas = 100, linhas = 30 } = {}) {
 const prem = (p, ...teclas) => teclas.reduce((q, t) => teclaNasPreferencias(q, t), p);
 
 test('D2 (módulo): por omissão nenhum dia livre, tanto faz o período, almoço e sem buracos; o argumento diz isso', () => {
-    assert.equal(argumentoDasPreferencias(PREFERENCIAS_INICIAIS), 'livres=;periodo=qualquer;almoco=sim;buracos=sim');
+    assert.equal(argumentoDasPreferencias(PREFERENCIAS_INICIAIS), 'livres=;periodo=qualquer;almoco=sim;buracos=sim;edificio=nao;horas=qualquer');
     const l = linhasDasPreferencias(PREFERENCIAS_INICIAIS);
-    assert.equal(l.length, 4);
-    assert.deepEqual(l.map(x => x.aqui), [true, false, false, false]);
+    assert.equal(l.length, 6);
+    assert.deepEqual(l.map(x => x.aqui), [true, false, false, false, false, false]);
     assert.match(l[0].resposta, /›\[ \] seg/);
     assert.match(l[1].resposta, /tanto faz/);
 });
@@ -54,7 +54,7 @@ test('D2 (módulo): nos dias, ←→ mexem o cursor (sem sair da semana) e o Esp
     p = prem(p, { direita: true }, { direita: true }, { direita: true }, { direita: true }, { direita: true }, { direita: true }, { direita: true });
     assert.equal(p.dia, 5);
     p = prem(p, { espaco: true });
-    assert.equal(argumentoDasPreferencias(p), 'livres=seg,sex,sab;periodo=qualquer;almoco=sim;buracos=sim');
+    assert.equal(argumentoDasPreferencias(p), 'livres=seg,sex,sab;periodo=qualquer;almoco=sim;buracos=sim;edificio=nao;horas=qualquer');
     assert.match(linhasDasPreferencias(p)[0].resposta, /›\[x\] sáb/);
     p = prem(p, { espaco: true });
     assert.deepEqual(p.livres, ['seg', 'sex']);
@@ -77,9 +77,9 @@ test('D2 (módulo): ↑↓ mudam de pergunta sem sair das quatro; o período rod
     assert.equal(p.almoco, false);
     p = prem(p, { baixo: true }, { espaco: true }, { baixo: true }, { baixo: true });
     assert.equal(p.buracos, false);
-    assert.equal(p.linha, 3);
+    assert.equal(p.linha, 5); // R525: seis perguntas; os dois «baixo» a mais chegam à última
     assert.deepEqual(p.livres, []);
-    assert.equal(argumentoDasPreferencias(p), 'livres=;periodo=tarde;almoco=nao;buracos=nao');
+    assert.equal(argumentoDasPreferencias(p), 'livres=;periodo=tarde;almoco=nao;buracos=nao;edificio=nao;horas=qualquer');
     assert.equal(prem(p, {}), p);
 });
 
@@ -99,7 +99,7 @@ test('D2 (ecrã): depois das UCs vem o passo das preferências; nada é lançado
     await t.premir(ENTER);
     assert.equal(t.f.lancamentos, 2);
     assert.deepEqual(t.escolhas, [['01000068']]);
-    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068', '--preferencias', 'livres=sex;periodo=manha;almoco=nao;buracos=sim']);
+    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068', '--preferencias', 'livres=sex;periodo=manha;almoco=nao;buracos=sim;edificio=nao;horas=qualquer']);
     assert.match(t.quadro(), /a propor/);
 });
 
@@ -113,7 +113,7 @@ test('D2 (ecrã): o Esc volta às UCs com as marcas; o Enter seguinte volta às 
     await t.premir(ENTER);
     assert.match(t.quadro(), /de manhã/);
     await t.premir(ENTER);
-    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068', '--preferencias', 'livres=;periodo=manha;almoco=sim;buracos=sim']);
+    assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068', '--preferencias', 'livres=;periodo=manha;almoco=sim;buracos=sim;edificio=nao;horas=qualquer']);
 });
 
 test('D2 (ecrã): o q sai, como na escolha das UCs; o rodapé diz as teclas; cabe em 80×24', async () => {

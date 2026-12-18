@@ -7,11 +7,13 @@ const NOME_DO_DIA = Object.freeze({ seg: 'seg', ter: 'ter', qua: 'qua', qui: 'qu
 export const PERIODOS = Object.freeze(['qualquer', 'manha', 'tarde']);
 const NOME_DO_PERIODO = Object.freeze({ qualquer: 'tanto faz', manha: 'de manhã (8h–13h)', tarde: 'à tarde (13h–20h)' });
 
-/** As quatro perguntas, pela ordem do ecrã. */
-export const PERGUNTAS = Object.freeze(['livres', 'periodo', 'almoco', 'buracos']);
+/** As perguntas, pela ordem do ecrã. R525 (D436): mais duas, desligadas por omissão (edifício e horas por dia). */
+export const PERGUNTAS = Object.freeze(['livres', 'periodo', 'almoco', 'buracos', 'edificio', 'horas']);
+export const HORAS = Object.freeze(['qualquer', '6', '8']);
+const NOME_DAS_HORAS = Object.freeze({ qualquer: 'tanto faz', 6: 'até 6 h', 8: 'até 8 h' });
 
 /** Os valores por omissão: nenhum dia livre, tanto faz o período, com almoço livre e sem buracos longos (o que quase todos querem). */
-export const PREFERENCIAS_INICIAIS = Object.freeze({ livres: Object.freeze([]), periodo: 'qualquer', almoco: true, buracos: true, linha: 0, dia: 0 });
+export const PREFERENCIAS_INICIAIS = Object.freeze({ livres: Object.freeze([]), periodo: 'qualquer', almoco: true, buracos: true, edificio: false, horas: 'qualquer', linha: 0, dia: 0 });
 
 const ciclar = (lista, atual, passo) => lista[(lista.indexOf(atual) + passo + lista.length) % lista.length];
 
@@ -33,11 +35,12 @@ export function teclaNasPreferencias(p, tecla) {
         return { ...p, livres };
     }
     if (pergunta === 'periodo') return { ...p, periodo: ciclar(PERIODOS, p.periodo, passo) };
+    if (pergunta === 'horas') return { ...p, horas: ciclar(HORAS, p.horas ?? 'qualquer', passo) };
     return { ...p, [pergunta]: !p[pergunta] };
 }
 
 /** O texto que vai em `--preferencias`. */
-export const argumentoDasPreferencias = p => `livres=${p.livres.join(',')};periodo=${p.periodo};almoco=${p.almoco ? 'sim' : 'nao'};buracos=${p.buracos ? 'sim' : 'nao'}`;
+export const argumentoDasPreferencias = p => `livres=${p.livres.join(',')};periodo=${p.periodo};almoco=${p.almoco ? 'sim' : 'nao'};buracos=${p.buracos ? 'sim' : 'nao'};edificio=${p.edificio ? 'sim' : 'nao'};horas=${p.horas ?? 'qualquer'}`;
 
 /**
  * As quatro linhas do ecrã: a pergunta e a resposta (os dias com a marca e o cursor).
@@ -50,6 +53,8 @@ export function linhasDasPreferencias(p) {
         { pergunta: 'Dias sem aulas', resposta: dias },
         { pergunta: 'Aulas', resposta: NOME_DO_PERIODO[p.periodo] },
         { pergunta: 'Almoço livre (1 h entre 12h e 14h30)', resposta: p.almoco ? 'sim' : 'não' },
-        { pergunta: 'Evitar buracos de mais de 1h30', resposta: p.buracos ? 'sim' : 'não' }
+        { pergunta: 'Evitar buracos de mais de 1h30', resposta: p.buracos ? 'sim' : 'não' },
+        { pergunta: 'Evitar mudar de edifício entre aulas seguidas', resposta: p.edificio ? 'sim' : 'não' },
+        { pergunta: 'Máximo de horas de aulas por dia', resposta: NOME_DAS_HORAS[p.horas ?? 'qualquer'] }
     ].map((l, i) => ({ ...l, aqui: i === p.linha }));
 }

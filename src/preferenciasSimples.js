@@ -15,10 +15,15 @@ const PERIODOS = { manha: { inicio: '08:00', fim: '13:00' }, tarde: { inicio: '1
 const ALMOCO = { inicio: '12:00', fim: '14:30', minutos: 60 };
 const BURACO_MAXIMO_MIN = 90;
 const CHAVES = ['livres', 'periodo', 'almoco', 'buracos'];
+// R525 (D436): duas perguntas opcionais; sem elas na linha de comandos, o config fica como está.
+const CHAVES_OPCIONAIS = ['edificio', 'horas'];
+const MUDANCA_DE_EDIFICIO_MIN = 15;
+/** @type {Record<string, number | null>} */
+const HORAS_POR_DIA = { qualquer: null, 6: 6, 8: 8 };
 /** Os campos das preferências que as quatro perguntas decidem (as outras ficam). */
 const CAMPOS_DO_PASSO = ['diasLivres', 'janelasPreferidas', 'almocoLivre', 'buracoMaximo'];
 
-/** @typedef {{ diasLivres: string[], periodo: 'manha' | 'tarde' | 'qualquer', almoco: boolean, buracos: boolean }} PreferenciasSimples */
+/** @typedef {{ diasLivres: string[], periodo: 'manha' | 'tarde' | 'qualquer', almoco: boolean, buracos: boolean, edificio?: boolean, horas?: number | null }} PreferenciasSimples */
 
 /** @param {string | undefined} valor @param {string} chave */
 function simOuNao(valor, chave) {
@@ -37,7 +42,7 @@ function lerPreferenciasSimples(texto) {
     for (const parte of String(texto).split(';').filter(p => p !== '')) {
         const i = parte.indexOf('=');
         const chave = i < 0 ? parte : parte.slice(0, i);
-        if (!CHAVES.includes(chave)) throw new Error(`--preferencias: não conheço «${chave}» (só ${CHAVES.join(', ')}).`);
+        if (!CHAVES.includes(chave) && !CHAVES_OPCIONAIS.includes(chave)) throw new Error(`--preferencias: não conheço «${chave}» (só ${[...CHAVES, ...CHAVES_OPCIONAIS].join(', ')}).`);
         if (pares.has(chave)) throw new Error(`--preferencias: «${chave}» repetido.`);
         pares.set(chave, i < 0 ? '' : parte.slice(i + 1));
     }
@@ -48,9 +53,13 @@ function lerPreferenciasSimples(texto) {
     const diasDoOtimizador = diasLivres.map(d => (d === 'sab' ? 'sáb' : d)); // na linha de comandos vai sem acento; no config, como o otimizador
     const periodo = /** @type {string} */ (pares.get('periodo'));
     if (!(periodo in PERIODOS)) throw new Error('--preferencias: «periodo» tem de ser manha, tarde ou qualquer.');
+    const horas = pares.get('horas');
+    if (horas !== undefined && !Object.hasOwn(HORAS_POR_DIA, horas)) throw new Error('--preferencias: «horas» tem de ser 6, 8 ou qualquer.');
     return {
         diasLivres: diasDoOtimizador, periodo: /** @type {PreferenciasSimples['periodo']} */ (periodo),
-        almoco: simOuNao(pares.get('almoco'), 'almoco'), buracos: simOuNao(pares.get('buracos'), 'buracos')
+        almoco: simOuNao(pares.get('almoco'), 'almoco'), buracos: simOuNao(pares.get('buracos'), 'buracos'),
+        ...(pares.has('edificio') ? { edificio: simOuNao(pares.get('edificio'), 'edificio') } : {}),
+        ...(horas !== undefined ? { horas: HORAS_POR_DIA[horas] } : {})
     };
 }
 
@@ -65,7 +74,9 @@ function paraPreferenciasHorario(simples) {
         diasLivres: [...simples.diasLivres],
         ...(janela ? { janelasPreferidas: [{ ...janela }] } : {}),
         ...(simples.almoco ? { almocoLivre: { ...ALMOCO } } : {}),
-        ...(simples.buracos ? { buracoMaximo: BURACO_MAXIMO_MIN } : {})
+        ...(simples.buracos ? { buracoMaximo: BURACO_MAXIMO_MIN } : {}),
+        ...(simples.edificio ? { mudancaEdificioMax: MUDANCA_DE_EDIFICIO_MIN } : {}),
+        ...(typeof simples.horas === 'number' ? { maxHorasPorDia: simples.horas } : {})
     };
 }
 
@@ -75,7 +86,8 @@ function paraPreferenciasHorario(simples) {
  * @param {PreferenciasSimples} simples
  */
 function juntarPreferencias(doConfig, simples) {
-    const resto = Object.fromEntries(Object.entries(doConfig ?? {}).filter(([campo]) => !CAMPOS_DO_PASSO.includes(campo)));
+    const decididos = [...CAMPOS_DO_PASSO, ...('edificio' in simples ? ['mudancaEdificioMax'] : []), ...('horas' in simples ? ['maxHorasPorDia'] : [])]; // R525: as opcionais só mandam quando vêm
+    const resto = Object.fromEntries(Object.entries(doConfig ?? {}).filter(([campo]) => !decididos.includes(campo)));
     return { ...resto, ...paraPreferenciasHorario(simples) };
 }
 
@@ -89,6 +101,8 @@ function resumoDasPreferencias(p) {
     for (const j of Array.isArray(p?.janelasPreferidas) ? p.janelasPreferidas : []) partes.push(`aulas ${j.inicio}–${j.fim}`);
     if (p?.almocoLivre) partes.push('almoço livre');
     if (typeof p?.buracoMaximo === 'number') partes.push(`buracos até ${p.buracoMaximo} min`);
+    if (typeof p?.mudancaEdificioMax === 'number') partes.push('sem mudar de edifício entre aulas seguidas');
+    if (typeof p?.maxHorasPorDia === 'number') partes.push(`até ${p.maxHorasPorDia} h por dia`);
     return partes.length ? partes.join(' · ') : 'sem preferências';
 }
 
