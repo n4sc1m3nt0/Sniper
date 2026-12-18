@@ -78,6 +78,7 @@
     "src/autopiloto.js",
     "src/proposta.js",
     "src/situacao.js",
+    "src/alertasDePublicacao.js",
     "src/vigia-plataforma-cli.js",
     "src/vigiaLeituras.js",
     "src/cicloDeInscricao.js",

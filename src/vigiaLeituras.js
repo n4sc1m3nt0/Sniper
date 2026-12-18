@@ -16,6 +16,7 @@ const { compararRetratos } = require('./diferencaDeRetratos');
 const { classificarAlteracoes } = require('./alertasDoVigia');
 const { guardarRetrato, lerUltimoRetrato, pastaDosRetratos } = require('./retratosGuardados');
 const { enviarPush } = require('./notificacoes');
+const { alertasDePublicacao } = require('./alertasDePublicacao');
 
 /** @type {Record<string, string>} */
 const FRASES = {
@@ -25,11 +26,13 @@ const FRASES = {
     'escolhida-desapareceu': 'a turma escolhida desapareceu',
     'escolhida-mudou-horario': 'a turma escolhida mudou de horário',
     'datas-mudaram': 'mudaram as datas de inscrição',
-    'uc-desapareceu': 'a UC desapareceu da lista'
+    'uc-desapareceu': 'a UC desapareceu da lista',
+    'turmas-publicadas': 'saíram as turmas; corre o iA outra vez', // R526: o que o site publicou para o semestre a preparar
+    'horarios-publicados': 'saíram os horários das turmas; corre o iA outra vez'
 };
 
 /** Uma linha por alerta, só com o código da UC. @param {import('./alertasDoVigia').Alerta} a */
-const textoDoAviso = a => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${FRASES[a.motivo] ?? a.motivo}`;
+const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'datas-publicadas' ? `saíram as datas das inscrições (abrem a ${a.abre}); corre o iA outra vez` : FRASES[a.motivo] ?? a.motivo}`;
 
 /** @param {any} config */
 const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notificacao?.email?.ativo);
@@ -50,7 +53,10 @@ async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora
     if (base.motivo === 'ilegivel' || base.motivo === 'invalido') vazio.baseMotivo = base.motivo;
     else {
         const c = classificarAlteracoes({ diferenca: compararRetratos(base.retrato, leitura.retrato), retrato: leitura.retrato, retratoAnterior: base.retrato, config });
-        Object.assign(vazio, { primeira: c.primeira, alertas: c.alertas, registo: c.registo, naoVerificadas: c.naoVerificadas, avisos: c.avisos });
+        // R526: o que o site publicou para o semestre a preparar; uma data publicada substitui o «mudaram as datas» da mesma UC
+        const publicados = alertasDePublicacao({ retratoAnterior: base.retrato, retrato: leitura.retrato, agora: agora() });
+        const doConfig = c.alertas.filter(a => !(a.motivo === 'datas-mudaram' && publicados.some(p => p.uc === a.uc && p.motivo === 'datas-publicadas')));
+        Object.assign(vazio, { primeira: c.primeira, alertas: [...doConfig, .../** @type {any[]} */ (publicados)], registo: c.registo, naoVerificadas: c.naoVerificadas, avisos: c.avisos });
     }
 
     if (vazio.alertas.length && pushLigado(config)) {
