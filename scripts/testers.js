@@ -39,8 +39,13 @@ function d1(correr, sql) {
     try { return JSON.parse(r.stdout)[0]?.results ?? []; } catch { throw new Error('Não percebi a resposta do wrangler.'); }
 }
 
-/** Abre um URL no Mac (o rascunho do email); noutros sistemas não faz nada. @param {string} url */
+/**
+ * Abre um URL no Mac (o rascunho do email); noutros sistemas não faz nada. R527: dentro de um teste (node --test) recusa, para um
+ * teste que se esqueça de trocar esta função nunca abrir rascunhos no Mail do dono.
+ * @param {string} url
+ */
 function abrirDeVerdade(url) {
+    if (process.env.NODE_TEST_CONTEXT) throw new Error('abrir um URL a sério não se faz dentro de um teste: passa a opção abrir');
     if (process.platform === 'darwin') spawnSync('open', [url], { stdio: 'ignore' });
 }
 
@@ -129,4 +134,4 @@ if (require.main === module) {
     correrComando(process.argv.slice(2)).catch(e => { console.error(`[testers] ${e.message}`); process.exit(1); });
 }
 
-module.exports = { correrComando };
+module.exports = { correrComando, abrirDeVerdade };

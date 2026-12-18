@@ -25,7 +25,7 @@ test('514: aprovar gera uma chave, mostra-a uma vez e guarda só o sha256', asyn
     const w = wranglerFalso([[{ email: 'a@exemplo.invalid', estado: 'pendente' }], []]);
     /** @type {string[]} */
     const saida = [];
-    await T.correrComando(['aprovar', 'a@exemplo.invalid'], { correr: w.correr, log: t => saida.push(t) });
+    await T.correrComando(['aprovar', 'a@exemplo.invalid'], { correr: w.correr, log: t => saida.push(t), abrir: () => {} });
     const chave = saida.join('\n').match(/Chave: ([A-Za-z0-9_-]{32,})/)?.[1];
     assert.ok(chave, 'a chave aparece ao dono');
     const update = w.sql.find(s => /^UPDATE/.test(s)) || '';
@@ -40,7 +40,7 @@ test('514: aprovar com --nightly dá os dois canais; duas aprovações dão chav
     for (let i = 0; i < 2; i++) {
         const w = wranglerFalso([[{ email: 'a@exemplo.invalid', estado: 'pendente' }], []]);
         const saida = [];
-        await T.correrComando(['aprovar', 'a@exemplo.invalid', '--nightly'], { correr: w.correr, log: t => saida.push(t) });
+        await T.correrComando(['aprovar', 'a@exemplo.invalid', '--nightly'], { correr: w.correr, log: t => saida.push(t), abrir: () => {} });
         chaves.push(saida.join('\n').match(/Chave: (\S+)/)?.[1]);
         assert.match(w.sql.find(s => /^UPDATE/.test(s)) || '', /canais = 'beta,nightly'/);
     }
