@@ -65,13 +65,13 @@ const SEM_VAGAS = Object.freeze({ custoExtra: 1_000_000, motivoExtra: 'sem vagas
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
- * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string, aceitarSobreposicoes?: boolean, agora?: Date }} [opcoes]
+ * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string, aceitarSobreposicoes?: boolean, agora?: Date, pesoDaOrdem?: number }} [opcoes]
  *   R525 (D434): com `agora`, as UCs de inscrições fechadas ficam de fora (as suas turmas inscritas contam como aulas fixas), a hora H vem só das UCs
  *   por abrir, `abertas` diz as UCs com as inscrições abertas agora, e sem `ucs` a proposta fica no semestre a preparar (`ucsDoAlvo`).
  *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas);
  *   `aceitarSobreposicoes`: o «sim» próprio da Beta D7 (decisão 14): aceita uma sobreposição inevitável (procura completa, só entre turmas da proposta)
  */
-function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs: pedidas, orcamento = ORCAMENTO_DE_NOS, calendarioIcs, aceitarSobreposicoes = false, agora } = {}) {
+function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs: pedidas, orcamento = ORCAMENTO_DE_NOS, calendarioIcs, aceitarSobreposicoes = false, agora, pesoDaOrdem = 0 } = {}) {
     const ucs = pedidas ?? (agora ? ucsDoAlvo(retrato.ucs, agora) : undefined);
     /** @type {any[]} as aulas das turmas já inscritas nas UCs de inscrições fechadas (R525) */
     const fixasDeFechadas = [];
@@ -79,7 +79,8 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     const abertas = [];
     // Beta D1 (decisão 13): aqui a ordem das turmas é a da página, não uma preferência do aluno; o seu peso é 0 (os empates continuam a
     // decidir-se pela ordem da página, por ser preciso uma regra fixa).
-    const preferencias = { ...preferenciasDoAluno, pesos: { ...(preferenciasDoAluno.pesos ?? {}), ordemOpcoes: 0 } };
+    // R526: o cenário «mais vagas» dá peso à ordem (as turmas vêm ordenadas por vagas).
+    const preferencias = { ...preferenciasDoAluno, pesos: { ...(preferenciasDoAluno.pesos ?? {}), ordemOpcoes: pesoDaOrdem } };
     const errosIndisponiveis = validarIndisponiveis(preferencias.indisponiveis);
     if (errosIndisponiveis.length) throw new Error(errosIndisponiveis[0]);
     /** @type {{ uc: string, motivo: string }[]} */

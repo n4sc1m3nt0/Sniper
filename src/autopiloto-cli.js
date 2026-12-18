@@ -15,6 +15,7 @@ const { fonteBrowser } = require('./fonteBrowser');
 const fs = require('node:fs');
 const { lerConfig, caminhoConfig } = require('./config');
 const { lerPreferenciasSimples, juntarPreferencias, lerDocentesDoPasso, juntarDocentes } = require('./preferenciasSimples');
+const { preferenciasDoCenario } = require('./cenarios');
 const { lerHoraHManual } = require('./horaHManual');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
@@ -35,6 +36,16 @@ function preferenciasDosArgumentos(/** @type {string[]} */ argv) {
     const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1];
     if (valor === undefined || valor.startsWith('--')) throw new Error('--preferencias precisa das respostas (livres=…;periodo=…;almoco=…;buracos=…).');
     return lerPreferenciasSimples(valor);
+}
+
+/** R526 (item 2): `--cenario id` (o id valida-se já, antes do browser); `undefined` sem a opção. */
+function cenarioDosArgumentos(/** @type {string[]} */ argv) {
+    const i = argv.indexOf('--cenario');
+    if (i < 0) return undefined;
+    const id = argv[i + 1];
+    if (!id || id.startsWith('--')) throw new Error('--cenario precisa do nome do cenário.');
+    preferenciasDoCenario(id, {});
+    return id;
 }
 
 /** R526: `--docentes preferir=A|B;evitar=C` (ou `--docentes=…`); `undefined` sem a opção. */
@@ -76,6 +87,7 @@ async function main(argv = process.argv.slice(2)) {
         return;
     }
     const ucs = ucsDosArgumentos(argv);
+    const cenarioPedido = cenarioDosArgumentos(argv); // R526 (item 2): antes do browser, para um nome mau parar já
     const doPasso = preferenciasDosArgumentos(argv); // Beta D2: as respostas do passo do iA; antes do browser, para uma resposta má parar já
     const doConfig = argv.includes('--listar') ? {} : preferenciasDoConfig(); // D288: antes das credenciais e do browser; --listar não usa preferências
     const juntas = doPasso && !argv.includes('--listar') ? juntarPreferencias(doConfig, doPasso) : doConfig;
@@ -99,7 +111,7 @@ async function main(argv = process.argv.slice(2)) {
             return;
         }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
-        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes') });
+        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes'), ...(cenarioPedido ? { cenario: cenarioPedido } : {}) });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria

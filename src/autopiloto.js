@@ -4,6 +4,7 @@
  * proposta for boa, escreve **só** `config.proposto.json`. Quem muda o `config.json` é o `aplicarProposta`, com o «sim» do utilizador (D205).
  * Falha fechado: uma leitura que não ficou completa não propõe nada (uma UC por ler podia sobrepor-se às outras) e nada se escreve.
  */
+const { cenariosDaProposta, preferenciasDoCenario, opcoesDoCenario, linhasDosCenarios, CENARIOS } = require('./cenarios');
 const { lerPlataforma } = require('./lerPlataforma');
 const { propostaDeTurmas } = require('./proposta');
 const { gravarProposta } = require('./configurar');
@@ -18,14 +19,14 @@ const { NOME_DA_PROPOSTA } = require('./configurar');
 const { resumoDaSituacao, ucsDoAlvo, notaDaUC } = require('./situacao');
 
 /**
- * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[] }} ResultadoDoAutopiloto
+ * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[], cenarios?: ReturnType<typeof import('./cenarios').cenariosDaProposta>, cenario?: string }} ResultadoDoAutopiloto
  */
 
 /**
- * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number, guardarPreferencias?: boolean, aceitarSobreposicoes?: boolean }} pedido
+ * @param {{ fonte: import('./lerPlataforma').FonteDeLeitura, preferencias?: import('./otimizador').PreferenciasHorario & { calendarioIcs?: string }, inscritas?: any[], ucs?: string[], pasta?: string, agendadorAtivo?: () => { ativo: boolean, pid?: number }, agora?: () => Date, orcamento?: number, guardarPreferencias?: boolean, aceitarSobreposicoes?: boolean, cenario?: string }} pedido
  * @returns {Promise<ResultadoDoAutopiloto>}
  */
-async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento, guardarPreferencias = false, aceitarSobreposicoes = false }) {
+async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '.', agendadorAtivo, agora, orcamento, guardarPreferencias = false, aceitarSobreposicoes = false, cenario }) {
     // P2c-2b-2: o calendário pessoal lê-se antes de abrir a plataforma; sem ele (em falta, ilegível, fora da regra) não se propõe.
     /** @type {string | undefined} */
     let calendarioIcs;
@@ -41,11 +42,14 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     }
     const hoje = (agora ?? (() => new Date()))(); // R525 (D434): a fase de cada UC conta-se a partir de hoje
     const situacao = resumoDaSituacao(leitura.retrato.ucs, hoje);
-    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes, agora: hoje }); // Beta D7: o «sim» próprio
+    // R526 (item 2): com um cenário escolhido, a proposta usa o compromisso dele (as preferências que se guardam são as do aluno)
+    const opcoes = { preferencias: cenario ? preferenciasDoCenario(cenario, preferencias ?? {}) : preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes, agora: hoje, ...(cenario ? opcoesDoCenario(cenario) : {}) };
+    const proposta = propostaDeTurmas(leitura.retrato, opcoes); // Beta D7: o «sim» próprio
+    const cenarios = cenario ? [] : cenariosDaProposta(leitura.retrato, proposta, opcoes);
     // Beta D2: com o passo das preferências, a proposta leva-as, para o mesmo «sim» as guardar no config.json.
     const paraGravar = proposta.config && guardarPreferencias ? { ...proposta.config, preferenciasHorario: preferencias ?? {} } : proposta.config;
     const caminho = proposta.estado === 'ok' && paraGravar ? gravarProposta(paraGravar, pasta) : null;
-    return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho, situacao };
+    return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho, situacao, cenarios, ...(cenario ? { cenario: CENARIOS.find(c => c.id === cenario)?.rotulo } : {}) };
 }
 
 /**
@@ -166,7 +170,8 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
 function linhasDoAutopiloto(r) {
     const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
     const situacao = (r.situacao ?? []).map(l => `Situação: ${umaLinha(l)}`); // R525 (D434): primeiro, em que altura estamos
-    return [...situacao, ...linhasDaProposta(r), ...avisos, ...linhasDosDocentes(r), ...linhasDasAulas(r)]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    const doCenario = /** @type {any} */ (r).cenario ? [`Cenário: ${/** @type {any} */ (r).cenario}.`] : []; // R526 (item 2)
+    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
 const ROMANO = /^(I|II|III|IV|V|VI)$/;
