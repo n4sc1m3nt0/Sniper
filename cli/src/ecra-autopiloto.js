@@ -3,6 +3,7 @@
 // filho (`--listar`, lançado uma só vez, só depois do «sim»), da escolha das UCs e do Esc, como o ensaio e o configurar. O `--listar` entra no site real mas só lê a lista
 // e não escreve nada. Com as UCs escolhidas (I4b-2b) o fluxo lança o mesmo script com `--ucs` (a proposta e o diff, que escreve só a config.proposto.json), mostra o diff e,
 // só com o «sim» escrito, lança `--aplicar` (escreve o config.json com cópia da versão anterior). A CLI nunca lê nem escreve o config.json: quem o faz é o script (regra 2). O texto vem do site: já limpo.
+import { grelhaDaSemana } from './grelha.js';
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
@@ -116,6 +117,18 @@ export const argumentoDosDocentes = escolha => {
     const de = qual => [...escolha].filter(([, v]) => v === qual).map(([n]) => n).join('|');
     return ['--docentes', `preferir=${de('preferir')};evitar=${de('evitar')}`];
 };
+
+/** R526 (item 3): a grelha semanal da proposta. */
+function Grelha({ aulas, interior, espaco }) {
+    const g = grelhaDaSemana(aulas, interior - 2);
+    const cabe = g.slice(0, Math.max(2, espaco - 3));
+    return [
+        titulo('Semana', interior),
+        ...cabe.map((l, i) => linha(`g${i}`, i === 0 ? T.secundario : T.texto, l)),
+        ...(g.length > cabe.length ? [linha('gmais', T.secundario, `  … +${g.length - cabe.length} horas`)] : []),
+        ...(aulas.some(a => a.fixa) ? [linha('glegenda', T.secundario, '* já estás inscrito nesta turma')] : [])
+    ];
+}
 
 /** R526 (item 1): a lista dos docentes lidos, com a escolha de cada um. */
 function Docentes({ docentes, escolha, cursor, interior, espaco }) {
@@ -278,14 +291,17 @@ export function EcraAutopiloto({ escolhaDocentes = new Map(), posDocente = 0, mo
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'segue'], ['Esc', 'volta']]
                         : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : fase === 'docentes' ? [['↑↓', 'move'], ['Espaço', 'muda'], ['Enter', 'propõe outra vez'], ['Esc', 'volta']]
+                        : fase === 'grelha' ? [['Esc', 'volta']]
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta sem escrever']]
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta sem escrever']]
                         : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDasSobreposicoes || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+    if (fase === 'proposta' && proposta?.aulas?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['g', 'grelha']); // R526 (item 3)
     if (fase === 'proposta' && proposta?.docentes?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['p', 'docentes']); // R526 (item 1)
     const corpo = bloqueio ? [titulo('Autopiloto', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
+                : fase === 'grelha' && proposta ? Grelha({ aulas: proposta.aulas ?? [], interior, espaco })
                 : fase === 'docentes' && proposta ? Docentes({ docentes: proposta.docentes ?? [], escolha: escolhaDocentes, cursor: posDocente, interior, espaco })
                     : fase === 'preferencias' ? Preferencias({ preferencias, interior })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'Autopiloto · a propor', inicio: 'A ler as UCs escolhidas…' })
@@ -393,7 +409,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     useInput((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
-            if (s.fase === 'docentes') { s.fase = 'proposta'; redesenhar(); return; } // R526: volta à proposta sem propor de novo
+            if (s.fase === 'docentes' || s.fase === 'grelha') { s.fase = 'proposta'; redesenhar(); return; } // R526: volta à proposta sem propor de novo
             if (s.fase === 'preferencias') { s.fase = 'escolher'; redesenhar(); return; } // Beta D2: volta à escolha das UCs, com as marcas e as respostas
             if (s.fase === 'a-aplicar' || s.auto?.aCorrer) return; // a escrever o config.json (ou a instalar a automação) não se interrompe: espera pelo resultado
             if (s.fase === 'a-ler' || s.fase === 'a-propor') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
@@ -419,6 +435,8 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             redesenhar();
             return;
         }
+        if (s.fase === 'grelha') { if (chave.escape || chave.return) { s.fase = 'proposta'; redesenhar(); } return; } // R526 (item 3)
+        if (s.fase === 'proposta' && s.texto === '' && entrada === 'g' && !chave.ctrl && !chave.meta && s.proposta?.aulas?.length) { s.fase = 'grelha'; redesenhar(); return; }
         if (s.fase === 'proposta' && s.texto === '' && entrada === 'p' && !chave.ctrl && !chave.meta && s.proposta?.docentes?.length) { s.fase = 'docentes'; s.posDocente = 0; redesenhar(); return; } // R526: com o campo vazio («sim» não tem p)
         if (comCampo(s)) {
             if (chave.return && horaHPorPedir(s)) { // Beta D4: vazio deixa como está; senão a regra do núcleo valida

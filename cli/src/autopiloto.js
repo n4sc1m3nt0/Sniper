@@ -19,7 +19,8 @@ const MAXIMO_DA_LINHA = 200;
 export const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições: procurei todas.';
 const PROPOSTA_ESCRITA = /^Proposta escrita em .+\. O config\.json não foi alterado\.$/;
 const LINHA_DE_DIFF = /^DIFF ([+~-]) (.+)$/;
-const LINHA_DE_DOCENTE = /^DOCENTE (.+)$/; // R526 (item 1): os docentes das UCs da proposta
+const LINHA_DE_DOCENTE = /^DOCENTE (.+)$/;
+const LINHA_DE_AULA = /^AULA (seg|ter|qua|qui|sex|sáb|dom) (\d{2}:\d{2}) (\d{2}:\d{2}) ([01]) (.{1,40})$/; // R526 (item 3): uma aula da semana // R526 (item 1): os docentes das UCs da proposta
 const HORA_H = /^Hora H: (\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)$/; // A4b (D320): o momento comum a todas as UCs, escrito pelo núcleo (A4a)
 const CONFIG_ESCRITO = /^Config escrito\. Cópia anterior: (.+)\.$/;
 const NAO_ESCREVI = /^Não escrevi: (.+)$/;
@@ -67,14 +68,15 @@ export function resumoDoAutopiloto(linhas) {
  * I4b-2b: o que o autopiloto disse depois da linha «PROPOSTA»: o texto da proposta (sem o progresso da leitura, sem as linhas «DIFF»), se a proposta foi escrita
  * (a linha do núcleo que diz que o config.json não foi alterado) e o diff. Sem a linha «PROPOSTA» não há nada: não inventa. O texto vem do site: corta-se.
  * @param {string[]} linhas
- * @returns {{ escrita: boolean, horaH: string | null, inevitavel: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null, docentes: string[] }}
+ * @returns {{ escrita: boolean, horaH: string | null, inevitavel: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null, docentes: string[], aulas: { dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }[] }}
  */
 export function resumoDaProposta(linhas) {
     const texto = linhas.map(semHora);
     const inicio = texto.lastIndexOf('PROPOSTA');
-    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [] };
+    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [] };
     if (inicio < 0) return resumo;
     for (const linha of texto.slice(inicio + 1)) {
+        if (linha.startsWith('AULA ')) { const a = LINHA_DE_AULA.exec(linha); if (a && resumo.aulas.length < 120) resumo.aulas.push({ dia: a[1], inicio: a[2], fim: a[3], fixa: a[4] === '1', rotulo: a[5] }); continue; }
         const docente = LINHA_DE_DOCENTE.exec(linha);
         if (docente) { if (resumo.docentes.length < 200 && !/[|;]/.test(docente[1])) resumo.docentes.push(docente[1].slice(0, 80)); continue; }
         if (linha === 'DIFF igual') { resumo.diff = { estado: 'igual', itens: [] }; continue; }

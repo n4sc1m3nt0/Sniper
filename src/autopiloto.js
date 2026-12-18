@@ -166,7 +166,46 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
 function linhasDoAutopiloto(r) {
     const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
     const situacao = (r.situacao ?? []).map(l => `Situação: ${umaLinha(l)}`); // R525 (D434): primeiro, em que altura estamos
-    return [...situacao, ...linhasDaProposta(r), ...avisos, ...linhasDosDocentes(r)]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    return [...situacao, ...linhasDaProposta(r), ...avisos, ...linhasDosDocentes(r), ...linhasDasAulas(r)]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+}
+
+const ROMANO = /^(I|II|III|IV|V|VI)$/;
+/**
+ * R526 (item 3): a sigla de uma UC para a grelha: as iniciais das palavras com maiúscula, com os numerais romanos inteiros; uma palavra só
+ * fica com as 3 primeiras letras. @param {string} nome
+ */
+function siglaDaUC(nome) {
+    const palavras = umaLinha(nome).split(' ').filter(Boolean);
+    const fortes = palavras.filter(w => ROMANO.test(w) || /^\p{Lu}/u.test(w));
+    if (fortes.filter(w => !ROMANO.test(w)).length <= 1) return (fortes[0] ?? palavras[0] ?? '?').slice(0, 3) + fortes.filter(w => ROMANO.test(w)).join('');
+    return fortes.map(w => (ROMANO.test(w) ? w : w[0])).join('');
+}
+
+const DIAS_DA_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/**
+ * R526 (item 3): as aulas da proposta numa semana («AULA dia início fim fixa sigla código»), uma por hora semanal (as semanas não se repetem),
+ * por dia e hora, para a CLI desenhar a grelha. `fixa` é 1 numa turma em que o aluno já está inscrito.
+ * @param {ResultadoDoAutopiloto} r
+ */
+function linhasDasAulas(r) {
+    if (!r.retrato || !r.proposta || !Array.isArray(r.proposta.escolhas)) return [];
+    /** @type {Map<string, { d: number, i: string, linha: string }>} */
+    const aulas = new Map();
+    for (const e of r.proposta.escolhas) {
+        const uc = r.retrato.ucs.find(u => u.nome === e.uc);
+        const turma = uc?.turmas.find(t => t.codigo === e.codigo);
+        if (!uc || !turma) continue;
+        const fixa = turma.estado === 'escolhida' ? 1 : 0;
+        for (const ev of turma.eventos ?? []) {
+            const [dia, inicio] = String(ev.inicioStr ?? '').split(' ');
+            const fim = String(ev.fimStr ?? '').split(' ')[1];
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dia ?? '') || !/^\d{2}:\d{2}$/.test(inicio ?? '') || !/^\d{2}:\d{2}$/.test(fim ?? '')) continue;
+            const d = new Date(`${dia}T12:00:00Z`).getUTCDay();
+            const linha = `AULA ${DIAS_DA_SEMANA[d]} ${inicio} ${fim} ${fixa} ${siglaDaUC(uc.nome)} ${umaLinha(turma.codigo)}`;
+            if (!aulas.has(linha)) aulas.set(linha, { d: (d + 6) % 7, i: inicio, linha });
+        }
+    }
+    return [...aulas.values()].sort((a, b) => a.d - b.d || a.i.localeCompare(b.i)).slice(0, 120).map(a => a.linha);
 }
 
 /**
@@ -237,4 +276,4 @@ function linhasDaProposta(r) {
     return linhas;
 }
 
-module.exports = { LINHA_INEVITAVEL, prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
+module.exports = { siglaDaUC, LINHA_INEVITAVEL, prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
