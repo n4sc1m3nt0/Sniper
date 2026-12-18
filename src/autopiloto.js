@@ -166,7 +166,19 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
 function linhasDoAutopiloto(r) {
     const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
     const situacao = (r.situacao ?? []).map(l => `Situação: ${umaLinha(l)}`); // R525 (D434): primeiro, em que altura estamos
-    return [...situacao, ...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    return [...situacao, ...linhasDaProposta(r), ...avisos, ...linhasDosDocentes(r)]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+}
+
+/**
+ * R526 (item 1): os docentes das UCs da proposta, um por linha («DOCENTE nome»), para a CLI deixar escolher quem preferir e quem evitar.
+ * Os nomes com «|» ou «;» ficam de fora (são os separadores de `--docentes`). Os docentes não são dados sensíveis (C0.6).
+ * @param {ResultadoDoAutopiloto} r
+ */
+function linhasDosDocentes(r) {
+    if (!r.retrato || !r.proposta || !Array.isArray(r.proposta.escolhas)) return [];
+    const nomes = new Set(r.proposta.escolhas.map(e => e.uc));
+    const docentes = new Set(r.retrato.ucs.filter(u => nomes.has(u.nome)).flatMap(u => u.turmas.flatMap(t => t.docentes ?? [])).map(umaLinha).filter(n => n && !/[|;]/.test(n)));
+    return [...docentes].sort((a, b) => a.localeCompare(b, 'pt')).slice(0, 200).map(n => `DOCENTE ${n.slice(0, 80)}`);
 }
 
 /** R525 (D435): a partir de quantas vagas uma escolha avisa que tem poucas. */

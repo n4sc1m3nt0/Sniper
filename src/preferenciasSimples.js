@@ -103,7 +103,38 @@ function resumoDasPreferencias(p) {
     if (typeof p?.buracoMaximo === 'number') partes.push(`buracos até ${p.buracoMaximo} min`);
     if (typeof p?.mudancaEdificioMax === 'number') partes.push('sem mudar de edifício entre aulas seguidas');
     if (typeof p?.maxHorasPorDia === 'number') partes.push(`até ${p.maxHorasPorDia} h por dia`);
+    if (Array.isArray(p?.docentes?.preferidos) && p.docentes.preferidos.length) partes.push(`${p.docentes.preferidos.length} docente(s) preferido(s)`);
+    if (Array.isArray(p?.docentes?.evitar) && p.docentes.evitar.length) partes.push(`${p.docentes.evitar.length} docente(s) a evitar`);
     return partes.length ? partes.join(' · ') : 'sem preferências';
 }
 
-module.exports = { lerPreferenciasSimples, paraPreferenciasHorario, juntarPreferencias, resumoDasPreferencias, DIAS, CAMPOS_DO_PASSO };
+/**
+ * R526 (item 1): os docentes escolhidos depois da primeira proposta (`--docentes preferir=A|B;evitar=C`). Os nomes vêm da lista que o próprio
+ * iA leu; um nome nas duas listas recusa-se.
+ * @param {string} texto
+ * @returns {{ preferidos: string[], evitar: string[] }}
+ */
+function lerDocentesDoPasso(texto) {
+    /** @type {Record<string, string[]>} */
+    const listas = { preferir: [], evitar: [] };
+    for (const parte of String(texto).split(';').filter(p => p !== '')) {
+        const i = parte.indexOf('=');
+        const chave = i < 0 ? parte : parte.slice(0, i);
+        if (!(chave in listas)) throw new Error(`--docentes: não conheço «${chave}» (só preferir e evitar).`);
+        listas[chave] = parte.slice(i + 1).split('|').map(n => n.trim()).filter(Boolean);
+    }
+    if (listas.preferir.some(n => listas.evitar.includes(n))) throw new Error('--docentes: um docente não pode estar nas duas listas.');
+    return { preferidos: listas.preferir, evitar: listas.evitar };
+}
+
+/**
+ * As preferências com os docentes escolhidos por cima (listas vazias tiram os docentes).
+ * @param {Record<string, any>} preferencias @param {{ preferidos: string[], evitar: string[] }} docentes
+ */
+function juntarDocentes(preferencias, docentes) {
+    const { docentes: _antes, ...resto } = preferencias ?? {};
+    const lista = { ...(docentes.preferidos.length ? { preferidos: docentes.preferidos } : {}), ...(docentes.evitar.length ? { evitar: docentes.evitar } : {}) };
+    return Object.keys(lista).length ? { ...resto, docentes: lista } : resto;
+}
+
+module.exports = { lerDocentesDoPasso, juntarDocentes, lerPreferenciasSimples, paraPreferenciasHorario, juntarPreferencias, resumoDasPreferencias, DIAS, CAMPOS_DO_PASSO };

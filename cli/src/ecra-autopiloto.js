@@ -110,6 +110,30 @@ function Preferencias({ preferencias, interior }) {
     ];
 }
 
+/** R526 (item 1): o argumento `--docentes` da escolha (sem nenhuma escolha, nada: o config fica como está). @param {Map<string, string>} escolha */
+export const argumentoDosDocentes = escolha => {
+    if (!escolha || !escolha.size) return [];
+    const de = qual => [...escolha].filter(([, v]) => v === qual).map(([n]) => n).join('|');
+    return ['--docentes', `preferir=${de('preferir')};evitar=${de('evitar')}`];
+};
+
+/** R526 (item 1): a lista dos docentes lidos, com a escolha de cada um. */
+function Docentes({ docentes, escolha, cursor, interior, espaco }) {
+    const { inicio, fim, acima, abaixo } = janelaEmTorno(docentes.length, cursor, Math.max(3, espaco - 4));
+    return [
+        titulo('Docentes', interior),
+        ...paragrafo('p0', T.secundario, 'Os docentes das UCs da proposta. O iA evita turmas com quem marcares «evitar» e prefere as de quem marcares «preferir».', interior),
+        ...(acima ? [linha('acima', T.secundario, `  … +${acima} acima`)] : []),
+        ...docentes.slice(inicio, fim).map((nome, i) => {
+            const aqui = inicio + i === cursor;
+            const v = escolha.get(nome);
+            return h(Box, { key: `doc${inicio + i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto, backgroundColor: aqui ? T.selecao : undefined },
+                h(Text, { color: T.marca }, aqui ? '❯ ' : '  '), h(Text, { color: v === 'preferir' ? T.sucesso : v === 'evitar' ? T.aviso : T.secundario }, (v ?? 'tanto faz').padEnd(10)), nome));
+        }),
+        ...(abaixo ? [linha('abaixo', T.secundario, `  … +${abaixo} abaixo`)] : [])
+    ];
+}
+
 const SINAL_DO_DIFF = { '+': ['+', T.sucesso], '-': ['-', T.aviso], '~': ['~', T.dados] };
 /** A proposta do iA: as turmas (o texto do núcleo), o diff e, só se há mudanças, o campo do «sim». */
 function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null }) {
@@ -237,7 +261,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
+export function EcraAutopiloto({ escolhaDocentes = new Map(), posDocente = 0, modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -253,13 +277,16 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'segue'], ['Esc', 'volta']]
                         : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
+                        : fase === 'docentes' ? [['↑↓', 'move'], ['Espaço', 'muda'], ['Enter', 'propõe outra vez'], ['Esc', 'volta']]
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta sem escrever']]
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta sem escrever']]
                         : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDasSobreposicoes || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+    if (fase === 'proposta' && proposta?.docentes?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['p', 'docentes']); // R526 (item 1)
     const corpo = bloqueio ? [titulo('Autopiloto', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
+                : fase === 'docentes' && proposta ? Docentes({ docentes: proposta.docentes ?? [], escolha: escolhaDocentes, cursor: posDocente, interior, espaco })
                     : fase === 'preferencias' ? Preferencias({ preferencias, interior })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'Autopiloto · a propor', inicio: 'A ler as UCs escolhidas…' })
                         : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual })
@@ -280,7 +307,7 @@ export function EcraAutopiloto({ modo, hora, colunas, linhas, fase, bloqueio = n
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
 export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
-    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null });
+    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null, escolhaDocentes: new Map(), posDocente: 0 });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -311,7 +338,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         const resumo = limpo(fim) ? resumoDoAutopiloto(s.registo) : null;
         if (resumo && resumo.ucs.length) { s.ucs = resumo.ucs; s.marcadas = new Set(resumo.sugeridas ?? resumo.ucs.map(u => u.codigo)); s.fase = 'escolher'; } else s.fase = 'fim'; // Beta D3 (U9): a lista é a do aluno; R525 (D434): começam marcadas as do semestre a preparar (sem sugestão, todas)
     });
-    const propor = (codigos, preferencias, aceitar = false) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias), ...(aceitar ? ['--aceitar-sobreposicoes'] : [])], fim => { // Beta D7: `aceitar` só depois do «sim» próprio
+    const propor = (codigos, preferencias, aceitar = false) => lancarFase('a-propor', ['--ucs', codigos.join(','), '--preferencias', argumentoDasPreferencias(preferencias), ...argumentoDosDocentes(e.current.escolhaDocentes), ...(aceitar ? ['--aceitar-sobreposicoes'] : [])], fim => { // Beta D7: `aceitar` só depois do «sim» próprio
         const s = e.current;
         const resumo = fim?.erro || fim?.sinal ? null : resumoDaProposta(s.registo);
         if (resumo && resumo.linhas.length) { s.proposta = resumo; s.horaManual = null; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
@@ -366,6 +393,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     useInput((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
+            if (s.fase === 'docentes') { s.fase = 'proposta'; redesenhar(); return; } // R526: volta à proposta sem propor de novo
             if (s.fase === 'preferencias') { s.fase = 'escolher'; redesenhar(); return; } // Beta D2: volta à escolha das UCs, com as marcas e as respostas
             if (s.fase === 'a-aplicar' || s.auto?.aCorrer) return; // a escrever o config.json (ou a instalar a automação) não se interrompe: espera pelo resultado
             if (s.fase === 'a-ler' || s.fase === 'a-propor') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
@@ -379,6 +407,19 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             const destino = aoAbrirManual ? manual.find(m => m.tecla === entrada) : null;
             if (destino) { aoAbrirManual(destino.ecra); return; }
         }
+        if (s.fase === 'docentes') { // R526 (item 1)
+            const lista = s.proposta?.docentes ?? [];
+            if (chave.upArrow) s.posDocente = Math.max(0, s.posDocente - 1);
+            else if (chave.downArrow) s.posDocente = Math.min(lista.length - 1, s.posDocente + 1);
+            else if (entrada === ' ' && lista.length) {
+                const nome = lista[s.posDocente];
+                const seguinte = { undefined: 'preferir', preferir: 'evitar', evitar: undefined }[String(s.escolhaDocentes.get(nome))];
+                if (seguinte) s.escolhaDocentes.set(nome, seguinte); else s.escolhaDocentes.delete(nome);
+            } else if (chave.return) { propor(s.codigos, s.preferencias); return; }
+            redesenhar();
+            return;
+        }
+        if (s.fase === 'proposta' && s.texto === '' && entrada === 'p' && !chave.ctrl && !chave.meta && s.proposta?.docentes?.length) { s.fase = 'docentes'; s.posDocente = 0; redesenhar(); return; } // R526: com o campo vazio («sim» não tem p)
         if (comCampo(s)) {
             if (chave.return && horaHPorPedir(s)) { // Beta D4: vazio deixa como está; senão a regra do núcleo valida
                 const escrito = s.texto.trim();
@@ -414,6 +455,6 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     });
-    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual } = e.current;
-    return h(EcraAutopiloto, { modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente } = e.current;
+    return h(EcraAutopiloto, { escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

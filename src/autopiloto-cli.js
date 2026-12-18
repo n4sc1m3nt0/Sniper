@@ -14,7 +14,7 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
 const fs = require('node:fs');
 const { lerConfig, caminhoConfig } = require('./config');
-const { lerPreferenciasSimples, juntarPreferencias } = require('./preferenciasSimples');
+const { lerPreferenciasSimples, juntarPreferencias, lerDocentesDoPasso, juntarDocentes } = require('./preferenciasSimples');
 const { lerHoraHManual } = require('./horaHManual');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
@@ -35,6 +35,15 @@ function preferenciasDosArgumentos(/** @type {string[]} */ argv) {
     const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1];
     if (valor === undefined || valor.startsWith('--')) throw new Error('--preferencias precisa das respostas (livres=…;periodo=…;almoco=…;buracos=…).');
     return lerPreferenciasSimples(valor);
+}
+
+/** R526: `--docentes preferir=A|B;evitar=C` (ou `--docentes=…`); `undefined` sem a opção. */
+function docentesDosArgumentos(/** @type {string[]} */ argv) {
+    const i = argv.findIndex(a => a === '--docentes' || a.startsWith('--docentes='));
+    if (i < 0) return undefined;
+    const valor = argv[i].includes('=') && argv[i].startsWith('--docentes=') ? argv[i].slice('--docentes='.length) : argv[i + 1];
+    if (valor === undefined || valor.startsWith('--')) throw new Error('--docentes precisa das listas (preferir=…;evitar=…).');
+    return lerDocentesDoPasso(valor);
 }
 
 /** Beta D4: a hora H que o aluno escreveu na CLI (`--hora-h "AAAA-MM-DD HH:MM"` ou `--hora-h=…`); `undefined` sem a opção. Valida antes de escrever. */
@@ -69,7 +78,9 @@ async function main(argv = process.argv.slice(2)) {
     const ucs = ucsDosArgumentos(argv);
     const doPasso = preferenciasDosArgumentos(argv); // Beta D2: as respostas do passo do iA; antes do browser, para uma resposta má parar já
     const doConfig = argv.includes('--listar') ? {} : preferenciasDoConfig(); // D288: antes das credenciais e do browser; --listar não usa preferências
-    const preferencias = doPasso && !argv.includes('--listar') ? juntarPreferencias(doConfig, doPasso) : doConfig;
+    const juntas = doPasso && !argv.includes('--listar') ? juntarPreferencias(doConfig, doPasso) : doConfig;
+    const docentes = docentesDosArgumentos(argv); // R526 (item 1): os docentes escolhidos depois da primeira proposta
+    const preferencias = docentes ? juntarDocentes(juntas, docentes) : juntas;
     const utilizador = process.env.INFORESTUDANTE_USER;
     const palavraPasse = process.env.INFORESTUDANTE_PASS;
     if (!utilizador || !palavraPasse) throw new Error('Preenche as credenciais no .env antes de correr o autopiloto.');
@@ -88,7 +99,7 @@ async function main(argv = process.argv.slice(2)) {
             return;
         }
         console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
-        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes') });
+        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes') });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
