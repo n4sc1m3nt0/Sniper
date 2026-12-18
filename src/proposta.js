@@ -111,7 +111,10 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
             const rotulo = `${uc.codigo}|${tipo}`;
             // R524 (D433): com uma turma já inscrita neste tipo, ela é a única opção; as suas aulas pesam nas escolhas das outras UCs.
             const inscritas = todas.filter(t => t.estado === 'escolhida');
-            const turmas = inscritas.length ? inscritas : todas;
+            // R525 (D435): por vagas, da que tem mais para a que tem menos (estável; sem número, no fim). O otimizador desempata pela ordem das
+            // opções, por isso entre turmas igualmente boas fica a com mais vagas; as preferências continuam a contar primeiro.
+            const vagas = (/** @type {any} */ t) => (typeof t.vagas === 'number' ? t.vagas : -1);
+            const turmas = inscritas.length ? inscritas : [...todas].sort((a, b) => vagas(b) - vagas(a));
             grupos.push({ rotulo, nome: uc.nome, tipo, fixa: inscritas.length > 0, curso: { nome: rotulo, opcoes: turmas.map(t => ({ codigo: t.codigo, eventos: t.eventos, docentes: t.docentes, turma: t, ...(t.estado === 'sem-vagas' ? SEM_VAGAS : {}) })) } });
         }
     }

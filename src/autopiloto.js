@@ -169,6 +169,9 @@ function linhasDoAutopiloto(r) {
     return [...situacao, ...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
+/** R525 (D435): a partir de quantas vagas uma escolha avisa que tem poucas. */
+const POUCAS_VAGAS = 5;
+
 /** Beta D7: a linha que diz que a sobreposição é inevitável; a CLI reconhece-a (`cli/src/autopiloto.js`) para pedir o «sim» próprio. */
 const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições: procurei todas.';
 
@@ -184,7 +187,8 @@ function linhasDaProposta(r) {
     const linhas = [];
     if (r.estado === 'vazia') return linhasDaPropostaVazia(proposta.excluidas ?? []); // Beta D3: o porquê de cada UC, não só «nenhuma»
     for (const e of proposta.escolhas) {
-        linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}`);
+        const poucas = typeof e.vagas === 'number' && e.vagas > 0 && e.vagas <= POUCAS_VAGAS ? `; atenção: poucas vagas (${e.vagas})` : ''; // R525 (D435)
+        linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}${poucas}`);
         if (e.alternativas.length) linhas.push(`    alternativas: ${e.alternativas.map(a => a.codigo).join(', ')}`);
     }
     // P2d-2: porque o horário pesa (buracos, dia carregado, almoço), uma linha por motivo

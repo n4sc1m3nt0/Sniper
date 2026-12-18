@@ -25,7 +25,7 @@ function aleatorio(seed) {
 }
 
 /**
- * @typedef {{ codigo: string, prof: string, horario: string, disabled?: boolean }} TurmaDoMock
+ * @typedef {{ codigo: string, prof: string, horario: string, disabled?: boolean, vagas?: number }} TurmaDoMock
  * @typedef {{ slug: string, nome: string, tabelas: { tipo: string, turmas: TurmaDoMock[] }[] }} UCDoMock
  */
 
@@ -98,7 +98,7 @@ function fonteDoUniverso(ucs) {
                     }
                 }
                 const inscrever = t.disabled ? '<span class="remember">Sem vagas</span>' : `<input type="checkbox" name="inscrever" alt="${tabela.tipo}" value="${idTurma}">`;
-                return `<tr><td>${t.codigo}</td><td>${t.prof}</td><td>12</td><td>${t.disabled ? 0 : 20}</td><td><input type="checkbox" name="visibilidade" alt="${tabela.tipo}" value="${idTurma}"></td><td>${inscrever}</td></tr>`;
+                return `<tr><td>${t.codigo}</td><td>${t.prof}</td><td>12</td><td>${t.disabled ? 0 : t.vagas ?? 20}</td><td><input type="checkbox" name="visibilidade" alt="${tabela.tipo}" value="${idTurma}"></td><td>${inscrever}</td></tr>`;
             }).join('');
             return `<table><tr><th>Turma</th><th>Docente(s)</th><th>Número Aulas</th><th>Vagas</th><th>Ver Horário</th><th>Inscrever</th></tr>${linhas}</table>`;
         }).join('');
