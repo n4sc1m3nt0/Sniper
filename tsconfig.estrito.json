@@ -80,6 +80,7 @@
     "src/situacao.js",
     "src/alertasDePublicacao.js",
     "src/cenarios.js",
+    "src/universoDoRetrato.js",
     "src/vigia-plataforma-cli.js",
     "src/vigiaLeituras.js",
     "src/cicloDeInscricao.js",

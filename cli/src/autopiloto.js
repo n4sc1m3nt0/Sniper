@@ -71,6 +71,25 @@ export function resumoDoAutopiloto(linhas) {
  * @param {string[]} linhas
  * @returns {{ escrita: boolean, horaH: string | null, inevitavel: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null, docentes: string[], aulas: { dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }[], cenarios: { id: string, rotulo: string, mudancas: string }[] }}
  */
+/**
+ * R526 (item 8): a prontidão que o `--prontidao` escreveu: o veredicto, os itens e o que fazer em cada um. Sem a linha «PRONTIDAO», `null`.
+ * @param {string[]} linhas
+ * @returns {{ veredicto: string, avisos: number, itens: { estado: string, texto: string, fazer: string | null }[] } | null}
+ */
+export function resumoDaProntidaoDoIA(linhas) {
+    const texto = linhas.map(semHora);
+    const i = texto.findIndex(l => /^PRONTIDAO (go|no-go|incompleto) \d+$/.test(l));
+    if (i < 0) return null;
+    const [, veredicto, avisos] = texto[i].split(' ');
+    const itens = [];
+    for (const l of texto.slice(i + 1)) {
+        const item = /^ITEM (verde|amarelo|vermelho|por-ver) (.+)$/.exec(l);
+        if (item && itens.length < 20) itens.push({ estado: item[1], texto: item[2].slice(0, MAXIMO_DA_LINHA), fazer: null });
+        else if (l.startsWith('FAZER ') && itens.length) itens[itens.length - 1].fazer = l.slice(6, 6 + MAXIMO_DA_LINHA);
+    }
+    return { veredicto, avisos: Number(avisos), itens };
+}
+
 export function resumoDaProposta(linhas) {
     const texto = linhas.map(semHora);
     const inicio = texto.lastIndexOf('PROPOSTA');

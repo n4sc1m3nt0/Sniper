@@ -60,11 +60,26 @@ async function esperarMock(url, filho) {
     throw new Error('O mock não ficou disponível dentro de 10 segundos.');
 }
 
-async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {}) {
+/**
+ * R526 (item 7): o config do ensaio com as tuas UCs: só as UCs e as opções do teu config.json; sem avisos a sério e sem hora H (o ensaio
+ * corre já). Recusa um config.json sem UCs.
+ * @param {any} meu @returns {{ timeoutEsperaMinutos: number, unidadesCurriculares: any[], notificacao: { ativa: false } }}
+ */
+function configDoEnsaioMeu(meu) {
+    if (!meu || !Array.isArray(meu.unidadesCurriculares) || !meu.unidadesCurriculares.length) throw new Error('O teu config.json não tem UCs: corre o iA e diz «sim» à proposta antes do ensaio.');
+    return { timeoutEsperaMinutos: 1.5, unidadesCurriculares: meu.unidadesCurriculares, notificacao: { ativa: false } };
+}
+
+async function main({ servidorMock = path.join(raiz, 'mock/servidor.js'), meu = process.argv.includes('--meu') } = {}) {
+    // R526 (item 7): com --meu, o teu config.json e o universo que o iA guardou (as tuas UCs), lidos antes de arrancar o mock
+    const { NOME_DO_UNIVERSO } = require('./universoDoRetrato');
+    const universoMeu = meu ? path.resolve(NOME_DO_UNIVERSO) : null;
+    if (universoMeu && !fs.existsSync(universoMeu)) throw new Error('Ainda não há universo do iA: corre o iA (ele guarda as tuas UCs para o ensaio) e tenta outra vez.');
+    const configMeu = meu ? configDoEnsaioMeu(JSON.parse(fs.readFileSync(require('./config').caminhoConfig(), 'utf8'))) : null;
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-ensaio-caos-'));
     const porta = await portaLivre();
     const url = `http://127.0.0.1:${porta}`;
-    const envBase = { ...process.env, MOCK_PORT: String(porta), MOCK_CENARIOS: 'caos', MOCK_CHAOS_PERCENT: '30', MOCK_CHAOS_SEED: '20261123', MOCK_DELAY_MS: '0' };
+    const envBase = { ...process.env, MOCK_PORT: String(porta), MOCK_CENARIOS: 'caos', MOCK_CHAOS_PERCENT: '30', MOCK_CHAOS_SEED: '20261123', MOCK_DELAY_MS: '0', ...(universoMeu ? { MOCK_UNIVERSO_FICHEIRO: universoMeu } : {}) };
     const mock = spawn(process.execPath, [servidorMock], { cwd: pasta, env: envBase, stdio: ['ignore', 'pipe', 'pipe'] });
     // Ronda 65: o `close` ouve-se desde o arranque; se o mock morrer cedo, o `finally` não fica à espera de um evento que já passou.
     const mockFechou = new Promise(resolve => mock.once('close', resolve));
@@ -75,7 +90,7 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {})
     try {
         fs.symlinkSync(path.join(raiz, 'src'), path.join(pasta, 'src'), 'dir');
         await esperarMock(url, mock);
-        const config = {
+        const config = configMeu ?? {
             timeoutEsperaMinutos: 1.5, // ronda 66: 30 s davam para ~5 rondas; com 30% de 503 uma UC precisa de ~3 a 4 rondas em média
             unidadesCurriculares: [
                 { nome: 'Análise Matemática I', opcoes: ['TP1', 'TP2'] },
@@ -108,4 +123,4 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js') } = {})
 }
 
 if (require.main === module) main().catch(err => { console.error(`Ensaio de caos falhou: ${err.message}`); process.exitCode = 1; });
-module.exports = { portaLivre, executar, esperarMock, main };
+module.exports = { portaLivre, executar, esperarMock, main, configDoEnsaioMeu };

@@ -4,6 +4,7 @@
  * proposta for boa, escreve **só** `config.proposto.json`. Quem muda o `config.json` é o `aplicarProposta`, com o «sim» do utilizador (D205).
  * Falha fechado: uma leitura que não ficou completa não propõe nada (uma UC por ler podia sobrepor-se às outras) e nada se escreve.
  */
+const { guardarUniversoDoIA } = require('./universoDoRetrato');
 const { cenariosDaProposta, preferenciasDoCenario, opcoesDoCenario, linhasDosCenarios, CENARIOS } = require('./cenarios');
 const { lerPlataforma } = require('./lerPlataforma');
 const { propostaDeTurmas } = require('./proposta');
@@ -19,7 +20,7 @@ const { NOME_DA_PROPOSTA } = require('./configurar');
 const { resumoDaSituacao, ucsDoAlvo, notaDaUC } = require('./situacao');
 
 /**
- * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[], cenarios?: ReturnType<typeof import('./cenarios').cenariosDaProposta>, cenario?: string }} ResultadoDoAutopiloto
+ * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[], cenarios?: ReturnType<typeof import('./cenarios').cenariosDaProposta>, cenario?: string, ensaio?: string | null }} ResultadoDoAutopiloto
  */
 
 /**
@@ -46,10 +47,12 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     const opcoes = { preferencias: cenario ? preferenciasDoCenario(cenario, preferencias ?? {}) : preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes, agora: hoje, ...(cenario ? opcoesDoCenario(cenario) : {}) };
     const proposta = propostaDeTurmas(leitura.retrato, opcoes); // Beta D7: o «sim» próprio
     const cenarios = cenario ? [] : cenariosDaProposta(leitura.retrato, proposta, opcoes);
+    let ensaio = null; // R526 (item 7): as tuas UCs para o `sniper ensaio`; se não se escrever, a proposta segue sem isso
+    try { ensaio = proposta.estado === 'ok' ? guardarUniversoDoIA(leitura.retrato, pasta) : null; } catch (_) { ensaio = null; }
     // Beta D2: com o passo das preferências, a proposta leva-as, para o mesmo «sim» as guardar no config.json.
     const paraGravar = proposta.config && guardarPreferencias ? { ...proposta.config, preferenciasHorario: preferencias ?? {} } : proposta.config;
     const caminho = proposta.estado === 'ok' && paraGravar ? gravarProposta(paraGravar, pasta) : null;
-    return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho, situacao, cenarios, ...(cenario ? { cenario: CENARIOS.find(c => c.id === cenario)?.rotulo } : {}) };
+    return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho, situacao, cenarios, ensaio, ...(cenario ? { cenario: CENARIOS.find(c => c.id === cenario)?.rotulo } : {}) };
 }
 
 /**
@@ -171,7 +174,8 @@ function linhasDoAutopiloto(r) {
     const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
     const situacao = (r.situacao ?? []).map(l => `Situação: ${umaLinha(l)}`); // R525 (D434): primeiro, em que altura estamos
     const doCenario = /** @type {any} */ (r).cenario ? [`Cenário: ${/** @type {any} */ (r).cenario}.`] : []; // R526 (item 2)
-    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    const doEnsaio = r.ensaio ? ['Para ensaiar o dia D com estas UCs (no mock, sem tocar no site): sniper ensaio.'] : []; // R526 (item 7)
+    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
 const ROMANO = /^(I|II|III|IV|V|VI)$/;

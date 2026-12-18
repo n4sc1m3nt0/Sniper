@@ -86,6 +86,12 @@ async function main(argv = process.argv.slice(2)) {
         if (!aplicado.escrito) process.exitCode = 1;
         return;
     }
+    if (argv.includes('--prontidao')) { // R526 (item 8): a prontidão do dia D depois do «sim»; sem login nem browser
+        const { reunirEntradas, linhasDaProntidao } = require('./prontidao-cli');
+        const { avaliarProntidao } = require('./prontidao');
+        for (const linha of linhasDaProntidao(avaliarProntidao(await reunirEntradas()))) console.log(linha);
+        return;
+    }
     const ucs = ucsDosArgumentos(argv);
     const cenarioPedido = cenarioDosArgumentos(argv); // R526 (item 2): antes do browser, para um nome mau parar já
     const doPasso = preferenciasDosArgumentos(argv); // Beta D2: as respostas do passo do iA; antes do browser, para uma resposta má parar já

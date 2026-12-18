@@ -66,7 +66,7 @@ test('terminalInterativo: só com entrada e saída em terminal, sem CI e sem TER
 });
 
 test('lerArgumentos: --estado, --registo e --modo; o resto é recusado com uma frase clara', () => {
-    assert.deepEqual(lerArgumentos([]), { atualizar: false, diagnostico: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null });
+    assert.deepEqual(lerArgumentos([]), { atualizar: false, diagnostico: false, ensaioMeu: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null });
     const ok = lerArgumentos(['--estado', 'a.json', '--registo', 'b.log', '--modo', 'gravacao']);
     assert.deepEqual([ok.estado, ok.registo, ok.modo, ok.erro], ['a.json', 'b.log', 'gravacao', null]);
     assert.match(lerArgumentos(['--modo', 'talvez']).erro, /--modo/);

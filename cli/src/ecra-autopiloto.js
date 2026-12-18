@@ -10,7 +10,7 @@ import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas } from './pecas.js';
 import { semHora } from './ensaio.js';
-import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar } from './autopiloto.js';
+import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar, resumoDaProntidaoDoIA } from './autopiloto.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { Tecla } from './ecra-ensaio.js';
 import { automacaoLigada } from './automacao.js';
@@ -117,6 +117,22 @@ export const argumentoDosDocentes = escolha => {
     const de = qual => [...escolha].filter(([, v]) => v === qual).map(([n]) => n).join('|');
     return ['--docentes', `preferir=${de('preferir')};evitar=${de('evitar')}`];
 };
+
+const SINAL_DA_PRONTIDAO = { verde: '✓', amarelo: '!', vermelho: '✗', 'por-ver': '?' };
+const VEREDICTO_DA_PRONTIDAO = { go: 'pronto para o dia D', 'no-go': 'há itens a impedir a inscrição', incompleto: 'faltam itens por ver: ainda não se pode dizer que está tudo pronto' };
+/** R526 (item 8): os semáforos da prontidão, com o que fazer nos que não estão verdes. */
+function Prontidao({ prontidao, interior }) {
+    if (!prontidao) return [titulo('Prontidão', interior), linha('p-erro', T.aviso, 'Não consegui ver a prontidão. Corre «sniper prontidao» no terminal para ver o porquê.')];
+    const cor = { verde: T.sucesso, amarelo: T.aviso, vermelho: T.vermelho, 'por-ver': T.secundario };
+    return [
+        titulo('Prontidão', interior),
+        linha('p-v', prontidao.veredicto === 'go' ? T.sucesso : prontidao.veredicto === 'no-go' ? T.vermelho : T.aviso, `${prontidao.veredicto === 'go' ? 'GO' : prontidao.veredicto === 'no-go' ? 'NO-GO' : 'INCOMPLETO'}: ${VEREDICTO_DA_PRONTIDAO[prontidao.veredicto] ?? prontidao.veredicto}${prontidao.avisos ? ` (${prontidao.avisos} aviso(s))` : ''}`),
+        ...prontidao.itens.flatMap((i, n) => [
+            linha(`p${n}`, cor[i.estado] ?? T.texto, `${SINAL_DA_PRONTIDAO[i.estado] ?? '?'} ${i.texto}`),
+            ...(i.fazer ? [linha(`pf${n}`, T.secundario, `    ${i.fazer}`)] : [])
+        ])
+    ];
+}
 
 /** R526 (item 2): os cenários, com «As tuas preferências» à cabeça; o atual leva «(agora)». */
 function Cenarios({ cenarios, escolhido, cursor, interior }) {
@@ -285,7 +301,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAutopiloto({ cenario = null, cenariosVistos = [], posCenario = 0, escolhaDocentes = new Map(), posDocente = 0, modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
+export function EcraAutopiloto({ prontidao = null, cenario = null, cenariosVistos = [], posCenario = 0, escolhaDocentes = new Map(), posDocente = 0, modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -297,16 +313,17 @@ export function EcraAutopiloto({ cenario = null, cenariosVistos = [], posCenario
     const campoDasSobreposicoes = sobreposicoesPorAceitar({ fase, proposta }); // Beta D7
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ...(texto === '' ? [['d', detalhes ? 'menos detalhes' : 'mais detalhes']] : []), ['Esc', 'volta']]
-            : fase === 'a-ler' || fase === 'a-propor' ? [['Esc', 'cancela e volta']]
+            : fase === 'a-ler' || fase === 'a-propor' || fase === 'a-verificar' ? [['Esc', 'cancela e volta']]
                 : fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) ? []
                     : fase === 'escolher' ? [['↑↓', 'move'], ['Espaço', 'marca'], ['a', 'todas'], ['Enter', 'segue'], ['Esc', 'volta']]
                         : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : fase === 'docentes' ? [['↑↓', 'move'], ['Espaço', 'muda'], ['Enter', 'propõe outra vez'], ['Esc', 'volta']]
-                        : fase === 'grelha' ? [['Esc', 'volta']]
+                        : fase === 'grelha' || fase === 'prontidao' ? [['Esc', 'volta']]
                         : fase === 'cenarios' ? [['↑↓', 'move'], ['Enter', 'propõe com este'], ['Esc', 'volta']]
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta sem escrever']]
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta sem escrever']]
                         : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'escreve (só com sim)'], ['Esc', 'volta sem escrever']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDasSobreposicoes || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+    if (fase === 'feito' && aplicado?.escrito && texto === '' && !auto?.aCorrer) teclas.splice(teclas.length - 1, 0, ['r', 'prontidão']); // R526 (item 8)
     if (fase === 'proposta' && cenariosVistos.length && texto === '') teclas.splice(teclas.length - 1, 0, ['c', 'cenários']); // R526 (item 2)
     if (fase === 'proposta' && proposta?.aulas?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['g', 'grelha']); // R526 (item 3)
     if (fase === 'proposta' && proposta?.docentes?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['p', 'docentes']); // R526 (item 1)
@@ -314,6 +331,8 @@ export function EcraAutopiloto({ cenario = null, cenariosVistos = [], posCenario
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
+                : fase === 'prontidao' ? Prontidao({ prontidao, interior })
+                : fase === 'a-verificar' ? [titulo('Prontidão', interior), linha('av', T.secundario, 'A ver o relógio, o computador e as medidas guardadas…')]
                 : fase === 'cenarios' ? Cenarios({ cenarios: cenariosVistos, escolhido: cenario, cursor: posCenario, interior })
                 : fase === 'grelha' && proposta ? Grelha({ aulas: proposta.aulas ?? [], interior, espaco })
                 : fase === 'docentes' && proposta ? Docentes({ docentes: proposta.docentes ?? [], escolha: escolhaDocentes, cursor: posDocente, interior, espaco })
@@ -387,6 +406,12 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         if (resumo.escrito && lerConta && armarGravacao) { try { s.conta = lerConta() ?? null; } catch { s.conta = null; } } // A6-2b (D331): só o utilizador; ainda nada o mostra (A6-2c)
         s.fase = fim?.erro || fim?.sinal || (!resumo.escrito && !resumo.motivo) ? 'fim' : 'feito';
     });
+    const verProntidao = () => lancarFase('a-verificar', ['--prontidao'], fim => { // R526 (item 8): sem login nem browser
+        const s = e.current;
+        if (s.fase !== 'a-verificar') return; // cancelada com o Esc
+        s.prontidao = fim?.erro || fim?.sinal ? null : resumoDaProntidaoDoIA(s.registo);
+        s.fase = 'prontidao';
+    });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
     const comCampo = f => f.fase === 'aviso' || horaHPorPedir(f) || sobreposicoesPorAceitar(f) || simDaProposta(f) || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
     const escreverOModo = () => { // A4c-2 (D322): só `DRY_RUN=true`; a função não recebe valor nenhum
@@ -424,6 +449,8 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
     useInput((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
+            if (s.fase === 'prontidao') { s.fase = 'feito'; redesenhar(); return; } // R526 (item 8)
+            if (s.fase === 'a-verificar') { s.fase = 'feito'; s.ctrl?.cancelar(); redesenhar(); return; } // cancela a verificação e volta ao «feito», sem sair
             if (s.fase === 'docentes' || s.fase === 'grelha' || s.fase === 'cenarios') { s.fase = 'proposta'; redesenhar(); return; } // R526: volta à proposta sem propor de novo
             if (s.fase === 'preferencias') { s.fase = 'escolher'; redesenhar(); return; } // Beta D2: volta à escolha das UCs, com as marcas e as respostas
             if (s.fase === 'a-aplicar' || s.auto?.aCorrer) return; // a escrever o config.json (ou a instalar a automação) não se interrompe: espera pelo resultado
@@ -450,6 +477,8 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             redesenhar();
             return;
         }
+        if (s.fase === 'prontidao') return; // R526 (item 8): só o Esc (tratado acima) volta ao «feito»
+        if (s.fase === 'feito' && s.texto === '' && entrada === 'r' && !chave.ctrl && !chave.meta && !s.auto?.aCorrer && s.aplicado?.escrito) { verProntidao(); return; }
         if (s.fase === 'cenarios') { // R526 (item 2): a 1.ª linha são as tuas preferências (sem cenário)
             if (chave.upArrow) s.posCenario = Math.max(0, s.posCenario - 1);
             else if (chave.downArrow) s.posCenario = Math.min(s.cenariosVistos.length, s.posCenario + 1);
@@ -496,6 +525,6 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     });
-    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente, cenario, cenariosVistos, posCenario } = e.current;
-    return h(EcraAutopiloto, { cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente, cenario, cenariosVistos, posCenario, prontidao } = e.current;
+    return h(EcraAutopiloto, { prontidao, cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

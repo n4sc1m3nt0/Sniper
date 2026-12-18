@@ -163,7 +163,9 @@ const UCS = [
 // Beta D5 (U14): como no site real, cada turma tem um id numérico: é o valor da caixa «Ver Horário» (`name="visibilidade"`), da caixa
 // «Inscrever» da mesma linha e o `id` dos eventos do feed. O «Gravar» recebe ids e o mock guarda os códigos (o resto do mock fala em códigos).
 // Beta D5 (decisão 15): com MOCK_UNIVERSO=<seed> o mock serve um universo sintético de cursos (`mock/universo.js`) em vez das cinco UCs fixas.
-if (process.env.MOCK_UNIVERSO) UCS.splice(0, UCS.length, .../** @type {any[]} */ (require('./universo').gerarUniverso(Number(process.env.MOCK_UNIVERSO))));
+// R526 (item 7): com MOCK_UNIVERSO_FICHEIRO=<caminho> o mock serve as UCs que o iA leu da tua conta (`src/universoDoRetrato.js`), para o ensaio.
+if (process.env.MOCK_UNIVERSO_FICHEIRO) UCS.splice(0, UCS.length, .../** @type {any[]} */ (JSON.parse(require('fs').readFileSync(process.env.MOCK_UNIVERSO_FICHEIRO, 'utf8'))));
+else if (process.env.MOCK_UNIVERSO) UCS.splice(0, UCS.length, .../** @type {any[]} */ (require('./universo').gerarUniverso(Number(process.env.MOCK_UNIVERSO))));
 let proximoId = 300000;
 for (const uc of UCS) for (const tabela of uc.tabelas) for (const turma of tabela.turmas) turma.id = String(++proximoId);
 /** O código da turma com este id nesta UC (um valor que não é id fica como veio). */

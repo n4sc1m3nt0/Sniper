@@ -29,7 +29,8 @@ test('ler, propor e escrever só a config.proposto.json (a proposta é a config 
     assert.equal(r.estado, 'ok');
     assert.equal(r.caminho, path.join(dir, 'config.proposto.json'));
     assert.deepEqual(JSON.parse(fs.readFileSync(r.caminho ?? '', 'utf8')), r.proposta?.config);
-    assert.deepEqual(fs.readdirSync(dir), ['config.proposto.json']);
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['config.proposto.json', 'retratos']); // R526 (item 7): e o universo do ensaio, em retratos/ (fora do git)
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'retratos')), ['universo-do-ia.json']);
 });
 
 test('leitura incompleta falha fechado: não propõe nem escreve (uma UC por ler podia sobrepor-se)', async () => {
@@ -52,7 +53,8 @@ test('P2b3: as 10 UCs de uma vez já não são recusadas à partida: escreve só
     const r = await prepararProposta({ fonte: fonte(), pasta: dir, agendadorAtivo: livre }); // as 10 UCs de uma vez
     assert.equal(r.estado, 'ok');
     assert.equal(r.proposta?.procuraCompleta, true);
-    assert.deepEqual(fs.readdirSync(dir), ['config.proposto.json']);
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['config.proposto.json', 'retratos']); // R526 (item 7): e o universo do ensaio, em retratos/ (fora do git)
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'retratos')), ['universo-do-ia.json']);
     assert.doesNotMatch(linhasDoAutopiloto(r).join('\n'), /Procura incompleta/);
 });
 

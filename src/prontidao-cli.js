@@ -51,6 +51,16 @@ function formatarProntidao(r) {
     return linhas.join('\n');
 }
 
+/**
+ * R526 (item 8): a prontidão em linhas que a CLI do iA lê depois do «sim»: «PRONTIDAO veredicto avisos», «ITEM estado título: detalhe» e,
+ * nos itens que não estão verdes, «FAZER passo». Uma linha por campo (o texto não traz quebras).
+ * @param {{ veredicto: string, avisos: number, itens: { titulo: string, estado: string, detalhe: string, fazer: string }[] }} r
+ */
+function linhasDaProntidao(r) {
+    const uma = (/** @type {string} */ t) => String(t ?? '').replace(/\s+/g, ' ').trim();
+    return [`PRONTIDAO ${r.veredicto} ${r.avisos ?? 0}`, ...r.itens.flatMap(i => [`ITEM ${i.estado} ${uma(i.titulo)}: ${uma(i.detalhe)}`, ...(i.estado !== 'verde' && i.fazer ? [`FAZER ${uma(i.fazer)}`] : [])])];
+}
+
 const codigoDeSaida = (/** @type {'go' | 'no-go' | 'incompleto'} */ veredicto) => (veredicto === 'go' ? 0 : veredicto === 'no-go' ? 1 : 2);
 
 /** @param {Parameters<typeof reunirEntradas>[0] & { escrever?: (linha: string) => void }} [dep] */
@@ -65,4 +75,4 @@ if (require.main === module) {
     correr().then(c => process.exit(c), err => { console.error('Erro:', err.message); process.exit(1); });
 }
 
-module.exports = { reunirEntradas, formatarProntidao, codigoDeSaida, correr };
+module.exports = { reunirEntradas, formatarProntidao, linhasDaProntidao, codigoDeSaida, correr };
