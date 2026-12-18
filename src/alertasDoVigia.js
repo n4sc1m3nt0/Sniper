@@ -17,8 +17,8 @@
 
 /**
  * @typedef {import('./diferencaDeRetratos').Alteracao} Alteracao
- * @typedef {'vaga-na-escolhida' | 'vaga-numa-alternativa' | 'escolhida-fechou' | 'escolhida-desapareceu' | 'escolhida-mudou-horario' | 'datas-mudaram' | 'uc-desapareceu'} MotivoDeAlerta
- * @typedef {{ uc: string, nome: string, turma?: string, motivo: MotivoDeAlerta, alteracoes: Alteracao[] }} Alerta
+ * @typedef {'vaga-na-escolhida' | 'vaga-numa-alternativa' | 'escolhida-fechou' | 'escolhida-desapareceu' | 'escolhida-mudou-horario' | 'datas-mudaram' | 'uc-desapareceu' | 'vaga-numa-melhor'} MotivoDeAlerta
+ * @typedef {{ uc: string, nome: string, turma?: string, tua?: string, motivo: MotivoDeAlerta, alteracoes: Alteracao[] }} Alerta
  * @typedef {{ uc: string, nome: string }} UCNaoVerificada
  * @typedef {{ uc: string, turma?: string, motivo: string }} AvisoDoVigia
  */
@@ -39,6 +39,23 @@ function papeisDasTurmas(ucConfig) {
     return papeis;
 }
 
+/** R526 (item 6): as listas de opções de uma UC do config (uma por tipo num `perfis`, ou a `opcoes`). @param {any} ucConfig @returns {string[][]} */
+const listasDasTurmas = ucConfig => (ucConfig && ucConfig.perfis && typeof ucConfig.perfis === 'object' ? Object.values(ucConfig.perfis).map(codigos) : [codigos(ucConfig?.opcoes)]);
+
+/**
+ * R526 (item 6): com uma turma tua (estado «escolhida» na leitura de agora) na mesma lista de opções, uma vaga aberta é «melhor» se a turma vem
+ * antes da tua na lista (ou a tua não está na lista) e «pior» se vem depois. Sem turma tua, `null` (fica a regra de antes).
+ * @param {string} turma @param {string[][]} listas @param {Set<string>} tuas @returns {{ melhor: boolean, tua: string } | null}
+ */
+function comparadaComATua(turma, listas, tuas) {
+    const lista = listas.find(l => l.includes(turma));
+    if (!lista) return null;
+    const tua = [...tuas].find(t => t !== turma && (lista.includes(t) || listas.every(l => !l.includes(t))));
+    if (!tua) return null;
+    const i = lista.indexOf(tua);
+    return { melhor: i < 0 || lista.indexOf(turma) < i, tua };
+}
+
 /**
  * @param {{ diferenca: ReturnType<typeof import('./diferencaDeRetratos').compararRetratos>, retrato: any, retratoAnterior?: any, config: any }} entrada
  * @returns {{ primeira: boolean, alertas: Alerta[], registo: Alteracao[], naoVerificadas: UCNaoVerificada[], avisos: AvisoDoVigia[] }}
@@ -53,12 +70,12 @@ function classificarAlteracoes({ diferenca, retrato, retratoAnterior, config }) 
     if (!config || typeof config !== 'object' || !Array.isArray(config.unidadesCurriculares)) { avisos.push({ uc: '', motivo: 'config-ilegivel' }); return vazio; }
 
     // código da UC → o que o config diz dela (pelo nome exato); o nome vem do retrato de agora, ou do de antes se a UC já não está lá.
-    /** @type {Map<string, { nome: string, papeis: Map<string, 'escolhida' | 'alternativa'> }>} */
+    /** @type {Map<string, { nome: string, papeis: Map<string, 'escolhida' | 'alternativa'>, listas: string[][], tuas: Set<string> }>} */
     const configuradas = new Map();
     for (const lido of [retratoAnterior, retrato]) {
         for (const u of Array.isArray(lido?.ucs) ? lido.ucs : []) {
             const c = config.unidadesCurriculares.find((/** @type {any} */ x) => x && x.nome === u.nome);
-            if (c) configuradas.set(u.codigo, { nome: u.nome, papeis: papeisDasTurmas(c) });
+            if (c) configuradas.set(u.codigo, { nome: u.nome, papeis: papeisDasTurmas(c), listas: listasDasTurmas(c), tuas: new Set((Array.isArray(retrato?.ucs) ? retrato.ucs.find((/** @type {any} */ x) => x.codigo === u.codigo)?.turmas ?? [] : []).filter((/** @type {any} */ t) => t && t.estado === 'escolhida').map((/** @type {any} */ t) => t.codigo)) });
         }
     }
 
@@ -76,7 +93,11 @@ function classificarAlteracoes({ diferenca, retrato, retratoAnterior, config }) 
         if (!('turma' in a)) return null;
         const papel = c.papeis.get(a.turma);
         if (!papel) return null;
-        if (a.tipo === 'vagas' && a.sentido === 'abriu') return papel === 'escolhida' ? 'vaga-na-escolhida' : 'vaga-numa-alternativa';
+        if (a.tipo === 'vagas' && a.sentido === 'abriu') {
+            const face = comparadaComATua(a.turma, c.papeis.size ? c.listas : [], c.tuas); // R526 (item 6)
+            if (face) return face.melhor ? 'vaga-numa-melhor' : null;
+            return papel === 'escolhida' ? 'vaga-na-escolhida' : 'vaga-numa-alternativa';
+        }
         if (papel !== 'escolhida') return null;
         if (a.tipo === 'vagas' && a.sentido === 'fechou') return 'escolhida-fechou';
         if (a.tipo === 'turma-removida') return 'escolhida-desapareceu';
@@ -91,7 +112,11 @@ function classificarAlteracoes({ diferenca, retrato, retratoAnterior, config }) 
         // as duas datas da mesma UC (início e fim) são um só alerta
         const igual = alertas.find(x => x.uc === a.uc && x.motivo === motivo && x.turma === turma);
         if (igual) igual.alteracoes.push(a);
-        else alertas.push({ uc: a.uc, nome: /** @type {any} */ (configuradas.get(a.uc)).nome, ...(turma !== undefined ? { turma } : {}), motivo, alteracoes: [a] });
+        else {
+            const c = /** @type {any} */ (configuradas.get(a.uc));
+            const tua = motivo === 'vaga-numa-melhor' && turma ? comparadaComATua(turma, c.listas, c.tuas)?.tua : undefined;
+            alertas.push({ uc: a.uc, nome: c.nome, ...(turma !== undefined ? { turma } : {}), ...(tua ? { tua } : {}), motivo, alteracoes: [a] });
+        }
     }
     return vazio;
 }

@@ -43,11 +43,11 @@ test('526: o vigia junta estes alertas aos do config, avisa sem config e não re
     const { guardarRetrato } = require('../src/retratosGuardados');
     guardarRetrato(antes, { pasta, agora: new Date('2026-12-16T12:00:00Z') });
     const comConfig = { notificacao: { ativa: true }, unidadesCurriculares: [{ nome: 'Álgebra', opcoes: ['TP1'] }] };
-    const r = await vigiarLeituras({ ...base, config: comConfig, pasta });
+    const r = await vigiarLeituras(/** @type {any} */ ({ ...base, config: comConfig, pasta }));
     assert.deepEqual(r.alertas.map(x => x.motivo), ['datas-publicadas']);
     assert.equal(avisos.length, 1);
     const pasta2 = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-r526v-'));
     guardarRetrato(antes, { pasta: pasta2, agora: new Date('2026-12-16T12:00:00Z') });
-    const semUCs = await vigiarLeituras({ ...base, config: { notificacao: { ativa: true } }, pasta: pasta2 });
+    const semUCs = await vigiarLeituras(/** @type {any} */ ({ ...base, config: { notificacao: { ativa: true } }, pasta: pasta2 }));
     assert.deepEqual(semUCs.alertas.map(x => x.motivo), ['datas-publicadas'], 'sem UCs no config também avisa');
 });

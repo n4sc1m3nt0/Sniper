@@ -32,7 +32,7 @@ const FRASES = {
 };
 
 /** Uma linha por alerta, só com o código da UC. @param {import('./alertasDoVigia').Alerta} a */
-const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'datas-publicadas' ? `saíram as datas das inscrições (abrem a ${a.abre}); corre o iA outra vez` : FRASES[a.motivo] ?? a.motivo}`;
+const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'vaga-numa-melhor' ? `abriu vaga numa turma que preferias à tua${a.tua ? ` (${a.tua})` : ''}; trocar é contigo, o sniper não troca sozinho` : a.motivo === 'datas-publicadas' ? `saíram as datas das inscrições (abrem a ${a.abre}); corre o iA outra vez` : FRASES[a.motivo] ?? a.motivo}`;
 
 /** @param {any} config */
 const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notificacao?.email?.ativo);

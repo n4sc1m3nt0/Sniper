@@ -54,7 +54,7 @@ test('526: o ensaio-caos --meu usa o teu config.json (só as UCs e as opções) 
     const c = configDoEnsaioMeu(meu);
     assert.deepEqual(c.unidadesCurriculares, meu.unidadesCurriculares);
     assert.deepEqual(c.notificacao, { ativa: false }, 'nada de avisos a sério num ensaio');
-    assert.equal(c.diaExecucao, undefined, 'sem hora H: o ensaio corre já');
+    assert.equal(/** @type {any} */ (c).diaExecucao, undefined, 'sem hora H: o ensaio corre já');
     assert.throws(() => configDoEnsaioMeu({}), /config\.json/);
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'ensaioCaos.js'), 'utf8');
     assert.match(fonte, /DRY_RUN: 'true'/);
