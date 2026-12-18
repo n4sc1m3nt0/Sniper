@@ -24,6 +24,7 @@ const { podarCadeias } = require('./cadeiasDeRecurso');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
 const { TIPO_DE_TURMA } = require('./turmaNaLista');
+const { faseDaUC, ucsDoAlvo } = require('./situacao');
 
 // Beta D1: sem o motivo da ordem, uma escolha sem preferências que pesem ficava sem motivo nenhum; diz-se isso mesmo.
 const NENHUMA_PREFERENCIA = 'nenhuma preferência pesou nesta escolha';
@@ -64,11 +65,18 @@ const SEM_VAGAS = Object.freeze({ custoExtra: 1_000_000, motivoExtra: 'sem vagas
 
 /**
  * @param {{ ucs: UCDoRetrato[] }} retrato
- * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string, aceitarSobreposicoes?: boolean }} [opcoes]
+ * @param {{ preferencias?: import('./otimizador').PreferenciasHorario & { indisponiveis?: import('./indisponiveis').Indisponivel[] }, inscritas?: any[], ucs?: string[], orcamento?: number, calendarioIcs?: string, aceitarSobreposicoes?: boolean, agora?: Date }} [opcoes]
+ *   R525 (D434): com `agora`, as UCs de inscrições fechadas ficam de fora (as suas turmas inscritas contam como aulas fixas), a hora H vem só das UCs
+ *   por abrir, `abertas` diz as UCs com as inscrições abertas agora, e sem `ucs` a proposta fica no semestre a preparar (`ucsDoAlvo`).
  *   `inscritas`: aulas já inscritas fora do retrato; `ucs`: códigos das UCs pedidas (por omissão, todas); `orcamento`: nós da procura (por omissão `ORCAMENTO_DE_NOS`); `calendarioIcs`: o texto de um `.ics` com as horas ocupadas do utilizador (P2c-2b; a janela é a das datas das aulas das turmas);
  *   `aceitarSobreposicoes`: o «sim» próprio da Beta D7 (decisão 14): aceita uma sobreposição inevitável (procura completa, só entre turmas da proposta)
  */
-function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs, orcamento = ORCAMENTO_DE_NOS, calendarioIcs, aceitarSobreposicoes = false } = {}) {
+function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, inscritas: jaInscritas = [], ucs: pedidas, orcamento = ORCAMENTO_DE_NOS, calendarioIcs, aceitarSobreposicoes = false, agora } = {}) {
+    const ucs = pedidas ?? (agora ? ucsDoAlvo(retrato.ucs, agora) : undefined);
+    /** @type {any[]} as aulas das turmas já inscritas nas UCs de inscrições fechadas (R525) */
+    const fixasDeFechadas = [];
+    /** @type {string[]} */
+    const abertas = [];
     // Beta D1 (decisão 13): aqui a ordem das turmas é a da página, não uma preferência do aluno; o seu peso é 0 (os empates continuam a
     // decidir-se pela ordem da página, por ser preciso uma regra fixa).
     const preferencias = { ...preferenciasDoAluno, pesos: { ...(preferenciasDoAluno.pesos ?? {}), ordemOpcoes: 0 } };
@@ -82,6 +90,12 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     const porUC = new Map();
     for (const uc of retrato.ucs) {
         const recusa = (/** @type {string} */ motivo) => { excluidas.push({ uc: uc.nome, motivo }); };
+        const fase = agora ? faseDaUC(uc, agora) : null;
+        if (fase === 'fechada') { // R525: nada a fazer nela; as aulas da turma que já tem continuam a ocupar o horário
+            for (const t of uc.turmas) if (t.estado === 'escolhida') fixasDeFechadas.push(...t.eventos.map(e => ({ ...e, uc: uc.nome, turma: t.codigo, titulo: `${uc.nome} ${t.codigo}` })));
+            recusa('inscricoes-fechadas');
+            continue;
+        }
         if (ucs && !ucs.includes(uc.codigo)) { recusa('nao-pedida'); continue; }
         if (!uc.pagina) { recusa('sem-pagina'); continue; }
         if (uc.turmas.length === 0) { recusa('sem-turmas'); continue; }
@@ -91,7 +105,8 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         const porTipo = new Map();
         for (const t of comHorario) porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), t]);
         if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !TIPO_DE_TURMA.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
-        porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: uc.inicio ?? null });
+        if (fase === 'aberta') abertas.push(uc.nome);
+        porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: fase === 'aberta' ? null : uc.inicio ?? null }); // R525: a abertura de uma UC aberta já passou
         for (const [tipo, todas] of porTipo) {
             const rotulo = `${uc.codigo}|${tipo}`;
             // R524 (D433): com uma turma já inscrita neste tipo, ela é a única opção; as suas aulas pesam nas escolhas das outras UCs.
@@ -117,7 +132,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         if (lido.recusados.length > 0) return { estado: 'recusada', procuraCompleta: true, pontuacao: 0, ...vazio, calendario };
         eventosIcs = eventosDeHoras(lido.eventos);
     }
-    const inscritas = [...jaInscritas, ...eventosIndisponiveis(preferencias.indisponiveis, eventosDasTurmas), ...eventosIcs];
+    const inscritas = [...jaInscritas, ...fixasDeFechadas, ...eventosIndisponiveis(preferencias.indisponiveis, eventosDasTurmas), ...eventosIcs];
     const busca = otimizarComEstatistica(grupos.map(g => g.curso), inscritas, preferencias, orcamento);
     const melhor = busca.resultado;
     const procuraCompleta = busca.completa;
@@ -170,7 +185,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     // A4a (D320): com um só momento para todas as UCs, a proposta leva-o como par global (o iA propõe a hora H; o «sim» escreve-o).
     const [dia, hora] = momentos.size === 1 ? [...momentos][0].split(' ') : [];
     const global = dia && hora ? { diaExecucao: dia, horaExecucao: hora } : {};
-    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario, ...aceites };
+    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario, ...aceites, ...(abertas.length ? { abertas } : {}) };
 }
 
 module.exports = { propostaDeTurmas, NENHUMA_PREFERENCIA, ORCAMENTO_DE_NOS };

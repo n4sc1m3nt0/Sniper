@@ -64,7 +64,7 @@ test('P2b3: proposta recusada: não escreve ficheiro nenhum', async () => {
 });
 
 test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada escolha', async () => {
-    const r = await prepararProposta({ fonte: fonte(), ucs: UCS, pasta: pasta(), agendadorAtivo: livre });
+    const r = await prepararProposta({ fonte: fonte(), ucs: UCS, pasta: pasta(), agendadorAtivo: livre, agora: () => new Date('2026-09-10T12:00:00Z') }); // R525: uma data fixa (antes das inscrições do 1.º semestre); com o relógio verdadeiro, as UCs fechadas ficam de fora
     const texto = linhasDoAutopiloto(r).join('\n');
     for (const e of r.proposta?.escolhas ?? []) {
         assert.ok(texto.includes(`${e.uc} ${e.tipo}: ${e.codigo}`), e.uc);

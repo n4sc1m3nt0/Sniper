@@ -15,9 +15,10 @@ const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarPro
 const { caminhoConfig } = require('./config');
 const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
+const { resumoDaSituacao } = require('./situacao');
 
 /**
- * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null }} ResultadoDoAutopiloto
+ * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[] }} ResultadoDoAutopiloto
  */
 
 /**
@@ -38,11 +39,13 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     if (leitura.estado !== 'completo' || !leitura.retrato) {
         return { estado: 'leitura-incompleta', motivo: leitura.motivo, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta: null, caminho: null };
     }
-    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes }); // Beta D7: o «sim» próprio
+    const hoje = (agora ?? (() => new Date()))(); // R525 (D434): a fase de cada UC conta-se a partir de hoje
+    const situacao = resumoDaSituacao(leitura.retrato.ucs, hoje);
+    const proposta = propostaDeTurmas(leitura.retrato, { preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes, agora: hoje }); // Beta D7: o «sim» próprio
     // Beta D2: com o passo das preferências, a proposta leva-as, para o mesmo «sim» as guardar no config.json.
     const paraGravar = proposta.config && guardarPreferencias ? { ...proposta.config, preferenciasHorario: preferencias ?? {} } : proposta.config;
     const caminho = proposta.estado === 'ok' && paraGravar ? gravarProposta(paraGravar, pasta) : null;
-    return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho };
+    return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho, situacao };
 }
 
 /**
@@ -72,6 +75,7 @@ const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').tr
  */
 const MOTIVOS_DE_FORA = {
     'nao-pedida': { frase: 'não a marcaste', passo: null },
+    'inscricoes-fechadas': { frase: 'as inscrições já fecharam', passo: null }, // R525
     'sem-pagina': { frase: 'não consegui ler a página da UC', passo: 'Uma página que não consegui ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
     'sem-turmas': { frase: 'a página da UC ainda não tem turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
@@ -156,7 +160,8 @@ function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaD
  */
 function linhasDoAutopiloto(r) {
     const avisos = r.proposta && 'calendario' in r.proposta && r.proposta.calendario ? linhasDeAvisosIcs(r.proposta.calendario.avisos) : [];
-    return [...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    const situacao = (r.situacao ?? []).map(l => `Situação: ${umaLinha(l)}`); // R525 (D434): primeiro, em que altura estamos
+    return [...situacao, ...linhasDaProposta(r), ...avisos]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
 /** Beta D7: a linha que diz que a sobreposição é inevitável; a CLI reconhece-a (`cli/src/autopiloto.js`) para pedir o «sim» próprio. */
@@ -195,6 +200,7 @@ function linhasDaProposta(r) {
         linhas.push('Nada foi escrito.');
         return linhas;
     }
+    if ('abertas' in proposta && Array.isArray(proposta.abertas) && proposta.abertas.length) linhas.push(`Inscrições abertas agora em ${proposta.abertas.map(umaLinha).join(', ')}: não há hora H à espera; podes gravar já, com o teu «sim».`); // R525 (D434)
     if (proposta.config?.diaExecucao && proposta.config?.horaExecucao) linhas.push(`Hora H: ${proposta.config.diaExecucao} ${proposta.config.horaExecucao}`); // A4a (D320): o momento comum a todas as UCs
     for (const uc of proposta.config?.unidadesCurriculares ?? []) { // I5a-3: quando abre cada UC, só se a proposta lhe deu um momento próprio
         const abre = [uc.diaExecucao, uc.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');
