@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+// R526 (item 12): o painel do dono. Só abre para quem é admin na app_metadata (só a chave secreta a escreve) e entrou com o segundo
+// fator (aal2): as mesmas regras da base de dados (e_admin) e do Worker. Aprovar e revogar mudam o perfil no Supabase; revogar tira
+// também a chave da D1, no Worker. Os diagnósticos listam-se pelo Worker, sem o conteúdo.
+---
+<Base titulo="Painel" descricao="O painel do dono do sniper." pagina="conta">
+<div class="pagina leitura conta">
+  <h1 class="cabeca-pagina entra"><span class="brilho">Painel</span></h1>
+  <noscript><p class="entrada">O painel precisa de JavaScript ligado.</p></noscript>
+  <p class="entrada" data-a-carregar>A abrir…</p>
+  <p class="entrada" data-recusado hidden>Este painel é só do dono, com o segundo fator. <a href="/conta">Entra na tua conta</a> primeiro.</p>
+
+  <section data-painel hidden>
+    <h2>Testers</h2>
+    <ul class="lista-conta" data-testers></ul>
+
+    <h2>Relatos</h2>
+    <ul class="lista-conta" data-relatos-dono></ul>
+
+    <h2>Diagnósticos</h2>
+    <p>Para ler um, na pasta <code>site/</code> do Sniper: <code>npm run testers -- diagnostico &lt;código&gt;</code>. Apagam-se sozinhos ao fim de 30 dias.</p>
+    <ul class="lista-conta" data-diagnosticos></ul>
+  </section>
+
+  <p class="mensagem" role="status" aria-live="polite" data-mensagem></p>
+</div>
+<script src="../scripts/dev.ts"></script>
+</Base>

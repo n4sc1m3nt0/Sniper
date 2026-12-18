@@ -298,3 +298,10 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: color-mix(in srgb, 
 .mensagem { min-height: 1.5em; color: var(--sucesso); }
 .mensagem.erro { color: var(--marca); }
 .mensagem:empty { display: none; }
+/* R526 (item 12): os relatos no portal e o painel do dono */
+.inscricao textarea { font: inherit; color: var(--texto); background: var(--fundo-fundo); border: 1px solid var(--linha); border-radius: 8px; padding: .6rem .8rem; resize: vertical; }
+.inscricao textarea:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; border-color: transparent; }
+.conta button.ligacao { font: inherit; font-size: .9rem; color: var(--secundario); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.conta button.ligacao:hover { color: var(--texto); }
+.lista-conta li .texto-relato { flex-basis: 100%; white-space: pre-wrap; color: var(--secundario); margin: .3rem 0 0; }
+.lista-conta li.com-texto { flex-wrap: wrap; }

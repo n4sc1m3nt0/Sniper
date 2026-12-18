@@ -27,7 +27,7 @@ async function chavesPublicas(base, renovar = false) {
 /**
  * A sessão do pedido, ou null. Confere o JWT do Supabase: algoritmo assimétrico, chave do JWKS, assinatura, validade, emissor,
  * audiência e papel.
- * @param {Request} pedido @param {any} env @returns {Promise<{ id: string, email: string, token: string, aal: string, metodos: string[] } | null>}
+ * @param {Request} pedido @param {any} env @returns {Promise<{ id: string, email: string, token: string, aal: string, metodos: string[], admin: boolean } | null>}
  */
 export async function sessao(pedido, env) {
     if (!env.SUPABASE_URL) return null;
@@ -51,7 +51,9 @@ export async function sessao(pedido, env) {
         if (corpo.iss !== `${env.SUPABASE_URL}/auth/v1` || !audiencias.includes('authenticated') || corpo.role !== 'authenticated') return null;
         if (typeof corpo.sub !== 'string' || !/^[0-9a-f-]{36}$/.test(corpo.sub)) return null;
         const metodos = Array.isArray(corpo.amr) ? corpo.amr.map((/** @type {any} */ a) => String(a?.method ?? a)) : [];
-        return { id: corpo.sub, email: String(corpo.email || '').toLowerCase(), token, aal: String(corpo.aal || 'aal1'), metodos };
+        // R526: o dono é admin só pela app_metadata (que só a chave secreta escreve), como a e_admin() do Supabase
+        const admin = corpo.app_metadata?.papel === 'admin';
+        return { id: corpo.sub, email: String(corpo.email || '').toLowerCase(), token, aal: String(corpo.aal || 'aal1'), metodos, admin };
     } catch {
         return null;
     }
@@ -119,6 +121,69 @@ export async function contaInscrita(pedido, env, ctx) {
             subject: `Nova conta de tester: ${p.email}`,
             text: `${p.email} criou uma conta de tester (${p.sistema}).\n\nAprova-a no painel do Supabase (perfis, estado = aprovado).\n`
         }).catch((/** @type {any} */ e) => console.error('aviso da conta nova falhou:', e?.message || e)));
+    }
+    return responder(200, { ok: true });
+}
+
+// R526 (item 12): o painel do dono (/dev) e o aviso dos relatos.
+const EMAIL_VALIDO = /^[^\s@<>"'`;\\]{1,64}@[^\s@<>"'`;\\]{1,180}\.[a-z]{2,24}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** A sessão do dono (admin e segundo fator), ou a resposta que a recusa. @param {Request} pedido @param {any} env */
+async function sessaoDoDono(pedido, env) {
+    const s = await sessao(pedido, env);
+    if (!s) return { recusa: responder(401, { erro: 'sessão inválida: entra outra vez' }) };
+    if (!s.admin || s.aal !== 'aal2') return { recusa: responder(403, { erro: 'só o dono, com o segundo fator' }) };
+    return { s };
+}
+
+/** O corpo JSON do pedido (até 4 KB), ou null. @param {Request} pedido */
+async function corpoJson(pedido) {
+    try { const t = await pedido.text(); return t.length > 4096 ? null : JSON.parse(t); } catch { return null; }
+}
+
+/** `GET /api/dev/diagnosticos`: os diagnósticos guardados (os últimos 100), sem o conteúdo. @param {Request} pedido @param {any} env */
+export async function diagnosticosDoDono(pedido, env) {
+    const { recusa } = await sessaoDoDono(pedido, env);
+    if (recusa) return recusa;
+    const lista = await env.DIAGNOSTICOS.list({ limit: 100, include: ['customMetadata'] });
+    const diagnosticos = (lista.objects || []).map((/** @type {any} */ o) => ({
+        codigo: String(o.key).replace(/\.json$/, ''), tester: String(o.customMetadata?.tester || '?'), recebido: new Date(o.uploaded).toISOString(), bytes: o.size
+    })).sort((/** @type {any} */ a, /** @type {any} */ b) => b.recebido.localeCompare(a.recebido));
+    return responder(200, { diagnosticos });
+}
+
+/** `POST /api/dev/revogar` { email }: tira a chave de download da D1. @param {Request} pedido @param {any} env */
+export async function revogarDoDono(pedido, env) {
+    const { recusa } = await sessaoDoDono(pedido, env);
+    if (recusa) return recusa;
+    const email = String((await corpoJson(pedido))?.email || '').trim().toLowerCase();
+    if (!EMAIL_VALIDO.test(email)) return responder(400, { erro: 'email inválido' });
+    await env.TESTERS.prepare("UPDATE testers SET estado = 'revogado', chave_sha256 = NULL WHERE email = ?1").bind(email).run();
+    return responder(200, { revogado: email });
+}
+
+/**
+ * `POST /api/relato` { id }: o aviso ao dono de um relato acabado de enviar. Lê-o com a sessão da pessoa (as regras do Supabase só lhe
+ * mostram os seus) e só avisa se estiver enviado há menos de 15 minutos (não serve para mandar emails à vontade).
+ * @param {Request} pedido @param {any} env @param {{ waitUntil(p: Promise<any>): void }} ctx
+ */
+export async function relatoEnviado(pedido, env, ctx) {
+    const s = await sessao(pedido, env);
+    if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
+    const id = String((await corpoJson(pedido))?.id || '');
+    if (!UUID.test(id)) return responder(400, { erro: 'relato inválido' });
+    const r = await globalThis.fetch(`${env.SUPABASE_URL}/rest/v1/relatos?select=titulo,texto,estado,enviado&id=eq.${id}`, {
+        headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}`, accept: 'application/json' }
+    });
+    const relato = r.ok ? (await r.json())?.[0] : null;
+    const recente = relato && relato.estado === 'enviado' && Date.now() - Date.parse(relato.enviado) < AVISO_JANELA_MS;
+    if (recente && env.AVISO && env.AVISO_PARA) {
+        ctx.waitUntil(env.AVISO.send({
+            to: env.AVISO_PARA, from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
+            subject: `Relato novo: ${String(relato.titulo).slice(0, 120)} (${s.email})`,
+            text: `${s.email} enviou um relato.\n\n${String(relato.titulo).slice(0, 120)}\n\n${String(relato.texto).slice(0, 8000)}\n\nVê-o e marca-o como visto em https://rodrigonascimento.dev/dev\n`
+        }).catch((/** @type {any} */ e) => console.error('aviso do relato falhou:', e?.message || e)));
     }
     return responder(200, { ok: true });
 }

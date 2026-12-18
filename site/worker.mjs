@@ -16,7 +16,7 @@
 
 import { paginaReleases, notasPorLer } from './releases-html.mjs';
 import historico from '../src/historico-releases.js';
-import { novaChave, apagarConta, contaInscrita } from './contas.mjs';
+import { novaChave, apagarConta, contaInscrita, diagnosticosDoDono, revogarDoDono, relatoEnviado } from './contas.mjs';
 
 const VERSAO = '\\d+\\.\\d+\\.\\d+(?:-beta\\.\\d+(?:\\.nightly\\.\\d{12})?)?';
 const FICHEIRO = new RegExp(`^(instalar\\.sh|latest\\.json|releases\\.json|NOTAS\\.md|sniper-v${VERSAO}\\.zip(?:\\.sha256|\\.sig)?)$`);
@@ -250,6 +250,9 @@ async function fetch(pedido, env, ctx) {
     if (caminho === '/api/conta/chave' && pedido.method === 'POST' && env.TESTERS) return novaChave(pedido, env); // R521
     if (caminho === '/api/conta' && pedido.method === 'DELETE' && env.TESTERS) return apagarConta(pedido, env);
     if (caminho === '/api/conta/inscrita' && pedido.method === 'POST') return contaInscrita(pedido, env, ctx);
+    if (caminho === '/api/dev/diagnosticos' && pedido.method === 'GET' && env.DIAGNOSTICOS) return diagnosticosDoDono(pedido, env); // R526 (item 12)
+    if (caminho === '/api/dev/revogar' && pedido.method === 'POST' && env.TESTERS) return revogarDoDono(pedido, env);
+    if (caminho === '/api/relato' && pedido.method === 'POST') return relatoEnviado(pedido, env, ctx);
     if (caminho === '/api/diagnostico' && pedido.method === 'POST' && env.TESTERS && env.DIAGNOSTICOS) return receberDiagnostico(pedido, env, ctx);
     if (caminho === '/releases' && (pedido.method === 'GET' || pedido.method === 'HEAD')) return releases(pedido, env);
     if (PAGINAS_DA_INSTALACAO.has(caminho) && (pedido.method === 'GET' || pedido.method === 'HEAD')) return paginaDaInstalacao(pedido, env);

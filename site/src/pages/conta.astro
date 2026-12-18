@@ -84,6 +84,22 @@ import { CONTACTO_TESTERS } from '../dados';
       </div>
     </div>
 
+    <h2>Relatar um problema</h2>
+    <p>Encontraste um erro ou algo confuso? Escreve o que fizeste, o que esperavas e o que aconteceu. Podes guardar como rascunho e enviar mais tarde; quando enviares, o dono recebe-o logo. Para mandar também os registos do sniper, corre <code>sniper enviar-diagnostico</code> e junta o código ao relato.</p>
+    <form class="inscricao" data-form-relato novalidate>
+      <label for="relato-titulo">Título</label>
+      <input id="relato-titulo" name="titulo" type="text" maxlength="120" required>
+      <label for="relato-texto">O que aconteceu</label>
+      <textarea id="relato-texto" name="texto" rows="7" maxlength="8000" required></textarea>
+      <div class="acoes">
+        <button type="submit" class="secundario" data-relato-guardar>Guardar rascunho</button>
+        <button type="button" data-relato-enviar>Enviar</button>
+        <button type="button" class="secundario" data-relato-novo hidden>Começar outro</button>
+      </div>
+    </form>
+    <h3>Os teus relatos</h3>
+    <ul class="lista-conta" data-relatos></ul>
+
     <h2>Segurança</h2>
     <h3>Passkeys</h3>
     <ul class="lista-conta" data-passkeys></ul>

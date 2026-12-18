@@ -109,8 +109,92 @@ if (!contasAbertas) {
         $('[data-pendente]').hidden = perfil?.estado !== 'pendente';
         $('[data-revogado]').hidden = perfil?.estado !== 'revogado';
         $('[data-chave]').hidden = perfil?.estado !== 'aprovado';
+        await relatos();
         await seguranca();
     }
+
+    // R526 (item 12): os relatos, com rascunhos. Escrever é só pelas funções do Supabase (guardar_rascunho, enviar_relato,
+    // apagar_rascunho), que confirmam a sessão; o Worker avisa o dono de um relato enviado.
+    let relatoAberto: string | null = null;
+    const RASCUNHO_LOCAL = 'sniper-relato-rascunho';
+    const campoTitulo = $<HTMLInputElement>('#relato-titulo');
+    const campoTexto = $<HTMLTextAreaElement>('#relato-texto');
+    const abrirRelato = (id: string | null, titulo = '', texto = '') => {
+        relatoAberto = id;
+        campoTitulo.value = titulo;
+        campoTexto.value = texto;
+        $('[data-relato-novo]').hidden = id === null;
+    };
+    // o que se escreve fica também neste browser, para não se perder antes de guardar
+    const lembrar = () => { try { localStorage.setItem(RASCUNHO_LOCAL, JSON.stringify({ id: relatoAberto, titulo: campoTitulo.value, texto: campoTexto.value })); } catch { /* sem armazenamento */ } };
+    campoTitulo.addEventListener('input', lembrar);
+    campoTexto.addEventListener('input', lembrar);
+    try {
+        const local = JSON.parse(localStorage.getItem(RASCUNHO_LOCAL) || 'null');
+        if (local && (local.titulo || local.texto)) abrirRelato(local.id ?? null, String(local.titulo ?? ''), String(local.texto ?? ''));
+    } catch { /* nada guardado */ }
+    const esquecer = () => { try { localStorage.removeItem(RASCUNHO_LOCAL); } catch { /* sem armazenamento */ } };
+
+    async function relatos() {
+        const { data: lista, error } = await sb.from('relatos').select('id, titulo, texto, estado, atualizado').order('atualizado', { ascending: false }).limit(50);
+        const ul = $('[data-relatos]');
+        ul.replaceChildren();
+        if (error) { const li = document.createElement('li'); li.textContent = 'Os relatos ainda não estão disponíveis.'; ul.append(li); return; }
+        const estados: Record<string, string> = { rascunho: 'rascunho', enviado: 'enviado', visto: 'visto pelo dono' };
+        for (const r of (lista ?? []) as { id: string; titulo: string; texto: string; estado: string; atualizado: string }[]) {
+            const li = document.createElement('li');
+            const nome = document.createElement('span');
+            nome.textContent = `${r.titulo || '(sem título)'}, ${estados[r.estado] ?? r.estado}, ${data(r.atualizado)}`;
+            li.append(nome);
+            if (r.estado === 'rascunho') {
+                const editar = document.createElement('button');
+                editar.type = 'button'; editar.className = 'ligacao'; editar.textContent = 'Continuar';
+                editar.addEventListener('click', () => { abrirRelato(r.id, r.titulo, r.texto); campoTitulo.focus(); });
+                const apagar = document.createElement('button');
+                apagar.type = 'button'; apagar.className = 'ligacao'; apagar.textContent = 'Apagar';
+                apagar.addEventListener('click', () => acao(apagar, async () => {
+                    if (!confirm('Apagar este rascunho?')) return;
+                    const { error: e } = await sb.rpc('apagar_rascunho', { p_id: r.id });
+                    falhou(e);
+                    if (relatoAberto === r.id) { abrirRelato(null); esquecer(); }
+                    await relatos();
+                }));
+                li.append(' ', editar, ' ', apagar);
+            }
+            ul.append(li);
+        }
+        if (!ul.children.length) { const li = document.createElement('li'); li.textContent = 'Ainda não enviaste nenhum.'; ul.append(li); }
+    }
+
+    async function guardarRelato(): Promise<string> {
+        const { data: id, error } = await sb.rpc('guardar_rascunho', { p_id: relatoAberto, p_titulo: campoTitulo.value.trim(), p_texto: campoTexto.value.trim() });
+        falhou(error);
+        abrirRelato(id as string, campoTitulo.value, campoTexto.value);
+        lembrar();
+        return id as string;
+    }
+    $<HTMLFormElement>('[data-form-relato]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        acao($<HTMLButtonElement>('[data-relato-guardar]'), async () => {
+            if (!campoTitulo.value.trim() && !campoTexto.value.trim()) throw new Error('escreve alguma coisa antes de guardar');
+            await guardarRelato();
+            dizer('Rascunho guardado.');
+            await relatos();
+        });
+    });
+    $<HTMLButtonElement>('[data-relato-enviar]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        if (!campoTitulo.value.trim() || !campoTexto.value.trim()) throw new Error('o relato precisa de título e de texto');
+        const id = await guardarRelato();
+        const { error } = await sb.rpc('enviar_relato', { p_id: id });
+        falhou(error);
+        const token = (await sb.auth.getSession()).data.session?.access_token;
+        await fetch('/api/relato', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => null);
+        abrirRelato(null);
+        esquecer();
+        dizer('Relato enviado. Obrigado!');
+        await relatos();
+    }));
+    $<HTMLButtonElement>('[data-relato-novo]').addEventListener('click', () => { abrirRelato(null); esquecer(); campoTitulo.focus(); });
 
     async function seguranca() {
         const { data: lista } = await sb.auth.passkey.list();

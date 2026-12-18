@@ -1,0 +1,103 @@
+// R526 (item 12): o painel do dono (/dev). Lê com a sessão do próprio dono: as regras do Supabase (e_admin) só lhe mostram tudo com o
+// papel admin e o segundo fator; o Worker confere o mesmo nos /api/dev/*.
+import { contasAbertas, supabase, emPortugues } from './supabase';
+
+const $ = <T extends HTMLElement = HTMLElement>(seletor: string) => document.querySelector<T>(seletor)!;
+const mensagem = $('[data-mensagem]');
+const dizer = (texto: string, erro = false) => { mensagem.textContent = texto; mensagem.classList.toggle('erro', erro); };
+const data = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const item = (...partes: (string | Node)[]) => { const li = document.createElement('li'); li.append(...partes); return li; };
+const botao = (texto: string, fazer: () => Promise<void>) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ligacao'; b.textContent = texto;
+    b.addEventListener('click', async () => {
+        b.disabled = true; dizer('');
+        try { await fazer(); } catch (e) { dizer(emPortugues(e), true); } finally { b.disabled = false; }
+    });
+    return b;
+};
+const recusar = () => { $('[data-a-carregar]').hidden = true; $('[data-recusado]').hidden = false; };
+
+if (!contasAbertas) recusar();
+else {
+    const sb = supabase();
+    const token = async () => (await sb.auth.getSession()).data.session?.access_token ?? '';
+    const api = async (caminho: string, op: RequestInit = {}) => {
+        const r = await fetch(caminho, { ...op, headers: { authorization: `Bearer ${await token()}`, 'content-type': 'application/json' } });
+        const corpo = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(corpo.erro ?? `o site respondeu ${r.status}`);
+        return corpo;
+    };
+
+    async function testers() {
+        const { data: lista, error } = await sb.from('perfis').select('id, email, sistema, estado, canais, criado').order('criado', { ascending: false });
+        if (error) throw error;
+        const ul = $('[data-testers]');
+        ul.replaceChildren();
+        for (const p of (lista ?? []) as { id: string; email: string; sistema: string; estado: string; canais: string[]; criado: string }[]) {
+            const texto = document.createElement('span');
+            texto.textContent = `${p.email}, ${p.sistema}, ${p.estado}, ${p.canais.join('+')}, desde ${data(p.criado)}`;
+            const acoes: Node[] = [];
+            if (p.estado !== 'aprovado') acoes.push(botao('Aprovar', async () => {
+                const { error: e } = await sb.from('perfis').update({ estado: 'aprovado', aprovado: new Date().toISOString() }).eq('id', p.id);
+                if (e) throw e;
+                dizer(`${p.email} aprovado: já pode gerar a chave na conta dele.`);
+                await testers();
+            }));
+            if (p.estado === 'aprovado') acoes.push(botao('Revogar', async () => {
+                if (!confirm(`Revogar ${p.email}? A chave deixa de valer já.`)) return;
+                await api('/api/dev/revogar', { method: 'POST', body: JSON.stringify({ email: p.email }) });
+                const { error: e } = await sb.from('perfis').update({ estado: 'revogado' }).eq('id', p.id);
+                if (e) throw e;
+                dizer(`${p.email} revogado.`);
+                await testers();
+            }));
+            ul.append(item(texto, ...acoes));
+        }
+        if (!ul.children.length) ul.append(item('Ainda não há testers.'));
+    }
+
+    async function relatosDoDono() {
+        const ul = $('[data-relatos-dono]');
+        ul.replaceChildren();
+        const { data: lista, error } = await sb.from('relatos').select('id, autor, titulo, texto, estado, enviado').neq('estado', 'rascunho').order('enviado', { ascending: false }).limit(100);
+        if (error) { ul.append(item('Os relatos ainda não estão disponíveis (falta a migração dos relatos no Supabase).')); return; }
+        for (const r of (lista ?? []) as { id: string; titulo: string; texto: string; estado: string; enviado: string }[]) {
+            const titulo = document.createElement('strong');
+            titulo.textContent = `${r.titulo} (${r.estado === 'visto' ? 'visto' : 'novo'}, ${data(r.enviado)})`;
+            const texto = document.createElement('p');
+            texto.className = 'texto-relato';
+            texto.textContent = r.texto;
+            const li = item(titulo, ...(r.estado === 'enviado' ? [botao('Marcar como visto', async () => {
+                const { error: e } = await sb.from('relatos').update({ estado: 'visto' }).eq('id', r.id);
+                if (e) throw e;
+                await relatosDoDono();
+            })] : []), texto);
+            li.classList.add('com-texto');
+            ul.append(li);
+        }
+        if (!ul.children.length) ul.append(item('Nenhum relato enviado.'));
+    }
+
+    async function diagnosticos() {
+        const ul = $('[data-diagnosticos]');
+        ul.replaceChildren();
+        const { diagnosticos: lista } = await api('/api/dev/diagnosticos');
+        for (const d of lista as { codigo: string; tester: string; recebido: string; bytes: number }[]) {
+            const texto = document.createElement('span');
+            texto.textContent = `${d.codigo}, ${d.tester}, ${data(d.recebido)}, ${Math.ceil(d.bytes / 1024)} KB`;
+            ul.append(item(texto));
+        }
+        if (!ul.children.length) ul.append(item('Nenhum diagnóstico guardado.'));
+    }
+
+    (async () => {
+        const sessao = (await sb.auth.getSession()).data.session;
+        const { data: nivel } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        const admin = (sessao?.user.app_metadata as { papel?: string } | undefined)?.papel === 'admin';
+        if (!sessao || !admin || nivel?.currentLevel !== 'aal2') return recusar();
+        $('[data-a-carregar]').hidden = true;
+        $('[data-painel]').hidden = false;
+        await Promise.all([testers(), relatosDoDono(), diagnosticos()]).catch(e => dizer(emPortugues(e), true));
+    })().catch(() => recusar());
+}
