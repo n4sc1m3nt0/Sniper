@@ -89,7 +89,7 @@ test('main: planeia os ciclos depois de validar o config e antes de adquirir o l
 
 test('main: cada ciclo passa as UCs do ciclo ao inscrever, tem o seu heartbeat e os seus pontos, e só devolve true depois do inscrever terminar bem', () => {
     const main = fonteDoMain();
-    assert.match(main, /env: \{ \.\.\.envDoCiclo\(\{ alvo, ucs: ciclo\.ucs, offsetServidorMs, keepAliveSegundos: config\.keepAliveSegundos \}\), SESSAO_TOKEN: libertarSessao\.token \}/);
+    assert.match(main, /env: \{ \.\.\.envDoCiclo\(\{ alvo, ucs: ciclo\.ucs, offsetServidorMs: offsetDoDisparo, keepAliveSegundos: config\.keepAliveSegundos, [^}]+\} : \{\}\) \}\), SESSAO_TOKEN: libertarSessao\.token \}/); // R526 (item 9): o offset calibrado e a incerteza
     assert.match(main, /const heartbeat = criarHeartbeat\(/);
     assert.ok(main.indexOf('const heartbeat = criarHeartbeat(') > main.indexOf('const correrCiclo = async'), 'o heartbeat é do ciclo, não do main');
     assert.match(main, /pontosFeitos\.clear\(\);/);

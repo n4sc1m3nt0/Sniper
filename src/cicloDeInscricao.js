@@ -62,11 +62,11 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
      * tempo limite global esgotar.
      * @param {any} page
      * @param {any[]} ucsIniciais
-     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number }} opcoes
+     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, janelaAntesMs?: number }} opcoes
      *   R365: um objeto em vez de nove parâmetros posicionais; `log`, `timeoutEsperaMs` e `credenciais` são obrigatórios.
      */
     async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
-        const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0 } = opcoes;
+        const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, janelaAntesMs = undefined } = opcoes;
         page.on('dialog', async (/** @type {import('playwright').Dialog} */ dialog) => {
             log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
             await dialog.accept().catch(() => {});
@@ -193,7 +193,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                     `Há ${Math.round(alertaDoSiteMs / 1000)} s que nenhuma UC avança. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual([...pendentes.values()])}\nO bot continua a tentar.`, log);
             }
             if (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs) {
-                const pausaMs = pausaDaRonda({ restanteMs: timeoutEsperaMs - (Date.now() - inicio), agoraMs: Date.now() + offsetMs, alvoMs, houveAbertas }); // B3: curta na abertura, nunca para lá do limite global
+                const pausaMs = pausaDaRonda({ restanteMs: timeoutEsperaMs - (Date.now() - inicio), agoraMs: Date.now() + offsetMs, alvoMs, houveAbertas, janelaAntesMs }); // R526: janela calibrada; B3: curta na abertura, nunca para lá do limite global
                 if (pausaMs > 0) await new Promise(r => setTimeout(r, pausaMs));
             }
         }

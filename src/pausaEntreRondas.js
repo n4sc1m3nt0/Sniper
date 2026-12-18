@@ -25,12 +25,13 @@ const JANELA_DEPOIS_MS = 60_000;
 /**
  * A pausa depois de uma volta completa. Sem pausa se a volta encontrou inscrições abertas (as outras UCs da abertura estão quase
  * de certeza abertas também); 200 ms na janela da abertura; fora dela, a de sempre. Nunca passa do que falta até ao limite global.
- * @param {{ restanteMs: number, agoraMs?: number, alvoMs?: number, houveAbertas?: boolean }} pedido `agoraMs` e `alvoMs` na hora do servidor
+ * @param {{ restanteMs: number, agoraMs?: number, alvoMs?: number, houveAbertas?: boolean, janelaAntesMs?: number }} pedido `janelaAntesMs` (R526): a janela calibrada `agoraMs` e `alvoMs` na hora do servidor
  * @returns {number}
  */
-function pausaDaRonda({ restanteMs, agoraMs = NaN, alvoMs = NaN, houveAbertas = false }) {
+function pausaDaRonda({ restanteMs, agoraMs = NaN, alvoMs = NaN, houveAbertas = false, janelaAntesMs = JANELA_ANTES_MS }) {
     if (houveAbertas) return 0;
-    const naJanela = Number.isFinite(alvoMs) && Number.isFinite(agoraMs) && agoraMs >= alvoMs - JANELA_ANTES_MS && agoraMs <= alvoMs + JANELA_DEPOIS_MS;
+    const antes = Number.isFinite(janelaAntesMs) && janelaAntesMs > 0 ? janelaAntesMs : JANELA_ANTES_MS;
+    const naJanela = Number.isFinite(alvoMs) && Number.isFinite(agoraMs) && agoraMs >= alvoMs - antes && agoraMs <= alvoMs + JANELA_DEPOIS_MS;
     return pausaEntreRondas(restanteMs, naJanela ? PAUSA_NA_ABERTURA_MS : INTERVALO_RONDA_MS);
 }
 

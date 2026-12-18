@@ -59,14 +59,15 @@ function planearCiclos(config) {
 
 /**
  * O ambiente do processo do `inscrever` de um ciclo. Só leva a lista de UCs quando o ciclo a tem; os nomes viajam em JSON.
- * @param {{ alvo: Date, ucs: string[] | null, offsetServidorMs: number, keepAliveSegundos?: number | string }} pedido
+ * @param {{ alvo: Date, ucs: string[] | null, offsetServidorMs: number, keepAliveSegundos?: number | string, incertezaMs?: number }} pedido
  * @returns {Record<string, string>}
  */
-function envDoCiclo({ alvo, ucs, offsetServidorMs, keepAliveSegundos }) {
+function envDoCiclo({ alvo, ucs, offsetServidorMs, keepAliveSegundos, incertezaMs }) {
     return {
         INFORESTUDANTE_ALVO_EPOCH_MS: String(alvo.getTime()),
         INFORESTUDANTE_OFFSET_SERVIDOR_MS: String(offsetServidorMs),
         INFORESTUDANTE_KEEPALIVE_SEGUNDOS: String(keepAliveSegundos || 30),
+        ...(Number.isFinite(incertezaMs) ? { INFORESTUDANTE_INCERTEZA_MS: String(incertezaMs) } : {}), // R526 (item 9): a janela antes de H cresce com ela
         ...(ucs ? { [VARIAVEL_DAS_UCS]: JSON.stringify(ucs) } : {})
     };
 }

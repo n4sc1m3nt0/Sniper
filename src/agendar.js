@@ -9,6 +9,7 @@
  *
  *   node src/agendar.js
  */
+const { melhorSincronizacao, janelaAntesMs } = require('./calibracao');
 const fs = require('fs');
 const { spawn } = require('node:child_process');
 const { lerConfig } = require('./config');
@@ -242,6 +243,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 log: texto => log(texto)
             });
             const sincronizacao = arranque.sincronizacao;
+            const sincronizacoes = [sincronizacao]; // R526 (item 9): todas as medidas do relógio; a melhor vai para o inscrever
             const offsetServidorMs = sincronizacao.sincronizado ? sincronizacao.offsetMs : 0;
             estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs });
             marcarProntidao('Rede e relógio', sincronizacao.sincronizado);
@@ -292,6 +294,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                     estadoAgendador.atualizar({ fase: 'pontos', pontoAtual: ponto });
                     await vigiaDaVersao.verificar(ponto); // R475: só avisa; não muda o veredicto do ponto
                     const redeAtual = await sincronizarRelogioServidor(baseUrl);
+                    sincronizacoes.push(redeAtual);
                     const estadoHost = inspecionarHost({ redeOk: redeAtual.sincronizado });
                     for (const verificacao of estadoHost.verificacoes) log(`[${verificacao.ok ? 'OK' : 'FALHA'}] Host ${ponto} — ${verificacao.nome}: ${verificacao.detalhe}`);
                     marcarProntidao('Rede e relógio', redeAtual.sincronizado);
@@ -319,8 +322,11 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             log(warmupMinutos > 0 ? 'A iniciar o aquecimento do browser e da sessão...' : 'Hora atingida! A correr src/inscrever.js...');
 
             estadoAgendador.atualizar({ fase: 'inscrever' });
+            const calibrada = melhorSincronizacao(sincronizacoes) ?? sincronizacao; // R526 (item 9)
+            const offsetDoDisparo = calibrada.sincronizado ? calibrada.offsetMs : offsetServidorMs;
+            log(`Disparo calibrado: offset ${offsetDoDisparo} ms ± ${calibrada.incertezaMs ?? '?'} ms (a melhor de ${sincronizacoes.length} medidas); as rondas começam ${janelaAntesMs(Number(calibrada.incertezaMs)) / 1000} s antes de H.`);
             for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-                const resultado = await correrInscrever({ terminal, env: { ...envDoCiclo({ alvo, ucs: ciclo.ucs, offsetServidorMs, keepAliveSegundos: config.keepAliveSegundos }), SESSAO_TOKEN: libertarSessao.token } });
+                const resultado = await correrInscrever({ terminal, env: { ...envDoCiclo({ alvo, ucs: ciclo.ucs, offsetServidorMs: offsetDoDisparo, keepAliveSegundos: config.keepAliveSegundos, ...(Number.isFinite(calibrada.incertezaMs) ? { incertezaMs: calibrada.incertezaMs } : {}) }), SESSAO_TOKEN: libertarSessao.token } });
                 if (resultado.ok) {
                     cicloOk = true;
                     log('inscrever.js terminou normalmente.');

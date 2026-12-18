@@ -16,7 +16,7 @@ const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado } = require('./escritaPrivada');
 const { aquecerSessao } = require('./warmup');
-const { JANELA_ANTES_MS } = require('./pausaEntreRondas');
+const { janelaAntesMs } = require('./calibracao');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
 const {
@@ -667,10 +667,11 @@ async function main({ saida = () => {} } = {}) {
         log(`A verificar ${config.unidadesCurriculares.length} UCs SEQUENCIALMENTE, numa só aba (round-robin)...`);
         const credenciais = { utilizador: process.env.INFORESTUDANTE_USER, password: process.env.INFORESTUDANTE_PASS };
         const alvoWarmup = Number(process.env.INFORESTUDANTE_ALVO_EPOCH_MS);
+        const janelaAntes = janelaAntesMs(Number(process.env.INFORESTUDANTE_INCERTEZA_MS)); // R526 (item 9): 3 s, ou mais com um relógio incerto
         if (Number.isFinite(alvoWarmup) && alvoWarmup > 0) {
             await aquecerSessao({
                 page,
-                alvoMs: alvoWarmup - JANELA_ANTES_MS, // Beta B3: as rondas começam 3 s antes de H, para cobrir o erro do relógio
+                alvoMs: alvoWarmup - janelaAntes, // Beta B3: as rondas começam antes de H, para cobrir o erro do relógio (R526: janela calibrada)
                 offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0,
                 intervaloMs: Math.max(15, Number(process.env.INFORESTUDANTE_KEEPALIVE_SEGUNDOS) || 30) * 1000,
                 signal: controller.signal,
@@ -683,7 +684,7 @@ async function main({ saida = () => {} } = {}) {
         const ucsPorOrdem = ordenarUCs(config.unidadesCurriculares, config.ordemDasUCs);
         const linhaOrdem = linhaDaOrdem(ucsPorOrdem, config.ordemDasUCs);
         if (linhaOrdem) log(linhaOrdem);
-        resultados = await processarTodasSequencialmente(page, ucsPorOrdem, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0 });
+        resultados = await processarTodasSequencialmente(page, ucsPorOrdem, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0 });
 
         log('Resumo final:');
         for (const r of resultados) {

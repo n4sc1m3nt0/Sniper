@@ -82,6 +82,7 @@
     "src/cenarios.js",
     "src/universoDoRetrato.js",
     "src/icsDaProposta.js",
+    "src/calibracao.js",
     "src/vigia-plataforma-cli.js",
     "src/vigiaLeituras.js",
     "src/cicloDeInscricao.js",
