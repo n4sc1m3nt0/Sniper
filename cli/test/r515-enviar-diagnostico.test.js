@@ -26,9 +26,10 @@ test('515: `sniper enviar-diagnostico` corre o script, não desenha nada e devol
     assert.equal(desenhou, false);
 });
 
-test('515: o --help diz-o, o package.json tem o script e a paleta não o lança', () => {
+test('515: o --help diz-o, o package.json tem o script e (R532) a paleta corre-o', async () => {
     assert.match(textoDeAjudaDaLinha('darwin'), /sniper enviar-diagnostico/);
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
     assert.equal(pkg.scripts['enviar-diagnostico'], 'node scripts/enviar-diagnostico.js');
-    assert.match(readFileSync(new URL('../src/paleta.js', import.meta.url), 'utf8'), /'enviar-diagnostico', \/\//);
+    const { COMANDOS } = await import('../src/paleta.js');
+    assert.equal(COMANDOS.find(c => c.nome === 'enviar-diagnostico')?.grupo, 'conta');
 });

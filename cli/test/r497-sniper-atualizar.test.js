@@ -35,10 +35,11 @@ test('R497: o --help diz o «sniper atualizar»', () => {
     assert.match(textoDeAjudaDaLinha('darwin'), /atualizar/);
 });
 
-test('R497: o package.json tem `npm run atualizar`, e a paleta não o lança de dentro da CLI', async () => {
+test('R497: o package.json tem `npm run atualizar`; desde a R532 (D461) a paleta corre-o, no grupo Conta e versões', async () => {
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
     assert.equal(pkg.scripts.atualizar, 'node scripts/atualizar.js');
-    assert.match(readFileSync(new URL('../src/paleta.js', import.meta.url), 'utf8'), /'atualizar', \/\//);
+    const { COMANDOS } = await import('../src/paleta.js');
+    assert.equal(COMANDOS.find(c => c.nome === 'atualizar')?.grupo, 'conta');
 });
 
 test('R497: por omissão, `sniper atualizar` corre mesmo o scripts/atualizar.js da pasta e devolve o código de saída dele', async () => {

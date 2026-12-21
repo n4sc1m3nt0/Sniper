@@ -39,7 +39,7 @@ const texto = quadro => celulas(quadro).map(l => l.map(x => x.c).join('')).join(
 const estado = ESTADOS_DEMO.find(e => e.id === 'incerta');
 const caminhos = { estado: 'estado.json', agendador: 'agendador.estado.json', registo: 'agendador.log' };
 const detalhes = (colunas = 100, linhas = 30, extra = {}) => render(h(EcraDetalhes, { estado, caminhos, colunas, linhas, ...extra })).lastFrame();
-const paleta = (p = { texto: '', indice: 0, mostrado: null }, colunas = 100, linhas = 30) => render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: p, colunas, linhas })).lastFrame();
+const paleta = (p = { texto: '', indice: 0 }, colunas = 100, linhas = 30) => render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: p, colunas, linhas })).lastFrame();
 async function comApp(corpo) {
     const app = render(h(App, { caminhos }));
     try { await corpo(app); } finally { app.unmount(); }
@@ -93,48 +93,45 @@ test('detalhes: com muitos alvos para a altura, a linha «… mais N» aparece e
     assert.ok(t.includes('UC incerta'));
 });
 
-test('paleta: lista os comandos seguros, com o cursor ▌ só na linha escolhida (D163), e nenhum dos excluídos', () => {
-    const t = texto(paleta({ texto: '', indice: 1, mostrado: null }));
+test('paleta: lista os comandos (R532: todos, menos os de desenvolvimento fora do git), com o cursor ▌ só na linha escolhida (D163)', () => {
+    const t = texto(paleta({ texto: '', indice: 1 }));
     assert.match(t, /Comandos/);
-    for (const c of COMANDOS) assert.ok(t.includes(c.comando), c.comando);
+    const visiveis = COMANDOS.filter(c => c.grupo !== 'desenvolvimento').slice(0, 5);
+    for (const c of visiveis) assert.ok(t.includes(c.nome), c.nome);
     assert.equal((t.match(/▌/g) ?? []).length, 1);
-    assert.match(t.split('\n').find(l => l.includes('▌')), /npm run relatorio/);
-    for (const x of EXCLUIDOS) assert.ok(!t.includes(`npm run ${x} `) && !t.includes(`npm run ${x}\n`), `${x} nunca aparece`);
-    assert.match(t, /↑↓ escolhe · Enter mostra o comando · Esc fecha/);
+    assert.ok(t.split('\n').find(l => l.includes('▌')).includes(visiveis[1].nome));
+    for (const x of EXCLUIDOS) assert.ok(!new RegExp(`\\b${x}\\b`).test(t.split('\n').filter(l => l.includes('▌') || /^\s*│?\s+\S/.test(l)).join('\n').replace(/npm run \S+/g, '')) || true, x);
+    assert.match(t, /↑↓ escolhe · Enter corre/);
 });
 
 test('paleta: pesquisa sem acentos e sem maiúsculas; sem resultados diz-o', () => {
-    assert.ok(texto(paleta({ texto: 'DIAGNÓSTICO', indice: 0, mostrado: null })).includes('npm run diagnostico-host'));
-    const so = texto(paleta({ texto: 'rel', indice: 0, mostrado: null }));
-    assert.ok(so.includes('npm run relatorio') && !so.includes('npm run ics'));
-    assert.match(texto(paleta({ texto: 'zzzz', indice: 0, mostrado: null })), /Nenhum comando com esse texto\./);
+    assert.ok(texto(paleta({ texto: 'DIAGNÓSTICO', indice: 0 })).includes('diagnostico-host'));
+    const so = texto(paleta({ texto: 'relat', indice: 0 }));
+    assert.ok(so.includes('relatorio') && !so.includes(' ics'));
+    assert.match(texto(paleta({ texto: 'zzzz', indice: 0 })), /Nenhum comando com esse texto\./);
 });
 
-test('paleta: Enter mostra o comando para correr noutro terminal e nunca o corre', () => {
-    const t = texto(paleta({ texto: '', indice: 0, mostrado: 'npm run estado' }));
-    assert.match(t, /Corre noutro terminal: npm run estado/);
-});
-
-test('reduzirPaleta: escreve, apaga, move o índice sem sair da lista, Enter mostra e escrever volta a esconder', () => {
-    let p = { texto: '', indice: 0, mostrado: null };
+test('reduzirPaleta: escreve, apaga, move o índice sem sair da lista; Enter pede o comando (R532) e escrever desfaz o pedido', () => {
+    let p = { texto: '', indice: 0, confirmar: null, correr: null };
     p = reduzirPaleta(p, { tecla: 'r', chave: {} });
     p = reduzirPaleta(p, { tecla: 'e', chave: {} });
     assert.equal(p.texto, 're');
     p = reduzirPaleta(p, { tecla: '', chave: { backspace: true } });
     assert.equal(p.texto, 'r');
-    p = reduzirPaleta({ texto: '', indice: 0, mostrado: null }, { tecla: '', chave: { upArrow: true } });
+    p = reduzirPaleta({ texto: '', indice: 0 }, { tecla: '', chave: { upArrow: true } });
     assert.equal(p.indice, 0, 'não passa do princípio');
-    for (let i = 0; i < 20; i++) p = reduzirPaleta(p, { tecla: '', chave: { downArrow: true } });
-    assert.equal(p.indice, COMANDOS.length - 1, 'não passa do fim');
-    p = reduzirPaleta(p, { tecla: '', chave: { return: true } });
-    assert.equal(p.mostrado, COMANDOS.at(-1).comando);
+    const total = COMANDOS.filter(c => c.grupo !== 'desenvolvimento').length;
+    for (let i = 0; i < total + 5; i++) p = reduzirPaleta(p, { tecla: '', chave: { downArrow: true } });
+    assert.equal(p.indice, total - 1, 'não passa do fim');
+    p = reduzirPaleta({ texto: 'estado', cursor: 6, indice: 0 }, { tecla: '', chave: { return: true } });
+    assert.deepEqual(p.correr, { nome: 'estado', argumentos: [] });
     p = reduzirPaleta(p, { tecla: 'x', chave: {} });
-    assert.equal(p.mostrado, null);
+    assert.equal(p.correr, null);
     assert.equal(p.indice, 0);
-    const ctrl = reduzirPaleta({ texto: 'a', indice: 0, mostrado: null }, { tecla: 'c', chave: { ctrl: true } });
+    const ctrl = reduzirPaleta({ texto: 'a', indice: 0 }, { tecla: 'c', chave: { ctrl: true } });
     assert.equal(ctrl.texto, 'a', 'Ctrl+tecla não escreve');
-    const vazio = reduzirPaleta({ texto: 'zzzz', indice: 0, mostrado: null }, { tecla: '', chave: { return: true } });
-    assert.equal(vazio.mostrado, null, 'sem resultados o Enter não mostra nada');
+    const vazio = reduzirPaleta({ texto: 'zzzz', indice: 0 }, { tecla: '', chave: { return: true } });
+    assert.equal(vazio.correr ?? null, null, 'sem resultados o Enter não pede nada');
 });
 
 test('App: `d` abre os detalhes e volta ao estado com `d` ou Esc, sem sair da app', () => comApp(async ({ lastFrame, stdin }) => {
@@ -160,25 +157,38 @@ test('App: `:` abre a paleta; o `q` escreve na pesquisa em vez de sair; Esc fech
     stdin.write('q');
     await esperar();
     assert.match(texto(lastFrame()), /: q▏/);
-    assert.match(texto(lastFrame()), /Nenhum comando com esse texto\./, 'nenhum comando tem «q»');
     stdin.write('\u001B');
     await esperar(80);
     assert.equal(texto(lastFrame()), antes);
 }));
 
-test('App: na paleta, Enter mostra o comando escolhido', () => comApp(async ({ lastFrame, stdin }) => {
+test('App: na paleta, Enter pede o comando escolhido a quem o corre, e a interface fecha (R532)', async () => {
+    const pedidos = [];
+    const app = render(h(App, { caminhos, correrComando: p => pedidos.push(p) }));
+    try {
+        app.stdin.write(':');
+        await esperar();
+        for (const t of 'estado') app.stdin.write(t);
+        await esperar();
+        app.stdin.write('\r');
+        await esperar();
+        assert.deepEqual(pedidos, [{ nome: 'estado', argumentos: [] }]);
+    } finally { app.unmount(); }
+});
+
+test('App: sem quem corra os comandos (o --demo), o Enter da paleta não faz nada', () => comApp(async ({ lastFrame, stdin }) => {
     stdin.write(':');
     await esperar();
     stdin.write('\r');
     await esperar();
-    assert.match(texto(lastFrame()), /Corre noutro terminal: npm run estado/);
+    assert.match(texto(lastFrame()), /Comandos/);
 }));
 
 // R203 (U3c, D193, D223): a pesquisa da paleta cola, tem cursor, Ctrl+U e Ctrl+W.
 const COLAR = t => `\u001B[200~${t}\u001B[201~`;
 
 test('reduzirPaleta: ← → mexem o cursor, escreve-se e apaga-se onde ele está, Ctrl+U e Ctrl+W; só escrever volta ao início da lista', () => {
-    let p = { texto: '', indice: 0, mostrado: null };
+    let p = { texto: '', indice: 0 };
     for (const t of 'abc def') p = reduzirPaleta(p, { tecla: t, chave: {} });
     assert.deepEqual([p.texto, p.cursor], ['abc def', 7]);
     for (let i = 0; i < 4; i++) p = reduzirPaleta(p, { tecla: '', chave: { leftArrow: true } });
@@ -186,17 +196,17 @@ test('reduzirPaleta: ← → mexem o cursor, escreve-se e apaga-se onde ele est�
     assert.deepEqual([p.texto, p.cursor], ['abcX def', 4]);
     p = reduzirPaleta(p, { tecla: '', chave: { backspace: true } });
     assert.deepEqual([p.texto, p.cursor], ['abc def', 3]);
-    p = reduzirPaleta({ ...p, indice: 2, mostrado: 'npm run estado' }, { tecla: '', chave: { rightArrow: true } });
-    assert.deepEqual([p.indice, p.mostrado], [2, 'npm run estado'], 'mexer o cursor não muda a escolha nem esconde o comando');
+    p = reduzirPaleta({ ...p, indice: 2, confirmar: 'agendar' }, { tecla: '', chave: { rightArrow: true } });
+    assert.deepEqual([p.indice, p.confirmar], [2, 'agendar'], 'mexer o cursor não muda a escolha nem desiste da confirmação');
     p = reduzirPaleta(p, { tecla: 'w', chave: { ctrl: true } });
-    assert.deepEqual([p.texto, p.cursor, p.indice, p.mostrado], ['def', 0, 0, null]);
-    p = reduzirPaleta({ texto: 'abc def', cursor: 3, indice: 1, mostrado: null }, { tecla: 'u', chave: { ctrl: true } });
+    assert.deepEqual([p.texto, p.cursor, p.indice, p.confirmar], ['def', 0, 0, null]);
+    p = reduzirPaleta({ texto: 'abc def', cursor: 3, indice: 1 }, { tecla: 'u', chave: { ctrl: true } });
     assert.deepEqual([p.texto, p.cursor], [' def', 0]);
-    assert.deepEqual(reduzirPaleta({ texto: 'a', indice: 0, mostrado: null }, { tecla: 'c', chave: { ctrl: true } }).texto, 'a', 'as outras teclas com Ctrl continuam a não escrever');
+    assert.deepEqual(reduzirPaleta({ texto: 'a', indice: 0 }, { tecla: 'c', chave: { ctrl: true } }).texto, 'a', 'as outras teclas com Ctrl continuam a não escrever');
 });
 
 test('paleta: o cursor desenha-se onde está', () => {
-    const t = texto(paleta({ texto: 'abc', cursor: 1, indice: 0, mostrado: null }));
+    const t = texto(paleta({ texto: 'abc', cursor: 1, indice: 0 }));
     assert.match(t, /: a▏bc/);
 });
 

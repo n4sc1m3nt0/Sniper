@@ -222,11 +222,26 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     return { atualizado: true, versao, destino };
 }
 
+/**
+ * R532 (D461): aberto pela paleta do sniper, o atualizar diz onde ficou a versão nova, no ficheiro que o sniper lhe deu, para a
+ * poder abrir no fim. Sem o ficheiro (corrido à mão) ou sem versão nova, não escreve nada.
+ * @param {{ destino?: string }} resultado @param {Record<string, string | undefined>} [env]
+ */
+function dizerAPastaNova(resultado, env = process.env) {
+    const ficheiro = env.SNIPER_NOVA_PASTA_EM;
+    if (!ficheiro || !resultado?.destino) return false;
+    fs.writeFileSync(ficheiro, resultado.destino, { mode: 0o600 });
+    return true;
+}
+
 if (require.main === module) {
-    atualizar().then(() => { process.exitCode = 0; }, err => {
+    atualizar().then(r => {
+        dizerAPastaNova(r);
+        process.exitCode = 0;
+    }, err => {
         console.error(`Não atualizei: ${/** @type {Error} */ (err).message}`);
         process.exitCode = 1;
     });
 }
 
-module.exports = { atualizar, lerAcesso, FICHEIROS_DO_DONO };
+module.exports = { atualizar, lerAcesso, dizerAPastaNova, FICHEIROS_DO_DONO };

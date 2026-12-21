@@ -28,8 +28,9 @@ import { lancarConfigurar as lancarProcessoDoConfigurar } from './configurar.js'
 import { lancarAutopiloto as lancarProcessoDoAutopiloto } from './autopiloto.js';
 import { criarLeitorDaConsola } from './consola.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao, lerTemUCs } from './automacao.js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { correrNoTerminal, abrirOutraVersao } from './correr-no-terminal.js';
 import { procurarVersaoNova } from './versao-nova.js';
 import { join } from 'node:path';
 import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
@@ -133,7 +134,8 @@ export async function executar({
     sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), lerTemTurmas = () => lerTemUCs(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     lerMovimentoReduzido = movimentoReduzidoDoSistema, raiz = process.cwd(), armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     lerBoasVindasVistas = () => boasVindasJaVistas(), marcarBoasVindasVistas = () => marcarVistasNoDisco(),
-    agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), correrDiagnostico = () => correrAtualizarDaPasta(raiz, 'enviar-diagnostico.js'), correrEntrar = (/** @type {string[]} */ resto) => correrAtualizarDaPasta(raiz, 'entrar.js', resto), correrEnsaioMeu = () => correrAtualizarDaPasta(raiz, 'ensaioCaos.js', ['--meu'], 'src'), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env })
+    agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), correrDiagnostico = () => correrAtualizarDaPasta(raiz, 'enviar-diagnostico.js'), correrEntrar = (/** @type {string[]} */ resto) => correrAtualizarDaPasta(raiz, 'entrar.js', resto), correrEnsaioMeu = () => correrAtualizarDaPasta(raiz, 'ensaioCaos.js', ['--meu'], 'src'), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env }),
+    correrComandoNoTerminal = (/** @type {{ nome: string, argumentos: string[] }} */ p) => correrNoTerminal(p, { raiz, stdin, stdout, env, sinais: /** @type {any} */ (sinais) }), abrirVersao = (/** @type {string} */ pasta) => abrirOutraVersao(pasta)
 } = {}) {
     const args = lerArgumentos(argv);
     if (args.erro) {
@@ -171,44 +173,56 @@ export async function executar({
     const lerConsolaAoVivo = criarLeitorDaConsola(caminhoRegisto); // C5.5m: só relê o log quando ele muda; identidade estável
     const lerReaisAoVivo = () => lerReais({ caminhoEstado: args.estado, caminhoRegisto, agora: agora(), env }); // R152: só leitura, a cada intervalo
     let codigo = 0;
-    let instancia;
-    let fundo = null; // D170: só no Terminal.app
-    let fonteDoRato = null; // R312 (U12b): toma a leitura do stdin para a app receber o rato; desfaz-se à saída
-    let tituloGuardado = false; // D196: o título da janela só se repõe se se guardou
-    const manipuladores = new Map();
-    try {
-        for (const [sinal, saida] of Object.entries(CODIGO_DO_SINAL)) {
-            const aoSinal = () => { codigo = saida; instancia?.unmount(); };
-            manipuladores.set(sinal, aoSinal);
-            sinais.on(sinal, aoSinal);
+    // R532 (D461): a paleta corre comandos. A interface desmonta-se, o comando corre com o terminal todo, e a interface volta, na
+    // paleta. Depois de um `atualizar`, pode abrir-se a versão nova em vez desta.
+    const comDesenvolvimento = existsSync(join(raiz, '.git'));
+    let abrirNaPaleta = false;
+    for (;;) {
+        /** @type {{ nome: string, argumentos: string[] } | null} */
+        let pedido = null;
+        let instancia;
+        let fundo = null; // D170: só no Terminal.app
+        let fonteDoRato = null; // R312 (U12b): toma a leitura do stdin para a app receber o rato; desfaz-se à saída
+        let tituloGuardado = false; // D196: o título da janela só se repõe se se guardou
+        const manipuladores = new Map();
+        try {
+            for (const [sinal, saida] of Object.entries(CODIGO_DO_SINAL)) {
+                const aoSinal = () => { codigo = saida; instancia?.unmount(); };
+                manipuladores.set(sinal, aoSinal);
+                sinais.on(sinal, aoSinal);
+            }
+            const credenciais = lerCreds('.env', env); // só booleanos (D106)
+            let turmasPorEscolher = 0;
+            try { const proposta = lerTurmas(); if (proposta && !proposta.erro) turmasPorEscolher = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não há grupos por escolher */ }
+            const primeiroArranque = !abrirNaPaleta && precisaDeBoasVindas({ credenciais, turmasPorEscolher }) && (args.arranque || !lerBoasVindasVistas()); // R532: ao voltar de um comando, nunca // D121: só no primeiro arranque; C5.5h (AC-U5, D376): depois de vistas só voltam com `--arranque`
+            const arranque = !abrirNaPaleta && (args.arranque || primeiroArranque) ? credenciais : null; // D108
+            const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
+            let temTurmas = null;
+            try { temTurmas = lerTemTurmas(); } catch { temTurmas = null; } // Beta E1 (U4): o painel do iA diz o passo seguinte sem turmas
+            stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
+            tituloGuardado = true;
+            fundo = fundoDoTerminal({ env });
+            fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
+            instancia = renderizar(criarElementoDaApp({ agora, versao, abrirNaPaleta, comDesenvolvimento, ...(args.demo ? {} : { correrComando: (/** @type {{ nome: string, argumentos: string[] }} */ p) => { pedido = p; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
+                alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin,
+                interactive: true // R494: só se chega aqui num terminal interativo; sem isto, o Ink 8 com CI=true no ambiente não desenha o ecrã
+            });
+            await instancia.waitUntilExit();
+        } catch (err) {
+            codigo = 1;
+            try { instancia?.unmount(); } catch { /* já estava desmontado */ }
+            stderr.write(`Erro na interface: ${/** @type {Error} */ (err).message}\n`);
+        } finally {
+            for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
+            fonteDoRato?.desfazer();
+            stdout.write(DESATIVAR_RATO); // D168: o terminal nunca fica com o rato capturado
+            fundo?.repor(); // D170: o separador volta à cor que tinha
+            if (tituloGuardado) stdout.write(REPOR_TITULO); // D196: o título volta ao que era (por confirmar no Terminal.app, G-12)
         }
-        const credenciais = lerCreds('.env', env); // só booleanos (D106)
-        let turmasPorEscolher = 0;
-        try { const proposta = lerTurmas(); if (proposta && !proposta.erro) turmasPorEscolher = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não há grupos por escolher */ }
-        const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }) && (args.arranque || !lerBoasVindasVistas()); // D121: só no primeiro arranque; C5.5h (AC-U5, D376): depois de vistas só voltam com `--arranque`
-        const arranque = args.arranque || primeiroArranque ? credenciais : null; // D108
-        const boasVindas = primeiroArranque ? { turmasPorEscolher } : null;
-        let temTurmas = null;
-        try { temTurmas = lerTemTurmas(); } catch { temTurmas = null; } // Beta E1 (U4): o painel do iA diz o passo seguinte sem turmas
-        stdout.write(GUARDAR_TITULO); // D196 (R200): guarda o título atual; repõe-se à saída
-        tituloGuardado = true;
-        fundo = fundoDoTerminal({ env });
-        fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ agora, versao, procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
-            alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin,
-            interactive: true // R494: só se chega aqui num terminal interativo; sem isto, o Ink 8 com CI=true no ambiente não desenha o ecrã
-        });
-        await instancia.waitUntilExit();
-    } catch (err) {
-        codigo = 1;
-        try { instancia?.unmount(); } catch { /* já estava desmontado */ }
-        stderr.write(`Erro na interface: ${/** @type {Error} */ (err).message}\n`);
-    } finally {
-        for (const [sinal, aoSinal] of manipuladores) sinais.removeListener(sinal, aoSinal);
-        fonteDoRato?.desfazer();
-        stdout.write(DESATIVAR_RATO); // D168: o terminal nunca fica com o rato capturado
-        fundo?.repor(); // D170: o separador volta à cor que tinha
-        if (tituloGuardado) stdout.write(REPOR_TITULO); // D196: o título volta ao que era (por confirmar no Terminal.app, G-12)
+        if (!pedido || codigo !== 0) break;
+        const r = await correrComandoNoTerminal(pedido);
+        if (r?.novaVersao) return abrirVersao(r.novaVersao);
+        abrirNaPaleta = true;
     }
     return codigo; // R219: ao sair da interface não fica resumo no terminal (pedido do dono); o texto simples só se escreve fora de um terminal interativo
 

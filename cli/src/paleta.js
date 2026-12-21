@@ -1,30 +1,66 @@
-// Paleta de comandos da tecla «:» (D95, D103 a D105). Só lista, pesquisa e mostra o comando
-// equivalente: nunca o executa (D103). A lista é fixa no código (D104): nenhum comando que
-// grava inscrições, apaga, captura ou abre o site real; um teste obriga a classificar cada script novo.
+// Paleta de comandos da tecla «:» (D95, D104, D105). R532 (D461, o dono: «Quero a paleta a correr os comandos todos»): a paleta corre
+// os comandos, todos os do package.json, dentro do sniper. Substitui a D103 (até à R531 só mostrava o comando para correr noutro
+// terminal). O sniper dá o terminal ao comando e volta no fim (entrada.js). Os que mexem em algo real (gravam inscrições, armam a
+// gravação, apagam, publicam) pedem um segundo Enter, com o aviso à vista. Um teste obriga a classificar cada script novo.
 
-const comando = (nome, descricao) => Object.freeze({ nome, comando: `npm run ${nome}`, descricao });
+/**
+ * @typedef {'conta' | 'inscricoes' | 'diagnostico' | 'desenvolvimento'} Grupo
+ * @typedef {{ nome: string, comando: string, descricao: string, grupo: Grupo, cuidado: string | null }} Comando
+ */
+/** @param {string} nome @param {Grupo} grupo @param {string} descricao @param {string | null} [cuidado] @returns {Readonly<Comando>} */
+const comando = (nome, grupo, descricao, cuidado = null) => Object.freeze({ nome, comando: `npm run ${nome}`, descricao, grupo, cuidado });
 
-/** Comandos que a paleta mostra: não abrem o site real e não gravam inscrições. */
+/** Os grupos, pela ordem em que aparecem; o de desenvolvimento só na cópia do git (a do dono). */
+export const GRUPOS = Object.freeze({ conta: 'Conta e versões', inscricoes: 'Inscrições', diagnostico: 'Diagnóstico', desenvolvimento: 'Desenvolvimento' });
+
+/** Todos os comandos que a paleta corre, por grupo. */
 export const COMANDOS = Object.freeze([
-    comando('estado', 'Estado de cada UC, lido do ficheiro de estado'),
-    comando('relatorio', 'Relatório em Markdown de uma corrida (escreve em outputs/)'),
-    comando('diagnostico', 'Pacote de diagnóstico para enviar, sem segredos (escreve em outputs/)'),
-    comando('diagnostico-host', 'Verifica o computador: corrente, rede, disco (escreve em outputs/)'),
-    comando('ics', 'Calendário .ics das aulas escolhidas (escreve em outputs/)')
+    comando('atualizar', 'conta', 'Instala a versão mais recente do teu canal e abre-a no fim'),
+    comando('entrar', 'conta', 'Liga este computador à tua conta, com um código que confirmas no site'),
+    comando('enviar-diagnostico', 'conta', 'Mostra o diagnóstico (sem segredos) e pergunta antes de o enviar ao dono'),
+    comando('comando', 'conta', 'Instala o comando «sniper» no teu shell (~/.local/bin)'),
+    comando('estado', 'inscricoes', 'Estado de cada UC, lido do ficheiro de estado'),
+    comando('autopiloto', 'inscricoes', 'Lê a tua conta (só leitura) e propõe uma turma por tipo de aula, sem sobreposições'),
+    comando('configurar', 'inscricoes', 'Lê a tua conta (só leitura) e escreve a proposta em config.proposto.json'),
+    comando('otimizar', 'inscricoes', 'Sugere uma combinação de turmas sem sobreposições e guarda-a à parte (só leitura)'),
+    comando('listar', 'inscricoes', 'Reconhecimento: abre a lista de inscrições no browser, sem inscrever'),
+    comando('ler-plataforma', 'inscricoes', 'Mostra o retrato da tua conta: a lista, cada UC e os horários (só leitura)'),
+    comando('vigia-plataforma', 'inscricoes', 'Compara a tua conta com a leitura anterior e avisa do que mudou (só leitura)'),
+    comando('vigia', 'inscricoes', 'Vigia as vagas sem inscrever e avisa quando uma abre'),
+    comando('verificar', 'inscricoes', 'Confere as turmas do config.json contra os horários reais (só leitura)'),
+    comando('prontidao', 'inscricoes', 'Mede o que se mede sem a conta: credenciais, computador, relógio do servidor'),
+    comando('preflight', 'inscricoes', 'Verificação completa antes da hora H: entra na conta e confere tudo, sem gravar'),
+    comando('login-manual', 'inscricoes', 'Abre o browser para entrares à mão no InforEstudante (guarda a sessão)'),
+    comando('agendar', 'inscricoes', 'Espera pela hora H do config.json e grava as inscrições', 'Arma a gravação: à hora H grava as inscrições a sério se o modo real estiver ligado.'),
+    comando('inscrever-agora', 'inscricoes', 'Grava as inscrições já, sem esperar pela hora H', 'Grava as inscrições já, a sério, se o modo real estiver ligado.'),
+    comando('relatorio', 'diagnostico', 'Relatório em Markdown de uma corrida (escreve em outputs/)'),
+    comando('diagnostico', 'diagnostico', 'Pacote de diagnóstico, sem segredos (escreve em outputs/)'),
+    comando('diagnostico-host', 'diagnostico', 'Verifica o computador: corrente, rede, disco (escreve em outputs/)'),
+    comando('compatibilidade', 'diagnostico', 'Escreve a forma do que o site te mostra, sem dados pessoais (outputs/)'),
+    comando('ics', 'diagnostico', 'Calendário .ics das aulas escolhidas (escreve em outputs/)'),
+    comando('ensaio-caos', 'diagnostico', 'Ensaio de ponta a ponta contra o site de treino local, sem tocar no real'),
+    comando('ensaio', 'diagnostico', 'Ensaia o fluxo na coluna «Ver Horário» da tua conta, sem gravar'),
+    comando('exportar', 'diagnostico', 'Guarda o HTML e um screenshot da primeira UC em debug/ (só leitura)'),
+    comando('capturar', 'diagnostico', 'Guarda o HTML e os horários de cada UC em capturas/ (só leitura)'),
+    comando('anonimizar', 'diagnostico', 'Tira os dados pessoais de uma pasta de capturas/'),
+    comando('deriva', 'diagnostico', 'Compara as páginas reais com as de referência, para saber cedo se o site mudou'),
+    comando('mock', 'diagnostico', 'Arranca o site de treino local (Ctrl+C para parar)'),
+    comando('limpar', 'diagnostico', 'Mostra os ficheiros de debug antigos; com --confirmar, apaga-os (as evidências ficam)'),
+    comando('test', 'desenvolvimento', 'Testes unitários e de integração'),
+    comando('cli:test', 'desenvolvimento', 'Testes da CLI'),
+    comando('check', 'desenvolvimento', 'Todas as verificações da ronda'),
+    comando('typecheck', 'desenvolvimento', 'Tipos JSDoc'),
+    comando('medir-abertura', 'desenvolvimento', 'Mede o tempo da abertura até cada UC pronta (só no site de treino)'),
+    comando('medir-espaco', 'desenvolvimento', 'Mede o planeador num cenário inventado'),
+    comando('testers', 'desenvolvimento', 'Lista, revoga e apaga contas de testers na D1 do site'),
+    comando('supabase-auth', 'desenvolvimento', 'Confere a configuração das contas no Supabase (com --aplicar, muda-a)'),
+    comando('lancar', 'desenvolvimento', 'Publica uma release no R2', 'Publica uma release a sério para os testers.')
 ]);
 
-/** Scripts do package.json que ficam de fora de propósito (gravam, apagam, abrem o site real, escrevem fora do projeto ou são do desenvolvimento). */
+/** Scripts do package.json que a paleta não corre, porque não se podem correr de dentro do sniper. */
 export const EXCLUIDOS = Object.freeze([
-    'enviar-diagnostico', // R515: mostra o diagnóstico e pergunta antes de o enviar; corre-se fora da CLI (D422)
-    'entrar', // R530: liga este computador à conta de beta tester, com um código confirmado no site; corre-se fora da CLI
-    'atualizar', // R497: instala a versão nova noutra pasta e reaponta o comando; corre-se fora da CLI (D413)
-    'comando', // R485: escreve ~/.local/bin/sniper e o ficheiro do shell, fora do projeto (D405)
-    'lancar', // R492: publica a release no R2 (D410); é do agente, à ordem do dono
-    'testers', // R514: lista e revoga os beta testers no D1 do site (D420; aprovar faz-se no /dev desde a R530); só do dono
-    'supabase-auth', // R521: aplica a configuração da entrada das contas no Supabase (D431); só do dono
-    'inscrever-agora', 'agendar', 'limpar', 'login-manual', 'capturar', 'ensaio', 'ensaio-caos', 'preflight',
-    'verificar', 'deriva', 'listar', 'exportar', 'vigia', 'configurar', 'ler-plataforma', 'prontidao', 'vigia-plataforma', 'autopiloto', 'compatibilidade', 'otimizar', 'anonimizar',
-    'test', 'cli:test', 'cli', 'check', 'typecheck', 'mock', 'medir-espaco', 'medir-abertura', 'postinstall'
+    'cli', // é o próprio sniper: abriria um sniper dentro do sniper
+    'postinstall' // reinstala as dependências da CLI que está a correr
 ]);
 
 /** Minúsculas e sem acentos, para a pesquisa (D105). */
@@ -32,10 +68,27 @@ export function normalizarPesquisa(texto) {
     return String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-export function filtrarComandos(texto) {
-    const procura = normalizarPesquisa(texto).trim();
-    if (!procura) return [...COMANDOS];
-    return COMANDOS.filter(c => normalizarPesquisa(`${c.nome} ${c.descricao}`).includes(procura));
+/**
+ * Os comandos que batem com o texto, pela ordem dos grupos. Os de desenvolvimento só com `comDesenvolvimento` (a cópia do git).
+ * @param {string} texto @param {{ comDesenvolvimento?: boolean }} [opcoes]
+ */
+/**
+ * O que está escrito na pesquisa: o texto que filtra e, se começar pelo nome exato de um comando seguido de espaço, os argumentos
+ * para ele (`limpar --confirmar`, `entrar --canal nightly`). @param {string} texto
+ */
+export function lerPesquisa(texto) {
+    const t = String(texto).trim();
+    const [primeiro, ...resto] = t.split(/\s+/);
+    if (resto.length && COMANDOS.some(c => c.nome === primeiro)) return { filtro: primeiro, nome: primeiro, argumentos: resto };
+    return { filtro: t, nome: null, argumentos: [] };
+}
+
+export function filtrarComandos(texto, { comDesenvolvimento = false } = {}) {
+    const { filtro, nome } = lerPesquisa(texto);
+    if (nome) return COMANDOS.filter(c => c.nome === nome);
+    const procura = normalizarPesquisa(filtro);
+    return COMANDOS.filter(c => (comDesenvolvimento || c.grupo !== 'desenvolvimento')
+        && (!procura || normalizarPesquisa(`${c.nome} ${c.descricao} ${GRUPOS[c.grupo]}`).includes(procura)));
 }
 
 /** Mantém o índice dentro da lista filtrada. */
