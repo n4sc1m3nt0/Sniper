@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.527 (round 527)
+**Current version:** v2.1.0-beta.528 (round 528)
+
+**Last updated (round 528):** **O Início chama mais a atenção** (D449). Luz e grelha atrás da abertura, título com gradiente, borda luminosa a rodar à volta do terminal, funcionalidades em mosaico com três ilustrações (relógio do servidor, plano B, notificação), números com gradiente e faixa final com luz. Só CSS e o Início; as outras páginas não mudaram. **Corrido:** o site visto no browser em computador e telemóvel, na versão sem stable. **Open decisions (R528):** nenhuma. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 527):** **O site com o visual SaaS clássico, só escuro, e os testes deixam de abrir o Mail** (D447, D448). O site usa a Inter no texto, cartões e o rosa só nos botões; o topo tem «Entrar» e «Inscrever-me», e o Início ganhou uma abertura centrada, «Como funciona» em três passos, perguntas frequentes e um rodapé em colunas. A `@fontsource-variable/inter` entrou no `site/` com o sim do dono. Os testes do `npm run testers` abriam rascunhos no Mail do dono a cada check; a função verdadeira agora recusa dentro de um teste (vista vermelha sem a correção e com um mutante). **Corrido:** o site visto no browser em computador e telemóvel, na versão sem stable. **Open decisions (R527):** nenhuma. **Próxima tarefa:** o que o dono pedir.
 

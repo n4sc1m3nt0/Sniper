@@ -2,13 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Instalacao from '../components/Instalacao.astro';
 import { GARANTIAS, SEGUNDOS } from '../dados';
+// R528: as funcionalidades em mosaico. As três largas levam uma ilustração (os números são de exemplo, como os do terminal).
 const blocos = [
-    { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».' },
+    { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».', visual: 'relogio' },
     { s: 'iA', t: 'O horário em dois minutos', p: 'O iA lê as tuas UCs e as turmas que te oferecem, faz quatro perguntas e propõe a combinação, com o porquê de cada escolha.' },
-    { s: '↻', t: 'Plano B, C e D', p: 'As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar.' },
     { s: '✓', t: 'Nunca grava às cegas', p: 'Se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».' },
-    { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.' },
-    { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' }
+    { s: '↻', t: 'Plano B, C e D', p: 'As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar.', visual: 'plano' },
+    { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' },
+    { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.', visual: 'aviso' }
 ];
 // R527: as perguntas frequentes, só com o que o resto do site já afirma.
 const PERGUNTAS = [
@@ -74,10 +75,36 @@ const DEMO = [
   </div>
   <div class="grelha">
     {blocos.map(b => (
-      <article class="bloco">
-        <span class="simbolo" aria-hidden="true">{b.s}</span>
-        <h3>{b.t}</h3>
-        <p>{b.p}</p>
+      <article class={b.visual ? 'bloco largo' : 'bloco'}>
+        <div class="bloco-texto">
+          <span class="simbolo" aria-hidden="true">{b.s}</span>
+          <h3>{b.t}</h3>
+          <p>{b.p}</p>
+        </div>
+        {b.visual === 'relogio' && (
+          <div class="ilustracao relogio" aria-hidden="true">
+            <span class="rotulo">servidor da universidade</span>
+            <strong>10:00:00<small>,412</small></strong>
+            <span class="acerto"><b>−1,3 s</b> o teu Mac estava adiantado: corrigido</span>
+          </div>
+        )}
+        {b.visual === 'plano' && (
+          <ol class="ilustracao plano" aria-hidden="true">
+            <li class="esgotada"><span>A</span><s>Redes · PL1</s><em>esgotada</em></li>
+            <li class="gravada"><span>B</span>Redes · PL3<em>✓ gravada</em></li>
+            <li><span>C</span>Redes · PL2<em>em reserva</em></li>
+          </ol>
+        )}
+        {b.visual === 'aviso' && (
+          <div class="ilustracao aviso-telemovel" aria-hidden="true">
+            <div class="notificacao">
+              <span class="app">s</span>
+              <div><b>sniper</b><span>3 de 3 turmas inscritas e confirmadas</span></div>
+              <time>10:00</time>
+            </div>
+            <div class="notificacao atras"><span class="app">s</span><div><b>sniper</b><span>T-2: corrente, rede e disco prontos</span></div><time>09:58</time></div>
+          </div>
+        )}
       </article>
     ))}
   </div>
