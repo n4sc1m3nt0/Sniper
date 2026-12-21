@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.528 (round 528)
+**Current version:** v2.1.0-beta.529 (round 529)
+
+**Last updated (round 529):** **O visual do Início nas outras páginas** (D450). Luz, grelha e título em gradiente na cabeça de cada página, marca de cor nas secções, cartões nos formulários, nas caixas da conta, nas versões e nos passos, e o comando com a borda em gradiente. Só CSS. **Corrido:** as páginas vistas no browser em computador e telemóvel. **Open decisions (R529):** nenhuma. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 528):** **O Início chama mais a atenção** (D449). Luz e grelha atrás da abertura, título com gradiente, borda luminosa a rodar à volta do terminal, funcionalidades em mosaico com três ilustrações (relógio do servidor, plano B, notificação), números com gradiente e faixa final com luz. Só CSS e o Início; as outras páginas não mudaram. **Corrido:** o site visto no browser em computador e telemóvel, na versão sem stable. **Open decisions (R528):** nenhuma. **Próxima tarefa:** o que o dono pedir.
 
