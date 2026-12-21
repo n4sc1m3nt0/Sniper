@@ -10,6 +10,16 @@ const blocos = [
     { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.' },
     { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' }
 ];
+// R527: as perguntas frequentes, só com o que o resto do site já afirma.
+const PERGUNTAS = [
+    ['O sniper é da Universidade de Coimbra?', 'Não. É feito por um aluno, para alunos, e não tem nenhuma ligação oficial à universidade.'],
+    ['Onde fica a minha palavra-passe?', 'No teu computador. Só vai para o login da universidade: nenhum servidor nosso a vê, nem vê as tuas UCs ou o teu horário.'],
+    ['Pode gravar uma turma que eu não escolhi?', 'Não. O iA propõe, mas a configuração só muda depois de escreveres «sim». No dia, grava pela ordem de preferência que aprovaste.'],
+    ['E se a turma que quero esgotar?', 'Passa à seguinte da tua lista, sem hesitar. Se não conseguir confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».'],
+    ['Tenho de estar acordado à hora H?', 'Não. No Mac, o sniper acorda o computador sozinho e, a 60, 10 e 2 minutos, confere a corrente, a rede, o disco e o relógio. O resultado chega-te ao telemóvel ou por email.'],
+    ['Funciona no Windows?', 'Por agora, só no macOS e no Linux.'],
+    ['Como entro na beta?', 'Inscreve-te na página Beta. Quando a tua inscrição for aprovada, recebes por email uma chave tua e o comando para instalar.']
+];
 // R509 (D417): os ecrãs reais da CLI, gravados por `scripts/demo.mjs`: ficheiro, nome no passador, texto alternativo e legenda.
 const DEMO = [
     ['1-boas-vindas', 'Boas-vindas', 'O primeiro ecrã do sniper no terminal: as boas-vindas, na página 1 de 4.', 'Na primeira vez, o sniper diz o que vai fazer. Demora poucos minutos e podes parar quando quiseres.'],
@@ -22,11 +32,16 @@ const DEMO = [
 ---
 <Base titulo="sniper: as tuas turmas, gravadas na hora H" descricao="O sniper inscreve-te nas turmas do InforEstudante à hora exata da abertura, com a sessão já aberta, e manda-te o resultado para o telemóvel. Corre no teu computador." pagina="inicio">
 <section class="abertura" aria-labelledby="titulo">
-  <div>
-    <h1 id="titulo" class="entra">As melhores turmas esgotam em segundos. <span class="brilho">O sniper chega lá primeiro.</span></h1>
-    <p class="entrada entra">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
+  <a class="selo" href="/testers"><b aria-hidden="true"></b>A beta está aberta a testers</a>
+  <h1 id="titulo">As melhores turmas esgotam em segundos. <span class="brilho">O sniper chega lá primeiro.</span></h1>
+  <p class="entrada">Dizes que horário queres. À hora da abertura, com a sessão já aberta, o sniper grava a melhor turma com vagas em cada UC e manda-te o resultado para o telemóvel.</p>
+  <div class="instalar">
+    <Instalacao abertura>
+      <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Como funciona a instalação</a></p>
+    </Instalacao>
   </div>
-  <div class="terminal entra" role="img" aria-label="Uma sessão do sniper: o iA lê as UCs e propõe o horário, à hora H as inscrições abrem e, menos de um segundo depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
+  <div class="janela">
+  <div class="terminal" role="img" aria-label="Uma sessão do sniper: o iA lê as UCs e propõe o horário, à hora H as inscrições abrem e, menos de um segundo depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
     <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span class="terminal-nome">~ sniper</span></div>
     <ol class="sessao" data-sessao aria-hidden="true">
       <li><span class="eu">sniper</span></li>
@@ -41,27 +56,24 @@ const DEMO = [
       <li data-pausa="600"><span class="t">10:00:02,318</span><span class="d" data-c="destino">resultado enviado para o telemóvel</span></li>
     </ol>
   </div>
-  <div class="instalar entra">
-    <Instalacao>
-      <p class="comando-nota">macOS e Linux. Depois, num terminal novo, escreve <code>sniper</code>. <a href="/instalar">Como funciona a instalação</a></p>
-    </Instalacao>
   </div>
 </section>
 
 <div class="numeros">
-  <div><strong class="brilho">{SEGUNDOS} s</strong><span>da abertura a pronto a gravar, no ensaio</span></div>
+  <div><strong>{SEGUNDOS} s</strong><span>da abertura a pronto a gravar, no ensaio</span></div>
   <div><strong>200 ms</strong><span>entre passagens por cada UC, à volta da abertura</span></div>
   <div><strong>{GARANTIAS}</strong><span>garantias por escrito, presas aos testes</span></div>
   <div><strong>0</strong><span>servidores nossos com dados teus</span></div>
 </div>
 
-<section class="seccao" aria-labelledby="porque">
+<section class="seccao" id="funcionalidades" aria-labelledby="porque">
   <div class="cabeca">
+    <span class="etiqueta-seccao">Funcionalidades</span>
     <h2 id="porque">Enquanto os outros atualizam a página sem parar</h2>
     <p>Tu já tens o horário feito. Tudo o que o sniper faz para isso acontecer:</p>
   </div>
   <div class="grelha">
-    {blocos.map((b, i) => (
+    {blocos.map(b => (
       <article class="bloco">
         <span class="simbolo" aria-hidden="true">{b.s}</span>
         <h3>{b.t}</h3>
@@ -73,6 +85,7 @@ const DEMO = [
 
 <section class="seccao" aria-labelledby="ecra-titulo">
   <div class="cabeca">
+    <span class="etiqueta-seccao">No terminal</span>
     <h2 id="ecra-titulo">Vês tudo, sem adivinhar</h2>
     <p>Os ecrãs da CLI, do primeiro arranque ao resultado da hora H.</p>
   </div>
@@ -99,16 +112,28 @@ const DEMO = [
   <p class="demo-nota">Gravados a partir do código da própria CLI.</p>
 </section>
 
-<section class="seccao" aria-labelledby="como">
-  <div class="cabeca"><h2 id="como">Da instalação à hora H</h2></div>
-  <ol class="percurso">
-    <li><strong>Instalas</strong><p>Um comando. O instalador confere a assinatura antes de extrair e traz o Node.js se não o tiveres.</p></li>
-    <li><strong>Dás-lhe a conta</strong><p>A palavra-passe fica no teu computador e só vai para o login da universidade.</p></li>
-    <li><strong>O <span class="ia">iA</span> propõe o horário</strong><p>Dias sem aulas, manhã ou tarde, almoço livre, sem buracos. Aprovas cada passo com um «sim».</p></li>
-    <li><strong>Ensaias</strong><p>Uma corrida em simulação, de ponta a ponta, sem gravar nada na tua conta.</p></li>
-    <li><strong>Fica agendado</strong><p>A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio.</p></li>
-    <li><strong>Hora H</strong><p>Grava a melhor turma com vagas em cada UC e diz-te o resultado.</p></li>
+<section class="seccao" id="como" aria-labelledby="como-titulo">
+  <div class="cabeca">
+    <span class="etiqueta-seccao">Como funciona</span>
+    <h2 id="como-titulo">Da instalação à hora H, em três passos</h2>
+  </div>
+  <ol class="percurso colunas">
+    <li><strong>Instalas e dás-lhe a conta</strong><p>Um comando. O instalador confere a assinatura antes de extrair e traz o Node.js se não o tiveres. A palavra-passe fica no teu computador.</p></li>
+    <li><strong>O <span class="ia">iA</span> propõe o horário</strong><p>Dias sem aulas, manhã ou tarde, almoço livre, sem buracos. Aprovas cada passo com um «sim» e ensaias tudo em simulação, sem gravar nada.</p></li>
+    <li><strong>Na hora H, grava</strong><p>A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio. À abertura grava a melhor turma com vagas em cada UC e diz-te o resultado.</p></li>
   </ol>
+</section>
+
+<section class="seccao" aria-labelledby="perguntas-titulo">
+  <div class="cabeca">
+    <span class="etiqueta-seccao">Perguntas frequentes</span>
+    <h2 id="perguntas-titulo">O que nos perguntam</h2>
+  </div>
+  <div class="perguntas">
+    {PERGUNTAS.map(([pergunta, resposta]) => (
+      <details><summary>{pergunta}</summary><p>{resposta}</p></details>
+    ))}
+  </div>
 </section>
 
 <section class="final" aria-labelledby="final-titulo">
