@@ -41,12 +41,16 @@ async function corpoJson(pedido) {
 const limite = () => new Date(Date.now() - VALIDADE_MS).toISOString();
 const bearer = (/** @type {Request} */ pedido) => (/^Bearer\s+(\S+)$/.exec(pedido.headers.get('authorization') || '') || [])[1] || '';
 
-/** Junta o computador à D1 e devolve a ligação em claro (só esta vez). @param {any} env @param {string} email @param {string} nome @param {string} canais */
-async function novoDispositivo(env, email, nome, canais) {
+/**
+ * Junta o computador à D1 e devolve a ligação em claro (só esta vez). R531: com o id da conta, quando se sabe (a chave antiga só
+ * sabe o email; a conta adota-o quando listar os computadores).
+ * @param {any} env @param {string} email @param {string} nome @param {string} canais @param {string | null} conta
+ */
+async function novoDispositivo(env, email, nome, canais, conta) {
     const token = segredoNovo();
     const id = segredoNovo().slice(0, 16);
-    await env.TESTERS.prepare('INSERT INTO dispositivos (id, email, nome, canais, token_sha256, criado) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-        .bind(id, email, nome, canais, await sha256(token), new Date().toISOString()).run();
+    await env.TESTERS.prepare('INSERT INTO dispositivos (id, email, nome, canais, token_sha256, criado, conta) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+        .bind(id, email, nome, canais, await sha256(token), new Date().toISOString(), conta).run();
     return token;
 }
 
@@ -101,8 +105,8 @@ export async function confirmarLigacao(pedido, env) {
     const l = await pendentePorCodigo(env, codigo);
     if (!l) return responder(404, { erro: 'não encontrei esse código: pode ter passado dos 10 minutos. Pede outro no terminal.' });
     const canais = (Array.isArray(p.canais) ? p.canais : ['beta']).filter((/** @type {string} */ c) => c === 'beta' || c === 'nightly');
-    await env.TESTERS.prepare("UPDATE ligacoes SET estado = 'confirmada', email = ?1, canais = ?2 WHERE pedido_sha256 = ?3 AND estado = 'pendente'")
-        .bind(String(p.email || s.email).toLowerCase(), canais.join(','), l.pedido_sha256).run();
+    await env.TESTERS.prepare("UPDATE ligacoes SET estado = 'confirmada', email = ?1, canais = ?2, conta = ?3 WHERE pedido_sha256 = ?4 AND estado = 'pendente'")
+        .bind(String(p.email || s.email).toLowerCase(), canais.join(','), s.id, l.pedido_sha256).run();
     return responder(200, { nome: l.nome });
 }
 
@@ -117,7 +121,7 @@ export async function tokenDaLigacao(pedido, env) {
     // apagar primeiro: se dois pedidos chegarem juntos, só um apaga a linha e só esse recebe a ligação
     const apagado = await env.TESTERS.prepare("DELETE FROM ligacoes WHERE pedido_sha256 = ?1 AND estado = 'confirmada'").bind(impressao).run();
     if (!apagado?.meta?.changes) return responder(404, { erro: 'o pedido já foi usado: começa outra vez' });
-    const token = await novoDispositivo(env, l.email, l.nome, l.canais);
+    const token = await novoDispositivo(env, l.email, l.nome, l.canais, l.conta ?? null);
     return responder(201, { token, canais: String(l.canais).split(',').filter(Boolean) });
 }
 
@@ -130,7 +134,7 @@ export async function trocarChave(pedido, env) {
     const nome = nomeLimpo((await corpoJson(pedido)).nome);
     const apagada = await env.TESTERS.prepare('UPDATE testers SET chave_sha256 = NULL WHERE chave_sha256 = ?1').bind(await sha256(chave)).run();
     if (!apagada?.meta?.changes) return responder(403, { erro: 'esta chave já não vale: liga este computador com sniper entrar' });
-    const token = await novoDispositivo(env, String(t.email).toLowerCase(), nome, String(t.canais));
+    const token = await novoDispositivo(env, String(t.email).toLowerCase(), nome, String(t.canais), null);
     return responder(201, { token, canais: String(t.canais).split(',').filter(Boolean) });
 }
 
@@ -154,7 +158,9 @@ export async function acessoDe(env, segredo) {
 export async function dispositivosDaConta(pedido, env) {
     const s = await sessao(pedido, env);
     if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
-    const { results } = await env.TESTERS.prepare('SELECT id, nome, canais, criado, usado FROM dispositivos WHERE email = ?1 ORDER BY criado DESC').bind(s.email).all();
+    // R531: os computadores de antes (só com o email) passam para a conta; depois, só conta o id da conta, mesmo que o email mude
+    await env.TESTERS.prepare('UPDATE dispositivos SET conta = ?1 WHERE conta IS NULL AND email = ?2').bind(s.id, s.email).run();
+    const { results } = await env.TESTERS.prepare('SELECT id, nome, canais, criado, usado FROM dispositivos WHERE conta = ?1 ORDER BY criado DESC').bind(s.id).all();
     return responder(200, { dispositivos: (results || []).map((/** @type {any} */ d) => ({ id: d.id, nome: d.nome, canais: String(d.canais).split(','), criado: d.criado, usado: d.usado ?? null })) });
 }
 
@@ -163,7 +169,7 @@ export async function desligarDispositivo(pedido, env) {
     const s = await sessao(pedido, env);
     if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
     const id = new URL(pedido.url).searchParams.get('id') || '';
-    const r = await env.TESTERS.prepare('DELETE FROM dispositivos WHERE id = ?1 AND email = ?2').bind(id, s.email).run();
+    const r = await env.TESTERS.prepare('DELETE FROM dispositivos WHERE id = ?1 AND (conta = ?2 OR (conta IS NULL AND email = ?3))').bind(id, s.id, s.email).run();
     if (!r?.meta?.changes) return responder(404, { erro: 'esse computador já não está ligado à tua conta' });
     return responder(200, { desligado: id });
 }

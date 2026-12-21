@@ -3,6 +3,7 @@ import '../styles/site.css';
 interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'releases' | 'testers' | 'conta' | '' }
 const { titulo, descricao, pagina = '' } = Astro.props;
 // R527: o topo à SaaS clássico. O nome leva ao Início; a Conta passa a «Entrar», à direita, ao lado do botão da inscrição.
+// R531: com sessão, as duas dão lugar a «A minha conta» (scripts/topo-conta.ts).
 const ligacoes = [
     { href: '/#funcionalidades', nome: 'Funcionalidades', id: '' },
     { href: '/instalar', nome: 'Instalar', id: 'instalar' },
@@ -49,9 +50,9 @@ const oficial = new URL(Astro.url.pathname.replace(/(?:index)?\.html$/, ''), Ast
       {ligacoes.map(l => <li><a href={l.href} aria-current={l.id && l.id === pagina ? 'page' : undefined}>{l.nome}</a></li>)}
     </ul>
   </nav>
-  <div class="topo-acoes">
+  <div class="topo-acoes" data-topo-conta>
     <a class="entrar" href="/conta" aria-current={pagina === 'conta' ? 'page' : undefined}>Entrar</a>
-    <a class="botao pequeno" href="/testers">Inscrever-me</a>
+    <a class="botao pequeno" href="/testers">Criar conta</a>
   </div>
   </div>
 </header>
@@ -88,5 +89,6 @@ const oficial = new URL(Astro.url.pathname.replace(/(?:index)?\.html$/, ''), Ast
   </div>
 </footer>
 <script src="../scripts/comum.ts"></script>
+<script src="../scripts/topo-conta.ts"></script>
 </body>
 </html>

@@ -6,17 +6,19 @@ import { CONTACTO_TESTERS } from '../dados';
 // pessoa, e as regras da base de dados decidem o que ela vê.
 // R530: nunca há uma chave para copiar. O instalador e o `sniper entrar` mostram um código; em /ligar (o Worker manda para aqui, com
 // ?ligar=<código>) a pessoa confirma-o e o computador fica ligado à conta. A conta lista e desliga os seus computadores.
+// R531 (D456 a D460): um painel com secções (Visão geral, Perfil, Computadores, Relatos, Segurança), cada uma no seu endereço (#perfil…),
+// e, só para o dono, o botão do painel /dev. O botão é só um atalho: o /dev e o Supabase conferem o papel e o segundo fator.
 ---
-<Base titulo="A tua conta" descricao="A conta dos beta testers do sniper: o teu acesso, os teus computadores e a segurança da conta." pagina="conta">
-<div class="pagina leitura conta">
-  <h1 class="cabeca-pagina entra"><span class="brilho">A tua conta</span></h1>
+<Base titulo="A minha conta" descricao="A tua conta do sniper: o perfil, o acesso às versões beta, os teus computadores e a segurança da conta." pagina="conta">
+<div class="pagina leitura conta" data-pagina-conta>
+  <h1 class="cabeca-pagina entra" data-titulo-entrar><span class="brilho">A minha conta</span></h1>
   <noscript><p class="entrada">A conta precisa de JavaScript ligado.</p></noscript>
   <p class="entrada" data-sem-contas hidden>As contas ainda não estão abertas. Entretanto, a inscrição em <a href="/testers">Beta</a> continua a funcionar.</p>
   <p class="entrada" data-a-carregar>A abrir a tua conta…</p>
 
   <section data-vista="entrar" hidden aria-labelledby="titulo-entrar">
     <h2 id="titulo-entrar" class="saltar-leitor">Entrar</h2>
-    <p class="entrada">Para quem testa as versões beta. Ainda não tens conta? <a href="/testers">Inscreve-te</a>.</p>
+    <p class="entrada">Ainda não tens conta? <a href="/testers">Cria uma</a>.</p>
     <p class="caixa-conta destaque" data-ligar-depois hidden>Entra para ligar o teu computador à conta. O código que o Terminal mostrou fica guardado nesta página.</p>
     <div class="caixa-conta">
       <button type="button" class="botao" data-passkey-entrar>Entrar com passkey</button>
@@ -55,104 +57,178 @@ import { CONTACTO_TESTERS } from '../dados';
     </form>
   </section>
 
-  <section data-vista="portal" hidden>
-    <p class="entrada">Entraste como <strong data-email></strong>.</p>
-
-    <div class="caixa-conta destaque" data-convite-passkey hidden>
-      <p><strong>Cria uma passkey.</strong> Da próxima vez entras com o Face ID, o Touch ID ou o gestor de palavras-passe, sem esperar por um código. É também a forma mais segura: não funciona num site falso.</p>
-      <button type="button" class="botao" data-passkey-nova>Criar uma passkey</button>
-    </div>
-
-    <h2>O teu acesso</h2>
-    <dl class="ficha">
-      <dt>Estado</dt><dd data-estado></dd>
-      <dt>Canais</dt><dd data-canais></dd>
-      <dt>Sistema</dt><dd data-sistema></dd>
-    </dl>
-    <p data-pendente hidden>A tua inscrição está à espera de aprovação. Quando for aprovada, recebes um email e podes instalar o sniper.</p>
-    <p data-revogado hidden>O teu acesso foi revogado. Se achas que é um engano, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>.</p>
-
-    <section class="caixa-conta destaque caixa-ligar" id="ligar" data-ligar hidden aria-labelledby="titulo-ligar">
-      <h2 id="titulo-ligar">Ligar um computador</h2>
-      <form class="inscricao" data-form-ligar novalidate>
-        <label for="codigo-ligar">O código que o Terminal mostra</label>
-        <input id="codigo-ligar" name="codigo" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH">
-        <p class="nota" data-ligar-nome hidden></p>
-        <button type="submit" data-botao-ligar>Ver o computador</button>
-      </form>
-      <p class="nota">Só confirmes um código que tu próprio pediste, no teu computador. Quem tiver o código não precisa da tua palavra-passe: liga-se com a tua conta.</p>
-    </section>
-
-    <div data-instalar hidden>
-      <h2>Instalar</h2>
-      <p>Cola isto no Terminal (macOS ou Linux). O instalador mostra-te um código: confirma-o aqui, na tua conta, e o computador fica ligado. Não há chaves para copiar nem guardar.</p>
-      <div class="comando">
-        <pre id="comando-instalar">curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash</pre>
-        <button type="button" class="copiar" data-copiar="comando-instalar" aria-label="Copiar o comando" title="Copiar">
-          <svg class="copia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
-          <svg class="feito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        </button>
-        <span class="saltar-leitor" role="status" aria-live="polite" data-estado-copia></span>
+  <section data-vista="portal" class="painel-conta" hidden>
+    <aside class="lado-conta">
+      <div class="quem">
+        <span class="avatar grande" data-avatar aria-hidden="true"></span>
+        <div><strong data-nome-lado></strong><span data-email></span></div>
       </div>
-      <p class="nota">Já tens o sniper instalado? Corre <code>sniper entrar</code> para ligar este computador. O resto está no <a href="/testers/guia">guia dos testers</a>.</p>
+      <nav aria-label="A tua conta">
+        <ul>
+          <li><a href="#visao" data-ir="visao">Visão geral</a></li>
+          <li><a href="#perfil" data-ir="perfil">Perfil</a></li>
+          <li><a href="#computadores" data-ir="computadores">Computadores</a></li>
+          <li><a href="#relatos" data-ir="relatos">Relatos</a></li>
+          <li><a href="#seguranca" data-ir="seguranca">Segurança</a></li>
+        </ul>
+      </nav>
+      <a class="botao-dono" href="/dev" data-so-dono hidden>Painel do dono</a>
+    </aside>
 
-      <h2>Os teus computadores</h2>
-      <p>Cada computador tem a sua ligação, guardada só nele. Desligar um faz esse computador deixar de receber versões novas, sem mexer nos outros.</p>
-      <ul class="lista-conta" data-dispositivos></ul>
+    <div class="conteudo-conta">
+      <section id="visao" data-seccao="visao" aria-labelledby="titulo-visao">
+        <h2 id="titulo-visao" data-ola>A tua conta</h2>
+        <p class="caixa-conta destaque" data-sem-nome hidden>Ainda não nos disseste o teu nome. <a href="#perfil">Acrescenta-o no perfil</a>.</p>
+
+        <div class="caixa-conta destaque" data-convite-passkey hidden>
+          <p><strong>Cria uma passkey.</strong> Da próxima vez entras com o Face ID, o Touch ID ou o gestor de palavras-passe, sem esperar por um código. É também a forma mais segura: não funciona num site falso.</p>
+          <button type="button" class="botao" data-passkey-nova>Criar uma passkey</button>
+        </div>
+
+        <div class="grelha-visao">
+          <div class="caixa-conta">
+            <h3>O teu acesso à beta</h3>
+            <dl class="ficha">
+              <dt>Estado</dt><dd data-estado></dd>
+              <dt>Canais</dt><dd data-canais></dd>
+              <dt>Sistema</dt><dd data-sistema></dd>
+            </dl>
+            <div data-sem-pedido hidden>
+              <p>Ainda não pediste o acesso às versões beta. Quando for aprovado, recebes um email e instalas com um comando.</p>
+              <button type="button" class="botao" data-pedir-acesso>Pedir acesso à beta</button>
+            </div>
+            <p data-pendente hidden>O teu pedido está à espera de aprovação. Quando for aprovado, recebes um email e podes instalar o sniper.</p>
+            <p data-revogado hidden>O teu acesso foi revogado. Se achas que é um engano, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>.</p>
+          </div>
+          <div class="caixa-conta">
+            <h3>Versão mais recente</h3>
+            <p class="numero-grande" data-versao>—</p>
+            <p class="nota">O que mudou está em <a href="/releases">Releases</a>. No Terminal, <code>sniper atualizar</code> instala-a.</p>
+          </div>
+          <a class="caixa-conta atalho" href="#computadores"><span class="numero-grande" data-n-computadores>—</span><span>computadores ligados</span></a>
+          <a class="caixa-conta atalho" href="#relatos"><span class="numero-grande" data-n-relatos>—</span><span>relatos enviados</span></a>
+        </div>
+
+        <div data-instalar hidden>
+          <h3>Instalar</h3>
+          <p>Cola isto no Terminal (macOS ou Linux). O instalador mostra-te um código: confirma-o na secção <a href="#computadores">Computadores</a> e o computador fica ligado. Não há chaves para copiar nem guardar.</p>
+          <div class="comando">
+            <pre id="comando-instalar">curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash</pre>
+            <button type="button" class="copiar" data-copiar="comando-instalar" aria-label="Copiar o comando" title="Copiar">
+              <svg class="copia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+              <svg class="feito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+            <span class="saltar-leitor" role="status" aria-live="polite" data-estado-copia></span>
+          </div>
+          <p class="nota">O resto está no <a href="/testers/guia">guia dos testers</a>.</p>
+        </div>
+      </section>
+
+      <section id="perfil" data-seccao="perfil" aria-labelledby="titulo-perfil" hidden>
+        <h2 id="titulo-perfil">Perfil</h2>
+        <form class="inscricao" data-form-perfil novalidate>
+          <label for="perfil-nome">Nome</label>
+          <input id="perfil-nome" name="nome" type="text" required maxlength="80" autocomplete="name">
+          <fieldset>
+            <legend>Onde usas o sniper</legend>
+            <label class="opcao"><input type="radio" name="sistema" value="mac"> macOS</label>
+            <label class="opcao"><input type="radio" name="sistema" value="linux"> Linux</label>
+          </fieldset>
+          <label class="opcao"><input type="checkbox" name="avisos" value="sim"> Avisar-me por email quando sair uma versão nova</label>
+          <button type="submit">Guardar</button>
+        </form>
+
+        <h3>Email</h3>
+        <p>Entras e recebes os avisos em <strong data-email-perfil></strong>.</p>
+        <form class="inscricao" data-form-email novalidate>
+          <label for="email-novo">Email novo</label>
+          <input id="email-novo" name="email" type="email" required maxlength="254" autocomplete="email">
+          <div data-passo-email hidden>
+            <label for="codigo-email">O código de 6 algarismos que enviámos para o email novo</label>
+            <input id="codigo-email" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code">
+          </div>
+          <button type="submit" data-botao-email>Enviar código</button>
+        </form>
+        <p class="nota">O email antigo recebe um aviso da mudança. Os teus computadores continuam ligados.</p>
+        <p class="nota" data-membro-desde></p>
+      </section>
+
+      <section id="computadores" data-seccao="computadores" aria-labelledby="titulo-computadores" hidden>
+        <h2 id="titulo-computadores">Computadores</h2>
+        <p data-computadores-sem-acesso hidden>Quando o teu acesso à beta for aprovado, ligas aqui os computadores onde instalas o sniper.</p>
+        <div data-computadores hidden>
+          <section class="caixa-conta destaque caixa-ligar" id="ligar" data-ligar aria-labelledby="titulo-ligar">
+            <h3 id="titulo-ligar">Ligar um computador</h3>
+            <form class="inscricao" data-form-ligar novalidate>
+              <label for="codigo-ligar">O código que o Terminal mostra</label>
+              <input id="codigo-ligar" name="codigo" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH">
+              <p class="nota" data-ligar-nome hidden></p>
+              <button type="submit" data-botao-ligar>Ver o computador</button>
+            </form>
+            <p class="nota">Só confirmes um código que tu próprio pediste, no teu computador. Quem tiver o código não precisa da tua palavra-passe: liga-se com a tua conta.</p>
+          </section>
+          <p>Cada computador tem a sua ligação, guardada só nele. Desligar um faz esse computador deixar de receber versões novas, sem mexer nos outros. Já tens o sniper instalado? Corre <code>sniper entrar</code> para ligar este computador.</p>
+          <ul class="lista-conta" data-dispositivos></ul>
+        </div>
+      </section>
+
+      <section id="relatos" data-seccao="relatos" aria-labelledby="titulo-relatos" hidden>
+        <h2 id="titulo-relatos">Relatos</h2>
+        <p>Encontraste um erro ou algo confuso? Escreve o que fizeste, o que esperavas e o que aconteceu. Podes guardar como rascunho e enviar mais tarde; quando enviares, o dono recebe-o logo. Para mandar também os registos do sniper, corre <code>sniper enviar-diagnostico</code> e junta o código ao relato.</p>
+        <form class="inscricao" data-form-relato novalidate>
+          <label for="relato-titulo">Título</label>
+          <input id="relato-titulo" name="titulo" type="text" maxlength="120" required>
+          <label for="relato-texto">O que aconteceu</label>
+          <textarea id="relato-texto" name="texto" rows="7" maxlength="8000" required></textarea>
+          <div class="acoes">
+            <button type="submit" class="secundario" data-relato-guardar>Guardar rascunho</button>
+            <button type="button" data-relato-enviar>Enviar</button>
+            <button type="button" class="secundario" data-relato-novo hidden>Começar outro</button>
+          </div>
+        </form>
+        <h3>Os teus relatos</h3>
+        <ul class="lista-conta" data-relatos></ul>
+      </section>
+
+      <section id="seguranca" data-seccao="seguranca" aria-labelledby="titulo-seguranca" hidden>
+        <h2 id="titulo-seguranca">Segurança</h2>
+        <h3>Passkeys</h3>
+        <ul class="lista-conta" data-passkeys></ul>
+        <button type="button" class="secundario" data-passkey-nova>Adicionar uma passkey</button>
+
+        <h3>Segundo fator</h3>
+        <p data-fator-estado></p>
+        <button type="button" class="secundario" data-fator-ativar hidden>Ativar o segundo fator</button>
+        <div data-fator-novo hidden>
+          <p>Lê o código QR com a tua aplicação de autenticação (1Password, Google Authenticator, Authy…), ou escreve a chave à mão:</p>
+          <div class="qr" data-qr></div>
+          <p><code class="segredo" data-segredo></code></p>
+          <form class="inscricao" data-form-fator-novo novalidate>
+            <label for="codigo-fator-novo">O código de 6 algarismos que a aplicação mostra</label>
+            <input id="codigo-fator-novo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code" required>
+            <button type="submit">Ativar</button>
+          </form>
+        </div>
+
+        <h3>Palavra-passe</h3>
+        <p data-palavra-sem-fator>Para definir uma palavra-passe, ativa primeiro o segundo fator. Assim, quem a descobrir não entra só com ela.</p>
+        <form class="inscricao" data-form-palavra-nova hidden novalidate>
+          <label for="palavra-nova">Palavra-passe nova (12 caracteres ou mais)</label>
+          <input id="palavra-nova" name="palavra" type="password" minlength="12" maxlength="72" required autocomplete="new-password">
+          <button type="submit">Guardar a palavra-passe</button>
+        </form>
+
+        <h3>Sessão</h3>
+        <div class="acoes">
+          <button type="button" class="secundario" data-sair>Terminar sessão</button>
+          <button type="button" class="secundario" data-sair-todos>Terminar a sessão em todos os dispositivos</button>
+        </div>
+
+        <h3>Apagar a conta</h3>
+        <p>Apaga a tua conta e os teus dados, e os teus computadores ficam desligados no mesmo instante. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
+        <button type="button" class="perigo" data-apagar>Apagar a minha conta</button>
+      </section>
     </div>
-
-    <h2>Relatar um problema</h2>
-    <p>Encontraste um erro ou algo confuso? Escreve o que fizeste, o que esperavas e o que aconteceu. Podes guardar como rascunho e enviar mais tarde; quando enviares, o dono recebe-o logo. Para mandar também os registos do sniper, corre <code>sniper enviar-diagnostico</code> e junta o código ao relato.</p>
-    <form class="inscricao" data-form-relato novalidate>
-      <label for="relato-titulo">Título</label>
-      <input id="relato-titulo" name="titulo" type="text" maxlength="120" required>
-      <label for="relato-texto">O que aconteceu</label>
-      <textarea id="relato-texto" name="texto" rows="7" maxlength="8000" required></textarea>
-      <div class="acoes">
-        <button type="submit" class="secundario" data-relato-guardar>Guardar rascunho</button>
-        <button type="button" data-relato-enviar>Enviar</button>
-        <button type="button" class="secundario" data-relato-novo hidden>Começar outro</button>
-      </div>
-    </form>
-    <h3>Os teus relatos</h3>
-    <ul class="lista-conta" data-relatos></ul>
-
-    <h2>Segurança</h2>
-    <h3>Passkeys</h3>
-    <ul class="lista-conta" data-passkeys></ul>
-    <button type="button" class="secundario" data-passkey-nova>Adicionar uma passkey</button>
-
-    <h3>Segundo fator</h3>
-    <p data-fator-estado></p>
-    <button type="button" class="secundario" data-fator-ativar hidden>Ativar o segundo fator</button>
-    <div data-fator-novo hidden>
-      <p>Lê o código QR com a tua aplicação de autenticação (1Password, Google Authenticator, Authy…), ou escreve a chave à mão:</p>
-      <div class="qr" data-qr></div>
-      <p><code class="segredo" data-segredo></code></p>
-      <form class="inscricao" data-form-fator-novo novalidate>
-        <label for="codigo-fator-novo">O código de 6 algarismos que a aplicação mostra</label>
-        <input id="codigo-fator-novo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code" required>
-        <button type="submit">Ativar</button>
-      </form>
-    </div>
-
-    <h3>Palavra-passe</h3>
-    <p data-palavra-sem-fator>Para definir uma palavra-passe, ativa primeiro o segundo fator. Assim, quem a descobrir não entra só com ela.</p>
-    <form class="inscricao" data-form-palavra-nova hidden novalidate>
-      <label for="palavra-nova">Palavra-passe nova (12 caracteres ou mais)</label>
-      <input id="palavra-nova" name="palavra" type="password" minlength="12" maxlength="72" required autocomplete="new-password">
-      <button type="submit">Guardar a palavra-passe</button>
-    </form>
-
-    <h2>Sessão</h2>
-    <div class="acoes">
-      <button type="button" class="secundario" data-sair>Terminar sessão</button>
-      <button type="button" class="secundario" data-sair-todos>Terminar a sessão em todos os dispositivos</button>
-    </div>
-
-    <h2>Sair da beta</h2>
-    <p>Apaga a tua conta e os teus dados, e os teus computadores ficam desligados no mesmo instante. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
-    <button type="button" class="perigo" data-apagar>Apagar a minha conta</button>
   </section>
 
   <p class="mensagem" role="status" aria-live="polite" data-mensagem></p>

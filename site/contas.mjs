@@ -61,7 +61,7 @@ export async function sessao(pedido, env) {
 
 /** O perfil, lido com a sessão da pessoa. @param {any} env @param {{ id: string, token: string }} s */
 export async function perfil(env, s) {
-    const r = await globalThis.fetch(`${env.SUPABASE_URL}/rest/v1/perfis?select=email,sistema,estado,canais,criado&id=eq.${s.id}`, {
+    const r = await globalThis.fetch(`${env.SUPABASE_URL}/rest/v1/perfis?select=email,nome,sistema,estado,canais,criado,pedido&id=eq.${s.id}`, {
         headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}`, accept: 'application/json' }
     });
     if (!r.ok) return null;
@@ -77,7 +77,7 @@ export async function apagarConta(pedido, env) {
     const email = (await perfil(env, s))?.email || s.email;
     if (email) {
         await env.TESTERS.prepare('DELETE FROM testers WHERE email = ?1').bind(email).run();
-        await env.TESTERS.prepare('DELETE FROM dispositivos WHERE email = ?1').bind(String(email).toLowerCase()).run(); // R530
+        await env.TESTERS.prepare('DELETE FROM dispositivos WHERE email = ?1 OR conta = ?2').bind(String(email).toLowerCase(), s.id).run(); // R530, R531
     }
     const r = await globalThis.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/apagar_a_minha_conta`, {
         method: 'POST', headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}`, 'content-type': 'application/json' }, body: '{}'
@@ -97,12 +97,14 @@ export async function contaInscrita(pedido, env, ctx) {
     const s = await sessao(pedido, env);
     if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
     const p = await perfil(env, s);
-    const nova = p && Date.now() - Date.parse(p.criado) < AVISO_JANELA_MS;
-    if (nova && env.AVISO && env.AVISO_PARA) {
+    // R531: avisa do pedido de acesso (feito ao criar a conta ou mais tarde, dentro dela), só se for recente e estiver pendente
+    const recente = p && p.estado === 'pendente' && Date.now() - Date.parse(p.pedido || p.criado) < AVISO_JANELA_MS;
+    if (recente && env.AVISO && env.AVISO_PARA) {
+        const quem = p.nome ? `${String(p.nome).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80)} (${p.email})` : p.email;
         ctx.waitUntil(env.AVISO.send({
             to: env.AVISO_PARA, from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
-            subject: `Nova conta de tester: ${p.email}`,
-            text: `${p.email} criou uma conta de tester (${p.sistema}).\n\nAprova-a no painel: https://rodrigonascimento.dev/dev\n`
+            subject: `Pedido de acesso à beta: ${quem}`,
+            text: `${quem} pediu acesso à beta (${p.sistema === 'mac' ? 'macOS' : 'Linux'}).\n\nAprova-o no painel: https://rodrigonascimento.dev/dev\n`
         }).catch((/** @type {any} */ e) => console.error('aviso da conta nova falhou:', e?.message || e)));
     }
     return responder(200, { ok: true });
@@ -140,10 +142,12 @@ export async function diagnosticosDoDono(pedido, env) {
 export async function revogarDoDono(pedido, env) {
     const { recusa } = await sessaoDoDono(pedido, env);
     if (recusa) return recusa;
-    const email = String((await corpoJson(pedido))?.email || '').trim().toLowerCase();
+    const corpo = await corpoJson(pedido);
+    const email = String(corpo?.email || '').trim().toLowerCase();
     if (!EMAIL_VALIDO.test(email)) return responder(400, { erro: 'email inválido' });
+    const conta = UUID.test(String(corpo?.id || '')) ? String(corpo.id) : null; // R531: os computadores presos à conta
     await env.TESTERS.prepare("UPDATE testers SET estado = 'revogado', chave_sha256 = NULL WHERE email = ?1").bind(email).run();
-    await env.TESTERS.prepare('DELETE FROM dispositivos WHERE email = ?1').bind(email).run(); // R530: desliga-lhe todos os computadores
+    await env.TESTERS.prepare('DELETE FROM dispositivos WHERE email = ?1 OR conta = ?2').bind(email, conta).run(); // R530: desliga-lhe todos os computadores
     return responder(200, { revogado: email });
 }
 

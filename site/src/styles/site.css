@@ -420,3 +420,48 @@ pre.bloco-codigo { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--marca) 30%
 .caixa-ligar #codigo-ligar { font-family: var(--mono); font-size: 1.35rem; letter-spacing: .12em; text-transform: uppercase; }
 .caixa-ligar .inscricao { margin: 1rem 0 0; overflow: visible; }
 .caixa-ligar .inscricao::before { content: none; }
+
+/* R531: as contas. O topo com sessão: «A minha conta» com a inicial num círculo. */
+.minha-conta { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; color: var(--texto); font-size: .9rem; font-weight: 500; padding: .25rem .8rem .25rem .25rem; border: 1px solid var(--linha-forte); border-radius: 999px; background: var(--superficie); }
+.minha-conta:hover, .minha-conta[aria-current="page"] { border-color: color-mix(in srgb, var(--marca) 60%, var(--linha-forte)); }
+.minha-conta:focus-visible, .lado-conta a:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+.avatar { display: inline-grid; place-items: center; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--gradiente); color: #fff; font: 700 .72rem/1 var(--sans); letter-spacing: .02em; flex: none; }
+.avatar.grande { width: 2.9rem; height: 2.9rem; font-size: 1rem; }
+
+/* O painel da conta: uma barra lateral fixa e a secção aberta ao lado. Só quando há sessão (em-painel); entrar continua estreito. */
+.pagina.conta.em-painel { max-width: var(--larga); padding-top: 2.5rem; }
+.painel-conta:not([hidden]) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; align-items: start; }
+.lado-conta { position: sticky; top: 5.5rem; display: grid; gap: 1.4rem; }
+.lado-conta .quem { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+.lado-conta .quem div { display: grid; min-width: 0; }
+.lado-conta .quem strong { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lado-conta .quem div span { font-size: .8rem; color: var(--secundario); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lado-conta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.lado-conta nav a { display: block; padding: .55rem .8rem; border-radius: 10px; color: var(--secundario); text-decoration: none; font-size: .92rem; font-weight: 500; border-left: 2px solid transparent; }
+.lado-conta nav a:hover { color: var(--texto); background: var(--superficie); }
+.lado-conta nav a[aria-current="page"] { color: var(--texto); background: var(--superficie); border-left-color: var(--marca); border-radius: 2px 10px 10px 2px; }
+.botao-dono { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .6rem .9rem; border-radius: 10px; text-decoration: none; font-size: .88rem; font-weight: 600; color: var(--ia); border: 1px dashed color-mix(in srgb, var(--ia) 60%, transparent); background: color-mix(in srgb, var(--ia) 7%, transparent); }
+.botao-dono:hover { background: color-mix(in srgb, var(--ia) 14%, transparent); }
+.conteudo-conta > section > h2 { margin-top: 0; outline: none; }
+.conteudo-conta h3 { margin: 2rem 0 .6rem; }
+.conteudo-conta .caixa-conta h3 { margin-top: 0; }
+.grelha-visao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+.grelha-visao .caixa-conta { margin: 0; }
+.numero-grande { display: block; margin: 0 0 .3rem; font: 700 1.7rem/1.15 var(--mono); letter-spacing: -.02em; color: var(--texto); }
+.caixa-conta.atalho { display: flex; flex-direction: column; justify-content: center; text-decoration: none; color: var(--secundario); font-size: .9rem; transition: border-color .15s; }
+.caixa-conta.atalho:hover { border-color: var(--linha-forte); color: var(--texto); }
+.conta fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.conta fieldset legend { font-size: .92rem; font-weight: 500; margin-bottom: .4rem; }
+.titulo-form { margin: 0 0 .3rem; font-size: 1.15rem; }
+.titulo-form::before { content: none !important; }
+
+@media (max-width: 52rem) {
+    .painel-conta:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .lado-conta { min-width: 0; }
+    .lado-conta { position: static; }
+    .lado-conta ul { display: flex; overflow-x: auto; gap: .3rem; margin: 0 -1.5rem; padding: 0 1.5rem .2rem; scrollbar-width: none; }
+    .lado-conta ul::-webkit-scrollbar { display: none; }
+    .lado-conta nav a { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; border-radius: 10px 10px 2px 2px; }
+    .lado-conta nav a[aria-current="page"] { border-bottom-color: var(--marca); border-radius: 10px 10px 2px 2px; }
+    .grelha-visao { grid-template-columns: 1fr; }
+}

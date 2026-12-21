@@ -31,15 +31,17 @@ else {
     };
 
     async function testers() {
-        const { data: lista, error } = await sb.from('perfis').select('id, email, sistema, estado, canais, criado').order('criado', { ascending: false });
+        // R531: com o nome, os avisos e o estado «sem_pedido» (conta sem pedido de acesso: não há nada a aprovar)
+        const { data: lista, error } = await sb.from('perfis').select('id, nome, email, sistema, estado, canais, avisos, criado').order('criado', { ascending: false });
         if (error) throw error;
         const ul = $('[data-testers]');
         ul.replaceChildren();
-        for (const p of (lista ?? []) as { id: string; email: string; sistema: string; estado: string; canais: string[]; criado: string }[]) {
+        const estados: Record<string, string> = { sem_pedido: 'sem pedido', pendente: 'pendente', aprovado: 'aprovado', revogado: 'revogado' };
+        for (const p of (lista ?? []) as { id: string; nome: string | null; email: string; sistema: string; estado: string; canais: string[]; avisos: boolean; criado: string }[]) {
             const texto = document.createElement('span');
-            texto.textContent = `${p.email}, ${p.sistema}, ${p.estado}, ${p.canais.join('+')}, desde ${data(p.criado)}`;
+            texto.textContent = `${p.nome ? `${p.nome}, ` : ''}${p.email}, ${p.sistema}, ${estados[p.estado] ?? p.estado}, ${p.canais.join('+')}${p.avisos ? '' : ', sem avisos'}, desde ${data(p.criado)}`;
             const acoes: Node[] = [];
-            if (p.estado !== 'aprovado') acoes.push(botao('Aprovar', async () => {
+            if (p.estado === 'pendente' || p.estado === 'revogado') acoes.push(botao('Aprovar', async () => {
                 const { error: e } = await sb.from('perfis').update({ estado: 'aprovado', aprovado: new Date().toISOString() }).eq('id', p.id);
                 if (e) throw e;
                 await testers();
@@ -49,8 +51,8 @@ else {
             }));
             if (p.estado === 'aprovado') acoes.push(botao('Email de boas-vindas', async () => { location.href = emailDeBoasVindas(p.email, p.canais); }));
             if (p.estado === 'aprovado') acoes.push(botao('Revogar', async () => {
-                if (!confirm(`Revogar ${p.email}? Os computadores dele ficam desligados já.`)) return;
-                await api('/api/dev/revogar', { method: 'POST', body: JSON.stringify({ email: p.email }) });
+                if (!confirm(`Revogar ${p.email}? Os computadores dessa conta ficam desligados já.`)) return;
+                await api('/api/dev/revogar', { method: 'POST', body: JSON.stringify({ email: p.email, id: p.id }) });
                 const { error: e } = await sb.from('perfis').update({ estado: 'revogado' }).eq('id', p.id);
                 if (e) throw e;
                 dizer(`${p.email} revogado.`);
@@ -58,7 +60,7 @@ else {
             }));
             ul.append(item(texto, ...acoes));
         }
-        if (!ul.children.length) ul.append(item('Ainda não há testers.'));
+        if (!ul.children.length) ul.append(item('Ainda não há contas.'));
     }
 
     async function relatosDoDono() {

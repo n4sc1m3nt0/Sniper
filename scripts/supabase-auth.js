@@ -16,25 +16,38 @@ const { execFileSync } = require('node:child_process');
 const PROJETO = 'kdugwsihfujrjrxixdvm';
 const API = `https://api.supabase.com/v1/projects/${PROJETO}/config/auth`;
 const PASTA = path.join(__dirname, '..', 'supabase', 'templates');
-const MODELOS = { magic_link: 'entrar.html', confirmation: 'confirmar-inscricao.html', reauthentication: 'confirmar-mudanca.html' };
+const MODELOS = { magic_link: 'entrar.html', confirmation: 'confirmar-inscricao.html', reauthentication: 'confirmar-mudanca.html', email_change: 'mudar-email.html' };
+// R531 (D457): os avisos (sem código), noutros campos da API: `mailer_*_<tipo>_notification`, ligados com `mailer_notifications_<tipo>_enabled`.
+const AVISOS = { email_changed: 'email-mudado.html' };
 
 /** Os campos da API que este script gere: o assunto e o corpo de cada modelo, e a palavra-passe mínima. */
 function desejado() {
-    /** @type {Record<string, string | number>} */
-    const d = { password_min_length: 12 };
-    for (const [tipo, ficheiro] of Object.entries(MODELOS)) {
+    /** @type {Record<string, string | number | boolean>} */
+    // R531: mudar o email confirma-se com um só código, mandado para o email novo; o antigo recebe o aviso
+    const d = { password_min_length: 12, mailer_secure_email_change_enabled: false };
+    const ler = (/** @type {string} */ ficheiro) => {
         const html = fs.readFileSync(path.join(PASTA, ficheiro), 'utf8');
         const assunto = (/Assunto: «([^»]+)»/.exec(html) || [])[1];
         if (!assunto) throw new Error(`${ficheiro}: falta a linha «Assunto: «...»» no comentário`);
+        return { assunto, corpo: html.replace(/<!--[\s\S]*?-->\n?/g, '') };
+    };
+    for (const [tipo, ficheiro] of Object.entries(MODELOS)) {
+        const { assunto, corpo } = ler(ficheiro);
         d[`mailer_subjects_${tipo}`] = assunto;
-        d[`mailer_templates_${tipo}_content`] = html.replace(/<!--[\s\S]*?-->\n?/g, '');
+        d[`mailer_templates_${tipo}_content`] = corpo;
+    }
+    for (const [tipo, ficheiro] of Object.entries(AVISOS)) {
+        const { assunto, corpo } = ler(ficheiro);
+        d[`mailer_notifications_${tipo}_enabled`] = true;
+        d[`mailer_subjects_${tipo}_notification`] = assunto;
+        d[`mailer_templates_${tipo}_notification_content`] = corpo;
     }
     return d;
 }
 
 /** O que mudar: só os campos geridos que diferem do que está no Supabase. @param {Record<string, any>} remoto */
 function mudancas(remoto) {
-    /** @type {Record<string, string | number>} */
+    /** @type {Record<string, string | number | boolean>} */
     const m = {};
     for (const [k, v] of Object.entries(desejado())) if (remoto[k] !== v) m[k] = v;
     return m;

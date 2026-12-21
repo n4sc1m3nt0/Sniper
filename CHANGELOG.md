@@ -2,6 +2,27 @@
 
 Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rounds-13-26.md`. References to older rounds elsewhere in the docs ("see CHANGELOG.md's Round N") live there now., `docs/archive/changelog/CHANGELOG-archive-rounds-27-27.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-28-28.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-29-29.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-30-30.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-31-31.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-32-32.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-33-33.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-34-34.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-35-35.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-36-36.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-37-37.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-38-49.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-50-61.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-62-94.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-95-106.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-107-120.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-121-135.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-136-147.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-148-148.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-149-149.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-150-151.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-152-163.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-164-164.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-165-176.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-177-188.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-189-189.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-190-201.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-202-236.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-237-237.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-238-238.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-239-239.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-240-258.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-259-273.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-274-274.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-275-275.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-276-276.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-277-288.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-289-300.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-301-315.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-316-327.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-328-339.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-340-351.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-352-365.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-366-366.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-367-380.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-381-393.md`, `docs/archive/changelog/CHANGELOG-archive-rounds-394-425.md`
 
+## Round 531 — contas completas e o painel da conta (só o site)
+
+- **Contas para todos** (D456, o dono: «Quero contas completas no site, com nome e painel conta»):
+  - qualquer pessoa cria conta com o nome e o email, na página Beta («Criar conta»);
+  - pedir o acesso à beta é uma escolha, marcada por omissão; quem não o pede fica «sem pedido» e pede-o mais tarde, dentro da conta;
+  - o dono é avisado de cada pedido, feito ao criar a conta ou dentro dela.
+- **O perfil** (D457). Na conta, a pessoa muda:
+  - o nome, o sistema e se quer avisos por email de versões novas (pela função `atualizar_o_meu_perfil`, que nunca mexe no estado nem nos canais);
+  - o email: o código vai para o email novo, e o antigo recebe um aviso da mudança.
+- **Os computadores ficam presos à conta** (D458): a D1 guarda o id da conta em cada ligação (`site/migracoes/0003_contas.sql`), para a mudança de email não os perder. Os de antes passam para a conta da primeira vez que ela os lista.
+- **«A minha conta» no topo** (D459): com sessão, «Entrar» e «Criar conta» dão lugar a «A minha conta», com as iniciais do nome num círculo. O topo lê só a sessão guardada no browser, sem carregar o Supabase em todas as páginas.
+- **O painel da conta** (D460, o dono: «acrescenta o separador /dev num botão exclusivo na minha conta»):
+  - uma barra lateral com Visão geral, Perfil, Computadores, Relatos e Segurança, cada uma no seu endereço (`/conta#perfil`); no telemóvel, separadores;
+  - a Visão geral tem o acesso, a versão mais recente, o número de computadores e de relatos, e o comando de instalar;
+  - o dono tem o botão «Painel do dono», que abre o `/dev`;
+  - o `/dev` mostra o nome e o estado novo de cada conta, e revoga também os computadores presos à conta.
+- Mudaram também:
+  - a migração `supabase/migrations/20261221100000_contas_completas.sql`;
+  - os modelos `mudar-email.html` e `email-mudado.html`, aplicados com `npm run supabase-auth -- --aplicar`;
+  - os ajudantes dos testes do Worker, que passaram para `test/ajudas/worker-contas.js`.
+
 ## Round 530 — o acesso às betas sem chaves: cada computador liga-se à conta (v2.1.0-beta.530)
 
 - **Sem chaves para copiar** (D451, o dono: «Temos que rever todo o sistema de acesso às betas», «Avança com tudo»). Cada computador liga-se à conta do tester com um código:

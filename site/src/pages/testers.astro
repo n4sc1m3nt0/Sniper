@@ -5,9 +5,12 @@ import { CONTACTO_TESTERS } from '../dados';
 <Base titulo="Beta testers" descricao="Inscreve-te para testar as versões beta do sniper antes de toda a gente." pagina="testers">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Beta testers</span></h1>
-  <p class="entrada entra">As novidades saem primeiro em versões beta, só para quem testa. Inscreve-te: crias a tua conta, e quando o teu acesso for aprovado instalas com um comando e ligas o computador à conta. Já tens conta? <a href="/conta">Entra</a>.</p>
+  <p class="entrada entra">As novidades saem primeiro em versões beta, só para quem testa. Cria a tua conta e pede o acesso: quando for aprovado, instalas com um comando e ligas o computador à conta. Já tens conta? <a href="/conta">Entra</a>.</p>
 
   <form class="inscricao" method="post" action="/api/testers" data-inscricao>
+    <h2 class="titulo-form">Criar conta</h2>
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" type="text" required maxlength="80" autocomplete="name">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
     <fieldset>
@@ -16,18 +19,19 @@ import { CONTACTO_TESTERS } from '../dados';
       <label class="opcao"><input type="radio" name="sistema" value="linux"> Linux</label>
     </fieldset>
     <div class="armadilha" aria-hidden="true"><label for="site">Não preenchas este campo</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="opcao"><input type="checkbox" name="pedido" value="sim" checked> Pedir já o acesso às versões beta</label>
     <label class="opcao"><input type="checkbox" name="aceito" value="sim" required> Li a nota de privacidade abaixo e aceito.</label>
     <div data-passo-codigo hidden>
       <label for="codigo">O código de 6 algarismos que te enviámos por email</label>
       <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code">
     </div>
-    <button type="submit" data-botao>Inscrever-me</button>
+    <button type="submit" data-botao>Criar conta</button>
     <p class="mensagem" role="status" aria-live="polite" data-mensagem></p>
   </form>
 
   <h2>Como funciona</h2>
   <ol class="percurso">
-    <li><strong>Inscreves-te</strong><p>Confirmas o email com um código e crias uma passkey para entrares na tua conta. Ficas na lista de espera; nada é instalado nem enviado do teu computador.</p></li>
+    <li><strong>Crias a conta e pedes o acesso</strong><p>Confirmas o email com um código e crias uma passkey para entrares na tua conta. O pedido fica à espera de aprovação; nada é instalado nem enviado do teu computador. Se não o pedires já, pedes mais tarde, na conta.</p></li>
     <li><strong>Instalas e ligas o computador</strong><p>Quando o acesso for aprovado, avisamos-te por email. Instalas com um comando, e o Terminal mostra um código que confirmas na tua <a href="/conta">conta</a>.</p></li>
     <li><strong>Testas e contas como correu</strong><p>O <a href="/testers/guia">guia dos testers</a> explica como instalar, atualizar e enviar um diagnóstico quando algo corre mal.</p></li>
   </ol>

@@ -1,8 +1,12 @@
 // R521 (D431): a página da conta. Três vistas: entrar (passkey, código por email, palavra-passe), o segundo fator de quem entrou com
 // a palavra-passe, e o portal (o acesso, os computadores, a segurança da conta).
 // R530: com ?ligar=<código> (o Worker manda /ligar para aqui), o portal abre na confirmação da ligação de um computador.
+// R531 (D456 a D460): o portal é um painel com secções, cada uma no seu endereço (#visao, #perfil, #computadores, #relatos,
+// #seguranca). A pessoa muda o nome, o sistema e os avisos (pela função atualizar_o_meu_perfil), o email (com um código mandado para o
+// email novo) e pede o acesso à beta (pedir_acesso). O dono vê o botão do painel /dev.
 import type { Session } from '@supabase/supabase-js';
 import { contasAbertas, supabase, emPortugues } from './supabase';
+import { iniciais } from './iniciais';
 
 const $ = <T extends HTMLElement = HTMLElement>(seletor: string) => document.querySelector<T>(seletor)!;
 const todos = <T extends HTMLElement = HTMLElement>(seletor: string) => [...document.querySelectorAll<T>(seletor)];
@@ -11,7 +15,22 @@ const dizer = (texto: string, erro = false) => { mensagem.textContent = texto; m
 const vista = (nome: 'entrar' | 'fator' | 'portal' | null) => {
     $('[data-a-carregar]').hidden = true;
     for (const v of todos('[data-vista]')) v.hidden = v.dataset.vista !== nome;
+    $('[data-pagina-conta]').classList.toggle('em-painel', nome === 'portal');
+    $('[data-titulo-entrar]').hidden = nome === 'portal';
 };
+
+// R531: as secções do painel, pelo endereço. O #ligar (de /ligar) abre os computadores.
+const SECCOES = ['visao', 'perfil', 'computadores', 'relatos', 'seguranca'];
+function mostrarSeccao(pedida = location.hash.slice(1), focar = false) {
+    const nome = pedida === 'ligar' ? 'computadores' : SECCOES.includes(pedida) ? pedida : 'visao';
+    for (const s of todos('[data-seccao]')) s.hidden = s.dataset.seccao !== nome;
+    for (const a of todos<HTMLAnchorElement>('[data-ir]')) {
+        if (a.dataset.ir === nome) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
+    if (focar) $(`[data-seccao="${nome}"] h2`).focus({ preventScroll: true });
+}
+addEventListener('hashchange', () => { mostrarSeccao(undefined, true); scrollTo({ top: 0 }); });
+for (const h of todos('[data-seccao] > h2')) h.tabIndex = -1;
 /** Corre uma ação com o botão desligado, e diz o erro em português. */
 async function acao(botao: HTMLButtonElement | null, fazer: () => Promise<void>) {
     if (botao) botao.disabled = true;
@@ -104,24 +123,35 @@ if (!contasAbertas) {
     });
 
     /** O portal: o perfil (lido com a sessão; as regras da base de dados só deixam ver o próprio), as passkeys e o segundo fator. */
+    type Perfil = { nome: string | null; email: string; estado: string; canais: string[]; sistema: string; avisos: boolean; criado: string };
+    let perfilAtual: Perfil | null = null;
+
     async function portal(sessao: Session) {
-        $('[data-email]').textContent = sessao.user.email ?? '';
-        const { data: perfil, error } = await sb.from('perfis').select('estado, canais, sistema, criado').eq('id', sessao.user.id).maybeSingle();
+        if (pedidoDeLigacao !== null) history.replaceState(null, '', `${location.pathname}${location.search}#computadores`);
+        mostrarSeccao();
+        const admin = (sessao.user.app_metadata as { papel?: string } | undefined)?.papel === 'admin';
+        $('[data-so-dono]').hidden = !admin; // só o atalho: o /dev confere o papel e o segundo fator
+        const { data: perfil, error } = await sb.from('perfis').select('nome, email, estado, canais, sistema, avisos, criado').eq('id', sessao.user.id).maybeSingle();
         if (error) dizer(emPortugues(error), true);
-        const estados: Record<string, string> = { pendente: 'À espera de aprovação', aprovado: 'Aprovado', revogado: 'Revogado' };
-        $('[data-estado]').textContent = perfil ? (estados[perfil.estado] ?? perfil.estado) : '—';
-        $('[data-canais]').textContent = perfil ? (perfil.canais as string[]).join(', ') : '—';
-        $('[data-sistema]').textContent = perfil ? (perfil.sistema === 'mac' ? 'macOS' : 'Linux') : '—';
-        $('[data-pendente]').hidden = perfil?.estado !== 'pendente';
-        $('[data-revogado]').hidden = perfil?.estado !== 'revogado';
-        const aprovado = perfil?.estado === 'aprovado';
+        perfilAtual = (perfil as Perfil | null) ?? null;
+        mostrarPerfil(sessao);
+        const estados: Record<string, string> = { sem_pedido: 'Sem pedido', pendente: 'À espera de aprovação', aprovado: 'Aprovado', revogado: 'Revogado' };
+        const p = perfilAtual;
+        $('[data-estado]').textContent = p ? (estados[p.estado] ?? p.estado) : '—';
+        $('[data-canais]').textContent = p?.estado === 'aprovado' ? p.canais.join(', ') : '—';
+        $('[data-sistema]').textContent = p ? (p.sistema === 'mac' ? 'macOS' : 'Linux') : '—';
+        $('[data-sem-pedido]').hidden = p?.estado !== 'sem_pedido';
+        $('[data-pendente]').hidden = p?.estado !== 'pendente';
+        $('[data-revogado]').hidden = p?.estado !== 'revogado';
+        const aprovado = p?.estado === 'aprovado';
         $('[data-instalar]').hidden = !aprovado;
-        $('[data-ligar]').hidden = !aprovado || pedidoDeLigacao === null;
-        if (aprovado) await computadores();
+        $('[data-computadores]').hidden = !aprovado;
+        $('[data-computadores-sem-acesso]').hidden = aprovado;
+        versaoMaisRecente(aprovado && p.canais.includes('nightly'));
+        if (aprovado) await computadores(); else $('[data-n-computadores]').textContent = '0';
         if (aprovado && pedidoDeLigacao !== null) {
             const campo = $<HTMLInputElement>('#codigo-ligar');
             campo.value = pedidoDeLigacao;
-            $('[data-ligar]').scrollIntoView({ block: 'center' });
             campo.focus();
             if (pedidoDeLigacao) await verLigacao();
         }
@@ -129,6 +159,100 @@ if (!contasAbertas) {
         await relatos();
         await seguranca();
     }
+
+    /** O nome e o email no painel, e o formulário do perfil. */
+    function mostrarPerfil(sessao: Session) {
+        const p = perfilAtual;
+        const email = sessao.user.email ?? p?.email ?? '';
+        const nome = p?.nome ?? '';
+        $('[data-nome-lado]').textContent = nome || 'A tua conta';
+        $('[data-email]').textContent = email;
+        $('[data-email-perfil]').textContent = email;
+        $('[data-avatar]').textContent = iniciais(nome, email);
+        $('[data-ola]').textContent = nome ? `Olá, ${nome.split(' ')[0]}` : 'Olá';
+        $('[data-sem-nome]').hidden = Boolean(nome);
+        $<HTMLInputElement>('#perfil-nome').value = nome;
+        for (const r of todos<HTMLInputElement>('[data-form-perfil] [name="sistema"]')) r.checked = r.value === p?.sistema;
+        $<HTMLInputElement>('[data-form-perfil] [name="avisos"]').checked = p?.avisos ?? true;
+        $('[data-membro-desde]').textContent = p ? `Tens conta desde ${data(p.criado)}.` : '';
+        // o topo lê o nome dos metadados da sessão: acerta-os se o perfil tiver outro (as contas da R521 não o tinham lá)
+        if (nome && (sessao.user.user_metadata as { nome?: string } | undefined)?.nome !== nome) sb.auth.updateUser({ data: { nome } }).catch(() => {});
+    }
+
+    /** A versão mais recente do canal (o latest.json é público). */
+    async function versaoMaisRecente(nightly: boolean) {
+        try {
+            const r = await fetch(`/${nightly ? 'nightly' : 'beta'}/latest.json`, { cache: 'no-store' });
+            if (!r.ok) return;
+            const { versao } = await r.json();
+            if (typeof versao === 'string' && /^[\w.-]{1,60}$/.test(versao)) $('[data-versao]').textContent = versao;
+        } catch { /* fica o traço */ }
+    }
+
+    // Pedir o acesso à beta (só a partir de «sem pedido»); o dono recebe o aviso.
+    $<HTMLButtonElement>('[data-pedir-acesso]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        const { error } = await sb.rpc('pedir_acesso');
+        falhou(error);
+        const sessao = (await sb.auth.getSession()).data.session;
+        await fetch('/api/conta/inscrita', { method: 'POST', headers: { authorization: `Bearer ${sessao?.access_token}` } }).catch(() => {});
+        if (sessao) await portal(sessao);
+        dizer('Pedido enviado. Recebes um email quando for aprovado.');
+    }));
+
+    // O perfil: o nome, o sistema e os avisos.
+    $<HTMLFormElement>('[data-form-perfil]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const form = ev.currentTarget as HTMLFormElement;
+        acao(form.querySelector('button'), async () => {
+            const campos = new FormData(form);
+            const nome = String(campos.get('nome') ?? '').replace(/\s+/g, ' ').trim();
+            if (!nome) throw new Error('escreve o teu nome');
+            const sistema = String(campos.get('sistema') ?? '');
+            if (sistema !== 'mac' && sistema !== 'linux') throw new Error('escolhe o sistema onde usas o sniper');
+            const { error } = await sb.rpc('atualizar_o_meu_perfil', { p_nome: nome, p_sistema: sistema, p_avisos: campos.get('avisos') === 'sim' });
+            falhou(error);
+            await sb.auth.updateUser({ data: { nome } }); // para o topo mostrar o nome
+            const sessao = (await sb.auth.getSession()).data.session;
+            if (perfilAtual) Object.assign(perfilAtual, { nome, sistema, avisos: campos.get('avisos') === 'sim' });
+            if (sessao) mostrarPerfil(sessao);
+            $('[data-sistema]').textContent = sistema === 'mac' ? 'macOS' : 'Linux';
+            dizer('Perfil guardado.');
+        });
+    });
+
+    // Mudar o email: o código vai para o email novo; confirmado, o perfil acompanha (na base de dados) e o email antigo recebe um aviso.
+    let emailPedido = '';
+    $<HTMLFormElement>('[data-form-email]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const passo = $('[data-passo-email]');
+        const botao = $<HTMLButtonElement>('[data-botao-email]');
+        acao(botao, async () => {
+            const email = $<HTMLInputElement>('#email-novo').value.trim().toLowerCase();
+            if (passo.hidden || email !== emailPedido) {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('escreve um email válido');
+                const { error } = await sb.auth.updateUser({ email });
+                falhou(error);
+                emailPedido = email;
+                passo.hidden = false;
+                botao.textContent = 'Confirmar o email novo';
+                $<HTMLInputElement>('#codigo-email').focus();
+                dizer(`Enviámos um código para ${email}. Vê também o spam.`);
+                return;
+            }
+            const codigo = $<HTMLInputElement>('#codigo-email').value.replace(/\D/g, '');
+            if (!/^\d{6}$/.test(codigo)) throw new Error('o código tem 6 algarismos');
+            const { data: d, error } = await sb.auth.verifyOtp({ email: emailPedido, token: codigo, type: 'email_change' });
+            falhou(error);
+            passo.hidden = true;
+            botao.textContent = 'Enviar código';
+            $<HTMLInputElement>('#email-novo').value = '';
+            $<HTMLInputElement>('#codigo-email').value = '';
+            const sessao = d.session ?? (await sb.auth.refreshSession()).data.session;
+            if (sessao) { if (perfilAtual) perfilAtual.email = sessao.user.email ?? emailPedido; mostrarPerfil(sessao); }
+            dizer(`A tua conta passou a usar ${emailPedido}.`);
+            emailPedido = '';
+        });
+    });
 
     // R526 (item 12): os relatos, com rascunhos. Escrever é só pelas funções do Supabase (guardar_rascunho, enviar_relato,
     // apagar_rascunho), que confirmam a sessão; o Worker avisa o dono de um relato enviado.
@@ -180,6 +304,7 @@ if (!contasAbertas) {
             }
             ul.append(li);
         }
+        $('[data-n-relatos]').textContent = String((lista ?? []).filter((r: { estado: string }) => r.estado !== 'rascunho').length);
         if (!ul.children.length) { const li = document.createElement('li'); li.textContent = 'Ainda não enviaste nenhum.'; ul.append(li); }
     }
 
@@ -297,7 +422,7 @@ if (!contasAbertas) {
             const r = await worker('POST', '/api/ligar/confirmar', { codigo: codigoVisto });
             reporLigar();
             campoLigar.value = '';
-            history.replaceState(null, '', location.pathname);
+            history.replaceState(null, '', `${location.pathname}#computadores`);
             dizer(`${r.nome} está ligado à tua conta. Volta ao Terminal: o sniper continua sozinho.`);
             await computadores();
         });
@@ -312,6 +437,7 @@ if (!contasAbertas) {
             return;
         }
         ul.replaceChildren();
+        $('[data-n-computadores]').textContent = String(lista.length);
         for (const d of lista) {
             const li = document.createElement('li');
             const texto = document.createElement('span');
@@ -329,7 +455,7 @@ if (!contasAbertas) {
             li.append(texto, desligar);
             ul.append(li);
         }
-        if (!lista.length) ul.append(Object.assign(document.createElement('li'), { textContent: 'Ainda não ligaste nenhum. Instala o sniper com o comando de cima.' }));
+        if (!lista.length) ul.append(Object.assign(document.createElement('li'), { textContent: 'Ainda não ligaste nenhum. Instala o sniper com o comando da Visão geral.' }));
     }
 
     // O segundo fator (TOTP).
