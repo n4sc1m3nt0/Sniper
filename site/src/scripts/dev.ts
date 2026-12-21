@@ -1,6 +1,7 @@
 // R526 (item 12): o painel do dono (/dev). Lê com a sessão do próprio dono: as regras do Supabase (e_admin) só lhe mostram tudo com o
 // papel admin e o segundo fator; o Worker confere o mesmo nos /api/dev/*.
 import { contasAbertas, supabase, emPortugues } from './supabase';
+import { emailDeBoasVindas } from '../../boas-vindas.mjs';
 
 const $ = <T extends HTMLElement = HTMLElement>(seletor: string) => document.querySelector<T>(seletor)!;
 const mensagem = $('[data-mensagem]');
@@ -41,11 +42,14 @@ else {
             if (p.estado !== 'aprovado') acoes.push(botao('Aprovar', async () => {
                 const { error: e } = await sb.from('perfis').update({ estado: 'aprovado', aprovado: new Date().toISOString() }).eq('id', p.id);
                 if (e) throw e;
-                dizer(`${p.email} aprovado: já pode gerar a chave na conta dele.`);
                 await testers();
+                // R530: o email de boas-vindas abre-se como rascunho no programa de email do dono, só se ele carregar no link
+                const link = Object.assign(document.createElement('a'), { href: emailDeBoasVindas(p.email, p.canais), textContent: 'Escrever-lhe o email de boas-vindas' });
+                mensagem.replaceChildren(`${p.email} aprovado: já pode instalar e ligar o computador. `, link);
             }));
+            if (p.estado === 'aprovado') acoes.push(botao('Email de boas-vindas', async () => { location.href = emailDeBoasVindas(p.email, p.canais); }));
             if (p.estado === 'aprovado') acoes.push(botao('Revogar', async () => {
-                if (!confirm(`Revogar ${p.email}? A chave deixa de valer já.`)) return;
+                if (!confirm(`Revogar ${p.email}? Os computadores dele ficam desligados já.`)) return;
                 await api('/api/dev/revogar', { method: 'POST', body: JSON.stringify({ email: p.email }) });
                 const { error: e } = await sb.from('perfis').update({ estado: 'revogado' }).eq('id', p.id);
                 if (e) throw e;

@@ -28,6 +28,7 @@ export function textoDeAjudaDaLinha(plataforma) {
         `Uso: ${abrir === 'sniper' ? 'sniper' : `${abrir} --`} [opções]`,
         `     ${abrir === 'sniper' ? 'sniper atualizar' : 'npm run atualizar'}   instala a versão mais recente ao lado desta e passa-lhe a tua configuração`,
         `     ${abrir === 'sniper' ? 'sniper ensaio' : 'npm run ensaio-caos -- --meu'}   ensaia o dia D com as tuas UCs no mock, com falhas de rede, sem tocar no site real`,
+        `     ${abrir === 'sniper' ? 'sniper entrar' : 'npm run entrar'}   (beta testers) liga este computador à tua conta, com um código que confirmas no site`,
         `     ${abrir === 'sniper' ? 'sniper enviar-diagnostico' : 'npm run enviar-diagnostico'}   (beta testers) mostra os teus registos sem dados pessoais e, se disseres sim, envia-os ao dono`,
         '',
         'Opções:',

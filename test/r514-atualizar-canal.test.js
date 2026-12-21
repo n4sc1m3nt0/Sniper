@@ -8,7 +8,8 @@ const { atualizar } = require('../scripts/atualizar.js');
 
 // R514 (D419, D420): o `sniper atualizar` de um beta tester continua no canal dele. Lê ~/.config/sniper/acesso.json (escrito pelo
 // instalador), vai ao latest.json do canal, que é público, sem a chave, e manda a chave só nos pedidos do zip, do .sha256 e do .sig.
-// Sem esse ficheiro, é a stable de sempre. Aqui os pedidos vão a um `obter` falso, que lê de uma pasta e regista os cabeçalhos.
+// Sem esse ficheiro, é a stable de sempre. R530: o ficheiro guarda a ligação deste computador ({ canal, token }); a troca da chave
+// antiga ({ canal, chave }) está no r530-cliente. Aqui os pedidos vão a um `obter` falso, que lê de uma pasta e regista os cabeçalhos.
 const ATUAL = '2.1.0-beta.509';
 const NOVA = '2.1.0-beta.514';
 const CHAVE = 'AbCdEf0123456789_-AbCdEf0123456789';
@@ -52,7 +53,7 @@ function mundo(/** @type {object|null} */ acesso, /** @type {Record<string, stri
 }
 
 test('514: um tester do beta atualiza para a versão do canal beta, com a chave só nos ficheiros do zip', async () => {
-    const m = mundo({ canal: 'beta', chave: CHAVE });
+    const m = mundo({ canal: 'beta', token: CHAVE });
     const r = await m.correr();
     assert.equal(r.atualizado, true);
     assert.equal(r.versao, NOVA);
@@ -80,18 +81,18 @@ test('514: um acesso.json estragado ou com um canal desconhecido não se usa: di
     }
 });
 
-test('514: uma chave recusada diz que deixou de valer, sem instalar nada', async () => {
-    const m = mundo({ canal: 'beta', chave: 'outra-chave-que-ja-nao-vale-0123' });
-    await assert.rejects(m.correr(), /chave/);
+test('514: uma ligação recusada (R530: um computador desligado) diz para correr sniper entrar, sem instalar nada', async () => {
+    const m = mundo({ canal: 'beta', token: 'outra-ligacao-que-ja-nao-vale-012' });
+    await assert.rejects(m.correr(), /sniper entrar/);
     assert.ok(!fs.readdirSync(m.mae).some(n => n.startsWith(`sniper-${NOVA}`)));
 });
 
 // R515 (D424): no canal nightly a assinatura confere-se com a chave das nightlies, e só com ela.
 test('515: um tester das nightlies só aceita o que a chave das nightlies assinou', async () => {
     const outra = require('node:crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }).toString();
-    const recusa = mundo({ canal: 'nightly', chave: CHAVE }, { SNIPER_CHAVE_NIGHTLY_PUBLICA: outra });
+    const recusa = mundo({ canal: 'nightly', token: CHAVE }, { SNIPER_CHAVE_NIGHTLY_PUBLICA: outra });
     await assert.rejects(recusa.correr(), /assinatura/);
-    const aceita = mundo({ canal: 'nightly', chave: CHAVE });
+    const aceita = mundo({ canal: 'nightly', token: CHAVE });
     const r = await atualizar({
         raiz: aceita.raiz, casa: aceita.casa, plataforma: 'darwin', uid: 501, agora: new Date('2027-01-10T12:00:00'),
         env: { SNIPER_BASE_URL: 'https://exemplo.invalid', SNIPER_CHAVE_PUBLICA: outra, SNIPER_CHAVE_NIGHTLY_PUBLICA: aceita.rel.chavePublica },

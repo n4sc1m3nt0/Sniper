@@ -104,12 +104,14 @@ test('526: os diagnósticos só para o dono, com o segundo fator', async () => {
     assert.equal((await pedirCom('/api/dev/diagnosticos', 'GET', null, mundoDoDono())).r.status, 401);
 });
 
-test('526: revogar tira a chave da D1, só para o dono, e recusa um email mal escrito', async () => {
+test('526: revogar tira a chave da D1 e desliga os computadores (R530), só para o dono, e recusa um email mal escrito', async () => {
     const ok = await pedirCom('/api/dev/revogar', 'POST', jwt(DONO), mundoDoDono(), { email: 'Tester@Exemplo.invalid' });
     assert.equal(ok.r.status, 200);
-    assert.equal(ok.d1.length, 1);
+    assert.equal(ok.d1.length, 2);
     assert.match(ok.d1[0].sql, /^UPDATE testers SET estado = 'revogado', chave_sha256 = NULL WHERE email = \?1$/);
     assert.deepEqual(ok.d1[0].a, ['tester@exemplo.invalid']);
+    assert.match(ok.d1[1].sql, /^DELETE FROM dispositivos WHERE email = \?1$/);
+    assert.deepEqual(ok.d1[1].a, ['tester@exemplo.invalid']);
     assert.equal((await pedirCom('/api/dev/revogar', 'POST', jwt(), mundoDoDono(), { email: 'a@b.pt' })).r.status, 403);
     assert.equal((await pedirCom('/api/dev/revogar', 'POST', jwt(DONO), mundoDoDono(), { email: 'nao é email' })).r.status, 400);
 });

@@ -3,9 +3,11 @@ import Base from '../layouts/Base.astro';
 import { CONTACTO_TESTERS } from '../dados';
 // R521 (D431): a conta dos beta testers. Entra-se com uma passkey; o código por email serve para a primeira vez e para recuperar o
 // acesso; a palavra-passe só existe com o segundo fator. Tudo o que esta página mostra vem do Supabase com a sessão da própria
-// pessoa, e as regras da base de dados decidem o que ela vê. A chave de download pede-se ao Worker (`/api/conta/chave`).
+// pessoa, e as regras da base de dados decidem o que ela vê.
+// R530: nunca há uma chave para copiar. O instalador e o `sniper entrar` mostram um código; em /ligar (o Worker manda para aqui, com
+// ?ligar=<código>) a pessoa confirma-o e o computador fica ligado à conta. A conta lista e desliga os seus computadores.
 ---
-<Base titulo="A tua conta" descricao="A conta dos beta testers do sniper: o teu acesso, a tua chave e a segurança da conta." pagina="conta">
+<Base titulo="A tua conta" descricao="A conta dos beta testers do sniper: o teu acesso, os teus computadores e a segurança da conta." pagina="conta">
 <div class="pagina leitura conta">
   <h1 class="cabeca-pagina entra"><span class="brilho">A tua conta</span></h1>
   <noscript><p class="entrada">A conta precisa de JavaScript ligado.</p></noscript>
@@ -15,6 +17,7 @@ import { CONTACTO_TESTERS } from '../dados';
   <section data-vista="entrar" hidden aria-labelledby="titulo-entrar">
     <h2 id="titulo-entrar" class="saltar-leitor">Entrar</h2>
     <p class="entrada">Para quem testa as versões beta. Ainda não tens conta? <a href="/testers">Inscreve-te</a>.</p>
+    <p class="caixa-conta destaque" data-ligar-depois hidden>Entra para ligar o teu computador à conta. O código que o Terminal mostrou fica guardado nesta página.</p>
     <div class="caixa-conta">
       <button type="button" class="botao" data-passkey-entrar>Entrar com passkey</button>
       <p class="nota">Com o Face ID, o Touch ID, uma chave física ou o teu gestor de palavras-passe.</p>
@@ -66,22 +69,36 @@ import { CONTACTO_TESTERS } from '../dados';
       <dt>Canais</dt><dd data-canais></dd>
       <dt>Sistema</dt><dd data-sistema></dd>
     </dl>
-    <p data-pendente hidden>A tua inscrição está à espera de aprovação. Quando for aprovada, recebes um email e a chave passa a estar aqui.</p>
+    <p data-pendente hidden>A tua inscrição está à espera de aprovação. Quando for aprovada, recebes um email e podes instalar o sniper.</p>
     <p data-revogado hidden>O teu acesso foi revogado. Se achas que é um engano, escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>.</p>
-    <div data-chave hidden>
-      <p>A chave instala e atualiza as versões dos teus canais. Gerar uma nova faz a anterior deixar de valer: o sniper que já instalaste pede-ta no próximo <code>sniper atualizar</code>.</p>
-      <button type="button" class="botao" data-gerar-chave>Gerar a minha chave</button>
-      <div data-chave-nova hidden>
-        <div class="comando">
-          <pre id="comando-chave"></pre>
-          <button type="button" class="copiar" data-copiar="comando-chave" aria-label="Copiar o comando" title="Copiar">
-            <svg class="copia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
-            <svg class="feito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          </button>
-          <span class="saltar-leitor" role="status" aria-live="polite" data-estado-copia></span>
-        </div>
-        <p class="nota">Só a mostramos agora: guardamos apenas uma impressão digital dela. Cola o comando no Terminal (macOS ou Linux). O resto está no <a href="/testers/guia">guia dos testers</a>.</p>
+
+    <section class="caixa-conta destaque caixa-ligar" id="ligar" data-ligar hidden aria-labelledby="titulo-ligar">
+      <h2 id="titulo-ligar">Ligar um computador</h2>
+      <form class="inscricao" data-form-ligar novalidate>
+        <label for="codigo-ligar">O código que o Terminal mostra</label>
+        <input id="codigo-ligar" name="codigo" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH">
+        <p class="nota" data-ligar-nome hidden></p>
+        <button type="submit" data-botao-ligar>Ver o computador</button>
+      </form>
+      <p class="nota">Só confirmes um código que tu próprio pediste, no teu computador. Quem tiver o código não precisa da tua palavra-passe: liga-se com a tua conta.</p>
+    </section>
+
+    <div data-instalar hidden>
+      <h2>Instalar</h2>
+      <p>Cola isto no Terminal (macOS ou Linux). O instalador mostra-te um código: confirma-o aqui, na tua conta, e o computador fica ligado. Não há chaves para copiar nem guardar.</p>
+      <div class="comando">
+        <pre id="comando-instalar">curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash</pre>
+        <button type="button" class="copiar" data-copiar="comando-instalar" aria-label="Copiar o comando" title="Copiar">
+          <svg class="copia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+          <svg class="feito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+        <span class="saltar-leitor" role="status" aria-live="polite" data-estado-copia></span>
       </div>
+      <p class="nota">Já tens o sniper instalado? Corre <code>sniper entrar</code> para ligar este computador. O resto está no <a href="/testers/guia">guia dos testers</a>.</p>
+
+      <h2>Os teus computadores</h2>
+      <p>Cada computador tem a sua ligação, guardada só nele. Desligar um faz esse computador deixar de receber versões novas, sem mexer nos outros.</p>
+      <ul class="lista-conta" data-dispositivos></ul>
     </div>
 
     <h2>Relatar um problema</h2>
@@ -134,7 +151,7 @@ import { CONTACTO_TESTERS } from '../dados';
     </div>
 
     <h2>Sair da beta</h2>
-    <p>Apaga a tua conta e os teus dados, e a tua chave deixa de valer no mesmo instante. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
+    <p>Apaga a tua conta e os teus dados, e os teus computadores ficam desligados no mesmo instante. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
     <button type="button" class="perigo" data-apagar>Apagar a minha conta</button>
   </section>
 

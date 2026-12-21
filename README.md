@@ -6,10 +6,10 @@ Inscrição em turmas no [InforEstudante](https://inforestudante.uc.pt) (Univers
 
 Enquanto os outros atualizam a página sem parar, com o coração aos saltos, tu já tens o horário feito.
 
-**Ainda não há uma versão stable**, por isso ainda não há instalação pública: por agora, o sniper é só para os beta testers. Inscreve-te em https://rodrigonascimento.dev/testers; quando o acesso for aprovado, recebes por email a tua chave e instalas com:
+**Ainda não há uma versão stable**, por isso ainda não há instalação pública: por agora, o sniper é só para os beta testers. Inscreve-te em https://rodrigonascimento.dev/testers; quando o acesso for aprovado (o dono aprova no painel `/dev` do site, também a si próprio), instalas com o comando abaixo. O instalador mostra um código: confirma-o na tua conta, em https://rodrigonascimento.dev/ligar, e o computador fica ligado. Não há chaves para copiar.
 
 ```bash
-curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave <a tua chave>
+curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash
 ```
 
 Quando sair a primeira versão stable, instala-se com um comando, no macOS e no Linux:

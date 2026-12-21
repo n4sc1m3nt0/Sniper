@@ -1,6 +1,6 @@
 'use strict';
 // R515 (D422): `sniper enviar-diagnostico`, a 2.ª exceção ao «tudo local» (a 1.ª é o aviso de versão nova, D414). Só para beta testers,
-// com a chave que o instalador guardou em ~/.config/sniper/acesso.json.
+// com a ligação deste computador (R530; até à R529, a chave), guardada em ~/.config/sniper/acesso.json.
 // 1. Junta o que ajuda a perceber um problema: a versão, o canal, o sistema, o Node, o fim do agendador.log e os ficheiros de estado.
 //    Nunca lê as credenciais, o ficheiro da sessão nem o config.json (que tem o tópico do ntfy).
 // 2. Tira o que identifica: o nome e o número do cabeçalho do site, qualquer número com 9 ou mais algarismos, os emails, os caminhos da
@@ -12,7 +12,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { baseUrlDoInstalador } = require('../src/releases.js');
 const { anonimizar } = require('../src/diagnosticoHost.js');
-const { lerAcesso } = require('./atualizar.js');
+const { lerAcesso } = require('./ligar.js');
 
 const LINHAS_DO_REGISTO = 200;
 const MAX_POR_FICHEIRO = 200 * 1024;
@@ -83,7 +83,7 @@ function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chav
 async function enviarDiagnostico({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, escrever = t => console.log(t), perguntar, pedir = fetch, agora = new Date() }) {
     const acesso = lerAcesso(casa);
     if (!acesso) throw new Error('o envio de diagnósticos é só para os beta testers (inscreve-te em https://rodrigonascimento.dev/testers). Se precisas de ajuda, escreve ao dono.');
-    const d = montarDiagnostico({ raiz, casa, agora, chave: acesso.chave, acesso });
+    const d = montarDiagnostico({ raiz, casa, agora, chave: acesso.segredo, acesso });
     const texto = JSON.stringify(d, null, 2);
     escrever(texto);
     escrever('');
@@ -95,7 +95,7 @@ async function enviarDiagnostico({ raiz = path.join(__dirname, '..'), casa = os.
         return { enviado: false };
     }
     const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8'))).replace(/\/$/, '');
-    const r = await pedir(`${base}/api/diagnostico`, { method: 'POST', body: texto, headers: { authorization: `Bearer ${acesso.chave}`, 'content-type': 'application/json' } });
+    const r = await pedir(`${base}/api/diagnostico`, { method: 'POST', body: texto, headers: { authorization: `Bearer ${acesso.segredo}`, 'content-type': 'application/json' } });
     let corpo = {};
     try { corpo = JSON.parse(await r.text()); } catch { /* fica vazio */ }
     const codigo = /** @type {any} */ (corpo).codigo;

@@ -15,6 +15,11 @@ set -euo pipefail
 # Com a chave, o canal é o beta (ou o nightly), em ${BASE_URL}/beta/. O latest.json do canal é público; a chave só vai nos pedidos dos
 # zips, num cabeçalho lido de um ficheiro temporário (nunca na linha de comandos, onde o ps a mostraria), e nunca se imprime. Fica em
 # ~/.config/sniper/acesso.json (só legível por ti) para o `sniper atualizar` continuar no mesmo canal.
+# R530 (o dono: «Avança com tudo»): já não há chaves para copiar. O instalador do beta (o lançador publica-o em beta/ com o canal beta
+# por omissão) liga este computador à tua conta antes de descarregar: pede uma ligação ao site, mostra um código e o endereço
+# ${BASE_URL}/ligar, abre-o no browser e espera que confirmes o código na tua conta. A ligação deste computador fica em acesso.json
+# ({ canal, token }), com os mesmos cuidados da chave. O --chave ainda funciona, na transição: o `sniper atualizar` troca-a.
+#   curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash [-s -- --canal nightly]
 
 BASE_URL="${SNIPER_BASE_URL:-https://rodrigonascimento.dev}"
 NODE_DIST="${SNIPER_NODE_DIST:-https://nodejs.org/dist}"
@@ -23,6 +28,10 @@ CHAVE_OFICIAL='-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
 -----END PUBLIC KEY-----'
 CHAVE_PUBLICA="${SNIPER_CHAVE_PUBLICA:-$CHAVE_OFICIAL}"
+# R530: o site das contas (o mesmo domínio; noutro só nos testes).
+CONTA_URL="${SNIPER_CONTA_URL:-$BASE_URL}"
+# R530: o canal sem --canal. O lançador muda esta linha (e só esta) no instalador que publica em beta/ (src/releases.js, instaladorDoCanal).
+CANAL_POR_OMISSAO="stable"
 # R515 (D424): as nightlies são assinadas no CI com uma chave só delas (scripts/configurar-nightly.js escreve aqui a pública). O canal
 # nightly só aceita esta; o stable e o beta nunca a aceitam.
 CHAVE_NIGHTLY='-----BEGIN PUBLIC KEY-----
@@ -33,41 +42,48 @@ erro() { printf 'sniper: %s\n' "$1" >&2; exit 1; }
 precisa() { command -v "$1" >/dev/null 2>&1 || erro "falta o comando «$1». $2"; }
 
 # 0. O canal e a chave (R514). Tudo se confere antes de descarregar o que quer que seja.
-canal="stable"
+canal="$CANAL_POR_OMISSAO"
 chave=""
+token=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --chave) [ $# -ge 2 ] || erro "falta a chave depois de --chave."; chave="$2"; shift 2 ;;
         --chave=*) chave="${1#--chave=}"; shift ;;
         --canal) [ $# -ge 2 ] || erro "falta o canal depois de --canal."; canal="$2"; shift 2 ;;
         --canal=*) canal="${1#--canal=}"; shift ;;
-        *) erro "não conheço a opção «$1». Usa: bash -s -- --chave <chave> [--canal nightly]" ;;
+        *) erro "não conheço a opção «$1». Usa: bash -s -- [--canal nightly]" ;;
     esac
 done
 [ -n "$chave" ] && [ "$canal" = "stable" ] && canal="beta"
 case "$canal" in stable|beta|nightly) ;; *) erro "não há o canal «${canal}»: os canais são stable, beta e nightly." ;; esac
-if [ "$canal" != "stable" ]; then
-    [ -n "$chave" ] || erro "o canal ${canal} é só para os beta testers: instala com a tua chave (--chave). Inscreve-te em https://rodrigonascimento.dev/testers."
+if [ -n "$chave" ]; then
     case "$chave" in *[!A-Za-z0-9_-]*) erro "a chave não está bem escrita: copia-a outra vez do email." ;; esac
     [ "${#chave}" -ge 20 ] || erro "a chave não está bem escrita: copia-a outra vez do email."
-    CANAL_URL="${BASE_URL}/${canal}"
-    [ "$canal" = "nightly" ] && CHAVE_PUBLICA="${SNIPER_CHAVE_NIGHTLY_PUBLICA:-$CHAVE_NIGHTLY}"
-else
-    CANAL_URL="${BASE_URL}"
 fi
+# O endereço e a chave de assinatura do canal (também depois de ligar: a conta pode não ter as nightlies).
+escolher_canal() {
+    if [ "$canal" != "stable" ]; then
+        CANAL_URL="${BASE_URL}/${canal}"
+        if [ "$canal" = "nightly" ]; then CHAVE_PUBLICA="${SNIPER_CHAVE_NIGHTLY_PUBLICA:-$CHAVE_NIGHTLY}"; else CHAVE_PUBLICA="${SNIPER_CHAVE_PUBLICA:-$CHAVE_OFICIAL}"; fi
+    else
+        CANAL_URL="${BASE_URL}"
+    fi
+}
+escolher_canal
 
 precisa curl "Instala-o e volta a correr este comando."
 precisa unzip "Instala-o e volta a correr este comando."
 precisa tar "Instala-o e volta a correr este comando."
 
 tmp="$(mktemp -d)"
+chmod 700 "$tmp"
 trap 'rm -rf "$tmp"' EXIT
-# Descarrega um ficheiro da release; nos canais fechados, com a chave num cabeçalho lido de um ficheiro só nosso.
+# Descarrega um ficheiro da release; nos canais fechados, com a ligação (ou a chave antiga) num cabeçalho lido de um ficheiro só nosso.
 if [ -n "$chave" ]; then
     (umask 077; printf 'Authorization: Bearer %s\n' "$chave" > "${tmp}/cabecalho")
 fi
 descarregar_zip() {
-    if [ -n "$chave" ]; then curl -fsSL -H "@${tmp}/cabecalho" "$1" -o "$2"; else curl -fsSL "$1" -o "$2"; fi
+    if [ -f "${tmp}/cabecalho" ]; then curl -fsSL -H "@${tmp}/cabecalho" "$1" -o "$2"; else curl -fsSL "$1" -o "$2"; fi
 }
 
 sha256_de() {
@@ -120,6 +136,69 @@ else
     export PATH
 fi
 
+# 1b. R530: num canal fechado sem chave, liga este computador à conta do tester. O segredo do pedido e a ligação ficam em ficheiros
+#     só nossos (nunca na linha de comandos nem no ecrã); o Node lê e escreve o JSON.
+ligar_computador() {
+    local nome_pc lido codigo url_ligar intervalo voltas i estado
+    nome_pc="$(hostname 2>/dev/null || echo computador)"
+    nome_pc="${nome_pc%.local}"
+    (umask 077; node -e 'process.stdout.write(JSON.stringify({ nome: process.argv[1] }))' "$nome_pc" > "${tmp}/nome.json")
+    curl -fsS -X POST -H 'content-type: application/json' --data-binary "@${tmp}/nome.json" "${CONTA_URL}/api/ligar/pedido" -o "${tmp}/pedido.json" \
+        || erro "não consegui pedir ao site a ligação deste computador. Confirma a ligação à internet e tenta de novo."
+    lido="$(umask 077; node -e '
+        const fs = require("fs");
+        const j = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+        const intervalo = Math.max(1, Math.min(30, Number(j.intervalo) || 3));
+        if (!/^[A-Za-z0-9_-]{43}$/.test(j.pedido) || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j.codigo) || !/^https?:\/\/[^\s"$`\\]+$/.test(j.url)) process.exit(1);
+        fs.writeFileSync(process.argv[2], JSON.stringify({ pedido: j.pedido }), { mode: 0o600 });
+        process.stdout.write([j.codigo, j.url, intervalo, Math.ceil((Number(j.expira) || 600) / intervalo)].join(" "));
+    ' "${tmp}/pedido.json" "${tmp}/segredo.json" 2>/dev/null)" || erro "a resposta do site ao pedido de ligação não se percebe: não instalei nada."
+    set -- $lido
+    codigo="$1"; url_ligar="$2"; intervalo="$3"; voltas="$4"
+    echo ""
+    echo "Para ligar este computador (${nome_pc}) à tua conta de beta tester, abre ${url_ligar}"
+    echo "e confirma o código:  ${codigo}"
+    echo ""
+    case "$(uname -s)" in
+        Darwin) open "$url_ligar" >/dev/null 2>&1 || true ;;
+        Linux) if command -v xdg-open >/dev/null 2>&1; then xdg-open "$url_ligar" >/dev/null 2>&1 || true; fi ;;
+    esac
+    echo "Fico à espera da confirmação (o código vale 10 minutos)..."
+    i=0
+    estado=""
+    while [ "$i" -lt "$voltas" ]; do
+        sleep "$intervalo"
+        estado="$(curl -sS -o "${tmp}/token.json" -w '%{http_code}' -X POST -H 'content-type: application/json' --data-binary "@${tmp}/segredo.json" "${CONTA_URL}/api/ligar/token" 2>/dev/null || true)"
+        case "$estado" in
+            202) i=$((i + 1)) ;;
+            201) break ;;
+            404) break ;;
+            *) erro "o site respondeu «${estado}» à espera da confirmação: volta a correr o comando." ;;
+        esac
+    done
+    [ "$estado" = "201" ] || erro "o código passou dos 10 minutos sem ser confirmado: volta a correr o comando para teres outro."
+    lido="$(umask 077; node -e '
+        const fs = require("fs");
+        const j = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+        if (typeof j.token !== "string" || !/^[A-Za-z0-9_-]{20,200}$/.test(j.token)) process.exit(1);
+        const canais = Array.isArray(j.canais) ? j.canais.map(String) : ["beta"];
+        const canal = canais.includes(process.argv[3]) ? process.argv[3] : "beta";
+        fs.writeFileSync(process.argv[2], "Authorization: Bearer " + j.token + "\n", { mode: 0o600 });
+        fs.writeFileSync(process.argv[4], JSON.stringify({ canal, token: j.token }) + "\n", { mode: 0o600 });
+        process.stdout.write(canal);
+    ' "${tmp}/token.json" "${tmp}/cabecalho" "$canal" "${tmp}/acesso.json" 2>/dev/null)" || erro "a resposta do site à confirmação não se percebe: não instalei nada."
+    rm -f "${tmp}/token.json" "${tmp}/segredo.json" "${tmp}/pedido.json"
+    if [ "$lido" != "$canal" ]; then
+        echo "A tua conta não tem as nightlies: instalo a versão do canal beta."
+        canal="$lido"
+        escolher_canal
+    fi
+    echo "Ligado. Este computador recebe as versões do canal ${canal}."
+}
+if [ "$canal" != "stable" ] && [ -z "$chave" ]; then
+    ligar_computador
+fi
+
 # 2. A versão: a pedida em SNIPER_VERSAO, ou a do latest.json do R2. O nome do zip é sempre sniper-v<versão>.zip; um latest.json que
 #    diga outro não passa.
 if [ -n "${SNIPER_VERSAO:-}" ]; then
@@ -146,7 +225,7 @@ destino="${HOME}/sniper"
 # 4. Descarregar e conferir o sha256 e a assinatura antes de extrair.
 echo "A descarregar o sniper ${versao}..."
 SEM_ACESSO=""
-[ -n "$chave" ] && SEM_ACESSO=" Se a chave foi recusada, confirma-a no email ou pede outra."
+[ -f "${tmp}/cabecalho" ] && SEM_ACESSO=" Se o acesso foi recusado, confirma na tua conta que a inscrição está aprovada e volta a correr o comando."
 descarregar_zip "${CANAL_URL}/${nome}" "${tmp}/${nome}" || erro "não consegui descarregar ${nome}.${SEM_ACESSO}"
 descarregar_zip "${CANAL_URL}/${nome}.sha256" "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
 esperado="$(awk '{ print $1; exit }' "${tmp}/${nome}.sha256")"
@@ -167,9 +246,14 @@ echo "assinatura conferida."
 unzip -q "${tmp}/${nome}" -d "${tmp}/sniper"
 mv "${tmp}/sniper" "$destino"
 echo "sniper ${versao} instalado em ${destino}."
-if [ -n "$chave" ]; then
+if [ -f "${tmp}/acesso.json" ] || [ -n "$chave" ]; then
     mkdir -p "${HOME}/.config/sniper"
-    (umask 077; printf '{"canal":"%s","chave":"%s"}\n' "$canal" "$chave" > "${HOME}/.config/sniper/acesso.json")
+    chmod 700 "${HOME}/.config/sniper"
+    if [ -f "${tmp}/acesso.json" ]; then
+        mv "${tmp}/acesso.json" "${HOME}/.config/sniper/acesso.json"
+    else
+        (umask 077; printf '{"canal":"%s","chave":"%s"}\n' "$canal" "$chave" > "${HOME}/.config/sniper/acesso.json")
+    fi
     chmod 600 "${HOME}/.config/sniper/acesso.json"
     echo "Canal ${canal}: o sniper atualizar vai buscar as versões deste canal."
 fi

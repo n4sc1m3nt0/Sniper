@@ -19,7 +19,8 @@ function ambiente({ aviso = true, falha = false } = {}) {
         DIAGNOSTICOS: { put: async () => {} },
         ASSETS: { fetch: async () => new Response('site') },
         TESTERS: {
-            prepare: () => ({ bind: (/** @type {any[]} */ ...a) => ({ first: async () => (a[0] === sha(TESTER) ? { canais: 'beta', email: 'beta@exemplo.invalid' } : null) }) })
+            // R530: o Worker procura primeiro um computador ligado com este sha256 e regista-lhe o último uso
+            prepare: () => ({ bind: (/** @type {any[]} */ ...a) => ({ first: async () => (a[0] === sha(TESTER) ? { id: 'x', canais: 'beta', email: 'beta@exemplo.invalid' } : null), run: async () => ({ meta: { changes: 1 } }) }) })
         },
         ...(aviso ? { AVISO: { send: async (/** @type {any} */ e) => { if (falha) throw new Error('E_DELIVERY_FAILED'); enviados.push(e); } }, AVISO_PARA: 'dono@exemplo.invalid' } : {})
     };

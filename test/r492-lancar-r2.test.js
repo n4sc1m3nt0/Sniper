@@ -20,7 +20,7 @@ const CHANGELOG = `# Changelog\n\n## Round 493 — uma beta (v${VB})\n\n- Beta.\
 const temp = (/** @type {string} */ nome) => fs.mkdtempSync(path.join(os.tmpdir(), `sniper-r492-${nome}-`));
 
 function instalarFalso(chave = PAR.publicaPem) {
-    return `#!/usr/bin/env bash\nBASE_URL="\${SNIPER_BASE_URL:-${BASE}}"\nCHAVE_OFICIAL='${chave.trim()}'\n`;
+    return `#!/usr/bin/env bash\nBASE_URL="\${SNIPER_BASE_URL:-${BASE}}"\nCHAVE_OFICIAL='${chave.trim()}'\nCANAL_POR_OMISSAO="stable"\n`;
 }
 
 /**
@@ -268,6 +268,13 @@ test('514: o beta vai todo para beta/, o latest.json por último, e a raiz (stab
     assert.deepEqual(m.envios, [`beta/sniper-v${VB}.zip`, `beta/sniper-v${VB}.zip.sha256`, `beta/sniper-v${VB}.zip.sig`, 'beta/NOTAS.md', 'beta/instalar.sh', 'beta/latest.json', `notas/sniper-v${VB}.md`, 'releases.json']);
     assert.deepEqual([...m.bucket.keys()].filter(k => !k.startsWith('beta/')).sort(), [`notas/sniper-v${VB}.md`, 'releases.json'], 'na raiz, só o histórico e as notas');
     assert.ok(m.chamadas.some(c => / r2 object get .*beta\/sniper-v.*\.zip /.test(c)), 'conferiu o zip no R2');
+    assert.match(String(m.bucket.get('beta/instalar.sh')), /^CANAL_POR_OMISSAO="beta"$/m, 'R530: o instalador do beta já é do canal beta');
+});
+
+test('530: o instalador da raiz (stable) continua com o canal stable por omissão', async () => {
+    const m = mundo();
+    await L.lancar({ ...m.opcoes, canal: 'stable' });
+    assert.match(String(m.bucket.get('instalar.sh')), /^CANAL_POR_OMISSAO="stable"$/m);
 });
 
 test('514: no beta, um zip adulterado no R2 também se apanha', async () => {

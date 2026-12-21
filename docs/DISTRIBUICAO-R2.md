@@ -118,17 +118,21 @@ aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-con
   com `node scripts/reconstruir-historico.js`, que recusa substituir um `releases.json` que já exista.
 - **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na
   D1 `sniper-testers` (ligação `TESTERS`, tabela em `site/migracoes/`) como `pendente`. Tem um campo-armadilha para robôs.
-- **Aviso de inscrição** (R519, D429): cada inscrição nova manda um email ao dono, com o comando para aprovar. Sai pela
+- **Aviso de inscrição** (R519, D429): cada inscrição nova manda um email ao dono, com o endereço do painel `/dev`. Sai pela
   ligação `send_email` `AVISO` do Worker; o destino é o segredo `AVISO_PARA` (o endereço verificado do Email Routing).
   Para mudar o destino: `npx wrangler secret put AVISO_PARA` na pasta `site/`, com um endereço verificado no Email Routing.
-- **Aprovar:** `npm run testers -- listar | aprovar <email> [--nightly] [--sem-rascunho] | revogar <email> | apagar <email>`
-  (só o dono, porque a chave aparece no terminal). O `aprovar` gera a chave, guarda só o sha256 e mostra o email de
-  boas-vindas inteiro: a chave, o comando do canal certo, o `sniper atualizar`, o `sniper enviar-diagnostico` e o guia
-  `/testers/guia` (R518, D428). No Mac abre-o como rascunho no programa de email; o dono confere e envia. Uma chave
-  perdida não se recupera: aprova-se outra vez.
-- **No computador do tester:** `curl -fsSL …/beta/instalar.sh | bash -s -- --chave <chave> [--canal nightly]`. A chave
-  vai num cabeçalho lido de um ficheiro (nunca na linha de comandos) e fica em `~/.config/sniper/acesso.json` (modo 600).
-  O `sniper atualizar` segue o canal e a chave desse ficheiro; o aviso de versão nova lê só o canal.
+- **Aprovar** (R530): só no painel `/dev` do site (o perfil no Supabase). Depois de aprovar, o painel dá um link que abre o email de
+  boas-vindas como rascunho no programa de email do dono (`site/boas-vindas.mjs`). O `npm run testers` já não aprova: lista os
+  computadores ligados e as chaves antigas, revoga e apaga (`listar | revogar <email> | apagar <email> | diagnostico <código>`).
+- **Ligar um computador** (R530): o `beta/instalar.sh` (o lançador publica-o com `CANAL_POR_OMISSAO="beta"`) e o `sniper entrar`
+  pedem uma ligação (`POST /api/ligar/pedido`), mostram um código de 8 letras e o endereço `/ligar`, e esperam (`POST
+  /api/ligar/token`) que a pessoa o confirme na conta (`/api/ligar/ver`, `/api/ligar/confirmar`: sessão do Supabase, perfil aprovado,
+  segundo fator para quem entrou com a palavra-passe). O pedido vale 10 minutos. A ligação do computador fica em
+  `~/.config/sniper/acesso.json` (`{ canal, token }`, modo 600), vai num cabeçalho lido de um ficheiro e nunca se mostra. Na D1
+  ficam só os sha256 (tabelas `ligacoes` e `dispositivos`, `site/migracoes/0002_ligacoes.sql`). A conta lista os computadores e
+  desliga cada um; revogar no `/dev` ou apagar a conta desliga-os todos.
+- **Chaves antigas** (R514 a R529): continuam a abrir os zips na transição. O `sniper atualizar` troca-a sozinho pela ligação do
+  computador (`POST /api/ligar/trocar`), e a chave deixa de valer. O `--chave` do instalador ainda funciona; sai numa ronda futura.
 - **Contagem:** o `blob4` passa a ser o canal. A chave, o sha e o email nunca entram.
 
 ## As nightlies (R515, D424)
@@ -144,7 +148,7 @@ aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-con
   o instalador, nunca por cima de um ficheiro com versão, e o `latest.json` só depois do zip. A chave das releases não está no CI.
 - **Renovar as chaves:** `node scripts/configurar-nightly.js` no Mac (precisa do `gh` e do `wrangler` com sessão), depois commit e push
   do `instalar.sh`. Quem tem uma nightly assinada com a chave antiga reinstala.
-- **Testers:** aprovar com `npm run testers -- aprovar <email> --nightly`; instalam com o `beta/instalar.sh` e `--canal nightly`.
+- **Testers:** os canais vêm do perfil no Supabase (o dono muda-os no painel); instalam com o `beta/instalar.sh` e `-s -- --canal nightly`, ou passam às nightlies com `sniper entrar --canal nightly`.
 
 ## Os diagnósticos dos testers (R515, D422, D425)
 

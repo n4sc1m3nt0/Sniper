@@ -32,10 +32,11 @@ test('518: cada separador trata do seu assunto', () => {
     assert.match(beta, /href="\/testers\/guia"/);
 });
 
-test('518: o guia dos testers cobre instalar, atualizar, diagnóstico, a chave e sair, e está no sitemap', () => {
+test('518: o guia dos testers cobre instalar, ligar o computador (R530), atualizar, diagnóstico e sair, e está no sitemap', () => {
     const guia = ler('src/pages/testers/guia.astro');
-    for (const t of ['beta/instalar.sh | bash -s -- --chave', '--canal nightly', 'sniper atualizar', 'sniper enviar-diagnostico', 'CONTACTO_TESTERS', 'Sair da beta']) assert.ok(guia.includes(t), t);
+    assert.ok(!guia.includes('--chave'), 'R530: já não há chaves para copiar');
+    for (const t of ['beta/instalar.sh | bash</pre>', 'href="/ligar"', 'sniper entrar', '--canal nightly', 'sniper atualizar', 'sniper enviar-diagnostico', 'CONTACTO_TESTERS', 'Sair da beta']) assert.ok(guia.includes(t), t);
     assert.ok(ler('public/sitemap.txt').includes('https://rodrigonascimento.dev/testers/guia'));
     assert.match(ler('src/pages/testers/obrigado.astro'), /testers\/guia/);
-    assert.match(ler('src/components/Instalacao.astro'), /testers\/guia/, 'quem já tem a chave encontra o guia');
+    assert.match(ler('src/components/Instalacao.astro'), /testers\/guia/, 'quem já tem o acesso aprovado encontra o guia');
 });

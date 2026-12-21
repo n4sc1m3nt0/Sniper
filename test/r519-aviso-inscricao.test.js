@@ -48,7 +48,7 @@ async function inscrever(/** @type {Record<string, string>} */ campos, env = amb
 }
 const NOVA = { email: 'Nova@Exemplo.Invalid', sistema: 'linux', aceito: 'sim' };
 
-test('519: uma inscrição nova manda um email ao dono, com o email, o sistema e o comando para aprovar', async () => {
+test('519: uma inscrição nova manda um email ao dono, com o email, o sistema e onde aprovar (o /dev, desde a R530)', async () => {
     const { r, env, ctx } = await inscrever(NOVA);
     assert.equal(r.status, 303);
     assert.equal(ctx.espera.length, 1, 'o envio corre depois da resposta (waitUntil)');
@@ -59,7 +59,8 @@ test('519: uma inscrição nova manda um email ao dono, com o email, o sistema e
     assert.match(m.subject, /inscri/i);
     assert.match(m.text, /nova@exemplo\.invalid/);
     assert.match(m.text, /Linux/);
-    assert.match(m.text, /npm run testers -- aprovar nova@exemplo\.invalid/);
+    assert.match(m.text, /https:\/\/rodrigonascimento\.dev\/dev/);
+    assert.doesNotMatch(m.text, /testers -- aprovar/);
 });
 
 test('519: uma inscrição repetida ou de um robô não avisa', async () => {

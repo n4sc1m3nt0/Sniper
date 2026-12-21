@@ -83,8 +83,9 @@ test('514: --canal nightly com a chave vai à pasta nightly', () => {
     assert.equal(JSON.parse(fs.readFileSync(path.join(c.casa, '.config', 'sniper', 'acesso.json'), 'utf8')).canal, 'nightly');
 });
 
-test('514: um canal fechado sem chave, um canal desconhecido, uma chave mal formada ou uma opção estranha param antes de descarregar', () => {
-    for (const args of [['--canal', 'beta'], ['--canal', 'alpha', '--chave', CHAVE], ['--chave', 'curta'], ['--chave', 'tem espaços e $(coisas) 0123456789'], ['--qualquer']]) {
+test('514: um canal desconhecido, uma chave mal formada ou uma opção estranha param antes de descarregar', () => {
+    // R530: um canal fechado sem chave já não para aqui: liga o computador à conta (r530-instalar-ligar)
+    for (const args of [['--canal', 'alpha', '--chave', CHAVE], ['--chave', 'curta'], ['--chave', 'tem espaços e $(coisas) 0123456789'], ['--qualquer']]) {
         const c = cenario();
         const r = instalar(c, args);
         assert.notEqual(r.status, 0, args.join(' '));

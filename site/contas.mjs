@@ -1,5 +1,5 @@
 // R521 (D431): o lado do Worker das contas dos testers. As contas vivem no Supabase; os downloads continuam aqui, na Cloudflare.
-// O portal pede a chave de download (`POST /api/conta/chave`) e apaga a conta (`DELETE /api/conta`) com a sua sessão do Supabase.
+// O portal apaga a conta (`DELETE /api/conta`) com a sua sessão do Supabase; os computadores ligam-se à conta em ligacoes.mjs (R530).
 // Uma sessão só vale se o JWT estiver assinado por uma das chaves públicas do projeto (JWKS), dentro da validade, do emissor certo e
 // de alguém com sessão. O perfil lê-se com a sessão da própria pessoa, para as regras do Supabase (RLS) decidirem o que vê.
 
@@ -60,7 +60,7 @@ export async function sessao(pedido, env) {
 }
 
 /** O perfil, lido com a sessão da pessoa. @param {any} env @param {{ id: string, token: string }} s */
-async function perfil(env, s) {
+export async function perfil(env, s) {
     const r = await globalThis.fetch(`${env.SUPABASE_URL}/rest/v1/perfis?select=email,sistema,estado,canais,criado&id=eq.${s.id}`, {
         headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}`, accept: 'application/json' }
     });
@@ -68,34 +68,17 @@ async function perfil(env, s) {
     return (await r.json())?.[0] ?? null;
 }
 
-const hex = async (/** @type {string} */ t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+// R530: o portal já não gera chaves (`POST /api/conta/chave` saiu); cada computador liga-se à conta em ligacoes.mjs.
 
-/** `POST /api/conta/chave`: uma chave nova para um tester aprovado; a anterior deixa de valer. @param {Request} pedido @param {any} env */
-export async function novaChave(pedido, env) {
-    const s = await sessao(pedido, env);
-    if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
-    // A palavra-passe é a forma mais fraca de entrar: sem o segundo fator, não dá a chave (D431).
-    if (s.metodos.includes('password') && s.aal !== 'aal2') return responder(403, { erro: 'entraste com a palavra-passe: confirma o segundo fator primeiro' });
-    const p = await perfil(env, s);
-    if (!p) return responder(403, { erro: 'não encontrei o teu perfil' });
-    if (p.estado !== 'aprovado') return responder(403, { erro: 'o teu acesso ainda não foi aprovado' });
-    const canais = (Array.isArray(p.canais) ? p.canais : ['beta']).filter(c => c === 'beta' || c === 'nightly');
-    const bytes = crypto.getRandomValues(new Uint8Array(24));
-    const chave = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const agora = new Date().toISOString();
-    await env.TESTERS.prepare('INSERT INTO testers (email, sistema, estado, canais, chave_sha256, criado, aprovado) VALUES (?1, ?2, \'aprovado\', ?3, ?4, ?5, ?5) '
-        + 'ON CONFLICT(email) DO UPDATE SET sistema = ?2, estado = \'aprovado\', canais = ?3, chave_sha256 = ?4, aprovado = ?5')
-        .bind(p.email, p.sistema, canais.join(','), await hex(chave), agora).run();
-    const comando = `curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave ${chave}`;
-    return responder(201, { chave, comando, canais });
-}
-
-/** `DELETE /api/conta`: revoga a chave na D1 e apaga a conta no Supabase. @param {Request} pedido @param {any} env */
+/** `DELETE /api/conta`: desliga os computadores e a chave antiga na D1 e apaga a conta no Supabase. @param {Request} pedido @param {any} env */
 export async function apagarConta(pedido, env) {
     const s = await sessao(pedido, env);
     if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
     const email = (await perfil(env, s))?.email || s.email;
-    if (email) await env.TESTERS.prepare('DELETE FROM testers WHERE email = ?1').bind(email).run();
+    if (email) {
+        await env.TESTERS.prepare('DELETE FROM testers WHERE email = ?1').bind(email).run();
+        await env.TESTERS.prepare('DELETE FROM dispositivos WHERE email = ?1').bind(String(email).toLowerCase()).run(); // R530
+    }
     const r = await globalThis.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/apagar_a_minha_conta`, {
         method: 'POST', headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}`, 'content-type': 'application/json' }, body: '{}'
     });
@@ -119,7 +102,7 @@ export async function contaInscrita(pedido, env, ctx) {
         ctx.waitUntil(env.AVISO.send({
             to: env.AVISO_PARA, from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
             subject: `Nova conta de tester: ${p.email}`,
-            text: `${p.email} criou uma conta de tester (${p.sistema}).\n\nAprova-a no painel do Supabase (perfis, estado = aprovado).\n`
+            text: `${p.email} criou uma conta de tester (${p.sistema}).\n\nAprova-a no painel: https://rodrigonascimento.dev/dev\n`
         }).catch((/** @type {any} */ e) => console.error('aviso da conta nova falhou:', e?.message || e)));
     }
     return responder(200, { ok: true });
@@ -160,6 +143,7 @@ export async function revogarDoDono(pedido, env) {
     const email = String((await corpoJson(pedido))?.email || '').trim().toLowerCase();
     if (!EMAIL_VALIDO.test(email)) return responder(400, { erro: 'email inválido' });
     await env.TESTERS.prepare("UPDATE testers SET estado = 'revogado', chave_sha256 = NULL WHERE email = ?1").bind(email).run();
+    await env.TESTERS.prepare('DELETE FROM dispositivos WHERE email = ?1').bind(email).run(); // R530: desliga-lhe todos os computadores
     return responder(200, { revogado: email });
 }
 

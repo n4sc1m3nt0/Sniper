@@ -29,6 +29,7 @@ function d1Falso() {
             bind: (/** @type {any[]} */ ...args) => ({
                 first: async () => {
                     consultas.push(sql);
+                    if (/FROM dispositivos WHERE token_sha256/i.test(sql)) return null; // R530: aqui ninguém ligou um computador; só chaves antigas
                     if (/FROM testers WHERE chave_sha256/i.test(sql)) return linhas.find(l => l.chave_sha256 === args[0] && l.estado === 'aprovado') || null;
                     throw new Error(`consulta inesperada: ${sql}`);
                 },

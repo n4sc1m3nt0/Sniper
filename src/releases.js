@@ -61,4 +61,16 @@ function lerLatest(texto) {
     return { versao: j.versao, ficheiro: j.ficheiro, sha256 };
 }
 
-module.exports = { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, chaveNightlyDoInstalador, lerLatest };
+/**
+ * R530: o instalador como se publica num canal. No beta, o canal por omissão passa a ser o beta, para o comando dos testers não
+ * precisar de opções; muda só a linha `CANAL_POR_OMISSAO="stable"`, e sem ela recusa.
+ * @param {string} texto @param {string} canal
+ */
+function instaladorDoCanal(texto, canal) {
+    if (canal === 'stable') return texto;
+    const linha = /^CANAL_POR_OMISSAO="stable"$/m;
+    if (!linha.test(texto)) throw new Error('o instalar.sh não tem a linha CANAL_POR_OMISSAO="stable": não sei fazer o instalador do canal.');
+    return texto.replace(linha, `CANAL_POR_OMISSAO="${canal}"`);
+}
+
+module.exports = { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, chaveNightlyDoInstalador, lerLatest, instaladorDoCanal };

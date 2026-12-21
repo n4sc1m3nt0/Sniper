@@ -1,5 +1,6 @@
 // R521 (D431): a página da conta. Três vistas: entrar (passkey, código por email, palavra-passe), o segundo fator de quem entrou com
-// a palavra-passe, e o portal (o acesso, a chave, a segurança da conta).
+// a palavra-passe, e o portal (o acesso, os computadores, a segurança da conta).
+// R530: com ?ligar=<código> (o Worker manda /ligar para aqui), o portal abre na confirmação da ligação de um computador.
 import type { Session } from '@supabase/supabase-js';
 import { contasAbertas, supabase, emPortugues } from './supabase';
 
@@ -18,6 +19,7 @@ async function acao(botao: HTMLButtonElement | null, fazer: () => Promise<void>)
     try { await fazer(); } catch (e) { dizer(emPortugues(e), true); } finally { if (botao) botao.disabled = false; }
 }
 const falhou = (erro: unknown) => { if (erro) throw erro; };
+const dataEHora = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('pt-PT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
 const data = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
 if (!contasAbertas) {
@@ -27,8 +29,12 @@ if (!contasAbertas) {
     const sb = supabase();
 
     /** Decide a vista pela sessão: sem sessão, entrar; com palavra-passe e o segundo fator por confirmar, o fator; senão o portal. */
+    const pedidoDeLigacao = new URLSearchParams(location.search).get('ligar');
     async function abrir(sessao: Session | null) {
-        if (!sessao) return vista('entrar');
+        if (!sessao) {
+            $('[data-ligar-depois]').hidden = pedidoDeLigacao === null;
+            return vista('entrar');
+        }
         const { data: nivel } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
         if (nivel && nivel.nextLevel === 'aal2' && nivel.currentLevel !== 'aal2') {
             vista('fator');
@@ -108,7 +114,18 @@ if (!contasAbertas) {
         $('[data-sistema]').textContent = perfil ? (perfil.sistema === 'mac' ? 'macOS' : 'Linux') : '—';
         $('[data-pendente]').hidden = perfil?.estado !== 'pendente';
         $('[data-revogado]').hidden = perfil?.estado !== 'revogado';
-        $('[data-chave]').hidden = perfil?.estado !== 'aprovado';
+        const aprovado = perfil?.estado === 'aprovado';
+        $('[data-instalar]').hidden = !aprovado;
+        $('[data-ligar]').hidden = !aprovado || pedidoDeLigacao === null;
+        if (aprovado) await computadores();
+        if (aprovado && pedidoDeLigacao !== null) {
+            const campo = $<HTMLInputElement>('#codigo-ligar');
+            campo.value = pedidoDeLigacao;
+            $('[data-ligar]').scrollIntoView({ block: 'center' });
+            campo.focus();
+            if (pedidoDeLigacao) await verLigacao();
+        }
+        if (!aprovado && pedidoDeLigacao !== null) dizer('O teu acesso ainda não foi aprovado: quando for, podes ligar o computador.', true);
         await relatos();
         await seguranca();
     }
@@ -245,16 +262,75 @@ if (!contasAbertas) {
         }));
     }
 
-    // A chave de download: o Worker gera-a e mostra-a uma vez.
-    $<HTMLButtonElement>('[data-gerar-chave]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+    // R530: um pedido ao Worker com a sessão; o erro dele vem em português.
+    async function worker(metodo: string, caminho: string, corpo?: unknown) {
         const token = (await sb.auth.getSession()).data.session?.access_token;
-        const r = await fetch('/api/conta/chave', { method: 'POST', headers: { authorization: `Bearer ${token}` } });
-        const corpo = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(corpo.erro ?? `o site respondeu ${r.status}`);
-        $('#comando-chave').textContent = corpo.comando;
-        $('[data-chave-nova]').hidden = false;
-        dizer('A tua chave nova está pronta.');
-    }));
+        const r = await fetch(caminho, {
+            method: metodo,
+            headers: { authorization: `Bearer ${token}`, ...(corpo === undefined ? {} : { 'content-type': 'application/json' }) },
+            ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) })
+        });
+        const resposta = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(resposta.erro ?? `o site respondeu ${r.status}`);
+        return resposta;
+    }
+
+    // Ligar um computador: primeiro vê-se o nome dele (para saber o que se confirma), depois confirma-se.
+    let codigoVisto = '';
+    const campoLigar = $<HTMLInputElement>('#codigo-ligar');
+    const botaoLigar = $<HTMLButtonElement>('[data-botao-ligar]');
+    const nomeLigar = $('[data-ligar-nome]');
+    const reporLigar = () => { codigoVisto = ''; nomeLigar.hidden = true; botaoLigar.textContent = 'Ver o computador'; };
+    campoLigar.addEventListener('input', reporLigar);
+    async function verLigacao() {
+        const r = await worker('POST', '/api/ligar/ver', { codigo: campoLigar.value });
+        codigoVisto = r.codigo;
+        campoLigar.value = r.codigo;
+        nomeLigar.textContent = `Computador: ${r.nome}. Pedido a ${dataEHora(r.criado)}.`;
+        nomeLigar.hidden = false;
+        botaoLigar.textContent = 'Ligar este computador';
+    }
+    $<HTMLFormElement>('[data-form-ligar]').addEventListener('submit', ev => {
+        ev.preventDefault();
+        acao(botaoLigar, async () => {
+            if (!codigoVisto) return verLigacao();
+            const r = await worker('POST', '/api/ligar/confirmar', { codigo: codigoVisto });
+            reporLigar();
+            campoLigar.value = '';
+            history.replaceState(null, '', location.pathname);
+            dizer(`${r.nome} está ligado à tua conta. Volta ao Terminal: o sniper continua sozinho.`);
+            await computadores();
+        });
+    });
+
+    // Os computadores ligados à conta, cada um com «Desligar».
+    async function computadores() {
+        const ul = $('[data-dispositivos]');
+        let lista: { id: string; nome: string; criado: string; usado: string | null }[] = [];
+        try { lista = (await worker('GET', '/api/conta/dispositivos')).dispositivos ?? []; } catch (e) {
+            ul.replaceChildren(Object.assign(document.createElement('li'), { textContent: `Não consegui ver os teus computadores: ${emPortugues(e)}` }));
+            return;
+        }
+        ul.replaceChildren();
+        for (const d of lista) {
+            const li = document.createElement('li');
+            const texto = document.createElement('span');
+            texto.textContent = `${d.nome}: ligado a ${data(d.criado)}, ${d.usado ? `última atualização a ${dataEHora(d.usado)}` : 'ainda sem atualizações'}`;
+            const desligar = document.createElement('button');
+            desligar.type = 'button';
+            desligar.className = 'secundario pequeno';
+            desligar.textContent = 'Desligar';
+            desligar.addEventListener('click', () => acao(desligar, async () => {
+                if (!confirm(`Desligar ${d.nome}? Deixa de receber versões novas até o voltares a ligar com sniper entrar.`)) return;
+                await worker('DELETE', `/api/conta/dispositivos?id=${encodeURIComponent(d.id)}`);
+                dizer(`${d.nome} foi desligado.`);
+                await computadores();
+            }));
+            li.append(texto, desligar);
+            ul.append(li);
+        }
+        if (!lista.length) ul.append(Object.assign(document.createElement('li'), { textContent: 'Ainda não ligaste nenhum. Instala o sniper com o comando de cima.' }));
+    }
 
     // O segundo fator (TOTP).
     let fatorNovo = '';
@@ -306,7 +382,7 @@ if (!contasAbertas) {
         dizer('Sessão terminada em todos os dispositivos.');
     }));
     $<HTMLButtonElement>('[data-apagar]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
-        if (!confirm('Apagar a tua conta? A chave deixa de valer e os teus dados apagam-se. Não se pode desfazer.')) return;
+        if (!confirm('Apagar a tua conta? Os teus computadores ficam desligados e os teus dados apagam-se. Não se pode desfazer.')) return;
         const token = (await sb.auth.getSession()).data.session?.access_token;
         const r = await fetch('/api/conta', { method: 'DELETE', headers: { authorization: `Bearer ${token}` } });
         const corpo = await r.json().catch(() => ({}));

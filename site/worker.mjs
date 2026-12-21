@@ -16,7 +16,8 @@
 
 import { paginaReleases, notasPorLer } from './releases-html.mjs';
 import historico from '../src/historico-releases.js';
-import { novaChave, apagarConta, contaInscrita, diagnosticosDoDono, revogarDoDono, relatoEnviado } from './contas.mjs';
+import { apagarConta, contaInscrita, diagnosticosDoDono, revogarDoDono, relatoEnviado } from './contas.mjs';
+import { irParaLigar, pedirLigacao, verLigacao, confirmarLigacao, tokenDaLigacao, trocarChave, acessoDe, dispositivosDaConta, desligarDispositivo } from './ligacoes.mjs';
 
 const VERSAO = '\\d+\\.\\d+\\.\\d+(?:-beta\\.\\d+(?:\\.nightly\\.\\d{12})?)?';
 const FICHEIRO = new RegExp(`^(instalar\\.sh|latest\\.json|releases\\.json|NOTAS\\.md|sniper-v${VERSAO}\\.zip(?:\\.sha256|\\.sig)?)$`);
@@ -47,12 +48,15 @@ async function sha256(texto) {
     return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Se o pedido traz a chave de um tester aprovado para o canal: 'sem-chave', 'recusada' ou 'ok'. @param {Request} pedido @param {any} env @param {string} canal */
+/**
+ * Se o pedido traz a ligação de um computador (R530) ou, na transição, a chave antiga de um tester aprovado para o canal:
+ * 'sem-chave', 'recusada' ou 'ok'. @param {Request} pedido @param {any} env @param {string} canal
+ */
 async function acesso(pedido, env, canal) {
     const m = /^Bearer\s+([A-Za-z0-9_-]{20,200})$/.exec(pedido.headers.get('authorization') || '');
     if (!m) return 'sem-chave';
-    const tester = await env.TESTERS.prepare('SELECT canais FROM testers WHERE chave_sha256 = ?1 AND estado = \'aprovado\'').bind(await sha256(m[1])).first();
-    return tester && String(tester.canais).split(',').includes(canal) ? 'ok' : 'recusada';
+    const a = await acessoDe(env, m[1]);
+    return a && a.canais.includes(canal) ? 'ok' : 'recusada';
 }
 
 /**
@@ -70,10 +74,7 @@ async function avisarInscricao(env, email, sistema) {
             text: [
                 `${email} inscreveu-se como beta tester (${nome}).`,
                 '',
-                'Para aprovar (dá o email de boas-vindas e abre-o como rascunho):',
-                `npm run testers -- aprovar ${email}`,
-                '',
-                'Para ver todas as inscrições: npm run testers -- listar'
+                'Para aprovar, e escrever-lhe o email de boas-vindas: https://rodrigonascimento.dev/dev'
             ].join('\n')
         });
     } catch (err) {
@@ -182,9 +183,9 @@ async function avisarDiagnostico(env, codigo, email, dados) {
 /** O diagnóstico de um tester aprovado (R515, D422). @param {Request} pedido @param {any} env @param {{ waitUntil?: (p: Promise<any>) => void }} [ctx] */
 async function receberDiagnostico(pedido, env, ctx) {
     const chave = bearer(pedido);
-    if (!chave) return json(401, { erro: 'falta a tua chave de tester' });
-    const tester = await env.TESTERS.prepare('SELECT canais, email FROM testers WHERE chave_sha256 = ?1 AND estado = \'aprovado\'').bind(await sha256(chave)).first();
-    if (!tester) return json(403, { erro: 'esta chave não é de um tester aprovado' });
+    if (!chave) return json(401, { erro: 'falta a ligação deste computador: corre sniper entrar' });
+    const tester = await acessoDe(env, chave); // R530: a ligação do computador ou, na transição, a chave antiga
+    if (!tester) return json(403, { erro: 'este computador já não está ligado a um tester aprovado: corre sniper entrar' });
     const dados = await corpoAte(pedido, MAX_DIAGNOSTICO);
     if (!dados) return json(413, { erro: 'o diagnóstico é grande demais (máximo 1 MB)' });
     try { JSON.parse(new TextDecoder().decode(dados)); } catch { return json(400, { erro: 'o diagnóstico não é JSON' }); }
@@ -247,7 +248,14 @@ async function fetch(pedido, env, ctx) {
     const caminho = new URL(pedido.url).pathname;
     if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env, ctx);
     if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
-    if (caminho === '/api/conta/chave' && pedido.method === 'POST' && env.TESTERS) return novaChave(pedido, env); // R521
+    if (caminho === '/ligar') return irParaLigar(pedido); // R530: o endereço curto que o terminal mostra
+    if (caminho === '/api/ligar/pedido' && pedido.method === 'POST' && env.TESTERS) return pedirLigacao(pedido, env); // R530
+    if (caminho === '/api/ligar/ver' && pedido.method === 'POST' && env.TESTERS) return verLigacao(pedido, env);
+    if (caminho === '/api/ligar/confirmar' && pedido.method === 'POST' && env.TESTERS) return confirmarLigacao(pedido, env);
+    if (caminho === '/api/ligar/token' && pedido.method === 'POST' && env.TESTERS) return tokenDaLigacao(pedido, env);
+    if (caminho === '/api/ligar/trocar' && pedido.method === 'POST' && env.TESTERS) return trocarChave(pedido, env);
+    if (caminho === '/api/conta/dispositivos' && pedido.method === 'GET' && env.TESTERS) return dispositivosDaConta(pedido, env);
+    if (caminho === '/api/conta/dispositivos' && pedido.method === 'DELETE' && env.TESTERS) return desligarDispositivo(pedido, env);
     if (caminho === '/api/conta' && pedido.method === 'DELETE' && env.TESTERS) return apagarConta(pedido, env);
     if (caminho === '/api/conta/inscrita' && pedido.method === 'POST') return contaInscrita(pedido, env, ctx);
     if (caminho === '/api/dev/diagnosticos' && pedido.method === 'GET' && env.DIAGNOSTICOS) return diagnosticosDoDono(pedido, env); // R526 (item 12)

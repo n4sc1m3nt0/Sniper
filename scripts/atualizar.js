@@ -19,6 +19,7 @@ const { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, c
 const { verificarFicheiro } = require('./assinatura.js');
 const { agendadorAtivo, caminhoDaSessao, donoVivo } = require('../src/lock.js');
 const { momentosPorUC } = require('../src/config.js');
+const { lerAcesso, trocarChaveAntiga, pedirJsonReal } = require('./ligar.js');
 
 /** O que é do dono e passa para a versão nova (o `.gitignore` di-los seus). Os registos, o diagnóstico e os bloqueios ficam na antiga. */
 const FICHEIROS_DO_DONO = ['.env', 'auth.json', 'config.json', 'config.proposto.json', 'estado.json', 'prontidao.estado.json', 'boas-vindas.vistas', 'configs', 'calendarios', 'retratos'];
@@ -41,21 +42,7 @@ async function obterReal(url, cabecalhos = {}) {
     return Buffer.from(await r.arrayBuffer());
 }
 
-/**
- * O canal e a chave de um beta tester (R514), em ~/.config/sniper/acesso.json, escrito pelo instalador. Sem ficheiro, é a stable (null).
- * Um ficheiro que não se percebe não se usa: diz-se, em vez de cair em silêncio para a stable.
- * @param {string} casa @returns {{ canal: 'beta' | 'nightly', chave: string } | null}
- */
-function lerAcesso(casa) {
-    const f = path.join(casa, '.config', 'sniper', 'acesso.json');
-    if (!fs.existsSync(f)) return null;
-    let j;
-    try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { j = null; }
-    if (!j || !['beta', 'nightly'].includes(j.canal) || typeof j.chave !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(j.chave)) {
-        throw new Error(`o ${f} (o canal de beta tester) não se percebe: instala outra vez com a tua chave, ou apaga-o para voltares à versão stable.`);
-    }
-    return { canal: j.canal, chave: j.chave };
-}
+// R514, R530: o canal e a ligação deste computador (ou, na transição, a chave antiga) vêm de ~/.config/sniper/acesso.json (scripts/ligar.js).
 
 const escaparXml = (/** @type {string} */ t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
@@ -98,11 +85,12 @@ function copiar(de, para) {
 
 /**
  * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, plataforma?: string, uid?: number, agora?: Date,
- *   executar?: typeof executarReal, escrever?: (t: string) => void, node?: string, obter?: (url: string, cabecalhos?: Record<string, string>) => Promise<Buffer> }} [p]
+ *   executar?: typeof executarReal, escrever?: (t: string) => void, node?: string, obter?: (url: string, cabecalhos?: Record<string, string>) => Promise<Buffer>,
+ *   pedir?: typeof pedirJsonReal }} [p]
  * @returns {Promise<{ atualizado: boolean, versao: string, destino?: string }>}
  */
 async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, plataforma = process.platform, uid = process.getuid?.() ?? 0,
-    agora = new Date(), executar = executarReal, escrever = t => console.log(t), node = process.execPath, obter = obterReal } = {}) {
+    agora = new Date(), executar = executarReal, escrever = t => console.log(t), node = process.execPath, obter = obterReal, pedir = pedirJsonReal } = {}) {
     raiz = path.resolve(raiz);
     if (plataforma === 'win32') throw new Error('no Windows a atualização é à mão: instala a versão nova numa pasta nova (docs/REFERENCIA.md) e copia o .env, o config.json e o estado.json.');
     if (fs.existsSync(path.join(raiz, '.git'))) throw new Error('esta pasta é uma cópia do git: atualiza-a com «git pull», não com o «sniper atualizar».');
@@ -111,22 +99,27 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     if (!versaoValida(atual)) throw new Error('não consegui ler a versão desta instalação (version.mjs).');
     const instalador = fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8');
     const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(instalador)).replace(/\/$/, '');
-    // R514 (D419, D420): um beta tester continua no canal dele. O latest.json do canal é público; a chave vai só nos ficheiros do zip.
-    const acesso = lerAcesso(casa);
+    // R514 (D419, D420): um beta tester continua no canal dele. O latest.json do canal é público; a ligação vai só nos ficheiros do zip.
+    let acesso = lerAcesso(casa);
+    // R530: uma chave antiga troca-se primeiro pela ligação deste computador, e deixa de valer.
+    if (acesso?.chave) {
+        acesso = await trocarChaveAntiga({ base, casa, acesso, pedir });
+        escrever('A tua chave antiga foi trocada pela ligação deste computador: já não precisas dela. Vês os teus computadores na tua conta, no site.');
+    }
     // R515 (D424): o canal nightly confere a assinatura com a chave das nightlies, e só com ela.
     const chave = acesso?.canal === 'nightly' ? (env.SNIPER_CHAVE_NIGHTLY_PUBLICA || chaveNightlyDoInstalador(instalador))
         : (env.SNIPER_CHAVE_PUBLICA || chaveDoInstalador(instalador));
     const canal = acesso ? `${base}/${acesso.canal}` : base;
     /** @type {Record<string, string>} */
-    const doZip = acesso ? { authorization: `Bearer ${acesso.chave}` } : {};
+    const doZip = acesso ? { authorization: `Bearer ${acesso.segredo}` } : {};
     const recusada = (/** @type {unknown} */ err) => (acesso && /respondeu 40[13]\b/.test(String(/** @type {Error} */ (err)?.message))
-        ? new Error(`a tua chave do canal ${acesso.canal} deixou de valer: pede outra a quem ta deu. Não instalei nada.`) : null);
+        ? new Error(`este computador foi desligado da tua conta, ou o teu acesso ao canal ${acesso.canal} acabou. Para o voltar a ligar, corre «sniper entrar». Não instalei nada.`) : null);
 
     let latest;
     try { latest = lerLatest((await obter(`${canal}/latest.json`)).toString('utf8')); } catch (err) {
         // R517 (D427): sem uma versão stable, a raiz não distribui nada.
         if (!acesso && /respondeu 404\b/.test(String(/** @type {Error} */ (err)?.message))) {
-            throw new Error(`ainda não há uma versão stable, por isso não há atualizações públicas. As betas são só para os beta testers: inscreve-te em ${base}/testers e, com a chave, instala com o comando que vem no email.`);
+            throw new Error(`ainda não há uma versão stable, por isso não há atualizações públicas. As betas são só para os beta testers: inscreve-te em ${base}/testers e, depois de aprovado, liga este computador com «sniper entrar».`);
         }
         throw new Error(`não consegui ler o latest.json: ${/** @type {Error} */ (err).message}`);
     }

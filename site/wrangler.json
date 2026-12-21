@@ -23,6 +23,7 @@
     "directory": "dist",
     "binding": "ASSETS",
     "run_worker_first": [
+      "/ligar",
       "/instalar.sh",
       "/latest.json",
       "/releases.json",

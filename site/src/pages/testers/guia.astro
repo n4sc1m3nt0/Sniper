@@ -1,21 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { CONTACTO_TESTERS } from '../../dados';
-// R518 (D428): o guia dos beta testers, para depois da aprovação. O email de boas-vindas (`npm run testers -- aprovar`) aponta
-// para aqui.
+// R518 (D428): o guia dos beta testers, para depois da aprovação. R530: sem chaves; cada computador liga-se à conta com um código.
 ---
 <Base titulo="Guia dos testers" descricao="Como instalar, atualizar e reportar problemas, para quem já tem acesso à beta do sniper." pagina="testers">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Guia dos testers</span></h1>
-  <p class="entrada entra">Para quem já tem a chave. Ainda não tens? <a href="/testers">Inscreve-te</a>.</p>
+  <p class="entrada entra">Para quem já tem o acesso aprovado. Ainda não tens? <a href="/testers">Inscreve-te</a>.</p>
 
   <h2>Instalar</h2>
-  <p>Abre o Terminal (macOS ou Linux) e cola o comando do email, com a tua chave:</p>
-  <pre class="bloco-codigo">curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave &lt;a tua chave&gt;</pre>
-  <p>Com acesso às nightlies, junta <code>--canal nightly</code> no fim. O instalador confere a assinatura antes de instalar e traz o Node.js se faltar: o resto está na página <a href="/instalar">Instalar</a>.</p>
+  <p>Abre o Terminal (macOS ou Linux) e cola:</p>
+  <pre class="bloco-codigo">curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash</pre>
+  <p>Com acesso às nightlies, junta <code>-s -- --canal nightly</code> no fim. O instalador confere a assinatura antes de instalar e traz o Node.js se faltar: o resto está na página <a href="/instalar">Instalar</a>.</p>
+
+  <h2>Ligar o computador à tua conta</h2>
+  <ol class="percurso">
+    <li><strong>O Terminal mostra um código</strong><p>Oito letras e algarismos, como <code>KQ7M-3HXP</code>, e abre a página <a href="/ligar">rodrigonascimento.dev/ligar</a>.</p></li>
+    <li><strong>Confirma-o na tua conta</strong><p>Entra com a tua passkey, vê se o nome do computador é o teu e carrega em «Ligar este computador».</p></li>
+    <li><strong>O Terminal continua sozinho</strong><p>Este computador fica com uma ligação só dele, guardada nele. Nunca tens de copiar nem guardar chaves.</p></li>
+  </ol>
+  <p>Já tinhas o sniper instalado noutro computador, ou desligaste este? Corre <code>sniper entrar</code> e faz o mesmo.</p>
 
   <h2>Atualizar</h2>
-  <p>O <code>sniper atualizar</code> vai buscar a versão mais recente do teu canal, sem teres de voltar a dar a chave. O rodapé do sniper avisa-te quando há uma nova. O que mudou em cada versão está em <a href="/releases">Releases</a>.</p>
+  <p>O <code>sniper atualizar</code> vai buscar a versão mais recente do teu canal, com a ligação deste computador. O rodapé do sniper avisa-te quando há uma nova. O que mudou em cada versão está em <a href="/releases">Releases</a>.</p>
 
   <h2>Quando algo corre mal</h2>
   <ol class="percurso">
@@ -24,13 +31,14 @@ import { CONTACTO_TESTERS } from '../../dados';
     <li><strong>Escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a></strong><p>Com o código, o que estavas a fazer e o que esperavas que acontecesse.</p></li>
   </ol>
 
-  <h2>A tua chave</h2>
+  <h2>Os teus computadores</h2>
   <ul class="pontos">
-    <li>É só tua: não a partilhes. No site fica só uma impressão digital dela, por isso não a conseguimos recuperar.</li>
-    <li>Se a perderes ou deixar de valer, o <code>sniper atualizar</code> diz-te. Escreve-nos e mandamos-te outra.</li>
+    <li>Na tua <a href="/conta">conta</a> vês os computadores ligados e quando cada um se atualizou pela última vez.</li>
+    <li>Perdeste um computador ou vais vendê-lo? Desliga-o lá: deixa de receber versões novas, e os outros continuam.</li>
+    <li>Instalaste a beta com uma chave, antes de dezembro de 2026? O próximo <code>sniper atualizar</code> troca-a sozinho pela ligação deste computador, e a chave deixa de valer.</li>
   </ul>
 
   <h2>Sair da beta</h2>
-  <p>Escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. A chave deixa de valer e apagamos os teus dados em 30 dias, no máximo. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
+  <p>Escreve para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. Os teus computadores ficam desligados e apagamos os teus dados em 30 dias, no máximo. Também podes apagar a conta na página <a href="/conta">Conta</a>, no mesmo instante. O sniper que instalaste continua a funcionar, mas deixa de receber atualizações.</p>
 </div>
 </Base>

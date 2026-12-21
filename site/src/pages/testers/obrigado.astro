@@ -5,7 +5,7 @@ import { CONTACTO_TESTERS } from '../../dados';
 <Base titulo="Inscrição recebida" descricao="A tua inscrição como beta tester do sniper foi recebida." pagina="testers">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Inscrição recebida</span></h1>
-  <p class="entrada entra">Estás na lista de espera. Quando o teu acesso for aprovado, recebes por email a tua chave e o comando para instalar a beta.</p>
+  <p class="entrada entra">Estás na lista de espera. Quando o teu acesso for aprovado, instalas a beta com um comando e ligas o computador à tua conta.</p>
   <p>O email vem de <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>: se não o vires, procura no spam. Entretanto, o <a href="/testers/guia">guia dos testers</a> mostra o que vem a seguir.</p>
   <Fragment set:html="<!--se-stable-->" /><p>Até lá, podes usar a versão pública: <a href="/instalar">instalar o sniper</a>.</p><Fragment set:html="<!--/se-stable-->" />
   <Fragment set:html="<!--sem-stable-->" /><p>Ainda não há uma versão pública: por agora, o sniper é só para os beta testers.</p><Fragment set:html="<!--/sem-stable-->" />

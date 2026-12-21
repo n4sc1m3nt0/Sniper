@@ -90,6 +90,7 @@ test('517: o README, a referência e o guia de outro computador dizem que, sem s
         const texto = fs.readFileSync(path.join(RAIZ, f), 'utf8');
         assert.match(texto, /ainda não há uma versão stable/i, f);
         assert.ok(texto.includes('https://rodrigonascimento.dev/testers'), f);
-        assert.ok(texto.includes('curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave <a tua chave>'), f);
+        assert.ok(texto.includes('curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash\n'), f); // R530: sem chave; o computador liga-se à conta
+        assert.ok(!texto.includes('--chave'), f);
     }
 });

@@ -7,7 +7,7 @@ O Sniper inscreve o dono nas turmas do InforEstudante (Universidade de Coimbra).
 - **Na cópia do dono, no Mac:** `/Users/rodrigonascimento/Documents/Sniper`, diretamente no ramo `main`. Numa sessão na nuvem, os comandos e os ficheiros vão para essa máquina; a cópia da nuvem não se usa para trabalhar.
 - **Entregar é fazer push:** no fim de cada ronda, commit no `main` e `git push origin main`. Sem PRs, sem ramos de sessão, sem zips de entrega. O último commit no `main` é o ponto de restauro.
 - **O agendador corre desta pasta.** Antes de mudar código, vê se está a correr (`pgrep -fl agendar` e o fim do `agendador.log`). Perto da hora H não se mexe na pasta. Depois de uma ronda que mude o núcleo com o agendador ligado, diz ao dono para o voltar a arrancar. Uma CLI aberta pelo dono não se fecha.
-- **A versão** é `APP_VERSION` em `version.mjs`: `2.1.0-beta.N`, com N a ronda (D400). O `package.json` fica em `2.0.0`.
+- **A versão** é `APP_VERSION` em `version.mjs`: `2.1.0-beta.N`, com N a ronda (D400). O `package.json` fica em `2.0.0`. Uma ronda que só mexe no site ou na documentação não muda a versão nem se publica como release (regra do dono, ronda 530): a secção dela no CHANGELOG acaba em `(só o site)`.
 - **Os hooks** em `.claude/settings.json` não se desligam nem se contornam. O SessionStart (`scripts/claude-inicio.js`) instala as dependências se faltarem e mostra o ramo, o `git status` e o essencial do `ESTADO.md`. O PreToolUse (`scripts/claude-guarda.js`) trava o modo real e as credenciais (§5, regras 1 e 2) e diz porquê. Quando te travar, muda o que estavas a fazer, nunca a guarda. Um comando de shell que só menciona essas palavras (um teste, uma mensagem de commit) também é travado: escreve esse texto com as ferramentas de edição de ficheiros.
 
 ## 1. Início de cada sessão
@@ -38,9 +38,9 @@ Isto nunca cobre o que só o dono pode fazer: um gate, publicar uma release, apa
 ## 4. Fechar uma ronda
 
 1. Corre `DRY_RUN=true npm run check` e `DRY_RUN=true npm --prefix cli test`, sempre, porque a suite da `cli/` também lê a raiz (o `package.json`, por exemplo; R485). Se `cli/` mudou, também `node scripts/cobertura.js --cli`. Diz os números e o que não correu.
-2. `CHANGELOG.md`: uma secção nova no topo, `## Round N — <tarefa> (v2.1.0-beta.N)`.
-3. `ESTADO.md`: a linha `**Current version:** v2.1.0-beta.N (round N)`, uma entrada `**Last updated (round N):**` (um só parágrafo) acima das outras, e o parágrafo «Open decisions» com a próxima tarefa. Com mais de 30 entradas, corre `node scripts/arquivar-estado.js`. As decisões novas (Dnnn) vão para o `ROADMAP.md`.
-4. `version.mjs`: `APP_VERSION = "2.1.0-beta.N"`. O `test/r479-versao-beta.test.js` confere que a versão, o CHANGELOG e o ESTADO.md dizem a mesma ronda.
+2. `CHANGELOG.md`: uma secção nova no topo, `## Round N — <tarefa> (v2.1.0-beta.N)`, ou `## Round N — <tarefa> (só o site)` numa ronda que só mexe no site ou na documentação.
+3. `ESTADO.md`: a linha `**Current version:** v2.1.0-beta.N (round N)` (numa ronda só do site fica a da última versão), uma entrada `**Last updated (round N):**` (um só parágrafo) acima das outras, e o parágrafo «Open decisions» com a próxima tarefa. Com mais de 30 entradas, corre `node scripts/arquivar-estado.js`. As decisões novas (Dnnn) vão para o `ROADMAP.md`.
+4. `version.mjs`: `APP_VERSION = "2.1.0-beta.N"` (numa ronda só do site não muda). O `test/r479-versao-beta.test.js` confere que a versão, o CHANGELOG e o ESTADO.md dizem a mesma ronda.
 5. Vê o `git status`: um ficheiro que não reconheces não entra. Um ficheiro que sai do projeto sai com `git rm` no mesmo commit. Commit com a mensagem `round N: <tarefa> (v2.1.0-beta.N)` e `git push origin main`.
 6. Comandos para o dono: a caixa de código só tem comandos, nunca um comentário (nem numa linha própria, nem no fim de uma). A explicação vai fora da caixa.
 

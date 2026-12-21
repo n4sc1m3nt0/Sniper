@@ -34,7 +34,7 @@ const CANAIS = ['stable', 'beta']; // R516: o nightly é só do CI, com a chave 
 const FECHADO = /^sniper-v.*\.zip(?:\.sha256|\.sig)?$/;
 
 // R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
-const { baseUrlDoInstalador, chaveDoInstalador } = require('../src/releases.js');
+const { baseUrlDoInstalador, chaveDoInstalador, instaladorDoCanal } = require('../src/releases.js');
 const { rondasDoChangelog, rondasDaRelease, notasDaRelease, lerHistorico, anterior, juntar } = require('../src/historico-releases.js'); // R516 (D426)
 
 /** Os ficheiros a enviar, pela ordem: os que têm versão primeiro, o instalar.sh e o latest.json (sem cache) no fim. @param {string} versao */
@@ -126,7 +126,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         log('[lançar] a construir e assinar...');
         exigir(correr('node', ['scripts/preparar-release.js', '--tag', tag, '--saida', saida, '--chave', chavePrivada], { cwd: copia, env: ambiente }), 'o preparar-release falhou');
         const instalador = fs.readFileSync(path.join(copia, 'instalar.sh'), 'utf8');
-        fs.writeFileSync(path.join(saida, 'instalar.sh'), instalador);
+        fs.writeFileSync(path.join(saida, 'instalar.sh'), instaladorDoCanal(instalador, canal)); // R530: o do beta já é do canal beta
         const baseUrl = baseUrlDoInstalador(instalador);
         const zip = `sniper-v${versao}.zip`;
         const assinatura = fs.readFileSync(path.join(saida, `${zip}.sig`), 'utf8').trim();
@@ -184,7 +184,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         }
         log(`[lançar] ${tag} lançada no canal ${canal}: ${baseUrl}/${prefixo}latest.json aponta para ${zip}, e os ${ordem.length} ficheiros servidos conferem.`);
         log(canal === 'stable' ? `[lançar] Para instalar: curl -fsSL ${baseUrl}/instalar.sh | bash`
-            : `[lançar] Os testers do ${canal} recebem-na com o sniper atualizar; para instalar: curl -fsSL ${baseUrl}/${prefixo}instalar.sh | bash -s -- --chave <chave>`);
+            : `[lançar] Os testers do ${canal} recebem-na com o sniper atualizar; para instalar: curl -fsSL ${baseUrl}/${prefixo}instalar.sh | bash`);
         fs.rmSync(trabalho, { recursive: true, force: true });
         return { versao, tag, baseUrl, canal, enviados: ordem.map(f => `${f.raiz ? '' : prefixo}${f.nome}`) };
     } catch (err) {

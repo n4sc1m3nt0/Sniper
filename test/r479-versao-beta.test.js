@@ -15,25 +15,45 @@ const { DO_DONO } = require('../scripts/beta-estavel');
 const changelog = () => fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8');
 const estado = () => fs.readFileSync(path.join(RAIZ, 'ESTADO.md'), 'utf8');
 
-function rondaAtual() {
-    const m = /^## Round (\d+) — .*\(v([^)]+)\)[ \t]*$/m.exec(changelog());
-    assert.ok(m, 'o CHANGELOG.md não tem nenhuma secção «## Round N — … (vX)»');
-    return Number(m[1]);
+// R530 (regra nova do dono: «Não mudámos código no sniper não há razão para publicar nada»): uma ronda que só mexe no site ou na
+// documentação não muda a versão; a secção dela no CHANGELOG diz «(só o site)» em vez de «(vX)». A versão é a da ronda mais recente
+// que a mudou, e acima dela só pode haver rondas «(só o site)».
+/** As secções do CHANGELOG, de cima para baixo: a ronda e a versão (null numa ronda só do site). @param {string} texto */
+function seccoes(texto) {
+    return [...texto.matchAll(/^## Round (\d+) — .*?(?:\(v([^)]+)\)|\((só o site)\))[ \t]*$/gm)].map(m => ({ ronda: Number(m[1]), versao: m[2] ?? null }));
 }
+/** A ronda da versão atual: a primeira secção com «(vX)», sem nada acima dela além de rondas só do site. @param {string} texto */
+function rondaDaVersao(texto) {
+    const s = seccoes(texto);
+    const i = s.findIndex(x => x.versao);
+    assert.ok(i >= 0, 'o CHANGELOG.md não tem nenhuma secção «## Round N — … (vX)»');
+    const todas = [...texto.matchAll(/^## Round (\d+) /gm)].length;
+    assert.equal(s.length, todas, 'cada secção «## Round N» acaba em «(vX)» ou em «(só o site)»');
+    return { ronda: s[i].ronda, versao: s[i].versao, maisRecente: s[0].ronda };
+}
+const rondaAtual = () => rondaDaVersao(changelog()).maisRecente;
 
-test('R479: a APP_VERSION é 2.1.0-beta.<ronda atual>', () => {
-    assert.equal(versaoDoApp(RAIZ), `2.1.0-beta.${rondaAtual()}`);
+test('R479: a APP_VERSION é 2.1.0-beta.<ronda da versão>', () => {
+    const { ronda, versao } = rondaDaVersao(changelog());
+    assert.equal(versaoDoApp(RAIZ), `2.1.0-beta.${ronda}`);
+    assert.equal(versao, versaoDoApp(RAIZ));
 });
 
-test('R483: a primeira secção do CHANGELOG é a da versão atual e não há rondas acima dela', () => {
-    const m = /^## Round (\d+) — .*\(v([^)]+)\)[ \t]*$/m.exec(changelog());
-    assert.equal(m && m[2], versaoDoApp(RAIZ));
+test('R530: uma ronda só do site fica acima da versão sem a mudar; nunca uma com versão mais antiga por cima', () => {
+    const t = '## Round 12 — o site novo (só o site)\n\n## Round 11 — outra coisa (v2.1.0-beta.11)\n\n## Round 10 — x (v2.1.0-beta.10)\n';
+    assert.deepEqual(rondaDaVersao(t), { ronda: 11, versao: '2.1.0-beta.11', maisRecente: 12 });
+    assert.throws(() => rondaDaVersao('## Round 12 — sem nada\n\n## Round 11 — x (v2.1.0-beta.11)\n'), /acaba em/);
+    assert.throws(() => rondaDaVersao('## Round 12 — o site (só o site)\n'), /nenhuma secção/);
+});
+
+test('R483: as rondas do CHANGELOG estão por ordem, a mais recente em cima', () => {
     const rondas = [...changelog().matchAll(/^## Round (\d+) /gm)].map(x => Number(x[1]));
-    assert.equal(Math.max(...rondas), rondaAtual());
+    assert.equal(Math.max(...rondas), rondas[0]);
 });
 
 test('R479: o ESTADO.md diz a versão atual na linha «Current version»', () => {
-    assert.match(estado(), new RegExp(`^\\*\\*Current version:\\*\\* v${versaoDoApp(RAIZ).replaceAll('.', '\\.')} \\(round ${rondaAtual()}\\b`, 'm'));
+    const { ronda } = rondaDaVersao(changelog());
+    assert.match(estado(), new RegExp(`^\\*\\*Current version:\\*\\* v${versaoDoApp(RAIZ).replaceAll('.', '\\.')} \\(round ${ronda}\\b`, 'm'));
 });
 
 test('R483: a primeira entrada «Last updated» do ESTADO.md é a da ronda atual', () => {

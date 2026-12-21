@@ -10,10 +10,10 @@ Para instalar o bot noutro computador teu, ou para um colega o instalar no dele.
 
 ## Com um comando (macOS e Linux)
 
-**Ainda não há uma versão stable**, por isso ainda não há instalação pública: por agora, o sniper é só para os beta testers. Inscreve-te em https://rodrigonascimento.dev/testers; quando o acesso for aprovado, recebes por email a tua chave (o dono aprova-se a si próprio com `npm run testers -- aprovar <email>`) e instalas com:
+**Ainda não há uma versão stable**, por isso ainda não há instalação pública: por agora, o sniper é só para os beta testers. Inscreve-te em https://rodrigonascimento.dev/testers; quando o acesso for aprovado (o dono aprova no painel `/dev` do site, também a si próprio), instalas com o comando abaixo. O instalador mostra um código: confirma-o na tua conta, em https://rodrigonascimento.dev/ligar, e o computador fica ligado. Não há chaves para copiar.
 
 ```bash
-curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash -s -- --chave <a tua chave>
+curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash
 ```
 
 Quando houver uma versão stable, o comando público é:

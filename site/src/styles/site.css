@@ -413,3 +413,10 @@ pre.bloco-codigo { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--marca) 30%
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* R530: ligar um computador. A caixa já é um cartão: o formulário lá dentro fica sem moldura, e o código lê-se em mono, como no Terminal. */
+.caixa-ligar h2 { margin-top: 0; }
+.caixa-ligar .inscricao { border: 0; background: none; padding: 0; box-shadow: none; max-width: 26rem; }
+.caixa-ligar #codigo-ligar { font-family: var(--mono); font-size: 1.35rem; letter-spacing: .12em; text-transform: uppercase; }
+.caixa-ligar .inscricao { margin: 1rem 0 0; overflow: visible; }
+.caixa-ligar .inscricao::before { content: none; }
