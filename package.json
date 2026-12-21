@@ -45,7 +45,8 @@
     "ensaio": "node src/testarFluxoSemelhante.js",
     "ensaio-caos": "node src/ensaioCaos.js",
     "postinstall": "npm --prefix cli ci --no-audit --no-fund",
-    "supabase-auth": "node scripts/supabase-auth.js"
+    "supabase-auth": "node scripts/supabase-auth.js",
+    "avisar-versao": "node scripts/avisar-versao.js"
   },
   "type": "commonjs",
   "dependencies": {

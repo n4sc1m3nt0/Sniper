@@ -295,3 +295,33 @@ test('516: o nightly não se lança daqui (é do CI, com a chave só dele, D424)
     await assert.rejects(L.lancar({ ...m.opcoes, canal: 'nightly' }), /canal/);
     assert.deepEqual(m.chamadas, []);
 });
+
+// R533 (D462): no fim, depois de tudo enviado e conferido, o lançador avisa por email; uma falha nos avisos não estraga a release.
+test('533: avisa no fim, com a versão, o canal e as rondas, e só depois de os ficheiros servidos conferirem', async () => {
+    const m = mundo({ versao: VB, changelog: CHANGELOG });
+    /** @type {any[]} */
+    const avisos = [];
+    const r = await L.lancar({ ...m.opcoes, canal: 'beta', avisar: async (/** @type {any} */ a) => { avisos.push({ ...a, enviados: [...m.envios] }); return { destinatarios: 1, enviados: 1, falhados: 0 }; } });
+    assert.equal(avisos.length, 1);
+    assert.equal(avisos[0].versao, VB);
+    assert.equal(avisos[0].canal, 'beta');
+    assert.deepEqual(avisos[0].rondas, [{ ronda: 493, titulo: 'uma beta' }]);
+    assert.ok(avisos[0].enviados.includes('releases.json'), 'só avisa depois de tudo enviado');
+    assert.deepEqual(r.avisos, { destinatarios: 1, enviados: 1, falhados: 0 });
+});
+
+test('533: se os avisos falharem, a release fica lançada e o registo diz como os reenviar', async () => {
+    const m = mundo();
+    /** @type {string[]} */
+    const linhas = [];
+    const r = await L.lancar({ ...m.opcoes, log: (/** @type {string} */ l) => linhas.push(l), avisar: async () => { throw new Error('sem chave do Resend'); } });
+    assert.equal(r.versao, VERSAO);
+    assert.ok(linhas.some(l => l.includes('sem chave do Resend') && l.includes(`npm run avisar-versao -- --canal stable --versao ${VERSAO}`)));
+});
+
+test('533: com uma release falhada não se avisa ninguém', async () => {
+    const m = mundo({ testesFalham: true });
+    let avisou = false;
+    await assert.rejects(L.lancar({ ...m.opcoes, avisar: async () => { avisou = true; return {}; } }));
+    assert.equal(avisou, false);
+});

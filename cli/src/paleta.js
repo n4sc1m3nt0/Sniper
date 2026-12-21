@@ -54,7 +54,8 @@ export const COMANDOS = Object.freeze([
     comando('medir-espaco', 'desenvolvimento', 'Mede o planeador num cenário inventado'),
     comando('testers', 'desenvolvimento', 'Lista, revoga e apaga contas de testers na D1 do site'),
     comando('supabase-auth', 'desenvolvimento', 'Confere a configuração das contas no Supabase (com --aplicar, muda-a)'),
-    comando('lancar', 'desenvolvimento', 'Publica uma release no R2', 'Publica uma release a sério para os testers.')
+    comando('avisar-versao', 'desenvolvimento', 'Avisa por email os testers de uma versão (--canal, --versao)', 'Envia emails a sério aos testers.'),
+    comando('lancar', 'desenvolvimento', 'Publica uma release no R2 e avisa os testers', 'Publica uma release a sério e avisa os testers.')
 ]);
 
 /** Scripts do package.json que a paleta não corre, porque não se podem correr de dentro do sniper. */

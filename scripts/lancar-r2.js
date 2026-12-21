@@ -17,6 +17,7 @@
 // e os zips dele conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave. O nightly é só do CI (D424).
 // R516 (D426): cada release escreve o seu lugar no histórico (`releases.json` e `notas/sniper-v<versão>.md`, na raiz): as rondas do
 // CHANGELOG desde a release anterior. A página Releases desenha-se disso; ninguém a escreve à mão.
+// R533 (D462): no fim, avisa por email as contas aprovadas com os avisos ligados (`scripts/avisar-versao.js`); `--sem-avisos` não avisa.
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -71,10 +72,12 @@ async function descarregarDeVerdade(url) {
 
 /**
  * @param {{ raiz?: string, chavePrivada?: string, correr?: Correr, descarregar?: (url: string) => Promise<Buffer|null>,
- *   temp?: string, plataforma?: string, log?: (texto: string) => void, canal?: string }} [p]
+ *   temp?: string, plataforma?: string, log?: (texto: string) => void, canal?: string,
+ *   avisar?: ((a: { versao: string, canal: string, rondas: { ronda: number, titulo: string }[], log: (texto: string) => void }) => Promise<any>) | null }} [p]
  */
 async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = process.env.SNIPER_CHAVE_PRIVADA || CHAVE_POR_OMISSAO,
-    correr = correrDeVerdade, descarregar = descarregarDeVerdade, temp = os.tmpdir(), plataforma = process.platform, log = console.log, canal } = {}) {
+    correr = correrDeVerdade, descarregar = descarregarDeVerdade, temp = os.tmpdir(), plataforma = process.platform, log = console.log, canal,
+    avisar = null } = {}) {
     if (!canal || !CANAIS.includes(canal)) throw new Error(`Diz o canal: npm run lancar -- --canal ${CANAIS.join('|')}.`);
     const prefixo = canal === 'stable' ? '' : `${canal}/`;
     if (!fs.existsSync(chavePrivada)) throw new Error(`Não encontrei a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
@@ -186,7 +189,16 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         log(canal === 'stable' ? `[lançar] Para instalar: curl -fsSL ${baseUrl}/instalar.sh | bash`
             : `[lançar] Os testers do ${canal} recebem-na com o sniper atualizar; para instalar: curl -fsSL ${baseUrl}/${prefixo}instalar.sh | bash`);
         fs.rmSync(trabalho, { recursive: true, force: true });
-        return { versao, tag, baseUrl, canal, enviados: ordem.map(f => `${f.raiz ? '' : prefixo}${f.nome}`) };
+        // R533 (D462): os avisos por email, só agora que a release está no ar e conferida. Uma falha aqui não desfaz a release.
+        let avisos = null;
+        if (avisar) {
+            try {
+                avisos = await avisar({ versao, canal, rondas: entrada.rondas, log });
+            } catch (err) {
+                log(`[lançar] os avisos por email falharam (${/** @type {Error} */ (err).message}); a release está lançada. Para os enviar: npm run avisar-versao -- --canal ${canal} --versao ${versao}`);
+            }
+        }
+        return { versao, tag, baseUrl, canal, enviados: ordem.map(f => `${f.raiz ? '' : prefixo}${f.nome}`), avisos };
     } catch (err) {
         if (criouTag && !tagEnviada) git(['tag', '-d', tag]);
         log(`[lançar] a pasta de trabalho ficou em ${trabalho}, para se ver o que falhou.`);
@@ -197,7 +209,9 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
 if (require.main === module) {
     const i = process.argv.indexOf('--canal');
     const canal = i >= 0 ? process.argv[i + 1] : (process.argv.find(a => a.startsWith('--canal=')) || '').slice('--canal='.length) || undefined;
-    lancar({ canal }).catch(err => { console.error(`[lançar] ${/** @type {Error} */ (err).message}`); process.exit(1); });
+    // R533 (D462): os avisos por email ligam-se aqui, na linha de comandos; os testes nunca os enviam. --sem-avisos desliga-os.
+    const avisar = process.argv.includes('--sem-avisos') ? null : require('./avisar-versao.js').avisar;
+    lancar({ canal, avisar }).catch(err => { console.error(`[lançar] ${/** @type {Error} */ (err).message}`); process.exit(1); });
 }
 
 module.exports = { lancar, baseUrlDoInstalador, chaveDoInstalador, ordemDeEnvio, BUCKET };
