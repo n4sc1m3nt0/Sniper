@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CHAVE_PEM, IMPRESSAO, GARANTIAS } from '../dados';
+import { CHAVE_PEM, IMPRESSAO, GARANTIAS, TESTES } from '../dados';
 ---
 <Base titulo="Segurança" descricao="O que sai do teu computador, como cada versão do sniper é assinada e como o confirmas à mão." pagina="seguranca">
 <div class="pagina leitura">
   <h1 class="cabeca-pagina entra"><span class="brilho">Segurança</span></h1>
-  <p class="entrada entra">O sniper mexe na tua conta da universidade. Isto é o que ele faz com ela, e como confirmas que a versão que tens é a verdadeira.</p>
+  <p class="entrada entra">A tua conta da universidade fica contigo. Aqui está, preto no branco, tudo o que sai do teu computador, e como confirmas que a versão que tens é a verdadeira.</p>
 
   <h2>O que sai do teu computador</h2>
   <ul class="pontos">
@@ -14,14 +14,14 @@ import { CHAVE_PEM, IMPRESSAO, GARANTIAS } from '../dados';
     <li><strong>A pergunta pela versão nova</strong>: ao abrir, o sniper lê o <code>latest.json</code> deste site. Não envia nada teu. Desliga-se com <code>SNIPER_SEM_VERIFICAR_VERSAO=1</code>.</li>
     <li><strong>A contagem dos descarregamentos</strong>: o servidor das versões conta quantas vezes se descarrega o instalador, o <code>latest.json</code> e cada zip, e se o pedido veio do instalador ou do sniper. Conta-o sem o teu IP, sem o país e sem nada que te identifique.</li>
     <li><strong>Se fores beta tester</strong>: a inscrição guarda o teu email, o sistema e a data. Cada computador que ligas à conta guarda-se pelo nome, pelas datas e pelo sha256 da ligação, que fica só nesse computador. A ligação vai apenas nos descarregamentos das versões beta e no <code>sniper enviar-diagnostico</code>, que te mostra tudo o que envia e só envia se disseres que sim. <a href="/testers#privacidade">Nota de privacidade</a>.</li>
-    <li>Mais nada. Não há conta no sniper nem servidor nosso com dados teus. Este site não tem analytics, cookies nem recursos de terceiros.</li>
+    <li>Mais nada. Nenhum servidor nosso vê a tua palavra-passe, as tuas UCs nem o teu horário. Este site não tem analytics, cookies nem recursos de terceiros.</li>
   </ul>
 
   <h2>Antes de gravar a sério</h2>
   <ul class="pontos">
     <li>Por omissão o sniper só simula. A gravação real só se arma com um «sim» teu, depois de te mostrar o modo, a hora H e a conta.</li>
     <li>Nunca grava em ciclo: se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tentar outra vez.</li>
-    <li>Há {GARANTIAS} garantias por escrito, cada uma presa aos testes que a provam, e vêm com o sniper em <code>docs/GARANTIAS.md</code>.</li>
+    <li>{GARANTIAS} garantias por escrito, cada uma presa aos testes que a provam, vêm com o sniper em <code>docs/GARANTIAS.md</code>.</li>
   </ul>
 
   <h2>Cada versão é assinada</h2>
@@ -40,6 +40,6 @@ cat sniper-vVERSAO.zip.sha256</pre>
   <p>Antes, guarda a chave pública de cima num ficheiro <code>chave.pem</code>, na mesma pasta.</p>
 
   <h2>O que a assinatura prova</h2>
-  <p>Prova que o zip foi assinado pela chave do sniper e não foi alterado depois. Não prova que o código não tem erros: para isso servem as garantias e os testes. A chave privada nunca sai do computador de quem publica.</p>
+  <p>Prova que o zip saiu de quem publica e te chegou intacto, byte a byte. A chave privada nunca sai desse computador. Antes de ser assinada, cada versão passa por mais de {TESTES} testes automáticos, numa cópia limpa do código.</p>
 </div>
 </Base>

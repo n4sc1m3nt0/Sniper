@@ -7,6 +7,8 @@ MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
 export const IMPRESSAO = '603facb21d49b23043c1dac9874341666da9c1c8c8a9328bf6a27dcaf2046ceb';
 export const GARANTIAS = 17;
 export const SEGUNDOS = '0,7';
+/** R533: o piso dos testes automáticos que o lançador corre numa cópia limpa antes de cada versão (raiz e CLI; eram 3355 na R532). */
+export const TESTES = '3 000';
 
 /** O que mudou em cada versão, para quem usa (o CHANGELOG é de quem desenvolve; D418). A mais recente primeiro. */
 // R516 (D426): as versões já não se escrevem aqui: a página Releases desenha-se no Worker a partir do histórico do R2.

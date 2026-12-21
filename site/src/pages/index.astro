@@ -1,24 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import Instalacao from '../components/Instalacao.astro';
-import { GARANTIAS, SEGUNDOS } from '../dados';
+import { SEGUNDOS, TESTES } from '../dados';
 // R528: as funcionalidades em mosaico. As três largas levam uma ilustração (os números são de exemplo, como os do terminal).
 const blocos = [
-    { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».', visual: 'relogio' },
+    { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo do servidor da universidade e dispara pela hora dele, não pela do teu computador. Na hora H não há «o meu relógio estava adiantado».', visual: 'relogio' },
     { s: 'iA', t: 'O horário em dois minutos', p: 'O iA lê as tuas UCs e as turmas que te oferecem, faz quatro perguntas e propõe a combinação, com o porquê de cada escolha.' },
     { s: '✓', t: 'Nunca grava às cegas', p: 'Se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».' },
     { s: '↻', t: 'Plano B, C e D', p: 'As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar.', visual: 'plano' },
-    { s: '⌂', t: 'Fica no teu computador', p: 'Não há conta no sniper e nada do que é teu passa por um servidor nosso. A palavra-passe só vai para o login da universidade.' },
+    { s: '⌂', t: 'Fica no teu computador', p: 'A palavra-passe, as UCs e o horário nunca passam por um servidor nosso. A palavra-passe só vai para o login da universidade.' },
     { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.', visual: 'aviso' }
 ];
 // R527: as perguntas frequentes, só com o que o resto do site já afirma.
 const PERGUNTAS = [
-    ['O sniper é da Universidade de Coimbra?', 'Não. É feito por um aluno, para alunos, e não tem nenhuma ligação oficial à universidade.'],
+    ['Quão rápido é?', `Da abertura a pronto a gravar, ${SEGUNDOS} s. No minuto da abertura passa por cada UC a cada 200 ms, com a sessão aberta desde antes da hora H.`],
     ['Onde fica a minha palavra-passe?', 'No teu computador. Só vai para o login da universidade: nenhum servidor nosso a vê, nem vê as tuas UCs ou o teu horário.'],
     ['Pode gravar uma turma que eu não escolhi?', 'Não. O iA propõe, mas a configuração só muda depois de escreveres «sim». No dia, grava pela ordem de preferência que aprovaste.'],
     ['E se a turma que quero esgotar?', 'Passa à seguinte da tua lista, sem hesitar. Se não conseguir confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».'],
     ['Tenho de estar acordado à hora H?', 'Não. No Mac, o sniper acorda o computador sozinho e, a 60, 10 e 2 minutos, confere a corrente, a rede, o disco e o relógio. O resultado chega-te ao telemóvel ou por email.'],
-    ['Funciona no Windows?', 'Por agora, só no macOS e no Linux.'],
     ['Como entro na beta?', 'Inscreve-te na página Beta. Quando a tua inscrição for aprovada, instalas com um comando e ligas o computador à tua conta com um código, sem chaves para guardar.']
 ];
 // R509 (D417): os ecrãs reais da CLI, gravados por `scripts/demo.mjs`: ficheiro, nome no passador, texto alternativo e legenda.
@@ -61,10 +60,10 @@ const DEMO = [
 </section>
 
 <div class="numeros">
-  <div><strong>{SEGUNDOS} s</strong><span>da abertura a pronto a gravar, no ensaio</span></div>
-  <div><strong>200 ms</strong><span>entre passagens por cada UC, à volta da abertura</span></div>
-  <div><strong>{GARANTIAS}</strong><span>garantias por escrito, presas aos testes</span></div>
-  <div><strong>0</strong><span>servidores nossos com dados teus</span></div>
+  <div><strong>{SEGUNDOS} s</strong><span>da abertura a pronto a gravar</span></div>
+  <div><strong>200 ms</strong><span>entre tentativas em cada UC, no minuto da abertura</span></div>
+  <div><strong>{TESTES}+</strong><span>testes automáticos, a passar antes de cada versão</span></div>
+  <div><strong>0</strong><span>servidores nossos com a tua palavra-passe</span></div>
 </div>
 
 <section class="seccao" id="funcionalidades" aria-labelledby="porque">
