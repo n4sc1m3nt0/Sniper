@@ -10,6 +10,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **O `sniper atualizar` já não sugere apagar** uma versão antiga com os dados do dono enquanto a nova não os tiver.
 - **Testes:** `test/r537-dados-do-dono.test.js` (10, com o instalador a correr a sério contra uma release falsa) e um no R497. O caso do dono (534 sem dados ao lado de uma 530 com eles, atualizada pelo código publicado da 534) reproduzido numa casa temporária: os dados vieram. 15 mutantes, todos apanhados (um só depois de reforçar o teste). Check 1816 + 36, CLI 1559.
 - **Não corrido:** na instalação verdadeira do dono.
+- **Publicada no beta a 22 de dezembro de 2026**, a pedido do dono: 2 de 2 avisos entregues, segundo o Resend.
 
 ## Round 536 — uma turma de cada tipo, em todo o lado (v2.1.0-beta.536)
 
