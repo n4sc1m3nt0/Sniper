@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Site:** o `css-what` (dependência da construção do site, pelo `astro`) tinha 3 avisos de gravidade moderada; fixado na versão corrigida (`overrides`). O site construído fica igual, ficheiro a ficheiro, por isso não precisa de ser publicado.
 - **Testes:** `test/r536-tipos-de-aula.test.js` (6; um corre os dois comandos contra o mock, com browser). 6 mutantes, todos apanhados (um só depois de um teste novo). Check 1805 + 36, CLI 1559.
 - **Não corrido:** contra a conta verdadeira.
+- **Publicada no beta a 22 de dezembro de 2026**, a pedido do dono (leva também a R535): 2 de 2 avisos entregues, segundo o Resend.
 
 ## Round 535 — o ensaio geral, e o `verificar` com TP + PL (v2.1.0-beta.535)
 
