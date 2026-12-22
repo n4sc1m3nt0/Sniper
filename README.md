@@ -32,7 +32,7 @@ Depois, num terminal novo, escreve `sniper`.
 ## 🧠 O horário perfeito, em dois minutos
 
 - **Zero configuração à mão.** O iA lê da tua conta as UCs e as turmas que te oferecem.
-- **60 milhões de horários, e fica com o melhor.** Dias sem aulas? Manhã ou tarde? Almoço livre? Sem buracos? Respondes a quatro perguntas e o iA procura entre todas as combinações (medido em teste: 5 UCs com TP e PL, 6 turmas de cada), com o porquê de cada escolha.
+- **O horário que tu querias.** Dias sem aulas? Manhã ou tarde? Almoço livre? Sem buracos? Respondes a quatro perguntas e o iA junta as turmas que melhor encaixam, com o porquê de cada escolha. E mostra-te outras versões, lado a lado.
 - **Escolhes os professores.** Marcas os docentes que queres e os que preferes evitar, e o horário refaz-se à volta deles.
 - **Respeita a tua vida.** O emprego, a tua agenda (um `.ics`), as mudanças de edifício, os dias carregados demais: nada disto lhe escapa.
 - **Plano B, C e D.** As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar. UCs com teóricas e práticas? Uma de cada tipo, gravadas de uma vez.

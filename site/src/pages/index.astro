@@ -1,13 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import Instalacao from '../components/Instalacao.astro';
-import { HORARIOS, SEGUNDOS_TRES_UCS } from '../dados';
+import { SEGUNDOS_TRES_UCS } from '../dados';
 // R528: as funcionalidades em mosaico. As três largas levam uma ilustração (os números são de exemplo, como os do terminal).
+// R540: a roleta de claims (src/scripts/roleta.ts). São quatro rolos: o rolo n mostra as claims n, n+4, n+8. Cada linha é uma jogada.
+// O terceiro campo põe o asterisco: só no que foi medido. Nenhuma depende do curso de quem lê (test/r539-claims-do-site.test.js).
+const CLAIMS: [string, string, boolean?][] = [
+    ['4', 'perguntas, e o teu semestre fica desenhado'], ['< 2 s', 'para ter três UCs prontas a gravar', true], ['0', 'cliques teus à hora H'], ['14 dias', 'antes da abertura, já está de guarda'],
+    ['3 dias', 'de fim de semana: pede a sexta livre'], ['B, C, D', 'já escolhidos, se a tua turma esgotar'], ['1', 'notificação, e tens o horário feito'], ['0', 'vezes que vais carregar em F5'],
+    ['1', 'comando, e está instalado'], ['3×', 'confere tudo antes da hora H'], ['0', 'despertadores: o Mac acorda sozinho'], ['0', 'palavras-passe nos nossos servidores']
+];
 // R539 (o dono: «coisas impressionantes e que mostrem logo do que o sniper é capaz»): cada bloco diz o que a pessoa ganha. O asterisco leva
 // à nota das medições; o que não tem asterisco é o que o sniper faz, sem número por provar (test/r539-claims-do-site.test.js).
 const blocos = [
     { s: '⏱', t: 'Dispara no segundo exato', p: 'Segue o relógio da universidade, não o teu. Enquanto os outros ainda estão a carregar em F5, o sniper já está lá dentro, com a sessão aberta, a apontar à tua turma.', visual: 'relogio' },
-    { s: 'iA', t: `${HORARIOS} de horários. Fica com o melhor.*`, p: 'Sextas livres, manhãs para dormir, almoço sem pressas. O iA procura entre todas as combinações e traz-te a que melhor encaixa na tua vida, num piscar de olhos.' },
+    { s: 'iA', t: 'O horário que tu querias', p: 'Sextas livres, manhãs para dormir, almoço sem pressas. O iA junta as turmas que melhor encaixam na tua vida. Não te convenceu? Mostra-te outras versões, lado a lado.' },
     { s: '★', t: 'Escolhe os professores', p: 'Marca os docentes que queres e os que preferes evitar. O horário refaz-se à volta deles.' },
     { s: '↻', t: 'Esgotou? Já tem a próxima', p: 'Cada UC leva um plano B, C e D. Se a tua turma favorita desaparece, o sniper passa à seguinte antes de teres tempo de praguejar.', visual: 'plano' },
     { s: '◎', t: 'Continua à caça', p: 'Já tens turma, mas querias outra? Deixa o vigia ligado: se abrir vaga numa que preferias, avisa-te.' },
@@ -64,12 +71,18 @@ const DEMO = [
   </div>
 </section>
 
-<div class="numeros">
-  <div><strong>4</strong><span>perguntas, e o teu semestre fica desenhado</span></div>
-  <div><strong>60 M<sup>*</sup></strong><span>de horários possíveis, e o iA encontra o melhor</span></div>
-  <div><strong>&lt; 2 s<sup>*</sup></strong><span>para ter três UCs prontas a gravar</span></div>
-  <div><strong>0</strong><span>cliques teus à hora H</span></div>
-</div>
+<section class="numeros" data-roleta aria-label="Do que o sniper é capaz">
+  {[0, 1, 2, 3].map(rolo => (
+    <div class="rolo">
+      <div class="fita">
+        {CLAIMS.filter((_, i) => i % 4 === rolo).map(([valor, texto, medido]) => (
+          <div class="claim"><strong>{valor}{medido && <sup>*</sup>}</strong><span>{texto}</span></div>
+        ))}
+      </div>
+    </div>
+  ))}
+  <button type="button" class="roleta-pausa" hidden>Parar a roleta</button>
+</section>
 
 <section class="seccao" id="funcionalidades" aria-labelledby="porque">
   <div class="cabeca">
@@ -112,7 +125,7 @@ const DEMO = [
       </article>
     ))}
   </div>
-  <p class="demo-nota">* Medido em teste. {HORARIOS} de horários: 5 UCs com TP e PL, 6 turmas de cada. Tempo: {SEGUNDOS_TRES_UCS} s, num simulador do site. No dia contam também a rede, o site da universidade e as vagas que houver.</p>
+  <p class="demo-nota">* Medido em teste: três UCs em {SEGUNDOS_TRES_UCS} s, num simulador do site. No dia contam também a rede, o site da universidade e as vagas que houver.</p>
 </section>
 
 <section class="seccao" aria-labelledby="ecra-titulo">
@@ -178,4 +191,5 @@ const DEMO = [
 </section>
 <script src="../scripts/sessao.ts"></script>
 <script src="../scripts/demo.ts"></script>
+<script src="../scripts/roleta.ts"></script>
 </Base>
