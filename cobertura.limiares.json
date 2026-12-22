@@ -14,7 +14,7 @@
     "cli/src/app.js": {
       "linhas": 99.8,
       "ramos": 98.1,
-      "ramosCobertos": 599
+      "ramosCobertos": 604
     },
     "cli/src/armar-gravacao.js": {
       "linhas": 100,
@@ -25,6 +25,11 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 2
+    },
+    "cli/src/atualizar-sozinho.js": {
+      "linhas": 100,
+      "ramos": 92.5,
+      "ramosCobertos": 25
     },
     "cli/src/automacao.js": {
       "linhas": 100,
@@ -168,8 +173,8 @@
     },
     "cli/src/entrada.js": {
       "linhas": 97.8,
-      "ramos": 96,
-      "ramosCobertos": 164
+      "ramos": 96.1,
+      "ramosCobertos": 173
     },
     "cli/src/escrever-env.js": {
       "linhas": 100,

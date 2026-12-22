@@ -59,10 +59,10 @@ Depois, num terminal novo, escreve `sniper`.
 
 ## 🔄 Sempre na versão mais recente
 
-- **Sabes logo quando há versão nova.** Ao abrir, o sniper pergunta ao site qual é a última versão, sem enviar nada teu, e o rodapé diz-te se há uma mais nova.
-- **Um comando e está feito.** `sniper atualizar` descarrega a versão nova, confere a assinatura, passa-lhe a tua conta, a configuração e o estado, e põe o comando `sniper` e a automação do Mac a apontar para ela.
+- **Atualiza-se sozinho.** Ao abrir, o sniper pergunta ao site qual é a última versão, sem enviar nada teu. Se houver uma mais nova, instala-a e abre já nela.
+- **Nada se perde.** Descarrega a versão nova, confere a assinatura, passa-lhe a tua conta, a configuração e o estado, e põe o comando `sniper` e a automação do Mac a apontar para ela.
 - **Sem arriscar a hora H.** Perto de uma abertura recusa-se a mexer, e a versão anterior fica guardada para voltares atrás.
-- **Preferes que não pergunte?** `SNIPER_SEM_VERIFICAR_VERSAO=1` desliga a verificação.
+- **Preferes decidir tu?** Com `SNIPER_SEM_ATUALIZAR_SOZINHO=1` só te avisa, e instalas com `sniper atualizar`. `SNIPER_SEM_VERIFICAR_VERSAO=1` desliga também a pergunta.
 
 ---
 
@@ -72,7 +72,7 @@ Depois, num terminal novo, escreve `sniper`.
 2. **Abre.** Num terminal novo, escreve `sniper` e carrega em Enter. O iA pede-te a conta, lê as tuas UCs e propõe-te o horário.
 3. **Diz «sim».** No dia, o sniper trata do resto.
 
-Quando sair uma versão nova, o rodapé avisa-te: `sniper atualizar` e pronto.
+Quando sair uma versão nova, o sniper instala-a sozinho da próxima vez que o abrires.
 
 No Windows, a instalação é à mão: está na [referência técnica](docs/REFERENCIA.md). Vais usá-lo na tua conta a partir da cópia de um colega? Começa pelo [guia para outro aluno](docs/OUTRO-ALUNO.md).
 

@@ -32,6 +32,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { correrNoTerminal, abrirOutraVersao } from './correr-no-terminal.js';
 import { procurarVersaoNova } from './versao-nova.js';
+import { atualizarAoAbrir } from './atualizar-sozinho.js';
 import { join } from 'node:path';
 import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
 
@@ -135,7 +136,8 @@ export async function executar({
     lerMovimentoReduzido = movimentoReduzidoDoSistema, raiz = process.cwd(), armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     lerBoasVindasVistas = () => boasVindasJaVistas(), marcarBoasVindasVistas = () => marcarVistasNoDisco(),
     agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), correrDiagnostico = () => correrAtualizarDaPasta(raiz, 'enviar-diagnostico.js'), correrEntrar = (/** @type {string[]} */ resto) => correrAtualizarDaPasta(raiz, 'entrar.js', resto), correrEnsaioMeu = () => correrAtualizarDaPasta(raiz, 'ensaioCaos.js', ['--meu'], 'src'), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env }),
-    correrComandoNoTerminal = (/** @type {{ nome: string, argumentos: string[] }} */ p) => correrNoTerminal(p, { raiz, stdin, stdout, env, sinais: /** @type {any} */ (sinais) }), abrirVersao = (/** @type {string} */ pasta) => abrirOutraVersao(pasta)
+    correrComandoNoTerminal = (/** @type {{ nome: string, argumentos: string[] }} */ p) => correrNoTerminal(p, { raiz, stdin, stdout, env, sinais: /** @type {any} */ (sinais) }), abrirVersao = (/** @type {string} */ pasta, /** @type {string[]} */ comArgumentos = []) => abrirOutraVersao(pasta, { argv: comArgumentos }),
+    atualizarSozinho = () => atualizarAoAbrir({ atual: versao, raiz, stdout, env, sinais: /** @type {any} */ (sinais) })
 } = {}) {
     const args = lerArgumentos(argv);
     if (args.erro) {
@@ -168,6 +170,11 @@ export async function executar({
     if (args.texto) { // C5.5c/C5.5d (AC-U1, D374): o ecrã desenha-se em 24 bits, 256 cores, 16 cores e sem cor (o chalk do Ink arredonda); `--texto` pede o resumo em texto simples, e `TERM=dumb` já o dava acima
         escreverResumo();
         return 0;
+    }
+
+    if (!args.demo) { // R538: antes de ler ou desenhar o que quer que seja; com a versão nova instalada, é essa que se abre
+        const nova = await atualizarSozinho();
+        if (nova) return abrirVersao(nova, argv);
     }
 
     const lerConsolaAoVivo = criarLeitorDaConsola(caminhoRegisto); // C5.5m: só relê o log quando ele muda; identidade estável

@@ -372,7 +372,7 @@ if (!contasAbertas) {
         const ativo = (fatores?.totp ?? []).length > 0;
         $('[data-fator-estado]').textContent = ativo
             ? 'Ativo: quem entrar com a palavra-passe tem de dar também o código da aplicação de autenticação.'
-            : 'Desligado. Só é preciso para entrar com palavra-passe.';
+            : 'Desligado. É preciso para entrar com palavra-passe e, na conta do dono, para abrir o painel.';
         $('[data-fator-ativar]').hidden = ativo;
         $('[data-palavra-sem-fator]').hidden = ativo;
         $('[data-form-palavra-nova]').hidden = !ativo;
@@ -461,6 +461,10 @@ if (!contasAbertas) {
     // O segundo fator (TOTP).
     let fatorNovo = '';
     $<HTMLButtonElement>('[data-fator-ativar]').addEventListener('click', ev => acao(ev.currentTarget as HTMLButtonElement, async () => {
+        // R538: um segundo fator deixado a meio impedia de começar outro; só se apagam os que nunca se confirmaram
+        const { data: existentes, error: e0 } = await sb.auth.mfa.listFactors();
+        falhou(e0);
+        for (const f of (existentes?.all ?? []).filter(x => x.status === 'unverified')) falhou((await sb.auth.mfa.unenroll({ factorId: f.id })).error);
         const { data: d, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `sniper ${new Date().toISOString().slice(0, 10)}` });
         falhou(error);
         fatorNovo = d!.id;

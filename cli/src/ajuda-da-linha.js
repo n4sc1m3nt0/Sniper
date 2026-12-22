@@ -31,6 +31,8 @@ export function textoDeAjudaDaLinha(plataforma) {
         `     ${abrir === 'sniper' ? 'sniper entrar' : 'npm run entrar'}   (beta testers) liga este computador à tua conta, com um código que confirmas no site`,
         `     ${abrir === 'sniper' ? 'sniper enviar-diagnostico' : 'npm run enviar-diagnostico'}   (beta testers) mostra os teus registos sem dados pessoais e, se disseres sim, envia-os ao dono`,
         '',
+        'Ao abrir, o sniper atualiza-se sozinho quando há uma versão nova (nunca perto da hora H). SNIPER_SEM_ATUALIZAR_SOZINHO=1 deixa só o aviso; SNIPER_SEM_VERIFICAR_VERSAO=1 nem pergunta ao site.',
+        '',
         'Opções:',
         ...coluna(OPCOES, Math.max(...OPCOES.map(([a]) => a.length))),
         '',

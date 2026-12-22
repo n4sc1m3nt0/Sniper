@@ -9,7 +9,7 @@ import Base from '../layouts/Base.astro';
   <h1 class="cabeca-pagina entra"><span class="brilho">Painel</span></h1>
   <noscript><p class="entrada">O painel precisa de JavaScript ligado.</p></noscript>
   <p class="entrada" data-a-carregar>A abrir…</p>
-  <p class="entrada" data-recusado hidden>Este painel é só do dono, com o segundo fator. <a href="/conta">Entra na tua conta</a> primeiro.</p>
+  <p class="entrada" data-recusado hidden><span data-motivo>O painel não abriu.</span> <a href="/conta" data-motivo-ligacao>Voltar à minha conta</a></p>
 
   <section data-painel hidden>
     <p class="entrada"><a href="/conta">Voltar à minha conta</a></p>

@@ -43,6 +43,16 @@ async function obterReal(url, cabecalhos = {}) {
 
 // R514, R530: o canal e a ligação deste computador (ou, na transição, a chave antiga) vêm de ~/.config/sniper/acesso.json (scripts/ligar.js).
 
+/**
+ * R538: uma pasta a meio de uma atualização que morreu (o terminal fechado, a luz que foi). Com mais de uma hora sem mexer já não é de
+ * ninguém; antes disso pode ser outra a correr agora. Sem isto, ficava a impedir a versão para sempre.
+ * @param {string} obra @param {number} agora
+ */
+function obraEsquecida(obra, agora) {
+    const info = fs.lstatSync(obra, { throwIfNoEntry: false });
+    return Boolean(info?.isDirectory() && agora - info.mtimeMs > 3600_000);
+}
+
 const escaparXml = (/** @type {string} */ t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 /** As aberturas do `config.json` e dos perfis em `configs/`, como instantes locais. Uma que não se lê não conta. @param {string} raiz */
@@ -131,6 +141,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     } catch (err) { if (/está a usar/.test(String(/** @type {Error} */ (err)?.message))) throw err; }
     const destino = path.join(path.dirname(raiz), `sniper-${versao}`);
     const obra = `${destino}.a-instalar`;
+    if (obraEsquecida(obra, Date.now())) fs.rmSync(obra, { recursive: true, force: true });
     for (const p of [destino, obra]) if (fs.existsSync(p)) throw new Error(`a pasta ${p} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr «sniper atualizar».`);
 
     // 2. Descarregar e conferir, antes de extrair.
@@ -217,6 +228,8 @@ function dizerAPastaNova(resultado, env = process.env) {
 }
 
 if (require.main === module) {
+    // R538: um Ctrl+C durante a instalação para o npm, a pasta a meio apaga-se (o catch acima) e só então se sai.
+    process.on('SIGINT', () => process.exit(130));
     atualizar().then(r => {
         dizerAPastaNova(r);
         process.exitCode = 0;
@@ -226,4 +239,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { atualizar, lerAcesso, dizerAPastaNova, FICHEIROS_DO_DONO };
+module.exports = { atualizar, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };

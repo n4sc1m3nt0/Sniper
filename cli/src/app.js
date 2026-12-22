@@ -332,17 +332,19 @@ export function acaoDaTecla({ tecla, chave, ecra, comFluxo = false, comTurmas = 
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), correrComando, comDesenvolvimento = false, abrirNaPaleta = false } = {}) {
+export function App({ versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), correrComando, comDesenvolvimento = false, abrirNaPaleta = false, intervaloDaVersaoMs = 3600_000 } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
     const [tamanho, definirTamanho] = useState(medir);
     const [indice, definirIndice] = useState(0);
-    const [versaoNova, definirVersaoNova] = useState(null); // R497 (D414): procura-se uma vez ao abrir; sem resposta, não há aviso
+    const [versaoNova, definirVersaoNova] = useState(null); // R497 (D414): procura-se ao abrir e, desde a R538, de hora a hora; sem resposta, não há aviso
     useEffect(() => {
         let viva = true;
-        Promise.resolve(procurarVersaoNova?.()).then(v => { if (viva && v) definirVersaoNova(v); }, () => {});
-        return () => { viva = false; };
+        const procurar = () => Promise.resolve(procurarVersaoNova?.()).then(v => { if (viva && v) definirVersaoNova(v); }, () => {});
+        procurar();
+        const relogio = procurarVersaoNova ? setInterval(procurar, intervaloDaVersaoMs) : null;
+        return () => { viva = false; if (relogio) clearInterval(relogio); };
     }, []);
     const [sinal, definirSinal] = useState(() => sinalDoIA(lerAutomacao)); // A8b (D326): lido uma vez ao arrancar; depois, só a seguir a cada ação da automação (abaixo), nunca ao ritmo do relógio
     const executarEAtualizar = executarAutomacao ? async (...args) => { // o iA e o ecrã da Automação executam por aqui: seja qual for o resultado, o computador pode ter mudado

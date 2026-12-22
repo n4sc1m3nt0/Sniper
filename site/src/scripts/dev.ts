@@ -1,6 +1,7 @@
 // R526 (item 12): o painel do dono (/dev). Lê com a sessão do próprio dono: as regras do Supabase (e_admin) só lhe mostram tudo com o
 // papel admin e o segundo fator; o Worker confere o mesmo nos /api/dev/*.
 import { contasAbertas, supabase, emPortugues } from './supabase';
+import { motivoDaRecusa } from '../../acesso-dono.mjs';
 import { emailDeBoasVindas } from '../../boas-vindas.mjs';
 
 const $ = <T extends HTMLElement = HTMLElement>(seletor: string) => document.querySelector<T>(seletor)!;
@@ -17,7 +18,16 @@ const botao = (texto: string, fazer: () => Promise<void>) => {
     });
     return b;
 };
-const recusar = () => { $('[data-a-carregar]').hidden = true; $('[data-recusado]').hidden = false; };
+/** R538: diz o que falta para abrir, em vez do mesmo texto para tudo. */
+const recusar = (motivo?: { texto: string; ligacao: string; href: string } | null) => {
+    if (motivo) {
+        $('[data-motivo]').textContent = motivo.texto;
+        const a = $<HTMLAnchorElement>('[data-motivo-ligacao]');
+        a.textContent = motivo.ligacao;
+        a.href = motivo.href;
+    }
+    $('[data-a-carregar]').hidden = true; $('[data-recusado]').hidden = false;
+};
 
 if (!contasAbertas) recusar();
 else {
@@ -98,10 +108,13 @@ else {
     }
 
     (async () => {
-        const sessao = (await sb.auth.getSession()).data.session;
+        const eAdmin = (s: typeof sessao) => (s?.user.app_metadata as { papel?: string } | undefined)?.papel === 'admin';
+        let sessao = (await sb.auth.getSession()).data.session;
+        // R538: o papel vem no token, que dura uma hora; quem o acabou de receber pede um novo antes de ouvir que não é o dono
+        if (sessao && !eAdmin(sessao)) sessao = (await sb.auth.refreshSession()).data.session ?? sessao;
         const { data: nivel } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-        const admin = (sessao?.user.app_metadata as { papel?: string } | undefined)?.papel === 'admin';
-        if (!sessao || !admin || nivel?.currentLevel !== 'aal2') return recusar();
+        const motivo = motivoDaRecusa({ sessao: Boolean(sessao), admin: eAdmin(sessao), nivel: nivel?.currentLevel, seguinte: nivel?.nextLevel });
+        if (motivo) return recusar(motivo);
         $('[data-a-carregar]').hidden = true;
         $('[data-painel]').hidden = false;
         await Promise.all([testers(), relatosDoDono(), diagnosticos()]).catch(e => dizer(emPortugues(e), true));

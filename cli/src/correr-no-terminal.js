@@ -69,8 +69,8 @@ export async function correrNoTerminal({ nome, argumentos = [] }, { raiz, stdin,
     return { codigo };
 }
 
-/** Abre o sniper de outra pasta (a versão nova), no mesmo terminal, e devolve o código dele. @param {string} pasta @param {{ correr?: typeof spawnSync, node?: string }} [op] */
-export function abrirOutraVersao(pasta, { correr = spawnSync, node = process.execPath } = {}) {
-    const r = correr(node, [join(pasta, 'cli', 'src', 'principal.js')], { cwd: pasta, stdio: 'inherit' });
+/** Abre o sniper de outra pasta (a versão nova), no mesmo terminal, e devolve o código dele. @param {string} pasta @param {{ correr?: typeof spawnSync, node?: string, argv?: string[] }} [op] */
+export function abrirOutraVersao(pasta, { correr = spawnSync, node = process.execPath, argv = [] } = {}) {
+    const r = correr(node, [join(pasta, 'cli', 'src', 'principal.js'), ...argv], { cwd: pasta, stdio: 'inherit' });
     return r.status ?? 1;
 }
