@@ -26,13 +26,14 @@ Depois, num terminal novo, escreve `sniper`.
 
 - **Hora do servidor, não a tua.** O sniper acerta o relógio pelo servidor da universidade. Na hora H não há «o meu relógio estava adiantado».
 - **Já está lá dentro.** Entra na conta minutos antes e mantém a sessão viva. Quando as inscrições abrem, não perde tempo com o login.
-- **Sem travão de mão.** Não limita pedidos. À volta da abertura, passa por cada UC de 200 em 200 ms, e quando encontra uma aberta não pára para respirar.
-- **Medido, não prometido.** No ensaio contra o simulador, a primeira UC fica pronta a gravar 0,7 s depois de as inscrições abrirem (`npm run medir-abertura`).
+- **Não larga o alvo.** À volta da abertura não tira os olhos de nenhuma das tuas UCs, e quando encontra uma aberta não pára para respirar.
+- **Três UCs em menos de dois segundos.** Em ensaio contra o simulador, ficam as três prontas a gravar 1,8 s depois de as inscrições abrirem.
 
 ## 🧠 O horário perfeito, em dois minutos
 
 - **Zero configuração à mão.** O iA lê da tua conta as UCs e as turmas que te oferecem.
-- **Quatro perguntas, um horário.** Dias sem aulas? Manhã ou tarde? Almoço livre? Sem buracos entre aulas? O iA propõe a combinação e explica cada escolha.
+- **60 milhões de horários, e fica com o melhor.** Dias sem aulas? Manhã ou tarde? Almoço livre? Sem buracos? Respondes a quatro perguntas e o iA procura entre todas as combinações (medido em teste: 5 UCs com TP e PL, 6 turmas de cada), com o porquê de cada escolha.
+- **Escolhes os professores.** Marcas os docentes que queres e os que preferes evitar, e o horário refaz-se à volta deles.
 - **Respeita a tua vida.** O emprego, a tua agenda (um `.ics`), as mudanças de edifício, os dias carregados demais: nada disto lhe escapa.
 - **Plano B, C e D.** As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar. UCs com teóricas e práticas? Uma de cada tipo, gravadas de uma vez.
 - **Primeiro o que é mais disputado.** No modo escassez, ataca primeiro as UCs com mais risco de esgotar.
@@ -44,7 +45,7 @@ Depois, num terminal novo, escreve `sniper`.
 - **Nunca te inscreve duas vezes.** O que está confirmado fica confirmado, mesmo depois de um reinício. E se o bot cair, levanta-se sozinho.
 - **Contagem decrescente com verificações.** A 60, 10 e 2 minutos da hora H confirma a corrente, a rede, o disco e o relógio. Se alguma coisa não está segura, não arrisca e diz-te o quê.
 - **Avisa-te dias antes.** Duas semanas antes, lê uma vez por dia as páginas das tuas UCs. Se a universidade mudar o site, sabes com dias de folga, não à hora H.
-- **Promessas com prova.** [17 garantias por escrito](docs/GARANTIAS.md), cada uma presa aos testes que a provam, e mais de 3000 testes automáticos a correr antes de cada versão.
+- **Promessas com prova.** [17 garantias por escrito](docs/GARANTIAS.md), todas verificadas antes de cada versão.
 
 ## 📱 Dormes descansado
 

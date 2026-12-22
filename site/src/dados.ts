@@ -6,7 +6,10 @@ MCowBQYDK2VwAyEAvmIY9t0qrY0ceKrXnVBOu2y3PQNG28tACzZwpbmIo50=
 /** sha256 da chave pública em DER (SPKI). */
 export const IMPRESSAO = '603facb21d49b23043c1dac9874341666da9c1c8c8a9328bf6a27dcaf2046ceb';
 export const GARANTIAS = 17;
-export const SEGUNDOS = '0,7';
+/** R539: da abertura a três UCs prontas a gravar, a última medição de `docs/MEDIR-ABERTURA.md` (contra o simulador). */
+export const SEGUNDOS_TRES_UCS = '1,8';
+/** R539: as combinações de 5 UCs com TP e PL, 6 turmas de cada (6^10 = 60 466 176), que o iA resolve até ao fim. */
+export const HORARIOS = '60 milhões';
 /** R533: o piso dos testes automáticos que o lançador corre numa cópia limpa antes de cada versão (raiz e CLI; eram 3355 na R532). */
 export const TESTES = '3 000';
 

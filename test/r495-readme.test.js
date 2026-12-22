@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { PAUSA_NA_ABERTURA_MS } = require('../src/pausaEntreRondas');
+const { segundosDasTresUcs } = require('./ajudas/medicoes.js');
 
 const RAIZ = path.join(__dirname, '..');
 const ler = (...p) => fs.readFileSync(path.join(RAIZ, ...p), 'utf8');
@@ -16,21 +16,11 @@ test('R495: o número de garantias do README é o de docs/GARANTIAS.md', () => {
     assert.equal(Number(m[1]), (ler('docs', 'GARANTIAS.md').match(/^## G\d+ · /gm) || []).length);
 });
 
-test('R495: a pausa à volta da abertura que o README diz é a do código', () => {
-    const m = /de (\d+) em \1 ms/.exec(README);
-    assert.ok(m, 'o README diz a pausa à volta da abertura');
-    assert.equal(Number(m[1]), PAUSA_NA_ABERTURA_MS);
-});
-
-test('R495: o tempo até à primeira UC pronta é o da última medição em docs/MEDIR-ABERTURA.md, e diz que é contra o simulador', () => {
-    const m = /(?:^|\n)([^\n]*)pronta a gravar (\d+),(\d) s depois/.exec(README);
+test('R495, R539: o tempo até às três UCs prontas é o da última medição em docs/MEDIR-ABERTURA.md, e diz que é contra o simulador', () => {
+    const m = /(?:^|\n)([^\n]*)prontas a gravar (\d+,\d) s depois/.exec(README);
     assert.ok(m, 'o README dá o tempo medido');
     assert.match(m[1], /simulador/, 'o README diz que a medição é contra o simulador');
-    const linhas = ler('docs', 'MEDIR-ABERTURA.md').split('\n').filter(l => /^\| \*\*Depois\*\*/.test(l));
-    const ultima = linhas[linhas.length - 1];
-    const ms = Number(/\*\*\+(\d+) ms pronta a gravar\*\*/.exec(ultima)?.[1]);
-    assert.ok(ms > 0, 'a tabela de MEDIR-ABERTURA tem a linha «Depois» com o «pronta a gravar»');
-    assert.equal(`${m[2]},${m[3]}`, (Math.round(ms / 100) / 10).toFixed(1).replace('.', ','));
+    assert.equal(m[2], segundosDasTresUcs());
 });
 
 test('R495: o README guarda o aviso de uso responsável e não promete a vaga', () => {

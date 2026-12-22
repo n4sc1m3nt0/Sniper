@@ -168,6 +168,7 @@ ul.pontos li::before { content: ""; position: absolute; left: .3rem; top: .62em;
 .numeros > div { padding: .4rem 1.6rem; border-left: 1px solid var(--linha); text-align: center; }
 .numeros > div:first-child { border-left: 0; }
 .numeros strong { display: block; font-size: clamp(2.2rem, 4.2vw, 3.2rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.15; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, #fff 45%, var(--marca))); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.numeros sup { font-size: .45em; font-weight: 500; vertical-align: super; line-height: 0; margin-left: .1em; }
 .numeros span { color: var(--secundario); font-size: .85rem; }
 
 /* Funcionalidades: cartões com o ícone numa caixa. */

@@ -1,19 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import Instalacao from '../components/Instalacao.astro';
-import { SEGUNDOS, TESTES } from '../dados';
+import { HORARIOS, SEGUNDOS_TRES_UCS } from '../dados';
 // R528: as funcionalidades em mosaico. As três largas levam uma ilustração (os números são de exemplo, como os do terminal).
+// R539 (o dono: «coisas impressionantes e que mostrem logo do que o sniper é capaz»): cada bloco diz o que a pessoa ganha. O asterisco leva
+// à nota das medições; o que não tem asterisco é o que o sniper faz, sem número por provar (test/r539-claims-do-site.test.js).
 const blocos = [
-    { s: '⏱', t: 'Hora do servidor', p: 'Acerta o relógio pelo do servidor da universidade e dispara pela hora dele, não pela do teu computador. Na hora H não há «o meu relógio estava adiantado».', visual: 'relogio' },
-    { s: 'iA', t: 'O horário em dois minutos', p: 'O iA lê as tuas UCs e as turmas que te oferecem, faz quatro perguntas e propõe a combinação, com o porquê de cada escolha.' },
-    { s: '✓', t: 'Nunca grava às cegas', p: 'Se não consegue confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».' },
-    { s: '↻', t: 'Plano B, C e D', p: 'As turmas vão por ordem de preferência. Se a primeira esgota, passa à seguinte sem hesitar.', visual: 'plano' },
-    { s: '⌂', t: 'Fica no teu computador', p: 'A palavra-passe, as UCs e o horário nunca passam por um servidor nosso. A palavra-passe só vai para o login da universidade.' },
-    { s: '☾', t: 'Dormes descansado', p: 'No Mac acorda o computador sozinho. O resultado chega-te ao telemóvel ou por email.', visual: 'aviso' }
+    { s: '⏱', t: 'Dispara no segundo exato', p: 'Segue o relógio da universidade, não o teu. Enquanto os outros ainda estão a carregar em F5, o sniper já está lá dentro, com a sessão aberta, a apontar à tua turma.', visual: 'relogio' },
+    { s: 'iA', t: `${HORARIOS} de horários. Fica com o melhor.*`, p: 'Sextas livres, manhãs para dormir, almoço sem pressas. O iA procura entre todas as combinações e traz-te a que melhor encaixa na tua vida, num piscar de olhos.' },
+    { s: '★', t: 'Escolhe os professores', p: 'Marca os docentes que queres e os que preferes evitar. O horário refaz-se à volta deles.' },
+    { s: '↻', t: 'Esgotou? Já tem a próxima', p: 'Cada UC leva um plano B, C e D. Se a tua turma favorita desaparece, o sniper passa à seguinte antes de teres tempo de praguejar.', visual: 'plano' },
+    { s: '◎', t: 'Continua à caça', p: 'Já tens turma, mas querias outra? Deixa o vigia ligado: se abrir vaga numa que preferias, avisa-te.' },
+    { s: '☾', t: 'Trata de tudo enquanto dormes', p: 'O Mac acorda sozinho, o sniper entra na tua conta, faz as inscrições e manda-te o resultado. Tu acordas e lês a notificação.', visual: 'aviso' },
+    { s: '♥', t: 'Respeita a tua vida', p: 'Trabalho, treinos, outros planos? Dá-lhe as horas ocupadas ou o teu calendário, e ele monta as aulas à volta.' },
+    { s: '!', t: 'És o primeiro a saber', p: 'Saíram as datas das inscrições, as turmas ou os horários? O vigia avisa-te, sem teres de andar a espreitar o site.' },
+    { s: '⌂', t: 'A tua conta é só tua', p: 'A palavra-passe, as UCs e o horário ficam no teu computador. Nenhum servidor nosso lhes toca.' }
 ];
 // R527: as perguntas frequentes, só com o que o resto do site já afirma.
 const PERGUNTAS = [
-    ['Quão rápido é?', `Da abertura a pronto a gravar, ${SEGUNDOS} s. No minuto da abertura passa por cada UC a cada 200 ms, com a sessão aberta desde antes da hora H.`],
+    ['Quão rápido é?', `Em ensaio, três UCs ficam prontas a gravar ${SEGUNDOS_TRES_UCS} segundos depois de as inscrições abrirem. No dia, já está dentro da tua conta antes da hora H: não perde um segundo a entrar.`],
     ['Onde fica a minha palavra-passe?', 'No teu computador. Só vai para o login da universidade: nenhum servidor nosso a vê, nem vê as tuas UCs ou o teu horário.'],
     ['Pode gravar uma turma que eu não escolhi?', 'Não. O iA propõe, mas a configuração só muda depois de escreveres «sim». No dia, grava pela ordem de preferência que aprovaste.'],
     ['E se a turma que quero esgotar?', 'Passa à seguinte da tua lista, sem hesitar. Se não conseguir confirmar uma gravação, vai à lista ver o que aconteceu antes de tocar outra vez em «Gravar».'],
@@ -60,17 +65,17 @@ const DEMO = [
 </section>
 
 <div class="numeros">
-  <div><strong>{SEGUNDOS} s</strong><span>da abertura a pronto a gravar</span></div>
-  <div><strong>200 ms</strong><span>entre tentativas em cada UC, no minuto da abertura</span></div>
-  <div><strong>{TESTES}+</strong><span>testes automáticos, a passar antes de cada versão</span></div>
-  <div><strong>0</strong><span>servidores nossos com a tua palavra-passe</span></div>
+  <div><strong>4</strong><span>perguntas, e o teu semestre fica desenhado</span></div>
+  <div><strong>60 M<sup>*</sup></strong><span>de horários possíveis, e o iA encontra o melhor</span></div>
+  <div><strong>&lt; 2 s<sup>*</sup></strong><span>para ter três UCs prontas a gravar</span></div>
+  <div><strong>0</strong><span>cliques teus à hora H</span></div>
 </div>
 
 <section class="seccao" id="funcionalidades" aria-labelledby="porque">
   <div class="cabeca">
     <span class="etiqueta-seccao">Funcionalidades</span>
     <h2 id="porque">Enquanto os outros atualizam a página sem parar</h2>
-    <p>Tu já tens o horário feito. Tudo o que o sniper faz para isso acontecer:</p>
+    <p>Tu já tens o horário feito. Isto é o que o sniper faz por ti:</p>
   </div>
   <div class="grelha">
     {blocos.map(b => (
@@ -107,6 +112,7 @@ const DEMO = [
       </article>
     ))}
   </div>
+  <p class="demo-nota">* Medido em teste. {HORARIOS} de horários: 5 UCs com TP e PL, 6 turmas de cada. Tempo: {SEGUNDOS_TRES_UCS} s, num simulador do site. No dia contam também a rede, o site da universidade e as vagas que houver.</p>
 </section>
 
 <section class="seccao" aria-labelledby="ecra-titulo">
@@ -135,7 +141,7 @@ const DEMO = [
       </span>
     </figcaption>
   </figure>
-  <p class="demo-nota">Gravados a partir do código da própria CLI.</p>
+  <p class="demo-nota">Ecrãs do próprio sniper, com dados de exemplo.</p>
 </section>
 
 <section class="seccao" id="como" aria-labelledby="como-titulo">
