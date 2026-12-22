@@ -115,6 +115,8 @@
     "src/medir-abertura-cli.js",
     "src/ordemDasUCs.js",
     "src/versaoNoDisco.js",
+    "src/ensaioGeral.js",
+    "src/ensaio-geral-cli.js",
     "scripts/garantias.js",
     "scripts/beta-estavel.js"
   ]

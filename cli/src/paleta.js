@@ -28,6 +28,7 @@ export const COMANDOS = Object.freeze([
     comando('vigia-plataforma', 'inscricoes', 'Compara a tua conta com a leitura anterior e avisa do que mudou (só leitura)'),
     comando('vigia', 'inscricoes', 'Vigia as vagas sem inscrever e avisa quando uma abre'),
     comando('verificar', 'inscricoes', 'Confere as turmas do config.json contra os horários reais (só leitura)'),
+    comando('ensaio-geral', 'inscricoes', 'Lê a tua conta uma vez (só leitura) e diz se estás pronto para a hora H ou o que falta'),
     comando('prontidao', 'inscricoes', 'Mede o que se mede sem a conta: credenciais, computador, relógio do servidor'),
     comando('preflight', 'inscricoes', 'Verificação completa antes da hora H: entra na conta e confere tudo, sem gravar'),
     comando('login-manual', 'inscricoes', 'Abre o browser para entrares à mão no InforEstudante (guarda a sessão)'),

@@ -13,11 +13,12 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 5. `npm run verificar` (sobreposições de horário na 1.ª opção de cada UC) e `npm run otimizar` (só sugere; não aplica nada).
 6. Prepara o Mac: corrente, tampa aberta, sem atualizações automáticas, Ethernet de preferência, `pmset` e o LaunchAgent em [`AUTOMACAO-MACOS.md`](AUTOMACAO-MACOS.md). Ensaia o LaunchAgent uma vez.
 7. Corre os ensaios locais: `npm run check`, `npm run ensaio` e `npm run ensaio-caos`.
-8. A partir de hoje, todos os dias: `npm run deriva` (compara as páginas reais com as fixtures; se o site mudou, sabes cedo).
+8. `npm run ensaio-geral`: uma só leitura da conta e a resposta, pronto ou o que falta. Repete-o até dizer **PRONTO**.
+9. A partir de hoje, todos os dias: `npm run deriva` (compara as páginas reais com as fixtures; se o site mudou, sabes cedo).
 
 ## D-1: véspera
 
-1. Repete `npm run preflight -- --login`, `npm run verificar`, `npm run deriva` e `npm run check`. Tudo tem de estar verde.
+1. Corre `npm run ensaio-geral` (tem de dizer **PRONTO**) e repete `npm run preflight -- --login`, `npm run verificar`, `npm run deriva` e `npm run check`. Tudo tem de estar verde.
 2. Testa o telemóvel: `npm run preflight -- --ntfy` (envia um push de teste; confirma que o recebeste). Se usas o email, testa também `npm run preflight -- --email` e confirma que chegou. Com o email ativo e sem a chave no `.env`, o `preflight` falha e o go/no-go de T-60 fica vermelho. Se usas um perfil, corre tudo com `INFORESTUDANTE_PERFIL=<nome>` no `.env`.
 3. Confirma `warmupMinutos` e `keepAliveSegundos` no `config.json`, o Mac ligado à corrente e a suspensão desligada.
 4. `npm run limpar` mostra só uma pré-visualização do que apagaria; as evidências de gravação ficam em paz sem `--incluir-evidencias`.

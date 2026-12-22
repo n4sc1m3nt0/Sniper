@@ -10,7 +10,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const { chromium } = require('playwright');
-const { caminhoConfig } = require('./config');
+const { lerConfig, perfisDaUC } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { guardarSessao } = require('./escritaPrivada');
 const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, navegarComRetries } = require('./nucleo');
@@ -23,12 +23,26 @@ const HEADLESS = process.env.HEADLESS !== 'false';
 const SEMANAS = Number(process.env.SEMANAS || 24);
 const log = (/** @type {unknown[]} */ ...a) => console.log(...a);
 
+/**
+ * R535: uma UC por tipos de aula (`perfis`: TP + PL, a forma que o iA escreve) dá um grupo por tipo, porque o bot inscreve uma turma de cada
+ * tipo: cada um tem a sua 1.ª opção e as suas reservas, e a TP compara-se com a PL da mesma UC. Uma UC com `opcoes` dá um só grupo.
+ * @param {{ nome: string, opcoes?: string[], perfis?: Record<string, string[]> }} uc
+ * @param {import('./horarios').EventoHorario[]} eventos o feed da página da UC
+ */
+function gruposDaUC(uc, eventos) {
+    const nome = normalizar(uc.nome);
+    return perfisDaUC(uc).map(({ perfil, opcoes }) => ({
+        uc: { nome: perfil ? `${uc.nome} (${perfil})` : uc.nome },
+        nome,
+        opcoes: /** @type {string[]} */ (opcoes).map(codigo => ({
+            codigo,
+            eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase())
+        }))
+    }));
+}
+
 async function main() {
-    const config = /** @type {{ unidadesCurriculares: { nome: string, opcoes: string[] }[] }} */ (JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8')));
-    const ucs = config.unidadesCurriculares;
-    if (ucs.some(u => /PREENCHER/i.test(u.nome) || u.opcoes.some(o => /PREENCHER/i.test(o)))) {
-        throw new Error('config.json ainda tem campos "PREENCHER".');
-    }
+    const ucs = /** @type {{ nome: string, opcoes: string[], perfis?: Record<string, string[]> }[]} */ (lerConfig().unidadesCurriculares); // R535: valida e aceita `perfis`
 
     const browser = await chromium.launch({ headless: HEADLESS });
     const context = fs.existsSync('auth.json')
@@ -45,7 +59,7 @@ async function main() {
         await irParaListaDeInscricoes(page);
 
         const inscritas = new Map();
-        const dados = /** @type {{ uc: { nome: string, opcoes: string[] }, nome: string, opcoes: { codigo: string, eventos: import('./horarios').EventoHorario[] }[] }[]} */ ([]);
+        const dados = /** @type {ReturnType<typeof gruposDaUC>} */ ([]);
         for (const uc of ucs) {
             await garantirNaListaDeInscricoes(page, () => {});
             if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) {
@@ -53,15 +67,10 @@ async function main() {
             }
             await page.waitForLoadState('domcontentloaded');
             const eventos = await obterEventos(page, SEMANAS);
-            const nome = normalizar(uc.nome);
             for (const e of eventos) {
                 if (e.inscrita) inscritas.set(`${e.id}|${e.inicioStr}`, e);
             }
-            const opcoes = uc.opcoes.map(codigo => ({
-                codigo,
-                eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase())
-            }));
-            dados.push({ uc, nome, opcoes });
+            dados.push(...gruposDaUC(uc, eventos));
         }
 
         const inscritasLista = [...inscritas.values()];
@@ -130,4 +139,4 @@ if (require.main === module) {
     main().catch(err => { console.error('Erro:', err.message); process.exit(1); });
 }
 
-module.exports = { main };
+module.exports = { main, gruposDaUC };

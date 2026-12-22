@@ -105,6 +105,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | Comando | O que faz |
 | --- | --- |
 | `npm run verificar` | **Só leitura.** Lê os horários reais das turmas do `config.json` e avisa se a 1.ª opção de cada UC se sobrepõe a outra UC ou a aulas em que já estás inscrito. Corre-o na manhã do dia. |
+| `npm run ensaio-geral` | **Só leitura.** Entra na tua conta uma vez, lê a lista e cada UC, e diz se estás pronto para a hora H ou o que falta: config, credenciais, computador, relógio, alertas, turmas, hora de abertura, sobreposições, vagas e o que o iA escolhia hoje. Sai com 0 (pronto), 1 (falta) ou 2 (por confirmar). |
 | `npm run preflight` | Verifica config, credenciais, espaço em disco e relógio do servidor. Usa `-- --login` para testar login/UCs/turmas reais; `-- --ntfy` para enviar um push de teste (só ntfy); `-- --email` para enviar um email de teste (só email, precisa de `notificacao.email.ativo` e da chave no `.env`). |
 | `npm run otimizar` | **Só leitura.** Sugere uma combinação de turmas sem conflitos (respeitando as horas indisponíveis e o `calendarioIcs`, se os tiveres no `config.json`) e guarda o resultado em `outputs/otimizacao-*.json`. |
 | `npm run estado` | Mostra a fase persistida de cada UC (pendente, gravada, confirmada, incerta, falhada) e avisa das UCs «incertas». |
