@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Site, o segundo fator:** deixado a meio, impedia de o voltar a ativar; agora recomeça-se.
 - **Testes:** `cli/test/r538-atualizar-sozinho.test.js` (8) e `test/r538-painel-e-atualizar.test.js` (4). 18 mutantes, todos apanhados. Num terminal verdadeiro, com uma release falsa num servidor local: atualiza e abre a nova com os dados; com Ctrl+C, com uma falha do npm e desligado, abre a atual sem lixo. Check 1820 + 36, CLI 1567, cobertura da CLI 60 ficheiros.
 - **Não corrido:** o painel com a sessão verdadeira do dono.
+- **Publicada no beta a 22 de dezembro de 2026**, a pedido do dono, com o site e os 2 avisos enviados. A conta do dono recebeu o papel `admin` no Supabase, com a autorização dele.
 
 ## Round 537 — passar de versão não perde a conta nem a configuração (v2.1.0-beta.537)
 
