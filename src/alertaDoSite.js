@@ -48,9 +48,10 @@ function criarVigiaDoSite({ limiteMs = ALERTA_DO_SITE_MS, agora = Date.now } = {
  */
 function planoManual(ucs) {
     return ucs.map(uc => {
-        const turmas = Array.isArray(uc.opcoes)
-            ? uc.opcoes.join(' › ')
-            : Object.entries(uc.perfis || {}).map(([tipo, lista]) => `${tipo}: ${lista.join(' › ')}`).join('; ');
+        // R536: os `perfis` primeiro. O `lerConfig` preenche também `opcoes` com todas as turmas juntas, e aí lia-se que bastava uma.
+        const turmas = uc.perfis
+            ? Object.entries(uc.perfis).map(([tipo, lista]) => `${tipo}: ${lista.join(' › ')}`).join('; ')
+            : (uc.opcoes ?? []).join(' › ');
         return `${uc.nome}: ${turmas}`;
     }).join('\n');
 }

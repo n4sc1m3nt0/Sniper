@@ -3,10 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { caminhoSaida } = require('./saidas');
 const { chromium } = require('playwright');
-const { lerConfig } = require('./config');
+const { lerConfig, perfisDaUC } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
-const { normalizar, obterEventos } = require('./horarios');
+const { normalizar, obterEventos, tipoTurma } = require('./horarios');
 const { otimizarOpcoes } = require('./otimizador');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
@@ -15,6 +15,35 @@ const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 /** D302: os docentes de uma turma, a união dos das suas aulas, sem repetidos e por ordem. */
 function docentesDasAulas(/** @type {{ docentes?: string[] }[]} */ aulas) {
     return [...new Set(aulas.flatMap(a => a.docentes ?? []))].sort((a, b) => a.localeCompare(b));
+}
+
+/** @typedef {import('./horarios').EventoHorario & { docentes?: string[] }} Aula */
+
+/**
+ * R536: um curso por tipo de aula da UC (`perfis`: TP + PL), porque se inscreve uma turma de cada; uma UC com `opcoes` dá um só.
+ * @param {any} uc
+ * @param {Aula[]} eventos o feed da página da UC
+ */
+function cursosDaUC(uc, eventos) {
+    const nome = normalizar(uc.nome);
+    return perfisDaUC(uc).map(({ perfil, opcoes }) => ({
+        nome: perfil ? `${uc.nome} (${perfil})` : uc.nome,
+        opcoes: /** @type {string[]} */ (opcoes).map(codigo => {
+            const aulas = eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase());
+            return { codigo, eventos: aulas.map(({ docentes, ...resto }) => resto), docentes: docentesDasAulas(aulas) };
+        })
+    }));
+}
+
+/**
+ * R536: as aulas inscritas que ficam. A turma inscrita da mesma UC e do mesmo tipo é a que a escolha ia substituir, por isso não ocupa o horário
+ * (a mesma regra das cadeias de recurso).
+ * @param {Aula[]} inscritas
+ * @param {any[]} ucs as `unidadesCurriculares` do config
+ */
+function aulasFixas(inscritas, ucs) {
+    const aEscolher = new Set(ucs.flatMap(uc => perfisDaUC(uc).flatMap(g => /** @type {string[]} */ (g.opcoes).map(codigo => `${normalizar(uc.nome)}|${tipoTurma(codigo)}`))));
+    return inscritas.filter(e => !aEscolher.has(`${e.uc}|${tipoTurma(e.turma)}`));
 }
 
 /**
@@ -35,18 +64,10 @@ async function obterDadosReais(config, env = process.env) {
         for (const uc of config.unidadesCurriculares) {
             await garantirNaListaDeInscricoes(page, () => {});
             if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) throw new Error(`Não encontrei a UC "${uc.nome}".`);
-            /** @type {Array<import('./horarios').EventoHorario & { docentes?: string[] }>} */
+            /** @type {Aula[]} */
             const eventos = await obterEventos(page, 24, { comDocentes: true }); // D302: os docentes só servem ao custo; não vão para o ficheiro de saída
             for (const e of eventos) if (e.inscrita) inscritas.set(`${e.id}|${e.inicioStr}`, e);
-            const nome = normalizar(uc.nome);
-            cursos.push({
-                nome: uc.nome,
-                opcoes: uc.opcoes.map((/** @type {string} */ codigo) => ({
-                    codigo,
-                    eventos: eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase()).map(({ docentes, ...resto }) => resto),
-                    docentes: docentesDasAulas(eventos.filter(e => !e.inscrita && e.uc === nome && (e.turma || '').toUpperCase() === codigo.toUpperCase()))
-                }))
-            });
+            cursos.push(...cursosDaUC(uc, eventos));
         }
         return { cursos, inscritas: [...inscritas.values()] };
     } finally {
@@ -94,7 +115,8 @@ async function main({ obter = obterDadosReais } = {}) {
         calendarioIcs = calendario.texto;
     }
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Preenche as credenciais no .env antes de otimizar horários reais.');
-    const { cursos, inscritas } = await obter(config);
+    const { cursos, inscritas: todas } = await obter(config);
+    const inscritas = aulasFixas(todas, config.unidadesCurriculares);
     const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {}, calendarioIcs);
     for (const linha of linhasDeAvisosIcs(sugestao.calendarioAvisos)) console.log(linha); // D290: o que o leitor de .ics não contou
     console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
@@ -115,4 +137,4 @@ if (require.main === module) {
 
 if (require.main === module) main().catch(err => { console.error(`Erro ao otimizar: ${err.message}`); process.exitCode = 1; });
 
-module.exports = { obterDadosReais, sugerirOpcoes, docentesDasAulas, main };
+module.exports = { obterDadosReais, cursosDaUC, aulasFixas, sugerirOpcoes, docentesDasAulas, main };

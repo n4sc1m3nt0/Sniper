@@ -19,6 +19,8 @@ const { gravarEscolhas } = await import('../src/gravar-escolhas.js');
 const { executar } = await import('../src/entrada.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
+// R536: espera pelo que tem de acontecer, até 5 s, em vez de um tempo fixo (com a máquina carregada, 150 ms não chegavam)
+const ate = async condicao => { for (const fim = Date.now() + 5000; !condicao() && Date.now() < fim;) await esperar(20); };
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const ENTER = '\r';
 const ESC = '\u001B';
@@ -100,13 +102,14 @@ test('app: perto da hora H (janela) o `g` não grava e não é prometido, mesmo 
         await ateAoFim(m);
         assert.match(m.rodape(), /g grava/);
         janela = true;
-        await esperar(150);
+        await ate(() => !m.rodape().includes('g grava'));
         assert.ok(!m.rodape().includes('g grava'), 'a janela abriu: o rodapé deixa de a prometer');
         await m.premir('g');
         assert.equal(n, 0);
         janela = false;
-        await esperar(150);
+        await ate(() => m.rodape().includes('g grava'));
         await m.premir('g');
+        await ate(() => n === 1);
         assert.equal(n, 1, 'fora da janela volta a poder');
     } finally { m.a.unmount(); }
 });

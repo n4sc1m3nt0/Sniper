@@ -30,7 +30,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const { chromium } = require('playwright');
-const { caminhoConfig } = require('./config');
+const { lerConfig, perfisDaUC } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { guardarSessao, anexarPrivado } = require('./escritaPrivada');
 const {
@@ -44,9 +44,10 @@ const { estadoDaTurmaAlvo, resultadoDaUc } = require('./ensaioEstado');
 
 const HEADLESS = process.env.HEADLESS === 'true';
 
-function carregarConfig() {
-    return JSON.parse(fs.readFileSync(caminhoConfig(), 'utf-8'));
-}
+const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt'; // R536: como as outras ferramentas (antes ia sempre ao site)
+
+/** R536: as turmas a ensaiar numa UC: a 1.ª opção de cada tipo de aula (`perfis`), ou a 1.ª das `opcoes`. @param {any} uc @returns {string[]} */
+const alvosDoEnsaio = uc => perfisDaUC(uc).map(g => g.opcoes[0]);
 
 /**
  * Na tabela de turmas, encontra a checkbox de "Ver Horário" (a PRIMEIRA
@@ -228,7 +229,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
 }
 
 async function main() {
-    const config = carregarConfig();
+    const config = lerConfig();
     const ficheiroLog = `teste-fluxo-${Date.now()}.log`;
     const log = (/** @type {unknown[]} */ ...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
@@ -249,7 +250,7 @@ async function main() {
         await dialog.accept().catch(() => {});
     });
 
-    await navegarComRetries(page, 'https://inforestudante.uc.pt/nonio/', log);
+    await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
     if (page.url().toLowerCase().includes('login')) {
         log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
         await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
@@ -268,14 +269,15 @@ async function main() {
                 continue;
             }
 
-            const codigoTurmaAlvo = uc.opcoes[0];
-            const estadoAlvo = await ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log);
+            /** @type {[string, import('./ensaioEstado').EstadoAlvo][]} */
+            const estados = [];
+            for (const alvo of alvosDoEnsaio(uc)) estados.push([alvo, await ensaiarSelecaoNaUC(page, uc, alvo, log)]);
 
             // Testa exatamente o mesmo "voltar" que o bot real usa entre UCs.
             await garantirNaListaDeInscricoes(page, log);
             const voltouBem = (await page.getByRole('link', { name: 'Inscrições', exact: true }).count()) > 0;
 
-            resultados.push({ uc: uc.nome, ...resultadoDaUc(estadoAlvo, voltouBem) });
+            for (const [alvo, estado] of estados) resultados.push({ uc: `${uc.nome} (${alvo})`, ...resultadoDaUc(estado, voltouBem) });
         } catch (err) {
             log(`  [${uc.nome}] ERRO: ${/** @type {Error} */ (err).message}`);
             await guardarScreenshot(page, `teste-fluxo-${uc.nome}-ERRO`).catch(() => {});
@@ -303,4 +305,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { main };
+module.exports = { main, alvosDoEnsaio };
