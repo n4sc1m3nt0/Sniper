@@ -254,3 +254,17 @@ test('R517: no canal público, sem versão stable, explica que é só para os be
     await assert.rejects(correr(m, rel, { obter }), /ainda não há uma versão stable[\s\S]*\/testers/);
     assert.deepEqual(irmas(m), ['Sniper']);
 });
+
+test('R537: não sugere apagar uma versão antiga com os dados do dono enquanto a nova não os tiver', async () => {
+    const m = mundo(), rel = release();
+    for (const n of FICHEIROS_DO_DONO.concat('.env.2s')) fs.rmSync(path.join(m.raiz, n), { recursive: true, force: true });
+    for (const [n, dados] of /** @type {[string, boolean][]} */ ([['sniper-2.1.0-beta.480', true], ['sniper-2.1.0-beta.470', false]])) {
+        fs.mkdirSync(path.join(m.mae, n));
+        fs.writeFileSync(path.join(m.mae, n, 'version.mjs'), versaoMjs(n.slice(7)));
+        if (dados) fs.writeFileSync(path.join(m.mae, n, 'config.json'), '{}');
+    }
+    const { saida } = await correr(m, rel);
+    const linha = saida.split('\n').find(l => l.startsWith('Versões mais antigas')) ?? '';
+    assert.match(linha, /beta\.470/);
+    assert.doesNotMatch(linha, /beta\.480/);
+});

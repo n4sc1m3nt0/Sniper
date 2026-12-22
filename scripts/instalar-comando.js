@@ -89,6 +89,18 @@ function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(
 
 if (require.main === module) {
     try {
+        // R537: antes de mudar o comando, que diz qual é a versão em uso. O instalador e qualquer «sniper atualizar» passam por aqui.
+        const destino = path.join(__dirname, '..');
+        try {
+            const { trazerDados, avisoDaAutomacao } = require('./dados-do-dono.js');
+            const trazidos = trazerDados({ destino });
+            if (trazidos) console.log(`Trouxe da versão ${trazidos.versao} a tua conta e a tua configuração: ${trazidos.copiados.join(', ')}.`);
+            // Só no instalador: o «sniper atualizar» muda a automação logo a seguir.
+            const aviso = process.env.SNIPER_INSTALADOR === '1' ? avisoDaAutomacao({ destino }) : null;
+            if (aviso) console.log(aviso);
+        } catch (erro) {
+            console.error(`sniper: ${erro instanceof Error ? erro.message : String(erro)}`);
+        }
         for (const linha of instalarComando().mensagens) console.log(linha);
     } catch (erro) {
         console.error(`sniper: ${erro instanceof Error ? erro.message : String(erro)}`);

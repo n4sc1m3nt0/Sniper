@@ -19,10 +19,9 @@ const { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, c
 const { verificarFicheiro } = require('./assinatura.js');
 const { agendadorAtivo, caminhoDaSessao, donoVivo } = require('../src/lock.js');
 const { momentosPorUC } = require('../src/config.js');
+const { FICHEIROS_DO_DONO, nomesDoDono, copiar, temDados } = require('./dados-do-dono.js');
 const { lerAcesso, trocarChaveAntiga, pedirJsonReal } = require('./ligar.js');
 
-/** O que é do dono e passa para a versão nova (o `.gitignore` di-los seus). Os registos, o diagnóstico e os bloqueios ficam na antiga. */
-const FICHEIROS_DO_DONO = ['.env', 'auth.json', 'config.json', 'config.proposto.json', 'estado.json', 'prontidao.estado.json', 'boas-vindas.vistas', 'configs', 'calendarios', 'retratos'];
 const ETIQUETA = 'pt.sniper.agendar';
 /** Perto da hora H não se mexe na instalação: de 3 h antes a 2 h depois de cada abertura. */
 const ANTES_DA_HORA_H_MS = 3 * 3600_000;
@@ -64,23 +63,6 @@ function aberturas(raiz) {
         }
     }
     return instantes;
-}
-
-/** Copia um ficheiro ou uma pasta sem seguir ligações simbólicas; devolve as que saltou. @param {string} de @param {string} para */
-function copiar(de, para) {
-    /** @type {string[]} */
-    const saltadas = [];
-    const info = fs.lstatSync(de);
-    if (info.isSymbolicLink()) return [de];
-    if (info.isDirectory()) {
-        fs.mkdirSync(para, { mode: info.mode & 0o777 });
-        for (const n of fs.readdirSync(de)) saltadas.push(...copiar(path.join(de, n), path.join(para, n)));
-        fs.chmodSync(para, info.mode & 0o777);
-    } else if (info.isFile()) {
-        fs.copyFileSync(de, para, fs.constants.COPYFILE_EXCL);
-        fs.chmodSync(para, info.mode & 0o777);
-    }
-    return saltadas;
 }
 
 /**
@@ -173,17 +155,15 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
             if (u.status !== 0) throw new Error('não consegui extrair o zip (o unzip falhou).');
             const extraida = (/export const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(obra, 'version.mjs'), 'utf8')) || [])[1];
             if (extraida !== versao) throw new Error(`o zip diz ser a versão ${extraida ?? '?'}, não a ${versao}.`);
-            const nomes = [...FICHEIROS_DO_DONO, ...fs.readdirSync(raiz).filter(n => /^\.env\..+/.test(n) && n !== '.env.example')];
             /** @type {string[]} */
             const copiados = [], saltados = [];
-            for (const n of nomes) {
-                if (!fs.existsSync(path.join(raiz, n)) && !fs.lstatSync(path.join(raiz, n), { throwIfNoEntry: false })) continue;
+            for (const n of nomesDoDono(raiz)) {
                 fs.rmSync(path.join(obra, n), { recursive: true, force: true });
                 const s = copiar(path.join(raiz, n), path.join(obra, n));
                 saltados.push(...s.map(x => path.relative(raiz, x)));
                 if (!s.includes(path.join(raiz, n))) copiados.push(n);
             }
-            escrever(`Copiei para a versão nova: ${copiados.join(', ') || 'nada (ainda não tinhas configuração)'}.`);
+            escrever(`Copiei para a versão nova: ${copiados.join(', ') || 'nada (esta versão não tinha configuração)'}.`);
             if (saltados.length) escrever(`Não copiei (são ligações simbólicas, não se seguem): ${saltados.join(', ')}.`);
             if (env.SNIPER_SEM_DEPENDENCIAS !== '1') {
                 escrever('A instalar as dependências (pode demorar uns minutos)...');
@@ -214,10 +194,12 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         else escrever('A automação do Mac aponta para a versão nova, mas não consegui voltar a carregá-la: abre o iA › Automação e ativa-a outra vez.');
     }
     escrever(`A versão anterior (v${atual}) fica em ${raiz}. Para voltar a ela: node "${path.join(raiz, 'scripts', 'instalar-comando.js')}".`);
+    // R537: enquanto a versão nova não tiver os dados do dono, uma antiga que os tenha nunca se sugere apagar.
+    const semDados = !temDados(destino);
     const antigas = fs.readdirSync(path.dirname(raiz))
         .filter(n => /^sniper(?:-\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/i.test(n)) // R506: as antigas podem ser «Sniper»
         .map(n => path.join(path.dirname(raiz), n))
-        .filter(p => p !== raiz && p !== destino && fs.existsSync(path.join(p, 'version.mjs')) && !fs.existsSync(path.join(p, '.git')));
+        .filter(p => p !== raiz && p !== destino && fs.existsSync(path.join(p, 'version.mjs')) && !fs.existsSync(path.join(p, '.git')) && !(semDados && temDados(p)));
     if (antigas.length) escrever(`Versões mais antigas que podes apagar quando quiseres: ${antigas.join(', ')}.`);
     return { atualizado: true, versao, destino };
 }

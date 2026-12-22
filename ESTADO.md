@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.536 (round 536)
+**Current version:** v2.1.0-beta.537 (round 537)
+
+**Last updated (round 537):** **Passar de versão não perde a conta nem a configuração.** O instalador (`curl … | bash`) punha a versão nova numa pasta vazia; agora o `instalar-comando.js` da versão nova traz os dados do dono da versão em uso ou, se essa não os tiver, da mais recente que os tenha (`scripts/dados-do-dono.js`). Vale para o instalador e para qualquer `sniper atualizar`, mesmo o das versões antigas. **Corrido:** ver o CHANGELOG da ronda 537. **Não corrido:** na instalação verdadeira do dono (a 534 dele está sem dados; os dele estão na 530). **Open decisions (R537):** nenhuma. **Próxima tarefa:** publicar a 537 no beta (do dono); depois, o `npm run ensaio-geral`, também dele.
 
 **Last updated (round 536):** **Uma turma de cada tipo, em todo o lado.** Revistos todos os sítios que leem as turmas do config: o aviso «faz à mão», o `otimizar` e o `ensaio` tratavam uma UC com TP + PL como se bastasse uma turma; corrigidos. O `otimizar` já não conta como sobreposição a turma inscrita que ia substituir. Os 3 avisos do `css-what` no site estão resolvidos (construção igual, sem publicar). **Corrido:** ver o CHANGELOG da ronda 536. **Não corrido:** contra a conta verdadeira. **Open decisions (R536):** nenhuma. **Próxima tarefa:** o dono corre o `npm run ensaio-geral` (fecha o G-15 e o G-16; o G-20 quando saírem as datas do 2.º semestre). **Publicada no beta a 22 de dezembro de 2026**, com 2 de 2 avisos entregues.
 

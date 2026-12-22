@@ -259,9 +259,10 @@ if [ -f "${tmp}/acesso.json" ] || [ -n "$chave" ]; then
 fi
 
 # 5b. O comando «sniper» (R484, D405): ~/.local/bin/sniper e, se faltar, o PATH no ficheiro do shell. Se falhar, abre-se pela pasta.
+#     R537: o mesmo script traz antes a conta e a configuração da versão que já usavas (scripts/dados-do-dono.js).
 abrir="cd \"${destino}\" && npm run cli"
 if [ -f "${destino}/scripts/instalar-comando.js" ]; then
-    if node "${destino}/scripts/instalar-comando.js"; then
+    if SNIPER_INSTALADOR=1 node "${destino}/scripts/instalar-comando.js"; then
         abrir="sniper"
     else
         echo "Não criei o comando sniper; abre o sniper com: ${abrir}"
