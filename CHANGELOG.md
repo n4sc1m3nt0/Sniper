@@ -10,7 +10,8 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **O site e a paleta** chamam-lhes notas: a opção na conta («Receber por email as notas das versões novas») e a página da privacidade. Quem tinha os avisos desligados continua sem receber.
 - **As notas da 544** contam também o que as últimas versões trouxeram: a caça às vagas, o ecrã do resultado, a ajuda e a segurança.
 - **Corrido:** todas as etapas do `npm run check` (1875 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1579) e a cobertura dela, o build do site (11 páginas conferidas), 10 mutantes, todos apanhados (um só depois de se apertar um teste), e o email visto a 760 e a 375 px no Chromium, sem deslize lateral.
-- **Não corrido:** o envio de um email verdadeiro, e a vista nos programas de email (Gmail, Outlook, Mail).
+- **Não corrido:** a vista nos programas de email (Gmail, Outlook, Mail).
+- **Publicada no beta a 25 de dezembro de 2026**, a pedido do dono («Força»), com o site e as notas enviadas às 2 contas que as recebem.
 
 ## Round 543 — a auditoria de segurança ao sniper e ao site (v2.1.0-beta.543)
 
