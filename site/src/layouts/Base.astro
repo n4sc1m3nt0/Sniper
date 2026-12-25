@@ -1,6 +1,6 @@
 ---
 import '../styles/site.css';
-interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'releases' | 'testers' | 'conta' | '' }
+interface Props { titulo: string; descricao: string; pagina?: 'inicio' | 'instalar' | 'seguranca' | 'releases' | 'testers' | 'conta' | 'ajuda' | 'privacidade' | 'termos' | '' }
 const { titulo, descricao, pagina = '' } = Astro.props;
 // R527: o topo à SaaS clássico. O nome leva ao Início; a Conta passa a «Entrar», à direita, ao lado do botão da inscrição.
 // R531: com sessão, as duas dão lugar a «A minha conta» (scripts/topo-conta.ts).
@@ -9,7 +9,8 @@ const ligacoes = [
     { href: '/instalar', nome: 'Instalar', id: 'instalar' },
     { href: '/seguranca', nome: 'Segurança', id: 'seguranca' },
     { href: '/releases', nome: 'Releases', id: 'releases' },
-    { href: '/testers', nome: 'Beta', id: 'testers' }
+    { href: '/testers', nome: 'Beta', id: 'testers' },
+    { href: '/ajuda', nome: 'Ajuda', id: 'ajuda' }
 ];
 const tituloCompleto = pagina === 'inicio' ? titulo : `${titulo} · sniper`;
 // R513: o endereço oficial é o que o Worker serve (`/`, `/instalar`); com `build.format: 'file'` o caminho do build traz o `.html`.
@@ -80,6 +81,15 @@ const oficial = new URL(Astro.url.pathname.replace(/(?:index)?\.html$/, ''), Ast
         <li><a href="/testers">Inscrição</a></li>
         <li><a href="/testers/guia">Guia dos testers</a></li>
         <li><a href="/conta">A tua conta</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Apoio">
+      <h2>Apoio</h2>
+      <ul>
+        <li><a href="/ajuda">Centro de ajuda</a></li>
+        <li><a href="/ajuda#abertura">O dia da abertura</a></li>
+        <li><a href="/privacidade">Privacidade</a></li>
+        <li><a href="/termos">Termos</a></li>
       </ul>
     </nav>
   </div>

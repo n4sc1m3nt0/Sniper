@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACTO_TESTERS } from '../dados';
+// R542 (D467): a nota de privacidade, numa página própria. Cada linha tem de bater certo com o Worker, as contas (supabase/) e o sniper.
+---
+<Base titulo="Privacidade" descricao="Que dados o sniper e este site guardam, para quê, onde, durante quanto tempo, e como os apagas." pagina="privacidade">
+<div class="pagina leitura">
+  <h1 class="cabeca-pagina entra"><span class="brilho">Privacidade</span></h1>
+  <p class="entrada entra">O sniper corre no teu computador, e o que é teu fica lá. Este site só guarda dados de quem cria conta para a beta. Em vigor desde 25 de dezembro de 2026.</p>
+
+  <h2>O que o sniper guarda no teu computador</h2>
+  <ul class="pontos">
+    <li>A tua conta da universidade, as tuas UCs, as turmas, o horário e os registos. Nada disto passa por um servidor nosso.</li>
+    <li>A palavra-passe vai só para o login da universidade.</li>
+    <li>Se ligares os avisos, o teu computador envia-os diretamente ao serviço que escolheste: o ntfy (telemóvel) ou o Resend (email, com a tua conta). Levam o nome das UCs, a turma e o resultado, nunca a palavra-passe.</li>
+  </ul>
+
+  <h2>O que guardamos se criares conta</h2>
+  <ul class="pontos">
+    <li><strong>A conta:</strong> o nome, o email, o sistema que usas, a data em que aceitaste esta nota, o estado do teu pedido e se queres avisos por email.</li>
+    <li><strong>A entrada:</strong> a parte pública das tuas passkeys e o segredo do segundo fator, se os criares. Nunca a tua impressão digital nem o rosto.</li>
+    <li><strong>Os computadores que ligas:</strong> o nome, a data em que os ligaste, a última vez que cada um falou connosco e uma impressão digital (sha256) da ligação, que não deixa recuperá-la.</li>
+    <li><strong>O que nos envias:</strong> os relatos que escreves na conta, e os diagnósticos, que o sniper te mostra antes e só envia se disseres que sim.</li>
+  </ul>
+
+  <h2>Para quê</h2>
+  <ul class="pontos">
+    <li>Dar-te acesso à beta, falar contigo sobre ela e corrigir os problemas que nos contas. Fazemo-lo porque o aceitaste ao criar a conta.</li>
+    <li>Proteger as contas: o serviço de contas regista os acessos, com o IP. Fazemo-lo por interesse legítimo na segurança do serviço.</li>
+    <li>Nunca para publicidade. Não vendemos nem damos os teus dados a ninguém.</li>
+  </ul>
+
+  <h2>Quem os trata por nós</h2>
+  <ul class="pontos">
+    <li><strong>Supabase:</strong> as contas e os relatos, na Irlanda (União Europeia).</li>
+    <li><strong>Cloudflare:</strong> este site, os descarregamentos, a lista dos computadores ligados e os diagnósticos.</li>
+    <li><strong>Resend:</strong> os emails que te enviamos, como o código de entrada e o aviso de uma versão nova.</li>
+  </ul>
+
+  <h2>Durante quanto tempo</h2>
+  <ul class="pontos">
+    <li>A conta, os computadores e os relatos ficam até apagares a conta.</li>
+    <li>Cada diagnóstico apaga-se sozinho ao fim de 30 dias.</li>
+    <li>O que nos pedires por email para apagar, apagamos em 30 dias, no máximo.</li>
+  </ul>
+
+  <h2>Quem só visita o site</h2>
+  <p>Não há cookies, analytics nem recursos de terceiros. Contamos os descarregamentos sem o IP, sem o país e sem nada que te identifique. Se entrares na conta, a sessão fica guardada no teu browser até saíres.</p>
+
+  <h2>Os teus direitos</h2>
+  <ul class="pontos">
+    <li>Vês e corriges os teus dados na página <a href="/conta">Conta</a>, e apagas lá a conta, no mesmo instante.</li>
+    <li>Podes pedir uma cópia dos teus dados, opor-te ao uso deles ou retirar o consentimento por email.</li>
+    <li>Se achares que não os tratamos bem, podes queixar-te à Comissão Nacional de Proteção de Dados (CNPD, cnpd.pt).</li>
+  </ul>
+
+  <h2>Responsável</h2>
+  <p>Rodrigo Nascimento, autor do sniper. Para qualquer assunto sobre os teus dados: <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>. Se esta nota mudar de forma que te afete, avisamos-te por email antes.</p>
+</div>
+</Base>

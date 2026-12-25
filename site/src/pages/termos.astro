@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACTO_TESTERS } from '../dados';
+// R542 (D467): os termos de utilização, em linguagem simples.
+---
+<Base titulo="Termos" descricao="As condições para usar o sniper e a conta deste site." pagina="termos">
+<div class="pagina leitura">
+  <h1 class="cabeca-pagina entra"><span class="brilho">Termos de utilização</span></h1>
+  <p class="entrada entra">O que podes esperar do sniper e o que ele espera de ti. Ao instalares o sniper ou criares conta, aceitas estes termos. Em vigor desde 25 de dezembro de 2026.</p>
+
+  <h2>O que é</h2>
+  <p>O sniper é um programa gratuito que faz, na tua conta e no teu computador, a inscrição em turmas que farias à mão. É um projeto pessoal, sem ligação à Universidade de Coimbra e sem aprovação dela.</p>
+
+  <h2>Como o podes usar</h2>
+  <ul class="pontos">
+    <li>Só na tua conta da universidade, para te inscreveres a ti. Nunca com a conta de outra pessoa nem para inscrever outros.</li>
+    <li>És tu quem responde pelo uso da tua conta. Confirma que as regras da tua faculdade e do InforEstudante te permitem usar um programa destes.</li>
+    <li>Podes instalá-lo nos teus computadores. Não o podes vender, nem redistribuir versões alteradas como se fossem as oficiais.</li>
+    <li>Uma versão beta é para ti: não partilhes o acesso à tua conta.</li>
+  </ul>
+
+  <h2>O que não garantimos</h2>
+  <ul class="pontos">
+    <li>Uma vaga. O sniper é rápido, mas as turmas esgotam, o site da universidade pode mudar ou ir abaixo, e o teu computador pode ficar sem rede.</li>
+    <li>Que o programa não tenha falhas, sobretudo nas versões beta. É fornecido tal como está.</li>
+    <li>Confirma sempre no InforEstudante a inscrição que ficou. É a lista da universidade que conta.</li>
+  </ul>
+  <p>Na medida em que a lei o permite, não respondemos por uma inscrição que falhe nem pelas consequências dela. Nada nestes termos te tira os direitos que a lei te dá.</p>
+
+  <h2>A conta e a beta</h2>
+  <ul class="pontos">
+    <li>Podes apagar a conta quando quiseres, na página <a href="/conta">Conta</a>.</li>
+    <li>Podemos retirar o acesso à beta a quem use o sniper contra estes termos ou ponha em risco o serviço ou os outros.</li>
+    <li>Os teus dados tratam-se como diz a página <a href="/privacidade">Privacidade</a>.</li>
+  </ul>
+
+  <h2>Mudanças e contacto</h2>
+  <p>Se estes termos mudarem de forma que te afete, avisamos por email quem tem conta, antes de valerem. Aplica-se a lei portuguesa. Dúvidas: <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>.</p>
+</div>
+</Base>

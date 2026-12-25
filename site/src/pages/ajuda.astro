@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACTO_TESTERS } from '../dados';
+// R542 (D467): o centro de ajuda. Primeiro o dia da abertura, que é quando alguém o abre à pressa; depois por assunto. Os comandos que
+// aqui aparecem têm de existir (test/r542-paginas-legais-e-ajuda.test.js).
+type Resposta = [string, string[]];
+const ASSUNTOS: { id: string; nome: string; respostas: Resposta[] }[] = [
+    { id: 'comecar', nome: 'Começar', respostas: [
+        ['Como começo?', ['Escreve <code>sniper</code> no terminal e carrega em Enter: o <span class="ia">iA</span> pede-te a conta, lê as tuas UCs, faz quatro perguntas e propõe um horário. Nada fica decidido sem escreveres «sim».']],
+        ['Como sei se está a simular ou a gravar a sério?', ['O modo está sempre à vista no topo do ecrã. Começa em simulação, que nunca grava. A gravação real liga-se no fim do <span class="ia">iA</span>, com um «sim» só para isso, depois de te mostrar a conta e a hora.']],
+        ['Quero mudar de turmas ou de preferências.', ['Abre o <span class="ia">iA</span> outra vez (tecla <kbd>i</kbd>). Mostra-te o que muda antes de guardar.']],
+        ['Como recebo os avisos no telemóvel?', ['Instala a aplicação gratuita ntfy, escolhe um tópico difícil de adivinhar e subscreve-o. Põe o mesmo nome no ficheiro <code>config.json</code>, em <code>notificacao</code>, com <code>ativa</code> a <code>true</code>. Para testar, corre <code>npm run preflight -- --ntfy</code> na pasta do sniper.', 'Quem souber o tópico vê os teus avisos: não uses o teu nome.']],
+    ] },
+    { id: 'problemas', nome: 'Problemas comuns', respostas: [
+        ['«sniper: command not found»', ['Fecha o terminal e abre outro: o comando só aparece num terminal novo. Se continuar, corre outra vez o comando de instalação; a tua configuração não se perde.']],
+        ['O login falha.', ['Entra no InforEstudante pelo browser com a mesma conta. Se lá também falhar, o problema é a palavra-passe. Se lá funcionar, escreve-a de novo no sniper: tecla <kbd>c</kbd>, linha Credenciais.']],
+        ['Diz NÃO PRONTO ou manda um aviso vermelho.', ['Recusa-se a arriscar, e o ecrã diz o que falta: a corrente, a rede, o disco, o relógio ou o login. Resolve isso e ele volta a verificar.']],
+        ['Uma UC ficou «incerta» ou «por confirmar».', ['O sniper carregou em «Gravar» e não conseguiu ver a resposta. Abre a lista no InforEstudante e vê se a turma lá está. O sniper também vai lá confirmar antes de tentar outra vez.']],
+        ['As turmas propostas sobrepõem-se.', ['Só acontece quando não há combinação sem choques. O <span class="ia">iA</span> diz-te quais são e só as aceita com um «sim» à parte.']],
+        ['A atualização falhou.', ['A versão que tinhas continua instalada e a funcionar. Corre <code>sniper atualizar</code> para veres o motivo. Perto de uma abertura recusa-se de propósito.']],
+    ] },
+    { id: 'depois', nome: 'Depois das inscrições', respostas: [
+        ['Onde vejo o que ficou?', ['Tecla <kbd>r</kbd>: cada UC, a turma, que escolha era e, se falhou, porquê. A tecla <kbd>g</kbd> guarda o horário num ficheiro de calendário. Confirma sempre na lista do InforEstudante.']],
+        ['Fiquei sem turma numa UC.', ['Tecla <kbd>r</kbd> e depois <kbd>v</kbd>: é a caça às vagas. O sniper vê a UC de minuto a minuto, durante dias, e avisa-te quando alguém desistir. Se lhe disseres «sim», inscreve-te ele. Nunca troca uma turma que já tens.']],
+        ['Posso fechar o terminal durante a caça?', ['Não: a caça corre nele. Deixa-o aberto e o computador ligado à corrente, com a tampa aberta. Ctrl+C pára-a.']],
+    ] },
+    { id: 'beta', nome: 'Conta e beta', respostas: [
+        ['O código para ligar o computador já não vale.', ['Dura 10 minutos. Corre <code>sniper entrar</code> e confirma o código novo na tua <a href="/conta">conta</a>.']],
+        ['O pedido de acesso continua pendente.', ['É aprovado à mão. Avisamos-te por email quando estiver.']],
+        ['Perdi o computador.', ['Na <a href="/conta">conta</a>, em Computadores, desliga-o. Muda também a palavra-passe da universidade: o sniper guardava-a lá.']],
+    ] }
+];
+---
+<Base titulo="Ajuda" descricao="O que fazer no dia da abertura, problemas comuns e como falar connosco." pagina="ajuda">
+<div class="pagina leitura">
+  <h1 class="cabeca-pagina entra"><span class="brilho">Ajuda</span></h1>
+  <p class="entrada entra">Estás com pressa? Começa pelo dia da abertura. O resto está por assunto.</p>
+  <nav class="assuntos" aria-label="Assuntos">
+    <a href="#abertura">O dia da abertura</a>
+    {ASSUNTOS.map(a => <a href={`#${a.id}`}>{a.nome}</a>)}
+    <a href="#contacto">Falar connosco</a>
+  </nav>
+
+  <h2 id="abertura">O dia da abertura</h2>
+  <ol class="percurso">
+    <li><strong>Na véspera, faz o ensaio geral</strong><p>Corre <code>npm run ensaio-geral</code> na pasta do sniper, ou escreve <code>:</code> dentro dele e procura «ensaio-geral». Entra na tua conta, só para ler, e diz PRONTO ou o que falta.</p></li>
+    <li><strong>Deixa o computador preparado</strong><p>Ligado à corrente, com a tampa aberta e com rede. No Mac, o sniper acorda-o e arranca sozinho, se tiveres ligado a automação.</p></li>
+    <li><strong>No Linux, arranca-o tu</strong><p>Entre 15 e 5 minutos antes da abertura, corre <code>npm run inscrever-agora</code> na pasta do sniper e deixa o terminal aberto.</p></li>
+    <li><strong>Vê que diz GRAVAÇÃO REAL</strong><p>Se disser simulação, nada vai ser gravado. Muda o modo no fim do <span class="ia">iA</span> (tecla <kbd>i</kbd>), antes dos últimos 10 minutos.</p></li>
+    <li><strong>Não entres no InforEstudante noutro sítio</strong><p>A universidade só aceita uma sessão por conta: se entrares no telemóvel, o sniper perde a dele.</p></li>
+    <li><strong>No fim, confirma</strong><p>O resultado aparece com a tecla <kbd>r</kbd>. Compara-o com a lista do InforEstudante.</p></li>
+  </ol>
+  <p>Correu mal a meio? Pára o sniper com um só Ctrl+C, espera que acabe e inscreve-te à mão no InforEstudante. Uma vaga perdida não volta; uma dúvida sobre o sniper pode esperar.</p>
+
+  {ASSUNTOS.map(a => (
+    <>
+      <h2 id={a.id}>{a.nome}</h2>
+      <div class="perguntas">
+        {a.respostas.map(([pergunta, texto]) => <details><summary>{pergunta}</summary>{texto.map(t => <p set:html={t} />)}</details>)}
+      </div>
+    </>
+  ))}
+
+  <h2 id="contacto">Falar connosco</h2>
+  <p>Se és beta tester, corre <code>sniper enviar-diagnostico</code>: mostra-te tudo o que vai enviar, sem dados pessoais, e dá-te um código. Depois escreve um relato na tua <a href="/conta">conta</a>, ou um email para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>, com esse código e o que esperavas que acontecesse. Nunca nos mandes a tua palavra-passe.</p>
+</div>
+</Base>

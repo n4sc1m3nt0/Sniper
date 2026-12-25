@@ -20,7 +20,7 @@ import { CONTACTO_TESTERS } from '../dados';
     </fieldset>
     <div class="armadilha" aria-hidden="true"><label for="site">Não preenchas este campo</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
     <label class="opcao"><input type="checkbox" name="pedido" value="sim" checked> Pedir já o acesso às versões beta</label>
-    <label class="opcao"><input type="checkbox" name="aceito" value="sim" required> Li a nota de privacidade abaixo e aceito.</label>
+    <label class="opcao"><input type="checkbox" name="aceito" value="sim" required> Li e aceito a <a href="/privacidade">nota de privacidade</a> e os <a href="/termos">termos</a>.</label>
     <div data-passo-codigo hidden>
       <label for="codigo">O código de 6 algarismos que te enviámos por email</label>
       <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code">
@@ -45,13 +45,12 @@ import { CONTACTO_TESTERS } from '../dados';
 
   <h2 id="privacidade">Nota de privacidade</h2>
   <ul class="pontos">
-    <li>Guardamos o teu email, o sistema que escolheste e a data da inscrição, e, se as criares, as tuas passkeys e o segundo fator (só a parte pública e o segredo do código, nunca a tua impressão digital nem o rosto).</li>
-    <li>As contas ficam no Supabase, na Irlanda (União Europeia). Para te proteger, o Supabase regista os acessos à conta, com o IP, durante o tempo que precisa para a segurança do serviço. Os códigos de entrada chegam-te pelo Resend, que só recebe o teu email para os enviar. O site em si não guarda o IP nem o browser.</li>
-    <li>Servem só para aprovar o teu acesso e falar contigo sobre a beta. Nunca são partilhados nem usados para publicidade.</li>
-    <li>Ficam guardados enquanto estiveres na beta. Cada computador que ligas guarda-se pelo nome, pelas datas e por uma impressão digital (sha256) da ligação, que não deixa recuperá-la.</li>
-    <li>Se enviares um diagnóstico, vai só o que o <code>sniper enviar-diagnostico</code> te mostrou antes de dizeres que sim: a versão, o sistema e o fim dos registos, sem o teu nome, o número, os emails nem os segredos. Fica num sítio privado e apaga-se sozinho ao fim de 30 dias.</li>
-    <li>Para saíres da beta, apaga a conta na página <a href="/conta">Conta</a>: os teus computadores ficam desligados e os teus dados apagam-se no mesmo instante. Também podes escrever para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a> a partir do email com que te inscreveste. Apagamos tudo em 30 dias, no máximo.</li>
+    <li>Guardamos o teu nome, o email, o sistema e as datas, para aprovar o teu acesso e falar contigo sobre a beta. Nunca para publicidade.</li>
+    <li>As contas ficam no Supabase, na Irlanda (União Europeia). O site e os descarregamentos são servidos pela Cloudflare, e os emails saem pelo Resend.</li>
+    <li>Um diagnóstico só sai do teu computador depois de o veres e dizeres que sim, e apaga-se sozinho ao fim de 30 dias.</li>
+    <li>Apagas a conta e os dados na página <a href="/conta">Conta</a>, no mesmo instante, ou por email para <a href={`mailto:${CONTACTO_TESTERS}`}>{CONTACTO_TESTERS}</a>.</li>
   </ul>
+  <p>O texto completo está em <a href="/privacidade">Privacidade</a>.</p>
 </div>
 <script src="../scripts/inscricao.ts"></script>
 </Base>

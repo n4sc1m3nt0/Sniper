@@ -68,7 +68,7 @@ code { font: .88em var(--mono); color: #fff; background: var(--superficie-2); bo
 
 /* Rodapé em colunas. */
 .rodape { margin-top: 8rem; border-top: 1px solid var(--linha); background: var(--fundo); color: var(--secundario); font-size: .88rem; }
-.rodape-dentro { max-width: var(--larga); margin: 0 auto; padding: 3.5rem 1.5rem 2rem; display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+.rodape-dentro { max-width: var(--larga); margin: 0 auto; padding: 3.5rem 1.5rem 2rem; display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .rodape p { margin: 0; max-width: 26rem; }
 .rodape .marca { display: inline-block; margin-bottom: 1rem; }
 .rodape h2 { font-size: .85rem; font-weight: 600; color: var(--texto); letter-spacing: 0; margin: 0 0 .9rem; }
@@ -249,6 +249,13 @@ ol.percurso.colunas strong { font-size: 1.1rem; margin-bottom: .4rem; }
 .demo-conta { font-variant-numeric: tabular-nums; min-width: 3.2rem; text-align: center; }
 .demo-quadros img[hidden] { display: none; }
 .demo-nota { color: var(--secundario); font-size: .78rem; text-align: center; margin-top: 1.4rem; }
+
+/* R542: o centro de ajuda: os assuntos em cima e as teclas do sniper no texto. */
+.assuntos { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2rem 0 0; }
+.assuntos a { padding: .45rem .9rem; border: 1px solid var(--linha); border-radius: 8px; color: var(--texto); text-decoration: none; font-size: .9rem; font-weight: 500; }
+.assuntos a:hover { border-color: var(--secundario); }
+.leitura h2[id] { scroll-margin-top: 6rem; }
+kbd { font: 500 .85em/1 var(--mono); padding: .15em .45em; border: 1px solid var(--linha-forte); border-bottom-width: 2px; border-radius: 5px; color: var(--texto); }
 
 /* Perguntas frequentes */
 .perguntas { max-width: 46rem; margin: 0 auto; border-top: 1px solid var(--linha); }
