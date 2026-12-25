@@ -8,12 +8,13 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 - **Site, a página Releases** saía sem a política de segurança do resto do site (CSP, HSTS). Agora leva os mesmos cabeçalhos.
 - **Site, a inscrição antiga** (`POST /api/testers`, de antes das contas) aceitava pedidos de qualquer um: cada email inventado enchia a base de dados e mandava um email ao dono. Com as contas abertas, fecha.
-- **Contas com segundo fator:** apagar a conta e desligar computadores passam a pedi-lo, no Worker e numa migração nova do Supabase (`20261225120000`), **escrita mas ainda por aplicar**.
+- **Contas com segundo fator:** apagar a conta e desligar computadores passam a pedi-lo, no Worker e numa migração nova do Supabase (`20261225120000`).
 - **Limites de pedidos:** 10 por minuto por endereço para ligar um computador e por conta para os diagnósticos; os avisos ao dono, um por minuto por assunto.
 - **Sniper, a palavra-passe** só se escreve em `https://inforestudante.uc.pt` ou num simulador da própria máquina. Um `MOCK_BASE_URL` perdido no ambiente já não a leva a outro sítio.
 - **Sniper, os ficheiros do dono** (a sessão, a configuração com o tópico do ntfy, a proposta, as cópias, `outputs/`) ficam legíveis só por ele. A CLI fecha ao abrir os que versões antigas deixaram abertos.
 - **Visto e sem problemas:** dependências (0 vulnerabilidades conhecidas na raiz, na CLI e no site), segredos no código, o instalador e o atualizador (sha256 e assinatura antes de extrair), a verificação das sessões, as regras de acesso da base de dados, o HTML da página Releases, o CI, e a limpeza dos diagnósticos.
-- **Corrido:** todas as etapas do `npm run check` (1866 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1579) e a cobertura dela, o build do site (11 páginas conferidas), 13 mutantes, todos apanhados, e um ensaio do `wrangler` sem publicar. Um teste novo fixa a contagem de ramos de `consola.js`, que oscilava. **Não corrido:** a migração na base de dados e os limites de pedidos na Cloudflare, que só existem depois de publicar.
+- **Corrido:** todas as etapas do `npm run check` (1866 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1579) e a cobertura dela, o build do site (11 páginas conferidas), 13 mutantes, todos apanhados, e um ensaio do `wrangler` sem publicar. Um teste novo fixa a contagem de ramos de `consola.js`, que oscilava. **Não corrido:** apagar uma conta verdadeira com segundo fator.
+- **Publicada no beta a 25 de dezembro de 2026**, a pedido do dono («Publica e avisa»), com o site, a migração no Supabase e os 2 avisos enviados. No ar, o limite de pedidos travou 44 de 45, a inscrição antiga responde que fechou, e a página Releases sai com os cabeçalhos.
 
 ## Round 542 — a ajuda, a privacidade e os termos (só o site)
 
