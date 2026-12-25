@@ -21,6 +21,7 @@ export const TECLAS = {
     ':': 'comandos',
     e: 'ensaio',
     i: 'iA (caminho principal)',  // R348 (A9, D315): o iA é o caminho principal; antes dizia «autopiloto (lê a lista de UCs)'
+    r: 'resultado e caça às vagas',
     c: 'configurações',
     q: 'sair (o bot continua)'
 };

@@ -141,7 +141,7 @@ test('as ações que um clique pode executar só abrem ecrãs; cada tecla clicá
     for (const proibida of ['sair', 'paleta-tecla', 'continuar', 'saltar', 'seguinte', 'anterior', 'alvo-anterior', 'alvo-seguinte', 'abrir-detalhes', 'fechar-ecra', 'voltar-boas-vindas']) {
         assert.ok(!ACOES_DO_CLIQUE.has(proibida), proibida);
     }
-    const tudo = { chave: {}, ecra: null, comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, janela: false };
+    const tudo = { chave: {}, ecra: null, comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, comResultado: true, janela: false };
     for (const tecla of TECLAS_CLICAVEIS) assert.ok(ACOES_DO_CLIQUE.has(acaoDaTecla({ ...tudo, tecla })), `a tecla «${tecla}» dá uma ação de abrir`);
     assert.ok(!TECLAS_CLICAVEIS.has('q') && !TECLAS_CLICAVEIS.has('↑↓'));
 });

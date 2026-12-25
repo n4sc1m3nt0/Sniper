@@ -166,6 +166,16 @@
       "ramos": 96.8,
       "ramosCobertos": 62
     },
+    "cli/src/ecra-resultado.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 50
+    },
+    "cli/src/ecra-vagas.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 42
+    },
     "cli/src/ensaio.js": {
       "linhas": 100,
       "ramos": 93.1,
@@ -276,6 +286,11 @@
       "ramos": 88.8,
       "ramosCobertos": 16
     },
+    "cli/src/resultado.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 9
+    },
     "cli/src/resumo-ao-sair.js": {
       "linhas": 100,
       "ramos": 93.7,
@@ -330,6 +345,16 @@
       "linhas": 100,
       "ramos": 90.6,
       "ramosCobertos": 97
+    },
+    "src/caca-cli.js": {
+      "linhas": 96.9,
+      "ramos": 73.4,
+      "ramosCobertos": 36
+    },
+    "src/cacaAsVagas.js": {
+      "linhas": 100,
+      "ramos": 96.9,
+      "ramosCobertos": 96
     },
     "src/cadeiasDeRecurso.js": {
       "linhas": 100,
@@ -670,6 +695,11 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 17
+    },
+    "src/resultado.js": {
+      "linhas": 100,
+      "ramos": 90.9,
+      "ramosCobertos": 50
     },
     "src/retrato.js": {
       "linhas": 100,

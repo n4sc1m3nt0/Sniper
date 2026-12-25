@@ -29,5 +29,6 @@ function trilhoSemIA({ ecra, anterior }) {
     if (ecra === 'credenciais' && anterior !== 'configuracoes') return [nomeDe('arranque'), nome]; // só se abrem do arranque ou das Configurações
     if (anterior === 'configuracoes' && (ecra === 'credenciais' || ecra === 'automacao')) return [nomeDe(null), nomeDe('configuracoes'), nome];
     if (ecra === 'configurar') return [nomeDe(null), nomeDe('turmas'), nome]; // R222 (U7c): abre-se a partir das turmas, e o Esc volta lá
+    if (ecra === 'vagas') return [nomeDe(null), nomeDe('resultado'), nome]; // R541
     return [nomeDe(null), nome];
 }

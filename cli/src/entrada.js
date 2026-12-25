@@ -30,6 +30,7 @@ import { criarLeitorDaConsola } from './consola.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao, lerTemUCs } from './automacao.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { lerResultado, guardarCalendario } from './resultado.js';
 import { correrNoTerminal, abrirOutraVersao } from './correr-no-terminal.js';
 import { procurarVersaoNova } from './versao-nova.js';
 import { atualizarAoAbrir } from './atualizar-sozinho.js';
@@ -210,7 +211,7 @@ export async function executar({
             tituloGuardado = true;
             fundo = fundoDoTerminal({ env });
             fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-            instancia = renderizar(criarElementoDaApp({ agora, versao, abrirNaPaleta, comDesenvolvimento, ...(args.demo ? {} : { correrComando: (/** @type {{ nome: string, argumentos: string[] }} */ p) => { pedido = p; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
+            instancia = renderizar(criarElementoDaApp({ agora, versao, abrirNaPaleta, comDesenvolvimento, ...(args.demo ? {} : { correrComando: (/** @type {{ nome: string, argumentos: string[] }} */ p) => { pedido = p; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerResultado: () => lerResultado({ caminhoEstado: args.estado }), guardarCalendario, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }) }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
                 alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin,
                 interactive: true // R494: só se chega aqui num terminal interativo; sem isto, o Ink 8 com CI=true no ambiente não desenha o ecrã
             });
@@ -229,7 +230,7 @@ export async function executar({
         if (!pedido || codigo !== 0) break;
         const r = await correrComandoNoTerminal(pedido);
         if (r?.novaVersao) return abrirVersao(r.novaVersao);
-        abrirNaPaleta = true;
+        abrirNaPaleta = !(/** @type {any} */ (pedido).voltarAoEstado); // R541: da caça às vagas volta-se ao estado
     }
     return codigo; // R219: ao sair da interface não fica resumo no terminal (pedido do dono); o texto simples só se escreve fora de um terminal interativo
 

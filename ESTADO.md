@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.538 (round 538)
+**Current version:** v2.1.0-beta.541 (round 541)
+
+**Last updated (round 541):** **A caça às vagas e o ecrã do resultado** (D465, D466; o dono: «Avança», à lista de melhorias). `npm run caca` e, na CLI, `r` (Resultado) e `v` (Caça às vagas): depois da hora H, vigia as UCs durante dias; por omissão só avisa, com o «sim» inscreve onde não há turma nenhuma e nunca troca uma que já existe. O Resultado mostra o que ficou, porquê, a semana e guarda o calendário. G18 nova; a guarda do agente também trava a caça com o modo real armado. **Falta desta lista:** as páginas legais e o centro de ajuda no site, e a auditoria de segurança ao sniper e ao site. **Corrido:** ver o CHANGELOG da ronda 541. **Não corrido:** a caça contra o site real. **Open decisions (R541):** nenhuma. **Próxima tarefa:** as páginas legais e a ajuda.
 
 **Last updated (round 540):** **A roleta de claims no Início (só o site).** A pedido do dono, saíram os 60 milhões de horários (dependiam do curso de cada um) e os quatro números do topo passaram a uma roleta com 12 claims (`site/src/scripts/roleta.ts`), presas ao código por `test/r539-claims-do-site.test.js`. **Corrido:** ver o CHANGELOG da ronda 540. **Site publicado a 22 de dezembro de 2026**, com as rondas 539 e 540. **Open decisions (R540):** nenhuma. **Próxima tarefa:** o `npm run ensaio-geral`, do dono.
 

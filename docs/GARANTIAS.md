@@ -112,3 +112,13 @@ O `sniper atualizar` (R497) confere o sha256 e a assinatura antes de extrair, in
 - Prova: `test/r497-atualizar.test.js` › «R497: se as dependências falham, não fica nada a meio e o comando sniper não muda»
 - Prova: `test/r497-atualizar.test.js` › «R497: perto da hora H recusa (de 3 h antes a 2 h depois de uma abertura)»
 - Prova: `test/r497-atualizar.test.js` › «R497: com o agendador a correr à mão recusa; os ficheiros dele ficam como estão»
+
+## G18 · A caça às vagas só te inscreve onde não tens turma, e nunca troca uma que já tens
+
+A caça (`npm run caca`, R541) só grava com o teu «sim», só numa UC em que a lista não mostra turma nenhuma (ou que o próprio sniper deixou a meio) e só nas turmas que escolheste. Onde já tens turma, só avisa. Ao fim de três recusas seguidas espera que a vaga feche e volte a abrir, e com uma abertura por vir não corre, para a conta ficar livre para o agendador.
+
+- Prova: `test/r541-caca-as-vagas.test.js` › «só se inscreve numa UC em que a lista não mostra turma nenhuma»
+- Prova: `test/r541-caca-as-vagas.test.js` › «com turma na UC nunca grava, mesmo com o «sim»: avisa só de uma turma melhor»
+- Prova: `test/r541-caca-as-vagas.test.js` › «nunca em ciclo no «Gravar»: ao fim das recusas seguidas espera que a turma feche e reabra»
+- Prova: `test/r541-caca-as-vagas.test.js` › «contra o mock, armada: inscreve na UC sem turma e não toca na que já tem»
+- Prova: `test/r541-caca-as-vagas.test.js` › «com uma abertura por vir recusa arrancar, sem abrir o site»

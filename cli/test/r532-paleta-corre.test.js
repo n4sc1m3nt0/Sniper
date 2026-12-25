@@ -33,7 +33,7 @@ test('532: a paleta tem todos os scripts do package.json, menos o próprio snipe
 
 test('532: os que gravam inscrições, armam a gravação ou publicam pedem confirmação', () => {
     const comCuidado = COMANDOS.filter(c => c.cuidado).map(c => c.nome).sort();
-    assert.deepEqual(comCuidado, ['agendar', 'avisar-versao', 'inscrever-agora', 'lancar']); // R533: o avisar-versao envia emails a sério
+    assert.deepEqual(comCuidado, ['agendar', 'avisar-versao', 'caca', 'inscrever-agora', 'lancar']); // R533: o avisar-versao envia emails a sério
 });
 
 test('532: os de desenvolvimento só aparecem na cópia do git', () => {

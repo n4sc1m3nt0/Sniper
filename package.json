@@ -29,6 +29,7 @@
     "diagnostico": "node src/diagnostico.js",
     "limpar": "node src/limpar.js",
     "vigia": "node src/vigia.js",
+    "caca": "node src/caca-cli.js",
     "login-manual": "node src/login.js",
     "listar": "node src/listarTurmas.js",
     "inscrever-agora": "node src/inscrever.js",

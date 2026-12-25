@@ -56,7 +56,7 @@ export function regioesDosAlvos({ quantidade, indices, x, y, largura, prefixo = 
 }
 
 /** As teclas do rodapé que só ABREM um ecrã. `q` (sai) e `↑↓` (escolhem) ficam de fora, e nunca por clique o que tem efeito fora do ecrã (D268). */
-export const TECLAS_CLICAVEIS = new Set(['?', 'd', ':', 'e', 'i', 'c']);
+export const TECLAS_CLICAVEIS = new Set(['?', 'd', ':', 'e', 'i', 'r', 'c']);
 
 /**
  * As regiões das teclas clicáveis de um rodapé de uma linha, como o `Rodape` as desenha: `tecla nome`, separadas por dois espaços, a

@@ -10,7 +10,7 @@ const { MAPA_DE_ECRAS } = await import('../src/mapa-ecras.js');
 const { acaoDaTecla } = await import('../src/app.js');
 
 const ler = rel => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, comBoasVindas: true, janela: false };
+const TUDO = { comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, comResultado: true, comBoasVindas: true, janela: false };
 const comEcra = e => MAPA_DE_ECRAS.filter(x => x.ecra === e);
 
 test('mapa: todo o ecrã que o App sabe abrir tem entrada no quadro, com entrada e saída', () => {

@@ -12,7 +12,7 @@ Enquanto os outros atualizam a página sem parar, com o coração aos saltos, tu
 curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash
 ```
 
-Quando sair a primeira versão stable, instala-se com um comando, no macOS e no Linux:
+Quando sair a primeira versão stable, instala-se com um comando, no macOS e no Linux (no Linux, no dia das inscrições és tu que o arrancas, minutos antes da abertura):
 
 ```bash
 curl -fsSL https://rodrigonascimento.dev/instalar.sh | bash
@@ -45,16 +45,18 @@ Depois, num terminal novo, escreve `sniper`.
 - **Nunca te inscreve duas vezes.** O que está confirmado fica confirmado, mesmo depois de um reinício. E se o bot cair, levanta-se sozinho.
 - **Contagem decrescente com verificações.** A 60, 10 e 2 minutos da hora H confirma a corrente, a rede, o disco e o relógio. Se alguma coisa não está segura, não arrisca e diz-te o quê.
 - **Avisa-te dias antes.** Duas semanas antes, lê uma vez por dia as páginas das tuas UCs. Se a universidade mudar o site, sabes com dias de folga, não à hora H.
-- **Promessas com prova.** [17 garantias por escrito](docs/GARANTIAS.md), todas verificadas antes de cada versão.
+- **Promessas com prova.** [18 garantias por escrito](docs/GARANTIAS.md), todas verificadas antes de cada versão.
 
 ## 📱 Dormes descansado
 
 - **O resultado vem ter contigo.** No telemóvel (ntfy) ou por email: o que ficou gravado, em que turma, e o motivo quando alguma coisa falha.
+- **Caça às vagas.** Ficou uma UC por apanhar? O sniper fica dias a ver se alguém desiste e avisa-te, ou inscreve-te, se lhe disseres que sim. Nunca troca uma turma que já tens.
+- **O resultado num ecrã.** Cada UC, a turma, que escolha era, e o calendário pronto a juntar ao teu.
 - **O Mac acorda sozinho.** No macOS, o sniper agenda o despertar do computador e arranca o bot à hora certa.
 
 ## 🔒 O que é teu fica contigo
 
-- **Corre no teu computador.** Não há conta no sniper, e nada do que é teu passa por um servidor nosso. A tua palavra-passe só vai para o login da universidade.
+- **Corre no teu computador.** As tuas UCs, o teu horário e a tua conta da universidade nunca passam por um servidor nosso. A conta do site serve só para a beta: o teu email e os computadores que ligas. A tua palavra-passe da universidade só vai para o login da universidade.
 - **O iA não manda os teus dados para lado nenhum.** Não é inteligência artificial na nuvem: são regras e pesquisa feitas na tua máquina.
 - **Instalação assinada.** Cada versão é assinada, e o instalador confere a assinatura antes de extrair. Se não bater certo, não instala nada.
 

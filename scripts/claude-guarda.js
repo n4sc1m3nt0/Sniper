@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Guarda do Claude Code (hook PreToolUse em `.claude/settings.json`): trava, antes de correr, o que as regras 1 e 2
 // do CLAUDE.md (§5) proíbem ao agente. É código à parte do bot, a verificar o que é perigoso.
-//   1. O modo real: `DRY_RUN=false` escrito num comando, ou correr o bot (`inscrever`, `agendar`, `autopiloto`) quando o
+//   1. O modo real: `DRY_RUN=false` escrito num comando, ou correr o bot (`inscrever`, `agendar`, `autopiloto`, `caca`) quando o
 //      `.env` ou o ambiente o armam e o comando não escreve `DRY_RUN=true`. O `.env` é lido aqui, pelo hook, só para a
 //      linha do DRY_RUN; nada dele sai para a conversa.
 //   2. As credenciais: `.env` (e `.env.*`, menos o `.env.example`) e `auth.json`. No Bash conta um nome sem aspas (um
@@ -18,8 +18,8 @@ const CREDENCIAIS = new Set(['.env', 'auth.json']);
 const DRY_RUN_FALSE = /\bDRY_RUN\s*=\s*["']?\s*false\b/i;
 const DRY_RUN_TRUE = /\bDRY_RUN\s*=\s*["']?\s*true\b/i;
 const CORRE_O_BOT = [
-    /\bnode\s+(?:\.\/)?src\/(?:inscrever|agendar|autopiloto|autopiloto-cli)\.js\b/,
-    /\bnpm\s+(?:--prefix\s+\S+\s+)?run\s+(?:inscrever-agora|agendar|autopiloto)\b/
+    /\bnode\s+(?:\.\/)?src\/(?:inscrever|agendar|autopiloto|autopiloto-cli|caca-cli)\.js\b/,
+    /\bnpm\s+(?:--prefix\s+\S+\s+)?run\s+(?:inscrever-agora|agendar|autopiloto|caca)\b/
 ];
 
 /** O valor de DRY_RUN no `.env` da raiz (a última linha ganha, como no dotenv), ou null. */

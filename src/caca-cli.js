@@ -1,0 +1,166 @@
+'use strict';
+/**
+ * R541 (D465): `npm run caca -- [--inscrever] [--dias N] [--intervalo-segundos N] [--uma-vez]`. A camada do browser e do terminal da caça às vagas
+ * (`src/cacaAsVagas.js`). Sem `--inscrever` só avisa. Com ele, só grava a sério com o modo real armado no `.env`, como o resto do sniper (D28).
+ * Uma aba e uma sessão (regra 5): recusa com o agendador ligado e com uma abertura marcada no config.
+ */
+require('dotenv').config();
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { chromium } = require('playwright');
+const { lerConfig } = require('./config');
+const { planearCiclos } = require('./ciclos');
+const { modoDeGravacao } = require('./modo');
+const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, turmasNaLista, classificarEstadoPagina } = require('./nucleo');
+const { consultarDisponibilidade, limitarIntervaloSegundos } = require('./vigiaCore');
+const { carregarEstado, registarFase } = require('./estado');
+const { faseDe } = require('./maquinaEstados');
+const { enviarPushSemAguardar } = require('./notificacoes');
+const { recusarSeAgendadorAtivo } = require('./lock');
+const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
+const { caminhoSaida } = require('./saidas');
+const { instalarHandlersShutdown } = require('./shutdown');
+const { cacar } = require('./cacaAsVagas');
+
+const DIAS_POR_OMISSAO = 7;
+const MAX_DIAS = 30;
+
+/** @param {string[]} argv */
+function lerArgumentos(argv) {
+    const o = { inscrever: false, umaVez: false, dias: DIAS_POR_OMISSAO, intervaloSegundos: 60 };
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a === '--inscrever') o.inscrever = true;
+        else if (a === '--uma-vez') o.umaVez = true;
+        else if (a === '--dias' || a === '--intervalo-segundos') {
+            const n = Number(argv[++i]);
+            if (!Number.isFinite(n) || n <= 0) throw new Error(`${a} precisa de um número maior do que zero.`);
+            if (a === '--dias') o.dias = Math.min(n, MAX_DIAS); else o.intervaloSegundos = limitarIntervaloSegundos(n);
+        } else throw new Error(`Não conheço «${a}». Uso: npm run caca -- [--inscrever] [--dias 7] [--intervalo-segundos 60] [--uma-vez]`);
+    }
+    return o;
+}
+
+/** A primeira abertura do config que ainda não passou, por extenso, ou `null`. Um config sem datas não tem abertura. @param {any} config @param {number} agora */
+function aberturaPorVir(config, agora) {
+    let ciclos;
+    try { ciclos = planearCiclos(config); } catch (_) { return null; }
+    const proximo = ciclos.find(c => c.alvo.getTime() > agora);
+    return proximo ? proximo.alvo.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : null;
+}
+
+/**
+ * Abre o browser, entra e devolve o que a caça sabe fazer nele.
+ * @param {{ config: any, estado: any, simular: boolean, log: (m: string) => void, aoAbrir?: (browser: import('playwright').Browser) => void }} p
+ * @returns {Promise<import('./cacaAsVagas').Sessao>}
+ */
+async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {} }) {
+    const { executarInscricao, fecharResultado } = require('./inscrever'); // só aqui: lê o modo de gravação ao carregar
+    const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
+    aoAbrir(browser);
+    try {
+        const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
+        const page = await contexto.newPage(); // uma aba só (regra 5)
+        page.on('dialog', d => { log(`Pop-up do site: «${d.message()}».`); d.accept().catch(() => {}); });
+        const entrar = async () => {
+            await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
+            await guardarSessao(contexto);
+        };
+        const base = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+        await navegarComRetries(page, `${base}/nonio/`, log);
+        if (page.url().toLowerCase().includes('login')) await entrar();
+        await irParaListaDeInscricoes(page);
+        const irALista = async () => {
+            if (page.url().toLowerCase().includes('login')) { await entrar(); await irParaListaDeInscricoes(page); }
+            await garantirNaListaDeInscricoes(page, log);
+        };
+        const persistir = !simular; // em simulação o estado.json não muda: guarda o que se passou a sério
+        return {
+            async lerLista(ucs) {
+                await irALista();
+                const lidas = new Map();
+                for (const uc of ucs) lidas.set(uc.nome, await turmasNaLista(page, uc));
+                if ([...lidas.values()].every(v => v === null)) throw new Error('não encontrei nenhuma das tuas UCs na lista de inscrições');
+                return lidas;
+            },
+            async vagasDe(uc) {
+                await irALista();
+                if (!(await entrarNaPaginaDaUC(page, uc, log))) return null;
+                if (await classificarEstadoPagina(page) !== 'inscricoes_abertas') return null;
+                return consultarDisponibilidade(page, /** @type {{ opcoes: string[] }} */ (uc));
+            },
+            async inscrever(uc) {
+                if (faseDe(estado.ucs[uc.nome]) === 'falhada') registarFase(estado, uc.nome, 'pendente', { motivo: 'caça às vagas' }, { persistir: false });
+                const ciclo = { estado, persistir }; // novo a cada tentativa: o que a lista mostra lê-se outra vez antes de gravar
+                const resultado = await executarInscricao(page, uc, log, config, ciclo);
+                fecharResultado(ciclo, resultado);
+                return resultado;
+            },
+            confirmar(uc, turmas) {
+                registarFase(estado, uc.nome, 'incerta', { ...estado.ucs[uc.nome] }, { persistir: false });
+                registarFase(estado, uc.nome, 'confirmada', { turma: turmas.join(' e '), turmas, reconciliada: true, gravacoesSemConfirmacao: 0 }, { persistir });
+            },
+            fechar: () => browser.close()
+        };
+    } catch (erro) {
+        await browser.close().catch(() => {});
+        throw erro;
+    }
+}
+
+/** No Mac, segura o sono enquanto este processo viver. Noutro sistema não faz nada. */
+function segurarSono(plataforma = process.platform, lancar = spawn) {
+    if (plataforma !== 'darwin') return;
+    const filho = lancar('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
+    filho.on('error', () => {}); // sem ele a caça corre na mesma, com o Mac acordado
+    filho.unref();
+}
+
+/** @param {string[]} argv @param {{ saida?: (m: string) => void, avisar?: typeof enviarPushSemAguardar, segurar?: () => void }} [injetados] */
+async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar, segurar = segurarSono } = {}) {
+    const op = lerArgumentos(argv);
+    const config = lerConfig();
+    if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Falta a tua conta da universidade. Abre o sniper e preenche-a nas Configurações.');
+    const abertura = aberturaPorVir(config, Date.now());
+    if (abertura) throw new Error(`Tens uma abertura marcada para ${abertura}. A caça às vagas é para depois dela: até lá, a conta fica livre para o agendador.`);
+    recusarSeAgendadorAtivo('caça às vagas');
+    const { simular } = modoDeGravacao(process.env.DRY_RUN);
+
+    const ficheiro = caminhoSaida(`caca-${Date.now()}.log`);
+    garantirPastaPrivada(path.dirname(ficheiro));
+    const log = (/** @type {string} */ m) => { saida(m); anexarPrivado(ficheiro, `${new Date().toISOString()} ${m}\n`); };
+
+    log(op.inscrever
+        ? `Caça às vagas: inscrevo-te nas UCs onde ainda não tens turma. Modo: ${simular ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`
+        : 'Caça às vagas: só aviso, não te inscrevo.');
+    log(`Vejo de ${op.intervaloSegundos} em ${op.intervaloSegundos} segundos, ${op.umaVez ? 'uma vez' : `durante ${op.dias} dia(s)`}. Ctrl+C pára.`);
+    segurar();
+
+    const controller = new AbortController();
+    /** @type {import('playwright').Browser | null} */
+    let browser = null;
+    const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser: async () => { await browser?.close(); } });
+    try {
+        const estado = carregarEstado();
+        const r = await cacar({
+            ucs: config.unidadesCurriculares, registoDe: nome => estado.ucs[nome],
+            abrir: () => abrirSessao({ config, estado, simular, log, aoAbrir: b => { browser = b; } }),
+            inscreverSozinho: op.inscrever, simular, intervaloMs: op.intervaloSegundos * 1000, duracaoMs: op.dias * 86_400_000, umaVez: op.umaVez,
+            temAberturaMarcada: () => { try { return aberturaPorVir(lerConfig(), Date.now()); } catch (_) { return null; } }, // o config pode mudar a meio
+            log, avisar: (titulo, corpo) => avisar(config, titulo, corpo, log), sinal: controller.signal
+        });
+        log(r.apanhadas.length ? `Apanhadas: ${r.apanhadas.map(a => `${a.uc} (${a.turma})`).join('; ')}${simular ? ' — em simulação' : ''}.` : 'Nenhuma vaga apanhada desta vez.');
+        return r;
+    } finally {
+        shutdown.remover();
+    }
+}
+
+if (require.main === module) {
+    main(process.argv.slice(2)).then(r => { if (r.fim === 'login') process.exitCode = 1; })
+        .catch(erro => { console.error(`A caça às vagas não arrancou: ${/** @type {Error} */ (erro).message}`); process.exitCode = 1; });
+}
+
+module.exports = { main, lerArgumentos, aberturaPorVir, abrirSessao, segurarSono };

@@ -37,12 +37,13 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 ## D+1: depois
 
 1. `npm run estado` e confirma no site, na lista, que as turmas são as que o bot diz.
-2. `npm run relatorio` para a linha do tempo e as métricas da execução; `npm run relatorio -- --posmortem` acrescenta o que correu mal e o que fazer, por ordem de urgência (uma UC «incerta» vem primeiro: verifica à mão, não regravar).
-3. Revê a primeira evidência de uma gravação real em `debug/evidencias-gravacao/` (gate G-4).
-4. Volta a simular: põe `DRY_RUN=true` (ou apaga a linha) no `.env`.
-5. Se precisares de ajuda de alguém, `npm run diagnostico` cria um zip com texto mascarado e sem screenshots; **revê o conteúdo antes de o enviares**. Nunca envies o `.env`, o `auth.json`, o `config.json` ou `capturas/`.
-6. `npm run limpar` (pré-visualização) e, se estiver certo, `-- --confirmar`. As evidências de gravação só saem com `-- --incluir-evidencias`; guarda-as enquanto houver hipótese de disputa com os serviços.
-7. O check do Healthchecks.io pausa-se sozinho depois de uma execução concluída; confirma que não ficou a gerar alarmes.
+2. Ficou uma UC sem turma? Na CLI, `r` mostra o resultado e `v` abre a caça às vagas (`npm run caca`): avisa quando abrir uma, ou inscreve-te com o teu «sim».
+3. `npm run relatorio` para a linha do tempo e as métricas da execução; `npm run relatorio -- --posmortem` acrescenta o que correu mal e o que fazer, por ordem de urgência (uma UC «incerta» vem primeiro: verifica à mão, não regravar).
+4. Revê a primeira evidência de uma gravação real em `debug/evidencias-gravacao/` (gate G-4).
+5. Volta a simular: põe `DRY_RUN=true` (ou apaga a linha) no `.env`.
+6. Se precisares de ajuda de alguém, `npm run diagnostico` cria um zip com texto mascarado e sem screenshots; **revê o conteúdo antes de o enviares**. Nunca envies o `.env`, o `auth.json`, o `config.json` ou `capturas/`.
+7. `npm run limpar` (pré-visualização) e, se estiver certo, `-- --confirmar`. As evidências de gravação só saem com `-- --incluir-evidencias`; guarda-as enquanto houver hipótese de disputa com os serviços.
+8. O check do Healthchecks.io pausa-se sozinho depois de uma execução concluída; confirma que não ficou a gerar alarmes.
 
 ## Ainda não coberto
 

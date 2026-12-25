@@ -37,4 +37,4 @@ function linhaDaRespostaDoServidor(erro, categoria) {
     return `Resposta do servidor após "Gravar" (${categoria}): ${detalhe}`;
 }
 
-module.exports = { decidirRespostaDoGravar, linhaDaRespostaDoServidor };
+module.exports = { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_SESSAO_EXPIRADA, MOTIVO_VAGA_VARIAS_TURMAS };

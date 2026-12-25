@@ -27,6 +27,7 @@ export const COMANDOS = Object.freeze([
     comando('ler-plataforma', 'inscricoes', 'Mostra o retrato da tua conta: a lista, cada UC e os horários (só leitura)'),
     comando('vigia-plataforma', 'inscricoes', 'Compara a tua conta com a leitura anterior e avisa do que mudou (só leitura)'),
     comando('vigia', 'inscricoes', 'Vigia as vagas sem inscrever e avisa quando uma abre'),
+    comando('caca', 'inscricoes', 'Caça às vagas: avisa quando abre uma; com --inscrever, apanha-a nas UCs onde não tens turma', 'Com --inscrever, inscreve-te a sério quando abrir uma vaga, se o modo real estiver ligado.'),
     comando('verificar', 'inscricoes', 'Confere as turmas do config.json contra os horários reais (só leitura)'),
     comando('ensaio-geral', 'inscricoes', 'Lê a tua conta uma vez (só leitura) e diz se estás pronto para a hora H ou o que falta'),
     comando('prontidao', 'inscricoes', 'Mede o que se mede sem a conta: credenciais, computador, relógio do servidor'),
