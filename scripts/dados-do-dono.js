@@ -37,6 +37,24 @@ function copiar(de, para) {
     return saltadas;
 }
 
+/**
+ * R543 (D468): fecha a 0600 (as pastas a 0700) os ficheiros do dono que versões antigas deixaram legíveis por outras contas do computador.
+ * Não segue ligações simbólicas. Nunca lança: não pode impedir o sniper de abrir.
+ * @param {string} raiz
+ */
+function fecharPermissoes(raiz) {
+    /** @param {string} p */
+    const fechar = p => {
+        try {
+            const info = fs.lstatSync(p);
+            if (!info.isFile() && !info.isDirectory()) return;
+            if (info.mode & 0o077) fs.chmodSync(p, info.isDirectory() ? 0o700 : 0o600);
+            if (info.isDirectory()) for (const n of fs.readdirSync(p)) fechar(path.join(p, n));
+        } catch { /* fica como estava */ }
+    };
+    try { for (const n of nomesDoDono(raiz)) fechar(path.join(raiz, n)); } catch { /* a pasta não se lê */ }
+}
+
 /** @param {string} pasta */
 const temDados = pasta => ESCRITOS_PELO_DONO.some(n => {
     const info = fs.statSync(path.join(pasta, n), { throwIfNoEntry: false });
@@ -113,4 +131,4 @@ function avisoDaAutomacao({ destino, casa = os.homedir() }) {
     return 'Atenção: a automação do Mac ainda arranca a versão antiga, com a configuração antiga. No sniper, abre o iA › Automação e ativa-a outra vez.';
 }
 
-module.exports = { FICHEIROS_DO_DONO, nomesDoDono, copiar, temDados, trazerDados, avisoDaAutomacao };
+module.exports = { FICHEIROS_DO_DONO, nomesDoDono, copiar, fecharPermissoes, temDados, trazerDados, avisoDaAutomacao };

@@ -3,6 +3,8 @@
 // Uma sessão só vale se o JWT estiver assinado por uma das chaves públicas do projeto (JWKS), dentro da validade, do emissor certo e
 // de alguém com sessão. O perfil lê-se com a sessão da própria pessoa, para as regras do Supabase (RLS) decidirem o que vê.
 
+import { dentroDoLimite } from './limites.mjs';
+
 const NAO_GUARDAR = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 const responder = (/** @type {number} */ status, /** @type {any} */ corpo) => new Response(`${JSON.stringify(corpo)}\n`, { status, headers: NAO_GUARDAR });
 const ALGORITMOS = { ES256: { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' }, RS256: { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' } };
@@ -68,12 +70,30 @@ export async function perfil(env, s) {
     return (await r.json())?.[0] ?? null;
 }
 
+/**
+ * R543 (D468): a resposta que recusa uma ação que desliga ou apaga, se a conta tem um segundo fator e esta sessão não o confirmou; null se
+ * pode seguir. Quem não tem segundo fator segue. Se o Supabase não disser, não se apaga nada.
+ * @param {any} env @param {{ token: string, aal: string }} s
+ */
+export async function recusaSemSegundoFator(env, s) {
+    if (s.aal === 'aal2') return null;
+    let fatores;
+    try {
+        const r = await globalThis.fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}` } });
+        if (!r.ok) throw new Error(`respondeu ${r.status}`);
+        fatores = (await r.json())?.factors ?? [];
+    } catch { return responder(502, { erro: 'não consegui confirmar a tua sessão: não mudei nada. Tenta outra vez.' }); }
+    return fatores.some((/** @type {any} */ f) => f?.status === 'verified') ? responder(403, { erro: 'confirma o segundo fator primeiro' }) : null;
+}
+
 // R530: o portal já não gera chaves (`POST /api/conta/chave` saiu); cada computador liga-se à conta em ligacoes.mjs.
 
 /** `DELETE /api/conta`: desliga os computadores e a chave antiga na D1 e apaga a conta no Supabase. @param {Request} pedido @param {any} env */
 export async function apagarConta(pedido, env) {
     const s = await sessao(pedido, env);
     if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
+    const recusa = await recusaSemSegundoFator(env, s);
+    if (recusa) return recusa;
     const email = (await perfil(env, s))?.email || s.email;
     if (email) {
         await env.TESTERS.prepare('DELETE FROM testers WHERE email = ?1').bind(email).run();
@@ -99,7 +119,7 @@ export async function contaInscrita(pedido, env, ctx) {
     const p = await perfil(env, s);
     // R531: avisa do pedido de acesso (feito ao criar a conta ou mais tarde, dentro dela), só se for recente e estiver pendente
     const recente = p && p.estado === 'pendente' && Date.now() - Date.parse(p.pedido || p.criado) < AVISO_JANELA_MS;
-    if (recente && env.AVISO && env.AVISO_PARA) {
+    if (recente && env.AVISO && env.AVISO_PARA && await dentroDoLimite(env.LIMITE_AVISOS, `inscrita:${s.id}`)) {
         const quem = p.nome ? `${String(p.nome).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80)} (${p.email})` : p.email;
         ctx.waitUntil(env.AVISO.send({
             to: env.AVISO_PARA, from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
@@ -166,7 +186,7 @@ export async function relatoEnviado(pedido, env, ctx) {
     });
     const relato = r.ok ? (await r.json())?.[0] : null;
     const recente = relato && relato.estado === 'enviado' && Date.now() - Date.parse(relato.enviado) < AVISO_JANELA_MS;
-    if (recente && env.AVISO && env.AVISO_PARA) {
+    if (recente && env.AVISO && env.AVISO_PARA && await dentroDoLimite(env.LIMITE_AVISOS, `relato:${id}`)) {
         ctx.waitUntil(env.AVISO.send({
             to: env.AVISO_PARA, from: { email: 'avisos@rodrigonascimento.dev', name: 'sniper' },
             subject: `Relato novo: ${String(relato.titulo).slice(0, 120)} (${s.email})`,

@@ -8,11 +8,24 @@ const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const { observarEstadoHttp, exigirServidorDisponivel } = require('./estadoHttp');
 
 /**
+ * R543 (D468): o site da universidade, por https, ou um simulador nesta máquina. Um MOCK_BASE_URL perdido no ambiente ou no `.env` nunca
+ * pode levar a palavra-passe a outro sítio.
+ * @param {string} url
+ */
+function destinoDeConfianca(url) {
+    let u;
+    try { u = new URL(url); } catch { return false; }
+    if (u.protocol === 'https:' && u.host === 'inforestudante.uc.pt') return true;
+    return /^https?:$/.test(u.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+}
+
+/**
  * @param {any} page a página do Playwright (ou um duplo de teste)
  * @param {string | undefined} utilizador vem do ambiente e pode faltar
  * @param {string | undefined} password vem do ambiente e pode faltar
  */
 async function loginAutomatico(page, utilizador, password) {
+    if (!destinoDeConfianca(BASE_URL)) throw new Error('O endereço do login não é o site da universidade: não escrevi a palavra-passe. Tira o MOCK_BASE_URL do ambiente e do .env.');
     await page.goto(`${BASE_URL}/nonio/security/login.do`, {
         waitUntil: 'domcontentloaded'
     });
@@ -88,4 +101,4 @@ async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
     }
 }
 
-module.exports = { loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };
+module.exports = { destinoDeConfianca, loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };

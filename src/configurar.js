@@ -18,6 +18,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const { escreverPrivado } = require('./escritaPrivada');
 const { classificarEstadoPagina, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { tipoTurma } = require('./horarios');
 const { TIPO_DE_TURMA } = require('./turmaNaLista');
@@ -142,7 +143,7 @@ function propostaDeConfig(lista, paginas) {
  */
 function gravarProposta(config, pasta = '.') {
     const caminho = path.join(pasta, NOME_DA_PROPOSTA);
-    fs.writeFileSync(caminho, `${JSON.stringify(config, null, 2)}\n`);
+    escreverPrivado(caminho, `${JSON.stringify(config, null, 2)}\n`);
     return caminho;
 }
 

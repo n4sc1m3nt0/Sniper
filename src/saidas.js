@@ -3,6 +3,7 @@
 // `outputs/`, que o .gitignore já protege; na raiz entrariam numa entrega.
 const fs = require('node:fs');
 const path = require('node:path');
+const { garantirPastaPrivada } = require('./escritaPrivada');
 
 const PASTA_SAIDAS = 'outputs';
 
@@ -13,7 +14,7 @@ const PASTA_SAIDAS = 'outputs';
  */
 function caminhoSaida(nome, base = process.cwd()) {
     const pasta = path.join(base, PASTA_SAIDAS);
-    fs.mkdirSync(pasta, { recursive: true });
+    garantirPastaPrivada(pasta); // R543: o horário e os relatórios são só do dono
     return path.join(pasta, nome);
 }
 

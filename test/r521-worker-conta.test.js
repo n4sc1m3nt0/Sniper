@@ -41,6 +41,7 @@ function mundo({ estado = 'aprovado', canais = ['beta'], criado = '2026-12-01T10
             assert.equal(h.get('apikey'), 'publicavel');
             return new Response(JSON.stringify([{ email: 'tester@exemplo.invalid', sistema: 'linux', estado, canais, criado }]));
         }
+        if (u === `${URL_SB}/auth/v1/user`) return new Response(JSON.stringify({ id: ID, factors: [] })); // R543: os segundos fatores
         if (u === `${URL_SB}/rest/v1/rpc/apagar_a_minha_conta`) return new Response(null, { status: 204 });
         return new Response('não', { status: 404 });
     });

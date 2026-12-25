@@ -83,15 +83,15 @@ function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = 
         const nome = `${path.basename(caminho, '.json')}-${agora.toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
         copia = path.join(pastaDeCopias, nome);
         try {
-            fs.mkdirSync(pastaDeCopias, { recursive: true });
-            fs.writeFileSync(copia, textoAtual, { flag: 'wx' });
+            fs.mkdirSync(pastaDeCopias, { recursive: true, mode: 0o700 });
+            fs.writeFileSync(copia, textoAtual, { flag: 'wx', mode: 0o600 });
         } catch (erro) {
             return recusa(/** @type {any} */ (erro).code === 'EEXIST' ? 'copia-ja-existe' : 'copia-falhou', undefined, diff);
         }
     }
     const temporario = `${caminho}.${process.pid}.tmp`;
     try {
-        fs.writeFileSync(temporario, `${JSON.stringify(novo, null, 2)}\n`);
+        fs.writeFileSync(temporario, `${JSON.stringify(novo, null, 2)}\n`, { mode: 0o600 }); // R543: tem o tópico privado do ntfy
         fs.renameSync(temporario, caminho);
     } catch {
         fs.rmSync(temporario, { force: true });

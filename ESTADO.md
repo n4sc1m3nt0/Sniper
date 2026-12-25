@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.541 (round 541)
+**Current version:** v2.1.0-beta.543 (round 543)
+
+**Last updated (round 543):** **A auditoria de segurança ao sniper e ao site** (D468; o dono: «Depois vamos fazer uma auditoria de segurança a ambos.»). Corrigido: os cabeçalhos da página Releases, a inscrição antiga aberta a qualquer um, o segundo fator para apagar a conta e desligar computadores, limites de pedidos, o destino da palavra-passe e as permissões dos ficheiros do dono. **Falta, com a autorização do dono:** aplicar a migração `20261225120000` no Supabase, publicar o site e publicar a versão. **Corrido:** ver o CHANGELOG da ronda 543. **Open decisions (R543):** nenhuma. **Próxima tarefa:** o que o dono pedir; depois disto, a primeira stable (por ordem dele).
 
 **Last updated (round 542):** **A ajuda, a privacidade e os termos (só o site)** (D467; o dono: «Avança»). `/ajuda` começa pelo dia da abertura; `/privacidade` e `/termos` dizem o que se guarda, onde e por quanto tempo. **Não corrido:** a publicação do site, que é do dono; o texto legal não foi revisto por um jurista. **Open decisions (R542):** nenhuma. **Próxima tarefa:** a auditoria de segurança ao sniper e ao site.
 

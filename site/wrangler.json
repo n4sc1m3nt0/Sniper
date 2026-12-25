@@ -63,6 +63,24 @@
       ]
     }
   ],
+  "ratelimits": [
+    {
+      "name": "LIMITE",
+      "namespace_id": "5431",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMITE_AVISOS",
+      "namespace_id": "5432",
+      "simple": {
+        "limit": 1,
+        "period": 60
+      }
+    }
+  ],
   "vars": {
     "SUPABASE_URL": "https://kdugwsihfujrjrxixdvm.supabase.co",
     "SUPABASE_PUBLICAVEL": "sb_publishable_UYLGN6MIjniI2Hucwjt2fQ_4gBK9bAg"

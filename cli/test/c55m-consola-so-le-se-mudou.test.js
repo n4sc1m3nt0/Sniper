@@ -11,7 +11,7 @@ import { createElement as h } from 'react';
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { App } = await import('../src/app.js');
-const { criarLeitorDaConsola, lerConsola } = await import('../src/consola.js');
+const { criarLeitorDaConsola, lerConsola, PainelConsola } = await import('../src/consola.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
@@ -115,5 +115,21 @@ test('a app não se redesenha enquanto o log não muda, e mostra a linha nova qu
             await esperar(250);
             assert.match(semCor(a.lastFrame()), /linha 3/, 'a linha nova aparece sozinha');
         } finally { a.unmount(); }
+    } finally { p.limpar(); }
+});
+
+test('sem ficheiro só conta como uma leitura, com ou sem gancho, e o painel diz que está à espera', () => {
+    const p = pasta();
+    try {
+        // R543: estes casos corriam só às vezes, e a contagem de ramos do V8 oscilava entre 16 e 18 sem o código mudar
+        for (let i = 0; i < 3; i++) assert.deepEqual(lerConsola(p.log), []);
+        assert.deepEqual(lerConsola(p.log, 5), []);
+        let leituras = 0;
+        const ler = criarLeitorDaConsola(p.log, 3, { aoLer: () => { leituras++; } });
+        const semGancho = criarLeitorDaConsola(p.log);
+        for (let i = 0; i < 3; i++) { assert.deepEqual(ler(), []); assert.deepEqual(semGancho(), []); }
+        assert.equal(leituras, 1);
+        assert.match(JSON.stringify(PainelConsola({ linhas: [], largura: 80, n: 3 })), /à espera de linhas/);
+        assert.doesNotMatch(JSON.stringify(PainelConsola({ linhas: ['a'], largura: 80, n: 3 })), /à espera/);
     } finally { p.limpar(); }
 });

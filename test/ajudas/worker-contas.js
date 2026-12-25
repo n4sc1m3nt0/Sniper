@@ -22,13 +22,14 @@ function jwt(/** @type {Record<string, any>} */ extra = {}) {
 }
 
 /** Um mundo com a D1 verdadeira, um Supabase falso (o perfil é `perfil`) e um R2 com um zip em cada canal. */
-function mundo(/** @type {{ estado?: string, canais?: string[], pedido?: string, nome?: string }} */ perfil = {}) {
+function mundo(/** @type {{ estado?: string, canais?: string[], pedido?: string, nome?: string, fatores?: { status: string }[] | null }} */ perfil = {}) {
     const base = d1();
     const original = globalThis.fetch;
     globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url) => {
         const u = String(url);
         if (u === `${URL_SB}/auth/v1/.well-known/jwks.json`) return new Response(JSON.stringify(JWKS));
         if (u.startsWith(`${URL_SB}/rest/v1/perfis`)) return new Response(JSON.stringify([{ email: EMAIL, sistema: 'mac', estado: perfil.estado ?? 'aprovado', canais: perfil.canais ?? ['beta'], criado: '2026-12-01T10:00:00Z', nome: perfil.nome ?? 'Tester', pedido: perfil.pedido ?? null }]));
+        if (u === `${URL_SB}/auth/v1/user` && perfil.fatores !== null) return new Response(JSON.stringify({ id: ID, factors: perfil.fatores ?? [] })); // R543
         if (u === `${URL_SB}/rest/v1/rpc/apagar_a_minha_conta`) return new Response(null, { status: 204 });
         return new Response('não', { status: 404 });
     });

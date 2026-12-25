@@ -19,6 +19,8 @@ if (eOPontoDeArranque(process.argv[1])) {
         process.stderr.write('Não consegui entrar na pasta do projeto: a CLI não arranca fora dela.\n');
         process.exit(1);
     }
+    // R543: fecha os ficheiros do dono que versões antigas deixaram abertos. Nunca impede a CLI de abrir, nem numa instalação incompleta.
+    try { (await import('../../scripts/dados-do-dono.js')).default.fecharPermissoes(process.cwd()); } catch { /* fica para a próxima */ }
     const profundidade = profundidadeDeCor({ env: process.env, ...opcoesDeCor(argv) });
     process.env.FORCE_COLOR = valorDeForcarCor(profundidade);
     const executar = await carregarEntrada(); // Beta A1: sem as dependências, explica e sai com 1

@@ -16,6 +16,7 @@
 
 import { paginaReleases, notasPorLer } from './releases-html.mjs';
 import historico from '../src/historico-releases.js';
+import { dentroDoLimite, enderecoDe } from './limites.mjs';
 import { apagarConta, contaInscrita, diagnosticosDoDono, revogarDoDono, relatoEnviado } from './contas.mjs';
 import { irParaLigar, pedirLigacao, verLigacao, confirmarLigacao, tokenDaLigacao, trocarChave, acessoDe, dispositivosDaConta, desligarDispositivo } from './ligacoes.mjs';
 
@@ -87,6 +88,8 @@ async function avisarInscricao(env, email, sistema) {
  * @param {Request} pedido @param {any} env @param {{ waitUntil?: (p: Promise<any>) => void }} [ctx]
  */
 async function inscrever(pedido, env, ctx) {
+    // R543: com as contas abertas, esta inscrição (de antes delas) só servia para encher a D1 e o correio do dono com emails por confirmar
+    if (env.SUPABASE_URL) return new Response('A inscrição na beta faz-se criando conta, e isso precisa de JavaScript. Liga-o no browser e volta a https://rodrigonascimento.dev/testers\n', { status: 410, headers: TEXTO });
     let campos;
     try { campos = await pedido.formData(); } catch { return new Response('Pedido inválido.\n', { status: 400, headers: TEXTO }); }
     const obrigado = new Response(null, { status: 303, headers: { location: '/testers/obrigado', 'cache-control': 'no-cache' } });
@@ -186,6 +189,7 @@ async function receberDiagnostico(pedido, env, ctx) {
     if (!chave) return json(401, { erro: 'falta a ligação deste computador: corre sniper entrar' });
     const tester = await acessoDe(env, chave); // R530: a ligação do computador ou, na transição, a chave antiga
     if (!tester) return json(403, { erro: 'este computador já não está ligado a um tester aprovado: corre sniper entrar' });
+    if (!(await dentroDoLimite(env.LIMITE, `diagnostico:${tester.email}`))) return json(429, { erro: 'enviaste diagnósticos a mais: espera um minuto' });
     const dados = await corpoAte(pedido, MAX_DIAGNOSTICO);
     if (!dados) return json(413, { erro: 'o diagnóstico é grande demais (máximo 1 MB)' });
     try { JSON.parse(new TextDecoder().decode(dados)); } catch { return json(400, { erro: 'o diagnóstico não é JSON' }); }
@@ -230,7 +234,12 @@ async function paginaDaInstalacao(pedido, env) {
 async function releases(pedido, env) {
     const casca = await env.ASSETS.fetch(new Request(new URL('/releases', pedido.url)));
     if (!casca.ok) return casca;
-    const h = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' });
+    const h = new Headers(casca.headers); // R543: com os cabeçalhos de segurança do site (a CSP, o HSTS), que os ficheiros estáticos já trazem
+    h.set('content-type', 'text/html; charset=utf-8');
+    h.set('cache-control', 'public, max-age=60');
+    h.set('x-content-type-options', 'nosniff');
+    h.delete('etag');
+    h.delete('content-length');
     if (pedido.method === 'HEAD') return new Response(null, { headers: h });
     const ler = async (/** @type {string} */ chave) => { const o = await env.RELEASES.get(chave); return o ? o.text() : null; };
     const [historico, nightly] = await Promise.all([ler('releases.json'), ler('nightly/releases.json')]);
@@ -249,7 +258,10 @@ async function fetch(pedido, env, ctx) {
     if (caminho === '/api/testers' && pedido.method === 'POST' && env.TESTERS) return inscrever(pedido, env, ctx);
     if (caminho.startsWith('/api/nightly/') && pedido.method === 'PUT') return publicarNightly(pedido, env, caminho.slice('/api/nightly/'.length));
     if (caminho === '/ligar') return irParaLigar(pedido); // R530: o endereço curto que o terminal mostra
-    if (caminho === '/api/ligar/pedido' && pedido.method === 'POST' && env.TESTERS) return pedirLigacao(pedido, env); // R530
+    if (caminho === '/api/ligar/pedido' && pedido.method === 'POST' && env.TESTERS) { // R530
+        if (!(await dentroDoLimite(env.LIMITE, `ligar:${enderecoDe(pedido)}`))) return json(429, { erro: 'pediste ligações a mais: espera um minuto e tenta outra vez' });
+        return pedirLigacao(pedido, env);
+    }
     if (caminho === '/api/ligar/ver' && pedido.method === 'POST' && env.TESTERS) return verLigacao(pedido, env);
     if (caminho === '/api/ligar/confirmar' && pedido.method === 'POST' && env.TESTERS) return confirmarLigacao(pedido, env);
     if (caminho === '/api/ligar/token' && pedido.method === 'POST' && env.TESTERS) return tokenDaLigacao(pedido, env);

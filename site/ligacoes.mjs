@@ -7,7 +7,7 @@
 // Na D1 ficam só os sha256 (do segredo e da ligação). A ligação abre os zips dos canais que o perfil tinha ao confirmar; a conta lista
 // e desliga os seus computadores; o dono, ao revogar, desliga-os todos. As chaves antigas (R514 a R529) trocam-se por uma ligação em
 // `POST /api/ligar/trocar` e deixam de valer.
-import { sessao, perfil } from './contas.mjs';
+import { sessao, perfil, recusaSemSegundoFator } from './contas.mjs';
 
 const NAO_GUARDAR = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 const responder = (/** @type {number} */ status, /** @type {any} */ corpo) => new Response(`${JSON.stringify(corpo)}\n`, { status, headers: NAO_GUARDAR });
@@ -168,6 +168,8 @@ export async function dispositivosDaConta(pedido, env) {
 export async function desligarDispositivo(pedido, env) {
     const s = await sessao(pedido, env);
     if (!s) return responder(401, { erro: 'sessão inválida: entra outra vez' });
+    const recusa = await recusaSemSegundoFator(env, s);
+    if (recusa) return recusa;
     const id = new URL(pedido.url).searchParams.get('id') || '';
     const r = await env.TESTERS.prepare('DELETE FROM dispositivos WHERE id = ?1 AND (conta = ?2 OR (conta IS NULL AND email = ?3))').bind(id, s.id, s.email).run();
     if (!r?.meta?.changes) return responder(404, { erro: 'esse computador já não está ligado à tua conta' });
