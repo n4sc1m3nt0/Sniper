@@ -86,13 +86,13 @@ O `scripts/lancar-r2.js` faz tudo pela ordem e para ao primeiro problema, sem en
    `NOTAS.md`, o `instalar.sh` e, por último, o `latest.json` (estes dois e as notas sem cache; os ficheiros com versão,
    imutáveis);
 5. descarrega cada ficheiro do URL público e confere que é igual, byte a byte, ao enviado.
-6. (R533, D462) avisa por email as contas aprovadas com os avisos ligados (e, no beta, com o canal beta), uma a uma,
+6. (R533, D462; R544, D469) se existir `docs/notas/<versão>.md`, envia essas notas por email às contas aprovadas com os avisos ligados (e, no beta, com o canal beta), uma a uma,
    pelo Resend, de `avisos@mail.rodrigonascimento.dev` (`scripts/avisar-versao.js`). Os destinatários leem-se pela API de
    gestão do Supabase, com a chave do `npx supabase login`; a chave do Resend lê-se do porta-chaves do macOS (serviço
    `sniper-resend`) ou de `SNIPER_RESEND_API_KEY`. Uma falha nos avisos não desfaz a release: o registo diz o comando
    para os reenviar, `npm run avisar-versao -- --canal beta --versao X.Y.Z` (com `--ensaio`, só conta). Cada email leva
    uma chave de idempotência por pessoa e versão, por isso um reenvio não repete os que já foram. `--sem-avisos` lança
-   sem avisar.
+   sem avisar. As notas mal escritas param o lançamento antes de começar; o formato está em `docs/notas/LEIA-ME.md`.
 
 Se o `wrangler` não tiver sessão, o comando para e pede `npx wrangler login` (abre o browser; o dono aprova). O teste
 numa máquina limpa (`curl -fsSL "$BASE_URL/instalar.sh" | bash`, com as dependências e a CLI) é um gate do dono.

@@ -17,7 +17,7 @@
 // e os zips dele conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave. O nightly é só do CI (D424).
 // R516 (D426): cada release escreve o seu lugar no histórico (`releases.json` e `notas/sniper-v<versão>.md`, na raiz): as rondas do
 // CHANGELOG desde a release anterior. A página Releases desenha-se disso; ninguém a escreve à mão.
-// R533 (D462): no fim, avisa por email as contas aprovadas com os avisos ligados (`scripts/avisar-versao.js`); `--sem-avisos` não avisa.
+// R533 (D462): no fim, envia as notas por email às contas aprovadas com os avisos ligados (`scripts/avisar-versao.js`; R544, D469: só se existir docs/notas/<versão>.md); `--sem-avisos` não avisa.
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -36,6 +36,7 @@ const FECHADO = /^sniper-v.*\.zip(?:\.sha256|\.sig)?$/;
 
 // R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
 const { baseUrlDoInstalador, chaveDoInstalador, instaladorDoCanal } = require('../src/releases.js');
+const { notasDaVersao, PASTA: PASTA_DAS_NOTAS } = require('./notas-email.js'); // R544 (D469)
 const { rondasDoChangelog, rondasDaRelease, notasDaRelease, lerHistorico, anterior, juntar } = require('../src/historico-releases.js'); // R516 (D426)
 
 /** Os ficheiros a enviar, pela ordem: os que têm versão primeiro, o instalar.sh e o latest.json (sem cache) no fim. @param {string} versao */
@@ -73,7 +74,7 @@ async function descarregarDeVerdade(url) {
 /**
  * @param {{ raiz?: string, chavePrivada?: string, correr?: Correr, descarregar?: (url: string) => Promise<Buffer|null>,
  *   temp?: string, plataforma?: string, log?: (texto: string) => void, canal?: string,
- *   avisar?: ((a: { versao: string, canal: string, rondas: { ronda: number, titulo: string }[], log: (texto: string) => void }) => Promise<any>) | null }} [p]
+ *   avisar?: ((a: { versao: string, canal: string, notas: import('./notas-email.js').Notas | null, log: (texto: string) => void }) => Promise<any>) | null }} [p]
  */
 async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = process.env.SNIPER_CHAVE_PRIVADA || CHAVE_POR_OMISSAO,
     correr = correrDeVerdade, descarregar = descarregarDeVerdade, temp = os.tmpdir(), plataforma = process.platform, log = console.log, canal,
@@ -107,6 +108,9 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
     if (exigir(git(['rev-parse', 'origin/main']), 'git falhou') !== head) throw new Error('O HEAD não é o origin/main: faz o push da ronda primeiro.');
     const tagAntes = git(['rev-parse', '--verify', '--quiet', `refs/tags/${tag}^{commit}`]);
     if (tagAntes.status === 0 && tagAntes.stdout.trim() !== head) throw new Error(`A tag ${tag} já existe noutro commit.`);
+    // R544 (D469): as notas do email leem-se antes de tudo: se estiverem mal escritas, nada começa.
+    const notasDoEmail = avisar ? notasDaVersao(raiz, versao) : null;
+    if (avisar && !notasDoEmail) log(`[lançar] sem ${PASTA_DAS_NOTAS}/${versao}.md: a release sai, mas ninguém recebe email.`);
     const quem = correr('npx', ['--yes', WRANGLER, 'whoami'], { env: ambiente });
     if (quem.status !== 0 || !/logged in/i.test(quem.stdout)) throw new Error('O wrangler não tem sessão: corre `npx wrangler login` (abre o browser) e volta a lançar.');
 
@@ -193,7 +197,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         let avisos = null;
         if (avisar) {
             try {
-                avisos = await avisar({ versao, canal, rondas: entrada.rondas, log });
+                avisos = await avisar({ versao, canal, notas: notasDoEmail, log });
             } catch (err) {
                 log(`[lançar] os avisos por email falharam (${/** @type {Error} */ (err).message}); a release está lançada. Para os enviar: npm run avisar-versao -- --canal ${canal} --versao ${versao}`);
             }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// R533 (D462): os avisos por email de versões novas. O lançador chama-o no fim, depois de tudo enviado e conferido; também se corre à
+// R533 (D462): os emails de versões novas; desde a R544 (D469) levam as notas da release (`notas-email.js`), e sem notas escritas em
+// docs/notas/<versão>.md não sai nenhum. O lançador chama-o no fim, depois de tudo enviado e conferido; também se corre à
 // mão, para reenviar (o Resend não envia duas vezes o mesmo aviso: cada email leva uma chave de idempotência por pessoa e versão).
 //
 //   npm run avisar-versao -- --canal beta --versao 2.1.0-beta.533              avisa
@@ -13,17 +14,18 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { emailDasNotas, notasDaVersao, PASTA } = require('./notas-email.js');
 
 const PROJETO = 'kdugwsihfujrjrxixdvm';
 const SITE = 'https://rodrigonascimento.dev';
-const REMETENTE = 'sniper <avisos@mail.rodrigonascimento.dev>';
 const CANAIS = ['stable', 'beta'];
 const INTERVALO_MS = 600; // o Resend aceita 2 pedidos por segundo
 const TENTATIVAS = 4;
 
 /** @typedef {{ email: string, nome?: string | null }} Pessoa */
-/** @typedef {{ ronda: number, titulo: string }} Ronda */
+/** @typedef {import('./notas-email.js').Notas} Notas */
 /** @typedef {{ status: number, texto: string }} Resposta */
 
 /** O SQL dos destinatários. O canal vem de uma lista fechada: nunca se cola texto de fora. @param {string} canal */
@@ -33,65 +35,21 @@ function consultaDosDestinatarios(canal) {
     return `select email, nome from public.perfis where estado = 'aprovado' and avisos${doCanal} order by criado`;
 }
 
-/** @param {string} t */
-const escapar = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
-/** @param {unknown} t */
-const linha = t => String(t ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
-
-/**
- * O email de uma pessoa: o que saiu, como atualizar e como desligar os avisos.
- * @param {{ versao: string, canal: string, rondas: Ronda[], pessoa: Pessoa }} a
- */
-function emailDaVersao({ versao, canal, rondas, pessoa }) {
-    const nome = linha(pessoa.nome).slice(0, 80);
-    const v = linha(versao);
-    const beta = canal !== 'stable';
-    const mudou = rondas.map(r => linha(r.titulo)).filter(Boolean);
-    const conta = `${SITE}/conta#perfil`;
-    const texto = [
-        nome ? `Olá, ${nome}.` : 'Olá.',
-        '',
-        `Saiu a versão ${v} do sniper${beta ? ', no canal beta' : ''}.`,
-        ...(mudou.length ? ['', 'O que há de novo:', ...mudou.map(t => `- ${t}`)] : []),
-        '',
-        'Para passares a ela, corre no Terminal:',
-        '',
-        'sniper atualizar',
-        '',
-        `As notas de cada versão estão em ${SITE}/releases`,
-        '',
-        `Recebes isto porque ligaste os avisos de versões novas. Para os desligar: ${conta}`
-    ].join('\n');
-    const html = [
-        `<p>${escapar(nome ? `Olá, ${nome}.` : 'Olá.')}</p>`,
-        `<p>Saiu a versão <strong>${escapar(v)}</strong> do sniper${beta ? ', no canal beta' : ''}.</p>`,
-        ...(mudou.length ? ['<p>O que há de novo:</p>', `<ul>${mudou.map(t => `<li>${escapar(t)}</li>`).join('')}</ul>`] : []),
-        '<p>Para passares a ela, corre no Terminal:</p>',
-        '<pre style="background:#0b0c0e;color:#fff;padding:10px 14px;border-radius:8px">sniper atualizar</pre>',
-        `<p>As notas de cada versão estão em <a href="${SITE}/releases">${SITE}/releases</a></p>`,
-        `<p style="color:#777;font-size:13px">Recebes isto porque ligaste os avisos de versões novas. Para os desligar: <a href="${conta}">${conta}</a></p>`
-    ].join('\n');
-    return {
-        from: REMETENTE,
-        to: [pessoa.email],
-        subject: `Saiu o sniper ${v}${beta ? ' (beta)' : ''}`,
-        text: texto,
-        html,
-        headers: { 'List-Unsubscribe': `<${conta}>` }
-    };
-}
-
 /** A chave de idempotência: a mesma pessoa e versão dão sempre a mesma, e não leva o email. @param {string} versao @param {string} email */
 const chaveDoAviso = (versao, email) => `aviso-v${versao}-${crypto.createHash('sha256').update(email.toLowerCase()).digest('hex').slice(0, 16)}`;
 
 /**
  * Avisa cada pessoa uma vez. Nunca lança por uma pessoa: conta as falhas e segue.
- * @param {{ versao: string, canal: string, rondas?: Ronda[], ensaio?: boolean, consultar?: (sql: string) => Promise<Pessoa[]>,
+ * @param {{ versao: string, canal: string, notas: Notas | null, ensaio?: boolean, consultar?: (sql: string) => Promise<Pessoa[]>,
  *   enviar?: (corpo: any, chave: string) => Promise<Resposta>, esperar?: (ms: number) => Promise<void>, log?: (l: string) => void }} o
  */
-async function avisar({ versao, canal, rondas = [], ensaio = false, consultar = consultarDeVerdade, enviar = enviarDeVerdade,
+async function avisar({ versao, canal, notas, ensaio = false, consultar = consultarDeVerdade, enviar = enviarDeVerdade,
     esperar = ms => new Promise(r => setTimeout(r, ms)), log = console.log }) {
     const sql = consultaDosDestinatarios(canal);
+    if (!notas) {
+        log(`[avisos] a v${versao} não tem notas em ${PASTA}/${versao}.md: não sai nenhum email.`);
+        return { destinatarios: 0, enviados: 0, falhados: 0 };
+    }
     const vistos = new Set();
     const pessoas = (await consultar(sql)).filter(p => {
         const e = String(p.email || '').trim().toLowerCase();
@@ -111,7 +69,7 @@ async function avisar({ versao, canal, rondas = [], ensaio = false, consultar = 
     log(`[avisos] a avisar ${pessoas.length} contas da v${versao} (${canal})...`);
     for (const [i, p] of pessoas.entries()) {
         if (i) await esperar(INTERVALO_MS);
-        const corpo = emailDaVersao({ versao, canal, rondas, pessoa: p });
+        const corpo = emailDasNotas({ versao, canal, notas, pessoa: p });
         const chave = chaveDoAviso(versao, p.email);
         let ok = false;
         for (let t = 1; t <= TENTATIVAS && !ok; t++) {
@@ -165,16 +123,16 @@ async function enviarDeVerdade(corpo, idempotencia) {
     return { status: r.status, texto: await r.text() };
 }
 
-/** As rondas de uma versão, para o reenvio à mão: as que o lançador escreveu no releases.json do site. @param {string} versao */
-async function rondasPublicadas(versao) {
+/** Uma versão que não foi lançada não se anuncia. @param {string} versao */
+async function exigirPublicada(versao) {
     const r = await fetch(`${SITE}/releases.json?conferir=${Date.now()}`);
     const historico = r.ok ? await r.json() : null;
-    const entrada = Array.isArray(historico?.releases) ? historico.releases.find((/** @type {any} */ e) => e && e.versao === versao) : null;
-    if (!entrada) throw new Error(`a v${versao} não está no releases.json do site: lança-a primeiro`);
-    return Array.isArray(entrada.rondas) ? entrada.rondas : [];
+    if (!Array.isArray(historico?.releases) || !historico.releases.some((/** @type {any} */ e) => e && e.versao === versao)) {
+        throw new Error(`a v${versao} não está no releases.json do site: lança-a primeiro`);
+    }
 }
 
-module.exports = { avisar, emailDaVersao, consultaDosDestinatarios, chaveDoAviso, CANAIS };
+module.exports = { avisar, consultaDosDestinatarios, chaveDoAviso, CANAIS };
 
 if (require.main === module) {
     const arg = (/** @type {string} */ n) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
@@ -184,8 +142,8 @@ if (require.main === module) {
         console.error('Uso: npm run avisar-versao -- --canal stable|beta --versao X.Y.Z [--ensaio]');
         process.exit(1);
     }
-    rondasPublicadas(versao)
-        .then(rondas => avisar({ versao, canal, rondas, ensaio: process.argv.includes('--ensaio') }))
+    exigirPublicada(versao)
+        .then(() => avisar({ versao, canal, notas: notasDaVersao(path.join(__dirname, '..'), versao), ensaio: process.argv.includes('--ensaio') }))
         .then(r => { if (r.falhados) process.exitCode = 1; })
         .catch(e => { console.error(`[avisos] ${e.message}`); process.exit(1); });
 }

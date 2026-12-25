@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.543 (round 543)
+**Current version:** v2.1.0-beta.544 (round 544)
+
+**Last updated (round 544):** **As notas da release por email, com o aspeto do sniper** (D469; o dono: «Podíamos substituir por emails com notas da release. E garante que ficam com o visual do sniper.»). O email já não pede que se atualize: leva o `docs/notas/<versão>.md`, e sem esse ficheiro não sai nenhum (`scripts/notas-email.js`). **Por publicar:** a versão no beta (envia o primeiro email novo) e o site (o texto da opção na conta e a privacidade). **Corrido e não corrido:** ver o CHANGELOG da ronda 544. **Open decisions (R544):** nenhuma. **Próxima tarefa:** o que o dono pedir; depois disto, a primeira stable (por ordem dele).
 
 **Last updated (round 543):** **A auditoria de segurança ao sniper e ao site** (D468; o dono: «Depois vamos fazer uma auditoria de segurança a ambos.»). Corrigido: os cabeçalhos da página Releases, a inscrição antiga aberta a qualquer um, o segundo fator para apagar a conta e desligar computadores, limites de pedidos, o destino da palavra-passe e as permissões dos ficheiros do dono. **Publicada no beta a 25 de dezembro de 2026**, a pedido do dono («Publica e avisa»), com o site, a migração no Supabase e os 2 avisos enviados. **Corrido:** ver o CHANGELOG da ronda 543. **Open decisions (R543):** nenhuma. **Próxima tarefa:** o que o dono pedir; depois disto, a primeira stable (por ordem dele).
 

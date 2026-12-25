@@ -5,7 +5,7 @@ const path = require('node:path');
 const A = require('../scripts/avisar-versao.js');
 
 // R533 (D462): os avisos por email de versões novas. O lançador, depois de conferir a release, avisa as contas aprovadas com os
-// avisos ligados e com acesso ao canal, um email por pessoa, pelo Resend. Aqui o Supabase e o Resend são falsos: nada sai da máquina.
+// avisos ligados e com acesso ao canal (R544: o corpo são as notas, em r544-notas-por-email.test.js), um email por pessoa, pelo Resend. Aqui o Supabase e o Resend são falsos: nada sai da máquina.
 
 const PESSOAS = [
     { email: 'ana@exemplo.invalid', nome: 'Ana' },
@@ -13,7 +13,7 @@ const PESSOAS = [
     { email: 'ANA@exemplo.invalid', nome: 'Ana outra vez' }
 ];
 const VERSAO = '2.1.0-beta.533';
-const RONDAS = [{ ronda: 533, titulo: 'os avisos por email' }, { ronda: 532, titulo: 'a paleta corre os comandos' }];
+const NOTAS = { titulo: 'Os avisos', introducao: [], seccoes: [{ titulo: 'Novo', pontos: ['um ponto'] }] };
 
 /** Um Resend falso: guarda o que lhe pedem e responde como o verdadeiro. @param {(n: number) => number} [estado] */
 function resendFalso(estado = () => 200) {
@@ -42,33 +42,11 @@ test('533: a consulta escolhe as contas aprovadas com os avisos ligados; o beta 
     for (const c of ['nightly', "beta'; drop table perfis; --", '', undefined]) assert.throws(() => A.consultaDosDestinatarios(/** @type {any} */ (c)), /canal/);
 });
 
-test('533: o email é só para uma pessoa, diz a versão, o que mudou e como desligar os avisos', () => {
-    const e = A.emailDaVersao({ versao: VERSAO, canal: 'beta', rondas: RONDAS, pessoa: PESSOAS[0] });
-    assert.deepEqual(e.to, ['ana@exemplo.invalid']);
-    assert.match(e.from, /<avisos@mail\.rodrigonascimento\.dev>$/);
-    assert.match(e.subject, /2\.1\.0-beta\.533/);
-    assert.match(e.text, /^Olá, Ana\./);
-    for (const t of ['os avisos por email', 'a paleta corre os comandos', 'sniper atualizar', 'https://rodrigonascimento.dev/releases', 'https://rodrigonascimento.dev/conta']) {
-        assert.ok(e.text.includes(t), t);
-        assert.ok(e.html.includes(t), `html: ${t}`);
-    }
-    assert.match(e.headers['List-Unsubscribe'], /^<https:\/\/rodrigonascimento\.dev\/conta[^>]*>$/);
-    assert.match(A.emailDaVersao({ versao: '2.2.0', canal: 'stable', rondas: [], pessoa: PESSOAS[1] }).text, /^Olá\./);
-});
-
-test('533: o nome e as notas entram no html escapados', () => {
-    const e = A.emailDaVersao({ versao: VERSAO, canal: 'beta', rondas: [{ ronda: 1, titulo: '<b>negrito</b> & "aspas"' }], pessoa: { email: 'x@exemplo.invalid', nome: '<script>alert(1)</script>' } });
-    assert.ok(!e.html.includes('<script>'));
-    assert.ok(!e.html.includes('<b>negrito'));
-    assert.ok(e.html.includes('&lt;b&gt;negrito&lt;/b&gt; &amp; &quot;aspas&quot;'));
-    assert.ok(!/[\r\n]/.test(e.subject));
-});
-
 test('533: avisa cada pessoa uma vez (o email sem diferença de maiúsculas), com uma chave de idempotência por pessoa e versão', async () => {
     const r = resendFalso();
     /** @type {string[]} */
     const linhas = [];
-    const res = await A.avisar({ versao: VERSAO, canal: 'beta', rondas: RONDAS, consultar: async () => PESSOAS, enviar: r.enviar, esperar: async () => {}, log: l => linhas.push(l) });
+    const res = await A.avisar({ versao: VERSAO, canal: 'beta', notas: NOTAS, consultar: async () => PESSOAS, enviar: r.enviar, esperar: async () => {}, log: l => linhas.push(l) });
     assert.deepEqual(r.pedidos.map(p => p.corpo.to[0]), ['ana@exemplo.invalid', 'rui@exemplo.invalid']);
     const chaves = r.pedidos.map(p => p.chave);
     assert.equal(new Set(chaves).size, 2);
@@ -76,7 +54,7 @@ test('533: avisa cada pessoa uma vez (o email sem diferença de maiúsculas), co
     assert.deepEqual(res, { destinatarios: 2, enviados: 2, falhados: 0 });
     // Outra corrida da mesma versão dá as mesmas chaves: o Resend não envia duas vezes
     const r2 = resendFalso();
-    await A.avisar({ versao: VERSAO, canal: 'beta', rondas: RONDAS, consultar: async () => PESSOAS, enviar: r2.enviar, esperar: async () => {}, log: () => {} });
+    await A.avisar({ versao: VERSAO, canal: 'beta', notas: NOTAS, consultar: async () => PESSOAS, enviar: r2.enviar, esperar: async () => {}, log: () => {} });
     assert.deepEqual(r2.pedidos.map(p => p.chave), chaves);
     assert.ok(linhas.every(l => !l.includes('@')), 'o registo nunca mostra um email');
 });
@@ -85,7 +63,7 @@ test('533: um 429 espera e tenta outra vez; uma falha numa pessoa não impede as
     const r = resendFalso(n => (n === 0 ? 429 : n === 2 ? 422 : 200));
     /** @type {number[]} */
     const esperas = [];
-    const res = await A.avisar({ versao: VERSAO, canal: 'stable', rondas: RONDAS, consultar: async () => [...PESSOAS.slice(0, 2), { email: 'zé@exemplo.invalid', nome: 'Zé' }], enviar: r.enviar, esperar: async ms => { esperas.push(ms); }, log: () => {} });
+    const res = await A.avisar({ versao: VERSAO, canal: 'stable', notas: NOTAS, consultar: async () => [...PESSOAS.slice(0, 2), { email: 'zé@exemplo.invalid', nome: 'Zé' }], enviar: r.enviar, esperar: async ms => { esperas.push(ms); }, log: () => {} });
     assert.deepEqual(res, { destinatarios: 3, enviados: 2, falhados: 1 });
     assert.ok(esperas.some(ms => ms >= 1000), 'depois do 429 espera pelo menos um segundo');
 });
@@ -94,7 +72,7 @@ test('533: no ensaio diz quantos seria e não envia nada', async () => {
     const r = resendFalso();
     /** @type {string[]} */
     const linhas = [];
-    const res = await A.avisar({ versao: VERSAO, canal: 'beta', rondas: RONDAS, ensaio: true, consultar: async () => PESSOAS, enviar: r.enviar, esperar: async () => {}, log: l => linhas.push(l) });
+    const res = await A.avisar({ versao: VERSAO, canal: 'beta', notas: NOTAS, ensaio: true, consultar: async () => PESSOAS, enviar: r.enviar, esperar: async () => {}, log: l => linhas.push(l) });
     assert.equal(r.pedidos.length, 0);
     assert.deepEqual(res, { destinatarios: 2, enviados: 0, falhados: 0 });
     assert.ok(linhas.some(l => /2 contas/.test(l)));
@@ -102,9 +80,19 @@ test('533: no ensaio diz quantos seria e não envia nada', async () => {
 
 test('533: sem ninguém para avisar, não chama o Resend', async () => {
     const r = resendFalso();
-    const res = await A.avisar({ versao: VERSAO, canal: 'beta', rondas: [], consultar: async () => [], enviar: r.enviar, esperar: async () => {}, log: () => {} });
+    const res = await A.avisar({ versao: VERSAO, canal: 'beta', notas: NOTAS, consultar: async () => [], enviar: r.enviar, esperar: async () => {}, log: () => {} });
     assert.deepEqual(res, { destinatarios: 0, enviados: 0, falhados: 0 });
     assert.equal(r.pedidos.length, 0);
+});
+
+test('544: sem notas escritas não consulta ninguém nem envia nada', async () => {
+    let consultou = false;
+    /** @type {string[]} */
+    const linhas = [];
+    const res = await A.avisar({ versao: VERSAO, canal: 'beta', notas: null, consultar: async () => { consultou = true; return PESSOAS; }, enviar: resendFalso().enviar, esperar: async () => {}, log: l => linhas.push(l) });
+    assert.deepEqual(res, { destinatarios: 0, enviados: 0, falhados: 0 });
+    assert.equal(consultou, false);
+    assert.ok(linhas.some(l => l.includes(`docs/notas/${VERSAO}.md`)));
 });
 
 test('533: o lançador liga os avisos a sério só pela linha de comandos, e o --sem-avisos desliga-os', async () => {
@@ -125,7 +113,7 @@ test('533: espera entre emails, para não passar dos 2 pedidos por segundo do Re
     const r = resendFalso();
     /** @type {number[]} */
     const esperas = [];
-    await A.avisar({ versao: VERSAO, canal: 'beta', rondas: RONDAS, consultar: async () => PESSOAS.slice(0, 2), enviar: r.enviar, esperar: async ms => { esperas.push(ms); }, log: () => {} });
+    await A.avisar({ versao: VERSAO, canal: 'beta', notas: NOTAS, consultar: async () => PESSOAS.slice(0, 2), enviar: r.enviar, esperar: async ms => { esperas.push(ms); }, log: () => {} });
     assert.deepEqual(esperas.length, 1);
     assert.ok(esperas[0] >= 500, `esperou ${esperas[0]} ms`);
 });

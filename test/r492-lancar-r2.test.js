@@ -296,16 +296,24 @@ test('516: o nightly não se lança daqui (é do CI, com a chave só dele, D424)
     assert.deepEqual(m.chamadas, []);
 });
 
+const NOTAS = '# Uma beta\n\n## Novo\n- um ponto\n';
+/** @param {string} raiz @param {string} versao @param {string} texto */
+function escreverNotas(raiz, versao, texto) {
+    fs.mkdirSync(path.join(raiz, 'docs/notas'), { recursive: true });
+    fs.writeFileSync(path.join(raiz, 'docs/notas', `${versao}.md`), texto);
+}
+
 // R533 (D462): no fim, depois de tudo enviado e conferido, o lançador avisa por email; uma falha nos avisos não estraga a release.
-test('533: avisa no fim, com a versão, o canal e as rondas, e só depois de os ficheiros servidos conferirem', async () => {
+test('533: avisa no fim, com a versão, o canal e as notas, e só depois de os ficheiros servidos conferirem', async () => {
     const m = mundo({ versao: VB, changelog: CHANGELOG });
+    escreverNotas(m.raiz, VB, NOTAS);
     /** @type {any[]} */
     const avisos = [];
     const r = await L.lancar({ ...m.opcoes, canal: 'beta', avisar: async (/** @type {any} */ a) => { avisos.push({ ...a, enviados: [...m.envios] }); return { destinatarios: 1, enviados: 1, falhados: 0 }; } });
     assert.equal(avisos.length, 1);
     assert.equal(avisos[0].versao, VB);
     assert.equal(avisos[0].canal, 'beta');
-    assert.deepEqual(avisos[0].rondas, [{ ronda: 493, titulo: 'uma beta' }]);
+    assert.equal(avisos[0].notas.titulo, 'Uma beta');
     assert.ok(avisos[0].enviados.includes('releases.json'), 'só avisa depois de tudo enviado');
     assert.deepEqual(r.avisos, { destinatarios: 1, enviados: 1, falhados: 0 });
 });
@@ -324,4 +332,23 @@ test('533: com uma release falhada não se avisa ninguém', async () => {
     let avisou = false;
     await assert.rejects(L.lancar({ ...m.opcoes, avisar: async () => { avisou = true; return {}; } }));
     assert.equal(avisou, false);
+});
+
+test('544: sem notas escritas a release sai na mesma, e o registo diz logo que não há email', async () => {
+    const m = mundo();
+    /** @type {string[]} */
+    const linhas = [];
+    let notas;
+    await L.lancar({ ...m.opcoes, log: (/** @type {string} */ l) => linhas.push(l), avisar: async (/** @type {any} */ a) => { notas = a.notas; return { destinatarios: 0, enviados: 0, falhados: 0 }; } });
+    assert.equal(notas, null);
+    const aviso = linhas.findIndex(l => l.includes(`docs/notas/${VERSAO}.md`));
+    assert.ok(aviso >= 0 && aviso < linhas.findIndex(l => l.includes('a clonar')), 'diz antes de começar');
+});
+
+test('544: umas notas mal escritas param o lançamento antes da tag e de qualquer envio', async () => {
+    const m = mundo();
+    escreverNotas(m.raiz, VERSAO, 'sem título\n');
+    await assert.rejects(L.lancar({ ...m.opcoes, avisar: async () => ({}) }), /notas/);
+    assert.equal(m.envios.length, 0);
+    assert.ok(!m.chamadas.some(c => /^git tag/.test(c)));
 });
