@@ -26,6 +26,7 @@ Segunda parte do pedido do dono de um sniper mais estável, resiliente e autóno
 - **Quatro revisões independentes antes de sair** encontraram 27 problemas, alguns criados pelas próprias correções. 26 estão corrigidos, cada um com um teste que falhava antes. Fica um por decidir, que já existia: três «Gravar» com erro do servidor (503) ou sem resposta param a UC até ao fim da janela, mesmo quando a lista mostra que nada ficou gravado (o limite de 3 é da D21).
 - **Corrido:** `npm run check` inteiro (1988 testes na raiz, tipos, mock de ponta a ponta e cobertura) e os 1581 da `cli/`, com a cobertura dela; 128 erros postos de propósito no código da ronda, todos apanhados.
 - **Não corrido:** o `inscrever` contra o site real. As falhas foram provocadas no servidor de testes, matando o Chromium ou congelando-lhe a página.
+- **Publicada no beta** a 26 de dezembro de 2026, a pedido do dono: assinada, conferida pelo URL público, com as notas enviadas a 2 contas.
 
 ## Round 545 — o agendador inscreve mesmo, e não desiste antes do fim da janela (v2.1.0-beta.545)
 
