@@ -112,7 +112,7 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
         const r = await correr(pasta, { TESTE_HOST: 'mal', TESTE_ANTECEDENCIAS: '6500,3000,20', INFORESTUDANTE_HEARTBEAT_URL: 'https://127.0.0.1:1/ping', INFORESTUDANTE_HEARTBEAT_PAUSE_URL: 'https://127.0.0.1:1/pausa', INFORESTUDANTE_HEARTBEAT_API_KEY: 'x' });
         assert.match(r.saida, /\[AVISO\] Host T-60 — Corrente: sem corrente/);
         assert.match(r.saida, /o alarme de silêncio não arrancou/);
-        assert.match(avisos(pasta).find(a => a.includes('T-60')), /AMARELO.*corrente.*alarme de silêncio/);
+        assert.match(String(avisos(pasta).find(a => a.includes('T-60'))), /AMARELO.*corrente.*alarme de silêncio/);
         assert.equal(tentativas(pasta).length, 1);
         assert.equal(lerEstado(pasta).prontidao.find(p => p.nome === 'Monitor e avisos').ok, false);
         assert.equal(lerEstado(pasta).fase, 'terminado');
