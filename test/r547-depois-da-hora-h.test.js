@@ -123,3 +123,22 @@ test('a caça lançada pelo agendador lê dele até quando corre e se há outra 
     assert.deepEqual(lerPedidoDoAgendador({ CACA_ATE_MS: '123', SESSAO_TOKEN: 't', CACA_ENTRE_ABERTURAS: '1', CACA_JA_ABRIU_MS: '99' }), { ateMs: 123, entreAberturas: true, jaAbriuMs: 99 });
     assert.equal(DIAS_DEPOIS_DA_HORA_H, 7);
 });
+
+test('549: a caça segura o sono do Mac enquanto viver, e noutro sistema não faz nada; sem o `caffeinate` corre na mesma', () => {
+    const { segurarSono } = require('../src/caca-cli');
+    /** @type {any[]} */
+    const lancados = [];
+    let solto = 0;
+    const lancar = /** @type {any} */ ((/** @type {string} */ comando, /** @type {string[]} */ args) => {
+        lancados.push([comando, ...args]);
+        return Object.assign(new (require('node:events').EventEmitter)(), { unref: () => { solto++; } });
+    });
+    segurarSono('linux', lancar);
+    assert.deepEqual(lancados, []);
+    /** @type {any} */
+    let filho;
+    segurarSono('darwin', /** @type {any} */ ((/** @type {any[]} */ ...a) => (filho = /** @type {any} */ (lancar)(...a))));
+    assert.deepEqual(lancados, [['caffeinate', '-i', '-w', String(process.pid)]]);
+    assert.equal(solto, 1, 'não prende o processo');
+    assert.doesNotThrow(() => filho.emit('error', new Error('ENOENT')));
+});

@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
 const { spawn } = require('node:child_process');
 const { arrancarMock } = require('./ajudas/mock');
 const { horaDeCoimbra } = require('./ajudas/hora');
@@ -28,9 +29,9 @@ test.after(() => { mock?.kill(); });
 /**
  * Uma pasta temporária com o `config.json` (hora H daqui a `emMs`) e um `src/inscrever.js` de mentira: escreve em `tentativas.txt` o ambiente que
  * recebeu e sai com os códigos de `saidas`, um por tentativa (o último repete-se). As verificações de mentira saem com `verificacoes`.
- * @param {{ emMs?: number, saidas?: number[], verificacoes?: number, config?: any }} [opcoes]
+ * @param {{ emMs?: number, saidas?: number[], verificacoes?: number, duraMs?: number, config?: any }} [opcoes]
  */
-function pastaDeTeste({ emMs = 1500, saidas = [0], verificacoes = 0, config = {} } = {}) {
+function pastaDeTeste({ emMs = 1500, saidas = [0], verificacoes = 0, duraMs = 0, config = {} } = {}) {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-c54h1-'));
     fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify({ ...CONFIG, ...horaDeCoimbra(emMs), ...config }));
     fs.mkdirSync(path.join(pasta, 'src'));
@@ -39,7 +40,7 @@ function pastaDeTeste({ emMs = 1500, saidas = [0], verificacoes = 0, config = {}
         const e = process.env;
         fs.appendFileSync('tentativas.txt', JSON.stringify({ t: Date.now(), utilizador: e.INFORESTUDANTE_USER, tentativa: e.INFORESTUDANTE_TENTATIVA, espera: Number(e.TIMEOUT_ESPERA_MS), incerteza: e.INFORESTUDANTE_INCERTEZA_MS, ucs: e.INFORESTUDANTE_UCS, sessao: JSON.parse(fs.readFileSync('sessao.lock', 'utf8')).filho?.pid === process.pid }) + '\\n');
         const saidas = ${JSON.stringify(saidas)};
-        process.exit(saidas[Math.min(Number(e.INFORESTUDANTE_TENTATIVA), saidas.length) - 1]);`);
+        setTimeout(() => process.exit(saidas[Math.min(Number(e.INFORESTUDANTE_TENTATIVA), saidas.length) - 1]), ${duraMs});`);
     for (const nome of ['preflight', 'verificar', 'contrato-cli']) fs.writeFileSync(path.join(pasta, 'src', `${nome}.js`), `require('fs').appendFileSync('verificacoes.txt', '${nome}\\n'); process.exit(${verificacoes});\n`);
     return pasta;
 }
@@ -96,6 +97,53 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
         if (!suportado) assert.match(r.saida, /NO-GO: o agendador ainda não é suportado neste sistema/);
         libertados(pasta);
         assert.match(r.saida, /Lock do agendador libertado\./);
+    }));
+
+    test('R549: num sistema sem guarda não inscreve, diz porquê e larga tudo (em qualquer máquina onde o teste corra)', { timeout: 60000 }, emPasta({}, async pasta => {
+        const r = await correr(pasta, { TESTE_HOST: 'sem-guarda' });
+        assert.equal(tentativas(pasta).length, 0);
+        assert.match(r.saida, /NO-GO: o agendador ainda não é suportado neste sistema/);
+        libertados(pasta);
+    }));
+
+    // Aquece 6 s antes de H e o T-2 cai a 2,5 s: o `inscrever` de mentira ainda está aberto (dura 5 s). As verificações acabam muito antes, mesmo numa máquina lenta.
+    test('R549: o ponto T-2 que cai durante o aquecimento vê o computador ao lado do inscrever, sem abrir outro browser', { timeout: 60000 }, emPasta({ emMs: 17000, duraMs: 5000, config: { warmupMinutos: 0.1 } }, async pasta => {
+        const r = await correr(pasta, { TESTE_ANTECEDENCIAS: '13000,9500,2500' });
+        assert.match(r.saida, /Ponto T-2: tudo certo/, r.saida.slice(-1500));
+        assert.ok(r.saida.indexOf('A iniciar o aquecimento') < r.saida.indexOf('Ponto T-2'), 'já o inscrever corria');
+        assert.equal(lerEstado(pasta).pontoAtual, 'T-2');
+        assert.equal(linhas(pasta, 'verificacoes.txt').length, 6, 'só T-60 e T-10 abrem o browser');
+        assert.equal(tentativas(pasta).length, 1);
+    }));
+
+    test('R549: o relógio do computador salta 20 s a meio da espera, com a rede em baixo: insiste em medir o do servidor e não dispara antes da hora', { timeout: 60000 }, emPasta({ emMs: 15000 }, async pasta => {
+        // Um servidor que só dá a hora. Na espera ninguém lhe fala: o primeiro pedido depois de um silêncio é o do salto, e durante 1,5 s não responde.
+        let ultimo = 0, emBaixoAte = 0;
+        const servidor = http.createServer((req, res) => {
+            const agora = Date.now();
+            if (ultimo && !emBaixoAte && agora - ultimo > 2000) emBaixoAte = agora + 1500;
+            ultimo = agora;
+            if (agora < emBaixoAte) req.socket.destroy(); else res.end('ok');
+        });
+        await new Promise(r => { servidor.listen(0, '127.0.0.1', () => r(undefined)); });
+        try {
+            const r = await correr(pasta, { TESTE_SALTO: '20000', MOCK_BASE_URL: `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (servidor.address()).port}/nonio/` });
+            assert.match(r.saida, /O relógio do computador saltou/, r.saida.slice(-1500));
+            const [t, ...mais] = tentativas(pasta); // o `inscrever` de mentira tem o relógio certo
+            assert.equal(mais.length, 0);
+            assert.ok(emBaixoAte > 0, 'a rede esteve mesmo em baixo');
+            assert.ok(t.t > Date.parse(lerEstado(pasta).horaH) - 2000, `disparou ${Date.parse(lerEstado(pasta).horaH) - t.t} ms antes`);
+            assert.ok(lerEstado(pasta).desvioRelogioMs < -15_000, 'a CLI mostra o desvio novo');
+        } finally { servidor.close(); }
+    }));
+
+    test('R549: com a vigia diária ligada, a poucos segundos da hora não se lê o site: inscreve', { timeout: 60000 }, emPasta({ config: { timeoutEsperaMinutos: undefined } }, async pasta => {
+        const r = await correr(pasta, { VIGIA_DIARIA: '', TESTE_ALARME: 'nao-desliga', INFORESTUDANTE_HEARTBEAT_URL: 'https://127.0.0.1:1/ping' });
+        assert.doesNotMatch(r.saida, /Vigia diária/);
+        assert.equal(tentativas(pasta).length, 1);
+        assert.ok(tentativas(pasta)[0].espera > 19 * 60_000, 'sem janela no config são 20 minutos');
+        assert.match(r.saida, /Heartbeat terminou com aviso: sem resposta/);
+        assert.equal(lerEstado(pasta).fase, 'terminado', 'o alarme que não desliga não estraga a inscrição');
     }));
 
     test('R545: verificações que falham sempre e avisos que não chegam não impedem a inscrição; o aviso sai uma vez, não a cada repetição', { timeout: 60000 }, emPasta({ emMs: 9000, verificacoes: 1 }, async pasta => {
