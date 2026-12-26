@@ -4,9 +4,9 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 
 ## Round 547 — a vigia que avisa e a procura de vaga depois da hora H (v2.1.0-beta.547)
 
-Terceira parte do pedido de um sniper mais estável e autónomo. As duas primeiras trataram de chegar à hora H (545) e de inscrever (546); esta trata dos dias antes e dos dias depois.
+Terceira parte de um sniper mais estável e autónomo. As duas primeiras trataram de chegar à hora H (545) e de inscrever (546); esta trata dos dias antes e dos dias depois.
 
-- **Um erro do servidor já não gasta as tentativas** (D473, muda a D21; decisão 1 da R546, aceite pelo dono). Um «Gravar» que deu erro do servidor (5xx) ou ficou sem resposta, com a lista a mostrar que nada ficou gravado, deixa de contar para o limite de 3 e espera cada vez mais antes de se repetir (de 20 s a 2 min), com um aviso à terceira. A lista continua a ler-se sempre antes de gravar outra vez. O limite de 3 fica para quando o servidor respondeu bem e a lista não confirma, e para uma gravação cortada por um reinício.
+- **Um erro do servidor já não gasta as tentativas** (D473, muda a D21). Um «Gravar» que deu erro do servidor (5xx) ou ficou sem resposta, com a lista a mostrar que nada ficou gravado, deixa de contar para o limite de 3 e espera cada vez mais antes de se repetir (de 20 s a 2 min), com um aviso à terceira. A lista continua a ler-se sempre antes de gravar outra vez. O limite de 3 fica para quando o servidor respondeu bem e a lista não confirma, e para uma gravação cortada por um reinício.
 - **A vigia diária avisa quando falha** (D475). Uma leitura falhada só ficava no registo, e a seguinte era no outro dia. Agora repete-se ao fim de 1, 2, 4 horas (até um dia), avisa à segunda falha seguida e diz quando volta a funcionar. Uma palavra-passe recusada avisa logo e só se repete no dia seguinte. Uma leitura presa larga-se ao fim de 5 minutos: antes podia prender o agendador até à hora H.
 - **A vigia diária confere a data.** Se a data de abertura que o site mostra não é a tua, ou se as inscrições já estão abertas antes da tua hora H, avisa. Nunca muda a tua hora H.
 - **Com duas aberturas**, a vigia diária da segunda nunca chegava a correr, porque só se chamava a 65 minutos dela.
@@ -15,13 +15,14 @@ Terceira parte do pedido de um sniper mais estável e autónomo. As duas primeir
 - **Depois de avisar de uma vaga, deixa a conta livre 10 minutos.** O site só aceita uma sessão: a volta seguinte punha fora quem fosse inscrever-se à mão.
 - **Na CLI**, o estado novo «À procura de vaga».
 - **Nenhum teste pode entrar no site verdadeiro.** O endereço do login decidia-se ao carregar o módulo, e um teste desta ronda, enquanto era escrito, tentou entrar no site real com um utilizador e uma palavra-passe inventados (foi recusado). O endereço lê-se agora a cada login, e dentro de `node --test` o login num browser recusa qualquer endereço `https`.
+- **As notas das versões falam só do que mudou** (D476): saíram delas, também nas versões anteriores, as referências ao processo interno, e o lançamento recusa notas que as tenham.
 - **Por dentro:** `src/falhasDoServidor.js` e `src/depoisDaHoraH.js`, na lista estrita dos tipos.
-- **Corrido:** `npm run check` inteiro (2045 testes na raiz, tipos, mock de ponta a ponta e cobertura) e os 1582 da `cli/`, com a cobertura dela; 58 erros postos de propósito no código da ronda, todos apanhados (4 só depois de juntar testes). A caça verdadeira correu lançada como o agendador a lança, contra o mock.
+- **Corrido:** `npm run check` inteiro (2050 testes na raiz, tipos, mock de ponta a ponta e cobertura) e os 1582 da `cli/`, com a cobertura dela; 58 erros postos de propósito no código da ronda, todos apanhados (4 só depois de juntar testes). A caça verdadeira correu lançada como o agendador a lança, contra o mock.
 - **Não corrido:** o agendador, a vigia diária e a caça contra o site real; uma procura de 7 dias seguidos (os tempos provaram-se com um relógio falso).
 
 ## Round 546 — o inscrever recupera sozinho (v2.1.0-beta.546)
 
-Segunda parte do pedido do dono de um sniper mais estável, resiliente e autónomo (D470). A 545 pôs o agendador a chegar à hora H; esta trata do processo que inscreve.
+Segunda parte de um sniper mais estável, resiliente e autónomo (D470). A 545 pôs o agendador a chegar à hora H; esta trata do processo que inscreve.
 
 - **Um pedido sem resposta já não prende o bot.** Há coisas no Playwright sem limite de tempo, e um pedido que o servidor aceitava e nunca respondia parava tudo, mesmo com o site já bom. Um passo que fica 35 s sem um pedido, uma resposta ou uma linha no registo larga-se; fecha-se a página e abre-se outra, sempre uma só (regra 5). Se o browser morreu, abre-se outro. Depois da primeira página presa, deixa-se de esperar pelos estilos e pelas imagens que vêm de outros sites.
 - **O arranque insiste.** O site em baixo, a rede que caiu ou o browser que não abriu à primeira acabavam com a execução; agora tenta-se até ao fim da janela, com um aviso ao fim de um minuto. Param logo as credenciais em falta, a palavra-passe recusada e o Chromium por instalar.
@@ -43,7 +44,7 @@ Segunda parte do pedido do dono de um sniper mais estável, resiliente e autóno
 - **Quatro revisões independentes antes de sair** encontraram 27 problemas, alguns criados pelas próprias correções. 26 estão corrigidos, cada um com um teste que falhava antes. Fica um por decidir, que já existia: três «Gravar» com erro do servidor (503) ou sem resposta param a UC até ao fim da janela, mesmo quando a lista mostra que nada ficou gravado (o limite de 3 é da D21).
 - **Corrido:** `npm run check` inteiro (1988 testes na raiz, tipos, mock de ponta a ponta e cobertura) e os 1581 da `cli/`, com a cobertura dela; 128 erros postos de propósito no código da ronda, todos apanhados.
 - **Não corrido:** o `inscrever` contra o site real. As falhas foram provocadas no servidor de testes, matando o Chromium ou congelando-lhe a página.
-- **Publicada no beta** a 26 de dezembro de 2026, a pedido do dono: assinada, conferida pelo URL público, com as notas enviadas a 2 contas.
+- **Publicada no beta** a 26 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 545 — o agendador inscreve mesmo, e não desiste antes do fim da janela (v2.1.0-beta.545)
 
@@ -55,40 +56,40 @@ Segunda parte do pedido do dono de um sniper mais estável, resiliente e autóno
 - **O aquecimento faz-se mesmo a 5 minutos:** só começava depois do T-2. O T-2 corre agora ao lado, só com o relógio e o computador.
 - **Duas aberturas com menos de uma hora entre si** já não se anulam: a primeira acaba 3 minutos antes da segunda.
 - **A verificação «Página»** pergunta se o bot entende as páginas de hoje (`src/contrato-cli.js`). A `deriva` comparava-as com páginas guardadas em novembro, e dava falha antes da abertura e em qualquer UC sem página guardada. Uma opção de reserva que deixou de existir é um aviso; só a 1.ª opção, ou todas as de um tipo de aula, contam como falha.
-- **Com o arranque automático:** as verificações correm com o Node, não com o `npm`, que o launchd não encontra; o agente guarda o atalho do Homebrew em vez da pasta da versão do Node, que uma atualização apaga (e o `sniper atualizar` troca-o num arranque já instalado); e um agendador que não consegue arrancar avisa, no máximo uma vez por hora.
+- **Com o arranque automático:** as verificações correm com o Node, não com o `npm`, que o launchd não encontra; o arranque guarda o atalho do Homebrew em vez da pasta da versão do Node, que uma atualização apaga (e o `sniper atualizar` troca-o num arranque já instalado); e um agendador que não consegue arrancar avisa, no máximo uma vez por hora.
 - **A hora H é a de Portugal continental** (D471), seja qual for o fuso do Mac: nos Açores o bot disparava uma hora depois.
 - **Um site em baixo (5xx) já não se lê como palavra-passe errada**, e a palavra-passe não se escreve numa página de erro. Um disco cheio perde linhas do registo, não a inscrição. Se o agendador morrer e o `inscrever` ficar vivo, ninguém abre uma segunda sessão até ele fechar.
 - **Por dentro:** o ciclo saiu do `agendar.js` para `cicloAgendado.js`, `correrInscrever.js` e `caminhoDoNode.js`, todos na lista estrita dos tipos.
 - **A ferramenta da cobertura** (`scripts/cobertura.js --escrever`) regravava por baixo os limiares da `cli/` quando corria na raiz. Corrigida, com teste; os limiares da raiz subiram para o que se mede hoje, e os ficheiros que não tinham nenhum passaram a ter.
-- **Como se descobriu:** uma auditoria com quatro agentes, contra o mock, com as falhas reproduzidas e depois refutadas por outro. Num dos ensaios, até seis avisos de teste terão ido para o tópico público `ntfy.sh/fake`, sem nome, conta nem tópico do dono; nada foi ao site da universidade.
+- **Como se descobriu:** uma auditoria contra o mock, com cada falha reproduzida e depois contestada numa segunda análise. Num dos ensaios, até seis avisos de teste terão ido para o tópico público `ntfy.sh/fake`, sem nome, conta nem tópico de ninguém; nada foi ao site da universidade.
 - **Corrido:** todas as etapas do `npm run check` (1909 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1581) e a cobertura dela, o build do site, as 18 garantias, e 37 mutantes, todos apanhados (um repetido, porque da primeira vez não partia nada). Um dos testes de ponta a ponta põe o agendador verdadeiro a correr as verificações e o `inscrever` verdadeiros, em simulação, contra o mock.
 - **Não corrido:** o agendador debaixo do launchd e contra o site real; os pontos à distância verdadeira (60, 10 e 2 minutos): o teste de ponta a ponta encurta-os.
-- **Publicada no beta a 26 de dezembro de 2026**, a pedido do dono («podes publicar logo»), com o site e as notas enviadas às 2 contas que as recebem. Os três lançamentos anteriores pararam nos testes da cópia limpa, sem nada sair: ramos que só às vezes se cobriam, um tipo por acertar num teste, e uma medição da cobertura que se perdeu com os testes todos a passar.
+- **Publicada no beta a 26 de dezembro de 2026**, com o site. Os três lançamentos anteriores pararam nos testes da cópia limpa, sem nada sair: ramos que só às vezes se cobriam, um tipo por acertar num teste, e uma medição da cobertura que se perdeu com os testes todos a passar.
 
 ## Round 544 — as notas da release por email, com o aspeto do sniper (v2.1.0-beta.544)
 
-- **O email deixa de pedir que se atualize** (pedido do dono; D469): o sniper já se atualiza sozinho. Passa a levar as notas da versão, escritas para quem o usa, em `docs/notas/<versão>.md` (o formato está no `LEIA-ME.md` da pasta).
+- **O email deixa de pedir que se atualize** (D469): o sniper já se atualiza sozinho. Passa a levar as notas da versão, escritas para quem o usa, em `docs/notas/<versão>.md` (o formato está no `LEIA-ME.md` da pasta).
 - **Sem ficheiro de notas, não há email.** O lançador di-lo logo ao começar. Umas notas mal escritas param o lançamento antes da tag e de qualquer envio.
 - **O aspeto do site:** o fundo escuro, a marca, a faixa de cor, o botão rosa. Tabelas e estilos em linha, nada de fora, e uma versão só em texto. As cores estão presas às do site por um teste.
 - **O site e a paleta** chamam-lhes notas: a opção na conta («Receber por email as notas das versões novas») e a página da privacidade. Quem tinha os avisos desligados continua sem receber.
 - **As notas da 544** contam também o que as últimas versões trouxeram: a caça às vagas, o ecrã do resultado, a ajuda e a segurança.
 - **Corrido:** todas as etapas do `npm run check` (1875 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1579) e a cobertura dela, o build do site (11 páginas conferidas), 10 mutantes, todos apanhados (um só depois de se apertar um teste), e o email visto a 760 e a 375 px no Chromium, sem deslize lateral.
 - **Não corrido:** a vista nos programas de email (Gmail, Outlook, Mail).
-- **Publicada no beta a 25 de dezembro de 2026**, a pedido do dono («Força»), com o site e as notas enviadas às 2 contas que as recebem.
+- **Publicada no beta a 25 de dezembro de 2026**, com o site.
 
 ## Round 543 — a auditoria de segurança ao sniper e ao site (v2.1.0-beta.543)
 
-Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pessoa nem a palavra-passe da universidade.
+Auditoria de segurança ao sniper e ao site (D468). Nada do que se encontrou deixava ler dados de outra pessoa nem a palavra-passe da universidade.
 
 - **Site, a página Releases** saía sem a política de segurança do resto do site (CSP, HSTS). Agora leva os mesmos cabeçalhos.
-- **Site, a inscrição antiga** (`POST /api/testers`, de antes das contas) aceitava pedidos de qualquer um: cada email inventado enchia a base de dados e mandava um email ao dono. Com as contas abertas, fecha.
+- **Site, a inscrição antiga** (`POST /api/testers`, de antes das contas) aceitava pedidos de qualquer um: cada email inventado enchia a base de dados e mandava um email à administração. Com as contas abertas, fecha.
 - **Contas com segundo fator:** apagar a conta e desligar computadores passam a pedi-lo, no Worker e numa migração nova do Supabase (`20261225120000`).
-- **Limites de pedidos:** 10 por minuto por endereço para ligar um computador e por conta para os diagnósticos; os avisos ao dono, um por minuto por assunto.
+- **Limites de pedidos:** 10 por minuto por endereço para ligar um computador e por conta para os diagnósticos; os avisos à administração, um por minuto por assunto.
 - **Sniper, a palavra-passe** só se escreve em `https://inforestudante.uc.pt` ou num simulador da própria máquina. Um `MOCK_BASE_URL` perdido no ambiente já não a leva a outro sítio.
-- **Sniper, os ficheiros do dono** (a sessão, a configuração com o tópico do ntfy, a proposta, as cópias, `outputs/`) ficam legíveis só por ele. A CLI fecha ao abrir os que versões antigas deixaram abertos.
+- **Sniper, os teus ficheiros** (a sessão, a configuração com o tópico do ntfy, a proposta, as cópias, `outputs/`) ficam legíveis só por ti. A CLI fecha ao abrir os que versões antigas deixaram abertos.
 - **Visto e sem problemas:** dependências (0 vulnerabilidades conhecidas na raiz, na CLI e no site), segredos no código, o instalador e o atualizador (sha256 e assinatura antes de extrair), a verificação das sessões, as regras de acesso da base de dados, o HTML da página Releases, o CI, e a limpeza dos diagnósticos.
 - **Corrido:** todas as etapas do `npm run check` (1866 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1579) e a cobertura dela, o build do site (11 páginas conferidas), 13 mutantes, todos apanhados, e um ensaio do `wrangler` sem publicar. Um teste novo fixa a contagem de ramos de `consola.js`, que oscilava. **Não corrido:** apagar uma conta verdadeira com segundo fator.
-- **Publicada no beta a 25 de dezembro de 2026**, a pedido do dono («Publica e avisa»), com o site, a migração no Supabase e os 2 avisos enviados. No ar, o limite de pedidos travou 44 de 45, a inscrição antiga responde que fechou, e a página Releases sai com os cabeçalhos.
+- **Publicada no beta a 25 de dezembro de 2026**, com o site e a migração no Supabase. No ar, o limite de pedidos travou 44 de 45, a inscrição antiga responde que fechou, e a página Releases sai com os cabeçalhos.
 
 ## Round 542 — a ajuda, a privacidade e os termos (só o site)
 
@@ -102,47 +103,47 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 - **A caça às vagas** (D465; `src/cacaAsVagas.js`, `npm run caca`, `v` no Resultado): depois da hora H, vê as tuas UCs de minuto a minuto durante 7 dias. Por omissão só avisa; com o «sim» escrito, inscreve-te nas UCs onde a lista não mostra turma nenhuma. Nunca troca uma turma que já tens: aí só avisa, e só das que preferias. Três recusas seguidas e espera que a vaga feche e reabra; dois logins recusados e pára. Com uma abertura por vir, ou com o agendador ligado, não corre.
 - **O ecrã «Resultado»** (D466; `src/resultado.js`, tecla `r`): cada UC com a turma, que escolha era e o motivo do que falhou, a semana em grelha, e `g` para guardar o calendário em `outputs/horario-final.ics`. Uma simulação ou uma gravação incerta nunca aparece como aula.
 - **G18** nova: a caça só te inscreve onde não tens turma, e nunca troca uma que já tens.
-- **A guarda do agente ficou mais apertada:** também trava a caça com o modo real armado.
+- **A guarda do desenvolvimento ficou mais apertada:** também trava a caça com o modo real armado.
 - **O README e o site dizem a verdade sobre o Linux** (no dia, é a pessoa que arranca o sniper) e sobre a conta (serve só para a beta).
 - **Corrido:** todas as etapas do `npm run check` (1851 testes na raiz mais 36 de ponta a ponta, tipos e sintaxe), a suite da CLI (1578) e a cobertura dela, tudo verde. 16 mutantes, todos apanhados. A caça foi corrida contra o simulador, nunca contra o site real.
 
 ## Round 540 — a roleta de claims no Início (só o site)
 
-- **Saem os 60 milhões de horários** (pedido do dono: o número depende das cadeiras e das turmas de cada curso), do topo, das funcionalidades, da nota e do README. Um teste recusa que voltem.
+- **Saem os 60 milhões de horários** (o número depende das cadeiras e das turmas de cada curso), do topo, das funcionalidades, da nota e do README. Um teste recusa que voltem.
 - **A roleta:** quatro rolos com 12 claims, a rodar em cascata como numa slot machine; em três jogadas aparecem todas (`site/src/scripts/roleta.ts`). Só roda à vista, pára com o rato em cima e no botão «Parar a roleta». Sem JavaScript ou com `prefers-reduced-motion`, as 12 ficam à vista, paradas.
 - **Claims novas:** 14 dias de guarda antes da abertura, 3 dias de fim de semana, planos B, C e D, 1 notificação, 0 vezes em F5, 1 comando, 3 verificações, 0 despertadores. As que têm número no código estão presas a ele em `test/r539-claims-do-site.test.js` (6).
 - **Corrido:** o check e a suite da CLI, o build do site (8 páginas conferidas), 7 mutantes, todos apanhados, e a roleta vista a rodar a 1280 e a 375 px, sem texto cortado nem deslize lateral. **Não corrido:** a versão com `prefers-reduced-motion` no browser.
 
 ## Round 539 — o site mostra do que o sniper é capaz (só o site)
 
-- **Pedido do dono:** «ninguém quer saber dos 200 ms entre UCs nem dos 0,7 s até estar pronto ou dos testes corridos em desenvolvimento». Esses números saíram do Início; no lugar deles está o que a pessoa ganha.
+- **O que interessa a quem usa:** os 200 ms entre UCs, os 0,7 s até estar pronto e os testes corridos em desenvolvimento saíram do Início; no lugar deles está o que a pessoa ganha.
 - **Os quatro números:** 4 perguntas para desenhar o semestre, 60 milhões de horários possíveis*, menos de 2 s para três UCs prontas a gravar*, 0 cliques à hora H.
 - **As funcionalidades passam de seis a nove:** entram a escolha dos professores, o vigia que avisa de uma vaga melhor, o horário à volta do trabalho e da agenda, e o aviso quando a universidade publica as datas ou as turmas.
 - **O asterisco:** uma nota discreta diz que foi medido em teste e em que condições (5 UCs com TP e PL, 6 turmas de cada; o tempo, num simulador do site). Os números com asterisco estão presos à fonte por `test/r539-claims-do-site.test.js` (4): se a medição mudar, o teste falha.
 - **README:** no mesmo tom, sem os 200 ms, os 0,7 s nem a contagem dos testes; o `test/r495-readme.test.js` acompanha.
 - **Corrido:** check 1823 + 36, CLI 1567, build do site (8 páginas conferidas), Início visto a 1280 e a 375 px, sem deslize lateral. 10 mutantes, todos apanhados.
 
-## Round 538 — o sniper atualiza-se sozinho, e o painel do dono diz o que falta (v2.1.0-beta.538)
+## Round 538 — o sniper atualiza-se sozinho, e o painel de administração diz o que falta (v2.1.0-beta.538)
 
-- **O sniper atualiza-se sozinho (D464, o dono: «quero que o sniper verifique se existem novas atualizações e que atualize sozinho»):** ao abrir, vê se há uma versão nova no teu canal, instala-a, traz a conta e a configuração, e abre já nela. É o mesmo caminho do `sniper atualizar`, com as mesmas recusas: nunca perto da hora H nem com a conta em uso.
+- **O sniper atualiza-se sozinho (D464):** ao abrir, vê se há uma versão nova no teu canal, instala-a, traz a conta e a configuração, e abre já nela. É o mesmo caminho do `sniper atualizar`, com as mesmas recusas: nunca perto da hora H nem com a conta em uso.
 - **Nunca impede de abrir:** sem rede espera 1,5 s no máximo; se a instalação falhar, for recusada ou carregares em Ctrl+C, abre a versão que já tens, e só volta a tentar essa versão uma hora depois. Com o ecrã aberto muito tempo, volta a ver de hora a hora e di-lo no rodapé.
 - **Para decidires tu:** `SNIPER_SEM_ATUALIZAR_SOZINHO=1` deixa só o aviso; `SNIPER_SEM_VERIFICAR_VERSAO=1` nem pergunta.
 - **`sniper atualizar`:** um Ctrl+C a meio já não deixa uma pasta a meio, e uma esquecida há mais de uma hora já não impede a atualização.
-- **Site, o painel do dono:** diz o que falta para abrir (entrar, a conta não ser a do dono, o código, ou o segundo fator por ativar) em vez do mesmo texto para tudo, e pede uma sessão fresca antes de recusar.
+- **Site, o painel de administração:** diz o que falta para abrir (entrar, a conta não ser de administração, o código, ou o segundo fator por ativar) em vez do mesmo texto para tudo, e pede uma sessão fresca antes de recusar.
 - **Site, o segundo fator:** deixado a meio, impedia de o voltar a ativar; agora recomeça-se.
 - **Testes:** `cli/test/r538-atualizar-sozinho.test.js` (8) e `test/r538-painel-e-atualizar.test.js` (4). 18 mutantes, todos apanhados. Num terminal verdadeiro, com uma release falsa num servidor local: atualiza e abre a nova com os dados; com Ctrl+C, com uma falha do npm e desligado, abre a atual sem lixo. Check 1820 + 36, CLI 1567, cobertura da CLI 60 ficheiros.
-- **Não corrido:** o painel com a sessão verdadeira do dono.
-- **Publicada no beta a 22 de dezembro de 2026**, a pedido do dono, com o site e os 2 avisos enviados. A conta do dono recebeu o papel `admin` no Supabase, com a autorização dele.
+- **Não corrido:** o painel com uma sessão de administração verdadeira.
+- **Publicada no beta a 22 de dezembro de 2026**, com o site. A conta de administração recebeu o papel `admin` no Supabase.
 
 ## Round 537 — passar de versão não perde a conta nem a configuração (v2.1.0-beta.537)
 
-- **Corrigido (o dono: «de cada vez que eu atualizo o sniper ele perde as minhas configurações e as minhas credenciais»):** quem passava de versão com o comando de instalar (`curl … | bash`), em vez do `sniper atualizar`, ficava com a versão nova numa pasta vazia, e daí em diante o `sniper atualizar` só copiava o vazio. Os dados nunca se apagaram: ficavam na pasta da versão anterior.
+- **Corrigido, a configuração e as credenciais que se perdiam ao atualizar:** quem passava de versão com o comando de instalar (`curl … | bash`), em vez do `sniper atualizar`, ficava com a versão nova numa pasta vazia, e daí em diante o `sniper atualizar` só copiava o vazio. Os dados nunca se apagaram: ficavam na pasta da versão anterior.
 - **Agora os dois caminhos trazem tudo:** a conta, a sessão, a configuração, a proposta, o estado, os perfis e as agendas (`scripts/dados-do-dono.js`, chamado pelo `instalar-comando.js` da versão nova, por isso vale também para quem atualiza a partir de uma versão antiga). Vêm da versão que o comando «sniper» abre; se essa não tiver dados, da mais recente que os tenha. Nunca escreve por cima, nunca mistura duas versões, não mexe na antiga, e diz de onde os trouxe. Se falhar, diz onde estão.
 - **O instalador avisa** se a automação do Mac ainda arranca a versão antiga.
-- **O `sniper atualizar` já não sugere apagar** uma versão antiga com os dados do dono enquanto a nova não os tiver.
-- **Testes:** `test/r537-dados-do-dono.test.js` (10, com o instalador a correr a sério contra uma release falsa) e um no R497. O caso do dono (534 sem dados ao lado de uma 530 com eles, atualizada pelo código publicado da 534) reproduzido numa casa temporária: os dados vieram. 15 mutantes, todos apanhados (um só depois de reforçar o teste). Check 1816 + 36, CLI 1559.
-- **Não corrido:** na instalação verdadeira do dono.
-- **Publicada no beta a 22 de dezembro de 2026**, a pedido do dono: 2 de 2 avisos entregues, segundo o Resend.
+- **O `sniper atualizar` já não sugere apagar** uma versão antiga com os teus dados enquanto a nova não os tiver.
+- **Testes:** `test/r537-dados-do-dono.test.js` (10, com o instalador a correr a sério contra uma release falsa) e um no R497. O caso que o mostrou (534 sem dados ao lado de uma 530 com eles, atualizada pelo código publicado da 534) reproduzido numa casa temporária: os dados vieram. 15 mutantes, todos apanhados (um só depois de reforçar o teste). Check 1816 + 36, CLI 1559.
+- **Não corrido:** numa instalação verdadeira.
+- **Publicada no beta a 22 de dezembro de 2026**.
 
 ## Round 536 — uma turma de cada tipo, em todo o lado (v2.1.0-beta.536)
 
@@ -154,20 +155,20 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 - **Site:** o `css-what` (dependência da construção do site, pelo `astro`) tinha 3 avisos de gravidade moderada; fixado na versão corrigida (`overrides`). O site construído fica igual, ficheiro a ficheiro, por isso não precisa de ser publicado.
 - **Testes:** `test/r536-tipos-de-aula.test.js` (6; um corre os dois comandos contra o mock, com browser). 6 mutantes, todos apanhados (um só depois de um teste novo). Check 1805 + 36, CLI 1559.
 - **Não corrido:** contra a conta verdadeira.
-- **Publicada no beta a 22 de dezembro de 2026**, a pedido do dono (leva também a R535): 2 de 2 avisos entregues, segundo o Resend.
+- **Publicada no beta a 22 de dezembro de 2026** (leva também a R535).
 
 ## Round 535 — o ensaio geral, e o `verificar` com TP + PL (v2.1.0-beta.535)
 
 - **Corrigido (bloqueava a hora H):** o `npm run verificar` lia o `config.json` à mão e rebentava com uma UC por tipos de aula (`perfis`: TP + PL), que é a forma que o iA escreve. É uma das três verificações de T-60, T-10 e T-2, por isso a inscrição ficava bloqueada. Agora usa o `lerConfig` e trata cada tipo como um grupo, com a sua 1.ª opção; a TP também se compara com a PL da mesma UC.
 - **Feito (D463):** `npm run ensaio-geral`, também na paleta. Entra na conta uma vez, lê a lista e cada UC (só leitura) e diz «PRONTO» ou o que falta e como se resolve: config, credenciais, computador, relógio, alertas, turmas do config, hora de abertura (a do site contra a do config, UC a UC), sobreposições entre todas as opções, vagas e o que o iA escolhia hoje. Sem leitura completa nada do que depende dela fica verde. Não toca no `config.json` nem na proposta; guarda só as medidas da prontidão. Recusa com o agendador ligado.
 - **Testes:** `test/r535-ensaio-geral.test.js` (23) e `test/r535-verificar-com-perfis.test.js` (3). 18 mutantes: 17 apanhados (o das inscrições fechadas só depois de reforçar o teste) e um equivalente. Os dois comandos corridos contra o mock, com browser. Check 1799 + 36, CLI 1559, cobertura da CLI cumprida (59 ficheiros).
-- **Não corrido:** o ensaio geral contra a conta verdadeira (é do dono: G-15, G-16 e G-20).
+- **Não corrido:** o ensaio geral contra a conta verdadeira (G-15, G-16 e G-20).
 
 ## Round 534 — os avisos por email de versões novas (v2.1.0-beta.534)
 
 - **Feito (D462):** o `npm run lancar` avisa por email, no fim, depois de os ficheiros servidos conferirem, as contas aprovadas com os avisos ligados (no beta, só as do canal beta; as nightlies não avisam). Um email por pessoa, pelo Resend, de `avisos@mail.rodrigonascimento.dev`: a versão, o que mudou, o `sniper atualizar`, as Releases e como desligar os avisos (com `List-Unsubscribe`). Os destinatários leem-se pela API de gestão do Supabase (a chave do `npx supabase login`); a chave do Resend vem do porta-chaves (`sniper-resend`) ou de `SNIPER_RESEND_API_KEY`. Uma chave de idempotência por pessoa e versão: um reenvio não repete. Uma falha nos avisos não desfaz a release, e o registo diz como reenviar: `npm run avisar-versao -- --canal beta --versao X` (`--ensaio` só conta). `--sem-avisos` lança sem avisar. O registo diz quantos, nunca quem. O comando novo entra na paleta, no grupo Desenvolvimento, com confirmação.
 - **Testes:** check 1773 + 36, CLI 1559, cobertura da CLI cumprida (59 ficheiros). `test/r533-avisos-versao.test.js` (10) e três no `r492-lancar-r2` (avisa no fim e só com a release no ar; uma falha nos avisos não a estraga; uma release falhada não avisa). 11 mutantes, todos apanhados (o do intervalo entre emails só depois de um teste novo).
-- **Publicada no beta a 21 de dezembro de 2026**, a pedido do dono, com o primeiro envio verdadeiro: 2 de 2 avisos enviados, e o Resend dá os dois como entregues. Antes, corrido o ensaio contra o Supabase verdadeiro (`--ensaio`, nada enviado): 2 contas a avisar no beta e 2 no stable.
+- **Publicada no beta a 21 de dezembro de 2026**, com o primeiro envio verdadeiro de avisos, todos entregues. Antes, corrido o ensaio contra o Supabase verdadeiro (`--ensaio`, nada enviado).
 
 ## Round 533 — o site sem scroll lateral e um texto mais forte (só o site)
 
@@ -185,19 +186,19 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 531 — contas completas e o painel da conta (só o site)
 
-- **Contas para todos** (D456, o dono: «Quero contas completas no site, com nome e painel conta»):
+- **Contas para todos** (D456), com nome e painel:
   - qualquer pessoa cria conta com o nome e o email, na página Beta («Criar conta»);
   - pedir o acesso à beta é uma escolha, marcada por omissão; quem não o pede fica «sem pedido» e pede-o mais tarde, dentro da conta;
-  - o dono é avisado de cada pedido, feito ao criar a conta ou dentro dela.
+  - a administração é avisada de cada pedido, feito ao criar a conta ou dentro dela.
 - **O perfil** (D457). Na conta, a pessoa muda:
   - o nome, o sistema e se quer avisos por email de versões novas (pela função `atualizar_o_meu_perfil`, que nunca mexe no estado nem nos canais);
   - o email: o código vai para o email novo, e o antigo recebe um aviso da mudança.
 - **Os computadores ficam presos à conta** (D458): a D1 guarda o id da conta em cada ligação (`site/migracoes/0003_contas.sql`), para a mudança de email não os perder. Os de antes passam para a conta da primeira vez que ela os lista.
 - **«A minha conta» no topo** (D459): com sessão, «Entrar» e «Criar conta» dão lugar a «A minha conta», com as iniciais do nome num círculo. O topo lê só a sessão guardada no browser, sem carregar o Supabase em todas as páginas.
-- **O painel da conta** (D460, o dono: «acrescenta o separador /dev num botão exclusivo na minha conta»):
+- **O painel da conta** (D460):
   - uma barra lateral com Visão geral, Perfil, Computadores, Relatos e Segurança, cada uma no seu endereço (`/conta#perfil`); no telemóvel, separadores;
   - a Visão geral tem o acesso, a versão mais recente, o número de computadores e de relatos, e o comando de instalar;
-  - o dono tem o botão «Painel do dono», que abre o `/dev`;
+  - a conta de administração tem um botão próprio, que abre o `/dev`;
   - o `/dev` mostra o nome e o estado novo de cada conta, e revoga também os computadores presos à conta.
 - Mudaram também:
   - a migração `supabase/migrations/20261221100000_contas_completas.sql`;
@@ -206,7 +207,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 530 — o acesso às betas sem chaves: cada computador liga-se à conta (v2.1.0-beta.530)
 
-- **Sem chaves para copiar** (D451, o dono: «Temos que rever todo o sistema de acesso às betas», «Avança com tudo»). Cada computador liga-se à conta do tester com um código:
+- **Sem chaves para copiar** (D451). Cada computador liga-se à conta do tester com um código:
   - o instalador do beta (`curl -fsSL https://rodrigonascimento.dev/beta/instalar.sh | bash`, sem opções) e o novo `sniper entrar` mostram um código de 8 letras e abrem `/ligar`;
   - a pessoa entra na conta e confirma o código;
   - o computador recebe uma ligação só dele, guardada nele e nunca mostrada.
@@ -218,7 +219,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
   - o `/dev` dá, depois de aprovar, um link para o email de boas-vindas;
   - o `npm run testers` lista os computadores ligados, e `revogar` e `apagar` desligam-nos;
   - o aviso de inscrição aponta para o `/dev`.
-- **Regra nova** (D455, o dono: «Não mudámos código no sniper não há razão para publicar nada»). Uma ronda que só mexe no site ou na documentação não muda a versão nem se publica: a secção dela no CHANGELOG acaba em `(só o site)` (CLAUDE.md §0 e §4; `test/r479-versao-beta.test.js`).
+- **Regra nova** (D455). Uma ronda que só mexe no site ou na documentação não muda a versão nem se publica: a secção dela no CHANGELOG acaba em `(só o site)` (`test/r479-versao-beta.test.js`).
 - Também mudaram:
   - o lançador publica o `beta/instalar.sh` com o canal beta por omissão;
   - o portal deixou de gerar chaves (`POST /api/conta/chave` saiu);
@@ -226,7 +227,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 529 — o visual do Início nas outras páginas (v2.1.0-beta.529)
 
-- **As outras páginas com o visual do Início** (D450, o dono: «Aplica o mesmo visual às outras páginas»). Vale para Instalar, Segurança, Releases, Beta, o guia, Conta, Painel e 404:
+- **As outras páginas com o visual do Início** (D450). Vale para Instalar, Segurança, Releases, Beta, o guia, Conta, Painel e 404:
   - a luz da marca e a grelha atrás do título, e o título com o gradiente;
   - uma marca de cor por cima de cada secção;
   - os formulários, as caixas da conta e as versões na superfície dos cartões do mosaico;
@@ -236,7 +237,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 528 — o Início chama mais a atenção (v2.1.0-beta.528)
 
-- **Mais impacto no Início** (D449, o dono: «Está muito básico. Quero algo que chame mais a atenção»):
+- **Mais impacto no Início** (D449):
   - a abertura tem uma luz forte da marca e do iA por trás do título e uma grelha fina que se desvanece;
   - a segunda metade do título leva o gradiente da marca;
   - o terminal tem uma borda com um arco de luz a dar a volta devagar e um brilho por baixo;
@@ -246,14 +247,14 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 527 — o site com o visual SaaS clássico, só escuro (v2.1.0-beta.527)
 
-- **O site novo** (D447, pedido do dono: «Avança sem o modo claro»):
+- **O site novo** (D447), só com o modo escuro:
   - letra Inter no texto; a JetBrains Mono fica no terminal, nos comandos e no nome «sniper»;
   - fundo neutro e cartões com uma borda fina; o rosa da marca só nos botões e nos destaques; saem as luzes animadas e o título com gradiente;
   - o topo tem as páginas ao meio e, à direita, «Entrar» e o botão «Inscrever-me»;
   - o Início, por ordem: abertura centrada com os dois botões e o terminal numa janela, os números, as funcionalidades em cartões, os ecrãs da CLI, «Como funciona» em três passos, perguntas frequentes e uma faixa final;
   - o rodapé tem colunas;
   - as outras páginas herdam o visual sem mudar o conteúdo.
-- **Os testes deixam de abrir o Mail** (D448): dois testes do `npm run testers` aprovavam um tester sem trocar a função que abre o rascunho do email, e cada `npm run check` abria rascunhos no Mail do dono. Dentro de um teste, a função verdadeira agora recusa.
+- **Os testes deixam de abrir o Mail** (D448): dois testes do `npm run testers` aprovavam um tester sem trocar a função que abre o rascunho do email, e cada `npm run check` abria rascunhos no Mail de quem os corria. Dentro de um teste, a função verdadeira agora recusa.
 
 ## Round 526 — o grande lançamento: o iA e o sniper ganham dez capacidades novas (v2.1.0-beta.526)
 
@@ -266,7 +267,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 - **Calendário do horário proposto** (D443, item 11): o iA escreve `outputs/horario-do-ia.ics`, com todas as aulas e as salas, para juntares ao teu calendário.
 - **Vaga numa turma melhor** (D444, item 6): quando já tens turma num tipo, o vigia avisa se abrir vaga numa turma que preferias à tua e cala as vagas nas turmas piores. Trocar continua a ser contigo.
 - **Disparo calibrado** (D445, item 9): o agendador usa, de todas as medidas do relógio do site, a de menor incerteza. As rondas antes da hora H começam mais cedo quando o relógio é incerto (entre 3 e 10 s). O caminho da gravação não muda.
-- **Relatos e painel do dono** (D446, item 12): no portal `/conta`, os testers relatam problemas, com rascunhos, e o dono recebe um email por cada relato enviado. O `/dev` é só do dono, com o segundo fator: aprova e revoga testers, lê os relatos e lista os diagnósticos. **Ainda não está publicado:** falta aplicar a migração `supabase/migrations/20261218010000_relatos.sql` e publicar o site.
+- **Relatos e painel de administração** (D446, item 12): no portal `/conta`, os testers relatam problemas, com rascunhos, e a administração recebe um email por cada relato enviado. O `/dev` é só da administração, com o segundo fator: aprova e revoga testers, lê os relatos e lista os diagnósticos. **Ainda não está publicado:** falta aplicar a migração `supabase/migrations/20261218010000_relatos.sql` e publicar o site.
 
 ## Round 525 — o iA percebe a situação e decide melhor (v2.1.0-beta.525)
 
@@ -276,23 +277,23 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 524 — o iA respeita as turmas em que já estás inscrito (v2.1.0-beta.524)
 
-- O dono: «o iA não teve em conta as turmas em que já estou inscrito». A página de cada UC já dizia que turmas tinham a caixa «inscrever» marcada (`estado: 'escolhida'`), mas a proposta tratava-as como livres. Agora, num tipo de aula (T, TP, PL) com uma turma já inscrita, essa turma é a única opção: fica na proposta sem alternativas, com o motivo «já estás inscrito nesta turma: fica como está», é a única no `config.json`, e as suas aulas contam como ocupadas ao escolher as turmas das outras UCs (`src/proposta.js`, D433). Testado contra as fixtures reais (cinco UCs do 1.º semestre com turmas inscritas) e num caso sintético em que a turma inscrita tira a melhor turma de outra UC.
+- O iA não tinha em conta as turmas em que já estavas inscrito. A página de cada UC já dizia que turmas tinham a caixa «inscrever» marcada (`estado: 'escolhida'`), mas a proposta tratava-as como livres. Agora, num tipo de aula (T, TP, PL) com uma turma já inscrita, essa turma é a única opção: fica na proposta sem alternativas, com o motivo «já estás inscrito nesta turma: fica como está», é a única no `config.json`, e as suas aulas contam como ocupadas ao escolher as turmas das outras UCs (`src/proposta.js`, D433). Testado contra as fixtures reais (cinco UCs do 1.º semestre com turmas inscritas) e num caso sintético em que a turma inscrita tira a melhor turma de outra UC.
 
 ## Round 523 — o login recusado diz-se em português (v2.1.0-beta.523)
 
-- O diagnóstico da 522 mostrou o erro do iA do dono: `page.waitForURL: Timeout 30000ms exceeded`. O bot preencheu e carregou em «Entrar», e o site ficou na página de login: recusou o login. Agora, quando ao fim de 30 s o bot continua na página de login, o erro diz que o site não aceitou o login, manda confirmar o utilizador e a palavra-passe nas Configurações e fala do captcha que o site pode pedir (`src/login.js`). Outros erros (a rede, o browser) passam tal e qual.
+- O diagnóstico da 522 mostrou o erro do iA: `page.waitForURL: Timeout 30000ms exceeded`. O bot preencheu e carregou em «Entrar», e o site ficou na página de login: recusou o login. Agora, quando ao fim de 30 s o bot continua na página de login, o erro diz que o site não aceitou o login, manda confirmar o utilizador e a palavra-passe nas Configurações e fala do captcha que o site pode pedir (`src/login.js`). Outros erros (a rede, o browser) passam tal e qual.
 
 ## Round 522 — os erros da CLI chegam ao diagnóstico (v2.1.0-beta.522)
 
 - **Registo de erros:** quando o iA, o ensaio ou as configurações acabam mal (código diferente de 0, sinal ou processo que não arranca), a CLI escreve no `cli.log` da pasta da instalação a hora, o script, como acabou e as últimas 80 linhas que ele escreveu (`cli/src/registo-erros.js`). O registo fica na máquina, não passa de 200 KB (fica o fim) e um erro a escrevê-lo nunca deita a CLI abaixo.
 - **Diagnóstico:** o `sniper enviar-diagnostico` passa a levar o `cli.log`, limpo como os outros registos (sem o nome, o número, os emails e os caminhos da casa) e mostrado antes do «sim». O primeiro diagnóstico de um tester (R521) chegou vazio porque o erro do iA só aparecia no ecrã.
-- **Aviso:** cada diagnóstico recebido manda um email ao dono com o código, o tester, a versão, o canal, o nome dos registos e o comando que o descarrega (`npx wrangler r2 object get sniper-diagnosticos/<código>.json --remote --pipe`). O conteúdo dos registos não vai no email.
+- **Aviso:** cada diagnóstico recebido manda um email à administração com o código, o tester, a versão, o canal, o nome dos registos e o comando que o descarrega (`npx wrangler r2 object get sniper-diagnosticos/<código>.json --remote --pipe`). O conteúdo dos registos não vai no email.
 
 ## Round 521 — contas dos beta testers no Supabase (v2.1.0-beta.521)
 
 - **Contas:** os testers passam a ter conta no site, num projeto Supabase novo («sniper», Irlanda). A inscrição em `/testers` cria a conta: o email confirma-se com um código de 6 algarismos e a pessoa cria logo uma passkey. A página `/conta` (no menu, «Conta») mostra o acesso, os canais e o botão que gera a chave de download com o comando de instalação, e gere a segurança: passkeys, segundo fator (TOTP), palavra-passe (só com o segundo fator), terminar a sessão em todos os dispositivos e apagar a conta.
-- **Base de dados** (`supabase/migrations`): a tabela dos perfis com regras por utilizador. Cada pessoa lê só o seu perfil e não o muda; só o dono (papel `admin` na `app_metadata` e sessão com o segundo fator) aprova e muda os canais. Uma conta não se cria sem o consentimento da nota de privacidade. Testado contra a base de dados verdadeira, a fingir cada papel, numa transação desfeita no fim.
-- **Worker** (`site/contas.mjs`): confere a sessão do Supabase pela assinatura (JWKS, ES256), a validade, o emissor e a audiência. `POST /api/conta/chave` gera a chave só para perfis aprovados, guarda na D1 só o sha256 dela e recusa quem entrou com palavra-passe sem o segundo fator. `DELETE /api/conta` revoga a chave e apaga a conta. `POST /api/conta/inscrita` avisa o dono de cada conta nova.
+- **Base de dados** (`supabase/migrations`): a tabela dos perfis com regras por utilizador. Cada pessoa lê só o seu perfil e não o muda; só a administração (papel `admin` na `app_metadata` e sessão com o segundo fator) aprova e muda os canais. Uma conta não se cria sem o consentimento da nota de privacidade. Testado contra a base de dados verdadeira, a fingir cada papel, numa transação desfeita no fim.
+- **Worker** (`site/contas.mjs`): confere a sessão do Supabase pela assinatura (JWKS, ES256), a validade, o emissor e a audiência. `POST /api/conta/chave` gera a chave só para perfis aprovados, guarda na D1 só o sha256 dela e recusa quem entrou com palavra-passe sem o segundo fator. `DELETE /api/conta` revoga a chave e apaga a conta. `POST /api/conta/inscrita` avisa a administração de cada conta nova.
 - **Emails:** os códigos saem pelo Resend (`login@mail.rodrigonascimento.dev`), com modelos com o aspeto do sniper (`supabase/templates`). `npm run supabase-auth` confere a configuração da entrada no Supabase e, com `--aplicar`, aplica os modelos e a palavra-passe mínima (12).
 - **Correção:** um 404 em `/a/` saía com o cabeçalho de cache imutável dos ficheiros que existem, e a Cloudflare guardava-o; a biblioteca do Supabase ficou assim indisponível logo a seguir à publicação. O Worker devolve agora esses 404 com `no-store`.
 - **Correção:** a verificação do build que garante que os scripts só pedem a este site nunca via os endereços (lia um grupo que a expressão não tinha). Agora vê-os, e deixa passar só o projeto Supabase de `src/dados.ts`, que tem de coincidir com a CSP e com o Worker.
@@ -307,7 +308,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 519 — aviso por email de cada inscrição (v2.1.0-beta.519)
 
-- **Aviso (D429):** cada inscrição nova de beta tester manda ao dono um email. Leva o email inscrito, o sistema e o comando `npm run testers -- aprovar <email>`.
+- **Aviso (D429):** cada inscrição nova de beta tester manda um email à administração. Leva o email inscrito, o sistema e o comando `npm run testers -- aprovar <email>`.
 - **Como sai:**
   - pela ligação `send_email` `AVISO` do Worker, só do remetente `avisos@rodrigonascimento.dev`;
   - o destino é o segredo `AVISO_PARA`, o endereço verificado do Email Routing, que não vai para o repositório.
@@ -347,15 +348,15 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 - **Nightlies (D424):** `.github/workflows/nightly.yml` corre às 03:17 UTC (e à mão) e, se o main tem um commit novo, corre os testes e publica com `scripts/publicar-nightly.js`. A versão é `<APP_VERSION>.nightly.<AAAAMMDDhhmm>` (`src/releases.js` compara-a: depois da beta da ronda, antes da seguinte). O zip é o que o git segue, com o `version.mjs` da nightly, assinado com uma chave Ed25519 só das nightlies (segredo do GitHub; a pública é a `CHAVE_NIGHTLY` do `instalar.sh`). O instalador e o `sniper atualizar` usam essa chave no canal nightly e só nele.
 - **Publicação no Worker:** `PUT /api/nightly/<ficheiro>` com uma chave de publicação de que o Worker só tem o sha256. Só escreve em `nightly/`, só nomes de nightly (nunca o instalador), nunca por cima de um ficheiro com versão, e o `latest.json` só depois do zip, do `.sha256` e do `.sig`.
 - **`node scripts/configurar-nightly.js`:** gera as chaves e grava os segredos (a privada vai pelo stdin do `gh`, nunca toca no disco). Já corrido: os segredos estão no GitHub e no Worker.
-- **Diagnósticos (D422, D425):** `sniper enviar-diagnostico` junta a versão, o sistema e o fim dos registos, tira o nome, o número, os emails, os caminhos da casa e os segredos dos URLs, mostra tudo e só envia com «sim». O Worker (`POST /api/diagnostico`, só com chave de tester) guarda no bucket privado `sniper-diagnosticos` (criado, com a regra que apaga ao fim de 30 dias) e devolve um código; o dono traz-o com `npm run testers -- diagnostico <código>`.
-- Páginas Beta, Instalar e Segurança e `docs/DISTRIBUICAO-R2.md` atualizadas; o `CLAUDE.md` §4 diz `npm run lancar -- --canal stable`.
+- **Diagnósticos (D422, D425):** `sniper enviar-diagnostico` junta a versão, o sistema e o fim dos registos, tira o nome, o número, os emails, os caminhos da casa e os segredos dos URLs, mostra tudo e só envia com «sim». O Worker (`POST /api/diagnostico`, só com chave de tester) guarda no bucket privado `sniper-diagnosticos` (criado, com a regra que apaga ao fim de 30 dias) e devolve um código; a administração trá-lo com `npm run testers -- diagnostico <código>`.
+- Páginas Beta, Instalar e Segurança e `docs/DISTRIBUICAO-R2.md` atualizadas.
 - Testes novos: `r515-versoes-nightly`, `r515-worker` (9), `r515-publicar-nightly` (6, com o worker.mjs verdadeiro como site), `r515-configurar-nightly`, `r515-enviar-diagnostico` (6), na CLI `r515-enviar-diagnostico`, e mais nos do instalador, do atualizar e dos testers. Mutantes vistos a falhar: escrever o instalador, saltar a assinatura, publicar sem commit novo, gravar o instalador antes dos segredos, não tirar os emails, enviar sem «sim», deixar a query nos URLs.
 
 ## Round 514 — os canais stable, beta e nightly e a inscrição dos beta testers (v2.1.0-beta.514)
 
 - **Canais (D419):** o stable continua na raiz e público; o beta e o nightly vivem em `beta/` e `nightly/` no R2. O `latest.json`, o `instalar.sh` e as notas de cada canal são públicos; os zips só saem com a chave de um tester aprovado para esse canal (401/403, sem cache). O `site/worker.mjs` procura a chave na D1 pelo sha256, nunca em claro; a contagem ganha o canal e nunca leva a chave nem o email.
 - **Inscrição (D420):** página `/testers` (email, sistema, consentimento, nota de privacidade) e `POST /api/testers`, que guarda o pedido como pendente na D1 `sniper-testers` (criada e com a migração aplicada). Campo-armadilha contra robôs; um email repetido não duplica.
-- **`npm run testers`** (só do dono): `listar`, `aprovar <email> [--nightly]` (gera a chave, guarda só o sha256, mostra o comando para mandar ao tester), `revogar`, `apagar`.
+- **`npm run testers`** (só da administração): `listar`, `aprovar <email> [--nightly]` (gera a chave, guarda só o sha256, mostra o comando para mandar ao tester), `revogar`, `apagar`.
 - **Instalador:** `bash -s -- --chave <chave> [--canal nightly]`; a chave vai num cabeçalho lido de um ficheiro, nunca na linha de comandos nem na saída, e fica em `~/.config/sniper/acesso.json` (600). Sem argumentos, tudo igual.
 - **`sniper atualizar`** segue o canal e a chave desse ficheiro e diz quando a chave deixou de valer; **o aviso de versão nova** lê só o canal. **`npm run lancar`** exige `--canal stable|beta|nightly` e, nos fechados, confere os zips lendo o R2.
 - Testes novos: `r514-canais` (13), `r514-testers` (7), `r514-instalar-canal` (6), `r514-atualizar-canal` (4), `r514-versao-nova-canal` (2) e 4 no `r492`; mutantes (a verificação do canal no Worker, o cabeçalho da chave no instalador) deixaram-nos vermelhos.
@@ -365,17 +366,17 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 - **O `canonical` e o `og:url` apontavam para os ficheiros do build** (`…/index.html`, `…/instalar.html`), que o Worker redireciona (307) para `/` e `/instalar`; o `sitemap.txt` já usava os endereços certos. O `Base.astro` tira o `.html` (e o `index`); a página 404 deixa de ter endereço oficial.
 - **`site/scripts/verificar.mjs`** confere, em cada página, que o `canonical` e o `og:url` são o endereço servido, e que a 404 não os tem (visto a falhar nas quatro páginas antes da correção). Site publicado e conferido no ar.
-- O logo fica como está (o dono pensou em esticar o s, o p e o r numa silhueta de espingarda e desistiu; as variantes ficaram só no browser).
+- O logo fica como está (experimentaram-se variantes, que não entraram).
 
 ## Round 512 — os títulos da CLI em texto normal e a tecla i nos ecrãs do site (v2.1.0-beta.512)
 
-- **Pedido do dono:** as maiúsculas ficam só nas etiquetas (o modo, «● SIMULAÇÃO» e «◉ GRAVAÇÃO REAL», e os selos do estado, como «EM POSIÇÃO» e «CONCLUÍDO»). Os títulos das secções, dos painéis, dos ecrãs e do trilho passam a texto normal («Alvos», «Hora H», «Situação», «Registo», «Autopiloto · a propor», «Passo 1 de 4», «Estado › Detalhes»). As linhas do núcleo que a CLI lê (o «PROPOSTA», o «Início do ENSAIO», os modos do registo) não mudam.
+- **As maiúsculas da CLI** ficam só nas etiquetas (o modo, «● SIMULAÇÃO» e «◉ GRAVAÇÃO REAL», e os selos do estado, como «EM POSIÇÃO» e «CONCLUÍDO»). Os títulos das secções, dos painéis, dos ecrãs e do trilho passam a texto normal («Alvos», «Hora H», «Situação», «Registo», «Autopiloto · a propor», «Passo 1 de 4», «Estado › Detalhes»). As linhas do núcleo que a CLI lê (o «PROPOSTA», o «Início do ENSAIO», os modos do registo) não mudam.
 - Os testes da CLI que procuravam os títulos em maiúsculas passam a procurá-los em texto normal; onde o texto normal também aparece no corpo (o «Pronto», o «Já no computador»), procuram o título seguido da linha `─`. Teste novo, `cli/test/r512-titulos-em-texto-normal.test.js`: lê os títulos do código e falha se algum estiver em maiúsculas (o mutante «HORA H» visto a falhar).
 - **Os ecrãs do site:** o ecrã de estado passa a ter o lançador do iA, como na instalação de quem usa, e o rodapé mostra «i iA»; a versão sai do rodapé, para os ecrãs não envelhecerem a cada release. Gerados outra vez e site publicado.
 
 ## Round 511 — o nome sem chocar com as maiúsculas e o cabeçalho do site (v2.1.0-beta.511)
 
-- **O nome e as maiúsculas da CLI** (decisão 1, `ok` do dono): as maiúsculas ficam nas etiquetas (secções, modo, estado) e o nome é uma marca à parte, nunca dentro de um título. Na primeira linha, um traço vertical (`sniper  │  ● SIMULAÇÃO`) separa o nome do modo. O modo mantém as cores, em vez da cor neutra proposta: o vermelho da GRAVAÇÃO REAL é um aviso e não se apaga. O título das boas-vindas passa a «BEM-VINDO». Testes atualizados e um novo (nenhum título das boas-vindas leva o nome), vistos a falhar antes do código.
+- **O nome e as maiúsculas da CLI** : as maiúsculas ficam nas etiquetas (secções, modo, estado) e o nome é uma marca à parte, nunca dentro de um título. Na primeira linha, um traço vertical (`sniper  │  ● SIMULAÇÃO`) separa o nome do modo. O modo mantém as cores, em vez da cor neutra proposta: o vermelho da GRAVAÇÃO REAL é um aviso e não se apaga. O título das boas-vindas passa a «BEM-VINDO». Testes atualizados e um novo (nenhum título das boas-vindas leva o nome), vistos a falhar antes do código.
 - **O cabeçalho do site imita a primeira linha da CLI** (decisão 2): «sniper» em rosa e negrito, as páginas em texto com a atual sublinhada a rosa, uma linha rosa por baixo, fundo sólido. Saem o desfoque, a translucidez e o botão com gradiente.
 - **Sem rubber banding** (decisão 3): a página já não estica para lá do topo nem do fundo (`overscroll-behavior: none`). No telemóvel, a página tinha 384 px num ecrã de 375 px porque a coluna única do topo do Início crescia até à largura do conteúdo; passa a `minmax(0, 1fr)`, e o `overflow-x` passa de `hidden` a `clip`.
 - **A página Versões comia `<versão>`** dentro do código (o `sniper-<versão>` da entrada da 509 aparecia como `sniper-`): o texto do código passa a ser escapado.
@@ -383,7 +384,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 510 — o lançador exige a versão na página Versões (v2.1.0-beta.510)
 
-- **Pedido do dono** (a 509 saiu sem entrada na página Versões do site; acrescentada depois, `fc38187`): o `npm run lancar` lê a primeira entrada de `VERSOES` em `site/src/dados.ts` e, se não for a versão a lançar (ou se o ficheiro não existir), para logo, antes de tocar no git, e diz o que fazer.
+- **Nenhuma versão sai sem entrada na página Versões** (a 509 saiu sem ela; acrescentada depois, `fc38187`): o `npm run lancar` lê a primeira entrada de `VERSOES` em `site/src/dados.ts` e, se não for a versão a lançar (ou se o ficheiro não existir), para logo, antes de tocar no git, e diz o que fazer.
 - Teste novo em `test/r492-lancar-r2.test.js` (visto a falhar antes do código; o mutante que desliga a verificação fica vermelho). O mundo falso do teste passa a ter o `dados.ts`.
 
 ## Round 509 — a demonstração com os ecrãs reais da CLI (v2.1.0-beta.509)
@@ -396,13 +397,13 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 508 — a demonstração do Início outra vez realista (v2.1.0-beta.508)
 
-- **Sem os efeitos da R507** (o dono achou-os irrealistas e diferentes do real): sai o relógio da barra do terminal, a borda acesa e a rodar, o clarão na hora H, as linhas desenhadas da esquerda para a direita, o salto dos ✓ e o realce de «inscrições abertas». As linhas aparecem de uma vez, como num terminal.
+- **Sem os efeitos da R507** (irrealistas e diferentes do real): sai o relógio da barra do terminal, a borda acesa e a rodar, o clarão na hora H, as linhas desenhadas da esquerda para a direita, o salto dos ✓ e o realce de «inscrições abertas». As linhas aparecem de uma vez, como num terminal.
 - **Os tempos depois da hora H são os reais**: cada linha chega com o intervalo dos milissegundos do cenário (por exemplo 254, 440, 587 e 630 ms no primeiro). Antes da hora H o tempo continua encurtado.
 - O resto da R507 fica (as secções sem aparecer uma a uma, as capacidades sem cartões, o percurso que se enche, o ecrã da CLI que desliza no telemóvel). Site publicado.
 
 ## Round 507 — as animações e o site melhorados (v2.1.0-beta.507)
 
-- **A hora H é o momento forte da página** (pedido do dono): a barra do terminal do Início tem a hora; antes da abertura conta os últimos segundos ao milissegundo, a borda acende e roda, e na abertura o terminal dá um clarão rosa e a linha «inscrições abertas» é varrida a cor. As linhas são impressas da esquerda para a direita e os ✓ saltam.
+- **A hora H é o momento forte da página**: a barra do terminal do Início tem a hora; antes da abertura conta os últimos segundos ao milissegundo, a borda acende e roda, e na abertura o terminal dá um clarão rosa e a linha «inscrições abertas» é varrida a cor. As linhas são impressas da esquerda para a direita e os ✓ saltam.
 - **Menos movimento genérico**: as secções já não aparecem uma a uma ao descer, a borda do terminal só se mexe na hora H e o brilho do texto ficou mais lento. Sai `site/src/scripts/relogio.ts`, que já não era usado.
 - **As capacidades sem cartões**: linhas finas por cima, o símbolo como glifo colorido e uma linha em gradiente ao passar o rato.
 - **O percurso enche-se ao descer a página** (onde o browser sabe animar com o scroll; nos outros fica cheio).
@@ -412,14 +413,14 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 506 — as pastas em minúsculas e o nome sem logo (v2.1.0-beta.506)
 
-- **As pastas de instalação em minúsculas** (pedido do dono): o `instalar.sh` instala em `~/sniper` (ou `~/sniper-<versão>` se essa já existir) e o `sniper atualizar` cria `sniper-<versão>` ao lado. As versões antigas que se podem apagar contam com as duas grafias (`Sniper-…` e `sniper-…`). No Mac, uma `~/Sniper` antiga é a mesma pasta que `~/sniper`, por isso o instalador vai para `~/sniper-<versão>` e não escreve por cima. Teste novo em `test/r497-atualizar.test.js` (o mutante sem `/i` visto a falhar).
-- **Sem logo** (pedido do dono): o cabeçalho do site volta a escrever «sniper» em JetBrains Mono. Saem `public/marca/` e `public/icone.svg`.
+- **As pastas de instalação em minúsculas**: o `instalar.sh` instala em `~/sniper` (ou `~/sniper-<versão>` se essa já existir) e o `sniper atualizar` cria `sniper-<versão>` ao lado. As versões antigas que se podem apagar contam com as duas grafias (`Sniper-…` e `sniper-…`). No Mac, uma `~/Sniper` antiga é a mesma pasta que `~/sniper`, por isso o instalador vai para `~/sniper-<versão>` e não escreve por cima. Teste novo em `test/r497-atualizar.test.js` (o mutante sem `/i` visto a falhar).
+- **Sem logo**: o cabeçalho do site volta a escrever «sniper» em JetBrains Mono. Saem `public/marca/` e `public/icone.svg`.
 - **O ícone é um «s» rosa** (a cor de marca da CLI) no fundo da CLI, em `favicon.ico` (16, 32, 48) e `apple-touch-icon.png`; a imagem de partilha leva o nome em JetBrains Mono. `site/scripts/marca.mjs` gera os três.
 - Site publicado. O instalador com a pasta nova só chega a quem instala depois da próxima release.
 
 ## Round 505 — sniper em minúsculas, a contagem e a imagem de partilha (v2.1.0-beta.505)
 
-- **«sniper» em minúsculas em todo o lado** (pedido do dono): o logo, o site, o README, a CLI (o título da janela, o resumo ao sair, as boas-vindas), os avisos do núcleo (push, email, relatórios), o instalador, o `sniper atualizar` e as docs que vão com a release. Ficam como estavam os nomes das pastas (`~/Sniper`, `Sniper-<versão>`), as marcas que o `npm run comando` escreve no lançador e no `~/.zshrc` (para reconhecer os que já existem) e o histórico (CHANGELOG, ESTADO, ROADMAP, arquivos).
+- **«sniper» em minúsculas em todo o lado**: o logo, o site, o README, a CLI (o título da janela, o resumo ao sair, as boas-vindas), os avisos do núcleo (push, email, relatórios), o instalador, o `sniper atualizar` e as docs que vão com a release. Ficam como estavam os nomes das pastas (`~/Sniper`, `Sniper-<versão>`), as marcas que o `npm run comando` escreve no lançador e no `~/.zshrc` (para reconhecer os que já existem) e o histórico (CHANGELOG, ESTADO, ROADMAP, arquivos).
 - **O logo em minúsculas**: as mesmas letras pesadas em itálico, agora em caixa baixa; o i é a bala no gradiente e a ponta sobe acima das outras letras. O símbolo é o s com a bala. `site/scripts/marca.mjs` gera tudo outra vez.
 - **A contagem dos descarregamentos**: o Worker conta no Analytics Engine (`sniper_descarregamentos`) cada pedido do `instalar.sh`, do `latest.json` e de cada zip, com a versão e a origem (curl, node ou outro). Nunca o IP, o país nem o User-Agent; um erro a contar não estraga o descarregamento. A página Segurança diz o que se conta. Teste novo: `test/r505-contagem.test.js` (dois mutantes vistos a falhar).
 - **A imagem de partilha** (`/partilha.png`, 1200×630) com o logo e a frase do início, e as etiquetas `og:` e `twitter:` em todas as páginas.
@@ -427,17 +428,17 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 504 — o logo oficial (v2.1.0-beta.504)
 
-- **O logo do Sniper**, escolhido pelo dono (proposta 1 da segunda volta): o nome em letras próprias, pesadas e em itálico, com o traço do N e o I (uma bala) no gradiente da marca. O símbolo para ícones é o S com a bala.
+- **O logo do Sniper**: o nome em letras próprias, pesadas e em itálico, com o traço do N e o I (uma bala) no gradiente da marca. O símbolo para ícones é o S com a bala.
 - `site/scripts/marca.mjs` é a única fonte: escreve `public/marca/logo.svg` (para fundo escuro), `public/marca/logo-escuro.svg` (para fundo claro), `public/marca/simbolo.svg`, `public/icone.svg`, `public/favicon.ico` (16, 32 e 48) e `public/apple-touch-icon.png` (180). Corre-se à mão quando o logo muda.
 - O cabeçalho do site mostra o logo no lugar da mira e do nome; o `/favicon.ico` deixa de dar 404 e o iPhone tem ícone para o ecrã inicial. Publicado.
 
 ## Round 503 — a demonstração do site com cenários inteiros (v2.1.0-beta.503)
 
-- **Pedido do dono:** a cada volta, a demonstração do topo do Início muda tudo, não só as disciplinas. Sete cenários (`site/src/scripts/sessao.ts`), cada um com a sua hora H (10:00, 14:00, 09:30, 18:00, 11:00, 16:30), as horas da leitura e do «sim» antes dela, o número de UCs e de turmas, as preferências que o iA propõe, os milissegundos da abertura e de cada gravação, as disciplinas e as turmas, e o destino do resultado (telemóvel ou email). As horas calculam-se a partir da hora H; o primeiro cenário é o do HTML (sem JavaScript ou com o movimento reduzido fica esse). Visto no browser em três voltas seguidas e publicado. O mockup volta a gerar-se com a versão desta ronda.
+- **A demonstração do topo do Início:** a cada volta muda tudo, não só as disciplinas. Sete cenários (`site/src/scripts/sessao.ts`), cada um com a sua hora H (10:00, 14:00, 09:30, 18:00, 11:00, 16:30), as horas da leitura e do «sim» antes dela, o número de UCs e de turmas, as preferências que o iA propõe, os milissegundos da abertura e de cada gravação, as disciplinas e as turmas, e o destino do resultado (telemóvel ou email). As horas calculam-se a partir da hora H; o primeiro cenário é o do HTML (sem JavaScript ou com o movimento reduzido fica esse). Visto no browser em três voltas seguidas e publicado. O mockup volta a gerar-se com a versão desta ronda.
 
 ## Round 502 — o Início mais limpo e o mockup novo (v2.1.0-beta.502)
 
-- **Pedido do dono:** sai a secção «Uso responsável» do Início (continua no README) e sai a etiqueta «InforEstudante · Universidade de Coimbra» do topo.
+- **Início mais curto:** sai a secção «Uso responsável» do Início (continua no README) e sai a etiqueta «InforEstudante · Universidade de Coimbra» do topo.
 - **O mockup do ecrã da CLI estava desatualizado:** o `site/scripts/ecra.mjs` desenhava só o `EcraEstado` e ficava sem o painel do iA, as teclas atuais e a versão no rodapé. Passa a desenhar a app inteira (`App`, em demonstração), como abre no terminal, com a versão do `version.mjs`; escreve `site/public/ecra.svg` (saem o `ecra-espera.svg` e o `ecra-terminou.svg`).
 - **A demonstração do topo** grava outras disciplinas a cada volta (sete conjuntos, de cursos diferentes).
 - Visto no browser e publicado.
@@ -448,7 +449,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 500 — o site redesenhado (v2.1.0-beta.500)
 
-- **Pedido do dono:** o site estava rudimentar e o contador do topo não tinha sentido. Passa a usar a **JetBrains Mono** (`@fontsource-variable/jetbrains-mono`, OFL, servida pelo próprio site), gradientes e animações com as cores do Sniper (a marca `#F0386B`, o laranja do iA `#FF8A3D`, o azul dos dados).
+- **Visual novo:** o site estava rudimentar e o contador do topo não tinha sentido. Passa a usar a **JetBrains Mono** (`@fontsource-variable/jetbrains-mono`, OFL, servida pelo próprio site), gradientes e animações com as cores do Sniper (a marca `#F0386B`, o laranja do iA `#FF8A3D`, o azul dos dados).
 - **O topo do Início:** o relógio sai e entra um terminal animado que conta a história: o iA lê as UCs e propõe o horário, a sessão abre, as verificações passam, as inscrições abrem às 10:00:00,412 e as turmas ficam gravadas, e o resultado vai para o telemóvel. O título acaba num gradiente animado; atrás de tudo, três luzes desfocadas movem-se devagar sobre uma grelha; a moldura do terminal tem uma luz a rodar.
 - **A caixa de instalação** mostra o comando inteiro (quebra a linha em ecrãs estreitos, nunca fica tapado) e o botão «Copiar» passa a ser só um ícone, que vira um visto quando copia (com o aviso para leitores de ecrã).
 - **O resto:** uma faixa de números (0,7 s, 200 ms, 17 garantias, 0 servidores), as capacidades em seis blocos, o ecrã da CLI com um halo, o percurso com uma linha em gradiente e um apelo final com o comando. As secções aparecem ao entrar no ecrã. Tudo se desliga com o movimento reduzido, e sem JavaScript tudo fica visível.
@@ -456,7 +457,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 499 — o site no ar (v2.1.0-beta.499)
 
-- **O site em `https://rodrigonascimento.dev`** (D415 a D418, `ok` do dono): Astro com saída estática em `site/`, servido pelo Worker que já servia a release (`site/wrangler.json` passa a apontar para `dist/`, com a 404). Quatro páginas e a 404: **Início** (o relógio da hora H a chegar às 10:00:00,665, a mediana medida no ensaio; as três razões; o «Como funciona»; o uso responsável), **Instalar** (o comando, o que o instalador faz, `sniper atualizar`), **Segurança** (o que sai do computador, a chave pública e a impressão digital em HTML simples, como confirmar à mão) e **Versões** (a versão atual lida do `latest.json` e o que mudou em cada versão, escrito para quem usa).
+- **O site em `https://rodrigonascimento.dev`** (D415 a D418): Astro com saída estática em `site/`, servido pelo Worker que já servia a release (`site/wrangler.json` passa a apontar para `dist/`, com a 404). Quatro páginas e a 404: **Início** (o relógio da hora H a chegar às 10:00:00,665, a mediana medida no ensaio; as três razões; o «Como funciona»; o uso responsável), **Instalar** (o comando, o que o instalador faz, `sniper atualizar`), **Segurança** (o que sai do computador, a chave pública e a impressão digital em HTML simples, como confirmar à mão) e **Versões** (a versão atual lida do `latest.json` e o que mudou em cada versão, escrito para quem usa).
 - **Público e indexável** (D415, substitui a D356): `robots.txt` deixa entrar, há `sitemap.txt`. Sem analytics nem recursos de terceiros; os cabeçalhos (`public/_headers`) dão uma CSP sem nada inline, HSTS, `no-referrer` e `frame-ancestors 'none'`.
 - **A imagem do ecrã da CLI** (D417) é gerada do código da própria CLI: `site/scripts/ecra.mjs` desenha o `EcraEstado` de demonstração com o Ink e escreve um SVG (`npm --prefix site run ecra`).
 - **`site/scripts/verificar.mjs`** corre no fim de cada `npm --prefix site run build`: um só h1, `lang`, título e descrição, nada inline, nada de outro domínio, ligações internas, e a chave, a impressão digital, o número de garantias e o comando conferidos com o repositório (visto a falhar com o número de garantias errado). No `npm run check`, o `test/r493-worker-root.test.js` confere o mesmo sem construir; a página provisória (`site/provisorio/`) sai.
@@ -464,13 +465,13 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 498 — o G-24 fechado (v2.1.0-beta.498)
 
-- **O dono fechou o G-24** (a CLI no Terminal.app, num Mac): «g-24 podes fechar, está tudo certo», visto com a v2.1.0-beta.497 instalada pelo `curl`, depois das duas correções da R496 (a versão no rodapé e a margem pintada depois do curl).
-- A linha do G-24 no `ESTADO.md` passa a «closed by the owner, 2026-12-16»; o `scripts/beta-estavel.js` deixa de o listar como «do dono» (fica o G-29) e o `docs/BETA-ESTAVEL.md` regista o fecho. O `test/beta-f4-beta-estavel.test.js` exige que o G-24 já não esteja na lista (visto a falhar antes da mudança).
+- **O G-24 está fechado** (a CLI no Terminal.app, num Mac): visto com a v2.1.0-beta.497 instalada pelo `curl`, depois das duas correções da R496 (a versão no rodapé e a margem pintada depois do curl).
+- A linha do G-24 no `ESTADO.md` passa a «closed by the owner, 2026-12-16»; o `scripts/beta-estavel.js` deixa de o listar (fica o G-29) e o `docs/BETA-ESTAVEL.md` regista o fecho. O `test/beta-f4-beta-estavel.test.js` exige que o G-24 já não esteja na lista (visto a falhar antes da mudança).
 
 ## Round 497 — as atualizações: `sniper atualizar` e o aviso de versão nova (v2.1.0-beta.497)
 
-- **Pedido do dono:** um processo de atualizações em condições, com a exceção ao «tudo local» que isso pede (D413, D414).
-- **`sniper atualizar`** (`npm run atualizar`, `scripts/atualizar.js`): lê o `latest.json` do site do `instalar.sh`; se houver uma versão mais nova, descarrega-a, confere o sha256 e a assinatura Ed25519 antes de extrair, extrai-a para `Sniper-<versão>.a-instalar` ao lado da instalação atual, copia os ficheiros do dono (a conta, a configuração, o estado, a sessão, os perfis, as agendas; sem seguir ligações simbólicas e com as mesmas permissões), instala as dependências e o Chromium e só então lhe dá o nome `Sniper-<versão>`. Depois aponta o comando `sniper` e, se a automação do Mac apontava para a pasta antiga, o LaunchAgent (o agendador volta a arrancar na nova). A anterior fica intacta e a saída diz como voltar a ela; as mais antigas listam-se para o dono as apagar. Recusa no Windows, numa cópia do git, de 3 h antes a 2 h depois de uma abertura, com o agendador a correr fora da automação e com a conta em uso. Se algo falhar antes do fim, a pasta a meio apaga-se e nada muda.
+- **Atualizações:** um processo em condições, com a exceção ao «tudo local» que isso pede (D413, D414).
+- **`sniper atualizar`** (`npm run atualizar`, `scripts/atualizar.js`): lê o `latest.json` do site do `instalar.sh`; se houver uma versão mais nova, descarrega-a, confere o sha256 e a assinatura Ed25519 antes de extrair, extrai-a para `Sniper-<versão>.a-instalar` ao lado da instalação atual, copia os teus ficheiros (a conta, a configuração, o estado, a sessão, os perfis, as agendas; sem seguir ligações simbólicas e com as mesmas permissões), instala as dependências e o Chromium e só então lhe dá o nome `Sniper-<versão>`. Depois aponta o comando `sniper` e, se a automação do Mac apontava para a pasta antiga, o LaunchAgent (o agendador volta a arrancar na nova). A anterior fica intacta e a saída diz como voltar a ela; as mais antigas listam-se para as apagares. Recusa no Windows, numa cópia do git, de 3 h antes a 2 h depois de uma abertura, com o agendador a correr fora da automação e com a conta em uso. Se algo falhar antes do fim, a pasta a meio apaga-se e nada muda.
 - **O aviso de versão nova** (D414): ao abrir, a CLI pede o `latest.json` (só leitura, 4 s no máximo, qualquer falha é «sem aviso») e o rodapé diz `↑ vX: sniper atualizar`, ou só `↑ vX` se não couber; nunca tira lugar às teclas. `SNIPER_SEM_VERIFICAR_VERSAO=1` desliga-o; o `--demo` não pergunta. `cli/src/versao-nova.js`, `cli/src/app.js`, `cli/src/entrada.js` (o subcomando `atualizar`) e o `--help`.
 - **Peças comuns:** `src/releases.js` (`compararVersoes`, `versaoValida`, `lerLatest`, e o `baseUrlDoInstalador` e o `chaveDoInstalador`, que saem do `scripts/lancar-r2.js`).
 - **Documentação:** README (uma secção nova, «Sempre na versão mais recente», e 17 garantias), a garantia **G17** em `docs/GARANTIAS.md`, `docs/REFERENCIA.md`, e as decisões D413 e D414 no ROADMAP.
@@ -478,13 +479,13 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 ## Round 496 — G-24: a versão no rodapé e a margem pintada depois do curl (v2.1.0-beta.496)
 
-- **A versão no rodapé** (pedido do dono no G-24): o Sniper é todo local e não avisa de versões novas, por isso o rodapé do estado acaba com a versão (`v2.1.0-beta.N`, em texto secundário), para se comparar com a do site. Só aparece quando cabe depois das teclas e nunca lhes tira lugar: a 100 e 120 colunas aparece; a 80×24 não cabe (`sniper -v` dá-a sempre). `cli/src/app.js` (`versaoNoRodape`) e `cli/src/entrada.js`, que passa à app a versão do `principal.js`.
-- **A margem por pintar depois do curl** (achado do dono no G-24): o `instalar.sh` abre a CLI com `npm run cli < /dev/tty`, e com o stdin vindo de `/dev/tty` o `tty` responde «/dev/tty» e não «/dev/ttysNNN»; a CLI não achava o separador e não pintava a margem do Terminal.app. Reproduzido num pseudo-terminal. `cli/src/fundo-terminal.js` pergunta então ao `ps` o terminal deste processo (`ps -o tty= -p <pid>`), validado como antes; conferido num pseudo-terminal real com o stdin de `/dev/tty` (o `ps` dá o `/dev/ttysNNN` certo).
+- **A versão no rodapé** (G-24): o Sniper é todo local e não avisa de versões novas, por isso o rodapé do estado acaba com a versão (`v2.1.0-beta.N`, em texto secundário), para se comparar com a do site. Só aparece quando cabe depois das teclas e nunca lhes tira lugar: a 100 e 120 colunas aparece; a 80×24 não cabe (`sniper -v` dá-a sempre). `cli/src/app.js` (`versaoNoRodape`) e `cli/src/entrada.js`, que passa à app a versão do `principal.js`.
+- **A margem por pintar depois do curl** (visto no G-24): o `instalar.sh` abre a CLI com `npm run cli < /dev/tty`, e com o stdin vindo de `/dev/tty` o `tty` responde «/dev/tty» e não «/dev/ttysNNN»; a CLI não achava o separador e não pintava a margem do Terminal.app. Reproduzido num pseudo-terminal. `cli/src/fundo-terminal.js` pergunta então ao `ps` o terminal deste processo (`ps -o tty= -p <pid>`), validado como antes; conferido num pseudo-terminal real com o stdin de `/dev/tty` (o `ps` dá o `/dev/ttysNNN` certo).
 - **Testes:** `cli/test/r496-versao-no-rodape.test.js` (4) e `cli/test/r496-fundo-pelo-curl.test.js` (3), vistos a falhar antes do código; 2 de 2 mutantes vermelhos (a versão desenhada mesmo sem lugar; um `ps` não validado).
 
 ## Round 495 — o README novo, em tom de venda (v2.1.0-beta.495)
 
-- **Pedido do dono:** um README ousado, orientado para marketing, que dê vontade de usar o Sniper. **Feito:** `README.md` reescrito: a promessa no topo, o comando de instalação logo a seguir, e as capacidades em cinco blocos (velocidade, o iA e o horário, a fiabilidade, os avisos, a privacidade), os três passos, o iA, o uso responsável e as ligações. Só diz o que o código faz: cada afirmação foi conferida no código ou nos documentos.
+- **`README.md` reescrito**: a promessa no topo, o comando de instalação logo a seguir, e as capacidades em cinco blocos (velocidade, o iA e o horário, a fiabilidade, os avisos, a privacidade), os três passos, o iA, o uso responsável e as ligações. Só diz o que o código faz: cada afirmação foi conferida no código ou nos documentos.
 - **A referência técnica** (como funciona, a configuração campo a campo, os comandos, as variáveis de ambiente, o mock, a estrutura, a instalação à mão) passa, sem mudanças no conteúdo, para `docs/REFERENCIA.md`, ligada a partir do README.
 - **Testes:** `test/r495-readme.test.js` (5) prende os números do README à fonte (as 16 garantias de `docs/GARANTIAS.md`, a pausa de 200 ms do código, os 0,7 s da última medição de `docs/MEDIR-ABERTURA.md` e a menção ao simulador), exige o aviso de uso responsável e que não se prometa a vaga, e confere as ligações locais do README e da referência. 8 de 8 mutantes vermelhos. O `a9` aceita o título novo da secção do iA, e o `a9` e o `B1` leem a tabela dos comandos e o `warmupMinutos` na referência.
 
@@ -500,7 +501,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 ## Round 493 — a release e o site servidos do root, rodrigonascimento.dev (v2.1.0-beta.493)
 
 - `site/worker.mjs` e `site/wrangler.json`: um Worker da Cloudflare em `rodrigonascimento.dev` (domínio próprio, sem `workers.dev`). Serve do bucket R2 `sniper-releases` só os nomes de ficheiro da release (`/instalar.sh`, `/latest.json`, `/NOTAS.md`, `sniper-v<versão>.zip`, `.sha256`, `.sig`), com o tipo, a cache e o etag do objeto e `nosniff`; só GET e HEAD (o HEAD não descarrega o objeto); tudo o resto vai aos ficheiros estáticos, por agora a página provisória `site/provisorio/index.html`. O `run_worker_first` impede um ficheiro do site de tapar os da release. Publicado; o registo DNS do root, que apontava para um projeto vazio da Vercel, foi apagado.
-- O `BASE_URL` do `instalar.sh` passa a `https://rodrigonascimento.dev`, e com ele o README, o guia de outro computador, o CLAUDE.md e os testes. `docs/DISTRIBUICAO-R2.md` e `docs/DESIGN-SITE.md` registam a mudança (D411): o site sai da Vercel e os `rewrites` para o GitHub caem.
+- O `BASE_URL` do `instalar.sh` passa a `https://rodrigonascimento.dev`, e com ele o README, o guia de outro computador e os testes. `docs/DISTRIBUICAO-R2.md` e `docs/DESIGN-SITE.md` registam a mudança (D411): o site sai da Vercel e os `rewrites` para o GitHub caem.
 - `site/` fica fora do zip dos utilizadores (`/site export-ignore` no `.gitattributes`; o primeiro `site/**` deixava no zip da v493 uma pasta `site/` vazia). O `sniper.rodrigonascimento.dev` foi desligado.
 - `test/r493-worker-root.test.js` (8 testes, com o R2 e os ficheiros estáticos falsos); 5 de 5 mutantes do Worker vermelhos, e o teste do `export-ignore` visto vermelho antes da linha.
 
@@ -508,7 +509,7 @@ Pedido do dono (D468). Nada do que se encontrou deixava ler dados de outra pesso
 
 - O bucket R2 `sniper-releases` passa a servir-se em `https://sniper.rodrigonascimento.dev` (domínio próprio, D410). O `instalar.sh`, o README, o guia de outro computador e o `docs/DISTRIBUICAO-R2.md` apontam para ele.
 - `npm run lancar` (`scripts/lancar-r2.js`): confere o repositório e a sessão do `wrangler`, cria a tag, corre os testes numa cópia limpa (com o `caffeinate` no macOS), constrói e assina, confere a assinatura com a chave do instalador da tag, recusa sobrepor um zip da mesma versão com outros bytes, envia (o `latest.json` por último; os ficheiros com versão imutáveis, os outros sem cache) e confere tudo pelo URL público. `test/r492-lancar-r2.test.js`, com o git, o npm, o wrangler e o R2 falsos; 9 de 9 mutantes vermelhos.
-- A secção «Releases» do CLAUDE.md descreve o comando novo (D410). O `lancar` fica nos excluídos da paleta da CLI (`cli/src/paleta.js`): publica, é do agente.
+- O `lancar` fica nos excluídos da paleta da CLI (`cli/src/paleta.js`): publica.
 - Limpeza: apagadas as tags locais soltas `v2.1.0-beta.481` e `v2.1.0-beta.484` (no GitHub já não existiam).
 
 ## Round 491 — o instalador vai buscar a release ao R2, com a assinatura obrigatória (v2.1.0-beta.491)

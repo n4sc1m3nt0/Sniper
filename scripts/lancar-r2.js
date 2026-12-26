@@ -36,7 +36,7 @@ const FECHADO = /^sniper-v.*\.zip(?:\.sha256|\.sig)?$/;
 
 // R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
 const { baseUrlDoInstalador, chaveDoInstalador, instaladorDoCanal } = require('../src/releases.js');
-const { notasDaVersao, PASTA: PASTA_DAS_NOTAS } = require('./notas-email.js'); // R544 (D469)
+const { notasDaVersao, exigirNotasPublicaveis, PASTA: PASTA_DAS_NOTAS } = require('./notas-email.js'); // R544 (D469)
 const { rondasDoChangelog, rondasDaRelease, notasDaRelease, lerHistorico, anterior, juntar } = require('../src/historico-releases.js'); // R516 (D426)
 
 /** Os ficheiros a enviar, pela ordem: os que têm versão primeiro, o instalar.sh e o latest.json (sem cache) no fim. @param {string} versao */
@@ -147,6 +147,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         const historico = lerHistorico(textoHistorico ? textoHistorico.toString('utf8') : null);
         const rondas = rondasDaRelease(rondasDoChangelog(fs.readFileSync(path.join(copia, 'CHANGELOG.md'), 'utf8')), versao, anterior(historico, versao)?.versao ?? null);
         const notas = notasDaRelease(rondas);
+        exigirNotasPublicaveis(notas, 'As notas completas (o CHANGELOG)'); // R547 (D476)
         const bytesDoZip = fs.readFileSync(path.join(saida, zip));
         const entrada = {
             versao, onde: canal === 'stable' ? 'raiz' : 'beta', data: new Date().toISOString(),

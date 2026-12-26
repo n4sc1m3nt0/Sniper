@@ -42,11 +42,32 @@ function lerNotas(texto) {
     return n;
 }
 
+// R547 (D476): o que se publica não diz quem pediu, quem aprovou nem como se trabalha no projeto. Os nomes de ficheiros entre acentos
+// graves não contam, exceto o CLAUDE.md.
+const INTERNAS = /(?<![\p{L}\p{N}_-])(?:donos?|a pedido d\p{L}*|agentes?|claude)(?![\p{L}\p{N}_-])/iu;
+
+/** As linhas com expressões internas do projeto, prontas para um erro. @param {string} texto @returns {string[]} */
+function expressoesInternas(texto) {
+    return String(texto).split(/\r?\n/).flatMap((l, i) => {
+        const visivel = l.replace(/`(?!CLAUDE\.md)[^`]*`/g, ' ');
+        return INTERNAS.test(visivel) || l.includes('`ok`') ? [`linha ${i + 1}: «${l.trim().slice(0, 120)}»`] : [];
+    });
+}
+
+/** Recusa um texto que não se pode publicar. @param {string} texto @param {string} qual */
+function exigirNotasPublicaveis(texto, qual) {
+    const achadas = expressoesInternas(texto);
+    if (achadas.length) throw new Error(`${qual} têm expressões internas do projeto (quem pediu, quem aprovou): ${achadas.join('; ')}`);
+}
+
 /** As notas de uma versão, ou null se ninguém as escreveu. @param {string} raiz @param {string} versao */
 function notasDaVersao(raiz, versao) {
     if (!VERSAO.test(versao)) throw new Error(`«${versao}» não é uma versão`);
     const ficheiro = path.join(raiz, PASTA, `${versao}.md`);
-    return fs.existsSync(ficheiro) ? lerNotas(fs.readFileSync(ficheiro, 'utf8')) : null;
+    if (!fs.existsSync(ficheiro)) return null;
+    const texto = fs.readFileSync(ficheiro, 'utf8');
+    exigirNotasPublicaveis(texto, `As notas de ${PASTA}/${versao}.md`);
+    return lerNotas(texto);
 }
 
 /** @param {string} t */
@@ -125,4 +146,4 @@ ${notas.seccoes.map(seccao).join('\n')}
     return { from: REMETENTE, to: [pessoa.email], subject: `sniper ${curta}: ${titulo}`, text, html, headers: { 'List-Unsubscribe': `<${conta}>` } };
 }
 
-module.exports = { lerNotas, notasDaVersao, emailDasNotas, PASTA };
+module.exports = { lerNotas, expressoesInternas, exigirNotasPublicaveis, notasDaVersao, emailDasNotas, PASTA };

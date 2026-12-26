@@ -75,10 +75,12 @@ test('516: a nightly entra no histórico das nightlies, com os commits desde a a
     assert.deepEqual(puts.slice(-2), ['PUT /api/nightly/latest.json', 'PUT /api/nightly/releases.json']);
     let h = JSON.parse(String(s.m.get('nightly/releases.json')));
     assert.deepEqual(h.releases.map((/** @type {any} */ e) => [e.versao, e.commit, e.alteracoes]), [['2.1.0-beta.515.nightly.202612170317', commit, ['round 515: coisa']]]);
-    for (const m of ['mais uma', 'e outra']) { fs.writeFileSync(path.join(raiz, `${m}.txt`), m); g(['add', '.']); g(['commit', '-qm', m]); }
+    for (const m of ['mais uma', 'o painel do dono', 'e outra']) { fs.writeFileSync(path.join(raiz, `${m}.txt`), m); g(['add', '.']); g(['commit', '-qm', m]); }
     await publicarNightly({ raiz, agora: new Date('2026-12-18T03:17:00Z'), pedir: s.pedir, log: () => {}, env });
     h = JSON.parse(String(s.m.get('nightly/releases.json')));
     assert.deepEqual(h.releases.map((/** @type {any} */ e) => e.alteracoes), [['e outra', 'mais uma'], ['round 515: coisa']]);
+    assert.doesNotMatch(String(s.m.get('nightly/NOTAS.md')), /dono/, 'R547 (D476): os commits com expressões internas não se publicam');
+    assert.match(String(s.m.get('nightly/NOTAS.md')), /- e outra\n- mais uma/);
     assert.equal((await (await s.pedir('https://exemplo.invalid/nightly/releases.json')).text()), String(s.m.get('nightly/releases.json')), 'é público');
 });
 

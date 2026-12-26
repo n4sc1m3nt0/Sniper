@@ -352,3 +352,14 @@ test('544: umas notas mal escritas param o lançamento antes da tag e de qualque
     assert.equal(m.envios.length, 0);
     assert.ok(!m.chamadas.some(c => /^git tag/.test(c)));
 });
+
+// R547 (D476): as notas publicadas não dizem quem pediu nem quem aprovou.
+test('547: umas notas com expressões internas, do email ou completas, param o lançamento antes de qualquer envio', async () => {
+    const email = mundo();
+    escreverNotas(email.raiz, VERSAO, '# T\n\n## Novo\n- Feito a pedido do dono.\n');
+    await assert.rejects(L.lancar({ ...email.opcoes, avisar: async () => ({}) }), /expressões internas/);
+    assert.ok(!email.chamadas.some(c => /^git tag/.test(c)));
+    const completas = mundo({ changelog: CHANGELOG.replace('- **Lançar:**', '- **Lançar (pedido do dono):**') });
+    await assert.rejects(L.lancar(completas.opcoes), /notas completas.*expressões internas/s);
+    assert.deepEqual([email.envios, completas.envios], [[], []]);
+});
