@@ -19,6 +19,7 @@ Terceira parte de um sniper mais estável e autónomo. As duas primeiras tratara
 - **Por dentro:** `src/falhasDoServidor.js` e `src/depoisDaHoraH.js`, na lista estrita dos tipos.
 - **Corrido:** `npm run check` inteiro (2050 testes na raiz, tipos, mock de ponta a ponta e cobertura) e os 1582 da `cli/`, com a cobertura dela; 58 erros postos de propósito no código da ronda, todos apanhados (4 só depois de juntar testes). A caça verdadeira correu lançada como o agendador a lança, contra o mock.
 - **Não corrido:** o agendador, a vigia diária e a caça contra o site real; uma procura de 7 dias seguidos (os tempos provaram-se com um relógio falso).
+- **Publicada no beta** a 26 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 546 — o inscrever recupera sozinho (v2.1.0-beta.546)
 
