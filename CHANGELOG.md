@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Na página Releases**, a beta mais recente já não fala de uma chave por email: desde a 530, cada computador liga-se à conta.
 - **Corrido:** `npm run check` inteiro (2069 testes na raiz mais 36 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela (a da `cli/` também no Node 22, o do CI); 26 erros postos de propósito no código da ronda, todos apanhados (3 só depois de juntar testes); a página Releases vista a 1280 e a 375 px.
 - **Não corrido:** o agendador e a caça contra o site real.
+- **Publicada no beta** a 26 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 548 — as notas de cada versão escritas para quem usa o sniper (só o site)
 
