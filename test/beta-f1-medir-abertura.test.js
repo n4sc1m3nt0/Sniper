@@ -9,7 +9,7 @@ const { chromiumInstalado, SEM_CHROMIUM } = require('./ajudas/browsers');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { medicoesDoRegisto, resumoDasCorridas, linhasDoRelatorio, ambienteDoBot, UCS_DO_MOCK, correrUmaVez, mediana } = require('../src/medir-abertura');
+const { medicoesDoRegisto, resumoDasCorridas, linhasDoRelatorio, ambienteDoBot, UCS_DO_MOCK, correrUmaVez, mediana, acabar } = require('../src/medir-abertura');
 
 const T = ms => new Date(Date.UTC(2027, 1, 15, 11, 0, 0) + ms).toISOString();
 const ABRE = Date.UTC(2027, 1, 15, 11, 0, 0);
@@ -106,6 +106,25 @@ test('F1 contra o mock, a sério: as três UCs ficam prontas a gravar, depois da
     assert.doesNotMatch(r.registo.join('\n'), /GRAVAÇÃO REAL/);
     assert.deepEqual(fs.readdirSync(path.join(__dirname, '..')).sort(), antes, 'nada novo na raiz do projeto');
     assert.equal(fs.existsSync(r.pasta), false, 'a pasta temporária foi apagada');
+});
+
+test('R550: antes de apagar a pasta espera que o processo acabe mesmo, por muito que demore a escrever; a um que não obedece, mata-o', { timeout: 30_000 }, async () => {
+    const { spawn } = require('node:child_process');
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-r550-acabar-'));
+    const lancar = async (/** @type {string} */ codigo) => {
+        const filho = spawn(process.execPath, ['-e', `${codigo}; setInterval(() => {}, 1000); console.log('pronto')`], { cwd: pasta });
+        await new Promise(r => filho.stdout.once('data', r));
+        return filho;
+    };
+    try {
+        await acabar(await lancar("process.on('SIGTERM', () => setTimeout(() => { require('fs').writeFileSync('tarde.txt', 'x'); process.exit(0); }, 900))"));
+        assert.ok(fs.existsSync(path.join(pasta, 'tarde.txt')), 'esperou pelo que ele ainda ia escrever');
+        const teimoso = await lancar("process.on('SIGTERM', () => {})");
+        await acabar(teimoso, 300);
+        assert.equal(teimoso.signalCode, 'SIGKILL');
+        await acabar(teimoso); // já acabou: não fica à espera
+        await acabar(null);
+    } finally { fs.rmSync(pasta, { recursive: true, force: true }); }
 });
 
 test('F1: o script do package.json existe e o --vezes fica entre 1 e 10 (3 por omissão)', () => {

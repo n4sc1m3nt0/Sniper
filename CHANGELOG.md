@@ -8,8 +8,9 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **O mesmo no `inscrever`**, que corre minutos com o desvio que recebeu: um atraso corrige-se logo; um adiantamento pode ter sido o computador a dormir, por isso não se corrige às cegas; nos dois casos volta a medir-se o servidor, sem parar a inscrição.
 - **As janelas contam-se pelo relógio monótono** (a da inscrição, a das verificações, a da página presa e a espera do login): um salto para a frente acabava com elas antes de tempo.
 - **O diagnóstico leva a inscrição.** O `sniper enviar-diagnostico` existe desde a 515, mas não levava os registos de `outputs/`: quem corre o `inscrever` à mão (sempre assim no Linux) enviava um diagnóstico sem ela. Leva agora as duas últimas inscrições (o princípio e o fim), o último resultado e a última procura de vaga, com a mesma limpeza.
+- **Corrigido: um teste que falhava às vezes no CI.** O `medir-abertura` apagava a pasta temporária 0,3 s depois de mandar parar o bot, que podia ainda estar a escrever nela. Agora espera que ele acabe.
 - **O tamanho do diagnóstico** fica sempre abaixo do 1 MB que o site aceita.
-- **Corrido:** `npm run check` inteiro (2085 testes na raiz mais 36 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 20 erros postos de propósito no código da ronda, todos apanhados (3 só depois de juntar testes).
+- **Corrido:** `npm run check` inteiro (2086 testes na raiz mais 36 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 20 erros postos de propósito no código da ronda, todos apanhados (3 só depois de juntar testes).
 - **Não corrido:** o agendador contra o site real, um acerto verdadeiro do relógio do Mac (simulou-se no processo) e o envio de um diagnóstico ao site.
 
 ## Round 549 — a opção das vagas nas Configurações, os detalhes técnicos nas notas e o CI (v2.1.0-beta.549)

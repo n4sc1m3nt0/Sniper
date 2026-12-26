@@ -145,6 +145,19 @@ function porLinha(fluxo, cada) {
 }
 
 /**
+ * Manda parar um processo e espera que ele acabe: só então a pasta dele se pode apagar (R550: com uma espera fixa, o bot ainda lá escrevia). Se não acabar, mata-o.
+ * @param {import('node:child_process').ChildProcess | null} filho @param {number} [limiteMs]
+ */
+async function acabar(filho, limiteMs = 10_000) {
+    if (!filho || filho.exitCode !== null || filho.signalCode !== null) return;
+    const fim = new Promise(r => filho.once('exit', r));
+    filho.kill('SIGTERM');
+    const teimoso = setTimeout(() => filho.kill('SIGKILL'), limiteMs);
+    await fim;
+    clearTimeout(teimoso);
+}
+
+/**
  * Uma corrida: o mock abre `atrasoMs` depois de arrancar; o bot entra antes, aquece e espera. Acaba quando todas as UCs ficam prontas, quando o bot
  * sai ou ao fim de `limiteMs`; mata os dois processos e apaga a pasta temporária.
  * `maisConfig` junta campos ao config da corrida (Beta F2: `ordemDasUCs`) e `porUC` à UC com esse nome (Beta F2: `vagasVistas`).
@@ -186,12 +199,10 @@ async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_
             bot.on('exit', () => { clearTimeout(fim); resolve(undefined); });
         });
     } finally {
-        /** @type {any} */ (bot)?.kill('SIGTERM');
-        mock.kill('SIGTERM');
-        await new Promise(r => setTimeout(r, 300));
+        await Promise.all([acabar(bot), acabar(mock)]);
         fs.rmSync(pasta, { recursive: true, force: true });
     }
     return { aberturaMs, medicoes: medicoesDoRegisto(registo, ucs), registo, pasta };
 }
 
-module.exports = { UCS_DO_MOCK, medicoesDoRegisto, mediana, resumoDasCorridas, linhasDoRelatorio, ambienteDoBot, correrUmaVez };
+module.exports = { UCS_DO_MOCK, medicoesDoRegisto, mediana, resumoDasCorridas, linhasDoRelatorio, ambienteDoBot, correrUmaVez, acabar };
