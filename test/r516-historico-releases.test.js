@@ -40,19 +40,6 @@ test('516: lê as rondas do CHANGELOG, com o número, o título, a versão e o t
     assert.doesNotMatch(r[0].texto, /Round 514/);
 });
 
-test('516: uma release leva as rondas desde a anterior; a primeira, só a dela; uma versão sem ronda recusa-se', () => {
-    const r = H.rondasDoChangelog(CHANGELOG);
-    assert.deepEqual(H.rondasDaRelease(r, '2.1.0-beta.515', '2.1.0-beta.509').map(x => x.ronda), [515, 514, 510]);
-    assert.deepEqual(H.rondasDaRelease(r, '2.1.0-beta.509', null).map(x => x.ronda), [509]);
-    assert.throws(() => H.rondasDaRelease(r, '2.1.0-beta.999', null), /CHANGELOG/);
-});
-
-test('516: as notas de uma release são as secções dessas rondas, tal e qual', () => {
-    const r = H.rondasDoChangelog(CHANGELOG);
-    const notas = H.notasDaRelease(H.rondasDaRelease(r, '2.1.0-beta.515', '2.1.0-beta.509'));
-    assert.match(notas, /^## Round 515 — as nightlies[\s\S]*## Round 514[\s\S]*## Round 510 — o lançador \(v2\.1\.0-beta\.510\)\n\n- Lançador\.\n$/);
-});
-
 test('516: a release anterior é a mais recente do histórico com versão mais baixa', () => {
     const h = H.juntar(H.juntar(H.lerHistorico(null), entrada('2.1.0-beta.497')), entrada('2.1.0-beta.509'));
     assert.equal(H.anterior(h, '2.1.0-beta.515')?.versao, '2.1.0-beta.509');
@@ -86,4 +73,19 @@ test('516: o histórico das nightlies guarda as últimas 14, a mais recente prim
     assert.equal(k.releases.length, 14);
     assert.equal(k.releases[0].versao, v(19));
     assert.throws(() => H.lerHistoricoNightly(JSON.stringify({ formato: 1, releases: [{ versao: '2.1.0-beta.515' }] })), /histórico/);
+});
+
+test('548: a ronda vem da versão: o N de uma beta, 0 numa stable', () => {
+    assert.deepEqual(['2.1.0-beta.547', '2.1.0'].map(H.rondaDaVersao), [547, 0]);
+});
+
+test('548: juntar uma entrada estranha recusa-se e diz a versão; uma nightly também', () => {
+    const h = H.lerHistorico(undefined);
+    assert.throws(() => H.juntar(h, /** @type {any} */ ({ ...entrada('2.1.0-beta.547'), sha256: 'x' })), /v2\.1\.0-beta\.547/);
+    assert.throws(() => H.juntar(h, /** @type {any} */ (null)), /não se percebe/);
+    const n = { versao: '2.1.0-beta.547.nightly.202612270317', data: '2026-12-27T03:17:00Z', sha256: SHA, tamanho: 1, commit: 'c'.repeat(40), alteracoes: [] };
+    const hn = H.lerHistoricoNightly('');
+    assert.equal(H.juntarNightly(H.juntarNightly(hn, n), n).releases.length, 1, 'a mesma nightly não se repete');
+    assert.throws(() => H.juntarNightly(hn, { ...n, commit: 'x' }), /nightly v2\.1\.0-beta\.547\.nightly/);
+    assert.throws(() => H.juntarNightly(hn, /** @type {any} */ (null)), /não se percebe/);
 });

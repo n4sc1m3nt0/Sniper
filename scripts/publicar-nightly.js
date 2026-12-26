@@ -14,7 +14,6 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { assinarFicheiro, verificarFicheiro } = require('./assinatura.js');
-const { expressoesInternas } = require('./notas-email.js'); // R547 (D476)
 const { baseUrlDoInstalador, chaveNightlyDoInstalador, versaoValida } = require('../src/releases.js');
 const { lerHistoricoNightly, juntarNightly } = require('../src/historico-releases.js');
 
@@ -91,22 +90,17 @@ async function publicarNightly({ raiz = path.join(__dirname, '..'), env = proces
         }
         const sha256 = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
         const tamanho = fs.statSync(zip).size;
-        const historia = correr('git', ['log', '--format=- %s', '-15', 'HEAD'], { cwd: raiz });
-        const publicavel = (/** @type {string} */ l) => !expressoesInternas(l).length; // R547 (D476): os títulos dos commits também se publicam
-        // R516 (D426): o histórico das nightlies, com os commits desde a anterior (ou os últimos 10, se ela não estiver no clone).
-        const desde = anterior?.commit && /^[0-9a-f]{40}$/.test(anterior.commit) ? correr('git', ['log', '--format=%s', '-30', `${anterior.commit}..HEAD`], { cwd: raiz }) : null;
-        const alteracoes = (desde && desde.status === 0 ? desde : correr('git', ['log', '--format=%s', '-10', 'HEAD'], { cwd: raiz })).stdout
-            .split('\n').map(l => l.trim()).filter(Boolean).filter(publicavel).slice(0, 30).map(l => l.slice(0, 300));
+        // R516 (D426): o histórico das nightlies. Sem os títulos dos commits: são de quem desenvolve (R548, D477).
         const rh = await pedir(`${base}/nightly/releases.json?conferir=${agora.getTime()}`, { cache: 'no-store' });
         if (!rh.ok && rh.status !== 404) throw new Error(`o nightly/releases.json respondeu ${rh.status}`);
         const historicoNightly = juntarNightly(lerHistoricoNightly(rh.ok ? await rh.text() : null),
-            { versao, data: agora.toISOString(), sha256: crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex'), tamanho: fs.statSync(zip).size, commit, alteracoes });
+            { versao, data: agora.toISOString(), sha256: crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex'), tamanho: fs.statSync(zip).size, commit, alteracoes: [] });
         const ficheiros = {
             [nome]: fs.readFileSync(zip),
             [`${nome}.sha256`]: `${sha256}  ${nome}\n`,
             [`${nome}.sig`]: `${assinatura}\n`,
             'NOTAS.md': `## Nightly ${versao}\n\nConstruída do main (commit ${commit.slice(0, 12)}) a ${agora.toISOString().slice(0, 16).replace('T', ' ')} UTC. ` +
-                'Não é uma release: pode ter coisas a meio.\n\nOs últimos commits:\n\n' + (historia.status === 0 ? historia.stdout.trim().split('\n').filter(publicavel).join('\n') : '(sem histórico)') + '\n',
+                'Traz o trabalho em curso: pode ter coisas a meio.\n',
             'latest.json': `${JSON.stringify({ versao, ficheiro: nome, sha256, tamanho, assinatura: `${nome}.sig`, commit }, null, 2)}\n`,
             'releases.json': `${JSON.stringify(historicoNightly, null, 2)}\n`
         };

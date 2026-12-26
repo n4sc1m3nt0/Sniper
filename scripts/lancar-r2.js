@@ -15,9 +15,9 @@
 // R514 (D419): o canal é obrigatório (`npm run lancar -- --canal stable|beta`), para uma release dos testers nunca ir parar à raiz
 // por engano. O `stable` é a raiz (o comando público da página Instalar) e só leva versões stable (R517, D427); o beta vai para `beta/`, com o instalador e as notas do canal,
 // e os zips dele conferem-se lendo o R2 com o wrangler, porque o URL público só os dá com a chave. O nightly é só do CI (D424).
-// R516 (D426): cada release escreve o seu lugar no histórico (`releases.json` e `notas/sniper-v<versão>.md`, na raiz): as rondas do
-// CHANGELOG desde a release anterior. A página Releases desenha-se disso; ninguém a escreve à mão.
-// R533 (D462): no fim, envia as notas por email às contas aprovadas com os avisos ligados (`scripts/avisar-versao.js`; R544, D469: só se existir docs/notas/<versão>.md); `--sem-avisos` não avisa.
+// R516 (D426): cada release escreve o seu lugar no histórico (`releases.json` e `notas/sniper-v<versão>.md`, na raiz): o título e
+// as notas de docs/notas/<versão>.md, que têm de existir (R548, D477). A página Releases desenha-se disso.
+// R533 (D462): no fim, envia as notas por email às contas aprovadas com os avisos ligados (`scripts/avisar-versao.js`); `--sem-avisos` não avisa.
 
 const fs = require('node:fs');
 const os = require('node:os');
@@ -36,8 +36,8 @@ const FECHADO = /^sniper-v.*\.zip(?:\.sha256|\.sig)?$/;
 
 // R497: o BASE_URL e a chave do instalador leem-se em src/releases.js, o mesmo que o `atualizar` usa.
 const { baseUrlDoInstalador, chaveDoInstalador, instaladorDoCanal } = require('../src/releases.js');
-const { notasDaVersao, exigirNotasPublicaveis, PASTA: PASTA_DAS_NOTAS } = require('./notas-email.js'); // R544 (D469)
-const { rondasDoChangelog, rondasDaRelease, notasDaRelease, lerHistorico, anterior, juntar } = require('../src/historico-releases.js'); // R516 (D426)
+const { notasParaPublicar } = require('./notas-email.js'); // R544 (D469), R547 (D476)
+const { lerHistorico, juntar, rondaDaVersao } = require('../src/historico-releases.js'); // R516 (D426)
 
 /** Os ficheiros a enviar, pela ordem: os que têm versão primeiro, o instalar.sh e o latest.json (sem cache) no fim. @param {string} versao */
 function ordemDeEnvio(versao) {
@@ -74,7 +74,7 @@ async function descarregarDeVerdade(url) {
 /**
  * @param {{ raiz?: string, chavePrivada?: string, correr?: Correr, descarregar?: (url: string) => Promise<Buffer|null>,
  *   temp?: string, plataforma?: string, log?: (texto: string) => void, canal?: string,
- *   avisar?: ((a: { versao: string, canal: string, notas: import('./notas-email.js').Notas | null, log: (texto: string) => void }) => Promise<any>) | null }} [p]
+ *   avisar?: ((a: { versao: string, canal: string, notas: import('./notas-email.js').Notas, log: (texto: string) => void }) => Promise<any>) | null }} [p]
  */
 async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = process.env.SNIPER_CHAVE_PRIVADA || CHAVE_POR_OMISSAO,
     correr = correrDeVerdade, descarregar = descarregarDeVerdade, temp = os.tmpdir(), plataforma = process.platform, log = console.log, canal,
@@ -108,9 +108,8 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
     if (exigir(git(['rev-parse', 'origin/main']), 'git falhou') !== head) throw new Error('O HEAD não é o origin/main: faz o push da ronda primeiro.');
     const tagAntes = git(['rev-parse', '--verify', '--quiet', `refs/tags/${tag}^{commit}`]);
     if (tagAntes.status === 0 && tagAntes.stdout.trim() !== head) throw new Error(`A tag ${tag} já existe noutro commit.`);
-    // R544 (D469): as notas do email leem-se antes de tudo: se estiverem mal escritas, nada começa.
-    const notasDoEmail = avisar ? notasDaVersao(raiz, versao) : null;
-    if (avisar && !notasDoEmail) log(`[lançar] sem ${PASTA_DAS_NOTAS}/${versao}.md: a release sai, mas ninguém recebe email.`);
+    // R544 (D469), R547 (D476): as notas leem-se antes de tudo: se faltarem ou estiverem mal escritas, nada começa.
+    const publicar = notasParaPublicar(raiz, versao);
     const quem = correr('npx', ['--yes', WRANGLER, 'whoami'], { env: ambiente });
     if (quem.status !== 0 || !/logged in/i.test(quem.stdout)) throw new Error('O wrangler não tem sessão: corre `npx wrangler login` (abre o browser) e volta a lançar.');
 
@@ -141,22 +140,19 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
             throw new Error('A assinatura não confere com a chave pública do instalar.sh: a chave privada não é a da release. Não enviei nada.');
         }
 
-        // 3b. O histórico (R516, D426): as rondas do CHANGELOG da tag desde a release anterior, as notas delas e a entrada no
-        // releases.json, que a página Releases desenha. As NOTAS.md do canal passam a ser essas notas.
+        // 3b. O histórico (R516, D426; R548, D477): as notas da release e a entrada no releases.json, que a página Releases desenha. São as
+        // mesmas do email: o CHANGELOG é para quem desenvolve e não se publica no site.
         const textoHistorico = await descarregar(`${baseUrl}/releases.json?conferir=${Date.now()}`);
         const historico = lerHistorico(textoHistorico ? textoHistorico.toString('utf8') : null);
-        const rondas = rondasDaRelease(rondasDoChangelog(fs.readFileSync(path.join(copia, 'CHANGELOG.md'), 'utf8')), versao, anterior(historico, versao)?.versao ?? null);
-        const notas = notasDaRelease(rondas);
-        exigirNotasPublicaveis(notas, 'As notas completas (o CHANGELOG)'); // R547 (D476)
         const bytesDoZip = fs.readFileSync(path.join(saida, zip));
         const entrada = {
             versao, onde: canal === 'stable' ? 'raiz' : 'beta', data: new Date().toISOString(),
             sha256: crypto.createHash('sha256').update(bytesDoZip).digest('hex'), tamanho: bytesDoZip.length,
-            rondas: rondas.map(r => ({ ronda: r.ronda, titulo: r.titulo })), notas: `notas/sniper-v${versao}.md`
+            rondas: [{ ronda: rondaDaVersao(versao), titulo: publicar.titulo }], notas: `notas/sniper-v${versao}.md`
         };
-        fs.writeFileSync(path.join(saida, 'NOTAS.md'), notas);
+        fs.writeFileSync(path.join(saida, 'NOTAS.md'), publicar.texto);
         fs.mkdirSync(path.join(saida, 'notas'));
-        fs.writeFileSync(path.join(saida, entrada.notas), notas);
+        fs.writeFileSync(path.join(saida, entrada.notas), publicar.corpo);
         fs.writeFileSync(path.join(saida, 'releases.json'), `${JSON.stringify(juntar(historico, entrada), null, 2)}\n`);
         /** O histórico vive na raiz, para todos os canais: as notas (imutáveis) e, por último, o releases.json. */
         const doHistorico = [
@@ -198,7 +194,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         let avisos = null;
         if (avisar) {
             try {
-                avisos = await avisar({ versao, canal, notas: notasDoEmail, log });
+                avisos = await avisar({ versao, canal, notas: publicar.notas, log });
             } catch (err) {
                 log(`[lançar] os avisos por email falharam (${/** @type {Error} */ (err).message}); a release está lançada. Para os enviar: npm run avisar-versao -- --canal ${canal} --versao ${versao}`);
             }

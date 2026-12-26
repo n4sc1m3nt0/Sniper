@@ -3,8 +3,8 @@
 //   node scripts/reconstruir-historico.js            mostra o que escreveria
 //   node scripts/reconstruir-historico.js --enviar   envia para o R2 (recusa se o releases.json já existir)
 // Nada se escreve à mão: as releases são as tags `v*` cujo zip está publicado (na raiz, ou a beta do beta/latest.json); o sha256 e o
-// tamanho vêm do próprio zip descarregado (e o sha256 confere com o .sha256 publicado); a data é a do commit da tag; as rondas e as
-// notas vêm do CHANGELOG, desde a release anterior. A nightly mais recente entra no nightly/releases.json.
+// tamanho vêm do próprio zip descarregado (e o sha256 confere com o .sha256 publicado); a data é a do commit da tag; o título e as
+// notas vêm de docs/notas (R548, D477). A nightly mais recente entra no nightly/releases.json.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -12,17 +12,17 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { baseUrlDoInstalador, compararVersoes } = require('../src/releases.js');
 const H = require('../src/historico-releases.js');
+const { notasParaPublicar } = require('./notas-email.js');
 
 const BUCKET = 'sniper-releases';
 const sha = (/** @type {Buffer} */ b) => crypto.createHash('sha256').update(b).digest('hex');
 
 /**
- * @param {{ tags: string[], obter: (url: string) => Promise<Buffer | null>, dataDaTag: (tag: string) => string, changelog: string,
- *   commitsAte: (commit: string) => string[], base: string }} p
+ * @param {{ tags: string[], obter: (url: string) => Promise<Buffer | null>, dataDaTag: (tag: string) => string, base: string,
+ *   notasDe: (versao: string) => { titulo: string, corpo: string } }} p
  * @returns {Promise<Record<string, string>>} os ficheiros a enviar, pela chave do R2 (o releases.json por último)
  */
-async function reconstruir({ tags, obter, dataDaTag, changelog, commitsAte, base }) {
-    const rondas = H.rondasDoChangelog(changelog);
+async function reconstruir({ tags, obter, dataDaTag, notasDe, base }) {
     const betaLatest = await obter(`${base}/beta/latest.json`);
     const beta = betaLatest ? JSON.parse(betaLatest.toString('utf8')) : null;
     const versoes = tags.map(t => t.replace(/^v/, '')).filter(v => /^\d+\.\d+\.\d+(-beta\.\d+)?$/.test(v)).sort(compararVersoes);
@@ -41,21 +41,20 @@ async function reconstruir({ tags, obter, dataDaTag, changelog, commitsAte, base
             onde = 'beta';
         }
         if (!onde) continue; // a tag existe, mas essa versão nunca foi publicada no R2
-        const anterior = H.anterior(h, versao)?.versao ?? null;
-        const daRelease = H.rondasDaRelease(rondas, versao, anterior);
+        const notas = notasDe(versao);
         const entrada = {
             versao, onde, data: new Date(dataDaTag(`v${versao}`)).toISOString(),
             sha256: zip ? sha(zip) : beta.sha256, tamanho: zip ? zip.length : beta.tamanho,
-            rondas: daRelease.map(r => ({ ronda: r.ronda, titulo: r.titulo })), notas: `notas/${nome.replace(/\.zip$/, '.md')}`
+            rondas: [{ ronda: H.rondaDaVersao(versao), titulo: notas.titulo }], notas: `notas/${nome.replace(/\.zip$/, '.md')}`
         };
-        ficheiros[entrada.notas] = H.notasDaRelease(daRelease);
+        ficheiros[entrada.notas] = notas.corpo;
         h = H.juntar(h, entrada);
         zip = null;
     }
     const nightlyLatest = await obter(`${base}/nightly/latest.json`);
     if (nightlyLatest) {
         const n = JSON.parse(nightlyLatest.toString('utf8'));
-        const entrada = { versao: n.versao, data: new Date().toISOString(), sha256: n.sha256, tamanho: n.tamanho, commit: n.commit, alteracoes: commitsAte(n.commit) };
+        const entrada = { versao: n.versao, data: new Date().toISOString(), sha256: n.sha256, tamanho: n.tamanho, commit: n.commit, alteracoes: [] };
         const carimbo = /\.nightly\.(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(n.versao);
         if (carimbo) entrada.data = `${carimbo[1]}-${carimbo[2]}-${carimbo[3]}T${carimbo[4]}:${carimbo[5]}:00Z`;
         ficheiros['nightly/releases.json'] = `${JSON.stringify(H.juntarNightly(H.lerHistoricoNightly(null), entrada), null, 2)}\n`;
@@ -76,8 +75,7 @@ async function principal() {
     };
     const ficheiros = await reconstruir({
         tags: git(['tag', '-l', 'v*']).split('\n').filter(Boolean), obter, base,
-        dataDaTag: tag => git(['log', '-1', '--format=%cI', tag]), changelog: fs.readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'),
-        commitsAte: commit => git(['log', '--format=%s', '-10', commit]).split('\n').filter(Boolean)
+        dataDaTag: tag => git(['log', '-1', '--format=%cI', tag]), notasDe: versao => notasParaPublicar(raiz, versao)
     });
     const historico = JSON.parse(ficheiros['releases.json']);
     for (const e of historico.releases) console.log(`v${e.versao}  ${e.onde.padEnd(4)}  ${e.data.slice(0, 10)}  rondas ${e.rondas.map((/** @type {any} */ r) => r.ronda).join(', ')}`);

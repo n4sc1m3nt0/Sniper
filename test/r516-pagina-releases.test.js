@@ -51,21 +51,27 @@ test('516: sem nenhuma stable, a secção Stable diz que ainda não há, e as be
     assert.doesNotMatch(secao(html, 'stable'), /Instalar/);
 });
 
-test('516: o cartão traz o que a release diz: a data, os títulos das rondas, o tamanho, o sha256 e as notas', async () => {
-    const { html } = await pagina({ 'releases.json': HISTORICO, 'notas/sniper-v2.1.0-beta.515.md': '## Round 515 — as nightlies (v2.1.0-beta.515)\n\n- **Nightlies:** o `nightly.yml`.\n  E mais.\n' });
-    const cartao = secao(html, 'beta').split('id="v-2.1.0-beta.509"')[0];
-    assert.match(cartao, /16 de dezembro de 2026/);
-    assert.match(cartao, /As nightlies e o envio de <code>diagnósticos<\/code>/);
-    assert.match(cartao, /Os canais/);
-    assert.match(cartao, /6,5 MB/);
-    assert.match(cartao, new RegExp(SHA.slice(0, 12)));
-    assert.match(cartao, /<details[\s\S]*<strong>Nightlies:<\/strong> o <code>nightly\.yml<\/code>\.\s*E mais\./);
-    assert.match(cartao, /mais recente/);
+const NOTAS = '# Os canais\n\nA introdução, numa frase.\n\n## Novo\n- **Nightlies.** Uma `por noite`.\n  E mais.\n';
+test('516, 547: o cartão traz a data, o título, a introdução à vista e as notas, o tamanho e o sha256', async () => {
+    for (const notas of [NOTAS, NOTAS.replace('# Os canais\n\n', '')]) {
+        const { html } = await pagina({ 'releases.json': HISTORICO, 'notas/sniper-v2.1.0-beta.515.md': notas, 'notas/sniper-v2.1.0-beta.509.md': notas });
+        const [cartao, seguinte] = secao(html, 'beta').split('id="v-2.1.0-beta.509"');
+        assert.match(cartao, /16 de dezembro de 2026/);
+        assert.match(cartao, /<p class="titulo">As nightlies e o envio de <code>diagnósticos<\/code><\/p>/);
+        assert.match(cartao, /6,5 MB/);
+        assert.match(cartao, new RegExp(SHA.slice(0, 12)));
+        assert.match(cartao, /<p>A introdução, numa frase\.<\/p><details/, 'a introdução fica fora do que se abre');
+        assert.match(cartao, /<details class="notas" open>[\s\S]*<h4>Novo<\/h4>[\s\S]*<strong>Nightlies\.<\/strong> Uma <code>por noite<\/code>\.\s*E mais\./);
+        assert.doesNotMatch(cartao, /# /);
+        assert.match(cartao, /mais recente/);
+        assert.match(seguinte, /<details class="notas"><summary>/, 'só a mais recente vem aberta');
+    }
 });
 
-test('516: a nightly mostra os commits, e o resumo do topo dá a versão de cada canal', async () => {
+test('516, 547: a nightly não mostra os commits, e o resumo do topo dá a versão de cada canal', async () => {
     const { html } = await pagina({ 'releases.json': HISTORICO, 'nightly/releases.json': NIGHTLY });
-    assert.match(secao(html, 'nightly'), /v2\.1\.0-beta\.515\.nightly\.202612162350[\s\S]*round 515: as nightlies[\s\S]*593fac7/);
+    assert.match(secao(html, 'nightly'), /v2\.1\.0-beta\.515\.nightly\.202612162350/);
+    assert.doesNotMatch(secao(html, 'nightly'), /round 515|<ul/);
     const resumo = html.split('<h2 id="stable">')[0];
     assert.match(resumo, /Stable[\s\S]*ainda não há[\s\S]*Beta[\s\S]*v2\.1\.0-beta\.515[\s\S]*Nightly[\s\S]*v2\.1\.0-beta\.515\.nightly/);
 });

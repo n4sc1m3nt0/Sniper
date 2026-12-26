@@ -86,13 +86,13 @@ O `scripts/lancar-r2.js` faz tudo pela ordem e para ao primeiro problema, sem en
    `NOTAS.md`, o `instalar.sh` e, por último, o `latest.json` (estes dois e as notas sem cache; os ficheiros com versão,
    imutáveis);
 5. descarrega cada ficheiro do URL público e confere que é igual, byte a byte, ao enviado.
-6. (R533, D462; R544, D469) se existir `docs/notas/<versão>.md`, envia essas notas por email às contas aprovadas com os avisos ligados (e, no beta, com o canal beta), uma a uma,
+6. (R533, D462; R544, D469) envia as notas de `docs/notas/<versão>.md` por email às contas aprovadas com os avisos ligados (e, no beta, com o canal beta), uma a uma,
    pelo Resend, de `avisos@mail.rodrigonascimento.dev` (`scripts/avisar-versao.js`). Os destinatários leem-se pela API de
    gestão do Supabase, com a chave do `npx supabase login`; a chave do Resend lê-se do porta-chaves do macOS (serviço
    `sniper-resend`) ou de `SNIPER_RESEND_API_KEY`. Uma falha nos avisos não desfaz a release: o registo diz o comando
    para os reenviar, `npm run avisar-versao -- --canal beta --versao X.Y.Z` (com `--ensaio`, só conta). Cada email leva
    uma chave de idempotência por pessoa e versão, por isso um reenvio não repete os que já foram. `--sem-avisos` lança
-   sem avisar. As notas mal escritas param o lançamento antes de começar; o formato está em `docs/notas/LEIA-ME.md`.
+   sem avisar. As notas em falta (R548, D477) ou mal escritas param o lançamento antes de começar; o formato está em `docs/notas/LEIA-ME.md`.
 
 Se o `wrangler` não tiver sessão, o comando para e pede `npx wrangler login` (abre o browser; o dono aprova). O teste
 numa máquina limpa (`curl -fsSL "$BASE_URL/instalar.sh" | bash`, com as dependências e a CLI) é um gate do dono.
@@ -118,9 +118,9 @@ aprovado para esse canal (401 sem chave, 403 com uma recusada, sempre `cache-con
   ficam no R2 mas não saem. As páginas Início, Instalar e `testers/obrigado` trazem as duas versões
   (`<!--se-stable-->`/`<!--sem-stable-->`), e o Worker deixa só a que vale. Quando sair a primeira stable, tudo volta sozinho. Nos canais fechados, a conferência final lê os zips do R2 com o `wrangler r2 object get`.
 - **A página Releases** (R516, D426) escreve-se sozinha. Cada release junta ao `releases.json` da raiz (público) a sua
-  entrada: onde está, a data, o sha256, o tamanho e as rondas do CHANGELOG desde a release anterior. Junta também as notas
-  dessas rondas (`notas/sniper-v<versão>.md`, só no R2), que passam a ser também as `NOTAS.md` do canal. Cada nightly junta
-  a sua ao `nightly/releases.json` (as últimas 14, com os commits). O Worker desenha `/releases` em cada pedido a partir
+  entrada: onde está, a data, o sha256, o tamanho e o título das notas. Junta também as notas,
+  de `docs/notas/<versão>.md` (`notas/sniper-v<versão>.md`, só no R2), que são também as `NOTAS.md` do canal (R548, D477). Cada nightly junta
+  a sua ao `nightly/releases.json` (as últimas 14). O Worker desenha `/releases` em cada pedido a partir
   disso. Stable ou beta diz-o a versão. O histórico anterior à R516 reconstruiu-se
   com `node scripts/reconstruir-historico.js`, que recusa substituir um `releases.json` que já exista.
 - **Inscrição:** a página `/testers` envia o email, o sistema e o consentimento para `POST /api/testers`, que os guarda na

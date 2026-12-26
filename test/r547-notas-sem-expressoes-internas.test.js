@@ -31,7 +31,15 @@ test('547: nenhuma nota de email tem expressões internas', () => {
     }
 });
 
-test('547: nenhuma nota completa, nem o título dela, tem expressões internas', () => {
+test('547: as notas falam a língua de quem usa: sem rondas, decisões, ficheiros de código nem a primeira pessoa', () => {
+    for (const f of fs.readdirSync(path.join(RAIZ, N.PASTA)).filter(x => /^\d.*\.md$/.test(x))) {
+        const texto = fs.readFileSync(path.join(RAIZ, N.PASTA, f), 'utf8');
+        assert.doesNotMatch(texto, /\b(?:D|R|G-?)\d+\b|\bronda|\b(?:UCs?|mock|commit|CI|CHANGELOG|mutantes?)\b|\.(?:js|mjs|yml)\b|\b(?:Corri|Testei|Mudei|Corrigi)\b/i, f);
+        assert.ok(N.notasParaPublicar(RAIZ, f.slice(0, -3)).titulo.length <= 80, f);
+    }
+});
+
+test('547: o registo do projeto também não tem expressões internas nas versões publicadas', () => {
     const rondas = rondasDoChangelog(fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8')).filter(r => r.ronda >= PRIMEIRA_PUBLICADA);
     assert.ok(rondas.length > 0);
     for (const r of rondas) assert.deepEqual(N.expressoesInternas(r.texto), [], `ronda ${r.ronda}`);

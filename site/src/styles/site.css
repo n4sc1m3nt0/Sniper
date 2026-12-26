@@ -321,6 +321,7 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: #0B0C0E; border: 1p
 .canais li > span { color: var(--secundario); font-size: .85rem; font-family: var(--mono); }
 .versao .data { color: var(--secundario); margin: 0; font-size: .84rem; }
 .versao .onde { margin: .2rem 0 .8rem; font-size: .9rem; color: var(--secundario); }
+.versao .titulo { margin: 1rem 0 .3rem; font-size: 1.08rem; font-weight: 650; color: var(--texto); }
 .versao .ficha { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: 1rem 0 0; font-size: .8rem; color: var(--secundario); }
 .versao .ficha code { font-size: .78rem; }
 .versao details.notas { margin-top: .4rem; border-top: 1px solid var(--linha); padding-top: .8rem; }

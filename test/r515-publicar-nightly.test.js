@@ -64,8 +64,8 @@ test('515: publica a nightly do HEAD: zip com a versão da nightly, assinado com
     assert.ok(!log.join('\n').includes(PUBLICAR) && !log.join('\n').includes('PRIVATE KEY'), 'nenhuma chave na saída');
 });
 
-// R516 (D426): cada nightly entra no nightly/releases.json (as últimas 14), com os commits desde a anterior; é o que a página desenha.
-test('516: a nightly entra no histórico das nightlies, com os commits desde a anterior, depois do latest.json', async () => {
+// R516 (D426): cada nightly entra no nightly/releases.json (as últimas 14); é o que a página desenha.
+test('516: a nightly entra no histórico das nightlies, sem os títulos dos commits, depois do latest.json', async () => {
     const par = gerarParDeChaves();
     const { raiz, commit, g } = repositorio(par.publicaPem);
     const s = await site();
@@ -74,13 +74,12 @@ test('516: a nightly entra no histórico das nightlies, com os commits desde a a
     const puts = s.pedidos.filter(p => p.startsWith('PUT'));
     assert.deepEqual(puts.slice(-2), ['PUT /api/nightly/latest.json', 'PUT /api/nightly/releases.json']);
     let h = JSON.parse(String(s.m.get('nightly/releases.json')));
-    assert.deepEqual(h.releases.map((/** @type {any} */ e) => [e.versao, e.commit, e.alteracoes]), [['2.1.0-beta.515.nightly.202612170317', commit, ['round 515: coisa']]]);
-    for (const m of ['mais uma', 'o painel do dono', 'e outra']) { fs.writeFileSync(path.join(raiz, `${m}.txt`), m); g(['add', '.']); g(['commit', '-qm', m]); }
+    assert.deepEqual(h.releases.map((/** @type {any} */ e) => [e.versao, e.commit, e.alteracoes]), [['2.1.0-beta.515.nightly.202612170317', commit, []]]);
+    for (const m of ['mais uma', 'e outra']) { fs.writeFileSync(path.join(raiz, `${m}.txt`), m); g(['add', '.']); g(['commit', '-qm', m]); }
     await publicarNightly({ raiz, agora: new Date('2026-12-18T03:17:00Z'), pedir: s.pedir, log: () => {}, env });
     h = JSON.parse(String(s.m.get('nightly/releases.json')));
-    assert.deepEqual(h.releases.map((/** @type {any} */ e) => e.alteracoes), [['e outra', 'mais uma'], ['round 515: coisa']]);
-    assert.doesNotMatch(String(s.m.get('nightly/NOTAS.md')), /dono/, 'R547 (D476): os commits com expressões internas não se publicam');
-    assert.match(String(s.m.get('nightly/NOTAS.md')), /- e outra\n- mais uma/);
+    assert.deepEqual(h.releases.map((/** @type {any} */ e) => e.alteracoes), [[], []]);
+    assert.doesNotMatch(String(s.m.get('nightly/NOTAS.md')), /e outra|commits/, 'R547 (D476): os títulos dos commits não se publicam');
     assert.equal((await (await s.pedir('https://exemplo.invalid/nightly/releases.json')).text()), String(s.m.get('nightly/releases.json')), 'é público');
 });
 

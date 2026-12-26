@@ -8,7 +8,7 @@ const H = require('../src/historico-releases.js');
 // publicado, o sha256 e o tamanho do zip descarregado (conferido com o .sha256 publicado), a data da tag e as rondas do CHANGELOG.
 const BASE = 'https://exemplo.invalid';
 const sha = (/** @type {string} */ t) => crypto.createHash('sha256').update(t).digest('hex');
-const CHANGELOG = ['## Round 497 — atualizações (v2.1.0-beta.497)', '- a', '## Round 496 — rodapé (v2.1.0-beta.496)', '- b', '## Round 495 — README (v2.1.0-beta.495)', '- c', '## Round 491 — R2 (v2.1.0-beta.491)', '- d'].join('\n\n');
+const notasDe = (/** @type {string} */ v) => ({ titulo: `T ${v}`, texto: `# T ${v}\n\n## Novo\n- a\n`, corpo: '## Novo\n- a\n' });
 
 function publico(/** @type {Record<string, string>} */ extra = {}) {
     /** @type {Record<string, string>} */
@@ -18,18 +18,18 @@ function publico(/** @type {Record<string, string>} */ extra = {}) {
     Object.assign(f, extra);
     return async (/** @type {string} */ url) => { const p = new URL(url).pathname; return p in f ? Buffer.from(f[p]) : null; };
 }
-const comum = { tags: ['v2.1.0-beta.491', 'v2.1.0-beta.495', 'v2.1.0-beta.496', 'v2.1.0-beta.497', 'v2.0.478'], dataDaTag: () => '2026-12-16T12:17:44Z', changelog: CHANGELOG, commitsAte: () => ['round 515: x'], base: BASE };
+const comum = { tags: ['v2.1.0-beta.491', 'v2.1.0-beta.495', 'v2.1.0-beta.496', 'v2.1.0-beta.497', 'v2.0.478'], dataDaTag: () => '2026-12-16T12:17:44Z', notasDe, base: BASE };
 
-test('516: só entram as versões publicadas, com os dados do zip real e as rondas desde a anterior', async () => {
+test('516: só entram as versões publicadas, com os dados do zip real e as notas escritas', async () => {
     const f = await reconstruir({ ...comum, obter: publico() });
     const h = H.lerHistorico(f['releases.json']);
-    assert.deepEqual(h.releases.map(e => [e.versao, e.onde, e.rondas.map(r => r.ronda)]), [
-        ['2.1.0-beta.497', 'beta', [497]], ['2.1.0-beta.496', 'raiz', [496, 495]], ['2.1.0-beta.491', 'raiz', [491]]
+    assert.deepEqual(h.releases.map(e => [e.versao, e.onde, e.rondas]), [
+        ['2.1.0-beta.497', 'beta', [{ ronda: 497, titulo: 'T 2.1.0-beta.497' }]], ['2.1.0-beta.496', 'raiz', [{ ronda: 496, titulo: 'T 2.1.0-beta.496' }]], ['2.1.0-beta.491', 'raiz', [{ ronda: 491, titulo: 'T 2.1.0-beta.491' }]]
     ]);
     assert.equal(h.releases[1].sha256, sha('zip 496'));
     assert.equal(h.releases[1].tamanho, 'zip 496'.length);
     assert.equal(h.releases[0].tamanho, 42, 'a beta vem do beta/latest.json');
-    assert.match(f['notas/sniper-v2.1.0-beta.496.md'], /Round 496[\s\S]*Round 495/);
+    assert.equal(f['notas/sniper-v2.1.0-beta.496.md'], '## Novo\n- a\n');
     assert.ok(!('nightly/releases.json' in f));
     assert.equal(Object.keys(f).at(-1), 'releases.json', 'o releases.json vai por último');
 });
@@ -42,5 +42,5 @@ test('516: a nightly publicada entra no histórico das nightlies, com a data da 
     const n = { versao: '2.1.0-beta.515.nightly.202612162350', sha256: 'c'.repeat(64), tamanho: 7, commit: 'd'.repeat(40) };
     const f = await reconstruir({ ...comum, obter: publico({ '/nightly/latest.json': JSON.stringify(n) }) });
     const h = H.lerHistoricoNightly(f['nightly/releases.json']);
-    assert.deepEqual(h.releases.map(e => [e.versao, e.data, e.alteracoes]), [[n.versao, '2026-12-16T23:50:00Z', ['round 515: x']]]);
+    assert.deepEqual(h.releases.map(e => [e.versao, e.data, e.alteracoes]), [[n.versao, '2026-12-16T23:50:00Z', []]]);
 });

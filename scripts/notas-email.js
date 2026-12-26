@@ -70,6 +70,17 @@ function notasDaVersao(raiz, versao) {
     return lerNotas(texto);
 }
 
+/**
+ * As notas de uma versão como se publicam: o título (que vai para a entrada do histórico), o texto inteiro e o corpo sem o título.
+ * Todas as versões publicadas as têm (R548, D477). @param {string} raiz @param {string} versao
+ */
+function notasParaPublicar(raiz, versao) {
+    const notas = notasDaVersao(raiz, versao);
+    if (!notas) throw new Error(`falta ${PASTA}/${versao}.md: cada versão publicada leva notas escritas para quem usa o sniper (o formato está em ${PASTA}/LEIA-ME.md)`);
+    const texto = fs.readFileSync(path.join(raiz, PASTA, `${versao}.md`), 'utf8');
+    return { notas, titulo: notas.titulo, texto, corpo: texto.replace(/^\s*# .*\n\s*/, '') };
+}
+
 /** @param {string} t */
 const escapar = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
 /** @param {unknown} t */
@@ -146,4 +157,4 @@ ${notas.seccoes.map(seccao).join('\n')}
     return { from: REMETENTE, to: [pessoa.email], subject: `sniper ${curta}: ${titulo}`, text, html, headers: { 'List-Unsubscribe': `<${conta}>` } };
 }
 
-module.exports = { lerNotas, expressoesInternas, exigirNotasPublicaveis, notasDaVersao, emailDasNotas, PASTA };
+module.exports = { lerNotas, expressoesInternas, exigirNotasPublicaveis, notasDaVersao, notasParaPublicar, emailDasNotas, PASTA };

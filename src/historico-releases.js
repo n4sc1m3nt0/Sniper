@@ -4,9 +4,9 @@
  *
  * - `releases.json` (na raiz do R2, público): as releases do lançador, a mais recente primeiro. `onde` diz de onde se instala: `raiz`
  *   (o comando público da página Instalar) ou `beta` (só beta testers). Se é stable ou beta di-lo a versão (`X.Y.Z` ou `X.Y.Z-beta.N`).
- *   Cada uma leva as rondas do CHANGELOG desde a release anterior: os títulos vão para o cartão, o texto inteiro para as notas
- *   (`notas/sniper-v<versão>.md`).
- * - `nightly/releases.json`: as últimas 14 nightlies, com os commits de cada uma. Escreve-o o CI, pelo Worker.
+ *   Cada uma leva em `rondas` o título das notas (uma só entrada desde a R547, D476), que vai para o cartão; as notas, escritas para
+ *   quem usa o sniper (docs/notas), ficam em `notas/sniper-v<versão>.md`.
+ * - `nightly/releases.json`: as últimas 14 nightlies; `alteracoes` vai vazio desde a R548 (eram os títulos dos commits). Escreve-o o CI, pelo Worker.
  */
 const { versaoValida, compararVersoes } = require('./releases.js');
 
@@ -41,21 +41,8 @@ function rondasDoChangelog(changelog) {
     return rondas;
 }
 
-/**
- * As rondas que uma release traz: da ronda da versão até à seguinte à da release anterior (só a dela, se não houver anterior).
- * @param {Ronda[]} rondas @param {string} versao @param {string | null} anterior
- */
-function rondasDaRelease(rondas, versao, anterior) {
-    const ronda = rondas.find(r => r.versao === versao);
-    if (!ronda) throw new Error(`O CHANGELOG não tem a ronda da v${versao}.`);
-    const desde = anterior ? (rondas.find(r => r.versao === anterior)?.ronda ?? ronda.ronda - 1) : ronda.ronda - 1;
-    return rondas.filter(r => r.ronda > desde && r.ronda <= ronda.ronda).sort((a, b) => b.ronda - a.ronda);
-}
-
-/** As notas de uma release: as secções das rondas dela, tal e qual. @param {Ronda[]} rondas */
-function notasDaRelease(rondas) {
-    return rondas.map(r => r.texto.trimEnd()).join('\n\n') + '\n';
-}
+/** A ronda de uma beta (`X.Y.Z-beta.N`); 0 numa stable. @param {string} versao */
+const rondaDaVersao = versao => Number(/-beta\.(\d+)$/.exec(versao)?.[1] ?? 0);
 
 /** @param {unknown} e @returns {e is Entrada} */
 function entradaValida(e) {
@@ -106,4 +93,4 @@ function juntarNightly(h, e) {
     return { formato: 1, releases: todas.slice(0, MAX_NIGHTLIES) };
 }
 
-module.exports = { rondasDoChangelog, rondasDaRelease, notasDaRelease, lerHistorico, lerHistoricoNightly, anterior, juntar, juntarNightly, entradaValida, entradaNightlyValida };
+module.exports = { rondasDoChangelog, rondaDaVersao, lerHistorico, lerHistoricoNightly, anterior, juntar, juntarNightly, entradaValida, entradaNightlyValida };

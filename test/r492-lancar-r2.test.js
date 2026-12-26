@@ -16,7 +16,13 @@ const VB = '2.1.0-beta.493';
 const BASE = 'https://exemplo.invalid';
 const PAR = gerarParDeChaves();
 
-const CHANGELOG = `# Changelog\n\n## Round 493 — uma beta (v${VB})\n\n- Beta.\n\n## Round 492 — o lançamento num só comando (v${VERSAO})\n\n- **Lançar:** \`npm run lancar\`.\n\n## Round 491 — o instalador do R2 (v2.1.0-beta.491)\n\n- R2.\n\n## Round 490 — antes (v2.1.0-beta.490)\n\n- Antes.\n`;
+const NOTAS = '# Uma beta\n\n## Novo\n- um ponto\n';
+/** @param {string} raiz @param {string} versao @param {string} texto */
+function escreverNotas(raiz, versao, texto) {
+    fs.mkdirSync(path.join(raiz, 'docs/notas'), { recursive: true });
+    fs.writeFileSync(path.join(raiz, 'docs/notas', `${versao}.md`), texto);
+}
+
 const temp = (/** @type {string} */ nome) => fs.mkdtempSync(path.join(os.tmpdir(), `sniper-r492-${nome}-`));
 
 function instalarFalso(chave = PAR.publicaPem) {
@@ -27,13 +33,14 @@ function instalarFalso(chave = PAR.publicaPem) {
  * Um mundo falso: o repositório, o npm, o wrangler (que escreve num bucket em memória) e o URL público (que lê desse bucket).
  * @param {{ ramo?: string, sujo?: string, head?: string, remoto?: string, tagEm?: string|null, testesFalham?: boolean,
  *   semLogin?: boolean, chaveDoInstalador?: string, publicoAdulterado?: boolean, jaNoR2?: Record<string, Buffer>,
- *   changelog?: string, versao?: string }} [o]
+ *   semNotas?: boolean, versao?: string }} [o]
  */
 function mundo(o = {}) {
     const raiz = temp('raiz');
     const versao = o.versao ?? VERSAO;
     const TAG = `v${versao}`;
     fs.writeFileSync(path.join(raiz, 'version.mjs'), `export const APP_VERSION = "${versao}";\n`);
+    if (!o.semNotas) escreverNotas(raiz, versao, NOTAS); // R547 (D476)
     const chave = path.join(temp('chave'), 'release.key');
     fs.writeFileSync(chave, PAR.privadaPem, { mode: 0o600 });
     /** @type {Map<string, Buffer>} */
@@ -67,7 +74,6 @@ function mundo(o = {}) {
                 const destino = args[args.length - 1];
                 fs.mkdirSync(path.join(destino, 'scripts'), { recursive: true });
                 fs.writeFileSync(path.join(destino, 'instalar.sh'), instalarFalso(o.chaveDoInstalador));
-                fs.writeFileSync(path.join(destino, 'CHANGELOG.md'), o.changelog ?? CHANGELOG); // R516: o histórico lê-o da tag
                 return ok();
             }
             return falha(`git inesperado: ${a}`);
@@ -176,42 +182,48 @@ for (const [caso, o, erro] of /** @type {const} */ ([
     });
 }
 
-// R516 (D426): o lançador escreve o histórico das releases (que a página Releases desenha): as rondas do CHANGELOG da tag desde a
-// release anterior, as notas delas e a entrada no `releases.json`. Substitui a página Versões escrita à mão (R510).
+// R516 (D426): o lançador escreve o histórico das releases (que a página Releases desenha): as notas da release,
+// de docs/notas (R547, D476), e a entrada no `releases.json`. Substitui a página Versões escrita à mão (R510).
 const historicoCom = (/** @type {string[]} */ versoes) => Buffer.from(JSON.stringify({ formato: 1, releases: versoes.map(v => ({
     versao: v, onde: 'raiz', data: '2026-12-15T10:00:00Z', sha256: 'c'.repeat(64), tamanho: 5, rondas: [{ ronda: 1, titulo: 'x' }], notas: `notas/sniper-v${v}.md`
 })) }));
 
-test('516: escreve no releases.json a entrada desta release, com as rondas desde a anterior, e as notas dela', async () => {
+test('516, 547: escreve no releases.json a entrada desta release, com o título e as notas escritas para quem a usa', async () => {
     const m = mundo({ jaNoR2: { 'releases.json': historicoCom(['2.1.0-beta.490']) } });
     await L.lancar(m.opcoes);
     const h = JSON.parse(String(m.bucket.get('releases.json')));
     assert.deepEqual(h.releases.map((/** @type {any} */ e) => e.versao), [VERSAO, '2.1.0-beta.490']);
     const e = h.releases[0];
     assert.equal(e.onde, 'raiz');
-    assert.deepEqual(e.rondas, [{ ronda: 492, titulo: 'o lançamento num só comando' }, { ronda: 491, titulo: 'o instalador do R2' }]);
+    assert.deepEqual(e.rondas, [{ ronda: 0, titulo: 'Uma beta' }]);
     assert.equal(e.sha256, require('node:crypto').createHash('sha256').update(/** @type {Buffer} */ (m.bucket.get(`sniper-v${VERSAO}.zip`))).digest('hex'));
-    assert.match(String(m.bucket.get(`notas/sniper-v${VERSAO}.md`)), /^## Round 492 — o lançamento num só comando[\s\S]*npm run lancar/);
-    assert.match(String(m.bucket.get(`notas/sniper-v${VERSAO}.md`)), /Round 491/);
-    assert.doesNotMatch(String(m.bucket.get(`notas/sniper-v${VERSAO}.md`)), /Round 490/);
-    assert.equal(String(m.bucket.get('NOTAS.md')), String(m.bucket.get(`notas/sniper-v${VERSAO}.md`)), 'as NOTAS.md do canal são as mesmas');
+    assert.equal(String(m.bucket.get(`notas/sniper-v${VERSAO}.md`)), '## Novo\n- um ponto\n', 'o título já está na entrada');
+    assert.equal(String(m.bucket.get('NOTAS.md')), NOTAS, 'as NOTAS.md do canal levam o título');
+    for (const [k, v] of m.bucket) if (/\.md$|\.json$/.test(k)) assert.doesNotMatch(String(v), /Round|npm run lancar/, `${k}: o registo técnico não sai`);
 });
 
-test('516: a primeira release leva só a ronda dela; uma beta fica com onde: beta', async () => {
+test('516: uma beta fica com onde: beta', async () => {
     const m = mundo({ versao: VB });
     await L.lancar({ ...m.opcoes, canal: 'beta' });
     const e = JSON.parse(String(m.bucket.get('releases.json'))).releases[0];
     assert.equal(e.onde, 'beta');
-    assert.deepEqual(e.rondas.map((/** @type {any} */ r) => r.ronda), [493]);
+    assert.deepEqual(e.rondas, [{ ronda: 493, titulo: 'Uma beta' }]);
 });
 
-test('516: sem a ronda desta versão no CHANGELOG, ou com um releases.json estragado, não envia nada', async () => {
-    for (const o of [{ changelog: '# Changelog\n' }, { jaNoR2: { 'releases.json': Buffer.from('estragado') } }]) {
-        const m = mundo(o);
-        await assert.rejects(L.lancar(m.opcoes), /CHANGELOG|histórico/);
+test('547: sem notas escritas nada se lança, com avisos ou sem eles', async () => {
+    for (const avisar of [null, async () => ({})]) {
+        const m = mundo({ semNotas: true });
+        await assert.rejects(L.lancar({ ...m.opcoes, avisar }), new RegExp(`docs/notas/${VERSAO}\\.md`));
         assert.deepEqual(m.envios, []);
-        assert.equal(m.tagEnviada, false);
+        assert.ok(!m.chamadas.some(c => /^git tag/.test(c)));
     }
+});
+
+test('516: com um releases.json estragado, não envia nada', async () => {
+    const m = mundo({ jaNoR2: { 'releases.json': Buffer.from('estragado') } });
+    await assert.rejects(L.lancar(m.opcoes), /histórico/);
+    assert.deepEqual(m.envios, []);
+    assert.equal(m.tagEnviada, false);
 });
 
 test('492: sem a chave privada, para logo', async () => {
@@ -296,16 +308,9 @@ test('516: o nightly não se lança daqui (é do CI, com a chave só dele, D424)
     assert.deepEqual(m.chamadas, []);
 });
 
-const NOTAS = '# Uma beta\n\n## Novo\n- um ponto\n';
-/** @param {string} raiz @param {string} versao @param {string} texto */
-function escreverNotas(raiz, versao, texto) {
-    fs.mkdirSync(path.join(raiz, 'docs/notas'), { recursive: true });
-    fs.writeFileSync(path.join(raiz, 'docs/notas', `${versao}.md`), texto);
-}
-
 // R533 (D462): no fim, depois de tudo enviado e conferido, o lançador avisa por email; uma falha nos avisos não estraga a release.
 test('533: avisa no fim, com a versão, o canal e as notas, e só depois de os ficheiros servidos conferirem', async () => {
-    const m = mundo({ versao: VB, changelog: CHANGELOG });
+    const m = mundo({ versao: VB });
     escreverNotas(m.raiz, VB, NOTAS);
     /** @type {any[]} */
     const avisos = [];
@@ -334,17 +339,6 @@ test('533: com uma release falhada não se avisa ninguém', async () => {
     assert.equal(avisou, false);
 });
 
-test('544: sem notas escritas a release sai na mesma, e o registo diz logo que não há email', async () => {
-    const m = mundo();
-    /** @type {string[]} */
-    const linhas = [];
-    let notas;
-    await L.lancar({ ...m.opcoes, log: (/** @type {string} */ l) => linhas.push(l), avisar: async (/** @type {any} */ a) => { notas = a.notas; return { destinatarios: 0, enviados: 0, falhados: 0 }; } });
-    assert.equal(notas, null);
-    const aviso = linhas.findIndex(l => l.includes(`docs/notas/${VERSAO}.md`));
-    assert.ok(aviso >= 0 && aviso < linhas.findIndex(l => l.includes('a clonar')), 'diz antes de começar');
-});
-
 test('544: umas notas mal escritas param o lançamento antes da tag e de qualquer envio', async () => {
     const m = mundo();
     escreverNotas(m.raiz, VERSAO, 'sem título\n');
@@ -354,12 +348,10 @@ test('544: umas notas mal escritas param o lançamento antes da tag e de qualque
 });
 
 // R547 (D476): as notas publicadas não dizem quem pediu nem quem aprovou.
-test('547: umas notas com expressões internas, do email ou completas, param o lançamento antes de qualquer envio', async () => {
+test('547: umas notas com expressões internas param o lançamento antes de qualquer envio', async () => {
     const email = mundo();
     escreverNotas(email.raiz, VERSAO, '# T\n\n## Novo\n- Feito a pedido do dono.\n');
     await assert.rejects(L.lancar({ ...email.opcoes, avisar: async () => ({}) }), /expressões internas/);
     assert.ok(!email.chamadas.some(c => /^git tag/.test(c)));
-    const completas = mundo({ changelog: CHANGELOG.replace('- **Lançar:**', '- **Lançar (pedido do dono):**') });
-    await assert.rejects(L.lancar(completas.opcoes), /notas completas.*expressões internas/s);
-    assert.deepEqual([email.envios, completas.envios], [[], []]);
+    assert.deepEqual(email.envios, []);
 });

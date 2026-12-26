@@ -16,7 +16,7 @@ export function emLinha(t) {
         .join('');
 }
 
-/** As notas (o Markdown do CHANGELOG): títulos, listas e parágrafos. @param {string} md */
+/** As notas (Markdown): títulos, listas e parágrafos. @param {string} md */
 export function markdown(md) {
     const blocos = [];
     /** @type {string[] | null} */ let lista = null;
@@ -42,6 +42,12 @@ export function markdown(md) {
 
 const dataPt = (/** @type {string} */ iso) => `<time datetime="${escapar(iso)}">${escapar(DATA.format(new Date(iso)))}</time>`;
 const mb = (/** @type {number} */ n) => `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+/** As notas sem o título (já está no cartão), partidas na introdução, que fica à vista, e no resto. @param {string | null} notas */
+function partir(notas) {
+    const corpo = String(notas ?? '').replace(/^\s*# .*\n?/, '');
+    const i = corpo.search(/^## /m);
+    return i < 0 ? { introducao: corpo, resto: '' } : { introducao: corpo.slice(0, i), resto: corpo.slice(i) };
+}
 const maiuscula = (/** @type {string} */ t) => t.charAt(0).toUpperCase() + t.slice(1);
 const etiqueta = (/** @type {boolean} */ sim) => (sim ? ' <span class="etiqueta">mais recente</span>' : '');
 const ficha = (/** @type {{ tamanho: number, sha256: string }} */ e, extra = '') =>
@@ -55,10 +61,11 @@ const ficha = (/** @type {{ tamanho: number, sha256: string }} */ e, extra = '')
 function cartao(e, notas, { primeira }) {
     const onde = !primeira ? '' : e.versao.includes('-') ? 'Só para beta testers, com a chave que recebem por email'
         : 'Pública: é a que o comando da página <a href="/instalar">Instalar</a> instala';
+    const { introducao, resto } = partir(notas);
     return `<article class="versao" id="v-${escapar(e.versao)}"><h3>v${escapar(e.versao)}${etiqueta(primeira)}</h3>`
         + `<p class="data">${dataPt(e.data)}</p>${onde ? `<p class="onde">${onde}</p>` : ''}`
-        + `<ul class="pontos">${e.rondas.map((/** @type {any} */ r) => `<li>${emLinha(maiuscula(r.titulo))}</li>`).join('')}</ul>`
-        + (notas ? `<details class="notas"><summary>Notas completas</summary>${markdown(notas)}</details>` : '')
+        + e.rondas.map((/** @type {any} */ r) => `<p class="titulo">${emLinha(maiuscula(r.titulo))}</p>`).join('') + markdown(introducao)
+        + (resto ? `<details class="notas"${primeira ? ' open' : ''}><summary>O que mudou</summary>${markdown(resto)}</details>` : '')
         + `${ficha(e)}</article>`;
 }
 
@@ -66,7 +73,6 @@ function cartao(e, notas, { primeira }) {
 function cartaoNightly(e, primeira) {
     return `<article class="versao" id="v-${escapar(e.versao)}"><h3>v${escapar(e.versao)}${etiqueta(primeira)}</h3>`
         + `<p class="data">${dataPt(e.data)}</p>`
-        + `<ul class="pontos">${e.alteracoes.map((/** @type {string} */ a) => `<li>${emLinha(a)}</li>`).join('')}</ul>`
         + `${ficha(e, `<span>commit <code>${escapar(e.commit.slice(0, 7))}</code></span>`)}</article>`;
 }
 
