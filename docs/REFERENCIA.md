@@ -6,7 +6,7 @@ Tudo o que o [README](../README.md) não diz: como funciona por dentro, a config
 
 ## Como funciona
 
-1. `agendar.js` espera até à hora definida em `config.json` (e reinicia o bot até 3 vezes se ele rebentar).
+1. `agendar.js` espera até à hora definida em `config.json` (e volta a lançar o bot, até ao fim da janela, se ele rebentar).
 2. `inscrever.js` faz login, e percorre as UCs **numa única aba** (a aplicação bloqueia múltiplos separadores), em rondas, até alguma abrir ou o tempo limite acabar.
 3. Em cada UC, procura a linha da turma pretendida, ignora turmas sem vagas ("Sem vagas"), seleciona a primeira opção disponível da tua lista e clica em **Gravar**.
 4. Guarda screenshots e logs, e (opcionalmente) envia-te o resultado para o telemóvel via [ntfy.sh](https://ntfy.sh).
@@ -79,7 +79,7 @@ cp config.example.json config.json
 
 | Campo | Descrição |
 | --- | --- |
-| `diaExecucao` / `horaExecucao` | Quando as inscrições abrem (`AAAA-MM-DD` e `HH:MM:SS`, hora local do computador). |
+| `diaExecucao` / `horaExecucao` | Quando as inscrições abrem (`AAAA-MM-DD` e `HH:MM:SS`, hora de Portugal continental, seja qual for o fuso do computador). |
 | `diaExecucao` / `horaExecucao` dentro de uma UC | Datas próprias de uma UC (D207, R239); o que faltar vem do par global. Desde a R241 o `agendar` corre **um ciclo por abertura**: agrupa as UCs pelo instante, e por grupo espera, faz os pontos T-60/T-10/T-2, aquece e corre o `inscrever` só com as UCs do grupo. Os ciclos a seguir ao primeiro só começam 65 minutos antes da sua abertura; um que já passou da janela (`timeoutEsperaMinutos`) salta-se e diz-se no registo. Desde a R242 o autopiloto (`npm run autopiloto`, ecrã `i`) escreve estas datas na proposta, lidas da lista, **só quando as UCs da proposta abrem em momentos diferentes** (uma UC sem data na lista herda o par global); o diff mostra «· abre AAAA-MM-DD HH:MM» e o config.json só muda com o «sim». |
 | `timeoutEsperaMinutos` | Quanto tempo o bot continua a tentar depois da hora de arranque (por omissão, 45). |
 | `warmupMinutos` / `keepAliveSegundos` | Antecedência para abrir a sessão e intervalo de keep-alive durante o aquecimento (por omissão, 5 min / 30 s). |
@@ -246,7 +246,7 @@ caffeinate -i npm run agendar
 ```
 
 - Liga o portátil à corrente e deixa a tampa aberta (a tampa fechada suspende o Mac, mesmo com `caffeinate`).
-- `agendar` confirma corrente, rede, espaço em disco e `caffeinate` no arranque e em T-60/T-10/T-2; qualquer falha interrompe a inscrição. Um salto de relógio acima de 5 segundos também interrompe o processo.
+- `agendar` confirma corrente, rede, espaço em disco e `caffeinate` no arranque e em T-60/T-10/T-2. O que falhar diz-se por push e repete-se de minuto a minuto; nada disso cancela a inscrição (D470): à hora H tenta-se sempre, até ao fim da janela. Se o relógio do computador saltar mais de 5 segundos, mede-se outra vez o do servidor e continua-se.
 - Se arrancares o `agendar` com dias de antecedência, desde D-14 ele lê uma vez por dia as páginas das tuas UCs (só leitura) e avisa por push se o site mudou de forma que o bot deixe de entender; tens dias para adaptar, em vez de o saber em T-60 (`VIGIA_DIARIA=false` desliga).
 - Desativa as atualizações automáticas do macOS durante a janela.
 - Prefere Ethernet a Wi-Fi e confirma que a data/hora automática está ativada.
@@ -273,7 +273,10 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 
 ```
 ├── src/
-│   ├── agendar.js              # espera pela hora e arranca o inscrever.js (com reinício automático)
+│   ├── agendar.js              # o agendador: o lock, a sessão e uma volta por abertura
+│   ├── cicloAgendado.js        # uma abertura: esperar, verificar, aquecer e inscrever até ao fim da janela
+│   ├── correrInscrever.js / caminhoDoNode.js # lançar o inscrever.js e o Node com que se lança
+│   ├── contrato-cli.js         # a verificação «Página» dos pontos de controlo (só leitura)
 │   ├── inscrever.js            # núcleo do bot
 │   ├── nucleo.js               # navegação, deteção de linhas de turma, screenshots
 │   ├── warmup.js / relogio.js  # sessão aquecida e relógio alinhado com o servidor

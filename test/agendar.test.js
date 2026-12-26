@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { calcularAlvo, correrInscrever } = require('../src/agendar');
+const { calcularAlvo } = require('../src/agendar');
+const { correrInscrever } = require('../src/correrInscrever');
 
 test('calcula o alvo apenas com data e hora válidas', () => {
     const alvo = calcularAlvo({ diaExecucao: '2027-02-15', horaExecucao: '11:00:00' });
@@ -23,24 +24,7 @@ test('main valida configuração antes de calcular o alvo ou aguardar', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
     const main = fonte.slice(fonte.indexOf('async function main('));
     assert.ok(main.indexOf('const config = carregarConfig()') < main.indexOf('const alvo = calcularAlvo(config)'));
-    assert.ok(main.indexOf('const alvo = calcularAlvo(config)') < main.indexOf('await esperarAte(instanteWarmup, offsetServidorMs, { log })'));
-});
-
-test('agendador recusa host ou relógio inseguros antes de iniciar a inscrição', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.ok(main.indexOf('if (!host.ok)') < main.indexOf('const semaforo ='));
-    assert.ok(main.indexOf('if (!semaforo.ok)') < main.indexOf('correrInscrever('));
-    assert.match(main, /NO-GO: relógio do servidor indisponível[\s\S]*?return false;/); // I5a-2b: o NO-GO sai do ciclo com `false` (nunca com `true`)
-    assert.match(main, /NO-GO: host sem condições seguras[^\n]*\n\s*return false;/);
-    assert.match(main, /NO-GO em \$\{semaforo\.ponto\}[^\n]*\n\s*return false;/);
-});
-
-test('R154: o agendador marca a prontidão de cada verificação (Sessão, Horários, Página) e só dá verde se o monitor, o host e as três estiverem ok', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.match(main, /if \(!\(monitorPronto && estadoHost\.ok\)\) return false;/);
-    assert.match(main, /const detalhe = await executarVerificacoesDetalhe\(\);\s*for \(const verificacao of detalhe\.verificacoes\) marcarProntidao\(verificacao\.nome, verificacao\.ok\);\s*return detalhe\.ok;/);
+    assert.ok(main.indexOf('const alvo = calcularAlvo(config)') < main.indexOf('await executarCiclos('));
 });
 
 test('agendador transmite stdout e stderr em tempo real para terminal e log', async () => {
@@ -73,10 +57,4 @@ test('agendador transmite stdout e stderr em tempo real para terminal e log', as
     } finally {
         fs.rmSync(pasta, { recursive: true, force: true });
     }
-});
-
-test('D33: o agendador passa o modo (DRY_RUN) ao push dos pontos de controlo', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.match(main, /verificarComPush\(ponto, \{[^}]*modo: modoDeGravacao\(process\.env\.DRY_RUN\)/);
 });

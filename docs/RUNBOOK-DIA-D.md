@@ -1,13 +1,13 @@
 # Runbook do dia D (de D-7 a D+1)
 
-Para quem vai correr o bot no dia em que abrem as inscrições (a data aparece na lista, coluna «Data Início Inscrições»). Cada passo usa um comando que existe; o resto do contexto está no [README](../README.md). Se um passo falhar, **pára e percebe porquê**: o bot foi feito para não gravar na dúvida, e um alerta vermelho é a ferramenta a funcionar.
+Para quem vai correr o bot no dia em que abrem as inscrições (a data aparece na lista, coluna «Data Início Inscrições»). Cada passo usa um comando que existe; o resto do contexto está no [README](../README.md). Se um passo de preparação falhar, **percebe porquê e resolve-o**: ainda há tempo. No dia, o bot não pára por um aviso: continua a tentar até ao fim da janela, e na dúvida confere a lista antes de voltar a gravar.
 
 Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escrito em `DRY_RUN` grava a sério, e só no dia D); o `.env`, o `auth.json`, o `config.json` e a pasta `capturas/` nunca vão num zip nem numa conversa; uma só sessão, uma só aba, e nenhum outro dispositivo com login no InforEstudante durante a janela.
 
 ## D-7: preparar
 
 1. Muda a palavra-passe do InforEstudante (gate G-3) se o `.env` ou o `auth.json` alguma vez saíram da tua máquina.
-2. Liga o alarme de silêncio: check no Healthchecks.io com ntfy e as variáveis no `.env` ([`HEARTBEAT.md`](HEARTBEAT.md), gate G-6). Sem isto, T-60 fica vermelho e a inscrição é bloqueada.
+2. Liga o alarme de silêncio: check no Healthchecks.io com ntfy e as variáveis no `.env` ([`HEARTBEAT.md`](HEARTBEAT.md), gate G-6). É opcional: sem ele a inscrição corre na mesma, mas ninguém te avisa se o Mac morrer.
 3. Gera a proposta de configuração: `npm run configurar`. Substitui cada «PREENCHER» pelas turmas por ordem de preferência e copia o resultado para o `config.json` à mão (o comando nunca o toca). Define `diaExecucao` e `horaExecucao`.
 4. `npm run preflight -- --login` (lê login, UCs e turmas reais; não grava).
 5. `npm run verificar` (sobreposições de horário na 1.ª opção de cada UC) e `npm run otimizar` (só sugere; não aplica nada).
@@ -19,7 +19,7 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 ## D-1: véspera
 
 1. Corre `npm run ensaio-geral` (tem de dizer **PRONTO**) e repete `npm run preflight -- --login`, `npm run verificar`, `npm run deriva` e `npm run check`. Tudo tem de estar verde.
-2. Testa o telemóvel: `npm run preflight -- --ntfy` (envia um push de teste; confirma que o recebeste). Se usas o email, testa também `npm run preflight -- --email` e confirma que chegou. Com o email ativo e sem a chave no `.env`, o `preflight` falha e o go/no-go de T-60 fica vermelho. Se usas um perfil, corre tudo com `INFORESTUDANTE_PERFIL=<nome>` no `.env`.
+2. Testa o telemóvel: `npm run preflight -- --ntfy` (envia um push de teste; confirma que o recebeste). Se usas o email, testa também `npm run preflight -- --email` e confirma que chegou. Com o email ativo e sem a chave no `.env`, o `preflight` falha e o aviso de T-60 vem amarelo. Se usas um perfil, corre tudo com `INFORESTUDANTE_PERFIL=<nome>` no `.env`.
 3. Confirma `warmupMinutos` e `keepAliveSegundos` no `config.json`, o Mac ligado à corrente e a suspensão desligada.
 4. `npm run limpar` mostra só uma pré-visualização do que apagaria; as evidências de gravação ficam em paz sem `--incluir-evidencias`.
 5. Decide o go/no-go (gate G-5): só vais para o dia D com tudo verde.
@@ -29,10 +29,11 @@ Regras que valem sempre: o bot **simula por omissão** (só o valor `false` escr
 1. Manhã: `npm run verificar` outra vez, e `npm run preflight -- --login`.
 2. Escreve `DRY_RUN` com o valor `false` no `.env` (sem isso o bot só simula).
 3. Bem antes da hora: `caffeinate -i npm run agendar`. Confirma no registo do arranque e no 1.º push (T-60) a palavra **GRAVAÇÃO REAL**; se disser **SIMULAÇÃO**, o `.env` não está como pensas: pára e corrige.
-4. Em T-60, T-10 e T-2 chega um push **VERDE** ou **VERMELHO**. Vermelho bloqueia a inscrição de propósito: não tentes forçar; vê a causa (`npm run preflight -- --login`, rede, corrente, heartbeat) e decide.
-5. Não uses o InforEstudante noutro dispositivo: um login noutro sítio invalida a sessão do bot.
-6. Se tiveres de parar, um só Ctrl-C e espera: o bot acaba de escrever o `estado.json`. Não matas o processo à força.
-7. Se o bot parou ou algo ficou incerto: `npm run estado`. Uma UC **incerta** (gravou e não confirmou) nunca se regrava às cegas: abre a lista no site, vê a coluna «Turmas» e só depois decide; o bot reconcilia sozinho com a lista na ronda seguinte. Não apagues registos de `estado.json` sem teres verificado à mão.
+4. Em T-60, T-10 e T-2 chega um push. **VERDE**: está tudo bem. **AMARELO**: algo falhou (o push diz o quê: rede, corrente, sessão, páginas); o bot repete a verificação, avisa-te quando voltar a estar bem e à hora H tenta na mesma. Resolve o que puderes e fica por perto. **VERMELHO**: o site recusou a tua palavra-passe; corrige-a nas Configurações, e o bot volta a tentar sozinho.
+5. Se o Mac esteve desligado à hora H, liga-o e arranca o agendador na mesma: ele tenta logo, pelo menos durante 5 minutos.
+6. Não uses o InforEstudante noutro dispositivo: um login noutro sítio invalida a sessão do bot.
+7. Se tiveres de parar, um só Ctrl-C e espera: o bot acaba de escrever o `estado.json`. Não matas o processo à força.
+8. Se o bot parou ou algo ficou incerto: `npm run estado`. Uma UC **incerta** (gravou e não confirmou) nunca se regrava às cegas: abre a lista no site, vê a coluna «Turmas» e só depois decide; o bot reconcilia sozinho com a lista na ronda seguinte. Não apagues registos de `estado.json` sem teres verificado à mão.
 
 ## D+1: depois
 

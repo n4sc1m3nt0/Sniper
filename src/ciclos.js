@@ -11,7 +11,35 @@ const FORMATO_DO_DIA = /^\d{4}-\d{2}-\d{2}$/;
 const FORMATO_DA_HORA = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
 
 /**
- * O instante local de um dia e uma hora, com as mesmas recusas de sempre (formato, data de calendário, hora local que existe).
+ * R545 (D471): o dia e a hora do `config.json` são os do InforEstudante, a hora de Portugal continental. Antes liam-se no fuso do computador: num Mac com o
+ * fuso dos Açores o bot disparava uma hora depois da abertura, e com o de Madrid uma hora antes.
+ */
+const FUSO_DE_COIMBRA = 'Europe/Lisbon';
+const RELOGIO = new Intl.DateTimeFormat('en-GB', { timeZone: FUSO_DE_COIMBRA, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+
+/** O que o relógio de Coimbra marca num instante, lido como se fosse UTC. @param {number} ms */
+function paredeDeCoimbra(ms) {
+    /** @type {Record<string, number>} */
+    const p = {};
+    for (const { type, value } of RELOGIO.formatToParts(new Date(ms))) p[type] = Number(value);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+
+/**
+ * O instante de um dia (AAAA-MM-DD) e de uma hora (HH:MM ou HH:MM:SS) em Coimbra; `null` se essa hora não existe (a que se salta na mudança para a hora de verão).
+ * @param {string} dia @param {string} hora
+ * @returns {Date | null}
+ */
+function instanteDeCoimbra(dia, hora) {
+    const parede = Date.parse(`${dia}T${hora.length === 5 ? `${hora}:00` : hora}Z`);
+    if (Number.isNaN(parede)) return null;
+    let t = parede;
+    for (let i = 0; i < 2; i++) t += parede - paredeDeCoimbra(t);
+    return paredeDeCoimbra(t) === parede ? new Date(t) : null;
+}
+
+/**
+ * O instante de um dia e uma hora em Coimbra, com as mesmas recusas de sempre (formato, data de calendário, hora que existe).
  * @param {unknown} diaExecucao @param {unknown} horaExecucao
  * @returns {Date}
  */
@@ -21,17 +49,12 @@ function alvoDe(diaExecucao, horaExecucao) {
     }
     if (!FORMATO_DO_DIA.test(diaExecucao)) throw new Error('diaExecucao inválido; usa o formato AAAA-MM-DD.');
     if (!FORMATO_DA_HORA.test(horaExecucao)) throw new Error('horaExecucao inválida; usa o formato HH:MM ou HH:MM:SS.');
-    const alvo = new Date(`${diaExecucao}T${horaExecucao}`);
     const dataUTC = new Date(`${diaExecucao}T00:00:00.000Z`);
-    if (Number.isNaN(alvo.getTime()) || Number.isNaN(dataUTC.getTime()) || dataUTC.toISOString().slice(0, 10) !== diaExecucao) {
+    if (Number.isNaN(dataUTC.getTime()) || dataUTC.toISOString().slice(0, 10) !== diaExecucao) {
         throw new Error('diaExecucao não é uma data de calendário válida.');
     }
-    const [ano, mes, dia] = diaExecucao.split('-').map(Number);
-    const [hora, minuto, segundo = 0] = horaExecucao.split(':').map(Number);
-    if (alvo.getFullYear() !== ano || alvo.getMonth() + 1 !== mes || alvo.getDate() !== dia ||
-        alvo.getHours() !== hora || alvo.getMinutes() !== minuto || alvo.getSeconds() !== segundo) {
-        throw new Error('diaExecucao/horaExecucao não correspondem a uma hora local válida.');
-    }
+    const alvo = instanteDeCoimbra(diaExecucao, horaExecucao); // R545: a hora de Coimbra, não a do computador
+    if (!alvo) throw new Error('diaExecucao/horaExecucao não correspondem a uma hora válida em Portugal continental.');
     return alvo;
 }
 
@@ -73,8 +96,8 @@ function envDoCiclo({ alvo, ucs, offsetServidorMs, keepAliveSegundos, incertezaM
 }
 
 /**
- * Corre os ciclos por ordem, um de cada vez. Um ciclo que falha (ou lança) não impede os seguintes, mas o conjunto não é ok. Com vários ciclos, um que já passou
- * além da janela (`janelaMs` depois do alvo) salta-se, diz-se no registo e conta como não feito; com um só ciclo nunca se salta (o comportamento de sempre).
+ * Corre os ciclos por ordem, um de cada vez. Um ciclo que falha (ou lança) não impede os seguintes, mas o conjunto não é ok. Um que já passou além da janela
+ * (`janelaMs` depois do alvo) salta-se, diz-se no registo e conta como não feito (R545: também quando é o único, senão um config antigo abria o site à toa).
  * @param {{ ciclos: Ciclo[], executar: (ciclo: Ciclo, indice: number, total: number) => Promise<boolean>, agora?: () => number, janelaMs: number, log: (texto: string) => void }} pedido
  * @returns {Promise<{ ok: boolean, estados: ('feito' | 'falhou' | 'passou')[] }>}
  */
@@ -83,7 +106,7 @@ async function executarCiclos({ ciclos, executar, agora = Date.now, janelaMs, lo
     const estados = [];
     for (const [i, ciclo] of ciclos.entries()) {
         const nomes = ciclo.ucs ? ciclo.ucs.join(', ') : 'todas as UCs';
-        if (ciclos.length > 1 && agora() > ciclo.alvo.getTime() + janelaMs) {
+        if (agora() > ciclo.alvo.getTime() + janelaMs) {
             log(`Ciclo ${i + 1}/${ciclos.length} (${nomes}): a abertura ${ciclo.alvo.toISOString()} já passou além da janela; não o corro.`);
             estados.push('passou');
             continue;
@@ -95,4 +118,4 @@ async function executarCiclos({ ciclos, executar, agora = Date.now, janelaMs, lo
     return { ok: estados.every(e => e === 'feito'), estados };
 }
 
-module.exports = { alvoDe, planearCiclos, envDoCiclo, executarCiclos };
+module.exports = { instanteDeCoimbra, alvoDe, planearCiclos, envDoCiclo, executarCiclos };

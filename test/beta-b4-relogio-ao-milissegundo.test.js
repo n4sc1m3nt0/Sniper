@@ -79,6 +79,6 @@ test('B4: uma amostra incoerente (Date que volta atrás, outro servidor do balan
 });
 
 test('B4: o agendador escreve a incerteza ao lado do desvio', () => {
-    const fonte = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
+    const fonte = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8');
     assert.match(fonte, /incertezaMs/);
 });

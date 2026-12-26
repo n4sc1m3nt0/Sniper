@@ -317,34 +317,44 @@
       "ramosCobertos": 19
     },
     "src/agendar.js": {
-      "linhas": 89.2,
-      "ramos": 73.3,
-      "ramosCobertos": 44
+      "linhas": 96.4,
+      "ramos": 91,
+      "ramosCobertos": 51
+    },
+    "src/alertaDoSite.js": {
+      "linhas": 100,
+      "ramos": 94.7,
+      "ramosCobertos": 18
+    },
+    "src/alertasDePublicacao.js": {
+      "linhas": 100,
+      "ramos": 90.6,
+      "ramosCobertos": 29
     },
     "src/alertasDoVigia.js": {
       "linhas": 100,
       "ramos": 94,
-      "ramosCobertos": 63
+      "ramosCobertos": 93
     },
     "src/anonimizar.js": {
-      "linhas": 95,
+      "linhas": 95.2,
       "ramos": 96.2,
       "ramosCobertos": 152
     },
     "src/aplicarProposta.js": {
-      "linhas": 97,
-      "ramos": 91.6,
-      "ramosCobertos": 66
+      "linhas": 97.1,
+      "ramos": 93.8,
+      "ramosCobertos": 76
     },
     "src/autopiloto-cli.js": {
-      "linhas": 62.3,
-      "ramos": 76,
-      "ramosCobertos": 19
+      "linhas": 91.9,
+      "ramos": 77.5,
+      "ramosCobertos": 45
     },
     "src/autopiloto.js": {
       "linhas": 100,
-      "ramos": 90.6,
-      "ramosCobertos": 97
+      "ramos": 92.2,
+      "ramosCobertos": 215
     },
     "src/caca-cli.js": {
       "linhas": 96.9,
@@ -363,33 +373,63 @@
     },
     "src/calendario.js": {
       "linhas": 100,
-      "ramos": 73.1,
-      "ramosCobertos": 30
+      "ramos": 76.1,
+      "ramosCobertos": 32
     },
     "src/calendarioIcs.js": {
       "linhas": 100,
       "ramos": 95.8,
       "ramosCobertos": 23
     },
+    "src/calibracao.js": {
+      "linhas": 100,
+      "ramos": 94.1,
+      "ramosCobertos": 16
+    },
+    "src/caminhoDoNode.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 12
+    },
     "src/capturar.js": {
-      "linhas": 95.7,
+      "linhas": 95.9,
       "ramos": 73.1,
       "ramosCobertos": 30
     },
+    "src/cenarios.js": {
+      "linhas": 100,
+      "ramos": 78.4,
+      "ramosCobertos": 40
+    },
+    "src/cicloAgendado.js": {
+      "linhas": 94.1,
+      "ramos": 89.7,
+      "ramosCobertos": 131
+    },
     "src/cicloDeInscricao.js": {
-      "linhas": 82.8,
-      "ramos": 68.2,
-      "ramosCobertos": 28
+      "linhas": 92.1,
+      "ramos": 87.7,
+      "ramosCobertos": 43
     },
     "src/ciclos.js": {
-      "linhas": 97.9,
-      "ramos": 95.9,
-      "ramosCobertos": 47
+      "linhas": 100,
+      "ramos": 96.4,
+      "ramosCobertos": 54
+    },
+    "src/compatibilidade-cli.js": {
+      "linhas": 89,
+      "ramos": 42.8,
+      "ramosCobertos": 3
+    },
+    "src/compatibilidade.js": {
+      "linhas": 100,
+      "ramos": 90.9,
+      "ramosCobertos": 50
     },
     "src/config.js": {
-      "linhas": 94.8,
-      "ramos": 89.4,
-      "ramosCobertos": 119
+      "linhas": 95,
+      "ramos": 91.2,
+      "ramosCobertos": 125
     },
     "src/configurar-cli.js": {
       "linhas": 36.3,
@@ -401,23 +441,33 @@
       "ramos": 95.4,
       "ramosCobertos": 42
     },
+    "src/contrato-cli.js": {
+      "linhas": 95.7,
+      "ramos": 75,
+      "ramosCobertos": 15
+    },
+    "src/correrInscrever.js": {
+      "linhas": 100,
+      "ramos": 92.3,
+      "ramosCobertos": 24
+    },
     "src/custosDoDia.js": {
       "linhas": 100,
       "ramos": 96.2,
-      "ramosCobertos": 129
+      "ramosCobertos": 130
     },
     "src/datasLista.js": {
       "linhas": 100,
-      "ramos": 92.8,
-      "ramosCobertos": 39
+      "ramos": 95.9,
+      "ramosCobertos": 47
     },
     "src/deriva.js": {
-      "linhas": 39.7,
+      "linhas": 41.1,
       "ramos": 100,
       "ramosCobertos": 10
     },
     "src/diagnostico.js": {
-      "linhas": 84.2,
+      "linhas": 84.6,
       "ramos": 55.5,
       "ramosCobertos": 10
     },
@@ -428,7 +478,7 @@
     },
     "src/diferencaDeRetratos.js": {
       "linhas": 100,
-      "ramos": 95.7,
+      "ramos": 97.1,
       "ramosCobertos": 68
     },
     "src/email.js": {
@@ -436,15 +486,25 @@
       "ramos": 92,
       "ramosCobertos": 23
     },
+    "src/ensaio-geral-cli.js": {
+      "linhas": 72.2,
+      "ramos": 71.8,
+      "ramosCobertos": 23
+    },
     "src/ensaioCaos.js": {
-      "linhas": 56.5,
+      "linhas": 72.2,
       "ramos": 76.4,
-      "ramosCobertos": 13
+      "ramosCobertos": 17
     },
     "src/ensaioEstado.js": {
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 15
+    },
+    "src/ensaioGeral.js": {
+      "linhas": 98.8,
+      "ramos": 89.6,
+      "ramosCobertos": 112
     },
     "src/erros.js": {
       "linhas": 100,
@@ -467,14 +527,14 @@
       "ramosCobertos": 25
     },
     "src/estado.js": {
-      "linhas": 92.8,
+      "linhas": 93.1,
       "ramos": 84.3,
       "ramosCobertos": 27
     },
     "src/estadoAgendador.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 37
+      "ramosCobertos": 41
     },
     "src/estadoHttp.js": {
       "linhas": 100,
@@ -482,19 +542,19 @@
       "ramosCobertos": 14
     },
     "src/evidencia.js": {
-      "linhas": 96.9,
-      "ramos": 68.4,
-      "ramosCobertos": 13
+      "linhas": 97.1,
+      "ramos": 70,
+      "ramosCobertos": 14
     },
     "src/exportarPagina.js": {
-      "linhas": 35.8,
+      "linhas": 36.1,
       "ramos": 100,
       "ramosCobertos": 1
     },
     "src/fonteBrowser.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 8
+      "ramosCobertos": 10
     },
     "src/fonteReplay.js": {
       "linhas": 100,
@@ -502,12 +562,22 @@
       "ramosCobertos": 5
     },
     "src/heartbeat.js": {
-      "linhas": 97.2,
+      "linhas": 97.4,
       "ramos": 91.1,
       "ramosCobertos": 31
     },
+    "src/historico-releases.js": {
+      "linhas": 99,
+      "ramos": 94.5,
+      "ramosCobertos": 70
+    },
+    "src/horaHManual.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 13
+    },
     "src/horarios.js": {
-      "linhas": 88.3,
+      "linhas": 90.5,
       "ramos": 96.7,
       "ramosCobertos": 60
     },
@@ -526,6 +596,11 @@
       "ramos": 89.7,
       "ramosCobertos": 35
     },
+    "src/icsDaProposta.js": {
+      "linhas": 100,
+      "ramos": 75,
+      "ramosCobertos": 12
+    },
     "src/indisponiveis.js": {
       "linhas": 100,
       "ramos": 92.6,
@@ -534,26 +609,26 @@
     "src/inscrever.js": {
       "linhas": 100,
       "ramos": 97.4,
-      "ramosCobertos": 189
+      "ramosCobertos": 212
     },
     "src/inscricaoPorOpcoes.js": {
-      "linhas": 97.6,
-      "ramos": 95.2,
-      "ramosCobertos": 40
+      "linhas": 97.7,
+      "ramos": 95.7,
+      "ramosCobertos": 45
     },
     "src/inscricaoPorPerfis.js": {
-      "linhas": 97.8,
-      "ramos": 87.3,
+      "linhas": 100,
+      "ramos": 93.2,
       "ramosCobertos": 69
     },
     "src/latencia.js": {
       "linhas": 100,
-      "ramos": 85.7,
-      "ramosCobertos": 12
+      "ramos": 87.5,
+      "ramosCobertos": 14
     },
     "src/leitorIcs.js": {
       "linhas": 98.9,
-      "ramos": 91.9,
+      "ramos": 92.3,
       "ramosCobertos": 206
     },
     "src/ler-plataforma-cli.js": {
@@ -582,19 +657,29 @@
       "ramosCobertos": 1
     },
     "src/lock.js": {
-      "linhas": 98,
-      "ramos": 89.4,
-      "ramosCobertos": 69
+      "linhas": 98.3,
+      "ramos": 91,
+      "ramosCobertos": 91
     },
     "src/login.js": {
-      "linhas": 84.7,
-      "ramos": 70,
-      "ramosCobertos": 7
+      "linhas": 90.2,
+      "ramos": 88.4,
+      "ramosCobertos": 23
     },
     "src/maquinaEstados.js": {
       "linhas": 100,
       "ramos": 96,
       "ramosCobertos": 49
+    },
+    "src/medir-abertura-cli.js": {
+      "linhas": 52.5,
+      "ramos": 88.8,
+      "ramosCobertos": 8
+    },
+    "src/medir-abertura.js": {
+      "linhas": 100,
+      "ramos": 89.1,
+      "ramosCobertos": 74
     },
     "src/medir-espaco-cli.js": {
       "linhas": 100,
@@ -604,57 +689,67 @@
     "src/modo.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 10
+      "ramosCobertos": 11
     },
     "src/notificacoes.js": {
-      "linhas": 98.3,
+      "linhas": 98.8,
       "ramos": 88.8,
       "ramosCobertos": 16
     },
     "src/nucleo.js": {
-      "linhas": 93.1,
-      "ramos": 81.5,
-      "ramosCobertos": 53
+      "linhas": 93.8,
+      "ramos": 83.3,
+      "ramosCobertos": 60
+    },
+    "src/ordemDasUCs.js": {
+      "linhas": 100,
+      "ramos": 85.7,
+      "ramosCobertos": 30
     },
     "src/otimizador.js": {
-      "linhas": 99.3,
+      "linhas": 99.4,
       "ramos": 93.8,
-      "ramosCobertos": 152
+      "ramosCobertos": 159
     },
     "src/otimizar.js": {
-      "linhas": 72.3,
+      "linhas": 100,
       "ramos": 76.9,
-      "ramosCobertos": 30
+      "ramosCobertos": 42
     },
     "src/pausaEntreRondas.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 9
+      "ramosCobertos": 18
     },
     "src/pontosControlo.js": {
-      "linhas": 97.6,
-      "ramos": 89.3,
-      "ramosCobertos": 42
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 81
     },
     "src/posmortem.js": {
       "linhas": 100,
-      "ramos": 93.1,
-      "ramosCobertos": 41
+      "ramos": 93.4,
+      "ramosCobertos": 43
+    },
+    "src/preferenciasSimples.js": {
+      "linhas": 100,
+      "ramos": 87.7,
+      "ramosCobertos": 86
     },
     "src/preflight.js": {
       "linhas": 100,
       "ramos": 95.6,
-      "ramosCobertos": 87
+      "ramosCobertos": 96
     },
     "src/processos.js": {
       "linhas": 100,
-      "ramos": 75,
+      "ramos": 100,
       "ramosCobertos": 6
     },
     "src/prontidao-cli.js": {
-      "linhas": 95.5,
+      "linhas": 96.1,
       "ramos": 90,
-      "ramosCobertos": 27
+      "ramosCobertos": 33
     },
     "src/prontidao.js": {
       "linhas": 100,
@@ -668,23 +763,28 @@
     },
     "src/proposta.js": {
       "linhas": 100,
-      "ramos": 95,
-      "ramosCobertos": 97
+      "ramos": 96.3,
+      "ramosCobertos": 132
     },
     "src/propostaVsRetrato.js": {
       "linhas": 100,
-      "ramos": 93.1,
-      "ramosCobertos": 27
+      "ramos": 93.5,
+      "ramosCobertos": 29
     },
     "src/relatorio.js": {
       "linhas": 100,
       "ramos": 83.3,
       "ramosCobertos": 15
     },
+    "src/releases.js": {
+      "linhas": 100,
+      "ramos": 90.2,
+      "ramosCobertos": 37
+    },
     "src/relogio.js": {
       "linhas": 100,
-      "ramos": 80,
-      "ramosCobertos": 8
+      "ramos": 92,
+      "ramosCobertos": 23
     },
     "src/resiliencia.js": {
       "linhas": 100,
@@ -721,6 +821,11 @@
       "ramos": 100,
       "ramosCobertos": 12
     },
+    "src/segundoCaminho.js": {
+      "linhas": 77.8,
+      "ramos": 100,
+      "ramosCobertos": 18
+    },
     "src/selecaoDeUCs.js": {
       "linhas": 100,
       "ramos": 100,
@@ -731,30 +836,45 @@
       "ramos": 100,
       "ramosCobertos": 15
     },
+    "src/situacao.js": {
+      "linhas": 100,
+      "ramos": 89,
+      "ramosCobertos": 57
+    },
     "src/telemetria.js": {
       "linhas": 100,
       "ramos": 50,
       "ramosCobertos": 9
     },
     "src/testarFluxoSemelhante.js": {
-      "linhas": 27.4,
+      "linhas": 90.5,
       "ramos": 100,
-      "ramosCobertos": 1
+      "ramosCobertos": 26
     },
     "src/turmaNaLista.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 5
+      "ramosCobertos": 6
     },
     "src/turmasDaPagina.js": {
       "linhas": 100,
-      "ramos": 94.4,
-      "ramosCobertos": 34
+      "ramos": 97.3,
+      "ramosCobertos": 37
+    },
+    "src/universoDoRetrato.js": {
+      "linhas": 100,
+      "ramos": 73.6,
+      "ramosCobertos": 28
     },
     "src/verificar.js": {
-      "linhas": 24.8,
+      "linhas": 83.8,
       "ramos": 100,
-      "ramosCobertos": 1
+      "ramosCobertos": 17
+    },
+    "src/versaoNoDisco.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 15
     },
     "src/vigia.js": {
       "linhas": 100,
@@ -766,10 +886,15 @@
       "ramos": 92.3,
       "ramosCobertos": 12
     },
+    "src/vigiaDiaria.js": {
+      "linhas": 100,
+      "ramos": 87.2,
+      "ramosCobertos": 48
+    },
     "src/vigiaLeituras.js": {
       "linhas": 100,
-      "ramos": 82.7,
-      "ramosCobertos": 24
+      "ramos": 87.5,
+      "ramosCobertos": 28
     },
     "src/warmup.js": {
       "linhas": 100,

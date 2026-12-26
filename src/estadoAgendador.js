@@ -79,4 +79,12 @@ function criarEstadoAgendador({ caminho = caminhoEstadoAgendador(), agora = Date
     };
 }
 
-module.exports = { criarEstadoAgendador, caminhoEstadoAgendador };
+/** R545: porque é que o agendador parou da última vez, e quando; `null` se não parou ou não se lê. @param {string} [caminho] @returns {{ motivo: string, emMs: number } | null} */
+function lerMotivoDaParagem(caminho = caminhoEstadoAgendador()) {
+    try {
+        const { fase, motivo, atualizadoEm } = JSON.parse(fs.readFileSync(caminho, 'utf8'));
+        return fase === 'parado' && typeof motivo === 'string' ? { motivo, emMs: Date.parse(atualizadoEm) } : null;
+    } catch (_) { return null; }
+}
+
+module.exports = { criarEstadoAgendador, caminhoEstadoAgendador, lerMotivoDaParagem };

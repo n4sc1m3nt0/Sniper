@@ -19,6 +19,8 @@ const { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, c
 const { verificarFicheiro } = require('./assinatura.js');
 const { agendadorAtivo, caminhoDaSessao, donoVivo } = require('../src/lock.js');
 const { momentosPorUC } = require('../src/config.js');
+const { instanteDeCoimbra } = require('../src/ciclos.js');
+const { caminhoEstavelDoNode } = require('../src/caminhoDoNode.js');
 const { FICHEIROS_DO_DONO, nomesDoDono, copiar, temDados } = require('./dados-do-dono.js');
 const { lerAcesso, trocarChaveAntiga, pedirJsonReal } = require('./ligar.js');
 
@@ -26,6 +28,9 @@ const ETIQUETA = 'pt.sniper.agendar';
 /** Perto da hora H não se mexe na instalação: de 3 h antes a 2 h depois de cada abertura. */
 const ANTES_DA_HORA_H_MS = 3 * 3600_000;
 const DEPOIS_DA_HORA_H_MS = 2 * 3600_000;
+
+/** R545: o Homebrew apaga a pasta da versão antiga do Node quando o atualiza; o arranque automático passa a guardar o atalho. @param {string} plist @param {string} [node] @returns {string} */
+const nodeQueFica = (plist, node = caminhoEstavelDoNode()) => plist.replace(/<string>[^<]*\/Cellar\/node[^<]*\/bin\/node<\/string>/, () => `<string>${escaparXml(node)}</string>`);
 
 /** @param {string} comando @param {string[]} args @param {{ cwd?: string }} [opcoes] */
 function executarReal(comando, args, opcoes = {}) {
@@ -55,7 +60,7 @@ function obraEsquecida(obra, agora) {
 
 const escaparXml = (/** @type {string} */ t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
-/** As aberturas do `config.json` e dos perfis em `configs/`, como instantes locais. Uma que não se lê não conta. @param {string} raiz */
+/** As aberturas do `config.json` e dos perfis em `configs/`, como instantes (hora de Coimbra, R545). Uma que não se lê não conta. @param {string} raiz */
 function aberturas(raiz) {
     const ficheiros = [path.join(raiz, 'config.json')];
     try { for (const n of fs.readdirSync(path.join(raiz, 'configs'))) if (n.endsWith('.json') && !n.endsWith('.estado.json')) ficheiros.push(path.join(raiz, 'configs', n)); } catch { /* sem perfis */ }
@@ -68,8 +73,8 @@ function aberturas(raiz) {
         const pares = momentos.length ? momentos : [{ dia: config?.diaExecucao, hora: config?.horaExecucao }];
         for (const { dia, hora } of pares) {
             if (typeof dia !== 'string' || typeof hora !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^\d{2}:\d{2}(?::\d{2})?$/.test(hora)) continue;
-            const d = new Date(`${dia}T${hora.length === 5 ? `${hora}:00` : hora}`);
-            if (!Number.isNaN(d.getTime())) instantes.push(d);
+            const d = instanteDeCoimbra(dia, hora);
+            if (d) instantes.push(d);
         }
     }
     return instantes;
@@ -196,7 +201,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     else escrever(`Não consegui apontar o comando «sniper» para a versão nova: corre «node "${path.join(destino, 'scripts', 'instalar-comando.js')}"».`);
     if (automacaoDaqui && textoDoPlist !== null) {
         const destinoXml = escaparXml(destino);
-        const novo = textoDoPlist.split(`<string>${raizXml}</string>`).join(`<string>${destinoXml}</string>`).split(`<string>${raizXml}/`).join(`<string>${destinoXml}/`);
+        const novo = nodeQueFica(textoDoPlist.split(`<string>${raizXml}</string>`).join(`<string>${destinoXml}</string>`).split(`<string>${raizXml}/`).join(`<string>${destinoXml}/`));
         const provisorio = `${plist}.${process.pid}.tmp`;
         fs.writeFileSync(provisorio, novo, { mode: 0o644 });
         fs.renameSync(provisorio, plist);
@@ -239,4 +244,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { atualizar, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };
+module.exports = { atualizar, nodeQueFica, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };

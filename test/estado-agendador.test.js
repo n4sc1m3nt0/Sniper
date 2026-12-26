@@ -88,12 +88,13 @@ test('agendar.js usa-o só como canal de saída: escreve em todas as fases e nad
     const main = fonte.slice(fonte.indexOf('async function main('));
     assert.match(fonte, /require\('\.\/estadoAgendador'\)/);
     assert.match(main, /criarEstadoAgendador\(/);
-    for (const fase of ['arranque', 'inscrever']) assert.match(main, new RegExp(`fase: '${fase}'`), fase);
+    const ciclo = fs.readFileSync(path.join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8');
+    for (const fase of ['arranque', 'espera', 'pontos', 'inscrever']) assert.match(ciclo, new RegExp(`fase: '${fase}'`), fase);
     assert.match(main, /fase: sucesso \? 'terminado' : 'parado'/);
-    assert.ok(main.indexOf("fase: 'arranque'") < main.indexOf('esperarCondicoesDeArranque('), 'a fase de arranque é escrita antes de esperar');
-    assert.ok(main.indexOf("fase: 'inscrever'") < main.indexOf('correrInscrever('), 'a fase «inscrever» é escrita antes do inscrever.js');
+    assert.ok(ciclo.indexOf("fase: 'arranque'") < ciclo.indexOf('await esperarCondicoesDeArranque('), 'a fase de arranque é escrita antes de esperar');
+    assert.ok(ciclo.indexOf("fase: 'inscrever'") < ciclo.indexOf('await correrInscrever('), 'a fase «inscrever» é escrita antes do inscrever.js');
     assert.ok(main.indexOf("fase: sucesso ? 'terminado' : 'parado'") > main.indexOf('} finally {'), 'o fim está no finally');
-    assert.doesNotMatch(main.slice(main.indexOf('criarEstadoAgendador(')), /estadoAgendador\.atualizar\([^)]*(config\.|process\.env|heartbeat|ntfy)/i, 'nada de config, ambiente ou monitor no ficheiro');
+    for (const texto of [main.slice(main.indexOf('criarEstadoAgendador(')), ciclo]) assert.doesNotMatch(texto, /estadoAgendador\.atualizar\([^)]*(config\.|process\.env|heartbeat|ntfy)/i, 'nada de config, ambiente ou monitor no ficheiro');
 });
 
 test('o ficheiro está no .gitignore (nunca vai num zip nem para o repositório)', () => {

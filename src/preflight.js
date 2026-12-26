@@ -1,5 +1,7 @@
 const fs = require('node:fs');
-const { lerConfig, caminhoConfig } = require('./config');
+const { lerConfig, caminhoConfig, perfisDaUC } = require('./config');
+const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
+const { loginFoiRecusado, CODIGO_LOGIN_RECUSADO } = require('./login');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { enviarNtfy } = require('./notificacoes');
 const { enviarEmail, VARIAVEL_CHAVE } = require('./email');
@@ -78,12 +80,32 @@ async function testarCanaisAlerta({ config, testarNtfy = false, testarEmail = fa
     }
 }
 
+/**
+ * R545: o que falta e custa a inscrição (a UC não aparece, a 1.ª opção não existe, ou nenhuma opção de um tipo de aula existe) e o que só é uma reserva a menos.
+ * @param {{ uc: string, existe: boolean, turmas: { codigo: string, existe: boolean }[] }[]} resultados @param {any[]} ucs as do config
+ */
+function faltasDoLogin(resultados, ucs) {
+    /** @type {{ texto: string, grave: boolean }[]} */
+    const faltas = [];
+    for (const r of resultados) {
+        if (!r.existe) { faltas.push({ texto: `UC ${r.uc}`, grave: true }); continue; }
+        const ausentes = new Set(r.turmas.filter(t => !t.existe).map(t => t.codigo));
+        const grupos = perfisDaUC(ucs.find(u => u.nome === r.uc));
+        for (const codigo of ausentes) {
+            const grave = grupos.some(({ opcoes }) => opcoes.includes(codigo) && (opcoes[0] === codigo || opcoes.every((/** @type {string} */ o) => ausentes.has(o))));
+            faltas.push({ texto: `${r.uc}: turma ${codigo}`, grave });
+        }
+    }
+    return faltas;
+}
+
 async function main(args = process.argv.slice(2), env = process.env) {
     const verificarLogin = args.includes('--login');
     const testarNtfy = args.includes('--ntfy');
     const testarEmail = args.includes('--email');
     /** @type {{ nome: string, estado: string, detalhe: string }[]} */
     const verificacoes = [];
+    let loginRecusado = false;
     const registar = (/** @type {string} */ nome, /** @type {string} */ estado, detalhe = '') => {
         verificacoes.push({ nome, estado, detalhe });
         console.log(`[${estado}] ${nome}${detalhe ? ` — ${detalhe}` : ''}`);
@@ -91,7 +113,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
     let config;
     try {
-        config = lerConfig();
+        config = selecionarUCs(lerConfig(), env[VARIAVEL_DAS_UCS]); // R545: o agendador verifica só as UCs da abertura que está a preparar
         registar('Configuração', 'OK', `${config.unidadesCurriculares.length} UC(s), sem placeholders; ficheiro ${caminhoConfig()}`);
     } catch (err) {
         registar('Configuração', 'FALHA', /** @type {Error} */ (err).message);
@@ -123,12 +145,13 @@ async function main(args = process.argv.slice(2), env = process.env) {
                 for (const uc of resultados) {
                     console.log(`    ${uc.uc}: coluna "Turmas" da lista = ${uc.naLista === null || uc.naLista === undefined ? 'não consegui ler' : JSON.stringify(uc.naLista)}`);
                 }
-                const ausentes = resultados.flatMap(uc => [
-                    ...(!uc.existe ? [`UC ${uc.uc}`] : []),
-                    ...uc.turmas.filter(t => !t.existe).map(t => `${uc.uc}: turma ${t.codigo}`)
-                ]);
-                registar('Login real e turmas', ausentes.length ? 'FALHA' : 'OK', ausentes.length ? `não encontradas: ${ausentes.join('; ')}` : 'login, UCs e códigos encontrados');
+                const faltas = faltasDoLogin(resultados, config.unidadesCurriculares);
+                const lista = faltas.map(f => f.texto).join('; ');
+                if (faltas.some(f => f.grave)) registar('Login real e turmas', 'FALHA', `não encontradas: ${lista}`);
+                else if (faltas.length) registar('Login real e turmas', 'AVISO', `opções de reserva que não existem: ${lista}`);
+                else registar('Login real e turmas', 'OK', 'login, UCs e códigos encontrados');
             } catch (err) {
+                loginRecusado = loginFoiRecusado(err);
                 registar('Login real e turmas', 'FALHA', /** @type {Error} */ (err).message);
             }
         }
@@ -143,7 +166,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
 
     const falhas = verificacoes.filter(v => v.estado === 'FALHA').length;
     console.log(`\nPreflight concluído: ${falhas ? `${falhas} falha(s)` : 'sem falhas'}.`);
-    return falhas ? 1 : 0;
+    return loginRecusado ? CODIGO_LOGIN_RECUSADO : falhas ? 1 : 0;
 }
 
 if (require.main === module) {
@@ -153,4 +176,4 @@ if (require.main === module) {
     main().then(codigo => { process.exitCode = codigo; }).catch(err => { console.error(err); process.exitCode = 1; });
 }
 
-module.exports = { verificarAmbiente, testarLoginReal, testarCanaisAlerta, main };
+module.exports = { faltasDoLogin, verificarAmbiente, testarLoginReal, testarCanaisAlerta, main };

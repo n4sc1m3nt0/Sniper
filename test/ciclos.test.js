@@ -63,7 +63,7 @@ test('um ciclo que falha (ou lança) não impede os seguintes, mas o conjunto n�
     assert.deepEqual(r, { ok: false, estados: ['falhou', 'falhou', 'feito'] });
 });
 
-test('com vários ciclos, um que já passou além da janela salta-se (diz-se no registo) e conta como não feito; com um só ciclo nunca se salta', async () => {
+test('um ciclo que já passou além da janela salta-se (diz-se no registo) e conta como não feito; R545: também quando é o único', async () => {
     const linhas = [];
     const corridos = [];
     const r = await executarCiclos({ ciclos: [ciclo(1000, ['A']), ciclo(900_000, ['B'])], agora: () => 600_000, janelaMs: 100_000, log: l => linhas.push(l), executar: async c => { corridos.push(c.ucs); return true; } });
@@ -71,35 +71,18 @@ test('com vários ciclos, um que já passou além da janela salta-se (diz-se no 
     assert.deepEqual(r, { ok: false, estados: ['passou', 'feito'] });
     assert.ok(linhas.some(l => /passou/.test(l) && /A/.test(l)));
     const so = await executarCiclos({ ciclos: [ciclo(1000, null)], agora: () => 9_999_999, janelaMs: 10, log: () => {}, executar: async () => true });
-    assert.deepEqual(so, { ok: true, estados: ['feito'] });
+    assert.deepEqual(so, { ok: false, estados: ['passou'] }, 'o arranque automático corre a cada entrada no Mac: um config de outro semestre não abre o site');
 });
 
-// ---- o `main` do agendador (não é injetável: como os outros testes do agendador, lê-se o código) ----
+// ---- o `main` do agendador: o plano e a ordem lêem-se no código; o que ele faz corre-se em c54h1 e em r545 ----
 const fs = require('node:fs');
 const path = require('node:path');
-const fonteDoMain = () => { const f = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8'); return f.slice(f.indexOf('async function main(')); };
 
 test('main: planeia os ciclos depois de validar o config e antes de adquirir o lock, e corre-os com o orquestrador', () => {
-    const main = fonteDoMain();
+    const f = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
+    const main = f.slice(f.indexOf('async function main('));
     assert.ok(main.indexOf('const config = carregarConfig()') < main.indexOf('const ciclos = planearCiclos(config)'));
     assert.ok(main.indexOf('const ciclos = planearCiclos(config)') < main.indexOf('adquirirLock()'));
-    assert.match(main, /await executarCiclos\(\{ ciclos, executar: correrCiclo, janelaMs: Number\(config\.timeoutEsperaMinutos \|\| 20\) \* 60_000, log \}\)/);
+    assert.match(main, /await executarCiclos\(\{ ciclos, executar: correrComRecuperacao, janelaMs: ATRASO_MAXIMO_MS, log \}\)/);
     assert.match(main, /sucesso = resultado\.ok;/);
-});
-
-test('main: cada ciclo passa as UCs do ciclo ao inscrever, tem o seu heartbeat e os seus pontos, e só devolve true depois do inscrever terminar bem', () => {
-    const main = fonteDoMain();
-    assert.match(main, /env: \{ \.\.\.envDoCiclo\(\{ alvo, ucs: ciclo\.ucs, offsetServidorMs: offsetDoDisparo, keepAliveSegundos: config\.keepAliveSegundos, [^}]+\} : \{\}\) \}\), SESSAO_TOKEN: libertarSessao\.token \}/); // R526 (item 9): o offset calibrado e a incerteza
-    assert.match(main, /const heartbeat = criarHeartbeat\(/);
-    assert.ok(main.indexOf('const heartbeat = criarHeartbeat(') > main.indexOf('const correrCiclo = async'), 'o heartbeat é do ciclo, não do main');
-    assert.match(main, /pontosFeitos\.clear\(\);/);
-    assert.match(main, /heartbeat\.terminar\(cicloOk\)/);
-    assert.match(main, /cicloOk = true;\s*log\('inscrever\.js terminou normalmente\.'\);\s*return true;/);
-    assert.equal((main.match(/return true;/g) ?? []).length, 3, 'só o sucesso do inscrever e os dois «ponto preparado» (antesDoPonto) devolvem true');
-    assert.match(main, /return cicloOk;/);
-});
-
-test('main: os ciclos a seguir ao primeiro esperam até 65 minutos antes da abertura, e o primeiro não espera nada', () => {
-    const main = fonteDoMain();
-    assert.match(main, /if \(indice > 0\) \{[\s\S]*?await esperarAte\(new Date\(alvo\.getTime\(\) - 65 \* 60_000\), 0, \{ log \}\);/);
 });

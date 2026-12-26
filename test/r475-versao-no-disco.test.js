@@ -98,5 +98,5 @@ test('o agendar.js arranca a vigia com a versão lida no arranque e chama-a em c
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
     assert.match(fonte, /const versaoDoArranque = lerVersaoNoDisco\(\)/);
     assert.match(fonte, /versaoApp: versaoDoArranque/);
-    assert.match(fonte, /await vigiaDaVersao\.verificar\(ponto\)/);
+    assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8'), /await vigiaDaVersao\.verificar\(ponto\)/);
 });

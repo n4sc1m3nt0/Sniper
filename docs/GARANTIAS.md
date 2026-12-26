@@ -51,12 +51,16 @@ O bot recusa arrancar quando a sessão da conta já está tomada por outro proce
 - Prova: `test/aplicar-proposta.test.js` › «com «sim»: troca só as unidadesCurriculares, guarda o resto e a cópia é o texto exato anterior»
 - Prova: `test/aplicar-proposta.test.js` › «a cópia nunca substitui outra: se o nome já existe, recusa e não escreve»
 
-## G8 · Sem condições seguras, o agendador não inscreve
+## G8 · O agendador não desiste antes do fim da janela
 
-Com o computador sem condições (por exemplo, pode adormecer) ou sem o relógio do servidor, o agendador dá NO-GO, não inscreve e liberta os locks.
+Uma verificação que falha, um aviso que não chega, o relógio do servidor em baixo, um arranque tardio ou um `inscrever` que cai não cancelam a inscrição (D470, R545): o agendador avisa, repete o que falhou e à hora H tenta na mesma, até a janela acabar. Só param uma abertura um sistema sem guarda do computador, o site a recusar a palavra-passe (para não bloquear a conta; se a corrigires, volta a tentar) e o fim da janela. Tentar nunca passa por cima de G3: na dúvida, confere a lista antes de voltar a gravar.
 
-- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «C5.4h1: o computador sem condições seguras: NO-GO, não inscreve e locks libertados»
-- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «C5.4h1: relógio do servidor indisponível: NO-GO, não inscreve, estado «parado» e locks libertados»
+- Prova: `test/r545-agendador-ate-ao-fim.test.js` › «R545: com as verificações verdadeiras, o agendador passa os pontos de controlo e inscreve (em simulação), sem heartbeat e com os avisos desligados»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: relógio do servidor indisponível: não desiste; inscreve com a hora do computador e a janela mais larga»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: verificações que falham sempre e avisos que não chegam não impedem a inscrição; o aviso sai uma vez, não a cada repetição»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: arrancado com a hora H já passada: tenta logo»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: o inscrever cai três vezes e à quarta corre bem: não desiste à terceira, e avisa uma vez»
+- Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: duas recusas do login param a insistência; se a palavra-passe mudar no ficheiro, volta a tentar com a nova»
 
 ## G9 · Os segredos não aparecem nos registos, e os ficheiros privados só tu os lês
 

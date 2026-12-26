@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, statSync, realpathSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -40,6 +42,22 @@ test('MARGEM_DO_DESPERTAR_MIN passa de 60: o agendador só dá o arranque por bo
 test('instanteDoDespertar: hora local menos a margem, e o formato de pmset (MM/DD/YY HH:MM:SS)', () => {
     const d = A.instanteDoDespertar({ dia: '2027-02-15', hora: '11:00:00' }, 90);
     assert.equal(A.formatoPmset(d), '02/15/27 09:30:00');
+});
+
+test('D471 (R545): a hora H do config é a de Coimbra; num Mac com outro fuso o despertar escreve-se na hora desse Mac', () => {
+    const codigo = `import('./src/automacao.js').then(A => console.log(A.instanteDoAlvo({ dia: '2027-02-15', hora: '11:00:00' }).toISOString(), A.formatoPmset(A.instanteDoDespertar({ dia: '2027-02-15', hora: '11:00:00' }))))`;
+    const em = TZ => execFileSync(process.execPath, ['-e', codigo], { cwd: fileURLToPath(new URL('..', import.meta.url)), env: { ...process.env, TZ }, encoding: 'utf8' }).trim();
+    assert.equal(em('Europe/Lisbon'), '2027-02-15T11:00:00.000Z 02/15/27 09:30:00');
+    assert.equal(em('Atlantic/Azores'), '2027-02-15T11:00:00.000Z 02/15/27 08:30:00');
+    assert.equal(em('Europe/Madrid'), '2027-02-15T11:00:00.000Z 02/15/27 10:30:00');
+    assert.ok(Number.isNaN(A.instanteDoAlvo({ dia: '2027-03-28', hora: '01:30:00' }).getTime()), 'uma hora que não existe não é um instante');
+});
+
+test('R545: o agente guarda o atalho do Node que sobrevive a uma atualização do Homebrew, e é este mesmo Node', () => {
+    const { node } = A.pedidoDoSistema();
+    assert.equal(realpathSync(node), realpathSync(process.execPath));
+    const atalho = ['/opt/homebrew/bin/node', '/usr/local/bin/node'].find(c => { try { return realpathSync(c) === realpathSync(process.execPath); } catch { return false; } });
+    if (atalho) assert.equal(node, atalho);
 });
 
 test('instanteDoDespertar: atravessa a meia-noite e o fim do ano', () => {

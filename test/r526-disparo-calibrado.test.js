@@ -34,7 +34,7 @@ test('526: o ambiente do ciclo leva a incerteza; a pausa da ronda usa a janela d
 
 test('526: o agendador guarda as sincronizações e passa a melhor ao inscrever; o inscrever usa a janela calibrada', () => {
     const fs = require('node:fs');
-    const agendar = fs.readFileSync(require.resolve('../src/agendar.js'), 'utf8');
+    const agendar = fs.readFileSync(require.resolve('../src/cicloAgendado.js'), 'utf8');
     assert.match(agendar, /sincronizacoes\.push\(redeAtual\)/);
     assert.match(agendar, /melhorSincronizacao\(sincronizacoes\)/);
     const inscrever = fs.readFileSync(require.resolve('../src/inscrever.js'), 'utf8');

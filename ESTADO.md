@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.544 (round 544)
+**Current version:** v2.1.0-beta.545 (round 545)
+
+**Last updated (round 545):** **O agendador inscreve mesmo, e não desiste antes do fim da janela** (D470, D471; o dono: «Quero o sniper mais poderoso, mais estável, mais resiliente, mais resistente, mais inteligente e mais autónomo.»). Desde a ronda 252 o agendador recusava as suas próprias verificações em T-60 e nunca chegava a inscrever; um teste de ponta a ponta com os processos verdadeiros prova agora que chega. O que falha avisa, repete-se e não cancela nada; a hora H é a de Coimbra. A garantia G8 mudou de sentido. **Corrido e não corrido:** ver o CHANGELOG da ronda 545. **Open decisions (R545):** nenhuma. **Próxima tarefa:** a ronda 546 (o processo que inscreve recupera sozinho) e a 547 (a caça e a vigia diária), com os achados da mesma auditoria. **Só do dono:** se tiver o agendador a correr à mão, voltar a arrancá-lo com esta versão.
 
 **Last updated (round 544):** **As notas da release por email, com o aspeto do sniper** (D469; o dono: «Podíamos substituir por emails com notas da release. E garante que ficam com o visual do sniper.»). O email já não pede que se atualize: leva o `docs/notas/<versão>.md`, e sem esse ficheiro não sai nenhum (`scripts/notas-email.js`). **Publicada no beta a 25 de dezembro de 2026**, a pedido do dono («Força»), com o site e as notas enviadas a 2 contas. **Corrido e não corrido:** ver o CHANGELOG da ronda 544. **Open decisions (R544):** nenhuma. **Próxima tarefa:** o que o dono pedir; depois disto, a primeira stable (por ordem dele).
 

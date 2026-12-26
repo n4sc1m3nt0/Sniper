@@ -9,10 +9,15 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { escreverDuravel } from './escrita-duravel.js';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const requerer = createRequire(import.meta.url);
+const { instanteDeCoimbra } = requerer('../../src/ciclos.js');
+const { caminhoEstavelDoNode } = requerer('../../src/caminhoDoNode.js');
 
 export const ETIQUETA = 'pt.sniper.agendar';
 export const FICHEIRO_DO_AGENTE = `${ETIQUETA}.plist`;
-/** O agendador só dá o arranque por bom se as condições estiverem verificadas até T-60 (src/esperaArranque.js): acorda-se bem antes. */
+/** O 1.º ponto de controlo do agendador é em T-60 (src/pontosControlo.js): acorda-se bem antes, para haver tempo de repetir o que falhar. */
 export const MARGEM_DO_DESPERTAR_MIN = 90;
 
 const MARCADORES = { node: '/CAMINHO/ABSOLUTO/node', projeto: '/CAMINHO/ABSOLUTO/sniper', casa: '/CAMINHO/DA/HOME' };
@@ -94,11 +99,9 @@ export const MAXIMO_DE_DESPERTARES = 8;
 
 // ---------- despertar ----------
 
-/** A hora H é a hora local do Mac (é a que o `config.json` usa). */
+/** A hora H do `config.json` é a de Coimbra (R545, D471), seja qual for o fuso do Mac; o `pmset` recebe o instante na hora do Mac. */
 export function instanteDoAlvo(alvo) {
-    const [a, m, d] = alvo.dia.split('-').map(Number);
-    const [hh, mm, ss] = alvo.hora.split(':').map(Number);
-    return new Date(a, m - 1, d, hh, mm, ss);
+    return instanteDeCoimbra(alvo.dia, alvo.hora) ?? new Date(Number.NaN);
 }
 
 /** A hora H menos a margem. */
@@ -241,7 +244,7 @@ export function pedidoDoSistema(extra = {}) {
     let modelo = '';
     try { modelo = readFileSync(join(raizDoProjeto, 'docs', FICHEIRO_DO_AGENTE), 'utf8'); } catch { /* o passo do plist diz o erro */ }
     return {
-        executar: executarReal, privilegiado: privilegiadoReal, privilegiadoEmLote: privilegiadoEmLoteReal, node: process.execPath, projeto: raizDoProjeto, casa, uid: process.getuid?.() ?? 0,
+        executar: executarReal, privilegiado: privilegiadoReal, privilegiadoEmLote: privilegiadoEmLoteReal, node: caminhoEstavelDoNode(), projeto: raizDoProjeto, casa, uid: process.getuid?.() ?? 0,
         pastaAgentes: join(casa, 'Library', 'LaunchAgents'), pastaLogs: join(casa, 'Library', 'Logs', 'sniper'),
         modelo, alvo: lerAlvo(), alvos: lerAlvos(), plataforma: process.platform, agora: new Date(), ...extra
     };

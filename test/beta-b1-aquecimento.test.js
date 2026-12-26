@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { minutosDeAquecimento, AQUECIMENTO_POR_OMISSAO_MIN } = require('../src/agendar');
+const { minutosDeAquecimento, AQUECIMENTO_POR_OMISSAO_MIN } = require('../src/cicloAgendado');
 
 test('B1: sem warmupMinutos no config, o aquecimento começa 5 minutos antes de H', () => {
     assert.equal(AQUECIMENTO_POR_OMISSAO_MIN, 5);

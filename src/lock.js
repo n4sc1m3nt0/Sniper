@@ -169,6 +169,8 @@ function caminhoDaSessao(caminhoAgendador) {
 function tomarSessao(ferramenta, caminho = caminhoDaSessao()) {
     const ficheiro = path.resolve(caminho);
     const dono = lerDono(ficheiro);
+    const orfao = filhoOrfaoDaSessao(ficheiro);
+    if (orfao) throw new Error(`O agendador parou, mas o processo que ele abriu (PID ${orfao}) ainda está ligado à conta. Espera que feche. O ${ferramenta} abriria uma segunda sessão na mesma conta (regra 5).`);
     if (dono && donoVivo(dono)) {
         const ehFilho = Boolean(process.env.SESSAO_TOKEN) && dono.token === process.env.SESSAO_TOKEN;
         if (ehFilho || dono.pid === process.pid) return Object.assign(() => {}, { token: dono.token });
@@ -178,6 +180,30 @@ function tomarSessao(ferramenta, caminho = caminhoDaSessao()) {
     } catch (err) {
         throw new Error(`${/** @type {Error} */ (err).message}. O ${ferramenta} abriria uma segunda sessão na mesma conta (regra 5).`);
     }
+}
+
+/**
+ * R545: anota no bloqueio de sessão o processo que o dono abriu (o `inscrever` do agendador). Se o dono morrer de repente, sabe-se que a sessão ainda
+ * está em uso. Só o dono do ficheiro (o mesmo `token`) o muda; nunca lança.
+ * @param {string | undefined} token
+ * @param {number | undefined} pid `undefined`: o processo já saiu
+ * @param {string} [caminho]
+ */
+function anotarFilhoDaSessao(token, pid, caminho = caminhoDaSessao()) {
+    try {
+        const dono = lerDono(caminho);
+        if (!token || dono?.token !== token) return;
+        const { filho: _anterior, ...resto } = dono;
+        const tmp = `${caminho}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, `${JSON.stringify(pid ? { ...resto, filho: { pid, iniciadoEm: new Date().toISOString() } } : resto)}\n`, { mode: 0o600 });
+        fs.renameSync(tmp, caminho);
+    } catch (_) { /* só se perde o aviso do processo que ficou para trás */ }
+}
+
+/** O processo que ficou ligado à conta depois de o dono da sessão morrer, ou `null`. @param {string} [caminho] @returns {number | null} */
+function filhoOrfaoDaSessao(caminho = caminhoDaSessao()) {
+    const dono = lerDono(path.resolve(caminho));
+    return dono?.filho && !donoVivo(dono) && donoVivo(dono.filho) ? dono.filho.pid : null;
 }
 
 /** @type {Array<() => void>} */
@@ -195,6 +221,16 @@ function libertarNaSaida(libertar) {
 }
 
 /**
+ * R545 (D470): as verificações de T-60 e T-10 são filhas do agendador e correm uma de cada vez, sem ele ter o browser aberto: a sessão é a dele.
+ * Prova-se com o `SESSAO_TOKEN` do bloqueio, que só os filhos recebem. Desde a R252 estas filhas eram recusadas, e nenhuma inscrição agendada passava de T-60.
+ * @param {number | undefined} pidDoAgendador @param {string} caminho
+ */
+function filhoDoAgendador(pidDoAgendador, caminho) {
+    const dono = lerDono(caminho);
+    return Boolean(process.env.SESSAO_TOKEN) && dono?.token === process.env.SESSAO_TOKEN && dono.pid === pidDoAgendador;
+}
+
+/**
  * C0.5: regra 5 (uma sessão, uma aba). As ferramentas que abrem o site por conta própria
  * (`vigia`, `capturar`, `listar`) não correm ao mesmo tempo que o agendador.
  * C5.1a (N2): e tomam a sessão da conta, por isso também não correm ao mesmo tempo umas com as outras.
@@ -203,10 +239,11 @@ function libertarNaSaida(libertar) {
  */
 function recusarSeAgendadorAtivo(ferramenta, caminho) {
     const estado = agendadorAtivo(caminho);
+    if (estado.ativo && filhoDoAgendador(estado.pid, caminhoDaSessao(caminho))) return;
     if (estado.ativo) {
         throw new Error(`O agendador está em execução (PID ${estado.pid}): o ${ferramenta} abriria uma segunda sessão na mesma conta. Espera que o agendador termine.`);
     }
     libertarNaSaida(tomarSessao(ferramenta, caminhoDaSessao(caminho)));
 }
 
-module.exports = { donoVivo, inicioDoProcesso, adquirirLock, tomarSessao, libertarNaSaida, caminhoDaSessao, processoAtivo, agendadorAtivo, recusarSeAgendadorAtivo };
+module.exports = { anotarFilhoDaSessao, filhoOrfaoDaSessao, donoVivo, inicioDoProcesso, adquirirLock, tomarSessao, libertarNaSaida, caminhoDaSessao, processoAtivo, agendadorAtivo, recusarSeAgendadorAtivo };

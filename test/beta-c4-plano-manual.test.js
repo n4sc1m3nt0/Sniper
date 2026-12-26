@@ -1,7 +1,7 @@
 'use strict';
 // C4 (decisão 11 da R440): quando o bot pode falhar ou já falhou, o push diz o que fazer à mão: cada UC com as turmas por ordem
-// (`planoManual`, da B2). Vai no push de T-2 (mesmo verde: é o último antes da hora), em qualquer ponto vermelho, no «VERMELHO, não
-// vai inscrever» do arranque, no «confirma à mão» de uma UC (só essa UC) e quando o agendador desiste depois das tentativas.
+// (`planoManual`, da B2). Vai no push de T-2 (mesmo verde: é o último antes da hora), em qualquer ponto que falhe, no aviso de que faltam
+// condições à partida, no «confirma à mão» de uma UC (só essa UC) e quando o agendador desiste depois das tentativas.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -15,7 +15,7 @@ process.env.ESTADO_PATH = path.join(pasta, 'estado.json');
 process.env.DRY_RUN = 'true';
 test.after(() => { process.chdir(cwdAntes); fs.rmSync(pasta, { recursive: true, force: true }); });
 
-const { verificarComPush } = require('../src/pontosControlo');
+const { avisarPonto } = require('../src/pontosControlo');
 
 const UCS = [{ nome: 'Análise Matemática I', opcoes: ['TP2', 'TP1'] }, { nome: 'Tecnologias', perfis: { PL: ['PL9', 'PL7'], TP: ['TP1'] } }];
 
@@ -23,7 +23,7 @@ const UCS = [{ nome: 'Análise Matemática I', opcoes: ['TP2', 'TP1'] }, { nome:
 async function pushDe(ponto, ok, ucs) {
     /** @type {string[]} */
     const enviados = [];
-    await verificarComPush(ponto, { config: {}, verificar: async () => ok, notificar: async (_c, titulo, corpo) => { enviados.push(`${titulo}\n${corpo}`); return true; }, modo: { simular: true }, ...(ucs ? { ucs } : {}) });
+    await avisarPonto(ponto, { ok, falhas: ok ? [] : ['rede'] }, { config: {}, notificar: async (_c, titulo, corpo) => { enviados.push(`${titulo}\n${corpo}`); return true; }, modo: { simular: true }, ...(ucs ? { ucs } : {}) });
     return enviados[0];
 }
 
@@ -42,20 +42,9 @@ test('C4: um ponto vermelho (T-60 ou T-10) leva o plano; um verde antes de T-2 n
     assert.doesNotMatch(await pushDe('T-10', true, UCS), /TP2 › TP1/);
 });
 
-test('C4: sem UCs, o texto é o de antes', async () => {
-    assert.equal((await pushDe('T-2', true)).split('\n')[1], 'Verificações concluídas; autorização provisória.');
-    assert.equal((await pushDe('T-2', false)).split('\n')[1], 'Verificações falharam; inscrição bloqueada.');
-});
-
-test('C4: o agendador passa as UCs do ciclo aos pontos, ao «não vai inscrever» e ao push de quando desiste', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.match(main, /const ucsDoCiclo = ciclo\.ucs \? config\.unidadesCurriculares\.filter\(/);
-    assert.match(main, /verificarComPush\(ponto, \{[^}]*ucs: ucsDoCiclo/);
-    assert.match(main, /avisarDesistencia: faltas => enviarPush\([^\n]*\n[^\n]*planoManual\(ucsDoCiclo\)/);
-    const desisti = main.indexOf('Desisti depois de ${MAX_TENTATIVAS} tentativas');
-    assert.ok(desisti > 0);
-    assert.match(main.slice(desisti, desisti + 600), /await enviarPush\(config, `\$\{prefixoModo\}sniper: o bot parou[^`]*`, `[^`]*\$\{planoManual\(ucsDoCiclo\)\}/);
+test('C4: sem UCs, o aviso não promete um plano que não tem', async () => {
+    assert.equal((await pushDe('T-2', true)).split('\n')[1], 'Está tudo bem.');
+    assert.doesNotMatch(await pushDe('T-2', false), /por esta ordem/);
 });
 
 // ---------- o «confirma à mão» de uma UC, no ciclo ----------

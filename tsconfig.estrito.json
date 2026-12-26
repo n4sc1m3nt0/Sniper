@@ -5,6 +5,10 @@
   },
   "include": [],
   "files": [
+    "src/caminhoDoNode.js",
+    "src/cicloAgendado.js",
+    "src/contrato-cli.js",
+    "src/correrInscrever.js",
     "src/lock.js",
     "src/modo.js",
     "src/estado.js",

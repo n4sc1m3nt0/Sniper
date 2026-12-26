@@ -19,6 +19,12 @@ function destinoDeConfianca(url) {
     return /^https?:$/.test(u.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
 }
 
+/** R545: o código com que o `preflight` e o `inscrever` saem quando o site recusou o login. Quem os lança não insiste: repetir uma palavra-passe errada pode bloquear a conta. */
+const CODIGO_LOGIN_RECUSADO = 3;
+const LOGIN_RECUSADO = 'LOGIN_RECUSADO';
+/** @param {unknown} erro */
+const loginFoiRecusado = erro => /** @type {any} */ (erro)?.code === LOGIN_RECUSADO;
+
 /**
  * @param {any} page a página do Playwright (ou um duplo de teste)
  * @param {string | undefined} utilizador vem do ambiente e pode faltar
@@ -26,9 +32,11 @@ function destinoDeConfianca(url) {
  */
 async function loginAutomatico(page, utilizador, password) {
     if (!destinoDeConfianca(BASE_URL)) throw new Error('O endereço do login não é o site da universidade: não escrevi a palavra-passe. Tira o MOCK_BASE_URL do ambiente e do .env.');
+    observarEstadoHttp(page);
     await page.goto(`${BASE_URL}/nonio/security/login.do`, {
         waitUntil: 'domcontentloaded'
     });
+    exigirServidorDisponivel(page, 'na página de login'); // R545: um 503 aqui não é uma palavra-passe errada, e não vale a pena esperar pelos campos
 
     await page.getByRole('textbox', { name: 'Utilizador' }).fill(utilizador);
     await page.getByRole('textbox', { name: 'Palavra-chave' }).fill(password);
@@ -42,8 +50,9 @@ async function loginAutomatico(page, utilizador, password) {
         // técnico não dizia isto a ninguém. Outros erros (a rede, o browser) passam tal e qual.
         let aindaNoLogin = false;
         try { aindaNoLogin = new URL(page.url()).pathname.toLowerCase().includes('login'); } catch { /* sem URL, fica o erro original */ }
+        exigirServidorDisponivel(page, 'ao entrar na conta'); // R545: o servidor em baixo não é uma recusa: tenta-se outra vez
         if (/** @type {any} */ (err)?.name === 'TimeoutError' && aindaNoLogin) {
-            throw new Error('O site não aceitou o login: ao fim de 30 s continuava na página de entrada. Confirma o utilizador e a palavra-passe nas Configurações (credenciais). Se, ao entrares à mão no InforEstudante, o site te pedir um captcha, resolve-o e tenta outra vez.');
+            throw Object.assign(new Error('O site não aceitou o login: ao fim de 30 s continuava na página de entrada. Confirma o utilizador e a palavra-passe nas Configurações (credenciais). Se, ao entrares à mão no InforEstudante, o site te pedir um captcha, resolve-o e tenta outra vez.'), { code: LOGIN_RECUSADO });
         }
         throw err;
     }
@@ -101,4 +110,4 @@ async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
     }
 }
 
-module.exports = { destinoDeConfianca, loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };
+module.exports = { CODIGO_LOGIN_RECUSADO, loginFoiRecusado, destinoDeConfianca, loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };

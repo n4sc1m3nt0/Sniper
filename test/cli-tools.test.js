@@ -11,7 +11,7 @@ const { mascararTexto } = require('../src/diagnostico');
 const { listarAntigos } = require('../src/limpar');
 const { montarRelatorio } = require('../src/relatorio');
 const { instrumentarPedidos } = require('../src/telemetria');
-const { correrInscrever } = require('../src/agendar');
+const { correrInscrever } = require('../src/correrInscrever');
 const { limitarIntervaloSegundos } = require('../src/vigiaCore');
 
 function evento(uc, turma, inscrita, hIni, hFim) {

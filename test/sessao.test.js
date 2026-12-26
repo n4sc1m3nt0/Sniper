@@ -170,7 +170,8 @@ test('N1: `node src/inscrever.js` com a sessão ocupada pára antes de ler a con
 test('N1: o agendador toma a sessão e passa o token ao filho (`inscrever`)', () => {
     const fonte = fs.readFileSync(path.join(RAIZ, 'src/agendar.js'), 'utf8');
     assert.match(fonte, /tomarSessao\('agendar'\)/);
-    assert.match(fonte, /SESSAO_TOKEN:\s*libertarSessao\.token/);
+    assert.match(fonte, /tokenDaSessao: libertarSessao\.token/);
+    assert.match(fs.readFileSync(path.join(RAIZ, 'src/cicloAgendado.js'), 'utf8'), /SESSAO_TOKEN: tokenDaSessao/);
     assert.ok(fonte.indexOf("tomarSessao('agendar')") > fonte.indexOf('adquirirLock()'));
     assert.match(fonte, /libertarSessao\(\)/);
 });

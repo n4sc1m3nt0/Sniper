@@ -138,13 +138,12 @@ test('A2: se o push falha (devolve false ou lança), a espera continua', async (
     }
 });
 
-test('A2: o agendar.js usa a espera antes do semáforo e mantém os NO-GO de quando se desiste', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.ok(main.indexOf('esperarCondicoesDeArranque(') > 0);
-    assert.ok(main.indexOf('esperarCondicoesDeArranque(') < main.indexOf('const semaforo ='));
-    assert.ok(main.indexOf('esperarCondicoesDeArranque(') < main.indexOf('if (!host.ok)'));
-    assert.match(main, /prazoMs: alvo\.getTime\(\) - 60 \* 60_000/);
+test('A2: o ciclo usa a espera antes dos pontos de controlo, até T-60 (R545: quando o prazo acaba, segue)', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8');
+    const ciclo = fonte.slice(fonte.indexOf('async function correrCiclo('));
+    assert.ok(ciclo.indexOf('esperarCondicoesDeArranque(') > 0);
+    assert.ok(ciclo.indexOf('esperarCondicoesDeArranque(') < ciclo.indexOf('await executarPontosDeControlo('));
+    assert.match(ciclo, /prazoMs: alvoMs - 60 \* MIN/);
 });
 
 // D72 (ronda 75): ao desistir no prazo há um 2.º push, que diz o que faltava.
@@ -184,11 +183,11 @@ test('D72: se o push da desistência lança, desiste na mesma e fica no registo'
     assert.ok(c.linhas.some(l => /desist/i.test(l) && /ntfy em baixo/.test(l)), JSON.stringify(c.linhas));
 });
 
-test('D72: o agendar.js passa a desistência ao módulo e o documento diz que há um 2.º push', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
-    assert.ok(main.indexOf('avisarDesistencia:') > main.indexOf('esperarCondicoesDeArranque('));
-    assert.ok(main.indexOf('avisarDesistencia:') < main.indexOf('const semaforo ='));
+test('D72: o ciclo passa o 2.º aviso ao módulo e o documento diz que há um 2.º push', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8');
+    const ciclo = fonte.slice(fonte.indexOf('async function correrCiclo('));
+    assert.ok(ciclo.indexOf('avisarDesistencia:') > ciclo.indexOf('esperarCondicoesDeArranque('));
+    assert.ok(ciclo.indexOf('avisarDesistencia:') < ciclo.indexOf('await executarPontosDeControlo('));
     const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'AUTOMACAO-MACOS.md'), 'utf8');
     assert.match(doc, /segunda vez/);
     assert.doesNotMatch(doc, /não há um 2\.º push/);

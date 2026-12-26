@@ -116,7 +116,8 @@ function main(argv, dizer = console.log, correr = spawnSync) {
     try { medido = lerLcov(fs.readFileSync(ficheiroLcov, 'utf8'), daCli); } catch (err) { dizer(`Não consegui ler o relatório de cobertura: ${/** @type {Error} */ (err).message}`); return 1; }
 
     if (argv.includes('--escrever')) {
-        const novo = subir(medido, limiares);
+        // R545: os testes da raiz também carregam ficheiros da `cli/`; o que essa corrida mediu deles não vale, e regravava-lhes os limiares
+        const novo = subir(Object.fromEntries(Object.entries(medido).filter(([nome]) => nome.startsWith('cli/') === daCli)), limiares);
         const todos = Object.fromEntries(Object.entries({ ...outros, ...novo }).sort(([a], [b]) => (a < b ? -1 : 1)));
         fs.writeFileSync(ficheiroLimiares, `${JSON.stringify({ versao: 1, ficheiros: todos }, null, 2)}\n`);
         dizer(`Limiares regravados (só sobem): ${Object.keys(novo).length} ficheiro(s).`);

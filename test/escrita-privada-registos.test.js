@@ -10,7 +10,8 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
 const { anexarPrivado } = require('../src/escritaPrivada');
-const { criarLog, correrInscrever } = require('../src/agendar');
+const { criarLog } = require('../src/agendar');
+const { correrInscrever } = require('../src/correrInscrever');
 
 const modo = (/** @type {string} */ f) => (fs.statSync(f).mode & 0o777).toString(8);
 const fonte = (/** @type {string} */ f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
@@ -90,7 +91,7 @@ test('o que o inscrever diz (stdout e stderr do filho) entra no agendador.log a 
 });
 
 test('agendar.js e inscrever.js já não anexam aos registos com `appendFileSync` (a lista tem de ficar vazia) e o log da execução vive numa pasta 0700', () => {
-    for (const ficheiro of ['agendar.js', 'inscrever.js']) {
+    for (const ficheiro of ['agendar.js', 'correrInscrever.js', 'inscrever.js']) {
         assert.doesNotMatch(fonte(ficheiro), /appendFileSync/, `${ficheiro} voltou a anexar à antiga`);
         assert.match(fonte(ficheiro), /anexarPrivado\(/, `${ficheiro} não usa o ajudante`);
     }

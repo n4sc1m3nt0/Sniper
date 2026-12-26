@@ -11,16 +11,17 @@ const { EventEmitter } = require('node:events');
 
 const SRC = path.join(__dirname, '..', 'src');
 
-/** O código do ficheiro sem o bloco que só corre quando é o programa principal. */
+/** O código do ficheiro sem o bloco que só corre quando é o programa principal (um módulo que nunca é o principal vai inteiro). */
 function semCamadaFina(ficheiro) {
     const fonte = fs.readFileSync(path.join(SRC, ficheiro), 'utf8');
+    if (!fonte.includes('require.main')) return fonte;
     const ini = fonte.indexOf('if (require.main === module)');
     const fim = fonte.indexOf('module.exports');
     assert.ok(ini > 0 && fim > ini, `${ficheiro}: bloco require.main não encontrado`);
     return fonte.slice(0, ini) + fonte.slice(fim);
 }
 
-for (const ficheiro of ['inscrever.js', 'agendar.js']) {
+for (const ficheiro of ['inscrever.js', 'agendar.js', 'cicloAgendado.js', 'correrInscrever.js']) {
     test(`${ficheiro}: fora do bloco require.main não há nenhum «console»`, () => {
         const resto = semCamadaFina(ficheiro).split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
         assert.doesNotMatch(resto, /\bconsole\b/);
@@ -56,7 +57,7 @@ test('esperarAte escreve na saída injetada e nunca no console nem em agendador.
 });
 
 test('correrInscrever sem `terminal` não escreve no console (só no ficheiro de log)', async () => {
-    const { correrInscrever } = require('../src/agendar');
+    const { correrInscrever } = require('../src/correrInscrever');
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'saida-injetada-'));
     try {
         const ficheiroLog = path.join(pasta, 'log.txt');

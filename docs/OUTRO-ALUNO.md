@@ -46,7 +46,7 @@ O `.gitignore` e as entregas já os deixam de fora. Se algum deles chegou a sair
 
 ## No dia
 
-Segue o [runbook](RUNBOOK-DIA-D.md), que também explica como se passa da simulação à gravação real e como voltar atrás. Não procures atalhos: um aviso vermelho bloqueia a inscrição de propósito.
+Segue o [runbook](RUNBOOK-DIA-D.md), que também explica como se passa da simulação à gravação real e como voltar atrás. Um aviso amarelo diz o que falhou, e o bot continua a tentar; um vermelho quer dizer que o site recusou a tua palavra-passe: corrige-a logo.
 
 ## Se algo correr mal
 

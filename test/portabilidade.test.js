@@ -38,8 +38,8 @@ test('correrComando: no macOS as opções ficam exatamente como eram; no Windows
         setImmediate(() => filho.emit('close', 0));
         return filho;
     };
-    await correrComando('npm', ['run', 'x'], /** @type {any} */ (falso), 'darwin');
-    await correrComando('npm', ['run', 'x'], /** @type {any} */ (falso), 'win32');
+    await correrComando('npm', ['run', 'x'], { spawnFn: /** @type {any} */ (falso), plataforma: 'darwin' });
+    await correrComando('npm', ['run', 'x'], { spawnFn: /** @type {any} */ (falso), plataforma: 'win32' });
     assert.deepEqual(vistas[0], { stdio: 'inherit' });
     assert.deepEqual(vistas[1], { stdio: 'inherit', shell: true });
 });

@@ -1,6 +1,6 @@
 # Alarme de silêncio do agendador
 
-O heartbeat usa o [Healthchecks.io](https://healthchecks.io/) como monitor externo. O serviço só deteta silêncio se o Mac perder a rede ou o processo parar; o alerta no telemóvel depende de uma integração configurada no serviço.
+O heartbeat usa o [Healthchecks.io](https://healthchecks.io/) como monitor externo. É opcional. O serviço só deteta silêncio se o Mac perder a rede ou o processo parar; o alerta no telemóvel depende de uma integração configurada no serviço.
 
 ## Configuração necessária
 
@@ -18,6 +18,6 @@ INFORESTUDANTE_HEARTBEAT_INTERVALO_MS=60000
 
 O bot começa a enviar o heartbeat em T-60, repete a cada 60 segundos e envia um sinal de falha se abortar. Depois de uma inscrição concluída, envia o último sinal e pausa o check para não gerar um falso alarme no dia seguinte. O Healthchecks volta a monitorar no próximo ping, desde que o check não esteja configurado com retoma manual.
 
-Sem o URL, a chave ou resposta inicial do monitor, T-60 fica vermelho e a inscrição é bloqueada. A execução ainda envia o semáforo vermelho por ntfy se esse canal estiver ativo.
+Sem o URL, o alarme fica desligado e não se fala dele. Com o URL, mas sem resposta do monitor, o aviso de T-60 vem amarelo e o agendador volta a tentar ligá-lo; a inscrição corre na mesma (D470).
 
 Verifica os detalhes atuais em [Configuring Checks](https://healthchecks.io/docs/configuring_checks/), [Configuring Notifications](https://healthchecks.io/docs/configuring_notifications/) e [Pinging API](https://healthchecks.io/docs/http_api/).

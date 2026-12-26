@@ -169,12 +169,12 @@ test('C3: uma corrida que falha (login, rede) não pára a espera nem conta como
 });
 
 test('C3: o agendador corre a vigia diária depois do arranque e antes dos pontos de controlo, e VIGIA_DIARIA=false desliga-a', () => {
-    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
-    const main = fonte.slice(fonte.indexOf('async function main('));
+    const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8');
+    const main = fonte.slice(fonte.indexOf('async function correrCiclo('));
     const vigia = main.indexOf('await esperarComVigiaDiaria(');
     assert.ok(vigia > 0, 'o agendador não chama a vigia diária');
-    assert.ok(main.indexOf('if (!host.ok)') < vigia && vigia < main.indexOf('const semaforo ='));
+    assert.ok(main.indexOf('esperarCondicoesDeArranque(') < vigia && vigia < main.indexOf('await executarPontosDeControlo('));
     assert.match(main, /if \(process\.env\.VIGIA_DIARIA !== 'false'\) \{\s*await esperarComVigiaDiaria\(/);
-    assert.match(main, /ateMs: alvo\.getTime\(\) - 65 \* 60_000/);
+    assert.match(main, /ateMs: alvoMs - 65 \* MIN/);
     assert.match(main, /vigiarComBrowser\(config\.unidadesCurriculares, \{ nomes: ciclo\.ucs/);
 });

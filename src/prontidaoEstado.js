@@ -170,7 +170,7 @@ function medidasDoPreflight(verificacoes) {
         return r && (r.estado === 'OK' || r.estado === 'FALHA') ? [{ canal, ok: r.estado === 'OK' }] : [];
     });
     if (canais.length > 0) medidas.alertas = { canais };
-    if (verificacoes.some(x => x.nome === 'Login real e turmas' && x.estado === 'OK')) medidas.sessao = { valida: true };
+    if (verificacoes.some(x => x.nome === 'Login real e turmas' && ['OK', 'AVISO'].includes(x.estado))) medidas.sessao = { valida: true };
     return medidas;
 }
 

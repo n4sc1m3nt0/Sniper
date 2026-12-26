@@ -78,6 +78,15 @@ test('C5.4h4b: `--escrever --cli` sobe só os da `cli/` e deixa os da raiz como 
     assert.deepEqual(lido['src/b.js'], { linhas: 33, ramos: 44 });
 });
 
+test('R545: `--escrever` sem `--cli` não toca nos limiares da `cli/`, mesmo que os testes da raiz carreguem ficheiros dela', () => {
+    const lcov = escrever('raiz-com-cli.lcov', 'SF:src/b.js\nLF:2\nLH:2\nBRF:0\nBRH:0\nend_of_record\nSF:cli/src/app.js\nLF:10\nLH:1\nBRF:4\nBRH:1\nend_of_record');
+    const alvo = limiares('alvo-raiz.json', { 'cli/src/app.js': { linhas: 90, ramos: 50 }, 'src/b.js': { linhas: 33, ramos: 44 } });
+    assert.equal(main(['--lcov', lcov, '--limiares', alvo, '--escrever'], () => {}), 0);
+    const lido = JSON.parse(fs.readFileSync(alvo, 'utf8')).ficheiros;
+    assert.deepEqual(lido['cli/src/app.js'], { linhas: 90, ramos: 50 });
+    assert.equal(lido['src/b.js'].linhas, 100);
+});
+
 test('C5.4h4b: sem `--lcov`, `--cli` corre a suite da `cli/` na pasta dela, com as opções do `npm --prefix cli test` e com a cobertura', () => {
     const l = limiares('l5.json', { 'cli/src/app.js': { linhas: 90, ramos: 50 } });
     /** @type {any[]} */

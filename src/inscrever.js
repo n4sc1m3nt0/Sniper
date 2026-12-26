@@ -2,7 +2,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { loginAutomatico, irParaListaDeInscricoes, loginFoiRecusado, CODIGO_LOGIN_RECUSADO } = require('./login');
 const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
 const { carregarEstado, registarFase } = require('./estado');
 const { caminhoSaida } = require('./saidas');
@@ -40,6 +40,8 @@ const { ordenarUCs, linhaDaOrdem } = require('./ordemDasUCs');
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
 const DRY_RUN = MODO.simular; // true = simula, não submete de verdade
 const HEADLESS = process.env.HEADLESS === 'true';
+/** R545: o agendador relança este processo quando ele cai; os avisos do arranque e do erro saem só da 1.ª vez (daí em diante avisa ele). */
+const RELANCADO = Number(process.env.INFORESTUDANTE_TENTATIVA) > 1;
 
 function carregarConfig() {
     return lerConfig();
@@ -642,7 +644,7 @@ async function main({ saida = () => {} } = {}) {
     let resultados = [];
 
     try {
-        enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou em modo ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}. UCs: ${config.unidadesCurriculares.length}.${MODO.aviso ? ` AVISO: ${MODO.aviso}` : ''}`, log);
+        if (!RELANCADO) enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou em modo ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}. UCs: ${config.unidadesCurriculares.length}.${MODO.aviso ? ` AVISO: ${MODO.aviso}` : ''}`, log);
         browser = await chromium.launch({ headless: HEADLESS });
         if (controller.signal.aborted) return;
         const context = fs.existsSync('auth.json')
@@ -725,9 +727,9 @@ if (require.main === module) main({ saida: linha => console.log(linha) }).catch(
     console.error('Erro fatal:', err);
     try {
         const config = carregarConfig();
-        await notificar(config, [{ uc: 'TODAS', turma: null, sucesso: false, motivo: `erro fatal: ${err.message}` }], console.log);
+        if (!RELANCADO) await notificar(config, [{ uc: 'TODAS', turma: null, sucesso: false, motivo: `erro fatal: ${err.message}` }], console.log);
     } catch (_) { /* não deixar a notificação de erro tornar-se ela própria um crash */ }
-    process.exit(1);
+    process.exit(loginFoiRecusado(err) ? CODIGO_LOGIN_RECUSADO : 1);
 });
 
 module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito, selecionarTurma };

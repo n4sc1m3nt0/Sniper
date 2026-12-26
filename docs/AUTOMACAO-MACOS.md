@@ -6,7 +6,7 @@ Abre `npm run cli`, carrega em `c` (Configurações), desce à linha Automação
 
 O resto deste documento é o que o ecrã faz, passo a passo, para quem quiser fazê-lo à mão ou perceber o que se passa.
 
-Este projeto deve usar a hora local indicada em `config.json`. O agendador valida essa data/hora, sincroniza o alvo com o cabeçalho HTTP `Date` do servidor e mantém o browser autenticado durante o aquecimento.
+A data e a hora do `config.json` são as de Portugal continental, seja qual for o fuso do Mac. O agendador valida-as, sincroniza o alvo com o cabeçalho HTTP `Date` do servidor e mantém o browser autenticado durante o aquecimento.
 
 ## Acordar o Mac antes da inscrição
 
@@ -17,7 +17,7 @@ sudo pmset schedule wakeorpoweron "MM/DD/YY HH:MM:SS"
 pmset -g sched
 ```
 
-Substitui a data/hora pelo horário local do Mac, com o despertar 90 minutos antes da abertura (tem de passar de 60: o agendador só dá o arranque por bom se as condições estiverem verificadas até T-60, e um despertar a 10 minutos da hora H já chega tarde). O formato aceite por `pmset` é mês/dia/ano e hora de 24 horas. Para cancelar o evento, usa exatamente a mesma data/hora:
+Substitui a data/hora pelo horário local do Mac (o `pmset` usa o relógio do Mac), com o despertar 90 minutos antes da abertura (a 1.ª verificação é em T-60; antes disso há tempo para resolver o que faltar). O formato aceite por `pmset` é mês/dia/ano e hora de 24 horas. Para cancelar o evento, usa exatamente a mesma data/hora:
 
 ```bash
 sudo pmset schedule cancel wakeorpoweron "MM/DD/YY HH:MM:SS"
@@ -33,9 +33,9 @@ Depois de o Mac acordar, mantém o processo ativo até o agendador terminar:
 caffeinate -i /caminho/absoluto/para/node /caminho/absoluto/para/sniper/src/agendar.js
 ```
 
-O agendador confirma a corrente, a rede, pelo menos 250 MB livres e que o macOS tem uma asserção de sono do `caffeinate` em nome deste processo (ou de um dos seus pais, como o `npm`). Atenção: o `caffeinate -i comando` não fica como pai do comando; fica ao lado, como processo à parte que segura a asserção. Para ver à mão: `pmset -g assertions | grep -i caffeinate` deve mostrar `PreventUserIdleSystemSleep` com «asserting on behalf of» o `node`. Repete essas verificações em cada semáforo de T-60/T-10/T-2. Se a rede do servidor cair, o host falhar ou o relógio saltar mais de 5 segundos enquanto espera, interrompe com NO-GO. A suspensão pode acordar o Mac e provocar um salto; nesse caso a execução termina e o watchdog só a relança como novo processo, que volta a validar todos os controlos.
+O agendador confirma a corrente, a rede, pelo menos 250 MB livres e que o macOS tem uma asserção de sono do `caffeinate` em nome deste processo (ou de um dos seus pais, como o `npm`). Atenção: o `caffeinate -i comando` não fica como pai do comando; fica ao lado, como processo à parte que segura a asserção. Para ver à mão: `pmset -g assertions | grep -i caffeinate` deve mostrar `PreventUserIdleSystemSleep` com «asserting on behalf of» o `node`. Repete essas verificações em T-60, T-10 e T-2, e o que falhar repete-se de minuto a minuto. Uma falha avisa, mas não cancela a inscrição (D470): à hora H tenta-se sempre. Se o relógio do Mac saltar mais de 5 segundos (a suspensão pode provocá-lo), o agendador mede outra vez o relógio do servidor e continua.
 
-Se ao arrancar faltar alguma destas condições (por exemplo, o Mac a bateria), o agendador não sai: avisa por push uma única vez e repete a verificação a cada minuto até T-60, uma hora antes da abertura. Se ainda faltar nessa altura, avisa por push uma segunda vez (VERMELHO, com o que faltava) e sai (NO-GO, com código 0, por isso o launchd não o relança). Enquanto espera, o registo só diz algo quando o que falta muda.
+Se ao arrancar faltar alguma destas condições (por exemplo, o Mac a bateria), o agendador não sai: avisa por push uma única vez e repete a verificação a cada minuto até T-60, uma hora antes da abertura. Se ainda faltar nessa altura, avisa por push uma segunda vez (AMARELO, com o que falta e o plano para fazeres à mão), continua a tentar e à hora H inscreve na mesma. Só um sistema sem guarda do computador (fora do macOS) o faz sair com NO-GO. Enquanto espera, o registo só diz algo quando o que falta muda.
 
 Para encontrar os caminhos absolutos:
 

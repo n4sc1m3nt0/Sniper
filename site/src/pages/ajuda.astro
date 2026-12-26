@@ -14,7 +14,8 @@ const ASSUNTOS: { id: string; nome: string; respostas: Resposta[] }[] = [
     { id: 'problemas', nome: 'Problemas comuns', respostas: [
         ['«sniper: command not found»', ['Fecha o terminal e abre outro: o comando só aparece num terminal novo. Se continuar, corre outra vez o comando de instalação; a tua configuração não se perde.']],
         ['O login falha.', ['Entra no InforEstudante pelo browser com a mesma conta. Se lá também falhar, o problema é a palavra-passe. Se lá funcionar, escreve-a de novo no sniper: tecla <kbd>c</kbd>, linha Credenciais.']],
-        ['Diz NÃO PRONTO ou manda um aviso vermelho.', ['Recusa-se a arriscar, e o ecrã diz o que falta: a corrente, a rede, o disco, o relógio ou o login. Resolve isso e ele volta a verificar.']],
+        ['Diz NÃO PRONTO ou manda um aviso amarelo.', ['O ecrã diz o que falta: a corrente, a rede, o disco, o relógio ou as páginas. Resolve isso e ele volta a verificar sozinho. No dia, à hora da abertura, tenta inscrever-te na mesma.']],
+        ['Manda um aviso vermelho.', ['O InforEstudante recusou a tua palavra-passe. Corrige-a nas Configurações do sniper: ele volta a tentar assim que mudar.']],
         ['Uma UC ficou «incerta» ou «por confirmar».', ['O sniper carregou em «Gravar» e não conseguiu ver a resposta. Abre a lista no InforEstudante e vê se a turma lá está. O sniper também vai lá confirmar antes de tentar outra vez.']],
         ['As turmas propostas sobrepõem-se.', ['Só acontece quando não há combinação sem choques. O <span class="ia">iA</span> diz-te quais são e só as aceita com um «sim» à parte.']],
         ['A atualização falhou.', ['A versão que tinhas continua instalada e a funcionar. Corre <code>sniper atualizar</code> para veres o motivo. Perto de uma abertura recusa-se de propósito.']],
