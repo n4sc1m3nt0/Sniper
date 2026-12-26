@@ -125,6 +125,15 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
         assert.equal(lerEstado(pasta).prontidao.find(p => p.nome === 'Monitor e avisos').ok, true);
     }));
 
+    test('R546: o inscrever acaba com UCs por inscrever: não se relança, diz-se no registo, e o alarme de silêncio não fica a dizer que correu bem', { timeout: 60000 }, emPasta({ emMs: 6000, saidas: [4] }, async pasta => {
+        const r = await correr(pasta, { TESTE_ALARME: 'ok', TESTE_ANTECEDENCIAS: '4500,2500,20', INFORESTUDANTE_HEARTBEAT_URL: 'https://127.0.0.1:1/ping' });
+        assert.equal(tentativas(pasta).length, 1);
+        assert.match(r.saida, /ficaram UCs por inscrever/);
+        assert.deepEqual(linhas(pasta, 'alarme.txt'), ['ligado', 'desligado false']);
+        assert.equal(lerEstado(pasta).fase, 'terminado');
+        assert.equal(r.codigo, 0, 'o launchd não o lança outra vez');
+    }));
+
     test('R545: login recusado em T-60: VERMELHO, e não se repete a mesma palavra-passe a cada volta', { timeout: 60000 }, emPasta({ emMs: 9000, verificacoes: 3 }, async pasta => {
         await correr(pasta, { TESTE_ANTECEDENCIAS: '7500,3500,20' });
         assert.deepEqual(linhas(pasta, 'verificacoes.txt'), ['preflight', 'preflight'].slice(0, linhas(pasta, 'verificacoes.txt').length), 'só o preflight, e no máximo uma vez por ponto');

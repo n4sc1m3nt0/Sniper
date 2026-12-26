@@ -72,7 +72,7 @@ test('guardarScreenshot pede os bytes ao browser SEM path (era o Playwright que 
         const bytes = Buffer.from([1, 2, 3, 4]);
         const page = { screenshot: async (/** @type {any} */ opcoes) => { pedidos.push(opcoes); return bytes; } };
         const ficheiro = await guardarScreenshot(/** @type {any} */ (page), 'ola');
-        assert.deepEqual(pedidos, [{ fullPage: true }]);
+        assert.deepEqual(pedidos, [{ fullPage: true, timeout: 2000 }]);
         assert.deepEqual(fs.readFileSync(ficheiro), bytes);
         assert.equal(modo(ficheiro), '600');
         assert.equal(modo('screenshots'), '700');

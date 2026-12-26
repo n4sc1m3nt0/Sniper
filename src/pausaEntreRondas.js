@@ -35,4 +35,18 @@ function pausaDaRonda({ restanteMs, agoraMs = NaN, alvoMs = NaN, houveAbertas = 
     return pausaEntreRondas(restanteMs, naJanela ? PAUSA_NA_ABERTURA_MS : INTERVALO_RONDA_MS);
 }
 
-module.exports = { pausaEntreRondas, pausaDaRonda, INTERVALO_RONDA_MS, PAUSA_NA_ABERTURA_MS, JANELA_ANTES_MS, JANELA_DEPOIS_MS };
+/** R546: a esta distância da hora H, a pausa entre tentativas de entrar no site é sempre curta. */
+const PERTO_DA_HORA_MS = 30_000;
+
+/**
+ * R546: a pausa entre duas tentativas de entrar no site ao arrancar: cresce até 15 s, mas acorda antes da hora H e, à volta dela, é de 1 s.
+ * @param {{ tentativa: number, faltaMs?: number }} pedido `faltaMs`: o que falta para a hora H, na hora do servidor (sem alvo, omite-se)
+ * @returns {number}
+ */
+function pausaDoArranque({ tentativa, faltaMs = NaN }) {
+    const pausa = Math.min(15_000, 1000 * 2 ** (tentativa - 1));
+    if (faltaMs > PERTO_DA_HORA_MS) return Math.min(pausa, faltaMs - PERTO_DA_HORA_MS + 1000);
+    return faltaMs >= -JANELA_DEPOIS_MS ? 1000 : pausa;
+}
+
+module.exports = { pausaEntreRondas, pausaDaRonda, pausaDoArranque, INTERVALO_RONDA_MS, PAUSA_NA_ABERTURA_MS, JANELA_ANTES_MS, JANELA_DEPOIS_MS };

@@ -5,22 +5,28 @@
  * Quem chama continua a registar a recusa, a fazer o log e a devolver o resultado.
  */
 
-const MOTIVO_SESSAO_EXPIRADA = 'a sessão expirou ao gravar; parei esta UC para renovar a sessão antes de tentar outra turma';
+const MOTIVO_SESSAO_EXPIRADA = 'a sessão expirou ao gravar; entro outra vez e confiro a lista antes de repetir';
 const MOTIVO_CONFLITO_HORARIO = 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação';
 const MOTIVO_VAGA_VARIAS_TURMAS = 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não tento combinações às cegas';
+const MOTIVO_VAGA_REPETIR = 'o servidor recusou as turmas por falta de vaga; volto a ver a lista e a página, para escolher entre as que ainda têm';
+/** R546: com várias turmas de uma vez, as recusas por falta de vaga que se aceitam antes de parar a UC (regra 4: nunca em ciclo no «Gravar»). */
+const MAX_RECUSAS_COM_VARIAS = 3;
 
 /**
  * @param {string | null | undefined} categoria categoria da resposta (`categoriaDaResposta`)
- * @param {{ varias: boolean }} opcoes `varias`: o formulário enviou mais do que uma turma (rota dos `perfis`)
- * @returns {{ acao: 'seguir' } | { acao: 'proxima-opcao' } | { acao: 'parar', motivo: string }}
+ * @param {{ varias: boolean, recusas?: number }} opcoes `varias`: o formulário enviou mais do que uma turma (rota dos `perfis`); `recusas`: as que esta UC já levou por falta de vaga
+ * @returns {{ acao: 'seguir' } | { acao: 'proxima-opcao' } | { acao: 'incerta', motivo: string } | { acao: 'repetir', motivo: string } | { acao: 'parar', motivo: string }}
  *   `seguir`: não houve recusa, vai-se confirmar; `proxima-opcao`: vaga esgotada com uma só turma, tenta-se
  *   a seguinte; `parar`: a UC pára com este motivo (a recusa fica registada por quem chama).
+ *   R546 (D472): `incerta`: não se sabe se gravou; entra-se outra vez e a lista decide; `repetir`: volta-se a ler a lista e a página, que já mostra a turma cheia.
+ *   Um conflito de horário com uma só turma passa à opção seguinte: não se repete a que chocou.
  */
-function decidirRespostaDoGravar(categoria, { varias }) {
-    if (categoria === 'sessao_expirada') return { acao: 'parar', motivo: MOTIVO_SESSAO_EXPIRADA };
-    if (categoria === 'conflito_horario') return { acao: 'parar', motivo: MOTIVO_CONFLITO_HORARIO };
+function decidirRespostaDoGravar(categoria, { varias, recusas = 0 }) {
+    if (categoria === 'sessao_expirada') return { acao: 'incerta', motivo: MOTIVO_SESSAO_EXPIRADA };
+    if (categoria === 'conflito_horario') return varias ? { acao: 'parar', motivo: MOTIVO_CONFLITO_HORARIO } : { acao: 'proxima-opcao' };
     if (categoria === 'vaga_esgotada') {
-        return varias ? { acao: 'parar', motivo: MOTIVO_VAGA_VARIAS_TURMAS } : { acao: 'proxima-opcao' };
+        if (!varias) return { acao: 'proxima-opcao' };
+        return recusas + 1 < MAX_RECUSAS_COM_VARIAS ? { acao: 'repetir', motivo: MOTIVO_VAGA_REPETIR } : { acao: 'parar', motivo: MOTIVO_VAGA_VARIAS_TURMAS };
     }
     return { acao: 'seguir' };
 }
@@ -37,4 +43,4 @@ function linhaDaRespostaDoServidor(erro, categoria) {
     return `Resposta do servidor após "Gravar" (${categoria}): ${detalhe}`;
 }
 
-module.exports = { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_SESSAO_EXPIRADA, MOTIVO_VAGA_VARIAS_TURMAS };
+module.exports = { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_SESSAO_EXPIRADA, MOTIVO_CONFLITO_HORARIO, MOTIVO_VAGA_VARIAS_TURMAS };

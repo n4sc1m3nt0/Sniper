@@ -2,7 +2,7 @@
 // R366: o ciclo de rondas (round-robin sequencial das UCs pendentes) saiu de `inscrever.js`.
 // O que só `inscrever.js` sabe fazer (gravar uma UC, fechar o resultado, alertar) entra por `criarCiclo`,
 // para este módulo não importar `inscrever.js` (sem dependência circular) e poder ser testado com dublês.
-const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { loginAutomatico, irParaListaDeInscricoes, loginFoiRecusado } = require('./login');
 const { carregarEstado, registarFase, resultadoConcluido } = require('./estado');
 const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
@@ -10,6 +10,17 @@ const { timeoutDaUC } = require('./resiliencia');
 const { enviarPushSemAguardar } = require('./notificacoes');
 const { pausaDaRonda } = require('./pausaEntreRondas');
 const { criarVigiaDoSite, planoManual, ALERTA_DO_SITE_MS } = require('./alertaDoSite');
+const { comVigia, comLimite, ficouPreso } = require('./limite');
+const { paginaMorta } = require('./navegador');
+
+/** R546: um passo sem um pedido, uma resposta nem uma linha no registo durante este tempo está preso (o que mais espera em silêncio é o login, 30 s). */
+const PARADO_MS = 35_000;
+/** R546: tantas tentativas seguidas falhadas de reabrir o browser, e o processo acaba com erro: o agendador lança outro de novo. */
+const MAX_REABERTURAS_FALHADAS = 5;
+/** R546: com a palavra-passe já aceite nesta execução, uma recusa é quase de certeza do site; repete-se cada vez mais devagar, para não bloquear a conta. */
+const ESPERAS_DO_LOGIN_MS = [60_000, 120_000, 240_000, 480_000];
+const LIMITE_DOS_CONFLITOS_MS = 30_000;
+const SINAIS_DA_PAGINA = ['request', 'requestfinished', 'requestfailed', 'framenavigated', 'domcontentloaded', 'load'];
 
 /** Beta B2: páginas que o bot reconhece e em que espera; qualquer outra, sem inscrições abertas, conta como possível mudança do site. */
 const ESTADOS_QUE_O_BOT_ENTENDE = new Set(['inscricoes_fechadas', 'sessao_expirada', 'servico_indisponivel', 'multiplos_separadores']);
@@ -17,18 +28,22 @@ const {
     guardarScreenshot,
     classificarEstadoPagina,
     entrarNaPaginaDaUC,
-    garantirNaListaDeInscricoes
+    garantirNaListaDeInscricoes,
+    turmasNaLista,
+    regexTextoIsolado
 } = require('./nucleo');
 
 /**
  * @param {any} page
  * @param {{ utilizador: string | undefined, password: string | undefined }} credenciais vêm do ambiente e podem faltar (o login diz o que falta)
  * @param {(mensagem: string) => void} log
+ * @param {() => void} [aoEntrar] R546: chamado mal o site aceita a palavra-passe
  */
-async function recuperarSessaoSeNecessario(page, credenciais, log) {
+async function recuperarSessaoSeNecessario(page, credenciais, log, aoEntrar = () => {}) {
     if (!page.url().toLowerCase().includes('login')) return false;
     log('  Sessão expirou — a fazer login automático antes de continuar a navegação...');
     await loginAutomatico(page, credenciais.utilizador, credenciais.password);
+    aoEntrar();
     await irParaListaDeInscricoes(page);
     return true;
 }
@@ -45,14 +60,29 @@ function configurarTimeoutDaPagina(page, restanteMs) {
 }
 
 /**
+ * R546: uma UC que o `estado.json` dá por inscrita e que a lista do site não mostra (alguém a mudou, ou o servidor desfez) avisa-se; não se mexe nela.
+ * @param {any} page @param {{ uc: any, turmas: string[] }[]} confirmadas @param {(mensagem: string) => void} log
+ * @param {(chave: string, titulo: string, corpo: string, log: (mensagem: string) => void) => Promise<void>} alertar
+ */
+async function conferirConfirmadas(page, confirmadas, log, alertar) {
+    for (const { uc, turmas } of confirmadas) {
+        const naLista = await turmasNaLista(page, uc);
+        if (typeof naLista !== 'string' || turmas.every(turma => regexTextoIsolado(turma).test(naLista))) continue;
+        log(`  [${uc.nome}] AVISO: eu tinha-te inscrito em ${turmas.join(' e ')}, mas a lista mostra ${naLista || 'nenhuma turma'}. Não mexo; confirma à mão.`);
+        await alertar(`confirmada-${uc.nome}`, `Bot: confirma à mão — ${uc.nome}`, `Eu tinha-te inscrito em ${turmas.join(' e ')}, mas a lista do site mostra ${naLista || 'nenhuma turma'}.`, log);
+    }
+}
+
+/**
  * @param {{
  *   executarInscricao: (page: any, uc: any, log: (mensagem: string) => void, config: any, ciclo: any) => Promise<any>,
  *   fecharResultado: (ciclo: any, resultado: any) => void,
  *   fecharSemSucesso: (ciclo: any, resultado: any) => void,
- *   alertarUmaVez: (chave: string, titulo: string, corpo: string, log: (mensagem: string) => void) => Promise<void>
+ *   alertarUmaVez: (chave: string, titulo: string, corpo: string, log: (mensagem: string) => void) => Promise<void>,
+ *   verConflitosNoFim?: (page: any, ciclo: any, config: any, log: (mensagem: string) => void) => Promise<void>
  * }} deps
  */
-function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, alertarUmaVez }) {
+function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, alertarUmaVez, verConflitosNoFim }) {
     /**
      * Processa TODAS as UCs numa ÚNICA aba, em round-robin sequencial: por
      * ronda, verifica cada UC pendente uma de cada vez (nunca em paralelo —
@@ -62,18 +92,95 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
      * tempo limite global esgotar.
      * @param {any} page
      * @param {any[]} ucsIniciais
-     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, janelaAntesMs?: number }} opcoes
+     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, janelaAntesMs?: number,
+     *   reabrir?: (erro: unknown) => Promise<any>, aposLogin?: () => Promise<void>, loginAceite?: boolean, leituraObrigatoria?: boolean, paradoMs?: number, esperasDoLoginMs?: number[] }} opcoes
      *   R365: um objeto em vez de nove parâmetros posicionais; `log`, `timeoutEsperaMs` e `credenciais` são obrigatórios.
+     *   R546: `reabrir` devolve uma página nova quando esta morreu ou ficou presa (sem ele, nada se reabre); `aposLogin`: guarda a sessão nova; `loginAceite`: já
+     *   se entrou nesta execução, com a palavra-passe ou com a sessão guardada; `leituraObrigatoria`: não se grava uma UC sem ler a lista (o `estado.json` perdeu-se).
      */
     async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
-        const { log, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, janelaAntesMs = undefined } = opcoes;
-        page.on('dialog', async (/** @type {import('playwright').Dialog} */ dialog) => {
-            log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
-            await dialog.accept().catch(() => {});
+        const { log: escrever, reabrir, aposLogin = async () => {}, leituraObrigatoria = false, paradoMs = PARADO_MS, esperasDoLoginMs = ESPERAS_DO_LOGIN_MS, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, janelaAntesMs = undefined } = opcoes;
+        let sinalEm = Date.now();
+        const darSinal = () => { sinalEm = Date.now(); };
+        const log = (/** @type {string} */ mensagem) => { darSinal(); escrever(mensagem); };
+        const prepararPagina = (/** @type {any} */ p) => {
+            for (const nome of SINAIS_DA_PAGINA) p.on(nome, darSinal);
+            p.on('dialog', async (/** @type {import('playwright').Dialog} */ dialog) => {
+                log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
+                await dialog.accept().catch(() => {});
+            });
+        };
+        prepararPagina(page);
+        /** @type {Promise<void>} */
+        let passoAberto = Promise.resolve();
+        /** Um passo inteiro (uma UC, uma leitura), que se larga se deixar de dar sinais de vida. @template T @param {string} oque @param {() => Promise<T>} fazer @returns {Promise<T>} */
+        const comPasso = (oque, fazer) => {
+            darSinal();
+            const passo = fazer();
+            passoAberto = passo.then(() => {}, () => {});
+            return comVigia(passo, { paradoMs, ultimoSinal: () => sinalEm, oque, cadaMs: Math.min(500, paradoMs / 4) });
+        };
+        const esperar = (/** @type {number} */ ms) => new Promise(resolve => {
+            const acabar = () => { clearTimeout(relogio); sinalAbort?.removeEventListener('abort', acabar); resolve(undefined); };
+            const relogio = setTimeout(acabar, Math.max(0, ms));
+            sinalAbort?.addEventListener('abort', acabar, { once: true });
         });
+        let reaberturasFalhadas = 0;
+        /** Uma página nova no lugar da que morreu ou ficou presa. Fechar a antiga também acaba com o que lá tenha ficado a meio. @param {unknown} erro */
+        const paginaNova = async erro => {
+            if (!reabrir) return;
+            try {
+                page = await reabrir(erro);
+                await comLimite(passoAberto, 2000, 'o passo largado').catch(() => {}); // a página dele já fechou: acaba logo, e nada dele se mistura com o que vem a seguir
+                prepararPagina(page);
+                reaberturasFalhadas = 0;
+                log('  Página nova pronta; continuo.');
+            } catch (err) {
+                reaberturasFalhadas++;
+                log(`  Não consegui abrir uma página nova (${reaberturasFalhadas}/${MAX_REABERTURAS_FALHADAS}): ${/** @type {Error} */ (err).message}`);
+                if (reaberturasFalhadas >= MAX_REABERTURAS_FALHADAS) throw err;
+                await esperar(1000);
+            }
+        };
+
+        let loginAceite = opcoes.loginAceite === true;
+        let recusasDoLogin = 0;
+        let proximoLoginEm = 0;
+        const renovarSessao = async () => {
+            if (!page.url().toLowerCase().includes('login')) return;
+            if (Date.now() < proximoLoginEm) {
+                const falta = Math.min(proximoLoginEm - Date.now(), timeoutEsperaMs - (Date.now() - inicio));
+                log(`  O site recusou o login há pouco; volto a tentar daqui a ${Math.ceil(falta / 1000)} s.`);
+                for (const fim = Date.now() + falta; Date.now() < fim && !sinalAbort?.aborted; darSinal()) await esperar(Math.min(1000, fim - Date.now()));
+                if (sinalAbort?.aborted || Date.now() < proximoLoginEm) throw new Error('o tempo acabou antes de poder repetir o login');
+            }
+            try {
+                await recuperarSessaoSeNecessario(page, credenciais, log, () => { loginAceite = true; recusasDoLogin = 0; });
+            } catch (err) {
+                if (!loginFoiRecusado(err)) throw err;
+                recusasDoLogin++;
+                if (!loginAceite && recusasDoLogin >= 2) throw Object.assign(/** @type {Error} */ (err), { fatal: true }); // nunca entrou nesta execução: a palavra-passe está errada
+                proximoLoginEm = Date.now() + (esperasDoLoginMs[Math.min(recusasDoLogin, esperasDoLoginMs.length) - 1] ?? 0);
+                await alertarUmaVez('login-recusado', 'Bot: o site recusou o login', `A sessão acabou e o site não me deixou entrar outra vez. Continuo a tentar, com calma. Se puderes, vai fazendo à mão:\n${planoManual([...pendentes.values()])}`, log);
+                throw err;
+            }
+            await aposLogin().catch(err => log(`  Não consegui guardar a sessão nova: ${err.message}`));
+        };
+        /** Chega à lista, entrando outra vez no mesmo passo se a sessão tiver acabado. */
+        const chegarALista = async () => {
+            await renovarSessao();
+            try { await garantirNaListaDeInscricoes(page, log); } catch (err) {
+                if (paginaMorta(page, err) || !page.url().toLowerCase().includes('login')) throw err;
+                await renovarSessao();
+                await garantirNaListaDeInscricoes(page, log);
+            }
+        };
 
         const resultados = [];
-        const ciclo = { estado: estadoExecucao }; // C1.1: o estado de cada UC vai para estado.json a cada mudança de fase
+        /** @type {{ uc: any, turmas: string[] }[]} */
+        const jaConfirmadas = [];
+        /** @type {any} */
+        const ciclo = { estado: estadoExecucao, ...(leituraObrigatoria ? { leituraObrigatoria: true } : {}) }; // C1.1: o estado de cada UC vai para estado.json a cada mudança de fase
         const pendentes = new Map();
         const inicioPorUC = new Map();
         const timeoutPorUC = new Map();
@@ -83,6 +190,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 const guardado = estadoExecucao.ucs[uc.nome];
                 log(`  [${uc.nome}] Já concluída na turma ${guardado.turma}; a ignorar por idempotência.`);
                 resultados.push({ ...guardado, retomada: true });
+                jaConfirmadas.push({ uc, turmas: guardado.turmas ?? String(guardado.turma).split(' e ') });
             } else {
                 if (faseDe(estadoExecucao.ucs[uc.nome]) === 'falhada') registarFase(estadoExecucao, uc.nome, 'pendente', { motivo: 'nova execução' }, { persistir: false });
                 pendentes.set(uc.nome, uc);
@@ -97,16 +205,23 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         // de expiração, os seletores da aplicação já não existem na página login.
         try {
             if (!sinalAbort?.aborted) {
-                await recuperarSessaoSeNecessario(page, credenciais, log);
-                await garantirNaListaDeInscricoes(page, log);
+                await comPasso('a primeira ida à lista', chegarALista);
+                await comPasso('conferir as inscritas', () => conferirConfirmadas(page, jaConfirmadas, log, alertarUmaVez)).catch(() => { /* é só um aviso */ });
             }
         } catch (err) {
-            if (!sinalAbort?.aborted) throw err;
-            log('Navegação inicial interrompida; a preservar o estado antes de sair.');
+            if (sinalAbort?.aborted) log('Navegação inicial interrompida; a preservar o estado antes de sair.');
+            else if (!reabrir || /** @type {any} */ (err).fatal) throw err;
+            else {
+                log(`  Ainda não cheguei à lista (${classificarErro(err)}): ${/** @type {Error} */ (err).message} — continuo a tentar.`);
+                await paginaNova(err);
+            }
         }
 
+        let recomecou = false;
         while (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
             let houveAbertas = false; // Beta B3: uma volta que encontrou inscrições abertas não espera pela seguinte
+            let fechadasAntes = 0;
+            let recomecar = false; // R546: esta UC abriu a meio da volta; as de cima, mais importantes, também devem ter aberto
             for (const [nome, uc] of pendentes) {
                 if (sinalAbort?.aborted) break;
                 if (Date.now() - inicio >= timeoutEsperaMs) break;
@@ -126,11 +241,13 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 try {
                     // Sessão pode ter expirado a meio: relogar antes de usar
                     // seletores que só existem dentro da aplicação autenticada.
-                    await recuperarSessaoSeNecessario(page, credenciais, log);
-                    await garantirNaListaDeInscricoes(page, log);
+                    await comPasso(`[${nome}] ir à lista`, chegarALista);
                     latencia?.definirUC(nome);
+                    // R546: a lista já está à frente; o que ela mostra desta UC poupa a ida e volta que a primeira gravação pedia (`reconciliarPrimeiraTentativa`).
+                    const naLista = ciclo.leiturasPrimeira?.get(nome)?.lida ? null : await comPasso(`[${nome}] ler a lista`, () => turmasNaLista(page, uc)).catch(() => null);
+                    ciclo.listaDaRonda = typeof naLista === 'string' ? { uc: nome, texto: naLista } : null;
 
-                    if (!(await entrarNaPaginaDaUC(page, uc, log))) {
+                    if (!(await comPasso(`[${nome}] abrir a página`, () => entrarNaPaginaDaUC(page, uc, log)))) {
                         log(`  [${nome}] Não encontrei a UC nesta ronda — a tentar de novo na próxima.`);
                         ultimoMotivo.set(nome, 'UC não encontrada na lista (confirma o nome exato em config.json se isto persistir)');
                         vigiaDoSite.observar(nome, 'site');
@@ -138,12 +255,12 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         continue;
                     }
 
-                    const estadoPagina = await classificarEstadoPagina(page);
+                    const estadoPagina = await comPasso(`[${nome}] ver a página`, () => classificarEstadoPagina(page));
                     if (estadoPagina !== 'inscricoes_abertas') vigiaDoSite.observar(nome, ESTADOS_QUE_O_BOT_ENTENDE.has(estadoPagina) ? 'neutro' : 'site');
                     if (estadoPagina === 'inscricoes_abertas') {
                         houveAbertas = true;
                         latencia?.marcarAberta(nome);
-                        const resultado = await executarInscricao(page, uc, log, config, ciclo);
+                        const resultado = await comPasso(`[${nome}] inscrever`, () => executarInscricao(page, uc, log, config, ciclo));
                         fecharResultado(ciclo, resultado);
                         vigiaDoSite.observar(nome, resultado.sucesso || resultado.desistir ? 'progresso' : 'site');
                         if (resultado.sucesso) {
@@ -158,7 +275,9 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         } else {
                             ultimoMotivo.set(nome, resultado.motivo);
                         }
+                        if (fechadasAntes > 0 && !recomecou) { recomecou = recomecar = true; break; }
                     } else if (estadoPagina === 'inscricoes_fechadas') {
+                        fechadasAntes++;
                         log(`  [${nome}] Inscrições ainda fechadas.`);
                         ultimoMotivo.set(nome, 'inscrições ainda fechadas');
                     } else if (estadoPagina === 'sessao_expirada') {
@@ -179,12 +298,21 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         log(`  [${nome}] Operação interrompida durante o shutdown; o progresso já gravado foi preservado.`);
                         break;
                     }
+                    if (/** @type {any} */ (err).fatal) throw err;
                     const categoria = classificarErro(err);
                     log(`  [${nome}] ERRO (${categoria}) nesta ronda: ${/** @type {Error} */ (err).message} — a tentar de novo...`);
-                    await guardarScreenshot(page, `${nome}-ERRO`).catch(() => {});
+                    const semPagina = ficouPreso(err) || paginaMorta(page, err);
+                    if (!semPagina) await comLimite(Promise.resolve(guardarScreenshot(page, `${nome}-ERRO`)), 3000, 'a captura').catch(() => {});
+                    // R546: uma página que não respondeu a tempo pode ter um pedido pendurado, que prendia tudo o que se lhe pedisse a seguir. Abre-se outra.
+                    if (semPagina || /** @type {any} */ (err).name === 'TimeoutError') await paginaNova(err);
                     ultimoMotivo.set(nome, `${categoria}: ${/** @type {Error} */ (err).message}`);
                     vigiaDoSite.observar(nome, 'site');
                 }
+            }
+
+            if (recomecar) {
+                log('  As inscrições abriram a meio da volta: recomeço pelas primeiras da lista.');
+                continue;
             }
 
             if (vigiaDoSite.fimDaRonda([...pendentes.keys()])) {
@@ -194,7 +322,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             }
             if (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs) {
                 const pausaMs = pausaDaRonda({ restanteMs: timeoutEsperaMs - (Date.now() - inicio), agoraMs: Date.now() + offsetMs, alvoMs, houveAbertas, janelaAntesMs }); // R526: janela calibrada; B3: curta na abertura, nunca para lá do limite global
-                if (pausaMs > 0) await new Promise(r => setTimeout(r, pausaMs));
+                if (pausaMs > 0) await esperar(pausaMs);
             }
         }
 
@@ -208,10 +336,11 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             fecharSemSucesso(ciclo, resultado);
             resultados.push(resultado);
         }
+        if (verConflitosNoFim && ciclo.conflitosPorVer?.length && !sinalAbort?.aborted) await comLimite(verConflitosNoFim(page, ciclo, config, log), LIMITE_DOS_CONFLITOS_MS, 'os conflitos de horário').catch(err => log(`  Não consegui ver os conflitos de horário: ${err.message}`));
 
         return resultados;
     }
     return processarTodasSequencialmente;
 }
 
-module.exports = { criarCiclo, recuperarSessaoSeNecessario, configurarTimeoutDaPagina };
+module.exports = { criarCiclo, recuperarSessaoSeNecessario, configurarTimeoutDaPagina, PARADO_MS };

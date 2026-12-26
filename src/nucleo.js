@@ -10,9 +10,14 @@ const { irParaListaDeInscricoes } = require('./login');
 const { escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
 const { classificarErro } = require('./erros');
 const { calcularBackoff } = require('./resiliencia');
+const { comLimite } = require('./limite');
 const { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina } = require('./estadoHttp');
 
 const PASTA_SCREENSHOTS = 'screenshots';
+/** R546: uma captura espera pelas letras da página; se não chegarem, eram 20 s perdidos a cada erro. */
+const LIMITE_DA_CAPTURA_MS = 2000;
+/** R546: ler as mensagens de erro da página não tem limite de tempo no Playwright. */
+const LIMITE_DAS_MENSAGENS_MS = 4000;
 
 /**
  * Regex que só corresponde a `texto` como um TOKEN ISOLADO — nunca como
@@ -108,7 +113,7 @@ async function guardarScreenshot(page, nome) {
     garantirPastaPrivada(PASTA_SCREENSHOTS);
     const ficheiro = path.join(PASTA_SCREENSHOTS, `${Date.now()}-${nome}.png`);
     // Sem `path`: o Playwright escreveria com a máscara do sistema (644); os bytes vão pelo ajudante, a 0600 (C5.4b, AN-M2).
-    try { escreverPrivado(ficheiro, await page.screenshot({ fullPage: true })); } catch (_) { /* como antes: uma captura falhada nunca derruba a inscrição */ }
+    try { escreverPrivado(ficheiro, await page.screenshot({ fullPage: true, timeout: LIMITE_DA_CAPTURA_MS })); } catch (_) { /* como antes: uma captura falhada nunca derruba a inscrição */ }
     return ficheiro;
 }
 
@@ -163,15 +168,10 @@ async function classificarEstadoPagina(page) {
     const textoNormalizado = texto.replace(/\s+/g, ' ').trim();
     const statusHttp = estadoHttpDaPagina(page) || 0;
 
-    if ((statusHttp >= 500 && statusHttp <= 599) || /\b503\b|service(?: temporarily)? unavailable|serviço temporariamente indisponível|serviço indisponível|manutenção programada|em manutenção/i.test(textoNormalizado)) {
-        return 'servico_indisponivel';
-    }
-    if (/múltiplos? separadores|múltiplas? abas|vários separadores|multiple tabs/i.test(textoNormalizado)) {
-        return 'multiplos_separadores';
-    }
-    if (/login|autentica[cç][aã]o/i.test(url) || /sess[aã]o (?:expirada|terminada)|a sua sessão terminou/i.test(textoNormalizado)) {
-        return 'sessao_expirada';
-    }
+    // R546: a página que o servidor deu com erro, ou a do login, não é a da UC. Fora isso, se a coluna ou as caixas de «Inscrever» lá estão, está aberta, digam os
+    // avisos o que disserem: «manutenção no próximo domingo» ou uma «sala 503» faziam o bot ficar a olhar para uma página aberta até ao fim.
+    if (statusHttp >= 500 && statusHttp <= 599) return 'servico_indisponivel';
+    if (/login|autentica[cç][aã]o/i.test(url)) return 'sessao_expirada';
 
     let temColunaInscrever = false;
     try {
@@ -180,6 +180,16 @@ async function classificarEstadoPagina(page) {
     let temCheckboxInscrever = false;
     try { temCheckboxInscrever = (await page.locator('input[name="inscrever"]').count()) > 0; } catch (_) { /* DOM incompleto */ }
     if (temColunaInscrever || temCheckboxInscrever) return 'inscricoes_abertas';
+
+    if (/\b503\b|service(?: temporarily)? unavailable|serviço temporariamente indisponível|serviço indisponível|manutenção programada|em manutenção/i.test(textoNormalizado)) {
+        return 'servico_indisponivel';
+    }
+    if (/múltiplos? separadores|múltiplas? abas|vários separadores|multiple tabs/i.test(textoNormalizado)) {
+        return 'multiplos_separadores';
+    }
+    if (/sess[aã]o (?:expirada|terminada)|a sua sessão terminou/i.test(textoNormalizado)) {
+        return 'sessao_expirada';
+    }
 
     if (/inscri[cç][oõ]es.{0,50}(?:ainda n[aã]o abriram|fechadas|n[aã]o est[aã]o? abertas)|fora do per[ií]odo de inscri[cç][aã]o|per[ií]odo de inscri[cç][oõ]es.{0,30}n[aã]o/i.test(textoNormalizado)) {
         return 'inscricoes_fechadas';
@@ -198,7 +208,7 @@ async function capturarErroDaPagina(page) {
     try {
         const alertas = page.locator('[role="alert"], .alert-danger, .erro, .error, .mensagem-erro, .mensagemErro');
         if (typeof alertas.allInnerTexts === 'function') {
-            mensagens = await alertas.allInnerTexts();
+            mensagens = await comLimite(Promise.resolve(alertas.allInnerTexts()), LIMITE_DAS_MENSAGENS_MS, 'as mensagens da página');
         } else {
             const total = await alertas.count();
             for (let i = 0; i < total; i++) mensagens.push(await alertas.nth(i).innerText());
@@ -314,14 +324,31 @@ async function garantirNaListaDeInscricoes(page, log) {
     if (await botaoVoltar.count() > 0) {
         await botaoVoltar.first().click();
         await page.waitForLoadState('domcontentloaded');
+        exigirSessao(page);
         if (await page.getByRole('link', { name: 'Inscrições', exact: true }).count() > 0) {
             return;
         }
     }
 
+    await irDeNovoParaALista(page, log);
+}
+
+/** R546: a sessão acabou e estamos na página de login: diz-se já, em vez de esperar 20 s por uma ligação que lá não está. @param {any} page */
+function exigirSessao(page) {
+    const url = typeof page.url === 'function' ? String(page.url()) : '';
+    if (/\/login(?:\.do)?(?:[/?#]|$)/i.test(url)) throw new Error('sessão expirada: o site mandou-me para a página de login');
+}
+
+/**
+ * Chega à lista a partir da página inicial, mesmo que já lá estejamos: a lista que se lê a seguir acabou de sair do servidor.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ * @param {(mensagem: string) => void} log
+ */
+async function irDeNovoParaALista(page, log) {
     log('  A reconstruir o caminho até à lista de inscrições (via navegação nova, não histórico)...');
     const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
     await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
+    exigirSessao(page);
     await irParaListaDeInscricoes(page);
     await page.waitForLoadState('domcontentloaded');
 }
@@ -336,6 +363,7 @@ module.exports = {
     capturarErroDaPagina,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
+    irDeNovoParaALista,
     turmasNaLista,
     regexTextoIsolado
 };

@@ -29,4 +29,13 @@ function codigosNoTexto(texto) {
     return String(texto ?? '').match(/[A-Z]+(?:\/[A-Z]+)*\d+/g) || [];
 }
 
-module.exports = { codigoDoPerfilNaLista, codigosNoTexto, TIPO_DE_TURMA };
+/**
+ * R546: antes de gravar outra vez nesta UC é preciso ler o que a lista mostra dela (uma recusa pode vir depois de o servidor ter guardado).
+ * @param {any} ciclo @param {string} nomeUc
+ */
+function exigirLeitura(ciclo, nomeUc) {
+    ciclo.leiturasPrimeira?.delete(nomeUc);
+    if (ciclo.leituraObrigatoria !== true) ciclo.leituraObrigatoria = (ciclo.leituraObrigatoria ?? new Set()).add(nomeUc); // `true`: já é obrigatória para todas
+}
+
+module.exports = { codigoDoPerfilNaLista, codigosNoTexto, TIPO_DE_TURMA, exigirLeitura };

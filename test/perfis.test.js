@@ -52,6 +52,7 @@ async function browserDisponivel() {
 // e os seguintes (cada um depois de o anterior sair) ficam com a mesma.
 let PORTA = 0;
 
+/** @type {any} */ let ultimoCiclo = null;
 async function correrContraMock(passos, cenarios = '', inscritas = {}) {
     if (!Array.isArray(passos)) passos = [passos];
     const arrancado = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_CENARIOS: cenarios, MOCK_INSCRITAS: JSON.stringify(inscritas) }, porta: PORTA });
@@ -68,7 +69,7 @@ async function correrContraMock(passos, cenarios = '', inscritas = {}) {
         const { carregarEstado } = require('../src/estado');
         // C1.1: o estado vive em disco (como no bot); cada cenário tem a sua pasta, logo parte limpo.
         const ficheiro = path.join(cwd, 'estado.json');
-        const ciclo = { estado: carregarEstado(ficheiro), caminho: ficheiro };
+        const ciclo = ultimoCiclo = { estado: carregarEstado(ficheiro), caminho: ficheiro };
         const ctx = { ciclo, ficheiro, recarregar: () => { ciclo.estado = carregarEstado(ficheiro); } }; // «reinício» do processo
         const { loginAutomatico, irParaListaDeInscricoes } = require('../src/login');
         const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('../src/nucleo');
@@ -167,6 +168,7 @@ test('R68: 503 na lista logo a seguir a uma recusa por falta de vaga: não desis
         catch (e) { erro = e; }
         assert.notEqual(resultado && resultado.desistir, true, `desistiu da UC por causa de um 503 passageiro: ${JSON.stringify(resultado)}`);
         assert.ok(erro, 'devia falhar a ronda por o servidor estar indisponível');
+        assert.equal(ultimoCiclo.recusou, true, 'R546: quem repete fica a saber que houve uma recusa antes do erro');
         assert.match(String(/** @type {Error} */ (erro).message), /503/);
         assert.equal(require('../src/erros').classificarErro(erro), 'servico_indisponivel');
     } finally { delete process.env.MOCK_LISTA_503_N; }
@@ -195,12 +197,13 @@ test('R68: 503 na página da UC ao reabri-la depois de uma recusa por falta de v
     } finally { delete process.env.MOCK_UC_503_N; }
 });
 
-test('C1.4: sessão expirada durante a gravação interrompe a UC com classificação explícita', { timeout: 120000 }, async (t) => {
+test('C1.4: sessão expirada durante a gravação: não tenta a turma seguinte e fica «incerta» (R546: a lista decide, com a sessão renovada)', { timeout: 120000 }, async (t) => {
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
     const r = await correrContraMock({ opcoes: ['TP1', 'TP2'] }, 'sessao-ao-gravar');
     assert.equal(r.fasesNoPedido.length, 1, 'tentou a segunda turma com sessão expirada');
-    assert.equal(r.resultado.desistir, true);
-    assert.equal(r.resultado.fase, 'pendente');
+    assert.equal(r.resultado.desistir, undefined);
+    assert.equal(r.resultado.fase, 'incerta');
+    assert.deepEqual(r.resultado.tentativa, ['TP1']);
     assert.match(r.resultado.motivo, /sess[aã]o/i);
     assert.match(r.logs.join('\n'), /sess[aã]o expirou/i);
 });
@@ -209,9 +212,9 @@ test('C1.4: formulário com várias turmas não inventa qual ficou sem vaga', { 
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
     const r = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] }, 'vaga-esgotada');
     assert.equal(r.fasesNoPedido.length, 1, 'tentou outra combinação sem saber qual turma foi recusada');
-    assert.equal(r.resultado.desistir, true);
+    assert.equal(r.resultado.desistir, undefined, 'R546: volta a ver a lista e a página na volta seguinte');
     assert.equal(r.resultado.fase, 'pendente');
-    assert.match(r.resultado.motivo, /não identificou qual falhou/i);
+    assert.match(r.resultado.motivo, /volto a ver a lista e a página/i);
 });
 
 test('C1.2: perfis já preenchidos com as turmas alvo são concluídos sem gravar', { timeout: 120000 }, async (t) => {

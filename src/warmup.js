@@ -1,3 +1,9 @@
+const { comLimite, ficouPreso } = require('./limite');
+const { paginaMorta } = require('./navegador');
+
+/** Tão perto da hora, um pedido lento atrasava o começo das rondas: a sessão já não se renova. */
+const SOSSEGO_ANTES_MS = 10_000;
+
 /**
  * @param {number} ms
  * @param {AbortSignal} [signal]
@@ -22,9 +28,10 @@ function esperar(ms, signal) {
 /**
  * @param {{ page: { evaluate: Function, goto?: Function }, alvoMs: number, offsetMs?: number, intervaloMs?: number,
  *   signal?: AbortSignal, recuperarSessao?: () => Promise<unknown>, log?: (mensagem: string) => void,
- *   agora?: () => number, esperarFn?: (ms: number, signal?: AbortSignal) => Promise<void> }} opcoes
+ *   agora?: () => number, esperarFn?: (ms: number, signal?: AbortSignal) => Promise<void>, reabrir?: (erro: unknown) => Promise<any>, limiteMs?: number }} opcoes
+ *   `reabrir` (R546): devolve uma página nova, quando esta morreu ou ficou presa; recebe o erro, para saber porquê
  */
-async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000, signal, recuperarSessao, log = (_mensagem) => {}, agora = Date.now, esperarFn = esperar }) {
+async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000, signal, recuperarSessao, log = (_mensagem) => {}, agora = Date.now, esperarFn = esperar, reabrir, limiteMs = 12_000 }) {
     if (!Number.isFinite(alvoMs)) return;
     log(`Sessão aquecida; a aguardar abertura durante até ${Math.max(0, Math.ceil((alvoMs - (agora() + offsetMs)) / 60000))} min.`);
 
@@ -33,19 +40,20 @@ async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000,
         if (faltam <= 0) break;
         await esperarFn(Math.min(intervaloMs, faltam), signal);
         if (signal?.aborted || alvoMs <= agora() + offsetMs) break;
+        if (intervaloMs > SOSSEGO_ANTES_MS && alvoMs - (agora() + offsetMs) < SOSSEGO_ANTES_MS) continue;
 
         try {
-            const resposta = await page.evaluate(async () => {
+            const resposta = await comLimite(Promise.resolve(page.evaluate(async () => {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), 8000);
                 try {
                     const response = await fetch('/nonio/', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
                     return { status: response.status, url: response.url };
                 } finally { clearTimeout(timer); }
-            });
+            })), limiteMs, 'o keep-alive');
             if (/\/login(?:\.do)?(?:$|[?#])/i.test(resposta.url || '')) {
                 log('Keep-alive detetou sessão expirada; a renovar sessão durante o aquecimento.');
-                await /** @type {any} */ (page).goto(resposta.url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+                await /** @type {any} */ (page).goto(resposta.url, { waitUntil: 'domcontentloaded', timeout: Math.max(1000, Math.min(15_000, alvoMs - (agora() + offsetMs))) });
                 await /** @type {() => Promise<unknown>} */ (recuperarSessao)();
             } else if (resposta.status >= 500) {
                 log(`Keep-alive recebeu HTTP ${resposta.status}; vou tentar novamente no próximo intervalo.`);
@@ -53,7 +61,12 @@ async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000,
                 log('Keep-alive concluído; sessão ativa.');
             }
         } catch (err) {
-            if (!signal?.aborted) log(`Keep-alive falhou (${/** @type {Error} */ (err).message}); vou tentar novamente no próximo intervalo.`);
+            if (signal?.aborted) break;
+            // O tempo limite do Playwright conta como presa: a página fica com esse pedido pendurado, e as rondas começavam à espera dela.
+            if (reabrir && (ficouPreso(err) || paginaMorta(page, err) || /** @type {Error} */ (err)?.name === 'TimeoutError')) {
+                log(`A página do browser deixou de responder (${/** @type {Error} */ (err).message}); vou abrir outra.`);
+                try { page = await reabrir(err); log('Página nova pronta; sessão ativa.'); } catch (erro) { log(`Ainda não consegui reabrir (${/** @type {Error} */ (erro).message}); vou tentar novamente no próximo intervalo.`); }
+            } else log(`Keep-alive falhou (${/** @type {Error} */ (err).message}); vou tentar novamente no próximo intervalo.`);
         }
     }
 }

@@ -32,6 +32,9 @@ function encaminharFluxo(stream, tipo, ficheiroLog, terminal) {
     });
 }
 
+/** R546: o código com que o `inscrever` sai, quando é o agendador a lançá-lo, se acabou o que tinha a fazer e ainda ficaram UCs por inscrever. Não é uma queda: não se relança. */
+const CODIGO_FICARAM_POR_INSCREVER = 4;
+
 /**
  * @param {{ spawnFn?: typeof spawn, ficheiroLog?: string, terminal?: { log: (texto: string) => void, error: (texto: string) => void }, env?: Record<string, string | undefined>,
  *   prazoMs?: number, aoMudar?: (pid: number | undefined) => void }} [opcoes] `prazoMs` (R545): passado este tempo o processo está preso: pede-se-lhe que saia e, 10 s depois,
@@ -70,4 +73,4 @@ function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', termi
     });
 }
 
-module.exports = { encaminharFluxo, correrInscrever };
+module.exports = { encaminharFluxo, correrInscrever, CODIGO_FICARAM_POR_INSCREVER };

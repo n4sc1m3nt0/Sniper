@@ -136,9 +136,10 @@ test('C5.4h2: um 4xx que não é o login conta como sessão ativa (só o 5xx é 
 
 test('C5.4h2: o redirecionamento para o login renova a sessão: vai ao endereço do login e depois recupera', async () => {
     const { estado, opcoes } = aparelho({ respostas: [{ status: 200, url: 'http://mock/nonio/security/login.do?x=1' }] });
-    await aquecerSessao({ ...opcoes, alvoMs: 30, intervaloMs: 20 });
-    assert.deepEqual(estado.navegou, [{ url: 'http://mock/nonio/security/login.do?x=1', opcoes: { waitUntil: 'domcontentloaded', timeout: 15000 } }]);
-    assert.equal(estado.recuperou, 1);
+    await aquecerSessao({ ...opcoes, alvoMs: 72_000, intervaloMs: 30_000 }); // às 30 s, às 60 s (a 12 s do alvo) e mais nenhuma
+    const ida = (/** @type {number} */ timeout) => ({ url: 'http://mock/nonio/security/login.do?x=1', opcoes: { waitUntil: 'domcontentloaded', timeout } });
+    assert.deepEqual(estado.navegou, [ida(15_000), ida(12_000)], 'R546: perto da hora só espera o que falta para ela');
+    assert.equal(estado.recuperou, 2);
     assert.ok(estado.logs.includes('Keep-alive detetou sessão expirada; a renovar sessão durante o aquecimento.'));
 });
 

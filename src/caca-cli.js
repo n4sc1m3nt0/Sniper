@@ -15,6 +15,7 @@ const { modoDeGravacao } = require('./modo');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, turmasNaLista, classificarEstadoPagina } = require('./nucleo');
 const { consultarDisponibilidade, limitarIntervaloSegundos } = require('./vigiaCore');
+const { comLimite, ficouPreso } = require('./limite');
 const { carregarEstado, registarFase } = require('./estado');
 const { faseDe } = require('./maquinaEstados');
 const { enviarPushSemAguardar } = require('./notificacoes');
@@ -53,11 +54,11 @@ function aberturaPorVir(config, agora) {
 
 /**
  * Abre o browser, entra e devolve o que a caça sabe fazer nele.
- * @param {{ config: any, estado: any, simular: boolean, log: (m: string) => void, aoAbrir?: (browser: import('playwright').Browser) => void }} p
+ * @param {{ config: any, estado: any, simular: boolean, log: (m: string) => void, aoAbrir?: (browser: import('playwright').Browser) => void, limiteDosConflitosMs?: number }} p
  * @returns {Promise<import('./cacaAsVagas').Sessao>}
  */
-async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {} }) {
-    const { executarInscricao, fecharResultado } = require('./inscrever'); // só aqui: lê o modo de gravação ao carregar
+async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {}, limiteDosConflitosMs = 30_000 }) {
+    const { executarInscricao, fecharResultado, verConflitosNoFim } = require('./inscrever'); // só aqui: lê o modo de gravação ao carregar
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     aoAbrir(browser);
     try {
@@ -76,6 +77,7 @@ async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {} })
             if (page.url().toLowerCase().includes('login')) { await entrar(); await irParaListaDeInscricoes(page); }
             await garantirNaListaDeInscricoes(page, log);
         };
+        /** @type {any} */ let ultimoCiclo = null;
         const persistir = !simular; // em simulação o estado.json não muda: guarda o que se passou a sério
         return {
             async lerLista(ucs) {
@@ -93,10 +95,21 @@ async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {} })
             },
             async inscrever(uc) {
                 if (faseDe(estado.ucs[uc.nome]) === 'falhada') registarFase(estado, uc.nome, 'pendente', { motivo: 'caça às vagas' }, { persistir: false });
-                const ciclo = { estado, persistir }; // novo a cada tentativa: o que a lista mostra lê-se outra vez antes de gravar
-                const resultado = await executarInscricao(page, uc, log, config, ciclo);
+                const ciclo = ultimoCiclo = { estado, persistir }; // novo a cada tentativa: o que a lista mostra lê-se outra vez antes de gravar
+                const resultado = await executarInscricao(page, uc, log, config, ciclo).catch((/** @type {any} */ erro) => {
+                    erro.depoisDaRecusa = Boolean(/** @type {any} */ (ciclo).recusou); // R546: a caça conta-a, para não repetir o «Gravar» sem fim
+                    throw erro;
+                });
                 fecharResultado(ciclo, resultado);
                 return resultado;
+            },
+            /** R546: já não se veem antes de gravar. Uma página que fique presa aqui larga-se: o erro sobe, e a caça recomeça com um browser novo. */
+            async verConflitos() {
+                if (!ultimoCiclo?.conflitosPorVer?.length) return;
+                try { await comLimite(verConflitosNoFim(page, ultimoCiclo, config, log), limiteDosConflitosMs, 'os conflitos de horário'); } catch (erro) {
+                    if (ficouPreso(erro)) throw erro;
+                    log(`Não consegui ver os conflitos de horário: ${/** @type {Error} */ (erro).message}`);
+                }
             },
             confirmar(uc, turmas) {
                 registarFase(estado, uc.nome, 'incerta', { ...estado.ucs[uc.nome] }, { persistir: false });

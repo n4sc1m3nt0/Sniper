@@ -43,8 +43,13 @@ async function loginAutomatico(page, utilizador, password) {
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     // Confirma que saímos da página de login
+    /** @type {NodeJS.Timeout | undefined} */ let olhar;
+    // R546: um 5xx na resposta ao «Entrar» deixa-nos na mesma página; sem olhar para ele, esperavam-se os 30 s inteiros, com as inscrições já abertas.
+    const caiu = new Promise((_resolve, rejeitar) => {
+        olhar = setInterval(() => { try { exigirServidorDisponivel(page, 'ao entrar na conta'); } catch (erro) { rejeitar(erro); } }, 200);
+    });
     try {
-        await page.waitForURL((/** @type {URL} */ url) => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 });
+        await Promise.race([page.waitForURL((/** @type {URL} */ url) => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 }), caiu]);
     } catch (err) {
         // R523: ao fim de 30 s ainda na página de login, o site recusou o login (credenciais erradas ou um captcha); o timeout
         // técnico não dizia isto a ninguém. Outros erros (a rede, o browser) passam tal e qual.
@@ -55,7 +60,7 @@ async function loginAutomatico(page, utilizador, password) {
             throw Object.assign(new Error('O site não aceitou o login: ao fim de 30 s continuava na página de entrada. Confirma o utilizador e a palavra-passe nas Configurações (credenciais). Se, ao entrares à mão no InforEstudante, o site te pedir um captcha, resolve-o e tenta outra vez.'), { code: LOGIN_RECUSADO });
         }
         throw err;
-    }
+    } finally { clearInterval(olhar); }
 }
 
 /**

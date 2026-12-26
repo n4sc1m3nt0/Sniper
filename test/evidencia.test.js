@@ -26,10 +26,10 @@ test('evidência de gravação guarda HTML e screenshot antes/depois, resposta H
         });
         const registo = await evidencia.depois({ mensagens: ['Inscrição aceite'] });
 
-        assert.equal(fs.readFileSync(path.join(diretorio, registo.antes.html), 'utf8'), '<main>antes</main>');
-        assert.equal(fs.readFileSync(path.join(diretorio, registo.depois.html), 'utf8'), '<main>depois</main>');
-        assert.match(fs.readFileSync(path.join(diretorio, registo.antes.screenshot), 'utf8'), /PNG-<main>antes/);
-        assert.match(fs.readFileSync(path.join(diretorio, registo.depois.screenshot), 'utf8'), /PNG-<main>depois/);
+        assert.equal(fs.readFileSync(path.join(diretorio, String(registo.antes.html)), 'utf8'), '<main>antes</main>');
+        assert.equal(fs.readFileSync(path.join(diretorio, String(registo.depois.html)), 'utf8'), '<main>depois</main>');
+        assert.match(fs.readFileSync(path.join(diretorio, String(registo.antes.screenshot)), 'utf8'), /PNG-<main>antes/);
+        assert.match(fs.readFileSync(path.join(diretorio, String(registo.depois.screenshot)), 'utf8'), /PNG-<main>depois/);
         assert.equal(/** @type {any} */ (registo.resposta).status, 302);
         assert.equal(/** @type {any} */ (registo.resposta).caminho, '/nonio/gravar.do');
         assert.equal(registo.antes.estadoHttp, 200);
@@ -108,7 +108,7 @@ test('N5: a pasta é 0700 e a captura de ecrã (PNG de página inteira) fica 060
         const registo = await evidencia.depois();
         assert.equal(fs.statSync(diretorio).mode & 0o077, 0, 'a pasta só do dono');
         for (const nome of [registo.antes.screenshot, registo.antes.html, registo.depois.screenshot, registo.depois.html]) {
-            assert.equal(fs.statSync(path.join(diretorio, nome)).mode & 0o077, 0, `${nome} só do dono`);
+            assert.equal(fs.statSync(path.join(diretorio, String(nome))).mode & 0o077, 0, `${nome} só do dono`);
         }
     } finally { process.umask(umaskAntes); fs.rmSync(raiz, { recursive: true, force: true }); }
 });

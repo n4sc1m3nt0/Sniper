@@ -109,6 +109,15 @@ test('o servidor recusou por conflito de horário: regista a recusa, para a UC e
     assert.ok(!chamadas.some(c => c.startsWith('confirmar:')));
 });
 
+test('R546: a sessão que acaba ao gravar fica «incerta», com o que se tentou e o que já se tinha; não se confirma nem se conta como recusa', async () => {
+    const { rota, chamadas } = montar({ dryRun: false, categoriaDaResposta: () => 'sessao_expirada' });
+    const r = await rota(paginaFalsa(), uc, () => {}, {}, novoCiclo(1));
+    assert.deepEqual([r.fase, r.sucesso, r.desistir, r.gravacoesSemConfirmacao], ['incerta', false, undefined, 2]);
+    assert.deepEqual(r.tentativa, ['TP1']);
+    assert.match(r.motivo, /sessão expirou/);
+    assert.deepEqual(chamadas, ['selecionar:TP1', 'clicar']);
+});
+
 test('o módulo novo não importa inscrever.js (sem dependência circular)', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'inscricaoPorPerfis.js'), 'utf8');
     assert.doesNotMatch(fonte, /require\(['"]\.\/inscrever['"]\)/);

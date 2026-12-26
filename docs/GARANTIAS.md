@@ -28,6 +28,8 @@ Quando não se consegue confirmar uma gravação, a UC fica «incerta» e o bot 
 
 - Prova: `test/c54h3b-inscrever-ramos.test.js` › «C5.4h3b: uma UC «gravada» (a ronda anterior parou depois do clique) passa a «incerta», conta +1 e reconcilia com a lista»
 - Prova: `test/c54h3b-inscrever-ramos.test.js` › «C5.4h3b: lista ilegível ou com outra turma e o feed a lançar: não confirma e fica «incerta» (nunca regrava)»
+- Prova: `test/r546-recupera-com-o-browser.test.js` › «o «Gravar» que gravou mas ficou sem resposta confirma-se na lista, sem gravar outra vez»
+- Prova: `test/r546-recupera-com-o-browser.test.js` › «o «Gravar» que o servidor só trata mais tarde: a lista lê-se outra vez antes de concluir que não gravou»
 
 ## G4 · Só se grava com exatamente uma turma marcada
 
@@ -55,12 +57,18 @@ O bot recusa arrancar quando a sessão da conta já está tomada por outro proce
 
 Uma verificação que falha, um aviso que não chega, o relógio do servidor em baixo, um arranque tardio ou um `inscrever` que cai não cancelam a inscrição (D470, R545): o agendador avisa, repete o que falhou e à hora H tenta na mesma, até a janela acabar. Só param uma abertura um sistema sem guarda do computador, o site a recusar a palavra-passe (para não bloquear a conta; se a corrigires, volta a tentar) e o fim da janela. Tentar nunca passa por cima de G3: na dúvida, confere a lista antes de voltar a gravar.
 
+O próprio `inscrever` recupera sozinho (R546): com um pedido sem resposta, uma página ou um browser que morrem, a sessão que acaba ou o site em baixo no arranque, fecha a página antiga, abre outra e continua, sempre numa só aba. Param-no logo faltarem as credenciais, o site recusar a palavra-passe ou não haver Chromium.
+
 - Prova: `test/r545-agendador-ate-ao-fim.test.js` › «R545: com as verificações verdadeiras, o agendador passa os pontos de controlo e inscreve (em simulação), sem heartbeat e com os avisos desligados»
 - Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: relógio do servidor indisponível: não desiste; inscreve com a hora do computador e a janela mais larga»
 - Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: verificações que falham sempre e avisos que não chegam não impedem a inscrição; o aviso sai uma vez, não a cada repetição»
 - Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: arrancado com a hora H já passada: tenta logo»
 - Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: o inscrever cai três vezes e à quarta corre bem: não desiste à terceira, e avisa uma vez»
 - Prova: `test/c54h1-agendador-main-contra-o-mock.test.js` › «R545: duas recusas do login param a insistência; se a palavra-passe mudar no ficheiro, volta a tentar com a nova»
+- Prova: `test/r546-recupera-com-o-browser.test.js` › «um pedido sem resposta não prende o bot: larga a página, abre outra (só uma) e inscreve»
+- Prova: `test/r546-recupera-com-o-browser.test.js` › «a página que alguém fecha, ou o browser que morre, abre-se outra vez e a inscrição acaba»
+- Prova: `test/r546-main-que-nao-desiste.test.js` › «com o site em baixo e os ficheiros da sessão e do estado estragados, espera, entra e inscreve»
+- Prova: `test/r546-main-que-nao-desiste.test.js` › «o que não passa com o tempo não se repete: sem credenciais, ou sem o Chromium, diz-se logo»
 
 ## G9 · Os segredos não aparecem nos registos, e os ficheiros privados só tu os lês
 

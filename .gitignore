@@ -9,6 +9,7 @@ retratos/
 calendarios/
 config.proposto.json
 estado.json
+*.corrompido-*
 agendador.lock
 agendador.estado.json
 agendador.lock.recovery

@@ -344,11 +344,13 @@ test('C5.4h3b: se o clique lança (timeout) o «depois» corre na mesma e o erro
     /** @type {string[]} */
     const ordem = [];
     const erro = new Error('timeout no clique');
+    falsos.cliques = [];
     await assert.rejects(
         real.clicarConfirmar(botaoDe(1, async () => { ordem.push('clique'); throw erro; }), () => {}, () => { ordem.push('antes'); }, () => { ordem.push('depois'); }),
         e => e === erro
     );
     assert.deepEqual(ordem, ['antes', 'clique', 'depois']);
+    assert.deepEqual(falsos.cliques, [], 'R546: sem resposta não há página nova por que esperar');
     await assert.rejects(real.clicarConfirmar(botaoDe(1, async () => { throw erro; }), () => {}), e => e === erro, 'sem ganchos também lança');
 });
 
@@ -412,15 +414,20 @@ function preCarga() {
     /** @type {any} */
     let controller = null;
     const pw = require(`${R}/node_modules/playwright`);
-    const pagina = { url: () => cen.urlDaPagina || 'http://falso/nonio/', pause: async () => nota('pause') };
+    const pagina = { url: () => cen.urlDaPagina || 'http://falso/nonio/', pause: async () => nota('pause'), isClosed: () => false, close: async () => {} };
     const browser = {
-        newContext: async (/** @type {any} */ o) => { nota('newContext', o === undefined ? 'sem-opcoes' : o); return { newPage: async () => pagina }; },
+        isConnected: () => true,
+        newContext: async (/** @type {any} */ o) => { nota('newContext', o === undefined ? 'sem-opcoes' : o); return { newPage: async () => pagina, route: async () => {} }; },
         close: async () => { nota('close'); if (cen.fecharFalha) throw new Error(cen.fecharFalha); }
     };
     pw.chromium.launch = async (/** @type {any} */ o) => { nota('launch', o); if (cen.abortarNoLaunch) controller.abort(); return browser; };
-    m('nucleo').navegarComRetries = async (/** @type {any} */ _p, /** @type {string} */ url) => { nota('navegar', url); if (cen.abortarNaNavegacao) controller.abort(); };
+    m('nucleo').navegarComRetries = async (/** @type {any} */ _p, /** @type {string} */ url) => { nota('navegar', url); if (cen.abortarNaNavegacao) controller.abort();
+        const vez = reg.filter(([k]) => k === 'navegar').length;
+        if (vez <= (cen.navegacoesFalhadas || 0)) throw new Error('o site não respondeu');
+        if (cen.presaNaNavegacao === vez) await new Promise(() => {});
+    };
     const login = m('login');
-    login.loginAutomatico = async (/** @type {any} */ _p, /** @type {string} */ u, /** @type {string} */ s) => { nota('login', [u, s]); };
+    login.loginAutomatico = async (/** @type {any} */ _p, /** @type {string} */ u, /** @type {string} */ s) => { nota('login', [u, s]); if (cen.presoNoLogin === reg.filter(([k]) => k === 'login').length) await new Promise(() => {}); };
     login.irParaListaDeInscricoes = async () => { nota('irParaLista'); };
     m('escritaPrivada').guardarSessao = async () => { nota('guardarSessao'); };
     const notif = m('notificacoes');
@@ -429,13 +436,17 @@ function preCarga() {
     m('warmup').aquecerSessao = async (/** @type {any} */ o) => {
         nota('warmup', { alvoMs: o.alvoMs, offsetMs: o.offsetMs, intervaloMs: o.intervaloMs, temSinal: Boolean(o.signal), temRecuperar: typeof o.recuperarSessao === 'function' });
         if (cen.abortarNoWarmup) controller.abort();
+        if (cen.recuperarNoWarmup) nota('recuperou', await o.recuperarSessao().then(() => 'sim', (/** @type {any} */ e) => `${e.code} ${e.message}`));
+        if (cen.reabrirNoWarmup) nota('reabriu', await o.reabrir(Object.assign(new Error('presa'), { code: cen.reabrirNoWarmup })).then(() => 'sim', (/** @type {Error} */ e) => e.message));
     };
-    m('telemetria').instrumentarPedidos = () => ({ metricas: { pedidos: 1 }, finalizar: async () => nota('finalizarPedidos') });
-    m('latencia').instrumentarLatencia = () => ({ metricas: { latencias: 1 } });
+    m('telemetria').instrumentarPedidos = () => ({ metricas: { pedidos: 1 }, ligar: () => nota('ligar'), finalizar: async () => nota('finalizarPedidos') });
+    m('latencia').instrumentarLatencia = () => ({ metricas: { latencias: 1 }, ligar: () => {} });
     m('shutdown').instalarHandlersShutdown = (/** @type {any} */ o) => { controller = o.controller; return { sinal: cen.sinal, remover: () => nota('removerHandlers') }; };
     m('cicloDeInscricao').criarCiclo = () => async (/** @type {any} */ _p, /** @type {any[]} */ ucs, /** @type {any} */ o) => {
         nota('ciclo', { ucs: ucs.length, timeoutEsperaMs: o.timeoutEsperaMs, utilizador: o.credenciais.utilizador });
         nota('cicloH', { alvoMs: o.alvoMs, offsetMs: o.offsetMs });
+        nota('loginAceite', o.loginAceite);
+        if (cen.reabrirNoCiclo) nota('reabriuNoCiclo', typeof (await o.reabrir(Object.assign(new Error('presa'), { code: 'PRESO' }))).url);
         if (cen.abortarNoCiclo) controller.abort();
         if (cen.erroNoCiclo) throw new Error(cen.erroNoCiclo);
         return cen.resultados || [];
@@ -561,6 +572,49 @@ test('C5.4h3b: o aquecimento só corre com um alvo válido e leva o desvio e o i
     for (const invalido of ['0', '-1', 'x', '']) {
         assert.deepEqual(programa({ env: { INFORESTUDANTE_ALVO_EPOCH_MS: invalido } }).dados('warmup'), [], `alvo «${invalido}»`);
     }
+});
+
+test('R546: a pausa entre tentativas de entrar encolhe perto da hora H, contada pelo relógio do servidor', () => {
+    const pausas = (/** @type {Record<string, string>} */ env) => [...programa({ cenario: { navegacoesFalhadas: 2 }, env }).saida.matchAll(/Tento outra vez daqui a ([\d.]+) s/g)].map(m => Number(m[1]));
+    assert.deepEqual(pausas({}), [1, 2]);
+    assert.deepEqual(pausas({ INFORESTUDANTE_ALVO_EPOCH_MS: String(Date.now() + 100_000), INFORESTUDANTE_OFFSET_SERVIDOR_MS: '80000' }), [1, 1]);
+});
+
+test('R546: entrar com a sessão guardada também conta como ter entrado; a sessão renovada no aquecimento guarda-se', () => {
+    assert.deepEqual(programa({ auth: true }).dados('loginAceite'), [true]);
+    const p = programa({ cenario: { urlDaPagina: 'http://falso/login.do', recuperarNoWarmup: true }, env: { INFORESTUDANTE_ALVO_EPOCH_MS: '4102444800000' } });
+    assert.equal(p.dados('login').length, 2);
+    assert.equal(p.dados('guardarSessao').length, 2);
+});
+
+test('R546: renovar a sessão no aquecimento tem o tempo que falta até às rondas; sem tempo, fica para elas', () => {
+    const renovar = (/** @type {number} */ faltaMs, cenario = {}) => programa({ cenario: { urlDaPagina: 'http://falso/login.do', recuperarNoWarmup: true, ...cenario }, env: { INFORESTUDANTE_ALVO_EPOCH_MS: String(Date.now() + faltaMs) } });
+    const presa = renovar(9_500, { presoNoLogin: 2 });
+    assert.match(presa.dados('recuperou')[0], /^PRESO a renovação da sessão: tempo limite de [34] s/);
+    assert.equal(presa.dados('ciclo').length, 1, 'as rondas começam na mesma');
+    const tarde = renovar(6_000);
+    assert.match(tarde.dados('recuperou')[0], /falta pouco/);
+    assert.equal(tarde.dados('login').length, 1);
+});
+
+test('R546: reabrir a meio das rondas abre só uma página nova, já sem esperar pelos estilos; quem entra é a ronda', () => {
+    const p = programa({ auth: true, cenario: { reabrirNoCiclo: true } });
+    assert.deepEqual(p.dados('reabriuNoCiclo'), ['function']);
+    assert.equal(p.dados('navegar').length, 1);
+    assert.match(p.saida, /não espero pelos estilos/);
+    assert.equal(p.codigo, 0, p.erro);
+});
+
+test('R546: reabrir durante o aquecimento volta a entrar no site; perto da hora só abre a página, e nunca passa por cima dela', () => {
+    const reabrir = (/** @type {number} */ faltaMs, /** @type {any} */ cenario = {}) => programa({ auth: true, cenario: { reabrirNoWarmup: 'PRESO', ...cenario }, env: { INFORESTUDANTE_ALVO_EPOCH_MS: String(Date.now() + faltaMs) } });
+    const cedo = reabrir(120_000);
+    assert.equal(cedo.dados('navegar').length, 2);
+    assert.match(cedo.saida, /não espero pelos estilos/);
+    assert.equal(reabrir(12_000).dados('navegar').length, 1, 'a 9 s das rondas já não se entra outra vez');
+    const presa = reabrir(14_500, { presaNaNavegacao: 2, reabrirNoWarmup: 'OUTRO' });
+    assert.match(presa.dados('reabriu')[0], /entrar no site: tempo limite de (8|9) s/);
+    assert.equal(presa.dados('ciclo').length, 1);
+    assert.match(presa.saida, /não espero pelos estilos/, 'a entrada que ficou presa também ensina');
 });
 
 test('C5.4h3b: o modo aparece no arranque: `DRY_RUN=false` diz «GRAVAÇÃO REAL»; sem valor, ou com um valor desconhecido, simula e avisa', () => {

@@ -20,6 +20,7 @@ test.after(() => { process.chdir(cwdAntes); fs.rmSync(pasta, { recursive: true, 
 const nucleo = /** @type {any} */ (require('../src/nucleo'));
 nucleo.garantirNaListaDeInscricoes = async () => {};
 nucleo.guardarScreenshot = async () => {};
+nucleo.turmasNaLista = async () => ''; // R546: depois de uma recusa lê-se a lista
 nucleo.capturarErroDaPagina = async () => ({ status: 200, mensagens: [], categoria: undefined });
 const evidencia = /** @type {any} */ (require('../src/evidencia'));
 evidencia.criarEvidenciaGravacao = () => null;
@@ -130,10 +131,11 @@ test('vaga esgotada em todas as opções: o motivo diz a última resposta', asyn
     assert.match(r.motivo, /todas as opções disponíveis foram recusadas por falta de vaga/);
 });
 
-test('não conseguir reabrir a UC depois da recusa desiste dela', async () => {
+test('não conseguir reabrir a UC depois da recusa não desiste dela: a volta seguinte tenta outra vez (R546)', async () => {
     const { rota } = montar({ categoriaDaResposta: () => 'vaga_esgotada', reentrarNaUC: async () => false });
     const r = await rota(paginaFalsa(), uc, () => {}, {}, novoCiclo());
-    assert.equal(r.desistir, true);
+    assert.equal(r.desistir, undefined);
+    assert.equal(r.fase, 'pendente');
     assert.match(r.motivo, /não consegui reabrir a UC/);
 });
 
@@ -146,9 +148,17 @@ test('conflito de horário no servidor: regista a recusa, para a UC e não confi
     assert.ok(!chamadas.some(c => c.startsWith('confirmar:')));
 });
 
+test('R546: não conseguir clicar em «Gravar» passa à opção seguinte, sem nada gravado', async () => {
+    let vez = 0;
+    const { rota, chamadas } = montar({ dryRun: false, clicarConfirmar: async (_p, _l, antes) => { if (++vez === 1) return false; await antes(); return true; } });
+    const r = await rota(paginaFalsa(), uc, () => {}, {}, novoCiclo());
+    assert.deepEqual([r.fase, r.turma], ['confirmada', 'TP2']);
+    assert.deepEqual(chamadas, ['selecionar:TP1', 'selecionar:TP2', 'confirmar:TP2']);
+});
+
 test('conflito de reserva: salta a opção sem a marcar', async () => {
     const { rota, chamadas } = montar({ saltarPorConflito: async (page, u, codigo) => codigo === 'TP1' });
-    const r = await rota(paginaFalsa(), uc, () => {}, {}, novoCiclo());
+    const r = await rota(paginaFalsa(), uc, () => {}, { conflitosReserva: 'saltar' }, novoCiclo());
     assert.equal(r.turma, 'TP2');
     assert.ok(!chamadas.includes('selecionar:TP1'));
 });

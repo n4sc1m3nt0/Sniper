@@ -21,7 +21,7 @@ const { criarHeartbeat } = require('./heartbeat');
 const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
 const { planoManual } = require('./alertaDoSite');
 const { criarVigiaDaVersao } = require('./versaoNoDisco');
-const { correrInscrever } = require('./correrInscrever');
+const { correrInscrever, CODIGO_FICARAM_POR_INSCREVER } = require('./correrInscrever');
 const { anotarFilhoDaSessao } = require('./lock');
 const { caminhoDoNode } = require('./caminhoDoNode');
 const { CODIGO_LOGIN_RECUSADO } = require('./login');
@@ -289,6 +289,10 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
             if (resultado.ok) {
                 cicloOk = true;
                 log('inscrever.js terminou normalmente.');
+                return true;
+            }
+            if (resultado.codigo === CODIGO_FICARAM_POR_INSCREVER) { // R546: acabou, e o próprio `inscrever` já avisou o que faltou; o monitor é que não pode dizer que correu bem
+                log('inscrever.js chegou ao fim, mas ficaram UCs por inscrever. Vê o «Resumo final» acima.');
                 return true;
             }
             log(`inscrever.js parou a meio (tentativa ${tentativa}): ${resultado.erro}`);

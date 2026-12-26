@@ -78,9 +78,10 @@ const pausaDaCaca = (intervaloMs, falhas) => Math.min(Math.max(intervaloMs, MAX_
  *   lerLista: (ucs: UC[]) => Promise<Map<string, string | null>>,
  *   vagasDe: (uc: UC) => Promise<string[] | null>,
  *   inscrever: (uc: UC) => Promise<any>,
+ *   verConflitos?: () => Promise<void>,
  *   confirmar: (uc: UC, turmas: string[]) => void,
  *   fechar: () => Promise<void>
- * }} Sessao `vagasDe`: as turmas do config com vaga (`null`: a página não deu para ler); deixa a página da UC aberta para `inscrever`
+ * }} Sessao `vagasDe`: as turmas do config com vaga (`null`: a página não deu para ler); deixa a página da UC aberta para `inscrever`; `verConflitos` (R546): os conflitos de horário do que se acabou de gravar
  */
 
 /**
@@ -131,7 +132,17 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
                 const n = recusas.get(uc.nome) || 0;
                 if (n >= MAX_RECUSAS_SEGUIDAS) continue;
                 log(`[${uc.nome}] Vaga em ${interessam.join(', ')}: vou inscrever-te.`);
-                const r = await s.inscrever(uc);
+                const recusou = (/** @type {string} */ motivo) => {
+                    recusas.set(uc.nome, n + 1);
+                    log(`[${uc.nome}] Ainda não ficou: ${motivo}.`);
+                    if (n + 1 === MAX_RECUSAS_SEGUIDAS) avisar(`Vaga por apanhar: ${uc.nome}`, `Tentei ${MAX_RECUSAS_SEGUIDAS} vezes a vaga em ${interessam.join(', ')} e não ficou (${motivo}). Tenta à mão no InforEstudante.`);
+                };
+                let r;
+                try { r = await s.inscrever(uc); } catch (erro) {
+                    // R546: o servidor recusou e o site caiu logo a seguir. Conta como recusa, senão repetia-se o «Gravar» sem fim. O que falhe antes dele não conta.
+                    if (/** @type {any} */ (erro).depoisDaRecusa) recusou(/** @type {Error} */ (erro).message.split('\n')[0]);
+                    throw erro;
+                }
                 if (r.sucesso) {
                     apanhadas.push({ uc: uc.nome, turma: r.turma });
                     if (r.simulado) entregues.add(uc.nome);
@@ -141,11 +152,8 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
                     avisar(`Confirma à mão: ${uc.nome}`, `Abriu vaga em ${interessam.join(', ')}, mas não te inscrevi: ${r.motivo}. Vê no InforEstudante.`);
                 } else if (r.parcial) {
                     log(`[${uc.nome}] Ficou a meio: ${r.motivo}. Continuo à procura do que falta.`); // o aviso já o deu o motor de inscrição
-                } else {
-                    recusas.set(uc.nome, n + 1);
-                    log(`[${uc.nome}] Ainda não ficou: ${r.motivo}.`);
-                    if (n + 1 === MAX_RECUSAS_SEGUIDAS) avisar(`Vaga por apanhar: ${uc.nome}`, `Tentei ${MAX_RECUSAS_SEGUIDAS} vezes a vaga em ${interessam.join(', ')} e não ficou (${r.motivo}). Tenta à mão no InforEstudante.`);
-                }
+                } else recusou(r.motivo);
+                await s.verConflitos?.(); // R546: só depois de avisar; é um pormenor e pode demorar
             } else if (novas.length) {
                 log(`[${uc.nome}] Vaga em ${novas.join(', ')}.`);
                 avisar(`Vaga disponível: ${uc.nome}`, `Abriu vaga em ${novas.join(', ')} (${d.motivo}). Não mexi em nada: a decisão é tua.`);

@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes, loginFoiRecusado, CODIGO_LOGIN_RECUSADO } = require('./login');
 const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
-const { carregarEstado, registarFase } = require('./estado');
+const { carregarEstado, registarFase, caminhoEstado } = require('./estado');
 const { caminhoSaida } = require('./saidas');
 const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
@@ -15,8 +15,11 @@ const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado } = require('./escritaPrivada');
-const { aquecerSessao } = require('./warmup');
+const { aquecerSessao, esperar } = require('./warmup');
 const { janelaAntesMs } = require('./calibracao');
+const { pausaDoArranque } = require('./pausaEntreRondas');
+const { criarNavegador } = require('./navegador');
+const { comLimite, ficouPreso } = require('./limite');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
 const {
@@ -24,6 +27,7 @@ const {
     navegarComRetries,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
+    irDeNovoParaALista,
     turmasNaLista,
     capturarErroDaPagina,
     regexTextoIsolado,
@@ -188,6 +192,8 @@ async function selecionarTurma(page, codigoTurma, log) {
 /** Envia já uma notificação push, fora do fluxo normal de fim de execução —
  * para anomalias que merecem ser vistas imediatamente, não só no resumo final. */
 const ALERTAS_ENVIADOS = new Set();
+/** R546: um aviso nunca atrasa a UC seguinte (o serviço pode demorar segundos); espera-se por eles só no fim. @type {Set<Promise<void>>} */
+const ALERTAS_A_CAMINHO = new Set();
 /**
  * @param {string} chave
  * @param {string} titulo
@@ -197,7 +203,8 @@ const ALERTAS_ENVIADOS = new Set();
 async function alertarUmaVez(chave, titulo, corpo, log) {
     if (ALERTAS_ENVIADOS.has(chave)) return;
     ALERTAS_ENVIADOS.add(chave);
-    await alertarImediatamente(titulo, corpo, log);
+    const aviso = alertarImediatamente(titulo, corpo, log).finally(() => ALERTAS_A_CAMINHO.delete(aviso));
+    ALERTAS_A_CAMINHO.add(aviso);
 }
 
 /**
@@ -215,7 +222,9 @@ async function alertarImediatamente(titulo, corpo, log) {
 
 // ---- C1.1: fases por UC (ver maquinaEstados.js) ----
 
-/** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>>, leiturasPrimeira?: Map<string, { lida: boolean, falhas: number }> }} Ciclo */
+/** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>>, leiturasPrimeira?: Map<string, { lida: boolean, falhas: number }>, leituraObrigatoria?: Set<string> | true, listaDaRonda?: { uc: string, texto: string } | null,
+ *   recusadasPorConflito?: Map<string, Set<string>>, recusadasPorVaga?: Map<string, { vezes: number, ateMs: number }>, recusasDeVaga?: Map<string, number>, conflitosPorVer?: { uc: any, codigoTurma: string, indiceOpcao: number }[], recusou?: boolean }} Ciclo
+ *   R546: `listaDaRonda` é o que a lista mostrava desta UC na página anterior; `leituraObrigatoria`: as UCs em que não se grava sem ler a lista (`true`: todas) */
 /** @typedef {{ nome: string, opcoes?: string[], perfis?: Record<string, string[]>, [outro: string]: any }} UC */
 /** @typedef {(mensagem: string) => void} Log */
 /** @typedef {{ sucesso: boolean, uc: string, turma?: string | null, fase?: string, motivo?: string, simulado?: boolean, desistir?: boolean, [outro: string]: any }} ResultadoInscricao */
@@ -225,7 +234,10 @@ async function alertarImediatamente(titulo, corpo, log) {
  * @returns {Ciclo}
  */
 function cicloEmMemoria() { return { estado: { versao: 1, atualizadoEm: null, ucs: {} }, persistir: false }; }
-const registar = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc, /** @type {string} */ fase, /** @type {Record<string, any>} */ dados) => registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
+const registar = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc, /** @type {string} */ fase, /** @type {Record<string, any>} */ dados) => {
+    if (fase === 'gravada' || fase === 'confirmada' || dados?.parcial) EVENTOS_LIDOS.clear(); // R546: há uma turma nova no horário; o que se leu antes já não chega para ver conflitos
+    registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
+};
 const gravacoesSemConfirmacao = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
 const MOTIVO_GRAVACOES = (/** @type {number} */ n) => `gravei ${n} vezes sem conseguir confirmar — verifica à mão no InforEstudante`;
 
@@ -279,6 +291,7 @@ function categoriaDaResposta(page, erro) {
  * @param {any} detalhe
  */
 function registarRecusaDoServidor(ciclo, uc, categoria, detalhe) {
+    ciclo.recusou = true;
     registar(ciclo, uc.nome, 'pendente', {
         respostaRejeitada: true,
         turma: null,
@@ -316,7 +329,8 @@ async function reentrarNaUC(page, uc, log) {
  */
 async function reconciliarIncerta(page, uc, log, ciclo) {
     let registo = ciclo.estado.ucs[uc.nome];
-    if (faseDe(registo) === 'gravada') { // a ronda anterior parou ou falhou depois do clique em «Gravar»
+    const semResposta = faseDe(registo) === 'gravada';
+    if (semResposta) { // a ronda anterior parou ou falhou depois do clique em «Gravar»
         registar(ciclo, uc.nome, 'incerta', { ...herdar(registo), gravacoesSemConfirmacao: gravacoesSemConfirmacao(ciclo, uc.nome) + 1, motivo: 'a gravação anterior não ficou confirmada' });
         registo = ciclo.estado.ucs[uc.nome];
     }
@@ -328,7 +342,15 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
         return { ...base, desistir: true, motivo: 'estado «incerta» sem turmas registadas (registo antigo); não gravo — verifica à mão no InforEstudante' };
     }
     await garantirNaListaDeInscricoes(page, log);
-    const naLista = await turmasNaLista(page, uc);
+    const mostra = (/** @type {string | null} */ texto) => texto !== null && tentativa.some((/** @type {string} */ codigo) => regexTextoIsolado(codigo).test(texto));
+    let naLista = await turmasNaLista(page, uc);
+    if (semResposta && naLista !== null && !mostra(naLista)) {
+        // R546: o pedido ficou sem resposta e o servidor ainda pode estar a tratá-lo. Dá-se-lhe tempo e lê-se uma lista acabada de pedir, antes de concluir que não gravou.
+        log(`  [${uc.nome}] A lista ainda não mostra a gravação que ficou sem resposta; espero e leio-a outra vez.`);
+        await new Promise(r => setTimeout(r, ESPERA_DA_SEGUNDA_LEITURA_MS));
+        await irDeNovoParaALista(page, log);
+        naLista = await turmasNaLista(page, uc);
+    }
     if (naLista === null) {
         return { ...base, motivo: 'incerta: não consegui ler a lista de inscrições para reconciliar; não gravo' };
     }
@@ -349,10 +371,12 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     // a lista foi lida e não mostra nenhuma: a gravação não aconteceu; já se pode tentar outra vez
     registar(ciclo, uc.nome, 'pendente', { ...herdar(registo), tentativa: undefined, reconciliada: true, motivo: 'a lista não mostra a turma da última gravação: não ficou gravada' });
     if (!(await reentrarNaUC(page, uc, log))) {
-        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(registo), tentativa: undefined, motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
     }
     return null;
 }
+
+const ESPERA_DA_SEGUNDA_LEITURA_MS = 2000;
 
 /** C1.2: antes da primeira gravação, confirma na lista se a UC já está nas turmas alvo. */
 const MAX_LEITURAS_FALHADAS = 2;
@@ -372,10 +396,17 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     ciclo.leiturasPrimeira = ciclo.leiturasPrimeira || new Map();
     const memoria = ciclo.leiturasPrimeira.get(uc.nome) || { lida: false, falhas: 0 };
     ciclo.leiturasPrimeira.set(uc.nome, memoria);
-    if (memoria.lida || memoria.falhas >= MAX_LEITURAS_FALHADAS) return null;
+    const obrigatoria = ciclo.leituraObrigatoria === true || Boolean(ciclo.leituraObrigatoria?.has(uc.nome));
+    if (memoria.lida || (memoria.falhas >= MAX_LEITURAS_FALHADAS && !obrigatoria)) return null;
 
-    await garantirNaListaDeInscricoes(page, log);
-    const naLista = await turmasNaLista(page, uc);
+    // R546: a lista foi lida há uma página, a caminho desta UC. Serve essa leitura: voltar lá e reentrar custava duas páginas a cada UC, na altura em que o tempo conta.
+    const deCaminho = ciclo.listaDaRonda?.uc === uc.nome ? ciclo.listaDaRonda.texto : null;
+    ciclo.listaDaRonda = null;
+    if (deCaminho === null) await garantirNaListaDeInscricoes(page, log);
+    const naLista = deCaminho ?? await turmasNaLista(page, uc);
+    if (naLista === null && obrigatoria) {
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui ler a lista de inscrições; aqui não gravo sem saber o que já tens (tento na ronda seguinte)' };
+    }
     if (naLista === null) {
         // D25: uma leitura falhada não pode custar a UC no dia D; avisa e segue (a confirmação depois de gravar continua a valer).
         memoria.falhas++;
@@ -407,7 +438,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         // Guardamos o que a lista confirmou para a rota de perfis manter essas turmas.
         registar(ciclo, uc.nome, 'pendente', { reconciliada: true, parcial: true, turmas: alvo, jaInscritas: alvo, faltam });
     }
-    if (!(await reentrarNaUC(page, uc, log))) {
+    if (deCaminho === null && !(await reentrarNaUC(page, uc, log))) {
         return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de ler a lista; tento na ronda seguinte' };
     }
     return null;
@@ -444,7 +475,10 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
     } catch (err) {
         erroClique = err; // o servidor pode ter recebido o pedido apesar do timeout do browser
     }
-    if (depoisDoClique) {
+    if (depoisDoClique && erroClique) {
+        // R546: sem resposta não há página nova para ler, e esperar por ela eram mais 20 s. Fica a fotografia que se conseguir num instante; a lista dirá se gravou.
+        await comLimite((async () => depoisDoClique({ estadoHttp: null, urlFinal: page.url(), mensagens: [] }))(), 1500, 'a evidência').catch(() => {});
+    } else if (depoisDoClique) {
         await page.waitForLoadState('domcontentloaded').catch(() => {});
         const erroPagina = await capturarErroDaPagina(page);
         await depoisDoClique({ estadoHttp: erroPagina.status, urlFinal: page.url(), mensagens: erroPagina.mensagens });
@@ -485,7 +519,7 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
     }
 
     try {
-        const eventos = await obterEventos(page);
+        const eventos = await obterEventos(page, 24, { blocoMs: FEED_COM_PRESSA_MS });
         if (confirmarEventoInscrito(eventos, uc.nome, codigoTurma)) {
             log(`  Confirmado pelo feed de horários: ${uc.nome} ficou inscrita na turma ${codigoTurma}.`);
             return true;
@@ -503,6 +537,57 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
 // verificares à mão, em vez de repetir até ao tempo limite.
 const MAX_GRAVACOES_SEM_CONFIRMACAO = 3;
 
+/** R546: a meio de uma inscrição, o que se espera por cada bloco do horário. Com «saltar» espera-se mais (sem o horário, a opção salta-se), mas menos do que `PARADO_MS`. */
+const FEED_COM_PRESSA_MS = 6000;
+const FEED_PARA_SALTAR_MS = 20_000;
+/** R546: o horário lê-se uma vez por UC, e não a cada opção de reserva; e outra vez depois de cada inscrição (`registar`). */
+const EVENTOS_VALEM_MS = 60_000;
+/** Um horário que fez esperar e não respondeu não se volta a pedir logo: cada opção de reserva da UC esperava por ele outra vez, com as outras UCs paradas. Um erro que veio depressa não se guarda: a ronda seguinte pede-o de novo. */
+const FALHA_DO_FEED_VALE_MS = 30_000;
+const FALHA_DEMORADA_MS = 2000;
+/** @type {Map<string, { emMs: number, eventos?: any[], erro?: unknown }>} */
+const EVENTOS_LIDOS = new Map();
+/** @param {any} page @param {string} nomeUc @param {number} blocoMs */
+async function eventosDaUC(page, nomeUc, blocoMs) {
+    const lidos = EVENTOS_LIDOS.get(nomeUc);
+    const haMs = lidos ? Date.now() - lidos.emMs : Infinity;
+    if (lidos?.eventos && haMs < EVENTOS_VALEM_MS) return lidos.eventos;
+    if (lidos?.erro && haMs < FALHA_DO_FEED_VALE_MS) throw lidos.erro;
+    const inicio = Date.now();
+    try {
+        const eventos = await obterEventos(page, 24, { blocoMs });
+        EVENTOS_LIDOS.set(nomeUc, { emMs: Date.now(), eventos });
+        return eventos;
+    } catch (erro) {
+        if (Date.now() - inicio >= FALHA_DEMORADA_MS) EVENTOS_LIDOS.set(nomeUc, { emMs: Date.now(), erro });
+        throw erro;
+    }
+}
+
+/**
+ * R546: com `conflitosReserva: "avisar"`, o horário só serve para avisar: lê-se depois de todas as UCs, na página de cada uma, e nunca antes de gravar.
+ * @param {any} page @param {Ciclo} ciclo @param {any} config @param {Log} log
+ */
+async function verConflitosNoFim(page, ciclo, config, log) {
+    const porVer = ciclo.conflitosPorVer ?? [];
+    ciclo.conflitosPorVer = [];
+    /** @type {string[]} */
+    const avisos = [];
+    let simulado = false;
+    for (const { uc, codigoTurma, indiceOpcao } of porVer) {
+        // Só a turma em que se ficou, mesmo que falte outro tipo (`jaInscritas`): uma que se tentou e a lista não confirmou não dá aviso.
+        const registo = ciclo.estado.ucs[uc.nome];
+        const ficou = faseDe(registo) === 'confirmada' || registo?.parcial || registo?.simulado;
+        const minhas = [...(registo?.jaInscritas ?? []), ...(ficou ? registo.turmas ?? String(registo.turma).split(' e ') : [])];
+        if (!minhas.includes(codigoTurma)) continue;
+        simulado ||= Boolean(registo.simulado);
+        await garantirNaListaDeInscricoes(page, log);
+        if (!(await entrarNaPaginaDaUC(page, uc, log))) continue;
+        await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, 'avisar', linha => { log(linha); if (/tem conflito de horário/.test(linha)) avisos.push(linha.trim().replace(/^\[(.*?)\] AVISO: /, '$1: ')); });
+    }
+    if (avisos.length) await alertarUmaVez(`conflitos-${avisos.join('|')}`, 'Bot: há um conflito de horário', `${simulado ? 'Em simulação: ficarias' : 'Ficaste'} numa opção de reserva que choca com outra aula:\n${avisos.join('\n')}`, log);
+}
+
 /**
  * Conflitos de horário das opções de reserva (a partir da 2.ª), comum às duas
  * rotas de inscrição. Devolve `true` se a opção deve ser saltada: há conflito e
@@ -516,9 +601,9 @@ const MAX_GRAVACOES_SEM_CONFIRMACAO = 3;
  * @param {number} indiceOpcao
  * @param {string} comportamento
  * @param {Log} log
- * @param {typeof obterEventos} [obterEventosFn]
+ * @param {(page: any) => Promise<any[]>} [obterEventosFn]
  */
-async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamento, log, obterEventosFn = obterEventos) {
+async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamento, log, obterEventosFn = p => eventosDaUC(p, uc.nome, comportamento === 'saltar' ? FEED_PARA_SALTAR_MS : FEED_COM_PRESSA_MS)) {
     if (indiceOpcao < 1 || comportamento === 'ignorar') return false;
     try {
         const avaliacao = avaliarOpcaoReserva(await obterEventosFn(page), uc.nome, codigoTurma, indiceOpcao, comportamento);
@@ -577,7 +662,7 @@ const executarInscricaoPorPerfis = criarRotaPorPerfis({
 
 const { criarCiclo, recuperarSessaoSeNecessario } = require('./cicloDeInscricao');
 /** O ciclo de rondas vive em `cicloDeInscricao.js` (R366); recebe daqui o que só este ficheiro sabe fazer. */
-const processarTodasSequencialmente = criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, alertarUmaVez });
+const processarTodasSequencialmente = criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, alertarUmaVez, verConflitosNoFim });
 
 /**
  * @param {any} config
@@ -598,6 +683,33 @@ async function notificar(config, resultados, log) {
 function notificarSemAguardar(config, resultados, log) {
     const linhas = linhasDoResultado(resultados);
     enviarPushSemAguardar(config, 'Resultado das inscrições', linhas.join('\n'), log);
+}
+
+const { CODIGO_FICARAM_POR_INSCREVER } = require('./correrInscrever');
+/** Entrar no site tem dentro 3 navegações de 20 s, o login (30 s) e dois cliques. */
+const LIMITE_DE_ENTRAR_MS = 150_000;
+/** Perto da hora H não se começa a entrar outra vez: o que demorasse atrasava as rondas. */
+const RESERVA_ANTES_DAS_RONDAS_MS = 2000;
+const MINIMO_PARA_ENTRAR_MS = 8000;
+const MINIMO_PARA_RENOVAR_MS = 3000; // já está na página de login
+const AVISAR_DO_ARRANQUE_MS = 60_000;
+const LIMITE_DOS_AVISOS_MS = 15_000;
+/** O Chromium do Playwright não está instalado: tentar outra vez não o instala. */
+const SEM_BROWSER = /executable doesn't exist|playwright install/i;
+
+/**
+ * R546: um `estado.json` estragado (a energia que faltou, o disco cheio) fechava a porta à inscrição. Guarda-se ao lado e começa-se de novo, mas sem gravar
+ * nada antes de ler na lista o que já lá está (regra 4).
+ * @param {Log} log
+ */
+function lerOuRecomecarEstado(log) {
+    try { return { estado: carregarEstado(), perdido: false }; } catch (erro) {
+        const ficheiro = caminhoEstado();
+        const guardado = `${ficheiro}.corrompido-${Date.now()}`;
+        fs.renameSync(ficheiro, guardado);
+        log(`AVISO: ${/** @type {Error} */ (erro).message.split('\n')[0]} Guardei-o em ${path.basename(guardado)} e começo de novo; antes de gravar leio a lista de inscrições.`);
+        return { estado: carregarEstado(), perdido: true };
+    }
 }
 
 /** @param {{ saida?: (linha: string) => void }} [opcoes] `saida`: para onde vai o registo (a camada fina passa o console). */
@@ -625,59 +737,110 @@ async function main({ saida = () => {} } = {}) {
         throw new Error('TIMEOUT_ESPERA_MS tem de ser um número maior que zero.');
     }
     log(`Tempo máximo GLOBAL de espera (round-robin), caso haja atraso: ${(timeoutEsperaMs / 60000).toFixed(1)} minutos.`);
-    const estadoExecucao = carregarEstado();
+    const arranqueMs = Date.now();
+    const { estado: estadoExecucao, perdido: estadoPerdido } = lerOuRecomecarEstado(log);
     const controller = new AbortController();
-    /** @type {import('playwright').Browser | null} */
-    let browser = null;
-    /** @type {any} */
-    let metricasPedidos = null;
-    /** @type {any} */
-    let medidorLatencia = null;
-    /** @type {Promise<void> | null} */
-    let fecharBrowserPromise = null;
-    const fecharBrowser = () => {
-        if (!browser) return Promise.resolve();
-        if (!fecharBrowserPromise) fecharBrowserPromise = browser.close();
-        return fecharBrowserPromise;
-    };
-    const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser });
+    const metricasPedidos = instrumentarPedidos();
+    const medidorLatencia = instrumentarLatencia(null, { log });
+    const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+    let houvePagina = false;
+    // R546 (D470): uma ÚNICA aba (o InforEstudante bloqueia várias na mesma sessão), mas que se reabre sozinha se morrer ou ficar presa.
+    const navegador = criarNavegador({
+        lancar: () => chromium.launch({ headless: HEADLESS }),
+        abrirContexto: async browser => {
+            if (!fs.existsSync('auth.json')) return browser.newContext();
+            try { return await browser.newContext({ storageState: 'auth.json' }); } catch (erro) {
+                if (!browser.isConnected()) throw erro;
+                log('A sessão guardada não se consegue ler; entro com o utilizador e a palavra-passe.'); // sem a mensagem do erro: podia trazer um bocado do ficheiro
+                return browser.newContext();
+            }
+        },
+        aoAbrir: p => { houvePagina = true; metricasPedidos.ligar(p); medidorLatencia.ligar(p); },
+        baseUrl: BASE_URL,
+        sinal: controller.signal,
+        log
+    });
+    const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser: navegador.fechar });
     let resultados = [];
 
     try {
         if (!RELANCADO) enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou em modo ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}. UCs: ${config.unidadesCurriculares.length}.${MODO.aviso ? ` AVISO: ${MODO.aviso}` : ''}`, log);
-        browser = await chromium.launch({ headless: HEADLESS });
-        if (controller.signal.aborted) return;
-        const context = fs.existsSync('auth.json')
-            ? await browser.newContext({ storageState: 'auth.json' })
-            : await browser.newContext();
-
-        // Uma ÚNICA aba para toda a execução — o InforEstudante bloqueia
-        // explicitamente múltiplos separadores/abas na mesma sessão.
-        const page = await context.newPage();
-        metricasPedidos = instrumentarPedidos(page);
-        medidorLatencia = instrumentarLatencia(page, { log });
-        const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
-        await navegarComRetries(page, `${BASE_URL}/nonio/`, log);
-        if (controller.signal.aborted) return;
-        if (page.url().toLowerCase().includes('login')) {
-            log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
-            await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
-            await guardarSessao(context);
-        }
-        await irParaListaDeInscricoes(page);
-
-        log(`A verificar ${config.unidadesCurriculares.length} UCs SEQUENCIALMENTE, numa só aba (round-robin)...`);
         const credenciais = { utilizador: process.env.INFORESTUDANTE_USER, password: process.env.INFORESTUDANTE_PASS };
         const alvoWarmup = Number(process.env.INFORESTUDANTE_ALVO_EPOCH_MS);
+        const temAlvo = Number.isFinite(alvoWarmup) && alvoWarmup > 0;
+        const guardarSessaoNova = () => comLimite(guardarSessao(navegador.contexto), 5000, 'guardar a sessão').catch(erro => log(`Não consegui guardar a sessão nova: ${erro.message}`)); // o disco cheio não pára a inscrição
+        let loginAceite = false;
+        const entrarNoSite = async () => {
+            const nova = await navegador.abrir();
+            await navegarComRetries(nova, `${BASE_URL}/nonio/`, log);
+            if (controller.signal.aborted) throw new Error('execução interrompida');
+            if (nova.url().toLowerCase().includes('login')) {
+                log('Sessão guardada expirou (ou não existia) — a fazer login automático...');
+                if (!credenciais.utilizador || !credenciais.password) throw Object.assign(new Error('Faltam o utilizador e a palavra-passe do InforEstudante. Escreve-os nas Configurações (credenciais).'), { fatal: true });
+                await loginAutomatico(nova, credenciais.utilizador, credenciais.password);
+                await guardarSessaoNova();
+            }
+            await irParaListaDeInscricoes(nova);
+            loginAceite = true; // também com a sessão guardada: chegou-se à lista, a conta está boa
+            return nova;
+        };
+
+        const desvioMs = Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0;
+        const faltaMs = () => (temAlvo ? alvoWarmup - (Date.now() + desvioMs) : NaN);
+        /** Uma página presa, ou um tempo limite, pode ser um ficheiro de aspeto que não chega: daí em diante não se espera por eles. @param {any} erro */
+        const aprenderCom = async erro => { if (ficouPreso(erro) || erro?.name === 'TimeoutError') await navegador.semAspetoDeFora(); };
+
+        // R546: o site em baixo, a rede que caiu ou o browser que não abriu à primeira não acabam com a execução: tenta-se até ao fim da janela.
+        const fimMs = Math.max(arranqueMs, temAlvo ? alvoWarmup : 0) + timeoutEsperaMs;
+        /** @type {any} */
+        let page = null;
+        let tentativas = 0;
+        while (!page) {
+            tentativas++;
+            try { page = await comLimite(entrarNoSite(), LIMITE_DE_ENTRAR_MS, 'entrar no site'); } catch (erro) {
+                if (controller.signal.aborted) return;
+                const { message, fatal } = /** @type {any} */ (erro);
+                const pausaMs = pausaDoArranque({ tentativa: tentativas, faltaMs: faltaMs() });
+                if (fatal || loginFoiRecusado(erro) || SEM_BROWSER.test(message) || Date.now() + pausaMs >= fimMs) throw erro;
+                log(`Ainda não consegui entrar no site (tentativa ${tentativas}): ${message.split('\n')[0]}. Tento outra vez daqui a ${pausaMs / 1000} s.`);
+                await aprenderCom(erro);
+                if (Date.now() - arranqueMs >= AVISAR_DO_ARRANQUE_MS) await alertarUmaVez('arranque', 'Bot: ainda não consegui entrar no site', `Continuo a tentar até às ${new Date(fimMs).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Último erro: ${message.split('\n')[0]}`, log);
+                await esperar(pausaMs, controller.signal);
+                if (controller.signal.aborted) return;
+            }
+        }
+        if (controller.signal.aborted) return;
+
+        log(`A verificar ${config.unidadesCurriculares.length} UCs SEQUENCIALMENTE, numa só aba (round-robin)...`);
         const janelaAntes = janelaAntesMs(Number(process.env.INFORESTUDANTE_INCERTEZA_MS)); // R526 (item 9): 3 s, ou mais com um relógio incerto
-        if (Number.isFinite(alvoWarmup) && alvoWarmup > 0) {
+        if (temAlvo) {
+            let recusado = false; // R546: uma recusa no aquecimento chega; repetir a cada meio minuto podia bloquear a conta antes da hora
+            const semInsistir = async (/** @type {() => Promise<any>} */ fazer) => {
+                if (recusado) throw new Error('o site recusou o login há pouco; volto a tentar quando as rondas começarem');
+                try { return await fazer(); } catch (erro) { recusado = loginFoiRecusado(erro); throw erro; }
+            };
+            /** O que se pode gastar agora sem passar por cima do começo das rondas. */
+            const tempoMs = () => Math.min(LIMITE_DE_ENTRAR_MS, faltaMs() - janelaAntes - RESERVA_ANTES_DAS_RONDAS_MS);
             await aquecerSessao({
                 page,
                 alvoMs: alvoWarmup - janelaAntes, // Beta B3: as rondas começam antes de H, para cobrir o erro do relógio (R526: janela calibrada)
-                offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0,
+                offsetMs: desvioMs,
                 intervaloMs: Math.max(15, Number(process.env.INFORESTUDANTE_KEEPALIVE_SEGUNDOS) || 30) * 1000,
                 signal: controller.signal,
-                recuperarSessao: () => recuperarSessaoSeNecessario(page, credenciais, log),
+                recuperarSessao: () => semInsistir(async () => {
+                    const limiteMs = tempoMs();
+                    if (limiteMs < MINIMO_PARA_RENOVAR_MS) throw new Error('falta pouco para a hora; as rondas entram outra vez');
+                    if (await comLimite(recuperarSessaoSeNecessario(page, credenciais, log, () => { loginAceite = true; }), limiteMs, 'a renovação da sessão')) await guardarSessaoNova();
+                }),
+                reabrir: erro => semInsistir(async () => {
+                    await aprenderCom(erro);
+                    const limiteMs = tempoMs();
+                    if (limiteMs < MINIMO_PARA_ENTRAR_MS) page = await navegador.abrir(); // já não há tempo: fica uma página em branco, e as rondas entram por ela à hora
+                    else {
+                        try { page = await comLimite(entrarNoSite(), limiteMs, 'entrar no site'); } catch (falha) { await aprenderCom(falha); throw falha; }
+                    }
+                    return page;
+                }),
                 log
             });
         }
@@ -686,7 +849,16 @@ async function main({ saida = () => {} } = {}) {
         const ucsPorOrdem = ordenarUCs(config.unidadesCurriculares, config.ordemDasUCs);
         const linhaOrdem = linhaDaOrdem(ucsPorOrdem, config.ordemDasUCs);
         if (linhaOrdem) log(linhaOrdem);
-        resultados = await processarTodasSequencialmente(page, ucsPorOrdem, { log, timeoutEsperaMs, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0 });
+        resultados = await processarTodasSequencialmente(page, ucsPorOrdem, {
+            log, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: desvioMs,
+            timeoutEsperaMs: tentativas > 1 ? Math.max(10_000, fimMs - Date.now()) : timeoutEsperaMs, // um arranque demorado não empurra o fim da janela
+            loginAceite, aposLogin: guardarSessaoNova, leituraObrigatoria: estadoPerdido,
+            reabrir: async erro => {
+                await aprenderCom(erro);
+                page = await navegador.abrir();
+                return page;
+            }
+        });
 
         log('Resumo final:');
         for (const r of resultados) {
@@ -700,12 +872,13 @@ async function main({ saida = () => {} } = {}) {
         log(`Execução interrompida por ${shutdown.sinal || 'sinal do sistema'}; o estado guardado foi preservado.`);
     } finally {
         shutdown.remover();
-        await fecharBrowser().catch(err => log(`Erro ao fechar o browser: ${err.message}`));
-        if (metricasPedidos) {
-            await metricasPedidos.finalizar();
+        await navegador.fechar();
+        await comLimite(Promise.all(ALERTAS_A_CAMINHO), LIMITE_DOS_AVISOS_MS, 'os avisos').catch(() => {});
+        if (houvePagina) {
+            await comLimite(metricasPedidos.finalizar(), 5000, 'as medições').catch(() => {});
             escreverPrivado(caminhoSaida(`pedidos-${idExecucao}.json`), `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
         }
-        if (medidorLatencia) {
+        if (houvePagina) {
             garantirPastaPrivada('debug');
             garantirPastaPrivada('debug/latencias');
             escreverPrivado(`debug/latencias/latencias-${idExecucao}.json`, `${JSON.stringify(medidorLatencia.metricas, null, 2)}\n`);
@@ -713,6 +886,8 @@ async function main({ saida = () => {} } = {}) {
     }
 
     notificarSemAguardar(config, resultados, log);
+    // R546: o agendador fica a saber que ficaram UCs por inscrever (antes lia-se «terminou normalmente»). Só para ele: à mão, o código continua a ser 0.
+    if (process.env.INFORESTUDANTE_TENTATIVA && resultados.some(r => !r.sucesso)) process.exitCode = CODIGO_FICARAM_POR_INSCREVER;
 }
 
 if (require.main === module) {
@@ -723,7 +898,9 @@ if (require.main === module) {
     }
 }
 
-if (require.main === module) main({ saida: linha => console.log(linha) }).catch(async err => {
+if (require.main === module) main({ saida: linha => console.log(linha) }).then(() => {
+    setTimeout(() => process.exit(), 30_000).unref(); // R546: um browser que não fecha não pode deixar este processo vivo para sempre
+}).catch(async err => {
     console.error('Erro fatal:', err);
     try {
         const config = carregarConfig();
@@ -732,4 +909,4 @@ if (require.main === module) main({ saida: linha => console.log(linha) }).catch(
     process.exit(loginFoiRecusado(err) ? CODIGO_LOGIN_RECUSADO : 1);
 });
 
-module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito, selecionarTurma };
+module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito, selecionarTurma, verConflitosNoFim, lerOuRecomecarEstado };

@@ -65,7 +65,7 @@ test('guardarSessao pede o estado ao contexto SEM `path` (é o Playwright que es
 test('inscrever.js guarda a sessão pelo ajudante e já não chama storageState({ path })', () => {
     const texto = fs.readFileSync(path.join(__dirname, '..', 'src', 'inscrever.js'), 'utf8');
     assert.doesNotMatch(texto, /storageState\(\s*\{\s*path/);
-    assert.match(texto, /guardarSessao\(context\)/);
+    assert.match(texto, /guardarSessao\(navegador\.contexto\)/); // R546: o contexto é o do navegador, que pode ser outro depois de reabrir
 });
 
 test('nenhum ficheiro de src/ chama storageState({ path }): a sessão só se guarda por guardarSessao (C5.4a-2)', () => {

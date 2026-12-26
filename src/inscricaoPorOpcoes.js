@@ -4,9 +4,24 @@
 // `criarRotaPorOpcoes`, para este módulo não importar `inscrever.js` (sem dependência circular) e poder ser testado
 // com dublês. `dryRun` chega já decidido por `inscrever.js` (D28: simula por omissão).
 const { criarEvidenciaGravacao } = require('./evidencia');
-const { decidirRespostaDoGravar, linhaDaRespostaDoServidor } = require('./respostaDoGravar');
+const { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_CONFLITO_HORARIO } = require('./respostaDoGravar');
 const { exigirServidorDisponivel } = require('./estadoHttp');
-const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina } = require('./nucleo');
+const { exigirLeitura, codigosNoTexto } = require('./turmaNaLista');
+const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina, turmasNaLista, regexTextoIsolado, linhasDaTurma } = require('./nucleo');
+
+/** R546 (regra 4: nunca em ciclo no «Gravar»): uma turma que a página dá por livre e o servidor recusa por falta de vaga 3 vezes seguidas passa a esperar antes de cada repetição. */
+const RECUSAS_SEM_ESPERA = 3;
+const ESPERA_DA_RECUSADA_MS = 20_000;
+const ESPERA_MAXIMA_MS = 120_000;
+const esperaDaRecusada = (/** @type {number} */ vezes) => (vezes < RECUSAS_SEM_ESPERA ? 0 : Math.min(ESPERA_MAXIMA_MS, ESPERA_DA_RECUSADA_MS * 2 ** (vezes - RECUSAS_SEM_ESPERA)));
+
+/** A página prova que a turma encheu: diz «Sem vagas», ou tem a caixa desativada. Não a encontrar não prova nada. @param {any} page @param {string} codigo */
+async function turmaCheia(page, codigo) {
+    const linhas = await linhasDaTurma(page, codigo);
+    if (linhas.length !== 1) return false;
+    const caixa = linhas[0].locator('input[name="inscrever"]');
+    return await caixa.count() ? caixa.first().isDisabled() : /sem vagas/i.test(await linhas[0].innerText());
+}
 
 /**
  * Percorre as opções de turma por ordem de prioridade, tentando selecionar + gravar cada uma até uma resultar.
@@ -30,35 +45,58 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
     if (gravacoesSemConfirmacao(ciclo, uc.nome) >= MAX_GRAVACOES_SEM_CONFIRMACAO) {
         return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', motivo: MOTIVO_GRAVACOES(MAX_GRAVACOES_SEM_CONFIRMACAO) };
     }
-    await guardarScreenshot(page, `${uc.nome}-antes`);
+    if (DRY_RUN) await guardarScreenshot(page, `${uc.nome}-antes`); // a gravar a sério, a evidência já fotografa esta página (R546: menos um quarto de segundo)
     /** @type {string | null} */
     let motivoUltimaRecusa = null;
+    /** @type {Map<string, Set<string>>} */
+    const conflitos = (ciclo.recusadasPorConflito ||= new Map()); // R546: uma turma que o site recusou por conflito de horário não se volta a gravar nesta execução
+    const chocaram = conflitos.get(uc.nome) ?? new Set();
+    conflitos.set(uc.nome, chocaram);
+    const todasChocaram = () => {
+        if (!uc.opcoes.every(o => chocaram.has(o))) return null;
+        log(`  [${uc.nome}] ${MOTIVO_CONFLITO_HORARIO}.`);
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: MOTIVO_CONFLITO_HORARIO };
+    };
+    const jaTodas = todasChocaram();
+    if (jaTodas) return jaTodas;
+    /** @type {Map<string, { vezes: number, ateMs: number }>} */
+    const recusadas = (ciclo.recusadasPorVaga ||= new Map());
 
     for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {
+        if (chocaram.has(codigoTurma)) continue;
+        const chave = `${uc.nome}|${codigoTurma}`;
+        const recusada = recusadas.get(chave);
+        if (recusada && Date.now() < recusada.ateMs && !(await turmaCheia(page, codigoTurma))) {
+            motivoUltimaRecusa = `o servidor recusou ${codigoTurma} ${recusada.vezes} vezes por falta de vaga, apesar de a página a mostrar livre; espero um pouco antes de a repetir`;
+            continue;
+        }
         log(`  [${uc.nome}] A tentar a turma ${codigoTurma}...`);
 
-        if (await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, config.conflitosReserva || 'avisar', log)) continue;
+        // R546: com «avisar» nada se decide aqui, por isso o horário só se lê no fim (`conflitosPorVer`), quando já não custa a vaga.
+        const comportamento = config.conflitosReserva || 'avisar';
+        if (comportamento !== 'avisar' && await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamento, log)) continue;
 
         const selecionou = await selecionarTurma(page, codigoTurma, log);
         if (!selecionou) {
             log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção.`);
+            recusadas.delete(chave); // encheu: se voltar a abrir, é outra vaga
             continue;
         }
         registar(ciclo, uc.nome, 'selecionada', { turma: codigoTurma });
 
         const evidencia = DRY_RUN ? null : criarEvidenciaGravacao(page, { uc: uc.nome, turmas: [codigoTurma] });
         const gravarAntes = async () => {
-            registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] });
             if (evidencia) {
                 const estadoPagina = await capturarErroDaPagina(page);
                 await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
             }
+            registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] }); // R546: a última coisa antes do clique; o que falhe antes não conta como gravação
         };
         const gravarDepois = evidencia ? (/** @type {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} */ dados) => evidencia.depois(dados) : null;
         let cliqueGravar;
         try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
         catch (err) { evidencia?.cancelar(); throw err; }
-        await guardarScreenshot(page, `${uc.nome}-${codigoTurma}-depois`);
+        if (DRY_RUN) await guardarScreenshot(page, `${uc.nome}-${codigoTurma}-depois`);
 
         if (!cliqueGravar) {
             log(`  [${uc.nome}] Não consegui clicar em "Gravar" — próxima opção...`);
@@ -74,25 +112,52 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
         if (decisao.acao === 'proxima-opcao') {
             const detalhe = erroServidor.mensagens.join(' | ');
             registarRecusaDoServidor(ciclo, uc, categoriaResposta, detalhe);
-            motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por falta de vaga; última resposta: ${detalhe || 'vaga esgotada'}`;
-            log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por falta de vaga; vou tentar a próxima opção já.`);
+            const porConflito = categoriaResposta === 'conflito_horario';
+            const razao = porConflito ? 'conflito de horário' : 'falta de vaga';
+            if (porConflito) chocaram.add(codigoTurma);
+            else {
+                const vezes = (recusadas.get(chave)?.vezes ?? 0) + 1;
+                recusadas.set(chave, { vezes, ateMs: Date.now() + esperaDaRecusada(vezes) });
+            }
+            motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por ${razao}; última resposta: ${detalhe || razao}`;
+            log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por ${razao}; vejo a lista e tento a próxima opção já.`);
+            if (porConflito) exigirLeitura(ciclo, uc.nome); // se o que vem a seguir falhar, a volta seguinte lê a lista antes de gravar
+            else ciclo.leiturasPrimeira?.delete(uc.nome);
+            await garantirNaListaDeInscricoes(page, log);
+            // R68: com a lista em 5xx a UC «não aparece»; falha-se logo e tenta-se outra vez na ronda seguinte.
+            exigirServidorDisponivel(page, 'ao voltar à lista depois de uma recusa');
+            const naLista = await turmasNaLista(page, uc);
+            // O que a lista já mostra não se troca: nem a turma que o servidor disse recusar, nem outra que tenha ficado entretanto (à mão, ou por um «Gravar» que ele tratou tarde).
+            const naListaCodigos = codigosNoTexto(naLista ?? '');
+            const inscrita = naLista !== null && regexTextoIsolado(codigoTurma).test(naLista) ? codigoTurma : naListaCodigos.find(c => uc.opcoes.includes(c));
+            if (inscrita) {
+                log(`  [${uc.nome}] A lista mostra ${inscrita}: já estás inscrito, apesar da mensagem do servidor.`);
+                const indice = uc.opcoes.indexOf(inscrita);
+                if (indice > 0 && comportamento === 'avisar') (ciclo.conflitosPorVer ||= []).push({ uc, codigoTurma: inscrita, indiceOpcao: indice });
+                return { uc: uc.nome, turma: inscrita, sucesso: true, fase: 'confirmada', reconciliada: true, gravacoesSemConfirmacao: 0 };
+            }
+            if (naListaCodigos.length) {
+                return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `a lista já mostra turma(s) ${naListaCodigos.join(', ')} fora das opções configuradas; não gravo para não as substituir` };
+            }
+            if (naLista === null && porConflito) {
+                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e não consegui ler a lista; leio-a antes de gravar outra opção` };
+            }
+            const parada = todasChocaram();
+            if (parada) return parada;
             if (indiceOpcao + 1 < uc.opcoes.length) {
-                await garantirNaListaDeInscricoes(page, log);
-                // R68: com a lista em 5xx a UC «não aparece» e isto desistia dela por um erro passageiro (o `desistir`
-                // abaixo tira-a das rondas seguintes); falha-se logo e tenta-se outra vez na ronda seguinte.
-                exigirServidorDisponivel(page, 'ao voltar à lista depois de uma recusa por falta de vaga');
                 if (!(await reentrarNaUC(page, uc, log))) {
-                    return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por falta de vaga e não consegui reabrir a UC` };
+                    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e não consegui reabrir a UC; tento na ronda seguinte` };
                 }
             }
             continue;
         }
-        if (decisao.acao === 'parar') {
-            registarRecusaDoServidor(ciclo, uc, categoriaResposta, erroServidor.mensagens.join(' | '));
+        if (decisao.acao === 'incerta') {
+            const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
             log(`  [${uc.nome}] ${decisao.motivo}.`);
-            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: decisao.motivo };
+            return { uc: uc.nome, turma: codigoTurma, sucesso: false, fase: 'incerta', tentativa: [codigoTurma], gravacoesSemConfirmacao: gravacoes, motivo: decisao.motivo };
         }
 
+        if (indiceOpcao > 0 && comportamento === 'avisar') (ciclo.conflitosPorVer ||= []).push({ uc, codigoTurma, indiceOpcao });
         if (DRY_RUN) {
             return { uc: uc.nome, turma: codigoTurma, sucesso: true, simulado: true, fase: 'pendente', motivo: 'simulação (DRY_RUN): nada foi gravado' };
         }

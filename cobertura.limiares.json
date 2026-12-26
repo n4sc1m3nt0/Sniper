@@ -577,9 +577,9 @@
       "ramosCobertos": 13
     },
     "src/horarios.js": {
-      "linhas": 90.5,
-      "ramos": 96.7,
-      "ramosCobertos": 60
+      "linhas": 100,
+      "ramos": 97.1,
+      "ramosCobertos": 69
     },
     "src/hostGuard.js": {
       "linhas": 100,
@@ -612,14 +612,14 @@
       "ramosCobertos": 212
     },
     "src/inscricaoPorOpcoes.js": {
-      "linhas": 97.7,
-      "ramos": 95.7,
-      "ramosCobertos": 45
+      "linhas": 100,
+      "ramos": 98.1,
+      "ramosCobertos": 105
     },
     "src/inscricaoPorPerfis.js": {
       "linhas": 100,
-      "ramos": 93.2,
-      "ramosCobertos": 69
+      "ramos": 98.9,
+      "ramosCobertos": 91
     },
     "src/latencia.js": {
       "linhas": 100,
@@ -640,6 +640,11 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 33
+    },
+    "src/limite.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 13
     },
     "src/limpar.js": {
       "linhas": 97.5,
@@ -690,6 +695,11 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 11
+    },
+    "src/navegador.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 58
     },
     "src/notificacoes.js": {
       "linhas": 98.8,

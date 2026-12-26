@@ -8,7 +8,7 @@ function ehPedidoDeGravacao(metodo, url) {
 }
 
 /**
- * @param {import('playwright').Page} page
+ * @param {import('playwright').Page | null} page sem ela, liga-se depois com `ligar` (R546)
  * @param {{ agora?: () => number, monotono?: () => number, log?: (mensagem: string) => void }} [opcoes]
  */
 function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(process.hrtime.bigint()) / 1e6, log = (_mensagem) => {} } = {}) {
@@ -17,7 +17,7 @@ function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(
     const metricas = [];
     /** @type {string | null} */
     let ucAtual = null;
-    page.on('request', pedido => {
+    const ligar = (/** @type {import('playwright').Page} */ p) => p.on('request', pedido => {
         if (!ucAtual || !ehPedidoDeGravacao(pedido.method?.(), pedido.url?.())) return;
         const abertura = aberturaPorUC.get(ucAtual);
         if (!abertura || metricas.some(m => m.uc === ucAtual)) return;
@@ -26,8 +26,10 @@ function instrumentarLatencia(page, { agora = Date.now, monotono = () => Number(
         metricas.push(metrica);
         log(`[${ucAtual}] Latência entre deteção de inscrições abertas e primeiro POST de gravação: ${latenciaMs} ms.`);
     });
+    if (page) ligar(page);
     return {
         metricas,
+        ligar,
         /** @param {string} nome */
         definirUC(nome) { ucAtual = nome; },
         /** @param {string} nome */

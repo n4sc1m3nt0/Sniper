@@ -2,6 +2,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { comLimite } = require('./limite');
+
+/** R546: uma captura que falha (uma letra que não chega, o disco cheio) não pode impedir o «Gravar»; fica o que se conseguiu, e o porquê no registo. */
+const LIMITE_DA_CAPTURA_MS = 1500;
 
 /** @param {unknown} valor */
 function nomeSeguro(valor) {
@@ -27,9 +31,9 @@ const PASTA_EVIDENCIAS = path.join('debug', 'evidencias-gravacao');
  * @param {{ uc: unknown, turmas: string[], diretorio?: string }} opcoes
  */
 function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS }) {
-    fs.mkdirSync(diretorio, { recursive: true, mode: 0o700 }); // C5.1d (N5): só do dono (o umask pode só tirar)
+    try { fs.mkdirSync(diretorio, { recursive: true, mode: 0o700 }); } catch (_) { /* R546: sem pasta não há evidência, mas há inscrição */ } // C5.1d (N5): só do dono (o umask pode só tirar)
     const id = `${Date.now()}-${randomUUID().slice(0, 8)}-${nomeSeguro(uc)}-${nomeSeguro(turmas.join('+'))}`;
-    /** @type {{ html: string, screenshot: string, estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
+    /** @type {{ html: string | null, screenshot: string | null, estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
     let antes = null;
     /** @type {{ metodo: string, caminho: string, status: number } | null} */
     let resposta = null;
@@ -48,12 +52,19 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
     async function snapshot(momento) {
         const htmlNome = `${id}-${momento}.html`;
         const screenshotNome = `${id}-${momento}.png`;
-        const html = await page.content();
-        fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 });
-        const ficheiroPng = path.join(diretorio, screenshotNome);
-        await page.screenshot({ path: ficheiroPng, fullPage: true });
-        fs.chmodSync(ficheiroPng, 0o600); // C5.1d (N5): o PNG de página inteira mostra o que o site mostra; fica só do dono, como o HTML
-        return { html: htmlNome, screenshot: screenshotNome };
+        /** @type {string[]} */
+        const falhas = [];
+        /** @param {string} oque @param {() => Promise<void>} captar */
+        const tentar = async (oque, captar) => {
+            try { await comLimite(captar(), LIMITE_DA_CAPTURA_MS + 500, oque); return true; } catch (err) { falhas.push(`${oque}: ${/** @type {Error} */ (err).message.split('\n')[0]}`); return false; }
+        };
+        const temHtml = await tentar('o HTML', async () => { const html = await page.content(); fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 }); });
+        const temPng = await tentar('a imagem', async () => {
+            const ficheiroPng = path.join(diretorio, screenshotNome);
+            await page.screenshot({ path: ficheiroPng, fullPage: true, timeout: LIMITE_DA_CAPTURA_MS });
+            fs.chmodSync(ficheiroPng, 0o600); // C5.1d (N5): o PNG de página inteira mostra o que o site mostra; fica só do dono, como o HTML
+        });
+        return { html: temHtml ? htmlNome : null, screenshot: temPng ? screenshotNome : null, ...(falhas.length ? { falhas } : {}) };
     }
 
     return {
@@ -89,7 +100,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
                     urlFinal: depois.urlFinal,
                     mensagens: depois.mensagens
                 };
-                fs.writeFileSync(path.join(diretorio, `${id}.json`), `${JSON.stringify(registo, null, 2)}\n`, { mode: 0o600 });
+                try { fs.writeFileSync(path.join(diretorio, `${id}.json`), `${JSON.stringify(registo, null, 2)}\n`, { mode: 0o600 }); } catch (_) { /* R546: já se gravou no site; perder o registo não é falhar */ }
                 return registo;
             } finally {
                 page.off('response', aoReceberResposta);

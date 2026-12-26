@@ -25,6 +25,8 @@
     "src/horarios.js",
     "src/retrato.js",
     "src/nucleo.js",
+    "src/limite.js",
+    "src/navegador.js",
     "src/login.js",
     "src/otimizador.js",
     "src/alertasDoVigia.js",

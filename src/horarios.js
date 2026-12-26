@@ -9,6 +9,8 @@
  * no browser — não grava nada no servidor.
  */
 
+const { comLimite } = require('./limite');
+
 const DIAS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /**
  * @typedef {{ id: string, turma: string | null, uc: string, titulo: string, inicioStr: string, fimStr: string, inicio: number, fim: number, inscrita: boolean }} EventoHorario
@@ -73,14 +75,16 @@ function docentesDoEvento(e) {
  * tal como o servidor o devolve (sem interpretar nem tirar duplicados).
  * @param {any} page a página do Playwright (ou um duplo de teste)
  * @param {number} [semanas]
+ * @param {{ blocoMs?: number }} [opcoes] `blocoMs` (R546): o que se espera por cada bloco. Por omissão há folga; quem está a meio de uma inscrição pede menos
  */
-async function obterFeedBruto(page, semanas = 24) {
-    return page.evaluate(async (/** @type {number} */ semanas) => {
+async function obterFeedBruto(page, semanas = 24, { blocoMs = 30_000 } = {}) {
+    return comLimite(Promise.resolve(page.evaluate(async (/** @type {{ semanas: number, blocoMs: number }} */ { semanas, blocoMs }) => {
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
         const segunda = new Date(hoje);
         segunda.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7));
-        const todos = [];
+        /** @type {Promise<any[]>[]} */
+        const blocos = []; // R546: ao mesmo tempo (eram uns a seguir aos outros) e com limite: um que não responda não prende o bot
         const BLOCO = 6;
         for (let w = 0; w < semanas; w += BLOCO) {
             const ini = new Date(segunda);
@@ -88,13 +92,15 @@ async function obterFeedBruto(page, semanas = 24) {
             const fim = new Date(segunda);
             fim.setDate(segunda.getDate() + 7 * Math.min(w + BLOCO, semanas));
             const url = 'inscrever.do?method=actualizaDados&start=' + ini.getTime() + '&end=' + fim.getTime();
-            const resp = await fetch(url, { credentials: 'same-origin' });
-            if (!resp.ok) throw new Error('HTTP ' + resp.status + ' no feed de horários');
-            const dados = await resp.json();
-            if (Array.isArray(dados)) todos.push(...dados);
+            blocos.push((async () => {
+                const resp = await fetch(url, { credentials: 'same-origin', signal: AbortSignal.timeout(blocoMs) });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status + ' no feed de horários');
+                const dados = await resp.json();
+                return Array.isArray(dados) ? dados : [];
+            })());
         }
-        return todos;
-    }, semanas);
+        return (await Promise.all(blocos)).flat();
+    }, { semanas, blocoMs })), blocoMs + 4000, 'os horários');
 }
 
 /**
@@ -102,10 +108,10 @@ async function obterFeedBruto(page, semanas = 24) {
  * D302: com `comDocentes` cada evento leva `docentes` (dados de terceiros, D299: só a pedido, para os nomes não irem parar a outros sítios).
  * @param {any} page a página do Playwright (ou um duplo de teste)
  * @param {number} [semanas]
- * @param {{ comDocentes?: boolean }} [opcoes]
+ * @param {{ comDocentes?: boolean, blocoMs?: number }} [opcoes]
  */
-async function obterEventos(page, semanas = 24, { comDocentes = false } = {}) {
-    const brutos = await obterFeedBruto(page, semanas);
+async function obterEventos(page, semanas = 24, { comDocentes = false, blocoMs } = {}) {
+    const brutos = await obterFeedBruto(page, semanas, { blocoMs });
 
     const vistos = new Set();
     const eventos = [];
