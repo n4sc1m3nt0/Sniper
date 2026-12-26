@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **O tamanho do diagnóstico** fica sempre abaixo do 1 MB que o site aceita.
 - **Corrido:** `npm run check` inteiro (2086 testes na raiz mais 36 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 20 erros postos de propósito no código da ronda, todos apanhados (3 só depois de juntar testes).
 - **Não corrido:** o agendador contra o site real, um acerto verdadeiro do relógio do Mac (simulou-se no processo) e o envio de um diagnóstico ao site.
+- **Publicada no beta** a 26 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 549 — a opção das vagas nas Configurações, os detalhes técnicos nas notas e o CI (v2.1.0-beta.549)
 
