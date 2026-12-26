@@ -73,7 +73,7 @@ function cenario(voltas, { resultado = () => ({ sucesso: true, turma: 'TP2' }), 
     };
     const corrida = cacar({ ucs, registoDe: n => registos[n], abrir, inscreverSozinho: true, simular: false, intervaloMs: 60_000, duracaoMs: (voltas.length - 1) * 60_000,
         log: m => r.linhas.push(m), avisar: (t, c) => r.avisos.push(`${t} | ${c}`), agora: () => relogio, dormir: async ms => { r.pausas.push(ms); relogio += ms; }, ...op });
-    return corrida.then(fim => ({ ...r, ...fim }));
+    return corrida.then(fim => ({ ...r, ...fim, avisos: r.avisos.filter(a => !/^A caça às vagas acabou/.test(a)) })); // R547: o aviso do fim tem os testes dele
 }
 
 test('apanha a vaga quando ela abre, avisa, e acaba quando não há mais nada a esperar', async () => {

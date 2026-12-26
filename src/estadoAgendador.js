@@ -6,7 +6,7 @@ const path = require('node:path');
 const { caminhoDoPerfil } = require('./config');
 
 const VERSAO = 1;
-const FASES = ['arranque', 'espera', 'pontos', 'inscrever', 'terminado', 'parado'];
+const FASES = ['arranque', 'espera', 'pontos', 'inscrever', 'caca', 'terminado', 'parado'];
 const MODOS = ['simulacao', 'gravacao'];
 const MAX_TEXTO = 200;
 

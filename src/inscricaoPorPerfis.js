@@ -7,6 +7,7 @@ const { perfisDaUC } = require('./config');
 const { criarEvidenciaGravacao } = require('./evidencia');
 const { decidirRespostaDoGravar, linhaDaRespostaDoServidor } = require('./respostaDoGravar');
 const { codigoDoPerfilNaLista, exigirLeitura } = require('./turmaNaLista');
+const { anotarResposta, esperarResposta } = require('./falhasDoServidor');
 const {
     guardarScreenshot,
     garantirNaListaDeInscricoes,
@@ -134,6 +135,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
             const estadoPagina = await capturarErroDaPagina(page);
             await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
         }
+        esperarResposta(ciclo, uc.nome);
         registar(ciclo, uc.nome, 'gravada', { turma: escolhidas.join(' e '), tentativa: escolhidas, ...jaEsta }); // R546: a última coisa antes do clique
     };
     const gravarDepois = evidencia ? (/** @type {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} */ dados) => evidencia.depois(dados) : null;
@@ -144,6 +146,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
     if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...(jaInscritas.length ? { jaInscritas } : {}), motivo: 'não consegui clicar em "Gravar"' };
 
     const erroServidor = await capturarErroDaPagina(page);
+    const passageira = anotarResposta(ciclo, uc.nome, erroServidor.status); // R547 (D473)
     const categoriaResposta = categoriaDaResposta(page, erroServidor);
     const linhaResposta = linhaDaRespostaDoServidor(erroServidor, categoriaResposta);
     if (linhaResposta) log(`  ${linhaResposta}`);
@@ -180,6 +183,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
     }
     if (!tudoConfirmado) {
         const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
+        if (passageira) return { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', tentativa: escolhidas, ...jaEsta, gravacoesSemConfirmacao: gravacoes, passageira, motivo: `o servidor deu erro ao gravar ${escolhidas.join(' e ')}; vejo a lista antes de repetir` };
         const motivo = `gravei ${escolhidas.join(' e ')} mas não consegui confirmar todas as turmas na lista — verifica à mão no InforEstudante`;
         return { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', tentativa: escolhidas, ...jaEsta, gravacoesSemConfirmacao: gravacoes, desistir: gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO, motivo };
     }

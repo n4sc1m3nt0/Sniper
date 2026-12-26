@@ -7,13 +7,8 @@ const { criarEvidenciaGravacao } = require('./evidencia');
 const { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_CONFLITO_HORARIO } = require('./respostaDoGravar');
 const { exigirServidorDisponivel } = require('./estadoHttp');
 const { exigirLeitura, codigosNoTexto } = require('./turmaNaLista');
+const { esperaDaRecusada, anotarResposta, esperarResposta } = require('./falhasDoServidor');
 const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina, turmasNaLista, regexTextoIsolado, linhasDaTurma } = require('./nucleo');
-
-/** R546 (regra 4: nunca em ciclo no «Gravar»): uma turma que a página dá por livre e o servidor recusa por falta de vaga 3 vezes seguidas passa a esperar antes de cada repetição. */
-const RECUSAS_SEM_ESPERA = 3;
-const ESPERA_DA_RECUSADA_MS = 20_000;
-const ESPERA_MAXIMA_MS = 120_000;
-const esperaDaRecusada = (/** @type {number} */ vezes) => (vezes < RECUSAS_SEM_ESPERA ? 0 : Math.min(ESPERA_MAXIMA_MS, ESPERA_DA_RECUSADA_MS * 2 ** (vezes - RECUSAS_SEM_ESPERA)));
 
 /** A página prova que a turma encheu: diz «Sem vagas», ou tem a caixa desativada. Não a encontrar não prova nada. @param {any} page @param {string} codigo */
 async function turmaCheia(page, codigo) {
@@ -90,6 +85,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
                 const estadoPagina = await capturarErroDaPagina(page);
                 await evidencia.antes({ estadoHttp: estadoPagina.status, urlFinal: page.url(), mensagens: estadoPagina.mensagens });
             }
+            esperarResposta(ciclo, uc.nome);
             registar(ciclo, uc.nome, 'gravada', { turma: codigoTurma, tentativa: [codigoTurma] }); // R546: a última coisa antes do clique; o que falhe antes não conta como gravação
         };
         const gravarDepois = evidencia ? (/** @type {{ estadoHttp?: any, urlFinal?: string, mensagens?: string[] }} */ dados) => evidencia.depois(dados) : null;
@@ -104,6 +100,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
         }
 
         const erroServidor = await capturarErroDaPagina(page);
+        const passageira = anotarResposta(ciclo, uc.nome, erroServidor.status); // R547 (D473)
         const categoriaResposta = categoriaDaResposta(page, erroServidor);
         const linhaResposta = linhaDaRespostaDoServidor(erroServidor, categoriaResposta);
         if (linhaResposta) log(`  ${linhaResposta}`);
@@ -117,6 +114,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
             if (porConflito) chocaram.add(codigoTurma);
             else {
                 const vezes = (recusadas.get(chave)?.vezes ?? 0) + 1;
+                // regra 4: a turma que a página dá por livre e o servidor recusa uma e outra vez passa a esperar
                 recusadas.set(chave, { vezes, ateMs: Date.now() + esperaDaRecusada(vezes) });
             }
             motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por ${razao}; última resposta: ${detalhe || razao}`;
@@ -168,6 +166,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
         }
         const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
         const resultado = { uc: uc.nome, turma: codigoTurma, sucesso: false, fase: 'incerta', tentativa: [codigoTurma], gravacoesSemConfirmacao: gravacoes };
+        if (passageira) return { ...resultado, passageira, motivo: `o servidor deu erro ao gravar ${codigoTurma}; vejo a lista antes de repetir` };
         if (gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO) return { ...resultado, desistir: true, motivo: MOTIVO_GRAVACOES(gravacoes) };
         return { ...resultado, motivo: `gravei ${codigoTurma} mas não consegui confirmar na lista; reconcilio com a lista antes de gravar outra vez` };
     }

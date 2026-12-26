@@ -39,6 +39,7 @@ const { criarRotaPorPerfis } = require('./inscricaoPorPerfis');
 const { criarRotaPorOpcoes } = require('./inscricaoPorOpcoes');
 const { codigosNoTexto } = require('./turmaNaLista');
 const { linhasPelaColunaTurma, caixasPelaColunaInscrever, marcadasNaColuna, idsDaLinha } = require('./segundoCaminho');
+const { foiRespondida, anotarFalha, emEspera, FALHAS_SEM_ESPERA } = require('./falhasDoServidor');
 const { ordenarUCs, linhaDaOrdem } = require('./ordemDasUCs');
 
 const MODO = modoDeGravacao(process.env.DRY_RUN); // D28: simula por omissão; só grava com DRY_RUN=false escrito
@@ -223,7 +224,8 @@ async function alertarImediatamente(titulo, corpo, log) {
 // ---- C1.1: fases por UC (ver maquinaEstados.js) ----
 
 /** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>>, leiturasPrimeira?: Map<string, { lida: boolean, falhas: number }>, leituraObrigatoria?: Set<string> | true, listaDaRonda?: { uc: string, texto: string } | null,
- *   recusadasPorConflito?: Map<string, Set<string>>, recusadasPorVaga?: Map<string, { vezes: number, ateMs: number }>, recusasDeVaga?: Map<string, number>, conflitosPorVer?: { uc: any, codigoTurma: string, indiceOpcao: number }[], recusou?: boolean }} Ciclo
+ *   recusadasPorConflito?: Map<string, Set<string>>, recusadasPorVaga?: Map<string, { vezes: number, ateMs: number }>, recusasDeVaga?: Map<string, number>, conflitosPorVer?: { uc: any, codigoTurma: string, indiceOpcao: number }[], recusou?: boolean,
+ *   falhasDoServidor?: Map<string, { vezes: number, ateMs: number }>, gravacoesRespondidas?: Set<string> }} Ciclo
  *   R546: `listaDaRonda` é o que a lista mostrava desta UC na página anterior; `leituraObrigatoria`: as UCs em que não se grava sem ler a lista (`true`: todas) */
 /** @typedef {{ nome: string, opcoes?: string[], perfis?: Record<string, string[]>, [outro: string]: any }} UC */
 /** @typedef {(mensagem: string) => void} Log */
@@ -243,9 +245,9 @@ const MOTIVO_GRAVACOES = (/** @type {number} */ n) => `gravei ${n} vezes sem con
 
 /** O que um registo anterior sabe das turmas, para não o perder ao mudar de fase. @param {any} anterior o registo da UC no estado */
 function herdar(anterior) {
-    const { tentativa, faltam } = anterior || {};
+    const { tentativa, faltam, passageira } = anterior || {};
     const jaInscritas = anterior?.parcial ? anterior.turmas : anterior?.jaInscritas;
-    return { ...(tentativa ? { tentativa } : {}), ...(faltam && !anterior.parcial ? { faltam } : {}), ...(jaInscritas?.length ? { jaInscritas } : {}) };
+    return { ...(tentativa ? { tentativa } : {}), ...(faltam && !anterior.parcial ? { faltam } : {}), ...(jaInscritas?.length ? { jaInscritas } : {}), ...(passageira ? { passageira } : {}) };
 }
 
 /**
@@ -331,7 +333,7 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     let registo = ciclo.estado.ucs[uc.nome];
     const semResposta = faseDe(registo) === 'gravada';
     if (semResposta) { // a ronda anterior parou ou falhou depois do clique em «Gravar»
-        registar(ciclo, uc.nome, 'incerta', { ...herdar(registo), gravacoesSemConfirmacao: gravacoesSemConfirmacao(ciclo, uc.nome) + 1, motivo: 'a gravação anterior não ficou confirmada' });
+        registar(ciclo, uc.nome, 'incerta', { ...herdar(registo), ...(foiRespondida(ciclo, uc.nome) ? {} : { passageira: true }), gravacoesSemConfirmacao: gravacoesSemConfirmacao(ciclo, uc.nome) + 1, motivo: 'a gravação anterior não ficou confirmada' });
         registo = ciclo.estado.ucs[uc.nome];
     }
     if (faseDe(registo) !== 'incerta') return null;
@@ -369,9 +371,20 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
         return { ...base, desistir: true, motivo: `a lista mostra só ${presentes.join(', ')} das turmas gravadas (${tentativa.join(', ')}); não gravo — verifica à mão no InforEstudante` };
     }
     // a lista foi lida e não mostra nenhuma: a gravação não aconteceu; já se pode tentar outra vez
-    registar(ciclo, uc.nome, 'pendente', { ...herdar(registo), tentativa: undefined, reconciliada: true, motivo: 'a lista não mostra a turma da última gravação: não ficou gravada' });
+    const { passageira, ...sabido } = { ...herdar(registo), tentativa: undefined };
+    registar(ciclo, uc.nome, 'pendente', {
+        ...sabido, reconciliada: true, motivo: 'a lista não mostra a turma da última gravação: não ficou gravada',
+        ...(passageira ? { gravacoesSemConfirmacao: Math.max(0, gravacoesSemConfirmacao(ciclo, uc.nome) - 1) } : {}) // R547 (D473): a culpa foi do servidor
+    });
+    if (passageira) {
+        const falhas = anotarFalha(ciclo, uc.nome);
+        log(`  [${uc.nome}] O servidor falhou e a lista prova que nada ficou gravado: não conta para o limite de gravações (${falhas} seguida(s)).`);
+        if (falhas === FALHAS_SEM_ESPERA) await alertarUmaVez(`servidor-${uc.nome}`, `Bot: o site dá erro ao gravar — ${uc.nome}`, 'Já falhou 3 vezes seguidas e nada ficou gravado. Continuo a tentar, com calma. Se puderes, tenta também à mão no InforEstudante.', log);
+        const espera = emEspera(ciclo, uc.nome);
+        if (espera) return { ...sabido, ...espera };
+    }
     if (!(await reentrarNaUC(page, uc, log))) {
-        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(registo), tentativa: undefined, motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...sabido, motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
     }
     return null;
 }
@@ -632,6 +645,17 @@ const executarInscricaoPorOpcoes = criarRotaPorOpcoes({
 });
 
 /**
+ * A ordem de uma volta a uma UC: reconciliar o que ficou incerto, respeitar a espera de um servidor que falha, conferir a lista e só depois gravar.
+ * @param {{ porOpcoes: (page: any, uc: any, log: Log, config: any, ciclo: any) => Promise<any>, porPerfis: (page: any, uc: any, log: Log, config: any, ciclo: any) => Promise<any> }} rotas
+ */
+function criarExecutar({ porOpcoes, porPerfis }) {
+    return async (/** @type {any} */ page, /** @type {UC} */ uc, /** @type {Log} */ log, /** @type {any} */ config = {}, /** @type {Ciclo} */ ciclo = cicloEmMemoria()) => {
+        const reconciliacao = await reconciliarIncerta(page, uc, log, ciclo) ?? emEspera(ciclo, uc.nome) ?? await reconciliarPrimeiraTentativa(page, uc, log, ciclo);
+        return reconciliacao ?? (uc.perfis ? porPerfis : porOpcoes)(page, uc, log, config, ciclo);
+    };
+}
+
+/**
  * Já sabemos que a UC está aberta — percorre as opções de turma por ordem
  * de prioridade, tentando selecionar + gravar cada uma até uma resultar.
  * C1.1: depois de uma gravação que não se confirma a UC fica «incerta» e esta
@@ -644,13 +668,8 @@ const executarInscricaoPorOpcoes = criarRotaPorOpcoes({
  * @param {Ciclo} [ciclo]
  * @returns {Promise<ResultadoInscricao>}
  */
-async function executarInscricao(page, uc, log, config = {}, ciclo = cicloEmMemoria()) {
-    const reconciliacao = await reconciliarIncerta(page, uc, log, ciclo);
-    if (reconciliacao) return reconciliacao;
-    const primeiraTentativa = await reconciliarPrimeiraTentativa(page, uc, log, ciclo);
-    if (primeiraTentativa) return primeiraTentativa;
-    if (uc.perfis) return executarInscricaoPorPerfis(page, uc, log, config, ciclo);
-    return executarInscricaoPorOpcoes(page, uc, log, config, ciclo);
+async function executarInscricao(page, uc, log, config, ciclo) {
+    return criarExecutar({ porOpcoes: executarInscricaoPorOpcoes, porPerfis: executarInscricaoPorPerfis })(page, uc, log, config, ciclo);
 }
 
 /** A rota dos `perfis` vive em `inscricaoPorPerfis.js` (R367); recebe daqui o que só este ficheiro sabe fazer. */
@@ -909,4 +928,4 @@ if (require.main === module) main({ saida: linha => console.log(linha) }).then((
     process.exit(loginFoiRecusado(err) ? CODIGO_LOGIN_RECUSADO : 1);
 });
 
-module.exports = { executarInscricao, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito, selecionarTurma, verConflitosNoFim, lerOuRecomecarEstado };
+module.exports = { executarInscricao, criarExecutar, fecharResultado, processarTodasSequencialmente, clicarConfirmar, saltarPorConflito, selecionarTurma, verConflitosNoFim, lerOuRecomecarEstado };

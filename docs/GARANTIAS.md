@@ -129,8 +129,13 @@ O `sniper atualizar` (R497) confere o sha256 e a assinatura antes de extrair, in
 
 A caça (`npm run caca`, R541) só grava com o teu «sim», só numa UC em que a lista não mostra turma nenhuma (ou que o próprio sniper deixou a meio) e só nas turmas que escolheste. Onde já tens turma, só avisa. Ao fim de três recusas seguidas espera que a vaga feche e volte a abrir, e com uma abertura por vir não corre, para a conta ficar livre para o agendador.
 
+A que o agendador liga sozinho depois da hora H (R547) segue as mesmas regras: por omissão só avisa, e só se inscreve se o tiveres escrito no `config.json` e o modo real estiver armado.
+
 - Prova: `test/r541-caca-as-vagas.test.js` › «só se inscreve numa UC em que a lista não mostra turma nenhuma»
 - Prova: `test/r541-caca-as-vagas.test.js` › «com turma na UC nunca grava, mesmo com o «sim»: avisa só de uma turma melhor»
 - Prova: `test/r541-caca-as-vagas.test.js` › «nunca em ciclo no «Gravar»: ao fim das recusas seguidas espera que a turma feche e reabra»
 - Prova: `test/r541-caca-as-vagas.test.js` › «contra o mock, armada: inscreve na UC sem turma e não toca na que já tem»
 - Prova: `test/r541-caca-as-vagas.test.js` › «com uma abertura por vir recusa arrancar, sem abrir o site»
+- Prova: `test/r547-depois-da-hora-h.test.js` › «por omissão só avisa: não leva o «--inscrever»; com o «sim» do config leva»
+- Prova: `test/r547-depois-da-hora-h.test.js` › «não corre em simulação, com «nada», sem UCs por apanhar, ou sem tempo»
+- Prova: `test/r547-caca-do-agendador-mock.test.js` › «a caça do agendador passa com a sessão dele, vê só as UCs que faltam, e por omissão não grava»

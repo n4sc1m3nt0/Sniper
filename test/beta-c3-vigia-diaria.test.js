@@ -163,7 +163,7 @@ test('C3: uma corrida que falha (login, rede) não pára a espera nem conta como
     const r = relogio({ inicio: H - 3 * DIA_MS, problemasPorDia: [[a], [], [a]], falhaNoDia: 1 });
     const linhas = /** @type {string[]} */ ([]);
     await esperarComVigiaDiaria({ alvoMs: H, ateMs: T65, ...r, log: l => linhas.push(l) });
-    assert.equal(r.corridas.length, 3);
+    assert.equal(r.corridas.length, 4, 'R547: a que falhou repete-se daí a 1 h');
     assert.equal(r.avisos.length, 1, 'o TP1 do 3.º dia não é novo: o dia que falhou não apagou o que se sabia');
     assert.ok(linhas.some(l => /falhou/.test(l)));
 });
@@ -171,10 +171,10 @@ test('C3: uma corrida que falha (login, rede) não pára a espera nem conta como
 test('C3: o agendador corre a vigia diária depois do arranque e antes dos pontos de controlo, e VIGIA_DIARIA=false desliga-a', () => {
     const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'cicloAgendado.js'), 'utf8');
     const main = fonte.slice(fonte.indexOf('async function correrCiclo('));
-    const vigia = main.indexOf('await esperarComVigiaDiaria(');
+    const vigia = main.indexOf('await correrVigia(ms => esperar(ms))'); // R547: a mesma vigia corre também na espera entre duas aberturas
     assert.ok(vigia > 0, 'o agendador não chama a vigia diária');
     assert.ok(main.indexOf('esperarCondicoesDeArranque(') < vigia && vigia < main.indexOf('await executarPontosDeControlo('));
     assert.match(main, /if \(process\.env\.VIGIA_DIARIA !== 'false'\) \{\s*await esperarComVigiaDiaria\(/);
     assert.match(main, /ateMs: alvoMs - 65 \* MIN/);
-    assert.match(main, /vigiarComBrowser\(config\.unidadesCurriculares, \{ nomes: ciclo\.ucs/);
+    assert.match(main, /vigiarComBrowser\(config, \{ nomes: ciclo\.ucs/);
 });

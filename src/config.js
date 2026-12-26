@@ -132,6 +132,7 @@ function validarConfig(config) {
         erros.push('conflitosReserva tem de ser "ignorar", "avisar" ou "saltar".');
     }
     // Beta F2 (decisão 4): a ordem por que o bot tenta as UCs (opção; por omissão, a da lista).
+    if (config.depoisDaHoraH !== undefined && !['avisar', 'inscrever', 'nada'].includes(config.depoisDaHoraH)) erros.push('depoisDaHoraH tem de ser "avisar", "inscrever" ou "nada".');
     if (config.ordemDasUCs !== undefined && !['lista', 'escassez'].includes(config.ordemDasUCs)) erros.push('ordemDasUCs tem de ser "lista" ou "escassez".');
     if (config.preferenciasHorario !== undefined) validarPreferenciasHorario(config.preferenciasHorario, erros);
 

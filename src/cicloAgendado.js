@@ -18,7 +18,7 @@ const { enviarPush } = require('./notificacoes');
 const { esperarCondicoesDeArranque } = require('./esperaArranque');
 const { inspecionarHost } = require('./hostGuard');
 const { criarHeartbeat } = require('./heartbeat');
-const { esperarComVigiaDiaria, vigiarComBrowser } = require('./vigiaDiaria');
+const { esperarComVigiaDiaria, vigiarComBrowser, MARGEM_MS } = require('./vigiaDiaria');
 const { planoManual } = require('./alertaDoSite');
 const { criarVigiaDaVersao } = require('./versaoNoDisco');
 const { correrInscrever, CODIGO_FICARAM_POR_INSCREVER } = require('./correrInscrever');
@@ -72,10 +72,11 @@ function credenciaisDoDisco(caminho = '.env') {
 /**
  * @param {{ config: any, ciclo: import('./ciclos').Ciclo, indice: number, total: number, proximoAlvoMs?: number | null, log: (texto: string) => void,
  *   terminal?: { log: (texto: string) => void, error: (texto: string) => void }, estadoAgendador: { atualizar: (parcial: Record<string, any>) => unknown },
- *   tokenDaSessao?: string, versaoDoArranque: string | null, esperarAte: typeof import('./agendar').esperarAte, dormir?: (ms: number) => Promise<unknown> }} pedido
+ *   tokenDaSessao?: string, versaoDoArranque: string | null, esperarAte: typeof import('./agendar').esperarAte, passarOTempo?: (ateMs: number) => Promise<unknown>, dormir?: (ms: number) => Promise<unknown> }} pedido
+ *   `passarOTempo` (R547): entre duas aberturas, o que se faz até ao instante dado (procurar vaga nas UCs da anterior)
  * @returns {Promise<boolean>} se o `inscrever` terminou bem
  */
-async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null, log, terminal, estadoAgendador, tokenDaSessao, versaoDoArranque, esperarAte, dormir = ms => new Promise(r => setTimeout(r, ms)) }) {
+async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null, log, terminal, estadoAgendador, tokenDaSessao, versaoDoArranque, esperarAte, passarOTempo = async () => {}, dormir = ms => new Promise(r => setTimeout(r, ms)) }) {
     const { alvo } = ciclo;
     const alvoMs = alvo.getTime();
     const janelaMs = Number(process.env.TIMEOUT_ESPERA_MS) || Number(config.timeoutEsperaMinutos || 20) * MIN;
@@ -115,9 +116,26 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     const esperar = (/** @type {number} */ ms, { calado = false, aCadaVolta = /** @type {(() => void) | undefined} */ (undefined) } = {}) =>
         esperarAte(new Date(ms), offsetServidorMs, { log: calado ? () => {} : (...partes) => log(partes.join(' ')), aoSaltar, aCadaVolta });
 
+    // C3 (decisão 10, R449): enquanto espera, de D-14 até 2 h antes de T-65, uma leitura por dia das páginas das UCs do ciclo
+    // (só leitura, neste processo e nesta sessão); push só com o que é novo. `VIGIA_DIARIA=false` desliga-a.
+    const correrVigia = async (/** @type {(ms: number) => Promise<unknown>} */ esperarPelaVigia) => {
+        if (process.env.VIGIA_DIARIA !== 'false') {
+            await esperarComVigiaDiaria({
+                alvoMs, ateMs: alvoMs - 65 * MIN, agora,
+                esperarAte: esperarPelaVigia,
+                vigiar: () => vigiarComBrowser(config, { nomes: ciclo.ucs, env: { ...process.env, ...credenciaisDoDisco() }, log }),
+                avisar, log
+            });
+        }
+    };
+
     estadoAgendador.atualizar({ fase: 'arranque', horaH: alvo.toISOString() });
     if (indice > 0) {
         log(`Ciclo ${indice + 1}/${total}: a esperar até 65 minutos antes de ${alvo.toISOString()}.`);
+        // R547: a vigia diária desta abertura corre nesta espera. Antes só se chamava depois dela, quando já não havia dias nenhuns pela frente.
+        const fimDaFolga = alvoMs - 65 * MIN - MARGEM_MS;
+        await correrVigia(async ms => { await passarOTempo(ms); return esperar(ms); });
+        await passarOTempo(fimDaFolga);
         await esperar(alvoMs - 65 * MIN);
     }
     if (ciclo.ucs) log(`Ciclo ${indice + 1}/${total}: alvo de execução ${alvo.toISOString()}, UCs: ${ciclo.ucs.join(', ')}.`);
@@ -170,16 +188,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     };
 
     try {
-        // C3 (decisão 10, R449): enquanto espera, de D-14 até 2 h antes de T-65, uma leitura por dia das páginas das UCs do ciclo
-        // (só leitura, neste processo e nesta sessão); push só com o que é novo. `VIGIA_DIARIA=false` desliga-a.
-        if (process.env.VIGIA_DIARIA !== 'false') {
-            await esperarComVigiaDiaria({
-                alvoMs, ateMs: alvoMs - 65 * MIN, agora,
-                esperarAte: ms => esperar(ms),
-                vigiar: () => vigiarComBrowser(config.unidadesCurriculares, { nomes: ciclo.ucs, env: { ...process.env, ...credenciaisDoDisco() }, log }),
-                avisar, log
-            });
-        }
+        await correrVigia(ms => esperar(ms));
 
         const warmupMinutos = minutosDeAquecimento(config);
         const instanteWarmup = alvoMs - warmupMinutos * MIN;

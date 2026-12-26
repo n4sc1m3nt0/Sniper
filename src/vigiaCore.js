@@ -1,4 +1,5 @@
 const { linhasDaTurma } = require('./nucleo');
+const { linhasPelaColunaTurma, caixasPelaColunaInscrever } = require('./segundoCaminho');
 
 /**
  * @param {unknown} valor
@@ -17,9 +18,12 @@ function limitarIntervaloSegundos(valor) {
 async function consultarDisponibilidade(page, uc) {
     const disponiveis = [];
     for (const codigo of uc.opcoes) {
-        const linhas = await linhasDaTurma(page, codigo);
+        let linhas = await linhasDaTurma(page, codigo);
+        if (linhas.length === 0) linhas = await linhasPelaColunaTurma(page, codigo);
         for (const linha of linhas) {
-            const checkbox = linha.locator('input[name="inscrever"]');
+            let checkbox = linha.locator('input[name="inscrever"]');
+            // R547: o segundo caminho da inscrição (C2). Sem ele, uma caixa que mudasse de nome passava por «sem vagas». Aqui só se lê: quem grava confere os ids.
+            if (await checkbox.count() === 0) checkbox = (await caixasPelaColunaInscrever(linha))?.caixas ?? checkbox;
             if (await checkbox.count() > 0 && !(await checkbox.first().isDisabled())) {
                 disponiveis.push(codigo);
                 break;

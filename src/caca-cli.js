@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const { lerConfig } = require('./config');
 const { planearCiclos } = require('./ciclos');
 const { modoDeGravacao } = require('./modo');
-const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
+const { loginAutomatico, irParaListaDeInscricoes, CODIGO_LOGIN_RECUSADO } = require('./login');
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, turmasNaLista, classificarEstadoPagina } = require('./nucleo');
 const { consultarDisponibilidade, limitarIntervaloSegundos } = require('./vigiaCore');
 const { comLimite, ficouPreso } = require('./limite');
@@ -23,10 +23,22 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
 const { caminhoSaida } = require('./saidas');
 const { instalarHandlersShutdown } = require('./shutdown');
-const { cacar } = require('./cacaAsVagas');
+const { cacar, CODIGO_ABERTURA_NOVA } = require('./cacaAsVagas');
+const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 
 const DIAS_POR_OMISSAO = 7;
 const MAX_DIAS = 30;
+/** R547: em modo de só avisar, o tempo que a conta fica livre depois de um aviso, para o dono entrar e se inscrever sem a caça lhe tirar a sessão. */
+const FOLGA_DEPOIS_DE_AVISAR_MS = 10 * 60_000;
+
+/**
+ * R547: até quando corre a caça que o agendador lança depois da hora H, e se ele ainda tem outra abertura à espera. `null` quando foi o dono a ligá-la.
+ * @param {Record<string, string | undefined>} env
+ */
+function lerPedidoDoAgendador(env) {
+    const ateMs = Number(env.CACA_ATE_MS);
+    return env.SESSAO_TOKEN && ateMs > 0 ? { ateMs, entreAberturas: env.CACA_ENTRE_ABERTURAS === '1' } : null;
+}
 
 /** @param {string[]} argv */
 function lerArgumentos(argv) {
@@ -89,15 +101,18 @@ async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {}, l
             },
             async vagasDe(uc) {
                 await irALista();
-                if (!(await entrarNaPaginaDaUC(page, uc, log))) return null;
-                if (await classificarEstadoPagina(page) !== 'inscricoes_abertas') return null;
+                if (!(await entrarNaPaginaDaUC(page, uc, log))) return { ilegivel: 'a UC não está na lista' };
+                const estadoDaPagina = await classificarEstadoPagina(page);
+                if (estadoDaPagina === 'inscricoes_fechadas') return null;
+                if (estadoDaPagina !== 'inscricoes_abertas') return { ilegivel: estadoDaPagina };
                 return consultarDisponibilidade(page, /** @type {{ opcoes: string[] }} */ (uc));
             },
             async inscrever(uc) {
                 if (faseDe(estado.ucs[uc.nome]) === 'falhada') registarFase(estado, uc.nome, 'pendente', { motivo: 'caça às vagas' }, { persistir: false });
                 const ciclo = ultimoCiclo = { estado, persistir }; // novo a cada tentativa: o que a lista mostra lê-se outra vez antes de gravar
                 const resultado = await executarInscricao(page, uc, log, config, ciclo).catch((/** @type {any} */ erro) => {
-                    erro.depoisDaRecusa = Boolean(/** @type {any} */ (ciclo).recusou); // R546: a caça conta-a, para não repetir o «Gravar» sem fim
+                    // R547: também a que ficou sem resposta depois do clique, que já não conta para o limite do motor (D473)
+                    erro.depoisDaRecusa = Boolean(/** @type {any} */ (ciclo).recusou) || faseDe(estado.ucs[uc.nome]) === 'gravada'; // R546: a caça conta-a, para não repetir o «Gravar» sem fim
                     throw erro;
                 });
                 fecharResultado(ciclo, resultado);
@@ -134,9 +149,10 @@ function segurarSono(plataforma = process.platform, lancar = spawn) {
 /** @param {string[]} argv @param {{ saida?: (m: string) => void, avisar?: typeof enviarPushSemAguardar, segurar?: () => void }} [injetados] */
 async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar, segurar = segurarSono } = {}) {
     const op = lerArgumentos(argv);
-    const config = lerConfig();
+    const config = selecionarUCs(lerConfig(), process.env[VARIAVEL_DAS_UCS]);
+    const agendador = lerPedidoDoAgendador(process.env);
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Falta a tua conta da universidade. Abre o sniper e preenche-a nas Configurações.');
-    const abertura = aberturaPorVir(config, Date.now());
+    const abertura = agendador ? null : aberturaPorVir(config, Date.now());
     if (abertura) throw new Error(`Tens uma abertura marcada para ${abertura}. A caça às vagas é para depois dela: até lá, a conta fica livre para o agendador.`);
     recusarSeAgendadorAtivo('caça às vagas');
     const { simular } = modoDeGravacao(process.env.DRY_RUN);
@@ -148,32 +164,42 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
     log(op.inscrever
         ? `Caça às vagas: inscrevo-te nas UCs onde ainda não tens turma. Modo: ${simular ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`
         : 'Caça às vagas: só aviso, não te inscrevo.');
-    log(`Vejo de ${op.intervaloSegundos} em ${op.intervaloSegundos} segundos, ${op.umaVez ? 'uma vez' : `durante ${op.dias} dia(s)`}. Ctrl+C pára.`);
-    segurar();
+    log(`Vejo de ${op.intervaloSegundos} em ${op.intervaloSegundos} segundos, ${op.umaVez ? 'uma vez' : agendador ? `até ${new Date(agendador.ateMs).toLocaleString('pt-PT')}` : `durante ${op.dias} dia(s)`}.${agendador ? '' : ' Ctrl+C pára.'}`);
+    if (!agendador) segurar(); // o agendador já corre com o sono seguro
 
     const controller = new AbortController();
     /** @type {import('playwright').Browser | null} */
     let browser = null;
+    // R547: se o agendador morrer, a caça dele não fica sozinha ligada à conta.
+    const pai = process.ppid;
+    const vigiaDoPai = agendador ? setInterval(() => { if (process.ppid !== pai) controller.abort('o agendador parou'); }, 5000) : undefined;
     const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser: async () => { await browser?.close(); } });
     try {
         const estado = carregarEstado();
         const r = await cacar({
             ucs: config.unidadesCurriculares, registoDe: nome => estado.ucs[nome],
             abrir: () => abrirSessao({ config, estado, simular, log, aoAbrir: b => { browser = b; } }),
-            inscreverSozinho: op.inscrever, simular, intervaloMs: op.intervaloSegundos * 1000, duracaoMs: op.dias * 86_400_000, umaVez: op.umaVez,
-            temAberturaMarcada: () => { try { return aberturaPorVir(lerConfig(), Date.now()); } catch (_) { return null; } }, // o config pode mudar a meio
+            inscreverSozinho: op.inscrever, simular, intervaloMs: op.intervaloSegundos * 1000, umaVez: op.umaVez,
+            duracaoMs: agendador ? Math.max(0, agendador.ateMs - Date.now()) : op.dias * 86_400_000, folgaDepoisDeAvisarMs: FOLGA_DEPOIS_DE_AVISAR_MS,
+            avisarDoFim: !agendador, // o agendador sabe o que vem a seguir, e é ele que o diz
+            temAberturaMarcada: () => { if (agendador?.entreAberturas) return null; try { return aberturaPorVir(lerConfig(), Date.now()); } catch (_) { return null; } }, // o config pode mudar a meio
             log, avisar: (titulo, corpo) => avisar(config, titulo, corpo, log), sinal: controller.signal
         });
         log(r.apanhadas.length ? `Apanhadas: ${r.apanhadas.map(a => `${a.uc} (${a.turma})`).join('; ')}${simular ? ' — em simulação' : ''}.` : 'Nenhuma vaga apanhada desta vez.');
         return r;
     } finally {
+        clearInterval(vigiaDoPai);
         shutdown.remover();
     }
 }
 
 if (require.main === module) {
-    main(process.argv.slice(2)).then(r => { if (r.fim === 'login') process.exitCode = 1; })
+    main(process.argv.slice(2)).then(r => {
+        const filha = lerPedidoDoAgendador(process.env) !== null;
+        if (r.fim === 'login') process.exitCode = filha ? CODIGO_LOGIN_RECUSADO : 1;
+        if (r.fim === 'abertura' && filha) process.exitCode = CODIGO_ABERTURA_NOVA;
+    })
         .catch(erro => { console.error(`A caça às vagas não arrancou: ${/** @type {Error} */ (erro).message}`); process.exitCode = 1; });
 }
 
-module.exports = { main, lerArgumentos, aberturaPorVir, abrirSessao, segurarSono };
+module.exports = { main, lerArgumentos, lerPedidoDoAgendador, aberturaPorVir, abrirSessao, segurarSono };

@@ -37,7 +37,7 @@ test('C3 no mock: lê só as UCs do ciclo, diz a turma que não existe, e aceita
     ];
     /** @type {string[]} */
     const linhas = [];
-    const problemas = await vigiarComBrowser(ucs, {
+    const problemas = await vigiarComBrowser({ unidadesCurriculares: ucs }, {
         nomes: ['Análise Matemática I', 'Estruturas Discretas'],
         env: { ...process.env, HEADLESS: 'true', INFORESTUDANTE_USER: 'qualquer', INFORESTUDANTE_PASS: 'qualquer' },
         log: l => linhas.push(l)

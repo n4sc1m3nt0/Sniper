@@ -9,10 +9,17 @@
  * (a mesma sessão da conta, regra 5), só quando faltam mais de 2 h para T-65; `VIGIA_DIARIA=false` desliga-a.
  * O push não leva o nome da UC (D256: passa por um servidor de terceiros), só a posição no config, a turma e o motivo; o nome fica no registo.
  */
-const { classificarEstadoPagina, linhasDaTurma } = require('./nucleo');
+const { classificarEstadoPagina, linhasDaTurma, regexTextoIsolado } = require('./nucleo');
 const { linhasPelaColunaTurma, caixasPelaColunaInscrever, idsDaLinha } = require('./segundoCaminho');
+const { lerDatasDaLista } = require('./datasLista');
+const { momentosPorUC } = require('./config');
+const { instanteDeCoimbra } = require('./ciclos');
+const { comLimite } = require('./limite');
 
-const DIA_MS = 24 * 60 * 60_000;
+const HORA_MS = 60 * 60_000;
+const DIA_MS = 24 * HORA_MS;
+/** R547: uma leitura presa (um pedido que o site aceita e nunca responde) não pode prender o agendador. */
+const LEITURA_MAXIMA_MS = 5 * 60_000;
 const INICIO_DIAS = 14;
 const MARGEM_MS = 2 * 60 * 60_000;
 
@@ -25,16 +32,19 @@ const FRASES = {
     'caixa-nao-encontrada': 'inscrições abertas, mas a turma não tem caixa nem «Sem vagas»',
     'caixas-a-mais': 'mais de uma caixa «inscrever» na linha',
     'ids-discordam': 'a caixa tem o id de outra turma',
-    'pagina-nao-abriu': 'a página da UC não abriu'
+    'pagina-nao-abriu': 'a página da UC não abriu',
+    'data-diferente': 'a data de abertura no site é',
+    'ja-aberta': 'as inscrições já estão abertas, antes da hora H que tens marcada'
 };
+const SOBRE_A_DATA = new Set(['data-diferente', 'ja-aberta']);
 
 /**
- * @typedef {{ turma?: string, motivo: string }} ProblemaDaPagina
+ * @typedef {{ turma?: string, motivo: string, detalhe?: string }} ProblemaDaPagina
  * @typedef {ProblemaDaPagina & { indice: number, nome: string }} ProblemaDaVigia
  */
 
-/** @param {{ indice: number, nome?: string, turma?: string, motivo: string }} p */
-const textoDoProblema = p => `UC ${p.indice + 1}${p.turma ? ` ${p.turma}` : ''}: ${FRASES[p.motivo] ?? p.motivo}`;
+/** @param {{ indice: number, nome?: string, turma?: string, motivo: string, detalhe?: string }} p */
+const textoDoProblema = p => `UC ${p.indice + 1}${p.turma ? ` ${p.turma}` : ''}: ${FRASES[p.motivo] ?? p.motivo}${p.detalhe ? ` ${p.detalhe}` : ''}`;
 
 /** Os códigos de turma de uma UC do config (opções ou perfis), sem repetidos. @param {any} uc @returns {string[]} */
 function turmasDaUC(uc) {
@@ -85,10 +95,43 @@ async function verificarContratoDaUC(page, uc) {
     return { estado, problemas };
 }
 
+/** «15-02-2027 às 11:00» @param {string} dia @param {string} hora */
+const porExtenso = (dia, hora) => `${dia.split('-').reverse().join('-')} às ${hora.slice(0, 5)}`;
+
+/**
+ * R547: as UCs em que a data de abertura da lista do site não é a do config. Só conta uma data do site que ainda está para vir: uma que passou é de outra
+ * fase, e uma célula vazia é «ainda sem data». Só diz; nunca muda o config (a hora H é do dono).
+ * @param {string} html a lista de inscrições @param {any} config @param {number} agoraMs @param {string[] | null} [nomes] só estas UCs
+ * @returns {ProblemaDaVigia[]}
+ */
+function datasQueMudaram(html, config, agoraMs, nomes = null) {
+    const { ucs } = lerDatasDaLista(html);
+    /** @type {ProblemaDaVigia[]} */
+    const problemas = [];
+    for (const [indice, { nome, dia, hora }] of momentosPorUC(config).entries()) {
+        if ((nomes && !nomes.includes(nome)) || !dia || !hora) continue;
+        const inicio = ucs.find(u => regexTextoIsolado(nome).test(u.nome))?.inicio; // o mesmo critério com que o bot acha a UC na lista
+        if (!inicio || (inicio.dia === dia && inicio.hora === hora.slice(0, 5))) continue;
+        if ((instanteDeCoimbra(inicio.dia, inicio.hora)?.getTime() ?? 0) <= agoraMs) continue;
+        problemas.push({ indice, nome, motivo: 'data-diferente', detalhe: `${porExtenso(inicio.dia, inicio.hora)}, e tu tens ${porExtenso(dia, hora)}` });
+    }
+    return problemas;
+}
+
+/** A hora H desta UC ainda está para vir? @param {any} config @param {string} nome @param {number} agoraMs */
+function porAbrir(config, nome, agoraMs) {
+    const m = momentosPorUC(config).find(x => x.nome === nome);
+    return Boolean(m?.dia && m.hora && (instanteDeCoimbra(m.dia, m.hora)?.getTime() ?? 0) > agoraMs);
+}
+
+/** Quanto esperar depois de `falhas` leituras falhadas seguidas: 1 h, 2 h, 4 h… até um dia. Uma palavra-passe recusada só se repete no dia seguinte. */
+const pausaDaVigia = (/** @type {number} */ falhas, /** @type {boolean} */ recusado) => (recusado ? DIA_MS : Math.min(DIA_MS, HORA_MS * 2 ** (falhas - 1)));
+
 /**
  * Espera até `ateMs` (T-65) e, de D-14 até 2 h antes disso, corre `vigiar` uma vez por dia (a 1.ª logo que possível). Avisa só os problemas
  * novos em relação à última leitura que correu bem; uma leitura que falha não apaga o que se sabia. Não espera ela própria até `ateMs`:
  * quem a chama continua a espera (os pontos de controlo).
+ * R547: uma leitura que falha repete-se mais cedo, avisa à segunda seguida (logo à primeira, se foi a palavra-passe), e nunca prende a espera.
  * @param {{ alvoMs: number, ateMs: number, agora?: () => number, esperarAte: (ms: number) => Promise<unknown>,
  *   vigiar: () => Promise<ProblemaDaVigia[]>, avisar: (titulo: string, corpo: string) => Promise<unknown>, log?: (linha: string) => void }} opcoes
  * @returns {Promise<number>} quantas leituras correram bem
@@ -99,61 +142,87 @@ async function esperarComVigiaDiaria({ alvoMs, ateMs, agora = Date.now, esperarA
     /** @type {Set<string>} */
     let conhecidos = new Set();
     let leituras = 0;
+    let falhas = 0;
+    /** @type {'' | 'site' | 'login'} o que já se avisou desta avaria */
+    let avisado = '';
     while (proxima <= fim) {
         if (agora() < proxima) await esperarAte(proxima);
         const inicio = agora();
         try {
-            const problemas = await vigiar();
+            const problemas = await comLimite(vigiar(), LEITURA_MAXIMA_MS + 30_000, 'a leitura da vigia diária');
             leituras++;
-            const porChave = new Map(problemas.map(p => [`${p.indice}|${p.turma ?? ''}|${p.motivo}`, p]));
+            falhas = 0;
+            const porChave = new Map(problemas.map(p => [`${p.indice}|${p.turma ?? ''}|${p.motivo}|${p.detalhe ?? ''}`, p]));
             const novos = [...porChave].filter(([chave]) => !conhecidos.has(chave)).map(([, p]) => p);
             conhecidos = new Set(porChave.keys());
             if (!problemas.length) log('Vigia diária: o bot entende as páginas de todas as UCs do ciclo.');
             for (const p of problemas) log(`Vigia diária: ${p.nome} — ${textoDoProblema(p)}${novos.includes(p) ? ' (novo)' : ''}.`);
-            if (novos.length) {
-                await avisar(`sniper: o site mudou? (vigia diária)`, `${novos.map(textoDoProblema).join('\n')}\nVê o registo do agendador; faltam dias para a hora H.`);
-            }
+            if (avisado) await avisar('sniper: já consigo ver o site outra vez', 'A vigia diária voltou a funcionar. Não precisas de fazer nada.');
+            avisado = '';
+            const datas = novos.filter(p => SOBRE_A_DATA.has(p.motivo));
+            const outros = novos.filter(p => !SOBRE_A_DATA.has(p.motivo));
+            if (datas.length) await avisar('sniper: confirma a data das inscrições', `${datas.map(textoDoProblema).join('\n')}\nVê no InforEstudante. Se a data mudou, muda-a no sniper e volta a ligar o agendador: eu não mexo na tua hora H.`);
+            if (outros.length) await avisar(`sniper: o site mudou? (vigia diária)`, `${outros.map(textoDoProblema).join('\n')}\nVê o registo do agendador; faltam dias para a hora H.`);
+            proxima = inicio + DIA_MS;
         } catch (err) {
-            log(`Vigia diária: a leitura falhou (${/** @type {Error} */ (err).message}); tento outra vez daqui a 24 h.`);
+            falhas++;
+            const { message } = /** @type {Error} */ (err);
+            const recusado = require('./login').loginFoiRecusado(err); // só aqui: o endereço do site fica decidido quando o módulo se carrega
+            const pausa = pausaDaVigia(falhas, recusado);
+            log(`Vigia diária: a leitura falhou (${message}); tento outra vez daqui a ${pausa / HORA_MS} h.`);
+            if (recusado && avisado !== 'login') {
+                avisado = 'login';
+                await avisar('sniper: o site recusou a tua palavra-passe', 'Corrige-a no sniper, em Configurações, antes da hora H: volto a experimentá-la amanhã.');
+            } else if (!recusado && falhas >= 2 && !avisado) {
+                avisado = 'site';
+                await avisar('sniper: não estou a conseguir ver o site', `Já falhei ${falhas} vezes seguidas (${message.split('\n')[0].slice(0, 160)}). Continuo a tentar; se isto durar, abre o sniper e vê o registo do agendador.`);
+            }
+            proxima = inicio + pausa;
         }
-        proxima = inicio + DIA_MS;
     }
     return leituras;
 }
 
 /**
  * A leitura com o browser, para o agendador: login (ou a sessão guardada), a lista, e a página de cada UC do ciclo, uma de cada vez.
- * @param {any[]} ucs todas as UCs do config (a posição no config é a que vai no push)
- * @param {{ nomes?: string[] | null, env?: Record<string, string | undefined>, log?: (linha: string) => void }} [opcoes] `nomes`: só as UCs do ciclo
+ * @param {any} config o config inteiro (a posição de cada UC nele é a que vai no push)
+ * @param {{ nomes?: string[] | null, env?: Record<string, string | undefined>, log?: (linha: string) => void, limiteMs?: number }} [opcoes] `nomes`: só as UCs do ciclo;
+ *   `limiteMs` (R547): passado este tempo fecha-se o browser e a leitura falha
  * @returns {Promise<ProblemaDaVigia[]>}
  */
-async function vigiarComBrowser(ucs, { nomes = null, env = process.env, log = () => {} } = {}) {
+async function vigiarComBrowser(config, { nomes = null, env = process.env, log = () => {}, limiteMs = LEITURA_MAXIMA_MS } = {}) {
     const fs = require('node:fs');
     const { chromium } = require('playwright');
     const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
     const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
     const base = env.MOCK_BASE_URL ? env.MOCK_BASE_URL.replace(/\/nonio\/?$/, '') : 'https://inforestudante.uc.pt';
     const browser = await chromium.launch({ headless: env.HEADLESS !== 'false' });
-    try {
+    const ler = async () => {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
         const page = await contexto.newPage(); // uma sessão, uma aba (regra 5)
         await navegarComRetries(page, `${base}/nonio/`, () => {});
         if (page.url().toLowerCase().includes('login')) await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);
         await irParaListaDeInscricoes(page);
-        /** @type {ProblemaDaVigia[]} */
-        const problemas = [];
-        for (const [indice, uc] of ucs.entries()) {
+        const problemas = datasQueMudaram(await page.content(), config, Date.now(), nomes);
+        for (const [indice, uc] of config.unidadesCurriculares.entries()) {
             if (nomes && !nomes.includes(uc.nome)) continue;
-            await garantirNaListaDeInscricoes(page, () => {});
-            if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) { problemas.push({ indice, nome: uc.nome, motivo: 'pagina-nao-abriu' }); continue; }
+            const abrir = async () => { await garantirNaListaDeInscricoes(page, () => {}); return entrarNaPaginaDaUC(page, uc, () => {}); };
+            if (!(await abrir())) { problemas.push({ indice, nome: uc.nome, motivo: 'pagina-nao-abriu' }); continue; }
             const { estado, problemas: daPagina } = await verificarContratoDaUC(page, uc);
             log(`Vigia diária: ${uc.nome} — página ${estado}.`);
             for (const p of daPagina) problemas.push({ indice, nome: uc.nome, ...p });
+            // R547: já abriu, e a hora H ainda está para vir. Confirma-se com uma segunda leitura, para uma página mal lida não dar um falso alarme.
+            if (estado === 'inscricoes_abertas' && porAbrir(config, uc.nome, Date.now()) && await abrir() && await classificarEstadoPagina(page) === 'inscricoes_abertas') {
+                problemas.push({ indice, nome: uc.nome, motivo: 'ja-aberta' });
+            }
         }
         return problemas;
+    };
+    try {
+        return await comLimite(ler(), limiteMs, 'a leitura da vigia diária');
     } finally {
-        await browser.close();
+        await comLimite(browser.close(), 10_000, 'fechar o browser').catch(() => {});
     }
 }
 
-module.exports = { verificarContratoDaUC, esperarComVigiaDiaria, vigiarComBrowser, textoDoProblema, turmasDaUC, DIA_MS, INICIO_DIAS, MARGEM_MS };
+module.exports = { verificarContratoDaUC, esperarComVigiaDiaria, vigiarComBrowser, datasQueMudaram, textoDoProblema, turmasDaUC, DIA_MS, INICIO_DIAS, MARGEM_MS };

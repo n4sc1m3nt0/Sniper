@@ -65,6 +65,8 @@
     "src/prontidaoEstado.js",
     "src/propostaVsRetrato.js",
     "src/relatorio.js",
+    "src/depoisDaHoraH.js",
+    "src/falhasDoServidor.js",
     "src/respostaDoGravar.js",
     "src/retratosGuardados.js",
     "src/rotacaoLog.js",

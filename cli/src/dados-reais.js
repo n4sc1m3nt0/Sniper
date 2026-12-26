@@ -16,8 +16,8 @@ const { lerVersaoNoDisco } = requerer('../../src/versaoNoDisco.js'); // R475: a 
 const { PONTOS } = requerer('../../src/pontosControlo.js'); // [nome, milissegundos antes da hora H]
 
 export const VERIFICACOES = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
-const FASES = ['arranque', 'espera', 'pontos', 'inscrever', 'terminado', 'parado'];
-const ATIVAS = ['arranque', 'espera', 'pontos', 'inscrever'];
+const FASES = ['arranque', 'espera', 'pontos', 'inscrever', 'caca', 'terminado', 'parado'];
+const ATIVAS = ['arranque', 'espera', 'pontos', 'inscrever', 'caca'];
 const JANELA_MS = 10 * 60_000; // D160: a menos de 10 minutos da hora H (e a inscrever) as teclas `e` e `t` escondem-se
 const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 
@@ -233,6 +233,10 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
     } else if (terminado) {
         veredicto = veredictoDosAlvos(lista, { modo, terminado: true, alvosErro });
         situacao = ['Processo parado', 'sem próxima ronda'];
+    } else if (fase === 'caca') {
+        const porInscrever = lista.filter(a => a.cat !== 'confirmada').length;
+        veredicto = { selo: { tom: 'dados', texto: 'À PROCURA' }, titulo: 'À procura de vaga', subtitulo: `${porInscrever ? `${plural(porInscrever, 'UC ficou', 'UCs ficaram')} por inscrever. ` : ''}O sniper vê as páginas de minuto a minuto e avisa-te.` };
+        situacao = ['À procura de vaga', 'aviso-te quando abrir'];
     } else if (fase === 'inscrever') {
         veredicto = veredictoDosAlvos(lista, { modo, terminado: false, alvosErro });
         if (!lista.length && !alvosErro) veredicto = { selo: { tom: 'dados', texto: 'A INSCREVER' }, titulo: 'A inscrever', subtitulo: modo === 'simulacao' ? 'Simulação: nada será gravado no site.' : 'Gravação real: o bot está a inscrever no site.' };

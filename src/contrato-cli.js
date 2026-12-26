@@ -8,8 +8,8 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { vigiarComBrowser, textoDoProblema } = require('./vigiaDiaria');
 
-/** Motivos em que o bot ainda acha a turma, por outro caminho. */
-const RESOLVIDOS = new Set(['turma-so-pela-coluna', 'caixa-so-pela-coluna']);
+/** Motivos que não impedem a inscrição: o bot ainda acha a turma por outro caminho, ou é sobre a data, e dessa já a vigia diária avisou (R547). */
+const RESOLVIDOS = new Set(['turma-so-pela-coluna', 'caixa-so-pela-coluna', 'data-diferente', 'ja-aberta']);
 
 /**
  * Os problemas que custam mesmo a inscrição: a página da UC não abre, a 1.ª opção não se entende, ou nenhuma opção de um tipo de aula se entende.
@@ -27,8 +27,9 @@ function problemasGraves(problemas, ucs) {
 
 /** @param {{ env?: Record<string, string | undefined>, log?: (linha: string) => void, vigiar?: typeof vigiarComBrowser }} [opcoes] @returns {Promise<number>} o código de saída */
 async function main({ env = process.env, log = () => {}, vigiar = vigiarComBrowser } = {}) {
-    const ucs = selecionarUCs(lerConfig(), env[VARIAVEL_DAS_UCS]).unidadesCurriculares;
-    const problemas = await vigiar(ucs, { env, log });
+    const config = selecionarUCs(lerConfig(), env[VARIAVEL_DAS_UCS]);
+    const ucs = config.unidadesCurriculares;
+    const problemas = await vigiar(config, { env, log });
     const graves = problemasGraves(problemas, ucs);
     for (const p of problemas) log(`[${graves.includes(p) ? 'FALHA' : 'AVISO'}] ${p.nome} — ${textoDoProblema(p)}.`);
     log(graves.length ? `Páginas: ${graves.length} problema(s).` : 'Páginas: o bot entende as de todas as UCs.');

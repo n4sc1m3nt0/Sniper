@@ -339,3 +339,17 @@ test('C3 de ponta a ponta: lerDadosReais sem `pidVivo` acusa PARADO com um PID r
         assert.notEqual(ler(new Date(Date.now() + 60_000).toISOString()).selo.texto, 'PARADO');
     } finally { filho.kill(); }
 });
+
+test('depois da hora H, à procura de vaga: diz quantas UCs faltam, é uma fase viva, e não esconde as teclas (R547, D474)', () => {
+    const depois = new Date('2026-12-02T10:00:00.000Z');
+    const agendador = agendadorDe({ fase: 'caca', atualizadoEm: '2026-12-02T09:59:50.000Z', pontos: PONTOS(true) });
+    const e = construir(agendador, { alvos: alvosDe(UCS), agora: depois });
+    assert.equal(e.selo.texto, 'À PROCURA');
+    assert.equal(e.titulo, 'À procura de vaga');
+    assert.match(e.subtitulo, /^2 UCs ficaram por inscrever\./);
+    assert.deepEqual(e.situacao, ['À procura de vaga', 'aviso-te quando abrir']);
+    assert.equal(e.janela, false);
+    assert.match(construir(agendador, { alvos: alvosDe({ Redes: UCS.Redes }), agora: depois }).subtitulo, /^1 UC ficou por inscrever\./);
+    assert.match(construir(agendador, { agora: depois }).subtitulo, /^O sniper vê as páginas/);
+    assert.notEqual(construir(agendador, { alvos: alvosDe(UCS), agora: depois, pidVivo: () => false }).selo.texto, 'À PROCURA', 'com o processo morto não se diz que procura');
+});

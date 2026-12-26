@@ -81,8 +81,9 @@ const path = require('node:path');
 test('main: planeia os ciclos depois de validar o config e antes de adquirir o lock, e corre-os com o orquestrador', () => {
     const f = fs.readFileSync(path.join(__dirname, '..', 'src', 'agendar.js'), 'utf8');
     const main = f.slice(f.indexOf('async function main('));
-    assert.ok(main.indexOf('const config = carregarConfig()') < main.indexOf('const ciclos = planearCiclos(config)'));
-    assert.ok(main.indexOf('const ciclos = planearCiclos(config)') < main.indexOf('adquirirLock()'));
+    assert.ok(main.includes('let config = carregarConfig()') && main.includes('let ciclos = planearCiclos(config)')); // R547: mudam se o dono marcar outra abertura
+    assert.ok(main.indexOf('let config = carregarConfig()') < main.indexOf('let ciclos = planearCiclos(config)'));
+    assert.ok(main.indexOf('let ciclos = planearCiclos(config)') < main.indexOf('adquirirLock()'));
     assert.match(main, /await executarCiclos\(\{ ciclos, executar: correrComRecuperacao, janelaMs: ATRASO_MAXIMO_MS, log \}\)/);
     assert.match(main, /sucesso = resultado\.ok;/);
 });

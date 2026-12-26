@@ -13,15 +13,17 @@
 const { performance } = require('node:perf_hooks');
 const { lerConfig } = require('./config');
 const { planearCiclos, executarCiclos } = require('./ciclos');
-const { adquirirLock, tomarSessao, agendadorAtivo } = require('./lock');
+const { adquirirLock, tomarSessao, agendadorAtivo, anotarFilhoDaSessao } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
 const { anexarPrivado } = require('./escritaPrivada');
 const { criarEstadoAgendador, lerMotivoDaParagem } = require('./estadoAgendador');
 const { modoDeGravacao } = require('./modo');
 const { enviarPush } = require('./notificacoes');
 const { lerVersaoNoDisco } = require('./versaoNoDisco');
-const { correrCiclo } = require('./cicloAgendado');
+const { correrCiclo, credenciaisDoDisco } = require('./cicloAgendado');
 const { saltoRelogioExcede } = require('./hostGuard');
+const { criarAvisoDoInicio, porApanhar, cacarAte, cacaLigada, DIAS_DEPOIS_DA_HORA_H } = require('./depoisDaHoraH');
+const { carregarEstado } = require('./estado');
 
 /** Uma abertura com mais tempo do que isto já passou: não se tenta. O arranque automático corre a cada entrada no Mac, e o config pode ser de outro semestre. */
 const ATRASO_MAXIMO_MS = 24 * 60 * 60_000;
@@ -118,9 +120,9 @@ function libertarSessaoELock({ libertarSessao, libertarLock, log, erro }) {
 async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const log = criarLog({ saida });
     // A leitura e a validação acontecem antes do cálculo e antes de esperar.
-    const config = carregarConfig();
+    let config = carregarConfig();
     const alvo = calcularAlvo(config);
-    const ciclos = planearCiclos(config); // I5a-2b (D207): um ciclo por abertura; sem datas por UC é um só, com todas as UCs
+    let ciclos = planearCiclos(config); // I5a-2b (D207): um ciclo por abertura; sem datas por UC é um só, com todas as UCs
     const libertarLock = adquirirLock();
     // C5.1a (N1): a sessão da conta; o filho `inscrever` passa com o token (SESSAO_TOKEN), qualquer outro processo é recusado.
     let libertarSessao;
@@ -135,6 +137,33 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const versaoDoArranque = lerVersaoNoDisco();
     estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString(), versaoApp: versaoDoArranque });
 
+    const avisoDoInicio = criarAvisoDoInicio();
+    /**
+     * R547 (D474): procura vaga, até `ateMs`, nas UCs cuja hora H já passou e que ficaram por inscrever. Nunca lança: a inscrição seguinte não pode depender disto.
+     * @param {number} ateMs @param {boolean} entreAberturas
+     */
+    const procurarVaga = async (ateMs, entreAberturas) => {
+        try {
+            if (!cacaLigada(config, process.env)) return 'nada';
+            const abertas = planearCiclos(config).filter(c => c.alvo.getTime() <= Date.now());
+            const nomes = abertas.flatMap(c => c.ucs ?? config.unidadesCurriculares.map((/** @type {any} */ uc) => uc.nome));
+            const faltam = porApanhar(nomes, carregarEstado());
+            if (!faltam.length || ateMs <= Date.now()) return 'nada';
+            estadoAgendador.atualizar({ fase: 'caca' });
+            return await cacarAte({
+                config, nomes: faltam, ateMs, entreAberturas, avisarInicio: avisoDoInicio(faltam, entreAberturas), faltamAgora: () => porApanhar(faltam, carregarEstado()), log: texto => log(texto), terminal,
+                env: { ...process.env, ...credenciaisDoDisco(), SESSAO_TOKEN: libertarSessao.token },
+                avisar: (titulo, corpo) => enviarPush(config, titulo, corpo, texto => log(texto)).catch(() => false),
+                aoMudar: pid => anotarFilhoDaSessao(libertarSessao.token, pid)
+            });
+        } catch (err) {
+            log(`A caça às vagas não correu (${/** @type {Error} */ (err).message}).`);
+            return 'nada';
+        }
+    };
+    /** Entre duas aberturas, a espera pela seguinte aproveita-se para procurar o que ficou da anterior. @param {number} ateMs */
+    const passarOTempo = async ateMs => { if (await procurarVaga(ateMs, true) !== 'nada') estadoAgendador.atualizar({ fase: 'espera' }); };
+
     /**
      * Um ciclo por abertura (I5a-2b, D207). R545: um erro que ninguém esperava não acaba com a inscrição: diz-se, e o ciclo recomeça onde estiver a hora,
      * até ao fim da janela.
@@ -144,7 +173,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         const fimMs = ciclo.alvo.getTime() + Number(config.timeoutEsperaMinutos || 20) * 60_000;
         for (let falhas = 1; ; falhas++) {
             try {
-                return await correrCiclo({ config, ciclo, indice, total, proximoAlvoMs: ciclos[indice + 1]?.alvo.getTime() ?? null, log: texto => log(texto), terminal, estadoAgendador, tokenDaSessao: libertarSessao.token, versaoDoArranque, esperarAte });
+                return await correrCiclo({ config, ciclo, indice, total, proximoAlvoMs: ciclos[indice + 1]?.alvo.getTime() ?? null, log: texto => log(texto), terminal, estadoAgendador, tokenDaSessao: libertarSessao.token, versaoDoArranque, esperarAte, passarOTempo });
             } catch (err) {
                 const motivo = /** @type {Error} */ (err).message;
                 log(`O ciclo parou com um erro inesperado (${motivo}).`);
@@ -158,8 +187,17 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     try {
         log(`Lock do agendador adquirido. PID ${process.pid}.`);
         log(`Versão ${versaoDoArranque ?? 'desconhecida'}.`);
-        const resultado = await executarCiclos({ ciclos, executar: correrComRecuperacao, janelaMs: ATRASO_MAXIMO_MS, log });
-        sucesso = resultado.ok;
+        for (;;) {
+            const resultado = await executarCiclos({ ciclos, executar: correrComRecuperacao, janelaMs: ATRASO_MAXIMO_MS, log });
+            sucesso = resultado.ok;
+            const ultimaMs = Math.max(...planearCiclos(config).map(c => c.alvo.getTime()));
+            if (await procurarVaga(ultimaMs + DIAS_DEPOIS_DA_HORA_H * 24 * 60 * 60_000, false) !== 'abertura') break;
+            // R547: o dono marcou outra abertura enquanto se procurava vaga: passa-se a ela sem ninguém ter de voltar a ligar o agendador.
+            config = carregarConfig();
+            ciclos = planearCiclos(config).filter(c => c.alvo.getTime() > Date.now());
+            if (!ciclos.length) break;
+            log(`Há uma abertura nova no config: ${ciclos[0].alvo.toISOString()}. Passo a esperar por ela.`);
+        }
     } finally {
         estadoAgendador.atualizar({ fase: sucesso ? 'terminado' : 'parado' });
         libertarSessaoELock({ libertarSessao, libertarLock, log, erro });

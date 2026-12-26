@@ -4,7 +4,8 @@
  */
 // Parametrizável só para testes locais contra o mock (ver mock/servidor.js);
 // em produção fica sempre o domínio real, porque a variável nunca é definida.
-const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+// R547: lê-se a cada login, e não ao carregar o módulo: um teste que carregava isto antes de apontar para o mock ia bater ao site verdadeiro.
+const enderecoDoSite = () => process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const { observarEstadoHttp, exigirServidorDisponivel } = require('./estadoHttp');
 
 /**
@@ -31,9 +32,13 @@ const loginFoiRecusado = erro => /** @type {any} */ (erro)?.code === LOGIN_RECUS
  * @param {string | undefined} password vem do ambiente e pode faltar
  */
 async function loginAutomatico(page, utilizador, password) {
-    if (!destinoDeConfianca(BASE_URL)) throw new Error('O endereço do login não é o site da universidade: não escrevi a palavra-passe. Tira o MOCK_BASE_URL do ambiente e do .env.');
+    const base = enderecoDoSite();
+    if (!destinoDeConfianca(base)) throw new Error('O endereço do login não é o site da universidade: não escrevi a palavra-passe. Tira o MOCK_BASE_URL do ambiente e do .env.');
     observarEstadoHttp(page);
-    await page.goto(`${BASE_URL}/nonio/security/login.do`, {
+    // R547: a segunda rede. O `node --test` marca os processos dele (e os que eles lançam); num teste nunca se escreve uma palavra-passe no site verdadeiro.
+    // Só trava um browser a sério: os dublês dos testes não têm `context()`.
+    if (process.env.NODE_TEST_CONTEXT && new URL(base).protocol === 'https:' && typeof page.context === 'function') throw new Error('Isto é um teste: o login só pode ir para o simulador, nunca para o site verdadeiro.');
+    await page.goto(`${base}/nonio/security/login.do`, {
         waitUntil: 'domcontentloaded'
     });
     exigirServidorDisponivel(page, 'na página de login'); // R545: um 503 aqui não é uma palavra-passe errada, e não vale a pena esperar pelos campos

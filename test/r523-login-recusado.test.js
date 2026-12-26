@@ -24,3 +24,18 @@ test('523: um timeout fora da página de login, ou outro erro, passa tal e qual'
     await assert.rejects(loginAutomatico(pagina({ erro: new Error('net::ERR_INTERNET_DISCONNECTED') }), 'u', 'p'), /ERR_INTERNET_DISCONNECTED/);
     await loginAutomatico(pagina({ erro: null }), 'u', 'p');
 });
+
+test('R547: dentro de um teste, um browser a sério nunca faz login no site verdadeiro; e o endereço lê-se a cada login, não ao carregar o módulo', async () => {
+    const idas = [];
+    const campo = { fill: async () => {}, click: async () => {} };
+    const page = { context: () => ({}), goto: async url => { idas.push(url); }, getByRole: () => campo, url: () => 'http://127.0.0.1:9/nonio/', waitForURL: async () => {} };
+    const antes = process.env.MOCK_BASE_URL;
+    try {
+        delete process.env.MOCK_BASE_URL;
+        await assert.rejects(loginAutomatico(page, 'u', 'p'), /Isto é um teste/);
+        assert.deepEqual(idas, []);
+        process.env.MOCK_BASE_URL = 'http://127.0.0.1:9';
+        await loginAutomatico(page, 'u', 'p');
+        assert.deepEqual(idas, ['http://127.0.0.1:9/nonio/security/login.do']);
+    } finally { if (antes === undefined) delete process.env.MOCK_BASE_URL; else process.env.MOCK_BASE_URL = antes; }
+});

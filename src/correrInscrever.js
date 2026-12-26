@@ -1,5 +1,5 @@
 'use strict';
-/** Lança o `inscrever.js` num processo à parte e espera por ele (saiu do `agendar.js` na R545, para o ciclo o poder usar sem importar o `main`). */
+/** Lança o `inscrever.js` (ou outro guião, R547) num processo à parte e espera por ele (saiu do `agendar.js` na R545, para o ciclo o poder usar sem importar o `main`). */
 const { spawn } = require('node:child_process');
 const { anexarPrivado } = require('./escritaPrivada');
 const { caminhoDoNode } = require('./caminhoDoNode');
@@ -37,16 +37,16 @@ const CODIGO_FICARAM_POR_INSCREVER = 4;
 
 /**
  * @param {{ spawnFn?: typeof spawn, ficheiroLog?: string, terminal?: { log: (texto: string) => void, error: (texto: string) => void }, env?: Record<string, string | undefined>,
- *   prazoMs?: number, aoMudar?: (pid: number | undefined) => void }} [opcoes] `prazoMs` (R545): passado este tempo o processo está preso: pede-se-lhe que saia e, 10 s depois,
+ *   guiao?: string, argumentos?: string[], prazoMs?: number, aoMudar?: (pid: number | undefined) => void }} [opcoes] `prazoMs` (R545): passado este tempo o processo está preso: pede-se-lhe que saia e, 10 s depois,
  *   mata-se; `aoMudar`: recebe o PID quando arranca e `undefined` quando acaba
  * @returns {Promise<{ ok: true } | { ok: false, erro: string, codigo?: number | null }>}
  */
-function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', terminal = { log: (/** @type {string} */ _texto) => {}, error: (/** @type {string} */ _texto) => {} }, env = process.env, prazoMs, aoMudar = () => {} } = {}) {
+function correrInscrever({ spawnFn = spawn, ficheiroLog = 'agendador.log', terminal = { log: (/** @type {string} */ _texto) => {}, error: (/** @type {string} */ _texto) => {} }, env = process.env, guiao = 'src/inscrever.js', argumentos = [], prazoMs, aoMudar = () => {} } = {}) {
     return new Promise(resolve => {
         /** @type {Error | null} */
         let erroArranque = null;
         let preso = false;
-        const filho = spawnFn(caminhoDoNode(), ['src/inscrever.js'], {
+        const filho = spawnFn(caminhoDoNode(), [guiao, ...argumentos], {
             stdio: ['ignore', 'pipe', 'pipe'],
             env: /** @type {NodeJS.ProcessEnv} */ ({ ...process.env, ...env })
         });
