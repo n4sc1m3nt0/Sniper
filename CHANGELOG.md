@@ -20,6 +20,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Como se descobriu:** uma auditoria com quatro agentes, contra o mock, com as falhas reproduzidas e depois refutadas por outro. Num dos ensaios, até seis avisos de teste terão ido para o tópico público `ntfy.sh/fake`, sem nome, conta nem tópico do dono; nada foi ao site da universidade.
 - **Corrido:** todas as etapas do `npm run check` (1909 testes na raiz mais 36 de ponta a ponta), a suite da CLI (1581) e a cobertura dela, o build do site, as 18 garantias, e 37 mutantes, todos apanhados (um repetido, porque da primeira vez não partia nada). Um dos testes de ponta a ponta põe o agendador verdadeiro a correr as verificações e o `inscrever` verdadeiros, em simulação, contra o mock.
 - **Não corrido:** o agendador debaixo do launchd e contra o site real; os pontos à distância verdadeira (60, 10 e 2 minutos): o teste de ponta a ponta encurta-os.
+- **Publicada no beta a 26 de dezembro de 2026**, a pedido do dono («podes publicar logo»), com o site e as notas enviadas às 2 contas que as recebem. Os três lançamentos anteriores pararam nos testes da cópia limpa, sem nada sair: ramos que só às vezes se cobriam, um tipo por acertar num teste, e uma medição da cobertura que se perdeu com os testes todos a passar.
 
 ## Round 544 — as notas da release por email, com o aspeto do sniper (v2.1.0-beta.544)
 
