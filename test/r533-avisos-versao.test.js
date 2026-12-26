@@ -13,7 +13,7 @@ const PESSOAS = [
     { email: 'ANA@exemplo.invalid', nome: 'Ana outra vez' }
 ];
 const VERSAO = '2.1.0-beta.533';
-const NOTAS = { titulo: 'Os avisos', introducao: [], seccoes: [{ titulo: 'Novo', pontos: ['um ponto'] }] };
+const NOTAS = { titulo: 'Os avisos', introducao: [], tecnicos: [], seccoes: [{ titulo: 'Novo', pontos: ['um ponto'] }] };
 
 /** Um Resend falso: guarda o que lhe pedem e responde como o verdadeiro. @param {(n: number) => number} [estado] */
 function resendFalso(estado = () => 200) {

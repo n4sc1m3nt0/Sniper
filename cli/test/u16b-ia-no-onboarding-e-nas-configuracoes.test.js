@@ -49,8 +49,8 @@ for (const [colunas, linhas] of TAMANHOS) {
     });
 }
 
-test('Configurações: a linha do iA não é uma linha da lista (continuam cinco)', () => {
-    assert.equal(LINHAS_DAS_CONFIGURACOES.length, 5);
+test('Configurações: a linha do iA não é uma linha da lista (são seis, com a das vagas da R549)', () => {
+    assert.equal(LINHAS_DAS_CONFIGURACOES.length, 6);
 });
 
 test('Boas-vindas (R332, D313): o iA não aparece no onboarding, nem com o iA disponível, em nenhuma das quatro páginas', () => {

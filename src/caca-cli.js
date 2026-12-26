@@ -23,7 +23,8 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
 const { caminhoSaida } = require('./saidas');
 const { instalarHandlersShutdown } = require('./shutdown');
-const { cacar, CODIGO_ABERTURA_NOVA } = require('./cacaAsVagas');
+const { cacar, CODIGO_ABERTURA_NOVA, CODIGO_ORDENS_NOVAS } = require('./cacaAsVagas');
+const { opcaoNoDisco } = require('./depoisDaHoraH');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 
 const DIAS_POR_OMISSAO = 7;
@@ -33,11 +34,12 @@ const FOLGA_DEPOIS_DE_AVISAR_MS = 10 * 60_000;
 
 /**
  * R547: até quando corre a caça que o agendador lança depois da hora H, e se ele ainda tem outra abertura à espera. `null` quando foi o dono a ligá-la.
+ * `jaAbriuMs` (R549): a última abertura que o agendador já fez. Conta-se pelo relógio do site, e o do computador pode ainda não ter lá chegado.
  * @param {Record<string, string | undefined>} env
  */
 function lerPedidoDoAgendador(env) {
     const ateMs = Number(env.CACA_ATE_MS);
-    return env.SESSAO_TOKEN && ateMs > 0 ? { ateMs, entreAberturas: env.CACA_ENTRE_ABERTURAS === '1' } : null;
+    return env.SESSAO_TOKEN && ateMs > 0 ? { ateMs, entreAberturas: env.CACA_ENTRE_ABERTURAS === '1', jaAbriuMs: Number(env.CACA_JA_ABRIU_MS) || 0 } : null;
 }
 
 /** @param {string[]} argv */
@@ -182,7 +184,8 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
             inscreverSozinho: op.inscrever, simular, intervaloMs: op.intervaloSegundos * 1000, umaVez: op.umaVez,
             duracaoMs: agendador ? Math.max(0, agendador.ateMs - Date.now()) : op.dias * 86_400_000, folgaDepoisDeAvisarMs: FOLGA_DEPOIS_DE_AVISAR_MS,
             avisarDoFim: !agendador, // o agendador sabe o que vem a seguir, e é ele que o diz
-            temAberturaMarcada: () => { if (agendador?.entreAberturas) return null; try { return aberturaPorVir(lerConfig(), Date.now()); } catch (_) { return null; } }, // o config pode mudar a meio
+            temAberturaMarcada: () => { if (agendador?.entreAberturas) return null; try { return aberturaPorVir(lerConfig(), Math.max(Date.now(), agendador?.jaAbriuMs ?? 0)); } catch (_) { return null; } }, // o config pode mudar a meio
+            ordensNovas: () => agendador !== null && opcaoNoDisco(op.inscrever ? 'inscrever' : 'avisar') !== (op.inscrever ? 'inscrever' : 'avisar'), // R549: mudou-se na CLI a meio
             log, avisar: (titulo, corpo) => avisar(config, titulo, corpo, log), sinal: controller.signal
         });
         log(r.apanhadas.length ? `Apanhadas: ${r.apanhadas.map(a => `${a.uc} (${a.turma})`).join('; ')}${simular ? ' — em simulação' : ''}.` : 'Nenhuma vaga apanhada desta vez.');
@@ -198,6 +201,7 @@ if (require.main === module) {
         const filha = lerPedidoDoAgendador(process.env) !== null;
         if (r.fim === 'login') process.exitCode = filha ? CODIGO_LOGIN_RECUSADO : 1;
         if (r.fim === 'abertura' && filha) process.exitCode = CODIGO_ABERTURA_NOVA;
+        if (r.fim === 'ordens') process.exitCode = CODIGO_ORDENS_NOVAS;
     })
         .catch(erro => { console.error(`A caça às vagas não arrancou: ${/** @type {Error} */ (erro).message}`); process.exitCode = 1; });
 }

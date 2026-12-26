@@ -150,3 +150,10 @@ test('D186: repor escreve a cor original tal como foi lida, sem a corrigir (já 
     assert.ok(original.includes('/dev/ttys003'));
     assert.ok(!original.includes(corParaOTerminal(ASPETO.fundo).join(', ')));
 });
+
+test('R549: o processo a sério devolve o código e o que escreveu, e um comando que não existe não rebenta (em qualquer sistema)', async () => {
+    const { executarProcesso } = await import('../src/fundo-terminal.js'); // o CI corre em Linux, onde a CLI nunca lhe chega: sem isto, a cobertura só passava no Mac
+    assert.deepEqual(executarProcesso(process.execPath, ['-e', 'process.stdout.write("ok"); process.exitCode = 3']), { status: 3, stdout: 'ok' });
+    assert.deepEqual(executarProcesso(process.execPath, ['-e', 'process.stdout.write("ok")'], { herdarStdin: true }), { status: 0, stdout: 'ok' });
+    assert.deepEqual(executarProcesso('sniper-comando-que-nao-existe', []), { status: null, stdout: '' });
+});

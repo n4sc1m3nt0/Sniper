@@ -11,6 +11,7 @@ const SITE = 'https://rodrigonascimento.dev';
 const REMETENTE = 'sniper <avisos@mail.rodrigonascimento.dev>';
 const VERSAO = /^\d+\.\d+\.\d+(?:-beta\.\d+)?$/;
 const PASTA = 'docs/notas';
+const TECNICOS = 'Detalhes técnicos'; // R549: a última secção, para quem quer saber como; o email não a leva
 
 // As cores do site (site/src/styles/site.css); o teste confere que são as mesmas.
 const COR = { fundo: '#0E0F12', superficie: '#17181D', superficie2: '#1F2026', texto: '#EDEDF0', secundario: '#9C9DA6', linha: '#26272E', marca: '#F0386B', botao: '#E11D5C' };
@@ -19,13 +20,13 @@ const SANS = "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Robo
 const MONO = "font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,'Courier New',monospace;";
 const TABELA = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
-/** @typedef {{ titulo: string, introducao: string[], seccoes: { titulo: string, pontos: string[] }[] }} Notas */
+/** @typedef {{ titulo: string, introducao: string[], seccoes: { titulo: string, pontos: string[] }[], tecnicos: string[] }} Notas */
 /** @typedef {{ email: string, nome?: string | null }} Pessoa */
 
 /** Lê umas notas. O que não cabe no formato é um erro: nunca se envia um email com um pedaço a menos. @param {string} texto @returns {Notas} */
 function lerNotas(texto) {
     /** @type {Notas} */
-    const n = { titulo: '', introducao: [], seccoes: [] };
+    const n = { titulo: '', introducao: [], seccoes: [], tecnicos: [] };
     for (const [i, crua] of texto.split(/\r?\n/).entries()) {
         const l = crua.trim();
         if (!l) continue;
@@ -39,6 +40,10 @@ function lerNotas(texto) {
         else throw erro();
     }
     if (!n.titulo || !n.seccoes.length || n.seccoes.some(s => !s.pontos.length)) throw new Error(`as notas precisam de um título e de uma secção com pontos: o formato está em ${PASTA}/LEIA-ME.md`);
+    const i = n.seccoes.findIndex(s => s.titulo === TECNICOS);
+    if (i < 0) return n;
+    if (i !== n.seccoes.length - 1 || i === 0) throw new Error(`nas notas, a secção «${TECNICOS}» é a última e vem depois do que mudou: o formato está em ${PASTA}/LEIA-ME.md`);
+    n.tecnicos = n.seccoes.splice(i)[0].pontos;
     return n;
 }
 
@@ -157,4 +162,4 @@ ${notas.seccoes.map(seccao).join('\n')}
     return { from: REMETENTE, to: [pessoa.email], subject: `sniper ${curta}: ${titulo}`, text, html, headers: { 'List-Unsubscribe': `<${conta}>` } };
 }
 
-module.exports = { lerNotas, expressoesInternas, exigirNotasPublicaveis, notasDaVersao, notasParaPublicar, emailDasNotas, PASTA };
+module.exports = { lerNotas, expressoesInternas, exigirNotasPublicaveis, notasDaVersao, notasParaPublicar, emailDasNotas, PASTA, TECNICOS };

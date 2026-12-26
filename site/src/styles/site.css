@@ -326,6 +326,8 @@ pre.bloco-codigo { font: .84rem/1.6 var(--mono); background: #0B0C0E; border: 1p
 .versao .ficha code { font-size: .78rem; }
 .versao details.notas { margin-top: .4rem; border-top: 1px solid var(--linha); padding-top: .8rem; }
 .versao details.notas summary { cursor: pointer; color: var(--marca); font-weight: 600; font-size: .92rem; }
+.versao details.tecnicas summary { color: var(--secundario); }
+.versao details.tecnicas ul.pontos li { color: var(--secundario); }
 .versao details.notas h4 { margin: 1.2rem 0 .2rem; font-size: .95rem; }
 .versao details.notas ul.pontos li { margin: .4rem 0; font-size: .92rem; }
 .vazio { margin-top: 1.4rem; padding: 1.4rem 1.6rem; border-radius: 16px; border: 1px dashed var(--linha-forte); color: var(--secundario); }

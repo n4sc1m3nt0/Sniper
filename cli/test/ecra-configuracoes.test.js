@@ -99,9 +99,12 @@ test('fluxo: ↑↓ movem o cursor sem passar dos extremos; Enter abre as creden
         await m.premir(BAIXO); await m.premir(ENTER); // modo
         await m.premir(BAIXO); await m.premir(ENTER); // hora H
         assert.deepEqual(m.abertos, ['credenciais'], 'o modo e a hora H não abrem nada');
-        await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(BAIXO);
+        await m.premir(BAIXO); await m.premir(BAIXO);
         assert.match(m.quadro(), /❯ Automação/);
         await m.premir(ENTER);
+        assert.deepEqual(m.abertos, ['credenciais', 'automacao']);
+        await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(ENTER); // R549: Vagas, a última; sem a opção lida não abre
+        assert.match(m.quadro(), /❯ Vagas/);
         assert.deepEqual(m.abertos, ['credenciais', 'automacao']);
     } finally { m.a.unmount(); }
 });

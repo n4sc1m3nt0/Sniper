@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
 const { spawn } = require('node:child_process');
 const { arrancarMock } = require('./ajudas/mock');
 const { horaDeCoimbra } = require('./ajudas/hora');
@@ -24,7 +25,7 @@ function preparar({ config = {}, ucs = [{ nome: 'UC A', opcoes: ['T1'] }, { nome
     const estado = { versao: 1, atualizadoEm: null, ucs: Object.fromEntries(inscritas.map(uc => [uc, { uc, fase: 'confirmada', turma: 'T1', sucesso: true }])) };
     fs.writeFileSync(path.join(pasta, 'src', 'inscrever.js'), `const fs = require('fs'); fs.appendFileSync('inscrever.txt', (process.env.INFORESTUDANTE_UCS || 'todas') + '\\n'); fs.writeFileSync('estado.json', ${JSON.stringify(estragado ? '{' : JSON.stringify(estado))}); process.exit(4);`);
     fs.writeFileSync(path.join(pasta, 'src', 'caca-cli.js'), `const fs = require('fs'); const e = process.env;
-        fs.appendFileSync('caca.txt', JSON.stringify({ args: process.argv.slice(2), ucs: JSON.parse(e.INFORESTUDANTE_UCS), ate: Number(e.CACA_ATE_MS) - Date.now(), entre: e.CACA_ENTRE_ABERTURAS, token: Boolean(e.SESSAO_TOKEN), fase: JSON.parse(fs.readFileSync('agendador.estado.json')).fase }) + '\\n');
+        fs.appendFileSync('caca.txt', JSON.stringify({ args: process.argv.slice(2), ucs: JSON.parse(e.INFORESTUDANTE_UCS), ate: Number(e.CACA_ATE_MS) - Date.now(), entre: e.CACA_ENTRE_ABERTURAS, jaAbriu: Number(e.CACA_JA_ABRIU_MS), token: Boolean(e.SESSAO_TOKEN), fase: JSON.parse(fs.readFileSync('agendador.estado.json')).fase }) + '\\n');
         const n = fs.readFileSync('caca.txt', 'utf8').split('\\n').length - 1; ${cacas}`);
     for (const nome of ['preflight', 'verificar', 'contrato-cli']) fs.writeFileSync(path.join(pasta, 'src', `${nome}.js`), 'process.exit(0);\n');
     return pasta;
@@ -74,11 +75,33 @@ test.describe('o agendador depois da hora H', { concurrency: 4 }, () => {
     });
 
     test('o dono marca uma abertura nova a meio da caça: o agendador passa a ela sozinho', { timeout: 60_000 }, async () => {
-        const nova = JSON.stringify(horaDeCoimbra(6000));
-        const r = await correr({ cacas: `if (n === 1) { fs.writeFileSync('config.json', JSON.stringify({ ...JSON.parse(fs.readFileSync('config.json')), ...${nova} })); process.exit(5); }` });
+        // R549: a hora nova conta-se de dentro da caça. Contada no início do teste, numa máquina lenta já tinha passado quando o agendador a lia.
+        const hora = JSON.stringify(path.join(__dirname, 'ajudas', 'hora.js'));
+        const r = await correr({ cacas: `if (n === 1) { fs.writeFileSync('config.json', JSON.stringify({ ...JSON.parse(fs.readFileSync('config.json')), ...require(${hora}).horaDeCoimbra(6000) })); process.exit(5); }` });
         assert.match(r.saida, /abertura nova no config/);
         assert.equal(r.inscrever.length, 2, r.saida.slice(-1500));
         assert.equal(r.cacas.length, 2);
+    });
+
+    test('com o relógio do computador atrasado, a hora H do site conta: procura vaga na mesma, e não repete a abertura (R549)', { timeout: 60_000 }, async () => {
+        // O site vai 60 s à frente: quando lá são 11:00:00, aqui ainda faltam 60 s, e «a hora H já passou» não se pode ver pelo relógio daqui.
+        const adiantado = http.createServer((_, res) => { res.setHeader('Date', new Date(Date.now() + 60_000).toUTCString()); res.end('ok'); });
+        await new Promise(r => { adiantado.listen(0, '127.0.0.1', () => r(undefined)); });
+        try {
+            const env = { MOCK_BASE_URL: `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (adiantado.address()).port}/nonio/` };
+            const [r, semNova] = await Promise.all([correr({ emMs: 62_500 }, env), correr({ emMs: 62_500, cacas: 'process.exit(5);' }, env)]);
+            assert.deepEqual(r.cacas.map(c => c.ucs), [['UC B']], r.saida.slice(-1500));
+            assert.equal(r.inscrever.length, 1);
+            assert.ok(r.cacas[0].jaAbriu > Date.now(), 'a caça sabe que essa abertura já foi');
+            assert.deepEqual([semNova.inscrever.length, semNova.cacas.length], [1, 1], 'ao procurar aberturas novas, a que já foi feita não conta como uma');
+        } finally { adiantado.close(); }
+    });
+
+    test('a opção muda na CLI a meio da caça: o agendador lança-a outra vez com a ordem nova (R549, D478)', { timeout: 60_000 }, async () => {
+        const r = await correr({ cacas: "if (n === 1) { fs.writeFileSync('config.json', JSON.stringify({ ...JSON.parse(fs.readFileSync('config.json')), depoisDaHoraH: 'inscrever' })); process.exit(6); }" });
+        assert.deepEqual(r.cacas.map(c => c.args), [[], ['--inscrever']], r.saida.slice(-1500));
+        assert.equal(r.inscrever.length, 1, 'a inscrição da hora H não se repete');
+        assert.equal(r.fase, 'terminado');
     });
 
     test('o que corre mal na procura não estraga o fim: um estado ilegível diz-se, e uma abertura nova que afinal não existe acaba ali', { timeout: 60_000 }, async () => {

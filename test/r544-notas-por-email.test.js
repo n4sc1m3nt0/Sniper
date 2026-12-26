@@ -36,6 +36,19 @@ test('544: umas notas mal escritas recusam-se, nunca saem cortadas', () => {
     }
 });
 
+const TECNICAS = '\n## Detalhes técnicos\n- O pedido leva `If-None-Match`.\n- Outro ponto.\n';
+test('549: os detalhes técnicos leem-se à parte, são a última secção e não vão no email', () => {
+    const n = N.lerNotas(TEXTO + TECNICAS);
+    assert.deepEqual(n.tecnicos, ['O pedido leva `If-None-Match`.', 'Outro ponto.']);
+    assert.deepEqual(n.seccoes, N.lerNotas(TEXTO).seccoes, 'não são uma secção de quem usa');
+    assert.deepEqual(N.lerNotas(TEXTO).tecnicos, []);
+    const e = email({ notas: n });
+    assert.deepEqual(e, email(), 'o email fica igual: leva a ligação para as notas todas');
+    for (const mau of [`${TEXTO}${TECNICAS}\n## Mais\n- a\n`, `${TEXTO}\n## Detalhes técnicos\n`, `${TEXTO}${TECNICAS}${TECNICAS}`, '# T\n\n## Detalhes técnicos\n- só isto\n']) {
+        assert.throws(() => N.lerNotas(mau), /notas/, JSON.stringify(mau));
+    }
+});
+
 test('544: o assunto e o texto levam as notas, e o email já não manda atualizar', () => {
     const e = email();
     assert.equal(e.subject, 'sniper beta.544: A caça às vagas');

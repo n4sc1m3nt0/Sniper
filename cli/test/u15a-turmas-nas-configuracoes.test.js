@@ -16,7 +16,7 @@ const PROPS = { escreverCredenciais: () => {}, relerCredenciais: () => ({ existe
 const base = { modo: 'simulacao', hora: '14:32', horaH: '15:00', credenciais: { utilizador: true, palavraPasse: true }, colunas: 100, linhas: 30 };
 
 test('as linhas das Configurações: a Turmas fica entre a Hora H e a Automação', () => {
-    assert.deepEqual([...LINHAS_DAS_CONFIGURACOES], ['credenciais', 'modo', 'horaH', 'turmas', 'automacao']);
+    assert.deepEqual([...LINHAS_DAS_CONFIGURACOES], ['credenciais', 'modo', 'horaH', 'turmas', 'automacao', 'vagas']); // R549 (D478): a das vagas, a última
 });
 
 test('a linha Turmas diz o que faz, ou porque não está disponível (sem leitor, ou perto da hora H)', async () => {

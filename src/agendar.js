@@ -22,7 +22,7 @@ const { enviarPush } = require('./notificacoes');
 const { lerVersaoNoDisco } = require('./versaoNoDisco');
 const { correrCiclo, credenciaisDoDisco } = require('./cicloAgendado');
 const { saltoRelogioExcede } = require('./hostGuard');
-const { criarAvisoDoInicio, porApanhar, cacarAte, cacaLigada, DIAS_DEPOIS_DA_HORA_H } = require('./depoisDaHoraH');
+const { criarAvisoDoInicio, porApanhar, cacarAte, cacaLigada, opcaoDepoisDaHoraH, opcaoNoDisco, DIAS_DEPOIS_DA_HORA_H } = require('./depoisDaHoraH');
 const { carregarEstado } = require('./estado');
 
 /** Uma abertura com mais tempo do que isto já passou: não se tenta. O arranque automático corre a cada entrada no Mac, e o config pode ser de outro semestre. */
@@ -140,18 +140,20 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const avisoDoInicio = criarAvisoDoInicio();
     /**
      * R547 (D474): procura vaga, até `ateMs`, nas UCs cuja hora H já passou e que ficaram por inscrever. Nunca lança: a inscrição seguinte não pode depender disto.
-     * @param {number} ateMs @param {boolean} entreAberturas
+     * R549: as aberturas até `feitasAteMs` já foram feitas, mesmo que o relógio do computador ainda não tenha lá chegado: a hora H é a do site.
+     * @param {number} ateMs @param {boolean} entreAberturas @param {number} feitasAteMs
      */
-    const procurarVaga = async (ateMs, entreAberturas) => {
+    const procurarVaga = async (ateMs, entreAberturas, feitasAteMs) => {
         try {
-            if (!cacaLigada(config, process.env)) return 'nada';
-            const abertas = planearCiclos(config).filter(c => c.alvo.getTime() <= Date.now());
+            const opcaoAgora = () => opcaoNoDisco(opcaoDepoisDaHoraH(config)); // R549 (D478): pode ter mudado na CLI depois de o agendador arrancar
+            if (!cacaLigada({ depoisDaHoraH: opcaoAgora() }, process.env)) return 'nada';
+            const abertas = planearCiclos(config).filter(c => c.alvo.getTime() <= Math.max(Date.now(), feitasAteMs));
             const nomes = abertas.flatMap(c => c.ucs ?? config.unidadesCurriculares.map((/** @type {any} */ uc) => uc.nome));
             const faltam = porApanhar(nomes, carregarEstado());
             if (!faltam.length || ateMs <= Date.now()) return 'nada';
             estadoAgendador.atualizar({ fase: 'caca' });
             return await cacarAte({
-                config, nomes: faltam, ateMs, entreAberturas, avisarInicio: avisoDoInicio(faltam, entreAberturas), faltamAgora: () => porApanhar(faltam, carregarEstado()), log: texto => log(texto), terminal,
+                config, opcaoAgora, nomes: faltam, ateMs, jaAbriuMs: feitasAteMs, entreAberturas, avisarInicio: avisoDoInicio(faltam, entreAberturas), faltamAgora: () => porApanhar(faltam, carregarEstado()), log: texto => log(texto), terminal,
                 env: { ...process.env, ...credenciaisDoDisco(), SESSAO_TOKEN: libertarSessao.token },
                 avisar: (titulo, corpo) => enviarPush(config, titulo, corpo, texto => log(texto)).catch(() => false),
                 aoMudar: pid => anotarFilhoDaSessao(libertarSessao.token, pid)
@@ -161,8 +163,8 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             return 'nada';
         }
     };
-    /** Entre duas aberturas, a espera pela seguinte aproveita-se para procurar o que ficou da anterior. @param {number} ateMs */
-    const passarOTempo = async ateMs => { if (await procurarVaga(ateMs, true) !== 'nada') estadoAgendador.atualizar({ fase: 'espera' }); };
+    /** Entre duas aberturas, a espera pela seguinte aproveita-se para procurar o que ficou da anterior. @param {number} ateMs @param {number} feitasAteMs */
+    const passarOTempo = async (ateMs, feitasAteMs) => { if (await procurarVaga(ateMs, true, feitasAteMs) !== 'nada') estadoAgendador.atualizar({ fase: 'espera' }); };
 
     /**
      * Um ciclo por abertura (I5a-2b, D207). R545: um erro que ninguém esperava não acaba com a inscrição: diz-se, e o ciclo recomeça onde estiver a hora,
@@ -173,7 +175,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
         const fimMs = ciclo.alvo.getTime() + Number(config.timeoutEsperaMinutos || 20) * 60_000;
         for (let falhas = 1; ; falhas++) {
             try {
-                return await correrCiclo({ config, ciclo, indice, total, proximoAlvoMs: ciclos[indice + 1]?.alvo.getTime() ?? null, log: texto => log(texto), terminal, estadoAgendador, tokenDaSessao: libertarSessao.token, versaoDoArranque, esperarAte, passarOTempo });
+                return await correrCiclo({ config, ciclo, indice, total, proximoAlvoMs: ciclos[indice + 1]?.alvo.getTime() ?? null, log: texto => log(texto), terminal, estadoAgendador, tokenDaSessao: libertarSessao.token, versaoDoArranque, esperarAte, passarOTempo: ateMs => passarOTempo(ateMs, ciclos[indice - 1]?.alvo.getTime() ?? 0) });
             } catch (err) {
                 const motivo = /** @type {Error} */ (err).message;
                 log(`O ciclo parou com um erro inesperado (${motivo}).`);
@@ -191,10 +193,10 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             const resultado = await executarCiclos({ ciclos, executar: correrComRecuperacao, janelaMs: ATRASO_MAXIMO_MS, log });
             sucesso = resultado.ok;
             const ultimaMs = Math.max(...planearCiclos(config).map(c => c.alvo.getTime()));
-            if (await procurarVaga(ultimaMs + DIAS_DEPOIS_DA_HORA_H * 24 * 60 * 60_000, false) !== 'abertura') break;
+            if (await procurarVaga(ultimaMs + DIAS_DEPOIS_DA_HORA_H * 24 * 60 * 60_000, false, ultimaMs) !== 'abertura') break;
             // R547: o dono marcou outra abertura enquanto se procurava vaga: passa-se a ela sem ninguém ter de voltar a ligar o agendador.
             config = carregarConfig();
-            ciclos = planearCiclos(config).filter(c => c.alvo.getTime() > Date.now());
+            ciclos = planearCiclos(config).filter(c => c.alvo.getTime() > Math.max(Date.now(), ultimaMs));
             if (!ciclos.length) break;
             log(`Há uma abertura nova no config: ${ciclos[0].alvo.toISOString()}. Passo a esperar por ela.`);
         }

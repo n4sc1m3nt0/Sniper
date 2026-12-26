@@ -33,9 +33,17 @@ test('547: nenhuma nota de email tem expressões internas', () => {
 
 test('547: as notas falam a língua de quem usa: sem rondas, decisões, ficheiros de código nem a primeira pessoa', () => {
     for (const f of fs.readdirSync(path.join(RAIZ, N.PASTA)).filter(x => /^\d.*\.md$/.test(x))) {
-        const texto = fs.readFileSync(path.join(RAIZ, N.PASTA, f), 'utf8');
+        const [texto] = fs.readFileSync(path.join(RAIZ, N.PASTA, f), 'utf8').split(`## ${N.TECNICOS}`);
         assert.doesNotMatch(texto, /\b(?:D|R|G-?)\d+\b|\bronda|\b(?:UCs?|mock|commit|CI|CHANGELOG|mutantes?)\b|\.(?:js|mjs|yml)\b|\b(?:Corri|Testei|Mudei|Corrigi)\b/i, f);
         assert.ok(N.notasParaPublicar(RAIZ, f.slice(0, -3)).titulo.length <= 80, f);
+    }
+});
+
+test('549: cada versão tem detalhes técnicos, sem os códigos nem a maneira de trabalhar do projeto', () => {
+    for (const f of fs.readdirSync(path.join(RAIZ, N.PASTA)).filter(x => /^\d.*\.md$/.test(x))) {
+        const { tecnicos } = N.notasParaPublicar(RAIZ, f.slice(0, -3)).notas;
+        assert.ok(tecnicos.length > 0, `${f}: falta a secção «${N.TECNICOS}»`);
+        for (const t of tecnicos) assert.doesNotMatch(t, /\b(?:[DR]\d{3}|G-?\d+)\b|\brondas? \d|\bregra \d|\b(?:CHANGELOG|ROADMAP|mutantes?|Corri|Testei|Mudei|Corrigi)\b/i, f);
     }
 });
 

@@ -101,6 +101,11 @@
       "ramos": 93,
       "ramosCobertos": 242
     },
+    "cli/src/depois-da-hora-h.js": {
+      "linhas": 100,
+      "ramos": 92.3,
+      "ramosCobertos": 24
+    },
     "cli/src/dry-run-do-env.js": {
       "linhas": 100,
       "ramos": 100,
@@ -140,6 +145,11 @@
       "linhas": 100,
       "ramos": 96.9,
       "ramosCobertos": 94
+    },
+    "cli/src/ecra-depois-da-hora-h.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 55
     },
     "cli/src/ecra-detalhes.js": {
       "linhas": 100,

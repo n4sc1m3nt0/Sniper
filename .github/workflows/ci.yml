@@ -32,4 +32,7 @@ jobs:
       # R494 (D412): o Chromium do Playwright, para os testes que correm o bot contra o mock; os limiares de cobertura medem-se com eles.
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+        id: check
+      # R549: corre mesmo que o check falhe, para uma falha da raiz não esconder uma da CLI (uma corrida dizia só metade do que estava mal).
       - run: node scripts/cobertura.js --cli
+        if: ${{ !cancelled() && steps.check.outcome != 'skipped' }}

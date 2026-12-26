@@ -68,6 +68,15 @@ test('516, 547: o cartão traz a data, o título, a introdução à vista e as n
     }
 });
 
+test('549: os detalhes técnicos abrem-se à parte, sempre fechados, depois do que mudou', async () => {
+    const com = `${NOTAS}\n## Detalhes técnicos\n- A resposta sai com \`no-store\` & <b>.\n`;
+    const { html } = await pagina({ 'releases.json': HISTORICO, 'notas/sniper-v2.1.0-beta.515.md': com, 'notas/sniper-v2.1.0-beta.509.md': NOTAS });
+    const [cartao, seguinte] = secao(html, 'beta').split('id="v-2.1.0-beta.509"');
+    assert.match(cartao, /<details class="notas" open><summary>O que mudou<\/summary>[\s\S]*E mais\.<\/li><\/ul><\/details><details class="notas tecnicas"><summary>Detalhes técnicos<\/summary><ul class="pontos"><li>A resposta sai com <code>no-store<\/code> &amp; &lt;b&gt;\.<\/li><\/ul><\/details>/);
+    assert.equal(cartao.match(/Detalhes técnicos/g)?.length, 1, 'o título não se repete lá dentro');
+    assert.doesNotMatch(seguinte, /tecnicas/, 'sem detalhes, não há nada para abrir');
+});
+
 test('516, 547: a nightly não mostra os commits, e o resumo do topo dá a versão de cada canal', async () => {
     const { html } = await pagina({ 'releases.json': HISTORICO, 'nightly/releases.json': NIGHTLY });
     assert.match(secao(html, 'nightly'), /v2\.1\.0-beta\.515\.nightly\.202612162350/);

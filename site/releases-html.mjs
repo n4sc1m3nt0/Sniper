@@ -42,11 +42,11 @@ export function markdown(md) {
 
 const dataPt = (/** @type {string} */ iso) => `<time datetime="${escapar(iso)}">${escapar(DATA.format(new Date(iso)))}</time>`;
 const mb = (/** @type {number} */ n) => `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
-/** As notas sem o título (já está no cartão), partidas na introdução, que fica à vista, e no resto. @param {string | null} notas */
+/** As notas sem o título (já está no cartão), partidas na introdução, que fica à vista, no que mudou e nos detalhes técnicos (R549). @param {string | null} notas */
 function partir(notas) {
-    const corpo = String(notas ?? '').replace(/^\s*# .*\n?/, '');
+    const [corpo, tecnicos = ''] = String(notas ?? '').replace(/^\s*# .*\n?/, '').split(/^## Detalhes técnicos[ \t]*\r?$/m);
     const i = corpo.search(/^## /m);
-    return i < 0 ? { introducao: corpo, resto: '' } : { introducao: corpo.slice(0, i), resto: corpo.slice(i) };
+    return i < 0 ? { introducao: corpo, resto: '', tecnicos } : { introducao: corpo.slice(0, i), resto: corpo.slice(i), tecnicos };
 }
 const maiuscula = (/** @type {string} */ t) => t.charAt(0).toUpperCase() + t.slice(1);
 const etiqueta = (/** @type {boolean} */ sim) => (sim ? ' <span class="etiqueta">mais recente</span>' : '');
@@ -54,18 +54,19 @@ const ficha = (/** @type {{ tamanho: number, sha256: string }} */ e, extra = '')
     `<p class="ficha"><span>${mb(e.tamanho)}</span><span>sha256 <code title="${escapar(e.sha256)}">${escapar(e.sha256.slice(0, 12))}…</code></span>${extra}</p>`;
 
 /**
- * Só o cartão mais recente de cada secção diz onde se instala (R517, D427): as stable na página Instalar, as betas só com a chave
+ * Só o cartão mais recente de cada secção diz onde se instala (R517, D427): as stable na página Instalar, as betas só com a conta
  * dos testers. As versões antigas não se instalam.
  * @param {any} e @param {string | null} notas @param {{ primeira: boolean }} o
  */
 function cartao(e, notas, { primeira }) {
-    const onde = !primeira ? '' : e.versao.includes('-') ? 'Só para beta testers, com a chave que recebem por email'
+    const onde = !primeira ? '' : e.versao.includes('-') ? 'Só para beta testers: instala-se com a conta do site'
         : 'Pública: é a que o comando da página <a href="/instalar">Instalar</a> instala';
-    const { introducao, resto } = partir(notas);
+    const { introducao, resto, tecnicos } = partir(notas);
     return `<article class="versao" id="v-${escapar(e.versao)}"><h3>v${escapar(e.versao)}${etiqueta(primeira)}</h3>`
         + `<p class="data">${dataPt(e.data)}</p>${onde ? `<p class="onde">${onde}</p>` : ''}`
         + e.rondas.map((/** @type {any} */ r) => `<p class="titulo">${emLinha(maiuscula(r.titulo))}</p>`).join('') + markdown(introducao)
         + (resto ? `<details class="notas"${primeira ? ' open' : ''}><summary>O que mudou</summary>${markdown(resto)}</details>` : '')
+        + (tecnicos.trim() ? `<details class="notas tecnicas"><summary>Detalhes técnicos</summary>${markdown(tecnicos)}</details>` : '')
         + `${ficha(e)}</article>`;
 }
 

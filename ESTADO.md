@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.547 (round 547)
+**Current version:** v2.1.0-beta.549 (round 549)
+
+**Last updated (round 549):** **A opção das vagas nas Configurações, os detalhes técnicos nas notas e o CI** (D478). `depoisDaHoraH` muda-se em Configurações › Vagas, e uma caça a correr segue-a na volta seguinte. Corrigido um erro do produto que o CI mostrava: com o relógio do computador atrasado em relação ao do site, a procura depois da hora H podia não começar. As notas publicadas ganham «Detalhes técnicos» (as 22 versões e a 549). **Por publicar:** a 549 no beta. **Open decisions (R549): nenhuma.** **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 548):** **As notas de cada versão escritas para quem usa o sniper** (D477; só o site). A página Releases mostra as notas de `docs/notas/<versão>.md`, as mesmas do email, em vez do CHANGELOG; escreveram-se as das 18 versões que não as tinham. O lançador exige-as. As nightlies já não mostram os títulos dos commits. A versão continua a 547. **Open decisions (R548): nenhuma.** **Próxima tarefa:** a opção `depoisDaHoraH` na CLI (hoje escreve-se à mão no `config.json`).
 

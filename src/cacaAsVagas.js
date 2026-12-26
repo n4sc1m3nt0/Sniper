@@ -24,6 +24,8 @@ const VER_UMA_UC_MS = 90_000;
 const GRAVAR_UMA_UC_MS = 4 * 60_000;
 /** R547: o código com que a caça sai, quando é o agendador a lançá-la, se apareceu no config uma abertura que ele não conhecia. */
 const CODIGO_ABERTURA_NOVA = 5;
+/** R549 (D478): a opção «depois da hora H» mudou no config, e quem a lançou tem de lhe dar as ordens novas. */
+const CODIGO_ORDENS_NOVAS = 6;
 const LOGINS_RECUSADOS_ATE_PARAR = 2; // insistir com uma palavra-passe errada pode bloquear a conta
 const LOGIN_RECUSADO = /não aceitou o login/i;
 const MOTIVOS_PASSAGEIROS = new Set([MOTIVO_SESSAO_EXPIRADA, MOTIVO_VAGA_VARIAS_TURMAS]);
@@ -95,14 +97,15 @@ const pausaDaCaca = (intervaloMs, falhas) => Math.min(Math.max(intervaloMs, MAX_
  *   ucs: UC[], registoDe: (nome: string) => any, abrir: () => Promise<Sessao>, inscreverSozinho: boolean, simular: boolean,
  *   intervaloMs: number, duracaoMs: number, log: (m: string) => void, avisar: (titulo: string, corpo: string) => void,
  *   temAberturaMarcada?: () => string | null, sinal?: AbortSignal, agora?: () => number, dormir?: (ms: number) => Promise<void>, umaVez?: boolean,
- *   avisarDoFim?: boolean, folgaDepoisDeAvisarMs?: number
+ *   avisarDoFim?: boolean, folgaDepoisDeAvisarMs?: number, ordensNovas?: () => boolean
  * }} p `temAberturaMarcada`: a hora H que ainda aí vem, ou `null`; a sessão é do agendador e a caça sai-lhe da frente;
  *   `folgaDepoisDeAvisarMs` (R547): em modo de só avisar, o tempo que a conta fica livre depois de um aviso. O site só aceita uma sessão: a volta seguinte punha fora quem fosse inscrever-se
- * @returns {Promise<{ fim: 'completo' | 'tempo' | 'interrompida' | 'abertura' | 'login' | 'uma-vez', apanhadas: { uc: string, turma: string }[] }>}
+ *   `ordensNovas` (R549): as ordens com que a lançaram já não são as do config; sai para a lançarem com as novas
+ * @returns {Promise<{ fim: 'completo' | 'tempo' | 'interrompida' | 'abertura' | 'ordens' | 'login' | 'uma-vez', apanhadas: { uc: string, turma: string }[] }>}
  */
 async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, intervaloMs, duracaoMs, log, avisar, temAberturaMarcada = () => null, sinal, agora = Date.now,
     dormir = ms => new Promise(r => { const t = setTimeout(r, ms); sinal?.addEventListener('abort', () => { clearTimeout(t); r(undefined); }, { once: true }); }), umaVez = false,
-    avisarDoFim = true, folgaDepoisDeAvisarMs = 0 }) {
+    avisarDoFim = true, folgaDepoisDeAvisarMs = 0, ordensNovas = () => false }) {
     /** @type {Sessao | null} */
     let sessao = null;
     const limite = agora() + duracaoMs;
@@ -222,6 +225,7 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
                 if (avisarDoFim) avisar('A caça às vagas parou', `Tens uma abertura marcada para ${abertura}, e a conta fica livre para ela.${emFalta()}`);
                 return { fim: 'abertura', apanhadas };
             }
+            if (ordensNovas()) return { fim: 'ordens', apanhadas };
             avisouAgora = false;
             try {
                 sessao = sessao ?? await abrir();
@@ -256,4 +260,4 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
     }
 }
 
-module.exports = { cacar, decidirUC, turmasMelhores, pausaDaCaca, MAX_RECUSAS_SEGUIDAS, CODIGO_ABERTURA_NOVA };
+module.exports = { cacar, decidirUC, turmasMelhores, pausaDaCaca, MAX_RECUSAS_SEGUIDAS, CODIGO_ABERTURA_NOVA, CODIGO_ORDENS_NOVAS };

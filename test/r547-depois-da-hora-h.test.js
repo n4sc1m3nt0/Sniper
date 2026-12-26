@@ -119,7 +119,7 @@ test('uma espera comprida entre aberturas parte-se em bocados, para o relógio d
 test('a caça lançada pelo agendador lê dele até quando corre e se há outra abertura à espera', () => {
     assert.equal(lerPedidoDoAgendador({}), null);
     assert.equal(lerPedidoDoAgendador({ CACA_ATE_MS: '123' }), null, 'só com a prova de que é filha do agendador');
-    assert.deepEqual(lerPedidoDoAgendador({ CACA_ATE_MS: '123', SESSAO_TOKEN: 't' }), { ateMs: 123, entreAberturas: false });
-    assert.deepEqual(lerPedidoDoAgendador({ CACA_ATE_MS: '123', SESSAO_TOKEN: 't', CACA_ENTRE_ABERTURAS: '1' }), { ateMs: 123, entreAberturas: true });
+    assert.deepEqual(lerPedidoDoAgendador({ CACA_ATE_MS: '123', SESSAO_TOKEN: 't' }), { ateMs: 123, entreAberturas: false, jaAbriuMs: 0 });
+    assert.deepEqual(lerPedidoDoAgendador({ CACA_ATE_MS: '123', SESSAO_TOKEN: 't', CACA_ENTRE_ABERTURAS: '1', CACA_JA_ABRIU_MS: '99' }), { ateMs: 123, entreAberturas: true, jaAbriuMs: 99 });
     assert.equal(DIAS_DEPOIS_DA_HORA_H, 7);
 });
