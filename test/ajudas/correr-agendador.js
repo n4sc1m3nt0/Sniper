@@ -4,6 +4,8 @@
 // que ficam no `avisos.txt` em vez de sair para a rede. Os processos filhos (as verificações e o `inscrever`) são os que estiverem na pasta (R545: trocá-los
 // aqui escondeu durante 290 rondas que as verificações se recusavam a correr por o próprio agendador estar a correr).
 //   TESTE_HOST=ok                          o computador passa nas verificações (senão corre a verdadeira, que no Linux recusa)
+//   TESTE_HOST=mal                         falta sempre a corrente
+//   TESTE_ALARME=ok                        o alarme de silêncio responde (escreve em `alarme.txt`)
 //   TESTE_ANTECEDENCIAS=15000,8000,1200    os ms de T-60, T-10 e T-2 (e tempos curtos entre repetições)
 //   TESTE_PUSH=falha                       nenhum aviso chega
 //   TESTE_ERRO_NO_CICLO=1                  o primeiro ciclo rebenta com um erro que ninguém esperava
@@ -11,6 +13,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const RAIZ = path.join(__dirname, '..', '..');
 
+if (process.env.TESTE_HOST === 'mal') {
+    const host = require(path.join(RAIZ, 'src', 'hostGuard.js'));
+    host.inspecionarHost = () => ({ ok: false, verificacoes: [{ nome: 'Sistema', ok: true, detalhe: 'ok' }, { nome: 'Corrente', ok: false, detalhe: 'sem corrente' }] });
+}
 if (process.env.TESTE_HOST === 'ok') {
     const host = require(path.join(RAIZ, 'src', 'hostGuard.js'));
     host.inspecionarHost = () => ({ ok: true, verificacoes: [{ nome: 'Simulado', ok: true, detalhe: 'ok' }] });
@@ -25,6 +31,10 @@ const antecedencias = (process.env.TESTE_ANTECEDENCIAS || '').split(',').filter(
 if (antecedencias.length) {
     antecedencias.forEach((ms, i) => { PONTOS[i][1] = Number(ms); });
     Object.assign(TEMPOS, { folgaMs: 500, minimoParaOBrowserMs: Number(process.env.TESTE_MINIMO_NO_BROWSER || 500), repetirMs: 500, repetirNoBrowserMs: 500 });
+}
+if (process.env.TESTE_ALARME === 'ok') {
+    const heartbeat = require(path.join(RAIZ, 'src', 'heartbeat.js'));
+    heartbeat.criarHeartbeat = () => ({ iniciar: async () => { fs.appendFileSync('alarme.txt', 'ligado\n'); return { ok: true }; }, terminar: async ok => { fs.appendFileSync('alarme.txt', `desligado ${ok}\n`); return { ok: true, motivo: '' }; } });
 }
 if (process.env.TESTE_ERRO_NO_CICLO) {
     const heartbeat = require(path.join(RAIZ, 'src', 'heartbeat.js'));

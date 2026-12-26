@@ -108,6 +108,23 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
         assert.equal(lerEstado(pasta).prontidao.find(p => p.nome === 'Sessão').ok, false);
     }));
 
+    test('R545: sem corrente e com o alarme de silêncio avariado em todos os pontos: diz-se o que falta, e inscreve na mesma', { timeout: 60000 }, emPasta({ emMs: 8000 }, async pasta => {
+        const r = await correr(pasta, { TESTE_HOST: 'mal', TESTE_ANTECEDENCIAS: '6500,3000,20', INFORESTUDANTE_HEARTBEAT_URL: 'https://127.0.0.1:1/ping', INFORESTUDANTE_HEARTBEAT_PAUSE_URL: 'https://127.0.0.1:1/pausa', INFORESTUDANTE_HEARTBEAT_API_KEY: 'x' });
+        assert.match(r.saida, /\[AVISO\] Host T-60 — Corrente: sem corrente/);
+        assert.match(r.saida, /o alarme de silêncio não arrancou/);
+        assert.match(avisos(pasta).find(a => a.includes('T-60')), /AMARELO.*corrente.*alarme de silêncio/);
+        assert.equal(tentativas(pasta).length, 1);
+        assert.equal(lerEstado(pasta).prontidao.find(p => p.nome === 'Monitor e avisos').ok, false);
+        assert.equal(lerEstado(pasta).fase, 'terminado');
+    }));
+
+    test('R545: com o alarme de silêncio a funcionar: liga-se uma vez e no fim desliga-se a dizer que correu bem', { timeout: 60000 }, emPasta({ emMs: 6000 }, async pasta => {
+        await correr(pasta, { TESTE_ALARME: 'ok', TESTE_ANTECEDENCIAS: '4500,2500,20', INFORESTUDANTE_HEARTBEAT_URL: 'https://127.0.0.1:1/ping' });
+        assert.deepEqual(linhas(pasta, 'alarme.txt'), ['ligado', 'desligado true']);
+        assert.equal(tentativas(pasta).length, 1);
+        assert.equal(lerEstado(pasta).prontidao.find(p => p.nome === 'Monitor e avisos').ok, true);
+    }));
+
     test('R545: login recusado em T-60: VERMELHO, e não se repete a mesma palavra-passe a cada volta', { timeout: 60000 }, emPasta({ emMs: 9000, verificacoes: 3 }, async pasta => {
         await correr(pasta, { TESTE_ANTECEDENCIAS: '7500,3500,20' });
         assert.deepEqual(linhas(pasta, 'verificacoes.txt'), ['preflight', 'preflight'].slice(0, linhas(pasta, 'verificacoes.txt').length), 'só o preflight, e no máximo uma vez por ponto');
