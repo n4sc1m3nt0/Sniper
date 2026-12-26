@@ -12,6 +12,7 @@
 //   TESTE_PUSH=falha                       nenhum aviso chega
 //   TESTE_ERRO_NO_CICLO=1                  o primeiro ciclo rebenta com um erro que ninguém esperava
 //   TESTE_SALTO=20000                      5 s depois de arrancar, já na espera pela hora, o relógio deste processo adianta-se de repente estes ms
+//   TESTE_SALTO_COM=verificacoes.txt,3,-15000,0   o relógio deste processo salta -15000 ms, 0 ms depois de o ficheiro chegar às 3 linhas
 const fs = require('node:fs');
 const path = require('node:path');
 const RAIZ = path.join(__dirname, '..', '..');
@@ -19,6 +20,15 @@ const RAIZ = path.join(__dirname, '..', '..');
 if (process.env.TESTE_SALTO) {
     const relogio = Date.now, inicio = relogio();
     Date.now = () => relogio() + (relogio() - inicio > 5000 ? Number(process.env.TESTE_SALTO) : 0);
+}
+if (process.env.TESTE_SALTO_COM) {
+    const [ficheiro, linhas, salto, demora] = process.env.TESTE_SALTO_COM.split(',');
+    const relogio = Date.now;
+    let desde = Infinity;
+    Date.now = () => {
+        if (desde === Infinity && fs.existsSync(ficheiro) && fs.readFileSync(ficheiro, 'utf8').split('\n').length > Number(linhas)) desde = relogio() + Number(demora);
+        return relogio() + (relogio() >= desde ? Number(salto) : 0);
+    };
 }
 if (process.env.TESTE_HOST === 'mal') {
     const host = require(path.join(RAIZ, 'src', 'hostGuard.js'));

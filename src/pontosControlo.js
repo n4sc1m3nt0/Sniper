@@ -1,4 +1,5 @@
 'use strict';
+const { performance } = require('node:perf_hooks');
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
 const { opcoesDeLancamento } = require('./processos');
@@ -98,7 +99,7 @@ const VERIFICACOES = [
  *   `so`: só estas verificações (as que faltam); `prazoMs`: o tempo para todas juntas
  * @returns {Promise<{ ok: boolean, verificacoes: Array<{ nome: string, ok: boolean }>, loginRecusado: boolean }>}
  */
-async function executarVerificacoesDetalhe({ correr = correrComando, log = console.log, node = process.execPath, env, prazoMs, agora = Date.now, linha = null, so } = {}) {
+async function executarVerificacoesDetalhe({ correr = correrComando, log = console.log, node = process.execPath, env, prazoMs, agora = () => performance.now(), linha = null, so } = {}) {
     const fim = Number.isFinite(prazoMs) ? agora() + Number(prazoMs) : null;
     const verificacoes = [];
     let loginRecusado = false;

@@ -110,6 +110,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 | `npm run otimizar` | **Só leitura.** Sugere uma combinação de turmas sem conflitos (respeitando as horas indisponíveis e o `calendarioIcs`, se os tiveres no `config.json`) e guarda o resultado em `outputs/otimizacao-*.json`. |
 | `npm run estado` | Mostra a fase persistida de cada UC (pendente, gravada, confirmada, incerta, falhada) e avisa das UCs «incertas». |
 | `npm run relatorio` | Gera, em `outputs/`, um relatório Markdown da última execução, incluindo timeline e métricas. Com `-- --posmortem` acrescenta o pós-mortem: o que correu mal e o que fazer, por ordem de urgência (só lê os ficheiros da execução). |
+| `npm run enviar-diagnostico` | (`sniper enviar-diagnostico`, beta testers) Junta a versão, o sistema, o fim dos registos, as duas últimas inscrições, o último resultado e a última procura de vaga; tira os dados pessoais, mostra tudo e só envia com «sim». Nunca lê as credenciais nem o `config.json`. |
 | `npm run diagnostico` | Cria um ZIP com ficheiros de apoio e texto mascarado. Screenshots são excluídos por omissão; `-- --incluir-screenshots` inclui imagens sem as alterar, para revisão manual. |
 | `npm run limpar` | Pré-visualiza ficheiros de debug antigos; `-- --confirmar` remove-os. `-- --dias 60` altera a idade mínima. Não toca em `debug/evidencias-gravacao/` (rasto das gravações reais) a não ser com `-- --incluir-evidencias`. |
 | `npm run vigia` | Vigia vagas sem submeter inscrições; aceita `-- --intervalo-segundos 60 --duracao-minutos 60` (mínimo 30 s); avisa quando uma vaga abre e volta a avisar se fechar e reabrir. |
@@ -287,6 +288,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── navegador.js / limite.js # o browser que se reabre sozinho e as esperas com limite
 │   ├── nucleo.js               # navegação, deteção de linhas de turma, screenshots
 │   ├── warmup.js / relogio.js  # sessão aquecida e relógio alinhado com o servidor
+│   ├── saltoDoRelogio.js       # dá pelos acertos do relógio do computador e mantém a contagem certa
 │   ├── preflight.js            # verificações prévias opcionais de login e ntfy
 │   ├── otimizar.js             # sugestão de opções sem conflito
 │   ├── estado.js / maquinaEstados.js # estado.json e a máquina de estados por UC (fases, transições)

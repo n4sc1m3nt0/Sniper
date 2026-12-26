@@ -411,6 +411,9 @@ function preCarga() {
     const reg = [];
     const nota = (/** @type {string} */ k, /** @type {any} */ v = undefined) => { reg.push([k, v === undefined ? null : v]); fs.writeFileSync(/** @type {string} */ (process.env.TESTE_REGISTO), JSON.stringify(reg)); };
     const m = (/** @type {string} */ n) => require(`${R}/src/${n}`);
+    const relogio = Date.now;
+    const saltar = (/** @type {number} */ ms) => { Date.now = () => relogio() + ms; };
+    let antesDoSalto = 0;
     /** @type {any} */
     let controller = null;
     const pw = require(`${R}/node_modules/playwright`);
@@ -423,6 +426,7 @@ function preCarga() {
     pw.chromium.launch = async (/** @type {any} */ o) => { nota('launch', o); if (cen.abortarNoLaunch) controller.abort(); return browser; };
     m('nucleo').navegarComRetries = async (/** @type {any} */ _p, /** @type {string} */ url) => { nota('navegar', url); if (cen.abortarNaNavegacao) controller.abort();
         const vez = reg.filter(([k]) => k === 'navegar').length;
+        if (cen.saltoNaNavegacao && vez === 1) saltar(cen.saltoNaNavegacao);
         if (vez <= (cen.navegacoesFalhadas || 0)) throw new Error('o site não respondeu');
         if (cen.presaNaNavegacao === vez) await new Promise(() => {});
     };
@@ -436,6 +440,7 @@ function preCarga() {
     m('warmup').aquecerSessao = async (/** @type {any} */ o) => {
         nota('warmup', { alvoMs: o.alvoMs, offsetMs: o.offsetMs, intervaloMs: o.intervaloMs, temSinal: Boolean(o.signal), temRecuperar: typeof o.recuperarSessao === 'function' });
         if (cen.abortarNoWarmup) controller.abort();
+        if (cen.saltoNoWarmup) { antesDoSalto = o.agora(); saltar(cen.saltoNoWarmup); nota('andou', o.agora() - antesDoSalto); }
         if (cen.recuperarNoWarmup) nota('recuperou', await o.recuperarSessao().then(() => 'sim', (/** @type {any} */ e) => `${e.code} ${e.message}`));
         if (cen.reabrirNoWarmup) nota('reabriu', await o.reabrir(Object.assign(new Error('presa'), { code: cen.reabrirNoWarmup })).then(() => 'sim', (/** @type {Error} */ e) => e.message));
     };
@@ -446,6 +451,7 @@ function preCarga() {
         nota('ciclo', { ucs: ucs.length, timeoutEsperaMs: o.timeoutEsperaMs, utilizador: o.credenciais.utilizador });
         nota('cicloH', { alvoMs: o.alvoMs, offsetMs: o.offsetMs });
         nota('loginAceite', o.loginAceite);
+        if (antesDoSalto) nota('andouNoCiclo', o.agora() - antesDoSalto);
         if (cen.reabrirNoCiclo) nota('reabriuNoCiclo', typeof (await o.reabrir(Object.assign(new Error('presa'), { code: 'PRESO' }))).url);
         if (cen.abortarNoCiclo) controller.abort();
         if (cen.erroNoCiclo) throw new Error(cen.erroNoCiclo);
@@ -578,6 +584,21 @@ test('R546: a pausa entre tentativas de entrar encolhe perto da hora H, contada 
     const pausas = (/** @type {Record<string, string>} */ env) => [...programa({ cenario: { navegacoesFalhadas: 2 }, env }).saida.matchAll(/Tento outra vez daqui a ([\d.]+) s/g)].map(m => Number(m[1]));
     assert.deepEqual(pausas({}), [1, 2]);
     assert.deepEqual(pausas({ INFORESTUDANTE_ALVO_EPOCH_MS: String(Date.now() + 100_000), INFORESTUDANTE_OFFSET_SERVIDOR_MS: '80000' }), [1, 1]);
+});
+
+test('R550: o aquecimento e as rondas contam a hora por um relógio que não segue os saltos do computador', () => {
+    const alvo = { INFORESTUDANTE_ALVO_EPOCH_MS: '4102444800000' };
+    const p = programa({ cenario: { saltoNoWarmup: -3_600_000 }, env: alvo });
+    assert.ok(Math.abs(p.dados('andou')[0]) < 60_000, `o relógio do aquecimento andou ${p.dados('andou')[0]} ms`);
+    assert.ok(Math.abs(p.dados('andouNoCiclo')[0]) < 60_000);
+    assert.match(p.saida, /O relógio do computador saltou/);
+});
+
+test('R550: um salto do relógio enquanto o site não responde não acaba com a janela nem a encolhe', () => {
+    const p = programa({ cenario: { navegacoesFalhadas: 2, saltoNaNavegacao: 3_600_000 }, env: { TIMEOUT_ESPERA_MS: '60000' } });
+    assert.equal(p.dados('ciclo').length, 1, p.saida);
+    const { timeoutEsperaMs } = p.dados('ciclo')[0];
+    assert.ok(timeoutEsperaMs > 40_000 && timeoutEsperaMs < 60_000, `ficaram ${timeoutEsperaMs} ms`);
 });
 
 test('R546: entrar com a sessão guardada também conta como ter entrado; a sessão renovada no aquecimento guarda-se', () => {

@@ -125,3 +125,48 @@ test('522: o diagnóstico leva o cli.log (os erros que a CLI mostrou), limpo com
     assert.match(d.ficheiros['cli.log'], /Error: falhou em/);
     for (const segredo of ['Maria', NUMERO, '@student.uc.pt', casa]) assert.ok(!d.ficheiros['cli.log'].includes(segredo), `ficou: ${segredo}`);
 });
+
+// R550: o que aconteceu à inscrição está em outputs/. Quem a corre à mão (no Linux é sempre assim) não a tem no agendador.log, e dias de procura de
+// vaga empurram-na para fora do fim dele.
+test('550: o diagnóstico leva as duas últimas inscrições, o último resultado e a última procura de vaga, limpos', () => {
+    const { raiz, casa } = instalacao();
+    const saidas = path.join(raiz, 'outputs');
+    fs.mkdirSync(saidas);
+    for (const [id, nome] of [['1795780407012', 'velha'], ['1795781395025', 'penúltima'], ['1795865004204', 'última']]) {
+        fs.writeFileSync(path.join(saidas, `execucao-${id}.log`), `início da ${nome}\nMaria Joana Silva - ${NUMERO}<br>\nem ${casa}/x\nfim da ${nome}\n`);
+    }
+    fs.writeFileSync(path.join(saidas, 'resultado-1795781395025.json'), '[{"uc":"X","motivo":"antigo"}]');
+    fs.writeFileSync(path.join(saidas, 'resultado-1795865004204.json'), '[{"uc":"X","motivo":"sem vagas"}]');
+    fs.writeFileSync(path.join(saidas, 'caca-1795865009999.log'), 'à procura de vaga\n');
+    fs.writeFileSync(path.join(saidas, 'pedidos-1795865004204.json'), '{"nao":"vai"}');
+    fs.writeFileSync(path.join(saidas, 'horario.ics'), 'nao-vai');
+    const d = montarDiagnostico({ raiz, casa });
+    assert.deepEqual(Object.keys(d.ficheiros).sort(), ['agendador.log', 'estado.json', 'inscricao-anterior.log', 'inscricao.log', 'resultado.json', 'vagas.log']);
+    assert.match(d.ficheiros['inscricao.log'], /fim da última/);
+    assert.match(d.ficheiros['inscricao-anterior.log'], /fim da penúltima/);
+    assert.match(d.ficheiros['resultado.json'], /sem vagas/);
+    assert.match(d.ficheiros['vagas.log'], /à procura/);
+    const texto = JSON.stringify(d);
+    for (const segredo of ['Maria', NUMERO, casa, 'nao-vai', '"nao"', 'velha']) assert.ok(!texto.includes(segredo), `ficou: ${segredo}`);
+});
+
+test('550: de uma inscrição comprida ficam o princípio e o fim, e diz-se quantas linhas faltam', () => {
+    const { raiz, casa } = instalacao();
+    fs.mkdirSync(path.join(raiz, 'outputs'));
+    fs.writeFileSync(path.join(raiz, 'outputs', 'execucao-1795865004204.log'), Array.from({ length: 1000 }, (_, i) => `ronda ${i}.`).join('\n') + '\n');
+    const linhas = montarDiagnostico({ raiz, casa }).ficheiros['inscricao.log'].split('\n');
+    assert.equal(linhas[0], 'ronda 0.');
+    assert.equal(linhas.at(-1), 'ronda 999.');
+    assert.ok(linhas.includes('… (760 linhas a meio) …'), linhas.slice(35, 45).join('|'));
+    assert.equal(linhas.length, 241);
+});
+
+test('550: com todos os registos no máximo, o diagnóstico cabe no que o site aceita (1 MB)', () => {
+    const { raiz, casa } = instalacao();
+    fs.mkdirSync(path.join(raiz, 'outputs'));
+    const cheio = `${'ação '.repeat(400)}\n`.repeat(400);
+    for (const f of ['agendador.log', 'cli.log', 'estado.json', 'agendador.estado.json', 'prontidao.estado.json', 'outputs/execucao-1.log', 'outputs/execucao-2.log', 'outputs/resultado-2.json', 'outputs/caca-2.log']) fs.writeFileSync(path.join(raiz, f), cheio);
+    const d = montarDiagnostico({ raiz, casa });
+    assert.equal(Object.keys(d.ficheiros).length, 9);
+    assert.ok(Buffer.byteLength(JSON.stringify(d, null, 2)) < 1_000_000);
+});

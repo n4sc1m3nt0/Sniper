@@ -1,6 +1,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('node:path');
+const { performance } = require('node:perf_hooks');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes, loginFoiRecusado, CODIGO_LOGIN_RECUSADO } = require('./login');
 const { obterEventos, confirmarEventoInscrito, avaliarOpcaoReserva } = require('./horarios');
@@ -17,6 +18,8 @@ const { modoDeGravacao } = require('./modo');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado } = require('./escritaPrivada');
 const { aquecerSessao, esperar } = require('./warmup');
 const { janelaAntesMs } = require('./calibracao');
+const { sincronizarRelogioServidor } = require('./relogio');
+const { criarRelogioCorrigido } = require('./saltoDoRelogio');
 const { pausaDoArranque } = require('./pausaEntreRondas');
 const { criarNavegador } = require('./navegador');
 const { comLimite, ficouPreso } = require('./limite');
@@ -756,7 +759,7 @@ async function main({ saida = () => {} } = {}) {
         throw new Error('TIMEOUT_ESPERA_MS tem de ser um número maior que zero.');
     }
     log(`Tempo máximo GLOBAL de espera (round-robin), caso haja atraso: ${(timeoutEsperaMs / 60000).toFixed(1)} minutos.`);
-    const arranqueMs = Date.now();
+    const arranqueMs = performance.now(); // R550: o tempo que passou conta-se pelo relógio monótono, que ninguém acerta
     const { estado: estadoExecucao, perdido: estadoPerdido } = lerOuRecomecarEstado(log);
     const controller = new AbortController();
     const metricasPedidos = instrumentarPedidos();
@@ -805,12 +808,15 @@ async function main({ saida = () => {} } = {}) {
         };
 
         const desvioMs = Number(process.env.INFORESTUDANTE_OFFSET_SERVIDOR_MS) || 0;
-        const faltaMs = () => (temAlvo ? alvoWarmup - (Date.now() + desvioMs) : NaN);
+        // R550: se o computador acertar o relógio a meio, a hora H continua no sítio.
+        const relogio = criarRelogioCorrigido({ offsetMs: desvioMs, medir: temAlvo ? () => sincronizarRelogioServidor(`${BASE_URL}/nonio/`) : undefined, log });
+        const faltaMs = () => (temAlvo ? alvoWarmup - (relogio.agora() + desvioMs) : NaN);
         /** Uma página presa, ou um tempo limite, pode ser um ficheiro de aspeto que não chega: daí em diante não se espera por eles. @param {any} erro */
         const aprenderCom = async erro => { if (ficouPreso(erro) || erro?.name === 'TimeoutError') await navegador.semAspetoDeFora(); };
 
         // R546: o site em baixo, a rede que caiu ou o browser que não abriu à primeira não acabam com a execução: tenta-se até ao fim da janela.
-        const fimMs = Math.max(arranqueMs, temAlvo ? alvoWarmup : 0) + timeoutEsperaMs;
+        const fimMs = performance.now() + (temAlvo ? Math.max(0, faltaMs()) : 0) + timeoutEsperaMs;
+        const restaMs = () => fimMs - performance.now();
         /** @type {any} */
         let page = null;
         let tentativas = 0;
@@ -820,10 +826,10 @@ async function main({ saida = () => {} } = {}) {
                 if (controller.signal.aborted) return;
                 const { message, fatal } = /** @type {any} */ (erro);
                 const pausaMs = pausaDoArranque({ tentativa: tentativas, faltaMs: faltaMs() });
-                if (fatal || loginFoiRecusado(erro) || SEM_BROWSER.test(message) || Date.now() + pausaMs >= fimMs) throw erro;
+                if (fatal || loginFoiRecusado(erro) || SEM_BROWSER.test(message) || pausaMs >= restaMs()) throw erro;
                 log(`Ainda não consegui entrar no site (tentativa ${tentativas}): ${message.split('\n')[0]}. Tento outra vez daqui a ${pausaMs / 1000} s.`);
                 await aprenderCom(erro);
-                if (Date.now() - arranqueMs >= AVISAR_DO_ARRANQUE_MS) await alertarUmaVez('arranque', 'Bot: ainda não consegui entrar no site', `Continuo a tentar até às ${new Date(fimMs).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Último erro: ${message.split('\n')[0]}`, log);
+                if (performance.now() - arranqueMs >= AVISAR_DO_ARRANQUE_MS) await alertarUmaVez('arranque', 'Bot: ainda não consegui entrar no site', `Continuo a tentar até às ${new Date(Date.now() + restaMs()).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Último erro: ${message.split('\n')[0]}`, log);
                 await esperar(pausaMs, controller.signal);
                 if (controller.signal.aborted) return;
             }
@@ -844,6 +850,7 @@ async function main({ saida = () => {} } = {}) {
                 page,
                 alvoMs: alvoWarmup - janelaAntes, // Beta B3: as rondas começam antes de H, para cobrir o erro do relógio (R526: janela calibrada)
                 offsetMs: desvioMs,
+                agora: relogio.agora,
                 intervaloMs: Math.max(15, Number(process.env.INFORESTUDANTE_KEEPALIVE_SEGUNDOS) || 30) * 1000,
                 signal: controller.signal,
                 recuperarSessao: () => semInsistir(async () => {
@@ -869,8 +876,8 @@ async function main({ saida = () => {} } = {}) {
         const linhaOrdem = linhaDaOrdem(ucsPorOrdem, config.ordemDasUCs);
         if (linhaOrdem) log(linhaOrdem);
         resultados = await processarTodasSequencialmente(page, ucsPorOrdem, {
-            log, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: desvioMs,
-            timeoutEsperaMs: tentativas > 1 ? Math.max(10_000, fimMs - Date.now()) : timeoutEsperaMs, // um arranque demorado não empurra o fim da janela
+            log, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: desvioMs, agora: relogio.agora,
+            timeoutEsperaMs: tentativas > 1 ? Math.max(10_000, restaMs()) : timeoutEsperaMs, // um arranque demorado não empurra o fim da janela
             loginAceite, aposLogin: guardarSessaoNova, leituraObrigatoria: estadoPerdido,
             reabrir: async erro => {
                 await aprenderCom(erro);

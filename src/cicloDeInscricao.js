@@ -6,6 +6,7 @@ const { loginAutomatico, irParaListaDeInscricoes, loginFoiRecusado } = require('
 const { carregarEstado, registarFase, resultadoConcluido } = require('./estado');
 const { faseDe } = require('./maquinaEstados');
 const { classificarErro } = require('./erros');
+const { performance } = require('node:perf_hooks');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPushSemAguardar } = require('./notificacoes');
 const { pausaDaRonda } = require('./pausaEntreRondas');
@@ -92,16 +93,17 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
      * tempo limite global esgotar.
      * @param {any} page
      * @param {any[]} ucsIniciais
-     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, janelaAntesMs?: number,
+     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, agora?: () => number, janelaAntesMs?: number,
      *   reabrir?: (erro: unknown) => Promise<any>, aposLogin?: () => Promise<void>, loginAceite?: boolean, leituraObrigatoria?: boolean, paradoMs?: number, esperasDoLoginMs?: number[] }} opcoes
      *   R365: um objeto em vez de nove parâmetros posicionais; `log`, `timeoutEsperaMs` e `credenciais` são obrigatórios.
      *   R546: `reabrir` devolve uma página nova quando esta morreu ou ficou presa (sem ele, nada se reabre); `aposLogin`: guarda a sessão nova; `loginAceite`: já
      *   se entrou nesta execução, com a palavra-passe ou com a sessão guardada; `leituraObrigatoria`: não se grava uma UC sem ler a lista (o `estado.json` perdeu-se).
      */
     async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
-        const { log: escrever, reabrir, aposLogin = async () => {}, leituraObrigatoria = false, paradoMs = PARADO_MS, esperasDoLoginMs = ESPERAS_DO_LOGIN_MS, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, janelaAntesMs = undefined } = opcoes;
-        let sinalEm = Date.now();
-        const darSinal = () => { sinalEm = Date.now(); };
+        const { log: escrever, reabrir, aposLogin = async () => {}, leituraObrigatoria = false, paradoMs = PARADO_MS, esperasDoLoginMs = ESPERAS_DO_LOGIN_MS, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, agora = Date.now, janelaAntesMs = undefined } = opcoes;
+        // R550: o tempo que passou conta-se pelo relógio monótono; `agora` só serve para saber a que distância está a hora H.
+        let sinalEm = performance.now();
+        const darSinal = () => { sinalEm = performance.now(); };
         const log = (/** @type {string} */ mensagem) => { darSinal(); escrever(mensagem); };
         const prepararPagina = (/** @type {any} */ p) => {
             for (const nome of SINAIS_DA_PAGINA) p.on(nome, darSinal);
@@ -118,7 +120,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             darSinal();
             const passo = fazer();
             passoAberto = passo.then(() => {}, () => {});
-            return comVigia(passo, { paradoMs, ultimoSinal: () => sinalEm, oque, cadaMs: Math.min(500, paradoMs / 4) });
+            return comVigia(passo, { paradoMs, ultimoSinal: () => sinalEm, agora: () => performance.now(), oque, cadaMs: Math.min(500, paradoMs / 4) });
         };
         const esperar = (/** @type {number} */ ms) => new Promise(resolve => {
             const acabar = () => { clearTimeout(relogio); sinalAbort?.removeEventListener('abort', acabar); resolve(undefined); };
@@ -148,11 +150,11 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         let proximoLoginEm = 0;
         const renovarSessao = async () => {
             if (!page.url().toLowerCase().includes('login')) return;
-            if (Date.now() < proximoLoginEm) {
-                const falta = Math.min(proximoLoginEm - Date.now(), timeoutEsperaMs - (Date.now() - inicio));
+            if (performance.now() < proximoLoginEm) {
+                const falta = Math.min(proximoLoginEm - performance.now(), timeoutEsperaMs - (performance.now() - inicio));
                 log(`  O site recusou o login há pouco; volto a tentar daqui a ${Math.ceil(falta / 1000)} s.`);
-                for (const fim = Date.now() + falta; Date.now() < fim && !sinalAbort?.aborted; darSinal()) await esperar(Math.min(1000, fim - Date.now()));
-                if (sinalAbort?.aborted || Date.now() < proximoLoginEm) throw new Error('o tempo acabou antes de poder repetir o login');
+                for (const fim = performance.now() + falta; performance.now() < fim && !sinalAbort?.aborted; darSinal()) await esperar(Math.min(1000, fim - performance.now()));
+                if (sinalAbort?.aborted || performance.now() < proximoLoginEm) throw new Error('o tempo acabou antes de poder repetir o login');
             }
             try {
                 await recuperarSessaoSeNecessario(page, credenciais, log, () => { loginAceite = true; recusasDoLogin = 0; });
@@ -160,7 +162,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 if (!loginFoiRecusado(err)) throw err;
                 recusasDoLogin++;
                 if (!loginAceite && recusasDoLogin >= 2) throw Object.assign(/** @type {Error} */ (err), { fatal: true }); // nunca entrou nesta execução: a palavra-passe está errada
-                proximoLoginEm = Date.now() + (esperasDoLoginMs[Math.min(recusasDoLogin, esperasDoLoginMs.length) - 1] ?? 0);
+                proximoLoginEm = performance.now() + (esperasDoLoginMs[Math.min(recusasDoLogin, esperasDoLoginMs.length) - 1] ?? 0);
                 await alertarUmaVez('login-recusado', 'Bot: o site recusou o login', `A sessão acabou e o site não me deixou entrar outra vez. Continuo a tentar, com calma. Se puderes, vai fazendo à mão:\n${planoManual([...pendentes.values()])}`, log);
                 throw err;
             }
@@ -184,7 +186,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         const pendentes = new Map();
         const inicioPorUC = new Map();
         const timeoutPorUC = new Map();
-        const inicio = Date.now();
+        const inicio = performance.now();
         for (const uc of ucsIniciais) {
             if (resultadoConcluido(estadoExecucao, uc.nome)) {
                 const guardado = estadoExecucao.ucs[uc.nome];
@@ -218,15 +220,15 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         }
 
         let recomecou = false;
-        while (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
+        while (pendentes.size > 0 && performance.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
             let houveAbertas = false; // Beta B3: uma volta que encontrou inscrições abertas não espera pela seguinte
             let fechadasAntes = 0;
             let recomecar = false; // R546: esta UC abriu a meio da volta; as de cima, mais importantes, também devem ter aberto
             for (const [nome, uc] of pendentes) {
                 if (sinalAbort?.aborted) break;
-                if (Date.now() - inicio >= timeoutEsperaMs) break;
+                if (performance.now() - inicio >= timeoutEsperaMs) break;
 
-                const restanteUC = timeoutPorUC.get(nome) - (Date.now() - inicioPorUC.get(nome));
+                const restanteUC = timeoutPorUC.get(nome) - (performance.now() - inicioPorUC.get(nome));
                 if (restanteUC <= 0) {
                     const limiteMinutos = uc.timeoutEsperaMinutos || Math.round(timeoutPorUC.get(nome) / 60000);
                     const resultado = { uc: nome, turma: null, sucesso: false, motivo: `timeout individual da UC (${limiteMinutos} min)` };
@@ -320,8 +322,8 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 await alertarUmaVez('site-mudou', 'Bot: o site pode ter mudado — faz à mão já',
                     `Há ${Math.round(alertaDoSiteMs / 1000)} s que nenhuma UC avança. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual([...pendentes.values()])}\nO bot continua a tentar.`, log);
             }
-            if (pendentes.size > 0 && Date.now() - inicio < timeoutEsperaMs) {
-                const pausaMs = pausaDaRonda({ restanteMs: timeoutEsperaMs - (Date.now() - inicio), agoraMs: Date.now() + offsetMs, alvoMs, houveAbertas, janelaAntesMs }); // R526: janela calibrada; B3: curta na abertura, nunca para lá do limite global
+            if (pendentes.size > 0 && performance.now() - inicio < timeoutEsperaMs) {
+                const pausaMs = pausaDaRonda({ restanteMs: timeoutEsperaMs - (performance.now() - inicio), agoraMs: agora() + offsetMs, alvoMs, houveAbertas, janelaAntesMs }); // R526: janela calibrada; B3: curta na abertura, nunca para lá do limite global
                 if (pausaMs > 0) await esperar(pausaMs);
             }
         }

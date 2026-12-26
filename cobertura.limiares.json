@@ -851,6 +851,11 @@
       "ramos": 100,
       "ramosCobertos": 12
     },
+    "src/saltoDoRelogio.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 22
+    },
     "src/segundoCaminho.js": {
       "linhas": 77.8,
       "ramos": 100,

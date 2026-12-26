@@ -38,7 +38,7 @@ function pastaDeTeste({ emMs = 1500, saidas = [0], verificacoes = 0, duraMs = 0,
     fs.writeFileSync(path.join(pasta, 'src', 'inscrever.js'), `
         const fs = require('fs');
         const e = process.env;
-        fs.appendFileSync('tentativas.txt', JSON.stringify({ t: Date.now(), utilizador: e.INFORESTUDANTE_USER, tentativa: e.INFORESTUDANTE_TENTATIVA, espera: Number(e.TIMEOUT_ESPERA_MS), incerteza: e.INFORESTUDANTE_INCERTEZA_MS, ucs: e.INFORESTUDANTE_UCS, sessao: JSON.parse(fs.readFileSync('sessao.lock', 'utf8')).filho?.pid === process.pid }) + '\\n');
+        fs.appendFileSync('tentativas.txt', JSON.stringify({ t: Date.now(), utilizador: e.INFORESTUDANTE_USER, tentativa: e.INFORESTUDANTE_TENTATIVA, espera: Number(e.TIMEOUT_ESPERA_MS), incerteza: e.INFORESTUDANTE_INCERTEZA_MS, ucs: e.INFORESTUDANTE_UCS, desvio: Number(e.INFORESTUDANTE_OFFSET_SERVIDOR_MS), sessao: JSON.parse(fs.readFileSync('sessao.lock', 'utf8')).filho?.pid === process.pid }) + '\\n');
         const saidas = ${JSON.stringify(saidas)};
         setTimeout(() => process.exit(saidas[Math.min(Number(e.INFORESTUDANTE_TENTATIVA), saidas.length) - 1]), ${duraMs});`);
     for (const nome of ['preflight', 'verificar', 'contrato-cli']) fs.writeFileSync(path.join(pasta, 'src', `${nome}.js`), `require('fs').appendFileSync('verificacoes.txt', '${nome}\\n'); process.exit(${verificacoes});\n`);
@@ -135,6 +135,31 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
             assert.ok(t.t > Date.parse(lerEstado(pasta).horaH) - 2000, `disparou ${Date.parse(lerEstado(pasta).horaH) - t.t} ms antes`);
             assert.ok(lerEstado(pasta).desvioRelogioMs < -15_000, 'a CLI mostra o desvio novo');
         } finally { servidor.close(); }
+    }));
+
+    for (const [salto, nome] of [['-15000', 'atrasa-se'], ['15000', 'adianta-se']]) {
+        test(`R550: o relógio ${nome} 15 s enquanto as verificações correm: dá por isso antes da espera seguinte, e dispara à hora`, { timeout: 60000 }, emPasta({ emMs: 12000 }, async pasta => {
+            const r = await correr(pasta, { TESTE_SALTO_COM: `verificacoes.txt,3,${salto},0`, TESTE_ANTECEDENCIAS: '9000,30,20' }); // só um ponto antes do aquecimento: ninguém mede a seguir
+            assert.match(r.saida, /O relógio do computador saltou/, r.saida.slice(-1500));
+            const [t, ...mais] = tentativas(pasta); // o `inscrever` de mentira tem o relógio certo
+            assert.equal(mais.length, 0);
+            const atraso = t.t - Date.parse(lerEstado(pasta).horaH);
+            assert.ok(atraso > -2000 && atraso < 3000, `disparou a ${atraso} ms da hora`);
+        }));
+    }
+
+    test('R550: o relógio adianta-se uma hora enquanto o inscrever corre, e ele cai: não dá a janela por acabada', { timeout: 60000 }, emPasta({ saidas: [1, 0] }, async pasta => {
+        const r = await correr(pasta, { TESTE_SALTO_COM: 'tentativas.txt,1,3600000,0' });
+        assert.equal(tentativas(pasta).length, 2, r.saida.slice(-1500));
+        assert.doesNotMatch(r.saida, /A janela acabou/);
+        assert.equal(lerEstado(pasta).fase, 'terminado');
+    }));
+
+    test('R550: o relógio atrasa-se entre duas tentativas: a segunda já recebe o acerto novo', { timeout: 60000 }, emPasta({ saidas: [1, 0] }, async pasta => {
+        const r = await correr(pasta, { TESTE_SALTO_COM: 'tentativas.txt,1,-600000,1000' });
+        const [primeira, segunda] = tentativas(pasta);
+        assert.ok(Math.abs(primeira.desvio) < 5000);
+        assert.ok(Math.abs(segunda.desvio - 600_000) < 5000, `a segunda recebeu ${segunda.desvio} ms\n${r.saida.slice(-1500)}`);
     }));
 
     test('R549: com a vigia diária ligada, a poucos segundos da hora não se lê o site: inscreve', { timeout: 60000 }, emPasta({ config: { timeoutEsperaMinutos: undefined } }, async pasta => {

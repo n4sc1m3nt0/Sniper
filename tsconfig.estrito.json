@@ -15,6 +15,7 @@
     "src/config.js",
     "src/maquinaEstados.js",
     "src/relogio.js",
+    "src/saltoDoRelogio.js",
     "src/estadoHttp.js",
     "src/resiliencia.js",
     "src/posmortem.js",

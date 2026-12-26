@@ -1,7 +1,8 @@
 'use strict';
 // R515 (D422): `sniper enviar-diagnostico`, a 2.ª exceção ao «tudo local» (a 1.ª é o aviso de versão nova, D414). Só para beta testers,
 // com a ligação deste computador (R530; até à R529, a chave), guardada em ~/.config/sniper/acesso.json.
-// 1. Junta o que ajuda a perceber um problema: a versão, o canal, o sistema, o Node, o fim do agendador.log e os ficheiros de estado.
+// 1. Junta o que ajuda a perceber um problema: a versão, o canal, o sistema, o Node, o fim do agendador.log, os ficheiros de estado e,
+//    desde a R550, as duas últimas inscrições, o último resultado e a última procura de vaga (de outputs/).
 //    Nunca lê as credenciais, o ficheiro da sessão nem o config.json (que tem o tópico do ntfy).
 // 2. Tira o que identifica: o nome e o número do cabeçalho do site, qualquer número com 9 ou mais algarismos, os emails, os caminhos da
 //    tua casa, o nome do utilizador e da máquina, e os segredos dos URLs (fica só o caminho nos do site da UC, só o domínio nos outros).
@@ -12,10 +13,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { baseUrlDoInstalador } = require('../src/releases.js');
 const { anonimizar } = require('../src/diagnosticoHost.js');
+const { ficheirosDeSaida } = require('../src/saidas.js');
 const { lerAcesso } = require('./ligar.js');
 
 const LINHAS_DO_REGISTO = 200;
-const MAX_POR_FICHEIRO = 200 * 1024;
+const LINHAS_DO_PRINCIPIO = 40;
+const MAX_POR_FICHEIRO = 60 * 1024; // em carateres: nove destes cabem no 1 MB que o site aceita
 const FICHEIROS = ['agendador.log', 'cli.log', 'estado.json', 'agendador.estado.json', 'prontidao.estado.json']; // R522: o cli.log tem os erros que a CLI mostrou
 const CABECALHO = /^[ \t]*(\p{L}[\p{L}'.\- ]*?\p{L})[ \t]+-[ \t]+\d{7,}/gmu;
 const EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[A-Za-z]{2,}/g;
@@ -45,10 +48,30 @@ function limpar(texto, { casa, utilizador, maquina, chave } = {}) {
     return t.replace(NUMERO, '<numero>');
 }
 
+/**
+ * R550: o que a inscrição e a procura de vaga escreveram em outputs/, do mais recente para trás. Os nomes não levam o instante, que tem forma de número.
+ * @param {string} raiz @returns {[string, string][]}
+ */
+function registosDaInscricao(raiz) {
+    const doMaisRecente = (/** @type {string} */ tipo) => {
+        const instante = (/** @type {string} */ f) => Number(/-(\d+)\./.exec(path.basename(f))?.[1]);
+        return ficheirosDeSaida(raiz, new RegExp(`^${tipo}-\\d+\\.(?:log|json)$`)).sort((a, b) => instante(b) - instante(a));
+    };
+    const [ultima, anterior] = doMaisRecente('execucao');
+    return /** @type {[string, string][]} */ ([['inscricao.log', ultima], ['inscricao-anterior.log', anterior], ['resultado.json', doMaisRecente('resultado')[0]], ['vagas.log', doMaisRecente('caca')[0]]].filter(([, f]) => f));
+}
+
 /** O fim de um ficheiro: as últimas linhas do registo, ou os últimos bytes. @param {string} caminho @param {string} nome */
 function lerFim(caminho, nome) {
     let t = fs.readFileSync(caminho, 'utf8');
-    if (nome.endsWith('.log')) t = t.trimEnd().split('\n').slice(-LINHAS_DO_REGISTO).join('\n');
+    if (nome.endsWith('.log')) {
+        const linhas = t.trimEnd().split('\n');
+        const saltadas = linhas.length - LINHAS_DO_REGISTO - LINHAS_DO_PRINCIPIO;
+        // De uma inscrição interessa também como começou; os outros registos crescem durante meses.
+        t = (nome.startsWith('inscricao') && saltadas > 0
+            ? [...linhas.slice(0, LINHAS_DO_PRINCIPIO), `… (${saltadas} linhas a meio) …`, ...linhas.slice(-LINHAS_DO_REGISTO)]
+            : nome.startsWith('inscricao') ? linhas : linhas.slice(-LINHAS_DO_REGISTO)).join('\n');
+    }
     return t.length > MAX_POR_FICHEIRO ? t.slice(-MAX_POR_FICHEIRO) : t;
 }
 
@@ -60,8 +83,7 @@ function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chav
     const versao = (/export const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(raiz, 'version.mjs'), 'utf8')) || [])[1] || '?';
     /** @type {Record<string, string>} */
     const ficheiros = {};
-    for (const nome of FICHEIROS) {
-        const caminho = path.join(raiz, nome);
+    for (const [nome, caminho] of [...FICHEIROS.map(n => [n, path.join(raiz, n)]), ...registosDaInscricao(raiz)]) {
         if (fs.existsSync(caminho)) ficheiros[nome] = limpar(lerFim(caminho, nome), quem);
     }
     const d = {

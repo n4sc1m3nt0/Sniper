@@ -26,6 +26,7 @@ const { anotarFilhoDaSessao } = require('./lock');
 const { caminhoDoNode } = require('./caminhoDoNode');
 const { CODIGO_LOGIN_RECUSADO } = require('./login');
 const { carregarEstado, resultadoConcluido } = require('./estado');
+const { criarVigiaDoSalto, TOLERANCIA_MS } = require('./saltoDoRelogio');
 
 const MIN = 60_000;
 /** Quem chega depois da janela (o Mac esteve desligado à hora H) ainda tenta este tempo: podem sobrar vagas. */
@@ -100,6 +101,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     // ---------- o relógio do servidor ----------
     /** @type {import('./esperaArranque').Sincronizacao[]} */
     const sincronizacoes = []; // R526 (item 9): todas as medidas do relógio; a melhor vai para o inscrever
+    const vigiaDoSalto = criarVigiaDoSalto();
     const medirRelogio = async () => {
         const redeAtual = await sincronizarRelogioServidor(baseUrl);
         if (redeAtual.sincronizado) sincronizacoes.push(redeAtual);
@@ -108,13 +110,22 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     const offsetServidorMs = () => melhorSincronizacao(sincronizacoes)?.offsetMs ?? 0;
     const agora = () => Date.now() + offsetServidorMs();
     /** O computador acertou o relógio: as medidas antigas já não valem. Com a rede ainda em baixo, o relógio acabado de acertar serve até à medida seguinte. */
-    const aoSaltar = async () => {
+    const aoSaltar = async (tentativas = 3) => {
+        vigiaDoSalto.aceitar();
         sincronizacoes.length = 0;
-        for (let i = 0; i < 3 && !(await medirRelogio()).sincronizado; i++) await dormir(2000);
+        for (let i = 1; !(await medirRelogio()).sincronizado && i < tentativas; i++) await dormir(2000);
         estadoAgendador.atualizar({ desvioRelogioMs: offsetServidorMs() });
     };
-    const esperar = (/** @type {number} */ ms, { calado = false, aCadaVolta = /** @type {(() => void) | undefined} */ (undefined) } = {}) =>
-        esperarAte(new Date(ms), offsetServidorMs, { log: calado ? () => {} : (...partes) => log(partes.join(' ')), aoSaltar, aCadaVolta });
+    /** R550: o `esperarAte` só vê os saltos das pausas dele; aqui veem-se os que aconteceram enquanto se fazia outra coisa (as verificações, a vigia, o `inscrever`). */
+    const confirmarRelogio = async (tentativas = 3) => {
+        if (!vigiaDoSalto.saltoMs()) return;
+        log('O relógio do computador saltou: volto a medir o do servidor antes de continuar.');
+        await aoSaltar(tentativas);
+    };
+    const esperar = async (/** @type {number} */ ms, { calado = false, aCadaVolta = /** @type {(() => void) | undefined} */ (undefined) } = {}) => {
+        await confirmarRelogio();
+        return esperarAte(new Date(ms), offsetServidorMs, { log: calado ? () => {} : (...partes) => log(partes.join(' ')), toleranciaSaltoMs: TOLERANCIA_MS, aoSaltar: () => aoSaltar(), aCadaVolta });
+    };
 
     // C3 (decisão 10, R449): enquanto espera, de D-14 até 2 h antes de T-65, uma leitura por dia das páginas das UCs do ciclo
     // (só leitura, neste processo e nesta sessão); push só com o que é novo. `VIGIA_DIARIA=false` desliga-a.
@@ -277,6 +288,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
 
         let recusas = 0;
         for (let tentativa = 1, seguidas = 1; ; tentativa++, seguidas++) {
+            await confirmarRelogio(1); // uma só medida: à hora H não se espera por um site lento
             const calibrada = melhorSincronizacao(sincronizacoes); // R526 (item 9)
             const incertezaMs = calibrada ? calibrada.incertezaMs : INCERTEZA_SEM_MEDIDA_MS;
             if (tentativa === 1) {
@@ -305,6 +317,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
                 return true;
             }
             log(`inscrever.js parou a meio (tentativa ${tentativa}): ${resultado.erro}`);
+            await confirmarRelogio(1); // senão um salto fazia desistir antes do fim da janela
 
             if (resultado.codigo === CODIGO_LOGIN_RECUSADO && ++recusas >= 2) {
                 log('O site recusou o login duas vezes: não insisto, para não bloquear a conta. Se corrigires a palavra-passe, volto a tentar.');
