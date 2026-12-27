@@ -10,6 +10,7 @@
  */
 const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, classificarEstadoPagina } = require('./nucleo');
 const { obterFeedBruto } = require('./horarios');
+const { foiPausaPedida } = require('./ritmo');
 
 const PARAR = ['sessao_expirada', 'multiplos_separadores', 'servico_indisponivel'];
 
@@ -32,8 +33,10 @@ function fonteBrowser(page, {
     return {
         lista: () => page.content(),
         pagina: async uc => {
-            await garantirLista(page, log);
-            if (!(await entrar(page, { nome: uc.nome }, log))) throw Object.assign(new Error('pagina-nao-abriu'), { motivo: 'pagina-nao-abriu' });
+            /** R552: a pausa que o site pediu pára a leitura, como o site em baixo. @param {unknown} erro @returns {never} */
+            const parar = erro => { throw foiPausaPedida(erro) ? Object.assign(/** @type {Error} */ (erro), { motivo: 'servico_indisponivel' }) : erro; };
+            await garantirLista(page, log).catch(parar);
+            if (!(await entrar(page, { nome: uc.nome }, log).catch(parar))) throw Object.assign(new Error('pagina-nao-abriu'), { motivo: 'pagina-nao-abriu' });
             const estado = await classificar(page);
             if (PARAR.includes(estado)) throw Object.assign(new Error(estado), { motivo: estado });
             const html = await page.content();

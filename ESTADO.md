@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.551 (round 551)
+**Current version:** v2.1.0-beta.552 (round 552)
+
+**Last updated (round 552):** **O ensaio geral abre o site como a inscrição**, pedido pelo dono: sem imagens nem letras e com o ritmo da R551. Uma pausa longa pedida pelo site pára a leitura. **Por publicar:** a 552 no beta. **Open decisions (R552): nenhuma.** **Próxima tarefa:** o ensaio geral no Mac do dono, antes da primeira stable; depois, a demonstração no site.
 
 **Last updated (round 551):** **O ritmo adapta-se ao servidor** (D479; mudança da regra 5, pedida pelo dono). Sem limite fixo: rápido com o servidor bem, abranda com 429, 5xx de sobrecarga ou lentidão, e cumpre o `Retry-After`. O «Gravar» só espera pelo que o servidor pediu. Um 429 passou a reconhecer-se. As imagens e as letras já não se pedem. **Publicada no beta** a 27 de dezembro de 2026, com as notas enviadas às 2 contas. **Open decisions (R551): nenhuma.** **Próxima tarefa:** o ensaio geral no Mac do dono, antes da primeira stable; depois, a demonstração no site.
 

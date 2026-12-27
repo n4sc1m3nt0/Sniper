@@ -19,9 +19,12 @@ async function lerConta(env, log) {
     const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
     const { fonteBrowser } = require('./fonteBrowser');
     const { lerPlataforma } = require('./lerPlataforma');
-    const browser = await chromium.launch({ headless: env.HEADLESS !== 'false' });
+    const { SEM_IMAGENS } = require('./navegador');
+    const { criarRitmo } = require('./ritmo');
+    const browser = await chromium.launch({ headless: env.HEADLESS !== 'false', args: SEM_IMAGENS }); // R552: como a inscrição, para se ensaiar o que vai correr
     try {
         const page = await (await browser.newContext()).newPage();
+        criarRitmo({ baseUrl: env.MOCK_BASE_URL || 'https://inforestudante.uc.pt', log }).ligar(page);
         log('A entrar na tua conta...');
         await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);
         await irParaListaDeInscricoes(page);
@@ -98,4 +101,4 @@ if (require.main === module) {
     correr().then(codigo => { process.exitCode = codigo; }, err => { console.error('Erro:', textoDoErro(err)); process.exitCode = 1; });
 }
 
-module.exports = { correr, linhasDoEnsaioGeral, textoDoErro };
+module.exports = { correr, lerConta, linhasDoEnsaioGeral, textoDoErro };
