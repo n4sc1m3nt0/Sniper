@@ -21,7 +21,7 @@ const { janelaAntesMs } = require('./calibracao');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { criarRelogioCorrigido } = require('./saltoDoRelogio');
 const { pausaDoArranque } = require('./pausaEntreRondas');
-const { criarNavegador, SEM_IMAGENS } = require('./navegador');
+const { criarNavegador, semCalendario, SEM_IMAGENS } = require('./navegador');
 const { criarRitmo, vezDeGravar } = require('./ritmo');
 const { comLimite, ficouPreso } = require('./limite');
 const { instrumentarPedidos } = require('./telemetria');
@@ -774,11 +774,11 @@ async function main({ saida = () => {} } = {}) {
     const navegador = criarNavegador({
         lancar: () => chromium.launch({ headless: HEADLESS, args: SEM_IMAGENS }),
         abrirContexto: async browser => {
-            if (!fs.existsSync('auth.json')) return browser.newContext();
-            try { return await browser.newContext({ storageState: 'auth.json' }); } catch (erro) {
+            if (!fs.existsSync('auth.json')) return semCalendario(await browser.newContext());
+            try { return await semCalendario(await browser.newContext({ storageState: 'auth.json' })); } catch (erro) {
                 if (!browser.isConnected()) throw erro;
                 log('A sessão guardada não se consegue ler; entro com o utilizador e a palavra-passe.'); // sem a mensagem do erro: podia trazer um bocado do ficheiro
-                return browser.newContext();
+                return semCalendario(await browser.newContext());
             }
         },
         aoAbrir: p => { houvePagina = true; metricasPedidos.ligar(p); medidorLatencia.ligar(p); ritmo.ligar(p); },

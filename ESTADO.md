@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.554 (round 554)
+**Current version:** v2.1.0-beta.555 (round 555)
+
+**Last updated (round 555):** **As páginas já não pedem o calendário**, que atrasava o pedido seguinte (D481): estimados 0,15 s por gravação e 0,1 s por página. **Várias abas investigadas, a pedido do dono:** fica uma só, porque o formulário do «Gravar» não diz de que cadeira é (o servidor usa a última aberta), a mensagem do site proíbe-o e a cadeira mais importante não ganhava nada; ver `docs/NOTAS-DE-DESENVOLVIMENTO.md`. **Por publicar.** **Open decisions (R555): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral; depois, a demonstração no site.
 
 **Last updated (round 554):** **Mais rápido na abertura**, pedido pelo dono («o mais rápido possível»): o primeiro pedido sai no instante H com a UC mais importante (`src/abertura.js`, D480), não se espera pelos guiões do fim das páginas, e a evidência já não fotografa antes do «Gravar». No simulador com as demoras do site: a primeira cadeira em 1,3 s (antes 3,8 s) e três prontas em 4,3 s (antes 5,7 s). O resto, cerca de 2,3 s por cadeira, é do servidor. Falta ver no site real se ele abre exatamente em H. **Publicada no beta** a 27 de dezembro de 2026, com as notas enviadas às 2 contas. **Open decisions (R554): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral; depois, a demonstração no site.
 

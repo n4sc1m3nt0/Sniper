@@ -158,6 +158,18 @@ Isto explica também os erros aleatórios "UC não encontrada" vistos num teste 
 
 Testado com `DRY_RUN=true HEADLESS=false` e o utilizador confirmou que já funciona sem o aviso de múltiplos separadores aparecer.
 
+### Outra vez as várias abas (R555): o que se investigou
+O dono pediu para procurar uma maneira de contornar o limite. Usaram-se as páginas reais guardadas e os registos de pedidos de novembro; nada se experimentou no site.
+
+- **O formulário do «Gravar» não diz de que cadeira é.** O endereço é sempre `inscrever.do?method=submeter` e não há nenhum campo escondido. Tudo indica que o servidor guarda na sessão a última cadeira aberta. Com duas abertas, um «Gravar» pode ir para a errada, e não há forma de o provar seguro sem gravar a sério.
+- **Os pedidos da mesma sessão parecem ser atendidos quase em fila:** o «Gravar» demora mais quando outro pedido da sessão ainda decorre (correlação de 0,86 em 10 gravações; o declive é 0,66, por isso não é uma fila perfeita). Várias abas ganhavam menos do que parece.
+- **Duas sessões não servem:** entrar uma segunda vez na conta invalida a primeira (confirmado em setembro).
+- **Pedir as páginas por trás, sem abas** (`fetch`, ou outra janela), usa a mesma sessão e tem o mesmo problema.
+- **Saltar o «Voltar»** entre cadeiras poupava menos de 0,15 s, e só nas que ainda estão fechadas.
+- **A cadeira mais importante não ganhava nada:** é a primeira a ser pedida, e as abas só adiantavam as seguintes.
+
+Conclusão: uma aba. O que se ganhou veio de não pedir o calendário (D481).
+
 ## Ensaio do fluxo com a coluna "Ver Horário" (09/09, 5ª ronda)
 Como a coluna "Inscrever" ainda não existe, não havia forma de testar `entrarNaPaginaDaUC` + `garantirNaListaDeInscricoes` (voltar pela app) em condições reais repetidas, várias UCs seguidas. O utilizador reparou que a coluna **"Ver Horário"** (já visível agora, com checkboxes todas marcadas por predefinição) tem a mesma estrutura de tabela — dá para ensaiar a navegação sem nenhum risco, desde que:
 1. **Nunca se clique em "Gravar"** (só existe o botão "Voltar" enquanto as inscrições não abrem).

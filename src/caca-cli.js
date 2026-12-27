@@ -23,7 +23,7 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
 const { caminhoSaida } = require('./saidas');
 const { instalarHandlersShutdown } = require('./shutdown');
-const { SEM_IMAGENS } = require('./navegador');
+const { SEM_IMAGENS, semCalendario } = require('./navegador');
 const { criarRitmo } = require('./ritmo');
 const { cacar, CODIGO_ABERTURA_NOVA, CODIGO_ORDENS_NOVAS } = require('./cacaAsVagas');
 const { opcaoNoDisco } = require('./depoisDaHoraH');
@@ -78,7 +78,7 @@ async function abrirSessao({ config, estado, simular, log, ritmo, aoAbrir = () =
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false', args: SEM_IMAGENS });
     aoAbrir(browser);
     try {
-        const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
+        const contexto = await semCalendario(fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext());
         const page = await contexto.newPage(); // uma aba só (regra 5)
         ritmo?.ligar(page); // R551: uma sessão nova não esquece o que o site pediu
         page.on('dialog', d => { log(`Pop-up do site: «${d.message()}».`); d.accept().catch(() => {}); });

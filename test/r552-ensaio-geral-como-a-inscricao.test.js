@@ -34,10 +34,12 @@ async function ler(doMock) {
 
 test('552: o ensaio abre o browser como a inscrição e lê tudo', { timeout: 60_000 }, async t => {
     if (!chromiumInstalado()) { t.skip('sem o Chromium do Playwright nesta máquina'); return; }
-    const r = await ler({});
+    const r = await ler({ MOCK_CALENDARIO_MS: '20' });
     assert.deepEqual(r.lancados, [{ headless: true, args: SEM_IMAGENS }]);
     assert.equal(r.leitura.estado, 'completo', JSON.stringify(r.leitura.motivo));
     assert.doesNotMatch(r.servidor, /POST \/nonio\/gravar/);
+    // R555: só os horários que o ensaio pede (um lote por UC), nenhum pedido pelas páginas
+    assert.doesNotMatch(r.servidor, /calendário da página/);
 });
 
 test('552: o ensaio cumpre a pausa que o site pedir, em vez de insistir', { timeout: 60_000 }, async t => {

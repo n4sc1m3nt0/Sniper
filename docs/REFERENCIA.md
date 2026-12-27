@@ -171,7 +171,7 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 
 ### Cenários de falha do mock
 
-Para ensaiar um servidor com limites: `MOCK_LIMITE_POR_SEGUNDO` (acima disso responde 429), `MOCK_RETRY_AFTER` (o prazo que ele pede, em segundos), `MOCK_429_AO_GRAVAR` (quantos «Gravar» recusa primeiro) e `MOCK_LENTO_MS` (a demora de cada resposta). Para as demoras do site real: `MOCK_UC_MS` (a página de cada UC e o «Gravar») e `MOCK_GUIOES_MS` (um guião no fim de cada página).
+Para ensaiar um servidor com limites: `MOCK_LIMITE_POR_SEGUNDO` (acima disso responde 429), `MOCK_RETRY_AFTER` (o prazo que ele pede, em segundos), `MOCK_429_AO_GRAVAR` (quantos «Gravar» recusa primeiro) e `MOCK_LENTO_MS` (a demora de cada resposta). Para as demoras do site real: `MOCK_UC_MS` (a página de cada UC e o «Gravar»), `MOCK_GUIOES_MS` (um guião no fim de cada página) e `MOCK_CALENDARIO_MS` (cada página pede o calendário, e o pedido seguinte espera por ele).
 
 O mock pode simular falhas isoladas ou combinadas com `MOCK_CENARIOS` (valores separados por vírgulas):
 

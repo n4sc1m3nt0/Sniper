@@ -17,6 +17,28 @@ const SO_ASPETO = new Set(['stylesheet', 'font', 'image', 'media']);
  */
 const SEM_IMAGENS = ['--blink-settings=imagesEnabled=false', '--disable-remote-fonts', '--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND,MAP fonts.gstatic.com ~NOTFOUND'];
 
+/**
+ * R555 (D481): cada página do site pede os eventos do calendário (`actualizaDados`), que o sniper não usa, e o pedido seguinte da sessão demora mais enquanto o
+ * servidor trata desse (nos registos reais, 0,1 a 0,3 s por página). A página recebe um calendário vazio, sem ir ao servidor. Faz-se dentro da página, porque
+ * o `route` do Playwright desligava a cache. Só apanha o `fetch(url)` da página: o horário que o sniper pede (`horarios.js`) leva opções e segue.
+ * @template T
+ * @param {T} contexto o contexto do browser, antes de abrir páginas
+ * @returns {Promise<T>}
+ */
+async function semCalendario(contexto) {
+    try { // uma poupança nunca impede a inscrição: se não der, as páginas ficam com o calendário
+        /* node:coverage ignore next 7 */ // corre no browser
+        await /** @type {any} */ (contexto).addInitScript(() => {
+            const pedir = window.fetch;
+            window.fetch = function (/** @type {any} */ url, /** @type {any} */ opcoes) {
+                if (opcoes === undefined && typeof url === 'string' && /\?(?:.*&)?method=actualizaDados(?:&|$)/.test(url)) return Promise.resolve(new Response('[]', { headers: { 'Content-Type': 'application/json' } }));
+                return pedir.call(window, url, opcoes);
+            };
+        });
+    } catch (_) { /* segue com ele */ }
+    return contexto;
+}
+
 /** A página (ou o browser) deixou de existir: nada do que se lhe peça volta a funcionar. @param {any} page @param {unknown} [erro] */
 function paginaMorta(page, erro) {
     try { if (page?.isClosed?.()) return true; } catch (_) { return true; }
@@ -106,4 +128,4 @@ function criarNavegador({ lancar, abrirContexto, aoAbrir = () => {}, baseUrl, lo
     };
 }
 
-module.exports = { criarNavegador, paginaMorta, SEM_IMAGENS };
+module.exports = { criarNavegador, paginaMorta, semCalendario, SEM_IMAGENS };

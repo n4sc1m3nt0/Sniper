@@ -62,6 +62,8 @@ const MOCK_LIMITE_POR_SEGUNDO = Number(process.env.MOCK_LIMITE_POR_SEGUNDO || 0)
 const MOCK_RETRY_AFTER = process.env.MOCK_RETRY_AFTER; // o prazo do 429, em segundos; sem ele, não se diz
 const MOCK_UC_MS = Number(process.env.MOCK_UC_MS || 0); // R554: a página de uma UC e o «Gravar» demoram isto (no site real, mais de 1 s; a lista, 70 ms)
 const MOCK_GUIOES_MS = Number(process.env.MOCK_GUIOES_MS || 0); // R554: como no site, um guião depois do conteúdo, que demora isto e atrasa o fim da página
+const MOCK_CALENDARIO_MS = Number(process.env.MOCK_CALENDARIO_MS || 0); // R555: como no site, cada página pede o calendário, que demora isto; o pedido seguinte da sessão espera por ele
+let calendarioAte = 0;
 const MOCK_LENTO_MS = Number(process.env.MOCK_LENTO_MS || 0); // cada resposta demora isto
 /** @type {number[]} */
 const pedidosRecentes = [];
@@ -194,7 +196,7 @@ const ESTILO = `
 </style>`;
 
 function pagina(titulo, corpo) {
-    const html = `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}${MOCK_GUIOES_MS ? `<div id="avisoJavaScript" style="display:none"></div><script src="/guiao.js?${Math.random()}"></script>` : ''}</body></html>`;
+    const html = `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}${MOCK_GUIOES_MS ? `<div id="avisoJavaScript" style="display:none"></div><script src="/guiao.js?${Math.random()}"></script>` : ''}${MOCK_CALENDARIO_MS ? '<script>fetch("/nonio/inscrever.do?method=actualizaDados&start=0&end=1").then(r => r.json()).then(d => { window.eventosDoCalendario = d.length; });</script>' : ''}</body></html>`;
     return temCenario('html-espacamento') ? html.replace(/></g, '> \n <') : html;
 }
 
@@ -437,6 +439,14 @@ const servidor = http.createServer(async (req, res) => {
         await new Promise(r => setTimeout(r, MOCK_GUIOES_MS));
         res.writeHead(200, { 'Content-Type': 'text/javascript' });
         return res.end('window.guiaoCorreu = true;');
+    }
+
+    if (MOCK_CALENDARIO_MS) {
+        if (query.get('method') === 'actualizaDados') {
+            console.log(query.get('start') === '0' ? '[mock] calendário da página' : '[mock] horário pedido pelo sniper');
+            calendarioAte = Date.now() + MOCK_CALENDARIO_MS;
+        }
+        await new Promise(r => setTimeout(r, Math.max(0, calendarioAte - Date.now())));
     }
 
     const demasiados = () => {
