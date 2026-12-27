@@ -13,6 +13,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Corrido:** `npm run check` inteiro (2130 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 13 erros postos de propósito, todos apanhados.
 - **Corrigido um teste da 551** que procurava «429» no registo e falhava quando uma hora acabava em `.429Z` (aconteceu no CI).
 - **Não corrido:** nada contra o site real. Nenhum registo real apanhou a abertura em direto: não se sabe se o site abre exatamente em H. Se abrir depois, perde-se no máximo uma volta e as rondas continuam.
+- **Publicada no beta** a 27 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 553 — o ensaio geral explica-se melhor (v2.1.0-beta.553)
 
