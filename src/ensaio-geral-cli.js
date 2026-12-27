@@ -4,6 +4,9 @@
  * Nunca clica em «Gravar», não toca no `config.json` nem no `config.proposto.json`; a única coisa que escreve são as medidas da prontidão.
  * Recusa com o agendador ativo (regra 5). Camada fina sobre `src/ensaioGeral.js`. Sai com 0 (pronto), 1 (falta) ou 2 (por confirmar).
  */
+const fs = require('node:fs');
+const path = require('node:path');
+const { agoraNoPortal } = require('./situacao');
 const { avaliarEnsaioGeral } = require('./ensaioGeral');
 const { reunirEntradas, codigoDeSaida } = require('./prontidao-cli');
 const { guardarMedida, medidaDasCadeias } = require('./prontidaoEstado');
@@ -12,6 +15,19 @@ const SINAL = { verde: '✓', amarelo: '!', vermelho: '✗', 'por-ver': '?' };
 
 /** A primeira linha de um erro, sem endereços (podem levar `args` da sessão). @param {unknown} err */
 const textoDoErro = err => String(/** @type {Error} */ (err)?.message ?? err).split('\n')[0].replace(/https?:\/\/[^\s"'»)]+/g, '(endereço)').trim();
+
+/** R553: a proposta do iA que ficou ao lado da configuração, ou `null`. Só se lê. @param {string} [config] @returns {any} */
+function lerPropostaGuardada(config = require('./config').caminhoConfig()) {
+    try { return JSON.parse(fs.readFileSync(path.join(path.dirname(config), 'config.proposto.json'), 'utf8')); } catch (_) { return null; }
+}
+
+/** R553: a falta da configuração em palavras, com o que há guardado. @param {any} proposta @param {Date} agora */
+function semConfiguracao(proposta, agora) {
+    if (!proposta) return 'ainda não tens uma';
+    const dia = String(proposta.diaExecucao ?? '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dia) && dia < agoraNoPortal(agora).slice(0, 10)) return `ainda não tens uma; a proposta que está guardada é para ${dia.split('-').reverse().join('/')}, que já passou`;
+    return 'ainda não tens uma; há uma proposta guardada que ainda não aceitaste';
+}
 
 /** A leitura verdadeira: uma sessão, uma aba, uma UC de cada vez. @param {Record<string, string | undefined>} env @param {(linha: string) => void} log */
 async function lerConta(env, log) {
@@ -41,7 +57,7 @@ function linhasDoEnsaioGeral(r) {
     for (const i of r.itens) linhas.push(`${SINAL[i.estado]} ${i.titulo}: ${i.detalhe}`);
     if (r.escolhas.length) {
         linhas.push('', 'O que o iA escolhia hoje (compara duas ou três com o site):');
-        for (const e of r.escolhas) linhas.push(`    ${e.uc}: ${e.codigo}, ${e.horario ?? 'sem horário'}, vagas ${e.vagas ?? '?'}`);
+        for (const e of r.escolhas) linhas.push(`    ${e.uc}: ${e.codigo}, ${e.horario ?? 'sem horário'}, vagas ${e.vagas ?? '?'}${e.nota ? ` (${e.nota})` : ''}`);
     }
     const lista = (/** @type {string} */ titulo, /** @type {string} */ estado) => {
         const itens = r.itens.filter(i => i.estado === estado);
@@ -55,17 +71,17 @@ function linhasDoEnsaioGeral(r) {
 }
 
 /**
- * @param {{ env?: Record<string, string | undefined>, agora?: () => Date, escrever?: (linha: string) => void, lerConfig?: () => any, entradas?: () => Promise<any>,
+ * @param {{ env?: Record<string, string | undefined>, agora?: () => Date, escrever?: (linha: string) => void, lerConfig?: () => any, lerProposta?: () => any, entradas?: () => Promise<any>,
  *   ler?: () => Promise<import('./lerPlataforma').ResultadoDaLeitura>, guardar?: (chave: string, dados: any) => void }} [dep]
  */
-async function correr({ env = process.env, agora = () => new Date(), escrever = console.log, lerConfig = () => require('./config').lerConfig(), entradas: reunir = () => reunirEntradas({ env }),
+async function correr({ env = process.env, agora = () => new Date(), escrever = console.log, lerConfig = () => require('./config').lerConfig(), lerProposta = lerPropostaGuardada, entradas: reunir = () => reunirEntradas({ env }),
     ler = () => lerConta(env, escrever), guardar = (k, d) => guardarMedida(k, d) } = {}) {
     let config = /** @type {any} */ (null);
     let erroDoConfig = '';
     let calendarioIcs;
     try { config = lerConfig(); } catch (err) {
         const mensagem = String(/** @type {Error} */ (err).message);
-        erroDoConfig = /PREENCHER/.test(mensagem) ? 'o `config.json` ainda tem campos por preencher' : textoDoErro(err);
+        erroDoConfig = /PREENCHER/.test(mensagem) ? 'o `config.json` ainda tem campos por preencher' : /ENOENT/.test(mensagem) ? semConfiguracao(lerProposta(), agora()) : textoDoErro(err);
     }
     const nomeDoCalendario = config?.preferenciasHorario?.calendarioIcs;
     if (nomeDoCalendario) {
@@ -101,4 +117,4 @@ if (require.main === module) {
     correr().then(codigo => { process.exitCode = codigo; }, err => { console.error('Erro:', textoDoErro(err)); process.exitCode = 1; });
 }
 
-module.exports = { correr, lerConta, linhasDoEnsaioGeral, textoDoErro };
+module.exports = { correr, lerConta, lerPropostaGuardada, linhasDoEnsaioGeral, textoDoErro };

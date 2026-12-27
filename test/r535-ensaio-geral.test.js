@@ -201,3 +201,67 @@ test('535: só lê: o código não tem como gravar, e recusa com o agendador ati
     assert.match(codigo, /recusarSeAgendadorAtivo\('ensaio-geral'\)/);
     assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).scripts['ensaio-geral'], 'node src/ensaio-geral-cli.js');
 });
+
+/** @param {(ac: any) => void} mudar */
+const comArquitetura = mudar => { const r = retrato(); mudar(r.ucs.find((/** @type {any} */ u) => u.nome === AC)); return avaliar({ config: null, leitura: completa(r) }); };
+const daTP = (/** @type {any} */ r) => r.escolhas.find((/** @type {any} */ e) => e.uc === AC && /^TP/.test(e.codigo));
+
+test('553: uma turma proposta sem vagas tira o visto verde ao iA, e diz qual e porquê', () => {
+    const unica = comArquitetura(() => {}); // na página real, a TP1 é a única TP e tem 0 vagas
+    assert.equal(item(unica, 'ia').estado, 'amarelo');
+    assert.match(item(unica, 'ia').detalhe, /sem sobreposições, mas 1 sem vagas: Arquitetura de Computadores TP1 \(é a única TP\)$/);
+    assert.match(item(unica, 'ia').fazer, /confirma no site/);
+    assert.equal(daTP(unica).nota, 'é a única TP');
+    assert.ok(unica.escolhas.filter((/** @type {any} */ e) => e.vagas > 0).every((/** @type {any} */ e) => e.nota === null));
+
+    const semOutra = comArquitetura(ac => { ac.turmas.push({ ...ac.turmas.find((/** @type {any} */ t) => t.codigo === 'TP1'), codigo: 'TP2' }); });
+    assert.equal(daTP(semOutra).nota, 'nenhuma outra TP com vagas cabe no horário');
+
+    const comVagas = comArquitetura(ac => { ac.turmas.find((/** @type {any} */ t) => t.codigo === 'TP1').vagas = 5; });
+    assert.deepEqual([item(comVagas, 'ia').estado, daTP(comVagas).nota], ['verde', null]);
+
+    const inscrita = comArquitetura(ac => { ac.turmas.find((/** @type {any} */ t) => t.codigo === 'TP1').estado = 'escolhida'; });
+    assert.deepEqual([item(inscrita, 'ia').estado, daTP(inscrita).nota], ['verde', null], 'já é tua: o 0 não conta');
+});
+
+test('553: se outra turma com vagas também cabe, o ensaio diz qual', () => {
+    const { notaDasVagas } = require('../src/ensaioGeral');
+    const alternativa = (/** @type {string} */ codigo, /** @type {number | null} */ vagas, estado = 'sem-coluna') => ({ codigo, vagas, estado, horario: null, motivos: [] });
+    const nota = (/** @type {any} */ alternativas, estado = 'sem-coluna', vagas = 0) => notaDasVagas(retrato(), /** @type {any} */ ({ uc: AC, tipo: 'PL', codigo: 'PL1', estado, vagas, alternativas }));
+    assert.equal(nota([alternativa('PL2', 0), alternativa('PL3', 9, 'sem-vagas'), alternativa('PL4', 5)]), 'a PL4 também cabe e tem 5 vagas');
+    assert.equal(nota([alternativa('PL2', 1)], 'sem-vagas', 3), 'a PL2 também cabe e tem 1 vaga');
+    assert.equal(nota([alternativa('PL2', null)]), 'nenhuma outra PL com vagas cabe no horário');
+});
+
+test('553: a lista da CLI diz porque ficou uma turma sem vagas', async () => {
+    const r = await corrida({ lerConfig: () => { throw new Error('ainda contém "PREENCHER"'); } });
+    assert.match(r.texto, /Arquitetura de Computadores: TP1, .*vagas 0 \(é a única TP\)/);
+});
+
+test('553: sem configuração di-lo em palavras, e fala da proposta guardada', async () => {
+    const semConfig = () => { throw new Error("Não foi possível ler ./config.json: ENOENT: no such file or directory, open './config.json'"); };
+    const linha = async (/** @type {any} */ proposta) => {
+        const r = await corrida({ lerConfig: semConfig, lerProposta: () => proposta });
+        assert.equal(r.codigo, 1);
+        assert.doesNotMatch(r.texto, /ENOENT/);
+        assert.match(r.texto, /1\. Configuração: abre o sniper, corre o iA e aceita a proposta/);
+        return r.texto.split('\n').find(l => l.startsWith('✗ Configuração'));
+    };
+    assert.equal(await linha(null), '✗ Configuração: ainda não tens uma');
+    assert.equal(await linha({ diaExecucao: '2026-09-16' }), '✗ Configuração: ainda não tens uma; a proposta que está guardada é para 16/09/2026, que já passou');
+    assert.equal(await linha({ diaExecucao: '2027-01-20' }), '✗ Configuração: ainda não tens uma; há uma proposta guardada que ainda não aceitaste');
+    assert.equal(await linha({}), '✗ Configuração: ainda não tens uma; há uma proposta guardada que ainda não aceitaste');
+});
+
+test('553: a proposta guardada lê-se ao lado da configuração; em falta ou estragada, não há', () => {
+    const { lerPropostaGuardada } = require('../src/ensaio-geral-cli');
+    const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sniper-r553-'));
+    try {
+        const config = path.join(pasta, 'config.json');
+        assert.equal(lerPropostaGuardada(config), null);
+        fs.writeFileSync(path.join(pasta, 'config.proposto.json'), '{');
+        assert.equal(lerPropostaGuardada(config), null);
+        fs.writeFileSync(path.join(pasta, 'config.proposto.json'), '{"diaExecucao":"2026-09-16"}');
+        assert.equal(lerPropostaGuardada(config).diaExecucao, '2026-09-16');
+    } finally { fs.rmSync(pasta, { recursive: true, force: true }); }
+});

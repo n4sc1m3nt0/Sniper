@@ -12,7 +12,7 @@ const { compararConfigComRetrato } = require('./propostaVsRetrato');
 const { cadeiasDeRecurso } = require('./cadeiasDeRecurso');
 const { propostaDeTurmas } = require('./proposta');
 const { faseDaUC, ucsDoAlvo, agoraNoPortal } = require('./situacao');
-const { normalizar } = require('./horarios');
+const { normalizar, tipoTurma } = require('./horarios');
 const { ADAPTADORES } = require('./hostGuard');
 
 /**
@@ -101,20 +101,37 @@ function itemDasVagas(grupos) {
 }
 
 /**
+ * R553: porque é que o iA ficou com uma turma sem vagas, ou `null` se ela as tem (ou se já é do aluno).
+ * @param {Retrato} retrato @param {import('./proposta').Escolha} e
+ */
+function notaDasVagas(retrato, e) {
+    if (e.estado === 'escolhida' || !(e.estado === 'sem-vagas' || e.vagas === 0)) return null;
+    const outra = e.alternativas.find(a => a.estado !== 'sem-vagas' && (a.vagas ?? 0) > 0);
+    if (outra) return `a ${outra.codigo} também cabe e tem ${outra.vagas} ${outra.vagas === 1 ? 'vaga' : 'vagas'}`;
+    const doTipo = ucLida(retrato, e.uc)?.turmas.filter(t => tipoTurma(t.codigo) === e.tipo) ?? [];
+    return doTipo.length === 1 ? `é a única ${e.tipo}` : `nenhuma outra ${e.tipo} com vagas cabe no horário`;
+}
+
+/**
  * O que o iA proporia hoje, sem escrever nada (G-16). Só avisa: quem manda na hora H é o config.
  * @param {Retrato} retrato @param {{ config: any, agora: Date, calendarioIcs?: string }} o
  */
 function propostaDeHoje(retrato, { config, agora, calendarioIcs }) {
     const nomes = config ? config.unidadesCurriculares.map((/** @type {any} */ u) => ucLida(retrato, u.nome)?.codigo).filter(Boolean) : null;
     const ucs = nomes ?? ucsDoAlvo(retrato.ucs, agora);
-    const aviso = (/** @type {string} */ detalhe) => ({ escolhas: /** @type {{ uc: string, codigo: string, horario: string | null, vagas: number | null }[]} */ ([]), item: item('ia', 'Proposta do iA', 'amarelo', detalhe, 'abre o iA para veres os pormenores') });
+    const aviso = (/** @type {string} */ detalhe) => ({ escolhas: /** @type {{ uc: string, codigo: string, horario: string | null, vagas: number | null, nota: string | null }[]} */ ([]), item: item('ia', 'Proposta do iA', 'amarelo', detalhe, 'abre o iA para veres os pormenores') });
     if (!ucs.length) return aviso('não há UCs com inscrições por fazer');
     try {
         const p = propostaDeTurmas(retrato, { ucs, preferencias: config?.preferenciasHorario, calendarioIcs, agora });
         if (p.estado === 'vazia') return aviso('ainda não há turmas com horário publicado para propor');
         if (p.estado !== 'ok') return aviso('hoje o iA não consegue um horário sem sobreposições');
         const n = p.escolhas.length;
-        return { escolhas: p.escolhas.map(e => ({ uc: e.uc, codigo: e.codigo, horario: e.horario, vagas: e.vagas })), item: item('ia', 'Proposta do iA', 'verde', `consegue um horário de ${n} ${n === 1 ? 'turma' : 'turmas'} sem sobreposições`) };
+        const escolhas = p.escolhas.map(e => ({ uc: e.uc, codigo: e.codigo, horario: e.horario, vagas: e.vagas, nota: notaDasVagas(retrato, e) }));
+        const cheias = escolhas.filter(e => e.nota);
+        const consegue = `consegue um horário de ${n} ${n === 1 ? 'turma' : 'turmas'} sem sobreposições`;
+        return { escolhas, item: cheias.length // R553: um visto verde com uma turma cheia enganava
+            ? item('ia', 'Proposta do iA', 'amarelo', `${consegue}, mas ${cheias.length} sem vagas: ${cheias.map(e => `${e.uc} ${e.codigo} (${e.nota})`).join('; ')}`, 'confirma no site as vagas dessas turmas')
+            : item('ia', 'Proposta do iA', 'verde', consegue) };
     } catch (_) {
         return aviso('o iA não conseguiu fazer a proposta com esta leitura');
     }
@@ -143,7 +160,7 @@ function avaliarEnsaioGeral({ agora, config, erroDoConfig = '', entradas = {}, l
     /** @type {Item[]} */
     const itens = [
         config ? item('config', 'Configuração', 'verde', `${config.unidadesCurriculares.length} UC(s), sem nada por preencher`)
-            : item('config', 'Configuração', 'vermelho', erroDoConfig || 'não há um `config.json` válido', 'abre o sniper e corre o iA, que o preenche por ti'),
+            : item('config', 'Configuração', 'vermelho', erroDoConfig || 'não há um `config.json` válido', 'abre o sniper, corre o iA e aceita a proposta: é isso que escreve a configuração'),
         daBase('ambiente'), abrandarHost(entradas.host, daBase('host')), daBase('relogio'), alertas,
         retrato ? item('leitura', 'Leitura da conta', 'verde', `entrei e li ${retrato.ucs.length} UCs`)
             : item('leitura', 'Leitura da conta', 'vermelho', `não ficou completa${leitura?.motivo ? ` (${leitura.motivo})` : ''}`, 'confirma que entras à mão no InforEstudante e repete')
@@ -175,4 +192,4 @@ function avaliarEnsaioGeral({ agora, config, erroDoConfig = '', entradas = {}, l
     return { veredicto, avisos: itens.filter(i => i.estado === 'amarelo').length, itens, escolhas, medidas };
 }
 
-module.exports = { avaliarEnsaioGeral };
+module.exports = { avaliarEnsaioGeral, notaDasVagas };
