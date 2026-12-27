@@ -29,17 +29,20 @@ function registarEstadoHttp(page, estado) { ESTADO_HTTP_POR_PAGINA.set(page, est
 /** @param {any} page @returns {number | undefined} */
 function estadoHttpDaPagina(page) { return ESTADO_HTTP_POR_PAGINA.get(page); }
 
+/** Uma resposta que é do servidor aflito e não a página pedida: um 5xx ou (R551) um 429, demasiados pedidos. @param {number} estado */
+const servidorNaoAtende = estado => estado === 429 || (estado >= 500 && estado <= 599);
+
 /**
- * Lança já se a última navegação da página teve resposta 5xx. A mensagem diz «HTTP 5xx», que o
+ * Lança já se a última navegação da página teve resposta 5xx ou 429. A mensagem diz «HTTP 5xx», que o
  * `classificarErro` reconhece como `servico_indisponivel` (503) ou `erro_servidor`.
  * @param {any} page
  * @param {string} onde onde o bot estava, para a mensagem
  */
 function exigirServidorDisponivel(page, onde) {
     const estado = estadoHttpDaPagina(page);
-    if (typeof estado === 'number' && estado >= 500 && estado <= 599) {
+    if (typeof estado === 'number' && servidorNaoAtende(estado)) {
         throw new Error(`servidor indisponível (HTTP ${estado}) ${onde}`);
     }
 }
 
-module.exports = { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina, exigirServidorDisponivel };
+module.exports = { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina, exigirServidorDisponivel, servidorNaoAtende };

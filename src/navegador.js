@@ -10,6 +10,12 @@ const MORTA = /has been closed|target crashed|page crashed|browser has(?: been)?
 /** Os ficheiros que só dão aspeto à página. Os guiões (`script`) nunca se cortam: é um deles que desmarca a outra turma. */
 const SO_ASPETO = new Set(['stylesheet', 'font', 'image', 'media']);
 
+/**
+ * R551: as imagens e as letras são quase metade dos pedidos ao site e nada do que o sniper lê ou carrega depende delas (uma ligação feita só de uma imagem continua
+ * a ter tamanho e a poder carregar-se). Desligam-se no próprio browser: cortá-las pedido a pedido (`route`) desligava também a cache.
+ */
+const SEM_IMAGENS = ['--blink-settings=imagesEnabled=false', '--disable-remote-fonts'];
+
 /** A página (ou o browser) deixou de existir: nada do que se lhe peça volta a funcionar. @param {any} page @param {unknown} [erro] */
 function paginaMorta(page, erro) {
     try { if (page?.isClosed?.()) return true; } catch (_) { return true; }
@@ -99,4 +105,4 @@ function criarNavegador({ lancar, abrirContexto, aoAbrir = () => {}, baseUrl, lo
     };
 }
 
-module.exports = { criarNavegador, paginaMorta };
+module.exports = { criarNavegador, paginaMorta, SEM_IMAGENS };

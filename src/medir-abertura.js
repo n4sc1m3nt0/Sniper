@@ -161,10 +161,10 @@ async function acabar(filho, limiteMs = 10_000) {
  * Uma corrida: o mock abre `atrasoMs` depois de arrancar; o bot entra antes, aquece e espera. Acaba quando todas as UCs ficam prontas, quando o bot
  * sai ou ao fim de `limiteMs`; mata os dois processos e apaga a pasta temporária.
  * `maisConfig` junta campos ao config da corrida (Beta F2: `ordemDasUCs`) e `porUC` à UC com esse nome (Beta F2: `vagasVistas`).
- * @param {{ atrasoMs?: number, ucs?: readonly string[], limiteMs?: number, maisConfig?: Record<string, unknown>, porUC?: Record<string, Record<string, unknown>> }} [opcoes]
- * @returns {Promise<{ aberturaMs: number, medicoes: ReturnType<typeof medicoesDoRegisto>, registo: string[], pasta: string }>}
+ * @param {{ atrasoMs?: number, ucs?: readonly string[], limiteMs?: number, maisConfig?: Record<string, unknown>, porUC?: Record<string, Record<string, unknown>>, doMock?: Record<string, string> }} [opcoes] `doMock` (R551): mais ambiente para o mock (o limite de pedidos, a lentidão)
+ * @returns {Promise<{ aberturaMs: number, medicoes: ReturnType<typeof medicoesDoRegisto>, registo: string[], pasta: string, doServidor: string[] }>}
  */
-async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_000, maisConfig = {}, porUC = {} } = {}) {
+async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_000, maisConfig = {}, porUC = {}, doMock = {} } = {}) {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-medir-abertura-'));
     const porta = await portaLivre();
     const config = { diaExecucao: '2000-01-01', horaExecucao: '00:00:00', timeoutEsperaMinutos: 1, warmupMinutos: 5, keepAliveSegundos: 30,
@@ -172,16 +172,20 @@ async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_
     fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify(config));
     /** @type {string[]} */
     const registo = [];
+    /** @type {string[]} o que o mock escreveu */
+    const doServidor = [];
     let aberturaMs = 0;
     /** @type {import('node:child_process').ChildProcess | null} */
     let bot = null;
-    const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { cwd: pasta, env: { PATH: process.env.PATH ?? '', MOCK_PORT: String(porta), MOCK_DELAY_MS: String(atrasoMs) } });
+    const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { cwd: pasta, env: { PATH: process.env.PATH ?? '', MOCK_PORT: String(porta), MOCK_DELAY_MS: String(atrasoMs), ...doMock } });
     const arranqueMs = Date.now();
     try {
         await new Promise((resolve, reject) => {
             let pronto = false;
             const limite = setTimeout(() => reject(new Error('o mock não arrancou')), 15_000);
+            porLinha(/** @type {any} */ (mock.stderr), l => doServidor.push(l));
             porLinha(/** @type {any} */ (mock.stdout), l => {
+                doServidor.push(l);
                 if (/Inscrições "abriram"/.test(l)) aberturaMs = Date.now();
                 if (!pronto && /\[mock\] A correr em/.test(l)) { pronto = true; clearTimeout(limite); resolve(undefined); }
             });
@@ -202,7 +206,7 @@ async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_
         await Promise.all([acabar(bot), acabar(mock)]);
         fs.rmSync(pasta, { recursive: true, force: true });
     }
-    return { aberturaMs, medicoes: medicoesDoRegisto(registo, ucs), registo, pasta };
+    return { aberturaMs, medicoes: medicoesDoRegisto(registo, ucs), registo, pasta, doServidor };
 }
 
 module.exports = { UCS_DO_MOCK, medicoesDoRegisto, mediana, resumoDasCorridas, linhasDoRelatorio, ambienteDoBot, correrUmaVez, acabar };

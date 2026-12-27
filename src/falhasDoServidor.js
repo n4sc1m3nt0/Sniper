@@ -5,6 +5,7 @@
  * troca, cada repetição espera mais do que a anterior (regra 4: nunca em ciclo no «Gravar»), e a lista lê-se outra vez antes dela.
  * Guarda-se no `ciclo`, só em memória; no `estado.json` fica apenas `passageira`, na UC «incerta» a que diz respeito.
  */
+const { servidorNaoAtende } = require('./estadoHttp');
 const { exigirLeitura } = require('./turmaNaLista');
 
 /** R546 (D472): as primeiras repetições são logo a seguir; a partir da 3.ª falha seguida, espera-se 20 s, 40 s, 80 s, até 2 minutos. */
@@ -14,12 +15,12 @@ const ESPERA_MAXIMA_MS = 120_000;
 const esperaDaRecusada = (/** @type {number} */ vezes) => (vezes < FALHAS_SEM_ESPERA ? 0 : Math.min(ESPERA_MAXIMA_MS, ESPERA_MS * 2 ** (vezes - FALHAS_SEM_ESPERA)));
 
 /**
- * O servidor respondeu ao «Gravar» desta UC. Um 5xx é uma falha dele; qualquer outra resposta quer dizer que aceitou o pedido.
+ * O servidor respondeu ao «Gravar» desta UC. Um 5xx é uma falha dele, e um 429 (R551) nem chegou a tratar o pedido; qualquer outra resposta quer dizer que aceitou o pedido.
  * @param {any} ciclo @param {string} nomeUc @param {number | null | undefined} status
  * @returns {boolean} se foi uma falha do servidor
  */
 function anotarResposta(ciclo, nomeUc, status) {
-    if (Number(status) >= 500) return true;
+    if (servidorNaoAtende(Number(status))) return true;
     (ciclo.gravacoesRespondidas ||= new Set()).add(nomeUc);
     ciclo.falhasDoServidor?.delete(nomeUc);
     return false;

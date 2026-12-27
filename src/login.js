@@ -7,6 +7,7 @@
 // R547: lê-se a cada login, e não ao carregar o módulo: um teste que carregava isto antes de apontar para o mock ia bater ao site verdadeiro.
 const enderecoDoSite = () => process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const { observarEstadoHttp, exigirServidorDisponivel } = require('./estadoHttp');
+const { vezDeConsultar } = require('./ritmo');
 
 /**
  * R543 (D468): o site da universidade, por https, ou um simulador nesta máquina. Um MOCK_BASE_URL perdido no ambiente ou no `.env` nunca
@@ -38,6 +39,7 @@ async function loginAutomatico(page, utilizador, password) {
     // R547: a segunda rede. O `node --test` marca os processos dele (e os que eles lançam); num teste nunca se escreve uma palavra-passe no site verdadeiro.
     // Só trava um browser a sério: os dublês dos testes não têm `context()`.
     if (process.env.NODE_TEST_CONTEXT && new URL(base).protocol === 'https:' && typeof page.context === 'function') throw new Error('Isto é um teste: o login só pode ir para o simulador, nunca para o site verdadeiro.');
+    await vezDeConsultar(page);
     await page.goto(`${base}/nonio/security/login.do`, {
         waitUntil: 'domcontentloaded'
     });
@@ -85,9 +87,11 @@ async function irParaListaDeInscricoes(page) {
     exigirServidorDisponivel(page, 'na página inicial, antes de «Inscrições em Turmas»');
     // exact:true evita colisão com um link de "breadcrumb" que também
     // contém este texto (ex: "❯ Inscrições em Turmas") depois da 1ª visita.
+    await vezDeConsultar(page);
     await page.getByRole('link', { name: 'Inscrições em Turmas', exact: true }).click();
     await page.waitForLoadState('domcontentloaded');
     exigirServidorDisponivel(page, 'depois de «Inscrições em Turmas», antes de «Selecionar»');
+    await vezDeConsultar(page);
     await page.getByRole('link', { name: 'Selecionar', exact: true }).click();
     await page.waitForLoadState('domcontentloaded');
     await selecionarPeriodoTodos(page);

@@ -11,7 +11,9 @@ const { escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
 const { classificarErro } = require('./erros');
 const { calcularBackoff } = require('./resiliencia');
 const { comLimite } = require('./limite');
-const { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina } = require('./estadoHttp');
+const { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina, servidorNaoAtende } = require('./estadoHttp');
+
+const { vezDeConsultar, foiPausaPedida } = require('./ritmo');
 
 const PASTA_SCREENSHOTS = 'screenshots';
 /** R546: uma captura espera pelas letras da página; se não chegarem, eram 20 s perdidos a cada erro. */
@@ -132,6 +134,7 @@ async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff =
     observarEstadoHttp(page);
     for (let i = 1; i <= tentativas; i++) {
         try {
+            await vezDeConsultar(page);
             const timeoutPagina = Math.max(100, Math.min(20000, Number(page.__inforestudanteTimeoutMs) || 20000));
             const resposta = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutPagina });
             if (resposta && typeof resposta.status === 'function') {
@@ -139,6 +142,7 @@ async function navegarComRetries(page, url, log, tentativas = 3, opcoesBackoff =
             }
             return;
         } catch (err) {
+            if (foiPausaPedida(err)) throw err; // repetir já era o que o site pediu para não fazer
             log(`  Falha ao navegar (tentativa ${i}/${tentativas}): ${/** @type {Error} */ (err).message}`);
             if (i === tentativas) throw err;
             const esperaMs = calcularBackoff(i, opcoesBackoff);
@@ -170,7 +174,7 @@ async function classificarEstadoPagina(page) {
 
     // R546: a página que o servidor deu com erro, ou a do login, não é a da UC. Fora isso, se a coluna ou as caixas de «Inscrever» lá estão, está aberta, digam os
     // avisos o que disserem: «manutenção no próximo domingo» ou uma «sala 503» faziam o bot ficar a olhar para uma página aberta até ao fim.
-    if (statusHttp >= 500 && statusHttp <= 599) return 'servico_indisponivel';
+    if (servidorNaoAtende(statusHttp)) return 'servico_indisponivel';
     if (/login|autentica[cç][aã]o/i.test(url)) return 'sessao_expirada';
 
     let temColunaInscrever = false;
@@ -257,6 +261,7 @@ async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
         log(`  ATENÇÃO: encontrei ${linhasValidas.length} linhas diferentes que parecem corresponder ao nome "${uc.nome}" — a usar a primeira. Confirma que não há duas UCs com nomes parecidos na lista.`);
     }
 
+    await vezDeConsultar(page);
     await linhasValidas[0].getByRole('link', { name: 'Inscrições', exact: true }).click();
     await page.waitForLoadState('domcontentloaded');
     return true;
@@ -322,6 +327,7 @@ async function garantirNaListaDeInscricoes(page, log) {
         .or(page.locator('input[type="submit"][value="Voltar"]'));
 
     if (await botaoVoltar.count() > 0) {
+        await vezDeConsultar(page);
         await botaoVoltar.first().click();
         await page.waitForLoadState('domcontentloaded');
         exigirSessao(page);

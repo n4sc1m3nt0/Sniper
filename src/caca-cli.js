@@ -23,6 +23,8 @@ const { recusarSeAgendadorAtivo } = require('./lock');
 const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
 const { caminhoSaida } = require('./saidas');
 const { instalarHandlersShutdown } = require('./shutdown');
+const { SEM_IMAGENS } = require('./navegador');
+const { criarRitmo } = require('./ritmo');
 const { cacar, CODIGO_ABERTURA_NOVA, CODIGO_ORDENS_NOVAS } = require('./cacaAsVagas');
 const { opcaoNoDisco } = require('./depoisDaHoraH');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
@@ -68,16 +70,17 @@ function aberturaPorVir(config, agora) {
 
 /**
  * Abre o browser, entra e devolve o que a caça sabe fazer nele.
- * @param {{ config: any, estado: any, simular: boolean, log: (m: string) => void, aoAbrir?: (browser: import('playwright').Browser) => void, limiteDosConflitosMs?: number }} p
+ * @param {{ config: any, estado: any, simular: boolean, log: (m: string) => void, ritmo?: ReturnType<typeof criarRitmo>, aoAbrir?: (browser: import('playwright').Browser) => void, limiteDosConflitosMs?: number }} p
  * @returns {Promise<import('./cacaAsVagas').Sessao>}
  */
-async function abrirSessao({ config, estado, simular, log, aoAbrir = () => {}, limiteDosConflitosMs = 30_000 }) {
+async function abrirSessao({ config, estado, simular, log, ritmo, aoAbrir = () => {}, limiteDosConflitosMs = 30_000 }) {
     const { executarInscricao, fecharResultado, verConflitosNoFim } = require('./inscrever'); // só aqui: lê o modo de gravação ao carregar
-    const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
+    const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false', args: SEM_IMAGENS });
     aoAbrir(browser);
     try {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
         const page = await contexto.newPage(); // uma aba só (regra 5)
+        ritmo?.ligar(page); // R551: uma sessão nova não esquece o que o site pediu
         page.on('dialog', d => { log(`Pop-up do site: «${d.message()}».`); d.accept().catch(() => {}); });
         const entrar = async () => {
             await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
@@ -178,9 +181,11 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
     const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser: async () => { await browser?.close(); } });
     try {
         const estado = carregarEstado();
+        const ritmo = criarRitmo({ baseUrl: process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt', log });
         const r = await cacar({
+            pausaPedidaMs: ritmo.faltaMs,
             ucs: config.unidadesCurriculares, registoDe: nome => estado.ucs[nome],
-            abrir: () => abrirSessao({ config, estado, simular, log, aoAbrir: b => { browser = b; } }),
+            abrir: () => abrirSessao({ config, estado, simular, log, ritmo, aoAbrir: b => { browser = b; } }),
             inscreverSozinho: op.inscrever, simular, intervaloMs: op.intervaloSegundos * 1000, umaVez: op.umaVez,
             duracaoMs: agendador ? Math.max(0, agendador.ateMs - Date.now()) : op.dias * 86_400_000, folgaDepoisDeAvisarMs: FOLGA_DEPOIS_DE_AVISAR_MS,
             avisarDoFim: !agendador, // o agendador sabe o que vem a seguir, e é ele que o diz

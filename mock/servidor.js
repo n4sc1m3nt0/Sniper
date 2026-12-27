@@ -30,6 +30,7 @@
  *   sessao-expirada, sessao-ao-gravar, 503, multiplos-separadores, vaga-esgotada, caos,
  *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma, nao-pre-marca,
  *   503-apos-recusa (com vaga-esgotada: depois da recusa, os MOCK_LISTA_503_N GET seguintes à lista e os MOCK_UC_503_N à página da UC respondem 503; 0 por omissão)
+ * R551: MOCK_LIMITE_POR_SEGUNDO (429 acima disso), MOCK_RETRY_AFTER (o prazo do 429, em segundos), MOCK_429_AO_GRAVAR (os primeiros N) e MOCK_LENTO_MS.
  * Temporizações: MOCK_VAGA_ESGOTA_MS (0, imediato), MOCK_SESSAO_EXPIRA_MS (3000),
  * MOCK_CRASH_APOS_MS (1500). `ja-inscrita` usa MOCK_INSCRITAS para semear
  * a turma previamente gravada, por exemplo: {"am1":"TP1"}.
@@ -56,6 +57,12 @@ const MOCK_VAGA_ESGOTA_MS = Number(process.env.MOCK_VAGA_ESGOTA_MS ?? 0);
 const MOCK_SESSAO_EXPIRA_MS = Number(process.env.MOCK_SESSAO_EXPIRA_MS ?? 3000);
 const MOCK_CRASH_APOS_MS = Number(process.env.MOCK_CRASH_APOS_MS || 1500);
 const MOCK_GRAVAR_DELAY_MS = Number(process.env.MOCK_GRAVAR_DELAY_MS || 0);
+const MOCK_LIMITE_POR_SEGUNDO = Number(process.env.MOCK_LIMITE_POR_SEGUNDO || 0); // R551: acima disto responde 429; 0 = sem limite
+const MOCK_RETRY_AFTER = process.env.MOCK_RETRY_AFTER; // o prazo do 429, em segundos; sem ele, não se diz
+const MOCK_LENTO_MS = Number(process.env.MOCK_LENTO_MS || 0); // cada resposta demora isto
+/** @type {number[]} */
+const pedidosRecentes = [];
+let recusadosAoGravar = Number(process.env.MOCK_429_AO_GRAVAR || 0); // os primeiros «Gravar» levam 429
 const MOCK_CHAOS_PERCENT = Math.max(0, Math.min(100, Number(process.env.MOCK_CHAOS_PERCENT || 10)));
 let caosEstado = Number(process.env.MOCK_CHAOS_SEED || 20261123) >>> 0;
 function aleatorioCaos() {
@@ -423,6 +430,18 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (MODO !== 'gerado') return enviar('Modo mock desconhecido.', 500);
 
+    const demasiados = () => {
+        console.warn(`[mock] 429 em ${req.method} ${pathname}`);
+        return enviar(pagina('Demasiados pedidos', '<h1>Demasiados pedidos</h1>'), 429, MOCK_RETRY_AFTER ? { 'Retry-After': MOCK_RETRY_AFTER } : {});
+    };
+    if (MOCK_LIMITE_POR_SEGUNDO) {
+        const agora = Date.now();
+        while (pedidosRecentes.length && agora - pedidosRecentes[0] >= 1000) pedidosRecentes.shift();
+        if (pedidosRecentes.length >= MOCK_LIMITE_POR_SEGUNDO) return demasiados();
+        pedidosRecentes.push(agora);
+    }
+    if (MOCK_LENTO_MS) await new Promise(r => setTimeout(r, MOCK_LENTO_MS));
+
     if (temCenario('caos') && pathname !== '/nonio/security/login.do' && aleatorioCaos() * 100 < MOCK_CHAOS_PERCENT) {
         console.warn(`[mock] Caos injetado: HTTP 503 em ${pathname} (seed ${process.env.MOCK_CHAOS_SEED || 20261123}).`);
         return enviar(pagina('Manutenção aleatória (caos)', '<h1>503 Serviço temporariamente indisponível</h1><p>Falha aleatória de ensaio.</p>'), 503, { 'Retry-After': '1' });
@@ -483,6 +502,7 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/nonio/gravar.do' && req.method === 'POST') {
+        if (recusadosAoGravar > 0) { recusadosAoGravar--; return demasiados(); }
         const slug = /** @type {string} */ (query.get('id'));
         const body = await lerCorpo(req, res);
         if (body === null) return; // C5.4g: acima de 1 MB já respondeu 413

@@ -282,6 +282,20 @@ test('C1.1: uma gravação que não se confirma deixa a UC «incerta», sem tent
     assert.equal(r.logs.filter(l => /Selecionei a checkbox/.test(l)).length, 1, 'selecionou uma 2.ª turma sem reconciliar');
 });
 
+test('R551: um 429 ao «Gravar» é o servidor sem mãos a medir: vê-se a lista e repete-se, sem contar para o limite de gravações', { timeout: 120000 }, async (t) => {
+    if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
+    process.env.MOCK_429_AO_GRAVAR = '1';
+    try {
+        const r = await correrContraMock([{ opcoes: ['TP1', 'TP2'] }, { opcoes: ['TP1', 'TP2'] }]);
+        assert.equal(r.resultados[0].fase, 'incerta');
+        assert.equal(r.resultados[0].passageira, true, JSON.stringify(r.resultados[0]));
+        assert.equal(r.resultado.sucesso, true, JSON.stringify(r.resultado));
+        assert.equal(r.resultado.turma, 'TP1');
+        assert.equal(r.gravacoes, 1);
+        assert.equal(r.noDisco.fase, 'confirmada');
+    } finally { delete process.env.MOCK_429_AO_GRAVAR; }
+});
+
 test('C1.1: «incerta» + a lista mostra só metade das turmas → não regrava e pede verificação manual', { timeout: 120000 }, async (t) => {
     if (!(await browserDisponivel())) { t.skip('browser indisponível'); return; }
     const perfis = { PL: ['PL10'], TP: ['TP1'] };

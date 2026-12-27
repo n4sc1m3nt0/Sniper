@@ -841,6 +841,11 @@
       "ramos": 90,
       "ramosCobertos": 27
     },
+    "src/ritmo.js": {
+      "linhas": 100,
+      "ramos": 94.8,
+      "ramosCobertos": 74
+    },
     "src/rotacaoLog.js": {
       "linhas": 93.5,
       "ramos": 87.5,

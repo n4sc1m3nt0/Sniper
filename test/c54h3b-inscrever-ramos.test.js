@@ -14,6 +14,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const RAIZ = path.join(__dirname, '..');
+const { SEM_IMAGENS } = require('../src/navegador');
 const CONFIG = {
     diaExecucao: '2027-02-15', horaExecucao: '11:00:00', timeoutEsperaMinutos: 1, warmupMinutos: 5, keepAliveSegundos: 30, conflitosReserva: 'avisar',
     unidadesCurriculares: [{ nome: 'UC Um', opcoes: ['T1', 'T2'] }, { nome: 'UC Dois', opcoes: ['T3'] }],
@@ -400,6 +401,27 @@ test('C5.4h3b: lista ilegível ou com outra turma e o feed a lançar: não confi
     assert.equal(x.r.fase, 'incerta');
 });
 
+test('R551: durante a pausa que o site pediu não se clica em «Gravar» nem se regista a gravação; depois dela, sim', async () => {
+    const { criarRitmo } = require('../src/ritmo');
+    let mono = 0, cliques = 0, antes = 0;
+    /** @type {any} */ let ouvir;
+    const b = { ...botao, or: () => b, first: () => b, click: async () => { cliques++; } };
+    const pagina = { ...PAGINA, locator: () => b, getByRole: () => b, on: (/** @type {string} */ n, /** @type {any} */ f) => { if (n === 'response') ouvir = f; } };
+    criarRitmo({ baseUrl: 'http://falso', monotono: () => mono, dormir: async ms => { mono += ms; } }).ligar(pagina);
+    ouvir({ request: () => ({ url: () => 'http://falso/nonio/', resourceType: () => 'document' }), status: () => 429, headers: () => ({ 'retry-after': '30' }) });
+    await assert.rejects(real.clicarConfirmar(pagina, () => {}, () => { antes++; }), /pediu uma pausa; faltam 30 s/);
+    assert.deepEqual([cliques, antes], [0, 0]);
+    mono = 30_000;
+    assert.equal(await real.clicarConfirmar(pagina, () => {}, () => { antes++; }), true);
+    assert.deepEqual([cliques, antes], [1, 1]);
+});
+
+test('R551: ao arrancar, a tentativa seguinte espera o que o site pediu', () => {
+    const p = programa({ auth: true, cenario: { navegacoesFalhadas: 1, pausaPedidaMs: 1700 } });
+    assert.equal(p.codigo, 0, p.erro);
+    assert.match(p.saida, /Tento outra vez daqui a 1\.7 s/);
+});
+
 // ---- `main` e a linha de comandos, como programa ----
 
 /** Pré-carga do filho: troca o que tocaria no browser, no site ou na rede. Corre no filho, sem ver nada deste ficheiro. */
@@ -417,7 +439,7 @@ function preCarga() {
     /** @type {any} */
     let controller = null;
     const pw = require(`${R}/node_modules/playwright`);
-    const pagina = { url: () => cen.urlDaPagina || 'http://falso/nonio/', pause: async () => nota('pause'), isClosed: () => false, close: async () => {} };
+    const pagina = { on: () => {}, url: () => cen.urlDaPagina || 'http://falso/nonio/', pause: async () => nota('pause'), isClosed: () => false, close: async () => {} };
     const browser = {
         isConnected: () => true,
         newContext: async (/** @type {any} */ o) => { nota('newContext', o === undefined ? 'sem-opcoes' : o); return { newPage: async () => pagina, route: async () => {} }; },
@@ -444,6 +466,7 @@ function preCarga() {
         if (cen.recuperarNoWarmup) nota('recuperou', await o.recuperarSessao().then(() => 'sim', (/** @type {any} */ e) => `${e.code} ${e.message}`));
         if (cen.reabrirNoWarmup) nota('reabriu', await o.reabrir(Object.assign(new Error('presa'), { code: cen.reabrirNoWarmup })).then(() => 'sim', (/** @type {Error} */ e) => e.message));
     };
+    if (cen.pausaPedidaMs) m('ritmo').criarRitmo = () => ({ faltaMs: () => cen.pausaPedidaMs, pausaMs: () => 0, ligar: () => {} });
     m('telemetria').instrumentarPedidos = () => ({ metricas: { pedidos: 1 }, ligar: () => nota('ligar'), finalizar: async () => nota('finalizarPedidos') });
     m('latencia').instrumentarLatencia = () => ({ metricas: { latencias: 1 }, ligar: () => {} });
     m('shutdown').instalarHandlersShutdown = (/** @type {any} */ o) => { controller = o.controller; return { sinal: cen.sinal, remover: () => nota('removerHandlers') }; };
@@ -502,7 +525,7 @@ const RESULTADOS = [{ uc: 'UC Um', turma: 'T1', sucesso: true, simulado: true },
 test('C5.4h3b: main em simulação, com sessão guardada: abre o browser, corre o ciclo, escreve o resumo e os ficheiros, notifica e fecha', () => {
     const p = programa({ auth: true, cenario: { resultados: RESULTADOS } });
     assert.equal(p.codigo, 0, p.erro);
-    assert.deepEqual(p.dados('launch'), [{ headless: false }]);
+    assert.deepEqual(p.dados('launch'), [{ headless: false, args: SEM_IMAGENS }], 'R551: sem imagens nem letras');
     assert.deepEqual(p.dados('newContext'), [{ storageState: 'auth.json' }]);
     assert.deepEqual(p.dados('navegar'), ['http://127.0.0.1:9/nonio/']);
     assert.deepEqual(p.dados('login'), [], 'a sessão guardada servia: sem login');
@@ -643,7 +666,7 @@ test('C5.4h3b: o modo aparece no arranque: `DRY_RUN=false` diz «GRAVAÇÃO REAL
     let p = programa({ env: { DRY_RUN: 'false' } });
     assert.match(p.saida, /Modo: GRAVAÇÃO REAL\./);
     assert.match(p.dados('pushSemAguardar')[0][1], /modo GRAVAÇÃO REAL/);
-    assert.deepEqual(p.dados('launch'), [{ headless: false }], 'só o dublê abriu');
+    assert.deepEqual(p.dados('launch'), [{ headless: false, args: SEM_IMAGENS }], 'só o dublê abriu');
     p = programa({ env: { DRY_RUN: '' } });
     assert.match(p.saida, /Modo: SIMULAÇÃO/);
     assert.match(p.saida, /AVISO: DRY_RUN não está definido: SIMULAÇÃO/);
@@ -653,7 +676,7 @@ test('C5.4h3b: o modo aparece no arranque: `DRY_RUN=false` diz «GRAVAÇÃO REAL
 });
 
 test('C5.4h3b: `HEADLESS=true` abre o browser sem janela', () => {
-    assert.deepEqual(programa({ env: { HEADLESS: 'true' } }).dados('launch'), [{ headless: true }]);
+    assert.deepEqual(programa({ env: { HEADLESS: 'true' } }).dados('launch'), [{ headless: true, args: SEM_IMAGENS }]);
 });
 
 test('C5.4h3b: com o sinal de paragem dado em cada ponto, o programa para aí, fecha o browser e não corre mais nada nem notifica o resultado', () => {

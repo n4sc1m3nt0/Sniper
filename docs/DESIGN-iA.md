@@ -32,7 +32,7 @@ E um limite **técnico**, que não é vontade de ninguém: **não gravar sem hav
 | Antes (R193) | Agora |
 | --- | --- |
 | Armar a gravação real ficava fora do iA | **O iA arma** (`DRY_RUN=false`) dentro do seu fluxo. Quem grava é o bot (`agendar`, `inscrever`), que o iA arma e agenda (D209) |
-| «Não contorna limites» | **Sem limite de pedidos** (D216, R195): o teto de 10 por segundo foi removido do código (`src/limitePedidos.js` já não existe); a velocidade é um objetivo do produto |
+| «Não contorna limites» | **Sem limite de pedidos** (D216, R195): o teto de 10 por segundo foi removido do código (`src/limitePedidos.js` já não existe); a velocidade é um objetivo do produto. Desde a R551 (D479) o ritmo adapta-se ao servidor e cumpre a pausa que ele pedir |
 | «Uma conta, sem paralelo» | **Continua assim, por decisão do dono (R195):** o Sniper serve para a pessoa se inscrever a si própria; **várias contas não são permitidas**. Os perfis do C3.6 são cenários da mesma pessoa |
 | A troca de turma só com evidência e «sim» | **O iA pode fazer a troca** (D213). Falta saber o que o site faz ao substituir (G-4): é dependência técnica |
 | «Contornar proteções do site» proibido | Deixou de estar proibido nas regras. Hoje não há nenhum captcha no fluxo; se aparecer um, o bot pára e avisa, e **não está planeado nenhum mecanismo para o derrotar** |

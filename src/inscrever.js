@@ -21,7 +21,8 @@ const { janelaAntesMs } = require('./calibracao');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { criarRelogioCorrigido } = require('./saltoDoRelogio');
 const { pausaDoArranque } = require('./pausaEntreRondas');
-const { criarNavegador } = require('./navegador');
+const { criarNavegador, SEM_IMAGENS } = require('./navegador');
+const { criarRitmo, vezDeGravar } = require('./ritmo');
 const { comLimite, ficouPreso } = require('./limite');
 const { instrumentarPedidos } = require('./telemetria');
 const { instrumentarLatencia } = require('./latencia');
@@ -483,6 +484,7 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
         log('  [DRY RUN] Não cliquei realmente em "Gravar".');
         return true;
     }
+    await vezDeGravar(page); // R551: só o que o site pediu; antes de a fase «gravada» ir para o disco
     if (antesDoClique) await antesDoClique(); // C1.1: a fase «gravada» e a evidência vão para o disco ANTES do clique
     /** @type {any} */
     let erroClique = null;
@@ -765,10 +767,11 @@ async function main({ saida = () => {} } = {}) {
     const metricasPedidos = instrumentarPedidos();
     const medidorLatencia = instrumentarLatencia(null, { log });
     const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
+    const ritmo = criarRitmo({ baseUrl: BASE_URL, log }); // R551: um para a execução toda; uma página nova não esquece o que o site pediu
     let houvePagina = false;
     // R546 (D470): uma ÚNICA aba (o InforEstudante bloqueia várias na mesma sessão), mas que se reabre sozinha se morrer ou ficar presa.
     const navegador = criarNavegador({
-        lancar: () => chromium.launch({ headless: HEADLESS }),
+        lancar: () => chromium.launch({ headless: HEADLESS, args: SEM_IMAGENS }),
         abrirContexto: async browser => {
             if (!fs.existsSync('auth.json')) return browser.newContext();
             try { return await browser.newContext({ storageState: 'auth.json' }); } catch (erro) {
@@ -777,7 +780,7 @@ async function main({ saida = () => {} } = {}) {
                 return browser.newContext();
             }
         },
-        aoAbrir: p => { houvePagina = true; metricasPedidos.ligar(p); medidorLatencia.ligar(p); },
+        aoAbrir: p => { houvePagina = true; metricasPedidos.ligar(p); medidorLatencia.ligar(p); ritmo.ligar(p); },
         baseUrl: BASE_URL,
         sinal: controller.signal,
         log
@@ -825,7 +828,7 @@ async function main({ saida = () => {} } = {}) {
             try { page = await comLimite(entrarNoSite(), LIMITE_DE_ENTRAR_MS, 'entrar no site'); } catch (erro) {
                 if (controller.signal.aborted) return;
                 const { message, fatal } = /** @type {any} */ (erro);
-                const pausaMs = pausaDoArranque({ tentativa: tentativas, faltaMs: faltaMs() });
+                const pausaMs = Math.max(pausaDoArranque({ tentativa: tentativas, faltaMs: faltaMs() }), Math.ceil(ritmo.faltaMs()));
                 if (fatal || loginFoiRecusado(erro) || SEM_BROWSER.test(message) || pausaMs >= restaMs()) throw erro;
                 log(`Ainda não consegui entrar no site (tentativa ${tentativas}): ${message.split('\n')[0]}. Tento outra vez daqui a ${pausaMs / 1000} s.`);
                 await aprenderCom(erro);
@@ -851,6 +854,7 @@ async function main({ saida = () => {} } = {}) {
                 alvoMs: alvoWarmup - janelaAntes, // Beta B3: as rondas começam antes de H, para cobrir o erro do relógio (R526: janela calibrada)
                 offsetMs: desvioMs,
                 agora: relogio.agora,
+                pausaPedidaMs: ritmo.faltaMs,
                 intervaloMs: Math.max(15, Number(process.env.INFORESTUDANTE_KEEPALIVE_SEGUNDOS) || 30) * 1000,
                 signal: controller.signal,
                 recuperarSessao: () => semInsistir(async () => {
@@ -878,7 +882,7 @@ async function main({ saida = () => {} } = {}) {
         resultados = await processarTodasSequencialmente(page, ucsPorOrdem, {
             log, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: desvioMs, agora: relogio.agora,
             timeoutEsperaMs: tentativas > 1 ? Math.max(10_000, restaMs()) : timeoutEsperaMs, // um arranque demorado não empurra o fim da janela
-            loginAceite, aposLogin: guardarSessaoNova, leituraObrigatoria: estadoPerdido,
+            loginAceite, ritmo, aposLogin: guardarSessaoNova, leituraObrigatoria: estadoPerdido,
             reabrir: async erro => {
                 await aprenderCom(erro);
                 page = await navegador.abrir();

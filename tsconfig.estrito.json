@@ -125,6 +125,7 @@
     "src/compatibilidade-cli.js",
     "src/medir-abertura.js",
     "src/medir-abertura-cli.js",
+    "src/ritmo.js",
     "src/ordemDasUCs.js",
     "src/versaoNoDisco.js",
     "src/ensaioGeral.js",

@@ -171,6 +171,8 @@ O bot recusa-se a arrancar enquanto houver campos com `PREENCHER` no `config.jso
 
 ### Cenários de falha do mock
 
+Para ensaiar um servidor com limites: `MOCK_LIMITE_POR_SEGUNDO` (acima disso responde 429), `MOCK_RETRY_AFTER` (o prazo que ele pede, em segundos), `MOCK_429_AO_GRAVAR` (quantos «Gravar» recusa primeiro) e `MOCK_LENTO_MS` (a demora de cada resposta).
+
 O mock pode simular falhas isoladas ou combinadas com `MOCK_CENARIOS` (valores separados por vírgulas):
 
 | Cenário | Comportamento |
@@ -288,6 +290,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── navegador.js / limite.js # o browser que se reabre sozinho e as esperas com limite
 │   ├── nucleo.js               # navegação, deteção de linhas de turma, screenshots
 │   ├── warmup.js / relogio.js  # sessão aquecida e relógio alinhado com o servidor
+│   ├── ritmo.js                # o ritmo dos pedidos: adapta-se ao servidor e cumpre a pausa que ele pedir
 │   ├── saltoDoRelogio.js       # dá pelos acertos do relógio do computador e mantém a contagem certa
 │   ├── preflight.js            # verificações prévias opcionais de login e ntfy
 │   ├── otimizar.js             # sugestão de opções sem conflito
