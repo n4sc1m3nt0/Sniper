@@ -19,19 +19,20 @@ const CASO = retrato([
     uc('2', 'Beta', [turma('TP1', [ev(14, '11:00', '13:00')]), turma('TP2', [ev(15, '15:00', '17:00')])]),
 ]);
 
-test('alternativas que se sobrepõem entre UCs: a proposta retira a da UC seguinte e diz porquê', () => {
+test('alternativas que se sobrepõem entre UCs: a da UC seguinte deixa de ser alternativa segura e vai para o fim (R557)', () => {
     const p = /** @type {any} */ (propostaDeTurmas(CASO));
     assert.equal(p.estado, 'ok');
     assert.deepEqual(p.escolhas.map(e => [e.uc, e.codigo, e.alternativas.map(a => a.codigo)]), [['Alfa', 'TP1', ['TP2']], ['Beta', 'TP1', []]]);
     assert.deepEqual(p.retiradas.map(r => [r.uc, r.codigo, r.com]), [['Beta', 'TP2', 'Alfa TP2']]);
-    assert.deepEqual(p.config.unidadesCurriculares, [{ nome: 'Alfa', opcoes: ['TP1', 'TP2'] }, { nome: 'Beta', opcoes: ['TP1'] }]);
+    assert.deepEqual(p.config.unidadesCurriculares, [{ nome: 'Alfa', opcoes: ['TP1', 'TP2'] }, { nome: 'Beta', opcoes: ['TP1', 'TP2'] }]);
+    assert.deepEqual(p.config.choques, { 'Alfa|TP2': ['Beta|TP2'] });
 });
 
-test('a config da proposta fica sem nenhuma cadeia com sobreposições', () => {
+test('a config da proposta fica sem nenhuma cadeia com sobreposições que o bot não saiba evitar', () => {
     const p = /** @type {any} */ (propostaDeTurmas(CASO));
     const porNome = new Map(CASO.ucs.map(u => [u.nome, u]));
     const dados = p.config.unidadesCurriculares.map((/** @type {any} */ c) => ({ nome: c.nome, opcoes: c.opcoes.map((/** @type {string} */ cod) => ({ codigo: cod, eventos: porNome.get(c.nome).turmas.find(t => t.codigo === cod).eventos })) }));
-    assert.equal(cadeiasDeRecurso(dados, []).seguro, true);
+    assert.equal(cadeiasDeRecurso(dados, [], require('../src/choques').lerChoques(p.config)).seguro, true);
 });
 
 test('sem conflitos entre alternativas: nada é retirado', () => {

@@ -244,3 +244,15 @@ test('com uma abertura por vir recusa arrancar, sem abrir o site', { timeout: 60
     assert.equal(r.codigo, 1);
     assert.match(r.texto, /Tens uma abertura marcada/);
 });
+
+test('557: uma vaga que choca com uma turma que já tens não se tenta nem se avisa; as outras seguem', async () => {
+    const { lerChoques } = require('../src/choques');
+    const op = { ucs: [UC, { nome: 'UC C', opcoes: ['TP1'] }], choques: lerChoques({ choques: { 'UC A|TP2': ['UC C|TP1'] } }), resultado: () => ({ sucesso: true, turma: 'TP3' }) };
+    const lista = { 'UC C': 'TP1' };
+    const so = await cenario([{ lista, vagas: { 'UC A': ['TP2'] } }, { lista, vagas: { 'UC A': ['TP2'] } }], op);
+    assert.deepEqual([so.gravou, so.avisos], [[], []]);
+    const outra = await cenario([{ lista, vagas: { 'UC A': ['TP2', 'TP3'] } }, { lista: { ...lista, 'UC A': 'TP3' } }], op);
+    assert.deepEqual(outra.gravou, ['UC A']);
+    const livre = await cenario([{ lista: {}, vagas: { 'UC A': ['TP2'] } }, { lista: {}, vagas: {} }], op);
+    assert.deepEqual(livre.gravou, ['UC A'], 'sem a turma da outra, a vaga serve');
+});

@@ -25,6 +25,7 @@ const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('
 const { lerIcs } = require('./leitorIcs');
 const { TIPO_DE_TURMA } = require('./turmaNaLista');
 const { faseDaUC, ucsDoAlvo } = require('./situacao');
+const { paresQueChocam, chave } = require('./choques');
 
 // Beta D1: sem o motivo da ordem, uma escolha sem preferências que pesem ficava sem motivo nenhum; diz-se isso mesmo.
 const NENHUMA_PREFERENCIA = 'nenhuma preferência pesou nesta escolha';
@@ -38,7 +39,7 @@ const ORCAMENTO_DE_NOS = 300000;
 /**
  * @typedef {import('./retrato').UCDoRetrato} UCDoRetrato
  * @typedef {{ codigo: string, horario: string | null, vagas: number | null, estado: string | null, motivos: string[] }} Alternativa
- * @typedef {{ uc: string, tipo: string, codigo: string | null, horario: string | null, vagas: number | null, estado: string | null, motivos: string[], alternativas: Alternativa[] }} Escolha
+ * @typedef {{ uc: string, tipo: string, codigo: string | null, horario: string | null, vagas: number | null, estado: string | null, motivos: string[], alternativas: Alternativa[], condicionais: Alternativa[] }} Escolha
  * @typedef {{ a: string, b: string, dia: string, horaA: string, horaB: string, vezes: number, primeira: string }} Sobreposicao
  */
 
@@ -55,6 +56,20 @@ function alternativas(/** @type {any[]} */ grupos, /** @type {any[]} */ escolhid
         return { o, ordem, r };
     }).filter((/** @type {{ r: import('./otimizador').Resultado }} */ { r }) => r.conflitos === 0).sort((/** @type {any} */ x, /** @type {any} */ y) => x.r.pontuacao - y.r.pontuacao || x.ordem - y.ordem)
         .map((/** @type {{ o: any, r: import('./otimizador').Resultado }} */ { o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: comMotivo(r.opcoes[0].motivos) }));
+}
+
+/**
+ * R557 (D483): as turmas que chocam com outra escolha, ou com uma alternativa dela, mas que cabem ao lado do que não muda. Vão para o fim da lista: à hora, o
+ * bot usa-as se a turma com que chocavam não tiver ficado. Primeiro as que chocam com menos escolhas, depois pelas preferências.
+ */
+function condicionais(/** @type {any} */ grupo, /** @type {any[]} */ escolhidas, /** @type {number} */ i, /** @type {Set<string>} */ jaLa, /** @type {any[]} */ inscritas, /** @type {any} */ preferencias) {
+    if (grupo.fixa) return [];
+    return grupo.curso.opcoes.filter((/** @type {any} */ o) => !jaLa.has(o.codigo) && conflitos(o.eventos, inscritas).length === 0).map((/** @type {any} */ o, /** @type {number} */ ordem) => {
+        const r = otimizarOpcoes([{ nome: grupo.curso.nome, opcoes: [o] }], inscritas, preferencias);
+        const chocam = escolhidas.filter((x, j) => j !== i && conflitos(o.eventos, x.eventos).length > 0).length;
+        return { o, ordem, chocam, r };
+    }).sort((/** @type {any} */ x, /** @type {any} */ y) => x.chocam - y.chocam || x.r.pontuacao - y.r.pontuacao || x.ordem - y.ordem)
+        .map((/** @type {any} */ { o, r }) => ({ codigo: o.codigo, horario: o.turma.horario, vagas: o.turma.vagas, estado: o.turma.estado, motivos: comMotivo(r.opcoes[0].motivos) }));
 }
 
 /**
@@ -154,10 +169,12 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     const eventosDe = (/** @type {number} */ i, /** @type {string} */ codigo) => grupos[i].curso.opcoes.find((/** @type {any} */ o) => o.codigo === codigo).eventos;
     const podadas = podarCadeias(escolhidas.map((x, i) => ({ nome: x.g.rotulo, opcoes: [x.turma.codigo, ...alternativasDe[i].map(a => a.codigo)].map(codigo => ({ codigo, eventos: eventosDe(i, codigo) })) })));
     const alternativasFinais = alternativasDe.map((alts, i) => alts.filter(a => podadas.grupos[i].opcoes.some(o => o.codigo === a.codigo)));
+    const eventosEscolhidos = escolhidas.map((x, i) => ({ eventos: eventosDe(i, x.turma.codigo) }));
+    const condicionaisDe = escolhidas.map((x, i) => condicionais(x.g, eventosEscolhidos, i, new Set([x.turma.codigo, ...alternativasFinais[i].map(a => a.codigo)]), inscritas, preferencias));
     const grupoDe = (/** @type {string} */ rotulo) => escolhidas.find(e => e.g.rotulo === rotulo)?.g;
     const retiradas = podadas.retiradas.map(r => ({ uc: grupoDe(r.nome)?.nome ?? r.nome, tipo: grupoDe(r.nome)?.tipo ?? '', codigo: r.codigo, com: `${grupoDe(r.comNome)?.nome ?? r.comNome} ${r.comCodigo}` }));
     /** @type {Escolha[]} */
-    const escolhas = escolhidas.map(({ g, turma, motivos }, i) => ({ uc: g.nome, tipo: g.tipo, codigo: turma.codigo, horario: turma.horario, vagas: turma.vagas, estado: turma.estado, motivos, alternativas: alternativasFinais[i] }));
+    const escolhas = escolhidas.map(({ g, turma, motivos }, i) => ({ uc: g.nome, tipo: g.tipo, codigo: turma.codigo, horario: turma.horario, vagas: turma.vagas, estado: turma.estado, motivos, alternativas: alternativasFinais[i], condicionais: condicionaisDe[i] }));
 
     // As sobreposições são recontadas aqui, par a par, em vez de se confiar só na contagem do otimizador.
     /** @type {Sobreposicao[]} */
@@ -182,14 +199,17 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     // I5a-3 (D207): dia e hora por UC só quando as UCs da proposta abrem em momentos diferentes; com um só momento (ou nenhum) herdam o par global.
     const momentos = new Set([...porUC.values()].filter(u => u.inicio).map(u => `${u.inicio?.dia} ${u.inicio?.hora}`));
     const unidadesCurriculares = [...porUC.entries()].map(([codigo, { nome, tipos, inicio }]) => {
-        const turmasDe = (/** @type {string} */ tipo) => escolhas.filter((_, i) => escolhidas[i].g.rotulo === `${codigo}|${tipo}`).flatMap(e => [e.codigo, ...e.alternativas.map(a => a.codigo)]);
+        const turmasDe = (/** @type {string} */ tipo) => escolhas.filter((_, i) => escolhidas[i].g.rotulo === `${codigo}|${tipo}`).flatMap(e => [e.codigo, ...e.alternativas.map(a => a.codigo), ...e.condicionais.map(a => a.codigo)]);
         const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
         return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
     // A4a (D320): com um só momento para todas as UCs, a proposta leva-o como par global (o iA propõe a hora H; o «sim» escreve-o).
     const [dia, hora] = momentos.size === 1 ? [...momentos][0].split(' ') : [];
     const global = dia && hora ? { diaExecucao: dia, horaExecucao: hora } : {};
-    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares }, excluidas, calendario, ...motivosDoHorario, ...aceites, ...(abertas.length ? { abertas } : {}) };
+    // R557: os pares que chocam, para o bot decidir à hora. Os que se aceitaram de propósito (Beta D7) não contam.
+    const escolhida = new Set(escolhas.map(e => chave(e.uc, String(e.codigo))));
+    const choques = paresQueChocam(escolhas.map((e, i) => ({ nome: e.uc, opcoes: [e.codigo, ...e.alternativas.map(a => a.codigo), ...e.condicionais.map(a => a.codigo)].map(c => ({ codigo: String(c), eventos: eventosDe(i, String(c)) })) })), (a, b) => escolhida.has(a) && escolhida.has(b));
+    return { estado: 'ok', procuraCompleta, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas, config: { ...global, unidadesCurriculares, ...(Object.keys(choques).length ? { choques } : {}) }, excluidas, calendario, ...motivosDoHorario, ...aceites, ...(abertas.length ? { abertas } : {}) };
 }
 
 module.exports = { propostaDeTurmas, NENHUMA_PREFERENCIA, ORCAMENTO_DE_NOS };

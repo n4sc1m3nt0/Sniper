@@ -416,6 +416,11 @@
       "ramos": 78.4,
       "ramosCobertos": 40
     },
+    "src/choques.js": {
+      "linhas": 100,
+      "ramos": 90,
+      "ramosCobertos": 20
+    },
     "src/cicloAgendado.js": {
       "linhas": 96.1,
       "ramos": 93.2,
@@ -850,6 +855,11 @@
       "linhas": 100,
       "ramos": 94.8,
       "ramosCobertos": 74
+    },
+    "src/robustez.js": {
+      "linhas": 100,
+      "ramos": 90,
+      "ramosCobertos": 20
     },
     "src/rotacaoLog.js": {
       "linhas": 93.5,

@@ -33,6 +33,8 @@
     "src/alertasDoVigia.js",
     "src/aplicarProposta.js",
     "src/cadeiasDeRecurso.js",
+    "src/choques.js",
+    "src/robustez.js",
     "src/calendario.js",
     "src/calendarioIcs.js",
     "src/ciclos.js",

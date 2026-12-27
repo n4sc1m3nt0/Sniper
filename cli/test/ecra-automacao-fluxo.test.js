@@ -155,7 +155,7 @@ test('a correr: mostra o contador, avisa que está ocupado e o Esc não fecha; a
         await premir(ESC);
         assert.equal(terminou(), 0, 'o Esc está desligado enquanto a ação corre');
         acabar({ ok: true, despertar: null });
-        await esperar(100);
+        for (let i = 0; i < 100 && (ocupacoes.at(-1) || !/O despertar/.test(quadro())); i++) await esperar(20); // R557: com a máquina ocupada, 100 ms fixos não chegavam
         assert.equal(ocupacoes.at(-1), false);
         assert.match(quadro(), /O despertar do Mac não ficou agendado/);
         await premir(ESC);

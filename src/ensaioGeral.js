@@ -10,6 +10,7 @@ const { avaliarProntidao } = require('./prontidao');
 const { perfisDaUC, momentosPorUC } = require('./config');
 const { compararConfigComRetrato } = require('./propostaVsRetrato');
 const { cadeiasDeRecurso } = require('./cadeiasDeRecurso');
+const { lerChoques } = require('./choques');
 const { propostaDeTurmas } = require('./proposta');
 const { faseDaUC, ucsDoAlvo, agoraNoPortal } = require('./situacao');
 const { normalizar, tipoTurma } = require('./horarios');
@@ -66,9 +67,9 @@ function gruposDoConfig(config, retrato) {
 }
 
 /** As cadeias de recurso do `verificar`, a partir da mesma leitura. @param {ReturnType<typeof gruposDoConfig>} grupos @param {Retrato} retrato */
-function cadeiasDoConfig(grupos, retrato) {
+function cadeiasDoConfig(grupos, retrato, choques = lerChoques(null)) {
     const inscritas = retrato.ucs.flatMap(u => u.turmas.filter(t => t.estado === 'escolhida').flatMap(t => t.eventos.map(e => ({ ...e, uc: normalizar(u.nome), turma: t.codigo, titulo: `${u.nome} ${t.codigo}` }))));
-    return cadeiasDeRecurso(grupos.map((/** @type {any} */ g) => ({ nome: g.nome, opcoes: g.opcoes.map((/** @type {any} */ o) => ({ codigo: o.codigo, eventos: o.turma?.eventos ?? [] })) })), inscritas);
+    return cadeiasDeRecurso(grupos.map((/** @type {any} */ g) => ({ nome: g.nome, opcoes: g.opcoes.map((/** @type {any} */ o) => ({ codigo: o.codigo, eventos: o.turma?.eventos ?? [] })) })), inscritas, choques);
 }
 
 /** @param {ReturnType<typeof cadeiasDeRecurso>} c @param {any} config */
@@ -179,7 +180,7 @@ function avaliarEnsaioGeral({ agora, config, erroDoConfig = '', entradas = {}, l
                 : item('proposta', 'Turmas do config', 'por-ver', 'há UCs cuja página não consegui ler', VER_DE_NOVO));
         itens.push(itemDasDatas(config, retrato, agora));
         const grupos = gruposDoConfig(config, retrato);
-        medidas.cadeias = cadeiasDoConfig(grupos, retrato);
+        medidas.cadeias = cadeiasDoConfig(grupos, retrato, lerChoques(config));
         itens.push(itemDasCadeias(medidas.cadeias, config), itemDasVagas(grupos));
     }
     if (retrato) {

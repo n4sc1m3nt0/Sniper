@@ -18,6 +18,9 @@ const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarPro
 const { caminhoConfig } = require('./config');
 const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
+const { comVagasVistas } = require('./ordemDasUCs');
+const { chave } = require('./choques');
+const { robustez, linhaDaRobustez } = require('./robustez');
 const { resumoDaSituacao, ucsDoAlvo, notaDaUC } = require('./situacao');
 
 /**
@@ -46,7 +49,8 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     const situacao = resumoDaSituacao(leitura.retrato.ucs, hoje);
     // R526 (item 2): com um cenário escolhido, a proposta usa o compromisso dele (as preferências que se guardam são as do aluno)
     const opcoes = { preferencias: cenario ? preferenciasDoCenario(cenario, preferencias ?? {}) : preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes, agora: hoje, ...(cenario ? opcoesDoCenario(cenario) : {}) };
-    const proposta = propostaDeTurmas(leitura.retrato, opcoes); // Beta D7: o «sim» próprio
+    const lida = propostaDeTurmas(leitura.retrato, opcoes); // Beta D7: o «sim» próprio
+    const proposta = lida.config ? { ...lida, config: comVagasVistas(lida.config, leitura.retrato) } : lida; // R557 (D484)
     const cenarios = cenario ? [] : cenariosDaProposta(leitura.retrato, proposta, opcoes);
     let ensaio = /** @type {string | null} */ (null); // R526 (item 7): as tuas UCs para o `sniper ensaio`; se não se escrever, a proposta segue sem isso
     try { ensaio = proposta.estado === 'ok' ? guardarUniversoDoIA(leitura.retrato, pasta) : null; } catch (_) { ensaio = null; }
@@ -122,7 +126,8 @@ function linhasDoDiff(/** @type {ReturnType<typeof diffDeConfig> | null} */ diff
         ...diff.adicionadas.map(d => `DIFF + ${umaLinha(d.uc)}: ${umaLinha(d.para)}`),
         ...(diff.horaH ? [`DIFF ~ Hora H: ${umaLinha(diff.horaH.de || 'sem hora')} -> ${umaLinha(diff.horaH.para)}`] : []),
         ...(diff.preferencias ? [`DIFF ~ Preferências: ${umaLinha(diff.preferencias.de)} -> ${umaLinha(diff.preferencias.para)}`] : []),
-        ...(diff.ordem ? [`DIFF + Ordem das cadeiras: primeiro as que têm menos turmas à escolha (${diff.ordem.map(umaLinha).join(', ')})`] : []),
+        ...(diff.ordem ? [`DIFF + Ordem das cadeiras: primeiro as que têm menos ${diff.porVagas ? 'vagas' : 'turmas à escolha'} (${diff.ordem.map(umaLinha).join(', ')})`] : []),
+        ...(diff.choques ? ['DIFF ~ Horários: atualizo os choques entre turmas, para saltar à hora os planos B que já não cabem'] : []),
         ...diff.removidas.map(d => `DIFF - ${umaLinha(d.uc)}: ${umaLinha(d.de)}`),
         ...diff.alteradas.map(d => `DIFF ~ ${umaLinha(d.uc)}: ${umaLinha(d.de)} -> ${umaLinha(d.para)}`)
     ];
@@ -255,6 +260,7 @@ function linhasDaProposta(r) {
         const poucas = typeof e.vagas === 'number' && e.vagas > 0 && e.vagas <= POUCAS_VAGAS ? `; atenção: poucas vagas (${e.vagas})` : ''; // R525 (D435)
         linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}${poucas}`);
         if (e.alternativas.length) linhas.push(`    alternativas: ${e.alternativas.map(a => a.codigo).join(', ')}`);
+        if (e.condicionais?.length) linhas.push(`    e, se couberem à hora: ${e.condicionais.map(a => a.codigo).join(', ')}`); // R557
     }
     // P2d-2: porque o horário pesa (buracos, dia carregado, almoço), uma linha por motivo
     if ('motivosDoHorario' in proposta && Array.isArray(proposta.motivosDoHorario)) for (const m of proposta.motivosDoHorario) linhas.push(`Horário: ${umaLinha(m)}`);
@@ -275,6 +281,11 @@ function linhasDaProposta(r) {
         return linhas;
     }
     if ('abertas' in proposta && Array.isArray(proposta.abertas) && proposta.abertas.length) linhas.push(`Inscrições abertas agora em ${proposta.abertas.map(umaLinha).join(', ')}: não há hora H à espera; podes gravar já, com o teu «sim».`); // R525 (D434)
+    const ucsDaConfig = proposta.config?.unidadesCurriculares ?? [];
+    if (ucsDaConfig.length) { // R557 (D485)
+        const cheias = new Set(proposta.escolhas.flatMap(e => [e, ...e.alternativas, ...(e.condicionais ?? [])].filter(x => x.estado === 'sem-vagas').map(x => chave(e.uc, String(x.codigo)))));
+        linhas.push(linhaDaRobustez(robustez(proposta.config, { cheias }), ucsDaConfig.length));
+    }
     if (proposta.config?.diaExecucao && proposta.config?.horaExecucao) linhas.push(`Hora H: ${proposta.config.diaExecucao} ${proposta.config.horaExecucao}`); // A4a (D320): o momento comum a todas as UCs
     for (const uc of proposta.config?.unidadesCurriculares ?? []) { // I5a-3: quando abre cada UC, só se a proposta lhe deu um momento próprio
         const abre = [uc.diaExecucao, uc.horaExecucao].filter(v => typeof v === 'string' && v).join(' ');

@@ -10,8 +10,9 @@ O mock não é o site: a latência real é outra (a rede, o servidor da UC na ho
 | --- | --- | --- | --- | --- |
 | **Antes** | R440, antes da fase B | à mão, contra o mock (auditoria `docs/AUDIT-CLI-UX-RONDA-440.md`, decisão 2) | 0,25 a 1,5 s até a 1.ª ser **detetada**; numa corrida perderam-se 2 s pela pausa fixa de 1,5 s entre voltas, mesmo depois de encontrar inscrições abertas | não medido |
 | **Depois** | R467 (v2.0.466 do bot), 2026-12-14, 3 corridas, mediana | `npm run medir-abertura` | +412 ms detetada, **+665 ms pronta a gravar** | **+1814 ms** todas prontas a gravar |
+| **Depois** | R557 (v2.1.0-beta.557), 2026-12-27, 3 corridas, mediana | `npm run medir-abertura` | +88 ms detetada, **+177 ms pronta a gravar** | **+645 ms** todas prontas a gravar |
 
-Por UC (depois; a ordem em que ficam prontas depende de onde ia a volta das UCs quando o mock abriu):
+Por UC (na R467; a ordem em que ficam prontas depende de onde ia a volta das UCs quando o mock abriu):
 
 | UC do mock | Detetada | Pronta a gravar |
 | --- | --- | --- |

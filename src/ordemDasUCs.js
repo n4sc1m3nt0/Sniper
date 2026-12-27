@@ -4,7 +4,7 @@
  *
  * Por omissão (`ordemDasUCs` ausente ou `"lista"`) é a ordem da lista do config, que pode ser a prioridade do aluno: nada muda.
  * Com `"ordemDasUCs": "escassez"` tentam-se primeiro as UCs com mais risco de esgotar, por dois sinais locais:
- *   1. `vagasVistas` (as vagas que o aluno viu nas turmas aceites e escreveu na UC; o iA não as escreve: antes da abertura a página raramente as mostra): menos vagas, mais cedo;
+ *   1. `vagasVistas` (as vagas nas turmas aceites, que o iA lê das páginas e escreve em cada UC desde a R557, ou que o aluno escreve à mão): menos vagas, mais cedo;
  *   2. sem esse número, o número de turmas aceites (numa UC com perfis, o tipo com menos): menos alternativas, mais cedo.
  * As UCs com vagas vistas vêm antes das que não as têm (um número visto vale mais que uma contagem de turmas). Empates mantêm a ordem da lista.
  * A ordem das turmas DENTRO de cada UC nunca muda: é a preferência do aluno. Não há histórico de outros alunos nem rede: só o que está no config.
@@ -60,6 +60,26 @@ function linhaDaOrdem(ucsOrdenadas, ordem) {
 }
 
 /**
+ * R557 (D484): escreve em cada UC as vagas que o iA leu nas turmas aceites, para a ordem por risco usar números a sério. As páginas mostram-nas antes da
+ * abertura. Somam-se por tipo de aula e conta o tipo mais apertado. Zero antes da abertura quer dizer «ainda não se sabe». As UCs já inscritas não entram; se de
+ * alguma das outras não se souber nada, não se escreve nenhum: comparar um número com nenhum punha à frente a errada.
+ * @param {any} config @param {{ ucs: { nome: string, turmas: { codigo: string, vagas: number | null, estado: string | null }[] }[] }} retrato
+ */
+function comVagasVistas(config, retrato) {
+    /** @type {Map<string, number>} */
+    const vistas = new Map();
+    for (const uc of config.unidadesCurriculares) {
+        const turmas = retrato.ucs.find(u => u.nome === uc.nome)?.turmas ?? [];
+        const grupos = (uc.perfis ? Object.values(uc.perfis) : [uc.opcoes]).map(lista => lista.map((/** @type {string} */ c) => turmas.find(t => t.codigo === c))).filter(g => !g.some((/** @type {any} */ t) => t?.estado === 'escolhida'));
+        if (!grupos.length) continue;
+        const somas = grupos.map(g => g.map((/** @type {any} */ t) => (t?.estado === 'sem-vagas' ? 0 : t?.vagas > 0 ? t.vagas : NaN)).reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0)).filter(Number.isFinite);
+        if (!somas.length) return config;
+        vistas.set(uc.nome, Math.min(...somas));
+    }
+    return { ...config, unidadesCurriculares: config.unidadesCurriculares.map((/** @type {any} */ uc) => (vistas.has(uc.nome) ? { ...uc, vagasVistas: vistas.get(uc.nome) } : uc)) };
+}
+
+/**
  * R556 (D482): a ordem que uma configuração nova recebe com o «sim» à proposta do iA. Só quando ainda não há cadeiras escritas (ou só o modelo por
  * preencher) nem uma ordem escolhida: a ordem de uma lista que já existe pode ser a prioridade do aluno (G14).
  * @param {any} atual o config.json de agora, ou `undefined`
@@ -70,4 +90,4 @@ function ordemDaConfigNova(atual) {
     return atual?.ordemDasUCs === undefined && !escritas.length ? 'escassez' : undefined;
 }
 
-module.exports = { ordemDaConfigNova, ORDENS, sinalDeEscassez, ordenarUCs, linhaDaOrdem };
+module.exports = { comVagasVistas, ordemDaConfigNova, ORDENS, sinalDeEscassez, ordenarUCs, linhaDaOrdem };

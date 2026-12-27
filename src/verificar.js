@@ -16,6 +16,7 @@ const { guardarSessao } = require('./escritaPrivada');
 const { entrarNaPaginaDaUC, garantirNaListaDeInscricoes, navegarComRetries } = require('./nucleo');
 const { normalizar, tipoTurma, obterEventos, conflitos, resumoSlots } = require('./horarios');
 const { cadeiasDeRecurso } = require('./cadeiasDeRecurso');
+const { lerChoques } = require('./choques');
 const { registarMedidaDasCadeias } = require('./prontidaoEstado');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
@@ -42,7 +43,8 @@ function gruposDaUC(uc, eventos) {
 }
 
 async function main() {
-    const ucs = /** @type {{ nome: string, opcoes: string[], perfis?: Record<string, string[]> }[]} */ (lerConfig().unidadesCurriculares); // R535: valida e aceita `perfis`
+    const config = lerConfig();
+    const ucs = /** @type {{ nome: string, opcoes: string[], perfis?: Record<string, string[]> }[]} */ (config.unidadesCurriculares); // R535: valida e aceita `perfis`
 
     const browser = await chromium.launch({ headless: HEADLESS });
     const context = fs.existsSync('auth.json')
@@ -115,7 +117,7 @@ async function main() {
             : `\nResultado: ${problemas} UC(s) com 1.ª opção com problema (sobreposição ou sem aulas). Ajusta o config.json.`);
 
         // P3: as cadeias de recurso. Se a 1.ª opção esgotar, o bot tenta a seguinte: qualquer opção pode acabar ao lado de qualquer outra.
-        const cadeias = cadeiasDeRecurso(dados.map(d => ({ nome: d.nome, opcoes: d.opcoes })), inscritasLista);
+        const cadeias = cadeiasDeRecurso(dados.map(d => ({ nome: d.nome, opcoes: d.opcoes })), inscritasLista, lerChoques(config));
         // P5c-2 (D270): a vista da prontidão (`npm run prontidao`) lê este resultado; nunca derruba o verificar.
         registarMedidaDasCadeias(cadeias);
         log('\nCadeias de recurso (todas as opções de cada UC contra todas as das outras e contra as aulas já inscritas):');

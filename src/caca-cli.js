@@ -26,6 +26,7 @@ const { instalarHandlersShutdown } = require('./shutdown');
 const { SEM_IMAGENS, semCalendario } = require('./navegador');
 const { criarRitmo } = require('./ritmo');
 const { cacar, CODIGO_ABERTURA_NOVA, CODIGO_ORDENS_NOVAS } = require('./cacaAsVagas');
+const { lerChoques } = require('./choques');
 const { opcaoNoDisco } = require('./depoisDaHoraH');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 
@@ -70,10 +71,10 @@ function aberturaPorVir(config, agora) {
 
 /**
  * Abre o browser, entra e devolve o que a caça sabe fazer nele.
- * @param {{ config: any, estado: any, simular: boolean, log: (m: string) => void, ritmo?: ReturnType<typeof criarRitmo>, aoAbrir?: (browser: import('playwright').Browser) => void, limiteDosConflitosMs?: number }} p
+ * @param {{ config: any, estado: any, simular: boolean, outrasUCs?: { nome: string }[], log: (m: string) => void, ritmo?: ReturnType<typeof criarRitmo>, aoAbrir?: (browser: import('playwright').Browser) => void, limiteDosConflitosMs?: number }} p
  * @returns {Promise<import('./cacaAsVagas').Sessao>}
  */
-async function abrirSessao({ config, estado, simular, log, ritmo, aoAbrir = () => {}, limiteDosConflitosMs = 30_000 }) {
+async function abrirSessao({ config, estado, simular, outrasUCs = [], log, ritmo, aoAbrir = () => {}, limiteDosConflitosMs = 30_000 }) {
     const { executarInscricao, fecharResultado, verConflitosNoFim } = require('./inscrever'); // só aqui: lê o modo de gravação ao carregar
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false', args: SEM_IMAGENS });
     aoAbrir(browser);
@@ -102,6 +103,7 @@ async function abrirSessao({ config, estado, simular, log, ritmo, aoAbrir = () =
                 const lidas = new Map();
                 for (const uc of ucs) lidas.set(uc.nome, await turmasNaLista(page, uc));
                 if ([...lidas.values()].every(v => v === null)) throw new Error('não encontrei nenhuma das tuas UCs na lista de inscrições');
+                for (const uc of outrasUCs) lidas.set(uc.nome, await turmasNaLista(page, uc)); // R557: o que já tens nas que não se vigiam também ocupa horário
                 return lidas;
             },
             async vagasDe(uc) {
@@ -154,7 +156,9 @@ function segurarSono(plataforma = process.platform, lancar = spawn) {
 /** @param {string[]} argv @param {{ saida?: (m: string) => void, avisar?: typeof enviarPushSemAguardar, segurar?: () => void }} [injetados] */
 async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar, segurar = segurarSono } = {}) {
     const op = lerArgumentos(argv);
-    const config = selecionarUCs(lerConfig(), process.env[VARIAVEL_DAS_UCS]);
+    const inteiro = lerConfig();
+    const config = selecionarUCs(inteiro, process.env[VARIAVEL_DAS_UCS]);
+    const outrasUCs = inteiro.unidadesCurriculares.filter((/** @type {any} */ u) => !config.unidadesCurriculares.some((/** @type {any} */ v) => v.nome === u.nome));
     const agendador = lerPedidoDoAgendador(process.env);
     if (!process.env.INFORESTUDANTE_USER || !process.env.INFORESTUDANTE_PASS) throw new Error('Falta a tua conta da universidade. Abre o sniper e preenche-a nas Configurações.');
     const abertura = agendador ? null : aberturaPorVir(config, Date.now());
@@ -183,9 +187,9 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
         const estado = carregarEstado();
         const ritmo = criarRitmo({ baseUrl: process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt', log });
         const r = await cacar({
-            pausaPedidaMs: ritmo.faltaMs,
+            pausaPedidaMs: ritmo.faltaMs, choques: lerChoques(config),
             ucs: config.unidadesCurriculares, registoDe: nome => estado.ucs[nome],
-            abrir: () => abrirSessao({ config, estado, simular, log, ritmo, aoAbrir: b => { browser = b; } }),
+            abrir: () => abrirSessao({ config, estado, simular, outrasUCs, log, ritmo, aoAbrir: b => { browser = b; } }),
             inscreverSozinho: op.inscrever, simular, intervaloMs: op.intervaloSegundos * 1000, umaVez: op.umaVez,
             duracaoMs: agendador ? Math.max(0, agendador.ateMs - Date.now()) : op.dias * 86_400_000, folgaDepoisDeAvisarMs: FOLGA_DEPOIS_DE_AVISAR_MS,
             avisarDoFim: !agendador, // o agendador sabe o que vem a seguir, e é ele que o diz

@@ -80,4 +80,4 @@ function escreverIcsFinal(datadas, { pasta = '.', agora = new Date() } = {}) {
     return NOME_DO_ICS_FINAL;
 }
 
-module.exports = { resultadoFinal, escreverIcsFinal, sigla, NOME_DO_ICS_FINAL };
+module.exports = { resultadoFinal, escolhasDe, escreverIcsFinal, sigla, NOME_DO_ICS_FINAL };

@@ -175,3 +175,12 @@ test('inscrever.js liga a rota ao modo de gravação: dryRun vem de DRY_RUN, nun
     const chamada = fonte.slice(inicio, fonte.indexOf('});', inicio));
     assert.match(chamada, /dryRun: DRY_RUN\b/);
 });
+
+test('557: se tudo choca com turmas certas, a UC fecha com o motivo; se choca com uma por confirmar, espera por ela', async () => {
+    const choques = { 'UC B|T1': ['UC A|TP1', 'UC A|TP2'] };
+    const correr = async (/** @type {any} */ outra) => montar().rota(paginaFalsa(), { nome: 'UC A', opcoes: ['TP1', 'TP2'] }, () => {}, { choques }, { estado: { versao: 1, atualizadoEm: null, ucs: { 'UC B': outra } }, persistir: false });
+    const certa = await correr({ fase: 'confirmada', turma: 'T1' });
+    assert.deepEqual([certa.sucesso, certa.desistir], [false, true]);
+    assert.match(certa.motivo, /chocam com as que já tens \(TP1 com UC B T1; TP2 com UC B T1\)/);
+    assert.equal((await correr({ fase: 'incerta', tentativa: ['T1'] })).desistir, false);
+});

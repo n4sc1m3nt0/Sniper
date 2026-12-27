@@ -230,7 +230,7 @@ async function alertarImediatamente(titulo, corpo, log) {
 
 /** @typedef {{ estado: any, persistir?: boolean, caminho?: string, leiturasParcial?: Map<string, Map<string, string>>, leiturasPrimeira?: Map<string, { lida: boolean, falhas: number }>, leituraObrigatoria?: Set<string> | true, listaDaRonda?: { uc: string, texto: string } | null,
  *   recusadasPorConflito?: Map<string, Set<string>>, recusadasPorVaga?: Map<string, { vezes: number, ateMs: number }>, recusasDeVaga?: Map<string, number>, conflitosPorVer?: { uc: any, codigoTurma: string, indiceOpcao: number }[], recusou?: boolean,
- *   falhasDoServidor?: Map<string, { vezes: number, ateMs: number }>, gravacoesRespondidas?: Set<string> }} Ciclo
+ *   simuladas?: Map<string, string[]>, porFazer?: () => UC[], falhasDoServidor?: Map<string, { vezes: number, ateMs: number }>, gravacoesRespondidas?: Set<string> }} Ciclo
  *   R546: `listaDaRonda` é o que a lista mostrava desta UC na página anterior; `leituraObrigatoria`: as UCs em que não se grava sem ler a lista (`true`: todas) */
 /** @typedef {{ nome: string, opcoes?: string[], perfis?: Record<string, string[]>, [outro: string]: any }} UC */
 /** @typedef {(mensagem: string) => void} Log */
@@ -265,6 +265,7 @@ function herdar(anterior) {
 function fecharResultado(ciclo, resultado) {
     const { fase, ...dados } = resultado;
     if (!fase) return;
+    if (dados.simulado && dados.turma) (ciclo.simuladas ||= new Map()).set(resultado.uc, dados.turmas ?? [dados.turma]); // R557: numa simulação, é o que ficaria teu
     const anterior = ciclo.estado.ucs[resultado.uc];
     if (fase === faseDe(anterior) && (fase === 'pendente' || fase === 'incerta') && !dados.parcial && !dados.simulado && dados.motivo === anterior?.motivo) return;
     registar(ciclo, resultado.uc, fase, dados);
@@ -695,7 +696,7 @@ const processarTodasSequencialmente = criarCiclo({ executarInscricao, fecharResu
  * @param {Log} log
  */
 async function notificar(config, resultados, log) {
-    const linhas = linhasDoResultado(resultados);
+    const linhas = linhasDoResultado(resultados, config?.unidadesCurriculares);
     await enviarPush(config, 'Resultado das inscrições', linhas.join('\n'), log);
     log('Notificação de resultado enviada (se ativa).');
 }
@@ -706,7 +707,7 @@ async function notificar(config, resultados, log) {
  * @param {Log} log
  */
 function notificarSemAguardar(config, resultados, log) {
-    const linhas = linhasDoResultado(resultados);
+    const linhas = linhasDoResultado(resultados, config?.unidadesCurriculares);
     enviarPushSemAguardar(config, 'Resultado das inscrições', linhas.join('\n'), log);
 }
 

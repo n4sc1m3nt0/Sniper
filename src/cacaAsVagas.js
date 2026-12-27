@@ -11,6 +11,7 @@ const { perfisDaUC } = require('./config');
 const { faseDe } = require('./maquinaEstados');
 const { resultadoConcluido } = require('./estado');
 const { codigosNoTexto } = require('./turmaNaLista');
+const { chave } = require('./choques');
 const { transicoesDeVagas } = require('./vigiaCore');
 const { MOTIVO_SESSAO_EXPIRADA, MOTIVO_VAGA_VARIAS_TURMAS } = require('./respostaDoGravar');
 const { comLimite, ficouPreso } = require('./limite');
@@ -97,7 +98,7 @@ const pausaDaCaca = (intervaloMs, falhas) => Math.min(Math.max(intervaloMs, MAX_
  *   ucs: UC[], registoDe: (nome: string) => any, abrir: () => Promise<Sessao>, inscreverSozinho: boolean, simular: boolean,
  *   intervaloMs: number, duracaoMs: number, log: (m: string) => void, avisar: (titulo: string, corpo: string) => void,
  *   temAberturaMarcada?: () => string | null, sinal?: AbortSignal, agora?: () => number, dormir?: (ms: number) => Promise<void>, umaVez?: boolean,
- *   avisarDoFim?: boolean, folgaDepoisDeAvisarMs?: number, ordensNovas?: () => boolean, pausaPedidaMs?: () => number
+ *   avisarDoFim?: boolean, folgaDepoisDeAvisarMs?: number, ordensNovas?: () => boolean, pausaPedidaMs?: () => number, choques?: import('./choques').Choques | null
  * }} p `temAberturaMarcada`: a hora H que ainda aí vem, ou `null`; a sessão é do agendador e a caça sai-lhe da frente;
  *   `folgaDepoisDeAvisarMs` (R547): em modo de só avisar, o tempo que a conta fica livre depois de um aviso. O site só aceita uma sessão: a volta seguinte punha fora quem fosse inscrever-se
  *   `pausaPedidaMs` (R551): o que falta do tempo que o site pediu para esperar; a volta seguinte não começa antes, mas acorda de 15 em 15 minutos para ver a hora H
@@ -106,7 +107,7 @@ const pausaDaCaca = (intervaloMs, falhas) => Math.min(Math.max(intervaloMs, MAX_
  */
 async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, intervaloMs, duracaoMs, log, avisar, temAberturaMarcada = () => null, sinal, agora = Date.now,
     dormir = ms => new Promise(r => { const t = setTimeout(r, ms); sinal?.addEventListener('abort', () => { clearTimeout(t); r(undefined); }, { once: true }); }), umaVez = false,
-    avisarDoFim = true, folgaDepoisDeAvisarMs = 0, ordensNovas = () => false, pausaPedidaMs = () => 0 }) {
+    avisarDoFim = true, folgaDepoisDeAvisarMs = 0, ordensNovas = () => false, pausaPedidaMs = () => 0, choques = null }) {
     /** @type {Sessao | null} */
     let sessao = null;
     const limite = agora() + duracaoMs;
@@ -176,7 +177,10 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
         if (vagas !== null && !Array.isArray(vagas)) { naoSeViu(uc, `a página ficou no estado «${vagas.ilegivel}»`); return visto; }
         falhasDaUC.delete(uc.nome);
         if (vagas === null) return visto;
-        const interessam = d.turmas.filter(c => vagas.includes(c));
+        // R557: uma vaga que choca com o que a lista mostra das outras UCs não serve; nem se avisa.
+        const minhas = new Set([...lista].flatMap(([nome, texto]) => codigosNoTexto(texto ?? '').map(c => chave(nome, c))));
+        const cabe = (/** @type {string} */ c) => ![...(choques?.get(chave(uc.nome, c)) ?? [])].some(k => minhas.has(k));
+        const interessam = d.turmas.filter(c => vagas.includes(c) && cabe(c));
         const novas = transicoesDeVagas(abertas, uc.nome, interessam);
         if (novas.length) recusas.delete(uc.nome);
         if (!interessam.length) return visto;

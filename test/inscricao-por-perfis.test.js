@@ -131,3 +131,12 @@ test('inscrever.js liga a rota ao modo de gravação: dryRun vem de DRY_RUN, nun
     assert.match(chamada, /dryRun: DRY_RUN\b/);
     assert.match(fonte, /const DRY_RUN = MODO\.simular;/);
 });
+
+test('557: com os choques conhecidos, nenhum tipo marca uma turma que choca com outra UC nem com o outro tipo desta', async () => {
+    const choques = { 'UC A|TP1': ['UC B|T1'], 'UC A|TP2': ['UC A|PL1'], 'UC A|PL1': [] };
+    const { rota, chamadas } = montar();
+    const ciclo = { estado: { versao: 1, atualizadoEm: null, ucs: { 'UC B': { fase: 'confirmada', turma: 'T1' } } }, persistir: false };
+    const r = await rota(paginaFalsa(), { nome: 'UC A', perfis: { TP: ['TP1', 'TP2'], PL: ['PL1', 'PL2'] } }, () => {}, { choques }, ciclo);
+    assert.equal(r.turma, 'TP2 e PL2');
+    assert.deepEqual(chamadas, ['selecionar:TP2', 'selecionar:PL2', 'clicar']);
+});

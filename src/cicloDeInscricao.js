@@ -2,6 +2,7 @@
 // R366: o ciclo de rondas (round-robin sequencial das UCs pendentes) saiu de `inscrever.js`.
 // O que só `inscrever.js` sabe fazer (gravar uma UC, fechar o resultado, alertar) entra por `criarCiclo`,
 // para este módulo não importar `inscrever.js` (sem dependência circular) e poder ser testado com dublês.
+const { depoisDaAbertura } = require('./linhasDoResultado');
 const { loginAutomatico, irParaListaDeInscricoes, loginFoiRecusado } = require('./login');
 const { carregarEstado, registarFase, resultadoConcluido } = require('./estado');
 const { faseDe } = require('./maquinaEstados');
@@ -199,6 +200,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         /** @type {any} */
         const ciclo = { estado: estadoExecucao, ...(leituraObrigatoria ? { leituraObrigatoria: true } : {}) }; // C1.1: o estado de cada UC vai para estado.json a cada mudança de fase
         const pendentes = new Map();
+        ciclo.porFazer = () => [...pendentes.values()]; // R557
         const inicioPorUC = new Map();
         const timeoutPorUC = new Map();
         const inicio = performance.now();
@@ -300,7 +302,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         fecharResultado(ciclo, resultado);
                         vigiaDoSite.observar(nome, resultado.sucesso || resultado.desistir ? 'progresso' : 'site');
                         if (resultado.sucesso) {
-                            resultados.push(resultado);
+                            resultados.push({ ...resultado, ...depoisDaAbertura(alvoMs, agora() + offsetMs) }); // R557
                             enviarPushSemAguardar(config, `Inscrição concluída: ${resultado.uc}`, `Inscrição confirmada na turma ${resultado.turma}${resultado.simulado ? ' (simulação)' : ''}.`, log);
                             pendentes.delete(nome);
                         } else if (resultado.desistir) {

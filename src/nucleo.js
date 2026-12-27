@@ -69,13 +69,24 @@ function regexTextoIsolado(texto) {
  */
 async function linhasDaTurma(page, codigoTurma) {
     const codigo = codigoTurma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const temNotasSup = (await page.locator('sup').count()) > 0;
-    const regexExato = new RegExp(
-        '^\\s*' + codigo + (temNotasSup ? '' : '(?:\\d{1,2}\\))?') + '\\s*$', 'i'
-    );
+    const regexExato = (/** @type {boolean} */ temNotasSup) => new RegExp('^\\s*' + codigo + (temNotasSup ? '' : '(?:\\d{1,2}\\))?') + '\\s*$', 'i');
     const folhas = page.locator('tr')
         .filter({ hasNot: page.locator('tr') })
         .filter({ has: page.locator('input[type="checkbox"]') });
+    // R557: uma só pergunta à página, com todas as linhas e as notas; linha a linha só num duplo de teste sem `evaluateAll`.
+    if (typeof folhas.evaluateAll === 'function') {
+        const { notas, textos } = await folhas.evaluateAll((/** @type {Element[]} */ linhas) => ({
+            notas: document.querySelector('sup') !== null,
+            textos: linhas.map(linha => {
+                const copia = /** @type {Element | undefined} */ (linha.querySelector('td, th')?.cloneNode(true));
+                copia?.querySelectorAll('sup').forEach(nota => nota.remove());
+                return (copia?.textContent || '').trim();
+            })
+        }));
+        const exato = regexExato(notas);
+        return /** @type {string[]} */ (textos).flatMap((texto, i) => (exato.test(texto) ? [folhas.nth(i)] : []));
+    }
+    const exato = regexExato((await page.locator('sup').count()) > 0);
     const total = await folhas.count();
     const resultado = [];
     for (let i = 0; i < total; i++) {
@@ -85,7 +96,7 @@ async function linhasDaTurma(page, codigoTurma) {
             copia.querySelectorAll('sup').forEach(nota => nota.remove());
             return copia.textContent || '';
         }).catch(() => '')).trim();
-        if (regexExato.test(primeira)) resultado.push(linha);
+        if (exato.test(primeira)) resultado.push(linha);
     }
     return resultado;
 }
@@ -292,10 +303,12 @@ async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
 async function turmasNaLista(page, uc) {
     const regexNome = regexTextoIsolado(uc.nome);
     const folhas = page.locator('tr').filter({ hasNot: page.locator('tr') });
-    const total = await folhas.count();
+    // R557: os textos das linhas todos de uma vez; só as que têm o nome se veem de perto.
+    const textos = typeof folhas.evaluateAll === 'function' ? /** @type {string[]} */ (await folhas.evaluateAll((/** @type {HTMLElement[]} */ linhas) => linhas.map(l => l.innerText || ''))) : null;
+    const total = textos ? textos.length : await folhas.count();
     for (let i = 0; i < total; i++) {
         const linha = folhas.nth(i);
-        if (!regexNome.test(await linha.innerText().catch(() => ''))) continue;
+        if (!regexNome.test(textos ? textos[i] : await linha.innerText().catch(() => ''))) continue;
         if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() !== 1) continue;
 
         const celulas = (/** @type {string[]} */ (await linha.locator('td').allInnerTexts())).map(t => t.replace(/\s+/g, ' ').trim());

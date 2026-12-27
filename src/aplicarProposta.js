@@ -49,7 +49,8 @@ function diffDeConfig(atual, nova) {
     // R556: a ordem que uma configuração nova recebe, com os nomes, para se ver antes do «sim».
     const novas = nova.unidadesCurriculares ?? [];
     const ordem = ordemDaConfigNova(atual) && novas.length > 1 ? ordenarUCs(novas, ordemDaConfigNova(atual)).map(uc => uc.nome) : null;
-    return { igual: !adicionadas.length && !removidas.length && !alteradas.length && !horaH && !preferencias, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}), ...(preferencias ? { preferencias } : {}), ...(ordem ? { ordem } : {}) };
+    const choques = JSON.stringify(/** @type {any} */ (atual)?.choques ?? {}) !== JSON.stringify(/** @type {any} */ (nova).choques ?? {}); // R557: os horários mudaram
+    return { igual: !choques && !adicionadas.length && !removidas.length && !alteradas.length && !horaH && !preferencias, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}), ...(preferencias ? { preferencias } : {}), ...(ordem ? { ordem, porVagas: novas.some(uc => Number.isInteger(uc.vagasVistas)) } : {}), ...(choques ? { choques } : {}) };
 }
 
 /**
@@ -74,10 +75,11 @@ function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = 
         } catch { return recusa('config-ilegivel'); }
         if (!atual || typeof atual !== 'object' || Array.isArray(atual)) return recusa('config-ilegivel');
     }
-    const { diaExecucao, horaExecucao, preferenciasHorario } = proposta.config;
+    const { diaExecucao, horaExecucao, preferenciasHorario, choques } = /** @type {any} */ (proposta.config);
     const ordemDasUCs = ordemDaConfigNova(atual);
     const novo = { ...atual, ...(ordemDasUCs ? { ordemDasUCs } : {}), ...(typeof diaExecucao === 'string' && typeof horaExecucao === 'string' ? { diaExecucao, horaExecucao } : {}), unidadesCurriculares: proposta.config.unidadesCurriculares,
         ...(preferenciasHorario && typeof preferenciasHorario === 'object' ? { preferenciasHorario } : {}) }; // Beta D2: as do passo do iA
+    if (choques) novo.choques = choques; else delete novo.choques; // R557: os de uma proposta anterior já não são destas turmas
     try { validarConfig(novo); } catch (erro) { return recusa('config-invalida', /** @type {Error} */ (erro).message); }
     const diff = diffDeConfig(textoAtual === null ? undefined : atual, novo);
     if (diff.igual) return recusa('sem-alteracoes', undefined, diff);

@@ -7,6 +7,7 @@ const { criarEvidenciaGravacao } = require('./evidencia');
 const { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_CONFLITO_HORARIO } = require('./respostaDoGravar');
 const { exigirServidorDisponivel } = require('./estadoHttp');
 const { exigirLeitura, codigosNoTexto } = require('./turmaNaLista');
+const { lerChoques, ordemViva, turmasQueTens, MOTIVO_TUDO_CHOCA } = require('./choques');
 const { esperaDaRecusada, anotarResposta, esperarResposta } = require('./falhasDoServidor');
 const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina, turmasNaLista, regexTextoIsolado, linhasDaTurma } = require('./nucleo');
 
@@ -47,8 +48,15 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
     const conflitos = (ciclo.recusadasPorConflito ||= new Map()); // R546: uma turma que o site recusou por conflito de horário não se volta a gravar nesta execução
     const chocaram = conflitos.get(uc.nome) ?? new Set();
     conflitos.set(uc.nome, chocaram);
+    // R557: os planos B que chocam com o que já se tem saltam-se aqui, sem perguntar nada ao site.
+    const choques = lerChoques(config);
+    const viva = ordemViva({ uc: uc.nome, opcoes: uc.opcoes, choques, tens: choques ? turmasQueTens(ciclo, { exceto: uc.nome }) : new Set(), porFazer: ciclo.porFazer?.() });
+    for (const { codigo, com } of viva.chocam) log(`  [${uc.nome}] Salto a ${codigo}: choca com ${com}.`);
+    // Se alguma está por confirmar, pode afinal não ter ficado: espera-se por ela em vez de dar a UC por perdida.
+    const certas = choques && !viva.tentar.length ? ordemViva({ uc: uc.nome, opcoes: uc.opcoes, choques, tens: turmasQueTens(ciclo, { soCertas: true, exceto: uc.nome }) }) : null;
+    if (certas) return { uc: uc.nome, turma: null, sucesso: false, desistir: !certas.tentar.length, fase: 'pendente', motivo: `${MOTIVO_TUDO_CHOCA} (${viva.chocam.map(c => `${c.codigo} com ${c.com}`).join('; ')})` };
     const todasChocaram = () => {
-        if (!uc.opcoes.every(o => chocaram.has(o))) return null;
+        if (!viva.tentar.every(o => chocaram.has(o))) return null;
         log(`  [${uc.nome}] ${MOTIVO_CONFLITO_HORARIO}.`);
         return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: MOTIVO_CONFLITO_HORARIO };
     };
@@ -57,7 +65,8 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
     /** @type {Map<string, { vezes: number, ateMs: number }>} */
     const recusadas = (ciclo.recusadasPorVaga ||= new Map());
 
-    for (const [indiceOpcao, codigoTurma] of uc.opcoes.entries()) {
+    for (const [volta, codigoTurma] of viva.tentar.entries()) {
+        const indiceOpcao = uc.opcoes.indexOf(codigoTurma);
         if (chocaram.has(codigoTurma)) continue;
         const chave = `${uc.nome}|${codigoTurma}`;
         const recusada = recusadas.get(chave);
@@ -142,7 +151,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
             }
             const parada = todasChocaram();
             if (parada) return parada;
-            if (indiceOpcao + 1 < uc.opcoes.length) {
+            if (volta + 1 < viva.tentar.length) {
                 if (!(await reentrarNaUC(page, uc, log))) {
                     return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e não consegui reabrir a UC; tento na ronda seguinte` };
                 }

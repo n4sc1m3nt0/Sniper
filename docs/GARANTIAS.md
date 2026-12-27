@@ -140,3 +140,11 @@ A que o agendador liga sozinho depois da hora H (R547) segue as mesmas regras: p
 - Prova: `test/r547-depois-da-hora-h.test.js` › «por omissão só avisa: não leva o «--inscrever»; com o «sim» do config leva»
 - Prova: `test/r547-depois-da-hora-h.test.js` › «não corre em simulação, com «nada», sem UCs por apanhar, ou sem tempo»
 - Prova: `test/r547-caca-do-agendador-mock.test.js` › «a caça do agendador passa com a sessão dele, vê só as UCs que faltam, e por omissão não grava»
+
+## G19 · Um plano B nunca choca com uma turma que o sniper já te conseguiu
+
+Com uma configuração feita com o iA (R557), as turmas que chocam com as que já são tuas saltam-se na abertura e na caça às vagas, sem pedir nada ao site. Duas turmas que aceitaste sobrepor de propósito, na proposta, continuam a valer. Uma configuração sem `choques` não tem esta garantia: vale o `conflitosReserva`.
+
+- Prova: `test/r557-planos-b-vivos.test.js` › «557: a ordem viva salta o que choca com o que já tens e deixa para o fim o que tirava a última hipótese a outra UC»
+- Prova: `test/r557-choques-contra-o-mock.test.js` › «557: à hora, o plano B que choca com a turma que já ficou é saltado e fica o seguinte; sem choques conhecidos, tudo como antes»
+- Prova: `test/r541-caca-as-vagas.test.js` › «557: uma vaga que choca com uma turma que já tens não se tenta nem se avisa; as outras seguem»

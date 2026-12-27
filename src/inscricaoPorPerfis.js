@@ -7,6 +7,7 @@ const { perfisDaUC } = require('./config');
 const { criarEvidenciaGravacao } = require('./evidencia');
 const { decidirRespostaDoGravar, linhaDaRespostaDoServidor } = require('./respostaDoGravar');
 const { codigoDoPerfilNaLista, exigirLeitura } = require('./turmaNaLista');
+const { lerChoques, ordemViva, turmasQueTens, chave } = require('./choques');
 const { anotarResposta, esperarResposta } = require('./falhasDoServidor');
 const {
     guardarScreenshot,
@@ -91,10 +92,16 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
     const porVer = [];
     /** @type {(string | null)[]} */ // o perfil é `null` numa UC só com `opcoes` (`perfisDaUC`)
     const faltam = [];
-    for (const { perfil, opcoes } of grupos) {
+    const choques = lerChoques(config); // R557
+    const tens = choques ? turmasQueTens(ciclo, { exceto: uc.nome }) : new Set();
+    for (const codigo of mantidas.values()) tens.add(chave(uc.nome, codigo));
+    for (const [vez, { perfil, opcoes }] of grupos.entries()) {
         if (mantidas.has(perfil)) continue;
-        let escolhida = null;
-        for (const [indiceOpcao, codigoTurma] of opcoes.entries()) {
+        /** @type {string | null} */ let escolhida = null;
+        const viva = ordemViva({ uc: uc.nome, opcoes, choques, tens, porFazer: ciclo.porFazer?.(), outrosTipos: grupos.slice(vez + 1).filter(g => !mantidas.has(g.perfil)).map(g => g.opcoes) });
+        for (const { codigo, com } of viva.chocam) log(`  [${uc.nome}] Salto a ${codigo}: choca com ${com}.`);
+        for (const codigoTurma of viva.tentar) {
+            const indiceOpcao = opcoes.indexOf(codigoTurma);
             log(`  [${uc.nome}] A tentar a turma ${codigoTurma} (${perfil})...`);
             if (comportamentoConflitos !== 'avisar' && await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamentoConflitos, log)) continue; // R546: com «avisar», o horário lê-se no fim
             if (await selecionarTurma(page, codigoTurma, log)) {
@@ -104,7 +111,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
             }
             log(`  [${uc.nome}] Turma ${codigoTurma} não disponível/encontrada — próxima opção do tipo ${perfil}.`);
         }
-        if (escolhida) escolhidas.push(escolhida); else faltam.push(perfil);
+        if (escolhida) { escolhidas.push(escolhida); tens.add(chave(uc.nome, escolhida)); } else faltam.push(perfil);
     }
 
     const jaInscritas = [...mantidas.values()];

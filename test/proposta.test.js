@@ -22,13 +22,13 @@ test('escolhe a combinação sem sobreposições, mesmo quando a 1.ª opção de
     const p = propostaDeTurmas(r);
     assert.equal(p.estado, 'ok');
     assert.deepEqual(p.escolhas.map(e => [e.uc, e.codigo]), [['Alfa', 'TP2'], ['Beta', 'TP1']]);
-    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['TP2'] }, { nome: 'Beta', opcoes: ['TP1'] }] });
+    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', opcoes: ['TP2', 'TP1'] }, { nome: 'Beta', opcoes: ['TP1'] }], choques: { 'Alfa|TP1': ['Beta|TP1'] } }); // R557: a TP1 fica para o fim
 });
 
 test('cada escolha traz o horário, as vagas e os motivos (a ordem e as preferências)', () => {
     const r = retrato([uc('1', 'Alfa', [turma('TP1', [ev(14, '09:00', '11:00')], { horario: 'seg 09:00–11:00', vagas: 0, estado: 'sem-vagas' })])]);
     const [e] = propostaDeTurmas(r, { preferencias: { diasLivres: ['ter'], janelasPreferidas: [{ inicio: '08:00', fim: '12:00' }] } }).escolhas;
-    assert.deepEqual({ ...e, motivos: undefined }, { uc: 'Alfa', tipo: 'TP', codigo: 'TP1', horario: 'seg 09:00–11:00', vagas: 0, estado: 'sem-vagas', motivos: undefined, alternativas: [] });
+    assert.deepEqual({ ...e, motivos: undefined }, { uc: 'Alfa', tipo: 'TP', codigo: 'TP1', horario: 'seg 09:00–11:00', vagas: 0, estado: 'sem-vagas', motivos: undefined, alternativas: [], condicionais: [] });
     assert.ok(e.motivos.includes('dentro de janela preferida'));
 });
 
@@ -77,7 +77,7 @@ test('uma UC com TP e PL escolhe uma turma de cada tipo e a config usa perfis', 
     const p = propostaDeTurmas(r);
     assert.equal(p.estado, 'ok');
     assert.deepEqual(p.escolhas.map(e => [e.tipo, e.codigo]), [['TP', 'TP1'], ['PL', 'PL2']]);
-    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { TP: ['TP1'], PL: ['PL2'] } }] });
+    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { TP: ['TP1'], PL: ['PL2', 'PL1'] } }], choques: { 'Alfa|TP1': ['Alfa|PL1'] } });
 });
 
 test('um tipo que não cabe em perfis só entra se for o único da UC; o T/TP cabe desde a D6 (decisão 17)', () => {
@@ -132,7 +132,7 @@ test('D250: cada escolha traz alternativas ordenadas, só as que não se sobrep�
     assert.equal(p.escolhas[0].codigo, 'TP2');
     assert.deepEqual(p.escolhas[0].alternativas.map(a => a.codigo), ['TP1', 'TP4']); // TP3 sobrepõe-se à Beta; por ordem de pontuação, depois da página
     assert.deepEqual(p.escolhas[1].alternativas, []);
-    assert.deepEqual(p.config?.unidadesCurriculares[0], { nome: 'Alfa', opcoes: ['TP2', 'TP1', 'TP4'] });
+    assert.deepEqual(p.config?.unidadesCurriculares[0], { nome: 'Alfa', opcoes: ['TP2', 'TP1', 'TP4', 'TP3'] }); // R557: a TP3 vai no fim, e o bot só a tenta se a Beta não a tiver ocupado
 });
 
 test('D250: uma alternativa sem vagas continua a ser alternativa (as vagas só informam), e traz horário, vagas e estado', () => {
@@ -141,12 +141,12 @@ test('D250: uma alternativa sem vagas continua a ser alternativa (as vagas só i
     assert.deepEqual({ ...a, motivos: undefined }, { codigo: 'TP2', horario: 'ter 09:00–11:00', vagas: 0, estado: 'sem-vagas', motivos: undefined });
 });
 
-test('D250: com perfis, as alternativas de cada tipo vão no seu tipo; as que se sobrepõem a outro tipo escolhido ficam de fora', () => {
+test('D250: com perfis, as alternativas de cada tipo vão no seu tipo; as que se sobrepõem a outro tipo escolhido vão no fim (R557)', () => {
     const r = retrato([uc('1', 'Alfa', [
         turma('TP1', [ev(14, '09:00', '11:00')]), turma('PL1', [ev(15, '10:00', '12:00')]), turma('PL2', [ev(16, '10:00', '12:00')]), turma('PL3', [ev(14, '10:00', '12:00')])
     ])]);
     const p = propostaDeTurmas(r);
-    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { TP: ['TP1'], PL: ['PL1', 'PL2'] } }] }); // PL3 sobrepõe-se à TP1
+    assert.deepEqual(p.config, { unidadesCurriculares: [{ nome: 'Alfa', perfis: { TP: ['TP1'], PL: ['PL1', 'PL2', 'PL3'] } }], choques: { 'Alfa|TP1': ['Alfa|PL3'] } }); // PL3 sobrepõe-se à TP1
 });
 
 test('D250: as alternativas vão por pontuação, não pela ordem da página (a que cai no dia livre vai para o fim)', () => {
