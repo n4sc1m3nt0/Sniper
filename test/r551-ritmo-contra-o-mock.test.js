@@ -21,5 +21,6 @@ test('551: com o servidor bem não há recusas nem pausas pedidas', { timeout: 6
     if (!chromiumInstalado()) { t.skip(SEM_CHROMIUM); return; }
     const r = await correrUmaVez({ atrasoMs: 5000, ucs: [UCS_DO_MOCK[0]] });
     assert.ok(r.medicoes[0].prontaEm !== null);
-    assert.doesNotMatch(r.registo.join('\n'), /429|pediu uma pausa/);
+    assert.doesNotMatch(r.registo.join('\n'), /HTTP 429|pediu uma pausa/); // só «429» apanhava uma hora acabada em .429Z (R554)
+    assert.equal(r.doServidor.filter(l => /\[mock\] 429/.test(l)).length, 0);
 });

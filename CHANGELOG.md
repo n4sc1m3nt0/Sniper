@@ -11,6 +11,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **As letras do Google não se pedem.**
 - **Medido** contra o simulador com as demoras do site (`MOCK_UC_MS=1200`, `MOCK_GUIOES_MS=200`), 4 corridas de cada lado: primeira cadeira detetada em 1,31 a 1,32 s (antes 3,74 a 3,80 s); as três prontas em 4,32 a 4,36 s (antes 5,69 a 5,77 s).
 - **Corrido:** `npm run check` inteiro (2130 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 13 erros postos de propósito, todos apanhados.
+- **Corrigido um teste da 551** que procurava «429» no registo e falhava quando uma hora acabava em `.429Z` (aconteceu no CI).
 - **Não corrido:** nada contra o site real. Nenhum registo real apanhou a abertura em direto: não se sabe se o site abre exatamente em H. Se abrir depois, perde-se no máximo uma volta e as rondas continuam.
 
 ## Round 553 — o ensaio geral explica-se melhor (v2.1.0-beta.553)
