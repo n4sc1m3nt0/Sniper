@@ -98,9 +98,10 @@ O próprio `inscrever` recupera sozinho (R546): com um pedido sem resposta, uma 
 - Prova: `test/beta-b2-alerta-do-site.test.js` › «B2 no ciclo: uma página que o bot não reconhece dá o alerta «faz à mão» com as turmas, uma só vez»
 - Prova: `test/beta-b2-alerta-do-site.test.js` › «B2 no ciclo: «inscrições ainda fechadas» não alerta (o bot entende a página e espera)»
 
-## G14 · A ordem das UCs é a tua, salvo se pedires a da escassez
+## G14 · A ordem das UCs é a tua, salvo se pedires a da escassez ou aceitares a que o iA te mostra numa configuração nova
 
 - Prova: `test/beta-f2-ordem-por-escassez.test.js` › «F2: por omissão e com "lista" a ordem é a da lista, sem cópias nem mudanças»
+- Prova: `test/r556-ordem-na-config-nova.test.js` › «556: uma configuração com cadeiras, ou com a ordem já escolhida, não muda de ordem nem se anuncia nada»
 
 ## G15 · As ferramentas de ensaio e medição não tocam no site real nem gravam
 

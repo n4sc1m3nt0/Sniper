@@ -59,7 +59,7 @@ test('sem config.json ainda: cria-o, sem cópia', () => {
     const r = aplicarProposta(proposta(NOVAS), { caminho, pastaDeCopias: copias, sim: true, agora: AGORA });
     assert.equal(r.escrito, true);
     assert.equal(r.copia, null);
-    assert.deepEqual(JSON.parse(fs.readFileSync(caminho, 'utf8')), { unidadesCurriculares: NOVAS });
+    assert.deepEqual(JSON.parse(fs.readFileSync(caminho, 'utf8')), { ordemDasUCs: 'escassez', unidadesCurriculares: NOVAS }); // R556
     assert.equal(fs.existsSync(copias), false);
 });
 

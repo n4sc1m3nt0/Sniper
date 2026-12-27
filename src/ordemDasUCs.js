@@ -59,4 +59,15 @@ function linhaDaOrdem(ucsOrdenadas, ordem) {
     return `Ordem por escassez (ordemDasUCs): ${ucsOrdenadas.map(uc => `${uc.nome} (${porque(uc)})`).join(', ')}.`;
 }
 
-module.exports = { ORDENS, sinalDeEscassez, ordenarUCs, linhaDaOrdem };
+/**
+ * R556 (D482): a ordem que uma configuração nova recebe com o «sim» à proposta do iA. Só quando ainda não há cadeiras escritas (ou só o modelo por
+ * preencher) nem uma ordem escolhida: a ordem de uma lista que já existe pode ser a prioridade do aluno (G14).
+ * @param {any} atual o config.json de agora, ou `undefined`
+ * @returns {'escassez' | undefined}
+ */
+function ordemDaConfigNova(atual) {
+    const escritas = (Array.isArray(atual?.unidadesCurriculares) ? atual.unidadesCurriculares : []).filter((/** @type {any} */ uc) => !/^PREENCHER\b/.test(String(uc?.nome)));
+    return atual?.ordemDasUCs === undefined && !escritas.length ? 'escassez' : undefined;
+}
+
+module.exports = { ordemDaConfigNova, ORDENS, sinalDeEscassez, ordenarUCs, linhaDaOrdem };

@@ -7,13 +7,14 @@
  * - sem `sim === true` (qualquer outro valor conta como «não»);
  * - proposta recusada (sem `config`), config atual ilegível, resultado que o `validarConfig` não aceita, ou nada a mudar;
  * - nome da cópia já existente (uma cópia nunca substitui outra).
- * Só as `unidadesCurriculares` mudam; o resto do config.json fica como está. A versão anterior vai, em texto exato, para `pastaDeCopias`
+ * Só as `unidadesCurriculares` mudam; o resto do config.json fica como está (R556: uma configuração nova recebe também a `ordemDasUCs`). A versão anterior vai, em texto exato, para `pastaDeCopias`
  * (por omissão `configs/anteriores/`, que o `.gitignore` já cobre pelo `configs/`). A escrita é atómica (ficheiro temporário e
  * renomeação) e confirmada a seguir, relendo o ficheiro.
  */
 const fs = require('node:fs');
 const path = require('node:path');
 const { validarConfig, caminhoConfig } = require('./config');
+const { ordenarUCs, ordemDaConfigNova } = require('./ordemDasUCs');
 const { resumoDasPreferencias } = require('./preferenciasSimples');
 
 const PASTA_DE_COPIAS = path.join('configs', 'anteriores');
@@ -45,7 +46,10 @@ function diffDeConfig(atual, nova) {
     // Beta D2: as preferências do passo do iA (só quando a proposta as traz); mudá-las já é uma alteração.
     const preferencias = nova.preferenciasHorario && JSON.stringify(atual?.preferenciasHorario ?? {}) !== JSON.stringify(nova.preferenciasHorario)
         ? { de: resumoDasPreferencias(atual?.preferenciasHorario), para: resumoDasPreferencias(nova.preferenciasHorario) } : null;
-    return { igual: !adicionadas.length && !removidas.length && !alteradas.length && !horaH && !preferencias, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}), ...(preferencias ? { preferencias } : {}) };
+    // R556: a ordem que uma configuração nova recebe, com os nomes, para se ver antes do «sim».
+    const novas = nova.unidadesCurriculares ?? [];
+    const ordem = ordemDaConfigNova(atual) && novas.length > 1 ? ordenarUCs(novas, ordemDaConfigNova(atual)).map(uc => uc.nome) : null;
+    return { igual: !adicionadas.length && !removidas.length && !alteradas.length && !horaH && !preferencias, adicionadas, removidas, alteradas, ...(horaH ? { horaH } : {}), ...(preferencias ? { preferencias } : {}), ...(ordem ? { ordem } : {}) };
 }
 
 /**
@@ -71,7 +75,8 @@ function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = 
         if (!atual || typeof atual !== 'object' || Array.isArray(atual)) return recusa('config-ilegivel');
     }
     const { diaExecucao, horaExecucao, preferenciasHorario } = proposta.config;
-    const novo = { ...atual, ...(typeof diaExecucao === 'string' && typeof horaExecucao === 'string' ? { diaExecucao, horaExecucao } : {}), unidadesCurriculares: proposta.config.unidadesCurriculares,
+    const ordemDasUCs = ordemDaConfigNova(atual);
+    const novo = { ...atual, ...(ordemDasUCs ? { ordemDasUCs } : {}), ...(typeof diaExecucao === 'string' && typeof horaExecucao === 'string' ? { diaExecucao, horaExecucao } : {}), unidadesCurriculares: proposta.config.unidadesCurriculares,
         ...(preferenciasHorario && typeof preferenciasHorario === 'object' ? { preferenciasHorario } : {}) }; // Beta D2: as do passo do iA
     try { validarConfig(novo); } catch (erro) { return recusa('config-invalida', /** @type {Error} */ (erro).message); }
     const diff = diffDeConfig(textoAtual === null ? undefined : atual, novo);
