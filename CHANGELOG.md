@@ -10,6 +10,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Visto e deixado:** marcar a turma (45 ms) e ler a lista (10 ms) podiam encolher uns 20 ms por cadeira, mas é o código que garante a turma certa.
 - **Corrido:** `npm run check` inteiro (2133 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 6 erros postos de propósito, todos apanhados. A primeira corrida apanhou um defeito: se o corte do calendário falhasse, o sniper não entrava no site; agora segue com o calendário.
 - **Não corrido:** nada contra o site real.
+- **Publicada no beta** a 27 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 554 — mais rápido na abertura (v2.1.0-beta.554)
 
