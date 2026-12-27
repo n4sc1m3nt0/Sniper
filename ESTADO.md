@@ -4,7 +4,7 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 **Current version:** v2.1.0-beta.553 (round 553)
 
-**Last updated (round 553):** **O ensaio geral explica-se melhor**, depois da primeira corrida do dono no site real (com a 551: entrou e leu as 10 UCs). Sem configuração di-lo em palavras e fala da proposta guardada; uma turma proposta sem vagas deixa o iA a amarelo, com a razão. **Por publicar:** a 553 no beta, com a 552. **Open decisions (R553): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral com a versão nova; depois, a demonstração no site.
+**Last updated (round 553):** **O ensaio geral explica-se melhor**, depois da primeira corrida do dono no site real (com a 551: entrou e leu as 10 UCs). Sem configuração di-lo em palavras e fala da proposta guardada; uma turma proposta sem vagas deixa o iA a amarelo, com a razão. **Publicada no beta** a 27 de dezembro de 2026, com a 552 e as notas enviadas às 2 contas. **Open decisions (R553): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral com a versão nova; depois, a demonstração no site.
 
 **Last updated (round 552):** **O ensaio geral abre o site como a inscrição**, pedido pelo dono: sem imagens nem letras e com o ritmo da R551. Uma pausa longa pedida pelo site pára a leitura. Sai com a 553. **Open decisions (R552): nenhuma.** **Próxima tarefa:** o ensaio geral no Mac do dono, antes da primeira stable; depois, a demonstração no site.
 

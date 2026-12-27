@@ -8,6 +8,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Uma turma proposta sem vagas tira o visto verde ao iA** e traz a razão: é a única do tipo, nenhuma outra com vagas cabe no horário, ou qual é a outra que cabe. Uma turma já inscrita não conta.
 - **Corrido:** `npm run check` inteiro (2123 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 11 erros postos de propósito, todos apanhados.
 - **Não corrido:** o ensaio contra o site real.
+- **Publicada no beta** a 27 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 552 — o ensaio geral abre o site como a inscrição (v2.1.0-beta.552)
 
