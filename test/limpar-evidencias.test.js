@@ -148,7 +148,7 @@ test('evidências criadas por criarEvidenciaGravacao (pasta por omissão) ficam 
         await evidencia.depois();
         const pasta = path.join(raiz, 'debug', 'evidencias-gravacao');
         const criados = fs.readdirSync(pasta).map(f => path.join(pasta, f));
-        assert.equal(criados.length, 5, 'antes.html, antes.png, depois.html, depois.png e o .json');
+        assert.equal(criados.length, 4, 'antes.html, depois.html, depois.png e o .json');
         for (const f of criados) fs.utimesSync(f, new Date(0), new Date(0));
 
         assert.deepEqual(listarAntigos(raiz, 30, Date.now()), []);

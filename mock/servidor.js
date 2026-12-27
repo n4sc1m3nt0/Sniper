@@ -31,6 +31,7 @@
  *   erro-ao-gravar, ja-inscrita, conflito-horario, crash-reinicio, grava-so-uma, nao-pre-marca,
  *   503-apos-recusa (com vaga-esgotada: depois da recusa, os MOCK_LISTA_503_N GET seguintes à lista e os MOCK_UC_503_N à página da UC respondem 503; 0 por omissão)
  * R551: MOCK_LIMITE_POR_SEGUNDO (429 acima disso), MOCK_RETRY_AFTER (o prazo do 429, em segundos), MOCK_429_AO_GRAVAR (os primeiros N) e MOCK_LENTO_MS.
+ * R554: MOCK_UC_MS (a demora da página de cada UC e do «Gravar») e MOCK_GUIOES_MS (um guião no fim das páginas, que demora isto).
  * Temporizações: MOCK_VAGA_ESGOTA_MS (0, imediato), MOCK_SESSAO_EXPIRA_MS (3000),
  * MOCK_CRASH_APOS_MS (1500). `ja-inscrita` usa MOCK_INSCRITAS para semear
  * a turma previamente gravada, por exemplo: {"am1":"TP1"}.
@@ -59,6 +60,8 @@ const MOCK_CRASH_APOS_MS = Number(process.env.MOCK_CRASH_APOS_MS || 1500);
 const MOCK_GRAVAR_DELAY_MS = Number(process.env.MOCK_GRAVAR_DELAY_MS || 0);
 const MOCK_LIMITE_POR_SEGUNDO = Number(process.env.MOCK_LIMITE_POR_SEGUNDO || 0); // R551: acima disto responde 429; 0 = sem limite
 const MOCK_RETRY_AFTER = process.env.MOCK_RETRY_AFTER; // o prazo do 429, em segundos; sem ele, não se diz
+const MOCK_UC_MS = Number(process.env.MOCK_UC_MS || 0); // R554: a página de uma UC e o «Gravar» demoram isto (no site real, mais de 1 s; a lista, 70 ms)
+const MOCK_GUIOES_MS = Number(process.env.MOCK_GUIOES_MS || 0); // R554: como no site, um guião depois do conteúdo, que demora isto e atrasa o fim da página
 const MOCK_LENTO_MS = Number(process.env.MOCK_LENTO_MS || 0); // cada resposta demora isto
 /** @type {number[]} */
 const pedidosRecentes = [];
@@ -191,7 +194,7 @@ const ESTILO = `
 </style>`;
 
 function pagina(titulo, corpo) {
-    const html = `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}</body></html>`;
+    const html = `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>${titulo}</title>${ESTILO}</head><body>${corpo}${MOCK_GUIOES_MS ? `<div id="avisoJavaScript" style="display:none"></div><script src="/guiao.js?${Math.random()}"></script>` : ''}</body></html>`;
     return temCenario('html-espacamento') ? html.replace(/></g, '> \n <') : html;
 }
 
@@ -430,6 +433,12 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (MODO !== 'gerado') return enviar('Modo mock desconhecido.', 500);
 
+    if (pathname === '/guiao.js') {
+        await new Promise(r => setTimeout(r, MOCK_GUIOES_MS));
+        res.writeHead(200, { 'Content-Type': 'text/javascript' });
+        return res.end('window.guiaoCorreu = true;');
+    }
+
     const demasiados = () => {
         console.warn(`[mock] 429 em ${req.method} ${pathname}`);
         return enviar(pagina('Demasiados pedidos', '<h1>Demasiados pedidos</h1>'), 429, MOCK_RETRY_AFTER ? { 'Retry-After': MOCK_RETRY_AFTER } : {});
@@ -493,7 +502,9 @@ const servidor = http.createServer(async (req, res) => {
         }
         estado.ucAtual = uc.slug;
         estado.paginaAbertaEm.set(uc.slug, Date.now());
-        return enviar(paginaUC(uc));
+        const html = paginaUC(uc); // o estado é o de quando o pedido chegou
+        if (MOCK_UC_MS) { console.log(`[mock] UC pedida: ${uc.nome} (${estado.aberto ? 'aberta' : 'fechada'})`); await new Promise(r => setTimeout(r, MOCK_UC_MS)); }
+        return enviar(html);
     }
 
     if (pathname === '/nonio/inscrever.do' && query.get('method') === 'actualizaDados') {
@@ -510,6 +521,7 @@ const servidor = http.createServer(async (req, res) => {
             const daUC = UCS.find(x => x.slug === slug);
             body.inscrever = Array.isArray(body.inscrever) ? body.inscrever.map(v => codigoDoId(daUC, String(v))) : codigoDoId(daUC, String(body.inscrever));
         }
+        if (MOCK_UC_MS) await new Promise(resolve => setTimeout(resolve, MOCK_UC_MS));
         if (MOCK_GRAVAR_DELAY_MS > 0) await new Promise(resolve => setTimeout(resolve, MOCK_GRAVAR_DELAY_MS));
         const chaveGravacao = `${slug}:${/** @type {any[]} */ ([]).concat(body.inscrever || []).sort().join(',')}`;
         if (temCenario('duplo-clique') && estado.gravacoes.has(chaveGravacao)) {

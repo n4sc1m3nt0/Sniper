@@ -29,6 +29,7 @@ const { instrumentarLatencia } = require('./latencia');
 const {
     guardarScreenshot,
     navegarComRetries,
+    paginaPronta,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
     irDeNovoParaALista,
@@ -497,7 +498,7 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
         // R546: sem resposta não há página nova para ler, e esperar por ela eram mais 20 s. Fica a fotografia que se conseguir num instante; a lista dirá se gravou.
         await comLimite((async () => depoisDoClique({ estadoHttp: null, urlFinal: page.url(), mensagens: [] }))(), 1500, 'a evidência').catch(() => {});
     } else if (depoisDoClique) {
-        await page.waitForLoadState('domcontentloaded').catch(() => {});
+        await paginaPronta(page).catch(() => {});
         const erroPagina = await capturarErroDaPagina(page);
         await depoisDoClique({ estadoHttp: erroPagina.status, urlFinal: page.url(), mensagens: erroPagina.mensagens });
     }
@@ -522,7 +523,7 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
  * @param {Log} log
  */
 async function confirmarSucesso(page, uc, codigoTurma, log) {
-    await page.waitForLoadState('domcontentloaded').catch(() => {});
+    await paginaPronta(page).catch(() => {});
 
     try {
         await garantirNaListaDeInscricoes(page, log);
@@ -881,6 +882,7 @@ async function main({ saida = () => {} } = {}) {
         if (linhaOrdem) log(linhaOrdem);
         resultados = await processarTodasSequencialmente(page, ucsPorOrdem, {
             log, credenciais, config, estadoExecucao, sinalAbort: controller.signal, latencia: medidorLatencia, alvoMs: alvoWarmup, janelaAntesMs: janelaAntes, offsetMs: desvioMs, agora: relogio.agora,
+            incertezaMs: process.env.INFORESTUDANTE_INCERTEZA_MS ? Number(process.env.INFORESTUDANTE_INCERTEZA_MS) : undefined, // R554
             timeoutEsperaMs: tentativas > 1 ? Math.max(10_000, restaMs()) : timeoutEsperaMs, // um arranque demorado não empurra o fim da janela
             loginAceite, ritmo, aposLogin: guardarSessaoNova, leituraObrigatoria: estadoPerdido,
             reabrir: async erro => {

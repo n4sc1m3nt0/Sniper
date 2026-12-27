@@ -10,6 +10,7 @@ const { performance } = require('node:perf_hooks');
 const { timeoutDaUC } = require('./resiliencia');
 const { enviarPushSemAguardar } = require('./notificacoes');
 const { pausaDaRonda } = require('./pausaEntreRondas');
+const { esperaPelaAbertura } = require('./abertura');
 const { criarVigiaDoSite, planoManual, ALERTA_DO_SITE_MS } = require('./alertaDoSite');
 const { comVigia, comLimite, ficouPreso } = require('./limite');
 const { paginaMorta } = require('./navegador');
@@ -98,14 +99,14 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
      * tempo limite global esgotar.
      * @param {any} page
      * @param {any[]} ucsIniciais
-     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, agora?: () => number, ritmo?: { faltaMs: () => number, pausaMs: () => number }, janelaAntesMs?: number,
+     * @param {{ log: (mensagem: string) => void, timeoutEsperaMs: number, credenciais: any, config?: any, estadoExecucao?: any, sinalAbort?: AbortSignal | null, latencia?: any, alertaDoSiteMs?: number, alvoMs?: number, offsetMs?: number, incertezaMs?: number, agora?: () => number, ritmo?: { faltaMs: () => number, pausaMs: () => number }, janelaAntesMs?: number,
      *   reabrir?: (erro: unknown) => Promise<any>, aposLogin?: () => Promise<void>, loginAceite?: boolean, leituraObrigatoria?: boolean, paradoMs?: number, esperasDoLoginMs?: number[] }} opcoes
      *   R365: um objeto em vez de nove parâmetros posicionais; `log`, `timeoutEsperaMs` e `credenciais` são obrigatórios.
      *   R546: `reabrir` devolve uma página nova quando esta morreu ou ficou presa (sem ele, nada se reabre); `aposLogin`: guarda a sessão nova; `loginAceite`: já
      *   se entrou nesta execução, com a palavra-passe ou com a sessão guardada; `leituraObrigatoria`: não se grava uma UC sem ler a lista (o `estado.json` perdeu-se).
      */
     async function processarTodasSequencialmente(page, ucsIniciais, opcoes) {
-        const { log: escrever, reabrir, aposLogin = async () => {}, leituraObrigatoria = false, paradoMs = PARADO_MS, esperasDoLoginMs = ESPERAS_DO_LOGIN_MS, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, agora = Date.now, ritmo = undefined, janelaAntesMs = undefined } = opcoes;
+        const { log: escrever, reabrir, aposLogin = async () => {}, leituraObrigatoria = false, paradoMs = PARADO_MS, esperasDoLoginMs = ESPERAS_DO_LOGIN_MS, timeoutEsperaMs, credenciais, config = {}, estadoExecucao = carregarEstado(), sinalAbort = null, latencia = null, alertaDoSiteMs = ALERTA_DO_SITE_MS, alvoMs = NaN, offsetMs = 0, incertezaMs, agora = Date.now, ritmo = undefined, janelaAntesMs = undefined } = opcoes;
         // R550: o tempo que passou conta-se pelo relógio monótono; `agora` só serve para saber a que distância está a hora H.
         let sinalEm = performance.now();
         const darSinal = () => { sinalEm = performance.now(); };
@@ -236,9 +237,13 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         }
 
         let recomecou = false;
+        let voltaMs = NaN; // R554: quanto levou a última visita a uma UC fechada, até se voltar à lista
+        /** @type {number | null} */
+        let visitaEm = null;
         while (pendentes.size > 0 && performance.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
             let houveAbertas = false; // Beta B3: uma volta que encontrou inscrições abertas não espera pela seguinte
             let fechadasAntes = 0;
+            let aEsperaDeH = false; // R554
             let recomecar = false; // R546: esta UC abriu a meio da volta; as de cima, mais importantes, também devem ter aberto
             for (const [nome, uc] of pendentes) {
                 await esperarPeloSite();
@@ -261,11 +266,23 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                     // Sessão pode ter expirado a meio: relogar antes de usar
                     // seletores que só existem dentro da aplicação autenticada.
                     await comPasso(`[${nome}] ir à lista`, chegarALista);
+                    if (visitaEm !== null) { voltaMs = performance.now() - visitaEm; visitaEm = null; }
                     latencia?.definirUC(nome);
                     // R546: a lista já está à frente; o que ela mostra desta UC poupa a ida e volta que a primeira gravação pedia (`reconciliarPrimeiraTentativa`).
                     const naLista = ciclo.leiturasPrimeira?.get(nome)?.lida ? null : await comPasso(`[${nome}] ler a lista`, () => turmasNaLista(page, uc)).catch(() => null);
                     ciclo.listaDaRonda = typeof naLista === 'string' ? { uc: nome, texto: naLista } : null;
 
+                    const ateHMs = esperaPelaAbertura({ faltaMs: alvoMs - (agora() + offsetMs), incertezaMs, voltaMs });
+                    if (ateHMs > 0) {
+                        // R554: esta visita ainda trazia a página fechada, e a seguinte saía tarde. Espera-se na lista, com a UC mais importante à frente.
+                        if (nome !== pendentes.keys().next().value) { aEsperaDeH = true; break; }
+                        log(`  Faltam ${ateHMs} ms para a abertura: espero na lista e peço ${nome} no instante certo.`);
+                        await esperar(ateHMs);
+                        darSinal();
+                        if (sinalAbort?.aborted) break;
+                    }
+
+                    const pedidaEm = performance.now();
                     if (!(await comPasso(`[${nome}] abrir a página`, () => entrarNaPaginaDaUC(page, uc, log)))) {
                         log(`  [${nome}] Não encontrei a UC nesta ronda — a tentar de novo na próxima.`);
                         ultimoMotivo.set(nome, 'UC não encontrada na lista (confirma o nome exato em config.json se isto persistir)');
@@ -297,6 +314,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         if (fechadasAntes > 0 && !recomecou) { recomecou = recomecar = true; break; }
                     } else if (estadoPagina === 'inscricoes_fechadas') {
                         fechadasAntes++;
+                        visitaEm = pedidaEm;
                         log(`  [${nome}] Inscrições ainda fechadas.`);
                         ultimoMotivo.set(nome, 'inscrições ainda fechadas');
                     } else if (estadoPagina === 'sessao_expirada') {
@@ -335,6 +353,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 }
             }
 
+            if (aEsperaDeH) continue;
             if (recomecar) {
                 log('  As inscrições abriram a meio da volta: recomeço pelas primeiras da lista.');
                 continue;

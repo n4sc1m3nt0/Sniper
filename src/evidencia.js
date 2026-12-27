@@ -3,9 +3,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { comLimite } = require('./limite');
+const { ehPedidoDeGravacao } = require('./latencia');
 
 /** R546: uma captura que falha (uma letra que não chega, o disco cheio) não pode impedir o «Gravar»; fica o que se conseguiu, e o porquê no registo. */
 const LIMITE_DA_CAPTURA_MS = 1500;
+
+/** Corre na página: as turmas marcadas em «Inscrever» (o HTML guardado não diz o que se marcou depois de a página abrir). */
+/* node:coverage ignore next 4 */
+function caixasMarcadas() {
+    return [...document.querySelectorAll('input[name="inscrever"]:checked')].map(c => (c.closest('tr')?.cells[0]?.textContent ?? '').replace(/\s+/g, ' ').trim());
+}
 
 /** @param {unknown} valor */
 function nomeSeguro(valor) {
@@ -33,7 +40,7 @@ const PASTA_EVIDENCIAS = path.join('debug', 'evidencias-gravacao');
 function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS }) {
     try { fs.mkdirSync(diretorio, { recursive: true, mode: 0o700 }); } catch (_) { /* R546: sem pasta não há evidência, mas há inscrição */ } // C5.1d (N5): só do dono (o umask pode só tirar)
     const id = `${Date.now()}-${randomUUID().slice(0, 8)}-${nomeSeguro(uc)}-${nomeSeguro(turmas.join('+'))}`;
-    /** @type {{ html: string | null, screenshot: string | null, estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
+    /** @type {{ html: string | null, screenshot: string | null, marcadas?: string[], estadoHttp: any, urlFinal: string, mensagens: string[] } | null} */
     let antes = null;
     /** @type {{ metodo: string, caminho: string, status: number } | null} */
     let resposta = null;
@@ -43,13 +50,13 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
         try {
             const pedido = response.request();
             const url = new URL(pedido.url());
-            if (pedido.method().toUpperCase() !== 'POST' || !url.pathname.endsWith('/gravar.do')) return;
+            if (!ehPedidoDeGravacao(pedido.method(), pedido.url())) return;
             resposta = { metodo: 'POST', caminho: url.pathname, status: response.status() };
         } catch (_) { /* resposta não legível: o registo final mostra status null */ }
     };
 
-    /** @param {string} momento */
-    async function snapshot(momento) {
+    /** R554: uma imagem da página inteira leva 150 ms, à volta de cada «Gravar». Só se tira do que correu mal; o HTML guarda-se sempre. @param {string} momento @param {boolean} comImagem */
+    async function snapshot(momento, comImagem) {
         const htmlNome = `${id}-${momento}.html`;
         const screenshotNome = `${id}-${momento}.png`;
         /** @type {string[]} */
@@ -59,7 +66,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
             try { await comLimite(captar(), LIMITE_DA_CAPTURA_MS + 500, oque); return true; } catch (err) { falhas.push(`${oque}: ${/** @type {Error} */ (err).message.split('\n')[0]}`); return false; }
         };
         const temHtml = await tentar('o HTML', async () => { const html = await page.content(); fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 }); });
-        const temPng = await tentar('a imagem', async () => {
+        const temPng = comImagem && await tentar('a imagem', async () => {
             const ficheiroPng = path.join(diretorio, screenshotNome);
             await page.screenshot({ path: ficheiroPng, fullPage: true, timeout: LIMITE_DA_CAPTURA_MS });
             fs.chmodSync(ficheiroPng, 0o600); // C5.1d (N5): o PNG de página inteira mostra o que o site mostra; fica só do dono, como o HTML
@@ -72,8 +79,10 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
         async antes({ estadoHttp = null, urlFinal = page.url(), mensagens = [] } = {}) {
             if (antes) throw new Error('A evidência da gravação já foi iniciada.');
             page.on('response', aoReceberResposta);
+            const marcadas = await comLimite(Promise.resolve(page.evaluate?.(caixasMarcadas)), 500, 'as caixas marcadas').catch(() => null);
             antes = {
-                ...(await snapshot('antes')),
+                ...(await snapshot('antes', false)),
+                ...(marcadas ? { marcadas } : {}),
                 estadoHttp,
                 urlFinal: urlSemQuery(urlFinal),
                 mensagens: [...new Set(mensagens.map(m => String(m).replace(/\s+/g, ' ').trim()).filter(Boolean))]
@@ -86,7 +95,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
             if (encerrada) throw new Error('A evidência da gravação já foi encerrada.');
             try {
                 const depois = {
-                    ...(await snapshot('depois')),
+                    ...(await snapshot('depois', !(estadoHttp >= 200 && estadoHttp < 400) || mensagens.length > 0)),
                     estadoHttp,
                     urlFinal: urlSemQuery(urlFinal),
                     mensagens: [...new Set(mensagens.map(m => String(m).replace(/\s+/g, ' ').trim()).filter(Boolean))]

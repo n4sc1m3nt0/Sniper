@@ -326,6 +326,11 @@
       "ramos": 100,
       "ramosCobertos": 19
     },
+    "src/abertura.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 10
+    },
     "src/agendar.js": {
       "linhas": 97,
       "ramos": 92.7,

@@ -126,6 +126,7 @@
     "src/medir-abertura.js",
     "src/medir-abertura-cli.js",
     "src/ritmo.js",
+    "src/abertura.js",
     "src/ordemDasUCs.js",
     "src/versaoNoDisco.js",
     "src/ensaioGeral.js",

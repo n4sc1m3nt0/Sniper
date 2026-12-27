@@ -399,9 +399,9 @@ test('a evidência que falha não impede o «Gravar»: fica o que se conseguiu e
     const e = criarEvidenciaGravacao(/** @type {any} */ (semImagem), { uc: 'UC', turmas: ['TP1'], diretorio: path.join(pasta, 'evidencia') });
     await e.antes();
     const r = await e.depois();
-    assert.equal(r.antes.screenshot, null);
+    assert.equal(r.depois.screenshot, null);
     assert.match(String(r.antes.html), /\.html$/);
-    assert.deepEqual(/** @type {any} */ (r.antes).falhas, ['a imagem: as letras não chegaram']);
+    assert.deepEqual(/** @type {any} */ (r.depois).falhas, ['a imagem: as letras não chegaram']);
 
     fs.writeFileSync(path.join(pasta, 'ocupado'), '');
     const semPasta = criarEvidenciaGravacao(/** @type {any} */ (semImagem), { uc: 'UC', turmas: ['TP1'], diretorio: path.join(pasta, 'ocupado', 'dentro') });

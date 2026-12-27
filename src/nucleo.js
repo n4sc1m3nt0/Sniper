@@ -232,6 +232,18 @@ async function secaoDeInscricaoAberta(page) {
 }
 
 /**
+ * R554: nas páginas reais, depois do conteúdo e do formulário vem o `#avisoJavaScript`, e só depois quatro guiões (os do calendário e das tabelas) de que o
+ * sniper não precisa. Com a marca na página, tudo o que se lê e carrega já lá está. Sem ela (outra página, o simulador), espera-se pelo fim, como antes.
+ * @param {any} page a página do Playwright (ou um duplo de teste)
+ */
+async function paginaPronta(page) {
+    const inteira = Promise.resolve(page.waitForLoadState('domcontentloaded'));
+    if (typeof page.waitForSelector !== 'function') return inteira;
+    const marca = page.waitForSelector('#avisoJavaScript', { state: 'attached' });
+    await Promise.any([inteira, marca]).catch(() => inteira);
+}
+
+/**
  * @param {import('playwright').Page} page
  * @param {{ nome: string }} uc
  * @param {(mensagem: string) => void} [log]
@@ -263,7 +275,7 @@ async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
 
     await vezDeConsultar(page);
     await linhasValidas[0].getByRole('link', { name: 'Inscrições', exact: true }).click();
-    await page.waitForLoadState('domcontentloaded');
+    await paginaPronta(page);
     return true;
 }
 
@@ -329,7 +341,7 @@ async function garantirNaListaDeInscricoes(page, log) {
     if (await botaoVoltar.count() > 0) {
         await vezDeConsultar(page);
         await botaoVoltar.first().click();
-        await page.waitForLoadState('domcontentloaded');
+        await paginaPronta(page);
         exigirSessao(page);
         if (await page.getByRole('link', { name: 'Inscrições', exact: true }).count() > 0) {
             return;
@@ -367,6 +379,7 @@ module.exports = {
     secaoDeInscricaoAberta,
     classificarEstadoPagina,
     capturarErroDaPagina,
+    paginaPronta,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
     irDeNovoParaALista,

@@ -7,7 +7,7 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { criarEvidenciaGravacao } = require('../src/evidencia');
 
-test('evidência de gravação guarda HTML e screenshot antes/depois, resposta HTTP e mensagens', async () => {
+test('evidência de gravação guarda o HTML antes/depois, o screenshot do que correu mal, a resposta HTTP e as mensagens', async () => {
     const diretorio = fs.mkdtempSync(path.join(os.tmpdir(), 'evidencia-gravacao-'));
     const page = /** @type {any} */ (new EventEmitter());
     let html = '<main>antes</main>';
@@ -28,7 +28,7 @@ test('evidência de gravação guarda HTML e screenshot antes/depois, resposta H
 
         assert.equal(fs.readFileSync(path.join(diretorio, String(registo.antes.html)), 'utf8'), '<main>antes</main>');
         assert.equal(fs.readFileSync(path.join(diretorio, String(registo.depois.html)), 'utf8'), '<main>depois</main>');
-        assert.match(fs.readFileSync(path.join(diretorio, String(registo.antes.screenshot)), 'utf8'), /PNG-<main>antes/);
+        assert.equal(registo.antes.screenshot, null, 'R554: antes do «Gravar» não se fotografa');
         assert.match(fs.readFileSync(path.join(diretorio, String(registo.depois.screenshot)), 'utf8'), /PNG-<main>depois/);
         assert.equal(/** @type {any} */ (registo.resposta).status, 302);
         assert.equal(/** @type {any} */ (registo.resposta).caminho, '/nonio/gravar.do');
@@ -107,7 +107,7 @@ test('N5: a pasta é 0700 e a captura de ecrã (PNG de página inteira) fica 060
         await evidencia.antes();
         const registo = await evidencia.depois();
         assert.equal(fs.statSync(diretorio).mode & 0o077, 0, 'a pasta só do dono');
-        for (const nome of [registo.antes.screenshot, registo.antes.html, registo.depois.screenshot, registo.depois.html]) {
+        for (const nome of [registo.antes.html, registo.depois.screenshot, registo.depois.html]) {
             assert.equal(fs.statSync(path.join(diretorio, String(nome))).mode & 0o077, 0, `${nome} só do dono`);
         }
     } finally { process.umask(umaskAntes); fs.rmSync(raiz, { recursive: true, force: true }); }

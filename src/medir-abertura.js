@@ -122,6 +122,7 @@ function ambienteDoBot({ porta, alvoMs, pasta, base = process.env }) {
         INFORESTUDANTE_USER: 'medir-abertura',
         INFORESTUDANTE_PASS: 'medir-abertura',
         INFORESTUDANTE_ALVO_EPOCH_MS: String(alvoMs),
+        INFORESTUDANTE_INCERTEZA_MS: '30', // R554: como o agendador; o relógio é o mesmo, e o mock abre uns ms depois do que diz
         ESTADO_PATH: path.join(pasta, 'estado.json'),
         AGENDADOR_LOCK_PATH: path.join(pasta, 'agendador.lock'),
         SESSAO_LOCK_PATH: path.join(pasta, 'sessao.lock')
@@ -178,7 +179,7 @@ async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_
     /** @type {import('node:child_process').ChildProcess | null} */
     let bot = null;
     const mock = spawn(process.execPath, [path.join(RAIZ, 'mock', 'servidor.js')], { cwd: pasta, env: { PATH: process.env.PATH ?? '', MOCK_PORT: String(porta), MOCK_DELAY_MS: String(atrasoMs), ...doMock } });
-    const arranqueMs = Date.now();
+    let arranqueMs = Date.now();
     try {
         await new Promise((resolve, reject) => {
             let pronto = false;
@@ -187,7 +188,7 @@ async function correrUmaVez({ atrasoMs = 6000, ucs = UCS_DO_MOCK, limiteMs = 90_
             porLinha(/** @type {any} */ (mock.stdout), l => {
                 doServidor.push(l);
                 if (/Inscrições "abriram"/.test(l)) aberturaMs = Date.now();
-                if (!pronto && /\[mock\] A correr em/.test(l)) { pronto = true; clearTimeout(limite); resolve(undefined); }
+                if (!pronto && /\[mock\] A correr em/.test(l)) { pronto = true; arranqueMs = Date.now(); clearTimeout(limite); resolve(undefined); }
             });
             mock.on('exit', () => { clearTimeout(limite); if (!pronto) reject(new Error('o mock saiu antes de arrancar')); });
         });

@@ -13,8 +13,9 @@ const SO_ASPETO = new Set(['stylesheet', 'font', 'image', 'media']);
 /**
  * R551: as imagens e as letras são quase metade dos pedidos ao site e nada do que o sniper lê ou carrega depende delas (uma ligação feita só de uma imagem continua
  * a ter tamanho e a poder carregar-se). Desligam-se no próprio browser: cortá-las pedido a pedido (`route`) desligava também a cache.
+ * R554: o estilo do site vai buscar as letras do Google, e os guiões da página esperavam por ele; sem o endereço, a resposta é imediata.
  */
-const SEM_IMAGENS = ['--blink-settings=imagesEnabled=false', '--disable-remote-fonts'];
+const SEM_IMAGENS = ['--blink-settings=imagesEnabled=false', '--disable-remote-fonts', '--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND,MAP fonts.gstatic.com ~NOTFOUND'];
 
 /** A página (ou o browser) deixou de existir: nada do que se lhe peça volta a funcionar. @param {any} page @param {unknown} [erro] */
 function paginaMorta(page, erro) {

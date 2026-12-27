@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.553 (round 553)
+**Current version:** v2.1.0-beta.554 (round 554)
+
+**Last updated (round 554):** **Mais rápido na abertura**, pedido pelo dono («o mais rápido possível»): o primeiro pedido sai no instante H com a UC mais importante (`src/abertura.js`, D480), não se espera pelos guiões do fim das páginas, e a evidência já não fotografa antes do «Gravar». No simulador com as demoras do site: a primeira cadeira em 1,3 s (antes 3,8 s) e três prontas em 4,3 s (antes 5,7 s). O resto, cerca de 2,3 s por cadeira, é do servidor. Falta ver no site real se ele abre exatamente em H. **Por publicar.** **Open decisions (R554): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral; depois, a demonstração no site.
 
 **Last updated (round 553):** **O ensaio geral explica-se melhor**, depois da primeira corrida do dono no site real (com a 551: entrou e leu as 10 UCs). Sem configuração di-lo em palavras e fala da proposta guardada; uma turma proposta sem vagas deixa o iA a amarelo, com a razão. **Publicada no beta** a 27 de dezembro de 2026, com a 552 e as notas enviadas às 2 contas. **Open decisions (R553): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral com a versão nova; depois, a demonstração no site.
 
