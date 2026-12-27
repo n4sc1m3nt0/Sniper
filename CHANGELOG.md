@@ -9,6 +9,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **O que a ordem sabe:** o iA continua a não escrever `vagasVistas`, por isso o risco mede-se pelo número de turmas aceites em cada cadeira.
 - **Corrido:** `npm run check` inteiro (2136 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 6 erros postos de propósito, todos apanhados.
 - **Não corrido:** o iA contra o site real.
+- **Publicada no beta** a 27 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 555 — sem o calendário, e a investigação das várias abas (v2.1.0-beta.555)
 
