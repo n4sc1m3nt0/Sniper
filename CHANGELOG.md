@@ -13,6 +13,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **README:** a abertura contra o simulador passou de 1,8 s para 0,6 s (`npm run medir-abertura`, 3 corridas).
 - **Corrido:** `npm run check` inteiro (2159 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 21 erros postos de propósito, todos apanhados. Um teste de ecrã da `cli/` que dependia de uma espera fixa passou a esperar pela mudança.
 - **Não corrido:** o iA e a inscrição contra o site real.
+- **Publicada no beta** a 27 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 556 — a ordem por risco de esgotar, ligada nas configurações novas (v2.1.0-beta.556)
 
