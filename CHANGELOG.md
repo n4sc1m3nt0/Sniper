@@ -13,6 +13,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Medido no mock:** com um limite de 6 pedidos por segundo, a versão anterior não preparou turma nenhuma em 4 corridas de 20 s; esta preparou-as todas nas 8, em cerca de 1,3 s. Com o servidor folgado não há diferença que se meça.
 - **Corrido:** `npm run check` inteiro (2115 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1593 da `cli/`, com a cobertura dela; 31 erros postos de propósito no código da ronda, todos apanhados (3 só depois de juntar testes).
 - **Não corrido:** nada disto contra o site real. O limite verdadeiro do InforEstudante, se o tiver, não se conhece.
+- **Publicada no beta** a 27 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 550 — o salto do relógio e o diagnóstico (v2.1.0-beta.550)
 
