@@ -352,12 +352,13 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }
 
+const FASES_COM_LISTA = new Set(['escolher', 'docentes', 'cenarios', 'detalhes']);
 /**
  * O ecrã com fluxo: o «sim» escrito, o processo (lançado uma só vez, só depois do «sim»), o spinner, a escolha das UCs e o Esc. O estado vive numa referência; o Esc volta e,
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não foi possível arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
+export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, rodaRef = null, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
     const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null, escolhaDocentes: new Map(), posDocente: 0, cenario: null, cenariosVistos: [], posCenario: 0, posDetalhe: 0 });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -448,7 +449,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }, 80);
     };
     usePaste(colado => { const s = e.current; if (comCampo(s) && !bloqueio) aplicar(colarVisivel({ t: s.texto, c: s.cursor }, colado, 20)); }, { isActive: comCampo(e.current) && !bloqueio });
-    useInput((entrada, chave) => {
+    const aoTecla = (entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
             if (s.fase === 'prontidao') { s.fase = 'feito'; redesenhar(); return; } // R526 (item 8)
@@ -531,6 +532,12 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             else { s.codigos = codigos; s.fase = 'preferencias'; } // Beta D2: antes da proposta, as preferências
         }
         redesenhar();
+    };
+    useInput(aoTecla);
+    useEffect(() => { // R562 (D490): a roda anda nas listas como ↑↓; nas outras fases não faz nada
+        if (!rodaRef) return undefined;
+        rodaRef.current = passo => { if (FASES_COM_LISTA.has(e.current.fase)) aoTecla('', passo < 0 ? { upArrow: true } : { downArrow: true }); };
+        return () => { rodaRef.current = null; };
     });
     const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente, cenario, cenariosVistos, posCenario, prontidao, posDetalhe } = e.current;
     return h(EcraAutopiloto, { posDetalhe, prontidao, cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual

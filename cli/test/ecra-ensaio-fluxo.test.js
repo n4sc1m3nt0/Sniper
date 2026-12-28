@@ -254,7 +254,7 @@ test('a app: depois do ensaio, as turmas voltam a abrir-se pelas Configurações
     } finally { a.unmount(); }
 });
 
-// R202 (U3b, D193): colar, Ctrl+U, Ctrl+W e ← → no «sim» do ensaio; o rato desliga-se nos ecrãs de texto.
+// R202 (U3b, D193): colar, Ctrl+U, Ctrl+W e ← → no «sim» do ensaio; desde a R562 (D490) o rato fica do sniper também nos ecrãs de texto.
 const COLAR = texto => `\u001B[200~${texto}\u001B[201~`;
 const ESQ = '\u001B[D';
 
@@ -284,15 +284,15 @@ test('o fluxo: ← escreve onde está o cursor, Ctrl+U e Ctrl+W apagam, e o camp
     } finally { a.unmount(); }
 });
 
-test('a app: o rato desliga-se no ecrã do ensaio (para o Cmd+V e o clique direito) e volta a ligar-se ao voltar ao estado', async () => {
+test('a app: o rato fica ligado no ecrã do ensaio, para a roda não mostrar o que estava no terminal', async () => {
     const chamadas = [];
     const { a, premir } = montarApp({ rato: { ligar: () => chamadas.push('ligar'), desligar: () => chamadas.push('desligar') } });
     try {
         assert.deepEqual(chamadas, ['ligar']);
         await premir('e');
-        assert.deepEqual(chamadas, ['ligar', 'desligar'], 'no ensaio não há rato');
+        assert.deepEqual(chamadas, ['ligar'], 'no ensaio também');
         await premir(ESC);
-        assert.deepEqual(chamadas, ['ligar', 'desligar', 'ligar'], 'no estado volta');
+        assert.deepEqual(chamadas, ['ligar'], 'e ao voltar ao estado');
     } finally { a.unmount(); }
     assert.deepEqual(chamadas.slice(-1), ['desligar'], 'e desmontar deixa-o sempre desligado');
 });

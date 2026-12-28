@@ -63,4 +63,10 @@ function lerTurmasDaPagina(html) {
     return { turmas, avisos };
 }
 
-module.exports = { lerTurmasDaPagina };
+/**
+ * R562 (D491): o site diz que os horários da UC ainda não estão disponíveis? Só com esta frase é que uma página sem turmas é «por publicar»;
+ * sem ela, a página não foi reconhecida. @param {unknown} html
+ */
+const horariosPorPublicar = html => typeof html === 'string' && /hor[áa]rios das aulas desta unidade curricular ainda n[ãa]o se encontram dispon[íi]veis/i.test(textoDe(html));
+
+module.exports = { lerTurmasDaPagina, horariosPorPublicar };

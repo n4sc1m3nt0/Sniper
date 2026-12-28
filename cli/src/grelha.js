@@ -74,18 +74,20 @@ export function resumoDasMudancas(diff) {
     return `Ao guardar: ${partes.join(' · ')}`;
 }
 
+const DE_FORA = /^\d+ UCs? de fora: /;
 const POUCAS = 5; // como o POUCAS_VAGAS do núcleo
 const poucas = t => t.vagas !== null && t.vagas > 0 && t.vagas <= POUCAS;
 
-function tabelaDasTurmas(turmas, largura, cores) {
+function tabelaDasTurmas(turmas, largura, cores, fora = []) {
     const maior = (nome, valores, maximo) => Math.min(maximo, Math.max(nome.length, ...valores.map(v => v.length)));
-    const sigla = maior('', turmas.map(t => t.sigla), 8), turma = maior('Turma', turmas.map(t => t.codigo), 8);
-    const uc = maior('UC', turmas.map(t => t.uc), Math.min(34, Math.max(10, largura - sigla - turma - 21)));
+    const sigla = maior('', [...turmas, ...fora].map(t => t.sigla), 8), turma = maior('Turma', turmas.map(t => t.codigo), 8);
+    const uc = maior('UC', [...turmas, ...fora].map(t => t.uc), Math.min(34, Math.max(10, largura - sigla - turma - 21)));
     const planos = Math.max(7, largura - sigla - uc - turma - 13);
     const cor = t => (cores.has(t.sigla) ? `uc${cores.get(t.sigla)}` : 'texto');
     return [
         L([`${caber('', sigla)}  ${caber('UC', uc)}  ${caber('Turma', turma)}  Vagas  Plano B`, 'secundario']),
-        ...turmas.map(t => L([`${caber(t.sigla, sigla)}  `, cor(t), true], `${caber(t.uc, uc)}  ${caber(t.codigo, turma)}  `, [caber(`${t.vagas ?? '?'}${poucas(t) ? ' ▲' : ''}`, 7), poucas(t) ? 'aviso' : 'texto'], [caber(t.planosB.join(', ') || 'nenhum', planos).trimEnd(), 'secundario']))
+        ...turmas.map(t => L([`${caber(t.sigla, sigla)}  `, cor(t), true], `${caber(t.uc, uc)}  ${caber(t.codigo, turma)}  `, [caber(`${t.vagas ?? '?'}${poucas(t) ? ' ▲' : ''}`, 7), poucas(t) ? 'aviso' : 'texto'], [caber(t.planosB.join(', ') || 'nenhum', planos).trimEnd(), 'secundario'])),
+        ...fora.map(f => L([`${caber(f.sigla, sigla)}  ${caber(f.uc, uc)}  `, 'secundario'], [caber(f.motivo, Math.max(1, largura - sigla - uc - 4)).trimEnd(), 'aviso'])) // R562: as que ficaram de fora, com o porquê
     ];
 }
 
@@ -94,19 +96,21 @@ function tabelaDasTurmas(turmas, largura, cores) {
  * @param {{ proposta: any, largura: number, espaco: number, horaH?: string | null, resumo?: string | null, quebrar?: (texto: string) => string[] }} p
  */
 export function linhasEmGrelha({ proposta, largura, espaco, horaH = null, resumo = null, quebrar = t => [t] }) {
-    const { turmas, aulas } = proposta;
+    const { turmas, aulas, fora = [] } = proposta;
     const cores = coresPorSigla(aulas);
     const inscrito = aulas.some(a => a.fixa) ? '* já inscrito' : null;
     const cabeca = horaH || inscrito ? [L([horaH ?? '', 'dados'], [`${horaH && inscrito ? '   ' : ''}${inscrito ?? ''}`, 'secundario'])] : [];
     const semHorario = turmas.filter(t => !aulas.some(a => a.rotulo === `${t.sigla} ${t.codigo}`));
-    const avisos = [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...avisosDaProposta(proposta)].flatMap(quebrar).map(t => ({ ...L([t, 'aviso']), corrida: true }));
+    const linhasDosAvisos = frases => [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...frases].flatMap(quebrar).map(t => ({ ...L([t, 'aviso']), corrida: true }));
+    const avisos = linhasDosAvisos(avisosDaProposta(proposta));
     const fim = resumo ? quebrar(resumo).map(t => ({ ...L([t, 'secundario']), corrida: true })) : [];
     const comPoucas = turmas.filter(poucas);
     const linhaDasPoucas = comPoucas.length ? [L([caber(`Poucas vagas: ${comPoucas.map(t => `${t.sigla} ${t.codigo} (${t.vagas})`).join(', ')}`, largura).trimEnd(), 'aviso'])] : [];
-    const tabela = tabelaDasTurmas(turmas, largura, cores);
+    const tabela = tabelaDasTurmas(turmas, largura, cores, fora);
+    const semFora = fora.length ? linhasDosAvisos(avisosDaProposta(proposta).filter(l => !DE_FORA.test(l))) : avisos; // R562: com a tabela, já lá estão
     let livre = espaco - cabeca.length - avisos.length - fim.length;
     const inteira = semanaEmBlocos(aulas, largura, Infinity);
-    if (inteira.length + tabela.length + 2 <= livre) return [...cabeca, ...inteira, VAZIA, ...tabela, ...(avisos.length || fim.length ? [VAZIA] : []), ...avisos, ...fim];
+    if (inteira.length + tabela.length + 2 <= livre + avisos.length - semFora.length) return [...cabeca, ...inteira, VAZIA, ...tabela, ...(semFora.length || fim.length ? [VAZIA] : []), ...semFora, ...fim];
     livre -= linhaDasPoucas.length;
     const semana = semanaEmBlocos(aulas, largura, livre - 1);
     const legenda = [];

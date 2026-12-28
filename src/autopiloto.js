@@ -97,7 +97,8 @@ const MOTIVOS_DE_FORA = {
     'nao-pedida': { frase: 'não a marcaste', passo: null },
     'inscricoes-fechadas': { frase: 'as inscrições já fecharam', passo: null }, // R525
     'sem-pagina': { frase: 'página por ler', passo: 'Uma página ficou por ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
-    'sem-turmas': { frase: 'a página da UC ainda não tem turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'sem-turmas': { frase: 'o site ainda não publicou as turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'pagina-desconhecida': { frase: 'a página mudou e o sniper não reconheceu as turmas', passo: 'Página por reconhecer: corre o iA outra vez; se se repetir, escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R562
     'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o sniper conheça', passo: 'Códigos que o sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }
 };
@@ -186,7 +187,7 @@ function linhasDoAutopiloto(r) {
     const doCenario = /** @type {any} */ (r).cenario ? [`Cenário: ${/** @type {any} */ (r).cenario}.`] : []; // R526 (item 2)
     const doCalendario = r.calendario ? [`Calendário do horário proposto: ${NOME_DO_ICS} (abre-o para o juntar ao teu calendário).`] : []; // R526 (item 11)
     const doEnsaio = r.ensaio ? ['Para ensaiar o dia D com estas UCs (no mock, sem tocar no site): sniper ensaio.'] : []; // R526 (item 7)
-    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasTurmas(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasTurmas(r), ...linhasDasDeFora(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
 const ROMANO = /^(I|II|III|IV|V|VI)$/;
@@ -248,6 +249,13 @@ function linhasDosDocentes(r) {
     const nomes = new Set(r.proposta.escolhas.map(e => e.uc));
     const docentes = new Set(r.retrato.ucs.filter(u => nomes.has(u.nome)).flatMap(u => u.turmas.flatMap(t => t.docentes ?? [])).map(umaLinha).filter(n => n && !/[|;]/.test(n)));
     return [...docentes].sort((a, b) => a.localeCompare(b, 'pt')).slice(0, 200).map(n => `DOCENTE ${n.slice(0, 80)}`);
+}
+
+/** R562 (D491): as UCs pedidas que ficaram de fora («FORA sigla | UC | porquê»), para a CLI lhes dar uma linha na tabela. @param {ResultadoDoAutopiloto} r */
+function linhasDasDeFora(r) {
+    if (!r.proposta || !r.proposta.escolhas?.length) return [];
+    const campo = (/** @type {unknown} */ x) => umaLinha(x).replaceAll('|', '/') || '?';
+    return (r.proposta.excluidas ?? []).filter(x => x.motivo !== 'nao-pedida').map(x => `FORA ${campo(siglaDaUC(x.uc))} | ${campo(x.uc)} | ${campo(fraseDeFora(x.motivo))}`);
 }
 
 /** R525 (D435): a partir de quantas vagas uma escolha avisa que tem poucas. */

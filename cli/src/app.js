@@ -40,7 +40,6 @@ import { acaoDoClique, acaoDaRoda } from './clique.js';
 // O Ink descarta as sequências de rato; desde a U12b (R312) a `fonte-do-rato.js` tira-as do stdin e a App recebe os eventos em `aoRato` (R315, U12c-3: com as regiões medidas como 2.º argumento). R319 (U12d-1): no Estado, um clique numa tecla do rodapé que abre um ecrã ou numa linha de alvo faz o que faz a tecla (`clique.js`); os outros ecrãs e a roda são das fatias seguintes. O modo desliga-se sempre à saída.
 // As sequências vivem em `rato.js` (R311, U12a), junto do leitor; aqui só se reexportam para quem já as importa daqui.
 export { ATIVAR_RATO, DESATIVAR_RATO } from './rato.js';
-const ECRAS_DE_TEXTO = new Set(['credenciais', 'ensaio', 'autopiloto', 'automacao', 'paleta', 'configurar', 'vagas', 'depois-da-hora-h', 'comando']); // D193 (R202)
 /** R319 (U12d-1, D268): as ações que um clique pode executar. Só abrem um ecrã; sair, escolher e escrever nunca vêm de um clique, e o que tem efeito fora do ecrã nunca passa por aqui. */
 export const ACOES_DO_CLIQUE = new Set(['alternar-ajuda', 'alternar-detalhes', 'abrir-paleta', 'abrir-ensaio', 'abrir-autopiloto', 'abrir-configuracoes', 'abrir-resultado']);
 
@@ -395,18 +394,18 @@ export function App({ versao = '', procurarVersaoNova, rato, aoRato, titulo, ler
         if (ecra !== null || !boasVindas) return;
         if (lerTurmas) { const proposta = lerPropostaSegura(lerTurmas); definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length); }
     }, [ecra]);
-    const ecraDeTexto = ECRAS_DE_TEXTO.has(ecra);
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
     aoRatoAgora.current = aoRato;
     const cliqueDoEcra = useRef(null); // R320 (U12d-2): o ecrã aberto regista aqui o que faz um clique numa das suas linhas
     const agirNoCliqueAgora = useRef(null); // a versão mais recente (R319, U12d-1): vê o estado de agora, não o de quando se começou a ouvir
     useEffect(() => {
-        if (ecraDeTexto) return undefined; // D193 (R202): onde se cola ou escreve texto o rato fica ao terminal (Cmd+V, clique direito, seleção)
+        // R562 (D490, revê a D193): o rato é do sniper em todos os ecrãs. Largá-lo onde se escreve deixava a roda mostrar o que estava no terminal
+        // antes do sniper. O Cmd+V cola na mesma; para selecionar texto, a tecla Fn (no Terminal.app) ou Option (no iTerm2).
         rato?.ligar();
         const deixarDeOuvir = rato?.ouvir?.(evento => { agirNoCliqueAgora.current?.(evento, regioesRef.current); aoRatoAgora.current?.(evento, regioesRef.current); }); // R312 (U12b): os eventos de rato chegam por aqui; R319 (U12d-1): o clique no Estado age, e o `aoRato` continua a vê-los
         return () => { deixarDeOuvir?.(); rato?.desligar(); };
-    }, [ecraDeTexto]);
+    }, []);
     useEffect(() => {
         titulo?.definir(tituloDaJanela({ ecra, modo: estado.modo })); // D196 (R200): o título da janela acompanha o ecrã e o modo; o texto vem só do quadro de ecrãs
     }, [ecra, estado.modo]);
@@ -526,7 +525,7 @@ export function App({ versao = '', procurarVersaoNova, rato, aoRato, titulo, ler
     if (ecra === 'resultado') return h(FluxoResultado, { modo: estado.modo, hora: estado.hora, ler: lerResultado, guardar: guardarCalendario, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, aoCacar: lancarComando ? () => definirEcra('vagas') : undefined, ...tamanho }); // R541 (D466)
     if (ecra === 'vagas') return h(FluxoVagas, { modo: estado.modo, hora: estado.hora, aoTerminar: () => definirEcra('resultado'), aoCorrer: pedido => correrAqui(pedido, null), ...tamanho }); // R541 (D465)
     if (ecra === 'depois-da-hora-h') return h(FluxoDepoisDaHoraH, { modo: estado.modo, hora: estado.hora, atual: opcaoDasVagas, gravar: gravarDepoisDaHoraH, aoTerminar: () => voltarOu(null), ...tamanho }); // R549 (D478)
-    if (ecra === 'autopiloto') return h(FluxoAutopiloto, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarAutopiloto, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerConta, armarGravacao, lerAutomacao, executarAutomacao: executarEAtualizar, ...tamanho });
+    if (ecra === 'autopiloto') return h(FluxoAutopiloto, { rodaRef: rodaDoEcra, aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarAutopiloto, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerConta, armarGravacao, lerAutomacao, executarAutomacao: executarEAtualizar, ...tamanho });
     if (ecra === 'dia-d') return h(FluxoDiaD, { modo: estado.modo, hora: estado.hora, plano: planoDoDiaD({ alvos: alvosDoDiaD(lerDiaD), agora: agora(), plataforma }), aoTerminar: () => voltarOu(null), aoSair: exit, ...tamanho }); // beta, decisão 22 (U6)
     if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarEAtualizar, aoTerminar: () => voltarOu(null), ...tamanho });
     if (ecra === 'ensaio') return h(FluxoEnsaio, { aoSair: exit, modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
@@ -534,7 +533,7 @@ export function App({ versao = '', procurarVersaoNova, rato, aoRato, titulo, ler
     if (ecra === 'turmas') return h(FluxoTurmas, { modo: estado.modo, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else voltarOu(null); }, aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjuda, { modo: estado.modo, hora: estado.hora, teclas: vivas, comRato: Boolean(rato), janela: Boolean(estado.janela), semDados: estado.id === 'sem-dados', botACorrer: botACorrerDe(estado), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...tamanho });
-    if (ecra === 'comando') return h(FluxoComando, { modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...tamanho }); // R558 (D486)
+    if (ecra === 'comando') return h(FluxoComando, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...tamanho }); // R558 (D486)
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, versao, versaoNova, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };

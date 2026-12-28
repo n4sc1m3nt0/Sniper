@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.561 (round 561)
+**Current version:** v2.1.0-beta.562 (round 562)
+
+**Last updated (round 562):** **A roda do rato fica no sniper e nenhuma UC some da proposta**, dois erros apontados pelo dono (D490, D491): o rato é do sniper em todos os ecrãs; as UCs de fora têm uma linha na tabela com o porquê, e uma página que o sniper não reconhece já não passa por «sem turmas». **Por confirmar:** o que o site mostra hoje em Princípios de Programação Procedimental e Tópicos de Física Moderna. **Por publicar.** **Open decisions (R562): nenhuma.** **Próxima tarefa:** publicar a 562; o dono corre o iA e diz o que aparece nessas duas UCs.
 
 **Last updated (round 561):** **As últimas mensagens do sniper na primeira pessoa**, pedido pelo dono (D489): só as que relatam o que o programa fez («encontrei», «gravei»); o texto do site, os botões e as perguntas da Ajuda ficam como estavam. **Publicada no beta e no site** a 28 de dezembro de 2026; as notas por email não foram enviadas. **Open decisions (R561): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral.
 

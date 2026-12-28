@@ -23,6 +23,7 @@ const LINHA_DE_DOCENTE = /^DOCENTE (.+)$/;
 const LINHA_DE_CENARIO = /^CENARIO ([a-z-]{1,30}) ([^|]{1,40}) \| (.+)$/; // R526 (item 2): um cenário com outro compromisso
 const LINHA_DE_AULA = /^AULA (seg|ter|qua|qui|sex|sáb|dom) (\d{2}:\d{2}) (\d{2}:\d{2}) ([01]) (.{1,40})$/; // R526 (item 3): uma aula da semana // R526 (item 1): os docentes das UCs da proposta
 const LINHA_DE_TURMA = /^TURMA ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (\d+|\?) \|(.*)$/; // R560: a turma escolhida em campos: sigla, UC, tipo, código, vagas, planos B
+const LINHA_DE_FORA = /^FORA ([^|]+) \| ([^|]+) \| ([^|]+)$/; // R562: uma UC pedida que ficou de fora: sigla, UC, porquê
 const HORA_H = /^Hora H: (\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)$/; // A4b (D320): o momento comum a todas as UCs, escrito pelo núcleo (A4a)
 const CONFIG_ESCRITO = /^Config escrito\. Cópia anterior: (.+)\.$/;
 const NAO_ESCREVI = /^Nada escrito: (.+)$/;
@@ -70,7 +71,7 @@ export function resumoDoAutopiloto(linhas) {
  * I4b-2b: o que o autopiloto disse depois da linha «PROPOSTA»: o texto da proposta (sem o progresso da leitura, sem as linhas «DIFF»), se a proposta foi escrita
  * (a linha do núcleo que diz que o config.json não foi alterado) e o diff. Sem a linha «PROPOSTA» não há nada: não inventa. O texto vem do site: corta-se.
  * @param {string[]} linhas
- * @returns {{ escrita: boolean, horaH: string | null, inevitavel: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null, docentes: string[], aulas: { dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }[], turmas: { sigla: string, uc: string, tipo: string, codigo: string, vagas: number | null, planosB: string[] }[], cenarios: { id: string, rotulo: string, mudancas: string }[] }}
+ * @returns {{ escrita: boolean, horaH: string | null, inevitavel: boolean, linhas: string[], diff: { estado: 'mudancas' | 'igual' | 'indisponivel', itens: { sinal: '+' | '-' | '~', texto: string }[] } | null, docentes: string[], aulas: { dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }[], turmas: { sigla: string, uc: string, tipo: string, codigo: string, vagas: number | null, planosB: string[] }[], fora: { sigla: string, uc: string, motivo: string }[], cenarios: { id: string, rotulo: string, mudancas: string }[] }}
  */
 /**
  * R526 (item 8): a prontidão que o `--prontidao` escreveu: o veredicto, os itens e o que fazer em cada um. Sem a linha «PRONTIDAO», `null`.
@@ -94,12 +95,13 @@ export function resumoDaProntidaoDoIA(linhas) {
 export function resumoDaProposta(linhas) {
     const texto = linhas.map(semHora);
     const inicio = texto.lastIndexOf('PROPOSTA');
-    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], cenarios: [] };
+    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], fora: [], cenarios: [] };
     if (inicio < 0) return resumo;
     for (const linha of texto.slice(inicio + 1)) {
         if (linha.startsWith('CENARIO ')) { const c = LINHA_DE_CENARIO.exec(linha); if (c && resumo.cenarios.length < 5) resumo.cenarios.push({ id: c[1], rotulo: c[2].trim(), mudancas: c[3].slice(0, MAXIMO_DA_LINHA) }); continue; }
         if (linha.startsWith('AULA ')) { const a = LINHA_DE_AULA.exec(linha); if (a && resumo.aulas.length < 120) resumo.aulas.push({ dia: a[1], inicio: a[2], fim: a[3], fixa: a[4] === '1', rotulo: a[5] }); continue; }
         if (linha.startsWith('TURMA ')) { const t = LINHA_DE_TURMA.exec(linha); if (t && resumo.turmas.length < 60) resumo.turmas.push({ sigla: t[1], uc: t[2], tipo: t[3], codigo: t[4], vagas: t[5] === '?' ? null : Number(t[5]), planosB: t[6].split(',').map(c => c.trim()).filter(Boolean) }); continue; }
+        if (linha.startsWith('FORA ')) { const f = LINHA_DE_FORA.exec(linha); if (f && resumo.fora.length < 60) resumo.fora.push({ sigla: f[1], uc: f[2], motivo: f[3].slice(0, MAXIMO_DA_LINHA) }); continue; }
         const docente = LINHA_DE_DOCENTE.exec(linha);
         if (docente) { if (resumo.docentes.length < 200 && !/[|;]/.test(docente[1])) resumo.docentes.push(docente[1].slice(0, 80)); continue; }
         if (linha === 'DIFF igual') { resumo.diff = { estado: 'igual', itens: [] }; continue; }

@@ -109,12 +109,12 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         const fase = agora ? faseDaUC(uc, agora) : null;
         if (fase === 'fechada') { // R525: nada a fazer nela; as aulas da turma que já tem continuam a ocupar o horário
             for (const t of uc.turmas) if (t.estado === 'escolhida') fixasDeFechadas.push(...t.eventos.map(e => ({ ...e, uc: uc.nome, turma: t.codigo, titulo: `${uc.nome} ${t.codigo}` })));
-            recusa('inscricoes-fechadas');
+            recusa(pedidas && !pedidas.includes(uc.codigo) ? 'nao-pedida' : 'inscricoes-fechadas'); // R562: as que não se pediram não escondem as que faltam
             continue;
         }
         if (ucs && !ucs.includes(uc.codigo)) { recusa('nao-pedida'); continue; }
         if (!uc.pagina) { recusa('sem-pagina'); continue; }
-        if (uc.turmas.length === 0) { recusa('sem-turmas'); continue; }
+        if (uc.turmas.length === 0) { recusa(uc.porPublicar === false ? 'pagina-desconhecida' : 'sem-turmas'); continue; } // R562 (D491)
         const comHorario = uc.turmas.filter(t => t.eventos.length > 0);
         if (comHorario.length === 0) { recusa('sem-horario'); continue; }
         /** @type {Map<string, typeof comHorario>} */

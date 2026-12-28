@@ -33,7 +33,7 @@ export function acaoDoClique({ evento, regioes, ecra } = {}) {
     return null;
 }
 
-const ECRAS_COM_LISTA = new Set([null, 'detalhes', 'configuracoes', 'turmas']);
+const ECRAS_COM_LISTA = new Set([null, 'detalhes', 'configuracoes', 'turmas', 'autopiloto', 'comando']); // R562: o iA (as listas dele) e a saída de um comando
 
 /**
  * R323 (U12d-5, D268): a roda percorre a lista do ecrã como ↑↓: `-1` (cima) ou `1` (baixo). Em qualquer sítio do ecrã, sem região; só nos ecrãs com lista

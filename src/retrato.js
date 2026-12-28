@@ -12,13 +12,13 @@
  * inventava horários. Os eventos que não casam ficam contados num aviso e não entram.
  */
 const { lerDatasDaLista, analisarDatas, textoDe } = require('./datasLista');
-const { lerTurmasDaPagina } = require('./turmasDaPagina');
+const { lerTurmasDaPagina, horariosPorPublicar } = require('./turmasDaPagina');
 const { interpretarEvento, docentesDoEvento, resumoSlots } = require('./horarios');
 
 /**
  * @typedef {{ inicio: number, fim: number, inicioStr: string, fimStr: string, titulo: string }} EventoDoRetrato
  * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null, eventos: EventoDoRetrato[], docentes: string[] }} TurmaDoRetrato
- * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[] }} UCDoRetrato
+ * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[], porPublicar?: boolean }} UCDoRetrato `porPublicar`: só numa página lida sem turmas (R562); `false` é uma página que não se reconheceu
  * @typedef {{ uc: string, campo: string, motivo: string, turma?: string, n?: number }} AvisoDoRetrato
  */
 
@@ -43,7 +43,7 @@ function montarRetrato(entrada) {
     const lista = lerDatasDaLista(listaHtml);
     /** @type {AvisoDoRetrato[]} */
     const avisos = lista.avisos.map(a => ({ uc: a.codigo, campo: a.campo, motivo: a.motivo }));
-    /** @type {Map<string, { turmas: TurmaDoRetrato[] }>} */
+    /** @type {Map<string, { turmas: TurmaDoRetrato[], porPublicar?: boolean }>} */
     const porCodigo = new Map();
     for (const pagina of Array.isArray(paginas) ? paginas : []) {
         const html = pagina && typeof pagina.html === 'string' ? pagina.html : '';
@@ -71,6 +71,7 @@ function montarRetrato(entrada) {
         // I3: os eventos (só tempo e título da aula; os docentes vão à parte, na turma) ficam na turma para o planeador.
         const eventosDe = (/** @type {import('./turmasDaPagina').TurmaDaPagina} */ t) => (t.id ? poId.get(t.id) ?? [] : []);
         porCodigo.set(cab.codigo, {
+            ...(lidas.turmas.length ? {} : { porPublicar: horariosPorPublicar(html) }),
             turmas: lidas.turmas.map(t => ({
                 ...t,
                 horario: eventosDe(t).length ? resumoSlots(eventosDe(t)) : null,
@@ -79,7 +80,7 @@ function montarRetrato(entrada) {
             }))
         });
     }
-    const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, pagina: porCodigo.has(u.codigo), turmas: porCodigo.get(u.codigo)?.turmas ?? [] }));
+    const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, pagina: porCodigo.has(u.codigo), turmas: [], ...porCodigo.get(u.codigo) }));
     return { ucs, datas: analisarDatas(lista.ucs), avisos };
 }
 

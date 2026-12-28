@@ -62,7 +62,7 @@ export function EcraComando({ modo, hora = '', colunas, linhas, comando, registo
  * O ecrã com o processo. Lança-o uma vez ao abrir; ao fechar (ou ao sair do sniper) pára-o, se ainda corre.
  * @param {{ comando: { nome: string, argumentos: string[] }, lancar: (pedido: any, ouvintes: any) => { responder: (t: string) => void, parar: () => void }, aoTerminar: () => void, aoAbrirVersao?: (pasta: string) => void, semMovimento?: boolean, [outro: string]: any }} props
  */
-export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () => {}, semMovimento = false, ...resto }) {
+export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () => {}, semMovimento = false, rodaRef = null, ...resto }) {
     const { modo, colunas, linhas } = /** @type {any} */ (resto);
     const e = useRef(/** @type {any} */ ({ registo: [], parcial: '', campo: vazio(), fim: null, aParar: false, perguntaParar: false, recuo: 0, ctrl: null, agendado: null }));
     const [, redesenhar] = useReducer(n => n + 1, 0);
@@ -86,6 +86,16 @@ export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () =
         return () => { clearTimeout(s.agendado); if (!s.fim) s.ctrl?.parar(); };
     }, []); // um processo por abertura
     usePaste(colado => { if (!s.fim) { s.campo = colarVisivel(s.campo, colado); redesenhar(); } });
+    const lugares = Math.max(1, linhas - LINHAS_FIXAS);
+    const subir = (/** @type {number} */ passo) => {
+        const maximo = Math.max(0, quebrarLinhas(s.parcial ? [...s.registo, s.parcial] : s.registo, colunas - 2).length - lugares);
+        s.recuo = Math.min(maximo, Math.max(0, Math.min(s.recuo, maximo) + passo));
+    };
+    useEffect(() => { // R562 (D490): a roda sobe e desce na saída, três linhas de cada vez
+        if (!rodaRef) return undefined;
+        rodaRef.current = (/** @type {number} */ passo) => { subir(-3 * passo); redesenhar(); };
+        return () => { rodaRef.current = null; };
+    });
     useInput((entrada, chave) => {
         if (chave.escape) {
             if (s.fim) { aoTerminar(); return; }
@@ -94,12 +104,9 @@ export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () =
             return;
         }
         s.perguntaParar = false;
-        const lugares = Math.max(1, linhas - LINHAS_FIXAS);
         const passo = chave.upArrow ? 1 : chave.downArrow ? -1 : chave.pageUp ? lugares : chave.pageDown ? -lugares : 0;
-        if (passo) {
-            const maximo = Math.max(0, quebrarLinhas(s.parcial ? [...s.registo, s.parcial] : s.registo, colunas - 2).length - lugares);
-            s.recuo = Math.min(maximo, Math.max(0, Math.min(s.recuo, maximo) + passo));
-        } else if (s.fim) {
+        if (passo) subir(passo);
+        else if (s.fim) {
             if (chave.return && s.fim.novaVersao) { aoAbrirVersao(s.fim.novaVersao); return; }
         } else if (chave.return) {
             s.registo.push(`${s.parcial ? `${s.parcial} ` : ''}› ${s.campo.t}`);
