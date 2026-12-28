@@ -31,7 +31,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
         regioes.forEach((regiao, i) => {
             const linha = quadro[regiao.y - 1];
             assert.ok(linha.includes(`TP${i + 1}`), `a linha ${regiao.y} é a turma TP${i + 1}`);
-            assert.match(linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura), colunas >= 100 ? /^[❯ ] [○◉]/ : /^ [❯ ] [○◉]/, 'a região começa na primeira coluna da linha (a 80 colunas há margem de uma, a 100 ou mais a coluna da lista já a traz), antes do cursor');
+            assert.match(linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura), /^ [❯ ] [○◉]/, 'a região começa na primeira coluna da linha (dentro da borda, com a folga dela), antes do cursor');
             assert.equal(regiao.altura, 1);
         });
         cleanup();

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // Beta E2 (decisão 24 da R440, U12 e U13). U12: as boas-vindas diziam «Escolhes as turmas, por ordem de preferência», mas quem as propõe é o sniper
 // (o aluno confirma com «sim»); e «O que vais precisar» só falava das credenciais, sem o essencial do dia D: o computador ligado e acordado à hora
@@ -14,7 +15,7 @@ const { EcraEnsaio } = await import('../src/ecra-ensaio.js');
 const { bloqueioDoEnsaio } = await import('../src/ensaio.js');
 const { App } = await import('../src/app.js');
 
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const lido = q => q.replace(/\s+/gu, ' ');
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const NADA = { existe: false, utilizador: false, palavraPasse: false };

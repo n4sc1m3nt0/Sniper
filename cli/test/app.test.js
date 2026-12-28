@@ -99,7 +99,7 @@ test('R147: o compacto mostra tudo o que importa: modo, hora, selo, título, con
         assert.ok(linhas[0].includes(e.hora), `${e.id}: hora`);
         for (const parte of [e.selo.texto, e.titulo, e.contador, e.horaH, e.situacao[0]]) assert.ok(t.includes(parte), `${e.id}: ${parte}`);
         for (const a of e.alvos) assert.ok(t.includes(a.nome) && t.includes(a.estado), `${e.id}: alvo ${a.nome}`);
-        assert.ok(t.includes(e.registo.at(-1).hora) && t.includes(e.registo.at(-1).texto.slice(0, 40)), `${e.id}: a última linha do registo está à vista (o fim pode ser cortado com …)`);
+        assert.ok(t.includes(e.registo.at(-1).hora) && t.includes(e.registo.at(-1).texto.split(' ').slice(0, 2).join(' ')), `${e.id}: a última linha do registo está à vista (a frase parte-se em linhas)`);
         assert.match(t, /Registo/);
     }
 });
@@ -122,41 +122,37 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
     }
 });
 
-test('R147 (D166): com tudo certo a prontidão diz «✓ 6/6»; se uma falha, é nomeada em vez disso', () => {
-    const certo = texto(quadro(porId('espera'), 80, 24));
-    assert.match(certo, /Prontidão\s+✓ 6\/6/);
-    const uma = texto(quadro(comFalhas(porId('espera'), 'Sessão'), 80, 24));
-    assert.match(uma, /Prontidão\s+✗ Sessão/);
-    assert.doesNotMatch(uma, /✓ 6\/6/);
-    const duas = texto(quadro(comFalhas(porId('espera'), 'Sessão', 'Página'), 80, 24));
-    assert.match(duas, /✗ Sessão, Página/);
-    assert.doesNotMatch(duas, /✓ 6\/6/);
-});
-
-test('R147 (D166): a verificação nomeada a falhar vê-se a vermelho; o «✓ 6/6» a verde', () => {
+test('R568 (revê a D166): o compacto lista as seis verificações, e a que falha vê-se a vermelho', () => {
     const cor = (q, parte) => {
         const linha = celulas(q).find(l => l.map(x => x.c).join('').includes(parte));
-        const ini = linha.map(x => x.c).join('').indexOf(parte);
-        return linha[ini].fg;
+        return linha?.[linha.map(x => x.c).join('').indexOf(parte)].fg;
     };
-    assert.equal(cor(quadro(comFalhas(porId('espera'), 'Sessão'), 80, 24), '✗ Sessão'), rgb(ASPETO.vermelho));
-    assert.equal(cor(quadro(porId('espera'), 80, 24), '✓ 6/6'), rgb(ASPETO.sucesso));
+    const certo = quadro(porId('espera'), 80, 24);
+    assert.match(texto(certo), /Prontidão ─+ 6\/6/);
+    for (const p of porId('espera').prontidao) assert.equal(cor(certo, `✓ ${p.nome}`), rgb(ASPETO.sucesso), p.nome);
+    const duas = quadro(comFalhas(porId('espera'), 'Sessão', 'Página'), 80, 24);
+    assert.match(texto(duas), /Prontidão ─+ 4\/6/);
+    for (const nome of ['Sessão', 'Página']) assert.equal(cor(duas, `✗ ${nome}`), rgb(ASPETO.vermelho), nome);
 });
 
-test('R147: a lista de alvos com 5 UCs cabe em 80×24 e o registo ocupa o resto (cresce com a altura, mostra as mais recentes)', () => {
-    const longo = { ...porId('incerta'), registo: Array.from({ length: 20 }, (_, i) => ({ hora: `16:46:${String(i).padStart(2, '0')}`, texto: `linha ${i}` })) };
-    const mostradas = (c, l) => texto(quadro(longo, c, l)).split('\n').filter(x => /^ 16:46:\d\d {2}linha \d+/.test(x));
-    assert.equal(mostradas(80, 24).length, 9);
-    assert.equal(mostradas(80, 28).length, 13);
-    assert.match(mostradas(80, 24).at(-1), /linha 19/, 'a mais recente está sempre à vista');
-    assert.match(mostradas(80, 24)[0], /linha 11/);
+test('R147, R568: o registo cresce com a altura, mostra as mais recentes e nunca começa a meio de uma frase', () => {
+    const longo = { ...porId('incerta'), registo: Array.from({ length: 20 }, (_, i) => ({ hora: `16:46:${String(i).padStart(2, '0')}`, texto: `linha ${i} com texto que chegue para se partir em duas ou mais` })) };
+    const vistas = (c, l) => [...texto(quadro(longo, c, l)).matchAll(/16:46:\d\d {2}linha (\d+)/g)].map(m => Number(m[1]));
+    const doRegisto = (c, l) => texto(quadro(longo, c, l)).split('\n').filter(x => x.includes('│')).map(x => x.split('│').at(-2));
+    assert.ok(vistas(80, 24).length >= 2 && vistas(80, 30).length > vistas(80, 24).length);
+    for (const l of [24, 26, 28, 30]) {
+        assert.equal(vistas(80, l).at(-1), 19, 'a mais recente está sempre à vista');
+        const linhas = doRegisto(80, l), primeira = linhas.find(x => /ou mais|partir|com texto|linha/.test(x));
+        assert.match(primeira, /16:46:/, `a 80×${l} a primeira linha tem a hora`);
+    }
 });
 
 test('a partir de 100×30 continua o ecrã completo (Hora H e Prontidão em colunas), não o compacto', () => {
     const t = texto(quadro(porId('espera'), 100, 30));
-    assert.match(t, /Prontidão\s+6\/6/);
+    assert.match(t, /Prontidão ─+ 6\/6/);
     assert.match(t, /✓ Computador/);
-    assert.doesNotMatch(texto(quadro(porId('espera'), 80, 24)), /✓ Computador/, 'o compacto não lista as seis verificações');
+    assert.match(t, /3 Ligação/);
+    assert.doesNotMatch(texto(quadro(porId('espera'), 80, 24)), /Ligação|Semana|Controlos/, 'o compacto tem quatro painéis; os outros abrem-se com a tecla de cada um');
 });
 
 test('o fundo é o fixo do tema, nos espaços vazios também', () => {

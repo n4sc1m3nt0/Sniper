@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // C5.5g-2b (AC-U2, R383; D375, D383): o aviso do iA diz o essencial em três linhas (entra no site real, só lê a lista, cada escrita pede «sim» próprio) e o resto
 // (o auth.json, o agendador, o controlo manual) fica em «mais detalhes», que a tecla `d` abre e fecha só com o campo vazio (nenhuma resposta começa por `d`, como
@@ -9,7 +10,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { FluxoAutopiloto, EcraAutopiloto } = await import('../src/ecra-autopiloto.js');
 
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const esperar = (ms = 40) => new Promise(r => setTimeout(r, ms));
 const MANUAL = [{ tecla: 'c', nome: 'Configurações', ecra: 'configuracoes' }, { tecla: 't', nome: 'Turmas', ecra: 'turmas' }, { tecla: 'a', nome: 'Automação', ecra: 'automacao' }];
 

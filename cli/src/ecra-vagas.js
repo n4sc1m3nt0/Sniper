@@ -3,7 +3,7 @@
 import { createElement as h, useReducer } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, comIA } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, comIA, Corpo } from './pecas.js';
 import { Tecla, linha } from './ecra-ensaio.js';
 import { editarComTecla, vazio } from './campo-texto.js';
 
@@ -50,10 +50,7 @@ export function EcraVagas({ modo, hora, colunas, linhas, caca }) {
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp'),
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Caça às vagas', largura: interior })),
-        ...corpo,
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, elementos: [h(Titulo, { key: 'titulo', nome: 'Caça às vagas' }), ...corpo] }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }), h(Tecla, { tecla: 'Enter', texto: caca.fase === 'escolher' ? 'escolhe' : 'confirma' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sai' }))));
 }
 

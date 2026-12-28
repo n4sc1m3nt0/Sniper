@@ -4,7 +4,7 @@
 import { createElement as h, useState, useEffect, useRef } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Painel, PAINEL_DA_DIREITA, Corpo, Titulo , quebrarEmLinhas } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 import { resumoDaOpcao } from './ecra-depois-da-hora-h.js';
@@ -17,6 +17,18 @@ const AVISOS_SO_PARA_VER = Object.freeze({
     modo: 'Modo: só para ver. Muda-se à mão; os detalhes técnicos (d no Estado) dizem onde.',
     horaH: 'Hora H: só para ver. O dia e a hora mudam-se à mão; os detalhes técnicos (d no Estado) dizem onde.'
 });
+/** R568 (D502): o que está marcado para o dia, com o que já passou, e as verificações do computador. Só com o que o estado traz. */
+function linhasDaAgenda(estado) {
+    const linha = (chave, simbolo, cor, nome, hora, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, `${nome.trim().padEnd(8)}${String(hora ?? '').padEnd(8)}`), h(Text, { color: T.secundario }, texto)));
+    return [
+        h(Titulo, { key: 'agenda', nome: 'Agenda', contagem: estado.horaH && estado.horaH !== '--:--' ? estado.diaH || 'hoje' : 'sem hora H' }),
+        ...estado.pontos.map(p => linha(p.nome, p.feito ? '✓' : '○', p.feito ? T.sucesso : T.secundario, p.nome, p.hora, 'verificação do computador e da sessão')),
+        linha('h', '●', estado.modo === 'gravacao' ? T.vermelho : T.dados, 'Hora H', estado.horaH, estado.modo === 'gravacao' ? 'inscrição, com gravação real' : 'inscrição simulada, nada é gravado')
+    ];
+}
+const painelDaProntidao = estado => h(Painel, { key: 'prontidao', nome: 'Prontidão', nota: estado.prontidao.length ? `${estado.prontidao.filter(p => p.ok === true).length}/${estado.prontidao.length}` : '', largura: PAINEL_DA_DIREITA, cresce: true },
+    ...(estado.prontidao.length ? estado.prontidao.map(p => h(Text, { key: p.nome, wrap: 'truncate-end', color: T.texto }, h(Text, { color: p.ok === true ? T.sucesso : p.ok === false ? T.vermelho : T.secundario }, p.ok === true ? '✓ ' : p.ok === false ? '✗ ' : '· '), p.nome)) : [h(Text, { key: 'x', color: T.secundario }, 'sem dados')]));
+
 /** R331 (U16b, D309): a linha do iA no topo; as Configurações não abrem nada por cima, por isso manda sair primeiro (o `i` é do Estado). */
 export const LINHA_DO_IA = 'Para pedir ajuda ao iA: Esc volta ao Estado e i abre-o.';
 const marca = ok => h(Text, { color: ok ? T.sucesso : T.aviso }, ok ? '✓' : '✗');
@@ -54,16 +66,15 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
         : ['Neste computador o sniper não arranca sozinho.'];
 }
 
-function PainelDaLinha({ chave, indice, props }) {
-    return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'Selecionado', contagem: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: DIREITA }),
-        ...textoDoPainel(chave, props).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, ...comIA(l))));
+function PainelDaLinha({ chave, indice, props, cresce }) {
+    return h(Painel, { nome: 'Selecionado', nota: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: PAINEL_DA_DIREITA, cresce },
+        ...textoDoPainel(chave, props).flatMap((frase, i) => quebrarEmLinhas(frase, PAINEL_DA_DIREITA - 4).map((l, j) => h(Text, { key: `p${i}-${j}`, color: i === 0 ? T.texto : T.secundario }, ...comIA(l)))));
 }
 
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, vagas?: 'avisar' | 'inscrever' | 'nada' | null, verificacao?: string | null, colunas: number, linhas: number }} props
  */
-export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comDiaD = false, comTurmas = false, comAutopiloto = false, turmasPeloIA = false, janela = false, vagas = null, verificacao = null, cursor = 0, aviso = null, colunas, linhas, aoMedirRegioes }) {
+export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comDiaD = false, comTurmas = false, comAutopiloto = false, turmasPeloIA = false, janela = false, vagas = null, verificacao = null, cursor = 0, aviso = null, estado = null, colunas, linhas, aoMedirRegioes }) {
     const noLinhas = useRef(null);
     useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); o `FluxoConfiguracoes` usa-as para o clique (R320, U12d-2)
         const p = posicaoAbsoluta(noLinhas.current);
@@ -73,8 +84,9 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
-    const esq = largo ? colunas - DIREITA - 1 : colunas;
+    const esq = largo ? colunas - PAINEL_DA_DIREITA : colunas;
     const larguraEsq = esq - 2;
+    const comEstado = Boolean(estado?.pontos && estado?.prontidao);
     const lista = [
         secao('titulo', 'Configurações', larguraEsq),
         ...(comAutopiloto ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, LINHA_DO_IA)))] : []), // R331 (U16b, D309): só texto; o `i` é do Estado
@@ -90,12 +102,9 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp'),
-        largo
-            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...lista),
-                h(PainelDaLinha, { chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela, vagas, verificacao } }))
-            : h(Box, { key: 'corpo', flexDirection: 'column' }, ...lista),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo, elementos: [...lista, ...(largo && comEstado ? linhasDaAgenda(estado) : [])],
+            direita: !largo ? null : [h(PainelDaLinha, { key: 'linha', cresce: !comEstado, chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela, vagas, verificacao } }),
+                ...(comEstado ? [painelDaProntidao(estado)] : [])] }),
         h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']] }));
 }
 

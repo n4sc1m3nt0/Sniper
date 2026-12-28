@@ -7,7 +7,7 @@ import { createElement as h, useEffect, useRef, useState } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { vazio, editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { Tecla, linha, titulo } from './ecra-ensaio.js';
 import { limparLinha } from './ensaio.js';
 
@@ -34,7 +34,7 @@ const listaDe = datas => datas.join(', ');
 /** R215 (U6g): o painel da direita no plano (a 100×30 ou mais): o que já está no computador, um sinal por linha, e o «remover» só com algo instalado. Só lê `estado`. */
 function PainelDoEstado({ estado, plano, podeRemover }) {
     const ja = estado ? [['agente instalado', estado.agenteInstalado], ['agente carregado', estado.agenteCarregado], [rotuloDoDespertar(estado, plano), estado.despertarAgendado]] : [];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Já no computador', largura: DIREITA }),
+    return h(Painel, { nome: 'Já no computador', largura: PAINEL_DA_DIREITA, cresce: true },
         ...(ja.length ? ja.map(([nome, ok]) => h(Text, { key: nome, color: T.texto }, h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome)) : [h(Text, { key: 'x', color: T.secundario }, 'Estado não lido.')]),
         ...(podeRemover ? [h(Text, { key: 'r', color: T.secundario, wrap: 'wrap' }, 'remover tira o agente e o despertar.')] : []));
 }
@@ -55,7 +55,7 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
         linha('nota', T.secundario, 'Deixa o Mac ligado à corrente e com a tampa aberta. O macOS vai pedir a palavra-passe do administrador.'),
         ...(ja.length && !comPainel ? [h(Box, { key: 'ja', paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.secundario }, 'Já no computador:  ',
             ...ja.map(([nome, ok], i) => h(Text, { key: nome }, i ? '  ' : '', h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome))))] : []),
-        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, `Escreve ${PEDIDO_DO_SIM} e carrega em Enter para instalar${podeRemover ? ` (ou ${PEDIDO_DE_REMOVER} para tirar)` : ''}: `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
+        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'wrap' }, h(Text, { color: T.vermelho, bold: true }, `Escreve ${PEDIDO_DO_SIM} e carrega em Enter para instalar${podeRemover ? ` (ou ${PEDIDO_DE_REMOVER} para tirar)` : ''}: `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
 }
 
@@ -134,7 +134,7 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
     const interior = colunas - 2;
     const plano = dados?.plano;
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && Boolean(dados) && Boolean(plano.ok) && fase === 'plano'; // R215 (U6g): só o plano; a trabalhar e o fim ficam numa coluna
-    const esq = comPainel ? colunas - DIREITA - 1 : colunas;
+    const esq = comPainel ? colunas - PAINEL_DA_DIREITA : colunas;
     let corpo;
     let teclas = [['Esc', 'volta'], ['Ctrl+C', 'sair']];
     if (!dados) corpo = [titulo('Automação', interior), linha('erro', T.vermelho, 'Não foi possível ler o estado do computador.')];
@@ -151,8 +151,6 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
     }
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...(comPainel ? [h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoEstado, { estado: dados.estado, plano, podeRemover }))] : corpo),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo: comPainel, direita: comPainel ? h(PainelDoEstado, { estado: dados.estado, plano, podeRemover }) : null, elementos: corpo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: nome, tecla, texto: nome })))));
 }

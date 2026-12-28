@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R214 (U6f, D194, D229, D230): as Configurações e as Credenciais deixavam metade do ecrã vazio. A 100×30 ou mais passam a duas colunas, como o estado e as turmas:
 // o ecrã à esquerda e à direita um painel de texto fixo (Selecionado nas Configurações, Onde fica nas Credenciais). Abaixo de 100×30 uma só coluna, como estava.
@@ -10,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { EcraConfiguracoes } = await import('../src/ecra-configuracoes.js');
 const { EcraCredenciais } = await import('../src/ecra-credenciais.js');
 
-const simples = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').split('\n');
+const simples = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '')).split('\n');
 const ESQUERDA = 70;
 const config = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, comAutomacao: true, colunas, linhas, ...extra })).lastFrame());
 const cred = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraCredenciais, { modo: 'simulacao', hora: '14:32', passo: 'utilizador', colunas, linhas, ...extra })).lastFrame());
@@ -96,4 +97,11 @@ test('a altura e a largura do terminal mantêm-se nos dois ecrãs, em todos os p
         const quadros = [...[0, 1, 2, 3].map(cursor => config({ cursor }, colunas, linhas)), ...['confirmar', 'utilizador', 'palavra', 'feito', 'erro'].map(passo => cred({ passo, codigo: 'sem-permissao' }, colunas, linhas))];
         for (const q of quadros) { assert.equal(q.length, linhas); for (const l of q) assert.ok([...l].length <= colunas, `${colunas}: ${l}`); }
     }
+});
+
+test('568: um passo desconhecido mostra o erro, com o painel e o rodapé dele, e nunca um ecrã vazio', () => {
+    const erro = cred({ passo: 'erro', codigo: 'sem-permissao' });
+    assert.deepEqual(cred({ passo: 'outro', codigo: 'sem-permissao' }), erro);
+    assert.match(esquerda(cred({ passo: 'erro', codigo: 'x-y', detalhe: { campo: 'utilizador', motivo: 'vazio' } })), /O utilizador está vazio\./);
+    assert.match(esquerda(cred({ passo: 'erro', codigo: 'x-y', detalhe: { campo: 'palavra-passe', motivo: 'vazio' } })), /A palavra-passe está vazia\./);
 });

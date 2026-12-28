@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { readFileSync } from 'node:fs';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R166 (D178, D179, T4a): a vista do ecrã de turmas («t»). É só desenho: recebe a proposta já lida e o estado da escolha
 // (grupo, cursor, marcas) e não lê nem grava nada (regra 2). O teclado e a ligação ao anfitrião ficam para a T4b.
@@ -31,7 +32,7 @@ function celulas(quadro) {
         return saida;
     });
 }
-const texto = quadro => celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n');
+const texto = quadro => semMoldura(celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n'));
 const desenhar = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraTurmas, { ...base, colunas, linhas, ...extra })).lastFrame();
 
 const VISTAS = {

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R215 (U6g, D194, D229, D230): o ensaio e a automação deixavam metade do ecrã vazio. A 100×30 ou mais passam a duas colunas, com um painel de texto fixo à direita:
 // «Depois do «sim»» no aviso do ensaio, «Legenda» no resumo do ensaio (só quando há totais) e «Já no computador» no plano da automação. A correr, nos erros e no bloqueio
@@ -11,7 +12,7 @@ const { EcraEnsaio } = await import('../src/ecra-ensaio.js');
 const { FluxoAutomacao } = await import('../src/ecra-automacao.js');
 const { planoDeInstalacao } = await import('../src/automacao.js');
 
-const simples = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').split('\n');
+const simples = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '')).split('\n');
 const ESQUERDA = 71;
 const direita = quadro => quadro.map(l => l.slice(ESQUERDA)).join(' ').replace(/\s+/g, ' ');
 const esquerda = quadro => quadro.map(l => l.slice(0, ESQUERDA)).join('\n');

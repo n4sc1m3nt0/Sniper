@@ -3,7 +3,7 @@
 import { createElement as h, useState } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, comIA } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, comIA, Corpo } from './pecas.js';
 import { Tecla, linha } from './ecra-ensaio.js';
 import { editarComTecla, vazio } from './campo-texto.js';
 
@@ -63,11 +63,11 @@ export function EcraDepoisDaHoraH({ modo, hora, colunas, linhas, atual, estado, 
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp'),
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Vagas depois da hora H', largura: interior })),
-        ...corpo,
-        ...(erro ? [branco('sp3'), h(Box, { key: 'erro', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, textoDoErro(erro)))] : []),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, elementos: [
+            h(Titulo, { key: 'titulo', nome: 'Vagas depois da hora H' }),
+            ...corpo,
+            ...(erro ? [branco('sp3'), h(Box, { key: 'erro', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, textoDoErro(erro)))] : [])
+        ] }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta sem mudar' }), h(Tecla, { tecla: 'Enter', texto: 'guarda' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sai' }))));
 }
 

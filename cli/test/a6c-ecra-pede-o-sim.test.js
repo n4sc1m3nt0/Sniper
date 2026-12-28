@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // A6-2c (D209, D318, D329, D332): o ecrã «feito» do iA pede o «sim» para armar a gravação real (`DRY_RUN=false`). A fase vem depois do modo e da automação, só existe com a hora H e a conta à vista,
 // e só o «sim» escrito chama `armarGravacao`; Esc e qualquer outra resposta deixam em simulação. O `armarGravacao` e o leitor da conta são falsos (regras 1 e 2): nada se grava a sério.
@@ -9,7 +10,7 @@ const { render } = await import('ink-testing-library');
 const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const UCS = ['UC 01000068 Análise Matemática I', 'UCs: 1'];

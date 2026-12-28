@@ -3,6 +3,7 @@ import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R167 (D178, D179, T4b): o estado da escolha e o teclado do ecrã de turmas, e a tecla `t` no anfitrião.
 // Só lê a proposta (regra 2): a gravação (`g`) é a T4c, por isso aqui nada se grava e nenhum teste toca em ficheiros.
@@ -14,7 +15,7 @@ const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { executar } = await import('../src/entrada.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const BAIXO = '\u001B[B';

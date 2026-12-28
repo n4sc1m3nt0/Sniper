@@ -2,8 +2,9 @@
 // toca no DOM, não pede nada à rede e não guarda nada. Os textos são os da CLI (`cli/test/r559-demonstracao-do-site.test.js` compara cada ecrã com
 // o verdadeiro); as preferências, a grelha e os estados vêm dos próprios ficheiros dela. As UCs, as turmas e a conta são inventadas.
 import { PREFERENCIAS_INICIAIS, teclaNasPreferencias, linhasDasPreferencias } from '../../../cli/src/preferencias-do-ia.js';
-import { linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas } from '../../../cli/src/grelha.js';
+import { linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas, semanaComConfirmadas } from '../../../cli/src/grelha.js';
 import { ESTADOS_DEMO } from '../../../cli/src/dados-demo.js';
+import { juntarPainel, painelDeDemonstracao, turmasDe, vagasDe } from '../../../cli/src/dados-dos-paineis.js';
 
 export const UTILIZADOR = 'aluno@exemplo.pt';
 export const DIA_H = '2027-02-03';
@@ -283,16 +284,27 @@ export function guiao(e) {
     return fotos;
 }
 
-/** O estado da CLI no instante da demonstração. */
-export const estadoDaCli = e => guiao(e)[e.instante];
+/** O estado da CLI no instante da demonstração, com o que os painéis mostram de cada cadeira (R568). */
+export function estadoDaCli(e) {
+    const estado = guiao(e)[e.instante];
+    const final = x => { const codigo = /^turma (\S+)/.exec(estado.alvos.find(a => a.nome === x.uc)?.detalhe ?? '')?.[1]; return x.alternativas.find(t => t.codigo === codigo) ?? x.turma; };
+    const escolhas = e.proposta.escolhas.map(x => ({ ...x, turma: final(x), alternativas: [x.turma, ...x.alternativas].filter(t => t !== final(x)) }));
+    return juntarPainel(estado, {
+        ...painelDeDemonstracao(estado),
+        cadeiras: escolhas.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: x.turma.vagas, vagasEm: null,
+            alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, t.vagas])), horario: null }] })),
+        semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas } }), alternam: [], semHorario: [] }
+    });
+}
 
 // ── O desenho ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Uma linha é { partes: [texto, cor, forte?][] } e pode trazer `sel` (a linha escolhida), `toque` (a tecla que um toque nela dá) ou `fixa` (não
-// quebra). Há ainda { titulo, contagem }, { alvo: partes } (as quatro colunas de um alvo) e { colunas: [linhas, linhas] }.
+// quebra). Há ainda { titulo, contagem }, { painel, nota, linhas }, { alvo: partes } (as quatro colunas de um alvo) e { colunas: [linhas, linhas] }.
 const L = (...partes) => ({ partes: partes.map(p => (typeof p === 'string' ? [p, 'texto'] : p)) });
 const S = texto => L([texto, 'secundario']);
 const VAZIA = L('');
 const titulo = (nome, contagem = '') => ({ titulo: nome, contagem });
+const painel = (nome, nota, linhas) => ({ painel: nome, nota, linhas });
 const pedido = (frase, e) => L([`${frase} `, 'vermelho', true], [e.texto, 'texto'], ['▏', 'cursor']);
 
 const BOAS_VINDAS = [
@@ -336,12 +348,12 @@ const DESENHOS = {
         const COR = { 'em mira': 'secundario', assegurado: 'sucesso', simulado: 'dados' };
         return [L([` ${s.selo.texto} `, `selo-${s.selo.tom}`, true], '  ', [s.titulo, 'texto', true]), L([s.contador, 'dados', true]), S(s.subtitulo), VAZIA,
             { colunas: [
-                [titulo('Alvos', s.contagem), ...s.alvos.map((a, i) => ({ alvo: [[`0${i + 1} `, 'secundario'], [`${a.simbolo} ${a.nome}`, a.simbolo === '○' ? 'texto' : COR[a.estado]], [a.estado, COR[a.estado]], [a.detalhe, 'secundario']] })),
-                    VAZIA, titulo('Situação'), L(s.situacao[0]), S(s.situacao[1]),
-                    VAZIA, titulo('Registo'), ...s.registo.slice(-5).map(r => L([`${r.hora}  `, 'secundario'], r.texto))],
-                [titulo('Hora H'), L(`hoje · ${s.horaH}`), ...s.pontos.map(p => L([p.feito ? '✓ ' : '○ ', p.feito ? 'sucesso' : 'secundario'], [`${p.nome} ${p.hora}`, 'secundario'])),
-                    VAZIA, titulo('Prontidão', '6/6'), ...s.prontidao.map(p => ({ ...L(['✓ ', 'sucesso'], p.nome), curta: true }))]
-            ] }];
+                [painel('1 Hora H', '', [L(`hoje · ${s.horaH}`), L(['Situação  ', 'secundario'], s.situacao[0]), S(s.situacao[1]), L(...[...s.pontos.map(p => [p.nome.trim(), p.feito]), ['H', !s.contador.startsWith('T-')]].flatMap(([nome, feito], i) => [i ? '   ' : '', [nome, feito ? 'marca' : 'secundario']]))])],
+                [painel('2 Prontidão', '6/6', s.prontidao.map(p => ({ ...L(['✓ ', 'sucesso'], p.nome), curta: true })))]
+            ] },
+            painel('4 Semana', `${s.alvos.filter(a => a.estado === 'assegurado').length} de ${s.alvos.length} confirmadas`, semanaComConfirmadas(s.painel.semana.aulas, 68, 99, [], new Set(s.alvos.filter(a => a.estado === 'assegurado').map(a => a.cadeira.sigla))).map(l => ({ ...l, fixa: true }))),
+            painel('5 Alvos', s.contagem, s.alvos.map((a, i) => ({ alvo: [[`0${i + 1} `, 'secundario'], [`${a.simbolo} ${a.nome}`, a.simbolo === '○' ? 'texto' : COR[a.estado]], [a.estado, COR[a.estado]], [`${turmasDe(a.cadeira)} ${vagasDe(a.cadeira)}${vagasDe(a.cadeira) <= 5 ? ' ▲' : ''}`, 'secundario']] }))),
+            painel('6 Registo', '', s.registo.slice(-5).map(r => L([`${r.hora}  `, 'secundario'], r.texto)))];
     }
 };
 for (const [fase, leitura] of Object.entries(LEITURAS)) DESENHOS[fase] ??= e => [titulo(leitura.titulo), L(['⠹ ', 'vermelho'], [leitura.frases[e.passo], 'dados'])];
@@ -414,5 +426,5 @@ export function desenhar(e, { estreito = false } = {}) {
 
 /** O texto de cada linha, sem cores: para os testes e para quem usa um leitor de ecrã. */
 export function textoDe(linhas) {
-    return linhas.flatMap(l => (l.colunas ? l.colunas.flatMap(textoDe) : l.titulo !== undefined ? [`${l.titulo}${l.contagem ? ` ${l.contagem}` : ''}`] : [(l.alvo ?? l.partes).map(p => p[0]).join(l.alvo ? ' ' : '')]));
+    return linhas.flatMap(l => (l.colunas ? l.colunas.flatMap(textoDe) : l.painel !== undefined ? [`${l.painel}${l.nota ? ` ${l.nota}` : ''}`, ...textoDe(l.linhas)] : l.titulo !== undefined ? [`${l.titulo}${l.contagem ? ` ${l.contagem}` : ''}`] : [(l.alvo ?? l.partes).map(p => p[0]).join(l.alvo ? ' ' : '')]));
 }

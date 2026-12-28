@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R206 (U5a, D192, F13 e F14 da auditoria): as turmas dizem onde se está e o que se pode fazer. A visão geral dos grupos vai no título
 // (`✔` respondido, `–` saltado, `▸` o grupo aberto, `○` por responder: nunca só a cor); o rodapé diz ↑↓; e quando uma tecla não faz nada
@@ -10,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { EcraTurmas, FluxoTurmas } = await import('../src/ecra-escolher-turmas.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESQUERDA = '\u001B[D';
 const DIREITA = '\u001B[C';

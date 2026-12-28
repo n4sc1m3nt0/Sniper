@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R212 (U6d, D194, D229, F18 da auditoria): o ecrã das turmas usava um terço do ecrã. A 100×30 ou mais passa a ter duas colunas, como o estado:
 // a lista à esquerda (a largura do estado, 68 a 100 colunas) e à direita o painel «Ordem escolhida» (um grupo por linha, com o sinal do estado)
@@ -12,7 +13,7 @@ const { ASPETO } = await import('../src/aspeto.js');
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
 const SEM_ESCAPES = /\u001B\[[0-9;]*m/g;
-const simples = quadro => quadro.replace(SEM_ESCAPES, '').split('\n');
+const simples = quadro => semMoldura(quadro.replace(SEM_ESCAPES, '')).split('\n');
 
 /** As células de cada linha, com a cor do texto e do fundo (r,g,b). */
 function celulas(quadro) {

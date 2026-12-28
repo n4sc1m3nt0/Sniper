@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, comIA as comCorDoIA, quebrarEmLinhas, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLeitura, nomeDaTecla, comIA as comCorDoIA, quebrarEmLinhas, DIREITA, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
@@ -16,6 +16,8 @@ const ESTADOS = [
 
 export const TECLAS = {
     '↑↓': 'escolhe o alvo; no estado o Enter abre o detalhe dele',  // com o iA disponível e fora da hora H diz «abre o iA» (`teclasDaAjuda`)
+    '1–8': 'um painel; Enter amplia-o', // R568 (D502): os painéis do estado; vivas sempre que o estado está à vista
+    Tab: 'o painel seguinte',
     '?': 'ajuda',
     d: 'detalhes',
     '/': 'comandos',
@@ -33,7 +35,7 @@ export function teclasDaAjuda({ teclas, janela = false, semDados = false, botACo
     const comIA = teclas.has('i') && !janela;
     const enter = comPassos ? 'escolhe o alvo; no estado o Enter abre os passos por fazer' : comIA ? 'escolhe o alvo; no estado o Enter abre o iA' : null;
     // Decisão 29 (R470): «(o bot continua)» só com o bot a correr, como no rodapé (Beta E1).
-    return Object.entries(TECLAS).filter(([t]) => teclas.has(t)).map(([t, nome]) => [t, t === '↑↓' && enter ? enter : t === 'q' && !botACorrer ? 'sair' : nome]);
+    return Object.entries(TECLAS).filter(([t]) => t === '1–8' || t === 'Tab' || teclas.has(t)).map(([t, nome]) => [t, t === '↑↓' && enter ? enter : t === 'q' && !botACorrer ? 'sair' : nome]);
 }
 
 /** A frase do modo, honesta (D90): a simulação nunca grava; a gravação real grava na conta do dono. */
@@ -70,8 +72,7 @@ function PainelDasTeclas({ teclas, janela = false, comRato = false, semDados = f
     const linha = (chave, tecla, nome) => h(Box, { key: chave },
         h(Box, { width: COLUNA_DA_TECLA, flexShrink: 0 }, h(Text, { color: T.texto }, tecla)),
         h(Box, { flexDirection: 'column', flexGrow: 1 }, ...quebrarEmLinhas(nome, DIREITA - COLUNA_DA_TECLA).map((l, i) => h(Box, { key: i }, nomeDaTecla(tecla, l, { wrap: 'truncate-end' })))));
-    return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'Teclas', largura: DIREITA }),
+    return h(Painel, { nome: 'Teclas', largura: PAINEL_DA_DIREITA, cresce: true },
         ...teclasDaAjuda({ teclas, janela, semDados, botACorrer }).map(([t, nome]) => linha(`t${t}`, t, nome)),
         linha('esc', 'Esc', 'fecha a ajuda'),
         ...(comRato ? [linha('rato', 'Rato', TEXTO_DO_RATO)] : []));
@@ -82,7 +83,7 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R216 (U6h): duas colunas, como o estado, as turmas e os outros
-    const esq = largo ? colunas - DIREITA - 1 : colunas;
+    const esq = largo ? colunas - PAINEL_DA_DIREITA : colunas;
     const larguraEsq = esq - 2;
     const quebra = largo ? 'wrap' : 'truncate-end'; // na coluna da esquerda o texto comprido quebra linha em vez de ser cortado
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: quebra }, ...filhos));
@@ -97,10 +98,10 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
     const corpo = [
         h(Box, { key: 'ajuda', paddingX: 1 }, h(Titulo, { nome: 'Ajuda', largura: larguraEsq })),
         linha('modo', h(Text, { color: T.texto }, ...comCorDoIA(textoDaAjudaDoEcra(modo)))),
-        branco('sp2'),
+        ...(comGlossario ? [branco('sp2')] : []), // no mínimo de 80×24 cada linha conta
         h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'Alvos', largura: larguraEsq })),
         ...ESTADOS.map(estadoDoAlvo),
-        branco('sp3'),
+        ...(comGlossario ? [branco('sp3')] : []),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Titulo, { nome: 'Hora H e prontidão', largura: larguraEsq })),
         linha('pontos', h(Text, { color: T.texto }, 'T-60, T-10 e T-2: '), h(Text, { color: T.secundario }, 'os minutos antes da hora H em que o bot verifica tudo.')),
         linha('prontidao', h(Text, { color: T.sucesso }, '✓ '), h(Text, { color: T.secundario }, 'verificado  '), h(Text, { color: T.vermelho }, '✗ '), h(Text, { color: T.secundario }, 'falhou  '), h(Text, { color: T.secundario }, '· sem dados, por verificar (nunca conta como certo)')),
@@ -123,10 +124,6 @@ export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set([
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        ...(largo ? [branco('sp1')] : []),
-        largo
-            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDasTeclas, { teclas, janela, comRato, semDados, botACorrer }))
-            : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo, ...teclasEmBaixo),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo, direita: largo ? h(PainelDasTeclas, { teclas, janela, comRato, semDados, botACorrer }) : null, elementos: largo ? corpo : [...corpo, ...teclasEmBaixo] }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(RodapeDeLeitura, { vivas: teclas, janela, atual: '?' })));
 }

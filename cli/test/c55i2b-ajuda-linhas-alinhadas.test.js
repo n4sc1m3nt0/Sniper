@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // C5.5i-2b (AC-U8, R391): a ajuda («Rato clica…», o terceiro sítio da AC-U8 da auditoria da R369) fica alinhada. Dois defeitos: (1) a linha «Rato» tinha o rótulo de 5 colunas
 // e as outras teclas de 4, por isso a descrição do rato ficava uma coluna à direita das outras, nos dois desenhos (largo e compacto); (2) no painel largo as linhas seguintes
@@ -10,7 +11,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
 const TECLAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TECLAS, comRato: true, ...extra })).lastFrame()).split('\n');
 const RATO = 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista';

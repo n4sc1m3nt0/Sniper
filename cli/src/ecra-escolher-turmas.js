@@ -4,7 +4,7 @@
 import { createElement as h, useReducer, useRef, useEffect } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé
@@ -80,14 +80,13 @@ const AJUDA_DA_ORDEM = ['A ordem das marcas é', 'a tua ordem de', 'preferência
 /** R212 (U6d): o painel da direita (a 100×30 ou mais): um grupo por linha, com o sinal do estado (`✔` respondido, `–` saltado, `▸` o aberto, `○` por responder), e a ajuda. */
 function PainelDaOrdem({ grupos, escolhas, indice, linhas }) {
     if (grupos.length < 2) { // um só grupo: não há ordem entre grupos para resumir (R206), fica só a ajuda
-        return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Preferência', largura: DIREITA }), ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
+        return h(Painel, { nome: 'Preferência', largura: PAINEL_DA_DIREITA, cresce: true }, ...AJUDA_DA_ORDEM.map((l, i) => h(Text, { key: `a${i}`, color: T.secundario }, l)));
     }
     const respondidos = grupos.filter((_, i) => escolhas[i] !== undefined).length;
     const lugares = Math.max(1, linhas - 1 - 1 - AJUDA_DA_ORDEM.length); // o título, a linha em branco e a ajuda
     const { inicio, fim, acima, abaixo } = janelaEmTorno(grupos.length, Math.min(indice, grupos.length - 1), lugares);
     const sinal = i => (i === indice ? ['▸', T.marca] : escolhas[i] === undefined ? ['○', T.secundario] : escolhas[i] === null ? ['–', T.secundario] : ['✔', T.sucesso]);
-    return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'Ordem escolhida', contagem: `${respondidos}/${grupos.length}`, largura: DIREITA }),
+    return h(Painel, { nome: 'Ordem escolhida', nota: `${respondidos}/${grupos.length}`, largura: PAINEL_DA_DIREITA, cresce: true },
         ...(acima ? [h(Text, { key: 'acima', color: T.secundario }, `  … +${acima} acima`)] : []),
         ...grupos.slice(inicio, fim).map((g, j) => {
             const i = inicio + j;
@@ -106,7 +105,7 @@ function PainelDeGravar({ podeGravar, gravado }) {
     const linhas = gravado ? ['Já está gravado como', 'proposta.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
         : podeGravar ? ['g grava a ordem como', 'proposta.', '', 'A configuração real não é', 'tocada: o iA aplica a', 'ordem com o «sim».']
             : ['Agora não se grava.', '', 'A configuração real não é', 'tocada por este ecrã.'];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Gravar', largura: DIREITA }), ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, ...comIA(l))));
+    return h(Painel, { nome: 'Gravar', largura: PAINEL_DA_DIREITA, cresce: true }, ...linhas.map((l, k) => h(Text, { key: `l${k}`, color: k === 0 && podeGravar ? T.texto : T.secundario }, ...comIA(l))));
 }
 
 function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, margem = 1 }) {
@@ -158,20 +157,13 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
     const rodape = ajustarRodape(teclas, colunas - 4);
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...(semGrupos ? [
-            h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Turmas', largura: interior })),
-            h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')),
-            ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve a proposta.'))] : [])
-        ] : acabou ? (largo ? [h(Box, { key: 'corpo', paddingX: 1 },
-            h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Fim({ proposta, escolhas, podeGravar, resultado, interior: interior - DIREITA - 2, espaco, margem: 0 })),
-            h(PainelDeGravar, { podeGravar, gravado: resultado?.gravadas !== undefined }))]
-            : Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }))
-            : largo ? [h(Box, { key: 'corpo', paddingX: 1 },
-                h(Box, { flexDirection: 'column', width: interior - DIREITA - 2, marginRight: 2 }, ...Escolha({ proposta, indice, cursor, marcadas, escolhas, interior: interior - DIREITA - 2, espaco, margem: 0, medida })),
-                h(PainelDaOrdem, { grupos: proposta.grupos, escolhas, indice, linhas: espaco + 2 }))]
-                : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, medida })),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo: true,
+            direita: !largo || semGrupos ? null : acabou ? h(PainelDeGravar, { podeGravar, gravado: resultado?.gravadas !== undefined }) : h(PainelDaOrdem, { grupos: proposta.grupos, escolhas, indice, linhas: espaco + 2 }),
+            elementos: semGrupos ? [
+                h(Titulo, { key: 'titulo', nome: 'Turmas' }),
+                h(Box, { key: 'aviso', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, proposta.erro ?? 'Não há UCs por preencher na proposta.')),
+                ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve a proposta.'))] : [])
+            ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, medida }) }),
         h(Box, { key: 'rodape', paddingX: 1 }, perguntar
             ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['Enter', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
             : nota ? h(Text, { color: T.aviso, wrap: 'truncate-end' }, nota)

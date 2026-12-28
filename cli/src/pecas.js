@@ -1,6 +1,6 @@
 // Peças comuns a todos os ecrãs do aspeto da CLI (R162, T1): título de secção, selo, etiqueta do modo e cabeçalho.
 // Saíram do `app.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
-import { createElement as h, createContext, useContext } from 'react';
+import { createElement as h, cloneElement, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS } from './aspeto.js';
 import { NOMES_DO_IA } from './trilho.js';
@@ -30,6 +30,53 @@ export const realce = (selecionada, naColuna = false) => ({ ...(naColuna ? {} : 
 /** Tudo o que refere o iA escreve-se com esta peça, na cor do iA (R266, U13a, D265): é a única que usa `T.ia` fora do tema, e um teste vigia-o. */
 export function TextoIA({ children, negrito = false, ...resto }) {
     return h(Text, { color: T.ia, bold: negrito, ...resto }, children);
+}
+
+const comprimento = s => [...String(s)].length;
+const aCaber = (s, n) => (comprimento(s) > n ? `${[...String(s)].slice(0, Math.max(0, n - 1)).join('')}…` : String(s));
+
+/**
+ * R568 (D502): um painel, com o título na borda de cima. O Ink não escreve nas bordas: a linha de cima é um `Text` e a caixa dispensa a dela. Sem `altura` tem a do
+ * conteúdo; com `cresce` fica com o lugar que sobrar. `folga`: as colunas entre a borda e o texto (0 quando cada linha já traz a sua).
+ */
+export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cresce = false, folga = 1, foco = false, tom = undefined, ia = false, children = undefined }) {
+    const cor = foco ? T.marca : tom ?? T.linha;
+    const escrito = aCaber(nome, Math.max(1, largura - (n ? 2 : 0) - 7));
+    const cabeca = (n ? 2 : 0) + comprimento(escrito);
+    const espaco = Math.max(0, largura - cabeca - 9);
+    const anotada = nota && espaco > 3 ? aCaber(nota, espaco) : '';
+    const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 : 0) - 6);
+    const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 3 } : { height: altura, flexShrink: 0 };
+    return h(Box, { flexDirection: 'column', width: largura, ...tamanho },
+        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : T.secundario }, `${n} `) : '',
+            ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: T.marca, bold: true }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
+            anotada ? h(Text, { color: /^\d+\/\d+/.test(anotada) ? T.texto : T.secundario }, ` ${anotada} `) : '', h(Text, { color: cor }, '─╮')),
+        h(Box, { flexDirection: 'column', width: largura, ...(altura === undefined ? { flexGrow: 1, flexShrink: 1 } : { height: altura - 1 }), borderStyle: 'round', borderTop: false, borderColor: cor, borderBackgroundColor: T.fundo, paddingX: folga, overflow: 'hidden' },
+            h(Box, { flexDirection: 'column', flexShrink: 0 }, children)));
+}
+/** A largura do painel da direita, com a borda e a folga. */
+export const PAINEL_DA_DIREITA = DIREITA + 4;
+
+const tituloDe = no => (no?.type === Titulo ? no : no?.type === Box && no.props.children?.type === Titulo ? no.props.children : null);
+const emBranco = no => no?.type === Box && no.props.children?.type === Text && no.props.children.props.children === ' ';
+
+/**
+ * R568 (D502): o corpo de um ecrã, em painéis, entre o cabeçalho e o rodapé. Cada `Titulo` da lista abre um painel; quando o terminal é pequeno (`largo` falso) há um só
+ * e os títulos seguintes ficam por dentro, porque as bordas custariam linhas. `direita` são os painéis da coluna da direita, já feitos.
+ */
+export function Corpo({ elementos, direita = null, colunas, largo = false }) {
+    const largura = direita ? colunas - PAINEL_DA_DIREITA : colunas;
+    const partes = [];
+    for (const no of elementos.flat()) {
+        const titulo = tituloDe(no);
+        if (titulo && (largo || !partes.length)) {
+            while (partes.length && emBranco(partes.at(-1).nos.at(-1))) partes.at(-1).nos.pop(); // a borda já separa
+            partes.push({ titulo: titulo.props, nos: [] });
+        } else partes.at(-1).nos.push(titulo ? h(Box, { key: no.key, paddingX: 1 }, cloneElement(titulo, { largura: largura - 4 })) : no);
+    }
+    return h(Box, { flexGrow: 1, flexShrink: 1, flexBasis: 0, overflow: 'hidden' },
+        h(Box, { flexDirection: 'column', width: largura }, ...partes.map(({ titulo, nos }, i) => h(Painel, { key: i, nome: titulo.nome, nota: titulo.contagem, ia: titulo.ia, largura, folga: 0, cresce: i === Math.max(0, partes.findIndex(p => p.titulo.cresce) + 1 || partes.length) - 1 }, ...nos))),
+        direita ? h(Box, { flexDirection: 'column', width: PAINEL_DA_DIREITA }, direita) : null);
 }
 
 /**

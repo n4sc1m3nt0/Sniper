@@ -46,24 +46,22 @@ test('lerConsola: não resume nem filtra por corrida (as linhas de corridas pass
 
 test('estado a 100×40: a Consola vem por baixo do Registo, com as últimas linhas em bruto', () => {
     const q = quadro(bruta(100));
-    assert.ok(q.indexOf('Registo') >= 0 && q.indexOf('Consola') > q.indexOf('Registo'), 'Consola por baixo do Registo');
+    assert.ok(q.indexOf('Registo') >= 0 && q.indexOf('8 Consola') > q.indexOf('Registo'), 'Consola por baixo do Registo');
     assert.match(q, /\[bruto\] linha 99/);
     assert.match(q, /2026-12-01T14:02:\d\d\.123Z \[bruto\]/, 'a linha vem como o bot a escreveu, com a data completa');
     assert.doesNotMatch(q, /\[bruto\] linha 0\b/);
 });
 
-test('estado a 100×30 (o mínimo largo): ainda cabe a Consola com algumas linhas', () => {
-    const q = quadro(bruta(100), 100, 30);
-    assert.match(q, /Consola/);
-    assert.match(q, /Registo/);
-    assert.match(q, /linha 99/);
-});
-
-test('estado a 80×24 (compacto): a Consola ocupa o lugar do Registo', () => {
-    const q = quadro(bruta(100), 80, 24);
-    assert.match(q, /Consola/);
-    assert.doesNotMatch(q, /Registo/);
-    assert.match(q, /linha 99/);
+test('R568: sem lugar para os dois, o Registo fica e o título dele diz a tecla da Consola; a tecla 8 abre-a em todo o ecrã', () => {
+    for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
+        assert.match(quadro(bruta(100), colunas, linhas), /6 Registo ─+ 8 consola/);
+        const aberta = semCor(render(h(EcraEstado, { estado, colunas, linhas, consola: bruta(100), foco: 8 })).lastFrame());
+        assert.match(aberta, /8 Consola/);
+        assert.match(aberta, /Z \[bruto\] linha 99/);
+        assert.doesNotMatch(aberta, /Registo/);
+    }
+    assert.doesNotMatch(quadro(bruta(100)), /8 consola/, 'com as duas à vista não é preciso');
+    assert.doesNotMatch(quadro(undefined, 100, 30), /8 consola/, 'sem consola não se promete');
 });
 
 test('sem linhas ainda: diz que espera, sem inventar nada; sem `consola` (--demo) o ecrã fica como estava', () => {
@@ -80,6 +78,7 @@ test('a app lê a consola ao vivo (~250 ms), só no estado, e nenhuma tecla a pa
     const a = render(h(App, { lerConsola: lerConsolaFalso, intervaloConsolaMs: 100, semMovimento: true }));
     const quadroAtual = () => semCor(a.lastFrame());
     try {
+        a.stdin.write('8'); await esperar(); // a 100×30 a Consola abre-se com a tecla dela
         assert.match(quadroAtual(), /linha 2/);
         linhas = bruta(6);
         await esperar(250);

@@ -13,7 +13,7 @@ import { ligarFundoDoTerminal } from './fundo-terminal.js';
 import { GUARDAR_TITULO, REPOR_TITULO, sequenciaDoTitulo } from './titulo-janela.js';
 import { textoDeAjudaDaLinha } from './ajuda-da-linha.js';
 import { lerDadosEstado } from './dados-estado.js';
-import { lerDadosReais } from './dados-reais.js';
+import { lerDadosReais, limparPainel } from './dados-reais.js';
 import { lerModoDoRegisto } from './modo-do-registo.js';
 import { lerDryRunDoEnv } from './dry-run-do-env.js';
 import { lerCredenciais, credenciaisCompletas } from './credenciais.js';
@@ -41,6 +41,7 @@ import { resumoEmTexto, resumoComCor } from './resumo-ao-sair.js';
 
 const requerer = createRequire(import.meta.url);
 const { modoDeGravacao } = requerer('../../src/modo.js'); // a regra do modo é do núcleo (D28)
+const { criarPainel } = requerer('../../src/painel.js'); // R568 (D501): o que os painéis mostram, só leitura
 const { caminhoEstadoAgendador: caminhoDoAgendador } = requerer('../../src/estadoAgendador.js'); // o ficheiro que o ecrã lê, para os detalhes (R163)
 
 const REGISTO_POR_OMISSAO = 'agendador.log';
@@ -138,6 +139,7 @@ export async function executar({
     sinais = process, lerDados = lerDadosEstado, lerModo = lerModoDoRegisto, lerDryRun = lerDryRunDoEnv, lerReais = opcoes => lerDadosReais(opcoes), lerCredenciais: lerCreds = lerCredenciais, escreverCredenciais: escreverCreds = escreverNoEnv, lerTurmas = () => lerProposta(), lerTemTurmas = () => lerTemUCs(), gravarTurmas = (grupos, escolhas) => gravarEscolhas({ grupos, escolhas }), lancarEnsaio = pedido => lancarProcessoDoEnsaio(pedido), lancarConfigurar = pedido => lancarProcessoDoConfigurar(pedido), lancarAutopiloto = pedido => lancarProcessoDoAutopiloto(pedido), lerConta = () => lerContaDoEnv('.env'),
     lerMovimentoReduzido = movimentoReduzidoDoSistema, raiz = process.cwd(), armarGravacao = () => escreverModoGravacaoReal({ caminho: '.env', sim: true }), lerAutomacao = () => lerAutomacaoDoSistema(pedidoDoSistema()), executarAutomacao = qual => (qual === 'remover' ? removerAutomacao(pedidoDoSistema()) : instalarAutomacao(pedidoDoSistema())), renderizar = render, fundoDoTerminal = ligarFundoDoTerminal, criarElementoDaApp = props => h(App, props),
     lerVerificacao = () => { const { lerVerificacao: ler, textoDaVerificacao } = criarRequire(import.meta.url)('../../src/verificacaoDiaria.js'); const v = ler(); return v.disponivel ? textoDaVerificacao(v) : null; }, // R563
+    criarLeitorDoPainel = (/** @type {any} */ p) => criarPainel(p),
     lerOpcaoDasVagas = () => lerDepoisDaHoraH(), gravarOpcaoDasVagas = valor => gravarDepoisDaHoraH(valor),
     lerBoasVindasVistas = () => boasVindasJaVistas(), marcarBoasVindasVistas = () => marcarVistasNoDisco(),
     agora = () => new Date(), versao = '', correrAtualizar = () => correrAtualizarDaPasta(raiz), correrDiagnostico = () => correrAtualizarDaPasta(raiz, 'enviar-diagnostico.js'), correrEntrar = (/** @type {string[]} */ resto) => correrAtualizarDaPasta(raiz, 'entrar.js', resto), correrEnsaioMeu = () => correrAtualizarDaPasta(raiz, 'ensaioCaos.js', ['--meu'], 'src'), procurarVersao = () => procurarVersaoNova({ atual: versao, raiz, env }),
@@ -183,6 +185,7 @@ export async function executar({
     }
 
     const lerConsolaAoVivo = criarLeitorDaConsola(caminhoRegisto); // C5.5m: só relê o log quando ele muda; identidade estável
+    const lerPainel = limparPainel(criarLeitorDoPainel({ raiz, env, agora })); // R568 (D502)
     const lerReaisAoVivo = () => lerReais({ caminhoEstado: args.estado, caminhoRegisto, agora: agora(), env }); // R152: só leitura, a cada intervalo
     let codigo = 0;
     // R558 (D486): os comandos da paleta correm dentro da interface (`ecra-comando.js`). Depois de um `atualizar`, pode pedir-se a versão nova:
@@ -213,7 +216,7 @@ export async function executar({
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ agora, versao, comDesenvolvimento, ...(args.demo ? {} : { lancarComando, abrirVersaoNova: (/** @type {string} */ pasta) => { versaoPedida = pasta; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerResultado: () => lerResultado({ caminhoEstado: args.estado }), guardarCalendario, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }), lerDepoisDaHoraH: lerOpcaoDasVagas, gravarDepoisDaHoraH: gravarOpcaoDasVagas, lerVerificacao }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
+        instancia = renderizar(criarElementoDaApp({ agora, versao, comDesenvolvimento, ...(args.demo ? {} : { lerPainel, lancarComando, abrirVersaoNova: (/** @type {string} */ pasta) => { versaoPedida = pasta; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerResultado: () => lerResultado({ caminhoEstado: args.estado }), guardarCalendario, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }), lerDepoisDaHoraH: lerOpcaoDasVagas, gravarDepoisDaHoraH: gravarOpcaoDasVagas, lerVerificacao }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
             alternateScreen: true, exitOnCtrlC: true, patchConsole: false, stdout, stderr, stdin,
             interactive: true // R494: só se chega aqui num terminal interativo; sem isto, o Ink 8 com CI=true no ambiente não desenha o ecrã
         });

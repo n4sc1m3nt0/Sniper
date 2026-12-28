@@ -4,7 +4,7 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, quebrarEmLinhas, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, quebrarEmLinhas, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { passosDoOnboarding, tituloDosPassos } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.
@@ -74,27 +74,16 @@ export const secao = (chave, nome, interior) => h(Box, { key: chave, paddingX: 1
 export const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'wrap' }, ...filhos));
 
 /** O painel da direita nos ecrãs largos (R218, U6j): um título e texto que quebra linha em vez de ser cortado; `paragrafos` são elementos de Text. */
-function Painel({ nome, paragrafos }) {
-    return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome, largura: DIREITA }),
-        ...paragrafos.map((p, i) => h(Box, { key: `p${i}`, marginTop: i ? 1 : 0 }, h(Text, { wrap: 'wrap' }, p))));
-}
+const painelDeTexto = (nome, paragrafos) => h(Painel, { nome, largura: PAINEL_DA_DIREITA, cresce: true }, ...paragrafos.map((p, i) => h(Box, { key: `p${i}`, marginTop: i ? 1 : 0 }, h(Text, { wrap: 'wrap' }, p))));
 
 const ecraLargo = ({ colunas, linhas }) => colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS;
-/** Duas colunas (R218, U6j): o corpo à esquerda e o painel à direita; senão só o corpo, numa coluna. */
-function emColunas({ largo, colunas, corpo, painel }) {
-    return largo
-        ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: colunas - DIREITA - 1 }, ...corpo), painel)
-        : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo);
-}
-
 /** @param {{ modo: string, hora?: string, credenciais: { utilizador: boolean, palavraPasse: boolean }, turmasPorEscolher: number, comAutomacao?: boolean, colunas: number, linhas: number }} props */
 export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher, comAutomacao = false, comIA = false, pagina = TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const { passos, atual } = passosDoOnboarding({ credenciais, turmasPorEscolher, comAutomacao, comIA });
     const largo = ecraLargo({ colunas, linhas });
-    const larguraEsq = largo ? colunas - DIREITA - 3 : interior;
+    const larguraEsq = largo ? colunas - PAINEL_DA_DIREITA - 4 : interior;
     const ultima = pagina >= TOTAL_PAGINAS_DE_BOAS_VINDAS - 1;
     const pontos = h(Box, { key: 'pagina', paddingX: 1 }, h(Text, { color: T.secundario }, `Página ${pagina + 1} de ${TOTAL_PAGINAS_DE_BOAS_VINDAS}  `), h(Text, null, Array.from({ length: TOTAL_PAGINAS_DE_BOAS_VINDAS }, (_, i) => h(Text, { key: i, color: i === pagina ? T.marca : T.secundario }, i === pagina ? '● ' : '○ '))));
     const teclas = [['Enter', ultima ? 'começa' : 'seguinte'], ...(pagina > 0 ? [['←', 'anterior']] : []), ['s', 'salta'], ['q', 'sair']];
@@ -102,12 +91,10 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
         const { nome, paragrafos } = PAGINAS_DE_BOAS_VINDAS[pagina];
         return h(Box, raizDoEcra({ colunas, linhas }),
             ...Cabecalho({ estado: { modo, hora }, interior }),
-            branco('sp1'),
-            h(Box, { key: 'corpo', flexDirection: 'column' },
+            h(Corpo, { key: 'corpo', colunas, elementos: [
                 secao('titulo', nome, interior), // R512: os títulos em texto normal; as maiúsculas ficam só nas etiquetas (modo e estado)
                 pontos, branco('sp2'),
-                ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...realcarIA(p))), branco(`e${i}`)])),
-            h(Box, { key: 'enche', flexGrow: 1 }),
+                ...paragrafos.flatMap((p, i) => [linha(`p${i}`, h(Text, { color: T.texto }, ...realcarIA(p))), branco(`e${i}`)])] }),
             h(Rodape, { key: 'rodape', teclas }));
     }
     const nota = 'Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.';
@@ -118,7 +105,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
         branco('sp2'),
         ...passos.map((p, i) => {
             const { simbolo, cor } = marca(p.feito, i + 1 === atual);
-            const descricao = quebrarEmLinhas(DESCRICAO[p.nome], larguraEsq - LARGURA_DO_NOME_DO_PASSO);
+            const descricao = quebrarEmLinhas(DESCRICAO[p.nome], Math.min(larguraEsq, colunas - 4) - LARGURA_DO_NOME_DO_PASSO);
             return h(Box, { key: p.nome, paddingX: 1 },
                 h(Box, { width: LARGURA_DO_NOME_DO_PASSO, flexShrink: 0 }, h(Text, null, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, p.nome.padEnd(10)))),
                 h(Box, { flexDirection: 'column' }, ...descricao.map((l, j) => h(Text, { key: j, color: T.secundario, wrap: 'truncate-end' }, l))));
@@ -127,9 +114,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp1'),
-        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'Nota', paragrafos: [h(Text, { color: T.secundario }, nota)] }) }),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo, direita: largo ? painelDeTexto('Nota', [h(Text, { color: T.secundario }, nota)]) : null, elementos: corpo }),
         h(Rodape, { key: 'rodape', teclas }));
 }
 
@@ -139,7 +124,7 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
     const interior = colunas - 2;
     const { existe, utilizador, palavraPasse } = credenciais;
     const largo = ecraLargo({ colunas, linhas });
-    const larguraEsq = largo ? colunas - DIREITA - 3 : interior;
+    const larguraEsq = largo ? colunas - PAINEL_DA_DIREITA - 4 : interior;
     const campo = (chave, nome, feito, preenchido) => linha(chave, h(Text, { color: feito ? T.sucesso : T.aviso }, feito ? '✓ ' : '○ '), h(Text, { color: T.texto }, nome.padEnd(15)), h(Text, { color: feito ? T.sucesso : T.aviso }, feito ? preenchido : 'em falta'));
     const onde = h(Text, { color: T.secundario }, `Ficam no ficheiro .env desta pasta${existe ? '' : ' (ainda não existe)'}, fora do git e dos zips. A palavra-passe nunca aparece no ecrã.`);
     const copiar = utilizador && palavraPasse ? null : h(Text, { color: T.dados }, comFluxo
@@ -154,8 +139,6 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp1'),
-        emColunas({ largo, colunas, corpo, painel: h(Painel, { nome: 'Onde fica', paragrafos: copiar ? [onde, copiar] : [onde] }) }),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo, direita: largo ? painelDeTexto('Onde fica', copiar ? [onde, copiar] : [onde]) : null, elementos: corpo }),
         h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'sair']] }));
 }

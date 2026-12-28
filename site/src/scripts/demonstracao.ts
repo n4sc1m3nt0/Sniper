@@ -2,8 +2,8 @@
 // tempo. As teclas só contam com o foco no terminal, para a página continuar a responder ao teclado como qualquer outra.
 import { inicio, tecla, espera, passar, desenhar, irPara, etapaDe } from '../demonstracao/motor.mjs';
 
-type Parte = [texto: string, cor: string, forte?: boolean, bloco?: number];
-interface Linha { partes?: Parte[]; titulo?: string; contagem?: string; alvo?: Parte[]; colunas?: Linha[][]; sel?: boolean; toque?: string; dias?: string[]; fixa?: boolean; curta?: boolean }
+type Parte = [texto: string, cor: string, forte?: boolean, bloco?: number, cheio?: boolean];
+interface Linha { partes?: Parte[]; painel?: string; nota?: string; linhas?: Linha[]; titulo?: string; contagem?: string; alvo?: Parte[]; colunas?: Linha[][]; sel?: boolean; toque?: string; dias?: string[]; fixa?: boolean; curta?: boolean }
 interface Botao { nome: string; tecla: string }
 
 const raiz = document.querySelector<HTMLElement>('[data-demonstracao]');
@@ -17,11 +17,20 @@ if (raiz) {
     let relogio: number | undefined;
 
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
-    const pedaco = ([texto, cor, forte, bloco]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}${bloco === undefined ? '' : ` f f-${bloco}`}`, texto);
+    const pedaco = ([texto, cor, forte, bloco, cheio]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}${bloco === undefined ? '' : ` f f-${bloco}${cheio ? ' cheio' : ''}`}`, texto);
     const botao = (classe: string, acao: string) => { const b = criar('button', classe) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
 
     const linha = (l: Linha): HTMLElement => {
         if (l.colunas) { const c = criar('div', 'l-colunas'); for (const parte of l.colunas) { const d = criar('div'); d.append(...parte.map(linha)); c.append(d); } return c; }
+        if (l.painel !== undefined) { // R568: um painel, com o nome e a nota na borda de cima
+            const d = criar('div', 'l-painel'), t = criar('p', 'l-titulo');
+            t.append(criar('b', 'c-marca', l.painel));
+            if (l.nota) t.append(criar('span', 'c-secundario', l.nota));
+            const corpo = criar('div', 'l-corpo');
+            corpo.append(...(l.linhas ?? []).map(linha));
+            d.append(t, corpo);
+            return d;
+        }
         if (l.titulo !== undefined) { const t = criar('p', 'l-titulo'); t.append(criar('b', 'c-marca', l.titulo)); if (l.contagem) t.append(criar('b', 'c-texto', l.contagem)); return t; }
         if (l.alvo) { const a = criar('p', 'l-alvo'); a.append(...l.alvo.map(pedaco)); return a; }
         const classe = `l${l.sel ? ' sel' : ''}${l.fixa ? ' fixa' : ''}${l.curta ? ' curta' : ''}`;

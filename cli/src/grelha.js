@@ -12,7 +12,7 @@ const VAZIA = L('');
 const siglaDe = rotulo => rotulo.split(' ')[0];
 
 /** O número da cor de cada UC, pela ordem em que aparecem. @param {{ rotulo: string }[]} aulas @returns {Map<string, number>} */
-const coresPorSigla = aulas => new Map([...new Set(aulas.map(a => siglaDe(a.rotulo)))].map((s, i) => [s, i % QUANTAS_CORES]));
+export const coresPorSigla = aulas => new Map([...new Set(aulas.map(a => siglaDe(a.rotulo)))].map((s, i) => [s, i % QUANTAS_CORES]));
 
 /** Uma célula: o que há naquele dia àquela hora. */
 function celula(aulas, dia, hora, coluna, cores, alternam = []) {
@@ -59,6 +59,21 @@ export function semanaEmBlocos(aulas, largura, altura, alternam = []) {
         ...horas.slice(0, horas.length - faltam).map(hora => L([`${String(hora).padStart(2, '0')}  `, 'secundario'], ...dias.flatMap(dia => [...celula(validas, dia, hora, coluna, cores, alternam), entre]))),
         ...(faltam ? [L([`    … +${faltam} ${faltam === 1 ? 'hora' : 'horas'}`, 'secundario'])] : [])
     ];
+}
+
+/**
+ * R568 (D502): a semana com as cadeiras já confirmadas cheias de cor e com um ✓. As partes levam um quinto valor, `true` nos blocos cheios. Duas cadeiras com a mesma
+ * cor só se enchem juntas. @param {Set<string>} confirmadas as siglas
+ */
+export function semanaComConfirmadas(aulas, largura, altura, alternam, confirmadas) {
+    const porCor = new Map();
+    for (const [sigla, n] of coresPorSigla(aulas)) porCor.set(n, (porCor.get(n) ?? true) && confirmadas.has(sigla));
+    return semanaEmBlocos(aulas, largura, altura, alternam).map(l => ({
+        partes: l.partes.map(([texto, papel, forte = false, bloco], j) => {
+            const cheio = bloco !== undefined && porCor.get(bloco) === true;
+            return [cheio && texto === '▌' ? (l.partes[j + 1]?.[2] ? '✓' : ' ') : texto, papel, forte, bloco, cheio]; // o ✓ só na primeira linha do bloco
+        })
+    }));
 }
 
 const PORMENOR = /^(?: {4}|Horário: |Resistência: |Proposta escrita em |Situação: |Calendário do horário proposto: |Para ensaiar o dia D )/;

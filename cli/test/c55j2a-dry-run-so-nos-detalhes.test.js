@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // C5.5j-2a (AC-U9, D385 a D388, R396): o nome `DRY_RUN` deixa de aparecer no texto principal das Configurações (linha de nota, aviso do Enter e painel da direita)
 // e passa a ver-se só nos Detalhes («d» no Estado), que são os detalhes técnicos. O texto novo é um RASCUNHO para o dono rever (D387): estes testes fixam o
@@ -11,7 +12,7 @@ const { EcraConfiguracoes } = await import('../src/ecra-configuracoes.js');
 const { EcraDetalhes } = await import('../src/ecra-detalhes.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
 const CRED = { utilizador: true, palavraPasse: true };
 const config = (extra = {}, colunas = 100, linhas = 30) => semCor(render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: CRED, comAutomacao: true, comTurmas: true, colunas, linhas, ...extra })).lastFrame());
 const detalhes = (modo, colunas = 100, linhas = 30) => semCor(render(h(EcraDetalhes, { estado: { ...ESTADOS_DEMO[0], modo }, colunas, linhas })).lastFrame());

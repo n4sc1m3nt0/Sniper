@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync, statSync, readdirSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R549 (D478): a linha Vagas das Configurações. O que se protege: inscrever sozinho só fica gravado com o «sim» escrito; gravar a opção não toca em mais
 // nada do config.json nem mostra o que lá está; sem configuração, ou perto da hora H, a linha não abre.
@@ -19,7 +20,7 @@ const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 afterEach(cleanup);
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const lido = q => String(q).replace(/\s+/gu, ' ');
+const lido = q => semMoldura(String(q).replace(/\u001B\[[0-9;]*m/gu, '')).replace(/\s+/gu, ' ');
 const T = (tecla, chave = {}) => ({ tecla, chave });
 const ENTER = T('', { return: true });
 const BAIXO = T('', { downArrow: true });

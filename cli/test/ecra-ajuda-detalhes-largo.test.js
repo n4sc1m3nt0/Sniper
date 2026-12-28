@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R216 (U6h; D194, D229, D231): a ajuda e os detalhes em duas colunas a 100×30 ou mais.
 // Ajuda: a lista de teclas passa para o painel da direita (28), o resto fica à esquerda. Detalhes: o alvo escolhido passa para o painel da direita, com o detalhe inteiro.
@@ -11,7 +12,7 @@ const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 const { EcraDetalhes } = await import('../src/ecra-detalhes.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
-const limpo = quadro => quadro.replace(/\u001B\[[0-9;]*m/gu, '');
+const limpo = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;]*m/gu, ''));
 const linhasDe = quadro => limpo(quadro).split('\n');
 const coluna = (quadro, palavra) => { const l = linhasDe(quadro).find(x => x.includes(palavra)); return l ? l.indexOf(palavra) : -1; };
 const direita = quadro => linhasDe(quadro).map(l => l.slice(71)).join(' ').replace(/\s+/gu, ' ');

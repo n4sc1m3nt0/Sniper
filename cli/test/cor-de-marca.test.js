@@ -113,7 +113,7 @@ test('os títulos de secção (Alvos, Ajuda, Configurações, Turmas...) têm a 
         'Configurações': render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 100, linhas: 30 })).lastFrame()
     };
     for (const [titulo, q] of Object.entries(quadros)) {
-        const linha = celulas(q).find(l => l.map(x => x.c).join('').trimStart().startsWith(titulo));
+        const linha = celulas(q).find(l => new RegExp(`(?:^|╭─ (?:\\d )?)\\s*${titulo} `).test(l.map(x => x.c).join('')));
         assert.ok(linha, `não achei o título ${titulo}`);
         const i = linha.map(x => x.c).join('').indexOf(titulo);
         assert.ok(linha.slice(i, i + titulo.length).every(x => x.fg === rgb(ASPETO.marca)), `${titulo}: letras na cor de marca`);
@@ -128,9 +128,9 @@ test('os títulos de secção (Alvos, Ajuda, Configurações, Turmas...) têm a 
 
 test('num título só o nome leva a cor de marca: a contagem («Alvos  3/5») fica na cor do texto', () => {
     const e = ESTADOS_DEMO.find(x => x.alvos.length && x.contagem);
-    const linha = celulas(estado(e)).find(l => l.map(x => x.c).join('').trimStart().startsWith('Alvos'));
+    const linha = celulas(estado(e)).find(l => l.map(x => x.c).join('').includes('5 Alvos'));
     const t = linha.map(x => x.c).join('');
-    const i = t.indexOf(e.contagem);
+    const i = t.lastIndexOf(e.contagem);
     assert.ok(i > 0, 'a contagem está no título');
     assert.ok(linha.slice(i, i + e.contagem.length).every(x => x.fg === rgb(ASPETO.texto)), 'contagem na cor do texto');
 });

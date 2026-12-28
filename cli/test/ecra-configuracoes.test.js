@@ -140,12 +140,12 @@ function montar(extra = {}) {
 test('app: `c` abre as Configurações e o Esc volta ao estado', async () => {
     const m = montar();
     try {
-        assert.doesNotMatch(m.quadro(), /Configurações/);
+        assert.doesNotMatch(m.quadro(), /Credenciais/);
         await m.premir('c');
         assert.match(m.quadro(), /Configurações/);
         assert.match(m.quadro(), /Credenciais.*utilizador ✓/);
         await m.premir(ESC);
-        assert.doesNotMatch(m.quadro(), /Configurações/);
+        assert.doesNotMatch(m.quadro(), /Credenciais/);
         assert.match(m.quadro(), /Alvos/);
     } finally { m.a.unmount(); }
 });

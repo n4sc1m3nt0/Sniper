@@ -107,6 +107,7 @@ test('a app não se redesenha enquanto o log não muda, e mostra a linha nova qu
         const ler = criarLeitorDaConsola(p.log, 200);
         const a = render(h(App, { lerConsola: ler, intervaloConsolaMs: 100, semMovimento: true }));
         try {
+            a.stdin.write('8'); await esperar(60); // R568: a 100×30 a Consola abre-se com a tecla dela
             assert.match(semCor(a.lastFrame()), /linha 2/);
             const quadros = a.frames.length;
             await esperar(450); // mais de quatro leituras sem alterações

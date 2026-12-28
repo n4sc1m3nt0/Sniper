@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R337 (A7, D315, D316; `docs/DESIGN-iA.md`, secção 10): Turmas, Configurações e Automação são o «controlo manual avançado»: abrem-se a partir do aviso do iA
 // (`c`, `t`, `a`, só com o campo do «sim» vazio), o aviso di-lo, e o Esc volta ao iA. Nada deixa de funcionar: os ecrãs são os mesmos e os atalhos de antes ficam.
@@ -10,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { App } = await import('../src/app.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const COMPLETAS = { existe: true, utilizador: true, palavraPasse: true };

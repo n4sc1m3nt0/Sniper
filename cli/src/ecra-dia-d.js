@@ -7,7 +7,7 @@
 import { createElement as h } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra } from './pecas.js';
+import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Corpo } from './pecas.js';
 import { Tecla, linha, titulo } from './ecra-ensaio.js';
 import { instanteDoAlvo } from './automacao.js';
 
@@ -62,12 +62,12 @@ export function EcraDiaD({ modo, hora, colunas, linhas, plano }) {
     const [intro, ...numerados] = plano.passos;
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        titulo('Como vai correr no dia D', interior),
-        linha('intro', T.texto, intro),
-        h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
-        ...numerados.map((p, i) => linha(`p${i}`, i === 0 ? T.texto : T.secundario, p)),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, elementos: [
+            titulo('Como vai correr no dia D', interior),
+            linha('intro', T.texto, intro),
+            h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
+            ...numerados.map((p, i) => linha(`p${i}`, i === 0 ? T.texto : T.secundario, p))
+        ] }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }), h(Tecla, { tecla: 'q', texto: 'sair' }))));
 }
 

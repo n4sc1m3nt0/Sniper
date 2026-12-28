@@ -6,6 +6,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R168 (D178, D179, T4c): a gravação (`g`) do ecrã de turmas. Só escreve em `config.proposto.json` (regra 2), uma vez,
 // fora da janela da hora H (D160). Os testes usam gravadores de mentira ou uma pasta temporária; nunca a pasta do projeto.
@@ -21,7 +22,7 @@ const { executar } = await import('../src/entrada.js');
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 // R536: espera pelo que tem de acontecer, até 5 s, em vez de um tempo fixo (com a máquina carregada, 150 ms não chegavam)
 const ate = async condicao => { for (const fim = Date.now() + 5000; !condicao() && Date.now() < fim;) await esperar(20); };
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const grupos = [
@@ -120,7 +121,7 @@ test('app: um erro ao gravar mostra a mensagem fixa (nunca a do erro) e deixa te
     try {
         await ateAoFim(m);
         await m.premir('g');
-        assert.match(m.quadro(), /Não foi possível gravar: o sistema não deixou escrever nesta pasta/);
+        assert.match(m.quadro(), /Não foi possível gravar: o sistema não deixou escrever nesta[^\n]*\n pasta \(permissões\)/);
         assert.match(m.rodape(), /g grava/, 'depois de um erro pode tentar outra vez');
         await m.premir('g');
         assert.match(m.quadro(), /houve um erro ao escrever o ficheiro/);

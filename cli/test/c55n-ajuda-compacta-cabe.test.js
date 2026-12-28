@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // C5.5n (D384, R392): a ajuda a 80×24 com todas as teclas vivas e o rato ligado tinha cerca de 30 linhas de conteúdo para 24 de ecrã; o Ink esmagava-as: o título «Teclas»
 // ficava sobreposto pela primeira tecla, «configurações» colava-se a «principal)» e o «d detalhes» desaparecia (até sem rato faltavam o «d» e o título «Alvos»). No desenho
@@ -9,7 +10,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
 const TODAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TODAS, comRato: true, ...extra })).lastFrame()).split('\n');
 

@@ -8,7 +8,7 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, PAINEL_DA_DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar, resumoDaProntidaoDoIA } from './autopiloto.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
@@ -25,7 +25,7 @@ const LINHAS_FIXAS = 6;
 /** Uma linha de texto do ecrã do iA: cada referência ao iA («autopiloto») sai na cor do iA (R271, U13b, D265). */
 const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, ...comIA(texto)));
 /** C5.5i-2a (AC-U8): um parágrafo partido por nós em linhas de `largura` colunas (`quebrarEmLinhas`), cada uma à parte, para nenhuma começar por um espaço a mais; devolve uma lista de linhas. */
-const paragrafo = (chave, cor, texto, largura) => quebrarEmLinhas(texto, largura).map((l, i) => h(Box, { key: `${chave}-${i}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'truncate-end' }, ...comIA(l))));
+const paragrafo = (chave, cor, texto, largura) => quebrarEmLinhas(texto, largura - 2).map((l, i) => h(Box, { key: `${chave}-${i}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'truncate-end' }, ...comIA(l))));
 /** O título de cada secção do ecrã do iA, na cor do iA (R270, U13b, D265). */
 const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior, ia: true }));
 const requerer = createRequire(import.meta.url);
@@ -193,9 +193,39 @@ function Docentes({ docentes, escolha, cursor, interior, espaco }) {
     ];
 }
 
+const maiuscula = s => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+const colunasDaProposta = interior => interior - PAINEL_DA_DIREITA - 2;
 const SINAL_DO_DIFF = { '+': ['+', T.sucesso], '-': ['-', T.aviso], '~': ['~', T.dados] };
+const DIAS_DA_SEMANA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+const emMinutos = hora => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+/** Os minutos de aulas de cada dia; o que está ocupado por duas aulas conta uma vez. @param {{ dia: string, inicio: string, fim: string }[]} aulas @returns {[string, number][]} */
+export const minutosPorDia = aulas => DIAS_DA_SEMANA.filter((d, i) => i < 5 || aulas.some(a => a.dia === d)).map(dia => {
+    const ocupados = new Set();
+    for (const a of aulas) if (a.dia === dia) for (let m = emMinutos(a.inicio); m < emMinutos(a.fim); m++) ocupados.add(m);
+    return [dia, ocupados.size];
+});
+const emHoras = m => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+
+/** R568 (D502): ao lado da proposta, nos ecrãs largos: com que critérios foi feita, as outras combinações e as horas de cada dia. Só para ver: as teclas são as do rodapé. */
+function paineisDaProposta({ proposta, preferencias, cenarios, cenario }) {
+    const painel = (nome, nota, cresce, linhas) => h(Painel, { key: nome, nome, nota, largura: PAINEL_DA_DIREITA, cresce }, ...linhas);
+    const par = (nome, valor, cor = T.texto) => h(Box, { key: nome, justifyContent: 'space-between' }, h(Text, { color: T.secundario }, nome), h(Text, { color: cor, wrap: 'truncate-end' }, valor));
+    const sim = v => (v ? ['sim', T.sucesso] : ['não', T.secundario]);
+    const p = preferencias, horas = minutosPorDia(proposta.aulas), maior = Math.max(...horas.map(d => d[1]), 1);
+    return [
+        painel('Preferências', '', false, [
+            par('Dias livres', p.livres.join(', ') || 'nenhum'), par('Aulas', { qualquer: 'tanto faz', manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' }[p.periodo]), par('Almoço livre', ...sim(p.almoco)),
+            par('Evitar buracos', ...sim(p.buracos)), par('Mesmo edifício', ...sim(p.edificio)), par('Horas por dia', !p.horas || p.horas === 'qualquer' ? 'tanto faz' : `até ${p.horas}`)
+        ]),
+        ...(cenarios.length ? [painel('Cenários', 'c muda', false, [{ id: null, rotulo: 'As preferências' }, ...cenarios].slice(0, 5).map((c, i) =>
+            h(Text, { key: i, wrap: 'truncate-end', color: T.texto }, h(Text, { color: (c.id ?? null) === cenario ? T.sucesso : T.secundario }, (c.id ?? null) === cenario ? '◉ ' : '○ '), c.rotulo)))] : []),
+        painel('Horas de aulas', emHoras(horas.reduce((n, d) => n + d[1], 0)), true, horas.map(([dia, m]) => h(Text, { key: dia, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, `${dia} `),
+            h(Text, { color: T.dados }, '█'.repeat(Math.ceil(m / maior * 14))), h(Text, { color: T.linha }, '─'.repeat(14 - Math.ceil(m / maior * 14))), h(Text, { color: m ? T.texto : T.sucesso }, m ? `  ${emHoras(m)}` : '  livre'))))
+    ];
+}
+
 /** A proposta do iA: as turmas (o texto do núcleo), o diff e, só se há mudanças, o campo do «sim». */
-function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null }) {
+function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null, aoLado = false }) {
     const { diff } = proposta;
     const pedirHora = horaHPorPedir({ fase: 'proposta', proposta, horaManual }); // Beta D4
     const comSim = simDaProposta({ fase: 'proposta', proposta, horaManual });
@@ -214,6 +244,12 @@ function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null
         : [linha('nada', T.dados, 'Nada foi escrito: a configuração não foi alterada e nada foi inscrito.')];
     if (emGrelha) {
         const resumo = mudancas ? resumoDasMudancas(diff) : comSim ? 'Ao guardar: muda a hora H' : null;
+        if (aoLado) { // R568: no ecrã largo, o que o «sim» muda e o campo dele têm painel próprio
+            const guardar = [...pintar(resumo ? quebrarEmLinhas(maiuscula(resumo.replace(/^Ao guardar: /, '')), colunasDaProposta(interior)).map(t => ({ partes: [[t, 'texto']] })) : [], 'ag'), ...fim.filter(no => !String(no.key).startsWith('sp-'))];
+            return [h(Titulo, { key: 'titulo', nome: 'Proposta', ia: true, cresce: true }),
+                ...pintar(linhasEmGrelha({ proposta, largura: colunasDaProposta(interior), espaco: espaco - 1 - guardar.length, horaH, quebrar: t => quebrarEmLinhas(t, colunasDaProposta(interior)) }), 'pg'),
+                h(Titulo, { key: 'guardar', nome: comSim ? 'Ao guardar' : 'Configuração', ia: true }), ...guardar];
+        }
         return [titulo('Proposta', interior), ...pintar(linhasEmGrelha({ proposta, largura: interior - 2, espaco: espaco - 1 - fim.length, horaH, resumo, quebrar: t => quebrarEmLinhas(t, interior - 2) }), 'pg'), ...fim];
     }
     const itens = mudancas ? diff.itens : [];
@@ -350,6 +386,7 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
     if (fase === 'proposta' && cenariosVistos.length && texto === '') teclas.splice(teclas.length - 1, 0, ['c', 'cenários']); // R526 (item 2)
     if (fase === 'proposta' && comSemana(proposta) && texto === '') teclas.splice(teclas.length - 1, 0, ['d', 'detalhes']); // R560 (D488)
     if (fase === 'proposta' && proposta?.docentes?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['p', 'docentes']); // R526 (item 1)
+    const aoLado = !bloqueio && fase === 'proposta' && comSemana(proposta) && colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS;
     const corpo = bloqueio ? [titulo('iA', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
@@ -361,15 +398,13 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
                 : fase === 'docentes' && proposta ? Docentes({ docentes: proposta.docentes ?? [], escolha: escolhaDocentes, cursor: posDocente, interior, espaco })
                     : fase === 'preferencias' ? Preferencias({ preferencias, interior })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'iA · a propor', inicio: 'A ler as UCs escolhidas…' })
-                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual })
+                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual, aoLado })
                             : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'iA · a guardar', inicio: 'A escrever a configuração…' })
                                 : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        vazia('sp'),
-        ...corpo,
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo: aoLado, direita: aoLado ? paineisDaProposta({ proposta, preferencias, cenarios: cenariosVistos, cenario }) : null, elementos: corpo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }
 

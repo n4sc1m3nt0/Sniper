@@ -46,11 +46,11 @@ const GRUPOS = [{ indice: 0, uc: 'Análise', tipo: 'TP', oferta: ['TP1', 'TP2', 
 const CRED = { utilizador: true, palavraPasse: true };
 
 const ECRAS = {
-    estado: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraEstado, { estado: espera, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
-    detalhes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraDetalhes, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
-    turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
-    configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
-    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 68 + 2 : colunas, quadro: render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
+    estado: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 48 - 2 : 45 - 2, quadro: render(h(EcraEstado, { estado: espera, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
+    detalhes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraDetalhes, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
+    turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
+    configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
+    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
 };
 
 test('tema: o fundo de realce existe, vê-se do fundo do ecrã e todo o texto do tema tem 4,5:1 com ele', () => {
@@ -69,7 +69,8 @@ for (const [nome, desenhar] of Object.entries(ECRAS)) {
             assert.equal(p.length, 1, `linhas pintadas: ${p.map(x => x.texto.trim()).join(' | ')}`);
             assert.ok(p[0].texto.includes(marca), `a linha pintada devia ter ${marca}: «${p[0].texto}»`);
             assert.ok(p[0].n >= largura - 2, `pintada só ${p[0].n} de ${largura - 2} colunas`);
-            assert.ok(p[0].l.slice(1, largura - 1).every(x => x.bg === SEL), 'nenhuma célula da largura da lista (texto ou espaço) perde o realce');
+            const inicio = p[0].l.findIndex(x => x.bg === SEL);
+            assert.ok(p[0].l.slice(inicio, inicio + largura - 2).every(x => x.bg === SEL), 'nenhuma célula da largura da lista (texto ou espaço) perde o realce');
         });
     }
 }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R217 (U6i; D194, D229, D231): a paleta («:») em duas colunas a 100×30 ou mais.
 // À esquerda a pesquisa e a lista só com os comandos; à direita o painel Selecionado com o comando escolhido e a descrição inteira.
@@ -11,7 +12,7 @@ const { EcraPaleta } = await import('../src/ecra-paleta.js');
 const { filtrarComandos, GRUPOS } = await import('../src/paleta.js');
 const COMANDOS = filtrarComandos('');
 
-const limpo = quadro => quadro.replace(/\u001B\[[0-9;]*m/gu, '');
+const limpo = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;]*m/gu, ''));
 const linhasDe = quadro => limpo(quadro).split('\n');
 const coluna = (quadro, palavra) => { const l = linhasDe(quadro).find(x => x.includes(palavra)); return l ? l.indexOf(palavra) : -1; };
 const esquerda = quadro => linhasDe(quadro).map(l => l.slice(0, 71)).join('\n');

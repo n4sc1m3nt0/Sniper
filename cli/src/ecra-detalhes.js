@@ -4,7 +4,7 @@
 import { createElement as h, useRef, useEffect } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, COR_DO_ESTADO, RodapeDeLeitura, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, COR_DO_ESTADO, RodapeDeLeitura, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 const LINHAS_FIXAS = 15; // R396 (C5.5j-2a): a linha «modo»; R398 (C5.5j-3a): as linhas «config» e «sessão»
@@ -29,8 +29,7 @@ export function colunaDoNome(alvos, maximo) {
 
 /** O painel da direita nos ecrãs largos (R216, U6h): o alvo escolhido com o detalhe inteiro, a quebrar linha em vez de cortado em duas linhas. */
 function PainelDoAlvo({ alvo, indice, total }) {
-    return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: 'Alvo', contagem: `${indice + 1}/${total}`, largura: DIREITA }),
+    return h(Painel, { nome: 'Alvo', nota: `${indice + 1}/${total}`, largura: PAINEL_DA_DIREITA, cresce: true },
         h(Text, { wrap: 'wrap' }, h(Text, { color: COR_DO_ESTADO[alvo.estado] }, `${alvo.simbolo} `), h(Text, { bold: true, color: T.texto }, alvo.nome)),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, alvo.estado),
         h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, alvo.detalhe)));
@@ -49,8 +48,8 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
     const interior = colunas - 2;
     const escolhido = estado.alvos[estado.selecionado ?? -1]; // R207 (U5b): o alvo escolhido no estado (↑↓); sem alvos não há
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && Boolean(escolhido); // R216 (U6h): duas colunas; sem alvo escolhido não há painel e fica uma só
-    const esq = largo ? colunas - DIREITA - 1 : colunas;
-    const larguraEsq = esq - 2;
+    const esq = largo ? colunas - PAINEL_DA_DIREITA : colunas;
+    const larguraEsq = esq - 4;
     const { visiveis, resto } = alvosVisiveis(estado.alvos, Math.max(1, linhas - LINHAS_FIXAS - (estado.alvos.length && !largo ? LINHAS_DO_ALVO : 0)), estado.selecionado);
     const nomeNaColuna = colunaDoNome(visiveis, larguraEsq - 28);
     indicesVisiveis.current = visiveis.map(a => estado.alvos.indexOf(a));
@@ -80,10 +79,6 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
     ] : [];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado, interior }),
-        h(Box, { key: 'sp1', paddingX: 1 }, h(Text, null, ' ')),
-        largo
-            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoAlvo, { alvo: escolhido, indice: estado.selecionado, total: estado.alvos.length }))
-            : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo, ...alvoEmBaixo),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo, direita: largo ? h(PainelDoAlvo, { alvo: escolhido, indice: estado.selecionado, total: estado.alvos.length }) : null, elementos: largo ? corpo : [...corpo, ...alvoEmBaixo] }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(RodapeDeLeitura, { vivas, janela, atual: 'd' })));
 }

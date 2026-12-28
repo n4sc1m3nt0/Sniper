@@ -3,7 +3,7 @@
 import { createElement as h, useState } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, pintar } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, pintar, Corpo, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { Tecla } from './ecra-ensaio.js';
 import { semanaEmBlocos } from './grelha.js';
 import { limparLinha } from './ensaio.js';
@@ -47,10 +47,7 @@ export function EcraResultado({ modo, hora, colunas, linhas, resultado, aviso = 
     const cacar = comCaca && !janela && !resultado.erro;
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        linha('sp', T.texto, ' '),
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Resultado', largura: interior })),
-        ...corpo,
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo: colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS, elementos: [h(Titulo, { key: 'titulo', nome: 'Resultado' }), ...corpo] }),
         ...(aviso ? [linha('aviso', T.aviso, aviso)] : []),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }),
             ...(cacar ? [h(Tecla, { key: 'v', tecla: 'v', texto: 'caça às vagas' })] : []), ...(resultado.erro ? [] : [h(Tecla, { key: 'g', tecla: 'g', texto: 'guardar o calendário' })]), h(Tecla, { tecla: 'q', texto: 'sair' }))));

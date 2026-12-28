@@ -292,3 +292,10 @@ export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto 
         return estadoReal({ agendador: null, agora, fuso, erro: 'erro a ler o estado' });
     }
 }
+
+/** Os textos do painel vêm do site e dos ficheiros: sem escapes nem caracteres de controlo, para nunca mexerem no terminal. @param {() => any} ler */
+export function limparPainel(ler) {
+    const limpar = v => (typeof v === 'string' ? v.replace(CONTROLO, ' ') : Array.isArray(v) ? v.map(limpar)
+        : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [limpar(k), limpar(x)])) : v);
+    return () => limpar(ler());
+}

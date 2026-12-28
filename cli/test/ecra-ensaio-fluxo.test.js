@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R170 (D116, D178, D179, T5b): o fluxo do ensaio (o «sim» escrito, o processo, o spinner, o Esc) e a tecla `e` no anfitrião.
 // Nenhum teste lança o ensaio a sério: o lançador é sempre um falso (regra 2; nada de rede nem de processos).
@@ -12,7 +13,7 @@ const { FluxoEnsaio } = await import('../src/ecra-ensaio.js');
 const { bloqueioDoEnsaio } = await import('../src/ensaio.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const TS = '2026-11-29T10:00:00.000Z';

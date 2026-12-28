@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R164 (D178, D179, T3a): o primeiro arranque no aspeto atual: as boas-vindas com a barra de passos e o arranque (estado das credenciais).
 // Só mostram; o fluxo que escreve as credenciais é o T3b. Nunca recebem valores do `.env`, só «sim ou não» (D106).
@@ -32,7 +33,7 @@ function celulas(quadro) {
         return saida;
     });
 }
-const texto = quadro => celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n');
+const texto = quadro => semMoldura(celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n'));
 const nada = { existe: false, utilizador: false, palavraPasse: false };
 const completas = { existe: true, utilizador: true, palavraPasse: true };
 const vindas = (extra = {}, colunas = 100, linhas = 30) => render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: nada, turmasPorEscolher: 5, colunas, linhas, ...extra })).lastFrame();

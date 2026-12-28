@@ -2,6 +2,7 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R541 (D465, D466): os ecrãs «Resultado» (r) e «Caça às vagas» (v). O que se protege: inscrever só com o «sim» escrito; o ecrã nunca corre nada,
 // só devolve o comando; em simulação diz-se que nada se grava; perto da hora H a caça não abre.
@@ -16,7 +17,7 @@ const { trilhoDoEcra } = await import('../src/trilho.js');
 afterEach(cleanup);
 
 const esperar = (ms = 40) => new Promise(r => setTimeout(r, ms));
-const lido = q => String(q).replace(/\s+/gu, ' ');
+const lido = q => semMoldura(String(q).replace(/\u001B\[[0-9;]*m/gu, '')).replace(/\s+/gu, ' ');
 const T = (tecla, chave = {}) => ({ tecla, chave });
 const ENTER = T('', { return: true });
 const BAIXO = T('', { downArrow: true });
@@ -157,5 +158,6 @@ test('541: na app, r → v → só avisar corre a caça no ecrã do comando (R55
     stdin.write('v'); await esperar(); stdin.write('\r'); await esperar();
     assert.deepEqual(pedidos, [{ nome: 'caca', argumentos: [] }]);
     ouvintes.aoFim({ codigo: 0 }); await esperar(150); stdin.write('\u001B'); await esperar(150);
-    assert.doesNotMatch(lastFrame(), /Resultado|npm run caca/u);
+    assert.doesNotMatch(lastFrame(), /Tens turma em|npm run caca/u);
+    assert.match(lastFrame(), /1 Hora H/u);
 });

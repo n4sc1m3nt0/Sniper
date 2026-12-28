@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // C5.5i-2a (AC-U8, R390): as linhas quebradas ficam alinhadas. Dois defeitos da auditoria da R369: (1) na lista de passos das boas-vindas a segunda linha de «Conta»
 // começava na coluna 1, debaixo do marcador e não da descrição; (2) no parágrafo do autopiloto a linha seguinte começava por um espaço a mais, porque o `wrap` do Ink
@@ -12,7 +13,7 @@ const pecas = await import('../src/pecas.js');
 const { EcraBoasVindas } = await import('../src/ecra-arranque.js');
 const { EcraAutopiloto } = await import('../src/ecra-autopiloto.js');
 
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
 const linhasDe = q => semCor(q).split('\n');
 const nada = { existe: false, utilizador: false, palavraPasse: false };
 const vindas = (colunas, linhas) => linhasDe(render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: nada, turmasPorEscolher: 5, colunas, linhas })).lastFrame());
@@ -43,7 +44,7 @@ test('quebrarEmLinhas: para todas as larguras, cada linha cabe, não tem espaço
 });
 
 test('boas-vindas: a segunda linha da descrição fica debaixo da descrição, não debaixo do marcador (80×24 e 100×30)', () => {
-    for (const [c, l, passo, inicio, resto] of [[80, 24, 'Conta', 'O teu utilizador', 'neste computador.'], [100, 30, 'Ensaio', 'Um ensaio', 'gravar nada.'], [100, 30, 'Conta', 'O teu utilizador', 'guardados só neste computador.']]) {
+    for (const [c, l, passo, inicio, resto] of [[80, 24, 'Conta', 'O teu utilizador', 'neste computador.'], [100, 30, 'Ensaio', 'Um ensaio', 'sem gravar nada.'], [100, 30, 'Conta', 'O teu utilizador', 'guardados só neste computador.']]) {
         const q = vindas(c, l);
         const i = q.findIndex(x => x.includes(inicio)); // a linha do passo (a barra de passos também diz «${passo}»)
         assert.ok(i >= 0 && q[i].includes(passo), `${c}×${l}: sem o passo ${passo}`);

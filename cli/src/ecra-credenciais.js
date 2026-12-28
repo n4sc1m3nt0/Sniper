@@ -5,7 +5,7 @@
 import { createElement as h, useEffect, useRef, useState } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { Rodape, branco, secao, linha } from './ecra-arranque.js';
 import { vazio, inserir, apagarAntes, apagarAteInicio, apagarPalavra, mover, limparColadoVisivel, limparColadoSegredo } from './campo-texto.js';
 
@@ -52,7 +52,7 @@ const PAINEL = {
 };
 
 function PainelDasCredenciais({ passo }) {
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: 'Onde fica', largura: DIREITA }),
+    return h(Painel, { nome: 'Onde fica', largura: PAINEL_DA_DIREITA, cresce: true },
         ...(PAINEL[passo] ?? PAINEL.erro).map((l, i) => h(Text, { key: `p${i}`, color: i === 0 ? T.texto : T.secundario }, l)));
 }
 
@@ -64,7 +64,6 @@ export function EcraCredenciais({ modo, hora = '', passo, codigo = '', detalhe =
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
-    const esq = largo ? colunas - DIREITA - 1 : colunas;
     let corpo;
     if (passo === 'confirmar') corpo = [linha('aviso', h(Text, { color: T.aviso }, 'Já há credenciais preenchidas. Substituir apaga as que lá estão.'))];
     else if (passo === 'utilizador') corpo = [Campo({ rotulo: 'Utilizador:', valor: texto, cursor }), branco('sp-c'), linha('dica', h(Text, { color: T.secundario }, 'O utilizador vê-se enquanto escreves.'))];
@@ -77,11 +76,7 @@ export function EcraCredenciais({ modo, hora = '', passo, codigo = '', detalhe =
     }
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        branco('sp1'),
-        largo
-            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, secao('credenciais', 'Credenciais', esq - 2), ...corpo), h(PainelDasCredenciais, { passo }))
-            : h(Box, { key: 'corpo', flexDirection: 'column' }, secao('credenciais', 'Credenciais', interior), ...corpo),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, direita: largo ? h(PainelDasCredenciais, { passo }) : null, elementos: [secao('credenciais', 'Credenciais', interior), ...corpo] }),
         h(Rodape, { key: 'rodape', teclas: TECLAS[passo] ?? TECLAS.erro }));
 }
 

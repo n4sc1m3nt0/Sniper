@@ -97,7 +97,7 @@ test('564: a prontidão desloca-se quando não cabe, e o título e o rodapé fic
     for (let i = 0; i < 60; i++) {
         const q = a.lastFrame(), ls = q.split('\n');
         assert.equal(ls.length, 24);
-        assert.match(q, /^ Prontidão ─+$/m, q);
+        assert.match(q, /^╭─ Prontidão ─+╮$/m, q);
         assert.match(ls.at(-1), /^ +(?:↑↓ desce e sobe +)?Esc volta/, q);
         for (const m of q.matchAll(/passo-(\d+)\./g)) vistos.add(m[1]);
         await premir('\u001B[B');

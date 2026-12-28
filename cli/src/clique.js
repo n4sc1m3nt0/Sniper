@@ -11,7 +11,7 @@ const ID_DE_TURMA = /^turma:(\d+)$/;
 
 /**
  * @param {{ evento?: any, regioes?: any, ecra?: string | null }} [pedido]
- * @returns {{ tipo: 'tecla', tecla: string } | { tipo: 'alvo', indice: number } | { tipo: 'linha', indice: number } | { tipo: 'turma', indice: number } | null}
+ * @returns {{ tipo: 'tecla', tecla: string } | { tipo: 'alvo', indice: number } | { tipo: 'linha', indice: number } | { tipo: 'turma', indice: number } | { tipo: 'painel', indice: number } | null}
  */
 export function acaoDoClique({ evento, regioes, ecra } = {}) {
     if (ecra !== null && ecra !== 'configuracoes' && ecra !== 'detalhes' && ecra !== 'turmas') return null; // R320 a R322 (U12d-2 a U12d-4): o Estado, as Configurações, os Detalhes e as Turmas; os outros ecrãs são das fatias seguintes
@@ -28,6 +28,11 @@ export function acaoDoClique({ evento, regioes, ecra } = {}) {
         return turma ? { tipo: 'turma', indice: Number(turma[1]) } : null;
     }
     if (ecra === null && TECLAS_CLICAVEIS.has(regiao.id)) return { tipo: 'tecla', tecla: regiao.id };
+    if (ecra === null) { // R568: um controlo faz o que faz a tecla dele; o resto de um painel só o escolhe
+        const controlo = /^controlo:(.)$/.exec(regiao.id), painel = /^painel:([1-8])$/.exec(regiao.id);
+        if (controlo && TECLAS_CLICAVEIS.has(controlo[1])) return { tipo: 'tecla', tecla: controlo[1] };
+        if (painel) return { tipo: 'painel', indice: Number(painel[1]) };
+    }
     const alvo = ID_DE_ALVO.exec(regiao.id);
     if (alvo) return { tipo: 'alvo', indice: Number(alvo[1]) };
     return null;

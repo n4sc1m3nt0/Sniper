@@ -36,7 +36,7 @@ function titulo(quadro) {
     const linha = quadro.split('\n').find(l => texto(celulas(l)).includes('───'));
     assert.ok(linha, 'sem linha de título');
     const cs = celulas(linha);
-    return letras(cs.slice(0, texto(cs).indexOf('─')));
+    return letras(cs.slice(3, texto(cs).indexOf(' ─', 3))); // R568: «╭─ Nome ───╮»
 }
 
 const UCS = [{ codigo: '01000068', nome: 'Análise Matemática I' }, { codigo: '01000079', nome: 'Estatística' }];

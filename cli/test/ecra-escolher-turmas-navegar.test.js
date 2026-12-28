@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import { abrirTurmas, PROPS_DAS_CONFIGURACOES } from './ajudas/abrir-turmas.js';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R180 (D184, N4): nas turmas, ← e → passam de um grupo a outro (incluindo voltar a um já respondido) e o Esc sai a meio sem gravar nada.
 // A escolha é sempre uma lista sem buracos: um grupo só se passa com Enter (escolhe) ou `s` (salta); as marcas por confirmar perdem-se ao sair do grupo.
@@ -11,7 +12,7 @@ const { App } = await import('../src/app.js');
 const { reduzirTurmas, ESTADO_DAS_TURMAS, EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const BAIXO = '\u001B[B';

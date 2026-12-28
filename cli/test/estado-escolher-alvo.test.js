@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R207 (U5b, D192, F12 da auditoria): no estado, ↑↓ escolhem o alvo (a `▌` deixa de prometer o que não fazia) e o Enter abre o detalhe dele,
 // só de leitura. O alvo escolhido segue-se pelo nome (a lista relê-se de segundos a segundos) e nunca grava nem lê nada de novo (regra 2).
@@ -10,7 +11,7 @@ const { App, EcraEstado, acaoDaTecla, escolherAlvo } = await import('../src/app.
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const CIMA = '\u001B[A';
 const BAIXO = '\u001B[B';
 const ENTER = '\r';
@@ -108,8 +109,8 @@ test('sem alvos (sem dados) ↑↓ e Enter não fazem nada: nem abrem os detalhe
     const m = montar(vazio);
     try {
         await m.premir(BAIXO); await m.premir(CIMA); await m.premir(ENTER);
-        assert.doesNotMatch(m.quadro(), /Detalhes/);
-        assert.match(m.quadro(), /sem alvos/);
+        assert.doesNotMatch(m.quadro(), /lido às/);
+        assert.match(m.quadro(), /Hora H[^]*sem alvos/);
     } finally { m.a.unmount(); }
 });
 

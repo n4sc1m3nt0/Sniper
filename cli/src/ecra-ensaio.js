@@ -6,7 +6,7 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { resumoDoEnsaio, ucAEnsaiar, semHora } from './ensaio.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
 import { janelaEmTorno } from './ecra-escolher-turmas.js';
@@ -28,7 +28,7 @@ function Aviso({ texto, cursor = texto.length, interior }) {
         linha('a2', T.texto, 'Não clica em Gravar e não inscreve em nada: marca as caixas de «Ver Horário» e repõe-as no fim.'),
         linha('a3', T.secundario, 'Ensaia as tuas turmas e guarda nesta pasta um registo e capturas de ecrã, para veres depois.'),
         h(Box, { key: 'sp-aviso', paddingX: 1 }, h(Text, null, ' ')),
-        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
+        h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'wrap' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
     ];
 }
 
@@ -77,7 +77,7 @@ function PainelDoEnsaio({ fase }) {
     const linhas = aviso
         ? [['1 Abre o browser e entra', T.texto], ['2 Marca as caixas e repõe-as', T.texto], ['3 Nunca clica em Gravar', T.dados], ['Esc cancela e fecha o browser.', T.secundario]]
         : [['✓ ensaiada', SIMBOLO.ok[1]], ['○ já inscrita', SIMBOLO['ja-inscrito'][1]], ['✗ falhou', SIMBOLO.falhou[1]]];
-    return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: aviso ? 'Depois do «sim»' : 'Legenda', largura: DIREITA }),
+    return h(Painel, { nome: aviso ? 'Depois do «sim»' : 'Legenda', largura: PAINEL_DA_DIREITA, cresce: true },
         ...linhas.map(([l, cor], i) => h(Text, { key: `p${i}`, color: cor }, l)));
 }
 
@@ -94,7 +94,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
             : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), fase === 'a-correr' || fase === 'aviso' ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai // D184 (R178): o `q` escreve no campo, por isso o rodapé diz como sair
     const comTotais = fase === 'fim' && !bloqueio && !fim?.erro && !fim?.sinal && fim?.codigo === 0 && Boolean(resumoDoEnsaio(registo).totais);
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && !bloqueio && (fase === 'aviso' || comTotais); // R215 (U6g): o registo, o erro e o bloqueio precisam da largura toda
-    const esq = comPainel ? colunas - DIREITA - 1 : colunas;
+    const esq = comPainel ? colunas - PAINEL_DA_DIREITA : colunas;
     const largura = esq - 2;
     const corpo = bloqueio ? [titulo('Ensaio', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior: largura })
@@ -102,9 +102,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
                 : Fim({ fim, registo, interior: largura, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...(comPainel ? [h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoEnsaio, { fase }))] : corpo),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo: colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS, direita: comPainel ? h(PainelDoEnsaio, { fase }) : null, elementos: corpo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }
 

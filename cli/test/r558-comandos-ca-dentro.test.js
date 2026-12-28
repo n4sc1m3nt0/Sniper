@@ -7,12 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createElement as h } from 'react';
 import { render } from 'ink-testing-library';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 const { App, acaoDaTecla } = await import('../src/app.js');
 const { lancarComando, limparSaida, abrirOutraVersao } = await import('../src/correr-comando.js');
 const { FluxoComando, EcraComando, quebrarLinhas, fraseDoFim } = await import('../src/ecra-comando.js');
 const { executar } = await import('../src/entrada.js');
-const semCor = t => String(t).replace(/\u001B\[[0-9;]*m/g, '');
+const semCor = t => semMoldura(String(t).replace(/\u001B\[[0-9;]*m/g, ''));
 const ESC = '\u001B', CIMA = '\u001B[A', BAIXO = '\u001B[B';
 
 /** Espera até a condição ser verdade; nunca um tempo fixo. */
@@ -199,12 +200,13 @@ test('558: ↑↓ percorrem uma saída comprida, e quem está a rever fica no me
     await ate(() => l.pedidos.length, 'o lançamento');
     for (let i = 1; i <= 40; i++) l.ouvintes.aoLinha(`linha ${i}.`);
     await ate(() => /linha 40\./.test(m.ve()), 'o fim da saída');
-    assert.doesNotMatch(m.ve(), /linha 23\./);
+    assert.match(m.ve(), /há \d+ s ─/, 'R568: há quanto tempo corre');
+    assert.doesNotMatch(m.ve(), /linha 25\./);
     m.stdin.write(CIMA);
-    await ate(() => /linha 23\./.test(m.ve()) && !/linha 40\./.test(m.ve()), 'subir');
+    await ate(() => /linha 25\./.test(m.ve()) && !/linha 40\./.test(m.ve()), 'subir');
     l.ouvintes.aoLinha('linha 41.');
     await ate(() => /mais 2 abaixo/.test(m.ve()), 'a linha nova contada');
-    assert.match(m.ve(), /linha 23\./);
+    assert.match(m.ve(), /linha 25\./);
     m.stdin.write(BAIXO); m.stdin.write(BAIXO); m.stdin.write(BAIXO);
     await ate(() => /linha 41\./.test(m.ve()), 'voltar ao fim');
     m.unmount();

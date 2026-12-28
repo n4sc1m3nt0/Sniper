@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R162 (D178, D179, T1): a ajuda (`?`) no aspeto da CLI e o encaminhamento de ecrãs do App.
 // A ajuda só descreve o que o ecrã faz hoje: não promete teclas cujo ecrã ainda não foi migrado.
@@ -40,7 +41,7 @@ function celulas(quadro) {
         return saida;
     });
 }
-const texto = quadro => celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n');
+const texto = quadro => semMoldura(celulas(quadro).map(l => l.map(x => x.c).join('')).join('\n'));
 const ajuda = (modo, colunas = 100, linhas = 30) => render(h(EcraAjuda, { modo, hora: '14:32', colunas, linhas })).lastFrame();
 
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
@@ -131,7 +132,7 @@ test('App: Esc fecha a ajuda e a app continua a desenhar o estado', () => comApp
     stdin.write('\u001B');
     await esperar(80);
     assert.match(texto(lastFrame()), /Pronto para a hora H/, 'o Esc fechou a ajuda e a app continua a desenhar o estado');
-    assert.doesNotMatch(texto(lastFrame()), /Ajuda/);
+    assert.doesNotMatch(texto(lastFrame()), /fecha a ajuda/);
 }));
 
 test('App: com a ajuda aberta as setas não mudam o estado do --demo por baixo', () => comApp(async ({ lastFrame, stdin }) => {
@@ -183,7 +184,7 @@ test('ajuda (R182): com as teclas vivas todas, a secção Teclas lista a `e` (en
     const t = painel(texto(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(vivas) })).lastFrame()));
     const seccao = t.slice(t.indexOf('Teclas'), t.search(/Esc +fecha a ajuda/)); // o rodapé também diz «e ensaio»: só conta a secção
     const listadas = seccao.split('\n').slice(1).map(l => l.trim().match(/^(\S+)\s{2,}\S/)?.[1]).filter(Boolean);
-    assert.deepEqual(listadas, ['?', 'd', '/', 'e', 'c', 'q'], 'cada tecla viva, uma vez, na ordem do rodapé, sem `t` nem `a`');
+    assert.deepEqual(listadas, ['1–8', 'Tab', '?', 'd', '/', 'e', 'c', 'q'], 'cada tecla viva, uma vez, na ordem do rodapé, sem `t` nem `a`');
     assert.match(seccao, /e +ensaio/);
     assert.doesNotMatch(seccao, /a +automação|t +turmas/);
 });

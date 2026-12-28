@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R171 (D173 a D175, D178, D179, T6): o ecrã de automação (a vista, o «sim»/«remover» escritos, a ação, o Esc) e a tecla `a` no anfitrião.
 // Nada toca no sistema: `ler` e `acao` são sempre falsos (regra 2; nada de launchctl, pmset nem osascript).
@@ -12,7 +13,7 @@ const { planoDeInstalacao } = await import('../src/automacao.js');
 const { abrirAutomacao, PROPS_DAS_CONFIGURACOES } = await import('./ajudas/abrir-turmas.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
-const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const semCor = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''));
 const ENTER = '\r';
 const ESC = '\u001B';
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
@@ -71,7 +72,7 @@ test('plano: em simulação diz que o agendador não grava; em gravação real a
 test('plano: com algo instalado oferece «remover»; o estado mostra o que já está feito', () => {
     const { a, quadro } = montarFluxo({ dados: dadosDe({ agenteInstalado: true, agenteCarregado: true, despertarAgendado: false }) });
     try {
-        assert.match(quadro(), /ou remover para tirar/);
+        assert.match(quadro(), /ou remover para\s+tirar/);
         assert.match(quadro(), /✓ agente instalado/);
         assert.match(quadro(), /○ despertar agendado/);
     } finally { a.unmount(); }

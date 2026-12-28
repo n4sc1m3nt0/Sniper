@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R218 (U6j; D194, D229, D231): as boas-vindas e o arranque em duas colunas a 100×30 ou mais (a última fatia da U6).
 // Boas-vindas: a barra e os passos à esquerda; o painel Nota à direita (nenhum passo grava; como voltar). Arranque: as credenciais à esquerda;
@@ -9,7 +10,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraBoasVindas, EcraArranque } = await import('../src/ecra-arranque.js');
 
-const limpo = quadro => quadro.replace(/\u001B\[[0-9;]*m/gu, '');
+const limpo = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;]*m/gu, ''));
 const linhasDe = quadro => limpo(quadro).split('\n');
 const coluna = (quadro, palavra) => { const l = linhasDe(quadro).find(x => x.includes(palavra)); return l ? l.indexOf(palavra) : -1; };
 const esquerda = quadro => linhasDe(quadro).map(l => l.slice(0, 71)).join('\n');

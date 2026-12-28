@@ -6,7 +6,7 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
-import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra } from './pecas.js';
+import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Corpo, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoConfigurar } from './configurar.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
@@ -87,9 +87,7 @@ export function EcraConfigurar({ modo, hora, colunas, linhas, fase, bloqueio = n
                 : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        ...corpo,
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, largo: colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS, elementos: corpo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }
 

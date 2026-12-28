@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // C5.5j-1 (AC-U9, D385 a D387, R395): a ajuda ganha um Glossário curto com os nomes internos que o utilizador vê e ninguém explica: iA, autopiloto, agendador, hora H e alvo
 // («assegurado», «em mira» e os T-60/T-10/T-2 já têm a sua explicação nos Alvos e na Hora H). O texto das definições é um RASCUNHO para o dono rever (D387): estes testes
@@ -9,7 +10,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
-const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
+const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
 const TODAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TODAS, comRato: true, ...extra })).lastFrame()).split('\n');
 const TERMOS = ['iA', 'autopiloto', 'agendador', 'hora H', 'alvo'];

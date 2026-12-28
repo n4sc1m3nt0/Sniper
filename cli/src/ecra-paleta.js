@@ -6,7 +6,7 @@ import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { filtrarComandos, indiceValido, lerPesquisa, GRUPOS } from './paleta.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 
 export const PALETA_VAZIA = Object.freeze({ texto: '', cursor: 0, indice: 0, confirmar: null, correr: null });
 const LINHAS_FIXAS = 8; // cabeçalho (2), linha em branco, COMANDOS, a pesquisa, a dica e o rodapé
@@ -44,8 +44,7 @@ export function colarNaPaleta(p, colado) {
 
 /** O painel da direita nos ecrãs largos (R217, U6i): o comando escolhido com a descrição inteira, a quebrar linha em vez de cortada na lista. */
 function PainelDoComando({ comando, indice, total, argumentos }) {
-    return h(Box, { flexDirection: 'column', width: DIREITA },
-        h(Titulo, { nome: GRUPOS[comando.grupo], contagem: `${indice + 1}/${total}`, largura: DIREITA }),
+    return h(Painel, { nome: GRUPOS[comando.grupo], nota: `${indice + 1}/${total}`, largura: PAINEL_DA_DIREITA, cresce: true },
         h(Text, { bold: true, color: T.texto, wrap: 'wrap' }, linhaDoComando(comando.nome, argumentos)),
         h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, comando.descricao)),
         ...(comando.cuidado ? [h(Box, { key: 'cuidado', marginTop: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, comando.cuidado))] : []),
@@ -61,7 +60,7 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
     const aConfirmar = paleta.confirmar ? achados.find(c => c.nome === paleta.confirmar) : null;
     const atual = indiceValido(paleta.indice, achados.length);
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && achados.length > 0; // R217 (U6i): duas colunas; sem resultados não há painel e fica uma só
-    const esq = largo ? colunas - DIREITA - 1 : colunas;
+    const esq = largo ? colunas - PAINEL_DA_DIREITA : colunas;
     const larguraEsq = esq - 2;
     const lugares = Math.max(1, linhas - LINHAS_FIXAS - (aConfirmar ? 1 : 0)); // à espera do segundo Enter, o aviso tem uma linha sua
     const inicio = Math.min(Math.max(0, atual - lugares + 1), Math.max(0, achados.length - lugares));
@@ -80,10 +79,6 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Box, { key: 'sp', paddingX: 1 }, h(Text, null, ' ')),
-        largo
-            ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoComando, { comando: achados[atual], indice: atual, total: achados.length, argumentos }))
-            : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo),
-        h(Box, { key: 'enche', flexGrow: 1 }),
+        h(Corpo, { key: 'corpo', colunas, direita: largo ? h(PainelDoComando, { comando: achados[atual], indice: atual, total: achados.length, argumentos }) : null, elementos: corpo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.marca }, 'Ctrl+C'), h(Text, { color: T.secundario }, ' sair   '), h(Text, { color: T.secundario }, 'o comando corre aqui dentro'))));
 }

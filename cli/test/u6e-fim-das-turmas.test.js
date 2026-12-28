@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { semMoldura } from './ajudas/sem-moldura.js';
 
 // R213 (U6e, D194, D229; o notado fora da tarefa na R212): o fim das turmas («Ordem escolhida») usava um terço do ecrã. A 100×30 ou mais passa a duas colunas:
 // a ordem escolhida à esquerda (68 colunas) e à direita o painel «Gravar», que diz o que o `g` faz (ou porque não faz). Abaixo de 100×30 e sem grupos, uma só coluna.
@@ -8,7 +9,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraTurmas } = await import('../src/ecra-escolher-turmas.js');
 
-const simples = quadro => quadro.replace(/\u001B\[[0-9;]*m/g, '').split('\n');
+const simples = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;]*m/g, '')).split('\n');
 const GRUPOS = [
     { uc: 'Análise', tipo: 'TP', oferta: ['TP1', 'TP2', 'TP3'] },
     { uc: 'Álgebra', tipo: 'TP', oferta: ['TP1', 'TP2'] },

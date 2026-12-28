@@ -3,14 +3,16 @@
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra } from './pecas.js';
+import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Painel } from './pecas.js';
 import { Tecla } from './ecra-ensaio.js';
 import { linhaDoComando } from './ecra-paleta.js';
 import { editarComTecla, colarVisivel, vazio } from './campo-texto.js';
 import { fotogramaDosPontos, useFotograma, intervaloDeMovimento } from './movimento.js';
 
 const MAXIMO_DE_LINHAS = 5000;
-const LINHAS_FIXAS = 7; // cabeçalho (2), linha em branco, título, situação, campo e rodapé
+const LINHAS_FIXAS = 9; // cabeçalho (2), as bordas da saída (2), a situação e o campo no painel deles (4) e o rodapé
+/** Há quanto tempo corre, ou quanto demorou. @param {number} ms */
+export const duracao = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
 
 /** Parte as linhas compridas na largura do ecrã, para nada se perder. @param {string[]} registo @param {number} largura */
 export function quebrarLinhas(registo, largura) {
@@ -31,11 +33,11 @@ export function fraseDoFim(fim, parado) {
 }
 
 /** @param {any} props */
-export function EcraComando({ modo, hora = '', colunas, linhas, comando, registo = [], parcial = '', campo = vazio(), fim = null, aParar = false, perguntaParar = false, recuo = 0, fotograma = 0 }) {
+export function EcraComando({ modo, hora = '', colunas, linhas, comando, registo = [], parcial = '', campo = vazio(), fim = null, aParar = false, perguntaParar = false, recuo = 0, fotograma = 0, ms = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
     const interior = colunas - 2;
     const lugares = Math.max(1, linhas - LINHAS_FIXAS);
-    const todas = quebrarLinhas(parcial ? [...registo, parcial] : registo, interior);
+    const todas = quebrarLinhas(parcial ? [...registo, parcial] : registo, colunas - 4);
     const acima = Math.min(recuo, Math.max(0, todas.length - lugares));
     const visiveis = todas.slice(Math.max(0, todas.length - lugares - acima), todas.length - acima);
     const linha = (/** @type {string} */ chave, /** @type {any[]} */ ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
@@ -48,13 +50,12 @@ export function EcraComando({ modo, hora = '', colunas, linhas, comando, registo
     const teclas = [...(fim ? [...(abre ? [['Enter', 'abre a versão nova']] : []), ['Esc', 'volta']] : [['Esc', 'pára'], ['Enter', 'responde']]), ...(todas.length > lugares ? [['↑↓', acima ? `ver o registo (mais ${acima} abaixo)` : 'ver o registo']] : []), ['Ctrl+C', fim ? 'sair' : 'pára e sai']];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        linha('sp', ' '),
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: linhaDoComando(comando.nome, comando.argumentos), largura: interior })),
-        ...visiveis.map((l, i) => linha(`l${i}`, h(Text, { color: T.texto }, l || ' '))),
-        h(Box, { key: 'enche', flexGrow: 1 }),
-        linha('situacao', situacao),
-        linha('campo', fim ? h(Text, { color: T.secundario }, abre ? 'A versão nova está instalada. Enter abre-a; Esc fica nesta.' : ' ')
-            : h(Text, null, h(Text, { color: T.marca }, '› '), h(Text, { color: T.texto }, `${campo.t.slice(0, campo.c)}▏${campo.t.slice(campo.c)}`))),
+        h(Painel, { key: 'saida', nome: linhaDoComando(comando.nome, comando.argumentos), nota: ms === null ? '' : fim ? duracao(ms) : `há ${duracao(ms)}`, largura: colunas, altura: linhas - 7, folga: 0, tom: !resultado ? T.dados : resultado.ok ? undefined : T.vermelho },
+            ...visiveis.map((l, i) => linha(`l${i}`, h(Text, { color: T.texto }, l || ' ')))),
+        h(Painel, { key: 'resposta', nome: fim ? 'Resultado' : 'Resposta', largura: colunas, altura: 4, folga: 0 },
+            linha('situacao', situacao),
+            linha('campo', fim ? h(Text, { color: T.secundario }, abre ? 'A versão nova está instalada. Enter abre-a; Esc fica nesta.' : ' ')
+                : h(Text, null, h(Text, { color: T.marca }, '› '), h(Text, { color: T.texto }, `${campo.t.slice(0, campo.c)}▏${campo.t.slice(campo.c)}`)))),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))));
 }
 
@@ -64,7 +65,7 @@ export function EcraComando({ modo, hora = '', colunas, linhas, comando, registo
  */
 export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () => {}, semMovimento = false, rodaRef = null, ...resto }) {
     const { modo, colunas, linhas } = /** @type {any} */ (resto);
-    const e = useRef(/** @type {any} */ ({ registo: [], parcial: '', campo: vazio(), fim: null, aParar: false, perguntaParar: false, recuo: 0, ctrl: null, agendado: null }));
+    const e = useRef(/** @type {any} */ ({ registo: [], parcial: '', campo: vazio(), fim: null, aParar: false, perguntaParar: false, recuo: 0, ctrl: null, agendado: null, inicio: Date.now(), ms: 0 }));
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const s = e.current;
     const comRelogio = !s.fim && !semMovimento;
@@ -76,11 +77,11 @@ export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () =
                 aoLinha: (/** @type {string} */ l) => {
                     s.registo.push(l);
                     if (s.registo.length > MAXIMO_DE_LINHAS) s.registo.shift();
-                    if (s.recuo) s.recuo += quebrarLinhas([l], colunas - 2).length; // quem está a rever fica no mesmo sítio
+                    if (s.recuo) s.recuo += quebrarLinhas([l], colunas - 4).length; // quem está a rever fica no mesmo sítio
                     agendar();
                 },
                 aoParcial: (/** @type {string} */ t) => { if (t !== s.parcial) { s.parcial = t; agendar(); } },
-                aoFim: (/** @type {any} */ fim) => { s.fim = fim; s.perguntaParar = false; agendar(); }
+                aoFim: (/** @type {any} */ fim) => { s.fim = fim; s.ms = Date.now() - s.inicio; s.perguntaParar = false; agendar(); }
             });
         } catch (erro) { s.fim = { erro: /** @type {Error} */ (erro).message }; redesenhar(); }
         return () => { clearTimeout(s.agendado); if (!s.fim) s.ctrl?.parar(); };
@@ -88,7 +89,7 @@ export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () =
     usePaste(colado => { if (!s.fim) { s.campo = colarVisivel(s.campo, colado); redesenhar(); } });
     const lugares = Math.max(1, linhas - LINHAS_FIXAS);
     const subir = (/** @type {number} */ passo) => {
-        const maximo = Math.max(0, quebrarLinhas(s.parcial ? [...s.registo, s.parcial] : s.registo, colunas - 2).length - lugares);
+        const maximo = Math.max(0, quebrarLinhas(s.parcial ? [...s.registo, s.parcial] : s.registo, colunas - 4).length - lugares);
         s.recuo = Math.min(maximo, Math.max(0, Math.min(s.recuo, maximo) + passo));
     };
     useEffect(() => { // R562 (D490): a roda sobe e desce na saída, três linhas de cada vez
@@ -116,5 +117,5 @@ export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () =
         } else s.campo = editarComTecla(s.campo, entrada, chave) ?? s.campo;
         redesenhar();
     });
-    return h(EcraComando, { .../** @type {any} */ (resto), comando, registo: s.registo, parcial: s.parcial, campo: s.campo, fim: s.fim, aParar: s.aParar, perguntaParar: s.perguntaParar, recuo: s.recuo, fotograma });
+    return h(EcraComando, { .../** @type {any} */ (resto), comando, registo: s.registo, parcial: s.parcial, campo: s.campo, fim: s.fim, aParar: s.aParar, perguntaParar: s.perguntaParar, recuo: s.recuo, fotograma, ms: s.fim ? s.ms : Date.now() - s.inicio });
 }
