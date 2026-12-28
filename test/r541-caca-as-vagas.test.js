@@ -207,7 +207,7 @@ async function correrContraOMock(argumentos, { modo, dia = '2026-09-15', inscrit
         filho.stderr.on('data', d => { texto += d; });
         const codigo = await new Promise(r => { filho.on('close', r); });
         const ficheiroEstado = path.join(pasta, 'estado.json');
-        return { codigo, texto, mock: saidaDoMock(), estado: fs.existsSync(ficheiroEstado) ? JSON.parse(fs.readFileSync(ficheiroEstado, 'utf8')) : null };
+        return { codigo, texto, mock: saidaDoMock(), vivo: require('../src/aoVivo').lerAoVivo(path.join(pasta, 'ao-vivo.json')), estado: fs.existsSync(ficheiroEstado) ? JSON.parse(fs.readFileSync(ficheiroEstado, 'utf8')) : null };
     } finally {
         mock.kill();
         fs.rmSync(pasta, { recursive: true, force: true });
@@ -224,6 +224,10 @@ test('contra o mock, armada: inscreve na UC sem turma e não toca na que já tem
     assert.match(r.texto, /Análise Matemática I\] Vaga em TP1/);
     assert.equal(r.estado.ucs['Estruturas Discretas'].fase, 'confirmada');
     assert.equal(r.estado.ucs['Estruturas Discretas'].turma, 'TP3');
+    // R567: a procura vê-se ao vivo, com as vagas de cada turma e a etapa de cada cadeira
+    assert.deepEqual([r.vivo?.origem, r.vivo?.modo, r.vivo?.emCurso, r.vivo?.ronda], ['caca', 'gravacao', false, 1]);
+    assert.equal(r.vivo?.cadeiras.find(c => c.nome === 'Estruturas Discretas')?.etapa, 'confirmada');
+    assert.ok(Object.values(r.vivo?.vagas ?? {}).some(v => v.nome === 'Estruturas Discretas' && Object.keys(v.turmas).length > 1), JSON.stringify(r.vivo?.vagas));
 });
 
 test('contra o mock: sem o «sim», ou em simulação, nada se grava e o estado não muda', { timeout: 120000 }, async t => {

@@ -6,6 +6,7 @@ const { loginFoiRecusado, CODIGO_LOGIN_RECUSADO } = require('./login');
 const { sincronizarRelogioServidor } = require('./relogio');
 const { enviarNtfy } = require('./notificacoes');
 const { enviarEmail, VARIAVEL_CHAVE } = require('./email');
+const { acompanhar } = require('./aoVivo');
 
 function verificarAmbiente(env = process.env) {
     return {
@@ -26,7 +27,7 @@ async function testarLoginReal(config, env = process.env) {
     const browser = await chromium.launch({ headless: true });
     try {
         const context = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
-        const page = await context.newPage();
+        const page = acompanhar(await context.newPage(), 'verificacoes');
         await navegarComRetries(page, `${base}/nonio/`, () => {});
         if (page.url().toLowerCase().includes('login')) {
             await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);

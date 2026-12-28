@@ -34,6 +34,13 @@ function itens(valor, chave) {
     return limpos.length ? limpos : undefined;
 }
 
+/** R567: cada verificação com o que se viu e quando. Só para as do computador, que não têm dados da conta. @param {unknown} valor */
+function verificacoes(valor) {
+    if (!Array.isArray(valor)) return undefined;
+    return valor.filter(v => v && typeof v === 'object' && typeof v.nome === 'string' && typeof v.ok === 'boolean').slice(0, 20)
+        .map(v => ({ nome: v.nome.slice(0, MAX_TEXTO), ok: v.ok, ...(texto(v.detalhe) ? { detalhe: texto(v.detalhe) } : {}), ...(texto(v.em) ? { em: texto(v.em) } : {}) }));
+}
+
 /** A lista branca: cada campo conhecido com o seu validador; o que não passa no validador não entra. */
 const CAMPOS = {
     fase: (/** @type {unknown} */ v) => emLista(v, FASES),
@@ -43,6 +50,16 @@ const CAMPOS = {
     pontos: (/** @type {unknown} */ v) => itens(v, 'feito'),
     prontidao: (/** @type {unknown} */ v) => itens(v, 'ok'),
     desvioRelogioMs: numero,
+    // R567 (D500): o resto do que o agendador sabe, para a CLI
+    incertezaRelogioMs: numero,
+    relogioEm: texto,
+    verificacoes,
+    aquecimentoEm: texto,
+    fimEm: texto,
+    tentativa: numero,
+    ciclo: numero,
+    ciclos: numero,
+    cadeiras: (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter(n => typeof n === 'string').slice(0, 40).map(n => n.slice(0, MAX_TEXTO)) : undefined),
     proximaRondaEm: texto,
     motivo: texto,
     versaoApp: texto, // R475: a versão com que o agendador arrancou

@@ -44,6 +44,7 @@ function naoIgnorados(caminhos) {
 const ESCRITOS_EM_EXECUCAO = [
     'estado.json',                                   // src/estado.js
     'agendador.estado.json',                         // src/estadoAgendador.js
+    'ao-vivo.json',                                  // src/aoVivo.js
     'agendador.lock', 'agendador.lock.recovery',     // src/lock.js
     'sessao.lock', 'sessao.lock.recovery',
     'prontidao.estado.json',                         // src/prontidaoEstado.js

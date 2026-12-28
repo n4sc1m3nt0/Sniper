@@ -19,6 +19,7 @@ const { normalizar, tipoTurma, obterEventos, conflitos, resumoSlots } = require(
 const { cadeiasDeRecurso } = require('./cadeiasDeRecurso');
 const { lerChoques } = require('./choques');
 const { registarMedidaDasCadeias } = require('./prontidaoEstado');
+const { acompanhar } = require('./aoVivo');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const HEADLESS = process.env.HEADLESS !== 'false';
@@ -51,7 +52,7 @@ async function main() {
     const context = fs.existsSync('auth.json')
         ? await browser.newContext({ storageState: 'auth.json' })
         : await browser.newContext();
-    const page = await context.newPage();
+    const page = acompanhar(await context.newPage(), 'horarios');
 
     try {
         await navegarComRetries(page, `${BASE_URL}/nonio/`, () => {});

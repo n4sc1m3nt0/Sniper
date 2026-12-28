@@ -17,6 +17,7 @@ const { comVigia, comLimite, ficouPreso } = require('./limite');
 const { paginaMorta } = require('./navegador');
 const { foiPausaPedida } = require('./ritmo');
 const { estadoHttpDaPagina } = require('./estadoHttp');
+const { vivo } = require('./aoVivo');
 
 /** R551: uma pausa pedida pelo site maior do que isto avisa-se: quem puder, faz à mão. */
 const AVISAR_DA_PAUSA_MS = 30_000;
@@ -208,6 +209,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             if (resultadoConcluido(estadoExecucao, uc.nome)) {
                 const guardado = estadoExecucao.ucs[uc.nome];
                 log(`  [${uc.nome}] Já concluída na turma ${guardado.turma}; a ignorar por idempotência.`);
+                vivo.etapa(uc.nome, 'confirmada', { turma: guardado.turma });
                 resultados.push({ ...guardado, retomada: true });
                 jaConfirmadas.push({ uc, turmas: guardado.turmas ?? String(guardado.turma).split(' e ') });
             } else {
@@ -243,6 +245,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         /** @type {number | null} */
         let visitaEm = null;
         while (pendentes.size > 0 && performance.now() - inicio < timeoutEsperaMs && !sinalAbort?.aborted) {
+            vivo.ronda();
             let houveAbertas = false; // Beta B3: uma volta que encontrou inscrições abertas não espera pela seguinte
             let fechadasAntes = 0;
             let aEsperaDeH = false; // R554
@@ -267,6 +270,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 try {
                     // Sessão pode ter expirado a meio: relogar antes de usar
                     // seletores que só existem dentro da aplicação autenticada.
+                    vivo.etapa(nome, 'lista');
                     await comPasso(`[${nome}] ir à lista`, chegarALista);
                     if (visitaEm !== null) { voltaMs = performance.now() - visitaEm; visitaEm = null; }
                     latencia?.definirUC(nome);
@@ -285,6 +289,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                     }
 
                     const pedidaEm = performance.now();
+                    vivo.etapa(nome, 'abrir');
                     if (!(await comPasso(`[${nome}] abrir a página`, () => entrarNaPaginaDaUC(page, uc, log)))) {
                         log(`  [${nome}] UC fora da lista nesta ronda — a tentar de novo na próxima.`);
                         ultimoMotivo.set(nome, 'UC não encontrada na lista (confirma o nome exato em config.json se isto persistir)');
@@ -316,6 +321,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         if (fechadasAntes > 0 && !recomecou) { recomecou = recomecar = true; break; }
                     } else if (estadoPagina === 'inscricoes_fechadas') {
                         fechadasAntes++;
+                        vivo.etapa(nome, 'fechada');
                         visitaEm = pedidaEm;
                         log(`  [${nome}] Inscrições ainda fechadas.`);
                         ultimoMotivo.set(nome, 'inscrições ainda fechadas');

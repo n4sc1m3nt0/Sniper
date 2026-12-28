@@ -15,6 +15,7 @@ const { fonteBrowser } = require('./fonteBrowser');
 const { lerPlataforma } = require('./lerPlataforma');
 const { propostaDeTurmas } = require('./proposta');
 const { escreverRelatorio } = require('./compatibilidade');
+const { acompanhar } = require('./aoVivo');
 const { lerAcesso } = require('../scripts/ligar');
 const { enviarDiagnostico } = require('../scripts/enviar-diagnostico');
 
@@ -43,7 +44,7 @@ async function main() {
     // Uma sessão, uma aba, uma UC de cada vez (regra 5).
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     try {
-        const page = await (await browser.newContext()).newPage();
+        const page = acompanhar(await (await browser.newContext()).newPage(), 'compatibilidade');
         console.log('A fazer login (via .env)...');
         const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
         await entrar();

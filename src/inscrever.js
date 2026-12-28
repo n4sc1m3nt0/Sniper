@@ -23,6 +23,7 @@ const { sincronizarRelogioServidor } = require('./relogio');
 const { criarRelogioCorrigido } = require('./saltoDoRelogio');
 const { pausaDoArranque } = require('./pausaEntreRondas');
 const { criarNavegador, semCalendario, SEM_IMAGENS } = require('./navegador');
+const { vivo } = require('./aoVivo');
 const { criarRitmo, vezDeGravar } = require('./ritmo');
 const { comLimite, ficouPreso } = require('./limite');
 const { instrumentarPedidos } = require('./telemetria');
@@ -241,9 +242,16 @@ async function alertarImediatamente(titulo, corpo, log) {
  * @returns {Ciclo}
  */
 function cicloEmMemoria() { return { estado: { versao: 1, atualizadoEm: null, ucs: {} }, persistir: false }; }
+/** R567: o que cada mudança de fase é para quem está a ver. @param {string} fase @param {Record<string, any> | undefined} dados */
+const etapaDaFase = (fase, dados) => {
+    if (fase === 'pendente') return dados?.simulado ? 'simulada' : dados?.respostaRejeitada ? 'sem-vaga' : null;
+    return { selecionada: 'marcar', gravada: 'gravar' }[fase] ?? fase;
+};
 const registar = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc, /** @type {string} */ fase, /** @type {Record<string, any>} */ dados) => {
     if (fase === 'gravada' || fase === 'confirmada' || dados?.parcial) EVENTOS_LIDOS.clear(); // R546: há uma turma nova no horário; o que se leu antes já não chega para ver conflitos
     registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
+    const etapa = etapaDaFase(fase, dados);
+    if (etapa) vivo.etapa(nomeUc, etapa, dados);
 };
 const gravacoesSemConfirmacao = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
 const MOTIVO_GRAVACOES = (/** @type {number} */ n) => `${n} gravações sem confirmação — verifica à mão no InforEstudante`;
@@ -524,6 +532,7 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
  * @param {Log} log
  */
 async function confirmarSucesso(page, uc, codigoTurma, log) {
+    vivo.etapa(uc.nome, 'confirmar', { turma: codigoTurma });
     await paginaPronta(page).catch(() => {});
 
     try {
@@ -770,6 +779,7 @@ async function main({ saida = () => {} } = {}) {
     const medidorLatencia = instrumentarLatencia(null, { log });
     const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
     const ritmo = criarRitmo({ baseUrl: BASE_URL, log }); // R551: um para a execução toda; uma página nova não esquece o que o site pediu
+    vivo.comecar({ origem: 'inscrever', modo: DRY_RUN ? 'simulacao' : 'gravacao', cadeiras: config.unidadesCurriculares.map((/** @type {any} */ uc) => uc.nome), alvoMs: Number(process.env.INFORESTUDANTE_ALVO_EPOCH_MS) || undefined, baseUrl: BASE_URL, ritmo, grava: true }); // R567
     let houvePagina = false;
     // R546 (D470): uma ÚNICA aba (o InforEstudante bloqueia várias na mesma sessão), mas que se reabre sozinha se morrer ou ficar presa.
     const navegador = criarNavegador({
@@ -782,7 +792,7 @@ async function main({ saida = () => {} } = {}) {
                 return semCalendario(await browser.newContext());
             }
         },
-        aoAbrir: p => { houvePagina = true; metricasPedidos.ligar(p); medidorLatencia.ligar(p); ritmo.ligar(p); },
+        aoAbrir: p => { houvePagina = true; metricasPedidos.ligar(p); medidorLatencia.ligar(p); ritmo.ligar(p); vivo.ligar(p); },
         baseUrl: BASE_URL,
         sinal: controller.signal,
         log
@@ -906,6 +916,7 @@ async function main({ saida = () => {} } = {}) {
         log(`Execução interrompida por ${shutdown.sinal || 'sinal do sistema'}; o estado guardado foi preservado.`);
     } finally {
         shutdown.remover();
+        vivo.terminar();
         await navegador.fechar();
         await comLimite(Promise.all(ALERTAS_A_CAMINHO), LIMITE_DOS_AVISOS_MS, 'os avisos').catch(() => {});
         if (houvePagina) {

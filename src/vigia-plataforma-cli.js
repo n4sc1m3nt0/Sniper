@@ -12,6 +12,7 @@ const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
 const { fonteBrowser } = require('./fonteBrowser');
 const { vigiarLeituras, textoDoAviso } = require('./vigiaLeituras');
+const { acompanhar } = require('./aoVivo');
 
 /**
  * A leitura e a comparação, sem escrever o resultado: a verificação diária (R563) também a usa.
@@ -27,7 +28,7 @@ async function lerEVigiar({ log = console.log, ...opcoes } = {}) {
     // Uma sessão, uma aba, uma UC de cada vez (regra 5).
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     try {
-        const page = await (await browser.newContext()).newPage();
+        const page = acompanhar(await (await browser.newContext()).newPage(), 'verificacao');
         log('A fazer login (via .env)...');
         const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
         await entrar();

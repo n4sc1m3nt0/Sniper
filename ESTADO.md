@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.566 (round 566)
+**Current version:** v2.1.0-beta.567 (round 567)
+
+**Last updated (round 567):** **O núcleo dá tudo o que sabe em tempo real**, pedido pelo dono antes de renovar a CLI. `src/aoVivo.js` escreve em `ao-vivo.json` o que se vê do site (respostas, ritmo, vagas, etapas, acontecimentos), sem um pedido a mais e fora do caminho da gravação; o agendador publica a incerteza do relógio, as verificações com hora, o aquecimento e o fim da janela; `src/painel.js` junta tudo num objeto para a CLI. Decisões novas: D500 e D501. **Por confirmar:** o canal no InforEstudante real. **Open decisions (R567): nenhuma.** **Próxima tarefa:** os painéis da CLI (ronda 568), com o desenho das maquetes em Ink que o dono viu.
 
 **Last updated (round 566):** **Mudanças depois de publicado, e o relatório de compatibilidade dentro do sniper**, pedido pelo dono («Avança com as duas»). A verificação diária fica ativa até as inscrições abrirem; se uma turma escolhida mudar de horário ou desaparecer, o aviso diz se a proposta ainda serve e que alternativa cabe (`src/efeitoNaProposta.js`). O iA sugere o `/compatibilidade` quando não reconhece um formato, e um beta tester envia o relatório dali, depois de o ver. Ler mais ou menos semanas já não parece uma mudança de horário. Decisões novas: D498 e D499. **Por confirmar:** uma mudança de horário a sério no InforEstudante, o envio do relatório ao site real e o launchd. **Open decisions (R566): nenhuma.** **Próxima tarefa:** o dono escolher a direção visual da CLI nas maquetes.
 

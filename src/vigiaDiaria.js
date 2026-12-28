@@ -15,6 +15,7 @@ const { lerDatasDaLista } = require('./datasLista');
 const { momentosPorUC } = require('./config');
 const { instanteDeCoimbra } = require('./ciclos');
 const { comLimite } = require('./limite');
+const { acompanhar } = require('./aoVivo');
 
 const HORA_MS = 60 * 60_000;
 const DIA_MS = 24 * HORA_MS;
@@ -199,7 +200,7 @@ async function vigiarComBrowser(config, { nomes = null, env = process.env, log =
     const browser = await chromium.launch({ headless: env.HEADLESS !== 'false' });
     const ler = async () => {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
-        const page = await contexto.newPage(); // uma sessão, uma aba (regra 5)
+        const page = acompanhar(await contexto.newPage(), 'vigia diária'); // uma sessão, uma aba (regra 5)
         await navegarComRetries(page, `${base}/nonio/`, () => {});
         if (page.url().toLowerCase().includes('login')) await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);
         await irParaListaDeInscricoes(page);

@@ -12,6 +12,7 @@ estado.json
 *.corrompido-*
 agendador.lock
 agendador.estado.json
+ao-vivo.json
 agendador.lock.recovery
 sessao.lock
 sessao.lock.recovery

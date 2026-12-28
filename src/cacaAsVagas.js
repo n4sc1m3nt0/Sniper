@@ -97,7 +97,7 @@ const pausaDaCaca = (intervaloMs, falhas) => Math.min(Math.max(intervaloMs, MAX_
  * @param {{
  *   ucs: UC[], registoDe: (nome: string) => any, abrir: () => Promise<Sessao>, inscreverSozinho: boolean, simular: boolean,
  *   intervaloMs: number, duracaoMs: number, log: (m: string) => void, avisar: (titulo: string, corpo: string) => void,
- *   temAberturaMarcada?: () => string | null, sinal?: AbortSignal, agora?: () => number, dormir?: (ms: number) => Promise<void>, umaVez?: boolean,
+ *   temAberturaMarcada?: () => string | null, sinal?: AbortSignal, agora?: () => number, dormir?: (ms: number) => Promise<void>, aoEsperar?: (ms: number) => void, umaVez?: boolean,
  *   avisarDoFim?: boolean, folgaDepoisDeAvisarMs?: number, ordensNovas?: () => boolean, pausaPedidaMs?: () => number, choques?: import('./choques').Choques | null
  * }} p `temAberturaMarcada`: a hora H que ainda aí vem, ou `null`; a sessão é do agendador e a caça sai-lhe da frente;
  *   `folgaDepoisDeAvisarMs` (R547): em modo de só avisar, o tempo que a conta fica livre depois de um aviso. O site só aceita uma sessão: a volta seguinte punha fora quem fosse inscrever-se
@@ -106,6 +106,7 @@ const pausaDaCaca = (intervaloMs, falhas) => Math.min(Math.max(intervaloMs, MAX_
  * @returns {Promise<{ fim: 'completo' | 'tempo' | 'interrompida' | 'abertura' | 'ordens' | 'login' | 'uma-vez', apanhadas: { uc: string, turma: string }[] }>}
  */
 async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, intervaloMs, duracaoMs, log, avisar, temAberturaMarcada = () => null, sinal, agora = Date.now,
+    aoEsperar = () => {},
     dormir = ms => new Promise(r => { const t = setTimeout(r, ms); sinal?.addEventListener('abort', () => { clearTimeout(t); r(undefined); }, { once: true }); }), umaVez = false,
     avisarDoFim = true, folgaDepoisDeAvisarMs = 0, ordensNovas = () => false, pausaPedidaMs = () => 0, choques = null }) {
     /** @type {Sessao | null} */
@@ -258,7 +259,9 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
             }
             const comFolga = avisouAgora && folga > 0;
             if (comFolga) await fechar();
-            await dormir(Math.max(0, Math.min(Math.max(comFolga ? folga : pausaDaCaca(intervaloMs, falhas), Math.min(MAX_PAUSA_MS, pausaPedidaMs())), limite - agora())));
+            const pausaMs = Math.max(0, Math.min(Math.max(comFolga ? folga : pausaDaCaca(intervaloMs, falhas), Math.min(MAX_PAUSA_MS, pausaPedidaMs())), limite - agora()));
+            aoEsperar(pausaMs);
+            await dormir(pausaMs);
         }
     } finally {
         await fechar();

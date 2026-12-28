@@ -134,7 +134,7 @@ test('D8: `npm run compatibilidade` contra o mock escreve o relatório em output
         for (const uc of ucs) assert.ok(!texto.includes(uc.nome) && !texto.includes(uc.codigo), 'o relatório tem uma UC do aluno');
         assert.match(r.stdout, /Relatório escrito em .*compatibilidade-/);
         assert.match(r.stdout, /"compatibilidade\.txt": "Relatório de compatibilidade[\s\S]*Escreve «sim» para enviar[\s\S]*Nada foi enviado\./);
-        assert.deepEqual(fs.readdirSync(pastaD8).sort(), ['outputs'], 'o relatório só escreve em outputs/ (nem a proposta, nem a configuração)');
+        assert.deepEqual(fs.readdirSync(pastaD8).sort(), ['ao-vivo.json', 'outputs'], 'o relatório só escreve em outputs/ e no canal ao vivo (R567); nem a proposta, nem a configuração');
     } finally {
         fs.rmSync(pastaD8, { recursive: true, force: true });
         fs.rmSync(xdg, { recursive: true, force: true });

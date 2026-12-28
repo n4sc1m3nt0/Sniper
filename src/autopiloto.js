@@ -415,4 +415,4 @@ function linhasDaProposta(r) {
     return linhas;
 }
 
-module.exports = { siglaDaUC, LINHA_INEVITAVEL, prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };
+module.exports = { siglaDaUC, siglasDaProposta, linhasDasAulas, linhasDasQueAlternam, LINHA_INEVITAVEL, prepararProposta, linhasDoAutopiloto, frasesDeFora, MOTIVOS_DE_FORA, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita };

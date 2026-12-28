@@ -98,13 +98,25 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
         estadoAgendador.atualizar({ prontidao: [...prontidao].map(([n, o]) => ({ nome: n, ok: o })) });
     };
 
+    /** @type {Map<string, { nome: string, ok: boolean, detalhe?: string, em: string }>} */
+    const vistas = new Map();
+    /** R567: o que cada verificação viu, e quando. @param {{ nome: string, ok: boolean, detalhe?: string }[]} novas */
+    const marcarVerificacoes = novas => {
+        for (const { nome, ok, detalhe } of novas) vistas.set(nome, { nome, ok, ...(detalhe ? { detalhe } : {}), em: new Date().toISOString() });
+        estadoAgendador.atualizar({ verificacoes: [...vistas.values()] });
+    };
+
     // ---------- o relógio do servidor ----------
     /** @type {import('./esperaArranque').Sincronizacao[]} */
     const sincronizacoes = []; // R526 (item 9): todas as medidas do relógio; a melhor vai para o inscrever
     const vigiaDoSalto = criarVigiaDoSalto();
     const medirRelogio = async () => {
         const redeAtual = await sincronizarRelogioServidor(baseUrl);
-        if (redeAtual.sincronizado) sincronizacoes.push(redeAtual);
+        if (redeAtual.sincronizado) {
+            sincronizacoes.push(redeAtual);
+            const melhor = melhorSincronizacao(sincronizacoes);
+            estadoAgendador.atualizar({ desvioRelogioMs: melhor?.offsetMs, incertezaRelogioMs: melhor?.incertezaMs, relogioEm: new Date().toISOString() });
+        }
         return redeAtual;
     };
     const offsetServidorMs = () => melhorSincronizacao(sincronizacoes)?.offsetMs ?? 0;
@@ -140,7 +152,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
         }
     };
 
-    estadoAgendador.atualizar({ fase: 'arranque', horaH: alvo.toISOString() });
+    estadoAgendador.atualizar({ fase: 'arranque', horaH: alvo.toISOString(), ciclo: indice + 1, ciclos: total, cadeiras: ucsDoCiclo.map((/** @type {any} */ uc) => uc.nome), aquecimentoEm: new Date(alvoMs - minutosDeAquecimento(config) * MIN).toISOString() });
     if (indice > 0) {
         log(`Ciclo ${indice + 1}/${total}: a esperar até 65 minutos antes de ${alvo.toISOString()}.`);
         // R547: a vigia diária desta abertura corre nesta espera. Antes só se chamava depois dela, quando já não havia dias nenhuns pela frente.
@@ -153,6 +165,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     else log(`Alvo de execução: ${alvo.toISOString()} (${config.diaExecucao} ${config.horaExecucao})`);
 
     const fimMs = fimDoCiclo({ alvoMs, janelaMs, agoraMs: Date.now(), proximoAlvoMs });
+    estadoAgendador.atualizar({ fimEm: new Date(fimMs).toISOString() });
     if (Date.now() > alvoMs) {
         const estado = carregarEstado();
         if (ucsDoCiclo.every((/** @type {any} */ uc) => resultadoConcluido(estado, uc.nome))) {
@@ -176,6 +189,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs() });
     marcarProntidao('Rede e relógio', arranque.sincronizacao.sincronizado);
     marcarProntidao('Computador', arranque.host.ok);
+    marcarVerificacoes(arranque.host.verificacoes);
     if (arranque.sincronizacao.sincronizado) log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs()} ms ± ${arranque.sincronizacao.incertezaMs ?? '?'} ms).`);
     else log(`AVISO: relógio do servidor indisponível (${arranque.sincronizacao.motivo}); fica o do computador, com nova medição a seguir.`);
     for (const v of arranque.host.verificacoes) log(`[${v.ok ? 'OK' : 'AVISO'}] Host — ${v.nome}: ${v.detalhe}`);
@@ -216,6 +230,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
             hostAntes = texto.join('\n');
             marcarProntidao('Rede e relógio', redeAtual.sincronizado);
             marcarProntidao('Computador', host.ok);
+            marcarVerificacoes(host.verificacoes);
             return host.verificacoes.filter(v => !v.ok).map(v => v.nome.toLowerCase());
         };
 
@@ -237,6 +252,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
             else if (devo) {
                 const detalhe = await executarVerificacoesDetalhe({ log, linha: texto => log(`  ${texto}`), node: caminhoDoNode(), env, prazoMs: restaMs, ...(volta === 1 || credenciaisNovas ? {} : { so: falhadas }) });
                 for (const v of detalhe.verificacoes) { noBrowser.set(v.nome, v.ok); marcarProntidao(v.nome, v.ok); }
+                marcarVerificacoes(detalhe.verificacoes.map(({ nome, ok }) => ({ nome, ok })));
                 loginRecusadoCom = detalhe.loginRecusado ? chaveDoLogin(env) : null;
                 ultimaVezNoBrowser = agora();
             }
@@ -296,6 +312,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
                 log(`Disparo calibrado: offset ${offsetServidorMs()} ms ± ${incertezaMs ?? '?'} ms (a melhor de ${sincronizacoes.length} medidas); as rondas começam ${janelaAntesMs(Number(incertezaMs)) / 1000} s antes de H.`);
             }
             const env = envDosFilhos();
+            estadoAgendador.atualizar({ tentativa });
             const resultado = await correrInscrever({
                 terminal,
                 env: {

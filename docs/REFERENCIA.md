@@ -329,6 +329,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── depoisDaHoraH.js        # a procura de vaga que o agendador liga depois da hora H (R547)
 │   ├── falhasDoServidor.js     # os «Gravar» com erro do servidor: esperam em vez de contar (R547)
 │   ├── estadoAgendador.js / estadoHttp.js # `agendador.estado.json` (a CLI só o lê) e o último estado HTTP por página
+│   ├── aoVivo.js / painel.js   # `ao-vivo.json`, o que se vê do site em tempo real (R567), e o objeto único de onde a CLI tira os painéis
 │   ├── ensaioEstado.js         # lógica pura do ensaio (o que fazer com a turma alvo)
 │   ├── notificacoes.js / email.js / heartbeat.js # ntfy, email (Resend) e o alarme de silêncio
 │   ├── erros.js / resiliencia.js / latencia.js / telemetria.js # classificação de erros, tempos de espera e medições

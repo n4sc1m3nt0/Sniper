@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { guardarSessao } = require('./escritaPrivada');
 const { recusarSeAgendadorAtivo } = require('./lock');
+const { acompanhar } = require('./aoVivo');
 
 const HEADLESS = process.env.HEADLESS === 'true';
 
@@ -11,7 +12,7 @@ async function main() {
     recusarSeAgendadorAtivo('listar');
     const browser = await chromium.launch({ headless: HEADLESS });
     const context = await browser.newContext();
-    const page = await context.newPage();
+    const page = acompanhar(await context.newPage(), 'leitura');
 
     console.log('A fazer login automático (via .env)...');
     await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);

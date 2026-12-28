@@ -22,6 +22,7 @@ const { CODIGO_DE_CADEIRA } = require('./datasLista');
 const { aAcompanhar, ativar, lerVerificacao } = require('./verificacaoDiaria');
 const { lerUltimoRetrato } = require('./retratosGuardados');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
+const { acompanhar } = require('./aoVivo');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
 function ucsDosArgumentos(/** @type {string[]} */ argv) {
@@ -121,7 +122,7 @@ async function main(argv = process.argv.slice(2)) {
     // Uma sessão, uma aba, uma UC de cada vez (regra 5).
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     try {
-        const page = await (await browser.newContext()).newPage();
+        const page = acompanhar(await (await browser.newContext()).newPage(), 'iA');
         console.log('A fazer login (via .env)...');
         const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
         await entrar();

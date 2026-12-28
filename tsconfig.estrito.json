@@ -133,6 +133,8 @@
     "src/medir-abertura.js",
     "src/medir-abertura-cli.js",
     "src/ritmo.js",
+    "src/aoVivo.js",
+    "src/painel.js",
     "src/abertura.js",
     "src/ordemDasUCs.js",
     "src/versaoNoDisco.js",

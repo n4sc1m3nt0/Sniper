@@ -13,6 +13,7 @@ const { fonteBrowser } = require('./fonteBrowser');
 const { lerConfig } = require('./config');
 const { compararConfigComRetrato } = require('./propostaVsRetrato');
 const { registarMedidaDaProposta } = require('./prontidaoEstado');
+const { acompanhar } = require('./aoVivo');
 
 /**
  * P5c-3a: depois de uma leitura completa, compara a config em uso com ela e guarda o resultado para a prontidão. Nunca lança: sem config legível
@@ -55,7 +56,7 @@ async function main() {
     // Uma sessão, uma aba, uma UC de cada vez (regra 5).
     const browser = await chromium.launch({ headless: process.env.HEADLESS !== 'false' });
     try {
-        const page = await (await browser.newContext()).newPage();
+        const page = acompanhar(await (await browser.newContext()).newPage(), 'leitura');
         console.log('A fazer login (via .env)...');
         const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
         await entrar();

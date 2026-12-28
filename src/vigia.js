@@ -7,6 +7,7 @@ const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = r
 const { enviarPushSemAguardar } = require('./notificacoes');
 const { limitarIntervaloSegundos, consultarDisponibilidade, transicoesDeVagas } = require('./vigiaCore');
 const { recusarSeAgendadorAtivo } = require('./lock');
+const { acompanhar } = require('./aoVivo');
 
 /**
  * @param {{ intervaloSegundos?: number, duracaoMinutos?: number, umaVez?: boolean }} [opcoes]
@@ -27,7 +28,7 @@ async function vigiar({ intervaloSegundos = 60, duracaoMinutos = 60, umaVez = fa
     const abertas = new Set();
     try {
         const contexto = fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext();
-        const page = await contexto.newPage();
+        const page = acompanhar(await contexto.newPage(), 'vigia');
         await navegarComRetries(page, `${base}/nonio/`, saida);
         if (page.url().toLowerCase().includes('login')) await loginAutomatico(page, process.env.INFORESTUDANTE_USER, process.env.INFORESTUDANTE_PASS);
         await irParaListaDeInscricoes(page);

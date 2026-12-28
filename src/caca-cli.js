@@ -26,6 +26,7 @@ const { caminhoSaida } = require('./saidas');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { SEM_IMAGENS, semCalendario } = require('./navegador');
 const { criarRitmo } = require('./ritmo');
+const { vivo } = require('./aoVivo');
 const { cacar, CODIGO_ABERTURA_NOVA, CODIGO_ORDENS_NOVAS } = require('./cacaAsVagas');
 const { lerChoques } = require('./choques');
 const { opcaoNoDisco } = require('./depoisDaHoraH');
@@ -82,6 +83,7 @@ async function abrirSessao({ config, estado, simular, outrasUCs = [], log, ritmo
     try {
         const contexto = await semCalendario(fs.existsSync('auth.json') ? await browser.newContext({ storageState: 'auth.json' }) : await browser.newContext());
         const page = await contexto.newPage(); // uma aba só (regra 5)
+        vivo.ligar(page);
         ritmo?.ligar(page); // R551: uma sessão nova não esquece o que o site pediu
         page.on('dialog', d => { log(`Pop-up do site: «${d.message()}».`); d.accept().catch(() => {}); });
         const entrar = async () => {
@@ -100,6 +102,8 @@ async function abrirSessao({ config, estado, simular, outrasUCs = [], log, ritmo
         const persistir = !simular; // em simulação o estado.json não muda: guarda o que se passou a sério
         return {
             async lerLista(ucs) {
+                vivo.ronda();
+                for (const uc of ucs) vivo.etapa(uc.nome, 'lista');
                 await irALista();
                 const lidas = new Map();
                 for (const uc of ucs) lidas.set(uc.nome, await turmasNaLista(page, uc));
@@ -108,6 +112,7 @@ async function abrirSessao({ config, estado, simular, outrasUCs = [], log, ritmo
                 return lidas;
             },
             async vagasDe(uc) {
+                vivo.etapa(uc.nome, 'abrir');
                 await irALista();
                 if (!(await entrarNaPaginaDaUC(page, uc, log))) return { ilegivel: 'a UC não está na lista' };
                 const estadoDaPagina = await classificarEstadoPagina(page);
@@ -187,7 +192,9 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
     try {
         const estado = carregarEstado();
         const ritmo = criarRitmo({ baseUrl: process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt', log });
+        vivo.comecar({ origem: 'caca', modo: simular ? 'simulacao' : 'gravacao', cadeiras: config.unidadesCurriculares.map((/** @type {any} */ uc) => uc.nome), ritmo });
         const r = await cacar({
+            aoEsperar: vivo.proxima,
             pausaPedidaMs: ritmo.faltaMs, choques: lerChoques(config),
             ucs: config.unidadesCurriculares, registoDe: nome => estado.ucs[nome],
             abrir: () => abrirSessao({ config, estado, simular, outrasUCs, log, ritmo, aoAbrir: b => { browser = b; } }),
@@ -202,6 +209,7 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
         return r;
     } finally {
         clearInterval(vigiaDoPai);
+        vivo.terminar();
         shutdown.remover();
     }
 }
