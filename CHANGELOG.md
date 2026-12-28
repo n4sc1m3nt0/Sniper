@@ -14,6 +14,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **A demonstração do site** acompanha: a mesma grelha, as mesmas cores e os mesmos textos, em computador e em telemóvel.
 - **Corrido:** `npm run check` inteiro (2178 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1629 da `cli/`, com a cobertura dela; o build do site; 18 erros postos de propósito: 15 apanhados à primeira e os outros 3 com os testes que se juntaram depois. A demonstração foi vista no browser, em computador e em telemóvel.
 - **Não corrido:** o iA contra o site real, e o instalador numa máquina nova.
+- **Publicada no beta** a 28 de dezembro de 2026, com o site: assinada e conferida pelo URL público. As notas por email não foram enviadas.
 
 ## Round 559 — a demonstração do sniper no site, com o assistente de arranque (só o site)
 
