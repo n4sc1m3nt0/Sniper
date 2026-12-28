@@ -17,12 +17,12 @@ const REGISTO = [
     `${T(-500)}   [Análise Matemática I] Inscrições ainda fechadas.`,
     `${T(300)}   [Análise Matemática I] Coluna "Inscrever" detetada! A tentar inscrever...`,
     `${T(380)}   [Análise Matemática I] A tentar a turma TP1...`,
-    `${T(520)}   Selecionei a checkbox de "Inscrever" da turma "TP1" (confirmado: só esta está marcada na tabela).`,
-    `${T(560)}   [DRY RUN] Não cliquei realmente em "Gravar".`,
+    `${T(520)}   Marcada a caixa de "Inscrever" da turma "TP1" (confirmado: só esta está marcada na tabela).`,
+    `${T(560)}   [DRY RUN] Sem clique em "Gravar".`,
     `${T(1100)}   [Estruturas Discretas] Coluna "Inscrever" detetada! A tentar inscrever...`,
     `${T(1120)}   [Estruturas Discretas] Coluna "Inscrever" detetada! A tentar inscrever...`,
     `${T(1150)}   [Estruturas Discretas] A tentar a turma TP1...`,
-    `${T(1280)}   [DRY RUN] Não cliquei realmente em "Gravar".`,
+    `${T(1280)}   [DRY RUN] Sem clique em "Gravar".`,
     'uma linha sem hora',
     `${T(1300)}   [Introdução à Programação e Resolução de Problemas] Inscrições ainda fechadas.`
 ];
@@ -39,8 +39,8 @@ test('F1: do registo sai, por UC, quando foi detetada e quando ficou pronta a gr
 
 test('F1: o «[DRY RUN]» conta para a última UC que se estava a tentar, e só o primeiro de cada UC', () => {
     const m = medicoesDoRegisto([
-        `${T(100)}   [A] A tentar a turma TP1...`, `${T(200)}   [DRY RUN] Não cliquei realmente em "Gravar".`,
-        `${T(900)}   [DRY RUN] Não cliquei realmente em "Gravar".`
+        `${T(100)}   [A] A tentar a turma TP1...`, `${T(200)}   [DRY RUN] Sem clique em "Gravar".`,
+        `${T(900)}   [DRY RUN] Sem clique em "Gravar".`
     ], ['A']);
     assert.equal(m[0].prontaEm, ABRE + 200);
     assert.equal(m[0].detetadaEm, null);

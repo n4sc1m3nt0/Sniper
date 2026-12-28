@@ -35,7 +35,7 @@ test('de «só avisar» para «inscrever» a meio: recomeça logo com a ordem no
     const r = await procurar(['avisar', 'inscrever'], [CODIGO_ORDENS_NOVAS, 0]);
     assert.deepEqual(r.ordens, [[], ['--inscrever']]);
     assert.equal(r.pausas, 0);
-    assert.match(r.linhas.join('\n'), /mudou.*passo a inscrever-te/i);
+    assert.match(r.linhas.join('\n'), /mudou.*inscrição quando abrir/i);
     assert.equal(r.fim, 'tempo');
 });
 

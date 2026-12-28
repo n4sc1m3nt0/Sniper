@@ -180,7 +180,7 @@ test('D72: se o push da desistência lança, desiste na mesma e fica no registo'
     const c = montar({ passos: [{ falhas: SEM_CORRENTE }], prazoMs: 2 * MIN, desistenciaLanca: true });
     const r = await esperarCondicoesDeArranque(c.deps);
     assert.equal(r.ok, false);
-    assert.ok(c.linhas.some(l => /desist/i.test(l) && /ntfy em baixo/.test(l)), JSON.stringify(c.linhas));
+    assert.ok(c.linhas.some(l => /fim da espera/i.test(l) && /ntfy em baixo/.test(l)), JSON.stringify(c.linhas));
 });
 
 test('D72: o ciclo passa o 2.º aviso ao módulo e o documento diz que há um 2.º push', () => {

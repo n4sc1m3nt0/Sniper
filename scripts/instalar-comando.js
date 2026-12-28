@@ -11,6 +11,7 @@ const path = require('node:path');
 
 const MARCA = '# sniper: escrito por scripts/instalar-comando.js do Sniper';
 const MARCA_DO_PATH = '# Sniper: o comando «sniper» (scripts/instalar-comando.js)';
+const ESCREVE_SNIPER = 'Para abrir o sniper, escreve sniper num terminal.';
 const LINHA_DO_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 
 /** Um caminho entre plicas, para o sh: a plica fecha, escapa-se e reabre (`'\''`). */
@@ -50,7 +51,7 @@ function ficheiroDoShell({ casa, shell, plataforma }) {
 
 /**
  * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, plataforma?: string, node?: string }} [p]
- * @returns {{ lancador: string | null, ficheiroDoShell: string | null, pathMudado: boolean, mensagens: string[] }}
+ * @returns {{ lancador: string | null, ficheiroDoShell: string | null, pathMudado: boolean, mensagens: string[], dica?: string }}
  */
 function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, plataforma = process.platform, node = process.execPath } = {}) {
     if (plataforma === 'win32') {
@@ -59,7 +60,7 @@ function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     const pasta = path.join(casa, '.local', 'bin');
     const lancador = path.join(pasta, 'sniper');
     if (fs.existsSync(lancador) && !fs.readFileSync(lancador, 'utf8').includes(MARCA)) {
-        throw new Error(`${lancador} já existe e não é do sniper: não escrevo por cima. Muda-lhe o nome e volta a correr «npm run comando».`);
+        throw new Error(`${lancador} já existe e não é do sniper. Muda-lhe o nome e volta a correr «npm run comando».`);
     }
     fs.mkdirSync(pasta, { recursive: true });
     const temporario = `${lancador}.${process.pid}.tmp`;
@@ -69,7 +70,7 @@ function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(
 
     const mensagens = [`Comando «sniper» instalado em ${lancador}.`];
     const noPath = (env.PATH || '').split(path.delimiter).some(p => p && path.resolve(p) === pasta);
-    if (noPath) return { lancador, ficheiroDoShell: null, pathMudado: false, mensagens: [...mensagens, 'Para abrir o sniper, escreve sniper num terminal.'] };
+    if (noPath) return { lancador, ficheiroDoShell: null, pathMudado: false, mensagens: [...mensagens, ESCREVE_SNIPER], dica: ESCREVE_SNIPER };
 
     const ficheiro = ficheiroDoShell({ casa, shell: env.SHELL, plataforma });
     if (!ficheiro) {
@@ -83,8 +84,8 @@ function instalarComando({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         fs.appendFileSync(ficheiro, `${separador}\n${MARCA_DO_PATH}\n${LINHA_DO_PATH}\n`);
         pathMudado = true;
     }
-    mensagens.push(`Abre um terminal novo e escreve sniper (o ${path.basename(ficheiro)} já sabe onde ele está).`);
-    return { lancador, ficheiroDoShell: ficheiro, pathMudado, mensagens };
+    const dica = 'Abre um terminal novo e escreve sniper.';
+    return { lancador, ficheiroDoShell: ficheiro, pathMudado, mensagens: [...mensagens, dica], dica };
 }
 
 if (require.main === module) {
@@ -94,14 +95,15 @@ if (require.main === module) {
         try {
             const { trazerDados, avisoDaAutomacao } = require('./dados-do-dono.js');
             const trazidos = trazerDados({ destino });
-            if (trazidos) console.log(`Trouxe da versão ${trazidos.versao} a tua conta e a tua configuração: ${trazidos.copiados.join(', ')}.`);
+            if (trazidos) console.log(`Conta e configuração trazidas da versão ${trazidos.versao}.`);
             // Só no instalador: o «sniper atualizar» muda a automação logo a seguir.
             const aviso = process.env.SNIPER_INSTALADOR === '1' ? avisoDaAutomacao({ destino }) : null;
             if (aviso) console.log(aviso);
         } catch (erro) {
             console.error(`sniper: ${erro instanceof Error ? erro.message : String(erro)}`);
         }
-        for (const linha of instalarComando().mensagens) console.log(linha);
+        const { mensagens, dica } = instalarComando();
+        for (const linha of mensagens) if (linha !== dica || process.env.SNIPER_INSTALADOR !== '1') console.log(linha); // o instalador diz no fim como se abre
     } catch (erro) {
         console.error(`sniper: ${erro instanceof Error ? erro.message : String(erro)}`);
         process.exit(1);

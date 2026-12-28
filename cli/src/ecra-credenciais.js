@@ -72,7 +72,7 @@ export function EcraCredenciais({ modo, hora = '', passo, codigo = '', detalhe =
     else if (passo === 'feito') corpo = [linha('feito', h(Text, { color: T.sucesso }, '✓ Credenciais guardadas no .env.'))];
     else {
         const frase = fraseDoMotivo(detalhe);
-        corpo = [linha('erro', h(Text, { color: T.vermelho }, `✗ Não consegui escrever o .env (${codigo}). Nada foi alterado.`)),
+        corpo = [linha('erro', h(Text, { color: T.vermelho }, `✗ Não foi possível escrever o .env (${codigo}). Nada foi alterado.`)),
             ...(frase ? [linha('motivo', h(Text, { color: T.texto }, frase)), linha('como', h(Text, { color: T.secundario }, 'Carrega em Enter para voltar e escreve outra vez o utilizador e a palavra-passe.'))] : [])];
     }
     return h(Box, raizDoEcra({ colunas, linhas }),

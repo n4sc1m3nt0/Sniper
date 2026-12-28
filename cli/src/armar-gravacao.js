@@ -45,20 +45,20 @@ export function linhasDoPedido({ horaH, horasPorUc = [], conta, automacao }) {
         ...porUc,
         { chave: 'conta', texto: limpo(`Conta: ${limpo(conta?.utilizador, 60)}`, MAXIMO_DA_LINHA) },
         { chave: 'sozinho', texto: automacao
-            ? 'O bot grava sozinho na hora H, com o Mac ligado à corrente.'
-            : 'A automação do computador não está ligada: o bot só grava a sério se o agendador correr à hora H.' },
+            ? 'O sniper grava sozinho na hora H, com o Mac ligado à corrente.'
+            : 'A automação do computador não está ligada: o sniper só grava a sério se o agendador correr à hora H.' },
         { chave: 'pedido', texto: 'Escreve sim e carrega em Enter para armar. Qualquer outra resposta deixa em simulação.' }
     ];
 }
 
 const FRASES_DA_FALHA = {
-    'sem-confirmacao': 'Não escrevi nada: faltou o «sim». O .env ficou como estava, em simulação.',
-    'sem-env': 'Não encontrei o .env, por isso não armei. Não existe ficheiro para mudar: continua em simulação.',
-    'sem-credenciais': 'O .env não tem a conta completa, por isso não armei. O .env ficou como estava, em simulação.',
-    'sem-permissao': 'Não tenho permissão para escrever o .env. O .env ficou como estava.',
-    'sem-espaco': 'Não há espaço para escrever o .env. O .env ficou como estava.',
-    'erro-de-leitura': 'Não consegui ler o .env. O .env ficou como estava.',
-    'erro-de-escrita': 'Não consegui escrever o .env. O .env ficou como estava.'
+    'sem-confirmacao': 'Faltou o «sim»: continua em simulação.',
+    'sem-env': 'Falta o ficheiro .env: continua em simulação.',
+    'sem-credenciais': 'O .env não tem a conta completa: continua em simulação.',
+    'sem-permissao': 'Sem permissão para escrever o .env, que ficou como estava.',
+    'sem-espaco': 'Sem espaço para escrever o .env, que ficou como estava.',
+    'erro-de-leitura': 'Não foi possível ler o .env, que ficou como estava.',
+    'erro-de-escrita': 'Não foi possível escrever o .env, que ficou como estava.'
 };
 
 /** Uma frase fixa por código; qualquer outra coisa (um código estranho, um motivo bruto, lixo) cai na frase da escrita, nunca entra no texto. */

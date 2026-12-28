@@ -22,7 +22,7 @@ function fluxo(extra = {}) {
 /** As linhas de texto do aviso: as que não estão vazias entre o título e o campo do «sim». */
 const linhasDoAviso = quadro => {
     const l = quadro.split('\n').map(x => x.trim());
-    const de = l.findIndex(x => x.includes('Autopiloto · site real'));
+    const de = l.findIndex(x => x.includes('iA · site real'));
     const ate = l.findIndex(x => x.includes('Escreve sim'));
     return l.slice(de + 1, ate).filter(Boolean);
 };
@@ -32,9 +32,9 @@ test('o aviso abre em três linhas: entra no site real, só lê a lista, cada es
     const q = quadro();
     assert.equal(linhasDoAviso(q).length, 3, `eram:\n${linhasDoAviso(q).join('\n')}`);
     const junto = q.replace(/\s+/g, ' ');
-    assert.match(junto, /entra no InforEstudante a sério/);
-    assert.match(junto, /só lê a lista de UCs/);
-    assert.match(junto, /cada escrita.*«sim» próprio/i);
+    assert.match(junto, /entra no InforEstudante com a tua conta/);
+    assert.match(junto, /só lê as tuas UCs: não inscreve em nada/);
+    assert.match(junto, /Cada passo que escreve pede o teu «sim»/);
     assert.doesNotMatch(junto, /não escreve nada/i, 'D325: nunca promete que não escreve nada');
     assert.doesNotMatch(junto, /Recusa se o agendador/);
     assert.doesNotMatch(junto, /Controlo manual avançado/);

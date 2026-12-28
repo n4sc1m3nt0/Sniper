@@ -163,7 +163,7 @@ test('os argumentos: por omissão só avisa, e um engano não passa em silêncio
     assert.equal(lerArgumentos(['--intervalo-segundos', '1']).intervaloSegundos, 30, 'o mínimo do vigia');
     assert.equal(lerArgumentos(['--dias', '400']).dias, 30);
     assert.throws(() => lerArgumentos(['--dias']), /número/);
-    assert.throws(() => lerArgumentos(['--inscreve']), /Não conheço/);
+    assert.throws(() => lerArgumentos(['--inscreve']), /Opção desconhecida/);
 });
 
 test('a abertura por vir: uma no futuro trava a caça, uma que passou não', () => {
@@ -234,7 +234,7 @@ test('contra o mock: sem o «sim», ou em simulação, nada se grava e o estado 
         assert.deepEqual(gravadas(r), []);
         assert.equal(r.estado, null);
     }
-    assert.match(soAvisa.texto, /só aviso, não te inscrevo/);
+    assert.match(soAvisa.texto, /só com aviso, sem inscrição/);
     assert.match(simula.texto, /SIMULAÇÃO/);
     assert.match(simula.texto, /em simulação/);
 });

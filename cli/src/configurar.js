@@ -7,7 +7,7 @@ import { lancarEnsaio, semHora } from './ensaio.js';
 
 export const SCRIPT_DO_CONFIGURAR = fileURLToPath(new URL('../../src/configurar-cli.js', import.meta.url));
 
-const PROPOSTA = /^Proposta com (\d+) UC\(s\) escrita em (.+)\.$/;
+const PROPOSTA = /^Proposta com (\d+) UCs? escrita em (.+)\.$/;
 const AVISO = /^ {2}AVISO: (.+)$/;
 const ERRO = /^Erro: (.+)$/;
 const AGENDADOR_ATIVO = /^O agendador está em execução/;

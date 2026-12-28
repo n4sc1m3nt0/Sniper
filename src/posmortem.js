@@ -5,6 +5,8 @@
  */
 
 /** Menor número = mais urgente. */
+const { contar } = require('./plural');
+
 /** @type {Record<string, number>} */
 const URGENCIA = { incerta: 0, falhada: 1, parcial: 2, pendente: 3 };
 
@@ -41,7 +43,7 @@ function posMortem({ resultados = [], pedidos = [] }) {
     const pedidosComProblema = pedidos.filter(p => p.erro || p.status == null || p.status >= 400).length;
     const linhas = ['## Pós-mortem', ''];
     if (!resultados.length) {
-        linhas.push('Sem resultados para analisar: não sei se correu bem ou mal.');
+        linhas.push('Sem resultados para analisar.');
         return { texto: `${linhas.join('\n')}\n`, acoes: [], pedidosComProblema };
     }
     const analisadas = resultados.map(r => ({ r, cat: categoria(r) }));
@@ -51,11 +53,11 @@ function posMortem({ resultados = [], pedidos = [] }) {
         .sort((a, b) => URGENCIA[a.cat] - URGENCIA[b.cat])
         .map(a => ({ uc: String(a.r.uc), categoria: a.cat, acao: acaoPara(a.cat, a.r) }));
     const confirmadas = analisadas.filter(a => a.cat === 'confirmada').length;
-    linhas.push(`Resumo: ${confirmadas} confirmada(s), ${simuladas.length} simulada(s), ${acoes.length} por resolver.`);
+    linhas.push(`Resumo: ${contar(confirmadas, 'confirmada')}, ${contar(simuladas.length, 'simulada')}, ${acoes.length} por resolver.`);
     if (simuladas.length) {
         linhas.push('', `Simulação: ${simuladas.map(a => a.r.uc).join(', ')}. Nada foi gravado; não conta como inscrição.`);
     }
-    if (pedidosComProblema) linhas.push('', `${pedidosComProblema} pedido(s) com erro ou HTTP >= 400 (ver «Pedidos mais lentos»).`);
+    if (pedidosComProblema) linhas.push('', `${contar(pedidosComProblema, 'pedido')} com erro ou HTTP >= 400 (ver «Pedidos mais lentos»).`);
     if (!acoes.length && !simuladas.length && !pedidosComProblema) {
         linhas.push('', 'Nada correu mal nesta execução.');
     } else if (acoes.length) {

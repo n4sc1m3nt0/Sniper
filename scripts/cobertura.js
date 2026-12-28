@@ -113,7 +113,7 @@ function main(argv, dizer = console.log, correr = spawnSync) {
         if (r.status !== 0) return r.status || 1; // testes vermelhos: não se avalia a cobertura
     }
     let medido;
-    try { medido = lerLcov(fs.readFileSync(ficheiroLcov, 'utf8'), daCli); } catch (err) { dizer(`Não consegui ler o relatório de cobertura: ${/** @type {Error} */ (err).message}`); return 1; }
+    try { medido = lerLcov(fs.readFileSync(ficheiroLcov, 'utf8'), daCli); } catch (err) { dizer(`Não foi possível ler o relatório de cobertura: ${/** @type {Error} */ (err).message}`); return 1; }
 
     if (argv.includes('--escrever')) {
         // R545: os testes da raiz também carregam ficheiros da `cli/`; o que essa corrida mediu deles não vale, e regravava-lhes os limiares

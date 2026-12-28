@@ -76,7 +76,7 @@ this file has no fingerprint and is not part of the fingerprint triple. Find an 
 - **Cinco ficheiros de código**, dois acima do limite (dito na D111): `escrever-env.js`, `fluxo-credenciais.js`, `ecra-arranque.js`, `app-estado.js` e `entrada.js`.
 - **Verificação por fora (D112):** `cli/test/escrever-env.test.js` e `cli/test/fluxo-credenciais.test.js` (15 testes; 115 → 130 na CLI) leem de volta com o `dotenv` do bot e com o `parseEnv`, em dez valores difíceis, e conferem permissões, resto do ficheiro, a falha do `rename` (sem temporário e original intacto) e que um segredo inventado nunca aparece em nenhum quadro nem na saída, também de ponta a ponta.
 - **Estragos de propósito:** 15; 13 apanhados à primeira; o do `chmod` **escapou por ser equivalente** (a máscara do sistema só retira permissões, por isso o `chmod` saiu) e um estrago ao campo escondido não tinha efeito (o campo não se volta a desenhar ao escrever), trocado por um que põe o segredo no ecrã de sucesso, apanhado.
-- **Atenção:** uma execução dos testes da raiz deu 1 falha em 490 que não consegui identificar (a saída não foi guardada); as quatro seguintes deram 490/490. A vigiar.
+- **Atenção:** uma execução dos testes da raiz deu 1 falha em 490 que não foi possível identificar (a saída não foi guardada); as quatro seguintes deram 490/490. A vigiar.
 - **README:** a linha do `npm run cli` descreve o fluxo e o que ele escreve.
 - **Não corri:** `ensaio`, macOS, Windows (o modo 600 não se aplica), nada num terminal real (G-10), nem o site real.
 

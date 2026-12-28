@@ -51,23 +51,23 @@ function turmasMelhores(uc, tuas) {
  * @returns {Decisao}
  */
 function decidirUC({ uc, naLista, registo }) {
-    if (naLista === null || naLista === undefined) return { acao: 'nada', turmas: [], motivo: 'não consegui ler esta UC na lista' };
+    if (naLista === null || naLista === undefined) return { acao: 'nada', turmas: [], motivo: 'não foi possível ler esta UC na lista' };
     const texto = String(naLista).replace(/\s+/g, ' ').trim();
     const tuas = codigosNoTexto(texto);
     const semTurma = texto === '' || /^[-–—]+$/.test(texto);
     if (semTurma) {
         if (resultadoConcluido({ ucs: { [uc.nome]: registo } }, uc.nome)) {
-            return { acao: 'avisar', turmas: turmasMelhores(uc, []), motivo: 'o sniper já te tinha inscrito aqui e a lista não mostra a turma: só aviso' };
+            return { acao: 'avisar', turmas: turmasMelhores(uc, []), motivo: 'o sniper já te tinha inscrito aqui e a lista não mostra a turma: só com aviso' };
         }
         return { acao: 'inscrever', turmas: turmasMelhores(uc, []), motivo: 'ainda não tens turma' };
     }
-    if (!tuas.length) return { acao: 'avisar', turmas: turmasMelhores(uc, []), motivo: `a lista mostra «${texto.slice(0, 40)}», que não reconheço: só aviso` };
+    if (!tuas.length) return { acao: 'avisar', turmas: turmasMelhores(uc, []), motivo: `a lista mostra «${texto.slice(0, 40)}», que o sniper não reconhece: só com aviso` };
 
     const porConfirmar = ['gravada', 'incerta'].includes(faseDe(registo));
     if (porConfirmar) {
         const esperadas = [...(registo.jaInscritas || []), ...(registo.tentativa || [])];
         if (registo.tentativa?.length && !registo.faltam?.length && esperadas.every((/** @type {string} */ c) => tuas.includes(c))) return { acao: 'confirmar', turmas: esperadas, motivo: 'a lista confirma a gravação que estava incerta' };
-        return { acao: 'avisar', turmas: turmasMelhores(uc, tuas), motivo: 'há uma gravação por confirmar: só aviso' };
+        return { acao: 'avisar', turmas: turmasMelhores(uc, tuas), motivo: 'há uma gravação por confirmar: só com aviso' };
     }
     // Uma UC com vários tipos que o próprio sniper deixou a meio (tem a TP, falta a PL): completa-a, sem tocar no que já lá está.
     const doSniper = new Set([...(registo?.parcial ? registo.turmas || [] : []), ...(registo?.jaInscritas || [])]);
@@ -135,8 +135,8 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
     const naoSeViu = (/** @type {UC} */ uc, /** @type {string} */ motivo) => {
         const n = (falhasDaUC.get(uc.nome) ?? 0) + 1;
         falhasDaUC.set(uc.nome, n);
-        if (n === 1) log(`[${uc.nome}] Não consegui ver esta UC: ${motivo}. Continuo com as outras.`);
-        if (n === FALHAS_ATE_AVISAR) porDizer.push([`Não consigo ver ${uc.nome}`, `Falhei ${n} vezes seguidas (${motivo.slice(0, 200)}). Continuo a tentar, mas vai vendo tu esta UC no InforEstudante.`]);
+        if (n === 1) log(`[${uc.nome}] Não foi possível ver esta UC: ${motivo}. As outras seguem.`);
+        if (n === FALHAS_ATE_AVISAR) porDizer.push([`Sem acesso a ${uc.nome}`, `Falhou ${n} vezes seguidas (${motivo.slice(0, 200)}). O sniper continua a tentar, mas vai vendo esta UC no InforEstudante.`]);
     };
     const emFalta = () => (semTurma.size ? ` Ainda sem turma: ${[...semTurma].join(', ')}.` : '');
 
@@ -188,11 +188,11 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
         if (d.acao === 'inscrever' && inscreverSozinho && !entregues.has(uc.nome)) {
             const n = recusas.get(uc.nome) || 0;
             if (n >= MAX_RECUSAS_SEGUIDAS) return visto;
-            log(`[${uc.nome}] Vaga em ${interessam.join(', ')}: vou inscrever-te.`);
+            log(`[${uc.nome}] Vaga em ${interessam.join(', ')}: a inscrever-te.`);
             const recusou = (/** @type {string} */ motivo) => {
                 recusas.set(uc.nome, n + 1);
                 log(`[${uc.nome}] Ainda não ficou: ${motivo}.`);
-                if (n + 1 === MAX_RECUSAS_SEGUIDAS) avisar(`Vaga por apanhar: ${uc.nome}`, `Tentei ${MAX_RECUSAS_SEGUIDAS} vezes a vaga em ${interessam.join(', ')} e não ficou (${motivo}). Tenta à mão no InforEstudante.`);
+                if (n + 1 === MAX_RECUSAS_SEGUIDAS) avisar(`Vaga por apanhar: ${uc.nome}`, `A vaga em ${interessam.join(', ')} foi tentada ${MAX_RECUSAS_SEGUIDAS} vezes e não ficou (${motivo}). Tenta à mão no InforEstudante.`);
             };
             let r;
             try { r = await comLimite(s.inscrever(uc), GRAVAR_UMA_UC_MS, 'inscrever'); } catch (erro) {
@@ -208,14 +208,14 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
                 avisar(`Vaga apanhada: ${uc.nome}`, r.simulado ? `Abriu vaga na turma ${r.turma}. Estás em simulação: nada foi gravado.` : `Estás inscrito na turma ${r.turma}.`);
             } else if (r.desistir && !MOTIVOS_PASSAGEIROS.has(r.motivo)) {
                 entregues.add(uc.nome);
-                avisar(`Confirma à mão: ${uc.nome}`, `Abriu vaga em ${interessam.join(', ')}, mas não te inscrevi: ${r.motivo}. Vê no InforEstudante.`);
+                avisar(`Confirma à mão: ${uc.nome}`, `Abriu vaga em ${interessam.join(', ')}, mas a inscrição não ficou confirmada: ${r.motivo}. Vê no InforEstudante.`);
             } else if (r.parcial) {
-                log(`[${uc.nome}] Ficou a meio: ${r.motivo}. Continuo à procura do que falta.`); // o aviso já o deu o motor de inscrição
+                log(`[${uc.nome}] Ficou a meio: ${r.motivo}. O sniper continua à procura do que falta.`); // o aviso já o deu o motor de inscrição
             } else recusou(r.motivo);
             await s.verConflitos?.(); // R546: só depois de avisar; é um pormenor e pode demorar
         } else if (novas.length) {
             log(`[${uc.nome}] Vaga em ${novas.join(', ')}.`);
-            avisar(`Vaga disponível: ${uc.nome}`, `Abriu vaga em ${novas.join(', ')} (${d.motivo}). Não mexi em nada: a decisão é tua.${folga ? ` Deixo a tua conta livre durante ${Math.round(folga / 60_000)} minutos, para entrares à vontade.` : ''}`);
+            avisar(`Vaga disponível: ${uc.nome}`, `Abriu vaga em ${novas.join(', ')} (${d.motivo}). Nada foi alterado: a decisão é tua.${folga ? ` A tua conta fica livre durante ${Math.round(folga / 60_000)} minutos, para entrares à vontade.` : ''}`);
             avisouAgora = true;
         }
         return visto;
@@ -249,7 +249,7 @@ async function cacar({ ucs, registoDe, abrir, inscreverSozinho, simular, interva
                     avisar('A caça às vagas parou', 'O InforEstudante recusou o login duas vezes. Confirma a tua conta no sniper e volta a ligar a caça.');
                     return { fim: 'login', apanhadas };
                 }
-                if (falhas === FALHAS_ATE_AVISAR) avisar('A caça às vagas está sem ver o site', `Falhei ${falhas} voltas seguidas. Continuo a tentar; a última: ${mensagem.slice(0, 200)}`);
+                if (falhas === FALHAS_ATE_AVISAR) avisar('A caça às vagas está sem ver o site', `Falharam ${falhas} voltas seguidas. O sniper continua a tentar; a última: ${mensagem.slice(0, 200)}`);
             }
             if (umaVez) return { fim: 'uma-vez', apanhadas };
             if (agora() >= limite) {

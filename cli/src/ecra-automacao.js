@@ -14,8 +14,8 @@ import { limparLinha } from './ensaio.js';
 const PEDIDO_DO_SIM = 'sim';
 const PEDIDO_DE_REMOVER = 'remover';
 const FRASE_DA_FALHA = {
-    logs: 'Não consegui criar a pasta dos registos.', plist: 'Não consegui escrever o ficheiro do agente.', validar: 'O macOS recusou o ficheiro do agente.',
-    carregar: 'Não consegui carregar o agente.'
+    logs: 'Não foi possível criar a pasta dos registos.', plist: 'Não foi possível escrever o ficheiro do agente.', validar: 'O macOS recusou o ficheiro do agente.',
+    carregar: 'Não foi possível carregar o agente.'
 };
 const SIMBOLO = { feito: ['✓', T.sucesso], 'por-fazer': ['○', T.secundario], falhou: ['✗', T.vermelho] };
 
@@ -52,7 +52,7 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
         modo === 'gravacao'
             ? h(Box, { key: 'modo', paddingX: 1 }, h(Text, { color: T.vermelho, bold: true, wrap: 'wrap' }, 'GRAVAÇÃO REAL: o agendador vai inscrever a sério na hora H (o .env está em gravação real).'))
             : linha('modo', T.secundario, 'Em simulação o agendador não grava nada. O modo muda no .env, não aqui.'),
-        linha('nota', T.secundario, 'Deixa o Mac ligado à corrente e com a tampa aberta; o macOS pede a palavra-passe do administrador numa janela sua.'),
+        linha('nota', T.secundario, 'Deixa o Mac ligado à corrente e com a tampa aberta. O macOS vai pedir a palavra-passe do administrador.'),
         ...(ja.length && !comPainel ? [h(Box, { key: 'ja', paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.secundario }, 'Já no computador:  ',
             ...ja.map(([nome, ok], i) => h(Text, { key: nome }, i ? '  ' : '', h(Text, { color: ok ? T.sucesso : T.secundario }, ok ? '✓ ' : '○ '), nome))))] : []),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, `Escreve ${PEDIDO_DO_SIM} e carrega em Enter para instalar${podeRemover ? ` (ou ${PEDIDO_DE_REMOVER} para tirar)` : ''}: `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
@@ -60,7 +60,7 @@ function Plano({ dados, modo, texto, cursor = texto.length, podeRemover, interio
 }
 
 function Fim({ resultado, qual, plano, interior }) {
-    if (resultado.ok && qual === 'remover') return [titulo('Automação removida', interior), linha('r', T.sucesso, 'Removi o agente e cancelei o despertar do Mac. O agendador já não arranca sozinho.')];
+    if (resultado.ok && qual === 'remover') return [titulo('Automação removida', interior), linha('r', T.sucesso, 'O agendador já não arranca sozinho e o Mac já não acorda para as inscrições.')];
     if (resultado.ok) return [
         titulo('Pronto', interior),
         ...plano.passos.map((p, i) => passo(`p${i}`, 'feito', p.texto)),
@@ -75,7 +75,7 @@ function Fim({ resultado, qual, plano, interior }) {
         ...plano.passos.map((p, i) => passo(`p${i}`, falhou < 0 ? 'por-fazer' : i < falhou ? 'feito' : i === falhou ? 'falhou' : 'por-fazer', p.texto)),
         resultado.passo === 'despertar'
             ? linha('f', T.aviso, 'O agente ficou instalado e a correr; só o despertar do Mac falhou (cancelaste a janela do macOS?). Volta a abrir este ecrã e tenta outra vez.')
-            : linha('f', T.vermelho, qual === 'remover' ? 'Não consegui remover a automação por completo.' : FRASE_DA_FALHA[resultado.passo] ?? 'Não consegui instalar a automação.'),
+            : linha('f', T.vermelho, qual === 'remover' ? 'Não foi possível remover a automação por completo.' : FRASE_DA_FALHA[resultado.passo] ?? 'Não foi possível instalar a automação.'),
         ...(resultado.passo === 'despertar' && qual !== 'remover' && Array.isArray(resultado.despertaresAgendados)
             ? [linha('ficaram', T.texto, resultado.despertaresAgendados.length ? `Só ficaram agendados: ${listaDe(resultado.despertaresAgendados)}.` : 'Nenhum despertar ficou agendado.')] : []),
         ...(motivo ? [linha('motivo', T.secundario, motivo)] : [])
@@ -137,7 +137,7 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
     const esq = comPainel ? colunas - DIREITA - 1 : colunas;
     let corpo;
     let teclas = [['Esc', 'volta'], ['Ctrl+C', 'sair']];
-    if (!dados) corpo = [titulo('Automação', interior), linha('erro', T.vermelho, 'Não consegui ler o estado do computador.')];
+    if (!dados) corpo = [titulo('Automação', interior), linha('erro', T.vermelho, 'Não foi possível ler o estado do computador.')];
     else if (!plano.ok) corpo = [titulo('Automação', interior), linha('motivo', T.aviso, plano.motivo)];
     else if (fase === 'a-correr') {
         corpo = [titulo(qual.current === 'remover' ? 'Automação · a remover' : 'Automação · a instalar', interior),

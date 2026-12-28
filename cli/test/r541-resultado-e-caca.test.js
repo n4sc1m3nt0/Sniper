@@ -49,11 +49,11 @@ test('541: só avisar corre logo e sem argumentos; inscrever só com o «sim» e
 test('541: a caça diz o modo em que vai correr, e a real a sério', () => {
     const pedir = seguir(BAIXO, ENTER);
     const ver = (props, caca) => lido(render(h(EcraVagas, { ...TAM, ...props, caca })).lastFrame());
-    assert.match(ver({}, pedir), /SIMULAÇÃO: .*não grava nada/u);
+    assert.match(ver({}, pedir), /Em simulação .*sem gravar nada/u);
     assert.doesNotMatch(ver({}, pedir), /GRAVAÇÃO REAL:/u);
     assert.match(ver({ modo: 'gravacao' }, pedir), /GRAVAÇÃO REAL: .*inscreve-te na tua conta sem voltar a perguntar/u);
     assert.match(ver({}, pedir), /Nunca troca uma turma que já tens/u);
-    assert.match(ver({}, reduzirCaca(pedir, ENTER)), /faltou o «sim»/u);
+    assert.match(ver({}, reduzirCaca(pedir, ENTER)), /faltou o «sim»/iu);
     assert.match(ver({}, CACA_INICIAL), /Só avisar.*Inscrever-me/u);
     assert.doesNotMatch(ver({ colunas: 30, linhas: 5 }, CACA_INICIAL), /Só avisar/u);
 });
@@ -78,14 +78,14 @@ test('541: o resultado mostra cada UC, o porquê e a semana', () => {
     assert.match(t, /Tens turma em 1 de 2 UCs\. Falta apanhar 1/u);
     assert.match(t, /✓ Análise Matemática TP1 1\.ª escolha/u);
     assert.match(t, /✗ Bases de Dados sem turma sem vagas/u);
-    assert.match(t, /A tua semana.*09h AM TP1/u);
+    assert.match(t, /A tua semana.*09 ▌AM TP1/u);
     assert.match(t, /v caça às vagas/u);
     assert.doesNotMatch(ver(RESULTADO, { janela: true }), /v caça às vagas/u);
-    assert.match(ver({ ...RESULTADO, itens: [RESULTADO.itens[0]], porCacar: 0 }), /Tens turma em todas as 1 UCs/u);
+    assert.match(ver({ ...RESULTADO, itens: [RESULTADO.itens[0]], porCacar: 0 }), /Tens turma na tua UC\./u);
     assert.match(ver({ ...RESULTADO, inscritas: 0, porCacar: 0, semana: [], itens: [{ uc: 'A', turmas: [], situacao: 'simulado', detalhe: 'nada foi gravado' }] }), /Foi uma simulação: nada ficou gravado/u);
-    assert.match(ver({ ...RESULTADO, inscritas: 0, porCacar: 0, itens: [{ uc: 'A', turmas: [], situacao: 'por confirmar', detalhe: 'x' }] }), /Tens turma em 0 de 1 UCs\. /u);
-    const erro = ver({ erro: 'Não consegui ler.' });
-    assert.match(erro, /Não consegui ler\./u);
+    assert.match(ver({ ...RESULTADO, inscritas: 0, porCacar: 0, itens: [{ uc: 'A', turmas: [], situacao: 'por confirmar', detalhe: 'x' }] }), /Tens turma em 0 de 1 UC\. /u);
+    const erro = ver({ erro: 'Não foi possível ler.' });
+    assert.match(erro, /Não foi possível ler\./u);
     assert.doesNotMatch(erro, /caça às vagas|calendário/u);
     assert.doesNotMatch(ver(RESULTADO, { colunas: 30, linhas: 5 }), /Análise/u);
 });
@@ -134,7 +134,7 @@ test('541: a leitura junta os três ficheiros; uma que falha dá uma frase fixa,
 test('541: guardar o calendário diz onde ficou; sem horas não escreve; se falha, di-lo', () => {
     assert.match(guardarCalendario(RESULTADO, { escrever: () => 'outputs/horario-final.ics' }), /outputs\/horario-final\.ics/u);
     assert.match(guardarCalendario({ datadas: [] }, { escrever: () => assert.fail('não devia escrever') }), /não há calendário/u);
-    assert.equal(guardarCalendario(RESULTADO, { escrever: () => { throw new Error('x'); } }), 'Não consegui guardar o calendário.');
+    assert.equal(guardarCalendario(RESULTADO, { escrever: () => { throw new Error('x'); } }), 'Não foi possível guardar o calendário.');
 });
 
 test('541: r abre o resultado no estado, na ajuda e nos detalhes, também perto da hora H; o trilho mostra o caminho', () => {

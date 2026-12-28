@@ -16,7 +16,7 @@ function eOPontoDeArranque(argv1) {
 if (eOPontoDeArranque(process.argv[1])) {
     let argv = process.argv.slice(2);
     try { argv = fixarRaizDoProjeto({ argv }); } catch { // C2: sem a raiz do projeto a CLI não sabe onde estão o `.env` nem o registo
-        process.stderr.write('Não consegui entrar na pasta do projeto: a CLI não arranca fora dela.\n');
+        process.stderr.write('Não foi possível entrar na pasta do projeto: a CLI não arranca fora dela.\n');
         process.exit(1);
     }
     // R543: fecha os ficheiros do dono que versões antigas deixaram abertos. Nunca impede a CLI de abrir, nem numa instalação incompleta.

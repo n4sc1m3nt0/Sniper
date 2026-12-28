@@ -281,7 +281,7 @@ async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
         // Não abortamos aqui (ao contrário de `selecionarTurma` para códigos
         // de turma) porque duas UCs com nomes verdadeiramente ambíguos são
         // muito mais raras — mas fica registado para se poder confirmar.
-        log(`  ATENÇÃO: encontrei ${linhasValidas.length} linhas diferentes que parecem corresponder ao nome "${uc.nome}" — a usar a primeira. Confirma que não há duas UCs com nomes parecidos na lista.`);
+        log(`  ATENÇÃO: há ${linhasValidas.length} linhas diferentes que parecem corresponder ao nome "${uc.nome}" — a usar a primeira. Confirma que não há duas UCs com nomes parecidos na lista.`);
     }
 
     await vezDeConsultar(page);

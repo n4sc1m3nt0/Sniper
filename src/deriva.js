@@ -1,3 +1,4 @@
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -70,7 +71,7 @@ async function main() {
             await navegarComRetries(pagina, `${base}/nonio/`, () => {});
             await irParaListaDeInscricoes(pagina);
         }
-        console.log(`Deriva estrutural: ${falhas ? `${falhas} divergência(s)` : 'sem divergências'}.`);
+        console.log(`Deriva estrutural: ${falhas ? `${contar(falhas, 'divergência')}` : 'sem divergências'}.`);
         return falhas ? 1 : 0;
     } finally { await browser.close(); }
 }

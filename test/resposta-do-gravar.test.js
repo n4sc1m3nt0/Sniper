@@ -12,10 +12,10 @@ const RAIZ = path.join(__dirname, '..');
 test('sessão expirada fica incerta (R546: a lista decide); conflito de horário com várias turmas pára a UC', () => {
     const sessao = decidirRespostaDoGravar('sessao_expirada', { varias: false });
     assert.equal(sessao.acao, 'incerta');
-    assert.equal(sessao.motivo, 'a sessão expirou ao gravar; entro outra vez e confiro a lista antes de repetir');
+    assert.equal(sessao.motivo, 'a sessão expirou ao gravar; novo login, e a lista confere-se antes de repetir');
     const conflito = decidirRespostaDoGravar('conflito_horario', { varias: true });
     assert.equal(conflito.acao, 'parar');
-    assert.equal(conflito.motivo, 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação');
+    assert.equal(conflito.motivo, 'o servidor recusou a gravação por conflito de horário; esta UC ficou parada para verificação');
 });
 
 test('vaga esgotada com uma só turma: tenta a próxima opção (não pára)', () => {
@@ -26,7 +26,7 @@ test('vaga esgotada com uma só turma: tenta a próxima opção (não pára)', (
 test('vaga esgotada com várias turmas no formulário: à 3.ª recusa pára e não tenta combinações às cegas', () => {
     const r = decidirRespostaDoGravar('vaga_esgotada', { varias: true, recusas: 2 });
     assert.equal(r.acao, 'parar');
-    assert.equal(r.motivo, 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não tento combinações às cegas');
+    assert.equal(r.motivo, 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não há combinações às cegas');
 });
 
 test('qualquer outra categoria (ou nenhuma) segue para a confirmação', () => {

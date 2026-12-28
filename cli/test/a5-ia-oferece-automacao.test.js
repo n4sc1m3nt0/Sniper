@@ -37,7 +37,7 @@ async function ate({ modoEnv = 'simulacao-escrita', dados = DADOS(), acao, semAu
     for (const l of PROPOSTA) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar(); await premir(ENTER); // Beta D4: a proposta não traz a hora H; Enter vazio deixa-a como está
     await escrever('sim'); await premir(ENTER);
-    f.pedido.aoLinha(escrito ? 'Config escrito. Cópia anterior: nenhuma.' : 'Não escrevi: config-invalida');
+    f.pedido.aoLinha(escrito ? 'Config escrito. Cópia anterior: nenhuma.' : 'Nada escrito: config-invalida');
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     return { quadro, premir, escrever, chamadas, sai: () => sai, terminou: () => terminou };
 }
@@ -84,7 +84,7 @@ test('com o campo do modo por responder (DRY_RUN=false) a automação só aparec
 test('uma falha mostra uma frase fixa e o passo; a do despertar diz que o agente ficou', async () => {
     const a = await ate({ acao: () => ({ ok: false, passo: 'plist', motivo: 'segredo\u001B[31m' }) });
     await a.escrever('sim'); await a.premir(ENTER); await esperar(200);
-    assert.match(a.quadro(), /Não consegui escrever o ficheiro do agente/);
+    assert.match(a.quadro(), /Não foi possível escrever o ficheiro do agente/);
     assert.doesNotMatch(a.quadro(), /\u001B/);
     const b = await ate({ acao: () => ({ ok: false, passo: 'despertar' }) });
     await b.escrever('sim'); await b.premir(ENTER); await esperar(200);

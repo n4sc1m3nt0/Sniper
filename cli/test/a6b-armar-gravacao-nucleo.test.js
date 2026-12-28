@@ -114,7 +114,7 @@ test('fraseDaFalhaAoArmar: uma frase fixa por código; um código desconhecido o
         const frase = fraseDaFalhaAoArmar(codigo);
         assert.ok(frase.length > 10, codigo);
         assert.ok(!frase.includes(codigo), `a frase de ${codigo} não repete o código`);
-        assert.match(frase, /\.env/);
+        if (codigo !== 'sem-confirmacao') assert.match(frase, /\.env/);
         assert.match(frase, /simulação|como estava/);
     }
     assert.notEqual(fraseDaFalhaAoArmar('sem-env'), fraseDaFalhaAoArmar('sem-credenciais'));

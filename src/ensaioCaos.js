@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Ensaio end-to-end isolado: executa o bot em DRY_RUN contra o mock local.
 // Nenhum pedido é enviado ao InforEstudante real e nenhuma inscrição é gravada.
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -114,7 +115,7 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js'), meu = 
         const resultados = /** @type {{ uc: string, sucesso: boolean, motivo?: string }[]} */ (JSON.parse(fs.readFileSync(ficheiroResultado, 'utf8')));
         const falhas = resultados.filter(item => !item.sucesso);
         if (falhas.length) throw new Error(`O bot não recuperou todas as UCs: ${falhas.map(x => `${x.uc}: ${x.motivo}`).join('; ')}`);
-        console.log(`Ensaio concluído: ${resultados.length} UC(s) simuladas; falhas HTTP 503 injetadas e recuperadas; nenhuma inscrição real foi submetida.`);
+        console.log(`Ensaio concluído: ${contar(resultados.length, 'UC simulada', 'UCs simuladas')}; falhas HTTP 503 injetadas e recuperadas; nenhuma inscrição real foi submetida.`);
     } finally {
         mock.kill('SIGTERM');
         await mockFechou;

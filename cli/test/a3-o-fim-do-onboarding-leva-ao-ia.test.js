@@ -54,10 +54,10 @@ test('sem conta: escrever a conta leva ao aviso do iA, sem lançar nada; o Esc d
         await m.premir('segredo-A3'); await m.premir(ENTER);
         assert.doesNotMatch(m.q(), /segredo-A3/);
         await m.premir(ENTER);
-        assert.match(m.q(), /Autopiloto · site real/);
+        assert.match(m.q(), /iA · site real/);
         assert.equal(m.f.lancamentos, 0);
         await m.premir(ESC);
-        assert.doesNotMatch(m.q(), /Autopiloto/);
+        assert.doesNotMatch(m.q(), /› iA|iA · /);
         assert.doesNotMatch(m.q(), /DEMONSTRAÇÃO/);
     } finally { m.a.unmount(); }
 });
@@ -67,11 +67,11 @@ test('com a conta completa, o Enter final do arranque abre o aviso do iA e o Esc
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.match(m.q(), /Autopiloto · site real/);
+        assert.match(m.q(), /iA · site real/);
         assert.equal(m.f.lancamentos, 0);
         await m.premir(ESC);
         assert.match(m.q(), /Alvos/);
-        assert.doesNotMatch(m.q(), /Autopiloto/);
+        assert.doesNotMatch(m.q(), /› iA|iA · /);
     } finally { m.a.unmount(); }
 });
 
@@ -81,7 +81,7 @@ test('sem o iA, o fim do onboarding é o de antes: sem conta vai ao Estado em de
         await noArranque(m);
         await m.premir(ENTER);
         assert.match(m.q(), /DEMONSTRAÇÃO/);
-        assert.doesNotMatch(m.q(), /Autopiloto/);
+        assert.doesNotMatch(m.q(), /› iA|iA · /);
     } finally { m.a.unmount(); }
 });
 
@@ -90,13 +90,13 @@ test('perto da hora H o iA não abre (D160): o fim do onboarding é o de antes',
     try {
         await noArranque(m);
         await m.premir(ENTER);
-        assert.doesNotMatch(m.q(), /Autopiloto/);
+        assert.doesNotMatch(m.q(), /› iA|iA · /);
     } finally { m.a.unmount(); }
 });
 
 test('a página «Como funciona» diz, em linguagem simples, que o sniper ajuda a preparar tudo, passo a passo, sem jargão', () => {
     const pagina = PAGINAS_DE_BOAS_VINDAS.find(p => p.nome === 'Como funciona');
     const texto = pagina.paragrafos.join('\n');
-    assert.match(texto, /O sniper ajuda-te a preparar tudo, passo a passo\./);
+    assert.match(texto, /Lê as tuas UCs e propõe o horário/);
     assert.doesNotMatch(texto, /\bD\d{2,3}\b|regras|modelo de linguagem|planeador/i);
 });

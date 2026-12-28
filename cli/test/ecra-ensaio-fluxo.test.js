@@ -98,7 +98,7 @@ test('o fluxo: a correr mostra a UC e o registo (sem a hora); no fim mostra o re
         falso.pedido.aoFim({ codigo: 0, sinal: null });
         await esperar();
         assert.match(quadro(), /Resumo do ensaio/);
-        assert.match(quadro(), /1 de 2 ensaiadas · 1 já inscrita\(s\) · 0 falha\(s\)/);
+        assert.match(quadro(), /1 de 2 ensaiadas · 1 já inscrita · 0 falhas/);
         assert.match(quadro(), /Nada foi inscrito/);
         await premir(ESC);
         assert.equal(falso.cancelamentos, 0, 'o processo já tinha acabado');
@@ -133,12 +133,12 @@ test('o fluxo: desmontar com o ensaio a correr pára-o (sair da app não deixa o
     assert.equal(falso.cancelamentos, 1);
 });
 
-test('o fluxo: um lançador que rebenta mostra «Não consegui arrancar», sem a mensagem do erro, e deixa voltar', async () => {
+test('o fluxo: um lançador que rebenta mostra «Não foi possível arrancar», sem a mensagem do erro, e deixa voltar', async () => {
     const { a, quadro, premir, terminou } = montarFluxo({ lancar: () => { throw new Error('/home/dono/segredo'); } });
     try {
         for (const c of 'sim') await premir(c);
         await premir(ENTER);
-        assert.match(quadro(), /Não consegui arrancar o ensaio/);
+        assert.match(quadro(), /Não foi possível arrancar o ensaio/);
         assert.doesNotMatch(quadro(), /segredo|\/home/);
         await premir(ESC);
         assert.equal(terminou(), 1);

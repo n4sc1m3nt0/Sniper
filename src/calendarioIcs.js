@@ -39,7 +39,7 @@ function lerCalendario(nome, raiz = '.') {
     if (info.isSymbolicLink()) return { estado: 'recusado', motivo: `${rotulo} é uma ligação simbólica; põe aí o ficheiro em si` };
     if (!info.isFile()) return { estado: 'recusado', motivo: `${rotulo} não é um ficheiro normal` };
     if (info.size > MAXIMO_DO_CALENDARIO) return { estado: 'recusado', motivo: `${rotulo} é grande demais (mais de ${MAXIMO_DO_CALENDARIO / 1024 / 1024} MiB)` };
-    try { return { estado: 'ok', texto: fs.readFileSync(ficheiro, 'utf8') }; } catch (_) { return { estado: 'recusado', motivo: `não consegui ler ${rotulo}` }; }
+    try { return { estado: 'ok', texto: fs.readFileSync(ficheiro, 'utf8') }; } catch (_) { return { estado: 'recusado', motivo: `não foi possível ler ${rotulo}` }; }
 }
 
 /**

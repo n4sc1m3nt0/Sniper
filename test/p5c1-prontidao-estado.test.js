@@ -132,7 +132,7 @@ test('as medidas guardadas viram as entradas da avaliação, com as contagens co
     const por = Object.fromEntries(r.itens.map(i => [i.id, i]));
     assert.equal(por.sessao.estado, 'verde');
     assert.equal(por.cadeias.estado, 'vermelho');
-    assert.match(por.cadeias.detalhe, /3 combinação/);
+    assert.match(por.cadeias.detalhe, /3 combinações/);
     assert.equal(por.alertas.estado, 'verde');
     assert.equal(por.proposta.estado, 'vermelho');
 });

@@ -30,21 +30,21 @@ function compararVersoes(a, b) {
 /** O BASE_URL de que o instalador vai buscar a release (a linha `BASE_URL="${SNIPER_BASE_URL:-…}"`). @param {string} texto */
 function baseUrlDoInstalador(texto) {
     const m = /^BASE_URL="\$\{SNIPER_BASE_URL:-(https:\/\/[^}"]+)\}"$/m.exec(texto);
-    if (!m) throw new Error('Não encontrei o BASE_URL no instalar.sh.');
+    if (!m) throw new Error('Falta o BASE_URL no instalar.sh.');
     return m[1];
 }
 
 /** A chave pública Ed25519 embutida no instalador (`CHAVE_OFICIAL='…'`). @param {string} texto */
 function chaveDoInstalador(texto) {
     const m = /^CHAVE_OFICIAL='(-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----)'$/m.exec(texto);
-    if (!m) throw new Error('Não encontrei a CHAVE_OFICIAL no instalar.sh.');
+    if (!m) throw new Error('Falta a CHAVE_OFICIAL no instalar.sh.');
     return `${m[1]}\n`;
 }
 
 /** A chave pública das nightlies (`CHAVE_NIGHTLY='…'`, R515, D424): só esta assina o canal nightly, e nunca outro. @param {string} texto */
 function chaveNightlyDoInstalador(texto) {
     const m = /^CHAVE_NIGHTLY='(-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----)'$/m.exec(texto);
-    if (!m) throw new Error('Não encontrei a CHAVE_NIGHTLY no instalar.sh.');
+    if (!m) throw new Error('Falta a CHAVE_NIGHTLY no instalar.sh.');
     return `${m[1]}\n`;
 }
 
@@ -69,7 +69,7 @@ function lerLatest(texto) {
 function instaladorDoCanal(texto, canal) {
     if (canal === 'stable') return texto;
     const linha = /^CANAL_POR_OMISSAO="stable"$/m;
-    if (!linha.test(texto)) throw new Error('o instalar.sh não tem a linha CANAL_POR_OMISSAO="stable": não sei fazer o instalador do canal.');
+    if (!linha.test(texto)) throw new Error('o instalar.sh não tem a linha CANAL_POR_OMISSAO="stable": o instalador do canal fica por fazer.');
     return texto.replace(linha, `CANAL_POR_OMISSAO="${canal}"`);
 }
 

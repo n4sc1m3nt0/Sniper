@@ -115,7 +115,7 @@ function textoDe(/** @type {string} */ valor) {
  */
 function lerData(valor, params) {
     const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(valor.trim());
-    if (!m) throw new Recusa(`data ou hora que não sei ler: «${valor.trim().slice(0, 40)}»`);
+    if (!m) throw new Recusa(`data ou hora por perceber: «${valor.trim().slice(0, 40)}»`);
     const diaInteiro = m[4] === undefined;
     const parede = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
     if (Number.isNaN(parede) || new Date(parede).getUTCMonth() !== +m[2] - 1) throw new Recusa(`data inexistente: «${valor.trim()}»`);
@@ -127,7 +127,7 @@ function lerData(valor, params) {
 /** Uma duração `P1W`, `P1D`, `PT1H30M`… em ms (um dia conta 24 horas). */
 function lerDuracao(/** @type {string} */ valor) {
     const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(valor.trim());
-    if (!m || !/\d/.test(valor)) throw new Recusa(`duração que não sei ler: «${valor.trim().slice(0, 40)}»`);
+    if (!m || !/\d/.test(valor)) throw new Recusa(`duração por perceber: «${valor.trim().slice(0, 40)}»`);
     const [semanas, dias, h, min, s] = m.slice(2).map(n => +(n || 0));
     return (m[1] === '-' ? -1 : 1) * (((semanas * 7 + dias) * 24 + h) * 3600 + min * 60 + s) * 1000;
 }
@@ -183,10 +183,10 @@ function lerRegra(valor, diaDoInicio) {
         if (!chave) continue;
         partes[chave.trim().toUpperCase()] = resto.join('=').trim();
     }
-    for (const chave of Object.keys(partes)) if (!CHAVES_DA_REGRA.has(chave)) throw new Recusa(`a regra de repetição usa ${chave}, que não sei expandir`);
-    if (partes.FREQ !== 'WEEKLY' && partes.FREQ !== 'DAILY') throw new Recusa(`só sei expandir repetições semanais e diárias (FREQ=WEEKLY ou FREQ=DAILY); esta é FREQ=${partes.FREQ || '?'}`);
+    for (const chave of Object.keys(partes)) if (!CHAVES_DA_REGRA.has(chave)) throw new Recusa(`a regra de repetição usa ${chave}, sem suporte`);
+    if (partes.FREQ !== 'WEEKLY' && partes.FREQ !== 'DAILY') throw new Recusa(`só há suporte para repetições semanais e diárias (FREQ=WEEKLY ou FREQ=DAILY); esta é FREQ=${partes.FREQ || '?'}`);
     const diaria = partes.FREQ === 'DAILY';
-    if (diaria && partes.BYDAY !== undefined) throw new Recusa('FREQ=DAILY com BYDAY (um filtro de dias) não sei expandir');
+    if (diaria && partes.BYDAY !== undefined) throw new Recusa('FREQ=DAILY com BYDAY (um filtro de dias) não tem suporte');
     if (partes.UNTIL !== undefined && partes.COUNT !== undefined) throw new Recusa('a regra de repetição tem UNTIL e COUNT ao mesmo tempo');
     const intervalo = partes.INTERVAL === undefined ? 1 : +partes.INTERVAL;
     if (!Number.isInteger(intervalo) || intervalo < 1) throw new Recusa(`INTERVAL inválido: «${partes.INTERVAL}»`);
@@ -199,7 +199,7 @@ function lerRegra(valor, diaDoInicio) {
     if (partes.BYDAY !== undefined) { // (só semanal: com FREQ=DAILY já foi recusado acima)
         dias = partes.BYDAY.split(',').map(d => {
             const dia = DIAS[/** @type {keyof typeof DIAS} */ (d.trim().toUpperCase())];
-            if (dia === undefined) throw new Recusa(`BYDAY=${partes.BYDAY} usa uma posição ou um dia que não sei expandir`);
+            if (dia === undefined) throw new Recusa(`BYDAY=${partes.BYDAY} usa uma posição ou um dia sem suporte`);
             return dia;
         });
         if (!dias.includes(diaDoInicio)) throw new Recusa('o dia do DTSTART não está no BYDAY da regra (o DTSTART e a regra não coincidem)');
@@ -310,10 +310,10 @@ function lerIcs(texto, opcoes) {
         try {
             if (/^CANCELLED$/i.test((primeiro(e, 'STATUS') || { valor: '' }).valor.trim())) continue;
             const rid = primeiro(e, 'RECURRENCE-ID');
-            if (rid && rid.params.RANGE) throw new Recusa('uma alteração «esta e as seguintes» (RECURRENCE-ID com RANGE=THISANDFUTURE) não sei aplicar');
+            if (rid && rid.params.RANGE) throw new Recusa('uma alteração «esta e as seguintes» (RECURRENCE-ID com RANGE=THISANDFUTURE) não tem suporte');
             if (!primeiro(e, 'DTSTART')) throw new Recusa('o evento não tem DTSTART');
-            if (e.get('RDATE')) throw new Recusa('o evento tem RDATE (datas soltas de repetição), que não sei expandir');
-            if (e.get('EXRULE')) throw new Recusa('o evento tem EXRULE, que não sei expandir');
+            if (e.get('RDATE')) throw new Recusa('o evento tem RDATE (datas soltas de repetição), sem suporte');
+            if (e.get('EXRULE')) throw new Recusa('o evento tem EXRULE, sem suporte');
             if ((e.get('RRULE') || []).length > 1) throw new Recusa('o evento tem mais de uma regra RRULE');
             const inicio = lerData(primeiro(e, 'DTSTART').valor, primeiro(e, 'DTSTART').params);
             if (/^TRANSPARENT$/i.test((primeiro(e, 'TRANSP') || { valor: '' }).valor.trim())) {

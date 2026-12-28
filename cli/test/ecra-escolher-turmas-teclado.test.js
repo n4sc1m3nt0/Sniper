@@ -157,7 +157,7 @@ test('a app: sem proposta (erro) mostra o aviso e só o Esc volta; um leitor que
     const a2 = montar({ lerTurmas: () => { throw new Error('SEGREDO-DO-CAMINHO /home/x/config.proposto.json'); } });
     try {
         await abrirTurmas(a2.premir);
-        assert.match(a2.quadro(), /Não consegui ler a proposta/);
+        assert.match(a2.quadro(), /Não foi possível ler a proposta/);
         assert.ok(a2.a.frames.every(f => !semCor(f).includes('SEGREDO-DO-CAMINHO')), 'a mensagem de um erro nunca aparece');
     } finally { a2.a.unmount(); }
 });

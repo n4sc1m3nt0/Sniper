@@ -2,7 +2,7 @@
 // toca no DOM, não pede nada à rede e não guarda nada. Os textos são os da CLI (`cli/test/r559-demonstracao-do-site.test.js` compara cada ecrã com
 // o verdadeiro); as preferências, a grelha e os estados vêm dos próprios ficheiros dela. As UCs, as turmas e a conta são inventadas.
 import { PREFERENCIAS_INICIAIS, teclaNasPreferencias, linhasDasPreferencias } from '../../../cli/src/preferencias-do-ia.js';
-import { grelhaDaSemana } from '../../../cli/src/grelha.js';
+import { linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas } from '../../../cli/src/grelha.js';
 import { ESTADOS_DEMO } from '../../../cli/src/dados-demo.js';
 
 export const UTILIZADOR = 'aluno@exemplo.pt';
@@ -99,10 +99,16 @@ const mudancas = e => [
 ];
 const aulasDa = e => e.proposta.escolhas.map(x => ({ dia: x.turma.dia, inicio: x.turma.inicio, fim: x.turma.fim, fixa: false, rotulo: `${x.sigla} ${x.turma.codigo}` }));
 
+/** A proposta como a CLI a lê do núcleo. */
+const propostaDa = e => ({
+    aulas: aulasDa(e), linhas: e.proposta.escolhas.flatMap(textoDaEscolha), diff: { estado: 'mudancas', itens: mudancas(e) },
+    turmas: e.proposta.escolhas.map(x => ({ sigla: x.sigla, uc: x.uc, tipo: x.tipo, codigo: x.turma.codigo, vagas: x.turma.vagas, planosB: x.alternativas.map(t => t.codigo) }))
+});
+
 /** O que o núcleo escreveria para a CLI ler: serve ao teste que põe o iA verdadeiro no mesmo passo. */
 export const linhasDasUcs = () => [...UCS.map(u => `UC ${u.codigo} ${u.nome}`), `UCs: ${UCS.length}`];
 export const linhasDaProposta = e => ['PROPOSTA', ...e.proposta.escolhas.flatMap(textoDaEscolha), `Hora H: ${DIA_H} ${HORA_H}`, 'Proposta escrita em config.proposto.json. O config.json não foi alterado.',
-    ...mudancas(e).map(d => `DIFF ${d.sinal} ${d.texto}`), ...aulasDa(e).map(a => `AULA ${a.dia} ${a.inicio} ${a.fim} 0 ${a.rotulo}`)];
+    ...mudancas(e).map(d => `DIFF ${d.sinal} ${d.texto}`), ...aulasDa(e).map(a => `AULA ${a.dia} ${a.inicio} ${a.fim} 0 ${a.rotulo}`), ...propostaDa(e).turmas.map(t => `TURMA ${t.sigla} | ${t.uc} | ${t.tipo} | ${t.codigo} | ${t.vagas} | ${t.planosB.join(', ')}`)];
 
 // ── O estado e as teclas ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const ETAPAS = [
@@ -111,9 +117,9 @@ export const ETAPAS = [
 ];
 const MAXIMO_DO_CAMPO = 20;
 const LEITURAS = {
-    'a-ler': { titulo: 'Autopiloto · a ler a lista', frases: ['A arrancar…', 'A entrar na conta…', 'A ler a lista de UCs…'], depois: 'escolher' },
-    'a-propor': { titulo: 'Autopiloto · a propor', frases: ['A ler as UCs escolhidas…', 'A ler as turmas e os horários…', 'A comparar os horários…'], depois: 'proposta' },
-    'a-aplicar': { titulo: 'Autopiloto · a escrever', frases: ['A escrever a configuração…'], depois: 'automacao' },
+    'a-ler': { titulo: 'iA · a ler a lista', frases: ['A arrancar…', 'A entrar na conta…', 'A ler a lista de UCs…'], depois: 'escolher' },
+    'a-propor': { titulo: 'iA · a propor', frases: ['A ler as UCs escolhidas…', 'A ler as turmas e os horários…', 'A comparar os horários…'], depois: 'proposta' },
+    'a-aplicar': { titulo: 'iA · a guardar', frases: ['A escrever a configuração…'], depois: 'automacao' },
     'a-instalar': { titulo: null, frases: [''], depois: 'armar' }
 };
 const COM_CAMPO = new Set(['aviso', 'proposta', 'automacao', 'armar']);
@@ -142,7 +148,7 @@ export function etapaDe(e) {
     return 'ia';
 }
 
-const VOLTA = { arranque: ['boas-vindas', { pagina: 3 }], utilizador: ['arranque'], palavra: ['arranque'], aviso: ['arranque'], 'a-ler': ['aviso'], escolher: ['aviso'], preferencias: ['escolher'], 'a-propor': ['preferencias'], proposta: ['preferencias'], grelha: ['proposta'] };
+const VOLTA = { arranque: ['boas-vindas', { pagina: 3 }], utilizador: ['arranque'], palavra: ['arranque'], aviso: ['arranque'], 'a-ler': ['aviso'], escolher: ['aviso'], preferencias: ['escolher'], 'a-propor': ['preferencias'], proposta: ['preferencias'], detalhes: ['proposta'] };
 
 const comSim = e => e.texto.trim().toLowerCase() === 'sim';
 function enter(e) {
@@ -156,7 +162,7 @@ function enter(e) {
         case 'escolher': return e.marcadas.length ? em(e, 'preferencias') : { ...e, nota: 'Marca pelo menos uma UC (Espaço).' };
         case 'preferencias': return em(comProposta(e), 'a-propor');
         case 'proposta': return comSim(e) ? em(e, 'a-aplicar') : e;
-        case 'grelha': return em(e, 'proposta');
+        case 'detalhes': return em(e, 'proposta');
         case 'automacao': return comSim(e) ? em(e, 'a-instalar') : e;
         case 'armar': return e.texto.trim() ? em(e, 'armado', { real: comSim(e) }) : e; // o campo vazio não conta como resposta
         case 'armado': return em(e, 'estado', { instante: 0, corre: false });
@@ -181,7 +187,7 @@ export function tecla(e, t) {
         return t === 's' ? em(e, 'arranque') : e;
     }
     if (e.fase === 'arranque') return t === 'c' ? enter(e) : e;
-    if (e.fase === 'proposta' && t === 'g' && e.texto === '') return em(e, 'grelha');
+    if (e.fase === 'proposta' && t === 'd' && e.texto === '') return em(e, 'detalhes');
     if (COM_CAMPO.has(e.fase)) {
         if (t === 'sim') return { ...e, texto: 'sim' };
         if (t === 'nao') return { ...e, texto: 'não' };
@@ -290,9 +296,9 @@ const titulo = (nome, contagem = '') => ({ titulo: nome, contagem });
 const pedido = (frase, e) => L([`${frase} `, 'vermelho', true], [e.texto, 'texto'], ['▏', 'cursor']);
 
 const BOAS_VINDAS = [
-    ['Bem-vindo', ['Vamos deixar tudo pronto para as tuas inscrições. Demora poucos minutos e podes parar quando quiseres.', 'O sniper inscreve-te nas turmas no instante em que as inscrições abrem.']],
-    ['Como funciona', ['O sniper ajuda-te a preparar tudo, passo a passo.', '1. O sniper lê as tuas UCs e propõe as turmas; tu confirmas com «sim».', '2. O sniper espera pela hora de abertura e inscreve-te por ti.', '3. Acompanhas tudo em direto neste ecrã.', 'Para já está em simulação: nada é gravado no site até ativares o modo real.']],
-    ['O que vais precisar', ['O teu utilizador e palavra-passe do InforEstudante. Ficam guardados só neste computador e a palavra-passe nunca aparece no ecrã.', 'No dia das inscrições, este computador ligado e acordado à hora de abertura (o sniper corre aqui).', 'No telemóvel, a app ntfy, para receberes os avisos do que acontece (opcional, mas ajuda).']]
+    ['Bem-vindo', ['Em poucos minutos fica tudo pronto para as tuas inscrições.', 'O sniper inscreve-te nas turmas no instante em que as inscrições abrem.']],
+    ['Como funciona', ['1. Lê as tuas UCs e propõe o horário; tu confirmas com «sim».', '2. Espera pela hora de abertura e inscreve-te sozinho.', '3. Mostra-te tudo em direto neste ecrã.', 'Para já é uma simulação: nada é gravado no site até ativares o modo real.']],
+    ['O que vais precisar', ['O teu utilizador e palavra-passe do InforEstudante. Ficam só neste computador.', 'No dia das inscrições, este computador ligado e acordado à hora de abertura.', 'No telemóvel, a app ntfy, para receberes os avisos (opcional).']]
 ];
 const PASSOS = [['●', 'Conta', 'O teu utilizador e palavra-passe do InforEstudante, guardados só neste computador.'], ['○', 'iA', 'Pergunta o que falta (turmas, ensaio, automação) e cada escrita pede o teu «sim».'], ['○', 'Pronto', 'Voltas ao ecrã de estado quando quiseres.']];
 
@@ -308,23 +314,23 @@ const DESENHOS = {
     utilizador: e => [titulo('Credenciais'), L(['Utilizador: ', 'dados', true], e.texto, ['▏', 'cursor']), VAZIA, S('O utilizador vê-se enquanto escreves.')],
     palavra: () => [titulo('Credenciais'), L(['Palavra-passe: ', 'dados', true], '█'), VAZIA, S('O que escreves não aparece no ecrã.')],
     guardadas: () => [titulo('Credenciais'), L(['✓ Credenciais guardadas no .env.', 'sucesso'])],
-    aviso: e => [titulo('Autopiloto · site real'), L(['O autopiloto entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.', 'aviso']), L('Primeiro só lê a lista de UCs. Não clica em Gravar e não inscreve em nada.'), S('Cada escrita que vier depois pede um «sim» próprio.'), VAZIA, pedido('Escreve sim e carrega em Enter para correr:', e)],
+    aviso: e => [titulo('iA · site real'), L(['O iA entra no InforEstudante com a tua conta, num browser.', 'aviso']), L('Primeiro só lê as tuas UCs: não inscreve em nada.'), S('Cada passo que escreve pede o teu «sim».'), VAZIA, pedido('Escreve sim e carrega em Enter para correr:', e)],
     escolher: e => [titulo('Escolher UCs'), S(`${e.marcadas.length} de ${UCS.length} marcadas`),
         ...UCS.map((u, i) => ({ ...L([i === e.posicao ? '❯ ' : '  ', 'marca'], e.marcadas.includes(u.codigo) ? ['[x] ', 'sucesso'] : '[ ] ', [`${u.codigo}  `, 'secundario'], u.nome), sel: i === e.posicao, toque: `uc:${i}` })),
         ...(e.nota ? [L([e.nota, 'aviso'])] : [])],
-    preferencias: e => [titulo('As tuas preferências'), S('O iA escolhe as turmas com estes critérios. Ficam na configuração com o mesmo «sim» da proposta.'), VAZIA,
+    preferencias: e => [titulo('As tuas preferências'), S('O iA escolhe as turmas com estes critérios.'), VAZIA,
         ...linhasDasPreferencias(e.preferencias).map((l, i) => ({ ...L([l.aqui ? '❯ ' : '  ', 'marca'], [`${l.pergunta}: `, 'secundario'], l.resposta), sel: l.aqui, ...(i ? { toque: `pref:${i}` } : { dias: l.resposta.match(/.\[.\] \S+/gu) }) }))],
-    proposta: e => [titulo('Proposta'), L([`Hora H: ${DIA_H} ${HORA_H}`, 'dados']), ...e.proposta.escolhas.flatMap(textoDaEscolha).map(t => (t.startsWith(' ') ? S(t) : L(t))), S('O que muda na configuração:'),
-        ...mudancas(e).map(d => L([`${d.sinal} `, d.sinal === '+' ? 'sucesso' : 'dados'], d.texto)), VAZIA, S('A versão anterior da configuração fica guardada em configs/anteriores/.'), pedido('Escreve sim e carrega em Enter para guardar a configuração:', e)],
-    grelha: (e, { estreito }) => [titulo('Semana'), ...grelhaDaSemana(aulasDa(e), estreito ? 44 : 95).map((l, i) => ({ ...(i ? L(l) : S(l)), fixa: true }))],
-    automacao: e => [titulo('Config escrito'), L(['A configuração foi escrita com a proposta.', 'sucesso']), L(['Nada foi inscrito.', 'dados']), VAZIA, L([`Automação · hora H ${DIA_H} ${HORA_H}: o que vai mudar no computador`, 'dados']), ...PASSOS_DA_AUTOMACAO.map(p => L(`○ ${p}`)),
-        S('O macOS pede a palavra-passe do administrador numa janela sua. Deixa o Mac ligado à corrente e com a tampa aberta.'), pedido('Escreve sim e carrega em Enter para instalar a automação:', e)],
-    'a-instalar': () => [titulo('Config escrito'), L(['A configuração foi escrita com a proposta.', 'sucesso']), L(['Nada foi inscrito.', 'dados']), VAZIA, L('A instalar a automação… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.')],
-    armar: e => [titulo('Gravação real'), L(['Modo: GRAVAÇÃO REAL. O .env passa de simulação a gravação real.', 'vermelho']), L([`Hora H: ${DIA_H} ${HORA_H}`, 'dados']), L([`Conta: ${UTILIZADOR}`, 'dados']), L(['O bot grava sozinho na hora H, com o Mac ligado à corrente.', 'aviso']),
+    proposta: (e, { estreito }) => [titulo('Proposta'), ...linhasEmGrelha({ proposta: propostaDa(e), largura: estreito ? 44 : 95, espaco: 99, horaH: `Hora H: ${DIA_H} ${HORA_H}`, resumo: resumoDasMudancas({ itens: mudancas(e) }) }).map(l => ({ ...l, fixa: !l.corrida })),
+        VAZIA, pedido('Escreve sim e carrega em Enter para guardar a configuração:', e)],
+    detalhes: e => [titulo('Proposta · detalhes'), ...linhasDosDetalhes(propostaDa(e))],
+    automacao: e => [titulo('Configuração guardada'), L(['A proposta está guardada na configuração.', 'sucesso']), L(['Nada foi inscrito.', 'dados']), VAZIA, L([`Automação · hora H ${DIA_H} ${HORA_H}: o que vai mudar no computador`, 'dados']), ...PASSOS_DA_AUTOMACAO.map(p => L(`○ ${p}`)),
+        S('Deixa o Mac ligado à corrente e com a tampa aberta. O macOS vai pedir a palavra-passe do administrador.'), pedido('Escreve sim e carrega em Enter para instalar a automação:', e)],
+    'a-instalar': () => [titulo('Configuração guardada'), L(['A proposta está guardada na configuração.', 'sucesso']), L(['Nada foi inscrito.', 'dados']), VAZIA, L('A instalar a automação… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.')],
+    armar: e => [titulo('Gravação real'), L(['Modo: GRAVAÇÃO REAL. O .env passa de simulação a gravação real.', 'vermelho']), L([`Hora H: ${DIA_H} ${HORA_H}`, 'dados']), L([`Conta: ${UTILIZADOR}`, 'dados']), L(['O sniper grava sozinho na hora H, com o Mac ligado à corrente.', 'aviso']),
         L(['Escreve sim e carrega em Enter para armar. Qualquer outra resposta deixa em simulação.', 'vermelho']), L(['> ', 'vermelho', true], e.texto, ['▏', 'cursor'])],
     armado: e => (e.real
-        ? [titulo('Gravação real'), L(['Gravação real escrita no .env. O bot passa a gravar a sério na hora H.', 'aviso']), L(['Agora é a sério: na hora H o bot inscreve e grava na tua conta. O iA não grava nada.', 'vermelho']), L(['Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.', 'aviso']), S('Para voltar à simulação: corre o iA outra vez e responde «sim» à fase do modo.')]
-        : [titulo('Gravação real'), L(['Não escrevi nada: faltou o «sim». O .env ficou como estava, em simulação.', 'aviso'])]),
+        ? [titulo('Gravação real'), L(['Gravação real ligada.', 'aviso']), L(['Agora é a sério: na hora H o sniper inscreve e grava na tua conta.', 'vermelho']), L(['Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.', 'aviso']), S('Para voltar à simulação, corre o iA outra vez e diz «sim» quando ele a propuser.')]
+        : [titulo('Gravação real'), L(['Faltou o «sim»: continua em simulação.', 'aviso'])]),
     estado: e => {
         const s = estadoDaCli(e);
         const COR = { 'em mira': 'secundario', assegurado: 'sucesso', simulado: 'dados' };
@@ -353,8 +359,8 @@ const TECLAS = {
     'a-propor': () => [T('Esc', 'cancela e volta')],
     escolher: () => [CIMA_BAIXO('move'), T('Espaço', 'marca', 'espaco'), T('a', 'todas'), T('Enter', 'segue'), ESC],
     preferencias: () => [CIMA_BAIXO('pergunta'), T('←→', 'muda', 'direita'), T('Espaço', 'marca', 'espaco'), T('Enter', 'propõe'), ESC],
-    proposta: e => [T('Enter', 'escreve (só com sim)'), ...(e.texto === '' ? [T('g', 'grelha')] : []), T('Esc', 'volta sem escrever')],
-    grelha: () => [ESC],
+    proposta: e => [T('Enter', 'guarda (só com sim)'), ...(e.texto === '' ? [T('d', 'detalhes')] : []), T('Esc', 'volta')],
+    detalhes: () => [ESC],
     automacao: () => [T('Enter', 'instala (só com sim)')],
     armar: () => [T('Enter', 'arma (só com sim)')]
 };
@@ -373,8 +379,8 @@ const GUIA = {
     escolher: () => ({ texto: 'As tuas UCs, já marcadas. Tira as que não queres: toca numa linha ou usa as setas e o espaço.', botoes: [B('Seguir com estas', 'Enter')] }),
     preferencias: e => ({ texto: e.preferencias.livres.length || e.preferencias.periodo !== 'qualquer' ? 'Muda o que quiseres: a proposta segue mesmo as tuas respostas.' : 'Experimenta: marca a sexta como dia sem aulas, ou pede aulas só de manhã. A proposta muda contigo.', botoes: [B('Pedir a proposta', 'Enter')] }),
     'a-propor': () => ({ texto: 'O iA lê as turmas e os horários e procura a combinação que melhor te serve.', botoes: [] }),
-    proposta: e => pedirSim(e, { texto: 'Uma turma por UC e, por baixo, os planos B se ela esgotar. Só fica guardado com o teu «sim».', outros: [B('Ver a semana', 'g'), B('Mudar respostas', 'Esc')] }),
-    grelha: () => ({ texto: 'A semana que acabaste de desenhar.', botoes: [B('Voltar à proposta', 'Enter')] }),
+    proposta: e => pedirSim(e, { texto: 'A tua semana, com uma cor por UC. Por baixo, as vagas e os planos B de cada turma. Só fica guardada com o teu «sim».', outros: [B('Ver os detalhes', 'd'), B('Mudar respostas', 'Esc')] }),
+    detalhes: () => ({ texto: 'O porquê de cada turma e o que muda na configuração.', botoes: [B('Voltar à proposta', 'Enter')] }),
     'a-aplicar': () => ({ texto: 'A guardar a configuração.', botoes: [] }),
     automacao: e => pedirSim(e, { texto: 'Com isto, o Mac acorda sozinho antes da hora H e o sniper arranca sem ti.' }),
     'a-instalar': () => ({ texto: 'A preparar o Mac para o dia.', botoes: [] }),

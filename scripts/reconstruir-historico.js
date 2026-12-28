@@ -90,7 +90,7 @@ async function principal() {
         const r = spawnSync('npx', ['--yes', 'wrangler@4', 'r2', 'object', 'put', `${BUCKET}/${chave}`, '--file', ficheiro, '--remote',
             '--content-type', json ? 'application/json' : 'text/markdown; charset=utf-8', '--cache-control', json ? 'no-cache' : 'public, max-age=31536000, immutable'],
         { cwd: path.join(raiz, 'site'), encoding: 'utf8' });
-        if (r.status !== 0) throw new Error(`não consegui enviar ${chave}: ${(r.stderr || '').trim().slice(-300)}`);
+        if (r.status !== 0) throw new Error(`não foi possível enviar ${chave}: ${(r.stderr || '').trim().slice(-300)}`);
         console.log(`enviado: ${chave}`);
     }
     fs.rmSync(pasta, { recursive: true, force: true });

@@ -71,7 +71,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
         const chave = `${uc.nome}|${codigoTurma}`;
         const recusada = recusadas.get(chave);
         if (recusada && Date.now() < recusada.ateMs && !(await turmaCheia(page, codigoTurma))) {
-            motivoUltimaRecusa = `o servidor recusou ${codigoTurma} ${recusada.vezes} vezes por falta de vaga, apesar de a página a mostrar livre; espero um pouco antes de a repetir`;
+            motivoUltimaRecusa = `o servidor recusou ${codigoTurma} ${recusada.vezes} vezes por falta de vaga, apesar de a página a mostrar livre; a esperar um pouco antes de a repetir`;
             continue;
         }
         log(`  [${uc.nome}] A tentar a turma ${codigoTurma}...`);
@@ -104,7 +104,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
         if (DRY_RUN) await guardarScreenshot(page, `${uc.nome}-${codigoTurma}-depois`);
 
         if (!cliqueGravar) {
-            log(`  [${uc.nome}] Não consegui clicar em "Gravar" — próxima opção...`);
+            log(`  [${uc.nome}] Não foi possível clicar em "Gravar" — próxima opção...`);
             continue;
         }
 
@@ -127,7 +127,7 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
                 recusadas.set(chave, { vezes, ateMs: Date.now() + esperaDaRecusada(vezes) });
             }
             motivoUltimaRecusa = `todas as opções disponíveis foram recusadas por ${razao}; última resposta: ${detalhe || razao}`;
-            log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por ${razao}; vejo a lista e tento a próxima opção já.`);
+            log(`  [${uc.nome}] O servidor recusou ${codigoTurma} por ${razao}; a ver a lista e a tentar já a próxima opção.`);
             if (porConflito) exigirLeitura(ciclo, uc.nome); // se o que vem a seguir falhar, a volta seguinte lê a lista antes de gravar
             else ciclo.leiturasPrimeira?.delete(uc.nome);
             await garantirNaListaDeInscricoes(page, log);
@@ -144,16 +144,16 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
                 return { uc: uc.nome, turma: inscrita, sucesso: true, fase: 'confirmada', reconciliada: true, gravacoesSemConfirmacao: 0 };
             }
             if (naListaCodigos.length) {
-                return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `a lista já mostra turma(s) ${naListaCodigos.join(', ')} fora das opções configuradas; não gravo para não as substituir` };
+                return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `a lista já mostra ${naListaCodigos.join(', ')}, fora das opções configuradas; nada a gravar para não as substituir` };
             }
             if (naLista === null && porConflito) {
-                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e não consegui ler a lista; leio-a antes de gravar outra opção` };
+                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e a lista ficou por ler; lê-se antes de gravar outra opção` };
             }
             const parada = todasChocaram();
             if (parada) return parada;
             if (volta + 1 < viva.tentar.length) {
                 if (!(await reentrarNaUC(page, uc, log))) {
-                    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e não consegui reabrir a UC; tento na ronda seguinte` };
+                    return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: `servidor recusou ${codigoTurma} por ${razao} e a UC não reabriu; nova tentativa na ronda seguinte` };
                 }
             }
             continue;
@@ -175,9 +175,9 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
         }
         const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
         const resultado = { uc: uc.nome, turma: codigoTurma, sucesso: false, fase: 'incerta', tentativa: [codigoTurma], gravacoesSemConfirmacao: gravacoes };
-        if (passageira) return { ...resultado, passageira, motivo: `o servidor deu erro ao gravar ${codigoTurma}; vejo a lista antes de repetir` };
+        if (passageira) return { ...resultado, passageira, motivo: `o servidor deu erro ao gravar ${codigoTurma}; a ver a lista antes de repetir` };
         if (gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO) return { ...resultado, desistir: true, motivo: MOTIVO_GRAVACOES(gravacoes) };
-        return { ...resultado, motivo: `gravei ${codigoTurma} mas não consegui confirmar na lista; reconcilio com a lista antes de gravar outra vez` };
+        return { ...resultado, motivo: `${codigoTurma} gravada, mas sem confirmação na lista; a lista confere-se antes de gravar outra vez` };
     }
 
     return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: motivoUltimaRecusa || 'todas as opções esgotaram/falharam' };

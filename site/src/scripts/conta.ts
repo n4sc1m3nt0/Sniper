@@ -433,7 +433,7 @@ if (!contasAbertas) {
         const ul = $('[data-dispositivos]');
         let lista: { id: string; nome: string; criado: string; usado: string | null }[] = [];
         try { lista = (await worker('GET', '/api/conta/dispositivos')).dispositivos ?? []; } catch (e) {
-            ul.replaceChildren(Object.assign(document.createElement('li'), { textContent: `Não consegui ver os teus computadores: ${emPortugues(e)}` }));
+            ul.replaceChildren(Object.assign(document.createElement('li'), { textContent: `Não foi possível ver os teus computadores: ${emPortugues(e)}` }));
             return;
         }
         ul.replaceChildren();

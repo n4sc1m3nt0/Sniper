@@ -4,6 +4,7 @@
  * proposta for boa, escreve **só** `config.proposto.json`. Quem muda o `config.json` é o `aplicarProposta`, com o «sim» do utilizador (D205).
  * Falha fechado: uma leitura que não ficou completa não propõe nada (uma UC por ler podia sobrepor-se às outras) e nada se escreve.
  */
+const { contar } = require('./plural');
 const { escreverIcsDaProposta, NOME_DO_ICS } = require('./icsDaProposta');
 const { guardarUniversoDoIA } = require('./universoDoRetrato');
 const { cenariosDaProposta, preferenciasDoCenario, opcoesDoCenario, linhasDosCenarios, CENARIOS } = require('./cenarios');
@@ -95,7 +96,7 @@ const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').tr
 const MOTIVOS_DE_FORA = {
     'nao-pedida': { frase: 'não a marcaste', passo: null },
     'inscricoes-fechadas': { frase: 'as inscrições já fecharam', passo: null }, // R525
-    'sem-pagina': { frase: 'não consegui ler a página da UC', passo: 'Uma página que não consegui ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
+    'sem-pagina': { frase: 'página por ler', passo: 'Uma página ficou por ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
     'sem-turmas': { frase: 'a página da UC ainda não tem turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o sniper conheça', passo: 'Códigos que o sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }
@@ -127,7 +128,7 @@ function linhasDoDiff(/** @type {ReturnType<typeof diffDeConfig> | null} */ diff
         ...(diff.horaH ? [`DIFF ~ Hora H: ${umaLinha(diff.horaH.de || 'sem hora')} -> ${umaLinha(diff.horaH.para)}`] : []),
         ...(diff.preferencias ? [`DIFF ~ Preferências: ${umaLinha(diff.preferencias.de)} -> ${umaLinha(diff.preferencias.para)}`] : []),
         ...(diff.ordem ? [`DIFF + Ordem das cadeiras: primeiro as que têm menos ${diff.porVagas ? 'vagas' : 'turmas à escolha'} (${diff.ordem.map(umaLinha).join(', ')})`] : []),
-        ...(diff.choques ? ['DIFF ~ Horários: atualizo os choques entre turmas, para saltar à hora os planos B que já não cabem'] : []),
+        ...(diff.choques ? ['DIFF ~ Horários: choques entre turmas atualizados'] : []),
         ...diff.removidas.map(d => `DIFF - ${umaLinha(d.uc)}: ${umaLinha(d.de)}`),
         ...diff.alteradas.map(d => `DIFF ~ ${umaLinha(d.uc)}: ${umaLinha(d.de)} -> ${umaLinha(d.para)}`)
     ];
@@ -153,7 +154,7 @@ const MAXIMO_DA_PROPOSTA = 1_000_000;
  * @returns {{ escrito: boolean, linhas: string[] }}
  */
 function aplicarPropostaEscrita({ pasta = '.', caminho = caminhoConfig(), pastaDeCopias = PASTA_DE_COPIAS, agora = new Date(), horaH } = {}) {
-    const recusa = (/** @type {string} */ motivo) => ({ escrito: false, linhas: [`Não escrevi: ${motivo}`] });
+    const recusa = (/** @type {string} */ motivo) => ({ escrito: false, linhas: [`Nada escrito: ${motivo}`] });
     const ficheiro = path.join(pasta, NOME_DA_PROPOSTA);
     let texto;
     try {
@@ -185,7 +186,7 @@ function linhasDoAutopiloto(r) {
     const doCenario = /** @type {any} */ (r).cenario ? [`Cenário: ${/** @type {any} */ (r).cenario}.`] : []; // R526 (item 2)
     const doCalendario = r.calendario ? [`Calendário do horário proposto: ${NOME_DO_ICS} (abre-o para o juntar ao teu calendário).`] : []; // R526 (item 11)
     const doEnsaio = r.ensaio ? ['Para ensaiar o dia D com estas UCs (no mock, sem tocar no site): sniper ensaio.'] : []; // R526 (item 7)
-    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasTurmas(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
 const ROMANO = /^(I|II|III|IV|V|VI)$/;
@@ -228,6 +229,16 @@ function linhasDasAulas(r) {
 }
 
 /**
+ * R560 (D488): as turmas escolhidas, em campos («TURMA sigla | UC | tipo | código | vagas | planos B»), para a CLI fazer a tabela sem ler a frase.
+ * @param {ResultadoDoAutopiloto} r
+ */
+function linhasDasTurmas(r) {
+    if (!r.proposta || !Array.isArray(r.proposta.escolhas)) return [];
+    const campo = (/** @type {unknown} */ x) => umaLinha(x).replaceAll('|', '/') || '?';
+    return r.proposta.escolhas.map(e => `TURMA ${[siglaDaUC(e.uc), e.uc, e.tipo, e.codigo, e.vagas ?? '?', [...e.alternativas, ...(e.condicionais ?? [])].map(a => a.codigo).join(', ')].map((x, i) => (i === 5 ? String(x).replaceAll('|', '/') : campo(x))).join(' | ')}`);
+}
+
+/**
  * R526 (item 1): os docentes das UCs da proposta, um por linha («DOCENTE nome»), para a CLI deixar escolher quem preferir e quem evitar.
  * Os nomes com «|» ou «;» ficam de fora (são os separadores de `--docentes`). Os docentes não são dados sensíveis (C0.6).
  * @param {ResultadoDoAutopiloto} r
@@ -243,7 +254,7 @@ function linhasDosDocentes(r) {
 const POUCAS_VAGAS = 5;
 
 /** Beta D7: a linha que diz que a sobreposição é inevitável; a CLI reconhece-a (`cli/src/autopiloto.js`) para pedir o «sim» próprio. */
-const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições: procurei todas.';
+const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições.';
 
 /** Uma sobreposição numa linha. R289: «Indisponível: nome» já tem «:». @param {import('./proposta').Sobreposicao} s */
 const linhaDaSobreposicao = s => `${s.a} × ${s.b}${String(s.b).includes(':') ? ' —' : ':'} ${s.dia} ${s.horaA} / ${s.horaB} (${s.vezes}×, desde ${s.primeira})`;
@@ -265,11 +276,11 @@ function linhasDaProposta(r) {
     // P2d-2: porque o horário pesa (buracos, dia carregado, almoço), uma linha por motivo
     if ('motivosDoHorario' in proposta && Array.isArray(proposta.motivosDoHorario)) for (const m of proposta.motivosDoHorario) linhas.push(`Horário: ${umaLinha(m)}`);
     // P2b3: o orçamento de nós esgotou-se; esta é a melhor combinação achada, pode haver outra melhor
-    if ('procuraCompleta' in proposta && proposta.procuraCompleta === false) linhas.push('Procura incompleta: parei ao fim do orçamento de passos; esta é a melhor combinação que achei, pode haver outra melhor. Para uma procura completa escolhe menos UCs (--ucs código,código).');
+    if ('procuraCompleta' in proposta && proposta.procuraCompleta === false) linhas.push('Procura incompleta: esta é a melhor combinação encontrada, mas pode haver outra melhor. Com menos UCs a procura fica completa.');
     if (r.estado === 'recusada') {
         const recusadosIcs = 'calendario' in proposta && proposta.calendario ? proposta.calendario.recusados : [];
         if (recusadosIcs.length > 0) { // P2c-2b: o leitor de .ics recusou eventos; não se propõe às cegas
-            linhas.push('Proposta recusada: não consegui ler todas as horas do calendário, e uma hora ocupada que se perde faria escolher uma turma em cima dela.');
+            linhas.push('Proposta recusada: não foi possível ler todas as horas do calendário, e uma hora ocupada que se perde faria escolher uma turma em cima dela.');
             for (const x of recusadosIcs) linhas.push(`  ${x.nome || 'evento sem nome'}: ${x.motivo}`);
             linhas.push('Nada foi escrito.');
             return linhas;
@@ -296,7 +307,7 @@ function linhasDaProposta(r) {
         linhas.push('Aceitaste sobreposições: confirma com a tua faculdade que é permitido.');
     }
     const fora = frasesDeFora(proposta.excluidas); // Beta D3: em português, sem as que não marcaste
-    if (fora.length) linhas.push(`${fora.length} UC(s) de fora: ${fora.join('; ')}`);
+    if (fora.length) linhas.push(`${contar(fora.length, 'UC')} de fora: ${fora.join('; ')}`);
     linhas.push(`Proposta escrita em ${r.caminho}. O config.json não foi alterado.`);
     return linhas;
 }

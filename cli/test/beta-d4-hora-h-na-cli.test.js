@@ -89,7 +89,7 @@ test('D4: a proposta igual à configuração com uma hora H nova passa a ter o �
     assert.doesNotMatch(u.quadro(), /Escreve sim/);
 });
 
-test('D4: no campo da hora H o Esc volta sem escrever e o q é uma letra (não sai)', async () => {
+test('D4: no campo da hora H o Esc volta e o q é uma letra (não sai)', async () => {
     const t = await ateProposta();
     await t.premir('q');
     assert.match(t.quadro(), /▏/);

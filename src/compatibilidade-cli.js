@@ -29,11 +29,11 @@ async function main() {
         await irParaListaDeInscricoes(page);
         console.log('A ler a lista e cada UC (só leitura)...');
         const leitura = await lerPlataforma({ fonte: fonteBrowser(page, { log: console.log }) });
-        if (!leitura.retrato) throw new Error(`Não consegui ler a plataforma (${leitura.motivo ?? leitura.estado}).`);
+        if (!leitura.retrato) throw new Error(`Não foi possível ler a plataforma (${leitura.motivo ?? leitura.estado}).`);
         const proposta = propostaDeTurmas(leitura.retrato); // sem preferências: só para saber o que ficaria de fora; não se escreve
         const r = escreverRelatorio({ retrato: leitura.retrato, proposta, versao: APP_VERSION, hoje: new Date().toISOString().slice(0, 10) });
         if (!r.escrito) {
-            console.log(`Não escrevi o relatório: ainda tinha ${r.problemas.join(', ')}. Nada foi escrito.`);
+            console.log(`Relatório por escrever: ainda tinha ${r.problemas.join(', ')}. Nada foi escrito.`);
             process.exitCode = 1;
             return;
         }

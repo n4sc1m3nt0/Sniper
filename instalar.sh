@@ -51,7 +51,7 @@ while [ $# -gt 0 ]; do
         --chave=*) chave="${1#--chave=}"; shift ;;
         --canal) [ $# -ge 2 ] || erro "falta o canal depois de --canal."; canal="$2"; shift 2 ;;
         --canal=*) canal="${1#--canal=}"; shift ;;
-        *) erro "não conheço a opção «$1». Usa: bash -s -- [--canal nightly]" ;;
+        *) erro "opção desconhecida: «$1». Usa: bash -s -- [--canal nightly]" ;;
     esac
 done
 [ -n "$chave" ] && [ "$canal" = "stable" ] && canal="beta"
@@ -70,6 +70,9 @@ escolher_canal() {
     fi
 }
 escolher_canal
+
+# R560: a saída do npm e do Playwright só aparece (as últimas linhas) se o passo falhar.
+calado() { "$@" > "${tmp}/saida.txt" 2>&1 || { tail -n 20 "${tmp}/saida.txt" >&2; return 1; }; }
 
 precisa curl "Instala-o e volta a correr este comando."
 precisa unzip "Instala-o e volta a correr este comando."
@@ -104,27 +107,26 @@ node_serve() { [ -x "$1" ] && [ "$(principal "$("$1" -v 2>/dev/null || true)")" 
 if node_serve "$(command -v node 2>/dev/null || true)"; then
     :
 else
-    case "$(uname -s)" in Darwin) so=darwin ;; Linux) so=linux ;; *) erro "não sei instalar o Node.js neste sistema. ${A_MAO}" ;; esac
-    case "$(uname -m)" in arm64|aarch64) arq=arm64 ;; x86_64|amd64) arq=x64 ;; *) erro "não sei instalar o Node.js neste processador. ${A_MAO}" ;; esac
+    case "$(uname -s)" in Darwin) so=darwin ;; Linux) so=linux ;; *) erro "este sistema não tem instalação automática do Node.js. ${A_MAO}" ;; esac
+    case "$(uname -m)" in arm64|aarch64) arq=arm64 ;; x86_64|amd64) arq=x64 ;; *) erro "este processador não tem instalação automática do Node.js. ${A_MAO}" ;; esac
     pasta_node=""
     for candidata in "${HOME}/.local/share/sniper/node-v"*"-${so}-${arq}"; do
         if node_serve "${candidata}/bin/node"; then pasta_node="$candidata"; fi
     done
     if [ -n "$pasta_node" ]; then
-        echo "Uso o Node.js já descarregado em ${pasta_node}."
+        echo "Node.js encontrado em ${pasta_node}."
     else
-        indice="$(curl -fsSL "${NODE_DIST}/index.json")" || erro "não consegui ver as versões do Node.js em nodejs.org. Confirma a ligação à internet e tenta de novo, ou: ${A_MAO}"
+        indice="$(curl -fsSL "${NODE_DIST}/index.json")" || erro "não foi possível ver as versões do Node.js em nodejs.org. Confirma a ligação à internet e tenta de novo, ou: ${A_MAO}"
         versao_lts="$(printf '%s\n' "$indice" | grep '"lts":"' | head -n 1 | grep -o '"version":"v[0-9][0-9.]*"' | sed 's/.*"\(v[0-9.]*\)"$/\1/' || true)"
-        [ -n "$versao_lts" ] && [ "$(principal "$versao_lts")" -ge 22 ] || erro "não encontrei uma versão LTS do Node.js em nodejs.org. ${A_MAO}"
+        [ -n "$versao_lts" ] && [ "$(principal "$versao_lts")" -ge 22 ] || erro "nodejs.org não indica nenhuma versão LTS do Node.js. ${A_MAO}"
         nome_node="node-${versao_lts}-${so}-${arq}"
         pasta_node="${HOME}/.local/share/sniper/${nome_node}"
         [ -e "$pasta_node" ] && erro "a pasta ${pasta_node} existe mas não tem um Node.js que funcione. Apaga-a e volta a correr este comando."
-        echo "Não encontrei o Node.js 22 ou superior: a descarregar o Node.js ${versao_lts} (LTS) de nodejs.org, só para o sniper..."
-        curl -fsSL "${NODE_DIST}/${versao_lts}/${nome_node}.tar.gz" -o "${tmp}/${nome_node}.tar.gz" || erro "não consegui descarregar o Node.js. ${A_MAO}"
-        curl -fsSL "${NODE_DIST}/${versao_lts}/SHASUMS256.txt" -o "${tmp}/SHASUMS256.txt" || erro "não consegui descarregar o sha256 do Node.js. ${A_MAO}"
+        echo "A descarregar o Node.js ${versao_lts}..."
+        curl -fsSL "${NODE_DIST}/${versao_lts}/${nome_node}.tar.gz" -o "${tmp}/${nome_node}.tar.gz" || erro "não foi possível descarregar o Node.js. ${A_MAO}"
+        curl -fsSL "${NODE_DIST}/${versao_lts}/SHASUMS256.txt" -o "${tmp}/SHASUMS256.txt" || erro "não foi possível descarregar o sha256 do Node.js. ${A_MAO}"
         esperado_node="$(awk -v f="${nome_node}.tar.gz" '$2 == f { print $1; exit }' "${tmp}/SHASUMS256.txt")"
-        [ -n "$esperado_node" ] && [ "$esperado_node" = "$(sha256_de "${tmp}/${nome_node}.tar.gz")" ] || erro "o sha256 do Node.js não bate com o de nodejs.org: não instalei nada. Tenta de novo, ou: ${A_MAO}"
-        echo "sha256 do Node.js conferido."
+        [ -n "$esperado_node" ] && [ "$esperado_node" = "$(sha256_de "${tmp}/${nome_node}.tar.gz")" ] || erro "o sha256 do Node.js não bate com o de nodejs.org: nada foi instalado. Tenta de novo, ou: ${A_MAO}"
         mkdir "${tmp}/node"
         tar -xzf "${tmp}/${nome_node}.tar.gz" -C "${tmp}/node"
         node_serve "${tmp}/node/${nome_node}/bin/node" || erro "o Node.js descarregado não arranca neste computador. ${A_MAO}"
@@ -144,7 +146,7 @@ ligar_computador() {
     nome_pc="${nome_pc%.local}"
     (umask 077; node -e 'process.stdout.write(JSON.stringify({ nome: process.argv[1] }))' "$nome_pc" > "${tmp}/nome.json")
     curl -fsS -X POST -H 'content-type: application/json' --data-binary "@${tmp}/nome.json" "${CONTA_URL}/api/ligar/pedido" -o "${tmp}/pedido.json" \
-        || erro "não consegui pedir ao site a ligação deste computador. Confirma a ligação à internet e tenta de novo."
+        || erro "não foi possível pedir ao site a ligação deste computador. Confirma a ligação à internet e tenta de novo."
     lido="$(umask 077; node -e '
         const fs = require("fs");
         const j = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
@@ -152,7 +154,7 @@ ligar_computador() {
         if (!/^[A-Za-z0-9_-]{43}$/.test(j.pedido) || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j.codigo) || !/^https?:\/\/[^\s"$`\\]+$/.test(j.url)) process.exit(1);
         fs.writeFileSync(process.argv[2], JSON.stringify({ pedido: j.pedido }), { mode: 0o600 });
         process.stdout.write([j.codigo, j.url, intervalo, Math.ceil((Number(j.expira) || 600) / intervalo)].join(" "));
-    ' "${tmp}/pedido.json" "${tmp}/segredo.json" 2>/dev/null)" || erro "a resposta do site ao pedido de ligação não se percebe: não instalei nada."
+    ' "${tmp}/pedido.json" "${tmp}/segredo.json" 2>/dev/null)" || erro "a resposta do site ao pedido de ligação não se percebe: nada foi instalado."
     set -- $lido
     codigo="$1"; url_ligar="$2"; intervalo="$3"; voltas="$4"
     echo ""
@@ -163,7 +165,7 @@ ligar_computador() {
         Darwin) open "$url_ligar" >/dev/null 2>&1 || true ;;
         Linux) if command -v xdg-open >/dev/null 2>&1; then xdg-open "$url_ligar" >/dev/null 2>&1 || true; fi ;;
     esac
-    echo "Fico à espera da confirmação (o código vale 10 minutos)..."
+    echo "À espera da confirmação (o código vale 10 minutos)..."
     i=0
     estado=""
     while [ "$i" -lt "$voltas" ]; do
@@ -186,10 +188,10 @@ ligar_computador() {
         fs.writeFileSync(process.argv[2], "Authorization: Bearer " + j.token + "\n", { mode: 0o600 });
         fs.writeFileSync(process.argv[4], JSON.stringify({ canal, token: j.token }) + "\n", { mode: 0o600 });
         process.stdout.write(canal);
-    ' "${tmp}/token.json" "${tmp}/cabecalho" "$canal" "${tmp}/acesso.json" 2>/dev/null)" || erro "a resposta do site à confirmação não se percebe: não instalei nada."
+    ' "${tmp}/token.json" "${tmp}/cabecalho" "$canal" "${tmp}/acesso.json" 2>/dev/null)" || erro "a resposta do site à confirmação não se percebe: nada foi instalado."
     rm -f "${tmp}/token.json" "${tmp}/segredo.json" "${tmp}/pedido.json"
     if [ "$lido" != "$canal" ]; then
-        echo "A tua conta não tem as nightlies: instalo a versão do canal beta."
+        echo "A tua conta não tem as nightlies: segue a versão do canal beta."
         canal="$lido"
         escolher_canal
     fi
@@ -204,12 +206,12 @@ fi
 if [ -n "${SNIPER_VERSAO:-}" ]; then
     versao="${SNIPER_VERSAO#v}"
 else
-    curl -fsSL "${CANAL_URL}/latest.json" -o "${tmp}/latest.json" || erro "não consegui ler a release mais recente (latest.json). Confirma a ligação à internet e tenta de novo."
+    curl -fsSL "${CANAL_URL}/latest.json" -o "${tmp}/latest.json" || erro "não foi possível ler a release mais recente (latest.json). Confirma a ligação à internet e tenta de novo."
     lido="$(node -e '
         const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
         if (typeof j.versao !== "string" || j.ficheiro !== "sniper-v" + j.versao + ".zip") process.exit(1);
         process.stdout.write(j.versao);
-    ' "${tmp}/latest.json" 2>/dev/null)" || erro "o latest.json da release não se percebe: não instalei nada."
+    ' "${tmp}/latest.json" 2>/dev/null)" || erro "o latest.json da release não se percebe: nada foi instalado."
     versao="$lido"
 fi
 case "$versao" in [0-9]*.[0-9]*.[0-9]*) ;; *) erro "versão inválida: ${versao}." ;; esac
@@ -220,27 +222,26 @@ nome="sniper-v${versao}.zip"
 #    a mesma pasta, e a nova vai para ~/sniper-<versão>).
 destino="${HOME}/sniper"
 [ -e "$destino" ] && destino="${HOME}/sniper-${versao}"
-[ -e "$destino" ] && erro "a pasta ${destino} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr este comando."
+[ -e "$destino" ] && erro "a pasta ${destino} já existe: muda-lhe o nome ou apaga-a, e volta a correr este comando."
 
 # 4. Descarregar e conferir o sha256 e a assinatura antes de extrair.
 echo "A descarregar o sniper ${versao}..."
 SEM_ACESSO=""
 [ -f "${tmp}/cabecalho" ] && SEM_ACESSO=" Se o acesso foi recusado, confirma na tua conta que a inscrição está aprovada e volta a correr o comando."
-descarregar_zip "${CANAL_URL}/${nome}" "${tmp}/${nome}" || erro "não consegui descarregar ${nome}.${SEM_ACESSO}"
-descarregar_zip "${CANAL_URL}/${nome}.sha256" "${tmp}/${nome}.sha256" || erro "não consegui descarregar o sha256 de ${nome}."
+descarregar_zip "${CANAL_URL}/${nome}" "${tmp}/${nome}" || erro "não foi possível descarregar ${nome}.${SEM_ACESSO}"
+descarregar_zip "${CANAL_URL}/${nome}.sha256" "${tmp}/${nome}.sha256" || erro "não foi possível descarregar o sha256 de ${nome}."
 esperado="$(awk '{ print $1; exit }' "${tmp}/${nome}.sha256")"
 obtido="$(sha256_de "${tmp}/${nome}")"
-[ -n "$esperado" ] && [ "$esperado" = "$obtido" ] || erro "o sha256 do zip não bate com o da release: não instalei nada. Tenta de novo; se repetir, avisa quem te enviou o sniper."
-echo "sha256 conferido."
-descarregar_zip "${CANAL_URL}/${nome}.sig" "${tmp}/${nome}.sig" || erro "não consegui descarregar a assinatura de ${nome}: não instalei nada."
+[ -n "$esperado" ] && [ "$esperado" = "$obtido" ] || erro "o sha256 do zip não bate com o da release: nada foi instalado. Tenta de novo; se repetir, avisa quem te enviou o sniper."
+descarregar_zip "${CANAL_URL}/${nome}.sig" "${tmp}/${nome}.sig" || erro "não foi possível descarregar a assinatura de ${nome}: nada foi instalado."
 SNIPER_CHAVE="$CHAVE_PUBLICA" node -e '
     const fs = require("fs"), crypto = require("crypto");
     try {
         const sig = Buffer.from(fs.readFileSync(process.argv[2], "utf8").trim(), "base64");
         process.exit(crypto.verify(null, fs.readFileSync(process.argv[1]), process.env.SNIPER_CHAVE, sig) ? 0 : 1);
     } catch (_) { process.exit(1); }
-' "${tmp}/${nome}" "${tmp}/${nome}.sig" || erro "a assinatura do zip não confere: não instalei nada. Não foi a release oficial que chegou; avisa quem te enviou o sniper."
-echo "assinatura conferida."
+' "${tmp}/${nome}" "${tmp}/${nome}.sig" || erro "a assinatura do zip não confere: nada foi instalado. Não foi a release oficial que chegou; avisa quem te enviou o sniper."
+echo "Release verificada."
 
 # 5. Extrair para uma pasta temporária e só depois pôr no sítio.
 unzip -q "${tmp}/${nome}" -d "${tmp}/sniper"
@@ -255,7 +256,7 @@ if [ -f "${tmp}/acesso.json" ] || [ -n "$chave" ]; then
         (umask 077; printf '{"canal":"%s","chave":"%s"}\n' "$canal" "$chave" > "${HOME}/.config/sniper/acesso.json")
     fi
     chmod 600 "${HOME}/.config/sniper/acesso.json"
-    echo "Canal ${canal}: o sniper atualizar vai buscar as versões deste canal."
+    echo "Canal: ${canal}."
 fi
 
 # 5b. O comando «sniper» (R484, D405): ~/.local/bin/sniper e, se faltar, o PATH no ficheiro do shell. Se falhar, abre-se pela pasta.
@@ -265,7 +266,7 @@ if [ -f "${destino}/scripts/instalar-comando.js" ]; then
     if SNIPER_INSTALADOR=1 node "${destino}/scripts/instalar-comando.js"; then
         abrir="sniper"
     else
-        echo "Não criei o comando sniper; abre o sniper com: ${abrir}"
+        echo "O comando sniper não ficou criado. Abre o sniper com: ${abrir}"
     fi
 fi
 
@@ -276,9 +277,9 @@ if [ "${SNIPER_SEM_DEPENDENCIAS:-}" = "1" ]; then
 fi
 cd "$destino"
 echo "A instalar as dependências (pode demorar uns minutos)..."
-npm install --no-fund --no-audit
-echo "A instalar o Chromium (o browser que o sniper usa)..."
-npx playwright install chromium
+calado npm install --no-fund --no-audit || erro "as dependências não se instalaram. Confirma a ligação à internet e corre: cd \"${destino}\" && npm install && npx playwright install chromium"
+echo "A instalar o Chromium, o browser do sniper..."
+calado npx playwright install chromium || erro "o Chromium não se instalou. Confirma a ligação à internet e corre: cd \"${destino}\" && npx playwright install chromium"
 echo "Pronto. Da próxima vez, num terminal novo, escreve: ${abrir}"
 if [ -r /dev/tty ]; then
     npm run cli < /dev/tty

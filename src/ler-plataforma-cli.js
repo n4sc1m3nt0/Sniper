@@ -24,7 +24,7 @@ function medirProposta(resultado, { lerConfig: ler = () => lerConfig(), registar
     if (resultado.estado !== 'completo' || !resultado.retrato) return null;
     let config;
     try { config = ler(); } catch (err) {
-        log(`Proposta: não comparei (${/** @type {Error} */ (err).message.split('\n')[0]}); na prontidão fica por ver.`);
+        log(`Proposta por comparar (${/** @type {Error} */ (err).message.split('\n')[0]}); na prontidão fica por ver.`);
         return null;
     }
     const { bate, motivos } = compararConfigComRetrato(config, resultado.retrato);
@@ -58,7 +58,7 @@ async function main() {
         console.log('A fazer login (via .env)...');
         await loginAutomatico(page, utilizador, palavraPasse);
         await irParaListaDeInscricoes(page);
-        console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        console.log('A ler as tuas UCs...');
         const resultado = await lerPlataforma({ fonte: fonteBrowser(page, { log: console.log }) });
         console.log('');
         if (resultado.retrato) mostrar(resultado.retrato);

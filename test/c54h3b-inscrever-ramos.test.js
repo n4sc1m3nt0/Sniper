@@ -136,7 +136,7 @@ test('C5.4h3b: se o alerta imediato falha (o envio lança), só fica no registo 
     falsos.linhas = async () => [linha(), linha()];
     falsos.erroDoPush = new Error('rede em baixo');
     const { r, texto } = await correr({ nome: 'UC A', opcoes: ['TP2'] });
-    assert.match(texto, /não consegui enviar alerta imediato: rede em baixo/);
+    assert.match(texto, /não foi possível enviar alerta imediato: rede em baixo/);
     assert.equal(r.sucesso, false);
 });
 
@@ -177,7 +177,7 @@ test('C5.4h3b: com 0 ou 2 marcadas na tabela aborta e avisa antes de gravar; com
     for (const marcadas of [0, 2]) {
         falsos.linhas = async () => [linha({ marcadas })];
         const x = await correr({ nome: 'UC A', opcoes: ['TQ' + marcadas] });
-        assert.match(x.texto, new RegExp(`encontrei ${marcadas} checkbox\\(es\\)`));
+        assert.match(x.texto, new RegExp(`há ${marcadas} caixas?`));
         assert.equal(x.r.sucesso, false);
     }
     assert.equal(falsos.pushes.length, 2);
@@ -185,7 +185,7 @@ test('C5.4h3b: com 0 ou 2 marcadas na tabela aborta e avisa antes de gravar; com
     falsos.linhas = async () => [linha({ marcadas: 1 })];
     const ok = await correr();
     assert.match(ok.texto, /confirmado: só esta está marcada na tabela/);
-    assert.match(ok.texto, /\[DRY RUN\] Não cliquei realmente/);
+    assert.match(ok.texto, /\[DRY RUN\] Sem clique em/);
     assert.equal(ok.r.sucesso, true);
     assert.equal(ok.r.simulado, true);
 });
@@ -225,7 +225,7 @@ test('C5.4h3b: «incerta» sem turmas registadas (registo antigo) desiste sem le
     const { r } = await correr(UC, ciclo({ fase: 'incerta' }));
     assert.equal(r.desistir, true);
     assert.equal(r.fase, 'incerta');
-    assert.match(String(r.motivo), /registo antigo\); não gravo/);
+    assert.match(String(r.motivo), /registo antigo\); nada a gravar/);
     assert.equal(leituras, 0);
 });
 
@@ -234,14 +234,14 @@ test('C5.4h3b: «incerta» e a lista ilegível: não grava e fica «incerta» (s
     const { r } = await correr(UC, ciclo({ fase: 'incerta', tentativa: ['TP1'] }));
     assert.equal(r.fase, 'incerta');
     assert.equal(r.desistir, undefined);
-    assert.match(String(r.motivo), /não consegui ler a lista de inscrições para reconciliar; não gravo/);
+    assert.match(String(r.motivo), /não foi possível ler a lista de inscrições para reconciliar; nada a gravar/);
 });
 
 test('C5.4h3b: «incerta» e a lista mostra só parte das turmas: desiste e pede verificação à mão', async () => {
     falsos.naLista = async () => 'TP1';
     const { r } = await correr(UC_PERFIS, ciclo({ fase: 'incerta', tentativa: ['TP1', 'PL9'] }));
     assert.equal(r.desistir, true);
-    assert.match(String(r.motivo), /a lista mostra só TP1 das turmas gravadas \(TP1, PL9\); não gravo/);
+    assert.match(String(r.motivo), /a lista mostra só TP1 das turmas gravadas \(TP1, PL9\); nada a gravar/);
 });
 
 test('C5.4h3b: «incerta» e a lista mostra tudo mas faltam tipos: fica parcial e «pendente» (não «confirmada»)', async () => {
@@ -259,7 +259,7 @@ test('C5.4h3b: «incerta» e a lista não mostra nenhuma: volta a «pendente»; 
     falsos.entrar = async () => false;
     let x = await correr(UC, ciclo({ fase: 'incerta', tentativa: ['TP1'] }));
     assert.equal(x.r.fase, 'pendente');
-    assert.match(String(x.r.motivo), /não consegui reentrar na UC depois de reconciliar com a lista/);
+    assert.match(String(x.r.motivo), /não foi possível reentrar na UC depois de reconciliar com a lista/);
     assert.equal(x.c.estado.ucs['UC A'].fase, 'pendente');
     falsos.entrar = async () => true;
     falsos.linhas = async () => [linha()];
@@ -295,8 +295,8 @@ test('C5.4h3b: a lista ilegível antes da 1.ª gravação só se tenta 2 vezes p
     falsos.entrar = async () => false;
     const x = await correr(UC, ciclo(undefined, false));
     assert.equal(x.r.fase, 'pendente');
-    assert.match(String(x.r.motivo), /não consegui voltar à UC depois de tentar ler a lista; tento na ronda seguinte/);
-    assert.match(x.texto, /AVISO: não consegui ler a lista de inscrições antes da primeira gravação/);
+    assert.match(String(x.r.motivo), /não foi possível voltar à UC depois de tentar ler a lista; nova tentativa na ronda seguinte/);
+    assert.match(x.texto, /AVISO: não foi possível ler a lista de inscrições antes da primeira gravação/);
 });
 
 // ---- clicar em «Gravar» ----
@@ -313,7 +313,7 @@ test('C5.4h3b: sem o botão «Gravar» devolve false (em simulação e a sério)
         /** @type {string[]} */
         const logs = [];
         assert.equal(await modulo.clicarConfirmar(botaoDe(0), m => logs.push(m)), false);
-        assert.match(logs.join('\n'), /Não encontrei o botão "Gravar"/);
+        assert.match(logs.join('\n'), /O botão "Gravar" não está na página/);
     }
 });
 
@@ -326,7 +326,7 @@ test('C5.4h3b: em simulação nunca clica nem chama os ganchos', async () => {
     assert.equal(r, true);
     assert.equal(clicou, false);
     assert.equal(ganchos, 0);
-    assert.match(logs.join('\n'), /\[DRY RUN\] Não cliquei realmente/);
+    assert.match(logs.join('\n'), /\[DRY RUN\] Sem clique em/);
 });
 
 test('C5.4h3b: a sério (página falsa): antes → clique → carrega → depois, e o «depois» recebe o estado e o URL', async () => {
@@ -380,7 +380,7 @@ test('C5.4h3b: lista com a turma confirma; lista que lança cai para o feed; o f
     falsos.naLista = async () => { const e = new Error('lista caiu'); throw e; };
     falsos.eventoInscrito = () => true;
     x = await gravarEConfirmar();
-    assert.match(x.texto, /Não consegui confirmar pela lista \(.*\): lista caiu/);
+    assert.match(x.texto, /Não foi possível confirmar pela lista \(.*\): lista caiu/);
     assert.match(x.texto, /Confirmado pelo feed de horários: UC A ficou inscrita na turma TP1/);
     assert.equal(x.r.sucesso, true);
 });
@@ -389,15 +389,15 @@ test('C5.4h3b: lista ilegível ou com outra turma e o feed a lançar: não confi
     falsos.naLista = async () => null;
     falsos.eventos = async () => { throw new Error('feed caiu'); };
     let x = await gravarEConfirmar();
-    assert.match(x.texto, /mostra nada legível para UC A; esperava TP1/);
-    assert.match(x.texto, /Não consegui confirmar pelo feed de horários \(.*\): feed caiu/);
-    assert.match(x.texto, /Não encontrei confirmação de que a turma "TP1" ficou atribuída/);
+    assert.match(x.texto, /mostra nada legível para UC A, em vez de TP1/);
+    assert.match(x.texto, /Não foi possível confirmar pelo feed de horários \(.*\): feed caiu/);
+    assert.match(x.texto, /Sem confirmação de que a turma "TP1" ficou atribuída/);
     assert.equal(x.r.sucesso, false);
     assert.equal(x.r.fase, 'incerta');
     reiniciar();
     falsos.naLista = async () => 'XX1';
     x = await gravarEConfirmar();
-    assert.match(x.texto, /A lista de inscrições mostra "XX1" para UC A; esperava TP1/);
+    assert.match(x.texto, /A lista de inscrições mostra "XX1" para UC A, em vez de TP1/);
     assert.equal(x.r.fase, 'incerta');
 });
 
@@ -419,7 +419,7 @@ test('R551: durante a pausa que o site pediu não se clica em «Gravar» nem se 
 test('R551: ao arrancar, a tentativa seguinte espera o que o site pediu', () => {
     const p = programa({ auth: true, cenario: { navegacoesFalhadas: 1, pausaPedidaMs: 1700 } });
     assert.equal(p.codigo, 0, p.erro);
-    assert.match(p.saida, /Tento outra vez daqui a 1\.7 s/);
+    assert.match(p.saida, /Nova tentativa daqui a 1\.7 s/);
 });
 
 // ---- `main` e a linha de comandos, como programa ----
@@ -538,7 +538,7 @@ test('C5.4h3b: main em simulação, com sessão guardada: abre o browser, corre 
     assert.match(p.saida, /Resumo final:\n.*UC Um: sucesso \(T1, simulado\)\n.*UC Dois: falhou \(sem vagas\)/);
     assert.doesNotMatch(p.saida, /AVISO:/);
     const pushes = p.dados('pushSemAguardar');
-    assert.equal(pushes[0][0], 'Bot iniciado');
+    assert.equal(pushes[0][0], 'sniper: execução iniciada');
     assert.match(pushes[0][1], /modo SIMULAÇÃO.*UCs: 2\./);
     assert.equal(pushes[1][0], 'Resultado das inscrições');
     assert.deepEqual(p.dados('close'), [null]);
@@ -604,7 +604,7 @@ test('C5.4h3b: o aquecimento só corre com um alvo válido e leva o desvio e o i
 });
 
 test('R546: a pausa entre tentativas de entrar encolhe perto da hora H, contada pelo relógio do servidor', () => {
-    const pausas = (/** @type {Record<string, string>} */ env) => [...programa({ cenario: { navegacoesFalhadas: 2 }, env }).saida.matchAll(/Tento outra vez daqui a ([\d.]+) s/g)].map(m => Number(m[1]));
+    const pausas = (/** @type {Record<string, string>} */ env) => [...programa({ cenario: { navegacoesFalhadas: 2 }, env }).saida.matchAll(/Nova tentativa daqui a ([\d.]+) s/g)].map(m => Number(m[1]));
     assert.deepEqual(pausas({}), [1, 2]);
     assert.deepEqual(pausas({ INFORESTUDANTE_ALVO_EPOCH_MS: String(Date.now() + 100_000), INFORESTUDANTE_OFFSET_SERVIDOR_MS: '80000' }), [1, 1]);
 });
@@ -645,7 +645,7 @@ test('R546: reabrir a meio das rondas abre só uma página nova, já sem esperar
     const p = programa({ auth: true, cenario: { reabrirNoCiclo: true } });
     assert.deepEqual(p.dados('reabriuNoCiclo'), ['function']);
     assert.equal(p.dados('navegar').length, 1);
-    assert.match(p.saida, /não espero pelos estilos/);
+    assert.match(p.saida, /deixam de contar para a espera/);
     assert.equal(p.codigo, 0, p.erro);
 });
 
@@ -653,12 +653,12 @@ test('R546: reabrir durante o aquecimento volta a entrar no site; perto da hora 
     const reabrir = (/** @type {number} */ faltaMs, /** @type {any} */ cenario = {}) => programa({ auth: true, cenario: { reabrirNoWarmup: 'PRESO', ...cenario }, env: { INFORESTUDANTE_ALVO_EPOCH_MS: String(Date.now() + faltaMs) } });
     const cedo = reabrir(120_000);
     assert.equal(cedo.dados('navegar').length, 2);
-    assert.match(cedo.saida, /não espero pelos estilos/);
+    assert.match(cedo.saida, /deixam de contar para a espera/);
     assert.equal(reabrir(12_000).dados('navegar').length, 1, 'a 9 s das rondas já não se entra outra vez');
     const presa = reabrir(14_500, { presaNaNavegacao: 2, reabrirNoWarmup: 'OUTRO' });
     assert.match(presa.dados('reabriu')[0], /entrar no site: tempo limite de (8|9) s/);
     assert.equal(presa.dados('ciclo').length, 1);
-    assert.match(presa.saida, /não espero pelos estilos/, 'a entrada que ficou presa também ensina');
+    assert.match(presa.saida, /deixam de contar para a espera/, 'a entrada que ficou presa também ensina');
 });
 
 test('C5.4h3b: o modo aparece no arranque: `DRY_RUN=false` diz «GRAVAÇÃO REAL»; sem valor, ou com um valor desconhecido, simula e avisa', () => {

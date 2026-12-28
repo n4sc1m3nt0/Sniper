@@ -121,7 +121,7 @@ function criarNavegador({ lancar, abrirContexto, aoAbrir = () => {}, baseUrl, lo
         async semAspetoDeFora() {
             if (semAspeto) return;
             semAspeto = true;
-            log('Uma página ficou presa: daqui em diante não espero pelos estilos nem pelas imagens que vêm de outros sites.');
+            log('Uma página ficou presa: os estilos e as imagens de outros sites deixam de contar para a espera.');
             await cortarAspeto();
         },
         async fechar() { fechado = true; await largarBrowser(); }

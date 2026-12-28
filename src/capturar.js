@@ -16,6 +16,7 @@
  * (C0.2, fatia b).
  */
 require('dotenv').config();
+const { contar } = require('./plural');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -60,7 +61,7 @@ function lerArgumentos(argv) {
         else throw new Error(`Argumento desconhecido: ${a} (usa --uc "Nome", --semanas N, --pausa MS)`);
     }
     if (!Number.isInteger(opcoes.semanas) || opcoes.semanas < 1 || opcoes.semanas > 52) throw new Error('--semanas tem de ser um inteiro entre 1 e 52');
-    if (!Number.isFinite(opcoes.pausaMs) || opcoes.pausaMs < 500) throw new Error('--pausa tem de ser pelo menos 500 (ms): não vamos sobrecarregar o site');
+    if (!Number.isFinite(opcoes.pausaMs) || opcoes.pausaMs < 500) throw new Error('--pausa tem de ser pelo menos 500 (ms)');
     if (opcoes.ucs.some(u => !u)) throw new Error('--uc precisa de um nome');
     return opcoes;
 }
@@ -116,7 +117,7 @@ async function main() {
         escreverPrivado(path.join(pasta, 'lista.png'), await page.screenshot({ fullPage: true }));
         const todas = await lerNomesDasUCs(page);
         manifesto.lista = { html: 'lista.html', png: 'lista.png', ucs: todas.length };
-        log(`Lista guardada: ${todas.length} UC(s) encontradas.`);
+        log(`Lista guardada: ${contar(todas.length, 'UC')}.`);
 
         const alvo = opcoes.ucs.length ? todas.filter(n => opcoes.ucs.includes(n)) : todas;
         for (const pedida of opcoes.ucs) {
@@ -130,7 +131,7 @@ async function main() {
             const entrada = { uc: nome, base };
             try {
                 await garantirNaListaDeInscricoes(page, () => {});
-                if (!(await entrarNaPaginaDaUC(page, { nome }, () => {}))) throw new Error('não encontrei a linha da UC na lista');
+                if (!(await entrarNaPaginaDaUC(page, { nome }, () => {}))) throw new Error('a linha da UC não está na lista');
                 await page.waitForLoadState('networkidle').catch(() => {});
                 await page.waitForTimeout(ESPERA_MS);
                 entrada.estado = await classificarEstadoPagina(page);
@@ -159,7 +160,7 @@ async function main() {
     }
 
     const falhas = manifesto.ucs.filter(u => u.erro).length;
-    log(`\nCaptura guardada em ${pasta} (${manifesto.ucs.length - falhas} UC(s) ok, ${falhas} com erro).`);
+    log(`\nCaptura guardada em ${pasta} (${contar(manifesto.ucs.length - falhas, 'UC')} ok, ${falhas} com erro).`);
     log('Tem dados pessoais: não a envies nem a faças commit.');
     if (falhas) process.exitCode = 1;
 }

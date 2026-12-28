@@ -129,7 +129,7 @@ test('mock: se o servidor só guarda uma das duas turmas, não dá sucesso por m
     const r = await correrContraMock({ PL: ['PL10'], TP: ['TP1'] }, 'grava-so-uma');
     assert.equal(r.gravacoes, 1);
     assert.equal(r.resultado.sucesso, false, 'deu sucesso com uma só turma confirmada');
-    assert.match(r.resultado.motivo, /confirmar/);
+    assert.match(r.resultado.motivo, /sem todas as turmas confirmadas/);
 });
 
 test('mock: sem nenhuma turma disponível em nenhum tipo, não grava nada', { timeout: 120000 }, async (t) => {
@@ -214,7 +214,7 @@ test('C1.4: formulário com várias turmas não inventa qual ficou sem vaga', { 
     assert.equal(r.fasesNoPedido.length, 1, 'tentou outra combinação sem saber qual turma foi recusada');
     assert.equal(r.resultado.desistir, undefined, 'R546: volta a ver a lista e a página na volta seguinte');
     assert.equal(r.resultado.fase, 'pendente');
-    assert.match(r.resultado.motivo, /volto a ver a lista e a página/i);
+    assert.match(r.resultado.motivo, /nova leitura da lista e da página/i);
 });
 
 test('C1.2: perfis já preenchidos com as turmas alvo são concluídos sem gravar', { timeout: 120000 }, async (t) => {
@@ -279,7 +279,7 @@ test('C1.1: uma gravação que não se confirma deixa a UC «incerta», sem tent
     assert.equal(r.noDisco.fase, 'incerta', JSON.stringify(r.noDisco));
     assert.equal(r.noDisco.gravacoesSemConfirmacao, 1);
     assert.deepEqual(r.noDisco.tentativa, ['TP1']);
-    assert.equal(r.logs.filter(l => /Selecionei a checkbox/.test(l)).length, 1, 'selecionou uma 2.ª turma sem reconciliar');
+    assert.equal(r.logs.filter(l => /Marcada a caixa/.test(l)).length, 1, 'selecionou uma 2.ª turma sem reconciliar');
 });
 
 test('R551: um 429 ao «Gravar» é o servidor sem mãos a medir: vê-se a lista e repete-se, sem contar para o limite de gravações', { timeout: 120000 }, async (t) => {

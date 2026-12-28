@@ -225,8 +225,8 @@ test('R497: um ficheiro do dono que é uma ligação simbólica não se segue ne
     assert.equal(fs.existsSync(path.join(destino, 'configs', 'fora.json')), false);
     assert.equal(fs.readFileSync(path.join(destino, 'configs', '2s.json'), 'utf8'), '{}\n');
     assert.equal(fs.existsSync(path.join(destino, 'estado.json')), false);
-    assert.match(r.saida, /Não copiei[^\n]*estado\.json/);
-    assert.doesNotMatch(r.saida, /Copiei[^\n]*estado\.json/);
+    assert.match(r.saida, /Por copiar[^\n]*estado\.json/);
+    assert.doesNotMatch(r.saida, /copiadas[^\n]*estado\.json/);
 });
 
 test('R497: no Windows diz que é à mão e não faz nada', async () => {

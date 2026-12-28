@@ -47,7 +47,7 @@ test('depois de gravar o painel diz que já está gravado, e não promete o g', 
 
 test('a ordem escolhida continua à esquerda, ✔ e ○ incluídos, e a mensagem de gravado não passa para o painel', () => {
     const esq = desenhar({ podeGravar: false, resultado: { gravadas: 2, porEscolher: 1 } }).map(l => l.slice(0, ESQUERDA)).join('\n');
-    assert.match(esq, /Gravado como proposta \(2 grupo\(s\)\)/);
+    assert.match(esq, /Gravado como proposta \(2 grupos\)/);
     assert.match(esq, /✔ Análise · TP: TP2, TP1/);
 });
 

@@ -46,7 +46,7 @@ function anotarFalha(ciclo, nomeUc) {
 function emEspera(ciclo, nomeUc) {
     const falha = ciclo.falhasDoServidor?.get(nomeUc);
     if (!falha || Date.now() >= falha.ateMs) return null;
-    return { uc: nomeUc, turma: null, sucesso: false, fase: 'pendente', motivo: `o servidor falhou ao gravar ${falha.vezes} vezes e nada ficou gravado; espero um pouco antes de repetir` };
+    return { uc: nomeUc, turma: null, sucesso: false, fase: 'pendente', motivo: `o servidor falhou ao gravar ${falha.vezes} vezes e nada ficou gravado; a esperar um pouco antes de repetir` };
 }
 
 module.exports = { esperaDaRecusada, anotarResposta, esperarResposta, foiRespondida, anotarFalha, emEspera, FALHAS_SEM_ESPERA };

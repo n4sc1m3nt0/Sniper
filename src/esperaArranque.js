@@ -64,7 +64,7 @@ async function esperarCondicoesDeArranque({
         }
         if (agora() >= prazoMs) {
             // D72 (ronda 75): desistir também avisa (uma vez), para o NO-GO não ficar só no registo.
-            try { await avisarDesistencia(faltas); } catch (err) { log(`Desisti e não consegui avisar por push: ${/** @type {Error} */ (err).message}`); }
+            try { await avisarDesistencia(faltas); } catch (err) { log(`Fim da espera, e o aviso por push falhou: ${/** @type {Error} */ (err).message}`); }
             return { ok: false, sincronizacao, host, faltas };
         }
 
@@ -75,7 +75,7 @@ async function esperarCondicoesDeArranque({
         }
         if (!jaAvisou) {
             jaAvisou = true;
-            try { await avisar(faltas, prazoMs); } catch (err) { log(`Não consegui avisar por push: ${/** @type {Error} */ (err).message}`); }
+            try { await avisar(faltas, prazoMs); } catch (err) { log(`Não foi possível avisar por push: ${/** @type {Error} */ (err).message}`); }
         }
         await dormir(Math.max(0, Math.min(intervaloMs, prazoMs - agora())));
     }

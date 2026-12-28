@@ -5,10 +5,10 @@
  * Quem chama continua a registar a recusa, a fazer o log e a devolver o resultado.
  */
 
-const MOTIVO_SESSAO_EXPIRADA = 'a sessão expirou ao gravar; entro outra vez e confiro a lista antes de repetir';
-const MOTIVO_CONFLITO_HORARIO = 'o servidor recusou a gravação por conflito de horário; parei esta UC para verificação';
-const MOTIVO_VAGA_VARIAS_TURMAS = 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não tento combinações às cegas';
-const MOTIVO_VAGA_REPETIR = 'o servidor recusou as turmas por falta de vaga; volto a ver a lista e a página, para escolher entre as que ainda têm';
+const MOTIVO_SESSAO_EXPIRADA = 'a sessão expirou ao gravar; novo login, e a lista confere-se antes de repetir';
+const MOTIVO_CONFLITO_HORARIO = 'o servidor recusou a gravação por conflito de horário; esta UC ficou parada para verificação';
+const MOTIVO_VAGA_VARIAS_TURMAS = 'o servidor recusou a gravação por falta de vaga, mas o formulário enviou várias turmas e não identificou qual falhou; não há combinações às cegas';
+const MOTIVO_VAGA_REPETIR = 'o servidor recusou as turmas por falta de vaga; nova leitura da lista e da página, para escolher entre as que ainda têm';
 /** R546: com várias turmas de uma vez, as recusas por falta de vaga que se aceitam antes de parar a UC (regra 4: nunca em ciclo no «Gravar»). */
 const MAX_RECUSAS_COM_VARIAS = 3;
 

@@ -6,6 +6,7 @@
  * DRY_RUN=true e credenciais falsas; a pasta temporária não tem `.env` (o dotenv do bot lê a pasta onde corre) e é apagada no fim. Nunca lê nem
  * toca na tua configuração, na sessão nem no estado. A parte pura (ler o registo, resumir, escrever o relatório) testa-se sem browser.
  */
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const os = require('node:os');
 const net = require('node:net');
@@ -18,7 +19,7 @@ const UCS_DO_MOCK = Object.freeze(['Análise Matemática I', 'Estruturas Discret
 const HORA = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s/;
 const DETETADA = /^\s*\[(.+?)\] Coluna "Inscrever" detetada/;
 const A_TENTAR = /^\s*\[(.+?)\] A tentar a turma /;
-const PRONTA = /^\s*\[DRY RUN\] Não cliquei realmente em "Gravar"\./;
+const PRONTA = /^\s*\[DRY RUN\] Sem clique em "Gravar"\./;
 
 /** @param {string} linha @returns {{ ms: number, resto: string } | null} */
 function partir(linha) {
@@ -95,7 +96,7 @@ const ms = (/** @type {number | null} */ v) => (v === null ? '—' : `+${Math.ro
 function linhasDoRelatorio(resumo, { versao, hoje }) {
     return [
         `sniper ${versao} · medir-abertura · ${hoje}`,
-        `Só contra o mock local e em simulação (nada é gravado). ${resumo.corridas} corrida(s); mediana do tempo depois da abertura.`,
+        `Só contra o mock local e em simulação (nada é gravado). ${contar(resumo.corridas, 'corrida')}; mediana do tempo depois da abertura.`,
         '',
         ...resumo.porUc.map((u, i) => (u.corridas
             ? `UC ${i + 1} (${u.uc}): detetada ${ms(u.detetada)}, pronta a gravar ${ms(u.pronta)} (${u.corridas} de ${resumo.corridas})`

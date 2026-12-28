@@ -50,7 +50,7 @@ test('o leitor recusa um evento: a proposta recusa-se com a razão, sem escolhas
     assert.equal(p.calendario?.recusados.length, 1);
     assert.match(String(p.calendario?.recusados[0]?.motivo), /MONTHLY/);
     const texto = linhasDoAutopiloto(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: p })).join('\n');
-    assert.match(texto, /Proposta recusada: não consegui ler todas as horas do calendário/);
+    assert.match(texto, /Proposta recusada: não foi possível ler todas as horas do calendário/);
     assert.doesNotMatch(texto, /as turmas escolhidas sobrepõem-se/);
     assert.match(texto, /Reuniao.*MONTHLY/);
     assert.match(texto, /Nada foi escrito/);

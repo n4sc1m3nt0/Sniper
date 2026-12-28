@@ -40,7 +40,7 @@ function criarRelogioCorrigido({ offsetMs = 0, medir, log = () => {}, agora = ()
         const salto = vigia.saltoMs();
         if (!salto) return false;
         if (salto < 0) correcaoMs -= salto;
-        log(`O relógio do computador saltou ${(salto / 1000).toFixed(1)} s: corrijo a contagem${medir ? ' e volto a medir o do servidor' : ''}.`);
+        log(`O relógio do computador saltou ${(salto / 1000).toFixed(1)} s: contagem corrigida${medir ? ', com nova medição do relógio do servidor' : ''}.`);
         medir?.().then(m => { if (!ver() && m.sincronizado) correcaoMs = m.offsetMs - offsetMs; }, () => { /* sem rede fica a correção feita */ });
         return true;
     };

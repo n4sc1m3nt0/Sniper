@@ -32,7 +32,7 @@ test('D7: sem o «sim» próprio, a sobreposição inevitável continua recusada
     assert.equal(p.config, null);
     assert.equal(p.inevitavel, true);
     const texto = linhasDoAutopiloto(/** @type {any} */ ({ estado: p.estado, proposta: p, caminho: null })).join('\n');
-    assert.match(texto, /Não há nenhuma combinação sem sobreposições: procurei todas\./);
+    assert.match(texto, /Não há nenhuma combinação sem sobreposições\./);
     assert.match(texto, /regras da faculdade/);
     assert.match(texto, /Nada foi escrito\./);
 });

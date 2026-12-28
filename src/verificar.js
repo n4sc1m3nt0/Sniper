@@ -8,6 +8,7 @@
  *   npm run verificar
  */
 require('dotenv').config();
+const { contar } = require('./plural');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { lerConfig, perfisDaUC } = require('./config');
@@ -65,7 +66,7 @@ async function main() {
         for (const uc of ucs) {
             await garantirNaListaDeInscricoes(page, () => {});
             if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) {
-                throw new Error(`Não encontrei a UC "${uc.nome}" na lista.`);
+                throw new Error(`UC "${uc.nome}" fora da lista.`);
             }
             await page.waitForLoadState('domcontentloaded');
             const eventos = await obterEventos(page, SEMANAS);
@@ -78,7 +79,7 @@ async function main() {
         const inscritasLista = [...inscritas.values()];
         let problemas = 0;
 
-        log(`\nHorários lidos para as próximas ${SEMANAS} semanas. Aulas já inscritas noutras UCs: ${new Set(inscritasLista.map(e => e.titulo.split('(')[0])).size} turma(s).\n`);
+        log(`\nHorários lidos para as próximas ${SEMANAS} semanas. Turmas já inscritas noutras UCs: ${new Set(inscritasLista.map(e => e.titulo.split('(')[0])).size}.\n`);
 
         for (const d of dados) {
             log(`■ ${d.uc.nome}`);
@@ -114,7 +115,7 @@ async function main() {
 
         log(problemas === 0
             ? '\nResultado: as 1.ªs opções não se sobrepõem entre si nem às aulas já inscritas. ✓'
-            : `\nResultado: ${problemas} UC(s) com 1.ª opção com problema (sobreposição ou sem aulas). Ajusta o config.json.`);
+            : `\nResultado: ${contar(problemas, 'UC')} com 1.ª opção com problema (sobreposição ou sem aulas). Ajusta o config.json.`);
 
         // P3: as cadeias de recurso. Se a 1.ª opção esgotar, o bot tenta a seguinte: qualquer opção pode acabar ao lado de qualquer outra.
         const cadeias = cadeiasDeRecurso(dados.map(d => ({ nome: d.nome, opcoes: d.opcoes })), inscritasLista, lerChoques(config));

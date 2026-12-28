@@ -86,7 +86,7 @@ async function ligarComputador({ base, casa = os.homedir(), canal = 'beta', nome
     escrever(`Para ligar este computador (${nome}) à tua conta de beta tester, abre ${url}`);
     escrever(`e confirma o código:  ${codigo}`);
     escrever('');
-    escrever('Vou abrir a página no browser. Fico à espera da confirmação (o código vale 10 minutos)...');
+    escrever('A página abre no browser. À espera da confirmação (o código vale 10 minutos)...');
     try { abrir(url); } catch (err) { if (process.env.NODE_TEST_CONTEXT) throw err; }
     for (let i = 0; i < voltas; i++) {
         await esperar(intervalo);
@@ -96,7 +96,7 @@ async function ligarComputador({ base, casa = os.homedir(), canal = 'beta', nome
             const canais = Array.isArray(t.corpo.canais) ? t.corpo.canais.map(String) : ['beta'];
             const final = canais.includes(canal) ? canal : 'beta';
             guardarAcesso(casa, { canal: final, token: t.corpo.token });
-            if (final !== canal) escrever(`A tua conta não tem as nightlies: liguei este computador ao canal beta.`);
+            if (final !== canal) escrever(`A tua conta não tem as nightlies: este computador ficou ligado ao canal beta.`);
             escrever(`Ligado. Este computador recebe as versões do canal ${final}.`);
             return { canal: final, canais };
         }
@@ -114,7 +114,7 @@ async function ligarComputador({ base, casa = os.homedir(), canal = 'beta', nome
 async function trocarChaveAntiga({ base, casa, acesso, nome = nomeDoComputador(), pedir = pedirJsonReal }) {
     const r = await pedir(`${base}/api/ligar/trocar`, { metodo: 'POST', cabecalhos: { authorization: `Bearer ${acesso.chave}` }, corpo: { nome } });
     if (r.status !== 201 || typeof r.corpo?.token !== 'string' || !SEGREDO.test(r.corpo.token)) {
-        throw new Error(`a tua chave antiga do canal ${acesso.canal} já não vale${r.corpo?.erro ? ` (${r.corpo.erro})` : ''}. Liga este computador à tua conta com «sniper entrar». Não instalei nada.`);
+        throw new Error(`a tua chave antiga do canal ${acesso.canal} já não vale${r.corpo?.erro ? ` (${r.corpo.erro})` : ''}. Liga este computador à tua conta com «sniper entrar».`);
     }
     guardarAcesso(casa, { canal: acesso.canal, token: r.corpo.token });
     return { canal: acesso.canal, token: r.corpo.token, segredo: r.corpo.token };

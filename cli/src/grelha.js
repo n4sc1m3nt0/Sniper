@@ -1,32 +1,131 @@
-// R526 (item 3): a grelha semanal da proposta do iA, em texto. Puro: recebe as aulas («AULA …» já lidas) e a largura, devolve as linhas.
-// Uma coluna por dia (seg a sex, e o sábado só se houver aulas), uma linha por hora inteira, da primeira à última hora com aulas.
-// Aulas na mesma hora juntam-se com «/»; as turmas em que o aluno já está inscrito levam «*». O texto corta-se com «…» à largura da coluna.
+// R560 (D488): a proposta do iA desenhada: a semana em blocos (uma coluna por dia, uma linha por hora, uma cor por UC), a tabela das turmas, o que
+// pede atenção e o que o «sim» muda. Puro: recebe o que o `resumoDaProposta` leu e devolve linhas { partes: [texto, papel, forte?, bloco?][] };
+// o ecrã do iA e a demonstração do site desenham as mesmas. `corrida` é uma linha de texto, que se pode partir. `papel` é uma cor do aspeto ou «uc0»…«uc7»; `bloco` é o número do fundo da UC.
 
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+export const QUANTAS_CORES = 8;
+const COLUNA_MAXIMA = 24;
 const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
-
 const caber = (texto, largura) => (texto.length <= largura ? texto.padEnd(largura) : `${texto.slice(0, Math.max(0, largura - 1))}…`);
+const L = (...partes) => ({ partes: partes.map(p => (typeof p === 'string' ? [p, 'texto'] : p)) });
+const VAZIA = L('');
+const siglaDe = rotulo => rotulo.split(' ')[0];
+
+/** O número da cor de cada UC, pela ordem em que aparecem. @param {{ rotulo: string }[]} aulas @returns {Map<string, number>} */
+const coresPorSigla = aulas => new Map([...new Set(aulas.map(a => siglaDe(a.rotulo)))].map((s, i) => [s, i % QUANTAS_CORES]));
+
+/** Uma célula: o que há naquele dia àquela hora. */
+function celula(aulas, dia, hora, coluna, cores) {
+    const aqui = aulas.filter(a => a.dia === dia && minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60);
+    if (!aqui.length) return [[caber('·', coluna), 'linha']];
+    const nome = a => `${a.fixa ? '*' : ''}${a.rotulo}`;
+    const choque = aqui.some((a, i) => aqui.slice(i + 1).some(b => minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim)));
+    if (choque) return [[caber(`▲${aqui.map(nome).join('/')}`, coluna), 'aviso', true]];
+    const a = aqui.reduce((x, y) => (minutos(y.inicio) > minutos(x.inicio) ? y : x)); // duas seguidas na mesma hora: vê-se a que começa
+    const cor = cores.get(siglaDe(a.rotulo)), dentro = coluna - 1;
+    const passo = hora - Math.floor(minutos(a.inicio) / 60);
+    const acaba = minutos(a.fim) <= (hora + 1) * 60;
+    const horas = `${a.inicio}–${a.fim}`;
+    const texto = passo === 0 ? (acaba && !a.inicio.endsWith(':00') && nome(a).length + 6 <= dentro ? `${nome(a)} ${a.inicio}` : nome(a)) : passo === 1 ? (horas.length <= dentro ? horas : a.inicio) : '';
+    return [['▌', `uc${cor}`, true, cor], [caber(texto, dentro), passo === 0 ? `uc${cor}` : 'texto', passo === 0, cor]];
+}
 
 /**
  * @param {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }[]} aulas
  * @param {number} largura
- * @returns {string[]}
+ * @param {number} altura linhas que há para a semana: sem lugar para todas saem primeiro as horas sem aulas
  */
-export function grelhaDaSemana(aulas, largura) {
+export function semanaEmBlocos(aulas, largura, altura) {
     const validas = (aulas ?? []).filter(a => DIAS.includes(a.dia) && minutos(a.fim) > minutos(a.inicio));
-    if (!validas.length) return [];
+    if (!validas.length || altura < 3) return [];
     const dias = DIAS.slice(0, validas.some(a => a.dia === 'sáb') ? 6 : 5);
     const primeira = Math.floor(Math.min(...validas.map(a => minutos(a.inicio))) / 60);
     const ultima = Math.ceil(Math.max(...validas.map(a => minutos(a.fim))) / 60) - 1;
-    const coluna = Math.max(4, Math.floor((largura - 4) / dias.length) - 1);
-    const cabeca = `    ${dias.map(d => caber(d, coluna)).join(' ')}`.trimEnd();
-    const linhas = [cabeca];
-    for (let hora = primeira; hora <= ultima; hora++) {
-        const celulas = dias.map(dia => {
-            const aqui = validas.filter(a => a.dia === dia && minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60);
-            return caber(aqui.map(a => `${a.fixa ? '*' : ''}${a.rotulo}`).join('/'), coluna);
-        });
-        linhas.push(`${String(hora).padStart(2, '0')}h ${celulas.join(' ')}`.trimEnd().slice(0, largura));
+    const entre = largura < 60 ? '' : ' '; // num ecrã estreito (o telemóvel, na demonstração) a barra do bloco já separa as colunas
+    const coluna = Math.min(COLUNA_MAXIMA, Math.floor((largura - 4) / dias.length) - entre.length);
+    const cores = coresPorSigla(aulas);
+    let horas = Array.from({ length: ultima - primeira + 1 }, (_, i) => primeira + i);
+    if (horas.length + 1 > altura) horas = horas.filter(hora => validas.some(a => minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60));
+    const faltam = horas.length + 1 > altura ? horas.length + 2 - altura : 0;
+    return [
+        L([`    ${dias.map(d => caber(d, coluna)).join(entre)}`, 'secundario']),
+        ...horas.slice(0, horas.length - faltam).map(hora => L([`${String(hora).padStart(2, '0')}  `, 'secundario'], ...dias.flatMap(dia => [...celula(validas, dia, hora, coluna, cores), entre]))),
+        ...(faltam ? [L([`    … +${faltam} ${faltam === 1 ? 'hora' : 'horas'}`, 'secundario'])] : [])
+    ];
+}
+
+const PORMENOR = /^(?: {4}|Horário: |Resistência: |Proposta escrita em |Situação: |Calendário do horário proposto: |Para ensaiar o dia D )/;
+/** As linhas do núcleo que pedem atenção: tudo o que não é a descrição de uma turma nem um pormenor conhecido (uma frase nova mostra-se). */
+export function avisosDaProposta({ linhas, turmas }) {
+    return linhas.filter(l => !PORMENOR.test(l) && !turmas.some(t => l.startsWith(`${t.uc} ${t.tipo}: ${t.codigo} `)));
+}
+
+const DE_CONFIG = [[/^Hora H: /, 'a hora H'], [/^Preferências: /, 'as preferências'], [/^Ordem das cadeiras: /, 'a ordem das UCs'], [/^Horários: /, 'os choques de horário']];
+/** O que o «sim» muda, numa frase: quantas UCs entram e mudam, e o nome de todas as que saem. */
+export function resumoDasMudancas(diff) {
+    const partes = [], ucs = { '+': [], '~': [], '-': [] };
+    const deConfig = DE_CONFIG.filter(([regra]) => diff.itens.some(d => regra.test(d.texto))).map(([, nome]) => nome);
+    for (const d of diff.itens) if (!DE_CONFIG.some(([regra]) => regra.test(d.texto))) ucs[d.sinal].push(d.texto.split(': ')[0]);
+    const contar = (n, uma, varias) => { if (n) partes.push(`${n} ${n === 1 ? uma : varias}`); };
+    contar(ucs['+'].length, 'UC nova', 'UCs novas');
+    contar(ucs['~'].length, 'UC alterada', 'UCs alteradas');
+    if (ucs['-'].length) partes.push(`${ucs['-'].length === 1 ? 'sai' : 'saem'} ${ucs['-'].join(', ')}`);
+    if (deConfig.length) partes.push(`${deConfig.length === 1 && !deConfig[0].startsWith('as ') && !deConfig[0].startsWith('os ') ? 'muda' : 'mudam'} ${deConfig.join(', ')}`);
+    return `Ao guardar: ${partes.join(' · ')}`;
+}
+
+const POUCAS = 5; // como o POUCAS_VAGAS do núcleo
+const poucas = t => t.vagas !== null && t.vagas > 0 && t.vagas <= POUCAS;
+
+function tabelaDasTurmas(turmas, largura, cores) {
+    const maior = (nome, valores, maximo) => Math.min(maximo, Math.max(nome.length, ...valores.map(v => v.length)));
+    const sigla = maior('', turmas.map(t => t.sigla), 8), turma = maior('Turma', turmas.map(t => t.codigo), 8);
+    const uc = maior('UC', turmas.map(t => t.uc), Math.min(34, Math.max(10, largura - sigla - turma - 21)));
+    const planos = Math.max(7, largura - sigla - uc - turma - 13);
+    const cor = t => (cores.has(t.sigla) ? `uc${cores.get(t.sigla)}` : 'texto');
+    return [
+        L([`${caber('', sigla)}  ${caber('UC', uc)}  ${caber('Turma', turma)}  Vagas  Plano B`, 'secundario']),
+        ...turmas.map(t => L([`${caber(t.sigla, sigla)}  `, cor(t), true], `${caber(t.uc, uc)}  ${caber(t.codigo, turma)}  `, [caber(`${t.vagas ?? '?'}${poucas(t) ? ' ▲' : ''}`, 7), poucas(t) ? 'aviso' : 'texto'], [caber(t.planosB.join(', ') || 'nenhum', planos).trimEnd(), 'secundario']))
+    ];
+}
+
+/**
+ * O corpo da proposta em `espaco` linhas: a hora H, a semana, a tabela (ou só a legenda), os avisos e o resumo das mudanças. A semana cede lugar aos avisos.
+ * @param {{ proposta: any, largura: number, espaco: number, horaH?: string | null, resumo?: string | null, quebrar?: (texto: string) => string[] }} p
+ */
+export function linhasEmGrelha({ proposta, largura, espaco, horaH = null, resumo = null, quebrar = t => [t] }) {
+    const { turmas, aulas } = proposta;
+    const cores = coresPorSigla(aulas);
+    const inscrito = aulas.some(a => a.fixa) ? '* já inscrito' : null;
+    const cabeca = horaH || inscrito ? [L([horaH ?? '', 'dados'], [`${horaH && inscrito ? '   ' : ''}${inscrito ?? ''}`, 'secundario'])] : [];
+    const semHorario = turmas.filter(t => !aulas.some(a => a.rotulo === `${t.sigla} ${t.codigo}`));
+    const avisos = [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...avisosDaProposta(proposta)].flatMap(quebrar).map(t => ({ ...L([t, 'aviso']), corrida: true }));
+    const fim = resumo ? quebrar(resumo).map(t => ({ ...L([t, 'secundario']), corrida: true })) : [];
+    const comPoucas = turmas.filter(poucas);
+    const linhaDasPoucas = comPoucas.length ? [L([caber(`Poucas vagas: ${comPoucas.map(t => `${t.sigla} ${t.codigo} (${t.vagas})`).join(', ')}`, largura).trimEnd(), 'aviso'])] : [];
+    const tabela = tabelaDasTurmas(turmas, largura, cores);
+    let livre = espaco - cabeca.length - avisos.length - fim.length;
+    const inteira = semanaEmBlocos(aulas, largura, Infinity);
+    if (inteira.length + tabela.length + 2 <= livre) return [...cabeca, ...inteira, VAZIA, ...tabela, ...(avisos.length || fim.length ? [VAZIA] : []), ...avisos, ...fim];
+    livre -= linhaDasPoucas.length;
+    const semana = semanaEmBlocos(aulas, largura, livre - 1);
+    const legenda = [];
+    let tamanho = 0;
+    for (const t of turmas) { // a legenda numa linha: as UCs que couberem
+        const pedaco = `${t.sigla} ${t.uc}`;
+        if (tamanho + pedaco.length + 3 > largura) break;
+        tamanho += pedaco.length + 3;
+        legenda.push(...(legenda.length ? [['   ', 'texto']] : []), [`${t.sigla} `, cores.has(t.sigla) ? `uc${cores.get(t.sigla)}` : 'texto', true], [t.uc, 'secundario']);
     }
-    return linhas;
+    return [...cabeca, ...semana, ...(legenda.length && semana.length < livre ? [{ partes: legenda }] : []), ...linhaDasPoucas, ...avisos, ...fim].slice(0, Math.max(1, espaco));
+}
+
+const COR_DO_SINAL = { '+': 'sucesso', '-': 'aviso', '~': 'dados' };
+/** «d detalhes»: tudo o que o núcleo disse, e a lista do que muda, linha a linha. */
+export function linhasDosDetalhes({ linhas, diff }) {
+    const itens = diff?.estado === 'mudancas' ? diff.itens : [];
+    return [
+        ...linhas.map(l => L([l, l.startsWith('    ') ? 'secundario' : 'texto'])),
+        ...(itens.length ? [VAZIA, L(['O que muda na configuração:', 'secundario']), ...itens.map(d => L([`${d.sinal} `, COR_DO_SINAL[d.sinal]], d.texto)), L(['A versão anterior fica guardada em configs/anteriores/.', 'secundario'])] : [])
+    ];
 }

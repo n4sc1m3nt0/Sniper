@@ -76,8 +76,8 @@ async function conferirConfirmadas(page, confirmadas, log, alertar) {
     for (const { uc, turmas } of confirmadas) {
         const naLista = await turmasNaLista(page, uc);
         if (typeof naLista !== 'string' || turmas.every(turma => regexTextoIsolado(turma).test(naLista))) continue;
-        log(`  [${uc.nome}] AVISO: eu tinha-te inscrito em ${turmas.join(' e ')}, mas a lista mostra ${naLista || 'nenhuma turma'}. Não mexo; confirma à mão.`);
-        await alertar(`confirmada-${uc.nome}`, `Bot: confirma à mão — ${uc.nome}`, `Eu tinha-te inscrito em ${turmas.join(' e ')}, mas a lista do site mostra ${naLista || 'nenhuma turma'}.`, log);
+        log(`  [${uc.nome}] AVISO: a inscrição em ${turmas.join(' e ')} estava confirmada, mas a lista mostra ${naLista || 'nenhuma turma'}. Nada foi alterado; confirma à mão.`);
+        await alertar(`confirmada-${uc.nome}`, `sniper: confirma à mão — ${uc.nome}`, `A inscrição em ${turmas.join(' e ')} estava confirmada, mas a lista do site mostra ${naLista || 'nenhuma turma'}.`, log);
     }
 }
 
@@ -139,8 +139,8 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
         const esperarPeloSite = async () => {
             const falta = ritmo?.faltaMs() ?? 0;
             if (falta <= 0) return;
-            log(`  O site pediu uma pausa: volto a consultá-lo daqui a ${Math.ceil(falta / 1000)} s.`);
-            if (falta > AVISAR_DA_PAUSA_MS) await alertarUmaVez('site-pede-pausa', 'Bot: o site pediu uma pausa', `O InforEstudante está sobrecarregado e pediu para esperar ${Math.ceil(falta / 1000)} s. Continuo logo a seguir. Se conseguires entrar, vai fazendo à mão:\n${planoManual([...pendentes.values()])}`, log);
+            log(`  O site pediu uma pausa: novo pedido daqui a ${Math.ceil(falta / 1000)} s.`);
+            if (falta > AVISAR_DA_PAUSA_MS) await alertarUmaVez('site-pede-pausa', 'sniper: o site pediu uma pausa', `O InforEstudante está sobrecarregado e pediu para esperar ${Math.ceil(falta / 1000)} s. O sniper continua logo a seguir. Se conseguires entrar, vai fazendo à mão:\n${planoManual([...pendentes.values()])}`, log);
             for (let ms = falta; ms > 0 && tempoMs() > 0 && !sinalAbort?.aborted; ms = ritmo?.faltaMs() ?? 0, darSinal()) await esperar(Math.min(1000, ms, tempoMs()));
         };
         let reaberturasFalhadas = 0;
@@ -152,10 +152,10 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 await comLimite(passoAberto, 2000, 'o passo largado').catch(() => {}); // a página dele já fechou: acaba logo, e nada dele se mistura com o que vem a seguir
                 prepararPagina(page);
                 reaberturasFalhadas = 0;
-                log('  Página nova pronta; continuo.');
+                log('  Página nova pronta.');
             } catch (err) {
                 reaberturasFalhadas++;
-                log(`  Não consegui abrir uma página nova (${reaberturasFalhadas}/${MAX_REABERTURAS_FALHADAS}): ${/** @type {Error} */ (err).message}`);
+                log(`  Não foi possível abrir uma página nova (${reaberturasFalhadas}/${MAX_REABERTURAS_FALHADAS}): ${/** @type {Error} */ (err).message}`);
                 if (reaberturasFalhadas >= MAX_REABERTURAS_FALHADAS) throw err;
                 await esperar(1000);
             }
@@ -168,7 +168,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             if (!page.url().toLowerCase().includes('login')) return;
             if (performance.now() < proximoLoginEm) {
                 const falta = Math.min(proximoLoginEm - performance.now(), timeoutEsperaMs - (performance.now() - inicio));
-                log(`  O site recusou o login há pouco; volto a tentar daqui a ${Math.ceil(falta / 1000)} s.`);
+                log(`  O site recusou o login há pouco; nova tentativa daqui a ${Math.ceil(falta / 1000)} s.`);
                 for (const fim = performance.now() + falta; performance.now() < fim && !sinalAbort?.aborted; darSinal()) await esperar(Math.min(1000, fim - performance.now()));
                 if (sinalAbort?.aborted || performance.now() < proximoLoginEm) throw new Error('o tempo acabou antes de poder repetir o login');
             }
@@ -179,10 +179,10 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                 recusasDoLogin++;
                 if (!loginAceite && recusasDoLogin >= 2) throw Object.assign(/** @type {Error} */ (err), { fatal: true }); // nunca entrou nesta execução: a palavra-passe está errada
                 proximoLoginEm = performance.now() + (esperasDoLoginMs[Math.min(recusasDoLogin, esperasDoLoginMs.length) - 1] ?? 0);
-                await alertarUmaVez('login-recusado', 'Bot: o site recusou o login', `A sessão acabou e o site não me deixou entrar outra vez. Continuo a tentar, com calma. Se puderes, vai fazendo à mão:\n${planoManual([...pendentes.values()])}`, log);
+                await alertarUmaVez('login-recusado', 'sniper: o site recusou o login', `A sessão acabou e o site não deixou entrar outra vez. O sniper continua a tentar. Se puderes, vai fazendo à mão:\n${planoManual([...pendentes.values()])}`, log);
                 throw err;
             }
-            await aposLogin().catch(err => log(`  Não consegui guardar a sessão nova: ${err.message}`));
+            await aposLogin().catch(err => log(`  Não foi possível guardar a sessão nova: ${err.message}`));
         };
         /** Chega à lista, entrando outra vez no mesmo passo se a sessão tiver acabado. */
         const chegarALista = async () => {
@@ -230,10 +230,10 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             }
         } catch (err) {
             if (sinalAbort?.aborted) log('Navegação inicial interrompida; a preservar o estado antes de sair.');
-            else if (foiPausaPedida(err)) log(`  Ainda não cheguei à lista: ${/** @type {Error} */ (err).message}.`);
+            else if (foiPausaPedida(err)) log(`  Ainda sem a lista: ${/** @type {Error} */ (err).message}.`);
             else if (!reabrir || /** @type {any} */ (err).fatal) throw err;
             else {
-                log(`  Ainda não cheguei à lista (${classificarErro(err)}): ${/** @type {Error} */ (err).message} — continuo a tentar.`);
+                log(`  Ainda sem a lista (${classificarErro(err)}): ${/** @type {Error} */ (err).message} — a tentar de novo.`);
                 await paginaNova(err);
             }
         }
@@ -278,7 +278,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                     if (ateHMs > 0) {
                         // R554: esta visita ainda trazia a página fechada, e a seguinte saía tarde. Espera-se na lista, com a UC mais importante à frente.
                         if (nome !== pendentes.keys().next().value) { aEsperaDeH = true; break; }
-                        log(`  Faltam ${ateHMs} ms para a abertura: espero na lista e peço ${nome} no instante certo.`);
+                        log(`  Faltam ${ateHMs} ms para a abertura: à espera na lista, com ${nome} pronta a pedir.`);
                         await esperar(ateHMs);
                         darSinal();
                         if (sinalAbort?.aborted) break;
@@ -286,7 +286,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
 
                     const pedidaEm = performance.now();
                     if (!(await comPasso(`[${nome}] abrir a página`, () => entrarNaPaginaDaUC(page, uc, log)))) {
-                        log(`  [${nome}] Não encontrei a UC nesta ronda — a tentar de novo na próxima.`);
+                        log(`  [${nome}] UC fora da lista nesta ronda — a tentar de novo na próxima.`);
                         ultimoMotivo.set(nome, 'UC não encontrada na lista (confirma o nome exato em config.json se isto persistir)');
                         vigiaDoSite.observar(nome, 'site');
                         await guardarScreenshot(page, `${nome}-nao-encontrada`).catch(() => {});
@@ -309,7 +309,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                             log(`  [${nome}] A desistir desta UC: ${resultado.motivo}.`);
                             resultados.push(resultado);
                             pendentes.delete(nome);
-                            await alertarUmaVez(`desistir-${nome}`, `Bot: confirma à mão — ${nome}`, `${resultado.motivo}\nSe ainda não estiveres inscrito, faz à mão: ${planoManual([uc])}`, log);
+                            await alertarUmaVez(`desistir-${nome}`, `sniper: confirma à mão — ${nome}`, `${resultado.motivo}\nSe ainda não estiveres inscrito, faz à mão: ${planoManual([uc])}`, log);
                         } else {
                             ultimoMotivo.set(nome, resultado.motivo);
                         }
@@ -330,7 +330,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
                         log(`  [${nome}] A aplicação avisa que existem múltiplos separadores abertos.`);
                         ultimoMotivo.set(nome, 'aviso de múltiplos separadores');
                     } else {
-                        log(`  [${nome}] Estado da página desconhecido; não vou assumir que as inscrições estão fechadas.`);
+                        log(`  [${nome}] Estado da página desconhecido: as inscrições podem não estar fechadas.`);
                         ultimoMotivo.set(nome, 'estado da página desconhecido');
                     }
                 } catch (err) {
@@ -357,13 +357,13 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
 
             if (aEsperaDeH) continue;
             if (recomecar) {
-                log('  As inscrições abriram a meio da volta: recomeço pelas primeiras da lista.');
+                log('  As inscrições abriram a meio da volta: recomeça pelas primeiras da lista.');
                 continue;
             }
 
             if (vigiaDoSite.fimDaRonda([...pendentes.keys()])) {
-                log('  ALERTA: nenhuma UC avança e as páginas não são as que o bot conhece; o site pode ter mudado. Continuo a tentar.');
-                await alertarUmaVez('site-mudou', 'Bot: o site pode ter mudado — faz à mão já',
+                log('  ALERTA: nenhuma UC avança e as páginas não são as que o bot conhece; o site pode ter mudado. O sniper continua a tentar.');
+                await alertarUmaVez('site-mudou', 'sniper: o site pode ter mudado — faz à mão já',
                     `Há ${Math.round(alertaDoSiteMs / 1000)} s que nenhuma UC avança. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual([...pendentes.values()])}\nO bot continua a tentar.`, log);
             }
             if (pendentes.size > 0 && performance.now() - inicio < timeoutEsperaMs) {
@@ -382,7 +382,7 @@ function criarCiclo({ executarInscricao, fecharResultado, fecharSemSucesso, aler
             fecharSemSucesso(ciclo, resultado);
             resultados.push(resultado);
         }
-        if (verConflitosNoFim && ciclo.conflitosPorVer?.length && !sinalAbort?.aborted) await comLimite(verConflitosNoFim(page, ciclo, config, log), LIMITE_DOS_CONFLITOS_MS, 'os conflitos de horário').catch(err => log(`  Não consegui ver os conflitos de horário: ${err.message}`));
+        if (verConflitosNoFim && ciclo.conflitosPorVer?.length && !sinalAbort?.aborted) await comLimite(verConflitosNoFim(page, ciclo, config, log), LIMITE_DOS_CONFLITOS_MS, 'os conflitos de horário').catch(err => log(`  Não foi possível ver os conflitos de horário: ${err.message}`));
 
         return resultados;
     }

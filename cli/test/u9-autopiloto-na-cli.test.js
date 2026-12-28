@@ -19,9 +19,9 @@ const montar = extra => {
     return { a, falso, quadro: () => semCor(a.lastFrame()), premir: async t => { a.stdin.write(t); await esperar(); } };
 };
 
-test('o mapa e o trilho conhecem o ecrã «autopiloto»: título da janela e Estado › Autopiloto', () => {
-    assert.deepEqual(trilhoDoEcra({ ecra: 'autopiloto' }), ['Estado', 'Autopiloto']);
-    assert.equal(tituloDaJanela({ ecra: 'autopiloto', modo: 'simulacao' }), 'sniper - Autopiloto');
+test('o mapa e o trilho conhecem o ecrã «autopiloto»: título da janela e Estado › iA', () => {
+    assert.deepEqual(trilhoDoEcra({ ecra: 'autopiloto' }), ['Estado', 'iA']);
+    assert.equal(tituloDaJanela({ ecra: 'autopiloto', modo: 'simulacao' }), 'sniper - iA');
 });
 
 test('acaoDaTecla: `i` abre o autopiloto só com lançador e fora da hora H; com o autopiloto aberto nenhuma tecla é do anfitrião', () => {
@@ -36,11 +36,11 @@ test('no estado, `i` abre o aviso do autopiloto, não lança nada sem o «sim»,
     const { a, quadro, premir, falso } = montar();
     try {
         await premir('i');
-        assert.match(quadro(), /Autopiloto · site real/);
-        assert.match(quadro(), /Estado › Autopiloto/);
+        assert.match(quadro(), /iA · site real/);
+        assert.match(quadro(), /Estado › iA/);
         assert.equal(falso.lancamentos, 0);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /Autopiloto/);
+        assert.doesNotMatch(quadro(), /› iA|iA · /);
     } finally { a.unmount(); }
 });
 
@@ -59,7 +59,7 @@ test('a ajuda e os detalhes também oferecem o `i`, e `i` abre-se a partir deles
         await premir('?');
         assert.match(quadro(), /i iA|autopiloto/);
         await premir('i');
-        assert.match(quadro(), /Autopiloto · site real/);
+        assert.match(quadro(), /iA · site real/);
     } finally { a.unmount(); }
 });
 

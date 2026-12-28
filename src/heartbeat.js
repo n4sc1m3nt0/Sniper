@@ -66,10 +66,10 @@ function criarHeartbeat({ pingUrl = process.env.INFORESTUDANTE_HEARTBEAT_URL,
                 method: 'POST', headers: { 'X-Api-Key': /** @type {string} */ (apiKey) }, body: '', signal: controlador.signal
             });
             pausaOk = resposta.ok;
-            if (!pausaOk) log(`Não consegui pausar o monitor (HTTP ${resposta.status}).`);
-        } catch (_) { log('Não consegui pausar o monitor por erro de rede ou timeout.'); }
+            if (!pausaOk) log(`Não foi possível pausar o monitor (HTTP ${resposta.status}).`);
+        } catch (_) { log('Não foi possível pausar o monitor por erro de rede ou timeout.'); }
         finally { clearTimeout(limite); iniciado = false; }
-        return { ok: pingOk && pausaOk, motivo: pingOk && pausaOk ? '' : 'não consegui encerrar o monitor com segurança' };
+        return { ok: pingOk && pausaOk, motivo: pingOk && pausaOk ? '' : 'não foi possível encerrar o monitor com segurança' };
     }
 
     return { iniciar, terminar };

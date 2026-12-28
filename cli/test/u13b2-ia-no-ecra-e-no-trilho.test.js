@@ -1,4 +1,4 @@
-// R270 (U13b, 2.ª fatia, D265): o ecrã do iA (o «Autopiloto») escreve os títulos das suas secções na cor do iA, e o trilho `Estado › Autopiloto` escreve nela o nome desse ecrã.
+// R270 (U13b, 2.ª fatia, D265): o ecrã do iA (o «Autopiloto») escreve os títulos das suas secções na cor do iA, e o trilho `Estado › iA` escreve nela o nome desse ecrã.
 // Os outros ecrãs e o resto do trilho ficam como estavam: o laranja só significa iA.
 process.env.FORCE_COLOR = '3';
 import { test } from 'node:test';
@@ -55,7 +55,7 @@ test('o título de cada fase do ecrã do iA está na cor do iA', () => {
     for (const [fase, extra] of FASES) {
         const quadro = render(h(EcraAutopiloto, { modo: 'simulacao', hora: '10:00:00', colunas: 100, linhas: 30, fase, semMovimento: true, ...extra })).lastFrame();
         const t = titulo(quadro);
-        assert.ok(t.length >= 5, `${fase}: título curto «${texto(t)}»`);
+        assert.ok(t.length >= 2, `${fase}: título curto «${texto(t)}»`);
         assert.ok(t.every(x => x.fg === IA), `${fase}: «${texto(t)}» fora da cor do iA: ${JSON.stringify(t.filter(x => x.fg !== IA).slice(0, 2))}`);
     }
 });
@@ -70,12 +70,12 @@ test('o trilho do ecrã do iA tem o nome dele na cor do iA, e o resto do trilho 
     const a = render(h(App, { lancarAutopiloto: () => ({ cancelar() {}, pid: 1 }), lancarEnsaio: () => ({ cancelar() {}, pid: 1 }), semMovimento: true }));
     try {
         a.stdin.write('i'); await esperar();
-        const cabecalho = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('Estado › Autopiloto'));
-        assert.ok(cabecalho, 'sem o trilho Estado › Autopiloto');
+        const cabecalho = a.lastFrame().split('\n').find(l => texto(celulas(l)).includes('Estado › iA'));
+        assert.ok(cabecalho, 'sem o trilho Estado › iA');
         const cs = celulas(cabecalho);
-        const k = texto(cs).indexOf('Estado › Autopiloto');
-        const nome = letras(cs.slice(k + 'Estado › '.length, k + 'Estado › Autopiloto'.length));
-        assert.equal(nome.length, 'Autopiloto'.length);
+        const k = texto(cs).indexOf('Estado › iA');
+        const nome = letras(cs.slice(k + 'Estado › '.length, k + 'Estado › iA'.length));
+        assert.equal(nome.length, 'iA'.length);
         assert.ok(nome.every(x => x.fg === IA), JSON.stringify(nome.filter(x => x.fg !== IA).slice(0, 2)));
         assert.ok(letras(cs.slice(k, k + 'Estado ›'.length)).every(x => x.fg !== IA), 'o laranja fora do nome do iA');
         a.stdin.write('\u001B'); await esperar();

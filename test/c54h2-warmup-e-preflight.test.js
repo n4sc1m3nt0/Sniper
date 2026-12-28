@@ -116,7 +116,7 @@ test('C5.4h2: um 5xx não renova a sessão: avisa e tenta no intervalo seguinte'
     const { estado, opcoes } = aparelho({ respostas: [{ status: 503, url: 'http://mock/nonio/' }, { status: 200, url: 'http://mock/nonio/' }] });
     await aquecerSessao({ ...opcoes, alvoMs: 50, intervaloMs: 20 });
     assert.equal(estado.pings, 2);
-    assert.ok(estado.logs.includes('Keep-alive recebeu HTTP 503; vou tentar novamente no próximo intervalo.'));
+    assert.ok(estado.logs.includes('Keep-alive recebeu HTTP 503; nova tentativa no próximo intervalo.'));
     assert.ok(estado.logs.includes('Keep-alive concluído; sessão ativa.'));
     assert.equal(estado.recuperou, 0, 'um 5xx não é uma sessão expirada');
 });
@@ -124,7 +124,7 @@ test('C5.4h2: um 5xx não renova a sessão: avisa e tenta no intervalo seguinte'
 test('C5.4h2: o 5xx começa no 500 (o limite exato conta como erro do servidor)', async () => {
     const { estado, opcoes } = aparelho({ respostas: [{ status: 500, url: 'http://mock/nonio/' }] });
     await aquecerSessao({ ...opcoes, alvoMs: 30, intervaloMs: 20 });
-    assert.ok(estado.logs.includes('Keep-alive recebeu HTTP 500; vou tentar novamente no próximo intervalo.'));
+    assert.ok(estado.logs.includes('Keep-alive recebeu HTTP 500; nova tentativa no próximo intervalo.'));
     assert.ok(!estado.logs.includes('Keep-alive concluído; sessão ativa.'));
 });
 
@@ -160,13 +160,13 @@ test('C5.4h2: se a renovação da sessão falha, avisa com o motivo e continua n
     const { estado, opcoes } = aparelho({ respostas: [{ status: 200, url: 'http://mock/login.do' }], recuperarSessao: async () => { throw new Error('credenciais recusadas'); } });
     await aquecerSessao({ ...opcoes, alvoMs: 50, intervaloMs: 20 });
     assert.equal(estado.pings, 2, 'tentou outra vez');
-    assert.equal(estado.logs.filter(l => l === 'Keep-alive falhou (credenciais recusadas); vou tentar novamente no próximo intervalo.').length, 2);
+    assert.equal(estado.logs.filter(l => l === 'Keep-alive falhou (credenciais recusadas); nova tentativa no próximo intervalo.').length, 2);
 });
 
 test('C5.4h2: se a página lança, avisa com o motivo e continua', async () => {
     const { estado, opcoes } = aparelho({ respostas: [new Error('Target closed'), { status: 200, url: 'http://mock/nonio/' }] });
     await aquecerSessao({ ...opcoes, alvoMs: 50, intervaloMs: 20 });
-    assert.ok(estado.logs.includes('Keep-alive falhou (Target closed); vou tentar novamente no próximo intervalo.'));
+    assert.ok(estado.logs.includes('Keep-alive falhou (Target closed); nova tentativa no próximo intervalo.'));
     assert.ok(estado.logs.includes('Keep-alive concluído; sessão ativa.'));
 });
 
@@ -311,7 +311,7 @@ test('C5.4h2: main sem config.json: falha logo, devolve 1 e não passa à verifi
 test('C5.4h2: main com tudo em ordem: devolve 0, cada verificação à vista e o login por fazer fica «IGNORADO»', async () => {
     const { codigo, texto } = await correrMain(pasta());
     assert.equal(codigo, 0);
-    assert.match(texto, /\[OK\] Configuração — 2 UC\(s\), sem placeholders; ficheiro \.\/config\.json/);
+    assert.match(texto, /\[OK\] Configuração — 2 UCs, sem placeholders; ficheiro \.\/config\.json/);
     assert.match(texto, /\[OK\] Credenciais/);
     assert.match(texto, /\[OK\] Espaço em disco — \d+ MB livres; mínimo 100 MB/);
     assert.match(texto, /\[OK\] Relógio do servidor — offset -?[\d.]+ ms/);
@@ -326,7 +326,7 @@ test('C5.4h2: credenciais em falta: FALHA e o código de saída é 1, mas a veri
     assert.equal(codigo, 1);
     assert.match(texto, /\[FALHA\] Credenciais/);
     assert.match(texto, /\[OK\] Relógio do servidor/);
-    assert.match(texto, /Preflight concluído: 1 falha\(s\)\./);
+    assert.match(texto, /Preflight concluído: 1 falha\./);
 });
 
 test('C5.4h2: espaço em disco abaixo do mínimo é FALHA; o mínimo vem do ambiente', async () => {
@@ -416,7 +416,7 @@ test('C5.4h2: --login com tudo encontrado: OK, mostra a coluna «Turmas» de cad
         assert.equal(codigo, 0);
         assert.match(texto, /\[OK\] Login real e turmas — login, UCs e códigos encontrados/);
         assert.match(texto, /UC Um: coluna "Turmas" da lista = "T1"/);
-        assert.match(texto, /UC Dois: coluna "Turmas" da lista = não consegui ler/, 'uma lista sem valor (null) também é «não consegui ler»');
+        assert.match(texto, /UC Dois: coluna "Turmas" da lista = não foi possível ler/, 'uma lista sem valor (null) também é «não foi possível ler»');
         assert.deepEqual(f.registo.entrouEm, ['UC Um', 'UC Dois']);
         assert.equal(f.registo.fechado, 1);
         assert.deepEqual(f.registo.loginCom, [], 'a página já não estava no login');
@@ -448,12 +448,12 @@ test('C5.4h2: --login com uma UC sem página e uma turma em falta: FALHA a dizer
     } finally { f.restaurar(); }
 });
 
-test('C5.4h2: --login com a lista ilegível: escreve «não consegui ler» e não deita abaixo a verificação', async () => {
+test('C5.4h2: --login com a lista ilegível: escreve «não foi possível ler» e não deita abaixo a verificação', async () => {
     const f = falsos({ falhaNaLista: true });
     try {
         const { codigo, texto } = await correrMain(pasta(), ['--login']);
         assert.equal(codigo, 0);
-        assert.match(texto, /UC Um: coluna "Turmas" da lista = não consegui ler/);
+        assert.match(texto, /UC Um: coluna "Turmas" da lista = não foi possível ler/);
     } finally { f.restaurar(); }
 });
 

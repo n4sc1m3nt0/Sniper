@@ -50,7 +50,7 @@ test('lista cortada em janela: o id é o índice real e «… +N» nunca é regi
 });
 
 test('sem proposta, na revisão final, a 60×20 e ao desmontar: lista vazia', async () => {
-    assert.deepEqual((await desenhar({ colunas: 100, linhas: 30, proposta: { erro: 'Não consegui ler a proposta.', grupos: [], jaPreenchidas: 0 } })).medidas.at(-1), []);
+    assert.deepEqual((await desenhar({ colunas: 100, linhas: 30, proposta: { erro: 'Não foi possível ler a proposta.', grupos: [], jaPreenchidas: 0 } })).medidas.at(-1), []);
     cleanup();
     assert.deepEqual((await desenhar({ colunas: 100, linhas: 30, proposta: proposta(3), indice: 2, escolhas: [['TP1'], null] })).medidas.at(-1), [], 'a revisão final não tem turmas para clicar');
     cleanup();

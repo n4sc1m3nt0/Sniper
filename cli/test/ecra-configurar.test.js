@@ -37,7 +37,7 @@ const vista = props => semCor(render(h(EcraConfigurar, { modo: 'simulacao', hora
 test('o aviso diz o que o configurar faz e o que não faz, e pede «sim»', () => {
     const q = vista({});
     assert.match(q, /Configurar · site real/);
-    assert.match(q, /entra no InforEstudante a sério/);
+    assert.match(q, /entra no InforEstudante com a tua conta/);
     assert.match(q, /só lê/i);
     assert.match(q, /config\.proposto\.json/);
     assert.match(q, /nunca o config\.json|não altera o config\.json/);
@@ -59,12 +59,12 @@ test('terminal pequeno demais: não desenha o ecrã', () => {
 
 test('o fim com proposta mostra o número de UCs, o sítio, os avisos e que a configuração ficou como estava', () => {
     const registo = [
-        `${TS} Proposta com 3 UC(s) escrita em /pasta/config.proposto.json.`,
+        `${TS} Proposta com 3 UCs escrita em /pasta/config.proposto.json.`,
         `${TS}   AVISO: UC Física sem turmas abertas`
     ];
     const q = vista({ fase: 'fim', registo, fim: { codigo: 0, sinal: null } });
     assert.match(q, /Proposta escrita/);
-    assert.match(q, /3 UC\(s\)/);
+    assert.match(q, /3 UCs/);
     assert.match(q, /config\.proposto\.json/);
     assert.match(q, /UC Física sem turmas abertas/);
     assert.match(q, /A configuração não foi alterada/);
@@ -94,7 +94,7 @@ test('o fim com código 0 mas sem a linha da proposta não inventa uma proposta'
 
 test('o fim por sinal ou por erro de arranque', () => {
     assert.match(vista({ fase: 'fim', fim: { codigo: null, sinal: 'SIGTERM' } }), /foi parado \(SIGTERM\)/);
-    assert.match(vista({ fase: 'fim', fim: { erro: 'nao-arrancou' } }), /Não consegui arrancar o configurar/);
+    assert.match(vista({ fase: 'fim', fim: { erro: 'nao-arrancou' } }), /Não foi possível arrancar o configurar/);
 });
 
 // ---- o fluxo ----
@@ -120,15 +120,15 @@ test('o fluxo: a correr mostra o registo sem a hora; no fim mostra a proposta; o
     const { a, quadro, premir, escrever, falso, terminou } = montarFluxo();
     try {
         await escrever('sim'); await premir(ENTER);
-        falso.pedido.aoLinha(`${TS} A ler a lista e cada UC, com uma pausa entre elas (só leitura)...`);
+        falso.pedido.aoLinha(`${TS} A ler as tuas UCs...`);
         await esperar(150);
-        assert.match(quadro(), /A ler a lista e cada UC/);
+        assert.match(quadro(), /A ler as tuas UCs/);
         assert.doesNotMatch(quadro(), /2026-12-04T10/, 'a hora do registo não se mostra');
-        falso.pedido.aoLinha(`${TS} Proposta com 2 UC(s) escrita em /pasta/config.proposto.json.`);
+        falso.pedido.aoLinha(`${TS} Proposta com 2 UCs escrita em /pasta/config.proposto.json.`);
         falso.pedido.aoFim({ codigo: 0, sinal: null });
         await esperar();
         assert.match(quadro(), /Proposta escrita/);
-        assert.match(quadro(), /2 UC\(s\)/);
+        assert.match(quadro(), /2 UCs/);
         await premir(ESC);
         assert.equal(falso.cancelamentos, 0, 'o processo já tinha acabado');
         assert.equal(terminou(), 1);
@@ -159,11 +159,11 @@ test('o fluxo: desmontar a correr pára o processo', async () => {
     assert.equal(falso.cancelamentos, 1);
 });
 
-test('o fluxo: um lançador que rebenta mostra «Não consegui arrancar», sem a mensagem do erro', async () => {
+test('o fluxo: um lançador que rebenta mostra «Não foi possível arrancar», sem a mensagem do erro', async () => {
     const { a, quadro, premir, escrever, terminou } = montarFluxo({ lancar: () => { throw new Error('/home/dono/segredo'); } });
     try {
         await escrever('sim'); await premir(ENTER);
-        assert.match(quadro(), /Não consegui arrancar o configurar/);
+        assert.match(quadro(), /Não foi possível arrancar o configurar/);
         assert.doesNotMatch(quadro(), /segredo/);
         await premir(ESC);
         assert.equal(terminou(), 1);

@@ -44,7 +44,7 @@ export function linhasDoResumo({ dados, modo, hora, caminhoRegisto, semTurmas = 
         [` · ${hora.toLocaleTimeString('pt-PT')}`, { cor: T.secundario }]
     ]];
     if (dados.erro) {
-        linhas.push([['Não consegui ler o estado.', { cor: T.aviso }]], [[limpo(dados.erro), { cor: T.texto }]]);
+        linhas.push([['Não foi possível ler o estado.', { cor: T.aviso }]], [[limpo(dados.erro), { cor: T.texto }]]);
     } else if (!dados.resumo?.total) {
         linhas.push([['Ainda não há progresso guardado no ficheiro de estado.', { cor: T.texto }]]);
     } else {
@@ -55,7 +55,7 @@ export function linhasDoResumo({ dados, modo, hora, caminhoRegisto, semTurmas = 
             if (item.detalhe) linha.push([` · ${limpo(item.detalhe)}`, { cor: T.secundario }]);
             linhas.push(linha);
         }
-        if (incertas.length) linhas.push([[`${SIMBOLOS.incerto} ${incertas.length} incerta(s): ${incertas.map(limpo).join(', ')}`, { cor: T.aviso }]]);
+        if (incertas.length) linhas.push([[`${SIMBOLOS.incerto} ${incertas.length} ${incertas.length === 1 ? 'incerta' : 'incertas'}: ${incertas.map(limpo).join(', ')}`, { cor: T.aviso }]]);
     }
     linhas.push([['Próxima ação:', { cor: T.marca, negrito: true }], [` ${proximaAcao({ dados, modo, caminhoRegisto, semTurmas })}`, { cor: T.texto }]]);
     linhas.push([['Registo: ', { cor: T.secundario }], [limpo(caminhoRegisto), { cor: T.secundario }]]);

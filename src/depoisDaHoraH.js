@@ -70,8 +70,8 @@ async function cacarAte({ config, nomes, ateMs, jaAbriuMs = 0, entreAberturas = 
     if (!nomes.length || !cacaLigada({ depoisDaHoraH: opcao }, env) || ateMs - agora() < MINIMO_MS) return 'nada';
     let inscrever = opcao === 'inscrever';
     const ate = new Date(ateMs).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    log(`Ficou por inscrever: ${nomes.join(', ')}. Continuo à procura de vaga até ${ate}${inscrever ? ' e inscrevo-te quando abrir' : '; só aviso'}.`);
-    if (avisarInicio) await avisar('sniper: continuo à procura de vaga', `Ficou por inscrever: ${nomes.join(', ')}. Vejo as páginas até ${entreAberturas ? 'perto da abertura seguinte' : ate}. Quando abrir uma vaga, ${inscrever ? 'inscrevo-te e digo-te' : 'digo-te logo; não te inscrevo sozinho'}. Deixa o computador ligado.`);
+    log(`Ficou por inscrever: ${nomes.join(', ')}. Procura de vaga até ${ate}, ${inscrever ? 'com inscrição quando abrir' : 'só com aviso'}.`);
+    if (avisarInicio) await avisar('sniper: à procura de vaga', `Ficou por inscrever: ${nomes.join(', ')}. O sniper vê as páginas até ${entreAberturas ? 'perto da abertura seguinte' : ate}. Quando abrir uma vaga, ${inscrever ? 'inscreve-te e avisa-te' : 'avisa-te; a inscrição é contigo'}. Deixa o computador ligado.`);
     for (let quedas = 0; ateMs - agora() >= MINIMO_MS;) {
         const inicio = agora();
         const ateAgora = Math.min(ateMs, inicio + CORRIDA_MAXIMA_MS);
@@ -85,18 +85,18 @@ async function cacarAte({ config, nomes, ateMs, jaAbriuMs = 0, entreAberturas = 
         if (r.codigo === CODIGO_ABERTURA_NOVA) return 'abertura';
         if (r.codigo === CODIGO_ORDENS_NOVAS) {
             const nova = opcaoAgora();
-            log(`A opção para depois da hora H mudou: ${nova === 'inscrever' ? 'passo a inscrever-te quando abrir uma vaga' : nova === 'avisar' ? 'passo a só avisar' : 'deixo de procurar vaga'}.`);
+            log(`A opção para depois da hora H mudou: ${nova === 'inscrever' ? 'inscrição quando abrir uma vaga' : nova === 'avisar' ? 'só aviso' : 'fim da procura de vaga'}.`);
             if (nova === 'nada') return 'tempo';
             inscrever = nova === 'inscrever';
             continue;
         }
         quedas = agora() - inicio > 30 * MIN ? 1 : quedas + 1;
         const pausa = Math.min(PAUSA_MAXIMA_MS, MIN * 2 ** (quedas - 1));
-        log(`A caça às vagas parou (${r.erro}); volto a ligá-la daqui a ${pausa / MIN} min.`);
+        log(`A caça às vagas parou (${r.erro}); recomeça daqui a ${pausa / MIN} min.`);
         await dormir(pausa);
     }
     const faltam = entreAberturas ? [] : faltamAgora();
-    if (faltam.length) await avisar('sniper: deixei de procurar vaga', `Chegou ao fim do tempo. Ainda por inscrever: ${faltam.join(', ')}. Se quiseres continuar, liga a caça às vagas no sniper.`);
+    if (faltam.length) await avisar('sniper: a procura de vaga acabou', `Chegou ao fim do tempo. Ainda por inscrever: ${faltam.join(', ')}. Se quiseres continuar, liga a caça às vagas no sniper.`);
     return 'tempo';
 }
 

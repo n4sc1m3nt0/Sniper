@@ -22,12 +22,12 @@ const CODIGO_SEGURO = /^[a-z-]{3,30}$/;
 function notasDoResultado(resultado) {
     if (resultado?.gravadas !== undefined) {
         return [
-            [T.sucesso, `Gravado como proposta (${resultado.gravadas} grupo(s)).`],
+            [T.sucesso, `Gravado como proposta (${resultado.gravadas} ${resultado.gravadas === 1 ? 'grupo' : 'grupos'}).`],
             ...(resultado.porEscolher ? [[T.secundario, `${resultado.porEscolher} por escolher continuam como estavam.`]] : []),
             [T.secundario, 'A configuração não foi tocada: o iA aplica a ordem com o «sim».']
         ];
     }
-    if (resultado?.erro) return [[T.vermelho, `Não consegui gravar: ${MENSAGENS[resultado.erro] ?? 'houve um erro ao escrever o ficheiro.'}`]];
+    if (resultado?.erro) return [[T.vermelho, `Não foi possível gravar: ${MENSAGENS[resultado.erro] ?? 'houve um erro ao escrever o ficheiro.'}`]];
     return [];
 }
 
@@ -126,7 +126,7 @@ function Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco, marg
                 h(Text, { color: ordem ? T.sucesso : T.aviso }, ordem ? '✔' : '○'), ` ${nomeDoGrupo(g)}: ${ordem ? ordem.join(', ') : 'por escolher'}`));
         }),
         ...(abaixo ? [mais('resto', abaixo, 'abaixo', margem)] : []),
-        ...(jaPreenchidas ? [h(Box, { key: 'preenchidas', paddingX: margem }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, `${jaPreenchidas} já preenchida(s) no ficheiro ficaram de fora.`))] : [])
+        ...(jaPreenchidas ? [h(Box, { key: 'preenchidas', paddingX: margem }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, `Já preenchidas no ficheiro, de fora: ${jaPreenchidas}.`))] : [])
     ];
 }
 

@@ -67,12 +67,12 @@ test('554: nenhum pedido sai em cima de H; o primeiro depois dela é o da UC mai
     assert.deepEqual(depois.map(p => p.uc), ['UC A', 'UC B', 'UC C']);
     assert.ok(depois[0].em - v.alvoMs >= 25 && depois[0].em - v.alvoMs < 130, `${depois[0].em - v.alvoMs} ms depois de H`);
     assert.equal(v.r.filter(x => x.sucesso).length, 3);
-    assert.match(v.linhas, /espero na lista/i);
+    assert.match(v.linhas, /à espera na lista/i);
 });
 
 test('554: sem a incerteza do relógio as voltas não param; e uma paragem interrompe a espera', { timeout: 20_000 }, async () => {
     const sem = await voltas({ faltaMs: 900, incertezaMs: undefined });
-    assert.doesNotMatch(sem.linhas, /espero na lista/i);
+    assert.doesNotMatch(sem.linhas, /à espera na lista/i);
     const c = new AbortController();
     setTimeout(() => c.abort('teste'), 150);
     const v = await voltas({ faltaMs: 1800, sinalAbort: c.signal });

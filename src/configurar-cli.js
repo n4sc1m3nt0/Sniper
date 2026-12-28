@@ -5,6 +5,7 @@
  * `src/configurar.js`; a lógica e os testes estão lá.
  */
 require('dotenv').config();
+const { contar } = require('./plural');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
@@ -23,10 +24,10 @@ async function main() {
         console.log('A fazer login (via .env)...');
         await loginAutomatico(page, utilizador, palavraPasse);
         await irParaListaDeInscricoes(page);
-        console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        console.log('A ler as tuas UCs...');
         const { caminho, avisos, config } = await executarConfigurar(page, { log: console.log });
         console.log('');
-        console.log(`Proposta com ${config.unidadesCurriculares.length} UC(s) escrita em ${caminho}.`);
+        console.log(`Proposta com ${contar(config.unidadesCurriculares.length, 'UC')} escrita em ${caminho}.`);
         for (const aviso of avisos) console.log(`  AVISO: ${aviso}`);
         console.log('Substitui cada «PREENCHER» pelas turmas que queres, por ordem de preferência, e copia o resultado para o config.json à mão.');
     } finally {

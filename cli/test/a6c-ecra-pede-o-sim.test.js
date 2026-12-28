@@ -39,7 +39,7 @@ async function ate({ modoEnv = 'simulacao-escrita', proposta = PROPOSTA, conta =
     for (const l of proposta) f.pedido.aoLinha(l);
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     await escrever('sim'); await premir(ENTER);
-    f.pedido.aoLinha(escrito ? 'Config escrito. Cópia anterior: nenhuma.' : 'Não escrevi: config-invalida');
+    f.pedido.aoLinha(escrito ? 'Config escrito. Cópia anterior: nenhuma.' : 'Nada escrito: config-invalida');
     f.pedido.aoFim({ codigo: 0, sinal: null }); await esperar();
     return { quadro, premir, escrever, chamadas, sai: () => sai, terminou: () => terminou };
 }
@@ -62,7 +62,7 @@ test('com o modo em simulação, sem automação neste computador, o iA pede «s
 
 test('com a automação ligada a frase diz que o bot grava sozinho na hora H', async () => {
     const t = await ate({ auto: LIGADA });
-    assert.match(t.quadro(), /O bot grava sozinho na hora H, com o Mac ligado à corrente/);
+    assert.match(t.quadro(), /O sniper grava sozinho na hora H, com o Mac ligado à corrente/);
 });
 
 test('depois de instalar a automação a fase de armar aparece, com a frase de gravar sozinho', async () => {
@@ -72,7 +72,7 @@ test('depois de instalar a automação a fase de armar aparece, com a frase de g
     await t.escrever('sim'); await t.premir(ENTER); await esperar(250);
     const q = t.quadro();
     assert.match(q, /Escreve sim e carrega em Enter para armar/);
-    assert.match(q, /O bot grava sozinho na hora H/);
+    assert.match(q, /O sniper grava sozinho na hora H/);
     assert.equal(t.chamadas.armar, 0);
 });
 
@@ -83,7 +83,7 @@ test('o Enter só arma com «sim» escrito: chama `armarGravacao` uma só vez, s
     await t.escrever('SIM'); await t.premir(ENTER);
     assert.equal(t.chamadas.armar, 1, 'o «sim» em maiúsculas conta, como nos outros pedidos');
     const q = t.quadro();
-    assert.match(q, /Gravação real escrita no \.env/);
+    assert.match(q, /Gravação real ligada/);
     assert.doesNotMatch(q, /Escreve sim e carrega em Enter para armar/, 'depois de armado o pedido fecha');
     await t.premir(ENTER);
     assert.equal(t.chamadas.armar, 1, 'um segundo Enter não arma outra vez');
@@ -95,7 +95,7 @@ test('qualquer outra resposta deixa em simulação: não chama `armarGravacao`, 
         await t.escrever(resposta); await t.premir(ENTER);
         assert.equal(t.chamadas.armar, 0, resposta);
         const q = t.quadro();
-        assert.match(q, /faltou o «sim»/, resposta);
+        assert.match(q, /faltou o «sim»/i, resposta);
         assert.match(q, /em simulação/);
         assert.doesNotMatch(q, /Escreve sim e carrega em Enter para armar/, 'o pedido fecha: para voltar a pedir corre-se o iA outra vez');
     }
@@ -120,11 +120,11 @@ test('uma falha ao armar mostra só a frase fixa do código (nunca a mensagem) e
     const t = await ate({ armar: () => { throw Object.assign(new Error('segredo-inventado-xyz /caminho/.env'), { codigo: 'sem-espaco' }); } });
     await t.escrever('sim'); await t.premir(ENTER);
     const q = t.quadro();
-    assert.match(q, /Não há espaço para escrever o \.env\. O \.env ficou como estava\./);
+    assert.match(q, /Sem espaço para escrever o \.env, que ficou como estava\./);
     assert.doesNotMatch(q, /segredo|caminho/);
     const outra = await ate({ armar: () => { throw new Error('mensagem solta'); } });
     await outra.escrever('sim'); await outra.premir(ENTER);
-    assert.match(outra.quadro(), /Não consegui escrever o \.env\. O \.env ficou como estava\./);
+    assert.match(outra.quadro(), /Não foi possível escrever o \.env, que ficou como estava\./);
     assert.doesNotMatch(outra.quadro(), /mensagem solta/);
 });
 
@@ -138,7 +138,7 @@ test('sem a fase: sem os props, sem a hora H, sem conta, com o modo por resolver
         assert.doesNotMatch(t.quadro(), /para armar|GRAVAÇÃO REAL\b(?! A SÉRIO)/, nome);
         assert.equal(t.chamadas.armar, 0, nome);
     }
-    assert.match(semProps.quadro(), /Config escrito/);
+    assert.match(semProps.quadro(), /Configuração guardada/);
     assert.match(semProps.quadro(), /Esc volta/);
     assert.match(semProps.quadro(), /q sair/, 'sem campo, o `q` sai, como antes');
 });
@@ -170,7 +170,7 @@ test('a 80×24 o pedido de armar cabe no ecrã, no pior caso (modo escrito agora
     assert.match(q, /Enter arma/);
     assert.match(q, /Conta: a12345/);
     assert.match(q, /Hora H: 2027-02-15 11:00/);
-    assert.match(q, /O bot grava sozinho na hora H/);
+    assert.match(q, /O sniper grava sozinho na hora H/);
 });
 
 test('o texto do campo é limpo ao armar e a conta mostrada não leva a palavra-passe: o leitor só dá o utilizador', async () => {

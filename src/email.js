@@ -50,7 +50,7 @@ async function enviarEmail(config, titulo, corpo, log = _mensagem => {}, fetchIm
     } catch (err) {
         const timeoutAtingido = controller.signal.aborted;
         const mensagem = String(/** @type {Error} */ (err).message).split(chave).join('***');
-        log(`Não consegui enviar o email "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${mensagem}`);
+        log(`Não foi possível enviar o email "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${mensagem}`);
         return false;
     } finally {
         clearTimeout(timer);

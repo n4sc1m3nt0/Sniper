@@ -80,8 +80,8 @@ async function percorrerOIA({ preferencias = [], armar = 'sim' } = {}) {
     await os2('Enter');
     await acabar(motor.linhasDaProposta(e));
     conferir('a proposta');
-    await os2('g');
-    conferir('a grelha');
+    await os2('d');
+    conferir('os detalhes');
     await os2('Enter', 's', 'i', 'm', 'Enter');
     await acabar(['Config escrito. Cópia anterior: nenhuma.']);
     conferir('a automação');

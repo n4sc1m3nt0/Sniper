@@ -5,6 +5,7 @@
  * Uma aba e uma sessão (regra 5): recusa com o agendador ligado e com uma abertura marcada no config.
  */
 require('dotenv').config();
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -56,7 +57,7 @@ function lerArgumentos(argv) {
             const n = Number(argv[++i]);
             if (!Number.isFinite(n) || n <= 0) throw new Error(`${a} precisa de um número maior do que zero.`);
             if (a === '--dias') o.dias = Math.min(n, MAX_DIAS); else o.intervaloSegundos = limitarIntervaloSegundos(n);
-        } else throw new Error(`Não conheço «${a}». Uso: npm run caca -- [--inscrever] [--dias 7] [--intervalo-segundos 60] [--uma-vez]`);
+        } else throw new Error(`Opção desconhecida: «${a}». Uso: npm run caca -- [--inscrever] [--dias 7] [--intervalo-segundos 60] [--uma-vez]`);
     }
     return o;
 }
@@ -102,7 +103,7 @@ async function abrirSessao({ config, estado, simular, outrasUCs = [], log, ritmo
                 await irALista();
                 const lidas = new Map();
                 for (const uc of ucs) lidas.set(uc.nome, await turmasNaLista(page, uc));
-                if ([...lidas.values()].every(v => v === null)) throw new Error('não encontrei nenhuma das tuas UCs na lista de inscrições');
+                if ([...lidas.values()].every(v => v === null)) throw new Error('nenhuma das tuas UCs está na lista de inscrições');
                 for (const uc of outrasUCs) lidas.set(uc.nome, await turmasNaLista(page, uc)); // R557: o que já tens nas que não se vigiam também ocupa horário
                 return lidas;
             },
@@ -130,7 +131,7 @@ async function abrirSessao({ config, estado, simular, outrasUCs = [], log, ritmo
                 if (!ultimoCiclo?.conflitosPorVer?.length) return;
                 try { await comLimite(verConflitosNoFim(page, ultimoCiclo, config, log), limiteDosConflitosMs, 'os conflitos de horário'); } catch (erro) {
                     if (ficouPreso(erro)) throw erro;
-                    log(`Não consegui ver os conflitos de horário: ${/** @type {Error} */ (erro).message}`);
+                    log(`Não foi possível ver os conflitos de horário: ${/** @type {Error} */ (erro).message}`);
                 }
             },
             confirmar(uc, turmas) {
@@ -171,9 +172,9 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
     const log = (/** @type {string} */ m) => { saida(m); anexarPrivado(ficheiro, `${new Date().toISOString()} ${m}\n`); };
 
     log(op.inscrever
-        ? `Caça às vagas: inscrevo-te nas UCs onde ainda não tens turma. Modo: ${simular ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`
-        : 'Caça às vagas: só aviso, não te inscrevo.');
-    log(`Vejo de ${op.intervaloSegundos} em ${op.intervaloSegundos} segundos, ${op.umaVez ? 'uma vez' : agendador ? `até ${new Date(agendador.ateMs).toLocaleString('pt-PT')}` : `durante ${op.dias} dia(s)`}.${agendador ? '' : ' Ctrl+C pára.'}`);
+        ? `Caça às vagas: com inscrição nas UCs onde ainda não tens turma. Modo: ${simular ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`
+        : 'Caça às vagas: só com aviso, sem inscrição.');
+    log(`A ver de ${op.intervaloSegundos} em ${op.intervaloSegundos} segundos, ${op.umaVez ? 'uma vez' : agendador ? `até ${new Date(agendador.ateMs).toLocaleString('pt-PT')}` : `durante ${contar(op.dias, 'dia')}`}.${agendador ? '' : ' Ctrl+C pára.'}`);
     if (!agendador) segurar(); // o agendador já corre com o sono seguro
 
     const controller = new AbortController();

@@ -112,7 +112,7 @@ test('R545: com o login recusado as outras não correm: não se repete uma palav
     assert.equal(detalhe.loginRecusado, true);
     assert.deepEqual(detalhe.verificacoes.map(v => v.ok), [false, false, false]);
     assert.match(linhas[0], /o site recusou o login/);
-    assert.match(linhas[1], /não corri/);
+    assert.match(linhas[1], /não correu/);
 });
 
 test('R154: o log diz FALHA ou OK por cada uma das três, sem esconder as que vêm depois de uma falha', async () => {
@@ -167,12 +167,12 @@ test('R545: VERDE se está tudo bem, AMARELO se algo falhou mas se continua, VER
     const amarelo = await aviso('T-10', { ok: false, falhas: ['corrente', 'página'] });
     assert.equal(amarelo.titulo, 'sniper T-10: AMARELO');
     assert.match(amarelo.corpo, /corrente, página/);
-    assert.match(amarelo.corpo, /à hora H inscrevo-te na mesma/);
+    assert.match(amarelo.corpo, /à hora H inscreve-te na mesma/);
     const vermelho = await aviso('T-60', { ok: false, falhas: ['sessão'], loginRecusado: true });
     assert.equal(vermelho.titulo, 'sniper T-60: VERMELHO');
     assert.match(vermelho.corpo, /palavra-passe/);
     assert.match((await aviso('T-60', { ok: true }, { recuperou: true })).corpo, /já está bem/);
-    assert.match((await aviso('T-60', { ok: true }, { atrasado: true })).corpo, /Arranquei tarde/);
+    assert.match((await aviso('T-60', { ok: true }, { atrasado: true })).corpo, /arrancou tarde/);
 });
 
 test('D33: o 1.º aviso diz o modo, em simulação e em gravação real; sem modo, só o ponto', async () => {

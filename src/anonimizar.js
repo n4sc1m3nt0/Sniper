@@ -31,6 +31,7 @@
  *
  * Só lê a pasta de origem e só escreve na pasta de saída. Não usa a rede.
  */
+const { contar } = require('./plural');
 const fs = require('fs');
 const path = require('path');
 
@@ -301,7 +302,7 @@ if (require.main === module) {
     try {
         const o = lerArgumentos(process.argv.slice(2));
         const { escritos, ignorados, docentes, alunoLido } = anonimizarPasta(o);
-        console.log(`Escritos em ${o.saida}: ${escritos.length} ficheiro(s).`);
+        console.log(`Escritos em ${o.saida}: ${contar(escritos.length, 'ficheiro')}.`);
         if (ignorados.length) console.log(`Não copiados (de propósito): ${ignorados.join(', ')}`);
         console.log(`Aluno: nome ${alunoLido.nome ? 'lido das páginas' : 'dado por --nome'}, número ${alunoLido.numero ? 'lido das páginas' : 'dado por --numero'} (não se imprimem).`);
         console.log(`Docentes anonimizados: ${docentes.length} (${o.docentes.length} dados com --docente, os outros descobertos nas páginas e nos feeds).`);

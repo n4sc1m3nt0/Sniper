@@ -85,7 +85,7 @@ test('o fim lista a ordem de cada grupo, os por escolher e as já preenchidas', 
     assert.match(t, /Ordem escolhida/);
     assert.match(t, /✔ Análise Matemática · TP: TP2, TP1/);
     assert.match(t, /○ Física: por escolher/);
-    assert.match(t, /3 já preenchida\(s\) no ficheiro ficaram de fora\./);
+    assert.match(t, /Já preenchidas no ficheiro, de fora: 3\./);
 });
 
 test('a tecla g só aparece no fim, quando há o que gravar, e a vista diz que nada foi gravado', () => {

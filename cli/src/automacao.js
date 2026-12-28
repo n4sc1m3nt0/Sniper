@@ -202,7 +202,7 @@ export function planoDeInstalacao({ plataforma = process.platform, alvo = null, 
     const agendaveis = futuros.slice(0, MAXIMO_DE_DESPERTARES);
     const despertares = agendaveis.map(a => formatoPmset(instanteDoDespertar(a)));
     /** @type {string | undefined} */ let aviso;
-    if (!todos.length) aviso = 'Não consegui ler o dia e a hora da configuração: o despertar do Mac não fica agendado.';
+    if (!todos.length) aviso = 'Não foi possível ler o dia e a hora da configuração: o despertar do Mac não fica agendado.';
     else if (!futuros.length && todos.length === 1) {
         aviso = instanteDoAlvo(todos[0]).getTime() <= agora.getTime()
             ? 'A hora de execução da configuração já passou: o despertar do Mac não fica agendado.'
@@ -210,8 +210,8 @@ export function planoDeInstalacao({ plataforma = process.platform, alvo = null, 
     } else if (!futuros.length) aviso = 'Todos os momentos de abertura já passaram, ou falta menos de 90 minutos para eles: nenhum despertar do Mac fica agendado.';
     else {
         const avisos = [];
-        if (todos.length > futuros.length) avisos.push(`${todos.length - futuros.length} despertar(es) já passou/passaram e não ficam agendados.`);
-        if (futuros.length > agendaveis.length) avisos.push(`${futuros.length - agendaveis.length} abertura(s) ficam de fora: no máximo ${MAXIMO_DE_DESPERTARES} despertares.`);
+        if (todos.length > futuros.length) avisos.push(todos.length - futuros.length === 1 ? '1 despertar já passou e não fica agendado.' : `${todos.length - futuros.length} despertares já passaram e não ficam agendados.`);
+        if (futuros.length > agendaveis.length) avisos.push(`${futuros.length - agendaveis.length === 1 ? '1 abertura fica' : `${futuros.length - agendaveis.length} aberturas ficam`} de fora: no máximo ${MAXIMO_DE_DESPERTARES} despertares.`);
         if (avisos.length) aviso = avisos.join(' ');
     }
     for (const d of despertares) passos.push({ id: 'despertar', texto: `Agendar o despertar do Mac para ${d} (pede a palavra-passe do administrador ao macOS)` });

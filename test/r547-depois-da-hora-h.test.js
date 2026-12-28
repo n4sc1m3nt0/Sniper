@@ -42,11 +42,11 @@ test('por omissão só avisa: não leva o «--inscrever»; com o «sim» do conf
     assert.equal(r.lancadas[0].guiao, 'src/caca-cli.js');
     assert.equal(r.lancadas[0].env.INFORESTUDANTE_UCS, JSON.stringify(['UC B']));
     assert.match(r.avisos[0], /UC B/);
-    assert.match(r.avisos[0], /não te inscrevo/);
+    assert.match(r.avisos[0], /a inscrição é contigo/);
     const com = preparar([{ codigo: 0 }], { config: CONFIG({ depoisDaHoraH: 'inscrever' }) });
     await cacarAte(com.pedido);
     assert.deepEqual(com.r.lancadas[0].argumentos, ['--inscrever']);
-    assert.match(com.r.avisos[0], /inscrevo-te/);
+    assert.match(com.r.avisos[0], /com inscrição quando abrir|inscreve-te/);
 });
 
 test('não corre em simulação, com «nada», sem UCs por apanhar, ou sem tempo', async () => {
@@ -63,7 +63,7 @@ test('se a caça cai, volta a lançá-la, com pausas a crescer até 15 minutos, 
     assert.equal(await cacarAte(pedido), 'tempo');
     assert.deepEqual(r.pausas.slice(0, 6), [1, 2, 4, 8, 15, 15].map(m => m * 60_000));
     assert.equal(r.avisos.length, 2, 'um aviso no início e outro no fim, por mais vezes que caia');
-    assert.match(r.avisos[1], /deixei de procurar vaga.*UC B/);
+    assert.match(r.avisos[1], /a procura de vaga acabou.*UC B/);
     const recupera = preparar([{ codigo: 1 }, { codigo: 1, durouMs: 60 * 60_000 }, { codigo: 0 }]);
     await cacarAte(recupera.pedido);
     assert.deepEqual(recupera.r.pausas, [60_000, 60_000], 'depois de uma hora a correr bem, a pausa recomeça');

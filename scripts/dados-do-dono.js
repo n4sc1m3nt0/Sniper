@@ -117,7 +117,7 @@ function trazerDados({ destino, casa = os.homedir() }) {
         }
     } catch (err) {
         for (const p of tocados) fs.rmSync(p, { recursive: true, force: true });
-        throw new Error(`não consegui trazer a tua conta e a tua configuração da versão ${anterior.versao} (${/** @type {NodeJS.ErrnoException} */ (err).code ?? 'erro'}). Continuam em ${anterior.pasta}.`);
+        throw new Error(`a tua conta e a tua configuração da versão ${anterior.versao} não passaram para esta (${/** @type {NodeJS.ErrnoException} */ (err).code ?? 'erro'}). Continuam em ${anterior.pasta}.`);
     }
     return { ...anterior, copiados };
 }

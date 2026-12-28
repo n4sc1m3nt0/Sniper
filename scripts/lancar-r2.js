@@ -115,14 +115,14 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
 
     // 2. A tag e a cópia limpa.
     const criouTag = tagAntes.status !== 0;
-    if (criouTag) exigir(git(['tag', tag]), 'não consegui criar a tag');
+    if (criouTag) exigir(git(['tag', tag]), 'não foi possível criar a tag');
     const trabalho = fs.mkdtempSync(path.join(temp, `sniper-lancar-${versao}-`));
     const copia = path.join(trabalho, 'sniper');
     const saida = path.join(trabalho, 'release');
     let tagEnviada = false;
     try {
         log(`[lançar] a clonar ${tag} para uma pasta limpa e a correr os testes (demora)...`);
-        exigir(git(['clone', '--quiet', '--branch', tag, raiz, copia]), 'não consegui clonar a tag');
+        exigir(git(['clone', '--quiet', '--branch', tag, raiz, copia]), 'não foi possível clonar a tag');
         for (const args of [['ci', '--no-fund', '--no-audit'], ['--prefix', 'cli', 'ci', '--no-fund', '--no-audit'], ['run', 'check'], ['--prefix', 'cli', 'test']]) {
             const [cmd, a] = acordado('npm', args);
             exigir(correr(cmd, a, { cwd: copia, env: ambiente, mostrar: true }), `os testes na cópia limpa falharam (npm ${args.join(' ')})`);
@@ -137,7 +137,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         const zip = `sniper-v${versao}.zip`;
         const assinatura = fs.readFileSync(path.join(saida, `${zip}.sig`), 'utf8').trim();
         if (!verificarFicheiro(path.join(saida, zip), assinatura, chaveDoInstalador(instalador))) {
-            throw new Error('A assinatura não confere com a chave pública do instalar.sh: a chave privada não é a da release. Não enviei nada.');
+            throw new Error('A assinatura não confere com a chave pública do instalar.sh: a chave privada não é a da release. Nada foi enviado.');
         }
 
         // 3b. O histórico (R516, D426; R548, D477): as notas da release e a entrada no releases.json, que a página Releases desenha. São as
@@ -173,12 +173,12 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
         };
         const noR2 = await servido(zip);
         if (noR2 && !noR2.equals(fs.readFileSync(path.join(saida, zip)))) throw new Error(`O ${zip} já está no R2 com outros bytes: não o sobreponho.`);
-        exigir(git(['push', '--quiet', 'origin', `refs/tags/${tag}`]), 'não consegui enviar a tag');
+        exigir(git(['push', '--quiet', 'origin', `refs/tags/${tag}`]), 'não foi possível enviar a tag');
         tagEnviada = true;
         for (const f of ordem) {
             log(`[lançar] a enviar ${f.nome}...`);
             exigir(correr('npx', ['--yes', WRANGLER, 'r2', 'object', 'put', `${BUCKET}/${f.raiz ? '' : prefixo}${f.nome}`, '--file', path.join(saida, f.nome),
-                '--content-type', f.tipo, '--cache-control', f.cache, '--remote'], { env: ambiente }), `não consegui enviar ${f.nome}`);
+                '--content-type', f.tipo, '--cache-control', f.cache, '--remote'], { env: ambiente }), `não foi possível enviar ${f.nome}`);
         }
 
         // 5. Conferir pelo URL público.

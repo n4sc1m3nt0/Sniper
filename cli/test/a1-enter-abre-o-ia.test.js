@@ -39,11 +39,11 @@ test('no estado, o Enter abre o aviso do iA, não lança nada sem o «sim», e o
     const { a, quadro, premir, falso } = montar();
     try {
         await premir(ENTER);
-        assert.match(quadro(), /Autopiloto · site real/);
-        assert.match(quadro(), /Estado › Autopiloto/);
+        assert.match(quadro(), /iA · site real/);
+        assert.match(quadro(), /Estado › iA/);
         assert.equal(falso.lancamentos, 0);
         await premir(ESC);
-        assert.doesNotMatch(quadro(), /Autopiloto/);
+        assert.doesNotMatch(quadro(), /› iA|iA · /);
     } finally { a.unmount(); }
 });
 
@@ -53,7 +53,7 @@ test('o `d` continua a abrir os detalhes com o iA disponível, e sem o iA o Ente
     try {
         await com.premir('d');
         assert.match(com.quadro(), /Estado › Detalhes/);
-        assert.doesNotMatch(com.quadro(), /Autopiloto/);
+        assert.doesNotMatch(com.quadro(), /› iA|iA · /);
         await sem.premir(ENTER);
         assert.match(sem.quadro(), /Estado › Detalhes/);
     } finally { com.a.unmount(); sem.a.unmount(); }

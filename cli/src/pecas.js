@@ -2,7 +2,7 @@
 // Saíram do `app.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
 import { createElement as h, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
-import { ASPETO as T } from './aspeto.js';
+import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS } from './aspeto.js';
 import { NOMES_DO_IA } from './trilho.js';
 
 /** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
@@ -133,3 +133,8 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'q']), janela 
 }
 
 export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;
+
+const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
+/** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. */
+export const pintar = (linhas, chave) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
+    ...l.partes.flatMap(([texto, papel, forte = false, bloco], j) => h(Text, { key: j, color: corDoPapel(papel), bold: forte, backgroundColor: bloco === undefined ? undefined : FUNDOS_DAS_UCS[bloco] }, texto || ' ')))));

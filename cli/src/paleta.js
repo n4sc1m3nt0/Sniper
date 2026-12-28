@@ -20,7 +20,7 @@ export const COMANDOS = Object.freeze([
     comando('enviar-diagnostico', 'conta', 'Mostra o diagnóstico (sem segredos) e pergunta antes de o enviar ao dono'),
     comando('comando', 'conta', 'Instala o comando «sniper» no teu shell (~/.local/bin)'),
     comando('estado', 'inscricoes', 'Estado de cada UC, lido do ficheiro de estado'),
-    comando('autopiloto', 'inscricoes', 'Lê a tua conta (só leitura) e propõe uma turma por tipo de aula, sem sobreposições'),
+    comando('autopiloto', 'inscricoes', 'Lê as tuas UCs e propõe o horário, sem sobreposições'),
     comando('configurar', 'inscricoes', 'Lê a tua conta (só leitura) e escreve a proposta em config.proposto.json'),
     comando('otimizar', 'inscricoes', 'Sugere uma combinação de turmas sem sobreposições e guarda-a à parte (só leitura)'),
     comando('listar', 'inscricoes', 'Reconhecimento: abre a lista de inscrições no browser, sem inscrever'),

@@ -223,7 +223,7 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
 
     test('R545: arrancado com a hora H já passada: tenta logo', { timeout: 60000 }, emPasta({ emMs: -20 * 60_000 }, async pasta => {
         const r = await correr(pasta);
-        assert.match(r.saida, /Arranquei depois da hora H/);
+        assert.match(r.saida, /Arranque depois da hora H/);
         const [t] = tentativas(pasta);
         assert.ok(t.espera > 4 * 60_000, 'mesmo depois da janela do config tem 5 minutos: podem sobrar vagas');
         assert.equal(lerEstado(pasta).fase, 'terminado');
@@ -284,7 +284,7 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
         const r = await correr(pasta, { TESTE_ERRO_NO_CICLO: '1' });
         assert.match(r.saida, /erro inesperado \(erro de teste\)/);
         assert.equal(tentativas(pasta).length, 1);
-        assert.match(avisos(pasta)[0], /tive um erro e recomecei/);
+        assert.match(avisos(pasta)[0], /recomeçou depois de um erro/);
         assert.equal(lerEstado(pasta).fase, 'terminado');
     }));
 
@@ -293,7 +293,7 @@ test.describe('o main do agendador contra o mock', { concurrency: 5 }, () => {
         config.unidadesCurriculares = [{ nome: 'Primeira', opcoes: ['T1'], ...horaDeCoimbra(-62_000) }, { nome: 'Segunda', opcoes: ['T1'], ...horaDeCoimbra(3000) }];
         fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify(config));
         const r = await correr(pasta, { TIMEOUT_ESPERA_MS: '4000' });
-        assert.match(r.saida, /a abertura seguinte está a começar: passo a ela/);
+        assert.match(r.saida, /a abertura seguinte está a começar/);
         const t = tentativas(pasta);
         assert.ok(t.length >= 1 && t.every(x => x.ucs === '["Segunda"]'), JSON.stringify(t));
     }));

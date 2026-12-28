@@ -34,7 +34,7 @@ const loginFoiRecusado = erro => /** @type {any} */ (erro)?.code === LOGIN_RECUS
  */
 async function loginAutomatico(page, utilizador, password) {
     const base = enderecoDoSite();
-    if (!destinoDeConfianca(base)) throw new Error('O endereço do login não é o site da universidade: não escrevi a palavra-passe. Tira o MOCK_BASE_URL do ambiente e do .env.');
+    if (!destinoDeConfianca(base)) throw new Error('O endereço do login não é o site da universidade: a palavra-passe não foi escrita. Tira o MOCK_BASE_URL do ambiente e do .env.');
     observarEstadoHttp(page);
     // R547: a segunda rede. O `node --test` marca os processos dele (e os que eles lançam); num teste nunca se escreve uma palavra-passe no site verdadeiro.
     // Só trava um browser a sério: os dublês dos testes não têm `context()`.
@@ -120,7 +120,7 @@ async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
         await page.waitForLoadState('domcontentloaded').catch(() => {});
         await page.waitForTimeout(1000);
     } catch (err) {
-        log(`  (não consegui ajustar o filtro Período Letivo: ${/** @type {Error} */ (err).message})`);
+        log(`  (não foi possível ajustar o filtro Período Letivo: ${/** @type {Error} */ (err).message})`);
     }
 }
 

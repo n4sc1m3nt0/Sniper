@@ -29,7 +29,7 @@ test('argumentos: valores por defeito, limites e opções desconhecidas', () => 
     assert.deepEqual(lerArgumentos([]), { semanas: 24, pausaMs: 1500, ucs: [] });
     assert.deepEqual(lerArgumentos(['--uc', 'A', '--uc', 'B', '--semanas', '12']).ucs, ['A', 'B']);
     assert.throws(() => lerArgumentos(['--semanas', '0']), /entre 1 e 52/);
-    assert.throws(() => lerArgumentos(['--pausa', '100']), /sobrecarregar/);
+    assert.throws(() => lerArgumentos(['--pausa', '100']), /pelo menos 500/);
     assert.throws(() => lerArgumentos(['--gravar']), /desconhecido/);
 });
 

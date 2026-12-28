@@ -92,7 +92,7 @@ test('o «Gravar» que o servidor só trata mais tarde: a lista lê-se outra vez
     });
     assert.equal(r.resultados[0].sucesso, true, r.linhas.join('\n'));
     assert.equal(r.gravacoes, 1, r.linhas.join('\n'));
-    assert.ok(r.linhas.some(l => /espero e leio-a outra vez/.test(l)), r.linhas.join('\n'));
+    assert.ok(r.linhas.some(l => /nova leitura a seguir/.test(l)), r.linhas.join('\n'));
 });
 
 test('o «Gravar» que se perdeu pelo caminho repete-se, depois de a lista dizer duas vezes que não gravou', { timeout: 60_000 }, async () => {

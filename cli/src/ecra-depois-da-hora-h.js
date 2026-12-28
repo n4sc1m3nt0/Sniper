@@ -17,11 +17,11 @@ export const resumoDaOpcao = valor => OPCOES_DEPOIS.find(o => o.valor === valor)
 
 const ERROS = {
     'sem-config': 'Ainda não tens configuração. Escolhe primeiro as turmas.',
-    'config-ilegivel': 'Não consegui ler a tua configuração. Ficou como estava.',
-    'sem-permissao': 'Não tenho permissão para gravar a configuração. Ficou como estava.',
+    'config-ilegivel': 'Não foi possível ler a tua configuração, que ficou como estava.',
+    'sem-permissao': 'Sem permissão para gravar a configuração, que ficou como estava.',
     'sem-espaco': 'Não há espaço no disco. Ficou como estava.'
 };
-export const textoDoErro = codigo => ERROS[codigo] ?? 'Não consegui gravar a opção. Confirma o que está escolhido e tenta outra vez.';
+export const textoDoErro = codigo => ERROS[codigo] ?? 'Não foi possível gravar a opção. Confirma o que está escolhido e tenta outra vez.';
 
 export const estadoInicial = atual => ({ indice: Math.max(0, OPCOES_DEPOIS.findIndex(o => o.valor === atual)), fase: 'escolher', campo: vazio(), recusado: false, gravar: null });
 
@@ -55,11 +55,11 @@ export function EcraDepoisDaHoraH({ modo, hora, colunas, linhas, atual, estado, 
     ] : [
         h(Box, { key: 'p1', paddingX: 1 }, h(Text, { color: real ? T.vermelho : T.dados, wrap: 'wrap' }, ...comIA(real
             ? 'GRAVAÇÃO REAL: quando abrir uma vaga, o sniper inscreve-te na tua conta sem voltar a perguntar.'
-            : 'SIMULAÇÃO: enquanto estiveres em simulação não procura nem grava nada. Quem arma a gravação real é o iA (i).'))),
+            : 'Em simulação não procura nem grava nada. A gravação real ativa-se no iA (i).'))),
         linha('p2', T.texto, 'Só nas UCs onde não tens turma, e só nas turmas que escolheste, por essa ordem. Nunca troca uma turma que já tens.'),
         branco('sp1'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso, bold: true }, 'Escreve sim e carrega em Enter para guardar: '), h(Text, { color: T.texto }, `${estado.campo.t.slice(0, estado.campo.c)}▏${estado.campo.t.slice(estado.campo.c)}`))),
-        ...(estado.recusado ? [linha('recusado', T.secundario, 'Não guardei: faltou o «sim».')] : [])
+        ...(estado.recusado ? [linha('recusado', T.secundario, 'Faltou o «sim»: nada mudou.')] : [])
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

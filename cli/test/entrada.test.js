@@ -103,7 +103,7 @@ test('resumoNormal: modo, hora, estado por UC, simulação sem contar, incertas 
 test('resumoNormal: um estado ilegível diz-se em claro e nunca parece «sem progresso»', () => {
     const texto = resumoNormal({ dados: { erro: 'Formato inválido em x.json', resumo: null, registo: [] }, modo: 'gravacao', hora: agora(), caminhoRegisto: 'a.log' });
     assert.match(texto, /GRAVAÇÃO REAL/);
-    assert.match(texto, /Não consegui ler o estado/);
+    assert.match(texto, /Não foi possível ler o estado/);
     assert.match(texto, /Formato inválido em x\.json/);
     assert.doesNotMatch(texto, /0\/0/);
 });

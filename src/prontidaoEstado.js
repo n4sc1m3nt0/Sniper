@@ -190,7 +190,7 @@ function registarMedidasDoPreflight(verificacoes, { env = process.env, guardar =
     /** @type {string[]} */
     const guardadas = [];
     for (const [chave, dados] of Object.entries(medidasDoPreflight(verificacoes))) {
-        try { guardar(chave, dados); guardadas.push(chave); } catch (err) { log(`Aviso: não guardei a medida «${chave}» para a prontidão: ${/** @type {Error} */ (err).message}`); }
+        try { guardar(chave, dados); guardadas.push(chave); } catch (err) { log(`Aviso: ficou por guardar a medida «${chave}» para a prontidão: ${/** @type {Error} */ (err).message}`); }
     }
     return guardadas;
 }
@@ -203,7 +203,7 @@ function registarMedidasDoPreflight(verificacoes, { env = process.env, guardar =
 function registarMedidaDasCadeias(cadeias, { env = process.env, guardar = (k, d) => guardarMedida(k, d), log = console.log } = {}) {
     if (contraOMock(env)) return false;
     try { guardar('cadeias', medidaDasCadeias(cadeias)); return true; } catch (err) {
-        log(`Aviso: não guardei as cadeias de recurso para a prontidão: ${/** @type {Error} */ (err).message}`);
+        log(`Aviso: ficaram por guardar as cadeias de recurso para a prontidão: ${/** @type {Error} */ (err).message}`);
         return false;
     }
 }
@@ -216,7 +216,7 @@ function registarMedidaDasCadeias(cadeias, { env = process.env, guardar = (k, d)
 function registarMedidaDaProposta(bate, { env = process.env, guardar = (k, d) => guardarMedida(k, d), log = console.log } = {}) {
     if (typeof bate !== 'boolean' || contraOMock(env)) return false;
     try { guardar('proposta', { bate }); return true; } catch (err) {
-        log(`Aviso: não guardei a comparação da proposta para a prontidão: ${/** @type {Error} */ (err).message}`);
+        log(`Aviso: ficou por guardar a comparação da proposta para a prontidão: ${/** @type {Error} */ (err).message}`);
         return false;
     }
 }

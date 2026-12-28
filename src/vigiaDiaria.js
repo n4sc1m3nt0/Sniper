@@ -169,13 +169,13 @@ async function esperarComVigiaDiaria({ alvoMs, ateMs, agora = Date.now, esperarA
             const { message } = /** @type {Error} */ (err);
             const recusado = require('./login').loginFoiRecusado(err); // só aqui: o endereço do site fica decidido quando o módulo se carrega
             const pausa = pausaDaVigia(falhas, recusado);
-            log(`Vigia diária: a leitura falhou (${message}); tento outra vez daqui a ${pausa / HORA_MS} h.`);
+            log(`Vigia diária: a leitura falhou (${message}); nova tentativa daqui a ${pausa / HORA_MS} h.`);
             if (recusado && avisado !== 'login') {
                 avisado = 'login';
-                await avisar('sniper: o site recusou a tua palavra-passe', 'Corrige-a no sniper, em Configurações, antes da hora H: volto a experimentá-la amanhã.');
+                await avisar('sniper: o site recusou a tua palavra-passe', 'Corrige-a no sniper, em Configurações, antes da hora H: o sniper volta a experimentá-la amanhã.');
             } else if (!recusado && falhas >= 2 && !avisado) {
                 avisado = 'site';
-                await avisar('sniper: não estou a conseguir ver o site', `Já falhei ${falhas} vezes seguidas (${message.split('\n')[0].slice(0, 160)}). Continuo a tentar; se isto durar, abre o sniper e vê o registo do agendador.`);
+                await avisar('sniper: sem acesso ao site', `Já falhou ${falhas} vezes seguidas (${message.split('\n')[0].slice(0, 160)}). O sniper continua a tentar; se isto durar, abre o sniper e vê o registo do agendador.`);
             }
             proxima = inicio + pausa;
         }

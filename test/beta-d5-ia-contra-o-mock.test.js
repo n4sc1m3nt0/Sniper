@@ -44,7 +44,7 @@ test('D5: o iA contra o mock lista as UCs, propõe turmas com horário para toda
     const texto = proposta.stdout;
     assert.doesNotMatch(texto, /Nenhuma UC com turmas/, texto);
     assert.match(texto, /Proposta escrita em /, texto);
-    assert.doesNotMatch(texto, /UC\(s\) de fora/, texto); // as 5 têm turmas e horário
+    assert.doesNotMatch(texto, /UCs? de fora/, texto); // as 5 têm turmas e horário
     const escolhas = texto.split('\n').filter(l => /^\S.*\s(TP|PL)\d*: (TP|PL)\d+\s+\(/.test(l));
     assert.equal(escolhas.length, 6, texto); // 5 UCs; a de Tecnologias tem PL e TP
     assert.ok(escolhas.every(l => !/sem horário/.test(l)), texto);
@@ -77,7 +77,7 @@ test('D5: com MOCK_UNIVERSO o mock serve um universo sintético, e o iA lê-o e 
         assert.equal(proposta.status, 0, proposta.stdout + proposta.stderr);
         const escolhas = proposta.stdout.split('\n').filter(l => /^UC Sintética \S+ [A-Z]+(?:\/[A-Z]+)*: [A-Z]+(?:\/[A-Z]+)*\d+\s+\(/.test(l));
         assert.equal(escolhas.length, universo.reduce((n, uc) => n + uc.tabelas.length, 0), proposta.stdout);
-        assert.doesNotMatch(proposta.stdout, /UC\(s\) de fora|Nenhuma UC/, proposta.stdout);
+        assert.doesNotMatch(proposta.stdout, /UCs? de fora|Nenhuma UC/, proposta.stdout);
         assert.match(proposta.stdout, /Proposta escrita em /);
     } finally {
         outro.kill();
@@ -96,7 +96,7 @@ test('D7: com um universo sem horário possível, o iA recusa e diz que é inevi
         assert.equal(codigos.length, 4);
         const sem = corre(['--ucs', codigos.join(',')]);
         assert.equal(sem.status, 1, sem.stdout + sem.stderr); // uma proposta recusada sai com 1, como antes da D7
-        assert.match(sem.stdout, /Não há nenhuma combinação sem sobreposições: procurei todas\./, sem.stdout);
+        assert.match(sem.stdout, /Não há nenhuma combinação sem sobreposições\./, sem.stdout);
         assert.doesNotMatch(sem.stdout, /Proposta escrita em /, sem.stdout);
         assert.equal(fs.existsSync(path.join(pastaD7, 'config.proposto.json')), false);
         const com = corre(['--ucs', codigos.join(','), '--aceitar-sobreposicoes']);

@@ -55,7 +55,7 @@ test('na app, o Enter em SEM DADOS abre as Configurações e não lança nada; o
         assert.match(quadro(), /SEM DADOS/);
         await premir(ENTER);
         assert.match(quadro(), /Configurações/i);
-        assert.doesNotMatch(quadro(), /Autopiloto/);
+        assert.doesNotMatch(quadro(), /› iA|iA · /);
         assert.equal(lancamentos(), 0);
         await premir('\u001B');
         await esperar(80);
@@ -67,6 +67,6 @@ test('na app, o `i` em SEM DADOS ainda abre o iA', async () => {
     const { a, quadro, premir } = await emSemDados({ relerCredenciais: () => ({ utilizador: true, palavraPasse: true }) });
     try {
         await premir('i');
-        assert.match(quadro(), /Autopiloto/);
+        assert.match(quadro(), /› iA|iA · /);
     } finally { a.unmount(); }
 });

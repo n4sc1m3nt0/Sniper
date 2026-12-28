@@ -73,7 +73,7 @@ function criarRitmo({ baseUrl, monotono = () => performance.now(), dormir = ms =
                 espacoDesdeMs = agora;
                 if (prazoMs === null) travadoAteMs = agora + Math.min(TRAVAO_429_MAXIMO_MS, TRAVAO_429_MS * 2 ** Math.min(seguidos429, 10));
                 seguidos429++;
-                log(`  O site recebeu demasiados pedidos (HTTP 429): abrando durante ${emSegundos(faltaMs())}.`);
+                log(`  O site recebeu demasiados pedidos (HTTP 429): ritmo mais lento durante ${emSegundos(faltaMs())}.`);
             } else {
                 recusas++;
                 if (prazoMs) log(`  O site está sobrecarregado (HTTP ${status}) e pede para esperar ${emSegundos(prazoMs)}.`);

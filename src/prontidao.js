@@ -10,6 +10,7 @@
  * @typedef {{ id: string, titulo: string, estado: 'verde' | 'amarelo' | 'vermelho' | 'por-ver', detalhe: string, fazer: string }} ItemDeProntidao
  */
 
+const { contar } = require('./plural');
 const LIMITE_AMARELO_MS = 1000;
 const LIMITE_VERMELHO_MS = 5000;
 
@@ -68,7 +69,7 @@ function avaliarProntidao(entradas = {}) {
     }
 
     if (!relogio) itens.push(porVer('relogio', 'Relógio', 'corre `npm run prontidao` com rede'));
-    else if (!relogio.sincronizado) itens.push(item('relogio', 'Relógio', 'amarelo', `não consegui comparar com o servidor${relogio.motivo ? ` (${relogio.motivo})` : ''}`, 'repete com rede; sem isto a hora H fica pelo relógio do computador'));
+    else if (!relogio.sincronizado) itens.push(item('relogio', 'Relógio', 'amarelo', `não foi possível comparar com o servidor${relogio.motivo ? ` (${relogio.motivo})` : ''}`, 'repete com rede; sem isto a hora H fica pelo relógio do computador'));
     else {
         const desvio = Math.abs(relogio.offsetMs);
         const estado = desvio >= LIMITE_VERMELHO_MS ? 'vermelho' : desvio >= LIMITE_AMARELO_MS ? 'amarelo' : 'verde';
@@ -82,7 +83,7 @@ function avaliarProntidao(entradas = {}) {
     else {
         const n = cadeias.combinacoes.length + cadeias.contraInscritas.length + cadeias.semAulas.length;
         itens.push(cadeias.seguro ? item('cadeias', 'Cadeias de recurso', 'verde', 'nenhuma combinação possível tem sobreposições')
-            : item('cadeias', 'Cadeias de recurso', 'vermelho', `${n} combinação(ões) com risco ou por verificar`, 'corre `npm run verificar` e reordena ou troca as opções'));
+            : item('cadeias', 'Cadeias de recurso', 'vermelho', `${contar(n, 'combinação', 'combinações')} com risco ou por verificar`, 'corre `npm run verificar` e reordena ou troca as opções'));
     }
 
     if (!alertas) itens.push(porVer('alertas', 'Alertas', 'testa o canal (`npm run preflight -- --ntfy` ou `--email`)'));

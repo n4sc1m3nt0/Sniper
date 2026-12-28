@@ -24,7 +24,7 @@ function correrDeVerdade(cmd, args, op = {}) {
 /** @param {string} texto @param {string} publica */
 function comChaveNightly(texto, publica) {
     const linha = /^CHAVE_NIGHTLY='-----BEGIN PUBLIC KEY-----\n[\s\S]*?\n-----END PUBLIC KEY-----'$/m;
-    if (!linha.test(texto)) throw new Error('Não encontrei a CHAVE_NIGHTLY no instalar.sh.');
+    if (!linha.test(texto)) throw new Error('Falta a CHAVE_NIGHTLY no instalar.sh.');
     return texto.replace(linha, `CHAVE_NIGHTLY='${publica.trim()}'`);
 }
 
@@ -42,7 +42,7 @@ function configurarNightly({ raiz = path.join(__dirname, '..'), correr = correrD
     ];
     for (const p of passos) {
         const r = correr(p.cmd, p.args, { cwd: p.cwd || raiz, input: p.input });
-        if (r.status !== 0) throw new Error(`não consegui gravar ${p.o}: ${(r.stderr || '').trim().slice(0, 300)}. O instalar.sh ficou como estava; corre outra vez.`);
+        if (r.status !== 0) throw new Error(`não foi possível gravar ${p.o}: ${(r.stderr || '').trim().slice(0, 300)}. O instalar.sh ficou como estava; corre outra vez.`);
         log(`[nightly] gravei ${p.o}.`);
     }
     fs.writeFileSync(instalador, novo);

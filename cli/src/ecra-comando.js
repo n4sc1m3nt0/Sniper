@@ -24,7 +24,7 @@ export function quebrarLinhas(registo, largura) {
 
 /** Como acabou, numa linha. @param {any} fim @param {boolean} parado */
 export function fraseDoFim(fim, parado) {
-    if (fim?.erro) return { ok: false, texto: `Não consegui correr o comando: ${fim.erro}` };
+    if (fim?.erro) return { ok: false, texto: `Não foi possível correr o comando: ${fim.erro}` };
     if (parado) return { ok: false, texto: 'Paraste o comando.' };
     if (fim?.sinal) return { ok: false, texto: `O comando foi parado (${fim.sinal}).` };
     return fim?.codigo === 0 ? { ok: true, texto: 'Terminou.' } : { ok: false, texto: `Terminou com o código ${fim?.codigo}.` };

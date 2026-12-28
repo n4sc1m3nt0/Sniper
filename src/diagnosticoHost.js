@@ -156,7 +156,7 @@ function formatar({ plataforma, itens }, { node, arch, versaoSistema }) {
         `Sistema: ${plataforma} (versão ${versaoSistema}, ${arch})`,
         `Node: ${node}`,
         '',
-        'Revê este texto antes de o enviares: tirei a pasta pessoal, o utilizador, o nome da máquina e os números de série, mas confirma que não ficou nada teu.',
+        'Revê este texto antes de o enviares: a pasta pessoal, o utilizador, o nome da máquina e os números de série já saíram, mas confirma que não ficou nada teu.',
         ''
     ];
     if (!itens.length) cabecalho.push('Este sistema não tem sondas (só macOS, Windows e Linux).', '');

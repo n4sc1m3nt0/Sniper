@@ -18,7 +18,7 @@ const ENTER = '\r';
 const ESC = '\u001B';
 const UCS = ['UC 01000068 Análise Matemática I', 'UC 01000079 Estatística', 'UCs: 2'];
 const INEVITAVEL = ['PROPOSTA', 'Análise TP: TP1  (seg 09:00–11:00; vagas 5)', 'Estatística T/TP: T/TP1  (seg 10:00–12:00; vagas 5)', 'Proposta recusada: as turmas escolhidas sobrepõem-se.',
-    '  Análise TP1 × Estatística T/TP1: seg 09:00–11:00 / 10:00–12:00 (12×, desde 2027-02-01)', 'Não há nenhuma combinação sem sobreposições: procurei todas.',
+    '  Análise TP1 × Estatística T/TP1: seg 09:00–11:00 / 10:00–12:00 (12×, desde 2027-02-01)', 'Não há nenhuma combinação sem sobreposições.',
     'Podes aceitá-las com um «sim» só para isto, se a tua faculdade o deixar.', 'Atenção: aulas sobrepostas podem ir contra as regras da faculdade.', 'Nada foi escrito.'];
 const EVITAVEL = ['PROPOSTA', 'Análise TP: TP1  (seg 09:00–11:00; vagas 5)', 'Proposta recusada: as turmas escolhidas sobrepõem-se.', '  Análise TP1 × Indisponível: Emprego — seg 09:00–11:00 / 09:00–10:00 (12×, desde 2027-02-01)', 'Nada foi escrito.'];
 const ACEITE = ['PROPOSTA', 'Análise TP: TP1  (seg 09:00–11:00; vagas 5)', 'Estatística T/TP: T/TP1  (seg 10:00–12:00; vagas 5)', 'Hora H: 2027-02-05 09:00',
@@ -48,7 +48,7 @@ test('D7: a linha que a CLI reconhece é a que o núcleo escreve', () => {
 test('D7: o resumo da proposta sabe quando a sobreposição é inevitável (só pela linha do núcleo)', () => {
     assert.equal(resumoDaProposta(INEVITAVEL).inevitavel, true);
     assert.equal(resumoDaProposta(EVITAVEL).inevitavel, false);
-    assert.equal(resumoDaProposta(['Não há nenhuma combinação sem sobreposições: procurei todas.']).inevitavel, false, 'antes da linha PROPOSTA não conta');
+    assert.equal(resumoDaProposta(['Não há nenhuma combinação sem sobreposições.']).inevitavel, false, 'antes da linha PROPOSTA não conta');
 });
 
 test('D7: com a sobreposição inevitável, o ecrã pede um «sim» só para a aceitar, e diz que pode ir contra as regras da faculdade', async () => {
@@ -59,7 +59,7 @@ test('D7: com a sobreposição inevitável, o ecrã pede um «sim» só para a a
     assert.match(q, /Escreve sim e carrega em Enter para aceitar estas sobreposições/);
     assert.doesNotMatch(q, /para guardar a configuração/);
     assert.match(q, /Enter aceita \(só com sim\)/);
-    assert.match(q, /Esc volta sem escrever/);
+    assert.match(q, /Esc volta/);
     assert.doesNotMatch(q, /q sair/);
 });
 
@@ -77,7 +77,7 @@ test('D7: com «sim», propõe outra vez com `--aceitar-sobreposicoes` (as mesma
     assert.doesNotMatch(q, /para aceitar estas sobreposições/);
 });
 
-test('D7: outra resposta ou o Enter vazio não aceitam nada; o Esc volta sem escrever', async () => {
+test('D7: outra resposta ou o Enter vazio não aceitam nada; o Esc volta', async () => {
     const t = await ateProposta();
     await t.premir(ENTER);
     await t.escrever('talvez'); await t.premir(ENTER);

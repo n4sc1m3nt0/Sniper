@@ -9,6 +9,7 @@
  * indisponíveis, calendário, pesos, docentes, edifícios, horas por dia) fica como está.
  */
 
+const { contar } = require('./plural');
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 /** @type {Record<string, { inicio: string, fim: string } | null>} */
 const PERIODOS = { manha: { inicio: '08:00', fim: '13:00' }, tarde: { inicio: '13:00', fim: '20:00' }, qualquer: null };
@@ -42,7 +43,7 @@ function lerPreferenciasSimples(texto) {
     for (const parte of String(texto).split(';').filter(p => p !== '')) {
         const i = parte.indexOf('=');
         const chave = i < 0 ? parte : parte.slice(0, i);
-        if (!CHAVES.includes(chave) && !CHAVES_OPCIONAIS.includes(chave)) throw new Error(`--preferencias: não conheço «${chave}» (só ${[...CHAVES, ...CHAVES_OPCIONAIS].join(', ')}).`);
+        if (!CHAVES.includes(chave) && !CHAVES_OPCIONAIS.includes(chave)) throw new Error(`--preferencias: «${chave}» desconhecido (só ${[...CHAVES, ...CHAVES_OPCIONAIS].join(', ')}).`);
         if (pares.has(chave)) throw new Error(`--preferencias: «${chave}» repetido.`);
         pares.set(chave, i < 0 ? '' : parte.slice(i + 1));
     }
@@ -103,8 +104,8 @@ function resumoDasPreferencias(p) {
     if (typeof p?.buracoMaximo === 'number') partes.push(`buracos até ${p.buracoMaximo} min`);
     if (typeof p?.mudancaEdificioMax === 'number') partes.push('sem mudar de edifício entre aulas seguidas');
     if (typeof p?.maxHorasPorDia === 'number') partes.push(`até ${p.maxHorasPorDia} h por dia`);
-    if (Array.isArray(p?.docentes?.preferidos) && p.docentes.preferidos.length) partes.push(`${p.docentes.preferidos.length} docente(s) preferido(s)`);
-    if (Array.isArray(p?.docentes?.evitar) && p.docentes.evitar.length) partes.push(`${p.docentes.evitar.length} docente(s) a evitar`);
+    if (Array.isArray(p?.docentes?.preferidos) && p.docentes.preferidos.length) partes.push(`${contar(p.docentes.preferidos.length, 'docente preferido', 'docentes preferidos')}`);
+    if (Array.isArray(p?.docentes?.evitar) && p.docentes.evitar.length) partes.push(`${contar(p.docentes.evitar.length, 'docente')} a evitar`);
     return partes.length ? partes.join(' · ') : 'sem preferências';
 }
 
@@ -120,7 +121,7 @@ function lerDocentesDoPasso(texto) {
     for (const parte of String(texto).split(';').filter(p => p !== '')) {
         const i = parte.indexOf('=');
         const chave = i < 0 ? parte : parte.slice(0, i);
-        if (!(chave in listas)) throw new Error(`--docentes: não conheço «${chave}» (só preferir e evitar).`);
+        if (!(chave in listas)) throw new Error(`--docentes: «${chave}» desconhecido (só preferir e evitar).`);
         listas[chave] = parte.slice(i + 1).split('|').map(n => n.trim()).filter(Boolean);
     }
     if (listas.preferir.some(n => listas.evitar.includes(n))) throw new Error('--docentes: um docente não pode estar nas duas listas.');

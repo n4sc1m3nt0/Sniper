@@ -74,7 +74,7 @@ test('as linhas dizem a turma, o horário, as vagas e as alternativas de cada es
     }
     assert.match(texto, /vagas \d+/);
     assert.match(texto, /alternativas: /);
-    assert.doesNotMatch(texto, /UC\(s\) de fora/); // Beta D3: as outras 8 da lista não foram marcadas; já não se listam (eram ruído)
+    assert.doesNotMatch(texto, /UCs? de fora/); // Beta D3: as outras 8 da lista não foram marcadas; já não se listam (eram ruído)
 });
 
 test('P2b3: procura incompleta (orçamento esgotado): as linhas dizem-no e dizem como completar a procura', async () => {
@@ -82,7 +82,7 @@ test('P2b3: procura incompleta (orçamento esgotado): as linhas dizem-no e dizem
     assert.equal(r.proposta?.procuraCompleta, false);
     const texto = linhasDoAutopiloto(r).join('\n');
     assert.match(texto, /Procura incompleta/);
-    assert.match(texto, /--ucs/);
+    assert.match(texto, /Com menos UCs/);
 });
 
 test('leitura incompleta: as linhas dizem o motivo e que nada foi escrito', async () => {
@@ -196,13 +196,13 @@ test('I4b-2b: aplicarPropostaEscrita falha fechado (nada escrito) sem proposta, 
         const m = montar(opcoes);
         const antes = fs.readFileSync(m.caminho, 'utf8');
         const r = aplicarPropostaEscrita({ pasta: m.dir, caminho: m.caminho, pastaDeCopias: m.copias, agora: AGORA });
-        assert.deepEqual([r.escrito, r.linhas], [false, [`Não escrevi: ${motivo}`]], motivo);
+        assert.deepEqual([r.escrito, r.linhas], [false, [`Nada escrito: ${motivo}`]], motivo);
         assert.equal(fs.readFileSync(m.caminho, 'utf8'), antes, `${motivo}: o config.json ficou igual`);
         assert.equal(fs.existsSync(m.copias), false, `${motivo}: sem cópia`);
     }
     const mau = montar();
     fs.writeFileSync(mau.caminho, '{ mau');
     const r = aplicarPropostaEscrita({ pasta: mau.dir, caminho: mau.caminho, pastaDeCopias: mau.copias, agora: AGORA });
-    assert.deepEqual([r.escrito, r.linhas], [false, ['Não escrevi: config-ilegivel']]);
+    assert.deepEqual([r.escrito, r.linhas], [false, ['Nada escrito: config-ilegivel']]);
     assert.equal(fs.readFileSync(mau.caminho, 'utf8'), '{ mau');
 });

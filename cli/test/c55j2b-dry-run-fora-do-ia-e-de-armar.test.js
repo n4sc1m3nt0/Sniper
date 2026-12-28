@@ -28,6 +28,6 @@ test('armar: a frase do modo diz «gravação real» e «simulação» e o .env'
 test('autopiloto: os três pedidos que escrevem no .env dizem o que fica escrito, em palavras', () => {
     const fonte = codigo('../src/ecra-autopiloto.js');
     assert.match(fonte, /Escreve sim e carrega em Enter para [^']*simulação[^']*\.env/u, 'o pedido do «sim» da simulação');
-    assert.match(fonte, /[Gg]ravação real escrita no \.env/u, 'o resultado de armar');
+    assert.match(fonte, /Gravação real ligada/u, 'o resultado de armar');
     assert.match(fonte, /[Ss]imulação escrita no \.env/u, 'o resultado de pôr em simulação');
 });

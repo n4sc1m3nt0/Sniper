@@ -88,7 +88,7 @@ async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monoto
         }
         if (saltoRelogioExcede(paredeInicio, agora(), monotonoInicio, monotono(), toleranciaSaltoMs)) {
             if (!aoSaltar) throw new Error('Salto do relógio detetado durante a espera; agendador interrompido por segurança.');
-            log('O relógio do computador saltou: volto a medir o do servidor e continuo.');
+            log('O relógio do computador saltou: nova medição do relógio do servidor.');
             await aoSaltar();
         }
     }
@@ -103,13 +103,13 @@ function libertarSessaoELock({ libertarSessao, libertarLock, log, erro }) {
     try {
         libertarSessao();
     } catch (err) {
-        erro(`Não consegui libertar a sessão da conta: ${/** @type {Error} */ (err).message}`);
+        erro(`Não foi possível libertar a sessão da conta: ${/** @type {Error} */ (err).message}`);
     }
     try {
         libertarLock();
         log('Lock do agendador libertado.');
     } catch (err) {
-        erro(`Não consegui libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}: ${/** @type {Error} */ (err).message}`);
+        erro(`Não foi possível libertar o lock ${process.env.AGENDADOR_LOCK_PATH || './agendador.lock'}: ${/** @type {Error} */ (err).message}`);
     }
 }
 
@@ -180,7 +180,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
                 const motivo = /** @type {Error} */ (err).message;
                 log(`O ciclo parou com um erro inesperado (${motivo}).`);
                 if (Date.now() >= fimMs) throw err;
-                if (falhas === 1) await enviarPush(config, 'sniper: tive um erro e recomecei', `${motivo}. Volto a tentar sozinho; confirma no sniper que está tudo bem.`, texto => log(texto)).catch(() => false);
+                if (falhas === 1) await enviarPush(config, 'sniper: recomeçou depois de um erro', `${motivo}. O sniper volta a tentar sozinho; confirma nele que está tudo bem.`, texto => log(texto)).catch(() => false);
                 await new Promise(r => setTimeout(r, Math.min(60_000, 5000 * falhas)));
             }
         }
@@ -198,7 +198,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
             config = carregarConfig();
             ciclos = planearCiclos(config).filter(c => c.alvo.getTime() > Math.max(Date.now(), ultimaMs));
             if (!ciclos.length) break;
-            log(`Há uma abertura nova no config: ${ciclos[0].alvo.toISOString()}. Passo a esperar por ela.`);
+            log(`Há uma abertura nova no config: ${ciclos[0].alvo.toISOString()}. A espera passa para ela.`);
         }
     } finally {
         estadoAgendador.atualizar({ fase: sucesso ? 'terminado' : 'parado' });

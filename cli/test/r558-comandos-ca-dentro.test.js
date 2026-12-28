@@ -232,7 +232,7 @@ test('558: depois do atualizar, o Enter abre a versão nova; sem ela, o Enter n�
 
 test('558: um lançador que rebenta mostra o erro em vez de fechar o sniper', async () => {
     const m = montar({ lancar: () => { throw new Error('sem npm'); } });
-    await ate(() => /Não consegui correr o comando: sem npm/.test(m.ve()), 'o erro');
+    await ate(() => /Não foi possível correr o comando: sem npm/.test(m.ve()), 'o erro');
     m.unmount();
 });
 

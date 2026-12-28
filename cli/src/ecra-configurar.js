@@ -21,8 +21,8 @@ const registoEm = (registo, n, chave = 'registo') => registo.slice(-n).map((l, i
 function Aviso({ texto, cursor, interior }) {
     return [
         titulo('Configurar · site real', interior),
-        linha('a1', T.aviso, 'O configurar entra no InforEstudante a sério, com a tua conta (a do .env). Abre um browser.'),
-        linha('a2', T.texto, 'Só lê: percorre a lista e cada UC, com pausas. Não clica em Gravar e não inscreve em nada.'),
+        linha('a1', T.aviso, 'O sniper entra no InforEstudante com a tua conta, num browser.'),
+        linha('a2', T.texto, 'Só lê. Não clica em Gravar e não inscreve em nada.'),
         linha('a3', T.secundario, 'Escreve só config.proposto.json (e auth.json) nesta pasta; nunca o config.json. Recusa se o agendador estiver ativo.'),
         h(Box, { key: 'sp-aviso', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
@@ -44,12 +44,12 @@ function ACorrer({ registo, fotograma, semMovimento, interior, espaco }) {
 }
 
 function Fim({ fim, registo, interior, espaco }) {
-    if (fim?.erro) return [titulo('Configurar', interior), linha('erro', T.vermelho, 'Não consegui arrancar o configurar. Nada foi tocado no site.')];
+    if (fim?.erro) return [titulo('Configurar', interior), linha('erro', T.vermelho, 'Não foi possível arrancar o configurar. Nada foi tocado no site.')];
     if (fim?.sinal) return [titulo('Configurar', interior), linha('sinal', T.vermelho, `O configurar foi parado (${String(fim.sinal).slice(0, 12)}). Nada foi escrito além do que o registo mostra.`)];
     const resumo = resumoDoConfigurar(registo);
     if (resumo.recusa === 'agendador-ativo') return [
         titulo('Configurar recusado', interior),
-        linha('recusa', T.aviso, 'O agendador está ativo e o configurar não corre ao mesmo tempo (uma sessão por conta). Pára o agendador e tenta outra vez. Nada foi tocado.')
+        linha('recusa', T.aviso, 'O agendador está ativo, e a conta só aceita uma sessão de cada vez. Pára o agendador e tenta outra vez. Nada foi tocado.')
     ];
     if (fim?.codigo !== 0) return [
         titulo('O configurar falhou', interior),
@@ -63,7 +63,7 @@ function Fim({ fim, registo, interior, espaco }) {
     ];
     return [
         titulo('Proposta escrita', interior),
-        linha('ucs', T.texto, `${resumo.ucs} UC(s) em ${resumo.caminho}`),
+        linha('ucs', T.texto, `${resumo.ucs} ${resumo.ucs === 1 ? 'UC' : 'UCs'} em ${resumo.caminho}`),
         ...resumo.avisos.slice(0, Math.max(1, espaco - 6)).map((a, i) => linha(`av${i}`, T.aviso, `AVISO: ${a}`)),
         linha('passo', T.secundario, 'Substitui cada «PREENCHER» pelas turmas que queres, por ordem de preferência.'),
         linha('nada', T.dados, 'A configuração não foi alterada e nada foi inscrito.')
@@ -95,7 +95,7 @@ export function EcraConfigurar({ modo, hora, colunas, linhas, fase, bloqueio = n
 
 /**
  * O ecrã com fluxo: o «sim» escrito, o processo (lançado uma só vez, só depois do «sim»), o spinner e o registo. Como o do ensaio: o estado vive numa
- * referência; o Esc volta e, a correr, pára o processo; desmontar a correr também. Um erro ao lançar mostra só «Não consegui arrancar» (nunca a mensagem).
+ * referência; o Esc volta e, a correr, pára o processo; desmontar a correr também. Um erro ao lançar mostra só «Não foi possível arrancar» (nunca a mensagem).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, semMovimento?: boolean }} props
  */
 export function FluxoConfigurar({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, semMovimento = false }) {

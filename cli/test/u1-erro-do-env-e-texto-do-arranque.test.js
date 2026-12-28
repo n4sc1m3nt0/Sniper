@@ -64,7 +64,7 @@ test('fluxo a sério: palavra-passe colada com mudança de linha mostra o motivo
     const app = render(h(App, { arranque: nada, escreverCredenciais: pedido => aplicarCredenciais('', pedido), relerCredenciais: () => nada }));
     try {
         for (const t of ['c', 'utilizador-inventado', '\r', `${SEGREDO}\r`, '\r']) { app.stdin.write(t); await esperar(); quadros.push(semCor(app.lastFrame())); }
-        const ultimo = quadros.find(q => /Não consegui escrever/.test(q)) ?? '';
+        const ultimo = quadros.find(q => /Não foi possível escrever/.test(q)) ?? '';
         assert.match(ultimo, /valor-invalido/);
         assert.match(ultimo, /palavra-passe/i);
         assert.match(ultimo, /mudança de linha/);

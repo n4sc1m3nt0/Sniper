@@ -64,7 +64,7 @@ test('538: se falhar ou for recusada, abre a atual, e a mesma versão só se ten
     let n = 0;
     const falha = () => { n++; return { status: 1 }; };
     assert.equal(await atualizarAoAbrir({ ...m.base, correr: falha }), null);
-    assert.match(m.saida.texto, /abro a versão que já tens/);
+    assert.match(m.saida.texto, /A abrir a versão atual/);
     assert.equal(await atualizarAoAbrir({ ...m.base, correr: falha, agora: () => 1000 + 3599_000 }), null);
     assert.equal(n, 1, 'dentro da hora não insiste');
     await atualizarAoAbrir({ ...m.base, correr: falha, agora: () => 1000 + 3599_000, procurar: async () => '2.1.0-beta.540' });

@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { contar } = require('./plural');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { guardarSessao } = require('./escritaPrivada');
@@ -34,7 +35,7 @@ async function main() {
         })
     );
 
-    console.log(`Encontrei ${linhas.length} link(s) "Inscrições":`);
+    console.log(`${contar(linhas.length, 'ligação', 'ligações')} «Inscrições»:`);
     for (const linha of linhas) {
         console.log(`  [${linha.indice}] ${linha.texto}`);
     }

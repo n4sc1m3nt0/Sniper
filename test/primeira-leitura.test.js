@@ -76,7 +76,7 @@ test('lista ilegível: não desiste da UC, avisa e segue para a tentativa normal
     assert.equal(r.fase, 'pendente');
     assert.deepEqual(c.linhas, ['TP1'], 'tentou a turma na página');
     assert.equal(c.entrar, 1, 'voltou à página da UC depois de ir à lista');
-    assert.match(logs.join('\n'), /não consegui ler a lista/i);
+    assert.match(logs.join('\n'), /não foi possível ler a lista/i);
 });
 
 test('lista ilegível: tenta ler outra vez na ronda seguinte, no máximo 2 vezes', async () => {

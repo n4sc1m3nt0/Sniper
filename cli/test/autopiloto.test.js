@@ -55,7 +55,7 @@ test('ucsDoRegisto: corta nomes enormes e o número de UCs (o texto vem do site)
 test('resumoDoAutopiloto: lista, recusa do agendador, erro; sem lista não inventa', () => {
     assert.deepEqual(resumoDoAutopiloto(['UC 01000068 A', 'UCs: 1']), { ucs: [{ codigo: '01000068', nome: 'A' }], recusa: null, erro: null, sugeridas: null }); // R525: sem a linha SUGERIDAS, null
     assert.equal(resumoDoAutopiloto(['Erro: O agendador está em execução (pid 5). Pára-o.']).recusa, 'agendador-ativo');
-    assert.equal(resumoDoAutopiloto(['Erro: Não consegui ler a lista de UCs (sem-tabela).']).erro, 'Não consegui ler a lista de UCs (sem-tabela).');
+    assert.equal(resumoDoAutopiloto(['Erro: Não foi possível ler a lista de UCs (sem-tabela).']).erro, 'Não foi possível ler a lista de UCs (sem-tabela).');
     assert.deepEqual(resumoDoAutopiloto([]), { ucs: [], recusa: null, erro: null, sugeridas: null });
 });
 
@@ -64,7 +64,7 @@ test('contrato: o script do autopiloto sabe o --aplicar e escreve «PROPOSTA», 
     const fonte = readFileSync(SCRIPT_DO_AUTOPILOTO, 'utf8');
     for (const frase of ["'--aplicar'", "console.log('PROPOSTA')"]) assert.ok(fonte.includes(frase), `o script mudou: já não tem ${frase}`);
     const nucleo = readFileSync(new URL('../../src/autopiloto.js', import.meta.url), 'utf8');
-    for (const frase of ['`Config escrito. Cópia anterior: ', '`Não escrevi: ', "'DIFF igual'", "'DIFF indisponivel'", '`DIFF + ', '`DIFF - ', '`DIFF ~ ']) assert.ok(nucleo.includes(frase), `o núcleo mudou: já não tem ${frase}`);
+    for (const frase of ['`Config escrito. Cópia anterior: ', '`Nada escrito: ', "'DIFF igual'", "'DIFF indisponivel'", '`DIFF + ', '`DIFF - ', '`DIFF ~ ']) assert.ok(nucleo.includes(frase), `o núcleo mudou: já não tem ${frase}`);
 });
 
 test('o lançador leva os argumentos que o ecrã der, e só esses (a proposta e o «sim» usam o mesmo script)', async () => {
@@ -96,7 +96,7 @@ test('resumoDaProposta: igual, indisponível, recusada (sem «escrita») e sem n
     assert.equal(recusada.escrita, false);
     assert.equal(recusada.diff, null);
     assert.equal(recusada.linhas.length, 3);
-    assert.deepEqual(resumoDaProposta(['A fazer login (via .env)...']), { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], cenarios: [] }); // Beta D7: `inevitavel`; R526: `docentes`, `aulas`, `cenarios`
+    assert.deepEqual(resumoDaProposta(['A fazer login (via .env)...']), { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], cenarios: [] }); // Beta D7: `inevitavel`; R526: `docentes`, `aulas`, `cenarios`
     const grande = resumoDaProposta(['PROPOSTA', `x${'y'.repeat(500)}`, ...Array.from({ length: 300 }, (_, i) => `DIFF + UC${i}: a`)]);
     assert.equal(grande.linhas[0].length, 200);
     assert.equal(grande.diff.itens.length, 100);
@@ -109,7 +109,7 @@ test('resumoDaProposta: uma linha «DIFF» antes de «PROPOSTA» (ruído do site
 test('resumoDoAplicar: escrito com cópia, escrito sem cópia, não escrito com o motivo; sem nada não inventa', () => {
     assert.deepEqual(resumoDoAplicar(['Config escrito. Cópia anterior: configs/anteriores/config-2026-12-05T10-44-00.json.']), { escrito: true, copia: 'configs/anteriores/config-2026-12-05T10-44-00.json', motivo: null, horaH: null });
     assert.deepEqual(resumoDoAplicar(['Config escrito. Cópia anterior: nenhuma.']), { escrito: true, copia: null, motivo: null, horaH: null });
-    assert.deepEqual(resumoDoAplicar(['Não escrevi: sem-alteracoes']), { escrito: false, copia: null, motivo: 'sem-alteracoes', horaH: null });
+    assert.deepEqual(resumoDoAplicar(['Nada escrito: sem-alteracoes']), { escrito: false, copia: null, motivo: 'sem-alteracoes', horaH: null });
     assert.deepEqual(resumoDoAplicar(['Erro: O agendador está em execução (pid 5).']), { escrito: false, copia: null, motivo: 'agendador-ativo', horaH: null });
     assert.deepEqual(resumoDoAplicar([]), { escrito: false, copia: null, motivo: null, horaH: null });
 });

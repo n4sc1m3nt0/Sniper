@@ -78,7 +78,7 @@ test('na app, com o lançador do iA a quarta página e o arranque mostram o iA, 
         assert.match(m.quadro(), /Conta ── .*iA ── .*Pronto/);
         assert.doesNotMatch(m.quadro(), /PASSO \d DE \d/);
         await m.premir(ENTER);
-        assert.match(m.quadro(), /Autopiloto/, 'o iA é o passo a seguir à conta');
+        assert.match(m.quadro(), /› iA|iA · /, 'o iA é o passo a seguir à conta');
     } finally { m.a.unmount(); }
 });
 

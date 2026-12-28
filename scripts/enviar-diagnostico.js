@@ -92,7 +92,7 @@ function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chav
     };
     const texto = JSON.stringify(d);
     if (new RegExp(NUMERO.source).test(texto.replace(/\.nightly\.\d{12}/g, '')) || /[^\s@<>"']+@[^\s@<>"']+\.[A-Za-z]{2,}/.test(texto)) {
-        throw new Error('ficou no diagnóstico algo com forma de número de aluno ou de email: não envio. Avisa o dono por email, sem os registos.');
+        throw new Error('ficou no diagnóstico algo com forma de número de aluno ou de email: nada foi enviado. Avisa o dono por email, sem os registos.');
     }
     return d;
 }
@@ -113,7 +113,7 @@ async function enviarDiagnostico({ raiz = path.join(__dirname, '..'), casa = os.
     escrever('Fica guardado num sítio privado do site do sniper, que só o dono lê, e apaga-se ao fim de 30 dias.');
     const resposta = String(await perguntar('Enviar ao dono do sniper? Escreve «sim» para enviar: ')).trim().toLowerCase();
     if (resposta !== 'sim') {
-        escrever('Não enviei nada.');
+        escrever('Nada foi enviado.');
         return { enviado: false };
     }
     const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8'))).replace(/\/$/, '');

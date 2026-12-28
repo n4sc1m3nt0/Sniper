@@ -60,7 +60,7 @@ test('o aviso diz que o ensaio entra no site real, que não grava, e mostra o qu
     const q = desenhar({ texto: 'si' });
     const t = texto(q);
     assert.match(t, /Ensaio/);
-    assert.match(t, /entra no InforEstudante a sério, com a tua conta/);
+    assert.match(t, /entra no InforEstudante com a tua conta/);
     assert.match(t, /Não clica em Gravar e não inscreve em nada/);
     assert.match(t, /Escreve sim e carrega em Enter para correr: si▏/);
     assert.match(rodape(q), /Enter corre \(só com sim\).*Esc volta/);
@@ -105,7 +105,7 @@ test('o fim com resumo lista cada UC com o seu estado, os totais e que nada foi 
     assert.match(t, /✓.*Análise Matemática/);
     assert.match(t, /○.*Física.*turma T1/);
     assert.match(t, /✗.*Química.*sem vaga/);
-    assert.match(t, /1 de 3 ensaiadas · 1 já inscrita\(s\) · 1 falha\(s\)/);
+    assert.match(t, /1 de 3 ensaiadas · 1 já inscrita · 1 falha/);
     assert.match(t, /Há falhas: vê o ficheiro teste-fluxo-\*\.log/);
     assert.match(t, /Nada foi inscrito: o ensaio não clica em Gravar\./);
     assert.match(rodape(q), /Esc volta/);
@@ -113,7 +113,7 @@ test('o fim com resumo lista cada UC com o seu estado, os totais e que nada foi 
 });
 
 test('o fim com erro, sinal, código ≠ 0 ou sem resumo diz o que aconteceu sem inventar um resumo', () => {
-    assert.match(texto(desenhar(VISTAS['fim-erro'])), /Não consegui arrancar o ensaio\. Nada foi tocado no site\./);
+    assert.match(texto(desenhar(VISTAS['fim-erro'])), /Não foi possível arrancar o ensaio\. Nada foi tocado no site\./);
     assert.match(texto(desenhar({ fase: 'fim', fim: { sinal: 'SIGTERM' }, registo: [] })), /O ensaio foi parado \(SIGTERM\)/);
     const falha = texto(desenhar(VISTAS['fim-falha']));
     assert.match(falha, /O ensaio falhou/);

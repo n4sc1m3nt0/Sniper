@@ -53,7 +53,7 @@ test.describe('o agendador depois da hora H', { concurrency: 4 }, () => {
         const [c] = r.cacas;
         assert.deepEqual([c.args, c.ucs, c.token, c.fase, c.entre], [[], ['UC B'], true, 'caca', '']);
         assert.ok(c.ate > 6.9 * DIA && c.ate <= 7 * DIA + 1000, String(c.ate));
-        assert.match(r.avisos.join('\n'), /continuo à procura de vaga.*UC B/);
+        assert.match(r.avisos.join('\n'), /à procura de vaga.*UC B/);
         assert.deepEqual([r.codigo, r.fase, r.locks], [0, 'terminado', []]);
     });
 
@@ -115,7 +115,7 @@ test.describe('o agendador depois da hora H', { concurrency: 4 }, () => {
         const depois = horaDeCoimbra(5 * 60 * 60_000);
         const r = await correr({ cacas: "if (n === 1) { process.kill(process.ppid, 'SIGTERM'); }", ucs: [{ nome: 'UC A', opcoes: ['T1'] }, { nome: 'UC B', opcoes: ['T1'] }, { nome: 'UC C', opcoes: ['T1'], ...depois }] });
         assert.deepEqual([r.cacas[0]?.ucs, r.cacas[0]?.entre], [['UC B'], '1'], r.saida.slice(-1500));
-        assert.equal(r.avisos.filter(a => /continuo à procura/.test(a)).length, 1);
+        assert.equal(r.avisos.filter(a => /à procura de vaga/.test(a)).length, 1);
         const ate = r.cacas[0].ate / 60_000;
         assert.ok(ate > 5 * 60 - 185 - 3 && ate <= 5 * 60 - 185, `${ate} min`);
     });

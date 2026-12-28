@@ -334,11 +334,11 @@ test('com o estado perdido, não se grava uma UC sem ler o que a lista mostra de
     for (let i = 0; i < 4; i++) {
         const r = await executarInscricao(pagina(), { nome: 'UC A', opcoes: ['TP1'] }, () => {}, {}, /** @type {any} */ (ciclo));
         assert.equal(r.sucesso, false);
-        assert.match(String(r.motivo), /não gravo sem saber/);
+        assert.match(String(r.motivo), /sem ela nada se grava/);
     }
     // e nem duas leituras falhadas de antes, quando ainda não era obrigatória, a deixam passar
     const depois = { estado: { versao: 1, atualizadoEm: null, ucs: {} }, persistir: false, leituraObrigatoria: new Set(['UC A']), leiturasPrimeira: new Map([['UC A', { lida: false, falhas: 2 }]]) };
-    assert.match(String((await executarInscricao(pagina(), { nome: 'UC A', opcoes: ['TP1'] }, () => {}, {}, /** @type {any} */ (depois))).motivo), /não gravo sem saber/);
+    assert.match(String((await executarInscricao(pagina(), { nome: 'UC A', opcoes: ['TP1'] }, () => {}, {}, /** @type {any} */ (depois))).motivo), /sem ela nada se grava/);
 });
 
 test('um estado.json estragado guarda-se ao lado e começa-se de novo; um bom lê-se como sempre', () => {
@@ -374,7 +374,7 @@ test('aquecimento: uma página presa ou morta abre-se outra vez e o keep-alive c
         const linhas = await aquecer({ page: estragada, reabrir: async () => { if (++reabriu === 1) throw new Error('ainda não'); return { evaluate: async () => { naNova++; return { status: 200, url: '/nonio/' }; } }; } }, { alvoMs: 130_000 });
         assert.equal(reabriu, 2, linhas.join('\n'));
         assert.equal(naNova, 2);
-        assert.ok(linhas.some(l => /Ainda não consegui reabrir \(ainda não\)/.test(l)));
+        assert.ok(linhas.some(l => /Ainda não foi possível reabrir \(ainda não\)/.test(l)));
     }
 });
 

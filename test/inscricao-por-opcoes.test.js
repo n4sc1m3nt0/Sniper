@@ -136,7 +136,7 @@ test('não conseguir reabrir a UC depois da recusa não desiste dela: a volta se
     const r = await rota(paginaFalsa(), uc, () => {}, {}, novoCiclo());
     assert.equal(r.desistir, undefined);
     assert.equal(r.fase, 'pendente');
-    assert.match(r.motivo, /não consegui reabrir a UC/);
+    assert.match(r.motivo, /a UC não reabriu/);
 });
 
 test('conflito de horário no servidor: regista a recusa, para a UC e não confirma', async () => {

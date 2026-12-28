@@ -4,6 +4,7 @@
  * ativo (regra 5). Camada fina sobre `src/vigiaLeituras.js`; a lógica e os testes estão lá. (O `npm run vigia` é outra coisa: vigia vagas.)
  */
 require('dotenv').config();
+const { contar } = require('./plural');
 const { chromium } = require('playwright');
 const { lerConfig } = require('./config');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
@@ -25,14 +26,14 @@ async function main() {
         console.log('A fazer login (via .env)...');
         await loginAutomatico(page, utilizador, palavraPasse);
         await irParaListaDeInscricoes(page);
-        console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        console.log('A ler as tuas UCs...');
         const r = await vigiarLeituras({ fonte: fonteBrowser(page, { log: console.log }), config, log: console.log });
         console.log(`\nLeitura ${r.estado}${r.motivo ? ` (${r.motivo})` : ''} às ${r.lidoEm}.`);
         if (r.primeira) console.log('Primeira leitura: nada com que comparar; guardada para a próxima.');
         if (r.baseMotivo) console.log(`A leitura anterior está ${r.baseMotivo}: não se comparou; a nova repõe-na.`);
         for (const a of r.alertas) console.log(`ALERTA  ${textoDoAviso(a)}${a.nome ? `  (${a.nome})` : ''}`);
         for (const n of r.naoVerificadas) console.log(`NÃO VERIFICADA  UC ${n.uc} (${n.nome}): a página não foi lida`);
-        if (r.registo.length) console.log(`${r.registo.length} alteração(ões) só para o registo.`);
+        if (r.registo.length) console.log(`${contar(r.registo.length, 'alteração', 'alterações')} só para o registo.`);
         if (r.alertas.length) console.log(r.avisado ? 'Aviso enviado.' : 'Aviso não enviado (push desligado ou falhou).');
         console.log(r.guardado ? 'Leitura guardada em retratos/ (a pasta do perfil).' : `Leitura não guardada (${r.guardadoMotivo ?? 'sem retrato'}).`);
         if (r.estado !== 'completo') process.exitCode = 1;

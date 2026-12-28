@@ -89,9 +89,9 @@ test('549: o ecrã marca a opção de agora, diz o modo a sério e explica os er
     assert.match(ver({}), /✓ Não procurar/u);
     assert.doesNotMatch(ver({}), /✓ Só avisar/u);
     const pedir = [BAIXO, ENTER].reduce(reduzirDepois, estadoInicial('avisar'));
-    assert.match(ver({ estado: pedir }), /SIMULAÇÃO: .*não procura nem grava nada/u);
+    assert.match(ver({ estado: pedir }), /Em simulação não procura nem grava nada/u);
     assert.match(ver({ estado: pedir, modo: 'gravacao' }), /GRAVAÇÃO REAL: .*sem voltar a perguntar/u);
-    assert.match(ver({ estado: reduzirDepois(pedir, ENTER) }), /faltou o «sim»/u);
+    assert.match(ver({ estado: reduzirDepois(pedir, ENTER) }), /faltou o «sim»/iu);
     assert.match(ver({ erro: 'sem-espaco' }), /Não há espaço no disco/u);
     assert.match(textoDoErro('outro'), /Confirma o que está escolhido/u);
     assert.doesNotMatch(ver({ colunas: 30, linhas: 5 }), /Só avisar/u);
@@ -104,7 +104,7 @@ test('549: o fluxo volta depois de gravar; se a gravação falha, fica e diz por
     const { stdin, lastFrame } = render(h(FluxoDepoisDaHoraH, { ...TAM, atual: 'avisar', aoTerminar: () => { voltas++; }, gravar: v => { if (falha) { falha = false; throw new ErroDaOpcao('sem-permissao'); } gravados.push(v); } }));
     await esperar();
     stdin.write('\r'); await esperar();
-    assert.match(lido(lastFrame()), /Não tenho permissão/u);
+    assert.match(lido(lastFrame()), /Sem permissão/u);
     assert.deepEqual([gravados, voltas], [[], 0]);
     stdin.write('\r'); await esperar();
     assert.deepEqual([gravados, voltas], [['avisar'], 1]);
@@ -113,7 +113,7 @@ test('549: o fluxo volta depois de gravar; se a gravação falha, fica e diz por
     cleanup();
     const outro = render(h(FluxoDepoisDaHoraH, { ...TAM, atual: 'avisar', aoTerminar: () => {}, gravar: () => { throw new Error('x'); } }));
     await esperar(); outro.stdin.write('\r'); await esperar();
-    assert.match(lido(outro.lastFrame()), /Não consegui gravar a opção/u);
+    assert.match(lido(outro.lastFrame()), /Não foi possível gravar a opção/u);
 });
 
 /** A App nas Configurações, com o cursor na última linha (Vagas). */

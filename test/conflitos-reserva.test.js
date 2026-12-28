@@ -56,7 +56,7 @@ test('horário ilegível: «saltar» salta por segurança, «avisar» tenta a op
     assert.match(a.logs.join('\n'), /por segurança/);
     const b = await usar('avisar', erro);
     assert.equal(b.saltar, false);
-    assert.match(b.logs.join('\n'), /AVISO: não consegui verificar conflitos/);
+    assert.match(b.logs.join('\n'), /AVISO: não foi possível verificar conflitos/);
 });
 
 test('as duas rotas usam a função comum e já não repetem a lógica', () => {

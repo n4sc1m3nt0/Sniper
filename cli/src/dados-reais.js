@@ -70,7 +70,7 @@ const itensDe = (valor, chave) => (Array.isArray(valor)
 function lerAgendador(caminho) {
     let texto;
     try { texto = fs.readFileSync(caminho, 'utf8'); } catch (err) {
-        return /** @type {NodeJS.ErrnoException} */ (err).code === 'ENOENT' ? { ausente: true } : { erro: 'não consegui ler agendador.estado.json' };
+        return /** @type {NodeJS.ErrnoException} */ (err).code === 'ENOENT' ? { ausente: true } : { erro: 'não foi possível ler agendador.estado.json' };
     }
     try { return { bruto: JSON.parse(texto) }; } catch { return { erro: 'agendador.estado.json ilegível' }; }
 }
@@ -78,7 +78,7 @@ function lerAgendador(caminho) {
 /** Passa só os campos conhecidos (a mesma lista branca de quem escreve o ficheiro), com os tipos certos; o resto não entra. */
 function validarAgendador(a) {
     if (!a || typeof a !== 'object' || Array.isArray(a)) return { erro: 'agendador.estado.json ilegível' };
-    if (a.versao !== 1) return { erro: 'agendador.estado.json de uma versão que não conheço' };
+    if (a.versao !== 1) return { erro: 'agendador.estado.json de uma versão desconhecida' };
     const data = valor => { const d = new Date(valor); return typeof valor === 'string' && !Number.isNaN(d.getTime()) ? d : null; };
     return {
         agendador: {
@@ -115,13 +115,13 @@ function veredictoDosAlvos(alvos, { modo, terminado, alvosErro }) {
     const total = alvos.length;
     const feitos = n('confirmada') + n('simulada');
     const textoModo = modo === 'simulacao' ? 'Simulação: nada será gravado no site.' : 'Gravação real: o bot está a inscrever no site.';
-    if (alvosErro) return { selo: { tom: 'aviso', texto: 'ATENÇÃO' }, titulo: 'Estado das UCs ilegível', subtitulo: 'Não consegui ler o estado.json; confirma à mão na lista do InforEstudante.' };
-    if (!total) return { selo: { tom: 'dados', texto: 'ENCERRADO' }, titulo: 'Agendador terminado', subtitulo: 'Sem alvos no estado.json: não sei o que ficou inscrito.' };
+    if (alvosErro) return { selo: { tom: 'aviso', texto: 'ATENÇÃO' }, titulo: 'Estado das UCs ilegível', subtitulo: 'Não foi possível ler o estado.json; confirma à mão na lista do InforEstudante.' };
+    if (!total) return { selo: { tom: 'dados', texto: 'ENCERRADO' }, titulo: 'Agendador terminado', subtitulo: 'Sem alvos no estado.json: confirma no InforEstudante o que ficou inscrito.' };
     const falhados = alvos.filter(a => a.cat === 'falhada');
     if (falhados.length) {
         const incertos = n('incerta');
         const titulo = `${plural(falhados.length, 'alvo falhado', 'alvos falhados')}${incertos ? ` e ${plural(incertos, 'incerto', 'incertos')}` : ''}`;
-        return { selo: { tom: 'vermelho', texto: 'FALHA' }, titulo, subtitulo: `${falhados[0].nome}: ${falhados[0].detalhe}${terminado ? '' : ' · o bot continua com os outros alvos'}` };
+        return { selo: { tom: 'vermelho', texto: 'FALHA' }, titulo, subtitulo: `${falhados[0].nome}: ${falhados[0].detalhe}${terminado ? '' : ' · o sniper continua com os outros alvos'}` };
     }
     if (n('incerta')) return { selo: { tom: 'aviso', texto: 'ATENÇÃO' }, titulo: plural(n('incerta'), 'alvo incerto', 'alvos incertos'), subtitulo: terminado ? 'Confirma à mão na lista do InforEstudante antes de gravar de novo.' : 'Incerto não é falhado: o bot confere a lista antes de gravar de novo.' };
     if (feitos < total) {
@@ -236,7 +236,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
     } else if (fase === 'caca') {
         const porInscrever = lista.filter(a => a.cat !== 'confirmada').length;
         veredicto = { selo: { tom: 'dados', texto: 'À PROCURA' }, titulo: 'À procura de vaga', subtitulo: `${porInscrever ? `${plural(porInscrever, 'UC ficou', 'UCs ficaram')} por inscrever. ` : ''}O sniper vê as páginas de minuto a minuto e avisa-te.` };
-        situacao = ['À procura de vaga', 'aviso-te quando abrir'];
+        situacao = ['À procura de vaga', 'com aviso quando abrir'];
     } else if (fase === 'inscrever') {
         veredicto = veredictoDosAlvos(lista, { modo, terminado: false, alvosErro });
         if (!lista.length && !alvosErro) veredicto = { selo: { tom: 'dados', texto: 'A INSCREVER' }, titulo: 'A inscrever', subtitulo: modo === 'simulacao' ? 'Simulação: nada será gravado no site.' : 'Gravação real: o bot está a inscrever no site.' };

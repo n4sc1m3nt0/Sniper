@@ -46,12 +46,12 @@ export function gruposDaProposta(texto) {
 
 /** Só aceita o ficheiro da proposta: o `config.json` nunca se lê (regra 2). */
 export function lerProposta(caminho = NOME_DA_PROPOSTA) {
-    if (basename(caminho) !== NOME_DA_PROPOSTA) return comErro(`Só leio ${NOME_DA_PROPOSTA}.`);
+    if (basename(caminho) !== NOME_DA_PROPOSTA) return comErro(`Só se lê ${NOME_DA_PROPOSTA}.`);
     try {
         if (statSync(caminho).size > MAXIMO_DE_BYTES) return comErro('A proposta é grande demais para ser a do configurar.');
         return gruposDaProposta(readFileSync(caminho, 'utf8'));
     } catch (err) {
         if (/** @type {any} */ (err)?.code === 'ENOENT') return comErro('Ainda não há proposta de turmas: corre npm run configurar (só lê o site, não grava nada).');
-        return comErro('Não consegui ler a proposta.');
+        return comErro('Não foi possível ler a proposta.');
     }
 }

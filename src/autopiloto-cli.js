@@ -74,7 +74,7 @@ function horaHDosArgumentos(/** @type {string[]} */ argv, agora = new Date()) {
 function preferenciasDoConfig(caminho = caminhoConfig()) {
     if (!fs.existsSync(caminho)) return {};
     try { return lerConfig(caminho).preferenciasHorario ?? {}; } catch (err) {
-        throw new Error(`O ${caminho} existe mas não é válido, por isso não proponho nada (iria ignorar as tuas restrições em silêncio). Corrige-o e volta a correr. ${/** @type {Error} */ (err).message}`);
+        throw new Error(`O ${caminho} existe mas não é válido. Corrige-o e volta a correr. ${/** @type {Error} */ (err).message}`);
     }
 }
 
@@ -112,11 +112,11 @@ async function main(argv = process.argv.slice(2)) {
         await irParaListaDeInscricoes(page);
         if (argv.includes('--listar')) { // I4b-2a: só a lista de UCs (para o ecrã da CLI escolher); não abre nenhuma UC
             const lista = await listarUcs({ fonte: fonteBrowser(page, { log: console.log }) });
-            if (lista.estado !== 'ok') throw new Error(`Não consegui ler a lista de UCs (${lista.motivo}).`);
+            if (lista.estado !== 'ok') throw new Error(`Não foi possível ler a lista de UCs (${lista.motivo}).`);
             for (const linha of linhasDaListaDeUcs(lista.ucs, lista.sugeridas)) console.log(linha); // R525: com a nota e as sugeridas
             return;
         }
-        console.log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        console.log('A ler as tuas UCs...');
         const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes'), ...(cenarioPedido ? { cenario: cenarioPedido } : {}) });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);

@@ -12,11 +12,11 @@ const { lerUltimoRetrato } = requerer('../../src/retratosGuardados.js');
 export function lerResultado({ caminhoEstado, config = lerConfig, estado = carregarEstado, retrato = lerUltimoRetrato } = {}) {
     let ucs;
     try { ucs = config().unidadesCurriculares; } catch { return { erro: 'Ainda não há turmas escolhidas. A tecla i, no Estado, propõe-tas.' }; }
-    try { return { erro: null, ...resultadoFinal({ ucs, estado: estado(caminhoEstado), retrato: retrato().retrato }) }; } catch { return { erro: 'Não consegui ler o resultado. Confirma na lista do InforEstudante.' }; }
+    try { return { erro: null, ...resultadoFinal({ ucs, estado: estado(caminhoEstado), retrato: retrato().retrato }) }; } catch { return { erro: 'Não foi possível ler o resultado. Confirma na lista do InforEstudante.' }; }
 }
 
 /** @param {any} resultado @param {{ escrever?: typeof escreverIcsFinal }} [op] @returns {string} a frase a mostrar */
 export function guardarCalendario(resultado, { escrever = escreverIcsFinal } = {}) {
     if (!resultado?.datadas?.length) return 'Sem horas conhecidas para as tuas turmas: não há calendário para guardar. A tecla i, no Estado, lê os horários.';
-    try { return `Calendário guardado em ${escrever(resultado.datadas)}. Abre-o para o juntares ao teu.`; } catch { return 'Não consegui guardar o calendário.'; }
+    try { return `Calendário guardado em ${escrever(resultado.datadas)}. Abre-o para o juntares ao teu.`; } catch { return 'Não foi possível guardar o calendário.'; }
 }

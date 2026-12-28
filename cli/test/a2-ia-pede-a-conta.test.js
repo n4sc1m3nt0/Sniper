@@ -72,7 +72,7 @@ test('depois de escrever a conta o iA segue para o aviso, sem lançar nada, e a 
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         assert.match(quadro(), /Credenciais guardadas/);
         await premir(ENTER);
-        assert.match(quadro(), /Autopiloto · site real/);
+        assert.match(quadro(), /iA · site real/);
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         assert.equal(f.lancamentos, 0, 'o iA só corre com o «sim» escrito');
     } finally { a.unmount(); }
@@ -144,7 +144,7 @@ test('se a gravação falha, o iA não segue: o Enter volta ao Estado e o iA nã
         await premir(ENTER);
         await premir(SEGREDO);
         await premir(ENTER);
-        assert.match(quadro(), /Não consegui escrever/);
+        assert.match(quadro(), /Não foi possível escrever/);
         assert.doesNotMatch(quadro(), new RegExp(SEGREDO));
         await premir(ENTER);
         assert.doesNotMatch(quadro(), /site real/);

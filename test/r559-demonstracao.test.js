@@ -66,15 +66,15 @@ test('559: com o «sim» já escrito só fica o botão de confirmar, e um botão
     const m = await carregar();
     let e = passarTudo(m, teclar(m, m.irPara('ia'), 'sim', 'Enter'));
     e = passarTudo(m, teclar(m, e, 'Enter', 'Enter'));
-    assert.deepEqual(m.desenhar(e).outros.map((/** @type {any} */ b) => m.tecla(e, b.tecla).fase), ['grelha', 'preferencias']);
+    assert.deepEqual(m.desenhar(e).outros.map((/** @type {any} */ b) => m.tecla(e, b.tecla).fase), ['detalhes', 'preferencias']);
     const escrito = m.desenhar(m.tecla(e, 'sim'));
     assert.deepEqual([escrito.botoes.map((/** @type {any} */ b) => b.tecla), escrito.outros], [['Enter'], []]);
 });
 
 test('559: a semana cabe num telemóvel, com as turmas por inteiro', async () => {
     const m = await carregar();
-    const e = { ...m.irPara('ativar'), fase: 'grelha' };
-    const linhas = m.textoDe(m.desenhar(e, { estreito: true }).linhas);
+    const e = { ...m.irPara('ativar'), fase: 'proposta' };
+    const linhas = m.textoDe(m.desenhar(e, { estreito: true }).linhas.filter((/** @type {any} */ l) => l.fixa)); // as outras partem-se
     assert.ok(linhas.every((/** @type {string} */ l) => l.length <= 44));
     for (const x of e.proposta.escolhas) assert.ok(linhas.some((/** @type {string} */ l) => l.includes(`${x.sigla} ${x.turma.codigo}`)), x.uc);
 });

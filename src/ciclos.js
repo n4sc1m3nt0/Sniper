@@ -107,7 +107,7 @@ async function executarCiclos({ ciclos, executar, agora = Date.now, janelaMs, lo
     for (const [i, ciclo] of ciclos.entries()) {
         const nomes = ciclo.ucs ? ciclo.ucs.join(', ') : 'todas as UCs';
         if (agora() > ciclo.alvo.getTime() + janelaMs) {
-            log(`Ciclo ${i + 1}/${ciclos.length} (${nomes}): a abertura ${ciclo.alvo.toISOString()} já passou além da janela; não o corro.`);
+            log(`Ciclo ${i + 1}/${ciclos.length} (${nomes}): a abertura ${ciclo.alvo.toISOString()} já passou além da janela; fica de fora.`);
             estados.push('passou');
             continue;
         }

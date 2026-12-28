@@ -122,7 +122,7 @@ test('D59: UC em parcial com a lista ilegível não procura nem marca turmas nes
     assert.notEqual(r.simulado, true, 'nem simulou uma gravação');
     assert.deepEqual(c.linhas, [], 'não mexeu em nenhuma turma da página');
     assert.match(String(r.motivo), /lista de inscrições/i);
-    assert.match(logs.join('\n'), /não consegui ler a lista/i);
+    assert.match(logs.join('\n'), /lista de inscrições por ler/i);
 });
 
 test('D59: o estado em parcial não se perde quando a ronda fica por ler a lista', async () => {

@@ -63,7 +63,7 @@ test('o arranque diz o modo no registo e no push, e avisa quando o modo é por o
     const main = fonte.slice(fonte.indexOf('async function main('));
     assert.match(fonte, /modoDeGravacao\(process\.env\.DRY_RUN\)/);
     assert.match(main, /if \(MODO\.aviso\) log\(`AVISO: \$\{MODO\.aviso\}`\)/, 'o aviso vai para o registo');
-    assert.match(main, /enviarPushSemAguardar\(config, 'Bot iniciado'[^\n]*MODO\.aviso/, 'e para o push');
+    assert.match(main, /enviarPushSemAguardar\(config, 'sniper: execução iniciada'[^\n]*MODO\.aviso/, 'e para o push');
     assert.match(main, /SIMULAÇÃO/);
     assert.match(main, /GRAVAÇÃO REAL/);
 });

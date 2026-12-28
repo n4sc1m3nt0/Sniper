@@ -39,7 +39,7 @@ test('ensaio, aviso a 100×30: o título e o painel «Depois do «sim»» estão
 test('ensaio, aviso: o painel diz o que o ensaio faz e como parar; o pedido do «sim» fica à esquerda com o que se escreveu', () => {
     const d = direita(ensaio({ texto: 'si' }));
     assert.match(d, /Nunca clica em Gravar/);
-    assert.match(d, /checkboxes/);
+    assert.match(d, /Marca as caixas e repõe-as/);
     assert.match(d, /Esc cancela e fecha o browser/);
     assert.doesNotMatch(d, /\bsi▏/, 'o que se escreve não vai para o painel');
     assert.match(esquerda(ensaio({ texto: 'si' })), /Escreve sim e carrega em Enter para correr: si▏/);

@@ -4,6 +4,7 @@
  * diária (`vigiaDiaria.js`), só de leitura. Antes corria-se a `deriva`, que compara o site com páginas guardadas em novembro de 2026: antes da abertura
  * as páginas são outras, e qualquer UC sem página guardada dava falha.
  */
+const { contar } = require('./plural');
 const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { vigiarComBrowser, textoDoProblema } = require('./vigiaDiaria');
@@ -32,7 +33,7 @@ async function main({ env = process.env, log = () => {}, vigiar = vigiarComBrows
     const problemas = await vigiar(config, { env, log });
     const graves = problemasGraves(problemas, ucs);
     for (const p of problemas) log(`[${graves.includes(p) ? 'FALHA' : 'AVISO'}] ${p.nome} — ${textoDoProblema(p)}.`);
-    log(graves.length ? `Páginas: ${graves.length} problema(s).` : 'Páginas: o bot entende as de todas as UCs.');
+    log(graves.length ? `Páginas: ${contar(graves.length, 'problema')}.` : 'Páginas: o bot entende as de todas as UCs.');
     return graves.length ? 1 : 0;
 }
 

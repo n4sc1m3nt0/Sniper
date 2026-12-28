@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const path = require('node:path');
 const { caminhoSaida } = require('./saidas');
@@ -63,7 +64,7 @@ async function obterDadosReais(config, env = process.env) {
         const inscritas = new Map();
         for (const uc of config.unidadesCurriculares) {
             await garantirNaListaDeInscricoes(page, () => {});
-            if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) throw new Error(`Não encontrei a UC "${uc.nome}".`);
+            if (!(await entrarNaPaginaDaUC(page, uc, () => {}))) throw new Error(`UC "${uc.nome}" fora da lista.`);
             /** @type {Aula[]} */
             const eventos = await obterEventos(page, 24, { comDocentes: true }); // D302: os docentes só servem ao custo; não vão para o ficheiro de saída
             for (const e of eventos) if (e.inscrita) inscritas.set(`${e.id}|${e.inicioStr}`, e);
@@ -119,7 +120,7 @@ async function main({ obter = obterDadosReais } = {}) {
     const inscritas = aulasFixas(todas, config.unidadesCurriculares);
     const sugestao = sugerirOpcoes(cursos, inscritas, config.preferenciasHorario || {}, calendarioIcs);
     for (const linha of linhasDeAvisosIcs(sugestao.calendarioAvisos)) console.log(linha); // D290: o que o leitor de .ics não contou
-    console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${sugestao.conflitos} conflito(s)); rever antes de usar:`);
+    console.log(sugestao.semConflitos ? 'Combinação sem sobreposições encontrada:' : `Melhor combinação encontrada (${contar(sugestao.conflitos, 'conflito')}); rever antes de usar:`);
     for (const opcao of sugestao.opcoes) console.log(`- ${opcao.uc}: ${opcao.codigo || 'sem turma no feed'} — ${opcao.motivos.join('; ')}`);
     for (const motivo of sugestao.motivosDoHorario ?? []) console.log(`Horário: ${motivo}`); // P2d-2
     if (sugestao.conflitos > 0) console.log(`Total de conflitos na combinação: ${sugestao.conflitos}.`);

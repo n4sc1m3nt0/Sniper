@@ -42,11 +42,11 @@ export function EcraVagas({ modo, hora, colunas, linhas, caca }) {
         branco('sp2'),
         linha('i2', T.secundario, 'Corre aqui dentro: deixa o sniper aberto e o computador ligado. Esc duas vezes pára a caça.')
     ] : [
-        h(Box, { key: 'p1', paddingX: 1 }, h(Text, { color: real ? T.vermelho : T.dados, wrap: 'wrap' }, ...comIA(real ? 'GRAVAÇÃO REAL: quando abrir uma vaga, o sniper inscreve-te na tua conta sem voltar a perguntar.' : 'SIMULAÇÃO: o sniper diz-te o que faria, mas não grava nada. Quem arma a gravação real é o iA (i).'))),
+        h(Box, { key: 'p1', paddingX: 1 }, h(Text, { color: real ? T.vermelho : T.dados, wrap: 'wrap' }, ...comIA(real ? 'GRAVAÇÃO REAL: quando abrir uma vaga, o sniper inscreve-te na tua conta sem voltar a perguntar.' : 'Em simulação diz-te o que faria, sem gravar nada. A gravação real ativa-se no iA (i).'))),
         linha('p2', T.texto, 'Só nas UCs onde não tens turma, e só nas turmas que escolheste, por essa ordem. Nunca troca uma turma que já tens.'),
         branco('sp1'),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso, bold: true }, 'Escreve sim e carrega em Enter para começar: '), h(Text, { color: T.texto }, `${caca.campo.t.slice(0, caca.campo.c)}▏${caca.campo.t.slice(caca.campo.c)}`))),
-        ...(caca.recusado ? [linha('recusado', T.secundario, 'Não comecei: faltou o «sim».')] : [])
+        ...(caca.recusado ? [linha('recusado', T.secundario, 'Faltou o «sim»: a caça não começou.')] : [])
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),

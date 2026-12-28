@@ -59,7 +59,7 @@ async function avisar({ versao, canal, notas, ensaio = false, consultar = consul
     });
     const res = { destinatarios: pessoas.length, enviados: 0, falhados: 0 };
     if (ensaio) {
-        log(`[avisos] ensaio: a v${versao} (${canal}) avisaria ${pessoas.length} contas. Não enviei nada.`);
+        log(`[avisos] ensaio: a v${versao} (${canal}) avisaria ${pessoas.length} contas. Nada foi enviado.`);
         return res;
     }
     if (!pessoas.length) {

@@ -79,7 +79,7 @@ for (const [nome, uc] of /** @type {[string, any][]} */ ([['uma turma', UMA], ['
         const espera = await volta(uc, ciclo);
         assert.equal(cliques(), 3, 'a 4.ª ainda não se grava');
         assert.equal(espera.fase, 'pendente');
-        assert.match(espera.motivo, /3 vezes.*espero/);
+        assert.match(espera.motivo, /3 vezes.*a esperar/);
         assert.equal(ciclo.estado.ucs['UC A'].gravacoesSemConfirmacao, 0, 'nenhuma conta para o limite');
         t.mock.timers.tick(19_000);
         await volta(uc, ciclo);
@@ -145,7 +145,7 @@ test('gravação sem resposta (a página morreu): também não conta; mas uma qu
     const r = await andar(semResposta.volta(UMA, ciclo));
     assert.equal(semResposta.cliques(), 3);
     assert.equal(r.desistir, undefined);
-    assert.match(r.motivo, /espero/);
+    assert.match(r.motivo, /a esperar/);
     assert.equal(ciclo.estado.ucs['UC A'].gravacoesSemConfirmacao, 0);
 });
 

@@ -45,7 +45,7 @@ async function correrComando(argv, { correr = correrDeVerdade, log = console.log
         const destino = path.join(raiz, 'diagnosticos', `${alvo}.json`);
         require('node:fs').mkdirSync(path.dirname(destino), { recursive: true });
         const r = correr('npx', ['--yes', 'wrangler@4', 'r2', 'object', 'get', `sniper-diagnosticos/${alvo}.json`, '--file', destino, '--remote']);
-        if (r.status !== 0) throw new Error(`Não consegui trazer o diagnóstico ${alvo}: não existe, já passaram 30 dias, ou o wrangler não tem sessão.`);
+        if (r.status !== 0) throw new Error(`Não foi possível trazer o diagnóstico ${alvo}: não existe, já passaram 30 dias, ou o wrangler não tem sessão.`);
         return log(`Diagnóstico ${alvo} em ${destino}.`);
     }
     if (acao === 'listar') {

@@ -119,7 +119,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
     /** R550: o `esperarAte` só vê os saltos das pausas dele; aqui veem-se os que aconteceram enquanto se fazia outra coisa (as verificações, a vigia, o `inscrever`). */
     const confirmarRelogio = async (tentativas = 3) => {
         if (!vigiaDoSalto.saltoMs()) return;
-        log('O relógio do computador saltou: volto a medir o do servidor antes de continuar.');
+        log('O relógio do computador saltou: nova medição do relógio do servidor.');
         await aoSaltar(tentativas);
     };
     const esperar = async (/** @type {number} */ ms, { calado = false, aCadaVolta = /** @type {(() => void) | undefined} */ (undefined) } = {}) => {
@@ -159,8 +159,8 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
             log('A hora H já passou e as UCs desta abertura já estão inscritas: não há nada a fazer.');
             return true;
         }
-        if (fimMs <= Date.now()) { log('A hora H já passou e a abertura seguinte está a começar: passo a ela.'); return false; }
-        log(`Arranquei depois da hora H: tento já, até ${new Date(fimMs).toISOString()}.`);
+        if (fimMs <= Date.now()) { log('A hora H já passou e a abertura seguinte está a começar.'); return false; }
+        log(`Arranque depois da hora H: a tentar já, até ${new Date(fimMs).toISOString()}.`);
     }
 
     const vigiaDaVersao = criarVigiaDaVersao({ versaoDoArranque, avisar, log, atualizarEstado: parcial => estadoAgendador.atualizar(parcial) });
@@ -169,15 +169,15 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
         prazoMs: alvoMs - 60 * MIN,
         sincronizar: medirRelogio,
         inspecionar: opcoes => inspecionarHost(opcoes),
-        avisar: faltas => avisar('sniper: falta uma condição', `Falta: ${faltas.join('; ')}. Repito a verificação a cada minuto. À hora H tento na mesma, mas resolve isto antes.`),
-        avisarDesistencia: faltas => avisar('sniper: AMARELO, sigo na mesma', `Ainda falta: ${faltas.join('; ')}. Continuo a tentar e à hora H inscrevo-te na mesma. Fica por perto; se for preciso, faz à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`),
+        avisar: faltas => avisar('sniper: falta uma condição', `Falta: ${faltas.join('; ')}. A verificação repete-se a cada minuto. À hora H o sniper tenta na mesma, mas resolve isto antes.`),
+        avisarDesistencia: faltas => avisar('sniper: AMARELO, a espera continua', `Ainda falta: ${faltas.join('; ')}. O sniper continua a tentar e à hora H inscreve-te na mesma. Fica por perto; se for preciso, faz à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`),
         log
     });
     estadoAgendador.atualizar({ fase: 'espera', desvioRelogioMs: offsetServidorMs() });
     marcarProntidao('Rede e relógio', arranque.sincronizacao.sincronizado);
     marcarProntidao('Computador', arranque.host.ok);
     if (arranque.sincronizacao.sincronizado) log(`Relógio alinhado pelo cabeçalho Date do servidor (offset ${offsetServidorMs()} ms ± ${arranque.sincronizacao.incertezaMs ?? '?'} ms).`);
-    else log(`AVISO: relógio do servidor indisponível (${arranque.sincronizacao.motivo}); sigo com o do computador e volto a medir.`);
+    else log(`AVISO: relógio do servidor indisponível (${arranque.sincronizacao.motivo}); fica o do computador, com nova medição a seguir.`);
     for (const v of arranque.host.verificacoes) log(`[${v.ok ? 'OK' : 'AVISO'}] Host — ${v.nome}: ${v.detalhe}`);
     if (arranque.host.verificacoes.some(v => v.nome === 'Sistema' && !v.ok)) {
         log('NO-GO: o agendador ainda não é suportado neste sistema; inscrição não iniciada.');
@@ -249,7 +249,7 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
         const contarPonto = async (/** @type {string} */ ponto, /** @type {{ ok: boolean, falhas: string[], loginRecusado: boolean }} */ r, { volta = 1, antes = /** @type {any} */ (null), atrasado = false } = {}) => {
             if (r.ok) pontosFeitos.add(ponto);
             estadoAgendador.atualizar({ pontos: PONTOS.map(([nome]) => ({ nome, feito: pontosFeitos.has(nome) })) });
-            if (volta === 1 || r.ok || r.falhas.join() !== antes?.falhas.join()) log(`Ponto ${ponto}: ${r.ok ? 'tudo certo' : `falhou ${r.falhas.join(', ')}; continuo`}.`);
+            if (volta === 1 || r.ok || r.falhas.join() !== antes?.falhas.join()) log(`Ponto ${ponto}: ${r.ok ? 'tudo certo' : `falhou ${r.falhas.join(', ')}; a espera continua`}.`);
             if (volta > 1 && !r.ok && !(r.loginRecusado && !antes?.loginRecusado)) return;
             const chegou = await avisarPonto(ponto, r, { config, modo: disseOModo ? undefined : modo, ucs: ucsDoCiclo, recuperou: volta > 1 && r.ok, atrasado, notificar: (c, titulo, corpo) => enviarPush(c, titulo, corpo, texto => log(texto)) });
             disseOModo ||= chegou;
@@ -320,23 +320,23 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
             await confirmarRelogio(1); // senão um salto fazia desistir antes do fim da janela
 
             if (resultado.codigo === CODIGO_LOGIN_RECUSADO && ++recusas >= 2) {
-                log('O site recusou o login duas vezes: não insisto, para não bloquear a conta. Se corrigires a palavra-passe, volto a tentar.');
-                await avisar('sniper: o site recusou a tua palavra-passe', `Corrige-a já no sniper, em Configurações: volto a tentar assim que mudar. Ou faz à mão agora, por esta ordem:\n${planoManual(ucsDoCiclo)}`);
+                log('O site recusou o login duas vezes e as tentativas pararam, para não bloquear a conta. Recomeçam quando corrigires a palavra-passe.');
+                await avisar('sniper: o site recusou a tua palavra-passe', `Corrige-a já no sniper, em Configurações: o sniper volta a tentar assim que mudar. Ou faz à mão agora, por esta ordem:\n${planoManual(ucsDoCiclo)}`);
                 while (agora() < fimMs && chaveDoLogin(envDosFilhos()) === chaveDoLogin(env)) await dormir(2000);
                 if (agora() >= fimMs) break;
-                log('A palavra-passe mudou: volto a tentar.');
+                log('A palavra-passe mudou: nova tentativa.');
                 recusas = 0;
                 seguidas = 0;
                 continue;
             }
             const pausa = resultado.codigo === CODIGO_LOGIN_RECUSADO ? 15_000 : pausaAntesDeRelancar({ faltaMs: alvoMs - agora(), seguidas });
             if (agora() + pausa >= fimMs) break;
-            if (tentativa === 3) await avisar('sniper: a inscrição está com problemas', `Já falhou ${tentativa} vezes e continuo a tentar até às ${new Date(fimMs).toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' })}. Vai fazendo à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`);
+            if (tentativa === 3) await avisar('sniper: a inscrição está com problemas', `Já falhou ${tentativa} vezes; o sniper continua a tentar até às ${new Date(fimMs).toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' })}. Vai fazendo à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`);
             await dormir(pausa);
         }
 
         log('A janela acabou sem o inscrever terminar bem. Vê "agendador.log" e a pasta screenshots/.');
-        await avisar('sniper: o bot parou — faz à mão já', `Tentei até ao fim da janela e não consegui. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`);
+        await avisar('sniper: o bot parou — faz à mão já', `A janela acabou sem a inscrição feita. Entra no InforEstudante e inscreve-te à mão, por esta ordem:\n${planoManual(ucsDoCiclo)}`);
         return false;
     } finally {
         aInscrever = false;

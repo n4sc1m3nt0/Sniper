@@ -34,6 +34,7 @@
     "src/aplicarProposta.js",
     "src/cadeiasDeRecurso.js",
     "src/choques.js",
+    "src/plural.js",
     "src/robustez.js",
     "src/calendario.js",
     "src/calendarioIcs.js",

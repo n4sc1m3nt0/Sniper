@@ -44,7 +44,7 @@ async function lerConta(env, log) {
         log('A entrar na tua conta...');
         await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);
         await irParaListaDeInscricoes(page);
-        log('A ler a lista e cada UC, com uma pausa entre elas (só leitura)...');
+        log('A ler as tuas UCs...');
         return await lerPlataforma({ fonte: fonteBrowser(page, { log }) });
     } finally {
         await browser.close();
@@ -94,7 +94,7 @@ async function correr({ env = process.env, agora = () => new Date(), escrever = 
     let leitura = null;
     if (entradas.ambiente?.utilizador && entradas.ambiente?.password) {
         try { leitura = await ler(); } catch (err) { leitura = { estado: 'falhou', motivo: textoDoErro(err), lidoEm: agora().toISOString(), retrato: null }; }
-    } else escrever('Sem utilizador e palavra-passe não abro o site.');
+    } else escrever('Faltam o utilizador e a palavra-passe.');
 
     const r = avaliarEnsaioGeral({ agora: agora(), config, erroDoConfig, entradas, leitura, calendarioIcs });
     for (const linha of linhasDoEnsaioGeral(r)) escrever(linha);
@@ -105,7 +105,7 @@ async function correr({ env = process.env, agora = () => new Date(), escrever = 
         if (r.medidas.cadeias) medidas.push(['cadeias', medidaDasCadeias(r.medidas.cadeias)]);
         if (typeof r.medidas.bate === 'boolean') medidas.push(['proposta', { bate: r.medidas.bate }]);
         for (const [chave, dados] of medidas) {
-            try { guardar(chave, dados); } catch (err) { escrever(`Aviso: não guardei a medida «${chave}» para a prontidão: ${textoDoErro(err)}`); }
+            try { guardar(chave, dados); } catch (err) { escrever(`Aviso: ficou por guardar a medida «${chave}» para a prontidão: ${textoDoErro(err)}`); }
         }
     }
     return codigoDeSaida(r.veredicto);

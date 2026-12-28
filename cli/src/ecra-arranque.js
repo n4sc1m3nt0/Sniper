@@ -27,26 +27,25 @@ export const PAGINAS_DE_BOAS_VINDAS = [
     {
         nome: 'Bem-vindo',
         paragrafos: [
-            'Vamos deixar tudo pronto para as tuas inscrições. Demora poucos minutos e podes parar quando quiseres.',
+            'Em poucos minutos fica tudo pronto para as tuas inscrições.',
             'O sniper inscreve-te nas turmas no instante em que as inscrições abrem.'
         ]
     },
     {
         nome: 'Como funciona',
         paragrafos: [
-            'O sniper ajuda-te a preparar tudo, passo a passo.',
-            '1. O sniper lê as tuas UCs e propõe as turmas; tu confirmas com «sim».',
-            '2. O sniper espera pela hora de abertura e inscreve-te por ti.',
-            '3. Acompanhas tudo em direto neste ecrã.',
-            'Para já está em simulação: nada é gravado no site até ativares o modo real.'
+            '1. Lê as tuas UCs e propõe o horário; tu confirmas com «sim».',
+            '2. Espera pela hora de abertura e inscreve-te sozinho.',
+            '3. Mostra-te tudo em direto neste ecrã.',
+            'Para já é uma simulação: nada é gravado no site até ativares o modo real.'
         ]
     },
     {
         nome: 'O que vais precisar',
         paragrafos: [
-            'O teu utilizador e palavra-passe do InforEstudante. Ficam guardados só neste computador e a palavra-passe nunca aparece no ecrã.',
-            'No dia das inscrições, este computador ligado e acordado à hora de abertura (o sniper corre aqui).',
-            'No telemóvel, a app ntfy, para receberes os avisos do que acontece (opcional, mas ajuda).'
+            'O teu utilizador e palavra-passe do InforEstudante. Ficam só neste computador.',
+            'No dia das inscrições, este computador ligado e acordado à hora de abertura.',
+            'No telemóvel, a app ntfy, para receberes os avisos (opcional).'
         ]
     }
 ];

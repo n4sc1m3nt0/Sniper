@@ -67,8 +67,8 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
             if (lida === null) {
                 // D59 (ronda 65): sem saber o que está inscrito não se marca nada (regra 4: nunca gravar às cegas);
                 // as turmas já inscritas podiam ser trocadas por uma preferida. Tenta-se outra vez na ronda seguinte.
-                log(`  [${uc.nome}] AVISO: não consegui ler a lista de inscrições para reconciliar a UC em parcial; não marco nem gravo nada nesta ronda.`);
-                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(anterior), motivo: 'UC em parcial: não consegui ler a lista de inscrições; não gravo sem saber o que está inscrito (tento na ronda seguinte)' };
+                log(`  [${uc.nome}] AVISO: lista de inscrições por ler, com a UC em parcial; nada se marca nem se grava nesta ronda.`);
+                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(anterior), motivo: 'UC em parcial: lista de inscrições por ler; sem ela nada se grava (nova tentativa na ronda seguinte)' };
             }
             const naLista = lida;
             for (const { perfil } of grupos) {
@@ -79,7 +79,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
             ciclo.leiturasParcial.set(uc.nome, new Map(mantidas)); // só chega aqui com a lista lida
             log(`  [${uc.nome}] Reconciliação com a lista ("${naLista || 'sem turmas'}"): já inscrito em ${[...mantidas.values()].join(', ') || 'nenhuma'}.`);
             if (!(await reentrarNaUC(page, uc, log))) {
-                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(anterior), motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+                return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(anterior), motivo: 'não foi possível reentrar na UC depois de reconciliar com a lista' };
             }
         }
     }
@@ -120,7 +120,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
             return { uc: uc.nome, turma: jaInscritas.join(' e '), turmas: jaInscritas, sucesso: true, fase: 'confirmada', reconciliada: true, gravacoesSemConfirmacao: 0 };
         }
         const ja = jaInscritas.length ? `; já inscrito em ${jaInscritas.join(', ')}` : '';
-        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...(jaInscritas.length ? { jaInscritas } : {}), motivo: `nenhuma turma disponível do tipo ${faltam.join(', ')}${ja}; não gravei nada` };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...(jaInscritas.length ? { jaInscritas } : {}), motivo: `nenhuma turma disponível do tipo ${faltam.join(', ')}${ja}; nada foi gravado` };
     }
 
     // As turmas já inscritas têm de continuar marcadas; senão gravar podia tirá-las.
@@ -128,7 +128,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
         const linhas = await linhasDaTurma(page, codigo);
         const marcada = linhas.length === 1 && await linhas[0].locator('input[name="inscrever"]:checked').count() === 1;
         if (!marcada) {
-            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', jaInscritas, motivo: `a turma ${codigo}, já inscrita, não aparece marcada na página; não gravei para não a perder — verifica à mão no InforEstudante` };
+            return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'falhada', jaInscritas, motivo: `a turma ${codigo}, já inscrita, não aparece marcada na página; nada foi gravado, para não a perder — verifica à mão no InforEstudante` };
         }
     }
 
@@ -150,7 +150,7 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
     try { cliqueGravar = await clicarConfirmar(page, log, gravarAntes, gravarDepois); }
     catch (err) { evidencia?.cancelar(); throw err; }
     if (DRY_RUN) await guardarScreenshot(page, `${uc.nome}-${escolhidas.join('+')}-depois`);
-    if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...(jaInscritas.length ? { jaInscritas } : {}), motivo: 'não consegui clicar em "Gravar"' };
+    if (!cliqueGravar) return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...(jaInscritas.length ? { jaInscritas } : {}), motivo: 'não foi possível clicar em "Gravar"' };
 
     const erroServidor = await capturarErroDaPagina(page);
     const passageira = anotarResposta(ciclo, uc.nome, erroServidor.status); // R547 (D473)
@@ -190,15 +190,15 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
     }
     if (!tudoConfirmado) {
         const gravacoes = gravacoesSemConfirmacao(ciclo, uc.nome) + 1;
-        if (passageira) return { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', tentativa: escolhidas, ...jaEsta, gravacoesSemConfirmacao: gravacoes, passageira, motivo: `o servidor deu erro ao gravar ${escolhidas.join(' e ')}; vejo a lista antes de repetir` };
-        const motivo = `gravei ${escolhidas.join(' e ')} mas não consegui confirmar todas as turmas na lista — verifica à mão no InforEstudante`;
+        if (passageira) return { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', tentativa: escolhidas, ...jaEsta, gravacoesSemConfirmacao: gravacoes, passageira, motivo: `o servidor deu erro ao gravar ${escolhidas.join(' e ')}; a ver a lista antes de repetir` };
+        const motivo = `${escolhidas.join(' e ')}: gravação sem todas as turmas confirmadas na lista — verifica à mão no InforEstudante`;
         return { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', tentativa: escolhidas, ...jaEsta, gravacoesSemConfirmacao: gravacoes, desistir: gravacoes >= MAX_GRAVACOES_SEM_CONFIRMACAO, motivo };
     }
     if (faltam.length === 0) {
         return { uc: uc.nome, turma: todas.join(' e '), turmas: todas, sucesso: true, fase: 'confirmada', gravacoesSemConfirmacao: 0 };
     }
     const motivo = `parcial: já inscrito em ${todas.join(', ')}; faltam os tipos ${faltam.join(', ')}`;
-    await alertarUmaVez(`parcial-${uc.nome}-${todas.join('+')}`, `Bot: inscrição parcial — ${uc.nome}`, motivo, log);
+    await alertarUmaVez(`parcial-${uc.nome}-${todas.join('+')}`, `sniper: inscrição parcial — ${uc.nome}`, motivo, log);
     return { uc: uc.nome, turma: null, turmas: todas, sucesso: false, parcial: true, faltam, fase: 'pendente', gravacoesSemConfirmacao: 0, motivo };
 }
 

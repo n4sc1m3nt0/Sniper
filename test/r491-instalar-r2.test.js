@@ -34,8 +34,7 @@ test('491: com o sha256 e a assinatura certos, instala a versão do latest.json 
     const c = cenario();
     const r = instalar(c);
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /sha256 conferido/);
-    assert.match(r.stdout, /assinatura conferida/);
+    assert.match(r.stdout, /Release verificada/);
     assert.ok(fs.existsSync(path.join(c.casa, 'sniper', 'version.mjs')));
 });
 

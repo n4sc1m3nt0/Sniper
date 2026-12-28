@@ -28,6 +28,7 @@
  *   - O clique em "Gravar" e a confirmação de sucesso.
  */
 require('dotenv').config();
+const { contar } = require('./plural');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { lerConfig, perfisDaUC } = require('./config');
@@ -117,7 +118,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
     }
 
     if (!linhaAlvo) {
-        log(`  [${uc.nome}] AVISO: não encontrei a turma "${codigoTurmaAlvo}" em nenhuma tabela desta página — nada foi tocado.`);
+        log(`  [${uc.nome}] AVISO: a turma "${codigoTurmaAlvo}" não está em nenhuma tabela desta página — nada foi tocado.`);
         return 'ausente';
     }
 
@@ -130,7 +131,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
     const total = await todasAsLinhas.count();
 
     if (total === 0) {
-        log(`  [${uc.nome}] Não encontrei nenhuma linha com checkboxes nesta página — a saltar o ensaio de seleção.`);
+        log(`  [${uc.nome}] Nenhuma linha com checkboxes nesta página — a saltar o ensaio de seleção.`);
         return 'ausente';
     }
 
@@ -155,7 +156,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
             resumo: (await linha.innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 60)
         });
     }
-    log(`  [${uc.nome}] Estado original registado (${total} linha(s) com checkbox):`);
+    log(`  [${uc.nome}] Estado original registado (${contar(total, 'linha')} com caixa):`);
     estadoOriginal.forEach((e, i) => {
         log(`    (linha ${i}) ${e.desativada ? '[desativada] ' : ''}${e.marcada ? '[marcada] ' : ''}"${e.resumo}"`);
     });
@@ -203,7 +204,7 @@ async function ensaiarSelecaoNaUC(page, uc, codigoTurmaAlvo, log) {
         }
 
         if (!encontrouAlvo) {
-            log(`  [${uc.nome}] AVISO: não encontrei a turma "${codigoTurmaAlvo}" nesta página — nada foi desmarcado permanentemente (vamos restaurar já a seguir).`);
+            log(`  [${uc.nome}] AVISO: a turma "${codigoTurmaAlvo}" não está nesta página — nada foi desmarcado permanentemente (o restauro vem já a seguir).`);
         }
 
         await guardarScreenshot(page, `teste-fluxo-${uc.nome}-${codigoTurmaAlvo}`);
@@ -264,7 +265,7 @@ async function main() {
             await garantirNaListaDeInscricoes(page, log);
 
             if (!(await entrarNaPaginaDaUC(page, uc))) {
-                log(`  [${uc.nome}] Não encontrei a UC na lista — a saltar.`);
+                log(`  [${uc.nome}] UC fora da lista — a saltar.`);
                 resultados.push({ uc: uc.nome, estado: 'falhou', ok: false, motivo: 'UC não encontrada' });
                 continue;
             }

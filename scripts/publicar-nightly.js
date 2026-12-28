@@ -86,7 +86,7 @@ async function publicarNightly({ raiz = path.join(__dirname, '..'), env = proces
         // 3. Assinar e conferir com a chave do instalador que vai no zip.
         const assinatura = assinarFicheiro(zip, privada);
         if (!verificarFicheiro(zip, assinatura, chaveNightlyDoInstalador(fs.readFileSync(path.join(obra, 'instalar.sh'), 'utf8')))) {
-            throw new Error('a assinatura não confere com a CHAVE_NIGHTLY do instalar.sh: o segredo do CI não é a chave das nightlies. Não enviei nada.');
+            throw new Error('a assinatura não confere com a CHAVE_NIGHTLY do instalar.sh: o segredo do CI não é a chave das nightlies. Nada foi enviado.');
         }
         const sha256 = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
         const tamanho = fs.statSync(zip).size;

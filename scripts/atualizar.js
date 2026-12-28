@@ -32,9 +32,13 @@ const DEPOIS_DA_HORA_H_MS = 2 * 3600_000;
 /** R545: o Homebrew apaga a pasta da versão antiga do Node quando o atualiza; o arranque automático passa a guardar o atalho. @param {string} plist @param {string} [node] @returns {string} */
 const nodeQueFica = (plist, node = caminhoEstavelDoNode()) => plist.replace(/<string>[^<]*\/Cellar\/node[^<]*\/bin\/node<\/string>/, () => `<string>${escaparXml(node)}</string>`);
 
-/** @param {string} comando @param {string[]} args @param {{ cwd?: string }} [opcoes] */
+/**
+ * R560: o que o npm, o Playwright e o launchctl escrevem não vai para o terminal; se um passo que não podia falhar falhar, vê-se o fim.
+ * @param {string} comando @param {string[]} args @param {{ cwd?: string, mostrarFalha?: boolean }} [opcoes]
+ */
 function executarReal(comando, args, opcoes = {}) {
-    const r = spawnSync(comando, args, { cwd: opcoes.cwd, stdio: 'inherit' });
+    const r = spawnSync(comando, args, { cwd: opcoes.cwd, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (r.status !== 0 && opcoes.mostrarFalha) console.error(`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-20).join('\n'));
     return { status: r.status ?? 1, stdout: '', stderr: '' };
 }
 
@@ -93,7 +97,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     if (fs.existsSync(path.join(raiz, '.git'))) throw new Error('esta pasta é uma cópia do git: atualiza-a com «git pull», não com o «sniper atualizar».');
 
     const atual = (/export const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(raiz, 'version.mjs'), 'utf8')) || [])[1];
-    if (!versaoValida(atual)) throw new Error('não consegui ler a versão desta instalação (version.mjs).');
+    if (!versaoValida(atual)) throw new Error('não foi possível ler a versão desta instalação (version.mjs).');
     const instalador = fs.readFileSync(path.join(raiz, 'instalar.sh'), 'utf8');
     const base = (env.SNIPER_BASE_URL || baseUrlDoInstalador(instalador)).replace(/\/$/, '');
     // R514 (D419, D420): um beta tester continua no canal dele. O latest.json do canal é público; a ligação vai só nos ficheiros do zip.
@@ -110,7 +114,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     /** @type {Record<string, string>} */
     const doZip = acesso ? { authorization: `Bearer ${acesso.segredo}` } : {};
     const recusada = (/** @type {unknown} */ err) => (acesso && /respondeu 40[13]\b/.test(String(/** @type {Error} */ (err)?.message))
-        ? new Error(`este computador foi desligado da tua conta, ou o teu acesso ao canal ${acesso.canal} acabou. Para o voltar a ligar, corre «sniper entrar». Não instalei nada.`) : null);
+        ? new Error(`este computador foi desligado da tua conta, ou o teu acesso ao canal ${acesso.canal} acabou. Para o voltar a ligar, corre «sniper entrar».`) : null);
 
     let latest;
     try { latest = lerLatest((await obter(`${canal}/latest.json`)).toString('utf8')); } catch (err) {
@@ -118,7 +122,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         if (!acesso && /respondeu 404\b/.test(String(/** @type {Error} */ (err)?.message))) {
             throw new Error(`ainda não há uma versão stable, por isso não há atualizações públicas. As betas são só para os beta testers: inscreve-te em ${base}/testers e, depois de aprovado, liga este computador com «sniper entrar».`);
         }
-        throw new Error(`não consegui ler o latest.json: ${/** @type {Error} */ (err).message}`);
+        throw new Error(`não foi possível ler o latest.json: ${/** @type {Error} */ (err).message}`);
     }
     if (compararVersoes(latest.versao, atual) <= 0) {
         escrever(`Já tens a versão mais recente (v${atual}).`);
@@ -147,7 +151,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     const destino = path.join(path.dirname(raiz), `sniper-${versao}`);
     const obra = `${destino}.a-instalar`;
     if (obraEsquecida(obra, Date.now())) fs.rmSync(obra, { recursive: true, force: true });
-    for (const p of [destino, obra]) if (fs.existsSync(p)) throw new Error(`a pasta ${p} já existe. Não escrevo por cima: muda-lhe o nome ou apaga-a, e volta a correr «sniper atualizar».`);
+    for (const p of [destino, obra]) if (fs.existsSync(p)) throw new Error(`a pasta ${p} já existe: muda-lhe o nome ou apaga-a, e volta a correr «sniper atualizar».`);
 
     // 2. Descarregar e conferir, antes de extrair.
     escrever(`A descarregar o sniper ${versao}...`);
@@ -158,17 +162,17 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         const obtido = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
         let esperado = '';
         try { esperado = (await obter(`${canal}/${latest.ficheiro}.sha256`, doZip)).toString('utf8').trim().split(/\s+/)[0]; } catch { /* fica vazio: não bate */ }
-        if (obtido !== esperado || (latest.sha256 && latest.sha256 !== obtido)) throw new Error('o sha256 do zip não bate com o da release: não instalei nada.');
+        if (obtido !== esperado || (latest.sha256 && latest.sha256 !== obtido)) throw new Error('o sha256 do zip não bate com o da release: nada foi instalado.');
         let assinatura;
-        try { assinatura = (await obter(`${canal}/${latest.ficheiro}.sig`, doZip)).toString('utf8').trim(); } catch { throw new Error('não consegui descarregar a assinatura da release: não instalei nada.'); }
-        if (!verificarFicheiro(zip, assinatura, chave)) throw new Error('a assinatura do zip não confere: não foi a release oficial que chegou. Não instalei nada.');
-        escrever('sha256 e assinatura conferidos.');
+        try { assinatura = (await obter(`${canal}/${latest.ficheiro}.sig`, doZip)).toString('utf8').trim(); } catch { throw new Error('não foi possível descarregar a assinatura da release: nada foi instalado.'); }
+        if (!verificarFicheiro(zip, assinatura, chave)) throw new Error('a assinatura do zip não confere: não foi a release oficial que chegou. Nada foi instalado.');
+        escrever('Release verificada.');
 
         // 3. Instalar ao lado, a meio com outro nome.
         try {
             fs.mkdirSync(obra);
             const u = spawnSync('unzip', ['-q', zip, '-d', obra], { stdio: 'ignore' });
-            if (u.status !== 0) throw new Error('não consegui extrair o zip (o unzip falhou).');
+            if (u.status !== 0) throw new Error('não foi possível extrair o zip (o unzip falhou).');
             const extraida = (/export const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(obra, 'version.mjs'), 'utf8')) || [])[1];
             if (extraida !== versao) throw new Error(`o zip diz ser a versão ${extraida ?? '?'}, não a ${versao}.`);
             /** @type {string[]} */
@@ -179,12 +183,12 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
                 saltados.push(...s.map(x => path.relative(raiz, x)));
                 if (!s.includes(path.join(raiz, n))) copiados.push(n);
             }
-            escrever(`Copiei para a versão nova: ${copiados.join(', ') || 'nada (esta versão não tinha configuração)'}.`);
-            if (saltados.length) escrever(`Não copiei (são ligações simbólicas, não se seguem): ${saltados.join(', ')}.`);
+            if (copiados.length) escrever('Conta e configuração copiadas para a versão nova.');
+            if (saltados.length) escrever(`Por copiar, por serem ligações simbólicas: ${saltados.join(', ')}.`);
             if (env.SNIPER_SEM_DEPENDENCIAS !== '1') {
                 escrever('A instalar as dependências (pode demorar uns minutos)...');
-                if (executar('npm', ['install', '--no-fund', '--no-audit'], { cwd: obra }).status !== 0) throw new Error('as dependências não se instalaram (npm install).');
-                if (executar('npx', ['playwright', 'install', 'chromium'], { cwd: obra }).status !== 0) throw new Error('as dependências não se instalaram (o Chromium).');
+                if (executar('npm', ['install', '--no-fund', '--no-audit'], { cwd: obra, mostrarFalha: true }).status !== 0) throw new Error('as dependências não se instalaram (npm install).');
+                if (executar('npx', ['playwright', 'install', 'chromium'], { cwd: obra, mostrarFalha: true }).status !== 0) throw new Error('as dependências não se instalaram (o Chromium).');
             }
             fs.renameSync(obra, destino);
         } catch (err) {
@@ -197,8 +201,8 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     escrever(`sniper ${versao} instalado em ${destino}.`);
 
     // 4. Apontar o comando e a automação.
-    if (executar(node, [path.join(destino, 'scripts', 'instalar-comando.js')], { cwd: destino }).status === 0) escrever('O comando «sniper» abre agora a versão nova.');
-    else escrever(`Não consegui apontar o comando «sniper» para a versão nova: corre «node "${path.join(destino, 'scripts', 'instalar-comando.js')}"».`);
+    if (executar(node, [path.join(destino, 'scripts', 'instalar-comando.js')], { cwd: destino, mostrarFalha: true }).status === 0) escrever('O comando «sniper» abre a versão nova.');
+    else escrever(`Não foi possível apontar o comando «sniper» para a versão nova: corre «node "${path.join(destino, 'scripts', 'instalar-comando.js')}"».`);
     if (automacaoDaqui && textoDoPlist !== null) {
         const destinoXml = escaparXml(destino);
         const novo = nodeQueFica(textoDoPlist.split(`<string>${raizXml}</string>`).join(`<string>${destinoXml}</string>`).split(`<string>${raizXml}/`).join(`<string>${destinoXml}/`));
@@ -206,10 +210,10 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         fs.writeFileSync(provisorio, novo, { mode: 0o644 });
         fs.renameSync(provisorio, plist);
         executar('launchctl', ['bootout', `gui/${uid}/${ETIQUETA}`]);
-        if (executar('launchctl', ['bootstrap', `gui/${uid}`, plist]).status === 0) escrever('A automação do Mac aponta agora para a versão nova, e o agendador voltou a arrancar nela.');
-        else escrever('A automação do Mac aponta para a versão nova, mas não consegui voltar a carregá-la: abre o iA › Automação e ativa-a outra vez.');
+        if (executar('launchctl', ['bootstrap', `gui/${uid}`, plist]).status === 0) escrever('A automação do Mac já corre a versão nova.');
+        else escrever('A automação do Mac aponta para a versão nova, mas não foi possível voltar a carregá-la: abre o iA › Automação e ativa-a outra vez.');
     }
-    escrever(`A versão anterior (v${atual}) fica em ${raiz}. Para voltar a ela: node "${path.join(raiz, 'scripts', 'instalar-comando.js')}".`);
+    escrever(`A versão anterior (v${atual}) continua em ${raiz}. Para voltar a ela: node "${path.join(raiz, 'scripts', 'instalar-comando.js')}".`);
     // R537: enquanto a versão nova não tiver os dados do dono, uma antiga que os tenha nunca se sugere apagar.
     const semDados = !temDados(destino);
     const antigas = fs.readdirSync(path.dirname(raiz))
@@ -239,9 +243,9 @@ if (require.main === module) {
         dizerAPastaNova(r);
         process.exitCode = 0;
     }, err => {
-        console.error(`Não atualizei: ${/** @type {Error} */ (err).message}`);
+        console.error(`Atualização cancelada: ${/** @type {Error} */ (err).message}`);
         process.exitCode = 1;
     });
 }
 
-module.exports = { atualizar, nodeQueFica, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };
+module.exports = { executarReal, atualizar, nodeQueFica, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };

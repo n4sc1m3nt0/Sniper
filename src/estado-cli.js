@@ -1,3 +1,4 @@
+const { contar } = require('./plural');
 const { carregarEstado } = require('./estado');
 const { faseDe } = require('./maquinaEstados');
 
@@ -16,11 +17,11 @@ function main() {
         console.log(`${item.uc} | ${fase} | ${item.turma || '—'} | ${item.atualizadoEm || '—'} | ${item.motivo || '—'}`);
     }
     const incertas = entradas.filter(item => faseDe(item) === 'incerta');
-    if (incertas.length) console.log(`\nATENÇÃO: ${incertas.length} UC(s) «incerta(s)»: o bot só volta a gravar depois de reconciliar com a lista de inscrições; verifica à mão: ${incertas.map(i => i.uc).join(', ')}.`);
+    if (incertas.length) console.log(`\nATENÇÃO: ${contar(incertas.length, 'UC incerta', 'UCs incertas')}: o sniper só volta a gravar depois de reconciliar com a lista de inscrições; verifica à mão: ${incertas.map(i => i.uc).join(', ')}.`);
 }
 
 if (require.main === module) {
-    try { main(); } catch (err) { console.error(`Não consegui ler o estado: ${/** @type {Error} */ (err).message}`); process.exitCode = 1; }
+    try { main(); } catch (err) { console.error(`Não foi possível ler o estado: ${/** @type {Error} */ (err).message}`); process.exitCode = 1; }
 }
 
 module.exports = { main };

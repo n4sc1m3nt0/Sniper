@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { contar } = require('./plural');
 const fs = require('fs');
 const path = require('node:path');
 const { performance } = require('node:perf_hooks');
@@ -108,7 +109,7 @@ async function selecionarTurma(page, codigoTurma, log) {
         const msg = `  ATENÇÃO: ${linhasTurma.length} linhas folha diferentes para a turma "${codigoTurma}" — a abortar esta opção em vez de adivinhar.`;
         log(msg);
         await guardarHtml(page, `ambigua-${codigoTurma}`);
-        await alertarUmaVez(`ambigua-${codigoTurma}`, `Bot: turma "${codigoTurma}" ambígua`, msg, log);
+        await alertarUmaVez(`ambigua-${codigoTurma}`, `sniper: turma "${codigoTurma}" ambígua`, msg, log);
         return false;
     }
 
@@ -157,11 +158,11 @@ async function selecionarTurma(page, codigoTurma, log) {
         return false;
     }
     if (segundoCaminho && ids !== 'concordam') {
-        log(`  ATENÇÃO: achei ${segundoCaminho} para "${codigoTurma}", mas sem o id do horário para confirmar — a abortar esta opção.`);
+        log(`  ATENÇÃO: ${segundoCaminho} para "${codigoTurma}", mas sem o id do horário para confirmar — a abortar esta opção.`);
         await guardarHtml(page, `sem-confirmacao-${codigoTurma}`);
         return false;
     }
-    if (segundoCaminho) log(`  [site mudou?] Achei ${segundoCaminho} para "${codigoTurma}"; confirmado pelo id do horário.`);
+    if (segundoCaminho) log(`  [site mudou?] ${segundoCaminho} para "${codigoTurma}"; confirmado pelo id do horário.`);
 
     if (await checkboxInscrever.first().isDisabled()) {
         log(`  Turma "${codigoTurma}": checkbox de "Inscrever" desativada.`);
@@ -173,7 +174,7 @@ async function selecionarTurma(page, codigoTurma, log) {
     // Verificação 1: o clique resultou mesmo na checkbox marcada?
     const ficouMarcada = await checkboxInscrever.first().isChecked().catch(() => false);
     if (!ficouMarcada) {
-        log(`  Cliquei na checkbox de "Inscrever" da turma "${codigoTurma}" mas não ficou marcada — a abortar esta opção.`);
+        log(`  A checkbox de "Inscrever" da turma "${codigoTurma}" não ficou marcada — a abortar esta opção.`);
         return false;
     }
 
@@ -185,13 +186,13 @@ async function selecionarTurma(page, codigoTurma, log) {
         ? await marcadasNaColuna(linhaAlvo, colunaInscrever)
         : await tabelaAlvo.locator('input[name="inscrever"]:checked').count();
     if (totalMarcadas !== 1) {
-        const msg = `  ATENÇÃO: depois de marcar a turma "${codigoTurma}", encontrei ${totalMarcadas} checkbox(es) de "Inscrever" marcada(s) na mesma tabela (esperava exatamente 1) — a abortar antes de gravar.`;
+        const msg = `  ATENÇÃO: depois de marcar a turma "${codigoTurma}", há ${contar(totalMarcadas, 'caixa')} de «Inscrever» com visto na mesma tabela (devia haver exatamente 1) — a abortar antes de gravar.`;
         log(msg);
-        await alertarUmaVez(`estado-${codigoTurma}`, `Bot: estado inesperado antes de gravar (${codigoTurma})`, msg, log);
+        await alertarUmaVez(`estado-${codigoTurma}`, `sniper: estado inesperado antes de gravar (${codigoTurma})`, msg, log);
         return false;
     }
 
-    log(`  Selecionei a checkbox de "Inscrever" da turma "${codigoTurma}" (confirmado: só esta está marcada na tabela).`);
+    log(`  Marcada a caixa de "Inscrever" da turma "${codigoTurma}" (confirmado: só esta está marcada na tabela).`);
     return true;
 }
 
@@ -222,7 +223,7 @@ async function alertarImediatamente(titulo, corpo, log) {
     try {
         await enviarPush(carregarConfig(), titulo, corpo, log);
     } catch (err) {
-        log(`  (não consegui enviar alerta imediato: ${/** @type {Error} */ (err).message})`);
+        log(`  (não foi possível enviar alerta imediato: ${/** @type {Error} */ (err).message})`);
     }
 }
 
@@ -246,7 +247,7 @@ const registar = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc, /** 
     registarFase(ciclo.estado, nomeUc, fase, dados, { caminho: ciclo.caminho, persistir: ciclo.persistir });
 };
 const gravacoesSemConfirmacao = (/** @type {Ciclo} */ ciclo, /** @type {string} */ nomeUc) => ciclo.estado.ucs[nomeUc]?.gravacoesSemConfirmacao || 0;
-const MOTIVO_GRAVACOES = (/** @type {number} */ n) => `gravei ${n} vezes sem conseguir confirmar — verifica à mão no InforEstudante`;
+const MOTIVO_GRAVACOES = (/** @type {number} */ n) => `${n} gravações sem confirmação — verifica à mão no InforEstudante`;
 
 /** O que um registo anterior sabe das turmas, para não o perder ao mudar de fase. @param {any} anterior o registo da UC no estado */
 function herdar(anterior) {
@@ -347,23 +348,23 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     const base = { uc: uc.nome, turma: null, sucesso: false, fase: 'incerta', ...herdar(registo) };
     const tentativa = registo.tentativa || [];
     if (tentativa.length === 0) {
-        return { ...base, desistir: true, motivo: 'estado «incerta» sem turmas registadas (registo antigo); não gravo — verifica à mão no InforEstudante' };
+        return { ...base, desistir: true, motivo: 'estado «incerta» sem turmas registadas (registo antigo); nada a gravar — verifica à mão no InforEstudante' };
     }
     await garantirNaListaDeInscricoes(page, log);
     const mostra = (/** @type {string | null} */ texto) => texto !== null && tentativa.some((/** @type {string} */ codigo) => regexTextoIsolado(codigo).test(texto));
     let naLista = await turmasNaLista(page, uc);
     if (semResposta && naLista !== null && !mostra(naLista)) {
         // R546: o pedido ficou sem resposta e o servidor ainda pode estar a tratá-lo. Dá-se-lhe tempo e lê-se uma lista acabada de pedir, antes de concluir que não gravou.
-        log(`  [${uc.nome}] A lista ainda não mostra a gravação que ficou sem resposta; espero e leio-a outra vez.`);
+        log(`  [${uc.nome}] A lista ainda não mostra a gravação que ficou sem resposta; nova leitura a seguir.`);
         await new Promise(r => setTimeout(r, ESPERA_DA_SEGUNDA_LEITURA_MS));
         await irDeNovoParaALista(page, log);
         naLista = await turmasNaLista(page, uc);
     }
     if (naLista === null) {
-        return { ...base, motivo: 'incerta: não consegui ler a lista de inscrições para reconciliar; não gravo' };
+        return { ...base, motivo: 'incerta: não foi possível ler a lista de inscrições para reconciliar; nada a gravar' };
     }
     const presentes = tentativa.filter((/** @type {string} */ codigo) => regexTextoIsolado(codigo).test(naLista));
-    log(`  [${uc.nome}] Reconciliação com a lista ("${naLista}"): ${presentes.length} de ${tentativa.length} turma(s) da última gravação aparecem.`);
+    log(`  [${uc.nome}] Reconciliação com a lista ("${naLista}"): ${presentes.length} de ${contar(tentativa.length, 'turma')} da última gravação na lista.`);
 
     if (presentes.length === tentativa.length) { // afinal gravou
         const todas = [...(registo.jaInscritas || []), ...tentativa];
@@ -374,7 +375,7 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
         return { uc: uc.nome, turma: null, turmas: todas, sucesso: false, parcial: true, faltam, fase: 'pendente', reconciliada: true, gravacoesSemConfirmacao: 0, motivo: `parcial: já inscrito em ${todas.join(', ')}; faltam os tipos ${faltam.join(', ')}` };
     }
     if (presentes.length > 0) { // só parte das turmas: não se mexe
-        return { ...base, desistir: true, motivo: `a lista mostra só ${presentes.join(', ')} das turmas gravadas (${tentativa.join(', ')}); não gravo — verifica à mão no InforEstudante` };
+        return { ...base, desistir: true, motivo: `a lista mostra só ${presentes.join(', ')} das turmas gravadas (${tentativa.join(', ')}); nada a gravar — verifica à mão no InforEstudante` };
     }
     // a lista foi lida e não mostra nenhuma: a gravação não aconteceu; já se pode tentar outra vez
     const { passageira, ...sabido } = { ...herdar(registo), tentativa: undefined };
@@ -384,13 +385,13 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     });
     if (passageira) {
         const falhas = anotarFalha(ciclo, uc.nome);
-        log(`  [${uc.nome}] O servidor falhou e a lista prova que nada ficou gravado: não conta para o limite de gravações (${falhas} seguida(s)).`);
-        if (falhas === FALHAS_SEM_ESPERA) await alertarUmaVez(`servidor-${uc.nome}`, `Bot: o site dá erro ao gravar — ${uc.nome}`, 'Já falhou 3 vezes seguidas e nada ficou gravado. Continuo a tentar, com calma. Se puderes, tenta também à mão no InforEstudante.', log);
+        log(`  [${uc.nome}] O servidor falhou e a lista prova que nada ficou gravado: não conta para o limite de gravações (${contar(falhas, 'falha seguida', 'falhas seguidas')}).`);
+        if (falhas === FALHAS_SEM_ESPERA) await alertarUmaVez(`servidor-${uc.nome}`, `sniper: o site dá erro ao gravar — ${uc.nome}`, 'Já falhou 3 vezes seguidas e nada ficou gravado. O sniper continua a tentar. Se puderes, tenta também à mão no InforEstudante.', log);
         const espera = emEspera(ciclo, uc.nome);
         if (espera) return { ...sabido, ...espera };
     }
     if (!(await reentrarNaUC(page, uc, log))) {
-        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...sabido, motivo: 'não consegui reentrar na UC depois de reconciliar com a lista' };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...sabido, motivo: 'não foi possível reentrar na UC depois de reconciliar com a lista' };
     }
     return null;
 }
@@ -424,13 +425,13 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     if (deCaminho === null) await garantirNaListaDeInscricoes(page, log);
     const naLista = deCaminho ?? await turmasNaLista(page, uc);
     if (naLista === null && obrigatoria) {
-        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui ler a lista de inscrições; aqui não gravo sem saber o que já tens (tento na ronda seguinte)' };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'lista de inscrições por ler; sem ela nada se grava (nova tentativa na ronda seguinte)' };
     }
     if (naLista === null) {
         // D25: uma leitura falhada não pode custar a UC no dia D; avisa e segue (a confirmação depois de gravar continua a valer).
         memoria.falhas++;
-        log(`  [${uc.nome}] AVISO: não consegui ler a lista de inscrições antes da primeira gravação; sigo sem esta verificação.`);
-        return (await reentrarNaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de tentar ler a lista; tento na ronda seguinte' };
+        log(`  [${uc.nome}] AVISO: não foi possível ler a lista de inscrições antes da primeira gravação; a gravação segue sem esta verificação.`);
+        return (await reentrarNaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não foi possível voltar à UC depois de tentar ler a lista; nova tentativa na ronda seguinte' };
     }
     memoria.lida = true;
     const codigos = codigosNoTexto(naLista);
@@ -442,14 +443,14 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
     }
     const alvo = [...encontrados.values()];
     if (alvo.length === grupos.length) {
-        log(`  [${uc.nome}] Já inscrito na lista nas turmas alvo ${alvo.join(' e ')}; não vou gravar outra vez.`);
+        log(`  [${uc.nome}] Já inscrito na lista nas turmas alvo ${alvo.join(' e ')}; nada a gravar.`);
         return { uc: uc.nome, turma: alvo.join(' e '), turmas: alvo, sucesso: true, fase: 'confirmada', reconciliada: true };
     }
 
     const permitidas = new Set(grupos.flatMap(g => g.opcoes));
     const inesperadas = codigos.filter(c => !permitidas.has(c));
     if (inesperadas.length) {
-        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `a lista já mostra turma(s) ${inesperadas.join(', ')} fora das opções configuradas; não gravo para não as substituir` };
+        return { uc: uc.nome, turma: null, sucesso: false, desistir: true, fase: 'pendente', motivo: `a lista já mostra ${inesperadas.join(', ')}, fora das opções configuradas; nada a gravar para não as substituir` };
     }
 
     if (uc.perfis && alvo.length > 0) {
@@ -458,7 +459,7 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         registar(ciclo, uc.nome, 'pendente', { reconciliada: true, parcial: true, turmas: alvo, jaInscritas: alvo, faltam });
     }
     if (deCaminho === null && !(await reentrarNaUC(page, uc, log))) {
-        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não consegui voltar à UC depois de ler a lista; tento na ronda seguinte' };
+        return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não foi possível voltar à UC depois de ler a lista; nova tentativa na ronda seguinte' };
     }
     return null;
 }
@@ -479,11 +480,11 @@ async function clicarConfirmar(page, log, antesDoClique = null, depoisDoClique =
     await botaoGravar.first().scrollIntoViewIfNeeded().catch(() => {});
 
     if (await botaoGravar.count() === 0) {
-        log('  Não encontrei o botão "Gravar".');
+        log('  O botão "Gravar" não está na página.');
         return false;
     }
     if (DRY_RUN) {
-        log('  [DRY RUN] Não cliquei realmente em "Gravar".');
+        log('  [DRY RUN] Sem clique em "Gravar".');
         return true;
     }
     await vezDeGravar(page); // R551: só o que o site pediu; antes de a fase «gravada» ir para o disco
@@ -533,9 +534,9 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
             log(`  Confirmado na lista de inscrições: ${uc.nome} aparece com a turma ${codigoTurma} ("${turmas}").`);
             return true;
         }
-        log(`  A lista de inscrições mostra ${turmas === null ? 'nada legível' : `"${turmas}"`} para ${uc.nome}; esperava ${codigoTurma}.`);
+        log(`  A lista de inscrições mostra ${turmas === null ? 'nada legível' : `"${turmas}"`} para ${uc.nome}, em vez de ${codigoTurma}.`);
     } catch (err) {
-        log(`  Não consegui confirmar pela lista (${classificarErro(err)}): ${/** @type {Error} */ (err).message}`);
+        log(`  Não foi possível confirmar pela lista (${classificarErro(err)}): ${/** @type {Error} */ (err).message}`);
     }
 
     try {
@@ -545,10 +546,10 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
             return true;
         }
     } catch (err) {
-        log(`  Não consegui confirmar pelo feed de horários (${classificarErro(err)}): ${/** @type {Error} */ (err).message}`);
+        log(`  Não foi possível confirmar pelo feed de horários (${classificarErro(err)}): ${/** @type {Error} */ (err).message}`);
     }
 
-    log(`  Não encontrei confirmação de que a turma "${codigoTurma}" ficou atribuída.`);
+    log(`  Sem confirmação de que a turma "${codigoTurma}" ficou atribuída.`);
     return false;
 }
 
@@ -605,7 +606,7 @@ async function verConflitosNoFim(page, ciclo, config, log) {
         if (!(await entrarNaPaginaDaUC(page, uc, log))) continue;
         await saltarPorConflito(page, uc, codigoTurma, indiceOpcao, 'avisar', linha => { log(linha); if (/tem conflito de horário/.test(linha)) avisos.push(linha.trim().replace(/^\[(.*?)\] AVISO: /, '$1: ')); });
     }
-    if (avisos.length) await alertarUmaVez(`conflitos-${avisos.join('|')}`, 'Bot: há um conflito de horário', `${simulado ? 'Em simulação: ficarias' : 'Ficaste'} numa opção de reserva que choca com outra aula:\n${avisos.join('\n')}`, log);
+    if (avisos.length) await alertarUmaVez(`conflitos-${avisos.join('|')}`, 'sniper: há um conflito de horário', `${simulado ? 'Em simulação: ficarias' : 'Ficaste'} numa opção de reserva que choca com outra aula:\n${avisos.join('\n')}`, log);
 }
 
 /**
@@ -636,10 +637,10 @@ async function saltarPorConflito(page, uc, codigoTurma, indiceOpcao, comportamen
         log(`  [${uc.nome}] AVISO: ${codigoTurma} tem conflito de horário — ${resumo}.`);
     } catch (err) {
         if (comportamento === 'saltar') {
-            log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: não consegui verificar conflitos de horário: ${/** @type {Error} */ (err).message}.`);
+            log(`  [${uc.nome}] A saltar ${codigoTurma} por segurança: não foi possível verificar conflitos de horário: ${/** @type {Error} */ (err).message}.`);
             return true;
         }
-        log(`  [${uc.nome}] AVISO: não consegui verificar conflitos de ${codigoTurma}: ${/** @type {Error} */ (err).message}; vou tentar a opção.`);
+        log(`  [${uc.nome}] AVISO: não foi possível verificar conflitos de ${codigoTurma}: ${/** @type {Error} */ (err).message}; a tentar a opção na mesma.`);
     }
     return false;
 }
@@ -733,7 +734,7 @@ function lerOuRecomecarEstado(log) {
         const ficheiro = caminhoEstado();
         const guardado = `${ficheiro}.corrompido-${Date.now()}`;
         fs.renameSync(ficheiro, guardado);
-        log(`AVISO: ${/** @type {Error} */ (erro).message.split('\n')[0]} Guardei-o em ${path.basename(guardado)} e começo de novo; antes de gravar leio a lista de inscrições.`);
+        log(`AVISO: ${/** @type {Error} */ (erro).message.split('\n')[0]} Ficou guardado em ${path.basename(guardado)} e a corrida começa de novo, com a lista de inscrições lida antes de gravar.`);
         return { estado: carregarEstado(), perdido: true };
     }
 }
@@ -778,7 +779,7 @@ async function main({ saida = () => {} } = {}) {
             if (!fs.existsSync('auth.json')) return semCalendario(await browser.newContext());
             try { return await semCalendario(await browser.newContext({ storageState: 'auth.json' })); } catch (erro) {
                 if (!browser.isConnected()) throw erro;
-                log('A sessão guardada não se consegue ler; entro com o utilizador e a palavra-passe.'); // sem a mensagem do erro: podia trazer um bocado do ficheiro
+                log('A sessão guardada não se consegue ler; a entrar com o utilizador e a palavra-passe.'); // sem a mensagem do erro: podia trazer um bocado do ficheiro
                 return semCalendario(await browser.newContext());
             }
         },
@@ -791,11 +792,11 @@ async function main({ saida = () => {} } = {}) {
     let resultados = [];
 
     try {
-        if (!RELANCADO) enviarPushSemAguardar(config, 'Bot iniciado', `A execução começou em modo ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}. UCs: ${config.unidadesCurriculares.length}.${MODO.aviso ? ` AVISO: ${MODO.aviso}` : ''}`, log);
+        if (!RELANCADO) enviarPushSemAguardar(config, 'sniper: execução iniciada', `A execução começou em modo ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}. UCs: ${config.unidadesCurriculares.length}.${MODO.aviso ? ` AVISO: ${MODO.aviso}` : ''}`, log);
         const credenciais = { utilizador: process.env.INFORESTUDANTE_USER, password: process.env.INFORESTUDANTE_PASS };
         const alvoWarmup = Number(process.env.INFORESTUDANTE_ALVO_EPOCH_MS);
         const temAlvo = Number.isFinite(alvoWarmup) && alvoWarmup > 0;
-        const guardarSessaoNova = () => comLimite(guardarSessao(navegador.contexto), 5000, 'guardar a sessão').catch(erro => log(`Não consegui guardar a sessão nova: ${erro.message}`)); // o disco cheio não pára a inscrição
+        const guardarSessaoNova = () => comLimite(guardarSessao(navegador.contexto), 5000, 'guardar a sessão').catch(erro => log(`Não foi possível guardar a sessão nova: ${erro.message}`)); // o disco cheio não pára a inscrição
         let loginAceite = false;
         const entrarNoSite = async () => {
             const nova = await navegador.abrir();
@@ -832,9 +833,9 @@ async function main({ saida = () => {} } = {}) {
                 const { message, fatal } = /** @type {any} */ (erro);
                 const pausaMs = Math.max(pausaDoArranque({ tentativa: tentativas, faltaMs: faltaMs() }), Math.ceil(ritmo.faltaMs()));
                 if (fatal || loginFoiRecusado(erro) || SEM_BROWSER.test(message) || pausaMs >= restaMs()) throw erro;
-                log(`Ainda não consegui entrar no site (tentativa ${tentativas}): ${message.split('\n')[0]}. Tento outra vez daqui a ${pausaMs / 1000} s.`);
+                log(`O login ainda não passou (tentativa ${tentativas}): ${message.split('\n')[0]}. Nova tentativa daqui a ${pausaMs / 1000} s.`);
                 await aprenderCom(erro);
-                if (performance.now() - arranqueMs >= AVISAR_DO_ARRANQUE_MS) await alertarUmaVez('arranque', 'Bot: ainda não consegui entrar no site', `Continuo a tentar até às ${new Date(Date.now() + restaMs()).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Último erro: ${message.split('\n')[0]}`, log);
+                if (performance.now() - arranqueMs >= AVISAR_DO_ARRANQUE_MS) await alertarUmaVez('arranque', 'sniper: ainda não foi possível entrar no site', `O sniper continua a tentar até às ${new Date(Date.now() + restaMs()).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Último erro: ${message.split('\n')[0]}`, log);
                 await esperar(pausaMs, controller.signal);
                 if (controller.signal.aborted) return;
             }
@@ -846,7 +847,7 @@ async function main({ saida = () => {} } = {}) {
         if (temAlvo) {
             let recusado = false; // R546: uma recusa no aquecimento chega; repetir a cada meio minuto podia bloquear a conta antes da hora
             const semInsistir = async (/** @type {() => Promise<any>} */ fazer) => {
-                if (recusado) throw new Error('o site recusou o login há pouco; volto a tentar quando as rondas começarem');
+                if (recusado) throw new Error('o site recusou o login há pouco; nova tentativa quando as rondas começarem');
                 try { return await fazer(); } catch (erro) { recusado = loginFoiRecusado(erro); throw erro; }
             };
             /** O que se pode gastar agora sem passar por cima do começo das rondas. */

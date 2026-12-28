@@ -100,7 +100,7 @@ test('sem plano possível (fora do macOS) mostra o motivo e só o Esc; sem leitu
     } finally { fora.a.unmount(); }
     const rebenta = montarFluxo({ ler: () => { throw new Error('/home/dono/segredo'); } });
     try {
-        assert.match(rebenta.quadro(), /Não consegui ler o estado do computador/);
+        assert.match(rebenta.quadro(), /Não foi possível ler o estado do computador/);
         assert.doesNotMatch(rebenta.quadro(), /segredo|\/home/);
     } finally { rebenta.a.unmount(); }
 });
@@ -168,7 +168,7 @@ test('falha: mostra o passo que falhou com a frase fixa e o motivo limpo de esca
     try {
         await plist.escrever('sim'); await plist.premir(ENTER); await esperar(250);
         assert.match(plist.quadro(), /Não ficou tudo feito/);
-        assert.match(plist.quadro(), /Não consegui escrever o ficheiro do agente/);
+        assert.match(plist.quadro(), /Não foi possível escrever o ficheiro do agente/);
         assert.match(plist.quadro(), /EACCES vermelho/);
         assert.doesNotMatch(plist.a.lastFrame(), /\u001B\[31mvermelho/, 'o escape do site não passa');
         assert.match(plist.quadro(), /✗/);

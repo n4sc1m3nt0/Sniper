@@ -113,7 +113,7 @@ test('C5.4h4: sem `--lcov` corre os testes da raiz com a cobertura e o relatóri
     assert.match(out.join('\n'), /Não foi possível correr os testes: sem node/);
     out.length = 0;
     assert.equal(main(['--limiares', limiares], m => out.push(m), falso(0, undefined)), 1, 'sem relatório lcov');
-    assert.match(out.join('\n'), /Não consegui ler o relatório de cobertura/);
+    assert.match(out.join('\n'), /Não foi possível ler o relatório de cobertura/);
 });
 
 test('C5.4h4: o `npm run check` corre os testes pelo script da cobertura (uma só corrida da suite)', () => {

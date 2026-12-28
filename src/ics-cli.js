@@ -8,6 +8,7 @@
  * Códigos de saída: 0 feito; 1 dados inválidos ou sem aulas inscritas; 2 uso errado.
  * O `.ics` leva a tua UC, turma, sala e hora (sem docentes): está no `.gitignore`.
  */
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const path = require('node:path');
 const { eventosInscritosDoFeed, gerarIcs } = require('./calendario');
@@ -33,13 +34,13 @@ function executar(argv, { agora = new Date(), cwd = process.cwd(), log = console
         }
     }
     if (saida !== null && !/\.ics$/i.test(saida)) {
-        erro(`A saída tem de terminar em .ics (recebi «${saida}»): não escrevo por cima de outros ficheiros.`);
+        erro(`A saída tem de terminar em .ics (e não em «${saida}»).`);
         return 2;
     }
     if (!caminhos.length) {
         const padrao = path.join(cwd, 'capturas');
         if (!fs.existsSync(padrao)) {
-            erro('Uso: npm run ics -- <ficheiro-feed.json ou pasta> [--saida horario.ics]\nSem argumentos uso a captura mais recente de capturas/, que não existe aqui (corre antes `npm run capturar`).');
+            erro('Uso: npm run ics -- <ficheiro-feed.json ou pasta> [--saida horario.ics]\nSem argumentos usa a captura mais recente de capturas/, que não existe aqui (corre antes `npm run capturar`).');
             return 2;
         }
         // `capturar` guarda cada captura em capturas/AAAA-MM-DD_HHMMSS/: usa a mais recente com feeds.
@@ -68,7 +69,7 @@ function executar(argv, { agora = new Date(), cwd = process.cwd(), log = console
         }
     }
     if (!ficheiros.length) {
-        erro('Não encontrei nenhum ficheiro *-feed.json nos caminhos dados.');
+        erro('Nenhum ficheiro *-feed.json nos caminhos dados.');
         return 2;
     }
 
@@ -79,21 +80,21 @@ function executar(argv, { agora = new Date(), cwd = process.cwd(), log = console
             if (!Array.isArray(dados)) throw new Error('não é uma lista de eventos');
             feed.push(...dados);
         } catch (err) {
-            erro(`Não consegui ler ${path.basename(f)}: ${/** @type {Error} */ (err).message}. Não escrevi nada.`);
+            erro(`Não foi possível ler ${path.basename(f)}: ${/** @type {Error} */ (err).message}. Nada foi escrito.`);
             return 1;
         }
     }
 
     const aulas = eventosInscritosDoFeed(feed);
     if (!aulas.length) {
-        erro('Nenhuma aula de turmas inscritas nestes feeds (só entram as marcadas como inscritas pelo servidor). Não escrevi nada: confirma que o feed foi capturado com a sessão iniciada e com turmas gravadas.');
+        erro('Nenhuma aula de turmas inscritas nestes feeds (só entram as marcadas como inscritas pelo servidor). Nada foi escrito: confirma que o feed foi capturado com a sessão iniciada e com turmas gravadas.');
         return 1;
     }
     const destino = saida === null ? caminhoSaida(NOME_POR_OMISSAO, cwd) : path.resolve(cwd, saida);
     const mostrado = saida === null ? path.join(PASTA_SAIDAS, NOME_POR_OMISSAO) : saida;
     fs.writeFileSync(destino, gerarIcs(aulas, { agora }));
     const ucs = new Set(aulas.map(a => a.uc)).size;
-    log(`${aulas.length} aulas de ${ucs} UC(s), de ${ficheiros.length} ficheiro(s), em ${mostrado}.`);
+    log(`${contar(aulas.length, 'aula')} de ${contar(ucs, 'UC')}, de ${contar(ficheiros.length, 'ficheiro')}, em ${mostrado}.`);
     return 0;
 }
 

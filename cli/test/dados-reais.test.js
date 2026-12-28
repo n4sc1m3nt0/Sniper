@@ -347,7 +347,7 @@ test('depois da hora H, à procura de vaga: diz quantas UCs faltam, é uma fase 
     assert.equal(e.selo.texto, 'À PROCURA');
     assert.equal(e.titulo, 'À procura de vaga');
     assert.match(e.subtitulo, /^2 UCs ficaram por inscrever\./);
-    assert.deepEqual(e.situacao, ['À procura de vaga', 'aviso-te quando abrir']);
+    assert.deepEqual(e.situacao, ['À procura de vaga', 'com aviso quando abrir']);
     assert.equal(e.janela, false);
     assert.match(construir(agendador, { alvos: alvosDe({ Redes: UCS.Redes }), agora: depois }).subtitulo, /^1 UC ficou por inscrever\./);
     assert.match(construir(agendador, { agora: depois }).subtitulo, /^O sniper vê as páginas/);

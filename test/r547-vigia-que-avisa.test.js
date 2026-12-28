@@ -38,7 +38,7 @@ test('duas falhas seguidas avisam, uma vez só; e as repetições vão espaçand
     const r = await correr({ inicio: H - 5 * DIA_MS, leituras: [new Error('rede')] });
     assert.deepEqual(r.passos.slice(0, 6), [1, 2, 4, 8, 16, 24]);
     assert.equal(r.avisos.length, 1, r.avisos.join('\n'));
-    assert.match(r.avisos[0], /não estou a conseguir ver o site.*rede/s);
+    assert.match(r.avisos[0], /sem acesso ao site.*rede/s);
 });
 
 test('quando volta a ler, diz que já está bem, e uma avaria nova volta a avisar', async () => {

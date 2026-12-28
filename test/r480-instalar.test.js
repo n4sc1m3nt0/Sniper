@@ -59,7 +59,7 @@ test('480: instala a release do latest.json em ~/sniper (em minúsculas desde a 
     assert.equal(r.status, 0, r.stderr);
     const destino = path.join(rel.casa, 'sniper');
     assert.match(fs.readFileSync(path.join(destino, 'version.mjs'), 'utf8'), /2\.1\.0-beta\.480/);
-    assert.match(r.stdout, /sha256 conferido/);
+    assert.match(r.stdout, /Release verificada/);
     assert.match(r.stdout, new RegExp(`sniper ${VERSAO.replaceAll('.', '\\.')} instalado em`));
 });
 

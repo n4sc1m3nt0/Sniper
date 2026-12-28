@@ -24,8 +24,8 @@ const registoEm = (registo, n, chave = 'registo') => registo.slice(-n).map((l, i
 function Aviso({ texto, cursor = texto.length, interior }) {
     return [
         titulo('Ensaio · site real', interior),
-        linha('a1', T.aviso, 'Este ensaio entra no InforEstudante a sério, com a tua conta. Abre um browser.'),
-        linha('a2', T.texto, 'Não clica em Gravar e não inscreve em nada: marca checkboxes de «Ver Horário» e restaura-as no fim.'),
+        linha('a1', T.aviso, 'O ensaio entra no InforEstudante com a tua conta, num browser.'),
+        linha('a2', T.texto, 'Não clica em Gravar e não inscreve em nada: marca as caixas de «Ver Horário» e repõe-as no fim.'),
         linha('a3', T.secundario, 'Ensaia as tuas turmas e guarda nesta pasta um registo e capturas de ecrã, para veres depois.'),
         h(Box, { key: 'sp-aviso', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'pedido', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, 'Escreve sim e carrega em Enter para correr: '), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)))
@@ -48,7 +48,7 @@ function ACorrer({ registo, fotograma, semMovimento, interior, espaco }) {
 
 function Fim({ fim, registo, interior, espaco }) {
     const { resultados, totais } = resumoDoEnsaio(registo);
-    if (fim?.erro) return [titulo('Ensaio', interior), linha('erro', T.vermelho, 'Não consegui arrancar o ensaio. Nada foi tocado no site.')];
+    if (fim?.erro) return [titulo('Ensaio', interior), linha('erro', T.vermelho, 'Não foi possível arrancar o ensaio. Nada foi tocado no site.')];
     if (fim?.sinal) return [titulo('Ensaio', interior), linha('sinal', T.vermelho, `O ensaio foi parado (${String(fim.sinal).slice(0, 12)}). Vê o ficheiro teste-fluxo-*.log desta pasta.`)];
     if (fim?.codigo !== 0) return [
         titulo('O ensaio falhou', interior),
@@ -65,7 +65,7 @@ function Fim({ fim, registo, interior, espaco }) {
     if (!totais) return [titulo('Ensaio', interior), linha('sem', T.aviso, 'O ensaio terminou sem o resumo final. Vê o ficheiro teste-fluxo-*.log desta pasta.'), ...lista, ...mais];
     return [
         titulo('Resumo do ensaio', interior), ...lista, ...mais,
-        linha('totais', T.texto, `${totais.ensaiadas} de ${totais.total} ensaiadas · ${totais.jaInscritas} já inscrita(s) · ${totais.falhas} falha(s)`),
+        linha('totais', T.texto, `${totais.ensaiadas} de ${totais.total} ensaiadas · ${totais.jaInscritas} já ${totais.jaInscritas === 1 ? 'inscrita' : 'inscritas'} · ${totais.falhas} ${totais.falhas === 1 ? 'falha' : 'falhas'}`),
         ...(totais.falhas ? [linha('falhas', T.aviso, 'Há falhas: vê o ficheiro teste-fluxo-*.log desta pasta e as capturas de ecrã.')] : []),
         linha('nada', T.dados, 'Nada foi inscrito: o ensaio não clica em Gravar.')
     ];
@@ -75,7 +75,7 @@ function Fim({ fim, registo, interior, espaco }) {
 function PainelDoEnsaio({ fase }) {
     const aviso = fase === 'aviso';
     const linhas = aviso
-        ? [['1 Abre o browser e entra', T.texto], ['2 Marca e restaura as checkboxes', T.texto], ['3 Nunca clica em Gravar', T.dados], ['Esc cancela e fecha o browser.', T.secundario]]
+        ? [['1 Abre o browser e entra', T.texto], ['2 Marca as caixas e repõe-as', T.texto], ['3 Nunca clica em Gravar', T.dados], ['Esc cancela e fecha o browser.', T.secundario]]
         : [['✓ ensaiada', SIMBOLO.ok[1]], ['○ já inscrita', SIMBOLO['ja-inscrito'][1]], ['✗ falhou', SIMBOLO.falhou[1]]];
     return h(Box, { flexDirection: 'column', width: DIREITA }, h(Titulo, { nome: aviso ? 'Depois do «sim»' : 'Legenda', largura: DIREITA }),
         ...linhas.map(([l, cor], i) => h(Text, { key: `p${i}`, color: cor }, l)));
@@ -112,7 +112,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
  * O ecrã com fluxo (R170, T5b): o «sim» escrito, o processo do ensaio (lançado uma só vez, só depois do «sim»), o spinner e o registo.
  * O estado vive numa referência; com o spinner a andar o relógio dele redesenha também o registo, e sem spinner (--no-motion) o registo agenda
  * o seu redesenho ao mesmo ritmo (no máximo 10 por segundo, 1 no dia D). O Esc volta e, a correr, pára o processo; desmontar a correr também.
- * Um erro ao lançar mostra só «Não consegui arrancar» (nunca a mensagem, que pode trazer caminhos).
+ * Um erro ao lançar mostra só «Não foi possível arrancar» (nunca a mensagem, que pode trazer caminhos).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, semMovimento?: boolean }} props
  */
 export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, semMovimento = false }) {

@@ -35,7 +35,7 @@ const erro = (texto, extra = {}) => () => { throw Object.assign(new Error(texto)
 test('uma UC que dá sempre erro não esconde a vaga da outra; e avisa-se dela uma vez', async () => {
     const r = await correr({ vagas: { 'UC A': erro('elemento em falta'), 'UC B': () => ['TP1'] }, voltas: 8, inscrever: () => ({ sucesso: true, simulado: true, turma: 'TP1' }) });
     assert.deepEqual(r.gravou, ['UC B']);
-    assert.equal(r.avisos.filter(a => /UC A/.test(a) && /não consigo ver/i.test(a)).length, 1, r.avisos.join('\n'));
+    assert.equal(r.avisos.filter(a => /UC A/.test(a) && /sem acesso a UC A/i.test(a)).length, 1, r.avisos.join('\n'));
     assert.equal(r.pausas.every(p => p === MIN), true, 'a caça não abranda por causa de uma só UC');
 });
 
@@ -116,7 +116,7 @@ test('depois de avisar de uma vaga, em modo de só avisar, fecha a sessão e dei
     assert.equal(r.pausas[0], 10 * MIN);
     assert.equal(r.pausas[1], MIN);
     assert.equal(r.aberturas, 2, 'fechou a sessão durante a folga');
-    assert.match(r.avisos[0], /conta livre.*10 minutos/s);
+    assert.match(r.avisos[0], /conta fica livre.*10 minutos/s);
     const sozinho = await correr({ vagas, voltas: 13, folgaDepoisDeAvisarMs: 10 * MIN, inscrever: () => ({ sucesso: false, motivo: 'x' }) });
     assert.equal(sozinho.pausas[0], MIN, 'com o «sim» para inscrever não se perde tempo');
     const melhor = await correr({ ucs: [{ nome: 'UC C', opcoes: ['TP1', 'TP2'] }], vagas: { 'UC C': () => ['TP1'] }, folgaDepoisDeAvisarMs: 10 * MIN, umaVez: false,

@@ -30,7 +30,7 @@ test('contrato: o lançador aponta para o script `npm run configurar` do bot, qu
 
 test('contrato: as frases que a CLI lê continuam no script do configurar', () => {
     const fonte = readFileSync(SCRIPT_DO_CONFIGURAR, 'utf8');
-    for (const frase of ['Proposta com ${config.unidadesCurriculares.length} UC(s) escrita em ${caminho}.', "  AVISO: ${aviso}", "console.error('Erro:'", 'recusarSeAgendadorAtivo(\'configurar\')']) {
+    for (const frase of ["Proposta com ${contar(config.unidadesCurriculares.length, 'UC')} escrita em ${caminho}.", "  AVISO: ${aviso}", "console.error('Erro:'", 'recusarSeAgendadorAtivo(\'configurar\')']) {
         assert.ok(fonte.includes(frase), `o script mudou: já não tem «${frase}»`);
     }
 });
@@ -39,7 +39,7 @@ test('resumoDoConfigurar: lê a proposta escrita e os avisos', () => {
     const r = resumoDoConfigurar([
         'A fazer login (via .env)...',
         '  [Física] lida.',
-        'Proposta com 3 UC(s) escrita em /casa/sniper/config.proposto.json.',
+        'Proposta com 3 UCs escrita em /casa/sniper/config.proposto.json.',
         '  AVISO: a UC Cálculo ficou de fora',
         '  AVISO: sem turmas TP',
         'Substitui cada «PREENCHER» pelas turmas que queres.'
@@ -57,7 +57,7 @@ test('resumoDoConfigurar: o agendador ativo é uma recusa, não um erro de rede'
 test('resumoDoConfigurar: outro «Erro:» fica como erro e sem resumo não inventa nada', () => {
     assert.equal(resumoDoConfigurar(['Erro: Preenche as credenciais no .env antes de correr o configurar.']).erro, 'Preenche as credenciais no .env antes de correr o configurar.');
     assert.deepEqual(resumoDoConfigurar(['A fazer login (via .env)...']), { ucs: null, caminho: null, avisos: [], recusa: null, erro: null });
-    assert.equal(resumoDoConfigurar(['Proposta com muitas UC(s) escrita em x.']).ucs, null);
+    assert.equal(resumoDoConfigurar(['Proposta com muitas UCs escrita em x.']).ucs, null);
 });
 
 test('lancarConfigurar: junta as linhas, limpa escapes e diz o código de saída', async () => {

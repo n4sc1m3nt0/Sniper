@@ -44,7 +44,7 @@ async function ateAoFim(m) { await abrirTurmas(m.premir); await m.premir(' '); a
 
 test('vista: com resultado gravado diz que gravou como proposta e que a configuração não foi tocada, e já não oferece `g`', () => {
     const v = semCor(render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30, proposta, indice: 2, escolhas: [['TP1'], null], podeGravar: false, resultado: { gravadas: 1, porEscolher: 1 } })).lastFrame());
-    assert.match(v, /Gravado como proposta \(1 grupo\(s\)\)/);
+    assert.match(v, /Gravado como proposta \(1 grupo\)/);
     assert.match(v, /1 por escolher continuam como estavam/);
     assert.match(v, /A configuração não foi tocada/);
     assert.ok(!v.split('\n').at(-1).includes('g grava'));
@@ -52,8 +52,8 @@ test('vista: com resultado gravado diz que gravou como proposta e que a configur
 
 test('vista: um erro mostra só uma mensagem fixa; um código que não é conhecido dá a mensagem genérica', () => {
     const ver = erro => semCor(render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30, proposta, indice: 2, escolhas: [['TP1'], null], podeGravar: true, resultado: { erro } })).lastFrame());
-    assert.match(ver('sem-espaco'), /Não consegui gravar: não há espaço no disco/);
-    assert.match(ver('/home/x/segredo'), /Não consegui gravar: houve um erro ao escrever o ficheiro/);
+    assert.match(ver('sem-espaco'), /Não foi possível gravar: não há espaço no disco/);
+    assert.match(ver('/home/x/segredo'), /Não foi possível gravar: houve um erro ao escrever o ficheiro/);
     assert.doesNotMatch(ver('/home/x/segredo'), /segredo/);
 });
 
@@ -120,7 +120,7 @@ test('app: um erro ao gravar mostra a mensagem fixa (nunca a do erro) e deixa te
     try {
         await ateAoFim(m);
         await m.premir('g');
-        assert.match(m.quadro(), /Não consegui gravar: o sistema não deixou escrever nesta pasta/);
+        assert.match(m.quadro(), /Não foi possível gravar: o sistema não deixou escrever nesta pasta/);
         assert.match(m.rodape(), /g grava/, 'depois de um erro pode tentar outra vez');
         await m.premir('g');
         assert.match(m.quadro(), /houve um erro ao escrever o ficheiro/);
@@ -140,7 +140,7 @@ test('app: com o gravador verdadeiro numa pasta temporária troca o marcador pel
         await m.premir('\u001B[B'); await m.premir(' '); await m.premir(ENTER); // TP2
         await m.premir('s');
         await m.premir('g');
-        assert.match(m.quadro(), /Gravado como proposta \(1 grupo\(s\)\)/);
+        assert.match(m.quadro(), /Gravado como proposta \(1 grupo\)/);
         const novo = JSON.parse(readFileSync(caminho, 'utf8'));
         assert.deepEqual(novo.unidadesCurriculares[0].perfis.TP, ['TP2']);
         assert.deepEqual(novo.unidadesCurriculares[1].opcoes, ['PREENCHER (oferta: T1, T2)'], 'o grupo saltado fica como estava');

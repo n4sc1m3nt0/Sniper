@@ -59,7 +59,7 @@ async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000,
                 await /** @type {any} */ (page).goto(resposta.url, { waitUntil: 'domcontentloaded', timeout: Math.max(1000, Math.min(15_000, alvoMs - (agora() + offsetMs))) });
                 await /** @type {() => Promise<unknown>} */ (recuperarSessao)();
             } else if (servidorNaoAtende(resposta.status)) {
-                log(`Keep-alive recebeu HTTP ${resposta.status}; vou tentar novamente no próximo intervalo.`);
+                log(`Keep-alive recebeu HTTP ${resposta.status}; nova tentativa no próximo intervalo.`);
             } else {
                 log('Keep-alive concluído; sessão ativa.');
             }
@@ -67,9 +67,9 @@ async function aquecerSessao({ page, alvoMs, offsetMs = 0, intervaloMs = 30_000,
             if (signal?.aborted) break;
             // O tempo limite do Playwright conta como presa: a página fica com esse pedido pendurado, e as rondas começavam à espera dela.
             if (reabrir && (ficouPreso(err) || paginaMorta(page, err) || /** @type {Error} */ (err)?.name === 'TimeoutError')) {
-                log(`A página do browser deixou de responder (${/** @type {Error} */ (err).message}); vou abrir outra.`);
-                try { page = await reabrir(err); log('Página nova pronta; sessão ativa.'); } catch (erro) { log(`Ainda não consegui reabrir (${/** @type {Error} */ (erro).message}); vou tentar novamente no próximo intervalo.`); }
-            } else log(`Keep-alive falhou (${/** @type {Error} */ (err).message}); vou tentar novamente no próximo intervalo.`);
+                log(`A página do browser deixou de responder (${/** @type {Error} */ (err).message}); a abrir outra.`);
+                try { page = await reabrir(err); log('Página nova pronta; sessão ativa.'); } catch (erro) { log(`Ainda não foi possível reabrir (${/** @type {Error} */ (erro).message}); nova tentativa no próximo intervalo.`); }
+            } else log(`Keep-alive falhou (${/** @type {Error} */ (err).message}); nova tentativa no próximo intervalo.`);
         }
     }
 }

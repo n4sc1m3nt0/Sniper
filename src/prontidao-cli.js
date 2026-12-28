@@ -5,6 +5,7 @@
  * P5c-1 (D270): sessão, cadeias de recurso, alertas e proposta vêm do último resultado guardado em `prontidao.estado.json` (`src/prontidaoEstado.js`);
  * o que ainda não foi medido, ou o ficheiro que não se lê, fica «por ver» com o comando que o mede. As medidas guardadas nunca substituem o que se mede na hora.
  */
+const { contar } = require('./plural');
 const { avaliarProntidao } = require('./prontidao');
 
 /**
@@ -40,7 +41,7 @@ const VEREDICTO = { go: 'GO', 'no-go': 'NO-GO', incompleto: 'INCOMPLETO' };
 
 /** @param {{ veredicto: 'go' | 'no-go' | 'incompleto', avisos: number, itens: { titulo: string, estado: keyof typeof SINAL, detalhe: string, fazer: string }[] }} r */
 function formatarProntidao(r) {
-    const cab = r.veredicto === 'go' ? `${VEREDICTO.go}${r.avisos ? ` (${r.avisos} aviso(s))` : ''}`
+    const cab = r.veredicto === 'go' ? `${VEREDICTO.go}${r.avisos ? ` (${contar(r.avisos, 'aviso')})` : ''}`
         : r.veredicto === 'no-go' ? `${VEREDICTO['no-go']}: há itens a impedir a inscrição`
             : `${VEREDICTO.incompleto}: faltam itens por ver, não se pode dizer que está tudo pronto`;
     const linhas = [`Prontidão do dia D: ${cab}`, ''];

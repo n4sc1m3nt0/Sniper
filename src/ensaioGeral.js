@@ -6,6 +6,7 @@
  *
  * Falha fechado: sem a leitura completa, nada do que depende dela fica verde, nem com medidas guardadas de outra altura.
  */
+const { contar } = require('./plural');
 const { avaliarProntidao } = require('./prontidao');
 const { perfisDaUC, momentosPorUC } = require('./config');
 const { compararConfigComRetrato } = require('./propostaVsRetrato');
@@ -95,7 +96,7 @@ function itemDasVagas(grupos) {
         if (!lidas.length) continue; // o item das turmas já o diz
         if (lidas.every(cheia)) notas.push(`${g.rotulo}: nenhuma das tuas opções tem vagas`);
         else if (cheia(lidas[0])) notas.push(`${g.rotulo}: a ${lidas[0].codigo}, a tua 1.ª opção, não tem vagas`);
-        else if (lidas[0].turma.vagas === null) notas.push(`${g.rotulo}: não consegui ler as vagas da ${lidas[0].codigo}`);
+        else if (lidas[0].turma.vagas === null) notas.push(`${g.rotulo}: não foi possível ler as vagas da ${lidas[0].codigo}`);
     }
     return notas.length ? item('vagas', 'Vagas', 'amarelo', notas.join('; '), 'confirma no site e junta outra opção se fizer sentido')
         : item('vagas', 'Vagas', 'verde', 'as tuas 1.as opções têm vagas');
@@ -160,10 +161,10 @@ function avaliarEnsaioGeral({ agora, config, erroDoConfig = '', entradas = {}, l
         : daBase('alertas');
     /** @type {Item[]} */
     const itens = [
-        config ? item('config', 'Configuração', 'verde', `${config.unidadesCurriculares.length} UC(s), sem nada por preencher`)
+        config ? item('config', 'Configuração', 'verde', `${contar(config.unidadesCurriculares.length, 'UC')}, sem nada por preencher`)
             : item('config', 'Configuração', 'vermelho', erroDoConfig || 'não há um `config.json` válido', 'abre o sniper, corre o iA e aceita a proposta: é isso que escreve a configuração'),
         daBase('ambiente'), abrandarHost(entradas.host, daBase('host')), daBase('relogio'), alertas,
-        retrato ? item('leitura', 'Leitura da conta', 'verde', `entrei e li ${retrato.ucs.length} UCs`)
+        retrato ? item('leitura', 'Leitura da conta', 'verde', `${retrato.ucs.length} UCs lidas`)
             : item('leitura', 'Leitura da conta', 'vermelho', `não ficou completa${leitura?.motivo ? ` (${leitura.motivo})` : ''}`, 'confirma que entras à mão no InforEstudante e repete')
     ];
     /** @type {ReturnType<typeof propostaDeHoje>['escolhas']} */
@@ -177,7 +178,7 @@ function avaliarEnsaioGeral({ agora, config, erroDoConfig = '', entradas = {}, l
         medidas.bate = bate;
         itens.push(bate ? item('proposta', 'Turmas do config', 'verde', 'todas as UCs e turmas existem no site')
             : bate === false ? item('proposta', 'Turmas do config', 'vermelho', motivos.join('; '), COM_IA)
-                : item('proposta', 'Turmas do config', 'por-ver', 'há UCs cuja página não consegui ler', VER_DE_NOVO));
+                : item('proposta', 'Turmas do config', 'por-ver', 'há UCs cuja página não foi possível ler', VER_DE_NOVO));
         itens.push(itemDasDatas(config, retrato, agora));
         const grupos = gruposDoConfig(config, retrato);
         medidas.cadeias = cadeiasDoConfig(grupos, retrato, lerChoques(config));

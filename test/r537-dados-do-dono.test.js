@@ -67,7 +67,7 @@ test('537: instalar por cima de uma versão que já se usava traz a conta e a co
     }
     assert.equal(fs.statSync(path.join(nova, '.env')).mode & 0o777, 0o600);
     assert.equal(fs.existsSync(path.join(nova, 'agendador.log')), false, 'os registos ficam na antiga');
-    assert.match(r.stdout, /[Tt]rouxe da versão 2\.1\.0-beta\.530/);
+    assert.match(r.stdout, /trazidas da versão 2\.1\.0-beta\.530/);
     assert.ok(!`${r.stdout}${r.stderr}`.includes(SEGREDO));
     assert.match(ler(path.join(casa, '.local', 'bin'), 'sniper'), new RegExp(`sniper-${NOVA.replace(/\./g, '\\.')}/cli`));
 });
@@ -135,7 +135,7 @@ test('537: uma cópia que falha a meio não deixa metade dos dados, e o comando 
     const nova = path.join(casa, `sniper-${NOVA}`);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(fs.existsSync(path.join(nova, '.env')), false);
-    assert.match(`${r.stdout}${r.stderr}`, /[Nn]ão consegui trazer/);
+    assert.match(`${r.stdout}${r.stderr}`, /não passaram para esta/);
     assert.ok(`${r.stdout}${r.stderr}`.includes(antiga), 'diz onde estão');
     assert.ok(ler(path.join(casa, '.local', 'bin'), 'sniper').includes(nova));
 });

@@ -105,7 +105,7 @@ async function executarVerificacoesDetalhe({ correr = correrComando, log = conso
     let loginRecusado = false;
     for (const [rotulo, nome, args] of VERIFICACOES) {
         if (so && !so.includes(rotulo)) continue;
-        if (loginRecusado) { log(`FALHA: ${nome} (não corri: o login foi recusado)`); verificacoes.push({ nome: rotulo, ok: false }); continue; }
+        if (loginRecusado) { log(`FALHA: ${nome} (não correu: o login foi recusado)`); verificacoes.push({ nome: rotulo, ok: false }); continue; }
         let resultado;
         try { resultado = await correr(node, args, { env, linha, ...(fim === null ? {} : { prazoMs: Math.max(0, fim - agora()) }) }); }
         catch (error) { resultado = { status: null, error: /** @type {Error} */ (error) }; }
@@ -135,9 +135,9 @@ async function avisarPonto(ponto, resultado, { config = lerConfig(), notificar =
     const cor = resultado.ok ? 'VERDE' : resultado.loginRecusado ? 'VERMELHO' : 'AMARELO';
     const prefixoModo = modo ? `${modo.simular ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL'} · ` : '';
     const plano = ucs.length ? `\n${planoManual(ucs)}` : '';
-    let corpo = recuperou ? 'O que falhava já está bem.' : atrasado ? 'Arranquei tarde e verifiquei logo: está tudo bem.' : 'Está tudo bem.';
-    if (resultado.loginRecusado) corpo = `O InforEstudante recusou a tua palavra-passe. Corrige-a no sniper, em Configurações, antes da hora H: volto a lê-la. Se não conseguires, faz à mão à hora H${plano ? `, por esta ordem:${plano}` : '.'}`;
-    else if (!resultado.ok) corpo = `Falhou: ${resultado.falhas.join(', ')}. Continuo a tentar e à hora H inscrevo-te na mesma. Fica por perto; se for preciso, faz à mão${plano ? `, por esta ordem:${plano}` : '.'}`;
+    let corpo = recuperou ? 'O que falhava já está bem.' : atrasado ? 'O agendador arrancou tarde e a verificação correu logo: está tudo bem.' : 'Está tudo bem.';
+    if (resultado.loginRecusado) corpo = `O InforEstudante recusou a tua palavra-passe. Corrige-a no sniper, em Configurações, antes da hora H: o sniper volta a lê-la. Se não conseguires, faz à mão à hora H${plano ? `, por esta ordem:${plano}` : '.'}`;
+    else if (!resultado.ok) corpo = `Falhou: ${resultado.falhas.join(', ')}. O sniper continua a tentar e à hora H inscreve-te na mesma. Fica por perto; se for preciso, faz à mão${plano ? `, por esta ordem:${plano}` : '.'}`;
     else if (plano && ponto === 'T-2') corpo += `\nSe o bot falhar à hora H, faz à mão, por esta ordem:${plano}`; // Beta C4 (decisão 11)
     try { return Boolean(await notificar(config, `${prefixoModo}sniper ${ponto}: ${cor}`, corpo)); } catch (_) { return false; }
 }

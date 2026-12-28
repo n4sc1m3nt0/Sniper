@@ -2,7 +2,7 @@
 // tempo. As teclas só contam com o foco no terminal, para a página continuar a responder ao teclado como qualquer outra.
 import { inicio, tecla, espera, passar, desenhar, irPara, etapaDe } from '../demonstracao/motor.mjs';
 
-type Parte = [texto: string, cor: string, forte?: boolean];
+type Parte = [texto: string, cor: string, forte?: boolean, bloco?: number];
 interface Linha { partes?: Parte[]; titulo?: string; contagem?: string; alvo?: Parte[]; colunas?: Linha[][]; sel?: boolean; toque?: string; dias?: string[]; fixa?: boolean; curta?: boolean }
 interface Botao { nome: string; tecla: string }
 
@@ -17,7 +17,7 @@ if (raiz) {
     let relogio: number | undefined;
 
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
-    const pedaco = ([texto, cor, forte]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}`, texto);
+    const pedaco = ([texto, cor, forte, bloco]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}${bloco === undefined ? '' : ` f f-${bloco}`}`, texto);
     const botao = (classe: string, acao: string) => { const b = criar('button', classe) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
 
     const linha = (l: Linha): HTMLElement => {

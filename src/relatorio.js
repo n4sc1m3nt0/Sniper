@@ -40,7 +40,7 @@ function main() {
     const maisRecente = ficheirosDeSaida(pasta, /^resultado-.*\.json$/)
         .map(caminho => ({ caminho, mtime: fs.statSync(caminho).mtimeMs }))
         .sort((a, b) => b.mtime - a.mtime)[0]?.caminho;
-    if (!maisRecente) throw new Error('Não encontrei resultado-*.json em outputs/ nem nesta pasta.');
+    if (!maisRecente) throw new Error('Nenhum resultado-*.json em outputs/ nem nesta pasta.');
     const ficheiroResultados = path.basename(maisRecente);
     const id = ficheiroResultados.slice('resultado-'.length, -'.json'.length);
     const origem = path.dirname(maisRecente); // o log e os pedidos estão ao lado do resultado

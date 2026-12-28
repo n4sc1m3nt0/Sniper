@@ -32,7 +32,7 @@ function avaliarHost({ plataforma, corrente, rede, discoMb, sono, caffeinate, mi
     const suportados = Object.values(adaptadores).map(a => a.nomeSistema).join(', ');
     adicionar('Sistema', adaptador, adaptador ? 'plataforma suportada' : `este sistema (${plataforma}) ainda não é suportado pelo agendador; suportados: ${suportados}`);
     adicionar('Corrente', corrente, corrente ? 'ligado à corrente' : 'liga o computador à corrente');
-    adicionar('Rede', rede, rede ? 'relógio do servidor acessível' : 'não consegui contactar o servidor');
+    adicionar('Rede', rede, rede ? 'relógio do servidor acessível' : 'não foi possível contactar o servidor');
     adicionar('Disco', Number(discoMb) >= minimoDiscoMb, `${Math.floor(Number(discoMb) || 0)} MB livres; mínimo ${minimoDiscoMb} MB`);
     const sonoSeguro = sono ?? caffeinate;
     adicionar(

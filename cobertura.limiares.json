@@ -766,6 +766,11 @@
       "ramos": 100,
       "ramosCobertos": 18
     },
+    "src/plural.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 4
+    },
     "src/pontosControlo.js": {
       "linhas": 100,
       "ramos": 100,

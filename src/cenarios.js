@@ -21,7 +21,7 @@ const MAXIMO = 3;
 /** @param {string} id @returns {Cenario} */
 function cenario(id) {
     const c = CENARIOS.find(x => x.id === id);
-    if (!c) throw new Error(`--cenario: não conheço o cenário «${id}» (${CENARIOS.map(x => x.id).join(', ')}).`);
+    if (!c) throw new Error(`--cenario: cenário desconhecido: «${id}» (${CENARIOS.map(x => x.id).join(', ')}).`);
     return c;
 }
 /** @param {string} id @param {Record<string, any>} preferencias */

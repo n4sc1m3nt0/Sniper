@@ -57,7 +57,7 @@ test('551: enquanto o site pede uma pausa não se lhe pede nada; a inscrição s
     assert.equal(v.r[0].sucesso, true);
     assert.ok(cedo.length > 0 && cedo.every(ms => ms === 0), `pediu a lista com ${cedo} ms por esperar`);
     assert.ok(v.gastoMs >= 690 && v.gastoMs < 1900, `${v.gastoMs} ms`);
-    assert.match(v.linhas, /O site pediu uma pausa: volto a consultá-lo daqui a 1 s/);
+    assert.match(v.linhas, /O site pediu uma pausa: novo pedido daqui a 1 s/);
     assert.deepEqual(v.alertas, [], 'uma pausa curta não se avisa');
 });
 

@@ -46,10 +46,10 @@ test.describe('o inscrever não desiste no arranque', { concurrency: 4 }, () => 
         });
         assert.match(r.saida, /Análise Matemática I: sucesso \(TP1, simulado\)/, r.saida.slice(-3000));
         assert.equal(r.codigo, 0);
-        assert.match(r.saida, /Ainda não consegui entrar no site \(tentativa 1\).*Tento outra vez daqui a 1 s/);
+        assert.match(r.saida, /O login ainda não passou \(tentativa 1\).*Nova tentativa daqui a 1 s/);
         assert.match(r.saida, /A sessão guardada não se consegue ler/);
         assert.doesNotMatch(r.saida, /cookie-muito-secreto/, 'o conteúdo do ficheiro da sessão nunca aparece');
-        assert.match(r.saida, /começo de novo; antes de gravar leio a lista/);
+        assert.match(r.saida, /começa de novo, com a lista de inscrições lida antes de gravar/);
         assert.equal(r.ficheiros.filter(f => f.startsWith('estado.json.corrompido-')).length, 1);
     });
 

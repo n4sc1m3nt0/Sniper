@@ -85,7 +85,6 @@ test('487: sem Node 22 no PATH, descarrega o Node LTS mais recente para ~/.local
     const r = instalar(c);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(spawnSync(path.join(pastaDoNode(c.casa), 'bin', 'node'), ['-v'], { encoding: 'utf8' }).stdout.trim(), LTS, 'o LTS, não o v27 nem o v24');
-    assert.match(r.stdout, /sha256 do Node\.js conferido/);
     assert.match(r.stdout, new RegExp(`Node\\.js ${LTS.replaceAll('.', '\\.')} instalado em`));
     assert.ok(fs.existsSync(path.join(c.casa, 'sniper', 'version.mjs')));
     assert.ok(r.stdout.split('\n').includes(LTS), 'o resto da instalação (o comando sniper) corre com o Node descarregado, não com o v20');
@@ -131,7 +130,7 @@ test('487: sem uma versão LTS 22 ou superior na lista do nodejs.org, para e diz
         const c = cenario({ indice });
         const r = instalar(c);
         assert.notEqual(r.status, 0, indice);
-        assert.match(r.stderr, /não encontrei uma versão LTS do Node\.js em nodejs\.org\. Instala o Node\.js 22/, indice);
+        assert.match(r.stderr, /nodejs\.org não indica nenhuma versão LTS do Node\.js\. Instala o Node\.js 22/, indice);
         assert.ok(!fs.existsSync(path.join(c.casa, 'sniper')), indice);
     }
 });
@@ -142,7 +141,7 @@ test('487: um Node já descarregado antes reaproveita-se, sem ir ao nodejs.org',
     fs.renameSync(path.join(c.casa, 'sniper'), path.join(c.casa, 'sniper-antigo'));
     const r = instalar(c, { dist: `file://${c.base}/nao-existe` });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /Uso o Node\.js já descarregado/);
+    assert.match(r.stdout, /Node\.js encontrado em/);
 });
 
 test('487: o comando sniper usa o Node do Sniper quando foi esse que o instalou; senão, o node do PATH', () => {

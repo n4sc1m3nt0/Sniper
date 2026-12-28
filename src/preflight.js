@@ -1,3 +1,4 @@
+const { contar } = require('./plural');
 const fs = require('node:fs');
 const { lerConfig, caminhoConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
@@ -114,7 +115,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
     let config;
     try {
         config = selecionarUCs(lerConfig(), env[VARIAVEL_DAS_UCS]); // R545: o agendador verifica só as UCs da abertura que está a preparar
-        registar('Configuração', 'OK', `${config.unidadesCurriculares.length} UC(s), sem placeholders; ficheiro ${caminhoConfig()}`);
+        registar('Configuração', 'OK', `${contar(config.unidadesCurriculares.length, 'UC')}, sem placeholders; ficheiro ${caminhoConfig()}`);
     } catch (err) {
         registar('Configuração', 'FALHA', /** @type {Error} */ (err).message);
         return 1;
@@ -143,7 +144,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
             try {
                 const resultados = await testarLoginReal(config, env);
                 for (const uc of resultados) {
-                    console.log(`    ${uc.uc}: coluna "Turmas" da lista = ${uc.naLista === null || uc.naLista === undefined ? 'não consegui ler' : JSON.stringify(uc.naLista)}`);
+                    console.log(`    ${uc.uc}: coluna "Turmas" da lista = ${uc.naLista === null || uc.naLista === undefined ? 'não foi possível ler' : JSON.stringify(uc.naLista)}`);
                 }
                 const faltas = faltasDoLogin(resultados, config.unidadesCurriculares);
                 const lista = faltas.map(f => f.texto).join('; ');
@@ -165,7 +166,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
     require('./prontidaoEstado').registarMedidasDoPreflight(verificacoes, { env });
 
     const falhas = verificacoes.filter(v => v.estado === 'FALHA').length;
-    console.log(`\nPreflight concluído: ${falhas ? `${falhas} falha(s)` : 'sem falhas'}.`);
+    console.log(`\nPreflight concluído: ${falhas ? `${contar(falhas, 'falha')}` : 'sem falhas'}.`);
     return loginRecusado ? CODIGO_LOGIN_RECUSADO : falhas ? 1 : 0;
 }
 

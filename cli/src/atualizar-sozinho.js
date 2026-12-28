@@ -48,7 +48,7 @@ export async function atualizarAoAbrir({ atual, raiz, stdout, env = process.env,
     try {
         const nova = await procurar({ atual, raiz, env, casa, tempoMs: TEMPO_AO_ABRIR_MS });
         if (!nova || falhouHaPouco(casa, nova, agora())) return null;
-        stdout.write(`Saiu o sniper ${nova}. A atualizar... (Ctrl+C para abrir já a versão que tens)\n\n`);
+        stdout.write(`Versão nova: ${nova}. A atualizar... (Ctrl+C abre já a versão atual)\n\n`);
         sinais.on('SIGINT', ignorar);
         let r;
         try {
@@ -59,7 +59,7 @@ export async function atualizarAoAbrir({ atual, raiz, stdout, env = process.env,
         const pasta = r?.status === 0 && existsSync(ficheiroDaPasta) ? readFileSync(ficheiroDaPasta, 'utf8').trim() : '';
         if (pasta && pasta !== raiz && existsSync(join(pasta, 'cli', 'src', 'principal.js'))) return pasta;
         guardarFalha(casa, nova, agora());
-        stdout.write('\nFica para depois: abro a versão que já tens.\n');
+        stdout.write('\nAtualização adiada. A abrir a versão atual.\n');
         return null;
     } catch {
         return null;

@@ -52,7 +52,7 @@ async function main() {
     if (!(await entrarNaPaginaDaUC(page, uc, log))) {
         log('Screenshot da lista:', await guardarScreenshot(page, 'lista-uc-nao-encontrada'));
         log('HTML da lista:', await guardarHtml(page, 'lista-uc-nao-encontrada'));
-        throw new Error(`Não encontrei a UC "${uc.nome}" na lista (guardei screenshot e HTML em screenshots/ e debug/).`);
+        throw new Error(`UC "${uc.nome}" fora da lista (screenshot e HTML em screenshots/ e debug/).`);
     }
 
     await page.waitForLoadState('networkidle').catch(() => {});

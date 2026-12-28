@@ -3,19 +3,20 @@
 import { createElement as h, useState } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, pintar } from './pecas.js';
 import { Tecla } from './ecra-ensaio.js';
-import { grelhaDaSemana } from './grelha.js';
+import { semanaEmBlocos } from './grelha.js';
 import { limparLinha } from './ensaio.js';
 
 const SITUACAO = { inscrito: ['✓', T.sucesso], 'a meio': ['▲', T.aviso], 'por confirmar': ['▲', T.aviso], simulado: ['◇', T.dados], 'sem turma': ['✗', T.vermelho] };
 const LINHAS_FIXAS = 8; // cabeçalho (2), branco, título, resumo, branco, aviso e rodapé
 
+/** O que ficou, numa frase, e a cor dela. */
 const resumo = r => {
-    const total = r.itens.length;
-    if (r.inscritas === total) return `Tens turma em todas as ${total} UCs.`;
-    if (r.itens.every(i => i.situacao === 'simulado')) return 'Foi uma simulação: nada ficou gravado.';
-    return `Tens turma em ${r.inscritas} de ${total} UCs.${r.porCacar ? ` Falta apanhar ${r.porCacar}: a caça às vagas (v) trata disso.` : ''}`;
+    const total = r.itens.length, ucs = total === 1 ? 'UC' : 'UCs';
+    if (r.inscritas === total) return [total === 1 ? 'Tens turma na tua UC.' : `Tens turma nas tuas ${total} UCs.`, T.sucesso];
+    if (r.itens.every(i => i.situacao === 'simulado')) return ['Foi uma simulação: nada ficou gravado.', T.dados];
+    return [`Tens turma em ${r.inscritas} de ${total} ${ucs}.${r.porCacar ? ` Falta apanhar ${r.porCacar}: a caça às vagas (v) trata disso.` : ''}`, T.aviso];
 };
 
 /** @param {{ modo: string, hora: string, colunas: number, linhas: number, resultado: any, aviso?: string | null, janela?: boolean, comCaca?: boolean }} props */
@@ -27,11 +28,12 @@ export function EcraResultado({ modo, hora, colunas, linhas, resultado, aviso = 
     if (resultado.erro) corpo = [linha('erro', T.aviso, resultado.erro)];
     else {
         const lugares = linhas - LINHAS_FIXAS;
-        const semana = grelhaDaSemana(resultado.semana, interior);
-        const cabe = semana.length > 0 && resultado.itens.length + semana.length + 2 <= lugares;
+        const semana = semanaEmBlocos(resultado.semana, interior - 2, lugares - resultado.itens.length - 2);
+        const cabe = semana.length > 0;
         const visiveis = resultado.itens.slice(0, resultado.itens.length > lugares ? lugares - 1 : lugares);
+        const [frase, corDaFrase] = resumo(resultado);
         corpo = [
-            linha('resumo', T.texto, resumo(resultado)),
+            linha('resumo', corDaFrase, frase),
             linha('sp1', T.texto, ' '),
             ...visiveis.map((i, n) => {
                 const [simbolo, cor] = SITUACAO[i.situacao];
@@ -39,7 +41,7 @@ export function EcraResultado({ modo, hora, colunas, linhas, resultado, aviso = 
                     h(Text, { color: cor }, `  ${i.turmas.join(' e ') || i.situacao}`), h(Text, { color: T.secundario }, `  ${limparLinha(i.detalhe)}`)));
             }),
             ...(visiveis.length < resultado.itens.length ? [linha('resto', T.secundario, `… mais ${resultado.itens.length - visiveis.length}`)] : []),
-            ...(cabe ? [linha('sp2', T.texto, ' '), h(Box, { key: 'semana', paddingX: 1 }, h(Titulo, { nome: 'A tua semana', largura: interior })), ...semana.map((l, i) => linha(`g${i}`, i ? T.texto : T.secundario, l))] : [])
+            ...(cabe ? [linha('sp2', T.texto, ' '), h(Box, { key: 'semana', paddingX: 1 }, h(Titulo, { nome: 'A tua semana', largura: interior })), ...pintar(semana, 'g')] : [])
         ];
     }
     const cacar = comCaca && !janela && !resultado.erro;

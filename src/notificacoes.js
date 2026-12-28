@@ -41,7 +41,7 @@ async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
         return true;
     } catch (err) {
         const timeoutAtingido = controller.signal.aborted;
-        log(`Não consegui enviar notificação "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${/** @type {Error} */ (err).message}`);
+        log(`Não foi possível enviar notificação "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${/** @type {Error} */ (err).message}`);
         return false;
     } finally {
         clearTimeout(timer);

@@ -58,7 +58,7 @@ for (const [colunas, linhas] of TAMANHOS) {
     test(`U13 a ${colunas}×${linhas}: o aviso do ensaio não fala de ficheiros e diz o que importa (site real, não grava, usa as tuas turmas)`, () => {
         const q = lido(semCor(render(h(EcraEnsaio, { modo: 'simulacao', hora: '14:32', colunas, linhas, fase: 'aviso' })).lastFrame()));
         assert.doesNotMatch(q, NOMES_DE_FICHEIROS);
-        assert.match(q, /a sério/u);
+        assert.match(q, /site real/u);
         assert.match(q, /Não clica em Gravar/u);
         assert.match(q, /as tuas turmas/u);
         assert.match(q, /Escreve sim/u);
