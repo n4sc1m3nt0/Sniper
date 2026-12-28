@@ -19,7 +19,7 @@ const esquerda = quadro => quadro.map(l => l.slice(0, ESQUERDA)).join('\n');
 
 test('Configurações a 100×30: o título e o painel «Selecionado» estão na mesma linha, o painel à direita, com a contagem', () => {
     const linha = config().find(l => l.includes('Configurações'));
-    assert.ok(linha && /Selecionado +1\/6/.test(linha), linha);
+    assert.ok(linha && /Selecionado +1\/7/.test(linha), linha);
     assert.ok(linha.indexOf('Selecionado') >= ESQUERDA - 1);
 });
 
@@ -27,7 +27,7 @@ test('Configurações: o painel acompanha a linha escolhida', () => {
     assert.match(direita(config({ cursor: 0 })), /Enter abre/);
     assert.match(direita(config({ cursor: 0 })), /\.env/);
     assert.match(direita(config({ cursor: 1 })).replace(/\s+/g, ' '), /detalhes técnicos/); // R396 (C5.5j-2a): o nome DRY_RUN vê-se só nos detalhes técnicos
-    assert.match(direita(config({ cursor: 1 })), /Selecionado +2\/6/);
+    assert.match(direita(config({ cursor: 1 })), /Selecionado +2\/7/);
     assert.match(direita(config({ cursor: 2 })), /hora H/i);
     assert.match(direita(config({ cursor: 3, comTurmas: true })), /escolha de/); // R324 (U15a): a Turmas é a 4.ª linha
     assert.match(direita(config({ cursor: 4 })), /agente/);

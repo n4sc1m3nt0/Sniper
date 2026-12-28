@@ -16,10 +16,10 @@ test('D3: a proposta vazia diz, por UC, porque ficou de fora, e o que fazer a se
     ]));
     const texto = linhas.join('\n');
     assert.match(linhas[0], /Nenhuma UC com turmas e horário para propor\. Nada foi escrito\./);
-    assert.match(texto, /Análise: as turmas ainda não têm horário publicado/);
-    assert.match(texto, /Física: página por ler/);
-    assert.match(texto, /Química: os códigos das turmas não seguem um formato que o sniper conheça/);
-    assert.match(texto, /Estatística: o site ainda não publicou as turmas/);
+    assert.match(texto, /Análise: ainda não foram publicados horários/);
+    assert.match(texto, /Física: não foi possível ler a página/);
+    assert.match(texto, /Química: o formato dos códigos das turmas não foi reconhecido/);
+    assert.match(texto, /Estatística: ainda não foram publicadas turmas/);
     assert.match(texto, /O que fazer:/);
     assert.match(texto, /mais perto da abertura/);
     assert.match(texto, /corre o iA outra vez/);
@@ -47,6 +47,6 @@ test('D3: um motivo que o núcleo ainda não conhece aparece como «motivo desco
 });
 
 test('D3: numa proposta com turmas, a linha das UCs de fora usa as mesmas frases e esquece as que não marcaste', () => {
-    assert.deepEqual(frasesDeFora([{ uc: 'A', motivo: 'sem-horario' }, { uc: 'B', motivo: 'nao-pedida' }]), ['A: as turmas ainda não têm horário publicado']);
+    assert.deepEqual(frasesDeFora([{ uc: 'A', motivo: 'sem-horario' }, { uc: 'B', motivo: 'nao-pedida' }]), ['A: ainda não foram publicados horários']);
     for (const m of Object.keys(MOTIVOS_DE_FORA)) assert.ok(MOTIVOS_DE_FORA[m].frase, m);
 });

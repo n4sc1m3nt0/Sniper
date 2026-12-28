@@ -21,8 +21,8 @@ test('526: datas, turmas e horários publicados no semestre a preparar dão aler
     ]);
     const a = alertasDePublicacao({ retratoAnterior: antes, retrato: agora, agora: HOJE });
     assert.deepEqual(a.map(x => `${x.uc} ${x.motivo}`).sort(), ['01000068 datas-publicadas', '01000068 turmas-publicadas', '01000079 horarios-publicados']);
-    assert.match(textoDoAviso(a.find(x => x.motivo === 'datas-publicadas')), /UC 01000068: saíram as datas das inscrições \(abrem a 01\/02 às 14:00\); corre o iA outra vez/);
-    assert.match(textoDoAviso(a.find(x => x.motivo === 'horarios-publicados')), /saíram os horários das turmas; corre o iA outra vez/);
+    assert.match(textoDoAviso(a.find(x => x.motivo === 'datas-publicadas')), /UC 01000068: foram publicadas as datas das inscrições \(abertura a 01\/02 às 14:00\); corre o iA outra vez/);
+    assert.match(textoDoAviso(a.find(x => x.motivo === 'horarios-publicados')), /foram publicados os horários; corre o iA outra vez/);
 });
 
 test('526: sem leitura anterior, sem página lida ou sem mudança, nada', () => {

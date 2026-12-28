@@ -96,6 +96,8 @@
     "src/icsDaProposta.js",
     "src/calibracao.js",
     "src/vigia-plataforma-cli.js",
+    "src/verificacao-diaria-cli.js",
+    "src/verificacaoDiaria.js",
     "src/vigiaLeituras.js",
     "src/cicloDeInscricao.js",
     "src/hostGuard.js",

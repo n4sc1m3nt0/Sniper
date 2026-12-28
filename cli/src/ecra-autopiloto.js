@@ -266,6 +266,8 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
         linha('ok', T.sucesso, 'A proposta está guardada na configuração.'),
         ...(aplicado.copia ? [linha('copia', T.texto, `A versão anterior ficou em ${aplicado.copia}`)] : []),
         linha('nada', T.dados, 'Nada foi inscrito.'),
+        ...(aplicado.verificacao === true ? [linha('diaria', T.texto, 'Verificação diária ativa: receberás uma notificação quando houver publicações.')]
+            : aplicado.verificacao === false ? [linha('diaria', T.aviso, 'Não foi possível ativar a verificação diária. Tenta em Configurações.')] : []), // R563
         ...modo,
         ...LinhasDaAutomacao({ auto, texto, cursor, aplicado, modoEnv, modoFeito })
     ];

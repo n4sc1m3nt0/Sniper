@@ -17,6 +17,8 @@ const { lerConfig, caminhoConfig } = require('./config');
 const { lerPreferenciasSimples, juntarPreferencias, lerDocentesDoPasso, juntarDocentes } = require('./preferenciasSimples');
 const { preferenciasDoCenario } = require('./cenarios');
 const { lerHoraHManual } = require('./horaHManual');
+const { porPublicar, ativar, lerVerificacao } = require('./verificacaoDiaria');
+const { lerUltimoRetrato } = require('./retratosGuardados');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
 /** Os códigos de `--ucs a,b` ou `--ucs=a,b`; `undefined` sem a opção. */
@@ -78,11 +80,23 @@ function preferenciasDoConfig(caminho = caminhoConfig()) {
     }
 }
 
+/** R563 (D492): corre-se da pasta do sniper, num Mac? Só aí se ativa a verificação diária (um teste corre noutra pasta). */
+const podeVerificar = () => fs.existsSync('src/verificacao-diaria-cli.js') && lerVerificacao().disponivel;
+
+/** Depois do «sim»: com algo por publicar, a verificação diária fica ativa. Não conseguir ativá-la não estraga a configuração guardada. */
+function linhasDaVerificacao() {
+    if (!podeVerificar()) return [];
+    const falta = porPublicar(lerUltimoRetrato().retrato, new Date());
+    if (!falta.turmas.length && !falta.datas.length) return [];
+    return [ativar().ok ? 'Verificação diária: ativa.' : 'Verificação diária: não foi possível ativá-la.'];
+}
+
 async function main(argv = process.argv.slice(2)) {
     recusarSeAgendadorAtivo('autopiloto');
     if (argv.includes('--aplicar')) { // I4b-2b: o «sim» já foi dado no ecrã; escreve o config.json a partir da config.proposto.json (com cópia). Sem browser, sem rede.
         const aplicado = aplicarPropostaEscrita({ horaH: horaHDosArgumentos(argv) }); // Beta D4: a hora H da CLI, validada antes de escrever
         for (const linha of aplicado.linhas) console.log(linha);
+        if (aplicado.escrito) for (const linha of linhasDaVerificacao()) console.log(linha);
         if (!aplicado.escrito) process.exitCode = 1;
         return;
     }
@@ -120,6 +134,8 @@ async function main(argv = process.argv.slice(2)) {
         const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes'), ...(cenarioPedido ? { cenario: cenarioPedido } : {}) });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
+        const falta = resultado.estado === 'ok' && podeVerificar() ? porPublicar(resultado.retrato, new Date()) : null;
+        if (falta && (falta.turmas.length || falta.datas.length)) console.log('Ao guardar, fica ativa uma consulta diária ao InforEstudante (só leitura), com notificação quando houver publicações.'); // R563
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
         if (resultado.estado !== 'ok') process.exitCode = 1;
     } finally {

@@ -21,6 +21,7 @@
     "configurar": "node src/configurar-cli.js",
     "ler-plataforma": "node src/ler-plataforma-cli.js",
     "vigia-plataforma": "node src/vigia-plataforma-cli.js",
+    "verificacao-diaria": "node src/verificacao-diaria-cli.js",
     "autopiloto": "node src/autopiloto-cli.js",
     "compatibilidade": "node src/compatibilidade-cli.js",
     "otimizar": "node src/otimizar.js",

@@ -25,6 +25,7 @@ const { FICHEIROS_DO_DONO, nomesDoDono, copiar, temDados } = require('./dados-do
 const { lerAcesso, trocarChaveAntiga, pedirJsonReal } = require('./ligar.js');
 
 const ETIQUETA = 'pt.sniper.agendar';
+const ETIQUETA_DIARIA = 'pt.sniper.verificar'; // R563
 /** Perto da hora H não se mexe na instalação: de 3 h antes a 2 h depois de cada abertura. */
 const ANTES_DA_HORA_H_MS = 3 * 3600_000;
 const DEPOIS_DA_HORA_H_MS = 2 * 3600_000;
@@ -203,8 +204,8 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     // 4. Apontar o comando e a automação.
     if (executar(node, [path.join(destino, 'scripts', 'instalar-comando.js')], { cwd: destino, mostrarFalha: true }).status === 0) escrever('O comando «sniper» abre a versão nova.');
     else escrever(`Não foi possível apontar o comando «sniper» para a versão nova: corre «node "${path.join(destino, 'scripts', 'instalar-comando.js')}"».`);
+    const destinoXml = escaparXml(destino);
     if (automacaoDaqui && textoDoPlist !== null) {
-        const destinoXml = escaparXml(destino);
         const novo = nodeQueFica(textoDoPlist.split(`<string>${raizXml}</string>`).join(`<string>${destinoXml}</string>`).split(`<string>${raizXml}/`).join(`<string>${destinoXml}/`));
         const provisorio = `${plist}.${process.pid}.tmp`;
         fs.writeFileSync(provisorio, novo, { mode: 0o644 });
@@ -212,6 +213,17 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
         executar('launchctl', ['bootout', `gui/${uid}/${ETIQUETA}`]);
         if (executar('launchctl', ['bootstrap', `gui/${uid}`, plist]).status === 0) escrever('A automação do Mac já corre a versão nova.');
         else escrever('A automação do Mac aponta para a versão nova, mas não foi possível voltar a carregá-la: abre o iA › Automação e ativa-a outra vez.');
+    }
+    if (plataforma === 'darwin') { // R563: a verificação diária passa para a versão nova; a pasta antiga pode ser apagada
+        const doDiario = path.join(casa, 'Library', 'LaunchAgents', `${ETIQUETA_DIARIA}.plist`);
+        let texto = '';
+        try { texto = fs.readFileSync(doDiario, 'utf8'); } catch { /* não está ativa */ }
+        if (texto.includes(`<string>${raizXml}</string>`)) {
+            fs.writeFileSync(`${doDiario}.tmp`, nodeQueFica(texto.split(`<string>${raizXml}</string>`).join(`<string>${destinoXml}</string>`).split(`<string>${raizXml}/`).join(`<string>${destinoXml}/`)), { mode: 0o644 });
+            fs.renameSync(`${doDiario}.tmp`, doDiario);
+            executar('launchctl', ['bootout', `gui/${uid}/${ETIQUETA_DIARIA}`]);
+            if (executar('launchctl', ['bootstrap', `gui/${uid}`, doDiario]).status !== 0) escrever('Não foi possível reativar a verificação diária. Ativa-a em Configurações.');
+        }
     }
     escrever(`A versão anterior (v${atual}) continua em ${raiz}. Para voltar a ela: node "${path.join(raiz, 'scripts', 'instalar-comando.js')}".`);
     // R537: enquanto a versão nova não tiver os dados do dono, uma antiga que os tenha nunca se sugere apagar.

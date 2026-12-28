@@ -268,3 +268,22 @@ test('R537: não sugere apagar uma versão antiga com os dados do dono enquanto 
     assert.match(linha, /beta\.470/);
     assert.doesNotMatch(linha, /beta\.480/);
 });
+
+test('563: a verificação diária passa para a versão nova; a de outra pasta não se toca', async () => {
+    for (const daqui of [true, false]) {
+        const m = mundo(), rel = release();
+        const agentes = path.join(m.casa, 'Library', 'LaunchAgents');
+        fs.mkdirSync(agentes, { recursive: true });
+        const plist = path.join(agentes, 'pt.sniper.verificar.plist');
+        const raiz = daqui ? m.raiz : '/outra/Sniper';
+        const antes = `<plist><string>/n/node</string><string>${raiz}/src/verificacao-diaria-cli.js</string><string>${raiz}</string></plist>\n`;
+        fs.writeFileSync(plist, antes);
+        const r = await correr(m, rel);
+        const texto = fs.readFileSync(plist, 'utf8');
+        const nova = path.join(m.mae, `sniper-${NOVA}`);
+        const lc = r.executar.chamadas.filter(c => c.comando === 'launchctl').map(c => c.args.join(' '));
+        if (!daqui) { assert.equal(texto, antes); assert.deepEqual(lc, []); continue; }
+        assert.ok(texto.includes(`<string>${nova}/src/verificacao-diaria-cli.js</string><string>${nova}</string>`), texto);
+        assert.deepEqual(lc, ['bootout gui/501/pt.sniper.verificar', `bootstrap gui/501 ${plist}`]);
+    }
+});

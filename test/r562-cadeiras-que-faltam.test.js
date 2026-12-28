@@ -37,13 +37,13 @@ test('562: a cadeira por publicar diz-se com o motivo do site; sem a frase dele,
 test('562: cada cadeira pedida ou tem turma ou tem uma linha FORA com o porquê; as que não se pediram não fazem barulho', () => {
     const linhas = linhasDoAutopiloto(resultado(retratoCom()));
     assert.deepEqual(linhas.filter(l => l.startsWith('FORA ')), [
-        'FORA PPP | Princípios de Programação Procedimental | o site ainda não publicou as turmas',
-        'FORA TFM | Tópicos de Física Moderna | o site ainda não publicou as turmas'
+        'FORA PPP | Princípios de Programação Procedimental | Ainda não foram publicadas turmas',
+        'FORA TFM | Tópicos de Física Moderna | Ainda não foram publicadas turmas'
     ]);
     const deFora = linhas.find(l => / de fora: /.test(l)) ?? '';
     assert.match(deFora, /^2 UCs de fora: Princípios/);
-    assert.doesNotMatch(deFora, /já fecharam/);
-    assert.match(linhasDoAutopiloto(resultado(retratoCom(semAFrase))).join('\n'), /FORA PPP \| .* \| a página mudou e o sniper não reconheceu as turmas/);
+    assert.doesNotMatch(deFora, /encerradas/);
+    assert.match(linhasDoAutopiloto(resultado(retratoCom(semAFrase))).join('\n'), /FORA PPP \| .* \| O formato da página não foi reconhecido/);
 });
 
 test('562: a leitura volta a olhar para uma página que não reconhece, e se continuar assim guarda uma cópia dela', async () => {

@@ -67,15 +67,15 @@ test('562: no iA a roda anda na lista das UCs e nunca escreve no campo do «sim�
     a.unmount();
 });
 
-const NUCLEO = ['PROPOSTA', 'Análise TP: TP1  (seg 09:00–11:00; vagas 74)  x', '1 UC de fora: Princípios de Programação: o site ainda não publicou as turmas', 'AULA seg 09:00 11:00 0 Aná TP1',
-    'TURMA Aná | Análise | TP | TP1 | 74 | TP2', 'FORA PP | Princípios de Programação | o site ainda não publicou as turmas', 'FORA partida'];
+const NUCLEO = ['PROPOSTA', 'Análise TP: TP1  (seg 09:00–11:00; vagas 74)  x', '1 UC de fora: Princípios de Programação: Ainda não foram publicadas turmas', 'AULA seg 09:00 11:00 0 Aná TP1',
+    'TURMA Aná | Análise | TP | TP1 | 74 | TP2', 'FORA PP | Princípios de Programação | Ainda não foram publicadas turmas', 'FORA partida'];
 
 test('562: as UCs de fora têm uma linha na tabela, com o porquê; sem lugar para a tabela, fica o aviso', () => {
     const proposta = resumoDaProposta(NUCLEO);
-    assert.deepEqual(proposta.fora, [{ sigla: 'PP', uc: 'Princípios de Programação', motivo: 'o site ainda não publicou as turmas' }]);
+    assert.deepEqual(proposta.fora, [{ sigla: 'PP', uc: 'Princípios de Programação', motivo: 'Ainda não foram publicadas turmas' }]);
     assert.ok(!proposta.linhas.some(l => l.startsWith('FORA')));
     const alta = linhasEmGrelha({ proposta, largura: 100, espaco: 30 }).map(texto);
-    assert.ok(alta.some(l => /^PP\s+Princípios de Programação\s+o site ainda não publicou as turmas$/.test(l)), alta.join('\n'));
+    assert.ok(alta.some(l => /^PP\s+Princípios de Programação\s+Ainda não foram publicadas turmas$/.test(l)), alta.join('\n'));
     assert.ok(!alta.some(l => /de fora:/.test(l)), 'não se diz duas vezes');
     assert.ok(alta.every(l => l.length <= 100));
     const baixa = linhasEmGrelha({ proposta, largura: 76, espaco: 7 }).map(texto);

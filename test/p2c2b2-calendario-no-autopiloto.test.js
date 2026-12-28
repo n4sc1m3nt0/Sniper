@@ -71,7 +71,7 @@ test('o autopiloto lê o calendário: uma hora ocupada sempre cheia recusa a pro
     const r = await prepararProposta({ fonte: fonte(), ucs: ['01000068', '01000079'], pasta: dir, agendadorAtivo: livre, preferencias: { calendarioIcs: 'agenda.ics' } });
     assert.equal(r.estado, 'recusada');
     assert.match(linhasDoAutopiloto(r).join('\n'), /× Indisponível: Emprego — /);
-    assert.deepEqual(fs.readdirSync(dir), ['calendarios'], 'não escreveu proposta');
+    assert.deepEqual(fs.readdirSync(dir), ['calendarios', 'retratos'], 'não escreveu proposta; a leitura fica (R563)');
 });
 
 test('o autopiloto com um evento que o leitor recusa não propõe e diz a razão', async () => {

@@ -11,7 +11,7 @@ const { App } = await import('../src/app.js');
 const { regioesDosAlvos } = await import('../src/regioes.js');
 
 const esperar = (ms = 40) => new Promise(resolver => setTimeout(resolver, ms));
-const NOMES = ['Credenciais', 'Modo', 'Hora H', 'Turmas', 'Automação', 'Vagas']; // R324 (U15a): a Turmas entrou; R549 (D478): a Vagas
+const NOMES = ['Credenciais', 'Modo', 'Hora H', 'Turmas', 'Automação', 'Vagas', 'Verificação']; // R324 (U15a): a Turmas entrou; R549 (D478): a Vagas
 const props = { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, comAutomacao: true };
 
 test('regioesDosAlvos aceita outro prefixo para o id (por omissão `alvo`)', () => {
@@ -33,7 +33,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
             assert.match(linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura), new RegExp(`^ [❯ ] ${NOMES[i]}`), 'a região começa na margem da linha, antes do cursor ❯');
             assert.equal(regiao.altura, 1);
         });
-        assert.deepEqual(regioes.map(r => r.y), [0, 1, 2, 3, 4, 5].map(i => regioes[0].y + i), 'linhas seguidas');
+        assert.deepEqual(regioes.map(r => r.y), [0, 1, 2, 3, 4, 5, 6].map(i => regioes[0].y + i), 'linhas seguidas');
         cleanup();
     });
 }
@@ -47,13 +47,13 @@ test('60×20: pequeno demais, lista vazia; ao desmontar também', async () => {
     const grande = [];
     const instancia = render(h(EcraConfiguracoes, { ...props, colunas: 100, linhas: 30, aoMedirRegioes: r => grande.push(r) }));
     await esperar();
-    assert.ok(grande.at(-1).length === 6);
+    assert.ok(grande.at(-1).length === 7);
     instancia.unmount();
     assert.deepEqual(grande.at(-1), [], 'desmontado, nada é clicável');
     cleanup();
 });
 
-test('na App: com as Configurações abertas o aoRato recebe as seis linhas (e já não as do Estado); ao fechar, as do Estado voltam', async () => {
+test('na App: com as Configurações abertas o aoRato recebe as sete linhas (e já não as do Estado); ao fechar, as do Estado voltam', async () => {
     let ouvinte = null;
     const rato = { ligar() {}, desligar() {}, ouvir(fn) { ouvinte = fn; return () => { ouvinte = null; }; } };
     const recebidos = [];
@@ -67,7 +67,7 @@ test('na App: com as Configurações abertas o aoRato recebe as seis linhas (e j
     await esperar(80);
     ouvinte(evento);
     await esperar();
-    assert.deepEqual(recebidos[0], ['linha:0', 'linha:1', 'linha:2', 'linha:3', 'linha:4', 'linha:5']);
+    assert.deepEqual(recebidos[0], ['linha:0', 'linha:1', 'linha:2', 'linha:3', 'linha:4', 'linha:5', 'linha:6']);
     assert.ok(recebidos[1].includes('alvo:0') && !recebidos[1].includes('linha:0'), 'fechadas as Configurações, voltam as regiões do Estado');
     cleanup();
 });

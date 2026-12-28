@@ -8,6 +8,7 @@ const { contar } = require('./plural');
 const { escreverIcsDaProposta, NOME_DO_ICS } = require('./icsDaProposta');
 const { guardarUniversoDoIA } = require('./universoDoRetrato');
 const { cenariosDaProposta, preferenciasDoCenario, opcoesDoCenario, linhasDosCenarios, CENARIOS } = require('./cenarios');
+const { guardarRetrato, pastaDosRetratos } = require('./retratosGuardados');
 const { lerPlataforma } = require('./lerPlataforma');
 const { propostaDeTurmas } = require('./proposta');
 const { gravarProposta } = require('./configurar');
@@ -15,6 +16,7 @@ const { lerDatasDaLista } = require('./datasLista');
 const { agendadorAtivo: agendadorAtivoReal } = require('./lock');
 const fs = require('node:fs');
 const path = require('node:path');
+const RAIZ = path.resolve(__dirname, '..');
 const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarProposta');
 const { caminhoConfig } = require('./config');
 const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
@@ -53,6 +55,7 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     const lida = propostaDeTurmas(leitura.retrato, opcoes); // Beta D7: o «sim» próprio
     const proposta = lida.config ? { ...lida, config: comVagasVistas(lida.config, leitura.retrato) } : lida; // R557 (D484)
     const cenarios = cenario ? [] : cenariosDaProposta(leitura.retrato, proposta, opcoes);
+    try { guardarRetrato(leitura.retrato, { pasta: path.join(pasta, path.relative(RAIZ, pastaDosRetratos(process.env, RAIZ))), agora: hoje }); } catch (_) { /* R563: o ponto de partida da verificação diária; sem ele a proposta segue */ }
     let ensaio = /** @type {string | null} */ (null); // R526 (item 7): as tuas UCs para o `sniper ensaio`; se não se escrever, a proposta segue sem isso
     try { ensaio = proposta.estado === 'ok' ? guardarUniversoDoIA(leitura.retrato, pasta) : null; } catch (_) { ensaio = null; }
     let calendario = /** @type {string | null} */ (null); // R526 (item 11): o .ics do horário proposto
@@ -94,14 +97,15 @@ const umaLinha = (/** @type {unknown} */ t) => String(t).replace(/\s+/g, ' ').tr
  * @type {Record<string, { frase: string, passo: string | null }>}
  */
 const MOTIVOS_DE_FORA = {
-    'nao-pedida': { frase: 'não a marcaste', passo: null },
-    'inscricoes-fechadas': { frase: 'as inscrições já fecharam', passo: null }, // R525
-    'sem-pagina': { frase: 'página por ler', passo: 'Uma página ficou por ler: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
-    'sem-turmas': { frase: 'o site ainda não publicou as turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
-    'pagina-desconhecida': { frase: 'a página mudou e o sniper não reconheceu as turmas', passo: 'Página por reconhecer: corre o iA outra vez; se se repetir, escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R562
-    'sem-horario': { frase: 'as turmas ainda não têm horário publicado', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
-    'tipo-sem-perfil': { frase: 'os códigos das turmas não seguem um formato que o sniper conheça', passo: 'Códigos que o sniper não conhece: escolhe essas turmas à mão no ecrã Turmas.' }
+    'nao-pedida': { frase: 'não selecionada', passo: null },
+    'inscricoes-fechadas': { frase: 'inscrições encerradas', passo: null }, // R525
+    'sem-pagina': { frase: 'não foi possível ler a página', passo: 'Uma página não foi lida: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
+    'sem-turmas': { frase: 'ainda não foram publicadas turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'pagina-desconhecida': { frase: 'o formato da página não foi reconhecido', passo: 'Página não reconhecida: corre o iA outra vez; se se repetir, escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R562
+    'sem-horario': { frase: 'ainda não foram publicados horários', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'tipo-sem-perfil': { frase: 'o formato dos códigos das turmas não foi reconhecido', passo: 'Códigos não reconhecidos: escolhe essas turmas à mão no ecrã Turmas.' }
 };
+const maiuscula = (/** @type {string} */ t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fraseDeFora = (/** @type {string} */ motivo) => MOTIVOS_DE_FORA[motivo]?.frase ?? `motivo desconhecido (${umaLinha(motivo)})`;
 
 /** As UCs de fora numa frase cada («nome: porquê»), sem as que o aluno não marcou. @param {{ uc: string, motivo: string }[]} excluidas */
@@ -255,7 +259,7 @@ function linhasDosDocentes(r) {
 function linhasDasDeFora(r) {
     if (!r.proposta || !r.proposta.escolhas?.length) return [];
     const campo = (/** @type {unknown} */ x) => umaLinha(x).replaceAll('|', '/') || '?';
-    return (r.proposta.excluidas ?? []).filter(x => x.motivo !== 'nao-pedida').map(x => `FORA ${campo(siglaDaUC(x.uc))} | ${campo(x.uc)} | ${campo(fraseDeFora(x.motivo))}`);
+    return (r.proposta.excluidas ?? []).filter(x => x.motivo !== 'nao-pedida').map(x => `FORA ${campo(siglaDaUC(x.uc))} | ${campo(x.uc)} | ${maiuscula(campo(fraseDeFora(x.motivo)))}`);
 }
 
 /** R525 (D435): a partir de quantas vagas uma escolha avisa que tem poucas. */

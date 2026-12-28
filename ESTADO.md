@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.562 (round 562)
+**Current version:** v2.1.0-beta.563 (round 563)
+
+**Last updated (round 563):** **A verificação diária das publicações**, aceite pelo dono (D492): enquanto faltarem turmas, horários ou datas, o Mac lê a conta uma vez por dia (só leitura) e notifica; ativa-se ao guardar a proposta do iA e vê-se em Configurações › Verificação. Os motivos da proposta passam a linguagem mais formal (D493). **Limite:** suspensa enquanto o agendador estiver ativo. **Por publicar**, com a 562. **Open decisions (R563): nenhuma.** **Próxima tarefa:** publicar a 563; o dono atualiza, corre o iA e guarda a proposta, para a verificação ficar ativa.
 
 **Last updated (round 562):** **A roda do rato fica no sniper e nenhuma UC some da proposta**, dois erros apontados pelo dono (D490, D491): o rato é do sniper em todos os ecrãs; as UCs de fora têm uma linha na tabela com o porquê, e uma página que o sniper não reconhece já não passa por «sem turmas». **Confirmado pelo dono** a 28 de dezembro de 2026: o site ainda diz, em Princípios de Programação Procedimental e Tópicos de Física Moderna, que os horários não estão disponíveis; a leitura estava certa e faltava dizê-lo. **Por publicar.** **Open decisions (R562): nenhuma.** **Próxima tarefa:** publicar a 562; o dono corre o iA e, quando saírem as turmas dessas duas UCs, corre-o outra vez.
 

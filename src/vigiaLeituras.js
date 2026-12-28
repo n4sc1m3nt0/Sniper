@@ -27,12 +27,12 @@ const FRASES = {
     'escolhida-mudou-horario': 'a turma escolhida mudou de horário',
     'datas-mudaram': 'mudaram as datas de inscrição',
     'uc-desapareceu': 'a UC desapareceu da lista',
-    'turmas-publicadas': 'saíram as turmas; corre o iA outra vez', // R526: o que o site publicou para o semestre a preparar
-    'horarios-publicados': 'saíram os horários das turmas; corre o iA outra vez'
+    'turmas-publicadas': 'foram publicadas as turmas; corre o iA outra vez para atualizar o horário', // R526: o que o site publicou para o semestre a preparar
+    'horarios-publicados': 'foram publicados os horários; corre o iA outra vez para atualizar o horário'
 };
 
 /** Uma linha por alerta, só com o código da UC. @param {import('./alertasDoVigia').Alerta} a */
-const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'vaga-numa-melhor' ? `abriu vaga numa turma que preferias à tua${a.tua ? ` (${a.tua})` : ''}; trocar é contigo, o sniper não troca sozinho` : a.motivo === 'datas-publicadas' ? `saíram as datas das inscrições (abrem a ${a.abre}); corre o iA outra vez` : FRASES[a.motivo] ?? a.motivo}`;
+const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'vaga-numa-melhor' ? `abriu vaga numa turma que preferias à tua${a.tua ? ` (${a.tua})` : ''}; trocar é contigo, o sniper não troca sozinho` : a.motivo === 'datas-publicadas' ? `foram publicadas as datas das inscrições (abertura a ${a.abre}); corre o iA outra vez` : FRASES[a.motivo] ?? a.motivo}`;
 
 /** @param {any} config */
 const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notificacao?.email?.ativo);
@@ -40,9 +40,9 @@ const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notif
 /**
  * @param {{ fonte?: import('./lerPlataforma').FonteDeLeitura, config: any, pasta?: string, agora?: () => Date,
  *   ler?: typeof lerPlataforma, avisar?: (config: any, titulo: string, corpo: string, log?: (m: string) => void) => Promise<boolean>,
- *   agendadorAtivo?: () => { ativo: boolean, pid?: number }, log?: (m: string) => void }} opcoes
+ *   agendadorAtivo?: () => { ativo: boolean, pid?: number }, log?: (m: string) => void, soPublicacoes?: boolean }} opcoes `soPublicacoes` (R563): só o que o site publicou, avisado mesmo sem notificações configuradas (o `avisar` trata do resto)
  */
-async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora = () => new Date(), ler = lerPlataforma, avisar = enviarPush, agendadorAtivo, log = () => {} }) {
+async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora = () => new Date(), ler = lerPlataforma, avisar = enviarPush, agendadorAtivo, log = () => {}, soPublicacoes = false }) {
     const leitura = await ler({ fonte, agora, ...(agendadorAtivo ? { agendadorAtivo } : {}) });
     const vazio = { estado: leitura.estado, motivo: leitura.motivo ?? null, lidoEm: leitura.lidoEm, primeira: false, baseMotivo: /** @type {string | null} */ (null),
         alertas: /** @type {import('./alertasDoVigia').Alerta[]} */ ([]), registo: /** @type {any[]} */ ([]), naoVerificadas: /** @type {any[]} */ ([]), avisos: /** @type {any[]} */ ([]),
@@ -56,16 +56,17 @@ async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora
         // R526: o que o site publicou para o semestre a preparar; uma data publicada substitui o «mudaram as datas» da mesma UC
         const publicados = alertasDePublicacao({ retratoAnterior: base.retrato, retrato: leitura.retrato, agora: agora() });
         const doConfig = c.alertas.filter(a => !(a.motivo === 'datas-mudaram' && publicados.some(p => p.uc === a.uc && p.motivo === 'datas-publicadas')));
-        Object.assign(vazio, { primeira: c.primeira, alertas: [...doConfig, .../** @type {any[]} */ (publicados)], registo: c.registo, naoVerificadas: c.naoVerificadas, avisos: c.avisos });
+        Object.assign(vazio, { primeira: c.primeira, alertas: [...(soPublicacoes ? [] : doConfig), .../** @type {any[]} */ (publicados)], registo: c.registo, naoVerificadas: c.naoVerificadas, avisos: c.avisos });
     }
 
-    if (vazio.alertas.length && pushLigado(config)) {
+    const comAviso = soPublicacoes || pushLigado(config);
+    if (vazio.alertas.length && comAviso) {
         const titulo = `sniper: ${vazio.alertas.length} ${vazio.alertas.length === 1 ? 'alerta' : 'alertas'}`;
         try { vazio.avisado = Boolean(await avisar(config, titulo, vazio.alertas.map(textoDoAviso).join('\n'), log)); } catch (_) { vazio.avisado = false; }
     }
 
     if (leitura.estado !== 'completo') vazio.guardadoMotivo = 'leitura-incompleta';
-    else if (vazio.alertas.length && pushLigado(config) && !vazio.avisado) vazio.guardadoMotivo = 'aviso-nao-entregue';
+    else if (vazio.alertas.length && comAviso && !vazio.avisado) vazio.guardadoMotivo = 'aviso-nao-entregue';
     else {
         const g = guardarRetrato(leitura.retrato, { pasta, agora: agora() });
         vazio.guardado = g.guardado;

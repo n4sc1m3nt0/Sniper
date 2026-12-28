@@ -131,6 +131,8 @@ export function resumoDoAplicar(linhas) {
     for (const linha of linhas.map(semHora)) {
         const ok = CONFIG_ESCRITO.exec(linha);
         if (ok) { resumo.escrito = true; resumo.copia = ok[1] === 'nenhuma' ? null : ok[1].slice(0, MAXIMO_DA_LINHA); continue; }
+        const verificacao = /^Verificação diária: (ativa|não foi possível ativá-la)\.$/.exec(linha); // R563
+        if (verificacao) { resumo.verificacao = verificacao[1] === 'ativa'; continue; }
         const hora = HORA_H_ESCRITA.exec(linha);
         if (hora) { resumo.horaH = hora[1]; continue; }
         const nao = NAO_ESCREVI.exec(linha);
