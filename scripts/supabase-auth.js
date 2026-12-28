@@ -73,7 +73,7 @@ function chaveDeAcesso() {
         const t = execFileSync('security', ['find-generic-password', '-s', 'Supabase CLI', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
         return t.startsWith('go-keyring-base64:') ? Buffer.from(t.slice('go-keyring-base64:'.length), 'base64').toString('utf8') : t;
     } catch {
-        throw new Error('não encontrei a chave do Supabase: corre primeiro `npx supabase login`');
+        throw new Error('falta a chave do Supabase: corre primeiro `npx supabase login`');
     }
 }
 

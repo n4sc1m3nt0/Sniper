@@ -186,7 +186,7 @@ function executarCli(_argv, io = {}) {
     const caminho = caminhoSaida(`diagnostico-host-${plataforma}.txt`, cwd);
     fs.writeFileSync(caminho, texto, 'utf8');
     log(texto);
-    log(`Escrito em ${caminho}. Envia-me este texto depois de o rever.`);
+    log(`Escrito em ${caminho}. Revê este texto antes de o enviares.`);
     return 0;
 }
 

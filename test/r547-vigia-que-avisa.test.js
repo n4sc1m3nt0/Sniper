@@ -44,7 +44,7 @@ test('duas falhas seguidas avisam, uma vez só; e as repetições vão espaçand
 test('quando volta a ler, diz que já está bem, e uma avaria nova volta a avisar', async () => {
     const f = new Error('rede');
     const r = await correr({ inicio: H - 8 * DIA_MS, leituras: [f, f, [], f, f, []] });
-    assert.deepEqual(r.avisos.map(a => (/já consigo/.test(a) ? 'bem' : 'mal')), ['mal', 'bem', 'mal', 'bem']);
+    assert.deepEqual(r.avisos.map(a => (/voltou a responder/.test(a) ? 'bem' : 'mal')), ['mal', 'bem', 'mal', 'bem']);
 });
 
 test('a palavra-passe recusada avisa logo à primeira, e só se tenta outra vez no dia seguinte', async () => {
@@ -52,7 +52,7 @@ test('a palavra-passe recusada avisa logo à primeira, e só se tenta outra vez 
     assert.deepEqual(r.passos.slice(0, 2), [24, 24]);
     assert.equal(r.avisos.length, 2);
     assert.match(r.avisos[0], /palavra-passe/);
-    assert.match(r.avisos[1], /já consigo/);
+    assert.match(r.avisos[1], /voltou a responder/);
 });
 
 test('uma falha de rede e depois a palavra-passe recusada: são dois avisos, porque pedem coisas diferentes', async () => {

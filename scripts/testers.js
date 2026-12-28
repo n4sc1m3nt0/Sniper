@@ -25,7 +25,7 @@ function correrDeVerdade(cmd, args) {
 /** @param {string} email */
 function emailValido(email) {
     const e = String(email || '').trim().toLowerCase();
-    if (!EMAIL.test(e)) throw new Error(`Isso não é um email que eu aceite: «${email}».`);
+    if (!EMAIL.test(e)) throw new Error(`O email não é válido: «${email}».`);
     return e;
 }
 
@@ -33,7 +33,7 @@ function emailValido(email) {
 function d1(correr, sql) {
     const r = correr('npx', ['--yes', 'wrangler@4', 'd1', 'execute', BASE, '--remote', '--json', '--command', sql]);
     if (r.status !== 0) throw new Error(`O wrangler falhou${r.stderr.trim() ? `: ${r.stderr.trim().slice(-300)}` : ''}. Se não tiver sessão: npx wrangler login.`);
-    try { return JSON.parse(r.stdout)[0]?.results ?? []; } catch { throw new Error('Não percebi a resposta do wrangler.'); }
+    try { return JSON.parse(r.stdout)[0]?.results ?? []; } catch { throw new Error('A resposta do wrangler não se percebe.'); }
 }
 
 /** @param {string[]} argv @param {{ correr?: Correr, log?: (t: string) => void, raiz?: string }} [op] */

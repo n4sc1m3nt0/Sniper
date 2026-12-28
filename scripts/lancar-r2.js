@@ -81,7 +81,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
     avisar = null } = {}) {
     if (!canal || !CANAIS.includes(canal)) throw new Error(`Diz o canal: npm run lancar -- --canal ${CANAIS.join('|')}.`);
     const prefixo = canal === 'stable' ? '' : `${canal}/`;
-    if (!fs.existsSync(chavePrivada)) throw new Error(`Não encontrei a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
+    if (!fs.existsSync(chavePrivada)) throw new Error(`Falta a chave privada em ${chavePrivada} (ou em SNIPER_CHAVE_PRIVADA).`);
     const versao = versaoDoApp(raiz);
     // R517 (D427): a raiz pública só leva versões stable, e o canal beta só betas. Sem stable, não há instalação pública.
     const eBeta = versao.includes('-');
@@ -172,7 +172,7 @@ async function lancar({ raiz = path.join(__dirname, '..'), chavePrivada = proces
             return r.status === 0 && fs.existsSync(ficheiro) ? fs.readFileSync(ficheiro) : null;
         };
         const noR2 = await servido(zip);
-        if (noR2 && !noR2.equals(fs.readFileSync(path.join(saida, zip)))) throw new Error(`O ${zip} já está no R2 com outros bytes: não o sobreponho.`);
+        if (noR2 && !noR2.equals(fs.readFileSync(path.join(saida, zip)))) throw new Error(`O ${zip} já está no R2 com outros bytes: nada foi substituído.`);
         exigir(git(['push', '--quiet', 'origin', `refs/tags/${tag}`]), 'não foi possível enviar a tag');
         tagEnviada = true;
         for (const f of ordem) {

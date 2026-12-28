@@ -82,7 +82,7 @@ export async function recusaSemSegundoFator(env, s) {
         const r = await globalThis.fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_PUBLICAVEL, authorization: `Bearer ${s.token}` } });
         if (!r.ok) throw new Error(`respondeu ${r.status}`);
         fatores = (await r.json())?.factors ?? [];
-    } catch { return responder(502, { erro: 'não consegui confirmar a tua sessão: não mudei nada. Tenta outra vez.' }); }
+    } catch { return responder(502, { erro: 'não foi possível confirmar a tua sessão: nada mudou. Tenta outra vez.' }); }
     return fatores.some((/** @type {any} */ f) => f?.status === 'verified') ? responder(403, { erro: 'confirma o segundo fator primeiro' }) : null;
 }
 

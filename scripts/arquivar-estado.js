@@ -27,7 +27,7 @@ function partirEstado(texto, { manter, indice }) {
         const m = MARCA.exec(l);
         if (!m) return;
         if (i + 1 < linhas.length && linhas[i + 1].trim() !== '') {
-            throw new Error(`A entrada da ronda ${m[1]} (linha ${i + 1}) não é um parágrafo de uma só linha; não mexo.`);
+            throw new Error(`A entrada da ronda ${m[1]} (linha ${i + 1}) não é um parágrafo de uma só linha; nada foi mudado.`);
         }
         entradas.push({ linha: i, ronda: Number(m[1]) });
     });
@@ -54,7 +54,7 @@ function partirEstado(texto, { manter, indice }) {
     // `paragrafos` apara as pontas, por isso compara-se o arquivado aparado; o ficheiro do arquivo leva-o tal como estava.
     const reconstruido = paragrafos(mantido).filter(p => p !== indice).concat(arquivado.map(a => a.trim())).sort();
     const original = paragrafos(texto);
-    if (JSON.stringify(reconstruido) !== JSON.stringify(original)) throw new Error('O corte não bate com o original; não escrevo nada.');
+    if (JSON.stringify(reconstruido) !== JSON.stringify(original)) throw new Error('O corte não bate com o original; nada foi escrito.');
     return { mantido, arquivado, rondas: saem.map(e => e.ronda) };
 }
 
@@ -70,7 +70,7 @@ function principal() {
     const manter = i >= 0 ? Number(args[i + 1]) : 10;
     if (!Number.isInteger(manter) || manter < 1) throw new Error('--manter precisa de um inteiro a partir de 1');
     const nome = 'ESTADO.md'; // R483 (D404): até à R482, `SNIPER_PROJECT_STATUS-N.md`
-    if (!fs.existsSync(path.join(RAIZ, nome))) throw new Error('Não encontrei o ESTADO.md.');
+    if (!fs.existsSync(path.join(RAIZ, nome))) throw new Error('Falta o ESTADO.md.');
     const texto = fs.readFileSync(path.join(RAIZ, nome), 'utf8');
     const previa = partirEstado(texto, { manter, indice: 'x' });
     if (!previa.arquivado.length) { process.stdout.write(`Nada a arquivar: ${nome} tem ${manter} entradas ou menos.\n`); return; }
@@ -79,7 +79,7 @@ function principal() {
     const r = partirEstado(texto, { manter, indice });
     process.stdout.write(`${nome}: ${texto.length} → ${r.mantido.length} bytes; ${r.arquivado.length} entradas para ${destino}.\n`);
     if (seco) { process.stdout.write('(--dry-run: nada foi escrito)\n'); return; }
-    if (fs.existsSync(path.join(RAIZ, destino))) throw new Error(`${destino} já existe; não o reescrevo.`);
+    if (fs.existsSync(path.join(RAIZ, destino))) throw new Error(`${destino} já existe; nada foi escrito.`);
     const cabecalho = `# Status file: archived «Last updated» entries, rounds ${Math.min(...r.rondas)} to ${Math.max(...r.rondas)}\n\nMoved verbatim from \`${nome}\` by \`scripts/arquivar-estado.js\` (C5.4l, D373), in the order they had there. Nothing was deleted.\n\n`;
     fs.writeFileSync(path.join(RAIZ, destino), `${cabecalho}${r.arquivado.join('\n\n')}\n`);
     fs.writeFileSync(path.join(RAIZ, nome), r.mantido);

@@ -93,7 +93,7 @@ async function main() {
     garantirPastaPrivada(pasta);
     escreverPrivado(path.join(pasta, 'LEIA-ME.txt'),
         'Esta pasta tem DADOS PESSOAIS (nome, número de aluno, horário).\n' +
-        'Não a faças commit, não a envies a ninguém e não a cole em conversas.\n' +
+        'Não a juntes a um commit, não a envies a ninguém e não a coles em conversas.\n' +
         'Para fixtures do repositório usa o anonimizador (C0.2, fatia b).\n');
 
     const browser = await chromium.launch({ headless: HEADLESS });

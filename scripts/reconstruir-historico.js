@@ -36,7 +36,7 @@ async function reconstruir({ tags, obter, dataDaTag, notasDe, base }) {
         if (zip) {
             onde = 'raiz';
             const publicado = (await obter(`${base}/${nome}.sha256`))?.toString('utf8').trim().split(/\s+/)[0];
-            if (publicado !== sha(zip)) throw new Error(`O ${nome} publicado não bate com o .sha256 publicado: não reconstruo nada.`);
+            if (publicado !== sha(zip)) throw new Error(`O ${nome} publicado não bate com o .sha256 publicado: nada foi reconstruído.`);
         } else if (beta?.versao === versao) {
             onde = 'beta';
         }
@@ -81,7 +81,7 @@ async function principal() {
     for (const e of historico.releases) console.log(`v${e.versao}  ${e.onde.padEnd(4)}  ${e.data.slice(0, 10)}  rondas ${e.rondas.map((/** @type {any} */ r) => r.ronda).join(', ')}`);
     if (ficheiros['nightly/releases.json']) console.log(`nightly: ${JSON.parse(ficheiros['nightly/releases.json']).releases[0].versao}`);
     if (!process.argv.includes('--enviar')) { console.log('Nada enviado. Para enviar: node scripts/reconstruir-historico.js --enviar'); return; }
-    if (await obter(`${base}/releases.json`)) throw new Error('O releases.json já existe no R2: o lançador já o mantém. Não o substituo.');
+    if (await obter(`${base}/releases.json`)) throw new Error('O releases.json já existe no R2: o lançador já o mantém. Nada foi substituído.');
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-historico-'));
     for (const [chave, texto] of Object.entries(ficheiros)) {
         const ficheiro = path.join(pasta, chave.replace(/\//g, '_'));

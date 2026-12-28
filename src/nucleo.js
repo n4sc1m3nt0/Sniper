@@ -367,7 +367,7 @@ async function garantirNaListaDeInscricoes(page, log) {
 /** R546: a sessão acabou e estamos na página de login: diz-se já, em vez de esperar 20 s por uma ligação que lá não está. @param {any} page */
 function exigirSessao(page) {
     const url = typeof page.url === 'function' ? String(page.url()) : '';
-    if (/\/login(?:\.do)?(?:[/?#]|$)/i.test(url)) throw new Error('sessão expirada: o site mandou-me para a página de login');
+    if (/\/login(?:\.do)?(?:[/?#]|$)/i.test(url)) throw new Error('sessão expirada: o site mandou para a página de login');
 }
 
 /**

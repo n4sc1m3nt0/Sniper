@@ -157,11 +157,11 @@ async function esperarComVigiaDiaria({ alvoMs, ateMs, agora = Date.now, esperarA
             conhecidos = new Set(porChave.keys());
             if (!problemas.length) log('Vigia diária: o bot entende as páginas de todas as UCs do ciclo.');
             for (const p of problemas) log(`Vigia diária: ${p.nome} — ${textoDoProblema(p)}${novos.includes(p) ? ' (novo)' : ''}.`);
-            if (avisado) await avisar('sniper: já consigo ver o site outra vez', 'A vigia diária voltou a funcionar. Não precisas de fazer nada.');
+            if (avisado) await avisar('sniper: o site voltou a responder', 'A vigia diária voltou a funcionar. Não precisas de fazer nada.');
             avisado = '';
             const datas = novos.filter(p => SOBRE_A_DATA.has(p.motivo));
             const outros = novos.filter(p => !SOBRE_A_DATA.has(p.motivo));
-            if (datas.length) await avisar('sniper: confirma a data das inscrições', `${datas.map(textoDoProblema).join('\n')}\nVê no InforEstudante. Se a data mudou, muda-a no sniper e volta a ligar o agendador: eu não mexo na tua hora H.`);
+            if (datas.length) await avisar('sniper: confirma a data das inscrições', `${datas.map(textoDoProblema).join('\n')}\nVê no InforEstudante. Se a data mudou, muda-a no sniper e volta a ligar o agendador: a tua hora H não muda sozinha.`);
             if (outros.length) await avisar(`sniper: o site mudou? (vigia diária)`, `${outros.map(textoDoProblema).join('\n')}\nVê o registo do agendador; faltam dias para a hora H.`);
             proxima = inicio + DIA_MS;
         } catch (err) {

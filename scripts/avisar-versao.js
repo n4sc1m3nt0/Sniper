@@ -98,7 +98,7 @@ function doPortaChaves(servico, variavel, falta) {
 
 /** @param {string} sql @returns {Promise<Pessoa[]>} */
 async function consultarDeVerdade(sql) {
-    let chave = doPortaChaves('Supabase CLI', 'SUPABASE_ACCESS_TOKEN', 'não encontrei a chave do Supabase: corre primeiro `npx supabase login`');
+    let chave = doPortaChaves('Supabase CLI', 'SUPABASE_ACCESS_TOKEN', 'falta a chave do Supabase: corre primeiro `npx supabase login`');
     if (chave.startsWith('go-keyring-base64:')) chave = Buffer.from(chave.slice('go-keyring-base64:'.length), 'base64').toString('utf8');
     const r = await fetch(`https://api.supabase.com/v1/projects/${PROJETO}/database/query`, {
         method: 'POST',
@@ -114,7 +114,7 @@ async function consultarDeVerdade(sql) {
 /** @param {any} corpo @param {string} idempotencia @returns {Promise<Resposta>} */
 async function enviarDeVerdade(corpo, idempotencia) {
     const chave = doPortaChaves('sniper-resend', 'SNIPER_RESEND_API_KEY',
-        'não encontrei a chave do Resend: guarda-a no porta-chaves com `security add-generic-password -s sniper-resend -a sniper -w`');
+        'falta a chave do Resend: guarda-a no porta-chaves com `security add-generic-password -s sniper-resend -a sniper -w`');
     const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { authorization: `Bearer ${chave}`, 'content-type': 'application/json', 'idempotency-key': idempotencia },

@@ -270,8 +270,8 @@ function anonimizarPasta(dados) {
     }
     nome = nome || (lido && lido.nome) || null;
     numero = numero || (lido && lido.numero) || null;
-    if (!nome) throw new Error('Falta o nome do aluno: não o achei no cabeçalho («Nome - número») das páginas; usa --nome "Nome Completo"');
-    if (!numero) throw new Error('Falta o número do aluno: não o achei no cabeçalho («Nome - número») das páginas; usa --numero N');
+    if (!nome) throw new Error('Falta o nome do aluno: não está no cabeçalho («Nome - número») das páginas; usa --nome "Nome Completo"');
+    if (!numero) throw new Error('Falta o número do aluno: não está no cabeçalho («Nome - número») das páginas; usa --numero N');
     const alunoLido = { nome: !dados.nome, numero: !dados.numero };
     const descobertos = originais.flatMap(([f, t]) => descobrirDocentes(t, /\.json$/i.test(f) ? 'json' : 'html'));
     const todos = juntarNomes(docentes, descobertos);
@@ -279,7 +279,7 @@ function anonimizarPasta(dados) {
     const resultado = [], problemas = [];
     for (const [f, original] of originais) {
         if (/\.json$/i.test(f)) {
-            for (const c of camposDoFeedPorLer(original)) problemas.push(`${f}: campo-do-feed-por-anonimizar «${c.campo}» (${c.eventos} evento${c.eventos === 1 ? '' : 's'}; não sei anonimizá-lo, diz-me a forma)`);
+            for (const c of camposDoFeedPorLer(original)) problemas.push(`${f}: campo-do-feed-por-anonimizar «${c.campo}» (${c.eventos} evento${c.eventos === 1 ? '' : 's'}; falta a forma de o anonimizar)`);
         }
         const texto = anonimizarTexto(original, opcoes);
         for (const r of procurarResiduos(texto, opcoes)) problemas.push(`${f}: ${r.tipo}${r.quem ? ` «${r.quem.join('», «')}»` : ''} (linha ${r.linha})`);
@@ -306,7 +306,7 @@ if (require.main === module) {
         if (ignorados.length) console.log(`Não copiados (de propósito): ${ignorados.join(', ')}`);
         console.log(`Aluno: nome ${alunoLido.nome ? 'lido das páginas' : 'dado por --nome'}, número ${alunoLido.numero ? 'lido das páginas' : 'dado por --numero'} (não se imprimem).`);
         console.log(`Docentes anonimizados: ${docentes.length} (${o.docentes.length} dados com --docente, os outros descobertos nas páginas e nos feeds).`);
-        if (!docentes.length) console.log('Aviso: não achei nenhum docente e não deste nenhum --docente; se houver nomes de docentes no HTML ou no feed, ficaram como estão. Revê antes de fazer commit.');
+        if (!docentes.length) console.log('Aviso: nenhum docente encontrado e não deste nenhum --docente; se houver nomes de docentes no HTML ou no feed, ficaram como estão. Revê antes de fazer commit.');
         console.log('Revê os ficheiros antes de fazer commit: a verificação automática só apanha o que sabe procurar.');
     } catch (err) {
         console.error('Erro:', /** @type {Error} */ (err).message);

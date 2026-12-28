@@ -76,7 +76,7 @@ export async function pedirLigacao(pedido, env) {
         const url = `${new URL(pedido.url).origin}/ligar?codigo=${codigo}`;
         return responder(201, { codigo, pedido: segredo, url, intervalo: INTERVALO_S, expira: VALIDADE_MS / 1000 });
     }
-    return responder(503, { erro: 'não consegui criar o pedido: tenta outra vez' });
+    return responder(503, { erro: 'não foi possível criar o pedido: tenta outra vez' });
 }
 
 /** O pedido pendente com este código, dentro da validade. @param {any} env @param {string} codigo */
@@ -89,7 +89,7 @@ export async function verLigacao(pedido, env) {
     const codigo = codigoLido((await corpoJson(pedido)).codigo);
     if (!codigo) return responder(400, { erro: 'o código tem 8 letras e algarismos, como o terminal o mostra' });
     const l = await pendentePorCodigo(env, codigo);
-    if (!l) return responder(404, { erro: 'não encontrei esse código: pode ter passado dos 10 minutos. Pede outro no terminal.' });
+    if (!l) return responder(404, { erro: 'esse código não existe: pode ter passado dos 10 minutos. Pede outro no terminal.' });
     return responder(200, { codigo, nome: l.nome, criado: l.criado });
 }
 
@@ -103,7 +103,7 @@ export async function confirmarLigacao(pedido, env) {
     const p = await perfil(env, s);
     if (!p || p.estado !== 'aprovado') return responder(403, { erro: 'o teu acesso ainda não foi aprovado' });
     const l = await pendentePorCodigo(env, codigo);
-    if (!l) return responder(404, { erro: 'não encontrei esse código: pode ter passado dos 10 minutos. Pede outro no terminal.' });
+    if (!l) return responder(404, { erro: 'esse código não existe: pode ter passado dos 10 minutos. Pede outro no terminal.' });
     const canais = (Array.isArray(p.canais) ? p.canais : ['beta']).filter((/** @type {string} */ c) => c === 'beta' || c === 'nightly');
     await env.TESTERS.prepare("UPDATE ligacoes SET estado = 'confirmada', email = ?1, canais = ?2, conta = ?3 WHERE pedido_sha256 = ?4 AND estado = 'pendente'")
         .bind(String(p.email || s.email).toLowerCase(), canais.join(','), s.id, l.pedido_sha256).run();

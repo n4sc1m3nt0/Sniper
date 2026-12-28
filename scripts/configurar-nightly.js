@@ -43,7 +43,7 @@ function configurarNightly({ raiz = path.join(__dirname, '..'), correr = correrD
     for (const p of passos) {
         const r = correr(p.cmd, p.args, { cwd: p.cwd || raiz, input: p.input });
         if (r.status !== 0) throw new Error(`não foi possível gravar ${p.o}: ${(r.stderr || '').trim().slice(0, 300)}. O instalar.sh ficou como estava; corre outra vez.`);
-        log(`[nightly] gravei ${p.o}.`);
+        log(`[nightly] gravado: ${p.o}.`);
     }
     fs.writeFileSync(instalador, novo);
     log('[nightly] a chave pública nova está no instalar.sh (CHAVE_NIGHTLY): faz commit e push dela.');
