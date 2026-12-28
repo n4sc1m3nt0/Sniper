@@ -78,7 +78,7 @@ test('563: quando saem as turmas avisa uma vez, mesmo sem notificações configu
         /** @type {string[]} */
         const avisos = [];
         let entrega = false;
-        const vigiar = () => vigiarLeituras({ config: {}, pasta: m.pasta, agora: () => AMANHA, ler: leitura(depois), soPublicacoes: true, avisar: async (_c, titulo, corpo) => { avisos.push(`${titulo}\n${corpo}`); return entrega; } });
+        const vigiar = () => vigiarLeituras({ config: {}, pasta: m.pasta, agora: () => AMANHA, ler: leitura(depois), semVagas: true, avisar: async (_c, titulo, corpo) => { avisos.push(`${titulo}\n${corpo}`); return entrega; } });
         assert.equal((await vigiar()).guardado, false);
         entrega = true;
         assert.equal((await vigiar()).guardado, true);
@@ -89,12 +89,12 @@ test('563: quando saem as turmas avisa uma vez, mesmo sem notificações configu
     } finally { m.fim(); }
 });
 
-test('563: a verificação diária só fala de publicações; as vagas são de outra ferramenta', async () => {
+test('563: a verificação diária não fala de vagas; essas são de outra ferramenta', async () => {
     const m = mundo();
     try {
         guardarRetrato(retrato(uc({ turmas: [{ ...turma('TP1'), vagas: 0, estado: 'sem-vagas' }] })), { pasta: m.pasta, agora: HOJE });
         const config = { notificacao: { ativa: true }, unidadesCurriculares: [{ codigo: '01000068', nome: 'Álgebra', opcoes: ['TP1'] }] };
-        const pedir = (/** @type {boolean} */ so) => vigiarLeituras({ config, pasta: m.pasta, agora: () => AMANHA, ler: leitura(retrato(uc({}))), soPublicacoes: so, avisar: async () => false });
+        const pedir = (/** @type {boolean} */ so) => vigiarLeituras({ config, pasta: m.pasta, agora: () => AMANHA, ler: leitura(retrato(uc({}))), semVagas: so, avisar: async () => false });
         assert.ok((await pedir(false)).alertas.length > 0, 'o vigia de sempre continua a avisar da vaga');
         assert.deepEqual((await pedir(true)).alertas, []);
     } finally { m.fim(); }
@@ -134,7 +134,7 @@ test('563: três dias seguidos sem conseguir ler avisam uma vez, para o silênci
     }
 });
 
-test('563: publicado tudo, a verificação desliga-se sozinha; com algo por publicar ou o aviso por entregar, continua', async () => {
+test('563, R566: abertas as inscrições, a verificação desliga-se sozinha; com o aviso por entregar, continua', async () => {
     const m = mundo();
     try {
         ativar(m.sistema);
@@ -143,9 +143,10 @@ test('563: publicado tudo, a verificação desliga-se sozinha; com algo por publ
         await correr(HOJE, {});
         assert.ok(fs.existsSync(m.plist));
         guardarRetrato(depois, { pasta: m.pasta, agora: AMANHA });
-        assert.equal((await correr(AMANHA, { alertas: [{ motivo: 'turmas-publicadas' }], guardadoMotivo: 'aviso-nao-entregue' })).terminou, false);
+        const abertas = new Date('2027-02-02T12:00:00Z');
+        assert.equal((await correr(abertas, { alertas: [{ motivo: 'turmas-publicadas' }], guardadoMotivo: 'aviso-nao-entregue' })).terminou, false);
         assert.ok(fs.existsSync(m.plist), 'o aviso ainda não chegou');
-        assert.equal((await correr(AMANHA, {})).terminou, true);
+        assert.equal((await correr(abertas, {})).terminou, true);
         assert.equal(fs.existsSync(m.plist), false);
     } finally { m.fim(); }
 });

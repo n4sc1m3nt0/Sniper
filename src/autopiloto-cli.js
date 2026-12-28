@@ -19,7 +19,7 @@ const { lerPreferenciasSimples, juntarPreferencias, lerDocentesDoPasso, juntarDo
 const { preferenciasDoCenario } = require('./cenarios');
 const { lerHoraHManual } = require('./horaHManual');
 const { CODIGO_DE_CADEIRA } = require('./datasLista');
-const { porPublicar, ativar, lerVerificacao } = require('./verificacaoDiaria');
+const { aAcompanhar, ativar, lerVerificacao } = require('./verificacaoDiaria');
 const { lerUltimoRetrato } = require('./retratosGuardados');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
 
@@ -85,11 +85,10 @@ function preferenciasDoConfig(caminho = caminhoConfig()) {
 /** R563 (D492): corre-se da pasta do sniper, num Mac? Só aí se ativa a verificação diária (um teste corre noutra pasta). */
 const podeVerificar = () => fs.existsSync('src/verificacao-diaria-cli.js') && lerVerificacao().disponivel;
 
-/** Depois do «sim»: com algo por publicar, a verificação diária fica ativa. Não conseguir ativá-la não estraga a configuração guardada. */
+/** Depois do «sim»: a verificação diária fica ativa até as inscrições abrirem (R566). Não conseguir ativá-la não estraga a configuração guardada. */
 function linhasDaVerificacao() {
     if (!podeVerificar()) return [];
-    const falta = porPublicar(lerUltimoRetrato().retrato, new Date());
-    if (!falta.turmas.length && !falta.datas.length) return [];
+    if (!aAcompanhar(lerUltimoRetrato().retrato, new Date())) return [];
     return [ativar().ok ? 'Verificação diária: ativa.' : 'Verificação diária: não foi possível ativá-la.'];
 }
 
@@ -136,8 +135,7 @@ async function main(argv = process.argv.slice(2)) {
         const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log, renovar: entrar }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes'), ...(cenarioPedido ? { cenario: cenarioPedido } : {}) });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
-        const falta = resultado.estado === 'ok' && podeVerificar() ? porPublicar(resultado.retrato, new Date()) : null;
-        if (falta && (falta.turmas.length || falta.datas.length)) console.log('Ao guardar, fica ativa uma consulta diária ao InforEstudante (só leitura), com notificação quando houver publicações.'); // R563
+        if (resultado.estado === 'ok' && podeVerificar() && aAcompanhar(resultado.retrato, new Date())) console.log('Ao guardar, fica ativa uma consulta diária ao InforEstudante (só leitura) até à abertura das inscrições, com notificação se houver publicações ou alterações.'); // R563, R566
         if (resultado.estado === 'ok') for (const linha of linhasDoDiff(diffDaProposta(/** @type {any} */ (resultado.proposta)))) console.log(linha); // I4b-2b: o que o «sim» mudaria
         if (resultado.estado !== 'ok') process.exitCode = 1;
     } finally {

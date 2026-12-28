@@ -1,4 +1,6 @@
 'use strict';
+const { resumoSlots } = require('./horarios');
+
 /**
  * I6a (C3.10): a diferença entre duas leituras da plataforma (dois retratos de `src/retrato.js`), pura e sem browser nem ficheiros.
  * Diz o que mudou (datas, UCs, turmas, vagas, estado, horário). Não decide o que é um alerta: isso é a I6b, que cruza isto com as escolhas
@@ -21,6 +23,21 @@
 
 /** Estados cuja mudança importa por si (os outros dois, livre e sem-vagas, já são a mudança de vagas). */
 const ESTADOS_QUE_CONTAM = new Set(['escolhida', 'sem-coluna']);
+
+/**
+ * R566 (D498): as horas da semana mudaram? O resumo («seg 9:00–11:00») muda também quando uma leitura apanha mais semanas do que a outra, por isso
+ * só contam as semanas que as duas leram. Sem aulas em comum, vale o resumo.
+ * @param {import('./retrato').TurmaDoRetrato} antes @param {import('./retrato').TurmaDoRetrato} agora
+ */
+function mudouDeHoras(antes, agora) {
+    if (antes.horario === agora.horario) return false;
+    const [a, b] = [antes.eventos ?? [], agora.eventos ?? []];
+    if (!a.length || !b.length) return true;
+    const de = Math.max(...[a, b].map(l => Math.min(...l.map(e => e.inicio))));
+    const ate = Math.min(...[a, b].map(l => Math.max(...l.map(e => e.fim))));
+    const [ra, rb] = [a, b].map(l => resumoSlots(l.filter(e => e.inicio >= de && e.fim <= ate)));
+    return (!ra && !rb) || ra !== rb;
+}
 
 /** @param {unknown} r @returns {r is RetratoLido} */
 const retratoValido = r => Boolean(r) && typeof r === 'object' && Array.isArray(/** @type {any} */ (r).ucs);
@@ -81,7 +98,7 @@ function compararRetratos(anterior, atual) {
                 alteracoes.push({ tipo: 'estado', uc: uc.codigo, turma: codigo, de: v.estado, para: t.estado });
             }
             if (v.horario && t.horario) {
-                if (v.horario !== t.horario) alteracoes.push({ tipo: 'horario', uc: uc.codigo, turma: codigo, de: v.horario, para: t.horario });
+                if (mudouDeHoras(v, t)) alteracoes.push({ tipo: 'horario', uc: uc.codigo, turma: codigo, de: v.horario, para: t.horario });
             } else if (Boolean(v.horario) !== Boolean(t.horario)) avisos.push({ uc: uc.codigo, turma: codigo, motivo: 'horario-sem-par' });
         }
         for (const codigo of turmasAntes.keys()) if (!turmasAgora.has(codigo)) alteracoes.push({ tipo: 'turma-removida', uc: uc.codigo, turma: codigo });

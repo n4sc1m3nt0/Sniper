@@ -1,7 +1,7 @@
 'use strict';
 /**
- * R563 (D492): a verificação diária. Enquanto houver turmas, horários ou datas de inscrição por publicar no semestre a preparar, um agente do
- * launchd (macOS) lê a conta uma vez por dia, só para ler, e avisa quando saem. Publicado tudo, desliga-se sozinha. Nunca grava nada no site.
+ * R563 (D492), R566 (D498): a verificação diária. Até abrirem as inscrições do semestre a preparar, um agente do launchd (macOS) lê a conta uma vez
+ * por dia, só para ler, e avisa do que foi publicado e do que mudou nas turmas escolhidas. Abertas as inscrições, desliga-se sozinha. Nunca grava nada no site.
  *
  * O agente acorda três vezes por dia: uma leitura boa chega, as outras servem para repetir uma que falhou (sem rede, conta em uso). Um login recusado
  * não se repete no mesmo dia, para não bloquear a conta. Tudo o que toca no sistema entra por `sistema`, para se testar sem mexer em nada.
@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { ucsDoAlvo, tiposDaUC } = require('./situacao');
+const { ucsDoAlvo, tiposDaUC, faseDaUC } = require('./situacao');
 const { fraseDaLeitura } = require('./motivosDaLeitura');
 const { lerUltimoRetrato, pastaDosRetratos } = require('./retratosGuardados');
 const { caminhoEstavelDoNode } = require('./caminhoDoNode');
@@ -46,6 +46,14 @@ function porPublicar(retrato, agora) {
         turmas: doAlvo.filter(u => !(u.turmas ?? []).length || tiposDaUC(u).semHorario.length > 0).map(u => u.nome),
         datas: doAlvo.filter(u => !u.inicio).map(u => u.nome)
     };
+}
+
+/** R566: ainda há o que acompanhar: algo por publicar, ou inscrições do semestre a preparar por abrir. @param {any} retrato @param {Date} agora */
+function aAcompanhar(retrato, agora) {
+    const ucs = /** @type {any[]} */ (Array.isArray(retrato?.ucs) ? retrato.ucs : []);
+    const alvo = new Set(ucsDoAlvo(ucs, agora));
+    const falta = porPublicar(retrato, agora);
+    return falta.turmas.length > 0 || falta.datas.length > 0 || ucs.some(u => alvo.has(u.codigo) && faseDaUC(u, agora) === 'por-abrir');
 }
 
 const xml = (/** @type {string} */ t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -167,20 +175,19 @@ async function verificar({ vigiar, avisar, sistema = sistemaReal(), pasta = past
     const ultima = { dia, estado: motivo === null ? 'ok' : 'falhou', motivo: motivo?.slice(0, 200) ?? null, repetir: porEntregar || (motivo !== null && !LOGIN_RECUSADO.test(motivo)), diasSemLer };
     garantirPastaPrivada(pasta);
     escreverPrivado(path.join(pasta, FICHEIRO), `${JSON.stringify(ultima)}\n`);
-    log(`${agora().toISOString()} ${motivo === null ? `leitura concluída; publicações novas: ${r.alertas.length}` : `leitura sem sucesso: ${fraseDaLeitura(motivo)}`}`);
+    log(`${agora().toISOString()} ${motivo === null ? `leitura concluída; novidades: ${r.alertas.length}` : `leitura sem sucesso: ${fraseDaLeitura(motivo)}`}`);
     if (diasSemLer === DIAS_ATE_AVISAR && anterior?.dia !== dia) { // o silêncio não pode parecer «sem novidades»
         await avisar('sniper: verificação diária sem leitura', /agendador/i.test(motivo ?? '')
-            ? 'A verificação diária está suspensa enquanto o agendador estiver ativo. Consulta no InforEstudante se já foram publicadas as turmas em falta.'
+            ? 'A verificação diária está suspensa enquanto o agendador estiver ativo. Até lá, confirma no InforEstudante as turmas, os horários e as datas.'
             : 'Há três dias que não é possível ler o InforEstudante. Abre o sniper e confirma as credenciais e a ligação.');
     }
     if (motivo !== null || porEntregar) return { estado: motivo === null ? 'ok' : 'falhou', terminou: false };
     const { retrato } = lerUltimoRetrato({ pasta });
-    if (!retrato?.ucs?.length) return { estado: 'ok', terminou: false }; // R564: sem cadeiras guardadas não se sabe se está tudo publicado
-    const falta = porPublicar(retrato, agora());
-    if (falta.turmas.length || falta.datas.length) return { estado: 'ok', terminou: false };
-    log('Está tudo publicado: a verificação diária terminou.');
+    if (!retrato?.ucs?.length) return { estado: 'ok', terminou: false }; // R564: sem cadeiras guardadas não se sabe se já terminou
+    if (aAcompanhar(retrato, agora())) return { estado: 'ok', terminou: false };
+    log('As inscrições já abriram: a verificação diária terminou.');
     desativar(sistema);
     return { estado: 'ok', terminou: true };
 }
 
-module.exports = { ETIQUETA, porPublicar, gerarPlist, ativar, desativar, lerVerificacao, textoDaVerificacao, verificar, lerComRede, sistemaReal };
+module.exports = { ETIQUETA, porPublicar, aAcompanhar, gerarPlist, ativar, desativar, lerVerificacao, textoDaVerificacao, verificar, lerComRede, sistemaReal };

@@ -3,6 +3,7 @@
 // com a ligação deste computador (R530; até à R529, a chave), guardada em ~/.config/sniper/acesso.json.
 // 1. Junta o que ajuda a perceber um problema: a versão, o canal, o sistema, o Node, o fim do agendador.log, os ficheiros de estado e,
 //    desde a R550, as duas últimas inscrições, o último resultado e a última procura de vaga (de outputs/).
+//    Leva também o último relatório de compatibilidade (R566); com `so`, vai só esse ficheiro.
 //    Nunca lê as credenciais, o ficheiro da sessão nem o config.json (que tem o tópico do ntfy).
 // 2. Tira o que identifica: o nome e o número do cabeçalho do site, qualquer número com 9 ou mais algarismos, os emails, os caminhos da
 //    tua casa, o nome do utilizador e da máquina, e os segredos dos URLs (fica só o caminho nos do site da UC, só o domínio nos outros).
@@ -18,7 +19,7 @@ const { lerAcesso } = require('./ligar.js');
 
 const LINHAS_DO_REGISTO = 200;
 const LINHAS_DO_PRINCIPIO = 40;
-const MAX_POR_FICHEIRO = 60 * 1024; // em carateres: nove destes cabem no 1 MB que o site aceita
+const MAX_POR_FICHEIRO = 60 * 1024; // em carateres: dez destes cabem no 1 MB que o site aceita
 const FICHEIROS = ['agendador.log', 'cli.log', 'estado.json', 'agendador.estado.json', 'prontidao.estado.json']; // R522: o cli.log tem os erros que a CLI mostrou
 const CABECALHO = /^[ \t]*(\p{L}[\p{L}'.\- ]*?\p{L})[ \t]+-[ \t]+\d{7,}/gmu;
 const EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[A-Za-z]{2,}/g;
@@ -61,6 +62,12 @@ function registosDaInscricao(raiz) {
     return /** @type {[string, string][]} */ ([['inscricao.log', ultima], ['inscricao-anterior.log', anterior], ['resultado.json', doMaisRecente('resultado')[0]], ['vagas.log', doMaisRecente('caca')[0]]].filter(([, f]) => f));
 }
 
+/** R566: o relatório de compatibilidade mais recente (o nome leva o dia). @param {string} raiz @returns {[string, string][]} */
+function ultimoRelatorio(raiz) {
+    const [ultimo] = ficheirosDeSaida(raiz, /^compatibilidade-\d{4}-\d\d-\d\d\.txt$/).sort((a, b) => path.basename(b).localeCompare(path.basename(a)));
+    return ultimo ? [['compatibilidade.txt', ultimo]] : [];
+}
+
 /** O fim de um ficheiro: as últimas linhas do registo, ou os últimos bytes. @param {string} caminho @param {string} nome */
 function lerFim(caminho, nome) {
     let t = fs.readFileSync(caminho, 'utf8');
@@ -76,14 +83,15 @@ function lerFim(caminho, nome) {
 }
 
 /**
- * @param {{ raiz: string, casa?: string, agora?: Date, chave?: string, acesso?: { canal: string } | null }} p
+ * @param {{ raiz: string, casa?: string, agora?: Date, chave?: string, acesso?: { canal: string } | null, so?: string, relatorios?: string }} p `so`: só este ficheiro; `relatorios`: a pasta que tem o outputs/ do relatório
  */
-function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chave, acesso = null }) {
+function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chave, acesso = null, so, relatorios = raiz }) {
     const quem = { casa, utilizador: os.userInfo().username, maquina: os.hostname(), chave };
     const versao = (/export const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(raiz, 'version.mjs'), 'utf8')) || [])[1] || '?';
     /** @type {Record<string, string>} */
     const ficheiros = {};
-    for (const [nome, caminho] of [...FICHEIROS.map(n => [n, path.join(raiz, n)]), ...registosDaInscricao(raiz)]) {
+    for (const [nome, caminho] of [...FICHEIROS.map(n => [n, path.join(raiz, n)]), ...registosDaInscricao(raiz), ...ultimoRelatorio(relatorios)]) {
+        if (so && nome !== so) continue;
         if (fs.existsSync(caminho)) ficheiros[nome] = limpar(lerFim(caminho, nome), quem);
     }
     const d = {
@@ -99,13 +107,13 @@ function montarDiagnostico({ raiz, casa = os.homedir(), agora = new Date(), chav
 
 /**
  * @param {{ raiz?: string, casa?: string, env?: Record<string, string | undefined>, escrever?: (t: string) => void,
- *   perguntar: (pergunta: string) => Promise<string>, pedir?: typeof fetch, agora?: Date }} p
+ *   perguntar: (pergunta: string) => Promise<string>, pedir?: typeof fetch, agora?: Date, acesso?: { canal: string, segredo: string } | null, so?: string, relatorios?: string }} p
  * @returns {Promise<{ enviado: boolean, codigo?: string }>}
  */
-async function enviarDiagnostico({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, escrever = t => console.log(t), perguntar, pedir = fetch, agora = new Date() }) {
-    const acesso = lerAcesso(casa);
+async function enviarDiagnostico({ raiz = path.join(__dirname, '..'), casa = os.homedir(), env = process.env, escrever = t => console.log(t), perguntar, pedir = fetch, agora = new Date(), acesso = lerAcesso(casa), so, relatorios }) {
     if (!acesso) throw new Error('o envio de diagnósticos é só para os beta testers (inscreve-te em https://rodrigonascimento.dev/testers). Se precisas de ajuda, escreve ao dono.');
-    const d = montarDiagnostico({ raiz, casa, agora, chave: acesso.segredo, acesso });
+    const d = montarDiagnostico({ raiz, casa, agora, chave: acesso.segredo, acesso, so, relatorios });
+    if (so && !d.ficheiros[so]) throw new Error('o ficheiro a enviar não foi encontrado.');
     const texto = JSON.stringify(d, null, 2);
     escrever(texto);
     escrever('');

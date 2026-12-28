@@ -120,7 +120,10 @@ test('D8: `npm run compatibilidade` contra o mock escreve o relatório em output
     // a verificação de que o relatório só escreve em outputs/ olhar só para o que o Sniper escreve (visto no CI, que agora tem o browser).
     const xdg = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-d8-xdg-'));
     try {
-        const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'compatibilidade-cli.js')], { cwd: pastaD8, env: { ...env, HOME: pastaD8, XDG_CACHE_HOME: path.join(xdg, 'cache'), XDG_CONFIG_HOME: path.join(xdg, 'config') }, encoding: 'utf8', timeout: 90000 });
+        const casa = path.join(xdg, 'casa'); // R566: um computador ligado a uma conta de beta tester; responde «não», nada sai
+        fs.mkdirSync(path.join(casa, '.config', 'sniper'), { recursive: true });
+        fs.writeFileSync(path.join(casa, '.config', 'sniper', 'acesso.json'), JSON.stringify({ canal: 'beta', token: 'x'.repeat(32) }));
+        const r = spawnSync(process.execPath, [path.join(RAIZ, 'src', 'compatibilidade-cli.js')], { input: 'não\n', cwd: pastaD8, env: { ...env, HOME: casa, XDG_CACHE_HOME: path.join(xdg, 'cache'), XDG_CONFIG_HOME: path.join(xdg, 'config') }, encoding: 'utf8', timeout: 90000 });
         assert.equal(r.status, 0, r.stdout + r.stderr);
         const saidas = path.join(pastaD8, 'outputs');
         const ficheiro = fs.readdirSync(saidas).find(f => /^compatibilidade-\d{4}-\d{2}-\d{2}\.txt$/.test(f));
@@ -130,6 +133,7 @@ test('D8: `npm run compatibilidade` contra o mock escreve o relatório em output
         assert.match(texto, /Formas de turma que o sniper não conhece: nenhuma\./);
         for (const uc of ucs) assert.ok(!texto.includes(uc.nome) && !texto.includes(uc.codigo), 'o relatório tem uma UC do aluno');
         assert.match(r.stdout, /Relatório escrito em .*compatibilidade-/);
+        assert.match(r.stdout, /"compatibilidade\.txt": "Relatório de compatibilidade[\s\S]*Escreve «sim» para enviar[\s\S]*Nada foi enviado\./);
         assert.deepEqual(fs.readdirSync(pastaD8).sort(), ['outputs'], 'o relatório só escreve em outputs/ (nem a proposta, nem a configuração)');
     } finally {
         fs.rmSync(pastaD8, { recursive: true, force: true });

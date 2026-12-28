@@ -47,7 +47,7 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
     if (chave === 'turmas' && turmasPeloIA && !janela) return ['Enter abre o iA: lê as tuas UCs e propõe as turmas.', 'À mão (avançado): npm run configurar, fora desta CLI.'];
     if (chave === 'turmas') return !comTurmas ? ['Não há leitor das turmas neste ecrã.'] : janela ? ['Perto da hora H as turmas não se mexem.', 'Voltam a abrir-se depois da ronda.'] : ['Enter abre a escolha de turmas.', 'Só se grava a tua ordem quando carregas g; nada vai para o site.'];
     if (chave === 'vagas') return !vagas ? ['Abre-se quando tiveres turmas escolhidas.'] : janela ? ['Perto da hora H isto não se mexe.', 'Volta a abrir-se depois da ronda.'] : ['Enter escolhe o que fazer às vagas.', 'Se alguma UC ficar por inscrever, o sniper pode avisar-te ou inscrever-te quando abrir uma vaga.'];
-    if (chave === 'verificacao') return !verificacao ? ['Disponível apenas no macOS.'] : ['Enter ativa ou desativa.', 'Uma consulta por dia (só leitura), com notificação quando forem publicadas turmas, horários ou datas.'];
+    if (chave === 'verificacao') return !verificacao ? ['Disponível apenas no macOS.'] : ['Enter ativa ou desativa.', 'Uma consulta por dia (só leitura), até abrirem as inscrições: notifica publicações e alterações nas turmas escolhidas.'];
     if (!comAutomacao && comDiaD) return ['Enter abre o guia do dia D.', 'Neste computador o sniper corre num terminal que deixas aberto.'];
     return comAutomacao
         ? ['Enter abre o plano do agente.', 'Mostra o que muda no computador antes de instalar.']

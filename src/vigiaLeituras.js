@@ -17,6 +17,7 @@ const { classificarAlteracoes } = require('./alertasDoVigia');
 const { guardarRetrato, lerUltimoRetrato, pastaDosRetratos } = require('./retratosGuardados');
 const { enviarPush } = require('./notificacoes');
 const { alertasDePublicacao } = require('./alertasDePublicacao');
+const { efeitoNaProposta } = require('./efeitoNaProposta');
 
 /** @type {Record<string, string>} */
 const FRASES = {
@@ -31,8 +32,25 @@ const FRASES = {
     'horarios-publicados': 'foram publicados os horários; corre o iA outra vez para atualizar o horário'
 };
 
+/** R563: as vagas são da caça às vagas; a verificação diária só fala do que muda a proposta. */
+const DE_VAGAS = new Set(['vaga-na-escolhida', 'vaga-numa-alternativa', 'vaga-numa-melhor', 'escolhida-fechou']);
+
+const curta = (/** @type {{ dia: string, hora: string }} */ d) => `${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)} às ${d.hora}`;
+
+/** R566 (D498): o que mudou e o que isso faz à proposta, a seguir à frase do alerta. @param {any} a */
+function pormenorDoAviso(a) {
+    const de = (/** @type {string} */ campo) => (a.alteracoes ?? []).find((/** @type {any} */ x) => x.tipo === 'data' && x.campo === campo);
+    if (a.motivo === 'datas-mudaram') {
+        const [inicio, fim] = [de('inicio'), de('fim')];
+        const partes = [...(inicio ? [inicio.para ? `abertura a ${curta(inicio.para)}` : 'abertura sem data'] : []), ...(!inicio && fim ? [fim.para ? `fim a ${curta(fim.para)}` : 'fim sem data'] : [])];
+        return `${partes.length ? ` (${partes.join(', ')})` : ''}${inicio?.para ? '; corre o iA para atualizar a hora H' : ''}`;
+    }
+    const horario = a.motivo === 'escolhida-mudou-horario' ? (a.alteracoes ?? []).find((/** @type {any} */ x) => x.tipo === 'horario') : null;
+    return `${horario ? ` (${horario.de} → ${horario.para})` : ''}${a.efeito ? `. ${a.efeito}` : ''}`;
+}
+
 /** Uma linha por alerta, só com o código da UC. @param {import('./alertasDoVigia').Alerta} a */
-const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'vaga-numa-melhor' ? `abriu vaga numa turma que preferias à tua${a.tua ? ` (${a.tua})` : ''}; trocar é contigo, o sniper não troca sozinho` : a.motivo === 'datas-publicadas' ? `foram publicadas as datas das inscrições (abertura a ${a.abre}); corre o iA outra vez` : FRASES[a.motivo] ?? a.motivo}`;
+const textoDoAviso = (/** @type {any} */ a) => `UC ${a.uc}${a.turma ? ` ${a.turma}` : ''}: ${a.motivo === 'vaga-numa-melhor' ? `abriu vaga numa turma que preferias à tua${a.tua ? ` (${a.tua})` : ''}; trocar é contigo, o sniper não troca sozinho` : a.motivo === 'datas-publicadas' ? `foram publicadas as datas das inscrições (abertura a ${a.abre}); corre o iA outra vez` : `${FRASES[a.motivo] ?? a.motivo}${pormenorDoAviso(a)}`}`;
 
 /** @param {any} config */
 const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notificacao?.email?.ativo);
@@ -40,9 +58,9 @@ const pushLigado = config => Boolean(config?.notificacao?.ativa || config?.notif
 /**
  * @param {{ fonte?: import('./lerPlataforma').FonteDeLeitura, config: any, pasta?: string, agora?: () => Date,
  *   ler?: typeof lerPlataforma, avisar?: (config: any, titulo: string, corpo: string, log?: (m: string) => void) => Promise<boolean>,
- *   agendadorAtivo?: () => { ativo: boolean, pid?: number }, log?: (m: string) => void, soPublicacoes?: boolean }} opcoes `soPublicacoes` (R563): só o que o site publicou, avisado mesmo sem notificações configuradas (o `avisar` trata do resto)
+ *   agendadorAtivo?: () => { ativo: boolean, pid?: number }, log?: (m: string) => void, semVagas?: boolean }} opcoes `semVagas` (R563, R566): a verificação diária: tudo menos as vagas, avisado mesmo sem notificações configuradas (o `avisar` trata do resto)
  */
-async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora = () => new Date(), ler = lerPlataforma, avisar = enviarPush, agendadorAtivo, log = () => {}, soPublicacoes = false }) {
+async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora = () => new Date(), ler = lerPlataforma, avisar = enviarPush, agendadorAtivo, log = () => {}, semVagas = false }) {
     const leitura = await ler({ fonte, agora, ...(agendadorAtivo ? { agendadorAtivo } : {}) });
     const vazio = { estado: leitura.estado, motivo: leitura.motivo ?? null, lidoEm: leitura.lidoEm, primeira: false, baseMotivo: /** @type {string | null} */ (null),
         alertas: /** @type {import('./alertasDoVigia').Alerta[]} */ ([]), registo: /** @type {any[]} */ ([]), naoVerificadas: /** @type {any[]} */ ([]), avisos: /** @type {any[]} */ ([]),
@@ -55,11 +73,12 @@ async function vigiarLeituras({ fonte, config, pasta = pastaDosRetratos(), agora
         const c = classificarAlteracoes({ diferenca: compararRetratos(base.retrato, leitura.retrato), retrato: leitura.retrato, retratoAnterior: base.retrato, config });
         // R526: o que o site publicou para o semestre a preparar; uma data publicada substitui o «mudaram as datas» da mesma UC
         const publicados = alertasDePublicacao({ retratoAnterior: base.retrato, retrato: leitura.retrato, agora: agora() });
-        const doConfig = c.alertas.filter(a => !(a.motivo === 'datas-mudaram' && publicados.some(p => p.uc === a.uc && p.motivo === 'datas-publicadas')));
-        Object.assign(vazio, { primeira: c.primeira, alertas: [...(soPublicacoes ? [] : doConfig), .../** @type {any[]} */ (publicados)], registo: c.registo, naoVerificadas: c.naoVerificadas, avisos: c.avisos });
+        const doConfig = c.alertas.filter(a => !(a.motivo === 'datas-mudaram' && publicados.some(p => p.uc === a.uc && p.motivo === 'datas-publicadas')) && !(semVagas && DE_VAGAS.has(a.motivo)))
+            .map(a => { const efeito = efeitoNaProposta({ alerta: a, config, retrato: leitura.retrato, retratoAnterior: base.retrato }); return efeito ? { ...a, efeito } : a; });
+        Object.assign(vazio, { primeira: c.primeira, alertas: [...doConfig, .../** @type {any[]} */ (publicados)], registo: c.registo, naoVerificadas: c.naoVerificadas, avisos: c.avisos });
     }
 
-    const comAviso = soPublicacoes || pushLigado(config);
+    const comAviso = semVagas || pushLigado(config);
     if (vazio.alertas.length && comAviso) {
         const titulo = `sniper: ${vazio.alertas.length} ${vazio.alertas.length === 1 ? 'alerta' : 'alertas'}`;
         try { vazio.avisado = Boolean(await avisar(config, titulo, vazio.alertas.map(textoDoAviso).join('\n'), log)); } catch (_) { vazio.avisado = false; }

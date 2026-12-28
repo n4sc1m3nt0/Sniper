@@ -1,6 +1,6 @@
 /**
  * `npm run verificacao-diaria`: mostra se a verificação diária está ativa e pergunta se se muda. `-- --ativar` e `-- --desativar` mudam sem perguntar.
- * `--correr` é o que o agente do Mac chama: lê a conta (só leitura) e avisa se saíram turmas, horários ou datas. A lógica está em `src/verificacaoDiaria.js`.
+ * `--correr` é o que o agente do Mac chama: lê a conta (só leitura) e avisa do que foi publicado e do que mudou nas turmas escolhidas. A lógica está em `src/verificacaoDiaria.js`.
  */
 require('dotenv').config();
 const readline = require('node:readline/promises');
@@ -25,7 +25,7 @@ async function correr() {
     const avisar = async (/** @type {any} */ config, /** @type {string} */ titulo, /** @type {string} */ corpo) => (await enviarPush(config, titulo, corpo, console.log)) || avisarNoMac(titulo, corpo);
     setTimeout(() => { console.error('A leitura excedeu 12 minutos e foi interrompida.'); process.exit(1); }, LIMITE_MS).unref();
     await verificar({
-        vigiar: () => lerComRede(() => lerEVigiar({ avisar, soPublicacoes: true, log: () => {} })),
+        vigiar: () => lerComRede(() => lerEVigiar({ avisar, semVagas: true, log: () => {} })),
         avisar: async (titulo, corpo) => {
             let config = {};
             try { config = lerConfig(); } catch { /* sem configuração fica a notificação do Mac */ }
@@ -47,7 +47,7 @@ async function principal(argv = process.argv.slice(2), { sistema = sistemaReal()
     if (argv.includes('--ativar')) { mudar(true); return; }
     if (argv.includes('--desativar')) { mudar(false); return; }
     escrever(`Verificação diária: ${textoDaVerificacao(estado)}.`);
-    escrever('Uma vez por dia, com o Mac ligado, o sniper consulta o InforEstudante (só leitura) e envia uma notificação quando são publicadas turmas, horários ou datas de inscrição. Termina quando estiver tudo publicado e fica suspensa enquanto o agendador estiver ativo.');
+    escrever('Uma vez por dia, com o Mac ligado, o sniper consulta o InforEstudante (só leitura) e envia uma notificação quando são publicadas turmas, horários ou datas de inscrição, ou quando uma turma escolhida muda de horário ou desaparece. Termina quando as inscrições abrirem e fica suspensa enquanto o agendador estiver ativo.');
     if (!estado.disponivel) return;
     const resposta = String(await perguntar(`Pretendes ${estado.ativa ? 'desativá-la' : 'ativá-la'}? (sim/não) `)).trim().toLowerCase();
     if (resposta === 'sim') mudar(!estado.ativa);

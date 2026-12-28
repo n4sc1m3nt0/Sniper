@@ -114,15 +114,19 @@ const MOTIVOS_DE_FORA = {
     'inscricoes-fechadas': { frase: 'inscrições encerradas', passo: null }, // R525
     'sem-pagina': { frase: 'não foi possível ler a página', passo: 'Uma página não foi lida: corre o iA outra vez; se voltar a acontecer, o site pode ter mudado: escolhe essa UC à mão no site.' },
     'sem-turmas': { frase: 'ainda não foram publicadas turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
-    'pagina-desconhecida': { frase: 'o formato da página não foi reconhecido', passo: 'Página não reconhecida: corre o iA outra vez; se se repetir, escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R562
+    'pagina-desconhecida': { frase: 'o formato da página não foi reconhecido', passo: 'Página não reconhecida: corre o iA outra vez; se se repetir, escolhe essas turmas à mão no site.' }, // R562
     'sem-horario': { frase: 'ainda não foram publicados horários', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
-    'horario-desconhecido': { frase: 'o formato dos horários não foi reconhecido', passo: 'Horários não reconhecidos: escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R564
+    'horario-desconhecido': { frase: 'o formato dos horários não foi reconhecido', passo: 'Horários não reconhecidos: escolhe essas turmas à mão no site.' }, // R564
     'turmas-sem-horario': { frase: 'sem horário publicado', passo: null },
     'turmas-desconhecidas': { frase: 'algumas turmas não foram reconhecidas; confirma no InforEstudante', passo: null },
     'nome-repetido': { frase: 'há outra cadeira com o mesmo nome nesta proposta', passo: 'Duas cadeiras com o mesmo nome: trata de uma com o iA e da outra à mão no site.' },
     'sem-ligacao': { frase: 'sem ligação para inscrição na lista do site', passo: 'Sem ligação para inscrição: confirma no InforEstudante se a inscrição nessa cadeira depende da secretaria.' },
     'tipo-sem-perfil': { frase: 'o formato dos códigos das turmas não foi reconhecido', passo: 'Códigos não reconhecidos: escolhe essas turmas à mão no ecrã Turmas.' }
 };
+/** R566 (D499): o que o sniper não soube ler. O relatório de compatibilidade mostra a forma, sem dados pessoais. */
+const POR_RECONHECER = new Set(['pagina-desconhecida', 'horario-desconhecido', 'tipo-sem-perfil', 'turmas-desconhecidas']);
+const linhasDoRelatorioSugerido = (/** @type {ResultadoDoAutopiloto} */ r) => ((r.proposta?.excluidas ?? []).some(x => POR_RECONHECER.has(x.motivo))
+    ? ['Há formatos não reconhecidos: o comando /compatibilidade descreve-os num relatório sem dados pessoais, que podes enviar.'] : []);
 const maiuscula = (/** @type {string} */ t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fraseDeFora = (/** @type {string} */ motivo) => MOTIVOS_DE_FORA[motivo]?.frase ?? `motivo desconhecido (${umaLinha(motivo)})`;
 
@@ -217,7 +221,7 @@ function linhasDoAutopiloto(r) {
     const doCenario = /** @type {any} */ (r).cenario ? [`Cenário: ${/** @type {any} */ (r).cenario}.`] : []; // R526 (item 2)
     const doCalendario = r.calendario ? [`Calendário do horário proposto: ${NOME_DO_ICS} (abre-o para o juntar ao teu calendário).`] : []; // R526 (item 11)
     const doEnsaio = r.ensaio ? ['Para ensaiar o dia D com estas UCs (no mock, sem tocar no site): sniper ensaio.'] : []; // R526 (item 7)
-    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasQueAlternam(r), ...linhasDasTurmas(r), ...linhasDasDeFora(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...linhasDoRelatorioSugerido(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasQueAlternam(r), ...linhasDasTurmas(r), ...linhasDasDeFora(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
 /** Um número no nome, romano ou não: fica inteiro na sigla («Clínica VII», «Opção 12»). */

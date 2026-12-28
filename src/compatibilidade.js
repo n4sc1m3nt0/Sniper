@@ -35,6 +35,19 @@ function formaDoCodigo(codigo) {
 /** Uma forma que o sniper sabe ler: o tipo (letras maiúsculas, às vezes juntas por «/») seguido do número (Beta D6). @param {string} codigo */
 const formaConhecida = codigo => codigosNoTexto(codigo)[0] === codigo && TIPO_DE_TURMA.test(tipoTurma(codigo));
 
+/** R566: um período de sempre lê-se tal e qual; outro texto só mostra a forma. @param {string} regime */
+const formaDoRegime = regime => (!regime ? 'por preencher' : /^(?:Anual|\d\.º (?:Bimestre|Trimestre|Quadrimestre|Semestre))$/i.test(regime) ? regime : formaDoCodigo(regime));
+/** R566: «N com 8 algarismos», ou a forma e o comprimento. @param {string} codigo */
+const formaDaCadeira = codigo => (/^\d+$/.test(codigo) ? `N com ${codigo.length} algarismos` : `${formaDoCodigo(codigo)} com ${codigo.length} caracteres`);
+
+/** @param {string[]} valores @returns {Record<string, number>} */
+function contagemDe(valores) {
+    /** @type {Record<string, number>} */
+    const n = {};
+    for (const v of valores) n[v] = (n[v] ?? 0) + 1;
+    return n;
+}
+
 /** @param {Record<string, number>} contagem */
 const listaDeContagem = contagem => Object.entries(contagem).map(([chave, n]) => `${chave} ×${n}`).join(', ');
 
@@ -49,7 +62,8 @@ function linhasDoRelatorio(retrato, proposta, { versao, hoje }) {
     const numeroPorNome = new Map(retrato.ucs.map((u, i) => [u.nome, `UC ${i + 1}`]));
     const linhas = [
         `Relatório de compatibilidade do sniper (v${versao}, ${hoje}). Sem nomes, códigos de UC, docentes, ids nem horários: só a forma do que o site mostrou.`,
-        `UCs na lista: ${retrato.ucs.length}; com página lida: ${retrato.ucs.filter(u => u.pagina).length}; sem turmas: ${retrato.ucs.filter(u => u.pagina && u.turmas.length === 0).length}.`
+        `UCs na lista: ${retrato.ucs.length}; com página lida: ${retrato.ucs.filter(u => u.pagina).length}; sem turmas: ${retrato.ucs.filter(u => u.pagina && u.turmas.length === 0).length}.`,
+        ...(retrato.ucs.length ? [`Códigos de cadeira: ${listaDeContagem(contagemDe(retrato.ucs.map(u => formaDaCadeira(u.codigo))))}.`, `Períodos: ${listaDeContagem(contagemDe(retrato.ucs.map(u => formaDoRegime(u.regime))))}.`] : [])
     ];
     /** @type {string[]} */
     const desconhecidas = [];
@@ -68,7 +82,7 @@ function linhasDoRelatorio(retrato, proposta, { versao, hoje }) {
         }
         const n = u.turmas.length;
         linhas.push(n === 0 ? `${nome}: página lida; 0 turmas.`
-            : `${nome}: página lida; ${n} turma${n === 1 ? '' : 's'} (${listaDeContagem(formas)}); estados: ${listaDeContagem(estados)}; com id ${u.turmas.filter(t => t.id).length}; com horário ${u.turmas.filter(t => t.eventos.length > 0).length}.`);
+            : `${nome}: página lida; ${n} turma${n === 1 ? '' : 's'} (${listaDeContagem(formas)}); tipos no site: ${listaDeContagem(contagemDe(u.turmas.map(t => formaDoCodigo(t.tipo ?? '') || '?')))}; estados: ${listaDeContagem(estados)}; com id ${u.turmas.filter(t => t.id).length}; com horário ${u.turmas.filter(t => t.eventos.length > 0).length}.`);
     });
     linhas.push(`Formas de turma que o sniper não conhece: ${desconhecidas.length ? desconhecidas.join(', ') : 'nenhuma'}.`);
     const avisos = retrato.avisos.map(a => `${numero.get(a.uc) ?? (a.uc ? 'UC ?' : 'sem UC')} ${a.campo} ${a.motivo}${typeof a.n === 'number' ? ` (${a.n})` : ''}${a.turma ? ` ${formaDoCodigo(a.turma)}` : ''}`);

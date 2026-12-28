@@ -99,6 +99,7 @@
     "src/vigia-plataforma-cli.js",
     "src/verificacao-diaria-cli.js",
     "src/verificacaoDiaria.js",
+    "src/efeitoNaProposta.js",
     "src/vigiaLeituras.js",
     "src/cicloDeInscricao.js",
     "src/hostGuard.js",
