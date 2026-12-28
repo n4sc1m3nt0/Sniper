@@ -38,7 +38,7 @@ test('acaoDaTecla: `a` já não abre a automação (R325, U15b): abre-se pela li
 });
 
 test('acaoDaTecla: com a automação aberta nenhuma tecla é do anfitrião (nem `q` nem Esc)', () => {
-    for (const t of ['q', '?', 'd', ':', 't', 'e', 'a', 's']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'automacao', comAutomacaoTecla: true }), null, t);
+    for (const t of ['q', '?', 'd', '/', 't', 'e', 'a', 's']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'automacao', comAutomacaoTecla: true }), null, t);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'automacao', comAutomacaoTecla: true }), null);
 });
 
@@ -293,7 +293,7 @@ test('o rodapé nunca traz `a automação` (R325, U15b), e a 80×24 o `q` manté
     const { EcraEstado } = await import('../src/app.js');
     const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
     const quadro = (colunas, linhas, vivas) => { const r = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas, linhas, vivas })); const q = semCor(r.lastFrame()); r.unmount(); return q; };
-    const todas = new Set(['?', 'd', ':', 'q', 't', 'e', 'a']);
+    const todas = new Set(['?', 'd', '/', 'q', 't', 'e', 'a']);
     assert.doesNotMatch(quadro(100, 30, undefined), /a automação/);
     assert.doesNotMatch(quadro(80, 24, todas), /a automação/);
     assert.match(quadro(80, 24, todas), /q sair \(o bot continua\)/);

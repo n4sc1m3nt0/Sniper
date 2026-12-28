@@ -112,7 +112,7 @@ test('encaminhamento: nas boas-vindas Enter continua, s salta, q e Esc saem (é 
     assert.equal(acaoDaTecla({ tecla: 's', chave: {}, ecra: 'boas-vindas' }), 'saltar');
     assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'boas-vindas' }), 'sair');
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'boas-vindas' }), 'sair', 'R204 (D191, D225): o Esc já não é ignorado');
-    for (const [tecla, chave] of [['?', {}], ['d', {}], [':', {}], ['x', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'boas-vindas' }), null, tecla);
+    for (const [tecla, chave] of [['?', {}], ['d', {}], ['/', {}], ['x', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'boas-vindas' }), null, tecla);
 });
 
 test('encaminhamento: no arranque Enter continua e q sai; o Esc volta às boas-vindas se houve, senão sai; o `s` e o resto não fazem nada', () => {
@@ -120,7 +120,7 @@ test('encaminhamento: no arranque Enter continua e q sai; o Esc volta às boas-v
     assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'arranque' }), 'sair');
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque', comBoasVindas: true }), 'voltar-boas-vindas', 'R204 (D191, D225)');
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque' }), 'sair', 'sem boas-vindas atrás (--arranque) o Esc fecha, como no estado');
-    for (const [tecla, chave] of [['s', {}], ['?', {}], [':', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'arranque' }), null, tecla);
+    for (const [tecla, chave] of [['s', {}], ['?', {}], ['/', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'arranque' }), null, tecla);
 });
 
 async function comApp(props, corpo) {
@@ -155,7 +155,7 @@ test('App: com só `arranque` (--arranque) abre no arranque; sem nenhum dos dois
 });
 
 test('App: durante o primeiro arranque o `?`, o `d` e o `:` não abrem nada por cima (o Esc já não é ignorado: R204)', () => comApp(tudo, async ({ lastFrame, stdin }) => {
-    for (const t of ['?', 'd', ':']) { stdin.write(t); await esperar(60); }
+    for (const t of ['?', 'd', '/']) { stdin.write(t); await esperar(60); }
     assert.match(texto(lastFrame()), /Página 1 de 4/);
 }));
 

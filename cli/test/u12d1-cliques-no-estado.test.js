@@ -72,7 +72,7 @@ async function montar(props = {}) {
 }
 
 test('clicar em `?`, `d` e `:` abre o mesmo ecrã que a tecla (o quadro é igual)', async () => {
-    for (const tecla of ['?', 'd', ':']) {
+    for (const tecla of ['?', 'd', '/']) {
         const a = await montar();
         await a.clicar(tecla);
         const porClique = a.instancia.lastFrame();

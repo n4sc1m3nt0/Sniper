@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R163 (D178, D179, T2): os detalhes («d») e a paleta de comandos («:») no aspeto da CLI.
+// R163 (D178, D179, T2): os detalhes («d») e a paleta de comandos («/») no aspeto da CLI.
 // A paleta só lista, pesquisa e mostra o comando (D103): nunca o executa. Os detalhes só mostram o que o ecrã de estado já leu.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -149,35 +149,35 @@ test('App: `d` abre os detalhes e volta ao estado com `d` ou Esc, sem sair da ap
     assert.equal(texto(lastFrame()), antes);
 }));
 
-test('App: `:` abre a paleta; o `q` escreve na pesquisa em vez de sair; Esc fecha', () => comApp(async ({ lastFrame, stdin }) => {
+test('App: `/` abre a paleta; o `q` escreve na pesquisa em vez de sair; Esc fecha', () => comApp(async ({ lastFrame, stdin }) => {
     const antes = texto(lastFrame());
-    stdin.write(':');
+    stdin.write('/');
     await esperar();
     assert.match(texto(lastFrame()), /Comandos/);
     stdin.write('q');
     await esperar();
-    assert.match(texto(lastFrame()), /: q▏/);
+    assert.match(texto(lastFrame()), /\/ q▏/);
     stdin.write('\u001B');
     await esperar(80);
     assert.equal(texto(lastFrame()), antes);
 }));
 
-test('App: na paleta, Enter pede o comando escolhido a quem o corre, e a interface fecha (R532)', async () => {
+test('App: na paleta, Enter pede o comando escolhido a quem o corre, sem fechar a interface (R558)', async () => {
     const pedidos = [];
-    const app = render(h(App, { caminhos, correrComando: p => pedidos.push(p) }));
+    const app = render(h(App, { caminhos, lancarComando: p => { pedidos.push({ nome: p.nome, argumentos: p.argumentos }); return { responder() {}, parar() {} }; } }));
     try {
-        app.stdin.write(':');
+        app.stdin.write('/');
         await esperar();
         for (const t of 'estado') app.stdin.write(t);
         await esperar();
         app.stdin.write('\r');
-        await esperar();
+        for (let i = 0; i < 300 && !pedidos.length; i++) await esperar(10); // R558: espera pelo pedido, e não um tempo fixo
         assert.deepEqual(pedidos, [{ nome: 'estado', argumentos: [] }]);
     } finally { app.unmount(); }
 });
 
 test('App: sem quem corra os comandos (o --demo), o Enter da paleta não faz nada', () => comApp(async ({ lastFrame, stdin }) => {
-    stdin.write(':');
+    stdin.write('/');
     await esperar();
     stdin.write('\r');
     await esperar();
@@ -207,20 +207,20 @@ test('reduzirPaleta: ← → mexem o cursor, escreve-se e apaga-se onde ele est�
 
 test('paleta: o cursor desenha-se onde está', () => {
     const t = texto(paleta({ texto: 'abc', cursor: 1, indice: 0 }));
-    assert.match(t, /: a▏bc/);
+    assert.match(t, /\/ a▏bc/);
 });
 
 test('App: colar na pesquisa da paleta entra limpo (sem mudanças de linha) e o Enter do colado não mostra comando', () => comApp(async ({ lastFrame, stdin }) => {
-    stdin.write(':');
+    stdin.write('/');
     await esperar();
     stdin.write(COLAR(' est\r\nado \n'));
     await esperar(80);
-    assert.match(texto(lastFrame()), /: estado▏/, 'colado limpo, cursor no fim');
+    assert.match(texto(lastFrame()), /\/ estado▏/, 'colado limpo, cursor no fim');
     assert.doesNotMatch(texto(lastFrame()), /Corre noutro terminal/, 'o Enter do colado não mostra o comando');
     stdin.write('\u001B[D'); stdin.write('\u001B[D');
     await esperar(80);
-    assert.match(texto(lastFrame()), /: esta▏do/);
+    assert.match(texto(lastFrame()), /\/ esta▏do/);
     stdin.write('\u0015');
     await esperar(80);
-    assert.match(texto(lastFrame()), /: ▏do/);
+    assert.match(texto(lastFrame()), /\/ ▏do/);
 }));

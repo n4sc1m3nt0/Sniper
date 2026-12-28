@@ -92,12 +92,12 @@ test('ajuda: os pontos são minutos antes da hora H (D172) e a prontidão distin
 });
 
 test('ajuda: só lista as teclas que funcionam hoje, e cada uma vem da mesma lista que o rodapé', () => {
-    assert.deepEqual([...TECLAS_VIVAS].sort(), [':', '?', 'd', 'q', '↑↓']); // R207 (U5b): ↑↓ escolhem o alvo
+    assert.deepEqual([...TECLAS_VIVAS].sort(), ['/', '?', 'd', 'q', '↑↓']); // R207 (U5b): ↑↓ escolhem o alvo
     const t = texto(ajuda('simulacao'));
     assert.match(t, /↑↓ +escolhe o alvo/);
     assert.match(t, /\? +ajuda/);
     assert.match(t, /d +detalhes/);
-    assert.match(t, /: +comandos/);
+    assert.match(t, /\/ +comandos/);
     assert.match(t, /q +sair \(o bot continua\)/);
     assert.match(t, /Esc +fecha a ajuda/);
     for (const prometida of [/e +ensaio/, /t +turmas/]) assert.doesNotMatch(t, prometida, String(prometida));
@@ -107,11 +107,11 @@ test('rodapé do App: só mostra as teclas vivas; o EcraEstado puro continua a m
     const app = render(h(App, {}));
     try {
         const rodape = texto(app.lastFrame()).split('\n').at(-1);
-        assert.match(rodape, /\? ajuda.*d detalhes.*: comandos.*q sair \(o bot continua\)/);
+        assert.match(rodape, /\? ajuda.*d detalhes.*\/ comandos.*q sair \(o bot continua\)/);
         for (const prometida of ['e ensaio', 't turmas']) assert.ok(!rodape.includes(prometida), `${prometida} ainda não faz nada`);
     } finally { app.unmount(); }
     const puro = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 100, linhas: 30 }));
-    assert.match(texto(puro.lastFrame()).split('\n').at(-1), /d detalhes.*: comandos.*e ensaio/);
+    assert.match(texto(puro.lastFrame()).split('\n').at(-1), /d detalhes.*\/ comandos.*e ensaio/);
 });
 
 test('App: `?` abre a ajuda, `?` volta a fechá-la, e o estado volta igual', () => comApp(async ({ lastFrame, stdin }) => {
@@ -157,15 +157,15 @@ test('encaminhamento (acaoDaTecla): com um ecrã aberto o Esc fecha-o e o `q` sa
     assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: 'ajuda' }), 'alternar-ajuda');
     assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: null }), 'alternar-detalhes');
     assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'detalhes' }), 'alternar-detalhes');
-    assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: null }), 'abrir-paleta');
+    assert.equal(acaoDaTecla({ tecla: '/', chave: {}, ecra: null }), 'abrir-paleta');
 });
 
 test('encaminhamento (acaoDaTecla): da ajuda e dos detalhes passa-se de um ao outro e à paleta (D184, R179); com a paleta aberta todas as teclas são da pesquisa, o `q` também', () => {
     assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'ajuda' }), 'alternar-detalhes');
     assert.equal(acaoDaTecla({ tecla: '?', chave: {}, ecra: 'detalhes' }), 'alternar-ajuda');
-    assert.equal(acaoDaTecla({ tecla: ':', chave: {}, ecra: 'ajuda' }), 'abrir-paleta');
+    assert.equal(acaoDaTecla({ tecla: '/', chave: {}, ecra: 'ajuda' }), 'abrir-paleta');
     assert.equal(acaoDaTecla({ tecla: 'd', chave: {}, ecra: 'turmas' }), null, 'com as turmas a meio nada abre por cima (N4)');
-    for (const tecla of ['q', 'd', '?', ':', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'paleta' }), 'paleta-tecla', tecla);
+    for (const tecla of ['q', 'd', '?', '/', 'x']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'paleta' }), 'paleta-tecla', tecla);
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'paleta' }), 'paleta-tecla');
     assert.equal(acaoDaTecla({ tecla: '', chave: { upArrow: true }, ecra: 'paleta' }), 'paleta-tecla');
 });
@@ -179,17 +179,17 @@ test('encaminhamento (acaoDaTecla): as setas só mudam o estado sem ecrã aberto
 });
 
 test('ajuda (R182): com as teclas vivas todas, a secção Teclas lista a `e` (ensaio) e a `c`, mas nunca a `t` nem a `a` (R325, U15b), na ordem do rodapé', () => {
-    const vivas = ['?', 'd', ':', 'e', 't', 'a', 'c', 'q'];
+    const vivas = ['?', 'd', '/', 'e', 't', 'a', 'c', 'q'];
     const t = painel(texto(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(vivas) })).lastFrame()));
     const seccao = t.slice(t.indexOf('Teclas'), t.search(/Esc +fecha a ajuda/)); // o rodapé também diz «e ensaio»: só conta a secção
     const listadas = seccao.split('\n').slice(1).map(l => l.trim().match(/^(\S+)\s{2,}\S/)?.[1]).filter(Boolean);
-    assert.deepEqual(listadas, ['?', 'd', ':', 'e', 'c', 'q'], 'cada tecla viva, uma vez, na ordem do rodapé, sem `t` nem `a`');
+    assert.deepEqual(listadas, ['?', 'd', '/', 'e', 'c', 'q'], 'cada tecla viva, uma vez, na ordem do rodapé, sem `t` nem `a`');
     assert.match(seccao, /e +ensaio/);
     assert.doesNotMatch(seccao, /a +automação|t +turmas/);
 });
 
 test('ajuda (R182): uma tecla que não está viva (sem ensaio, sem automação) continua a não ser prometida', () => {
-    const t = painel(texto(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', ':', 't', 'q']) })).lastFrame()));
+    const t = painel(texto(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', '/', 't', 'q']) })).lastFrame()));
     const seccao = t.slice(t.indexOf('Teclas'), t.search(/Esc +fecha a ajuda/));
     assert.doesNotMatch(seccao, /t +turmas/, 'R325: nunca, nem viva');
     assert.doesNotMatch(seccao, /e +ensaio/);

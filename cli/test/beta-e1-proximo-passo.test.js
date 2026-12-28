@@ -76,7 +76,7 @@ test('E1 (U4): a entrada lê «há turmas» e passa-o ao `--texto` e à App', as
 });
 
 test('E1 (U10): o rodapé só diz «(o bot continua)» com o bot a correr', () => {
-    const vivas = new Set(['?', 'd', ':', 'e', 'i', 'c', 'q']);
+    const vivas = new Set(['?', 'd', '/', 'e', 'i', 'c', 'q']);
     const q = botACorrer => teclasDoRodape({ janela: false, vivas, botACorrer }).teclas.find(([t]) => t === 'q')?.[1];
     assert.equal(q(true), 'sair (o bot continua)');
     assert.equal(q(false), 'sair');
@@ -92,7 +92,7 @@ test('E1 (U10): o estado real sabe se o bot está a correr: à espera, sim; term
 });
 
 test('E1 (U10): no ecrã, «sem dados» diz «q sair»; com o bot a correr, «q sair (o bot continua)»', () => {
-    const vivas = new Set(['?', 'd', ':', 'q']);
+    const vivas = new Set(['?', 'd', '/', 'q']);
     const quadro = estado => semCor(render(h(EcraEstado, { estado, vivas, colunas: 120, linhas: 34 })).lastFrame());
     const semDados = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
     assert.match(quadro({ ...semDados, botACorrer: false }), /q sair(?! \(o bot)/);

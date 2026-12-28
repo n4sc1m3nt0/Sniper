@@ -80,7 +80,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 - **Cabeçalho:** nome, versão, modo (D90), contexto do ecrã (por exemplo «Autopiloto · passo 2 de 5»), hora e desvio do relógio do servidor quando for relevante.
 - **Corpo:** painéis com borda arredondada e um título; no máximo duas colunas.
 - **Ajuda:** no modo guiado, um painel «Porquê isto?» com uma ou duas frases.
-- **Barra de estado:** as teclas do ecrã e `? ajuda · d detalhes · : comandos`.
+- **Barra de estado:** as teclas do ecrã e `? ajuda · d detalhes · / comandos`.
 - **Tamanhos:** a partir de 100 colunas, duas colunas; entre 70 e 99, uma coluna; abaixo de 70 ou 20 linhas, modo compacto (sem painel de ajuda, mensagem a pedir mais espaço se nem assim couber). Redesenha ao redimensionar.
 
 ## Modo (D90)
@@ -130,7 +130,7 @@ Barra de progresso (com número ao lado), lista de estados, lista de escolha, ca
 
 ## Para quem sabe (D95)
 
-Modo guiado por omissão: explicações curtas por passo e o painel «Porquê isto?». Em qualquer ecrã: `?` ajuda, `d` painel de detalhes técnicos (pedidos, códigos, registo), `:` paleta de comandos com pesquisa (corre qualquer ação sem passar pelos menus) `--compact` para tirar a ajuda, `--tema claro|escuro` e `--cores 24|256|16|0` para as cores. Cada ação tem o seu comando sem interface (`npm run …`, `--json` onde fizer sentido). Nada existe só na CLI.
+Modo guiado por omissão: explicações curtas por passo e o painel «Porquê isto?». Em qualquer ecrã: `?` ajuda, `d` painel de detalhes técnicos (pedidos, códigos, registo), `/` paleta de comandos com pesquisa (corre qualquer ação sem passar pelos menus) `--compact` para tirar a ajuda, `--tema claro|escuro` e `--cores 24|256|16|0` para as cores. Cada ação tem o seu comando sem interface (`npm run …`, `--json` onde fizer sentido). Nada existe só na CLI.
 
 ## Texto
 
@@ -165,7 +165,8 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 | Estado | é o ecrã de base | `q` ou Esc fecham a app | — |
 | Ajuda | `?` no estado e nos detalhes | `?` ou Esc | — |
 | Detalhes | `d` no estado e na ajuda | `d` ou Esc | — |
-| Paleta | `:` no estado, na ajuda e nos detalhes | Esc (o `q` escreve na pesquisa) | — |
+| Paleta | `/` no estado, na ajuda e nos detalhes (até à R557, `:`) | Esc (o `q` escreve na pesquisa) | — |
+| Comando | Enter na paleta, ou começar a caça às vagas (R558, D486) | Esc volta à paleta (da caça, ao estado); a correr, pergunta e o segundo Esc pára o comando | no `--demo` nada corre |
 | Turmas | Enter na linha Turmas das Configurações quando não há a tecla `i`, ou vindo do controlo manual dela (havendo, a linha abre o ecrã da tecla `i`: beta, decisão 23); sem tecla própria desde a R325 | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
 | Configurar | Enter nas turmas, sem proposta ou com ela ilegível | Esc volta às turmas (e pára o processo); `q` escreve no campo; depois do fim, `q` sai | sem lançador, ou perto da hora H |
 | Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
@@ -237,6 +238,7 @@ Os rodapés dizem o que o Esc faz com uma destas palavras, e só estas. Cada uma
 | `volta` | sai do ecrã para o anterior; não muda nem escreve nada |
 | `volta sem escrever` | o mesmo, quando há uma proposta por escrever: fica por escrever |
 | `cancela e volta` | pára o processo que está a correr (ensaio, `configurar`, leitura do autopiloto) e volta |
+| `pára` | pergunta e, com um segundo Esc, pára o comando que está a correr; o ecrã fica, com o que ele escreveu (R558) |
 | `cancela` | abandona o campo que se estava a preencher (credenciais): nunca guarda o que se escreveu |
 | `mantém` | numa confirmação, fica com o que já existe (credenciais já preenchidas): não substitui |
 | `fecha` | fecha a ajuda e volta ao ecrã por baixo |

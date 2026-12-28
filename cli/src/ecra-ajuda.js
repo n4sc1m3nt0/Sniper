@@ -18,7 +18,7 @@ export const TECLAS = {
     '↑↓': 'escolhe o alvo; no estado o Enter abre o detalhe dele',  // com o iA disponível e fora da hora H diz «abre o iA» (`teclasDaAjuda`)
     '?': 'ajuda',
     d: 'detalhes',
-    ':': 'comandos',
+    '/': 'comandos',
     e: 'ensaio',
     i: 'iA (caminho principal)',  // R348 (A9, D315): o iA é o caminho principal; antes dizia «autopiloto (lê a lista de UCs)'
     r: 'resultado e caça às vagas',
@@ -78,7 +78,7 @@ function PainelDasTeclas({ teclas, janela = false, comRato = false, semDados = f
 }
 
 /** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string>, janela?: boolean, comRato?: boolean, semDados?: boolean, botACorrer?: boolean }} props */
-export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', ':', 'q', '↑↓']), janela = false, comRato = false, semDados = false, botACorrer = true }) {
+export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', '/', 'q', '↑↓']), janela = false, comRato = false, semDados = false, botACorrer = true }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R216 (U6h): duas colunas, como o estado, as turmas e os outros

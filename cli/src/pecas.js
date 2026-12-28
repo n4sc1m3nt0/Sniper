@@ -125,8 +125,8 @@ export function PequenoDemais({ colunas, linhas, q = true }) {
  * (só as vivas; `e` e `t` não se mostram perto da hora H, D160; nunca a do próprio ecrã) e `q sai`.
  * @param {{ vivas?: Set<string>, janela?: boolean, atual: string }} props
  */
-export function RodapeDeLeitura({ vivas = new Set(['?', 'd', ':', 'q']), janela = false, atual }) {
-    const abrem = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['i', 'iA']]
+export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'q']), janela = false, atual }) {
+    const abrem = [['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA']]
         .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 'i')));
     const pares = [['Esc', 'fechar'], ...abrem, ['q', 'sair']];
     return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))));

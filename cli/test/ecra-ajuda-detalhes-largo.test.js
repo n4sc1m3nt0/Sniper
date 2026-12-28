@@ -15,7 +15,7 @@ const limpo = quadro => quadro.replace(/\u001B\[[0-9;]*m/gu, '');
 const linhasDe = quadro => limpo(quadro).split('\n');
 const coluna = (quadro, palavra) => { const l = linhasDe(quadro).find(x => x.includes(palavra)); return l ? l.indexOf(palavra) : -1; };
 const direita = quadro => linhasDe(quadro).map(l => l.slice(71)).join(' ').replace(/\s+/gu, ' ');
-const TODAS = new Set(['?', 'd', ':', 'q', '↑↓', 'e', 't', 'a', 'c']);
+const TODAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 't', 'a', 'c']);
 const ajuda = (colunas = 100, linhas = 30) => render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TODAS })).lastFrame();
 const estado = { ...ESTADOS_DEMO.find(e => e.id === 'incerta') };
 estado.selecionado = estado.alvos.findIndex(a => a.estado === 'incerto');

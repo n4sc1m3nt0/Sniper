@@ -17,7 +17,7 @@ const { EcraEstado } = await import('../src/app.js');
 const AGORA = new Date('2026-12-14T18:26:40.000Z');
 const linha = (msAntes, texto = 'Faltam 90273.0 minutos. A verificar de novo em 30s...') => `${new Date(AGORA.getTime() - msAntes).toISOString()} ${texto}`;
 const semCor = s => s.replace(/\x1b\[[0-9;]*m/g, '');
-const vivas = new Set(['?', 'd', ':', 'q', '↑↓']);
+const vivas = new Set(['?', 'd', '/', 'q', '↑↓']);
 
 test('472: sem estado e com o log escrito há pouco: «agendador a correr sem estado», e o registo mostra as linhas em vez de «sem corrida em curso»', () => {
     const e = estadoReal({ agendador: null, registo: [linha(38_000), linha(8_000)], agora: AGORA, fuso: 'UTC' });

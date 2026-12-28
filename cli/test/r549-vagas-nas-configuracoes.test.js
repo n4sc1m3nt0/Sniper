@@ -142,7 +142,7 @@ test('549: das Configurações abre-se, grava-se com o «sim», e volta-se à li
 });
 
 test('549: no ecrã das vagas as teclas são todas dele: um `q` ou um `?` a meio do «sim» não sai nem abre nada', () => {
-    for (const tecla of ['q', '?', ':', 'i']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'depois-da-hora-h', comAutopiloto: true }), null, tecla);
+    for (const tecla of ['q', '?', '/', 'i']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'depois-da-hora-h', comAutopiloto: true }), null, tecla);
 });
 
 test('549: sem configuração, sem quem a grave ou perto da hora H, a linha diz porquê e não abre', async () => {

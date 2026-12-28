@@ -11,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
-const TECLAS = new Set(['?', 'd', ':', 'q', '↑↓', 'e', 'i', 'c']);
+const TECLAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TECLAS, comRato: true, ...extra })).lastFrame()).split('\n');
 const RATO = 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista';
 const COLUNA = 5; // largura do rótulo da tecla: «Rato» cabe com um espaço

@@ -44,7 +44,7 @@ test('acaoDaTecla: `e` abre o ensaio só no estado, com lançador e fora da jane
 });
 
 test('acaoDaTecla: com o ensaio aberto nenhuma tecla é do anfitrião (nem `q`, nem Esc): o ecrã trata de tudo', () => {
-    for (const t of ['q', '?', 'd', ':', 't', 'e', 'c', 's', 'm']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'ensaio', comEnsaio: true, comTurmas: true }), null, t);
+    for (const t of ['q', '?', 'd', '/', 't', 'e', 'c', 's', 'm']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'ensaio', comEnsaio: true, comTurmas: true }), null, t);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'ensaio', comEnsaio: true }), null);
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'ensaio', comEnsaio: true }), null);
 });

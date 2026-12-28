@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.557 (round 557)
+**Current version:** v2.1.0-beta.558 (round 558)
+
+**Last updated (round 558):** **Os comandos abrem com `/` e correm dentro do sniper aberto**, pedido pelo dono (D486): cada comando tem um ecrã com a saída, um campo para lhe responder e o resultado; o segundo Esc pára-o, e sair do sniper também. A caça às vagas corre da mesma forma. Por publicar. **Open decisions (R558): nenhuma.** **Próxima tarefa:** o dono diz se se publica no beta; depois atualiza, corre o iA, aceita a proposta e repete o ensaio geral.
 
 **Last updated (round 557):** **Planos B que se adaptam na hora, risco com as vagas reais e resistência do plano** (D483 a D485, G19), pedido pelo dono («ao máximo possível»): a proposta guarda todas as turmas que cabem e o config leva os `choques`; à hora salta-se o que choca com o que já se conseguiu. Também: leituras da página com uma só pergunta, caça às vagas sem choques e aviso final com a escolha e o tempo. Só vale numa configuração feita com o iA desta versão. **Publicada no beta** a 27 de dezembro de 2026, com as notas enviadas às 2 contas. **Open decisions (R557): nenhuma.** **Próxima tarefa:** o dono atualiza, corre o iA, aceita a proposta e repete o ensaio geral; depois, a demonstração no site.
 

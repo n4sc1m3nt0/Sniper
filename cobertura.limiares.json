@@ -76,10 +76,10 @@
       "ramos": 100,
       "ramosCobertos": 18
     },
-    "cli/src/correr-no-terminal.js": {
-      "linhas": 96,
-      "ramos": 84.6,
-      "ramosCobertos": 22
+    "cli/src/correr-comando.js": {
+      "linhas": 100,
+      "ramos": 90,
+      "ramosCobertos": 46
     },
     "cli/src/credenciais.js": {
       "linhas": 100,
@@ -130,6 +130,11 @@
       "linhas": 100,
       "ramos": 96.8,
       "ramosCobertos": 536
+    },
+    "cli/src/ecra-comando.js": {
+      "linhas": 100,
+      "ramos": 90,
+      "ramosCobertos": 79
     },
     "cli/src/ecra-configuracoes.js": {
       "linhas": 100,

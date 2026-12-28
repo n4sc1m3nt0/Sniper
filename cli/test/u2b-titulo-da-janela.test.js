@@ -20,7 +20,7 @@ const SEM_CONTROLO = /^[^\u0000-\u001F\u007F-\u009F]+$/u;
 
 test('D196: cada ecrã do quadro tem o título «sniper - <nome>»; o estado (ecra null) é «sniper - Estado»', () => {
     assert.equal(tituloDaJanela({ ecra: null, modo: 'simulacao' }), 'sniper - Estado');
-    const esperados = { ajuda: 'Ajuda', detalhes: 'Detalhes', paleta: 'Paleta', turmas: 'Turmas', configurar: 'Configurar', ensaio: 'Ensaio', autopiloto: 'Autopiloto', automacao: 'Automação', 'dia-d': 'Dia D', resultado: 'Resultado', vagas: 'Caça às vagas', configuracoes: 'Configurações', 'depois-da-hora-h': 'Vagas depois da hora H', credenciais: 'Credenciais', 'boas-vindas': 'Boas-vindas', arranque: 'Arranque' };
+    const esperados = { ajuda: 'Ajuda', detalhes: 'Detalhes', paleta: 'Paleta', comando: 'Comando', turmas: 'Turmas', configurar: 'Configurar', ensaio: 'Ensaio', autopiloto: 'Autopiloto', automacao: 'Automação', 'dia-d': 'Dia D', resultado: 'Resultado', vagas: 'Caça às vagas', configuracoes: 'Configurações', 'depois-da-hora-h': 'Vagas depois da hora H', credenciais: 'Credenciais', 'boas-vindas': 'Boas-vindas', arranque: 'Arranque' };
     assert.equal(MAPA_DE_ECRAS.length, Object.keys(esperados).length + 1, 'um ecrã novo no quadro tem de entrar aqui com o seu título');
     for (const e of MAPA_DE_ECRAS) {
         assert.ok(e.nome && e.nome.trim(), `${e.ecra}: o quadro não dá nome ao ecrã, por isso não há título`);
@@ -60,7 +60,7 @@ test('D196: o App escreve o título quando o ecrã muda (estado, ajuda, detalhes
     const lerTurmas = () => { throw new Error('sem proposta'); }; // a proposta ilegível já é tratada pelo ecrã das turmas
     const { stdin, unmount } = render(h(App, { titulo, lerTurmas, escreverCredenciais: () => {}, relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }) }));
     assert.deepEqual(titulos, ['sniper - Estado'], 'ao montar, o título do estado');
-    for (const [tecla, esperado] of [['?', 'sniper - Ajuda'], ['?', 'sniper - Estado'], ['d', 'sniper - Detalhes'], ['d', 'sniper - Estado'], [':', 'sniper - Paleta'], ['\u001B', 'sniper - Estado'], ['c', 'sniper - Configurações'], ['\u001B[B', 'sniper - Configurações'], ['\u001B[B', 'sniper - Configurações'], ['\u001B[B', 'sniper - Configurações'], ['\r', 'sniper - Turmas']]) {
+    for (const [tecla, esperado] of [['?', 'sniper - Ajuda'], ['?', 'sniper - Estado'], ['d', 'sniper - Detalhes'], ['d', 'sniper - Estado'], ['/', 'sniper - Paleta'], ['\u001B', 'sniper - Estado'], ['c', 'sniper - Configurações'], ['\u001B[B', 'sniper - Configurações'], ['\u001B[B', 'sniper - Configurações'], ['\u001B[B', 'sniper - Configurações'], ['\r', 'sniper - Turmas']]) {
         stdin.write(tecla);
         await pausa(40);
         assert.equal(titulos.at(-1), esperado, `depois de «${tecla === '\u001B' ? 'Esc' : tecla}»`);

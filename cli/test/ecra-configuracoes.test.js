@@ -45,7 +45,7 @@ test('acaoDaTecla: dentro das Configurações só o Esc volta e o `q` sai; as ou
     const a = (tecla, chave = {}) => acaoDaTecla({ tecla, chave, ecra: 'configuracoes', comConfiguracoes: true, comTurmas: true, comEnsaio: true, comAutomacaoTecla: true });
     assert.equal(a('', { escape: true }), 'fechar-ecra');
     assert.equal(a('q'), 'sair');
-    for (const t of ['?', 'd', ':', 't', 'e', 'a', 'c', 's']) assert.equal(a(t), null, t);
+    for (const t of ['?', 'd', '/', 't', 'e', 'a', 'c', 's']) assert.equal(a(t), null, t);
     assert.equal(a('', { return: true }), null);
     assert.equal(a('', { rightArrow: true }), null, 'as setas não mudam o índice do estado por baixo');
 });
@@ -224,7 +224,7 @@ test('app: o modo e a hora H não se mudam por nenhuma tecla, e nada abre por ci
         await m.premir('c');
         await m.premir(BAIXO); // o cursor no modo: as credenciais e a automação abrem com Enter, por isso não se testam aqui
         const antes = m.quadro();
-        for (const t of ['?', 'd', ':', 't', 'e', 'a', 's', ' ', 'g', 'y', 'sim', ENTER]) await m.premir(t);
+        for (const t of ['?', 'd', '/', 't', 'e', 'a', 's', ' ', 'g', 'y', 'sim', ENTER]) await m.premir(t);
         await m.premir(BAIXO); await m.premir(ENTER); // hora H
         assert.match(m.quadro(), /Configurações/, 'continua nas Configurações');
         assert.match(m.quadro(), /Modo.*simulação/);
@@ -240,7 +240,7 @@ test('app: sem leitor das credenciais (o demo) o `c` não faz nada, e não apare
         assert.doesNotMatch(semCor(a.lastFrame()), /Configurações/);
         assert.doesNotMatch(semCor(a.lastFrame()), /c configurações/);
     } finally { a.unmount(); }
-    const ajuda = semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', ':', 'q']) })).lastFrame());
+    const ajuda = semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', '/', 'q']) })).lastFrame());
     assert.doesNotMatch(ajuda, /configurações/);
 });
 
@@ -248,7 +248,7 @@ test('app: sem leitor das credenciais (o demo) o `c` não faz nada, e não apare
 
 test('estado: a 100×30 o rodapé diz `c configurações`; a 80×24, onde já não cabe, a `q` continua à vista e a ajuda diz a `c`', () => {
     const estado = ESTADOS_DEMO.find(e => !e.janela);
-    const vivas = new Set(['?', 'd', ':', 'q', 'e', 't', 'a', 'c']);
+    const vivas = new Set(['?', 'd', '/', 'q', 'e', 't', 'a', 'c']);
     const rodape = (colunas, linhas) => ultimaLinha(render(h(EcraEstado, { estado, vivas, colunas, linhas })).lastFrame());
     assert.match(rodape(120, 34), /c configurações/);
     const curto = rodape(80, 24);

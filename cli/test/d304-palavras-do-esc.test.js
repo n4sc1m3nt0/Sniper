@@ -10,7 +10,7 @@ const ler = url => readFileSync(fileURLToPath(url), 'utf8');
 const doc = ler(new URL('../../docs/DESIGN-CLI.md', import.meta.url));
 
 /** O vocabulário: palavra → o que o Esc faz. A regra escrita nos docs tem de ter exatamente estas entradas. */
-const VOCABULARIO = ['volta', 'volta sem escrever', 'cancela e volta', 'cancela', 'mantém', 'fecha', 'fechar'];
+const VOCABULARIO = ['volta', 'volta sem escrever', 'cancela e volta', 'cancela', 'mantém', 'pára', 'fecha', 'fechar'];
 
 function palavrasUsadas() {
     const usadas = new Map();

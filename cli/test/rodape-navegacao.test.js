@@ -40,7 +40,7 @@ const COM_TUDO = {
 const CASOS = [
     ['o ensaio (aviso)', ['e'], COM_TUDO, /Esc volta/],
     ['a automação', PARA_AUTOMACAO, COM_TUDO, /Esc volta/],
-    ['a paleta', [':'], COM_TUDO, /Esc fecha/],
+    ['a paleta', ['/'], COM_TUDO, /Esc fecha/],
     ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }, /Esc (cancela|mantém)/]
 ];
 
@@ -55,7 +55,7 @@ for (const [nome, teclas, props, voltar] of CASOS) {
 test('o rodapé do estado, perto da hora H, diz porque `e` não abre (a `t` já não existe, R325); fora da hora H não diz nada disso (D184, regra 3)', () => {
     for (const e of ESTADOS_DEMO) {
         for (const [colunas, linhas] of [[140, 30], [100, 30], [80, 24]]) {
-            const rodape = ultimaLinha(render(h(EcraEstado, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', ':', 'q', 'e', 't', 'a']) })).lastFrame());
+            const rodape = ultimaLinha(render(h(EcraEstado, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', '/', 'q', 'e', 't', 'a']) })).lastFrame());
             assert.equal(/só fora da hora H/.test(rodape), Boolean(e.janela), `${e.id} ${colunas}×${linhas}: «${rodape.trim()}»`);
             if (e.janela) assert.match(rodape, /e só fora da hora H/, `${e.id} ${colunas}×${linhas}: nomeia a tecla`);
         }
@@ -88,7 +88,7 @@ const ONDE_O_Q_SAI = [
 const ONDE_SE_ESCREVE = [
     ['o ensaio', ['e'], COM_TUDO],
     ['a automação', PARA_AUTOMACAO, COM_TUDO],
-    ['a paleta', [':'], COM_TUDO],
+    ['a paleta', ['/'], COM_TUDO],
     ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }]
 ];
 

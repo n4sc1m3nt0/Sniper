@@ -58,7 +58,7 @@ const SEM = { utilizador: false, palavraPasse: false };
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
 
 const PURAS = {
-    estado: [() => render(h(EcraEstado, { estado: espera, ...c, vivas: new Set(['?', 'd', ':', 'q']) })).lastFrame(), [['?', 'ajuda'], ['d', 'detalhes'], ['q', 'sair']]],
+    estado: [() => render(h(EcraEstado, { estado: espera, ...c, vivas: new Set(['?', 'd', '/', 'q']) })).lastFrame(), [['?', 'ajuda'], ['d', 'detalhes'], ['q', 'sair']]],
     ajuda: [() => render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', ...c })).lastFrame(), [['Esc', 'fechar'], ['d', 'detalhes'], ['q', 'sair']]],
     detalhes: [() => render(h(EcraDetalhes, { estado: espera, caminhos: {}, ...c })).lastFrame(), [['Esc', 'fechar'], ['?', 'ajuda'], ['q', 'sair']]],
     configuracoes: [() => render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', credenciais: CRED, ...c })).lastFrame(), [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']]],

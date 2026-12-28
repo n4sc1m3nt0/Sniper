@@ -10,7 +10,7 @@ const { teclasDaAjuda, EcraAjuda } = await import('../src/ecra-ajuda.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 
 const semCor = s => s.replace(/\x1b\[[0-9;]*m/g, '');
-const vivas = new Set(['?', 'd', ':', 'q', '↑↓']);
+const vivas = new Set(['?', 'd', '/', 'q', '↑↓']);
 
 test('29: teclasDaAjuda diz «sair» sem bot a correr e «sair (o bot continua)» com ele; por omissão, como antes', () => {
     const q = opcoes => teclasDaAjuda({ teclas: vivas, ...opcoes }).find(([t]) => t === 'q')?.[1];

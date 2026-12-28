@@ -13,7 +13,7 @@ const { teclasDaAjuda, EcraAjuda } = await import('../src/ecra-ajuda.js');
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const ESQUERDA = '\u001B[D';
-const BASE = ['?', 'd', ':', 'q', '↑↓'];
+const BASE = ['?', 'd', '/', 'q', '↑↓'];
 const setas = props => teclasDaAjuda(props).find(([t]) => t === '↑↓')[1];
 
 test('teclasDaAjuda: em SEM DADOS, com as Configurações à mão, o Enter abre os passos por fazer, não o iA', () => {

@@ -1,5 +1,5 @@
-// Paleta de comandos («:») no aspeto da CLI (R163, T2; D178, D179). A lista e a pesquisa estão em `paleta.js` (D104, D105).
-// R532 (D461): o Enter corre o comando escolhido (o App pede-o à entrada, que dá o terminal ao comando e volta no fim). Os comandos
+// Paleta de comandos («/») no aspeto da CLI (R163, T2; D178, D179). A lista e a pesquisa estão em `paleta.js` (D104, D105).
+// R532 (D461): o Enter corre o comando escolhido; desde a R558 (D486), no ecrã dele, dentro do sniper (`ecra-comando.js`). Os comandos
 // com cuidado pedem um segundo Enter, com o aviso à vista. O que se escreve a seguir ao nome de um comando são os argumentos dele.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
@@ -49,7 +49,7 @@ function PainelDoComando({ comando, indice, total, argumentos }) {
         h(Text, { bold: true, color: T.texto, wrap: 'wrap' }, linhaDoComando(comando.nome, argumentos)),
         h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, comando.descricao)),
         ...(comando.cuidado ? [h(Box, { key: 'cuidado', marginTop: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, comando.cuidado))] : []),
-        h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter corre-o aqui: o sniper dá-lhe o terminal e volta quando acabar.')));
+        h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter corre-o aqui, dentro do sniper: vês o que ele escreve e podes responder-lhe.')));
 }
 
 /** @param {{ modo: string, hora?: string, paleta: { texto: string, cursor?: number, indice: number, confirmar?: string | null }, colunas: number, linhas: number, comDesenvolvimento?: boolean }} props */
@@ -69,7 +69,7 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
     const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
     const corpo = [
         h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Comandos', largura: larguraEsq })),
-        linha('pesquisa', h(Text, { color: T.texto }, `: ${paleta.texto.slice(0, paleta.cursor ?? paleta.texto.length)}▏${paleta.texto.slice(paleta.cursor ?? paleta.texto.length)}`)),
+        linha('pesquisa', h(Text, { color: T.texto }, `/ ${paleta.texto.slice(0, paleta.cursor ?? paleta.texto.length)}▏${paleta.texto.slice(paleta.cursor ?? paleta.texto.length)}`)),
         ...(achados.length
             ? achados.slice(inicio, inicio + lugares).map((c, i) => linhaDaLista(c.nome, inicio + i === atual, h(Text, { color: T.marca }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.nome}`), h(Text, { color: c.cuidado ? T.aviso : T.secundario }, c.cuidado ? '  !' : ''), ...(largo ? [] : [h(Text, { color: T.secundario }, `  ${c.descricao}`)])))
             : [linha('nenhum', h(Text, { color: T.aviso }, 'Nenhum comando com esse texto.'))]),
@@ -85,5 +85,5 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
             ? h(Box, { key: 'corpo', paddingRight: 1 }, h(Box, { flexDirection: 'column', width: esq }, ...corpo), h(PainelDoComando, { comando: achados[atual], indice: atual, total: achados.length, argumentos }))
             : h(Box, { key: 'corpo', flexDirection: 'column' }, ...corpo),
         h(Box, { key: 'enche', flexGrow: 1 }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.marca }, 'Ctrl+C'), h(Text, { color: T.secundario }, ' sair   '), h(Text, { color: T.secundario }, 'o comando corre aqui e o sniper volta no fim'))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.marca }, 'Ctrl+C'), h(Text, { color: T.secundario }, ' sair   '), h(Text, { color: T.secundario }, 'o comando corre aqui dentro'))));
 }

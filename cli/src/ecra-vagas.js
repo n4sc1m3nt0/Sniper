@@ -1,5 +1,5 @@
 // R541 (D465): o ecrã da caça às vagas (v, no Resultado). Escolhe-se entre só avisar e inscrever; inscrever pede o «sim» escrito, como tudo o que
-// grava. O ecrã não corre nada: devolve o comando, e a entrada dá-lhe o terminal, como faz à paleta (D461).
+// grava. O ecrã não corre nada: devolve o comando, e a app corre-o no ecrã do comando, como os da paleta (D486).
 import { createElement as h, useReducer } from 'react';
 import { Box, Text, useInput } from 'ink';
 import { ASPETO as T } from './aspeto.js';
@@ -40,7 +40,7 @@ export function EcraVagas({ modo, hora, colunas, linhas, caca }) {
         branco('sp1'),
         ...OPCOES_DA_CACA.map((o, i) => h(Box, { key: o.nome, paddingX: 1 }, h(Box, realce(i === caca.indice), h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, i === caca.indice ? '▌ ' : '  '), h(Text, { color: T.texto, bold: i === caca.indice }, o.nome.padEnd(14)), h(Text, { color: T.secundario }, o.texto))))),
         branco('sp2'),
-        linha('i2', T.secundario, 'Fica a correr neste terminal: deixa-o aberto e o computador ligado. Ctrl+C pára a caça.')
+        linha('i2', T.secundario, 'Corre aqui dentro: deixa o sniper aberto e o computador ligado. Esc duas vezes pára a caça.')
     ] : [
         h(Box, { key: 'p1', paddingX: 1 }, h(Text, { color: real ? T.vermelho : T.dados, wrap: 'wrap' }, ...comIA(real ? 'GRAVAÇÃO REAL: quando abrir uma vaga, o sniper inscreve-te na tua conta sem voltar a perguntar.' : 'SIMULAÇÃO: o sniper diz-te o que faria, mas não grava nada. Quem arma a gravação real é o iA (i).'))),
         linha('p2', T.texto, 'Só nas UCs onde não tens turma, e só nas turmas que escolheste, por essa ordem. Nunca troca uma turma que já tens.'),

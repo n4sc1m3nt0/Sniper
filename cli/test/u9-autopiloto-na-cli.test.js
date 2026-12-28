@@ -28,7 +28,7 @@ test('acaoDaTecla: `i` abre o autopiloto só com lançador e fora da hora H; com
     assert.equal(acaoDaTecla({ tecla: 'i', chave: {}, ecra: null, comAutopiloto: true }), 'abrir-autopiloto');
     assert.equal(acaoDaTecla({ tecla: 'i', chave: {}, ecra: null }), null);
     assert.equal(acaoDaTecla({ tecla: 'i', chave: {}, ecra: null, comAutopiloto: true, janela: true }), null);
-    for (const t of ['q', '?', 'd', ':', 't', 'e', 'c', 'i']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'autopiloto', comAutopiloto: true, comTurmas: true, comEnsaio: true }), null, t);
+    for (const t of ['q', '?', 'd', '/', 't', 'e', 'c', 'i']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'autopiloto', comAutopiloto: true, comTurmas: true, comEnsaio: true }), null, t);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'autopiloto' }), null);
 });
 

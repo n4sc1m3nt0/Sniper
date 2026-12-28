@@ -52,7 +52,7 @@ test('encaminhamento: `c` só abre o fluxo no arranque e só se há como escreve
     assert.equal(acaoDaTecla({ tecla: 'c', chave: {}, ecra: 'arranque', comFluxo: true }), 'abrir-credenciais');
     assert.equal(acaoDaTecla({ tecla: 'c', chave: {}, ecra: 'arranque' }), null, 'sem escritor, o `c` não faz nada');
     for (const ecra of ['boas-vindas', null, 'ajuda', 'detalhes']) assert.equal(acaoDaTecla({ tecla: 'c', chave: {}, ecra, comFluxo: true }), null, String(ecra));
-    for (const [tecla, chave] of [['q', {}], ['', { escape: true }], ['?', {}], ['d', {}], [':', {}], ['c', {}], ['', { return: true }], ['s', {}]]) {
+    for (const [tecla, chave] of [['q', {}], ['', { escape: true }], ['?', {}], ['d', {}], ['/', {}], ['c', {}], ['', { return: true }], ['s', {}]]) {
         assert.equal(acaoDaTecla({ tecla, chave, ecra: 'credenciais', comFluxo: true }), null, tecla || 'Esc/Enter');
     }
 });

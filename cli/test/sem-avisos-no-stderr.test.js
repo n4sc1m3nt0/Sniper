@@ -49,7 +49,7 @@ const CAMINHOS = {
     'estado': [[], {}],
     'ajuda': [['?'], {}],
     'detalhes': [['d'], {}],
-    'paleta': [[':'], {}],
+    'paleta': [['/'], {}],
     'turmas': [['t'], {}],
     'ensaio (bloqueado)': [['e'], {}],
     'ensaio (aviso)': [['e'], SEM_GRUPOS],

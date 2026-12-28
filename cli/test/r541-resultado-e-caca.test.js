@@ -144,9 +144,10 @@ test('541: r abre o resultado no estado, na ajuda e nos detalhes, também perto 
     assert.deepEqual(trilhoDoEcra({ ecra: 'vagas' }), ['Estado', 'Resultado', 'Caça às vagas']);
 });
 
-test('541: na app, r → v → só avisar entrega o comando à entrada, que volta ao estado', async () => {
+test('541: na app, r → v → só avisar corre a caça no ecrã do comando (R558), e o Esc no fim volta ao estado', async () => {
     const pedidos = [];
-    const { stdin, lastFrame } = render(h(App, { lerResultado: () => RESULTADO, guardarCalendario: () => '', correrComando: p => pedidos.push(p) }));
+    let ouvintes = null;
+    const { stdin, lastFrame } = render(h(App, { lerResultado: () => RESULTADO, guardarCalendario: () => '', lancarComando: (p, o) => { pedidos.push({ nome: p.nome, argumentos: p.argumentos }); ouvintes = o; return { responder() {}, parar() {} }; } }));
     await esperar(); stdin.write('r'); await esperar();
     assert.match(lastFrame(), /Resultado/u);
     stdin.write('v'); await esperar();
@@ -154,20 +155,7 @@ test('541: na app, r → v → só avisar entrega o comando à entrada, que volt
     stdin.write('\u001B'); await esperar(120);
     assert.match(lastFrame(), /Tens turma em/u);
     stdin.write('v'); await esperar(); stdin.write('\r'); await esperar();
-    assert.deepEqual(pedidos, [{ nome: 'caca', argumentos: [], voltarAoEstado: true }]);
-});
-
-test('541: depois da caça o sniper abre no estado, e não na paleta', async () => {
-    const tty = () => Object.assign(new EventEmitter(), { isTTY: true, columns: 100, rows: 30, write() { return true; }, setRawMode() {}, resume() {}, pause() {}, setEncoding() {}, ref() {}, unref() {} });
-    const props = [];
-    await executar({
-        argv: [], env: { TERM: 'xterm-256color', COLORTERM: 'truecolor' }, stdin: tty(), stdout: tty(), stderr: tty(), sinais: new EventEmitter(),
-        lerDados: () => ({ erro: null, resumo: { total: 0, itens: [], incertas: [] }, registo: [] }), lerModo: () => null, lerDryRun: () => null,
-        lerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerBoasVindasVistas: () => true, marcarBoasVindasVistas: () => {}, atualizarSozinho: async () => null,
-        renderizar: () => ({ waitUntilExit: async () => { if (props.length === 1) props[0].correrComando({ nome: 'caca', argumentos: [], voltarAoEstado: true }); }, unmount() {} }),
-        criarElementoDaApp: p => { props.push(p); return null; }, correrComandoNoTerminal: async () => ({ codigo: 0 })
-    });
-    assert.equal(props.length, 2);
-    assert.equal(props[1].abrirNaPaleta, false);
-    assert.equal(typeof props[0].lerResultado, 'function');
+    assert.deepEqual(pedidos, [{ nome: 'caca', argumentos: [] }]);
+    ouvintes.aoFim({ codigo: 0 }); await esperar(150); stdin.write('\u001B'); await esperar(150);
+    assert.doesNotMatch(lastFrame(), /Resultado|npm run caca/u);
 });

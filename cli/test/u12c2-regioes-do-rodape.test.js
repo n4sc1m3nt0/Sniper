@@ -50,9 +50,9 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
 }
 
 test('com todas as teclas do modelo: só as que abrem um ecrã têm região, pela ordem; sair e as setas nunca', () => {
-    const todas = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
+    const todas = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
     const regioes = regioesDoRodape({ teclas: todas, x: 2, y: 30, largura: 300 });
-    assert.deepEqual(regioes.map(r => r.id), ['?', 'd', ':', 'e', 'i', 'c'], 'R325 (U15b): `t` e `a` mesmo numa lista dada não são clicáveis');
+    assert.deepEqual(regioes.map(r => r.id), ['?', 'd', '/', 'e', 'i', 'c'], 'R325 (U15b): `t` e `a` mesmo numa lista dada não são clicáveis');
     assert.equal(regiaoEm(regioes, 2, 30), null, 'o ponto onde estaria o ↑↓ não acerta em nada');
     const ultima = regioes.at(-1);
     assert.equal(regiaoEm(regioes, ultima.x + ultima.largura, 30), null, 'o ponto onde está o q não acerta em nada');
@@ -69,7 +69,7 @@ test('perto da hora H as teclas que não abrem (e, t, i) não têm região', asy
 });
 
 test('uma região cortada pela largura do rodapé fica só com o que se vê; a que já não aparece não existe', () => {
-    const teclas = [['?', 'ajuda'], ['d', 'detalhes'], [':', 'comandos']];
+    const teclas = [['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos']];
     // «? ajuda» ocupa 7 colunas, depois 2 de espaço; «d detalhes» começa na coluna 10 (x=1) e ocupa 10.
     const cortada = regioesDoRodape({ teclas, x: 1, y: 5, largura: 14 });
     assert.deepEqual(cortada.map(r => [r.id, r.x, r.largura]), [['?', 1, 7], ['d', 10, 5]], 'o «d detalhes» só mostra 5 colunas');

@@ -33,7 +33,7 @@ for (const ecra of ['ajuda', 'detalhes']) {
         assert.equal(a('t'), null, 'R325 (U15b)');
         assert.equal(a('e'), 'abrir-ensaio');
         assert.equal(a('a'), null, 'R325 (U15b)');
-        assert.equal(a(':'), 'abrir-paleta');
+        assert.equal(a('/'), 'abrir-paleta');
         assert.equal(a('e', { janela: true }), null, 'D160: perto da hora H o ensaio não abre');
         assert.equal(a('q'), 'sair');
         assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra, ...TUDO }), 'fechar-ecra');
@@ -55,7 +55,7 @@ test('acaoDaTecla: os ecrãs com campo de texto ou com estado a meio continuam d
             assert.ok(acao === null || acao === 'paleta-tecla', `${ecra} + ${tecla} → ${acao}`);
         }
     }
-    for (const tecla of ['t', 'e', 'a', 'd', '?', ':']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'turmas', ...TUDO }), null, `turmas + ${tecla} (fica para a N4)`);
+    for (const tecla of ['t', 'e', 'a', 'd', '?', '/']) assert.equal(acaoDaTecla({ tecla, chave: {}, ecra: 'turmas', ...TUDO }), null, `turmas + ${tecla} (fica para a N4)`);
 });
 
 // ---- a app a sério ----
@@ -68,7 +68,7 @@ async function aposTeclas(teclas, props = COM_TUDO) {
     } finally { a.unmount(); }
 }
 
-const DESTINOS = [['e', /Ensaio/], [':', /Comandos/]]; // R325 (U15b): `t` e `a` já não abrem ecrãs
+const DESTINOS = [['e', /Ensaio/], ['/', /Comandos/]]; // R325 (U15b): `t` e `a` já não abrem ecrãs
 for (const [abrir, nome] of [['?', 'a ajuda'], ['d', 'os detalhes']]) {
     for (const [tecla, quadro] of DESTINOS) {
         test(`a app: com ${nome} aberta, «${tecla}» abre o ecrã seguinte sem fechar primeiro`, async () => {
@@ -84,26 +84,26 @@ test('a app: da ajuda `d` abre os detalhes, e dos detalhes `?` abre a ajuda; Esc
 
 // ---- o rodapé diz como abrir os outros ----
 
-const TODAS = new Set(['?', 'd', ':', 'q', 't', 'e', 'a']);
+const TODAS = new Set(['?', 'd', '/', 'q', 't', 'e', 'a']);
 const ajuda = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraAjuda, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, teclas: TODAS, ...extra })).lastFrame());
 const detalhes = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraDetalhes, { estado: ESTADOS_DEMO[0], caminhos: {}, colunas, linhas, vivas: TODAS, ...extra })).lastFrame());
 
 for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
     test(`rodapé da ajuda (${colunas}×${linhas}): Esc fecha e mostra as teclas que abrem os outros ecrãs, sem a sua própria`, () => {
         const r = ajuda({}, colunas, linhas);
-        for (const t of [/Esc fechar/, /d detalhes/, /: comandos/, /e ensaio/]) assert.match(r, t, r);
+        for (const t of [/Esc fechar/, /d detalhes/, /\/ comandos/, /e ensaio/]) assert.match(r, t, r);
         assert.doesNotMatch(r, /\? ajuda|t turmas|a automação/);
     });
     test(`rodapé dos detalhes (${colunas}×${linhas}): Esc fecha e mostra as teclas que abrem os outros ecrãs, sem a sua própria`, () => {
         const r = detalhes({}, colunas, linhas);
-        for (const t of [/Esc fechar/, /\? ajuda/, /: comandos/, /e ensaio/]) assert.match(r, t, r);
+        for (const t of [/Esc fechar/, /\? ajuda/, /\/ comandos/, /e ensaio/]) assert.match(r, t, r);
         assert.doesNotMatch(r, /d detalhes|t turmas|a automação/);
     });
 }
 
 test('rodapé da ajuda e dos detalhes: sem leitor, sem agente ou perto da hora H as teclas que não abrem não se mostram', () => {
     for (const f of [ajuda, detalhes]) {
-        const sem = f(f === ajuda ? { teclas: new Set(['?', 'd', ':', 'q']) } : { vivas: new Set(['?', 'd', ':', 'q']) });
+        const sem = f(f === ajuda ? { teclas: new Set(['?', 'd', '/', 'q']) } : { vivas: new Set(['?', 'd', '/', 'q']) });
         assert.doesNotMatch(sem, /e ensaio|t turmas|a automação/, 'não promete teclas mortas');
         const janela = f({ janela: true });
         assert.doesNotMatch(janela, /e ensaio|t turmas|a automação/, 'perto da hora H o ensaio não aparece, e `t` e `a` nunca');

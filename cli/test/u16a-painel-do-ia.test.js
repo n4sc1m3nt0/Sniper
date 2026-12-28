@@ -38,7 +38,7 @@ test('proximaAjuda: a tecla i só é prometida quando o iA está disponível', (
     assert.doesNotMatch(proximaAjuda({ porConfigurar: [], prontidao: [ok('A')], comAutopiloto: false }), /carrega em i/i);
 });
 
-const quadroCru = (estado, colunas, linhas) => render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', ':', 'q']), colunas, linhas })).lastFrame();
+const quadroCru = (estado, colunas, linhas) => render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', '/', 'q']), colunas, linhas })).lastFrame();
 const TEXTO = 'Falta a conta: carrega em c para a pôr.';
 
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {

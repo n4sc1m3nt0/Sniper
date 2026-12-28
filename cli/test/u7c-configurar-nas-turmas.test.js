@@ -42,7 +42,7 @@ test('o mapa e o trilho conhecem o ecrã «configurar»: título da janela e Est
 });
 
 test('acaoDaTecla: com o `configurar` aberto nenhuma tecla é do anfitrião (nem `q`, nem Esc)', () => {
-    for (const t of ['q', '?', 'd', ':', 't', 'e', 'c', 's']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'configurar', comTurmas: true, comEnsaio: true }), null, t);
+    for (const t of ['q', '?', 'd', '/', 't', 'e', 'c', 's']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ecra: 'configurar', comTurmas: true, comEnsaio: true }), null, t);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'configurar' }), null);
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'configurar' }), null);
 });

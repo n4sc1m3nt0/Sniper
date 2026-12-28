@@ -91,7 +91,7 @@ test('acaoDaTecla: com as turmas abertas nada é do anfitrião (R205: o `q` tamb
     const turmas = { ecra: 'turmas', comTurmas: true };
     assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ...turmas }), null);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ...turmas }), null, 'o Esc volta lá dentro, não fecha a app');
-    for (const t of ['?', 'd', ':', 't', 'c', 's', ' ']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ...turmas }), null, t);
+    for (const t of ['?', 'd', '/', 't', 'c', 's', ' ']) assert.equal(acaoDaTecla({ tecla: t, chave: {}, ...turmas }), null, t);
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ...turmas }), null);
 });
 

@@ -1,6 +1,6 @@
-// Paleta de comandos da tecla «:» (D95, D104, D105). R532 (D461, o dono: «Quero a paleta a correr os comandos todos»): a paleta corre
+// Paleta de comandos da tecla «/» (até à R557, «:») (D95, D104, D105). R532 (D461, o dono: «Quero a paleta a correr os comandos todos»): a paleta corre
 // os comandos, todos os do package.json, dentro do sniper. Substitui a D103 (até à R531 só mostrava o comando para correr noutro
-// terminal). O sniper dá o terminal ao comando e volta no fim (entrada.js). Os que mexem em algo real (gravam inscrições, armam a
+// terminal). Corre no ecrã do comando, sem sair do sniper (R558, D486; `ecra-comando.js`). Os que mexem em algo real (gravam inscrições, armam a
 // gravação, apagam, publicam) pedem um segundo Enter, com o aviso à vista. Um teste obriga a classificar cada script novo.
 
 /**
