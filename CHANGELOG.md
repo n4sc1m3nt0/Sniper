@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Corrido:** `npm run check` inteiro (2159 testes na raiz mais 37 de ponta a ponta, tipos e cobertura) e os 1608 da `cli/`, com a cobertura dela; 18 erros postos de propósito, 17 apanhados e um que não muda o comportamento.
 - **Visto no sniper aberto, em simulação:** o `estado` até ao fim, e o `mock` parado com o Esc e com o Ctrl+C, sem processos esquecidos.
 - **Não corrido:** os comandos que entram na conta, e o `atualizar` a sério por este ecrã.
+- **Publicada no beta** a 28 de dezembro de 2026: assinada e conferida pelo URL público.
 
 ## Round 557 — planos B que se adaptam, risco com as vagas reais e a resistência do plano (v2.1.0-beta.557)
 
