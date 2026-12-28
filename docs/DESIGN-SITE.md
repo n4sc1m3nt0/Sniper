@@ -45,6 +45,8 @@ Um aluno chega, percebe em 30 segundos o que o Sniper faz, **vê-o a funcionar**
 - Se o mockup não se gravar de forma determinística, serve uma **sequência de capturas fixas**; o site não espera por isso.
 - **Por ver:** o peso final dos quadros e se o mockup se grava de forma determinística (R5b).
 
+**(R559, D487) A demonstração viva.** Além do passador do Início, a página `/demonstracao` deixa conduzir o sniper. O motor (`site/src/demonstracao/motor.mjs`) é puro: recebe teclas e a passagem do tempo e devolve as linhas de cada ecrã; `site/src/scripts/demonstracao.ts` só desenha e ouve. Quando um texto da CLI mudar, `cli/test/r559-demonstracao-do-site.test.js` fica vermelho e o motor acerta-se à mão. A barra por baixo do terminal é do site, não da CLI: explica o que se vê e tem os botões. A página não tem campos nem formulários, para ninguém lá escrever a sua conta.
+
 ## 6. A ligação à release
 
 - O site **não guarda a versão**: lê o `latest.json` (assinado) e um `versoes.json` com o histórico e as notas, ambos servidos como assets da release do `sniper-releases`. As notas vêm todas de `docs/releases/vX.Y.Z.md` (D340): o `preparar-release.js` junta-as ao `latest.json` e ao `versoes.json` (R2 do desenho da release).

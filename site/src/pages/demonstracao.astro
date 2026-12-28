@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { ETAPAS } from '../demonstracao/motor.mjs';
+// R559 (D487): o sniper a trabalhar no browser, do assistente de arranque ao resultado. O motor e os textos estão em src/demonstracao/motor.mjs;
+// aqui fica só a moldura. Não há campos nem formulários de propósito: ninguém escreve aqui a sua conta.
+---
+<Base titulo="Demonstração" descricao="Experimenta o sniper no browser, sem instalar: o assistente de arranque, a proposta do iA e a hora H, com dados inventados." pagina="demonstracao">
+<div class="pagina">
+  <h1 class="cabeca-pagina"><span class="brilho">Experimenta sem instalar</span></h1>
+  <p class="entrada demo-entrada">Do primeiro arranque à notificação no telemóvel, em dois minutos. Usa os botões, o teclado ou o dedo.</p>
+
+  <section class="demo-viva" data-demonstracao aria-label="Demonstração do sniper">
+    <ol class="demo-etapas" aria-label="Etapas">
+      {ETAPAS.map((etapa, i) => <li><button type="button" data-etapa={etapa.id} disabled><span>{i + 1}</span>{etapa.nome}</button></li>)}
+    </ol>
+    <div class="janela">
+      <div class="terminal" tabindex="-1" data-terminal role="group" aria-label="Terminal do sniper: responde ao teclado">
+        <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span class="terminal-nome">~ sniper</span></div>
+        <div class="demo-ecra">
+          <div class="demo-cabeca" data-cabeca><strong>sniper</strong><span data-modo>SIMULAÇÃO</span><time data-hora>09:41</time></div>
+          <div class="demo-linhas" data-linhas>
+            <noscript><p>A demonstração precisa de JavaScript. Sem ele, os ecrãs do sniper estão no <a href="/">Início</a>.</p></noscript>
+          </div>
+          <div class="demo-teclas" data-teclas></div>
+        </div>
+        <div class="demo-aviso" data-aviso hidden>
+          <div class="notificacao"><span class="app">s</span><div><b>sniper</b><span data-aviso-texto></span></div><time>16:46</time></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo-guia" data-guia hidden>
+      <p data-guia-texto aria-live="polite"></p>
+      <div class="demo-botoes" data-botoes></div>
+    </div>
+  </section>
+
+  <p class="demo-nota">É uma demonstração: a conta, as UCs, as turmas e as vagas são dados inventados, e nada sai desta página. Não escrevas aqui os teus dados. No sniper, o tempo é o real.</p>
+</div>
+<script src="../scripts/demonstracao.ts"></script>
+</Base>

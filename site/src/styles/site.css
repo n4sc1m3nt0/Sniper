@@ -407,7 +407,7 @@ pre.bloco-codigo { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--marca) 30%
     .rodape-dentro { grid-template-columns: 1fr 1fr; }
     .rodape-dentro > div:first-child { grid-column: 1 / -1; }
 }
-@media (max-width: 50rem) {
+@media (max-width: 64rem) {
     .topo-dentro { flex-wrap: wrap; row-gap: .4rem; }
     .topo nav { order: 3; flex-basis: 100%; }
     .topo ul { flex-wrap: wrap; gap: .15rem; margin: 0 -.6rem; }
@@ -482,4 +482,75 @@ pre.bloco-codigo { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--marca) 30%
     .lado-conta nav a { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; border-radius: 10px 10px 2px 2px; }
     .lado-conta nav a[aria-current="page"] { border-bottom-color: var(--marca); border-radius: 10px 10px 2px 2px; }
     .grelha-visao { grid-template-columns: 1fr; }
+}
+
+/* R559 (D487): a demonstração. O terminal da abertura, agora vivo: as cores são as da CLI (`cli/src/aspeto.js`) e as linhas quebram, para se ler no telemóvel. */
+.demo-ir { text-align: center; margin: 1.6rem 0 0; }
+.demo-entrada { max-width: 40rem; }
+.pagina:has(.demo-viva) .cabeca-pagina { padding-top: 2.6rem; }
+.demo-viva { margin-top: 1.8rem; }
+.demo-viva .janela { margin-top: 0; max-width: none; }
+.demo-viva .terminal:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.demo-etapas { list-style: none; display: flex; justify-content: center; gap: .3rem; width: fit-content; max-width: 100%; margin: 0 0 1.2rem; padding: .3rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--superficie); }
+.demo-etapas button { font: 500 .84rem/1.4 var(--sans); color: var(--secundario); background: none; border: 1px solid transparent; border-radius: 8px; padding: .35rem .8rem; display: inline-flex; gap: .5rem; cursor: pointer; }
+.demo-etapas button:hover { color: var(--texto); }
+.demo-etapas button[aria-current] { color: #fff; background: var(--superficie-2); border-color: var(--linha-forte); }
+.demo-etapas button[aria-current] span { color: var(--marca); }
+.demo-ecra { display: flex; flex-direction: column; min-height: 33rem; padding: .9rem 1.4rem .8rem; background: #191A1C; color: #E6E6E8; font-size: .84rem; line-height: 1.5; }
+.demo-cabeca { display: flex; align-items: baseline; gap: 1.2rem; padding-bottom: .5rem; margin-bottom: 1rem; border-bottom: 2px solid #F0386B; }
+.demo-cabeca strong { color: #F0386B; }
+.demo-cabeca [data-modo] { color: #6FB1FF; font-weight: 600; } .demo-cabeca [data-modo][data-real="true"] { color: #FF5F5F; }
+.demo-cabeca time { margin-left: auto; color: #9A9AA2; font-variant-numeric: tabular-nums; }
+.demo-linhas { flex: 1; min-width: 0; }
+.demo-linhas p { margin: 0; min-height: 1.5em; }
+.demo-cabeca { scroll-margin-top: 7.5rem; } .demo-linhas .c-cursor { scroll-margin-bottom: 11rem; }
+.demo-linhas p.l, .demo-linhas .l-toque { white-space: pre-wrap; overflow-wrap: anywhere; }
+.demo-linhas p.fixa { white-space: pre; overflow-wrap: normal; width: max-content; min-width: 100%; }
+.demo-linhas:has(.fixa) { overflow-x: auto; }
+.demo-linhas .sel { background: #2C1220; }
+.demo-linhas .l-toque { display: block; width: 100%; font: inherit; color: inherit; text-align: left; border: 0; padding: 0; background: none; cursor: pointer; }
+.demo-linhas .l-toque.sel { background: #2C1220; }
+.demo-linhas .l-toque:hover { background: #26272B; }
+.demo-linhas .l-dia { font: inherit; color: inherit; background: none; border: 0; padding: 0 .5ch 0 0; white-space: pre; cursor: pointer; }
+.demo-linhas .l-dia:hover { color: #fff; text-decoration: underline; text-decoration-color: #F0386B; }
+.l-titulo { display: flex; align-items: center; gap: 1ch; }
+.l-titulo::after { content: ""; flex: 1; height: 1px; background: #3C3C44; }
+.l-alvo { display: grid; grid-template-columns: 2.5ch minmax(0, 24ch) 11ch minmax(0, 1fr); column-gap: 1ch; }
+.l-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 0 2rem; }
+.c-secundario { color: #9A9AA2; } .c-linha { color: #3C3C44; } .c-marca { color: #F0386B; } .c-vermelho { color: #FF5F5F; } .c-sucesso { color: #5FD38A; } .c-aviso { color: #F2B84B; } .c-dados { color: #6FB1FF; }
+.c-cursor { color: #E6E6E8; animation: pisca 1s steps(1) infinite; }
+[class^="c-selo-"] { color: #191A1C; } .c-selo-sucesso { background: #5FD38A; } .c-selo-dados { background: #6FB1FF; }
+.demo-teclas { display: flex; flex-wrap: wrap; gap: .2rem .4rem; margin: 1rem -.4rem 0; min-height: 1.9rem; }
+.demo-tecla { font: inherit; color: #9A9AA2; background: none; border: 0; border-radius: 6px; padding: .1rem .4rem; cursor: pointer; }
+.demo-tecla b { color: #F0386B; font-weight: 500; }
+.demo-tecla:hover { background: #26272B; color: #E6E6E8; }
+.demo-aviso { position: absolute; top: 3.4rem; right: 1rem; width: min(22rem, calc(100% - 2rem)); font-family: var(--sans); animation: chega .5s cubic-bezier(.2, .9, .3, 1.2); }
+.demo-aviso[hidden] { display: none; }
+.demo-aviso .notificacao div span { white-space: normal; }
+@keyframes chega { from { transform: translateY(-1.5rem); opacity: 0; } }
+.demo-guia { position: sticky; bottom: 1rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; min-height: 5.2rem; margin: 1rem 0 0; padding: 1rem 1.2rem; border: 1px solid var(--linha-forte); border-radius: 16px; background: var(--superficie); box-shadow: var(--sombra); }
+.demo-guia[hidden] { display: none; }
+.demo-guia p { margin: 0; flex: 1; max-width: 36rem; }
+.demo-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+@media (max-width: 60rem) {
+    .l-colunas { grid-template-columns: 1fr; }
+    .l-colunas > div + div { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0 2ch; }
+    .l-colunas > div + div > .l-titulo { flex: 1 0 100%; }
+}
+@media (max-width: 40rem) {
+    .demo-etapas { gap: .1rem; }
+    .demo-etapas button { font-size: 0; gap: 0; padding: .4rem .7rem; }
+    .demo-etapas button span { font-size: .84rem; }
+    .demo-etapas button[aria-current] { font-size: .84rem; gap: .5rem; }
+    .demo-ecra { padding: .9rem .9rem 1rem; font-size: .8rem; min-height: 28rem; }
+    .demo-linhas p.fixa { font-size: .68rem; min-height: 1.9em; }
+    .demo-linhas .l-toque, .demo-linhas .l-dia { padding-block: .3rem; }
+    .l-alvo { grid-template-columns: 2.5ch minmax(0, 1fr) auto; }
+    .l-alvo > :nth-child(4) { grid-column: 2 / -1; }
+    body:has(.demo-viva) .topo { position: static; }
+    .demo-cabeca { scroll-margin-top: 4rem; }
+    .demo-guia { flex-direction: column; align-items: stretch; bottom: .5rem; gap: .6rem; min-height: 0; padding: .7rem .8rem .8rem; font-size: .88rem; line-height: 1.45; }
+    .demo-botoes { gap: .4rem; }
+    .demo-botoes .botao { flex: 1 1 40%; padding: .55rem .6rem; font-size: .88rem; }
+    .demo-botoes .botao:first-child:nth-last-child(3) { flex-basis: 100%; }
 }
