@@ -20,6 +20,7 @@ As páginas reais que servem de referência são todas do mesmo curso. Onze curs
 - **Siglas** com números romanos acima de VI, nomes muito longos e outros alfabetos; e a proposta de vinte cadeiras chega inteira ao ecrã.
 - **Corrido:** `npm run check` inteiro (2252 testes na raiz mais 37 de ponta a ponta, tipos e cobertura), os 1649 da `cli/` com a cobertura dela, a inscrição completa de cinco cadeiras invulgares contra o simulador, e 23 erros postos de propósito: 22 apanhados logo e um depois de se juntar o teste que faltava.
 - **Não corrido:** a conta real de um aluno de outro curso. Os cursos são inventados a partir das páginas conhecidas; uma faculdade com páginas de outra forma só se confirma com a conta de quem lá estuda.
+- **Publicada no canal beta** a 28 de dezembro de 2026, com a 564. As notas seguiram por email.
 
 ## Round 564 — auditoria por situações reais (v2.1.0-beta.564)
 
