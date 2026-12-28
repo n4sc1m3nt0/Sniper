@@ -10,6 +10,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Configurações › Verificação** mostra o estado e a última leitura, e o Enter ativa ou desativa. Na paleta é `/verificacao-diaria`. Ao atualizar o sniper, passa para a versão nova.
 - **Linguagem mais formal nos motivos da proposta** (D493): «Ainda não foram publicadas turmas», «Inscrições encerradas», «O formato da página não foi reconhecido».
 - **Limite:** com o agendador ativo não há verificação diária, porque a conta só admite uma sessão.
+- **Publicada no canal beta** a 28 de dezembro de 2026, com a 562.
 
 ## Round 562 — a roda do rato fica no sniper, e nenhuma UC some da proposta (v2.1.0-beta.562)
 
