@@ -7,6 +7,8 @@
  * As datas do portal são em hora de Lisboa, no feitio `{ dia: 'AAAA-MM-DD', hora: 'HH:MM' }`; comparam-se como texto com a hora de agora
  * no mesmo fuso, sem depender do fuso da máquina.
  */
+const { tipoTurma } = require('./horarios');
+
 const FUSO = 'Europe/Lisbon';
 const ORDEM_DAS_FASES = Object.freeze({ aberta: 0, 'por-abrir': 1, 'sem-datas': 2, fechada: 3 });
 
@@ -48,9 +50,12 @@ function faseDaUC(uc, agora) {
 function ucsDoAlvo(ucs, agora) {
     const vivas = ucs.map(u => ({ u, fase: faseDaUC(u, agora) })).filter(x => x.fase !== 'fechada');
     if (!vivas.length) return [];
-    const [primeira] = [...vivas].sort((a, b) => ORDEM_DAS_FASES[a.fase] - ORDEM_DAS_FASES[b.fase] || String(texto(a.u.inicio) ?? '').localeCompare(String(texto(b.u.inicio) ?? '')));
+    // R564: uma cadeira anual acompanha o semestre a preparar; só o decide quando não há mais nenhuma.
+    const anual = (/** @type {typeof vivas[number]} */ x) => /anual/i.test(x.u.regime ?? '');
+    const queDecidem = vivas.some(x => !anual(x)) ? vivas.filter(x => !anual(x)) : vivas;
+    const [primeira] = [...queDecidem].sort((a, b) => ORDEM_DAS_FASES[a.fase] - ORDEM_DAS_FASES[b.fase] || String(texto(a.u.inicio) ?? '').localeCompare(String(texto(b.u.inicio) ?? '')));
     const regime = primeira.u.regime ?? '';
-    return vivas.filter(x => (x.u.regime ?? '') === regime).map(x => x.u.codigo);
+    return vivas.filter(x => (x.u.regime ?? '') === regime || anual(x)).map(x => x.u.codigo);
 }
 
 /**
@@ -89,7 +94,7 @@ function resumoDaSituacao(ucs, agora) {
 
 /**
  * A nota curta de uma UC na lista do iA: o semestre e a fase («2.º Semestre, abrem a 01/02 às 14:00»).
- * @param {{ regime?: string, inicio?: DataHora, fim?: DataHora }} uc
+ * @param {{ regime?: string, inicio?: DataHora, fim?: DataHora, semLigacao?: boolean }} uc
  * @param {Date} agora
  */
 function notaDaUC(uc, agora) {
@@ -98,7 +103,19 @@ function notaDaUC(uc, agora) {
         : fase === 'aberta' ? (uc.fim ? `abertas até ${curta(uc.fim)}` : 'abertas')
             : fase === 'por-abrir' ? `abrem a ${curta(/** @type {any} */ (uc.inicio))}`
                 : 'datas por anunciar';
-    return [uc.regime, qual].filter(Boolean).join(', ');
+    return [uc.regime, qual, uc.semLigacao && fase !== 'fechada' ? 'sem ligação para inscrição' : ''].filter(Boolean).join(', ');
 }
 
-module.exports = { faseDaUC, ucsDoAlvo, resumoDaSituacao, agoraNoPortal, notaDaUC };
+/**
+ * R564: os tipos de turma (TP, PL, …) de uma cadeira que ainda não têm nenhum horário, e os que já têm. Um tipo em que o aluno já tem turma não falta.
+ * @param {any} uc @returns {{ comHorario: string[], semHorario: string[] }}
+ */
+function tiposDaUC(uc) {
+    const turmas = /** @type {any[]} */ (Array.isArray(uc?.turmas) ? uc.turmas : []).filter(t => t && typeof t.codigo === 'string');
+    const tipos = [...new Set(turmas.map(t => tipoTurma(t.codigo)))];
+    const temHorario = (/** @type {string} */ tipo) => turmas.some(t => tipoTurma(t.codigo) === tipo && (t.horario || t.eventos?.length));
+    const inscrita = (/** @type {string} */ tipo) => turmas.some(t => tipoTurma(t.codigo) === tipo && t.estado === 'escolhida');
+    return { comHorario: tipos.filter(temHorario), semHorario: tipos.filter(t => !temHorario(t) && !inscrita(t)) };
+}
+
+module.exports = { faseDaUC, ucsDoAlvo, resumoDaSituacao, agoraNoPortal, notaDaUC, tiposDaUC };

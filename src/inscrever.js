@@ -16,7 +16,7 @@ const { lerConfig, perfisDaUC } = require('./config');
 const { selecionarUCs, VARIAVEL_DAS_UCS } = require('./selecaoDeUCs');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { modoDeGravacao } = require('./modo');
-const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado } = require('./escritaPrivada');
+const { guardarSessao, garantirPastaPrivada, anexarPrivado, escreverPrivado, semParar } = require('./escritaPrivada');
 const { aquecerSessao, esperar } = require('./warmup');
 const { janelaAntesMs } = require('./calibracao');
 const { sincronizarRelogioServidor } = require('./relogio');
@@ -744,11 +744,11 @@ async function main({ saida = () => {} } = {}) {
     const config = selecionarUCs(carregarConfig(), process.env[VARIAVEL_DAS_UCS]); // I5a-2a: o agendador pode pedir só as UCs de uma abertura
     const idExecucao = Date.now();
     const ficheiroLog = caminhoSaida(`execucao-${idExecucao}.log`); // R90: em outputs/, fora da raiz
-    garantirPastaPrivada(path.dirname(ficheiroLog)); // C5.4c (AN-M2): `outputs/` só do dono (também uma que já existia a 755)
+    semParar(() => garantirPastaPrivada(path.dirname(ficheiroLog))); // C5.4c (AN-M2): `outputs/` só do dono (também uma que já existia a 755)
     const log = (/** @type {unknown[]} */ ...args) => {
         const linha = `${new Date().toISOString()} ${args.join(' ')}`;
         saida(linha);
-        anexarPrivado(ficheiroLog, linha + '\n');
+        semParar(() => anexarPrivado(ficheiroLog, linha + '\n')); // R564: com o disco cheio perde-se a linha, não a inscrição
     };
 
     log(`Início da execução. Modo: ${DRY_RUN ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`);
@@ -789,6 +789,7 @@ async function main({ saida = () => {} } = {}) {
         log
     });
     const shutdown = instalarHandlersShutdown({ controller, log, fecharBrowser: navegador.fechar });
+    /** @type {any[]} */
     let resultados = [];
 
     try {
@@ -898,7 +899,7 @@ async function main({ saida = () => {} } = {}) {
         for (const r of resultados) {
             log(`  ${r.uc}: ${r.sucesso ? `sucesso (${r.turma}${r.simulado ? ', simulado' : ''})` : `falhou (${r.motivo})`}`);
         }
-        escreverPrivado(caminhoSaida(`resultado-${idExecucao}.json`), JSON.stringify(resultados, null, 2));
+        semParar(() => escreverPrivado(caminhoSaida(`resultado-${idExecucao}.json`), JSON.stringify(resultados, null, 2)));
 
         if (process.env.PAUSAR_NO_FIM === 'true' && !controller.signal.aborted) await page.pause();
     } catch (err) {
@@ -910,12 +911,14 @@ async function main({ saida = () => {} } = {}) {
         await comLimite(Promise.all(ALERTAS_A_CAMINHO), LIMITE_DOS_AVISOS_MS, 'os avisos').catch(() => {});
         if (houvePagina) {
             await comLimite(metricasPedidos.finalizar(), 5000, 'as medições').catch(() => {});
-            escreverPrivado(caminhoSaida(`pedidos-${idExecucao}.json`), `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`);
+            semParar(() => escreverPrivado(caminhoSaida(`pedidos-${idExecucao}.json`), `${JSON.stringify(metricasPedidos.metricas, null, 2)}\n`));
         }
         if (houvePagina) {
-            garantirPastaPrivada('debug');
-            garantirPastaPrivada('debug/latencias');
-            escreverPrivado(`debug/latencias/latencias-${idExecucao}.json`, `${JSON.stringify(medidorLatencia.metricas, null, 2)}\n`);
+            semParar(() => {
+                garantirPastaPrivada('debug');
+                garantirPastaPrivada('debug/latencias');
+                escreverPrivado(`debug/latencias/latencias-${idExecucao}.json`, `${JSON.stringify(medidorLatencia.metricas, null, 2)}\n`);
+            });
         }
     }
 

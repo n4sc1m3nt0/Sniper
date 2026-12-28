@@ -82,6 +82,7 @@
     "src/vigia.js",
     "src/vigiaCore.js",
     "src/exportarPagina.js",
+    "src/motivosDaLeitura.js",
     "src/notificacoes.js",
     "src/deriva.js",
     "src/otimizar.js",

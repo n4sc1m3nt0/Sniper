@@ -38,6 +38,21 @@ export const horaHPorPedir = ({ fase, proposta, horaManual }) => fase === 'propo
 export const sobreposicoesPorAceitar = ({ fase, proposta }) => fase === 'proposta' && Boolean(proposta?.inevitavel);
 export const simDaProposta = f => f.fase === 'proposta' && !horaHPorPedir(f) && (f.proposta?.diff?.estado === 'mudancas' || (f.proposta?.diff?.estado === 'igual' && Boolean(f.horaManual?.valor)));
 
+/** R564: os motivos do núcleo, por palavras. @type {Record<string, string>} */
+const PORQUE_NAO_SE_ESCREVEU = {
+    'agendador-ativo': 'o agendador está ativo. Pára-o e guarda outra vez.',
+    'sem-proposta': 'a proposta já não existe. Corre o iA outra vez.',
+    'proposta-ilegivel': 'a proposta está danificada. Corre o iA outra vez.',
+    'proposta-recusada': 'a proposta não tem turmas para guardar.',
+    'config-ilegivel': 'o ficheiro da configuração está danificado. Corrige-o, ou muda-lhe o nome, e guarda outra vez.',
+    'config-invalida': 'com esta proposta, a configuração ficaria inválida. Confirma o ficheiro da configuração e corre o iA outra vez.',
+    'sem-alteracoes': 'a configuração já tem esta proposta.',
+    'copia-ja-existe': 'a cópia de segurança já existe. Espera um segundo e guarda outra vez.',
+    'copia-falhou': 'não foi possível criar a cópia de segurança. Confirma o espaço livre e as permissões da pasta.',
+    'escrita-falhou': 'não foi possível escrever no disco. Confirma o espaço livre e as permissões da pasta.',
+    'escrita-nao-confirmada': 'o ficheiro relido não corresponde ao que se escreveu. Confirma o ficheiro da configuração antes de continuar.'
+};
+
 /** A4c-2 (D322, D323): depois do config.json escrito, há fase do modo quando o `.env` não tem a simulação escrita (`true`). */
 export const modoPorEscrever = ({ fase, aplicado, modoEnv, modoFeito }) => fase === 'feito' && Boolean(aplicado?.escrito) && Boolean(modoEnv) && modoEnv !== 'simulacao-escrita' && !modoFeito;
 /** A5 (D316, D318): depois do config escrito e do modo resolvido, o iA oferece a automação (LaunchAgent e despertares) com «sim» próprio. Só `instalar`: o `remover` é do ecrã da Automação. */
@@ -121,16 +136,20 @@ export const argumentoDosDocentes = escolha => {
 const SINAL_DA_PRONTIDAO = { verde: '✓', amarelo: '!', vermelho: '✗', 'por-ver': '?' };
 const VEREDICTO_DA_PRONTIDAO = { go: 'pronto para o dia D', 'no-go': 'há itens a impedir a inscrição', incompleto: 'faltam itens por ver: ainda não se pode dizer que está tudo pronto' };
 /** R526 (item 8): os semáforos da prontidão, com o que fazer nos que não estão verdes. */
-function Prontidao({ prontidao, interior }) {
-    if (!prontidao) return [titulo('Prontidão', interior), linha('p-erro', T.aviso, 'Não foi possível ver a prontidão. Corre «sniper prontidao» no terminal para ver o porquê.')];
-    const cor = { verde: T.sucesso, amarelo: T.aviso, vermelho: T.vermelho, 'por-ver': T.secundario };
+const COR_DA_PRONTIDAO = { verde: T.sucesso, amarelo: T.aviso, vermelho: T.vermelho, 'por-ver': T.secundario };
+/** R564 (D495): os itens já partidos à largura do ecrã, para se poderem deslocar. */
+const linhasDaProntidao = (prontidao, interior) => (prontidao?.itens ?? []).flatMap(i => [
+    ...quebrarEmLinhas(`${SINAL_DA_PRONTIDAO[i.estado] ?? '?'} ${i.texto}`, interior - 4).map((t, n) => [n ? `  ${t}` : t, COR_DA_PRONTIDAO[i.estado] ?? T.texto]),
+    ...(i.fazer ? quebrarEmLinhas(i.fazer, interior - 6).map(t => [`    ${t}`, T.secundario]) : [])
+]);
+const fundoDaProntidao = (prontidao, colunas, linhas) => Math.max(0, linhasDaProntidao(prontidao, colunas - 2).length - (linhas - LINHAS_FIXAS - 2));
+
+function Prontidao({ prontidao, interior, posicao = 0, espaco }) {
+    if (!prontidao) return [titulo('Prontidão', interior), linha('p-erro', T.aviso, 'Não foi possível ver a prontidão. Abre os comandos com a tecla / e corre prontidao para ver o porquê.')];
     return [
         titulo('Prontidão', interior),
         linha('p-v', prontidao.veredicto === 'go' ? T.sucesso : prontidao.veredicto === 'no-go' ? T.vermelho : T.aviso, `${prontidao.veredicto === 'go' ? 'GO' : prontidao.veredicto === 'no-go' ? 'NO-GO' : 'INCOMPLETO'}: ${VEREDICTO_DA_PRONTIDAO[prontidao.veredicto] ?? prontidao.veredicto}${prontidao.avisos ? ` (${prontidao.avisos} ${prontidao.avisos === 1 ? 'aviso' : 'avisos'})` : ''}`),
-        ...prontidao.itens.flatMap((i, n) => [
-            linha(`p${n}`, cor[i.estado] ?? T.texto, `${SINAL_DA_PRONTIDAO[i.estado] ?? '?'} ${i.texto}`),
-            ...(i.fazer ? [linha(`pf${n}`, T.secundario, `    ${i.fazer}`)] : [])
-        ])
+        ...linhasDaProntidao(prontidao, interior).slice(posicao, posicao + espaco - 2).map(([texto, cor], n) => h(Box, { key: `p${n}`, paddingX: 1 }, h(Text, { color: cor, wrap: 'truncate-end' }, texto)))
     ];
 }
 
@@ -273,8 +292,8 @@ function Feito({ aplicado, interior, modoEnv = null, modoFeito = null, texto = '
     ];
     return [
         titulo('Configuração por escrever', interior),
-        linha('motivo', T.vermelho, `A configuração não foi escrita (${aplicado.motivo ?? 'sem motivo'}).`),
-        linha('nada', T.dados, 'A configuração ficou como estava e nada foi inscrito.')
+        linha('motivo', T.vermelho, `A configuração não foi escrita: ${PORQUE_NAO_SE_ESCREVEU[aplicado.motivo] ?? 'ocorreu um erro inesperado. Corre o iA outra vez.'}`),
+        linha('nada', T.dados, aplicado.motivo === 'escrita-nao-confirmada' ? 'Nada foi inscrito.' : 'A configuração ficou como estava e nada foi inscrito.')
     ];
 }
 
@@ -322,7 +341,7 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
                         : fase === 'preferencias' ? [['↑↓', 'pergunta'], ['←→', 'muda'], ['Espaço', 'marca'], ['Enter', 'propõe'], ['Esc', 'volta']]
                         : fase === 'docentes' ? [['↑↓', 'move'], ['Espaço', 'muda'], ['Enter', 'propõe outra vez'], ['Esc', 'volta']]
                         : fase === 'detalhes' ? [['↑↓', 'desce e sobe'], ['Esc', 'volta']]
-                        : fase === 'prontidao' ? [['Esc', 'volta']]
+                        : fase === 'prontidao' ? [...(fundoDaProntidao(prontidao, colunas, linhas) ? [['↑↓', 'desce e sobe']] : []), ['Esc', 'volta']]
                         : fase === 'cenarios' ? [['↑↓', 'move'], ['Enter', 'propõe com este'], ['Esc', 'volta']]
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta']]
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta']]
@@ -335,7 +354,7 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
         : fase === 'aviso' ? Aviso({ texto, cursor, interior, manual, detalhes })
             : fase === 'a-ler' ? ALer({ registo, fotograma, semMovimento, interior })
                 : fase === 'escolher' ? Escolher({ ucs, marcadas, cursor: posicao, nota, interior, espaco })
-                : fase === 'prontidao' ? Prontidao({ prontidao, interior })
+                : fase === 'prontidao' ? Prontidao({ prontidao, interior, posicao: posDetalhe, espaco })
                 : fase === 'a-verificar' ? [titulo('Prontidão', interior), linha('av', T.secundario, 'A ver o relógio, o computador e as medidas guardadas…')]
                 : fase === 'cenarios' ? Cenarios({ cenarios: cenariosVistos, escolhido: cenario, cursor: posCenario, interior })
                 : fase === 'detalhes' && proposta ? Detalhes({ proposta, posicao: posDetalhe, interior, espaco })
@@ -354,7 +373,7 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }
 
-const FASES_COM_LISTA = new Set(['escolher', 'docentes', 'cenarios', 'detalhes']);
+const FASES_COM_LISTA = new Set(['escolher', 'docentes', 'cenarios', 'detalhes', 'prontidao']);
 /**
  * O ecrã com fluxo: o «sim» escrito, o processo (lançado uma só vez, só depois do «sim»), o spinner, a escolha das UCs e o Esc. O estado vive numa referência; o Esc volta e,
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não foi possível arrancar».
@@ -415,7 +434,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         const s = e.current;
         if (s.fase !== 'a-verificar') return; // cancelada com o Esc
         s.prontidao = fim?.erro || fim?.sinal ? null : resumoDaProntidaoDoIA(s.registo);
-        s.fase = 'prontidao';
+        s.fase = 'prontidao'; s.posDetalhe = 0;
     });
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
     const comCampo = f => f.fase === 'aviso' || horaHPorPedir(f) || sobreposicoesPorAceitar(f) || simDaProposta(f) || modoPorEscrever(f) || automacaoPorEscrever(f) || armarPorPedir(f);
@@ -482,7 +501,11 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             redesenhar();
             return;
         }
-        if (s.fase === 'prontidao') return; // R526 (item 8): só o Esc (tratado acima) volta ao «feito»
+        if (s.fase === 'prontidao') { // R526 (item 8): o Esc (tratado acima) volta ao «feito»; R564: ↑↓ percorrem os itens
+            s.posDetalhe = Math.min(fundoDaProntidao(s.prontidao, colunas, linhas), Math.max(0, s.posDetalhe + (chave.downArrow ? 1 : chave.upArrow ? -1 : 0)));
+            redesenhar();
+            return;
+        }
         if (s.fase === 'feito' && s.texto === '' && entrada === 'r' && !chave.ctrl && !chave.meta && !s.auto?.aCorrer && s.aplicado?.escrito) { verProntidao(); return; }
         if (s.fase === 'cenarios') { // R526 (item 2): a 1.ª linha são as tuas preferências (sem cenário)
             if (chave.upArrow) s.posCenario = Math.max(0, s.posCenario - 1);

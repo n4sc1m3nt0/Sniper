@@ -10,15 +10,20 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { ucsDoAlvo } = require('./situacao');
+const { ucsDoAlvo, tiposDaUC } = require('./situacao');
+const { fraseDaLeitura } = require('./motivosDaLeitura');
 const { lerUltimoRetrato, pastaDosRetratos } = require('./retratosGuardados');
 const { caminhoEstavelDoNode } = require('./caminhoDoNode');
 const { escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
+const { comLimite } = require('./limite');
 
 const ETIQUETA = 'pt.sniper.verificar';
 const HORAS = [10, 15, 20];
 const DIAS_ATE_AVISAR = 3;
 const FICHEIRO = 'verificacao.json';
+const LIMITE_MS = 10 * 60_000;
+const SEM_REDE = /net::ERR_(INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|NETWORK_CHANGED|NETWORK_IO_SUSPENDED|ADDRESS_UNREACHABLE)/;
+const ESPERA_PELA_REDE_MS = 45_000, VEZES_SEM_REDE = 4;
 const LOGIN_RECUSADO = /não aceitou o login|credenciais/i;
 
 /**
@@ -38,7 +43,7 @@ function porPublicar(retrato, agora) {
     const alvo = new Set(ucsDoAlvo(ucs, agora));
     const doAlvo = ucs.filter(u => alvo.has(u.codigo));
     return {
-        turmas: doAlvo.filter(u => !(u.turmas ?? []).some((/** @type {any} */ t) => t?.horario)).map(u => u.nome),
+        turmas: doAlvo.filter(u => !(u.turmas ?? []).length || tiposDaUC(u).semHorario.length > 0).map(u => u.nome),
         datas: doAlvo.filter(u => !u.inicio).map(u => u.nome)
     };
 }
@@ -129,18 +134,31 @@ function textoDaVerificacao({ disponivel, ativa, ultima }) {
 const diaDe = (/** @type {Date} */ d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
+ * R564: o agente corre assim que o Mac acorda, muitas vezes antes de haver rede. Sem ela, espera um pouco e volta a ler; outro erro segue logo.
+ * @template T @param {() => Promise<T>} ler @param {{ dormir?: (ms: number) => Promise<unknown> }} [opcoes] @returns {Promise<T>}
+ */
+async function lerComRede(ler, { dormir = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+    for (let vez = 1; ; vez++) {
+        try { return await ler(); } catch (err) {
+            if (vez >= VEZES_SEM_REDE || !SEM_REDE.test(/** @type {Error} */ (err).message)) throw err;
+        }
+        await dormir(ESPERA_PELA_REDE_MS);
+    }
+}
+
+/**
  * Uma passagem do agente.
- * @param {{ vigiar: () => Promise<any>, avisar: (titulo: string, corpo: string) => Promise<boolean>, sistema?: Sistema, pasta?: string, agora?: () => Date, log?: (m: string) => void }} p
+ * @param {{ vigiar: () => Promise<any>, avisar: (titulo: string, corpo: string) => Promise<boolean>, sistema?: Sistema, pasta?: string, agora?: () => Date, log?: (m: string) => void, limiteMs?: number }} p `limiteMs` (R564): uma leitura presa conta como falhada
  * @returns {Promise<{ estado: 'ok' | 'falhou' | 'ja-feita', terminou: boolean }>}
  */
-async function verificar({ vigiar, avisar, sistema = sistemaReal(), pasta = pastaDosRetratos(), agora = () => new Date(), log = () => {} }) {
+async function verificar({ vigiar, avisar, sistema = sistemaReal(), pasta = pastaDosRetratos(), agora = () => new Date(), log = () => {}, limiteMs = LIMITE_MS }) {
     const dia = diaDe(agora());
     const anterior = lerUltima(pasta);
     if (anterior?.dia === dia && !anterior.repetir) return { estado: 'ja-feita', terminou: false };
     /** @type {any} */ let r = null;
     /** @type {string | null} */ let motivo = null;
     try {
-        r = await vigiar();
+        r = await comLimite(vigiar(), limiteMs, 'ler a conta');
         if (r.estado !== 'completo') motivo = r.motivo ?? r.estado;
     } catch (err) { motivo = /** @type {Error} */ (err).message; }
     const porEntregar = r?.guardadoMotivo === 'aviso-nao-entregue';
@@ -149,18 +167,20 @@ async function verificar({ vigiar, avisar, sistema = sistemaReal(), pasta = past
     const ultima = { dia, estado: motivo === null ? 'ok' : 'falhou', motivo: motivo?.slice(0, 200) ?? null, repetir: porEntregar || (motivo !== null && !LOGIN_RECUSADO.test(motivo)), diasSemLer };
     garantirPastaPrivada(pasta);
     escreverPrivado(path.join(pasta, FICHEIRO), `${JSON.stringify(ultima)}\n`);
-    log(`${agora().toISOString()} ${motivo === null ? `leitura concluída; publicações novas: ${r.alertas.length}` : `leitura sem sucesso: ${motivo}`}`);
+    log(`${agora().toISOString()} ${motivo === null ? `leitura concluída; publicações novas: ${r.alertas.length}` : `leitura sem sucesso: ${fraseDaLeitura(motivo)}`}`);
     if (diasSemLer === DIAS_ATE_AVISAR && anterior?.dia !== dia) { // o silêncio não pode parecer «sem novidades»
         await avisar('sniper: verificação diária sem leitura', /agendador/i.test(motivo ?? '')
             ? 'A verificação diária está suspensa enquanto o agendador estiver ativo. Consulta no InforEstudante se já foram publicadas as turmas em falta.'
             : 'Há três dias que não é possível ler o InforEstudante. Abre o sniper e confirma as credenciais e a ligação.');
     }
     if (motivo !== null || porEntregar) return { estado: motivo === null ? 'ok' : 'falhou', terminou: false };
-    const falta = porPublicar(lerUltimoRetrato({ pasta }).retrato, agora());
+    const { retrato } = lerUltimoRetrato({ pasta });
+    if (!retrato?.ucs?.length) return { estado: 'ok', terminou: false }; // R564: sem cadeiras guardadas não se sabe se está tudo publicado
+    const falta = porPublicar(retrato, agora());
     if (falta.turmas.length || falta.datas.length) return { estado: 'ok', terminou: false };
     log('Está tudo publicado: a verificação diária terminou.');
     desativar(sistema);
     return { estado: 'ok', terminou: true };
 }
 
-module.exports = { ETIQUETA, porPublicar, gerarPlist, ativar, desativar, lerVerificacao, textoDaVerificacao, verificar, sistemaReal };
+module.exports = { ETIQUETA, porPublicar, gerarPlist, ativar, desativar, lerVerificacao, textoDaVerificacao, verificar, lerComRede, sistemaReal };

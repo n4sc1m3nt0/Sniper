@@ -21,7 +21,7 @@ const { carregarEstado, registarFase } = require('./estado');
 const { faseDe } = require('./maquinaEstados');
 const { enviarPushSemAguardar } = require('./notificacoes');
 const { recusarSeAgendadorAtivo } = require('./lock');
-const { guardarSessao, garantirPastaPrivada, anexarPrivado } = require('./escritaPrivada');
+const { guardarSessao, garantirPastaPrivada, anexarPrivado, semParar } = require('./escritaPrivada');
 const { caminhoSaida } = require('./saidas');
 const { instalarHandlersShutdown } = require('./shutdown');
 const { SEM_IMAGENS, semCalendario } = require('./navegador');
@@ -168,8 +168,8 @@ async function main(argv, { saida = console.log, avisar = enviarPushSemAguardar,
     const { simular } = modoDeGravacao(process.env.DRY_RUN);
 
     const ficheiro = caminhoSaida(`caca-${Date.now()}.log`);
-    garantirPastaPrivada(path.dirname(ficheiro));
-    const log = (/** @type {string} */ m) => { saida(m); anexarPrivado(ficheiro, `${new Date().toISOString()} ${m}\n`); };
+    semParar(() => garantirPastaPrivada(path.dirname(ficheiro)));
+    const log = (/** @type {string} */ m) => { saida(m); semParar(() => anexarPrivado(ficheiro, `${new Date().toISOString()} ${m}\n`)); };
 
     log(op.inscrever
         ? `Caça às vagas: com inscrição nas UCs onde ainda não tens turma. Modo: ${simular ? 'SIMULAÇÃO (nada é gravado)' : 'GRAVAÇÃO REAL'}.`

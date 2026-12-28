@@ -88,10 +88,13 @@ async function ligarComputador({ base, casa = os.homedir(), canal = 'beta', nome
     escrever('');
     escrever('A página abre no browser. À espera da confirmação (o código vale 10 minutos)...');
     try { abrir(url); } catch (err) { if (process.env.NODE_TEST_CONTEXT) throw err; }
+    let semResposta = false;
     for (let i = 0; i < voltas; i++) {
         await esperar(intervalo);
-        const t = await pedir(`${base}/api/ligar/token`, { metodo: 'POST', corpo: { pedido } });
-        if (t.status === 202) continue;
+        // R564: a espera dura minutos; um corte de rede ou um erro passageiro do site não a anula
+        const t = await pedir(`${base}/api/ligar/token`, { metodo: 'POST', corpo: { pedido } }).catch(() => ({ status: 0, corpo: null }));
+        semResposta = t.status === 0 || t.status === 429 || t.status >= 500;
+        if (t.status === 202 || semResposta) continue;
         if (t.status === 201 && typeof t.corpo?.token === 'string' && SEGREDO.test(t.corpo.token)) {
             const canais = Array.isArray(t.corpo.canais) ? t.corpo.canais.map(String) : ['beta'];
             const final = canais.includes(canal) ? canal : 'beta';
@@ -103,6 +106,7 @@ async function ligarComputador({ base, casa = os.homedir(), canal = 'beta', nome
         if (t.status === 404) break;
         throw new Error(`o site respondeu ${t.status} à espera da confirmação: ${t.corpo?.erro || 'sem explicação'}. Corre «sniper entrar» outra vez.`);
     }
+    if (semResposta) throw new Error('o site deixou de responder antes de o código ser confirmado. Confirma a ligação à internet e corre «sniper entrar» outra vez.');
     throw new Error('o código passou dos 10 minutos sem ser confirmado. Corre «sniper entrar» outra vez.');
 }
 

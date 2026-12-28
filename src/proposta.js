@@ -24,7 +24,7 @@ const { podarCadeias } = require('./cadeiasDeRecurso');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
 const { TIPO_DE_TURMA } = require('./turmaNaLista');
-const { faseDaUC, ucsDoAlvo } = require('./situacao');
+const { faseDaUC, ucsDoAlvo, tiposDaUC } = require('./situacao');
 const { paresQueChocam, chave } = require('./choques');
 
 // Beta D1: sem o motivo da ordem, uma escolha sem preferências que pesem ficava sem motivo nenhum; diz-se isso mesmo.
@@ -98,7 +98,7 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     const preferencias = { ...preferenciasDoAluno, pesos: { ...(preferenciasDoAluno.pesos ?? {}), ordemOpcoes: pesoDaOrdem } };
     const errosIndisponiveis = validarIndisponiveis(preferencias.indisponiveis);
     if (errosIndisponiveis.length) throw new Error(errosIndisponiveis[0]);
-    /** @type {{ uc: string, motivo: string }[]} */
+    /** @type {{ uc: string, motivo: string, tipo?: string, turmas?: string[] }[]} `tipo` e `turmas`: só essa parte da cadeira ficou de fora (R564) */
     const excluidas = [];
     /** @type {{ rotulo: string, nome: string, tipo: string, fixa: boolean, curso: { nome: string, opcoes: any[] } }[]} */
     const grupos = [];
@@ -113,14 +113,24 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
             continue;
         }
         if (ucs && !ucs.includes(uc.codigo)) { recusa('nao-pedida'); continue; }
+        if ([...porUC.values()].some(u => u.nome === uc.nome)) { recusa('nome-repetido'); continue; } // R564
+        if (uc.semLigacao) { recusa('sem-ligacao'); continue; } // R564
         if (!uc.pagina) { recusa('sem-pagina'); continue; }
         if (uc.turmas.length === 0) { recusa(uc.porPublicar === false ? 'pagina-desconhecida' : 'sem-turmas'); continue; } // R562 (D491)
         const comHorario = uc.turmas.filter(t => t.eventos.length > 0);
-        if (comHorario.length === 0) { recusa('sem-horario'); continue; }
+        const avisosDaUC = (/** @type {{ uc: string, motivo: string }[]} */ (/** @type {any} */ (retrato).avisos ?? [])).filter(a => a.uc === uc.codigo);
+        if (comHorario.length === 0) { recusa(avisosDaUC.some(a => a.motivo === 'evento-sem-turma') ? 'horario-desconhecido' : 'sem-horario'); continue; }
         /** @type {Map<string, typeof comHorario>} */
         const porTipo = new Map();
         for (const t of comHorario) porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), t]);
         if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !TIPO_DE_TURMA.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
+        // R564: o que falta de uma cadeira que entra na proposta também se diz.
+        for (const tipo of tiposDaUC(uc).semHorario) excluidas.push({ uc: uc.nome, tipo, motivo: 'sem-horario' });
+        for (const [tipo, todas] of porTipo) {
+            const semAulas = uc.turmas.filter(t => tipoTurma(t.codigo) === tipo && t.eventos.length === 0).map(t => t.codigo);
+            if (semAulas.length && !todas.some(t => t.estado === 'escolhida')) excluidas.push({ uc: uc.nome, tipo, turmas: semAulas, motivo: 'turmas-sem-horario' });
+        }
+        if (avisosDaUC.some(a => a.motivo === 'estado-desconhecido' || a.motivo === 'linha-inesperada')) excluidas.push({ uc: uc.nome, turmas: [], motivo: 'turmas-desconhecidas' });
         if (fase === 'aberta') abertas.push(uc.nome);
         porUC.set(uc.codigo, { nome: uc.nome, tipos: [...porTipo.keys()], inicio: fase === 'aberta' ? null : uc.inicio ?? null }); // R525: a abertura de uma UC aberta já passou
         for (const [tipo, todas] of porTipo) {
@@ -201,7 +211,8 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
     const unidadesCurriculares = [...porUC.entries()].map(([codigo, { nome, tipos, inicio }]) => {
         const turmasDe = (/** @type {string} */ tipo) => escolhas.filter((_, i) => escolhidas[i].g.rotulo === `${codigo}|${tipo}`).flatMap(e => [e.codigo, ...e.alternativas.map(a => a.codigo), ...e.condicionais.map(a => a.codigo)]);
         const abertura = momentos.size > 1 && inicio ? { diaExecucao: inicio.dia, horaExecucao: inicio.hora } : {};
-        return tipos.length === 1 ? { nome, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
+        const id = retrato.ucs.filter(u => u.nome === nome).length > 1 ? { codigo } : {}; // R564: duas com o mesmo nome na lista distinguem-se pelo código
+        return tipos.length === 1 ? { nome, ...id, opcoes: turmasDe(tipos[0]), ...abertura } : { nome, ...id, perfis: Object.fromEntries(tipos.map(tipo => [tipo, turmasDe(tipo)])), ...abertura };
     });
     // A4a (D320): com um só momento para todas as UCs, a proposta leva-o como par global (o iA propõe a hora H; o «sim» escreve-o).
     const [dia, hora] = momentos.size === 1 ? [...momentos][0].split(' ') : [];

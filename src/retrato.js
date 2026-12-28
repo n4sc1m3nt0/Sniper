@@ -18,7 +18,7 @@ const { interpretarEvento, docentesDoEvento, resumoSlots } = require('./horarios
 /**
  * @typedef {{ inicio: number, fim: number, inicioStr: string, fimStr: string, titulo: string }} EventoDoRetrato
  * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null, eventos: EventoDoRetrato[], docentes: string[] }} TurmaDoRetrato
- * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[], porPublicar?: boolean }} UCDoRetrato `porPublicar`: só numa página lida sem turmas (R562); `false` é uma página que não se reconheceu
+ * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[], porPublicar?: boolean, semLigacao?: boolean }} UCDoRetrato `porPublicar`: só numa página lida sem turmas (R562); `false` é uma página que não se reconheceu
  * @typedef {{ uc: string, campo: string, motivo: string, turma?: string, n?: number }} AvisoDoRetrato
  */
 
@@ -80,7 +80,7 @@ function montarRetrato(entrada) {
             }))
         });
     }
-    const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, pagina: porCodigo.has(u.codigo), turmas: [], ...porCodigo.get(u.codigo) }));
+    const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, ...(u.semLigacao ? { semLigacao: true } : {}), pagina: porCodigo.has(u.codigo), turmas: [], ...porCodigo.get(u.codigo) }));
     return { ucs, datas: analisarDatas(lista.ucs), avisos };
 }
 

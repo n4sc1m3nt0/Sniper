@@ -43,7 +43,7 @@ exec /usr/bin/curl "$@"
 }
 
 /** O site das contas, falso: o pedido dá o código; o token responde 202 `pendentes` vezes e depois `final`. */
-function siteDasContas({ pendentes = 1, final = /** @type {{ status: number, corpo: any }} */ ({ status: 201, corpo: { token: TOKEN, canais: ['beta'] } }) } = {}) {
+function siteDasContas({ pendentes = 1, falhas = /** @type {number[]} */ ([]), final = /** @type {{ status: number, corpo: any }} */ ({ status: 201, corpo: { token: TOKEN, canais: ['beta'] } }) } = {}) {
     /** @type {{ caminho: string, corpo: any }[]} */
     const pedidos = [];
     let espera = pendentes;
@@ -58,6 +58,9 @@ function siteDasContas({ pendentes = 1, final = /** @type {{ status: number, cor
             if (req.method === 'POST' && req.url === '/api/ligar/pedido') return responder(201, { codigo: 'KQ7M-3HXP', pedido: SEGREDO, url: 'https://exemplo.invalid/ligar?codigo=KQ7M-3HXP', intervalo: 1, expira: 30 });
             if (req.method === 'POST' && req.url === '/api/ligar/token') {
                 if (corpo?.pedido !== SEGREDO) return responder(404, { erro: 'não' });
+                const falha = falhas.shift(); // R564: 0 corta a ligação a meio
+                if (falha === 0) { req.socket.destroy(); return; }
+                if (falha) return responder(falha, { erro: 'agora não' });
                 if (espera-- > 0) return responder(202, { estado: 'pendente' });
                 return responder(final.status, final.corpo);
             }
@@ -121,6 +124,16 @@ test('530: o instalador que o lançador publica em beta/ já é do canal beta, s
         const r = /** @type {any} */ (await instalar(c, site.url, [], {}, script));
         assert.equal(r.status, 0, r.stderr);
         assert.ok(fs.readFileSync(c.registo, 'utf8').includes('/beta/latest.json'));
+    } finally { await site.fechar(); }
+});
+
+test('564: um corte de rede e erros passageiros do site durante a espera não anulam a instalação', async () => {
+    const c = cenario();
+    const site = /** @type {any} */ (await siteDasContas({ pendentes: 0, falhas: [0, 503, 429] }));
+    try {
+        const r = /** @type {any} */ (await instalar(c, site.url, ['--canal', 'beta']));
+        assert.equal(r.status, 0, r.stderr);
+        assert.deepEqual(JSON.parse(fs.readFileSync(acessoDe(c.casa), 'utf8')), { canal: 'beta', token: TOKEN });
     } finally { await site.fechar(); }
 });
 

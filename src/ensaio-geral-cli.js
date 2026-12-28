@@ -42,10 +42,10 @@ async function lerConta(env, log) {
         const page = await (await semCalendario(await browser.newContext())).newPage();
         criarRitmo({ baseUrl: env.MOCK_BASE_URL || 'https://inforestudante.uc.pt', log }).ligar(page);
         log('A entrar na tua conta...');
-        await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS);
-        await irParaListaDeInscricoes(page);
+        const entrar = async () => { await loginAutomatico(page, env.INFORESTUDANTE_USER, env.INFORESTUDANTE_PASS); await irParaListaDeInscricoes(page); };
+        await entrar();
         log('A ler as tuas UCs...');
-        return await lerPlataforma({ fonte: fonteBrowser(page, { log }) });
+        return await lerPlataforma({ fonte: fonteBrowser(page, { log, renovar: entrar }) });
     } finally {
         await browser.close();
     }

@@ -4,6 +4,7 @@
  * `prontidao.estado.json` (P5c-3a; a pasta `retratos/` depende da D210). Recusa se o agendador estiver ativo (regra 5). Camada fina sobre `src/lerPlataforma.js` e `src/fonteBrowser.js`; a lógica e os testes estão lá.
  */
 require('dotenv').config();
+const { fraseDaLeitura } = require('./motivosDaLeitura');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
@@ -56,13 +57,13 @@ async function main() {
     try {
         const page = await (await browser.newContext()).newPage();
         console.log('A fazer login (via .env)...');
-        await loginAutomatico(page, utilizador, palavraPasse);
-        await irParaListaDeInscricoes(page);
+        const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
+        await entrar();
         console.log('A ler as tuas UCs...');
-        const resultado = await lerPlataforma({ fonte: fonteBrowser(page, { log: console.log }) });
+        const resultado = await lerPlataforma({ fonte: fonteBrowser(page, { log: console.log, renovar: entrar }) });
         console.log('');
         if (resultado.retrato) mostrar(resultado.retrato);
-        console.log(`\nLeitura ${resultado.estado}${resultado.motivo ? ` (${resultado.motivo})` : ''} às ${resultado.lidoEm}.`);
+        console.log(`\nLeitura ${resultado.estado}${resultado.motivo ? ` (${fraseDaLeitura(resultado.motivo)})` : ''} às ${resultado.lidoEm}.`);
         medirProposta(resultado);
         if (resultado.estado !== 'completo') process.exitCode = 1;
     } finally {

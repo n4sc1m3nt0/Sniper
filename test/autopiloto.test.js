@@ -88,7 +88,7 @@ test('P2b3: procura incompleta (orçamento esgotado): as linhas dizem-no e dizem
 test('leitura incompleta: as linhas dizem o motivo e que nada foi escrito', async () => {
     const r = await prepararProposta({ fonte: fonte(), ucs: UCS, pasta: pasta(), agendadorAtivo: () => ({ ativo: true, pid: 1 }) });
     const texto = linhasDoAutopiloto(r).join('\n');
-    assert.match(texto, /agendador-ativo/);
+    assert.match(texto, /o agendador está em execução/);
     assert.match(texto, /Nada foi escrito/);
 });
 

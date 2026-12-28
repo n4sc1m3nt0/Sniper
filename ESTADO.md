@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.563 (round 563)
+**Current version:** v2.1.0-beta.564 (round 564)
+
+**Last updated (round 564):** **Auditoria por situações reais**, pedida pelo dono («Quero um produto maduro, estável e capaz»). Reproduziram-se falhas com páginas, ficheiros, redes e ecrãs invulgares, e corrigiram-se com teste: partes de cadeiras que sumiam da proposta, a cadeira errada por nome parecido, a sessão que termina a meio da leitura, ecrãs de 80×24 que cortavam ou sobrepunham sem dizer, siglas repetidas, a verificação diária ao acordar sem rede, a ligação da conta com um corte de rede, o config.json e as agendas com BOM e os fusos do Outlook. Decisões novas: D494 (as anuais acompanham o semestre) e D495 (o que não cabe diz-se). **Por confirmar:** a conta real, uma máquina nova e o launchd a sério. **Open decisions (R564): nenhuma.** **Próxima tarefa:** o dono atualiza, corre o iA e guarda a proposta; publicar a 564 quando ele pedir.
 
 **Last updated (round 563):** **A verificação diária das publicações**, aceite pelo dono (D492): enquanto faltarem turmas, horários ou datas, o Mac lê a conta uma vez por dia (só leitura) e notifica; ativa-se ao guardar a proposta do iA e vê-se em Configurações › Verificação. Os motivos da proposta passam a linguagem mais formal (D493). **Limite:** suspensa enquanto o agendador estiver ativo. **Publicada no beta** a 28 de dezembro, com a 562; 2 de 2 avisos enviados. **Open decisions (R563): nenhuma.** **Próxima tarefa:** o dono atualiza, corre o iA e guarda a proposta, para a verificação ficar ativa.
 

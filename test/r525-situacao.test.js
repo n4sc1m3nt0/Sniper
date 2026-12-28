@@ -47,8 +47,8 @@ test('525: o alvo é o semestre mais urgente: aberta antes de por abrir, por abr
     const a = uc({ codigo: '01000001', regime: '1.º Semestre', inicio: dh('2027-03-01 14:00'), fim: dh('2027-03-05 10:00') });
     const b = uc({ codigo: '01000002', regime: '2.º Semestre', inicio: dh('2027-02-01 14:00'), fim: dh('2027-02-05 10:00') });
     const c = uc({ codigo: '01000003', regime: 'Anual' });
-    assert.deepEqual(ucsDoAlvo([a, b, c], HOJE), ['01000002']);
-    assert.deepEqual(ucsDoAlvo([a, b, c], new Date('2027-03-02T12:00:00Z')), ['01000001'], 'a aberta ganha');
+    assert.deepEqual(ucsDoAlvo([a, b, c], HOJE), ['01000002', '01000003'], 'a anual acompanha o semestre (R564, D494)');
+    assert.deepEqual(ucsDoAlvo([a, b, c], new Date('2027-03-02T12:00:00Z')), ['01000001', '01000003'], 'a aberta ganha');
     assert.deepEqual(ucsDoAlvo([a, b, c], new Date('2027-04-01T12:00:00Z')), ['01000003'], 'com as outras fechadas, fica a sem datas');
     assert.deepEqual(ucsDoAlvo([a, b], new Date('2027-04-01T12:00:00Z')), [], 'tudo fechado: nada a preparar');
 });
@@ -114,12 +114,12 @@ test('525: com dois semestres por fazer, sem UCs pedidas, só entra o mais urgen
     const ev = (/** @type {string} */ ini, /** @type {string} */ fim) => ({ inicio: Date.parse(ini), fim: Date.parse(fim), inicioStr: ini, fimStr: fim, titulo: 'aula' });
     const t = (/** @type {any[]} */ eventos) => ({ codigo: 'TP1', id: 'TP1', aulas: 1, vagas: 10, estado: 'livre', horario: 'x', docentes: [], eventos });
     const s2 = uc({ codigo: '01000001', nome: 'S2', regime: '2.º Semestre', inicio: dh('2027-02-01 14:00'), fim: dh('2027-02-10 10:00'), turmas: [t([ev('2027-02-15T09:00:00', '2027-02-15T11:00:00')])] });
-    const anual = uc({ codigo: '01000002', nome: 'Anual', regime: 'Anual', turmas: [t([ev('2027-02-16T09:00:00', '2027-02-16T11:00:00')])] });
+    const anual = uc({ codigo: '01000002', nome: 'S1', regime: '1.º Semestre', turmas: [t([ev('2027-02-16T09:00:00', '2027-02-16T11:00:00')])] });
     const p = propostaDeTurmas(/** @type {any} */ ({ ucs: [s2, anual], datas: {}, avisos: [] }), { agora: HOJE });
     assert.deepEqual(p.escolhas.map(e => e.uc), ['S2']);
-    assert.ok(p.excluidas.some(x => x.uc === 'Anual' && x.motivo === 'nao-pedida'));
+    assert.ok(p.excluidas.some(x => x.uc === 'S1' && x.motivo === 'nao-pedida'));
     const pedidas = propostaDeTurmas(/** @type {any} */ ({ ucs: [s2, anual], datas: {}, avisos: [] }), { agora: HOJE, ucs: ['01000001', '01000002'] });
-    assert.deepEqual(pedidas.escolhas.map(e => e.uc).sort(), ['Anual', 'S2'], 'as UCs marcadas à mão mandam');
+    assert.deepEqual(pedidas.escolhas.map(e => e.uc).sort(), ['S1', 'S2'], 'as UCs marcadas à mão mandam');
 });
 
 test('525: o iA começa a proposta pela situação de cada semestre', () => {

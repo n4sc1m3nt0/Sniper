@@ -76,7 +76,7 @@ test('enviarPush envia ntfy e email; sucesso se algum canal entregar', async () 
 test('enviarPush: se o ntfy falha, o email segue e o resultado é true', async () => {
     const { chamadas, impl } = fetchRegisto({ ntfy: 500 });
     assert.equal(await enviarPush(config(), 't', 'c', () => {}, impl, ENV), true);
-    assert.equal(chamadas.length, 2);
+    assert.equal(chamadas.length, 3, 'o ntfy repete-se uma vez (R564)');
 });
 
 test('enviarPush: se o email falha, o ntfy não é afetado', async () => {

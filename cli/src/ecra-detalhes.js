@@ -11,13 +11,20 @@ const LINHAS_FIXAS = 15; // R396 (C5.5j-2a): a linha «modo»; R398 (C5.5j-3a): 
 const LINHAS_DO_ALVO = 4; // R207 (U5b): o bloco do alvo escolhido (título, nome e estado, e até duas linhas de detalhe) e a linha em branco antes dele // cabeçalho (2), linha em branco, DETALHES, três ficheiros, «lido às», linha em branco, ALVOS e o rodapé
 
 /** Com a lista cortada, as incertas e as falhadas ficam sempre à vista (regra 4: nunca se esconde uma incerteza). */
-export function alvosVisiveis(alvos, max) {
+export function alvosVisiveis(alvos, max, escolhido = null) {
     if (alvos.length <= max) return { visiveis: alvos, resto: 0 };
     const lugares = Math.max(0, max - 1); // uma linha fica para «… mais N»
     const escolhidos = new Set();
+    if (lugares && Number.isInteger(escolhido) && escolhido >= 0 && escolhido < alvos.length) escolhidos.add(escolhido); // R564: a escolhida com ↑↓ vê-se sempre
     for (const [i, a] of alvos.entries()) if ((a.estado === 'incerto' || a.estado === 'falhado') && escolhidos.size < lugares) escolhidos.add(i);
     for (const i of alvos.keys()) if (escolhidos.size < lugares) escolhidos.add(i);
     return { visiveis: alvos.filter((_, i) => escolhidos.has(i)), resto: alvos.length - escolhidos.size };
+}
+
+/** R564 (D495): a coluna do nome, do tamanho do maior que lá está e no máximo `maximo`; dois espaços separam-na sempre do estado. */
+export function colunaDoNome(alvos, maximo) {
+    const largura = Math.min(Math.max(22, ...alvos.map(a => a.nome.length + 2)), Math.max(22, maximo));
+    return nome => (nome.length + 2 <= largura ? nome.padEnd(largura) : `${nome.slice(0, largura - 3)}…  `);
 }
 
 /** O painel da direita nos ecrãs largos (R216, U6h): o alvo escolhido com o detalhe inteiro, a quebrar linha em vez de cortado em duas linhas. */
@@ -44,7 +51,8 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && Boolean(escolhido); // R216 (U6h): duas colunas; sem alvo escolhido não há painel e fica uma só
     const esq = largo ? colunas - DIREITA - 1 : colunas;
     const larguraEsq = esq - 2;
-    const { visiveis, resto } = alvosVisiveis(estado.alvos, Math.max(1, linhas - LINHAS_FIXAS - (estado.alvos.length && !largo ? LINHAS_DO_ALVO : 0)));
+    const { visiveis, resto } = alvosVisiveis(estado.alvos, Math.max(1, linhas - LINHAS_FIXAS - (estado.alvos.length && !largo ? LINHAS_DO_ALVO : 0)), estado.selecionado);
+    const nomeNaColuna = colunaDoNome(visiveis, larguraEsq - 28);
     indicesVisiveis.current = visiveis.map(a => estado.alvos.indexOf(a));
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
     const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
@@ -61,7 +69,7 @@ export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = n
         h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
         h(Box, { key: 'alvos', paddingX: 1 }, h(Titulo, { nome: 'Alvos', contagem: estado.contagem, largura: larguraEsq })),
         ...(estado.alvos.length ? [] : [linha('vazia', h(Text, { color: T.secundario }, '  sem alvos'))]),
-        h(Box, { key: 'lista', ref: noLista, flexDirection: 'column' }, ...visiveis.map(a => linhaDaLista(a.nome, a.nome === escolhido?.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, a.nome.padEnd(22)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe)))),
+        h(Box, { key: 'lista', ref: noLista, flexDirection: 'column' }, ...visiveis.map(a => linhaDaLista(a.nome, a.nome === escolhido?.nome, h(Text, { color: T.marca }, a.nome === escolhido?.nome ? '▌' : ' '), h(Text, { color: COR_DO_ESTADO[a.estado] }, ` ${a.simbolo} `), h(Text, { color: T.texto }, nomeNaColuna(a.nome)), h(Text, { color: COR_DO_ESTADO[a.estado] }, a.estado.padEnd(11)), h(Text, { color: T.secundario }, a.detalhe)))),
         ...(resto ? [linha('resto', h(Text, { color: T.secundario }, `  … mais ${resto}`))] : [])
     ];
     const alvoEmBaixo = escolhido ? [

@@ -62,7 +62,7 @@ export function resumoDoAutopiloto(linhas) {
         const erro = ERRO.exec(linha);
         if (!erro) continue;
         if (AGENDADOR_ATIVO.test(erro[1])) resumo.recusa = 'agendador-ativo';
-        else resumo.erro = erro[1].slice(0, 200);
+        else resumo.erro = erro[1].slice(0, 400); // R564: a lista das cadeiras por ler vem no fim da frase
     }
     return resumo;
 }

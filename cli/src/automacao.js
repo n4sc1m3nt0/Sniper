@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 
 const requerer = createRequire(import.meta.url);
 const { instanteDeCoimbra } = requerer('../../src/ciclos.js');
+const { lerJson } = requerer('../../src/config.js');
 const { caminhoEstavelDoNode } = requerer('../../src/caminhoDoNode.js');
 
 export const ETIQUETA = 'pt.sniper.agendar';
@@ -29,7 +30,7 @@ const raizDoProjeto = fileURLToPath(new URL('../..', import.meta.url)).replace(/
 /** @param {string} texto o conteúdo do `config.json`; devolve só o dia e a hora, ou `null` */
 export function alvoDoTexto(texto) {
     let config;
-    try { config = JSON.parse(texto); } catch { return null; }
+    try { config = lerJson(texto); } catch { return null; }
     const dia = config?.diaExecucao;
     const hora = config?.horaExecucao;
     if (typeof dia !== 'string' || typeof hora !== 'string') return null;
@@ -58,7 +59,7 @@ function momentoValido(dia, hora) {
  */
 export function alvosDoTexto(texto) {
     let config;
-    try { config = JSON.parse(texto); } catch { return []; }
+    try { config = lerJson(texto); } catch { return []; }
     if (!config || typeof config !== 'object') return [];
     const ucs = Array.isArray(config.unidadesCurriculares) ? config.unidadesCurriculares : [];
     const candidatos = ucs.length
@@ -81,7 +82,7 @@ export function lerAlvos(caminho = join(raizDoProjeto, 'config.json')) {
  */
 export function temUCsDoTexto(texto) {
     let config;
-    try { config = JSON.parse(texto); } catch { return null; }
+    try { config = lerJson(texto); } catch { return null; }
     return Boolean(config && typeof config === 'object' && Array.isArray(config.unidadesCurriculares) && config.unidadesCurriculares.length > 0);
 }
 

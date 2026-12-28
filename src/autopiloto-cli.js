@@ -8,6 +8,7 @@
  * estiver ativo (regra 5). Camada fina sobre `src/autopiloto.js`; a lógica e os testes estão lá.
  */
 require('dotenv').config();
+const { fraseDaLeitura } = require('./motivosDaLeitura');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
@@ -122,16 +123,16 @@ async function main(argv = process.argv.slice(2)) {
     try {
         const page = await (await browser.newContext()).newPage();
         console.log('A fazer login (via .env)...');
-        await loginAutomatico(page, utilizador, palavraPasse);
-        await irParaListaDeInscricoes(page);
+        const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
+        await entrar();
         if (argv.includes('--listar')) { // I4b-2a: só a lista de UCs (para o ecrã da CLI escolher); não abre nenhuma UC
-            const lista = await listarUcs({ fonte: fonteBrowser(page, { log: console.log }) });
-            if (lista.estado !== 'ok') throw new Error(`Não foi possível ler a lista de UCs (${lista.motivo}).`);
+            const lista = await listarUcs({ fonte: fonteBrowser(page, { log: console.log, renovar: entrar }) });
+            if (lista.estado !== 'ok') throw new Error(`A lista de cadeiras não foi lida: ${fraseDaLeitura(lista.motivo)}.`);
             for (const linha of linhasDaListaDeUcs(lista.ucs, lista.sugeridas)) console.log(linha); // R525: com a nota e as sugeridas
             return;
         }
         console.log('A ler as tuas UCs...');
-        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes'), ...(cenarioPedido ? { cenario: cenarioPedido } : {}) });
+        const resultado = await prepararProposta({ fonte: fonteBrowser(page, { log: console.log, renovar: entrar }), ucs, preferencias, guardarPreferencias: Boolean(doPasso || docentes), aceitarSobreposicoes: argv.includes('--aceitar-sobreposicoes'), ...(cenarioPedido ? { cenario: cenarioPedido } : {}) });
         console.log('PROPOSTA'); // a CLI lê daqui para baixo (o que vem antes é o progresso da leitura)
         for (const linha of linhasDoAutopiloto(resultado)) console.log(linha);
         const falta = resultado.estado === 'ok' && podeVerificar() ? porPublicar(resultado.retrato, new Date()) : null;

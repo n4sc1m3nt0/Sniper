@@ -18,7 +18,7 @@ const { fileURLToPath } = require('node:url');
 const { versaoValida, compararVersoes, baseUrlDoInstalador, chaveDoInstalador, chaveNightlyDoInstalador, lerLatest } = require('../src/releases.js');
 const { verificarFicheiro } = require('./assinatura.js');
 const { agendadorAtivo, caminhoDaSessao, donoVivo } = require('../src/lock.js');
-const { momentosPorUC } = require('../src/config.js');
+const { momentosPorUC, lerJson } = require('../src/config.js');
 const { instanteDeCoimbra } = require('../src/ciclos.js');
 const { caminhoEstavelDoNode } = require('../src/caminhoDoNode.js');
 const { FICHEIROS_DO_DONO, nomesDoDono, copiar, temDados } = require('./dados-do-dono.js');
@@ -73,7 +73,7 @@ function aberturas(raiz) {
     const instantes = [];
     for (const f of ficheiros) {
         let config;
-        try { config = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+        try { config = lerJson(fs.readFileSync(f, 'utf8')); } catch { continue; }
         const momentos = momentosPorUC(config);
         const pares = momentos.length ? momentos : [{ dia: config?.diaExecucao, hora: config?.horaExecucao }];
         for (const { dia, hora } of pares) {

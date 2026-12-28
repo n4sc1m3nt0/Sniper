@@ -102,6 +102,12 @@ function momentosPorUC(config) {
     }));
 }
 
+/** @param {string} dia AAAA-MM-DD */
+function dataExiste(dia) {
+    const data = new Date(`${dia}T00:00:00.000Z`);
+    return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === dia;
+}
+
 /** @param {any} config o JSON lido do ficheiro, ainda por validar (devolve-se tal como veio: quem a usa depois fixa o tipo) */
 function validarConfig(config) {
     /** @type {string[]} */
@@ -122,8 +128,7 @@ function validarConfig(config) {
         erros.push('diaExecucao tem de usar o formato AAAA-MM-DD.');
     }
     if (typeof config.diaExecucao === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(config.diaExecucao)) {
-        const data = new Date(`${config.diaExecucao}T00:00:00.000Z`);
-        if (Number.isNaN(data.getTime()) || data.toISOString().slice(0, 10) !== config.diaExecucao) erros.push('diaExecucao não é uma data válida.');
+        if (!dataExiste(config.diaExecucao)) erros.push('diaExecucao não é uma data válida.');
     }
     if (config.horaExecucao !== undefined && !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(config.horaExecucao)) {
         erros.push('horaExecucao tem de usar o formato HH:MM ou HH:MM:SS.');
@@ -167,7 +172,7 @@ function validarConfig(config) {
             // I5a-1 (D207): dia e hora próprios da UC (opcionais; o que faltar vem do par global).
             if (uc.diaExecucao !== undefined) {
                 if (typeof uc.diaExecucao !== 'string' || !FORMATO_DO_DIA.test(uc.diaExecucao)) erros.push(`${campo}.diaExecucao tem de usar o formato AAAA-MM-DD.`);
-                else if (new Date(`${uc.diaExecucao}T00:00:00.000Z`).toISOString().slice(0, 10) !== uc.diaExecucao) erros.push(`${campo}.diaExecucao não é uma data válida.`);
+                else if (!dataExiste(uc.diaExecucao)) erros.push(`${campo}.diaExecucao não é uma data válida.`);
             }
             if (uc.horaExecucao !== undefined && (typeof uc.horaExecucao !== 'string' || !FORMATO_DA_HORA.test(uc.horaExecucao))) {
                 erros.push(`${campo}.horaExecucao tem de usar o formato HH:MM ou HH:MM:SS.`);
@@ -175,6 +180,11 @@ function validarConfig(config) {
         });
     }
 
+    if (Array.isArray(config.unidadesCurriculares)) { // R564: tudo se guarda pelo nome; com dois iguais, uma das cadeiras perdia-se sem se dizer
+        const nomes = config.unidadesCurriculares.map((/** @type {any} */ uc) => (typeof uc?.nome === 'string' ? uc.nome.replace(/\s+/g, ' ').trim().toLowerCase() : '')).filter(Boolean);
+        const repetido = nomes.find((/** @type {string} */ n, /** @type {number} */ i) => nomes.indexOf(n) !== i);
+        if (repetido) erros.push(`unidadesCurriculares tem um nome repetido (${JSON.stringify(repetido)}): junta as turmas numa só entrada.`);
+    }
     if (config.notificacao !== undefined) {
         if (!config.notificacao || typeof config.notificacao !== 'object' || Array.isArray(config.notificacao)) {
             erros.push('notificacao tem de ser um objeto.');
@@ -235,11 +245,14 @@ function caminhoDoPerfil(sufixo, env = process.env) {
 function lerConfig(caminho = caminhoConfig()) {
     let config;
     try {
-        config = JSON.parse(fs.readFileSync(caminho, 'utf8'));
+        config = lerJson(fs.readFileSync(caminho, 'utf8'));
     } catch (err) {
         throw new Error(`Não foi possível ler ${caminho}: ${/** @type {Error} */ (err).message}`);
     }
     return validarConfig(config);
 }
 
-module.exports = { validarConfig, momentosPorUC, lerConfig, perfisDaUC, caminhoConfig, caminhoDoPerfil };
+/** R564: alguns editores gravam uma marca invisível (BOM) no início, que o `JSON.parse` recusa. Todos os que leem o config passam por aqui. @param {string} texto @returns {any} */
+function lerJson(texto) { return JSON.parse(texto.replace(/^\uFEFF/, '')); }
+
+module.exports = { lerJson, validarConfig, momentosPorUC, lerConfig, perfisDaUC, caminhoConfig, caminhoDoPerfil };

@@ -172,12 +172,13 @@ ligar_computador() {
         sleep "$intervalo"
         estado="$(curl -sS -o "${tmp}/token.json" -w '%{http_code}' -X POST -H 'content-type: application/json' --data-binary "@${tmp}/segredo.json" "${CONTA_URL}/api/ligar/token" 2>/dev/null || true)"
         case "$estado" in
-            202) i=$((i + 1)) ;;
+            202|000|429|5??) i=$((i + 1)) ;; # R564: um corte de rede ou um erro passageiro do site não anula a espera
             201) break ;;
             404) break ;;
             *) erro "o site respondeu «${estado}» à espera da confirmação: volta a correr o comando." ;;
         esac
     done
+    case "$estado" in 000|429|5??) erro "o site deixou de responder antes de o código ser confirmado. Confirma a ligação à internet e volta a correr o comando." ;; esac
     [ "$estado" = "201" ] || erro "o código passou dos 10 minutos sem ser confirmado: volta a correr o comando para teres outro."
     lido="$(umask 077; node -e '
         const fs = require("fs");

@@ -68,4 +68,9 @@ async function guardarSessao(contexto, destino = 'auth.json') {
     escreverPrivado(destino, JSON.stringify(estado, null, 2));
 }
 
-module.exports = { escreverPrivado, garantirPastaPrivada, guardarSessao, anexarPrivado };
+/** R564: um registo que não se pode escrever (disco cheio, pasta sem permissão) nunca pára a inscrição. @param {() => void} escrever */
+function semParar(escrever) {
+    try { escrever(); } catch (_) { /* perde-se o registo */ }
+}
+
+module.exports = { semParar, escreverPrivado, garantirPastaPrivada, guardarSessao, anexarPrivado };

@@ -49,7 +49,7 @@ function eventosInscritosDoFeed(feedBruto) {
 
 /** Escapa um valor de texto (RFC 5545 §3.3.11). */
 function escapar(/** @type {string} */ texto) {
-    return texto.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    return texto.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
 /** Dobra uma linha aos 75 octetos, sem partir um carácter UTF-8 (RFC 5545 §3.1). */

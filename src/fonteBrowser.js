@@ -32,7 +32,7 @@ function guardarPaginaNoDebug(/** @type {string} */ codigo, /** @type {string} *
  * @param {import('playwright').Page} page
  * @param {{ pausaMs?: number, esperar?: (ms: number) => Promise<void>, log?: (mensagem: string) => void,
  *   garantirLista?: typeof garantirNaListaDeInscricoes, entrar?: typeof entrarNaPaginaDaUC, classificar?: typeof classificarEstadoPagina,
- *   obterFeed?: typeof obterFeedBruto, guardarPagina?: (codigo: string, html: string) => void }} [opcoes]
+ *   obterFeed?: typeof obterFeedBruto, renovar?: () => Promise<void>, guardarPagina?: (codigo: string, html: string) => void }} [opcoes]
  * @returns {import('./lerPlataforma').FonteDeLeitura}
  */
 function fonteBrowser(page, {
@@ -43,24 +43,40 @@ function fonteBrowser(page, {
     entrar = entrarNaPaginaDaUC,
     classificar = classificarEstadoPagina,
     obterFeed = obterFeedBruto,
+    renovar = undefined, // R564: volta a entrar na conta e na lista; usa-se uma vez por leitura
     guardarPagina = guardarPaginaNoDebug
 } = {}) {
+    let renovada = false;
+    const acabou = (/** @type {any} */ erro) => erro?.motivo === 'sessao_expirada' || /sessão expirada/i.test(String(erro?.message ?? ''));
     return {
         lista: () => page.content(),
         pagina: async uc => {
             /** R552: a pausa que o site pediu pára a leitura, como o site em baixo. @param {unknown} erro @returns {never} */
-            const parar = erro => { throw foiPausaPedida(erro) ? Object.assign(/** @type {Error} */ (erro), { motivo: 'servico_indisponivel' }) : erro; };
-            await garantirLista(page, log).catch(parar);
-            if (!(await entrar(page, { nome: uc.nome }, log).catch(parar))) throw Object.assign(new Error('pagina-nao-abriu'), { motivo: 'pagina-nao-abriu' });
-            const estado = await classificar(page);
-            if (PARAR.includes(estado)) throw Object.assign(new Error(estado), { motivo: estado });
-            let html = await page.content();
+            const parar = erro => { throw foiPausaPedida(erro) ? Object.assign(/** @type {Error} */ (erro), { motivo: 'servico_indisponivel' }) : acabou(erro) ? Object.assign(new Error('sessao_expirada'), { motivo: 'sessao_expirada' }) : erro; };
+            const abrir = async () => {
+                await garantirLista(page, log).catch(parar);
+                if (!(await entrar(page, { nome: uc.nome, codigo: uc.codigo }, log).catch(parar))) throw Object.assign(new Error('pagina-nao-abriu'), { motivo: 'pagina-nao-abriu' });
+                const estado = await classificar(page);
+                const lida = await page.content();
+                if (PARAR.includes(estado) && !(estado === 'servico_indisponivel' && reconhecida(lida))) throw Object.assign(new Error(estado), { motivo: estado }); // R564: um aviso de manutenção numa página com turmas não a tapa
+                return lida;
+            };
+            let html = await abrir().catch(async erro => {
+                if (!acabou(erro) || !renovar || renovada) throw erro;
+                renovada = true;
+                log('  A sessão terminou: novo início de sessão.');
+                await renovar();
+                return abrir();
+            });
             if (!reconhecida(html)) { // R562: a página pode ter sido lida a meio; vê-se outra vez antes de concluir
                 await esperar(pausaMs);
                 html = await page.content();
                 if (!reconhecida(html)) guardarPagina(uc.codigo, html);
             }
-            const feed = await obterFeed(page);
+            let feed = await obterFeed(page);
+            // R564: turmas publicadas sem nenhuma aula nas próximas 24 semanas podem ser de um semestre ainda mais longe.
+            const turmas = lerTurmasDaPagina(html).turmas;
+            if (turmas.length && !feed.some((/** @type {any} */ e) => turmas.some(t => t.id !== null && t.id === String(e?.id)))) feed = await obterFeed(page, 52);
             await esperar(pausaMs);
             return { html, feed };
         }

@@ -93,8 +93,8 @@ test('vírgulas, pontos e vírgulas, barras e quebras de linha são escapados no
         text: '<b>Turma:</b> TP1<br/><b>Edifício/Sala(s):</b> Sala A; B, C<br/>'
     })]), { agora: AGORA });
     const l = linhas(ics);
-    assert.ok(l.includes('SUMMARY:Física\; Química\\, Mecânica\\\\X (TP1)'));
-    assert.ok(l.includes('LOCATION:Sala A\; B\\, C'));
+    assert.ok(l.includes('SUMMARY:Física\\; Química\\, Mecânica\\\\X (TP1)'));
+    assert.ok(l.includes('LOCATION:Sala A\\; B\\, C'));
 });
 
 test('sem eventos não há calendário: gerarIcs recusa em vez de escrever um ficheiro vazio', () => {

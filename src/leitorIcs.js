@@ -10,7 +10,7 @@
  *
  * A recorrência conta-se na hora de parede do fuso do evento (um evento «às 9h de Lisboa» fica às 9h depois da mudança de hora) e, em UTC, no
  * instante (fica à mesma hora UTC). A conversão para Lisboa usa o `Intl` do Node, sem bibliotecas. Um `TZID` que o `Intl` não conhece (por exemplo
- * os nomes «Customized Time Zone» ou «W. Europe Standard Time» de alguns exportadores) é recusado, não substituído por Lisboa.
+ * «Customized Time Zone») é recusado, não substituído por Lisboa; os nomes que o Windows (Outlook) dá aos fusos da Europa traduzem-se (R564).
  *
  * @typedef {{ nome: string, inicioStr: string, fimStr: string }} HoraOcupada
  * @typedef {{ nome: string, motivo: string }} Recusado
@@ -21,6 +21,12 @@ const FUSO_LOCAL = 'Europe/Lisbon';
 const DIA_MS = 86400000;
 const MAX_SEMANAS = 20000; // quase 400 anos de semanas: acima disto a recorrência é recusada, não percorrida
 const MARGEM_MS = 2 * DIA_MS; // folga entre o fuso do evento e o de Lisboa ao decidir que uma ocorrência já passou da janela
+/** R564: os nomes do Windows para os fusos da Europa, pela tabela do CLDR (Unicode). */
+const FUSOS_DO_WINDOWS = new Map(Object.entries({
+    'GMT Standard Time': 'Europe/Lisbon', 'Greenwich Standard Time': 'Atlantic/Reykjavik', 'Azores Standard Time': 'Atlantic/Azores',
+    'Romance Standard Time': 'Europe/Paris', 'W. Europe Standard Time': 'Europe/Berlin', 'Central Europe Standard Time': 'Europe/Budapest',
+    'Central European Standard Time': 'Europe/Warsaw', 'GTB Standard Time': 'Europe/Bucharest', 'FLE Standard Time': 'Europe/Kiev'
+}));
 const DIAS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 const CHAVES_DA_REGRA = new Set(['FREQ', 'INTERVAL', 'BYDAY', 'UNTIL', 'COUNT', 'WKST']);
 
@@ -120,7 +126,7 @@ function lerData(valor, params) {
     const parede = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
     if (Number.isNaN(parede) || new Date(parede).getUTCMonth() !== +m[2] - 1) throw new Recusa(`data inexistente: «${valor.trim()}»`);
     const utc = m[7] === 'Z';
-    const zona = utc ? 'UTC' : (params.TZID || FUSO_LOCAL);
+    const zona = utc ? 'UTC' : (FUSOS_DO_WINDOWS.get(params.TZID) ?? (params.TZID || FUSO_LOCAL));
     return { parede, zona, diaInteiro, utc };
 }
 
@@ -140,7 +146,7 @@ function lerDuracao(/** @type {string} */ valor) {
  * @returns {Map<string, { params: Record<string, string>, valor: string }[]>[]}
  */
 function lerEventos(texto) {
-    const linhas = texto.replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+    const linhas = texto.replace(/^\uFEFF/, '').replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').split('\n');
     if (!linhas.some(l => /^BEGIN:VCALENDAR\s*$/i.test(l))) throw new Error('Isto não parece um ficheiro .ics (falta BEGIN:VCALENDAR).');
     /** @type {Map<string, { params: Record<string, string>, valor: string }[]>[]} */
     const eventos = [];

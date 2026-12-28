@@ -6,6 +6,7 @@
  *
  * Falha fechado: sem a leitura completa, nada do que depende dela fica verde, nem com medidas guardadas de outra altura.
  */
+const { fraseDaLeitura, cadeirasPorLer } = require('./motivosDaLeitura');
 const { contar } = require('./plural');
 const { avaliarProntidao } = require('./prontidao');
 const { perfisDaUC, momentosPorUC } = require('./config');
@@ -165,7 +166,7 @@ function avaliarEnsaioGeral({ agora, config, erroDoConfig = '', entradas = {}, l
             : item('config', 'Configuração', 'vermelho', erroDoConfig || 'não há um `config.json` válido', 'abre o sniper, corre o iA e aceita a proposta: é isso que escreve a configuração'),
         daBase('ambiente'), abrandarHost(entradas.host, daBase('host')), daBase('relogio'), alertas,
         retrato ? item('leitura', 'Leitura da conta', 'verde', `${retrato.ucs.length} UCs lidas`)
-            : item('leitura', 'Leitura da conta', 'vermelho', `não ficou completa${leitura?.motivo ? ` (${leitura.motivo})` : ''}`, 'confirma que entras à mão no InforEstudante e repete')
+            : item('leitura', 'Leitura da conta', 'vermelho', `não ficou completa${leitura?.motivo ? `: ${fraseDaLeitura(leitura.motivo, cadeirasPorLer(leitura.retrato).map(u => u.nome))}` : ''}`, 'confirma que entras à mão no InforEstudante e repete')
     ];
     /** @type {ReturnType<typeof propostaDeHoje>['escolhas']} */
     let escolhas = [];

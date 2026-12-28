@@ -5,10 +5,10 @@
 require('dotenv').config();
 const readline = require('node:readline/promises');
 const { spawnSync } = require('node:child_process');
-const { ativar, desativar, lerVerificacao, textoDaVerificacao, verificar, sistemaReal } = require('./verificacaoDiaria');
+const { ativar, desativar, lerVerificacao, textoDaVerificacao, verificar, lerComRede, sistemaReal } = require('./verificacaoDiaria');
 const { pastaDosRetratos } = require('./retratosGuardados');
 
-const LIMITE_MS = 10 * 60_000;
+const LIMITE_MS = 12 * 60_000; // R564: depois do limite da própria leitura, que é quem regista a falha
 
 /** Uma notificação do próprio Mac; o texto vai como argumento, nunca dentro do script. @param {string} titulo @param {string} corpo */
 const avisarNoMac = (titulo, corpo) => spawnSync('osascript', ['-e', 'on run argv', '-e', 'display notification (item 2 of argv) with title (item 1 of argv)', '-e', 'end run', titulo, corpo], { stdio: 'ignore', timeout: 10_000 }).status === 0;
@@ -23,9 +23,9 @@ async function correr() {
     const { enviarPush } = require('./notificacoes');
     const { lerConfig } = require('./config');
     const avisar = async (/** @type {any} */ config, /** @type {string} */ titulo, /** @type {string} */ corpo) => (await enviarPush(config, titulo, corpo, console.log)) || avisarNoMac(titulo, corpo);
-    setTimeout(() => { console.error('A leitura excedeu 10 minutos e foi interrompida.'); process.exit(1); }, LIMITE_MS).unref();
+    setTimeout(() => { console.error('A leitura excedeu 12 minutos e foi interrompida.'); process.exit(1); }, LIMITE_MS).unref();
     await verificar({
-        vigiar: () => lerEVigiar({ avisar, soPublicacoes: true, log: () => {} }),
+        vigiar: () => lerComRede(() => lerEVigiar({ avisar, soPublicacoes: true, log: () => {} })),
         avisar: async (titulo, corpo) => {
             let config = {};
             try { config = lerConfig(); } catch { /* sem configuração fica a notificação do Mac */ }
@@ -33,6 +33,7 @@ async function correr() {
         },
         log: console.log
     });
+    process.exit(0); // R564: uma leitura presa deixa um browser aberto; tudo o que havia a guardar já está no disco
 }
 
 /** @param {string[]} [argv] @param {{ sistema?: import('./verificacaoDiaria').Sistema, pasta?: string, escrever?: (l: string) => void, perguntar?: (p: string) => Promise<any> }} [opcoes] */

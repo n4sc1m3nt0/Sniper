@@ -18,12 +18,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const RAIZ = path.resolve(__dirname, '..');
 const { diffDeConfig, aplicarProposta, PASTA_DE_COPIAS } = require('./aplicarProposta');
-const { caminhoConfig } = require('./config');
+const { caminhoConfig, lerJson } = require('./config');
 const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
 const { comVagasVistas } = require('./ordemDasUCs');
 const { chave } = require('./choques');
 const { robustez, linhaDaRobustez } = require('./robustez');
+const { fraseDaLeitura, cadeirasPorLer } = require('./motivosDaLeitura');
 const { resumoDaSituacao, ucsDoAlvo, notaDaUC } = require('./situacao');
 
 /**
@@ -45,11 +46,12 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
         calendarioIcs = calendario.texto;
     }
     const leitura = await lerPlataforma({ fonte, agendadorAtivo, agora });
-    if (leitura.estado !== 'completo' || !leitura.retrato) {
+    const hoje = (agora ?? (() => new Date()))(); // R525 (D434): a fase de cada UC conta-se a partir de hoje
+    const porLer = cadeirasPorLer(leitura.retrato);
+    if (!leitura.retrato || (leitura.estado !== 'completo' && !(leitura.motivo === 'leitura-falhou' && naoInterferem(porLer, leitura.retrato, ucs, hoje)))) {
         return { estado: 'leitura-incompleta', motivo: leitura.motivo, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta: null, caminho: null };
     }
-    const hoje = (agora ?? (() => new Date()))(); // R525 (D434): a fase de cada UC conta-se a partir de hoje
-    const situacao = resumoDaSituacao(leitura.retrato.ucs, hoje);
+    const situacao = [...resumoDaSituacao(leitura.retrato.ucs, hoje), ...(porLer.length ? [`Não foi possível ler ${porLer.map(u => u.nome).join(', ')}, de outro semestre: não altera esta proposta.`] : [])];
     // R526 (item 2): com um cenário escolhido, a proposta usa o compromisso dele (as preferências que se guardam são as do aluno)
     const opcoes = { preferencias: cenario ? preferenciasDoCenario(cenario, preferencias ?? {}) : preferencias, inscritas, ucs, orcamento, calendarioIcs, aceitarSobreposicoes, agora: hoje, ...(cenario ? opcoesDoCenario(cenario) : {}) };
     const lida = propostaDeTurmas(leitura.retrato, opcoes); // Beta D7: o «sim» próprio
@@ -64,6 +66,17 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
     const paraGravar = proposta.config && guardarPreferencias ? { ...proposta.config, preferenciasHorario: preferencias ?? {} } : proposta.config;
     const caminho = proposta.estado === 'ok' && paraGravar ? gravarProposta(paraGravar, pasta) : null;
     return { estado: proposta.estado, lidoEm: leitura.lidoEm, retrato: leitura.retrato, proposta, caminho, situacao, cenarios, ensaio, calendario, ...(cenario ? { cenario: CENARIOS.find(c => c.id === cenario)?.rotulo } : {}) };
+}
+
+/**
+ * R564: as páginas que falharam são todas de outro semestre, e nenhuma foi pedida? As aulas delas não calham nas mesmas semanas.
+ * @param {{ codigo: string, regime?: string }[]} porLer @param {NonNullable<ResultadoDoAutopiloto['retrato']>} retrato @param {string[] | undefined} pedidas @param {Date} hoje
+ */
+function naoInterferem(porLer, retrato, pedidas, hoje) {
+    const alvo = pedidas ?? ucsDoAlvo(retrato.ucs, hoje);
+    const regimes = new Set(retrato.ucs.filter(u => alvo.includes(u.codigo)).map(u => u.regime));
+    const semestre = (/** @type {string | undefined} */ r) => /semestre/i.test(r ?? '');
+    return alvo.length > 0 && [...regimes].every(semestre) && porLer.every(u => !alvo.includes(u.codigo) && semestre(u.regime) && !regimes.has(u.regime ?? ''));
 }
 
 /**
@@ -103,14 +116,27 @@ const MOTIVOS_DE_FORA = {
     'sem-turmas': { frase: 'ainda não foram publicadas turmas', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
     'pagina-desconhecida': { frase: 'o formato da página não foi reconhecido', passo: 'Página não reconhecida: corre o iA outra vez; se se repetir, escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R562
     'sem-horario': { frase: 'ainda não foram publicados horários', passo: 'Turmas ou horários por publicar: tenta mais perto da abertura das inscrições.' },
+    'horario-desconhecido': { frase: 'o formato dos horários não foi reconhecido', passo: 'Horários não reconhecidos: escolhe essas turmas à mão no site e envia um diagnóstico.' }, // R564
+    'turmas-sem-horario': { frase: 'sem horário publicado', passo: null },
+    'turmas-desconhecidas': { frase: 'algumas turmas não foram reconhecidas; confirma no InforEstudante', passo: null },
+    'nome-repetido': { frase: 'há outra cadeira com o mesmo nome nesta proposta', passo: 'Duas cadeiras com o mesmo nome: trata de uma com o iA e da outra à mão no site.' },
+    'sem-ligacao': { frase: 'sem ligação para inscrição na lista do site', passo: 'Sem ligação para inscrição: confirma no InforEstudante se a inscrição nessa cadeira depende da secretaria.' },
     'tipo-sem-perfil': { frase: 'o formato dos códigos das turmas não foi reconhecido', passo: 'Códigos não reconhecidos: escolhe essas turmas à mão no ecrã Turmas.' }
 };
 const maiuscula = (/** @type {string} */ t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fraseDeFora = (/** @type {string} */ motivo) => MOTIVOS_DE_FORA[motivo]?.frase ?? `motivo desconhecido (${umaLinha(motivo)})`;
 
-/** As UCs de fora numa frase cada («nome: porquê»), sem as que o aluno não marcou. @param {{ uc: string, motivo: string }[]} excluidas */
+/** @typedef {{ uc: string, motivo: string, tipo?: string, turmas?: string[] }} DeFora */
+/** R564: «Nome» ou «Nome (PL)», quando só falta uma parte. @param {DeFora} x */
+const nomeDeFora = x => umaLinha(x.uc) + (x.tipo ? ` (${umaLinha(x.tipo)})` : '');
+/** @param {DeFora} x */
+const porqueDeFora = x => (x.motivo === 'turmas-sem-horario' ? `${(x.turmas ?? []).map(umaLinha).join(', ')} ${fraseDeFora(x.motivo)}` : fraseDeFora(x.motivo));
+/** Só uma parte da cadeira ficou de fora. @param {DeFora} x */
+const soUmaParte = x => Boolean(x.tipo || x.turmas);
+
+/** As UCs de fora numa frase cada («nome: porquê»), sem as que o aluno não marcou. @param {DeFora[]} excluidas */
 function frasesDeFora(excluidas) {
-    return excluidas.filter(x => x.motivo !== 'nao-pedida').map(x => `${umaLinha(x.uc)}: ${fraseDeFora(x.motivo)}`);
+    return excluidas.filter(x => x.motivo !== 'nao-pedida').map(x => `${nomeDeFora(x)}: ${porqueDeFora(x)}`);
 }
 
 /** O caso vazio: o porquê de cada UC e o que fazer, sem conselhos repetidos. @param {{ uc: string, motivo: string }[]} excluidas */
@@ -144,7 +170,7 @@ function diffDaProposta(/** @type {{ config?: { unidadesCurriculares: any[] } | 
     if (!proposta?.config || !Array.isArray(proposta.config.unidadesCurriculares)) return null;
     if (!fs.existsSync(caminho)) return diffDeConfig(undefined, proposta.config);
     try {
-        const atual = JSON.parse(fs.readFileSync(caminho, 'utf8'));
+        const atual = lerJson(fs.readFileSync(caminho, 'utf8'));
         return atual && typeof atual === 'object' && !Array.isArray(atual) ? diffDeConfig(atual, proposta.config) : null;
     } catch (_) { return null; }
 }
@@ -206,6 +232,36 @@ function siglaDaUC(nome) {
     return fortes.map(w => (ROMANO.test(w) ? w : w[0])).join('');
 }
 
+/**
+ * R564 (D495): uma sigla diferente para cada cadeira da proposta. «Sistemas Digitais» e «Sistemas Distribuídos» davam ambas «SD»: a mesma cor na semana
+ * e, à mesma hora, uma aula só. As repetidas levam mais letras da última palavra que as distingue; se nem assim, um número.
+ * @param {ResultadoDoAutopiloto} r @returns {Map<string, string>}
+ */
+function siglasDaProposta(r) {
+    const nomes = [...new Set([...(r.proposta?.escolhas ?? []), ...(r.proposta?.excluidas ?? []).filter(x => x.motivo !== 'nao-pedida')].map(x => x.uc))];
+    /** @param {string} nome @param {number} letras */
+    const comMais = (nome, letras) => {
+        const palavras = umaLinha(nome).split(' ').filter(w => ROMANO.test(w) || /^\p{Lu}/u.test(w));
+        const ultima = palavras.map(w => ROMANO.test(w)).lastIndexOf(false);
+        return ultima < 0 ? siglaDaUC(nome) : palavras.map((w, i) => (ROMANO.test(w) ? w : w.slice(0, i === ultima ? letras : 1))).join('');
+    };
+    /** @type {Map<string, string>} */
+    const siglas = new Map();
+    for (const nome of nomes) {
+        const iguais = nomes.filter(n => siglaDaUC(n) === siglaDaUC(nome));
+        let sigla = siglaDaUC(nome);
+        for (let letras = 2; letras <= 6 && iguais.length > 1; letras++) {
+            sigla = comMais(nome, letras);
+            if (iguais.every(n => n === nome || comMais(n, letras) !== sigla)) break;
+        }
+        const usadas = new Set(siglas.values());
+        const base = sigla;
+        for (let n = 2; usadas.has(sigla); n++) sigla = `${base}${n}`;
+        siglas.set(nome, sigla);
+    }
+    return siglas;
+}
+
 const DIAS_DA_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /**
  * R526 (item 3): as aulas da proposta numa semana («AULA dia início fim fixa sigla código»), uma por hora semanal (as semanas não se repetem),
@@ -216,6 +272,7 @@ function linhasDasAulas(r) {
     if (!r.retrato || !r.proposta || !Array.isArray(r.proposta.escolhas)) return [];
     /** @type {Map<string, { d: number, i: string, linha: string }>} */
     const aulas = new Map();
+    const siglas = siglasDaProposta(r);
     for (const e of r.proposta.escolhas) {
         const uc = r.retrato.ucs.find(u => u.nome === e.uc);
         const turma = uc?.turmas.find(t => t.codigo === e.codigo);
@@ -226,7 +283,7 @@ function linhasDasAulas(r) {
             const fim = String(ev.fimStr ?? '').split(' ')[1];
             if (!/^\d{4}-\d{2}-\d{2}$/.test(dia ?? '') || !/^\d{2}:\d{2}$/.test(inicio ?? '') || !/^\d{2}:\d{2}$/.test(fim ?? '')) continue;
             const d = new Date(`${dia}T12:00:00Z`).getUTCDay();
-            const linha = `AULA ${DIAS_DA_SEMANA[d]} ${inicio} ${fim} ${fixa} ${siglaDaUC(uc.nome)} ${umaLinha(turma.codigo)}`;
+            const linha = `AULA ${DIAS_DA_SEMANA[d]} ${inicio} ${fim} ${fixa} ${siglas.get(e.uc)} ${umaLinha(turma.codigo)}`;
             if (!aulas.has(linha)) aulas.set(linha, { d: (d + 6) % 7, i: inicio, linha });
         }
     }
@@ -240,7 +297,8 @@ function linhasDasAulas(r) {
 function linhasDasTurmas(r) {
     if (!r.proposta || !Array.isArray(r.proposta.escolhas)) return [];
     const campo = (/** @type {unknown} */ x) => umaLinha(x).replaceAll('|', '/') || '?';
-    return r.proposta.escolhas.map(e => `TURMA ${[siglaDaUC(e.uc), e.uc, e.tipo, e.codigo, e.vagas ?? '?', [...e.alternativas, ...(e.condicionais ?? [])].map(a => a.codigo).join(', ')].map((x, i) => (i === 5 ? String(x).replaceAll('|', '/') : campo(x))).join(' | ')}`);
+    const siglas = siglasDaProposta(r);
+    return r.proposta.escolhas.map(e => `TURMA ${[siglas.get(e.uc), e.uc, e.tipo, e.codigo, e.vagas ?? '?', [...e.alternativas, ...(e.condicionais ?? [])].map(a => a.codigo).join(', ')].map((x, i) => (i === 5 ? String(x).replaceAll('|', '/') : campo(x))).join(' | ')}`);
 }
 
 /**
@@ -259,7 +317,8 @@ function linhasDosDocentes(r) {
 function linhasDasDeFora(r) {
     if (!r.proposta || !r.proposta.escolhas?.length) return [];
     const campo = (/** @type {unknown} */ x) => umaLinha(x).replaceAll('|', '/') || '?';
-    return (r.proposta.excluidas ?? []).filter(x => x.motivo !== 'nao-pedida').map(x => `FORA ${campo(siglaDaUC(x.uc))} | ${campo(x.uc)} | ${maiuscula(campo(fraseDeFora(x.motivo)))}`);
+    const siglas = siglasDaProposta(r);
+    return (r.proposta.excluidas ?? []).filter(x => x.motivo !== 'nao-pedida').map(x => `FORA ${campo(siglas.get(x.uc))} | ${campo(nomeDeFora(x))} | ${maiuscula(campo(porqueDeFora(x)))}`);
 }
 
 /** R525 (D435): a partir de quantas vagas uma escolha avisa que tem poucas. */
@@ -273,7 +332,7 @@ const linhaDaSobreposicao = s => `${s.a} × ${s.b}${String(s.b).includes(':') ? 
 
 /** @param {ResultadoDoAutopiloto} r @returns {string[]} */
 function linhasDaProposta(r) {
-    if (r.estado === 'leitura-incompleta') return [`A leitura não ficou completa (${r.motivo ?? 'sem motivo'}). Nada foi escrito.`];
+    if (r.estado === 'leitura-incompleta') return [`A leitura não ficou completa: ${umaLinha(fraseDaLeitura(r.motivo, cadeirasPorLer(r.retrato).map(u => u.nome)))}. Nada foi escrito.`];
     const proposta = r.proposta;
     if (!proposta) return ['Sem proposta. Nada foi escrito.'];
     /** @type {string[]} */
@@ -318,8 +377,10 @@ function linhasDaProposta(r) {
         for (const s of proposta.sobreposicoes) linhas.push(`Sobreposição aceite: ${linhaDaSobreposicao(s)}`);
         linhas.push('Aceitaste sobreposições: confirma com a tua faculdade que é permitido.');
     }
-    const fora = frasesDeFora(proposta.excluidas); // Beta D3: em português, sem as que não marcaste
+    const fora = frasesDeFora(proposta.excluidas.filter(x => !soUmaParte(x))); // Beta D3: em português, sem as que não marcaste
+    const emFalta = frasesDeFora(proposta.excluidas.filter(soUmaParte)); // R564
     if (fora.length) linhas.push(`${contar(fora.length, 'UC')} de fora: ${fora.join('; ')}`);
+    if (emFalta.length) linhas.push(`Em falta: ${emFalta.join('; ')}`);
     linhas.push(`Proposta escrita em ${r.caminho}. O config.json não foi alterado.`);
     return linhas;
 }

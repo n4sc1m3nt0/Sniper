@@ -10,7 +10,7 @@
 
 /**
  * @typedef {{ dia: string, hora: string }} DataHora
- * @typedef {{ codigo: string, nome: string, regime: string, inicio: DataHora | null, fim: DataHora | null }} UCComDatas
+ * @typedef {{ codigo: string, nome: string, regime: string, inicio: DataHora | null, fim: DataHora | null, semLigacao?: boolean }} UCComDatas
  * @typedef {{ codigo: string, campo: 'inicio' | 'fim' | 'lista', motivo: 'data-invalida' | 'fim-antes-do-inicio' | 'sem-tabela' }} AvisoDeDatas
  * @typedef {{ inicio: DataHora, fim: DataHora, ucs: string[] }} GrupoDeDatas
  */
@@ -48,7 +48,7 @@ function lerDataHora(texto) {
 const chave = d => `${d.dia} ${d.hora}`;
 
 /**
- * Lê as UCs da lista (as linhas com o link «Inscrições») e as suas datas.
+ * Lê as UCs da lista e as suas datas. R564: uma linha da mesma tabela sem a ligação «Inscrições» também conta, marcada com `semLigacao`.
  * @param {unknown} html
  * @returns {{ ucs: UCComDatas[], avisos: AvisoDeDatas[] }}
  */
@@ -65,8 +65,9 @@ function lerDatasDaLista(html) {
                 cabecalhos = [...interior.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map(c => textoDe(c[1]));
                 continue;
             }
-            if (!/>\s*Inscrições\s*</i.test(interior)) continue;
+            const semLigacao = !/>\s*Inscrições\s*</i.test(interior);
             const celulas = [...interior.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(c => textoDe(c[1]));
+            if (semLigacao && !(cabecalhos.length === celulas.length && [/^código$/i, /^nome$/i, /^regime$/i].every(n => cabecalhos.some(t => n.test(t))) && /^\d{8}$/.test(celulas[cabecalhos.findIndex(t => /^código$/i.test(t))]))) continue;
             const coluna = (/** @type {RegExp} */ nome, /** @type {number} */ porOmissao) => {
                 const i = cabecalhos.findIndex(t => nome.test(t));
                 return celulas[i >= 0 && cabecalhos.length === celulas.length ? i : porOmissao] || '';
@@ -78,7 +79,7 @@ function lerDatasDaLista(html) {
             if (bruto.inicio && !inicio) avisos.push({ codigo, campo: 'inicio', motivo: 'data-invalida' });
             if (bruto.fim && !fim) avisos.push({ codigo, campo: 'fim', motivo: 'data-invalida' });
             if (inicio && fim && chave(fim) < chave(inicio)) avisos.push({ codigo, campo: 'fim', motivo: 'fim-antes-do-inicio' });
-            ucs.push({ codigo, nome: coluna(/^nome$/i, 1), regime: coluna(/^regime$/i, 2), inicio, fim });
+            ucs.push({ codigo, nome: coluna(/^nome$/i, 1), regime: coluna(/^regime$/i, 2), inicio, fim, ...(semLigacao ? { semLigacao } : {}) });
         }
     }
     if (!ucs.length) avisos.push({ codigo: '', campo: 'lista', motivo: 'sem-tabela' });

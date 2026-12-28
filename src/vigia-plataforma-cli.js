@@ -4,6 +4,7 @@
  * ativo (regra 5). Camada fina sobre `src/vigiaLeituras.js`; a lógica e os testes estão lá. (O `npm run vigia` é outra coisa: vigia vagas.)
  */
 require('dotenv').config();
+const { fraseDaLeitura } = require('./motivosDaLeitura');
 const { contar } = require('./plural');
 const { chromium } = require('playwright');
 const { lerConfig } = require('./config');
@@ -28,10 +29,10 @@ async function lerEVigiar({ log = console.log, ...opcoes } = {}) {
     try {
         const page = await (await browser.newContext()).newPage();
         log('A fazer login (via .env)...');
-        await loginAutomatico(page, utilizador, palavraPasse);
-        await irParaListaDeInscricoes(page);
+        const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
+        await entrar();
         log('A ler as tuas UCs...');
-        return await vigiarLeituras({ fonte: fonteBrowser(page, { log }), config, log, ...opcoes });
+        return await vigiarLeituras({ fonte: fonteBrowser(page, { log, renovar: entrar }), config, log, ...opcoes });
     } finally {
         await browser.close();
     }
@@ -39,7 +40,7 @@ async function lerEVigiar({ log = console.log, ...opcoes } = {}) {
 
 async function main() {
     const r = await lerEVigiar();
-    console.log(`\nLeitura ${r.estado}${r.motivo ? ` (${r.motivo})` : ''} às ${r.lidoEm}.`);
+    console.log(`\nLeitura ${r.estado}${r.motivo ? ` (${fraseDaLeitura(r.motivo)})` : ''} às ${r.lidoEm}.`);
     if (r.primeira) console.log('Primeira leitura: nada com que comparar; guardada para a próxima.');
     if (r.baseMotivo) console.log(`A leitura anterior está ${r.baseMotivo}: não se comparou; a nova repõe-na.`);
     for (const a of r.alertas) console.log(`ALERTA  ${textoDoAviso(a)}${a.nome ? `  (${a.nome})` : ''}`);

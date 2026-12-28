@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { escreverDuravel } from './escrita-duravel.js';
 
-const { caminhoConfig } = createRequire(import.meta.url)('../../src/config.js');
+const { caminhoConfig, lerJson } = createRequire(import.meta.url)('../../src/config.js');
 
 /** @typedef {'avisar' | 'inscrever' | 'nada'} Opcao */
 export const VALORES = Object.freeze(/** @type {Opcao[]} */ (['avisar', 'inscrever', 'nada']));
@@ -19,7 +19,7 @@ const CODIGOS = { ENOENT: 'sem-config', EACCES: 'sem-permissao', EPERM: 'sem-per
 
 /** @param {string} texto */
 function objeto(texto) {
-    const config = JSON.parse(texto);
+    const config = lerJson(texto);
     if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('não é um objeto');
     return config;
 }

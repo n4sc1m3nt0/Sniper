@@ -51,3 +51,14 @@ test('526: o vigia junta estes alertas aos do config, avisa sem config e não re
     const semUCs = await vigiarLeituras(/** @type {any} */ ({ ...base, config: { notificacao: { ativa: true } }, pasta: pasta2 }));
     assert.deepEqual(semUCs.alertas.map(x => x.motivo), ['datas-publicadas'], 'sem UCs no config também avisa');
 });
+
+test('564: uma leitura guardada sem turmas, ou estragada, não impede de ver o que saiu nem inventa alertas', () => {
+    const agora = new Date('2026-12-28T12:00:00Z');
+    const base = { codigo: '01000085', nome: 'Programação', regime: '2.º Semestre', inicio: { dia: '2027-02-01', hora: '14:00' }, fim: { dia: '2027-02-10', hora: '10:00' }, pagina: true };
+    const ver = (/** @type {any} */ antes, /** @type {any} */ depois) => alertasDePublicacao({ retratoAnterior: antes, retrato: depois, agora }).map((/** @type {any} */ a) => a.motivo);
+    assert.deepEqual(ver({ ucs: [base] }, { ucs: [{ ...base, turmas: [{ codigo: 'TP1', horario: null }] }] }), ['turmas-publicadas']);
+    assert.deepEqual(ver({ ucs: [base] }, { ucs: [base] }), []);
+    assert.deepEqual(ver({ ucs: [null] }, { ucs: [base] }), [], 'a cadeira não estava na leitura anterior');
+    assert.deepEqual(ver({ ucs: [{ ...base, pagina: false }] }, { ucs: [{ ...base, turmas: [{ codigo: 'TP1', horario: null }] }] }), []);
+    for (const mau of [null, {}, { ucs: 'x' }]) { assert.deepEqual(ver(mau, { ucs: [base] }), []); assert.deepEqual(ver({ ucs: [base] }, mau), []); }
+});

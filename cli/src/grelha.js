@@ -78,16 +78,57 @@ const DE_FORA = /^\d+ UCs? de fora: /;
 const POUCAS = 5; // como o POUCAS_VAGAS do núcleo
 const poucas = t => t.vagas !== null && t.vagas > 0 && t.vagas <= POUCAS;
 
+/** R564: um nome que não cabe corta-se antes do «(PL)» do fim, que diz de que turmas se fala. */
+const caberNome = (nome, largura) => {
+    const tipo = nome.length > largura ? / \([^()]{1,8}\)$/.exec(nome)?.[0] ?? '' : '';
+    return tipo ? `${caber(nome.slice(0, -tipo.length), largura - tipo.length)}${tipo}` : caber(nome, largura);
+};
+
+/** R564 (D495): a legenda em `quantas` linhas, uma vez cada cadeira; as que não cabem contam-se. */
+function legendaDasTurmas(turmas, largura, quantas, cores) {
+    const cadeiras = [...new Map(turmas.map(t => [t.sigla, t])).values()];
+    const dispor = fim => {
+        const linhas = [];
+        let tamanho = Infinity, postas = 0;
+        for (const t of cadeiras) {
+            const nome = caber(t.uc, Math.min(t.uc.length, largura - t.sigla.length - 1));
+            const pedaco = t.sigla.length + 1 + nome.length;
+            const limite = i => largura - (i === quantas - 1 ? fim : 0);
+            if (tamanho + 3 + pedaco > limite(linhas.length - 1)) {
+                if (linhas.length === quantas || pedaco > limite(linhas.length)) break;
+                linhas.push([]);
+                tamanho = -3;
+            }
+            linhas.at(-1).push(...(tamanho > 0 ? [['   ', 'texto']] : []), [`${t.sigla} `, cores.has(t.sigla) ? `uc${cores.get(t.sigla)}` : 'texto', true], [nome, 'secundario']);
+            tamanho += 3 + pedaco;
+            postas++;
+        }
+        return { linhas, faltam: cadeiras.length - postas };
+    };
+    if (quantas < 1) return [];
+    let { linhas, faltam } = dispor(0);
+    if (faltam) {
+        ({ linhas, faltam } = dispor(17));
+        if (linhas.length < quantas) linhas.push([]);
+        linhas.at(-1).push([`${linhas.at(-1).length ? '   ' : ''}+${faltam} ${faltam === 1 ? 'cadeira' : 'cadeiras'}`, 'secundario']);
+    }
+    return linhas.map(partes => ({ partes }));
+}
+
+/** R564 (D495): no máximo `quantas` linhas de avisos; as que não cabem contam-se, e estão nos detalhes. */
+const avisosQueCabem = (avisos, quantas) => (avisos.length <= quantas ? avisos
+    : quantas < 1 ? [] : [...avisos.slice(0, quantas - 1), L([`… +${avisos.length - quantas + 1} ${avisos.length - quantas + 1 === 1 ? 'linha' : 'linhas'} de avisos (tecla d)`, 'aviso'])]);
+
 function tabelaDasTurmas(turmas, largura, cores, fora = []) {
     const maior = (nome, valores, maximo) => Math.min(maximo, Math.max(nome.length, ...valores.map(v => v.length)));
     const sigla = maior('', [...turmas, ...fora].map(t => t.sigla), 8), turma = maior('Turma', turmas.map(t => t.codigo), 8);
-    const uc = maior('UC', [...turmas, ...fora].map(t => t.uc), Math.min(34, Math.max(10, largura - sigla - turma - 21)));
+    const uc = maior('UC', [...turmas, ...fora].map(t => t.uc), Math.min(Math.max(34, largura - sigla - turma - 45), Math.max(10, largura - sigla - turma - 21)));
     const planos = Math.max(7, largura - sigla - uc - turma - 13);
     const cor = t => (cores.has(t.sigla) ? `uc${cores.get(t.sigla)}` : 'texto');
     return [
         L([`${caber('', sigla)}  ${caber('UC', uc)}  ${caber('Turma', turma)}  Vagas  Plano B`, 'secundario']),
         ...turmas.map(t => L([`${caber(t.sigla, sigla)}  `, cor(t), true], `${caber(t.uc, uc)}  ${caber(t.codigo, turma)}  `, [caber(`${t.vagas ?? '?'}${poucas(t) ? ' ▲' : ''}`, 7), poucas(t) ? 'aviso' : 'texto'], [caber(t.planosB.join(', ') || 'nenhum', planos).trimEnd(), 'secundario'])),
-        ...fora.map(f => L([`${caber(f.sigla, sigla)}  ${caber(f.uc, uc)}  `, 'secundario'], [caber(f.motivo, Math.max(1, largura - sigla - uc - 4)).trimEnd(), 'aviso'])) // R562: as que ficaram de fora, com o porquê
+        ...fora.map(f => L([`${caber(f.sigla, sigla)}  ${caberNome(f.uc, uc)}  `, 'secundario'], [caber(f.motivo, Math.max(1, largura - sigla - uc - 4)).trimEnd(), 'aviso'])) // R562: as que ficaram de fora, com o porquê
     ];
 }
 
@@ -105,23 +146,22 @@ export function linhasEmGrelha({ proposta, largura, espaco, horaH = null, resumo
     const avisos = linhasDosAvisos(avisosDaProposta(proposta));
     const fim = resumo ? quebrar(resumo).map(t => ({ ...L([t, 'secundario']), corrida: true })) : [];
     const comPoucas = turmas.filter(poucas);
-    const linhaDasPoucas = comPoucas.length ? [L([caber(`Poucas vagas: ${comPoucas.map(t => `${t.sigla} ${t.codigo} (${t.vagas})`).join(', ')}`, largura).trimEnd(), 'aviso'])] : [];
+    const linhasDasPoucas = comPoucas.length ? quebrar(`Poucas vagas: ${comPoucas.map(t => `${t.sigla} ${t.codigo} (${t.vagas})`).join(', ')}`).map(t => ({ ...L([t, 'aviso']), corrida: true })) : [];
     const tabela = tabelaDasTurmas(turmas, largura, cores, fora);
     const semFora = fora.length ? linhasDosAvisos(avisosDaProposta(proposta).filter(l => !DE_FORA.test(l))) : avisos; // R562: com a tabela, já lá estão
-    let livre = espaco - cabeca.length - avisos.length - fim.length;
+    const livre = espaco - cabeca.length - avisos.length - fim.length;
     const inteira = semanaEmBlocos(aulas, largura, Infinity);
     if (inteira.length + tabela.length + 2 <= livre + avisos.length - semFora.length) return [...cabeca, ...inteira, VAZIA, ...tabela, ...(semFora.length || fim.length ? [VAZIA] : []), ...semFora, ...fim];
-    livre -= linhaDasPoucas.length;
-    const semana = semanaEmBlocos(aulas, largura, livre - 1);
-    const legenda = [];
-    let tamanho = 0;
-    for (const t of turmas) { // a legenda numa linha: as UCs que couberem
-        const pedaco = `${t.sigla} ${t.uc}`;
-        if (tamanho + pedaco.length + 3 > largura) break;
-        tamanho += pedaco.length + 3;
-        legenda.push(...(legenda.length ? [['   ', 'texto']] : []), [`${t.sigla} `, cores.has(t.sigla) ? `uc${cores.get(t.sigla)}` : 'texto', true], [t.uc, 'secundario']);
-    }
-    return [...cabeca, ...semana, ...(legenda.length && semana.length < livre ? [{ partes: legenda }] : []), ...linhaDasPoucas, ...avisos, ...fim].slice(0, Math.max(1, espaco));
+    // R564 (D495): sem lugar para tudo, o que muda na configuração fica sempre; os avisos deixam lugar à semana, e o que não cabe conta-se.
+    const altura = Math.max(1, espaco);
+    const noFim = fim.slice(0, altura);
+    const noTopo = cabeca.slice(0, altura - noFim.length);
+    const paraDividir = altura - noFim.length - noTopo.length;
+    const daSemana = Math.min(inteira.length, 8) + 1;
+    const osAvisos = avisosQueCabem([...linhasDasPoucas, ...avisos], Math.min(paraDividir, Math.max(1, paraDividir - daSemana)));
+    const resto = paraDividir - osAvisos.length;
+    const semana = semanaEmBlocos(aulas, largura, resto - 1);
+    return [...noTopo, ...semana, ...legendaDasTurmas(turmas, largura, resto - semana.length, cores), ...osAvisos, ...noFim];
 }
 
 const COR_DO_SINAL = { '+': 'sucesso', '-': 'aviso', '~': 'dados' };

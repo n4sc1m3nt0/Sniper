@@ -13,7 +13,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { validarConfig, caminhoConfig } = require('./config');
+const { validarConfig, caminhoConfig, lerJson } = require('./config');
 const { ordenarUCs, ordemDaConfigNova } = require('./ordemDasUCs');
 const { resumoDasPreferencias } = require('./preferenciasSimples');
 
@@ -71,7 +71,7 @@ function aplicarProposta(proposta, { caminho = caminhoConfig(), pastaDeCopias = 
     if (fs.existsSync(caminho)) {
         try {
             textoAtual = fs.readFileSync(caminho, 'utf8');
-            atual = JSON.parse(textoAtual);
+            atual = lerJson(textoAtual);
         } catch { return recusa('config-ilegivel'); }
         if (!atual || typeof atual !== 'object' || Array.isArray(atual)) return recusa('config-ilegivel');
     }

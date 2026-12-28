@@ -99,7 +99,7 @@ test('uma UC que falha por outra razão fica com um aviso e as outras lêem-se; 
     const r = await lerPlataforma({ fonte, agendadorAtivo: livre, agora: AGORA });
     assert.equal(r.estado, 'parcial');
     assert.equal(r.motivo, 'leitura-falhou');
-    assert.equal(fonte.pedidos.length, 10);
+    assert.equal(fonte.pedidos.length, 11, 'a que falhou tenta-se outra vez, no fim (R564)');
     assert.equal(retratoDe(r).ucs[1].pagina, false);
     assert.equal(retratoDe(r).ucs.filter(u => u.pagina).length, 9);
     assert.deepEqual(retratoDe(r).avisos.filter(a => a.motivo === 'leitura-falhou'), [{ uc: '01000032', campo: 'pagina', motivo: 'leitura-falhou' }]);

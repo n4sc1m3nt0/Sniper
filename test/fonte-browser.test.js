@@ -85,7 +85,8 @@ test('sessão expirada, múltiplos separadores e serviço indisponível falham c
     for (const estado of ['sessao_expirada', 'multiplos_separadores', 'servico_indisponivel']) {
         const falsa = paginaFalsa();
         const { ordem, opcoes } = ajudantes(falsa, { estados: { 1: estado } });
-        await assert.rejects(fonteBrowser(falsa.page, opcoes).pagina(UC), { motivo: estado });
+        const page = estado === 'servico_indisponivel' ? /** @type {any} */ ({ content: async () => '<p>Serviço indisponível</p>' }) : falsa.page; // R564: com turmas na página, é só um aviso
+        await assert.rejects(fonteBrowser(page, opcoes).pagina(UC), { motivo: estado });
         assert.ok(!ordem.includes('feed'), estado);
     }
 });

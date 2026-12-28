@@ -80,7 +80,7 @@ test('--email com resposta de erro: FALHA, e a chave nunca aparece no registo ne
 test('--ntfy e --email juntos testam os dois canais, cada um com o seu resultado', async () => {
     const { chamadas, registos, correr } = montar({ ntfy: 500 });
     await correr(config(), { testarNtfy: true, testarEmail: true });
-    assert.equal(chamadas.length, 2);
+    assert.equal(chamadas.length, 3, 'o ntfy repete-se uma vez (R564)');
     assert.equal(estadoDe(registos, 'Notificação ntfy'), 'FALHA');
     assert.equal(estadoDe(registos, 'Notificação email'), 'OK');
 });

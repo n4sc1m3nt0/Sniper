@@ -11,7 +11,7 @@ import { useDadosAoVivo } from './ao-vivo.js';
 import { PainelConsola, INTERVALO_DA_CONSOLA_MS } from './consola.js';
 import { Titulo, Selo, EtiquetaDoModo, Cabecalho, TrilhoContext, SinalDoIAContext, realce, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, COR_DO_ESTADO, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS, DIREITA } from './pecas.js';
 import { EcraAjuda } from './ecra-ajuda.js';
-import { EcraDetalhes } from './ecra-detalhes.js';
+import { EcraDetalhes, alvosVisiveis, colunaDoNome } from './ecra-detalhes.js';
 import { EcraBoasVindas, EcraArranque, TOTAL_PAGINAS_DE_BOAS_VINDAS } from './ecra-arranque.js';
 import { FluxoCredenciais } from './ecra-credenciais.js';
 import { FluxoTurmas } from './ecra-escolher-turmas.js';
@@ -49,20 +49,39 @@ const SEM_LEITURA = () => null; // o --demo não lê nada
 const LINHAS_FIXAS = 22; // tudo o que não é o registo: cabeçalho, veredicto, alvos e prontidão, título do registo, rodapé
 const LINHAS_FIXAS_COMPACTO = 15; // cabeçalho (2), veredicto (2), alvos (6), situação, hora H, prontidão, título do registo, rodapé
 
-function LinhaDoAlvo({ alvo, numero, selecionada }) {
+function LinhaDoAlvo({ alvo, numero, selecionada, nomeNaColuna }) {
     return h(Box, realce(selecionada, true), h(Text, { wrap: 'truncate-end' },
         h(Text, { color: T.marca }, selecionada ? '▌' : ' '),
         h(Text, { color: T.secundario }, ` ${String(numero).padStart(2, '0')} `),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, `${alvo.simbolo} `),
-        h(Text, { color: T.texto, bold: selecionada }, alvo.nome.padEnd(22)),
+        h(Text, { color: T.texto, bold: selecionada }, nomeNaColuna(alvo.nome)),
         h(Text, { color: COR_DO_ESTADO[alvo.estado] }, alvo.estado.padEnd(11)),
         h(Text, { color: T.secundario }, alvo.detalhe)));
 }
 
 /** R150: sem alvos (ainda não há estado) a secção não fica vazia nem inventa linhas. */
-function LinhasDosAlvos({ estado }) {
+function LinhasDosAlvos({ estado, maximo, largura }) {
     if (!estado.alvos.length) return h(Text, { color: T.secundario }, '  sem alvos');
-    return estado.alvos.map((a, i) => h(LinhaDoAlvo, { key: a.nome, alvo: a, numero: i + 1, selecionada: i === estado.selecionado }));
+    const { visiveis, resto } = alvosVisiveis(estado.alvos, maximo, estado.selecionado);
+    const nomeNaColuna = colunaDoNome(visiveis, largura - 28);
+    return [...visiveis.map(a => { const i = estado.alvos.indexOf(a); return h(LinhaDoAlvo, { key: a.nome, alvo: a, numero: i + 1, selecionada: i === estado.selecionado, nomeNaColuna }); }),
+        ...(resto ? [h(Text, { key: 'resto', color: T.secundario }, `  … mais ${resto}`)] : [])];
+}
+
+/**
+ * R564 (D495): quantas linhas há para os alvos e para o registo. A lista cresce à custa do registo, que fica com 2 linhas no mínimo; o que não couber conta-se
+ * («… mais N»). Antes, com 12 cadeiras a 80×24, a lista escrevia por cima da «Situação».
+ */
+function medidasDoEstado(estado, linhas, compacto) {
+    if (compacto) {
+        const fixas = LINHAS_FIXAS_COMPACTO - 5 + linhasDoCartao(estado, true) + linhasDoIA(estado, true);
+        const maximo = Math.max(2, linhas - fixas - 2);
+        return { maximo, registo: Math.max(1, linhas - fixas - Math.max(5, Math.min(maximo, estado.alvos.length))) };
+    }
+    const doIA = estado.ajudaDoIA ? 3 : 0;
+    const maximo = Math.max(2, linhas - 9 - 5 - doIA - 2);
+    const esquerda = 5 + doIA + Math.min(maximo, Math.max(1, estado.alvos.length));
+    return { maximo, registo: Math.max(1, linhas - Math.max(LINHAS_FIXAS + linhasDoCartao(estado) + linhasDoIA(estado), 9 + esquerda)) };
 }
 
 function ColunaDireita({ estado }) {
@@ -206,20 +225,21 @@ function Registo({ estado, largura, n, crescer = true }) {
 function CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs, versao = '', versaoNova = null }) {
     const interior = colunas - 2;
     const prontidao = resumoDaProntidao(estado.prontidao);
+    const medidas = medidasDoEstado(estado, linhas, true);
     const feitos = estado.pontos.map(p => h(Text, { key: p.nome, color: T.secundario }, '  ', h(Text, { color: p.feito ? T.sucesso : T.secundario }, p.feito ? '✓' : '○'), `${p.nome.trim()} ${p.hora}`));
     return [
         ...Cabecalho({ estado, interior }),
         ...Veredicto({ estado }),
         h(Box, { key: 'alvos', paddingX: 1, flexDirection: 'column' },
             h(Titulo, { nome: 'Alvos', contagem: estado.contagem, largura: interior }),
-            h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado }))),
+            h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado, maximo: medidas.maximo, largura: interior }))),
         h(Box, { key: 'situacao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Situação  '), h(Text, { color: T.texto }, estado.situacao[0]), ...(estado.situacao[1] ? [h(Text, { key: 'p', color: T.secundario }, ` · ${estado.situacao[1]}`)] : []))),
         h(Box, { key: 'horaH', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'HORA H    '), h(Text, { color: T.texto }, `${estado.diaH ?? 'hoje'} · ${estado.horaH}`), ...feitos)),
         ...(estado.ajudaDoIA ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, estado.ajudaDoIA)))] : []),
         ...(estado.porConfigurar?.length ? [h(Box, { key: 'porConfigurar', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Por configurar  '), h(Text, { color: T.aviso }, estado.porConfigurar.map(x => x.nome).join(' · ')), h(Text, { color: T.secundario }, '  (c)')))] : []),
         h(Box, { key: 'prontidao', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Prontidão '), h(Text, { color: prontidao.ok === null ? T.secundario : prontidao.ok ? T.sucesso : T.vermelho }, prontidao.texto))),
-        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
-            : h(Registo, { key: 'registo', estado, largura: interior, n: Math.max(1, linhas - LINHAS_FIXAS_COMPACTO - linhasDoCartao(estado, true) - linhasDoIA(estado, true)) }),
+        consola ? h(PainelConsola, { key: 'consola', linhas: consola, largura: interior, n: medidas.registo }) // R226 (U10): a 80×24 não cabem os dois, a CONSOLA ocupa o lugar do REGISTO
+            : h(Registo, { key: 'registo', estado, largura: interior, n: medidas.registo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Box, { ref: refs.rodape, flexGrow: 1 }, h(Rodape, { janela: estado.janela, vivas, compacto: true, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado), versao, versaoNova })))
     ];
 }
@@ -235,7 +255,7 @@ export function medirRegioes({ estado, vivas, colunas, linhas, noAlvos, noRodape
     const rodape = posicaoAbsoluta(noRodape);
     const { teclas } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado) });
     return [
-        ...(alvos ? regioesDosAlvos({ quantidade: estado.alvos.length, x: alvos.x, y: alvos.y, largura: alvos.largura }) : []),
+        ...(alvos ? regioesDosAlvos({ indices: alvosVisiveis(estado.alvos, medidasDoEstado(estado, linhas, compacto).maximo, estado.selecionado).visiveis.map(a => estado.alvos.indexOf(a)), x: alvos.x, y: alvos.y, largura: alvos.largura }) : []),
         ...(rodape ? regioesDoRodape({ teclas, x: rodape.x, y: rodape.y, largura: rodape.largura }) : [])
     ];
 }
@@ -250,7 +270,8 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
     if (colunas < MIN_COLUNAS || linhas < MIN_LINHAS) return h(Box, raiz, ...CorpoCompacto({ estado, colunas, linhas, vivas, consola, refs, versao, versaoNova }));
     const interior = colunas - 2;
     const esquerda = interior - DIREITA - 2;
-    const nRegisto = Math.max(1, linhas - LINHAS_FIXAS - linhasDoCartao(estado) - linhasDoIA(estado));
+    const medidas = medidasDoEstado(estado, linhas, false);
+    const nRegisto = medidas.registo;
     const registoCurto = Math.min(6, Math.max(2, Math.floor(nRegisto / 3)));
     return h(Box, raiz,
         ...Cabecalho({ estado, interior }),
@@ -260,7 +281,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
         h(Box, { paddingX: 1 },
             h(Box, { flexDirection: 'column', width: esquerda, marginRight: 2 },
                 h(Titulo, { nome: 'Alvos', contagem: estado.contagem, largura: esquerda }),
-                h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado })),
+                h(Box, { ref: refs.alvos, flexDirection: 'column' }, h(LinhasDosAlvos, { estado, maximo: medidas.maximo, largura: esquerda })),
                 h(Text, null, ' '),
                 h(Titulo, { nome: 'Situação', largura: esquerda }),
                 h(Text, { color: T.texto }, `  ${estado.situacao[0]}`),

@@ -254,38 +254,71 @@ async function paginaPronta(page) {
     await Promise.any([inteira, marca]).catch(() => inteira);
 }
 
+/** O nome sem a nota de rodapé («Análise Matemática II *», «Física1)»), sem espaços a mais e em minúsculas. @param {string} t */
+const nomeSimples = t => t.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/(?:\s*(?:\*+|\d{1,2}\)))+$/, '').toLowerCase();
+
+/** O que vem a seguir ao nome é um número («II», «2»)? Então é outra cadeira. */
+const SEGUE_UM_NUMERO = /^\s*(?:[ivx]+|\d+)(?![a-zà-ÿ0-9])/i;
+
+/**
+ * R564: que linha da lista é a desta cadeira. O código manda, quando se sabe; depois o nome igual; e só por fim um nome abreviado, se servir a uma única.
+ * «Estatística» nunca é «Estatística II». Com mais do que uma possível devolve -1: abrir a cadeira errada é pior do que não abrir nenhuma.
+ * @param {string[][]} linhas as células de cada linha @param {{ nome: string, codigo?: string }} uc @param {(quantas: number) => void} [aoDuvidar]
+ * @returns {number}
+ */
+function escolherLinhaDaUC(linhas, uc, aoDuvidar = () => {}) {
+    const uma = (/** @type {(celulas: string[]) => boolean} */ serve) => linhas.flatMap((l, i) => (serve(l) ? [i] : []));
+    const nome = nomeSimples(uc.nome);
+    const regex = regexTextoIsolado(uc.nome.trim());
+    const criterios = [
+        (/** @type {string[]} */ l) => Boolean(uc.codigo) && l.some(c => c.trim() === uc.codigo),
+        (/** @type {string[]} */ l) => l.some(c => nomeSimples(c) === nome),
+        (/** @type {string[]} */ l) => l.some(c => { const t = c.normalize('NFC').replace(/\s+/g, ' '), m = regex.exec(t); return m !== null && !SEGUE_UM_NUMERO.test(t.slice(m.index + m[0].length)); })
+    ];
+    for (const serve of criterios) {
+        const achadas = uma(serve);
+        if (achadas.length === 1) return achadas[0];
+        if (achadas.length > 1) { aoDuvidar(achadas.length); return -1; }
+    }
+    const parecidas = uma(l => l.some(c => regex.test(c)));
+    if (parecidas.length) aoDuvidar(parecidas.length);
+    return -1;
+}
+
+/**
+ * A linha da lista desta cadeira, com as células, ou `null`. Só linhas sem outra lá dentro e com uma só ligação «Inscrições»: as tabelas-contentor não contam.
+ * @param {any} page @param {{ nome: string, codigo?: string }} uc @param {(mensagem: string) => void} [log]
+ * @returns {Promise<{ linha: any, celulas: string[] } | null>}
+ */
+async function linhaDaUC(page, uc, log = () => {}) {
+    const folhas = page.locator('tr').filter({ hasNot: page.locator('tr') });
+    /** @type {{ i: number, celulas: string[] }[]} */
+    let linhas = [];
+    if (typeof folhas.evaluateAll === 'function') { // R557: tudo com uma só pergunta à página
+        linhas = await folhas.evaluateAll((/** @type {HTMLElement[]} */ trs) => trs
+            .map((l, i) => ({ i, ligacoes: [...l.querySelectorAll('a[href]')].filter(a => (/** @type {HTMLElement} */ (a).innerText || '').replace(/\s+/g, ' ').trim() === 'Inscrições').length, celulas: [...l.querySelectorAll('td')].map(c => c.innerText || '') }))
+            .filter(l => l.ligacoes === 1).map(({ i, celulas }) => ({ i, celulas })));
+    } else {
+        for (let i = 0, total = await folhas.count(); i < total; i++) {
+            const linha = folhas.nth(i);
+            if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() === 1) linhas.push({ i, celulas: await linha.locator('td').allInnerTexts() });
+        }
+    }
+    const qual = escolherLinhaDaUC(linhas.map(l => l.celulas), uc, quantas => log(`  ATENÇÃO: «${uc.nome}» não identifica uma única cadeira da lista (nomes parecidos: ${quantas}): nenhuma foi aberta. Confirma o nome completo no config.json, ou corre o iA.`));
+    return qual < 0 ? null : { linha: folhas.nth(linhas[qual].i), celulas: linhas[qual].celulas.map(t => t.replace(/\s+/g, ' ').trim()) };
+}
+
 /**
  * @param {import('playwright').Page} page
- * @param {{ nome: string }} uc
+ * @param {{ nome: string, codigo?: string }} uc
  * @param {(mensagem: string) => void} [log]
  */
 async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
     observarEstadoHttp(page);
-    // Páginas com tabelas aninhadas podem fazer com que várias "tr" correspondam
-    // ao mesmo filtro de texto (incluindo tabelas-contentor). Por isso escolhemos
-    // especificamente a linha que tem exatamente 1 link "Inscrições" — essa é a
-    // linha real da UC, não um contentor com todas as UCs lá dentro.
-    const candidatas = page.locator('tr', { hasText: regexTextoIsolado(uc.nome) });
-    const total = await candidatas.count();
-    const linhasValidas = [];
-    for (let i = 0; i < total; i++) {
-        const linha = candidatas.nth(i);
-        if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() === 1) {
-            linhasValidas.push(linha);
-        }
-    }
-
-    if (linhasValidas.length === 0) return false;
-
-    if (linhasValidas.length > 1) {
-        // Não abortamos aqui (ao contrário de `selecionarTurma` para códigos
-        // de turma) porque duas UCs com nomes verdadeiramente ambíguos são
-        // muito mais raras — mas fica registado para se poder confirmar.
-        log(`  ATENÇÃO: há ${linhasValidas.length} linhas diferentes que parecem corresponder ao nome "${uc.nome}" — a usar a primeira. Confirma que não há duas UCs com nomes parecidos na lista.`);
-    }
-
+    const achada = await linhaDaUC(page, uc, log);
+    if (!achada) return false;
     await vezDeConsultar(page);
-    await linhasValidas[0].getByRole('link', { name: 'Inscrições', exact: true }).click();
+    await achada.linha.getByRole('link', { name: 'Inscrições', exact: true }).click();
     await paginaPronta(page);
     return true;
 }
@@ -301,28 +334,18 @@ async function entrarNaPaginaDaUC(page, uc, log = (_mensagem) => {}) {
  * @returns {Promise<string | null>}
  */
 async function turmasNaLista(page, uc) {
-    const regexNome = regexTextoIsolado(uc.nome);
-    const folhas = page.locator('tr').filter({ hasNot: page.locator('tr') });
-    // R557: os textos das linhas todos de uma vez; só as que têm o nome se veem de perto.
-    const textos = typeof folhas.evaluateAll === 'function' ? /** @type {string[]} */ (await folhas.evaluateAll((/** @type {HTMLElement[]} */ linhas) => linhas.map(l => l.innerText || ''))) : null;
-    const total = textos ? textos.length : await folhas.count();
-    for (let i = 0; i < total; i++) {
-        const linha = folhas.nth(i);
-        if (!regexNome.test(textos ? textos[i] : await linha.innerText().catch(() => ''))) continue;
-        if (await linha.getByRole('link', { name: 'Inscrições', exact: true }).count() !== 1) continue;
+    const achada = await linhaDaUC(page, uc);
+    if (!achada) return null;
+    const { linha, celulas } = achada;
+    const tabela = linha.locator('xpath=ancestor::table[1]');
+    const cabecalhos = (/** @type {string[]} */ (await tabela.locator('th').allInnerTexts())).map(t => t.replace(/\s+/g, ' ').trim());
+    const indice = cabecalhos.findIndex(t => /^turmas$/i.test(t));
+    if (indice >= 0 && cabecalhos.length === celulas.length) return celulas[indice];
 
-        const celulas = (/** @type {string[]} */ (await linha.locator('td').allInnerTexts())).map(t => t.replace(/\s+/g, ' ').trim());
-        const tabela = linha.locator('xpath=ancestor::table[1]');
-        const cabecalhos = (/** @type {string[]} */ (await tabela.locator('th').allInnerTexts())).map(t => t.replace(/\s+/g, ' ').trim());
-        const indice = cabecalhos.findIndex(t => /^turmas$/i.test(t));
-        if (indice >= 0 && cabecalhos.length === celulas.length) return celulas[indice];
-
-        // Cabeçalhos e células não alinham: usa o texto da linha SEM o nome da UC
-        // (para o nome nunca poder "confirmar" uma turma por engano).
-        const nomeNormalizado = uc.nome.replace(/\s+/g, ' ').trim();
-        return celulas.filter(c => !c.includes(nomeNormalizado)).join(' ');
-    }
-    return null;
+    // Cabeçalhos e células não alinham: usa o texto da linha SEM o nome da UC
+    // (para o nome nunca poder "confirmar" uma turma por engano).
+    const nomeNormalizado = nomeSimples(uc.nome);
+    return celulas.filter(c => !nomeSimples(c).includes(nomeNormalizado)).join(' ');
 }
 
 /**
@@ -397,5 +420,6 @@ module.exports = {
     garantirNaListaDeInscricoes,
     irDeNovoParaALista,
     turmasNaLista,
+    escolherLinhaDaUC,
     regexTextoIsolado
 };

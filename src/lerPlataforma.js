@@ -5,7 +5,7 @@
  *
  * Regra 5 (uma sessão, uma aba): recusa se o agendador estiver ativo (sem pedir nada à fonte), lê uma UC de cada vez, a lista uma só vez, e
  * à primeira sessão expirada, aba duplicada ou site indisponível (`erro.motivo`, os códigos do `classificarEstadoPagina`) para sem pedir as seguintes. Uma UC que falha por outra razão fica com o
- * aviso `leitura-falhou` e as outras lêem-se. A mensagem do erro da fonte nunca vai para o resultado (pode trazer URLs com `args`).
+ * aviso `leitura-falhou` e as outras lêem-se; no fim tentam-se outra vez, uma só vez, as que falharam (R564). A mensagem do erro da fonte nunca vai para o resultado (pode trazer URLs com `args`).
  */
 const { agendadorAtivo: agendadorAtivoReal } = require('./lock');
 const { lerDatasDaLista } = require('./datasLista');
@@ -39,21 +39,27 @@ async function lerPlataforma(opcoes) {
 
     /** @type {{ html: string, feed: unknown }[]} */
     const paginas = [];
-    /** @type {string[]} */
-    const falhadas = [];
+    /** @type {UCParaLer[]} */
+    let falhadas = [];
     /** @type {string | null} */
     let paragem = null;
-    for (const [i, uc] of ucs.entries()) {
-        try {
-            paginas.push(await fonte.pagina({ codigo: uc.codigo, nome: uc.nome, posicao: i + 1 }));
-        } catch (erro) {
-            const motivo = /** @type {any} */ (erro)?.motivo;
-            if (PARAR.has(motivo)) { paragem = motivo; break; }
-            falhadas.push(uc.codigo);
+    let porLer = ucs.map((uc, i) => ({ codigo: uc.codigo, nome: uc.nome, posicao: i + 1, semLigacao: uc.semLigacao })).filter(uc => !uc.semLigacao).map(({ codigo, nome, posicao }) => ({ codigo, nome, posicao }));
+    for (let volta = 0; volta < 2 && porLer.length && !paragem; volta++) {
+        falhadas = [];
+        for (const uc of porLer) {
+            try {
+                paginas.push(await fonte.pagina(uc));
+            } catch (erro) {
+                const motivo = /** @type {any} */ (erro)?.motivo;
+                falhadas.push(uc);
+                if (PARAR.has(motivo)) { paragem = motivo; break; }
+            }
         }
+        porLer = falhadas;
     }
     const retrato = montarRetrato({ listaHtml, paginas });
-    for (const uc of falhadas) retrato.avisos.push({ uc, campo: 'pagina', motivo: 'leitura-falhou' });
+    if (paragem) falhadas.pop(); // a que parou a leitura já é o motivo
+    for (const { codigo: uc } of falhadas) retrato.avisos.push({ uc, campo: 'pagina', motivo: 'leitura-falhou' });
     if (paragem) return { estado: 'parcial', motivo: paragem, lidoEm, retrato };
     if (falhadas.length) return { estado: 'parcial', motivo: 'leitura-falhou', lidoEm, retrato };
     return { estado: 'completo', lidoEm, retrato };

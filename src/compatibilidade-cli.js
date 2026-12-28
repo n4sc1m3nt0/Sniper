@@ -5,6 +5,7 @@
  * se o agendador estiver ativo (regra 5). Camada fina sobre `src/compatibilidade.js`; a lógica e os testes estão lá.
  */
 require('dotenv').config();
+const { fraseDaLeitura } = require('./motivosDaLeitura');
 const { chromium } = require('playwright');
 const { loginAutomatico, irParaListaDeInscricoes } = require('./login');
 const { recusarSeAgendadorAtivo } = require('./lock');
@@ -25,11 +26,11 @@ async function main() {
     try {
         const page = await (await browser.newContext()).newPage();
         console.log('A fazer login (via .env)...');
-        await loginAutomatico(page, utilizador, palavraPasse);
-        await irParaListaDeInscricoes(page);
+        const entrar = async () => { await loginAutomatico(page, utilizador, palavraPasse); await irParaListaDeInscricoes(page); };
+        await entrar();
         console.log('A ler a lista e cada UC (só leitura)...');
-        const leitura = await lerPlataforma({ fonte: fonteBrowser(page, { log: console.log }) });
-        if (!leitura.retrato) throw new Error(`Não foi possível ler a plataforma (${leitura.motivo ?? leitura.estado}).`);
+        const leitura = await lerPlataforma({ fonte: fonteBrowser(page, { log: console.log, renovar: entrar }) });
+        if (!leitura.retrato) throw new Error(`Não foi possível ler a plataforma (${fraseDaLeitura(leitura.motivo ?? leitura.estado)}).`);
         const proposta = propostaDeTurmas(leitura.retrato); // sem preferências: só para saber o que ficaria de fora; não se escreve
         const r = escreverRelatorio({ retrato: leitura.retrato, proposta, versao: APP_VERSION, hoje: new Date().toISOString().slice(0, 10) });
         if (!r.escrito) {
@@ -39,7 +40,7 @@ async function main() {
         }
         for (const linha of r.linhas) console.log(linha);
         console.log(`Relatório escrito em ${r.caminho}. Podes enviá-lo a quem mantém o sniper; não tem os teus dados.`);
-        if (leitura.estado !== 'completo') console.log(`A leitura não ficou completa (${leitura.motivo ?? leitura.estado}); o relatório diz o que se leu.`);
+        if (leitura.estado !== 'completo') console.log(`A leitura não ficou completa (${fraseDaLeitura(leitura.motivo ?? leitura.estado)}); o relatório diz o que se leu.`);
     } finally {
         await browser.close();
     }

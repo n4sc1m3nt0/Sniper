@@ -185,7 +185,7 @@ test('o --aplicar que não escreveu diz o motivo e que a configuração ficou co
     await esperar();
     const q = t.quadro();
     assert.match(q, /Configuração por escrever/);
-    assert.match(q, /config-invalida/);
+    assert.match(q, /a configuração ficaria inválida/); // R564: por palavras
     assert.match(q, /A configuração ficou como estava/);
 });
 

@@ -76,7 +76,7 @@ async function main({ servidorMock = path.join(raiz, 'mock/servidor.js'), meu = 
     const { NOME_DO_UNIVERSO } = require('./universoDoRetrato');
     const universoMeu = meu ? path.resolve(NOME_DO_UNIVERSO) : null;
     if (universoMeu && !fs.existsSync(universoMeu)) throw new Error('Ainda não há universo do iA: corre o iA (ele guarda as tuas UCs para o ensaio) e tenta outra vez.');
-    const configMeu = meu ? configDoEnsaioMeu(JSON.parse(fs.readFileSync(require('./config').caminhoConfig(), 'utf8'))) : null;
+    const configMeu = meu ? configDoEnsaioMeu(require('./config').lerJson(fs.readFileSync(require('./config').caminhoConfig(), 'utf8'))) : null;
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-ensaio-caos-'));
     const porta = await portaLivre();
     const url = `http://127.0.0.1:${porta}`;

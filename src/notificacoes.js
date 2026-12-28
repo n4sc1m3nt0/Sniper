@@ -2,6 +2,8 @@ const { enviarEmail } = require('./email');
 
 /** @typedef {(url: string, opcoes?: any) => Promise<{ ok: boolean, status: number }>} FetchMinimo o que o código usa do `fetch` (os testes injetam um duplo) */
 
+const ESPERA_ATE_REPETIR_MS = 1500;
+
 /**
  * Um cabeçalho HTTP só leva ASCII: com «ã» o byte sai em Latin-1 e o ntfy mostra «?».
  * Com acentos, o título vai em RFC 2047 («=?UTF-8?B?…?=»), que o ntfy decodifica.
@@ -19,10 +21,23 @@ function tituloParaCabecalho(titulo) {
  * @param {string} corpo
  * @param {(mensagem: string) => void} log
  * @param {FetchMinimo} fetchImpl
+ * @param {(ms: number) => Promise<unknown>} [dormir]
  * @returns {Promise<boolean>}
  */
-async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
+async function enviarNtfy(config, titulo, corpo, log, fetchImpl, dormir = ms => new Promise(r => setTimeout(r, ms))) {
     if (!config?.notificacao?.ativa || !config.notificacao.ntfyTopic) return false;
+    const primeira = await tentarNtfy(config, titulo, corpo, log, fetchImpl);
+    if (primeira !== 'passageiro') return primeira === 'entregue';
+    await dormir(ESPERA_ATE_REPETIR_MS);
+    return await tentarNtfy(config, titulo, corpo, log, fetchImpl) === 'entregue';
+}
+
+/**
+ * Um envio. «passageiro» (R564): um corte de rede ou um erro do servidor, que vale a pena repetir. Um tempo esgotado não se repete: pode ter chegado.
+ * @param {any} config @param {string} titulo @param {string} corpo @param {(mensagem: string) => void} log @param {FetchMinimo} fetchImpl
+ * @returns {Promise<'entregue' | 'recusado' | 'passageiro'>}
+ */
+async function tentarNtfy(config, titulo, corpo, log, fetchImpl) {
     const timeout = Number(config.notificacao.timeoutMs);
     const timeoutMs = Number.isFinite(timeout) && timeout > 0 ? timeout : 5000;
     const controller = new AbortController();
@@ -36,13 +51,13 @@ async function enviarNtfy(config, titulo, corpo, log, fetchImpl) {
         });
         if (!resposta.ok) {
             log(`Notificação "${titulo}" falhou: HTTP ${resposta.status}.`);
-            return false;
+            return resposta.status >= 500 ? 'passageiro' : 'recusado';
         }
-        return true;
+        return 'entregue';
     } catch (err) {
         const timeoutAtingido = controller.signal.aborted;
         log(`Não foi possível enviar notificação "${titulo}"${timeoutAtingido ? ` (timeout de ${timeoutMs} ms)` : ''}: ${/** @type {Error} */ (err).message}`);
-        return false;
+        return timeoutAtingido ? 'recusado' : 'passageiro';
     } finally {
         clearTimeout(timer);
     }

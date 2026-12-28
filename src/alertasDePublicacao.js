@@ -6,13 +6,12 @@
  *
  * Falha fechado: sem leitura anterior, ou com a página da UC por ler numa das leituras, não há alerta (não se sabe se é novo).
  */
-const { ucsDoAlvo } = require('./situacao');
+const { ucsDoAlvo, tiposDaUC } = require('./situacao');
+const { tipoTurma } = require('./horarios');
 
 /** @typedef {{ uc: string, nome: string, motivo: 'datas-publicadas' | 'turmas-publicadas' | 'horarios-publicados', abre?: string, alteracoes: any[] }} AlertaDePublicacao */
 
 const curta = (/** @type {{ dia: string, hora: string }} */ d) => `${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)} às ${d.hora}`;
-const comHorario = (/** @type {any} */ u) => (Array.isArray(u?.turmas) ? u.turmas : []).filter((/** @type {any} */ t) => t && t.horario).length;
-const numTurmas = (/** @type {any} */ u) => (Array.isArray(u?.turmas) ? u.turmas.length : 0);
 
 /**
  * @param {{ retratoAnterior: any, retrato: any, agora: Date }} entrada
@@ -29,8 +28,11 @@ function alertasDePublicacao({ retratoAnterior, retrato, agora }) {
         if (!velha) continue;
         if (!velha.inicio && u.inicio) alertas.push({ uc: u.codigo, nome: u.nome, motivo: 'datas-publicadas', abre: curta(u.inicio), alteracoes: [] });
         if (velha.pagina === false || u.pagina === false) continue;
-        if (numTurmas(velha) === 0 && numTurmas(u) > 0) alertas.push({ uc: u.codigo, nome: u.nome, motivo: 'turmas-publicadas', alteracoes: [] });
-        else if (numTurmas(velha) > 0 && comHorario(velha) === 0 && comHorario(u) > 0) alertas.push({ uc: u.codigo, nome: u.nome, motivo: 'horarios-publicados', alteracoes: [] });
+        // R564: por tipo de turma. As práticas podem sair semanas depois das teóricas, na mesma cadeira.
+        const [antes, depois] = [tiposDaUC(velha), tiposDaUC(u)];
+        const conhecidos = new Set((velha.turmas ?? []).map((/** @type {any} */ t) => tipoTurma(t?.codigo)));
+        if ((u.turmas ?? []).some((/** @type {any} */ t) => !conhecidos.has(tipoTurma(t?.codigo)))) alertas.push({ uc: u.codigo, nome: u.nome, motivo: 'turmas-publicadas', alteracoes: [] });
+        else if (depois.comHorario.some(t => !antes.comHorario.includes(t))) alertas.push({ uc: u.codigo, nome: u.nome, motivo: 'horarios-publicados', alteracoes: [] });
     }
     return alertas;
 }
