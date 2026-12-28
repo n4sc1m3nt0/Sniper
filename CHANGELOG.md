@@ -10,6 +10,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **O teste** (`test/r560-voz.test.js`) lê todas as mensagens do programa, também as de várias linhas.
 - **Corrido:** `npm run check` (2180 testes na raiz mais 37 de ponta a ponta, tipos e cobertura; dois falharam por citarem à letra uma frase que mudou, foram atualizados e passaram ao repetir-se o ficheiro), os 1629 da `cli/` com a cobertura dela e 7 erros postos de propósito, todos apanhados.
 - **Não corrido:** o iA contra o site real.
+- **Publicada no beta** a 28 de dezembro de 2026, com o site: assinada e conferida pelo URL público. As notas por email não foram enviadas.
 
 ## Round 560 — a proposta do iA numa grelha, e uma CLI com menos palavras (v2.1.0-beta.560)
 

@@ -4,7 +4,7 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 **Current version:** v2.1.0-beta.561 (round 561)
 
-**Last updated (round 561):** **As últimas mensagens do sniper na primeira pessoa**, pedido pelo dono (D489): só as que relatam o que o programa fez («encontrei», «gravei»); o texto do site, os botões e as perguntas da Ajuda ficam como estavam. **Falta publicar**, que é do dono pedir. **Open decisions (R561): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral.
+**Last updated (round 561):** **As últimas mensagens do sniper na primeira pessoa**, pedido pelo dono (D489): só as que relatam o que o programa fez («encontrei», «gravei»); o texto do site, os botões e as perguntas da Ajuda ficam como estavam. **Publicada no beta e no site** a 28 de dezembro de 2026; as notas por email não foram enviadas. **Open decisions (R561): nenhuma.** **Próxima tarefa:** o dono corre o iA, aceita a proposta e repete o ensaio geral.
 
 **Last updated (round 560):** **A proposta do iA numa grelha e uma CLI com menos palavras**, pedidas pelo dono (D488): a semana em blocos com uma cor por UC, a tabela das turmas, `d` para os detalhes; o Resultado e a demonstração do site desenham o mesmo; os textos encurtados, sem primeira pessoa nem frases sobre pausas; a instalação e a atualização caladas; `autopiloto` na paleta abre o iA. **Publicada no beta e no site** (com a demonstração da 559) a 28 de dezembro de 2026, com as notas enviadas por email. **Open decisions (R560): nenhuma.** **Próxima tarefa:** o dono atualiza, corre o iA, aceita a proposta e repete o ensaio geral.
 
