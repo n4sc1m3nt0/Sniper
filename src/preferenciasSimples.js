@@ -12,7 +12,7 @@
 const { contar } = require('./plural');
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 /** @type {Record<string, { inicio: string, fim: string } | null>} */
-const PERIODOS = { manha: { inicio: '08:00', fim: '13:00' }, tarde: { inicio: '13:00', fim: '20:00' }, qualquer: null };
+const PERIODOS = { manha: { inicio: '08:00', fim: '13:00' }, tarde: { inicio: '13:00', fim: '20:00' }, noite: { inicio: '18:00', fim: '23:59' }, qualquer: null };
 const ALMOCO = { inicio: '12:00', fim: '14:30', minutos: 60 };
 const BURACO_MAXIMO_MIN = 90;
 const CHAVES = ['livres', 'periodo', 'almoco', 'buracos'];
@@ -24,7 +24,7 @@ const HORAS_POR_DIA = { qualquer: null, 6: 6, 8: 8 };
 /** Os campos das preferências que as quatro perguntas decidem (as outras ficam). */
 const CAMPOS_DO_PASSO = ['diasLivres', 'janelasPreferidas', 'almocoLivre', 'buracoMaximo'];
 
-/** @typedef {{ diasLivres: string[], periodo: 'manha' | 'tarde' | 'qualquer', almoco: boolean, buracos: boolean, edificio?: boolean, horas?: number | null }} PreferenciasSimples */
+/** @typedef {{ diasLivres: string[], periodo: 'manha' | 'tarde' | 'noite' | 'qualquer', almoco: boolean, buracos: boolean, edificio?: boolean, horas?: number | null }} PreferenciasSimples */
 
 /** @param {string | undefined} valor @param {string} chave */
 function simOuNao(valor, chave) {
@@ -53,7 +53,7 @@ function lerPreferenciasSimples(texto) {
     if (new Set(diasLivres).size !== diasLivres.length) throw new Error('--preferencias: dia livre repetido.');
     const diasDoOtimizador = diasLivres.map(d => (d === 'sab' ? 'sáb' : d)); // na linha de comandos vai sem acento; no config, como o otimizador
     const periodo = /** @type {string} */ (pares.get('periodo'));
-    if (!(periodo in PERIODOS)) throw new Error('--preferencias: «periodo» tem de ser manha, tarde ou qualquer.');
+    if (!(periodo in PERIODOS)) throw new Error('--preferencias: «periodo» tem de ser manha, tarde, noite ou qualquer.');
     const horas = pares.get('horas');
     if (horas !== undefined && !Object.hasOwn(HORAS_POR_DIA, horas)) throw new Error('--preferencias: «horas» tem de ser 6, 8 ou qualquer.');
     return {

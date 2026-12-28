@@ -71,9 +71,9 @@ async function executarInscricaoPorPerfis(deps, page, uc, log, config = {}, cicl
                 return { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', ...herdar(anterior), motivo: 'UC em parcial: lista de inscrições por ler; sem ela nada se grava (nova tentativa na ronda seguinte)' };
             }
             const naLista = lida;
-            for (const { perfil } of grupos) {
+            for (const { perfil, opcoes } of grupos) {
                 if (perfil === null) continue; // sem perfil não há turma a reconciliar (antes o padrão «null\d+» nunca batia)
-                const codigo = codigoDoPerfilNaLista(naLista, perfil);
+                const codigo = codigoDoPerfilNaLista(naLista, perfil, opcoes);
                 if (codigo) mantidas.set(perfil, codigo);
             }
             ciclo.leiturasParcial.set(uc.nome, new Map(mantidas)); // só chega aqui com a lista lida

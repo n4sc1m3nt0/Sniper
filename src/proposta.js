@@ -19,7 +19,7 @@
  * de recurso tenha sobreposições (`retiradas` diz o que saiu e porquê; a escolhida nunca sai).
  */
 const { otimizarOpcoes, otimizarComEstatistica } = require('./otimizador');
-const { conflitos, tipoTurma } = require('./horarios');
+const { conflitos, tipoDaTurma } = require('./horarios');
 const { podarCadeias } = require('./cadeiasDeRecurso');
 const { validarIndisponiveis, eventosIndisponiveis, eventosDeHoras } = require('./indisponiveis');
 const { lerIcs } = require('./leitorIcs');
@@ -122,12 +122,12 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
         if (comHorario.length === 0) { recusa(avisosDaUC.some(a => a.motivo === 'evento-sem-turma') ? 'horario-desconhecido' : 'sem-horario'); continue; }
         /** @type {Map<string, typeof comHorario>} */
         const porTipo = new Map();
-        for (const t of comHorario) porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), t]);
+        for (const t of comHorario) porTipo.set(tipoDaTurma(t), [...(porTipo.get(tipoDaTurma(t)) ?? []), t]);
         if (porTipo.size > 1 && [...porTipo.keys()].some(tipo => !TIPO_DE_TURMA.test(tipo))) { recusa('tipo-sem-perfil'); continue; }
         // R564: o que falta de uma cadeira que entra na proposta também se diz.
         for (const tipo of tiposDaUC(uc).semHorario) excluidas.push({ uc: uc.nome, tipo, motivo: 'sem-horario' });
         for (const [tipo, todas] of porTipo) {
-            const semAulas = uc.turmas.filter(t => tipoTurma(t.codigo) === tipo && t.eventos.length === 0).map(t => t.codigo);
+            const semAulas = uc.turmas.filter(t => tipoDaTurma(t) === tipo && t.eventos.length === 0).map(t => t.codigo);
             if (semAulas.length && !todas.some(t => t.estado === 'escolhida')) excluidas.push({ uc: uc.nome, tipo, turmas: semAulas, motivo: 'turmas-sem-horario' });
         }
         if (avisosDaUC.some(a => a.motivo === 'estado-desconhecido' || a.motivo === 'linha-inesperada')) excluidas.push({ uc: uc.nome, turmas: [], motivo: 'turmas-desconhecidas' });
@@ -200,9 +200,9 @@ function propostaDeTurmas(retrato, { preferencias: preferenciasDoAluno = {}, ins
             sobreposicoes.push({ a: rotuloDe(x), b: c.nomeB.trim(), dia: c.dia, horaA: c.horaA, horaB: c.horaB, vezes: c.vezes, primeira: c.primeira });
         }
     });
-    // Beta D7 (decisão 14): a sobreposição é inevitável quando a procura foi completa (o otimizador põe as sobreposições antes de tudo, por isso
+    // Beta D7 (decisão 14): a sobreposição é inevitável quando está provado que não há menos (R565: a procura completa prova-o, e sem ela uma só de sobreposições; o otimizador põe as sobreposições antes de tudo, por isso
     // estas são o mínimo possível) e é só entre turmas da proposta. Só essa se aceita, e só com o «sim» próprio; sem ele, recusa como antes.
-    const inevitavel = procuraCompleta && comAulasFixas === 0;
+    const inevitavel = busca.minimoProvado && comAulasFixas === 0;
     if (sobreposicoes.length > 0 && !(aceitarSobreposicoes && inevitavel)) return { estado: 'recusada', procuraCompleta, inevitavel, pontuacao: melhor.pontuacao, escolhas, sobreposicoes, retiradas: [], config: null, excluidas, calendario, ...motivosDoHorario };
     const aceites = sobreposicoes.length > 0 ? { sobreposicoesAceites: true } : {};
 

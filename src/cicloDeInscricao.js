@@ -37,9 +37,9 @@ const {
     classificarEstadoPagina,
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes,
-    turmasNaLista,
-    regexTextoIsolado
+    turmasNaLista
 } = require('./nucleo');
+const { listaMostraTurma } = require('./turmaNaLista');
 
 /**
  * @param {any} page
@@ -75,7 +75,7 @@ function configurarTimeoutDaPagina(page, restanteMs) {
 async function conferirConfirmadas(page, confirmadas, log, alertar) {
     for (const { uc, turmas } of confirmadas) {
         const naLista = await turmasNaLista(page, uc);
-        if (typeof naLista !== 'string' || turmas.every(turma => regexTextoIsolado(turma).test(naLista))) continue;
+        if (typeof naLista !== 'string' || turmas.every(turma => listaMostraTurma(turma, naLista))) continue;
         log(`  [${uc.nome}] AVISO: a inscrição em ${turmas.join(' e ')} estava confirmada, mas a lista mostra ${naLista || 'nenhuma turma'}. Nada foi alterado; confirma à mão.`);
         await alertar(`confirmada-${uc.nome}`, `sniper: confirma à mão — ${uc.nome}`, `A inscrição em ${turmas.join(' e ')} estava confirmada, mas a lista do site mostra ${naLista || 'nenhuma turma'}.`, log);
     }

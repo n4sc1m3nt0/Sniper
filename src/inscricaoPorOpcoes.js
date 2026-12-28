@@ -6,10 +6,10 @@
 const { criarEvidenciaGravacao } = require('./evidencia');
 const { decidirRespostaDoGravar, linhaDaRespostaDoServidor, MOTIVO_CONFLITO_HORARIO } = require('./respostaDoGravar');
 const { exigirServidorDisponivel } = require('./estadoHttp');
-const { exigirLeitura, codigosNoTexto } = require('./turmaNaLista');
+const { exigirLeitura, codigosNoTexto, listaMostraTurma } = require('./turmaNaLista');
 const { lerChoques, ordemViva, turmasQueTens, MOTIVO_TUDO_CHOCA } = require('./choques');
 const { esperaDaRecusada, anotarResposta, esperarResposta } = require('./falhasDoServidor');
-const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina, turmasNaLista, regexTextoIsolado, linhasDaTurma } = require('./nucleo');
+const { guardarScreenshot, garantirNaListaDeInscricoes, capturarErroDaPagina, turmasNaLista, linhasDaTurma } = require('./nucleo');
 
 /** A página prova que a turma encheu: diz «Sem vagas», ou tem a caixa desativada. Não a encontrar não prova nada. @param {any} page @param {string} codigo */
 async function turmaCheia(page, codigo) {
@@ -135,8 +135,8 @@ async function executarInscricaoPorOpcoes(deps, page, uc, log, config = {}, cicl
             exigirServidorDisponivel(page, 'ao voltar à lista depois de uma recusa');
             const naLista = await turmasNaLista(page, uc);
             // O que a lista já mostra não se troca: nem a turma que o servidor disse recusar, nem outra que tenha ficado entretanto (à mão, ou por um «Gravar» que ele tratou tarde).
-            const naListaCodigos = codigosNoTexto(naLista ?? '');
-            const inscrita = naLista !== null && regexTextoIsolado(codigoTurma).test(naLista) ? codigoTurma : naListaCodigos.find(c => uc.opcoes.includes(c));
+            const naListaCodigos = codigosNoTexto(naLista ?? '', uc.opcoes);
+            const inscrita = naLista !== null && listaMostraTurma(codigoTurma, naLista) ? codigoTurma : naListaCodigos.find(c => uc.opcoes.includes(c));
             if (inscrita) {
                 log(`  [${uc.nome}] A lista mostra ${inscrita}: já estás inscrito, apesar da mensagem do servidor.`);
                 const indice = uc.opcoes.indexOf(inscrita);

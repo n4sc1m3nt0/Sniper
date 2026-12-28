@@ -82,6 +82,18 @@ test('lerPaginaUC: código, estado e turmas por ordem da página, nas 10 página
     }
 });
 
+test('R565: o assistente lê turmas e cadeiras com códigos de qualquer feitio, e agrupa-as pelo tipo que a página diz', async t => {
+    const { lerPaginaUC, propostaDeConfig } = require('../src/configurar');
+    const { validarConfig } = require('../src/config');
+    const { CURSOS, paginasDoCurso } = require('./ajudas/cursos');
+    const r = await comPagina(t, paginasDoCurso([{ ...CURSOS.codigos[2], codigo: 'LET1023' }]).paginas[0].html, page => lerPaginaUC(page));
+    if (!r) return;
+    assert.deepEqual([r.codigo, r.nome, r.turmas, r.tipos], ['LET1023', 'Latim', ['A', 'B', 'PL1.2'], { A: 'TP', B: 'TP' }]);
+    const { config } = propostaDeConfig([{ codigo: 'LET1023', nome: 'Latim', regime: '', turmasGravadas: '', inicio: '', fim: '' }], [{ ...r, estado: 'inscricoes_abertas' }]);
+    assert.deepEqual(Object.keys(config.unidadesCurriculares[0].perfis), ['TP', 'PL']);
+    assert.doesNotThrow(() => validarConfig({ diaExecucao: '2027-02-15', unidadesCurriculares: [{ nome: 'Latim', perfis: { TP: ['A', 'B'], PL: ['PL1.2'] } }] }));
+});
+
 /** Lê a lista e as 10 páginas das fixtures. */
 async function lerTudo(t) {
     const { lerLista, lerPaginaUC } = require('../src/configurar');

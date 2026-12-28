@@ -179,7 +179,7 @@ function otimizarOpcoesExaustivo(cursos, inscritas = [], preferenciasHorario = {
  * - P2b3 (D280): com `orcamento` (um número de nós), a procura pára quando o passa, mas só depois de ter achado uma primeira solução inteira, e devolve a melhor
  *   achada até aí com `completa: false`. Sem orçamento (o por omissão) nunca pára e a saída é a exata.
  * @param {number} [orcamento]
- * @returns {{ resultado: Resultado, nos: number, completa: boolean }} `nos`: quantas vezes entrou num nível (só para medir a poda); `completa`: a procura não foi interrompida
+ * @returns {{ resultado: Resultado, nos: number, completa: boolean, minimoProvado: boolean }} `nos`: quantas vezes entrou num nível (só para medir a poda); `completa`: a procura não foi interrompida
  */
 function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}, orcamento = Infinity) {
     const pesos = validarPreferencias(preferenciasHorario);
@@ -357,13 +357,50 @@ function otimizarComEstatistica(cursos, inscritas = [], preferenciasHorario = {}
     }
 
     percorrer(0, 0, 0);
+
+    /**
+     * R565 (D496): há alguma combinação com menos de `teto` conflitos? Só conta conflitos, por isso corta muito mais cedo do que a procura das preferências.
+     * `null`: não se chegou a saber dentro do orçamento.
+     * @param {number} teto @returns {boolean | null}
+     */
+    function haComMenosDe(teto) {
+        let passos = 0, achou = false;
+        acumulado.forEach(a => a.fill(0));
+        escolhido.fill(-1);
+        const descer = (/** @type {number} */ total) => {
+            if (achou || ++passos > orcamento) return;
+            let minimo = 0, grupo = -1, maior = -1, contagem = Infinity;
+            for (const k of livres) {
+                if (escolhido[k] !== -1) continue;
+                const custos = grupos[k].validas.map((o, m) => o.conflitosExistentes + acumulado[k][m]);
+                const menor = Math.min(...custos), quantos = custos.filter(c => c === menor).length;
+                minimo += menor;
+                if (menor > maior || (menor === maior && quantos < contagem)) { grupo = k; maior = menor; contagem = quantos; }
+            }
+            if (total + minimo >= teto) return;
+            if (grupo === -1) { achou = true; return; }
+            const ordem = grupos[grupo].validas.map((o, m) => ({ m, c: o.conflitosExistentes + acumulado[grupo][m] })).sort((x, y) => x.c - y.c);
+            for (const { m, c } of ordem) {
+                escolhido[grupo] = m;
+                propagar(grupo, m, 1);
+                descer(total + c);
+                propagar(grupo, m, -1);
+                escolhido[grupo] = -1;
+                if (achou || passos > orcamento) return;
+            }
+        };
+        descer(1000 * vazios);
+        return achou ? true : passos > orcamento ? null : false;
+    }
     // `melhor` só é atribuído dentro de `folha`; o TypeScript não vê essa escrita e estreita-o para `null`.
     const encontrado = /** @type {MelhorAchada | null} */ (melhor);
     /** @type {Resultado} */
     const resultado = encontrado
         ? { opcoes: encontrado.opcoes, conflitos: encontrado.conflitos, preferencia: encontrado.preferencia, pontuacao: encontrado.pontuacao, ...(encontrado.motivosDoHorario ? { motivosDoHorario: encontrado.motivosDoHorario } : {}), semConflitos: encontrado.conflitos === 0 }
         : { opcoes: [], conflitos: 0, preferencia: 0, pontuacao: 0, semConflitos: true };
-    return { resultado, nos, completa: !interrompida };
+    // Com a procura a meio, os conflitos que ficaram só são os mínimos se nenhuma combinação tiver menos.
+    const minimoProvado = !interrompida || resultado.conflitos === 0 || haComMenosDe(resultado.conflitos) === false;
+    return { resultado, nos, completa: !interrompida, minimoProvado };
 }
 
 /**

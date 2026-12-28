@@ -23,7 +23,7 @@ test('D2: lê as respostas da CLI', () => {
 
 test('D2: recusa respostas mal escritas, com a razão (nunca adivinha)', () => {
     assert.throws(() => lerPreferenciasSimples('livres=dom;periodo=manha;almoco=sim;buracos=sim'), /dia/);
-    assert.throws(() => lerPreferenciasSimples('livres=seg;periodo=noite;almoco=sim;buracos=sim'), /periodo/);
+    assert.throws(() => lerPreferenciasSimples('livres=seg;periodo=madrugada;almoco=sim;buracos=sim'), /periodo/);
     assert.throws(() => lerPreferenciasSimples('livres=seg;periodo=manha;almoco=talvez;buracos=sim'), /almoco/);
     assert.throws(() => lerPreferenciasSimples('livres=seg;periodo=manha;almoco=sim'), /falta «buracos»/);
     assert.throws(() => lerPreferenciasSimples('livres=seg;livres=ter;periodo=manha;almoco=sim;buracos=sim'), /«livres» repetido/);

@@ -11,6 +11,7 @@
 const fs = require('node:fs');
 const { caminhoSaida } = require('./saidas');
 const { codigosNoTexto, TIPO_DE_TURMA } = require('./turmaNaLista');
+const { tipoTurma } = require('./horarios');
 
 const MAXIMO_DA_FORMA = 24;
 
@@ -32,7 +33,7 @@ function formaDoCodigo(codigo) {
 }
 
 /** Uma forma que o sniper sabe ler: o tipo (letras maiúsculas, às vezes juntas por «/») seguido do número (Beta D6). @param {string} codigo */
-const formaConhecida = codigo => codigosNoTexto(codigo)[0] === codigo && TIPO_DE_TURMA.test(codigo.replace(/\d+$/, ''));
+const formaConhecida = codigo => codigosNoTexto(codigo)[0] === codigo && TIPO_DE_TURMA.test(tipoTurma(codigo));
 
 /** @param {Record<string, number>} contagem */
 const listaDeContagem = contagem => Object.entries(contagem).map(([chave, n]) => `${chave} ×${n}`).join(', ');

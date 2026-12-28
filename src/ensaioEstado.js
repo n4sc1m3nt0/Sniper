@@ -3,7 +3,6 @@
  * resumir o resultado. A turma em que o dono já está inscrito vem `[desativada] [marcada]`;
  * o ensaio nunca lhe toca, por isso não a pode ensaiar, mas isso não é uma falha (A4, D73).
  */
-const { regexTextoIsolado } = require('./nucleo');
 
 /**
  * @typedef {{ texto: string, desativada: boolean, marcada: boolean }} LinhaEnsaio
@@ -11,13 +10,20 @@ const { regexTextoIsolado } = require('./nucleo');
  */
 
 /**
+ * R565: a linha começa pelo código inteiro, com ou sem a nota de rodapé colada («PL11)» é a PL1 com a nota 1): «PL1.2» não é a «PL1», nem «T/TP1» a «T».
+ * @param {string} texto @param {string} codigo
+ */
+function linhaEDaTurma(texto, codigo) {
+    return new RegExp(`^\\s*${codigo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\d{1,2}\\))?(?=\\s|$)`, 'i').test(texto);
+}
+
+/**
  * @param {LinhaEnsaio[]} linhas linhas com checkbox da tabela da turma alvo
  * @param {string} codigoTurmaAlvo
  * @returns {EstadoAlvo}
  */
 function estadoDaTurmaAlvo(linhas, codigoTurmaAlvo) {
-    const regex = regexTextoIsolado(codigoTurmaAlvo);
-    const alvo = linhas.find(l => regex.test(l.texto));
+    const alvo = linhas.find(l => linhaEDaTurma(l.texto, codigoTurmaAlvo));
     if (!alvo) return 'ausente';
     if (!alvo.desativada) return 'ativa';
     return alvo.marcada ? 'ja-inscrito' : 'bloqueada';
@@ -36,4 +42,4 @@ function resultadoDaUc(estadoAlvo, voltouBem) {
     return { estado: 'ok', ok: true, motivo: 'tudo ok' };
 }
 
-module.exports = { estadoDaTurmaAlvo, resultadoDaUc };
+module.exports = { linhaEDaTurma, estadoDaTurmaAlvo, resultadoDaUc };

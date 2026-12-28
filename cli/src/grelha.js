@@ -2,7 +2,7 @@
 // pede atenção e o que o «sim» muda. Puro: recebe o que o `resumoDaProposta` leu e devolve linhas { partes: [texto, papel, forte?, bloco?][] };
 // o ecrã do iA e a demonstração do site desenham as mesmas. `corrida` é uma linha de texto, que se pode partir. `papel` é uma cor do aspeto ou «uc0»…«uc7»; `bloco` é o número do fundo da UC.
 
-const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 export const QUANTAS_CORES = 8;
 const COLUNA_MAXIMA = 24;
 const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
@@ -15,12 +15,19 @@ const siglaDe = rotulo => rotulo.split(' ')[0];
 const coresPorSigla = aulas => new Map([...new Set(aulas.map(a => siglaDe(a.rotulo)))].map((s, i) => [s, i % QUANTAS_CORES]));
 
 /** Uma célula: o que há naquele dia àquela hora. */
-function celula(aulas, dia, hora, coluna, cores) {
+function celula(aulas, dia, hora, coluna, cores, alternam = []) {
     const aqui = aulas.filter(a => a.dia === dia && minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60);
     if (!aqui.length) return [[caber('·', coluna), 'linha']];
     const nome = a => `${a.fixa ? '*' : ''}${a.rotulo}`;
-    const choque = aqui.some((a, i) => aqui.slice(i + 1).some(b => minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim)));
-    if (choque) return [[caber(`▲${aqui.map(nome).join('/')}`, coluna), 'aviso', true]];
+    const cruzam = (a, b) => minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim);
+    // R565: a mesma turma com horas que mudam, e as que o núcleo diz que calham em semanas diferentes, não chocam
+    const alterna = (a, b) => a.rotulo === b.rotulo || alternam.some(x => x.dia === dia && ((x.a === a.rotulo && x.b === b.rotulo) || (x.a === b.rotulo && x.b === a.rotulo)));
+    const pares = aqui.flatMap((a, i) => aqui.slice(i + 1).filter(b => cruzam(a, b)).map(b => [a, b]));
+    if (pares.length && pares.every(([a, b]) => alterna(a, b))) {
+        const nomes = [...new Set(aqui.map(nome))], primeira = cores.get(siglaDe(aqui[0].rotulo));
+        return [['▌', `uc${primeira}`, true, primeira], [caber(nomes.length > 1 ? `⇄${nomes.join('/')}` : nomes[0], coluna - 1), `uc${primeira}`, true, primeira]];
+    }
+    if (pares.length) return [[caber(`▲${aqui.map(nome).join('/')}`, coluna), 'aviso', true]];
     const a = aqui.reduce((x, y) => (minutos(y.inicio) > minutos(x.inicio) ? y : x)); // duas seguidas na mesma hora: vê-se a que começa
     const cor = cores.get(siglaDe(a.rotulo)), dentro = coluna - 1;
     const passo = hora - Math.floor(minutos(a.inicio) / 60);
@@ -35,10 +42,10 @@ function celula(aulas, dia, hora, coluna, cores) {
  * @param {number} largura
  * @param {number} altura linhas que há para a semana: sem lugar para todas saem primeiro as horas sem aulas
  */
-export function semanaEmBlocos(aulas, largura, altura) {
+export function semanaEmBlocos(aulas, largura, altura, alternam = []) {
     const validas = (aulas ?? []).filter(a => DIAS.includes(a.dia) && minutos(a.fim) > minutos(a.inicio));
     if (!validas.length || altura < 3) return [];
-    const dias = DIAS.slice(0, validas.some(a => a.dia === 'sáb') ? 6 : 5);
+    const dias = DIAS.slice(0, Math.max(5, ...validas.map(a => DIAS.indexOf(a.dia) + 1)));
     const primeira = Math.floor(Math.min(...validas.map(a => minutos(a.inicio))) / 60);
     const ultima = Math.ceil(Math.max(...validas.map(a => minutos(a.fim))) / 60) - 1;
     const entre = largura < 60 ? '' : ' '; // num ecrã estreito (o telemóvel, na demonstração) a barra do bloco já separa as colunas
@@ -49,7 +56,7 @@ export function semanaEmBlocos(aulas, largura, altura) {
     const faltam = horas.length + 1 > altura ? horas.length + 2 - altura : 0;
     return [
         L([`    ${dias.map(d => caber(d, coluna)).join(entre)}`, 'secundario']),
-        ...horas.slice(0, horas.length - faltam).map(hora => L([`${String(hora).padStart(2, '0')}  `, 'secundario'], ...dias.flatMap(dia => [...celula(validas, dia, hora, coluna, cores), entre]))),
+        ...horas.slice(0, horas.length - faltam).map(hora => L([`${String(hora).padStart(2, '0')}  `, 'secundario'], ...dias.flatMap(dia => [...celula(validas, dia, hora, coluna, cores, alternam), entre]))),
         ...(faltam ? [L([`    … +${faltam} ${faltam === 1 ? 'hora' : 'horas'}`, 'secundario'])] : [])
     ];
 }
@@ -137,9 +144,9 @@ function tabelaDasTurmas(turmas, largura, cores, fora = []) {
  * @param {{ proposta: any, largura: number, espaco: number, horaH?: string | null, resumo?: string | null, quebrar?: (texto: string) => string[] }} p
  */
 export function linhasEmGrelha({ proposta, largura, espaco, horaH = null, resumo = null, quebrar = t => [t] }) {
-    const { turmas, aulas, fora = [] } = proposta;
+    const { turmas, aulas, fora = [], alternam = [] } = proposta;
     const cores = coresPorSigla(aulas);
-    const inscrito = aulas.some(a => a.fixa) ? '* já inscrito' : null;
+    const inscrito = [aulas.some(a => a.fixa) ? '* já inscrito' : '', alternam.length ? '⇄ semanas alternadas' : ''].filter(Boolean).join('   ') || null;
     const cabeca = horaH || inscrito ? [L([horaH ?? '', 'dados'], [`${horaH && inscrito ? '   ' : ''}${inscrito ?? ''}`, 'secundario'])] : [];
     const semHorario = turmas.filter(t => !aulas.some(a => a.rotulo === `${t.sigla} ${t.codigo}`));
     const linhasDosAvisos = frases => [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...frases].flatMap(quebrar).map(t => ({ ...L([t, 'aviso']), corrida: true }));
@@ -150,7 +157,7 @@ export function linhasEmGrelha({ proposta, largura, espaco, horaH = null, resumo
     const tabela = tabelaDasTurmas(turmas, largura, cores, fora);
     const semFora = fora.length ? linhasDosAvisos(avisosDaProposta(proposta).filter(l => !DE_FORA.test(l))) : avisos; // R562: com a tabela, já lá estão
     const livre = espaco - cabeca.length - avisos.length - fim.length;
-    const inteira = semanaEmBlocos(aulas, largura, Infinity);
+    const inteira = semanaEmBlocos(aulas, largura, Infinity, alternam);
     if (inteira.length + tabela.length + 2 <= livre + avisos.length - semFora.length) return [...cabeca, ...inteira, VAZIA, ...tabela, ...(semFora.length || fim.length ? [VAZIA] : []), ...semFora, ...fim];
     // R564 (D495): sem lugar para tudo, o que muda na configuração fica sempre; os avisos deixam lugar à semana, e o que não cabe conta-se.
     const altura = Math.max(1, espaco);
@@ -160,7 +167,7 @@ export function linhasEmGrelha({ proposta, largura, espaco, horaH = null, resumo
     const daSemana = Math.min(inteira.length, 8) + 1;
     const osAvisos = avisosQueCabem([...linhasDasPoucas, ...avisos], Math.min(paraDividir, Math.max(1, paraDividir - daSemana)));
     const resto = paraDividir - osAvisos.length;
-    const semana = semanaEmBlocos(aulas, largura, resto - 1);
+    const semana = semanaEmBlocos(aulas, largura, resto - 1, alternam);
     return [...noTopo, ...semana, ...legendaDasTurmas(turmas, largura, resto - semana.length, cores), ...osAvisos, ...noFim];
 }
 

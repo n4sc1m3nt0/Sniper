@@ -8,7 +8,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { tipoTurma } = require('./horarios');
+const { tipoDaTurma } = require('./horarios');
 
 const NOME_DO_UNIVERSO = 'retratos/universo-do-ia.json';
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
@@ -19,7 +19,6 @@ function horarioSemanal(ev) {
     const fim = String(ev?.fimStr ?? '').split(' ')[1];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dia ?? '') || !/^\d{2}:\d{2}$/.test(inicio ?? '') || !/^\d{2}:\d{2}$/.test(fim ?? '')) return null;
     const d = new Date(`${dia}T12:00:00Z`).getUTCDay();
-    if (d === 0 || d === 6) return null; // o mock só tem dias úteis
     const h0 = Number(inicio.slice(0, 2));
     const h1 = Math.min(23, Number(fim.slice(0, 2)) + (fim.slice(3) === '00' ? 0 : 1));
     return h1 > h0 ? `${DIAS[d]} ${String(h0).padStart(2, '0')}h-${String(h1).padStart(2, '0')}h` : null;
@@ -41,7 +40,7 @@ function universoDoRetrato(retrato) {
             if (!horario) continue;
             const semVagas = t.estado === 'sem-vagas';
             const turma = { codigo: t.codigo, prof: 'Docente', horario, ...(semVagas ? { disabled: true, vagas: 0 } : typeof t.vagas === 'number' ? { vagas: t.vagas } : {}) };
-            porTipo.set(tipoTurma(t.codigo), [...(porTipo.get(tipoTurma(t.codigo)) ?? []), turma]);
+            porTipo.set(tipoDaTurma(t), [...(porTipo.get(tipoDaTurma(t)) ?? []), turma]);
         }
         if (porTipo.size) universo.push({ slug: `uc-${uc.codigo}`, nome: uc.nome, tabelas: [...porTipo].map(([tipo, turmas]) => ({ tipo, turmas })) });
     }

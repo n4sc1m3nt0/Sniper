@@ -36,14 +36,13 @@ const {
     irDeNovoParaALista,
     turmasNaLista,
     capturarErroDaPagina,
-    regexTextoIsolado,
     linhasDaTurma,
     guardarHtml
 } = require('./nucleo');
 const { exigirServidorDisponivel } = require('./estadoHttp');
 const { criarRotaPorPerfis } = require('./inscricaoPorPerfis');
 const { criarRotaPorOpcoes } = require('./inscricaoPorOpcoes');
-const { codigosNoTexto } = require('./turmaNaLista');
+const { codigosNoTexto, listaMostraTurma } = require('./turmaNaLista');
 const { linhasPelaColunaTurma, caixasPelaColunaInscrever, marcadasNaColuna, idsDaLinha } = require('./segundoCaminho');
 const { foiRespondida, anotarFalha, emEspera, FALHAS_SEM_ESPERA } = require('./falhasDoServidor');
 const { ordenarUCs, linhaDaOrdem } = require('./ordemDasUCs');
@@ -351,7 +350,7 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
         return { ...base, desistir: true, motivo: 'estado «incerta» sem turmas registadas (registo antigo); nada a gravar — verifica à mão no InforEstudante' };
     }
     await garantirNaListaDeInscricoes(page, log);
-    const mostra = (/** @type {string | null} */ texto) => texto !== null && tentativa.some((/** @type {string} */ codigo) => regexTextoIsolado(codigo).test(texto));
+    const mostra = (/** @type {string | null} */ texto) => texto !== null && tentativa.some((/** @type {string} */ codigo) => listaMostraTurma(codigo, texto));
     let naLista = await turmasNaLista(page, uc);
     if (semResposta && naLista !== null && !mostra(naLista)) {
         // R546: o pedido ficou sem resposta e o servidor ainda pode estar a tratá-lo. Dá-se-lhe tempo e lê-se uma lista acabada de pedir, antes de concluir que não gravou.
@@ -363,7 +362,7 @@ async function reconciliarIncerta(page, uc, log, ciclo) {
     if (naLista === null) {
         return { ...base, motivo: 'incerta: não foi possível ler a lista de inscrições para reconciliar; nada a gravar' };
     }
-    const presentes = tentativa.filter((/** @type {string} */ codigo) => regexTextoIsolado(codigo).test(naLista));
+    const presentes = tentativa.filter((/** @type {string} */ codigo) => listaMostraTurma(codigo, naLista));
     log(`  [${uc.nome}] Reconciliação com a lista ("${naLista}"): ${presentes.length} de ${contar(tentativa.length, 'turma')} da última gravação na lista.`);
 
     if (presentes.length === tentativa.length) { // afinal gravou
@@ -434,8 +433,8 @@ async function reconciliarPrimeiraTentativa(page, uc, log, ciclo) {
         return (await reentrarNaUC(page, uc, log)) ? null : { uc: uc.nome, turma: null, sucesso: false, fase: 'pendente', motivo: 'não foi possível voltar à UC depois de tentar ler a lista; nova tentativa na ronda seguinte' };
     }
     memoria.lida = true;
-    const codigos = codigosNoTexto(naLista);
     const grupos = uc.perfis ? perfisDaUC(uc) : [{ perfil: null, opcoes: uc.opcoes || [] }];
+    const codigos = codigosNoTexto(naLista, grupos.flatMap(g => g.opcoes));
     const encontrados = new Map();
     for (const grupo of grupos) {
         const codigo = codigos.find(c => grupo.opcoes.includes(c));
@@ -530,7 +529,7 @@ async function confirmarSucesso(page, uc, codigoTurma, log) {
     try {
         await garantirNaListaDeInscricoes(page, log);
         const turmas = await turmasNaLista(page, uc);
-        if (turmas && regexTextoIsolado(codigoTurma).test(turmas)) {
+        if (turmas && listaMostraTurma(codigoTurma, turmas)) {
             log(`  Confirmado na lista de inscrições: ${uc.nome} aparece com a turma ${codigoTurma} ("${turmas}").`);
             return true;
         }

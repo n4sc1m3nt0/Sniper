@@ -15,6 +15,7 @@ const path = require('node:path');
 const { lerTurmasDaPagina, horariosPorPublicar } = require('./turmasDaPagina');
 const { escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
 
+const SEMANAS_DO_FEED = 24;
 const PARAR = ['sessao_expirada', 'multiplos_separadores', 'servico_indisponivel'];
 
 /** R562 (D491): a página tem turmas, ou diz que ainda não as há? @param {string} html */
@@ -73,10 +74,12 @@ function fonteBrowser(page, {
                 html = await page.content();
                 if (!reconhecida(html)) guardarPagina(uc.codigo, html);
             }
-            let feed = await obterFeed(page);
+            let feed = await obterFeed(page, SEMANAS_DO_FEED);
             // R564: turmas publicadas sem nenhuma aula nas próximas 24 semanas podem ser de um semestre ainda mais longe.
             const turmas = lerTurmasDaPagina(html).turmas;
-            if (turmas.length && !feed.some((/** @type {any} */ e) => turmas.some(t => t.id !== null && t.id === String(e?.id)))) feed = await obterFeed(page, 52);
+            // R565: e as que ainda têm aulas nas últimas dessas semanas podem ter mais a seguir: um semestre lido a meio escondia sobreposições.
+            const ultima = feed.filter((/** @type {any} */ e) => turmas.some(t => t.id !== null && t.id === String(e?.id))).reduce((/** @type {number} */ m, /** @type {any} */ e) => Math.max(m, Date.parse(String(e?.start).slice(0, 10)) || 0), 0);
+            if (turmas.length && (!ultima || ultima > Date.now() + (SEMANAS_DO_FEED - 3) * 7 * 86400000)) feed = await obterFeed(page, 52);
             await esperar(pausaMs);
             return { html, feed };
         }

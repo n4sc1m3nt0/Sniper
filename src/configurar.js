@@ -21,16 +21,17 @@ const path = require('node:path');
 const { escreverPrivado } = require('./escritaPrivada');
 const { classificarEstadoPagina, entrarNaPaginaDaUC, garantirNaListaDeInscricoes } = require('./nucleo');
 const { tipoTurma } = require('./horarios');
-const { TIPO_DE_TURMA } = require('./turmaNaLista');
+const { TIPO_DE_TURMA, codigosNoTexto } = require('./turmaNaLista');
+const { tipoDaMarca } = require('./turmasDaPagina');
+const { cabecalhoDaPagina } = require('./retrato');
 
 const NOME_DA_PROPOSTA = 'config.proposto.json';
-const CODIGO_DE_TURMA = /^[A-Z]+(?:\/[A-Z]+)*\d+$/;
 
 const limpar = (/** @type {string} */ texto) => String(texto || '').replace(/\s+/g, ' ').trim();
 
 /**
  * @typedef {{ codigo: string, nome: string, regime: string, turmasGravadas: string, inicio: string, fim: string }} UCDaLista
- * @typedef {{ codigo: string, nome: string, estado: string, turmas: string[] }} PaginaDeUC
+ * @typedef {{ codigo: string, nome: string, estado: string, turmas: string[], tipos?: Record<string, string> }} PaginaDeUC `tipos`: só os que o código não diz
  */
 
 /**
@@ -78,22 +79,26 @@ async function lerLista(page) {
  */
 async function lerPaginaUC(page) {
     const estado = await classificarEstadoPagina(page);
-    const texto = await page.locator('body').innerText().catch(() => '');
-    const cabecalho = /^(.+?)\s+-\s+(\d{8})\s*$/m.exec(texto);
+    // R565: só o título da página, como no iA: o cabeçalho do site também tem «nome do aluno - número».
+    const cabecalho = cabecalhoDaPagina(await page.content().catch(() => ''));
     const primeiras = await page.locator('tr')
         .filter({ hasNot: page.locator('tr') })
         .filter({ has: page.locator('input[type="checkbox"]') })
         .evaluateAll(linhas => linhas.map(linha => {
-            const copia = /** @type {Element} */ (linha.querySelector('td, th')?.cloneNode(true));
-            if (!copia) return '';
-            copia.querySelectorAll('sup').forEach(nota => nota.remove());
-            return copia.textContent || '';
+            const copia = /** @type {Element | undefined} */ (linha.querySelector('td, th')?.cloneNode(true));
+            const marcado = linha.querySelector('input[name="visibilidade"], input[name="inscrever"]')?.getAttribute('alt') ?? '';
+            copia?.querySelectorAll('sup').forEach(nota => nota.remove());
+            return { codigo: copia?.textContent || '', marcado };
         }));
+    // R565 (D496): como no iA: o tipo é o que a página diz, e uma turma é qualquer linha com essa marca, seja qual for o código.
+    const lidas = primeiras.map(p => ({ codigo: limpar(p.codigo), marcado: p.marcado })).filter(p => p.codigo && (codigosNoTexto(p.codigo)[0] === p.codigo || TIPO_DE_TURMA.test(p.marcado)));
+    const tipos = Object.fromEntries(lidas.map(p => [p.codigo, tipoDaMarca(p.codigo, p.marcado)]).filter(([codigo, tipo]) => tipo !== tipoTurma(codigo)));
     return {
-        codigo: cabecalho ? cabecalho[2] : '',
-        nome: cabecalho ? limpar(cabecalho[1]) : '',
+        codigo: cabecalho?.codigo ?? '',
+        nome: cabecalho ? limpar(cabecalho.nome) : '',
         estado,
-        turmas: primeiras.map(limpar).filter(codigo => CODIGO_DE_TURMA.test(codigo))
+        turmas: lidas.map(p => p.codigo),
+        ...(Object.keys(tipos).length ? { tipos } : {})
     };
 }
 
@@ -118,7 +123,7 @@ function propostaDeConfig(lista, paginas) {
         /** @type {Map<string, string[]>} */
         const porTipo = new Map();
         for (const turma of pagina.turmas) {
-            const tipo = tipoTurma(turma);
+            const tipo = pagina.tipos?.[turma] ?? tipoTurma(turma);
             porTipo.set(tipo, [...(porTipo.get(tipo) || []), turma]);
         }
         const marcador = (/** @type {string[]} */ turmas) => `PREENCHER: ordena as turmas que queres (oferta: ${turmas.join(', ')})`;

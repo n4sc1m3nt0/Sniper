@@ -100,13 +100,13 @@ test('proposta recusada: as linhas mostram quem se sobrepõe e que nada foi escr
     assert.match(texto, /Nada foi escrito/);
 });
 
-test('--ucs: aceita as duas formas, recusa códigos que não têm 8 dígitos e vale undefined sem a opção', () => {
+test('--ucs: aceita as duas formas, recusa o que não é um código e vale undefined sem a opção', () => {
     const { ucsDosArgumentos } = require('../src/autopiloto-cli');
     assert.deepEqual(ucsDosArgumentos(['--ucs', '01000068,01000079']), ['01000068', '01000079']);
     assert.deepEqual(ucsDosArgumentos(['--ucs=01000068']), ['01000068']);
     assert.equal(ucsDosArgumentos([]), undefined);
-    assert.throws(() => ucsDosArgumentos(['--ucs', 'abc']), /8 dígitos/);
-    assert.throws(() => ucsDosArgumentos(['--ucs']), /8 dígitos/);
+    assert.throws(() => ucsDosArgumentos(['--ucs', 'abc']), /códigos de UC/);
+    assert.throws(() => ucsDosArgumentos(['--ucs']), /códigos de UC/);
 });
 
 // ---- I4b-2a: só a lista de UCs (para o ecrã escolher antes da leitura completa) ----

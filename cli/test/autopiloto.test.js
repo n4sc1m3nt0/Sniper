@@ -39,11 +39,12 @@ test('ucsDoRegisto: lê «UC código nome», sem repetidos, e ignora o resto (in
         '2026-12-05T10:00:00.000Z UC 01000068 Análise Matemática I',
         'UC 01000079 Estatística',
         'UC 01000079 Estatística outra vez',
-        'UC 123 curto',
-        'UC 0100008X letras',
+        'UC LET1023 Latim',
+        'UC sem-codigo Nada',
+        'UC 123456789012345678901 comprido demais',
         'UCs: 2'
     ]);
-    assert.deepEqual(r, [{ codigo: '01000068', nome: 'Análise Matemática I' }, { codigo: '01000079', nome: 'Estatística' }]);
+    assert.deepEqual(r, [{ codigo: '01000068', nome: 'Análise Matemática I' }, { codigo: '01000079', nome: 'Estatística' }, { codigo: 'LET1023', nome: 'Latim' }]);
 });
 
 test('ucsDoRegisto: corta nomes enormes e o número de UCs (o texto vem do site)', () => {
@@ -96,10 +97,10 @@ test('resumoDaProposta: igual, indisponível, recusada (sem «escrita») e sem n
     assert.equal(recusada.escrita, false);
     assert.equal(recusada.diff, null);
     assert.equal(recusada.linhas.length, 3);
-    assert.deepEqual(resumoDaProposta(['A fazer login (via .env)...']), { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], fora: [], cenarios: [] }); // Beta D7: `inevitavel`; R526: `docentes`, `aulas`, `cenarios`
+    assert.deepEqual(resumoDaProposta(['A fazer login (via .env)...']), { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], fora: [], alternam: [], cenarios: [] }); // Beta D7: `inevitavel`; R526: `docentes`, `aulas`, `cenarios`
     const grande = resumoDaProposta(['PROPOSTA', `x${'y'.repeat(500)}`, ...Array.from({ length: 300 }, (_, i) => `DIFF + UC${i}: a`)]);
     assert.equal(grande.linhas[0].length, 200);
-    assert.equal(grande.diff.itens.length, 100);
+    assert.equal(grande.diff.itens.length, 300);
 });
 
 test('resumoDaProposta: uma linha «DIFF» antes de «PROPOSTA» (ruído do site) não conta', () => {

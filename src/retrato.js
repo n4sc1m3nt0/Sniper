@@ -11,28 +11,28 @@
  * feeds das UCs 09 e 10 trazem os mesmos ids e horários da 08 com outro nome, e as suas páginas não têm turmas; quem confiasse nesses feeds
  * inventava horários. Os eventos que não casam ficam contados num aviso e não entram.
  */
-const { lerDatasDaLista, analisarDatas, textoDe } = require('./datasLista');
+const { lerDatasDaLista, analisarDatas, textoDe, CODIGO_DE_CADEIRA } = require('./datasLista');
 const { lerTurmasDaPagina, horariosPorPublicar } = require('./turmasDaPagina');
 const { interpretarEvento, docentesDoEvento, resumoSlots } = require('./horarios');
 
 /**
  * @typedef {{ inicio: number, fim: number, inicioStr: string, fimStr: string, titulo: string }} EventoDoRetrato
  * @typedef {import('./turmasDaPagina').TurmaDaPagina & { horario: string | null, eventos: EventoDoRetrato[], docentes: string[] }} TurmaDoRetrato
- * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[], porPublicar?: boolean, semLigacao?: boolean }} UCDoRetrato `porPublicar`: só numa página lida sem turmas (R562); `false` é uma página que não se reconheceu
+ * @typedef {{ codigo: string, nome: string, regime: string, inicio: import('./datasLista').DataHora | null, fim: import('./datasLista').DataHora | null, pagina: boolean, turmas: TurmaDoRetrato[], temTurma?: boolean, porPublicar?: boolean, semLigacao?: boolean }} UCDoRetrato `porPublicar`: só numa página lida sem turmas (R562); `false` é uma página que não se reconheceu
  * @typedef {{ uc: string, campo: string, motivo: string, turma?: string, n?: number }} AvisoDoRetrato
  */
 
-/** O cabeçalho «Nome - código» (8 dígitos) da página de uma UC. */
+/** O cabeçalho «Nome - código» da página de uma UC. */
 function cabecalhoDaPagina(/** @type {string} */ html) {
     for (const [, interior] of html.matchAll(/<td\b[^>]*class="subtitle"[^>]*>([\s\S]*?)<\/td>/gi)) {
-        const m = /^(.+?)\s+-\s+(\d{8})$/.exec(textoDe(interior));
-        if (m) return { nome: m[1], codigo: m[2] };
+        const m = /^(.+)\s+-\s+(\S+)$/.exec(textoDe(interior)); // o último « - »: o nome também pode ter um
+        if (m && CODIGO_DE_CADEIRA.test(m[2])) return { nome: m[1], codigo: m[2] };
     }
     return null;
 }
 
 /** O código da UC de um evento do feed: «Nome (01000010)». */
-const codigoDoEvento = (/** @type {any} */ e) => (e && typeof e.description === 'string' ? /\((\d{8})\)\s*$/.exec(e.description.trim())?.[1] ?? null : null);
+const codigoDoEvento = (/** @type {any} */ e) => (e && typeof e.description === 'string' ? /\(([^()\s]+)\)\s*$/.exec(e.description.trim())?.[1] ?? null : null);
 
 /**
  * @param {unknown} entrada `{ listaHtml: string, paginas: { html: string, feed: unknown }[] }`
@@ -80,8 +80,8 @@ function montarRetrato(entrada) {
             }))
         });
     }
-    const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, ...(u.semLigacao ? { semLigacao: true } : {}), pagina: porCodigo.has(u.codigo), turmas: [], ...porCodigo.get(u.codigo) }));
+    const ucs = lista.ucs.map(u => ({ codigo: u.codigo, nome: u.nome, regime: u.regime, inicio: u.inicio, fim: u.fim, ...(u.semLigacao ? { semLigacao: true } : {}), ...(u.temTurma ? { temTurma: true } : {}), pagina: porCodigo.has(u.codigo), turmas: [], ...porCodigo.get(u.codigo) }));
     return { ucs, datas: analisarDatas(lista.ucs), avisos };
 }
 
-module.exports = { montarRetrato };
+module.exports = { cabecalhoDaPagina, montarRetrato };

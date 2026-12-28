@@ -4,8 +4,8 @@
 
 export const DIAS = Object.freeze(['seg', 'ter', 'qua', 'qui', 'sex', 'sab']);
 const NOME_DO_DIA = Object.freeze({ seg: 'seg', ter: 'ter', qua: 'qua', qui: 'qui', sex: 'sex', sab: 'sáb' });
-export const PERIODOS = Object.freeze(['qualquer', 'manha', 'tarde']);
-const NOME_DO_PERIODO = Object.freeze({ qualquer: 'tanto faz', manha: 'de manhã (8h–13h)', tarde: 'à tarde (13h–20h)' });
+export const PERIODOS = Object.freeze(['qualquer', 'manha', 'tarde', 'noite']);
+const NOME_DO_PERIODO = Object.freeze({ qualquer: 'tanto faz', manha: 'de manhã (8h–13h)', tarde: 'à tarde (13h–20h)', noite: 'à noite (a partir das 18h)' });
 
 /** As perguntas, pela ordem do ecrã. R525 (D436): mais duas, desligadas por omissão (edifício e horas por dia). */
 export const PERGUNTAS = Object.freeze(['livres', 'periodo', 'almoco', 'buracos', 'edificio', 'horas']);

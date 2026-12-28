@@ -38,10 +38,9 @@ const {
     guardarScreenshot,
     navegarComRetries,
     entrarNaPaginaDaUC,
-    garantirNaListaDeInscricoes,
-    regexTextoIsolado
+    garantirNaListaDeInscricoes
 } = require('./nucleo');
-const { estadoDaTurmaAlvo, resultadoDaUc } = require('./ensaioEstado');
+const { linhaEDaTurma, estadoDaTurmaAlvo, resultadoDaUc } = require('./ensaioEstado');
 
 const HEADLESS = process.env.HEADLESS === 'true';
 
@@ -62,13 +61,13 @@ function checkboxVerHorarioDaLinha(linha) {
 
 /**
  * Verdadeiro só se `codigoTurma` aparecer no texto como um código isolado
- * (ver `regexTextoIsolado` em nucleo.js, partilhada com o script real, para
+ * (ver `linhaEDaTurma` em ensaioEstado.js, usada também no resultado, para
  * as duas nunca ficarem dessincronizadas).
  * @param {string} texto
  * @param {string} codigoTurma
  */
 function textoContemCodigoIsolado(texto, codigoTurma) {
-    return regexTextoIsolado(codigoTurma).test(texto);
+    return linhaEDaTurma(texto, codigoTurma);
 }
 
 /**

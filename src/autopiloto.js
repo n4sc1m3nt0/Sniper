@@ -23,9 +23,10 @@ const { lerCalendario, linhasDeAvisosIcs } = require('./calendarioIcs');
 const { NOME_DA_PROPOSTA } = require('./configurar');
 const { comVagasVistas } = require('./ordemDasUCs');
 const { chave } = require('./choques');
+const { conflitos } = require('./horarios');
 const { robustez, linhaDaRobustez } = require('./robustez');
 const { fraseDaLeitura, cadeirasPorLer } = require('./motivosDaLeitura');
-const { resumoDaSituacao, ucsDoAlvo, notaDaUC } = require('./situacao');
+const { resumoDaSituacao, ucsDoAlvo, notaDaUC, semSemanasEmComum } = require('./situacao');
 
 /**
  * @typedef {{ estado: string, motivo?: string, lidoEm: string, retrato: ReturnType<typeof import('./retrato').montarRetrato> | null, proposta: ReturnType<typeof propostaDeTurmas> | null, caminho: string | null, situacao?: string[], cenarios?: ReturnType<typeof import('./cenarios').cenariosDaProposta>, cenario?: string, ensaio?: string | null, calendario?: string | null }} ResultadoDoAutopiloto
@@ -74,9 +75,8 @@ async function prepararProposta({ fonte, preferencias, inscritas, ucs, pasta = '
  */
 function naoInterferem(porLer, retrato, pedidas, hoje) {
     const alvo = pedidas ?? ucsDoAlvo(retrato.ucs, hoje);
-    const regimes = new Set(retrato.ucs.filter(u => alvo.includes(u.codigo)).map(u => u.regime));
-    const semestre = (/** @type {string | undefined} */ r) => /semestre/i.test(r ?? '');
-    return alvo.length > 0 && [...regimes].every(semestre) && porLer.every(u => !alvo.includes(u.codigo) && semestre(u.regime) && !regimes.has(u.regime ?? ''));
+    const doAlvo = retrato.ucs.filter(u => alvo.includes(u.codigo));
+    return doAlvo.length > 0 && porLer.every(u => !alvo.includes(u.codigo) && doAlvo.every(a => semSemanasEmComum(a.regime, u.regime)));
 }
 
 /**
@@ -217,10 +217,12 @@ function linhasDoAutopiloto(r) {
     const doCenario = /** @type {any} */ (r).cenario ? [`Cenário: ${/** @type {any} */ (r).cenario}.`] : []; // R526 (item 2)
     const doCalendario = r.calendario ? [`Calendário do horário proposto: ${NOME_DO_ICS} (abre-o para o juntar ao teu calendário).`] : []; // R526 (item 11)
     const doEnsaio = r.ensaio ? ['Para ensaiar o dia D com estas UCs (no mock, sem tocar no site): sniper ensaio.'] : []; // R526 (item 7)
-    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasTurmas(r), ...linhasDasDeFora(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
+    return [...situacao, ...doCenario, ...linhasDaProposta(r), ...avisos, ...doCalendario, ...doEnsaio, ...linhasDosDocentes(r), ...linhasDasAulas(r), ...linhasDasQueAlternam(r), ...linhasDasTurmas(r), ...linhasDasDeFora(r), ...linhasDosCenarios(/** @type {any} */ (r).cenarios ?? [])]; // D291: os eventos do .ics que não contaram, no fim (a CLI guarda todas as linhas depois de «PROPOSTA»)
 }
 
-const ROMANO = /^(I|II|III|IV|V|VI)$/;
+/** Um número no nome, romano ou não: fica inteiro na sigla («Clínica VII», «Opção 12»). */
+const ROMANO = /^(?:\d{1,2}|X{0,2}(?:IX|IV|V?I{1,3}|V)|X{1,2})$/;
+const LETRAS_DA_SIGLA = 5;
 /**
  * R526 (item 3): a sigla de uma UC para a grelha: as iniciais das palavras com maiúscula, com os numerais romanos inteiros; uma palavra só
  * fica com as 3 primeiras letras. @param {string} nome
@@ -228,7 +230,10 @@ const ROMANO = /^(I|II|III|IV|V|VI)$/;
 function siglaDaUC(nome) {
     const palavras = umaLinha(nome).split(' ').filter(Boolean);
     const fortes = palavras.filter(w => ROMANO.test(w) || /^\p{Lu}/u.test(w));
-    if (fortes.filter(w => !ROMANO.test(w)).length <= 1) return (fortes[0] ?? palavras[0] ?? '?').slice(0, 3) + fortes.filter(w => ROMANO.test(w)).join('');
+    const numeros = fortes.filter(w => ROMANO.test(w)).join('');
+    const nomes = fortes.filter(w => !ROMANO.test(w));
+    if (nomes.length <= 1) return ([...(nomes[0] ?? palavras.find(w => !ROMANO.test(w)) ?? '')].slice(0, 3).join('') + numeros) || '?';
+    if (nomes.length > LETRAS_DA_SIGLA) return nomes.slice(0, LETRAS_DA_SIGLA).map(w => w[0]).join('') + numeros; // R565
     return fortes.map(w => (ROMANO.test(w) ? w : w[0])).join('');
 }
 
@@ -262,6 +267,8 @@ function siglasDaProposta(r) {
     return siglas;
 }
 
+/** R565: chega para um curso com horários que mudam de semana para semana; a CLI lê o mesmo número. */
+const MAXIMO_DE_AULAS = 400;
 const DIAS_DA_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /**
  * R526 (item 3): as aulas da proposta numa semana («AULA dia início fim fixa sigla código»), uma por hora semanal (as semanas não se repetem),
@@ -287,7 +294,26 @@ function linhasDasAulas(r) {
             if (!aulas.has(linha)) aulas.set(linha, { d: (d + 6) % 7, i: inicio, linha });
         }
     }
-    return [...aulas.values()].sort((a, b) => a.d - b.d || a.i.localeCompare(b.i)).slice(0, 120).map(a => a.linha);
+    return [...aulas.values()].sort((a, b) => a.d - b.d || a.i.localeCompare(b.i)).slice(0, MAXIMO_DE_AULAS).map(a => a.linha);
+}
+
+/**
+ * R565 (D496): as turmas que aparecem à mesma hora da semana mas em semanas diferentes (blocos, aulas quinzenais, trimestres): «ALTERNAM dia | sigla código | sigla código».
+ * Sem isto a grelha, que mostra uma semana só, desenhava-as como um choque. @param {ResultadoDoAutopiloto} r
+ */
+function linhasDasQueAlternam(r) {
+    if (!r.retrato || !r.proposta || !Array.isArray(r.proposta.escolhas)) return [];
+    const siglas = siglasDaProposta(r);
+    const turmas = r.proposta.escolhas.map(e => ({ rotulo: `${siglas.get(e.uc)} ${umaLinha(e.codigo)}`, eventos: r.retrato?.ucs.find(u => u.nome === e.uc)?.turmas.find(t => t.codigo === e.codigo)?.eventos ?? [] }));
+    const naSemana = (/** @type {{ inicio: number, fim: number }} */ e) => ({ dia: new Date(e.inicio * 60000).getUTCDay(), de: e.inicio % 1440, ate: e.inicio % 1440 + e.fim - e.inicio });
+    /** @type {Set<string>} */
+    const linhas = new Set();
+    turmas.forEach((a, i) => turmas.slice(i + 1).forEach(b => {
+        const dias = new Set(a.eventos.map(naSemana).flatMap(x => b.eventos.map(naSemana).filter(y => x.dia === y.dia && x.de < y.ate && y.de < x.ate).map(y => DIAS_DA_SEMANA[y.dia])));
+        const reais = new Set(conflitos(a.eventos, b.eventos).map(c => c.dia));
+        for (const dia of dias) if (!reais.has(dia)) linhas.add(`ALTERNAM ${dia} | ${a.rotulo} | ${b.rotulo}`);
+    }));
+    return [...linhas];
 }
 
 /**

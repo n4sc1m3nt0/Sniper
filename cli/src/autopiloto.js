@@ -7,13 +7,14 @@ import { lancarEnsaio, semHora } from './ensaio.js';
 
 export const SCRIPT_DO_AUTOPILOTO = fileURLToPath(new URL('../../src/autopiloto-cli.js', import.meta.url));
 
-const LINHA_DE_UC = /^UC (\d{8}) (.+)$/;
-const LINHA_DE_NOTA = /^NOTA (\d{8}) (.+)$/; // R525 (D434): o semestre e a fase de cada UC
-const LINHA_DE_SUGERIDAS = /^SUGERIDAS (-|\d{8}(?:,\d{8})*)$/;
+const LINHA_DE_UC = /^UC ((?=\S*\d)[\w.-]{1,20}) (.+)$/;
+const LINHA_DE_NOTA = /^NOTA ((?=\S*\d)[\w.-]{1,20}) (.+)$/; // R525 (D434): o semestre e a fase de cada UC
+const LINHA_DE_SUGERIDAS = /^SUGERIDAS (-|[\w.-]{1,20}(?:,[\w.-]{1,20})*)$/;
 const ERRO = /^Erro: (.+)$/;
 const AGENDADOR_ATIVO = /^O agendador está em execução/;
 const MAXIMO_DE_UCS = 100;
-const MAXIMO_DE_LINHAS_DA_PROPOSTA = 100;
+const MAXIMO_DE_LINHAS_DA_PROPOSTA = 300; // R565: vinte cadeiras com três tipos de turma
+const MAXIMO_DE_AULAS = 400; // como no núcleo
 const MAXIMO_DA_LINHA = 200;
 /** Beta D7: a linha do núcleo (`LINHA_INEVITAVEL` em `src/autopiloto.js`) que diz que a sobreposição é inevitável; o teste confere que são iguais. */
 export const LINHA_INEVITAVEL = 'Não há nenhuma combinação sem sobreposições.';
@@ -21,7 +22,8 @@ const PROPOSTA_ESCRITA = /^Proposta escrita em .+\. O config\.json não foi alte
 const LINHA_DE_DIFF = /^DIFF ([+~-]) (.+)$/;
 const LINHA_DE_DOCENTE = /^DOCENTE (.+)$/;
 const LINHA_DE_CENARIO = /^CENARIO ([a-z-]{1,30}) ([^|]{1,40}) \| (.+)$/; // R526 (item 2): um cenário com outro compromisso
-const LINHA_DE_AULA = /^AULA (seg|ter|qua|qui|sex|sáb|dom) (\d{2}:\d{2}) (\d{2}:\d{2}) ([01]) (.{1,40})$/; // R526 (item 3): uma aula da semana // R526 (item 1): os docentes das UCs da proposta
+const LINHA_DE_AULA = /^AULA (seg|ter|qua|qui|sex|sáb|dom) (\d{2}:\d{2}) (\d{2}:\d{2}) ([01]) (.{1,40})$/; // R526 (item 3): uma aula da semana
+const LINHA_DAS_QUE_ALTERNAM = /^ALTERNAM (seg|ter|qua|qui|sex|sáb|dom) \| ([^|]{1,40}) \| ([^|]{1,40})$/; // R565: a mesma hora, em semanas diferentes
 const LINHA_DE_TURMA = /^TURMA ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (\d+|\?) \|(.*)$/; // R560: a turma escolhida em campos: sigla, UC, tipo, código, vagas, planos B
 const LINHA_DE_FORA = /^FORA ([^|]+) \| ([^|]+) \| ([^|]+)$/; // R562: uma UC pedida que ficou de fora: sigla, UC, porquê
 const HORA_H = /^Hora H: (\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)$/; // A4b (D320): o momento comum a todas as UCs, escrito pelo núcleo (A4a)
@@ -95,12 +97,13 @@ export function resumoDaProntidaoDoIA(linhas) {
 export function resumoDaProposta(linhas) {
     const texto = linhas.map(semHora);
     const inicio = texto.lastIndexOf('PROPOSTA');
-    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], fora: [], cenarios: [] };
+    const resumo = { escrita: false, horaH: null, inevitavel: false, linhas: [], diff: null, docentes: [], aulas: [], turmas: [], fora: [], alternam: [], cenarios: [] };
     if (inicio < 0) return resumo;
     for (const linha of texto.slice(inicio + 1)) {
         if (linha.startsWith('CENARIO ')) { const c = LINHA_DE_CENARIO.exec(linha); if (c && resumo.cenarios.length < 5) resumo.cenarios.push({ id: c[1], rotulo: c[2].trim(), mudancas: c[3].slice(0, MAXIMO_DA_LINHA) }); continue; }
-        if (linha.startsWith('AULA ')) { const a = LINHA_DE_AULA.exec(linha); if (a && resumo.aulas.length < 120) resumo.aulas.push({ dia: a[1], inicio: a[2], fim: a[3], fixa: a[4] === '1', rotulo: a[5] }); continue; }
-        if (linha.startsWith('TURMA ')) { const t = LINHA_DE_TURMA.exec(linha); if (t && resumo.turmas.length < 60) resumo.turmas.push({ sigla: t[1], uc: t[2], tipo: t[3], codigo: t[4], vagas: t[5] === '?' ? null : Number(t[5]), planosB: t[6].split(',').map(c => c.trim()).filter(Boolean) }); continue; }
+        if (linha.startsWith('AULA ')) { const a = LINHA_DE_AULA.exec(linha); if (a && resumo.aulas.length < MAXIMO_DE_AULAS) resumo.aulas.push({ dia: a[1], inicio: a[2], fim: a[3], fixa: a[4] === '1', rotulo: a[5] }); continue; }
+        if (linha.startsWith('ALTERNAM ')) { const a = LINHA_DAS_QUE_ALTERNAM.exec(linha); if (a && resumo.alternam.length < MAXIMO_DE_AULAS) resumo.alternam.push({ dia: a[1], a: a[2], b: a[3] }); continue; }
+        if (linha.startsWith('TURMA ')) { const t = LINHA_DE_TURMA.exec(linha); if (t && resumo.turmas.length < 100) resumo.turmas.push({ sigla: t[1], uc: t[2], tipo: t[3], codigo: t[4], vagas: t[5] === '?' ? null : Number(t[5]), planosB: t[6].split(',').map(c => c.trim()).filter(Boolean) }); continue; }
         if (linha.startsWith('FORA ')) { const f = LINHA_DE_FORA.exec(linha); if (f && resumo.fora.length < 60) resumo.fora.push({ sigla: f[1], uc: f[2], motivo: f[3].slice(0, MAXIMO_DA_LINHA) }); continue; }
         const docente = LINHA_DE_DOCENTE.exec(linha);
         if (docente) { if (resumo.docentes.length < 200 && !/[|;]/.test(docente[1])) resumo.docentes.push(docente[1].slice(0, 80)); continue; }

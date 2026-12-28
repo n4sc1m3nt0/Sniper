@@ -11,15 +11,32 @@
  * Falha fechado: vagas ilegíveis vão a `null` com um aviso, e uma linha que não bate com o cabeçalho não entra.
  */
 const { textoDe } = require('./datasLista');
+const { tipoTurma } = require('./horarios');
+const { TIPO_DE_TURMA } = require('./turmaNaLista');
 
 /**
  * @typedef {'escolhida' | 'livre' | 'sem-vagas' | 'sem-coluna'} EstadoDaTurma
- * @typedef {{ codigo: string, id: string | null, aulas: number | null, vagas: number | null, estado: EstadoDaTurma }} TurmaDaPagina
+ * @typedef {{ codigo: string, tipo: string, id: string | null, aulas: number | null, vagas: number | null, estado: EstadoDaTurma }} TurmaDaPagina
  * @typedef {{ campo: 'vagas' | 'estado' | 'linha' | 'pagina', motivo: 'vagas-ilegivel' | 'estado-desconhecido' | 'linha-inesperada' | 'sem-tabela', turma?: string }} AvisoDeTurma
  */
 
 /** @param {string} texto @returns {number | null} */
 const inteiro = texto => (/^\d+$/.test(texto) ? Number(texto) : null);
+
+/**
+ * R565 (D496): o tipo da turma é o que o site escreve na caixa da linha (`alt="TP"`): é por ele que só deixa marcar uma turma de cada tipo, e serve para
+ * qualquer feitio de código. Um código que já diz o seu tipo («TP1») fica com esse; sem a marca, tira-se do código.
+ * @param {string} codigo @param {string} linha o HTML da linha
+ */
+function tipoNaPagina(codigo, linha) {
+    const caixa = /<input\b[^>]*name="visibilidade"[^>]*>/i.exec(linha)?.[0] ?? '';
+    return tipoDaMarca(codigo, textoDe(/\salt="([^"]*)"/i.exec(caixa)?.[1] ?? '').toUpperCase());
+}
+
+/** @param {string} codigo @param {string} marcado o que a página escreve na caixa */
+function tipoDaMarca(codigo, marcado) {
+    return /^[A-Z]+(?:\/[A-Z]+)*\d+$/.test(codigo) || !TIPO_DE_TURMA.test(marcado) ? tipoTurma(codigo) : marcado;
+}
 
 /**
  * @param {unknown} html
@@ -56,7 +73,7 @@ function lerTurmasDaPagina(html) {
             else if (/name="inscrever"/i.test(brutas[iInscrever])) estado = /\schecked\b/i.test(brutas[iInscrever]) ? 'escolhida' : 'livre';
             else if (/sem vagas/i.test(textoDe(brutas[iInscrever]))) estado = 'sem-vagas';
             if (!estado) { avisos.push({ campo: 'estado', motivo: 'estado-desconhecido', turma: codigo }); continue; }
-            turmas.push({ codigo, id, aulas: iAulas >= 0 ? inteiro(textoDe(brutas[iAulas])) : null, vagas, estado });
+            turmas.push({ codigo, tipo: tipoNaPagina(codigo, interior), id, aulas: iAulas >= 0 ? inteiro(textoDe(brutas[iAulas])) : null, vagas, estado });
         }
     }
     if (!turmas.length && !avisos.length) avisos.push({ campo: 'pagina', motivo: 'sem-tabela' });
@@ -69,4 +86,4 @@ function lerTurmasDaPagina(html) {
  */
 const horariosPorPublicar = html => typeof html === 'string' && /hor[áa]rios das aulas desta unidade curricular ainda n[ãa]o se encontram dispon[íi]veis/i.test(textoDe(html));
 
-module.exports = { lerTurmasDaPagina, horariosPorPublicar };
+module.exports = { tipoDaMarca, lerTurmasDaPagina, horariosPorPublicar };

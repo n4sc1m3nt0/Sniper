@@ -69,8 +69,10 @@ test('D2 (módulo): ↑↓ mudam de pergunta sem sair das quatro; o período rod
     p = prem(p, { espaco: true });
     assert.equal(p.periodo, 'tarde');
     p = prem(p, { direita: true });
+    assert.equal(p.periodo, 'noite');
+    p = prem(p, { direita: true });
     assert.equal(p.periodo, 'qualquer');
-    p = prem(p, { esquerda: true });
+    p = prem(prem(p, { esquerda: true }), { esquerda: true });
     assert.equal(p.periodo, 'tarde');
     assert.match(linhasDasPreferencias(p)[1].resposta, /à tarde/);
     p = prem(p, { baixo: true }, { esquerda: true });

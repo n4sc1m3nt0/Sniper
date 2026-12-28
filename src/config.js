@@ -26,7 +26,7 @@ function validarPerfis(uc, campo, erros) {
         for (const turma of lista) {
             if (typeof turma !== 'string' || !turma.trim()) erros.push(`${caminho} só pode ter texto não vazio.`);
             else if (/PREENCHER/i.test(turma)) erros.push(`${caminho} ainda contém "PREENCHER".`);
-            else if (!new RegExp(`^${tipo}\\d+$`).test(turma)) erros.push(`${caminho}: a turma "${turma}" não é do tipo ${tipo} (deve ser ${tipo} seguido de número).`);
+            else if (/^[A-Z]+(?:\/[A-Z]+)*\d+$/.test(turma) && !new RegExp(`^${tipo}\\d+$`).test(turma)) erros.push(`${caminho}: a turma "${turma}" não é do tipo ${tipo} (deve ser ${tipo} seguido de número).`);
             else todas.push(turma);
         }
     }

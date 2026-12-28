@@ -17,6 +17,8 @@ const CENARIOS = [
     { id: 'menos-buracos', rotulo: 'Menos buracos', preferencias: p => ({ ...p, buracoMaximo: 0, pesos: { ...(p.pesos ?? {}), buraco: Math.max(p.pesos?.buraco ?? 3, 10) } }) }
 ];
 const MAXIMO = 3;
+/** R565: os cenários são um extra: com centenas de turmas, quatro procuras inteiras eram mais de dez segundos. */
+const NOS_POR_CENARIO = 60000;
 
 /** @param {string} id @returns {Cenario} */
 function cenario(id) {
@@ -46,7 +48,7 @@ function cenariosDaProposta(retrato, base, opcoes, propor = propostaDeTurmas) {
     for (const c of CENARIOS) {
         if (achados.length >= MAXIMO) break;
         let p;
-        try { p = propor(retrato, { ...opcoes, ...(c.opcoes ?? {}), preferencias: preferenciasDoCenario(c.id, opcoes.preferencias ?? {}) }); } catch (_) { continue; }
+        try { p = propor(retrato, { ...opcoes, orcamento: Math.min(opcoes.orcamento ?? Infinity, NOS_POR_CENARIO), ...(c.opcoes ?? {}), preferencias: preferenciasDoCenario(c.id, opcoes.preferencias ?? {}) }); } catch (_) { continue; }
         if (p.estado !== 'ok' || (p.sobreposicoes?.length ?? 0) > (base.sobreposicoes?.length ?? 0) || vistos.has(chave(p))) continue;
         vistos.add(chave(p));
         const diferencas = base.escolhas.flatMap((/** @type {any} */ e) => {

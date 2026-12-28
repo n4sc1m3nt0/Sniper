@@ -10,12 +10,15 @@
 
 /**
  * @typedef {{ dia: string, hora: string }} DataHora
- * @typedef {{ codigo: string, nome: string, regime: string, inicio: DataHora | null, fim: DataHora | null, semLigacao?: boolean }} UCComDatas
+ * @typedef {{ codigo: string, nome: string, regime: string, inicio: DataHora | null, fim: DataHora | null, semLigacao?: boolean, temTurma?: boolean }} UCComDatas
  * @typedef {{ codigo: string, campo: 'inicio' | 'fim' | 'lista', motivo: 'data-invalida' | 'fim-antes-do-inicio' | 'sem-tabela' }} AvisoDeDatas
  * @typedef {{ inicio: DataHora, fim: DataHora, ucs: string[] }} GrupoDeDatas
  */
 
 const ENTIDADES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+/** R565 (D496): o código de uma cadeira: letras e números, com pelo menos um número. O comprimento muda de faculdade para faculdade. */
+const CODIGO_DE_CADEIRA = /^(?=.*\d)[A-Za-z0-9][\w.-]{0,19}$/;
 
 /** @param {string} html */
 function textoDe(html) {
@@ -67,19 +70,20 @@ function lerDatasDaLista(html) {
             }
             const semLigacao = !/>\s*Inscrições\s*</i.test(interior);
             const celulas = [...interior.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(c => textoDe(c[1]));
-            if (semLigacao && !(cabecalhos.length === celulas.length && [/^código$/i, /^nome$/i, /^regime$/i].every(n => cabecalhos.some(t => n.test(t))) && /^\d{8}$/.test(celulas[cabecalhos.findIndex(t => /^código$/i.test(t))]))) continue;
+            if (semLigacao && !(cabecalhos.length === celulas.length && [/^código$/i, /^nome$/i, /^regime$/i].every(n => cabecalhos.some(t => n.test(t))) && CODIGO_DE_CADEIRA.test(celulas[cabecalhos.findIndex(t => /^código$/i.test(t))]))) continue;
             const coluna = (/** @type {RegExp} */ nome, /** @type {number} */ porOmissao) => {
                 const i = cabecalhos.findIndex(t => nome.test(t));
                 return celulas[i >= 0 && cabecalhos.length === celulas.length ? i : porOmissao] || '';
             };
             const codigo = coluna(/^código$/i, 0);
             const bruto = { inicio: coluna(/^data início/i, 4), fim: coluna(/^data fim/i, 5) };
+            const temTurma = cabecalhos.length === celulas.length && /[\p{L}\d]/u.test(celulas[cabecalhos.findIndex(t => /^turmas$/i.test(t))] ?? ''); // R565
             const inicio = lerDataHora(bruto.inicio);
             const fim = lerDataHora(bruto.fim);
             if (bruto.inicio && !inicio) avisos.push({ codigo, campo: 'inicio', motivo: 'data-invalida' });
             if (bruto.fim && !fim) avisos.push({ codigo, campo: 'fim', motivo: 'data-invalida' });
             if (inicio && fim && chave(fim) < chave(inicio)) avisos.push({ codigo, campo: 'fim', motivo: 'fim-antes-do-inicio' });
-            ucs.push({ codigo, nome: coluna(/^nome$/i, 1), regime: coluna(/^regime$/i, 2), inicio, fim, ...(semLigacao ? { semLigacao } : {}) });
+            ucs.push({ codigo, nome: coluna(/^nome$/i, 1), regime: coluna(/^regime$/i, 2), inicio, fim, ...(temTurma ? { temTurma } : {}), ...(semLigacao ? { semLigacao } : {}) });
         }
     }
     if (!ucs.length) avisos.push({ codigo: '', campo: 'lista', motivo: 'sem-tabela' });
@@ -107,4 +111,4 @@ function analisarDatas(ucs) {
     return { iguais: grupos.size === 1, grupos: [...grupos.values()], semData };
 }
 
-module.exports = { lerDatasDaLista, analisarDatas, textoDe };
+module.exports = { lerDatasDaLista, analisarDatas, textoDe, CODIGO_DE_CADEIRA };

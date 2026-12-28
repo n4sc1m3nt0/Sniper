@@ -29,7 +29,7 @@ export const UCS = [
 // ── A proposta: experimenta todas as combinações e fica com a que menos falha as preferências. ──────────────────────────────────────
 const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
 const chocam = (a, b) => a.dia === b.dia && minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim);
-const JANELAS = { manha: ['08:00', '13:00'], tarde: ['13:00', '20:00'] };
+const JANELAS = { manha: ['08:00', '13:00'], tarde: ['13:00', '20:00'], noite: ['18:00', '23:59'] };
 const naJanela = (t, periodo) => minutos(t.inicio) >= minutos(JANELAS[periodo][0]) && minutos(t.fim) <= minutos(JANELAS[periodo][1]);
 
 function custoDaTurma(t, p) {

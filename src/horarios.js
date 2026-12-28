@@ -11,6 +11,9 @@
 
 const { comLimite } = require('./limite');
 
+/** R565: o código da cadeira entre parênteses no fim: tem sempre um número, e pode ter letras. */
+const CODIGO_NO_FIM = /\s*\((?=[^()]*\d)[\w.-]{1,20}\)\s*$/;
+
 const DIAS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /**
  * @typedef {{ id: string, turma: string | null, uc: string, titulo: string, inicioStr: string, fimStr: string, inicio: number, fim: number, inscrita: boolean }} EventoHorario
@@ -30,10 +33,16 @@ function minutos(str) {
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 60000 : NaN;
 }
 
-/** @param {string | null | undefined} codigo */
+/**
+ * O tipo de uma turma tirado do código: as letras antes do primeiro número («TP1A», «TP 1», «PL1.2»). R565: a página diz o tipo; isto é para quando só há o código.
+ * @param {string | null | undefined} codigo
+ */
 function tipoTurma(codigo) {
-    return (codigo || '').replace(/\d+$/, '').toUpperCase();
+    return (codigo || '').replace(/\d.*$/, '').replace(/[\s.\-]+$/, '').toUpperCase();
 }
+
+/** R565 (D496): o tipo que a página deu à turma; sem ele, o do código. @param {{ codigo?: string, tipo?: string } | null | undefined} turma */
+const tipoDaTurma = turma => turma?.tipo || tipoTurma(turma?.codigo);
 
 /**
  * Converte um evento do feed num objeto simples.
@@ -43,11 +52,11 @@ function tipoTurma(codigo) {
 function interpretarEvento(e) {
     e = e && typeof e === 'object' ? e : {};
     const texto = (/** @type {unknown} */ valor) => typeof valor === 'string' ? valor : '';
-    const turma = (/Turma:\s*<\/b>\s*([^<\s]+)/i.exec(texto(e.text)) || [])[1] || null;
+    const turma = (/Turma:\s*<\/b>\s*([^<]+)/i.exec(texto(e.text)) || [])[1]?.replace(/\s+/g, ' ').trim() || null;
     return {
         id: String(e.id ?? ''),
         turma,
-        uc: normalizar(texto(e.description).replace(/\s*\(\d+\)\s*$/, '')),
+        uc: normalizar(texto(e.description).replace(CODIGO_NO_FIM, '')),
         titulo: texto(e.title),
         inicioStr: texto(e.start),
         fimStr: texto(e.end),
@@ -193,4 +202,4 @@ function resumoSlots(eventos) {
 }
 
 module.exports = {
-    obterFeedBruto, normalizar, tipoTurma, interpretarEvento, docentesDoEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };
+    obterFeedBruto, normalizar, tipoTurma, tipoDaTurma, interpretarEvento, docentesDoEvento, obterEventos, conflitos, confirmarEventoInscrito, avaliarOpcaoReserva, resumoSlots };

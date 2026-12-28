@@ -226,7 +226,7 @@ function paginaInscricoesTurmas() {
 }
 
 // Como no site real: a lista tem a coluna «Código» e a página da UC o cabeçalho «Nome - código» (8 dígitos).
-const codigoDaUC = (/** @type {{ slug: string }} */ uc) => String(1000001 + UCS.findIndex(u => u.slug === uc.slug)).padStart(8, '0');
+const codigoDaUC = (/** @type {{ slug: string, codigo?: string }} */ uc) => uc.codigo ?? String(1000001 + UCS.findIndex(u => u.slug === uc.slug)).padStart(8, '0');
 
 function paginaLista() {
     const linhas = UCS.map(uc => `
@@ -324,7 +324,7 @@ function paginaUC(uc) {
 // Feed de eventos do calendário (como o real: inscrever.do?method=actualizaDados
 // &start=ms&end=ms). Aulas semanais a partir de 2026-11-23; a coluna "horario"
 // das UCs tem o formato "Seg 09h-11h".
-const DIAS = { Seg: 0, Ter: 1, Qua: 2, Qui: 3, Sex: 4 };
+const DIAS = { Seg: 0, Ter: 1, Qua: 2, Qui: 3, Sex: 4, Sab: 5, Dom: 6 };
 function eventosDoMock(startMs, endMs) {
     if (temCenario('salto-relogio')) startMs += 86400000;
     if (temCenario('feed-vazio')) return [];

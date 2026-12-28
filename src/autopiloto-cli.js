@@ -18,6 +18,7 @@ const { lerConfig, caminhoConfig } = require('./config');
 const { lerPreferenciasSimples, juntarPreferencias, lerDocentesDoPasso, juntarDocentes } = require('./preferenciasSimples');
 const { preferenciasDoCenario } = require('./cenarios');
 const { lerHoraHManual } = require('./horaHManual');
+const { CODIGO_DE_CADEIRA } = require('./datasLista');
 const { porPublicar, ativar, lerVerificacao } = require('./verificacaoDiaria');
 const { lerUltimoRetrato } = require('./retratosGuardados');
 const { prepararProposta, linhasDoAutopiloto, listarUcs, linhasDaListaDeUcs, linhasDoDiff, diffDaProposta, aplicarPropostaEscrita } = require('./autopiloto');
@@ -28,7 +29,7 @@ function ucsDosArgumentos(/** @type {string[]} */ argv) {
     if (i < 0) return undefined;
     const valor = argv[i].includes('=') ? argv[i].slice(argv[i].indexOf('=') + 1) : argv[i + 1] ?? '';
     const codigos = valor.split(',').map(c => c.trim()).filter(Boolean);
-    if (!codigos.length || codigos.some(c => !/^\d{8}$/.test(c))) throw new Error('--ucs leva códigos de UC com 8 dígitos, separados por vírgulas.');
+    if (!codigos.length || codigos.some(c => !CODIGO_DE_CADEIRA.test(c))) throw new Error('--ucs leva códigos de UC, separados por vírgulas.');
     return codigos;
 }
 

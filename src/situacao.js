@@ -7,7 +7,7 @@
  * As datas do portal são em hora de Lisboa, no feitio `{ dia: 'AAAA-MM-DD', hora: 'HH:MM' }`; comparam-se como texto com a hora de agora
  * no mesmo fuso, sem depender do fuso da máquina.
  */
-const { tipoTurma } = require('./horarios');
+const { tipoDaTurma } = require('./horarios');
 
 const FUSO = 'Europe/Lisbon';
 const ORDEM_DAS_FASES = Object.freeze({ aberta: 0, 'por-abrir': 1, 'sem-datas': 2, fechada: 3 });
@@ -40,10 +40,32 @@ function faseDaUC(uc, agora) {
     return inicio <= ja ? 'aberta' : 'por-abrir';
 }
 
+const ORDINAIS = Object.freeze({ primeiro: 1, segundo: 2, terceiro: 3, quarto: 4 });
+/**
+ * R565 (D496): em que meses do ano letivo (0 a 12) decorre um regime: «2.º Semestre» é [6, 12], «3.º Trimestre» é [6, 9], «Anual» é o ano todo.
+ * `null` quando o texto não o diz («Módulo A», vazio). @param {string | undefined} regime @returns {[number, number] | null}
+ */
+function mesesDoRegime(regime) {
+    const t = String(regime ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (/\banual\b/.test(t)) return [0, 12];
+    const meses = /quadrimestr/.test(t) ? 4 : /bimestr/.test(t) ? 2 : /trimestr/.test(t) ? 3 : /semestr/.test(t) ? 6 : null;
+    const n = Number(/\d/.exec(t)?.[0] ?? Object.entries(ORDINAIS).find(([palavra]) => t.includes(palavra))?.[1]);
+    return meses && n >= 1 && n * meses <= 12 ? [(n - 1) * meses, n * meses] : null;
+}
+const cruzam = (/** @type {[number, number]} */ a, /** @type {[number, number]} */ b) => a[0] < b[1] && b[0] < a[1];
+
+/** R565: dois regimes que de certeza não calham nas mesmas semanas. @param {string | undefined} a @param {string | undefined} b */
+function semSemanasEmComum(a, b) {
+    const [x, y] = [mesesDoRegime(a), mesesDoRegime(b)];
+    return x !== null && y !== null && !cruzam(x, y);
+}
+
 /**
  * Os códigos das UCs do semestre a preparar: o da UC mais urgente que ainda não fechou (aberta, depois por abrir pela data mais cedo, depois
  * sem datas). Desse semestre entram as UCs que não fecharam. Tudo fechado: lista vazia.
- * @param {{ codigo: string, regime?: string, inicio?: DataHora, fim?: DataHora }[]} ucs
+ * R565 (D496): entra tudo o que calhe nesse semestre (trimestres, quadrimestres, anuais), e o que não diga quando decorre. Uma cadeira em que já há turma
+ * não decide o semestre enquanto houver outra.
+ * @param {{ codigo: string, regime?: string, inicio?: DataHora, fim?: DataHora, temTurma?: boolean }[]} ucs
  * @param {Date} agora
  * @returns {string[]}
  */
@@ -52,10 +74,14 @@ function ucsDoAlvo(ucs, agora) {
     if (!vivas.length) return [];
     // R564: uma cadeira anual acompanha o semestre a preparar; só o decide quando não há mais nenhuma.
     const anual = (/** @type {typeof vivas[number]} */ x) => /anual/i.test(x.u.regime ?? '');
-    const queDecidem = vivas.some(x => !anual(x)) ? vivas.filter(x => !anual(x)) : vivas;
+    const dizQuando = (/** @type {typeof vivas[number]} */ x) => mesesDoRegime(x.u.regime) !== null;
+    const queDecidem = [vivas.filter(x => !anual(x) && dizQuando(x) && !x.u.temTurma), vivas.filter(x => !anual(x) && dizQuando(x)), vivas].find(l => l.length) ?? vivas;
     const [primeira] = [...queDecidem].sort((a, b) => ORDEM_DAS_FASES[a.fase] - ORDEM_DAS_FASES[b.fase] || String(texto(a.u.inicio) ?? '').localeCompare(String(texto(b.u.inicio) ?? '')));
-    const regime = primeira.u.regime ?? '';
-    return vivas.filter(x => (x.u.regime ?? '') === regime || anual(x)).map(x => x.u.codigo);
+    const meses = mesesDoRegime(primeira.u.regime);
+    if (!meses) return vivas.map(x => x.u.codigo);
+    /** @type {[number, number]} */
+    const semestres = [Math.floor(meses[0] / 6) * 6, Math.ceil(meses[1] / 6) * 6];
+    return vivas.filter(x => { const m = mesesDoRegime(x.u.regime); return m === null || cruzam(m, semestres); }).map(x => x.u.codigo);
 }
 
 /**
@@ -112,10 +138,10 @@ function notaDaUC(uc, agora) {
  */
 function tiposDaUC(uc) {
     const turmas = /** @type {any[]} */ (Array.isArray(uc?.turmas) ? uc.turmas : []).filter(t => t && typeof t.codigo === 'string');
-    const tipos = [...new Set(turmas.map(t => tipoTurma(t.codigo)))];
-    const temHorario = (/** @type {string} */ tipo) => turmas.some(t => tipoTurma(t.codigo) === tipo && (t.horario || t.eventos?.length));
-    const inscrita = (/** @type {string} */ tipo) => turmas.some(t => tipoTurma(t.codigo) === tipo && t.estado === 'escolhida');
+    const tipos = [...new Set(turmas.map(t => tipoDaTurma(t)))];
+    const temHorario = (/** @type {string} */ tipo) => turmas.some(t => tipoDaTurma(t) === tipo && (t.horario || t.eventos?.length));
+    const inscrita = (/** @type {string} */ tipo) => turmas.some(t => tipoDaTurma(t) === tipo && t.estado === 'escolhida');
     return { comHorario: tipos.filter(temHorario), semHorario: tipos.filter(t => !temHorario(t) && !inscrita(t)) };
 }
 
-module.exports = { faseDaUC, ucsDoAlvo, resumoDaSituacao, agoraNoPortal, notaDaUC, tiposDaUC };
+module.exports = { semSemanasEmComum, faseDaUC, ucsDoAlvo, resumoDaSituacao, agoraNoPortal, notaDaUC, tiposDaUC };
