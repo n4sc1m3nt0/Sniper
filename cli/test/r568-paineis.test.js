@@ -41,7 +41,7 @@ test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a lar
         const ls = desenhar({ ...comPainel(id), ajudaDoIA: 'uma frase', porConfigurar: [{ nome: 'Conta', detalhe: 'carrega em c' }] }, { colunas, linhas, foco, zoom: foco > 0, consola: ['uma linha'] }).split('\n');
         assert.equal(ls.length, linhas);
         for (const l of ls) assert.equal([...l].length, colunas, `${id} ${colunas}×${linhas} painel ${foco}: «${l}»`);
-        assert.match(ls.at(-1), foco ? /Tab painel seguinte.*q sair/ : /q sair/);
+        assert.match(ls.at(-1), foco ? /Tab painel seguinte.*Ctrl\+C sair/ : /Ctrl\+C sair/);
         if (foco) { assert.match(ls[6], new RegExp(`${foco} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
     }
 });
@@ -96,7 +96,7 @@ test('568: na semana, o bloco enche-se quando a cadeira fica confirmada', () => 
 });
 
 test('568: a contagem em algarismos; a mais de um dia mostram-se os dias', () => {
-    assert.equal(algarismos('2:14')?.length, 3);
+    assert.equal(algarismos('2:14')?.length, 5);
     assert.equal(algarismos('sem hora'), null);
     assert.equal(algarismos(''), null);
     const q = desenhar({ ...comPainel(), contador: 'T-75d 20:28:00' });
@@ -106,12 +106,19 @@ test('568: a contagem em algarismos; a mais de um dia mostram-se os dias', () =>
 });
 
 test('568: o gráfico tem a largura pedida, os valores mais recentes à direita e aguenta zeros', () => {
-    assert.deepEqual(grafico([], 5), ['     ', '     ']);
+    assert.deepEqual(grafico([], 5, 2), ['     ', '     ']);
     assert.deepEqual(grafico([1, 2], 4, 1), ['  ▄█']);
     assert.ok(grafico(Array(50).fill(0), 10).every(l => [...l].length === 10));
     assert.deepEqual(grafico([9, 9, 9, 1, 2], 2, 1), ['▄█']);
     assert.equal(horasDaSemana([{ inicio: '09:00', fim: '11:30' }, { inicio: '08:00', fim: '09:00' }]), 4);
     assert.equal(horasDaSemana([]), 0);
+});
+
+test('569: a situação lê-se inteira em qualquer estado e tamanho; se não couber ao lado dos algarismos, vai para a borda ou o contador passa a texto', () => {
+    for (const e of ESTADOS_DEMO.filter(x => x.situacao?.[0])) for (const [colunas, linhas] of TAMANHOS) {
+        const q = desenhar(comPainel(e.id), { colunas, linhas });
+        assert.ok(q.includes(e.situacao[0]), `${e.id} ${colunas}×${linhas}: «${e.situacao[0]}»\n${q}`);
+    }
 });
 
 test('568: 1 a 8, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por cima não fazem nada disto', () => {
@@ -123,7 +130,7 @@ test('568: 1 a 8, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por c
     assert.equal(acao('', { return: true }), 'abrir-autopiloto', 'sem painel escolhido o Enter continua a abrir o iA');
     assert.equal(acao('', { return: true }, { foco: 4 }), 'painel-ampliar');
     assert.equal(acao('', { escape: true }, { foco: 4 }), 'painel-largar');
-    assert.equal(acao('', { escape: true }), 'sair');
+    assert.equal(acao('', { escape: true }), null);
     assert.equal(acao('4', {}, { ecra: 'ajuda' }), null);
     const vista = [1, 2, 5, 6];
     const seguir = (p, ...acoes) => acoes.reduce((x, a) => painelSeguinte(x, a, vista), p);
@@ -142,7 +149,7 @@ test('568: 1 a 8, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por c
 
 test('568: os controlos são só os das teclas que fazem alguma coisa, e perto da hora H dizem porque não abrem', () => {
     const nomes = (estado, vivas) => controlosDoEstado({ estado, vivas }).map(c => c.nome);
-    assert.deepEqual(nomes(comPainel(), new Set(['?', 'd', '/', 'q', '↑↓'])), ['Detalhes', 'Comandos', 'Ajuda']);
+    assert.deepEqual(nomes(comPainel(), new Set(['?', 'd', '/', 'Ctrl+C', '↑↓'])), ['Detalhes', 'Comandos', 'Ajuda']);
     assert.ok(!nomes(comPainel(), VIVAS).includes('Verificação diária'), 'sem o núcleo a dizer que existe, não aparece');
     const com = controlosDoEstado({ estado: comPainel('espera', { verificacaoDiaria: { disponivel: true, ativa: true } }), vivas: VIVAS, automacao: false });
     assert.equal(com.find(c => c.nome === 'Verificação diária').valor, '━● ligado');
@@ -172,7 +179,7 @@ test('568: na app, as teclas escolhem, ampliam e desfazem, e as setas continuam 
         m.a.stdin.write('\u001B'); await esperar(150);
         assert.match(m.quadro(), /4 Semana/);
         m.a.stdin.write('\u001B'); await esperar(150);
-        assert.match(m.quadro(), /q sair \(o bot continua\)/, 'o segundo Esc larga o painel; não sai');
+        assert.match(m.quadro(), /Ctrl\+C sair/, 'o segundo Esc larga o painel; não sai');
     } finally { m.a.unmount(); }
 });
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // C5.5b (AC-U4, R377): uma turma marcada com o espaço mas ainda sem o Enter (sem entrar em `escolhas`) também é «por gravar»:
-// o Esc e o `q` perguntam antes de a deitar fora. Marcas iguais às já confirmadas desse grupo não contam. Gravadores de mentira.
+// o Esc pergunta antes de a deitar fora. Marcas iguais às já confirmadas desse grupo não contam. Gravadores de mentira.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { FluxoTurmas } = await import('../src/ecra-escolher-turmas.js');
@@ -41,11 +41,11 @@ test('com TP1 marcada (espaço) e sem Enter, o Esc pergunta em vez de sair', asy
     } finally { m.a.unmount(); }
 });
 
-test('com uma marca por confirmar, o `q` também pergunta, e outra tecla fica', async () => {
+test('com uma marca por confirmar, o Esc pergunta, e outra tecla fica', async () => {
     const m = montar();
     try {
         await m.premir(' ');
-        await m.premir('q');
+        await m.premir(ESC);
         assert.match(m.quadro(), /Respostas por gravar/);
         await m.premir('n');
         assert.deepEqual(m.chamadas, { sair: 0, terminar: 0 });

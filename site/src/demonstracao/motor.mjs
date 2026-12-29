@@ -348,7 +348,7 @@ const DESENHOS = {
         const COR = { 'em mira': 'secundario', assegurado: 'sucesso', simulado: 'dados' };
         return [L([` ${s.selo.texto} `, `selo-${s.selo.tom}`, true], '  ', [s.titulo, 'texto', true]), L([s.contador, 'dados', true]), S(s.subtitulo), VAZIA,
             { colunas: [
-                [painel('1 Hora H', '', [L(`hoje · ${s.horaH}`), L(['Situação  ', 'secundario'], s.situacao[0]), S(s.situacao[1]), L(...[...s.pontos.map(p => [p.nome.trim(), p.feito]), ['H', !s.contador.startsWith('T-')]].flatMap(([nome, feito], i) => [i ? '   ' : '', [nome, feito ? 'marca' : 'secundario']]))])],
+                [painel('1 Hora H', '', [L(`hoje · ${s.horaH}`), L(s.situacao[0]), S(s.situacao[1]), L(...[...s.pontos.map(p => [p.nome.trim(), p.feito]), ['H', !s.contador.startsWith('T-')]].flatMap(([nome, feito], i) => [i ? '   ' : '', [nome, feito ? 'marca' : 'secundario']]))])],
                 [painel('2 Prontidão', '6/6', s.prontidao.map(p => ({ ...L(['✓ ', 'sucesso'], p.nome), curta: true })))]
             ] },
             painel('4 Semana', `${s.alvos.filter(a => a.estado === 'assegurado').length} de ${s.alvos.length} confirmadas`, semanaComConfirmadas(s.painel.semana.aulas, 68, 99, [], new Set(s.alvos.filter(a => a.estado === 'assegurado').map(a => a.cadeira.sigla))).map(l => ({ ...l, fixa: true }))),

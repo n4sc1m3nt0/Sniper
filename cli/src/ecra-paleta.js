@@ -53,7 +53,7 @@ function PainelDoComando({ comando, indice, total, argumentos }) {
 
 /** @param {{ modo: string, hora?: string, paleta: { texto: string, cursor?: number, indice: number, confirmar?: string | null }, colunas: number, linhas: number, comDesenvolvimento?: boolean }} props */
 export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenvolvimento = false }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const achados = filtrarComandos(paleta.texto, { comDesenvolvimento });
     const { argumentos } = lerPesquisa(paleta.texto);

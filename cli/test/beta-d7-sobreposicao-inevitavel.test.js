@@ -94,5 +94,5 @@ test('D7: uma sobreposição que não é inevitável não oferece o «sim» pró
     const q = t.quadro();
     assert.doesNotMatch(q, /aceitar estas sobreposições/);
     assert.match(q, /Nada foi escrito/);
-    assert.match(q, /q sair/);
+    assert.match(q, /Ctrl\+C sair/);
 });

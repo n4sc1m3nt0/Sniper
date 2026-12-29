@@ -50,7 +50,7 @@ test('visão geral: com um só grupo não há nada para ver (sem sinais) e o fim
 test('rodapé: diz ↑↓ enquanto se escolhe, e não no fim nem sem grupos; a 80×24 cabe tudo, a saída incluída', () => {
     assert.match(rodapeDe(vista({ indice: 0 })), /↑↓ move/);
     const largo = rodapeDe(vista({ indice: 1, escolhas: [['TP1']] }, 80, 24));
-    for (const parte of [/↑↓ move/, /Espaço marca/, /Enter/, /s salta/, /←→ grupos/, /Esc volta/, /q sair/]) assert.match(largo, parte, largo);
+    for (const parte of [/↑↓ move/, /Espaço marca/, /Enter/, /s salta/, /←→ grupos/, /Esc volta/, /Ctrl\+C sair/]) assert.match(largo, parte, largo);
     assert.doesNotMatch(rodapeDe(vista({ indice: 3, escolhas: [['TP1'], null, null] })), /↑↓/);
     assert.doesNotMatch(rodapeDe(vista({ proposta: { erro: 'sem proposta', grupos: [], jaPreenchidas: 0 } })), /↑↓/);
 });

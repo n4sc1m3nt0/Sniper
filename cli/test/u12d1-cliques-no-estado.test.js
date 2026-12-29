@@ -18,7 +18,7 @@ const REGIOES = [
     { id: 'alvo:1', x: 3, y: 11, largura: 40, altura: 1 },
     { id: '?', x: 3, y: 30, largura: 8, altura: 1 },
     { id: 'e', x: 13, y: 30, largura: 8, altura: 1 },
-    { id: 'q', x: 23, y: 30, largura: 8, altura: 1 },
+    { id: 'Ctrl+C', x: 23, y: 30, largura: 8, altura: 1 },
     { id: 'linha:0', x: 3, y: 5, largura: 10, altura: 1 },
     { id: 'turma:1', x: 3, y: 6, largura: 10, altura: 1 }
 ];
@@ -143,7 +143,7 @@ test('as ações que um clique pode executar só abrem ecrãs; cada tecla clicá
     }
     const tudo = { chave: {}, ecra: null, comFluxo: true, comTurmas: true, comEnsaio: true, comAutopiloto: true, comAutomacaoTecla: true, comConfiguracoes: true, comResultado: true, janela: false };
     for (const tecla of TECLAS_CLICAVEIS) assert.ok(ACOES_DO_CLIQUE.has(acaoDaTecla({ ...tudo, tecla })), `a tecla «${tecla}» dá uma ação de abrir`);
-    assert.ok(!TECLAS_CLICAVEIS.has('q') && !TECLAS_CLICAVEIS.has('↑↓'));
+    assert.ok(!TECLAS_CLICAVEIS.has('Ctrl+C') && !TECLAS_CLICAVEIS.has('↑↓'));
 });
 
 test('com um ecrã aberto, um clique onde estava uma linha de alvo já não faz nada', async () => {

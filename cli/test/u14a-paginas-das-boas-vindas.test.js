@@ -106,18 +106,18 @@ test('acaoDaTecla: Enter e → avançam até à última; na última o Enter cont
     assert.equal(tecla('', { rightArrow: true }, { paginaDeBoasVindas: 3 }), null);
 });
 
-test('acaoDaTecla: ← e Esc recuam uma página; na primeira o ← não faz nada e o Esc fecha, como antes', () => {
+test('acaoDaTecla: ← e Esc recuam uma página; na primeira nem um nem outro fazem nada (R569, D503)', () => {
     assert.equal(tecla('', { leftArrow: true }, { paginaDeBoasVindas: 2 }), 'pagina-anterior');
     assert.equal(tecla('', { escape: true }, { paginaDeBoasVindas: 2 }), 'pagina-anterior');
     assert.equal(tecla('', { escape: true }, { paginaDeBoasVindas: 1 }), 'pagina-anterior');
     assert.equal(tecla('', { leftArrow: true }, { paginaDeBoasVindas: 0 }), null);
-    assert.equal(tecla('', { escape: true }, { paginaDeBoasVindas: 0 }), 'sair');
+    assert.equal(tecla('', { escape: true }, { paginaDeBoasVindas: 0 }), null);
 });
 
-test('acaoDaTecla: `s` salta e `q` sai de qualquer página', () => {
+test('acaoDaTecla: `s` salta e `q` não faz nada, em qualquer página', () => {
     for (const p of [0, 1, 2, 3]) {
         assert.equal(tecla('s', {}, { paginaDeBoasVindas: p }), 'saltar');
-        assert.equal(tecla('q', {}, { paginaDeBoasVindas: p }), 'sair');
+        assert.equal(tecla('q', {}, { paginaDeBoasVindas: p }), null);
     }
 });
 
@@ -154,7 +154,7 @@ test('a App abre na página 1 e o Enter percorre as quatro antes de chegar ao ar
     } finally { m.a.unmount(); }
 });
 
-test('a App: → avança, ← e Esc recuam, e o Esc na primeira fecha a app', async () => {
+test('a App: → avança, ← e Esc recuam, e o Esc na primeira fica onde está', async () => {
     const m = montar();
     try {
         await m.premir(DIREITA); assert.match(m.quadro(), /Página 2 de 4/);
@@ -162,7 +162,7 @@ test('a App: → avança, ← e Esc recuam, e o Esc na primeira fecha a app', as
         await m.premir(ESQUERDA); assert.match(m.quadro(), /Página 2 de 4/);
         await m.premir(ESC); assert.match(m.quadro(), /Página 1 de 4/, 'o Esc recua uma página, não fecha');
         await m.premir(ESC);
-        assert.doesNotMatch(m.quadro(), /Página \d de 4/, 'na primeira, o Esc fecha a app');
+        await m.premir(DIREITA); assert.match(m.quadro(), /Página 2 de 4/, 'na primeira o Esc não fecha a app');
     } finally { m.a.unmount(); }
 });
 

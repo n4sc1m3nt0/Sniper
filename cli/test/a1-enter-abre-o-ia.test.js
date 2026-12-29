@@ -60,7 +60,7 @@ test('o `d` continua a abrir os detalhes com o iA disponível, e sem o iA o Ente
 });
 
 test('teclasDaAjuda: o Enter do estado abre o iA quando o iA está disponível, o detalhe quando não, e o detalhe perto da hora H', () => {
-    const base = ['?', 'd', '/', 'q', '↑↓'];
+    const base = ['?', 'd', '/', 'Ctrl+C', '↑↓'];
     const setas = props => teclasDaAjuda(props).find(([t]) => t === '↑↓')[1];
     assert.match(setas({ teclas: new Set([...base, 'i']) }), /Enter abre o iA/);
     assert.match(setas({ teclas: new Set(base) }), /Enter abre o detalhe/);
@@ -68,7 +68,7 @@ test('teclasDaAjuda: o Enter do estado abre o iA quando o iA está disponível, 
 });
 
 test('a ajuda estreita (uma coluna) diz o que o Enter faz, com e sem o iA e na hora H', () => {
-    const base = ['?', 'd', '/', 'q', '↑↓'];
+    const base = ['?', 'd', '/', 'Ctrl+C', '↑↓'];
     const estreita = props => ajuda({ colunas: 80, linhas: 24, ...props });
     assert.match(estreita({ teclas: new Set([...base, 'i']) }), /Enter abre o iA/);
     assert.doesNotMatch(estreita({ teclas: new Set([...base, 'i']) }), /Enter abre o detalhe/);
@@ -77,7 +77,7 @@ test('a ajuda estreita (uma coluna) diz o que o Enter faz, com e sem o iA e na h
 });
 
 test('a ajuda larga (duas colunas) também muda: com o iA já não promete o detalhe', () => {
-    const base = ['?', 'd', '/', 'q', '↑↓'];
+    const base = ['?', 'd', '/', 'Ctrl+C', '↑↓'];
     assert.doesNotMatch(ajuda({ teclas: new Set([...base, 'i']) }), /detalhe dele/);
     assert.match(ajuda({ teclas: new Set(base) }), /detalhe dele/);
 });

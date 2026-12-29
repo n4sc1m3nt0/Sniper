@@ -136,10 +136,10 @@ function terminalReal(argv, extra = {}) {
     return { stdin, stdout, sinais, execucao: execucao.finally(() => clearInterval(vivo)) };
 }
 
-test('executar a sério: o aspeto atual entra no ecrã alternativo, «q» sai, repõe o terminal e desliga o rato', async () => {
+test('executar a sério: o aspeto atual entra no ecrã alternativo, Ctrl+C duas vezes sai, repõe o terminal e desliga o rato', async () => {
     await comTerminal(['--demo'], async t => {
         await ecraPronto(t);
-        t.stdin.escrever('q');
+        t.stdin.escrever('\u0003'); await new Promise(r => setTimeout(r, 40)); t.stdin.escrever('\u0003');
         assert.equal(await t.execucao, 0);
         assert.ok(t.stdout.escrito.includes(SAIR));
         assert.ok(t.stdout.escrito.lastIndexOf(DESATIVAR) > t.stdout.escrito.lastIndexOf(ATIVAR), 'rato desligado depois de ligado');
@@ -160,7 +160,7 @@ test('executar a sério: SIGTERM no aspeto atual devolve 143 e repõe o terminal
 test('executar a sério: Ctrl+C no aspeto atual devolve 0, repõe o terminal e não deixa nenhum resumo no ecrã normal (R219)', async () => {
     await comTerminal(['--demo'], async t => {
         await ecraPronto(t);
-        t.stdin.escrever('\u0003');
+        t.stdin.escrever('\u0003'); await new Promise(r => setTimeout(r, 40)); t.stdin.escrever('\u0003');
         await t.execucao;
         assert.ok(t.stdout.escrito.includes(SAIR));
         assert.doesNotMatch(t.stdout.escrito.slice(t.stdout.escrito.lastIndexOf(SAIR)), /sniper ·|Próxima ação|Confirmadas|Registo:|SIMULAÇÃO/u, 'depois de sair do ecrã alternativo não se escreve nada');
@@ -197,7 +197,7 @@ test('o aspeto atual só lê: a leitura dos dados reais recebe só caminhos, a h
     const chamadas = [];
     await comTerminal([], async t => {
         await ate(() => chamadas.length >= 1, 'a primeira leitura');
-        t.stdin.escrever('q');
+        t.stdin.escrever('\u0003'); await new Promise(r => setTimeout(r, 40)); t.stdin.escrever('\u0003');
         await t.execucao;
         assert.ok(chamadas.length >= 1, 'leu pelo menos uma vez');
         for (const c of chamadas) assert.deepEqual(Object.keys(c).sort(), ['agora', 'caminhoEstado', 'caminhoRegisto', 'env']);

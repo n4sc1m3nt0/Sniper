@@ -2,7 +2,8 @@
 // e o estado da escolha e não lê nem grava nada (regra 2); o `FluxoTurmas` guarda o estado e trata das teclas. A gravação (`g`, R168, T4c) só escreve em `config.proposto.json`, uma vez, fora da janela da hora H.
 // Substituiu o ecrã de turmas do estilo antigo (apagado); a leitura da proposta está em `proposta.js`.
 import { createElement as h, useReducer, useRef, useEffect } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text } from 'ink';
+import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
@@ -142,7 +143,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
         aoMedirRegioes?.(p ? regioesDosAlvos({ indices: medida.indices.current, x: p.x, y: p.y, largura: p.largura, prefixo: 'turma' }) : []);
     });
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o ecrã, nada nele é clicável
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R212 (U6d): duas colunas, como o estado
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -153,7 +154,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
     const corre = Boolean(proposta.erro) && podeConfigurar; // R222 (U7c): sem proposta, ou com ela ilegível, o Enter abre o `configurar`
     const teclas = [...(semGrupos ? [...(corre ? [['Enter', 'corre o configurar']] : []), ['Esc', 'volta']]
         : acabou ? [...(podeGravar ? [['g', 'grava']] : []), ...(grupos ? [['←', 'rever']] : []), ['Esc', 'volta']]
-            : [...(grupos && proposta.grupos[indice]?.oferta.length > 1 ? [['↑↓', 'move']] : []), ['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['q', 'sair']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
+            : [...(grupos && proposta.grupos[indice]?.oferta.length > 1 ? [['↑↓', 'move']] : []), ['Espaço', 'marca'], ['Enter', 'confirma'], ['s', 'salta'], ...(andar ? [['←→', 'grupos']] : []), ['Esc', 'volta']]), ['Ctrl+C', 'sair']]; // D184 (R178): o rodapé diz sempre como voltar e como sair
     const rodape = ajustarRodape(teclas, colunas - 4);
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
@@ -165,7 +166,7 @@ export function EcraTurmas({ modo, hora, colunas, linhas, proposta, indice = 0, 
                 ...(corre ? [h(Box, { key: 'configurar', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter abre o configurar: pede-te um «sim» antes de entrar no site; só lê e só escreve a proposta.'))] : [])
             ] : acabou ? Fim({ proposta, escolhas, podeGravar, resultado, interior, espaco }) : Escolha({ proposta, indice, cursor, marcadas, escolhas, interior, espaco, medida }) }),
         h(Box, { key: 'rodape', paddingX: 1 }, perguntar
-            ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['Enter', 'sair sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
+            ? h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.aviso }, 'Respostas por gravar!   '), ...[['Enter', 'voltar sem gravar'], ['n', 'ficar']].map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto })))
             : nota ? h(Text, { color: T.aviso, wrap: 'truncate-end' }, nota)
                 : h(Text, { wrap: 'truncate-end' }, ...rodape.teclas.map(([tecla, texto]) => h(Tecla, { key: tecla, tecla, texto, folga: rodape.folga })))));
 }
@@ -218,11 +219,11 @@ export function reduzirTurmas(estado, { tecla, chave }, grupos) {
 
 /**
  * O ecrã com teclado: o estado vive numa referência (duas teclas seguidas antes de redesenhar veem o estado já atualizado) e o Esc chama `aoTerminar`.
- * Com respostas por gravar (R205, U4b, D191) o `q` e o Esc perguntam antes: só Enter sai (sem gravar; D303, R307), qualquer outra tecla fica. «Por gravar» é o que o `g` gravaria, mesmo antes de chegar ao fim.
+ * Com respostas por gravar (R205, U4b, D191) o Esc pergunta antes: só Enter sai (sem gravar; D303, R307), qualquer outra tecla fica. «Por gravar» é o que o `g` gravaria, mesmo antes de chegar ao fim.
  * O `g` (R168, T4c) chama `gravar` uma só vez, no fim, com alguma escolha, sem a janela da hora H (D160); um erro mostra só um código fixo e deixa tentar outra vez.
- * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, aoSair?: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
+ * @param {{ modo: string, hora: string, proposta: { erro: string | null, grupos: any[], jaPreenchidas: number }, aoTerminar: () => void, gravar?: (grupos: any[], escolhas: (string[] | null)[]) => { gravadas: number, porEscolher: number }, janela?: boolean, colunas: number, linhas: number }} props
  */
-export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes, cliqueRef, rodaRef }) {
+export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoConfigurar, gravar, janela = false, colunas, linhas, aoMedirRegioes, cliqueRef, rodaRef }) {
     const estado = useRef(ESTADO_DAS_TURMAS);
     const resultado = useRef(null);
     const [, redesenhar] = useReducer(n => n + 1, 0);
@@ -231,7 +232,7 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
     const podeGravar = () => Boolean(gravar) && !janela && grupos.length > 0 && estado.current.indice >= grupos.length
         && estado.current.escolhas.some(Boolean) && resultado.current?.gravadas === undefined;
     const nota = useRef(null); // R206 (U5a): a mensagem da última tecla que não fez nada; a tecla seguinte limpa-a
-    const perguntar = useRef(null); // a saída à espera do Enter: 'sair' (q) ou 'terminar' (Esc)
+    const perguntar = useRef(false); // o Esc à espera do Enter, com respostas por gravar
     const marcasPorConfirmar = () => { // C5.5b (AC-U4): turmas marcadas com o espaço e ainda sem o Enter (diferentes do que já está confirmado nesse grupo)
         const { indice, marcadas, escolhas } = estado.current;
         return marcadas.length > 0 && JSON.stringify(marcadas) !== JSON.stringify(escolhas[indice] ?? []);
@@ -268,19 +269,18 @@ export function FluxoTurmas({ modo, hora, proposta, aoTerminar, aoSair, aoConfig
         };
         return () => { rodaRef.current = null; };
     }, [rodaRef]);
-    useInput((entrada, chave) => {
+    useAvisoDeSaida(() => (porGravar() ? 'as respostas por gravar perdem-se' : null));
+    useTeclas((entrada, chave) => {
         if (perguntar.current) { // a pergunta engole a tecla: só Enter sai, o resto fecha a pergunta
-            const saida = perguntar.current;
-            perguntar.current = null;
-            if (chave.return) (saida === 'sair' ? aoSair : aoTerminar)?.();
+            perguntar.current = false;
+            if (chave.return) aoTerminar();
             else redesenhar();
             return;
         }
         const tinhaNota = nota.current !== null;
         nota.current = null;
-        const saida = chave.escape ? 'terminar' : entrada === 'q' ? 'sair' : null;
-        if (saida) {
-            if (porGravar()) { perguntar.current = saida; redesenhar(); } else (saida === 'sair' ? aoSair : aoTerminar)?.();
+        if (chave.escape) {
+            if (porGravar()) { perguntar.current = true; redesenhar(); } else aoTerminar();
             return;
         }
         if (chave.return && podeConfigurar) { aoConfigurar(); return; }

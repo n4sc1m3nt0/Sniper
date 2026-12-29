@@ -11,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
 const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
-const TODAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
+const TODAS = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TODAS, comRato: true, ...extra })).lastFrame()).split('\n');
 
 const TITULOS = ['Ajuda', 'Alvos', 'Hora H e prontidão', 'Teclas'];
@@ -28,7 +28,7 @@ test('ajuda compacta: a 80×24, com e sem rato, cabe: todos os títulos, estados
         for (const d of DESCRICOES.filter(x => comRato || !x.startsWith('clica'))) assert.ok(texto.includes(d), `comRato=${comRato}: sem «${d}»`);
         assert.ok(!/configuraçõesrincipal/u.test(texto), 'texto colado');
         assert.ok(!q.some(l => /[^\s─]─{3,}/u.test(l)), 'um título colado a texto');
-        assert.equal(/Rato clica/u.test(texto), comRato);
+        assert.equal(/Rato +clica/u.test(texto), comRato);
         assert.equal(q[q.length - 2].trim(), '', `comRato=${comRato}: sem uma linha de folga antes do rodapé (cabe à justa)`);
     }
 });
@@ -37,11 +37,11 @@ test('ajuda compacta: cada tecla aparece uma só vez e as segundas colunas dos p
     const q = ajuda(80, 24);
     const i = q.findIndex(l => /^ Teclas ─/u.test(l));
     const linhas = q.slice(i + 1, q.findIndex(l => l.startsWith(' Esc fechar')));
-    for (const t of ['?', 'd', '/', 'e', 'i', 'c', 'q']) {
-        assert.equal(linhas.filter(l => new RegExp(`(^| )${t.replace(/\?/gu, "\\?")} {2,}\\S`, 'u').test(l)).length, 1, `a tecla «${t}» deve aparecer uma vez`);
+    for (const t of ['?', 'd', '/', 'e', 'i', 'c', 'Ctrl+C']) {
+        assert.equal(linhas.filter(l => new RegExp(`(^| )${t.replace(/[?+]/gu, '\\$&')} +\\S`, 'u').test(l)).length, 1, `a tecla «${t}» deve aparecer uma vez`);
     }
     const pares = linhas.filter(l => /^ \S+ +\S.*\S+ +\S/u.test(l) && !/^ (↑↓|Rato)/u.test(l));
-    const colunas = pares.map(l => { const m = l.match(/\S( {2,})(Esc|d|e|c|q|:|\?)\s/u); return m ? m.index + 1 + m[1].length : -1; });
+    const colunas = pares.map(l => { const m = l.match(/\S( {2,})(Esc|Tab|Ctrl\+C|d|e|c|\?)\s/u); return m ? m.index + 1 + m[1].length : -1; });
     assert.ok(pares.length >= 3, `poucos pares: ${pares.length}`);
     assert.equal(new Set(colunas.filter(c => c > 0)).size, 1, `as segundas colunas não alinham: ${colunas}`);
 });

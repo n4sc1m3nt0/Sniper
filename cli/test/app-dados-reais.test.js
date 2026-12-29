@@ -45,7 +45,7 @@ test('compacto: uma segunda linha da situação vazia não deixa um « · » sol
     const inscrever = real({ fase: 'inscrever', modo: 'gravacao', horaH: '2026-12-01T14:00:00.000Z' });
     assert.equal(inscrever.situacao[1], '');
     const quadro = texto(render(h(EcraEstado, { estado: inscrever, colunas: 80, linhas: 24 })).lastFrame());
-    assert.match(quadro, /Situação\s+A inscrever\s*│/);
+    assert.match(quadro, /A inscrever/);
 });
 
 test('App com `ler`: mostra os dados reais, atualiza ao vivo e as setas já não mudam de estado', async () => {

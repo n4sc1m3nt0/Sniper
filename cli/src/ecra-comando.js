@@ -1,7 +1,8 @@
 // R558 (D486): o ecrã de um comando da paleta a correr dentro do sniper: o que ele escreve, com ↑↓ para rever, um campo para lhe
 // responder e o resultado no fim. O Esc a meio pergunta primeiro: um segundo Esc pára o comando. Sair do sniper também o pára.
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
-import { Box, Text, useInput, usePaste } from 'ink';
+import { Box, Text, usePaste } from 'ink';
+import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Painel } from './pecas.js';
 import { Tecla } from './ecra-ensaio.js';
@@ -34,7 +35,7 @@ export function fraseDoFim(fim, parado) {
 
 /** @param {any} props */
 export function EcraComando({ modo, hora = '', colunas, linhas, comando, registo = [], parcial = '', campo = vazio(), fim = null, aParar = false, perguntaParar = false, recuo = 0, fotograma = 0, ms = null }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const lugares = Math.max(1, linhas - LINHAS_FIXAS);
     const todas = quebrarLinhas(parcial ? [...registo, parcial] : registo, colunas - 4);
@@ -97,7 +98,8 @@ export function FluxoComando({ comando, lancar, aoTerminar, aoAbrirVersao = () =
         rodaRef.current = (/** @type {number} */ passo) => { subir(-3 * passo); redesenhar(); };
         return () => { rodaRef.current = null; };
     });
-    useInput((entrada, chave) => {
+    useAvisoDeSaida(() => (!s.fim ? 'o comando pára' : null));
+    useTeclas((entrada, chave) => {
         if (chave.escape) {
             if (s.fim) { aoTerminar(); return; }
             if (s.perguntaParar) { s.perguntaParar = false; s.aParar = true; s.ctrl?.parar(); } else if (!s.aParar) s.perguntaParar = true;

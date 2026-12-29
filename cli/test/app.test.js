@@ -112,7 +112,7 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
         assert.equal(marcadas.length, e.alvos.length ? 1 : 0, `${e.id}: um só ▌ (nenhum sem alvos)`);
         if (e.alvos.length) assert.ok(marcadas[0].includes(e.alvos[e.selecionado].nome), `${e.id}: na linha do alvo selecionado`);
         const rodape = linhas.at(-1);
-        assert.match(rodape, /q sair \(o bot continua\)/, e.id);
+        assert.match(rodape, /Ctrl\+C sair/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
         assert.ok(!/t turmas/.test(rodape), `${e.id}: sem t turmas (R325, U15b)`);
         const grelha = celulas(quadroC);
@@ -203,10 +203,10 @@ test('D163: o texto da paleta tem contraste mínimo de 4,5:1 com o fundo, e a ti
     }
 });
 
-test('D160: na janela da hora H o rodapé não oferece `e ensaio` nem (R325) `t turmas` em lado nenhum; o ensaio fora dela sim; `q sair (o bot continua)` sempre', () => {
+test('D160: na janela da hora H o rodapé não oferece `e ensaio` nem (R325) `t turmas` em lado nenhum; o ensaio fora dela sim; `Ctrl+C sair` sempre', () => {
     for (const e of ESTADOS_DEMO) {
         const rodape = texto(quadro(e)).split('\n').at(-1);
-        assert.match(rodape, /q sair \(o bot continua\)/, e.id);
+        assert.match(rodape, /Ctrl\+C sair/, e.id);
         assert.doesNotMatch(rodape, /q fechar/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
         assert.ok(!/t turmas/.test(rodape), `${e.id}: sem t turmas (R325, U15b)`);
@@ -352,17 +352,17 @@ test('D167: terminalDe24Bits (C5.5d: já não decide se o ecrã se desenha, só 
     assert.equal(terminalDe24Bits({ env: { COLORTERM: 'truecolor', NO_COLOR: '1' } }), false);
 });
 
-test('--demo: opção sem valor; a app muda de estado com ← → e sai com q', async () => {
+test('--demo: opção sem valor; a app muda de estado com ← → ', async () => {
     assert.equal(lerArgumentos([]).erro, null);
     assert.match(lerArgumentos(['--tatico']).erro, /desconhecido.*--tatico/, 'a opção antiga saiu: o aspeto atual é o único');
     assert.match(lerArgumentos(['--mockup']).erro, /desconhecido.*--mockup/, 'a galeria saiu na T8 (D182)');
     assert.match(lerArgumentos(['--nao-existe']).erro, /--demo/);
-    const { lastFrame, stdin } = render(h(App, { versao: '2.0.146' }));
+    const { lastFrame, stdin, unmount } = render(h(App, { versao: '2.0.146' }));
     assert.match(texto(lastFrame()), /Pronto para a hora H/);
     stdin.write('\u001B[C');
     await new Promise(r => setTimeout(r, 30));
     assert.match(texto(lastFrame()), /Um alvo incerto/);
-    stdin.write('q');
+    unmount();
 });
 
 test('24 bits: só `--texto` e o terminal dumb escrevem texto simples e não desenham (C5.5c, C5.5d); em 256 cores e em 24 bits desenha o ecrã', async () => {

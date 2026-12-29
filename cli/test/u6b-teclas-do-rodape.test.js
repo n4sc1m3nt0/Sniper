@@ -58,14 +58,14 @@ const SEM = { utilizador: false, palavraPasse: false };
 const ALVO = { dia: '2027-02-15', hora: '11:00:00' };
 
 const PURAS = {
-    estado: [() => render(h(EcraEstado, { estado: espera, ...c, vivas: new Set(['?', 'd', '/', 'q']) })).lastFrame(), [['?', 'ajuda'], ['d', 'detalhes'], ['q', 'sair']]],
-    ajuda: [() => render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', ...c })).lastFrame(), [['Esc', 'fechar'], ['d', 'detalhes'], ['q', 'sair']]],
-    detalhes: [() => render(h(EcraDetalhes, { estado: espera, caminhos: {}, ...c })).lastFrame(), [['Esc', 'fechar'], ['?', 'ajuda'], ['q', 'sair']]],
-    configuracoes: [() => render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', credenciais: CRED, ...c })).lastFrame(), [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']]],
+    estado: [() => render(h(EcraEstado, { estado: espera, ...c, vivas: new Set(['?', 'd', '/', 'Ctrl+C']) })).lastFrame(), [['?', 'ajuda'], ['d', 'detalhes'], ['Ctrl+C', 'sair']]],
+    ajuda: [() => render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', ...c })).lastFrame(), [['Esc', 'fechar'], ['d', 'detalhes'], ['Ctrl+C', 'sair']]],
+    detalhes: [() => render(h(EcraDetalhes, { estado: espera, caminhos: {}, ...c })).lastFrame(), [['Esc', 'fechar'], ['?', 'ajuda'], ['Ctrl+C', 'sair']]],
+    configuracoes: [() => render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', credenciais: CRED, ...c })).lastFrame(), [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']]],
     paleta: [() => render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, ...c })).lastFrame(), [['Esc', 'fechar'], ['Ctrl+C', 'sair']]],
-    turmas: [() => render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: [{ indice: 0, uc: 'A', tipo: 'TP', oferta: ['TP1', 'TP2'] }], jaPreenchidas: 0 }, indice: 0, cursor: 0, marcadas: [], escolhas: [], ...c })).lastFrame(), [['↑↓', 'move'], ['Espaço', 'marca'], ['Enter', 'confirma'], ['Esc', 'volta'], ['q', 'sair']]],
-    arranque: [() => render(h(EcraArranque, { modo: 'simulacao', hora: '14:32', credenciais: SEM, comFluxo: true, ...c })).lastFrame(), [['Enter', 'continua'], ['c', 'credenciais'], ['q', 'sair']]],
-    'boas-vindas': [() => render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: SEM, turmasPorEscolher: 0, ...c })).lastFrame(), [['Enter', 'começa'], ['s', 'salta'], ['q', 'sair']]]
+    turmas: [() => render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: [{ indice: 0, uc: 'A', tipo: 'TP', oferta: ['TP1', 'TP2'] }], jaPreenchidas: 0 }, indice: 0, cursor: 0, marcadas: [], escolhas: [], ...c })).lastFrame(), [['↑↓', 'move'], ['Espaço', 'marca'], ['Enter', 'confirma'], ['Esc', 'volta'], ['Ctrl+C', 'sair']]],
+    arranque: [() => render(h(EcraArranque, { modo: 'simulacao', hora: '14:32', credenciais: SEM, comFluxo: true, ...c })).lastFrame(), [['Enter', 'continua'], ['c', 'credenciais'], ['Ctrl+C', 'sair']]],
+    'boas-vindas': [() => render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: SEM, turmasPorEscolher: 0, ...c })).lastFrame(), [['Enter', 'começa'], ['s', 'salta'], ['Ctrl+C', 'sair']]]
 };
 
 for (const [nome, [desenhar, pares]] of Object.entries(PURAS)) {
@@ -109,7 +109,7 @@ test('o aviso das turmas ao sair com respostas por gravar também leva as teclas
     try {
         await premir('c'); for (let i = 0; i < 3; i += 1) await premir('\u001B[B'); await premir('\r');
         await premir(' '); await premir('\r'); // responde ao primeiro grupo: há respostas por gravar
-        await premir('q');
-        confere(a.lastFrame(), [['Enter', 'sair sem gravar'], ['n', 'ficar']], 'aviso de sair');
+        await premir('\u001B');
+        confere(a.lastFrame(), [['Enter', 'voltar sem gravar'], ['n', 'ficar']], 'aviso de sair');
     } finally { a.unmount(); }
 });

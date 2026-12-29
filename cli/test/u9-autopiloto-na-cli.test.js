@@ -70,6 +70,6 @@ test('a 80×24, com todas as teclas vivas, o rodapé mostra o `i iA` e a saída 
     const estado = ESTADOS_DEMO.find(e => !e.janela);
     const rodape = semCor(render(h(EcraEstado, { estado, vivas, colunas: 80, linhas: 24 })).lastFrame()).split('\n').at(-1);
     assert.match(rodape, /i iA/);
-    assert.match(rodape, /q sair/);
+    assert.match(rodape, /Ctrl\+C sair/);
     assert.doesNotMatch(rodape, /…/);
 });

@@ -3,7 +3,8 @@
 // A raiz pinta o ecrã inteiro com o fundo do tema (Box com `backgroundColor`), por isso nenhuma célula fica sem fundo.
 // A partir de 100×30 desenha o ecrã completo; de 80×24 até lá, o compacto (R147, D166); abaixo de 80×24 diz o tamanho de que precisa.
 import { createElement as h, useState, useEffect, useMemo, useRef, useContext } from 'react';
-import { Box, Text, useApp, useInput, usePaste, useStdout } from 'ink';
+import { Box, Text, useApp, usePaste, useStdout } from 'ink';
+import { ComSaida, useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { horasDoRelogio } from './dados-reais.js';
@@ -49,13 +50,13 @@ const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 const DEMONSTRACAO = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), demonstracao: true, subtitulo: 'Demonstração: dados de exemplo. Carrega em c para configurar.' }; // R327 (U14b-1, D307): o Estado do primeiro arranque sem credenciais
 const SEM_LEITURA = () => null; // o --demo não lê nada
 /** As teclas que o rodapé do modelo oferece (D160), por ordem. */
-const TECLAS_DO_MODELO = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['r', 'resultado'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
+const TECLAS_DO_MODELO = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['r', 'resultado'], ['c', 'configurações'], ['Ctrl+C', 'sair']];
 
 /**
  * As teclas que já fazem algo no ecrã (R162, T1). Cada passo da migração (D178) acrescenta aqui a sua tecla quando o ecrã dela passa a existir:
  * o `App` só mostra estas no rodapé, para nunca prometer uma tecla que não faz nada (honesta antes de bonita).
  */
-export const TECLAS_VIVAS = new Set(['?', 'd', '/', 'q', '↑↓']); // R207 (U5b): `↑↓` escolhem o alvo
+export const TECLAS_VIVAS = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓']); // R207 (U5b): `↑↓` escolhem o alvo
 /** R167, R170: o `t` só é vivo quando há como ler a proposta, e o `e` quando há como lançar o ensaio. */
 function teclasVivas({ comEnsaio, comAutopiloto = false, comConfiguracoes = false, comResultado = false }) { return new Set([...TECLAS_VIVAS, ...(comEnsaio ? ['e'] : []), ...(comAutopiloto ? ['i'] : []), ...(comResultado ? ['r'] : []), ...(comConfiguracoes ? ['c'] : [])]); } // R325 (U15b, D308): sem `t` nem `a`; Turmas e Automação abrem-se pelas Configurações
 const PROPOSTA_ILEGIVEL = { erro: 'Não foi possível ler a proposta.', grupos: [], jaPreenchidas: 0 };
@@ -76,14 +77,12 @@ function lerCredenciaisSeguras(reler, atual) {
  * (`Rodape`) e as regiões clicáveis (`regioesDoRodape`, `regioes.js`) nunca divergirem.
  * @returns {{ teclas: [string, string][], escondidas: string[] }}
  */
-export function teclasDoRodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, botACorrer = true }) {
+export function teclasDoRodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity }) {
     // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
     const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) : t !== 'c' && t !== 'i' && t !== 'r')); // R181 (D188): no compacto a `c` só cabia sem bot; a beta E3 (U11) põe-na sempre que cabe (senão fica na ajuda); sem `vivas` (o modelo puro) não existe;
     const escondidas = janela ? existentes.filter(([t]) => t === 'e' || t === 'i').map(([t]) => t) : []; // D184 (R178): quando uma tecla não abre, o rodapé diz porquê
-    const monta = lista => lista
-        .filter(([t]) => !escondidas.includes(t))
-        .map(([t, nome]) => [t, t === 'q' && !botACorrer ? 'sair' : nome]); // Beta E1 (U10): «(o bot continua)» só com o bot a correr
-    const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, 0) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
+    const monta = lista => lista.filter(([t]) => !escondidas.includes(t)); // R569 (D503): que o bot continua diz-se ao pedir para sair
+    const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, -2) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
     let teclas = monta(existentes);
     for (const sai of ['↑↓', 'r', 'c']) if (largo(teclas) > largura) teclas = teclas.filter(([t]) => t !== sai); // R207 e beta E3: sem lugar saem o `↑↓` e depois a `c` (a ajuda `?` diz as duas); a saída nunca se corta por causa delas
     return { teclas, escondidas };
@@ -111,8 +110,8 @@ export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova
     return achado ? { texto: achado[0], nova: achado[1] } : null;
 }
 
-function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, botACorrer = true, versao = '', versaoNova = null }) {
-    const { teclas, escondidas } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura, botACorrer });
+function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, versao = '', versaoNova = null }) {
+    const { teclas, escondidas } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura });
     const marca = versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova });
     const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
@@ -168,7 +167,7 @@ function medidasDoEstado({ estado, colunas, linhas, comConsola, foco, zoom }) {
 /** Os painéis que se veem, pela ordem em que o Tab os percorre. */
 export const paineisAVista = pedido => medidasDoEstado({ ...pedido, foco: 0, zoom: false }).filas.flat().map(p => p.n);
 
-const TECLAS_DO_FOCO = zoom => [['Enter', zoom ? 'reduzir' : 'ampliar'], ['Tab', 'painel seguinte'], ['Esc', zoom ? 'todos os painéis' : 'largar'], ['q', 'sair']];
+const TECLAS_DO_FOCO = zoom => [['Enter', zoom ? 'reduzir' : 'ampliar'], ['Tab', 'painel seguinte'], ['Esc', zoom ? 'todos os painéis' : 'largar'], ['Ctrl+C', 'sair']];
 
 /**
  * As regiões clicáveis do Estado (R315, U12c-3; R568), medidas DEPOIS de desenhar: os painéis, a lista de alvos, os controlos e o rodapé, onde ficaram
@@ -179,7 +178,7 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
     const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
     const alvos = posicaoAbsoluta(refs.alvos.current), rodape = posicaoAbsoluta(refs.rodape.current), dosControlos = posicaoAbsoluta(refs.controlos.current);
     const alturaDe = n => filas.flat().find(p => p.n === n)?.altura ?? 0;
-    const { teclas } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado) });
+    const { teclas } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2 });
     return [
         ...[...refs.paineis].flatMap(([n, no]) => { const p = posicaoAbsoluta(no); return p ? [{ id: `painel:${n}`, ...p }] : []; }),
         ...(alvos && alturaDe(5) ? regioesDosAlvos({ indices: alvosVisiveis(estado.alvos, lugaresDosAlvos(alturaDe(5)), estado.selecionado).visiveis.map(a => estado.alvos.indexOf(a)), x: alvos.x, y: alvos.y, largura: alvos.largura }) : []),
@@ -208,7 +207,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
         ...Paineis({ filas, foco, refs, estado, consola, controlos }),
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, foco
             ? h(Text, { wrap: 'truncate-end' }, ...TECLAS_DO_FOCO(sozinho).map(([k, nome], i) => h(Text, { key: k }, i ? '  ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
-            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 4, botACorrer: botACorrerDe(estado), versao, versaoNova }))));
+            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, versao, versaoNova }))));
 }
 
 /**
@@ -229,36 +228,35 @@ export function painelSeguinte(p, acao, aVista) {
 }
 
 /**
- * A app: mede o terminal e desenha o que o núcleo escreveu, lido de `intervaloMs` em `intervaloMs` (R152); q ou Esc saem.
+ * A app: mede o terminal e desenha o que o núcleo escreveu, lido de `intervaloMs` em `intervaloMs` (R152); o Ctrl+C, duas vezes, sai (`saida.js`).
  * Sem `ler` (o `--demo`) mostra os estados fixos do modelo e ← → mudam de estado (só para ver o modelo).
  */
 /**
  * O encaminhamento das teclas do `App`, puro para se poder testar (R162, T1; R163, T2). `ecra` é o ecrã aberto por cima do estado:
  * `null`, `'ajuda'`, `'detalhes'`, `'paleta'` ou, no primeiro arranque (R164), `'boas-vindas'` e `'arranque'`; do arranque, `c` abre `'credenciais'` (R165), onde todas as teclas são do fluxo. Com um ecrã aberto o Esc fecha-o em vez de sair, não se abre outro por cima, e as setas do `--demo`
- * não mexem no estado por baixo; `q` sai sempre, **menos na paleta**, onde todas as teclas são da pesquisa.
+ * não mexem no estado por baixo. Na paleta todas as teclas são da pesquisa. Nenhuma tecla daqui sai da app (R569, D503).
  * `comFluxo`: há como escrever o `.env`; sem isso o `c` não faz nada. `comTurmas`: há como ler a proposta; sem isso, ou com `janela` (perto da hora H, D160), o `t` não faz nada;
- * com as turmas abertas (R167) só o `q` é do anfitrião, o Esc e o resto são do ecrã.
- * @returns {'sair' | 'abrir-turmas' | 'abrir-ensaio' | 'abrir-autopiloto' | 'abrir-passos' | 'abrir-automacao' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-detalhes' | 'alvo-anterior' | 'alvo-seguinte' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'abrir-configuracoes' | 'abrir-resultado' | 'fechar-ecra' | 'voltar-boas-vindas' | 'pagina-seguinte' | 'pagina-anterior' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
+ * com as turmas abertas (R167) as teclas são todas do ecrã.
+ * @returns {'abrir-turmas' | 'abrir-ensaio' | 'abrir-autopiloto' | 'abrir-passos' | 'abrir-automacao' | 'alternar-ajuda' | 'alternar-detalhes' | 'abrir-detalhes' | 'alvo-anterior' | 'alvo-seguinte' | 'abrir-paleta' | 'paleta-tecla' | 'abrir-credenciais' | 'abrir-configuracoes' | 'abrir-resultado' | 'fechar-ecra' | 'voltar-boas-vindas' | 'pagina-seguinte' | 'pagina-anterior' | 'continuar' | 'saltar' | 'seguinte' | 'anterior' | null}
  */
 export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, comTurmas = false, comEnsaio = false, comAutopiloto = false, comAutomacaoTecla = false, comConfiguracoes = false, comResultado = false, comBoasVindas = false, janela = false, semDados = false, paginaDeBoasVindas = null }) {
-    if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : tecla === 'q' ? 'sair' : null; // as Configurações (R181, D189): Esc volta, `q` sai; Enter e as setas são do ecrã, e nada abre por cima
+    if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : null; // as Configurações (R181, D189): Esc volta; Enter e as setas são do ecrã, e nada abre por cima
     if (ecra === 'resultado' || ecra === 'vagas' || ecra === 'depois-da-hora-h' || ecra === 'comando') return null; // R541: as teclas são do ecrã (o `sim` da caça escreve-se lá)
-    if (ecra === 'dia-d') return null; // o guia do dia D (beta, decisão 22): o Esc volta e o `q` sai lá dentro
-    if (ecra === 'automacao') return null; // a automação (R171): o campo escreve `q`, `?`..., e o Esc volta (menos a meio da ação) lá dentro; nunca aqui
-    if (ecra === 'configurar') return null; // o `configurar` (R222, U7c): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
-    if (ecra === 'autopiloto') return null; // o autopiloto (I4b-2a): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
-    if (ecra === 'ensaio') return null; // o ensaio (R170): o campo do «sim» escreve `q`, `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
-    if (ecra === 'turmas') return null; // as turmas (R167): R205 (U4b, D191) o `q` também é do ecrã, que pergunta antes de sair com respostas por gravar (o `aoSair` fecha); o Esc, o Enter e as outras teclas também
-    if (ecra === 'credenciais') return null; // o fluxo das credenciais (R165): `q`, Esc e as outras teclas escrevem ou cancelam lá dentro, nunca aqui
-    if (ecra === 'boas-vindas' || ecra === 'arranque') { // o primeiro arranque (R164): só Enter, `s` (só nas boas-vindas) e `q`; o resto não abre nada por cima
+    if (ecra === 'dia-d') return null; // o guia do dia D (beta, decisão 22): o Esc volta lá dentro
+    if (ecra === 'automacao') return null; // a automação (R171): o campo escreve `?`..., e o Esc volta (menos a meio da ação) lá dentro; nunca aqui
+    if (ecra === 'configurar') return null; // o `configurar` (R222, U7c): o campo do «sim» escreve `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
+    if (ecra === 'autopiloto') return null; // o autopiloto (I4b-2a): o campo do «sim» escreve `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
+    if (ecra === 'ensaio') return null; // o ensaio (R170): o campo do «sim» escreve `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
+    if (ecra === 'turmas') return null; // as turmas (R167): as teclas são do ecrã, que pergunta antes de voltar com respostas por gravar (R205, D191)
+    if (ecra === 'credenciais') return null; // o fluxo das credenciais (R165): Esc e as outras teclas escrevem ou cancelam lá dentro, nunca aqui
+    if (ecra === 'boas-vindas' || ecra === 'arranque') { // o primeiro arranque (R164): só Enter e `s` (só nas boas-vindas); o resto não abre nada por cima
         const paginando = ecra === 'boas-vindas' && paginaDeBoasVindas !== null; // R326 (U14a): quatro páginas; sem dizer a página, o Enter continua como antes
         if (paginando && chave.return) return paginaDeBoasVindas < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1 ? 'pagina-seguinte' : 'continuar';
         if (paginando && chave.rightArrow) return paginaDeBoasVindas < TOTAL_PAGINAS_DE_BOAS_VINDAS - 1 ? 'pagina-seguinte' : null;
         if (paginando && chave.leftArrow) return paginaDeBoasVindas > 0 ? 'pagina-anterior' : null;
         if (paginando && chave.escape && paginaDeBoasVindas > 0) return 'pagina-anterior';
         if (chave.return) return 'continuar';
-        if (chave.escape) return ecra === 'arranque' && comBoasVindas ? 'voltar-boas-vindas' : 'sair'; // R204 (D191, D225): o Esc volta um nível; as boas-vindas (ou o arranque sem boas-vindas atrás) são a base, onde fecha a app como no estado
-        if (tecla === 'q') return 'sair';
+        if (chave.escape) return ecra === 'arranque' && comBoasVindas ? 'voltar-boas-vindas' : null; // R569 (D503): só o Ctrl+C sai (`saida.js`). Antes: R204 (D191, D225): o Esc volta um nível; as boas-vindas (ou o arranque sem boas-vindas atrás) são a base, onde fecha a app como no estado
         if (tecla === 'c' && ecra === 'arranque' && comFluxo) return 'abrir-credenciais';
         return tecla === 's' && ecra === 'boas-vindas' ? 'saltar' : null;
     }
@@ -268,9 +266,8 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
         if (foco && chave.return) return 'painel-ampliar';
         if (foco && chave.escape) return 'painel-largar';
     }
-    if (chave.escape) return ecra ? 'fechar-ecra' : 'sair';
+    if (chave.escape) return ecra ? 'fechar-ecra' : null; // R569 (D503): no estado o Esc não tem nada para fechar
     if (ecra === 'paleta') return 'paleta-tecla';
-    if (tecla === 'q') return 'sair';
     const livre = !ecra || ecra === 'ajuda' || ecra === 'detalhes'; // R179 (D184, regra 5): sem campo de texto nem estado a meio, abre-se outro ecrã sem fechar primeiro
     if (tecla === '?') return livre ? 'alternar-ajuda' : null;
     if (tecla === 'd') return livre ? 'alternar-detalhes' : null;
@@ -394,8 +391,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     const acaoDeTecla = (tecla, chave) => acaoDaTecla({ tecla, chave, ecra, foco: painelEscolhido.n, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutopiloto: Boolean(lancarAutopiloto), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comResultado: Boolean(lerResultado), comBoasVindas: Boolean(arranque && boasVindas), paginaDeBoasVindas: paginaBV, janela: Boolean(estado.janela), semDados: estado.id === 'sem-dados' });
     const aplicar = (acao, tecla, chave) => { // R319 (U12d-1): o que uma ação faz, num só sítio; a tecla e o clique chegam aqui pelo mesmo caminho
         const n = ESTADOS_DEMO.length;
-        if (acao === 'sair') exit();
-        else if (acao?.startsWith('painel-')) definirPainelEscolhido(p => painelSeguinte(p, acao, paineisAVista({ estado: estadoVisto, ...tamanho, comConsola: Boolean(consola) })));
+        if (acao?.startsWith('painel-')) definirPainelEscolhido(p => painelSeguinte(p, acao, paineisAVista({ estado: estadoVisto, ...tamanho, comConsola: Boolean(consola) })));
         else if (acao === 'alternar-ajuda') definirEcra(e => (e === 'ajuda' ? null : 'ajuda')); // R179: da ajuda e dos detalhes passa-se de um ao outro, e cada um fecha-se com a sua tecla
         else if (acao === 'alternar-detalhes') definirEcra(e => (e === 'detalhes' ? null : 'detalhes'));
         else if (acao === 'alvo-anterior' || acao === 'alvo-seguinte') { const nome = escolherAlvo(estadoVisto, alvoNome, acao === 'alvo-seguinte' ? 1 : -1); if (nome !== null) definirAlvoNome(nome); }
@@ -416,7 +412,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     };
-    useInput((tecla, chave) => { aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
+    useTeclas((tecla, chave) => { aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
     const rodaDoEcra = useRef(null); // R323 (U12d-5): o ecrã aberto com cursor próprio regista aqui o que faz a roda (`-1` ou `1`)
     const agirNaRoda = evento => { // a roda percorre a lista como ↑↓: no Estado e nos Detalhes pelas mesmas ações das setas, nos outros pelo cursor do ecrã
         const passo = acaoDaRoda({ evento, ecra });
@@ -491,20 +487,20 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...tamanho });
     if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { estado, modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comDiaD: Boolean(lerDiaD), comTurmas: Boolean(lerTurmas), comAutopiloto: Boolean(lancarAutopiloto), turmasPeloIA: Boolean(lancarAutopiloto) && !veioDoIA, janela: Boolean(estado.janela), vagas: opcaoDasVagas, verificacao: verificacaoDiaria, cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { if (qual === 'verificacao') { correrAqui({ nome: 'verificacao-diaria', argumentos: [] }, 'configuracoes'); return; } if (qual === 'turmas' && lancarAutopiloto && !veioDoIA) { abrirIA(); return; } /* beta, decisão 23 (U7): um só caminho; vindo do iA (o controlo manual, A7) abre as turmas à mão */ definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual === 'vagas' ? 'depois-da-hora-h' : qual === 'automacao' && !(lerAutomacao && executarAutomacao) ? 'dia-d' : qual); }, ...tamanho });
     const vivas = teclasVivas({ comEnsaio: Boolean(lancarEnsaio), comAutopiloto: Boolean(lancarAutopiloto), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comResultado: Boolean(lerResultado) });
-    if (ecra === 'resultado') return h(FluxoResultado, { modo: estado.modo, hora: estado.hora, ler: lerResultado, guardar: guardarCalendario, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoSair: exit, aoCacar: lancarComando ? () => definirEcra('vagas') : undefined, ...tamanho }); // R541 (D466)
+    if (ecra === 'resultado') return h(FluxoResultado, { modo: estado.modo, hora: estado.hora, ler: lerResultado, guardar: guardarCalendario, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoCacar: lancarComando ? () => definirEcra('vagas') : undefined, ...tamanho }); // R541 (D466)
     if (ecra === 'vagas') return h(FluxoVagas, { modo: estado.modo, hora: estado.hora, aoTerminar: () => definirEcra('resultado'), aoCorrer: pedido => correrAqui(pedido, null), ...tamanho }); // R541 (D465)
     if (ecra === 'depois-da-hora-h') return h(FluxoDepoisDaHoraH, { modo: estado.modo, hora: estado.hora, atual: opcaoDasVagas, gravar: gravarDepoisDaHoraH, aoTerminar: () => voltarOu(null), ...tamanho }); // R549 (D478)
-    if (ecra === 'autopiloto') return h(FluxoAutopiloto, { rodaRef: rodaDoEcra, aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarAutopiloto, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerConta, armarGravacao, lerAutomacao, executarAutomacao: executarEAtualizar, ...tamanho });
-    if (ecra === 'dia-d') return h(FluxoDiaD, { modo: estado.modo, hora: estado.hora, plano: planoDoDiaD({ alvos: alvosDoDiaD(lerDiaD), agora: agora(), plataforma }), aoTerminar: () => voltarOu(null), aoSair: exit, ...tamanho }); // beta, decisão 22 (U6)
+    if (ecra === 'autopiloto') return h(FluxoAutopiloto, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, lancar: lancarAutopiloto, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerConta, armarGravacao, lerAutomacao, executarAutomacao: executarEAtualizar, ...tamanho });
+    if (ecra === 'dia-d') return h(FluxoDiaD, { modo: estado.modo, hora: estado.hora, plano: planoDoDiaD({ alvos: alvosDoDiaD(lerDiaD), agora: agora(), plataforma }), aoTerminar: () => voltarOu(null), ...tamanho }); // beta, decisão 22 (U6)
     if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarEAtualizar, aoTerminar: () => voltarOu(null), ...tamanho });
-    if (ecra === 'ensaio') return h(FluxoEnsaio, { aoSair: exit, modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
-    if (ecra === 'configurar') return h(FluxoConfigurar, { aoSair: exit, modo: estado.modo, hora: estado.hora, lancar: lancarConfigurar, semMovimento, aoTerminar: () => { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }, ...tamanho }); // R222 (U7c): o Esc volta às turmas, que leem a proposta de novo
-    if (ecra === 'turmas') return h(FluxoTurmas, { modo: estado.modo, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else voltarOu(null); }, aoSair: exit, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
+    if (ecra === 'ensaio') return h(FluxoEnsaio, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioEnsaio, lancar: lancarEnsaio, semMovimento, aoTerminar: () => { definirAnterior(null); definirEcra(null); }, ...tamanho });
+    if (ecra === 'configurar') return h(FluxoConfigurar, { modo: estado.modo, hora: estado.hora, lancar: lancarConfigurar, semMovimento, aoTerminar: () => { definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra('turmas'); }, ...tamanho }); // R222 (U7c): o Esc volta às turmas, que leem a proposta de novo
+    if (ecra === 'turmas') return h(FluxoTurmas, { modo: estado.modo, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, hora: estado.hora, proposta: turmas, gravar: gravarTurmas, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, janela: Boolean(estado.janela), aoTerminar: () => { if (anterior === 'arranque') { const p = lerPropostaSegura(lerTurmas); definirFaltamTurmas(p.erro ? 1 : p.grupos.length); definirEcra('arranque'); } else voltarOu(null); }, aoConfigurar: lancarConfigurar ? () => definirEcra('configurar') : undefined, ...tamanho });
     if (ecra === 'ajuda') return h(EcraAjuda, { modo: estado.modo, hora: estado.hora, teclas: vivas, comRato: Boolean(rato), janela: Boolean(estado.janela), semDados: estado.id === 'sem-dados', botACorrer: botACorrerDe(estado), ...tamanho });
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'comando') return h(FluxoComando, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...tamanho }); // R558 (D486)
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
-    return h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, vista())); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
+    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, vista()))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

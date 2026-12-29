@@ -4,7 +4,8 @@
 // o contador anda, o Esc fica desligado e quem contém o ecrã é avisado (`aoOcupar`). A palavra-passe pede-a o macOS, num diálogo seu: esta CLI nunca a vê.
 // Substitui, quando a T8 chegar, o `ecra-automacao.js` do estilo antigo.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { Box, Text, useInput, usePaste } from 'ink';
+import { Box, Text, usePaste } from 'ink';
+import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { vazio, editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
@@ -118,7 +119,8 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
         }, 80);
     };
     usePaste(colado => definirCampo(c => colarVisivel(c, colado, 20)), { isActive: fase === 'plano' && Boolean(dados?.plano?.ok) });
-    useInput((entrada, chave) => {
+    useAvisoDeSaida(() => (fase === 'a-correr' ? 'a automação está a ser alterada' : null));
+    useTeclas((entrada, chave) => {
         if (chave.escape) { if (fase !== 'a-correr') aoTerminar(); return; }
         if (fase !== 'plano' || !dados?.plano?.ok) return;
         if (chave.return) {
@@ -130,7 +132,7 @@ export function FluxoAutomacao({ modo, hora, colunas, linhas, ler, acao, aoTermi
         definirCampo(c => editarComTecla(c, entrada, chave, { maximo: 20 }) ?? c);
     });
 
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const plano = dados?.plano;
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && Boolean(dados) && Boolean(plano.ok) && fase === 'plano'; // R215 (U6g): só o plano; a trabalhar e o fim ficam numa coluna

@@ -107,27 +107,24 @@ test('o Esc volta sem instalar; a meio da instalação o Esc e o q não fazem na
     assert.match(b.quadro(), /Automação instalada/);
 });
 
-test('o q é uma letra do campo da automação; depois do resultado o q sai', async () => {
+test('o q é uma letra do campo da automação e, depois do resultado, não faz nada', async () => {
     const t = await ate();
     await t.premir('q');
     assert.equal(t.sai(), 0);
     await t.premir('\x7F');
     await t.escrever('sim'); await t.premir(ENTER); await esperar(200);
     await t.premir('q');
-    assert.equal(t.sai(), 1);
+    assert.equal(t.sai() + t.terminou(), 0);
 });
 
-test('sem automação disponível, com plano recusado, ou já tudo instalado, não há campo: o q sai', async () => {
+test('sem automação disponível, com plano recusado, ou já tudo instalado, não há campo', async () => {
     const sem = await ate({ semAutomacao: true });
     assert.doesNotMatch(sem.quadro(), /automação/i);
-    await sem.premir('q'); assert.equal(sem.sai(), 1);
     const recusado = await ate({ dados: DADOS(undefined, { ok: false, motivo: 'só no macOS' }) });
     assert.doesNotMatch(recusado.quadro(), /instalar a automação/);
-    await recusado.premir('q'); assert.equal(recusado.sai(), 1);
     const feita = await ate({ dados: DADOS({ agenteInstalado: true, agenteCarregado: true, despertarAgendado: true }) });
     assert.match(feita.quadro(), /já está instalada/);
     assert.doesNotMatch(feita.quadro(), /Escreve sim e carrega em Enter para instalar a automação/);
-    await feita.premir('q'); assert.equal(feita.sai(), 1);
     assert.equal(feita.chamadas.length, 0);
     const aMeio = await ate({ dados: DADOS({ agenteInstalado: true, agenteCarregado: false, despertarAgendado: false }) });
     assert.match(aMeio.quadro(), /Escreve sim e carrega em Enter para instalar a automação/, 'agente instalado mas não carregado: ainda se oferece');
@@ -136,8 +133,7 @@ test('sem automação disponível, com plano recusado, ou já tudo instalado, n�
 
 test('com um `lerAutomacao` que rebenta não há oferta e nada rebenta', async () => {
     const t = await ate({ dados: 'rebenta' });
-    await t.premir('q');
-    assert.equal(t.sai(), 1);
+    assert.doesNotMatch(t.quadro(), /instalar a automação/);
 });
 
 test('sem o config escrito («não escrevi») a automação não é oferecida', async () => {

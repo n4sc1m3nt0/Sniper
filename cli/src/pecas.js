@@ -157,25 +157,25 @@ export function raizDoEcra({ colunas, linhas }) {
 export const LARGURA_DO_TEXTO_SIMPLES = 40; // C5.5f (AC-U6): abaixo disto o aviso é texto simples, sem fundo pintado nem recuo
 
 /**
- * O aviso do terminal pequeno demais. C5.5f (AC-U6): diz também como sair; `q: false` onde o `q` não sai (a paleta e os ecrãs com campo
- * de texto) e fica só «Ctrl+C sai». Abaixo de 40 colunas: texto simples (sem cores nem recuo), que se lê em qualquer painel.
+ * O aviso do terminal pequeno demais. C5.5f (AC-U6): diz também como sair.
+ * Abaixo de 40 colunas: texto simples (sem cores nem recuo), que se lê em qualquer painel.
  */
-export function PequenoDemais({ colunas, linhas, q = true }) {
+export function PequenoDemais({ colunas, linhas }) {
     const aviso = `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`;
-    const saida = q ? 'q sai · Ctrl+C sai' : 'Ctrl+C sai';
+    const saida = 'Ctrl+C, duas vezes, sai';
     if (colunas < LARGURA_DO_TEXTO_SIMPLES) return h(Box, { flexDirection: 'column', width: colunas }, h(Text, null, aviso), h(Text, null, saida));
     return h(Box, { ...raizDoEcra({ colunas, linhas }), paddingX: 1, paddingY: 1, gap: 1 }, h(Text, { color: T.texto }, aviso), h(Text, { color: T.texto }, saida));
 }
 
 /**
  * O rodapé dos ecrãs sem campo de texto (a ajuda e os detalhes), R179 (D184, regras 3 e 5): `Esc fechar`, as teclas que abrem os outros ecrãs
- * (só as vivas; `e` e `t` não se mostram perto da hora H, D160; nunca a do próprio ecrã) e `q sai`.
+ * (só as vivas; `e` e `t` não se mostram perto da hora H, D160; nunca a do próprio ecrã) e `Ctrl+C sair`.
  * @param {{ vivas?: Set<string>, janela?: boolean, atual: string }} props
  */
-export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'q']), janela = false, atual }) {
+export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'Ctrl+C']), janela = false, atual }) {
     const abrem = [['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA']]
         .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 'i')));
-    const pares = [['Esc', 'fechar'], ...abrem, ['q', 'sair']];
+    const pares = [['Esc', 'fechar'], ...abrem, ['Ctrl+C', 'sair']];
     return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))));
 }
 
@@ -184,4 +184,4 @@ export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
 /** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. */
 export const pintar = (linhas, chave) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
-    ...l.partes.flatMap(([texto, papel, forte = false, bloco], j) => h(Text, { key: j, color: corDoPapel(papel), bold: forte, backgroundColor: bloco === undefined ? undefined : FUNDOS_DAS_UCS[bloco] }, texto || ' ')))));
+    ...l.partes.flatMap(([texto, papel, forte = false, bloco], j) => h(Text, { key: j, color: corDoPapel(papel), bold: forte, backgroundColor: bloco === undefined ? undefined : texto === '▌' ? CORES_DAS_UCS[bloco] : FUNDOS_DAS_UCS[bloco] }, texto || ' ')))));

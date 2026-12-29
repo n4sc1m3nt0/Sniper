@@ -99,15 +99,15 @@ test('541: com muitas UCs o resultado cabe no ecrã e diz quantas ficaram de for
     assert.match(quadro, /Esc volta/u);
 });
 
-test('541: no resultado, g guarda o calendário, v abre a caça (não perto da hora H), Esc volta e q sai', async () => {
+test('541: no resultado, g guarda o calendário, v abre a caça (não perto da hora H), Esc volta e o q não faz nada', async () => {
     const feito = [];
-    const props = { ...TAM, ler: () => RESULTADO, guardar: () => { feito.push('g'); return 'guardado aqui'; }, aoTerminar: () => feito.push('esc'), aoSair: () => feito.push('q'), aoCacar: () => feito.push('v') };
+    const props = { ...TAM, ler: () => RESULTADO, guardar: () => { feito.push('g'); return 'guardado aqui'; }, aoTerminar: () => feito.push('esc'), aoCacar: () => feito.push('v') };
     const a = render(h(FluxoResultado, props));
     await esperar();
     for (const t of ['g', 'v', 'q', 'x']) { a.stdin.write(t); await esperar(); }
     assert.match(a.lastFrame(), /guardado aqui/u);
     a.stdin.write('\u001B'); await esperar(120);
-    assert.deepEqual(feito, ['g', 'v', 'q', 'esc']);
+    assert.deepEqual(feito, ['g', 'v', 'esc']);
     feito.length = 0;
     const b = render(h(FluxoResultado, { ...props, janela: true }));
     await esperar(); b.stdin.write('v'); await esperar();

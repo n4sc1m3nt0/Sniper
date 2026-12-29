@@ -72,9 +72,9 @@ const corre = async (argv, credenciais) => {
     const execucao = executar({ argv, env: {}, stdin, stdout, stderr: new Saida(), sinais: new EventEmitter(), lerDados: () => dados, lerCredenciais: () => credenciais, renderizar: inkReal.render, agora: () => new Date('2026-11-28T10:05:00.000Z'), versao: '2.0.111', intervaloMs: 200 });
     await espera(80);
     const inicio = semCor(stdout.escrito);
-    stdin.escrever('q'); await espera(40);
+    stdin.escrever('\u0003'); await new Promise(r => setTimeout(r, 40)); stdin.escrever('\u0003'); await espera(40);
     stdin.escrever('\r'); await espera(40);
-    stdin.escrever('q');
+    stdin.escrever('\u0003'); await new Promise(r => setTimeout(r, 40)); stdin.escrever('\u0003');
     await execucao;
     return inicio;
 };

@@ -41,10 +41,10 @@ test('acaoDaTecla: `c` não abre nada por cima dos ecrãs com campo ou estado a 
     assert.equal(acaoDaTecla({ tecla: 'c', chave: {}, ecra: 'arranque', comFluxo: true, comConfiguracoes: true }), 'abrir-credenciais');
 });
 
-test('acaoDaTecla: dentro das Configurações só o Esc volta e o `q` sai; as outras teclas são do ecrã (D189)', () => {
+test('acaoDaTecla: dentro das Configurações só o Esc volta; as outras teclas são do ecrã (D189)', () => {
     const a = (tecla, chave = {}) => acaoDaTecla({ tecla, chave, ecra: 'configuracoes', comConfiguracoes: true, comTurmas: true, comEnsaio: true, comAutomacaoTecla: true });
     assert.equal(a('', { escape: true }), 'fechar-ecra');
-    assert.equal(a('q'), 'sair');
+    assert.equal(a('q'), null);
     for (const t of ['?', 'd', '/', 't', 'e', 'a', 'c', 's']) assert.equal(a(t), null, t);
     assert.equal(a('', { return: true }), null);
     assert.equal(a('', { rightArrow: true }), null, 'as setas não mudam o índice do estado por baixo');
@@ -76,7 +76,7 @@ test('vista: o cursor marca a linha, e o rodapé diz como abrir, voltar e sair, 
     assert.match(vista({ cursor: 2 }), /❯ Hora H/);
     for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
         const rodape = vista({}, colunas, linhas).split('\n').filter(l => l.trim()).at(-1);
-        for (const t of [/↑↓ move/, /Enter abre/, /Esc volta/, /q sair/]) assert.match(rodape, t, `${colunas}×${linhas}`);
+        for (const t of [/↑↓ move/, /Enter abre/, /Esc volta/, /Ctrl\+C sair/]) assert.match(rodape, t, `${colunas}×${linhas}`);
     }
     assert.match(vista({}, 70, 20), /Precisa de 80×24/);
 });
@@ -242,20 +242,20 @@ test('app: sem leitor das credenciais (o demo) o `c` não faz nada, e não apare
         assert.doesNotMatch(semCor(a.lastFrame()), /Configurações/);
         assert.doesNotMatch(semCor(a.lastFrame()), /c configurações/);
     } finally { a.unmount(); }
-    const ajuda = semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', '/', 'q']) })).lastFrame());
+    const ajuda = semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(['?', 'd', '/', 'Ctrl+C']) })).lastFrame());
     assert.doesNotMatch(ajuda, /configurações/);
 });
 
 // ---- o rodapé do estado e a ajuda ----
 
-test('estado: a 100×30 o rodapé diz `c configurações`; a 80×24, onde já não cabe, a `q` continua à vista e a ajuda diz a `c`', () => {
+test('estado: o rodapé diz `c configurações` e a saída, também a 80×24, e a ajuda diz a `c`', () => {
     const estado = ESTADOS_DEMO.find(e => !e.janela);
-    const vivas = new Set(['?', 'd', '/', 'q', 'e', 't', 'a', 'c']);
+    const vivas = new Set(['?', 'd', '/', 'Ctrl+C', 'e', 't', 'a', 'c']);
     const rodape = (colunas, linhas) => ultimaLinha(render(h(EcraEstado, { estado, vivas, colunas, linhas })).lastFrame());
     assert.match(rodape(120, 34), /c configurações/);
     const curto = rodape(80, 24);
-    assert.match(curto, /q sair/, 'D180: a `q` não pode ficar cortada');
-    assert.doesNotMatch(curto, /c configurações/);
+    assert.match(curto, /Ctrl\+C sair/, 'D180: a saída não pode ficar cortada');
+    assert.match(curto, /c configurações/);
     const ajuda = semCor(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: vivas })).lastFrame());
     assert.match(ajuda, /c\s+configurações/);
 });

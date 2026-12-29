@@ -129,7 +129,7 @@
     "cli/src/ecra-automacao.js": {
       "linhas": 100,
       "ramos": 96.8,
-      "ramosCobertos": 121
+      "ramosCobertos": 123
     },
     "cli/src/ecra-autopiloto.js": {
       "linhas": 100,
@@ -139,7 +139,7 @@
     "cli/src/ecra-comando.js": {
       "linhas": 100,
       "ramos": 94.4,
-      "ramosCobertos": 102
+      "ramosCobertos": 103
     },
     "cli/src/ecra-configuracoes.js": {
       "linhas": 100,
@@ -167,8 +167,8 @@
       "ramosCobertos": 63
     },
     "cli/src/ecra-dia-d.js": {
-      "linhas": 98.8,
-      "ramos": 92.3,
+      "linhas": 100,
+      "ramos": 96,
       "ramosCobertos": 24
     },
     "cli/src/ecra-ensaio.js": {
@@ -177,7 +177,7 @@
       "ramosCobertos": 113
     },
     "cli/src/ecra-escolher-turmas.js": {
-      "linhas": 99.6,
+      "linhas": 100,
       "ramos": 99.2,
       "ramosCobertos": 279
     },
@@ -258,8 +258,8 @@
     },
     "cli/src/paineis.js": {
       "linhas": 100,
-      "ramos": 94.3,
-      "ramosCobertos": 284
+      "ramos": 95.4,
+      "ramosCobertos": 318
     },
     "cli/src/paleta.js": {
       "linhas": 100,
@@ -289,7 +289,7 @@
     "cli/src/proxima-ajuda.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 24
+      "ramosCobertos": 25
     },
     "cli/src/raiz-do-projeto.js": {
       "linhas": 100,
@@ -320,6 +320,11 @@
       "linhas": 100,
       "ramos": 93.7,
       "ramosCobertos": 45
+    },
+    "cli/src/saida.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 27
     },
     "cli/src/tema.js": {
       "linhas": 100,

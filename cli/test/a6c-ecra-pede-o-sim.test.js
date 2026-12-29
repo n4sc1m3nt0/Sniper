@@ -141,7 +141,7 @@ test('sem a fase: sem os props, sem a hora H, sem conta, com o modo por resolver
     }
     assert.match(semProps.quadro(), /Configuração guardada/);
     assert.match(semProps.quadro(), /Esc volta/);
-    assert.match(semProps.quadro(), /q sair/, 'sem campo, o `q` sai, como antes');
+    assert.match(semProps.quadro(), /Ctrl\+C sair/, 'sem campo, o `q` sai, como antes');
 });
 
 test('com o modo por escrever («sim» a «sim»): depois do DRY_RUN=true escrito vem o pedido de armar', async () => {

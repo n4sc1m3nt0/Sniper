@@ -1,7 +1,8 @@
 // R541 (D465): o ecrã da caça às vagas (v, no Resultado). Escolhe-se entre só avisar e inscrever; inscrever pede o «sim» escrito, como tudo o que
 // grava. O ecrã não corre nada: devolve o comando, e a app corre-o no ecrã do comando, como os da paleta (D486).
 import { createElement as h, useReducer } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text } from 'ink';
+import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, comIA, Corpo } from './pecas.js';
 import { Tecla, linha } from './ecra-ensaio.js';
@@ -31,7 +32,7 @@ export function reduzirCaca(e, { tecla, chave }) {
 
 /** @param {{ modo: string, hora: string, colunas: number, linhas: number, caca: any }} props */
 export function EcraVagas({ modo, hora, colunas, linhas, caca }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const branco = chave => linha(chave, T.texto, ' ');
     const real = modo === 'gravacao';
@@ -51,13 +52,13 @@ export function EcraVagas({ modo, hora, colunas, linhas, caca }) {
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Corpo, { key: 'corpo', colunas, elementos: [h(Titulo, { key: 'titulo', nome: 'Caça às vagas' }), ...corpo] }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }), h(Tecla, { tecla: 'Enter', texto: caca.fase === 'escolher' ? 'escolhe' : 'confirma' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sai' }))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }), h(Tecla, { tecla: 'Enter', texto: caca.fase === 'escolher' ? 'escolhe' : 'confirma' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sair' }))));
 }
 
 /** @param {{ aoTerminar: () => void, aoCorrer: (pedido: { nome: string, argumentos: string[] }) => void, [outro: string]: any }} props */
 export function FluxoVagas({ aoTerminar, aoCorrer, ...resto }) {
     const [caca, enviar] = useReducer(reduzirCaca, CACA_INICIAL);
-    useInput((tecla, chave) => {
+    useTeclas((tecla, chave) => {
         if (chave.escape) { aoTerminar(); return; }
         const seguinte = reduzirCaca(caca, { tecla, chave });
         if (seguinte.correr) aoCorrer(seguinte.correr); else enviar({ tecla, chave });

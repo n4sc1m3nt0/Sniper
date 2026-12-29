@@ -12,10 +12,10 @@ const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
 const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
-const TECLAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
+const TECLAS = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TECLAS, comRato: true, ...extra })).lastFrame()).split('\n');
 const RATO = 'clica numa tecla do rodapé ou numa linha; a roda percorre a lista';
-const COLUNA = 5; // largura do rótulo da tecla: «Rato» cabe com um espaço
+const COLUNA = 7; // largura do rótulo da tecla: «Ctrl+C» cabe com um espaço
 
 /** O painel das teclas (desenho largo): as linhas desde a seguir ao título «Teclas» até à primeira linha em branco, cortadas na coluna do painel. */
 function painel(q) {
@@ -61,7 +61,7 @@ test('ajuda larga: o texto do rato fica inteiro e na mesma ordem em qualquer lar
         const linhas = painel(ajuda(colunas, 30));
         const i = linhas.findIndex(x => x.startsWith('Rato'));
         assert.ok(i >= 0, `${colunas}: sem a linha do Rato`);
-        const colado = [linhas[i], ...linhas.slice(i + 1)].map(x => x.trim()).join(' ').replace(/^Rato /u, '');
+        const colado = [linhas[i], ...linhas.slice(i + 1)].map(x => x.trim()).join(' ').replace(/^Rato +/u, '');
         assert.equal(colado, RATO, `${colunas}: o texto do rato mudou`);
     }
 });
@@ -77,7 +77,7 @@ test('ajuda compacta: Esc, Rato e as teclas têm a descrição na mesma coluna',
             colunas.push(linha.indexOf(palavra, linha.indexOf(rotulo)) - linha.indexOf(rotulo));
         }
         assert.deepEqual(colunas, [COLUNA, COLUNA, COLUNA], `${c}×${l}: a descrição devia começar ${COLUNA} colunas depois do rótulo: ${colunas}`);
-        assert.ok(q.some(x => x.includes(`Rato ${RATO}`)), `${c}×${l}: o texto do rato não cabe inteiro`);
+        assert.ok(q.some(x => x.includes(`Rato   ${RATO}`)), `${c}×${l}: o texto do rato não cabe inteiro`);
     }
 });
 

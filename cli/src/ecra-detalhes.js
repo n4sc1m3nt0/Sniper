@@ -36,7 +36,7 @@ function PainelDoAlvo({ alvo, indice, total }) {
 }
 
 /** @param {{ estado: any, caminhos?: { estado?: string, agendador?: string, registo?: string }, colunas: number, linhas: number, vivas?: Set<string>, janela?: boolean }} props */
-export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = new Set(['?', 'd', '/', 'q']), janela = Boolean(estado?.janela), aoMedirRegioes }) {
+export function EcraDetalhes({ estado, caminhos = {}, colunas, linhas, vivas = new Set(['?', 'd', '/', 'Ctrl+C']), janela = Boolean(estado?.janela), aoMedirRegioes }) {
     const noLista = useRef(null);
     const indicesVisiveis = useRef(/** @type {number[]} */ ([])); // os índices REAIS das linhas desenhadas (a lista pode estar cortada)
     useEffect(() => { // R317 (U12c-4b): depois de cada desenho, as regiões das linhas da lista onde ficaram no ecrã; nada as usa ainda (U12d)

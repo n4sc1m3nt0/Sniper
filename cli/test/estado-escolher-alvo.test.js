@@ -120,19 +120,19 @@ test('o rodapé só promete `↑↓ alvo` quando há alvos para escolher e há l
         await esperar();
         const rodape = m.quadro().split('\n').filter(l => l.trim()).at(-1);
         assert.match(rodape, /↑↓ alvo/);
-        assert.match(rodape, /q sair/);
+        assert.match(rodape, /Ctrl\+C sair/);
     } finally { m.a.unmount(); }
     const vista = (colunas, linhas, estado, vivas) => semCor(render(h(EcraEstado, { estado, colunas, linhas, vivas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
-    const todas = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 't', 'a']);
+    const todas = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 't', 'a']);
     assert.match(vista(140, 30, espera, todas), /↑↓ alvo/);
     assert.doesNotMatch(vista(80, 24, espera, todas), /↑↓/, 'no compacto não cabe');
-    assert.match(vista(80, 24, espera, todas), /q sair/);
+    assert.match(vista(80, 24, espera, todas), /Ctrl\+C sair/);
     assert.doesNotMatch(vista(140, 30, vazio, todas), /↑↓/, 'sem alvos não há o que escolher');
     assert.doesNotMatch(vista(140, 30, espera), /↑↓/, 'o modelo puro (sem `vivas`) não promete');
 });
 
 test('a 100×30 com todas as teclas vivas o `↑↓ alvo` cede o lugar à saída: o `q sair` nunca se corta por causa dele', () => {
-    const todas = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 't', 'a', 'c']);
+    const todas = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 't', 'a', 'c']);
     const rodape = semCor(render(h(EcraEstado, { estado: espera, colunas: 100, linhas: 30, vivas: todas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
-    assert.match(rodape, /q sair/, rodape);
+    assert.match(rodape, /Ctrl\+C sair/, rodape);
 });

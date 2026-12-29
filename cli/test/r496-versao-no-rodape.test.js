@@ -22,7 +22,7 @@ const desenhar = (colunas, linhas, versao = VERSAO) => {
 
 test('R496: no ecrã completo, a versão fica no fim do rodapé, depois das teclas', () => {
     const linha = ultimaLinha(desenhar(120, 34));
-    assert.match(linha, /q \S/, 'as teclas continuam');
+    assert.match(linha, /Ctrl\+C sair/, 'as teclas continuam');
     assert.match(linha, /v2\.1\.0-beta\.496\s*$/);
 });
 

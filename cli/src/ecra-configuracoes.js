@@ -2,7 +2,8 @@
 // (o `aoAbrir` é do anfitrião, que volta aqui com o Esc); o modo e a hora H só se mostram, porque não há ecrã que os mude e passar a gravação real
 // é um ato do dono (regra 2). A vista não lê nem grava nada; o `FluxoConfiguracoes` só guarda o cursor.
 import { createElement as h, useState, useEffect, useRef } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text } from 'ink';
+import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Painel, PAINEL_DA_DIREITA, Corpo, Titulo , quebrarEmLinhas } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
@@ -105,7 +106,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         h(Corpo, { key: 'corpo', colunas, largo, elementos: [...lista, ...(largo && comEstado ? linhasDaAgenda(estado) : [])],
             direita: !largo ? null : [h(PainelDaLinha, { key: 'linha', cresce: !comEstado, chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela, vagas, verificacao } }),
                 ...(comEstado ? [painelDaProntidao(estado)] : [])] }),
-        h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['q', 'sair']] }));
+        h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']] }));
 }
 
 /**
@@ -127,7 +128,7 @@ export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, clique
         return () => { rodaRef.current = null; };
     }, [rodaRef]);
     const abrem = { credenciais: Boolean(resto.credenciais), turmas: Boolean(resto.comTurmas || resto.turmasPeloIA) && !resto.janela, automacao: Boolean(resto.comAutomacao || resto.comDiaD), vagas: Boolean(resto.vagas) && !resto.janela, verificacao: Boolean(resto.verificacao) && !resto.janela };
-    useInput((_entrada, chave) => {
+    useTeclas((_entrada, chave) => {
         definirAviso(null);
         if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));
         else if (chave.downArrow) definirCursor(c => Math.min(LINHAS_DAS_CONFIGURACOES.length - 1, c + 1));

@@ -50,9 +50,9 @@ test('mapa: sem a capacidade que o quadro pede (ou perto da hora H, onde o quadr
 test('mapa: o Esc faz o que o quadro diz — o anfitrião fecha, ou o ecrã trata dele', () => {
     for (const e of MAPA_DE_ECRAS.filter(x => x.ecra)) {
         const acao = acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: e.ecra, ...TUDO });
-        assert.equal(acao, e.esc === 'ecra' ? null : (e.escAcao ?? 'fechar-ecra'), `${e.nome}: Esc`); // R204 (D191): nenhum ecrã ignora o Esc, só o deixa ao próprio ecrã
+        assert.equal(acao, e.esc === 'ecra' ? null : ('escAcao' in e ? e.escAcao : 'fechar-ecra'), `${e.nome}: Esc`);
     }
-    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: null, ...TUDO }), 'sair', 'no estado o Esc fecha a app');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: null, ...TUDO }), null, 'R569 (D503): no estado não há nada para fechar');
 });
 
 test('mapa: o quadro de docs/DESIGN-CLI.md é o mesmo (mesmos ecrãs, pela mesma ordem, com as mesmas teclas)', () => {

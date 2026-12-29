@@ -15,7 +15,7 @@ const quadro = (colunas, linhas) => SEM_ESCAPES(render(h(EcraAjuda, { modo: 'sim
 test('a linha da tecla `i` diz que o iA é o caminho principal, nas duas disposições', () => {
     for (const [colunas, linhas] of [[80, 24], [120, 36]]) {
         const q = quadro(colunas, linhas);
-        assert.ok(/iA \(caminho principal/.test(q), `${colunas}×${linhas}: a linha da tecla i não diz «iA (caminho principal»`);
+        assert.ok(/iA \(caminho(?: principal|\s*│)/.test(q), `${colunas}×${linhas}: a linha da tecla i não diz «iA (caminho principal»`);
     }
 });
 

@@ -23,7 +23,7 @@ const ASSUNTOS: { id: string; nome: string; respostas: Resposta[] }[] = [
     { id: 'depois', nome: 'Depois das inscrições', respostas: [
         ['Onde vejo o que ficou?', ['Tecla <kbd>r</kbd>: cada UC, a turma, que escolha era e, se falhou, porquê. A tecla <kbd>g</kbd> guarda o horário num ficheiro de calendário. Confirma sempre na lista do InforEstudante.']],
         ['Fiquei sem turma numa UC.', ['Tecla <kbd>r</kbd> e depois <kbd>v</kbd>: é a caça às vagas. O sniper vê a UC de minuto a minuto, durante dias, e avisa-te quando alguém desistir. Se lhe disseres «sim», inscreve-te ele. Nunca troca uma turma que já tens.']],
-        ['Posso fechar o terminal durante a caça?', ['Não: a caça corre nele. Deixa-o aberto e o computador ligado à corrente, com a tampa aberta. Ctrl+C pára-a.']],
+        ['Posso fechar o terminal durante a caça?', ['Não: a caça corre nele. Deixa-o aberto e o computador ligado à corrente, com a tampa aberta. Ctrl+C pára-a; dentro do sniper, carrega duas vezes.']],
     ] },
     { id: 'beta', nome: 'Conta e beta', respostas: [
         ['O código para ligar o computador já não vale.', ['Dura 10 minutos. Corre <code>sniper entrar</code> e confirma o código novo na tua <a href="/conta">conta</a>.']],
@@ -51,7 +51,7 @@ const ASSUNTOS: { id: string; nome: string; respostas: Resposta[] }[] = [
     <li><strong>Não entres no InforEstudante noutro sítio</strong><p>A universidade só aceita uma sessão por conta: se entrares no telemóvel, o sniper perde a dele.</p></li>
     <li><strong>No fim, confirma</strong><p>O resultado aparece com a tecla <kbd>r</kbd>. Compara-o com a lista do InforEstudante.</p></li>
   </ol>
-  <p>Correu mal a meio? Pára o sniper com um só Ctrl+C, espera que acabe e inscreve-te à mão no InforEstudante. Uma vaga perdida não volta; uma dúvida sobre o sniper pode esperar.</p>
+  <p>Correu mal a meio? Pára o sniper com Ctrl+C (na interface, duas vezes), espera que acabe e inscreve-te à mão no InforEstudante. Uma vaga perdida não volta; uma dúvida sobre o sniper pode esperar.</p>
 
   {ASSUNTOS.map(a => (
     <>

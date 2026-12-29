@@ -3,7 +3,8 @@
 // escrito, do processo filho (lançado uma só vez, só depois do «sim») e do Esc, pelo mesmo mecanismo do ensaio. O `configurar` entra no site real, mas só lê e só
 // escreve `config.proposto.json`, nunca o `config.json` (D235). A tecla que abre este ecrã é a U7c. As linhas do registo vêm do site: já chegam limpas (`limparLinha`).
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
-import { Box, Text, useInput, usePaste } from 'ink';
+import { Box, Text, usePaste } from 'ink';
+import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Corpo, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
@@ -75,12 +76,12 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, fotograma?: number, semMovimento?: boolean }} props
  */
 export function EcraConfigurar({ modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, fotograma = 0, semMovimento = false }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
-            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), fase === 'a-correr' || fase === 'aviso' ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
     const corpo = bloqueio ? [titulo('Configurar', interior), linha('bloqueio', T.aviso, bloqueio)]
         : fase === 'aviso' ? Aviso({ texto, cursor, interior })
             : fase === 'a-correr' ? ACorrer({ registo, fotograma, semMovimento, interior, espaco })
@@ -96,7 +97,7 @@ export function EcraConfigurar({ modo, hora, colunas, linhas, fase, bloqueio = n
  * referência; o Esc volta e, a correr, pára o processo; desmontar a correr também. Um erro ao lançar mostra só «Não foi possível arrancar» (nunca a mensagem).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, semMovimento?: boolean }} props
  */
-export function FluxoConfigurar({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, semMovimento = false }) {
+export function FluxoConfigurar({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, semMovimento = false }) {
     const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: e.current.fase === 'a-correr' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -122,14 +123,14 @@ export function FluxoConfigurar({ modo, hora, colunas, linhas, bloqueio = null, 
     };
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
     usePaste(colado => { const s = e.current; if (s.fase === 'aviso' && !bloqueio) aplicar(colarVisivel({ t: s.texto, c: s.cursor }, colado, 20)); }, { isActive: e.current.fase === 'aviso' && !bloqueio });
-    useInput((entrada, chave) => {
+    useAvisoDeSaida(() => (e.current.fase === 'a-correr' ? 'a leitura pára' : null));
+    useTeclas((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
             if (s.fase === 'a-correr') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
             aoTerminar();
             return;
         }
-        if (entrada === 'q' && (bloqueio || s.fase === 'fim') && aoSair) { aoSair(); return; } // U11b (R308): sem campo nem processo, o `q` sai
         if (s.fase !== 'aviso' || bloqueio) return;
         if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) iniciar(); return; }
         const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });

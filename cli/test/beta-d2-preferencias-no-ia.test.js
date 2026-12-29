@@ -118,7 +118,7 @@ test('D2 (ecrã): o Esc volta às UCs com as marcas; o Enter seguinte volta às 
     assert.deepEqual(t.f.pedido.argumentos, ['--ucs', '01000068', '--preferencias', 'livres=;periodo=manha;almoco=sim;buracos=sim;edificio=nao;horas=qualquer']);
 });
 
-test('D2 (ecrã): o q sai, como na escolha das UCs; o rodapé diz as teclas; cabe em 80×24', async () => {
+test('D2 (ecrã): o q não faz nada; o rodapé diz as teclas; cabe em 80×24', async () => {
     const t = await atePreferencias({ colunas: 80, linhas: 24 });
     const q = t.quadro();
     assert.match(q, /↑↓ pergunta/);
@@ -126,5 +126,6 @@ test('D2 (ecrã): o q sai, como na escolha das UCs; o rodapé diz as teclas; cab
     for (const p of ['Dias sem aulas', 'Aulas', 'Almoço livre', 'Evitar buracos']) assert.match(q, new RegExp(p));
     assert.ok(q.split('\n').length <= 24);
     await t.premir('q');
-    assert.equal(t.saiu(), 1);
+    assert.equal(t.saiu(), 0); // R569 (D503)
+    assert.equal(t.quadro(), q);
 });

@@ -55,7 +55,7 @@ for (const [nome, teclas, props, voltar] of CASOS) {
 test('o rodapé do estado, perto da hora H, diz porque `e` não abre (a `t` já não existe, R325); fora da hora H não diz nada disso (D184, regra 3)', () => {
     for (const e of ESTADOS_DEMO) {
         for (const [colunas, linhas] of [[140, 30], [100, 30], [80, 24]]) {
-            const rodape = ultimaLinha(render(h(EcraEstado, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', '/', 'q', 'e', 't', 'a']) })).lastFrame());
+            const rodape = ultimaLinha(render(h(EcraEstado, { estado: e, colunas, linhas, vivas: new Set(['?', 'd', '/', 'Ctrl+C', 'e', 't', 'a']) })).lastFrame());
             assert.equal(/só fora da hora H/.test(rodape), Boolean(e.janela), `${e.id} ${colunas}×${linhas}: «${rodape.trim()}»`);
             if (e.janela) assert.match(rodape, /e só fora da hora H/, `${e.id} ${colunas}×${linhas}: nomeia a tecla`);
         }
@@ -72,11 +72,10 @@ test('rodapé: todos os passos das credenciais (confirmar, utilizador, palavra-p
     }
 });
 
-// R204 (U4a, D191): uma só regra de saída em todos os ecrãs. Onde o `q` sai, o rodapé diz `q sair` e não fala de Ctrl+C;
-// onde se escreve texto (e o `q` é uma letra), diz `Ctrl+C sair` e não promete o `q`. Nenhum rodapé usa `sai` nem `fechar` para sair.
+// R204 (U4a, D191), R569 (D503): uma só regra de saída em todos os ecrãs: `Ctrl+C sair`. Nenhum rodapé usa `sai` nem `fechar` para sair.
 const preenchidas = { existe: true, utilizador: true, palavraPasse: true };
 const COM_CONFIGURACOES = { ...COM_TUDO, arranque: null, escreverCredenciais: () => ({ ok: true }), relerCredenciais: () => preenchidas };
-const ONDE_O_Q_SAI = [
+const SEM_CAMPO = [
     ['o estado', [], COM_TUDO],
     ['a ajuda', ['?'], COM_TUDO],
     ['os detalhes', ['d'], COM_TUDO],
@@ -92,11 +91,10 @@ const ONDE_SE_ESCREVE = [
     ['as credenciais', ['c'], { arranque: credenciais, escreverCredenciais: () => ({ ok: true }) }]
 ];
 
-for (const [nome, teclas, props] of ONDE_O_Q_SAI) {
-    test(`D191: ${nome}: o rodapé diz \`q sair\` e não fala de Ctrl+C`, async () => {
+for (const [nome, teclas, props] of SEM_CAMPO) {
+    test(`D191: ${nome}: o rodapé diz \`Ctrl+C sair\` (R569, D503)`, async () => {
         const rodape = await rodapeDepoisDe(teclas, props);
-        assert.match(rodape, /q sair/);
-        assert.doesNotMatch(rodape, /Ctrl\+C/);
+        assert.match(rodape, /Ctrl\+C sair/);
         assert.doesNotMatch(rodape, /q (sai|fechar)\b|\bq\b.*\bfechar\b/, 'uma só palavra');
     });
 }

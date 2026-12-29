@@ -75,11 +75,19 @@ test('E1 (U4): a entrada lê «há turmas» e passa-o ao `--texto` e à App', as
     assert.equal((await correr({ temTurmas: null })).props.temTurmas, null);
 });
 
-test('E1 (U10): o rodapé só diz «(o bot continua)» com o bot a correr', () => {
-    const vivas = new Set(['?', 'd', '/', 'e', 'i', 'c', 'q']);
-    const q = botACorrer => teclasDoRodape({ janela: false, vivas, botACorrer }).teclas.find(([t]) => t === 'q')?.[1];
-    assert.equal(q(true), 'sair (o bot continua)');
-    assert.equal(q(false), 'sair');
+test('E1 (U10), R569 (D503): o rodapé diz só «sair»; «o bot continua» diz-se ao pedir para sair, e só com o bot a correr', async () => {
+    const vivas = new Set(['?', 'd', '/', 'e', 'i', 'c', 'Ctrl+C']);
+    assert.equal(teclasDoRodape({ janela: false, vivas }).teclas.find(([t]) => t === 'Ctrl+C')?.[1], 'sair');
+    const { App } = await import('../src/app.js');
+    for (const botACorrer of [true, false]) {
+        const a = render(h(App, { ler: () => ({ ...ESTADOS_DEMO[0], botACorrer }) }));
+        try {
+            await new Promise(r => setTimeout(r, 60));
+            a.stdin.write('\u0003'); await new Promise(r => setTimeout(r, 60));
+            assert.match(semCor(a.lastFrame()), /Ctrl\+C outra vez para sair/);
+            assert.equal(/o bot continua/.test(semCor(a.lastFrame())), botACorrer);
+        } finally { a.unmount(); }
+    }
 });
 
 test('E1 (U10): o estado real sabe se o bot está a correr: à espera, sim; terminado, parado ou sem ficheiro, não', () => {
@@ -91,14 +99,13 @@ test('E1 (U10): o estado real sabe se o bot está a correr: à espera, sim; term
     assert.equal(estadoReal({ agendador: null, agora }).botACorrer, false);
 });
 
-test('E1 (U10): no ecrã, «sem dados» diz «q sair»; com o bot a correr, «q sair (o bot continua)»', () => {
-    const vivas = new Set(['?', 'd', '/', 'q']);
+test('E1 (U10), R569: no ecrã o rodapé diz «Ctrl+C sair», com e sem bot', () => {
+    const vivas = new Set(['?', 'd', '/', 'Ctrl+C']);
     const quadro = estado => semCor(render(h(EcraEstado, { estado, vivas, colunas: 120, linhas: 34 })).lastFrame());
     const semDados = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
-    assert.match(quadro({ ...semDados, botACorrer: false }), /q sair(?! \(o bot)/);
+    assert.match(quadro({ ...semDados, botACorrer: false }), /Ctrl\+C sair(?! \(o bot)/);
     assert.doesNotMatch(quadro({ ...semDados, botACorrer: false }), /o bot continua/);
-    assert.match(quadro({ ...ESTADOS_DEMO[0], botACorrer: true }), /q sair \(o bot continua\)/);
-    assert.match(quadro(ESTADOS_DEMO[0]), /o bot continua/, 'as demonstrações sem o campo mostram um bot a correr, como antes');
+    assert.match(quadro({ ...ESTADOS_DEMO[0], botACorrer: true }), /Ctrl\+C sair(?! \(o bot)/);
 });
 
 test('E1 (U4): na App, sem turmas e com o iA, o painel diz o passo seguinte; com turmas ou sem saber, não', async () => {

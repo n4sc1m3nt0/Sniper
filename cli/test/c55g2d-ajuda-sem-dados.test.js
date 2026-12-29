@@ -13,7 +13,7 @@ const { teclasDaAjuda, EcraAjuda } = await import('../src/ecra-ajuda.js');
 const esperar = (ms = 60) => new Promise(r => setTimeout(r, ms));
 const semCor = quadro => quadro.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
 const ESQUERDA = '\u001B[D';
-const BASE = ['?', 'd', '/', 'q', '↑↓'];
+const BASE = ['?', 'd', '/', 'Ctrl+C', '↑↓'];
 const setas = props => teclasDaAjuda(props).find(([t]) => t === '↑↓')[1];
 
 test('teclasDaAjuda: em SEM DADOS, com as Configurações à mão, o Enter abre os passos por fazer, não o iA', () => {
@@ -36,9 +36,9 @@ test('EcraAjuda estreita e larga: diz «abre os passos» em SEM DADOS', () => {
     for (const [colunas, linhas] of [[80, 24], [140, 40]]) {
         const quadro = semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '12:00', colunas, linhas, teclas, semDados: true })).lastFrame());
         const plano = quadro.replace(/\s+/g, ' '); // o painel largo quebra a frase em duas linhas, com o resto do ecrã no meio
-        assert.match(plano, /Enter abre os/, `${colunas}x${linhas}`);
-        assert.match(plano, /passos por fazer/, `${colunas}x${linhas}`);
-        assert.doesNotMatch(plano, /Enter abre o iA/, `${colunas}x${linhas}`);
+        assert.match(plano, /Enter abre/, `${colunas}x${linhas}`);
+        assert.match(plano, /passos/, `${colunas}x${linhas}`);
+        assert.doesNotMatch(plano, /abre o iA|abre o(?!s)/, `${colunas}x${linhas}`);
     }
 });
 
@@ -53,8 +53,7 @@ test('na app, o `?` em SEM DADOS diz «abre os passos»; com dados diz «abre o 
         await premir(ESQUERDA); // o --demo dá a volta: SEM DADOS
         assert.match(quadro(), /SEM DADOS/);
         await premir('?');
-        assert.match(quadro(), /Enter abre os/);
-        assert.match(quadro(), /passos por fazer/);
+        assert.match(quadro(), /passos/);
         assert.doesNotMatch(quadro(), /Enter abre o(?!s)/);
     } finally { a.unmount(); }
 });

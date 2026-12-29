@@ -39,9 +39,9 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
             assert.equal(regiao.altura, 1);
         }
         const ids = regioes.map(r => r.id);
-        assert.ok(!ids.includes('q'), 'sair nunca por clique');
+        assert.ok(!ids.includes('Ctrl+C'), 'sair nunca por clique');
         assert.ok(!ids.includes('↑↓'), 'as setas não são clicáveis');
-        assert.deepEqual(ids, teclas.map(([t]) => t).filter(t => t !== 'q' && t !== '↑↓'), 'todas as que abrem um ecrã e estão desenhadas, pela ordem do rodapé');
+        assert.deepEqual(ids, teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓'), 'todas as que abrem um ecrã e estão desenhadas, pela ordem do rodapé');
         assert.ok(!ids.includes('a') && !ids.includes('t'), 'R325 (U15b): `t` e `a` já não são teclas do rodapé'); 
         assert.equal(ids.includes('c'), colunas >= 100, 'a `c` só existe no rodapé largo');
         const primeira = regioes[0];
@@ -50,7 +50,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
 }
 
 test('com todas as teclas do modelo: só as que abrem um ecrã têm região, pela ordem; sair e as setas nunca', () => {
-    const todas = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['q', 'sair (o bot continua)']];
+    const todas = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['t', 'turmas'], ['a', 'automação'], ['c', 'configurações'], ['Ctrl+C', 'sair (o bot continua)']];
     const regioes = regioesDoRodape({ teclas: todas, x: 2, y: 30, largura: 300 });
     assert.deepEqual(regioes.map(r => r.id), ['?', 'd', '/', 'e', 'i', 'c'], 'R325 (U15b): `t` e `a` mesmo numa lista dada não são clicáveis');
     assert.equal(regiaoEm(regioes, 2, 30), null, 'o ponto onde estaria o ↑↓ não acerta em nada');

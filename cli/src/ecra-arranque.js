@@ -86,7 +86,7 @@ export function EcraBoasVindas({ modo, hora = '', credenciais, turmasPorEscolher
     const larguraEsq = largo ? colunas - PAINEL_DA_DIREITA - 4 : interior;
     const ultima = pagina >= TOTAL_PAGINAS_DE_BOAS_VINDAS - 1;
     const pontos = h(Box, { key: 'pagina', paddingX: 1 }, h(Text, { color: T.secundario }, `Página ${pagina + 1} de ${TOTAL_PAGINAS_DE_BOAS_VINDAS}  `), h(Text, null, Array.from({ length: TOTAL_PAGINAS_DE_BOAS_VINDAS }, (_, i) => h(Text, { key: i, color: i === pagina ? T.marca : T.secundario }, i === pagina ? '● ' : '○ '))));
-    const teclas = [['Enter', ultima ? 'começa' : 'seguinte'], ...(pagina > 0 ? [['←', 'anterior']] : []), ['s', 'salta'], ['q', 'sair']];
+    const teclas = [['Enter', ultima ? 'começa' : 'seguinte'], ...(pagina > 0 ? [['←', 'anterior']] : []), ['s', 'salta'], ['Ctrl+C', 'sair']];
     if (!ultima) {
         const { nome, paragrafos } = PAGINAS_DE_BOAS_VINDAS[pagina];
         return h(Box, raizDoEcra({ colunas, linhas }),
@@ -140,5 +140,5 @@ export function EcraArranque({ modo, hora = '', credenciais, comFluxo = false, p
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
         h(Corpo, { key: 'corpo', colunas, largo, direita: largo ? painelDeTexto('Onde fica', copiar ? [onde, copiar] : [onde]) : null, elementos: corpo }),
-        h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['q', 'sair']] }));
+        h(Rodape, { key: 'rodape', teclas: [['Enter', 'continua'], ...(comFluxo ? [['c', 'credenciais']] : []), ['Ctrl+C', 'sair']] }));
 }

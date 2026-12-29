@@ -5,7 +5,8 @@
 // só com o «sim» escrito, lança `--aplicar` (escreve o config.json com cópia da versão anterior). A CLI nunca lê nem escreve o config.json: quem o faz é o script (regra 2). O texto vem do site: já limpo.
 import { linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas } from './grelha.js';
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
-import { Box, Text, useInput, usePaste } from 'ink';
+import { Box, Text, usePaste } from 'ink';
+import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, PAINEL_DA_DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
@@ -360,7 +361,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
 export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = null, cenariosVistos = [], posCenario = 0, escolhaDocentes = new Map(), posDocente = 0, modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const campoDaAuto = automacaoPorEscrever({ fase, aplicado, modoEnv, modoFeito, auto }); // A5: o campo do «sim» da automação
@@ -381,7 +382,7 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
                         : fase === 'cenarios' ? [['↑↓', 'move'], ['Enter', 'propõe com este'], ['Esc', 'volta']]
                         : campoDaHora ? [['Enter', 'segue'], ['Esc', 'volta']]
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta']]
-                        : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'guarda (só com sim)'], ['Esc', 'volta']]) : [['Esc', 'volta']]), fase === 'aviso' || fase === 'a-ler' || fase === 'a-propor' || fase === 'a-aplicar' || (fase === 'feito' && auto?.aCorrer) || campoDaHora || campoDasSobreposicoes || campoDoSim || campoDoModo ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai
+                        : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'guarda (só com sim)'], ['Esc', 'volta']]) : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
     if (fase === 'feito' && aplicado?.escrito && texto === '' && !auto?.aCorrer) teclas.splice(teclas.length - 1, 0, ['r', 'prontidão']); // R526 (item 8)
     if (fase === 'proposta' && cenariosVistos.length && texto === '') teclas.splice(teclas.length - 1, 0, ['c', 'cenários']); // R526 (item 2)
     if (fase === 'proposta' && comSemana(proposta) && texto === '') teclas.splice(teclas.length - 1, 0, ['d', 'detalhes']); // R560 (D488)
@@ -409,12 +410,19 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
 }
 
 const FASES_COM_LISTA = new Set(['escolher', 'docentes', 'cenarios', 'detalhes', 'prontidao']);
+/** R569 (D503): o que o Ctrl+C interrompe em cada fase. @param {{ fase: string, auto?: { aCorrer?: boolean } | null }} s @returns {string | null} */
+export function avisoDeSaidaDoIA({ fase, auto }) {
+    if (auto?.aCorrer) return 'a automação está a ser instalada';
+    if (fase === 'a-aplicar') return 'a configuração está a ser guardada';
+    return ['a-ler', 'a-propor', 'a-verificar'].includes(fase) ? 'o iA pára' : null;
+}
+
 /**
  * O ecrã com fluxo: o «sim» escrito, o processo (lançado uma só vez, só depois do «sim»), o spinner, a escolha das UCs e o Esc. O estado vive numa referência; o Esc volta e,
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não foi possível arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, aoEscolher, rodaRef = null, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
+export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoEscolher, rodaRef = null, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
     const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null, escolhaDocentes: new Map(), posDocente: 0, cenario: null, cenariosVistos: [], posCenario: 0, posDetalhe: 0 });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -517,7 +525,6 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             aoTerminar();
             return;
         }
-        if (entrada === 'q' && (bloqueio || s.fase === 'escolher' || s.fase === 'preferencias' || s.fase === 'fim' || ((s.fase === 'proposta' || s.fase === 'feito') && !comCampo(s) && !s.auto?.aCorrer)) && aoSair) { aoSair(); return; } // U11b (R308), D324 (R342): sem campo nem processo, o `q` sai (também no «feito»)
         if (bloqueio) return;
         if (s.fase === 'aviso' && s.texto === '' && !chave.ctrl && !chave.meta) { // com o campo vazio, `d` abre e fecha «mais detalhes» (C5.5g-2b); `c`, `t` e `a` abrem o controlo manual (R337, A7); nenhuma começa «sim»
             if (entrada === 'd') { s.detalhes = !s.detalhes; redesenhar(); return; }
@@ -593,7 +600,8 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         }
         redesenhar();
     };
-    useInput(aoTecla);
+    useAvisoDeSaida(() => avisoDeSaidaDoIA(e.current));
+    useTeclas(aoTecla);
     useEffect(() => { // R562 (D490): a roda anda nas listas como ↑↓; nas outras fases não faz nada
         if (!rodaRef) return undefined;
         rodaRef.current = passo => { if (FASES_COM_LISTA.has(e.current.fase)) aoTecla('', passo < 0 ? { upArrow: true } : { downArrow: true }); };

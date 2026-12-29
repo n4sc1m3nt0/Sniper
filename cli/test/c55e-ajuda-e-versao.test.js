@@ -50,7 +50,7 @@ test('--help lista todas as opções e as teclas, e sai com 0, sem ler nem desen
         assert.equal(r.codigo, 0);
         assert.deepEqual(r.usados, []);
         for (const opcao of ['--estado', '--registo', '--modo', '--cores', '--arranque', '--demo', '--texto', '--no-motion', '--help', '--version']) assert.ok(r.saida.includes(opcao), opcao);
-        for (const tecla of ['?', 'd', 'e', 'i', 'c', 'q']) assert.match(r.saida, new RegExp(`^\\s+${tecla.replace('?', '\\?')}\\s`, 'm'), `tecla ${tecla}`);
+        for (const tecla of ['?', 'd', 'e', 'i', 'c', 'Ctrl+C']) assert.match(r.saida, new RegExp(`^\\s+${tecla.replace(/[?+]/, '\\$&')}\\s`, 'm'), `tecla ${tecla}`);
     }
 });
 

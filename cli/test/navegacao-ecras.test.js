@@ -35,7 +35,7 @@ for (const ecra of ['ajuda', 'detalhes']) {
         assert.equal(a('a'), null, 'R325 (U15b)');
         assert.equal(a('/'), 'abrir-paleta');
         assert.equal(a('e', { janela: true }), null, 'D160: perto da hora H o ensaio não abre');
-        assert.equal(a('q'), 'sair');
+        assert.equal(a('q'), null, 'R569 (D503): só o Ctrl+C sai');
         assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra, ...TUDO }), 'fechar-ecra');
     });
 }
@@ -79,12 +79,12 @@ for (const [abrir, nome] of [['?', 'a ajuda'], ['d', 'os detalhes']]) {
 test('a app: da ajuda `d` abre os detalhes, e dos detalhes `?` abre a ajuda; Esc fecha e volta ao estado', async () => {
     assert.match(await aposTeclas(['?', 'd']), /Detalhes/);
     assert.match(await aposTeclas(['d', '?']), /Ajuda/);
-    assert.match(await aposTeclas(['?', 'd', '\u001B']), /Situação/, 'um Esc fecha o ecrã aberto e volta ao estado');
+    assert.match(await aposTeclas(['?', 'd', '\u001B']), /1 Hora H/, 'um Esc fecha o ecrã aberto e volta ao estado');
 });
 
 // ---- o rodapé diz como abrir os outros ----
 
-const TODAS = new Set(['?', 'd', '/', 'q', 't', 'e', 'a']);
+const TODAS = new Set(['?', 'd', '/', 'Ctrl+C', 't', 'e', 'a']);
 const ajuda = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraAjuda, { modo: 'simulacao', hora: '10:00:00', colunas, linhas, teclas: TODAS, ...extra })).lastFrame());
 const detalhes = (extra = {}, colunas = 100, linhas = 30) => ultimaLinha(render(h(EcraDetalhes, { estado: ESTADOS_DEMO[0], caminhos: {}, colunas, linhas, vivas: TODAS, ...extra })).lastFrame());
 
@@ -103,7 +103,7 @@ for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
 
 test('rodapé da ajuda e dos detalhes: sem leitor, sem agente ou perto da hora H as teclas que não abrem não se mostram', () => {
     for (const f of [ajuda, detalhes]) {
-        const sem = f(f === ajuda ? { teclas: new Set(['?', 'd', '/', 'q']) } : { vivas: new Set(['?', 'd', '/', 'q']) });
+        const sem = f(f === ajuda ? { teclas: new Set(['?', 'd', '/', 'Ctrl+C']) } : { vivas: new Set(['?', 'd', '/', 'Ctrl+C']) });
         assert.doesNotMatch(sem, /e ensaio|t turmas|a automação/, 'não promete teclas mortas');
         const janela = f({ janela: true });
         assert.doesNotMatch(janela, /e ensaio|t turmas|a automação/, 'perto da hora H o ensaio não aparece, e `t` e `a` nunca');

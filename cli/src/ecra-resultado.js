@@ -1,7 +1,8 @@
 // R541 (D466): o ecrã «Resultado» («r»): o que ficou em cada UC, porquê, e a semana. Daqui guarda-se o calendário (g) e abre-se a caça às vagas (v).
 // A vista só desenha; o fluxo lê ao abrir e trata as teclas.
 import { createElement as h, useState } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text } from 'ink';
+import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, pintar, Corpo, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { Tecla } from './ecra-ensaio.js';
@@ -50,16 +51,15 @@ export function EcraResultado({ modo, hora, colunas, linhas, resultado, aviso = 
         h(Corpo, { key: 'corpo', colunas, largo: colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS, elementos: [h(Titulo, { key: 'titulo', nome: 'Resultado' }), ...corpo] }),
         ...(aviso ? [linha('aviso', T.aviso, aviso)] : []),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }),
-            ...(cacar ? [h(Tecla, { key: 'v', tecla: 'v', texto: 'caça às vagas' })] : []), ...(resultado.erro ? [] : [h(Tecla, { key: 'g', tecla: 'g', texto: 'guardar o calendário' })]), h(Tecla, { tecla: 'q', texto: 'sair' }))));
+            ...(cacar ? [h(Tecla, { key: 'v', tecla: 'v', texto: 'caça às vagas' })] : []), ...(resultado.erro ? [] : [h(Tecla, { key: 'g', tecla: 'g', texto: 'guardar o calendário' })]), h(Tecla, { tecla: 'Ctrl+C', texto: 'sair' }))));
 }
 
-/** @param {{ ler: () => any, guardar: (r: any) => string, aoTerminar: () => void, aoSair: () => void, aoCacar?: () => void, [outro: string]: any }} props */
-export function FluxoResultado({ ler, guardar, aoTerminar, aoSair, aoCacar, ...resto }) {
+/** @param {{ ler: () => any, guardar: (r: any) => string, aoTerminar: () => void, aoCacar?: () => void, [outro: string]: any }} props */
+export function FluxoResultado({ ler, guardar, aoTerminar, aoCacar, ...resto }) {
     const [resultado] = useState(ler);
     const [aviso, definirAviso] = useState(/** @type {string | null} */ (null));
-    useInput((tecla, chave) => {
+    useTeclas((tecla, chave) => {
         if (chave.escape) aoTerminar();
-        else if (tecla === 'q') aoSair();
         else if (tecla === 'g' && !resultado.erro) definirAviso(guardar(resultado));
         else if (tecla === 'v' && aoCacar && !resultado.erro) { if (resto.janela) definirAviso('Perto da hora H a conta é do agendador. A caça abre depois.'); else aoCacar(); }
     });

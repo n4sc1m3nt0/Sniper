@@ -47,6 +47,8 @@ function abrir(argv = []) {
 /** Ctrl+C tem de acabar a app em tempo útil; se não acabar, o teste falha (e a app é desmontada por SIGTERM para não deixar o processo preso). */
 async function carregarCtrlC(t) {
     await t.premir(CTRL_C);
+    assert.match(t.stdout.escrito, /Ctrl\+C outra vez para sair/, 'a primeira vez pergunta');
+    await t.premir(CTRL_C);
     const prazo = new Promise(r => setTimeout(() => r('preso'), 2500));
     const r = await Promise.race([t.fim, prazo]);
     if (r === 'preso') { t.sinais.emit('SIGTERM'); await t.fim; }

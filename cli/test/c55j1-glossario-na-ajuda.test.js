@@ -11,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { EcraAjuda } = await import('../src/ecra-ajuda.js');
 
 const semCor = q => semMoldura(q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, ''));
-const TODAS = new Set(['?', 'd', '/', 'q', '↑↓', 'e', 'i', 'c']);
+const TODAS = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'c']);
 const ajuda = (colunas, linhas, extra = {}) => semCor(render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas, linhas, teclas: TODAS, comRato: true, ...extra })).lastFrame()).split('\n');
 const TERMOS = ['iA', 'autopiloto', 'agendador', 'hora H', 'alvo'];
 

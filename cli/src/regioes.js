@@ -55,7 +55,7 @@ export function regioesDosAlvos({ quantidade, indices, x, y, largura, prefixo = 
     return lista.map((indice, i) => ({ id: `${prefixo}:${indice}`, x, y: y + i, largura, altura: 1 }));
 }
 
-/** As teclas do rodapé que só ABREM um ecrã. `q` (sai) e `↑↓` (escolhem) ficam de fora, e nunca por clique o que tem efeito fora do ecrã (D268). */
+/** As teclas do rodapé que só ABREM um ecrã. `Ctrl+C` (sai) e `↑↓` (escolhem) ficam de fora, e nunca por clique o que tem efeito fora do ecrã (D268). */
 export const TECLAS_CLICAVEIS = new Set(['?', 'd', '/', 'e', 'i', 'r', 'c']);
 
 /**

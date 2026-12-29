@@ -63,7 +63,7 @@ test('armado com a automação ligada: diz que grava a sério na hora H, o Mac �
     assert.doesNotMatch(q, /npm run agendar/);
     assert.doesNotMatch(q, /Escreve sim e carrega em Enter/, 'o pedido fechou');
     assert.match(q, /Esc volta/);
-    assert.match(q, /q sair/);
+    assert.match(q, /Ctrl\+C sair/);
 });
 
 // R466: este caso só existe sem a automação oferecida (fora do macOS, ou sem alvo válido); o agendador só corre no macOS (hostGuard), por isso a frase já

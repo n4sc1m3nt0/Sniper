@@ -294,11 +294,11 @@ test('o rodapé nunca traz `a automação` (R325, U15b), e a 80×24 o `q` manté
     const { EcraEstado } = await import('../src/app.js');
     const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
     const quadro = (colunas, linhas, vivas) => { const r = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas, linhas, vivas })); const q = semCor(r.lastFrame()); r.unmount(); return q; };
-    const todas = new Set(['?', 'd', '/', 'q', 't', 'e', 'a']);
+    const todas = new Set(['?', 'd', '/', 'Ctrl+C', 't', 'e', 'a']);
     assert.doesNotMatch(quadro(100, 30, undefined), /a automação/);
     assert.doesNotMatch(quadro(80, 24, todas), /a automação/);
-    assert.match(quadro(80, 24, todas), /q sair \(o bot continua\)/);
-    assert.match(quadro(100, 30, todas), /q sair \(o bot continua\)/);
+    assert.match(quadro(80, 24, todas), /Ctrl\+C sair/);
+    assert.match(quadro(100, 30, todas), /Ctrl\+C sair/);
 });
 
 // R202 (U3b, D193): colar e editar o «sim» e o «remover» da automação.

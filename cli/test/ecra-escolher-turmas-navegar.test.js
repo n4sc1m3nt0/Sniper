@@ -122,12 +122,12 @@ test('vista: o rodapé só oferece ←→ quando fazem alguma coisa, e a 80×24 
     assert.doesNotMatch(rodape({ indice: 0 }), /←→/, 'no primeiro grupo por responder não há para onde ir');
     const meio = rodape({ indice: 1, escolhas: [['TP1']] });
     assert.match(meio, /←→ grupos/);
-    assert.match(meio, /q sair/, 'cabe a 80 colunas sem cortar a saída');
+    assert.match(meio, /Ctrl\+C sair/, 'cabe a 80 colunas sem cortar a saída');
     assert.match(rodape({ indice: 0, escolhas: [['TP1']] }), /←→ grupos/, 'num grupo já respondido a → leva ao seguinte');
     const fim = rodape({ indice: 3, escolhas: [['TP1'], null, ['PL1']], podeGravar: true });
     assert.match(fim, /← rever/);
     assert.match(fim, /g grava/);
-    assert.match(fim, /q sair/);
+    assert.match(fim, /Ctrl\+C sair/);
 });
 
 test('vista: um grupo saltado diz que foi saltado', () => {

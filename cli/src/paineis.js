@@ -22,23 +22,27 @@ const par = (chave, largura, nome, valor, cor = T.texto, corDoNome = T.secundari
 };
 
 const DESENHO = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111', ':': '000010000010000', '/': '001001010100100' };
-/** Um contador em algarismos de três linhas; devolve `null` se um sinal não tem desenho. @returns {string[] | null} */
-export function algarismos(texto) {
+/**
+ * Um contador em algarismos de cinco linhas, cada ponto com `ponto` colunas; `null` se um sinal não tem desenho. R569: só células inteiras, que se pintam também no fundo
+ * (`pintada`). Os meios-blocos deixavam uma falha entre linhas nos terminais com espaço entre elas. @returns {string[] | null}
+ */
+export function algarismos(texto, ponto = 2) {
     if (!texto || [...texto].some(c => !DESENHO[c])) return null;
-    return [0, 2, 4].map(r => [...texto].map(c => [0, 1, 2].map(i => {
-        const cima = DESENHO[c][r * 3 + i] === '1', baixo = r < 4 && DESENHO[c][(r + 1) * 3 + i] === '1';
-        return cima && baixo ? '█' : cima ? '▀' : baixo ? '▄' : ' ';
-    }).join('')).join(' '));
+    return [0, 1, 2, 3, 4].map(r => [...texto].map(c => (c === ':' ? [1] : [0, 1, 2]).map(i => (DESENHO[c][r * 3 + i] === '1' ? '█' : ' ').repeat(ponto)).join('')).join(' '));
 }
+/** Uma linha com os `█` pintados também no fundo da célula: enchem-na toda, seja qual for o espaço entre linhas do terminal. */
+const pintada = (texto, cor) => texto.split(/(█+)/u).filter(Boolean).map(p => t(p, cor, p[0] === '█' ? { backgroundColor: cor } : {}));
 
 const NIVEIS = '▁▂▃▄▅▆▇█';
-/** Um gráfico de barras em `altura` linhas, com oito níveis em cada uma; os valores mais recentes ficam à direita. @returns {string[]} */
-export function grafico(valores, largura, altura = 2) {
-    const vistos = valores.slice(-largura), maximo = Math.max(1, ...vistos);
-    return Array.from({ length: altura }, (_, i) => altura - 1 - i).map(l => ' '.repeat(largura - vistos.length) + vistos.map(v => {
-        const x = Math.max(1, Math.round(v / maximo * altura * 8)) - l * 8;
-        return x <= 0 ? ' ' : NIVEIS[Math.min(8, x) - 1];
-    }).join(''));
+/**
+ * Um gráfico de barras, com os valores mais recentes à direita. R569: numa só linha tem oito níveis; em várias, só células inteiras (`pintada`), porque um bloco parcial por cima
+ * de outra linha mostrava uma falha entre as duas. @returns {string[]}
+ */
+export function grafico(valores, largura, altura = 1) {
+    const vistos = valores.slice(-largura), maximo = Math.max(1, ...vistos), passos = altura === 1 ? NIVEIS.length : altura;
+    const niveis = vistos.map(v => Math.max(1, Math.round(v / maximo * passos))), folga = ' '.repeat(largura - vistos.length);
+    if (altura === 1) return [folga + niveis.map(n => NIVEIS[n - 1]).join('')];
+    return Array.from({ length: altura }, (_, i) => folga + niveis.map(n => (n >= altura - i ? '█' : ' ')).join(''));
 }
 
 const horaDe = iso => { const d = new Date(iso ?? ''); return Number.isNaN(d.getTime()) ? null : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -49,19 +53,23 @@ function HoraH({ estado, largura, altura, ...moldura }) {
     const conta = /^(?:T-|H\+)([\d:]+)$/.exec(estado.contador)?.[1];
     const comDias = /^T-(\d+)d ([\d:]+)$/.exec(estado.contador); // a mais de um dia, o que conta são os dias
     const valor = comDias?.[1] ?? conta ?? (estado.contador ? estado.contagem : '');
-    const grande = algarismos(valor);
-    const cabe = grande && comprimento(grande[0]) + 2 <= i;
     const legenda = [comDias ? `${comDias[1] === '1' ? 'dia' : 'dias'} e ${comDias[2]}` : estado.contador.startsWith('T-') ? 'faltam' : estado.contador.startsWith('H+') ? 'decorridos' : valor ? 'concluídas' : 'sem hora H', `${estado.diaH ?? 'hoje'} · ${estado.horaH}`];
+    const [situacao, seguinte] = estado.situacao, ladoMinimo = Math.max(...legenda.map(comprimento));
+    // Os largos se couberem com a legenda ao lado, senão os estreitos. A situação lê-se sempre inteira: ao lado, na borda ou, se for comprida, com o contador em texto.
+    const cabe = g => { const l = i - comprimento(g[0]) - 3; return ladoMinimo <= l && comprimento(situacao) <= Math.max(l, largura - 17); };
+    const grande = [2, 1].map(ponto => algarismos(valor, ponto)).find(g => g && cabe(g)) ?? null;
+    const lado = grande ? i - comprimento(grande[0]) - 3 : 0, situacaoAoLado = comprimento(situacao) <= lado;
+    const curto = seguinte.replace(/^próximo ponto: /, ''), aoLado = [...legenda, '', ...(situacaoAoLado ? [situacao] : [curto.replace(' às ', ' ')])].map(x => (comprimento(x) <= lado ? x : ''));
+    const nota = grande && !situacaoAoLado ? situacao : seguinte;
     const pontos = [...estado.pontos.map(p => ({ nome: p.nome.trim(), hora: p.hora, feito: p.feito })), { nome: 'H', hora: estado.horaH, feito: estado.contador.startsWith('H+') || estado.contador.startsWith('encerrado') }];
     const lugar = k => Math.round(k / (pontos.length - 1) * (i - 1));
     const nomes = Array(i).fill(' ');
     pontos.forEach((p, k) => { const de = Math.max(0, Math.min(i - p.nome.length, lugar(k) - Math.floor(p.nome.length / 2))); [...p.nome].forEach((c, j) => { nomes[de + j] = c; }); });
     const barra = pontos.flatMap((p, k) => [t(p.feito ? '●' : '○', p.feito ? T.marca : T.secundario, { key: `p${k}` }),
         ...(k < pontos.length - 1 ? [t((pontos[k + 1].feito ? '━' : '─').repeat(lugar(k + 1) - lugar(k) - 1), pontos[k + 1].feito ? T.marca : T.linha, { key: `t${k}` })] : [])]);
-    return h(Painel, { ...moldura, nome: 'Hora H', nota: comprimento(estado.situacao[1]) <= largura - 17 ? estado.situacao[1] : estado.situacao[1].replace(/^próximo ponto: /, ''), largura, altura },
-        ...(cabe ? grande.map((l, k) => linha(`g${k}`, t(l, T.texto), t(k < 2 && comprimento(l) + 3 + comprimento(legenda[k]) <= i ? `   ${legenda[k]}` : '', k ? T.secundario : T.texto)))
-            : [linha('g0', t(valor || '--:--', T.texto, { bold: true })), linha('g1', t(legenda[0])), linha('g2', t(legenda[1], T.secundario))]),
-        linha('sit', t(comprimento(estado.situacao[0]) + 10 <= i ? 'Situação  ' : '', T.secundario), t(estado.situacao[0])),
+    return h(Painel, { ...moldura, nome: 'Hora H', nota: comprimento(nota) <= largura - 17 ? nota : nota.replace(/^próximo ponto: /, ''), largura, altura },
+        ...(grande ? grande.map((l, k) => linha(`g${k}`, ...pintada(l, T.texto), t(aoLado[k] ? `   ${aoLado[k]}` : '', k === 1 || (k === 3 && !situacaoAoLado) ? T.secundario : T.texto)))
+            : [linha('g0', t(valor || '--:--', T.texto, { bold: true })), linha('g1', t(legenda[0])), linha('g2', t(legenda[1], T.secundario)), linha('sit', t(comprimento(situacao) + 10 <= i ? 'Situação  ' : '', T.secundario), t(situacao)), linha('g4', ' ')]),
         linha('barra', ...barra), linha('nomes', t(nomes.join(''), T.secundario)),
         ...(altura >= 16 ? [t(' ', T.texto, { key: 'v' }), linha('quando', t(`Abertura  ${legenda[1]}`)), ...pontos.slice(0, -1).map(p => linha(`h${p.nome}`, t(p.feito ? '✓ ' : '○ ', p.feito ? T.sucesso : T.secundario), t(caber(p.nome, 6)), t(p.hora, T.secundario))),
             ...(estado.painel?.aberturas ?? []).slice(0, Math.max(0, altura - 14)).map((a, k) => linha(`a${k}`, t('Abertura marcada  ', T.secundario), t(`${new Date(a.em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}  `), t(a.cadeiras?.join(', ') ?? 'todas as cadeiras', T.secundario)))] : []));
@@ -85,15 +93,17 @@ function Ligacao({ estado, largura, altura, ...moldura }) {
     const ms = v => (Number.isFinite(v) ? `${Math.round(v)} ms` : 'sem dados');
     const linhaDoRelogio = par('relogio', i, 'Relógio', Number.isFinite(relogio) ? comSinal(relogio) : 'sem dados', Number.isFinite(relogio) && Math.abs(relogio) >= 1000 ? T.vermelho : T.texto);
     if (!l) return h(Painel, { ...moldura, nome: 'Ligação', nota: 'InforEstudante', largura, altura }, linha('sem', t('sem ligação em curso', T.secundario)), linhaDoRelogio);
-    const [ritmo, corDoRitmo] = RITMOS[l.ritmo] ?? ['sem dados', T.secundario], alto = Math.max(2, Math.min(8, altura - 12));
+    const [ritmo, corDoRitmo] = RITMOS[l.ritmo] ?? ['sem dados', T.secundario], alto = altura >= 13 ? Math.min(8, altura - 9) : 1; // ampliado, com as outras sete linhas à vista
     const nota = vivo.ativo ? (vivo.ensaio ? 'ensaio' : 'em direto') : `última ${horaDe(vivo.atualizadoEm) ?? '--:--'}`;
     return h(Painel, { ...moldura, nome: 'Ligação', nota, largura, altura },
         par('resposta', i, 'Resposta', ms(l.ultimaMs), l.ultimaMs > 2000 ? T.aviso : T.texto),
-        ...grafico((l.amostras ?? []).map(a => a.ms).filter(Number.isFinite), i, alto).map((g, k) => linha(`g${k}`, t(g, vivo.ativo ? T.dados : T.secundario))),
+        ...grafico((l.amostras ?? []).map(a => a.ms).filter(Number.isFinite), i, alto).map((g, k) => linha(`g${k}`, ...pintada(g, vivo.ativo ? T.dados : T.secundario))),
         linhaDoRelogio,
         par('pedidos', i, 'Pedidos', `${l.pedidos} · ${l.recusados} ${l.recusados === 1 ? 'recusado' : 'recusados'}`, l.recusados ? T.aviso : T.texto),
         par('ritmo', i, 'Ritmo', vivo.ativo ? ritmo : 'sem corrida', vivo.ativo ? corDoRitmo : T.secundario),
-        ...(altura >= 14 ? [par('mediana', i, 'Mediana', ms(l.medianaMs)), par('minmax', i, 'Mínima e máxima', `${ms(l.minimaMs)} · ${ms(l.maximaMs)}`), par('falhados', i, 'Falhados', String(l.falhados ?? 0), l.falhados ? T.aviso : T.texto)] : []));
+        par('mediana', i, 'Mediana', ms(l.medianaMs)),
+        par('extremos', i, 'Extremos', Number.isFinite(l.minimaMs) && Number.isFinite(l.maximaMs) ? `${Math.round(l.minimaMs)} a ${Math.round(l.maximaMs)} ms` : 'sem dados'),
+        ...(altura >= 10 ? [par('falhados', i, 'Falhados', String(l.falhados ?? 0), l.falhados ? T.aviso : T.texto)] : []));
 }
 
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
@@ -104,7 +114,7 @@ function Semana({ estado, largura, altura, ...moldura }) {
     return h(Painel, { ...moldura, nome: 'Semana', nota: aulas.length ? `${estado.alvos.filter(a => a.estado === 'assegurado').length} de ${estado.alvos.length} confirmadas` : '', largura, altura },
         ...(linhas.length ? [] : [linha('vazia', t('sem horário lido', T.secundario))]),
         ...linhas.map((l, i) => linha(`s${i}`, ...l.partes.map(([texto, papel, forte, bloco, cheio]) =>
-            h(Text, { color: cheio ? T.fundo : corDoPapel(papel), bold: forte, backgroundColor: bloco === undefined ? undefined : cheio ? CORES_DAS_UCS[bloco] : FUNDOS_DAS_UCS[bloco] }, texto)))),
+            h(Text, { color: cheio ? T.fundo : corDoPapel(papel), bold: forte, backgroundColor: bloco === undefined ? undefined : cheio || texto === '▌' ? CORES_DAS_UCS[bloco] : FUNDOS_DAS_UCS[bloco] }, texto)))),
         ...(semHorario.length ? [linha('sem', t(`Sem horário publicado: ${semHorario.join(', ')}`, T.aviso))] : []));
 }
 
@@ -171,6 +181,7 @@ function Controlos({ controlos = [], largura, altura, refControlos, ...moldura }
 
 const PAINEIS = { 1: HoraH, 2: Prontidao, 3: Ligacao, 4: Semana, 5: Alvos, 6: Registo, 7: Controlos, 8: Consola };
 
+const TOPO = 9; // os cinco andares dos algarismos, a barra e os nomes dela, e a borda
 /**
  * Onde fica cada painel: linhas de `{ n, largura, altura }`. Pura, para o desenho, os cliques e o Tab nunca divergirem.
  * @param {{ colunas: number, altura: number, compacto: boolean, comConsola?: boolean, alvos?: number, horas?: number, foco?: number, zoom?: boolean }} p
@@ -181,14 +192,14 @@ export function disporPaineis({ colunas, altura, compacto, comConsola = false, a
     if (foco && zoom) return ampliado(foco);
     if (compacto) {
         const direita = 28, registo = Math.max(35, Math.floor(colunas * 0.42));
-        const filas = [[{ n: 1, largura: colunas - direita, altura: 8 }, { n: 2, largura: direita, altura: 8 }], [{ n: 5, largura: colunas - registo, altura: altura - 8 }, { n: 6, largura: registo, altura: altura - 8 }]];
+        const filas = [[{ n: 1, largura: colunas - direita, altura: TOPO }, { n: 2, largura: direita, altura: TOPO }], [{ n: 5, largura: colunas - registo, altura: altura - TOPO }, { n: 6, largura: registo, altura: altura - TOPO }]];
         return foco && !filas.flat().some(p => p.n === foco) ? ampliado(foco) : filas;
     }
     const largo = colunas >= 116, p = largo ? 32 : 24, l = largo ? 38 : 30, semana = Math.floor(colunas * 0.52), controlos = largo ? 44 : 40;
-    const resto = altura - 8, meio = Math.max(10, Math.min(Math.max(horas + 3, alvos + 6), resto - 5)), fim = resto - meio;
+    const resto = altura - TOPO, meio = Math.max(10, Math.min(Math.max(horas + 3, alvos + 6), resto - 5)), fim = resto - meio;
     const consola = comConsola && fim >= 11 ? fim - Math.max(6, Math.min(12, Math.floor(fim / 2))) : 0;
     const filas = [
-        [{ n: 1, largura: colunas - p - l, altura: 8 }, { n: 2, largura: p, altura: 8 }, { n: 3, largura: l, altura: 8 }],
+        [{ n: 1, largura: colunas - p - l, altura: TOPO }, { n: 2, largura: p, altura: TOPO }, { n: 3, largura: l, altura: TOPO }],
         [{ n: 4, largura: semana, altura: meio }, { n: 5, largura: colunas - semana, altura: meio }],
         [{ n: 6, largura: colunas - controlos, altura: fim - consola }, { n: 7, largura: controlos, altura: fim - consola }],
         ...(consola ? [[{ n: 8, largura: colunas, altura: consola }]] : [])

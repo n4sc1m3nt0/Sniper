@@ -31,7 +31,7 @@ class Entrada extends EventEmitter {
     read() { const d = this.dados; this.dados = null; return d; }
     setEncoding() {} setRawMode() {} resume() {} pause() {} ref() {} unref() {}
 }
-/** Corre a CLI com credenciais em falta (o primeiro arranque) e o ficheiro «vistas» numa pasta própria; carrega nas teclas e sai com `q`. */
+/** Corre a CLI com credenciais em falta (o primeiro arranque) e o ficheiro «vistas» numa pasta própria; carrega nas teclas e sai com Ctrl+C. */
 const corre = async ({ argv = [], teclas = [], pasta }) => {
     const stdout = new Saida(), stdin = new Entrada();
     const caminho = join(pasta, NOME_DO_FICHEIRO);
@@ -45,7 +45,7 @@ const corre = async ({ argv = [], teclas = [], pasta }) => {
     await espera(80);
     const inicio = semCor(stdout.escrito);
     for (const t of teclas) { stdin.escrever(t); await espera(40); }
-    stdin.escrever('q');
+    stdin.escrever('\u0003'); await new Promise(r => setTimeout(r, 40)); stdin.escrever('\u0003');
     await execucao;
     return { inicio, caminho };
 };
@@ -86,7 +86,7 @@ test('C5.5h: percorrer as quatro páginas até ao fim também grava «já vi»',
     rmSync(pasta, { recursive: true, force: true });
 });
 
-test('C5.5h: sair com `q` nas boas-vindas não conta como «já vi» (não as viu)', async () => {
+test('C5.5h: sair com Ctrl+C nas boas-vindas não conta como «já vi» (não as viu)', async () => {
     const pasta = pastaNova();
     const { inicio, caminho } = await corre({ teclas: [], pasta });
     assert.match(inicio, /Bem-vindo ─/);

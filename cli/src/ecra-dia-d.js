@@ -5,7 +5,8 @@
 // do agendador. Também já não diz se «o agendador está a correr»: o `inscrever-agora` não escreve o estado que a CLI lê. Só leitura: não instala, não lança
 // nem escreve nada. Os alvos chegam do anfitrião (só o dia e a hora, D173). A automação para Linux e Windows (`docs/PLANO-VARIOS-SISTEMAS.md`) fica para depois do site.
 import { createElement as h } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text } from 'ink';
+import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Corpo } from './pecas.js';
 import { Tecla, linha, titulo } from './ecra-ensaio.js';
@@ -68,17 +69,16 @@ export function EcraDiaD({ modo, hora, colunas, linhas, plano }) {
             h(Box, { key: 'sp2', paddingX: 1 }, h(Text, null, ' ')),
             ...numerados.map((p, i) => linha(`p${i}`, i === 0 ? T.texto : T.secundario, p))
         ] }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }), h(Tecla, { tecla: 'q', texto: 'sair' }))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sair' }))));
 }
 
 /**
- * O ecrã com as teclas: Esc volta (às Configurações, pelo anfitrião) e `q` sai. Não há campo nem processo.
- * @param {{ aoTerminar: () => void, aoSair?: () => void } & Parameters<typeof EcraDiaD>[0]} props
+ * O ecrã com as teclas: Esc volta (às Configurações, pelo anfitrião). Não há campo nem processo.
+ * @param {{ aoTerminar: () => void } & Parameters<typeof EcraDiaD>[0]} props
  */
-export function FluxoDiaD({ aoTerminar, aoSair, ...resto }) {
-    useInput((entrada, chave) => {
+export function FluxoDiaD({ aoTerminar, ...resto }) {
+    useTeclas((_entrada, chave) => {
         if (chave.escape) aoTerminar();
-        else if (entrada === 'q') aoSair?.();
     });
     return h(EcraDiaD, resto);
 }

@@ -27,7 +27,7 @@ test('porConfigurar: Conta sem credenciais completas, Turmas com grupos por esco
 });
 
 const cartao = [{ nome: 'Conta', detalhe: 'carrega em c' }, { nome: 'Turmas', detalhe: 'c › Turmas' }];
-const quadro = (estado, colunas, linhas) => semCor(render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', '/', 'q']), colunas, linhas })).lastFrame());
+const quadro = (estado, colunas, linhas) => semCor(render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', '/', 'Ctrl+C']), colunas, linhas })).lastFrame());
 
 for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
     test(`o Estado com \`porConfigurar\` mostra o cartão a ${colunas}×${linhas} e o ecrã continua com ${linhas} linhas`, () => {

@@ -85,7 +85,7 @@ test('boas-vindas: honestas (D138): o ensaio entra no site real e não grava; na
     assert.match(t, /--arranque/);
     assert.match(t, /Enter começa/);
     assert.match(t, /s salta/);
-    assert.match(t, /q sair/);
+    assert.match(t, /Ctrl\+C sair/);
 });
 
 test('arranque: utilizador e palavra-passe só como «preenchido» ou «em falta», sem valores; diz onde ficam', () => {
@@ -108,19 +108,19 @@ test('arranque: sem `.env` diz que ainda não existe; incompleto manda copiar o 
     assert.match(ok, /✓ Palavra-passe +preenchida/);
 });
 
-test('encaminhamento: nas boas-vindas Enter continua, s salta, q e Esc saem (é o ecrã de base, como o estado); as outras teclas não fazem nada', () => {
+test('encaminhamento: nas boas-vindas Enter continua, s salta; as outras teclas não fazem nada', () => {
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'boas-vindas' }), 'continuar');
     assert.equal(acaoDaTecla({ tecla: 's', chave: {}, ecra: 'boas-vindas' }), 'saltar');
-    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'boas-vindas' }), 'sair');
-    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'boas-vindas' }), 'sair', 'R204 (D191, D225): o Esc já não é ignorado');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'boas-vindas' }), null);
+    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'boas-vindas' }), null, 'R569 (D503): só o Ctrl+C sai');
     for (const [tecla, chave] of [['?', {}], ['d', {}], ['/', {}], ['x', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'boas-vindas' }), null, tecla);
 });
 
-test('encaminhamento: no arranque Enter continua e q sai; o Esc volta às boas-vindas se houve, senão sai; o `s` e o resto não fazem nada', () => {
+test('encaminhamento: no arranque Enter continua; o Esc volta às boas-vindas, se houve; o `s` e o resto não fazem nada', () => {
     assert.equal(acaoDaTecla({ tecla: '', chave: { return: true }, ecra: 'arranque' }), 'continuar');
-    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'arranque' }), 'sair');
+    assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: 'arranque' }), null);
     assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque', comBoasVindas: true }), 'voltar-boas-vindas', 'R204 (D191, D225)');
-    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque' }), 'sair', 'sem boas-vindas atrás (--arranque) o Esc fecha, como no estado');
+    assert.equal(acaoDaTecla({ tecla: '', chave: { escape: true }, ecra: 'arranque' }), null, 'sem boas-vindas atrás (--arranque) não há para onde voltar');
     for (const [tecla, chave] of [['s', {}], ['?', {}], ['/', {}]]) assert.equal(acaoDaTecla({ tecla, chave, ecra: 'arranque' }), null, tecla);
 });
 

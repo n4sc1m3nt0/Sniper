@@ -85,7 +85,7 @@ test('FluxoTurmas: a roda não faz nada com a pergunta de saída aberta; fechado
     let saiu = 0;
     const instancia = render(h(FluxoTurmas, { modo: 'simulacao', hora: '14:32', proposta, colunas: 100, linhas: 30, rodaRef, gravar: () => ({ gravadas: 1 }), aoSair: () => { saiu += 1; } }));
     await esperar();
-    for (const t of [' ', '\r', 'q']) { instancia.stdin.write(t); await esperar(); }
+    for (const t of [' ', '\r', '\u001B']) { instancia.stdin.write(t); await esperar(); }
     const pergunta = instancia.lastFrame();
     assert.match(pergunta, /Enter/);
     rodaRef.current(1);

@@ -162,24 +162,24 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 
 | Ecrã | Como se abre | Como se sai | Quando não abre |
 | --- | --- | --- | --- |
-| Estado | é o ecrã de base | `q` ou Esc fecham a app | — |
+| Estado | é o ecrã de base | `Ctrl+C`, duas vezes, fecha a app (de qualquer ecrã; R569, D503) | — |
 | Ajuda | `?` no estado e nos detalhes | `?` ou Esc | — |
 | Detalhes | `d` no estado e na ajuda | `d` ou Esc | — |
-| Paleta | `/` no estado, na ajuda e nos detalhes (até à R557, `:`) | Esc (o `q` escreve na pesquisa) | — |
+| Paleta | `/` no estado, na ajuda e nos detalhes (até à R557, `:`) | Esc | — |
 | Comando | Enter na paleta, ou começar a caça às vagas (R558, D486) | Esc volta à paleta (da caça, ao estado); a correr, pergunta e o segundo Esc pára o comando | no `--demo` nada corre |
-| Turmas | Enter na linha Turmas das Configurações quando não há a tecla `i`, ou vindo do controlo manual dela (havendo, a linha abre o ecrã da tecla `i`: beta, decisão 23); sem tecla própria desde a R325 | Esc volta sem gravar; `q` fecha a app; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
-| Configurar | Enter nas turmas, sem proposta ou com ela ilegível | Esc volta às turmas (e pára o processo); `q` escreve no campo; depois do fim, `q` sai | sem lançador, ou perto da hora H |
-| Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
-| iA | `i` no estado, na ajuda e nos detalhes; Enter no estado (R334, A1, D316) | Esc volta (e pára o processo); `q` escreve no campo; sem campo nem processo, `q` sai | sem lançador, ou perto da hora H |
-| Automação | Enter na linha Automação das Configurações (sem tecla própria desde a R325) | Esc volta (menos a meio da ação); `q` escreve no campo | sem o agente do launchd |
-| Dia D | Enter na linha Automação das Configurações, fora do macOS (beta, decisão 22) | Esc volta às Configurações; `q` sai | no macOS (aí abre a Automação) |
-| Resultado | `r` no estado, na ajuda e nos detalhes | Esc volta; `q` sai | no `--demo` |
-| Caça às vagas | `v` no resultado | Esc volta ao resultado; `q` escreve no campo | perto da hora H |
-| Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; `q` fecha a app; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
-| Vagas depois da hora H | Enter na linha Vagas das Configurações (R549, D478) | Esc volta às Configurações sem mudar nada; `q` escreve no campo | sem configuração, ou perto da hora H |
+| Turmas | Enter na linha Turmas das Configurações quando não há a tecla `i`, ou vindo do controlo manual dela (havendo, a linha abre o ecrã da tecla `i`: beta, decisão 23); sem tecla própria desde a R325 | Esc volta sem gravar; com respostas por gravar ambos perguntam antes (Enter sai, `n` fica) | sem proposta legível, ou perto da hora H (D160) |
+| Configurar | Enter nas turmas, sem proposta ou com ela ilegível | Esc volta às turmas (e pára o processo) | sem lançador, ou perto da hora H |
+| Ensaio | `e` no estado, na ajuda e nos detalhes | Esc volta (e pára o processo) | sem lançador, ou perto da hora H |
+| iA | `i` no estado, na ajuda e nos detalhes; Enter no estado (R334, A1, D316) | Esc volta (e pára o processo) | sem lançador, ou perto da hora H |
+| Automação | Enter na linha Automação das Configurações (sem tecla própria desde a R325) | Esc volta (menos a meio da ação) | sem o agente do launchd |
+| Dia D | Enter na linha Automação das Configurações, fora do macOS (beta, decisão 22) | Esc volta às Configurações | no macOS (aí abre a Automação) |
+| Resultado | `r` no estado, na ajuda e nos detalhes | Esc volta | no `--demo` |
+| Caça às vagas | `v` no resultado | Esc volta ao resultado | perto da hora H |
+| Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
+| Vagas depois da hora H | Enter na linha Vagas das Configurações (R549, D478) | Esc volta às Configurações sem mudar nada | sem configuração, ou perto da hora H |
 | Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
-| Boas-vindas | no primeiro arranque | quatro páginas (R326, U14a): Enter e → avançam, ← e Esc recuam; o Enter da última continua; `s` salta; `q` fecha (e o Esc, na primeira página) | — |
-| Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, Esc volta às boas-vindas (com `--arranque` fecha), `q` fecha | — |
+| Boas-vindas | no primeiro arranque | quatro páginas (R326, U14a): Enter e → avançam, ← e Esc recuam; o Enter da última continua; `s` salta | — |
+| Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, Esc volta às boas-vindas (com `--arranque` não faz nada) | — |
 
 ### O que falha hoje (lido no código, `acaoDaTecla` em `app.js`)
 
@@ -192,7 +192,7 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 ### D184: regras de navegação
 
 1. **Esc volta sempre um nível** e nenhum ecrã o ignora. No estado, Esc fecha a app.
-2. **`Ctrl+C` sai sempre, de qualquer ecrã**, também com um campo de texto aberto. Verificado na R177: o Ink já sai com `Ctrl+C` de todos os ecrãs (`exitOnCtrlC`), com o ensaio a correr incluído (o processo pára uma só vez); fixado em `cli/test/navegacao-ctrl-c.test.js`.
+2. **`Ctrl+C` sai sempre, de qualquer ecrã** (desde a R569, à segunda vez: D503), também com um campo de texto aberto. Verificado na R177: o Ink já sai com `Ctrl+C` de todos os ecrãs (`exitOnCtrlC`), com o ensaio a correr incluído (o processo pára uma só vez); fixado em `cli/test/navegacao-ctrl-c.test.js`.
 3. **O rodapé diz sempre como voltar e como sair**, e quando uma tecla não abre diz porquê (sem proposta, janela da hora H, sem agente).
 4. **Qualquer ecrã se abre e se fecha a qualquer momento, sem efeitos.** Nada grava, corre ou instala sem confirmação escrita; fechar nunca confirma nada.
 5. **Os ecrãs principais abrem-se de qualquer outro ecrã sem campo de texto aberto**, por tecla visível no rodapé, sem fechar primeiro.
@@ -224,6 +224,7 @@ O dono disse (2026-12-03) que a CLI ainda parece crua e primitiva: falta cor, a 
 ### Saída e voltar (D191; feito na R204 menos o aviso das turmas, U4b)
 
 - `Esc` volta um nível, em **todos** os ecrãs, incluindo as boas-vindas e o arranque (R204, D225): do arranque volta às boas-vindas; nas boas-vindas, ou no arranque aberto com `--arranque`, fecha a app como no estado (D184, regra 1, não muda).
+- **R569 (D503), em vigor:** só o `Ctrl+C` sai, em todos os ecrãs, e à segunda vez em três segundos (`cli/src/saida.js`). A primeira diz, no lugar do rodapé, o que se interrompe ou perde. As duas regras seguintes são as de antes.
 - `q` sai da app **só onde não se escreve texto**; nos campos de texto escreve uma letra e o rodapé diz-o pela ausência do `q`.
 - `Ctrl+C` sai sempre. O rodapé só o escreve onde o `q` não serve (campos de texto); nos outros, `q sair`.
 - Uma só palavra: **sair** (hoje há `fechar`, `sai` e `sair`).
@@ -275,7 +276,7 @@ Nenhuma destas palavras guarda ou grava: guardar e gravar são sempre o Enter (o
 - Formato `Sniper - <Ecrã>`, com os nomes do quadro `cli/src/mapa-ecras.js` (Estado, Ajuda, Detalhes, Paleta, Turmas, Ensaio, Automação, Configurações, Credenciais, Boas-vindas, Arranque); um teste falha se um ecrã não tiver título.
 - Em gravação real acrescenta « · GRAVAÇÃO REAL»; em simulação não acrescenta nada.
 - Escreve-se com `ESC ] 0 ; texto BEL` (janela e separador) quando o ecrã muda, só num terminal interativo; o texto vem só da tabela, nunca de ficheiros nem de dados.
-- À saída (`q`, `Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).
+- À saída (`Ctrl+C`, sinais, erro) repõe-se o título pelo mesmo caminho do modo de rato (D168) e da cor de fundo (D170). Por confirmar no Terminal.app (G-12).
 - Código (R200): `cli/src/titulo-janela.js` (`tituloDaJanela`, `sequenciaDoTitulo`, `GUARDAR_TITULO` = `CSI 22;0t`, `REPOR_TITULO` = `CSI 23;0t`); o `App` recebe `titulo.definir` e escreve-o quando o ecrã ou o modo mudam; a entrada guarda o título antes de desenhar e repõe-no no `finally`, depois do rato. Um ecrã que não esteja no quadro dá só «Sniper» (nunca se escreve o que vem de fora); um modo desconhecido mostra « · GRAVAÇÃO REAL». Testes: `cli/test/u2b-titulo-da-janela.test.js`.
 
 ## Cor do iA, controlos e rato (R264: D265 a D269, aceites na R266)

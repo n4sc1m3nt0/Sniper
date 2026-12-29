@@ -25,7 +25,7 @@ export const TECLAS = {
     i: 'iA (caminho principal)',  // R348 (A9, D315): o iA é o caminho principal; antes dizia «autopiloto (lê a lista de UCs)'
     r: 'resultado e caça às vagas',
     c: 'configurações',
-    q: 'sair (o bot continua)'
+    'Ctrl+C': 'sair (o bot continua)'
 };
 
 /** R334 (A1, D316): as teclas da ajuda; o Enter do estado abre o iA quando o iA está disponível (a tecla `i` viva) e fora da hora H, e senão o detalhe do alvo, como em `acaoDaTecla`.
@@ -35,7 +35,7 @@ export function teclasDaAjuda({ teclas, janela = false, semDados = false, botACo
     const comIA = teclas.has('i') && !janela;
     const enter = comPassos ? 'escolhe o alvo; no estado o Enter abre os passos por fazer' : comIA ? 'escolhe o alvo; no estado o Enter abre o iA' : null;
     // Decisão 29 (R470): «(o bot continua)» só com o bot a correr, como no rodapé (Beta E1).
-    return Object.entries(TECLAS).filter(([t]) => t === '1–8' || t === 'Tab' || teclas.has(t)).map(([t, nome]) => [t, t === '↑↓' && enter ? enter : t === 'q' && !botACorrer ? 'sair' : nome]);
+    return Object.entries(TECLAS).filter(([t]) => t === '1–8' || t === 'Tab' || teclas.has(t)).map(([t, nome]) => [t, t === '↑↓' && enter ? enter : t === 'Ctrl+C' && !botACorrer ? 'sair' : nome]);
 }
 
 /** A frase do modo, honesta (D90): a simulação nunca grava; a gravação real grava na conta do dono. */
@@ -63,8 +63,8 @@ const COLUNA_DO_TERMO = 12;
 /** O desenho compacto só leva o glossário quando sobra espaço: o conteúdo cheio (oito teclas, `Esc` e o rato) tem 23 linhas, o glossário 7 (branco, título e cinco termos) e fica uma de folga. */
 const LINHAS_COMPACTAS_COM_GLOSSARIO = 23 + 7 + 1;
 
-/** C5.5i-2b (AC-U8): a largura do rótulo da tecla, igual para todas (a «Rato» cabe com um espaço), para as descrições começarem na mesma coluna. */
-const COLUNA_DA_TECLA = 5;
+/** C5.5i-2b (AC-U8): a largura do rótulo da tecla, igual para todas (a «Ctrl+C» cabe com um espaço), para as descrições começarem na mesma coluna. */
+const COLUNA_DA_TECLA = 7;
 const FECHA_A_AJUDA = 'fecha a ajuda'; // o texto do Esc no desenho compacto, guardado à parte porque o teste do vocabulário do Esc (D304) lê os pares escritos à letra
 
 /** O painel da direita nos ecrãs largos (R216, U6h): as teclas, cada uma com a descrição partida por nós em linhas (`quebrarEmLinhas`, C5.5i-2b), todas à mesma coluna e sem o espaço a mais do `wrap` do Ink. */
@@ -79,7 +79,7 @@ function PainelDasTeclas({ teclas, janela = false, comRato = false, semDados = f
 }
 
 /** @param {{ modo: string, hora?: string, colunas: number, linhas: number, teclas?: Set<string>, janela?: boolean, comRato?: boolean, semDados?: boolean, botACorrer?: boolean }} props */
-export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', '/', 'q', '↑↓']), janela = false, comRato = false, semDados = false, botACorrer = true }) {
+export function EcraAjuda({ modo, hora = '', colunas, linhas, teclas = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓']), janela = false, comRato = false, semDados = false, botACorrer = true }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R216 (U6h): duas colunas, como o estado, as turmas e os outros

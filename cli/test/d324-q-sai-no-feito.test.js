@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// D324 (R342): no ecrã «feito» do iA, sem campo à espera de «sim», o rodapé diz `q sair`; a tecla tem de fazer o que o rodapé promete (regra da U11).
+// D324 (R342): no ecrã «feito» do iA, sem campo à espera de «sim», o rodapé diz como sair. R569 (D503): só o Ctrl+C sai, tratado pela app; o `q` não faz nada.
 // Com o campo do modo aberto o rodapé diz `Ctrl+C sair` e o `q` é uma letra do campo. Os lançadores e a escrita são falsos (regras 1 e 2).
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -37,13 +37,13 @@ async function ateAoFeito({ modoEnv }) {
     return { quadro, premir, escrever, sai: () => sai };
 }
 
-test('«feito» sem campo (DRY_RUN=true já escrito): o rodapé diz `q sair` e o `q` sai', async () => {
+test('«feito» sem campo (DRY_RUN=true já escrito): o rodapé diz `Ctrl+C sair` e o `q` não faz nada', async () => {
     const t = await ateAoFeito({ modoEnv: 'simulacao-escrita' });
     assert.match(t.quadro(), /Configuração guardada/);
-    assert.match(t.quadro(), /q sair/);
+    assert.match(t.quadro(), /Ctrl\+C sair/);
     assert.equal(t.sai(), 0);
     await t.premir('q');
-    assert.equal(t.sai(), 1, 'o rodapé promete `q sair`: a tecla tem de sair');
+    assert.equal(t.sai(), 0, 'R569 (D503): só o Ctrl+C sai');
 });
 
 test('«feito» com o campo do modo aberto: o rodapé diz Ctrl+C e o `q` é uma letra do campo, não sai', async () => {
@@ -54,11 +54,11 @@ test('«feito» com o campo do modo aberto: o rodapé diz Ctrl+C e o `q` é uma 
     assert.equal(t.sai(), 0, 'com o campo aberto o `q` não sai');
 });
 
-test('«feito» depois de escrever DRY_RUN=true: o campo fecha, o rodapé volta a `q sair` e o `q` sai', async () => {
+test('«feito» depois de escrever DRY_RUN=true: o campo fecha, o `q` continua sem sair', async () => {
     const t = await ateAoFeito({ modoEnv: 'gravacao' });
     await t.escrever('sim'); await t.premir(ENTER);
     assert.match(t.quadro(), /Simulação escrita no \.env/);
-    assert.match(t.quadro(), /q sair/);
+    assert.match(t.quadro(), /Ctrl\+C sair/);
     await t.premir('q');
-    assert.equal(t.sai(), 1);
+    assert.equal(t.sai(), 0);
 });

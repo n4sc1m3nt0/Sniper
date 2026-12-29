@@ -3,7 +3,8 @@
 // A palavra-passe só existe numa referência e como argumento de `escrever`: nunca vai para o estado do React nem é desenhada (nem asteriscos nem a contagem),
 // e é apagada ao entregar, ao cancelar e ao desmontar. Uma mensagem de erro nunca se mostra, só um código de formato seguro.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { Box, Text, useInput, usePaste } from 'ink';
+import { Box, Text, usePaste } from 'ink';
+import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { Rodape, branco, secao, linha } from './ecra-arranque.js';
@@ -118,7 +119,7 @@ export function FluxoCredenciais({ modo, hora, credenciais, escrever, aoTerminar
             if (limpo) { editar(inserir, limpo); definirColado(true); }
         }
     }, { isActive: editavel });
-    useInput((entrada, tecla) => {
+    useTeclas((entrada, tecla) => {
         if (passo === 'confirmar') { if (tecla.return) definirPasso('utilizador'); else if (tecla.escape) cancelar(); return; }
         if (passo === 'feito') { if (tecla.return || tecla.escape) aoTerminar(true); return; }
         if (passo === 'erro') { if (tecla.return || tecla.escape) cancelar(); return; }

@@ -3,7 +3,8 @@
 // e a tecla `e` no anfitrião são a T5b (R170): `FluxoEnsaio`, no fim deste ficheiro. Substitui o `ecra-ensaio.js` do estilo antigo (que sai na T8).
 // As linhas do registo vêm do site: já chegam limpas de escapes e controlos (`limparLinha`, no lançador).
 import { createElement as h, useEffect, useReducer, useRef } from 'react';
-import { Box, Text, useInput, usePaste } from 'ink';
+import { Box, Text, usePaste } from 'ink';
+import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
@@ -91,7 +92,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
     const teclas = [...(bloqueio ? [['Esc', 'volta']]
         : fase === 'aviso' ? [['Enter', 'corre (só com sim)'], ['Esc', 'volta']]
-            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), fase === 'a-correr' || fase === 'aviso' ? ['Ctrl+C', 'sair'] : ['q', 'sair']]; // U11b (R308): sem campo nem processo, o `q` sai // D184 (R178): o `q` escreve no campo, por isso o rodapé diz como sair
+            : fase === 'a-correr' ? [['Esc', 'cancela e volta']] : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
     const comTotais = fase === 'fim' && !bloqueio && !fim?.erro && !fim?.sinal && fim?.codigo === 0 && Boolean(resumoDoEnsaio(registo).totais);
     const comPainel = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && !bloqueio && (fase === 'aviso' || comTotais); // R215 (U6g): o registo, o erro e o bloqueio precisam da largura toda
     const esq = comPainel ? colunas - PAINEL_DA_DIREITA : colunas;
@@ -113,7 +114,7 @@ export function EcraEnsaio({ modo, hora, colunas, linhas, fase, bloqueio = null,
  * Um erro ao lançar mostra só «Não foi possível arrancar» (nunca a mensagem, que pode trazer caminhos).
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, semMovimento?: boolean }} props
  */
-export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoSair, semMovimento = false }) {
+export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, semMovimento = false }) {
     const e = useRef({ fase: 'aviso', texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: e.current.fase === 'a-correr' && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -139,14 +140,14 @@ export function FluxoEnsaio({ modo, hora, colunas, linhas, bloqueio = null, lanc
     };
     const aplicar = estado => { e.current.texto = estado.t; e.current.cursor = estado.c; redesenhar(); };
     usePaste(colado => { const s = e.current; if (s.fase === 'aviso' && !bloqueio) aplicar(colarVisivel({ t: s.texto, c: s.cursor }, colado, 20)); }, { isActive: e.current.fase === 'aviso' && !bloqueio });
-    useInput((entrada, chave) => {
+    useAvisoDeSaida(() => (e.current.fase === 'a-correr' ? 'o ensaio pára' : null));
+    useTeclas((entrada, chave) => {
         const s = e.current;
         if (chave.escape) {
             if (s.fase === 'a-correr') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
             aoTerminar();
             return;
         }
-        if (entrada === 'q' && (bloqueio || s.fase === 'fim') && aoSair) { aoSair(); return; } // U11b (R308): sem campo nem processo, o `q` sai
         if (s.fase !== 'aviso' || bloqueio) return;
         if (chave.return) { if (s.texto.trim().toLowerCase() === PEDIDO_DO_SIM) iniciar(); return; }
         const novo = editarComTecla({ t: s.texto, c: s.cursor }, entrada, chave, { maximo: 20 });

@@ -63,8 +63,8 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
         assert.deepEqual(ys, ys.map((_, i) => ys[0] + i), 'linhas seguidas');
         const rodape = regioes.filter(r => !/^(?:alvo|painel|controlo):/.test(r.id));
         const y = quadro.length - quadro.slice().reverse().findIndex(l => l.trim() !== '');
-        const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: true, largura: colunas - 4 });
-        assert.deepEqual(rodape.map(r => r.id), teclas.map(([t]) => t).filter(t => t !== 'q' && t !== '↑↓'), 'as teclas clicáveis, pela ordem do rodapé');
+        const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: true, largura: colunas - 2 });
+        assert.deepEqual(rodape.map(r => r.id), teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓'), 'as teclas clicáveis, pela ordem do rodapé');
         for (const regiao of rodape) {
             const [, nome] = teclas.find(([t]) => t === regiao.id);
             assert.equal(regiao.y, y, 'na linha do rodapé');
@@ -117,7 +117,7 @@ test('a App entrega ao aoRato, com o evento, as regiões medidas (alvos e rodap�
     const ids = recebidos[0].regioes.map(r => r.id);
     assert.ok(ids.includes('alvo:0'), 'a primeira linha da lista');
     assert.ok(ids.includes('?') && ids.includes('d'), 'as teclas do rodapé');
-    assert.ok(!ids.includes('q') && !ids.includes('↑↓'), 'sair e as setas nunca');
+    assert.ok(!ids.includes('Ctrl+C') && !ids.includes('↑↓'), 'sair e as setas nunca');
     assert.equal(instancia.lastFrame(), antes, 'o clique não mudou nada no ecrã (U12d)');
     cleanup();
 });

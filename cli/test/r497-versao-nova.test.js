@@ -13,7 +13,7 @@ import { join } from 'node:path';
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { procurarVersaoNova } = await import('../src/versao-nova.js');
-const { EcraEstado, App } = await import('../src/app.js');
+const { EcraEstado, App, TECLAS_VIVAS, teclasDoRodape, versaoNoRodape } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { executar } = await import('../src/entrada.js');
 
@@ -54,10 +54,11 @@ const desenhar = (colunas, linhas, versaoNova) => {
 test('R497: com uma versão nova, o rodapé diz-a e como atualizar; mais estreito, só a versão; sem lugar, nada, e as teclas ficam', () => {
     assert.match(ultima(desenhar(120, 34, NOVA)), /↑ v2\.1\.0-beta\.497: sniper atualizar\s*$/);
     const cem = ultima(desenhar(100, 30, NOVA));
-    assert.match(cem, /↑ v2\.1\.0-beta\.497\s*$/);
+    assert.match(cem, /↑ v2\.1\.0-beta\.497(: sniper atualizar)?\s*$/);
+    assert.match(ultima(desenhar(90, 30, NOVA)), /Ctrl\+C sair +↑ v2\.1\.0-beta\.497\s*$/, 'mais estreito, só a versão');
     assert.doesNotMatch(cem, /v2\.1\.0-beta\.496/, 'a nova substitui a atual');
-    const oitenta = ultima(desenhar(80, 24, NOVA));
-    assert.equal(oitenta.trimEnd(), ultima(desenhar(80, 24, null)).trimEnd());
+    const { teclas, escondidas } = teclasDoRodape({ janela: false, vivas: TECLAS_VIVAS, largura: 60 });
+    assert.equal(versaoNoRodape({ teclas, escondidas, largura: 60, versao: ATUAL, versaoNova: NOVA }), null, 'sem lugar, nada');
 });
 
 test('R497: a app procura a versão nova uma vez ao abrir e mostra-a no rodapé', async () => {

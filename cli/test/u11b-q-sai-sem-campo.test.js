@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
-// R308 (U11b, A2 da auditoria R306): onde o ecrã não tem campo de texto nem processo a correr, `q` sai (como nas turmas e nas configurações) e o rodapé di-lo;
+// R308 (U11b, A2 da auditoria R306): a regra era «sem campo nem processo, o `q` sai»; a R569 (D503) acabou com ele, e só o Ctrl+C sai (`saida.js`);
 // com o campo do «sim» ou com o processo a correr, `q` não faz nada (escreve no campo; o Esc cancela). Lançadores falsos: nada de rede nem de processos.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -42,21 +42,20 @@ for (const [nome, Fluxo] of [['autopiloto', FluxoAutopiloto], ['ensaio', FluxoEn
         } finally { n.a.unmount(); }
     });
 
-    test(`${nome}: depois do fim, o \`q\` sai e o rodapé diz «q sair»`, async () => {
+    test(`${nome}: depois do fim, o \`q\` não faz nada e o rodapé diz «Ctrl+C sair»`, async () => {
         const m = montar(Fluxo);
         try {
             await m.correr();
             m.f.pedido.aoFim({ codigo: 1, sinal: null });
             await esperar();
-            assert.match(m.ultima(), /q sair/);
+            assert.match(m.ultima(), /Ctrl\+C sair/);
             await m.premir('q');
-            assert.equal(m.c.sair, 1);
-            assert.equal(m.c.terminar, 0);
+            assert.equal(m.c.sair + m.c.terminar, 0);
         } finally { m.a.unmount(); }
     });
 }
 
-test('autopiloto: na escolha das UCs o `q` sai e o rodapé di-lo', async () => {
+test('autopiloto: na escolha das UCs o `q` não sai e o rodapé diz o Ctrl+C', async () => {
     const m = montar(FluxoAutopiloto);
     try {
         await m.correr();
@@ -64,8 +63,8 @@ test('autopiloto: na escolha das UCs o `q` sai e o rodapé di-lo', async () => {
         m.f.pedido.aoFim({ codigo: 0, sinal: null });
         await esperar();
         assert.match(m.quadro(), /Espaço/);
-        assert.match(m.ultima(), /q sair/);
+        assert.match(m.ultima(), /Ctrl\+C sair/);
         await m.premir('q');
-        assert.equal(m.c.sair, 1);
+        assert.equal(m.c.sair + m.c.terminar, 0);
     } finally { m.a.unmount(); }
 });

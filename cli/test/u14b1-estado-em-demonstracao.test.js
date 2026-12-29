@@ -19,7 +19,7 @@ const ESC = '\u001B';
 const REAL = { ...ESTADOS_DEMO.find(e => e.id === 'sem-dados'), alvos: [{ nome: 'UC Real Inventada', simbolo: '○', estado: 'em mira', detalhe: 'x' }], contagem: '0/1' };
 
 const estadoDemo = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), demonstracao: true };
-const quadro = (estado, extra = {}) => semCor(render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', '/', 'q']), colunas: 100, linhas: 30, ...extra })).lastFrame());
+const quadro = (estado, extra = {}) => semCor(render(h(EcraEstado, { estado, vivas: new Set(['?', 'd', '/', 'Ctrl+C']), colunas: 100, linhas: 30, ...extra })).lastFrame());
 
 test('o Estado com `demonstracao` mostra a marca «DEMONSTRAÇÃO» no cabeçalho; sem ela, não', () => {
     assert.match(quadro(estadoDemo), /DEMONSTRAÇÃO/);

@@ -1,7 +1,8 @@
 // R549 (D478): o ecrã da linha Vagas das Configurações: o que o sniper faz, depois da hora H, com as UCs que ficaram por inscrever. O Enter grava a
 // opção escolhida; a de inscrever sozinho pede o «sim» escrito, como tudo o que pode gravar no site. O ecrã não lê nem escreve: quem o faz vem por parâmetro.
 import { createElement as h, useState } from 'react';
-import { Box, Text, useInput } from 'ink';
+import { Box, Text } from 'ink';
+import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, comIA, Corpo } from './pecas.js';
 import { Tecla, linha } from './ecra-ensaio.js';
@@ -40,7 +41,7 @@ export function reduzirDepois(e, { tecla, chave }) {
 
 /** @param {{ modo: string, hora: string, colunas: number, linhas: number, atual: string | null, estado: any, erro?: string | null }} props */
 export function EcraDepoisDaHoraH({ modo, hora, colunas, linhas, atual, estado, erro = null }) {
-    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas, q: false });
+    if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const branco = chave => linha(chave, T.texto, ' ');
     const real = modo === 'gravacao';
@@ -68,14 +69,14 @@ export function EcraDepoisDaHoraH({ modo, hora, colunas, linhas, atual, estado, 
             ...corpo,
             ...(erro ? [branco('sp3'), h(Box, { key: 'erro', paddingX: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, textoDoErro(erro)))] : [])
         ] }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta sem mudar' }), h(Tecla, { tecla: 'Enter', texto: 'guarda' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sai' }))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Tecla, { tecla: 'Esc', texto: 'volta sem mudar' }), h(Tecla, { tecla: 'Enter', texto: 'guarda' }), h(Tecla, { tecla: 'Ctrl+C', texto: 'sair' }))));
 }
 
 /** @param {{ atual: string | null, gravar: (valor: string) => unknown, aoTerminar: () => void, [outro: string]: any }} props `aoTerminar`: volta às Configurações, tenha gravado ou não */
 export function FluxoDepoisDaHoraH({ atual, gravar, aoTerminar, ...resto }) {
     const [estado, definirEstado] = useState(() => estadoInicial(atual));
     const [erro, definirErro] = useState(/** @type {string | null} */ (null));
-    useInput((tecla, chave) => {
+    useTeclas((tecla, chave) => {
         if (chave.escape) { aoTerminar(); return; }
         definirErro(null);
         const seguinte = reduzirDepois(estado, { tecla, chave });

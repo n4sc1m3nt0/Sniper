@@ -92,7 +92,7 @@ test('com a pergunta de saída aberta o clique não faz nada: não confirma (nã
     await esperar();
     instancia.stdin.write('\r');
     await esperar();
-    instancia.stdin.write('q');
+    instancia.stdin.write('\u001B');
     await esperar();
     const pergunta = instancia.lastFrame();
     assert.match(pergunta, /Enter/, 'a pergunta está aberta');
