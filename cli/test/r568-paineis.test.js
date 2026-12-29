@@ -38,7 +38,7 @@ test('568: os painéis enchem o ecrã, sem buracos nem sobreposições, em qualq
     }
 });
 
-test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a largura do terminal e o rodapé fica na última (parte 3)', () => linhasInteiras(PARTES_DAS_LINHAS[2]));
+test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a largura do terminal e o rodapé fica na última (parte 5)', () => linhasInteiras(PARTES_DAS_LINHAS[4]));
 
 test('568: o que o núcleo não sabe diz-se; nenhum painel inventa', () => {
     const q = desenhar(juntarPainel(porId('sem-dados'), null));

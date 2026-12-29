@@ -23,8 +23,8 @@ const JANELAS = [[80, 24], [90, 28], [99, 40], [100, 30], [107, 32], [115, 33], 
 export const CONSOLA = Array.from({ length: 200 }, (_, i) => `[03/02/2027, 14:0${i % 10}:12] Faltam ${134 - i}.0 minutos. A verificar de novo em 30s...`);
 
 /** Cada parte corre num ficheiro: juntas são todos os estados. */
-export const PARTES_DAS_LINHAS = [['espera', 'incerta'], ['terminou-real', 'verificacao'], ['sem-dados']];
-export const ESTADOS_DAS_MOLDURAS = ['espera', 'incerta', 'sem-dados'], PARTES_DAS_MOLDURAS = [['espera'], ['incerta'], ['sem-dados']];
+export const PARTES_DAS_LINHAS = [['espera'], ['incerta'], ['terminou-real'], ['verificacao'], ['sem-dados']];
+export const ESTADOS_DAS_MOLDURAS = ['espera', 'incerta', 'sem-dados'], PARTES_DAS_MOLDURAS = [['espera', 0], ['espera', 1], ['incerta', 0], ['incerta', 1], ['sem-dados', 0, 1]];
 
 /** As molduras têm de fechar: cada linha do corpo com a largura toda, e cada canto com o seu par por baixo ou por cima. */
 export function moldurasCertas(quadro, colunas, onde) {
@@ -70,9 +70,9 @@ export function algarismosLargos(parte, partes) {
     }
 }
 
-/** R573: as molduras fecham em qualquer largura de 80 a 240. @param {string[]} ids */
-export function moldurasEmTodasAsLarguras(ids) {
-    for (const [k, id] of ESTADOS_DAS_MOLDURAS.entries()) if (ids.includes(id)) for (let c = 80 + k; c <= 240; c += 3) for (const l of [24, 33, 47, 62]) {
+/** R573: as molduras fecham em qualquer largura de 80 a 240. Cada parte é um estado e as metades das larguras que lhe cabem. @param {any[]} parte */
+export function moldurasEmTodasAsLarguras([estado, ...metades]) {
+    for (const [k, id] of ESTADOS_DAS_MOLDURAS.entries()) if (id === estado) for (let c = 80 + k; c <= 240; c += 3) if (metades.includes(Math.floor((c - 80) / 3) % 2)) for (const l of [24, 33, 47, 62]) {
         const q = naLargura(estadoDe(id), c, l, { consola: c % 2 ? CONSOLA : undefined });
         assert.equal(q.split('\n').length, l, `${id} ${c}×${l}`); moldurasCertas(q, c, `${id} ${c}×${l}`);
     }

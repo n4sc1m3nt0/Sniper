@@ -8,7 +8,8 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Cor conforme o tempo de resposta:** cada coluna tem a cor do tempo que mostra, verde até 100 ms, amarelo por volta dos 450 ms e vermelho a partir de 2000 ms, com 17 tons. Os limites são fixos, por isso a mesma cor diz sempre o mesmo. Os valores da escala e a última resposta usam as mesmas cores.
 - **Legenda da cor** nos painéis largos, no lugar do «Gráfico 0 a 150 ms», que a escala já diz.
 - **Demonstração e imagens do site** regeneradas a partir da mesma CLI.
-- **Corrido:** `npm run check` (2287 testes na raiz mais 37 de ponta a ponta, tipos e cobertura), os 1771 da `cli/`, a cobertura da `cli/` (74 ficheiros no mínimo), 448 combinações de ecrã, estado e janela sem molduras abertas, a demonstração do site a 1280 e a 375 pontos de largura, e 7 erros postos de propósito, todos apanhados.
+- **Testes mais repartidos:** a comparação da hora H do site com a CLI e as verificações das linhas e das molduras correm em mais ficheiros, com as mesmas combinações, para ficarem longe do limite de 60 segundos na máquina do CI.
+- **Corrido:** `npm run check` (2287 testes na raiz mais 37 de ponta a ponta, tipos e cobertura), os 1775 da `cli/`, a cobertura da `cli/` (74 ficheiros no mínimo), 448 combinações de ecrã, estado e janela sem molduras abertas, a demonstração do site a 1280 e a 375 pontos de largura, e 7 erros postos de propósito, todos apanhados.
 - **Não corrido:** o aspeto no Terminal.app e uma corrida no InforEstudante real, de onde virão os tempos para confirmar os limites da cor.
 
 ## Round 573 — painéis cheios e alinhados em qualquer janela, e o gráfico da ligação com o que se mediu (v2.1.0-beta.573)

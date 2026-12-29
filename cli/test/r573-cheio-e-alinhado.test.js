@@ -68,7 +68,7 @@ test('573: em todas as larguras os dias são iguais, cada bloco começa por baix
     }
 });
 
-test('573: em qualquer largura de 80 a 240 as molduras fecham, com e sem consola (parte 3)', () => moldurasEmTodasAsLarguras(PARTES_DAS_MOLDURAS[2]));
+test('573: em qualquer largura de 80 a 240 as molduras fecham, com e sem consola (parte 5)', () => moldurasEmTodasAsLarguras(PARTES_DAS_MOLDURAS[4]));
 
 test('573: numa janela grande nenhum painel fica com mais de duas linhas por encher', () => {
     for (const l of [58, 62, 66, 70]) { const p = painelDe(semCor(cru(estadoDe('espera'), 216, l)), 'Vagas'); if (/Turmas lidas/.test(p.texto)) assert.equal(vaziasNoFim(p), 0, `Vagas a 216×${l} acaba na última linha`); }
