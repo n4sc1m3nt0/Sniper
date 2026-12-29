@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.573 (round 573)
+**Current version:** v2.1.0-beta.574 (round 574)
+
+**Last updated (round 574):** **Escala em ms e cor do verde ao vermelho no gráfico da ligação**, a pedido do dono: os valores da escala ficam à esquerda e cada coluna tem a cor do tempo que mostra (`corDaResposta` e `escalaDoGrafico` em `cli/src/curva.js`). O site e a maquete foram regenerados. Decisão nova: D508. **Por confirmar:** o aspeto no Terminal.app e os limites da cor com os tempos do InforEstudante real. **Open decisions (R574): nenhuma.** **Próxima tarefa:** o que o dono pedir (publicar as rondas 566 a 574 e o site é dele).
 
 **Last updated (round 573):** **Painéis cheios e alinhados em qualquer janela, e o gráfico da ligação com o que se mediu**, a pedido do dono: uma só cor e os tempos medidos no gráfico, os dias da semana todos da mesma largura, e as janelas grandes sem vazios (um ecrã aberto fica em baixo e os painéis ao vivo por cima, em `cli/src/faixa.js`). O site e a maquete foram regenerados. Decisão nova: D507. **Por confirmar:** o aspeto no Terminal.app e uma inscrição real com os ecrãs novos. **Open decisions (R573): nenhuma.** O dono aceitou baixar os mínimos de ramos cobertos do `app.js` (678 para 526) e do `curva.js` (40 para 27), e enviar as rondas 569 a 573. **Próxima tarefa:** o que o dono pedir (publicar as rondas 566 a 573 e o site é dele).
 

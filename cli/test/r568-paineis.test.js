@@ -325,7 +325,7 @@ test('568: as vagas de uma cadeira são as da turma com menos; o que não se con
     const e = comPainel('espera'), p = e.painel;
     const sem = juntarPainel(porId('espera'), { ...p, cadeiras: p.cadeiras.map(c => ({ ...c, escolhas: c.escolhas.map(x => ({ ...x, vagas: null })) })), aoVivo: { ...p.aoVivo, ligacao: { ...p.aoVivo.ligacao, ultimaMs: null, medianaMs: null } } });
     const q = desenhar(sem, { colunas: 140, linhas: 45 });
-    assert.match(q, /Resposta +sem dados/); assert.doesNotMatch(q, /NaN|null|undefined/); assert.doesNotMatch(q, /\b0 ms/);
+    assert.match(q, /Resposta +sem dados/); assert.doesNotMatch(q, /NaN|null|undefined/); assert.doesNotMatch(q, /(?:Resposta|Mediana) +0 ms/);
     const linha = q.split('\n').find(l => /○ ProII /.test(l)); assert.match(linha, /em mira +– /, 'vagas por ler');
 });
 

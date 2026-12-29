@@ -5,7 +5,7 @@ import { createElement as h } from 'react';
 import { painelDe } from './ajudas/paineis.js';
 import { CONSOLA, PARTES_DAS_MOLDURAS, moldurasCertas, moldurasEmTodasAsLarguras } from './ajudas/varrimentos.js';
 
-// R573 (D507): o gráfico da ligação numa só cor e com o que se mediu; a semana e as molduras alinhadas em todas as janelas; e nenhuma janela grande com meio ecrã vazio.
+// R573 (D507): o gráfico da ligação com o que se mediu (a cor está na R574); a semana e as molduras alinhadas em todas as janelas; e nenhuma janela grande com meio ecrã vazio.
 process.env.FORCE_COLOR = '3';
 const { render, renderToString } = await import('ink');
 const { App, EcraEstado, TECLAS_VIVAS, paineisAVista } = await import('../src/app.js');
@@ -14,7 +14,6 @@ const { juntarPainel, painelDeDemonstracao, respostasDeExemplo } = await import(
 const { NOMES_DOS_PAINEIS, colunasDosAlvos, planoBQueCabe } = await import('../src/paineis.js');
 const { curva, topoDaEscala } = await import('../src/curva.js');
 const { semanaEmBlocos } = await import('../src/grelha.js');
-const { ASPETO: T } = await import('../src/aspeto.js');
 const { Sequencia } = await import('../src/paineis-de-voo.js');
 const motor = await import('../../site/src/demonstracao/motor.mjs');
 const { alturaSeguinte, filasDaFaixa, maximoDoEcra } = await import('../src/faixa.js');
@@ -24,13 +23,6 @@ const estadoDe = (id, mais = {}) => { const e = { ...ESTADOS_DEMO.find(x => x.id
 const cru = (estado, colunas, linhas, props = {}) => renderToString(h(EcraEstado, { estado, colunas, linhas, vivas: VIVAS, ...props }), { columns: colunas });
 /** As linhas em branco no fim do que um painel escreve. */
 const vaziasNoFim = p => { let k = 0; while (k < p.linhas.length && !p.linhas.at(-1 - k).trim()) k++; return k; };
-
-test('573: o gráfico da ligação tem uma só cor, do princípio ao fim', () => {
-    for (const id of ['espera', 'terminou']) for (const [c, l] of [[100, 30], [120, 36], [216, 62]]) {
-        const cores = new Set([...cru(estadoDe(id), c, l).matchAll(/((?:\u001B\[[0-9;]*m)*)[\u2801-\u28FF]+/gu)].map(m => /38;2;[\d;]+/.exec(m[1])?.[0]).filter(Boolean));
-        assert.deepEqual([...cores], [`38;2;${[1, 3, 5].map(i => parseInt(T.dados.slice(i, i + 2), 16)).join(';')}`], `${id} ${c}×${l}`);
-    }
-});
 
 test('573: o gráfico passa pelas respostas medidas, sem médias, e a escala começa no zero', () => {
     const altura = (linhas, coluna) => linhas.reduce((n, l) => n + ([...l][coluna] === ' ' ? 0 : ([...l][coluna].codePointAt(0) & 0xFF).toString(2).replace(/0/g, '').length), 0) / 2;

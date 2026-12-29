@@ -8,7 +8,7 @@ import { alvosVisiveis } from './ecra-detalhes.js';
 import { aMaisParaDiasIguais, inicioDaSemana, quantosDias, semanaEmBlocos } from './grelha.js';
 import { POUCAS_VAGAS, contagemDaHoraH, passoFeito, semanaDoEstado, turmasDe, vagasDe } from './dados-dos-paineis.js';
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
-import { curva, useChegada } from './curva.js';
+import { RESPOSTA_BOA_MS, RESPOSTA_MA_MS, corDaResposta, curva, escalaDoGrafico, topoDaEscala, useChegada } from './curva.js';
 import { Sequencia, Vagas, alturaDasVagas, coresDasCadeiras, maiorDe, temposDaCorrida } from './paineis-de-voo.js';
 
 /** Os painéis, pela tecla de cada um. */
@@ -142,6 +142,19 @@ function Prontidao({ estado, largura, altura, ...moldura }) {
 
 const RITMOS = { maximo: ['máximo', T.texto], abrandado: ['abrandado', T.aviso], pausa: ['em pausa', T.aviso] };
 const SEPARA_AS_COLUNAS = 4;
+/** Uma linha do gráfico: o valor da escala, na cor dele, e os pontos, cada coluna na cor da resposta que mostra. */
+function linhaDoGrafico(chave, texto, cores, valor, margem) {
+    const pontos = [...texto], trocos = [];
+    pontos.forEach((p, k) => { const cor = p === ' ' ? null : cores[k], ultimo = trocos.at(-1); if (ultimo && (cor === null || ultimo[1] === cor || ultimo[1] === null)) { ultimo[0] += p; ultimo[1] ??= cor; } else trocos.push([p, cor]); });
+    return linha(chave, t(Number.isFinite(valor) ? `${`${valor} ms`.padStart(margem - 1)} ` : ' '.repeat(margem), Number.isFinite(valor) ? corDaResposta(valor) : T.secundario), ...trocos.map(([p, cor]) => t(p, cor ?? T.secundario)));
+}
+
+/** A legenda da cor: do tempo bom ao mau, com os tons pelo meio. */
+function legendaDaCor(largura) {
+    const de = ` ${RESPOSTA_BOA_MS} ms `, ate = ` ${RESPOSTA_MA_MS} ms`, barra = Math.max(4, Math.min(16, largura - 4 - de.length - ate.length)), folga = largura - 3 - de.length - barra - ate.length;
+    return [t('Cor', T.secundario), t(' '.repeat(Math.max(0, folga))), t(de), ...Array.from({ length: barra }, (_, k) => t('━', corDaResposta(RESPOSTA_BOA_MS * (RESPOSTA_MA_MS / RESPOSTA_BOA_MS) ** (k / (barra - 1))))), t(ate)];
+}
+
 function Ligacao({ estado, largura, altura, semMovimento = true, ...moldura }) {
     const i = largura - 4, vivo = estado.painel?.aoVivo, l = vivo?.ligacao, relogio = estado.painel?.agendador?.desvioRelogioMs;
     const amostras = (l?.amostras ?? []).filter(a => Number.isFinite(a.ms)), chegada = useChegada(amostras, Boolean(vivo?.ativo) && !semMovimento);
@@ -154,13 +167,15 @@ function Ligacao({ estado, largura, altura, semMovimento = true, ...moldura }) {
         ['Mediana', ms(l.medianaMs)], ['Falhados', String(l.falhados ?? 0), l.falhados ? T.aviso : T.texto], ['Entre', Number.isFinite(l.minimaMs) && Number.isFinite(l.maximaMs) ? `${Math.round(l.minimaMs)} e ${Math.round(l.maximaMs)} ms` : 'sem dados']];
     // Três linhas de números chegam (seis factos, com lugar para duas colunas); a curva fica com o resto. Num painel alto de uma coluna há lugar para os seis.
     const dosFactos = Math.min(Math.max(0, livres - 1), lado === 1 && livres >= 13 ? 6 : 3), alto = livres - dosFactos;
-    const c = curva(amostras.map(a => a.ms), i, alto, chegada); // R573 (D507): os pontos são todos da mesma cor, com ou sem corrida; o título e o ritmo dizem se é em direto
+    // R574 (D508): a escala em ms fica à esquerda, e a cor de cada coluna é a do tempo que ela mostra, com ou sem corrida; o título e o ritmo dizem se é em direto
+    const tempos = amostras.map(a => a.ms), margem = tempos.length ? Math.max(6, `${topoDaEscala(tempos)} ms`.length) + 1 : 0;
+    const c = curva(tempos, i - margem, alto, chegada), escala = c.maximo === null ? [] : escalaDoGrafico(c.maximo, alto), cores = c.tempos.map(corDaResposta);
     const nota = vivo.ativo ? (vivo.ensaio ? 'ensaio' : largura >= 34 ? 'InforEstudante' : 'em direto') : `às ${horaDe(vivo.atualizadoEm) ?? '--:--'}`, meia = Math.floor((i - SEPARA_AS_COLUNAS) / 2);
-    const resposta = ['Resposta', ms(l.ultimaMs), l.ultimaMs > 2000 ? T.aviso : T.texto], escala = ['Gráfico', c.maximo === null ? 'sem dados' : `0 a ${ms(c.maximo)}`];
+    const resposta = ['Resposta', ms(l.ultimaMs), Number.isFinite(l.ultimaMs) ? corDaResposta(l.ultimaMs) : T.texto];
     const emDois = (chave, um, dois) => linha(chave, ...bocadosDoPar(meia, ...um), ' '.repeat(i - 2 * meia), ...bocadosDoPar(meia, ...dois));
     return h(Painel, { ...moldura, nome: 'Ligação', nota, largura, altura },
-        lado === 1 ? linha('resposta', ...bocadosDoPar(i, ...resposta)) : emDois('resposta', resposta, escala),
-        ...c.linhas.map((texto, k) => linha(`g${k}`, t(texto, T.dados))),
+        lado === 1 ? linha('resposta', ...bocadosDoPar(i, ...resposta)) : linha('resposta', ...bocadosDoPar(meia, ...resposta), ' '.repeat(i - 2 * meia), ...legendaDaCor(meia)),
+        ...c.linhas.map((texto, k) => linhaDoGrafico(`g${k}`, texto, cores, escala[k], margem)),
         ...Array.from({ length: dosFactos }, (_, k) => (lado === 1 ? linha(`f${k}`, ...bocadosDoPar(i, ...factos[k]))
             : emDois(`f${k}`, factos[k], factos[k + 3]))));
 }

@@ -1,7 +1,8 @@
 // R572 (D506), R573 (D507): o gráfico da ligação. Cada célula tem 2×4 pontos (braille), por isso a linha sobe e desce quatro vezes mais fino do que uma linha de texto. A linha
 // passa por todas as respostas medidas, sem médias e sem curvas inventadas entre elas, e a escala começa sempre no zero: uma ligação estável vê-se estável, e um pico vê-se
-// do tamanho que teve.
+// do tamanho que teve. R574 (D508): ao lado fica a escala em ms, e cada coluna tem a cor do tempo que mostra.
 import { useEffect, useRef, useState } from 'react';
+import { ASPETO as T } from './aspeto.js';
 import { useFotograma } from './movimento.js';
 
 const PONTOS_POR_AMOSTRA = 4;
@@ -20,21 +21,43 @@ export function topoDaEscala(v) {
     return [1, 1.5, 2, 3, 4, 5, 7.5, 10].map(k => k * potencia).filter(x => x >= alvo)[0];
 }
 
+/** Até aqui uma resposta é boa (verde); a partir daqui é má (vermelho). Os limites são fixos, para a mesma cor dizer sempre o mesmo, seja qual for o topo da escala. */
+export const RESPOSTA_BOA_MS = 100, RESPOSTA_MA_MS = 2000;
+const TONS = 16, CANAIS = [T.sucesso, T.aviso, T.vermelho].map(cor => [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16)));
+
+/** A cor de um tempo de resposta: do verde ao vermelho, com o amarelo dos avisos a meio. Conta em proporção (o dobro do tempo é sempre o mesmo passo na cor). @param {number} ms */
+export function corDaResposta(ms) {
+    const onde = Math.log(Math.max(1, ms) / RESPOSTA_BOA_MS) / Math.log(RESPOSTA_MA_MS / RESPOSTA_BOA_MS), tom = Math.round(Math.min(1, Math.max(0, onde)) * TONS) / TONS * 2, i = Math.min(1, Math.floor(tom));
+    return `#${CANAIS[i].map((v, k) => Math.round(v + (CANAIS[i + 1][k] - v) * (tom - i)).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
+
+/**
+ * Os valores da escala, um por linha do gráfico (`null` nas linhas sem valor): o topo, o zero e, com altura, divisões iguais e redondas entre os dois. Cada valor fica na linha
+ * onde o gráfico chega quando a resposta demora esse tempo.
+ * @param {number} topo @param {number} linhas @returns {(number | null)[]}
+ */
+export function escalaDoGrafico(topo, linhas) {
+    const redondo = v => [1, 2, 2.5, 5].includes(v / 10 ** Math.floor(Math.log10(v))), partes = [5, 4, 3].find(d => linhas >= 2 * d + 1 && redondo(topo / d)) ?? (linhas >= 5 ? 2 : 1), marcas = Array(linhas).fill(null);
+    for (let k = partes; k >= 0; k--) marcas[Math.min(linhas - 1, Math.floor(k * linhas / partes))] = topo - k * topo / partes;
+    return marcas;
+}
+
 /**
  * O gráfico em `linhas` linhas de `colunas` células, com as respostas mais recentes à direita e o zero em baixo. `novas` e `parte`: enquanto as últimas `novas` amostras entram,
  * `parte` vai de 0 a 1 e o gráfico desliza até elas.
  * @param {number[]} valores @param {number} colunas @param {number} linhas @param {{ novas?: number, parte?: number }} [chegada]
- * @returns {{ linhas: string[], maximo: number | null }}
+ * @returns {{ linhas: string[], tempos: number[], maximo: number | null }} `tempos`: a resposta mais lenta de cada coluna; `maximo`: o topo da escala
  */
 export function curva(valores, colunas, linhas, { novas = 0, parte = 1 } = {}) {
     const largura = colunas * 2, altura = linhas * 4, n = valores.length;
-    if (!n || colunas < 1) return { linhas: Array(linhas).fill(' '.repeat(Math.max(0, colunas))), maximo: null };
+    if (!n || colunas < 1) return { linhas: Array(linhas).fill(' '.repeat(Math.max(0, colunas))), tempos: [], maximo: null };
     const aVista = Math.min(n, Math.ceil(largura / PONTOS_POR_AMOSTRA) + 1), passo = (largura - 1) / Math.max(1, aVista - 1);
     const chegam = Math.min(novas, Math.max(0, n - 1)), fim = n - 1 - chegam * (1 - parte);
     const antes = topoDaEscala(valores.slice(Math.max(0, n - chegam - aVista), n - chegam)), agora = topoDaEscala(valores.slice(-aVista)), maximo = antes + (agora - antes) * parte;
-    const niveis = Array.from({ length: largura }, (_, x) => Math.min(altura, Math.max(1, Math.round(entre(valores, fim - (largura - 1 - x) / passo) / maximo * altura))));
+    const pontos = Array.from({ length: largura }, (_, x) => entre(valores, fim - (largura - 1 - x) / passo)), niveis = pontos.map(v => Math.min(altura, Math.max(1, Math.round(v / maximo * altura))));
     return {
-        maximo,
+        maximo: agora,
+        tempos: Array.from({ length: colunas }, (_, c) => Math.max(pontos[c * 2], pontos[c * 2 + 1])),
         linhas: Array.from({ length: linhas }, (_, i) => {
             const base = (linhas - 1 - i) * 4;
             return Array.from({ length: colunas }, (__, c) => {
