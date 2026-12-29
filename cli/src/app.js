@@ -12,6 +12,7 @@ import { INTERVALO_DA_CONSOLA_MS } from './consola.js';
 import { EcraEstado, TECLAS_VIVAS, escolherAlvo, painelSeguinte, paineisAVista, teclasVivas } from './ecra-estado.js';
 export { EcraEstado, TECLAS_VIVAS, controlosDoEstado, escolherAlvo, medirRegioes, painelSeguinte, paineisAVista, teclasDoRodape, versaoNoRodape } from './ecra-estado.js';
 import { juntarPainel, painelDeDemonstracao } from './dados-dos-paineis.js';
+import { ESPERA_DA_DEMONSTRACAO_MS, cicloDaDemonstracao, demonstracaoParada, estadoDoQuadro, seguinteDoCiclo } from './ciclo-da-demonstracao.js';
 import { TrilhoContext, SinalDoIAContext, SituacaoContext, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { ComFaixa } from './faixa.js';
 import { EcraAjuda } from './ecra-ajuda.js';
@@ -47,7 +48,8 @@ export { ATIVAR_RATO, DESATIVAR_RATO } from './rato.js';
 export const ACOES_DO_CLIQUE = new Set(['alternar-ajuda', 'alternar-detalhes', 'abrir-paleta', 'abrir-ensaio', 'abrir-autopiloto', 'abrir-configuracoes', 'abrir-resultado']);
 
 const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
-const DEMONSTRACAO = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), demonstracao: true, subtitulo: 'Demonstração: dados de exemplo. Carrega em c para configurar.' }; // R327 (U14b-1, D307): o Estado do primeiro arranque sem credenciais
+const DEMONSTRACAO = demonstracaoParada(); // R327 (U14b-1, D307): o Estado do primeiro arranque sem credenciais
+const SEM_CONTA = { existe: false, utilizador: false, palavraPasse: false };
 const SEM_LEITURA = () => null; // o --demo não lê nada
 const PROPOSTA_ILEGIVEL = { erro: 'Não foi possível ler a proposta.', grupos: [], jaPreenchidas: 0 };
 
@@ -137,7 +139,7 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000 } = {}) {
+export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -175,7 +177,9 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     const dados = useDadosAoVivo(ler ?? SEM_LEITURA, intervaloMs);
     const bruto = useDadosAoVivo(ecra === null && lerConsola ? lerConsola : SEM_LEITURA, intervaloConsolaMs); // R226 (U10): a CONSOLA lê mais depressa que o estado e só no estado
     const consola = lerConsola ? (Array.isArray(bruto) ? bruto : []) : undefined;
-    const emDemonstracao = emDemo && !credenciaisCompletas(credenciais); // acaba quando as credenciais ficam completas (relidas pelas Configurações)
+    const [faltaConta, definirFaltaConta] = useState(semConta); // R577 (D511): depois do primeiro arranque também; relê-se a cada mudança de ecrã
+    useEffect(() => { if (faltaConta && relerCredenciais) definirFaltaConta(!credenciaisCompletas(lerCredenciaisSeguras(relerCredenciais, SEM_CONTA))); }, [ecra]); // eslint-disable-line react-hooks/exhaustive-deps -- só ao mudar de ecrã
+    const emDemonstracao = ((emDemo && !credenciaisCompletas(credenciais)) || faltaConta) && !(dados?.alvos && dados.botACorrer); // acaba quando as credenciais ficam completas (relidas pelas Configurações)
     const [relogio, definirRelogio] = useState(() => agora()); // C5.5a (AC-U3): o cabeçalho lê sempre o relógio; a hora fixa do modelo só vale com o `--demo` (sem `ler`)
     useEffect(() => {
         if (!ler) return undefined;
@@ -190,7 +194,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     const painel = lidoDoPainel?.cadeiras ? lidoDoPainel : null; // uma leitura que rebenta não mostra nada
     useEffect(() => { definirRitmoDoPainel(painel?.aoVivo?.ativo ? Math.min(intervaloMs, 250) : intervaloMs); }, [painel?.aoVivo?.ativo, intervaloMs]); // com uma ligação em curso, quatro vezes por segundo
     const semPainel = ler && (emDemonstracao || !lido) ? { ...base, ...horas, ...(base === SEM_DADOS ? { registo: base.registo.map(r => ({ ...r, hora: horas.agora })) } : {}) } : base; // a linha única do «sem dados» também leva a hora de agora
-    const estado = juntarPainel(semPainel, emDemonstracao || !ler ? painelDeDemonstracao(semPainel) : painel);
+    const estado = emDemonstracao ? semPainel : juntarPainel(semPainel, ler ? painel : painelDeDemonstracao(semPainel));
  // com dados reais a hora é a da leitura (R152); sem eles (ou em demonstração) é a do relógio
     const achado = estado.alvos.findIndex(a => a.nome === alvoNome);
     const cartao = boasVindas ? porConfigurar({ credenciais, turmasPorEscolher: faltamTurmas, comIA: Boolean(lancarAutopiloto) }) : []; // R328 (U14b-2): só na sessão do primeiro arranque
@@ -200,6 +204,25 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         if (ecra !== null || !boasVindas) return;
         if (lerTurmas) { const proposta = lerPropostaSegura(lerTurmas); definirFaltamTurmas(proposta.erro ? 1 : proposta.grupos.length); }
     }, [ecra]);
+    // R577 (D511): o ciclo da demonstração desenha-se por cima do ecrã principal, e só aí. As teclas, o título e tudo o resto seguem o `estado`, nunca o que o ciclo mostra.
+    const [aPedido, definirAPedido] = useState(false), [parada, definirParada] = useState(false), [toques, definirToques] = useState(0), [quadroAtual, definirQuadroAtual] = useState(0);
+    const semLugarParaADemo = !emDemonstracao && Boolean(estado.janela || (painel?.aoVivo?.ativo && painel.aoVivo.origem === 'inscrever'));
+    const ciclo = cicloDaDemonstracao({ semMovimento });
+    const cicloAVista = Boolean(ler) && ecra === null && !semLugarParaADemo && (aPedido || (emDemonstracao && !parada && !semMovimento));
+    const quadro = cicloAVista ? ciclo[Math.min(quadroAtual, ciclo.length - 1)] : null;
+    useEffect(() => { if (semLugarParaADemo) definirAPedido(false); }, [semLugarParaADemo]);
+    useEffect(() => {
+        if (!quadro) { definirQuadroAtual(0); return undefined; }
+        const id = setTimeout(() => definirQuadroAtual(i => seguinteDoCiclo(i, ciclo.length)), quadro.dura);
+        return () => clearTimeout(id);
+    }, [quadro]); // eslint-disable-line react-hooks/exhaustive-deps -- um relógio por quadro
+    useEffect(() => { // sem teclas durante algum tempo, recomeça
+        if (!emDemonstracao || !parada || ecra !== null) return undefined;
+        const id = setTimeout(() => definirParada(false), esperaDaDemonstracaoMs);
+        return () => clearTimeout(id);
+    }, [emDemonstracao, parada, ecra, toques, esperaDaDemonstracaoMs]);
+    /** Uma tecla ou um clique: a demonstração pára e o sniper responde como sempre. */
+    const tocar = () => { definirAPedido(false); if (emDemonstracao) { definirParada(true); definirToques(n => n + 1); } };
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
     aoRatoAgora.current = aoRato;
@@ -228,6 +251,12 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     useEffect(() => {
         if (!paleta.correr) return;
         definirPaleta(p => ({ ...p, correr: null }));
+        if (paleta.correr.nome === 'demo') { // R577 (D511)
+            if (!ler) return;
+            if (semLugarParaADemo) { definirPaleta(p => ({ ...p, correr: null, nota: 'A demonstração está indisponível perto da hora H.' })); return; }
+            definirParada(false); definirAPedido(true); definirQuadroAtual(0); definirPainelEscolhido({ n: 0, zoom: false }); definirEcra(null);
+            return;
+        }
         if (paleta.correr.nome === 'autopiloto' && !paleta.correr.argumentos.length && lancarAutopiloto) { definirAnterior(null); definirEcra('autopiloto'); return; } // R560: o iA tem ecrã próprio; a saída do script é para ele, não para ler
         if (lancarComando) correrAqui(paleta.correr, 'paleta');
     }, [paleta.correr]); // eslint-disable-line react-hooks/exhaustive-deps -- só quando há um pedido novo
@@ -255,7 +284,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     };
-    useTeclas((tecla, chave) => { aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
+    useTeclas((tecla, chave) => { tocar(); if (cicloAVista && (chave.return || chave.escape || chave.tab)) return; /* R577: só páram o ciclo; o Enter não abre o iA por engano */ aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
     const rodaDoEcra = useRef(null); // R323 (U12d-5): o ecrã aberto com cursor próprio regista aqui o que faz a roda (`-1` ou `1`)
     const agirNaRoda = evento => { // a roda percorre a lista como ↑↓: no Estado e nos Detalhes pelas mesmas ações das setas, nos outros pelo cursor do ecrã
         const passo = acaoDaRoda({ evento, ecra });
@@ -268,6 +297,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         rodaDoEcra.current?.(passo);
     };
     const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
+        tocar();
         if (evento?.tipo === 'roda') { agirNaRoda(evento); return; }
         const pedido = acaoDoClique({ evento, regioes, ecra });
         if (!pedido) return;
@@ -343,6 +373,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...doEcra });
     if (ecra === 'comando') return h(FluxoComando, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...doEcra }); // R558 (D486)
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...doEcra });
+    if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao }), foco: quadro.foco, zoom: quadro.zoom, apagados: quadro.apagados, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
     return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, ...tamanho, desenhar: vista }))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui

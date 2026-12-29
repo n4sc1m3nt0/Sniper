@@ -23,7 +23,7 @@ test('532: a paleta tem todos os scripts do package.json, menos o próprio snipe
     const nomes = COMANDOS.map(c => c.nome);
     for (const s of scripts) assert.ok(nomes.includes(s) || EXCLUIDOS.includes(s), `script por classificar: ${s}`);
     for (const c of COMANDOS) {
-        assert.ok(scripts.includes(c.nome), `${c.nome} existe no package.json`);
+        assert.ok(c.interno ? !scripts.includes(c.nome) && c.comando === `/${c.nome}` : scripts.includes(c.nome), `${c.nome} existe no package.json`); // R577: o /demo é do próprio sniper
         assert.ok(GRUPOS[c.grupo], c.nome);
         assert.ok(c.descricao.length > 10, c.nome);
     }

@@ -14,10 +14,12 @@ const peca = (nome: string) => raiz?.querySelector<HTMLElement>(`[data-${nome}]`
 const DESENHADOS: Record<string, string> = { '─': 'h', '│': 'v', '╭': 'se', '╮': 'so', '╰': 'ne', '╯': 'no', '━': 'hh', '▌': 'meio', '█': 'b8', '▇': 'b7', '▆': 'b6', '▅': 'b5', '▄': 'b4', '▃': 'b3', '▂': 'b2', '▁': 'b1', '▏': 'cursor', '●': 'cheio', '○': 'vazio', '◉': 'alvo', '▰': 'passo', '▱': 'passo d-oco' };
 
 async function comecar(raiz: HTMLElement) {
-    const { quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
+    const { CICLO, quadroDoCiclo, quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
     const terminal = peca('terminal'), ecra = peca('ecra'), guia = peca('guia'), botoes = peca('botoes'), aviso = peca('aviso');
     const etapas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-etapa]')];
     let estado = inicio(), faseVista = '', relogio: number | undefined, celula = 8, alto = 18, vistas: string[] = [], tamanho: Tamanho = { colunas: 120, linhas: 36 };
+    let ciclo: number | null = null, descanso: number | undefined, aVista = true; // R577 (D511): sem ninguém a mexer, o terminal mostra o ciclo do sniper; um toque volta ao mesmo ponto
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
     const botao = (classe: string, acao: string, nome: string) => { const b = criar('button', classe, nome) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
@@ -57,7 +59,7 @@ async function comecar(raiz: HTMLElement) {
         if (antes !== `${celula} ${tamanho.colunas}`) vistas = [];
         ecra.style.fontSize = `${celula / 0.6}px`; ecra.style.lineHeight = `${alto}px`;
         ecra.style.setProperty('--celula', `${celula}px`); ecra.style.setProperty('--alto', `${alto}px`); ecra.style.setProperty('--largura', `${tamanho.colunas * celula}px`);
-        const linhas = quadroDe(estado, tamanho).split('\n');
+        const linhas = (ciclo === null ? quadroDe(estado, tamanho) : quadroDoCiclo(CICLO[ciclo], tamanho)).split('\n');
         while (linhas.length < tamanho.linhas) linhas.push('');
         const pedacos = linhasDoQuadro(linhas.join('\n')) as Pedaco[][];
         while (ecra.children.length > linhas.length) ecra.lastElementChild?.remove();
@@ -72,7 +74,28 @@ async function comecar(raiz: HTMLElement) {
         vistas.length = linhas.length;
     };
 
+    const voltar = () => { ciclo = null; mostrar(); (botoes.querySelector<HTMLElement>('button, a') ?? terminal).focus({ preventScroll: true }); };
+    /** Um quadro do ciclo. Num telemóvel não corre: o terminal mudava de altura e a página saltava. */
+    const mostrarCiclo = (n: number) => {
+        if (!aVista || document.hidden || tamanho.colunas < 80) { ciclo = null; mostrar(); return; }
+        const comecou = ciclo === null;
+        ciclo = n;
+        pintar();
+        if (comecou) {
+            peca('guia-texto').textContent = 'O sniper em demonstração automática. Qualquer tecla volta ao ponto anterior.';
+            botoes.replaceChildren(botao('botao', 'voltar', 'Voltar'));
+        }
+        aviso.hidden = CICLO[n].cena !== 'resultado';
+        peca('aviso-texto').textContent = '5 de 5 turmas inscritas e confirmadas';
+        relogio = window.setTimeout(() => mostrarCiclo((n + 1) % CICLO.length), CICLO[n].dura);
+    };
+    const descansar = () => {
+        clearTimeout(descanso);
+        descanso = window.setTimeout(() => { if (ciclo === null && espera(estado) === null && !calmo.matches && aVista && !document.hidden) { clearTimeout(relogio); mostrarCiclo(0); } else if (ciclo === null) descansar(); }, 30_000);
+    };
+
     const mostrar = () => {
+        descansar();
         const comFoco = document.activeElement instanceof HTMLElement && guia.contains(document.activeElement) ? document.activeElement : null;
         const d = desenhar(estado);
         pintar();
@@ -97,12 +120,13 @@ async function comecar(raiz: HTMLElement) {
         const ms = espera(estado);
         if (ms !== null) relogio = window.setTimeout(() => { estado = passar(estado); mostrar(); }, ms);
     };
-    const premir = (t: string) => { estado = premirNoEcra(estado, t, tamanho); mostrar(); };
+    const premir = (t: string) => { if (ciclo !== null) { voltar(); return; } estado = premirNoEcra(estado, t, tamanho); mostrar(); };
 
     raiz.addEventListener('click', evento => {
         if (!(evento.target instanceof Element)) return;
         const alvo = evento.target.closest<HTMLElement>('[data-acao], [data-etapa]');
-        if (alvo?.dataset.etapa) { estado = irPara(alvo.dataset.etapa); mostrar(); return; }
+        if (ciclo !== null && !alvo?.dataset.etapa) { voltar(); return; }
+        if (alvo?.dataset.etapa) { ciclo = null; estado = irPara(alvo.dataset.etapa); mostrar(); return; }
         if (alvo?.dataset.acao) { premir(alvo.dataset.acao); return; }
         if (!evento.target.closest('[data-terminal]')) return;
         terminal.focus({ preventScroll: true });
@@ -122,6 +146,8 @@ async function comecar(raiz: HTMLElement) {
     let largura = 0;
     new ResizeObserver(() => { if (ecra.clientWidth !== largura) { largura = ecra.clientWidth; pintar(); } }).observe(ecra);
 
+    new IntersectionObserver(([e]) => { aVista = e.isIntersecting; }).observe(terminal);
+    for (const nome of ['pointermove', 'keydown', 'wheel'] as const) window.addEventListener(nome, () => { if (ciclo === null) descansar(); }, { passive: true }); // quem está a ler a página não é interrompido
     ecra.replaceChildren();
     terminal.tabIndex = 0;
     guia.hidden = false;

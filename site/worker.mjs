@@ -223,6 +223,9 @@ async function paginaDaInstalacao(pedido, env) {
     const h = new Headers(r.headers);
     h.set('cache-control', 'public, max-age=60');
     h.delete('etag');
+    // R577: o Início desenha o ciclo da demonstração com o Ink, que mede com WebAssembly. O `_headers` não serve: na raiz junta a regra `/` à geral em vez de a trocar, e valiam as duas
+    const csp = h.get('content-security-policy');
+    if (csp && new URL(pedido.url).pathname === '/') h.set('content-security-policy', csp.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';"));
     if (pedido.method === 'HEAD') return new Response(null, { headers: h });
     const fica = (await stableDaRaiz(env)) ? 'se-stable' : 'sem-stable';
     const sai = fica === 'se-stable' ? 'sem-stable' : 'se-stable';

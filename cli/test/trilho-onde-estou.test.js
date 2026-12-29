@@ -129,3 +129,16 @@ test('app: o ensaio e a automação levam trilho', async () => {
         assert.match(m.topo(), /Estado › Ensaio/);
     } finally { m.a.unmount(); }
 });
+
+test('577: em cada ecrã e de cada origem, o trilho acaba no próprio ecrã e começa no sítio para onde o Esc volta', async () => {
+    const { MAPA_DE_ECRAS } = await import('../src/mapa-ecras.js');
+    const nome = x => MAPA_DE_ECRAS.find(e => e.ecra === x).nome.trim();
+    for (const anterior of [null, 'arranque', 'configuracoes', 'turmas', 'resultado']) for (const veioDoIA of [false, true]) for (const { ecra } of MAPA_DE_ECRAS) {
+        const trilho = trilhoDoEcra({ ecra, anterior, veioDoIA }), caso = `${ecra} de ${anterior}`;
+        if (!ecra || ecra === 'boas-vindas' || ecra === 'arranque') { assert.equal(trilho, null, caso); continue; }
+        const doArranque = (anterior === 'arranque' && ['turmas', 'ensaio', 'configurar'].includes(ecra)) || (ecra === 'credenciais' && anterior !== 'configuracoes');
+        assert.equal(trilho.at(-1), nome(ecra), caso);
+        assert.equal(trilho[0], nome(doArranque ? 'arranque' : null), caso);
+        assert.equal(new Set(trilho).size, trilho.length, `${caso}: sem repetir`);
+    }
+});

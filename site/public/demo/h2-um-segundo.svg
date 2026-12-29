@@ -244,8 +244,8 @@
 <rect x="552.9" y="270" width="1" height="18" fill="#3c3c44"/>
 <text x="591.2" y="283" fill="#9a9aa2" textLength="58.8" lengthAdjust="spacingAndGlyphs">cadeira</text>
 <text x="675.2" y="283" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">turma</text>
-<text x="776.0" y="283" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">etapa</text>
-<text x="843.2" y="283" fill="#9a9aa2" textLength="50.4" lengthAdjust="spacingAndGlyphs">estado</text>
+<text x="767.6" y="283" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">etapa</text>
+<text x="834.8" y="283" fill="#9a9aa2" textLength="50.4" lengthAdjust="spacingAndGlyphs">estado</text>
 <text x="952.4" y="283" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">vagas</text>
 <rect x="1023.3" y="270" width="1" height="18" fill="#3c3c44"/>
 <rect x="171.2" y="288" width="8.4" height="18" fill="#f7a1c8"/>
@@ -265,12 +265,12 @@
 <circle cx="578.6" cy="297" r="3.4" fill="none" stroke="#9a9aa2" stroke-width="1.2"/>
 <text x="591.2" y="301" fill="#c6db70" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">ÁL</text>
 <text x="675.2" y="301" fill="#e6e6e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">TP3</text>
+<rect x="769.1" y="294.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="777.5" y="294.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="785.9" y="294.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="794.3" y="294.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<rect x="802.7" y="294.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<text x="843.2" y="301" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
-<text x="868.4" y="301" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
+<text x="834.8" y="301" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="860.0" y="301" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <text x="977.6" y="301" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">20</text>
 <rect x="1023.3" y="288" width="1" height="18" fill="#3c3c44"/>
 <rect x="171.2" y="306" width="8.4" height="18" fill="#f7a1c8"/>
@@ -287,12 +287,12 @@
 <circle cx="578.6" cy="315" r="3.4" fill="none" stroke="#9a9aa2" stroke-width="1.2"/>
 <text x="591.2" y="319" fill="#b9a2ff" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ProII</text>
 <text x="675.2" y="319" fill="#e6e6e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">PL2</text>
+<rect x="769.1" y="312.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="777.5" y="312.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="785.9" y="312.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="794.3" y="312.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<rect x="802.7" y="312.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<text x="843.2" y="319" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
-<text x="868.4" y="319" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
+<text x="834.8" y="319" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="860.0" y="319" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <text x="977.6" y="319" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">22</text>
 <rect x="1023.3" y="306" width="1" height="18" fill="#3c3c44"/>
 <rect x="78.8" y="324" width="8.4" height="18" fill="#c6db70"/>
@@ -319,12 +319,12 @@
 <circle cx="578.6" cy="333" r="3.4" fill="none" stroke="#9a9aa2" stroke-width="1.2"/>
 <text x="591.2" y="337" fill="#7cc4ff" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">BD</text>
 <text x="675.2" y="337" fill="#e6e6e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">PL3</text>
+<rect x="769.1" y="330.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="777.5" y="330.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="785.9" y="330.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="794.3" y="330.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<rect x="802.7" y="330.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<text x="843.2" y="337" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
-<text x="868.4" y="337" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
+<text x="834.8" y="337" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="860.0" y="337" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <text x="977.6" y="337" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">15</text>
 <rect x="1023.3" y="324" width="1" height="18" fill="#3c3c44"/>
 <rect x="78.8" y="342" width="8.4" height="18" fill="#c6db70"/>
@@ -347,12 +347,12 @@
 <circle cx="578.6" cy="351" r="3.4" fill="none" stroke="#9a9aa2" stroke-width="1.2"/>
 <text x="591.2" y="355" fill="#5fdcc4" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">RC</text>
 <text x="675.2" y="355" fill="#e6e6e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">TP2</text>
+<rect x="769.1" y="348.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="777.5" y="348.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="785.9" y="348.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="794.3" y="348.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<rect x="802.7" y="348.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<text x="843.2" y="355" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
-<text x="868.4" y="355" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
+<text x="834.8" y="355" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="860.0" y="355" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <text x="977.6" y="355" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">17</text>
 <rect x="1023.3" y="342" width="1" height="18" fill="#3c3c44"/>
 <rect x="23.7" y="360" width="1" height="18" fill="#3c3c44"/>
@@ -367,12 +367,12 @@
 <circle cx="578.6" cy="369" r="3.4" fill="none" stroke="#9a9aa2" stroke-width="1.2"/>
 <text x="591.2" y="373" fill="#f7a1c8" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">SO</text>
 <text x="675.2" y="373" fill="#e6e6e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">PL3</text>
+<rect x="769.1" y="366.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="777.5" y="366.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="785.9" y="366.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
 <rect x="794.3" y="366.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<rect x="802.7" y="366.5" width="5.4" height="5" fill="none" stroke="#3c3c44"/>
-<text x="843.2" y="373" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
-<text x="868.4" y="373" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
+<text x="834.8" y="373" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="860.0" y="373" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <text x="977.6" y="373" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">24</text>
 <rect x="1023.3" y="360" width="1" height="18" fill="#3c3c44"/>
 <rect x="78.8" y="378" width="8.4" height="18" fill="#b9a2ff"/>

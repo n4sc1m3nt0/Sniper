@@ -66,7 +66,7 @@ function celula(aulas, dia, de, passo, bloco, medida, cores, { alternam = [], co
     const comSinal = Boolean(modoDe(a)) && linha === sinalEm, livre = dentro - direita - (comSinal ? 2 : 0), primeiro = (...textos) => textos.find(x => x && x.length <= livre) ?? '';
     if (linha === 0 && (partida ? unica || choca(desde + 1) || Math.max(...nome(a).split(' ').map(x => x.length)) > dentro : nome(a).length > dentro - direita)) aoCortar();
     if (linha === 0) return cheia(a, partida && !unica ? siglaDe(nome(a)) : (unica && !a.inicio.endsWith(':00') && primeiro(`${nome(a)} ${a.inicio}`)) || primeiro(nome(a)) || siglaDe(nome(a)), true, comSinal); // R573: sem lugar para a turma inteira fica só a sigla
-    const textos = [...(partida ? [a.rotulo.slice(siglaDe(a.rotulo).length + 1)] : []), ...(primeiro(etapa) || (etapa && comSinal && etapa.length <= dentro - direita) ? [primeiro(etapa)] : []), primeiro(horasCurtas(a.inicio, a.fim), a.inicio), primeiro(a.sala)];
+    const textos = [...(partida ? [a.rotulo.slice(siglaDe(a.rotulo).length + 1)] : []), ...(primeiro(etapa) ? [primeiro(etapa)] : []), primeiro(horasCurtas(a.inicio, a.fim), a.inicio), primeiro(a.sala)];
     return cheia(a, textos[linha - 1] ?? '', false, comSinal);
 }
 

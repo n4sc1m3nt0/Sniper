@@ -4,15 +4,15 @@
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { filtrarComandos, indiceValido, lerPesquisa, GRUPOS } from './paleta.js';
+import { COMANDOS, filtrarComandos, indiceValido, lerPesquisa, GRUPOS } from './paleta.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, quebrarEmLinhas } from './pecas.js';
 
-export const PALETA_VAZIA = Object.freeze({ texto: '', cursor: 0, indice: 0, confirmar: null, correr: null });
+export const PALETA_VAZIA = Object.freeze({ texto: '', cursor: 0, indice: 0, confirmar: null, correr: null, nota: null });
 const LINHAS_FIXAS = 8; // cabeçalho (2), linha em branco, COMANDOS, a pesquisa, a dica e o rodapé
 
 /** O comando como se corre, com os argumentos. @param {string} nome @param {string[]} argumentos */
-export const linhaDoComando = (nome, argumentos = []) => `npm run ${nome}${argumentos.length ? ` -- ${argumentos.join(' ')}` : ''}`;
+export const linhaDoComando = (nome, argumentos = []) => COMANDOS.find(c => c.nome === nome)?.interno ? `/${nome}` : `npm run ${nome}${argumentos.length ? ` -- ${argumentos.join(' ')}` : ''}`;
 
 /**
  * O que cada tecla faz à paleta aberta. Puro: devolve a paleta nova; o Esc (fechar) é de quem a abriu. Com `correr` preenchido, quem
@@ -24,10 +24,10 @@ export function reduzirPaleta(p, { tecla, chave }, opcoes = {}) {
     if (chave.return) {
         const c = achados[indiceValido(p.indice, achados.length)];
         if (!c) return p;
-        if (c.cuidado && p.confirmar !== c.nome) return { ...p, confirmar: c.nome, correr: null };
-        return { ...p, confirmar: null, correr: { nome: c.nome, argumentos: lerPesquisa(p.texto).argumentos } };
+        if (c.cuidado && p.confirmar !== c.nome) return { ...p, confirmar: c.nome, correr: null, nota: null };
+        return { ...p, confirmar: null, nota: null, correr: { nome: c.nome, argumentos: lerPesquisa(p.texto).argumentos } };
     }
-    if (chave.upArrow || chave.downArrow) return { ...p, confirmar: null, correr: null, indice: indiceValido(p.indice + (chave.upArrow ? -1 : 1), achados.length) };
+    if (chave.upArrow || chave.downArrow) return { ...p, confirmar: null, correr: null, nota: null, indice: indiceValido(p.indice + (chave.upArrow ? -1 : 1), achados.length) };
     const campo = { t: p.texto, c: Math.min(p.cursor ?? p.texto.length, p.texto.length) };
     const novo = editarComTecla(campo, tecla, chave);
     if (!novo) return p;
@@ -64,7 +64,7 @@ function PaletaEmPaineis({ paleta, achados, total, atual, argumentos, aConfirmar
                 campo('Grupo', GRUPOS[c.grupo]), campo('Argumentos', argumentos.length ? argumentos.join(' ') : 'nenhum', argumentos.length ? T.texto : T.secundario),
                 campo('Confirmação', aConfirmar ? 'Enter outra vez corre o comando' : c.cuidado ? 'pede um segundo Enter' : 'não é necessária', c.cuidado ? T.aviso : T.secundario)),
             h(Painel, { nome: 'Execução', largura: dir, altura: altura - doComando - dosSeguintes },
-                ...['O comando corre no próprio sniper.', 'A saída aparece em direto e aceita respostas.', 'Os argumentos escrevem-se a seguir ao nome.', 'Durante a execução, Esc interrompe o comando.'].slice(0, altura - doComando - dosSeguintes - 2).map(l => h(Text, { key: l, color: T.secundario, wrap: 'truncate-end' }, l))),
+                ...[...(paleta.nota ? quebrarEmLinhas(`⚠ ${paleta.nota}`, i).map(l => h(Text, { key: l, color: T.aviso, wrap: 'truncate-end' }, l)) : (c.interno ? ['Abre no ecrã principal.', 'Não lê, não grava e não envia nada.', 'Qualquer tecla fecha a demonstração.'] : ['O comando corre no próprio sniper.', 'A saída aparece em direto e aceita respostas.', 'Os argumentos escrevem-se a seguir ao nome.', 'Durante a execução, Esc interrompe o comando.']).map(l => h(Text, { key: l, color: T.secundario, wrap: 'truncate-end' }, l)))].slice(0, altura - doComando - dosSeguintes - 2)),
             dosSeguintes ? h(Painel, { nome: 'Comandos seguintes', largura: dir, altura: dosSeguintes }, ...vizinhos.slice(0, dosSeguintes - 2).map(x => h(Text, { key: x.nome, wrap: 'truncate-end' }, h(Text, { color: T.texto }, x.nome.padEnd(colunaDoNome(vizinhos) + 1)), h(Text, { color: T.secundario }, x.descricao)))) : null));
 }
 
@@ -88,7 +88,7 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
             ? achados.slice(inicio, inicio + lugares).map((c, i) => linhaDaLista(c.nome, inicio + i === atual, h(Text, { color: T.marca }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.nome.padEnd(colunaDoNome(achados))}`), h(Text, { color: T.aviso }, c.cuidado ? '⚠ ' : '  '), h(Text, { color: T.secundario }, c.descricao)))
             : [linha('nenhum', h(Text, { color: T.aviso }, 'Nenhum comando com esse texto.'))]),
         ...(aConfirmar ? [linha('cuidado', h(Text, { color: T.aviso, bold: true }, `⚠ ${aConfirmar.cuidado}`))] : []),
-        linha('dica', aConfirmar
+        linha('dica', paleta.nota ? h(Text, { color: T.aviso }, `⚠ ${paleta.nota}`) : aConfirmar
             ? h(Text, { color: T.aviso }, `Enter outra vez corre «${linhaDoComando(aConfirmar.nome, argumentos)}» · ↑↓ desiste`)
             : h(Text, { color: T.secundario }, '↑↓ escolhe · Enter corre · depois do nome, os argumentos · Esc fecha'))
     ];

@@ -108,8 +108,8 @@ function HoraH({ estado, largura, altura, ...moldura }) {
 }
 
 const vazias = (chave, n) => Array.from({ length: Math.max(0, n) }, (_, k) => linha(`${chave}${k}`, ' '));
-/** R573 (D507): num painel com o dobro das linhas de que precisa, uma linha de ar entre cada duas, de cima para baixo. */
-const arejar = (lugares, linhas) => { const ar = lugares - linhas.length, entre = linhas.length - 1; return ar < 4 || entre < 1 ? linhas : linhas.flatMap((l, k) => (k ? [...vazias(`ar${k}.`, Math.floor(ar / entre) + (k <= ar % entre ? 1 : 0)), l] : [l])); };
+/** R573 (D507), R577: as linhas de um grupo com `ar` linhas em branco entre cada duas: o espaço é sempre o mesmo, nunca só entre algumas. */
+const comAr = (grupo, linhas, ar) => linhas.flatMap((l, k) => (k ? [...vazias(`ar${grupo}${k}.`, ar), l] : [l]));
 const CANAIS = { ntfy: 'telemóvel', mac: 'Mac', email: 'email' };
 /** O que se sabe de cada verificação, em poucas letras. O que não se sabe fica por escrever. @returns {string} */
 export function pormenorDaProntidao(nome, painel) {
@@ -131,16 +131,19 @@ function Prontidao({ estado, largura, altura, ...moldura }) {
     const factos = [...(horaDe(agendador?.iniciadoEm) ? [['Agendador desde', horaDe(agendador.iniciadoEm)]] : []), ...(horaDe(leitura?.em) ? [['Última leitura', horaDe(leitura.em)]] : []),
         ...(Number.isFinite(agendador?.incertezaRelogioMs) ? [['Margem do relógio', `±${Math.round(agendador.incertezaRelogioMs)} ms`]] : []), ...(diaria?.disponivel ? [['Verificação diária', diaria.ativa ? 'ativa' : 'desligada']] : [])];
     const maisLinhas = [...factos.map(([nome, valor]) => linha(`f${nome}`, ...bocadosDoPar(i, nome, valor))), ...detalhes.map(v => linha(`d${v.nome}`, t(`${horaDe(v.em) ?? '--:--'}  `, T.secundario), t(caber(v.nome, 12), v.ok ? T.texto : T.vermelho), t(v.detalhe, T.secundario)))].slice(0, cabem - (cabem > 2 ? 1 : 0));
-    const livres = cabem - maisLinhas.length, porEntre = livres < 10 ? livres : 6; // R573: as linhas de ar só entram quando não tiram o lugar a uma informação
+    // R573: as linhas de ar só entram quando não tiram o lugar a uma informação. R577: chegam para todas as linhas, só para as verificações, ou para nenhuma; o que sobra separa os grupos
+    const livres = cabem - maisLinhas.length, entreVerificacoes = Math.max(0, estado.prontidao.length - 1), entreTodas = Math.max(1, estado.prontidao.length + maisLinhas.length - 1);
+    const arDeTodas = Math.floor(livres / entreTodas), ar = arDeTodas || (livres >= entreVerificacoes + (maisLinhas.length ? 2 : 0) ? 1 : 0);
+    const porEntre = livres - (arDeTodas ? arDeTodas * entreTodas : ar * entreVerificacoes) + (arDeTodas && maisLinhas.length ? arDeTodas * (detalhes.length && maisLinhas.length > factos.length ? 2 : 1) : 0);
     const certas = estado.prontidao.filter(p => p.ok).length, falha = estado.prontidao.some(p => p.ok === false);
     return h(Painel, { ...moldura, nome: 'Prontidão', nota: estado.prontidao.length ? `${certas}/${estado.prontidao.length}` : '', tom: falha ? T.vermelho : undefined, largura, altura },
-        ...arejar(altura - 2, [...(estado.prontidao.length ? [] : [linha('vazia', t('sem dados', T.secundario))]),
-        ...estado.prontidao.map(p => {
+        ...(estado.prontidao.length ? [] : [linha('vazia', t('sem dados', T.secundario))]),
+        ...comAr('p', estado.prontidao.map(p => {
             const [sinal, cor] = p.ok === null ? ['·', T.secundario] : p.ok ? ['✓', T.sucesso] : ['✗', T.vermelho], corDoNome = p.ok ? T.texto : cor, nome = p.ok && p.nome === 'Monitor e avisos' ? 'Avisos' : p.nome;
             const pormenor = p.ok === null ? 'sem dados' : pormenorDaProntidao(p.nome, estado.painel), cabe = comprimento(nome) + 3 + comprimento(pormenor) <= i;
             return linha(p.nome, t(`${sinal} `, cor), t(nome, corDoNome), cabe && pormenor ? t(pormenor.padStart(i - 2 - comprimento(nome)), p.ok === false ? T.vermelho : T.secundario) : '');
-        }),
-        ...(maisLinhas.length ? [...vazias('v', Math.ceil(porEntre / 2)), ...maisLinhas.slice(0, factos.length), ...vazias('w', Math.floor(porEntre / 2)), ...maisLinhas.slice(factos.length)] : [])]));
+        }), ar),
+        ...(maisLinhas.length ? [...vazias('v', maisLinhas.length > factos.length ? Math.ceil(porEntre / 2) : porEntre), ...comAr('f', maisLinhas.slice(0, factos.length), arDeTodas), ...vazias('w', maisLinhas.length > factos.length ? Math.floor(porEntre / 2) : 0), ...comAr('d', maisLinhas.slice(factos.length), arDeTodas)] : []));
 }
 
 const RITMOS = { maximo: ['máximo', T.texto], abrandado: ['abrandado', T.aviso], pausa: ['em pausa', T.aviso] };
@@ -246,7 +249,7 @@ export const lugaresDosAlvos = altura => Math.max(1, altura - 3);
  */
 export function colunasDosAlvos(alvos, largura) {
     const maior = (valores, minimo, maximo) => Math.min(maximo, Math.max(minimo, ...valores.map(comprimento)));
-    const siglas = alvos.map(a => a.cadeira?.sigla).filter(Boolean), estado = 11;
+    const siglas = alvos.map(a => a.cadeira?.sigla).filter(Boolean), estado = 12; // R577: «a confirmar» inteiro, com a folga
     const c = { sigla: siglas.length ? maior(siglas, 3, 7) + 1 : 0, nome: 0, turma: 0, etapa: 0, estado, vagas: 0 };
     let livre = largura - 3 - c.sigla - estado;
     const tomar = (nome, n) => { if (siglas.length && livre >= n) { c[nome] = n; livre -= n; } };
@@ -459,8 +462,8 @@ export const pedidoDosPaineis = estado => ({ alvos: estado.alvos.length, horas: 
 export const horasDaSemana = aulas => (aulas?.length ? Math.ceil(Math.max(...aulas.map(a => Number(a.fim.slice(0, 2)) + (a.fim.endsWith('00') ? 0 : 1)))) - Math.min(...aulas.map(a => Number(a.inicio.slice(0, 2)))) : 0);
 
 /** Os painéis nas suas filas. `refs`: `{ alvos, controlos, paineis: Map }`, para medir onde ficaram. */
-export function Paineis({ filas, foco = 0, refs, semNumeros = false, ...dados }) {
+export function Paineis({ filas, foco = 0, refs, semNumeros = false, apagados = undefined, ...dados }) {
     const consolaAVista = filas.flat().some(p => p.n === 8);
     return filas.map((fila, i) => h(Box, { key: `fila${i}`, flexShrink: 0 }, ...fila.map(({ n, largura, altura }) => h(Box, { key: n, ref: no => { if (no) refs.paineis.set(n, no); else refs.paineis.delete(n); }, flexShrink: 0 },
-        h(PAINEIS[n], { ...dados, consolaAVista, n: semNumeros ? 0 : n, largura, altura, foco: foco === n, refAlvos: refs.alvos, refControlos: refs.controlos })))));
+        apagados?.has(n) ? h(Painel, { nome: NOMES_DOS_PAINEIS[n], n: semNumeros ? 0 : n, largura, altura, apagado: true }) : h(PAINEIS[n], { ...dados, consolaAVista, n: semNumeros ? 0 : n, largura, altura, foco: foco === n, refAlvos: refs.alvos, refControlos: refs.controlos })))));
 }

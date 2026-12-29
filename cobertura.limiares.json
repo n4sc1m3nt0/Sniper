@@ -56,6 +56,11 @@
       "ramos": 100,
       "ramosCobertos": 7
     },
+    "cli/src/ciclo-da-demonstracao.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 42
+    },
     "cli/src/clique.js": {
       "linhas": 100,
       "ramos": 100,
@@ -110,6 +115,11 @@
       "linhas": 99,
       "ramos": 96.1,
       "ramosCobertos": 277
+    },
+    "cli/src/demonstracao.js": {
+      "linhas": 100,
+      "ramos": 94.4,
+      "ramosCobertos": 239
     },
     "cli/src/depois-da-hora-h.js": {
       "linhas": 100,

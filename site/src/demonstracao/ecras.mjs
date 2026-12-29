@@ -9,6 +9,7 @@ import { EcraEstado, TECLAS_VIVAS, painelSeguinte, paineisAVista } from '../../.
 import { resumoDaProposta, resumoDoAplicar } from '../../../cli/src/autopiloto.js';
 import { definirMinimo } from '../../../cli/src/pecas.js';
 import { alturaEstreita } from '../../../cli/src/paineis.js';
+import { cicloDaDemonstracao, estadoDoQuadro } from '../../../cli/src/ciclo-da-demonstracao.js';
 import * as motor from './motor.mjs';
 
 const DIAS_LIVRES = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -56,6 +57,10 @@ export function quadroDe(e, tamanho, aoMedirRegioes) {
     definirMinimo(tamanho.colunas < 80 ? { colunas: 40, linhas: 20 } : { colunas: 80, linhas: 24 });
     try { return renderToString(elementoDe(e, tamanho, aoMedirRegioes), { columns: tamanho.colunas }); } finally { definirMinimo({ colunas: 80, linhas: 24 }); }
 }
+
+/** R577 (D511): o ciclo que o sniper mostra enquanto não tem conta, desenhado pelo mesmo código. */
+export const CICLO = cicloDaDemonstracao();
+export const quadroDoCiclo = (q, tamanho) => renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true }), vivas: VIVAS, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: tamanho.colunas });
 
 const estadoDe = e => ({ ...motor.estadoDaCli(e), selecionado: e.linha });
 /** Uma tecla no terminal: as do ecrã principal que escolhem e ampliam painéis são as da CLI (`acaoDaTecla`); as outras são do motor. */

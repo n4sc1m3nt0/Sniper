@@ -66,12 +66,12 @@ function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = I
 const CALMOS = new Set(['SIMULADO', 'A INSCREVER', 'A AGUARDAR']);
 function mensagensDoEstado({ estado, colunas, linhas: daJanela = Infinity }) {
     const interior = colunas - 2, comTitulo = interior >= 98, calmo = estado.selo.tom === 'sucesso' || CALMOS.has(estado.selo.texto); // o modo está sempre no cabeçalho
-    const direita = (estado.modo === 'gravacao' ? 15 : 11) + 3 + 8 + (estado.contador.length + 3);
-    const livre = interior - direita - 2 - (6 + 2 + estado.selo.texto.length + 2 + (estado.demonstracao ? 16 : 0) + 6);
-    const cabeTitulo = comTitulo && estado.titulo.length + 2 <= livre, cabeNota = cabeTitulo && estado.titulo.length + 5 + estado.subtitulo.length <= livre;
+    const direita = (estado.demonstracao ? 14 : estado.modo === 'gravacao' ? 15 : 11) + 3 + 8 + (estado.contador.length + 3);
+    const livre = interior - direita - 2 - (6 + 2 + estado.selo.texto.length + 2 + 6);
+    const cabeTitulo = comTitulo && estado.titulo.length + 2 <= livre, cabeNota = !estado.emCiclo && cabeTitulo && estado.titulo.length + 5 + estado.subtitulo.length <= livre;
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
     const explicar = !cabeNota && !(calmo && !estado.demonstracao);
-    const frase = explicar ? quebrarEmLinhas([cabeTitulo ? '' : `${estado.titulo}${/[.:!?]$/.test(estado.titulo) ? '' : '.'}`, estado.subtitulo].filter(Boolean).join(' '), interior) : [];
+    const frase = explicar ? quebrarEmLinhas([cabeTitulo || estado.emCiclo ? '' /* R577: no ciclo a frase é sempre a mesma, para os painéis não mudarem de lugar */ : `${estado.titulo}${/[.:!?]$/.test(estado.titulo) ? '' : '.'}`, estado.subtitulo].filter(Boolean).join(' '), interior) : [];
     const cor = estado.selo.tom === 'vermelho' ? T.vermelho : estado.selo.tom === 'aviso' ? T.aviso : T.texto;
     const porFazer = estado.porConfigurar ?? [], emLinha = 16 + porFazer.reduce((n, x, i) => n + (i ? 3 : 0) + 3 + x.nome.length + x.detalhe.length, 0) <= interior; // R575: sem lugar numa linha, uma por cada coisa
     const doItem = (x, i) => [h(Text, { key: `c${i}`, color: T.aviso }, '○ '), h(Text, { key: `n${i}`, color: T.texto }, x.nome), 3 + x.nome.length + x.detalhe.length <= interior ? h(Text, { key: `d${i}`, color: T.secundario }, ` ${x.detalhe}`) : ''];
@@ -181,22 +181,24 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
     ];
 }
 
-/** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
-export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, semMovimento = true }) {
+/** R577: `apagados`, os painéis que o teste da demonstração ainda não acendeu.
+ * O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
+export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, apagados = undefined, semMovimento = true }) {
     const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
     const automacao = useContext(SinalDoIAContext) === true;
     const { compacto, filas } = medidasDoEstado({ estado, colunas, linhas, comConsola: Boolean(consola), foco, zoom });
     const controlos = controlosDoEstado({ estado, vivas, automacao });
     const pequeno = semPaineis({ colunas, linhas });
-    useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
+    useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco: estado.emCiclo ? 0 : foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
     if (pequeno) return h(EcraMinimo, { estado, colunas, linhas });
+    const comFoco = foco && !estado.emCiclo; // R577: no ciclo da demonstração, o painel em destaque não está escolhido: valem as teclas de sempre
     const sozinho = filas.length === 1 && filas[0].length === 1, { nota, linhas: mensagens } = mensagensDoEstado({ estado, colunas, linhas });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento }),
-        h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, foco
+        ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, apagados }),
+        h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco
             ? h(Text, { wrap: 'truncate-end' }, ...teclasDoFoco(sozinho, colunas - 2).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
             : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova, comDez: filas.flat().some(p => p.n === 10) }))));
 }

@@ -1,9 +1,8 @@
-// R509: o desenho de um quadro do Ink (texto com escapes de 24 bits) em SVG, para os ecrãs da demonstração (`demo.mjs`). Vem do
+// R509: o desenho de um quadro do Ink (texto com escapes de 24 bits) em SVG, para os ecrãs da demonstração (`demo.mjs`) e, no browser, para o ciclo na abertura do Início (R577). Vem do
 // `ecra.mjs` (R499, R502), que desenhava a imagem fixa do ecrã principal e saiu quando a demonstração a substituiu.
 
-const cli = new URL('../../cli/', import.meta.url);
 import { caminhoDosPontos } from '../src/demonstracao/pontos.mjs';
-const { ASPETO } = await import(new URL('src/aspeto.js', cli));
+import { ASPETO } from '../../cli/src/aspeto.js';
 
 export const COLUNAS = 120;
 export const LINHAS = 36; // o tamanho em que o sniper mostra tudo

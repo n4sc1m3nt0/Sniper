@@ -154,7 +154,8 @@ ul.pontos li::before { content: ""; position: absolute; left: .3rem; top: .62em;
 .filme { position: relative; aspect-ratio: 1048 / 722; border-radius: 14px; overflow: hidden; box-shadow: 0 40px 100px -40px rgba(0,0,0,.95); background: #191A1C; }
 .filme img { position: absolute; top: 0; left: 0; width: 100%; height: auto; visibility: hidden; }
 .filme img.visivel { visibility: visible; }
-@media (max-width: 40rem) { .filme { aspect-ratio: 1; } .filme img { width: 190%; max-width: none; } }
+.filme-vivo { position: absolute; inset: 0; z-index: 1; background: #191A1C; } .filme-vivo[hidden] { display: none; } .filme-vivo svg { display: block; width: 100%; height: auto; }
+@media (max-width: 40rem) { .filme { aspect-ratio: 1; } .filme img { width: 190%; max-width: none; } .filme-vivo { display: none; } }
 @keyframes pisca { 50% { opacity: 0; } }
 
 /* A roleta de claims (R540): quatro rolos. Sem JavaScript ou com menos movimento, cada coluna mostra as suas três claims. */

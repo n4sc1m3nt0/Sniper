@@ -39,7 +39,7 @@ const aCaber = (s, n) => (comprimento(s) > n ? `${[...String(s)].slice(0, Math.m
  * R568 (D502): um painel, com o título na borda de cima. O Ink não escreve nas bordas: a linha de cima é um `Text` e a caixa dispensa a dela. Sem `altura` tem a do
  * conteúdo; com `cresce` fica com o lugar que sobrar. `folga`: as colunas entre a borda e o texto (0 quando cada linha já traz a sua).
  */
-export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cresce = false, folga = 1, foco = false, tom = undefined, ia = false, children = undefined }) {
+export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cresce = false, folga = 1, foco = false, tom = undefined, ia = false, apagado = false, children = undefined }) {
     const cor = foco ? T.marca : tom === 'ia' ? T.ia : tom ?? T.linha;
     const escrito = aCaber(nome, Math.max(1, largura - (n ? 2 : 0) - 7));
     const cabeca = (n ? 2 : 0) + comprimento(escrito);
@@ -48,8 +48,8 @@ export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cr
     const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 : 0) - 6);
     const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: doQuePrecisa(), minHeight: 3 } : { height: altura, flexShrink: 0 };
     return h(Box, { flexDirection: 'column', width: largura, ...tamanho },
-        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : T.secundario }, `${n % 10} `) : '',
-            ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: T.marca, bold: true }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
+        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : apagado ? T.linha : T.secundario }, `${n % 10} `) : '',
+            ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: apagado ? T.linha : T.marca, bold: !apagado }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
             anotada ? h(Text, { color: /^\d+\/\d+/.test(anotada) ? T.texto : T.secundario }, ` ${anotada} `) : '', h(Text, { color: cor }, '─╮')),
         h(Box, { flexDirection: 'column', width: largura, ...(altura === undefined ? { flexGrow: 1, flexShrink: 1 } : { height: altura - 1 }), borderStyle: 'round', borderTop: false, borderColor: cor, borderBackgroundColor: T.fundo, paddingX: folga, overflow: 'hidden' },
             h(Box, { flexDirection: 'column', flexShrink: 0 }, children)));
@@ -142,20 +142,22 @@ function IndicadorDoIA() {
 /** R570 (D504): o veredicto, a contagem e a hora ao segundo, postos pela App, para o cabeçalho de todos os ecrãs. `{ selo, titulo, contador, agora } | null` */
 export const SituacaoContext = createContext(null);
 
+/** R577 (D511): na demonstração, o selo «DEMONSTRAÇÃO» toma o lugar do modo, em qualquer largura: os dados são de exemplo e não há modo nenhum. */
+export const larguraDoModo = estado => (estado.demonstracao ? 14 : estado.modo === 'gravacao' ? 15 : 12);
+
 function LinhaDoTopo({ estado, interior }) {
     const daApp = useContext(SituacaoContext), s = estado.selo ? estado : daApp;
     const contador = /^(?:T-|H\+)/.test(s?.contador ?? '') ? s.contador : '';
     // R575 (D509): numa janela estreita sai primeiro o sinal do iA, depois a hora e por fim a contagem; o trilho corta-se antes delas
     const comIAAtiva = useContext(SinalDoIAContext) === true, comSelo = Boolean(s?.selo) && interior >= 60, daContagem = contador && !estado.contadorAVista ? contador.length + 3 : 0;
-    const hora = estado.agora ?? daApp?.agora ?? estado.hora, doModo = estado.modo === 'gravacao' ? 15 : 12, esquerda = 6 + (comSelo ? 6 + s.selo.texto.length : 0);
+    const hora = estado.agora ?? daApp?.agora ?? estado.hora, doModo = larguraDoModo(estado), esquerda = 6 + (comSelo ? 6 + s.selo.texto.length : 0);
     let livre = interior - esquerda - 2 - doModo;
     const cabe = n => { if (n > livre) return false; livre -= n; return true; };
     const comContagem = daContagem > 0 && cabe(daContagem), comHora = cabe(3 + String(hora ?? '').length), comSinal = comIAAtiva && cabe(6);
     return h(Box, { paddingX: 1, justifyContent: 'space-between' },
         h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), comSelo ? h(Text, null, '  ', h(Selo, s.selo)) : null, // R573: num telemóvel (só na demonstração do site) não cabe inteiro
-            estado.demonstracao && interior >= 78 ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null,
             s?.titulo && interior >= 98 ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
-        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, comSinal ? h(IndicadorDoIA) : '', comContagem ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', h(EtiquetaDoModo, { modo: estado.modo }), comHora ? h(Text, { color: T.secundario }, `   ${hora}`) : '')));
+        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, comSinal ? h(IndicadorDoIA) : '', comContagem ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', estado.demonstracao ? h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' }) : h(EtiquetaDoModo, { modo: estado.modo }), comHora ? h(Text, { color: T.secundario }, `   ${hora}`) : '')));
 }
 
 /**
