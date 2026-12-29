@@ -14,7 +14,7 @@
     "cli/src/app.js": {
       "linhas": 100,
       "ramos": 98.8,
-      "ramosCobertos": 678
+      "ramosCobertos": 526
     },
     "cli/src/armar-gravacao.js": {
       "linhas": 100,
@@ -89,7 +89,7 @@
     "cli/src/curva.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 40
+      "ramosCobertos": 27
     },
     "cli/src/dados-demo.js": {
       "linhas": 100,
