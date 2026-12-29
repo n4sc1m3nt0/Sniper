@@ -13,6 +13,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Demonstração e imagens do site** regeneradas a partir da mesma CLI.
 - **Corrido:** `npm run check` (2287 testes na raiz mais 37 de ponta a ponta, tipos e cobertura), os 1804 da `cli/`, a cobertura da `cli/` (75 ficheiros no mínimo), todos os tamanhos de janela de 1×1 a 200×70 com dois horários diferentes (28 000 ecrãs, sem linhas largas de mais, molduras abertas nem nomes cortados no horário), e 9 erros postos de propósito, todos apanhados (dois só depois de reforçar os testes). A suite percorre uma amostra de 584 tamanhos, até 365 colunas.
 - **Não corrido:** o aspeto no Terminal.app, com a janela a ser arrastada à mão, e uma corrida no InforEstudante real com os painéis novos.
+- **Publicada no canal beta** a 29 de dezembro de 2026, com as rondas 566 a 574, e o site com ela. As notas, que resumem o que muda desde a 565, seguiram por email.
 
 ## Round 574 — escala em ms e cor do verde ao vermelho no gráfico da ligação (v2.1.0-beta.574)
 
