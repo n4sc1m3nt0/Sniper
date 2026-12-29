@@ -91,7 +91,8 @@ function validarAgendador(a) {
             motivo: typeof a.motivo === 'string' ? limpo(a.motivo) : null,
             pontos: itensDe(a.pontos, 'feito'),
             prontidao: itensDe(a.prontidao, 'ok'),
-            versaoApp: typeof a.versaoApp === 'string' ? limpo(a.versaoApp) : null
+            versaoApp: typeof a.versaoApp === 'string' ? limpo(a.versaoApp) : null,
+            cadeiras: Array.isArray(a.cadeiras) ? a.cadeiras.filter(c => typeof c === 'string' && limpo(c)).map(c => limpo(c)) : []
         }
     };
 }
@@ -211,7 +212,9 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         return { ...SEM_DADOS, ...comum, botACorrer: false, ...horaDoConfig, subtitulo, ...(doConfig ? { situacao: [SEM_DADOS.situacao[0], 'hora H lida do config.json'] } : {}), registo: SEM_CORRIDA }; // sem `agendador.estado.json` legível não há corrida em curso que mostrar (D238)
     }
     const { fase, modo, horaH } = agendador;
-    const lista = alvos.map(alvoDe).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+    // R571 (D505): o estado.json só tem as cadeiras em que o inscrever já mexeu. As outras desta corrida também contam: com uma inscrita e quatro por fazer não está «concluído».
+    const comRegisto = new Set(alvos.map(a => limpo(a.r.uc)));
+    const lista = [...alvos, ...agendador.cadeiras.filter(uc => !comRegisto.has(uc)).map(uc => ({ r: { uc } }))].map(alvoDe).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
     const falta = horaH ? horaH.getTime() - agora.getTime() : null;
     const morto = ATIVAS.includes(fase) && pidVivo(agendador.pid, agendador.atualizadoEm) === false;
     const parado = fase === 'parado' || morto;
@@ -222,7 +225,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         const antes = PONTOS.find(([nome]) => nome === p.nome)?.[1];
         return { nome: p.nome.padEnd(4), hora: horaH && antes !== undefined ? hms(new Date(horaH.getTime() - antes), fuso) : '--:--:--', feito: p.feito };
     });
-    const seguinte = agendador.pontos.find(p => !p.feito);
+    const seguinte = (agendador.pontos.length ? agendador.pontos : PONTOS.map(([nome]) => ({ nome, feito: false }))).find(p => !p.feito); // R571: antes do primeiro ponto o agendador ainda não os escreveu, mas estão por fazer
     const ponto = seguinte && PONTOS.find(([nome]) => nome === seguinte.nome);
     let veredicto;
     let situacao = ['A aguardar a abertura', ponto && horaH ? `próximo ponto: ${seguinte.nome} às ${hms(new Date(horaH.getTime() - ponto[1]), fuso)}` : 'sem mais pontos de controlo'];
@@ -241,6 +244,10 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         veredicto = veredictoDosAlvos(lista, { modo, terminado: false, alvosErro });
         if (!lista.length && !alvosErro) veredicto = { selo: { tom: 'dados', texto: 'A INSCREVER' }, titulo: 'A inscrever', subtitulo: modo === 'simulacao' ? 'Simulação: nada será gravado no site.' : 'Gravação real: o bot está a inscrever no site.' };
         situacao = ['A inscrever', ''];
+        if (falta !== null && falta > 0 && veredicto.selo.texto === 'A INSCREVER' && !lista.some(a => a.cat === 'confirmada' || a.cat === 'simulada')) { // R571: no aquecimento ainda não se inscreve nada
+            veredicto = { ...veredicto, selo: { tom: 'sucesso', texto: 'EM POSIÇÃO' }, titulo: 'Sessão aberta, à espera da abertura' };
+            situacao = ['A aguardar a abertura', 'sessão aberta'];
+        }
     } else {
         veredicto = veredictoDaEspera(prontidao, { modo, arranque: fase === 'arranque' });
         if (fase === 'arranque') situacao = ['A arrancar', 'a verificar o computador, a rede e o relógio'];

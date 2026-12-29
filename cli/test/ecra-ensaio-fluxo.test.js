@@ -195,9 +195,9 @@ function montarApp(extra = {}) {
 
 test('a app: o rodapé do estado só mostra `e ensaio` quando há lançador', async () => {
     const com = montarApp();
-    try { assert.match(com.quadro(), /e ensaio/); } finally { com.a.unmount(); }
+    try { assert.match(com.quadro(), /e +Ensaio +sem gravar/); } finally { com.a.unmount(); }
     const sem = montarApp({ lancarEnsaio: undefined });
-    try { assert.doesNotMatch(sem.quadro(), /e ensaio/); } finally { sem.a.unmount(); }
+    try { assert.doesNotMatch(sem.quadro(), /e +ensaio/i); } finally { sem.a.unmount(); }
 });
 
 test('a app: `e` abre o aviso; escrever sim e Enter lança; Esc cancela e volta ao estado sem fechar a app', async () => {

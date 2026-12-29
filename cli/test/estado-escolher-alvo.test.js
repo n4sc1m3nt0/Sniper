@@ -119,12 +119,12 @@ test('o rodapé só promete `↑↓ alvo` quando há alvos para escolher e há l
     try {
         await esperar();
         const rodape = m.quadro().split('\n').filter(l => l.trim()).at(-1);
-        assert.match(rodape, /↑↓ alvo/);
+        assert.match(rodape, /↑↓ cadeira/);
         assert.match(rodape, /Ctrl\+C sair/);
     } finally { m.a.unmount(); }
     const vista = (colunas, linhas, estado, vivas) => semCor(render(h(EcraEstado, { estado, colunas, linhas, vivas })).lastFrame()).split('\n').filter(l => l.trim()).at(-1);
     const todas = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 't', 'a']);
-    assert.match(vista(140, 30, espera, todas), /↑↓ alvo/);
+    assert.match(vista(140, 30, espera, todas), /↑↓ cadeira/);
     assert.doesNotMatch(vista(80, 24, espera, todas), /↑↓/, 'no compacto não cabe');
     assert.match(vista(80, 24, espera, todas), /Ctrl\+C sair/);
     assert.doesNotMatch(vista(140, 30, vazio, todas), /↑↓/, 'sem alvos não há o que escolher');

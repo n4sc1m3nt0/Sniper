@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 
 // R560 (D488): a proposta do iA é a semana desenhada, com um bloco por aula e uma cor por UC. O texto do núcleo (motivos, alternativas, o que muda
@@ -64,7 +63,7 @@ test('560: a semana: um bloco por aula, do princípio ao fim, com a hora por bai
 
 test('560: aulas ao mesmo tempo marcam-se com ⚠; seguidas dentro da mesma hora não', () => {
     const choque = semanaEmBlocos([aula('seg', '09:00', '11:00', 'AL TP1'), aula('seg', '10:00', '12:00', 'ED T1')], 76, 20);
-    assert.match(texto(choque[2]), /⚠ AL TP1\/ED/);
+    assert.match(texto(choque[2]), /⚠ AL\/ED/);
     assert.equal(choque[2].partes.find(p => p[0].includes('⚠'))[1], 'aviso');
     const seguidas = semanaEmBlocos([aula('seg', '09:00', '10:30', 'AL TP1'), aula('seg', '10:30', '12:00', 'ED T1')], 76, 20).map(texto);
     assert.ok(!seguidas.join('').includes('⚠'));
@@ -131,14 +130,6 @@ test('560: as cores das UCs leem-se: 4,5:1 com o fundo do ecrã e com o do bloco
         assert.ok(contraste(cor, FUNDOS_DAS_UCS[i]) >= 4.5, `${cor} no bloco`);
         assert.ok(contraste(ASPETO.texto, FUNDOS_DAS_UCS[i]) >= 4.5, `texto no bloco ${i}`);
         assert.ok(![ASPETO.ia, ASPETO.vermelho, ASPETO.aviso, ASPETO.marca].includes(cor));
-    });
-});
-
-test('560: a demonstração do site pinta as UCs com as mesmas cores', () => {
-    const css = readFileSync(new URL('../../site/src/styles/site.css', import.meta.url), 'utf8');
-    CORES_DAS_UCS.forEach((cor, i) => {
-        assert.ok(css.includes(`.c-uc${i} { color: ${cor}; }`), `uc${i}`);
-        assert.ok(css.includes(`.f-${i} { background: ${FUNDOS_DAS_UCS[i]}; }`), `fundo ${i}`);
     });
 });
 

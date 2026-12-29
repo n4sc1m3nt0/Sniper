@@ -1,57 +1,124 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 614" role="img" aria-label="O iA leu as UCs da tua conta e vem com todas marcadas">
-<rect width="880" height="614" rx="12" fill="#191A1C"/>
-<rect width="880" height="34" rx="12" fill="#2A2B2F"/><rect y="22" width="880" height="12" fill="#2A2B2F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1048 722" role="img" aria-label="O iA leu as UCs da tua conta e vem com todas marcadas">
+<rect width="1048" height="722" rx="12" fill="#191A1C"/>
+<rect width="1048" height="34" rx="12" fill="#2A2B2F"/><rect y="22" width="1048" height="12" fill="#2A2B2F"/>
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>
-<text x="440" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">sniper</text>
+<text x="524" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">sniper</text>
 <g font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">
 <text x="28.4" y="67" fill="#f0386b" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">sniper</text>
-<text x="95.6" y="67" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="120.8" y="67" fill="#6fb1ff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
-<text x="137.6" y="67" fill="#6fb1ff" textLength="75.6" lengthAdjust="spacingAndGlyphs">SIMULAÇÃO</text>
-<text x="809.6" y="67" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">09:41</text>
-<text x="28.4" y="85" fill="#f0386b" textLength="823.2" lengthAdjust="spacingAndGlyphs">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</text>
-<text x="28.4" y="121" fill="#ff8a3d" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">Escolher</text>
-<text x="104.0" y="121" fill="#ff8a3d" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs">UCs</text>
-<text x="137.6" y="121" fill="#3c3c44" textLength="714.0" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────────────────────────────────</text>
-<text x="28.4" y="139" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
-<text x="45.2" y="139" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">de</text>
-<text x="70.4" y="139" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
-<text x="87.2" y="139" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">marcadas</text>
-<rect x="28.4" y="144" width="252.0" height="18" fill="#2c1220"/>
-<text x="28.4" y="157" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">❯</text>
-<text x="45.2" y="157" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
-<text x="78.8" y="157" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001101</text>
-<text x="162.8" y="157" fill="#e6e6e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">Álgebra</text>
-<text x="230.0" y="157" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">Linear</text>
-<text x="45.2" y="175" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
-<text x="78.8" y="175" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001102</text>
-<text x="162.8" y="175" fill="#e6e6e8" textLength="92.4" lengthAdjust="spacingAndGlyphs">Programação</text>
-<text x="263.6" y="175" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">II</text>
-<text x="45.2" y="193" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
-<text x="78.8" y="193" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001103</text>
-<text x="162.8" y="193" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">Bases</text>
-<text x="213.2" y="193" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">de</text>
-<text x="238.4" y="193" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">Dados</text>
-<text x="45.2" y="211" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
-<text x="78.8" y="211" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001104</text>
-<text x="162.8" y="211" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">Redes</text>
-<text x="213.2" y="211" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">de</text>
-<text x="238.4" y="211" fill="#e6e6e8" textLength="100.8" lengthAdjust="spacingAndGlyphs">Computadores</text>
-<text x="45.2" y="229" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
-<text x="78.8" y="229" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001105</text>
-<text x="162.8" y="229" fill="#e6e6e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">Sistemas</text>
-<text x="238.4" y="229" fill="#e6e6e8" textLength="84.0" lengthAdjust="spacingAndGlyphs">Operativos</text>
-<text x="28.4" y="589" fill="#f0386b" textLength="16.8" lengthAdjust="spacingAndGlyphs">↑↓</text>
-<text x="53.6" y="589" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">move</text>
-<text x="112.4" y="589" fill="#f0386b" textLength="50.4" lengthAdjust="spacingAndGlyphs">Espaço</text>
-<text x="171.2" y="589" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">marca</text>
-<text x="238.4" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</text>
-<text x="255.2" y="589" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">todas</text>
-<text x="322.4" y="589" fill="#f0386b" textLength="42.0" lengthAdjust="spacingAndGlyphs">Enter</text>
-<text x="372.8" y="589" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">segue</text>
-<text x="440.0" y="589" fill="#f0386b" textLength="25.2" lengthAdjust="spacingAndGlyphs">Esc</text>
-<text x="473.6" y="589" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">volta</text>
-<text x="540.8" y="589" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">q</text>
-<text x="557.6" y="589" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">sair</text>
+<circle cx="864.2" cy="63" r="3.6" fill="#6fb1ff"/>
+<text x="876.8" y="67" fill="#6fb1ff" textLength="75.6" lengthAdjust="spacingAndGlyphs">SIMULAÇÃO</text>
+<text x="977.6" y="67" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">09:41</text>
+<rect x="28.4" y="80" width="991.2" height="2" fill="#f0386b"/>
+<path d="M24.2 108V103Q24.2 99 28.2 99H28.4" fill="none" stroke="#3c3c44"/>
+<rect x="28.4" y="98.5" width="8.4" height="1" fill="#3c3c44"/>
+<text x="45.2" y="103" fill="#ff8a3d" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">Escolher</text>
+<text x="120.8" y="103" fill="#ff8a3d" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs">UCs</text>
+<rect x="154.4" y="98.5" width="865.2" height="1" fill="#3c3c44"/>
+<path d="M1023.8 108V103Q1023.8 99 1019.8 99H1019.6" fill="none" stroke="#3c3c44"/>
+<rect x="23.7" y="108" width="1" height="18" fill="#3c3c44"/>
+<text x="36.8" y="121" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="53.6" y="121" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">de</text>
+<text x="78.8" y="121" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="95.6" y="121" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">marcadas</text>
+<rect x="1023.3" y="108" width="1" height="18" fill="#3c3c44"/>
+<rect x="36.8" y="126" width="252.0" height="18" fill="#2c1220"/>
+<rect x="23.7" y="126" width="1" height="18" fill="#3c3c44"/>
+<text x="36.8" y="139" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">❯</text>
+<text x="53.6" y="139" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
+<text x="87.2" y="139" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001101</text>
+<text x="171.2" y="139" fill="#e6e6e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">Álgebra</text>
+<text x="238.4" y="139" fill="#e6e6e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">Linear</text>
+<rect x="1023.3" y="126" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="144" width="1" height="18" fill="#3c3c44"/>
+<text x="53.6" y="157" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
+<text x="87.2" y="157" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001102</text>
+<text x="171.2" y="157" fill="#e6e6e8" textLength="92.4" lengthAdjust="spacingAndGlyphs">Programação</text>
+<text x="272.0" y="157" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">II</text>
+<rect x="1023.3" y="144" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="162" width="1" height="18" fill="#3c3c44"/>
+<text x="53.6" y="175" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
+<text x="87.2" y="175" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001103</text>
+<text x="171.2" y="175" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">Bases</text>
+<text x="221.6" y="175" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">de</text>
+<text x="246.8" y="175" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">Dados</text>
+<rect x="1023.3" y="162" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="180" width="1" height="18" fill="#3c3c44"/>
+<text x="53.6" y="193" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
+<text x="87.2" y="193" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001104</text>
+<text x="171.2" y="193" fill="#e6e6e8" textLength="42.0" lengthAdjust="spacingAndGlyphs">Redes</text>
+<text x="221.6" y="193" fill="#e6e6e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">de</text>
+<text x="246.8" y="193" fill="#e6e6e8" textLength="100.8" lengthAdjust="spacingAndGlyphs">Computadores</text>
+<rect x="1023.3" y="180" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="198" width="1" height="18" fill="#3c3c44"/>
+<text x="53.6" y="211" fill="#5fd38a" textLength="25.2" lengthAdjust="spacingAndGlyphs">[x]</text>
+<text x="87.2" y="211" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">01001105</text>
+<text x="171.2" y="211" fill="#e6e6e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">Sistemas</text>
+<text x="246.8" y="211" fill="#e6e6e8" textLength="84.0" lengthAdjust="spacingAndGlyphs">Operativos</text>
+<rect x="1023.3" y="198" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="216" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="216" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="234" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="234" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="252" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="252" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="270" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="270" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="288" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="288" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="306" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="306" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="324" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="324" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="342" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="342" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="360" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="360" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="378" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="378" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="396" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="396" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="414" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="414" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="432" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="432" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="450" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="450" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="468" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="468" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="486" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="486" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="504" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="504" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="522" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="522" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="540" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="540" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="558" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="558" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="576" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="576" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="594" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="594" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="612" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="612" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="630" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="630" width="1" height="18" fill="#3c3c44"/>
+<rect x="23.7" y="648" width="1" height="18" fill="#3c3c44"/>
+<rect x="1023.3" y="648" width="1" height="18" fill="#3c3c44"/>
+<path d="M24.2 666V671Q24.2 675 28.2 675H28.4" fill="none" stroke="#3c3c44"/>
+<rect x="28.4" y="674.5" width="991.2" height="1" fill="#3c3c44"/>
+<path d="M1023.8 666V671Q1023.8 675 1019.8 675H1019.6" fill="none" stroke="#3c3c44"/>
+<text x="28.4" y="697" fill="#f0386b" textLength="16.8" lengthAdjust="spacingAndGlyphs">↑↓</text>
+<text x="53.6" y="697" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">move</text>
+<text x="112.4" y="697" fill="#f0386b" textLength="50.4" lengthAdjust="spacingAndGlyphs">Espaço</text>
+<text x="171.2" y="697" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">marca</text>
+<text x="238.4" y="697" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">a</text>
+<text x="255.2" y="697" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">todas</text>
+<text x="322.4" y="697" fill="#f0386b" textLength="42.0" lengthAdjust="spacingAndGlyphs">Enter</text>
+<text x="372.8" y="697" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">segue</text>
+<text x="440.0" y="697" fill="#f0386b" textLength="25.2" lengthAdjust="spacingAndGlyphs">Esc</text>
+<text x="473.6" y="697" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">volta</text>
+<text x="540.8" y="697" fill="#f0386b" textLength="50.4" lengthAdjust="spacingAndGlyphs">Ctrl+C</text>
+<text x="599.6" y="697" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">sair</text>
 </g>
 </svg>

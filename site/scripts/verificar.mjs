@@ -82,6 +82,7 @@ for (const f of readdirSync(join(dist, 'a'))) {
     for (const [url] of t.matchAll(/https?:\/\/[a-z0-9.-]+(:\d+)?/gi)) {
         if (/^https:\/\/(www\.)?rodrigonascimento\.dev$|^http:\/\/www\.w3\.org$/.test(url) || (projetoSupabase && url === projetoSupabase)) continue;
         if (/^supabase\./.test(f) && /^https:\/\/github\.com$|^http:\/\/localhost:9999$/.test(url)) continue;
+        if (/^ecras\./.test(f) && url === 'https://react.dev') continue; // R571: uma mensagem de erro do React, que não é pedida
         erros.push(`a/${f}: pede ${url}`);
     }
 }

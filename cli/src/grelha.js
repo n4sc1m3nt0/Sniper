@@ -4,56 +4,73 @@
 
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 export const QUANTAS_CORES = 8;
-const COLUNA_MAXIMA = 24;
 const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 const caber = (texto, largura) => (texto.length <= largura ? texto.padEnd(largura) : `${texto.slice(0, Math.max(0, largura - 1))}…`);
 const L = (...partes) => ({ partes: partes.map(p => (typeof p === 'string' ? [p, 'texto'] : p)) });
 const VAZIA = L('');
 const siglaDe = rotulo => rotulo.split(' ')[0];
 
-/** O número da cor de cada UC, pela ordem em que aparecem. @param {{ rotulo: string }[]} aulas @returns {Map<string, number>} */
-export const coresPorSigla = aulas => new Map([...new Set(aulas.map(a => siglaDe(a.rotulo)))].map((s, i) => [s, i % QUANTAS_CORES]));
+/** O número da cor de cada UC, pela ordem das siglas (R571): a cor é da cadeira, e fica a mesma quando uma aula muda de dia ou de um ecrã para outro. @param {{ rotulo: string }[]} aulas @returns {Map<string, number>} */
+export const coresPorSigla = aulas => new Map([...new Set(aulas.map(a => siglaDe(a.rotulo)))].sort().map((s, i) => [s, i % QUANTAS_CORES]));
 
 /** «09–11», «16:30–18»: a hora certa escreve-se sem os minutos. */
 export const horasCurtas = (inicio, fim) => [inicio, fim].map(x => (x.endsWith(':00') ? x.slice(0, 2) : x)).join('–');
 
 /**
- * Uma célula: o que há naquele dia nos `passo` minutos a partir de `de`. R570: a primeira linha do bloco traz a turma e o selo (✓ confirmada, ◇ simulada, … em curso), a segunda as horas
- * (ou a etapa em curso); a quinta parte diz como se enche: `true` cheio, `'curso'` a meio, `false` em mira.
+ * R571 (D505): a medida de cada bloco, a mesma na semana inteira, para tudo ficar por baixo do nome do dia. Do mais folgado ao mais apertado: a turma com ar à volta e o sinal na
+ * primeira linha; sem o ar; com o sinal na linha das horas; e, quando a turma não cabe ao lado da sigla, por baixo dela.
+ * @param {string[]} nomes «ALG TP1» @param {number} bloco colunas do bloco, com a barra @param {boolean} comSinais
  */
-function celula(aulas, dia, de, passo, coluna, cores, { alternam = [], confirmadas = new Set(), simuladas = new Set(), emCurso = new Map() } = {}) {
-    const aqui = aulas.filter(a => a.dia === dia && minutos(a.inicio) < de + passo && minutos(a.fim) > de);
-    if (!aqui.length) return [[caber('·', coluna), 'linha']];
+function medidaDosBlocos(nomes, bloco, comSinais) {
+    const maior = Math.max(...nomes.map(n => n.length)), sigla = Math.max(...nomes.map(n => siglaDe(n).length)), extra = comSinais ? 2 : 0;
+    if (bloco >= maior + 2 + extra) return { recuo: 1, direita: bloco > maior + 2 + extra ? 1 : 0, partida: false, sinalEm: 0 };
+    if (bloco >= maior + 1) return { recuo: 0, direita: 0, partida: false, sinalEm: bloco >= maior + 1 + extra ? 0 : 1 };
+    return { recuo: 0, direita: 0, partida: true, sinalEm: bloco >= sigla + 3 ? 0 : 1 };
+}
+
+/**
+ * Uma célula: o que há naquele dia nos `passo` minutos a partir de `de`. R570, R571: a barra, a turma e o sinal (✓ confirmada, ◇ simulada, … em curso), e por baixo as horas (ou a etapa
+ * em curso). A quinta parte diz como se enche: `true` cheio, `'curso'` a meio, `false` em mira. O texto começa sempre na coluna do nome do dia.
+ */
+function celula(aulas, dia, de, passo, bloco, medida, cores, { alternam = [], confirmadas = new Set(), simuladas = new Set(), emCurso = new Map() } = {}) {
+    const aqui = aulas.filter(a => a.dia === dia && minutos(a.inicio) < de + passo && minutos(a.fim) > de), { recuo, direita, partida, sinalEm } = medida;
+    const margem = ' '.repeat(1 + recuo), dentro = bloco - 1 - recuo;
+    if (!aqui.length) return [[margem, 'linha'], [caber('·', dentro), 'linha']];
     const nome = a => `${a.fixa ? '*' : ''}${a.rotulo}`;
     const cruzam = (a, b) => minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim);
     // R565: a mesma turma com horas que mudam, e as que o núcleo diz que calham em semanas diferentes, não chocam
     const alterna = (a, b) => a.rotulo === b.rotulo || alternam.some(x => x.dia === dia && ((x.a === a.rotulo && x.b === b.rotulo) || (x.a === b.rotulo && x.b === a.rotulo)));
     const pares = aqui.flatMap((a, i) => aqui.slice(i + 1).filter(b => cruzam(a, b)).map(b => [a, b]));
-    const dentro = coluna - 1, recuo = coluna >= 10 ? ' ' : '';
-    const bloco = (a, texto, forte) => {
-        const sigla = siglaDe(a.rotulo), cor = cores.get(sigla), modo = confirmadas.has(sigla) ? true : simuladas.has(sigla) || emCurso.has(sigla) ? 'curso' : false;
-        const selo = forte && modo && texto.length + 1 + 2 * recuo.length <= dentro ? (modo === true ? '✓' : simuladas.has(sigla) ? '◇' : '…') : '';
-        const escrito = selo ? `${caber(recuo + texto, dentro - 1 - recuo.length)}${selo}${recuo}` : caber(recuo + texto, dentro);
-        return [[recuo ? '▌' : ' ', `uc${cor}`, true, cor, modo], // numa coluna estreita a barra colava-se ao texto: fica só o fundo
-            [escrito, forte ? `uc${cor}` : 'texto', forte, cor, modo]];
+    const modoDe = a => { const s = siglaDe(a.rotulo); return confirmadas.has(s) ? true : simuladas.has(s) || emCurso.has(s) ? 'curso' : false; };
+    const cheia = (a, texto, forte, comSinal) => {
+        const s = siglaDe(a.rotulo), cor = cores.get(s), modo = modoDe(a), livre = dentro - direita;
+        const sinal = comSinal && modo ? (modo === true ? '✓' : simuladas.has(s) ? '◇' : '…') : '';
+        return [['▌', `uc${cor}`, true, cor, modo], [`${' '.repeat(recuo)}${sinal ? `${caber(texto, livre - 1)}${sinal}` : caber(texto, livre)}${' '.repeat(direita)}`, `uc${cor}`, forte, cor, modo]];
     };
     if (pares.length && pares.every(([a, b]) => alterna(a, b))) {
         const nomes = [...new Set(aqui.map(nome))];
-        return bloco(aqui[0], nomes.length > 1 ? `⇄${nomes.join('/')}` : nomes[0], true);
+        return cheia(aqui[0], nomes.length > 1 ? `⇄${nomes.join('/')}` : nomes[0], true, false);
     }
-    if (pares.length) return [[caber(`⚠ ${aqui.map(nome).join('/')}`, coluna), 'aviso', true]];
+    if (pares.length) { // sem lugar para as duas turmas, ficam as duas siglas: diz-se sempre quem choca
+        const inteiras = `⚠ ${aqui.map(nome).join('/')}`;
+        return [[margem, 'linha'], [caber(inteiras.length <= dentro ? inteiras : `⚠ ${aqui.map(x => siglaDe(nome(x))).join('/')}`, dentro), 'aviso', true]];
+    }
     const a = aqui.reduce((x, y) => (minutos(y.inicio) > minutos(x.inicio) ? y : x)); // duas seguidas na mesma hora: vê-se a que começa
     // o nome escreve-se na primeira linha sem choque: por baixo de uma linha «⚠ A/B», o que resta do bloco continua a dizer de quem é
     const choca = n => aulas.some(b => b !== a && b.dia === dia && cruzam(a, b) && !alterna(a, b) && minutos(b.inicio) < (n + 1) * passo && minutos(b.fim) > n * passo);
     let desde = Math.floor(minutos(a.inicio) / passo);
     while (desde * passo < de && choca(desde)) desde++;
-    const linha = Math.floor(de / passo) - desde, horas = horasCurtas(a.inicio, a.fim), cabe = t => t.length + recuo.length <= dentro;
-    const acaba = minutos(a.fim) <= de + passo, comHora = `${nome(a)} ${a.inicio}`;
-    if (linha === 0) return bloco(a, acaba && !a.inicio.endsWith(':00') && cabe(comHora) ? comHora : nome(a), true);
-    return bloco(a, linha === 1 ? emCurso.get(siglaDe(a.rotulo)) ?? (cabe(horas) ? horas : a.inicio) : '', false);
+    const linha = Math.floor(de / passo) - desde, unica = linha === 0 && minutos(a.fim) <= de + passo, etapa = emCurso.get(siglaDe(a.rotulo));
+    const comSinal = Boolean(modoDe(a)) && linha === sinalEm && !(linha === 1 && etapa), livre = dentro - direita - (comSinal ? 2 : 0), primeiro = (...textos) => textos.find(x => x.length <= livre) ?? textos.at(-1);
+    if (linha === 0) return cheia(a, unica && !a.inicio.endsWith(':00') ? primeiro(`${nome(a)} ${a.inicio}`, nome(a)) : partida && !unica ? siglaDe(nome(a)) : nome(a), true, comSinal);
+    if (linha !== 1) return cheia(a, '', false, false);
+    return cheia(a, etapa ? primeiro(etapa, etapa.replace(/^a /, '')) : partida ? a.rotulo.slice(siglaDe(a.rotulo).length + 1) : primeiro(horasCurtas(a.inicio, a.fim), a.inicio), false, comSinal);
 }
 
 const NOMES_DOS_DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+const MARGEM_DAS_HORAS = 3;
+/** Onde começa o texto da semana (o nome do primeiro dia): para a legenda ficar alinhada com ele. */
+export const inicioDaSemana = linhas => (linhas.length ? linhas[0].partes.map(p => p[0]).join('').search(/\S/u) : 0);
 /**
  * @param {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }[]} aulas
  * @param {number} largura
@@ -67,19 +84,19 @@ export function semanaEmBlocos(aulas, largura, altura, alternam = [], { confirma
     const dias = DIAS.slice(0, Math.max(5, ...validas.map(a => DIAS.indexOf(a.dia) + 1)));
     const primeira = Math.floor(Math.min(...validas.map(a => minutos(a.inicio))) / 60);
     const ultima = Math.ceil(Math.max(...validas.map(a => minutos(a.fim))) / 60) - 1;
-    const entre = largura <= 44 ? '' : ' '; // num ecrã estreito (o telemóvel, na demonstração) a barra do bloco já separa as colunas
-    const coluna = Math.min(COLUNA_MAXIMA, Math.floor((largura - 4) / dias.length) - entre.length);
-    const cores = coresPorSigla(aulas);
+    const coluna = Math.floor((largura - MARGEM_DAS_HORAS) / dias.length), entre = coluna > 7 ? ' ' : ''; // num ecrã estreito a barra do bloco já separa as colunas
+    const bloco = coluna - entre.length, medida = medidaDosBlocos(validas.map(a => `${a.fixa ? '*' : ''}${a.rotulo}`), bloco, Boolean(confirmadas || simuladas || emCurso));
+    const cores = coresPorSigla(aulas), margem = ' '.repeat(MARGEM_DAS_HORAS);
     let horas = Array.from({ length: ultima - primeira + 1 }, (_, i) => primeira + i);
     const porHora = folgada && horas.length * 2 + 1 <= altura ? 2 : 1;
     if (horas.length + 1 > altura) horas = horas.filter(hora => validas.some(a => minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60));
     const faltam = horas.length + 1 > altura ? horas.length + 2 - altura : 0;
-    const cabecas = dias.map(d => (coluna >= 8 ? NOMES_DOS_DIAS[DIAS.indexOf(d)] : d));
+    const cabecas = dias.map(d => caber(`${' '.repeat(1 + medida.recuo)}${bloco >= 12 ? NOMES_DOS_DIAS[DIAS.indexOf(d)] : d}`, bloco));
     return [
-        L([`    ${cabecas.map(d => caber(d, coluna)).join(entre)}`, 'secundario']),
-        ...horas.slice(0, horas.length - faltam).flatMap(hora => Array.from({ length: porHora }, (_, i) => L([i ? '    ' : `${String(hora).padStart(2, '0')}  `, 'secundario'],
-            ...dias.flatMap(dia => [...celula(validas, dia, hora * 60 + i * 60 / porHora, 60 / porHora, coluna, cores, { alternam, confirmadas, simuladas, emCurso }), entre])))),
-        ...(faltam ? [L([`    … +${faltam} ${faltam === 1 ? 'hora' : 'horas'}`, 'secundario'])] : [])
+        L([`${margem}${cabecas.join(entre)}`, 'secundario']),
+        ...horas.slice(0, horas.length - faltam).flatMap(hora => Array.from({ length: porHora }, (_, i) => L([i ? margem : `${String(hora).padStart(2, '0')} `, 'secundario'],
+            ...dias.flatMap(dia => [...celula(validas, dia, hora * 60 + i * 60 / porHora, 60 / porHora, bloco, medida, cores, { alternam, confirmadas, simuladas, emCurso }), entre])))),
+        ...(faltam ? [L([`${margem}${' '.repeat(1 + medida.recuo)}… +${faltam} ${faltam === 1 ? 'hora' : 'horas'}`, 'secundario'])] : [])
     ];
 }
 

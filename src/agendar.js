@@ -135,7 +135,7 @@ async function main({ saida = () => {}, erro = () => {}, terminal } = {}) {
     const simulado = modoDeGravacao(process.env.DRY_RUN).simular;
     // R475 (D399): a versão com que arrancou; em cada ponto de controlo compara-se com a do disco (ver src/versaoNoDisco.js).
     const versaoDoArranque = lerVersaoNoDisco();
-    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString(), versaoApp: versaoDoArranque });
+    estadoAgendador.atualizar({ fase: 'arranque', modo: simulado ? 'simulacao' : 'gravacao', horaH: alvo.toISOString(), iniciadoEm: new Date().toISOString(), versaoApp: versaoDoArranque });
 
     const avisoDoInicio = criarAvisoDoInicio();
     /**

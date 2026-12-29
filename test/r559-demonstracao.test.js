@@ -1,6 +1,6 @@
 'use strict';
 // R559 (D487, o dono: «Começa a demonstração e inclui o setup wizard»): a demonstração do sniper no site, para o ver a trabalhar sem o
-// instalar. O motor é puro (teclas e tempo entram, linhas saem); que os textos são os da CLI prova-se em cli/test/r559-demonstracao-do-site.test.js.
+// instalar. Aqui prova-se o motor (teclas e tempo); que os ecrãs são os da CLI, célula a célula, prova-se em cli/test/r571-site-igual-a-cli.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -49,7 +49,7 @@ test('559: nada do que se escreve entra nas credenciais', async () => {
     assert.equal(e.texto, m.UTILIZADOR);
     assert.match(m.UTILIZADOR, /exemplo/);
     e = passarTudo(m, teclar(m, e, 'Enter', 'q', 'w'));
-    assert.ok(!JSON.stringify(m.desenhar(e).linhas).includes('qw') && !JSON.stringify(e).includes('qw'));
+    assert.ok(!JSON.stringify([m.desenhar(e), e]).includes('qw'));
 });
 
 test('559: sem UCs marcadas não segue; as que se desmarcam ficam fora da proposta', async () => {
@@ -58,7 +58,7 @@ test('559: sem UCs marcadas não segue; as que se desmarcam ficam fora da propos
     assert.equal(teclar(m, escolher, 'a', 'Enter').fase, 'escolher');
     const e = passarTudo(m, teclar(m, escolher, 'espaco', 'Enter', 'Enter'));
     assert.equal(e.proposta.escolhas.length, 4);
-    assert.ok(m.guiao(e)[0].registo.some((/** @type {any} */ r) => r.texto === 'Horários lidos: 4 UCs, 16 turmas.'));
+    assert.equal(m.estadoDaCli({ ...m.irPara('hora'), proposta: e.proposta }).contagem, '0/4');
     assert.ok(!e.proposta.escolhas.some((/** @type {any} */ x) => x.uc === m.UCS[0].nome));
 });
 
@@ -66,17 +66,9 @@ test('559: com o «sim» já escrito só fica o botão de confirmar, e um botão
     const m = await carregar();
     let e = passarTudo(m, teclar(m, m.irPara('ia'), 'sim', 'Enter'));
     e = passarTudo(m, teclar(m, e, 'Enter', 'Enter'));
-    assert.deepEqual(m.desenhar(e).outros.map((/** @type {any} */ b) => m.tecla(e, b.tecla).fase), ['detalhes', 'preferencias']);
+    assert.deepEqual(m.desenhar(e).outros.map((/** @type {any} */ b) => m.tecla(e, b.tecla).fase), ['detalhes', 'cenarios', 'preferencias']);
     const escrito = m.desenhar(m.tecla(e, 'sim'));
     assert.deepEqual([escrito.botoes.map((/** @type {any} */ b) => b.tecla), escrito.outros], [['Enter'], []]);
-});
-
-test('559: a semana cabe num telemóvel, com as turmas por inteiro', async () => {
-    const m = await carregar();
-    const e = { ...m.irPara('ativar'), fase: 'proposta' };
-    const linhas = m.textoDe(m.desenhar(e, { estreito: true }).linhas.filter((/** @type {any} */ l) => l.fixa)); // as outras partem-se
-    assert.ok(linhas.every((/** @type {string} */ l) => l.length <= 44));
-    for (const x of e.proposta.escolhas) assert.ok(linhas.some((/** @type {string} */ l) => l.includes(`${x.sigla} ${x.turma.codigo}`)), x.uc);
 });
 
 test('559: a proposta respeita as preferências e nunca sobrepõe aulas', async () => {
@@ -117,13 +109,12 @@ test('559: a linha das preferências é a que o núcleo escreve', async () => {
 test('559: à hora H uma turma esgota e o plano B entra; em simulação nada se grava', async () => {
     const m = await carregar();
     const real = passarTudo(m, m.tecla(m.irPara('hora', { real: true }), 'Enter'));
-    const estado = m.estadoDaCli(real);
-    const registo = estado.registo.map((/** @type {any} */ r) => r.texto).join('\n');
-    const [, uc, esgotada] = /(.+): sem vagas em (\S+)\./.exec(registo) ?? [];
+    const estado = m.estadoDaCli(real), registoDe = (/** @type {any} */ e) => m.guiao(e).at(-1).registo.map((/** @type {any} */ r) => r.texto).join('\n'), registo = registoDe(real);
+    const [, esgotada, uc] = /Turma "(\S+)" sem vagas [^\n]+\n\[([^\]]+)\]/.exec(registo) ?? [];
     assert.ok(uc, registo);
     const escolha = real.proposta.escolhas.find((/** @type {any} */ x) => x.uc === uc);
     assert.equal(escolha.turma.codigo, esgotada);
-    assert.match(registo, new RegExp(`${uc}: turma ${escolha.alternativas[0].codigo} confirmada na lista`));
+    assert.match(registo, new RegExp(`Confirmado na lista de inscrições: ${uc} aparece com a turma ${escolha.alternativas[0].codigo} `));
     assert.equal(estado.contagem, '5/5');
     assert.ok(m.desenhar(real).notificacao);
 
@@ -131,7 +122,7 @@ test('559: à hora H uma turma esgota e o plano B entra; em simulação nada se 
     const doSimulado = m.estadoDaCli(simulado);
     assert.ok(doSimulado.alvos.every((/** @type {any} */ a) => a.estado === 'simulado'));
     assert.match(m.desenhar(simulado).notificacao, /nada gravado/);
-    assert.doesNotMatch(doSimulado.registo.map((/** @type {any} */ r) => r.texto).join('\n'), /confirmada/);
+    assert.doesNotMatch(registoDe(simulado), /Confirmado|sem vagas/);
 });
 
 test('559: nas credenciais as teclas não escrevem nada: o exemplo preenche-se sozinho', async () => {

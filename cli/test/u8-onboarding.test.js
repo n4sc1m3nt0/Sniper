@@ -105,3 +105,13 @@ test('depois do onboarding, o `t` do estado abre as turmas com o trilho do estad
         assert.match(m.quadro(), /Alvos/, 'o Esc volta ao estado, não ao arranque');
     } finally { m.a.unmount(); }
 });
+
+test('571: com a conta e as turmas prontas e sem ensaio nem iA, o Enter do arranque abre o ecrã principal', async () => {
+    const m = montar({ lancarEnsaio: undefined });
+    try {
+        await noArranque(m);
+        await m.premir(ENTER);
+        assert.match(m.quadro(), /Alvos/);
+        assert.doesNotMatch(m.quadro(), /Credenciais/);
+    } finally { m.a.unmount(); }
+});

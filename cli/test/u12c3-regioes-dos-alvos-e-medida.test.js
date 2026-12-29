@@ -63,8 +63,8 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
         assert.deepEqual(ys, ys.map((_, i) => ys[0] + i), 'linhas seguidas');
         const rodape = regioes.filter(r => !/^(?:alvo|painel|controlo):/.test(r.id));
         const y = quadro.length - quadro.slice().reverse().findIndex(l => l.trim() !== '');
-        const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: true, largura: colunas - 2 });
-        assert.deepEqual(rodape.map(r => r.id), teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓'), 'as teclas clicáveis, pela ordem do rodapé');
+        const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: true, largura: colunas - 2, noPainel: colunas < 100 ? [] : ['e', 'r'] });
+        assert.deepEqual(rodape.map(r => r.id), teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓' && t !== '1-7'), 'as teclas clicáveis, pela ordem do rodapé');
         for (const regiao of rodape) {
             const [, nome] = teclas.find(([t]) => t === regiao.id);
             assert.equal(regiao.y, y, 'na linha do rodapé');

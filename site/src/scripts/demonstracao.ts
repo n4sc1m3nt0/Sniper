@@ -1,110 +1,121 @@
-// R559 (D487): a demonstração no browser. O motor (src/demonstracao/motor.mjs) decide tudo; aqui só se desenha, se ouvem as teclas e se conta o
-// tempo. As teclas só contam com o foco no terminal, para a página continuar a responder ao teclado como qualquer outra.
-import { inicio, tecla, espera, passar, desenhar, irPara, etapaDe } from '../demonstracao/motor.mjs';
+// R559 (D487), R571 (D505): a demonstração no browser. O motor (`motor.mjs`) decide o que acontece; os ecrãs (`ecras.mjs`) são os da CLI, desenhados pelo mesmo código; aqui
+// pintam-se as células, ouvem-se as teclas e conta-se o tempo. As teclas só contam com o foco no terminal, para a página continuar a responder como qualquer outra.
+import '../demonstracao/ambiente.mjs';
+import { inicio, espera, passar, desenhar, irPara, etapaDe } from '../demonstracao/motor.mjs';
 
-type Parte = [texto: string, cor: string, forte?: boolean, bloco?: number, cheio?: boolean | 'curso'];
-interface Linha { partes?: Parte[]; painel?: string; nota?: string; linhas?: Linha[]; titulo?: string; contagem?: string; alvo?: Parte[]; nomes?: boolean; legenda?: boolean; conta?: string; cor?: string; lado?: Parte[]; colunas?: Linha[][]; sel?: boolean; toque?: string; dias?: string[]; fixa?: boolean; curta?: boolean }
 interface Botao { nome: string; tecla: string }
+interface Tamanho { colunas: number; linhas: number }
+type Pedaco = [texto: string, frente: string | null, fundo: string | null, forte: boolean];
 
 const raiz = document.querySelector<HTMLElement>('[data-demonstracao]');
 const peca = (nome: string) => raiz?.querySelector<HTMLElement>(`[data-${nome}]`) as HTMLElement;
+/** O que se desenha em vez de se escrever: as molduras, as barras e os blocos têm de tocar uns nos outros, seja qual for a letra que o browser tem. */
+const DESENHADOS: Record<string, string> = { '─': 'h', '│': 'v', '╭': 'se', '╮': 'so', '╰': 'ne', '╯': 'no', '━': 'hh', '▌': 'meio', '█': 'b8', '▇': 'b7', '▆': 'b6', '▅': 'b5', '▄': 'b4', '▃': 'b3', '▂': 'b2', '▁': 'b1', '▏': 'cursor', '●': 'cheio', '○': 'vazio', '◉': 'alvo', '▰': 'passo', '▱': 'passo d-oco' };
 
-if (raiz) {
-    const terminal = peca('terminal'), linhas = peca('linhas'), teclas = peca('teclas'), guia = peca('guia'), botoes = peca('botoes'), aviso = peca('aviso');
+async function comecar(raiz: HTMLElement) {
+    const { quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
+    const terminal = peca('terminal'), ecra = peca('ecra'), guia = peca('guia'), botoes = peca('botoes'), aviso = peca('aviso');
     const etapas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-etapa]')];
-    let estado = inicio();
-    let faseVista = '', textoVisto = '';
-    let relogio: number | undefined;
+    let estado = inicio(), faseVista = '', relogio: number | undefined, celula = 8, alto = 18, vistas: string[] = [], tamanho: Tamanho = { colunas: 120, linhas: 36 };
 
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
-    const pedaco = ([texto, cor, forte, bloco, cheio]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}${bloco === undefined ? '' : ` f f-${bloco}${texto === '▌' ? ' barra' : ''}${cheio === 'curso' ? ' curso' : cheio ? ' cheio' : ''}`}`, texto);
-    const botao = (classe: string, acao: string) => { const b = criar('button', classe) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
+    const botao = (classe: string, acao: string, nome: string) => { const b = criar('button', classe, nome) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
 
-    const linha = (l: Linha): HTMLElement => {
-        if (l.colunas) { const c = criar('div', 'l-colunas'); for (const parte of l.colunas) { const d = criar('div'); d.append(...parte.map(linha)); c.append(d); } return c; }
-        if (l.painel !== undefined) { // R568: um painel, com o nome e a nota na borda de cima
-            const d = criar('div', 'l-painel'), t = criar('p', 'l-titulo');
-            t.append(criar('b', 'c-marca', l.painel));
-            if (l.nota) t.append(criar('span', 'c-secundario', l.nota));
-            const corpo = criar('div', 'l-corpo');
-            corpo.append(...(l.linhas ?? []).map(linha));
-            d.append(t, corpo);
-            return d;
+    /** Um pedaço com a largura certa em píxeis inteiros; os sinais que a letra pode não ter ficam cada um na sua célula. */
+    const pedaco = ([texto, frente, fundo, forte]: Pedaco) => {
+        const s = criar('span', 'p');
+        s.style.width = `${[...texto].length * celula}px`;
+        if (frente) s.style.color = frente;
+        if (fundo) s.style.backgroundColor = fundo;
+        if (forte) s.style.fontWeight = '700';
+        for (const t of texto.match(/[\u0020-\u024F–]+|([─━█▇▆▅▄▃▂▁])\1*|./gu) ?? []) {
+            if (/^[\u0020-\u024F–]/u.test(t)) { s.append(t); continue; }
+            const nome = DESENHADOS[[...t][0]], c = criar('i', nome ? `d d-${nome}` : 'g', t); // uma fila do mesmo sinal é uma peça só, sem emendas
+            c.style.width = `${[...t].length * celula}px`;
+            s.append(c);
         }
-        if (l.titulo !== undefined) { const t = criar('p', 'l-titulo'); t.append(criar('b', 'c-marca', l.titulo)); if (l.contagem) t.append(criar('b', 'c-texto', l.contagem)); return t; }
-        if (l.conta !== undefined) { // R570: o contador, em grande, com a legenda ao lado
-            const d = criar('div', 'l-conta'), lado = criar('div');
-            lado.append(...(l.lado ?? []).map(p => { const n = criar('p'); n.append(pedaco(p)); return n; }));
-            d.append(criar('b', `c-${l.cor}`, l.conta), lado);
-            return d;
-        }
-        if (l.alvo) { const a = criar('p', `l-alvo${l.nomes ? ' l-nomes' : ''}`); a.append(...l.alvo.map(pedaco)); return a; }
-        const classe = `l${l.sel ? ' sel' : ''}${l.fixa ? ' fixa' : ''}${l.curta ? ' curta' : ''}${l.legenda ? ' legenda' : ''}`;
-        const partes = l.partes ?? [];
-        if (l.toque) { const b = botao(`${classe} l-toque`, l.toque); b.append(...partes.map(pedaco)); return b; }
-        const p = criar('p', classe);
-        if (l.dias) { // a linha dos dias livres: cada dia é um botão
-            p.append(...partes.slice(0, 2).map(pedaco));
-            l.dias.forEach((dia, i) => { const b = botao('l-dia', `dia:${i}`); b.textContent = dia; p.append(b); });
-        } else p.append(...partes.map(pedaco));
-        return p;
+        return s;
+    };
+    const pintar = () => {
+        // o lugar que há decide o terminal: 120 colunas como no sniper, menos num ecrã médio, e uma coluna de painéis num telemóvel
+        const livre = ecra.clientWidth - parseFloat(getComputedStyle(ecra).paddingLeft) * 2;
+        const antes = `${celula} ${tamanho.colunas}`;
+        celula = livre >= 840 ? Math.min(9, Math.floor(livre / 120)) : livre >= 320 ? (livre >= 640 ? 8 : livre >= 560 ? 7 : 8) : 7;
+        tamanho = tamanhoPara(estado, Math.floor(livre / celula));
+        alto = Math.round(celula * 2.2);
+        if (antes !== `${celula} ${tamanho.colunas}`) vistas = [];
+        ecra.style.fontSize = `${celula / 0.6}px`; ecra.style.lineHeight = `${alto}px`;
+        ecra.style.setProperty('--celula', `${celula}px`); ecra.style.setProperty('--alto', `${alto}px`); ecra.style.setProperty('--largura', `${tamanho.colunas * celula}px`);
+        const linhas = quadroDe(estado, tamanho).split('\n');
+        while (linhas.length < tamanho.linhas) linhas.push('');
+        const pedacos = linhasDoQuadro(linhas.join('\n')) as Pedaco[][];
+        while (ecra.children.length > linhas.length) ecra.lastElementChild?.remove();
+        linhas.forEach((l, i) => {
+            const chave = JSON.stringify(pedacos[i]);
+            if (vistas[i] === chave && ecra.children[i]) return;
+            const linha = criar('div', 'l');
+            linha.append(...pedacos[i].map(pedaco));
+            if (ecra.children[i]) ecra.children[i].replaceWith(linha); else ecra.append(linha);
+            vistas[i] = chave;
+        });
+        vistas.length = linhas.length;
     };
 
     const mostrar = () => {
-        const comFoco = document.activeElement instanceof HTMLElement && raiz.contains(document.activeElement) ? document.activeElement : null;
-        const acaoComFoco = comFoco?.dataset.acao, noGuia = Boolean(comFoco && guia.contains(comFoco));
-        const d = desenhar(estado, { estreito: matchMedia('(max-width: 40rem)').matches });
-        const modo = peca('modo');
-        modo.textContent = d.modo; modo.dataset.real = String(d.modo !== 'SIMULAÇÃO');
-        peca('hora').textContent = d.hora;
-        linhas.replaceChildren(...(d.linhas as Linha[]).map(linha));
-        teclas.replaceChildren(...d.teclas.map((t: { tecla: string; nome: string; acao: string }) => { const b = botao('demo-tecla', t.acao); b.append(criar('b', '', t.tecla), ` ${t.nome}`); return b; }));
+        const comFoco = document.activeElement instanceof HTMLElement && guia.contains(document.activeElement) ? document.activeElement : null;
+        const d = desenhar(estado);
+        pintar();
         const texto = peca('guia-texto');
         if (texto.textContent !== d.guia) texto.textContent = d.guia;
-        botoes.replaceChildren(
-            ...(d.botoes as Botao[]).map(b => { const n = botao('botao', b.tecla); n.textContent = b.nome; return n; }),
-            ...(d.outros as Botao[]).map(b => { const n = botao('botao fantasma', b.tecla); n.textContent = b.nome; return n; })
-        );
+        botoes.replaceChildren(...(d.botoes as Botao[]).map(b => botao('botao', b.tecla, b.nome)), ...(d.outros as Botao[]).map(b => botao('botao fantasma', b.tecla, b.nome)));
         if (d.fim) {
             const instalar = criar('a', 'botao', 'Instalar o sniper') as HTMLAnchorElement; instalar.href = '/instalar';
-            const outra = botao('botao fantasma', 'de-novo'); outra.textContent = 'Ver outra vez';
-            botoes.append(instalar, outra);
+            botoes.append(instalar, botao('botao fantasma', 'de-novo', 'Ver outra vez'));
         }
         aviso.hidden = !d.notificacao;
         peca('aviso-texto').textContent = d.notificacao ?? '';
         const atual = etapaDe(estado);
         for (const b of etapas) if (b.dataset.etapa === atual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
         if (comFoco && !comFoco.isConnected) { // o botão carregado foi redesenhado: o foco segue para o que ficou no lugar dele
-            const igual = [...raiz.querySelectorAll<HTMLElement>('[data-acao]')].find(b => b.dataset.acao === acaoComFoco && guia.contains(b) === noGuia);
-            (igual ?? (noGuia ? botoes.querySelector<HTMLElement>('button, a') : null) ?? terminal).focus({ preventScroll: true });
+            const igual = [...botoes.querySelectorAll<HTMLElement>('[data-acao]')].find(b => b.dataset.acao === comFoco.dataset.acao);
+            (igual ?? botoes.querySelector<HTMLElement>('button, a') ?? terminal).focus({ preventScroll: true });
         }
-        if (faseVista && faseVista !== estado.fase) peca('cabeca').scrollIntoView({ block: 'nearest' }); // um ecrã novo lê-se do princípio
-        else if (textoVisto !== estado.texto) linhas.querySelector('.c-cursor')?.scrollIntoView({ block: 'nearest' }); // a escrever, o campo por cima do guia
-        faseVista = estado.fase; textoVisto = estado.texto;
+        if (faseVista && faseVista !== estado.fase) terminal.scrollIntoView({ block: 'nearest' }); // um ecrã novo lê-se do princípio
+        faseVista = estado.fase;
         clearTimeout(relogio);
         const ms = espera(estado);
         if (ms !== null) relogio = window.setTimeout(() => { estado = passar(estado); mostrar(); }, ms);
     };
-    const premir = (t: string) => { estado = tecla(estado, t); mostrar(); };
+    const premir = (t: string) => { estado = premirNoEcra(estado, t, tamanho); mostrar(); };
 
     raiz.addEventListener('click', evento => {
-        const alvo = evento.target instanceof Element ? evento.target.closest<HTMLElement>('[data-acao], [data-etapa]') : null;
-        if (alvo?.dataset.etapa) { estado = irPara(alvo.dataset.etapa); mostrar(); }
-        else if (alvo?.dataset.acao) premir(alvo.dataset.acao);
-        else if (alvo === null && evento.target instanceof Element && evento.target.closest('[data-terminal]')) terminal.focus({ preventScroll: true });
+        if (!(evento.target instanceof Element)) return;
+        const alvo = evento.target.closest<HTMLElement>('[data-acao], [data-etapa]');
+        if (alvo?.dataset.etapa) { estado = irPara(alvo.dataset.etapa); mostrar(); return; }
+        if (alvo?.dataset.acao) { premir(alvo.dataset.acao); return; }
+        if (!evento.target.closest('[data-terminal]')) return;
+        terminal.focus({ preventScroll: true });
+        const primeira = ecra.firstElementChild?.getBoundingClientRect();
+        if (!primeira || !ecra.contains(evento.target) || window.getSelection()?.toString()) return;
+        const t = toqueEm(estado, Math.floor((evento.clientX - primeira.left) / celula), Math.floor((evento.clientY - primeira.top) / alto), tamanho);
+        if (t) premir(t);
     });
     const NOMES: Record<string, string> = { Enter: 'Enter', Escape: 'Esc', ArrowUp: 'cima', ArrowDown: 'baixo', ArrowLeft: 'esquerda', ArrowRight: 'direita', ' ': 'espaco', Backspace: 'apagar' };
     terminal.addEventListener('keydown', evento => {
         if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
-        const noBotao = evento.target !== terminal && (evento.key === 'Enter' || evento.key === ' ');
         const nome = NOMES[evento.key] ?? (evento.key.length === 1 ? evento.key : null);
-        if (!nome || noBotao) return; // o Tab segue o seu caminho, e um botão com o foco carrega-se a si próprio
+        if (!nome) return; // o Tab segue o seu caminho: sai do terminal, como em qualquer página
         evento.preventDefault();
         premir(nome);
     });
+    let largura = 0;
+    new ResizeObserver(() => { if (ecra.clientWidth !== largura) { largura = ecra.clientWidth; pintar(); } }).observe(ecra);
 
+    ecra.replaceChildren();
     terminal.tabIndex = 0;
     guia.hidden = false;
     for (const b of etapas) b.disabled = false;
     mostrar();
 }
+
+if (raiz) comecar(raiz).catch(() => { peca('ecra').textContent = 'Não foi possível abrir a demonstração neste browser. Os ecrãs do sniper estão no Início.'; });

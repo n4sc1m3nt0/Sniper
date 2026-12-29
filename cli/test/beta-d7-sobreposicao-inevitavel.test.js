@@ -86,7 +86,8 @@ test('D7: outra resposta ou o Enter vazio não aceitam nada; o Esc volta', async
     assert.equal(t.f.terminou, 0);
     await t.premir(ESC);
     assert.equal(t.f.lancamentos, 2);
-    assert.equal(t.f.terminou, 1);
+    assert.equal(t.f.terminou, 0);
+    assert.match(t.quadro(), /As tuas preferências/); // R571: volta às respostas, sem sair do iA
 });
 
 test('D7: uma sobreposição que não é inevitável não oferece o «sim» próprio', async () => {

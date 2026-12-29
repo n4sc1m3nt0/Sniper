@@ -3,18 +3,18 @@
 // A raiz pinta o ecrã inteiro com o fundo do tema (Box com `backgroundColor`), por isso nenhuma célula fica sem fundo.
 // A partir de 100×30 desenha o ecrã completo; de 80×24 até lá, o compacto (R147, D166); abaixo de 80×24 diz o tamanho de que precisa.
 import { createElement as h, useState, useEffect, useMemo, useRef, useContext } from 'react';
-import { Box, Text, useApp, usePaste, useStdout } from 'ink';
+import { useApp, usePaste, useStdout } from 'ink';
 import { ComSaida, useTeclas } from './saida.js';
-import { ASPETO as T } from './aspeto.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { horasDoRelogio } from './dados-reais.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { INTERVALO_DA_CONSOLA_MS } from './consola.js';
-import { Paineis, disporPaineis, horasDaSemana, lugaresDosAlvos } from './paineis.js';
+import { EcraEstado, TECLAS_VIVAS, escolherAlvo, painelSeguinte, paineisAVista, teclasVivas } from './ecra-estado.js';
+export { EcraEstado, TECLAS_VIVAS, controlosDoEstado, escolherAlvo, medirRegioes, painelSeguinte, paineisAVista, teclasDoRodape, versaoNoRodape } from './ecra-estado.js';
 import { juntarPainel, painelDeDemonstracao } from './dados-dos-paineis.js';
-import { Cabecalho, TrilhoContext, SinalDoIAContext, SituacaoContext, quebrarEmLinhas, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas.js';
+import { TrilhoContext, SinalDoIAContext, SituacaoContext, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { EcraAjuda } from './ecra-ajuda.js';
-import { EcraDetalhes, alvosVisiveis } from './ecra-detalhes.js';
+import { EcraDetalhes } from './ecra-detalhes.js';
 import { EcraBoasVindas, EcraArranque, TOTAL_PAGINAS_DE_BOAS_VINDAS } from './ecra-arranque.js';
 import { FluxoCredenciais } from './ecra-credenciais.js';
 import { FluxoTurmas } from './ecra-escolher-turmas.js';
@@ -28,14 +28,13 @@ import { FluxoAutopiloto, ECRAS_MANUAIS } from './ecra-autopiloto.js';
 import { FluxoConfigurar } from './ecra-configurar.js';
 import { credenciaisCompletas } from './credenciais.js';
 import { passosDoOnboarding, porConfigurar, linhaDoPrimeiroPasso } from './onboarding.js';
-import { proximaAjuda, semSugestao } from './proxima-ajuda.js';
+import { proximaAjuda } from './proxima-ajuda.js';
 import { FluxoAutomacao } from './ecra-automacao.js';
 import { sinalDoIA } from './automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
 import { EcraPaleta, PALETA_VAZIA, reduzirPaleta, colarNaPaleta } from './ecra-paleta.js';
 import { tituloDaJanela } from './titulo-janela.js';
 import { trilhoDoEcra } from './trilho.js';
-import { posicaoAbsoluta, regioesDosAlvos, regioesDoRodape } from './regioes.js';
 import { FluxoComando } from './ecra-comando.js';
 import { acaoDoClique, acaoDaRoda } from './clique.js';
 
@@ -49,16 +48,6 @@ export const ACOES_DO_CLIQUE = new Set(['alternar-ajuda', 'alternar-detalhes', '
 const SEM_DADOS = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 const DEMONSTRACAO = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), demonstracao: true, subtitulo: 'Demonstração: dados de exemplo. Carrega em c para configurar.' }; // R327 (U14b-1, D307): o Estado do primeiro arranque sem credenciais
 const SEM_LEITURA = () => null; // o --demo não lê nada
-/** As teclas que o rodapé do modelo oferece (D160), por ordem. */
-const TECLAS_DO_MODELO = [['↑↓', 'alvo'], ['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA'], ['r', 'resultado'], ['c', 'configurações'], ['Ctrl+C', 'sair']];
-
-/**
- * As teclas que já fazem algo no ecrã (R162, T1). Cada passo da migração (D178) acrescenta aqui a sua tecla quando o ecrã dela passa a existir:
- * o `App` só mostra estas no rodapé, para nunca prometer uma tecla que não faz nada (honesta antes de bonita).
- */
-export const TECLAS_VIVAS = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓']); // R207 (U5b): `↑↓` escolhem o alvo
-/** R167, R170: o `t` só é vivo quando há como ler a proposta, e o `e` quando há como lançar o ensaio. */
-function teclasVivas({ comEnsaio, comAutopiloto = false, comConfiguracoes = false, comResultado = false }) { return new Set([...TECLAS_VIVAS, ...(comEnsaio ? ['e'] : []), ...(comAutopiloto ? ['i'] : []), ...(comResultado ? ['r'] : []), ...(comConfiguracoes ? ['c'] : [])]); } // R325 (U15b, D308): sem `t` nem `a`; Turmas e Automação abrem-se pelas Configurações
 const PROPOSTA_ILEGIVEL = { erro: 'Não foi possível ler a proposta.', grupos: [], jaPreenchidas: 0 };
 
 /** Uma leitura que rebenta nunca mostra a mensagem do erro (pode trazer caminhos). */
@@ -72,22 +61,6 @@ function lerCredenciaisSeguras(reler, atual) {
     try { const c = reler(); return c && typeof c === 'object' ? c : atual; } catch { return atual; }
 }
 
-/**
- * O que o rodapé do Estado desenha (R314, U12c-2): as teclas, por ordem, e as que se escondem perto da hora H. Uma só fonte, para o desenho
- * (`Rodape`) e as regiões clicáveis (`regioesDoRodape`, `regioes.js`) nunca divergirem.
- * @returns {{ teclas: [string, string][], escondidas: string[] }}
- */
-export function teclasDoRodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity }) {
-    // D160: perto da hora H o ensaio entra no site real e a escolha de turmas mexe na conta: as duas teclas escondem-se.
-    const existentes = TECLAS_DO_MODELO.filter(([t]) => (t === '↑↓' ? Boolean(vivas?.has(t)) && comAlvos && !compacto : vivas ? vivas.has(t) : t !== 'c' && t !== 'i' && t !== 'r')); // R181 (D188): no compacto a `c` só cabia sem bot; a beta E3 (U11) põe-na sempre que cabe (senão fica na ajuda); sem `vivas` (o modelo puro) não existe;
-    const escondidas = janela ? existentes.filter(([t]) => t === 'e' || t === 'i').map(([t]) => t) : []; // D184 (R178): quando uma tecla não abre, o rodapé diz porquê
-    const monta = lista => lista.filter(([t]) => !escondidas.includes(t)); // R569 (D503): que o bot continua diz-se ao pedir para sair
-    const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, -2) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
-    let teclas = monta(existentes);
-    for (const sai of ['↑↓', 'r', 'c']) if (largo(teclas) > largura) teclas = teclas.filter(([t]) => t !== sai); // R207 e beta E3: sem lugar saem o `↑↓` e depois a `c` (a ajuda `?` diz as duas); a saída nunca se corta por causa delas
-    return { teclas, escondidas, entre: largo(teclas) + teclas.length - 1 <= largura ? 3 : 2 }; // R570: três espaços entre as teclas, quando cabem
-}
-
 /** Beta, decisão 22: os alvos do guia do dia D; uma leitura que falha (ou não há leitor) dá «sem alvos», e o guia diz «uma hora antes» sem hora. */
 function alvosDoDiaD(ler) {
     try { const r = ler?.(); return Array.isArray(r?.alvos) ? r.alvos : []; } catch { return []; }
@@ -95,150 +68,6 @@ function alvosDoDiaD(ler) {
 
 /** Beta E1 (U10): o estado real diz se o bot está a correr; as demonstrações e o modelo, que não o dizem, mostram um bot a correr (como antes). */
 const botACorrerDe = estado => estado.botACorrer ?? true;
-
-const AVISO_DAS_ESCONDIDAS = ' só fora da hora H';
-
-/**
- * R496 (G-24): a versão no fim do rodapé (`v2.1.0-beta.N`), para comparar com a do site, porque o sniper é local e não avisa de versões
- * novas. Só quando cabe depois das teclas: nunca lhes tira lugar. Devolve o texto a desenhar, ou `null`.
- */
-export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova = null, entre = 2 }) {
-    const ocupado = teclas.reduce((n, [t, nome], i) => n + (i ? entre : 0) + t.length + 1 + nome.length, 0) + (escondidas.length ? 2 + escondidas.join(' ').length + AVISO_DAS_ESCONDIDAS.length : 0);
-    // R497 (D414): com uma versão nova, ela e o comando que a instala; sem lugar, só ela; e só depois a atual.
-    const candidatos = [...(versaoNova ? [[`↑ v${versaoNova}: sniper atualizar`, true], [`↑ v${versaoNova}`, true]] : []), ...(versao ? [[`v${versao}`, false]] : [])];
-    const achado = candidatos.find(([texto]) => ocupado + 2 + texto.length <= largura);
-    return achado ? { texto: achado[0], nova: achado[1] } : null;
-}
-
-function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, versao = '', versaoNova = null }) {
-    const { teclas, escondidas, entre } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura });
-    const marca = versaoNoRodape({ entre, teclas, escondidas, largura, versao, versaoNova });
-    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
-        escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
-    return marca ? h(Box, { flexGrow: 1 }, h(Box, { flexGrow: 1 }, linha), h(Text, { color: marca.nova ? T.aviso : T.secundario }, `  ${marca.texto}`)) : linha;
-}
-
-/**
- * R207 (U5b, D192, F12): o alvo escolhido com ↑↓, seguido pelo nome (a lista relê-se); anda um de cada vez e não dá a volta. Sem escolha (ou com um nome que já
- * não está na lista) parte do alvo da atenção, o `selecionado`. Sem alvos devolve `null`.
- * @param {{ alvos: { nome: string }[], selecionado: number | null }} estado
- * @param {string | null} nome @param {number} passo
- */
-export function escolherAlvo(estado, nome, passo) {
-    if (!estado.alvos.length) return null;
-    const achado = estado.alvos.findIndex(a => a.nome === nome);
-    const de = achado >= 0 ? achado : (estado.selecionado ?? 0);
-    return estado.alvos[Math.min(estado.alvos.length - 1, Math.max(0, de + passo))].nome;
-}
-
-/**
- * R570 (D504): o cabeçalho tem duas linhas e já traz o veredicto. Por baixo só fica o que pede atenção: o título que não coube, a explicação de um aviso ou de uma falha,
- * a sugestão do iA e o que falta configurar. Com tudo em ordem não há nada a dizer, e os painéis ficam com as linhas.
- * @returns {{ nota: string, linhas: any[] }} `nota`: a explicação, quando cabe no próprio cabeçalho
- */
-function mensagensDoEstado({ estado, colunas }) {
-    const interior = colunas - 2, comTitulo = interior >= 98, calmo = estado.selo.tom === 'sucesso' && estado.modo !== 'gravacao'; // em gravação real, o que vai acontecer diz-se sempre
-    const direita = (estado.modo === 'gravacao' ? 15 : 11) + 3 + 8 + (estado.contador.length + 3);
-    const livre = interior - direita - 2 - (6 + 2 + estado.selo.texto.length + 2 + (estado.demonstracao ? 16 : 0) + 6);
-    const cabeTitulo = comTitulo && estado.titulo.length + 2 <= livre, cabeNota = cabeTitulo && estado.titulo.length + 5 + estado.subtitulo.length <= livre;
-    const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
-    const explicar = !cabeNota && !(calmo && (cabeTitulo || !comTitulo && estado.titulo === 'Pronto para a hora H'));
-    const frase = explicar ? quebrarEmLinhas([cabeTitulo ? '' : `${estado.titulo}${/[.:!?]$/.test(estado.titulo) ? '' : '.'}`, estado.subtitulo].filter(Boolean).join(' '), interior).slice(0, 2) : [];
-    const cor = estado.selo.tom === 'vermelho' ? T.vermelho : estado.selo.tom === 'aviso' ? T.aviso : T.texto;
-    return {
-        nota: cabeNota ? estado.subtitulo : '',
-        linhas: [
-            ...frase.map((f, i) => linha(`sub${i}`, h(Text, { color: cor }, f))),
-            ...(estado.ajudaDoIA && !semSugestao(estado.ajudaDoIA) ? [linha('ia', h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, estado.ajudaDoIA))] : []),
-            ...(estado.porConfigurar?.length ? [linha('porConfigurar', h(Text, { bold: true, color: T.texto }, 'Por configurar  '), ...estado.porConfigurar.flatMap((x, i) => [
-                i ? '   ' : '', h(Text, { key: `c${i}`, color: T.aviso }, '○ '), h(Text, { key: `n${i}`, color: T.texto }, x.nome), h(Text, { key: `d${i}`, color: T.secundario }, ` ${x.detalhe}`)]))] : [])
-        ]
-    };
-}
-
-/** Os controlos do painel 7: a tecla, o nome e o que se sabe de cada um. Só entram as teclas vivas; o que está ligado ou desligado abre-se pelas Configurações. */
-export function controlosDoEstado({ estado, vivas = TECLAS_VIVAS, automacao = false }) {
-    const diaria = estado.painel?.verificacaoDiaria, falta = estado.porConfigurar?.length ?? 0;
-    const ligado = sim => ({ valor: sim ? '━● ligado' : '●━ desligado', ligado: Boolean(sim) });
-    const soFora = estado.janela ? { valor: 'só fora da hora H', tom: 'aviso' } : null;
-    const todos = [
-        { tecla: 'e', nome: 'Ensaio', ...(soFora ?? { valor: 'sem gravar' }) },
-        { tecla: 'i', nome: 'iA', ...(soFora ?? { valor: 'propor turmas' }) },
-        { tecla: 'c', nome: 'Configurações', ...(falta ? { valor: `${falta} por configurar`, tom: 'aviso' } : { valor: '' }) },
-        { tecla: 'r', nome: 'Resultado', valor: estado.contagem },
-        { tecla: 'c', nome: 'Arranque automático', ...ligado(automacao) },
-        ...(diaria?.disponivel ? [{ tecla: 'c', nome: 'Verificação diária', ...ligado(diaria.ativa) }] : []),
-        { tecla: 'd', nome: 'Detalhes', valor: '' }, { tecla: '/', nome: 'Comandos', valor: '' }, { tecla: '?', nome: 'Ajuda', valor: '' }
-    ];
-    return todos.filter(c => vivas.has(c.tecla));
-}
-
-/** O que cabe no ecrã principal: por cima dos painéis, o cabeçalho (2) e o que pede atenção; por baixo, o rodapé. */
-function medidasDoEstado({ estado, colunas, linhas, comConsola, foco, zoom }) {
-    const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
-    const altura = linhas - 3 - mensagensDoEstado({ estado, colunas }).linhas.length;
-    return { compacto, filas: disporPaineis({ colunas, altura, compacto, comConsola, alvos: estado.alvos.length, horas: horasDaSemana(estado.painel?.semana?.aulas), foco, zoom }) };
-}
-
-/** Os painéis que se veem, pela ordem em que o Tab os percorre. */
-export const paineisAVista = pedido => medidasDoEstado({ ...pedido, foco: 0, zoom: false }).filas.flat().map(p => p.n);
-
-const TECLAS_DO_FOCO = zoom => [['Enter', zoom ? 'reduzir' : 'ampliar'], ['Tab', 'painel seguinte'], ['Esc', zoom ? 'todos os painéis' : 'largar'], ['Ctrl+C', 'sair']];
-
-/**
- * As regiões clicáveis do Estado (R315, U12c-3; R568), medidas DEPOIS de desenhar: os painéis, a lista de alvos, os controlos e o rodapé, onde ficaram
- * no ecrã. Os painéis vêm primeiro: o que está dentro deles ganha. Um nó que não existe não dá região. Nunca lança.
- * @returns {{ id: string, x: number, y: number, largura: number, altura: number }[]}
- */
-export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, controlos = [], refs }) {
-    const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
-    const alvos = posicaoAbsoluta(refs.alvos.current), rodape = posicaoAbsoluta(refs.rodape.current), dosControlos = posicaoAbsoluta(refs.controlos.current);
-    const alturaDe = n => filas.flat().find(p => p.n === n)?.altura ?? 0;
-    const { teclas, entre } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2 });
-    return [
-        ...[...refs.paineis].flatMap(([n, no]) => { const p = posicaoAbsoluta(no); return p ? [{ id: `painel:${n}`, ...p }] : []; }),
-        ...(alvos && alturaDe(5) ? regioesDosAlvos({ indices: alvosVisiveis(estado.alvos, lugaresDosAlvos(alturaDe(5)), estado.selecionado).visiveis.map(a => estado.alvos.indexOf(a)), x: alvos.x, y: alvos.y, largura: alvos.largura }) : []),
-        ...(dosControlos ? controlos.slice(0, Math.max(0, alturaDe(7) - 2)).map((c, i) => ({ id: `controlo:${c.tecla}`, x: dosControlos.x, y: dosControlos.y + i, largura: dosControlos.largura, altura: 1 })) : []),
-        ...(rodape && !foco ? regioesDoRodape({ teclas, entre, x: rodape.x, y: rodape.y, largura: rodape.largura }) : [])
-    ];
-}
-
-/** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
-export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false }) {
-    const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
-    const automacao = useContext(SinalDoIAContext) === true;
-    const { compacto, filas } = medidasDoEstado({ estado, colunas, linhas, comConsola: Boolean(consola), foco, zoom });
-    const controlos = controlosDoEstado({ estado, vivas, automacao });
-    const pequeno = colunas < COMPACTO_COLUNAS || linhas < COMPACTO_LINHAS;
-    useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
-    useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
-    if (pequeno) return h(PequenoDemais, { colunas, linhas });
-    const sozinho = filas.length === 1 && filas[0].length === 1, { nota, linhas: mensagens } = mensagensDoEstado({ estado, colunas });
-    return h(Box, raizDoEcra({ colunas, linhas }),
-        ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
-        ...mensagens,
-        ...Paineis({ filas, foco, refs, estado, consola, controlos }),
-        h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, foco
-            ? h(Text, { wrap: 'truncate-end' }, ...TECLAS_DO_FOCO(sozinho).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
-            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, versao, versaoNova }))));
-}
-
-/**
- * O painel escolhido depois de uma ação (R568). Escolher outra vez o mesmo amplia-o; o Esc reduz primeiro e larga depois; com um painel ampliado, o Tab passa
- * ao seguinte já ampliado. Um painel que não cabe neste tamanho abre-se ampliado, e o Esc larga-o logo.
- * @param {{ n: number, zoom: boolean }} p @param {string} acao @param {number[]} aVista
- */
-export function painelSeguinte(p, acao, aVista) {
-    const sozinho = !aVista.includes(p.n);
-    if (acao === 'painel-largar' || (acao === 'painel-ampliar' && sozinho)) return p.zoom && !sozinho ? { ...p, zoom: false } : { n: 0, zoom: false };
-    if (acao === 'painel-ampliar') return { ...p, zoom: !p.zoom };
-    if (acao === 'painel-seguinte' || acao === 'painel-anterior') {
-        const i = aVista.indexOf(p.n), passo = acao === 'painel-seguinte' ? 1 : -1;
-        return { ...p, n: aVista[i < 0 ? (passo > 0 ? 0 : aVista.length - 1) : (i + passo + aVista.length) % aVista.length] };
-    }
-    const n = Number(acao.slice(7));
-    return n === p.n && !sozinho ? { n, zoom: !p.zoom } : { n, zoom: p.zoom };
-}
 
 /**
  * A app: mede o terminal e desenha o que o núcleo escreveu, lido de `intervaloMs` em `intervaloMs` (R152); o Ctrl+C, duas vezes, sai (`saida.js`).

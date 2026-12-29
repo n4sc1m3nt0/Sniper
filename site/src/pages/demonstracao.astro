@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ETAPAS } from '../demonstracao/motor.mjs';
-// R559 (D487): o sniper a trabalhar no browser, do assistente de arranque ao resultado. O motor e os textos estão em src/demonstracao/motor.mjs;
+// R559 (D487), R571 (D505): o sniper a trabalhar no browser, do assistente de arranque ao resultado. O que acontece está em src/demonstracao/motor.mjs e os ecrãs são os da CLI;
 // aqui fica só a moldura. Não há campos nem formulários de propósito: ninguém escreve aqui a sua conta.
 ---
 <Base titulo="Demonstração" descricao="Experimenta o sniper no browser, sem instalar: o assistente de arranque, a proposta do iA e a hora H, com dados inventados." pagina="demonstracao">
@@ -16,12 +16,8 @@ import { ETAPAS } from '../demonstracao/motor.mjs';
     <div class="janela">
       <div class="terminal" tabindex="-1" data-terminal role="group" aria-label="Terminal do sniper: responde ao teclado">
         <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span class="terminal-nome">~ sniper</span></div>
-        <div class="demo-ecra">
-          <div class="demo-cabeca" data-cabeca><strong>sniper</strong><span data-modo>SIMULAÇÃO</span><time data-hora>09:41</time></div>
-          <div class="demo-linhas" data-linhas>
-            <noscript><p>A demonstração precisa de JavaScript. Sem ele, os ecrãs do sniper estão no <a href="/">Início</a>.</p></noscript>
-          </div>
-          <div class="demo-teclas" data-teclas></div>
+        <div class="demo-ecra" data-ecra>
+          <noscript><p>A demonstração precisa de JavaScript. Sem ele, os ecrãs do sniper estão no <a href="/">Início</a>.</p></noscript>
         </div>
         <div class="demo-aviso" data-aviso hidden>
           <div class="notificacao"><span class="app">s</span><div><b>sniper</b><span data-aviso-texto></span></div><time>16:46</time></div>
@@ -34,7 +30,7 @@ import { ETAPAS } from '../demonstracao/motor.mjs';
     </div>
   </section>
 
-  <p class="demo-nota">É uma demonstração: a conta, as UCs, as turmas e as vagas são dados inventados, e nada sai desta página. Não escrevas aqui os teus dados. No sniper, o tempo é o real.</p>
+  <p class="demo-nota">É uma demonstração: a conta, as UCs, as turmas e as vagas são dados inventados, e nada sai desta página. Não escrevas aqui os teus dados. Os ecrãs são os do sniper, desenhados pelo mesmo código; no sniper, o tempo é o real.</p>
 </div>
 <script src="../scripts/demonstracao.ts"></script>
 </Base>

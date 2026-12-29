@@ -23,13 +23,13 @@ const { faseDe } = require('./maquinaEstados');
 const VIVO_MS = 5000;
 
 /**
- * @typedef {{ turma: string, tipo: string | null, alternativas: string[], vagas: number | null, vagasEm: string | null, alternativasVagas: Record<string, number | null>, horario: string | null }} Escolha
+ * @typedef {{ turma: string, tipo: string | null, alternativas: string[], vagas: number | null, vagasEm: string | null, alternativasVagas: Record<string, number | null>, horario: string | null, sala: string | null, planoB: boolean }} Escolha
  * @typedef {{ nome: string, codigo: string | null, sigla: string, regime: string | null, abertura: string | null, fimInscricoes: string | null, escolhas: Escolha[],
  *   fase: string, simulada: boolean, turma: string | null, motivo: string | null, atualizadoEm: string | null, etapa: string | null, etapaDesde: string | null, tempos: Record<string, string> }} CadeiraDoPainel
  * @typedef {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }} AulaDoPainel
  * @typedef {{ em: string, agendador: any | null, aoVivo: (import('./aoVivo').AoVivo & { ativo: boolean }) | null, cadeiras: CadeiraDoPainel[],
  *   semana: { aulas: AulaDoPainel[], alternam: { dia: string, a: string, b: string }[], semHorario: string[] }, aberturas: { em: string, cadeiras: string[] | null }[],
- *   leitura: { em: string, cadeiras: number } | null, verificacaoDiaria: ReturnType<typeof lerVerificacao> | null, medidas: Record<string, any>, configuracao: 'ok' | 'em-falta' | 'invalida' }} Painel
+ *   leitura: { em: string, cadeiras: number, turmas: number } | null, verificacaoDiaria: ReturnType<typeof lerVerificacao> | null, medidas: Record<string, any>, configuracao: 'ok' | 'em-falta' | 'invalida' }} Painel
  */
 
 /** Lê outra vez só quando o ficheiro muda. @template T @param {(caminho: string) => T} ler */
@@ -48,6 +48,9 @@ function comMemoria(ler) {
 const lerObjeto = caminho => {
     try { const v = lerJson(fs.readFileSync(caminho, 'utf8')); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; }
 };
+
+/** A sala de uma turma, do título das aulas dela no feed («ALGATP2(DEI - C5.4)»). @param {any} turma @returns {string | null} */
+const salaDe = turma => turma?.eventos?.map((/** @type {any} */ ev) => (/\(([^()]+)\)\s*$/.exec(String(ev?.titulo ?? '')) ?? [])[1]?.trim()).find(Boolean) ?? null;
 
 /** @param {string} linha «AULA dia início fim fixa sigla código» @returns {AulaDoPainel} */
 const aulaDe = linha => { const [, dia, inicio, fim, fixa, ...rotulo] = linha.split(' '); return { dia, inicio, fim, fixa: fixa === '1', rotulo: rotulo.join(' ') }; };
@@ -98,18 +101,20 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
         const ativo = Boolean(vivo?.emCurso) && idade < VIVO_MS;
         const doRetratoDe = (/** @type {string} */ nome) => leitura?.retrato.ucs.find((/** @type {any} */ u) => u.nome === nome);
 
-        /** A turma que conta em cada tipo: a que ficou inscrita, ou a primeira escolha. @param {any} uc @returns {{ tipo: string | null, turma: string, alternativas: string[] }[]} */
+        const emCursoDe = (/** @type {string} */ nome) => (ativo ? vivo?.cadeiras.find(c => c.nome === nome) : undefined);
+        /** A turma que conta em cada tipo: a que ficou inscrita, a que se está a tentar agora, ou a primeira escolha. `planoB`: uma das duas primeiras, e não era a primeira escolha. @param {any} uc @returns {{ tipo: string | null, turma: string, alternativas: string[], planoB: boolean }[]} */
         const escolhasDe = (/** @type {any} */ uc) => {
             const r = estado[uc.nome];
-            const minhas = faseDe(r) === 'confirmada' || r?.parcial ? (r.turmas ?? String(r.turma ?? '').split(' e ')) : [];
+            const minhas = faseDe(r) === 'confirmada' || r?.parcial ? (r.turmas ?? String(r.turma ?? '').split(' e ')) : String(emCursoDe(uc.nome)?.turma ?? '').split(' e ');
             const escolhidas = (doRetratoDe(uc.nome)?.turmas ?? []).filter((/** @type {any} */ t) => t.estado === 'escolhida').map((/** @type {any} */ t) => t.codigo);
             return uc.grupos.map((/** @type {any} */ g) => {
-                const turma = g.opcoes.find((/** @type {string} */ o) => minhas.includes(o)) ?? g.opcoes.find((/** @type {string} */ o) => escolhidas.includes(o)) ?? g.opcoes[0];
-                return { tipo: g.perfil, turma, alternativas: g.opcoes.filter((/** @type {string} */ o) => o !== turma) };
+                const minha = g.opcoes.find((/** @type {string} */ o) => minhas.includes(o));
+                const turma = minha ?? g.opcoes.find((/** @type {string} */ o) => escolhidas.includes(o)) ?? g.opcoes[0];
+                return { tipo: g.perfil, turma, alternativas: g.opcoes.filter((/** @type {string} */ o) => o !== turma), planoB: minha !== undefined && minha !== g.opcoes[0] };
             });
         };
 
-        const marca = [m1, m2, m3].join('\n');
+        const marca = [m1, m2, m3, ...(ativo ? vivo?.cadeiras ?? [] : []).map(c => `${c.nome}|${c.turma ?? ''}`)].join('\n');
         if (semanaFeita?.marca !== marca) {
             const escolhas = config.ucs.flatMap((/** @type {any} */ uc) => escolhasDe(uc).map((/** @type {any} */ e) => ({ uc: uc.nome, codigo: e.turma })));
             const r = /** @type {any} */ ({ retrato: leitura?.retrato ?? { ucs: [] }, proposta: { escolhas, excluidas: [] } });
@@ -154,19 +159,19 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
             cadeiras: config.ucs.map((/** @type {any} */ uc) => {
                 const doSite = doRetratoDe(uc.nome), r = estado[uc.nome];
                 const vagas = vagasDe(doSite, uc.nome);
-                const etapa = ativo ? vivo?.cadeiras.find(c => c.nome === uc.nome) : undefined;
+                const etapa = emCursoDe(uc.nome), naLeitura = (/** @type {string} */ codigo) => doSite?.turmas?.find((/** @type {any} */ t) => t.codigo === codigo);
                 return {
                     nome: uc.nome, codigo: doSite?.codigo ?? null, sigla: siglas.get(uc.nome) ?? '?', regime: doSite?.regime ?? null, abertura: uc.abertura, fimInscricoes: doSite?.fim ? `${doSite.fim.dia} ${doSite.fim.hora}` : null,
                     escolhas: escolhasDe(uc).map((/** @type {any} */ e) => ({
                         ...e, vagas: vagas(e.turma).vagas, vagasEm: vagas(e.turma).em, alternativasVagas: Object.fromEntries(e.alternativas.map((/** @type {string} */ a) => [a, vagas(a).vagas])),
-                        horario: doSite?.turmas?.find((/** @type {any} */ t) => t.codigo === e.turma)?.horario ?? null
+                        horario: naLeitura(e.turma)?.horario ?? null, sala: salaDe(naLeitura(e.turma))
                     })),
                     fase: r ? faseDe(r) : 'pendente', simulada: r?.simulado === true, turma: typeof r?.turma === 'string' ? r.turma : null, motivo: typeof r?.motivo === 'string' ? r.motivo : null,
                     atualizadoEm: typeof r?.atualizadoEm === 'string' ? r.atualizadoEm : null, etapa: etapa?.etapa ?? null, etapaDesde: etapa?.desde ?? null, tempos: etapa?.tempos ?? {}
                 };
             }),
             semana,
-            leitura: leitura ? { em: leitura.em, cadeiras: leitura.retrato.ucs.length } : null,
+            leitura: leitura ? { em: leitura.em, cadeiras: leitura.retrato.ucs.length, turmas: leitura.retrato.ucs.reduce((/** @type {number} */ n, /** @type {any} */ u) => n + (u.turmas?.length ?? 0), 0) } : null,
             verificacaoDiaria: daVerificacao.valor,
             medidas: asMedidas(caminhos.medidas).valor
         };

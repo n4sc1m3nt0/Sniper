@@ -1,10 +1,7 @@
-// R559 (D487): o motor da demonstração do site. Puro: recebe teclas e a passagem do tempo, devolve o estado seguinte e o que se desenha; não
-// toca no DOM, não pede nada à rede e não guarda nada. Os textos são os da CLI (`cli/test/r559-demonstracao-do-site.test.js` compara cada ecrã com
-// o verdadeiro); as preferências, a grelha e os estados vêm dos próprios ficheiros dela. As UCs, as turmas e a conta são inventadas.
-import { PREFERENCIAS_INICIAIS, teclaNasPreferencias, linhasDasPreferencias } from '../../../cli/src/preferencias-do-ia.js';
-import { coresPorSigla, linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas, semanaEmBlocos } from '../../../cli/src/grelha.js';
-import { ESTADOS_DEMO } from '../../../cli/src/dados-demo.js';
-import { POUCAS_VAGAS, contagemDaHoraH, juntarPainel, painelDeDemonstracao, passoFeito, semanaDoEstado, turmasDe, vagasDe } from '../../../cli/src/dados-dos-paineis.js';
+// R559 (D487), R571 (D505): o motor da demonstração do site. Puro: recebe teclas e a passagem do tempo e devolve o estado seguinte; não toca no
+// DOM, não pede nada à rede e não guarda nada. Os ecrãs não se desenham aqui: são os da CLI (`ecras.mjs`). As UCs, as turmas e a conta são inventadas.
+import { PREFERENCIAS_INICIAIS, teclaNasPreferencias } from '../../../cli/src/preferencias-do-ia.js';
+import { juntarPainel } from '../../../cli/src/dados-dos-paineis.js';
 
 export const UTILIZADOR = 'aluno@exemplo.pt';
 export const DIA_H = '2027-02-03';
@@ -20,21 +17,29 @@ export const PASSOS_DA_AUTOMACAO = [
 
 const turma = (codigo, dia, inicio, fim, vagas, edificio) => ({ codigo, dia, inicio, fim, vagas, edificio });
 export const UCS = [
-    { codigo: '01001101', nome: 'Álgebra Linear', sigla: 'AL', tipo: 'TP', turmas: [turma('TP1', 'seg', '09:00', '11:00', 14, 'A'), turma('TP2', 'ter', '09:00', '11:00', 12, 'A'), turma('TP3', 'qui', '14:00', '16:00', 20, 'B'), turma('TP4', 'sex', '11:00', '13:00', 25, 'A')] },
-    { codigo: '01001102', nome: 'Programação II', sigla: 'PII', tipo: 'PL', turmas: [turma('PL1', 'qua', '11:00', '13:00', 18, 'B'), turma('PL2', 'sex', '09:00', '11:00', 22, 'B'), turma('PL3', 'seg', '16:00', '18:00', 9, 'B'), turma('PL4', 'ter', '14:00', '16:00', 16, 'A')] },
+    { codigo: '01001101', nome: 'Álgebra Linear', sigla: 'ÁL', tipo: 'TP', turmas: [turma('TP1', 'seg', '09:00', '11:00', 14, 'A'), turma('TP2', 'ter', '09:00', '11:00', 12, 'A'), turma('TP3', 'qui', '14:00', '16:00', 20, 'B'), turma('TP4', 'sex', '11:00', '13:00', 25, 'A')] },
+    { codigo: '01001102', nome: 'Programação II', sigla: 'ProII', tipo: 'PL', turmas: [turma('PL1', 'qua', '11:00', '13:00', 18, 'B'), turma('PL2', 'sex', '09:00', '11:00', 22, 'B'), turma('PL3', 'seg', '16:00', '18:00', 9, 'B'), turma('PL4', 'ter', '14:00', '16:00', 16, 'A')] },
     { codigo: '01001103', nome: 'Bases de Dados', sigla: 'BD', tipo: 'PL', turmas: [turma('PL1', 'sex', '14:00', '16:00', 19, 'B'), turma('PL2', 'ter', '11:00', '13:00', 8, 'B'), turma('PL3', 'seg', '11:00', '13:00', 15, 'A'), turma('PL4', 'qui', '16:00', '18:00', 21, 'B')] },
     { codigo: '01001104', nome: 'Redes de Computadores', sigla: 'RC', tipo: 'TP', turmas: [turma('TP1', 'qui', '09:00', '11:00', 6, 'A'), turma('TP2', 'seg', '14:00', '16:00', 17, 'B'), turma('TP3', 'qua', '09:00', '11:00', 11, 'B'), turma('TP4', 'sex', '16:00', '18:00', 23, 'A')] },
     { codigo: '01001105', nome: 'Sistemas Operativos', sigla: 'SO', tipo: 'PL', turmas: [turma('PL1', 'ter', '16:00', '18:00', 13, 'A'), turma('PL2', 'qui', '11:00', '13:00', 10, 'A'), turma('PL3', 'sex', '11:00', '13:00', 24, 'B'), turma('PL4', 'qua', '14:00', '16:00', 14, 'B')] }
 ];
 
 // ── A proposta: experimenta todas as combinações e fica com a que menos falha as preferências. ──────────────────────────────────────
+const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
 const chocam = (a, b) => a.dia === b.dia && minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim);
 const JANELAS = { manha: ['08:00', '13:00'], tarde: ['13:00', '20:00'], noite: ['18:00', '23:59'] };
 const naJanela = (t, periodo) => minutos(t.inicio) >= minutos(JANELAS[periodo][0]) && minutos(t.fim) <= minutos(JANELAS[periodo][1]);
 
+/** Os cenários do núcleo (`src/cenarios.js`): o mesmo pedido com outro compromisso. Um teste confere os nomes. */
+export const CENARIOS = [
+    { id: 'manhas-livres', rotulo: 'Manhãs livres', preferencias: p => ({ ...p, periodo: 'tarde' }) }, { id: 'tardes-livres', rotulo: 'Tardes livres', preferencias: p => ({ ...p, periodo: 'manha' }) },
+    { id: 'mais-vagas', rotulo: 'Mais vagas', preferencias: p => ({ ...p, maisVagas: true }) }, { id: 'menos-buracos', rotulo: 'Menos buracos', preferencias: p => ({ ...p, buracos: true, semBuracos: true }) }
+];
+const MAXIMO_DE_CENARIOS = 3;
+
 function custoDaTurma(t, p) {
-    return (p.livres.includes(t.dia) ? 1000 : 0) + (p.periodo !== 'qualquer' && !naJanela(t, p.periodo) ? 200 : 0) + (30 - t.vagas) / 100;
+    return (p.livres.includes(t.dia) ? 1000 : 0) + (p.periodo !== 'qualquer' && !naJanela(t, p.periodo) ? 200 : 0) + (30 - t.vagas) * (p.maisVagas ? 20 : 0.01);
 }
 
 function custoDoHorario(turmas, p) {
@@ -46,7 +51,7 @@ function custoDoHorario(turmas, p) {
         if (p.horas !== 'qualquer' && horas > Number(p.horas)) custo += 50;
         doDia.slice(1).forEach((t, i) => {
             const intervalo = minutos(t.inicio) - minutos(doDia[i].fim);
-            if (p.buracos && intervalo > 90) custo += 40;
+            if (p.buracos && intervalo > (p.semBuracos ? 0 : 90)) custo += p.semBuracos ? 300 : 40;
             if (p.edificio && intervalo < 30 && t.edificio !== doDia[i].edificio) custo += 30;
         });
         const almoco = [...Array(4)].some((_, i) => { const de = 720 + i * 30; return doDia.every(t => minutos(t.fim) <= de || minutos(t.inicio) >= de + 60); });
@@ -60,8 +65,9 @@ const motivosDa = (t, p) => [
     ...(p.periodo === 'qualquer' ? [] : [naJanela(t, p.periodo) ? 'dentro de janela preferida' : 'fora das janelas preferidas'])
 ];
 
-/** @param {string[]} codigos as UCs marcadas @param {typeof PREFERENCIAS_INICIAIS} p */
-export function propor(codigos, p) {
+/** @param {string[]} codigos as UCs marcadas @param {typeof PREFERENCIAS_INICIAIS} preferencias @param {string | null} [cenario] */
+export function propor(codigos, preferencias, cenario = null) {
+    const p = CENARIOS.find(c => c.id === cenario)?.preferencias(preferencias) ?? preferencias;
     const ucs = UCS.filter(u => codigos.includes(u.codigo));
     let melhor = { custo: Infinity, turmas: [] };
     const tentar = (i, escolhidas) => {
@@ -75,6 +81,18 @@ export function propor(codigos, p) {
         return { uc: uc.nome, sigla: uc.sigla, tipo: uc.tipo, turma: melhor.turmas[i], alternativas, motivos: motivosDa(melhor.turmas[i], p) };
     });
     return { escolhas };
+}
+
+/** Até três cenários que mudam alguma turma, com o que muda. */
+export function cenariosDa(codigos, preferencias) {
+    const base = propor(codigos, preferencias).escolhas, chave = escolhas => escolhas.map(x => x.turma.codigo).join(' '), vistos = new Set([chave(base)]), achados = [];
+    for (const { id, rotulo } of CENARIOS) {
+        const { escolhas } = propor(codigos, preferencias, id);
+        if (achados.length === MAXIMO_DE_CENARIOS || vistos.has(chave(escolhas))) continue;
+        vistos.add(chave(escolhas));
+        achados.push({ id, rotulo, mudancas: base.flatMap((x, i) => (x.turma === escolhas[i].turma ? [] : [`${x.uc} ${x.tipo}: ${x.turma.codigo} -> ${escolhas[i].turma.codigo}`])).join('; ') });
+    }
+    return achados;
 }
 
 /** As preferências numa linha, como o núcleo as escreve (`resumoDasPreferencias`, em `src/preferenciasSimples.js`; um teste compara-as). */
@@ -98,18 +116,14 @@ const mudancas = e => [
     ...e.proposta.escolhas.map(x => ({ sinal: '+', texto: `${x.uc}: ${x.tipo}: ${[x.turma, ...x.alternativas].map(t => t.codigo).join(', ')}` })),
     { sinal: '~', texto: `Preferências: sem preferências -> ${linhaDasPreferencias(e.preferencias)}` }
 ];
-const aulasDa = e => e.proposta.escolhas.map(x => ({ dia: x.turma.dia, inicio: x.turma.inicio, fim: x.turma.fim, fixa: false, rotulo: `${x.sigla} ${x.turma.codigo}` }));
+const aulasDa = e => e.proposta.escolhas.map(x => ({ dia: x.turma.dia, inicio: x.turma.inicio, fim: x.turma.fim, fixa: false, rotulo: `${x.sigla} ${x.turma.codigo}` })).sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || a.inicio.localeCompare(b.inicio)); // pela semana fora, como o núcleo as escreve
 
-/** A proposta como a CLI a lê do núcleo. */
-const propostaDa = e => ({
-    aulas: aulasDa(e), linhas: e.proposta.escolhas.flatMap(textoDaEscolha), diff: { estado: 'mudancas', itens: mudancas(e) },
-    turmas: e.proposta.escolhas.map(x => ({ sigla: x.sigla, uc: x.uc, tipo: x.tipo, codigo: x.turma.codigo, vagas: x.turma.vagas, planosB: x.alternativas.map(t => t.codigo) }))
-});
-
-/** O que o núcleo escreveria para a CLI ler: serve ao teste que põe o iA verdadeiro no mesmo passo. */
+/** O que o núcleo escreveria para a CLI ler: é daqui que ela tira o que desenha. */
 export const linhasDasUcs = () => [...UCS.map(u => `UC ${u.codigo} ${u.nome}`), `UCs: ${UCS.length}`];
 export const linhasDaProposta = e => ['PROPOSTA', ...e.proposta.escolhas.flatMap(textoDaEscolha), `Hora H: ${DIA_H} ${HORA_H}`, 'Proposta escrita em config.proposto.json. O config.json não foi alterado.',
-    ...mudancas(e).map(d => `DIFF ${d.sinal} ${d.texto}`), ...aulasDa(e).map(a => `AULA ${a.dia} ${a.inicio} ${a.fim} 0 ${a.rotulo}`), ...propostaDa(e).turmas.map(t => `TURMA ${t.sigla} | ${t.uc} | ${t.tipo} | ${t.codigo} | ${t.vagas} | ${t.planosB.join(', ')}`)];
+    ...mudancas(e).map(d => `DIFF ${d.sinal} ${d.texto}`), ...aulasDa(e).map(a => `AULA ${a.dia} ${a.inicio} ${a.fim} 0 ${a.rotulo}`), ...e.proposta.escolhas.map(x => `TURMA ${x.sigla} | ${x.uc} | ${x.tipo} | ${x.turma.codigo} | ${x.turma.vagas} | ${x.alternativas.map(t => t.codigo).join(', ')}`),
+    ...(e.cenario ? [] : e.cenarios.map(c => `CENARIO ${c.id} ${c.rotulo} | ${c.mudancas}`))];
+export const LINHAS_DO_APLICAR = ['Config escrito. Cópia anterior: nenhuma.', 'Verificação diária: ativa.'];
 
 // ── O estado e as teclas ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const ETAPAS = [
@@ -117,18 +131,19 @@ export const ETAPAS = [
     { id: 'ativar', nome: 'Ativar' }, { id: 'hora', nome: 'A hora H' }, { id: 'resultado', nome: 'O resultado' }
 ];
 const MAXIMO_DO_CAMPO = 20;
-const LEITURAS = {
-    'a-ler': { titulo: 'iA · a ler a lista', frases: ['A arrancar…', 'A entrar na conta…', 'A ler a lista de UCs…'], depois: 'escolher' },
-    'a-propor': { titulo: 'iA · a propor', frases: ['A ler as UCs escolhidas…', 'A ler as turmas e os horários…', 'A comparar os horários…'], depois: 'proposta' },
-    'a-aplicar': { titulo: 'iA · a guardar', frases: ['A escrever a configuração…'], depois: 'automacao' },
-    'a-instalar': { titulo: null, frases: [''], depois: 'armar' }
+/** O que o iA escreve no registo enquanto trabalha (`src/autopiloto-cli.js`), e a fase que se segue. */
+export const LEITURAS = {
+    'a-ler': { registo: ['A fazer login (via .env)...'], depois: 'escolher' },
+    'a-propor': { registo: ['A fazer login (via .env)...', 'A ler as tuas UCs...'], depois: 'proposta' },
+    'a-aplicar': { registo: [], depois: 'automacao' },
+    'a-instalar': { registo: [], depois: 'armar' }
 };
 const COM_CAMPO = new Set(['aviso', 'proposta', 'automacao', 'armar']);
 
-const NOVO = { fase: 'boas-vindas', pagina: 0, texto: '', passo: 0, marcadas: UCS.map(u => u.codigo), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, proposta: null, real: null, instante: 0, corre: false };
+const NOVO = { fase: 'boas-vindas', pagina: 0, texto: '', passo: 0, marcadas: UCS.map(u => u.codigo), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, proposta: null, real: null, instante: 0, corre: false, linha: 0, foco: 0, zoom: false, cenario: null, cenarios: [], turmaVista: 0, tecla: null };
 export const inicio = () => ({ ...NOVO });
-const em = (e, fase, mais = {}) => ({ ...e, fase, texto: '', passo: 0, nota: null, ...mais });
-const comProposta = e => ({ ...e, proposta: propor(e.marcadas, e.preferencias) });
+const em = (e, fase, mais = {}) => ({ ...e, fase, texto: '', passo: 0, nota: null, linha: 0, foco: 0, zoom: false, tecla: null, ...mais });
+const comProposta = e => ({ ...e, proposta: propor(e.marcadas, e.preferencias, e.cenario), cenarios: e.cenario ? e.cenarios : cenariosDa(e.marcadas, e.preferencias) });
 
 /** Começa numa etapa, com as respostas por omissão no que ficou para trás. */
 export function irPara(etapa, { real = true } = {}) {
@@ -149,7 +164,8 @@ export function etapaDe(e) {
     return 'ia';
 }
 
-const VOLTA = { arranque: ['boas-vindas', { pagina: 3 }], utilizador: ['arranque'], palavra: ['arranque'], aviso: ['arranque'], 'a-ler': ['aviso'], escolher: ['aviso'], preferencias: ['escolher'], 'a-propor': ['preferencias'], proposta: ['preferencias'], detalhes: ['proposta'] };
+const VOLTA = { arranque: ['boas-vindas', { pagina: 3 }], utilizador: ['arranque'], palavra: ['arranque'], aviso: ['arranque'], 'a-ler': ['arranque'], escolher: ['arranque'], preferencias: ['escolher'], 'a-propor': ['arranque'], proposta: ['preferencias'], detalhes: ['proposta'], cenarios: ['proposta'] };
+const aVoltar = e => (['detalhes', 'cenarios'].includes(e.fase) ? { linha: e.turmaVista } : {}); // os detalhes e os cenários devolvem a proposta como estava
 
 const comSim = e => e.texto.trim().toLowerCase() === 'sim';
 function enter(e) {
@@ -161,9 +177,10 @@ function enter(e) {
         case 'guardadas': return em(e, 'aviso');
         case 'aviso': return comSim(e) ? em(e, 'a-ler') : e;
         case 'escolher': return e.marcadas.length ? em(e, 'preferencias') : { ...e, nota: 'Marca pelo menos uma UC (Espaço).' };
-        case 'preferencias': return em(comProposta(e), 'a-propor');
+        case 'preferencias': return em(comProposta({ ...e, cenario: null }), 'a-propor');
         case 'proposta': return comSim(e) ? em(e, 'a-aplicar') : e;
-        case 'detalhes': return em(e, 'proposta');
+        case 'detalhes': return em(e, 'proposta', aVoltar(e));
+        case 'cenarios': return em(comProposta({ ...e, cenario: e.linha ? e.cenarios[e.linha - 1].id : null }), 'a-propor');
         case 'automacao': return comSim(e) ? em(e, 'a-instalar') : e;
         case 'armar': return e.texto.trim() ? em(e, 'armado', { real: comSim(e) }) : e; // o campo vazio não conta como resposta
         case 'armado': return em(e, 'estado', { instante: 0, corre: false });
@@ -178,17 +195,23 @@ const alternar = (lista, codigo) => UCS.map(u => u.codigo).filter(c => (c === co
  * @param {ReturnType<typeof inicio>} e
  * @param {string} t 'Enter', 'Esc', 'cima', 'baixo', 'esquerda', 'direita', 'espaco', 'apagar', uma letra, 'sim' (escreve-o de uma vez), 'uc:N' ou 'pref:N' ou 'dia:N' (um toque na linha), 'de-novo'
  */
-export function tecla(e, t) {
+export function tecla(antes, t) {
+    const e = antes.tecla ? { ...antes, tecla: null } : antes;
     if (t === 'de-novo') return inicio();
     if (t === 'Enter') return enter(e);
-    if (t === 'Esc') { const [fase, mais] = VOLTA[e.fase] ?? []; return fase ? em(e, fase, mais) : e; }
+    if (t === 'Esc') { const [fase, mais] = VOLTA[e.fase] ?? []; return fase ? em(e, fase, mais ?? aVoltar(e)) : e; }
     if (e.fase === 'boas-vindas') {
         if (t === 'direita') return e.pagina < 3 ? enter(e) : e;
         if (t === 'esquerda') return { ...e, pagina: Math.max(0, e.pagina - 1) };
         return t === 's' ? em(e, 'arranque') : e;
     }
     if (e.fase === 'arranque') return t === 'c' ? enter(e) : e;
-    if (e.fase === 'proposta' && t === 'd' && e.texto === '') return em(e, 'detalhes');
+    if (e.fase === 'proposta' && t === 'd' && e.texto === '') return em(e, 'detalhes', { turmaVista: e.linha });
+    if (e.fase === 'proposta' && t === 'c' && e.texto === '' && e.cenarios.length) return em(e, 'cenarios', { turmaVista: e.linha });
+    const passo = t === 'baixo' ? 1 : t === 'cima' ? -1 : 0, ultima = { proposta: e.proposta?.escolhas.length - 1, estado: e.proposta?.escolhas.length - 1, cenarios: e.cenarios.length, detalhes: Infinity }[e.fase];
+    if (passo && ultima !== undefined) return { ...e, linha: Math.min(ultima, Math.max(0, e.linha + passo)) };
+    if (e.fase === 'cenarios') { const toque = /^cen:([0-3])$/.exec(t); return toque && Number(toque[1]) <= ultima ? { ...e, linha: Number(toque[1]) } : e; }
+    if (e.fase === 'estado') { const toque = /^alvo:(\d)$/.exec(t); return toque ? { ...e, linha: Math.min(ultima, Number(toque[1])) } : /^[eircd/?]$/.test(t) ? { ...e, tecla: t } : e; }
     if (COM_CAMPO.has(e.fase)) {
         if (t === 'sim') return { ...e, texto: 'sim' };
         if (t === 'nao') return { ...e, texto: 'não' };
@@ -229,166 +252,108 @@ export function passar(e) {
     if (espera(e) === null) return e;
     if (e.fase === 'utilizador') return { ...e, texto: UTILIZADOR.slice(0, e.texto.length + 1) };
     if (e.fase === 'estado') return { ...e, instante: e.instante + 1 };
-    const { frases, depois } = LEITURAS[e.fase];
-    return e.passo < frases.length - 1 ? { ...e, passo: e.passo + 1 } : em(e, depois);
+    const { registo, depois } = LEITURAS[e.fase];
+    return e.passo < registo.length ? { ...e, passo: e.passo + 1 } : em(e, depois);
 }
 
 // ── A hora H ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const exemplo = id => ESTADOS_DEMO.find(x => x.id === id);
+// O que o ecrã mostra vem de factos: os que o agendador, o canal ao vivo, o estado e a leitura guardada teriam a cada instante. Um teste escreve esses
+// ficheiros, lê-os com o código do sniper e compara os dois ecrãs, célula a célula (`cli/test/r571-site-igual-a-cli.test.js`).
+export const PONTOS = [['T-60', '15:46:00'], ['T-10', '16:36:00'], ['T-2', '16:44:00']];
+export const CORRIDA = { pid: 4242, inicio: '14:02:40', leitura: '09:41:20', desvioMs: 12, incertezaMs: 8 };
+const VERIFICACOES = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
+export const HOST = [['Sistema', 'plataforma suportada'], ['Corrente', 'ligado à corrente'], ['Rede', 'relógio do servidor acessível'], ['Disco', '48210 MB livres; mínimo 250 MB'], ['Caffeinate', 'asserção de sono do caffeinate ativa neste processo']];
+const segundos = hms => hms.split(':').reduce((n, x) => n * 60 + Number(x), 0);
+const FALTA = hms => segundos(`${HORA_H}:00`) - segundos(hms);
+const contar = s => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const depois = (hms, s) => { const n = segundos(hms) + s; return [n / 3600, (n % 3600) / 60, n % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };
+/** O tempo das respostas do InforEstudante: uma por pedido, sempre as mesmas. */
+const respostas = n => Array.from({ length: Math.min(n, 60) }, (_, k) => { const i = n - Math.min(n, 60) + k; return Math.round(78 + 20 * Math.sin(i / 3.1) + 13 * Math.sin(i / 1.3) + (i % 17 === 0 ? 55 : 0)); });
 
 /**
- * Os instantes do dia, da espera ao resultado: cada um é um estado da CLI (a forma de `dados-demo.js`) com `dura`, os ms que fica à vista.
- * A turma com menos vagas, das que têm alternativa, esgota à abertura: é aí que se vê o plano B.
+ * Os instantes do dia, da espera ao resultado, com `dura`, os ms que cada um fica à vista. `feitas`: a turma em que cada UC ficou; `emCurso`: a que se está a tentar; `pedidos`: quantos o
+ * canal ao vivo contou. A turma com menos vagas, das que têm alternativa, esgota à abertura: é aí que se vê o plano B.
  */
 export function guiao(e) {
-    const real = e.real !== false;
-    const { escolhas } = e.proposta;
-    const n = escolhas.length;
+    const real = e.real !== false, { escolhas } = e.proposta;
     const esgota = real ? escolhas.filter(x => x.alternativas.length).sort((a, b) => a.turma.vagas - b.turma.vagas)[0] : null;
-    const base = exemplo(real ? 'espera-real' : 'espera');
-    const alvo = (x, simbolo, estado, detalhe) => ({ nome: x.uc, simbolo, estado, detalhe });
-    const alvos = escolhas.map(x => alvo(x, '○', 'em mira', 'à espera da abertura'));
-    const registo = [...base.registo.slice(0, 3), { hora: '14:03:12', texto: `Horários lidos: ${n} UCs, ${escolhas.reduce((s, x) => s + UCS.find(u => u.nome === x.uc).turmas.length, 0)} turmas.` }];
+    const linhas = (hora, ...textos) => textos.map(texto => ({ hora, texto }));
     const fotos = [];
-    const foto = (dura, mudar = {}) => {
-        const anterior = fotos.at(-1) ?? { ...base, contagem: `0/${n}`, alvos, registo, selecionado: null };
-        fotos.push({ ...anterior, ...mudar, dura });
+    const foto = (dura, { novas = [], ...mudar }) => {
+        const antes = fotos.at(-1) ?? { fase: 'espera', pontos: 0, registo: [], feitas: {}, esgotadas: {}, emCurso: null, pedidos: 0 };
+        fotos.push({ ...antes, ...mudar, registo: [...antes.registo, ...novas], dura });
     };
-    const dizer = (hora, texto) => ({ agora: hora, hora: hora.slice(0, 5), registo: [...(fotos.at(-1)?.registo ?? registo), { hora, texto }] });
-    const pontos = feitos => base.pontos.map((p, i) => ({ ...p, feito: i < feitos }));
-    foto(0);
-    foto(1100, { ...dizer('15:46:00', 'Verificações do computador: tudo certo.'), contador: 'T-1:00:00', pontos: pontos(1), situacao: ['A aguardar a abertura', 'próximo ponto: T-10 às 16:36'] });
-    foto(1100, { ...dizer('16:36:00', 'Verificações do computador: tudo certo.'), contador: 'T-0:10:00', pontos: pontos(2), situacao: ['A aguardar a abertura', 'próximo ponto: T-2 às 16:44'] });
-    foto(1100, { ...dizer('16:44:00', 'Sessão válida; a aguardar a abertura.'), contador: 'T-0:02:00', pontos: pontos(3), janela: true, situacao: ['A aguardar a abertura', 'sessão aberta'] });
-    for (const s of [3, 2, 1]) foto(700, { agora: `16:45:5${10 - s}`, hora: '16:45', contador: `T-0:00:0${s}` });
-    foto(700, { ...dizer('16:46:00', `Abertura detetada. A inscrever ${n} UCs.`), contador: 'H+0:00:00' });
-    let feitas = 0, segundo = 0;
-    const troca = (i, novo) => fotos.at(-1).alvos.map((a, j) => (j === i ? novo : a));
-    const agora = () => `16:46:0${Math.min(9, ++segundo)}`;
+    const doHost = (ponto, hora) => HOST.map(([nome, detalhe]) => ({ hora, texto: `[OK] Host ${ponto}— ${nome}: ${detalhe}` }));
+    const faltam = hms => `Faltam ${(FALTA(hms) / 60).toFixed(1)} minutos. A verificar de novo em 30s...`;
+    foto(0, { agora: '14:32:00', novas: [
+        ...linhas('14:02:40', `Lock do agendador adquirido. PID ${CORRIDA.pid}.`), ...linhas('14:02:41', `Alvo de execução: ${DIA_H}T${HORA_H}:00.000Z (${DIA_H} ${HORA_H})`, `Relógio alinhado pelo cabeçalho Date do servidor (offset ${CORRIDA.desvioMs} ms ± ${CORRIDA.incertezaMs} ms).`),
+        ...doHost('', '14:02:41'), ...linhas('14:02:41', 'Aquecimento 5 minutos antes.', faltam('14:02:41')), ...linhas('14:32:00', faltam('14:32:00'))] });
+    foto(1300, { agora: '15:46:48', fase: 'pontos', pontos: 1, novas: [...linhas('15:02:00', faltam('15:02:00')), ...doHost('T-60 ', '15:46:00'), ...linhas('15:46:21', 'OK: login, UCs e turmas'), ...linhas('15:46:34', 'OK: verificar horários'), ...linhas('15:46:47', 'OK: o bot entende as páginas', 'Ponto T-60: tudo certo.')] });
+    foto(1300, { agora: '16:36:40', pontos: 2, novas: [...doHost('T-10 ', '16:36:00'), ...linhas('16:36:14', 'OK: login, UCs e turmas'), ...linhas('16:36:26', 'OK: verificar horários'), ...linhas('16:36:39', 'OK: o bot entende as páginas', 'Ponto T-10: tudo certo.')] });
+    foto(1300, { agora: '16:44:01', fase: 'inscrever', pontos: 3, pedidos: 14, novas: [...linhas('16:41:00', 'A iniciar o aquecimento do browser e da sessão...'), ...linhas('16:41:06', 'Sessão aquecida; a aguardar abertura durante até 5 min.'), ...linhas('16:43:37', 'Keep-alive concluído; sessão ativa.'), ...doHost('T-2 ', '16:44:00'), ...linhas('16:44:01', 'Ponto T-2: tudo certo.')] });
+    for (const s of [3, 2, 1]) foto(700, { agora: `16:45:5${10 - s}`, pedidos: 23 - s });
+    let hora = `${HORA_H}:00`, pedidos = 22;
+    foto(500, { agora: hora, pedidos, emCurso: { uc: escolhas[0].uc, etapa: 'abrir', turma: null } });
     escolhas.forEach((x, i) => {
-        const situacao = [`A inscrever: ${x.uc}`, `faltam ${n - feitas}`];
-        if (x === esgota) {
-            const hora = agora();
-            foto(1500, { ...dizer(hora, `${x.uc}: sem vagas em ${x.turma.codigo}.`), contador: `H+0:00:0${segundo}`, situacao: [situacao[0], `a tentar ${x.alternativas[0].codigo}`], alvos: troca(i, alvo(x, '○', 'em mira', `sem vagas em ${x.turma.codigo}`)) });
-        }
-        const final = x === esgota ? x.alternativas[0] : x.turma;
-        const hora = agora();
-        feitas++;
-        foto(650, {
-            ...dizer(hora, real ? `${x.uc}: turma ${final.codigo} confirmada na lista.` : `${x.uc}: simulada, nada gravado.`), contador: `H+0:00:0${segundo}`, contagem: `${feitas}/${n}`, situacao,
-            alvos: troca(i, real ? alvo(x, '✓', 'assegurado', `turma ${final.codigo}`) : alvo(x, '◇', 'simulado', `turma ${final.codigo} · nada gravado`))
-        });
+        const final = x === esgota ? x.alternativas[0] : x.turma, passo = (dura, etapa, mais = {}) => foto(dura, { agora: hora, pedidos: pedidos += 2, emCurso: etapa && { uc: x.uc, etapa, turma: etapa === 'abrir' ? null : final.codigo }, ...mais });
+        const aberta = linhas(hora, `[${x.uc}] Coluna "Inscrever" detetada! A tentar inscrever...`, `[${x.uc}] A tentar a turma ${x.turma.codigo}...`);
+        if (i) passo(200, 'abrir');
+        if (x === esgota) passo(1700, 'abrir', { esgotadas: { [x.uc]: x.turma.codigo }, novas: [...aberta, ...linhas(hora, `Turma "${x.turma.codigo}" sem vagas ("Sem vagas" na coluna Inscrever).`, `[${x.uc}] Turma ${x.turma.codigo} não disponível/encontrada — próxima opção.`)] });
+        passo(260, 'marcar', { novas: x === esgota ? linhas(hora, `[${x.uc}] A tentar a turma ${final.codigo}...`) : aberta });
+        hora = depois(hora, 1);
+        if (real) { passo(260, 'gravar'); passo(260, 'confirmar'); hora = depois(hora, 1); }
+        passo(650, real ? 'confirmada' : 'simulada', { feitas: { ...fotos.at(-1).feitas, [x.uc]: final.codigo }, novas: linhas(hora, real ? `Confirmado na lista de inscrições: ${x.uc} aparece com a turma ${final.codigo} ("${final.codigo}").` : '[DRY RUN] Sem clique em "Gravar".') });
     });
-    const fim = exemplo(real ? 'terminou-real' : 'terminou');
-    foto(0, { ...dizer('16:46:10', 'inscrever.js terminou normalmente.'), selo: fim.selo, titulo: real ? `${n} de ${n} inscritas` : `${n} de ${n} simuladas · nada gravado`, subtitulo: fim.subtitulo, contador: fim.contador, situacao: fim.situacao, janela: false });
+    foto(0, { agora: '16:46:40', fase: 'terminado', fimEm: depois(hora, 1), emCurso: null, novas: linhas(depois(hora, 1), 'Resumo final:', ...escolhas.map(x => `${x.uc}: sucesso (${(x === esgota ? x.alternativas[0] : x.turma).codigo}${real ? '' : ', simulado'})`), 'inscrever.js terminou normalmente.') });
     return fotos;
+}
+
+/** O que o canal ao vivo tem num instante: o da corrida, desde o aquecimento; antes dela, o da última leitura do iA, já parado. */
+export function canalDe(f) {
+    const pedidos = f.pedidos || 46, ms = respostas(pedidos), ordem = [...ms].sort((a, b) => a - b);
+    return { ativo: f.fase === 'inscrever', atualizadoEm: f.fase === 'terminado' ? f.fimEm : f.pedidos ? f.agora : CORRIDA.leitura, ms,
+        ligacao: { pedidos, recusados: 0, falhados: 0, ultimaMs: ms.at(-1), medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1), ritmo: 'maximo' } };
 }
 
 /** O estado da CLI no instante da demonstração, com o que os painéis mostram de cada cadeira (R568). */
 export function estadoDaCli(e) {
-    const estado = guiao(e)[e.instante];
-    const final = x => { const codigo = /^turma (\S+)/.exec(estado.alvos.find(a => a.nome === x.uc)?.detalhe ?? '')?.[1]; return x.alternativas.find(t => t.codigo === codigo) ?? x.turma; };
-    const escolhas = e.proposta.escolhas.map(x => ({ ...x, turma: final(x), alternativas: [x.turma, ...x.alternativas].filter(t => t !== final(x)) }));
+    const f = guiao(e)[e.instante], real = e.real !== false, { escolhas } = e.proposta, n = escolhas.length, prontos = Object.keys(f.feitas).length;
+    const falta = FALTA(f.agora), terminou = f.fase === 'terminado', em = hms => `${DIA_H}T${hms}.000Z`, canal = canalDe(f);
+    const textoDoModo = real ? 'Gravação real: o bot vai inscrever no site à abertura.' : 'Simulação: nada será gravado no site.', aInscrever = real ? 'Gravação real: o bot está a inscrever no site.' : textoDoModo;
+    const vistas = f.pontos ? VERIFICACOES : VERIFICACOES.slice(0, 2), seguinte = PONTOS[f.pontos];
+    const veredicto = terminou ? (real ? { selo: { tom: 'sucesso', texto: 'CONCLUÍDO' }, titulo: `${n} de ${n} inscritas`, subtitulo: 'Todas as inscrições estão confirmadas na lista do site.' } : { selo: { tom: 'dados', texto: 'SIMULADO' }, titulo: `${n} de ${n} simuladas · nada gravado`, subtitulo: 'Nenhuma inscrição foi feita no site.' })
+        : f.fase === 'inscrever' ? (falta > 0 ? { selo: { tom: 'sucesso', texto: 'EM POSIÇÃO' }, titulo: 'Sessão aberta, à espera da abertura', subtitulo: aInscrever }
+            : prontos < n ? { selo: { tom: 'dados', texto: 'A INSCREVER' }, titulo: `A inscrever · ${prontos}/${n}`, subtitulo: aInscrever }
+                : real ? { selo: { tom: 'sucesso', texto: 'CONCLUÍDO' }, titulo: `${n} de ${n} inscritas`, subtitulo: 'Todas as inscrições estão confirmadas na lista do site.' } : { selo: { tom: 'dados', texto: 'SIMULADO' }, titulo: `${n} de ${n} simuladas · nada gravado`, subtitulo: 'Nenhuma inscrição foi feita no site.' })
+            : f.pontos ? { selo: { tom: 'sucesso', texto: 'EM POSIÇÃO' }, titulo: 'Pronto para a hora H', subtitulo: textoDoModo }
+                : { selo: { tom: 'dados', texto: 'A AGUARDAR' }, titulo: 'A aguardar a hora H', subtitulo: `Verificações lidas: 2 de 6. Sem dados de: ${VERIFICACOES.slice(2).join(', ')}.` };
+    const turmaDe = x => { const codigo = f.feitas[x.uc] ?? (canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.turma : null); return x.alternativas.find(t => t.codigo === codigo) ?? x.turma; };
+    const atuais = escolhas.map(x => { const agora = turmaDe(x); return { ...x, turma: agora, planoB: agora !== x.turma, alternativas: [x.turma, ...x.alternativas].filter(t => t !== agora) }; });
+    const vagasDe = (x, t) => (f.esgotadas[x.uc] === t.codigo ? 0 : t.vagas);
+    const estado = {
+        id: 'real', botACorrer: !terminou, modo: real ? 'gravacao' : 'simulacao', agora: f.agora, hora: f.agora.slice(0, 5), horaH: HORA_H, diaH: 'hoje', janela: f.fase === 'inscrever' || (!terminou && falta > 0 && falta <= 600), ...veredicto,
+        contador: terminou ? `encerrado ${f.fimEm.slice(0, 5)}` : falta > 0 ? `T-${contar(falta)}` : `H+${contar(-falta)}`, contagem: `${prontos}/${n}`, selecionado: 0,
+        prontidao: VERIFICACOES.map(nome => ({ nome, ok: vistas.includes(nome) ? true : null })), pontos: PONTOS.map(([nome, hora], i) => ({ nome: nome.padEnd(4), hora, feito: i < f.pontos })),
+        situacao: terminou ? ['Processo parado', 'sem próxima ronda'] : f.fase !== 'inscrever' ? ['A aguardar a abertura', `próximo ponto: ${seguinte[0]} às ${seguinte[1]}`] : falta > 0 ? ['A aguardar a abertura', 'sessão aberta'] : ['A inscrever', ''],
+        alvos: escolhas.map(x => { const codigo = f.feitas[x.uc]; return !codigo ? { nome: x.uc, simbolo: '○', estado: 'em mira', detalhe: 'por inscrever' } : real ? { nome: x.uc, simbolo: '✓', estado: 'assegurado', detalhe: `turma ${codigo}` } : { nome: x.uc, simbolo: '◇', estado: 'simulado', detalhe: `turma ${codigo} · nada gravado` }; }),
+        registo: terminou ? [{ hora: '--:--:--', texto: 'sem corrida em curso' }] : f.registo.slice(-40)
+    };
+    const detalhes = [...HOST.map(([nome, detalhe]) => ({ nome, ok: true, detalhe, em: em(PONTOS[f.pontos - 1]?.[1] ?? '14:02:41') })), ...(f.pontos ? ['Sessão', 'Horários', 'Página'].map(nome => ({ nome, ok: true, em: em(f.pontos > 1 ? '16:36:39' : '15:46:47') })) : [])];
     return juntarPainel(estado, {
-        ...painelDeDemonstracao(estado),
-        cadeiras: escolhas.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: x.turma.vagas, vagasEm: null,
-            alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, t.vagas])), horario: null }] })),
-        semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas } }), alternam: [], semHorario: [] }
+        em: em(f.agora), configuracao: 'ok', aberturas: [{ em: em(`${HORA_H}:00`), cadeiras: null }], leitura: { em: em(CORRIDA.leitura), cadeiras: n, turmas: escolhas.reduce((s, x) => s + UCS.find(u => u.nome === x.uc).turmas.length, 0) },
+        verificacaoDiaria: { disponivel: true, ativa: true, ultima: null }, medidas: {},
+        agendador: { iniciadoEm: em(CORRIDA.inicio), horaH: em(`${HORA_H}:00`), desvioRelogioMs: CORRIDA.desvioMs, incertezaRelogioMs: CORRIDA.incertezaMs, verificacoes: detalhes },
+        aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
+        cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(CORRIDA.leitura), planoB: x.planoB,
+            sala: `Sala ${x.turma.edificio}.${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: `${x.turma.dia} ${x.turma.inicio}–${x.turma.fim}` }] })),
+        semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas: atuais } }), alternam: [], semHorario: [] }
     });
 }
-
-// ── O desenho ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Uma linha é { partes: [texto, cor, forte?][] } e pode trazer `sel` (a linha escolhida), `toque` (a tecla que um toque nela dá) ou `fixa` (não
-// quebra). Há ainda { titulo, contagem }, { painel, nota, linhas }, { alvo: partes } (as sete colunas de um alvo; `nomes`: os nomes delas), { conta, cor, lado } (o contador em grande) e { colunas: [linhas, linhas] }.
-const L = (...partes) => ({ partes: partes.map(p => (typeof p === 'string' ? [p, 'texto'] : p)) });
-const S = texto => L([texto, 'secundario']);
-const VAZIA = L('');
-const titulo = (nome, contagem = '') => ({ titulo: nome, contagem });
-const painel = (nome, nota, linhas) => ({ painel: nome, nota, linhas });
-const pedido = (frase, e) => L([`${frase} `, 'vermelho', true], [e.texto, 'texto'], ['▏', 'cursor']);
-
-const BOAS_VINDAS = [
-    ['Bem-vindo', ['Em poucos minutos fica tudo pronto para as tuas inscrições.', 'O sniper inscreve-te nas turmas no instante em que as inscrições abrem.']],
-    ['Como funciona', ['1. Lê as tuas UCs e propõe o horário; tu confirmas com «sim».', '2. Espera pela hora de abertura e inscreve-te sozinho.', '3. Mostra-te tudo em direto neste ecrã.', 'Para já é uma simulação: nada é gravado no site até ativares o modo real.']],
-    ['O que vais precisar', ['O teu utilizador e palavra-passe do InforEstudante. Ficam só neste computador.', 'No dia das inscrições, este computador ligado e acordado à hora de abertura.', 'No telemóvel, a app ntfy, para receberes os avisos (opcional).']]
-];
-const PASSOS = [['●', 'Conta', 'O teu utilizador e palavra-passe do InforEstudante, guardados só neste computador.'], ['○', 'iA', 'Pergunta o que falta (turmas, ensaio, automação) e cada escrita pede o teu «sim».'], ['○', 'Pronto', 'Voltas ao ecrã de estado quando quiseres.']];
-
-const DESENHOS = {
-    'boas-vindas': e => {
-        const pontos = L([`Página ${e.pagina + 1} de 4  `, 'secundario'], ...[0, 1, 2, 3].map(i => [i === e.pagina ? '● ' : '○ ', i === e.pagina ? 'marca' : 'secundario']));
-        if (e.pagina < 3) { const [nome, paragrafos] = BOAS_VINDAS[e.pagina]; return [titulo(nome), pontos, VAZIA, ...paragrafos.flatMap(p => [L(p), VAZIA])]; }
-        const barra = L(...PASSOS.flatMap(([s, nome], i) => [...(i ? [[' ── ', 'linha']] : []), [`${s} ${nome}`, i ? 'secundario' : 'texto', !i]]));
-        return [titulo('Os teus passos'), barra, pontos, VAZIA, ...PASSOS.map(([s, nome, descricao]) => L([`${s} ${nome}  `, 'texto', true], [descricao, 'secundario'])), VAZIA, S('Nenhum destes passos grava inscrições. Podes saltar e voltar com --arranque.')];
-    },
-    arranque: () => [titulo('Credenciais'), L(['○ ', 'aviso'], 'Utilizador  ', ['em falta', 'aviso']), L(['○ ', 'aviso'], 'Palavra-passe  ', ['em falta', 'aviso']), VAZIA,
-        S('Ficam no ficheiro .env desta pasta (ainda não existe), fora do git e dos zips. A palavra-passe nunca aparece no ecrã.'), L(['Carrega em c para escrever aqui o utilizador e a palavra-passe: a CLI guarda-os no .env por ti.', 'dados'])],
-    utilizador: e => [titulo('Credenciais'), L(['Utilizador: ', 'dados', true], e.texto, ['▏', 'cursor']), VAZIA, S('O utilizador vê-se enquanto escreves.')],
-    palavra: () => [titulo('Credenciais'), L(['Palavra-passe: ', 'dados', true], '█'), VAZIA, S('O que escreves não aparece no ecrã.')],
-    guardadas: () => [titulo('Credenciais'), L(['✓ Credenciais guardadas no .env.', 'sucesso'])],
-    aviso: e => [titulo('iA · site real'), L(['O iA entra no InforEstudante com a tua conta, num browser.', 'aviso']), L('Primeiro só lê as tuas UCs: não inscreve em nada.'), S('Cada passo que escreve pede o teu «sim».'), VAZIA, pedido('Escreve sim e carrega em Enter para correr:', e)],
-    escolher: e => [titulo('Escolher UCs'), S(`${e.marcadas.length} de ${UCS.length} marcadas`),
-        ...UCS.map((u, i) => ({ ...L([i === e.posicao ? '❯ ' : '  ', 'marca'], e.marcadas.includes(u.codigo) ? ['[x] ', 'sucesso'] : '[ ] ', [`${u.codigo}  `, 'secundario'], u.nome), sel: i === e.posicao, toque: `uc:${i}` })),
-        ...(e.nota ? [L([e.nota, 'aviso'])] : [])],
-    preferencias: e => [titulo('As tuas preferências'), S('O iA escolhe as turmas com estes critérios.'), VAZIA,
-        ...linhasDasPreferencias(e.preferencias).map((l, i) => ({ ...L([l.aqui ? '❯ ' : '  ', 'marca'], [`${l.pergunta}: `, 'secundario'], l.resposta), sel: l.aqui, ...(i ? { toque: `pref:${i}` } : { dias: l.resposta.match(/.\[.\] \S+/gu) }) }))],
-    proposta: (e, { estreito }) => [titulo('Proposta'), ...linhasEmGrelha({ proposta: propostaDa(e), largura: estreito ? 44 : 95, espaco: 99, horaH: `Hora H: ${DIA_H} ${HORA_H}`, resumo: resumoDasMudancas({ itens: mudancas(e) }) }).map(l => ({ ...l, fixa: !l.corrida })),
-        VAZIA, pedido('Escreve sim e carrega em Enter para guardar a configuração:', e)],
-    detalhes: e => [titulo('Proposta · detalhes'), ...linhasDosDetalhes(propostaDa(e))],
-    automacao: e => [titulo('Configuração guardada'), L(['A proposta está guardada na configuração.', 'sucesso']), L(['Nada foi inscrito.', 'dados']), VAZIA, L([`Automação · hora H ${DIA_H} ${HORA_H}: o que vai mudar no computador`, 'dados']), ...PASSOS_DA_AUTOMACAO.map(p => L(`○ ${p}`)),
-        S('Deixa o Mac ligado à corrente e com a tampa aberta. O macOS vai pedir a palavra-passe do administrador.'), pedido('Escreve sim e carrega em Enter para instalar a automação:', e)],
-    'a-instalar': () => [titulo('Configuração guardada'), L(['A proposta está guardada na configuração.', 'sucesso']), L(['Nada foi inscrito.', 'dados']), VAZIA, L('A instalar a automação… Se o macOS abrir uma janela a pedir a palavra-passe, escreve-a lá.')],
-    armar: e => [titulo('Gravação real'), L(['Modo: GRAVAÇÃO REAL. O .env passa de simulação a gravação real.', 'vermelho']), L([`Hora H: ${DIA_H} ${HORA_H}`, 'dados']), L([`Conta: ${UTILIZADOR}`, 'dados']), L(['O sniper grava sozinho na hora H, com o Mac ligado à corrente.', 'aviso']),
-        L(['Escreve sim e carrega em Enter para armar. Qualquer outra resposta deixa em simulação.', 'vermelho']), L(['> ', 'vermelho', true], e.texto, ['▏', 'cursor'])],
-    armado: e => (e.real
-        ? [titulo('Gravação real'), L(['Gravação real ligada.', 'aviso']), L(['Agora é a sério: na hora H o sniper inscreve e grava na tua conta.', 'vermelho']), L(['Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.', 'aviso']), S('Para voltar à simulação, corre o iA outra vez e diz «sim» quando ele a propuser.')]
-        : [titulo('Gravação real'), L(['Faltou o «sim»: continua em simulação.', 'aviso'])]),
-    estado: e => {
-        const s = estadoDaCli(e), { valor, rotulo, sub, cor } = contagemDaHoraH(s);
-        const COR = { 'em mira': 'secundario', assegurado: 'sucesso', simulado: 'dados' };
-        const semana = semanaDoEstado(s), cores = coresPorSigla(s.painel.semana.aulas);
-        const passou = !s.contador.startsWith('T-'), situacao = s.situacao[0] === 'A aguardar a abertura' && !passou ? '' : s.situacao[0];
-        return [L([` ${s.selo.texto} `, `selo-${s.selo.tom}`, true], '  ', [s.titulo, 'texto', true]), S(s.subtitulo),
-            { colunas: [
-                [painel('1 Hora H', '', [
-                    { conta: valor, cor: cor ?? 'texto', lado: [[rotulo, cor ?? 'texto', true], [sub[0], 'secundario'], [sub[1], 'secundario']].filter(l => l[0]) }, L(situacao),
-                    L(...[...s.pontos.map(p => [p.nome.trim(), p.feito]), ['H', passou]].flatMap(([nome, feito], i) => [i ? '   ' : '', [nome, feito ? 'marca' : 'secundario']]))])],
-                [painel('2 Prontidão', '6/6', s.prontidao.map(p => ({ ...L(['✓ ', 'sucesso'], p.nome), curta: true })))]
-            ] },
-            painel('4 Semana', semana.nota, [...semanaEmBlocos(s.painel.semana.aulas, 68, 99, [], semana.marcas).map(l => ({ ...l, fixa: true })), { ...L(...semana.legenda.flatMap(([sinal, nome]) => [`${sinal} `, [`${nome}   `, 'secundario']])), legenda: true }]),
-            painel('5 Alvos', s.contagem, [{ alvo: ['', '', 'cadeira', 'turma', 'etapa', 'estado', 'vagas'].map(t => [t, 'secundario']), nomes: true },
-                ...s.alvos.map(a => {
-                    const vagas = vagasDe(a.cadeira), poucas = vagas <= POUCAS_VAGAS && passoFeito(a) < 4, passo = passoFeito(a), cor = `uc${cores.get(a.cadeira.sigla)}`;
-                    return { alvo: [[a.simbolo, COR[a.estado]], [a.cadeira.sigla, cor, true], [a.nome, 'texto'], [turmasDe(a.cadeira), 'texto'], [`${'▰'.repeat(passo)}${'▱'.repeat(4 - passo)}`, passo ? cor : 'secundario'], [a.estado, COR[a.estado]], [`${vagas}${poucas ? ' ⚠' : ''}`, poucas ? 'aviso' : 'secundario']] };
-                }),
-                { ...L('▰', [' abrir, marcar, gravar, confirmar', 'secundario'], ['   ⚠', 'aviso'], [` ${POUCAS_VAGAS} vagas ou menos`, 'secundario']), legenda: true }]),
-            painel('6 Registo', '', s.registo.slice(-5).map(r => L([`${r.hora}  `, 'secundario'], r.texto)))];
-    }
-};
-for (const [fase, leitura] of Object.entries(LEITURAS)) DESENHOS[fase] ??= e => [titulo(leitura.titulo), L(['⠹ ', 'vermelho'], [leitura.frases[e.passo], 'dados'])];
-
-const T = (t, nome, acao = t) => ({ tecla: t, nome, acao });
-const ESC = T('Esc', 'volta'), CIMA_BAIXO = nome => T('↑↓', nome, 'baixo');
-const TECLAS = {
-    'boas-vindas': e => [T('Enter', e.pagina === 3 ? 'começa' : 'seguinte'), ...(e.pagina ? [T('←', 'anterior', 'esquerda')] : []), T('s', 'salta')],
-    arranque: () => [T('Enter', 'continua'), T('c', 'credenciais')],
-    utilizador: () => [T('Enter', 'confirma'), T('Esc', 'cancela')],
-    palavra: () => [T('Enter', 'guarda'), T('Esc', 'cancela')],
-    guardadas: () => [T('Enter', 'continua')],
-    aviso: () => [T('Enter', 'corre (só com sim)'), ESC],
-    'a-ler': () => [T('Esc', 'cancela e volta')],
-    'a-propor': () => [T('Esc', 'cancela e volta')],
-    escolher: () => [CIMA_BAIXO('move'), T('Espaço', 'marca', 'espaco'), T('a', 'todas'), T('Enter', 'segue'), ESC],
-    preferencias: () => [CIMA_BAIXO('pergunta'), T('←→', 'muda', 'direita'), T('Espaço', 'marca', 'espaco'), T('Enter', 'propõe'), ESC],
-    proposta: e => [T('Enter', 'guarda (só com sim)'), ...(e.texto === '' ? [T('d', 'detalhes')] : []), T('Esc', 'volta')],
-    detalhes: () => [ESC],
-    automacao: () => [T('Enter', 'instala (só com sim)')],
-    armar: () => [T('Enter', 'arma (só com sim)')]
-};
 
 // O guia, por baixo do terminal: o que se está a ver, em palavras do site, e o que carregar a seguir. Aqui não fala a CLI.
 const B = (nome, t) => ({ nome, tecla: t });
 const pedirSim = (e, porque) => (comSim(e) ? { ...porque, outros: [], botoes: [B('Confirmar', 'Enter')] } : { ...porque, botoes: [B('Escrever «sim»', 'sim')] });
+const NO_SNIPER = 'Esta tecla abre um ecrã do sniper instalado. Na demonstração, o que se vê é a hora H.';
 const GUIA = {
     'boas-vindas': e => ({ texto: ['É isto que aparece na primeira vez que abres o sniper: um assistente que te leva do zero ao horário pronto.', 'Três passos: tu escolhes, o sniper espera, e à hora certa inscreve-te.', 'Só precisas da conta que já usas no InforEstudante.', 'A conta primeiro, o iA depois. E está pronto.'][e.pagina], botoes: [B(e.pagina === 3 ? 'Começar' : 'Seguinte', 'Enter')] }),
     arranque: () => ({ texto: 'O sniper vê o que falta e pede-to. Ainda não sabe quem és.', botoes: [B('Continuar', 'Enter')] }),
@@ -400,8 +365,9 @@ const GUIA = {
     escolher: () => ({ texto: 'As tuas UCs, já marcadas. Tira as que não queres: toca numa linha ou usa as setas e o espaço.', botoes: [B('Seguir com estas', 'Enter')] }),
     preferencias: e => ({ texto: e.preferencias.livres.length || e.preferencias.periodo !== 'qualquer' ? 'Muda o que quiseres: a proposta segue mesmo as tuas respostas.' : 'Experimenta: marca a sexta como dia sem aulas, ou pede aulas só de manhã. A proposta muda contigo.', botoes: [B('Pedir a proposta', 'Enter')] }),
     'a-propor': () => ({ texto: 'O iA lê as turmas e os horários e procura a combinação que melhor te serve.', botoes: [] }),
-    proposta: e => pedirSim(e, { texto: 'A tua semana, com uma cor por UC. Por baixo, as vagas e os planos B de cada turma. Só fica guardada com o teu «sim».', outros: [B('Ver os detalhes', 'd'), B('Mudar respostas', 'Esc')] }),
+    proposta: e => pedirSim(e, { texto: 'A tua semana, com uma cor por UC. Por baixo, as vagas e os planos B de cada turma. Só fica guardada com o teu «sim».', outros: [B('Ver os detalhes', 'd'), ...(e.cenarios.length ? [B('Outros cenários', 'c')] : []), B('Mudar respostas', 'Esc')] }),
     detalhes: () => ({ texto: 'O porquê de cada turma e o que muda na configuração.', botoes: [B('Voltar à proposta', 'Enter')] }),
+    cenarios: () => ({ texto: 'O mesmo horário com outro compromisso. Escolhe com as setas ou toca numa linha: a proposta volta a fazer-se com ele.', botoes: [B('Propor com este', 'Enter')], outros: [B('Voltar à proposta', 'Esc')] }),
     'a-aplicar': () => ({ texto: 'A guardar a configuração.', botoes: [] }),
     automacao: e => pedirSim(e, { texto: 'Com isto, o Mac acorda sozinho antes da hora H e o sniper arranca sem ti.' }),
     'a-instalar': () => ({ texto: 'A preparar o Mac para o dia.', botoes: [] }),
@@ -410,39 +376,23 @@ const GUIA = {
     estado: e => {
         const g = guiao(e), s = g[e.instante], ultimo = s.registo.at(-1).texto;
         if (e.instante === g.length - 1) return { texto: e.real === false ? 'Um ensaio do princípio ao fim, sem tocar nas tuas inscrições.' : 'Estás inscrito, e a notificação já está no telemóvel. Tu não carregaste em nada.', botoes: [], fim: true };
-        if (!e.corre) return { texto: 'Faltam duas horas e o sniper está em posição. Na demonstração, o tempo passa depressa.', botoes: [B('Avançar até à hora H', 'Enter')] };
-        if (/sem vagas/.test(ultimo)) return { texto: 'A turma favorita esgotou. O sniper passa logo ao plano B.', botoes: [] };
+        if (!e.corre) return { texto: 'Faltam duas horas. O sniper está à espera; na demonstração, o tempo passa depressa.', botoes: [B('Avançar até à hora H', 'Enter')] };
+        if (/não disponível/.test(ultimo)) return { texto: 'A turma favorita esgotou. O sniper passa logo ao plano B.', botoes: [] };
         if (/^16:46/.test(s.agora)) return { texto: 'As inscrições abriram: uma UC a seguir à outra, cada uma confirmada na lista.', botoes: [] };
-        return { texto: 'A 60, 10 e 2 minutos confere a corrente, a rede, o disco e o relógio.', botoes: [] };
+        return { texto: 'A 60 e a 10 minutos confere a sessão, os horários e a página; a 2 minutos, o computador, a rede e o relógio.', botoes: [] };
     }
 };
 
-/** Tudo o que a página mostra num estado; `estreito`: num telemóvel, onde a semana se aperta. */
-export function desenhar(e, { estreito = false } = {}) {
+/** O que a página mostra à volta do terminal: o modo, a hora, o guia, os botões e a notificação. O ecrã é de `ecras.mjs`. */
+export function desenhar(e) {
     const s = e.fase === 'estado' ? estadoDaCli(e) : null;
-    const guia = GUIA[e.fase](e);
+    const guia = e.tecla ? { ...GUIA[e.fase](e), texto: NO_SNIPER } : GUIA[e.fase](e);
     const acabou = etapaDe(e) === 'resultado';
     const n = e.proposta?.escolhas.length;
     return {
         modo: s ? (e.real === false ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL') : e.fase === 'armado' && e.real ? 'GRAVAÇÃO REAL' : 'SIMULAÇÃO',
         hora: s ? s.agora : '09:41',
-        linhas: DESENHOS[e.fase](e, { estreito }),
-        teclas: TECLAS[e.fase]?.(e) ?? [],
         guia: guia.texto, botoes: guia.botoes, outros: guia.outros ?? [], fim: Boolean(guia.fim),
         notificacao: acabou ? (e.real === false ? `${n} de ${n} turmas simuladas, nada gravado` : `${n} de ${n} turmas inscritas e confirmadas`) : null
     };
 }
-
-/** O texto de cada linha, sem cores: para os testes e para quem usa um leitor de ecrã. */
-export function textoDe(linhas) {
-    return linhas.flatMap(l => {
-        if (l.colunas) return l.colunas.flatMap(textoDe);
-        if (l.painel !== undefined) return [`${l.painel}${l.nota ? ` ${l.nota}` : ''}`, ...textoDe(l.linhas)];
-        if (l.titulo !== undefined) return [`${l.titulo}${l.contagem ? ` ${l.contagem}` : ''}`];
-        if (l.conta !== undefined) return l.lado.map(p => p[0]); // o número está na CLI em algarismos de cinco linhas: compara-se à parte (`contadorDe`)
-        return [(l.alvo ?? l.partes).map(p => p[0]).join(l.alvo ? ' ' : '')];
-    });
-}
-
-/** O contador que o ecrã mostra em grande, se o mostra. @returns {string | null} */
-export const contadorDe = linhas => linhas.flatMap(l => (l.colunas?.flat() ?? [l]).flatMap(p => p.linhas ?? [])).find(l => l.conta !== undefined)?.conta ?? null;

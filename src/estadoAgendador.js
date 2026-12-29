@@ -62,6 +62,7 @@ const CAMPOS = {
     cadeiras: (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter(n => typeof n === 'string').slice(0, 40).map(n => n.slice(0, MAX_TEXTO)) : undefined),
     proximaRondaEm: texto,
     motivo: texto,
+    iniciadoEm: texto, // R571: quando esta corrida arrancou, para a linha do tempo até à hora H
     versaoApp: texto, // R475: a versão com que o agendador arrancou
     versaoNoDisco: texto // R475: a do disco, quando mudou depois do arranque
 };

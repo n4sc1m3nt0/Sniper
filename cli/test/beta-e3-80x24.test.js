@@ -38,7 +38,7 @@ test('U11: o estado a 80×24 sem bot a correr mostra «c configurações» no ro
 
 test('U11, R569 (D503): com o bot a correr, a 80 colunas, cabem a saída e o «c»', () => {
     const rodape = ultima(semCor(render(h(EcraEstado, { estado: { ...BASE, botACorrer: true }, vivas: VIVAS, colunas: 80, linhas: 24 })).lastFrame()));
-    assert.match(rodape, /c configurações {2}Ctrl\+C sair$/u, rodape);
+    assert.match(rodape, /c configurações .*Ctrl\+C sair$/u, rodape);
 });
 
 test('U11: o rodapé nunca passa da largura, em nenhuma combinação', () => {

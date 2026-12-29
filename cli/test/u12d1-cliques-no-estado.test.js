@@ -123,7 +123,7 @@ test('com o que as abre, clicar em `e` e `i` abre o mesmo ecrã que a tecla', as
     for (const tecla of ['e', 'i']) {
         const a = await montar(COM_TUDO);
         const antes = a.instancia.lastFrame();
-        await a.clicar(tecla);
+        await a.clicar(tecla === 'e' ? 'controlo:e' : tecla);
         const porClique = a.instancia.lastFrame();
         cleanup();
         const b = await montar(COM_TUDO);

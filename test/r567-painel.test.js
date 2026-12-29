@@ -140,3 +140,44 @@ test('uma inscrição inteira contra o simulador vê-se ao vivo: respostas, etap
     assert.ok(fim.ronda >= 1);
     assert.ok(fim.cadeiras.length >= 2 && fim.cadeiras.every(c => c.etapa === 'simulada' && c.turma && c.tempos.abrir && c.tempos.marcar), JSON.stringify(fim.cadeiras) + saida);
 });
+
+// R571 (D505): o que os painéis passaram a dizer: a turma que se está a tentar, o plano B em uso, a sala, quantas turmas se leram e quando a corrida arrancou.
+test('571: a turma que se está a tentar é a que se vê, com o plano B assinalado, e o bloco da semana muda com ela', async () => {
+    const raiz = pastaNova(), retrato = await retratoDe(CURSOS.medicina), agora = new Date('2027-01-02T10:00:00Z');
+    escrever(raiz, 'config.json', configDe(retrato));
+    escrever(raiz, 'retratos/padrao/ultimo.json', retrato);
+    const uc = configDe(retrato).unidadesCurriculares.find(u => Object.values(u.perfis).some(p => p.length > 1)), [primeira, segunda] = Object.values(uc.perfis).find(p => p.length > 1);
+    const canal = (turma, em = agora) => escrever(raiz, 'ao-vivo.json', { versao: 1, pid: 1, origem: 'inscrever', ensaio: false, emCurso: true, atualizadoEm: em.toISOString(), cadeiras: [{ nome: uc.nome, etapa: 'marcar', desde: em.toISOString(), turma, tempos: {} }] });
+    const ler = painel(raiz, { agora: () => agora }), ver = () => { const p = ler(), c = p.cadeiras.find(x => x.nome === uc.nome); return { e: c.escolhas.find(x => [primeira, segunda].includes(x.turma)), rotulos: p.semana.aulas.map(a => a.rotulo).filter(r => r.startsWith(`${c.sigla} `)) }; };
+    canal(primeira); const antes = ver();
+    assert.deepEqual([antes.e.turma, antes.e.planoB], [primeira, false]);
+    canal(segunda); const depois = ver();
+    assert.deepEqual([depois.e.turma, depois.e.planoB, depois.e.alternativas.includes(primeira)], [segunda, true, true]);
+    assert.ok(depois.rotulos.some(r => r.endsWith(` ${segunda}`)) && !depois.rotulos.some(r => r.endsWith(` ${primeira}`)), depois.rotulos.join());
+    canal(segunda, new Date('2027-01-02T09:00:00Z'));
+    assert.deepEqual([ver().e.turma, ver().e.planoB], [primeira, false], 'uma corrida que já morreu não conta');
+    escrever(raiz, 'estado.json', { ucs: { [uc.nome]: { fase: 'confirmada', inscrito: true, turma: segunda } } });
+    assert.deepEqual([ver().e.turma, ver().e.planoB], [segunda, true], 'inscrita no plano B');
+});
+
+test('571: a leitura conta as turmas, e cada turma traz a sala que o horário diz', async () => {
+    const raiz = pastaNova(), retrato = await retratoDe(CURSOS.medicina);
+    const uc = retrato.ucs.find(u => u.turmas.some(t => t.eventos?.length)), turma = uc.turmas.find(t => t.eventos?.length);
+    for (const ev of turma.eventos) ev.titulo = `XPTO${turma.codigo}(DEI - C5.4)`;
+    escrever(raiz, 'config.json', { ...configDe(retrato), unidadesCurriculares: [{ nome: uc.nome, perfis: { [String(/^[A-Z/]+/.exec(turma.codigo)?.[0])]: [turma.codigo] } }] });
+    escrever(raiz, 'retratos/padrao/ultimo.json', retrato);
+    const p = painel(raiz)();
+    assert.equal(p.leitura.turmas, retrato.ucs.reduce((n, u) => n + u.turmas.length, 0));
+    assert.equal(p.cadeiras[0].escolhas[0].sala, 'DEI - C5.4');
+    for (const ev of turma.eventos) ev.titulo = 'sem sala';
+    escrever(raiz, 'retratos/padrao/ultimo.json', { ...retrato, x: 1 });
+    assert.equal(painel(raiz)().cadeiras[0].escolhas[0].sala, null);
+});
+
+test('571: o agendador diz quando arrancou, e o estado guarda-o até ao fim', () => {
+    const caminho = path.join(pastaNova(), 'agendador.estado.json'), estado = criarEstadoAgendador({ caminho });
+    estado.atualizar({ fase: 'arranque', iniciadoEm: '2027-01-02T10:00:00.000Z' });
+    estado.atualizar({ fase: 'espera' });
+    assert.equal(JSON.parse(fs.readFileSync(caminho, 'utf8')).iniciadoEm, '2027-01-02T10:00:00.000Z');
+    assert.match(fs.readFileSync(path.join(RAIZ, 'src/agendar.js'), 'utf8'), /fase: 'arranque'[^\n]*iniciadoEm: new Date\(\)\.toISOString\(\)/);
+});

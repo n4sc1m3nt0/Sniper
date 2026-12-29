@@ -1,5 +1,5 @@
 // Dados fixos dos estados do modelo (docs/modelo, R146, D162; os seis da D161 na R150): contam a mesma história de ponta a ponta
-// (hora H 16:46). Nada daqui é estado real; as frases do registo são de exemplo e as reais vêm do núcleo (D136).
+// (hora H 16:46). Nada daqui é estado real; as frases do registo são as que o núcleo escreve (R571; um teste confere-as em `src/`).
 const ALVOS = [['Álgebra Linear', 'TP2'], ['Programação II', 'T1'], ['Bases de Dados', 'PL3'], ['Redes de Computadores', 'TP1'], ['Sistemas Operativos', 'T2']];
 const PRONTIDAO = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
 const alvo = (i, simbolo, estado, detalhe) => ({ nome: ALVOS[i][0], simbolo, estado, detalhe });
@@ -16,7 +16,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Simulação: nada será gravado no site.', contagem: '0/5', pontos: pontos(false),
         alvos: ALVOS.map((a, i) => alvo(i, '○', 'em mira', 'à espera da abertura')),
         situacao: ['A aguardar a abertura', 'próximo ponto: T-60 às 15:46'],
-        registo: registo([['14:02:40', 'Agendador iniciado (simulação).'], ['14:02:41', 'Sessão válida; a aguardar a abertura.'], ['14:03:10', 'Verificações do computador: tudo certo.'], ['14:03:12', 'Horários lidos: 5 UCs, 14 grupos.'], ['14:30:00', 'Faltam 2.3 horas. A verificar de novo em 30 min...']])
+        registo: registo([['14:02:40', 'Lock do agendador adquirido. PID 41268.'], ['14:02:41', '[OK] Host — Disco: 48210 MB livres; mínimo 250 MB'], ['14:02:41', 'Aquecimento 5 minutos antes.'], ['14:32:00', 'Faltam 134.0 minutos. A verificar de novo em 30s...']])
     },
     {
         ...base, id: 'incerta', modo: 'gravacao', agora: '16:46:44', hora: '16:46', janela: true, selecionado: 3,
@@ -24,7 +24,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Incerto não é falhado: o bot confere a lista antes de gravar de novo.', contagem: '3/5', pontos: pontos(true),
         alvos: [...feitos(3), alvo(3, '⚠', 'incerto', 'gravações sem confirmação: 1'), alvo(4, '○', 'em mira', 'na fila')],
         situacao: ['A conferir a lista: Redes de Computadores', 'próxima verificação em 30 s'],
-        registo: registo([['16:46:00', 'Abertura detetada. A inscrever 5 UCs.'], ['16:46:02', 'Álgebra Linear: turma TP2 confirmada na lista.'], ['16:46:04', 'Programação II: turma T1 confirmada na lista.'], ['16:46:06', 'Bases de Dados: turma PL3 confirmada na lista.'], ['16:46:09', 'Redes de Computadores: gravação sem confirmação.'], ['16:46:10', 'Reconciliação com a lista...'], ['16:46:40', 'Redes de Computadores: ainda sem inscrição na lista; nova verificação em 30 s.']])
+        registo: registo([['16:46:00', '[Álgebra Linear] Coluna "Inscrever" detetada! A tentar inscrever...'], ['16:46:02', 'Confirmado na lista de inscrições: Álgebra Linear aparece com a turma TP2 ("TP2").'], ['16:46:04', 'Confirmado na lista de inscrições: Programação II aparece com a turma T1 ("T1").'], ['16:46:06', 'Confirmado na lista de inscrições: Bases de Dados aparece com a turma PL3 ("PL3").'], ['16:46:09', 'Sem confirmação de que a turma "TP1" ficou atribuída.'], ['16:46:40', '[Redes de Computadores] A lista ainda não mostra a gravação que ficou sem resposta; nova leitura a seguir.']])
     },
     {
         ...base, id: 'falha', modo: 'gravacao', agora: '16:46:31', hora: '16:46', janela: true, selecionado: 3,
@@ -32,7 +32,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Redes de Computadores: sem vagas em TP1. O bot continua com os outros alvos.', contagem: '3/5', pontos: pontos(true),
         alvos: [...feitos(3), alvo(3, '✗', 'falhado', 'sem vagas em TP1'), alvo(4, '○', 'em mira', 'na fila')],
         situacao: ['A inscrever: Sistemas Operativos', 'próxima ronda em 1.5 s'],
-        registo: registo([['16:46:00', 'Abertura detetada. A inscrever 5 UCs.'], ['16:46:06', 'Bases de Dados: turma PL3 confirmada na lista.'], ['16:46:09', 'Redes de Computadores: sem vagas em TP1.'], ['16:46:30', 'Sistemas Operativos: a inscrever...']])
+        registo: registo([['16:46:00', '[Álgebra Linear] Coluna "Inscrever" detetada! A tentar inscrever...'], ['16:46:06', 'Confirmado na lista de inscrições: Bases de Dados aparece com a turma PL3 ("PL3").'], ['16:46:09', 'Turma "TP1" sem vagas ("Sem vagas" na coluna Inscrever).'], ['16:46:30', '[Sistemas Operativos] A tentar a turma T2...']])
     },
     {
         ...base, id: 'terminou', modo: 'simulacao', agora: '16:49:05', hora: '16:49', janela: false, selecionado: 0,
@@ -40,7 +40,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Nenhuma inscrição foi feita no site.', contagem: '5/5', pontos: pontos(true),
         alvos: ALVOS.map((a, i) => alvo(i, '◇', 'simulado', `turma ${a[1]} · nada gravado`)),
         situacao: ['Processo parado', 'sem próxima ronda'],
-        registo: registo([['16:46:20', 'Redes de Computadores: simulada, nada gravado.'], ['16:46:22', 'Sistemas Operativos: simulada, nada gravado.'], ['16:46:23', 'inscrever.js terminou normalmente.'], ['16:46:23', 'Lock do agendador libertado.']])
+        registo: registo([['--:--:--', 'sem corrida em curso']])
     },
     {
         ...base, id: 'espera-real', modo: 'gravacao', agora: '14:32:00', hora: '14:32', janela: false, selecionado: 0,
@@ -48,7 +48,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Gravação real: o bot vai inscrever no site à abertura.', contagem: '0/5', pontos: pontos(false),
         alvos: ALVOS.map((a, i) => alvo(i, '○', 'em mira', 'à espera da abertura')),
         situacao: ['A aguardar a abertura', 'próximo ponto: T-60 às 15:46'],
-        registo: registo([['14:02:40', 'Agendador iniciado (gravação real).'], ['14:02:41', 'Sessão válida; a aguardar a abertura.'], ['14:03:10', 'Verificações do computador: tudo certo.'], ['14:03:12', 'Horários lidos: 5 UCs, 14 grupos.'], ['14:30:00', 'Faltam 2.3 horas. A verificar de novo em 30 min...']])
+        registo: registo([['14:02:40', 'Lock do agendador adquirido. PID 41268.'], ['14:02:41', '[OK] Host — Disco: 48210 MB livres; mínimo 250 MB'], ['14:02:41', 'Aquecimento 5 minutos antes.'], ['14:32:00', 'Faltam 134.0 minutos. A verificar de novo em 30s...']])
     },
     {
         ...base, id: 'terminou-real', modo: 'gravacao', agora: '16:49:05', hora: '16:49', janela: false, selecionado: 0,
@@ -56,7 +56,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Todas as inscrições estão confirmadas na lista do site.', contagem: '5/5', pontos: pontos(true),
         alvos: ALVOS.map((a, i) => alvo(i, '✓', 'assegurado', `turma ${a[1]}`)),
         situacao: ['Processo parado', 'sem próxima ronda'],
-        registo: registo([['16:46:20', 'Redes de Computadores: turma TP1 confirmada na lista.'], ['16:46:22', 'Sistemas Operativos: turma T2 confirmada na lista.'], ['16:46:23', 'inscrever.js terminou normalmente.'], ['16:46:23', 'Lock do agendador libertado.']])
+        registo: registo([['--:--:--', 'sem corrida em curso']])
     },
     {
         ...base, id: 'verificacao', modo: 'gravacao', agora: '14:32:00', hora: '14:32', janela: false, selecionado: 0,
@@ -65,7 +65,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'O relógio difere do servidor em 3.2 s. Corrige antes da hora H; o bot volta a verificar em 5 min.', contagem: '0/5', pontos: pontos(false),
         alvos: ALVOS.map((a, i) => alvo(i, '○', 'em mira', 'à espera da abertura')),
         situacao: ['A aguardar a abertura', 'próxima verificação em 5 min'],
-        registo: registo([['14:02:40', 'Agendador iniciado (gravação real).'], ['14:03:10', 'Verificações do computador: tudo certo.'], ['14:30:00', 'Relógio: 3.2 s de diferença para o servidor.'], ['14:30:01', 'Rede e relógio: falhou.']])
+        registo: registo([['14:02:40', 'Lock do agendador adquirido. PID 41268.'], ['14:30:00', 'O relógio do computador saltou: nova medição do relógio do servidor.'], ['14:30:01', 'Relógio alinhado pelo cabeçalho Date do servidor (offset 3200 ms ± 41 ms).']])
     },
     {
         ...base, id: 'sessao', modo: 'gravacao', agora: '15:20:10', hora: '15:20', janela: false, selecionado: 0,
@@ -74,7 +74,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Entra de novo no InforEstudante com `npm run login-manual` antes da hora H.', contagem: '0/5', pontos: pontos(false),
         alvos: ALVOS.map((a, i) => alvo(i, '○', 'em mira', 'à espera da abertura')),
         situacao: ['A aguardar a abertura', 'sem sessão válida'],
-        registo: registo([['14:02:41', 'Sessão válida; a aguardar a abertura.'], ['15:19:40', 'Verificação da sessão: a página pede o início de sessão.'], ['15:19:41', 'Sessão: expirada.']])
+        registo: registo([['14:02:41', 'Aquecimento 5 minutos antes.'], ['15:19:41', 'FALHA: login, UCs e turmas (código 1)']])
     },
     {
         ...base, id: 'parado', modo: 'gravacao', agora: '15:05:00', hora: '15:05', janela: false, selecionado: 0,
@@ -83,7 +83,7 @@ export const ESTADOS_DEMO = [
         subtitulo: 'Sem sinal de vida há 6 min: ninguém vai inscrever à hora H. Volta a arrancar o agendador.', contagem: '0/5', pontos: pontos(false),
         alvos: ALVOS.map((a, i) => alvo(i, '○', 'em mira', 'à espera da abertura')),
         situacao: ['Processo parado', 'sem próxima ronda'],
-        registo: registo([['14:02:40', 'Agendador iniciado (gravação real).'], ['14:58:00', 'Faltam 1.8 horas. A verificar de novo em 30 min...'], ['14:59:00', 'Último sinal de vida do agendador.']])
+        registo: registo([['14:02:40', 'Lock do agendador adquirido. PID 41268.'], ['14:59:00', 'Faltam 107.0 minutos. A verificar de novo em 30s...']])
     },
     {
         horaH: '--:--', id: 'sem-dados', modo: 'simulacao', agora: '14:32:00', hora: '14:32', janela: false, selecionado: null,

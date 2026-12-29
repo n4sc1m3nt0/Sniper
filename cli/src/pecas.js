@@ -192,7 +192,10 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'Ctrl+C']), ja
     return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))));
 }
 
-export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;
+/** R571 (D505): o tamanho a partir do qual um ecrã se desenha. No terminal são 80×24; a demonstração do site, num telemóvel, desenha os mesmos ecrãs mais estreitos. */
+let minimo = { colunas: COMPACTO_COLUNAS, linhas: COMPACTO_LINHAS };
+export const definirMinimo = novo => { minimo = novo; };
+export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= minimo.colunas && linhas >= minimo.linhas;
 
 /**
  * R570 (D504): `n` células cheias de cor. São espaços com fundo, que o terminal enche até às margens da célula; um `█` tem o tamanho que a letra lhe der e, por cima
@@ -215,9 +218,9 @@ export const Chave = ({ tecla }) => (tecla === 'i' ? h(TextoIA, { negrito: true,
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
 /** Um pedaço de uma linha do `grelha.js`: os blocos cheios escrevem-se a escuro, os que estão em curso a claro. */
 const pedaco = ([texto, papel, forte = false, bloco, modo], j) => {
-    if (bloco === undefined) return h(Text, { key: j, color: corDoPapel(papel), bold: forte }, texto || ' ');
+    if (bloco === undefined) return h(Text, { key: j, color: corDoPapel(papel), bold: forte }, texto);
     if (texto === '▌') return celulas(1, modo === 'curso' ? T.texto : CORES_DAS_UCS[bloco], '▌', j);
     return h(Text, { key: j, color: modo === true ? T.fundo : modo === 'curso' ? T.texto : corDoPapel(papel), bold: forte, backgroundColor: modo === true ? CORES_DAS_UCS[bloco] : modo === 'curso' ? FUNDOS_EM_CURSO[bloco] : FUNDOS_DAS_UCS[bloco] }, texto);
 };
 /** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. `folga`: as colunas de cada lado (0 dentro de um painel que já a tem). */
-export const pintar = (linhas, chave, folga = 1) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: folga }, h(Text, { wrap: 'truncate-end' }, ...l.partes.map(pedaco))));
+export const pintar = (linhas, chave, folga = 1) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: folga }, h(Text, { wrap: 'truncate-end' }, ...(l.partes.some(p => p[0]) ? l.partes.map(pedaco) : [' ']))));

@@ -29,9 +29,9 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
     test(`${colunas}×${linhas}: cada região cobre exatamente «tecla nome» no quadro, e só as teclas que abrem um ecrã`, async () => {
         const estado = ESTADOS_DEMO[0];
         const { linha, y, x } = await desenhar({ colunas, linhas, estado });
-        const { teclas, entre } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: estado.alvos.length > 0, largura: colunas - 2 });
+        const { teclas, entre } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: colunas < 100 ? [] : ['e', 'r'] });
         const regioes = regioesDoRodape({ teclas, entre, x, y, largura: colunas - 2 });
-        assert.ok(regioes.length >= 5, 'há teclas clicáveis');
+        assert.ok(regioes.length >= 4, 'há teclas clicáveis');
         for (const regiao of regioes) {
             const [, nome] = teclas.find(([t]) => t === regiao.id);
             assert.equal(linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura), `${regiao.id} ${nome}`, `a região de «${regiao.id}» está onde a tecla foi desenhada`);
@@ -41,7 +41,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
         const ids = regioes.map(r => r.id);
         assert.ok(!ids.includes('Ctrl+C'), 'sair nunca por clique');
         assert.ok(!ids.includes('↑↓'), 'as setas não são clicáveis');
-        assert.deepEqual(ids, teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓'), 'todas as que abrem um ecrã e estão desenhadas, pela ordem do rodapé');
+        assert.deepEqual(ids, teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓' && t !== '1-7'), 'todas as que abrem um ecrã e estão desenhadas, pela ordem do rodapé');
         assert.ok(!ids.includes('a') && !ids.includes('t'), 'R325 (U15b): `t` e `a` já não são teclas do rodapé'); 
         assert.ok(ids.includes('c'), 'a `c` cabe em todos (R570)');
         const primeira = regioes[0];

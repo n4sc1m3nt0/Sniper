@@ -94,8 +94,9 @@ test('D4: no campo da hora H o Esc volta e o q é uma letra (não sai)', async (
     await t.premir('q');
     assert.match(t.quadro(), /▏/);
     assert.equal(t.terminou(), 0);
-    await t.premir(ESC);
-    assert.equal(t.terminou(), 1);
+    await t.premir(ESC); // R571: volta às respostas, sem sair do iA
+    assert.match(t.quadro(), /As tuas preferências/);
+    assert.equal(t.terminou(), 0);
     assert.equal(t.f.lancamentos, 2);
 });
 

@@ -108,11 +108,11 @@ test('rodapé do App: só mostra as teclas vivas; o EcraEstado puro continua a m
     const app = render(h(App, {}));
     try {
         const rodape = texto(app.lastFrame()).split('\n').at(-1);
-        assert.match(rodape, /\? ajuda.*d detalhes.*\/ comandos.*Ctrl\+C sair/);
+        assert.match(rodape, /\/ comandos.*d detalhes.*\? ajuda.*Ctrl\+C sair/);
         for (const prometida of ['e ensaio', 't turmas']) assert.ok(!rodape.includes(prometida), `${prometida} ainda não faz nada`);
     } finally { app.unmount(); }
     const puro = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 100, linhas: 30 }));
-    assert.match(texto(puro.lastFrame()).split('\n').at(-1), /d detalhes.*\/ comandos.*e ensaio/);
+    assert.match(texto(puro.lastFrame()).split('\n').at(-1), /\/ comandos.*e ensaio.*d detalhes/);
 });
 
 test('App: `?` abre a ajuda, `?` volta a fechá-la, e o estado volta igual', () => comApp(async ({ lastFrame, stdin }) => {

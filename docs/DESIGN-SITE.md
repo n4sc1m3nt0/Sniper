@@ -47,6 +47,8 @@ Um aluno chega, percebe em 30 segundos o que o Sniper faz, **vê-o a funcionar**
 
 **(R559, D487) A demonstração viva.** Além do passador do Início, a página `/demonstracao` deixa conduzir o sniper. O motor (`site/src/demonstracao/motor.mjs`) é puro: recebe teclas e a passagem do tempo e devolve as linhas de cada ecrã; `site/src/scripts/demonstracao.ts` só desenha e ouve. Quando um texto da CLI mudar, `cli/test/r559-demonstracao-do-site.test.js` fica vermelho e o motor acerta-se à mão. A barra por baixo do terminal é do site, não da CLI: explica o que se vê e tem os botões. A página não tem campos nem formulários, para ninguém lá escrever a sua conta.
 
+**(R571, D505) A demonstração é a CLI.** O motor passou a dar só factos e teclas; os ecrãs são os componentes de `cli/src`, desenhados pelo Ink no browser (`site/src/demonstracao/ecras.mjs`, com `site/no-browser.mjs` a tirar o que só existe no Node). `cli/test/r571-site-igual-a-cli.test.js` substitui o teste antigo e compara célula a célula. As imagens e a abertura do Início saem da mesma viagem: quando um ecrã da CLI muda, corre-se `npm --prefix site run demo`.
+
 ## 6. A ligação à release
 
 - O site **não guarda a versão**: lê o `latest.json` (assinado) e um `versoes.json` com o histórico e as notas, ambos servidos como assets da release do `sniper-releases`. As notas vêm todas de `docs/releases/vX.Y.Z.md` (D340): o `preparar-release.js` junta-as ao `latest.json` e ao `versoes.json` (R2 do desenho da release).

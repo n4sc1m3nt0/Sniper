@@ -1,14 +1,11 @@
 // R509: o desenho de um quadro do Ink (texto com escapes de 24 bits) em SVG, para os ecrãs da demonstração (`demo.mjs`). Vem do
 // `ecra.mjs` (R499, R502), que desenhava a imagem fixa do ecrã principal e saiu quando a demonstração a substituiu.
-import { createRequire } from 'node:module';
 
 const cli = new URL('../../cli/', import.meta.url);
 const { ASPETO } = await import(new URL('src/aspeto.js', cli));
-export const requerer = createRequire(new URL('package.json', cli));
-export const daCli = caminho => new URL(caminho, cli);
 
-export const COLUNAS = 100;
-export const LINHAS = 30;
+export const COLUNAS = 120;
+export const LINHAS = 36; // o tamanho em que o sniper mostra tudo
 const CW = 8.4, LH = 18, FONTE = 14, MARGEM = 20, BARRA = 34;
 const xml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const hex = (r, g, b) => `#${[r, g, b].map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
@@ -34,9 +31,33 @@ function celulas(linha) {
     return fora;
 }
 
-export function svg(quadro, rotulo) {
-    const linhas = quadro.split('\n').slice(0, LINHAS);
-    const largura = Math.round(COLUNAS * CW + 2 * MARGEM), altura = Math.round(LINHAS * LH + 2 * MARGEM + BARRA);
+const meio = [CW / 2, LH / 2];
+/** R571 (D505): as molduras, as barras e os blocos desenham-se à medida da célula, para tocarem uns nos outros com qualquer letra. Um sinal seguido de iguais é uma peça só. */
+function desenho(ch, x, y, n, cor) {
+    const f = v => Number(v.toFixed(2)), rect = (dx, dy, l, a) => `<rect x="${f(x + dx)}" y="${f(y + dy)}" width="${f(l)}" height="${f(a)}" fill="${cor}"/>`;
+    const traco = d => `<path d="${d}" fill="none" stroke="${cor}"/>`, [mx, my] = [x + meio[0], y + meio[1]].map(f), bloco = '▁▂▃▄▅▆▇█'.indexOf(ch) + 1;
+    if (ch === '─') return rect(0, LH / 2 - 0.5, n * CW, 1);
+    if (ch === '━') return rect(0, LH / 2 - 1, n * CW, 2);
+    if (bloco) return rect(0, LH * (1 - bloco / 8), n * CW, LH * bloco / 8);
+    if (ch === '│') return rect(CW / 2 - 0.5, 0, 1, LH);
+    if (ch === '▌') return rect(0, 0, CW / 2, LH);
+    if (ch === '▏') return rect(0, 2, 2, LH - 4);
+    if (ch === '╭') return traco(`M${mx} ${f(y + LH)}V${f(my + 4)}Q${mx} ${my} ${f(mx + 4)} ${my}H${f(x + CW)}`);
+    if (ch === '╮') return traco(`M${mx} ${f(y + LH)}V${f(my + 4)}Q${mx} ${my} ${f(mx - 4)} ${my}H${f(x)}`);
+    if (ch === '╰') return traco(`M${mx} ${f(y)}V${f(my - 4)}Q${mx} ${my} ${f(mx + 4)} ${my}H${f(x + CW)}`);
+    if (ch === '╯') return traco(`M${mx} ${f(y)}V${f(my - 4)}Q${mx} ${my} ${f(mx - 4)} ${my}H${f(x)}`);
+    if (ch === '●') return `<circle cx="${mx}" cy="${my}" r="3.6" fill="${cor}"/>`;
+    if (ch === '○') return `<circle cx="${mx}" cy="${my}" r="3.4" fill="none" stroke="${cor}" stroke-width="1.2"/>`;
+    if (ch === '◉') return `<circle cx="${mx}" cy="${my}" r="4" fill="none" stroke="${cor}"/><circle cx="${mx}" cy="${my}" r="1.9" fill="${cor}"/>`;
+    if (ch === '▰') return rect(1, LH / 2 - 3, CW - 2, 6);
+    if (ch === '▱') return `<rect x="${f(x + 1.5)}" y="${f(y + LH / 2 - 2.5)}" width="${f(CW - 3)}" height="5" fill="none" stroke="${cor}"/>`;
+    return null;
+}
+const SEGUIDOS = new Set('─━▁▂▃▄▅▆▇█');
+
+export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS } = {}) {
+    const linhas = quadro.split('\n').slice(0, altas);
+    const largura = Math.round(colunas * CW + 2 * MARGEM), altura = Math.round(altas * LH + 2 * MARGEM + BARRA);
     const partes = [];
     linhas.forEach((linha, y) => {
         const cs = celulas(linha);
@@ -52,11 +73,19 @@ export function svg(quadro, rotulo) {
         while (x < cs.length) { // texto por corridas com a mesma cor e peso
             const { fg, negrito } = cs[x]; let fim = x;
             while (fim < cs.length && cs[fim].fg === fg && cs[fim].negrito === negrito) fim++;
-            const texto = cs.slice(x, fim).map(c => c.ch).join('');
-            // Cada palavra na sua célula: os browsers não guardam os espaços dentro de um <text>, e o texto escorregava.
-            for (const m of texto.matchAll(/\S+/gu)) {
-                const inicio = x + [...texto.slice(0, m.index)].length, n = [...m[0]].length;
-                partes.push(`<text x="${(MARGEM + inicio * CW).toFixed(1)}" y="${topo + 13}" fill="${fg ?? ASPETO.texto}"${negrito ? ' font-weight="700"' : ''} textLength="${(n * CW).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(m[0])}</text>`);
+            const texto = cs.slice(x, fim).map(c => c.ch), cor = fg ?? ASPETO.texto;
+            for (let i = 0; i < texto.length;) {
+                let n = 1;
+                const px = MARGEM + (x + i) * CW, feito = c => desenho(c, 0, 0, 1, cor) !== null;
+                if (texto[i] === ' ') { i++; continue; }
+                if (feito(texto[i])) {
+                    while (SEGUIDOS.has(texto[i]) && texto[i + n] === texto[i]) n++;
+                    partes.push(desenho(texto[i], px, topo, n, cor));
+                } else { // cada palavra na sua célula: os browsers não guardam os espaços dentro de um <text>, e o texto escorregava
+                    while (i + n < texto.length && texto[i + n] !== ' ' && !feito(texto[i + n])) n++;
+                    partes.push(`<text x="${px.toFixed(1)}" y="${topo + 13}" fill="${cor}"${negrito ? ' font-weight="700"' : ''} textLength="${(n * CW).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(texto.slice(i, i + n).join(''))}</text>`);
+                }
+                i += n;
             }
             x = fim;
         }

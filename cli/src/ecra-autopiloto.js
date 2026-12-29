@@ -171,7 +171,7 @@ const comSemana = proposta => Boolean(proposta?.aulas?.length && proposta?.turma
 /** As linhas dos detalhes, já partidas à largura do ecrã. */
 const linhasDeDetalhe = (proposta, interior) => linhasDosDetalhes(proposta).flatMap(l => (l.partes.length > 1 ? [l] : quebrarEmLinhas(l.partes[0][0], interior - 2).map(t => ({ partes: [[t, l.partes[0][1]]] }))));
 /** Até onde se desce nos detalhes. */
-const fundoDosDetalhes = (proposta, colunas, linhas) => Math.max(0, linhasDeDetalhe(proposta, colunas - 2).length - (linhas - LINHAS_FIXAS - 1));
+export const fundoDosDetalhes = (proposta, colunas, linhas) => Math.max(0, linhasDeDetalhe(proposta, colunas - 2).length - (linhas - LINHAS_FIXAS - 1));
 
 /** R560: «d detalhes»: os motivos, as alternativas e o que muda, linha a linha. */
 function Detalhes({ proposta, posicao, interior, espaco }) {
@@ -249,7 +249,7 @@ function PainelDasPreferencias({ preferencias: p, largura, altura }) {
 function PainelDasHoras({ aulas, largura, altura }) {
     const horas = minutosPorDia(aulas), maior = Math.max(...horas.map(d => d[1]), 8 * 60), n = largura - 17;
     return h(Painel, { nome: 'Horas por dia', nota: emHoras(horas.reduce((x, d) => x + d[1], 0)), largura, altura },
-        ...horas.map(([dia, m]) => numaLinha(dia, texto(`${dia}  `, T.secundario), h(Medidor, { valor: m, maximo: maior, largura: n, cor: T.dados }), texto(m ? `  ${emHoras(m)}` : '  livre', m ? T.texto : T.sucesso))));
+        ...horas.map(([dia, m]) => numaLinha(dia, texto(`${dia}  `, T.secundario), h(Medidor, { valor: m, maximo: maior, largura: n, cor: T.dados }), texto(`  ${(m ? emHoras(m) : 'livre').padStart(6)}`, m ? T.texto : T.sucesso))));
 }
 
 const corDaTurma = (cores, t) => (cores.has(t.sigla) ? CORES_DAS_UCS[cores.get(t.sigla)] : T.texto);
@@ -322,7 +322,7 @@ function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null
     const emGrelha = comSemana(proposta);
     const mudancas = diff?.estado === 'mudancas' && !pedirHora;
     const horaH = proposta.horaH ? `Hora H: ${proposta.horaH}` : horaManual?.valor ? `Hora H: ${horaManual.valor} (escrita por ti)` : null; // A4b (D320), Beta D4: o momento em que abrem as inscrições, sempre à vista
-    const campo = (chave, frase) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.vermelho, bold: true }, `${frase} `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)));
+    const campo = (chave, frase) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: aoLado ? 'truncate-end' : 'wrap' }, h(Text, { color: T.vermelho, bold: true }, `${frase} `), h(Text, { color: T.texto }, `${texto.slice(0, cursor)}▏${texto.slice(cursor)}`)));
     const fim = pedirHora ? [ // Beta D4: a lista ainda não tem datas; o aluno escreve a hora H (ou deixa como está)
         linha('sem-hora', T.aviso, 'A lista ainda não diz quando abrem as inscrições.'),
         ...(horaManual?.erro ? [linha('hora-erro', T.vermelho, horaManual.erro)] : []),
@@ -607,6 +607,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             if (s.fase === 'prontidao') { s.fase = 'feito'; redesenhar(); return; } // R526 (item 8)
             if (s.fase === 'a-verificar') { s.fase = 'feito'; s.ctrl?.cancelar(); redesenhar(); return; } // cancela a verificação e volta ao «feito», sem sair
             if (s.fase === 'docentes' || s.fase === 'detalhes' || s.fase === 'cenarios') { s.fase = 'proposta'; redesenhar(); return; } // R526: volta à proposta sem propor de novo
+            if (s.fase === 'proposta') { s.fase = 'preferencias'; s.texto = ''; s.cursor = 0; redesenhar(); return; } // R571 (D505): mudar as respostas sem começar do princípio
             if (s.fase === 'preferencias') { s.fase = 'escolher'; redesenhar(); return; } // Beta D2: volta à escolha das UCs, com as marcas e as respostas
             if (s.fase === 'a-aplicar' || s.auto?.aCorrer) return; // a escrever o config.json (ou a instalar a automação) não se interrompe: espera pelo resultado
             if (s.fase === 'a-ler' || s.fase === 'a-propor') { s.fase = 'fim'; s.ctrl?.cancelar(); } // marca o fim antes, para o cancelamento não se repetir ao desmontar
@@ -675,7 +676,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             return;
         }
         if (s.fase === 'preferencias') { // Beta D2
-            if (chave.return) { aoEscolher?.(s.codigos); propor(s.codigos, s.preferencias); return; }
+            if (chave.return) { aoEscolher?.(s.codigos); s.cenario = null; s.cenariosVistos = []; propor(s.codigos, s.preferencias); return; }
             s.preferencias = teclaNasPreferencias(s.preferencias, { cima: chave.upArrow, baixo: chave.downArrow, esquerda: chave.leftArrow, direita: chave.rightArrow, espaco: entrada === ' ' });
             redesenhar();
             return;

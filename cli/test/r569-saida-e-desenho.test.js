@@ -218,7 +218,7 @@ test('no ecrã, os algarismos e as barras são células pintadas, nunca um «█
 test('com largura, os algarismos são os largos; a ligação sem respostas ainda não inventa extremos', () => {
     const e = ESTADOS_DEMO.find(x => x.id === 'espera'), estado = juntarPainel(e, painelDeDemonstracao(e));
     const blocos = () => { const a = render(h(EcraEstado, { estado, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS })); const q = comBlocos(a.lastFrame(), T.texto); a.unmount(); return q; };
-    const ver = mais => { const a = render(h(EcraEstado, { estado: { ...estado, ...mais }, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS })); const q = semCor(a.lastFrame()); a.unmount(); return q; };
+    const ver = mais => { const a = render(h(EcraEstado, { estado: { ...estado, ...mais }, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS, foco: 3, zoom: true })); const q = semCor(a.lastFrame()); a.unmount(); return q; };
     const conta = /([\d:]+)$/.exec(estado.contador)[1];
     assert.ok(algarismos(conta, 2).every(l => blocos().includes(l.trimEnd())), 'pontos de duas colunas');
     assert.match(ver(), /Entre +\d+ e \d+ ms/);

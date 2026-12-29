@@ -353,3 +353,24 @@ test('depois da hora H, à procura de vaga: diz quantas UCs faltam, é uma fase 
     assert.match(construir(agendador, { agora: depois }).subtitulo, /^O sniper vê as páginas/);
     assert.notEqual(construir(agendador, { alvos: alvosDe(UCS), agora: depois, pidVivo: () => false }).selo.texto, 'À PROCURA', 'com o processo morto não se diz que procura');
 });
+
+test('571: as cadeiras desta corrida contam todas, mesmo as que o inscrever ainda não tocou', () => {
+    const cadeiras = ['Álgebra Linear', 'Programação II', 'Redes', 'Sistemas Operativos', 'Bases de Dados'];
+    const uma = alvosDe({ 'Álgebra Linear': UCS['Álgebra Linear'] }), depois = new Date('2026-12-01T16:46:03.000Z');
+    const aMeio = construir(agendadorDe({ fase: 'inscrever', cadeiras }), { alvos: uma, agora: depois });
+    assert.equal(aMeio.selo.texto, 'A INSCREVER');
+    assert.match(aMeio.titulo, /1\/5/);
+    assert.equal(aMeio.alvos.length, 5);
+    const parado = construir(agendadorDe({ fase: 'terminado', cadeiras }), { alvos: uma, agora: depois });
+    assert.notEqual(parado.selo.texto, 'CONCLUÍDO', 'uma de cinco não é uma corrida concluída');
+    assert.equal(parado.alvos.length, 5);
+});
+
+test('571: com a sessão aberta antes da hora H está em posição; a inscrever só depois de abrir', () => {
+    const cadeiras = ['Álgebra Linear', 'Redes'], agendador = agendadorDe({ fase: 'inscrever', cadeiras, prontidao: SEIS_OK, pontos: PONTOS(true) });
+    const antes = construir(agendador, { agora: new Date('2026-12-01T16:45:00.000Z') }), depois = construir(agendador, { agora: new Date('2026-12-01T16:46:01.000Z') });
+    assert.equal(antes.selo.texto, 'EM POSIÇÃO');
+    assert.deepEqual(antes.situacao, ['A aguardar a abertura', 'sessão aberta']);
+    assert.equal(antes.titulo, 'Sessão aberta, à espera da abertura');
+    assert.equal(depois.selo.texto, 'A INSCREVER');
+});

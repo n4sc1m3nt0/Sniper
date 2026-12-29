@@ -33,11 +33,13 @@ const PERGUNTAS = [
     ['Como entro na beta?', 'Inscreve-te na página Beta. Quando a tua inscrição for aprovada, instalas com um comando e ligas o computador à tua conta com um código, sem chaves para guardar.']
 ];
 // R509 (D417): os ecrãs reais da CLI, gravados por `scripts/demo.mjs`: ficheiro, nome no passador, texto alternativo e legenda.
+// R571 (D505): a abertura, com os ecrãs verdadeiros da hora H (`scripts/ecras-do-inicio.mjs`), e o tempo de cada um em milissegundos.
+const FILME: [string, number][] = [['5-pronto', 2600], ['h1-sessao-aberta', 1800], ['h2-um-segundo', 1000], ['h3-abertura', 900], ['h4-duas', 1100], ['h5-esgotada', 1900], ['h6-plano-b', 1500], ['6-resultado', 5200]];
 const DEMO = [
     ['1-boas-vindas', 'Boas-vindas', 'O primeiro ecrã do sniper no terminal: as boas-vindas, na página 1 de 4.', 'Na primeira vez, o sniper diz o que vai fazer. Demora poucos minutos e podes parar quando quiseres.'],
     ['2-ucs', 'As tuas UCs', 'O ecrã Escolher UCs: cinco UCs lidas da conta, todas marcadas.', 'O iA lê as UCs da tua conta e marca-as todas. Desmarcas as que não queres.'],
     ['3-preferencias', 'Preferências', 'O ecrã das preferências: sexta sem aulas, almoço livre e sem buracos.', 'Dizes como queres o horário: dias sem aulas, manhã ou tarde, almoço livre, sem buracos.'],
-    ['4-proposta', 'Proposta', 'A proposta do iA: uma turma por UC, com a razão, e o campo onde se escreve sim.', 'O iA propõe uma turma por UC, com a razão. A configuração só muda depois de escreveres «sim».'],
+    ['4-proposta', 'Proposta', 'A proposta do iA: uma turma por UC, com as vagas e o plano B, e o campo onde se escreve sim.', 'O iA propõe uma turma por UC, com as vagas e o plano B de cada uma. A configuração só muda depois de escreveres «sim».'],
     ['5-pronto', 'Pronto', 'O ecrã de estado em gravação real: cinco UCs em mira, a hora H e as seis verificações feitas.', 'No dia, o ecrã de estado mostra as UCs em mira, a hora H e se o computador está pronto.'],
     ['6-resultado', 'Resultado', 'O ecrã de estado depois da hora H: cinco de cinco turmas inscritas e confirmadas.', 'Depois da hora H, cada turma fica confirmada na lista do site e o resultado chega-te ao telemóvel.']
 ];
@@ -53,20 +55,8 @@ const DEMO = [
     </Instalacao>
   </div>
   <div class="janela">
-  <div class="terminal" role="img" aria-label="Uma sessão do sniper: o iA lê as UCs e propõe o horário, à hora H as inscrições abrem e, menos de um segundo depois, a primeira turma está a ser gravada; o resultado vai para o telemóvel.">
-    <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span class="terminal-nome">~ sniper</span></div>
-    <ol class="sessao" data-sessao aria-hidden="true">
-      <li><span class="eu">sniper</span></li>
-      <li data-pausa="700"><span class="t">09:41:02</span><span><span class="ia">iA</span> <span data-c="leitura">5 UCs, 14 turmas lidas da tua conta</span></span></li>
-      <li data-pausa="900"><span class="t">09:41:40</span><span><span class="ia">iA</span> <span data-c="preferencias">sem aulas à sexta, almoço livre</span> <span class="ok">✓ sim</span></span></li>
-      <li data-pausa="800"><span class="t">09:50:00</span><span>sessão aberta · relógio do servidor <span class="ok">✓</span></span></li>
-      <li data-pausa="1200"><span class="t">09:58:00</span><span class="h">T-2 · corrente, rede, disco <span class="ok">✓</span></span></li>
-      <li data-pausa="500"><span class="t">10:00:00,412</span><span class="m">inscrições abertas</span></li>
-      <li data-pausa="500"><span class="t">10:00:00,665</span><span><span class="ok">✓</span> <span data-uc>Sistemas Operativos · PL3</span></span></li>
-      <li data-pausa="400"><span class="t">10:00:01,104</span><span><span class="ok">✓</span> <span data-uc>Bases de Dados · TP2</span></span></li>
-      <li data-pausa="400"><span class="t">10:00:01,690</span><span><span class="ok">✓</span> <span data-uc>Redes de Computadores · PL1</span></span></li>
-      <li data-pausa="600"><span class="t">10:00:02,318</span><span class="d" data-c="destino">resultado enviado para o telemóvel</span></li>
-    </ol>
+  <div class="filme" data-sessao role="img" aria-label="O sniper no dia: pronto para a hora H, a contar os segundos, a inscrever cada UC, uma turma que esgota e o plano B que entra, e as cinco turmas confirmadas.">
+      {FILME.map(([ficheiro, pausa], i) => <img src={`/demo/${ficheiro}.svg`} alt="" width="1048" height="722" loading={i ? 'lazy' : 'eager'} data-pausa={pausa} class={i ? undefined : 'visivel'}>)}
   </div>
   </div>
 </section>
@@ -142,7 +132,7 @@ const DEMO = [
     </ol>
     <div class="demo-quadros">
       {DEMO.map(([ficheiro, , alt], i) => (
-        <img src={`/demo/${ficheiro}.svg`} alt={alt} width="880" height="614" loading="lazy" data-quadro={i} hidden={i > 0}>
+        <img src={`/demo/${ficheiro}.svg`} alt={alt} width="1048" height="722" loading="lazy" data-quadro={i} hidden={i > 0}>
       ))}
     </div>
     <figcaption>
