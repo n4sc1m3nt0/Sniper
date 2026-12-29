@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // R314 (U12c-2, D268): as regiões das teclas do rodapé do Estado. A fonte é UMA: `teclasDoRodape` (o que o rodapé desenha) e
-// `regioesDoRodape` (onde cada tecla fica), provadas contra o texto que fica mesmo desenhado a 80×24, 100×30 e 120×30; a 60×20 não há rodapé.
+// `regioesDoRodape` (onde cada tecla fica), provadas contra o texto que fica mesmo desenhado a 80×24, 100×30 e 120×30; numa janela sem lugar para painéis (R575) não há rodapé.
 // Só as teclas que ABREM um ecrã são clicáveis; `q` (sai) e `↑↓` (escolhem) nunca (D268). Nada aqui faz um clique ter efeito.
 process.env.FORCE_COLOR = '0';
 const { render, cleanup } = await import('ink-testing-library');
@@ -78,10 +78,10 @@ test('uma região cortada pela largura do rodapé fica só com o que se vê; a q
     assert.deepEqual(regioesDoRodape({ teclas: undefined, x: 1, y: 1, largura: 50 }), []);
 });
 
-test('60×20: o ecrã é pequeno demais, sem rodapé e portanto sem regiões', async () => {
-    const instancia = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 60, linhas: 20, vivas: TODAS }));
+test('30×20: o ecrã mínimo não tem rodapé, e portanto não há regiões', async () => {
+    const instancia = render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 30, linhas: 20, vivas: TODAS }));
     await esperar();
     const quadro = instancia.lastFrame();
     cleanup();
-    for (const nome of ['ajuda', 'detalhes', 'comandos']) assert.ok(!quadro.includes(nome), `sem «${nome}» no ecrã pequeno demais`);
+    for (const nome of ['ajuda', 'detalhes', 'comandos']) assert.ok(!quadro.includes(nome), `sem «${nome}» no ecrã mínimo`);
 });

@@ -145,11 +145,17 @@ export const SituacaoContext = createContext(null);
 function LinhaDoTopo({ estado, interior }) {
     const daApp = useContext(SituacaoContext), s = estado.selo ? estado : daApp;
     const contador = /^(?:T-|H\+)/.test(s?.contador ?? '') ? s.contador : '';
+    // R575 (D509): numa janela estreita sai primeiro o sinal do iA, depois a hora e por fim a contagem; o trilho corta-se antes delas
+    const comIAAtiva = useContext(SinalDoIAContext) === true, comSelo = Boolean(s?.selo) && interior >= 60, daContagem = contador && !estado.contadorAVista ? contador.length + 3 : 0;
+    const hora = estado.agora ?? daApp?.agora ?? estado.hora, doModo = estado.modo === 'gravacao' ? 15 : 12, esquerda = 6 + (comSelo ? 6 + s.selo.texto.length : 0);
+    let livre = interior - esquerda - 2 - doModo;
+    const cabe = n => { if (n > livre) return false; livre -= n; return true; };
+    const comContagem = daContagem > 0 && cabe(daContagem), comHora = cabe(3 + String(hora ?? '').length), comSinal = comIAAtiva && cabe(6);
     return h(Box, { paddingX: 1, justifyContent: 'space-between' },
-        h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), s?.selo && interior >= 60 ? h(Text, null, '  ', h(Selo, s.selo)) : null, // R573: num telemóvel (só na demonstração do site) não cabe inteiro
-            estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null,
+        h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), comSelo ? h(Text, null, '  ', h(Selo, s.selo)) : null, // R573: num telemóvel (só na demonstração do site) não cabe inteiro
+            estado.demonstracao && interior >= 78 ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null,
             s?.titulo && interior >= 98 ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
-        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, h(IndicadorDoIA), contador && !estado.contadorAVista ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', h(EtiquetaDoModo, { modo: estado.modo }), h(Text, { color: T.secundario }, `   ${estado.agora ?? daApp?.agora ?? estado.hora}`))));
+        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, comSinal ? h(IndicadorDoIA) : '', comContagem ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', h(EtiquetaDoModo, { modo: estado.modo }), comHora ? h(Text, { color: T.secundario }, `   ${hora}`) : '')));
 }
 
 /**
@@ -187,10 +193,13 @@ export const LARGURA_DO_TEXTO_SIMPLES = 40; // C5.5f (AC-U6): abaixo disto o avi
  * Abaixo de 40 colunas: texto simples (sem cores nem recuo), que se lê em qualquer painel.
  */
 export function PequenoDemais({ colunas, linhas }) {
-    const aviso = `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS} para este ecrã (o terminal tem ${colunas}×${linhas}).`;
-    const saida = 'Ctrl+C, duas vezes, sai';
-    if (colunas < LARGURA_DO_TEXTO_SIMPLES) return h(Box, { flexDirection: 'column', width: colunas }, h(Text, null, aviso), h(Text, null, saida));
-    return h(Box, { ...raizDoEcra({ colunas, linhas }), paddingX: 1, paddingY: 1, gap: 1 }, h(Text, { color: T.texto }, aviso), h(Text, { color: T.texto }, saida));
+    const folga = colunas < LARGURA_DO_TEXTO_SIMPLES ? 0 : 1, largura = colunas - 2 * folga, partir = (/** @type {string[]} */ ...frases) => frases.flatMap((f, i) => [...(i ? [' '] : []), ...quebrarEmLinhas(f, largura)]);
+    const saida = 'Ctrl+C, duas vezes, sai', preciso = `Precisa de ${COMPACTO_COLUNAS}×${COMPACTO_LINHAS}`;
+    // R575 (D509): a versão mais completa que cabe; cada linha é um texto seu, para começarem todas na mesma coluna
+    const escrito = [partir(`${preciso} para este ecrã (o terminal tem ${colunas}×${linhas}).`, saida), partir(`${preciso}.`, saida), partir(preciso), partir(`${COMPACTO_COLUNAS}×${COMPACTO_LINHAS}`)], ar = linhas >= 5 ? folga : 0, cabem = linhas - 2 * ar;
+    const linhasDoAviso = escrito.find(l => l.length <= cabem) ?? [];
+    if (!folga) return h(Box, { flexDirection: 'column', width: colunas }, ...linhasDoAviso.map((l, i) => h(Text, { key: i }, l)));
+    return h(Box, { ...raizDoEcra({ colunas, linhas }), paddingX: 1, paddingY: ar }, ...linhasDoAviso.map((l, i) => h(Text, { key: i, color: T.texto }, l)));
 }
 
 /**

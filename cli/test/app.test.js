@@ -65,12 +65,12 @@ for (const [colunas, linhas] of [[100, 30], [120, 34]]) {
     }
 }
 
-test('abaixo de 80×24 o ecrã diz o tamanho de que precisa, e o fundo continua pintado', () => {
+test('abaixo de 80×24 o ecrã principal continua a mostrar os painéis que cabem (R575), e o fundo continua pintado', () => {
     for (const [c, l] of [[79, 24], [80, 23], [60, 20]]) {
         const grelha = celulas(quadro(porId('espera'), c, l));
         assert.equal(grelha.length, l);
         assert.ok(grelha.every(r => r.length === c && r.every(x => x.bg !== null)), `${c}×${l}`);
-        assert.match(texto(quadro(porId('espera'), c, l)), /Precisa de 80×24/);
+        assert.match(texto(quadro(porId('espera'), c, l)), /1 Hora H[^]*5 Alvos/);
     }
 });
 

@@ -191,6 +191,11 @@
       "ramos": 98.4,
       "ramosCobertos": 195
     },
+    "cli/src/ecra-minimo.js": {
+      "linhas": 100,
+      "ramos": 97.6,
+      "ramosCobertos": 41
+    },
     "cli/src/ecra-paleta.js": {
       "linhas": 100,
       "ramos": 96.9,

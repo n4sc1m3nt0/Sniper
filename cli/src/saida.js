@@ -33,8 +33,12 @@ export function ComSaida({ colunas, linhas, nota = '', children }) {
         definirFrase(aviso.current?.() ?? nota);
         relogio.current = setTimeout(largar, ESPERA_DA_SAIDA_MS);
     });
-    return h(OQueSePerde.Provider, { value: aviso }, h(Box, { flexDirection: 'column', width: colunas, height: linhas },
+    // R575 (D509): a pergunta na versão mais completa que couber, sempre inteira
+    const partes = [['Ctrl+C outra vez para sair', frase ? `${frase}   outra tecla cancela` : 'outra tecla cancela'], ['Ctrl+C outra vez para sair', 'outra tecla cancela'], ['Ctrl+C outra vez para sair', ''], ['Ctrl+C sai', ''], ['Ctrl+C', '']];
+    const [pergunta, resto] = partes.find(([a, b]) => 1 + a.length + (b ? 3 + b.length : 0) <= colunas) ?? ['', ''];
+    // A caixa de fora tem a largura do terminal: ao estreitar a janela, o Ink desenha primeiro o ecrã antigo, que assim se corta em vez de partir todas as linhas (R575)
+    return h(OQueSePerde.Provider, { value: aviso }, h(Box, { flexDirection: 'column', width: '100%', overflow: 'hidden' }, h(Box, { flexDirection: 'column', flexShrink: 0, width: colunas, height: linhas },
         children,
         frase === null ? null : h(Box, { position: 'absolute', top: Math.max(0, linhas - 1), left: 0, width: colunas, backgroundColor: T.fundo },
-            h(Text, { wrap: 'truncate-end' }, ' ', h(Text, { color: T.aviso, bold: true }, 'Ctrl+C outra vez para sair'), h(Text, { color: T.secundario }, `   ${frase ? `${frase}   ` : ''}outra tecla cancela`)))));
+            h(Text, { wrap: 'truncate-end' }, ' ', h(Text, { color: T.aviso, bold: true }, pergunta), h(Text, { color: T.secundario }, resto ? `   ${resto}` : ''))))));
 }

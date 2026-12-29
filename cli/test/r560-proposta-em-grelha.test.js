@@ -71,13 +71,12 @@ test('560: aulas ao mesmo tempo marcam-se com ⚠; seguidas dentro da mesma hora
     assert.match(seguidas[2], /▌ ED T1/);
 });
 
-test('560: sem altura para tudo, saem primeiro as horas vazias; depois diz-se quantas faltam', () => {
+test('560: sem altura para tudo, saem primeiro as horas vazias; depois a semana passa a lista, com as horas de cada aula (R575)', () => {
     const aulas = [aula('seg', '08:00', '10:00', 'AL TP1'), aula('sex', '16:00', '18:00', 'BD PL1')];
     const justa = semanaEmBlocos(aulas, 76, 6).map(texto);
     assert.deepEqual(justa.slice(1).map(l => l.slice(0, 2)), ['08', '09', '16', '17']);
     const curta = semanaEmBlocos(aulas, 76, 4).map(texto);
-    assert.equal(curta.length, 4);
-    assert.match(curta.at(-1), /\+2 horas/);
+    assert.deepEqual(curta.map(l => l.trimEnd()), ['dia  horas        turma', 'seg ▌08:00–10:00  AL TP1', 'sex ▌16:00–18:00  BD PL1']);
     assert.deepEqual(semanaEmBlocos(aulas, 76, 2), [], 'uma semana de uma linha não serve para nada');
 });
 

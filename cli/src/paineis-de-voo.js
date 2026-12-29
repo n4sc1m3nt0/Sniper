@@ -40,7 +40,7 @@ export function Vagas({ estado, largura, altura, ...moldura }) {
                 t(`${(sabe ? String(vagas) : '–').padStart(5)}${poucas ? ' ⚠' : '  '}`, poucas ? T.aviso : conta ? T.texto : T.secundario))];
         }),
         ...(cortadas ? [linha('mais', t(`… mais ${cortadas}`, T.secundario))] : []),
-        ...(comLegenda ? [...vazias('leg', 1 + antesDaLegenda), linha('legenda', t('negrito', T.texto, { bold: true }), t(' a escolhida', T.secundario), i >= 34 ? t('   as outras, plano B', T.secundario) : '')] : []),
+        ...(comLegenda ? [...vazias('leg', 1 + antesDaLegenda), linha('legenda', t('negrito', T.texto, { bold: true }), t(' a escolhida', T.secundario), i >= 40 ? t('   as outras, plano B', T.secundario) : '')] : []),
         ...(totais.length ? [...vazias('entre', 1 + folga - antesDaLegenda), ...totais.map(([nome, valor]) => linha(nome, ...bocadosDoPar(i, nome, String(valor))))] : []));
 }
 

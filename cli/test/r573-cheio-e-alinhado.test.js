@@ -13,7 +13,7 @@ const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { juntarPainel, painelDeDemonstracao, respostasDeExemplo } = await import('../src/dados-dos-paineis.js');
 const { NOMES_DOS_PAINEIS, colunasDosAlvos, planoBQueCabe } = await import('../src/paineis.js');
 const { curva, topoDaEscala } = await import('../src/curva.js');
-const { semanaEmBlocos } = await import('../src/grelha.js');
+const { horarioQueCabe } = await import('../src/grelha.js');
 const { Sequencia } = await import('../src/paineis-de-voo.js');
 const motor = await import('../../site/src/demonstracao/motor.mjs');
 const { alturaSeguinte, filasDaFaixa, maximoDoEcra } = await import('../src/faixa.js');
@@ -58,11 +58,13 @@ const SEMANAS = {
 };
 test('573: em todas as larguras os dias são iguais, cada bloco começa por baixo do seu dia e nenhuma palavra se corta', () => {
     for (const [nome, aulas] of Object.entries(SEMANAS)) for (let largura = 36; largura <= 170; largura++) for (const folgada of [false, 2, true]) {
-        const marcas = { confirmadas: new Set(['ALG']), emCurso: new Map([['SO', 'a confirmar']]), folgada }, linhas = semanaEmBlocos(aulas, largura, 90, [], marcas), onde = `${nome}, ${largura}, ${folgada}`;
-        const textos = linhas.map(l => l.partes.map(p => p[0]).join('')), dias = [...textos[0].matchAll(/\S+/gu)].map(m => m.index), passo = dias[1] - dias[0];
+        const marcas = { confirmadas: new Set(['ALG']), emCurso: new Map([['SO', 'a confirmar']]), folgada }, { linhas, lista } = horarioQueCabe(aulas, largura, 90, [], marcas), onde = `${nome}, ${largura}, ${folgada}`;
+        const textos = linhas.map(l => l.partes.map(p => p[0]).join(''));
+        if (lista) { assert.ok(largura < 90, `${onde}: com lugar é a grelha`); assert.ok(!textos.join('').includes('…'), onde); continue; } // R575 (D509)
+        const dias = [...textos[0].matchAll(/\S+/gu)].map(m => m.index), passo = dias[1] - dias[0];
         assert.ok(dias.every((x, k) => x === dias[0] + k * passo), `${onde}: dias a passo certo`);
         assert.ok(textos.every(l => [...l].length <= largura), `${onde}: cabe`);
-        if (nome !== 'sobrepostas' && (nome !== 'siglas compridas' || largura >= 38)) assert.ok(!textos.join('').includes('…'), `${onde}: ${textos.find(l => l.includes('…'))}`);
+        assert.ok(!textos.join('').includes('…'), `${onde}: ${textos.find(l => l.includes('…'))}`);
         const barras = new Set(textos.slice(1).flatMap(l => [...l].flatMap((c, x) => (c === '▌' ? [(x - dias[0]) % passo] : []))).map(x => (x + passo) % passo));
         assert.ok(barras.size <= 1, `${onde}: as barras estão todas na mesma coluna do dia (${[...barras]})`);
     }

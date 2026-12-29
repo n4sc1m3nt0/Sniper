@@ -84,8 +84,8 @@ test('sem alvos (sem-dados): só há regiões do rodapé', async () => {
     cleanup();
 });
 
-test('60×20: pequeno demais, não há nada clicável e o ecrã entrega a lista vazia', async () => {
-    const { medidas } = await desenhar({ colunas: 60, linhas: 20, estado: ESTADOS_DEMO[0] });
+test('30×20: no ecrã mínimo não há nada clicável e o ecrã entrega a lista vazia', async () => {
+    const { medidas } = await desenhar({ colunas: 30, linhas: 20, estado: ESTADOS_DEMO[0] });
     assert.deepEqual(medidas.at(-1), []);
     cleanup();
 });

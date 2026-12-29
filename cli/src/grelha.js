@@ -32,7 +32,7 @@ function medidaDosBlocos(nomes, bloco, comSinais) {
  * Uma célula: o que há naquele dia nos `passo` minutos a partir de `de`. R570, R571: a barra, a turma e o sinal (✓ confirmada, ◇ simulada, ▸ em curso), e por baixo, nas linhas que houver,
  * a etapa em curso, as horas e a sala: cada texto só se escreve inteiro. A quinta parte diz como se enche: `true` cheio, `'curso'` a meio, `false` em mira. O texto começa sempre na coluna do nome do dia.
  */
-function celula(aulas, dia, de, passo, bloco, medida, cores, { alternam = [], confirmadas = new Set(), simuladas = new Set(), emCurso = new Map() } = {}) {
+function celula(aulas, dia, de, passo, bloco, medida, cores, { alternam = [], confirmadas = new Set(), simuladas = new Set(), emCurso = new Map(), aoCortar = () => {} } = {}) {
     const aqui = aulas.filter(a => a.dia === dia && minutos(a.inicio) < de + passo && minutos(a.fim) > de), { recuo, direita, partida, sinalEm } = medida;
     const margem = ' '.repeat(1 + recuo), dentro = bloco - 1 - recuo;
     if (!aqui.length) return [[margem, 'linha'], [caber('·', dentro), 'linha']];
@@ -49,11 +49,13 @@ function celula(aulas, dia, de, passo, bloco, medida, cores, { alternam = [], co
     };
     if (pares.length && pares.every(([a, b]) => alterna(a, b))) {
         const nomes = [...new Set(aqui.map(nome))];
+        if ((nomes.length > 1 ? 1 : 0) + nomes.join('/').length > dentro - direita) aoCortar();
         return cheia(aqui[0], nomes.length > 1 ? `⇄${nomes.join('/')}` : nomes[0], true, false);
     }
     if (pares.length) { // sem lugar para as duas turmas, ficam as duas siglas: diz-se sempre quem choca
-        const inteiras = `⚠ ${aqui.map(nome).join('/')}`;
-        return [[margem, 'linha'], [caber(inteiras.length <= dentro ? inteiras : `⚠ ${aqui.map(x => siglaDe(nome(x))).join('/')}`, dentro), 'aviso', true]];
+        const inteiras = `⚠ ${aqui.map(nome).join('/')}`, siglas = `⚠ ${aqui.map(x => siglaDe(nome(x))).join('/')}`;
+        if (siglas.length > dentro) aoCortar();
+        return [[margem, 'linha'], [caber(inteiras.length <= dentro ? inteiras : siglas, dentro), 'aviso', true]];
     }
     const a = aqui.reduce((x, y) => (minutos(y.inicio) > minutos(x.inicio) ? y : x)); // duas seguidas na mesma hora: vê-se a que começa
     // o nome escreve-se na primeira linha sem choque: por baixo de uma linha «⚠ A/B», o que resta do bloco continua a dizer de quem é
@@ -62,8 +64,9 @@ function celula(aulas, dia, de, passo, bloco, medida, cores, { alternam = [], co
     while (desde * passo < de && choca(desde)) desde++;
     const linha = Math.floor(de / passo) - desde, unica = linha === 0 && minutos(a.fim) <= de + passo, etapa = emCurso.get(siglaDe(a.rotulo));
     const comSinal = Boolean(modoDe(a)) && linha === sinalEm, livre = dentro - direita - (comSinal ? 2 : 0), primeiro = (...textos) => textos.find(x => x && x.length <= livre) ?? '';
+    if (linha === 0 && (partida ? unica || choca(desde + 1) || Math.max(...nome(a).split(' ').map(x => x.length)) > dentro : nome(a).length > dentro - direita)) aoCortar();
     if (linha === 0) return cheia(a, partida && !unica ? siglaDe(nome(a)) : (unica && !a.inicio.endsWith(':00') && primeiro(`${nome(a)} ${a.inicio}`)) || primeiro(nome(a)) || siglaDe(nome(a)), true, comSinal); // R573: sem lugar para a turma inteira fica só a sigla
-    const textos = [...(partida ? [a.rotulo.slice(siglaDe(a.rotulo).length + 1)] : []), ...(etapa && etapa.length <= dentro - direita ? [etapa] : []), primeiro(horasCurtas(a.inicio, a.fim), a.inicio), primeiro(a.sala)];
+    const textos = [...(partida ? [a.rotulo.slice(siglaDe(a.rotulo).length + 1)] : []), ...(primeiro(etapa) || (etapa && comSinal && etapa.length <= dentro - direita) ? [primeiro(etapa)] : []), primeiro(horasCurtas(a.inicio, a.fim), a.inicio), primeiro(a.sala)];
     return cheia(a, textos[linha - 1] ?? '', false, comSinal);
 }
 
@@ -71,42 +74,85 @@ const NOMES_DOS_DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sába
 const MARGEM_DAS_HORAS = 3;
 /** Quantos dias a semana mostra: de segunda a sexta, e o fim de semana só com aulas. */
 export const quantosDias = aulas => Math.max(5, ...(aulas ?? []).map(a => DIAS.indexOf(a.dia) + 1));
-const colunasDaSemana = (largura, dias) => { const util = largura - MARGEM_DAS_HORAS, entre = Math.floor(util / dias) > 8 ? 1 : 0; return { entre, bloco: Math.floor((util + entre) / dias) - entre, resto: (util + entre) % dias }; }; // num ecrã estreito a barra do bloco já separa os dias
-/** R573 (D507): quantas colunas se tiram a esta largura para a semana a usar toda com os dias iguais. */
-export const aMaisParaDiasIguais = (largura, dias) => { let n = 0; while (n < 2 * dias && colunasDaSemana(largura - n, dias).resto) n++; return n; };
+const colunasDaSemana = (largura, dias, entre = 1) => { const util = largura - MARGEM_DAS_HORAS; return { entre, bloco: Math.floor((util + entre) / dias) - entre, resto: (util + entre) % dias }; };
+/** R573 (D507): quantas colunas se tiram a esta largura para a semana a usar toda com os dias iguais. R575: numa janela pequena nenhuma, que fazem falta às palavras. */
+export const aMaisParaDiasIguais = (largura, dias) => { let n = 0; if (largura >= 60) while (n < 2 * dias && colunasDaSemana(largura - n, dias).resto) n++; return n; };
 /** Onde começa o texto da semana (o nome do primeiro dia): para a legenda ficar alinhada com ele. */
 export const inicioDaSemana = linhas => (linhas.length ? linhas[0].partes.map(p => p[0]).join('').search(/\S/u) : 0);
+/** @typedef {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string, sala?: string | null }} Aula */
 /**
- * @param {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string, sala?: string | null }[]} aulas
+ * A semana em grelha: uma coluna por dia e uma linha por hora. `inteira` diz se tudo ficou por extenso: nenhum nome cortado e nenhuma hora por mostrar.
+ * @param {Aula[]} aulas @param {number} separa as colunas em branco entre os dias
+ */
+function emGrelha(aulas, largura, altura, alternam, { confirmadas, simuladas, emCurso, folgada = false }, separa) {
+    const dias = DIAS.slice(0, quantosDias(aulas));
+    const primeira = Math.floor(Math.min(...aulas.map(a => minutos(a.inicio))) / 60);
+    const ultima = Math.ceil(Math.max(...aulas.map(a => minutos(a.fim))) / 60) - 1;
+    const { bloco, resto } = colunasDaSemana(largura, dias.length, separa), entre = ' '.repeat(separa);
+    if (bloco < 5) return { linhas: [], inteira: false }; // a barra, o nome do dia e uma coluna de folga
+    const comEntre = k => (k < dias.length - 1 ? entre : ''), margem = ' '.repeat(MARGEM_DAS_HORAS + resto);
+    const medida = medidaDosBlocos(aulas.map(a => `${a.fixa ? '*' : ''}${a.rotulo}`), bloco, Boolean(confirmadas || simuladas || emCurso));
+    const cores = coresPorSigla(aulas);
+    let horas = Array.from({ length: ultima - primeira + 1 }, (_, i) => primeira + i), inteira = true;
+    const aCerto = aulas.every(a => minutos(a.inicio) % 60 === 0 && minutos(a.fim) % 60 === 0);
+    const maximo = folgada === true ? 8 : Number(folgada);
+    const porHora = !folgada ? 1 : [8, 6, ...(aCerto ? [5] : []), 4, ...(aCerto ? [3] : [])].find(k => k <= maximo && horas.length * k + 2 <= altura) ?? (horas.length * 2 + 1 <= altura ? 2 : 1); // R572: três linhas por hora só com aulas a horas certas, para nenhuma começar fora do sítio
+    if (horas.length + 1 > altura) horas = horas.filter(hora => aulas.some(a => minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60));
+    if (horas.length + 1 > altura) return { linhas: [], inteira: false };
+    const cabecas = dias.map((d, k) => `${caber(`${' '.repeat(1 + medida.recuo)}${bloco >= 12 ? NOMES_DOS_DIAS[DIAS.indexOf(d)] : d}`, bloco)}${comEntre(k)}`);
+    const mais = { alternam, confirmadas, simuladas, emCurso, aoCortar: () => { inteira = false; } };
+    const linhas = [
+        L([`${margem}${cabecas.join('')}`, 'secundario']),
+        ...horas.flatMap(hora => Array.from({ length: porHora }, (_, i) => L([i ? margem : String(hora).padStart(2, '0').padEnd(margem.length), 'secundario'],
+            ...dias.flatMap((dia, k) => [...celula(aulas, dia, hora * 60 + i * 60 / porHora, 60 / porHora, bloco, medida, cores, mais), comEntre(k)]))))
+    ];
+    return { linhas, inteira };
+}
+
+/**
+ * R575 (D509): a semana em lista, para onde a grelha não cabe com tudo inteiro: uma linha por aula, por ordem, em colunas (o dia, as horas, a turma e a sala, ou com quem choca).
+ * A sala é a primeira a sair, e só inteira; as aulas que não cabem contam-se na última linha.
+ * @param {Aula[]} aulas
+ */
+function emLista(aulas, largura, altura, alternam, { confirmadas = new Set(), simuladas = new Set(), emCurso = new Map() }) {
+    const nome = a => `${a.fixa ? '*' : ''}${a.rotulo}`, cores = coresPorSigla(aulas), alterna = (a, b) => a.rotulo === b.rotulo || alternam.some(x => x.dia === a.dia && [x.a, x.b].includes(a.rotulo) && [x.a, x.b].includes(b.rotulo));
+    const porOrdem = [...aulas].sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || minutos(a.inicio) - minutos(b.inicio) || minutos(a.fim) - minutos(b.fim));
+    const turma = Math.max(5, ...aulas.map(a => nome(a).length)), [escreverHoras, horas] = /** @type {[(a: Aula) => string, number][]} */ ([[a => `${a.inicio}–${a.fim}`, 11], [a => horasCurtas(a.inicio, a.fim), Math.max(5, ...aulas.map(a => horasCurtas(a.inicio, a.fim).length))], [a => a.inicio, 5]]).find(([, n], k) => k === 2 || 5 + n + 2 + turma <= largura) ?? [a => a.inicio, 5];
+    const comSinal = confirmadas.size + simuladas.size + emCurso.size > 0 && largura >= 5 + horas + 2 + turma + 2, livre = largura - 5 - horas - 2 - turma - (comSinal ? 2 : 0) - 2;
+    const aCaber = (partes, cabem = largura) => ({ partes: partes.flatMap(([s, ...resto]) => { const n = Math.min([...s].length, cabem); cabem -= n; return n ? [[[...s].slice(0, n).join(''), ...resto]] : []; }) });
+    const mostradas = porOrdem.length + 1 <= altura ? porOrdem : porOrdem.slice(0, altura - 2), faltam = porOrdem.length - mostradas.length;
+    // o que vem no fim da linha tem a mesma forma em todas: com quem choca por extenso, só as siglas ou só o sinal; e as salas todas, ou nenhuma
+    const outrasDe = (a, quais) => [...new Set(aulas.filter(b => b !== a && b.dia === a.dia && minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim) && b.rotulo !== a.rotulo && alterna(a, b) === quais).map(b => siglaDe(b.rotulo)))].join(', ');
+    const chocam = porOrdem.map(a => outrasDe(a, false)), trocam = porOrdem.map((a, k) => (chocam[k] ? '' : outrasDe(a, true)));
+    const formaQueCabe = (siglas, formas) => formas.find(f => siglas.every(x => !x || f(x).length <= livre)) ?? (() => '');
+    const doChoque = formaQueCabe(chocam, [x => `⚠ choca com ${x}`, x => `⚠ ${x}`, () => '⚠']), daTroca = formaQueCabe(trocam, [x => `⇄ alterna com ${x}`, x => `⇄ ${x}`, () => '⇄']);
+    const comSala = porOrdem.some(a => a.sala) && porOrdem.every((a, k) => chocam[k] || trocam[k] || !a.sala || a.sala.length <= livre) && livre >= 4;
+    const doFim = k => { const texto = chocam[k] ? doChoque(chocam[k]) : trocam[k] ? daTroca(trocam[k]) : comSala ? porOrdem[k].sala ?? '' : ''; return texto ? [['  ', 'texto'], [texto, chocam[k] ? 'aviso' : 'secundario']] : []; };
+    const sinalDe = a => { const s = siglaDe(a.rotulo); return confirmadas.has(s) ? '✓' : simuladas.has(s) ? '◇' : emCurso.has(s) ? '▸' : ' '; };
+    return [
+        aCaber([[`dia  ${'horas'.padEnd(horas)}  ${'turma'.padEnd(turma)}${comSala ? `${comSinal ? '  ' : ''}  sala` : ''}`, 'secundario']]),
+        ...mostradas.map((a, k) => { const cor = `uc${cores.get(siglaDe(a.rotulo))}`; return aCaber([[mostradas[k - 1]?.dia === a.dia ? '    ' : `${a.dia} `, 'secundario'], ['▌', cor, true], [escreverHoras(a).padEnd(horas + 2), 'texto'], [nome(a).padEnd(turma), cor, true], ...(comSinal ? [[` ${sinalDe(a)}`, cor, true]] : []), ...doFim(k)]); }),
+        ...(faltam ? [aCaber([[`… +${faltam} ${faltam === 1 ? 'aula' : 'aulas'}`, 'secundario']])] : [])
+    ];
+}
+
+/**
+ * R575 (D509): o horário neste lugar: a grelha quando nela tudo se escreve inteiro (primeiro com uma coluna entre os dias, depois sem ela), e senão a lista.
+ * @param {Aula[]} aulas
  * @param {number} largura a semana usa-a toda: os dias têm todos a mesma largura e o que sobra fica do lado das horas (R573)
  * @param {number} altura linhas que há para a semana: sem lugar para todas saem primeiro as horas sem aulas
  * @param {{ dia: string, a: string, b: string }[]} [alternam]
  * @param {{ confirmadas?: Set<string>, simuladas?: Set<string>, emCurso?: Map<string, string>, folgada?: boolean | number }} [mais] `folgada`: um máximo, ou tantas linhas por hora quantas couberem, até oito
+ * @returns {{ linhas: { partes: any[] }[], lista: boolean }}
  */
-export function semanaEmBlocos(aulas, largura, altura, alternam = [], { confirmadas, simuladas, emCurso, folgada = false } = {}) {
+export function horarioQueCabe(aulas, largura, altura, alternam = [], mais = {}) {
     const validas = (aulas ?? []).filter(a => DIAS.includes(a.dia) && minutos(a.fim) > minutos(a.inicio));
-    if (!validas.length || altura < 3) return [];
-    const dias = DIAS.slice(0, quantosDias(validas));
-    const primeira = Math.floor(Math.min(...validas.map(a => minutos(a.inicio))) / 60);
-    const ultima = Math.ceil(Math.max(...validas.map(a => minutos(a.fim))) / 60) - 1;
-    const { bloco, resto, entre: separa } = colunasDaSemana(largura, dias.length), entre = ' '.repeat(separa);
-    const comEntre = k => (k < dias.length - 1 ? entre : ''), margem = ' '.repeat(MARGEM_DAS_HORAS + resto);
-    const medida = medidaDosBlocos(validas.map(a => `${a.fixa ? '*' : ''}${a.rotulo}`), bloco, Boolean(confirmadas || simuladas || emCurso));
-    const cores = coresPorSigla(aulas);
-    let horas = Array.from({ length: ultima - primeira + 1 }, (_, i) => primeira + i);
-    const aCerto = validas.every(a => minutos(a.inicio) % 60 === 0 && minutos(a.fim) % 60 === 0);
-    const maximo = folgada === true ? 8 : Number(folgada);
-    const porHora = !folgada ? 1 : [8, 6, ...(aCerto ? [5] : []), 4, ...(aCerto ? [3] : [])].find(k => k <= maximo && horas.length * k + 2 <= altura) ?? (horas.length * 2 + 1 <= altura ? 2 : 1); // R572: três linhas por hora só com aulas a horas certas, para nenhuma começar fora do sítio
-    if (horas.length + 1 > altura) horas = horas.filter(hora => validas.some(a => minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60));
-    const faltam = horas.length + 1 > altura ? horas.length + 2 - altura : 0;
-    const cabecas = dias.map((d, k) => `${caber(`${' '.repeat(1 + medida.recuo)}${bloco >= 12 ? NOMES_DOS_DIAS[DIAS.indexOf(d)] : d}`, bloco)}${comEntre(k)}`);
-    return [
-        L([`${margem}${cabecas.join('')}`, 'secundario']),
-        ...horas.slice(0, horas.length - faltam).flatMap(hora => Array.from({ length: porHora }, (_, i) => L([i ? margem : String(hora).padStart(2, '0').padEnd(margem.length), 'secundario'],
-            ...dias.flatMap((dia, k) => [...celula(validas, dia, hora * 60 + i * 60 / porHora, 60 / porHora, bloco, medida, cores, { alternam, confirmadas, simuladas, emCurso }), comEntre(k)])))),
-        ...(faltam ? [L([`${margem}${' '.repeat(1 + medida.recuo)}… +${faltam} ${faltam === 1 ? 'hora' : 'horas'}`, 'secundario'])] : [])
-    ];
+    if (!validas.length || altura < 3) return { linhas: [], lista: false };
+    for (const separa of [1, 0]) { const { linhas, inteira } = emGrelha(validas, largura, altura, alternam, mais, separa); if (inteira) return { linhas, lista: false }; }
+    return { linhas: emLista(validas, largura, altura, alternam, mais), lista: true };
 }
+/** As linhas do horário neste lugar. @param {Aula[]} aulas @param {number} largura @param {number} altura @param {{ dia: string, a: string, b: string }[]} [alternam] @param {{ confirmadas?: Set<string>, simuladas?: Set<string>, emCurso?: Map<string, string>, folgada?: boolean | number }} [mais] */
+export const semanaEmBlocos = (aulas, largura, altura, alternam = [], mais = {}) => horarioQueCabe(aulas, largura, altura, alternam, mais).linhas;
 
 const PORMENOR = /^(?: {4}|Horário: |Resistência: |Proposta escrita em |Situação: |Calendário do horário proposto: |Para ensaiar o dia D )/;
 /** As linhas do núcleo que pedem atenção: tudo o que não é a descrição de uma turma nem um pormenor conhecido (uma frase nova mostra-se). */

@@ -41,9 +41,8 @@ test('abaixo de 40 colunas é texto simples: sem nenhum escape de cor, e com a s
 
 test('o estado a 70×20 e a 30×10 mostra a saída, e o `q` não faz nada', () => {
     const estado = ESTADOS_DEMO[0];
-    assert.match(limpo(render(h(EcraEstado, { estado, colunas: 70, linhas: 20 })).lastFrame()), /Ctrl\+C, duas vezes, sai/);
-    const pequeno = render(h(EcraEstado, { estado, colunas: 30, linhas: 10 })).lastFrame();
-    assert.doesNotMatch(pequeno, /\u001B\[/u);
-    assert.match(pequeno.split('\n').map(x => x.trim()).join(' '), /Ctrl\+C, duas vezes, sai/);
+    assert.match(limpo(render(h(EcraEstado, { estado, colunas: 70, linhas: 20 })).lastFrame()), /Ctrl\+C sair/); // R575 (D509): o ecrã principal deixou de precisar de 80×24
+    const pequeno = limpo(render(h(EcraEstado, { estado, colunas: 30, linhas: 10 })).lastFrame());
+    assert.match(pequeno.split('\n').map(x => x.trim()).join(' '), /Ctrl\+C +sair/);
     assert.equal(acaoDaTecla({ tecla: 'q', chave: {}, ecra: null }), null);
 });
