@@ -70,7 +70,7 @@ test('detalhes largos sem alvos: uma coluna só, diz «sem alvos» uma vez e nã
 });
 
 test('detalhes largos: com a lista cortada a incerta continua à vista (regra 4) e a altura é a do terminal', () => {
-    const muitos = Array.from({ length: 40 }, (_, i) => ({ nome: `UC ${i}`, estado: i === 37 ? 'incerto' : 'em mira', simbolo: i === 37 ? '▲' : '○', detalhe: `d${i}` }));
+    const muitos = Array.from({ length: 40 }, (_, i) => ({ nome: `UC ${i}`, estado: i === 37 ? 'incerto' : 'em mira', simbolo: i === 37 ? '⚠' : '○', detalhe: `d${i}` }));
     const q = detalhes(100, 30, { estado: { ...estado, alvos: muitos, selecionado: 0 } });
     assert.match(limpo(q), /UC 37/u);
     assert.equal(linhasDe(q).length, 30);

@@ -8,7 +8,7 @@ import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, RodapeDeLei
 
 const ESTADOS = [
     ['✓', 'assegurado', T.sucesso, 'inscrição confirmada pelo bot'],
-    ['▲', 'incerto', T.aviso, 'gravação sem confirmação: confirma à mão no InforEstudante'],
+    ['⚠', 'incerto', T.aviso, 'gravação sem confirmação: confirma à mão no InforEstudante'],
     ['✗', 'falhado', T.vermelho, 'o motivo vem na linha do alvo'],
     ['◇', 'simulado', T.dados, 'ensaiado, nada foi gravado'],
     ['○', 'em mira', T.secundario, 'ainda por inscrever']

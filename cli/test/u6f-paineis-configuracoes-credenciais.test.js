@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { painelDe, opcaoEscolhida } from './ajudas/paineis.js';
 import { createElement as h } from 'react';
 import { semMoldura } from './ajudas/sem-moldura.js';
 
@@ -18,44 +19,46 @@ const cred = (extra = {}, colunas = 100, linhas = 30) => simples(render(h(EcraCr
 const direita = quadro => quadro.map(l => l.slice(ESQUERDA)).join(' ').replace(/\s+/g, ' ');
 const esquerda = quadro => quadro.map(l => l.slice(0, ESQUERDA)).join('\n');
 
-test('Configurações a 100×30: o título e o painel «Selecionado» estão na mesma linha, o painel à direita, com a contagem', () => {
-    const linha = config().find(l => l.includes('Configurações'));
-    assert.ok(linha && /Selecionado +1\/7/.test(linha), linha);
-    assert.ok(linha.indexOf('Selecionado') >= ESQUERDA - 1);
+const inteiro = (extra, colunas, linhas) => render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, comAutomacao: true, colunas: colunas ?? 100, linhas: linhas ?? 30, ...extra })).lastFrame().replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+const escolhida = extra => { const q = inteiro(extra); return painelDe(q, opcaoEscolhida(q), 1).texto; };
+
+test('Configurações a 100×30: um painel numerado por opção, em duas colunas, e em baixo o da opção escolhida', () => {
+    const q = inteiro({ cursor: 1 });
+    ['Conta', 'Modo', 'Hora H', 'Turmas', 'Arranque automático', 'Vagas', 'Verificação diária'].forEach((nome, i) => { const p = painelDe(q, nome); assert.ok(p?.titulo.startsWith(`╭─ ${i + 1} `), nome); assert.equal(p.x, i < 4 ? 1 : 51, nome); });
+    assert.equal(opcaoEscolhida(q), 'Modo');
 });
 
-test('Configurações: o painel acompanha a linha escolhida', () => {
-    assert.match(direita(config({ cursor: 0 })), /Enter abre/);
-    assert.match(direita(config({ cursor: 0 })), /\.env/);
-    assert.match(direita(config({ cursor: 1 })).replace(/\s+/g, ' '), /detalhes técnicos/); // R396 (C5.5j-2a): o nome DRY_RUN vê-se só nos detalhes técnicos
-    assert.match(direita(config({ cursor: 1 })), /Selecionado +2\/7/);
-    assert.match(direita(config({ cursor: 2 })), /hora H/i);
-    assert.match(direita(config({ cursor: 3, comTurmas: true })), /escolha de/); // R324 (U15a): a Turmas é a 4.ª linha
-    assert.match(direita(config({ cursor: 4 })), /agente/);
+test('Configurações: o painel de baixo acompanha a opção escolhida', () => {
+    assert.match(escolhida({ cursor: 0 }), /Enter (?:abre|escolhe)/);
+    assert.match(escolhida({ cursor: 0 }), /\.env/);
+    assert.match(escolhida({ cursor: 1 }), /detalhes técnicos/); // R396 (C5.5j-2a): o nome DRY_RUN vê-se só nos detalhes técnicos
+    assert.match(escolhida({ cursor: 2 }), /hora H/i);
+    assert.match(escolhida({ cursor: 3, comTurmas: true }), /escolha de/); // R324 (U15a): a Turmas é a 4.ª linha
+    assert.match(escolhida({ cursor: 4 }), /agente/);
 });
 
-test('Configurações: o modo e a hora H dizem que não se mudam aqui; em gravação real o painel do modo avisa', () => {
-    assert.match(direita(config({ cursor: 1 })), /não se muda aqui/i);
-    assert.match(direita(config({ cursor: 2 })), /não se muda aqui/i);
-    assert.match(direita(config({ cursor: 1 })), /nunca grava/);
-    assert.match(direita(config({ cursor: 1, modo: 'gravacao' })), /grava no site a sério/i);
-    assert.doesNotMatch(direita(config({ cursor: 1, modo: 'gravacao' })), /nunca grava/);
+test('Configurações: o modo e a hora H dizem onde se mudam; em gravação real o painel do modo avisa', () => {
+    assert.match(escolhida({ cursor: 1 }), /mudam-se à mão/);
+    assert.match(escolhida({ cursor: 2 }), /mudam-se à mão/);
+    assert.match(escolhida({ cursor: 1 }), /nunca grava/);
+    assert.match(escolhida({ cursor: 1, modo: 'gravacao' }), /grava no site a sério/i);
+    assert.doesNotMatch(escolhida({ cursor: 1, modo: 'gravacao' }), /nunca grava/);
 });
 
 test('Configurações: uma linha sem o que abrir não promete o Enter', () => {
-    assert.doesNotMatch(direita(config({ cursor: 0, credenciais: null })), /Enter abre/);
-    assert.doesNotMatch(direita(config({ cursor: 3, comAutomacao: false })), /Enter abre/);
+    assert.doesNotMatch(escolhida({ cursor: 0, credenciais: null }), /Enter (?:abre|escolhe)/);
+    assert.doesNotMatch(escolhida({ cursor: 4, comAutomacao: false }), /Enter (?:abre|escolhe)/);
 });
 
-test('Configurações: a lista e a nota ficam à esquerda; «só leitura» continua só nas duas linhas', () => {
-    const e = esquerda(config()).replace(/\s+/g, ' ');
+test('Configurações: no compacto, a lista e a nota; «só leitura» continua só nas duas linhas', () => {
+    const e = config({}, 80, 24).join('\n').replace(/\s+/g, ' ');
     assert.match(e, /Credenciais.*utilizador ✓/);
     assert.match(e, /O modo, o dia e a hora mudam-se à mão/);
-    assert.equal((config().join('\n').match(/só leitura/g) ?? []).length, 2);
+    assert.equal((config({}, 80, 24).join('\n').match(/só leitura/g) ?? []).length, 2);
 });
 
-test('Configurações abaixo de 100×30: uma só coluna, sem painel', () => {
-    for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(config({}, c, l).join('\n'), /Selecionado/, `${c}×${l}`);
+test('Configurações abaixo de 100×30: uma só coluna, sem painéis', () => {
+    for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(config({}, c, l).join('\n'), /opção escolhida|Selecionado/, `${c}×${l}`);
 });
 
 test('Credenciais a 100×30: o título e o painel «Onde fica» estão na mesma linha, o painel à direita', () => {
@@ -88,7 +91,7 @@ test('Credenciais: o erro com motivo continua legível e o cursor do utilizador 
     assert.match(esquerda(cred({ texto: 'ab', cursor: 1 })), /a▏b/);
 });
 
-test('Credenciais abaixo de 100×30: uma só coluna, sem painel', () => {
+test('Credenciais abaixo de 100×30: uma só coluna, sem painéis', () => {
     for (const [c, l] of [[80, 24], [99, 30], [100, 29]]) assert.doesNotMatch(cred({}, c, l).join('\n'), /Onde fica/, `${c}×${l}`);
 });
 

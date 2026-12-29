@@ -22,16 +22,16 @@ test('as linhas das Configurações: a Turmas fica entre a Hora H e a Automaçã
 test('a linha Turmas diz o que faz, ou porque não está disponível (sem leitor, ou perto da hora H)', async () => {
     const com = render(h(EcraConfiguracoes, { ...base, comTurmas: true, cursor: 3 }));
     await esperar();
-    assert.match(com.lastFrame(), /Turmas\s+escolher as turmas/);
+    assert.match(com.lastFrame(), /Escolha\s+escolher as turmas/);
     assert.match(com.lastFrame(), /Enter abre a escolha/);
     cleanup();
     const sem = render(h(EcraConfiguracoes, { ...base, comTurmas: false, cursor: 3 }));
     await esperar();
-    assert.match(sem.lastFrame(), /Turmas\s+indisponível/);
+    assert.match(sem.lastFrame(), /Escolha\s+indisponível/);
     cleanup();
     const perto = render(h(EcraConfiguracoes, { ...base, comTurmas: true, janela: true, cursor: 3 }));
     await esperar();
-    assert.match(perto.lastFrame(), /Turmas\s+perto da hora H/);
+    assert.match(perto.lastFrame(), /Escolha\s+fechado perto da hora H/);
     cleanup();
 });
 

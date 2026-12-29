@@ -21,5 +21,5 @@ test('R160 (D177, troca a D128/D129): a rotação é só o spinner de pontos; o 
 });
 
 test('T9: os símbolos do texto simples são os quatro estados de uma UC, e só esses', () => {
-    assert.deepEqual({ ...SIMBOLOS }, { feito: '✔', falhou: '✖', incerto: '▲', porFazer: '○' });
+    assert.deepEqual({ ...SIMBOLOS }, { feito: '✔', falhou: '✖', incerto: '⚠', porFazer: '○' });
 });

@@ -17,7 +17,7 @@ test('563: nas Configurações, a linha mostra o estado e o Enter abre o comando
         const a = render(h(App, { semMovimento: true, escreverCredenciais: () => ({}), relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), lerVerificacao: () => estado, lancarComando: p => { pedidos.push(p); return { responder() {}, parar() {} }; } }));
         await esperar();
         a.stdin.write('c'); await esperar();
-        assert.match(a.lastFrame(), estado ? /Verificação\s+ativa · última leitura a 28\/12/ : /Verificação\s+indisponível/);
+        assert.match(a.lastFrame(), estado ? /Estado\s+ativa · última leitura a 28\/12/ : /Estado\s+indisponível/);
         for (let i = 0; i < 6; i++) { a.stdin.write(BAIXO); await esperar(20); }
         a.stdin.write('\r'); await esperar();
         assert.deepEqual(pedidos.map(p => p.nome), estado ? ['verificacao-diaria'] : []);

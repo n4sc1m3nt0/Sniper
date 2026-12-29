@@ -94,7 +94,7 @@ test('resumoNormal: modo, hora, estado por UC, simulação sem contar, incertas 
     assert.match(texto, /SIMULAÇÃO/);
     assert.match(texto, /1\/3/, 'a simulação da Estatística não conta como inscrição');
     for (const nome of ['Álgebra', 'Cálculo', 'Estatística']) assert.match(texto, new RegExp(nome));
-    assert.match(texto, /▲.*Cálculo|Cálculo.*▲/, 'a incerta fica à vista');
+    assert.match(texto, /⚠.*Cálculo|Cálculo.*⚠/, 'a incerta fica à vista');
     assert.match(texto, /confirmar à mão/);
     assert.match(texto, /agendador\.log/);
     assert.doesNotMatch(texto, /\u001B/, 'texto simples, sem escapes');

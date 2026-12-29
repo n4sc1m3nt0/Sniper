@@ -67,15 +67,15 @@ test('564: com muitas cadeiras o Estado não sobrepõe nada: vê-se a escolhida,
         const quadro = render(h(EcraEstado, { estado: comAlvos(n, escolhida), vivas: new Set(TECLAS_VIVAS), colunas, linhas, aoMedirRegioes: r => { regioes = r.length ? r : regioes; } })).lastFrame();
         const ls = quadro.split('\n'), onde = `${colunas}x${linhas}, ${n} alvos, escolhido ${escolhida}:\n${quadro}`;
         assert.equal(ls.length, linhas, onde);
-        const vistas = ls.filter(l => /\d\d ○ Princípios/.test(l));
+        const vistas = ls.filter(l => /│ [▌ ]○ P/.test(l));
         const faltam = Number(/… mais (\d+)/.exec(quadro)?.[1] ?? 0);
         assert.equal(vistas.length + faltam, n, onde);
-        assert.ok(vistas.some(l => l.includes('▌') && l.includes(` ${String(escolhida + 1).padStart(2, '0')} ○`)), onde);
-        assert.ok(vistas.every(l => /(?:\d|…)\s{2,}em mira\s/.test(l)), `o nome e o estado não se colam: ${onde}`);
+        assert.ok(regioes.some(r => r.id === `alvo:${escolhida}` && ls[r.y - 1].slice(r.x - 1).startsWith('▌○')), onde);
+        assert.ok(vistas.every(l => /(?:▱|…|\d) +em mira\s/.test(l)), `o nome e o estado não se colam: ${onde}`);
         assert.match(quadro, /1 Hora H/, onde);
         assert.match(ls.at(-1), /ajuda.*Ctrl\+C sair/, onde);
         const ultima = regioes.filter(r => r.id.startsWith('alvo:')).at(-1); // o clique acerta na cadeira que lá está desenhada
-        assert.match(ls[ultima.y - 1], new RegExp(` ${String(Number(ultima.id.slice(5)) + 1).padStart(2, '0')} ○`), onde);
+        assert.match(ls[ultima.y - 1], /[▌ ]○ \S/, onde);
     }
 });
 

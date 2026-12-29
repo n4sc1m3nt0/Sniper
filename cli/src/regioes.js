@@ -59,18 +59,18 @@ export function regioesDosAlvos({ quantidade, indices, x, y, largura, prefixo = 
 export const TECLAS_CLICAVEIS = new Set(['?', 'd', '/', 'e', 'i', 'r', 'c']);
 
 /**
- * As regiões das teclas clicáveis de um rodapé de uma linha, como o `Rodape` as desenha: `tecla nome`, separadas por dois espaços, a
+ * As regiões das teclas clicáveis de um rodapé de uma linha, como o `Rodape` as desenha: `tecla nome`, separadas por `entre` espaços, a
  * começar em `x`. Uma região que o rodapé corta (`largura` colunas visíveis) fica só com o que se vê; a que já não aparece não existe.
  * Nunca lança.
- * @param {{ teclas?: ReadonlyArray<readonly [string, string]>, x: number, y: number, largura: number }} medida `x` e `y`: onde o rodapé começa, a partir de 1
+ * @param {{ teclas?: ReadonlyArray<readonly [string, string]>, x: number, y: number, largura: number, entre?: number }} medida `x` e `y`: onde o rodapé começa, a partir de 1
  * @returns {{ id: string, x: number, y: number, largura: number, altura: number }[]}
  */
-export function regioesDoRodape({ teclas, x, y, largura } = /** @type {any} */ ({})) {
+export function regioesDoRodape({ teclas, x, y, largura, entre = 2 } = /** @type {any} */ ({})) {
     if (!Array.isArray(teclas) || ![x, y, largura].every(Number.isFinite)) return [];
     const regioes = [];
     let deslocamento = 0;
     teclas.forEach(([tecla, nome], i) => {
-        if (i) deslocamento += 2;
+        if (i) deslocamento += entre;
         const inicio = x + deslocamento;
         const comprimento = [...tecla].length + 1 + [...nome].length;
         deslocamento += comprimento;

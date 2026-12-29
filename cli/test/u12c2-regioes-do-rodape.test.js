@@ -29,8 +29,8 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
     test(`${colunas}×${linhas}: cada região cobre exatamente «tecla nome» no quadro, e só as teclas que abrem um ecrã`, async () => {
         const estado = ESTADOS_DEMO[0];
         const { linha, y, x } = await desenhar({ colunas, linhas, estado });
-        const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: estado.alvos.length > 0, largura: colunas - 4 });
-        const regioes = regioesDoRodape({ teclas, x, y, largura: colunas - 4 });
+        const { teclas, entre } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: colunas < 100, comAlvos: estado.alvos.length > 0, largura: colunas - 2 });
+        const regioes = regioesDoRodape({ teclas, entre, x, y, largura: colunas - 2 });
         assert.ok(regioes.length >= 5, 'há teclas clicáveis');
         for (const regiao of regioes) {
             const [, nome] = teclas.find(([t]) => t === regiao.id);
@@ -43,7 +43,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
         assert.ok(!ids.includes('↑↓'), 'as setas não são clicáveis');
         assert.deepEqual(ids, teclas.map(([t]) => t).filter(t => t !== 'Ctrl+C' && t !== '↑↓'), 'todas as que abrem um ecrã e estão desenhadas, pela ordem do rodapé');
         assert.ok(!ids.includes('a') && !ids.includes('t'), 'R325 (U15b): `t` e `a` já não são teclas do rodapé'); 
-        assert.equal(ids.includes('c'), colunas >= 100, 'a `c` só existe no rodapé largo');
+        assert.ok(ids.includes('c'), 'a `c` cabe em todos (R570)');
         const primeira = regioes[0];
         assert.equal(regiaoEm(regioes, primeira.x, y)?.id, primeira.id, 'um ponto no meio do desenho acerta na região');
     });
@@ -62,7 +62,7 @@ test('perto da hora H as teclas que não abrem (e, t, i) não têm região', asy
     const estado = ESTADOS_DEMO.find(e => e.janela);
     assert.ok(estado, 'o estado de demonstração com a janela da hora H existe');
     const { y, x } = await desenhar({ colunas: 100, linhas: 30, estado });
-    const { teclas } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: false, comAlvos: estado.alvos.length > 0, largura: 96 });
+    const { teclas, entre } = teclasDoRodape({ janela: estado.janela, vivas: TODAS, compacto: false, comAlvos: estado.alvos.length > 0, largura: 96 });
     const ids = regioesDoRodape({ teclas, x, y, largura: 96 }).map(r => r.id);
     for (const escondida of ['e', 'i']) assert.ok(!ids.includes(escondida), `«${escondida}» está escondida`);
     assert.ok(ids.includes('?'));

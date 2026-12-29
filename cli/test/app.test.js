@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { temAlgarismos } from './ajudas/paineis.js';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
 
@@ -91,20 +92,23 @@ for (const [colunas, linhas] of compactos) {
     }
 }
 
-test('R147: o compacto mostra tudo o que importa: modo, hora, selo, título, contador, os cinco alvos, situação, hora H e registo', () => {
+test('R147: o compacto mostra tudo o que importa: modo, hora, selo, contador, os cinco alvos, situação, hora H e registo', async () => {
     for (const e of ESTADOS_DEMO) {
-        const t = texto(quadro(e, 80, 24));
+        const q = quadro(e, 80, 24), t = texto(q);
         const linhas = t.split('\n');
         assert.match(linhas[0], e.modo === 'gravacao' ? /◉ GRAVAÇÃO REAL/ : /● SIMULAÇÃO/, e.id);
         assert.ok(linhas[0].includes(e.hora), `${e.id}: hora`);
-        for (const parte of [e.selo.texto, e.titulo, e.contador, e.horaH, e.situacao[0]]) assert.ok(t.includes(parte), `${e.id}: ${parte}`);
-        for (const a of e.alvos) assert.ok(t.includes(a.nome) && t.includes(a.estado), `${e.id}: alvo ${a.nome}`);
+        const conta = e.contador.startsWith('T-'); // R570: até à abertura, o contador são os algarismos, e «A aguardar a abertura» diz-se «até à abertura»
+        const situacao = conta && e.situacao[0] === 'A aguardar a abertura' ? 'até à abertura' : e.situacao[0];
+        for (const parte of [e.selo.texto, e.horaH === '--:--' ? '--:--' : e.horaH, ...(conta ? [] : [e.contador]), ...situacao.split(' ')]) assert.ok(t.includes(parte), `${e.id}: ${parte}`);
+        if (conta) assert.ok(await temAlgarismos(q, e.contador, ASPETO.texto), `${e.id}: ${e.contador}`);
+        for (const a of e.alvos) assert.ok(t.includes(a.nome.slice(0, 12)) && t.includes(a.estado), `${e.id}: alvo ${a.nome}`);
         assert.ok(t.includes(e.registo.at(-1).hora) && t.includes(e.registo.at(-1).texto.split(' ').slice(0, 2).join(' ')), `${e.id}: a última linha do registo está à vista (a frase parte-se em linhas)`);
         assert.match(t, /Registo/);
     }
 });
 
-test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e o rodapé da D160', () => {
+test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e o rodapé da D160', async () => {
     for (const e of ESTADOS_DEMO) {
         const quadroC = quadro(e, 80, 24);
         const linhas = texto(quadroC).split('\n');
@@ -115,6 +119,7 @@ test('R147: o compacto também tem um só ▌ (D163), o contador sem vermelho e 
         assert.match(rodape, /Ctrl\+C sair/, e.id);
         assert.equal(/e ensaio/.test(rodape), !e.janela, `${e.id}: e ensaio`);
         assert.ok(!/t turmas/.test(rodape), `${e.id}: sem t turmas (R325, U15b)`);
+        if (e.contador.startsWith('T-')) { assert.ok(!await temAlgarismos(quadroC, e.contador, ASPETO.vermelho), e.id); continue; }
         const grelha = celulas(quadroC);
         const linha = grelha.find(l => l.map(x => x.c).join('').includes(e.contador));
         const ini = linha.map(x => x.c).join('').indexOf(e.contador);
@@ -185,8 +190,9 @@ test('D163: o ▌ aparece uma vez por ecrã, na linha selecionada; as secções 
     }
 });
 
-test('D163: o contador da hora H não é vermelho', () => {
+test('D163: o contador da hora H não é vermelho', async () => {
     for (const e of ESTADOS_DEMO) {
+        if (e.contador.startsWith('T-')) { assert.ok(!await temAlgarismos(quadro(e), e.contador, ASPETO.vermelho), e.id); continue; }
         const grelha = celulas(quadro(e));
         const linha = grelha.find(l => l.map(x => x.c).join('').includes(e.contador));
         const ini = linha.map(x => x.c).join('').indexOf(e.contador);
@@ -258,7 +264,7 @@ test('R150: nenhum estado novo mostra «undefined», «NaN» ou «null», a nenh
     for (const e of ESTADOS_DEMO) for (const [c, l] of TAMANHOS) assert.doesNotMatch(texto(quadro(e, c, l)), /undefined|NaN|null/, `${e.id} ${c}×${l}`);
 });
 
-test('R150: espera em gravação real: a etiqueta é a vermelha e o texto diz que vai gravar; o contador é T-', () => {
+test('R150: espera em gravação real: a etiqueta é a vermelha e o texto diz que vai gravar; o contador vê-se em algarismos', async () => {
     const e = porId('espera-real');
     assert.equal(e.modo, 'gravacao');
     for (const [c, l] of TAMANHOS) {
@@ -266,7 +272,7 @@ test('R150: espera em gravação real: a etiqueta é a vermelha e o texto diz qu
         assert.match(t.split('\n')[0], /◉ GRAVAÇÃO REAL/, `${c}×${l}`);
         assert.doesNotMatch(t, /nada será gravado|simula/i, `${c}×${l}: nada de simulação`);
         assert.match(t, /Gravação real/);
-        assert.match(t, /T-2:14:00/);
+        assert.ok(await temAlgarismos(quadro(e, c, l), 'T-2:14:00', ASPETO.texto), `${c}×${l}: o contador`);
     }
     assert.ok(e.alvos.every(a => a.estado === 'em mira'), 'ainda ninguém foi inscrito');
 });
@@ -314,7 +320,8 @@ test('R150: agendador parado: processo parado, sem próxima ronda, o monitor fal
     for (const [c, l] of TAMANHOS) {
         const q = quadro(e, c, l);
         assert.match(texto(q), /Agendador parado/);
-        assert.match(texto(q), /Processo parado/);
+        assert.match(texto(q), /Processo/);
+        assert.match(texto(q), /parado/);
         assert.ok(vermelhoNoSelo(q, e.selo.texto));
     }
     assert.ok(e.pontos.every(p => !p.feito), 'nenhum ponto de controlo foi cumprido');

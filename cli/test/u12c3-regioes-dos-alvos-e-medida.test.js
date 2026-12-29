@@ -51,11 +51,11 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
             const regiao = dosAlvos[i];
             assert.equal(regiao.id, `alvo:${i}`);
             const linha = quadro[regiao.y - 1];
-            assert.ok(linha.includes(alvo.nome), `a linha ${regiao.y} é a do alvo ${i + 1} («${alvo.nome}»)`);
+            const curto = [alvo.nome, { 'Álgebra Linear': 'AL', 'Programação II': 'PII', 'Bases de Dados': 'BD', 'Redes de Computadores': 'RC', 'Sistemas Operativos': 'SO' }[alvo.nome]]; // sem largura para o nome, a sigla
+            assert.ok(curto.some(n => linha.includes(` ${n} `)), `a linha ${regiao.y} é a do alvo ${i + 1} («${alvo.nome}»)`);
             const dentro = linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura);
-            assert.ok(dentro.includes(alvo.nome), 'o nome do alvo está dentro da região');
-            assert.ok(dentro.includes(String(i + 1).padStart(2, '0')), 'o número da linha também');
-            assert.match(dentro, new RegExp(`^[▌ ] ${String(i + 1).padStart(2, '0')} `), 'a região começa na primeira coluna da linha do alvo (a marca ▌ ou o espaço), nem uma coluna antes nem depois');
+            assert.ok(curto.some(n => dentro.includes(` ${n} `)), 'o nome do alvo está dentro da região');
+            assert.match(dentro, new RegExp(`^[▌ ]${alvo.simbolo} `), 'a região começa na primeira coluna da linha do alvo (a marca ▌ ou o espaço), nem uma coluna antes nem depois');
             assert.equal(regiao.altura, 1);
             assert.equal(regiaoEm(regioes, regiao.x + 2, regiao.y)?.id, regiao.id, 'um ponto na linha acerta nela');
         });
@@ -109,7 +109,7 @@ test('a App entrega ao aoRato, com o evento, as regiões medidas (alvos e rodap�
     const instancia = render(h(App, { rato, aoRato: (evento, regioes) => recebidos.push({ evento, regioes }) }));
     await esperar();
     const antes = instancia.lastFrame();
-    const evento = { tipo: 'carrega', botao: 'esquerdo', x: 5, y: 5, shift: false, alt: false, ctrl: false };
+    const evento = { tipo: 'carrega', botao: 'esquerdo', x: 5, y: 1, shift: false, alt: false, ctrl: false };
     ouvinte(evento);
     await esperar();
     assert.equal(recebidos.length, 1);
@@ -128,7 +128,7 @@ test('abrindo outro ecrã por cima (a ajuda), o Estado fecha e a App já não en
     const recebidos = [];
     const instancia = render(h(App, { rato, aoRato: (evento, regioes) => recebidos.push(regioes) }));
     await esperar();
-    const evento = { tipo: 'carrega', botao: 'esquerdo', x: 5, y: 5, shift: false, alt: false, ctrl: false };
+    const evento = { tipo: 'carrega', botao: 'esquerdo', x: 5, y: 1, shift: false, alt: false, ctrl: false };
     instancia.stdin.write('?');
     await esperar();
     ouvinte(evento);

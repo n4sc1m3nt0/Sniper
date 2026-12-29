@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // C5.5d (AC-U1 parte 2, R387; D374 aceite na R370, revoga em parte a D96): o ecrã desenha-se também em 256 cores, em 16 cores e sem cor,
-// com os símbolos que já existem (▌ ❯ ✓ ▲ ✗ ◇ ○); os 24 bits continuam o aspeto principal. Só o `TERM=dumb` (e `--texto`) ficam no texto simples da C5.5c.
+// com os símbolos que já existem (▌ ❯ ✓ ⚠ ✗ ◇ ○); os 24 bits continuam o aspeto principal. Só o `TERM=dumb` (e `--texto`) ficam no texto simples da C5.5c.
 // O chalk do Ink arredonda as cores hex à profundidade que o `principal.js` fixa em FORCE_COLOR; prova-se num processo à parte, onde o chalk carrega com cada valor.
 process.env.FORCE_COLOR = '3';
 const { executar } = await import('../src/entrada.js');
@@ -77,5 +77,5 @@ test('o ecrã pinta-se na profundidade pedida: 24 bits, 256 cores, 16 cores e ne
 test('sem cor o ecrã continua a dizer o que está selecionado e o estado de cada alvo, só com símbolos', () => {
     const zero = quadroCom('0').normalize('NFC');
     assert.match(zero, /▌/, 'o marcador da linha selecionada');
-    assert.match(zero, /[✓▲✗◇○]/, 'os símbolos de estado');
+    assert.match(zero, /[✓⚠✗◇○]/, 'os símbolos de estado');
 });

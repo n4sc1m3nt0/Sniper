@@ -22,7 +22,7 @@ Estado: fechado na ronda 100 (D90 a D94 aceites; D95 aceite na ronda 102) e revi
 | Destaque | números e teclas de atalho | `#F2B49C` | `#A34B33` |
 | Dados | horas, códigos de turma, prazos, nomes de ficheiros | `#9CC5EE` | `#245C9C` |
 | Sucesso | confirmado `✔`, barra de progresso | `#A9D8A0` | `#2F6F36` |
-| Aviso | simulação, incerto `▲` | `#EBCB86` | `#7D5508` |
+| Aviso | simulação, incerto `⚠` | `#EBCB86` | `#7D5508` |
 | Erro | falhas, gravação real | `#EE9CA0` | `#A3343F` |
 | Secundário | linhas, rótulos | `#8F8D95` | `#6E695F` |
 
@@ -58,7 +58,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 **Modo e risco.** `simulação` com ponto amarelo; `gravação real` com ponto rosa. Em gravação real, em estados incertos e em erros não há decoração: texto sóbrio e o que fazer (por exemplo, «Não voltes a gravar. Abre a lista no site e vê a coluna «Turmas».»).
 
-**Símbolos.** `✔ ✖ ▲ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é o spinner de pontos, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (trocado pelo arco `◜◝◞◟` na R160, D177), e o texto de «a trabalhar» tem um brilho que o atravessa. Deixa de se usar a barra `█░`.
+**Símbolos.** `✔ ✖ ⚠ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é o spinner de pontos, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (trocado pelo arco `◜◝◞◟` na R160, D177), e o texto de «a trabalhar» tem um brilho que o atravessa. Deixa de se usar a barra `█░`.
 
 **Movimento.** Só numa linha (o spinner de pontos e o brilho; D177); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o movimento soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`.
 
@@ -112,7 +112,7 @@ Fundo geral e cor de texto são os do terminal; só os fundos de realce são pin
 
 > Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
-Só Unicode: feito `✔`, falhou `✖`, incerto `▲`, por fazer `○`, escolhido `◉`, cursor `❯`, a trabalhar o spinner de pontos `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (do `movimento.js`; na R129 tinha saído e o arco `◜◝◞◟` ocupou o lugar; voltou na R160, D177), barra `━` e `╌` (R122; o ponto do modo é `●`), gráfico de linha `▁▂▃▄▅▆▇█`.
+Só Unicode: feito `✔`, falhou `✖`, incerto `⚠`, por fazer `○`, escolhido `◉`, cursor `❯`, a trabalhar o spinner de pontos `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (do `movimento.js`; na R129 tinha saído e o arco `◜◝◞◟` ocupou o lugar; voltou na R160, D177), barra `━` e `╌` (R122; o ponto do modo é `●`), gráfico de linha `▁▂▃▄▅▆▇█`.
 
 ## Peças comuns
 

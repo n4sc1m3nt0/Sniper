@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { painelDe } from './ajudas/paineis.js';
 import { createElement as h } from 'react';
 
 // R568 (D502): o ecrã principal em painéis. Prova-se a geometria em todos os tamanhos, que o que não se sabe se diz (nunca se inventa), as teclas, os cliques e a
@@ -11,7 +12,7 @@ const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { limparPainel } = await import('../src/dados-reais.js');
 const { juntarPainel, painelDeDemonstracao, vagasDe } = await import('../src/dados-dos-paineis.js');
 const { algarismos, disporPaineis, grafico, horasDaSemana, NOMES_DOS_PAINEIS } = await import('../src/paineis.js');
-const { semanaComConfirmadas } = await import('../src/grelha.js');
+const { semanaEmBlocos } = await import('../src/grelha.js');
 const { acaoDoClique } = await import('../src/clique.js');
 const { CORES_DAS_UCS } = await import('../src/aspeto.js');
 
@@ -25,7 +26,7 @@ const TAMANHOS = [[80, 24], [80, 40], [99, 29], [100, 30], [115, 33], [116, 34],
 
 test('568: os painéis enchem o ecrã, sem buracos nem sobreposições, em qualquer tamanho', () => {
     for (const [colunas, linhas] of TAMANHOS) for (const comConsola of [false, true]) for (const alvos of [0, 1, 5, 12, 40]) for (const horas of [0, 3, 9, 14]) for (let foco = 0; foco <= 8; foco++) {
-        const altura = linhas - 5, compacto = colunas < 100 || linhas < 30;
+        const altura = linhas - 3, compacto = colunas < 100 || linhas < 30;
         const filas = disporPaineis({ colunas, altura, compacto, comConsola, alvos, horas, foco });
         const onde = JSON.stringify({ colunas, linhas, comConsola, alvos, horas, foco, filas });
         assert.equal(filas.reduce((n, f) => n + f[0].altura, 0), altura, onde);
@@ -42,7 +43,7 @@ test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a lar
         assert.equal(ls.length, linhas);
         for (const l of ls) assert.equal([...l].length, colunas, `${id} ${colunas}×${linhas} painel ${foco}: «${l}»`);
         assert.match(ls.at(-1), foco ? /Tab painel seguinte.*Ctrl\+C sair/ : /Ctrl\+C sair/);
-        if (foco) { assert.match(ls[6], new RegExp(`${foco} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
+        if (foco) { assert.match(ls.find(l => l.includes('╭')), new RegExp(`${foco} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
     }
 });
 
@@ -53,15 +54,15 @@ test('568: o que o núcleo não sabe diz-se; nenhum painel inventa', () => {
     const semVagas = comPainel();
     semVagas.alvos[0].cadeira.escolhas[0].vagas = null;
     assert.equal(vagasDe(semVagas.alvos[0].cadeira), null);
-    assert.match(desenhar(semVagas), /TP2 +vagas sem dados/);
+    assert.match(desenhar(semVagas), /Vagas +sem dados/);
 });
 
 test('568: uma ligação que já acabou não passa por estar em direto', () => {
     const p = painelDeDemonstracao(porId('espera'));
     const q = desenhar(comPainel('espera', { aoVivo: { ...p.aoVivo, ativo: false, atualizadoEm: '2026-12-01T14:05:00' } }));
-    assert.match(q, /última 14:05/);
+    assert.match(q, /3 Ligação ─+ às 14:05 ─╮/);
     assert.match(q, /Ritmo +sem corrida/);
-    assert.doesNotMatch(q, /em direto|máximo/);
+    assert.doesNotMatch(q, /3 Ligação ─+ em direto|máximo/);
     assert.match(desenhar(comPainel('espera', { aoVivo: { ...p.aoVivo, ensaio: true } })), /3 Ligação ─+ ensaio/);
 });
 
@@ -79,18 +80,18 @@ test('568: as cadeiras da configuração veem-se antes de o agendador ter estado
 test('568: a etapa em curso vê-se na linha da cadeira, e só com a corrida viva', () => {
     const p = painelDeDemonstracao(porId('espera'));
     p.cadeiras[1].etapa = 'gravar';
-    assert.match(desenhar(juntarPainel(porId('espera'), p)), /02 ○ Programação II +a gravar/);
-    assert.match(desenhar(juntarPainel(porId('espera'), { ...p, aoVivo: { ...p.aoVivo, ativo: false } })), /02 ○ Programação II +em mira/);
+    assert.match(desenhar(juntarPainel(porId('espera'), p)), /○ PII .*a gravar/);
+    assert.match(desenhar(juntarPainel(porId('espera'), { ...p, aoVivo: { ...p.aoVivo, ativo: false } })), /○ PII .*em mira/);
 });
 
 test('568: na semana, o bloco enche-se quando a cadeira fica confirmada', () => {
     const { aulas } = painelDeDemonstracao(porId('espera')).semana;
-    const linhas = semanaComConfirmadas(aulas, 60, 20, [], new Set(['RC']));
+    const linhas = semanaEmBlocos(aulas, 60, 20, [], { confirmadas: new Set(['RC']) });
     const cheias = linhas.flatMap(l => l.partes).filter(p => p[4]);
     assert.ok(cheias.length > 0 && cheias.every(p => !/AL|PII|BD|SO/.test(p[0])));
-    assert.equal(cheias.filter(p => p[0] === '✓').length, 1);
+    assert.equal(cheias.filter(p => p[0].includes('✓')).length, 1, 'o ✓ vê-se uma vez, na linha do nome');
     const nove = Array.from({ length: 9 }, (_, i) => ({ dia: 'seg', inicio: `${String(8 + i).padStart(2, '0')}:00`, fim: `${String(9 + i).padStart(2, '0')}:00`, fixa: false, rotulo: `U${i} T1` }));
-    assert.equal(semanaComConfirmadas(nove, 60, 20, [], new Set(['U0'])).flatMap(l => l.partes).filter(p => p[4]).length, 0, 'a nona cadeira tem a cor da primeira: por confirmar, nenhuma se enche');
+    assert.equal(semanaEmBlocos(nove, 60, 20, [], { confirmadas: new Set(['U0']) }).flatMap(l => l.partes).filter(p => p[4] && /U\d/.test(p[0])).map(p => p[0].trim().slice(0, 2)).join(), 'U0', 'a nona cadeira tem a cor da primeira: só se enche a confirmada');
     const q = render(h(EcraEstado, { estado: comPainel('terminou-real'), colunas: 100, linhas: 30, vivas: VIVAS })).lastFrame();
     assert.ok(q.includes(`48;2;${[1, 3, 5].map(i => parseInt(CORES_DAS_UCS[0].slice(i, i + 2), 16)).join(';')}`), 'a cor cheia chega ao ecrã');
 });
@@ -100,7 +101,7 @@ test('568: a contagem em algarismos; a mais de um dia mostram-se os dias', () =>
     assert.equal(algarismos('sem hora'), null);
     assert.equal(algarismos(''), null);
     const q = desenhar({ ...comPainel(), contador: 'T-75d 20:28:00' });
-    assert.match(q, /dias e 20:28:00/);
+    assert.match(q, /dias[^]*e 20:28:00/);
     assert.match(desenhar({ ...comPainel(), contador: '' }), /--:--/);
     assert.match(desenhar({ ...comPainel(), contador: 'T-1234567:00:00' }), /1234567:00:00/, 'o que não cabe em algarismos escreve-se');
 });
@@ -117,7 +118,9 @@ test('568: o gráfico tem a largura pedida, os valores mais recentes à direita 
 test('569: a situação lê-se inteira em qualquer estado e tamanho; se não couber ao lado dos algarismos, vai para a borda ou o contador passa a texto', () => {
     for (const e of ESTADOS_DEMO.filter(x => x.situacao?.[0])) for (const [colunas, linhas] of TAMANHOS) {
         const q = desenhar(comPainel(e.id), { colunas, linhas });
-        assert.ok(q.includes(e.situacao[0]), `${e.id} ${colunas}×${linhas}: «${e.situacao[0]}»\n${q}`);
+        const situacao = e.situacao[0] === 'A aguardar a abertura' && e.contador.startsWith('T-') ? 'até à abertura' : e.situacao[0]; // R570: o rótulo dos algarismos já o diz
+        const dentro = painelDe(q, 'Hora H'), lido = `${dentro.titulo} ${dentro.linhas.map(l => l.replace(/[█]/gu, ' ')).join(' ')}`.replace(/\s+/gu, ' ');
+        assert.ok(situacao.split(' ').every(p => lido.includes(p)), `${e.id} ${colunas}×${linhas}: «${e.situacao[0]}»\n${q}`);
     }
 });
 
@@ -175,7 +178,7 @@ test('568: na app, as teclas escolhem, ampliam e desfazem, e as setas continuam 
         m.a.stdin.write('\r'); await esperar();
         assert.doesNotMatch(m.quadro(), /4 Semana/);
         m.a.stdin.write('\u001B[B'); await esperar();
-        assert.match(m.quadro(), /▌ 02 ○ Programação II/);
+        assert.match(m.quadro(), /▌○ PII /);
         m.a.stdin.write('\u001B'); await esperar(150);
         assert.match(m.quadro(), /4 Semana/);
         m.a.stdin.write('\u001B'); await esperar(150);
@@ -195,7 +198,7 @@ test('568: um clique num painel escolhe-o, o segundo amplia-o; numa cadeira esco
         assert.match(m.quadro(), /Mediana +81 ms/);
         m.a.stdin.write('\u001B'); await esperar(150);
         m.carregar(...centro('alvo:3')); await esperar();
-        assert.match(m.quadro(), /▌ 04/);
+        assert.match(m.quadro(), /▌○ RC /);
         m.carregar(...centro('controlo:d')); await esperar();
         assert.match(m.quadro(), /lido às/);
     } finally { m.a.unmount(); }
@@ -226,7 +229,7 @@ test('568: os textos do site chegam ao ecrã sem escapes nem controlos', () => {
     assert.doesNotMatch(JSON.stringify(limpo), /\\u001b|\\u0007/i);
     assert.equal(limpo.cadeiras[0].escolhas[0].vagas, 14, 'os números ficam números');
     assert.equal(limpo.aoVivo.ativo, true);
-    assert.equal(limpo.leitura, null);
+    assert.equal(limpo.leitura.cadeiras, 5);
 });
 
 // ---- os outros ecrãs, em painéis ----
@@ -257,19 +260,19 @@ test('568: as horas de cada dia contam uma vez o que duas aulas ocupam ao mesmo 
     assert.equal(minutosPorDia([]).length, 5);
 });
 
-test('568: as Configurações mostram a agenda e a prontidão do estado; sem estado ficam só os dois painéis de sempre', () => {
+test('568: as Configurações mostram a agenda e a prontidão do estado; sem estado dizem que não há dados', () => {
     const base = { credenciais: { utilizador: true, palavraPasse: true }, horaH: '16:46', comAutomacao: true, comTurmas: true, vagas: 'avisar', cursor: 0 };
     const estado = porId('espera');
     for (const [c, l] of [[100, 30], [116, 34], [160, 50]]) {
         const q = quadroDe(EcraConfiguracoes, { ...base, estado }, c, l);
         inteiro(q, c, l);
-        assert.match(q, /╭─ Agenda ─/); assert.ok(q.split('\n').findIndex(x => x.includes('╭─ Prontidão')) < 12, 'o painel da linha só ocupa o que precisa'); assert.match(q, /╭─ Prontidão ─/); assert.match(q, /inscrição simulada, nada é gravado/);
-        for (const p of estado.prontidao) assert.ok(q.includes(p.nome), p.nome);
+        assert.match(q, /╭─ Agenda ─/); assert.match(q, /╭─ Prontidão ─/); assert.match(q, /inscrição simulada/);
+        assert.match(painelDe(q, 'Prontidão').texto, /certas 6 de 6 Por resolver nenhuma/);
     }
-    assert.match(quadroDe(EcraConfiguracoes, { ...base, estado: { ...estado, modo: 'gravacao' }, modo: 'gravacao' }), /inscrição, com gravação real/);
-    assert.match(quadroDe(EcraConfiguracoes, { ...base, estado: { ...estado, horaH: '--:--', pontos: [] } }), /sem hora H/);
+    assert.match(quadroDe(EcraConfiguracoes, { ...base, estado: { ...estado, modo: 'gravacao' }, modo: 'gravacao' }), /inscrição com gravação real|gravação real/);
+    assert.match(quadroDe(EcraConfiguracoes, { ...base, horaH: '--:--', estado: { ...estado, horaH: '--:--', pontos: [] } }), /sem hora H/);
     const sem = quadroDe(EcraConfiguracoes, base);
-    inteiro(sem, 100, 30); assert.doesNotMatch(sem, /Agenda|Prontidão/);
+    inteiro(sem, 100, 30); assert.match(painelDe(sem, 'Prontidão').texto, /certas sem dados Por resolver sem dados/);
     for (let cursor = 0; cursor < 7; cursor++) assert.doesNotMatch(quadroDe(EcraConfiguracoes, { ...base, estado, cursor }), /…|││ {2}\p{L}/u, `cursor ${cursor}: texto cortado, ou com espaços a mais na quebra`);
 });
 
@@ -297,14 +300,14 @@ test('568: a proposta: a semana à esquerda, o que o «sim» muda por baixo, e a
     for (const [c, l] of [[100, 30], [116, 34], [160, 50]]) {
         const q = proposta({ cenariosVistos: cenarios, texto: 'si' }, c, l);
         inteiro(q, c, l);
-        for (const nome of ['Proposta', 'Ao guardar', 'Preferências', 'Cenários', 'Horas de aulas']) assert.ok(q.includes(`╭─ ${nome} ─`), nome);
-        assert.match(q, /si▏/, 'o que se escreve vê-se'); assert.match(q, /1 UC de fora: Química/); assert.match(q, /Horas de aulas ─+ 3 h 30 ─╮/); assert.match(q, /qua ─+ +livre/);
+        for (const nome of ['Proposta', 'Ao guardar', 'Preferências', 'Cenários', 'Horas por dia', 'Turmas']) assert.ok(q.includes(`╭─ ${nome} ─`), nome);
+        assert.match(q, /si▏/, 'o que se escreve vê-se'); assert.match(q, /1 UC de fora: Química/); assert.match(q, /Horas por dia ─+ 3 h 30 ─╮/); assert.match(q, /qua +─+ +livre/);
         assert.match(q, /◉ As preferências/); assert.match(q, /○ Sexta livre/);
     }
     assert.match(proposta({ cenariosVistos: cenarios, cenario: 'sexta' }), /◉ Sexta livre/, 'o cenário à vista é o marcado');
-    assert.doesNotMatch(proposta(), /Cenários/, 'sem outros cenários não há painel deles');
+    assert.equal(painelDe(proposta(), 'Cenários').texto.match(/[○◉]/gu).length, 1, 'sem outros cenários, só o das preferências');
     const muitos = proposta({ cenariosVistos: Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, rotulo: `Cenário número ${i} com um nome mesmo muito comprido`, mudancas: 'x' })) });
-    inteiro(muitos, 100, 30); assert.equal((muitos.match(/[○◉] /g) ?? []).length, 5, 'cinco linhas, com a das preferências'); assert.match(muitos, /Horas de aulas/);
+    inteiro(muitos, 100, 30); assert.equal((muitos.match(/[○◉] /g) ?? []).length + Number(/… mais (\d+) \(c\)/.exec(muitos)[1]), 13, 'os que não cabem contam-se'); assert.match(muitos, /Horas por dia/);
 });
 
 test('568: abaixo de 100×30 a proposta fica num só painel, com o campo do «sim» à vista', () => {
@@ -319,19 +322,18 @@ test('568: uma cadeira só se dá por confirmada quando está assegurada; simula
     const com = estados => ({ ...base, alvos: base.alvos.map((a, i) => ({ ...a, estado: estados[i] ?? 'em mira' })) });
     const semana = e => { const q = desenhar(e, { colunas: 140, linhas: 45 }).split('\n'); const i = q.findIndex(l => l.includes('4 Semana')); return { titulo: q[i], certos: q.slice(i + 1, i + 14).map(l => l.slice(0, 72)).join('\n').match(/✓/g)?.length ?? 0 }; };
     const nenhuma = semana(com(['simulado', 'incerto', 'falhado']));
-    assert.match(nenhuma.titulo, /0 de 5 confirmadas/); assert.equal(nenhuma.certos, 0);
+    assert.match(nenhuma.titulo, /1 de 5 simuladas/); assert.equal(nenhuma.certos, 0);
     const uma = semana(com(['em mira', 'assegurado']));
     assert.match(uma.titulo, /1 de 5 confirmadas/); assert.equal(uma.certos, 1, 'a segunda cadeira tem uma aula');
 });
 
-test('568: duas cadeiras com a mesma cor só enchem quando estão as duas confirmadas', () => {
+test('568: duas cadeiras com a mesma cor: só se enche o bloco da que está confirmada', () => {
     const dias = ['seg', 'ter', 'qua', 'qui', 'sex'];
     const aulas = Array.from({ length: 12 }, (_, i) => ({ dia: dias[i % 5], inicio: `${String(9 + 2 * Math.floor(i / 5)).padStart(2, '0')}:00`, fim: `${10 + 2 * Math.floor(i / 5)}:00`, fixa: false, rotulo: `U${i} T1` }));
-    const cheios = quais => semanaComConfirmadas(aulas, 100, 20, [], new Set(quais)).flatMap(l => l.partes).filter(p => p[4]).length;
+    const cheios = quais => semanaEmBlocos(aulas, 100, 20, [], { confirmadas: new Set(quais) }).flatMap(l => l.partes).filter(p => p[4]).length;
     const cores = CORES_DAS_UCS.length;
     assert.ok(cores < 12, 'há cores repetidas');
-    assert.equal(cheios(['U0']), 0); assert.equal(cheios([`U${cores}`]), 0);
-    assert.ok(cheios(['U0', `U${cores}`]) > 0);
+    assert.ok(cheios(['U0']) > 0); assert.equal(cheios(['U0', `U${cores}`]), cheios(['U0']) + cheios([`U${cores}`]));
 });
 
 test('568: as vagas de uma cadeira são as da turma com menos; o que não se conhece leva «?» e «sem dados», nunca um número', () => {
@@ -341,7 +343,7 @@ test('568: as vagas de uma cadeira são as da turma com menos; o que não se con
     const sem = juntarPainel(porId('espera'), { ...p, cadeiras: p.cadeiras.map(c => ({ ...c, escolhas: c.escolhas.map(x => ({ ...x, vagas: null })) })), aoVivo: { ...p.aoVivo, ligacao: { ...p.aoVivo.ligacao, ultimaMs: null, medianaMs: null } } });
     const q = desenhar(sem, { colunas: 140, linhas: 45 });
     assert.match(q, /Resposta +sem dados/); assert.doesNotMatch(q, /NaN|null|undefined/); assert.doesNotMatch(q, /\b0 ms/);
-    const linha = q.split('\n').find(l => / 02 /.test(l)); assert.match(linha, /\?/, 'vagas por ler');
+    const linha = q.split('\n').find(l => /○ PII /.test(l)); assert.match(linha, /em mira +– /, 'vagas por ler');
 });
 
 test('568: simuladas contam na contagem do ensaio, e um segundo de atraso no relógio assinala-se', () => {

@@ -49,8 +49,8 @@ const ECRAS = {
     estado: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 48 - 2 : 45 - 2, quadro: render(h(EcraEstado, { estado: espera, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
     detalhes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraDetalhes, { estado: espera, caminhos: {}, colunas, linhas })).lastFrame(), marca: '▌', fica: /Álgebra Linear/ }),
     turmas: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraTurmas, { modo: 'simulacao', hora: '14:32', proposta: { erro: null, grupos: GRUPOS, jaPreenchidas: 0 }, indice: 0, cursor: 1, marcadas: [], escolhas: [], colunas, linhas })).lastFrame(), marca: '❯', fica: /TP2/ }),
-    configuracoes: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas, linhas })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
-    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 64 + 2 : colunas - 2, quadro: render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
+    configuracoes: () => ({ colunas: 80 - 2, quadro: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 1, colunas: 80, linhas: 24 })).lastFrame(), marca: '❯', fica: /Modo|modo/ }),
+    paleta: (colunas = 100, linhas = 30) => ({ colunas: colunas >= 100 && linhas >= 30 ? 42 - 2 : colunas - 2, quadro: render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, mostrado: null }, colunas, linhas })).lastFrame(), marca: '▌', fica: /./ })
 };
 
 test('tema: o fundo de realce existe, vê-se do fundo do ecrã e todo o texto do tema tem 4,5:1 com ele', () => {

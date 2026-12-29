@@ -2,9 +2,9 @@
 // toca no DOM, não pede nada à rede e não guarda nada. Os textos são os da CLI (`cli/test/r559-demonstracao-do-site.test.js` compara cada ecrã com
 // o verdadeiro); as preferências, a grelha e os estados vêm dos próprios ficheiros dela. As UCs, as turmas e a conta são inventadas.
 import { PREFERENCIAS_INICIAIS, teclaNasPreferencias, linhasDasPreferencias } from '../../../cli/src/preferencias-do-ia.js';
-import { linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas, semanaComConfirmadas } from '../../../cli/src/grelha.js';
+import { coresPorSigla, linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas, semanaEmBlocos } from '../../../cli/src/grelha.js';
 import { ESTADOS_DEMO } from '../../../cli/src/dados-demo.js';
-import { juntarPainel, painelDeDemonstracao, turmasDe, vagasDe } from '../../../cli/src/dados-dos-paineis.js';
+import { POUCAS_VAGAS, contagemDaHoraH, juntarPainel, painelDeDemonstracao, passoFeito, semanaDoEstado, turmasDe, vagasDe } from '../../../cli/src/dados-dos-paineis.js';
 
 export const UTILIZADOR = 'aluno@exemplo.pt';
 export const DIA_H = '2027-02-03';
@@ -299,7 +299,7 @@ export function estadoDaCli(e) {
 
 // ── O desenho ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Uma linha é { partes: [texto, cor, forte?][] } e pode trazer `sel` (a linha escolhida), `toque` (a tecla que um toque nela dá) ou `fixa` (não
-// quebra). Há ainda { titulo, contagem }, { painel, nota, linhas }, { alvo: partes } (as quatro colunas de um alvo) e { colunas: [linhas, linhas] }.
+// quebra). Há ainda { titulo, contagem }, { painel, nota, linhas }, { alvo: partes } (as sete colunas de um alvo; `nomes`: os nomes delas), { conta, cor, lado } (o contador em grande) e { colunas: [linhas, linhas] }.
 const L = (...partes) => ({ partes: partes.map(p => (typeof p === 'string' ? [p, 'texto'] : p)) });
 const S = texto => L([texto, 'secundario']);
 const VAZIA = L('');
@@ -344,15 +344,24 @@ const DESENHOS = {
         ? [titulo('Gravação real'), L(['Gravação real ligada.', 'aviso']), L(['Agora é a sério: na hora H o sniper inscreve e grava na tua conta.', 'vermelho']), L(['Deixa o Mac ligado à corrente e com a tampa aberta até à hora H.', 'aviso']), S('Para voltar à simulação, corre o iA outra vez e diz «sim» quando ele a propuser.')]
         : [titulo('Gravação real'), L(['Faltou o «sim»: continua em simulação.', 'aviso'])]),
     estado: e => {
-        const s = estadoDaCli(e);
+        const s = estadoDaCli(e), { valor, rotulo, sub, cor } = contagemDaHoraH(s);
         const COR = { 'em mira': 'secundario', assegurado: 'sucesso', simulado: 'dados' };
-        return [L([` ${s.selo.texto} `, `selo-${s.selo.tom}`, true], '  ', [s.titulo, 'texto', true]), L([s.contador, 'dados', true]), S(s.subtitulo), VAZIA,
+        const semana = semanaDoEstado(s), cores = coresPorSigla(s.painel.semana.aulas);
+        const passou = !s.contador.startsWith('T-'), situacao = s.situacao[0] === 'A aguardar a abertura' && !passou ? '' : s.situacao[0];
+        return [L([` ${s.selo.texto} `, `selo-${s.selo.tom}`, true], '  ', [s.titulo, 'texto', true]), S(s.subtitulo),
             { colunas: [
-                [painel('1 Hora H', '', [L(`hoje · ${s.horaH}`), L(s.situacao[0]), S(s.situacao[1]), L(...[...s.pontos.map(p => [p.nome.trim(), p.feito]), ['H', !s.contador.startsWith('T-')]].flatMap(([nome, feito], i) => [i ? '   ' : '', [nome, feito ? 'marca' : 'secundario']]))])],
+                [painel('1 Hora H', '', [
+                    { conta: valor, cor: cor ?? 'texto', lado: [[rotulo, cor ?? 'texto', true], [sub[0], 'secundario'], [sub[1], 'secundario']].filter(l => l[0]) }, L(situacao),
+                    L(...[...s.pontos.map(p => [p.nome.trim(), p.feito]), ['H', passou]].flatMap(([nome, feito], i) => [i ? '   ' : '', [nome, feito ? 'marca' : 'secundario']]))])],
                 [painel('2 Prontidão', '6/6', s.prontidao.map(p => ({ ...L(['✓ ', 'sucesso'], p.nome), curta: true })))]
             ] },
-            painel('4 Semana', `${s.alvos.filter(a => a.estado === 'assegurado').length} de ${s.alvos.length} confirmadas`, semanaComConfirmadas(s.painel.semana.aulas, 68, 99, [], new Set(s.alvos.filter(a => a.estado === 'assegurado').map(a => a.cadeira.sigla))).map(l => ({ ...l, fixa: true }))),
-            painel('5 Alvos', s.contagem, s.alvos.map((a, i) => ({ alvo: [[`0${i + 1} `, 'secundario'], [`${a.simbolo} ${a.nome}`, a.simbolo === '○' ? 'texto' : COR[a.estado]], [a.estado, COR[a.estado]], [`${turmasDe(a.cadeira)} ${vagasDe(a.cadeira)}${vagasDe(a.cadeira) <= 5 ? ' ▲' : ''}`, 'secundario']] }))),
+            painel('4 Semana', semana.nota, [...semanaEmBlocos(s.painel.semana.aulas, 68, 99, [], semana.marcas).map(l => ({ ...l, fixa: true })), { ...L(...semana.legenda.flatMap(([sinal, nome]) => [`${sinal} `, [`${nome}   `, 'secundario']])), legenda: true }]),
+            painel('5 Alvos', s.contagem, [{ alvo: ['', '', 'cadeira', 'turma', 'etapa', 'estado', 'vagas'].map(t => [t, 'secundario']), nomes: true },
+                ...s.alvos.map(a => {
+                    const vagas = vagasDe(a.cadeira), poucas = vagas <= POUCAS_VAGAS && passoFeito(a) < 4, passo = passoFeito(a), cor = `uc${cores.get(a.cadeira.sigla)}`;
+                    return { alvo: [[a.simbolo, COR[a.estado]], [a.cadeira.sigla, cor, true], [a.nome, 'texto'], [turmasDe(a.cadeira), 'texto'], [`${'▰'.repeat(passo)}${'▱'.repeat(4 - passo)}`, passo ? cor : 'secundario'], [a.estado, COR[a.estado]], [`${vagas}${poucas ? ' ⚠' : ''}`, poucas ? 'aviso' : 'secundario']] };
+                }),
+                { ...L('▰', [' abrir, marcar, gravar, confirmar', 'secundario'], ['   ⚠', 'aviso'], [` ${POUCAS_VAGAS} vagas ou menos`, 'secundario']), legenda: true }]),
             painel('6 Registo', '', s.registo.slice(-5).map(r => L([`${r.hora}  `, 'secundario'], r.texto)))];
     }
 };
@@ -426,5 +435,14 @@ export function desenhar(e, { estreito = false } = {}) {
 
 /** O texto de cada linha, sem cores: para os testes e para quem usa um leitor de ecrã. */
 export function textoDe(linhas) {
-    return linhas.flatMap(l => (l.colunas ? l.colunas.flatMap(textoDe) : l.painel !== undefined ? [`${l.painel}${l.nota ? ` ${l.nota}` : ''}`, ...textoDe(l.linhas)] : l.titulo !== undefined ? [`${l.titulo}${l.contagem ? ` ${l.contagem}` : ''}`] : [(l.alvo ?? l.partes).map(p => p[0]).join(l.alvo ? ' ' : '')]));
+    return linhas.flatMap(l => {
+        if (l.colunas) return l.colunas.flatMap(textoDe);
+        if (l.painel !== undefined) return [`${l.painel}${l.nota ? ` ${l.nota}` : ''}`, ...textoDe(l.linhas)];
+        if (l.titulo !== undefined) return [`${l.titulo}${l.contagem ? ` ${l.contagem}` : ''}`];
+        if (l.conta !== undefined) return l.lado.map(p => p[0]); // o número está na CLI em algarismos de cinco linhas: compara-se à parte (`contadorDe`)
+        return [(l.alvo ?? l.partes).map(p => p[0]).join(l.alvo ? ' ' : '')];
+    });
 }
+
+/** O contador que o ecrã mostra em grande, se o mostra. @returns {string | null} */
+export const contadorDe = linhas => linhas.flatMap(l => (l.colunas?.flat() ?? [l]).flatMap(p => p.linhas ?? [])).find(l => l.conta !== undefined)?.conta ?? null;

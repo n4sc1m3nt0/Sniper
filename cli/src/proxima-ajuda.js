@@ -17,3 +17,6 @@ export function proximaAjuda({ porConfigurar = [], prontidao = [], comAutopiloto
     const lida = prontidao.length > 0 && prontidao.every(p => p.ok === true);
     return `${lida ? 'Tudo em ordem.' : 'Sem avisos por agora.'}${comAutopiloto ? ' Carrega em i para pedir ajuda.' : ''}`;
 }
+
+/** R570 (D504): a frase não sugere nada (tudo em ordem, ou sem avisos): o ecrã principal não gasta uma linha com ela. @param {string} frase */
+export const semSugestao = frase => /^(?:Tudo em ordem|Sem avisos por agora)\./.test(frase);

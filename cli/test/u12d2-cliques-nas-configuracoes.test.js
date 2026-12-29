@@ -71,7 +71,7 @@ test('clicar nas Credenciais ou na Automação (duas vezes) não abre nada: cont
     const a = await montar();
     for (const id of ['linha:0', 'linha:0', 'linha:3', 'linha:3']) {
         await a.clicar(id);
-        assert.match(a.instancia.lastFrame(), /Credenciais\s+utilizador/, id); // a lista das Configurações ainda à vista
+        assert.match(a.instancia.lastFrame(), /Utilizador.*Estado/, id); // a lista das Configurações ainda à vista
     }
     cleanup();
 });

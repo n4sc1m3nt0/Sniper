@@ -62,19 +62,19 @@ test('o nome «sniper» e a linha ━ do cabeçalho têm a cor de marca, no esta
     const quadros = {
         estado: estado(),
         ajuda: render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30 })).lastFrame(),
-        configuracoes: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 100, linhas: 30 })).lastFrame()
+        configuracoes: render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 80, linhas: 24 })).lastFrame()
     };
     for (const [nome, q] of Object.entries(quadros)) {
         assert.ok(coresDoNome(q).every(c => c === rgb(ASPETO.marca)), `${nome}: o nome`);
         const linha = coresDe(q, '━');
-        assert.ok(linha.length >= 90 && linha.every(c => c === rgb(ASPETO.marca)), `${nome}: a linha ━`);
+        assert.ok(linha.length >= (nome === 'configuracoes' ? 78 : 90) && linha.every(c => c === rgb(ASPETO.marca)), `${nome}: a linha ━`);
     }
 });
 
 test('a marca da linha selecionada (▌ no estado, ❯ nas Configurações) tem a cor de marca', () => {
     const e = ESTADOS_DEMO.find(x => x.alvos.length);
     assert.deepEqual([...new Set(coresDe(estado(e), '▌'))], [rgb(ASPETO.marca)]);
-    const c = render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, cursor: 1, colunas: 100, linhas: 30 })).lastFrame();
+    const c = render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, cursor: 1, colunas: 80, linhas: 24 })).lastFrame();
     assert.deepEqual([...new Set(coresDe(c, '❯'))], [rgb(ASPETO.marca)]);
 });
 
@@ -110,7 +110,7 @@ test('os títulos de secção (Alvos, Ajuda, Configurações, Turmas...) têm a 
     const quadros = {
         Alvos: estado(),
         Ajuda: render(h(EcraAjuda, { modo: 'simulacao', hora: '14:32', colunas: 100, linhas: 30 })).lastFrame(),
-        'Configurações': render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 100, linhas: 30 })).lastFrame()
+        'Configurações': render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, colunas: 80, linhas: 24 })).lastFrame()
     };
     for (const [titulo, q] of Object.entries(quadros)) {
         const linha = celulas(q).find(l => new RegExp(`(?:^|╭─ (?:\\d )?)\\s*${titulo} `).test(l.map(x => x.c).join('')));

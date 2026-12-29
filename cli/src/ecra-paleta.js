@@ -6,7 +6,7 @@ import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
 import { filtrarComandos, indiceValido, lerPesquisa, GRUPOS } from './paleta.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, quebrarEmLinhas } from './pecas.js';
 
 export const PALETA_VAZIA = Object.freeze({ texto: '', cursor: 0, indice: 0, confirmar: null, correr: null });
 const LINHAS_FIXAS = 8; // cabeçalho (2), linha em branco, COMANDOS, a pesquisa, a dica e o rodapé
@@ -42,13 +42,28 @@ export function colarNaPaleta(p, colado) {
     return novo === campo ? p : { texto: novo.t, cursor: novo.c, indice: 0, confirmar: null, correr: null };
 }
 
-/** O painel da direita nos ecrãs largos (R217, U6i): o comando escolhido com a descrição inteira, a quebrar linha em vez de cortada na lista. */
-function PainelDoComando({ comando, indice, total, argumentos }) {
-    return h(Painel, { nome: GRUPOS[comando.grupo], nota: `${indice + 1}/${total}`, largura: PAINEL_DA_DIREITA, cresce: true },
-        h(Text, { bold: true, color: T.texto, wrap: 'wrap' }, linhaDoComando(comando.nome, argumentos)),
-        h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, comando.descricao)),
-        ...(comando.cuidado ? [h(Box, { key: 'cuidado', marginTop: 1 }, h(Text, { color: T.aviso, wrap: 'wrap' }, comando.cuidado))] : []),
-        h(Box, { marginTop: 1 }, h(Text, { color: T.secundario, wrap: 'wrap' }, 'Enter corre-o aqui, dentro do sniper: vês o que ele escreve e podes responder-lhe.')));
+/** Os nomes alinhados: o que vem a seguir começa na mesma coluna em todas as linhas. */
+const colunaDoNome = achados => Math.max(...achados.map(c => c.nome.length)) + 1;
+
+/**
+ * Os ecrãs largos (R217, U6i; R570, D504, como na maquete): à esquerda a pesquisa e a lista, à direita o comando escolhido, com a descrição inteira, e como se corre.
+ */
+function PaletaEmPaineis({ paleta, achados, total, atual, argumentos, aConfirmar, colunas, altura, pesquisa }) {
+    const esq = Math.min(48, Math.max(38, Math.floor(colunas * 0.42))), dir = colunas - esq, i = dir - 4, c = achados[atual];
+    const lugares = altura - 4, inicio = Math.min(Math.max(0, atual - lugares + 1), Math.max(0, achados.length - lugares));
+    const campo = (nome, valor, cor = T.texto) => h(Text, { key: nome, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, nome.padEnd(13)), h(Text, { color: cor }, valor));
+    const descricao = quebrarEmLinhas(c.descricao, i), cuidado = c.cuidado ? quebrarEmLinhas(`⚠ ${c.cuidado}`, i) : [];
+    const doComando = Math.min(altura - 7, descricao.length + cuidado.length + (cuidado.length ? 1 : 0) + 6);
+    return h(Box, { key: 'corpo', height: altura, flexShrink: 0 },
+        h(Painel, { nome: 'Comandos', nota: `${achados.length} de ${total}`, largura: esq, altura, folga: 0 }, h(Box, { paddingX: 1 }, pesquisa), h(Text, null, ' '),
+            ...achados.slice(inicio, inicio + lugares).map((x, n) => { const sel = inicio + n === atual; return h(Box, { key: x.nome, paddingX: 1 }, h(Box, realce(sel), h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, sel ? '▌' : ' '), h(Text, { color: T.texto, bold: sel }, ` ${x.nome.padEnd(colunaDoNome(achados))}`), h(Text, { color: T.aviso }, x.cuidado ? '⚠ ' : '  '), h(Text, { color: T.secundario }, GRUPOS[x.grupo])))); })),
+        h(Box, { flexDirection: 'column', width: dir },
+            h(Painel, { nome: linhaDoComando(c.nome, argumentos), nota: `${atual + 1}/${achados.length}`, largura: dir, altura: doComando, tom: aConfirmar ? T.aviso : undefined },
+                ...descricao.map((l, n) => h(Text, { key: `d${n}`, color: T.texto }, l)), h(Text, { key: 'sp' }, ' '), ...(cuidado.length ? [...cuidado.map((l, n) => h(Text, { key: `a${n}`, color: T.aviso }, l)), h(Text, { key: 'sp2' }, ' ')] : []),
+                campo('Grupo', GRUPOS[c.grupo]), campo('Argumentos', argumentos.length ? argumentos.join(' ') : 'nenhum', argumentos.length ? T.texto : T.secundario),
+                campo('Confirmação', aConfirmar ? 'Enter outra vez corre o comando' : c.cuidado ? 'pede um segundo Enter' : 'não é necessária', c.cuidado ? T.aviso : T.secundario)),
+            h(Painel, { nome: 'Execução', largura: dir, altura: altura - doComando },
+                ...['O comando corre no próprio sniper.', 'A saída aparece em direto e aceita respostas.', 'Os argumentos escrevem-se a seguir ao nome.', 'Durante a execução, Esc interrompe o comando.'].slice(0, altura - doComando - 2).map(l => h(Text, { key: l, color: T.secundario, wrap: 'truncate-end' }, l)))));
 }
 
 /** @param {{ modo: string, hora?: string, paleta: { texto: string, cursor?: number, indice: number, confirmar?: string | null }, colunas: number, linhas: number, comDesenvolvimento?: boolean }} props */
@@ -60,25 +75,24 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
     const aConfirmar = paleta.confirmar ? achados.find(c => c.nome === paleta.confirmar) : null;
     const atual = indiceValido(paleta.indice, achados.length);
     const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && achados.length > 0; // R217 (U6i): duas colunas; sem resultados não há painel e fica uma só
-    const esq = largo ? colunas - PAINEL_DA_DIREITA : colunas;
-    const larguraEsq = esq - 2;
     const lugares = Math.max(1, linhas - LINHAS_FIXAS - (aConfirmar ? 1 : 0)); // à espera do segundo Enter, o aviso tem uma linha sua
     const inicio = Math.min(Math.max(0, atual - lugares + 1), Math.max(0, achados.length - lugares));
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
     const linhaDaLista = (chave, selecionada, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(selecionada), h(Text, { wrap: 'truncate-end' }, ...filhos)));
     const corpo = [
-        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Comandos', largura: larguraEsq })),
+        h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome: 'Comandos', largura: interior })),
         linha('pesquisa', h(Text, { color: T.texto }, `/ ${paleta.texto.slice(0, paleta.cursor ?? paleta.texto.length)}▏${paleta.texto.slice(paleta.cursor ?? paleta.texto.length)}`)),
         ...(achados.length
-            ? achados.slice(inicio, inicio + lugares).map((c, i) => linhaDaLista(c.nome, inicio + i === atual, h(Text, { color: T.marca }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.nome}`), h(Text, { color: c.cuidado ? T.aviso : T.secundario }, c.cuidado ? '  !' : ''), ...(largo ? [] : [h(Text, { color: T.secundario }, `  ${c.descricao}`)])))
+            ? achados.slice(inicio, inicio + lugares).map((c, i) => linhaDaLista(c.nome, inicio + i === atual, h(Text, { color: T.marca }, inicio + i === atual ? '▌' : ' '), h(Text, { color: T.texto, bold: inicio + i === atual }, ` ${c.nome.padEnd(colunaDoNome(achados))}`), h(Text, { color: T.aviso }, c.cuidado ? '⚠ ' : '  '), h(Text, { color: T.secundario }, c.descricao)))
             : [linha('nenhum', h(Text, { color: T.aviso }, 'Nenhum comando com esse texto.'))]),
-        ...(aConfirmar ? [linha('cuidado', h(Text, { color: T.aviso, bold: true }, `! ${aConfirmar.cuidado}`))] : []),
+        ...(aConfirmar ? [linha('cuidado', h(Text, { color: T.aviso, bold: true }, `⚠ ${aConfirmar.cuidado}`))] : []),
         linha('dica', aConfirmar
             ? h(Text, { color: T.aviso }, `Enter outra vez corre «${linhaDoComando(aConfirmar.nome, argumentos)}» · ↑↓ desiste`)
             : h(Text, { color: T.secundario }, '↑↓ escolhe · Enter corre · depois do nome, os argumentos · Esc fecha'))
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Corpo, { key: 'corpo', colunas, direita: largo ? h(PainelDoComando, { comando: achados[atual], indice: atual, total: achados.length, argumentos }) : null, elementos: corpo }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, 'Esc'), h(Text, { color: T.secundario }, ' fechar   '), h(Text, { color: T.marca }, 'Ctrl+C'), h(Text, { color: T.secundario }, ' sair   '), h(Text, { color: T.secundario }, 'o comando corre aqui dentro'))));
+        largo ? h(PaletaEmPaineis, { key: 'corpo', paleta, achados, total: filtrarComandos('', { comDesenvolvimento }).length, atual, argumentos, aConfirmar, colunas, altura: linhas - 3, pesquisa: corpo[1].props.children })
+            : h(Corpo, { key: 'corpo', colunas, elementos: corpo }),
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...[['↑↓', 'escolhe'], ['Enter', aConfirmar ? 'confirma' : 'corre'], ['Esc', 'fechar'], ['Ctrl+C', 'sair']].map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`))))));
 }

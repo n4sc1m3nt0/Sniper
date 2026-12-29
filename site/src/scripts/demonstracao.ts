@@ -2,8 +2,8 @@
 // tempo. As teclas só contam com o foco no terminal, para a página continuar a responder ao teclado como qualquer outra.
 import { inicio, tecla, espera, passar, desenhar, irPara, etapaDe } from '../demonstracao/motor.mjs';
 
-type Parte = [texto: string, cor: string, forte?: boolean, bloco?: number, cheio?: boolean];
-interface Linha { partes?: Parte[]; painel?: string; nota?: string; linhas?: Linha[]; titulo?: string; contagem?: string; alvo?: Parte[]; colunas?: Linha[][]; sel?: boolean; toque?: string; dias?: string[]; fixa?: boolean; curta?: boolean }
+type Parte = [texto: string, cor: string, forte?: boolean, bloco?: number, cheio?: boolean | 'curso'];
+interface Linha { partes?: Parte[]; painel?: string; nota?: string; linhas?: Linha[]; titulo?: string; contagem?: string; alvo?: Parte[]; nomes?: boolean; legenda?: boolean; conta?: string; cor?: string; lado?: Parte[]; colunas?: Linha[][]; sel?: boolean; toque?: string; dias?: string[]; fixa?: boolean; curta?: boolean }
 interface Botao { nome: string; tecla: string }
 
 const raiz = document.querySelector<HTMLElement>('[data-demonstracao]');
@@ -17,7 +17,7 @@ if (raiz) {
     let relogio: number | undefined;
 
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
-    const pedaco = ([texto, cor, forte, bloco, cheio]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}${bloco === undefined ? '' : ` f f-${bloco}${cheio ? ' cheio' : ''}`}`, texto);
+    const pedaco = ([texto, cor, forte, bloco, cheio]: Parte) => criar(forte ? 'b' : 'span', `c-${cor}${bloco === undefined ? '' : ` f f-${bloco}${texto === '▌' ? ' barra' : ''}${cheio === 'curso' ? ' curso' : cheio ? ' cheio' : ''}`}`, texto);
     const botao = (classe: string, acao: string) => { const b = criar('button', classe) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
 
     const linha = (l: Linha): HTMLElement => {
@@ -32,8 +32,14 @@ if (raiz) {
             return d;
         }
         if (l.titulo !== undefined) { const t = criar('p', 'l-titulo'); t.append(criar('b', 'c-marca', l.titulo)); if (l.contagem) t.append(criar('b', 'c-texto', l.contagem)); return t; }
-        if (l.alvo) { const a = criar('p', 'l-alvo'); a.append(...l.alvo.map(pedaco)); return a; }
-        const classe = `l${l.sel ? ' sel' : ''}${l.fixa ? ' fixa' : ''}${l.curta ? ' curta' : ''}`;
+        if (l.conta !== undefined) { // R570: o contador, em grande, com a legenda ao lado
+            const d = criar('div', 'l-conta'), lado = criar('div');
+            lado.append(...(l.lado ?? []).map(p => { const n = criar('p'); n.append(pedaco(p)); return n; }));
+            d.append(criar('b', `c-${l.cor}`, l.conta), lado);
+            return d;
+        }
+        if (l.alvo) { const a = criar('p', `l-alvo${l.nomes ? ' l-nomes' : ''}`); a.append(...l.alvo.map(pedaco)); return a; }
+        const classe = `l${l.sel ? ' sel' : ''}${l.fixa ? ' fixa' : ''}${l.curta ? ' curta' : ''}${l.legenda ? ' legenda' : ''}`;
         const partes = l.partes ?? [];
         if (l.toque) { const b = botao(`${classe} l-toque`, l.toque); b.append(...partes.map(pedaco)); return b; }
         const p = criar('p', classe);

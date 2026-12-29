@@ -66,7 +66,7 @@ test('o resumo a cor usa as cores do tema: marca no nome e na próxima ação, u
     const linhas = cor.split('\n');
     const de = texto => linhas.find(l => semCor(l).includes(texto)) ?? '';
     assert.ok(de('✔ Álgebra').includes(rgb(ASPETO.sucesso)), 'feito: sucesso');
-    assert.ok(de('▲ 1 incerta').includes(rgb(ASPETO.aviso)), 'incerto: aviso');
+    assert.ok(de('⚠ 1 incerta').includes(rgb(ASPETO.aviso)), 'incerto: aviso');
     assert.ok(de('Próxima ação:').includes(rgb(ASPETO.marca)), 'a próxima ação: marca');
     assert.ok(de('Registo:').includes(rgb(ASPETO.secundario)), 'o registo: cinzento de apoio');
     assert.ok(resumoComCor(pedido(FALHOU)).split('\n').find(l => semCor(l).includes('✖ Física')).includes(rgb(ASPETO.vermelho)), 'falhou: vermelho');

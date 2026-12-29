@@ -1,6 +1,7 @@
 // R569 (D503): só o Ctrl+C sai, à segunda vez e de qualquer ecrã; e o que se desenha em várias linhas usa só células inteiras, pintadas também no fundo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { comBlocos } from './ajudas/paineis.js';
 import { createElement as h } from 'react';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -192,36 +193,37 @@ test('os algarismos têm cinco linhas só de células inteiras, todas com a mesm
 
 test('o gráfico: uma linha com oito níveis, ou várias só de células inteiras; o máximo enche e o mínimo vê-se', () => {
     assert.deepEqual(grafico([1, 4, 8], 5), ['  ▁▄█']);
-    assert.deepEqual(grafico([0, 50, 100], 4, 4), ['   █', '   █', '  ██', ' ███']);
+    assert.deepEqual(grafico([0, 50, 100], 4, 4), ['   █', '  ██', '  ██', ' ███']);
     assert.deepEqual(grafico([9, 1, 2], 2, 2), [' █', '██'], 'só cabem os mais recentes');
     assert.deepEqual(grafico([], 3), ['   ']);
 });
 
 const rgb = cor => cor.slice(1).match(/../g).map(x => parseInt(x, 16)).join(';');
-test('no ecrã, cada █ tem o fundo da sua cor, para o espaço entre linhas não o cortar', async () => {
+test('no ecrã, os algarismos e as barras são células pintadas, nunca um «█» por cima de um fundo: não há blocos por trás (R570)', async () => {
     const e = ESTADOS_DEMO.find(x => x.id === 'espera'), estado = juntarPainel(e, painelDeDemonstracao(e));
     for (const [colunas, linhas, foco, zoom] of [[100, 30, 0, false], [140, 45, 0, false], [80, 24, 0, false], [100, 30, 3, true]]) {
         const a = render(h(EcraEstado, { estado, colunas, linhas, foco, zoom, vivas: TECLAS_VIVAS }));
         try {
-            let frente = '', fundo = '', vistos = 0;
+            let frente = '', fundo = '', pintadas = 0;
             for (const p of a.lastFrame().split('\n').filter(l => !/[▁▂▃▄▅▆▇]/.test(l)).join('\n').split(/(\u001B\[[0-9;]*m)/)) {
                 const m = /^\u001B\[([34]8);2;([\d;]+)m$/.exec(p);
                 if (m) { if (m[1] === '38') frente = m[2]; else fundo = m[2]; } else if (/^\u001B\[49m$/.test(p)) fundo = '';
-                else if (/[█▌]/.test(p) && frente !== rgb(T.marca)) { vistos++; assert.equal(fundo, frente, `${colunas}×${linhas}: «${p}»`); }
+                else { assert.ok(!/█/.test(p) && (!/▌/.test(p) || frente === rgb(T.marca)), `${colunas}×${linhas}: «${p}»`); if (/^ +$/.test(p) && [T.texto, T.dados].map(rgb).includes(fundo)) pintadas++; }
             }
-            assert.ok(vistos > 5, `${colunas}×${linhas}: há blocos para ver`);
+            assert.ok(pintadas > 5, `${colunas}×${linhas}: há células pintadas`);
         } finally { a.unmount(); }
     }
 });
 
 test('com largura, os algarismos são os largos; a ligação sem respostas ainda não inventa extremos', () => {
     const e = ESTADOS_DEMO.find(x => x.id === 'espera'), estado = juntarPainel(e, painelDeDemonstracao(e));
+    const blocos = () => { const a = render(h(EcraEstado, { estado, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS })); const q = comBlocos(a.lastFrame(), T.texto); a.unmount(); return q; };
     const ver = mais => { const a = render(h(EcraEstado, { estado: { ...estado, ...mais }, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS })); const q = semCor(a.lastFrame()); a.unmount(); return q; };
     const conta = /([\d:]+)$/.exec(estado.contador)[1];
-    assert.ok(algarismos(conta, 2).every(l => ver().includes(l.trimEnd())), 'pontos de duas colunas');
-    assert.match(ver(), /Extremos +\d+ a \d+ ms/);
+    assert.ok(algarismos(conta, 2).every(l => blocos().includes(l.trimEnd())), 'pontos de duas colunas');
+    assert.match(ver(), /Entre +\d+ e \d+ ms/);
     const painel = structuredClone(estado.painel); delete painel.aoVivo.ligacao.minimaMs; delete painel.aoVivo.ligacao.maximaMs;
-    assert.match(ver({ painel }), /Extremos +sem dados/);
+    assert.match(ver({ painel }), /Entre +sem dados/);
     assert.doesNotMatch(ver({ painel }), /NaN|undefined/);
 });
 

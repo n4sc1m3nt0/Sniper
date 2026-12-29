@@ -42,6 +42,6 @@ export function valorDeForcarCor(profundidade) {
 export const SIMBOLOS = Object.freeze({
     feito: '✔',
     falhou: '✖',
-    incerto: '▲',
+    incerto: '⚠',
     porFazer: '○'
 });

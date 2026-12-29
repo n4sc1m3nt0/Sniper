@@ -3,13 +3,14 @@
 // filho (`--listar`, lançado uma só vez, só depois do «sim»), da escolha das UCs e do Esc, como o ensaio e o configurar. O `--listar` entra no site real mas só lê a lista
 // e não escreve nada. Com as UCs escolhidas (I4b-2b) o fluxo lança o mesmo script com `--ucs` (a proposta e o diff, que escreve só a config.proposto.json), mostra o diff e,
 // só com o «sim» escrito, lança `--aplicar` (escreve o config.json com cópia da versão anterior). A CLI nunca lê nem escreve o config.json: quem o faz é o script (regra 2). O texto vem do site: já limpo.
-import { linhasEmGrelha, linhasDosDetalhes, resumoDasMudancas } from './grelha.js';
-import { createElement as h, useEffect, useReducer, useRef } from 'react';
+import { DE_FORA, avisosDaProposta, coresPorSigla, horasCurtas, linhasEmGrelha, linhasDosDetalhes, poucas, resumoDasMudancas, semanaEmBlocos, turmasSemHorario } from './grelha.js';
+import { createElement as h, Fragment, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, usePaste } from 'ink';
 import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, PAINEL_DA_DIREITA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
+import { caber } from './paineis.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, Interruptor, Medidor, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar, resumoDaProntidaoDoIA } from './autopiloto.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
@@ -195,7 +196,6 @@ function Docentes({ docentes, escolha, cursor, interior, espaco }) {
 }
 
 const maiuscula = s => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
-const colunasDaProposta = interior => interior - PAINEL_DA_DIREITA - 2;
 const SINAL_DO_DIFF = { '+': ['+', T.sucesso], '-': ['-', T.aviso], '~': ['~', T.dados] };
 const DIAS_DA_SEMANA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 const emMinutos = hora => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
@@ -207,26 +207,115 @@ export const minutosPorDia = aulas => DIAS_DA_SEMANA.filter((d, i) => i < 5 || a
 });
 const emHoras = m => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
 
-/** R568 (D502): ao lado da proposta, nos ecrãs largos: com que critérios foi feita, as outras combinações e as horas de cada dia. Só para ver: as teclas são as do rodapé. */
-function paineisDaProposta({ proposta, preferencias, cenarios, cenario }) {
-    const painel = (nome, nota, cresce, linhas) => h(Painel, { key: nome, nome, nota, largura: PAINEL_DA_DIREITA, cresce }, ...linhas);
-    const par = (nome, valor, cor = T.texto) => h(Box, { key: nome, justifyContent: 'space-between' }, h(Text, { color: T.secundario }, nome), h(Text, { color: cor, wrap: 'truncate-end' }, valor));
-    const sim = v => (v ? ['sim', T.sucesso] : ['não', T.secundario]);
-    const p = preferencias, horas = minutosPorDia(proposta.aulas), maior = Math.max(...horas.map(d => d[1]), 1);
-    return [
-        painel('Preferências', '', false, [
-            par('Dias livres', p.livres.join(', ') || 'nenhum'), par('Aulas', { qualquer: 'tanto faz', manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' }[p.periodo]), par('Almoço livre', ...sim(p.almoco)),
-            par('Evitar buracos', ...sim(p.buracos)), par('Mesmo edifício', ...sim(p.edificio)), par('Horas por dia', !p.horas || p.horas === 'qualquer' ? 'tanto faz' : `até ${p.horas}`)
-        ]),
-        ...(cenarios.length ? [painel('Cenários', 'c muda', false, [{ id: null, rotulo: 'As preferências' }, ...cenarios].slice(0, 5).map((c, i) =>
-            h(Text, { key: i, wrap: 'truncate-end', color: T.texto }, h(Text, { color: (c.id ?? null) === cenario ? T.sucesso : T.secundario }, (c.id ?? null) === cenario ? '◉ ' : '○ '), c.rotulo)))] : []),
-        painel('Horas de aulas', emHoras(horas.reduce((n, d) => n + d[1], 0)), true, horas.map(([dia, m]) => h(Text, { key: dia, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, `${dia} `),
-            h(Text, { color: T.dados }, '█'.repeat(Math.ceil(m / maior * 14))), h(Text, { color: T.linha }, '─'.repeat(14 - Math.ceil(m / maior * 14))), h(Text, { color: m ? T.texto : T.sucesso }, m ? `  ${emHoras(m)}` : '  livre'))))
+const texto = (t, cor = T.texto, mais = {}) => h(Text, { color: cor, ...mais }, t);
+const numaLinha = (chave, ...filhos) => h(Text, { key: chave, wrap: 'truncate-end' }, ...filhos.map((f, i) => h(Fragment, { key: i }, f)));
+const nasPontas = (nome, valor) => h(Box, { key: nome, justifyContent: 'space-between' }, texto(nome), typeof valor === 'string' ? texto(valor, T.dados) : valor);
+
+/** O que se mede de um horário: dias sem aulas, horas de intervalo entre aulas e manhãs com aulas. @param {{ dia: string, inicio: string, fim: string }[]} aulas */
+export function medidasDoHorario(aulas) {
+    const porDia = minutosPorDia(aulas).slice(0, 5);
+    const furos = porDia.reduce((n, [dia, ocupado]) => {
+        const doDia = aulas.filter(a => a.dia === dia);
+        return ocupado ? n + Math.max(...doDia.map(a => emMinutos(a.fim))) - Math.min(...doDia.map(a => emMinutos(a.inicio))) - ocupado : n;
+    }, 0);
+    return { livres: porDia.filter(d => !d[1]).length, furos, manhas: porDia.filter(([dia]) => aulas.some(a => a.dia === dia && emMinutos(a.inicio) < 12 * 60)).length };
+}
+
+function PainelDosCenarios({ proposta, cenarios, cenario, largura, altura }) {
+    const m = medidasDoHorario(proposta.aulas), i = largura - 4;
+    const lista = [{ id: null, rotulo: 'As preferências', mudancas: '' }, ...cenarios], lugares = altura - 2;
+    const escolhido = Math.max(0, lista.findIndex(c => (c.id ?? null) === cenario));
+    const grupo = (c, n, quantas) => {
+        const atual = n === escolhido;
+        return [h(Box, { key: n, ...(atual ? { backgroundColor: T.selecao } : {}) }, numaLinha('r', texto(atual ? '◉ ' : '○ ', atual ? T.marca : T.secundario), texto(c.rotulo.padEnd(i - 2), T.texto, { bold: atual }))),
+            ...(atual ? [numaLinha(`${n}a`, texto('  dias livres  ', T.secundario), texto(String(m.livres))), numaLinha(`${n}c`, texto('  intervalos   ', T.secundario), texto(m.furos ? emHoras(m.furos) : 'nenhum', m.furos > 120 ? T.aviso : T.texto)),
+                numaLinha(`${n}b`, texto('  manhãs       ', T.secundario), h(Medidor, { valor: m.manhas, maximo: 5, largura: 5, cor: T.dados }), texto(`  ${m.manhas} de 5`))]
+                : quebrarEmLinhas(c.mudancas, i - 2).slice(0, quantas).map((l, k) => numaLinha(`${n}${k}`, texto(`  ${l}`, T.secundario))))];
+    };
+    // O que cada cenário muda em duas linhas, em uma, ou só o nome; se nem assim couberem todos, os que faltam contam-se.
+    const dispor = quantas => lista.map((c, n) => grupo(c, n, quantas)), altos = g => g.reduce((x, l) => x + l.length, 0);
+    const grupos = [2, 1, 0].map(dispor).find(g => altos(g) <= lugares) ?? dispor(0), faltam = Math.max(0, altos(grupos) - lugares + (altos(grupos) > lugares ? 1 : 0));
+    const de = faltam ? Math.max(0, Math.min(escolhido, faltam)) : 0, vistos = faltam ? grupos.slice(de, de + lista.length - faltam) : grupos;
+    return h(Painel, { nome: 'Cenários', nota: cenarios.length ? 'c muda' : '', largura, altura }, ...vistos.flat(), ...(faltam ? [numaLinha('mais', texto(`… mais ${faltam} (c)`, T.secundario))] : []));
+}
+
+function PainelDasPreferencias({ preferencias: p, largura, altura }) {
+    return h(Painel, { nome: 'Preferências', largura, altura },
+        nasPontas('Almoço livre', h(Interruptor, { ligado: p.almoco })), nasPontas('Evitar intervalos', h(Interruptor, { ligado: p.buracos })), nasPontas('Mesmo edifício', h(Interruptor, { ligado: p.edificio })),
+        nasPontas('Período', { qualquer: 'qualquer', manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' }[p.periodo]), nasPontas('Dias livres', p.livres.join(', ') || 'qualquer'),
+        nasPontas('Horas por dia', !p.horas || p.horas === 'qualquer' ? 'qualquer' : `até ${p.horas}`));
+}
+
+function PainelDasHoras({ aulas, largura, altura }) {
+    const horas = minutosPorDia(aulas), maior = Math.max(...horas.map(d => d[1]), 8 * 60), n = largura - 17;
+    return h(Painel, { nome: 'Horas por dia', nota: emHoras(horas.reduce((x, d) => x + d[1], 0)), largura, altura },
+        ...horas.map(([dia, m]) => numaLinha(dia, texto(`${dia}  `, T.secundario), h(Medidor, { valor: m, maximo: maior, largura: n, cor: T.dados }), texto(m ? `  ${emHoras(m)}` : '  livre', m ? T.texto : T.sucesso))));
+}
+
+const corDaTurma = (cores, t) => (cores.has(t.sigla) ? CORES_DAS_UCS[cores.get(t.sigla)] : T.texto);
+/** A tabela das turmas, com os nomes das colunas; as barras comparam as vagas com as da turma que tem mais. */
+function PainelDasTurmas({ proposta, escolhida, largura, altura }) {
+    const { turmas, fora = [] } = proposta, i = largura - 4, cores = coresPorSigla(proposta.aulas);
+    const maior = (valores, minimo, maximo) => Math.min(maximo, Math.max(minimo, ...valores.map(v => [...v].length)));
+    const sigla = maior([...turmas, ...fora].map(t => t.sigla), 3, 7) + 1, turma = maior(turmas.map(t => t.codigo), 5, 8) + 2, planos = maior(turmas.map(t => t.planosB.join(', ')), 7, 16);
+    const barra = i >= 70 ? 12 : 6, uc = Math.max(8, i - 2 - sigla - turma - barra - 9 - planos), mais = Math.max(1, ...turmas.map(t => t.vagas ?? 0));
+    const linhas = [
+        ...turmas.map((t, n) => {
+            const sel = n === escolhida, poucasVagas = poucas(t);
+            return h(Box, { key: `t${n}`, ...(sel ? { backgroundColor: T.selecao } : {}) }, numaLinha('l', texto(sel ? '▌ ' : '  ', T.marca), texto(caber(t.sigla, sigla), corDaTurma(cores, t), { bold: true }), texto(`${caber(t.uc, uc - 1)} `, T.texto, { bold: sel }), texto(caber(t.codigo, turma), T.texto, { bold: true }),
+                h(Medidor, { valor: t.vagas ?? 0, maximo: mais, largura: barra, cor: poucasVagas ? T.aviso : corDaTurma(cores, t) }), texto(`${String(t.vagas ?? '–').padStart(4)}${poucasVagas ? ' ⚠ ' : '   '}`, poucasVagas ? T.aviso : T.texto), '  ', texto(caber(t.planosB.join(', ') || 'nenhum', planos), t.planosB.length ? T.secundario : T.aviso)));
+        }),
+        ...fora.map((f, n) => numaLinha(`f${n}`, '  ', texto(caber(f.sigla, sigla), T.secundario), texto(`${caber(f.uc, uc - 1)} `, T.secundario), texto(f.motivo, T.aviso)))
     ];
+    const lugares = altura - 3, { inicio, fim, acima, abaixo } = linhas.length <= lugares ? { inicio: 0, fim: linhas.length, acima: 0, abaixo: 0 } : janelaEmTorno(linhas.length, escolhida, lugares);
+    const cadeiras = new Set([...turmas, ...fora].map(t => t.uc)).size, escondidas = acima + abaixo;
+    return h(Painel, { nome: 'Turmas', nota: escondidas ? `mais ${escondidas} · ↑↓` : `${cadeiras} ${cadeiras === 1 ? 'cadeira' : 'cadeiras'}`, largura, altura },
+        numaLinha('colunas', texto(`  ${caber('', sigla)}${caber('cadeira', uc)}${caber('turma', turma)}${caber('vagas', barra + 9)}plano B`, T.secundario)), ...linhas.slice(inicio, fim));
+}
+
+function PainelDaTurma({ proposta, turma, largura, altura }) {
+    const doRotulo = proposta.aulas.filter(a => a.rotulo === `${turma.sigla} ${turma.codigo}`), nome = n => n.padEnd(11);
+    const quando = doRotulo.map(a => `${a.dia} ${horasCurtas(a.inicio, a.fim)}`).join(' · ');
+    return h(Painel, { nome: turma.uc, nota: `turma ${turma.codigo}`, largura, altura },
+        numaLinha('aulas', texto(nome('Aulas'), T.secundario), texto(quando || 'sem horário publicado', quando ? T.texto : T.aviso)),
+        numaLinha('vagas', texto(nome('Vagas'), T.secundario), texto(turma.vagas === null ? 'sem dados' : String(turma.vagas), poucas(turma) ? T.aviso : T.texto), texto(poucas(turma) ? '   ⚠ risco de esgotar' : '', T.aviso)),
+        numaLinha('plano', texto(nome('Plano B'), T.secundario), texto(turma.planosB.join(' → ') || 'nenhum', turma.planosB.length ? T.texto : T.aviso)));
+}
+
+/**
+ * R570 (D504): a proposta nos ecrãs largos, como na maquete: a semana, as turmas, a turma escolhida e o que se guarda; à direita os cenários, as preferências e as horas de cada
+ * dia. O campo do «sim» e os avisos têm sempre lugar: quem cede linhas é a semana e a lista das turmas (que se percorre com ↑↓).
+ */
+function PropostaEmPaineis({ proposta, preferencias, cenarios, cenario, escolhida = 0, horaH, guardar, comMudancas, colunas, altura }) {
+    const d = colunas >= 116 ? 42 : 36, e = colunas - d, i = e - 4, { turmas, aulas, alternam = [], fora = [] } = proposta;
+    const n = Math.min(escolhida, turmas.length - 1), semHorario = turmasSemHorario(proposta);
+    const avisos = [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...avisosDaProposta(proposta).filter(l => !proposta.fora?.length || !DE_FORA.test(l))].flatMap(l => quebrarEmLinhas(l, i));
+    const doGuardar = guardar.length + 2, livre = altura - doGuardar;
+    const simples = semanaEmBlocos(aulas, i, Infinity, alternam), dupla = semanaEmBlocos(aulas, i, Infinity, alternam, { folgada: true });
+    const marcas = [aulas.some(a => a.fixa) ? '* já inscrito' : '', alternam.length ? '⇄ semanas alternadas' : ''].filter(Boolean);
+    const folgada = dupla.length + 2 + (marcas.length ? 1 : 0) + turmas.length + fora.length + 3 + 5 + (avisos.length ? avisos.length + 2 : 0) <= livre, semanaInteira = folgada ? dupla : simples;
+    const choca = semanaInteira.some(l => l.partes.some(p => p[0].startsWith('⚠')));
+    const lista = turmas.length + fora.length + 3, aSemana = semanaInteira.length + 2 + (marcas.length ? 1 : 0);
+    const dosAvisos = avisos.length ? Math.min(avisos.length, livre - aSemana - lista >= avisos.length + 2 ? avisos.length : 2) + 2 : 0;
+    const paraDois = livre - dosAvisos, daLista = Math.min(lista, Math.max(6, paraDois - aSemana)), sobra = paraDois - aSemana - daLista;
+    const doPormenor = sobra >= 5 ? sobra : 0, daSemana = paraDois - daLista - doPormenor;
+    const linhasDaSemana = semanaEmBlocos(aulas, i, daSemana - 2 - (marcas.length ? 1 : 0), alternam, { folgada });
+    const visiveis = avisos.length <= dosAvisos - 2 ? avisos : [...avisos.slice(0, dosAvisos - 3), `… mais ${avisos.length - dosAvisos + 3} linhas de avisos (tecla d)`];
+    const dosCenarios = Math.min(6 + cenarios.length * 3, Math.max(8, altura - 15)), dasPreferencias = 8, // as horas de cada dia ficam sempre à vista
+         dasHoras = altura - dosCenarios - dasPreferencias;
+    return h(Box, { key: 'proposta', height: altura, flexShrink: 0 },
+        h(Box, { flexDirection: 'column', width: e }, h(Painel, { nome: 'Proposta', ia: true, nota: horaH ?? (choca ? '⚠ com sobreposições' : 'sem sobreposições'), largura: e, altura: daSemana }, ...pintar(linhasDaSemana, 's', 0),
+            ...(marcas.length ? [numaLinha('marcas', texto(`    ${marcas.join('   ')}`, T.secundario))] : [])),
+            h(PainelDasTurmas, { proposta, escolhida: n, largura: e, altura: daLista }),
+            doPormenor ? h(PainelDaTurma, { proposta, turma: turmas[n], largura: e, altura: doPormenor }) : null,
+            dosAvisos ? h(Painel, { nome: 'Atenção', tom: T.aviso, largura: e, altura: dosAvisos }, ...visiveis.map((l, k) => numaLinha(k, texto(l, T.aviso)))) : null,
+            h(Painel, { nome: comMudancas ? 'Ao guardar' : 'Configuração', ia: true, tom: 'ia', largura: e, altura: doGuardar, folga: 0 }, ...guardar)),
+        h(Box, { flexDirection: 'column', width: d }, h(PainelDosCenarios, { proposta, cenarios, cenario, largura: d, altura: dasHoras >= 4 ? dosCenarios : altura - dasPreferencias }), h(PainelDasPreferencias, { preferencias, largura: d, altura: dasPreferencias }),
+            dasHoras >= 4 ? h(PainelDasHoras, { aulas, largura: d, altura: dasHoras }) : null));
 }
 
 /** A proposta do iA: as turmas (o texto do núcleo), o diff e, só se há mudanças, o campo do «sim». */
-function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null, aoLado = false }) {
+function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null, aoLado = null }) {
     const { diff } = proposta;
     const pedirHora = horaHPorPedir({ fase: 'proposta', proposta, horaManual }); // Beta D4
     const comSim = simDaProposta({ fase: 'proposta', proposta, horaManual });
@@ -237,19 +326,17 @@ function Proposta({ proposta, texto, cursor, interior, espaco, horaManual = null
     const fim = pedirHora ? [ // Beta D4: a lista ainda não tem datas; o aluno escreve a hora H (ou deixa como está)
         linha('sem-hora', T.aviso, 'A lista ainda não diz quando abrem as inscrições.'),
         ...(horaManual?.erro ? [linha('hora-erro', T.vermelho, horaManual.erro)] : []),
-        campo('pedido-hora', 'Hora H (AAAA-MM-DD HH:MM; Enter vazio deixa como está):')
-    ] : comSim ? [vazia('sp-sim'), ...(emGrelha ? [] : [linha('copia', T.secundario, 'A versão anterior da configuração fica guardada em configs/anteriores/.')]), campo('pedido', 'Escreve sim e carrega em Enter para guardar a configuração:')]
-        : sobreposicoesPorAceitar({ fase: 'proposta', proposta }) ? [vazia('sp-sob'), campo('pedido-sob', 'Escreve sim e carrega em Enter para aceitar estas sobreposições:')] // Beta D7
+        campo('pedido-hora', aoLado ? 'Hora H (AAAA-MM-DD HH:MM; vazio mantém):' : 'Hora H (AAAA-MM-DD HH:MM; Enter vazio deixa como está):')
+    ] : comSim ? [vazia('sp-sim'), ...(emGrelha ? [] : [linha('copia', T.secundario, 'A versão anterior da configuração fica guardada em configs/anteriores/.')]), campo('pedido', `Escreve sim e carrega em Enter para guardar${aoLado ? '' : ' a configuração'}:`)]
+        : sobreposicoesPorAceitar({ fase: 'proposta', proposta }) ? [vazia('sp-sob'), campo('pedido-sob', aoLado ? 'Escreve sim e Enter para aceitar as sobreposições:' : 'Escreve sim e carrega em Enter para aceitar estas sobreposições:')] // Beta D7
         : diff?.estado === 'igual' ? [linha('igual', T.dados, 'A configuração já tem isto: nada a escrever.')]
         : diff?.estado === 'indisponivel' ? [linha('indisp', T.aviso, 'Não foi possível comparar com a configuração. Nada foi escrito; a proposta ficou guardada à parte.')]
         : [linha('nada', T.dados, 'Nada foi escrito: a configuração não foi alterada e nada foi inscrito.')];
     if (emGrelha) {
         const resumo = mudancas ? resumoDasMudancas(diff) : comSim ? 'Ao guardar: muda a hora H' : null;
-        if (aoLado) { // R568: no ecrã largo, o que o «sim» muda e o campo dele têm painel próprio
-            const guardar = [...pintar(resumo ? quebrarEmLinhas(maiuscula(resumo.replace(/^Ao guardar: /, '')), colunasDaProposta(interior)).map(t => ({ partes: [[t, 'texto']] })) : [], 'ag'), ...fim.filter(no => !String(no.key).startsWith('sp-'))];
-            return [h(Titulo, { key: 'titulo', nome: 'Proposta', ia: true, cresce: true }),
-                ...pintar(linhasEmGrelha({ proposta, largura: colunasDaProposta(interior), espaco: espaco - 1 - guardar.length, horaH, quebrar: t => quebrarEmLinhas(t, colunasDaProposta(interior)) }), 'pg'),
-                h(Titulo, { key: 'guardar', nome: comSim ? 'Ao guardar' : 'Configuração', ia: true }), ...guardar];
+        if (aoLado) { // R568, R570: no ecrã largo, cada coisa tem o seu painel
+            const frase = resumo ? quebrarEmLinhas(maiuscula(resumo.replace(/^Ao guardar: /, '')), aoLado.colunas - 48) : [];
+            return h(PropostaEmPaineis, { key: 'proposta', proposta, horaH, comMudancas: comSim, guardar: [...frase.slice(0, 3).map((l, k) => linha(`g${k}`, T.texto, l)), ...fim.filter(no => !String(no.key).startsWith('sp-'))], ...aoLado });
         }
         return [titulo('Proposta', interior), ...pintar(linhasEmGrelha({ proposta, largura: interior - 2, espaco: espaco - 1 - fim.length, horaH, resumo, quebrar: t => quebrarEmLinhas(t, interior - 2) }), 'pg'), ...fim];
     }
@@ -360,7 +447,7 @@ function Fim({ fim, registo, interior, espaco }) {
  *   registo?: string[], fim?: { codigo?: number | null, sinal?: string | null, erro?: string } | null, ucs?: { codigo: string, nome: string }[], marcadas?: Set<string>, posicao?: number,
  *   nota?: string | null, proposta?: ReturnType<typeof resumoDaProposta> | null, aplicado?: ReturnType<typeof resumoDoAplicar> | null, fotograma?: number, semMovimento?: boolean }} props
  */
-export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = null, cenariosVistos = [], posCenario = 0, escolhaDocentes = new Map(), posDocente = 0, modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
+export function EcraAutopiloto({ posTurma = 0, posDetalhe = 0, prontidao = null, cenario = null, cenariosVistos = [], posCenario = 0, escolhaDocentes = new Map(), posDocente = 0, modo, hora, colunas, linhas, fase, bloqueio = null, texto = '', cursor = texto.length, registo = [], fim = null, ucs = [], marcadas = new Set(), posicao = 0, nota = null, preferencias = PREFERENCIAS_INICIAIS, proposta = null, aplicado = null, fotograma = 0, semMovimento = false, manual = [], modoEnv = null, modoFeito = null, auto = null, conta = null, armado = null, detalhes = false, horaManual = null }) {
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
     const espaco = Math.max(1, linhas - LINHAS_FIXAS);
@@ -384,6 +471,7 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
                         : campoDasSobreposicoes ? [['Enter', 'aceita (só com sim)'], ['Esc', 'volta']]
                         : campoDoSim || campoDoModo ? (campoDoArmar ? [['Enter', 'arma (só com sim)'], ['Esc', 'volta']] : campoDaAuto ? [['Enter', 'instala (só com sim)'], ['Esc', 'volta']] : [['Enter', 'guarda (só com sim)'], ['Esc', 'volta']]) : [['Esc', 'volta']]), ['Ctrl+C', 'sair']];
     if (fase === 'feito' && aplicado?.escrito && texto === '' && !auto?.aCorrer) teclas.splice(teclas.length - 1, 0, ['r', 'prontidão']); // R526 (item 8)
+    if (fase === 'proposta' && comSemana(proposta) && colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS && proposta.turmas.length > 1) teclas.splice(teclas.length - 1, 0, ['↑↓', 'cadeira']); // R570
     if (fase === 'proposta' && cenariosVistos.length && texto === '') teclas.splice(teclas.length - 1, 0, ['c', 'cenários']); // R526 (item 2)
     if (fase === 'proposta' && comSemana(proposta) && texto === '') teclas.splice(teclas.length - 1, 0, ['d', 'detalhes']); // R560 (D488)
     if (fase === 'proposta' && proposta?.docentes?.length && texto === '') teclas.splice(teclas.length - 1, 0, ['p', 'docentes']); // R526 (item 1)
@@ -399,13 +487,13 @@ export function EcraAutopiloto({ posDetalhe = 0, prontidao = null, cenario = nul
                 : fase === 'docentes' && proposta ? Docentes({ docentes: proposta.docentes ?? [], escolha: escolhaDocentes, cursor: posDocente, interior, espaco })
                     : fase === 'preferencias' ? Preferencias({ preferencias, interior })
                     : fase === 'a-propor' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'iA · a propor', inicio: 'A ler as UCs escolhidas…' })
-                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual, aoLado })
+                        : fase === 'proposta' && proposta ? Proposta({ proposta, texto, cursor, interior, espaco, horaManual, aoLado: aoLado ? { preferencias, cenarios: cenariosVistos, cenario, escolhida: posTurma, colunas, altura: linhas - 3 } : null })
                             : fase === 'a-aplicar' ? ALer({ registo, fotograma, semMovimento, interior, nome: 'iA · a guardar', inicio: 'A escrever a configuração…' })
                                 : fase === 'feito' && aplicado ? Feito({ aplicado, interior, modoEnv, modoFeito, texto, cursor, auto, proposta, conta, armado })
                                     : Fim({ fim, registo, interior, espaco });
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Corpo, { key: 'corpo', colunas, largo: aoLado, direita: aoLado ? paineisDaProposta({ proposta, preferencias, cenarios: cenariosVistos, cenario }) : null, elementos: corpo }),
+        aoLado ? corpo : h(Corpo, { key: 'corpo', colunas, elementos: corpo }),
         h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...teclas.map(([tecla, nome]) => h(Tecla, { key: tecla, tecla, texto: nome })))));
 }
 
@@ -423,7 +511,7 @@ export function avisoDeSaidaDoIA({ fase, auto }) {
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
 export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoEscolher, rodaRef = null, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
-    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null, escolhaDocentes: new Map(), posDocente: 0, cenario: null, cenariosVistos: [], posCenario: 0, posDetalhe: 0 });
+    const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null, escolhaDocentes: new Map(), posDocente: 0, cenario: null, cenariosVistos: [], posCenario: 0, posDetalhe: 0, posTurma: 0 });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
     e.current.comRelogio = ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento;
@@ -458,7 +546,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         const s = e.current;
         const resumo = fim?.erro || fim?.sinal ? null : resumoDaProposta(s.registo);
         if (resumo?.cenarios?.length) s.cenariosVistos = resumo.cenarios; // R526 (item 2): a lista fica para depois de escolher um
-        if (resumo && resumo.linhas.length) { s.proposta = resumo; s.horaManual = null; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
+        if (resumo && resumo.linhas.length) { s.proposta = resumo; s.posTurma = 0; s.horaManual = null; s.texto = ''; s.cursor = 0; s.fase = 'proposta'; } else s.fase = 'fim'; // sem texto da proposta: recusa do agendador ou erro (o Fim diz qual)
     });
     const escrever = () => lancarFase('a-aplicar', ['--aplicar', ...(e.current.horaManual?.valor ? ['--hora-h', e.current.horaManual.valor] : [])], fim => {
         const s = e.current;
@@ -556,6 +644,11 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
             redesenhar();
             return;
         }
+        if (s.fase === 'proposta' && (chave.upArrow || chave.downArrow) && comSemana(s.proposta)) { // R570: a turma de que se veem as aulas, as vagas e o plano B
+            s.posTurma = Math.min(s.proposta.turmas.length - 1, Math.max(0, s.posTurma + (chave.downArrow ? 1 : -1)));
+            redesenhar();
+            return;
+        }
         if (s.fase === 'proposta' && s.texto === '' && entrada === 'c' && !chave.ctrl && !chave.meta && s.cenariosVistos.length) { s.fase = 'cenarios'; s.posCenario = 0; redesenhar(); return; }
         if (s.fase === 'detalhes') { // R560
             if (chave.return) s.fase = 'proposta';
@@ -607,6 +700,6 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         rodaRef.current = passo => { if (FASES_COM_LISTA.has(e.current.fase)) aoTecla('', passo < 0 ? { upArrow: true } : { downArrow: true }); };
         return () => { rodaRef.current = null; };
     });
-    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente, cenario, cenariosVistos, posCenario, prontidao, posDetalhe } = e.current;
-    return h(EcraAutopiloto, { posDetalhe, prontidao, cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente, cenario, cenariosVistos, posCenario, prontidao, posDetalhe, posTurma } = e.current;
+    return h(EcraAutopiloto, { posTurma, posDetalhe, prontidao, cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
 }

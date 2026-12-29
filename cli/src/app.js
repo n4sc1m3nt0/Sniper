@@ -12,7 +12,7 @@ import { useDadosAoVivo } from './ao-vivo.js';
 import { INTERVALO_DA_CONSOLA_MS } from './consola.js';
 import { Paineis, disporPaineis, horasDaSemana, lugaresDosAlvos } from './paineis.js';
 import { juntarPainel, painelDeDemonstracao } from './dados-dos-paineis.js';
-import { Selo, Cabecalho, TrilhoContext, SinalDoIAContext, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas.js';
+import { Cabecalho, TrilhoContext, SinalDoIAContext, SituacaoContext, quebrarEmLinhas, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS, COMPACTO_COLUNAS, COMPACTO_LINHAS } from './pecas.js';
 import { EcraAjuda } from './ecra-ajuda.js';
 import { EcraDetalhes, alvosVisiveis } from './ecra-detalhes.js';
 import { EcraBoasVindas, EcraArranque, TOTAL_PAGINAS_DE_BOAS_VINDAS } from './ecra-arranque.js';
@@ -28,7 +28,7 @@ import { FluxoAutopiloto, ECRAS_MANUAIS } from './ecra-autopiloto.js';
 import { FluxoConfigurar } from './ecra-configurar.js';
 import { credenciaisCompletas } from './credenciais.js';
 import { passosDoOnboarding, porConfigurar, linhaDoPrimeiroPasso } from './onboarding.js';
-import { proximaAjuda } from './proxima-ajuda.js';
+import { proximaAjuda, semSugestao } from './proxima-ajuda.js';
 import { FluxoAutomacao } from './ecra-automacao.js';
 import { sinalDoIA } from './automacao.js';
 import { bloqueioDoEnsaio } from './ensaio.js';
@@ -85,7 +85,7 @@ export function teclasDoRodape({ janela, vivas, compacto = false, comAlvos = fal
     const largo = lista => lista.reduce((n, [t, nome]) => n + t.length + 1 + nome.length + 2, -2) + (escondidas.length ? escondidas.join(' ').length + 17 : 0);
     let teclas = monta(existentes);
     for (const sai of ['↑↓', 'r', 'c']) if (largo(teclas) > largura) teclas = teclas.filter(([t]) => t !== sai); // R207 e beta E3: sem lugar saem o `↑↓` e depois a `c` (a ajuda `?` diz as duas); a saída nunca se corta por causa delas
-    return { teclas, escondidas };
+    return { teclas, escondidas, entre: largo(teclas) + teclas.length - 1 <= largura ? 3 : 2 }; // R570: três espaços entre as teclas, quando cabem
 }
 
 /** Beta, decisão 22: os alvos do guia do dia D; uma leitura que falha (ou não há leitor) dá «sem alvos», e o guia diz «uma hora antes» sem hora. */
@@ -102,8 +102,8 @@ const AVISO_DAS_ESCONDIDAS = ' só fora da hora H';
  * R496 (G-24): a versão no fim do rodapé (`v2.1.0-beta.N`), para comparar com a do site, porque o sniper é local e não avisa de versões
  * novas. Só quando cabe depois das teclas: nunca lhes tira lugar. Devolve o texto a desenhar, ou `null`.
  */
-export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova = null }) {
-    const ocupado = teclas.reduce((n, [t, nome], i) => n + (i ? 2 : 0) + t.length + 1 + nome.length, 0) + (escondidas.length ? 2 + escondidas.join(' ').length + AVISO_DAS_ESCONDIDAS.length : 0);
+export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova = null, entre = 2 }) {
+    const ocupado = teclas.reduce((n, [t, nome], i) => n + (i ? entre : 0) + t.length + 1 + nome.length, 0) + (escondidas.length ? 2 + escondidas.join(' ').length + AVISO_DAS_ESCONDIDAS.length : 0);
     // R497 (D414): com uma versão nova, ela e o comando que a instala; sem lugar, só ela; e só depois a atual.
     const candidatos = [...(versaoNova ? [[`↑ v${versaoNova}: sniper atualizar`, true], [`↑ v${versaoNova}`, true]] : []), ...(versao ? [[`v${versao}`, false]] : [])];
     const achado = candidatos.find(([texto]) => ocupado + 2 + texto.length <= largura);
@@ -111,9 +111,9 @@ export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova
 }
 
 function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, versao = '', versaoNova = null }) {
-    const { teclas, escondidas } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura });
-    const marca = versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova });
-    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
+    const { teclas, escondidas, entre } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura });
+    const marca = versaoNoRodape({ entre, teclas, escondidas, largura, versao, versaoNova });
+    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
     return marca ? h(Box, { flexGrow: 1 }, h(Box, { flexGrow: 1 }, linha), h(Text, { color: marca.nova ? T.aviso : T.secundario }, `  ${marca.texto}`)) : linha;
 }
@@ -131,19 +131,35 @@ export function escolherAlvo(estado, nome, passo) {
     return estado.alvos[Math.min(estado.alvos.length - 1, Math.max(0, de + passo))].nome;
 }
 
-function Veredicto({ estado }) {
-    return [
-        h(Box, { key: 'selo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, null, h(Selo, { tom: estado.selo.tom, texto: estado.selo.texto }), '  ', h(Text, { bold: true, color: T.texto }, estado.titulo)),
-            h(Text, { bold: true, color: T.texto }, estado.contador)),
-        h(Box, { key: 'sub', paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, estado.subtitulo))
-    ];
+/**
+ * R570 (D504): o cabeçalho tem duas linhas e já traz o veredicto. Por baixo só fica o que pede atenção: o título que não coube, a explicação de um aviso ou de uma falha,
+ * a sugestão do iA e o que falta configurar. Com tudo em ordem não há nada a dizer, e os painéis ficam com as linhas.
+ * @returns {{ nota: string, linhas: any[] }} `nota`: a explicação, quando cabe no próprio cabeçalho
+ */
+function mensagensDoEstado({ estado, colunas }) {
+    const interior = colunas - 2, comTitulo = interior >= 98, calmo = estado.selo.tom === 'sucesso' && estado.modo !== 'gravacao'; // em gravação real, o que vai acontecer diz-se sempre
+    const direita = (estado.modo === 'gravacao' ? 15 : 11) + 3 + 8 + (estado.contador.length + 3);
+    const livre = interior - direita - 2 - (6 + 2 + estado.selo.texto.length + 2 + (estado.demonstracao ? 16 : 0) + 6);
+    const cabeTitulo = comTitulo && estado.titulo.length + 2 <= livre, cabeNota = cabeTitulo && estado.titulo.length + 5 + estado.subtitulo.length <= livre;
+    const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
+    const explicar = !cabeNota && !(calmo && (cabeTitulo || !comTitulo && estado.titulo === 'Pronto para a hora H'));
+    const frase = explicar ? quebrarEmLinhas([cabeTitulo ? '' : `${estado.titulo}${/[.:!?]$/.test(estado.titulo) ? '' : '.'}`, estado.subtitulo].filter(Boolean).join(' '), interior).slice(0, 2) : [];
+    const cor = estado.selo.tom === 'vermelho' ? T.vermelho : estado.selo.tom === 'aviso' ? T.aviso : T.texto;
+    return {
+        nota: cabeNota ? estado.subtitulo : '',
+        linhas: [
+            ...frase.map((f, i) => linha(`sub${i}`, h(Text, { color: cor }, f))),
+            ...(estado.ajudaDoIA && !semSugestao(estado.ajudaDoIA) ? [linha('ia', h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, estado.ajudaDoIA))] : []),
+            ...(estado.porConfigurar?.length ? [linha('porConfigurar', h(Text, { bold: true, color: T.texto }, 'Por configurar  '), ...estado.porConfigurar.flatMap((x, i) => [
+                i ? '   ' : '', h(Text, { key: `c${i}`, color: T.aviso }, '○ '), h(Text, { key: `n${i}`, color: T.texto }, x.nome), h(Text, { key: `d${i}`, color: T.secundario }, ` ${x.detalhe}`)]))] : [])
+        ]
+    };
 }
 
 /** Os controlos do painel 7: a tecla, o nome e o que se sabe de cada um. Só entram as teclas vivas; o que está ligado ou desligado abre-se pelas Configurações. */
 export function controlosDoEstado({ estado, vivas = TECLAS_VIVAS, automacao = false }) {
     const diaria = estado.painel?.verificacaoDiaria, falta = estado.porConfigurar?.length ?? 0;
-    const ligado = sim => (sim ? { valor: '━● ligado', tom: 'sucesso' } : { valor: '●━ desligado', tom: 'secundario' });
+    const ligado = sim => ({ valor: sim ? '━● ligado' : '●━ desligado', ligado: Boolean(sim) });
     const soFora = estado.janela ? { valor: 'só fora da hora H', tom: 'aviso' } : null;
     const todos = [
         { tecla: 'e', nome: 'Ensaio', ...(soFora ?? { valor: 'sem gravar' }) },
@@ -157,10 +173,10 @@ export function controlosDoEstado({ estado, vivas = TECLAS_VIVAS, automacao = fa
     return todos.filter(c => vivas.has(c.tecla));
 }
 
-/** O que cabe no ecrã principal: por cima dos painéis, o cabeçalho (2), o veredicto (2), a linha do iA e a do que falta configurar; por baixo, o rodapé. */
+/** O que cabe no ecrã principal: por cima dos painéis, o cabeçalho (2) e o que pede atenção; por baixo, o rodapé. */
 function medidasDoEstado({ estado, colunas, linhas, comConsola, foco, zoom }) {
     const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
-    const altura = linhas - 5 - (estado.ajudaDoIA ? 1 : 0) - (estado.porConfigurar?.length ? 1 : 0);
+    const altura = linhas - 3 - mensagensDoEstado({ estado, colunas }).linhas.length;
     return { compacto, filas: disporPaineis({ colunas, altura, compacto, comConsola, alvos: estado.alvos.length, horas: horasDaSemana(estado.painel?.semana?.aulas), foco, zoom }) };
 }
 
@@ -178,12 +194,12 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
     const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
     const alvos = posicaoAbsoluta(refs.alvos.current), rodape = posicaoAbsoluta(refs.rodape.current), dosControlos = posicaoAbsoluta(refs.controlos.current);
     const alturaDe = n => filas.flat().find(p => p.n === n)?.altura ?? 0;
-    const { teclas } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2 });
+    const { teclas, entre } = teclasDoRodape({ janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2 });
     return [
         ...[...refs.paineis].flatMap(([n, no]) => { const p = posicaoAbsoluta(no); return p ? [{ id: `painel:${n}`, ...p }] : []; }),
         ...(alvos && alturaDe(5) ? regioesDosAlvos({ indices: alvosVisiveis(estado.alvos, lugaresDosAlvos(alturaDe(5)), estado.selecionado).visiveis.map(a => estado.alvos.indexOf(a)), x: alvos.x, y: alvos.y, largura: alvos.largura }) : []),
         ...(dosControlos ? controlos.slice(0, Math.max(0, alturaDe(7) - 2)).map((c, i) => ({ id: `controlo:${c.tecla}`, x: dosControlos.x, y: dosControlos.y + i, largura: dosControlos.largura, altura: 1 })) : []),
-        ...(rodape && !foco ? regioesDoRodape({ teclas, x: rodape.x, y: rodape.y, largura: rodape.largura }) : [])
+        ...(rodape && !foco ? regioesDoRodape({ teclas, entre, x: rodape.x, y: rodape.y, largura: rodape.largura }) : [])
     ];
 }
 
@@ -197,16 +213,13 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
     useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
     if (pequeno) return h(PequenoDemais, { colunas, linhas });
-    const sozinho = filas.length === 1 && filas[0].length === 1;
+    const sozinho = filas.length === 1 && filas[0].length === 1, { nota, linhas: mensagens } = mensagensDoEstado({ estado, colunas });
     return h(Box, raizDoEcra({ colunas, linhas }),
-        ...Cabecalho({ estado, interior: colunas - 2 }),
-        ...Veredicto({ estado }),
-        ...(estado.ajudaDoIA ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, estado.ajudaDoIA)))] : []),
-        ...(estado.porConfigurar?.length ? [h(Box, { key: 'porConfigurar', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.texto }, 'Por configurar  '), ...estado.porConfigurar.flatMap((x, i) => [
-            i ? '   ' : '', h(Text, { key: `c${i}`, color: T.aviso }, '○ '), h(Text, { key: `n${i}`, color: T.texto }, x.nome), h(Text, { key: `d${i}`, color: T.secundario }, ` ${x.detalhe}`)])))] : []),
+        ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
+        ...mensagens,
         ...Paineis({ filas, foco, refs, estado, consola, controlos }),
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, foco
-            ? h(Text, { wrap: 'truncate-end' }, ...TECLAS_DO_FOCO(sozinho).map(([k, nome], i) => h(Text, { key: k }, i ? '  ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
+            ? h(Text, { wrap: 'truncate-end' }, ...TECLAS_DO_FOCO(sozinho).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
             : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, versao, versaoNova }))));
 }
 
@@ -502,5 +515,5 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
-    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, vista()))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
+    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, vista())))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

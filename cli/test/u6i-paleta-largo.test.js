@@ -15,19 +15,20 @@ const COMANDOS = filtrarComandos('');
 const limpo = quadro => semMoldura(quadro.replace(/\u001B\[[0-9;]*m/gu, ''));
 const linhasDe = quadro => limpo(quadro).split('\n');
 const coluna = (quadro, palavra) => { const l = linhasDe(quadro).find(x => x.includes(palavra)); return l ? l.indexOf(palavra) : -1; };
-const esquerda = quadro => linhasDe(quadro).map(l => l.slice(0, 71)).join('\n');
-const direita = quadro => linhasDe(quadro).map(l => l.slice(71)).join(' ').replace(/\s+/gu, ' ');
+const esquerda = quadro => linhasDe(quadro).map(l => l.slice(0, 44)).join('\n');
+const direita = quadro => linhasDe(quadro).map(l => l.slice(44)).join(' ').replace(/\s+/gu, ' ');
 const desenhar = (paleta = {}, colunas = 100, linhas = 30) => render(h(EcraPaleta, { modo: 'simulacao', hora: '14:32', paleta: { texto: '', indice: 0, ...paleta }, colunas, linhas })).lastFrame();
 
 test('paleta larga (100×30): o painel do grupo fica à direita com o comando escolhido e a descrição inteira', () => {
     const q = desenhar({ indice: 3 });
     const c = COMANDOS[3];
     const grupo = GRUPOS[c.grupo];
-    assert.ok(coluna(q, grupo) >= 71, 'painel na coluna da direita');
-    assert.match(direita(q), new RegExp(`${grupo} +4/${COMANDOS.length}`, 'u'));
+    assert.ok(coluna(q, 'Execução') > 40, 'painel na coluna da direita');
+    assert.match(direita(q), new RegExp(`Grupo +${grupo}`, 'u'));
+    assert.match(direita(q), new RegExp(`4/${COMANDOS.length}`, 'u'));
     assert.ok(direita(q).includes(c.comando), 'o comando no painel');
     assert.ok(direita(q).includes(c.descricao), 'a descrição inteira, a quebrar linha');
-    assert.ok(direita(q).includes('Enter corre-o aqui'));
+    assert.ok(direita(q).includes('O comando corre no próprio sniper'));
     assert.ok(coluna(q, 'COMANDOS') < 5, 'a lista à esquerda');
 });
 
@@ -38,12 +39,12 @@ test('paleta larga: a lista da esquerda só tem os nomes; a descrição vê-se s
     for (const c of COMANDOS.slice(1)) assert.ok(!limpo(q).includes(c.descricao), `a descrição de ${c.nome} só aparece quando escolhido`);
 });
 
-test('paleta larga: o painel segue o cursor; o aviso do segundo Enter fica à esquerda e o painel mostra o cuidado', () => {
+test('paleta larga: o painel segue o cursor; o aviso do segundo Enter e o cuidado ficam no painel da execução', () => {
     assert.ok(direita(desenhar({ indice: 1 })).includes(COMANDOS[1].descricao));
     const i = COMANDOS.findIndex(c => c.nome === 'agendar');
     const q = desenhar({ texto: 'agendar', indice: 0, confirmar: 'agendar' });
     assert.ok(i >= 0);
-    assert.match(esquerda(q).replace(/\s+/gu, ' '), /Enter outra vez corre/u);
+    assert.match(direita(q), /Enter outra vez corre/u);
     assert.ok(direita(q).includes(COMANDOS[i].cuidado));
 });
 

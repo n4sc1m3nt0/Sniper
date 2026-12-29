@@ -1,5 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { opcaoEscolhida } from './ajudas/paineis.js';
+const semCores = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
 import { EventEmitter } from 'node:events';
 import { mkdtempSync, readFileSync, writeFileSync, statSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -124,21 +126,21 @@ async function nasVagas(extra = {}) {
     const premir = async (...teclas) => { for (const t of teclas) { a.stdin.write(t); await esperar(t === '\u001B' ? 120 : 40); } };
     await esperar();
     await premir('c', '\u001B[B', '\u001B[B', '\u001B[B', '\u001B[B', '\u001B[B');
-    return { premir, gravados, quadro: () => lido(a.lastFrame()) };
+    return { premir, gravados, quadro: () => lido(a.lastFrame()), escolhida: () => opcaoEscolhida(semCores(a.lastFrame())) };
 }
 
 test('549: das Configurações abre-se, grava-se com o «sim», e volta-se à linha já com o valor novo', async () => {
     const m = await nasVagas();
-    assert.match(m.quadro(), /❯ Vagas +depois da hora H: só avisar/u);
+    assert.equal(m.escolhida(), 'Vagas'); assert.match(m.quadro(), /Depois da hora H só avisar/u);
     await m.premir('\r');
     assert.match(m.quadro(), /continua à procura de vaga nela durante 7 dias/u);
     await m.premir('\u001B[B', '\r', 's', 'i', 'm');
     assert.deepEqual(m.gravados, []);
     await m.premir('\r');
     assert.deepEqual(m.gravados, ['inscrever']);
-    assert.match(m.quadro(), /❯ Vagas +depois da hora H: inscrever-me/u);
+    assert.equal(m.escolhida(), 'Vagas'); assert.match(m.quadro(), /Depois da hora H inscrever-me/u);
     await m.premir('\r', '\u001B');
-    assert.match(m.quadro(), /❯ Vagas/u, 'o Esc volta às Configurações');
+    assert.equal(m.escolhida(), 'Vagas', 'o Esc volta às Configurações');
     assert.equal(m.gravados.length, 1);
 });
 
@@ -148,7 +150,7 @@ test('549: no ecrã das vagas as teclas são todas dele: um `q` ou um `?` a meio
 
 test('549: sem configuração, sem quem a grave ou perto da hora H, a linha diz porquê e não abre', async () => {
     const perto = ESTADOS_DEMO.find(e => e.janela);
-    for (const [extra, texto] of [[{ lerDepoisDaHoraH: () => null }, /Vagas +indisponível/u], [{ gravarDepoisDaHoraH: undefined }, /Vagas +indisponível/u], [{ lerDepoisDaHoraH: () => { throw new Error('x'); } }, /Vagas +indisponível/u], ...(perto ? [[{ ler: () => perto }, /Vagas +perto da hora H/u]] : [])]) {
+    for (const [extra, texto] of [[{ lerDepoisDaHoraH: () => null }, /Depois da hora H indisponível/u], [{ gravarDepoisDaHoraH: undefined }, /Depois da hora H indisponível/u], [{ lerDepoisDaHoraH: () => { throw new Error('x'); } }, /Depois da hora H indisponível/u], ...(perto ? [[{ ler: () => perto }, /Depois da hora H fechado perto da hora H/u]] : [])]) {
         const m = await nasVagas(extra);
         assert.match(m.quadro(), texto);
         await m.premir('\r');

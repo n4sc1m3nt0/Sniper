@@ -1,11 +1,11 @@
 // Ecrã de Configurações («c») no aspeto da CLI, R181 (N5; D184, D187 a D189). Seis linhas (R324, U15a: a das turmas entrou; R549, D478: a das vagas): as credenciais, as turmas, a automação e as vagas abrem o ecrã que já existe
 // (o `aoAbrir` é do anfitrião, que volta aqui com o Esc); o modo e a hora H só se mostram, porque não há ecrã que os mude e passar a gravação real
 // é um ato do dono (regra 2). A vista não lê nem grava nada; o `FluxoConfiguracoes` só guarda o cursor.
-import { createElement as h, useState, useEffect, useRef } from 'react';
+import { createElement as h, useContext, useState, useEffect, useRef } from 'react';
 import { Box, Text } from 'ink';
 import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
-import { Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Painel, PAINEL_DA_DIREITA, Corpo, Titulo , quebrarEmLinhas } from './pecas.js';
+import { Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Painel, Corpo, Interruptor, SinalDoIAContext, quebrarEmLinhas } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 import { resumoDaOpcao } from './ecra-depois-da-hora-h.js';
@@ -18,18 +18,6 @@ const AVISOS_SO_PARA_VER = Object.freeze({
     modo: 'Modo: só para ver. Muda-se à mão; os detalhes técnicos (d no Estado) dizem onde.',
     horaH: 'Hora H: só para ver. O dia e a hora mudam-se à mão; os detalhes técnicos (d no Estado) dizem onde.'
 });
-/** R568 (D502): o que está marcado para o dia, com o que já passou, e as verificações do computador. Só com o que o estado traz. */
-function linhasDaAgenda(estado) {
-    const linha = (chave, simbolo, cor, nome, hora, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, `${simbolo} `), h(Text, { color: T.texto }, `${nome.trim().padEnd(8)}${String(hora ?? '').padEnd(8)}`), h(Text, { color: T.secundario }, texto)));
-    return [
-        h(Titulo, { key: 'agenda', nome: 'Agenda', contagem: estado.horaH && estado.horaH !== '--:--' ? estado.diaH || 'hoje' : 'sem hora H' }),
-        ...estado.pontos.map(p => linha(p.nome, p.feito ? '✓' : '○', p.feito ? T.sucesso : T.secundario, p.nome, p.hora, 'verificação do computador e da sessão')),
-        linha('h', '●', estado.modo === 'gravacao' ? T.vermelho : T.dados, 'Hora H', estado.horaH, estado.modo === 'gravacao' ? 'inscrição, com gravação real' : 'inscrição simulada, nada é gravado')
-    ];
-}
-const painelDaProntidao = estado => h(Painel, { key: 'prontidao', nome: 'Prontidão', nota: estado.prontidao.length ? `${estado.prontidao.filter(p => p.ok === true).length}/${estado.prontidao.length}` : '', largura: PAINEL_DA_DIREITA, cresce: true },
-    ...(estado.prontidao.length ? estado.prontidao.map(p => h(Text, { key: p.nome, wrap: 'truncate-end', color: T.texto }, h(Text, { color: p.ok === true ? T.sucesso : p.ok === false ? T.vermelho : T.secundario }, p.ok === true ? '✓ ' : p.ok === false ? '✗ ' : '· '), p.nome)) : [h(Text, { key: 'x', color: T.secundario }, 'sem dados')]));
-
 /** R331 (U16b, D309): a linha do iA no topo; as Configurações não abrem nada por cima, por isso manda sair primeiro (o `i` é do Estado). */
 export const LINHA_DO_IA = 'Para pedir ajuda ao iA: Esc volta ao Estado e i abre-o.';
 const marca = ok => h(Text, { color: ok ? T.sucesso : T.aviso }, ok ? '✓' : '✗');
@@ -55,8 +43,8 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
     if (chave === 'credenciais') return credenciais
         ? ['Enter abre o fluxo.', 'Guarda o utilizador e a palavra-passe no .env, só neste computador.']
         : ['Não há leitor do .env neste ecrã.'];
-    if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.', 'Não se muda aqui. Onde se muda: nos detalhes técnicos (d no Estado).'];
-    if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.', 'Não se muda aqui. Onde se muda: nos detalhes técnicos (d no Estado).'];
+    if (chave === 'modo') return [modo === 'gravacao' ? 'Grava no site a sério.' : 'Em simulação nunca grava no site.'];
+    if (chave === 'horaH') return ['A hora H: o dia e a hora do alvo.'];
     if (chave === 'turmas' && turmasPeloIA && !janela) return ['Enter abre o iA: lê as tuas UCs e propõe as turmas.', 'À mão (avançado): npm run configurar, fora desta CLI.'];
     if (chave === 'turmas') return !comTurmas ? ['Não há leitor das turmas neste ecrã.'] : janela ? ['Perto da hora H as turmas não se mexem.', 'Voltam a abrir-se depois da ronda.'] : ['Enter abre a escolha de turmas.', 'Só se grava a tua ordem quando carregas g; nada vai para o site.'];
     if (chave === 'vagas') return !vagas ? ['Abre-se quando tiveres turmas escolhidas.'] : janela ? ['Perto da hora H isto não se mexe.', 'Volta a abrir-se depois da ronda.'] : ['Enter escolhe o que fazer às vagas.', 'Se alguma UC ficar por inscrever, o sniper pode avisar-te ou inscrever-te quando abrir uma vaga.'];
@@ -67,29 +55,80 @@ function textoDoPainel(chave, { modo, credenciais, comAutomacao, comDiaD, comTur
         : ['Neste computador o sniper não arranca sozinho.'];
 }
 
-function PainelDaLinha({ chave, indice, props, cresce }) {
-    return h(Painel, { nome: 'Selecionado', nota: `${indice + 1}/${LINHAS_DAS_CONFIGURACOES.length}`, largura: PAINEL_DA_DIREITA, cresce },
-        ...textoDoPainel(chave, props).flatMap((frase, i) => quebrarEmLinhas(frase, PAINEL_DA_DIREITA - 4).map((l, j) => h(Text, { key: `p${i}-${j}`, color: i === 0 ? T.texto : T.secundario }, ...comIA(l)))));
+/** Beta D4: o iA escreve o modo e, quando a lista não a diz, a hora H; sem o iA, só à mão. */
+const ondeSeMuda = comAutopiloto => (comAutopiloto
+    ? 'O modo e a hora H mudam-se no iA (Enter no Estado), cada um com o seu «sim»; à mão, os detalhes técnicos (d no Estado) dizem onde.'
+    : 'O modo, o dia e a hora mudam-se à mão; os detalhes técnicos (d no Estado) dizem onde.');
+
+const EM_PAINEIS = { credenciais: 'Conta', modo: 'Modo', horaH: 'Hora H', turmas: 'Turmas', automacao: 'Arranque automático', vagas: 'Vagas', verificacao: 'Verificação diária' };
+/** Quantos painéis tem a coluna da esquerda: ↑↓ seguem a coluna e ←→ mudam de coluna. */
+const POR_COLUNA = 4;
+const guardado = ok => ({ valor: ok ? '✓ guardado' : '✗ em falta', cor: ok ? T.sucesso : T.aviso });
+const depende = valor => ({ valor, cor: T.secundario });
+
+/** R570 (D504): as linhas de cada painel, com o nome à esquerda e o valor à direita. @returns {{ nome: string, valor?: string, cor?: string, no?: any }[]} */
+function linhasDoPainel(chave, { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, comAutopiloto, turmasPeloIA, janela, vagas, verificacao, estado, automacaoAtiva }) {
+    const fechado = depende('fechado perto da hora H'), indisponivel = depende('indisponível');
+    if (chave === 'credenciais') return credenciais ? [{ nome: 'Utilizador', ...guardado(credenciais.utilizador) }, { nome: 'Palavra-passe', ...guardado(credenciais.palavraPasse) }] : [{ nome: 'Credenciais', ...indisponivel }];
+    if (chave === 'modo') return [{ nome: 'Gravação', valor: modo === 'gravacao' ? 'gravação real' : 'simulação', cor: modo === 'gravacao' ? T.vermelho : T.dados }, { nome: 'Alteração', ...depende(comAutopiloto ? 'pelo iA' : 'manual') }];
+    if (chave === 'horaH') { const ha = horaH && horaH !== '--:--'; return [{ nome: 'Abertura', valor: ha ? [estado?.diaH, horaH].filter(Boolean).join(' às ') : 'sem dados', cor: ha ? T.texto : T.secundario }, { nome: 'Alteração', ...depende(comAutopiloto ? 'pelo iA' : 'manual') }]; }
+    if (chave === 'turmas') return [...(estado?.alvos ? [{ nome: 'Cadeiras em mira', valor: String(estado.alvos.length), cor: T.texto }] : []), janela ? { nome: 'Escolha', ...fechado } : turmasPeloIA ? { nome: 'Escolha', no: h(Text, { color: T.texto }, 'propor com o ', h(TextoIA, null, 'iA')) } : { nome: 'Escolha', ...(comTurmas ? { valor: 'escolher as turmas', cor: T.texto } : indisponivel) }];
+    if (chave === 'automacao') return comAutomacao ? [{ nome: 'Estado', no: h(Interruptor, { ligado: automacaoAtiva }) }, { nome: 'Plano do agente', ...depende('ver ›') }] : [{ nome: 'Estado', ...depende(comDiaD ? 'num terminal aberto' : 'indisponível') }, ...(comDiaD ? [{ nome: 'Guia do dia D', ...depende('ver ›') }] : [])];
+    if (chave === 'vagas') return [{ nome: 'Depois da hora H', ...(!vagas ? indisponivel : janela ? fechado : { valor: resumoDaOpcao(vagas), cor: T.texto }) }];
+    return [{ nome: 'Estado', ...(verificacao ? { valor: verificacao, cor: /^ativa/.test(verificacao) ? T.sucesso : T.secundario } : indisponivel) }, { nome: 'Consulta', ...depende('uma por dia, só leitura') }];
+}
+
+const nasPontas = ({ nome, valor, cor, no }) => h(Box, { key: nome, justifyContent: 'space-between' }, h(Text, { color: T.secundario }, nome), no ?? h(Text, { color: cor, wrap: 'truncate-end' }, valor));
+
+/**
+ * R570 (D504): as configurações nos ecrãs largos, como na maquete: um painel por opção, com o que está em vigor à vista; por baixo, o que faz a opção escolhida e a agenda.
+ */
+function ConfiguracoesEmPaineis({ props, cursor, aviso, colunas, altura, refs }) {
+    const { estado, comAutopiloto } = props, esq = Math.floor(colunas / 2), dir = colunas - esq, celula = Math.min(6, Math.max(4, Math.floor(altura * 0.62 / POR_COLUNA))), baixo = altura - celula * POR_COLUNA;
+    const painel = (chave, i, largura) => h(Painel, { key: chave, n: i + 1, nome: EM_PAINEIS[chave], largura, altura: celula, foco: i === cursor }, ...linhasDoPainel(chave, props).map(nasPontas));
+    const prontidao = estado?.prontidao ?? [], certas = prontidao.filter(p => p.ok === true).length, porResolver = prontidao.filter(p => p.ok === false).map(p => p.nome);
+    const chave = LINHAS_DAS_CONFIGURACOES[cursor], i = esq - 4;
+    const frases = aviso && AVISOS_SO_PARA_VER[aviso] ? [[AVISOS_SO_PARA_VER[aviso], T.aviso]] : (chave === 'modo' || chave === 'horaH' ? [textoDoPainel(chave, props)[0], ondeSeMuda(comAutopiloto)] : textoDoPainel(chave, props)).map((f, n) => [f, n ? T.secundario : T.texto]);
+    const pontos = estado?.pontos ?? [], real = props.modo === 'gravacao', semHora = !props.horaH || props.horaH === '--:--';
+    const doDia = [...pontos.map(p => [p.feito ? '✓' : '○', p.feito ? T.sucesso : T.secundario, p.nome.trim(), p.hora, 'verificação da sessão']), ['●', real ? T.vermelho : T.dados, 'Hora H', props.horaH, real ? 'inscrição, gravação real' : 'inscrição simulada']];
+    return h(Box, { key: 'corpo', flexDirection: 'column', height: altura, flexShrink: 0 },
+        h(Box, null,
+            h(Box, { flexDirection: 'column', width: esq, ref: refs.esquerda }, ...LINHAS_DAS_CONFIGURACOES.slice(0, POR_COLUNA).map((c, n) => painel(c, n, esq))),
+            h(Box, { flexDirection: 'column', width: dir, ref: refs.direita }, ...LINHAS_DAS_CONFIGURACOES.slice(POR_COLUNA).map((c, n) => painel(c, POR_COLUNA + n, dir)),
+                h(Painel, { nome: 'Prontidão', nota: prontidao.length ? `${certas}/${prontidao.length}` : '', largura: dir, altura: celula },
+                    nasPontas({ nome: 'Verificações certas', valor: prontidao.length ? `${certas} de ${prontidao.length}` : 'sem dados', cor: prontidao.length && certas === prontidao.length ? T.sucesso : T.secundario }),
+                    nasPontas({ nome: 'Por resolver', valor: porResolver.join(', ') || (prontidao.length ? 'nenhuma' : 'sem dados'), cor: porResolver.length ? T.aviso : T.secundario })))),
+        h(Box, null,
+            h(Painel, { nome: EM_PAINEIS[chave], nota: 'opção escolhida', largura: esq, altura: baixo }, ...frases.flatMap(([f, cor], n) => quebrarEmLinhas(f, i).map((l, k) => h(Text, { key: `${n}-${k}`, color: cor }, ...comIA(l)))),
+                ...(comAutopiloto ? [h(Text, { key: 'sp' }, ' '), ...quebrarEmLinhas(LINHA_DO_IA, i).map((l, k) => h(Text, { key: `ia${k}`, color: T.secundario }, ...comIA(l)))] : [])),
+            h(Painel, { nome: 'Agenda', nota: semHora ? 'sem hora H' : estado?.diaH || 'hoje', largura: dir, altura: baixo },
+                ...(semHora ? [h(Text, { key: 'sem', color: T.secundario }, 'Ainda não há uma hora de abertura.')]
+                    : doDia.map(([s, cor, nome, hora, texto]) => h(Text, { key: nome, wrap: 'truncate-end' }, h(Text, { color: cor }, `${s} `), h(Text, { color: T.texto }, `${nome.padEnd(8)}${String(hora || '--:--').padEnd(8)}`), h(Text, { color: T.secundario }, texto)))))));
 }
 
 /**
  * @param {{ modo: string, hora?: string, horaH?: string, credenciais: { utilizador: boolean, palavraPasse: boolean } | null, comAutomacao?: boolean, cursor?: number, aviso?: 'modo' | 'horaH' | null, vagas?: 'avisar' | 'inscrever' | 'nada' | null, verificacao?: string | null, colunas: number, linhas: number }} props
  */
 export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, comAutomacao = false, comDiaD = false, comTurmas = false, comAutopiloto = false, turmasPeloIA = false, janela = false, vagas = null, verificacao = null, cursor = 0, aviso = null, estado = null, colunas, linhas, aoMedirRegioes }) {
-    const noLinhas = useRef(null);
+    const automacaoAtiva = useContext(SinalDoIAContext) === true, noLinhas = useRef(null), esquerda = useRef(null), direita = useRef(null);
+    const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f), R570: nos ecrãs largos, um painel por opção
     useEffect(() => { // R316 (U12c-4a): depois de cada desenho, as regiões das linhas onde ficaram no ecrã (ids `linha:N`); o `FluxoConfiguracoes` usa-as para o clique (R320, U12d-2)
+        if (largo) {
+            const total = LINHAS_DAS_CONFIGURACOES.length, regioes = [[esquerda, 0, POR_COLUNA], [direita, POR_COLUNA, total - POR_COLUNA]].flatMap(([ref, primeiro, quantos]) => {
+                const p = posicaoAbsoluta(/** @type {any} */ (ref).current), alto = p ? Math.floor(p.altura / POR_COLUNA) : 0;
+                return p ? Array.from({ length: Number(quantos) }, (_, i) => ({ id: `linha:${Number(primeiro) + i}`, x: p.x, y: p.y + i * alto, largura: p.largura, altura: alto })) : [];
+            });
+            aoMedirRegioes?.(regioes);
+            return;
+        }
         const p = posicaoAbsoluta(noLinhas.current);
         aoMedirRegioes?.(p ? regioesDosAlvos({ quantidade: LINHAS_DAS_CONFIGURACOES.length, x: p.x, y: p.y, largura: p.largura, prefixo: 'linha' }) : []);
     });
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o ecrã, nada nele é clicável
     if (!cabeNoMinimo({ colunas, linhas })) return h(PequenoDemais, { colunas, linhas });
     const interior = colunas - 2;
-    const largo = colunas >= MIN_COLUNAS && linhas >= MIN_LINHAS; // R214 (U6f): duas colunas, como o estado e as turmas
-    const esq = largo ? colunas - PAINEL_DA_DIREITA : colunas;
-    const larguraEsq = esq - 2;
-    const comEstado = Boolean(estado?.pontos && estado?.prontidao);
     const lista = [
-        secao('titulo', 'Configurações', larguraEsq),
+        secao('titulo', 'Configurações', interior),
         ...(comAutopiloto ? [h(Box, { key: 'ia', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, h(TextoIA, { negrito: true }, 'iA  '), h(Text, { color: T.texto }, LINHA_DO_IA)))] : []), // R331 (U16b, D309): só texto; o `i` é do Estado
         h(Box, { key: 'linhas', ref: noLinhas, flexDirection: 'column' }, ...LINHAS_DAS_CONFIGURACOES.map((chave, i) => h(Box, { key: chave, paddingX: 1 }, h(Box, realce(i === cursor), h(Text, { wrap: 'truncate-end' },
             h(Text, { color: i === cursor ? T.marca : T.secundario }, i === cursor ? '❯ ' : '  '),
@@ -97,16 +136,13 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
         branco('sp2'),
         h(Box, { key: 'nota', paddingX: 1 }, aviso && AVISOS_SO_PARA_VER[aviso]
             ? h(Text, { color: T.aviso, wrap: 'wrap' }, AVISOS_SO_PARA_VER[aviso])
-            : h(Text, { color: T.secundario, wrap: 'wrap' }, comAutopiloto // Beta D4: o iA escreve o modo e, quando a lista não a diz, a hora H; sem o iA, só à mão
-                ? 'O modo e a hora H mudam-se no iA (Enter no Estado), cada um com o seu «sim»; à mão, os detalhes técnicos (d no Estado) dizem onde.'
-                : 'O modo, o dia e a hora mudam-se à mão; os detalhes técnicos (d no Estado) dizem onde.'))
+            : h(Text, { color: T.secundario, wrap: 'wrap' }, ondeSeMuda(comAutopiloto)))
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        h(Corpo, { key: 'corpo', colunas, largo, elementos: [...lista, ...(largo && comEstado ? linhasDaAgenda(estado) : [])],
-            direita: !largo ? null : [h(PainelDaLinha, { key: 'linha', cresce: !comEstado, chave: LINHAS_DAS_CONFIGURACOES[cursor], indice: cursor, props: { modo, credenciais, comAutomacao, comDiaD, comTurmas, turmasPeloIA, janela, vagas, verificacao } }),
-                ...(comEstado ? [painelDaProntidao(estado)] : [])] }),
-        h(Rodape, { key: 'rodape', teclas: [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']] }));
+        largo ? h(ConfiguracoesEmPaineis, { key: 'corpo', cursor, aviso, colunas, altura: linhas - 3, refs: { esquerda, direita }, props: { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, comAutopiloto, turmasPeloIA, janela, vagas, verificacao, estado, automacaoAtiva } })
+            : h(Corpo, { key: 'corpo', colunas, elementos: lista }),
+        h(Rodape, { key: 'rodape', teclas: largo ? [['1-7', 'opção'], ['↑↓←→', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']] : [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']] }));
 }
 
 /**
@@ -128,9 +164,13 @@ export function FluxoConfiguracoes({ aoAbrir, cursorInicial = 0, aoMover, clique
         return () => { rodaRef.current = null; };
     }, [rodaRef]);
     const abrem = { credenciais: Boolean(resto.credenciais), turmas: Boolean(resto.comTurmas || resto.turmasPeloIA) && !resto.janela, automacao: Boolean(resto.comAutomacao || resto.comDiaD), vagas: Boolean(resto.vagas) && !resto.janela, verificacao: Boolean(resto.verificacao) && !resto.janela };
-    useTeclas((_entrada, chave) => {
+    useTeclas((entrada, chave) => {
         definirAviso(null);
-        if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));
+        const ultima = LINHAS_DAS_CONFIGURACOES.length - 1;
+        if (/^[1-7]$/.test(entrada) && !chave.ctrl && !chave.meta) definirCursor(Number(entrada) - 1); // R570: o número do painel escolhe-o; só o Enter abre
+        else if (chave.leftArrow) definirCursor(c => (c >= POR_COLUNA ? c - POR_COLUNA : c));
+        else if (chave.rightArrow) definirCursor(c => (c < POR_COLUNA ? Math.min(ultima, c + POR_COLUNA) : c));
+        else if (chave.upArrow) definirCursor(c => Math.max(0, c - 1));
         else if (chave.downArrow) definirCursor(c => Math.min(LINHAS_DAS_CONFIGURACOES.length - 1, c + 1));
         else if (chave.return) {
             const qual = LINHAS_DAS_CONFIGURACOES[cursor];

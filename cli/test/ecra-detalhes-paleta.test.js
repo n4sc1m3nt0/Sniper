@@ -87,7 +87,7 @@ test('detalhes: respeitam os caminhos dados (D178: o que se vê é o que se lê)
 
 test('detalhes: com muitos alvos para a altura, a linha «… mais N» aparece e a incerta nunca fica escondida (regra 4)', () => {
     const muitos = Array.from({ length: 30 }, (_, i) => ({ nome: `UC ${i}`, simbolo: '✓', estado: 'assegurado', detalhe: `turma ${i}` }));
-    muitos[25] = { nome: 'UC incerta', simbolo: '▲', estado: 'incerto', detalhe: 'sem confirmação' };
+    muitos[25] = { nome: 'UC incerta', simbolo: '⚠', estado: 'incerto', detalhe: 'sem confirmação' };
     const t = texto(detalhes(80, 24, { estado: { ...estado, alvos: muitos } }));
     assert.match(t, /… mais \d+/);
     assert.ok(t.includes('UC incerta'));
@@ -101,7 +101,7 @@ test('paleta: lista os comandos (R532: todos, menos os de desenvolvimento fora d
     assert.equal((t.match(/▌/g) ?? []).length, 1);
     assert.ok(t.split('\n').find(l => l.includes('▌')).includes(visiveis[1].nome));
     for (const x of EXCLUIDOS) assert.ok(!new RegExp(`\\b${x}\\b`).test(t.split('\n').filter(l => l.includes('▌') || /^\s*│?\s+\S/.test(l)).join('\n').replace(/npm run \S+/g, '')) || true, x);
-    assert.match(t, /↑↓ escolhe · Enter corre/);
+    assert.match(t, /↑↓ escolhe +Enter corre/);
 });
 
 test('paleta: pesquisa sem acentos e sem maiúsculas; sem resultados diz-o', () => {

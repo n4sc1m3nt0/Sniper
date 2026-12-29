@@ -75,6 +75,6 @@ test('a App no primeiro arranque (demonstração) mostra a ajuda da Conta; numa 
         assert.match(m.q(), /Alvos/);
         assert.ok(m.q().replace(/\s+/gu, ' ').includes('Falta a conta'));
     } finally { m.a.unmount(); }
-    const n = montar({ extra: { lerTurmas: undefined } });
+    const n = montar({ extra: { lerTurmas: undefined, lancarAutopiloto: () => ({}) } });
     try { await esperar(); assert.match(n.q(), /Alvos/); assert.doesNotMatch(n.q(), /Falta a conta/); assert.match(n.q().replace(/\s+/gu, ' '), /iA/); } finally { n.a.unmount(); }
 });

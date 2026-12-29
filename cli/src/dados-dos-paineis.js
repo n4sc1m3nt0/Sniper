@@ -4,6 +4,8 @@ import { ESTADOS_DEMO } from './dados-demo.js';
 
 /** As etapas do canal ao vivo, como se escrevem na lista dos alvos (até 11 colunas). As que faltam aqui já se veem pelo estado da cadeira. */
 const ETAPA = { fila: 'na fila', lista: 'a ler', abrir: 'a abrir', fechada: 'por abrir', marcar: 'a marcar', gravar: 'a gravar', confirmar: 'a confirmar' };
+/** R570: quantos dos quatro passos (abrir, marcar, gravar, confirmar) a cadeira já começou. */
+export const PASSO_DA_ETAPA = { abrir: 1, marcar: 2, gravar: 3, confirmar: 4 };
 const FEITO = new Set(['assegurado', 'simulado']);
 
 /** «TP1 + PL2»: as turmas que contam de uma cadeira. */
@@ -25,7 +27,7 @@ export function juntarPainel(estado, painel) {
     const vivo = painel.aoVivo?.ativo === true;
     const daConfig = painel.cadeiras.map(cadeira => {
         const alvo = estado.alvos.find(a => a.nome === cadeira.nome) ?? { nome: cadeira.nome, simbolo: '○', estado: 'em mira', detalhe: turmasDe(cadeira) ? `turma ${turmasDe(cadeira)}` : '' };
-        return { ...alvo, cadeira, etapa: vivo ? ETAPA[cadeira.etapa] ?? null : null };
+        return { ...alvo, cadeira, etapa: vivo ? ETAPA[cadeira.etapa] ?? null : null, passo: FEITO.has(alvo.estado) ? 4 : vivo ? PASSO_DA_ETAPA[cadeira.etapa] ?? 0 : 0 };
     });
     const alvos = [...daConfig, ...estado.alvos.filter(a => !painel.cadeiras.some(c => c.nome === a.nome))];
     const achado = alvos.findIndex(a => a.nome === escolhido);
@@ -33,23 +35,50 @@ export function juntarPainel(estado, painel) {
 }
 
 const SIGLAS = ['AL', 'PII', 'BD', 'RC', 'SO'];
-const HORARIO = [['seg 09:00–11:00', [['seg', '09:00', '11:00'], ['qui', '09:00', '11:00']]], ['ter 11:00–13:00', [['ter', '11:00', '13:00']]], ['sex 14:00–16:00', [['sex', '14:00', '16:00']]],
+const HORARIO = [['seg e qui 09:00–11:00', [['seg', '09:00', '11:00'], ['qui', '09:00', '11:00']]], ['ter 11:00–13:00', [['ter', '11:00', '13:00']]], ['sex 14:00–16:00', [['sex', '14:00', '16:00']]],
     ['qua 09:00–11:00', [['qua', '09:00', '11:00']]], ['ter 16:00–18:00', [['ter', '16:00', '18:00']]]];
 const TURMAS = [['TP2', ['TP1', 'TP4'], 14], ['T1', ['T2'], 4], ['PL3', ['PL4'], 19], ['TP1', ['TP2'], 1], ['T2', [], 13]];
 
 /** O painel de um dos estados fixos do modelo (`--demo` e a demonstração do primeiro arranque): dados de exemplo, os mesmos nomes e turmas. */
 export function painelDeDemonstracao(estado) {
     if (!estado.alvos.length) return null;
-    const nomes = ESTADOS_DEMO[0].alvos.map(a => a.nome);
+    const nomes = ESTADOS_DEMO[0].alvos.map(a => a.nome), as = hora => `2026-02-10T${hora}`;
     const amostras = Array.from({ length: 60 }, (_, i) => ({ em: '', estado: 200, ms: Math.round(78 + 20 * Math.sin(i / 3.1) + 13 * Math.sin(i / 1.3) + (i % 17 === 0 ? 55 : 0)) }));
+    const certa = (nome, detalhe) => ({ nome, ok: estado.prontidao.find(p => p.nome === nome)?.ok !== false, em: as('14:03:10'), ...(detalhe ? { detalhe } : {}) });
     return {
-        configuracao: 'ok', aberturas: [], leitura: null, verificacaoDiaria: null, medidas: {},
-        agendador: { desvioRelogioMs: estado.id === 'verificacao' ? 3200 : 12, incertezaRelogioMs: 8, verificacoes: [] },
-        aoVivo: { ativo: true, ensaio: false, origem: 'inscrever', ligacao: { pedidos: 128, recusados: 0, falhados: 0, ultimaMs: 84, medianaMs: 81, minimaMs: 48, maximaMs: 163, ritmo: 'maximo', amostras } },
+        configuracao: 'ok', aberturas: [], leitura: { em: as('14:03:12'), cadeiras: nomes.length }, verificacaoDiaria: null, medidas: { alertas: { canais: [{ canal: 'ntfy', ok: true }, { canal: 'mac', ok: true }] } },
+        agendador: { desvioRelogioMs: estado.id === 'verificacao' ? 3200 : 12, incertezaRelogioMs: 8, verificacoes: [certa('Corrente', 'ligado à corrente'), certa('Rede', 'relógio do servidor acessível'), certa('Sessão'), certa('Horários'), certa('Página')] },
+        aoVivo: { ativo: !estado.id.startsWith('terminou'), atualizadoEm: as('16:46:23'), ensaio: false, origem: 'inscrever', ligacao: { pedidos: 128, recusados: 0, falhados: 0, ultimaMs: 84, medianaMs: 81, minimaMs: 48, maximaMs: 163, ritmo: 'maximo', amostras } },
         cadeiras: nomes.map((nome, i) => ({
             nome, sigla: SIGLAS[i], etapa: null, tempos: {},
-            escolhas: [{ tipo: null, turma: TURMAS[i][0], alternativas: TURMAS[i][1], vagas: TURMAS[i][2], vagasEm: null, alternativasVagas: Object.fromEntries(TURMAS[i][1].map(t => [t, 9])), horario: HORARIO[i][0] }]
+            escolhas: [{ tipo: null, turma: TURMAS[i][0], alternativas: TURMAS[i][1], vagas: TURMAS[i][2], vagasEm: as('14:30:00'), alternativasVagas: Object.fromEntries(TURMAS[i][1].map(t => [t, 9])), horario: HORARIO[i][0] }]
         })),
         semana: { aulas: nomes.flatMap((_, i) => HORARIO[i][1].map(([dia, inicio, fim]) => ({ dia, inicio, fim, fixa: false, rotulo: `${SIGLAS[i]} ${TURMAS[i][0]}` }))), alternam: [], semHorario: [] }
     };
+}
+
+export const POUCAS_VAGAS = 5;
+/** Quantos dos quatro passos (abrir, marcar, gravar, confirmar) a cadeira já deu. */
+export const passoFeito = a => (a.estado === 'assegurado' || a.estado === 'simulado' ? 4 : a.passo ?? 0);
+
+/** O que o painel da hora H conta: até à abertura, o tempo que falta; depois dela, quantas cadeiras estão feitas. `cor`: o nome de uma cor do tema. */
+export function contagemDaHoraH(estado) {
+    const conta = /^(T-|H\+)([\d:]+)$/.exec(estado.contador), comDias = /^T-(\d+)d ([\d:]+)$/.exec(estado.contador);
+    const quando = estado.horaH && estado.horaH !== '--:--' ? `${estado.diaH ?? 'hoje'} às ${estado.horaH}` : '';
+    const porFazer = estado.alvos.filter(a => a.estado === 'em mira').length, mira = estado.alvos.length ? `${porFazer} em mira` : '';
+    const [feitas, total] = estado.contagem.split('/').map(Number), feito = estado.modo === 'simulacao' ? 'simuladas' : 'inscritas';
+    if (comDias) return { valor: comDias[1], rotulo: comDias[1] === '1' ? 'dia' : 'dias', sub: [`e ${comDias[2]}`, quando] }; // a mais de um dia, o que conta são os dias
+    if (conta?.[1] === 'T-') return { valor: conta[2], rotulo: 'até à abertura', sub: [quando, mira], cor: /^0:00:0\d$/.test(conta[2]) ? 'aviso' : 'texto' };
+    if (!estado.contador) return { valor: '', rotulo: 'sem hora H', sub: ['', ''] };
+    if (!total) return { valor: conta?.[2] ?? '', rotulo: conta ? 'desde a abertura' : 'terminado', sub: [conta ? quando : estado.contador, ''] };
+    return { valor: estado.contagem, rotulo: feito, sub: [estado.contador, porFazer ? mira : ''], cor: feitas === total ? 'sucesso' : 'texto' };
+}
+
+/** O que a semana assinala em cada cadeira. Numa simulação nada fica confirmado: as que chegaram ao fim dizem-se simuladas, e o bloco delas não se enche. */
+export function semanaDoEstado(estado) {
+    const siglas = nome => new Set(estado.alvos.filter(a => a.estado === nome).map(a => a.cadeira?.sigla));
+    const confirmadas = siglas('assegurado'), simuladas = siglas('simulado'), simula = simuladas.size > 0 && !confirmadas.size;
+    const emCurso = new Map(estado.alvos.filter(a => a.passo && !FEITO.has(a.estado)).map(a => [a.cadeira?.sigla, a.etapa]));
+    return { marcas: { confirmadas, simuladas, emCurso }, nota: `${(simula ? simuladas : confirmadas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
+        legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], ['…', 'em curso']] };
 }

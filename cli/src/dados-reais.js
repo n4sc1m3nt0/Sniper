@@ -103,7 +103,7 @@ function alvoDe({ r }) {
     const base = { nome: limpo(r.uc), cat };
     if (cat === 'confirmada') return { ...base, simbolo: '✓', estado: 'assegurado', detalhe: turma ? `turma ${turma}` : '' };
     if (cat === 'simulada') return { ...base, simbolo: '◇', estado: 'simulado', detalhe: turma ? `turma ${turma} · nada gravado` : 'nada gravado' };
-    if (cat === 'incerta') return { ...base, simbolo: '▲', estado: 'incerto', detalhe: r.gravacoesSemConfirmacao > 0 ? `gravações sem confirmação: ${r.gravacoesSemConfirmacao}` : limpo(r.motivo) || 'sem confirmação' };
+    if (cat === 'incerta') return { ...base, simbolo: '⚠', estado: 'incerto', detalhe: r.gravacoesSemConfirmacao > 0 ? `gravações sem confirmação: ${r.gravacoesSemConfirmacao}` : limpo(r.motivo) || 'sem confirmação' };
     if (cat === 'falhada') return { ...base, simbolo: '✗', estado: 'falhado', detalhe: limpo(r.motivo) || 'sem motivo registado' };
     const faltam = Array.isArray(r.faltam) ? r.faltam.map(f => limpo(f)).join(', ') : '';
     return { ...base, simbolo: '○', estado: 'em mira', detalhe: cat === 'parcial' ? `parcial · faltam ${faltam || 'tipos por indicar'}` : limpo(r.motivo) || 'por inscrever' };

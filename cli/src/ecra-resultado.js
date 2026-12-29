@@ -9,7 +9,7 @@ import { Tecla } from './ecra-ensaio.js';
 import { semanaEmBlocos } from './grelha.js';
 import { limparLinha } from './ensaio.js';
 
-const SITUACAO = { inscrito: ['✓', T.sucesso], 'a meio': ['▲', T.aviso], 'por confirmar': ['▲', T.aviso], simulado: ['◇', T.dados], 'sem turma': ['✗', T.vermelho] };
+const SITUACAO = { inscrito: ['✓', T.sucesso], 'a meio': ['⚠', T.aviso], 'por confirmar': ['⚠', T.aviso], simulado: ['◇', T.dados], 'sem turma': ['✗', T.vermelho] };
 const LINHAS_FIXAS = 8; // cabeçalho (2), branco, título, resumo, branco, aviso e rodapé
 
 /** O que ficou, numa frase, e a cor dela. */

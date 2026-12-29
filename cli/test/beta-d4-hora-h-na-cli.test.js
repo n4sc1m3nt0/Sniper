@@ -115,7 +115,7 @@ test('D4: o pedido da hora H cabe em 80×24', async () => {
 test('D4: as Configurações dizem que o iA muda a hora H só quando o iA existe; sem ele, à mão', async () => {
     const { EcraConfiguracoes } = await import('../src/ecra-configuracoes.js');
     const CRED = { utilizador: true, palavraPasse: true };
-    const config = extra => semCor(render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, colunas: 100, linhas: 30, ...extra })).lastFrame()).replace(/\s+/g, ' ');
+    const config = extra => semCor(render(h(EcraConfiguracoes, { modo: 'simulacao', hora: '14:32', horaH: '', credenciais: CRED, cursor: 2, colunas: 100, linhas: 30, ...extra })).lastFrame()).split('\n').map(l => [...l].slice(2, 48).join('').trim()).join(' ').replace(/\s+/g, ' ');
     assert.match(config({ comAutopiloto: true }), /O modo e a hora H mudam-se no iA/);
     assert.match(config({}), /O modo, o dia e a hora mudam-se à mão/);
     assert.doesNotMatch(config({}), /\biA\b/);

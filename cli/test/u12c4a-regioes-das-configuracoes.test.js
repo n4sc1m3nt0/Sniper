@@ -19,7 +19,25 @@ test('regioesDosAlvos aceita outro prefixo para o id (por omissão `alvo`)', () 
     assert.deepEqual(regioesDosAlvos({ quantidade: 1, x: 1, y: 3, largura: 9 }).map(r => r.id), ['alvo:0']);
 });
 
-for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
+const PAINEIS = ['Conta', 'Modo', 'Hora H', 'Turmas', 'Arranque automático', 'Vagas', 'Verificação diária'];
+for (const [colunas, linhas] of [[100, 30], [120, 30], [160, 50]]) {
+    test(`${colunas}×${linhas}: cada região é o painel da opção, inteiro, da borda de cima à de baixo`, async () => {
+        const medidas = [];
+        const instancia = render(h(EcraConfiguracoes, { ...props, cursor: 1, colunas, linhas, aoMedirRegioes: r => medidas.push(r) }));
+        await esperar();
+        const quadro = instancia.lastFrame().replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '').split('\n').map(l => [...l]);
+        const regioes = medidas.at(-1);
+        assert.deepEqual(regioes.map(r => r.id), LINHAS_DAS_CONFIGURACOES.map((_, i) => `linha:${i}`));
+        regioes.forEach((r, i) => {
+            const cima = quadro[r.y - 1].slice(r.x - 1, r.x - 1 + r.largura).join(''), baixo = quadro[r.y + r.altura - 2].slice(r.x - 1, r.x - 1 + r.largura).join('');
+            assert.ok(cima.startsWith(`╭─ ${i + 1} ${PAINEIS[i]} ─`) && cima.endsWith('╮'), cima);
+            assert.ok(baixo.startsWith('╰') && baixo.endsWith('╯'), baixo);
+        });
+        cleanup();
+    });
+}
+
+for (const [colunas, linhas] of [[80, 24], [99, 30]]) {
     test(`${colunas}×${linhas}: cada região é a linha onde o nome foi desenhado, começando na primeira coluna`, async () => {
         const medidas = [];
         const instancia = render(h(EcraConfiguracoes, { ...props, cursor: 1, colunas, linhas, aoMedirRegioes: r => medidas.push(r) }));

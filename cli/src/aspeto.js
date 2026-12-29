@@ -1,6 +1,6 @@
 // Tema do aspeto da CLI (D167, R146): um único tema escuro, fundo fixo pintado; os 24 bits são o aspeto principal.
 // Não há tema claro. C5.5d (D374, revoga em parte a D96): em 256 cores, 16 cores ou sem cor o Ink arredonda estas cores e os símbolos
-// (▌ ❯ ✓ ▲ ✗ ◇ ○) dizem o que a cor dizia; os contrastes de 4,5:1 medem-se só nos 24 bits.
+// (▌ ❯ ✓ ⚠ ✗ ◇ ○) dizem o que a cor dizia; os contrastes de 4,5:1 medem-se só nos 24 bits.
 // Contrastes mínimos de 4,5:1 com o fundo, medidos em teste (D163).
 import { profundidadeDeCor } from './tema.js';
 
@@ -20,14 +20,20 @@ export const ASPETO = Object.freeze({
 });
 
 /**
- * R560 (D488): uma cor por UC na semana da proposta, e o fundo do bloco dela (a cor a 20% sobre o fundo do ecrã). Longe das cores que já dizem alguma
+ * R560 (D488): uma cor por UC na semana da proposta, e o fundo do bloco dela (R570: 20% da cor em mira, 42% em curso, cheio depois de confirmada). Longe das cores que já dizem alguma
  * coisa (marca, vermelho, aviso, iA); a sigla está sempre escrita, por isso a cor nunca é a única pista.
  */
 export const CORES_DAS_UCS = Object.freeze(['#7CC4FF', '#B9A2FF', '#5FDCC4', '#F7A1C8', '#C6DB70', '#DDB892', '#8FB8D9', '#E39BF5']);
-const misturar = (cor, parte) => `#${[1, 3, 5].map(i => Math.round(parseInt(cor.slice(i, i + 2), 16) * parte + parseInt(ASPETO.fundo.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
+/** Uma cor misturada com o fundo do ecrã. @param {string} cor @param {number} parte de 0 a 1 */
+export const misturar = (cor, parte) => `#${[1, 3, 5].map(i => Math.round(parseInt(cor.slice(i, i + 2), 16) * parte + parseInt(ASPETO.fundo.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
 export const FUNDOS_DAS_UCS = Object.freeze(CORES_DAS_UCS.map(cor => misturar(cor, 0.2)));
+export const FUNDOS_EM_CURSO = Object.freeze(CORES_DAS_UCS.map(cor => misturar(cor, 0.42)));
 
 /** O terminal faz 24 bits? Mesma regra das cores da CLI: `--cores`, NO_COLOR, FORCE_COLOR, COLORTERM. */
 export function terminalDe24Bits({ env = {}, cores } = {}) {
     return profundidadeDeCor({ env, cores }) === 24;
 }
+
+/** R570 (D504): o fundo de uma tecla em destaque, na cor da marca e na do iA, esbatidas. */
+export const FUNDO_DA_CHAVE = misturar(ASPETO.marca, 0.16);
+export const FUNDO_DA_CHAVE_DO_IA = misturar(ASPETO.ia, 0.16);

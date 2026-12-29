@@ -23,7 +23,7 @@ const vazio = ESTADOS_DEMO.find(e => e.id === 'sem-dados');
 function montar(estado, props = {}) {
     const a = render(h(App, { ler: () => estado, intervaloMs: 50, ...props }));
     const quadro = () => semCor(a.lastFrame());
-    const marcada = () => quadro().split('\n').find(l => l.includes('▌')) ?? '';
+    const marcada = () => quadro().split('\n').find(l => /▌[○✓⚠✗◇] /.test(l)) ?? quadro().split('\n').find(l => l.includes('▌')) ?? '';
     const premir = async t => { a.stdin.write(t); await esperar(); };
     return { a, quadro, marcada, premir };
 }
@@ -55,26 +55,26 @@ test('escolherAlvo: anda um de cada vez, não dá a volta, parte da atenção se
 test('estado: ↓ passa a `▌` ao alvo seguinte e ↑ volta; nos extremos fica', async () => {
     const m = montar(espera);
     try {
-        assert.match(m.marcada(), /01 .*Álgebra Linear/);
+        assert.match(m.marcada(), /○ Álgebra Linear/);
         await m.premir(CIMA);
-        assert.match(m.marcada(), /01 /, 'no primeiro, ↑ não dá a volta');
+        assert.match(m.marcada(), /○ Álgebra Linear/, 'no primeiro, ↑ não dá a volta');
         await m.premir(BAIXO);
-        assert.match(m.marcada(), /02 .*Programação II/);
+        assert.match(m.marcada(), /○ Programação II/);
         await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(BAIXO);
-        assert.match(m.marcada(), /05 .*Sistemas Operativos/);
+        assert.match(m.marcada(), /○ Sistemas Operativos/);
         await m.premir(CIMA);
-        assert.match(m.marcada(), /04 /);
+        assert.match(m.marcada(), /○ Redes de Computadores/);
     } finally { m.a.unmount(); }
 });
 
 test('estado: a escolha sobrevive às releituras (segue o nome) e sem escolha a `▌` fica na atenção', async () => {
     const m = montar(incerta);
     try {
-        assert.match(m.marcada(), /04 .*Redes de Computadores/, 'a atenção');
+        assert.match(m.marcada(), /⚠ Redes de Computadores/, 'a atenção');
         await m.premir(CIMA);
-        assert.match(m.marcada(), /03 .*Bases de Dados/);
+        assert.match(m.marcada(), /✓ Bases de Dados/);
         await esperar(150); // várias releituras
-        assert.match(m.marcada(), /03 .*Bases de Dados/, 'continua no escolhido');
+        assert.match(m.marcada(), /✓ Bases de Dados/, 'continua no escolhido');
     } finally { m.a.unmount(); }
 });
 
@@ -91,7 +91,7 @@ test('Enter abre os detalhes com o alvo escolhido (Alvo n/N e o detalhe inteiro)
         assert.match(m.quadro(), /gravações sem confirmação: 1/, 'o detalhe inteiro do incerto');
         await m.premir(ESC);
         assert.match(m.quadro(), /Alvos/);
-        assert.match(m.marcada(), /04 .*Redes de Computadores/, 'o Esc volta com a escolha dos detalhes');
+        assert.match(m.marcada(), /⚠ Redes de Computadores/, 'o Esc volta com a escolha dos detalhes');
     } finally { m.a.unmount(); }
 });
 

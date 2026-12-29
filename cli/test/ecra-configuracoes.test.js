@@ -4,6 +4,7 @@
 process.env.FORCE_COLOR = '3';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { painelDe, opcaoEscolhida } from './ajudas/paineis.js';
 import { createElement as h } from 'react';
 import { planoDeInstalacao } from '../src/automacao.js';
 
@@ -54,29 +55,32 @@ test('acaoDaTecla: dentro das Configurações só o Esc volta; as outras teclas 
 
 test('vista: mostra as quatro linhas com o que cada uma tem, e diz que o modo e a hora H só se leem', () => {
     const v = vista({});
-    assert.match(v, /Configurações/);
-    assert.match(v, /Credenciais.*utilizador ✓.*palavra-passe ✓/);
-    assert.match(v, /Modo.*simulação/);
-    assert.match(v, /Hora H.*16:46/);
-    assert.match(v, /Automação/);
-    assert.equal((v.match(/só leitura/g) ?? []).length, 2, 'o modo e a hora H, e só esses');
-    assert.match(vista({ credenciais: { utilizador: true, palavraPasse: false } }), /utilizador ✓.*palavra-passe ✗/);
-    assert.match(vista({ modo: 'gravacao' }), /Modo.*gravação real/);
-    assert.match(vista({ horaH: '--:--' }), /Hora H.*sem dados/);
+    assert.match(painelDe(v, 'Conta').texto, /Utilizador ✓ guardado Palavra-passe ✓ guardado/);
+    assert.match(painelDe(v, 'Modo').texto, /simulação Alteração manual/);
+    assert.match(painelDe(v, 'Hora H').texto, /às 16:46|16:46 Alteração manual/);
+    assert.ok(painelDe(v, 'Arranque automático'));
+    const lista = vista({}, 80, 24);
+    assert.match(lista, /Configurações/);
+    assert.match(lista, /Credenciais.*utilizador ✓.*palavra-passe ✓/);
+    assert.equal((lista.match(/só leitura/g) ?? []).length, 2, 'o modo e a hora H, e só esses');
+    assert.match(painelDe(vista({ credenciais: { utilizador: true, palavraPasse: false } }), 'Conta').texto, /Utilizador ✓ guardado Palavra-passe ✗ em falta/);
+    assert.match(painelDe(vista({ modo: 'gravacao' }), 'Modo').texto, /gravação real/);
+    assert.match(painelDe(vista({ horaH: '--:--' }), 'Hora H').texto, /sem dados/);
 });
 
 test('vista: sem leitor das credenciais ou sem agente as linhas dizem «indisponível» em vez de prometer', () => {
     const v = vista({ credenciais: null, comAutomacao: false });
-    assert.match(v, /Credenciais.*indisponível/);
-    assert.match(v, /Automação.*indisponível/);
-    assert.doesNotMatch(v, /Credenciais.*✓/);
+    assert.match(painelDe(v, 'Conta').texto, /indisponível/);
+    assert.match(painelDe(v, 'Arranque automático').texto, /indisponível/);
+    assert.doesNotMatch(painelDe(v, 'Conta').texto, /✓/);
 });
 
 test('vista: o cursor marca a linha, e o rodapé diz como abrir, voltar e sair, a 80×24 também', () => {
-    assert.match(vista({ cursor: 2 }), /❯ Hora H/);
+    assert.match(vista({ cursor: 2 }, 80, 24), /❯ Hora H/);
+    assert.equal(opcaoEscolhida(vista({ cursor: 2 })), 'Hora H');
     for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
         const rodape = vista({}, colunas, linhas).split('\n').filter(l => l.trim()).at(-1);
-        for (const t of [/↑↓ move/, /Enter abre/, /Esc volta/, /Ctrl\+C sair/]) assert.match(rodape, t, `${colunas}×${linhas}`);
+        for (const t of [/↑↓(?:←→)? move/, /Enter abre/, /Esc volta/, /Ctrl\+C sair/]) assert.match(rodape, t, `${colunas}×${linhas}`);
     }
     assert.match(vista({}, 70, 20), /Precisa de 80×24/);
 });
@@ -93,20 +97,20 @@ test('fluxo: ↑↓ movem o cursor sem passar dos extremos; Enter abre as creden
     const m = montarFluxo();
     try {
         await m.premir(CIMA);
-        assert.match(m.quadro(), /❯ Credenciais/);
+        assert.equal(opcaoEscolhida(m.quadro()), 'Conta');
         await m.premir(ENTER);
         assert.deepEqual(m.abertos, ['credenciais']);
         await m.premir(BAIXO); await m.premir(ENTER); // modo
         await m.premir(BAIXO); await m.premir(ENTER); // hora H
         assert.deepEqual(m.abertos, ['credenciais'], 'o modo e a hora H não abrem nada');
         await m.premir(BAIXO); await m.premir(BAIXO);
-        assert.match(m.quadro(), /❯ Automação/);
+        assert.equal(opcaoEscolhida(m.quadro()), 'Arranque automático');
         await m.premir(ENTER);
         assert.deepEqual(m.abertos, ['credenciais', 'automacao']);
         await m.premir(BAIXO); await m.premir(ENTER); // R549: Vagas; sem a opção lida não abre
-        assert.match(m.quadro(), /❯ Vagas/);
+        assert.equal(opcaoEscolhida(m.quadro()), 'Vagas');
         await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(ENTER); // R563: Verificação, a última
-        assert.match(m.quadro(), /❯ Verificação/);
+        assert.equal(opcaoEscolhida(m.quadro()), 'Verificação diária');
         assert.deepEqual(m.abertos, ['credenciais', 'automacao']);
     } finally { m.a.unmount(); }
 });
@@ -140,12 +144,12 @@ function montar(extra = {}) {
 test('app: `c` abre as Configurações e o Esc volta ao estado', async () => {
     const m = montar();
     try {
-        assert.doesNotMatch(m.quadro(), /Credenciais/);
+        assert.equal(painelDe(m.quadro(), 'Conta'), null);
         await m.premir('c');
         assert.match(m.quadro(), /Configurações/);
-        assert.match(m.quadro(), /Credenciais.*utilizador ✓/);
+        assert.match(painelDe(m.quadro(), 'Conta').texto, /Utilizador ✓/);
         await m.premir(ESC);
-        assert.doesNotMatch(m.quadro(), /Credenciais/);
+        assert.equal(painelDe(m.quadro(), 'Conta'), null);
         assert.match(m.quadro(), /Alvos/);
     } finally { m.a.unmount(); }
 });
@@ -169,7 +173,7 @@ test('app: escrever as credenciais a partir das Configurações volta a elas, re
     const m = montar({ escreverCredenciais: p => pedidos.push(p), relerCredenciais: () => { lidas++; return lidas > 1 ? CRED_SIM : CRED_NAO; } });
     try {
         await m.premir('c');
-        assert.match(m.quadro(), /Credenciais.*utilizador ✗/);
+        assert.match(painelDe(m.quadro(), 'Conta').texto, /Utilizador ✗/);
         await m.premir(ENTER); // passo do utilizador (não havia nada)
         for (const t of 'ana') await m.premir(t);
         await m.premir(ENTER);
@@ -179,7 +183,7 @@ test('app: escrever as credenciais a partir das Configurações volta a elas, re
         assert.equal(pedidos.length, 1);
         await m.premir(ENTER); // «feito»
         assert.match(m.quadro(), /Configurações/);
-        assert.match(m.quadro(), /Credenciais.*utilizador ✓.*palavra-passe ✓/, 'o estado foi relido');
+        assert.match(painelDe(m.quadro(), 'Conta').texto, /Utilizador ✓.*Palavra-passe ✓/, 'o estado foi relido');
         assert.doesNotMatch(m.quadro(), /segredo/);
     } finally { m.a.unmount(); }
 });
@@ -198,25 +202,25 @@ test('app: Enter na automação abre o ecrã da automação, o Esc volta às Con
 });
 
 test('app (R182): ao voltar das credenciais ou da automação o cursor fica na linha de onde se saiu, e uma abertura nova com `c` recomeça na primeira', async () => {
-    const linhaDoCursor = m => m.quadro().split('\n').find(l => l.includes('❯')) ?? '';
+    const linhaDoCursor = m => opcaoEscolhida(m.quadro()) ?? '';
     const m = montar();
     try {
         await m.premir('c');
-        assert.match(linhaDoCursor(m), /Credenciais/);
+        assert.match(linhaDoCursor(m), /Conta/);
         await m.premir(ENTER); await m.premir(ESC);
         assert.match(m.quadro(), /Configurações/);
-        assert.match(linhaDoCursor(m), /Credenciais/, 'credenciais: a linha de onde se saiu');
+        assert.match(linhaDoCursor(m), /Conta/, 'credenciais: a linha de onde se saiu');
         for (let i = 0; i < 4; i++) await m.premir(BAIXO); // R324 (U15a): a Automação é a 5.ª linha
-        assert.match(linhaDoCursor(m), /Automação/);
+        assert.match(linhaDoCursor(m), /Arranque automático/);
         await m.premir(ENTER);
         assert.match(m.quadro(), /Automação/);
         await m.premir(ESC);
         assert.match(m.quadro(), /Configurações/);
-        assert.match(linhaDoCursor(m), /Automação/, 'automação: a linha de onde se saiu, não a primeira');
+        assert.match(linhaDoCursor(m), /Arranque automático/, 'automação: a linha de onde se saiu, não a primeira');
         await m.premir(ESC);
         assert.match(m.quadro(), /Alvos/);
         await m.premir('c');
-        assert.match(linhaDoCursor(m), /Credenciais/, 'uma abertura nova recomeça na primeira linha');
+        assert.match(linhaDoCursor(m), /Conta/, 'uma abertura nova recomeça na primeira linha');
     } finally { m.a.unmount(); }
 });
 
@@ -229,9 +233,9 @@ test('app: o modo e a hora H não se mudam por nenhuma tecla, e nada abre por ci
         for (const t of ['?', 'd', '/', 't', 'e', 'a', 's', ' ', 'g', 'y', 'sim', ENTER]) await m.premir(t);
         await m.premir(BAIXO); await m.premir(ENTER); // hora H
         assert.match(m.quadro(), /Configurações/, 'continua nas Configurações');
-        assert.match(m.quadro(), /Modo.*simulação/);
+        assert.match(painelDe(m.quadro(), 'Modo').texto, /simulação/);
         assert.deepEqual(m.chamadas, { escrever: 0, executar: 0, ensaio: 0, gravar: 0 });
-        assert.match(antes, /Modo.*simulação/);
+        assert.match(painelDe(antes, 'Modo').texto, /simulação/);
     } finally { m.a.unmount(); }
 });
 

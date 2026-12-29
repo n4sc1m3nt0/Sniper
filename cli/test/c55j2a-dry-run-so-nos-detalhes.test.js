@@ -30,17 +30,19 @@ for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
     });
 }
 
+/** O que o painel da opção escolhida diz: é o da esquerda, na fila de baixo. */
+const junto = q => q.split('\n').map(l => [...l].slice(0, 49).join('').trim()).join(' ').replace(/\s+/gu, ' ');
 test('a nota do fundo e o aviso do Enter no modo mandam para os detalhes técnicos (d no Estado)', () => {
-    assert.match(config({ cursor: 1 }), /detalhes técnicos/u, 'a nota do fundo');
-    assert.match(config({ cursor: 1, aviso: 'modo' }), /Modo: só para ver[^\n]*detalhes técnicos/u, 'o aviso do Enter');
+    assert.match(junto(config({ cursor: 1 })), /detalhes técnicos/u, 'a nota do fundo');
+    assert.match(junto(config({ cursor: 1, aviso: 'modo' })), /Modo: só para ver.*detalhes técnicos/u, 'o aviso do Enter');
 });
 
-const direita = q => q.split('\n').map(l => [...l].slice(69).join('').trim()).join(' ').replace(/\s+/gu, ' '); // o painel parte as frases em linhas: junta-as
+const direita = junto; // o painel parte as frases em linhas: junta-as
 
-test('o painel da direita da linha «Modo» diz o que o modo faz e manda para os detalhes técnicos', () => {
+test('o painel da opção «Modo» diz o que o modo faz e manda para os detalhes técnicos', () => {
     assert.match(direita(config({ cursor: 1 })), /Em simulação nunca grava no site\./u);
     assert.match(direita(config({ cursor: 1, modo: 'gravacao' })), /Grava no site a sério\./u);
-    assert.match(direita(config({ cursor: 1 })), /Não se muda aqui\. Onde se muda: nos detalhes técnicos/u);
+    assert.match(direita(config({ cursor: 1 })), /mudam-se à mão; os detalhes técnicos/u);
 });
 
 for (const modo of ['simulacao', 'gravacao']) {

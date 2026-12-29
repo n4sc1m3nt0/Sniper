@@ -34,11 +34,11 @@ test('ecrã completo: as três verificações sem dados aparecem apagadas e sem 
 test('ecrã completo e compacto: a hora H de outro dia mostra o dia, não «hoje»', () => {
     for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
         const quadro = texto(render(h(EcraEstado, { estado: real(), colunas, linhas })).lastFrame());
-        assert.match(quadro, /15\/02 · 11:00/, `${colunas}×${linhas}`);
-        assert.doesNotMatch(quadro, /hoje · 11:00/, `${colunas}×${linhas}`);
+        assert.match(quadro, /15\/02 às 11:00/, `${colunas}×${linhas}`);
+        assert.doesNotMatch(quadro, /hoje às 11:00/, `${colunas}×${linhas}`);
     }
-    assert.match(texto(render(h(EcraEstado, { estado: real({}, { agora: new Date('2027-02-15T10:00:00.000Z') }), colunas: 100, linhas: 30 })).lastFrame()), /hoje · 11:00/);
-    assert.match(texto(render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 100, linhas: 30 })).lastFrame()), /hoje · 16:46/, 'os estados fixos continuam a dizer «hoje»');
+    assert.match(texto(render(h(EcraEstado, { estado: real({}, { agora: new Date('2027-02-15T10:00:00.000Z') }), colunas: 100, linhas: 30 })).lastFrame()), /hoje às 11:00/);
+    assert.match(texto(render(h(EcraEstado, { estado: ESTADOS_DEMO[0], colunas: 100, linhas: 30 })).lastFrame()), /hoje às 16:46/, 'os estados fixos continuam a dizer «hoje»');
 });
 
 test('compacto: uma segunda linha da situação vazia não deixa um « · » solto', () => {

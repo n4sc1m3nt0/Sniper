@@ -70,7 +70,7 @@ const painel = t => t.split('\n').map(l => l.slice(71)).join('\n');
 
 test('ajuda: explica os cinco estados dos alvos com os símbolos e as palavras do modelo (D164)', () => {
     const t = esquerda(texto(ajuda('simulacao'))).replace(/\s+/gu, ' ');
-    for (const [simbolo, palavra] of [['✓', 'assegurado'], ['▲', 'incerto'], ['✗', 'falhado'], ['◇', 'simulado'], ['○', 'em mira']]) {
+    for (const [simbolo, palavra] of [['✓', 'assegurado'], ['⚠', 'incerto'], ['✗', 'falhado'], ['◇', 'simulado'], ['○', 'em mira']]) {
         assert.match(t, new RegExp(`${simbolo} ${palavra}`), `${simbolo} ${palavra}`);
     }
     assert.match(t, /confirma à mão no InforEstudante/, 'regra 4: o incerto manda confirmar à mão');
@@ -120,7 +120,7 @@ test('App: `?` abre a ajuda, `?` volta a fechá-la, e o estado volta igual', () 
     stdin.write('?');
     await esperar();
     assert.match(texto(lastFrame()), /Ajuda/);
-    assert.doesNotMatch(texto(lastFrame()), /Pronto para a hora H/);
+    assert.doesNotMatch(texto(lastFrame()), /1 Hora H/);
     stdin.write('?');
     await esperar();
     assert.equal(texto(lastFrame()), antes);

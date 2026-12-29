@@ -69,7 +69,7 @@ test('532: o ecrã diz que o Enter corre, mostra o aviso à espera do segundo En
     assert.match(ecra, /Enter corre/);
     assert.doesNotMatch(ecra, /nunca os corre|noutro terminal/);
     rerender(h(EcraPaleta, { modo: 'simulacao', paleta: { ...PALETA_VAZIA, texto: 'inscrever-agora', cursor: 15, confirmar: 'inscrever-agora' }, colunas: 130, linhas: 30 }));
-    assert.match(semCor(lastFrame()).replace(/\s+/g, ' '), /a sério.*Enter outra vez corre/);
+    assert.match(semCor(lastFrame()).replace(/\s+/g, ' '), /Enter outra vez corre.*/);
     unmount();
 });
 

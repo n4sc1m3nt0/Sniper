@@ -2,7 +2,7 @@
 // Saíram do `app.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
 import { createElement as h, cloneElement, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
-import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS } from './aspeto.js';
+import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS, FUNDOS_EM_CURSO, FUNDO_DA_CHAVE, FUNDO_DA_CHAVE_DO_IA } from './aspeto.js';
 import { NOMES_DO_IA } from './trilho.js';
 
 /** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
@@ -40,7 +40,7 @@ const aCaber = (s, n) => (comprimento(s) > n ? `${[...String(s)].slice(0, Math.m
  * conteúdo; com `cresce` fica com o lugar que sobrar. `folga`: as colunas entre a borda e o texto (0 quando cada linha já traz a sua).
  */
 export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cresce = false, folga = 1, foco = false, tom = undefined, ia = false, children = undefined }) {
-    const cor = foco ? T.marca : tom ?? T.linha;
+    const cor = foco ? T.marca : tom === 'ia' ? T.ia : tom ?? T.linha;
     const escrito = aCaber(nome, Math.max(1, largura - (n ? 2 : 0) - 7));
     const cabeca = (n ? 2 : 0) + comprimento(escrito);
     const espaco = Math.max(0, largura - cabeca - 9);
@@ -139,12 +139,25 @@ function IndicadorDoIA() {
     return useContext(SinalDoIAContext) === true ? h(Text, null, '  ', h(TextoIA, { negrito: true }, 'iA ●')) : null; // texto, não só cor: o «iA ●» lê-se sem cor
 }
 
-/** Nome, modo e hora, e a linha `━`. R511: um traço vertical separa o nome (marca, em minúsculas) do modo (etiqueta, em maiúsculas); `estado` só precisa de `modo` e `hora`. O trilho (se houver) vai depois do modo e corta-se antes da hora. */
+/** R570 (D504): o veredicto, a contagem e a hora ao segundo, postos pela App, para o cabeçalho de todos os ecrãs. `{ selo, titulo, contador, agora } | null` */
+export const SituacaoContext = createContext(null);
+
+function LinhaDoTopo({ estado, interior }) {
+    const daApp = useContext(SituacaoContext), s = estado.selo ? estado : daApp;
+    const contador = /^(?:T-|H\+)/.test(s?.contador ?? '') ? s.contador : '';
+    return h(Box, { paddingX: 1, justifyContent: 'space-between' },
+        h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), s?.selo ? h(Text, null, '  ', h(Selo, s.selo)) : null, estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null,
+            s?.titulo && interior >= 98 ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
+        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, h(IndicadorDoIA), contador && !estado.contadorAVista ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', h(EtiquetaDoModo, { modo: estado.modo }), h(Text, { color: T.secundario }, `   ${estado.agora ?? daApp?.agora ?? estado.hora}`))));
+}
+
+/**
+ * O cabeçalho em duas linhas (R570, D504, como na maquete): o nome, o ecrã em que se está, o veredicto; à direita a contagem, o modo e a hora. Por baixo, a linha `━`.
+ * `estado` só precisa de `modo` e `hora`: o resto vem da App. `contadorAVista`: o ecrã já mostra a contagem em algarismos.
+ */
 export function Cabecalho({ estado, interior }) {
     return [
-        h(Box, { key: 'topo', paddingX: 1, justifyContent: 'space-between' },
-            h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Text, { color: T.secundario }, '  │  '), h(EtiquetaDoModo, { modo: estado.modo }), estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null, h(IndicadorDoIA), h(Trilho)),
-            h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, { color: T.texto }, estado.hora))),
+        h(LinhaDoTopo, { key: 'topo', estado, interior }),
         h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
     ];
 }
@@ -181,7 +194,30 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'Ctrl+C']), ja
 
 export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;
 
+/**
+ * R570 (D504): `n` células cheias de cor. São espaços com fundo, que o terminal enche até às margens da célula; um `█` tem o tamanho que a letra lhe der e, por cima
+ * de um fundo da mesma cor, deixa à vista os dois blocos. Sem cores não há fundo que se veja, e aí escreve-se `semCor`.
+ */
+export const celulas = (n, cor, semCor = '█', key = undefined) => (['1', '2', '3'].includes(process.env.FORCE_COLOR ?? '') ? h(Text, { key, backgroundColor: cor }, ' '.repeat(n)) : h(Text, { key, color: cor }, semCor.repeat(n)));
+
+/** R570 (D504): uma medida em relação a um máximo, numa linha: `━━━━───`. */
+export function Medidor({ valor, maximo, largura, cor }) {
+    const cheias = valor > 0 ? Math.max(1, Math.min(largura, Math.round(valor / Math.max(1, maximo) * largura))) : 0;
+    return h(Text, null, h(Text, { color: cor }, '━'.repeat(cheias)), h(Text, { color: T.linha }, '─'.repeat(largura - cheias)));
+}
+
+/** R570 (D504): ligado ou desligado, em texto e em cor. */
+export const Interruptor = ({ ligado }) => h(Text, { color: ligado ? T.sucesso : T.secundario }, ligado ? '━● ligado' : '●━ desligado');
+
+/** R570 (D504): uma tecla em destaque, com o fundo da marca esbatido. */
+export const Chave = ({ tecla }) => (tecla === 'i' ? h(TextoIA, { negrito: true, backgroundColor: FUNDO_DA_CHAVE_DO_IA }, ' i ') : h(Text, { color: T.marca, backgroundColor: FUNDO_DA_CHAVE, bold: true }, ` ${tecla} `));
+
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
-/** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. */
-export const pintar = (linhas, chave) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
-    ...l.partes.flatMap(([texto, papel, forte = false, bloco], j) => h(Text, { key: j, color: corDoPapel(papel), bold: forte, backgroundColor: bloco === undefined ? undefined : texto === '▌' ? CORES_DAS_UCS[bloco] : FUNDOS_DAS_UCS[bloco] }, texto || ' ')))));
+/** Um pedaço de uma linha do `grelha.js`: os blocos cheios escrevem-se a escuro, os que estão em curso a claro. */
+const pedaco = ([texto, papel, forte = false, bloco, modo], j) => {
+    if (bloco === undefined) return h(Text, { key: j, color: corDoPapel(papel), bold: forte }, texto || ' ');
+    if (texto === '▌') return celulas(1, modo === 'curso' ? T.texto : CORES_DAS_UCS[bloco], '▌', j);
+    return h(Text, { key: j, color: modo === true ? T.fundo : modo === 'curso' ? T.texto : corDoPapel(papel), bold: forte, backgroundColor: modo === true ? CORES_DAS_UCS[bloco] : modo === 'curso' ? FUNDOS_EM_CURSO[bloco] : FUNDOS_DAS_UCS[bloco] }, texto);
+};
+/** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. `folga`: as colunas de cada lado (0 dentro de um painel que já a tem). */
+export const pintar = (linhas, chave, folga = 1) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: folga }, h(Text, { wrap: 'truncate-end' }, ...l.partes.map(pedaco))));

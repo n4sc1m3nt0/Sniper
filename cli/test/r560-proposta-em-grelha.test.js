@@ -47,12 +47,12 @@ test('560: o resumo lê as turmas em campos, e uma linha malformada não entra e
 test('560: a semana: um bloco por aula, do princípio ao fim, com a hora por baixo e a cor da UC', () => {
     const s = semanaEmBlocos([aula('seg', '09:00', '12:00', 'AMII TP1'), aula('ter', '14:30', '16:00', 'Fís PL2', true)], 76, 20);
     const t = s.map(texto);
-    assert.match(t[0], /^\s+seg\s+ter\s+qua\s+qui\s+sex\s*$/);
-    assert.match(t[1], /^09\s+▌AMII TP1\s+·/);
-    assert.match(t[2], /^10\s+▌09:00–12:00/);
+    assert.match(t[0], /^\s+segunda\s+terça\s+quarta\s+quinta\s+sexta\s*$/);
+    assert.match(t[1], /^09\s+▌ AMII TP1\s+·/);
+    assert.match(t[2], /^10\s+▌ 09–12/);
     assert.match(t[3], /^11\s+▌\s+·/);
-    assert.match(t[6], /^14\s+·\s+▌\*Fís PL2/, 'a turma onde já está inscrito leva *');
-    assert.match(t[7], /^15\s+·\s+▌14:30–16:00/);
+    assert.match(t[6], /^14\s+·\s+▌ \*Fís PL2/, 'a turma onde já está inscrito leva *');
+    assert.match(t[7], /^15\s+·\s+▌ 14:30–16/);
     assert.equal(t.length, 8, 'acaba na última hora com aulas');
     assert.ok(t.every(l => l.length <= 76));
     const cor = (l, qual) => s[l].partes.find(p => p[0].includes(qual))[1];
@@ -62,13 +62,13 @@ test('560: a semana: um bloco por aula, do princípio ao fim, com a hora por bai
     assert.deepEqual(semanaEmBlocos([], 76, 20), []);
 });
 
-test('560: aulas ao mesmo tempo marcam-se com ▲; seguidas dentro da mesma hora não', () => {
+test('560: aulas ao mesmo tempo marcam-se com ⚠; seguidas dentro da mesma hora não', () => {
     const choque = semanaEmBlocos([aula('seg', '09:00', '11:00', 'AL TP1'), aula('seg', '10:00', '12:00', 'ED T1')], 76, 20);
-    assert.match(texto(choque[2]), /▲AL TP1\/ED T/);
-    assert.equal(choque[2].partes.find(p => p[0].includes('▲'))[1], 'aviso');
+    assert.match(texto(choque[2]), /⚠ AL TP1\/ED/);
+    assert.equal(choque[2].partes.find(p => p[0].includes('⚠'))[1], 'aviso');
     const seguidas = semanaEmBlocos([aula('seg', '09:00', '10:30', 'AL TP1'), aula('seg', '10:30', '12:00', 'ED T1')], 76, 20).map(texto);
-    assert.ok(!seguidas.join('').includes('▲'));
-    assert.match(seguidas[2], /▌ED T1/);
+    assert.ok(!seguidas.join('').includes('⚠'));
+    assert.match(seguidas[2], /▌ ED T1/);
 });
 
 test('560: sem altura para tudo, saem primeiro as horas vazias; depois diz-se quantas faltam', () => {
@@ -83,7 +83,7 @@ test('560: sem altura para tudo, saem primeiro as horas vazias; depois diz-se qu
 
 test('560: com sábado e em 80 colunas cabe tudo, sem linhas mais largas do que o ecrã', () => {
     const s = semanaEmBlocos([aula('seg', '09:00', '11:00', 'AMIII TP10'), aula('sáb', '10:00', '12:00', 'ED T1')], 76, 20).map(texto);
-    assert.match(s[0], /sáb/);
+    assert.match(s[0], /sábado|sáb/);
     assert.ok(s.every(l => l.length <= 76));
 });
 
@@ -105,7 +105,7 @@ test('560: a tabela das turmas entra quando cabe; senão, fica a legenda e o avi
     const proposta = resumoDaProposta(NUCLEO);
     const alta = linhasEmGrelha({ proposta, largura: 98, espaco: 22, horaH: 'Hora H: x' }).map(texto);
     assert.ok(alta.some(l => /AMII\s+Análise Matemática II\s+TP1\s+74\s+TP2, TP3/.test(l)), alta.join('\n'));
-    assert.ok(alta.some(l => /Fís\s+Física\s+PL2\s+3 ▲\s+nenhum/.test(l)), alta.join('\n'));
+    assert.ok(alta.some(l => /Fís\s+Física\s+PL2\s+3 ⚠\s+nenhum/.test(l)), alta.join('\n'));
     const baixa = linhasEmGrelha({ proposta, largura: 76, espaco: 13, horaH: 'Hora H: x' }).map(texto);
     assert.ok(baixa.length <= 13);
     assert.ok(!baixa.some(l => /Plano B/.test(l)));
@@ -159,7 +159,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [140, 46]]) {
     test(`560: a proposta abre na semana, com a hora H e o campo do «sim» (${colunas}×${linhas})`, async () => {
         const t = await ateAProposta({ colunas, linhas });
         const q = t.quadro();
-        for (const r of [/Hora H: 2027-02-01 14:00/, /seg\s+ter\s+qua/, /09\s+▌AMII TP1/, /▌\*Fís PL2/, /\* já inscrito/, /sai Desenho/, /de fora: Química/, /Escreve sim e carrega em Enter para guardar/, /d detalhes/]) assert.match(q, r);
+        for (const r of [/Hora H: 2027-02-01 14:00/, /seg(?:unda)?\s+ter(?:ça)?\s+qua(?:rta)?/, /09\s+▌? ?AMII TP1/, /\*Fís PL2/, /\* já inscrito/, /sai Desenho/, /de fora: Química/, /Escreve sim e carrega em Enter para guardar(?: a configuração)?: ▏/, /d detalhes/]) assert.match(q, r);
         assert.doesNotMatch(q, /nenhuma preferência pesou|config\.proposto\.json|configs\/anteriores/);
         assert.ok(q.split('\n').length <= linhas);
         t.fechar();
@@ -175,7 +175,7 @@ test('560: «d» abre os detalhes, as setas percorrem-nos e o Esc volta à seman
     assert.match(t.quadro(), /configs\/anteriores/, 'chega ao fim');
     assert.match(t.quadro(), /- Desenho: T: T1/);
     await t.premir(ESC);
-    assert.match(t.quadro(), /▌AMII TP1/);
+    assert.match(t.quadro(), /AMII TP1/);
     for (const c of 'sim') await t.premir(c);
     await t.premir(ENTER);
     assert.deepEqual(t.pedidos.at(-1).argumentos, ['--aplicar']);
@@ -217,4 +217,15 @@ test('560: o resumo do resultado diz-se no singular e no plural, e a cor acompan
         assert.ok(semCor(l).includes(frase), `${frase}: ${l}`);
         assert.ok(l.includes(rgb(cor)), `${frase}: a cor`);
     }
+});
+
+test('570: na proposta, as setas escolhem a cadeira de que se veem as aulas e o plano B, sem passar das pontas', async () => {
+    const f = await ateAProposta({ colunas: 140, linhas: 45 });
+    const titulo = () => /╭─ (Análise Matemática II|Física) ─+ turma/.exec(f.quadro())?.[1];
+    assert.equal(titulo(), 'Análise Matemática II');
+    await f.premir('\u001B[A'); assert.equal(titulo(), 'Análise Matemática II', 'a primeira');
+    await f.premir('\u001B[B'); assert.equal(titulo(), 'Física');
+    await f.premir('\u001B[B'); assert.equal(titulo(), 'Física', 'a última');
+    await f.premir('\u001B[A'); assert.equal(titulo(), 'Análise Matemática II');
+    f.fechar();
 });

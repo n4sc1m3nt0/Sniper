@@ -24,7 +24,7 @@ const configuracoes = (extra, colunas = 100, linhas = 30) => render(h(EcraConfig
 const passos = (extra, colunas = 100, linhas = 30) => render(h(EcraBoasVindas, { modo: 'simulacao', hora: '14:32', credenciais: NADA, turmasPorEscolher: 5, pagina: TOTAL_PAGINAS_DE_BOAS_VINDAS - 1, colunas, linhas, ...extra })).lastFrame();
 
 test('Configurações: com o iA disponível, a linha do iA vem no topo, antes das linhas, e diz como o abrir (Esc e depois i)', () => {
-    const q = lido(configuracoes({ comAutopiloto: true }));
+    const q = lido(configuracoes({ comAutopiloto: true }, 80, 24));
     assert.match(q, /iA .*Esc.* i\b/);
     assert.ok(q.indexOf('iA ') < q.indexOf('Credenciais'), 'a linha do iA fica antes da primeira linha');
     assert.ok(q.indexOf('Configurações') < q.indexOf('iA '), 'e depois do título do ecrã');
@@ -45,7 +45,8 @@ for (const [colunas, linhas] of TAMANHOS) {
     test(`Configurações a ${colunas}×${linhas}: a linha do iA não faz o ecrã ganhar linhas, e as cinco linhas e o painel continuam lá`, () => {
         const q = semCor(configuracoes({ comAutopiloto: true, comTurmas: true, comAutomacao: true }, colunas, linhas));
         assert.equal(q.split('\n').length, linhas);
-        for (const nome of ['Credenciais', 'Modo', 'Hora H', 'Turmas', 'Automação']) assert.match(q, new RegExp(nome));
+        for (const nome of colunas < 100 ? ['Credenciais', 'Modo', 'Hora H', 'Turmas', 'Automação'] : ['Conta', 'Modo', 'Hora H', 'Turmas', 'Arranque automático']) assert.match(q, new RegExp(nome));
+        assert.match(q, /Para pedir ajuda ao iA/);
     });
 }
 
@@ -76,7 +77,7 @@ test('na App: com o iA ligado, as Configurações mostram a linha do iA; sem ele
     com.stdin.write('c');
     await esperar();
     assert.match(lido(com.lastFrame()), /Configurações/);
-    assert.match(lido(com.lastFrame()), /iA .*Esc.* i\b/);
+    assert.match(lido(com.lastFrame()), /iA: .*Esc.* i\b/);
     cleanup();
     const sem = render(h(App, PROPS));
     await esperar();

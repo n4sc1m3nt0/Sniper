@@ -21,7 +21,7 @@ const vista = (extra, colunas = 120, linhas = 34) => render(h(EcraConfiguracoes,
 
 test('U7: com o iA a linha Turmas diz «propor com o iA» (o iA na cor dele) e o painel diz que o configurar é avançado, fora da CLI', () => {
     const q = vista({ comAutopiloto: true, turmasPeloIA: true });
-    assert.match(lido(q), /Turmas +propor com o iA/u);
+    assert.match(lido(q), /Turmas .*Escolha propor com o iA/u);
     assert.doesNotMatch(lido(q), /escolher as turmas/u);
     assert.match(q, COR_DO_IA);
     assert.match(lido(q), /Enter abre o iA/u);
@@ -31,9 +31,9 @@ test('U7: com o iA a linha Turmas diz «propor com o iA» (o iA na cor dele) e o
 });
 
 test('U7: sem o iA, ou perto da hora H, a linha é a de antes', () => {
-    assert.match(lido(vista({ comAutopiloto: false })), /Turmas +escolher as turmas/u);
-    assert.match(lido(vista({ comAutopiloto: true, turmasPeloIA: false })), /Turmas +escolher as turmas/u, 'vindo do iA (o controlo manual), as turmas à mão');
-    assert.match(lido(vista({ comAutopiloto: true, turmasPeloIA: true, janela: true })), /Turmas +perto da hora H: fechadas/u);
+    assert.match(lido(vista({ comAutopiloto: false })), /Turmas .*Escolha escolher as turmas/u);
+    assert.match(lido(vista({ comAutopiloto: true, turmasPeloIA: false })), /Turmas .*Escolha escolher as turmas/u, 'vindo do iA (o controlo manual), as turmas à mão');
+    assert.match(lido(vista({ comAutopiloto: true, turmasPeloIA: true, janela: true })), /Escolha fechado perto da hora H/u);
 });
 
 const PROPS = { semMovimento: true, escreverCredenciais: () => {}, relerCredenciais: () => COMPLETAS, lerTurmas: () => ({ erro: 'Ainda não há proposta de turmas: corre npm run configurar (só lê o site, não grava nada).', grupos: [], jaPreenchidas: 0 }), lancarConfigurar: () => ({ cancelar() {} }) };

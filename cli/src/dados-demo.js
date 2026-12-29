@@ -22,7 +22,7 @@ export const ESTADOS_DEMO = [
         ...base, id: 'incerta', modo: 'gravacao', agora: '16:46:44', hora: '16:46', janela: true, selecionado: 3,
         selo: { tom: 'aviso', texto: 'ATENÇÃO' }, titulo: 'Um alvo incerto', contador: 'H+0:00:44',
         subtitulo: 'Incerto não é falhado: o bot confere a lista antes de gravar de novo.', contagem: '3/5', pontos: pontos(true),
-        alvos: [...feitos(3), alvo(3, '▲', 'incerto', 'gravações sem confirmação: 1'), alvo(4, '○', 'em mira', 'na fila')],
+        alvos: [...feitos(3), alvo(3, '⚠', 'incerto', 'gravações sem confirmação: 1'), alvo(4, '○', 'em mira', 'na fila')],
         situacao: ['A conferir a lista: Redes de Computadores', 'próxima verificação em 30 s'],
         registo: registo([['16:46:00', 'Abertura detetada. A inscrever 5 UCs.'], ['16:46:02', 'Álgebra Linear: turma TP2 confirmada na lista.'], ['16:46:04', 'Programação II: turma T1 confirmada na lista.'], ['16:46:06', 'Bases de Dados: turma PL3 confirmada na lista.'], ['16:46:09', 'Redes de Computadores: gravação sem confirmação.'], ['16:46:10', 'Reconciliação com a lista...'], ['16:46:40', 'Redes de Computadores: ainda sem inscrição na lista; nova verificação em 30 s.']])
     },

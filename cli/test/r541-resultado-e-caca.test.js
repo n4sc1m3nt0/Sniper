@@ -79,7 +79,7 @@ test('541: o resultado mostra cada UC, o porquê e a semana', () => {
     assert.match(t, /Tens turma em 1 de 2 UCs\. Falta apanhar 1/u);
     assert.match(t, /✓ Análise Matemática TP1 1\.ª escolha/u);
     assert.match(t, /✗ Bases de Dados sem turma sem vagas/u);
-    assert.match(t, /A tua semana.*09 ▌AM TP1/u);
+    assert.match(t, /A tua semana.*09 +▌? ?AM TP1/u);
     assert.match(t, /v caça às vagas/u);
     assert.doesNotMatch(ver(RESULTADO, { janela: true }), /v caça às vagas/u);
     assert.match(ver({ ...RESULTADO, itens: [RESULTADO.itens[0]], porCacar: 0 }), /Tens turma na tua UC\./u);

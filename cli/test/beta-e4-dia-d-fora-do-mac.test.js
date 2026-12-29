@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { painelDe } from './ajudas/paineis.js';
+const semCores = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
 import { EventEmitter } from 'node:events';
 import { createElement as h } from 'react';
 
@@ -83,12 +85,12 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 34]]) {
 
 const PROPS = { semMovimento: true, escreverCredenciais: () => {}, relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), agora: () => AGORA };
 
-test('na App, sem o agente: a linha diz «como vai correr no dia D», o Enter abre o guia e o Esc volta às Configurações', async () => {
+test('na App, sem o agente: o painel oferece o guia do dia D, o Enter abre o guia e o Esc volta às Configurações', async () => {
     const a = render(h(App, { ...PROPS, lerDiaD: () => ({ alvos: [ALVO] }), plataforma: 'linux' }));
     try {
         await esperar();
         a.stdin.write('c'); await esperar();
-        assert.match(lido(a.lastFrame()), /Automação +como vai correr no dia D/u);
+        assert.match(painelDe(semCores(a.lastFrame()), 'Arranque automático').texto, /num terminal aberto Guia do dia D ver/u);
         assert.doesNotMatch(lido(a.lastFrame()), /Não há agente/u);
         for (let i = 0; i < 4; i += 1) { a.stdin.write('\u001B[B'); await esperar(); }
         a.stdin.write('\r'); await esperar();
@@ -104,7 +106,7 @@ test('na App, sem o agente nem o guia (o --demo): continua «indisponível»', a
     try {
         await esperar();
         a.stdin.write('c'); await esperar();
-        assert.match(lido(a.lastFrame()), /Automação +indisponível/u);
+        assert.match(painelDe(semCores(a.lastFrame()), 'Arranque automático').texto, /indisponível/u);
     } finally { a.unmount(); cleanup(); }
 });
 

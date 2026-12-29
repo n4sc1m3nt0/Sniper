@@ -10,8 +10,11 @@ const { EcraBoasVindas, EcraArranque } = await import('../src/ecra-arranque.js')
 const { EcraCredenciais } = await import('../src/ecra-credenciais.js');
 const { FluxoAutopiloto } = await import('../src/ecra-autopiloto.js');
 const { EcraEstado } = await import('../src/app.js');
+const { ASPETO } = await import('../src/aspeto.js');
+const { temAlgarismos } = await import('./ajudas/paineis.js');
 const motor = await import('../../site/src/demonstracao/motor.mjs');
 
+const algumaCor = async (quadro, conta) => (await Promise.all([ASPETO.texto, ASPETO.aviso, ASPETO.sucesso].map(cor => temAlgarismos(quadro, conta, cor)))).some(Boolean);
 const TAMANHO = { colunas: 99, linhas: 46 }; // abaixo das 100 colunas o ecrã tem uma coluna só, como na demonstração
 const esperar = (ms = 40) => new Promise(r => setTimeout(r, ms));
 const limpo = t => t.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').replace(/[─━│▏▌]/gu, ' ').replace(/\s+/gu, ' ').trim();
@@ -110,13 +113,18 @@ test('559: quem não escreve «sim» no fim fica em simulação, como na CLI', a
 });
 
 for (const real of [true, false]) {
-    test(`559: o ecrã de estado, da espera ao resultado, desenha-se como o da CLI (${real ? 'gravação real' : 'simulação'})`, () => {
+    test(`559: o ecrã de estado, da espera ao resultado, desenha-se como o da CLI (${real ? 'gravação real' : 'simulação'})`, async () => {
         let e = motor.irPara('hora', { real });
-        const conferir = () => igualAoReal(e, render(h(EcraEstado, { estado: motor.estadoDaCli(e), colunas: 140, linhas: 46 })).lastFrame(), `estado ${e.instante}`);
-        conferir();
+        const numero = [];
+        const conferir = () => {
+            const quadro = render(h(EcraEstado, { estado: motor.estadoDaCli(e), colunas: 140, linhas: 37 })).lastFrame(), conta = motor.contadorDe(motor.desenhar(e).linhas);
+            igualAoReal(e, quadro, `estado ${e.instante}`);
+            numero.push([e.instante, conta, quadro]); // R570: o contador, em algarismos na CLI e em grande no site
+        };        conferir();
         e = motor.tecla(e, 'Enter');
         let vistos = 0;
         while (motor.espera(e) !== null) { e = motor.passar(e); conferir(); vistos++; }
+        for (const [instante, conta, quadro] of numero) assert.ok(await algumaCor(quadro, conta), `estado ${instante}: a CLI não mostra ${conta}`);
         assert.ok(vistos > 8, `só ${vistos} instantes`);
         assert.equal(motor.etapaDe(e), 'resultado');
     });
