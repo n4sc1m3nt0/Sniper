@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.575 (round 575)
+**Current version:** v2.1.0-beta.576 (round 576)
+
+**Last updated (round 576):** **Demonstração do site com um horário realista**, a pedido do dono: em `site/src/demonstracao/motor.mjs` cada turma tem uma lista de `aulas`, e quatro das cinco cadeiras têm duas por semana. Isso mostrou três falhas do próprio sniper, corrigidas: o horário de duas aulas que se perdia no painel Alvos em janelas estreitas (`horarioCurto`), os cenários cortados a meio (`mudancasQueCabem`) e os motivos repetidos (`src/autopiloto.js`). Decisão nova: D510. **Por confirmar:** o aspeto no Terminal.app. **Open decisions (R576): nenhuma.** **Próxima tarefa:** publicar a 576 e o site, quando o dono pedir.
 
 **Last updated (round 575):** **Nada desalinhado nem cortado em qualquer tamanho de janela**, a pedido do dono, com atenção ao horário: `horarioQueCabe` (`cli/src/grelha.js`) usa a grelha só quando tudo cabe inteiro e senão uma lista por dia; o ecrã principal funciona de 1×1 ao ecrã inteiro (`disporEstreito` em `paineis.js` e o novo `ecra-minimo.js`), e o redimensionamento já não parte linhas (`saida.js`). Os testes `varrimento-janelas-*` percorrem os tamanhos e o `ajudas/terminal.js` é um terminal pequeno para mudar o tamanho com a app aberta. Decisão nova: D509. **Por confirmar:** o aspeto no Terminal.app. **Open decisions (R575): nenhuma.** **Próxima tarefa:** o que o dono pedir. **Publicada no canal beta** a 29 de dezembro de 2026, com as rondas 566 a 574 e o site; 2 avisos por email.
 

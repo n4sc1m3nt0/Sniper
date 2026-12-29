@@ -15,6 +15,7 @@ const teclar = (/** @type {any} */ m, /** @type {any} */ e, /** @type {string[]}
 const passarTudo = (/** @type {any} */ m, /** @type {any} */ e) => { let n = 0; while (m.espera(e) !== null) { e = m.passar(e); assert.ok(++n < 500, 'o tempo não acaba'); } return e; };
 /** @param {any} m @param {any} preferencias */
 const proposta = (m, preferencias) => m.propor(m.UCS.map((/** @type {any} */ u) => u.codigo), { ...m.irPara('ia').preferencias, ...preferencias });
+const aulasDas = (/** @type {any} */ p) => p.escolhas.flatMap((/** @type {any} */ x) => x.turma.aulas);
 const minutos = (/** @type {string} */ hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
 
 test('559: percorre-se tudo só com o botão principal, das boas-vindas ao resultado', async () => {
@@ -78,22 +79,39 @@ test('559: a proposta respeita as preferências e nunca sobrepõe aulas', async 
         for (const periodo of ['qualquer', 'manha', 'tarde']) {
             const p = proposta(m, { livres: DIAS.filter((_, i) => mascara & (1 << i)), periodo });
             assert.equal(p.escolhas.length, 5);
-            const aulas = p.escolhas.map((/** @type {any} */ x) => x.turma);
-            for (const a of aulas) for (const b of aulas) if (a !== b) assert.ok(a.dia !== b.dia || minutos(a.fim) <= minutos(b.inicio) || minutos(b.fim) <= minutos(a.inicio), `${a.codigo} × ${b.codigo}`);
-            for (const x of p.escolhas) for (const alt of x.alternativas) assert.ok(!aulas.some((/** @type {any} */ a) => a !== x.turma && a.dia === alt.dia && minutos(a.inicio) < minutos(alt.fim) && minutos(alt.inicio) < minutos(a.fim)), 'um plano B que choca');
+            const aulas = aulasDas(p);
+            for (const a of aulas) for (const b of aulas) if (a !== b) assert.ok(a.dia !== b.dia || minutos(a.fim) <= minutos(b.inicio) || minutos(b.fim) <= minutos(a.inicio), `${JSON.stringify(a)} × ${JSON.stringify(b)}`);
+            for (const x of p.escolhas) for (const alt of x.alternativas) assert.ok(!aulas.some((/** @type {any} */ a) => !x.turma.aulas.includes(a) && alt.aulas.some((/** @type {any} */ b) => a.dia === b.dia && minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim))), 'um plano B que choca');
         }
     }
-    const porDia = (/** @type {any} */ p) => Math.max(...DIAS.map(d => p.escolhas.filter((/** @type {any} */ x) => x.turma.dia === d).length));
+    const porDia = (/** @type {any} */ p) => Math.max(...DIAS.map(d => aulasDas(p).filter((/** @type {any} */ a) => a.dia === d).length));
     assert.ok(porDia(proposta(m, {})) <= 2, 'sem pedir nada, nenhum dia fica com mais de duas aulas');
-    for (const dia of DIAS) assert.ok(proposta(m, { livres: [dia] }).escolhas.every((/** @type {any} */ x) => x.turma.dia !== dia), `${dia} livre`);
-    assert.ok(proposta(m, { livres: ['sex'], periodo: 'manha' }).escolhas.every((/** @type {any} */ x) => minutos(x.turma.fim) <= 13 * 60 && x.turma.dia !== 'sex'));
-    assert.ok(proposta(m, { livres: ['sex'], periodo: 'tarde' }).escolhas.every((/** @type {any} */ x) => minutos(x.turma.inicio) >= 13 * 60 && x.turma.dia !== 'sex'));
+    for (const dia of DIAS) assert.ok(aulasDas(proposta(m, { livres: [dia] })).every((/** @type {any} */ a) => a.dia !== dia), `${dia} livre`);
+    for (const [periodo, de, ate] of [['manha', 8, 13], ['tarde', 13, 20]]) { // só de manhã ou só de tarde cabe tudo; com a sexta livre, no máximo uma aula fica fora, e a proposta di-lo
+        const fora = (/** @type {any} */ p) => p.escolhas.filter((/** @type {any} */ x) => x.turma.aulas.some((/** @type {any} */ a) => minutos(a.inicio) < Number(de) * 60 || minutos(a.fim) > Number(ate) * 60));
+        assert.equal(fora(proposta(m, { periodo })).length, 0, String(periodo));
+        const semSexta = proposta(m, { livres: ['sex'], periodo });
+        assert.ok(aulasDas(semSexta).every((/** @type {any} */ a) => a.dia !== 'sex')); assert.ok(fora(semSexta).length <= 1, String(periodo));
+        for (const x of fora(semSexta)) assert.ok(x.motivos.includes('fora das janelas preferidas'));
+    }
+});
+
+test('576: a semana da demonstração parece a de um aluno: a maior parte das cadeiras tem duas aulas, em dias diferentes', async () => {
+    const m = await carregar();
+    for (const u of m.UCS) for (const t of u.turmas) {
+        assert.equal(new Set(t.aulas.map((/** @type {any} */ a) => a.dia)).size, t.aulas.length, `${u.sigla} ${t.codigo}: duas aulas no mesmo dia`);
+        assert.equal(t.aulas.length, u.turmas[0].aulas.length, `${u.sigla}: as turmas têm todas o mesmo número de aulas`);
+    }
+    assert.ok(m.UCS.filter((/** @type {any} */ u) => u.turmas[0].aulas.length === 2).length >= 4);
+    for (const p of [{}, { livres: ['sex'] }, { periodo: 'manha' }, { periodo: 'tarde' }]) assert.equal(aulasDas(proposta(m, p)).length, 9);
+    for (const p of [{}, { livres: ['sex'] }]) assert.ok(proposta(m, p).escolhas.filter((/** @type {any} */ x) => x.alternativas.length).length >= 3, 'há planos B que se vejam');
+    assert.equal(m.estadoDaCli(m.irPara('hora')).painel.semana.aulas.length, 9);
 });
 
 test('559: quando um dia livre não se consegue, a proposta diz em que turmas falhou', async () => {
     const m = await carregar();
     const p = proposta(m, { livres: ['seg', 'ter', 'qua', 'qui', 'sex'] });
-    assert.ok(p.escolhas.every((/** @type {any} */ x) => x.motivos.includes(`aula num dia livre (${x.turma.dia})`)));
+    assert.ok(p.escolhas.every((/** @type {any} */ x) => x.motivos.includes(`aula num dia livre (${x.turma.aulas[0].dia})`)));
 });
 
 test('559: a linha das preferências é a que o núcleo escreve', async () => {

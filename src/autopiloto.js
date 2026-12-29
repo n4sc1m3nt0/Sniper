@@ -370,7 +370,7 @@ function linhasDaProposta(r) {
     if (r.estado === 'vazia') return linhasDaPropostaVazia(proposta.excluidas ?? []); // Beta D3: o porquê de cada UC, não só «nenhuma»
     for (const e of proposta.escolhas) {
         const poucas = typeof e.vagas === 'number' && e.vagas > 0 && e.vagas <= POUCAS_VAGAS ? `; atenção: poucas vagas (${e.vagas})` : ''; // R525 (D435)
-        linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${e.motivos.join('; ')}${poucas}`);
+        linhas.push(`${e.uc} ${e.tipo}: ${e.codigo}  (${e.horario ?? 'sem horário'}; vagas ${e.vagas ?? '?'})  ${[...new Set(e.motivos)].join('; ')}${poucas}`);
         if (e.alternativas.length) linhas.push(`    alternativas: ${e.alternativas.map(a => a.codigo).join(', ')}`);
         if (e.condicionais?.length) linhas.push(`    e, se couberem à hora: ${e.condicionais.map(a => a.codigo).join(', ')}`); // R557
     }

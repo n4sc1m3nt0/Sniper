@@ -15,7 +15,7 @@ export const estadoDe = id => { const e = ESTADOS_DEMO.find(x => x.id === id); r
 /** Um horário de outro curso: siglas compridas, meias horas, choques e sábado. */
 export function estadoDificil() {
     const e = ESTADOS_DEMO.find(x => x.id === 'espera'), p = structuredClone(painelDeDemonstracao(e));
-    p.cadeiras = p.cadeiras.map((c, i) => ({ ...c, nome: DIFICIL[i][2], sigla: DIFICIL[i][0], escolhas: [{ ...c.escolhas[0], turma: DIFICIL[i][1], horario: DIFICIL[i][3].map(x => `${x[0]} ${x[1]}–${x[2]}`).join(' e '), sala: DIFICIL[i][4] }] }));
+    p.cadeiras = p.cadeiras.map((c, i) => ({ ...c, nome: DIFICIL[i][2], sigla: DIFICIL[i][0], escolhas: [{ ...c.escolhas[0], turma: DIFICIL[i][1], horario: DIFICIL[i][3].map(x => `${x[0]} ${x[1]}–${x[2]}`).join(', '), sala: DIFICIL[i][4] }] }));
     p.semana.aulas = DIFICIL.flatMap(([s, turma, , quando]) => quando.map(([dia, inicio, fim]) => ({ dia, inicio, fim, fixa: s === 'BD', rotulo: `${s} ${turma}` })));
     return juntarPainel({ ...e, alvos: e.alvos.map((a, i) => ({ ...a, nome: DIFICIL[i][2], detalhe: `turma ${DIFICIL[i][1]}` })) }, p);
 }

@@ -129,7 +129,7 @@ test('572: a proposta em ecrã inteiro: a semana cresce, as turmas ao lado umas 
     assert.equal(semana.findIndex(l => l.startsWith('10')) - semana.findIndex(l => l.startsWith('09')), 4, 'quatro linhas por hora');
     assert.equal(new Set(['Álgebra Linear', 'Programação II', 'Bases de Dados'].map(n => painelDe(q, n).y)).size, 1, 'na mesma fila');
     assert.match(painelDe(q, 'Detalhes').texto, /O que muda na configuração/);
-    assert.match(painelDe(q, 'Cenários').texto, /Sistemas Operativos PL: PL3 -> PL1/, 'o que cada cenário muda, inteiro');
+    assert.match(painelDe(q, 'Cenários').texto, /Sistemas Operativos PL: PL4 -> PL1/, 'o que cada cenário muda, inteiro');
     const menor = semCor(ecras.quadroDe(e, { colunas: 120, linhas: 36 }));
     assert.equal(painelDe(menor, 'Detalhes'), null); assert.ok(painelDe(menor, 'Horas por dia').linhas.length >= 5);
 });

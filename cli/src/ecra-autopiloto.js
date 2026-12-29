@@ -155,6 +155,17 @@ function Prontidao({ prontidao, interior, posicao = 0, espaco }) {
     ];
 }
 
+/** R576 (D510): o que um cenário muda, em `linhas` linhas: as mudanças que cabem inteiras e quantas faltam. @param {string} mudancas @param {number} largura @param {number} linhas */
+export function mudancasQueCabem(mudancas, largura, linhas) {
+    const itens = mudancas.split('; ').filter(Boolean);
+    if (!itens.length || linhas < 1) return [];
+    for (let n = itens.length; n > 0; n--) {
+        const l = quebrarEmLinhas([...itens.slice(0, n), ...(n < itens.length ? [`mais ${itens.length - n}`] : [])].join('; '), largura);
+        if (l.length <= linhas && l.every(x => [...x].length <= largura)) return l;
+    }
+    return [`${itens.length} ${itens.length === 1 ? 'mudança' : 'mudanças'}`];
+}
+
 /** R526 (item 2): os cenários, com «As tuas preferências» à cabeça; o atual leva «(agora)». */
 function Cenarios({ cenarios, escolhido, cursor, interior }) {
     const opcoes = [{ id: null, rotulo: 'As tuas preferências', mudancas: 'a proposta como a pediste' }, ...cenarios];
@@ -162,7 +173,7 @@ function Cenarios({ cenarios, escolhido, cursor, interior }) {
         titulo('Cenários', interior),
         ...paragrafo('c0', T.secundario, 'Outras combinações para as mesmas UCs, com as turmas que mudam. O Enter propõe a escolhida.', interior),
         ...opcoes.map((c, i) => h(Box, { key: `cen${i}`, paddingX: 1 }, h(Text, { wrap: 'truncate-end', color: T.texto, backgroundColor: i === cursor ? T.selecao : undefined },
-            h(Text, { color: T.marca }, i === cursor ? '❯ ' : '  '), h(Text, { bold: true }, c.rotulo), (c.id ?? null) === escolhido ? h(Text, { color: T.sucesso }, ' (agora)') : null, h(Text, { color: T.secundario }, `  ${c.mudancas}`))))
+            h(Text, { color: T.marca }, i === cursor ? '❯ ' : '  '), h(Text, { bold: true }, c.rotulo), (c.id ?? null) === escolhido ? h(Text, { color: T.sucesso }, ' (agora)') : null, h(Text, { color: T.secundario }, `  ${mudancasQueCabem(c.mudancas, interior - 6 - c.rotulo.length - ((c.id ?? null) === escolhido ? 8 : 0), 1).join('')}`))))
     ];
 }
 
@@ -230,7 +241,7 @@ function PainelDosCenarios({ proposta, cenarios, cenario, largura, altura }) {
         return [h(Box, { key: n, ...(atual ? { backgroundColor: T.selecao } : {}) }, numaLinha('r', texto(atual ? '◉ ' : '○ ', atual ? T.marca : T.secundario), texto(c.rotulo.padEnd(i - 2), T.texto, { bold: atual }))),
             ...(atual ? [numaLinha(`${n}a`, texto('  dias livres  ', T.secundario), texto(String(m.livres))), numaLinha(`${n}c`, texto('  intervalos   ', T.secundario), texto(m.furos ? emHoras(m.furos) : 'nenhum', m.furos > 120 ? T.aviso : T.texto)),
                 numaLinha(`${n}b`, texto('  manhãs       ', T.secundario), h(Medidor, { valor: m.manhas, maximo: 5, largura: 5, cor: T.dados }), texto(`  ${m.manhas} de 5`))]
-                : quebrarEmLinhas(c.mudancas, i - 2).slice(0, quantas).map((l, k) => numaLinha(`${n}${k}`, texto(`  ${l}`, T.secundario))))];
+                : mudancasQueCabem(c.mudancas, i - 2, quantas).map((l, k) => numaLinha(`${n}${k}`, texto(`  ${l}`, T.secundario))))];
     };
     // O que cada cenário muda por inteiro, em menos linhas, ou só o nome; se nem assim couberem todos, os que faltam contam-se.
     const dispor = quantas => lista.map((c, n) => grupo(c, n, quantas)), altos = g => g.reduce((x, l) => x + l.length, 0);

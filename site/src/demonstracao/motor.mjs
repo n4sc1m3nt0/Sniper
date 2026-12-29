@@ -15,21 +15,26 @@ export const PASSOS_DA_AUTOMACAO = [
     `Agendar o despertar do Mac para ${DESPERTAR} (pede a palavra-passe do administrador ao macOS)`
 ];
 
-const turma = (codigo, dia, inicio, fim, vagas, edificio) => ({ codigo, dia, inicio, fim, vagas, edificio });
+/** R576 (D510): os dias e as horas de uma turma, «seg 9, qua 9»; cada aula dura duas horas. A maior parte das cadeiras tem duas por semana, como num curso a sério. */
+const hm = n => `${String(n).padStart(2, '0')}:00`;
+const turma = (codigo, quando, vagas, edificio) => ({ codigo, vagas, edificio, aulas: quando.split(', ').map(q => { const [dia, h] = q.split(' '); return { dia, inicio: hm(Number(h)), fim: hm(Number(h) + 2) }; }) });
 export const UCS = [
-    { codigo: '01001101', nome: 'Álgebra Linear', sigla: 'ÁL', tipo: 'TP', turmas: [turma('TP1', 'seg', '09:00', '11:00', 14, 'A'), turma('TP2', 'ter', '09:00', '11:00', 12, 'A'), turma('TP3', 'qui', '14:00', '16:00', 20, 'B'), turma('TP4', 'sex', '11:00', '13:00', 25, 'A')] },
-    { codigo: '01001102', nome: 'Programação II', sigla: 'ProII', tipo: 'PL', turmas: [turma('PL1', 'qua', '11:00', '13:00', 18, 'B'), turma('PL2', 'sex', '09:00', '11:00', 22, 'B'), turma('PL3', 'seg', '16:00', '18:00', 9, 'B'), turma('PL4', 'ter', '14:00', '16:00', 16, 'A')] },
-    { codigo: '01001103', nome: 'Bases de Dados', sigla: 'BD', tipo: 'PL', turmas: [turma('PL1', 'sex', '14:00', '16:00', 19, 'B'), turma('PL2', 'ter', '11:00', '13:00', 8, 'B'), turma('PL3', 'seg', '11:00', '13:00', 15, 'A'), turma('PL4', 'qui', '16:00', '18:00', 21, 'B')] },
-    { codigo: '01001104', nome: 'Redes de Computadores', sigla: 'RC', tipo: 'TP', turmas: [turma('TP1', 'qui', '09:00', '11:00', 6, 'A'), turma('TP2', 'seg', '14:00', '16:00', 17, 'B'), turma('TP3', 'qua', '09:00', '11:00', 11, 'B'), turma('TP4', 'sex', '16:00', '18:00', 23, 'A')] },
-    { codigo: '01001105', nome: 'Sistemas Operativos', sigla: 'SO', tipo: 'PL', turmas: [turma('PL1', 'ter', '16:00', '18:00', 13, 'A'), turma('PL2', 'qui', '11:00', '13:00', 10, 'A'), turma('PL3', 'sex', '11:00', '13:00', 24, 'B'), turma('PL4', 'qua', '14:00', '16:00', 14, 'B')] }
+    { codigo: '01001101', nome: 'Álgebra Linear', sigla: 'ÁL', tipo: 'TP', turmas: [turma('TP1', 'seg 11, qui 11', 14, 'A'), turma('TP2', 'ter 16, qui 16', 12, 'A'), turma('TP3', 'seg 11, qua 11', 20, 'B'), turma('TP4', 'seg 14, qua 14', 25, 'A')] },
+    { codigo: '01001102', nome: 'Programação II', sigla: 'ProII', tipo: 'PL', turmas: [turma('PL1', 'ter 9, sex 9', 18, 'B'), turma('PL2', 'seg 14, qua 14', 22, 'B'), turma('PL3', 'seg 9, qua 9', 9, 'B'), turma('PL4', 'ter 16, sex 16', 16, 'A')] },
+    { codigo: '01001103', nome: 'Bases de Dados', sigla: 'BD', tipo: 'PL', turmas: [turma('PL1', 'ter 9, qui 9', 19, 'B'), turma('PL2', 'qua 16, sex 16', 8, 'B'), turma('PL3', 'ter 11, qui 11', 15, 'A'), turma('PL4', 'ter 14, qui 14', 21, 'B')] },
+    { codigo: '01001104', nome: 'Redes de Computadores', sigla: 'RC', tipo: 'TP', turmas: [turma('TP1', 'ter 11, qui 11', 6, 'A'), turma('TP2', 'ter 14, qui 14', 17, 'B'), turma('TP3', 'qua 9, sex 9', 11, 'B'), turma('TP4', 'seg 16, qua 16', 23, 'A')] },
+    { codigo: '01001105', nome: 'Sistemas Operativos', sigla: 'SO', tipo: 'PL', turmas: [turma('PL1', 'sex 16', 13, 'A'), turma('PL2', 'qua 16', 10, 'A'), turma('PL3', 'ter 9', 24, 'B'), turma('PL4', 'sex 11', 14, 'B')] }
 ];
 
 // ── A proposta: experimenta todas as combinações e fica com a que menos falha as preferências. ──────────────────────────────────────
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
-const chocam = (a, b) => a.dia === b.dia && minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim);
+const sobrepostas = (a, b) => a.dia === b.dia && minutos(a.inicio) < minutos(b.fim) && minutos(b.inicio) < minutos(a.fim);
+const chocam = (s, t) => s.aulas.some(a => t.aulas.some(b => sobrepostas(a, b)));
 const JANELAS = { manha: ['08:00', '13:00'], tarde: ['13:00', '20:00'], noite: ['18:00', '23:59'] };
-const naJanela = (t, periodo) => minutos(t.inicio) >= minutos(JANELAS[periodo][0]) && minutos(t.fim) <= minutos(JANELAS[periodo][1]);
+const naJanela = (a, periodo) => minutos(a.inicio) >= minutos(JANELAS[periodo][0]) && minutos(a.fim) <= minutos(JANELAS[periodo][1]);
+/** O horário de uma turma como o núcleo o escreve (`resumoSlots`): «seg 09:00–11:00, qua 09:00–11:00». */
+const horarioDa = t => t.aulas.map(a => `${a.dia} ${a.inicio}–${a.fim}`).join(', ');
 
 /** Os cenários do núcleo (`src/cenarios.js`): o mesmo pedido com outro compromisso. Um teste confere os nomes. */
 export const CENARIOS = [
@@ -39,13 +44,14 @@ export const CENARIOS = [
 const MAXIMO_DE_CENARIOS = 3;
 
 function custoDaTurma(t, p) {
-    return (p.livres.includes(t.dia) ? 1000 : 0) + (p.periodo !== 'qualquer' && !naJanela(t, p.periodo) ? 200 : 0) + (30 - t.vagas) * (p.maisVagas ? 20 : 0.01);
+    return t.aulas.reduce((n, a) => n + (p.livres.includes(a.dia) ? 1000 : 0) + (p.periodo !== 'qualquer' && !naJanela(a, p.periodo) ? 200 : 0), 0) + (30 - t.vagas) * (p.maisVagas ? 20 : 0.01);
 }
 
 function custoDoHorario(turmas, p) {
     let custo = turmas.reduce((n, t) => n + custoDaTurma(t, p), 0);
-    for (const dia of new Set(turmas.map(t => t.dia))) {
-        const doDia = turmas.filter(t => t.dia === dia).sort((a, b) => minutos(a.inicio) - minutos(b.inicio));
+    const aulas = turmas.flatMap(t => t.aulas.map(a => ({ ...a, edificio: t.edificio })));
+    for (const dia of new Set(aulas.map(a => a.dia))) {
+        const doDia = aulas.filter(a => a.dia === dia).sort((a, b) => minutos(a.inicio) - minutos(b.inicio));
         custo += 1 + Math.max(0, doDia.length - 2) * 3; // menos dias com aulas, se o resto empatar, mas sem encher um
         const horas = doDia.reduce((n, t) => n + minutos(t.fim) - minutos(t.inicio), 0) / 60;
         if (p.horas !== 'qualquer' && horas > Number(p.horas)) custo += 50;
@@ -60,10 +66,10 @@ function custoDoHorario(turmas, p) {
     return custo;
 }
 
-const motivosDa = (t, p) => [
-    ...(p.livres.includes(t.dia) ? [`aula num dia livre (${t.dia})`] : []),
-    ...(p.periodo === 'qualquer' ? [] : [naJanela(t, p.periodo) ? 'dentro de janela preferida' : 'fora das janelas preferidas'])
-];
+const motivosDa = (t, p) => [...new Set(t.aulas.flatMap(a => [
+    ...(p.livres.includes(a.dia) ? [`aula num dia livre (${a.dia})`] : []),
+    ...(p.periodo === 'qualquer' ? [] : [naJanela(a, p.periodo) ? 'dentro de janela preferida' : 'fora das janelas preferidas'])
+]))];
 
 /** @param {string[]} codigos as UCs marcadas @param {typeof PREFERENCIAS_INICIAIS} preferencias @param {string | null} [cenario] */
 export function propor(codigos, preferencias, cenario = null) {
@@ -109,14 +115,14 @@ export function linhaDasPreferencias(p) {
 }
 
 const textoDaEscolha = x => [
-    `${x.uc} ${x.tipo}: ${x.turma.codigo}  (${x.turma.dia} ${Number(x.turma.inicio.slice(0, 2))}h; vagas ${x.turma.vagas})${x.motivos.length ? `  ${x.motivos.join('; ')}` : ''}`,
+    `${x.uc} ${x.tipo}: ${x.turma.codigo}  (${horarioDa(x.turma)}; vagas ${x.turma.vagas})${x.motivos.length ? `  ${x.motivos.join('; ')}` : ''}`,
     ...(x.alternativas.length ? [`    alternativas: ${x.alternativas.map(t => t.codigo).join(', ')}`] : [])
 ];
 const mudancas = e => [
     ...e.proposta.escolhas.map(x => ({ sinal: '+', texto: `${x.uc}: ${x.tipo}: ${[x.turma, ...x.alternativas].map(t => t.codigo).join(', ')}` })),
     { sinal: '~', texto: `Preferências: sem preferências -> ${linhaDasPreferencias(e.preferencias)}` }
 ];
-const aulasDa = e => e.proposta.escolhas.map(x => ({ dia: x.turma.dia, inicio: x.turma.inicio, fim: x.turma.fim, fixa: false, rotulo: `${x.sigla} ${x.turma.codigo}` })).sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || a.inicio.localeCompare(b.inicio)); // pela semana fora, como o núcleo as escreve
+const aulasDa = e => e.proposta.escolhas.flatMap(x => x.turma.aulas.map(a => ({ ...a, fixa: false, rotulo: `${x.sigla} ${x.turma.codigo}` }))).sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || a.inicio.localeCompare(b.inicio)); // pela semana fora, como o núcleo as escreve
 
 /** O que o núcleo escreveria para a CLI ler: é daqui que ela tira o que desenha. */
 export const linhasDasUcs = () => [...UCS.map(u => `UC ${u.codigo} ${u.nome}`), `UCs: ${UCS.length}`];
@@ -345,7 +351,7 @@ export function estadoDaCli(e) {
         agendador: { iniciadoEm: em(CORRIDA.inicio), horaH: em(`${HORA_H}:00`), desvioRelogioMs: CORRIDA.desvioMs, incertezaRelogioMs: CORRIDA.incertezaMs, verificacoes: detalhes },
         aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', alvoEm: em(`${HORA_H}:00`), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, em(hms)])) })), ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
         cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(f.vagasEm[x.uc] ?? CORRIDA.leitura), planoB: x.planoB,
-            sala: `Sala ${x.turma.edificio}.${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: `${x.turma.dia} ${x.turma.inicio}–${x.turma.fim}` }] })),
+            sala: `Sala ${x.turma.edificio}.${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: horarioDa(x.turma) }] })),
         semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas: atuais } }), alternam: [], semHorario: [] }
     });
 }

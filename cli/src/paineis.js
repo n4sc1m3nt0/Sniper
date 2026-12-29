@@ -6,7 +6,7 @@ import { ASPETO as T } from './aspeto.js';
 import { COR_DO_ESTADO, Chave, Interruptor, Painel, TextoIA, celulas, pintar, quebrarEmLinhas } from './pecas.js';
 import { alvosVisiveis } from './ecra-detalhes.js';
 import { aMaisParaDiasIguais, horarioQueCabe, inicioDaSemana, quantosDias } from './grelha.js';
-import { POUCAS_VAGAS, contagemDaHoraH, passoFeito, semanaDoEstado, turmasDe, vagasDe } from './dados-dos-paineis.js';
+import { POUCAS_VAGAS, contagemDaHoraH, passoFeito, semanaDoEstado, turmasDe, vagasDe, aulasDoHorario, horarioCurto } from './dados-dos-paineis.js';
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
 import { RESPOSTA_BOA_MS, RESPOSTA_MA_MS, corDaResposta, curva, escalaDoGrafico, topoDaEscala, useChegada } from './curva.js';
 import { Sequencia, Vagas, alturaDasVagas, coresDasCadeiras, maiorDe, temposDaCorrida } from './paineis-de-voo.js';
@@ -347,8 +347,8 @@ function Consola({ consola = [], largura, altura, ...moldura }) {
 
 /** O horário e a sala; sem lugar para os dois, só o horário. */
 const comASala = ({ horario, sala }, largura) => { // R575 (D509): sem lugar para todas as aulas, a primeira e quantas mais; nunca um horário a meio
-    const partes = String(horario ?? '').split(' e '), primeira = partes.length > 1 ? `${partes[0]} (+${partes.length - 1})` : '';
-    return [[horario, sala], [horario], [primeira]].map(l => l.filter(Boolean).map(x => `   ${x}`).join('')).find(x => comprimento(x) <= largura) ?? '';
+    const curto = horarioCurto(horario), aulas = aulasDoHorario(horario), primeira = aulas.length > 1 ? `${aulas[0]} (+${aulas.length - 1})` : '';
+    return [[curto, sala], [curto], [primeira]].map(l => l.filter(Boolean).map(x => `   ${x}`).join('')).find(x => comprimento(x) <= largura) ?? '';
 };
 
 function Controlos({ controlos = [], largura, altura, refControlos, ...moldura }) {

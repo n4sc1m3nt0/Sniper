@@ -100,6 +100,12 @@ test('proposta recusada: as linhas mostram quem se sobrepõe e que nada foi escr
     assert.match(texto, /Nada foi escrito/);
 });
 
+test('576: uma turma com duas aulas por semana diz cada motivo uma só vez', () => {
+    const escolhas = [{ uc: 'Alfa', tipo: 'TP', codigo: 'TP1', horario: 'seg 09:00–11:00, qua 09:00–11:00', vagas: 9, estado: 'livre', motivos: ['dentro de janela preferida', 'dentro de janela preferida'], alternativas: [] }];
+    const texto = linhasDoAutopiloto(/** @type {any} */ ({ estado: 'recusada', lidoEm: '', retrato: null, caminho: null, proposta: { estado: 'recusada', escolhas, sobreposicoes: [], config: null, excluidas: [] } })).join('\n');
+    assert.equal(texto.split('dentro de janela preferida').length - 1, 1, texto);
+});
+
 test('--ucs: aceita as duas formas, recusa o que não é um código e vale undefined sem a opção', () => {
     const { ucsDosArgumentos } = require('../src/autopiloto-cli');
     assert.deepEqual(ucsDosArgumentos(['--ucs', '01000068,01000079']), ['01000068', '01000079']);

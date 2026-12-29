@@ -35,8 +35,17 @@ export function juntarPainel(estado, painel) {
     return { ...estado, painel, alvos, situacao, selecionado: Math.max(0, achado), contagem: `${alvos.filter(a => FEITO.has(a.estado)).length}/${alvos.length}` };
 }
 
+/** R576 (D510): o horário de uma turma («seg 14:00–16:00, qua 14:00–16:00», do núcleo) com os dias das mesmas horas juntos: «seg e qua 14:00–16:00». @param {string | null | undefined} horario */
+export function horarioCurto(horario) {
+    /** @type {Map<string, string[]>} */
+    const porHoras = new Map();
+    for (const aula of aulasDoHorario(horario)) { const i = aula.indexOf(' '), horas = aula.slice(i + 1); porHoras.set(horas, [...(porHoras.get(horas) ?? []), aula.slice(0, i)]); }
+    return porHoras.size && ![...porHoras.keys()].some(k => !/^\d/.test(k)) ? [...porHoras].map(([horas, dias]) => `${dias.length > 1 ? `${dias.slice(0, -1).join(', ')} e ${dias.at(-1)}` : dias[0]} ${horas}`).join(', ') : String(horario ?? '');
+}
+export const aulasDoHorario = horario => String(horario ?? '').split(', ').filter(Boolean);
+
 const SIGLAS = ['ÁL', 'ProII', 'BD', 'RC', 'SO']; // as que o núcleo dá a estes nomes (`siglaDaUC`)
-const HORARIO = [['seg e qui 09:00–11:00', [['seg', '09:00', '11:00'], ['qui', '09:00', '11:00']]], ['ter 11:00–13:00', [['ter', '11:00', '13:00']]], ['sex 14:00–16:00', [['sex', '14:00', '16:00']]],
+const HORARIO = [['seg 09:00–11:00, qui 09:00–11:00', [['seg', '09:00', '11:00'], ['qui', '09:00', '11:00']]], ['ter 11:00–13:00', [['ter', '11:00', '13:00']]], ['sex 14:00–16:00', [['sex', '14:00', '16:00']]],
     ['qua 09:00–11:00', [['qua', '09:00', '11:00']]], ['ter 16:00–18:00', [['ter', '16:00', '18:00']]]];
 const SALAS = ['Sala 2.4', 'Anfiteatro A', 'Laboratório 5', 'Sala 3.1', 'Anfiteatro B'];
 const TURMAS = [['TP2', ['TP1', 'TP4'], 14], ['T1', ['T2'], 4], ['PL3', ['PL4'], 19], ['TP1', ['TP2'], 1], ['T2', [], 13]];

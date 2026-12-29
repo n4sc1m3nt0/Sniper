@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
 import { Medidor, Painel } from './pecas.js';
 import { coresPorSigla } from './grelha.js';
-import { POUCAS_VAGAS, passoFeito } from './dados-dos-paineis.js';
+import { POUCAS_VAGAS, passoFeito, horarioCurto } from './dados-dos-paineis.js';
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
 
 /** A cor de cada cadeira, a mesma em todos os painéis. */
@@ -78,7 +78,7 @@ export function Sequencia({ estado, largura, altura, ...moldura }) {
     const aTentar = alvos.find(a => a.etapa), factos = (!comTempos ? [['Primeira a inscrever', alvos[0]?.nome ?? '–'], ['Turmas no plano B', String(alvos.reduce((s, a) => s + (a.cadeira.escolhas ?? []).reduce((x, e) => x + e.alternativas.length, 0), 0))]] : [...(acabou ? [['Da abertura à última confirmação', desde(prontas.at(-1))], ['Da abertura à primeira', desde(prontas[0])]] : [['Concluídas', `${prontas.length} de ${alvos.length}`], ...(aTentar ? [['Em curso', aTentar.nome]] : []), ['Desde a abertura', prontas.length ? desde(prontas.at(-1)) : '–']])]).slice(0, Math.max(0, lugares - n - 1)), doFim = factos.length ? factos.length + 1 : 0, emDuas = n === alvos.length && lugares - doFim >= 2 * n, momentos = [...tempos.values()].flatMap(x => Object.values(x)).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
     const inicio = Math.min(Date.parse(horaH ?? '') || Infinity, ...momentos), total = Math.max(...momentos) - inicio, comAr = lugares - doFim - n * (emDuas ? 2 : 1) >= n - 1 && n > 1;
     const daCadeira = a => (a.cadeira.escolhas ?? []).map(e => [e.turma, ...e.alternativas].join(' → ')).join('   ');
-    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla)) : [t(caber((a.cadeira.escolhas ?? []).map(e => [e.horario, e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario)]);
+    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla)) : [t(caber((a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario)]);
     return h(Painel, { ...moldura, nome: 'Sequência', nota: comTempos ? 'desde a hora H' : 'ordem das turmas', largura, altura },
         ...(alvos.length ? [linha('nomes', t(caber('cadeira', sigla), T.secundario), ...(comTempos ? colunas.map(([, nome]) => t(caber(nome, solto), T.secundario)) : [t('primeira escolha → plano B', T.secundario)]))] : [linha('vazia', t('sem dados', T.secundario))]),
         ...alvos.slice(0, n).flatMap((a, k) => {

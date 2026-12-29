@@ -142,7 +142,7 @@ test('571: um toque no ecrã da demonstração faz o que a tecla faz', () => {
     const estado = motor.irPara('hora');
     assert.equal(tocar(estado, 'Registo'), '6');
     assert.equal(tocar({ ...estado, foco: 6 }, 'Registo'), null);
-    assert.equal(tocar(estado, 'BD', l => /BD .*(?:em mira|inscrit|simulad|assegurad)/.test(l)), 'alvo:2');
+    assert.equal(tocar(estado, 'SO', l => /SO .*(?:em mira|inscrit|simulad|assegurad)/.test(l)), 'alvo:4');
     assert.equal(tocar(estado, 'Ensaio'), 'e');
     assert.equal(tocar(estado, 'ajuda'), '?');
 });
