@@ -14,7 +14,8 @@ const { caminhoDoPerfil } = require('./config');
 const SITE = 'inforestudante.uc.pt';
 
 const VERSAO = 1;
-const INTERVALO_MS = 200;
+/** R578 (D512): cada escrita leva cerca de 0,1 ms, e o ecrã mostra a resposta logo a seguir. */
+const INTERVALO_MS = 50;
 /** Com a corrida calada, o ficheiro volta a escrever-se a este ritmo, para se ver que continua viva. */
 const PULSO_MS = 1000;
 const MAX_AMOSTRAS = 120, MAX_ACONTECIMENTOS = 80, MAX_CADEIRAS = 40, MAX_TURMAS = 60, MAX_TEXTO = 160;
@@ -250,4 +251,4 @@ function acompanhar(page, origem, mais = {}) {
     return page;
 }
 
-module.exports = { criarAoVivo, lerAoVivo, caminhoAoVivo, acompanhar, vivo, ETAPAS };
+module.exports = { INTERVALO_MS, criarAoVivo, lerAoVivo, caminhoAoVivo, acompanhar, vivo, ETAPAS };

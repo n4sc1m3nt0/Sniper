@@ -60,7 +60,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 **Símbolos.** `✔ ✖ ⚠ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é o spinner de pontos, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (trocado pelo arco `◜◝◞◟` na R160, D177), e o texto de «a trabalhar» tem um brilho que o atravessa. Deixa de se usar a barra `█░`.
 
-**Movimento.** Só numa linha (o spinner de pontos e o brilho; D177); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o movimento soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`.
+**Movimento.** Só numa linha (o spinner de pontos e o brilho; D177); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o movimento soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`. O gráfico da ligação e a demonstração têm um relógio próprio, de 30 imagens por segundo no máximo, que abranda quando o computador não acompanha (R578, D512).
 
 **Janelas pequenas (R575, D509).** O ecrã principal funciona de 1×1 ao ecrã inteiro. Uma peça que não cabe inteira sai; nunca se corta. O horário é a grelha quando todos os nomes cabem inteiros, e senão uma lista por dia (dia, horas, turma, sala ou choque). Abaixo de 80 colunas os painéis ficam uns por baixo dos outros, por esta ordem de importância: a hora H, os alvos, a semana, a prontidão, o registo, a ligação e os controlos. Abaixo de 40 colunas ou de 9 linhas ficam linhas simples (`ecra-minimo.js`). Os outros ecrãs pedem 80×24.
 
@@ -146,7 +146,7 @@ Português de Portugal, frases curtas, verbos de ação. Um erro diz o que acont
 
 > Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
-Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176). Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (na R128 o arco `◜◝◞◟`, hoje o spinner de pontos, e o brilho em negrito, para se ver sem cor); só o ensaio a correr tem «a trabalhar». **R160 (D177):** o arco dá lugar ao spinner de pontos, o brilho fica. **R159 (D176):** o ritmo é de 10 por segundo em qualquer modo (a D131, 1 por segundo no dia D, caiu).
+Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176); desde a R578 (D512), o gráfico da ligação e a demonstração vão até 30. Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (na R128 o arco `◜◝◞◟`, hoje o spinner de pontos, e o brilho em negrito, para se ver sem cor); só o ensaio a correr tem «a trabalhar». **R160 (D177):** o arco dá lugar ao spinner de pontos, o brilho fica. **R159 (D176):** o ritmo é de 10 por segundo em qualquer modo (a D131, 1 por segundo no dia D, caiu).
 
 ## Como se verifica
 

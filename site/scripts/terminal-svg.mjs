@@ -56,11 +56,10 @@ function desenho(ch, x, y, n, cor) {
 const BRAILLE = /^[\u2800-\u28FF]$/u;
 const SEGUIDOS = new Set('─━▁▂▃▄▅▆▇█');
 
-export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS } = {}) {
-    const linhas = quadro.split('\n').slice(0, altas);
-    const largura = Math.round(colunas * CW + 2 * MARGEM), altura = Math.round(altas * LH + 2 * MARGEM + BARRA);
+/** O desenho de uma linha do terminal, a `y` linhas do topo. R578: à parte, para o ciclo do Início só trocar as linhas que mudaram. @param {string} linha @param {number} y */
+export function svgDaLinha(linha, y) {
     const partes = [];
-    linhas.forEach((linha, y) => {
+    {
         const cs = celulas(linha);
         const topo = BARRA + MARGEM + y * LH;
         let x = 0;
@@ -93,7 +92,13 @@ export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS 
             }
             x = fim;
         }
-    });
+    }
+    return partes.join('\n');
+}
+
+export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS } = {}) {
+    const largura = Math.round(colunas * CW + 2 * MARGEM), altura = Math.round(altas * LH + 2 * MARGEM + BARRA);
+    const partes = quadro.split('\n').slice(0, altas).map(svgDaLinha).filter(Boolean);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="${xml(rotulo)}">
 <rect width="${largura}" height="${altura}" rx="12" fill="${ASPETO.fundo}"/>
 <rect width="${largura}" height="${BARRA}" rx="12" fill="#2A2B2F"/><rect y="${BARRA - 12}" width="${largura}" height="12" fill="#2A2B2F"/>

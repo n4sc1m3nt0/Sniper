@@ -338,7 +338,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   └── src/
 │       ├── principal.js / entrada.js # arranque e argumentos; decide entre interface e texto simples
 │       ├── app*.js # os ecrãs: estado, arranque, turmas, ensaio, automação, detalhes e ajuda
-│       ├── movimento.js        # o spinner de pontos e o brilho do «a trabalhar» (10 por segundo; `--no-motion`, `SNIPER_NO_MOTION=1` ou, no macOS, «Reduzir movimento»)
+│       ├── movimento.js        # o spinner de pontos e o brilho do «a trabalhar» (10 por segundo), e o relógio do gráfico (até 30 por segundo, R578; `--no-motion`, `SNIPER_NO_MOTION=1` ou, no macOS, «Reduzir movimento»)
 │       ├── paineis.js / dados-dos-paineis.js # os oito painéis do estado e os dados deles (R568)
 │       ├── tema.js / aspeto.js / pecas.js / paleta.js # cor do terminal, tema, peças comuns e a lista de comandos da paleta
 │       ├── demonstracao.js / ciclo-da-demonstracao.js # os dados de exemplo e o ciclo da demonstração, os mesmos no sniper e no site (R577)

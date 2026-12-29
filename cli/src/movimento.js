@@ -68,3 +68,35 @@ export function useFotograma({ ativo, intervaloMs }) {
     }, [ativo, intervaloMs]);
     return n;
 }
+
+/** R578 (D512): 30 imagens por segundo no máximo. */
+const IMAGEM_MS = 34, IMAGEM_MAIS_LENTA_MS = 200;
+/** O tempo até à imagem seguinte: o dobro do que a última ocupou, para o desenho nunca passar de metade de um núcleo do processador. @param {number} ocupadoMs */
+export const intervaloDaImagem = ocupadoMs => Math.min(IMAGEM_MAIS_LENTA_MS, Math.max(IMAGEM_MS, Math.round(2 * (Number.isFinite(ocupadoMs) ? ocupadoMs : 0))));
+
+/**
+ * O tempo, em ms, desde que o movimento começou, uma vez por imagem; zero quando está parado, e aí não gasta nada. `cadaMs`: um ritmo mais lento, para quem não precisa de tantas.
+ * @param {{ ativo: boolean, cadaMs?: number }} pedido
+ */
+export function useTempo({ ativo, cadaMs = 0 }) {
+    const [ms, definir] = useState(0);
+    useEffect(() => {
+        if (!ativo) { definir(0); return undefined; }
+        const inicio = performance.now(), medir = () => performance.eventLoopUtilization?.();
+        let antes = medir(), devida = inicio, id;
+        const marcar = (/** @type {number} */ intervalo) => { // conta a partir de quando a imagem era devida, para o atraso dos temporizadores não se somar
+            const agora = performance.now();
+            devida = Math.max(devida + intervalo, agora + intervalo / 2);
+            id = setTimeout(imagem, devida - agora);
+        };
+        const imagem = () => {
+            const agora = medir(), ocupado = antes && agora ? performance.eventLoopUtilization(agora, antes).active : 0;
+            antes = agora;
+            marcar(Math.max(cadaMs, intervaloDaImagem(ocupado)));
+            definir(performance.now() - inicio);
+        };
+        marcar(Math.max(cadaMs, IMAGEM_MS));
+        return () => clearTimeout(id);
+    }, [ativo, cadaMs]);
+    return ms;
+}

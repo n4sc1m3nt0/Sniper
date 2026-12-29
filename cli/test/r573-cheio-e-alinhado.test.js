@@ -156,3 +156,8 @@ test('573: quando os painéis ao vivo ficam por cima, e quanto ocupa o ecrã abe
         const ns = filas.flat().map(p => p.n); assert.ok(!ns.includes(7) && new Set(ns).size === ns.length, `${colunas}×${altura}: ${ns}`);
     }
 });
+
+test('578: os painéis ao vivo continuam por cima de um ecrã aberto depois de várias leituras', async () => {
+    const a = abrir(216, 62);
+    try { await esperar(60); await a.premir('c'); await esperar(500); assert.ok(painelDe(a.quadro(), 'Conta') && painelDe(a.quadro(), 'Ligação')); } finally { a.fechar(); }
+});

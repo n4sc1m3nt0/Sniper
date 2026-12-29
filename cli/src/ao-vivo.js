@@ -1,7 +1,7 @@
-// Atualização ao vivo (docs/DESIGN-CLI.md, «Movimento»): no máximo 10 leituras por segundo.
+// Atualização ao vivo (docs/DESIGN-CLI.md, «Movimento»): no máximo 20 leituras por segundo (R578, D512).
 import { useEffect, useState } from 'react';
 
-export const INTERVALO_MINIMO_MS = 100;
+export const INTERVALO_MINIMO_MS = 50;
 
 function lerSeguro(ler) {
     try {
@@ -12,15 +12,16 @@ function lerSeguro(ler) {
 }
 
 /**
- * Lê já ao arrancar e depois a cada `intervaloMs` (nunca abaixo de 100 ms; 1 s por omissão,
+ * Lê já ao arrancar e depois a cada `intervaloMs` (nunca abaixo de 50 ms; 1 s por omissão,
  * que é o ritmo do dia D). `ler` tem de ter identidade estável. Uma leitura que lança
- * passa a erro visível; a seguinte recupera.
+ * passa a erro visível; a seguinte recupera. `marca`: o que tem de mudar para valer a pena desenhar outra vez.
+ * @param {() => any} ler @param {number} [intervaloMs] @param {(dados: any) => string} [marca]
  */
-export function useDadosAoVivo(ler, intervaloMs = 1000) {
+export function useDadosAoVivo(ler, intervaloMs = 1000, marca) {
     const [dados, definir] = useState(() => lerSeguro(ler));
     useEffect(() => {
-        const id = setInterval(() => definir(lerSeguro(ler)), Math.max(INTERVALO_MINIMO_MS, intervaloMs));
+        const id = setInterval(() => definir(antes => { const agora = lerSeguro(ler); return marca && antes && agora && marca(antes) === marca(agora) ? antes : agora; }), Math.max(INTERVALO_MINIMO_MS, intervaloMs));
         return () => clearInterval(id);
-    }, [ler, intervaloMs]);
+    }, [ler, intervaloMs, marca]);
     return dados;
 }

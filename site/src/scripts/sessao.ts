@@ -17,13 +17,25 @@ async function correrImagens(quadros: HTMLImageElement[]) {
 
 async function correrAoVivo(vivo: HTMLElement) {
     await import('../demonstracao/ambiente.mjs');
-    const [{ CICLO, quadroDoCiclo }, { svg, COLUNAS, LINHAS }] = await Promise.all([import('../demonstracao/ecras.mjs'), import('../../scripts/terminal-svg.mjs')]);
-    for (let i = 0; ; i = (i + 1) % CICLO.length) {
-        while (!aVista || document.hidden) await esperar(300); // fora da vista não se desenha nada
-        vivo.innerHTML = svg(quadroDoCiclo(CICLO[i], { colunas: COLUNAS, linhas: LINHAS }), 'O sniper em demonstração');
-        aoVivo = true; vivo.hidden = false;
-        await esperar(CICLO[i].dura);
-    }
+    const [{ IMAGEM_MS, momentoDoCiclo, quadroDoCiclo }, { svg, svgDaLinha, COLUNAS, LINHAS }] = await Promise.all([import('../demonstracao/ecras.mjs'), import('../../scripts/terminal-svg.mjs')]);
+    const desenhar = (ms: number) => (quadroDoCiclo(momentoDoCiclo(ms).quadro, { colunas: COLUNAS, linhas: LINHAS }, ms) as string).split('\n').slice(0, LINHAS);
+    vivo.innerHTML = svg('', 'O sniper em demonstração');
+    const raiz = vivo.querySelector('svg') as SVGSVGElement, vistas: string[] = [];
+    const linhas = Array.from({ length: LINHAS }, () => raiz.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')));
+    const pintar = (ms: number) => desenhar(ms).forEach((texto, y) => { if (vistas[y] !== texto) { vistas[y] = texto; linhas[y].innerHTML = svgDaLinha(texto, y); } }); // só as linhas que mudaram
+    pintar(0);
+    aoVivo = true; vivo.hidden = false;
+    let andou = 0, antes = performance.now(), espera = IMAGEM_MS;
+    const imagem = (agora: number) => {
+        requestAnimationFrame(imagem);
+        if (!aVista || document.hidden) { antes = agora; return; } // fora da vista não se desenha nada
+        if (agora - antes < espera - 4) return;
+        andou += Math.min(agora - antes, 200); antes = agora;
+        const inicio = performance.now();
+        pintar(andou);
+        espera = Math.max(IMAGEM_MS, 2 * (performance.now() - inicio)); // num computador lento, menos imagens, para a página continuar a responder
+    };
+    requestAnimationFrame(imagem);
 }
 
 if (filme && vivo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

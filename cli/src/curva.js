@@ -1,9 +1,9 @@
 // R572 (D506), R573 (D507): o gráfico da ligação. Cada célula tem 2×4 pontos (braille), por isso a linha sobe e desce quatro vezes mais fino do que uma linha de texto. A linha
 // passa por todas as respostas medidas, sem médias e sem curvas inventadas entre elas, e a escala começa sempre no zero: uma ligação estável vê-se estável, e um pico vê-se
 // do tamanho que teve. R574 (D508): ao lado fica a escala em ms, e cada coluna tem a cor do tempo que mostra.
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { ASPETO as T } from './aspeto.js';
-import { useFotograma } from './movimento.js';
+import { useTempo } from './movimento.js';
 
 const PONTOS_POR_AMOSTRA = 4;
 /** Os bits de cada coluna de pontos, de baixo para cima. */
@@ -51,9 +51,9 @@ export function escalaDoGrafico(topo, linhas) {
 export function curva(valores, colunas, linhas, { novas = 0, parte = 1 } = {}) {
     const largura = colunas * 2, altura = linhas * 4, n = valores.length;
     if (!n || colunas < 1) return { linhas: Array(linhas).fill(' '.repeat(Math.max(0, colunas))), tempos: [], maximo: null };
-    const aVista = Math.min(n, Math.ceil(largura / PONTOS_POR_AMOSTRA) + 1), passo = (largura - 1) / Math.max(1, aVista - 1);
-    const chegam = Math.min(novas, Math.max(0, n - 1)), fim = n - 1 - chegam * (1 - parte);
-    const antes = topoDaEscala(valores.slice(Math.max(0, n - chegam - aVista), n - chegam)), agora = topoDaEscala(valores.slice(-aVista)), maximo = antes + (agora - antes) * parte;
+    const chegam = Math.min(novas, Math.max(0, n - 1)), fim = n - 1 - chegam * (1 - parte), cabem = Math.ceil(largura / PONTOS_POR_AMOSTRA), passo = (largura - 1) / Math.max(1, Math.min(fim, cabem));
+    // R578: a escala também passa de uma resposta para a seguinte sem saltos
+    const topoEm = k => topoDaEscala(valores.slice(Math.max(0, k - cabem), k + 1)), ja = Math.floor(fim + 1e-9), falta = Math.max(0, fim - ja), agora = topoEm(n - 1), maximo = topoEm(ja) + (topoEm(Math.min(n - 1, ja + 1)) - topoEm(ja)) * falta;
     const pontos = Array.from({ length: largura }, (_, x) => entre(valores, fim - (largura - 1 - x) / passo)), niveis = pontos.map(v => Math.min(altura, Math.max(1, Math.round(v / maximo * altura))));
     return {
         maximo: agora,
@@ -68,17 +68,21 @@ export function curva(valores, colunas, linhas, { novas = 0, parte = 1 } = {}) {
     };
 }
 
-const PASSOS = 7;
+/** R578 (D512): ao fim deste tempo falta cerca de um terço do caminho; ao fim de três, a resposta está no lugar. */
+const DESLIZA_MS = 50, MAIS_ATRASO = 8;
 /**
- * O movimento: quando chegam respostas novas, a curva leva uns sete décimos de segundo a deslizar até elas, a dez desenhos por segundo; parada, não gasta nada.
+ * O movimento: quando chegam respostas novas, a curva desliza até elas em cerca de 0,15 segundos. Se chegarem outras a meio, continua a partir de onde vai; parada, não gasta nada.
  * Com `ativo` falso (sem corrida, ou com o movimento reduzido) mostra logo o que há.
  * @param {{ em: string }[]} amostras @param {boolean} ativo
  */
 export function useChegada(amostras, ativo) {
-    const ultima = amostras.at(-1)?.em ?? '', [vista, definirVista] = useState(ultima), inicio = useRef(0);
-    const chegou = ativo && vista !== ultima, n = useFotograma({ ativo: chegou, intervaloMs: 100 }), deslocou = Math.max(0, n - inicio.current);
-    useEffect(() => { if (!chegou || deslocou >= PASSOS) { inicio.current = n; if (vista !== ultima) definirVista(ultima); } }, [chegou, deslocou, n, vista, ultima]);
-    if (!chegou) return { novas: 0, parte: 1 };
-    const conhecida = amostras.findLastIndex(a => a.em <= vista), parte = Math.min(1, deslocou / PASSOS);
-    return { novas: Math.min(8, amostras.length - 1 - conhecida), parte: parte * (2 - parte) };
+    const ultima = amostras.at(-1)?.em ?? '', visto = useRef({ em: ultima, atraso: 0, ms: 0 }), v = visto.current;
+    if (!ativo) Object.assign(v, { em: ultima, atraso: 0 });
+    else if (v.em !== ultima) { v.atraso = Math.min(MAIS_ATRASO, v.atraso + amostras.length - 1 - amostras.findLastIndex(a => a.em <= v.em)); v.em = ultima; }
+    const ms = useTempo({ ativo: v.atraso > 0 });
+    if (ms > v.ms) v.atraso *= Math.exp((v.ms - ms) / DESLIZA_MS);
+    v.ms = ms;
+    if (v.atraso < 0.05) v.atraso = 0;
+    const novas = Math.ceil(v.atraso);
+    return novas ? { novas, parte: 1 - v.atraso / novas } : { novas: 0, parte: 1 };
 }

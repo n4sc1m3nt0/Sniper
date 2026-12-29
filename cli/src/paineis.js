@@ -163,7 +163,7 @@ function legendaDaCor(largura) {
 
 function Ligacao({ estado, largura, altura, semMovimento = true, ...moldura }) {
     const i = largura - 4, vivo = estado.painel?.aoVivo, l = vivo?.ligacao, relogio = estado.painel?.agendador?.desvioRelogioMs;
-    const amostras = (l?.amostras ?? []).filter(a => Number.isFinite(a.ms)), chegada = useChegada(amostras, Boolean(vivo?.ativo) && !semMovimento);
+    const amostras = (l?.amostras ?? []).filter(a => Number.isFinite(a.ms)), aChegar = useChegada(amostras, Boolean(vivo?.ativo) && !semMovimento && !l?.chegada), chegada = l?.chegada ?? aChegar; // R578: na demonstração, o ciclo diz onde vai o gráfico
     const ms = v => (Number.isFinite(v) ? `${Math.round(v)} ms` : 'sem dados');
     const doRelogio = ['Relógio', Number.isFinite(relogio) ? comSinal(relogio) : 'sem dados', Number.isFinite(relogio) && Math.abs(relogio) >= 1000 ? T.vermelho : T.texto];
     if (!l) return h(Painel, { ...moldura, nome: 'Ligação', nota: largura >= 34 ? 'InforEstudante' : '', largura, altura }, linha('sem', t('sem ligação em curso', T.secundario)), linha('ar', ' '), linha('relogio', ...bocadosDoPar(i, ...doRelogio)));

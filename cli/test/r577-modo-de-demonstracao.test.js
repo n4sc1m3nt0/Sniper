@@ -9,7 +9,7 @@ process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { renderToString } = await import('ink');
 const { App, EcraEstado } = await import('../src/app.js');
-const { cicloDaDemonstracao, estadoDoQuadro, demonstracaoParada, seguinteDoCiclo } = await import('../src/ciclo-da-demonstracao.js');
+const { cicloDaDemonstracao, estadoDoQuadro, demonstracaoParada } = await import('../src/ciclo-da-demonstracao.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { filtrarComandos } = await import('../src/paleta.js');
 
@@ -26,9 +26,7 @@ test('577: o ciclo dura cerca de um minuto e passa por todas as cenas, por ordem
     const total = CICLO.reduce((n, q) => n + q.dura, 0);
     assert.ok(total >= 55_000 && total <= 90_000, `${total} ms`);
     assert.deepEqual([...new Set(CICLO.map(q => q.cena))], ['teste', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado']);
-    for (const q of CICLO) assert.ok(q.dura >= 100, 'nunca mais de dez desenhos por segundo');
-    assert.equal(seguinteDoCiclo(CICLO.length - 1), 0, 'recomeça');
-    assert.equal(seguinteDoCiclo(0), 1);
+    for (const q of CICLO) assert.ok(q.dura >= 34, 'nunca mais de trinta desenhos por segundo');
 });
 
 test('577: o teste acende os painéis um a um, percorre os algarismos e o gráfico vai do verde ao vermelho', () => {

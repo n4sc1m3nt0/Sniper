@@ -42,13 +42,13 @@ test('ao vivo: lê logo ao arrancar e volta a ler no intervalo', async () => {
     assert.ok(n >= 3, `leu ${n} vezes`);
 });
 
-test('ao vivo: nunca lê mais de 10 vezes por segundo, mesmo que lho peçam', async () => {
-    assert.equal(INTERVALO_MINIMO_MS, 100);
+test('ao vivo: nunca lê mais de 20 vezes por segundo, mesmo que lho peçam', async () => {
+    assert.equal(INTERVALO_MINIMO_MS, 50);
     let n = 0;
     const { unmount } = render(h(Sonda, { ler: () => ({ n: ++n, erro: null }), intervaloMs: 1 }));
     await espera(450);
     unmount();
-    assert.ok(n <= 6, `leu ${n} vezes em 450 ms`);
+    assert.ok(n <= 11, `leu ${n} vezes em 450 ms`);
 });
 
 test('ao vivo: ao sair deixa de ler', async () => {

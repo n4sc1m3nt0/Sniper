@@ -9,7 +9,7 @@ import { EcraEstado, TECLAS_VIVAS, painelSeguinte, paineisAVista } from '../../.
 import { resumoDaProposta, resumoDoAplicar } from '../../../cli/src/autopiloto.js';
 import { definirMinimo } from '../../../cli/src/pecas.js';
 import { alturaEstreita } from '../../../cli/src/paineis.js';
-import { cicloDaDemonstracao, estadoDoQuadro } from '../../../cli/src/ciclo-da-demonstracao.js';
+import { cicloDaDemonstracao, estadoDoQuadro, momentoDoCiclo } from '../../../cli/src/ciclo-da-demonstracao.js';
 import * as motor from './motor.mjs';
 
 const DIAS_LIVRES = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -60,7 +60,11 @@ export function quadroDe(e, tamanho, aoMedirRegioes) {
 
 /** R577 (D511): o ciclo que o sniper mostra enquanto não tem conta, desenhado pelo mesmo código. */
 export const CICLO = cicloDaDemonstracao();
-export const quadroDoCiclo = (q, tamanho) => renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true }), vivas: VIVAS, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: tamanho.colunas });
+export { momentoDoCiclo };
+/** R578: 30 imagens por segundo, como no sniper. */
+export const IMAGEM_MS = 1000 / 30;
+/** `ms`: o instante do ciclo. */
+export const quadroDoCiclo = (q, tamanho, ms) => renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true, ms }), vivas: VIVAS, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: tamanho.colunas });
 
 const estadoDe = e => ({ ...motor.estadoDaCli(e), selecionado: e.linha });
 /** Uma tecla no terminal: as do ecrã principal que escolhem e ampliam painéis são as da CLI (`acaoDaTecla`); as outras são do motor. */
