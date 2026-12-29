@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Demonstração e imagens do site** regeneradas a partir da mesma CLI.
 - **Corrido:** `npm run check` (2287 testes na raiz mais 37 de ponta a ponta, tipos e cobertura), os 1761 da `cli/`, 1120 combinações de ecrã, estado e janela sem molduras abertas nem títulos cortados, a demonstração do site a 1280 e a 375 pontos de largura, e 17 erros postos de propósito: 16 apanhados (dois só depois de reforçar os testes) e um sem efeito visível, porque as linhas de ar se repartem noutro sítio.
 - **Cobertura:** os mínimos de ramos cobertos descem em dois ficheiros: o `app.js` (678 para 526), porque parte do código passou para o `ecra-estado.js` na ronda 571 com os seus testes, e o `curva.js` (40 para 27), porque o gráfico ficou mais simples. O `curva.js` continua a 100 %.
+- **Testes repartidos:** as verificações que percorrem centenas de ecrãs passaram para ficheiros próprios (`cli/test/varrimento-*.test.js`), com as mesmas combinações, porque na máquina do CI três ficheiros passavam do limite de 60 segundos. A das molduras passa a conferir também os cantos de cima. A `cli/` fica com 1766 testes.
 - **Não corrido:** o aspeto no Terminal.app e uma inscrição no InforEstudante real com os ecrãs novos. Os ecrãs do primeiro uso, ainda sem cadeiras, continuam a ocupar a janela toda.
 
 ## Round 572 — painéis que se adaptam à janela, contagem larga e ligação em curva (v2.1.0-beta.572)

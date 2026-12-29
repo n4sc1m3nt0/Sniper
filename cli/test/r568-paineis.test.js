@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { painelDe } from './ajudas/paineis.js';
+import { PARTES_DAS_LINHAS, linhasInteiras } from './ajudas/varrimentos.js';
 import { createElement as h } from 'react';
 
 // R568 (D502): o ecrã principal em painéis. Prova-se a geometria em todos os tamanhos, que o que não se sabe se diz (nunca se inventa), as teclas, os cliques e a
@@ -11,7 +12,7 @@ const { App, EcraEstado, TECLAS_VIVAS, acaoDaTecla, painelSeguinte, paineisAVist
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { limparPainel } = await import('../src/dados-reais.js');
 const { juntarPainel, painelDeDemonstracao, vagasDe } = await import('../src/dados-dos-paineis.js');
-const { algarismos, disporPaineis, horasDaSemana, NOMES_DOS_PAINEIS } = await import('../src/paineis.js');
+const { algarismos, disporPaineis, horasDaSemana } = await import('../src/paineis.js');
 const { semanaEmBlocos } = await import('../src/grelha.js');
 const { acaoDoClique } = await import('../src/clique.js');
 const { CORES_DAS_UCS } = await import('../src/aspeto.js');
@@ -37,15 +38,7 @@ test('568: os painéis enchem o ecrã, sem buracos nem sobreposições, em qualq
     }
 });
 
-test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a largura do terminal e o rodapé fica na última', () => {
-    for (const [colunas, linhas] of TAMANHOS) for (const id of ['espera', 'incerta', 'terminou-real', 'verificacao', 'sem-dados']) for (const foco of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
-        const ls = desenhar({ ...comPainel(id), ajudaDoIA: 'uma frase', porConfigurar: [{ nome: 'Conta', detalhe: 'carrega em c' }] }, { colunas, linhas, foco, zoom: foco > 0, consola: ['uma linha'] }).split('\n');
-        assert.equal(ls.length, linhas);
-        for (const l of ls) assert.equal([...l].length, colunas, `${id} ${colunas}×${linhas} painel ${foco}: «${l}»`);
-        assert.match(ls.at(-1), foco ? /Tab painel seguinte.*Ctrl\+C sair/ : /Ctrl\+C sair/);
-        if (foco) { assert.match(ls.find(l => l.includes('╭')), new RegExp(`${foco % 10} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
-    }
-});
+test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a largura do terminal e o rodapé fica na última (parte 3)', () => linhasInteiras(PARTES_DAS_LINHAS[2]));
 
 test('568: o que o núcleo não sabe diz-se; nenhum painel inventa', () => {
     const q = desenhar(juntarPainel(porId('sem-dados'), null));
@@ -75,6 +68,8 @@ test('568: as cadeiras da configuração veem-se antes de o agendador ter estado
     assert.equal(junto.contagem, '2/5');
     const fora = juntarPainel({ ...e, alvos: [...e.alvos, { nome: 'Outra', simbolo: '✗', estado: 'falhado', detalhe: 'x' }] }, painelDeDemonstracao(porId('espera')));
     assert.equal(fora.alvos.at(-1).nome, 'Outra', 'uma cadeira que já não está na configuração não desaparece');
+    const { selecionado, ...semEscolha } = porId('espera');
+    assert.equal(juntarPainel(semEscolha, painelDeDemonstracao(porId('espera'))).selecionado, 0, 'sem escolha ainda, fica a primeira');
 });
 
 test('568: a etapa em curso vê-se na linha da cadeira, e só com a corrida viva', () => {
@@ -109,15 +104,6 @@ test('568: a contagem em algarismos; a mais de um dia mostram-se os dias', () =>
 test('568: as horas que a semana pede', () => {
     assert.equal(horasDaSemana([{ inicio: '09:00', fim: '11:30' }, { inicio: '08:00', fim: '09:00' }]), 4);
     assert.equal(horasDaSemana([]), 0);
-});
-
-test('569: a situação lê-se inteira em qualquer estado e tamanho; se não couber ao lado dos algarismos, vai para a borda ou o contador passa a texto', () => {
-    for (const e of ESTADOS_DEMO.filter(x => x.situacao?.[0])) for (const [colunas, linhas] of TAMANHOS) {
-        const q = desenhar(comPainel(e.id), { colunas, linhas });
-        const situacao = e.situacao[0] === 'A aguardar a abertura' && e.contador.startsWith('T-') ? (/abre hoje|\d · hoje às/.test(q) ? 'hoje às' : 'até à abertura') : e.situacao[0]; // R570: o rótulo dos algarismos já o diz
-        const dentro = painelDe(q, 'Hora H'), lido = `${dentro.titulo} ${dentro.linhas.map(l => l.replace(/[█]/gu, ' ')).join(' ')}`.replace(/\s+/gu, ' ');
-        assert.ok(situacao.split(' ').every(p => lido.includes(p)), `${e.id} ${colunas}×${linhas}: «${e.situacao[0]}»\n${q}`);
-    }
 });
 
 test('568: 1 a 9 e 0, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por cima não fazem nada disto', () => {

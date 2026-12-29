@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createElement as h } from 'react';
 import { painelDe } from './ajudas/paineis.js';
+import { CONSOLA, PARTES_DAS_MOLDURAS, moldurasCertas, moldurasEmTodasAsLarguras } from './ajudas/varrimentos.js';
 
 // R573 (D507): o gráfico da ligação numa só cor e com o que se mediu; a semana e as molduras alinhadas em todas as janelas; e nenhuma janela grande com meio ecrã vazio.
 process.env.FORCE_COLOR = '3';
@@ -21,18 +22,8 @@ const { alturaSeguinte, filasDaFaixa, maximoDoEcra } = await import('../src/faix
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''), VIVAS = new Set([...TECLAS_VIVAS, 'e', 'i', 'c', 'r']), esperar = ms => new Promise(r => setTimeout(r, ms));
 const estadoDe = (id, mais = {}) => { const e = { ...ESTADOS_DEMO.find(x => x.id === id), ...mais }; return juntarPainel(e, painelDeDemonstracao(e)); };
 const cru = (estado, colunas, linhas, props = {}) => renderToString(h(EcraEstado, { estado, colunas, linhas, vivas: VIVAS, ...props }), { columns: colunas });
-const CONSOLA = Array.from({ length: 200 }, (_, i) => `[03/02/2027, 14:0${i % 10}:12] Faltam ${134 - i}.0 minutos. A verificar de novo em 30s...`);
 /** As linhas em branco no fim do que um painel escreve. */
 const vaziasNoFim = p => { let k = 0; while (k < p.linhas.length && !p.linhas.at(-1 - k).trim()) k++; return k; };
-/** As molduras têm de fechar: cada linha do corpo com a largura toda, e cada canto com o seu par por baixo ou por cima. */
-function moldurasCertas(quadro, colunas, onde) {
-    const ls = quadro.split('\n').map(l => [...l]);
-    ls.forEach((l, y) => l.forEach((c, x) => {
-        if (c === '╭' || c === '╮') { let b = y + 1; while (ls[b]?.[x] === '│') b++; assert.equal(ls[b]?.[x], c === '╭' ? '╰' : '╯', `${onde}: a borda que começa em ${x},${y} não fecha`); }
-    }));
-    assert.ok(!/╭─[^╭╮]*…[^╭╮]*╮/u.test(quadro), `${onde}: um título cortado`);
-    assert.ok(ls.every(l => l.length <= colunas), `${onde}: há linhas mais largas do que a janela`);
-}
 
 test('573: o gráfico da ligação tem uma só cor, do princípio ao fim', () => {
     for (const id of ['espera', 'terminou']) for (const [c, l] of [[100, 30], [120, 36], [216, 62]]) {
@@ -85,12 +76,7 @@ test('573: em todas as larguras os dias são iguais, cada bloco começa por baix
     }
 });
 
-test('573: em qualquer largura de 80 a 240 as molduras fecham, com e sem consola', () => {
-    for (const [k, id] of ['espera', 'incerta', 'sem-dados'].entries()) for (let c = 80 + k; c <= 240; c += 3) for (const l of [24, 33, 47, 62]) {
-        const q = semCor(cru(estadoDe(id), c, l, { consola: c % 2 ? CONSOLA : undefined }));
-        assert.equal(q.split('\n').length, l, `${id} ${c}×${l}`); moldurasCertas(q, c, `${id} ${c}×${l}`);
-    }
-});
+test('573: em qualquer largura de 80 a 240 as molduras fecham, com e sem consola (parte 3)', () => moldurasEmTodasAsLarguras(PARTES_DAS_MOLDURAS[2]));
 
 test('573: numa janela grande nenhum painel fica com mais de duas linhas por encher', () => {
     for (const l of [58, 62, 66, 70]) { const p = painelDe(semCor(cru(estadoDe('espera'), 216, l)), 'Vagas'); if (/Turmas lidas/.test(p.texto)) assert.equal(vaziasNoFim(p), 0, `Vagas a 216×${l} acaba na última linha`); }

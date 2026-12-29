@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { comBlocos, painelDe } from './ajudas/paineis.js';
+import { algarismosLargos } from './ajudas/varrimentos.js';
 
 // R572 (D506): a contagem nunca se escreve em algarismos esticados, a ligação é uma curva contínua que desliza, e quanto maior a janela mais painéis, sem lugares por encher.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { EcraEstado, TECLAS_VIVAS, paineisAVista } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
-const { contagemDaHoraH, juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-paineis.js');
+const { juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-paineis.js');
 const { algarismos, disporPaineis, NOMES_DOS_PAINEIS, TAMANHOS_DOS_ALGARISMOS } = await import('../src/paineis.js');
 const { curva } = await import('../src/curva.js');
 const { desdeAHoraH, temposDaCorrida } = await import('../src/paineis-de-voo.js');
@@ -25,16 +26,7 @@ test('572: um ponto dos algarismos tem sempre pelo menos o dobro das colunas: nu
     assert.equal(algarismos('8')[0].length, 6, 'sem tamanho dito, o menor');
 });
 
-test('572: a contagem e as inscritas desenham-se sempre em algarismos largos, em qualquer janela', () => {
-    const casos = [...['0:00:09', '0:12:34', '2:14:00', '9:59:59', '23:59:59'].map(c => estadoDe('espera', { contador: `T-${c}` })), estadoDe('espera', { contador: 'T-75d 20:28:00' }), ...ESTADOS_DEMO.filter(e => e.contador.startsWith('T-') || contagemDaHoraH(estadoDe(e.id)).valor.includes('/')).map(e => estadoDe(e.id))];
-    for (const e of casos) for (const [c, l] of JANELAS) {
-        const { valor, cor = 'texto' } = contagemDaHoraH(e), linhas = comBlocos(cru(e, c, l), T[cor]).split('\n');
-        const inteiro = TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor, t).every(g => linhas.some(x => x.includes(g.trimEnd()))));
-        const semHoras = valor.startsWith('0:') && TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor.slice(2), t).every(g => linhas.some(x => x.includes(g.trimEnd())))); // R573: na última hora, só os minutos e os segundos
-        const curto = /^\d+:\d\d:\d\d$/.test(valor) && TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor.slice(0, -3), t).every(g => linhas.some(x => x.includes(g.trimEnd()))));
-        assert.ok(inteiro || semHoras || (c < 128 && curto && (linhas.join('').includes(valor) || linhas.join('').includes('Processo parado'))), `${e.id}: ${valor} a ${c}×${l}\n${linhas.slice(0, 14).join('\n')}`);
-    }
-});
+test('572: a contagem e as inscritas desenham-se sempre em algarismos largos, em qualquer janela (parte 3 de 3)', () => algarismosLargos(2, 3));
 
 test('572: com mais lugar, os algarismos crescem', () => {
     const altura = (c, l) => comBlocos(cru(estadoDe('espera'), c, l), T.texto).split('\n').filter(x => x.includes('██')).length;
