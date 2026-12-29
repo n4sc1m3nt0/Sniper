@@ -5,6 +5,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 ## Round 579 — letra do terminal na abertura do Início (só o site)
 
 - **Corrigido:** desde a ronda 578, o texto do terminal na abertura do Início aparecia com a letra da página, esticada. Volta a ter a letra de largura fixa, como na página da demonstração e nas imagens.
+- **CI:** um teste do ciclo da demonstração passava dos 60 segundos no computador do GitHub, e a verificação falhou nas rondas 577 e 578. Desenha agora só os quadros que mudam os painéis: de 14 para 3 segundos, e continua a detetar um painel que mude de lugar.
 - **Corrido:** teste novo, visto a falhar antes da correção; no browser, todas as palavras do terminal ocupam a largura certa. As suites completas não se repetiram, porque o sniper não muda.
 
 ## Round 578 — gráfico da ligação fluido, no sniper e no site (v2.1.0-beta.578)

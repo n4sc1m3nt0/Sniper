@@ -205,8 +205,9 @@ test('577: o site mostra este mesmo ciclo, com o mesmo desenho', async () => {
 });
 
 test('577: ao longo do ciclo os painéis não mudam de lugar', () => {
+    const quadros = CICLO.filter(q => !q.zoom && q.dura > 34); // sem os que só mudam a hora; o sniper e o site veem-nos à vez, porque o GitHub leva quatro vezes mais tempo a desenhar
     for (const [c, l] of [[216, 62], [150, 40], [120, 36], [100, 30], [90, 28], [80, 24], [70, 24], [60, 24], [50, 24], [44, 20]]) for (const noSite of [false, true]) {
-        const lugares = new Set(CICLO.filter((q, i) => !q.zoom && i % 3 === 0).map(q => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { noSite }), colunas: c, linhas: l, apagados: q.apagados }), { columns: c })).split('\n').flatMap((x, y) => [...x.matchAll(/╭─ (\d)/g)].map(m => `${m[1]}@${m.index},${y}`)).join(' ')));
+        const lugares = new Set(quadros.filter((q, i) => i % 4 === (noSite ? 2 : 0) || q === quadros[0]).map(q => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { noSite }), colunas: c, linhas: l, apagados: q.apagados }), { columns: c })).split('\n').flatMap((x, y) => [...x.matchAll(/╭─ (\d)/g)].map(m => `${m[1]}@${m.index},${y}`)).join(' ')));
         assert.equal(lugares.size, 1, `${c}×${l}: ${[...lugares].slice(0, 2).join(' | ')}`);
     }
 });
