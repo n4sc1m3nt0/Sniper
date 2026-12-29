@@ -26,3 +26,11 @@ test('577: o Início respeita o movimento reduzido, a poupança de dados e o tel
     assert.match(script, /max-width: 40rem/);
     assert.match(script, /correrAoVivo\(vivo\)\.catch\(comImagens\)/);
 });
+
+test('579: as linhas do ciclo desenham-se dentro do grupo que dá a letra de largura fixa, como na imagem fixa', async () => {
+    const { svg } = await import('../site/scripts/terminal-svg.mjs');
+    const vazio = svg('', 'x'), grupos = [...vazio.matchAll(/<g [^>]*>/g)].map(m => m[0]);
+    assert.equal(grupos.length, 1); assert.match(grupos[0], /font-family="[^"]*monospace"/); assert.match(grupos[0], /font-size="14"/);
+    const guiao = fs.readFileSync(path.join(SITE, 'src', 'scripts', 'sessao.ts'), 'utf8');
+    assert.match(guiao, /querySelector\('svg > g\[font-family\]'\)/); assert.match(guiao, /=> grupo\.appendChild\(/);
+});

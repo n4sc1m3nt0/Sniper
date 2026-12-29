@@ -20,8 +20,8 @@ async function correrAoVivo(vivo: HTMLElement) {
     const [{ IMAGEM_MS, momentoDoCiclo, quadroDoCiclo }, { svg, svgDaLinha, COLUNAS, LINHAS }] = await Promise.all([import('../demonstracao/ecras.mjs'), import('../../scripts/terminal-svg.mjs')]);
     const desenhar = (ms: number) => (quadroDoCiclo(momentoDoCiclo(ms).quadro, { colunas: COLUNAS, linhas: LINHAS }, ms) as string).split('\n').slice(0, LINHAS);
     vivo.innerHTML = svg('', 'O sniper em demonstração');
-    const raiz = vivo.querySelector('svg') as SVGSVGElement, vistas: string[] = [];
-    const linhas = Array.from({ length: LINHAS }, () => raiz.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')));
+    const grupo = vivo.querySelector('svg > g[font-family]') as SVGGElement, vistas: string[] = []; // o grupo que dá a letra de largura fixa
+    const linhas = Array.from({ length: LINHAS }, () => grupo.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')));
     const pintar = (ms: number) => desenhar(ms).forEach((texto, y) => { if (vistas[y] !== texto) { vistas[y] = texto; linhas[y].innerHTML = svgDaLinha(texto, y); } }); // só as linhas que mudaram
     pintar(0);
     aoVivo = true; vivo.hidden = false;
