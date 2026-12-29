@@ -102,8 +102,8 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
         if (tecla === 'c' && ecra === 'arranque' && comFluxo) return 'abrir-credenciais';
         return tecla === 's' && ecra === 'boas-vindas' ? 'saltar' : null;
     }
-    if (!ecra) { // R568 (D502): 1 a 8 escolhem um painel, o Tab passa ao seguinte, o Enter amplia-o e o Esc desfaz, um passo de cada vez
-        if (/^[1-8]$/.test(tecla ?? '')) return `painel-${tecla}`;
+    if (!ecra) { // R568 (D502): 1 a 9 e o 0 (o décimo) escolhem um painel, o Tab passa ao seguinte, o Enter amplia-o e o Esc desfaz, um passo de cada vez
+        if (/^[0-9]$/.test(tecla ?? '')) return `painel-${tecla === '0' ? 10 : tecla}`;
         if (chave.tab) return chave.shift ? 'painel-anterior' : 'painel-seguinte';
         if (foco && chave.return) return 'painel-ampliar';
         if (foco && chave.escape) return 'painel-largar';
@@ -342,7 +342,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...tamanho });
     if (ecra === 'comando') return h(FluxoComando, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...tamanho }); // R558 (D486)
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...tamanho });
-    return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
+    return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
     return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, vista())))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

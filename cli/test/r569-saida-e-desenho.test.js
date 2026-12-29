@@ -9,7 +9,7 @@ process.env.FORCE_COLOR = '3';
 const { Text } = await import('ink');
 const { render } = await import('ink-testing-library');
 const { ComSaida, useAvisoDeSaida, useTeclas, ESPERA_DA_SAIDA_MS } = await import('../src/saida.js');
-const { algarismos, grafico } = await import('../src/paineis.js');
+const { algarismos, TAMANHOS_DOS_ALGARISMOS } = await import('../src/paineis.js');
 const { EcraEstado, TECLAS_VIVAS, teclasDoRodape } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-paineis.js');
@@ -180,10 +180,10 @@ test('nenhum ecrã lê o teclado sem ser por `useTeclas`, nem promete o q', () =
     }
 });
 
-test('os algarismos têm cinco linhas só de células inteiras, todas com a mesma largura', () => {
-    for (const ponto of [1, 2]) {
+test('os algarismos têm cinco andares só de células inteiras, todos com a mesma largura', () => {
+    for (const ponto of TAMANHOS_DOS_ALGARISMOS) {
         const g = algarismos('12:05/9', ponto);
-        assert.equal(g.length, 5);
+        assert.equal(g.length, 5 * ponto[1]);
         assert.match(g.join(''), /^[█ ]+$/);
         assert.equal(new Set(g.map(l => l.length)).size, 1);
     }
@@ -191,17 +191,10 @@ test('os algarismos têm cinco linhas só de células inteiras, todas com a mesm
     assert.equal(algarismos(''), null);
 });
 
-test('o gráfico: uma linha com oito níveis, ou várias só de células inteiras; o máximo enche e o mínimo vê-se', () => {
-    assert.deepEqual(grafico([1, 4, 8], 5), ['  ▁▄█']);
-    assert.deepEqual(grafico([0, 50, 100], 4, 4), ['   █', '  ██', '  ██', ' ███']);
-    assert.deepEqual(grafico([9, 1, 2], 2, 2), [' █', '██'], 'só cabem os mais recentes');
-    assert.deepEqual(grafico([], 3), ['   ']);
-});
-
 const rgb = cor => cor.slice(1).match(/../g).map(x => parseInt(x, 16)).join(';');
 test('no ecrã, os algarismos e as barras são células pintadas, nunca um «█» por cima de um fundo: não há blocos por trás (R570)', async () => {
     const e = ESTADOS_DEMO.find(x => x.id === 'espera'), estado = juntarPainel(e, painelDeDemonstracao(e));
-    for (const [colunas, linhas, foco, zoom] of [[100, 30, 0, false], [140, 45, 0, false], [80, 24, 0, false], [100, 30, 3, true]]) {
+    for (const [colunas, linhas, foco, zoom] of [[100, 30, 0, false], [140, 45, 0, false], [80, 24, 0, false], [100, 30, 1, true]]) {
         const a = render(h(EcraEstado, { estado, colunas, linhas, foco, zoom, vivas: TECLAS_VIVAS }));
         try {
             let frente = '', fundo = '', pintadas = 0;
@@ -220,7 +213,7 @@ test('com largura, os algarismos são os largos; a ligação sem respostas ainda
     const blocos = () => { const a = render(h(EcraEstado, { estado, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS })); const q = comBlocos(a.lastFrame(), T.texto); a.unmount(); return q; };
     const ver = mais => { const a = render(h(EcraEstado, { estado: { ...estado, ...mais }, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS, foco: 3, zoom: true })); const q = semCor(a.lastFrame()); a.unmount(); return q; };
     const conta = /([\d:]+)$/.exec(estado.contador)[1];
-    assert.ok(algarismos(conta, 2).every(l => blocos().includes(l.trimEnd())), 'pontos de duas colunas');
+    assert.ok(algarismos(conta, [3, 1]).every(l => blocos().includes(l.trimEnd())), 'pontos de três colunas');
     assert.match(ver(), /Entre +\d+ e \d+ ms/);
     const painel = structuredClone(estado.painel); delete painel.aoVivo.ligacao.minimaMs; delete painel.aoVivo.ligacao.maximaMs;
     assert.match(ver({ painel }), /Entre +sem dados/);

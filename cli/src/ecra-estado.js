@@ -2,7 +2,7 @@
 import { createElement as h, useContext, useEffect, useRef } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { Paineis, disporPaineis, horasDaSemana, lugaresDosAlvos } from './paineis.js';
+import { Paineis, disporPaineis, lugaresDosAlvos, pedidoDosPaineis } from './paineis.js';
 import { Cabecalho, SinalDoIAContext, quebrarEmLinhas, cabeNoMinimo, PequenoDemais, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { alvosVisiveis } from './ecra-detalhes.js';
 import { semSugestao } from './proxima-ajuda.js';
@@ -49,10 +49,10 @@ export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova
     return achado ? { texto: achado[0], nova: achado[1] } : null;
 }
 
-function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, noPainel = [], versao = '', versaoNova = null }) {
+function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, noPainel = [], versao = '', versaoNova = null, comDez = false }) {
     const { teclas, escondidas, entre } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura, noPainel });
     const marca = versaoNoRodape({ entre, teclas, escondidas, largura, versao, versaoNova });
-    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))),
+    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(Text, { color: T.marca }, comDez && t === '1-7' ? '0-9' : t), ' ', nomeDaTecla(t, nome))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
     return marca ? h(Box, { flexGrow: 1 }, h(Box, { flexGrow: 1 }, linha), h(Text, { color: marca.nova ? T.aviso : T.secundario }, `  ${marca.texto}`)) : linha;
 }
@@ -108,7 +108,7 @@ const controlosAVista = (controlos, filas) => controlos.slice(0, Math.max(0, (fi
 function medidasDoEstado({ estado, colunas, linhas, comConsola, foco, zoom }) {
     const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
     const altura = linhas - 3 - mensagensDoEstado({ estado, colunas }).linhas.length;
-    return { compacto, filas: disporPaineis({ colunas, altura, compacto, comConsola, alvos: estado.alvos.length, horas: horasDaSemana(estado.painel?.semana?.aulas), foco, zoom }) };
+    return { compacto, filas: disporPaineis({ colunas, altura, compacto, comConsola, ...pedidoDosPaineis(estado), foco, zoom }) };
 }
 
 /** Os painéis que se veem, pela ordem em que o Tab os percorre. */
@@ -165,7 +165,7 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
 }
 
 /** O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
-export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false }) {
+export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, semMovimento = true }) {
     const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
     const automacao = useContext(SinalDoIAContext) === true;
     const { compacto, filas } = medidasDoEstado({ estado, colunas, linhas, comConsola: Boolean(consola), foco, zoom });
@@ -178,9 +178,9 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola, aoMedirReg
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        ...Paineis({ filas, foco, refs, estado, consola, controlos }),
+        ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento }),
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, foco
             ? h(Text, { wrap: 'truncate-end' }, ...TECLAS_DO_FOCO(sozinho).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
-            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova }))));
+            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova, comDez: filas.flat().some(p => p.n === 10) }))));
 }
 

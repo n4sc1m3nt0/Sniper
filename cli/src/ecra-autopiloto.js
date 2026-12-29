@@ -232,9 +232,9 @@ function PainelDosCenarios({ proposta, cenarios, cenario, largura, altura }) {
                 numaLinha(`${n}b`, texto('  manhãs       ', T.secundario), h(Medidor, { valor: m.manhas, maximo: 5, largura: 5, cor: T.dados }), texto(`  ${m.manhas} de 5`))]
                 : quebrarEmLinhas(c.mudancas, i - 2).slice(0, quantas).map((l, k) => numaLinha(`${n}${k}`, texto(`  ${l}`, T.secundario))))];
     };
-    // O que cada cenário muda em duas linhas, em uma, ou só o nome; se nem assim couberem todos, os que faltam contam-se.
+    // O que cada cenário muda por inteiro, em menos linhas, ou só o nome; se nem assim couberem todos, os que faltam contam-se.
     const dispor = quantas => lista.map((c, n) => grupo(c, n, quantas)), altos = g => g.reduce((x, l) => x + l.length, 0);
-    const grupos = [2, 1, 0].map(dispor).find(g => altos(g) <= lugares) ?? dispor(0), faltam = Math.max(0, altos(grupos) - lugares + (altos(grupos) > lugares ? 1 : 0));
+    const grupos = [8, 4, 3, 2, 1, 0].map(dispor).find(g => altos(g) <= lugares) ?? dispor(0), faltam = Math.max(0, altos(grupos) - lugares + (altos(grupos) > lugares ? 1 : 0));
     const de = faltam ? Math.max(0, Math.min(escolhido, faltam)) : 0, vistos = faltam ? grupos.slice(de, de + lista.length - faltam) : grupos;
     return h(Painel, { nome: 'Cenários', nota: cenarios.length ? 'c muda' : '', largura, altura }, ...vistos.flat(), ...(faltam ? [numaLinha('mais', texto(`… mais ${faltam} (c)`, T.secundario))] : []));
 }
@@ -250,6 +250,11 @@ function PainelDasHoras({ aulas, largura, altura }) {
     const horas = minutosPorDia(aulas), maior = Math.max(...horas.map(d => d[1]), 8 * 60), n = largura - 17;
     return h(Painel, { nome: 'Horas por dia', nota: emHoras(horas.reduce((x, d) => x + d[1], 0)), largura, altura },
         ...horas.map(([dia, m]) => numaLinha(dia, texto(`${dia}  `, T.secundario), h(Medidor, { valor: m, maximo: maior, largura: n, cor: T.dados }), texto(`  ${(m ? emHoras(m) : 'livre').padStart(6)}`, m ? T.texto : T.sucesso))));
+}
+
+function PainelDosDetalhes({ proposta, largura, altura }) {
+    const todas = linhasDeDetalhe(proposta, largura - 2), cabem = altura - 2;
+    return h(Painel, { nome: 'Detalhes', nota: todas.length > cabem ? 'd mostra tudo' : '', largura, altura }, ...pintar(todas.slice(0, cabem), 'det', 0));
 }
 
 const corDaTurma = (cores, t) => (cores.has(t.sigla) ? CORES_DAS_UCS[cores.get(t.sigla)] : T.texto);
@@ -287,7 +292,7 @@ function PainelDaTurma({ proposta, turma, largura, altura }) {
  * dia. O campo do «sim» e os avisos têm sempre lugar: quem cede linhas é a semana e a lista das turmas (que se percorre com ↑↓).
  */
 function PropostaEmPaineis({ proposta, preferencias, cenarios, cenario, escolhida = 0, horaH, guardar, comMudancas, colunas, altura }) {
-    const d = colunas >= 116 ? 42 : 36, e = colunas - d, i = e - 4, { turmas, aulas, alternam = [], fora = [] } = proposta;
+    const d = colunas >= 180 ? 56 : colunas >= 116 ? 42 : 36, e = colunas - d, i = e - 4, { turmas, aulas, alternam = [], fora = [] } = proposta;
     const n = Math.min(escolhida, turmas.length - 1), semHorario = turmasSemHorario(proposta);
     const avisos = [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...avisosDaProposta(proposta).filter(l => !proposta.fora?.length || !DE_FORA.test(l))].flatMap(l => quebrarEmLinhas(l, i));
     const doGuardar = guardar.length + 2, livre = altura - doGuardar;
@@ -295,23 +300,26 @@ function PropostaEmPaineis({ proposta, preferencias, cenarios, cenario, escolhid
     const marcas = [aulas.some(a => a.fixa) ? '* já inscrito' : '', alternam.length ? '⇄ semanas alternadas' : ''].filter(Boolean);
     const folgada = dupla.length + 2 + (marcas.length ? 1 : 0) + turmas.length + fora.length + 3 + 5 + (avisos.length ? avisos.length + 2 : 0) <= livre, semanaInteira = folgada ? dupla : simples;
     const choca = semanaInteira.some(l => l.partes.some(p => p[0].startsWith('⚠')));
-    const lista = turmas.length + fora.length + 3, aSemana = semanaInteira.length + 2 + (marcas.length ? 1 : 0);
+    const lista = turmas.length + fora.length + 3, aSemana = semanaInteira.length + 2 + (marcas.length ? 1 : 0) + (folgada && semanaEmBlocos(aulas, i, dupla.length, alternam, { folgada }).length < dupla.length ? 1 : 0);
     const dosAvisos = avisos.length ? Math.min(avisos.length, livre - aSemana - lista >= avisos.length + 2 ? avisos.length : 2) + 2 : 0;
     const paraDois = livre - dosAvisos, daLista = Math.min(lista, Math.max(6, paraDois - aSemana)), sobra = paraDois - aSemana - daLista;
     const doPormenor = sobra >= 5 ? sobra : 0, daSemana = paraDois - daLista - doPormenor;
     const linhasDaSemana = semanaEmBlocos(aulas, i, daSemana - 2 - (marcas.length ? 1 : 0), alternam, { folgada });
+    const vizinhas = Array.from({ length: Math.min(turmas.length, Math.max(1, Math.floor(e / 45))) }, (_, k) => turmas[(n + k) % turmas.length]); // R572 (D506): a escolhida e, com largura, as seguintes
     const visiveis = avisos.length <= dosAvisos - 2 ? avisos : [...avisos.slice(0, dosAvisos - 3), `… mais ${avisos.length - dosAvisos + 3} linhas de avisos (tecla d)`];
-    const dosCenarios = Math.min(6 + cenarios.length * 3, Math.max(8, altura - 15)), dasPreferencias = 8, // as horas de cada dia ficam sempre à vista
-         dasHoras = altura - dosCenarios - dasPreferencias;
+    const dasPreferencias = 8, comTudo = altura >= 45, inteiros = 6 + cenarios.reduce((x, c) => x + 1 + quebrarEmLinhas(c.mudancas, d - 6).length, 0); // as horas de cada dia ficam sempre à vista
+    const dosCenarios = Math.min(comTudo ? inteiros : 6 + cenarios.length * 3, Math.max(8, altura - 15)), naoCenarios = altura - dosCenarios - dasPreferencias;
+    const asHoras = minutosPorDia(aulas).length + 2, dosDetalhes = comTudo && naoCenarios - asHoras >= 8 ? naoCenarios - asHoras : 0, dasHoras = naoCenarios - dosDetalhes; // R572 (D506): em ecrã inteiro, também os detalhes da tecla d
     return h(Box, { key: 'proposta', height: altura, flexShrink: 0 },
         h(Box, { flexDirection: 'column', width: e }, h(Painel, { nome: 'Proposta', ia: true, nota: horaH ?? (choca ? '⚠ com sobreposições' : 'sem sobreposições'), largura: e, altura: daSemana }, ...pintar(linhasDaSemana, 's', 0),
             ...(marcas.length ? [numaLinha('marcas', texto(`    ${marcas.join('   ')}`, T.secundario))] : [])),
             h(PainelDasTurmas, { proposta, escolhida: n, largura: e, altura: daLista }),
-            doPormenor ? h(PainelDaTurma, { proposta, turma: turmas[n], largura: e, altura: doPormenor }) : null,
+            doPormenor ? h(Box, { flexShrink: 0 }, ...vizinhas.map((t, k) => h(PainelDaTurma, { key: k, proposta, turma: t, largura: Math.floor(e / vizinhas.length) + (k < e % vizinhas.length ? 1 : 0), altura: doPormenor }))) : null,
             dosAvisos ? h(Painel, { nome: 'Atenção', tom: T.aviso, largura: e, altura: dosAvisos }, ...visiveis.map((l, k) => numaLinha(k, texto(l, T.aviso)))) : null,
             h(Painel, { nome: comMudancas ? 'Ao guardar' : 'Configuração', ia: true, tom: 'ia', largura: e, altura: doGuardar, folga: 0 }, ...guardar)),
         h(Box, { flexDirection: 'column', width: d }, h(PainelDosCenarios, { proposta, cenarios, cenario, largura: d, altura: dasHoras >= 4 ? dosCenarios : altura - dasPreferencias }), h(PainelDasPreferencias, { preferencias, largura: d, altura: dasPreferencias }),
-            dasHoras >= 4 ? h(PainelDasHoras, { aulas, largura: d, altura: dasHoras }) : null));
+            dasHoras >= 4 ? h(PainelDasHoras, { aulas, largura: d, altura: dasHoras }) : null,
+            dosDetalhes ? h(PainelDosDetalhes, { proposta, largura: d, altura: dosDetalhes }) : null));
 }
 
 /** A proposta do iA: as turmas (o texto do núcleo), o diff e, só se há mudanças, o campo do «sim». */

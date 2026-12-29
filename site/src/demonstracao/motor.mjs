@@ -280,8 +280,10 @@ export function guiao(e) {
     const linhas = (hora, ...textos) => textos.map(texto => ({ hora, texto }));
     const fotos = [];
     const foto = (dura, { novas = [], ...mudar }) => {
-        const antes = fotos.at(-1) ?? { fase: 'espera', pontos: 0, registo: [], feitas: {}, esgotadas: {}, emCurso: null, pedidos: 0 };
-        fotos.push({ ...antes, ...mudar, registo: [...antes.registo, ...novas], dura });
+        const antes = fotos.at(-1) ?? { fase: 'espera', pontos: 0, registo: [], feitas: {}, esgotadas: {}, vagasEm: {}, emCurso: null, pedidos: 0, tempos: {} };
+        const { emCurso, agora = antes.agora } = mudar, tempos = emCurso ? { ...antes.tempos, [emCurso.uc]: { ...antes.tempos[emCurso.uc], [emCurso.etapa]: agora } } : antes.tempos; // como o núcleo: a hora a que cada etapa começou
+        const vagasEm = mudar.esgotadas ? { ...antes.vagasEm, ...Object.fromEntries(Object.keys(mudar.esgotadas).map(uc => [uc, agora])) } : antes.vagasEm;
+        fotos.push({ ...antes, ...mudar, tempos, vagasEm, registo: [...antes.registo, ...novas], dura });
     };
     const doHost = (ponto, hora) => HOST.map(([nome, detalhe]) => ({ hora, texto: `[OK] Host ${ponto}— ${nome}: ${detalhe}` }));
     const faltam = hms => `Faltam ${(FALTA(hms) / 60).toFixed(1)} minutos. A verificar de novo em 30s...`;
@@ -295,7 +297,7 @@ export function guiao(e) {
     let hora = `${HORA_H}:00`, pedidos = 22;
     foto(500, { agora: hora, pedidos, emCurso: { uc: escolhas[0].uc, etapa: 'abrir', turma: null } });
     escolhas.forEach((x, i) => {
-        const final = x === esgota ? x.alternativas[0] : x.turma, passo = (dura, etapa, mais = {}) => foto(dura, { agora: hora, pedidos: pedidos += 2, emCurso: etapa && { uc: x.uc, etapa, turma: etapa === 'abrir' ? null : final.codigo }, ...mais });
+        const final = x === esgota ? x.alternativas[0] : x.turma, passo = (dura, etapa, mais = {}) => foto(dura, { agora: hora, pedidos: pedidos += 2, emCurso: { uc: x.uc, etapa, turma: etapa === 'abrir' ? null : final.codigo }, ...mais });
         const aberta = linhas(hora, `[${x.uc}] Coluna "Inscrever" detetada! A tentar inscrever...`, `[${x.uc}] A tentar a turma ${x.turma.codigo}...`);
         if (i) passo(200, 'abrir');
         if (x === esgota) passo(1700, 'abrir', { esgotadas: { [x.uc]: x.turma.codigo }, novas: [...aberta, ...linhas(hora, `Turma "${x.turma.codigo}" sem vagas ("Sem vagas" na coluna Inscrever).`, `[${x.uc}] Turma ${x.turma.codigo} não disponível/encontrada — próxima opção.`)] });
@@ -343,8 +345,8 @@ export function estadoDaCli(e) {
         em: em(f.agora), configuracao: 'ok', aberturas: [{ em: em(`${HORA_H}:00`), cadeiras: null }], leitura: { em: em(CORRIDA.leitura), cadeiras: n, turmas: escolhas.reduce((s, x) => s + UCS.find(u => u.nome === x.uc).turmas.length, 0) },
         verificacaoDiaria: { disponivel: true, ativa: true, ultima: null }, medidas: {},
         agendador: { iniciadoEm: em(CORRIDA.inicio), horaH: em(`${HORA_H}:00`), desvioRelogioMs: CORRIDA.desvioMs, incertezaRelogioMs: CORRIDA.incertezaMs, verificacoes: detalhes },
-        aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
-        cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(CORRIDA.leitura), planoB: x.planoB,
+        aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', alvoEm: em(`${HORA_H}:00`), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, em(hms)])) })), ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
+        cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(f.vagasEm[x.uc] ?? CORRIDA.leitura), planoB: x.planoB,
             sala: `Sala ${x.turma.edificio}.${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: `${x.turma.dia} ${x.turma.inicio}–${x.turma.fim}` }] })),
         semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas: atuais } }), alternam: [], semHorario: [] }
     });

@@ -11,7 +11,7 @@ const { App, EcraEstado, TECLAS_VIVAS, acaoDaTecla, painelSeguinte, paineisAVist
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { limparPainel } = await import('../src/dados-reais.js');
 const { juntarPainel, painelDeDemonstracao, vagasDe } = await import('../src/dados-dos-paineis.js');
-const { algarismos, disporPaineis, grafico, horasDaSemana, NOMES_DOS_PAINEIS } = await import('../src/paineis.js');
+const { algarismos, disporPaineis, horasDaSemana, NOMES_DOS_PAINEIS } = await import('../src/paineis.js');
 const { semanaEmBlocos } = await import('../src/grelha.js');
 const { acaoDoClique } = await import('../src/clique.js');
 const { CORES_DAS_UCS } = await import('../src/aspeto.js');
@@ -22,13 +22,13 @@ const VIVAS = new Set([...TECLAS_VIVAS, 'e', 'i', 'c', 'r']);
 const porId = id => ESTADOS_DEMO.find(e => e.id === id);
 const comPainel = (id = 'espera', mudar = {}) => { const e = porId(id); return juntarPainel(e, { ...painelDeDemonstracao(e), ...mudar }); };
 const desenhar = (estado, props = {}) => { const a = render(h(EcraEstado, { estado, colunas: 100, linhas: 30, vivas: VIVAS, ...props })); const q = semCor(a.lastFrame()); a.unmount(); return q; };
-const TAMANHOS = [[80, 24], [80, 40], [99, 29], [100, 30], [115, 33], [116, 34], [140, 45], [200, 60]];
+const TAMANHOS = [[80, 24], [80, 40], [99, 29], [100, 30], [115, 33], [116, 34], [140, 45], [140, 60], [159, 50], [160, 33], [200, 60], [320, 95]];
 
 test('568: os painéis enchem o ecrã, sem buracos nem sobreposições, em qualquer tamanho', () => {
-    for (const [colunas, linhas] of TAMANHOS) for (const comConsola of [false, true]) for (const alvos of [0, 1, 5, 12, 40]) for (const horas of [0, 3, 9, 14]) for (let foco = 0; foco <= 8; foco++) {
+    for (const [colunas, linhas] of TAMANHOS) for (const comConsola of [false, true]) for (const alvos of [0, 1, 5, 12, 40]) for (const horas of [0, 3, 9, 14]) for (const vagas of [0, 9, 24]) for (let foco = 0; foco <= 10; foco++) {
         const altura = linhas - 3, compacto = colunas < 100 || linhas < 30;
-        const filas = disporPaineis({ colunas, altura, compacto, comConsola, alvos, horas, foco });
-        const onde = JSON.stringify({ colunas, linhas, comConsola, alvos, horas, foco, filas });
+        const filas = disporPaineis({ colunas, altura, compacto, comConsola, alvos, horas, vagas, foco });
+        const onde = JSON.stringify({ colunas, linhas, comConsola, alvos, horas, vagas, foco, filas });
         assert.equal(filas.reduce((n, f) => n + f[0].altura, 0), altura, onde);
         for (const f of filas) { assert.equal(f.reduce((n, p) => n + p.largura, 0), colunas, onde); assert.ok(f.every(p => p.altura === f[0].altura && p.altura >= 5 && p.largura >= 24), onde); }
         const vistos = filas.flat().map(p => p.n);
@@ -38,12 +38,12 @@ test('568: os painéis enchem o ecrã, sem buracos nem sobreposições, em qualq
 });
 
 test('568: em cada estado, tamanho e painel ampliado, todas as linhas têm a largura do terminal e o rodapé fica na última', () => {
-    for (const [colunas, linhas] of TAMANHOS) for (const id of ['espera', 'incerta', 'terminou-real', 'verificacao', 'sem-dados']) for (const foco of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+    for (const [colunas, linhas] of TAMANHOS) for (const id of ['espera', 'incerta', 'terminou-real', 'verificacao', 'sem-dados']) for (const foco of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
         const ls = desenhar({ ...comPainel(id), ajudaDoIA: 'uma frase', porConfigurar: [{ nome: 'Conta', detalhe: 'carrega em c' }] }, { colunas, linhas, foco, zoom: foco > 0, consola: ['uma linha'] }).split('\n');
         assert.equal(ls.length, linhas);
         for (const l of ls) assert.equal([...l].length, colunas, `${id} ${colunas}×${linhas} painel ${foco}: «${l}»`);
         assert.match(ls.at(-1), foco ? /Tab painel seguinte.*Ctrl\+C sair/ : /Ctrl\+C sair/);
-        if (foco) { assert.match(ls.find(l => l.includes('╭')), new RegExp(`${foco} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
+        if (foco) { assert.match(ls.find(l => l.includes('╭')), new RegExp(`${foco % 10} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
     }
 });
 
@@ -106,11 +106,7 @@ test('568: a contagem em algarismos; a mais de um dia mostram-se os dias', () =>
     assert.match(desenhar({ ...comPainel(), contador: 'T-1234567:00:00' }), /1234567:00:00/, 'o que não cabe em algarismos escreve-se');
 });
 
-test('568: o gráfico tem a largura pedida, os valores mais recentes à direita e aguenta zeros', () => {
-    assert.deepEqual(grafico([], 5, 2), ['     ', '     ']);
-    assert.deepEqual(grafico([1, 2], 4, 1), ['  ▄█']);
-    assert.ok(grafico(Array(50).fill(0), 10).every(l => [...l].length === 10));
-    assert.deepEqual(grafico([9, 9, 9, 1, 2], 2, 1), ['▄█']);
+test('568: as horas que a semana pede', () => {
     assert.equal(horasDaSemana([{ inicio: '09:00', fim: '11:30' }, { inicio: '08:00', fim: '09:00' }]), 4);
     assert.equal(horasDaSemana([]), 0);
 });
@@ -118,16 +114,17 @@ test('568: o gráfico tem a largura pedida, os valores mais recentes à direita 
 test('569: a situação lê-se inteira em qualquer estado e tamanho; se não couber ao lado dos algarismos, vai para a borda ou o contador passa a texto', () => {
     for (const e of ESTADOS_DEMO.filter(x => x.situacao?.[0])) for (const [colunas, linhas] of TAMANHOS) {
         const q = desenhar(comPainel(e.id), { colunas, linhas });
-        const situacao = e.situacao[0] === 'A aguardar a abertura' && e.contador.startsWith('T-') ? 'até à abertura' : e.situacao[0]; // R570: o rótulo dos algarismos já o diz
+        const situacao = e.situacao[0] === 'A aguardar a abertura' && e.contador.startsWith('T-') ? (/abre hoje/.test(q) ? 'abre hoje' : 'até à abertura') : e.situacao[0]; // R570: o rótulo dos algarismos já o diz
         const dentro = painelDe(q, 'Hora H'), lido = `${dentro.titulo} ${dentro.linhas.map(l => l.replace(/[█]/gu, ' ')).join(' ')}`.replace(/\s+/gu, ' ');
         assert.ok(situacao.split(' ').every(p => lido.includes(p)), `${e.id} ${colunas}×${linhas}: «${e.situacao[0]}»\n${q}`);
     }
 });
 
-test('568: 1 a 8, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por cima não fazem nada disto', () => {
+test('568: 1 a 9 e 0, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por cima não fazem nada disto', () => {
     const acao = (tecla, chave = {}, mais = {}) => acaoDaTecla({ tecla, chave, ecra: null, comAutopiloto: true, ...mais });
     assert.equal(acao('4'), 'painel-4');
-    assert.equal(acao('9'), null);
+    assert.equal(acao('9'), 'painel-9');
+    assert.equal(acao('0'), 'painel-10', 'o décimo é o 0');
     assert.equal(acao('', { tab: true }), 'painel-seguinte');
     assert.equal(acao('', { tab: true, shift: true }), 'painel-anterior');
     assert.equal(acao('', { return: true }), 'abrir-autopiloto', 'sem painel escolhido o Enter continua a abrir o iA');
@@ -147,7 +144,7 @@ test('568: 1 a 8, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por c
     assert.deepEqual(seguir(nada, 'painel-2', 'painel-largar'), nada);
     for (const sair of ['painel-largar', 'painel-ampliar']) assert.deepEqual(seguir(nada, 'painel-4', sair), nada, 'um painel que só cabe ampliado larga-se logo');
     assert.deepEqual(paineisAVista({ estado: comPainel(), colunas: 80, linhas: 24 }), vista);
-    assert.deepEqual(paineisAVista({ estado: comPainel(), colunas: 140, linhas: 45, comConsola: true }), [1, 2, 3, 4, 5, 6, 7, 8]);
+    assert.deepEqual(paineisAVista({ estado: comPainel(), colunas: 140, linhas: 60, comConsola: true }).toSorted((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 });
 
 test('568: os controlos são só os das teclas que fazem alguma coisa, e perto da hora H dizem porque não abrem', () => {
@@ -291,7 +288,7 @@ test('568: o comando a correr diz há quanto tempo; acabado, quanto demorou', ()
 test('568: a ajuda diz as teclas dos painéis, no largo e no compacto', () => {
     for (const [c, l] of [[80, 24], [100, 30]]) {
         const q = quadroDe(EcraAjuda, { teclas: VIVAS, comRato: true }, c, l);
-        inteiro(q, c, l); assert.match(q, /1–8 +um painel; Enter/); assert.match(q, /Tab +o painel seguinte/); assert.match(q, /Esc +fecha/);
+        inteiro(q, c, l); assert.match(q, /0–9 +um painel; Enter/); assert.match(q, /Tab +o painel seguinte/); assert.match(q, /Esc +fecha/);
     }
 });
 

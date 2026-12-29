@@ -48,7 +48,7 @@ export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cr
     const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 : 0) - 6);
     const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 3 } : { height: altura, flexShrink: 0 };
     return h(Box, { flexDirection: 'column', width: largura, ...tamanho },
-        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : T.secundario }, `${n} `) : '',
+        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : T.secundario }, `${n % 10} `) : '',
             ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: T.marca, bold: true }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
             anotada ? h(Text, { color: /^\d+\/\d+/.test(anotada) ? T.texto : T.secundario }, ` ${anotada} `) : '', h(Text, { color: cor }, '─╮')),
         h(Box, { flexDirection: 'column', width: largura, ...(altura === undefined ? { flexGrow: 1, flexShrink: 1 } : { height: altura - 1 }), borderStyle: 'round', borderTop: false, borderColor: cor, borderBackgroundColor: T.fundo, paddingX: folga, overflow: 'hidden' },

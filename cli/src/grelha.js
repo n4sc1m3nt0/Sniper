@@ -76,7 +76,7 @@ export const inicioDaSemana = linhas => (linhas.length ? linhas[0].partes.map(p 
  * @param {number} largura
  * @param {number} altura linhas que há para a semana: sem lugar para todas saem primeiro as horas sem aulas
  * @param {{ dia: string, a: string, b: string }[]} [alternam]
- * @param {{ confirmadas?: Set<string>, simuladas?: Set<string>, emCurso?: Map<string, string>, folgada?: boolean }} [mais] `folgada`: duas linhas por hora, se couberem todas
+ * @param {{ confirmadas?: Set<string>, simuladas?: Set<string>, emCurso?: Map<string, string>, folgada?: boolean }} [mais] `folgada`: até quatro linhas por hora, as que couberem
  */
 export function semanaEmBlocos(aulas, largura, altura, alternam = [], { confirmadas, simuladas, emCurso, folgada = false } = {}) {
     const validas = (aulas ?? []).filter(a => DIAS.includes(a.dia) && minutos(a.fim) > minutos(a.inicio));
@@ -88,7 +88,8 @@ export function semanaEmBlocos(aulas, largura, altura, alternam = [], { confirma
     const bloco = coluna - entre.length, medida = medidaDosBlocos(validas.map(a => `${a.fixa ? '*' : ''}${a.rotulo}`), bloco, Boolean(confirmadas || simuladas || emCurso));
     const cores = coresPorSigla(aulas), margem = ' '.repeat(MARGEM_DAS_HORAS);
     let horas = Array.from({ length: ultima - primeira + 1 }, (_, i) => primeira + i);
-    const porHora = folgada && horas.length * 2 + 1 <= altura ? 2 : 1;
+    const aCerto = validas.every(a => minutos(a.inicio) % 60 === 0 && minutos(a.fim) % 60 === 0);
+    const porHora = !folgada ? 1 : [4, ...(aCerto ? [3] : [])].find(k => horas.length * k + 2 <= altura) ?? (horas.length * 2 + 1 <= altura ? 2 : 1); // R572: três linhas por hora só com aulas a horas certas, para nenhuma começar fora do sítio
     if (horas.length + 1 > altura) horas = horas.filter(hora => validas.some(a => minutos(a.inicio) < (hora + 1) * 60 && minutos(a.fim) > hora * 60));
     const faltam = horas.length + 1 > altura ? horas.length + 2 - altura : 0;
     const cabecas = dias.map(d => caber(`${' '.repeat(1 + medida.recuo)}${bloco >= 12 ? NOMES_DOS_DIAS[DIAS.indexOf(d)] : d}`, bloco));

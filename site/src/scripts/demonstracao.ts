@@ -1,6 +1,7 @@
 // R559 (D487), R571 (D505): a demonstração no browser. O motor (`motor.mjs`) decide o que acontece; os ecrãs (`ecras.mjs`) são os da CLI, desenhados pelo mesmo código; aqui
 // pintam-se as células, ouvem-se as teclas e conta-se o tempo. As teclas só contam com o foco no terminal, para a página continuar a responder como qualquer outra.
 import '../demonstracao/ambiente.mjs';
+import { caminhoDosPontos } from '../demonstracao/pontos.mjs';
 import { inicio, espera, passar, desenhar, irPara, etapaDe } from '../demonstracao/motor.mjs';
 
 interface Botao { nome: string; tecla: string }
@@ -21,6 +22,15 @@ async function comecar(raiz: HTMLElement) {
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
     const botao = (classe: string, acao: string, nome: string) => { const b = criar('button', classe, nome) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
 
+    const SVG = 'http://www.w3.org/2000/svg';
+    /** A curva da ligação: um ponto redondo por cada ponto aceso, no lugar certo da célula. */
+    const pontos = (t: string) => {
+        const largura = [...t].length * celula, svg = document.createElementNS(SVG, 'svg'), caminho = document.createElementNS(SVG, 'path');
+        for (const [nome, valor] of [['class', 'd d-pontos'], ['width', String(largura)], ['height', String(alto)], ['viewBox', `0 0 ${largura} ${alto}`], ['aria-hidden', 'true']]) svg.setAttribute(nome, valor);
+        for (const [nome, valor] of [['d', caminhoDosPontos(t, celula, alto)], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', String(celula * 0.37)], ['stroke-linecap', 'round']]) caminho.setAttribute(nome, valor);
+        svg.append(caminho);
+        return svg;
+    };
     /** Um pedaço com a largura certa em píxeis inteiros; os sinais que a letra pode não ter ficam cada um na sua célula. */
     const pedaco = ([texto, frente, fundo, forte]: Pedaco) => {
         const s = criar('span', 'p');
@@ -28,8 +38,9 @@ async function comecar(raiz: HTMLElement) {
         if (frente) s.style.color = frente;
         if (fundo) s.style.backgroundColor = fundo;
         if (forte) s.style.fontWeight = '700';
-        for (const t of texto.match(/[\u0020-\u024F–]+|([─━█▇▆▅▄▃▂▁])\1*|./gu) ?? []) {
+        for (const t of texto.match(/[\u0020-\u024F–]+|[\u2800-\u28FF]+|([─━█▇▆▅▄▃▂▁])\1*|./gu) ?? []) {
             if (/^[\u0020-\u024F–]/u.test(t)) { s.append(t); continue; }
+            if (/^[\u2800-\u28FF]/u.test(t)) { s.append(pontos(t)); continue; }
             const nome = DESENHADOS[[...t][0]], c = criar('i', nome ? `d d-${nome}` : 'g', t); // uma fila do mesmo sinal é uma peça só, sem emendas
             c.style.width = `${[...t].length * celula}px`;
             s.append(c);

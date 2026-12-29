@@ -53,9 +53,9 @@ function comFicheiros(e, pasta) {
         prontidao: prontos.map(nome => ({ nome, ok: true })), ...(f.pontos ? { pontos: motor.PONTOS.map(([nome], i) => ({ nome, feito: i < f.pontos })) } : {}), desvioRelogioMs: motor.CORRIDA.desvioMs, incertezaRelogioMs: motor.CORRIDA.incertezaMs,
         verificacoes: [...motor.HOST.map(([nome, detalhe]) => ({ nome, ok: true, detalhe, em: em(motor.PONTOS[f.pontos - 1]?.[1] ?? '14:02:41') })), ...(f.pontos ? ['Sessão', 'Horários', 'Página'].map(nome => ({ nome, ok: true, em: em(f.pontos > 1 ? '16:36:39' : '15:46:47') })) : [])]
     });
-    const vagas = Object.fromEntries(ucs.filter(u => f.esgotadas[u.nome]).map(u => [u.codigo, { nome: u.nome, em: em(f.agora), turmas: Object.fromEntries(u.turmas.map(t => [t.codigo, { vagas: t.codigo === f.esgotadas[u.nome] ? 0 : t.vagas, estado: '' }])) }]));
+    const vagas = Object.fromEntries(ucs.filter(u => f.esgotadas[u.nome]).map(u => [u.codigo, { nome: u.nome, em: em(f.vagasEm[u.nome]), turmas: Object.fromEntries(u.turmas.map(t => [t.codigo, { vagas: t.codigo === f.esgotadas[u.nome] ? 0 : t.vagas, estado: '' }])) }]));
     escrever('ao-vivo.json', { versao: 1, pid: 1, origem: 'inscrever', ensaio: false, emCurso: canal.ativo, atualizadoEm: em(canal.atualizadoEm), vagas, ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) },
-        cadeiras: f.emCurso ? [{ nome: f.emCurso.uc, etapa: f.emCurso.etapa, desde: '', tempos: {}, ...(f.emCurso.turma ? { turma: f.emCurso.turma } : {}) }] : [] });
+        alvoEm: em(`${motor.HORA_H}:00`), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, etapa: Object.keys(tempos).at(-1), desde: '', tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, em(hms)])), ...(f.emCurso?.uc === nome && f.emCurso.turma ? { turma: f.emCurso.turma } : {}) })) });
     const registo = escrever('agendador.log', f.registo.map(r => `${em(r.hora)} ${r.texto}\n`).join(''));
     const agora = new Date(em(f.agora));
     const estado = lerDadosReais({ caminhoAgendador: agendador, caminhoEstado: path.join(pasta, 'estado.json'), caminhoRegisto: registo, caminhoLock: path.join(pasta, 'x.lock'), caminhoConfig: path.join(pasta, 'config.json'), agora, fuso: 'UTC', pidVivo: () => true, versaoInstalada: null });
@@ -70,7 +70,7 @@ for (const real of [true, false]) {
             let e = motor.irPara('hora', { real }), vistos = 0;
             for (;;) {
                 const estado = comFicheiros(e, pasta);
-                for (const tamanho of TAMANHOS) iguais(ecras.quadroDe(e, tamanho), renderToString(h(EcraEstado, { ...tamanho, estado, vivas: VIVAS }), { columns: tamanho.colunas }), `instante ${e.instante} a ${tamanho.colunas}×${tamanho.linhas}`);
+                for (const tamanho of [...TAMANHOS, ...(vistos % 5 ? [] : [{ colunas: 216, linhas: 62 }])]) iguais(ecras.quadroDe(e, tamanho), renderToString(h(EcraEstado, { ...tamanho, estado, vivas: VIVAS }), { columns: tamanho.colunas }), `instante ${e.instante} a ${tamanho.colunas}×${tamanho.linhas}`);
                 vistos++;
                 e = e.instante ? e : motor.tecla(e, 'Enter');
                 if (vistos === 1) continue;

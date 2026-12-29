@@ -184,7 +184,7 @@ test('ajuda (R182): com as teclas vivas todas, a secção Teclas lista a `e` (en
     const t = painel(texto(render(h(EcraAjuda, { modo: 'simulacao', colunas: 100, linhas: 40, teclas: new Set(vivas) })).lastFrame()));
     const seccao = t.slice(t.indexOf('Teclas'), t.search(/Esc +fecha a ajuda/)); // o rodapé também diz «e ensaio»: só conta a secção
     const listadas = seccao.split('\n').slice(1).map(l => l.trim().match(/^(\S+)\s+\S/)?.[1]).filter(Boolean);
-    assert.deepEqual(listadas, ['1–8', 'Tab', '?', 'd', '/', 'e', 'c', 'Ctrl+C'], 'cada tecla viva, uma vez, na ordem do rodapé, sem `t` nem `a`');
+    assert.deepEqual(listadas, ['0–9', 'Tab', '?', 'd', '/', 'e', 'c', 'Ctrl+C'], 'cada tecla viva, uma vez, na ordem do rodapé, sem `t` nem `a`');
     assert.match(seccao, /e +ensaio/);
     assert.doesNotMatch(seccao, /a +automação|t +turmas/);
 });

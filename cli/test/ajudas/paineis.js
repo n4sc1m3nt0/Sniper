@@ -24,9 +24,9 @@ export function comBlocos(quadro, cor) {
     return quadro.replace(new RegExp(`\\u001B\\[48;2;${rgb}m( +)(?=\\u001B)`, 'gu'), (_, e) => '█'.repeat(e.length)).replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
 }
 
-/** Se o contador («T-2:14:00») está desenhado em algarismos da cor `cor`, com pontos de uma ou duas colunas, com ou sem os segundos. */
+/** Se o contador («T-2:14:00») está desenhado em algarismos da cor `cor`, num dos tamanhos do ecrã, com ou sem os segundos. */
 export async function temAlgarismos(quadro, contador, cor) {
-    const { algarismos } = await import('../../src/paineis.js');
+    const { algarismos, TAMANHOS_DOS_ALGARISMOS } = await import('../../src/paineis.js');
     const conta = contador.replace(/^T-/, ''), linhas = comBlocos(quadro, cor).split('\n');
-    return [conta, conta.replace(/:\d\d$/, '')].some(c => [1, 2].some(p => algarismos(c, p)?.every(l => linhas.some(x => x.includes(l.trimEnd())))));
+    return [conta, conta.replace(/:\d\d$/, '')].some(c => TAMANHOS_DOS_ALGARISMOS.some(p => algarismos(c, p)?.every(l => linhas.some(x => x.includes(l.trimEnd())))));
 }

@@ -61,7 +61,7 @@ const estadoDe = e => ({ ...motor.estadoDaCli(e), selecionado: e.linha });
 /** Uma tecla no terminal: as do ecrã principal que escolhem e ampliam painéis são as da CLI (`acaoDaTecla`); as outras são do motor. */
 export function premir(e, t, tamanho) {
     if (e.fase === 'estado') {
-        const acao = /^[1-7]$/.test(t) ? `painel-${t}` : t === 'tab' ? 'painel-seguinte' : t === 'tab-atras' ? 'painel-anterior' : e.foco && t === 'Enter' ? 'painel-ampliar' : e.foco && t === 'Esc' ? 'painel-largar' : null;
+        const acao = /^[1-79]$/.test(t) ? `painel-${t}` : t === '0' ? 'painel-10' : t === 'tab' ? 'painel-seguinte' : t === 'tab-atras' ? 'painel-anterior' : e.foco && t === 'Enter' ? 'painel-ampliar' : e.foco && t === 'Esc' ? 'painel-largar' : null;
         if (acao) { const { n, zoom } = painelSeguinte({ n: e.foco, zoom: e.zoom }, acao, paineisAVista({ estado: estadoDe(e), ...tamanho, comConsola: false })); return { ...e, foco: n, zoom, tecla: null }; }
     }
     const novo = motor.tecla(e, t);

@@ -2,6 +2,7 @@
 // `ecra.mjs` (R499, R502), que desenhava a imagem fixa do ecrã principal e saiu quando a demonstração a substituiu.
 
 const cli = new URL('../../cli/', import.meta.url);
+import { caminhoDosPontos } from '../src/demonstracao/pontos.mjs';
 const { ASPETO } = await import(new URL('src/aspeto.js', cli));
 
 export const COLUNAS = 120;
@@ -53,6 +54,7 @@ function desenho(ch, x, y, n, cor) {
     if (ch === '▱') return `<rect x="${f(x + 1.5)}" y="${f(y + LH / 2 - 2.5)}" width="${f(CW - 3)}" height="5" fill="none" stroke="${cor}"/>`;
     return null;
 }
+const BRAILLE = /^[\u2800-\u28FF]$/u;
 const SEGUIDOS = new Set('─━▁▂▃▄▅▆▇█');
 
 export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS } = {}) {
@@ -78,11 +80,14 @@ export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS 
                 let n = 1;
                 const px = MARGEM + (x + i) * CW, feito = c => desenho(c, 0, 0, 1, cor) !== null;
                 if (texto[i] === ' ') { i++; continue; }
-                if (feito(texto[i])) {
+                if (BRAILLE.test(texto[i])) {
+                    while (BRAILLE.test(texto[i + n] ?? '')) n++;
+                    partes.push(`<path d="${caminhoDosPontos(texto.slice(i, i + n).join(''), CW, LH, px, topo)}" fill="none" stroke="${cor}" stroke-width="3.1" stroke-linecap="round"/>`);
+                } else if (feito(texto[i])) {
                     while (SEGUIDOS.has(texto[i]) && texto[i + n] === texto[i]) n++;
                     partes.push(desenho(texto[i], px, topo, n, cor));
                 } else { // cada palavra na sua célula: os browsers não guardam os espaços dentro de um <text>, e o texto escorregava
-                    while (i + n < texto.length && texto[i + n] !== ' ' && !feito(texto[i + n])) n++;
+                    while (i + n < texto.length && texto[i + n] !== ' ' && !feito(texto[i + n]) && !BRAILLE.test(texto[i + n])) n++;
                     partes.push(`<text x="${px.toFixed(1)}" y="${topo + 13}" fill="${cor}"${negrito ? ' font-weight="700"' : ''} textLength="${(n * CW).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${xml(texto.slice(i, i + n).join(''))}</text>`);
                 }
                 i += n;

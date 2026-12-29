@@ -29,7 +29,7 @@ export function acaoDoClique({ evento, regioes, ecra } = {}) {
     }
     if (ecra === null && TECLAS_CLICAVEIS.has(regiao.id)) return { tipo: 'tecla', tecla: regiao.id };
     if (ecra === null) { // R568: um controlo faz o que faz a tecla dele; o resto de um painel só o escolhe
-        const controlo = /^controlo:(.)$/.exec(regiao.id), painel = /^painel:([1-8])$/.exec(regiao.id);
+        const controlo = /^controlo:(.)$/.exec(regiao.id), painel = /^painel:([1-9]|10)$/.exec(regiao.id);
         if (controlo && TECLAS_CLICAVEIS.has(controlo[1])) return { tipo: 'tecla', tecla: controlo[1] };
         if (painel) return { tipo: 'painel', indice: Number(painel[1]) };
     }
