@@ -12,6 +12,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Imagens do Início** regeneradas.
 - **Corrido:** verificação completa numa cópia limpa (794 etapas, 0 falhas; 2289 testes da raiz e 37 de ponta a ponta), 1807 testes da CLI, cobertura por ficheiro (75 dentro do limiar) e 9 falhas introduzidas de propósito, todas detetadas. Demonstração vista no browser, em computador e em telemóvel.
 - **Não corrido:** o aspeto no Terminal.app e uma proposta com a conta real.
+- **Publicada no canal beta** a 29 de dezembro de 2026, com o site. As notas seguiram por email.
 
 ## Round 575 — nada desalinhado nem cortado em qualquer tamanho de janela (v2.1.0-beta.575)
 
