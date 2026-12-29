@@ -41,16 +41,27 @@ const HORARIO = [['seg e qui 09:00–11:00', [['seg', '09:00', '11:00'], ['qui',
 const SALAS = ['Sala 2.4', 'Anfiteatro A', 'Laboratório 5', 'Sala 3.1', 'Anfiteatro B'];
 const TURMAS = [['TP2', ['TP1', 'TP4'], 14], ['T1', ['T2'], 4], ['PL3', ['PL4'], 19], ['TP1', ['TP2'], 1], ['T2', [], 13]];
 
+/** R573 (D507): um número entre 0 e 1 que parece ao acaso e é sempre o mesmo para o mesmo `n`. */
+const acaso = n => { let x = Math.imul(n + 1, 0x9e3779b1); x = Math.imul(x ^ (x >>> 15), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 2 ** 32; };
+/**
+ * R573 (D507): tempos de resposta de exemplo com a forma dos que se medem: quase todos à volta do mesmo valor, com pequenas diferenças, e de longe a longe um pedido bem mais
+ * lento. Só para a demonstração (`--demo` e o site): numa corrida o painel mostra as respostas que o núcleo mediu. @param {number} n quantos pedidos @returns {number[]} os últimos 60
+ */
+export const respostasDeExemplo = n => Array.from({ length: Math.min(n, 60) }, (_, k) => {
+    const i = Math.max(0, n - 60) + k, lento = acaso(i * 3 + 2);
+    return Math.round(70 + 16 * acaso(i * 3) * acaso(i * 3 + 1) + 6 * acaso(i * 3 + 1) + (lento > 0.93 ? 30 + 900 * (lento - 0.93) : lento > 0.8 ? 12 : 0));
+});
+
 /** O painel de um dos estados fixos do modelo (`--demo` e a demonstração do primeiro arranque): dados de exemplo, os mesmos nomes e turmas. */
 export function painelDeDemonstracao(estado) {
     if (!estado.alvos.length) return null;
     const nomes = ESTADOS_DEMO[0].alvos.map(a => a.nome), as = hora => `2026-02-10T${hora}`;
-    const amostras = Array.from({ length: 60 }, (_, i) => ({ em: '', estado: 200, ms: Math.round(78 + 20 * Math.sin(i / 3.1) + 13 * Math.sin(i / 1.3) + (i % 17 === 0 ? 55 : 0)) }));
+    const ms = respostasDeExemplo(60), amostras = ms.map(x => ({ em: '', estado: 200, ms: x })), ordem = [...ms].sort((a, b) => a - b);
     const certa = (nome, detalhe) => ({ nome, ok: estado.prontidao.find(p => p.nome === nome)?.ok !== false, em: as('14:03:10'), ...(detalhe ? { detalhe } : {}) });
     return {
         configuracao: 'ok', aberturas: [], leitura: { em: as('14:03:12'), cadeiras: nomes.length, turmas: 14 }, verificacaoDiaria: null, medidas: { alertas: { canais: [{ canal: 'ntfy', ok: true }, { canal: 'mac', ok: true }] } },
         agendador: { iniciadoEm: as('14:02:40'), horaH: as('16:46:00'), desvioRelogioMs: estado.id === 'verificacao' ? 3200 : 12, incertezaRelogioMs: 8, verificacoes: [certa('Corrente', 'ligado à corrente'), certa('Rede', 'relógio do servidor acessível'), certa('Sessão'), certa('Horários'), certa('Página')] },
-        aoVivo: { ativo: !estado.id.startsWith('terminou'), atualizadoEm: as('16:46:23'), ensaio: false, origem: 'inscrever', ligacao: { pedidos: 128, recusados: 0, falhados: 0, ultimaMs: 84, medianaMs: 81, minimaMs: 48, maximaMs: 163, ritmo: 'maximo', amostras } },
+        aoVivo: { ativo: !estado.id.startsWith('terminou'), atualizadoEm: as('16:46:23'), ensaio: false, origem: 'inscrever', ligacao: { pedidos: 128, recusados: 0, falhados: 0, ultimaMs: ms.at(-1), medianaMs: ordem[30], minimaMs: ordem[0], maximaMs: ordem.at(-1), ritmo: 'maximo', amostras } },
         cadeiras: nomes.map((nome, i) => ({
             nome, sigla: SIGLAS[i], etapa: null, tempos: {},
             escolhas: [{ tipo: null, turma: TURMAS[i][0], alternativas: TURMAS[i][1], vagas: TURMAS[i][2], vagasEm: as('14:30:00'), alternativasVagas: Object.fromEntries(TURMAS[i][1].map(t => [t, 9])), horario: HORARIO[i][0], sala: SALAS[i], planoB: false }]
@@ -82,5 +93,5 @@ export function semanaDoEstado(estado) {
     const confirmadas = siglas('assegurado'), simuladas = siglas('simulado'), simula = simuladas.size > 0 && !confirmadas.size;
     const emCurso = new Map(estado.alvos.filter(a => a.passo && !FEITO.has(a.estado)).map(a => [a.cadeira?.sigla, a.etapa]));
     return { marcas: { confirmadas, simuladas, emCurso }, nota: `${(simula ? simuladas : confirmadas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
-        legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], ['…', 'em curso']] };
+        legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], ['▸', 'em curso']] };
 }

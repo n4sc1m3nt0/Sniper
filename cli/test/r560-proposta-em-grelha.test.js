@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { painelDe } from './ajudas/paineis.js';
 import { createElement as h } from 'react';
 
 // R560 (D488): a proposta do iA é a semana desenhada, com um bloco por aula e uma cor por UC. O texto do núcleo (motivos, alternativas, o que muda
@@ -212,7 +213,7 @@ test('560: o resumo do resultado diz-se no singular e no plural, e a cor acompan
 
 test('570: na proposta, as setas escolhem a cadeira de que se veem as aulas e o plano B, sem passar das pontas', async () => {
     const f = await ateAProposta({ colunas: 140, linhas: 45 });
-    const titulo = () => /╭─ (Análise Matemática II|Física) ─+ turma/.exec(f.quadro())?.[1];
+    const titulo = () => ['Análise Matemática II', 'Física'].map(uc => ({ uc, p: painelDe(f.quadro(), uc) })).filter(x => x.p?.texto.includes('Plano B')).sort((a, b) => a.p.x - b.p.x)[0]?.uc; // a escolhida é a primeira
     assert.equal(titulo(), 'Análise Matemática II');
     await f.premir('\u001B[A'); assert.equal(titulo(), 'Análise Matemática II', 'a primeira');
     await f.premir('\u001B[B'); assert.equal(titulo(), 'Física');

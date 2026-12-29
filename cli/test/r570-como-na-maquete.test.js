@@ -49,14 +49,15 @@ test('570: os alvos têm o nome de cada coluna por cima dela, o sinal de poucas 
         assert.match(rc, /1 ⚠$/, 'uma vaga: poucas'); assert.match(al, /14$/, 'catorze: sem sinal');
         assert.equal(rc.indexOf(' 1 ⚠') + 1, al.lastIndexOf('4'), 'os números acabam na mesma coluna');
     }
-    assert.match(semCor(principal('espera', 140, 45)), /▰ abrir, marcar, gravar, confirmar +⚠ 5 vagas ou menos/);
+    assert.match(semCor(principal('espera', 140, 45)), /⚠ 5 vagas ou menos/, 'sem linhas para a legenda, o sinal explica-se no título');
+    assert.match(semCor(principal('espera', 216, 100)), /▰ abrir, marcar, gravar, confirmar +⚠ 5 vagas ou menos/);
 });
 
 test('570: a semana diz os seus sinais; numa simulação as cadeiras ficam simuladas, nunca «em curso» nem confirmadas', () => {
     const fim = painelDe(semCor(principal('terminou', 120, 34)), 'Semana');
-    assert.match(fim.titulo, /5 de 5 simuladas/); assert.match(fim.texto, /09–11 ◇/); assert.match(fim.texto, /◇ simulada … em curso/); assert.doesNotMatch(fim.texto, /TP2 [✓…]/);
+    assert.match(fim.titulo, /5 de 5 simuladas/); assert.match(fim.texto, /09–11 ◇/); assert.match(fim.texto, /◇ simulada +▸ em curso/); assert.doesNotMatch(fim.texto, /TP2 [✓…▸]/);
     const real = painelDe(semCor(principal('terminou-real', 120, 34)), 'Semana');
-    assert.match(real.texto, /09–11 ✓/); assert.match(real.texto, /✓ confirmada … em curso/);
+    assert.match(real.texto, /09–11 ✓/); assert.match(real.texto, /✓ confirmada +▸ em curso/);
     const aMeio = semanaDoEstado({ modo: 'gravacao', alvos: [{ estado: 'assegurado', passo: 4, cadeira: { sigla: 'A' } }, { estado: 'em mira', passo: 2, etapa: 'a marcar', cadeira: { sigla: 'B' } }, { estado: 'em mira', passo: 0, cadeira: { sigla: 'C' } }] });
     assert.deepEqual([[...aMeio.marcas.confirmadas], [...aMeio.marcas.simuladas], [...aMeio.marcas.emCurso], aMeio.nota], [['A'], [], [['B', 'a marcar']], '1 de 3 confirmadas']);
     assert.match(painelDe(semCor(principal('terminou', 120, 34)), 'Ligação').texto, /sem corrida/, 'com o processo parado a ligação não está em direto');

@@ -99,7 +99,7 @@
     "cli/src/dados-dos-paineis.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 116
+      "ramosCobertos": 122
     },
     "cli/src/dados-estado.js": {
       "linhas": 100,
@@ -139,7 +139,7 @@
     "cli/src/ecra-autopiloto.js": {
       "linhas": 100,
       "ramos": 96.8,
-      "ramosCobertos": 773
+      "ramosCobertos": 788
     },
     "cli/src/ecra-comando.js": {
       "linhas": 100,
@@ -193,8 +193,8 @@
     },
     "cli/src/ecra-paleta.js": {
       "linhas": 100,
-      "ramos": 96.8,
-      "ramosCobertos": 86
+      "ramos": 96.9,
+      "ramosCobertos": 95
     },
     "cli/src/ecra-resultado.js": {
       "linhas": 100,
@@ -231,6 +231,11 @@
       "ramos": 92.8,
       "ramosCobertos": 13
     },
+    "cli/src/faixa.js": {
+      "linhas": 100,
+      "ramos": 96.4,
+      "ramosCobertos": 54
+    },
     "cli/src/fonte-do-rato.js": {
       "linhas": 100,
       "ramos": 94.1,
@@ -248,8 +253,8 @@
     },
     "cli/src/grelha.js": {
       "linhas": 100,
-      "ramos": 96.6,
-      "ramosCobertos": 262
+      "ramos": 97.2,
+      "ramosCobertos": 280
     },
     "cli/src/mapa-ecras.js": {
       "linhas": 100,
@@ -274,12 +279,12 @@
     "cli/src/paineis-de-voo.js": {
       "linhas": 100,
       "ramos": 97.9,
-      "ramosCobertos": 144
+      "ramosCobertos": 229
     },
     "cli/src/paineis.js": {
       "linhas": 100,
-      "ramos": 96.5,
-      "ramosCobertos": 589
+      "ramos": 96.9,
+      "ramosCobertos": 762
     },
     "cli/src/paleta.js": {
       "linhas": 100,
@@ -289,7 +294,7 @@
     "cli/src/pecas.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 181
+      "ramosCobertos": 190
     },
     "cli/src/preferencias-do-ia.js": {
       "linhas": 100,

@@ -46,7 +46,7 @@ export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cr
     const espaco = Math.max(0, largura - cabeca - 9);
     const anotada = nota && espaco > 3 ? aCaber(nota, espaco) : '';
     const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 : 0) - 6);
-    const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 3 } : { height: altura, flexShrink: 0 };
+    const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: doQuePrecisa(), minHeight: 3 } : { height: altura, flexShrink: 0 };
     return h(Box, { flexDirection: 'column', width: largura, ...tamanho },
         h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : T.secundario }, `${n % 10} `) : '',
             ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: T.marca, bold: true }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
@@ -74,7 +74,7 @@ export function Corpo({ elementos, direita = null, colunas, largo = false }) {
             partes.push({ titulo: titulo.props, nos: [] });
         } else partes.at(-1).nos.push(titulo ? h(Box, { key: no.key, paddingX: 1 }, cloneElement(titulo, { largura: largura - 4 })) : no);
     }
-    return h(Box, { flexGrow: 1, flexShrink: 1, flexBasis: 0, overflow: 'hidden' },
+    return h(Box, { flexGrow: 1, flexShrink: 1, flexBasis: doQuePrecisa(), overflow: 'hidden' },
         h(Box, { flexDirection: 'column', width: largura }, ...partes.map(({ titulo, nos }, i) => h(Painel, { key: i, nome: titulo.nome, nota: titulo.contagem, ia: titulo.ia, largura, folga: 0, cresce: i === Math.max(0, partes.findIndex(p => p.titulo.cresce) + 1 || partes.length) - 1 }, ...nos))),
         direita ? h(Box, { flexDirection: 'column', width: PAINEL_DA_DIREITA }, direita) : null);
 }
@@ -146,7 +146,8 @@ function LinhaDoTopo({ estado, interior }) {
     const daApp = useContext(SituacaoContext), s = estado.selo ? estado : daApp;
     const contador = /^(?:T-|H\+)/.test(s?.contador ?? '') ? s.contador : '';
     return h(Box, { paddingX: 1, justifyContent: 'space-between' },
-        h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), s?.selo ? h(Text, null, '  ', h(Selo, s.selo)) : null, estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null,
+        h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), s?.selo && interior >= 60 ? h(Text, null, '  ', h(Selo, s.selo)) : null, // R573: num telemóvel (só na demonstração do site) não cabe inteiro
+            estado.demonstracao ? h(Text, null, '  ', h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' })) : null,
             s?.titulo && interior >= 98 ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
         h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, h(IndicadorDoIA), contador && !estado.contadorAVista ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', h(EtiquetaDoModo, { modo: estado.modo }), h(Text, { color: T.secundario }, `   ${estado.agora ?? daApp?.agora ?? estado.hora}`))));
 }
@@ -155,16 +156,28 @@ function LinhaDoTopo({ estado, interior }) {
  * O cabeçalho em duas linhas (R570, D504, como na maquete): o nome, o ecrã em que se está, o veredicto; à direita a contagem, o modo e a hora. Por baixo, a linha `━`.
  * `estado` só precisa de `modo` e `hora`: o resto vem da App. `contadorAVista`: o ecrã já mostra a contagem em algarismos.
  */
+/** R573 (D507): os painéis ao vivo que ficam por baixo do cabeçalho de um ecrã aberto numa janela grande (`faixa.js`); `null` não desenha nada. */
+export const FaixaContext = createContext(/** @type {any} */ (null));
+const Faixa = () => useContext(FaixaContext);
+
 export function Cabecalho({ estado, interior }) {
     return [
         h(LinhaDoTopo, { key: 'topo', estado, interior }),
-        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior)))
+        h(Box, { key: 'linha', paddingX: 1 }, h(Text, { color: T.marca }, '━'.repeat(interior))),
+        h(Faixa, { key: 'faixa' })
     ];
 }
 
+/** R573 (D507): as linhas que o ecrã aberto pode ocupar quando os painéis ao vivo ficam à vista (`faixa.js`): com esse máximo, ocupa só as de que precisa. `null`: a janela toda. */
+let gaveta = /** @type {number | null} */ (null);
+export const definirGaveta = linhas => { gaveta = linhas; };
+/** Se o ecrã aberto só ocupa as linhas de que precisa. */
+export const naGaveta = () => gaveta !== null;
+const doQuePrecisa = () => (gaveta === null ? 0 : 'auto');
+
 /** A raiz que pinta o ecrã inteiro com o fundo do tema, e o aviso quando o terminal é pequeno demais (abaixo de 80×24). */
 export function raizDoEcra({ colunas, linhas }) {
-    return { flexDirection: 'column', width: colunas, height: linhas, backgroundColor: T.fundo };
+    return { flexDirection: 'column', width: colunas, height: linhas === gaveta ? undefined : linhas, backgroundColor: T.fundo };
 }
 
 export const LARGURA_DO_TEXTO_SIMPLES = 40; // C5.5f (AC-U6): abaixo disto o aviso é texto simples, sem fundo pintado nem recuo

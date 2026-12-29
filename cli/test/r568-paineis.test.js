@@ -114,7 +114,7 @@ test('568: as horas que a semana pede', () => {
 test('569: a situação lê-se inteira em qualquer estado e tamanho; se não couber ao lado dos algarismos, vai para a borda ou o contador passa a texto', () => {
     for (const e of ESTADOS_DEMO.filter(x => x.situacao?.[0])) for (const [colunas, linhas] of TAMANHOS) {
         const q = desenhar(comPainel(e.id), { colunas, linhas });
-        const situacao = e.situacao[0] === 'A aguardar a abertura' && e.contador.startsWith('T-') ? (/abre hoje/.test(q) ? 'abre hoje' : 'até à abertura') : e.situacao[0]; // R570: o rótulo dos algarismos já o diz
+        const situacao = e.situacao[0] === 'A aguardar a abertura' && e.contador.startsWith('T-') ? (/abre hoje|\d · hoje às/.test(q) ? 'hoje às' : 'até à abertura') : e.situacao[0]; // R570: o rótulo dos algarismos já o diz
         const dentro = painelDe(q, 'Hora H'), lido = `${dentro.titulo} ${dentro.linhas.map(l => l.replace(/[█]/gu, ' ')).join(' ')}`.replace(/\s+/gu, ' ');
         assert.ok(situacao.split(' ').every(p => lido.includes(p)), `${e.id} ${colunas}×${linhas}: «${e.situacao[0]}»\n${q}`);
     }
@@ -192,7 +192,7 @@ test('568: um clique num painel escolhe-o, o segundo amplia-o; numa cadeira esco
         assert.match(m.quadro(), /Enter ampliar/);
         m.carregar(...centro('painel:3')); await esperar();
         assert.doesNotMatch(m.quadro(), /4 Semana/);
-        assert.match(m.quadro(), /Mediana +81 ms/);
+        assert.match(m.quadro(), /Mediana +\d+ ms/);
         m.a.stdin.write('\u001B'); await esperar(150);
         m.carregar(...centro('alvo:3')); await esperar();
         assert.match(m.quadro(), /▌○ RC /);

@@ -21,32 +21,32 @@ for (const [nome, aulas, dias] of [['cinco dias', SEMANA, 5], ['com sábado', SE
         const linhas = semanaEmBlocos(aulas, largura, 60, [], { confirmadas: new Set(['ALG']), simuladas: new Set(['BD']), emCurso: new Map([['RC', 'a marcar']]), folgada });
         const xs = inicios(linhas), onde = `largura ${largura}${folgada ? ', folgada' : ''}`;
         assert.equal(xs.length, dias, onde);
-        const passo = xs[1] - xs[0];
+        const passo = xs[1] - xs[0], util = largura - 3, folga = Math.floor(util / dias) > 8 ? 1 : 0, resto = (util + folga) % dias; // R573: o que sobra fica do lado das horas
         assert.ok(xs.every((x, i) => x === xs[0] + i * passo), `${onde}: dias a passo certo`);
-        assert.equal(passo, Math.floor((largura - 3) / dias), `${onde}: os dias enchem a largura`);
+        assert.equal(passo, Math.floor((util + folga) / dias), `${onde}: os dias enchem a largura`);
         const selos = new Set();
         for (const l of linhas.slice(1)) {
             const cs = letras(l);
             assert.ok(cs.length <= largura, onde);
             assert.match(cs.slice(0, 3).map(x => x.c).join(''), /^(?:\d\d| {2}) $/u, onde);
             xs.forEach((x, i) => {
-                const margem = xs[0] - 3, bloco = cs.slice(x - margem, x - margem + passo).filter(c => c.bloco !== undefined);
+                const margem = xs[0] - 3 - resto, bloco = cs.slice(x - margem, x - margem + passo).filter(c => c.bloco !== undefined);
                 const celula = cs.slice(x, x - margem + passo).map(c => c.c).join(''), sinal = celula.search(/[✓◇]/u);
                 if (sinal >= 0) selos.add(sinal);
-                if (bloco.length) assert.ok(cs[x].c === ' ' ? !celula.replace(/[✓◇]/u, '').trim() : true, `${onde}: o texto do bloco começa por baixo do dia: «${celula}»`);
+                if (bloco.length) assert.ok(cs[x].c === ' ' ? !celula.replace(/[✓◇▸]/u, '').trim() : true, `${onde}: o texto do bloco começa por baixo do dia: «${celula}»`);
                 else assert.match(celula.trimEnd(), /^·$/u, `${onde}: a hora livre leva o ponto por baixo do dia: «${celula}»`);
             });
         }
         assert.ok(selos.size <= 1, `${onde}: os sinais estão todos na mesma coluna (${[...selos]})`);
-        assert.ok(selos.size === 1, `${onde}: há sinais`);
+        assert.ok(selos.size === 1 || passo < 7, `${onde}: há sinais`); // abaixo disso a sigla e a turma ocupam o bloco, e a cor cheia diz a confirmada
     }
 });
 
 test('571: todos os blocos têm a mesma largura e a mesma margem à esquerda', () => {
     for (const largura of [40, 48, 58, 76, 116]) {
-        const larguras = new Set(), margens = new Set();
-        for (const l of semanaEmBlocos(SEMANA, largura, 60).slice(1)) for (const grupo of porColuna(letras(l).map((x, i) => ({ ...x, i })).filter(x => x.bloco !== undefined), x => Math.floor((x.i - 3) / Math.floor((largura - 3) / 5)))) {
-            larguras.add(grupo.length); margens.add((grupo[0].i - 3) % Math.floor((largura - 3) / 5));
+        const larguras = new Set(), margens = new Set(), util = largura - 3, folga = Math.floor(util / 5) > 8 ? 1 : 0, passo = Math.floor((util + folga) / 5), base = 3 + (util + folga) % 5;
+        for (const l of semanaEmBlocos(SEMANA, largura, 60).slice(1)) for (const grupo of porColuna(letras(l).map((x, i) => ({ ...x, i })).filter(x => x.bloco !== undefined), x => Math.floor((x.i - base) / passo))) {
+            larguras.add(grupo.length); margens.add((grupo[0].i - base) % passo);
         }
         assert.equal(larguras.size, 1, `${largura}: ${[...larguras]}`); assert.deepEqual([...margens], [0], `${largura}`);
     }

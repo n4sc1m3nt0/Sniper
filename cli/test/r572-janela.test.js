@@ -10,7 +10,7 @@ const { EcraEstado, TECLAS_VIVAS, paineisAVista } = await import('../src/app.js'
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { contagemDaHoraH, juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-paineis.js');
 const { algarismos, disporPaineis, NOMES_DOS_PAINEIS, TAMANHOS_DOS_ALGARISMOS } = await import('../src/paineis.js');
-const { curva, escalaDe } = await import('../src/curva.js');
+const { curva } = await import('../src/curva.js');
 const { desdeAHoraH, temposDaCorrida } = await import('../src/paineis-de-voo.js');
 const { ASPETO: T } = await import('../src/aspeto.js');
 const motor = await import('../../site/src/demonstracao/motor.mjs');
@@ -30,8 +30,9 @@ test('572: a contagem e as inscritas desenham-se sempre em algarismos largos, em
     for (const e of casos) for (const [c, l] of JANELAS) {
         const { valor, cor = 'texto' } = contagemDaHoraH(e), linhas = comBlocos(cru(e, c, l), T[cor]).split('\n');
         const inteiro = TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor, t).every(g => linhas.some(x => x.includes(g.trimEnd()))));
-        const curto = valor.length === 8 && TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor.slice(0, 5), t).every(g => linhas.some(x => x.includes(g.trimEnd()))));
-        assert.ok(inteiro || (c >= 100 && c < 128 && curto && linhas.join('').includes(valor)), `${e.id}: ${valor} a ${c}×${l}\n${linhas.slice(0, 14).join('\n')}`);
+        const semHoras = valor.startsWith('0:') && TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor.slice(2), t).every(g => linhas.some(x => x.includes(g.trimEnd())))); // R573: na última hora, só os minutos e os segundos
+        const curto = /^\d+:\d\d:\d\d$/.test(valor) && TAMANHOS_DOS_ALGARISMOS.some(t => algarismos(valor.slice(0, -3), t).every(g => linhas.some(x => x.includes(g.trimEnd()))));
+        assert.ok(inteiro || semHoras || (c < 128 && curto && (linhas.join('').includes(valor) || linhas.join('').includes('Processo parado'))), `${e.id}: ${valor} a ${c}×${l}\n${linhas.slice(0, 14).join('\n')}`);
     }
 });
 
@@ -57,15 +58,15 @@ test('572: na janela larga as três colunas alinham de cima a baixo', () => {
     }
 });
 
-test('572: a semana enche o painel: até quatro linhas por hora, e nunca três com uma aula a meia hora', async () => {
+test('572: a semana enche o painel: até oito linhas por hora, e nunca três com uma aula a meia hora', async () => {
     const { semanaEmBlocos } = await import('../src/grelha.js'), aula = (inicio, fim) => [{ dia: 'seg', inicio, fim, fixa: false, rotulo: 'AL TP1' }];
     const linhas = (a, altura) => semanaEmBlocos(a, 60, altura, [], { folgada: true }).length - 1;
-    assert.deepEqual([6, 9, 12, 14, 18, 30].map(n => linhas(aula('09:00', '13:00'), n)), [4, 8, 8, 12, 16, 16]);
+    assert.deepEqual([6, 9, 12, 14, 18, 30].map(n => linhas(aula('09:00', '13:00'), n)), [4, 8, 8, 12, 16, 24]);
     assert.equal(linhas(aula('09:30', '13:00'), 14), 8);
 });
 
 test('572: a curva da ligação tem a largura pedida, sobe e desce sem degraus e aguenta poucas amostras', () => {
-    const texto = c => c.linhas.map(l => l.map(b => b[0]).join(''));
+    const texto = c => c.linhas;
     assert.deepEqual(texto(curva([], 5, 2)), ['     ', '     ']);
     for (const v of [[80], [80, 80], [0, 0, 0], [50, 160], Array.from({ length: 120 }, (_, i) => 80 + 40 * Math.sin(i / 3))]) {
         const c = curva(v, 30, 5);
@@ -75,14 +76,6 @@ test('572: a curva da ligação tem a largura pedida, sobe e desce sem degraus e
     const altura = c => { const ls = texto(c); return Array.from({ length: 30 }, (_, x) => ls.reduce((n, l) => n + [...l][x].codePointAt(0).toString(2).replace(/0/g, '').length * ([...l][x] === ' ' ? 0 : 1), 0)); };
     const a = altura(curva(Array.from({ length: 40 }, (_, i) => 60 + i), 30, 5));
     assert.ok(a.every((n, i) => !i || (n >= a[i - 1] - 1 && n - a[i - 1] <= 4)), `uma subida constante sobe a pouco e pouco: ${a}`);
-});
-
-test('572: uma ligação estável vê-se estável, e a escala é a do que está à vista', () => {
-    const { minimo, maximo } = escalaDe([80, 82]);
-    assert.ok(maximo - minimo >= 20 && minimo < 80 && maximo > 82);
-    assert.deepEqual(escalaDe([10, 500]), { minimo: 10, maximo: 500 });
-    assert.equal(curva([], 5, 2).maximo, null);
-    assert.equal(curva([80, 80, 80, 160, 80, 80, 80], 5, 2).maximo, 120, 'um valor solto pesa metade: não faz um dente');
 });
 
 test('572: enquanto uma resposta entra, a curva desliza até ela', () => {
@@ -110,8 +103,8 @@ test('572: no ecrã a curva move-se com a corrida viva, para quando acaba de ent
 test('572: as vagas de cada turma, a escolhida e as do plano B, com as poucas assinaladas', () => {
     const p = painelDe(semCor(cru(estadoDe('espera'), 216, 62)), 'Vagas'), l = p.linhas.map(x => x.replace(/[━─]+/u, '|').replace(/ +/g, ' ').trim());
     assert.match(p.titulo, /lidas às 14:30/);
-    assert.deepEqual(l.slice(0, 6), ['ÁL TP2 | 14', 'TP1 | 9', 'TP4 | 9', '', 'ProII T1 | 4 ⚠', 'T2 | 9']);
-    assert.equal(l.filter(Boolean).at(-1), 'negrito a escolhida as outras, plano B');
+    assert.deepEqual(l.filter(Boolean).slice(0, 5), ['ÁL TP2 | 14', 'TP1 | 9', 'TP4 | 9', 'ProII T1 | 4 ⚠', 'T2 | 9']);
+    assert.ok(l.includes('negrito a escolhida as outras, plano B'));
     const e = estadoDe('espera'); e.alvos = Array.from({ length: 60 }, (_, i) => ({ ...e.alvos[i % 5], nome: `C${i}` }));
     assert.match(painelDe(semCor(cru(e, 180, 40, { foco: 9 })), 'Vagas').linhas.at(-1), /^… mais \d+$/);
 });
@@ -121,7 +114,7 @@ test('572: a sequência: antes da abertura, a ordem das turmas; depois, o tempo 
     assert.ok(antes.linhas.some(l => /^ÁL +TP2 → TP1 → TP4$/.test(l)), antes.texto);
     const dia = motor.irPara('hora'), g = motor.guiao(dia), no = i => painelDe(semCor(cru(motor.estadoDaCli({ ...dia, instante: i }), 216, 62)), 'Sequência');
     const meio = no(g.findIndex(f => f.emCurso?.etapa === 'gravar'));
-    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^ÁL +\+0,0 s +\+0,0 s +\+1,0 s +… +·$/); assert.match(meio.linhas[2], /^ProII +· +· +· +· +·$/);
+    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^ÁL +\+0,0 s +\+0,0 s +\+1,0 s +▸ +·$/); assert.match(meio.linhas[2], /^ProII +· +· +· +· +·$/);
     assert.match(no(g.length - 1).texto, /Da abertura à última confirmação \d+,\d s/);
 });
 

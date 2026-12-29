@@ -172,6 +172,7 @@ test('571: cada frase do registo da demonstração e dos estados de exemplo é u
 test('571: num telemóvel nada se corta na semana, e nenhuma linha passa da largura', () => {
     const e = { ...motor.irPara('ativar'), fase: 'proposta' }, hora = motor.irPara('resultado');
     for (const [estado, nome] of [[e, 'proposta'], [hora, 'hora H']]) for (const colunas of [40, 42, 44, 50, 60, 79]) {
+        assert.ok(!texto(ecras.quadroDe(estado, ecras.tamanhoPara(estado, colunas))).split('\n').slice(0, 3).join('').includes('…'), `${nome} a ${colunas}: a situação no topo escreve-se inteira ou não se escreve`);
         const tamanho = ecras.tamanhoPara(estado, colunas), linhas = texto(ecras.quadroDe(estado, tamanho)).split('\n');
         assert.ok(linhas.length <= tamanho.linhas, `${nome} a ${colunas}: ${linhas.length} linhas em ${tamanho.linhas}`);
         assert.ok(linhas.every(l => [...l].length <= tamanho.colunas), `${nome} a ${colunas}`);
@@ -203,7 +204,7 @@ test('571: um toque no ecrã da demonstração faz o que a tecla faz', () => {
     const estado = motor.irPara('hora');
     assert.equal(tocar(estado, 'Registo'), '6');
     assert.equal(tocar({ ...estado, foco: 6 }, 'Registo'), null);
-    assert.equal(tocar(estado, 'Bases de Dados'), 'alvo:2');
+    assert.equal(tocar(estado, 'BD', l => /BD .*(?:em mira|inscrit|simulad|assegurad)/.test(l)), 'alvo:2');
     assert.equal(tocar(estado, 'Ensaio'), 'e');
     assert.equal(tocar(estado, 'ajuda'), '?');
 });

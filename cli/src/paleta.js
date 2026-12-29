@@ -17,7 +17,7 @@ export const GRUPOS = Object.freeze({ conta: 'Conta e versões', inscricoes: 'In
 export const COMANDOS = Object.freeze([
     comando('atualizar', 'conta', 'Instala a versão mais recente do teu canal e abre-a no fim'),
     comando('entrar', 'conta', 'Liga este computador à tua conta, com um código que confirmas no site'),
-    comando('enviar-diagnostico', 'conta', 'Mostra o diagnóstico (sem segredos) e pergunta antes de o enviar ao dono'),
+    comando('enviar-diagnostico', 'conta', 'Mostra o diagnóstico (sem segredos) e pergunta antes de o enviar'),
     comando('comando', 'conta', 'Instala o comando «sniper» no teu shell (~/.local/bin)'),
     comando('estado', 'inscricoes', 'Estado de cada UC, lido do ficheiro de estado'),
     comando('autopiloto', 'inscricoes', 'Lê as tuas UCs e propõe o horário, sem sobreposições'),

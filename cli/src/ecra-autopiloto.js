@@ -10,7 +10,7 @@ import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
 import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
 import { caber } from './paineis.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, Interruptor, Medidor, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { FaixaContext, Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, Interruptor, Medidor, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoAutopiloto, resumoDaProposta, resumoDoAplicar, resumoDaProntidaoDoIA } from './autopiloto.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
@@ -281,8 +281,10 @@ function PainelDasTurmas({ proposta, escolhida, largura, altura }) {
 function PainelDaTurma({ proposta, turma, largura, altura }) {
     const doRotulo = proposta.aulas.filter(a => a.rotulo === `${turma.sigla} ${turma.codigo}`), nome = n => n.padEnd(11);
     const quando = doRotulo.map(a => `${a.dia} ${horasCurtas(a.inicio, a.fim)}`).join(' · ');
-    return h(Painel, { nome: turma.uc, nota: `turma ${turma.codigo}`, largura, altura },
-        numaLinha('aulas', texto(nome('Aulas'), T.secundario), texto(quando || 'sem horário publicado', quando ? T.texto : T.aviso)),
+    const codigo = texto(turma.codigo, T.texto, { bold: true }), separadas = altura >= 6; // R573 (D507): a turma escreve-se dentro do painel, porque ao lado de um nome comprido não cabia no título
+    return h(Painel, { nome: turma.uc, largura, altura },
+        separadas ? numaLinha('turma', texto(nome('Turma'), T.secundario), codigo) : null,
+        numaLinha('aulas', texto(nome(separadas ? 'Aulas' : 'Turma'), T.secundario), ...(separadas ? [] : [codigo, '  ']), texto(quando || 'sem horário publicado', quando ? T.texto : T.aviso)),
         numaLinha('vagas', texto(nome('Vagas'), T.secundario), texto(turma.vagas === null ? 'sem dados' : String(turma.vagas), poucas(turma) ? T.aviso : T.texto), texto(poucas(turma) ? '   ⚠ risco de esgotar' : '', T.aviso)),
         numaLinha('plano', texto(nome('Plano B'), T.secundario), texto(turma.planosB.join(' → ') || 'nenhum', turma.planosB.length ? T.texto : T.aviso)));
 }
@@ -296,16 +298,19 @@ function PropostaEmPaineis({ proposta, preferencias, cenarios, cenario, escolhid
     const n = Math.min(escolhida, turmas.length - 1), semHorario = turmasSemHorario(proposta);
     const avisos = [...(semHorario.length ? [`Sem horário publicado: ${semHorario.map(t => `${t.uc} ${t.codigo}`).join(', ')}`] : []), ...avisosDaProposta(proposta).filter(l => !proposta.fora?.length || !DE_FORA.test(l))].flatMap(l => quebrarEmLinhas(l, i));
     const doGuardar = guardar.length + 2, livre = altura - doGuardar;
-    const simples = semanaEmBlocos(aulas, i, Infinity, alternam), dupla = semanaEmBlocos(aulas, i, Infinity, alternam, { folgada: true });
+    const simples = semanaEmBlocos(aulas, i, Infinity, alternam), osOutros = turmas.length + fora.length + 5 + (avisos.length ? avisos.length + 2 : 0); // a lista das turmas e os avisos
     const marcas = [aulas.some(a => a.fixa) ? '* já inscrito' : '', alternam.length ? '⇄ semanas alternadas' : ''].filter(Boolean);
-    const folgada = dupla.length + 2 + (marcas.length ? 1 : 0) + turmas.length + fora.length + 3 + 5 + (avisos.length ? avisos.length + 2 : 0) <= livre, semanaInteira = folgada ? dupla : simples;
+    // R573 (D507): as turmas todas, em filas iguais de painéis; e a semana com tantas linhas por hora quantas couberem por cima delas
+    const cabemLado = Math.max(1, Math.floor(e / 32)), porFila = turmas.length <= cabemLado ? turmas.length : Array.from({ length: cabemLado }, (_, k) => cabemLado - k).find(k => k > 1 && turmas.length % k === 0) ?? Math.max(1, Math.floor(e / 45)), DA_TURMA = 5;
+    const cabeCom = (k, filas) => semanaEmBlocos(aulas, i, Infinity, alternam, { folgada: k }).length + 2 + (marcas.length ? 1 : 0) + osOutros + filas * DA_TURMA <= livre, doDetalhe = Math.ceil(turmas.length / porFila);
+    const folgada = [8, 6, 5, 4, 3, 2].find(k => cabeCom(k, doDetalhe)) ?? [4, 3, 2].find(k => cabeCom(k, 1)) ?? false, dupla = folgada ? semanaEmBlocos(aulas, i, Infinity, alternam, { folgada }) : simples, semanaInteira = dupla;
     const choca = semanaInteira.some(l => l.partes.some(p => p[0].startsWith('⚠')));
     const lista = turmas.length + fora.length + 3, aSemana = semanaInteira.length + 2 + (marcas.length ? 1 : 0) + (folgada && semanaEmBlocos(aulas, i, dupla.length, alternam, { folgada }).length < dupla.length ? 1 : 0);
     const dosAvisos = avisos.length ? Math.min(avisos.length, livre - aSemana - lista >= avisos.length + 2 ? avisos.length : 2) + 2 : 0;
     const paraDois = livre - dosAvisos, daLista = Math.min(lista, Math.max(6, paraDois - aSemana)), sobra = paraDois - aSemana - daLista;
     const doPormenor = sobra >= 5 ? sobra : 0, daSemana = paraDois - daLista - doPormenor;
     const linhasDaSemana = semanaEmBlocos(aulas, i, daSemana - 2 - (marcas.length ? 1 : 0), alternam, { folgada });
-    const vizinhas = Array.from({ length: Math.min(turmas.length, Math.max(1, Math.floor(e / 45))) }, (_, k) => turmas[(n + k) % turmas.length]); // R572 (D506): a escolhida e, com largura, as seguintes
+    const filasDeTurmas = doPormenor >= doDetalhe * DA_TURMA ? doDetalhe : doPormenor ? 1 : 0, porOrdem = turmas.map((_, k) => turmas[(n + k) % turmas.length]); // R572 (D506): a escolhida e, com lugar, as seguintes
     const visiveis = avisos.length <= dosAvisos - 2 ? avisos : [...avisos.slice(0, dosAvisos - 3), `… mais ${avisos.length - dosAvisos + 3} linhas de avisos (tecla d)`];
     const dasPreferencias = 8, comTudo = altura >= 45, inteiros = 6 + cenarios.reduce((x, c) => x + 1 + quebrarEmLinhas(c.mudancas, d - 6).length, 0); // as horas de cada dia ficam sempre à vista
     const dosCenarios = Math.min(comTudo ? inteiros : 6 + cenarios.length * 3, Math.max(8, altura - 15)), naoCenarios = altura - dosCenarios - dasPreferencias;
@@ -314,7 +319,8 @@ function PropostaEmPaineis({ proposta, preferencias, cenarios, cenario, escolhid
         h(Box, { flexDirection: 'column', width: e }, h(Painel, { nome: 'Proposta', ia: true, nota: horaH ?? (choca ? '⚠ com sobreposições' : 'sem sobreposições'), largura: e, altura: daSemana }, ...pintar(linhasDaSemana, 's', 0),
             ...(marcas.length ? [numaLinha('marcas', texto(`    ${marcas.join('   ')}`, T.secundario))] : [])),
             h(PainelDasTurmas, { proposta, escolhida: n, largura: e, altura: daLista }),
-            doPormenor ? h(Box, { flexShrink: 0 }, ...vizinhas.map((t, k) => h(PainelDaTurma, { key: k, proposta, turma: t, largura: Math.floor(e / vizinhas.length) + (k < e % vizinhas.length ? 1 : 0), altura: doPormenor }))) : null,
+            ...Array.from({ length: filasDeTurmas }, (_, f) => { const vizinhas = porOrdem.slice(f * porFila, (f + 1) * porFila), alto = Math.floor(doPormenor / filasDeTurmas) + (f < doPormenor % filasDeTurmas ? 1 : 0);
+                return h(Box, { key: `turmas${f}`, flexShrink: 0 }, ...vizinhas.map((t, k) => h(PainelDaTurma, { key: k, proposta, turma: t, largura: Math.floor(e / vizinhas.length) + (k < e % vizinhas.length ? 1 : 0), altura: alto }))); }),
             dosAvisos ? h(Painel, { nome: 'Atenção', tom: T.aviso, largura: e, altura: dosAvisos }, ...visiveis.map((l, k) => numaLinha(k, texto(l, T.aviso)))) : null,
             h(Painel, { nome: comMudancas ? 'Ao guardar' : 'Configuração', ia: true, tom: 'ia', largura: e, altura: doGuardar, folga: 0 }, ...guardar)),
         h(Box, { flexDirection: 'column', width: d }, h(PainelDosCenarios, { proposta, cenarios, cenario, largura: d, altura: dasHoras >= 4 ? dosCenarios : altura - dasPreferencias }), h(PainelDasPreferencias, { preferencias, largura: d, altura: dasPreferencias }),
@@ -518,7 +524,7 @@ export function avisoDeSaidaDoIA({ fase, auto }) {
  * a ler, pára o processo (desmontar a ler também). `aoEscolher(codigos)` recebe os códigos marcados, por ordem da lista. Um erro ao lançar mostra só «Não foi possível arrancar».
  * @param {{ modo: string, hora: string, colunas: number, linhas: number, bloqueio?: string | null, lancar: (pedido: { argumentos?: string[], aoLinha: (l: string) => void, aoFim: (f: any) => void }) => { cancelar: () => void }, aoTerminar: () => void, aoEscolher?: (codigos: string[]) => void, semMovimento?: boolean }} props
  */
-export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoEscolher, rodaRef = null, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
+export function FluxoAutopiloto({ janelaToda = 0, modo, hora, colunas, linhas, bloqueio = null, lancar, aoTerminar, aoEscolher, rodaRef = null, semMovimento = false, manual = [], aoAbrirManual, lerModoEnv, escreverModo, lerAutomacao, executarAutomacao, lerConta, armarGravacao }) {
     const e = useRef({ fase: 'aviso', detalhes: false, texto: '', cursor: 0, registo: [], fim: null, ctrl: null, agendado: null, comRelogio: false, ucs: [], marcadas: new Set(), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, codigos: [], proposta: null, aplicado: null, aGravar: false, modoEnv: null, modoFeito: null, auto: null, conta: null, armado: null, horaManual: null, escolhaDocentes: new Map(), posDocente: 0, cenario: null, cenariosVistos: [], posCenario: 0, posDetalhe: 0, posTurma: 0 });
     const [, redesenhar] = useReducer(n => n + 1, 0);
     const fotograma = useFotograma({ ativo: ['a-ler', 'a-propor', 'a-aplicar'].includes(e.current.fase) && !semMovimento, intervaloMs: intervaloDeMovimento(modo) });
@@ -710,5 +716,7 @@ export function FluxoAutopiloto({ modo, hora, colunas, linhas, bloqueio = null, 
         return () => { rodaRef.current = null; };
     });
     const { fase, detalhes, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, modoEnv, modoFeito, auto, conta, armado, horaManual, escolhaDocentes, posDocente, cenario, cenariosVistos, posCenario, prontidao, posDetalhe, posTurma } = e.current;
-    return h(EcraAutopiloto, { posTurma, posDetalhe, prontidao, cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    const inteiro = janelaToda > linhas && fase === 'proposta' && comSemana(proposta); // a proposta usa a janela toda; as outras fases deixam a faixa dos painéis ao vivo (R573)
+    const ecra = h(EcraAutopiloto, { posTurma, posDetalhe, prontidao, cenario, cenariosVistos, posCenario, escolhaDocentes, posDocente, modo, hora, colunas, linhas: inteiro ? janelaToda : linhas, fase, bloqueio, texto, cursor, registo, fim, ucs, marcadas, posicao, nota, preferencias, proposta, aplicado, fotograma, semMovimento, manual: aoAbrirManual ? manual : [], modoEnv, modoFeito, auto, conta, armado, detalhes, horaManual }); // sem a função que abre o ecrã, o aviso não oferece o controlo manual
+    return inteiro ? h(FaixaContext.Provider, { value: null }, ecra) : ecra;
 }

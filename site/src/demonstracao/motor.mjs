@@ -1,7 +1,7 @@
 // R559 (D487), R571 (D505): o motor da demonstração do site. Puro: recebe teclas e a passagem do tempo e devolve o estado seguinte; não toca no
 // DOM, não pede nada à rede e não guarda nada. Os ecrãs não se desenham aqui: são os da CLI (`ecras.mjs`). As UCs, as turmas e a conta são inventadas.
 import { PREFERENCIAS_INICIAIS, teclaNasPreferencias } from '../../../cli/src/preferencias-do-ia.js';
-import { juntarPainel } from '../../../cli/src/dados-dos-paineis.js';
+import { juntarPainel, respostasDeExemplo } from '../../../cli/src/dados-dos-paineis.js';
 
 export const UTILIZADOR = 'aluno@exemplo.pt';
 export const DIA_H = '2027-02-03';
@@ -267,8 +267,6 @@ const segundos = hms => hms.split(':').reduce((n, x) => n * 60 + Number(x), 0);
 const FALTA = hms => segundos(`${HORA_H}:00`) - segundos(hms);
 const contar = s => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 const depois = (hms, s) => { const n = segundos(hms) + s; return [n / 3600, (n % 3600) / 60, n % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };
-/** O tempo das respostas do InforEstudante: uma por pedido, sempre as mesmas. */
-const respostas = n => Array.from({ length: Math.min(n, 60) }, (_, k) => { const i = n - Math.min(n, 60) + k; return Math.round(78 + 20 * Math.sin(i / 3.1) + 13 * Math.sin(i / 1.3) + (i % 17 === 0 ? 55 : 0)); });
 
 /**
  * Os instantes do dia, da espera ao resultado, com `dura`, os ms que cada um fica à vista. `feitas`: a turma em que cada UC ficou; `emCurso`: a que se está a tentar; `pedidos`: quantos o
@@ -312,7 +310,7 @@ export function guiao(e) {
 
 /** O que o canal ao vivo tem num instante: o da corrida, desde o aquecimento; antes dela, o da última leitura do iA, já parado. */
 export function canalDe(f) {
-    const pedidos = f.pedidos || 46, ms = respostas(pedidos), ordem = [...ms].sort((a, b) => a - b);
+    const pedidos = f.pedidos || 46, ms = respostasDeExemplo(pedidos), ordem = [...ms].sort((a, b) => a - b);
     return { ativo: f.fase === 'inscrever', atualizadoEm: f.fase === 'terminado' ? f.fimEm : f.pedidos ? f.agora : CORRIDA.leitura, ms,
         ligacao: { pedidos, recusados: 0, falhados: 0, ultimaMs: ms.at(-1), medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1), ritmo: 'maximo' } };
 }

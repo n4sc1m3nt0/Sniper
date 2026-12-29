@@ -54,6 +54,7 @@ function PaletaEmPaineis({ paleta, achados, total, atual, argumentos, aConfirmar
     const campo = (nome, valor, cor = T.texto) => h(Text, { key: nome, wrap: 'truncate-end' }, h(Text, { color: T.secundario }, nome.padEnd(13)), h(Text, { color: cor }, valor));
     const descricao = quebrarEmLinhas(c.descricao, i), cuidado = c.cuidado ? quebrarEmLinhas(`⚠ ${c.cuidado}`, i) : [];
     const doComando = Math.min(altura - 7, descricao.length + cuidado.length + (cuidado.length ? 1 : 0) + 6);
+    const vizinhos = achados.length > 1 ? achados.slice(1).map((_, n) => achados[(atual + 1 + n) % achados.length]) : [], livre = altura - doComando - 6, dosSeguintes = vizinhos.length && livre >= 5 ? livre : 0; // R573 (D507): com linhas livres, o que fazem os comandos seguintes da lista
     return h(Box, { key: 'corpo', height: altura, flexShrink: 0 },
         h(Painel, { nome: 'Comandos', nota: `${achados.length} de ${total}`, largura: esq, altura, folga: 0 }, h(Box, { paddingX: 1 }, pesquisa), h(Text, null, ' '),
             ...achados.slice(inicio, inicio + lugares).map((x, n) => { const sel = inicio + n === atual; return h(Box, { key: x.nome, paddingX: 1 }, h(Box, realce(sel), h(Text, { wrap: 'truncate-end' }, h(Text, { color: T.marca }, sel ? '▌' : ' '), h(Text, { color: T.texto, bold: sel }, ` ${x.nome.padEnd(colunaDoNome(achados))}`), h(Text, { color: T.aviso }, x.cuidado ? '⚠ ' : '  '), h(Text, { color: T.secundario }, GRUPOS[x.grupo])))); })),
@@ -62,8 +63,9 @@ function PaletaEmPaineis({ paleta, achados, total, atual, argumentos, aConfirmar
                 ...descricao.map((l, n) => h(Text, { key: `d${n}`, color: T.texto }, l)), h(Text, { key: 'sp' }, ' '), ...(cuidado.length ? [...cuidado.map((l, n) => h(Text, { key: `a${n}`, color: T.aviso }, l)), h(Text, { key: 'sp2' }, ' ')] : []),
                 campo('Grupo', GRUPOS[c.grupo]), campo('Argumentos', argumentos.length ? argumentos.join(' ') : 'nenhum', argumentos.length ? T.texto : T.secundario),
                 campo('Confirmação', aConfirmar ? 'Enter outra vez corre o comando' : c.cuidado ? 'pede um segundo Enter' : 'não é necessária', c.cuidado ? T.aviso : T.secundario)),
-            h(Painel, { nome: 'Execução', largura: dir, altura: altura - doComando },
-                ...['O comando corre no próprio sniper.', 'A saída aparece em direto e aceita respostas.', 'Os argumentos escrevem-se a seguir ao nome.', 'Durante a execução, Esc interrompe o comando.'].slice(0, altura - doComando - 2).map(l => h(Text, { key: l, color: T.secundario, wrap: 'truncate-end' }, l)))));
+            h(Painel, { nome: 'Execução', largura: dir, altura: altura - doComando - dosSeguintes },
+                ...['O comando corre no próprio sniper.', 'A saída aparece em direto e aceita respostas.', 'Os argumentos escrevem-se a seguir ao nome.', 'Durante a execução, Esc interrompe o comando.'].slice(0, altura - doComando - dosSeguintes - 2).map(l => h(Text, { key: l, color: T.secundario, wrap: 'truncate-end' }, l))),
+            dosSeguintes ? h(Painel, { nome: 'Comandos seguintes', largura: dir, altura: dosSeguintes }, ...vizinhos.slice(0, dosSeguintes - 2).map(x => h(Text, { key: x.nome, wrap: 'truncate-end' }, h(Text, { color: T.texto }, x.nome.padEnd(colunaDoNome(vizinhos) + 1)), h(Text, { color: T.secundario }, x.descricao)))) : null));
 }
 
 /** @param {{ modo: string, hora?: string, paleta: { texto: string, cursor?: number, indice: number, confirmar?: string | null }, colunas: number, linhas: number, comDesenvolvimento?: boolean }} props */

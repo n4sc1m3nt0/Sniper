@@ -49,8 +49,8 @@ test('571: a prontidão diz o que se sabe de cada verificação, com o mesmo ali
 test('571: a ligação enche o painel: a resposta, o gráfico, o relógio, os pedidos e o ritmo', () => {
     for (const [c, l] of [[100, 30], [120, 36], [140, 45]]) {
         const q = cru(estado('espera'), c, l), p = painelDe(semCor(q), 'Ligação');
-        assert.match(p.titulo, c >= 120 ? /InforEstudante/ : /em direto/); assert.match(p.linhas[0], /^Resposta +84 ms$/);
-        assert.match(p.linhas.at(-3), /^Relógio +\+12 ms$/); assert.match(p.linhas.at(-2), c >= 120 ? /^Pedidos +128 · 0 recusados$/ : /^Recusados +0 de 128$/); assert.match(p.linhas.at(-1), /^Ritmo +máximo$/);
+        assert.match(p.titulo, c >= 140 ? /InforEstudante/ : /em direto/); assert.match(p.linhas[0], /^Resposta +\d+ ms(?: +Gráfico +0 a \d+ ms)?$/);
+        assert.match(p.linhas.at(-3), /^Relógio +\+12 ms$/); assert.match(p.linhas.at(-2), /^Pedidos +128 · 0 recusados$/); assert.match(p.linhas.at(-1), /^Ritmo +máximo$/);
         assert.ok(p.linhas.length >= 7);
     }
 });

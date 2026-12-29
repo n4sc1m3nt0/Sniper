@@ -5,7 +5,7 @@ import { createElement as h, useContext, useState, useEffect, useRef } from 'rea
 import { Box, Text } from 'ink';
 import { useTeclas } from './saida.js';
 import { ASPETO as T } from './aspeto.js';
-import { Cabecalho, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Painel, Corpo, Interruptor, SinalDoIAContext, quebrarEmLinhas } from './pecas.js';
+import { Cabecalho, naGaveta, TextoIA, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Painel, Corpo, Interruptor, SinalDoIAContext, quebrarEmLinhas } from './pecas.js';
 import { Rodape, branco, secao } from './ecra-arranque.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 import { resumoDaOpcao } from './ecra-depois-da-hora-h.js';
@@ -140,7 +140,7 @@ export function EcraConfiguracoes({ modo, hora = '', horaH = '', credenciais, co
     ];
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { modo, hora }, interior }),
-        largo ? h(ConfiguracoesEmPaineis, { key: 'corpo', cursor, aviso, colunas, altura: linhas - 3, refs: { esquerda, direita }, props: { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, comAutopiloto, turmasPeloIA, janela, vagas, verificacao, estado, automacaoAtiva } })
+        largo ? h(ConfiguracoesEmPaineis, { key: 'corpo', cursor, aviso, colunas, altura: Math.min(linhas - 3, naGaveta() ? 22 : Infinity), refs: { esquerda, direita }, props: { modo, horaH, credenciais, comAutomacao, comDiaD, comTurmas, comAutopiloto, turmasPeloIA, janela, vagas, verificacao, estado, automacaoAtiva } })
             : h(Corpo, { key: 'corpo', colunas, elementos: lista }),
         h(Rodape, { key: 'rodape', teclas: largo ? [['1-7', 'opção'], ['↑↓←→', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']] : [['↑↓', 'move'], ['Enter', 'abre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']] }));
 }
