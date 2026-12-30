@@ -1,7 +1,7 @@
 // R571 (D505): o ecrã principal, à parte do `app.js` e sem nada do Node: a demonstração do site desenha este mesmo componente no browser, por isso não pode mostrar outra coisa.
 import { createElement as h, useContext, useEffect, useRef } from 'react';
 import { Box, Text } from 'ink';
-import { ASPETO as T, FUNDO_DA_EXPLICACAO } from './aspeto.js';
+import { ASPETO as T } from './aspeto.js';
 import { ARRANQUE_MS, controlosNoArranque, estadoNoArranque, luzesEm } from './arranque-dos-paineis.js';
 import { useAnimacao } from './animacoes.js';
 import { NOMES_DOS_PAINEIS, Paineis, disporPaineis, lugaresDosAlvos, pedidoDosPaineis } from './paineis.js';
@@ -126,14 +126,16 @@ const sozinhoEm = filas => (filas.length === 1 && filas[0].length === 1 ? filas[
 export const painelAmpliado = pedido => (!pedido.foco || semPaineis(pedido) || sozinhoEm(medidasDoEstado(pedido).filas) !== pedido.foco ? 0 : pedido.foco);
 
 /**
- * R597 (D542): na demonstração, um painel ampliado tem por cima uma faixa a toda a largura: o título na cor da marca e, por baixo, o que se está a ver. Lê-se antes do painel.
- * Sem lugar para o painel e para ela, não se escreve.
+ * R597 (D542), R598 (D544): na demonstração, um painel ampliado tem por cima outro painel, igual aos do ecrã, que diz o que se está a ver: o título na borda, o texto por dentro e
+ * em que passo se vai. Um título que não caiba na borda escreve-se por dentro, inteiro. Sem lugar para os dois painéis, não se escreve.
  */
-function linhasDaExplicacao({ estado, colunas, linhas }) {
-    if (!estado.explicacao || linhas < 20) return [];
-    const { titulo, texto } = estado.explicacao, escritas = (frase, maximo) => quebrarEmLinhas(frase, Math.min(maximo, colunas - 4)), ar = linhas >= 30 ? [''] : [];
-    const faixa = (chave, frases, cores) => frases.map((l, i) => h(Box, { key: `${chave}${i}`, flexShrink: 0 }, h(Text, { wrap: 'truncate-end', ...cores }, `  ${l}`.padEnd(colunas))));
-    return [...faixa('titulo', escritas(titulo, colunas), { bold: true, color: T.tintaDoSelo, backgroundColor: T.marca }), ...faixa('texto', [...ar, ...escritas(texto, 110), ...ar], { color: T.texto, backgroundColor: FUNDO_DA_EXPLICACAO })];
+function painelDaExplicacao({ estado, colunas, linhas }) {
+    if (!estado.explicacao || linhas < 20) return { altura: 0, elemento: null };
+    const { titulo, texto, passo, de } = estado.explicacao, util = colunas - 6, naBorda = titulo.length + `passo ${passo} de ${de}`.length + 11 <= colunas, ar = linhas >= 30 ? [' '] : [];
+    const escritas = [...ar, ...(naBorda ? [] : quebrarEmLinhas(titulo, util).map(l => h(Text, { color: T.marca, bold: true }, l))), ...quebrarEmLinhas(texto, Math.min(110, util)).map(l => h(Text, { color: T.texto, bold: true }, l)), ...ar];
+    const altura = escritas.length + 2;
+    return { altura, elemento: h(Painel, { key: 'explicacao', nome: naBorda ? titulo : `Passo ${passo} de ${de}`, nota: naBorda ? `passo ${passo} de ${de}` : '', largura: colunas, altura, foco: true, folga: 2 },
+        ...escritas.map((l, i) => h(Box, { key: i, height: 1, flexShrink: 0 }, l === ' ' ? h(Text, null, ' ') : l))) };
 }
 
 /** R575 (D509): abaixo disto não há lugar para um painel com a borda: escreve-se o essencial, em linhas simples. */
@@ -212,8 +214,8 @@ export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: 
     const verdadeiro = recebido.animacao ? recebido : { ...recebido, animacao }, estado = aLigar ? estadoNoArranque({ ...verdadeiro, consola: recebido.consola ?? consolaReal }, arranque) : verdadeiro;
     const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
     const automacao = useContext(SinalDoIAContext) === true, consola = estado.consola ?? consolaReal; // R580: na demonstração a consola também é de exemplo
-    const explicacao = ampliado ? linhasDaExplicacao({ estado, colunas, linhas }) : [];
-    const { compacto, filas } = medidasDoEstado({ ...pedido, daExplicacao: explicacao.length, foco: escolhido, zoom });
+    const explicacao = ampliado ? painelDaExplicacao({ estado, colunas, linhas }) : { altura: 0, elemento: null };
+    const { compacto, filas } = medidasDoEstado({ ...pedido, daExplicacao: explicacao.altura, foco: escolhido, zoom });
     const osControlos = controlosDoEstado({ estado: verdadeiro, vivas, automacao: estado.arranqueDeExemplo ?? automacao }), controlos = aLigar ? controlosNoArranque(osControlos, arranque) : osControlos;
     useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco: estado.emCiclo ? 0 : foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
@@ -223,7 +225,7 @@ export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: 
     return h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota: aLigar ? '' : nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        ...explicacao,
+        explicacao.elemento,
         h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, desloca, aoRolar, luzes: aLigar ? luzesEm(arranque, filas.flat().map(p => p.n)) : undefined })),
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco
             ? h(Text, { wrap: 'truncate-end' }, ...teclasDoFoco(sozinho, colunas - 2).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(LetraDaTecla, { tecla: k }), ' ', h(Text, { color: T.secundario }, nome))))

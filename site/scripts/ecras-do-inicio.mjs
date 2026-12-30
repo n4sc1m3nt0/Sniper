@@ -2,7 +2,10 @@
 // (`cli/test/r571-site-igual-a-cli.test.js`) volta a desenhá-los e compara-os com os SVG gravados: um ecrã que mude na CLI sem `npm run demo` fica vermelho.
 import * as motor from '../src/demonstracao/motor.mjs';
 import { primeiraImagem, quadroDe } from '../src/demonstracao/ecras.mjs';
+import { readFileSync } from 'node:fs';
 import { svg, COLUNAS, LINHAS } from './terminal-svg.mjs';
+
+const letra = [['regular', 400], ['bold', 700]].map(([nome, peso]) => `@font-face{font-family:'JetBrains Mono Terminal';font-weight:${peso};src:url(data:font/ttf;base64,${readFileSync(new URL(`../src/fontes/terminal-${nome}.ttf`, import.meta.url)).toString('base64')})}`).join('');
 
 const teclar = (e, ...teclas) => { for (const t of teclas) { e = motor.tecla(e, t); while (e.fase !== 'estado' && motor.espera(e) !== null) e = motor.passar(e); } return e; };
 
@@ -23,5 +26,5 @@ export function ecrasDoInicio() {
         ['h4-duas', em(prontas(2)), 'Duas UCs confirmadas'],
         ['h5-esgotada', em(esgotada), 'Uma turma esgotou'],
         ['h6-plano-b', em(planoB), 'O plano B entra']
-    ].map(([nome, e, rotulo]) => { const quadro = quadroDe(e, { colunas: COLUNAS, linhas: LINHAS }, primeiraImagem(e)); return { nome, quadro, svg: svg(quadro, rotulo) }; });
+    ].map(([nome, e, rotulo]) => { const quadro = quadroDe(e, { colunas: COLUNAS, linhas: LINHAS }, primeiraImagem(e)); return { nome, quadro, svg: svg(quadro, rotulo, { letra }) }; });
 }

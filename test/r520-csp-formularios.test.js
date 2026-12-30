@@ -28,8 +28,10 @@ test('520: a CSP deixa enviar os formulários do site para a própria origem, e 
     assert.equal(formAction, "'self'", 'com formulários, o form-action é só a própria origem');
 });
 
-test('597: os ficheiros do site têm uma só CSP, sem WebAssembly; só o Início o permite, e é o Worker que o diz', () => {
+test('597, 598: as páginas têm uma só CSP, sem WebAssembly (só o Worker o permite, no Início); as imagens da demonstração têm a delas, que só deixa entrar a letra que trazem dentro', () => {
     const csps = [...fs.readFileSync(path.join(SITE, 'public', '_headers'), 'utf8').matchAll(/^ *Content-Security-Policy: (.+)$/gm)].map(m => m[1]);
-    assert.equal(csps.length, 1);
+    assert.equal(csps.length, 2);
     assert.match(csps[0], /script-src 'self';/);
+    assert.equal(csps[1], "default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; frame-ancestors 'none'");
+    assert.match(fs.readFileSync(path.join(SITE, 'public', '_headers'), 'utf8'), /^\/demo\/\*\n {2}! Content-Security-Policy\n/m);
 });

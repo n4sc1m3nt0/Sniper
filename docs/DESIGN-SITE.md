@@ -47,6 +47,8 @@ Um aluno chega, percebe em 30 segundos o que o Sniper faz, **vê-o a funcionar**
 
 **(R597, D541) Sem página de demonstração.** A página `/demonstracao` (R559, D487) saiu e o endereço leva ao Início. Ficam o filme e as imagens do Início, e o motor (`site/src/demonstracao/motor.mjs`), que é puro: recebe teclas e a passagem do tempo e dá os factos de cada ecrã, para as imagens e para os testes.
 
+**(R598, D545) A letra do terminal.** `JetBrains Mono Terminal`, em `site/src/fontes`. Um sinal novo na CLI que lá falte põe vermelho o `test/r577-ciclo-no-inicio.test.js`: volta-se a tirar com `hb-subset` da JetBrains Mono completa.
+
 **(R571, D505) A demonstração é a CLI.** O motor passou a dar só factos e teclas; os ecrãs são os componentes de `cli/src`, desenhados pelo Ink no browser (`site/src/demonstracao/ecras.mjs`, com `site/no-browser.mjs` a tirar o que só existe no Node). `cli/test/r571-site-igual-a-cli.test.js` substitui o teste antigo e compara célula a célula. As imagens e a abertura do Início saem da mesma viagem: quando um ecrã da CLI muda, corre-se `npm --prefix site run demo`.
 
 ## 6. A ligação à release

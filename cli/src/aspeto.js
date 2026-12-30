@@ -40,6 +40,3 @@ export function terminalDe24Bits({ env = {}, cores } = {}) {
 
 /** R583 (D518): o reflexo que atravessa o texto «a trabalhar»: um azul mais claro do que o do texto (`dados`). */
 export const REFLEXO = '#C4E0FF';
-
-/** R597 (D542): o fundo da explicação que a demonstração escreve por cima de um painel ampliado. */
-export const FUNDO_DA_EXPLICACAO = misturar(ASPETO.marca, 0.2);

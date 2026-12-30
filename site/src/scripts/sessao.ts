@@ -27,6 +27,7 @@ async function correrAoVivo(vivo: HTMLElement) {
         const grupo = vivo.querySelector('svg > g[font-family]') as SVGGElement; // o grupo que dá a letra de largura fixa
         vistas = []; linhas = Array.from({ length: tamanho.linhas }, () => grupo.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')));
     };
+    await Promise.all(['400', '700'].map(peso => document.fonts.load(`${peso} 14px "JetBrains Mono Terminal"`, 'a✓'))); // a letra chega antes do filme, para não mudar à vista
     preparar();
     const pintar = (ms: number) => desenhar(ms).forEach((texto, y) => { if (vistas[y] !== texto) { vistas[y] = texto; linhas[y].innerHTML = svgDaLinha(texto, y); } }); // só as linhas que mudaram
     pintar(0);

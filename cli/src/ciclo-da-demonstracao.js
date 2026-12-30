@@ -16,7 +16,7 @@ export const GUIAO = guiao(DIA);
 const NO_BROWSER = ['Sessão', 'Horários', 'Página'];
 
 /**
- * @typedef {{ dura: number, cena: string, foto: any, foco: number, zoom: boolean, arranque?: number, aVerificar?: string, explicacao?: { titulo: string, texto: string } }} Quadro
+ * @typedef {{ dura: number, cena: string, foto: any, foco: number, zoom: boolean, arranque?: number, aVerificar?: string, explicacao?: { titulo: string, texto: string, passo: number, de: number } }} Quadro
  */
 const IMAGEM_MS = 34;
 
@@ -33,9 +33,10 @@ const CLOSEUPS = Object.freeze({
     sequencia: [8, 'O tempo de cada inscrição', 'Da abertura à confirmação, cadeira a cadeira. Só conta como pronta a que aparece na lista do InforEstudante.'],
     confirmada: [4, 'O horário confirmado', 'As cinco cadeiras estão inscritas, cada uma na sua turma, e o horário fica completo.']
 });
+const PASSOS = Object.keys(CLOSEUPS);
 /** Um painel ampliado, com a explicação dele. */
-const closeup = nome => { const [foco, titulo, texto] = CLOSEUPS[nome]; return { foco, zoom: true, explicacao: EXPLICACOES[nome] ??= { titulo, texto } }; };
-const EXPLICACOES = /** @type {Record<string, { titulo: string, texto: string }>} */ ({});
+const closeup = nome => { const [foco, titulo, texto] = CLOSEUPS[nome]; return { foco, zoom: true, explicacao: EXPLICACOES[nome] ??= { titulo, texto, passo: PASSOS.indexOf(nome) + 1, de: PASSOS.length } }; };
+const EXPLICACOES = /** @type {Record<string, { titulo: string, texto: string, passo: number, de: number }>} */ ({});
 /** Antes de se ampliar, o painel escolhe-se: a mesma tecla, duas vezes, como no uso real. */
 const ESCOLHER_MS = 500;
 

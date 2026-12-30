@@ -41,11 +41,11 @@ test('585: dez closeups contam a corrida por ordem, cada um com uma explicação
 test('585: a explicação aparece inteira, por cima do painel ampliado, em todas as janelas', () => {
     for (const [c, l] of [[216, 62], [120, 36], [100, 30], [80, 24]]) for (const x of CLOSEUPS) {
         const linhas = desenhar(x.inicio + x.dura - 60, c, l).split('\n'), { titulo, texto } = [...x.explicacoes][0];
-        const topo = linhas.findIndex(y => y.includes('╭')), y = linhas.findIndex(z => z.includes(titulo));
-        assert.ok(y > 0 && y < topo, `${c}×${l} ${titulo}`);
-        assert.ok(linhas.slice(y + 1, topo).map(z => z.trim()).filter(Boolean).join(' ').includes(texto), `${c}×${l} ${texto}`);
+        const [y, topo] = linhas.flatMap((z, i) => (z.includes('╭') ? [i] : []));
+        assert.ok(linhas[y].includes(`╭─ ${titulo} `) && y < topo, `${c}×${l} ${titulo}`);
+        assert.ok(linhas.slice(y + 1, topo - 1).map(z => z.replace(/│/gu, '').trim()).filter(Boolean).join(' ').includes(texto), `${c}×${l} ${texto}`);
         assert.ok(linhas.length <= l && linhas.every(z => [...z].length <= c));
-        assert.equal(linhas.filter(z => z.includes('╭')).length, 1, 'só o painel ampliado');
+        assert.equal(linhas.filter(z => z.includes('╭')).length, 2, 'só a explicação e o painel ampliado');
     }
 });
 
@@ -140,7 +140,7 @@ const ENTER_ = '\r';
 test('595: na demonstração, cada painel ampliado aparece logo inteiro, com a explicação', async () => {
     for (const c of CLOSEUPS) {
         const logo = desenhar(c.inicio + 20);
-        assert.ok(!vazia(semCor(logo)) && cantos(semCor(logo)) === 1, c.n);
+        assert.ok(!vazia(semCor(logo)) && cantos(semCor(logo)) === 2, `${c.n}`);
         assert.ok(semCor(logo).includes([...c.explicacoes][0].titulo));
     }
 });
@@ -148,7 +148,7 @@ test('595: na demonstração, cada painel ampliado aparece logo inteiro, com a e
 test('585: um painel que não cabe na disposição só aparece quando se amplia', () => {
     const c = CLOSEUPS.find(x => x.n === 9);
     assert.ok(cantos(desenhar(c.inicio - 200)) > 4);
-    assert.equal(cantos(desenhar(c.inicio + 1000)), 1);
+    assert.equal(cantos(desenhar(c.inicio + 1000)), 2, 'a explicação e o painel');
 });
 
 test('585: da leitura do T-10 à abertura, as vagas dizem a hora dessa leitura', () => {
@@ -159,7 +159,7 @@ test('585: da leitura do T-10 à abertura, as vagas dizem a hora dessa leitura',
 test('585: a explicação encolhe o painel e deixa o rodapé no lugar; numa janela baixa não se escreve', () => {
     const c = CLOSEUPS[0], { estado } = em(c.inicio + 1000), ver = (colunas, linhas, e = estado) => semCor(renderToString(h(EcraEstado, { estado: e, colunas, linhas, vivas: VIVAS, foco: 5, zoom: true }), { columns: colunas })).split('\n');
     for (const [colunas, linhas] of [[216, 62], [120, 36], [80, 24]]) {
-        const com = ver(colunas, linhas), sem = ver(colunas, linhas, { ...estado, explicacao: undefined }), topo = q => q.findIndex(l => l.includes('╭')), fim = q => q.findLastIndex(l => l.includes('╰'));
+        const com = ver(colunas, linhas), sem = ver(colunas, linhas, { ...estado, explicacao: undefined }), topo = q => q.findIndex(l => l.includes('╭─ 5 Alvos')), fim = q => q.findLastIndex(l => l.includes('╰'));
         assert.ok(topo(com) > topo(sem) && fim(com) === fim(sem), `${colunas}×${linhas}`);
         assert.equal(com.length, sem.length);
         assert.equal(com.findLast(l => l.trim()), sem.findLast(l => l.trim()), 'o mesmo rodapé, na mesma linha');

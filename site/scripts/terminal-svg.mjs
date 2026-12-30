@@ -96,15 +96,18 @@ export function svgDaLinha(linha, y) {
     return partes.join('\n');
 }
 
-export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS } = {}) {
+/** R598 (D545): a letra do terminal é sempre a do site. Na página vem do `site.css`; uma imagem não carrega ficheiros, por isso leva-a dentro (`letra`). */
+const LETRA = "'JetBrains Mono Terminal', Menlo, Consolas, monospace";
+
+export function svg(quadro, rotulo, { colunas = COLUNAS, linhas: altas = LINHAS, letra = '' } = {}) {
     const largura = Math.round(colunas * CW + 2 * MARGEM), altura = Math.round(altas * LH + 2 * MARGEM + BARRA);
     const partes = quadro.split('\n').slice(0, altas).map(svgDaLinha).filter(Boolean);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="${xml(rotulo)}">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="${xml(rotulo)}">${letra ? `\n<style>${letra}</style>` : ''}
 <rect width="${largura}" height="${altura}" rx="12" fill="${ASPETO.fundo}"/>
 <rect width="${largura}" height="${BARRA}" rx="12" fill="#2A2B2F"/><rect y="${BARRA - 12}" width="${largura}" height="12" fill="#2A2B2F"/>
 <circle cx="22" cy="17" r="6" fill="#FF5F57"/><circle cx="42" cy="17" r="6" fill="#FEBC2E"/><circle cx="62" cy="17" r="6" fill="#28C840"/>
-<text x="${largura / 2}" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">sniper</text>
-<g font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="${FONTE}">
+<text x="${largura / 2}" y="22" fill="#9A9AA2" font-size="13" text-anchor="middle" font-family="${LETRA}">sniper</text>
+<g font-family="${LETRA}" font-size="${FONTE}">
 ${partes.join('\n')}
 </g>
 </svg>

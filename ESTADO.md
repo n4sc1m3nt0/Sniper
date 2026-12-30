@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.597 (round 597)
+**Current version:** v2.1.0-beta.598 (round 598)
+
+**Last updated (round 598):** **Explicação da demonstração num painel e a letra certa no terminal do site**, a pedido do dono (D544, D545): a faixa pintada da R597 deu lugar a um painel igual aos outros, com «passo n de 10»; o filme e as imagens do Início usam sempre a JetBrains Mono (`site/src/fontes`, tirada com `hb-subset` da que vem com o CLion). `cli/test/r597-teclas-explicacao-e-registo.test.js` e `test/r577-ciclo-no-inicio.test.js` guardam-no. **Open decisions (R598): nenhuma.** **Por publicar:** a ronda 598 e o site. **Por confirmar:** se as linhas pretas desapareceram no Terminal.app do dono. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 597):** **Teclas sem destaque, explicação da demonstração no topo, registo até ao fundo e site sem a página Demonstração**, a pedido do dono (D540 a D543): nenhuma tecla tem fundo nem acende; a explicação fica numa faixa por cima do painel ampliado; o Registo guarda 200 linhas e enche-se; `/demonstracao` leva ao Início e saiu o código que só ela usava. `cli/test/r597-teclas-explicacao-e-registo.test.js` guarda-o. **Open decisions (R597): nenhuma.** **Publicada** na beta, com o site. **Por confirmar:** se as linhas pretas desapareceram no Terminal.app do dono. **Próxima tarefa:** o que o dono pedir.
 

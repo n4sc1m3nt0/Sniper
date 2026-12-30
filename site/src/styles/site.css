@@ -4,6 +4,9 @@
    borda luminosa que roda devagar, e as funcionalidades um mosaico com ilustrações. Tudo o que se mexe pára com prefers-reduced-motion. */
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource-variable/inter';
+/* R598 (D545): a letra do terminal, com os sinais que o pacote de cima não traz (✓ → ⚠ ┃) e sem ligaduras, como num terminal. */
+@font-face { font-family: 'JetBrains Mono Terminal'; font-weight: 400; font-display: swap; src: url('../fontes/terminal-regular.ttf') format('truetype'); }
+@font-face { font-family: 'JetBrains Mono Terminal'; font-weight: 700; font-display: swap; src: url('../fontes/terminal-bold.ttf') format('truetype'); }
 
 :root {
     --fundo-fundo: #0E0F12;
@@ -25,7 +28,7 @@
     --coluna: 44rem;
     --larga: 72rem;
     --sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --mono: "JetBrains Mono Variable", "JetBrains Mono Terminal", ui-monospace, Menlo, Consolas, monospace;
     --sombra: 0 1px 0 rgba(255,255,255,.04) inset, 0 24px 60px -24px rgba(0,0,0,.8);
     color-scheme: dark;
 }

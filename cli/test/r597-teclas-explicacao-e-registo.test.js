@@ -12,7 +12,7 @@ const { App } = await import('../src/app.js');
 const { EcraEstado, TECLAS_VIVAS } = await import('../src/ecra-estado.js');
 const { lerConsola } = await import('../src/consola.js');
 const { registoAoVivo } = await import('../src/dados-reais.js');
-const { ASPETO: T, FUNDO_DA_EXPLICACAO } = await import('../src/aspeto.js');
+const { ASPETO: T } = await import('../src/aspeto.js');
 const { ARRANQUE_MS } = await import('../src/arranque-dos-paineis.js');
 const { cicloDaDemonstracao, estadoDoQuadro, momentoDoCiclo } = await import('../src/ciclo-da-demonstracao.js');
 const { estadoDoMostrador } = await import('../src/mostrador.js');
@@ -60,20 +60,20 @@ test('597: sem fundo, as teclas do painel Controlos começam na margem do painel
 
 // R597 (D542): na demonstração, a explicação vem antes do painel e vê-se bem.
 const CLOSEUPS = CICLO.flatMap((q, i) => (q.zoom && !CICLO[i - 1]?.zoom ? [{ q, ms: INICIOS[i] + 60 }] : []));
-test('597: a explicação fica por cima do painel ampliado, numa faixa a toda a largura, com o título em destaque', () => {
+test('597, 598: a explicação é um painel como os outros, por cima do ampliado, com o título na borda e o passo em que se vai', () => {
     assert.equal(CLOSEUPS.length, 10);
-    for (const [c, l] of [[216, 62], [120, 36], [100, 30], [80, 24], [45, 34]]) for (const { q, ms } of CLOSEUPS) {
-        const quadro = noCiclo(ms, c, l), linhas = semCor(quadro).split('\n'), celulas = comFundo(quadro), { titulo, texto } = q.explicacao, onde = `${c}×${l} ${titulo}`;
-        const topo = linhas.findIndex(x => x.includes('╭─')), noTitulo = celulas.findIndex(p => p.some(([, f]) => f === rgb(T.marca)));
-        assert.ok(noTitulo > 0 && noTitulo < topo, onde);
-        const faixa = celulas.slice(noTitulo, topo), daFaixa = [rgb(T.marca), rgb(FUNDO_DA_EXPLICACAO)];
-        for (const p of faixa) assert.equal(p.filter(([, f]) => daFaixa.includes(f)).reduce((n, [x]) => n + [...x].length, 0), c, `${onde}: a faixa ocupa a largura toda`);
-        const escrito = linhas.slice(noTitulo, topo).join(' ').replace(/\s+/g, ' ');
-        assert.ok(escrito.includes(`${titulo} `) && escrito.includes(texto), onde);
-        const fim = linhas.findLastIndex(x => x.includes('╯'));
-        assert.ok(!linhas.slice(fim + 1).join(' ').includes(titulo), `${onde}: já não está por baixo`);
+    for (const [c, l] of [[216, 62], [120, 36], [100, 30], [80, 24], [45, 34], [40, 24]]) for (const [k, { q, ms }] of CLOSEUPS.entries()) {
+        const quadro = noCiclo(ms, c, l), linhas = semCor(quadro).split('\n'), { titulo, texto } = q.explicacao, onde = `${c}×${l} ${titulo}`;
+        const topos = linhas.flatMap((x, y) => (x.startsWith('╭─') ? [y] : [])), fundo = linhas.findIndex(x => x.startsWith('╰'));
+        assert.equal(topos.length, 2, onde); assert.equal(topos[1], fundo + 1, `${onde}: os dois painéis seguidos`);
+        const dela = linhas.slice(topos[0], fundo + 1), dentro = dela.slice(1, -1).map(x => x.replace(/^│|│$/gu, '').trim()), escrito = `${dela[0]} ${dentro.join(' ')}`.replace(/\s+/g, ' ');
+        for (const x of dela) assert.equal([...x].length, c, `${onde}: a largura toda`);
+        assert.ok(escrito.includes(titulo) && escrito.includes(texto) && !escrito.includes('…'), `${onde}: ${escrito}`);
+        assert.match(dela[0], new RegExp(`[Pp]asso ${k + 1} de 10`), onde);
+        assert.equal(dentro.filter(x => !x).length, l >= 30 ? 2 : 0, `${onde}: uma janela baixa não perde linhas com espaço vazio`);
+        assert.deepEqual(comFundo(quadro).slice(topos[0], fundo + 1).flat().filter(([, f]) => f && f !== rgb(T.fundo)), [], `${onde}: sem fundo pintado`);
+        assert.ok(quadro.split('\n')[topos[0]].includes(`38;2;${rgb(T.marca)}m╭─`), `${onde}: a borda do painel em destaque`);
         assert.ok(linhas.length <= l && linhas.every(x => [...x].length <= c), onde);
-        assert.equal(linhas.slice(noTitulo, topo).filter(x => !x.trim()).length, l >= 30 ? 2 : 0, `${onde}: uma janela baixa não perde linhas com espaço vazio`);
     }
 });
 
