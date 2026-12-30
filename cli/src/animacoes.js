@@ -5,10 +5,9 @@ import { useRef } from 'react';
 import { ASPETO as T, misturar } from './aspeto.js';
 import { PONTOS, useTempo } from './movimento.js';
 import { SINAL_PARADO, chaveDasVagas } from './dados-dos-paineis.js';
-import { temposDaCorrida } from './paineis-de-voo.js';
 
 /** Quanto dura cada animação. */
-export const DURACAO_MS = Object.freeze({ contagem: 900, sequencia: 500, vagas: 600, tecla: 220, painel: 360 });
+export const DURACAO_MS = Object.freeze({ contagem: 900, vagas: 600, tecla: 220, painel: 360 });
 const RODA_MS = 100, PISCA_MS = 500;
 /** Os pontos de controlo que mudam a cor da contagem, em segundos até à hora H. Um salto maior do que este (o computador que acordou) não os assinala. */
 const PONTOS_DA_CONTAGEM = [3600, 600, 120], SALTO_S = 300;
@@ -16,14 +15,13 @@ const PONTOS_DA_CONTAGEM = [3600, 600, 120], SALTO_S = 300;
 /** @typedef {{ tipo: string, chave?: any, de?: number | null, para?: number }} Acontecimento */
 /** @typedef {Acontecimento & { inicio: number }} Vivo */
 
-const ultimoDe = seus => Math.max(...Object.values(seus).map(x => Date.parse(x ?? '')).filter(Number.isFinite));
-/** O que se compara entre duas imagens: o tempo que falta, as vagas de cada turma e a última etapa de cada uma. `ampliado`: o painel que ocupa o lugar de todos, ou 0 (R585). */
+/** O que se compara entre duas imagens: o tempo que falta e as vagas de cada turma. `ampliado`: o painel que ocupa o lugar de todos, ou 0 (R585). */
 export function retratoDe(estado, ampliado = 0) {
     const conta = /^T-(\d+):(\d{2}):(\d{2})$/.exec(estado.contador ?? ''), vagas = new Map();
     for (const { nome, cadeira } of estado.alvos) if (cadeira) {
         for (const e of cadeira.escolhas ?? []) for (const [turma, n] of [[e.turma, e.vagas], ...Object.entries(e.alternativasVagas ?? {})]) vagas.set(chaveDasVagas(nome, turma), n);
     }
-    return { ampliado, demonstracao: Boolean(estado.demonstracao), falta: conta ? Number(conta[1]) * 3600 + Number(conta[2]) * 60 + Number(conta[3]) : null, vagas, etapas: new Map([...temposDaCorrida(estado.painel)].map(([nome, seus]) => [nome, ultimoDe(seus)])) };
+    return { ampliado, demonstracao: Boolean(estado.demonstracao), falta: conta ? Number(conta[1]) * 3600 + Number(conta[2]) * 60 + Number(conta[3]) : null, vagas };
 }
 
 /** O que aconteceu entre dois retratos. Sem o primeiro (o ecrã acabou de abrir) nada aconteceu. @returns {Acontecimento[]} */
@@ -34,8 +32,7 @@ export function acontecimentos(antes, agora) {
     return [
         ...(mudou ? [{ tipo: 'painel', chave: n, de: agora.ampliado ? 0 : 1, para: agora.ampliado ? 1 : 0 }] : []),
         ...(passou ? [{ tipo: 'contagem' }] : []),
-        ...[...agora.vagas].filter(([chave, n]) => Number.isFinite(n) && Number.isFinite(antes.vagas.get(chave)) && antes.vagas.get(chave) !== n).map(([chave]) => ({ tipo: 'vagas', chave, de: antes.vagas.get(chave) })),
-        ...[...agora.etapas].filter(([nome, em]) => em > (antes.etapas.get(nome) ?? 0)).map(([chave]) => ({ tipo: 'sequencia', chave, de: antes.etapas.get(chave) ?? null }))
+        ...[...agora.vagas].filter(([chave, n]) => Number.isFinite(n) && Number.isFinite(antes.vagas.get(chave)) && antes.vagas.get(chave) !== n).map(([chave]) => ({ tipo: 'vagas', chave, de: antes.vagas.get(chave) }))
     ];
 }
 
@@ -57,7 +54,7 @@ export function corDaContagem(parte, cor) {
 const emCurso = estado => estado.alvos.some(a => a.etapa && a.passo) || estado.prontidao.some(p => p.aVerificar);
 
 /** A animação parada: o ecrã em repouso, sem spinner. */
-export const PARADA = Object.freeze({ roda: SINAL_PARADO, sequencia: new Map(), vagas: new Map(), ponto: true, espera: /** @type {number | null} */ (null) });
+export const PARADA = Object.freeze({ roda: SINAL_PARADO, vagas: new Map(), ponto: true, espera: /** @type {number | null} */ (null) });
 /**
  * O que os painéis desenham neste instante. `espera`: daqui a quanto tempo é precisa outra imagem (0: assim que se puder; `null`: nunca, o ecrã está em repouso).
  * @param {Vivo[]} vivos @param {any} estado @param {number} ms
@@ -66,7 +63,7 @@ export function animacaoEm(vivos, estado, ms) {
     const a = vivos.filter(v => ms >= v.inicio && parteDe(v, ms) < 1), de = tipo => a.filter(v => v.tipo === tipo).map(v => /** @type {[any, any]} */ ([v.chave, { de: v.de, parte: parteDe(v, ms) }]));
     const contagem = de('contagem').at(-1)?.[1].parte, daMoldura = a.findLast(v => v.tipo === 'painel'), aLigar = Boolean(estado.painel?.aoVivo?.ativo && estado.painel.aoVivo.ligacao);
     return {
-        roda: PONTOS[Math.floor(ms / RODA_MS) % PONTOS.length], contagem, tecla: de('tecla').at(-1)?.[0] ?? null, sequencia: new Map(de('sequencia')), vagas: new Map(de('vagas')),
+        roda: PONTOS[Math.floor(ms / RODA_MS) % PONTOS.length], contagem, tecla: de('tecla').at(-1)?.[0] ?? null, vagas: new Map(de('vagas')),
         painel: daMoldura ? { n: daMoldura.chave, quanto: ondeVai(daMoldura, ms) } : undefined,
         ponto: Math.floor(ms / PISCA_MS) % 2 === 0, espera: a.length ? 0 : emCurso(estado) ? RODA_MS : aLigar ? PISCA_MS : null
     };

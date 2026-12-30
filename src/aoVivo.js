@@ -25,6 +25,12 @@ const HERDAR_ATE_MS = 24 * 60 * 60_000;
 const DESISTIR_DEPOIS_DE = 5;
 const ETAPAS = Object.freeze(['fila', 'lista', 'abrir', 'fechada', 'marcar', 'gravar', 'confirmar', 'confirmada', 'simulada', 'incerta', 'falhada', 'sem-vaga']);
 const RECUSAS = new Set([429, 502, 503, 504]);
+/** R594 (D532): o que se mede em cada corrida: da abertura à primeira página, cada etapa, e o intervalo entre duas cadeiras. */
+const PASSOS = Object.freeze(['inicio', 'abrir', 'marcar', 'gravar', 'confirmar', 'entre']), ACABOU = new Set(['confirmada', 'simulada']);
+/** O ensaio abre as páginas como a inscrição, mas marca as caixas de outra maneira: só a abertura serve de medida. */
+const PASSOS_DO_ENSAIO = Object.freeze(['abrir']);
+/** Um intervalo maior do que isto não é trabalho: é uma espera (a página por abrir, o servidor a pedir calma). */
+const PASSO_MAXIMO_MS = 60_000;
 const COM_TEMPO = new Set(['document', 'xhr', 'fetch']);
 
 /** @param {Record<string, string | undefined>} [env] */
@@ -46,8 +52,9 @@ const semVazios = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v 
  * @typedef {{ nome: string, em: string, turmas: Record<string, { vagas: number | null, estado: string }> }} VagasDaCadeira
  * @typedef {{ pedidos: number, recusados: number, falhados: number, ultimaMs?: number, ultimoEstado?: number, medianaMs?: number, minimaMs?: number, maximaMs?: number,
  *   ritmo: 'maximo' | 'abrandado' | 'pausa', pausaMs: number, paginas: number, amostras: Amostra[] }} Ligacao
+ * @typedef {{ em: string, cadeiras: number, ensaio: boolean, medianaMs?: number, etapas: Record<string, { ms: number, respostas: number }> }} Passos a duração média de cada etapa na última corrida que a mediu; `respostas`: a parte passada à espera do site
  * @typedef {{ versao: number, pid: number | null, origem: string, modo?: string, ensaio: boolean, emCurso: boolean, inicioEm?: string, atualizadoEm?: string, ronda: number, alvoEm?: string, proximaEm?: string,
- *   ligacao: Ligacao, cadeiras: CadeiraAoVivo[], vagas: Record<string, VagasDaCadeira>, acontecimentos: Acontecimento[] }} AoVivo
+ *   ligacao: Ligacao, cadeiras: CadeiraAoVivo[], vagas: Record<string, VagasDaCadeira>, acontecimentos: Acontecimento[], passos?: Passos, passosAntes?: Passos, medianaNaAbertura?: number }} AoVivo `passosAntes`: as medidas que havia antes desta corrida; `medianaNaAbertura`: a resposta do site quando a primeira cadeira começou
  */
 
 /** @param {string} destino @param {string} conteudo @param {number} pid */
@@ -60,6 +67,40 @@ function escreverFicheiro(destino, conteudo, pid) {
         try { fs.rmSync(temporario, { force: true }); } catch { /* fica o primeiro erro */ }
         throw erro;
     }
+}
+
+/** As medidas das etapas, só com o que se conhece; sem nenhuma, nada. @param {any} p @returns {Passos | undefined} */
+function passosLimpos(p) {
+    const etapas = Object.fromEntries(PASSOS.flatMap(nome => {
+        const ms = numero(p?.etapas?.[nome]?.ms);
+        return ms === undefined || ms < 0 || ms > PASSO_MAXIMO_MS ? [] : [[nome, { ms, respostas: Math.min(ms, Math.max(0, numero(p.etapas[nome].respostas) ?? 0)) }]];
+    }));
+    return Object.keys(etapas).length ? { em: texto(p.em) ?? '', cadeiras: numero(p.cadeiras) ?? 0, ensaio: p.ensaio === true, medianaMs: numero(p.medianaMs), etapas } : undefined;
+}
+
+/** @param {{ ms: number }[]} amostras @returns {number | undefined} */
+const medianaDe = amostras => amostras.map(a => a.ms).sort((a, b) => a - b)[Math.floor(amostras.length / 2)];
+/**
+ * Quanto demorou, em média, cada etapa das cadeiras que chegaram ao fim. @param {{ nome: string, etapa: string, em: number, esperou: number }[]} marcas as mudanças de etapa, por ordem; `esperou`: a soma das respostas do site até aí
+ * @param {number | undefined} alvoMs @param {readonly string[]} passos os que esta corrida mede @returns {{ cadeiras: number, etapas: Passos['etapas'] }}
+ */
+function medirPassos(marcas, alvoMs, passos) {
+    const feitas = new Set(marcas.filter(m => ACABOU.has(m.etapa)).map(m => m.nome));
+    /** @type {Record<string, { ms: number, respostas: number, vezes: number }>} */
+    const somas = {};
+    const juntar = (/** @type {string} */ passo, /** @type {number} */ ms, /** @type {number} */ respostas) => {
+        if (ms < 0 || ms > PASSO_MAXIMO_MS) return;
+        const s = somas[passo] ??= { ms: 0, respostas: 0, vezes: 0 };
+        s.ms += ms; s.respostas += Math.min(ms, respostas); s.vezes++;
+    };
+    marcas.forEach((m, i) => {
+        const seguinte = marcas.slice(i + 1).find(x => x.nome === m.nome), depois = marcas[i + 1];
+        if (feitas.has(m.nome) && seguinte && PASSOS.includes(m.etapa)) juntar(m.etapa, seguinte.em - m.em, seguinte.esperou - m.esperou);
+        if (ACABOU.has(m.etapa) && depois?.etapa === 'abrir') juntar('entre', depois.em - m.em, depois.esperou - m.esperou);
+    });
+    const primeira = marcas.find(m => m.etapa === 'abrir' && feitas.has(m.nome));
+    if (primeira && alvoMs) juntar('inicio', primeira.em - alvoMs, 0); // antes da abertura já se esperou por muitas respostas: não se sabe quais são deste intervalo
+    return { cadeiras: feitas.size, etapas: Object.fromEntries(passos.filter(p => somas[p]).map(p => [p, { ms: Math.round(somas[p].ms / somas[p].vezes), respostas: Math.round(somas[p].respostas / somas[p].vezes) }])) };
 }
 
 /** O que está no ficheiro, com a forma certa, ou `null`. Nunca lança. @param {string} [caminho] @returns {AoVivo | null} */
@@ -92,7 +133,7 @@ function lerAoVivo(caminho = caminhoAoVivo()) {
             nome: texto(c.nome), etapa: c.etapa, desde: texto(c.desde) ?? '', turma: texto(c.turma), motivo: texto(c.motivo),
             tempos: Object.fromEntries(Object.entries(c.tempos && typeof c.tempos === 'object' ? c.tempos : {}).filter(([e]) => ETAPAS.includes(e)).map(([e, em]) => [e, texto(em) ?? '']))
         }))),
-        vagas,
+        vagas, passos: passosLimpos(a.passos), passosAntes: passosLimpos(a.passosAntes), medianaNaAbertura: numero(a.medianaNaAbertura),
         acontecimentos: lista(a.acontecimentos).filter(x => texto(x.tipo)).slice(-MAX_ACONTECIMENTOS).map(x => /** @type {Acontecimento} */ (semVazios({ em: texto(x.em) ?? '', tipo: texto(x.tipo), cadeira: texto(x.cadeira), turma: texto(x.turma), texto: texto(x.texto) })))
     };
 }
@@ -113,6 +154,9 @@ function criarAoVivo({ caminho, agora = Date.now, intervaloMs = INTERVALO_MS, pi
     let pulso;
     /** @type {{ faltaMs: () => number, pausaMs: () => number } | null} */
     let ritmo = null;
+    /** As mudanças de etapa desta corrida, e quanto tempo já se esperou pelo site (R594). @type {{ nome: string, etapa: string, em: number, esperou: number }[]} */
+    let marcas = [];
+    let esperou = 0;
     /** @type {WeakMap<object, number>} */
     const inicios = new WeakMap();
     const hora = () => new Date(agora()).toISOString();
@@ -161,7 +205,7 @@ function criarAoVivo({ caminho, agora = Date.now, intervaloMs = INTERVALO_MS, pi
                 destino = caminho ?? caminhoAoVivo();
                 casa = new URL(p.baseUrl || process.env.MOCK_BASE_URL || `https://${SITE}`).host;
                 ritmo = p.ritmo ?? null;
-                falhas = 0;
+                falhas = 0; marcas = []; esperou = 0;
                 vagasDepoisMs = p.grava ? VAGAS_DEPOIS_DE_GRAVAR_MS : 0;
                 const ensaio = casa !== SITE; // o simulador, ou um ensaio: o que lá se vê não se mistura com o do site
                 const lido = lerAoVivo(destino);
@@ -172,7 +216,7 @@ function criarAoVivo({ caminho, agora = Date.now, intervaloMs = INTERVALO_MS, pi
                     ...(p.alvoMs && Number.isFinite(p.alvoMs) ? { alvoEm: new Date(p.alvoMs).toISOString() } : {}),
                     ligacao: { pedidos: 0, recusados: 0, falhados: 0, paginas: 0, ritmo: 'maximo', pausaMs: 0, amostras: recente ? antes.ligacao.amostras : [] },
                     cadeiras: (p.cadeiras ?? []).slice(0, MAX_CADEIRAS).map(nome => ({ nome: String(texto(nome)), etapa: 'fila', desde: hora(), tempos: {} })),
-                    vagas: antes?.vagas ?? {}, acontecimentos: recente ? antes.acontecimentos : []
+                    ...(lido?.passos ? { passos: lido.passos } : {}), vagas: antes?.vagas ?? {}, acontecimentos: recente ? antes.acontecimentos : []
                 };
                 acontecimento('comecou', { texto: dados.origem });
                 pulso = setInterval(marcar, PULSO_MS);
@@ -195,6 +239,7 @@ function criarAoVivo({ caminho, agora = Date.now, intervaloMs = INTERVALO_MS, pi
                 if (COM_TEMPO.has(tipo)) ligacao.ultimoEstado = estado; // o de uma página ou de um pedido, não o de um estilo
                 if (RECUSAS.has(estado)) ligacao.recusados++;
                 if (COM_TEMPO.has(tipo) && inicio !== undefined) ligacao.amostras = [...ligacao.amostras, { em: hora(), ms: Math.max(0, Math.round(agora() - inicio)), estado }].slice(-MAX_AMOSTRAS);
+                if (COM_TEMPO.has(tipo) && inicio !== undefined) esperou += Math.max(0, agora() - inicio);
                 if (tipo === 'document' && estado === 200) {
                     const ler = () => { Promise.resolve(resposta.text()).then((/** @type {string} */ html) => semLancar(() => verVagas(String(html)))()).catch(() => { /* a página já mudou */ }); };
                     if (vagasDepoisMs) setTimeout(ler, vagasDepoisMs).unref(); else ler();
@@ -217,6 +262,8 @@ function criarAoVivo({ caminho, agora = Date.now, intervaloMs = INTERVALO_MS, pi
             if (!mudou) return;
             Object.assign(c, { etapa, desde: hora() });
             c.tempos[etapa] = c.desde;
+            marcas.push({ nome: limpo, etapa, em: agora(), esperou });
+            if (etapa === 'abrir' && d.medianaNaAbertura === undefined) d.medianaNaAbertura = medianaDe(d.ligacao.amostras);
             if (etapa !== 'lista' && etapa !== 'fechada') acontecimento(etapa, { cadeira: limpo, turma: c.turma, texto: motivo });
             marcar();
         }),
@@ -230,6 +277,10 @@ function criarAoVivo({ caminho, agora = Date.now, intervaloMs = INTERVALO_MS, pi
             if (marcada) clearTimeout(marcada);
             if (!dados) return;
             dados.emCurso = false;
+            try {
+                const { cadeiras, etapas } = medirPassos(marcas, Date.parse(dados.alvoEm ?? '') || undefined, dados.origem === 'ensaio' ? PASSOS_DO_ENSAIO : PASSOS), passosAntes = dados.passos;
+                if (cadeiras) Object.assign(dados, { passos: { em: hora(), cadeiras, ensaio: dados.ensaio, medianaMs: medianaDe(dados.ligacao.amostras), etapas: { ...passosAntes?.etapas, ...etapas } }, ...(passosAntes ? { passosAntes } : {}) });
+            } catch { /* fica o que já estava medido */ }
             try { guardar(); } catch { /* fica o que lá estava */ }
             dados = null;
         }
@@ -242,7 +293,7 @@ const vivo = criarAoVivo();
 
 /**
  * Para quem abre uma página só para ler: começa, ouve-a e acaba quando ela fechar.
- * @template T @param {T} page @param {string} origem @param {{ cadeiras?: string[] }} [mais] @returns {T}
+ * @template T @param {T} page @param {string} origem @param {{ cadeiras?: string[], baseUrl?: string }} [mais] @returns {T}
  */
 function acompanhar(page, origem, mais = {}) {
     vivo.comecar({ origem, ...mais });

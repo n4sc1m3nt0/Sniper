@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createElement as h } from 'react';
 import { painelDe } from './ajudas/paineis.js';
+import { comBarras } from './ajudas/barras-do-grafico.js';
 import { CONSOLA, PARTES_DAS_MOLDURAS, moldurasCertas, moldurasEmTodasAsLarguras } from './ajudas/varrimentos.js';
 
 // R573 (D507): o gráfico da ligação com o que se mediu (a cor está na R574); a semana e as molduras alinhadas em todas as janelas; e nenhuma janela grande com meio ecrã vazio.
@@ -76,7 +77,7 @@ test('573: numa janela grande nenhum painel fica com mais de duas linhas por enc
     for (const l of [58, 62, 66, 70]) { const p = painelDe(semCor(cru(estadoDe('espera'), 216, l)), 'Vagas'); if (/Turmas lidas/.test(p.texto)) assert.equal(vaziasNoFim(p), 0, `Vagas a 216×${l} acaba na última linha`); }
     for (const id of ['espera', 'terminou']) for (const consola of [undefined, CONSOLA]) for (const [c, l] of [[130, 55], [160, 40], [180, 48], [216, 62], [260, 80], [365, 100]]) {
         const e = estadoDe(id), q = semCor(cru(e, c, l, { consola }));
-        for (const n of paineisAVista({ estado: e, colunas: c, linhas: l, comConsola: Boolean(consola) })) {
+        for (const n of paineisAVista({ estado: e, colunas: c, linhas: l })) {
             if (n === 6) continue; // o registo tem as linhas que a corrida já escreveu
             if (n === 2) assert.ok(!painelDe(q, 'Prontidão').texto.includes('…'), `${id} ${c}×${l}: a Prontidão com um pormenor cortado`);
             const p = painelDe(q, NOMES_DOS_PAINEIS[n]); assert.ok(vaziasNoFim(p) <= 2, `${id} ${c}×${l}: ${NOMES_DOS_PAINEIS[n]} com ${vaziasNoFim(p)} linhas vazias em ${p.linhas.length}`);
@@ -98,13 +99,10 @@ test('573: o plano B escreve-se inteiro ou diz quantas turmas faltam, nunca uma 
     for (let i = 8; i <= 70; i++) assert.ok([...planoBQueCabe(e, i)].length <= i && !planoBQueCabe(e, i).includes('…'), `${i}`);
 });
 
-test('573: com altura, a sequência mostra o caminho de cada cadeira na escala de todas, umas a seguir às outras', () => {
-    const dia = motor.irPara('hora'), g = motor.guiao(dia), no = i => semCor(renderToString(h(Sequencia, { estado: motor.estadoDaCli({ ...dia, instante: i }), largura: 90, altura: 24 }), { columns: 90 })).split('\n').slice(1, -1).map(l => [...l].slice(1, -1).join(''));
-    const barras = no(g.length - 1).filter(l => /^\s*─*━+─*\s*$/u.test(l)), de = barras.map(l => l.indexOf('━')), ate = barras.map(l => l.lastIndexOf('━') + 1);
-    assert.equal(barras.length, 5, no(g.length - 1).join('\n')); assert.equal(new Set(barras.map(l => l.trim().length)).size, 1, 'todas com a mesma largura');
-    assert.ok(de.every((x, k) => !k || Math.abs(x - ate[k - 1]) <= 1), `cada uma começa onde a anterior acabou: ${de} ${ate}`);
-    const meio = no(16).filter(l => /^\s*[━─]+\s*$/u.test(l)); // as que ainda não começaram têm a linha vazia
-    assert.ok(meio.some(l => l.includes('━')) && meio.some(l => !l.includes('━')), meio.join('\n'));
+test('573: a sequência mostra o caminho de cada cadeira na escala de todas, umas a seguir às outras', () => {
+    const dia = motor.irPara('hora'), g = motor.guiao(dia), barras = i => cru(motor.estadoDaCli({ ...dia, instante: i }), 216, 62).split('\n').filter(l => /│ (?:◌|\d) +C[A-E] /.test(semCor(l))).map(l => [...comBarras(l)].flatMap((c, x) => (c === '█' ? [x] : [])));
+    const fim = barras(g.length - 1);
+    assert.equal(fim.length, 5); assert.ok(fim.every((b, k) => b.length && (!k || Math.abs(b[0] - fim[k - 1].at(-1)) <= 2)), JSON.stringify(fim.map(b => [b[0], b.at(-1)])));
 });
 
 const porId = id => ESTADOS_DEMO.find(e => e.id === id), CONTA = { existe: true, utilizador: true, palavraPasse: true };
@@ -149,8 +147,8 @@ test('573: quando os painéis ao vivo ficam por cima, e quanto ocupa o ecrã abe
     for (const mais of [{ linhas: 45 }, { colunas: 99 }, { ecra: null }, { ecra: 'arranque' }, { estado: { ...estado, alvos: [] } }, { estado: { ...estado, painel: null } }]) assert.equal(maximoDoEcra({ ...grande, ...mais }), null, Object.keys(mais)[0]);
     assert.equal(alturaSeguinte(null, 20, 34), 20); assert.equal(alturaSeguinte(20, 21, 34), 28, 'um registo que cresce ganha oito linhas de uma vez'); assert.equal(alturaSeguinte(30, 31, 34), 34);
     assert.equal(alturaSeguinte(20, 30, 34), 30); assert.equal(alturaSeguinte(20, 60, 34), 34); assert.equal(alturaSeguinte(28, 24, 34), 28); assert.equal(alturaSeguinte(28, 12, 34), 12);
-    for (let altura = 12; altura <= 88; altura++) for (const colunas of [100, 140, 216, 365]) for (const comConsola of [false, true]) {
-        const filas = filasDaFaixa({ estado, colunas, altura, comConsola });
+    for (let altura = 12; altura <= 88; altura++) for (const colunas of [100, 140, 216, 365]) {
+        const filas = filasDaFaixa({ estado, colunas, altura });
         assert.equal(filas.reduce((n, f) => n + f[0].altura, 0), altura, `${colunas}×${altura}`);
         assert.ok(filas.every(f => f.reduce((n, p) => n + p.largura, 0) === colunas), `${colunas}×${altura}: a largura toda`);
         const ns = filas.flat().map(p => p.n); assert.ok(!ns.includes(7) && new Set(ns).size === ns.length, `${colunas}×${altura}: ${ns}`);

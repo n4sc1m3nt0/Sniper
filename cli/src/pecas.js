@@ -49,7 +49,7 @@ export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cr
     const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 + comPonto : 0) - 6);
     const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: doQuePrecisa(), minHeight: 3 } : { height: altura, flexShrink: 0 };
     return h(Box, { flexDirection: 'column', width: largura, ...tamanho },
-        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(LetraDaTecla, { tecla: String(n % 10), color: foco ? T.marca : apagado ? T.linha : T.secundario }) : '', n ? ' ' : '',
+        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(LetraDaTecla, { tecla: String(n), color: foco ? T.marca : apagado ? T.linha : T.secundario }) : '', n ? ' ' : '',
             ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: apagado ? T.linha : T.marca, bold: !apagado }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
             anotada && comPonto ? h(Text, { color: ponto ? T.sucesso : T.linha }, ' ●') : '', anotada ? h(Text, { color: /^\d+\/\d+/.test(anotada) ? T.texto : T.secundario }, ` ${anotada} `) : '', h(Text, { color: cor }, '─╮')),
         h(Box, { flexDirection: 'column', width: largura, ...(altura === undefined ? { flexGrow: 1, flexShrink: 1 } : { height: altura - 1 }), borderStyle: 'round', borderTop: false, borderColor: cor, borderBackgroundColor: T.fundo, paddingX: folga, overflow: 'hidden' },
@@ -158,7 +158,7 @@ function LinhaDoTopo({ estado, interior }) {
     const comContagem = daContagem > 0 && cabe(daContagem), comHora = cabe(3 + String(hora ?? '').length), comSinal = comIAAtiva && cabe(6);
     return h(Box, { paddingX: 1, justifyContent: 'space-between' },
         h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), comSelo ? h(Text, null, '  ', h(Selo, s.selo)) : null, // R573: num telemóvel (só na demonstração do site) não cabe inteiro
-            s?.titulo && interior >= 98 ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
+            s?.titulo && interior >= 98 && (!estado.selo || s.titulo.length + 2 <= livre) /* R594: no ecrã principal, o que não cabe está inteiro por baixo */ ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
         h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, comSinal ? h(IndicadorDoIA) : '', comContagem ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', estado.demonstracao ? h(Selo, { tom: 'aviso', texto: textoDaDemonstracao(estado) }) : h(EtiquetaDoModo, { modo: estado.modo }), comHora ? h(Text, { color: T.secundario }, `   ${hora}`) : '')));
 }
 

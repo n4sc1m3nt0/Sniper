@@ -10,10 +10,10 @@ import { EcraScreensaver } from './ecra-screensaver.js';
 import { ARRANQUE_MS } from './arranque-dos-paineis.js';
 import { ComTeclas } from './tecla-acesa.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
-import { horasDoRelogio } from './dados-reais.js';
+import { horasDoRelogio, registoAoVivo } from './dados-reais.js';
 import { useDadosAoVivo } from './ao-vivo.js';
 import { INTERVALO_DA_CONSOLA_MS } from './consola.js';
-import { EcraEstado, TECLAS_VIVAS, escolherAlvo, painelSeguinte, paineisAVista, teclasVivas } from './ecra-estado.js';
+import { EcraEstado, TECLAS_VIVAS, escolherAlvo, painelAmpliado, painelSeguinte, paineisAVista, teclasVivas } from './ecra-estado.js';
 export { EcraEstado, TECLAS_VIVAS, controlosDoEstado, escolherAlvo, medirRegioes, painelSeguinte, paineisAVista, teclasDoRodape, versaoNoRodape } from './ecra-estado.js';
 import { juntarPainel, painelDeDemonstracao } from './dados-dos-paineis.js';
 import { ESPERA_DA_DEMONSTRACAO_MS, demonstracaoParada, estadoDoQuadro, momentoDoCiclo } from './ciclo-da-demonstracao.js';
@@ -58,6 +58,9 @@ const DEMONSTRACAO = demonstracaoParada(); // R327 (U14b-1, D307): o Estado do p
 const SEM_CONTA = { existe: false, utilizador: false, palavraPasse: false };
 /** R578: o painel só se desenha outra vez quando muda alguma coisa além da hora a que se leu. */
 const MARCA_DO_PAINEL = p => JSON.stringify({ ...p, em: null });
+/** R594: a carga do computador muda sempre um pouco; só isso não vale um desenho novo. */
+const MARCA_DO_FUNDO = f => JSON.stringify({ ...f, computador: { ...f.computador, carga: Number(f.computador?.carga ?? 0).toFixed(1), ligadoHaMs: Math.floor((f.computador?.ligadoHaMs ?? 0) / 60_000) } });
+const lerFundoSeguro = ler => { try { return ler(); } catch { return null; } };
 const SEM_LEITURA = () => null; // o --demo não lê nada
 const PROPOSTA_ILEGIVEL = { erro: 'Não foi possível ler a proposta.', grupos: [], jaPreenchidas: 0 };
 
@@ -113,8 +116,8 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
         if (tecla === 'c' && ecra === 'arranque' && comFluxo) return 'abrir-credenciais';
         return tecla === 's' && ecra === 'boas-vindas' ? 'saltar' : null;
     }
-    if (!ecra) { // R568 (D502): 1 a 9 e o 0 (o décimo) escolhem um painel, o Tab passa ao seguinte, o Enter amplia-o e o Esc desfaz, um passo de cada vez
-        if (/^[0-9]$/.test(tecla ?? '')) return `painel-${tecla === '0' ? 10 : tecla}`;
+    if (!ecra) { // R568 (D502): 1 a 9 escolhem um painel, o Tab passa ao seguinte, o Enter amplia-o e o Esc desfaz, um passo de cada vez
+        if (/^[1-9]$/.test(tecla ?? '')) return `painel-${tecla}`;
         if (chave.tab) return chave.shift ? 'painel-anterior' : 'painel-seguinte';
         if (foco && chave.return) return 'painel-ampliar';
         if (foco && chave.escape) return 'painel-largar';
@@ -171,6 +174,7 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
     const [temTurmasAgora, definirTemTurmas] = useState(temTurmas);
     useEffect(() => { if (lerTemTurmas) definirTemTurmas(lerTemTurmasAgora()); }, [ecra]); // eslint-disable-line react-hooks/exhaustive-deps -- relê-se só ao mudar de ecrã
     const [painelEscolhido, definirPainelEscolhido] = useState({ n: 0, zoom: false }); // R568 (D502)
+    const [desloca, definirDesloca] = useState(0), rolo = useRef({ porVer: 0, doFim: false }); // R594 (D534): quantas linhas já se andou no painel ampliado, e quantas há
     const [paleta, definirPaleta] = useState(PALETA_VAZIA);
     const [alvoNome, definirAlvoNome] = useState(null); // R207 (U5b): o alvo escolhido com ↑↓, pelo nome; `null` = o da atenção
     const [turmas, definirTurmas] = useState(PROPOSTA_ILEGIVEL); // a proposta lida ao abrir o `t` (R167); lê-se de novo de cada vez
@@ -194,12 +198,15 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         const id = setInterval(() => definirRelogio(agora()), intervaloMs);
         return () => clearInterval(id);
     }, [ler, intervaloMs]); // eslint-disable-line react-hooks/exhaustive-deps -- `agora` é uma dependência de arranque, como o `ler`
-    const lido = ler && dados?.alvos ? dados : null;
+    const doLog = useMemo(() => (consola?.length ? registoAoVivo(consola) : null), [consola]); // R594 (D532): o Registo anda ao ritmo do log, quatro vezes por segundo
+    const lido = ler && dados?.alvos ? (doLog && dados.botACorrer ? { ...dados, registo: doLog } : dados) : null;
     const base = emDemonstracao ? DEMONSTRACAO : ler ? (lido ?? SEM_DADOS) : ESTADOS_DEMO[indice]; // uma leitura que rebenta nunca mostra a mensagem do erro
     const horas = horasDoRelogio(relogio);
     const [ritmoDoPainel, definirRitmoDoPainel] = useState(intervaloMs);
     const lidoDoPainel = useDadosAoVivo(ler && lerPainel ? lerPainel : SEM_LEITURA, ritmoDoPainel, MARCA_DO_PAINEL); // R578: com qualquer ecrã aberto, porque os painéis ao vivo podem ficar por cima dele
-    const painel = lidoDoPainel?.cadeiras ? lidoDoPainel : null; // uma leitura que rebenta não mostra nada
+    const [ampliadoAVista, definirAmpliadoAVista] = useState(0); // R594: também o que se amplia por não caber nesta janela
+    const doFundo = ler && !emDemonstracao && lerPainel?.fundo && ecra === null && ampliadoAVista ? lerPainel.fundo : null, lidoDoFundo = useDadosAoVivo(doFundo ?? SEM_LEITURA, intervaloMs, MARCA_DO_FUNDO), primeiroFundo = useMemo(() => (doFundo ? lerFundoSeguro(doFundo) : null), [doFundo]); // R594 (D534): só com um painel ampliado, uma vez por segundo
+    const painel = lidoDoPainel?.cadeiras ? (doFundo ? { ...lidoDoPainel, fundo: lidoDoFundo?.turmas ? lidoDoFundo : primeiroFundo } : lidoDoPainel) : null; // uma leitura que rebenta não mostra nada
     useEffect(() => { definirRitmoDoPainel(painel?.aoVivo?.ativo ? Math.min(intervaloMs, 50) : intervaloMs); }, [painel?.aoVivo?.ativo, intervaloMs]); // com uma ligação em curso, vinte vezes por segundo (R578, D512)
     const semPainel = ler && (emDemonstracao || !lido) ? { ...base, ...horas, ...(base === SEM_DADOS ? { registo: base.registo.map(r => ({ ...r, hora: horas.agora })) } : {}) } : base; // a linha única do «sem dados» também leva a hora de agora
     const estado = emDemonstracao ? semPainel : juntarPainel(semPainel, ler ? painel : painelDeDemonstracao(semPainel));
@@ -281,10 +288,13 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         if (paleta.correr.nome === 'autopiloto' && !paleta.correr.argumentos.length && lancarAutopiloto) { definirAnterior(null); definirEcra('autopiloto'); return; } // R560: o iA tem ecrã próprio; a saída do script é para ele, não para ler
         if (lancarComando) correrAqui(paleta.correr, 'paleta');
     }, [paleta.correr]); // eslint-disable-line react-hooks/exhaustive-deps -- só quando há um pedido novo
+    const noAmpliado = painelAmpliado({ estado: estadoVisto, ...tamanho, foco: painelEscolhido.n, zoom: painelEscolhido.zoom });
+    useEffect(() => { definirAmpliadoAVista(noAmpliado); }, [noAmpliado]);
     const acaoDeTecla = (tecla, chave) => acaoDaTecla({ tecla, chave, ecra, foco: painelEscolhido.n, comFluxo: Boolean(escreverCredenciais), comTurmas: Boolean(lerTurmas), comEnsaio: Boolean(lancarEnsaio), comAutopiloto: Boolean(lancarAutopiloto), comAutomacaoTecla: Boolean(lerAutomacao && executarAutomacao), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comResultado: Boolean(lerResultado), comBoasVindas: Boolean(arranque && boasVindas), paginaDeBoasVindas: paginaBV, janela: Boolean(estado.janela), semDados: estado.id === 'sem-dados' });
     const aplicar = (acao, tecla, chave) => { // R319 (U12d-1): o que uma ação faz, num só sítio; a tecla e o clique chegam aqui pelo mesmo caminho
         const n = ESTADOS_DEMO.length;
-        if (acao?.startsWith('painel-')) definirPainelEscolhido(p => painelSeguinte(p, acao, paineisAVista({ estado: estadoVisto, ...tamanho, comConsola: Boolean(consola) })));
+        if (acao?.startsWith('painel-')) { definirDesloca(0); rolo.current = { porVer: 0, doFim: false }; definirPainelEscolhido(p => painelSeguinte(p, acao, paineisAVista({ estado: estadoVisto, ...tamanho }))); }
+        else if (ecra === null && ampliadoAVista && rolo.current.porVer && (acao === 'alvo-anterior' || acao === 'alvo-seguinte')) { const { porVer, doFim } = rolo.current, passo = (acao === 'alvo-seguinte') === doFim ? -1 : 1; definirDesloca(d => Math.max(0, Math.min(porVer, Math.min(d, porVer) + passo * (chave?.roda ? 3 : 1)))); } // R594 (D534): um painel ampliado que não cabe percorre-se
         else if (acao === 'alternar-ajuda') definirEcra(e => (e === 'ajuda' ? null : 'ajuda')); // R179: da ajuda e dos detalhes passa-se de um ao outro, e cada um fecha-se com a sua tecla
         else if (acao === 'alternar-detalhes') definirEcra(e => (e === 'detalhes' ? null : 'detalhes'));
         else if (acao === 'alvo-anterior' || acao === 'alvo-seguinte') { const nome = escolherAlvo(estadoVisto, alvoNome, acao === 'alvo-seguinte' ? 1 : -1); if (nome !== null) definirAlvoNome(nome); }
@@ -312,7 +322,7 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         if (passo === null) return;
         if (ecra === null || ecra === 'detalhes') {
             const acao = acaoDeTecla('', passo < 0 ? { upArrow: true } : { downArrow: true });
-            if (acao === 'alvo-anterior' || acao === 'alvo-seguinte') aplicar(acao, '', {});
+            if (acao === 'alvo-anterior' || acao === 'alvo-seguinte') aplicar(acao, '', { roda: true });
             return;
         }
         rodaDoEcra.current?.(passo);
@@ -326,7 +336,7 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         if (!pedido) return;
         if (pedido.tipo === 'turma') { cliqueDoEcra.current?.(pedido.indice); return; } // R322 (U12d-4): a turma do grupo aberto; o ecrã é que sabe mover o cursor
         if (pedido.tipo === 'linha') { cliqueDoEcra.current?.(pedido.indice); return; } // R320 (U12d-2): a linha das Configurações; o ecrã é que sabe mover o cursor
-        if (pedido.tipo === 'painel') { acender.current?.(String(pedido.indice % 10)); aplicar(`painel-${pedido.indice}`, '', {}); return; } // R568: um clique escolhe, o segundo amplia
+        if (pedido.tipo === 'painel') { acender.current?.(String(pedido.indice)); aplicar(`painel-${pedido.indice}`, '', {}); return; } // R568: um clique escolhe, o segundo amplia
         if (pedido.tipo === 'alvo') { const alvo = estadoVisto.alvos[pedido.indice]; if (alvo) definirAlvoNome(alvo.nome); return; } // a lista pode ter mudado desde a medida: fora dela, nada
         acender.current?.(pedido.tecla);
         const acao = acaoDeTecla(pedido.tecla, {});
@@ -401,7 +411,7 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
     if (ecra === 'comando') return h(FluxoComando, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...doEcra }); // R558 (D486)
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...doEcra });
     if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao, ...(semMovimento ? {} : { ms: msDoCiclo }) }), foco: quadro.foco, zoom: quadro.zoom, arranque: quadro.arranque, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
-    return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, arranque: aLigar ? msDoArranque : undefined, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
+    return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, desloca, aoRolar: (porVer, doFim) => { rolo.current = { porVer, doFim }; }, arranque: aLigar ? msDoArranque : undefined, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
     return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '', fecharPausa: comOScreensaver ? () => definirScreensaver(false) : null }, h(ComTeclas, { ativo: !semMovimento && !comOScreensaver, acender }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra: comOScreensaver ? null : ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista })))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

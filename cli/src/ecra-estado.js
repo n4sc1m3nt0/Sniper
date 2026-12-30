@@ -53,10 +53,10 @@ export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova
     return achado ? { texto: achado[0], nova: achado[1] } : null;
 }
 
-function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, noPainel = [], versao = '', versaoNova = null, comDez = false }) {
+function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, noPainel = [], versao = '', versaoNova = null, comNove = false }) {
     const { teclas, escondidas, entre } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura, noPainel });
     const marca = versaoNoRodape({ entre, teclas, escondidas, largura, versao, versaoNova });
-    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(LetraDaTecla, { tecla: comDez && t === '1-7' ? '0-9' : t }), ' ', nomeDaTecla(t, nome))),
+    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(LetraDaTecla, { tecla: comNove && t === '1-7' ? '1-9' : t }), ' ', nomeDaTecla(t, nome))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
     return marca ? h(Box, { flexGrow: 1 }, h(Box, { flexGrow: 1 }, linha), h(Text, { color: marca.nova ? T.aviso : T.secundario }, `  ${marca.texto}`)) : linha;
 }
@@ -115,15 +115,15 @@ export function controlosDoEstado({ estado, vivas = TECLAS_VIVAS, automacao = fa
 const controlosAVista = (controlos, filas) => controlos.slice(0, Math.max(0, (filas.flat().find(p => p.n === 7)?.altura ?? 0) - 2));
 
 /** O que cabe no ecrã principal: por cima dos painéis, o cabeçalho (2) e o que pede atenção; por baixo, o rodapé. */
-function medidasDoEstado({ estado, colunas, linhas, comConsola, foco, zoom, daExplicacao = 0 }) {
+function medidasDoEstado({ estado, colunas, linhas, foco, zoom, daExplicacao = 0 }) {
     const compacto = colunas < MIN_COLUNAS || linhas < MIN_LINHAS;
     const altura = linhas - 3 - mensagensDoEstado({ estado, colunas, linhas }).linhas.length - daExplicacao;
-    return { compacto, filas: disporPaineis({ colunas, altura, compacto, comConsola, ...pedidoDosPaineis(estado), foco, zoom }) };
+    return { compacto, filas: disporPaineis({ colunas, altura, compacto, ...pedidoDosPaineis(estado), foco, zoom }) };
 }
 
 /** O painel que ocupa sozinho o lugar de todos, ou 0. */
 const sozinhoEm = filas => (filas.length === 1 && filas[0].length === 1 ? filas[0][0].n : 0);
-/** R585 (D520): o painel ampliado neste ecrã, ou 0; é o que a transição compara de uma imagem para a seguinte. @param {{ estado: any, colunas: number, linhas: number, comConsola: boolean, foco: number, zoom: boolean }} pedido */
+/** R585 (D520): o painel ampliado neste ecrã, ou 0; é o que a transição compara de uma imagem para a seguinte. @param {{ estado: any, colunas: number, linhas: number, foco: number, zoom: boolean }} pedido */
 export const painelAmpliado = pedido => (!pedido.foco || semPaineis(pedido) || sozinhoEm(medidasDoEstado(pedido).filas) !== pedido.foco ? 0 : pedido.foco);
 
 /** R585 (D520): na demonstração, um painel ampliado leva por baixo um título e o que se está a ver. Sem lugar para o painel e para ela, não se escreve. */
@@ -217,9 +217,9 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
  * O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos.
  * `arranque` (R586, R587): o instante da sequência de arranque, ou nada. O lugar dos painéis e as mensagens saem sempre do estado verdadeiro, para nada mudar de sítio no fim.
  */
-export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, arranque = undefined, semMovimento = true }) {
+export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, arranque = undefined, semMovimento = true, desloca = 0, aoRolar }) {
     // R583 (D518): a demonstração traz a animação do instante dela; no uso real sai do que mudou desde a imagem anterior
-    const comConsola = Boolean(recebido.consola ?? consolaReal), pedido = { estado: recebido, colunas, linhas, comConsola };
+    const pedido = { estado: recebido, colunas, linhas };
     const escolhido = recebido.emCiclo && !zoom ? 0 : foco; // no ciclo, um painel que não cabe só aparece quando se amplia
     const ampliado = painelAmpliado({ ...pedido, foco: escolhido, zoom });
     const animacao = useAnimacao(recebido, !semMovimento && !recebido.animacao, ampliado), pequeno = semPaineis({ colunas, linhas }), aLigar = arranque !== undefined && arranque < ARRANQUE_MS && !pequeno, daApp = useContext(TeclaAcesaContext);
@@ -237,11 +237,11 @@ export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: 
     return h(TeclaAcesaContext.Provider, { value: (aLigar ? estado : recebido).animacao?.tecla ?? daApp }, h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota: aLigar ? '' : nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, luzes: aLigar ? luzesEm(arranque, filas.flat().map(p => p.n)) : undefined }),
+        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, desloca, aoRolar, luzes: aLigar ? luzesEm(arranque, filas.flat().map(p => p.n)) : undefined }),
             aCaminho ? h(Moldura, { key: 'moldura', ...aCaminho, filas, colunas, altura: filas.reduce((n, f) => n + f[0].altura, 0) }) : null),
         ...explicacao,
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco
             ? h(Text, { wrap: 'truncate-end' }, ...teclasDoFoco(sozinho, colunas - 2).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(LetraDaTecla, { tecla: k }), ' ', h(Text, { color: T.secundario }, nome))))
-            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova, comDez: filas.flat().some(p => p.n === 10) })))));
+            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova, comNove: filas.flat().some(p => p.n > 7) })))));
 }
 

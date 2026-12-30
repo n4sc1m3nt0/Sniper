@@ -27,6 +27,9 @@ function pastaDosRetratos(env = process.env, raiz = RAIZ_DO_PROJETO) {
     return path.join(raiz, PASTA_DOS_RETRATOS, perfil || 'padrao');
 }
 const DIAS_GUARDADOS = 14;
+/** R594 (D534): as vagas de cada leitura, umas atrás das outras: o ficheiro de cada dia só guarda a última. */
+const HISTORICO_DE_VAGAS = 'vagas.json';
+const LEITURAS_DE_VAGAS = 200;
 const DATADO = /^(\d{4})-(\d{2})-(\d{2})\.json$/;
 
 /** @param {unknown} r */
@@ -63,6 +66,7 @@ function guardarRetrato(retrato, { pasta = pastaDosRetratos(), agora = new Date(
     } catch (e) {
         return { guardado: false, motivo: e instanceof Error && e.message === 'confirmacao-falhou' ? 'confirmacao-falhou' : 'escrita-falhou', ficheiro: null, apagados: [] };
     }
+    juntarAoHistorico(retrato, pasta, agora);
     // só depois de guardar: fica de fora o que é mais velho que os últimos 14 dias (hoje incluído)
     const limite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - (DIAS_GUARDADOS - 1));
     const corte = diaLocal(limite);
@@ -72,6 +76,37 @@ function guardarRetrato(retrato, { pasta = pastaDosRetratos(), agora = new Date(
         try { fs.rmSync(path.join(pasta, nome)); apagados.push(nome); } catch { /* fica; apanha-se na vez seguinte */ }
     }
     return { guardado: true, motivo: null, ficheiro: `${hoje}.json`, apagados };
+}
+
+/** @param {any} retrato @returns {Record<string, number>} `código da cadeira|turma` → vagas */
+const vagasDoRetrato = retrato => Object.fromEntries(retrato.ucs.flatMap((/** @type {any} */ uc) => (uc.turmas ?? []).filter((/** @type {any} */ t) => Number.isFinite(t.vagas)).map((/** @type {any} */ t) => [`${uc.codigo}|${t.codigo}`, t.vagas])));
+
+/** Uma falha aqui perde um ponto da evolução das vagas, nunca a leitura. @param {any} retrato @param {string} pasta @param {Date} agora */
+function juntarAoHistorico(retrato, pasta, agora) {
+    try {
+        const vagas = vagasDoRetrato(retrato);
+        if (Object.keys(vagas).length) escreverAtomico(path.join(pasta, HISTORICO_DE_VAGAS), JSON.stringify([...lerHistoricoDeVagas({ pasta, menos: `${diaLocal(agora)}.json` }), { em: agora.toISOString(), vagas }].slice(-LEITURAS_DE_VAGAS)));
+    } catch { /* fica sem este ponto */ }
+}
+
+/**
+ * R594 (D534): as vagas de cada leitura guardada, da mais antiga à mais recente. As de antes de haver histórico vêm dos retratos de cada dia. `menos`: um retrato que não conta (o que se está a guardar).
+ * @param {{ pasta?: string, menos?: string }} [opcoes] @returns {{ em: string, vagas: Record<string, number> }[]}
+ */
+function lerHistoricoDeVagas({ pasta = pastaDosRetratos(), menos } = {}) {
+    /** @type {{ em: string, vagas: Record<string, number> }[]} */ let guardadas = [];
+    try {
+        const lidas = JSON.parse(fs.readFileSync(path.join(pasta, HISTORICO_DE_VAGAS), 'utf8'));
+        if (Array.isArray(lidas)) guardadas = lidas.filter(l => l && !Number.isNaN(Date.parse(l.em)) && l.vagas && typeof l.vagas === 'object');
+    } catch { /* ainda não há */ }
+    const primeira = guardadas[0] ? diaLocal(new Date(guardadas[0].em)) : null;
+    /** @type {typeof guardadas} */ const dosDias = [];
+    /** @type {string[]} */ let nomes = [];
+    try { nomes = fs.readdirSync(pasta).filter(n => DATADO.test(n) && n !== menos && (!primeira || n.slice(0, 10) < primeira)).sort(); } catch { /* sem leituras */ }
+    for (const nome of nomes) {
+        try { dosDias.push({ em: fs.statSync(path.join(pasta, nome)).mtime.toISOString(), vagas: vagasDoRetrato(JSON.parse(fs.readFileSync(path.join(pasta, nome), 'utf8'))) }); } catch { /* um ficheiro estragado não conta */ }
+    }
+    return [...dosDias, ...guardadas].slice(-LEITURAS_DE_VAGAS);
 }
 
 /**
@@ -92,15 +127,9 @@ function lerUltimoRetrato({ pasta = pastaDosRetratos() } = {}) {
  */
 function maximosDeVagas({ pasta = pastaDosRetratos() } = {}) {
     /** @type {Map<string, number>} */ const maximos = new Map();
-    /** @type {string[]} */ let nomes = [];
-    try { nomes = fs.readdirSync(pasta).filter(n => DATADO.test(n) || n === 'ultimo.json'); } catch { /* ainda não há leituras */ }
-    for (const nome of nomes) {
-        try {
-            const lido = JSON.parse(fs.readFileSync(path.join(pasta, nome), 'utf8'));
-            for (const uc of lido.ucs) for (const t of uc.turmas ?? []) if (Number.isFinite(t.vagas)) maximos.set(`${uc.codigo}|${t.codigo}`, Math.max(t.vagas, maximos.get(`${uc.codigo}|${t.codigo}`) ?? 0));
-        } catch { /* um ficheiro estragado não conta */ }
-    }
+    const { retrato } = lerUltimoRetrato({ pasta });
+    for (const { vagas } of [...lerHistoricoDeVagas({ pasta }), ...(retrato ? [{ vagas: vagasDoRetrato(retrato) }] : [])]) for (const [chave, n] of Object.entries(vagas)) maximos.set(chave, Math.max(n, maximos.get(chave) ?? 0));
     return maximos;
 }
 
-module.exports = { guardarRetrato, lerUltimoRetrato, maximosDeVagas, pastaDosRetratos, PASTA_DOS_RETRATOS, DIAS_GUARDADOS };
+module.exports = { guardarRetrato, lerUltimoRetrato, lerHistoricoDeVagas, LEITURAS_DE_VAGAS, maximosDeVagas, pastaDosRetratos, PASTA_DOS_RETRATOS, DIAS_GUARDADOS };

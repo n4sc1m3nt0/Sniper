@@ -16,7 +16,7 @@ const ESTADOS = [
 
 export const TECLAS = {
     '↑↓': 'escolhe o alvo; no estado o Enter abre o detalhe dele',  // com o iA disponível e fora da hora H diz «abre o iA» (`teclasDaAjuda`)
-    '0–9': 'um painel; Enter amplia-o', // R568 (D502): os painéis do estado; vivas sempre que o estado está à vista
+    '1–9': 'um painel; Enter amplia-o', // R568 (D502): os painéis do estado; vivas sempre que o estado está à vista
     Tab: 'o painel seguinte',
     '?': 'ajuda',
     d: 'detalhes',
@@ -35,7 +35,7 @@ export function teclasDaAjuda({ teclas, janela = false, semDados = false, botACo
     const comIA = teclas.has('i') && !janela;
     const enter = comPassos ? 'escolhe o alvo; no estado o Enter abre os passos por fazer' : comIA ? 'escolhe o alvo; no estado o Enter abre o iA' : null;
     // Decisão 29 (R470): «(o bot continua)» só com o bot a correr, como no rodapé (Beta E1).
-    return Object.entries(TECLAS).filter(([t]) => t === '0–9' || t === 'Tab' || teclas.has(t)).map(([t, nome]) => [t, t === '↑↓' && enter ? enter : t === 'Ctrl+C' && !botACorrer ? 'sair' : nome]);
+    return Object.entries(TECLAS).filter(([t]) => t === '1–9' || t === 'Tab' || teclas.has(t)).map(([t, nome]) => [t, t === '↑↓' && enter ? enter : t === 'Ctrl+C' && !botACorrer ? 'sair' : nome]);
 }
 
 /** A frase do modo, honesta (D90): a simulação nunca grava; a gravação real grava na conta do dono. */

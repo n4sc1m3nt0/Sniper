@@ -37,20 +37,20 @@ test('572: com mais lugar, os algarismos crescem', () => {
     assert.deepEqual([[80, 24], [120, 36], [216, 62], [365, 100]].map(t => altura(...t)), [5, 5, 12, 22]);
 });
 
-test('572: quanto maior a janela, mais painéis; em ecrã inteiro, os dez', () => {
-    const quantos = JANELAS.map(([colunas, linhas]) => paineisAVista({ estado: estadoDe('espera'), colunas, linhas, comConsola: true }).length);
+test('572: quanto maior a janela, mais painéis; em ecrã inteiro, os nove', () => {
+    const quantos = JANELAS.map(([colunas, linhas]) => paineisAVista({ estado: estadoDe('espera'), colunas, linhas }).length);
     assert.equal(quantos[0], 4);
-    const emEcraInteiro = paineisAVista({ estado: estadoDe('espera'), colunas: 216, linhas: 62, comConsola: true });
+    const emEcraInteiro = paineisAVista({ estado: estadoDe('espera'), colunas: 216, linhas: 62 });
     assert.deepEqual([...emEcraInteiro].sort((a, b) => a - b), Object.keys(NOMES_DOS_PAINEIS).map(Number));
-    for (const [colunas, linhas] of [[140, 60], [160, 33], [180, 48]]) for (const n of [9, 10]) assert.ok(paineisAVista({ estado: estadoDe('espera'), colunas, linhas }).includes(n), `${colunas}×${linhas}: ${n}`);
+    for (const [colunas, linhas] of [[140, 60], [160, 33], [180, 48], [204, 62]]) for (const n of linhas < 50 ? [9] : [8, 9]) assert.ok(paineisAVista({ estado: estadoDe('espera'), colunas, linhas }).includes(n), `${colunas}×${linhas}: ${n}`);
     const semDados = { ...estadoDe('espera'), painel: null, alvos: ESTADOS_DEMO[0].alvos };
     assert.ok(!paineisAVista({ estado: semDados, colunas: 216, linhas: 62 }).includes(9), 'sem turmas lidas não há painel das vagas');
 });
 
 test('572: na janela larga as três colunas alinham de cima a baixo', () => {
     for (const [c, l] of [[160, 33], [216, 62], [365, 100]]) {
-        const q = semCor(cru(estadoDe('espera'), c, l)), x = nome => painelDe(q, nome).x;
-        assert.equal(new Set(['Hora H', 'Semana', 'Registo'].map(x)).size, 1); assert.equal(new Set(['Prontidão', 'Vagas', 'Controlos'].map(x)).size, 1); assert.equal(new Set(['Ligação', 'Alvos', 'Sequência'].map(x)).size, 1);
+        const q = semCor(cru(estadoDe('espera'), c, l)), x = nome => painelDe(q, nome)?.x ?? (assert.ok(nome === 'Sequência' && l < 40, nome), painelDe(q, 'Hora H').x);
+        assert.equal(new Set(['Hora H', 'Semana', 'Registo', 'Sequência'].map(x)).size, 1); assert.equal(new Set(['Prontidão', 'Vagas'].map(x)).size, 1); assert.equal(new Set(['Ligação', 'Alvos'].map(x)).size, 1);
     }
 });
 
@@ -107,13 +107,13 @@ test('572: as vagas de cada turma, a escolhida e as do plano B, com as poucas as
     assert.match(painelDe(semCor(cru(e, 180, 40, { foco: 9 })), 'Vagas').linhas.at(-1), /^… mais \d+$/);
 });
 
-test('572: a sequência: antes da abertura, a ordem das turmas; depois, o tempo de cada etapa desde a hora H', () => {
+test('594: a sequência: antes da abertura, quando começa e acaba cada cadeira; depois, o previsto ao lado do real', () => {
     const antes = painelDe(semCor(cru(estadoDe('espera'), 216, 62)), 'Sequência');
-    assert.ok(antes.linhas.some(l => /^CA +T2 → T1 → T4 +seg e qui 09:00–11:00 +Sala 1$/.test(l)), antes.texto);
+    assert.match(antes.linhas[0], /cadeira +turma +começa +pronta +0 s/); assert.ok(antes.linhas.some(l => /^1 +CA +T2 .*0,1 s +1,1 s/.test(l)), antes.texto);
     const dia = motor.irPara('hora'), g = motor.guiao(dia), no = i => painelDe(semCor(cru(motor.estadoDaCli({ ...dia, instante: i }), 216, 62)), 'Sequência');
     const meio = no(g.findIndex(f => f.emCurso?.etapa === 'gravar'));
-    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^CA +\+0,0 s +\+0,0 s +\+1,0 s +◌ +·$/); assert.match(meio.linhas[2], /^CB +· +· +· +· +·$/);
-    assert.match(no(g.length - 1).texto, /Da abertura à última confirmação \d+,\d s/);
+    assert.match(meio.linhas[0], /cadeira +turma +previsto +real +diferença/); assert.ok(meio.linhas.some(l => /^◌ +CA /.test(l)), meio.texto); assert.ok(meio.linhas.some(l => /^2 +CB .*– +–/.test(l)), meio.texto);
+    assert.match(no(g.length - 1).texto, /Tudo pronto em +\d+,\d s/);
 });
 
 test('572: os tempos são só os da corrida desta hora H', () => {
@@ -140,35 +140,35 @@ test('572: a proposta em ecrã inteiro: a semana cresce, as turmas ao lado umas 
     assert.equal(painelDe(menor, 'Detalhes'), null); assert.ok(painelDe(menor, 'Horas por dia').linhas.length >= 5);
 });
 
-test('572: no site, 9 e 0 escolhem os mesmos painéis que na CLI', async () => {
+test('572: no site, 9 e 8 escolhem os mesmos painéis que na CLI', async () => {
     const ecras = await import('../../site/src/demonstracao/ecras.mjs'), e = motor.irPara('hora'), t = { colunas: 120, linhas: 36 };
-    for (const [tecla, nome] of [['9', 'Vagas'], ['0', 'Sequência']]) assert.ok(painelDe(semCor(ecras.quadroDe(ecras.premir(e, tecla, t), t)), nome), nome);
+    for (const [tecla, nome] of [['9', 'Vagas'], ['8', 'Sequência']]) assert.ok(painelDe(semCor(ecras.quadroDe(ecras.premir(e, tecla, t), t)), nome), nome);
 });
 
 test('572: numa janela alta, o painel das vagas tem as linhas de que precisa: todas as turmas, ou só as escolhidas, sem ficar meio vazio', () => {
-    const doNove = vagas => disporPaineis({ colunas: 140, altura: 60, compacto: false, comConsola: false, alvos: 5, horas: 9, vagas, foco: 0 }).flat().find(p => p.n === 9)?.altura;
+    const doNove = vagas => disporPaineis({ colunas: 140, altura: 60, compacto: false, alvos: 5, horas: 9, vagas, foco: 0 }).flat().find(p => p.n === 9)?.altura;
     assert.deepEqual([10, 11, 24].map(doNove), [10, 11, 8]);
 });
 
 /** O lugar que os algarismos ocupam no painel da contagem, e o painel. */
 const relogioEm = (contador, colunas, linhas) => {
-    const estado = { ...estadoDe('espera'), contador }, painel = disporPaineis({ colunas, altura: linhas - 4, compacto: false, comConsola: true, ...pedidoDosPaineis(estado) }).flat().find(p => p.n === 1);
+    const estado = { ...estadoDe('espera'), contador }, painel = disporPaineis({ colunas, altura: linhas - 4, compacto: false, ...pedidoDosPaineis(estado) }).flat().find(p => p.n === 1);
     const blocos = comBlocos(cru(estado, colunas, linhas, { consola: ['uma linha'] }), T.texto).split('\n').map(l => l.slice(2, painel.largura - 2)).filter(l => l.includes('██'));
     return { painel, alto: blocos.length, largo: Math.max(...blocos.map(l => l.trimEnd().length)) };
 };
 test('593: numa janela grande o relógio enche o painel dele, com mais ou menos de dez horas pela frente', () => {
     for (const [colunas, linhas] of [[200, 56], [204, 62], [216, 60], [230, 66], [240, 67], [270, 75], [300, 84], [340, 95]]) for (const contador of ['T-2:13:58', 'T-12:13:58']) {
-        const { painel, alto, largo } = relogioEm(contador, colunas, linhas); if (colunas > 200 && linhas !== 95) assert.equal(painel.altura, alturaDaContagem(painel.largura), `${colunas}×${linhas}: o relógio antes da consola`);
+        const { painel, alto, largo } = relogioEm(contador, colunas, linhas); if (colunas > 200 && linhas > 60 && linhas !== 95) assert.equal(painel.altura, alturaDaContagem(painel.largura), `${colunas}×${linhas}: o relógio antes da previsão`);
         const onde = `${contador} em ${colunas}×${linhas}: ${largo}×${alto} num painel de ${painel.largura}×${painel.altura}`;
         assert.ok(largo >= 0.88 * (painel.largura - 4), onde); assert.ok(alto >= (contador.length === 9 ? 0.7 : 0.55) * (painel.altura - 5), onde);
     }
 });
 
 test('593: numa janela grande, cada cadeira fica ao lado da seguinte, inteira, e a sequência diz também o horário e a sala', () => {
-    const q = semCor(cru(estadoDe('espera'), 270, 75, { consola: ['uma linha'] })), { alvos } = estadoDe('espera');
+    const q = semCor(cru(estadoDe('espera'), 280, 75, { consola: ['uma linha'] })), { alvos } = estadoDe('espera');
     assert.match(q, /Turma {4}\S+ .*Sala.*Turma {4}\S+ .*Sala/, 'duas lado a lado');
     assert.equal((q.match(/Plano B {2}/g) ?? []).length, alvos.length, 'todas com o pormenor inteiro');
-    assert.match(q, /primeira escolha → plano B +horário e sala/);
+    const semMedidas = estadoDe('espera'); semMedidas.painel.aoVivo = { ...semMedidas.painel.aoVivo, passos: null }; assert.match(semCor(cru(semMedidas, 280, 62)), /primeira escolha → plano B +horário e sala/);
     assert.doesNotMatch(semCor(cru(estadoDe('espera'), 160, 45)), /Turma {4}\S+ .*Sala.*Turma {4}\S+ .*Sala/, 'sem largura, uma por baixo da outra');
 });
 

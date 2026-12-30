@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createElement as h } from 'react';
 
-// R226 (U10, D239 a D241): a Consola no ecrã de estado: o fim do `agendador.log` em bruto, seguido em tempo real, sem pausa. A leitura só limpa escapes e controlos
+// R226 (U10, D239 a D241) e R594 (D532): o registo em bruto no ecrã de estado: o fim do `agendador.log` em bruto, seguido em tempo real, sem pausa. A leitura só limpa escapes e controlos
 // (o texto vem do site) e nunca escreve. Dados inventados, numa pasta temporária; nenhum log real é lido.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -44,31 +44,17 @@ test('lerConsola: não resume nem filtra por corrida (as linhas de corridas pass
     } finally { p.limpar(); }
 });
 
-test('estado a 100×40: a Consola vem por baixo do Registo, com as últimas linhas em bruto', () => {
-    const q = quadro(bruta(100));
-    assert.ok(q.indexOf('Registo') >= 0 && q.indexOf('8 Consola') > q.indexOf('Registo'), 'Consola por baixo do Registo');
-    assert.match(q, /\[bruto\] linha 99/);
-    assert.match(q, /2026-12-01T14:02:\d\d\.123Z \[bruto\]/, 'a linha vem como o bot a escreveu, com a data completa');
-    assert.doesNotMatch(q, /\[bruto\] linha 0\b/);
-});
-
-test('R568: sem lugar para os dois, o Registo fica e o título dele diz a tecla da Consola; a tecla 8 abre-a em todo o ecrã', () => {
-    for (const [colunas, linhas] of [[100, 30], [80, 24]]) {
-        assert.match(quadro(bruta(100), colunas, linhas), /6 Registo ─+ 8 consola/);
-        const aberta = semCor(render(h(EcraEstado, { estado, colunas, linhas, consola: bruta(100), foco: 8 })).lastFrame());
-        assert.match(aberta, /8 Consola/);
-        assert.match(aberta, /Z \[bruto\] linha 99/);
-        assert.doesNotMatch(aberta, /Registo/);
+test('594: o Registo ampliado mostra as linhas em bruto, com os milissegundos; a Consola deixou de existir', () => {
+    for (const [colunas, linhas] of [[216, 62], [100, 40], [100, 30], [80, 24]]) {
+        assert.doesNotMatch(quadro(bruta(100), colunas, linhas), /Consola|8 consola/);
+        const aberto = semCor(render(h(EcraEstado, { estado, colunas, linhas, consola: bruta(100), foco: 6, zoom: true })).lastFrame());
+        assert.match(aberto, /6 Registo ─+ completo, ao vivo/);
+        assert.match(aberto, /2026-12-01T14:02:39\.123Z \[bruto\] linha 99/, 'a última linha, com a data completa');
     }
-    assert.doesNotMatch(quadro(bruta(100)), /8 consola/, 'com as duas à vista não é preciso');
-    assert.doesNotMatch(quadro(undefined, 100, 30), /8 consola/, 'sem consola não se promete');
 });
 
-test('sem linhas ainda: diz que espera, sem inventar nada; sem `consola` (--demo) o ecrã fica como estava', () => {
-    assert.match(quadro([]), /à espera de linhas/);
-    const sem = semCor(render(h(EcraEstado, { estado, colunas: 100, linhas: 40 })).lastFrame());
-    assert.doesNotMatch(sem, /Consola/);
-    assert.match(sem, /Registo/);
+test('594: sem linhas no ficheiro, o Registo ampliado mostra o mesmo que o normal', () => {
+    for (const consola of [[], undefined]) assert.match(semCor(render(h(EcraEstado, { estado, colunas: 100, linhas: 40, consola, foco: 6, zoom: true })).lastFrame()), new RegExp(estado.registo.at(-1).texto.slice(0, 20)));
 });
 
 test('a app lê a consola ao vivo (~250 ms), só no estado, e nenhuma tecla a pausa', async () => {
@@ -78,7 +64,7 @@ test('a app lê a consola ao vivo (~250 ms), só no estado, e nenhuma tecla a pa
     const a = render(h(App, { lerConsola: lerConsolaFalso, intervaloConsolaMs: 100, semMovimento: true }));
     const quadroAtual = () => semCor(a.lastFrame());
     try {
-        a.stdin.write('8'); await esperar(); // a 100×30 a Consola abre-se com a tecla dela
+        a.stdin.write('6'); await esperar(60); a.stdin.write('\r'); await esperar(); // o registo ampliado mostra as linhas em bruto
         assert.match(quadroAtual(), /linha 2/);
         linhas = bruta(6);
         await esperar(250);

@@ -63,7 +63,7 @@ test('592: o gráfico, as barras e os blocos têm várias formas de onda, todas 
 });
 
 test('592: no ecrã mexe-se tudo: algarismos, gráfico, barras, blocos, verificações, cadeiras, sequência e registo', () => {
-    const de = ms => { const e = M.estadoDoMostrador(ms); return { grafico: e.painel.aoVivo.ligacao.ultimaMs, barras: [...e.animacao.vagas.values()].map(v => v.de.toFixed(1)).join(), blocos: e.painel.semana.aulas.map(a => e.animacao.acesa(a)).join(), luzes: e.prontidao.map(p => p.ok).join(), cadeiras: e.alvos.map(a => a.passo).join(), sequencia: [...e.animacao.sequencia.values()].map(v => Math.round(v.de)).join(), registo: e.registo[0].texto + e.registo[0].hora, percurso: e.animacao.percurso.toFixed(2), tecla: e.animacao.tecla, moldura: e.animacao.moldura }; };
+    const de = ms => { const e = M.estadoDoMostrador(ms); return { grafico: e.painel.aoVivo.ligacao.ultimaMs, barras: [...e.animacao.vagas.values()].map(v => v.de.toFixed(1)).join(), blocos: e.painel.semana.aulas.map(a => e.animacao.acesa(a)).join(), luzes: e.prontidao.map(p => p.ok).join(), cadeiras: e.alvos.map(a => a.passo).join(), sequencia: [...e.animacao.previsao.values()].map(v => v.toFixed(2)).join(), registo: e.registo[0].texto + e.registo[0].hora, percurso: e.animacao.percurso.toFixed(2), tecla: e.animacao.tecla, moldura: e.animacao.moldura }; };
     const vistos = Array.from({ length: 40 }, (_, i) => de(2000 + i * 200));
     for (const peca of Object.keys(vistos[0])) assert.ok(new Set(vistos.map(v => v[peca])).size >= 4, peca);
 });
@@ -71,7 +71,7 @@ test('592: no ecrã mexe-se tudo: algarismos, gráfico, barras, blocos, verifica
 test('593: no screensaver nenhum painel se apaga: o conteúdo de todos fica à vista do princípio ao fim', () => {
     for (let ms = 0; ms < 100_000; ms += 1100) {
         const q = desenhar(ms, 207, 58);
-        for (const sinal of ['Avisos', 'Cor  100 ms', 'segunda', 'negrito a escolhida', 'Cadeira A', 'Detalhes', 'cadeira  abrir']) assert.ok(q.includes(sinal), `${sinal} aos ${ms}`);
+        for (const sinal of ['Avisos', 'Cor  100 ms', 'segunda', 'negrito a escolhida', 'Cadeira A', 'Configurações', 'cadeira  turma']) assert.ok(q.includes(sinal), `${sinal} aos ${ms}`);
     }
     for (const n of Object.keys(M.DURA_MS).map(Number)) for (let ms = 0; ms < 30_000; ms += 50) { const { forca } = M.atoDo(n, ms); assert.ok(forca >= 0 && forca <= 1); }
 });

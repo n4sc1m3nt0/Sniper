@@ -18,7 +18,7 @@ const vaivem = x => { const p = resto(x, 1) * 2; return suave((p < 1 ? p : 2 - p
 
 // ───── o ritmo ─────
 /** Quanto dura cada forma, por painel (o da tecla). Não são múltiplos uns dos outros, para os painéis não mudarem todos ao mesmo tempo. */
-export const DURA_MS = Object.freeze({ 1: 7000, 2: 6100, 3: 8300, 4: 7700, 5: 6700, 6: 11_300, 7: 9100, 8: 13_700, 9: 7300, 10: 8900 });
+export const DURA_MS = Object.freeze({ 1: 7000, 2: 6100, 3: 8300, 4: 7700, 5: 6700, 6: 11_300, 7: 9100, 8: 13_700, 9: 7300 });
 /** Quanto demora o movimento a nascer e a acabar. */
 const NASCE_MS = 700, ACABA_MS = 600, PARADA_MS = 260;
 /** A forma de um painel neste instante: qual, há quantos segundos, e a força do movimento, que nasce e acaba em zero. */
@@ -114,9 +114,9 @@ export const FORMAS_DAS_LUZES = {
 /** Quantas etapas (0 a 4) já deu a cadeira `i` de `n`. */
 const etapasEm = (i, n, s, k) => Math.round(4 * [onda(s / 2.6 - i / n), pelaOrdem(i / n, s, 3.4), i % 2 ? 1 - vaivem(s / 2.4) : vaivem(s / 2.4), onda(s / 2.2 - Math.abs(i - (n - 1) / 2) / n)][k % 4]);
 
-const TECLAS = ['e', 'i', 'c', 'r', 'd', '/', '?', 'd', 'r', 'c', 'i'], NOME_DAS_ETAPAS = ['a abrir', 'a marcar', 'a gravar', 'a confirmar'], CAMPOS = ['abrir', 'marcar', 'gravar', 'confirmar', 'pronta'];
+const TECLAS = ['e', 'i', 'c', 'r', 'd', '/', '?', 'd', 'r', 'c', 'i'], NOME_DAS_ETAPAS = ['a abrir', 'a marcar', 'a gravar', 'a confirmar'];
 /** A volta da luz pelas molduras dos painéis, no sentido dos ponteiros do relógio. */
-const MOLDURAS = [1, 2, 3, 5, 10, 8, 7, 6, 4, 9], MOLDURA_MS = 420;
+const MOLDURAS = [1, 2, 3, 5, 7, 8, 6, 4, 9], MOLDURA_MS = 420;
 const TECLA_MS = 170, LINHA_MS = 380, ESCOLHA_MS = 1300, VAGAS_DE = 10, VAGAS_ATE = 99;
 
 // ───── o dia de exemplo ─────
@@ -125,12 +125,12 @@ const TURMAS = Object.fromEntries(BASE.alvos.map(a => [a.cadeira.sigla, a.cadeir
 /** O registo do screensaver: frases curtas, que cabem numa linha em qualquer janela. */
 const FRASES = ['Relógio certo', 'Sessão iniciada', 'Rede disponível', 'Horários lidos', 'Página pronta', 'Avisos prontos', 'Vagas lidas', ...SIGLAS.map(s => `${s}: a gravar`), ...SIGLAS.map(s => `${s}: confirmada`), 'Tudo certo'];
 const REGISTO = FRASES.map((texto, i) => ({ hora: `16:${String(44 + Math.floor(i / 9)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}`, texto }));
-const BARRAS = BASE.alvos.reduce((n, a) => n + a.cadeira.escolhas.reduce((x, e) => x + 1 + e.alternativas.length, 0), 0), DA_CORRIDA_MS = (SIGLAS.length + 4) * 400;
+const BARRAS = BASE.alvos.reduce((n, a) => n + a.cadeira.escolhas.reduce((x, e) => x + 1 + e.alternativas.length, 0), 0);
 
 /** O que o ecrã mostra no instante `ms`. @param {number} ms */
 export function estadoDoMostrador(ms) {
-    const barras = atoDo(9, ms), daBarra = formaDe(FORMAS_DAS_BARRAS, barras.k), semana = atoDo(4, ms), doBloco = formaDe(FORMAS_DOS_BLOCOS, semana.k), prontas = atoDo(2, ms), daLuz = formaDe(FORMAS_DAS_LUZES, prontas.k), dosAlvos = atoDo(5, ms), daSequencia = atoDo(10, ms), roda = RODA[Math.floor(ms / 100) % RODA.length];
-    const vagas = new Map(), sequencia = new Map(), tempos = new Map(), n = SIGLAS.length;
+    const barras = atoDo(9, ms), daBarra = formaDe(FORMAS_DAS_BARRAS, barras.k), semana = atoDo(4, ms), doBloco = formaDe(FORMAS_DOS_BLOCOS, semana.k), prontas = atoDo(2, ms), daLuz = formaDe(FORMAS_DAS_LUZES, prontas.k), dosAlvos = atoDo(5, ms), roda = RODA[Math.floor(ms / 100) % RODA.length];
+    const vagas = new Map(), n = SIGLAS.length, doTempo = atoDo(8, ms), daPrevisao = formaDe(FORMAS_DAS_BARRAS, doTempo.k), previsao = new Map(BASE.alvos.map((a, i) => [a.nome, entre(daPrevisao(i, n, doTempo.s)) * doTempo.forca])); // R594
     let j = 0;
     const lerVagas = (nome, turma) => { const q = entre(daBarra(j++, BARRAS, barras.s)) * barras.forca; vagas.set(chaveDasVagas(nome, turma), { de: q * VAGAS_ATE, parte: 0 }); return VAGAS_DE + Math.round(q * (VAGAS_ATE - VAGAS_DE)); };
     const alvos = BASE.alvos.map((a, i) => {
@@ -138,19 +138,14 @@ export function estadoDoMostrador(ms) {
         return { ...a, simbolo: feita ? '✓' : '○', estado: feita ? 'assegurado' : 'em mira', detalhe: '', passo, etapa: passo && !feita ? NOME_DAS_ETAPAS[passo - 1] : null,
             cadeira: { ...a.cadeira, escolhas: a.cadeira.escolhas.map(e => ({ ...e, vagas: lerVagas(a.nome, e.turma), alternativasVagas: Object.fromEntries(e.alternativas.map(t => [t, lerVagas(a.nome, t)])) })) } };
     });
-    alvos.forEach((a, i) => {
-        const q = formaDe({ onda: () => onda(daSequencia.s / 3 - i / n), escada: () => pelaOrdem(i / n, daSequencia.s, 4.4), juntas: () => vaivem(daSequencia.s / 2.6), espelho: () => onda(daSequencia.s / 2.6 - Math.abs(i - (n - 1) / 2) / n) }, daSequencia.k)() * daSequencia.forca;
-        tempos.set(a.nome, Object.fromEntries(CAMPOS.slice(0, Math.round(q * CAMPOS.length)).map((c, x) => [c, new Date(HORA_H_MS + (i + x) * 400 + 200).toISOString()])));
-        sequencia.set(a.nome, { de: HORA_H_MS + i * 400 + 200 + q * 1600, parte: 0 });
-    });
     const linha = Math.floor(ms / LINHA_MS), registo = Array.from({ length: 48 }, (_, i) => REGISTO[resto(linha + i, REGISTO.length)]);
     return {
         ...BASE, demonstracao: true, emCiclo: true, screensaver: true, janela: false, selo: { tom: 'dados', texto: 'EXEMPLO' }, titulo: 'Dados de exemplo', subtitulo: 'Qualquer tecla ou clique volta ao sniper.', explicacao: undefined,
-        contador: 'T-88:88:88', contagem: `${alvos.filter(a => a.estado === 'assegurado').length}/${n}`, situacao: ['A aguardar a abertura', ''], alvos, selecionado: Math.round((n - 1) * vaivem(ms / (2 * n * ESCOLHA_MS))), cheias: new Set(SIGLAS), tempos, maximoDasVagas: VAGAS_ATE,
+        contador: 'T-88:88:88', contagem: `${alvos.filter(a => a.estado === 'assegurado').length}/${n}`, situacao: ['A aguardar a abertura', ''], alvos, selecionado: Math.round((n - 1) * vaivem(ms / (2 * n * ESCOLHA_MS))), cheias: new Set(SIGLAS), maximoDasVagas: VAGAS_ATE,
         prontidao: BASE.prontidao.map((p, i, l) => { const acesa = prontas.forca > 0.05 && daLuz(i, l.length, prontas.s); return { ...p, nome: p.nome.replace('Monitor e avisos', 'Avisos') /* o nome curto, que é o do painel com tudo certo */, ok: acesa ? true : null, aVerificar: false }; }), registo, consola: registo.map(r => `${r.hora}  ${r.texto}`), arranqueDeExemplo: resto(ms, 2600) < 1300,
         painel: { ...BASE.painel, agendador: CHEIO.painel.agendador, cadeiras: alvos.map(a => a.cadeira), semana: { ...BASE.painel.semana, aulas: AULAS }, aoVivo: { ...BASE.painel.aoVivo, ativo: true, ensaio: false, ligacao: ligacaoEm(ms, CHEIO.painel.aoVivo.ligacao) } },
         animacao: {
-            ...PARADA, roda, vagas, sequencia, ponto: resto(ms, 700) < 350, algarismos: algarismosEm(ms), percurso: vaivem(ms / 5200), moldura: MOLDURAS[Math.floor(ms / MOLDURA_MS) % MOLDURAS.length], tecla: TECLAS[Math.floor(ms / TECLA_MS) % TECLAS.length], duracaoDaSequencia: DA_CORRIDA_MS,
+            ...PARADA, previsao, roda, vagas, ponto: resto(ms, 700) < 350, algarismos: algarismosEm(ms), percurso: vaivem(ms / 5200), moldura: MOLDURAS[Math.floor(ms / MOLDURA_MS) % MOLDURAS.length], tecla: TECLAS[Math.floor(ms / TECLA_MS) % TECLAS.length],
             acesa: aula => doBloco(DIAS.indexOf(aula.dia), HORAS.findIndex(([de]) => de === aula.inicio), semana.s) * semana.forca > 0.5 // R593: um bloco acende ou apaga inteiro
         }
     };

@@ -6,6 +6,7 @@ import { animacaoEm } from './animacoes.js';
 import { RESPOSTA_MA_MS } from './curva.js';
 import { chaveDasVagas, contagemDaHoraH, escalaDasVagas } from './dados-dos-paineis.js';
 import { algarismosARolar } from './paineis.js';
+import { previsaoDe } from './previsao.js';
 
 /** Quando se liga o primeiro painel, quanto demora a corrente a chegar ao último, quando os ponteiros sobem e chegam ao fim da escala, quando tudo começa a voltar ao normal, e quanto dura a sequência inteira. */
 export const ACENDE_MS = 120, CORRENTE_MS = 640, SOBE_MS = 860, CHEGA_MS = 1550, VOLTA_MS = 1700, ARRANQUE_MS = 3200;
@@ -36,15 +37,22 @@ export function luzesEm(ms, ordem) {
     return luzes;
 }
 
-const ETAPAS = ['abrir', 'marcar', 'gravar', 'confirmar', 'pronta'], ETAPA_MS = 700;
 /** As teclas dos rodapés e dos controlos, pela ordem em que se acendem e se apagam. */
-const TECLAS = ['0-9', '1-7', '↑↓', 'e', 'i', '/', 'c', 'r', 'd', '?', 'Ctrl+C'];
+const TECLAS = ['1-9', '1-7', '↑↓', 'e', 'i', '/', 'c', 'r', 'd', '?', 'Ctrl+C'];
 
 /** O que os ponteiros das vagas marcam: cada barra vai ao fim da escala e assenta na sua vez. O número ao lado é sempre o verdadeiro. */
 function ponteirosDasVagas(estado, ms) {
     const barras = estado.alvos.filter(a => a.cadeira).flatMap(a => (a.cadeira.escolhas ?? []).flatMap(e => [[e.turma, e.vagas], ...(e.alternativas ?? []).map(t => [t, e.alternativasVagas?.[t]])].map(([turma, v]) => ({ chave: chaveDasVagas(a.nome, turma), vagas: Number.isFinite(v) ? v : 0 }))));
     const maximo = escalaDasVagas(estado), cheio = comToque(ms) * maximo;
     return new Map(barras.map((b, j) => [b, assentaEm(ms) * 1.4 - 0.4 * j / barras.length]).filter(([, p]) => p < 1).map(([b, p]) => [b.chave, { de: Math.min(maximo, Math.max(0, cheio + (b.vagas - cheio) * mola(p))), parte: 0 }]));
+}
+
+/** As barras da previsão (R594): acendem até ao fim, com os outros ponteiros, e cada uma volta ao que é: por acontecer, ou já acontecida. */
+function ponteirosDaPrevisao(estado, ms) {
+    const { fase, linhas } = previsaoDe(estado), cheio = comToque(ms), alvo = fase === 'antes' ? 0 : 1;
+    if (fase === 'durante') return undefined; // uma corrida a decorrer não se tapa
+    const barras = linhas.map((l, i) => [l.alvo.nome, assentaEm(ms) * 1.4 - 0.4 * i / linhas.length]).filter(([, p]) => p < 1).map(([nome, p]) => [nome, entre(cheio + (alvo - cheio) * mola(p))]);
+    return barras.length ? new Map(/** @type {[string, number][]} */ (barras)) : undefined;
 }
 
 /** A ligação: as respostas verdadeiras, com o gráfico a ir ao fim da escala antes de as mostrar. Sem nenhuma, o painel volta a dizê-lo quando as barras chegam ao zero. */
@@ -55,18 +63,9 @@ function ligacaoNoArranque(aoVivo, ms) {
     return { ...aoVivo, ativo: l ? aoVivo.ativo : true, ligacao: { pedidos: 0, recusados: 0, falhados: 0, ritmo: 'maximo', amostras: [], ...l, ultimaMs, chegada: { novas: 0, parte: 1, ...l?.chegada, ponteiro: { cheio, assenta } } } };
 }
 
-/** A sequência com todas as etapas acesas, e a apagarem-se cadeira a cadeira; `null` quando já não há nenhuma acesa. */
-function temposNoArranque(estado, ms) {
-    const alvos = estado.alvos.filter(a => a.cadeira), inicio = Date.parse(estado.painel?.agendador?.horaH ?? '') || 0, quando = k => inicio + (k + 1) * ETAPA_MS, dura = (alvos.length + ETAPAS.length - 1) * ETAPA_MS;
-    const acesas = alvos.map((a, i) => ETAPAS.filter((_, j) => ms < apagaEm(i * ETAPAS.length + ETAPAS.length - 1 - j, alvos.length * ETAPAS.length)));
-    if (!acesas.flat().length) return null;
-    return { tempos: new Map(alvos.map((a, i) => [a.nome, Object.fromEntries(acesas[i].map((e, j) => [e, new Date(quando(i + j)).toISOString()]))])), dura,
-        barras: ms < CHEGA_MS ? new Map(alvos.map((a, i) => [a.nome, { de: quando(i) + sobe(ms) * (ETAPAS.length - 1) * ETAPA_MS, parte: 0 }])) : new Map() };
-}
-
 /** O que os painéis mostram no instante `ms` da sequência: o ecrã verdadeiro, com as luzes acesas e os ponteiros a mexer-se por cima. O estado recebido não muda. @param {any} estado @param {number} ms */
 export function estadoNoArranque(estado, ms) {
-    const n = estado.alvos.length, acesa = i => ms < apagaEm(i, n), valor = contagemDaHoraH(estado).valor, sequencia = estado.tempos || !n ? null : temposNoArranque(estado, ms);
+    const n = estado.alvos.length, acesa = i => ms < apagaEm(i, n), valor = contagemDaHoraH(estado).valor;
     const cheias = new Set(estado.alvos.filter((a, i) => a.cadeira && acesa(i) && !['assegurado', 'simulado'].includes(a.estado)).map(a => a.cadeira.sigla)) /* R593: cada bloco apaga-se inteiro */, animacao = estado.animacao ?? animacaoEm([], estado, ms);
     const algarismos = (texto, tamanho) => {
         const quantos = texto.replace(/\D/g, '').length;
@@ -75,9 +74,9 @@ export function estadoNoArranque(estado, ms) {
     return {
         ...estado, selo: { tom: 'dados', texto: 'AQUECIMENTO' }, titulo: 'A ligar os painéis', ...(/\d/.test(valor) || ms >= NO_LUGAR_MS ? {} : { contador: 'T-88:88:88' }),
         alvos: estado.alvos.map((a, i) => (acesa(i) ? { ...a, simbolo: '●', passo: 4 } : a)), prontidao: estado.prontidao.map((p, i, l) => (ms < apagaEm(i, l.length) ? { ...p, luz: ms < VERMELHO_MS ? 'aviso' : 'vermelho' } : p)),
-        ...(cheias.size ? { cheias } : {}), ...(sequencia ? { tempos: sequencia.tempos } : {}), painel: { ...estado.painel, aoVivo: ligacaoNoArranque(estado.painel?.aoVivo, ms) },
-        animacao: { ...animacao, algarismos, vagas: ponteirosDasVagas(estado, ms), tecla: ms < NO_LUGAR_MS ? new Set(TECLAS.filter((_, i) => ms >= ACENDE_MS + i / TECLAS.length * CORRENTE_MS && ms < apagaEm(i, TECLAS.length))) : null,
-            ...(sequencia ? { sequencia: sequencia.barras, duracaoDaSequencia: sequencia.dura } : {}), ...(assentaEm(ms) < 1 ? { ponteiro: { cheio: comToque(ms), assenta: mola(assentaEm(ms)) } } : {}) }
+        ...(cheias.size ? { cheias } : {}), painel: { ...estado.painel, aoVivo: ligacaoNoArranque(estado.painel?.aoVivo, ms) },
+        animacao: { ...animacao, algarismos, vagas: ponteirosDasVagas(estado, ms), previsao: ponteirosDaPrevisao(estado, ms), tecla: ms < NO_LUGAR_MS ? new Set(TECLAS.filter((_, i) => ms >= ACENDE_MS + i / TECLAS.length * CORRENTE_MS && ms < apagaEm(i, TECLAS.length))) : null,
+            ...(assentaEm(ms) < 1 ? { ponteiro: { cheio: comToque(ms), assenta: mola(assentaEm(ms)) } } : {}) }
     };
 }
 

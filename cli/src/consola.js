@@ -1,11 +1,7 @@
-// A CONSOLA do ecrã de estado (U10, R226; D239 a D241): o fim do `agendador.log` em bruto, seguido em tempo real e sem pausa, para ver o programa a correr
-// mesmo que o texto passe depressa de mais para se ler. É o último recurso, não o resumo (esse é o REGISTO). Não filtra por corrida e não reformata as linhas:
+// O registo em direto (U10, R226; D239 a D241; na R594, D532, a Consola juntou-se ao painel do Registo): o fim do `agendador.log` em bruto, seguido em tempo real e sem pausa, para ver o programa a correr
+// mesmo que o texto passe depressa de mais para se ler. Não filtra por corrida e não reformata as linhas:
 // só tira escapes e caracteres de controlo (o texto vem do site e não pode mexer no terminal). Só lê; nunca escreve nem apaga o ficheiro.
 import fs from 'node:fs';
-import { createElement as h } from 'react';
-import { Box, Text } from 'ink';
-import { ASPETO as T } from './aspeto.js';
-import { Titulo } from './pecas.js';
 import { lerFim, ultimasLinhas } from './dados-estado.js';
 import { limparLinha } from './ensaio.js';
 
@@ -46,12 +42,4 @@ export function criarLeitorDaConsola(caminho, n = LINHAS_DA_CONSOLA, ganchos = {
         ultimas = atual === 'ausente' ? [] : lerConsola(caminho, n);
         return ultimas;
     };
-}
-
-/** @param {{ linhas: string[], largura: number, n: number }} props `n`: quantas linhas cabem por baixo do título */
-export function PainelConsola({ linhas, largura, n }) {
-    return h(Box, { paddingX: 1, flexDirection: 'column', flexGrow: 1 },
-        h(Titulo, { nome: 'Consola', contagem: 'ao vivo', largura }),
-        ...(linhas.length ? linhas.slice(-n) : ['à espera de linhas do agendador.log…']).map((l, i) =>
-            h(Text, { key: i, wrap: 'truncate-end', color: linhas.length ? T.dados : T.secundario }, l)));
 }

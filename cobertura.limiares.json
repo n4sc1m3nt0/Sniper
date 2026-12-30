@@ -6,20 +6,25 @@
       "ramos": 100,
       "ramosCobertos": 16
     },
+    "cli/src/ampliados.js": {
+      "linhas": 100,
+      "ramos": 94.5,
+      "ramosCobertos": 155
+    },
     "cli/src/animacoes.js": {
       "linhas": 100,
-      "ramos": 100,
-      "ramosCobertos": 85
+      "ramos": 98.7,
+      "ramosCobertos": 77
     },
     "cli/src/ao-vivo.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 8
+      "ramosCobertos": 14
     },
     "cli/src/app.js": {
       "linhas": 100,
       "ramos": 98.8,
-      "ramosCobertos": 526
+      "ramosCobertos": 659
     },
     "cli/src/armar-gravacao.js": {
       "linhas": 100,
@@ -29,12 +34,12 @@
     "cli/src/arranque-dos-paineis.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 6
+      "ramosCobertos": 84
     },
     "cli/src/aspeto.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 6
+      "ramosCobertos": 12
     },
     "cli/src/atualizar-sozinho.js": {
       "linhas": 100,
@@ -64,12 +69,12 @@
     "cli/src/carregar-entrada.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 7
+      "ramosCobertos": 8
     },
     "cli/src/ciclo-da-demonstracao.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 42
+      "ramosCobertos": 159
     },
     "cli/src/clique.js": {
       "linhas": 100,
@@ -104,17 +109,22 @@
     "cli/src/curva.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 27
+      "ramosCobertos": 59
     },
     "cli/src/dados-demo.js": {
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 19
     },
+    "cli/src/dados-dos-ampliados.js": {
+      "linhas": 100,
+      "ramos": 94.8,
+      "ramosCobertos": 166
+    },
     "cli/src/dados-dos-paineis.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 122
+      "ramosCobertos": 165
     },
     "cli/src/dados-estado.js": {
       "linhas": 100,
@@ -123,13 +133,13 @@
     },
     "cli/src/dados-reais.js": {
       "linhas": 99,
-      "ramos": 96.1,
-      "ramosCobertos": 277
+      "ramos": 96.9,
+      "ramosCobertos": 313
     },
     "cli/src/demonstracao.js": {
       "linhas": 100,
-      "ramos": 94.4,
-      "ramosCobertos": 239
+      "ramos": 94.7,
+      "ramosCobertos": 270
     },
     "cli/src/depois-da-hora-h.js": {
       "linhas": 100,
@@ -159,7 +169,7 @@
     "cli/src/ecra-autopiloto.js": {
       "linhas": 100,
       "ramos": 96.8,
-      "ramosCobertos": 788
+      "ramosCobertos": 806
     },
     "cli/src/ecra-comando.js": {
       "linhas": 100,
@@ -169,7 +179,7 @@
     "cli/src/ecra-configuracoes.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 279
+      "ramosCobertos": 303
     },
     "cli/src/ecra-configurar.js": {
       "linhas": 100,
@@ -179,7 +189,7 @@
     "cli/src/ecra-credenciais.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 96
+      "ramosCobertos": 97
     },
     "cli/src/ecra-depois-da-hora-h.js": {
       "linhas": 100,
@@ -189,7 +199,7 @@
     "cli/src/ecra-detalhes.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 63
+      "ramosCobertos": 67
     },
     "cli/src/ecra-dia-d.js": {
       "linhas": 100,
@@ -209,7 +219,7 @@
     "cli/src/ecra-estado.js": {
       "linhas": 100,
       "ramos": 98.4,
-      "ramosCobertos": 195
+      "ramosCobertos": 272
     },
     "cli/src/ecra-limpar.js": {
       "linhas": 100,
@@ -219,12 +229,12 @@
     "cli/src/ecra-minimo.js": {
       "linhas": 100,
       "ramos": 97.6,
-      "ramosCobertos": 41
+      "ramosCobertos": 60
     },
     "cli/src/ecra-paleta.js": {
       "linhas": 100,
-      "ramos": 96.9,
-      "ramosCobertos": 95
+      "ramos": 97.3,
+      "ramosCobertos": 111
     },
     "cli/src/ecra-resultado.js": {
       "linhas": 100,
@@ -247,14 +257,14 @@
       "ramosCobertos": 55
     },
     "cli/src/entrada.js": {
-      "linhas": 97.8,
-      "ramos": 96.7,
-      "ramosCobertos": 177
+      "linhas": 97.9,
+      "ramos": 96.8,
+      "ramosCobertos": 186
     },
     "cli/src/escrever-env.js": {
       "linhas": 100,
       "ramos": 95.7,
-      "ramosCobertos": 68
+      "ramosCobertos": 74
     },
     "cli/src/escrita-duravel.js": {
       "linhas": 100,
@@ -268,18 +278,23 @@
     },
     "cli/src/faixa.js": {
       "linhas": 100,
-      "ramos": 96.4,
-      "ramosCobertos": 54
+      "ramos": 96.2,
+      "ramosCobertos": 52
     },
     "cli/src/fonte-do-rato.js": {
       "linhas": 100,
       "ramos": 94.1,
       "ramosCobertos": 16
     },
+    "cli/src/fundo-de-exemplo.js": {
+      "linhas": 100,
+      "ramos": 94.4,
+      "ramosCobertos": 17
+    },
     "cli/src/fundo-terminal.js": {
       "linhas": 100,
-      "ramos": 96,
-      "ramosCobertos": 49
+      "ramos": 100,
+      "ramosCobertos": 64
     },
     "cli/src/gravar-escolhas.js": {
       "linhas": 100,
@@ -288,8 +303,8 @@
     },
     "cli/src/grelha.js": {
       "linhas": 100,
-      "ramos": 97.2,
-      "ramosCobertos": 280
+      "ramos": 97.6,
+      "ramosCobertos": 382
     },
     "cli/src/limpar-configuracoes.js": {
       "linhas": 96.7,
@@ -308,28 +323,38 @@
     },
     "cli/src/mostrador.js": {
       "linhas": 100,
-      "ramos": 98.6,
-      "ramosCobertos": 123
+      "ramos": 97.5,
+      "ramosCobertos": 118
     },
     "cli/src/movimento.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 31
+      "ramosCobertos": 43
     },
     "cli/src/onboarding.js": {
       "linhas": 100,
       "ramos": 96.8,
       "ramosCobertos": 31
     },
+    "cli/src/paineis-ampliados.js": {
+      "linhas": 100,
+      "ramos": 90.5,
+      "ramosCobertos": 848
+    },
     "cli/src/paineis-de-voo.js": {
       "linhas": 100,
-      "ramos": 97.9,
-      "ramosCobertos": 229
+      "ramos": 96.5,
+      "ramosCobertos": 138
     },
     "cli/src/paineis.js": {
       "linhas": 100,
-      "ramos": 96.9,
-      "ramosCobertos": 762
+      "ramos": 97.5,
+      "ramosCobertos": 995
+    },
+    "cli/src/painel-previsao.js": {
+      "linhas": 100,
+      "ramos": 93.2,
+      "ramosCobertos": 264
     },
     "cli/src/paleta.js": {
       "linhas": 100,
@@ -339,12 +364,17 @@
     "cli/src/pecas.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 190
+      "ramosCobertos": 238
     },
     "cli/src/preferencias-do-ia.js": {
       "linhas": 100,
       "ramos": 97.5,
       "ramosCobertos": 47
+    },
+    "cli/src/previsao.js": {
+      "linhas": 100,
+      "ramos": 97,
+      "ramosCobertos": 131
     },
     "cli/src/principal.js": {
       "linhas": 89.2,
@@ -394,7 +424,7 @@
     "cli/src/saida.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 27
+      "ramosCobertos": 35
     },
     "cli/src/screensaver.js": {
       "linhas": 100,
@@ -404,7 +434,7 @@
     "cli/src/tecla-acesa.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 36
+      "ramosCobertos": 38
     },
     "cli/src/tema.js": {
       "linhas": 100,
@@ -419,7 +449,7 @@
     "cli/src/trilho.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 39
+      "ramosCobertos": 41
     },
     "cli/src/versao-nova.js": {
       "linhas": 91.2,

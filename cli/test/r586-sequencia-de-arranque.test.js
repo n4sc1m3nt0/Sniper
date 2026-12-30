@@ -52,7 +52,7 @@ const em = ms => estadoNoArranque(COM_PAINEL, ms), entre = (de, ate) => ESTADOS.
 const alturas = (l, colunas, linhas) => { const c = curva(l.amostras.map(a => a.ms), colunas, linhas, l.chegada); return Array.from({ length: colunas }, (_, x) => c.linhas.filter(y => y[x] === '█').length); };
 
 test('592: a corrente chega a um painel de cada vez, pela ordem do ecrã, primeiro ao título, e estão todos ligados antes de os ponteiros subirem', () => {
-    for (const ordem of [[1, 2, 3, 4, 9, 5, 6, 7, 10], [1, 2, 5], [4]]) {
+    for (const ordem of [[1, 2, 3, 4, 9, 5, 6, 7, 8], [1, 2, 5], [4]]) {
         const visto = Array.from({ length: ARRANQUE_MS / 5 }, (_, k) => luzesEm(k * 5, ordem)), chega = ordem.map(n => visto.findIndex(v => v.get(n) !== 'apagado') * 5), acende = ordem.map(n => visto.findIndex(v => !v.has(n)) * 5);
         assert.ok(chega.every((t, i) => !i || (t - chega[i - 1] >= 60 && t - chega[i - 1] <= 120)), `um de cada vez: ${chega}`); assert.ok(acende.every((t, i) => t > chega[i] && t < SOBE_MS));
         for (const n of ordem) assert.deepEqual([...new Set(visto.map(v => v.get(n)))], ['apagado', 'titulo', undefined], 'e nenhum volta a apagar-se');
@@ -67,8 +67,8 @@ test('592: com todos os painéis ligados, tudo está aceso: os algarismos a 8, a
         const e = em(ms);
         assert.deepEqual(e.animacao.algarismos('2:14:07', [2, 1]), algarismos('8:88:88', [2, 1])); assert.deepEqual(e.animacao.algarismos('2/5', [2, 1]), algarismos('8/8', [2, 1]));
         assert.ok(e.prontidao.every(p => p.luz)); assert.ok(e.alvos.every(a => a.passo === 4)); assert.equal(e.cheias.size, e.alvos.length);
-        assert.ok(e.painel.semana.aulas.filter(a => !a.fixa).every(a => e.cheias.has(a.rotulo.split(' ')[0]))); assert.ok([...e.tempos.values()].every(t => Object.keys(t).length === 5));
-        for (const t of ['e', 'i', 'c', '/', '?', 'Ctrl+C', '0-9']) assert.ok(estaAcesa(t, e.animacao.tecla), t);
+        assert.ok(e.painel.semana.aulas.filter(a => !a.fixa).every(a => e.cheias.has(a.rotulo.split(' ')[0]))); if (ms === CHEGA_MS) assert.ok(e.animacao.previsao.size && [...e.animacao.previsao.values()].every(v => v === 1), 'as barras da previsão');
+        for (const t of ['e', 'i', 'c', '/', '?', 'Ctrl+C', '1-9']) assert.ok(estaAcesa(t, e.animacao.tecla), t);
         assert.deepEqual(controlosNoArranque([{ ligado: false }, { ligado: true }, {}], ms).map(c => c.ligado), [true, true, undefined]);
     }
     assert.deepEqual([...new Set(ESTADOS.flatMap(e => e.prontidao.map(p => p.luz)))], ['aviso', 'vermelho', undefined], 'as luzes de aviso passam pelo amarelo e pelo vermelho');
@@ -77,7 +77,7 @@ test('592: com todos os painéis ligados, tudo está aceso: os algarismos a 8, a
 test('592: os ponteiros vão juntos ao fim da escala e assentam no valor verdadeiro; os das vagas e o da hora H passam um pouco do lugar', () => {
     const marca = nome => ESTADOS.map(e => e.animacao[nome]), ponteiro = marca('ponteiro').filter(Boolean);
     assert.equal(ponteiro[0].cheio, 0); assert.ok(Math.max(...ponteiro.map(p => p.cheio)) === 1); assert.ok(ponteiro.some(p => p.assenta > 1.01) && em(ARRANQUE_MS - 20).animacao.ponteiro === undefined);
-    const chaves = [...em(0).animacao.vagas.keys()], maximo = Math.max(...COM_PAINEL.alvos.flatMap(a => a.cadeira.escolhas.flatMap(e => [e.vagas, ...Object.values(e.alternativasVagas ?? {})])).filter(Number.isFinite));
+    const chaves = [...em(0).animacao.vagas.keys()], maximo = Math.max(...COM_PAINEL.alvos.flatMap(a => a.cadeira.escolhas.flatMap(e => [e.vagas, ...Object.values(e.alternativasVagas ?? {}), ...Object.values(e.vagasMaximas ?? {})])).filter(Number.isFinite));
     assert.ok(chaves.length >= COM_PAINEL.alvos.length);
     for (const k of chaves) { const v = ESTADOS.map(e => e.animacao.vagas.get(k)?.de).filter(x => x !== undefined); assert.equal(v[0], 0); assert.ok(v.includes(maximo) && v.every(x => x >= 0 && x <= maximo)); assert.ok(new Set(v).size > 40); }
     assert.equal(em(ARRANQUE_MS - 20).animacao.vagas.size, 0);
@@ -100,7 +100,7 @@ test('592: sem ligação em curso, o gráfico faz a escala e o painel volta a di
 });
 
 test('592: as luzes apagam-se uma a uma, e no fim da sequência já só estão acesas as verdadeiras', () => {
-    const luzes = [e => e.prontidao.filter(p => p.luz).length, e => e.alvos.filter(a => a.simbolo === '●').length, e => e.cheias?.size ?? 0, e => [...(e.tempos?.values() ?? [])].flatMap(Object.keys).length, e => e.animacao.tecla?.size ?? 0];
+    const luzes = [e => e.prontidao.filter(p => p.luz).length, e => e.alvos.filter(a => a.simbolo === '●').length, e => e.cheias?.size ?? 0, e => e.animacao.tecla?.size ?? 0];
     for (const conta of luzes) { const v = entre(VOLTA_MS, ARRANQUE_MS).map(conta); assert.ok(desce(v) && v.at(-1) === 0 && v[0] > 3, `${v}`); assert.ok(v.every((x, i) => !i || v[i - 1] - x <= 1), `uma de cada vez: ${v}`); }
     const semTitulo = q => semCor(q).split('\n').slice(1).join('\n').replace(/[◌⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, '');
     for (const [c, l] of [[216, 62], [120, 36], [80, 24]]) assert.equal(semTitulo(desenhar(ARRANQUE_MS - 60, c, l, COM_PAINEL)), semTitulo(desenhar(undefined, c, l, COM_PAINEL)), 'o último instante já é o ecrã verdadeiro');

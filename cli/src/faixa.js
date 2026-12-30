@@ -25,14 +25,14 @@ export function alturaSeguinte(agora, precisa, maximo) {
 }
 
 /** Os painéis da faixa: os do ecrã principal que cabem nesta altura, menos os controlos (as teclas deles não valem aqui). */
-export function filasDaFaixa({ estado, colunas, altura, comConsola = false }) {
+export function filasDaFaixa({ estado, colunas, altura }) {
     const pedido = { colunas, ...pedidoDosPaineis(estado) };
     if (altura < DUAS_FILAS) return disporPaineis({ ...pedido, altura: altura + 12, compacto: true }).slice(0, 1).map(f => f.map(p => ({ ...p, altura })));
-    const filas = disporPaineis({ ...pedido, altura, compacto: altura < TRES_FILAS }), tem = n => filas.flat().some(p => p.n === n), troca = [...(comConsola ? [8] : []), 10, 9].find(n => !tem(n));
+    const filas = disporPaineis({ ...pedido, altura, compacto: altura < TRES_FILAS }), tem = n => filas.flat().some(p => p.n === n), troca = [9, 8].find(n => !tem(n));
     return filas.map(f => {
         const i = f.findIndex(p => p.n === 7);
         if (i < 0) return f;
-        if (troca || f.length === 1) return f.map(p => (p.n === 7 ? { ...p, n: troca ?? 10 } : p));
+        if (troca || f.length === 1) return f.map(p => (p.n === 7 ? { ...p, n: troca ?? 8 } : p));
         const vizinho = i ? i - 1 : 1; // sem outro painel para o lugar, o do lado fica com a largura
         return f.map((p, k) => (k === vizinho ? { ...p, largura: p.largura + f[i].largura } : p)).filter(p => p.n !== 7);
     });
@@ -41,7 +41,7 @@ export function filasDaFaixa({ estado, colunas, altura, comConsola = false }) {
 function FaixaAoVivo({ estado: recebido, consola, colunas, altura, semMovimento }) {
     const animacao = useAnimacao(recebido, !semMovimento), estado = { ...recebido, animacao };
     const refs = useRef({ alvos: { current: null }, controlos: { current: null }, paineis: new Map() });
-    return h(Box, { flexDirection: 'column', height: altura, flexShrink: 0 }, h(Paineis, { filas: filasDaFaixa({ estado, colunas, altura, comConsola: Boolean(consola) }), refs: refs.current, estado, consola, semMovimento, semNumeros: true }));
+    return h(Box, { flexDirection: 'column', height: altura, flexShrink: 0 }, h(Paineis, { filas: filasDaFaixa({ estado, colunas, altura }), refs: refs.current, estado, consola, semMovimento, semNumeros: true }));
 }
 
 /** O ecrã aberto e, numa janela grande, os painéis ao vivo com as linhas que ele não usa. `desenhar` recebe o tamanho que o ecrã pode ocupar. */

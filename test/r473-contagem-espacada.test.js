@@ -49,7 +49,7 @@ test('473: a hora H a 62 dias dá 48 linhas por dia, não 2880', async () => {
     await assert.rejects(esperarAte(alvo, 0, { agora: r.agora, monotono: r.monotono, log: (...a) => linhas.push(a.join(' ')),
         dormir: async ms => { if (r.agora() >= fimDoDia) throw parar; await r.dormir(ms); } }), parar);
     assert.equal(linhas.length, 49, 'a primeira e uma a cada 30 minutos durante 24 horas');
-    assert.match(linhas[0], /^Faltam 89280\.0 minutos\. A verificar de novo em 30s\.\.\.$/);
+    assert.match(linhas[0], /^Faltam 62 dias e 0:00 h\. A verificar de novo em 30s\.\.\.$/);
 });
 
 test('473: o salto do relógio continua a ser visto a cada 30 segundos, mesmo sem linha', async () => {

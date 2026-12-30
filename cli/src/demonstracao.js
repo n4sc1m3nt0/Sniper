@@ -1,7 +1,8 @@
 // R559 (D487), R571 (D505), R577 (D511): os dados e a hora H da demonstração, uma só fonte para o sniper (`ciclo-da-demonstracao.js`) e para o site (`site/src/demonstracao/motor.mjs`).
 // Puro: não lê ficheiros, não pede nada à rede e não guarda nada. As UCs, as turmas e a conta são inventadas, com nomes genéricos (R580, D514): a demonstração não é de nenhum curso.
 import { PREFERENCIAS_INICIAIS } from './preferencias-do-ia.js';
-import { juntarPainel, respostasDeExemplo } from './dados-dos-paineis.js';
+import { juntarPainel, respostasDeExemplo, passosDeExemplo } from './dados-dos-paineis.js';
+import { comHoras, fundoDeExemplo } from './fundo-de-exemplo.js';
 
 export const UTILIZADOR = 'aluno@exemplo.pt';
 export const DIA_H = '2027-02-03';
@@ -142,6 +143,11 @@ const FALTA = hms => segundos(`${HORA_H}:00`) - segundos(hms);
 const contar = s => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 export const depois = (hms, s) => { const n = segundos(hms) + s; return [n / 3600, (n % 3600) / 60, n % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };
 
+/** «16:46:02.640»: o instante em que uma etapa começou, contado em ms da hora H. */
+const aoMilesimo = ms => `${depois(`${HORA_H}:00`, Math.floor(ms / 1000))}.${String(Math.round(ms % 1000)).padStart(3, '0')}`;
+/** O que a corrida anterior mediu (R594). */
+const MEDIDAS = passosDeExemplo('2027-01-28');
+
 /**
  * Os instantes do dia, da espera ao resultado, com `dura`, os ms que cada um fica à vista. `feitas`: a turma em que cada UC ficou; `emCurso`: a que se está a tentar; `pedidos`: quantos o
  * canal ao vivo contou. A turma com menos vagas, das que têm alternativa, esgota à abertura: é aí que se vê o plano B.
@@ -152,9 +158,9 @@ export function guiao(e) {
     const linhas = (hora, ...textos) => textos.map(texto => ({ hora, texto }));
     const fotos = [];
     const foto = (dura, { novas = [], ...mudar }) => {
-        const antes = fotos.at(-1) ?? { fase: 'espera', pontos: 0, registo: [], feitas: {}, esgotadas: {}, vagasEm: {}, emCurso: null, pedidos: 0, tempos: {} };
-        const { emCurso, agora = antes.agora } = mudar, tempos = emCurso ? { ...antes.tempos, [emCurso.uc]: { ...antes.tempos[emCurso.uc], [emCurso.etapa]: agora } } : antes.tempos; // como o núcleo: a hora a que cada etapa começou
-        const vagasEm = mudar.esgotadas ? { ...antes.vagasEm, ...Object.fromEntries(Object.keys(mudar.esgotadas).map(uc => [uc, agora])) } : antes.vagasEm;
+        const antes = fotos.at(-1) ?? { fase: 'espera', pontos: 0, registo: [], feitas: {}, esgotadas: {}, vagasEm: {}, emCurso: null, pedidos: 0, tempos: {}, ms: null };
+        const { emCurso, ms } = mudar, tempos = emCurso ? { ...antes.tempos, [emCurso.uc]: { ...antes.tempos[emCurso.uc], [emCurso.etapa]: antes.tempos[emCurso.uc]?.[emCurso.etapa] ?? aoMilesimo(ms) } } : antes.tempos; // como o núcleo: a hora a que cada etapa começou
+        const vagasEm = mudar.esgotadas ? { ...antes.vagasEm, ...Object.fromEntries(Object.keys(mudar.esgotadas).map(uc => [uc, mudar.agora ?? antes.agora])) } : antes.vagasEm;
         fotos.push({ ...antes, ...mudar, tempos, vagasEm, registo: [...antes.registo, ...novas], dura });
     };
     const doHost = (ponto, hora) => HOST.map(([nome, detalhe]) => ({ hora, texto: `[OK] Host ${ponto}— ${nome}: ${detalhe}` }));
@@ -167,25 +173,35 @@ export function guiao(e) {
     foto(1300, { agora: '16:44:01', fase: 'inscrever', pontos: 3, pedidos: 14, novas: [...linhas('16:41:00', 'A iniciar o aquecimento do browser e da sessão...'), ...linhas('16:41:06', 'Sessão aquecida; a aguardar abertura durante até 5 min.'), ...linhas('16:43:37', 'Keep-alive concluído; sessão ativa.'), ...doHost('T-2 ', '16:44:00'), ...linhas('16:44:01', 'Ponto T-2: tudo certo.')] });
     for (const s of [3, 2, 1]) foto(700, { agora: `16:45:5${10 - s}`, pedidos: 23 - s });
     let hora = `${HORA_H}:00`, pedidos = 22;
-    foto(500, { agora: hora, pedidos, emCurso: { uc: escolhas[0].uc, etapa: 'abrir', turma: null } });
+    foto(500, { agora: hora, ms: 120, pedidos, emCurso: { uc: escolhas[0].uc, etapa: 'abrir', turma: null } });
     escolhas.forEach((x, i) => {
-        const final = x === esgota ? x.alternativas[0] : x.turma, passo = (dura, etapa, mais = {}) => foto(dura, { agora: hora, pedidos: pedidos += 2, emCurso: { uc: x.uc, etapa, turma: etapa === 'abrir' ? null : final.codigo }, ...mais });
+        const final = x === esgota ? x.alternativas[0] : x.turma, desvio = [0, 60, 20, 110, 40][i % 5], passo = (dura, etapa, noSegundo, mais = {}) => foto(dura, { agora: hora, ms: -FALTA(hora) * 1000 + noSegundo, pedidos: pedidos += 2, emCurso: { uc: x.uc, etapa, turma: etapa === 'abrir' ? null : final.codigo }, ...mais });
         const aberta = linhas(hora, `[${x.uc}] Coluna "Inscrever" detetada! A tentar inscrever...`, `[${x.uc}] A tentar a turma ${x.turma.codigo}...`);
-        if (i) passo(200, 'abrir');
-        if (x === esgota) passo(1700, 'abrir', { esgotadas: { [x.uc]: x.turma.codigo }, novas: [...aberta, ...linhas(hora, `Turma "${x.turma.codigo}" sem vagas ("Sem vagas" na coluna Inscrever).`, `[${x.uc}] Turma ${x.turma.codigo} não disponível/encontrada — próxima opção.`)] });
-        passo(260, 'marcar', { novas: x === esgota ? linhas(hora, `[${x.uc}] A tentar a turma ${final.codigo}...`) : aberta });
+        if (i) passo(200, 'abrir', 90);
+        if (x === esgota) passo(1700, 'abrir', 300, { esgotadas: { [x.uc]: x.turma.codigo }, novas: [...aberta, ...linhas(hora, `Turma "${x.turma.codigo}" sem vagas ("Sem vagas" na coluna Inscrever).`, `[${x.uc}] Turma ${x.turma.codigo} não disponível/encontrada — próxima opção.`)] });
+        passo(260, 'marcar', x === esgota ? 880 : 640 + desvio, { novas: x === esgota ? linhas(hora, `[${x.uc}] A tentar a turma ${final.codigo}...`) : aberta });
         hora = depois(hora, 1);
-        if (real) { passo(260, 'gravar'); passo(260, 'confirmar'); hora = depois(hora, 1); }
-        passo(650, real ? 'confirmada' : 'simulada', { feitas: { ...fotos.at(-1).feitas, [x.uc]: final.codigo }, novas: linhas(hora, real ? `Confirmado na lista de inscrições: ${x.uc} aparece com a turma ${final.codigo} ("${final.codigo}").` : '[DRY RUN] Sem clique em "Gravar".') });
+        if (real) { passo(260, 'gravar', 60 + desvio / 2); passo(260, 'confirmar', 560 + desvio); hora = depois(hora, 1); }
+        passo(650, real ? 'confirmada' : 'simulada', 20 + desvio / 2, { feitas: { ...fotos.at(-1).feitas, [x.uc]: final.codigo }, novas: linhas(hora, real ? `Confirmado na lista de inscrições: ${x.uc} aparece com a turma ${final.codigo} ("${final.codigo}").` : '[DRY RUN] Sem clique em "Gravar".') });
     });
     foto(0, { agora: '16:46:40', fase: 'terminado', fimEm: depois(hora, 1), emCurso: null, novas: linhas(depois(hora, 1), 'Resumo final:', ...escolhas.map(x => `${x.uc}: sucesso (${(x === esgota ? x.alternativas[0] : x.turma).codigo}${real ? '' : ', simulado'})`), 'inscrever.js terminou normalmente.') });
     return fotos;
 }
 
+/** Todas as turmas da demonstração como o núcleo as publica, com as leituras dos dias anteriores (R594). */
+const FUNDO = fundoDeExemplo(UCS.map(u => ({ nome: u.nome, turmas: u.turmas.map(t => ({ codigo: t.codigo, tipo: u.tipo, vagas: t.vagas, aulas: t.aulas, horario: horarioDa(t), sala: `Sala ${t.codigo.at(-1)}` })) })), `${DIA_H}T${CORRIDA.leitura}.000Z`);
+export const fundoDa = e => { const nomes = new Set(e.proposta.escolhas.map(x => x.uc)); return { ...FUNDO, turmas: Object.fromEntries(Object.entries(FUNDO.turmas).filter(([n]) => nomes.has(n))), leituras: FUNDO.leituras.map(l => ({ em: l.em, vagas: Object.fromEntries(Object.entries(l.vagas).filter(([k]) => nomes.has(k.split('|')[0]))) })) }; };
+const maximaDa = (uc, codigo) => FUNDO.turmas[uc].find(t => t.codigo === codigo).maxima;
+/** O que o canal ao vivo registou até aqui: o começo e as turmas que esgotaram. */
+export function acontecimentosDe(e, f) {
+    const esgotadas = Object.entries(f.esgotadas).map(([uc, turma]) => ({ em: `${DIA_H}T${f.vagasEm[uc]}.000Z`, tipo: 'vagas', cadeira: uc, turma, texto: `${UCS.find(u => u.nome === uc).turmas.find(t => t.codigo === turma).vagas} → 0` }));
+    return f.pedidos ? [{ em: `${DIA_H}T16:41:00.000Z`, tipo: 'comecou', texto: 'inscrever' }, ...esgotadas] : [];
+}
+
 /** O que o canal ao vivo tem num instante: o da corrida, desde o aquecimento; antes dela, o da última leitura do iA, já parado. */
 export function canalDe(f) {
-    const pedidos = f.pedidos || 46, ms = respostasDeExemplo(pedidos), ordem = [...ms].sort((a, b) => a - b);
-    return { ativo: f.fase === 'inscrever', atualizadoEm: f.fase === 'terminado' ? f.fimEm : f.pedidos ? f.agora : CORRIDA.leitura, ms,
+    const pedidos = f.pedidos || 46, ms = respostasDeExemplo(pedidos), ordem = [...ms].sort((a, b) => a - b), atualizadoEm = f.fase === 'terminado' ? f.fimEm : f.pedidos ? f.agora : CORRIDA.leitura;
+    return { ativo: f.fase === 'inscrever', atualizadoEm, ms, amostras: comHoras(ms.map(x => ({ em: '', estado: 200, ms: x })), `${DIA_H}T${atualizadoEm}.000Z`),
         ligacao: { pedidos, recusados: 0, falhados: 0, ultimaMs: ms.at(-1), medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1), ritmo: 'maximo' } };
 }
 
@@ -205,7 +221,7 @@ export function estadoDaCli(e, f = guiao(e)[e.instante]) {
     const atuais = escolhas.map(x => { const agora = turmaDe(x); return { ...x, turma: agora, planoB: agora !== x.turma, alternativas: [x.turma, ...x.alternativas].filter(t => t !== agora) }; });
     const vagasDe = (x, t) => (f.esgotadas[x.uc] === t.codigo ? 0 : t.vagas);
     const estado = {
-        id: 'real', botACorrer: !terminou, modo: real ? 'gravacao' : 'simulacao', agora: f.agora, hora: f.agora.slice(0, 5), horaH: HORA_H, diaH: 'hoje', janela: f.fase === 'inscrever' || (!terminou && falta > 0 && falta <= 600), ...veredicto,
+        id: 'real', instante: Date.parse(em(`${HORA_H}:00`)) + (f.ms ?? 0), botACorrer: !terminou, modo: real ? 'gravacao' : 'simulacao', agora: f.agora, hora: f.agora.slice(0, 5), horaH: HORA_H, diaH: 'hoje', janela: f.fase === 'inscrever' || (!terminou && falta > 0 && falta <= 600), ...veredicto,
         contador: terminou ? `encerrado ${f.fimEm.slice(0, 5)}` : falta > 0 ? `T-${contar(falta)}` : `H+${contar(-falta)}`, contagem: `${prontos}/${n}`, selecionado: 0,
         prontidao: VERIFICACOES.map(nome => ({ nome, ok: vistas.includes(nome) ? true : null })), pontos: PONTOS.map(([nome, hora], i) => ({ nome: nome.padEnd(4), hora, feito: i < f.pontos })),
         situacao: terminou ? ['Processo parado', 'sem próxima ronda'] : f.fase !== 'inscrever' ? ['A aguardar a abertura', `próximo ponto: ${seguinte[0]} às ${seguinte[1]}`] : falta > 0 ? ['A aguardar a abertura', 'sessão aberta'] : ['A inscrever', ''],
@@ -214,12 +230,12 @@ export function estadoDaCli(e, f = guiao(e)[e.instante]) {
     };
     const detalhes = [...HOST.map(([nome, detalhe]) => ({ nome, ok: true, detalhe, em: em(PONTOS[f.pontos - 1]?.[1] ?? '14:02:41') })), ...(f.pontos ? ['Sessão', 'Horários', 'Página'].map(nome => ({ nome, ok: true, em: em(f.pontos > 1 ? '16:36:39' : '15:46:47') })) : [])];
     return juntarPainel(estado, {
-        em: em(f.agora), configuracao: 'ok', aberturas: [{ em: em(`${HORA_H}:00`), cadeiras: null }], leitura: { em: em(CORRIDA.leitura), cadeiras: n, turmas: escolhas.reduce((s, x) => s + UCS.find(u => u.nome === x.uc).turmas.length, 0) },
+        em: em(f.agora), fundo: fundoDa(e), configuracao: 'ok', aberturas: [{ em: em(`${HORA_H}:00`), cadeiras: null }], ordem: escolhas.map(x => x.uc), leitura: { em: em(CORRIDA.leitura), cadeiras: n, turmas: escolhas.reduce((s, x) => s + UCS.find(u => u.nome === x.uc).turmas.length, 0) },
         verificacaoDiaria: { disponivel: true, ativa: true, ultima: null }, medidas: {},
         agendador: { iniciadoEm: em(CORRIDA.inicio), horaH: em(`${HORA_H}:00`), desvioRelogioMs: CORRIDA.desvioMs, incertezaRelogioMs: CORRIDA.incertezaMs, verificacoes: detalhes },
-        aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', alvoEm: em(`${HORA_H}:00`), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, em(hms)])) })), ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
+        aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', alvoEm: em(`${HORA_H}:00`), passos: MEDIDAS, ...(terminou ? { passosAntes: MEDIDAS } : {}), ...(f.ms === null ? {} : { medianaNaAbertura: MEDIDAS.medianaMs }), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, `${DIA_H}T${hms}Z`])) })), acontecimentos: acontecimentosDe(e, f), ligacao: { ...canal.ligacao, amostras: canal.amostras } },
         cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(f.vagasEm[x.uc] ?? CORRIDA.leitura), planoB: x.planoB,
-            sala: `Sala ${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), vagasMaximas: Object.fromEntries([x.turma, ...x.alternativas].map(t => [t.codigo, t.vagas])), horario: horarioDa(x.turma) }] })),
+            sala: `Sala ${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), vagasMaximas: Object.fromEntries([x.turma, ...x.alternativas].map(t => [t.codigo, maximaDa(x.uc, t.codigo)])), horario: horarioDa(x.turma) }] })),
         semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas: atuais } }), alternam: [], semHorario: [] }
     });
 }

@@ -24,7 +24,7 @@ const ecra = (ms, colunas, linhas) => { const q = quadroEm(ms); return renderToS
 const CENAS = ['arranque', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado'].map(cena => { const dela = CICLO.map((q, i) => (q.cena === cena ? i : -1)).filter(i => i >= 0); return [cena, INICIOS[dela[Math.floor(dela.length * 0.7)]] + 10]; });
 
 /** R585 (D520): os painéis só recebem dados quando há uma causa; a ligação tem-na sempre, e à abertura mudam todos os que contam a inscrição. */
-for (const [n, cenas] of [[3, CENAS.slice(1, 5)] /* R592: no arranque o gráfico é um ponteiro, e as respostas de exemplo não mudam */, ...[4, 5, 6, 8, 9, 10].map(n => [n, [CENAS[4]]])]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos quando há o que mostrar`, () => {
+for (const [n, cenas] of [[3, CENAS.slice(1, 5)] /* R592: no arranque o gráfico é um ponteiro, e as respostas de exemplo não mudam */, ...[4, 5, 6, 8, 9].map(n => [n, [CENAS[4]]])]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos quando há o que mostrar`, () => {
     for (const [cena] of cenas) {
         const de = INICIOS[CICLO.findIndex(q => q.cena === cena)], vistos = new Set([0, 1, 2, 3, 4].map(k => semCor(painel(n, de + 100 + k * 350)))); // logo depois de a cena começar
         assert.ok(vistos.size >= 2, `${cena}: ${vistos.size} imagens diferentes em 5`);
@@ -33,16 +33,16 @@ for (const [n, cenas] of [[3, CENAS.slice(1, 5)] /* R592: no arranque o gráfico
 
 test('581: sem brilhos: cada painel usa só as cores do aspeto, e os mesmos dados dão sempre a mesma imagem', () => {
     const cores = q => new Set([...q.matchAll(/\u001B\[[34]8;2;(\d+);(\d+);(\d+)m/g)].map(m => `#${m.slice(1).map(x => Number(x).toString(16).padStart(2, '0')).join('')}`));
-    const conhecidas = new Set([...Object.values(aspeto.ASPETO), ...aspeto.CORES_DAS_UCS, ...aspeto.FUNDOS_DAS_UCS, ...aspeto.FUNDOS_EM_CURSO, aspeto.FUNDO_DA_CHAVE, aspeto.FUNDO_DA_CHAVE_DO_IA].map(c => String(c).toLowerCase()));
-    for (const n of [1, 2, 4, 5, 6, 7, 8, 9, 10]) for (const [cena, ms] of CENAS) for (const k of [0, 170, 390]) for (const cor of cores(painel(n, ms + k))) assert.ok(conhecidas.has(cor), `${NOMES_DOS_PAINEIS[n]}, ${cena}: ${cor}`);
-    for (const n of [4, 10]) for (const [cena, ms] of CENAS) assert.equal(painel(n, ms), painel(n, ms + 5), `${NOMES_DOS_PAINEIS[n]}, ${cena}`);
+    const conhecidas = new Set([...Object.values(aspeto.ASPETO), ...aspeto.CORES_DAS_UCS, ...aspeto.FUNDOS_DAS_UCS, ...aspeto.FUNDOS_EM_CURSO, ...aspeto.FUNDOS_DA_PREVISAO, aspeto.FUNDO_DA_CHAVE, aspeto.FUNDO_DA_CHAVE_DO_IA].map(c => String(c).toLowerCase()));
+    for (const n of [1, 2, 4, 5, 6, 7, 8, 9]) for (const [cena, ms] of CENAS) for (const k of [0, 170, 390]) for (const cor of cores(painel(n, ms + k))) assert.ok(conhecidas.has(cor), `${NOMES_DOS_PAINEIS[n]}, ${cena}: ${cor}`);
+    for (const n of [4, 9]) for (const [cena, ms] of CENAS) assert.equal(painel(n, ms), painel(n, ms + 5), `${NOMES_DOS_PAINEIS[n]}, ${cena}`);
     // R583 (D518): só as animações do sniper, as mesmas chaves que o uso real desenha; nenhum reflexo
     for (const [, ms] of CENAS) assert.deepEqual(Object.keys(estadoDoQuadro(quadroEm(ms), { ms }).animacao).sort(), Object.keys(animacaoEm([], demonstracaoParada(), ms)).sort());
     assert.doesNotMatch(semCor(ecra(CENAS[1][1], 216, 62)), /[\u2801-\u28FF] +(?:Computador|Rede|Sessão|Horários|Página)|◉/);
 });
 
 test('580: sem o relógio do ciclo nada se mexe: o sniper a sério, a demonstração parada e o movimento reduzido', () => {
-    for (const n of [1, 2, 3, 4, 5, 6, 7, 9, 10]) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
         const parado = () => renderToString(h(EcraEstado, { estado: demonstracaoParada(), colunas: 100, linhas: 34, foco: n, zoom: true }), { columns: 100 });
         assert.equal(parado(), parado(), NOMES_DOS_PAINEIS[n]);
     }

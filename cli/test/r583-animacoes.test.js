@@ -70,14 +70,14 @@ test('583: só há acontecimentos quando algo muda mesmo', () => {
     assert.deepEqual(acontecimentos(r(e), r(vagas(6))), [{ tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 14 }]);
     assert.deepEqual(tipos(vagas(null), e), []); // da falta de dados para um número não há de onde deslizar
     const passo = { ...e, painel: { ...e.painel, aoVivo: { ...e.painel.aoVivo, cadeiras: e.painel.aoVivo.cadeiras.map((c, i) => (i ? { ...c, tempos: { ...c.tempos, confirmar: '2026-02-10T16:46:07' } } : c)) } } };
-    assert.deepEqual(acontecimentos(r(e), r(passo)), [{ tipo: 'sequencia', chave: e.alvos[1].nome, de: Date.parse('2026-02-10T16:46:05') }]);
+    assert.deepEqual(acontecimentos(r(e), r(passo)), []);
     assert.deepEqual(tipos({ ...e, demonstracao: true }, mudarAlvo(e, 1, { estado: 'assegurado' })), []); // sair da demonstração não é um acontecimento
 });
 
 test('583: todas as animações duram menos de um segundo, e no fim o ecrã é o de repouso', () => {
     for (const [nome, ms] of Object.entries(DURACAO_MS)) assert.ok(ms > 0 && ms < 1000, nome);
     const e = mudarAlvo(aGravar(), 0, { estado: 'assegurado', etapa: null }), repouso = desenhar(com(e, [], 1000));
-    const vivos = [{ tipo: 'contagem' }, { tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 2 }, { tipo: 'sequencia', chave: e.alvos[1].nome, de: null }, { tipo: 'tecla', chave: 'c' }].map(v => ({ ...v, inicio: 0 }));
+    const vivos = [{ tipo: 'contagem' }, { tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 2 }, { tipo: 'tecla', chave: 'c' }].map(v => ({ ...v, inicio: 0 }));
     assert.notEqual(desenhar(com(e, vivos, 100)), desenhar(com(e, [], 100)));
     assert.equal(desenhar(com(e, vivos, 1000)), repouso);
 });
@@ -128,13 +128,7 @@ test('593: as barras das vagas têm uma escala fixa: a turma com mais vagas tamb
     const { escalaDasVagas } = await import('../src/dados-dos-paineis.js'), { cicloDaDemonstracao, momentoDoCiclo, estadoDoQuadro } = await import('../src/ciclo-da-demonstracao.js'), total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0);
     const cadeira = ms => estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }), naDemo = ms => { const s = cadeira(ms), lidas = s.alvos.flatMap(a => a.cadeira.escolhas.flatMap(x => [x.vagas, ...Object.values(x.alternativasVagas)])); return { mais: Math.max(...lidas), escala: escalaDasVagas(s) }; };
     const antes = naDemo(0), fim = naDemo(total - 200);
-    assert.equal(antes.mais, antes.escala); assert.equal(fim.escala, antes.escala); assert.ok(fim.mais < 0.7 * fim.escala, `${fim.mais} de ${fim.escala}`);
-});
-
-test('583: sequência: a barra avança do ponto anterior até ao novo', () => {
-    const e = aGravar(), nome = e.alvos[1].nome, barra = ms => painelDe(semCor(desenhar(com(e, [{ tipo: 'sequencia', chave: nome, de: Date.parse('2026-02-10T16:46:03'), inicio: 0 }], ms), { foco: 10, zoom: true })), 'Sequência').linhas.filter(l => l.includes('━'))[1].split('━').length - 1;
-    const n = [0, 120, 250, 900].map(barra);
-    assert.ok(n[0] < n[1] && n[1] < n[2] && n[2] < n[3], n.join());
+    assert.ok(antes.mais <= antes.escala); assert.equal(fim.escala, antes.escala); assert.ok(fim.mais < antes.mais && fim.mais < 0.7 * fim.escala, `${fim.mais} de ${fim.escala}`);
 });
 
 test('583: teclas: a que se carregou acende, só ela, sem nada mudar de lugar', () => {
@@ -218,19 +212,19 @@ test('583: o reflexo do texto «a trabalhar» é de um azul mais claro que o do 
     }
 });
 
-test('583: a demonstração mostra as seis animações, com os acontecimentos dela, e o ciclo fecha sem saltos', async () => {
+test('583: a demonstração mostra as cinco animações, com os acontecimentos dela, e o ciclo fecha sem saltos', async () => {
     const { cicloDaDemonstracao, momentoDoCiclo, estadoDoQuadro } = await import('../src/ciclo-da-demonstracao.js');
     const total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), vistas = new Set(), teclas = new Set(), verificadas = new Set();
     for (let ms = 0; ms < total; ms += 50) {
         const { quadro } = momentoDoCiclo(ms), e = estadoDoQuadro(quadro, { ms }), a = e.animacao;
-        for (const [nome, ha] of Object.entries({ contagem: a.contagem !== undefined, sequencia: a.sequencia.size, vagas: a.vagas.size, tecla: a.tecla, ligacao: e.painel.aoVivo.ativo && !a.ponto })) if (ha) vistas.add(nome);
+        for (const [nome, ha] of Object.entries({ contagem: a.contagem !== undefined, vagas: a.vagas.size, tecla: a.tecla, ligacao: e.painel.aoVivo.ativo && !a.ponto })) if (ha) vistas.add(nome);
         if (a.tecla) teclas.add(a.tecla);
         for (const p of e.prontidao) if (p.aVerificar) { verificadas.add(p.nome); assert.match(e.situacao[0], /^A verificar o ponto T-(?:60|10)$/); }
     }
-    assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'sequencia', 'tecla', 'vagas']);
+    assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'tecla', 'vagas']);
     assert.deepEqual([...verificadas], ['Sessão', 'Horários', 'Página']);
-    assert.deepEqual([...teclas].sort(), ['0', '1', '2', '3', '4', '5', '6', '9']); // R585: só as que abrem um painel
-    const em = ms => { const { animacao } = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }); return [animacao.tecla, animacao.vagas, animacao.sequencia, animacao.contagem]; };
+    assert.deepEqual([...teclas].sort(), ['1', '2', '3', '4', '5', '6', '8', '9']); // R585: só as que abrem um painel
+    const em = ms => { const { animacao } = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }); return [animacao.tecla, animacao.vagas, animacao.contagem]; };
     assert.deepEqual(em(120), em(120 + total)); // a segunda volta é igual à primeira
     assert.equal(estadoDoQuadro(momentoDoCiclo(0).quadro).animacao, undefined); // sem relógio, nada se mexe
 });

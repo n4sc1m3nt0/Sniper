@@ -27,7 +27,7 @@ const CLOSEUPS = CICLO.reduce((l, q, i) => {
 }, []).filter(Boolean);
 
 test('585: dez closeups contam a corrida por ordem, cada um com uma explicação e tempo para a ler', () => {
-    assert.deepEqual(CLOSEUPS.map(c => c.n), [5, 4, 2, 9, 3, 6, 1, 5, 10, 4]);
+    assert.deepEqual(CLOSEUPS.map(c => c.n), [5, 4, 2, 9, 3, 6, 1, 5, 8, 4]);
     assert.ok(TOTAL >= 95_000 && TOTAL <= 125_000, `${TOTAL} ms`);
     for (const c of CLOSEUPS) {
         assert.equal(c.explicacoes.size, 1, String(c.n));
@@ -75,9 +75,9 @@ test('585: nada muda sem causa: a cadeira escolhida, os interruptores, o relógi
 });
 
 test('585: as vagas mudam com o painel delas ampliado, e ele diz a hora da leitura', () => {
-    const c = CLOSEUPS.find(x => x.n === 9), ver = ms => desenhar(ms).match(/lidas às (\d\d:\d\d)/)?.[1];
-    assert.notEqual(ver(c.inicio + DURACAO_MS.painel + 50), '16:36');
-    assert.equal(ver(c.inicio + c.dura - 60), '16:36');
+    const c = CLOSEUPS.find(x => x.n === 9), ver = ms => desenhar(ms).match(/lidas (há [^─]+?) {2,}/)?.[1];
+    assert.match(ver(c.inicio + DURACAO_MS.painel + 50), /há .*(?:h|min)/, 'a leitura anterior');
+    assert.match(ver(c.inicio + c.dura - 60), /^há \d+ s$/, 'a leitura do T-10');
     let mexeu = false;
     for (let ms = c.inicio; ms < c.inicio + c.dura; ms += 50) mexeu ||= em(ms).estado.animacao.vagas.size > 0;
     assert.ok(mexeu);

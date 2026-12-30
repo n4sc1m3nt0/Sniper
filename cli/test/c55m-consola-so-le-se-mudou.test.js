@@ -11,7 +11,7 @@ import { createElement as h } from 'react';
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { App } = await import('../src/app.js');
-const { criarLeitorDaConsola, lerConsola, PainelConsola } = await import('../src/consola.js');
+const { criarLeitorDaConsola, lerConsola } = await import('../src/consola.js');
 
 const esperar = (ms = 50) => new Promise(r => setTimeout(r, ms));
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/gu, '');
@@ -107,7 +107,7 @@ test('a app não se redesenha enquanto o log não muda, e mostra a linha nova qu
         const ler = criarLeitorDaConsola(p.log, 200);
         const a = render(h(App, { lerConsola: ler, intervaloConsolaMs: 100, semMovimento: true }));
         try {
-            a.stdin.write('8'); await esperar(60); // R568: a 100×30 a Consola abre-se com a tecla dela
+            a.stdin.write('6'); await esperar(60); a.stdin.write('\r'); await esperar(60); // R594: o registo ampliado mostra as linhas em bruto
             assert.match(semCor(a.lastFrame()), /linha 2/);
             const quadros = a.frames.length;
             await esperar(450); // mais de quatro leituras sem alterações
@@ -119,7 +119,7 @@ test('a app não se redesenha enquanto o log não muda, e mostra a linha nova qu
     } finally { p.limpar(); }
 });
 
-test('sem ficheiro só conta como uma leitura, com ou sem gancho, e o painel diz que está à espera', () => {
+test('sem ficheiro só conta como uma leitura, com ou sem gancho', () => {
     const p = pasta();
     try {
         // R543: estes casos corriam só às vezes, e a contagem de ramos do V8 oscilava entre 16 e 18 sem o código mudar
@@ -130,7 +130,5 @@ test('sem ficheiro só conta como uma leitura, com ou sem gancho, e o painel diz
         const semGancho = criarLeitorDaConsola(p.log);
         for (let i = 0; i < 3; i++) { assert.deepEqual(ler(), []); assert.deepEqual(semGancho(), []); }
         assert.equal(leituras, 1);
-        assert.match(JSON.stringify(PainelConsola({ linhas: [], largura: 80, n: 3 })), /à espera de linhas/);
-        assert.doesNotMatch(JSON.stringify(PainelConsola({ linhas: ['a'], largura: 80, n: 3 })), /à espera/);
     } finally { p.limpar(); }
 });

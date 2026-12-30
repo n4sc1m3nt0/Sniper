@@ -26,10 +26,10 @@ const desenhar = (estado, props = {}) => { const a = render(h(EcraEstado, { esta
 const TAMANHOS = [[80, 24], [80, 40], [99, 29], [100, 30], [115, 33], [116, 34], [140, 45], [140, 60], [159, 50], [160, 33], [200, 60], [320, 95]];
 
 test('568: os painéis enchem o ecrã, sem buracos nem sobreposições, em qualquer tamanho', () => {
-    for (const [colunas, linhas] of TAMANHOS) for (const comConsola of [false, true]) for (const alvos of [0, 1, 5, 12, 40]) for (const horas of [0, 3, 9, 14]) for (const vagas of [0, 9, 24]) for (let foco = 0; foco <= 10; foco++) {
+    for (const [colunas, linhas] of TAMANHOS) for (const previsao of [0, 9, 12]) for (const alvos of [0, 1, 5, 12, 40]) for (const horas of [0, 3, 9, 14]) for (const vagas of [0, 9, 24]) for (let foco = 0; foco <= 10; foco++) {
         const altura = linhas - 3, compacto = colunas < 100 || linhas < 30;
-        const filas = disporPaineis({ colunas, altura, compacto, comConsola, alvos, horas, vagas, foco });
-        const onde = JSON.stringify({ colunas, linhas, comConsola, alvos, horas, vagas, foco, filas });
+        const filas = disporPaineis({ colunas, altura, compacto, previsao, alvos, horas, vagas, foco });
+        const onde = JSON.stringify({ colunas, linhas, previsao, alvos, horas, vagas, foco, filas });
         assert.equal(filas.reduce((n, f) => n + f[0].altura, 0), altura, onde);
         for (const f of filas) { assert.equal(f.reduce((n, p) => n + p.largura, 0), colunas, onde); assert.ok(f.every(p => p.altura === f[0].altura && p.altura >= 5 && p.largura >= 24), onde); }
         const vistos = filas.flat().map(p => p.n);
@@ -106,11 +106,11 @@ test('568: as horas que a semana pede', () => {
     assert.equal(horasDaSemana([]), 0);
 });
 
-test('568: 1 a 9 e 0, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por cima não fazem nada disto', () => {
+test('568: 1 a 9, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto por cima não fazem nada disto', () => {
     const acao = (tecla, chave = {}, mais = {}) => acaoDaTecla({ tecla, chave, ecra: null, comAutopiloto: true, ...mais });
     assert.equal(acao('4'), 'painel-4');
     assert.equal(acao('9'), 'painel-9');
-    assert.equal(acao('0'), 'painel-10', 'o décimo é o 0');
+    assert.equal(acao('0'), null, 'R594: são nove painéis');
     assert.equal(acao('', { tab: true }), 'painel-seguinte');
     assert.equal(acao('', { tab: true, shift: true }), 'painel-anterior');
     assert.equal(acao('', { return: true }), 'abrir-autopiloto', 'sem painel escolhido o Enter continua a abrir o iA');
@@ -130,7 +130,7 @@ test('568: 1 a 9 e 0, Tab, Enter e Esc, um passo de cada vez; num ecrã aberto p
     assert.deepEqual(seguir(nada, 'painel-2', 'painel-largar'), nada);
     for (const sair of ['painel-largar', 'painel-ampliar']) assert.deepEqual(seguir(nada, 'painel-4', sair), nada, 'um painel que só cabe ampliado larga-se logo');
     assert.deepEqual(paineisAVista({ estado: comPainel(), colunas: 80, linhas: 24 }), vista);
-    assert.deepEqual(paineisAVista({ estado: comPainel(), colunas: 140, linhas: 60, comConsola: true }).toSorted((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.deepEqual(paineisAVista({ estado: comPainel(), colunas: 140, linhas: 60 }).toSorted((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
 test('568: os controlos são só os das teclas que fazem alguma coisa, e perto da hora H dizem porque não abrem', () => {
@@ -161,9 +161,14 @@ test('568: na app, as teclas escolhem, ampliam e desfazem, e as setas continuam 
         m.a.stdin.write('\r'); await esperar();
         assert.doesNotMatch(m.quadro(), /4 Semana/);
         m.a.stdin.write('\u001B[B'); await esperar();
-        assert.match(m.quadro(), /▌○ CB /);
+        assert.doesNotMatch(m.quadro(), /CA  Cadeira A ─/, 'R594: um painel ampliado que não cabe percorre-se');
+        m.a.stdin.write('\u001B[A'); await esperar();
+        assert.match(m.quadro(), /CA  Cadeira A ─/);
         m.a.stdin.write('\u001B'); await esperar(150);
         assert.match(m.quadro(), /4 Semana/);
+        assert.match(m.quadro(), /▌○ CA /, 'percorrer não muda a cadeira escolhida');
+        m.a.stdin.write('\u001B[B'); await esperar();
+        assert.match(m.quadro(), /▌○ CB /);
         m.a.stdin.write('\u001B'); await esperar(150);
         assert.match(m.quadro(), /Ctrl\+C sair/, 'o segundo Esc larga o painel; não sai');
     } finally { m.a.unmount(); }
@@ -274,7 +279,7 @@ test('568: o comando a correr diz há quanto tempo; acabado, quanto demorou', ()
 test('568: a ajuda diz as teclas dos painéis, no largo e no compacto', () => {
     for (const [c, l] of [[80, 24], [100, 30]]) {
         const q = quadroDe(EcraAjuda, { teclas: VIVAS, comRato: true }, c, l);
-        inteiro(q, c, l); assert.match(q, /0–9 +um painel; Enter/); assert.match(q, /Tab +o painel seguinte/); assert.match(q, /Esc +fecha/);
+        inteiro(q, c, l); assert.match(q, /1–9 +um painel; Enter/); assert.match(q, /Tab +o painel seguinte/); assert.match(q, /Esc +fecha/);
     }
 });
 
@@ -334,4 +339,23 @@ test('568: simuladas contam na contagem do ensaio, e um segundo de atraso no rel
     assert.match(juntarPainel({ ...e, alvos: e.alvos.map((a, i) => ({ ...a, estado: i < 2 ? 'simulado' : 'em mira' })) }, p).contagem, /^2\/5$/);
     const corDoRelogio = ms => { const a = render(h(EcraEstado, { estado: juntarPainel(e, { ...p, agendador: { ...p.agendador, desvioRelogioMs: ms } }), colunas: 140, linhas: 45, vivas: VIVAS })); const l = a.lastFrame().split('\n').find(x => semCor(x).includes('Relógio  ') || /Relógio +[+-]?\d/.test(semCor(x))); a.unmount(); return /38;2;[\d;]+(?=m[+-]?\d[\d.]* m?s)/.exec(l)?.[0]; };
     assert.ok(corDoRelogio(12)); assert.notEqual(corDoRelogio(12), corDoRelogio(1200)); assert.equal(corDoRelogio(-1200), corDoRelogio(1200));
+});
+
+test('594: os dados de fundo só se leem com um painel ampliado, e passam limpos para o ecrã', async () => {
+    let leituras = 0;
+    const de = () => painelDeDemonstracao(porId('espera')), ler = Object.assign(de, { fundo: () => { leituras++; return de().fundo; } }), m = montar({ lerPainel: ler });
+    try {
+        await esperar(350); m.a.stdin.write('5'); await esperar(250);
+        assert.equal(leituras, 0, 'nem com o ecrã principal nem com um painel só escolhido');
+        m.a.stdin.write('5'); await esperar(); assert.ok(leituras > 0);
+        m.a.stdin.write('\u001B'); m.a.stdin.write('\u001B'); await esperar(200); leituras = 0;
+        m.a.stdin.write('9'); await esperar(200); assert.ok(leituras > 0, 'um painel que não cabe com os outros abre-se logo ampliado'); assert.match(m.quadro(), /Todas as turmas/);
+        const princípio = m.quadro(); assert.match(princípio, /↓ mais/); m.a.stdin.write('\u001B[B'); await esperar(); assert.notEqual(m.quadro(), princípio, 'e percorre-se');
+        m.a.stdin.write('8'); await esperar(200); m.a.stdin.write('9'); await esperar(200); assert.equal(m.quadro().replace(/\d\d:\d\d:\d\d/g, ''), princípio.replace(/\d\d:\d\d:\d\d/g, ''), 'outro painel começa do princípio');
+        m.a.stdin.write('\u001B'); await esperar(150); const antes = leituras; await esperar(350); assert.equal(leituras, antes, 'fechado, deixa de se ler');
+    } finally { m.a.unmount(); }
+    const rebenta = montar({ lerPainel: Object.assign(de, { fundo: () => { throw new Error('ficheiro a meio'); } }) });
+    try { await esperar(); rebenta.a.stdin.write('9'); rebenta.a.stdin.write('9'); await esperar(); assert.match(rebenta.quadro(), /9 Vagas/); } finally { rebenta.a.unmount(); }
+    const limpo = limparPainel(Object.assign(() => ({}), { fundo: () => ({ turmas: { A: [{ docentes: ['Nome\u001B[2J'] }] } }) })).fundo();
+    assert.doesNotMatch(JSON.stringify(limpo), /\\u001b/i);
 });

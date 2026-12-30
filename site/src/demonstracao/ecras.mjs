@@ -44,21 +44,21 @@ function doIA(e, { colunas, linhas }) {
 }
 
 /** O elemento da CLI para este estado do motor, no tamanho dado. */
-export function elementoDe(e, tamanho, aoMedirRegioes, animacao) {
+export function elementoDe(e, tamanho, aoMedirRegioes, animacao, aoRolar) {
     const comum = { ...tamanho, modo: 'simulacao', hora: '09:41' };
     if (e.fase === 'boas-vindas') return h(EcraBoasVindas, { ...comum, credenciais: NADA, turmasPorEscolher: 0, comAutomacao: true, comIA: true, pagina: e.pagina });
     if (e.fase === 'arranque') return h(EcraArranque, { ...comum, credenciais: NADA, comFluxo: true });
     if (e.fase === 'utilizador') return h(EcraCredenciais, { ...comum, passo: 'utilizador', texto: e.texto });
     if (e.fase === 'palavra') return h(EcraCredenciais, { ...comum, passo: 'palavra', quantos: e.texto.length });
     if (e.fase === 'guardadas') return h(EcraCredenciais, { ...comum, passo: 'feito' });
-    if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: { ...estadoDe(e), ...(animacao ? { animacao } : {}) }, vivas: VIVAS, foco: e.foco, zoom: e.zoom, arranque: animacao?.arranque, aoMedirRegioes });
+    if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: { ...estadoDe(e), ...(animacao ? { animacao } : {}) }, vivas: VIVAS, foco: e.foco, zoom: e.zoom, arranque: animacao?.arranque, desloca: e.desloca ?? 0, aoRolar, aoMedirRegioes });
     return h(EcraAutopiloto, { ...comum, ...doIA(e, tamanho), fotograma: animacao?.fotograma ?? 0 });
 }
 
 /** O ecrã, como o terminal o recebe. `aoMedirRegioes`: o que no ecrã principal se pode carregar, com o lugar de cada coisa. `animacao`: a do instante (`criarAnimacao`); sem ela nada se mexe. */
-export function quadroDe(e, tamanho, aoMedirRegioes, animacao) {
+export function quadroDe(e, tamanho, aoMedirRegioes, animacao, aoRolar) {
     definirMinimo(tamanho.colunas < 80 ? { colunas: 40, linhas: 20 } : { colunas: 80, linhas: 24 });
-    try { return renderToString(h(TeclaAcesaContext.Provider, { value: animacao?.tecla ?? null }, elementoDe(e, tamanho, aoMedirRegioes, animacao)), { columns: tamanho.colunas }); } finally { definirMinimo({ colunas: 80, linhas: 24 }); }
+    try { return renderToString(h(TeclaAcesaContext.Provider, { value: animacao?.tecla ?? null }, elementoDe(e, tamanho, aoMedirRegioes, animacao, aoRolar)), { columns: tamanho.colunas }); } finally { definirMinimo({ colunas: 80, linhas: 24 }); }
 }
 
 const SEM_CADEIRAS = { alvos: [], prontidao: [] }, A_TRABALHAR = new Set(['a-ler', 'a-propor', 'a-aplicar']);
@@ -73,7 +73,7 @@ export function criarAnimacao() {
             if (noPrincipal && fase !== null && fase !== 'estado') desde = ms;
             fase = e.fase;
             if (!noPrincipal || (desde !== null && ms - desde >= ARRANQUE_MS)) desde = null;
-            const a = animador.em(estado, ms, tamanho && noPrincipal ? painelAmpliado({ estado, ...tamanho, comConsola: false, foco: e.foco, zoom: e.zoom }) : 0);
+            const a = animador.em(estado, ms, tamanho && noPrincipal ? painelAmpliado({ estado, ...tamanho, foco: e.foco, zoom: e.zoom }) : 0);
             return { ...a, arranque: desde === null ? undefined : ms - desde, fotograma: Math.floor(ms / 100), espera: desde !== null ? 0 : a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) };
         },
         premir(tecla, ms) { desde = null; animador.premir(NOMES_DAS_TECLAS[tecla] ?? tecla, ms); }
@@ -91,11 +91,23 @@ export const IMAGEM_MS = 1000 / 30;
 export const quadroDoCiclo = (q, tamanho, ms) => renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true, ms }), vivas: VIVAS, foco: q.foco, zoom: q.zoom, arranque: q.arranque }), { columns: tamanho.colunas });
 
 const estadoDe = e => ({ ...motor.estadoDaCli(e), selecionado: e.linha });
+/** O painel que está sozinho na janela, ampliado ou por não caber com os outros, ou 0. */
+const ampliadoEm = (e, tamanho) => painelAmpliado({ estado: estadoDe(e), ...tamanho, foco: e.foco, zoom: e.zoom });
+/** Quantas linhas anda um toque num painel ampliado. */
+const PAGINA = 12;
+/** As linhas do painel ampliado que ficam por ver, e se ele se percorre a partir do fim (o registo). */
+function porVerEm(e, tamanho) { let rolo = { porVer: 0, doFim: false }; quadroDe(e, tamanho, undefined, undefined, (porVer, doFim) => { rolo = { porVer, doFim }; }); return rolo; }
 /** Uma tecla no terminal: as do ecrã principal que escolhem e ampliam painéis são as da CLI (`acaoDaTecla`); as outras são do motor. */
 export function premir(e, t, tamanho) {
     if (e.fase === 'estado') {
-        const acao = /^[1-79]$/.test(t) ? `painel-${t}` : t === '0' ? 'painel-10' : t === 'tab' ? 'painel-seguinte' : t === 'tab-atras' ? 'painel-anterior' : e.foco && t === 'Enter' ? 'painel-ampliar' : e.foco && t === 'Esc' ? 'painel-largar' : null;
-        if (acao) { const { n, zoom } = painelSeguinte({ n: e.foco, zoom: e.zoom }, acao, paineisAVista({ estado: estadoDe(e), ...tamanho, comConsola: false })); return { ...e, foco: n, zoom, tecla: null }; }
+        const acao = /^[1-9]$/.test(t) ? `painel-${t}` : t === 'tab' ? 'painel-seguinte' : t === 'tab-atras' ? 'painel-anterior' : e.foco && t === 'Enter' ? 'painel-ampliar' : e.foco && t === 'Esc' ? 'painel-largar' : null;
+        if (acao) { const { n, zoom } = painelSeguinte({ n: e.foco, zoom: e.zoom }, acao, paineisAVista({ estado: estadoDe(e), ...tamanho })); return { ...e, foco: n, zoom, desloca: 0, tecla: null }; }
+        const passo = { cima: -1, baixo: 1, 'pagina-cima': -PAGINA, 'pagina-baixo': PAGINA }[t];
+        if (passo && ampliadoEm(e, tamanho)) { // R594 (D534): um painel ampliado que não cabe percorre-se, como na CLI
+            const { porVer, doFim } = porVerEm(e, tamanho);
+            if (porVer) return { ...e, desloca: Math.max(0, Math.min(porVer, (e.desloca ?? 0) + (doFim ? -passo : passo))) };
+        }
+        if (Math.abs(passo ?? 0) === PAGINA) return e;
     }
     const novo = motor.tecla(e, t);
     return novo.fase === 'detalhes' ? { ...novo, linha: Math.min(novo.linha, fundoDosDetalhes(resumoDaProposta(motor.linhasDaProposta(novo)), tamanho.colunas, tamanho.linhas)) } : novo;
@@ -114,7 +126,7 @@ export function toqueEm(e, x, y, tamanho) {
     if (e.fase === 'estado') {
         const id = regioes.filter(r => x + 1 >= r.x && x + 1 < r.x + r.largura && y + 1 >= r.y && y + 1 < r.y + r.altura) // as zonas da CLI contam a partir de 1, como o rato do terminal
             .at(-1)?.id ?? '', [tipo, valor] = id.split(':');
-        return tipo === 'painel' ? (Number(valor) === e.foco ? null : valor) : tipo === 'controlo' ? valor : tipo === 'alvo' ? id : /^[a-z/?]$/.test(id) ? id : null;
+        return tipo === 'painel' ? (Number(valor) !== e.foco ? valor : ampliadoEm(e, tamanho) ? (y > tamanho.linhas / 2 ? 'pagina-baixo' : 'pagina-cima') : null) : tipo === 'controlo' ? valor : tipo === 'alvo' ? id : /^[a-z/?]$/.test(id) ? id : null;
     }
     if (y >= linhas.findLastIndex(l => l.trim())) return teclaDoRodape(linha, x);
     if (e.fase === 'escolher') { const i = motor.UCS.findIndex(u => linha.includes(u.nome)); return i < 0 ? null : `uc:${i}`; }

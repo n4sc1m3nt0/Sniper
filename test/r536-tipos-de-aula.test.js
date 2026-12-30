@@ -81,4 +81,11 @@ test('536: o otimizar e o ensaio correm contra o mock com o config do iA, sem to
     assert.equal(ensaio.codigo, 0, ensaio.texto);
     assert.match(ensaio.texto, /TP1\): OK/);
     assert.match(ensaio.texto, /PL1\): OK/);
+    const { passos } = JSON.parse(fs.readFileSync(path.join(pasta, 'ao-vivo.json'), 'utf8')); // R594: o ensaio mede a abertura das páginas, e só ela
+    assert.deepEqual(Object.keys(passos.etapas), ['abrir']);
+    assert.ok(passos.etapas.abrir.ms > 0 && passos.etapas.abrir.respostas > 0 && passos.etapas.abrir.respostas <= passos.etapas.abrir.ms, JSON.stringify(passos));
+    fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify({ unidadesCurriculares: [{ nome: 'Cadeira que não existe', opcoes: ['TP1'] }, { nome: TIC, opcoes: ['TP99'] }] }));
+    const falha = /** @type {any} */ (await correr('testarFluxoSemelhante.js')); // R594: uma cadeira fora da lista ou uma turma que não está na página ficam falhadas no ecrã, e o ensaio segue
+    assert.match(falha.texto, /Cadeira que não existe: FALHOU/); assert.match(falha.texto, /TP99\): FALHOU/); assert.match(falha.texto, /Ensaiadas: 0 de 2; já inscritas \(não ensaiadas\): 0; falhas: 2/);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(pasta, 'ao-vivo.json'), 'utf8')).cadeiras.map((/** @type {any} */ c) => c.etapa), ['falhada', 'falhada']);
 });

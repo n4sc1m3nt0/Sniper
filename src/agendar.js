@@ -15,6 +15,7 @@ const { lerConfig } = require('./config');
 const { planearCiclos, executarCiclos } = require('./ciclos');
 const { adquirirLock, tomarSessao, agendadorAtivo, anotarFilhoDaSessao } = require('./lock');
 const { rodarLogSeGrande } = require('./rotacaoLog');
+const { contar } = require('./plural');
 const { anexarPrivado } = require('./escritaPrivada');
 const { criarEstadoAgendador, lerMotivoDaParagem } = require('./estadoAgendador');
 const { modoDeGravacao } = require('./modo');
@@ -57,6 +58,13 @@ function criarLog({ ficheiro = 'agendador.log', saida = () => {} } = {}) {
 const INTERVALO_DA_CONTAGEM_LONGE_MS = 30 * 60_000;
 const CONTAGEM_LONGE_A_PARTIR_DE_MS = 60 * 60_000;
 
+/** O que falta, para o registo: em minutos, ou em dias e horas quando é mais de um dia (R594, D533). @param {number} ms */
+function faltamPorExtenso(ms) {
+    const minutos = Math.floor(ms / 60_000), dias = Math.floor(minutos / 1440);
+    if (!dias) return `Faltam ${(ms / 60_000).toFixed(1)} minutos. A verificar de novo em 30s...`;
+    return `${dias === 1 ? 'Falta' : 'Faltam'} ${contar(dias, 'dia')} e ${Math.floor(minutos % 1440 / 60)}:${String(minutos % 60).padStart(2, '0')} h. A verificar de novo em 30s...`;
+}
+
 /**
  * R545 (D470): o relógio do computador salta quando o sistema o acerta. Com `aoSaltar` a espera mede outra vez o servidor e continua; sem ele, lança.
  * @param {Date} alvo
@@ -78,7 +86,7 @@ async function esperarAte(alvo, offsetServidorMs = 0, { agora = Date.now, monoto
         if (faltamMs > 60_000) {
             const longe = faltamMs > CONTAGEM_LONGE_A_PARTIR_DE_MS;
             if (!longe || monotonoInicio - ultimaLinhaMono >= INTERVALO_DA_CONTAGEM_LONGE_MS) {
-                log(`Faltam ${(faltamMs / 60000).toFixed(1)} minutos. A verificar de novo em 30s...`);
+                log(`${faltamPorExtenso(faltamMs)}`);
                 ultimaLinhaMono = monotonoInicio;
             }
             await dormir(30_000);
@@ -234,4 +242,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { ATRASO_MAXIMO_MS, INTERVALO_DA_CONTAGEM_LONGE_MS, esperarAte, carregarConfig, calcularAlvo, criarLog, libertarSessaoELock, avisarParagem, main };
+module.exports = { faltamPorExtenso, ATRASO_MAXIMO_MS, INTERVALO_DA_CONTAGEM_LONGE_MS, esperarAte, carregarConfig, calcularAlvo, criarLog, libertarSessaoELock, avisarParagem, main };

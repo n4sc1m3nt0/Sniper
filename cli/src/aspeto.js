@@ -28,6 +28,10 @@ export const CORES_DAS_UCS = Object.freeze(['#7CC4FF', '#B9A2FF', '#5FDCC4', '#F
 export const misturar = (cor, parte, com = ASPETO.fundo) => `#${[1, 3, 5].map(i => Math.round(parseInt(cor.slice(i, i + 2), 16) * parte + parseInt(com.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
 export const FUNDOS_DAS_UCS = Object.freeze(CORES_DAS_UCS.map(cor => misturar(cor, 0.2)));
 export const FUNDOS_EM_CURSO = Object.freeze(CORES_DAS_UCS.map(cor => misturar(cor, 0.42)));
+/** R594 (D532): na previsão, o tom de cada etapa (abrir, marcar, gravar, confirmar): os claros, do que já aconteceu; os escuros, do que se prevê. */
+const TONS_DA_PREVISAO = { feito: [0.5, 0.66, 0.82, 1], previsto: [0.2, 0.28, 0.36, 0.44] };
+export const tomDaEtapa = (cor, etapa, feito) => misturar(cor, TONS_DA_PREVISAO[feito ? 'feito' : 'previsto'][Math.max(0, etapa)]);
+export const FUNDOS_DA_PREVISAO = Object.freeze([...CORES_DAS_UCS, ASPETO.texto].flatMap(cor => [true, false].flatMap(feito => [0, 1, 2, 3].map(etapa => tomDaEtapa(cor, etapa, feito)))));
 
 /** O terminal faz 24 bits? Mesma regra das cores da CLI: `--cores`, NO_COLOR, FORCE_COLOR, COLORTERM. */
 export function terminalDe24Bits({ env = {}, cores } = {}) {

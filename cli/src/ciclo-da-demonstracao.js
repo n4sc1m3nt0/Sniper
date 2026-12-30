@@ -5,6 +5,7 @@ import { PREFERENCIAS_INICIAIS } from './preferencias-do-ia.js';
 import { DURACAO_MS, acontecimentos, animacaoEm, retratoDe } from './animacoes.js';
 import { DIA_H, HORA_H, PONTOS, UCS, CORRIDA, depois, estadoDaCli, guiao, propor, segundos } from './demonstracao.js';
 import { ARRANQUE_MS } from './arranque-dos-paineis.js';
+import { comHoras } from './fundo-de-exemplo.js';
 
 /** Ao fim deste tempo sem teclas, a demonstração recomeça. */
 export const ESPERA_DA_DEMONSTRACAO_MS = 30_000;
@@ -29,7 +30,7 @@ const CLOSEUPS = Object.freeze({
     registo: [6, 'Dois minutos antes, a última verificação', 'A sessão já está aberta no browser. Cada passo fica escrito, com a hora, para consultar depois.'],
     horaH: [1, 'A contagem final', 'O relógio está acertado pelo do servidor. À abertura, a primeira inscrição começa de imediato.'],
     planoB: [5, 'Sem vagas, entra o plano B', 'A turma escolhida da última cadeira esgotou. O sniper passa à alternativa seguinte no mesmo instante.'],
-    sequencia: [10, 'O tempo de cada inscrição', 'Da abertura à confirmação, cadeira a cadeira. Só conta como pronta a que aparece na lista do InforEstudante.'],
+    sequencia: [8, 'O tempo de cada inscrição', 'Da abertura à confirmação, cadeira a cadeira. Só conta como pronta a que aparece na lista do InforEstudante.'],
     confirmada: [4, 'O horário confirmado', 'As cinco cadeiras estão inscritas, cada uma na sua turma, e o horário fica completo.']
 });
 /** Um painel ampliado, com a explicação dele. */
@@ -208,8 +209,10 @@ function animar(estado, quadro, msDaApp) {
     let k = 0;
     const comVagas = c => ({ ...c, escolhas: c.escolhas.map(e => ({ ...e, vagasEm: `${DIA_H}T${em}.000Z`, vagas: vagasEm(e.vagas, instante, k++, agora), alternativasVagas: Object.fromEntries(Object.entries(e.alternativasVagas).map(([t, v]) => [t, vagasEm(v, instante, k++, agora)])) })) });
     const cadeiras = estado.painel.cadeiras.map(comVagas), registo = registoEm(ms);
-    return { ...estado, registo: noFim ? estado.registo : registo, consola: consolaDe(registo), selecionado: Math.max(0, estado.alvos.findIndex(a => a.etapa)),
-        alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), painel: { ...estado.painel, cadeiras, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao } } };
+    // o instante de agora na corrida, entre este quadro e o seguinte, para as barras da previsão crescerem sem saltos (R594)
+    const { indice } = momentoDoCiclo(ms), depois = cicloDaDemonstracao()[indice + 1]?.foto.ms, seu = quadro.foto.ms ?? 0, ate = INICIOS.get(cicloDaDemonstracao())[indice], corrida = depois > seu ? seu + (depois - seu) * (1 - (ate - ms) / quadro.dura) : seu;
+    return { ...estado, instante: Date.parse(estado.painel.agendador.horaH) + corrida, registo: noFim ? estado.registo : registo, consola: consolaDe(registo), selecionado: Math.max(0, estado.alvos.findIndex(a => a.etapa)),
+        alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), painel: { ...estado.painel, cadeiras, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao: { ...ligacao, amostras: comHoras(ligacao.amostras, estado.painel.em) } } } };
 }
 
 /**
@@ -236,7 +239,7 @@ function acontecimentosDoCiclo() {
     let antes = null, deAntes = /** @type {Quadro | null} */ (null);
     for (const inicio of [...instantes].sort((a, b) => a - b)) {
         const { quadro } = momentoDoCiclo(inicio), agora = retratoDe(semAnimacao(quadro, { ms: inicio }), quadro.zoom ? quadro.foco : 0);
-        const tecla = deAntes && quadro.foco && (quadro.foco !== deAntes.foco || quadro.zoom !== deAntes.zoom) ? String(quadro.foco % 10) : null;
+        const tecla = deAntes && quadro.foco && (quadro.foco !== deAntes.foco || quadro.zoom !== deAntes.zoom) ? String(quadro.foco) : null;
         achados.push(...[...acontecimentos(antes, agora), ...(tecla ? [{ tipo: 'tecla', chave: tecla }] : [])].map(a => ({ ...a, inicio })));
         antes = agora; deAntes = quadro;
     }

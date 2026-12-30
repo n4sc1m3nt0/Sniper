@@ -33,18 +33,18 @@ export function moldurasCertas(quadro, colunas, onde) {
         if (c === '╭' || c === '╮') { let b = y + 1; while (ls[b]?.[x] === '│') b++; assert.equal(ls[b]?.[x], c === '╭' ? '╰' : '╯', `${onde}: a borda que começa em ${x},${y} não fecha`); }
         if (c === '╰' || c === '╯') { let b = y - 1; while (ls[b]?.[x] === '│') b--; assert.equal(ls[b]?.[x], c === '╰' ? '╭' : '╮', `${onde}: a borda que acaba em ${x},${y} não tem início`); }
     }));
-    assert.ok(!/╭─[^╭╮]*…[^╭╮]*╮/u.test(quadro), `${onde}: um título cortado`);
+    assert.ok(!/╭─[^╭╮]*…[^╭╮]*╮/u.test(quadro), `${onde}: um título cortado ${/╭─[^╭╮]*…[^╭╮]*╮/u.exec(quadro)?.[0]}`);
     assert.ok(ls.every(l => l.length <= colunas), `${onde}: há linhas mais largas do que a janela`);
 }
 
 /** R568: todas as linhas com a largura do terminal, em cada tamanho e painel ampliado. @param {string[]} ids */
 export function linhasInteiras(ids) {
-    for (const [colunas, linhas] of TAMANHOS) for (const id of ids) for (const foco of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+    for (const [colunas, linhas] of TAMANHOS) for (const id of ids) for (const foco of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
         const ls = desenhar({ ...comPainel(id), ajudaDoIA: 'uma frase', porConfigurar: [{ nome: 'Conta', detalhe: 'carrega em c' }] }, { colunas, linhas, foco, zoom: foco > 0, consola: ['uma linha'] }).split('\n');
         assert.equal(ls.length, linhas);
         for (const l of ls) assert.equal([...l].length, colunas, `${id} ${colunas}×${linhas} painel ${foco}: «${l}»`);
         assert.match(ls.at(-1), foco ? /Tab painel seguinte.*Ctrl\+C sair/ : /Ctrl\+C sair/);
-        if (foco) { assert.match(ls.find(l => l.includes('╭')), new RegExp(`${foco % 10} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
+        if (foco) { assert.match(ls.find(l => l.includes('╭')), new RegExp(`${foco} ${NOMES_DOS_PAINEIS[foco]}`)); assert.equal(ls.filter(l => l.includes('╭')).length, 1, 'ampliado fica sozinho'); }
     }
 }
 

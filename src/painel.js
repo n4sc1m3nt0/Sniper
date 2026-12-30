@@ -7,13 +7,15 @@
  * vagas levam sempre a hora a que foram lidas. Um ficheiro que falta ou não se lê deixa a sua parte vazia; nunca lança.
  */
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { caminhoConfig, lerJson, momentosPorUC, perfisDaUC, validarConfig } = require('./config');
 const { planearCiclos } = require('./ciclos');
 const { caminhoEstadoAgendador } = require('./estadoAgendador');
 const { caminhoEstadoPadrao } = require('./estado');
 const { caminhoAoVivo, lerAoVivo } = require('./aoVivo');
-const { pastaDosRetratos, lerUltimoRetrato, maximosDeVagas } = require('./retratosGuardados');
+const { ordenarUCs } = require('./ordemDasUCs');
+const { pastaDosRetratos, lerUltimoRetrato, lerHistoricoDeVagas, maximosDeVagas } = require('./retratosGuardados');
 const { siglasDaProposta, linhasDasAulas, linhasDasQueAlternam } = require('./autopiloto');
 const { lerVerificacao } = require('./verificacaoDiaria');
 const { caminhoDasMedidas, lerMedidas } = require('./prontidaoEstado');
@@ -28,8 +30,10 @@ const VIVO_MS = 5000;
  *   fase: string, simulada: boolean, turma: string | null, motivo: string | null, atualizadoEm: string | null, etapa: string | null, etapaDesde: string | null, tempos: Record<string, string> }} CadeiraDoPainel
  * @typedef {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }} AulaDoPainel
  * @typedef {{ em: string, agendador: any | null, aoVivo: (import('./aoVivo').AoVivo & { ativo: boolean }) | null, cadeiras: CadeiraDoPainel[],
- *   semana: { aulas: AulaDoPainel[], alternam: { dia: string, a: string, b: string }[], semHorario: string[] }, aberturas: { em: string, cadeiras: string[] | null }[],
+ *   semana: { aulas: AulaDoPainel[], alternam: { dia: string, a: string, b: string }[], semHorario: string[] }, aberturas: { em: string, cadeiras: string[] | null }[], ordem: string[],
  *   leitura: { em: string, cadeiras: number, turmas: number } | null, verificacaoDiaria: ReturnType<typeof lerVerificacao> | null, medidas: Record<string, any>, configuracao: 'ok' | 'em-falta' | 'invalida' }} Painel
+ * @typedef {{ codigo: string, tipo: string | null, vagas: number | null, maxima: number | null, estado: string | null, horario: string | null, sala: string | null, docentes: string[], aulas: { dia: string, inicio: string, fim: string }[] }} TurmaDoFundo
+ * @typedef {{ turmas: Record<string, TurmaDoFundo[]>, leituras: { em: string, vagas: Record<string, number> }[], computador: ReturnType<typeof doComputador> }} Fundo `leituras`: `cadeira|turma` → vagas
  */
 
 /** Lê outra vez só quando o ficheiro muda. @template T @param {(caminho: string) => T} ler */
@@ -52,19 +56,35 @@ const lerObjeto = caminho => {
 /** A sala de uma turma, do título das aulas dela no feed («ALGATP2(DEI - C5.4)»). @param {any} turma @returns {string | null} */
 const salaDe = turma => turma?.eventos?.map((/** @type {any} */ ev) => (/\(([^()]+)\)\s*$/.exec(String(ev?.titulo ?? '')) ?? [])[1]?.trim()).find(Boolean) ?? null;
 
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/** As aulas de uma turma numa semana, sem as repetir. @param {any} turma @returns {{ dia: string, inicio: string, fim: string }[]} */
+function aulasDaTurma(turma) {
+    const aulas = new Map();
+    for (const ev of turma?.eventos ?? []) {
+        const [dia, inicio] = String(ev?.inicioStr ?? '').split(/[ T]/), fim = String(ev?.fimStr ?? '').split(/[ T]/)[1];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^\d{2}:\d{2}/.test(inicio ?? '') || !/^\d{2}:\d{2}/.test(fim ?? '')) continue;
+        const d = new Date(`${dia}T12:00:00Z`).getUTCDay(), aula = { dia: DIAS[d], inicio: inicio.slice(0, 5), fim: fim.slice(0, 5) };
+        aulas.set(`${(d + 6) % 7}${aula.inicio}${aula.fim}`, aula);
+    }
+    return [...aulas].sort(([a], [b]) => a.localeCompare(b)).map(([, aula]) => aula);
+}
+
+/** Factos do computador para o painel da Prontidão: nem o nome dele, nem o do utilizador. */
+const doComputador = () => ({ sistema: { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }[/** @type {string} */ (process.platform)] ?? process.platform, arquitetura: process.arch, node: process.versions.node, processadores: os.cpus().length, carga: os.loadavg()[0], memoriaTotal: os.totalmem(), ligadoHaMs: Math.round(os.uptime() * 1000) });
+
 /** @param {string} linha «AULA dia início fim fixa sigla código» @returns {AulaDoPainel} */
 const aulaDe = linha => { const [, dia, inicio, fim, fixa, ...rotulo] = linha.split(' '); return { dia, inicio, fim, fixa: fixa === '1', rotulo: rotulo.join(' ') }; };
 
 /**
  * Devolve o leitor: chama-se as vezes que se quiser, e só volta a ler o que mudou.
  * @param {{ raiz?: string, env?: Record<string, string | undefined>, agora?: () => Date, verificacao?: () => ReturnType<typeof lerVerificacao> }} [opcoes]
- * @returns {() => Painel}
+ * @returns {(() => Painel) & { fundo: () => Fundo }} `fundo` (R594, D534): o que só um painel ampliado mostra; lê-se à parte, para o ecrã principal não pagar por isso
  */
 function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => new Date(), verificacao } = {}) {
     const naRaiz = (/** @type {string} */ c) => path.resolve(raiz, path.relative(process.cwd(), path.resolve(c)));
     const caminhos = { config: naRaiz(caminhoConfig(env)), estado: naRaiz(caminhoEstadoPadrao(env)), agendador: naRaiz(caminhoEstadoAgendador(env)), aoVivo: naRaiz(caminhoAoVivo(env)), retratos: pastaDosRetratos(env, raiz), medidas: caminhoDasMedidas(raiz) };
     const daConfig = comMemoria(caminho => {
-        if (!fs.existsSync(caminho)) return { situacao: /** @type {const} */ ('em-falta'), ucs: /** @type {any[]} */ ([]), aberturas: [] };
+        if (!fs.existsSync(caminho)) return { situacao: /** @type {const} */ ('em-falta'), ucs: /** @type {any[]} */ ([]), ordem: /** @type {string[]} */ ([]), aberturas: [] };
         try {
             const config = validarConfig(lerJson(fs.readFileSync(caminho, 'utf8')));
             const momentos = momentosPorUC(config);
@@ -75,14 +95,16 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
                 ucs: config.unidadesCurriculares.map((/** @type {any} */ uc, /** @type {number} */ i) => ({
                     nome: uc.nome, grupos: perfisDaUC(uc), abertura: ciclos.find(c => !c.ucs || c.ucs.includes(momentos[i].nome))?.alvo.toISOString() ?? null
                 })),
+                ordem: ordenarUCs(config.unidadesCurriculares, config.ordemDasUCs).map((/** @type {any} */ uc) => uc.nome),
                 aberturas: ciclos.map(c => ({ em: c.alvo.toISOString(), cadeiras: c.ucs }))
             };
-        } catch { return { situacao: /** @type {const} */ ('invalida'), ucs: [], aberturas: [] }; }
+        } catch { return { situacao: /** @type {const} */ ('invalida'), ucs: [], ordem: [], aberturas: [] }; }
     });
     const doRetrato = comMemoria(caminho => {
         const { retrato } = lerUltimoRetrato({ pasta: path.dirname(caminho) });
         try { return retrato ? { retrato, maximos: maximosDeVagas({ pasta: path.dirname(caminho) }), em: fs.statSync(caminho).mtime.toISOString() } : null; } catch { return null; }
     });
+    const doHistorico = comMemoria(caminho => lerHistoricoDeVagas({ pasta: path.dirname(caminho) }));
     const doEstado = comMemoria(caminho => { const ucs = lerObjeto(caminho)?.ucs; return ucs && typeof ucs === 'object' ? ucs : {}; });
     const doAgendador = comMemoria(lerObjeto);
     const asMedidas = comMemoria(caminho => { try { return lerMedidas(caminho); } catch { return {}; } });
@@ -93,7 +115,7 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
     /** @type {{ em: number, valor: ReturnType<typeof lerVerificacao> | null }} */
     let daVerificacao = { em: -Infinity, valor: null };
 
-    return () => {
+    const ler = () => {
         const quando = agora();
         const { valor: config, marca: m1 } = daConfig(caminhos.config);
         const { valor: leitura, marca: m2 } = doRetrato(path.join(caminhos.retratos, 'ultimo.json'));
@@ -165,7 +187,7 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
             agendador: doAgendador(caminhos.agendador).valor,
             aoVivo: vivo ? { ...vivo, ativo } : null,
             configuracao: config.situacao,
-            aberturas: config.aberturas,
+            aberturas: config.aberturas, ordem: config.ordem,
             cadeiras: config.ucs.map((/** @type {any} */ uc) => {
                 const doSite = doRetratoDe(uc.nome), r = estado[uc.nome];
                 const vagas = vagasDe(doSite, uc.nome);
@@ -186,6 +208,24 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
             medidas: asMedidas(caminhos.medidas).valor
         };
     };
+    /** @returns {Fundo} */
+    const fundo = () => {
+        const { valor: config } = daConfig(caminhos.config), ultimo = path.join(caminhos.retratos, 'ultimo.json'), { valor: leitura } = doRetrato(ultimo);
+        /** @type {Fundo['turmas']} */ const turmas = {};
+        const nomes = new Map();
+        for (const uc of config.ucs) {
+            const doSite = leitura?.retrato.ucs.find((/** @type {any} */ u) => u.nome === uc.nome);
+            if (!doSite) continue;
+            nomes.set(doSite.codigo, uc.nome);
+            turmas[uc.nome] = (doSite.turmas ?? []).map((/** @type {any} */ t) => ({
+                codigo: t.codigo, tipo: t.tipo ?? null, vagas: Number.isFinite(t.vagas) ? t.vagas : null, maxima: leitura?.maximos.get(`${doSite.codigo}|${t.codigo}`) ?? null, estado: t.estado ?? null,
+                horario: t.horario ?? null, sala: salaDe(t), docentes: Array.isArray(t.docentes) ? t.docentes.map(String) : [], aulas: aulasDaTurma(t)
+            }));
+        }
+        const leituras = doHistorico(ultimo).valor.map(l => ({ em: l.em, vagas: Object.fromEntries(Object.entries(l.vagas).flatMap(([chave, n]) => { const i = chave.indexOf('|'), nome = nomes.get(chave.slice(0, i)); return nome ? [[`${nome}${chave.slice(i)}`, n]] : []; })) }));
+        return { turmas, leituras, computador: doComputador() };
+    };
+    return Object.assign(ler, { fundo });
 }
 
 module.exports = { criarPainel, VIVO_MS };

@@ -40,6 +40,24 @@ function contagem(ms) {
     return s >= 86400 ? `${Math.floor(s / 86400)}d ${resto}` : resto;
 }
 
+/** R594 (D533): o ano só se escreve quando a data está longe o bastante para se confundir com a deste ano. */
+const COM_ANO_MS = 300 * 86_400_000;
+const diaDaHoraH = (d, agora, fuso) => (d.getTime() - agora.getTime() > COM_ANO_MS ? diaCompleto(d, fuso) : diaMes(d, fuso));
+
+/** «às 15:46:00»; noutro dia, «em 13/02 às 13:12». */
+const quandoE = (d, agora, fuso) => (diaCompleto(d, fuso) === diaCompleto(agora, fuso) ? `às ${hms(d, fuso)}` : `em ${diaDaHoraH(d, agora, fuso)} às ${hm(d, fuso)}`);
+
+/** R594 (D533): o tempo que falta em meses e dias do calendário ou, a menos de um mês, em semanas e dias; a menos de uma semana, nada. @param {Date} agora @param {Date} horaH @param {string} [fuso] */
+export function porExtenso(agora, horaH, fuso) {
+    const noRelogio = d => { const [dia, mes, ano] = diaCompleto(d, fuso).split('/').map(Number), [h, m, s] = hms(d, fuso).split(':').map(Number); return { dia, mes: mes - 1, ano, h, m, s, ms: Date.UTC(ano, mes - 1, dia, h, m, s) }; };
+    const de = noRelogio(agora), ate = noRelogio(horaH).ms, DIA = 86_400_000, n = (q, um, muitos) => (q ? [`${q} ${q === 1 ? um : muitos}`] : []);
+    const maisMeses = k => { const ultimo = new Date(Date.UTC(de.ano, de.mes + k + 1, 0)).getUTCDate(); return Date.UTC(de.ano, de.mes + k, Math.min(de.dia, ultimo), de.h, de.m, de.s); };
+    let meses = 0;
+    while (maisMeses(meses + 1) <= ate) meses++;
+    const dias = Math.floor((ate - maisMeses(meses)) / DIA);
+    return (meses ? [...n(meses, 'mês', 'meses'), ...n(dias, 'dia', 'dias')] : dias >= 7 ? [...n(Math.floor(dias / 7), 'semana', 'semanas'), ...n(dias % 7, 'dia', 'dias')] : []).join(' e ');
+}
+
 /**
  * O PID existe e é o agendador? `kill(pid, 0)` não envia sinal nenhum. `desde` é o último `atualizadoEm` (o agendador estava vivo nesse instante):
  * um PID vivo que arrancou depois dele é outro processo, que herdou o número (C3, R259). Folga de 2 s (o `ps` trunca ao segundo). Falha fechado
@@ -179,6 +197,9 @@ function daCorridaEmCurso(linhas, pid) {
     return inicio >= 0 ? linhas.slice(inicio) : linhas;
 }
 
+/** R594 (D532): o registo da corrida em curso a partir das linhas que o leitor do `agendador.log` já trouxe, quatro vezes por segundo. @param {string[]} linhas @param {string} [fuso] */
+export const registoAoVivo = (linhas, fuso) => daCorridaEmCurso(linhas, null).slice(-40).map(l => linhaDoRegisto(l.slice(0, 400), fuso));
+
 /**
  * O estado do ecrã a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
  * `agendadorVivo`: o lock lido pelo núcleo (`agendadorAtivo`); só conta quando não há estado legível (R472).
@@ -195,7 +216,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         const faltaConfig = horaHDoConfig ? horaHDoConfig.getTime() - agora.getTime() : NaN;
         const doConfig = faltaConfig > 0 ? /** @type {Date} */ (horaHDoConfig) : null;
         const horaDoConfig = doConfig ? {
-            horaH: hm(doConfig, fuso), diaH: diaCompleto(doConfig, fuso) === diaCompleto(agora, fuso) ? 'hoje' : diaMes(doConfig, fuso), contador: `T-${contagem(faltaConfig)}`
+            horaH: hm(doConfig, fuso), diaH: diaCompleto(doConfig, fuso) === diaCompleto(agora, fuso) ? 'hoje' : diaDaHoraH(doConfig, agora, fuso), extenso: porExtenso(agora, doConfig, fuso), contador: `T-${contagem(faltaConfig)}`
         } : { diaH: 'hoje' };
         // R472 (decisão 2 da R471): sem estado mas com um agendador vivo (lock com PID a correr, ou o log escrito há pouco), o ecrã não pode dizer
         // «sem corrida em curso» com a CONSOLA a mostrar as linhas dele: é um agendador de uma versão que não escreve o estado.
@@ -230,7 +251,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
     const seguinte = (agendador.pontos.length ? agendador.pontos : PONTOS.map(([nome]) => ({ nome, feito: false }))).find(p => !p.feito); // R571: antes do primeiro ponto o agendador ainda não os escreveu, mas estão por fazer
     const ponto = seguinte && PONTOS.find(([nome]) => nome === seguinte.nome);
     let veredicto;
-    let situacao = ['A aguardar a abertura', ponto && horaH ? `próximo ponto: ${seguinte.nome} às ${hms(new Date(horaH.getTime() - ponto[1]), fuso)}` : 'sem mais pontos de controlo'];
+    let situacao = ['A aguardar a abertura', ponto && horaH ? `próximo ponto: ${seguinte.nome} ${quandoE(new Date(horaH.getTime() - ponto[1]), agora, fuso)}` : 'sem mais pontos de controlo'];
     if (parado) {
         const causa = morto ? 'O processo do agendador já não existe.' : 'O agendador parou.';
         veredicto = { selo: { tom: 'vermelho', texto: 'PARADO' }, titulo: 'Agendador parado', subtitulo: agendador.motivo || `${causa} ${falta !== null && falta > 0 ? 'Ninguém vai inscrever à hora H; volta a arrancá-lo.' : 'Vê o registo.'}` };
@@ -267,7 +288,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
         : falta === null ? '' : falta > 0 ? `T-${contagem(falta)}` : `H+${contagem(-falta)}`;
     const atencao = lista.findIndex(a => a.cat === 'falhada' || a.cat === 'incerta');
     return {
-        ...comum, id: 'real', botACorrer: ATIVAS.includes(fase) && !parado, modo, horaH: horaH ? hm(horaH, fuso) : '--:--', diaH: horaH && diaCompleto(horaH, fuso) !== diaCompleto(agora, fuso) ? diaMes(horaH, fuso) : 'hoje',
+        ...comum, id: 'real', botACorrer: ATIVAS.includes(fase) && !parado, modo, horaH: horaH ? hm(horaH, fuso) : '--:--', diaH: horaH && diaCompleto(horaH, fuso) !== diaCompleto(agora, fuso) ? diaDaHoraH(horaH, agora, fuso) : 'hoje', extenso: falta !== null && falta > 0 ? porExtenso(agora, horaH, fuso) : '',
         janela: fase === 'inscrever' || (ATIVAS.includes(fase) && !parado && falta !== null && falta > 0 && falta <= JANELA_MS),
         selecionado: lista.length ? Math.max(0, atencao) : null, prontidao, ...veredicto, contador,
         contagem: lista.length ? `${lista.filter(a => a.cat === 'confirmada' || a.cat === 'simulada').length}/${lista.length}` : '',
@@ -306,5 +327,6 @@ export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto 
 export function limparPainel(ler) {
     const limpar = v => (typeof v === 'string' ? v.replace(CONTROLO, ' ') : Array.isArray(v) ? v.map(limpar)
         : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [limpar(k), limpar(x)])) : v);
-    return () => limpar(ler());
+    const { fundo } = /** @type {any} */ (ler);
+    return Object.assign(() => limpar(ler()), fundo ? { fundo: () => limpar(fundo()) } : {}); // R594: os textos do fundo vêm do mesmo sítio
 }

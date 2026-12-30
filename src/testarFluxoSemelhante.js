@@ -40,6 +40,7 @@ const {
     entrarNaPaginaDaUC,
     garantirNaListaDeInscricoes
 } = require('./nucleo');
+const { acompanhar, vivo } = require('./aoVivo');
 const { linhaEDaTurma, estadoDaTurmaAlvo, resultadoDaUc } = require('./ensaioEstado');
 
 const HEADLESS = process.env.HEADLESS === 'true';
@@ -244,7 +245,7 @@ async function main() {
         ? await browser.newContext({ storageState: 'auth.json' })
         : await browser.newContext();
 
-    const page = await context.newPage();
+    const page = acompanhar(await context.newPage(), 'ensaio', { cadeiras: config.unidadesCurriculares.map((/** @type {any} */ uc) => uc.nome), baseUrl: BASE_URL }); // R594: vê-se ao vivo, e mede quanto demora a abrir cada página
     page.on('dialog', async dialog => {
         log(`  Pop-up do browser detetado: "${dialog.message()}" — a aceitar automaticamente.`);
         await dialog.accept().catch(() => {});
@@ -263,7 +264,9 @@ async function main() {
         try {
             await garantirNaListaDeInscricoes(page, log);
 
+            vivo.etapa(uc.nome, 'abrir');
             if (!(await entrarNaPaginaDaUC(page, uc))) {
+                vivo.etapa(uc.nome, 'falhada');
                 log(`  [${uc.nome}] UC fora da lista — a saltar.`);
                 resultados.push({ uc: uc.nome, estado: 'falhou', ok: false, motivo: 'UC não encontrada' });
                 continue;
@@ -271,7 +274,10 @@ async function main() {
 
             /** @type {[string, import('./ensaioEstado').EstadoAlvo][]} */
             const estados = [];
+            vivo.etapa(uc.nome, 'marcar');
             for (const alvo of alvosDoEnsaio(uc)) estados.push([alvo, await ensaiarSelecaoNaUC(page, uc, alvo, log)]);
+
+            vivo.etapa(uc.nome, estados.some(([, e]) => e === 'ausente') ? 'falhada' : 'simulada');
 
             // Testa exatamente o mesmo "voltar" que o bot real usa entre UCs.
             await garantirNaListaDeInscricoes(page, log);
@@ -279,6 +285,7 @@ async function main() {
 
             for (const [alvo, estado] of estados) resultados.push({ uc: `${uc.nome} (${alvo})`, ...resultadoDaUc(estado, voltouBem) });
         } catch (err) {
+            vivo.etapa(uc.nome, 'falhada');
             log(`  [${uc.nome}] ERRO: ${/** @type {Error} */ (err).message}`);
             await guardarScreenshot(page, `teste-fluxo-${uc.nome}-ERRO`).catch(() => {});
             resultados.push({ uc: uc.nome, estado: 'falhou', ok: false, motivo: `erro: ${/** @type {Error} */ (err).message}` });
@@ -293,6 +300,7 @@ async function main() {
     const jaInscritas = resultados.filter(r => r.estado === 'ja-inscrito').length;
     log(`  Ensaiadas: ${ensaiadas} de ${resultados.length}; já inscritas (não ensaiadas): ${jaInscritas}; falhas: ${resultados.length - ensaiadas - jaInscritas}.`);
 
+    vivo.terminar();
     await browser.close();
 }
 
