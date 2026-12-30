@@ -11,6 +11,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Dados novos:** a evolução da resposta do site, o tempo total com outra resposta do site, os tempos livres, as mudanças de sala, as vagas previstas à hora H, a duração de cada ponto de controlo e as linhas por minuto do registo.
 - **Corrido:** verificação completa numa cópia limpa (903 etapas), 2010 testes da CLI, a cobertura por ficheiro, os painéis ampliados em nove tamanhos de janela e em todos os estados sem um corte, a demonstração do site num browser e 20 mutantes, todos apanhados (seis só depois de testes novos).
 - **Cobertura:** desce o mínimo de ramos cobertos de `animacoes.js` (77 para 66), `ciclo-da-demonstracao.js` (159 para 157), `ecra-estado.js` (272 para 257) e `paineis-ampliados.js` (848 para 821), porque saiu código deles.
+- **Corrigido, o CI:** um teste dos painéis ampliados media com um tempo fixo e falhava num computador lento; agora espera que o painel feche.
 - **Não corrido:** o aspeto numa janela verdadeira do Terminal.app (visto numa simulação dele).
 
 ## Round 594 — painéis ampliados com informação completa, a sequência prevista e contagens longas (v2.1.0-beta.594)
