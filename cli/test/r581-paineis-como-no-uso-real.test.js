@@ -24,7 +24,7 @@ const ecra = (ms, colunas, linhas) => { const q = quadroEm(ms); return renderToS
 const CENAS = ['arranque', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado'].map(cena => { const dela = CICLO.map((q, i) => (q.cena === cena ? i : -1)).filter(i => i >= 0); return [cena, INICIOS[dela[Math.floor(dela.length * 0.7)]] + 10]; });
 
 /** R585 (D520): os painéis só recebem dados quando há uma causa; a ligação tem-na sempre, e à abertura mudam todos os que contam a inscrição. */
-for (const [n, cenas] of [[3, CENAS.slice(0, 5)], ...[4, 5, 6, 8, 9, 10].map(n => [n, [CENAS[4]]])]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos quando há o que mostrar`, () => {
+for (const [n, cenas] of [[3, CENAS.slice(1, 5)] /* R592: no arranque o gráfico é um ponteiro, e as respostas de exemplo não mudam */, ...[4, 5, 6, 8, 9, 10].map(n => [n, [CENAS[4]]])]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos quando há o que mostrar`, () => {
     for (const [cena] of cenas) {
         const de = INICIOS[CICLO.findIndex(q => q.cena === cena)], vistos = new Set([0, 1, 2, 3, 4].map(k => semCor(painel(n, de + 100 + k * 350)))); // logo depois de a cena começar
         assert.ok(vistos.size >= 2, `${cena}: ${vistos.size} imagens diferentes em 5`);

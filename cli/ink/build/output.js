@@ -29,9 +29,6 @@ const intersectClips = (outer, inner) => {
         y2: intersectBound(outer.y2, inner.y2, Math.min),
     };
 };
-// SNIPER (R591): uma linha já pronta: só espaços e molduras (uma coluna cada), com cores de 24 bits, e as cores fechadas no fim. Uma expressão fechada: o resto segue o caminho de sempre.
-const READY_LINE = /^(?:(?:\u{1B}\[[34]8;2;\d{1,3};\d{1,3};\d{1,3}(?:;48;2;\d{1,3};\d{1,3};\d{1,3})?m)[ ─│╭╮╰╯]+)+\u{1B}\[39;49m$/u;
-const SGR = /\u{1B}\[[\d;]*m/gu;
 class OutputCaches {
     // SNIPER (R582): guardam-se de uma imagem para a seguinte, por isso têm limite.
     widths = new QuickLRU({ maxSize: 4096 });
@@ -225,9 +222,7 @@ export default class Output {
         const key = `${this.width}\u{0}${writes.join('\u{0}')}`;
         let row = this.caches.rows.get(key);
         if (row === undefined) {
-            // SNIPER (R591): o screensaver muda milhares de cores por imagem; a linha dele ocupa a largura toda e já vem pronta, por isso não se desmonta para a montar igual.
-            const ready = writes.length === 2 && writes[0] === 0 && READY_LINE.test(writes[1]) && writes[1].replace(SGR, '').length === this.width;
-            row = ready ? writes[1] : this.composeRow(writes);
+            row = this.composeRow(writes);
             this.caches.rows.set(key, row);
         }
         return row;

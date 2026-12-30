@@ -137,12 +137,12 @@ let tempos = null;
 /** A resposta de exemplo do instante `ms`: estável, com um pico quando as inscrições abrem. */
 function respostaEm(ms) {
     tempos ??= { abertura: duraAte('inscricoes'), resultado: duraAte('resultado') };
-    const k = ms / RESPOSTA_A_CADA_MS, desde = ms - tempos.abertura;
-    return Math.round(84 + 16 * Math.sin(k * 0.7) + 9 * Math.sin(k * 1.9) + (desde >= 0 ? 620 * Math.exp(-desde / 1600) : 0));
+    const k = 4 * Math.floor(ms / RESPOSTA_A_CADA_MS / 4) /* quatro respostas seguidas iguais: nenhuma barra sobe e desce num instante */, desde = ms - tempos.abertura;
+    return Math.round(84 + 26 * Math.sin(k * 0.16) + 10 * Math.sin(k * 0.05) + /* devagar: uma ligação estável, com ondas largas */ (desde >= 0 ? 620 * Math.exp(-Math.max(0, desde - 480) / 1600) /* o cimo dura quatro respostas */ : 0));
 }
 
 /** A ligação do instante `ms`: as últimas respostas e a parte do caminho que a mais nova já fez, para o gráfico deslizar sempre à mesma velocidade. */
-const ligacaoEm = (ligacao, ms) => ligacaoCom(ligacao, ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), n => respostaEm(n * RESPOSTA_A_CADA_MS));
+const ligacaoEm = (ligacao, ms) => ligacaoCom(ligacao, Math.max(ARRANQUE_MS, ms) /* na sequência de arranque o gráfico assenta em respostas que não mudam */ % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), n => respostaEm(n * RESPOSTA_A_CADA_MS));
 /** As respostas que já chegaram ao fim de `ms`, com `resposta(n)` a dizer quanto demorou a n-ésima. Serve também o screensaver (R584). @param {any} ligacao @param {number} ms @param {(n: number) => number} resposta */
 function ligacaoCom(ligacao, ms, resposta) {
     const onde = ms / RESPOSTA_A_CADA_MS, ultima = Math.floor(onde) + 1, primeira = Math.max(-ANTES_DO_CICLO, ultima - A_VISTA + 1);

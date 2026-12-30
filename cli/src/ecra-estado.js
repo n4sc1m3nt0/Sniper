@@ -237,7 +237,7 @@ export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: 
     return h(TeclaAcesaContext.Provider, { value: (aLigar ? estado : recebido).animacao?.tecla ?? daApp }, h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota: aLigar ? '' : nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, luzes: aLigar ? luzesEm(arranque, filas.flat().map(p => p.n)) : undefined }),
+        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, luzes: aLigar ? luzesEm(arranque, filas.flat().map(p => p.n)) : estado.animacao.luzes }),
             aCaminho ? h(Moldura, { key: 'moldura', ...aCaminho, filas, colunas, altura: filas.reduce((n, f) => n + f[0].altura, 0) }) : null),
         ...explicacao,
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco

@@ -25,15 +25,15 @@ const cru = (estado, colunas, linhas, props = {}) => renderToString(h(EcraEstado
 const vaziasNoFim = p => { let k = 0; while (k < p.linhas.length && !p.linhas.at(-1 - k).trim()) k++; return k; };
 
 test('573: o gráfico passa pelas respostas medidas, sem médias, e a escala começa no zero', () => {
-    const altura = (linhas, coluna) => linhas.reduce((n, l) => n + ([...l][coluna] === ' ' ? 0 : ([...l][coluna].codePointAt(0) & 0xFF).toString(2).replace(/0/g, '').length), 0) / 2;
+    const altura = (linhas, coluna) => linhas.filter(l => [...l][coluna] === '█').length;
     const estavel = curva(Array(30).fill(80), 20, 5), pico = curva([...Array(29).fill(80), 160], 20, 5);
     assert.equal(estavel.maximo, 100); assert.equal(pico.maximo, 200, 'o pico conta inteiro');
-    assert.ok(Array.from({ length: 20 }, (_, x) => altura(estavel.linhas, x)).every(n => n === 16), 'oitenta em cem são dezasseis pontos em vinte');
-    assert.ok(altura(pico.linhas, 19) >= 15, `a última coluna chega ao pico: ${altura(pico.linhas, 19)}`); assert.equal(altura(pico.linhas, 5), 8);
-    const dois = curva([50, 100, 50, 100, 50], 8, 5); // entre duas respostas nunca passa da maior nem desce da menor
-    assert.ok(Array.from({ length: 8 }, (_, x) => altura(dois.linhas, x)).every(n => n >= Math.floor(50 / dois.maximo * 20) && n <= Math.ceil(100 / dois.maximo * 20)));
-    const sobe = curva([20, 100], 20, 5), alturas = Array.from({ length: 20 }, (_, x) => altura(sobe.linhas, x)), topo = 100 / sobe.maximo * 20;
-    assert.ok(alturas.every((n, x) => n <= Math.round(topo) && (!x || n >= alturas[x - 1])) && alturas.filter(n => n >= Math.round(topo) - 0.5).length <= 6, `sobe devagar até ao valor medido, sem o passar: ${alturas}`);
+    assert.ok(Array.from({ length: 20 }, (_, x) => altura(estavel.linhas, x)).every((n, x) => n === (x % 2 ? 4 : 0)), 'oitenta em cem são quatro linhas em cinco');
+    assert.equal(altura(pico.linhas, 19), 4, 'a última barra é o pico'); assert.equal(altura(pico.linhas, 17), 2, 'e só ela');
+    // cada barra é uma resposta medida, por ordem, com a mais recente à direita
+    const medidas = [310, 40, 220, 95, 180, 400, 60], c = curva(medidas, 10, 6); assert.deepEqual(c.tempos.filter((_, x) => x % 2), medidas.slice(-5));
+    const sobe = curva([20, 100], 20, 5), alturas = Array.from({ length: 10 }, (_, x) => altura(sobe.linhas, x * 2 + 1)); // com poucas, passa de uma para a outra sem a ultrapassar
+    assert.ok(alturas.every((n, x) => n <= Math.round(100 / sobe.maximo * 5) && (!x || n >= alturas[x - 1])), `${alturas}`);
     assert.deepEqual([[10], [95], [96], [150], [390], [2400]].map(topoDaEscala), [100, 100, 150, 200, 500, 3000]);
     assert.equal(curva([], 5, 2).maximo, null);
 });

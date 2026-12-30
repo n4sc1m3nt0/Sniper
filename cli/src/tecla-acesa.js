@@ -6,10 +6,10 @@ import { ASPETO as T } from './aspeto.js';
 import { DURACAO_MS } from './animacoes.js';
 import { useTeclas } from './saida.js';
 
-export const TeclaAcesaContext = createContext(/** @type {string | null} */ (null));
+export const TeclaAcesaContext = createContext(/** @type {string | null | Set<string>} */ (null));
 const GRUPOS = [['1-7', /^[1-7]$/], ['0-9', /^[0-9]$/], ['↑↓', /^[↑↓]$/], ['←→', /^[←→]$/]];
-/** Se a tecla escrita no ecrã é a que se carregou. @param {string} escrita @param {string | null} premida */
-export const estaAcesa = (escrita, premida) => premida !== null && (escrita === premida || GRUPOS.some(([nome, quais]) => nome === escrita && /** @type {RegExp} */ (quais).test(premida)));
+/** Se a tecla escrita no ecrã é a que se carregou. @param {string} escrita @param {string | null | Set<string>} premida */
+export const estaAcesa = (escrita, premida) => (premida instanceof Set ? premida.has(escrita) /* R592: no arranque acendem-se todas */ : premida !== null && (escrita === premida || GRUPOS.some(([nome, quais]) => nome === escrita && /** @type {RegExp} */ (quais).test(premida))));
 
 /** O nome de uma tecla como se escreve no ecrã. @param {string} tecla @param {any} chave */
 export const nomeDaPremida = (tecla, chave) => (chave.return ? 'Enter' : chave.escape ? 'Esc' : chave.tab ? 'Tab' : chave.upArrow ? '↑' : chave.downArrow ? '↓' : chave.leftArrow ? '←' : chave.rightArrow ? '→' : tecla === ' ' ? 'Espaço' : tecla);

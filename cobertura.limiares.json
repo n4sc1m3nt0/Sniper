@@ -296,11 +296,6 @@
       "ramos": 92.4,
       "ramosCobertos": 61
     },
-    "cli/src/luzes.js": {
-      "linhas": 100,
-      "ramos": 100,
-      "ramosCobertos": 69
-    },
     "cli/src/mapa-ecras.js": {
       "linhas": 100,
       "ramos": 100,
@@ -310,6 +305,11 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 12
+    },
+    "cli/src/mostrador.js": {
+      "linhas": 100,
+      "ramos": 98.6,
+      "ramosCobertos": 145
     },
     "cli/src/movimento.js": {
       "linhas": 100,

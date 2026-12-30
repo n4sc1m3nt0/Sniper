@@ -57,11 +57,11 @@ test('578: uma resposta nova chega ao lugar em menos de 0,3 s, sem saltos, mesmo
     a.unmount();
     assert.ok(posicoes.every((p, i) => !i || p >= posicoes[i - 1] - 1e-9), 'nunca anda para trás');
     assert.equal(posicoes.at(-1), 22);
-    assert.ok(new Set(posicoes).size >= 5, `${posicoes}`);
+    assert.ok(new Set(posicoes).size >= 3, `${posicoes}`);
     assert.ok(chegouEm - ultimo < 450, `${chegouEm - ultimo} ms`);
 });
 
-test('578: a curva desliza sem saltos quando passa de uma resposta para a seguinte, também na escala', () => {
+test('578: a meio de uma chegada, o gráfico é sempre o de um número certo de respostas, também na escala', () => {
     const v = [...Array(39).fill(80), 700, 80, 80], t = c => c.linhas.join('\n');
     for (const n of [1, 2]) assert.equal(t(curva(v, 20, 4, { novas: n + 1, parte: 1 / (n + 1) })), t(curva(v, 20, 4, { novas: n, parte: 0 })), String(n));
 });
@@ -86,9 +86,9 @@ test('578: o canal escreve o que viu em 50 ms', () => {
 
 const CICLO = cicloDaDemonstracao(), TOTAL = CICLO.reduce((n, q) => n + q.dura, 0);
 
-test('578: a demonstração é contínua: em cada imagem o gráfico andou, do princípio ao fim do ciclo', () => {
-    const grafico = ms => { const m = momentoDoCiclo(ms); return semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(m.quadro, { ms }), colunas: 120, linhas: 36, foco: 3, zoom: true }), { columns: 120 })).replace(/[^\u2801-\u28FF\n]/gu, ''); };
-    for (let ms = 3000; ms < TOTAL - 200; ms += 2900) assert.notEqual(grafico(ms), grafico(ms + 102), `parado aos ${ms} ms`);
+test('578: a demonstração é contínua: o gráfico está sempre a andar, do princípio ao fim do ciclo', () => {
+    const grafico = (ms, colunas, linhas) => { const l = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }).painel.aoVivo.ligacao; return curva(l.amostras.map(a => a.ms), colunas, linhas, l.chegada).linhas.join('\n'); };
+    for (const [colunas, linhas, pausa] of [[39, 6, 1000]] /* R592: um gráfico estável fica quieto enquanto as respostas são iguais */) for (let ms = 3000; ms < TOTAL - pausa; ms += 2900) assert.ok(Array.from({ length: Math.ceil(pausa / 33) }, (_, k) => grafico(ms + (k + 1) * 33, colunas, linhas)).some(g => g !== grafico(ms, colunas, linhas)), `parado aos ${ms} ms, ${colunas}×${linhas}`);
 });
 
 test('578: o momento do ciclo encontra o quadro certo e recomeça', () => {
@@ -121,11 +121,11 @@ test('578: a CLI carrega o React de produção, sem deixar a escolha no ambiente
     } finally { if (antes === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = antes; }
 });
 
-test('578: respostas que chegam a meio continuam a partir de onde o gráfico vai, e a escala muda aos poucos', () => {
+test('578: respostas que chegam a meio continuam a partir de onde o gráfico vai, e a escala muda de uma vez, com a resposta que a faz mudar', () => {
     const posicoes = [], Sonda = ({ amostras }) => { const c = useChegada(amostras, true); posicoes.push(amostras.length - 1 - c.novas * (1 - c.parte)); return h(Text, null, ''); };
     const a = render(h(Sonda, { amostras: amostrasAte(20) }));
     a.rerender(h(Sonda, { amostras: amostrasAte(21) })); a.rerender(h(Sonda, { amostras: amostrasAte(23) }));
     assert.ok(Math.abs(posicoes.at(-1) - 19) < 0.7, `saltou para ${posicoes.at(-1)}`);
-    const pontos = parte => curva([...Array(30).fill(80), 700], 20, 4, { novas: 1, parte }).linhas.reduce((t, l) => t + [...l[0]].reduce((k, c) => k + (c === ' ' ? 0 : (c.codePointAt(0) - 0x2800).toString(2).replaceAll('0', '').length), 0), 0); // a altura da primeira coluna
-    assert.ok(pontos(0) > pontos(0.5) && pontos(0.5) > pontos(1), `${pontos(0)} ${pontos(0.5)} ${pontos(1)}`);
+    const altura = parte => curva([...Array(30).fill(80), 700], 20, 10, { novas: 1, parte }).linhas.filter(l => l[1] === '█').length, vistas = [0, 0.2, 0.4, 0.6, 0.8, 1].map(altura); // a altura da primeira barra
+    assert.ok(altura(0) > altura(1)); assert.equal(vistas.filter((x, i) => i && x !== vistas[i - 1]).length, 1, vistas.join());
 });

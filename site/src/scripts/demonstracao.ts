@@ -27,7 +27,7 @@ async function comecar(raiz: HTMLElement) {
     const botao = (classe: string, acao: string, nome: string) => { const b = criar('button', classe, nome) as HTMLButtonElement; b.type = 'button'; b.dataset.acao = acao; return b; };
 
     const SVG = 'http://www.w3.org/2000/svg';
-    /** A curva da ligação: um ponto redondo por cada ponto aceso, no lugar certo da célula. */
+    /** Os sinais de pontos (o «a trabalhar»): um ponto redondo por cada ponto aceso, no lugar certo da célula. */
     const pontos = (t: string) => {
         const largura = [...t].length * celula, svg = document.createElementNS(SVG, 'svg'), caminho = document.createElementNS(SVG, 'path');
         for (const [nome, valor] of [['class', 'd d-pontos'], ['width', String(largura)], ['height', String(alto)], ['viewBox', `0 0 ${largura} ${alto}`], ['aria-hidden', 'true']]) svg.setAttribute(nome, valor);
@@ -44,7 +44,7 @@ async function comecar(raiz: HTMLElement) {
         if (forte) s.style.fontWeight = '700';
         for (const t of texto.match(/[\u0020-\u024F–]+|[\u2800-\u28FF]+|([─━█▇▆▅▄▃▂▁])\1*|./gu) ?? []) {
             if (/^[\u0020-\u024F–]/u.test(t)) { s.append(t); continue; }
-            if (/^[\u2800-\u28FF]/u.test(t)) { if (frente !== fundo) s.append(pontos(t)); continue; } // R591: o gráfico pinta-se com o fundo
+            if (/^[\u2800-\u28FF]/u.test(t)) { s.append(pontos(t)); continue; }
             const nome = DESENHADOS[[...t][0]], c = criar('i', nome ? `d d-${nome}` : 'g', t); // uma fila do mesmo sinal é uma peça só, sem emendas
             c.style.width = `${[...t].length * celula}px`;
             s.append(c);

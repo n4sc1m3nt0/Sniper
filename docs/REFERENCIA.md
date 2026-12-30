@@ -346,8 +346,8 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │       ├── screensaver.js # quando o screensaver pode abrir (R584)
 │       ├── limpar-configuracoes.js # limpa as configurações, com ou sem as credenciais (R591)
 │       ├── ecra-limpar.js # o ecrã dela, com o «sim» escrito (R591)
-│       ├── luzes.js       # as luzes do screensaver, a partir do instante (R591)
-│       ├── ecra-screensaver.js # desenha-as no ecrã inteiro (R591)
+│       ├── mostrador.js   # o movimento de cada peça no screensaver, a partir do instante (R592)
+│       ├── ecra-screensaver.js # o ecrã do sniper com esse movimento (R592)
 │       ├── correr-comando.js / ecra-comando.js # o comando da paleta a correr dentro do sniper: o processo e o ecrã (R558)
 │       ├── dados-*.js / ao-vivo.js / modo-do-registo.js # leitura do estado e do registo (só leitura)
 │       ├── credenciais.js / escrever-env.js # credenciais: só dois «sim ou não» e a escrita atómica no `.env`

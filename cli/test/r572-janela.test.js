@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import { comBarras } from './ajudas/barras-do-grafico.js';
 import { comBlocos, painelDe } from './ajudas/paineis.js';
 import { algarismosLargos } from './ajudas/varrimentos.js';
 
@@ -57,37 +58,37 @@ test('572: a semana enche o painel: até oito linhas por hora, e nunca três com
     assert.equal(linhas(aula('09:30', '13:00'), 14), 8);
 });
 
-test('572: a curva da ligação tem a largura pedida, sobe e desce sem degraus e aguenta poucas amostras', () => {
+test('572: o gráfico da ligação tem a largura pedida, uma barra em cada duas colunas, e aguenta poucas amostras', () => {
     const texto = c => c.linhas;
-    assert.deepEqual(texto(curva([], 5, 2)), ['     ', '     ']);
-    for (const v of [[80], [80, 80], [0, 0, 0], [50, 160], Array.from({ length: 120 }, (_, i) => 80 + 40 * Math.sin(i / 3))]) {
-        const c = curva(v, 30, 5);
-        assert.ok(texto(c).every(l => [...l].length === 30 && /^[ \u2800-\u28FF]+$/u.test(l)), JSON.stringify(v.slice(0, 3)));
-        assert.ok([...texto(c).at(-1)].every(x => x !== ' '), 'a linha de baixo está sempre cheia');
+    assert.deepEqual(texto(curva([], 5, 2)), ['     ', '█ █ █'], 'sem respostas, os lugares apagados');
+    for (const largura of [1, 29, 30]) for (const v of [[80], [80, 80], [0, 0, 0], [50, 160], Array.from({ length: 120 }, (_, i) => 80 + 40 * Math.sin(i / 3))]) {
+        const c = curva(v, largura, 5);
+        assert.ok(texto(c).every(l => [...l].length === largura && /^[ █]+$/u.test(l)), JSON.stringify(v.slice(0, 3)));
+        assert.equal([...texto(c).at(-1)].reverse().join(''), '█ '.repeat(largura).slice(0, largura), 'a linha de baixo tem todos os lugares, o último encostado à direita');
+        assert.equal(c.tempos.filter((x, i) => x !== null && (largura - 1 - i) % 2 === 0).length, Math.min(v.length, Math.ceil(largura / 2)), 'uma barra acesa por resposta; os outros lugares ficam apagados');
+        texto(c).slice(1).forEach((l, k) => [...l].forEach((x, i) => assert.ok(texto(c)[k][i] === ' ' || x === '█', 'uma barra nunca tem falhas')));
     }
-    const altura = c => { const ls = texto(c); return Array.from({ length: 30 }, (_, x) => ls.reduce((n, l) => n + [...l][x].codePointAt(0).toString(2).replace(/0/g, '').length * ([...l][x] === ' ' ? 0 : 1), 0)); };
-    const a = altura(curva(Array.from({ length: 40 }, (_, i) => 60 + i), 30, 5));
-    assert.ok(a.every((n, i) => !i || (n >= a[i - 1] - 1 && n - a[i - 1] <= 4)), `uma subida constante sobe a pouco e pouco: ${a}`);
+    const altura = c => Array.from({ length: 15 }, (_, x) => texto(c).filter(l => l[x * 2 + 1] === '█').length), a = altura(curva(Array.from({ length: 40 }, (_, i) => 5 + i * 2.4), 30, 5));
+    assert.ok(a.every((n, i) => !i || (n >= a[i - 1] && n - a[i - 1] <= 1)) && a.at(-1) > a[0], `uma subida constante sobe linha a linha: ${a}`);
 });
 
-test('572: enquanto uma resposta entra, a curva desliza até ela', () => {
-    const v = Array.from({ length: 60 }, (_, i) => 80 + 30 * Math.sin(i / 2)), t = c => JSON.stringify(c.linhas), antes = curva(v.slice(0, -1), 20, 4), depois = curva(v, 20, 4);
-    assert.equal(t(curva(v, 20, 4, { novas: 1, parte: 1 })), t(depois));
-    const meio = t(curva(v, 20, 4, { novas: 1, parte: 0.5 }));
-    assert.ok(meio !== t(antes) && meio !== t(depois));
+test('592: quando chegam várias respostas juntas, entram uma a uma, inteiras', () => {
+    const v = Array.from({ length: 60 }, (_, i) => 80 + 30 * Math.sin(i / 2)), t = c => JSON.stringify([c.linhas, c.tempos]), depois = k => t(curva(v.slice(0, v.length - k), 20, 4));
+    for (let p = 0; p <= 1.0001; p += 0.05) assert.ok([0, 1, 2, 3].map(depois).includes(t(curva(v, 20, 4, { novas: 3, parte: Math.min(1, p) }))), `${p}`);
+    assert.equal(t(curva(v, 20, 4, { novas: 3, parte: 0 })), depois(3)); assert.equal(t(curva(v, 20, 4, { novas: 3, parte: 1 })), depois(0));
 });
 
 test('572: no ecrã a curva move-se com a corrida viva, para quando acaba de entrar, e fica quieta com o movimento reduzido', async () => {
     const com = (n, ativo = true) => { const e = structuredClone(estadoDe('incerta')); e.painel.aoVivo.ativo = ativo; e.painel.aoVivo.ligacao.amostras = Array.from({ length: n }, (_, i) => ({ em: `2026-02-10T16:46:${String(i).padStart(2, '0')}.000Z`, ms: 80 + 30 * Math.sin(i / 2), estado: 200 })); return e; };
     const no = (n, semMovimento, ativo) => h(EcraEstado, { estado: com(n, ativo), colunas: 140, linhas: 45, vivas: VIVAS, semMovimento });
-    const curvaDe = q => painelDe(semCor(q), 'Ligação').linhas.slice(1, -3).join('\n');
+    const curvaDe = q => painelDe(comBarras(q), 'Ligação').linhas.slice(1, -3).join('\n');
     for (const [semMovimento, ativo, mexe] of [[false, true, true], [true, true, false], [false, false, false]]) {
         const a = render(no(40, semMovimento, ativo));
         try {
-            await esperar(30); a.frames.length = 0; a.rerender(no(41, semMovimento, ativo)); await esperar(1300);
+            await esperar(30); a.frames.length = 0; a.rerender(no(44, semMovimento, ativo)); await esperar(1300);
             const curvas = new Set(a.frames.map(curvaDe));
-            assert.ok(mexe ? curvas.size >= 4 : curvas.size === 1, `${semMovimento} ${ativo}: ${curvas.size}`);
-            assert.equal(semCor(a.lastFrame()).replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] em curso/, '◌ em curso'), semCor(cru(com(41, ativo), 140, 45)), 'acaba no desenho certo');
+            assert.ok(mexe ? curvas.size >= 2 /* as respostas que chegam juntas entram uma a uma */ : curvas.size === 1, `${semMovimento} ${ativo}: ${curvas.size}`);
+            assert.equal(semCor(a.lastFrame()).replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] em curso/, '◌ em curso'), semCor(cru(com(44, ativo), 140, 45)), 'acaba no desenho certo');
             const quietos = a.frames.length, acabada = curvaDe(a.lastFrame()); await esperar(350); // R583: com a ligação em curso só o ponto do título pisca
             assert.ok(a.frames.length - quietos <= (ativo && !semMovimento ? 2 : 0) && a.frames.slice(quietos).every(q => curvaDe(q) === acabada), 'parada, não redesenha');
         } finally { a.unmount(); }

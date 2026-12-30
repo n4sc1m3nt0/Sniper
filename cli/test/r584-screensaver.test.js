@@ -15,8 +15,8 @@ const { executar, lerArgumentos } = await import('../src/entrada.js');
 const semCor = q => (q ?? '').replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''), esperar = (ms = 80) => new Promise(r => setTimeout(r, ms));
 const ate = async (condicao, frase) => { for (let i = 0; i < 200; i++) { if (condicao()) return; await esperar(25); } assert.fail(frase); };
 const ESC = '\u001B', ENTER = '\r';
-/** O screensaver só tem luzes: nem uma letra nem um algarismo. */
-const aLuzes = q => /[╭─│]/.test(q) && !/[\p{L}\p{N}]/u.test(q);
+/** R592: o screensaver mostra os painéis com as cadeiras de exemplo. */
+const aLuzes = q => /Cadeira A/.test(q) && !/UC Real Inventada/.test(q);
 
 const REAL = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), alvos: [{ nome: 'UC Real Inventada', simbolo: '○', estado: 'em mira', detalhe: 'x' }], contagem: '0/1', botACorrer: true };
 

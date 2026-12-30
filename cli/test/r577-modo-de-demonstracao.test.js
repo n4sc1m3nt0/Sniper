@@ -63,7 +63,7 @@ function montar(props = {}) {
 }
 
 /** R586: o princípio do ciclo, com os painéis ainda por ligar. */
-const aLigar = q => /╭─ 1 /.test(q) && !/Cadeira A|Computador|Resultado/.test(q);
+const aLigar = q => /AQUECIMENTO/.test(q);
 test('577: sem conta, o ciclo arranca sozinho; uma tecla pára-o e faz o que faz sempre; sem teclas, recomeça', async () => {
     const m = montar();
     try {
