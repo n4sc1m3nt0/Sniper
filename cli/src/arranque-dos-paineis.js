@@ -4,7 +4,7 @@
 // baixo, e qualquer tecla acaba a sequência. A demonstração e o site começam da mesma maneira. Puro.
 import { animacaoEm } from './animacoes.js';
 import { RESPOSTA_MA_MS } from './curva.js';
-import { chaveDasVagas, contagemDaHoraH } from './dados-dos-paineis.js';
+import { chaveDasVagas, contagemDaHoraH, escalaDasVagas } from './dados-dos-paineis.js';
 import { algarismosARolar } from './paineis.js';
 
 /** Quando se liga o primeiro painel, quanto demora a corrente a chegar ao último, quando os ponteiros sobem e chegam ao fim da escala, quando tudo começa a voltar ao normal, e quanto dura a sequência inteira. */
@@ -15,8 +15,8 @@ const NO_LUGAR_MS = 3050;
 const VERMELHO_MS = 800;
 /** O título acende um instante antes do conteúdo; e o máximo entre dois painéis, quando são poucos. */
 const TITULO_MS = 50, ENTRE_PAINEIS_MS = 110;
-/** Quanto demora um bloco da semana a esvaziar-se, e a roda de um algarismo a chegar ao dela. */
-const ESVAZIA_MS = 320, RODA_MS = 850;
+/** Quanto demora a roda de um algarismo a chegar ao dela. */
+const RODA_MS = 850;
 
 const entre = v => Math.min(1, Math.max(0, v)), suave = x => { const p = entre(x); return p * p * (3 - 2 * p); };
 /** Um ponteiro a assentar, de 0 a 1: passa um pouco do lugar e volta. */
@@ -43,7 +43,7 @@ const TECLAS = ['0-9', '1-7', '↑↓', 'e', 'i', '/', 'c', 'r', 'd', '?', 'Ctrl
 /** O que os ponteiros das vagas marcam: cada barra vai ao fim da escala e assenta na sua vez. O número ao lado é sempre o verdadeiro. */
 function ponteirosDasVagas(estado, ms) {
     const barras = estado.alvos.filter(a => a.cadeira).flatMap(a => (a.cadeira.escolhas ?? []).flatMap(e => [[e.turma, e.vagas], ...(e.alternativas ?? []).map(t => [t, e.alternativasVagas?.[t]])].map(([turma, v]) => ({ chave: chaveDasVagas(a.nome, turma), vagas: Number.isFinite(v) ? v : 0 }))));
-    const maximo = Math.max(1, ...barras.map(b => b.vagas)), cheio = comToque(ms) * maximo;
+    const maximo = escalaDasVagas(estado), cheio = comToque(ms) * maximo;
     return new Map(barras.map((b, j) => [b, assentaEm(ms) * 1.4 - 0.4 * j / barras.length]).filter(([, p]) => p < 1).map(([b, p]) => [b.chave, { de: Math.min(maximo, Math.max(0, cheio + (b.vagas - cheio) * mola(p))), parte: 0 }]));
 }
 
@@ -67,8 +67,7 @@ function temposNoArranque(estado, ms) {
 /** O que os painéis mostram no instante `ms` da sequência: o ecrã verdadeiro, com as luzes acesas e os ponteiros a mexer-se por cima. O estado recebido não muda. @param {any} estado @param {number} ms */
 export function estadoNoArranque(estado, ms) {
     const n = estado.alvos.length, acesa = i => ms < apagaEm(i, n), valor = contagemDaHoraH(estado).valor, sequencia = estado.tempos || !n ? null : temposNoArranque(estado, ms);
-    const siglas = estado.alvos.map((a, i) => ({ sigla: a.cadeira?.sigla, feita: ['assegurado', 'simulado'].includes(a.estado), parte: entre((apagaEm(i, n) - ms) / ESVAZIA_MS) })).filter(x => x.sigla && !x.feita && x.parte > 0);
-    const partes = new Map(siglas.map(x => [x.sigla, x.parte])), animacao = estado.animacao ?? animacaoEm([], estado, ms);
+    const cheias = new Set(estado.alvos.filter((a, i) => a.cadeira && acesa(i) && !['assegurado', 'simulado'].includes(a.estado)).map(a => a.cadeira.sigla)) /* R593: cada bloco apaga-se inteiro */, animacao = estado.animacao ?? animacaoEm([], estado, ms);
     const algarismos = (texto, tamanho) => {
         const quantos = texto.replace(/\D/g, '').length;
         return algarismosARolar(texto, tamanho, (d, i) => { const p = entre((ms - VOLTA_MS - i * (NO_LUGAR_MS - VOLTA_MS - RODA_MS) / quantos) / RODA_MS); return p >= 1 ? d : 8 + ((d - 8 + 10) % 10 + 10) * (1 - (1 - p) ** 2.2); });
@@ -76,10 +75,9 @@ export function estadoNoArranque(estado, ms) {
     return {
         ...estado, selo: { tom: 'dados', texto: 'AQUECIMENTO' }, titulo: 'A ligar os painéis', ...(/\d/.test(valor) || ms >= NO_LUGAR_MS ? {} : { contador: 'T-88:88:88' }),
         alvos: estado.alvos.map((a, i) => (acesa(i) ? { ...a, simbolo: '●', passo: 4 } : a)), prontidao: estado.prontidao.map((p, i, l) => (ms < apagaEm(i, l.length) ? { ...p, luz: ms < VERMELHO_MS ? 'aviso' : 'vermelho' } : p)),
-        ...(partes.size ? { cheias: new Set(partes.keys()) } : {}), ...(sequencia ? { tempos: sequencia.tempos } : {}), painel: { ...estado.painel, aoVivo: ligacaoNoArranque(estado.painel?.aoVivo, ms) },
+        ...(cheias.size ? { cheias } : {}), ...(sequencia ? { tempos: sequencia.tempos } : {}), painel: { ...estado.painel, aoVivo: ligacaoNoArranque(estado.painel?.aoVivo, ms) },
         animacao: { ...animacao, algarismos, vagas: ponteirosDasVagas(estado, ms), tecla: ms < NO_LUGAR_MS ? new Set(TECLAS.filter((_, i) => ms >= ACENDE_MS + i / TECLAS.length * CORRENTE_MS && ms < apagaEm(i, TECLAS.length))) : null,
-            ...(sequencia ? { sequencia: sequencia.barras, duracaoDaSequencia: sequencia.dura } : {}), ...(assentaEm(ms) < 1 ? { ponteiro: { cheio: comToque(ms), assenta: mola(assentaEm(ms)) } } : {}),
-            ...(partes.size ? { enche: aula => partes.get(aula.rotulo.split(' ')[0]) ?? null } : {}) }
+            ...(sequencia ? { sequencia: sequencia.barras, duracaoDaSequencia: sequencia.dura } : {}), ...(assentaEm(ms) < 1 ? { ponteiro: { cheio: comToque(ms), assenta: mola(assentaEm(ms)) } } : {}) }
     };
 }
 

@@ -67,7 +67,7 @@ test('592: com todos os painéis ligados, tudo está aceso: os algarismos a 8, a
         const e = em(ms);
         assert.deepEqual(e.animacao.algarismos('2:14:07', [2, 1]), algarismos('8:88:88', [2, 1])); assert.deepEqual(e.animacao.algarismos('2/5', [2, 1]), algarismos('8/8', [2, 1]));
         assert.ok(e.prontidao.every(p => p.luz)); assert.ok(e.alvos.every(a => a.passo === 4)); assert.equal(e.cheias.size, e.alvos.length);
-        assert.ok(e.painel.semana.aulas.filter(a => !a.fixa).every(a => e.animacao.enche(a) === 1)); assert.ok([...e.tempos.values()].every(t => Object.keys(t).length === 5));
+        assert.ok(e.painel.semana.aulas.filter(a => !a.fixa).every(a => e.cheias.has(a.rotulo.split(' ')[0]))); assert.ok([...e.tempos.values()].every(t => Object.keys(t).length === 5));
         for (const t of ['e', 'i', 'c', '/', '?', 'Ctrl+C', '0-9']) assert.ok(estaAcesa(t, e.animacao.tecla), t);
         assert.deepEqual(controlosNoArranque([{ ligado: false }, { ligado: true }, {}], ms).map(c => c.ligado), [true, true, undefined]);
     }
@@ -241,4 +241,11 @@ test('586: depois da sequência o relógio dela pára, e fechar o screensaver n�
     } finally { performance.eventLoopUtilization = original; m.a.unmount(); }
     const s = montar({ comScreensaver: true });
     try { await esperar(150); assert.match(s.q(), /Cadeira A[^]*assegurado/); assert.doesNotMatch(s.q(), /AQUECIMENTO/); await s.premir('x', 100); assert.ok(comDados.test(s.q())); } finally { s.a.unmount(); }
+});
+
+test('593: no arranque, os ponteiros das vagas vão ao fim da escala verdadeira, mesmo com vagas já gastas', async () => {
+    const { estadoNoArranque: noArranque, CHEGA_MS: chega } = await import('../src/arranque-dos-paineis.js'), { estadoDoQuadro: doQuadro, cicloDaDemonstracao: ciclo } = await import('../src/ciclo-da-demonstracao.js'), { escalaDasVagas } = await import('../src/dados-dos-paineis.js');
+    const base = doQuadro(ciclo()[0]), gastas = { ...base, alvos: base.alvos.map(a => ({ ...a, cadeira: { ...a.cadeira, escolhas: a.cadeira.escolhas.map(e => ({ ...e, vagas: 2, alternativasVagas: Object.fromEntries(e.alternativas.map(t => [t, 1])) })) } })) };
+    const escala = escalaDasVagas(gastas); assert.ok(escala > 10);
+    for (const { de } of noArranque(gastas, chega).animacao.vagas.values()) assert.ok(Math.abs(de - escala) < 0.5, `${de} de ${escala}`);
 });

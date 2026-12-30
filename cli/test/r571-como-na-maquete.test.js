@@ -33,7 +33,7 @@ test('571: a linha até à hora H começa quando o agendador arrancou, e vai-se 
 test('571: a cadeira em curso leva ◌ e, com o plano B, a turma a âmbar; o pormenor diz a sala e a turma em uso', () => {
     const e = estado('espera', p => { const c = p.cadeiras[3]; c.etapa = 'marcar'; c.escolhas[0] = { ...c.escolhas[0], turma: 'T2', alternativas: ['T1'], planoB: true }; });
     const q = cru({ ...e, selecionado: 3 }, 140, 45), a = painelDe(semCor(q), 'Alvos');
-    assert.match(a.linhas[4], /^▌◌ CD .*T2 +▰▰▱▱ +a marcar/);
+    assert.match(a.linhas[4], /^▌◌ CD .*T2 +■■□□ +a marcar/);
     assert.equal(a.linhas.filter(l => l.includes('◌')).length, 1);
     assert.ok(q.includes(`\u001B[38;2;${rgb(T.aviso)}mT2`), 'a turma do plano B a âmbar');
     assert.match(a.texto, /Turma T2 .*Sala 4/); assert.match(a.texto, /Plano B em uso: T2/);

@@ -25,6 +25,8 @@ function aGravar(mudar = {}) {
 }
 const desenhar = (estado, { colunas = 216, linhas = 62, ...mais } = {}) => renderToString(h(EcraEstado, { estado, colunas, linhas, ...mais }), { columns: colunas });
 const com = (estado, vivos, ms) => ({ ...estado, animacao: animacaoEm(vivos, estado, ms) });
+/** O mesmo estado, com mais uma vaga na primeira turma: um acontecimento que se anima. */
+const comMaisVagas = e => mudarAlvo(e, 0, { cadeira: { ...e.alvos[0].cadeira, escolhas: e.alvos[0].cadeira.escolhas.map(x => ({ ...x, vagas: x.vagas + 1 })) } });
 const mudarAlvo = (estado, i, mudar) => ({ ...estado, alvos: estado.alvos.map((a, k) => (k === i ? { ...a, ...mudar } : a)) });
 
 test('583: o spinner diz o que está em curso na Semana, nos Alvos e na Sequência, com a mesma imagem e no mesmo lugar', () => {
@@ -63,8 +65,7 @@ test('583: só há acontecimentos quando algo muda mesmo', () => {
     const conta = c => ({ ...e, contador: c });
     for (const [antes, depois] of [['T-1:00:01', 'T-1:00:00'], ['T-0:10:01', 'T-0:10:00'], ['T-0:02:01', 'T-0:01:59']]) assert.deepEqual(tipos(conta(antes), conta(depois)), ['contagem']);
     for (const [antes, depois] of [['T-1:00:00', 'T-0:59:59'], ['T-0:09:00', 'T-0:08:59'], ['T-5:00:00', 'T-0:30:00'], ['T-0:59:00', 'T-1:01:00'], ['T-0:00:01', 'H+0:00:00']]) assert.deepEqual(tipos(conta(antes), conta(depois)), [], `${antes} → ${depois}`);
-    assert.deepEqual(acontecimentos(r(e), r(mudarAlvo(e, 1, { estado: 'assegurado', etapa: null }))), [{ tipo: 'semana', chave: 'CB' }]);
-    assert.deepEqual(tipos(e, mudarAlvo(e, 1, { estado: 'simulado', etapa: null })), []); // só a confirmada se enche
+    for (const estado of ['assegurado', 'simulado']) assert.deepEqual(tipos(e, mudarAlvo(e, 1, { estado, etapa: null })), []); // R593: o bloco acende logo inteiro, sem animação
     const vagas = n => mudarAlvo(e, 0, { cadeira: { ...e.alvos[0].cadeira, escolhas: [{ ...e.alvos[0].cadeira.escolhas[0], vagas: n }] } });
     assert.deepEqual(acontecimentos(r(e), r(vagas(6))), [{ tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 14 }]);
     assert.deepEqual(tipos(vagas(null), e), []); // da falta de dados para um número não há de onde deslizar
@@ -76,7 +77,7 @@ test('583: só há acontecimentos quando algo muda mesmo', () => {
 test('583: todas as animações duram menos de um segundo, e no fim o ecrã é o de repouso', () => {
     for (const [nome, ms] of Object.entries(DURACAO_MS)) assert.ok(ms > 0 && ms < 1000, nome);
     const e = mudarAlvo(aGravar(), 0, { estado: 'assegurado', etapa: null }), repouso = desenhar(com(e, [], 1000));
-    const vivos = [{ tipo: 'contagem' }, { tipo: 'semana', chave: 'CA' }, { tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 2 }, { tipo: 'sequencia', chave: e.alvos[1].nome, de: null }, { tipo: 'tecla', chave: 'c' }].map(v => ({ ...v, inicio: 0 }));
+    const vivos = [{ tipo: 'contagem' }, { tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 2 }, { tipo: 'sequencia', chave: e.alvos[1].nome, de: null }, { tipo: 'tecla', chave: 'c' }].map(v => ({ ...v, inicio: 0 }));
     assert.notEqual(desenhar(com(e, vivos, 100)), desenhar(com(e, [], 100)));
     assert.equal(desenhar(com(e, vivos, 1000)), repouso);
 });
@@ -89,21 +90,45 @@ test('583: contagem: os algarismos mudam de cor todos ao mesmo tempo e voltam à
     assert.deepEqual([...fundos(950)], [rgb(T.texto)]);
 });
 
-test('583: semana: os blocos da cadeira confirmada enchem-se de cima para baixo, e só os dela', () => {
-    const e = mudarAlvo(mudarAlvo(aGravar(), 0, { estado: 'assegurado', etapa: null }), 2, { estado: 'assegurado' }), cor = CORES_DAS_UCS[0];
-    const cheias = (ms, c = cor) => desenhar(com(e, [{ tipo: 'semana', chave: 'CA', inicio: 0 }], ms), { foco: 4, zoom: true }).split('\n').flatMap((l, y) => (l.includes(`48;2;${rgb(c)}m`) && /\u001B\[38;2;25;26;28m/.test(l) ? [y] : []));
-    const passos = [20, 200, 400, 690].map(ms => cheias(ms)), todas = cheias(5000);
-    assert.ok(todas.length >= 4, `${todas.length} linhas`);
-    passos.forEach((p, i) => { assert.deepEqual(p, todas.slice(0, p.length)); if (i) assert.ok(p.length >= passos[i - 1].length); });
-    assert.ok(passos[0].length < todas.length && passos[1].length > 0 && passos[1].length < todas.length);
-    assert.deepEqual(cheias(20, CORES_DAS_UCS[2]), cheias(5000, CORES_DAS_UCS[2])); // a outra confirmada já estava cheia
-    assert.match(semCor(desenhar(com(e, [{ tipo: 'semana', chave: 'CA', inicio: 0 }], 20))), /CA T2 +✓/); // o sinal diz logo o resultado
+/** As cores de fundo de cada bloco do horário no painel da Semana: `coluna,linha do nome` → as que tem, da primeira à última linha. */
+const fundosDosBlocos = quadro => {
+    const linhas = quadro.split('\n').map(l => { // cada célula com o fundo dela
+        const celulas = []; let fundo = '';
+        for (const p of l.split(/(\u001B\[[0-9;]*m)/)) if (p.startsWith('\u001B')) { const m = /48;2;([\d;]+)m/.exec(p); if (m) fundo = m[1]; else if (/\[(?:49|0)m/.test(p)) fundo = ''; } else for (const c of p) celulas.push([c, fundo]);
+        return celulas;
+    }), blocos = new Map();
+    linhas.forEach((l, y) => { const texto = l.map(([c]) => c).join(''); for (const m of texto.matchAll(/C[A-E] T\d/g)) if (l[m.index][1] !== rgb(T.fundo) && l[m.index][1]) {
+        const cores = []; for (let k = y; linhas[k]?.[m.index]?.[1] && linhas[k][m.index][1] !== rgb(T.fundo) && (k === y || !/C[A-E] T\d/.test(linhas[k].slice(m.index, m.index + 5).map(([c]) => c).join(''))); k++) cores.push(linhas[k][m.index][1]);
+        blocos.set(`${m[0]} ${m.index},${y}`, cores);
+    } });
+    return blocos;
+};
+test('593: um bloco do horário muda de cor inteiro, de uma só vez: na demonstração, na sequência de arranque e no screensaver nunca se vê um a meio', async () => {
+    const { cicloDaDemonstracao, momentoDoCiclo, estadoDoQuadro } = await import('../src/ciclo-da-demonstracao.js'), { estadoNoArranque, VOLTA_MS, ARRANQUE_MS } = await import('../src/arranque-dos-paineis.js'), { estadoDoMostrador } = await import('../src/mostrador.js');
+    const ciclo = cicloDaDemonstracao(), inscreve = ciclo.slice(0, ciclo.findIndex(q => q.cena === 'inscricoes')).reduce((n, q) => n + q.dura, 0), noCiclo = ms => estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms });
+    const casos = { demonstração: Array.from({ length: 80 }, (_, k) => noCiclo(inscreve + k * 100)), arranque: Array.from({ length: 30 }, (_, k) => estadoNoArranque(noCiclo(0), VOLTA_MS + k * (ARRANQUE_MS - VOLTA_MS) / 30)), screensaver: Array.from({ length: 120 }, (_, k) => estadoDoMostrador(4000 + k * 370)) };
+    for (const [onde, estados] of Object.entries(casos)) {
+        const vistas = new Map();
+        for (const e of estados) for (const [bloco, cores] of fundosDosBlocos(desenhar(e, { foco: 4, zoom: true }))) { assert.ok(cores.length >= 4, `${onde}: ${bloco}`); assert.equal(new Set(cores).size, 1, `${onde}: ${bloco} às riscas`); vistas.set(bloco, (vistas.get(bloco) ?? new Set()).add(cores[0])); }
+        assert.ok([...vistas.values()].filter(c => c.size === 2).length >= 4, `${onde}: acendem e apagam`);
+    }
 });
 
 test('583: vagas: o número novo aparece logo e a barra desliza do valor antigo', () => {
     const e = aGravar(), linha = ms => painelDe(semCor(desenhar(com(e, [{ tipo: 'vagas', chave: `${e.alvos[0].nome}|T2`, de: 0, inicio: 0 }], ms))), 'Vagas').linhas.find(l => l.startsWith('CA'));
     const cheias = [0, 150, 300, 900].map(ms => { assert.match(linha(ms), / 14 *$/); return linha(ms).split('━').length - 1; });
     assert.ok(cheias[0] < cheias[1] && cheias[1] < cheias[2] && cheias[2] <= cheias[3], cheias.join());
+});
+
+test('593: as barras das vagas têm uma escala fixa: a turma com mais vagas também desce quando as vagas se gastam', async () => {
+    const e = aGravar(), cheias = q => painelDe(semCor(q), 'Vagas').linhas.find(l => l.startsWith('CA')).split('━').length - 1, com14 = n => mudarAlvo(e, 0, { cadeira: { ...e.alvos[0].cadeira, escolhas: e.alvos[0].cadeira.escolhas.map(x => ({ ...x, vagas: n, vagasMaximas: { [x.turma]: 40 } })) } });
+    const largura = cheias(desenhar(com14(40))), [meia, quarto, nada] = [20, 10, 0].map(n => cheias(desenhar(com14(n))));
+    assert.ok(Math.abs(meia - largura / 2) <= 1 && Math.abs(quarto - largura / 4) <= 1 && nada === 0, [largura, meia, quarto, nada].join());
+    assert.ok(cheias(desenhar(com14(50))) >= largura); // mais vagas do que alguma vez se viu: a escala cresce, a barra não sai do lugar
+    const { escalaDasVagas } = await import('../src/dados-dos-paineis.js'), { cicloDaDemonstracao, momentoDoCiclo, estadoDoQuadro } = await import('../src/ciclo-da-demonstracao.js'), total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0);
+    const cadeira = ms => estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }), naDemo = ms => { const s = cadeira(ms), lidas = s.alvos.flatMap(a => a.cadeira.escolhas.flatMap(x => [x.vagas, ...Object.values(x.alternativasVagas)])); return { mais: Math.max(...lidas), escala: escalaDasVagas(s) }; };
+    const antes = naDemo(0), fim = naDemo(total - 200);
+    assert.equal(antes.mais, antes.escala); assert.equal(fim.escala, antes.escala); assert.ok(fim.mais < 0.7 * fim.escala, `${fim.mais} de ${fim.escala}`);
 });
 
 test('583: sequência: a barra avança do ponto anterior até ao novo', () => {
@@ -142,9 +167,9 @@ test('583: o animador só pede imagens enquanto há o que mexer', () => {
     assert.equal(a.em(parado, 10 + DURACAO_MS.tecla).espera, null);
     assert.equal(a.em(e, 1000).espera, 100); // o spinner, dez vezes por segundo
     assert.equal(a.em({ ...parado, painel: e.painel }, 2000).espera, 500); // só o ponto da ligação
-    const assegurada = mudarAlvo(parado, 0, { estado: 'assegurado' });
-    assert.equal(a.em(assegurada, 3000).espera, 0);
-    assert.equal(a.em(assegurada, 4000).espera, null);
+    const maisUma = comMaisVagas(parado);
+    assert.equal(a.em(maisUma, 3000).espera, 0);
+    assert.equal(a.em(maisUma, 4000).espera, null);
 });
 
 test('583: em repouso não se desenha outra vez, e com efeitos desenha-se até acabarem', async () => {
@@ -156,7 +181,7 @@ test('583: em repouso não se desenha outra vez, e com efeitos desenha-se até a
     try {
         await esperar(250);
         assert.ok(vezes <= 2, `${vezes} desenhos em repouso`);
-        a.rerender(h(Ver, { estado: mudarAlvo(parado, 0, { estado: 'assegurado' }) }));
+        a.rerender(h(Ver, { estado: comMaisVagas(parado) }));
         for (let i = 0; i < 200 && (vezes < 6 || a.lastFrame() !== 'null'); i++) await esperar(25);
         assert.ok(vezes >= 6 && a.lastFrame() === 'null', `${vezes} ${a.lastFrame()}`);
         let fim = -1;
@@ -193,16 +218,16 @@ test('583: o reflexo do texto «a trabalhar» é de um azul mais claro que o do 
     }
 });
 
-test('583: a demonstração mostra as sete animações, com os acontecimentos dela, e o ciclo fecha sem saltos', async () => {
+test('583: a demonstração mostra as seis animações, com os acontecimentos dela, e o ciclo fecha sem saltos', async () => {
     const { cicloDaDemonstracao, momentoDoCiclo, estadoDoQuadro } = await import('../src/ciclo-da-demonstracao.js');
     const total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), vistas = new Set(), teclas = new Set(), verificadas = new Set();
     for (let ms = 0; ms < total; ms += 50) {
         const { quadro } = momentoDoCiclo(ms), e = estadoDoQuadro(quadro, { ms }), a = e.animacao;
-        for (const [nome, ha] of Object.entries({ contagem: a.contagem !== undefined, semana: a.enche, sequencia: a.sequencia.size, vagas: a.vagas.size, tecla: a.tecla, ligacao: e.painel.aoVivo.ativo && !a.ponto })) if (ha) vistas.add(nome);
+        for (const [nome, ha] of Object.entries({ contagem: a.contagem !== undefined, sequencia: a.sequencia.size, vagas: a.vagas.size, tecla: a.tecla, ligacao: e.painel.aoVivo.ativo && !a.ponto })) if (ha) vistas.add(nome);
         if (a.tecla) teclas.add(a.tecla);
         for (const p of e.prontidao) if (p.aVerificar) { verificadas.add(p.nome); assert.match(e.situacao[0], /^A verificar o ponto T-(?:60|10)$/); }
     }
-    assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'semana', 'sequencia', 'tecla', 'vagas']);
+    assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'sequencia', 'tecla', 'vagas']);
     assert.deepEqual([...verificadas], ['Sessão', 'Horários', 'Página']);
     assert.deepEqual([...teclas].sort(), ['0', '1', '2', '3', '4', '5', '6', '9']); // R585: só as que abrem um painel
     const em = ms => { const { animacao } = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }); return [animacao.tecla, animacao.vagas, animacao.sequencia, animacao.contagem]; };

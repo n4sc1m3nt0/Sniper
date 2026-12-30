@@ -1,12 +1,12 @@
 // R592 (D527): o screensaver. O ecrã é o do sniper (`EcraEstado`), com as cores de sempre e dados de exemplo; aqui diz-se como cada peça se mexe, como num painel de mostradores: os
-// algarismos rolam, o gráfico faz ondas, as barras e os blocos sobem e descem, as luzes acendem e apagam. Cada painel tem várias formas, uma de cada vez, e apaga-se um instante quando
-// passa à seguinte. Puro: o ecrã inteiro sai do instante `ms`.
+// algarismos rolam, o gráfico faz ondas, as barras e os blocos sobem e descem, as luzes acendem e apagam. Cada painel tem várias formas, uma de cada vez, e fica sempre aceso: o
+// movimento abranda até à posição de descanso e recomeça com a forma seguinte (R593, D531). Puro: o ecrã inteiro sai do instante `ms`.
 import { PARADA } from './animacoes.js';
 import { DIA, GUIAO } from './ciclo-da-demonstracao.js';
 import { chaveDasVagas } from './dados-dos-paineis.js';
 import { estadoDaCli } from './demonstracao.js';
 import { PONTOS as RODA } from './movimento.js';
-import { DESENHO, algarismosARolar } from './paineis.js';
+import { DESENHO, algarismos, algarismosARolar } from './paineis.js';
 
 const VOLTA = 2 * Math.PI, entre = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), resto = (n, m) => ((n % m) + m) % m;
 /** De 0 a 1 e de volta a 0, em cada volta de `x`. */
@@ -19,33 +19,14 @@ const vaivem = x => { const p = resto(x, 1) * 2; return suave((p < 1 ? p : 2 - p
 // ───── o ritmo ─────
 /** Quanto dura cada forma, por painel (o da tecla). Não são múltiplos uns dos outros, para os painéis não mudarem todos ao mesmo tempo. */
 export const DURA_MS = Object.freeze({ 1: 7000, 2: 6100, 3: 8300, 4: 7700, 5: 6700, 6: 11_300, 7: 9100, 8: 13_700, 9: 7300, 10: 8900 });
-/** O painel apagado, e só com o título, entre duas formas. */
-const APAGADO_MS = 260, TITULO_MS = 160;
 /** Quanto demora o movimento a nascer e a acabar. */
 const NASCE_MS = 700, ACABA_MS = 600, PARADA_MS = 260;
-/** De tempos a tempos apagam-se todos, em fila, e voltam a acender-se. */
-export const GERAL_MS = 45_000;
-const FILA = [1, 2, 3, 4, 9, 5, 6, 7, 10, 8], NA_FILA_MS = 110, ESCURO_MS = 450, FILA_MS = FILA.length * NA_FILA_MS;
-
 /** A forma de um painel neste instante: qual, há quantos segundos, e a força do movimento, que nasce e acaba em zero. */
 export function atoDo(n, ms) {
     const dura = DURA_MS[n], desvio = n * 617, t = ms + desvio, k = Math.floor(t / dura), dentro = t - k * dura;
-    return { k, s: dentro / 1000, parte: dentro / dura, forca: suave((dentro - APAGADO_MS - TITULO_MS) / NASCE_MS) * suave((dura - dentro) / ACABA_MS) };
+    return { k, s: dentro / 1000, parte: dentro / dura, forca: suave(dentro / NASCE_MS) * suave((dura - dentro) / ACABA_MS) };
 }
 const formaDe = (formas, k) => formas[Object.keys(formas)[k % Object.keys(formas).length]];
-
-/** Os painéis apagados, ou só com o título, neste instante. @param {number} ms @returns {Map<number, 'apagado' | 'titulo'>} */
-export function luzesDosPaineis(ms) {
-    const luzes = new Map(), geral = ms >= GERAL_MS ? ms % GERAL_MS : Infinity;
-    FILA.forEach((n, i) => {
-        const daFila = geral - i * NA_FILA_MS, { s } = atoDo(n, ms), dentro = s * 1000;
-        if (daFila >= 0 && daFila < FILA_MS + ESCURO_MS) luzes.set(n, 'apagado');
-        else if (daFila >= 0 && daFila < FILA_MS + ESCURO_MS + TITULO_MS) luzes.set(n, 'titulo');
-        else if (ms > DURA_MS[n] && dentro < APAGADO_MS) luzes.set(n, 'apagado');
-        else if (ms > DURA_MS[n] && dentro < APAGADO_MS + TITULO_MS) luzes.set(n, 'titulo');
-    });
-    return luzes;
-}
 
 // ───── os algarismos ─────
 /** A volta do contorno de um algarismo, ponto a ponto `[linha, coluna]`. */
@@ -65,25 +46,13 @@ export const FORMAS_DOS_ALGARISMOS = {
     cortina: { ponto: (r, c, i, n, s) => { const x = (i * 3 + c) / (n * 3), q = resto(s / 2.6, 1) * 2; return q < 1 ? x < q * 1.15 : x > (q - 1) * 1.15 - 0.08; } }
 };
 const doOito = (r, c) => DESENHO[8][r * 3 + c] === '1';
-/** Os algarismos da contagem neste instante, no tamanho que o painel escolheu: as mesmas linhas e colunas que `algarismos()`. */
+/** Os algarismos da contagem neste instante, no tamanho que o painel escolheu: as mesmas linhas e colunas que `algarismos()`. Entre duas formas assentam todos no 8 (R593). */
 export function algarismosEm(ms) {
-    const { k, s } = atoDo(1, ms), forma = formaDe(FORMAS_DOS_ALGARISMOS, k);
-    return (texto, [colunas, linhas]) => {
+    const { k, s, forca } = atoDo(1, ms), noOito = v => { const oito = Math.round((v - 8) / 10) * 10 + 8; return oito + (v - oito) * forca; }, forma = formaDe(FORMAS_DOS_ALGARISMOS, k);
+    return (texto, tamanho) => {
         const quantos = [...texto].filter(c => c !== ':').length;
-        if (forma.roda) return algarismosARolar(texto, [colunas, linhas], (d, i) => forma.roda?.(i, quantos, s) ?? d);
-        const n = quantos, separa = ' '.repeat(Math.floor((colunas + 1) / 2));
-        return Array.from({ length: 5 * linhas }, (_, y) => {
-            let i = -1;
-            return [...texto].map(ch => {
-                if (ch === ':') return (Math.floor(y / linhas) % 2 ? '█' : ' ').repeat(colunas);
-                i++;
-                const aceso = c => {
-                    const r = Math.floor(y / linhas);
-                    return doOito(r, c) && Boolean(forma.ponto?.(r, c, i, n, s));
-                };
-                return [0, 1, 2].map(c => (aceso(c) ? '█' : ' ').repeat(colunas)).join('');
-            }).join(separa);
-        });
+        if (forma.roda) return algarismosARolar(texto, tamanho, (d, i) => noOito(forma.roda?.(i, quantos, s) ?? d));
+        return algarismos(texto, tamanho, (r, c, i) => doOito(r, c) && (Boolean(forma.ponto?.(r, c, i, quantos, s)) || (r * 3 + c + 1) / 16 >= forca)) ?? [];
     };
 }
 
@@ -105,7 +74,7 @@ export const FORMAS_DO_GRAFICO = {
 };
 const PEDIDOS = 90, TOPO_MS = 2000, BASE_MS = 60;
 function ligacaoEm(ms, l) {
-    const { k, s: agora, forca } = atoDo(3, ms), f = formaDe(FORMAS_DO_GRAFICO, k), s = entre(agora, (APAGADO_MS + TITULO_MS + NASCE_MS + PARADA_MS) / 1000, (DURA_MS[3] - ACABA_MS - PARADA_MS) / 1000) /* a onda só anda depois de as barras subirem, e pára antes de descerem */, em = x => Math.round(BASE_MS + (TOPO_MS - BASE_MS) * entre(0.04 + (f(x, s) - 0.04) * forca));
+    const { k, s: agora, forca } = atoDo(3, ms), f = formaDe(FORMAS_DO_GRAFICO, k), s = entre(agora, (NASCE_MS + PARADA_MS) / 1000, (DURA_MS[3] - ACABA_MS - PARADA_MS) / 1000) /* a onda só anda depois de as barras subirem, e pára antes de descerem */, em = x => Math.round(BASE_MS + (TOPO_MS - BASE_MS) * entre(0.04 + (f(x, s) - 0.04) * forca));
     return { ...l, amostras: Array.from({ length: PEDIDOS }, (_, i) => ({ em: '', estado: 200, ms: em(PEDIDOS - 1 - i) })), ultimaMs: em(0), chegada: { novas: 0, parte: 1, topo: TOPO_MS } };
 }
 
@@ -124,7 +93,7 @@ const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex'], HORAS = [['09:00', '11:00'], [
 const ESPIRAL = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [2, 2], [1, 2]], NA_ESPIRAL = new Map(ESPIRAL.map(([d, h], i) => [`${d},${h}`, i / ESPIRAL.length]));
 /** Enche e esvazia pela ordem `quando` (0 a 1), em voltas de `dura` segundos. */
 const pelaOrdem = (quando, s, dura) => { const q = resto(s / dura, 1) * 2, p = suave(((q < 1 ? q : q - 1) * 1.35 - quando) / 0.3); return q < 1 ? p : 1 - p; };
-/** Quanto está cheio (0 a 1) o bloco do dia `d` (0 a 4) e do lugar `h` (0 a 3). */
+/** A força (0 a 1) do bloco do dia `d` (0 a 4) e do lugar `h` (0 a 3): acima de metade está aceso, inteiro. */
 export const FORMAS_DOS_BLOCOS = {
     diagonal: (d, h, s) => onda(s / 2.6 - (d + h) / 8),
     colunas: (d, h, s) => entre(4 * onda(s / 2.2 - d / 5) * 1.1 - h),
@@ -181,8 +150,8 @@ export function estadoDoMostrador(ms) {
         prontidao: BASE.prontidao.map((p, i, l) => { const acesa = prontas.forca > 0.05 && daLuz(i, l.length, prontas.s); return { ...p, nome: p.nome.replace('Monitor e avisos', 'Avisos') /* o nome curto, que é o do painel com tudo certo */, ok: acesa ? true : null, aVerificar: false }; }), registo, consola: registo.map(r => `${r.hora}  ${r.texto}`), arranqueDeExemplo: resto(ms, 2600) < 1300,
         painel: { ...BASE.painel, agendador: CHEIO.painel.agendador, cadeiras: alvos.map(a => a.cadeira), semana: { ...BASE.painel.semana, aulas: AULAS }, aoVivo: { ...BASE.painel.aoVivo, ativo: true, ensaio: false, ligacao: ligacaoEm(ms, CHEIO.painel.aoVivo.ligacao) } },
         animacao: {
-            ...PARADA, roda, vagas, sequencia, ponto: resto(ms, 700) < 350, algarismos: algarismosEm(ms), percurso: vaivem(ms / 5200), luzes: luzesDosPaineis(ms), moldura: MOLDURAS[Math.floor(ms / MOLDURA_MS) % MOLDURAS.length], tecla: TECLAS[Math.floor(ms / TECLA_MS) % TECLAS.length], duracaoDaSequencia: DA_CORRIDA_MS,
-            enche: aula => entre(doBloco(DIAS.indexOf(aula.dia), HORAS.findIndex(([de]) => de === aula.inicio), semana.s)) * semana.forca
+            ...PARADA, roda, vagas, sequencia, ponto: resto(ms, 700) < 350, algarismos: algarismosEm(ms), percurso: vaivem(ms / 5200), moldura: MOLDURAS[Math.floor(ms / MOLDURA_MS) % MOLDURAS.length], tecla: TECLAS[Math.floor(ms / TECLA_MS) % TECLAS.length], duracaoDaSequencia: DA_CORRIDA_MS,
+            acesa: aula => doBloco(DIAS.indexOf(aula.dia), HORAS.findIndex(([de]) => de === aula.inicio), semana.s) * semana.forca > 0.5 // R593: um bloco acende ou apaga inteiro
         }
     };
 }

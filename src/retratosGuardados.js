@@ -86,4 +86,21 @@ function lerUltimoRetrato({ pasta = pastaDosRetratos() } = {}) {
     return retratoValido(lido) ? { retrato: lido, motivo: null } : { retrato: null, motivo: 'invalido' };
 }
 
-module.exports = { guardarRetrato, lerUltimoRetrato, pastaDosRetratos, PASTA_DOS_RETRATOS, DIAS_GUARDADOS };
+/**
+ * R593 (D530): o maior número de vagas lido em cada turma, dos retratos guardados e da última leitura. O site não publica a lotação: é com isto que se sabe quanto já se gastou.
+ * @param {{ pasta?: string }} [opcoes] @returns {Map<string, number>} `código da cadeira|turma` → vagas
+ */
+function maximosDeVagas({ pasta = pastaDosRetratos() } = {}) {
+    /** @type {Map<string, number>} */ const maximos = new Map();
+    /** @type {string[]} */ let nomes = [];
+    try { nomes = fs.readdirSync(pasta).filter(n => DATADO.test(n) || n === 'ultimo.json'); } catch { /* ainda não há leituras */ }
+    for (const nome of nomes) {
+        try {
+            const lido = JSON.parse(fs.readFileSync(path.join(pasta, nome), 'utf8'));
+            for (const uc of lido.ucs) for (const t of uc.turmas ?? []) if (Number.isFinite(t.vagas)) maximos.set(`${uc.codigo}|${t.codigo}`, Math.max(t.vagas, maximos.get(`${uc.codigo}|${t.codigo}`) ?? 0));
+        } catch { /* um ficheiro estragado não conta */ }
+    }
+    return maximos;
+}
+
+module.exports = { guardarRetrato, lerUltimoRetrato, maximosDeVagas, pastaDosRetratos, PASTA_DOS_RETRATOS, DIAS_GUARDADOS };

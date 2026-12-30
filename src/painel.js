@@ -13,7 +13,7 @@ const { planearCiclos } = require('./ciclos');
 const { caminhoEstadoAgendador } = require('./estadoAgendador');
 const { caminhoEstadoPadrao } = require('./estado');
 const { caminhoAoVivo, lerAoVivo } = require('./aoVivo');
-const { pastaDosRetratos, lerUltimoRetrato } = require('./retratosGuardados');
+const { pastaDosRetratos, lerUltimoRetrato, maximosDeVagas } = require('./retratosGuardados');
 const { siglasDaProposta, linhasDasAulas, linhasDasQueAlternam } = require('./autopiloto');
 const { lerVerificacao } = require('./verificacaoDiaria');
 const { caminhoDasMedidas, lerMedidas } = require('./prontidaoEstado');
@@ -23,7 +23,7 @@ const { faseDe } = require('./maquinaEstados');
 const VIVO_MS = 5000;
 
 /**
- * @typedef {{ turma: string, tipo: string | null, alternativas: string[], vagas: number | null, vagasEm: string | null, alternativasVagas: Record<string, number | null>, horario: string | null, sala: string | null, planoB: boolean }} Escolha
+ * @typedef {{ turma: string, tipo: string | null, alternativas: string[], vagas: number | null, vagasEm: string | null, alternativasVagas: Record<string, number | null>, vagasMaximas: Record<string, number>, horario: string | null, sala: string | null, planoB: boolean }} Escolha
  * @typedef {{ nome: string, codigo: string | null, sigla: string, regime: string | null, abertura: string | null, fimInscricoes: string | null, escolhas: Escolha[],
  *   fase: string, simulada: boolean, turma: string | null, motivo: string | null, atualizadoEm: string | null, etapa: string | null, etapaDesde: string | null, tempos: Record<string, string> }} CadeiraDoPainel
  * @typedef {{ dia: string, inicio: string, fim: string, fixa: boolean, rotulo: string }} AulaDoPainel
@@ -81,11 +81,13 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
     });
     const doRetrato = comMemoria(caminho => {
         const { retrato } = lerUltimoRetrato({ pasta: path.dirname(caminho) });
-        try { return retrato ? { retrato, em: fs.statSync(caminho).mtime.toISOString() } : null; } catch { return null; }
+        try { return retrato ? { retrato, maximos: maximosDeVagas({ pasta: path.dirname(caminho) }), em: fs.statSync(caminho).mtime.toISOString() } : null; } catch { return null; }
     });
     const doEstado = comMemoria(caminho => { const ucs = lerObjeto(caminho)?.ucs; return ucs && typeof ucs === 'object' ? ucs : {}; });
     const doAgendador = comMemoria(lerObjeto);
     const asMedidas = comMemoria(caminho => { try { return lerMedidas(caminho); } catch { return {}; } });
+    /** As vagas mais altas que este painel já mostrou de cada turma (R593): `código ou nome da cadeira|turma`. @type {Map<string, number>} */
+    const jaVistas = new Map();
     /** @type {{ marca: string, semana: Painel['semana'], siglas: Map<string, string> } | null} */
     let semanaFeita = null;
     /** @type {{ em: number, valor: ReturnType<typeof lerVerificacao> | null }} */
@@ -144,6 +146,14 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
             };
         };
 
+        /** O maior número de vagas que se leu em cada turma: é a escala das barras. @param {any} doSite @param {string} nome @param {(turma: string) => { vagas: number | null }} vagas @param {string[]} turmas */
+        const maximasDe = (doSite, nome, vagas, turmas) => Object.fromEntries(turmas.flatMap(turma => {
+            const chave = `${doSite?.codigo ?? nome}|${turma}`, maximo = Math.max(vagas(turma).vagas ?? -1, jaVistas.get(chave) ?? -1, leitura?.maximos.get(chave) ?? -1);
+            if (maximo < 0) return [];
+            jaVistas.set(chave, maximo);
+            return [[turma, maximo]];
+        }));
+
         if (quando.getTime() - daVerificacao.em > 5000) {
             /** @type {ReturnType<typeof lerVerificacao> | null} */
             let valor = null;
@@ -163,7 +173,7 @@ function criarPainel({ raiz = process.cwd(), env = process.env, agora = () => ne
                 return {
                     nome: uc.nome, codigo: doSite?.codigo ?? null, sigla: siglas.get(uc.nome) ?? '?', regime: doSite?.regime ?? null, abertura: uc.abertura, fimInscricoes: doSite?.fim ? `${doSite.fim.dia} ${doSite.fim.hora}` : null,
                     escolhas: escolhasDe(uc).map((/** @type {any} */ e) => ({
-                        ...e, vagas: vagas(e.turma).vagas, vagasEm: vagas(e.turma).em, alternativasVagas: Object.fromEntries(e.alternativas.map((/** @type {string} */ a) => [a, vagas(a).vagas])),
+                        ...e, vagas: vagas(e.turma).vagas, vagasEm: vagas(e.turma).em, alternativasVagas: Object.fromEntries(e.alternativas.map((/** @type {string} */ a) => [a, vagas(a).vagas])), vagasMaximas: maximasDe(doSite, uc.nome, vagas, [e.turma, ...e.alternativas]),
                         horario: naLeitura(e.turma)?.horario ?? null, sala: salaDe(naLeitura(e.turma))
                     })),
                     fase: r ? faseDe(r) : 'pendente', simulada: r?.simulado === true, turma: typeof r?.turma === 'string' ? r.turma : null, motivo: typeof r?.motivo === 'string' ? r.motivo : null,

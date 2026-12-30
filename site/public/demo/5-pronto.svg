@@ -23,12 +23,18 @@
 <text x="45.2" y="103" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
 <text x="62.0" y="103" fill="#f0386b" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">Hora</text>
 <text x="104.0" y="103" fill="#f0386b" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">H</text>
-<rect x="120.8" y="98.5" width="142.8" height="1" fill="#3c3c44"/>
-<text x="272.0" y="103" fill="#9a9aa2" textLength="58.8" lengthAdjust="spacingAndGlyphs">próximo</text>
-<text x="339.2" y="103" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">ponto</text>
-<text x="389.6" y="103" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">T-10</text>
-<text x="431.6" y="103" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">às</text>
-<text x="456.8" y="103" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">16:36:00</text>
+<rect x="120.8" y="98.5" width="42" height="1" fill="#3c3c44"/>
+<text x="171.2" y="103" fill="#9a9aa2" textLength="25.2" lengthAdjust="spacingAndGlyphs">até</text>
+<text x="204.8" y="103" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">à</text>
+<text x="221.6" y="103" fill="#9a9aa2" textLength="67.2" lengthAdjust="spacingAndGlyphs">abertura</text>
+<text x="297.2" y="103" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="314.0" y="103" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">hoje</text>
+<text x="356.0" y="103" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">às</text>
+<text x="381.2" y="103" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">16:46</text>
+<text x="431.6" y="103" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="448.4" y="103" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="465.2" y="103" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
+<text x="490.4" y="103" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <rect x="532.4" y="98.5" width="8.4" height="1" fill="#3c3c44"/>
 <path d="M545 108V103Q545 99 541 99H540.8" fill="none" stroke="#3c3c44"/>
 <path d="M553.4 108V103Q553.4 99 557.4 99H557.6" fill="none" stroke="#3c3c44"/>
@@ -48,15 +54,12 @@
 <text x="960.8" y="103" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">09:41</text>
 <rect x="1011.2" y="98.5" width="8.4" height="1" fill="#3c3c44"/>
 <path d="M1023.8 108V103Q1023.8 99 1019.8 99H1019.6" fill="none" stroke="#3c3c44"/>
-<rect x="36.8" y="108" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="120.8" y="108" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="179.6" y="108" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="280.4" y="108" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="322.4" y="108" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="36.8" y="108" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="162.8" y="108" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="246.8" y="108" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="398.0" y="108" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="456.8" y="108" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
 <rect x="23.7" y="108" width="1" height="18" fill="#3c3c44"/>
-<text x="398.0" y="121" fill="#e6e6e8" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs">até</text>
-<text x="431.6" y="121" fill="#e6e6e8" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">à</text>
-<text x="448.4" y="121" fill="#e6e6e8" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">abertura</text>
 <rect x="544.5" y="108" width="1" height="18" fill="#3c3c44"/>
 <rect x="552.9" y="108" width="1" height="18" fill="#3c3c44"/>
 <text x="566.0" y="121" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
@@ -69,19 +72,16 @@
 <text x="969.2" y="121" fill="#5fd38a" textLength="16.8" lengthAdjust="spacingAndGlyphs">77</text>
 <text x="994.4" y="121" fill="#5fd38a" textLength="16.8" lengthAdjust="spacingAndGlyphs">ms</text>
 <rect x="1023.3" y="108" width="1" height="18" fill="#3c3c44"/>
-<rect x="36.8" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="70.4" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="95.6" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="120.8" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="179.6" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="213.2" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="238.4" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="263.6" y="126" width="33.6" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="356.0" y="126" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="36.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="78.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="120.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="162.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="246.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="288.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="330.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="372.8" y="126" width="42.0" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="498.8" y="126" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
 <rect x="23.7" y="126" width="1" height="18" fill="#3c3c44"/>
-<text x="398.0" y="139" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">hoje</text>
-<text x="440.0" y="139" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">às</text>
-<text x="465.2" y="139" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">16:46</text>
 <rect x="544.5" y="126" width="1" height="18" fill="#3c3c44"/>
 <rect x="552.9" y="126" width="1" height="18" fill="#3c3c44"/>
 <text x="566.0" y="139" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
@@ -95,17 +95,14 @@
 <text x="809.6" y="139" fill="#a9c66b" textLength="25.2" lengthAdjust="spacingAndGlyphs">200</text>
 <text x="843.2" y="139" fill="#a9c66b" textLength="16.8" lengthAdjust="spacingAndGlyphs">ms</text>
 <rect x="1023.3" y="126" width="1" height="18" fill="#3c3c44"/>
-<rect x="36.8" y="144" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="70.4" y="144" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="120.8" y="144" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="179.6" y="144" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="280.4" y="144" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="322.4" y="144" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="36.8" y="144" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="78.8" y="144" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="162.8" y="144" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="246.8" y="144" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="398.0" y="144" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="456.8" y="144" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
 <rect x="918.8" y="144" width="8.4" height="18" fill="#5fd38a" shape-rendering="crispEdges"/>
 <rect x="23.7" y="144" width="1" height="18" fill="#3c3c44"/>
-<text x="398.0" y="157" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
-<text x="414.8" y="157" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
-<text x="440.0" y="157" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">mira</text>
 <rect x="544.5" y="144" width="1" height="18" fill="#3c3c44"/>
 <rect x="552.9" y="144" width="1" height="18" fill="#3c3c44"/>
 <text x="566.0" y="157" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
@@ -116,14 +113,14 @@
 <rect x="779.7" y="144" width="1" height="18" fill="#3c3c44"/>
 <rect x="788.1" y="144" width="1" height="18" fill="#3c3c44"/>
 <rect x="1023.3" y="144" width="1" height="18" fill="#3c3c44"/>
-<rect x="36.8" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="70.4" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="95.6" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="154.4" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="213.2" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="238.4" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="280.4" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="322.4" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="36.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="78.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="120.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="204.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="288.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="330.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="398.0" y="162" width="16.8" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="456.8" y="162" width="25.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
 <rect x="868.4" y="162" width="8.4" height="18" fill="#5fd38a" shape-rendering="crispEdges"/>
 <rect x="885.2" y="162" width="8.4" height="18" fill="#5fd38a" shape-rendering="crispEdges"/>
 <rect x="902.0" y="162" width="8.4" height="18" fill="#5fd38a" shape-rendering="crispEdges"/>
@@ -145,11 +142,11 @@
 <text x="826.4" y="175" fill="#5fd38a" textLength="8.4" lengthAdjust="spacingAndGlyphs">0</text>
 <text x="843.2" y="175" fill="#5fd38a" textLength="16.8" lengthAdjust="spacingAndGlyphs">ms</text>
 <rect x="1023.3" y="162" width="1" height="18" fill="#3c3c44"/>
-<rect x="36.8" y="180" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="120.8" y="180" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="179.6" y="180" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="263.6" y="180" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
-<rect x="322.4" y="180" width="50.4" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="36.8" y="180" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="162.8" y="180" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="246.8" y="180" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="372.8" y="180" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
+<rect x="456.8" y="180" width="67.2" height="18" fill="#e6e6e8" shape-rendering="crispEdges"/>
 <rect x="23.7" y="180" width="1" height="18" fill="#3c3c44"/>
 <rect x="544.5" y="180" width="1" height="18" fill="#3c3c44"/>
 <rect x="552.9" y="180" width="1" height="18" fill="#3c3c44"/>

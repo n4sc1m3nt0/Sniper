@@ -219,7 +219,7 @@ export function estadoDaCli(e, f = guiao(e)[e.instante]) {
         agendador: { iniciadoEm: em(CORRIDA.inicio), horaH: em(`${HORA_H}:00`), desvioRelogioMs: CORRIDA.desvioMs, incertezaRelogioMs: CORRIDA.incertezaMs, verificacoes: detalhes },
         aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', alvoEm: em(`${HORA_H}:00`), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, em(hms)])) })), ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
         cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(f.vagasEm[x.uc] ?? CORRIDA.leitura), planoB: x.planoB,
-            sala: `Sala ${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: horarioDa(x.turma) }] })),
+            sala: `Sala ${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), vagasMaximas: Object.fromEntries([x.turma, ...x.alternativas].map(t => [t.codigo, t.vagas])), horario: horarioDa(x.turma) }] })),
         semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas: atuais } }), alternam: [], semHorario: [] }
     });
 }

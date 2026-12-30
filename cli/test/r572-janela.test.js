@@ -11,7 +11,7 @@ const { render } = await import('ink-testing-library');
 const { EcraEstado, TECLAS_VIVAS, paineisAVista } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-paineis.js');
-const { algarismos, disporPaineis, NOMES_DOS_PAINEIS, TAMANHOS_DOS_ALGARISMOS } = await import('../src/paineis.js');
+const { algarismos, algarismosARolar, alturaDaContagem, disporPaineis, pedidoDosPaineis, NOMES_DOS_PAINEIS, TAMANHOS_DOS_ALGARISMOS } = await import('../src/paineis.js');
 const { curva } = await import('../src/curva.js');
 const { desdeAHoraH, temposDaCorrida } = await import('../src/paineis-de-voo.js');
 const { ASPETO: T } = await import('../src/aspeto.js');
@@ -22,8 +22,11 @@ const estadoDe = (id, mais = {}) => { const e = { ...ESTADOS_DEMO.find(x => x.id
 const cru = (estado, colunas, linhas, props = {}) => { const a = render(h(EcraEstado, { estado, colunas, linhas, vivas: VIVAS, ...props })), q = a.lastFrame(); a.unmount(); return q; };
 const JANELAS = [[80, 24], [90, 28], [99, 40], [100, 30], [107, 32], [115, 33], [120, 36], [128, 40], [140, 50], [159, 44], [160, 33], [180, 48], [200, 56], [216, 62], [260, 80], [365, 100]];
 
-test('572: um ponto dos algarismos tem sempre pelo menos o dobro das colunas: nunca ficam esticados na vertical', () => {
-    for (const [colunas, linhas] of TAMANHOS_DOS_ALGARISMOS) assert.ok(colunas >= 2 * linhas, `${colunas}×${linhas}`);
+test('593: em qualquer tamanho os algarismos mantêm a forma: mais altos do que largos, sem se esticarem, com os traços da mesma grossura nos dois sentidos', () => {
+    for (const x of TAMANHOS_DOS_ALGARISMOS) {
+        const [a, p, b] = x, g = algarismos('8', x), forma = 2 * g.length / g[0].length, grossura = a / (2 * p); // uma célula é duas vezes mais alta do que larga
+        assert.ok(forma >= 1.1 && forma <= 2.25 && grossura >= 0.75 && grossura <= 1.5 && b >= a - 1, `${x}: ${forma.toFixed(2)}, ${grossura.toFixed(2)}`);
+    }
     assert.equal(algarismos('8')[0].length, 6, 'sem tamanho dito, o menor');
 });
 
@@ -31,7 +34,7 @@ test('572: a contagem e as inscritas desenham-se sempre em algarismos largos, em
 
 test('572: com mais lugar, os algarismos crescem', () => {
     const altura = (c, l) => comBlocos(cru(estadoDe('espera'), c, l), T.texto).split('\n').filter(x => x.includes('██')).length;
-    assert.deepEqual([[80, 24], [120, 36], [216, 62], [365, 100]].map(t => altura(...t)), [5, 5, 10, 15]);
+    assert.deepEqual([[80, 24], [120, 36], [216, 62], [365, 100]].map(t => altura(...t)), [5, 5, 12, 22]);
 });
 
 test('572: quanto maior a janela, mais painéis; em ecrã inteiro, os dez', () => {
@@ -106,7 +109,7 @@ test('572: as vagas de cada turma, a escolhida e as do plano B, com as poucas as
 
 test('572: a sequência: antes da abertura, a ordem das turmas; depois, o tempo de cada etapa desde a hora H', () => {
     const antes = painelDe(semCor(cru(estadoDe('espera'), 216, 62)), 'Sequência');
-    assert.ok(antes.linhas.some(l => /^CA +T2 → T1 → T4$/.test(l)), antes.texto);
+    assert.ok(antes.linhas.some(l => /^CA +T2 → T1 → T4 +seg e qui 09:00–11:00 +Sala 1$/.test(l)), antes.texto);
     const dia = motor.irPara('hora'), g = motor.guiao(dia), no = i => painelDe(semCor(cru(motor.estadoDaCli({ ...dia, instante: i }), 216, 62)), 'Sequência');
     const meio = no(g.findIndex(f => f.emCurso?.etapa === 'gravar'));
     assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^CA +\+0,0 s +\+0,0 s +\+1,0 s +◌ +·$/); assert.match(meio.linhas[2], /^CB +· +· +· +· +·$/);
@@ -145,4 +148,33 @@ test('572: no site, 9 e 0 escolhem os mesmos painéis que na CLI', async () => {
 test('572: numa janela alta, o painel das vagas tem as linhas de que precisa: todas as turmas, ou só as escolhidas, sem ficar meio vazio', () => {
     const doNove = vagas => disporPaineis({ colunas: 140, altura: 60, compacto: false, comConsola: false, alvos: 5, horas: 9, vagas, foco: 0 }).flat().find(p => p.n === 9)?.altura;
     assert.deepEqual([10, 11, 24].map(doNove), [10, 11, 8]);
+});
+
+/** O lugar que os algarismos ocupam no painel da contagem, e o painel. */
+const relogioEm = (contador, colunas, linhas) => {
+    const estado = { ...estadoDe('espera'), contador }, painel = disporPaineis({ colunas, altura: linhas - 4, compacto: false, comConsola: true, ...pedidoDosPaineis(estado) }).flat().find(p => p.n === 1);
+    const blocos = comBlocos(cru(estado, colunas, linhas, { consola: ['uma linha'] }), T.texto).split('\n').map(l => l.slice(2, painel.largura - 2)).filter(l => l.includes('██'));
+    return { painel, alto: blocos.length, largo: Math.max(...blocos.map(l => l.trimEnd().length)) };
+};
+test('593: numa janela grande o relógio enche o painel dele, com mais ou menos de dez horas pela frente', () => {
+    for (const [colunas, linhas] of [[200, 56], [204, 62], [216, 60], [230, 66], [240, 67], [270, 75], [300, 84], [340, 95]]) for (const contador of ['T-2:13:58', 'T-12:13:58']) {
+        const { painel, alto, largo } = relogioEm(contador, colunas, linhas); if (colunas > 200 && linhas !== 95) assert.equal(painel.altura, alturaDaContagem(painel.largura), `${colunas}×${linhas}: o relógio antes da consola`);
+        const onde = `${contador} em ${colunas}×${linhas}: ${largo}×${alto} num painel de ${painel.largura}×${painel.altura}`;
+        assert.ok(largo >= 0.88 * (painel.largura - 4), onde); assert.ok(alto >= (contador.length === 9 ? 0.7 : 0.55) * (painel.altura - 5), onde);
+    }
+});
+
+test('593: numa janela grande, cada cadeira fica ao lado da seguinte, inteira, e a sequência diz também o horário e a sala', () => {
+    const q = semCor(cru(estadoDe('espera'), 270, 75, { consola: ['uma linha'] })), { alvos } = estadoDe('espera');
+    assert.match(q, /Turma {4}\S+ .*Sala.*Turma {4}\S+ .*Sala/, 'duas lado a lado');
+    assert.equal((q.match(/Plano B {2}/g) ?? []).length, alvos.length, 'todas com o pormenor inteiro');
+    assert.match(q, /primeira escolha → plano B +horário e sala/);
+    assert.doesNotMatch(semCor(cru(estadoDe('espera'), 160, 45)), /Turma {4}\S+ .*Sala.*Turma {4}\S+ .*Sala/, 'sem largura, uma por baixo da outra');
+});
+
+test('593: em qualquer tamanho, dois algarismos da roda nunca se tocam: há um intervalo da grossura de um traço', () => {
+    for (const x of TAMANHOS_DOS_ALGARISMOS) {
+        const alto = algarismos('8', x).length, vazias = new Set(Array.from({ length: 200 }, (_, k) => algarismosARolar('8', x, () => 8 + k / 200).filter(l => !l.trim()).length));
+        assert.equal(Math.max(...vazias), x[1], `${x}`); assert.equal(algarismosARolar('8', x, () => 8.5).length, alto);
+    }
 });

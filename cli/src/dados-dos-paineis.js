@@ -84,6 +84,9 @@ export const SINAL_PARADO = '◌';
 /** O nome de uma turma no painel das vagas, para a barra dela saber de onde vem. */
 export const chaveDasVagas = (/** @type {string} */ cadeira, /** @type {string} */ turma) => `${cadeira}|${turma}`;
 
+/** R593 (D530): até onde vai a escala das barras das vagas: o maior número que já se leu numa das turmas, e não o de agora. Assim todas descem quando as vagas se gastam, e continuam a comparar-se entre si. */
+export const escalaDasVagas = estado => estado.maximoDasVagas ?? Math.max(1, ...estado.alvos.flatMap(a => (a.cadeira?.escolhas ?? []).flatMap(e => [e.vagas, ...Object.values(e.alternativasVagas ?? {}), ...Object.values(e.vagasMaximas ?? {})])).filter(Number.isFinite));
+
 export const POUCAS_VAGAS = 5;
 /** Quantos dos quatro passos (abrir, marcar, gravar, confirmar) a cadeira já deu. */
 export const passoFeito = a => (a.estado === 'assegurado' || a.estado === 'simulado' ? 4 : a.passo ?? 0);
@@ -101,12 +104,12 @@ export function contagemDaHoraH(estado) {
     return { valor: estado.contagem, rotulo: feito, sub: [estado.contador, porFazer ? mira : ''], cor: feitas === total ? 'sucesso' : 'texto' };
 }
 
-/** O que a semana assinala em cada cadeira. Numa simulação nada fica confirmado: as que chegaram ao fim dizem-se simuladas, e o bloco delas não se enche. */
+/** O que a semana assinala em cada cadeira. Numa simulação nada fica confirmado: as que chegaram ao fim dizem-se simuladas, e o bloco delas não acende. */
 export function semanaDoEstado(estado) {
     const siglas = nome => new Set(estado.alvos.filter(a => a.estado === nome).map(a => a.cadeira?.sigla));
     const feitas = siglas('assegurado'), acesas = estado.cheias ?? new Set() /* R592: no arranque e no screensaver acendem-se todos */, confirmadas = new Set([...feitas, ...acesas]), simuladas = siglas('simulado'), simula = simuladas.size > 0 && !feitas.size;
     const emCurso = new Map(estado.alvos.filter(a => a.passo && !FEITO.has(a.estado)).map(a => [a.cadeira?.sigla, a.etapa]));
-    const roda = estado.animacao?.roda ?? SINAL_PARADO, enche = estado.animacao?.enche;
-    return { marcas: { confirmadas, simuladas, emCurso, roda, ...(enche ? { enche } : {}) }, nota: `${(simula ? simuladas : feitas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
+    const roda = estado.animacao?.roda ?? SINAL_PARADO, acesa = estado.animacao?.acesa;
+    return { marcas: { confirmadas, simuladas, emCurso, roda, ...(acesa ? { acesa } : {}) }, nota: `${(simula ? simuladas : feitas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
         legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], [roda === SINAL_PARADO ? roda : '⠋', 'em curso']] };
 }

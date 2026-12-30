@@ -77,6 +77,22 @@ test('as vagas vistas agora ganham às da última leitura; as do simulador e as 
     canal('2026-12-31T10:00:00.000Z', false); assert.equal(ler(), uc.turmas[0].vagas);
 });
 
+test('593: cada turma leva o maior número de vagas que já se leu nela: o dos retratos guardados, o da última leitura e os que este painel já viu', async () => {
+    const raiz = pastaNova(), retrato = await retratoDe(CURSOS.medicina), uc = retrato.ucs.find(u => u.turmas.length), [turma, outra] = uc.turmas.map(t => t.codigo);
+    const com = (/** @type {number | null} */ n) => ({ ...retrato, ucs: retrato.ucs.map(u => (u === uc ? { ...u, turmas: u.turmas.map(t => (t.codigo === turma ? { ...t, vagas: n } : t)) } : u)) });
+    escrever(raiz, 'config.json', configDe(retrato));
+    escrever(raiz, 'retratos/padrao/2027-01-01.json', com(60)); escrever(raiz, 'retratos/padrao/2027-01-02.json', '{ estragado'); escrever(raiz, 'retratos/padrao/outro.json', com(999));
+    escrever(raiz, 'retratos/padrao/ultimo.json', com(12));
+    const ler = painel(raiz), da = () => ler().cadeiras.find(c => c.nome === uc.nome).escolhas[0];
+    assert.deepEqual([da().vagas, da().vagasMaximas[turma]], [12, 60]);
+    if (outra && da().alternativas.includes(outra)) assert.equal(da().vagasMaximas[outra], uc.turmas[1].vagas);
+    const agora = (/** @type {number} */ n) => { const em = new Date(Date.now() + 60_000).toISOString(); escrever(raiz, 'ao-vivo.json', { versao: 1, pid: 1, origem: 'caca', ensaio: false, emCurso: true, atualizadoEm: em, vagas: { [uc.codigo]: { nome: uc.nome, em, turmas: { [turma]: { vagas: n, estado: 'livre' } } } } }); };
+    agora(80); assert.deepEqual([da().vagas, da().vagasMaximas[turma]], [80, 80]);
+    agora(5); assert.deepEqual([da().vagas, da().vagasMaximas[turma]], [5, 80]); // gastaram-se: o máximo fica
+    const vazio = pastaNova(); escrever(vazio, 'config.json', configDe(retrato));
+    assert.deepEqual(painel(vazio)().cadeiras[0].escolhas[0].vagasMaximas, {}); // sem leituras não se inventa nada
+});
+
 test('um canal de um processo que morreu não conta como ativo, e a etapa dele não se mostra', () => {
     const raiz = pastaNova();
     escrever(raiz, 'config.json', { diaExecucao: '2099-02-08', horaExecucao: '10:00', unidadesCurriculares: [{ nome: 'Álgebra', opcoes: ['TP1', 'TP2'] }] });

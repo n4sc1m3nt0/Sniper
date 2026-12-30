@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
 import { Medidor, Painel } from './pecas.js';
 import { coresPorSigla } from './grelha.js';
-import { POUCAS_VAGAS, SINAL_PARADO, chaveDasVagas, passoFeito, horarioCurto } from './dados-dos-paineis.js';
+import { POUCAS_VAGAS, SINAL_PARADO, chaveDasVagas, escalaDasVagas, passoFeito, horarioCurto } from './dados-dos-paineis.js';
 import { aMeio } from './animacoes.js';
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
 
@@ -22,7 +22,7 @@ const vazias = (chave, n) => Array.from({ length: Math.max(0, n) }, (_, k) => li
 export function Vagas({ estado, largura, altura, ...moldura }) {
     const i = largura - 4, lugares = altura - 2, corDe = coresDasCadeiras(estado), todas = turmasDasCadeiras(estado.alvos), total = todas.reduce((s, x) => s + x.turmas.length, 0);
     const soAsQueContam = total > lugares, cadeiras = soAsQueContam ? todas.map(x => ({ ...x, turmas: x.turmas.filter(y => y.conta) })) : todas;
-    const maximo = estado.maximoDasVagas ?? Math.max(1, ...todas.flatMap(x => x.turmas.map(y => y.vagas ?? 0))), sigla = maiorDe(todas.map(x => x.alvo.cadeira.sigla), 3, 7) + 1, turma = maiorDe(todas.flatMap(x => x.turmas.map(y => y.turma)), 3, 10) + 1;
+    const maximo = escalaDasVagas(estado), sigla = maiorDe(todas.map(x => x.alvo.cadeira.sigla), 3, 7) + 1, turma = maiorDe(todas.flatMap(x => x.turmas.map(y => y.turma)), 3, 10) + 1;
     const barra = i - sigla - turma - 7, linhas = cadeiras.flatMap(({ alvo, turmas }) => turmas.map((y, k) => ({ ...y, alvo, primeira: k === 0 })));
     const cortadas = linhas.length > lugares ? linhas.length - lugares + 1 : 0, comAr = cadeiras.length > 1 && linhas.length + cadeiras.length - 1 + 2 <= lugares, comLegenda = !soAsQueContam && !cortadas && linhas.length + (comAr ? cadeiras.length - 1 : 0) + 2 <= lugares;
     // R573 (D507): com linhas de sobra, os totais; e num painel muito alto, uma linha de ar entre as turmas
@@ -80,14 +80,17 @@ export function Sequencia({ estado, largura, altura, ...moldura }) {
     const aTentar = estado.screensaver ? undefined : alvos.find(a => a.etapa), factos = (!comTempos ? [['Primeira a inscrever', alvos[0]?.nome ?? '–'], ['Turmas no plano B', String(alvos.reduce((s, a) => s + (a.cadeira.escolhas ?? []).reduce((x, e) => x + e.alternativas.length, 0), 0))]] : [...(acabou ? [['Da abertura à última confirmação', desde(prontas.at(-1))], ['Da abertura à primeira', desde(prontas[0])]] : [['Concluídas', `${prontas.length} de ${alvos.length}`], ...(aTentar ? [['Em curso', aTentar.nome]] : []), ['Desde a abertura', prontas.length ? desde(prontas.at(-1)) : '–']])]).slice(0, Math.max(0, lugares - n - 1)), doFim = factos.length ? factos.length + 1 : 0, emDuas = n === alvos.length && lugares - doFim >= 2 * n, momentos = [...tempos.values()].flatMap(x => Object.values(x)).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
     const inicio = Math.min(Date.parse(horaH ?? '') || Infinity, ...momentos), total = estado.animacao?.duracaoDaSequencia ?? Math.max(...momentos) - inicio, comAr = lugares - doFim - n * (emDuas ? 2 : 1) >= n - 1 && n > 1;
     const daCadeira = a => (a.cadeira.escolhas ?? []).map(e => [e.turma, ...e.alternativas].join(' → ')).join('   ');
-    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla), estado.animacao?.sequencia.get(a.nome)) : [t(caber((a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario)]);
+    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla), estado.animacao?.sequencia.get(a.nome)) : [t(caber(quando(a), i - sigla), T.secundario)]);
+    // R593 (D529): num painel largo, o horário e a sala ficam na mesma linha, à direita das turmas
+    const quando = a => (a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), dasTurmas = Math.max(26, ...alvos.map(a => comprimento(daCadeira(a)))) + 4;
+    const naMesma = !comTempos && !emDuas && alvos.some(quando) && sigla + dasTurmas + Math.max(...alvos.map(a => comprimento(quando(a)))) <= i;
     return h(Painel, { ...moldura, nome: 'Sequência', nota: comTempos ? 'desde a hora H' : 'ordem das turmas', largura, altura },
-        ...(alvos.length ? [linha('nomes', t(caber('cadeira', sigla), T.secundario), ...(comTempos ? colunas.map(([, nome]) => t(caber(nome, solto), T.secundario)) : [t('primeira escolha → plano B', T.secundario)]))] : [linha('vazia', t('sem dados', T.secundario))]),
+        ...(alvos.length ? [linha('nomes', t(caber('cadeira', sigla), T.secundario), ...(comTempos ? colunas.map(([, nome]) => t(caber(nome, solto), T.secundario)) : [t(naMesma ? `${caber('primeira escolha → plano B', dasTurmas)}horário e sala` : 'primeira escolha → plano B', T.secundario)]))] : [linha('vazia', t('sem dados', T.secundario))]),
         ...alvos.slice(0, n).flatMap((a, k) => {
             const seus = tempos.get(a.nome) ?? {}, seguinte = colunas.findIndex(([e]) => !seus[e]);
             return [...(comAr && k ? [linha(`ar${k}`, ' ')] : []), linha(`s${k}`, t(caber(a.cadeira.sigla, sigla), corDe(a.cadeira.sigla), { bold: true }), ...(comTempos
                 ? colunas.map(([e], j) => t(caber(seus[e] ? desdeAHoraH(seus[e], horaH) : a === aTentar && j === seguinte ? estado.animacao?.roda ?? SINAL_PARADO : '·', solto), e === 'pronta' && seus[e] ? T.sucesso : seus[e] ? T.texto : a === aTentar && j === seguinte ? T.marca : T.linha))
-                : [t(caber(daCadeira(a), i - sigla))])), ...(emDuas ? [linha(`c${k}`, ' '.repeat(sigla), ...segunda(a))] : [])];
+                : naMesma ? [t(caber(daCadeira(a), dasTurmas)), t(quando(a), T.secundario)] : [t(caber(daCadeira(a), i - sigla))])), ...(emDuas ? [linha(`c${k}`, ' '.repeat(sigla), ...segunda(a))] : [])];
         }),
         ...(n < alvos.length ? [linha('mais', t(`… mais ${alvos.length - n}`, T.secundario))] : []),
         ...(doFim ? [linha('ar', ' '), ...factos.map(([nome, valor]) => linha(nome, t(`${nome}  `, T.secundario), t(valor, acabou ? T.sucesso : T.texto, { bold: true })))] : []));

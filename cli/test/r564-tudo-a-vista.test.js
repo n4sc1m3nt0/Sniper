@@ -71,7 +71,7 @@ test('564: com muitas cadeiras o Estado não sobrepõe nada: vê-se a escolhida,
         const faltam = Number(/… mais (\d+)/.exec(quadro)?.[1] ?? 0);
         assert.equal(vistas.length + faltam, n, onde);
         assert.ok(regioes.some(r => r.id === `alvo:${escolhida}` && ls[r.y - 1].slice(r.x - 1).startsWith('▌○')), onde);
-        assert.ok(vistas.every(l => /(?:▱|…|\d) +em mira\s/.test(l)), `o nome e o estado não se colam: ${onde}`);
+        assert.ok(vistas.every(l => /(?:□|…|\d) +em mira\s/.test(l)), `o nome e o estado não se colam: ${onde}`);
         assert.match(quadro, /1 Hora H/, onde);
         assert.match(ls.at(-1), /ajuda.*Ctrl\+C sair/, onde);
         const ultima = regioes.filter(r => r.id.startsWith('alvo:')).at(-1); // o clique acerta na cadeira que lá está desenhada

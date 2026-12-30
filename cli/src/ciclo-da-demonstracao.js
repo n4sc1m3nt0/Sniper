@@ -22,7 +22,7 @@ const IMAGEM_MS = 34;
 /** O que se lê por baixo de cada painel ampliado, pela ordem do filme: o painel, o título e a explicação. */
 const CLOSEUPS = Object.freeze({
     alvos: [5, 'As cadeiras a inscrever', 'Cada cadeira tem uma turma escolhida e, por ordem, as turmas do plano B. A corrida está armada: à hora H, as inscrições começam sozinhas.'],
-    semana: [4, 'O horário previsto', 'As turmas escolhidas, sem sobreposições. O bloco de uma cadeira enche-se quando a inscrição dela fica confirmada.'],
+    semana: [4, 'O horário previsto', 'As turmas escolhidas, sem sobreposições. O bloco de uma cadeira acende quando a inscrição dela fica confirmada.'],
     prontidao: [2, 'Uma hora antes, tudo é verificado', 'O sniper entra na conta, lê os horários e confirma que entende as páginas. Se algo falhar, há tempo para corrigir.'],
     vagas: [9, 'As vagas, dez minutos antes', 'Cada barra é uma turma: em destaque a escolhida, por baixo as do plano B. As vagas são lidas outra vez neste momento.'],
     ligacao: [3, 'A resposta do InforEstudante', 'O gráfico mostra quanto demora cada resposta do site, do verde ao vermelho. O ritmo dos pedidos adapta-se ao que o servidor aguenta.'],

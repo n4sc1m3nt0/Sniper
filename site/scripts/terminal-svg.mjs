@@ -49,8 +49,8 @@ function desenho(ch, x, y, n, cor) {
     if (ch === '●') return `<circle cx="${mx}" cy="${my}" r="3.6" fill="${cor}"/>`;
     if (ch === '○') return `<circle cx="${mx}" cy="${my}" r="3.4" fill="none" stroke="${cor}" stroke-width="1.2"/>`;
     if (ch === '◉') return `<circle cx="${mx}" cy="${my}" r="4" fill="none" stroke="${cor}"/><circle cx="${mx}" cy="${my}" r="1.9" fill="${cor}"/>`;
-    if (ch === '▰') return rect(1, LH / 2 - 3, CW - 2, 6);
-    if (ch === '▱') return `<rect x="${f(x + 1.5)}" y="${f(y + LH / 2 - 2.5)}" width="${f(CW - 3)}" height="5" fill="none" stroke="${cor}"/>`;
+    if (ch === '■') return rect(1, LH / 2 - 3, CW - 2, 6);
+    if (ch === '□') return `<rect x="${f(x + 1.5)}" y="${f(y + LH / 2 - 2.5)}" width="${f(CW - 3)}" height="5" fill="none" stroke="${cor}"/>`;
     return null;
 }
 const BRAILLE = /^[\u2800-\u28FF]$/u;

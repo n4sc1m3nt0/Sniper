@@ -309,7 +309,7 @@
     "cli/src/mostrador.js": {
       "linhas": 100,
       "ramos": 98.6,
-      "ramosCobertos": 145
+      "ramosCobertos": 123
     },
     "cli/src/movimento.js": {
       "linhas": 100,

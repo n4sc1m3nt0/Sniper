@@ -183,7 +183,7 @@ test('nenhum ecrã lê o teclado sem ser por `useTeclas`, nem promete o q', () =
 test('os algarismos têm cinco andares só de células inteiras, todos com a mesma largura', () => {
     for (const ponto of TAMANHOS_DOS_ALGARISMOS) {
         const g = algarismos('12:05/9', ponto);
-        assert.equal(g.length, 5 * ponto[1]);
+        assert.equal(g.length, 3 * ponto[1] + 2 * ponto[3]);
         assert.match(g.join(''), /^[█ ]+$/);
         assert.equal(new Set(g.map(l => l.length)).size, 1);
     }

@@ -45,12 +45,12 @@ test('570: os alvos têm o nome de cada coluna por cima dela, o sinal de poucas 
         const p = painelDe(semCor(principal('espera', c, l)), 'Alvos'), [nomes, ...linhas] = p.linhas;
         for (const nome of ['cadeira', 'turma', 'etapa', 'estado', 'vagas']) assert.ok(nomes.includes(nome), `${nome} em ${c}×${l}`);
         const rc = linhas.find(x => x.includes(' CD ')), al = linhas.find(x => x.includes(' CA '));
-        assert.equal(rc.indexOf('T1'), nomes.indexOf('turma')); assert.equal(rc.indexOf('▱▱▱▱'), nomes.indexOf('etapa')); assert.equal(rc.indexOf('em mira'), nomes.indexOf('estado'));
+        assert.equal(rc.indexOf('T1'), nomes.indexOf('turma')); assert.equal(rc.indexOf('□□□□'), nomes.indexOf('etapa')); assert.equal(rc.indexOf('em mira'), nomes.indexOf('estado'));
         assert.match(rc, /1 ⚠$/, 'uma vaga: poucas'); assert.match(al, /14$/, 'catorze: sem sinal');
         assert.equal(rc.indexOf(' 1 ⚠') + 1, al.lastIndexOf('4'), 'os números acabam na mesma coluna');
     }
     assert.match(semCor(principal('espera', 140, 45)), /⚠ 5 vagas ou menos/, 'sem linhas para a legenda, o sinal explica-se no título');
-    assert.match(semCor(principal('espera', 216, 100)), /▰ abrir, marcar, gravar, confirmar +⚠ 5 vagas ou menos/);
+    assert.match(semCor(principal('espera', 216, 100)), /■ abrir, marcar, gravar, confirmar +⚠ 5 vagas ou menos/);
 });
 
 test('570: a semana diz os seus sinais; numa simulação as cadeiras ficam simuladas, nunca «em curso» nem confirmadas', () => {

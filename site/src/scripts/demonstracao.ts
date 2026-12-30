@@ -11,7 +11,7 @@ type Pedaco = [texto: string, frente: string | null, fundo: string | null, forte
 const raiz = document.querySelector<HTMLElement>('[data-demonstracao]');
 const peca = (nome: string) => raiz?.querySelector<HTMLElement>(`[data-${nome}]`) as HTMLElement;
 /** O que se desenha em vez de se escrever: as molduras, as barras e os blocos têm de tocar uns nos outros, seja qual for a letra que o browser tem. */
-const DESENHADOS: Record<string, string> = { '─': 'h', '│': 'v', '╭': 'se', '╮': 'so', '╰': 'ne', '╯': 'no', '━': 'hh', '▌': 'meio', '█': 'b8', '▇': 'b7', '▆': 'b6', '▅': 'b5', '▄': 'b4', '▃': 'b3', '▂': 'b2', '▁': 'b1', '▏': 'cursor', '●': 'cheio', '○': 'vazio', '◉': 'alvo', '▰': 'passo', '▱': 'passo d-oco' };
+const DESENHADOS: Record<string, string> = { '─': 'h', '│': 'v', '╭': 'se', '╮': 'so', '╰': 'ne', '╯': 'no', '━': 'hh', '▌': 'meio', '█': 'b8', '▇': 'b7', '▆': 'b6', '▅': 'b5', '▄': 'b4', '▃': 'b3', '▂': 'b2', '▁': 'b1', '▏': 'cursor', '●': 'cheio', '○': 'vazio', '◉': 'alvo', '■': 'passo', '□': 'passo d-oco' };
 
 async function comecar(raiz: HTMLElement) {
     const { CICLO_ESTREITO, IMAGEM_MS, criarAnimacao, momentoDoCiclo, quadroDoCiclo, quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');

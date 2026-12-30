@@ -1,4 +1,4 @@
-// R584 (D519), R591 (D525): quando o screensaver pode abrir. O que ele mostra está em `luzes.js`: só as cores e as luzes da CLI.
+// R584 (D519), R592 (D527): quando o screensaver pode abrir. O que ele mostra está em `mostrador.js`.
 /** A dez minutos da hora H, ou menos: o ecrã mostra tudo, sem demora. @param {any} estado */
 function pertoDaHoraH(estado) {
     const conta = /^T-(\d+):(\d{2}):(\d{2})$/.exec(estado.contador);
