@@ -17,7 +17,7 @@ const CICLO = cicloDaDemonstracao(), TOTAL = CICLO.reduce((n, q) => n + q.dura, 
 const semCor = q => (q ?? '').replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''), esperar = (ms = 80) => new Promise(r => setTimeout(r, ms));
 const VIVAS = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'c', 'r']);
 const em = ms => { const { quadro } = momentoDoCiclo(ms); return { quadro, estado: estadoDoQuadro(quadro, { ms }) }; };
-const desenhar = (ms, colunas = 120, linhas = 36) => { const { quadro: q, estado } = em(ms); return semCor(renderToString(h(EcraEstado, { estado, colunas, linhas, vivas: VIVAS, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: colunas })); };
+const desenhar = (ms, colunas = 120, linhas = 36) => { const { quadro: q, estado } = em(ms); return semCor(renderToString(h(EcraEstado, { estado, colunas, linhas, vivas: VIVAS, foco: q.foco, zoom: q.zoom, arranque: q.arranque }), { columns: colunas })); };
 /** Os closeups, por ordem: o painel, o princípio, quanto dura e a explicação. */
 const CLOSEUPS = CICLO.reduce((l, q, i) => {
     if (!q.zoom) return [...l, null];
@@ -36,7 +36,7 @@ test('585: dez closeups contam a corrida por ordem, cada um com uma explicação
         assert.ok(titulo.length <= 50 && !titulo.endsWith('.') && texto.endsWith('.'), titulo);
         assert.doesNotMatch(`${titulo} ${texto}`, /\b(?:tu|teu|tua|teus|tuas|podes|vais|eu)\b/i, 'tom impessoal');
     }
-    assert.ok(CICLO.filter(q => q.cena === 'teste').reduce((n, q) => n + q.dura, 0) <= 2500);
+    assert.ok(CICLO.filter(q => q.cena === 'arranque').reduce((n, q) => n + q.dura, 0) <= 2500);
 });
 
 test('585: a explicação aparece inteira, por baixo do painel ampliado, em todas as janelas', () => {
@@ -59,7 +59,7 @@ test('585: as únicas teclas que acendem são as do painel que se vai ampliar', 
 });
 
 test('585: nada muda sem causa: a cadeira escolhida, os interruptores, o relógio e as vagas', () => {
-    for (let ms = 0; ms < 2000; ms += 50) assert.equal(em(ms).estado.selecionado, 0, 'no teste dos painéis a escolhida não salta');
+    for (let ms = 0; ms < 2000; ms += 50) assert.equal(em(ms).estado.selecionado, 0, 'no arranque a escolhida não salta');
     let antes = null;
     const leituras = new Set();
     for (let ms = INICIOS[CICLO.findIndex(q => q.cena === 'espera')]; ms < TOTAL; ms += 100) {
@@ -110,7 +110,7 @@ test('585: a turma esgota e entra o plano B com os Alvos ampliados; no fim, a se
 test('585: sem movimento, cada closeup é uma imagem parada com a mesma explicação', () => {
     const calmo = cicloDaDemonstracao({ semMovimento: true });
     assert.deepEqual(calmo.filter(q => q.zoom).map(q => [q.foco, q.explicacao.titulo]), CLOSEUPS.map(c => [c.n, [...c.explicacoes][0].titulo]));
-    for (const q of calmo) assert.ok(q.dura >= 4000 && !q.apagados.size);
+    for (const q of calmo) assert.ok(q.dura >= 4000 && q.arranque === undefined);
 });
 
 // ---- a transição, no uso real e na demonstração

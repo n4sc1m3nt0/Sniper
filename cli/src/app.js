@@ -5,7 +5,8 @@
 import { createElement as h, useState, useEffect, useMemo, useRef, useContext } from 'react';
 import { useApp, usePaste, useStdout } from 'ink';
 import { ComSaida, useTeclas } from './saida.js';
-import { estadoDoScreensaver, motivoParaNaoAbrir } from './screensaver.js';
+import { estadoDoScreensaver, motivoParaNaoAbrir, semArranque } from './screensaver.js';
+import { ARRANQUE_MS } from './arranque-dos-paineis.js';
 import { ComTeclas } from './tecla-acesa.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { horasDoRelogio } from './dados-reais.js';
@@ -147,7 +148,7 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ comScreensaver = false, lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
+export function App({ comArranque = false, comScreensaver = false, lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -228,8 +229,12 @@ export function App({ comScreensaver = false, lerPainel, lerVerificacao, versao 
     const [screensaver, definirScreensaver] = useState(comScreensaver), semScreensaver = motivoParaNaoAbrir(estado, { semMovimento, deExemplo: emDemonstracao || !ler });
     const comOScreensaver = screensaver && !semScreensaver, msDoScreensaver = useTempo({ ativo: comOScreensaver, cadaMs: 0 });
     useEffect(() => { if (semScreensaver) definirScreensaver(false); }, [semScreensaver]);
+    // R586 (D521): a sequência de arranque, na primeira vez que o ecrã principal aparece. A demonstração traz a dela.
+    const [porLigar, definirPorLigar] = useState(comArranque && !semMovimento && !comScreensaver), aLigar = porLigar && ecra === null && !cicloAVista && !semArranque(estado);
+    const msDoArranque = useTempo({ ativo: aLigar }), acabouDeLigar = porLigar && ecra === null && (!aLigar || msDoArranque >= ARRANQUE_MS);
+    useEffect(() => { if (acabouDeLigar) definirPorLigar(false); }, [acabouDeLigar]);
     /** Uma tecla ou um clique: a demonstração pára e o sniper responde como sempre. */
-    const tocar = () => { definirAPedido(false); if (emDemonstracao) { definirParada(true); definirToques(n => n + 1); } };
+    const tocar = () => { definirAPedido(false); if (ecra === null) definirPorLigar(false); if (emDemonstracao) { definirParada(true); definirToques(n => n + 1); } };
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
     const aoRatoAgora = useRef(aoRato); // a versão mais recente, sem voltar a ouvir a cada render
     aoRatoAgora.current = aoRato;
@@ -389,8 +394,8 @@ export function App({ comScreensaver = false, lerPainel, lerVerificacao, versao 
     if (ecra === 'detalhes') return h(EcraDetalhes, { estado: estadoVisto, caminhos, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, vivas, janela: Boolean(estado.janela), ...doEcra });
     if (ecra === 'comando') return h(FluxoComando, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, comando, lancar: lancarComando, semMovimento, aoTerminar: () => definirEcra(comando.voltaA), aoAbrirVersao: pasta => { abrirVersaoNova?.(pasta); exit(); }, ...doEcra }); // R558 (D486)
     if (ecra === 'paleta') return h(EcraPaleta, { modo: estado.modo, hora: estado.hora, paleta, comDesenvolvimento, ...doEcra });
-    if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao, ...(semMovimento ? {} : { ms: msDoCiclo }) }), foco: quadro.foco, zoom: quadro.zoom, apagados: quadro.apagados, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
-    return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
+    if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao, ...(semMovimento ? {} : { ms: msDoCiclo }) }), foco: quadro.foco, zoom: quadro.zoom, arranque: quadro.arranque, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
+    return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, arranque: aLigar ? msDoArranque : undefined, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
     return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '', fecharPausa: comOScreensaver ? () => definirScreensaver(false) : null }, h(ComTeclas, { ativo: !semMovimento && !comOScreensaver, acender }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra: comOScreensaver ? null : ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista })))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

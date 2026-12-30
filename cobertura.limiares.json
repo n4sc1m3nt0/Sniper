@@ -371,6 +371,11 @@
       "ramos": 100,
       "ramosCobertos": 27
     },
+    "cli/src/arranque-dos-paineis.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 6
+    },
     "cli/src/screensaver.js": {
       "linhas": 100,
       "ramos": 100,

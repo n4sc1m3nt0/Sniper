@@ -7,6 +7,7 @@ import { EcraAutopiloto, fundoDosDetalhes } from '../../../cli/src/ecra-autopilo
 import { EcraCredenciais } from '../../../cli/src/ecra-credenciais.js';
 import { EcraEstado, TECLAS_VIVAS, painelAmpliado, painelSeguinte, paineisAVista } from '../../../cli/src/ecra-estado.js';
 import { resumoDaProposta, resumoDoAplicar } from '../../../cli/src/autopiloto.js';
+import { ARRANQUE_MS } from '../../../cli/src/arranque-dos-paineis.js';
 import { criarAnimador } from '../../../cli/src/animacoes.js';
 import { TeclaAcesaContext } from '../../../cli/src/tecla-acesa.js';
 import { definirMinimo } from '../../../cli/src/pecas.js';
@@ -50,7 +51,7 @@ export function elementoDe(e, tamanho, aoMedirRegioes, animacao) {
     if (e.fase === 'utilizador') return h(EcraCredenciais, { ...comum, passo: 'utilizador', texto: e.texto });
     if (e.fase === 'palavra') return h(EcraCredenciais, { ...comum, passo: 'palavra', quantos: e.texto.length });
     if (e.fase === 'guardadas') return h(EcraCredenciais, { ...comum, passo: 'feito' });
-    if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: { ...estadoDe(e), ...(animacao ? { animacao } : {}) }, vivas: VIVAS, foco: e.foco, zoom: e.zoom, aoMedirRegioes });
+    if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: { ...estadoDe(e), ...(animacao ? { animacao } : {}) }, vivas: VIVAS, foco: e.foco, zoom: e.zoom, arranque: animacao?.arranque, aoMedirRegioes });
     return h(EcraAutopiloto, { ...comum, ...doIA(e, tamanho), fotograma: animacao?.fotograma ?? 0 });
 }
 
@@ -62,12 +63,20 @@ export function quadroDe(e, tamanho, aoMedirRegioes, animacao) {
 
 const SEM_CADEIRAS = { alvos: [], prontidao: [] }, A_TRABALHAR = new Set(['a-ler', 'a-propor', 'a-aplicar']);
 const NOMES_DAS_TECLAS = { cima: '↑', baixo: '↓', esquerda: '←', direita: '→', espaco: 'Espaço', tab: 'Tab' };
-/** R583 (D518): as animações do sniper na demonstração que se experimenta: o mesmo código compara cada ecrã com o anterior. `espera`: daqui a quantos ms é precisa outra imagem, ou `null`. */
+/** R583 (D518): as animações do sniper na demonstração que se experimenta: o mesmo código compara cada ecrã com o anterior. R586 (D521): ao chegar ao ecrã principal, a sequência de arranque, até acabar ou até uma tecla. `espera`: daqui a quantos ms é precisa outra imagem, ou `null`. */
 export function criarAnimacao() {
     const animador = criarAnimador();
+    let fase = null, desde = null;
     return {
-        em(e, ms, tamanho) { const estado = e.fase === 'estado' ? estadoDe(e) : SEM_CADEIRAS, a = animador.em(estado, ms, tamanho && e.fase === 'estado' ? painelAmpliado({ estado, ...tamanho, comConsola: false, foco: e.foco, zoom: e.zoom }) : 0); return { ...a, fotograma: Math.floor(ms / 100), espera: a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) }; },
-        premir(tecla, ms) { animador.premir(NOMES_DAS_TECLAS[tecla] ?? tecla, ms); }
+        em(e, ms, tamanho) {
+            const noPrincipal = e.fase === 'estado', estado = noPrincipal ? estadoDe(e) : SEM_CADEIRAS;
+            if (noPrincipal && fase !== null && fase !== 'estado') desde = ms;
+            fase = e.fase;
+            if (!noPrincipal || (desde !== null && ms - desde >= ARRANQUE_MS)) desde = null;
+            const a = animador.em(estado, ms, tamanho && noPrincipal ? painelAmpliado({ estado, ...tamanho, comConsola: false, foco: e.foco, zoom: e.zoom }) : 0);
+            return { ...a, arranque: desde === null ? undefined : ms - desde, fotograma: Math.floor(ms / 100), espera: desde !== null ? 0 : a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) };
+        },
+        premir(tecla, ms) { desde = null; animador.premir(NOMES_DAS_TECLAS[tecla] ?? tecla, ms); }
     };
 }
 
@@ -77,7 +86,7 @@ export { momentoDoCiclo };
 /** R578: 30 imagens por segundo, como no sniper. */
 export const IMAGEM_MS = 1000 / 30;
 /** `ms`: o instante do ciclo. */
-export const quadroDoCiclo = (q, tamanho, ms) => renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true, ms }), vivas: VIVAS, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: tamanho.colunas });
+export const quadroDoCiclo = (q, tamanho, ms) => renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true, ms }), vivas: VIVAS, foco: q.foco, zoom: q.zoom, arranque: q.arranque }), { columns: tamanho.colunas });
 
 const estadoDe = e => ({ ...motor.estadoDaCli(e), selecionado: e.linha });
 /** Uma tecla no terminal: as do ecrã principal que escolhem e ampliam painéis são as da CLI (`acaoDaTecla`); as outras são do motor. */

@@ -19,9 +19,9 @@ const INICIOS = CICLO.reduce((l, q) => [...l, l.at(-1) + q.dura], [0]);
 const quadroEm = ms => CICLO[INICIOS.findLastIndex(t => t <= ms)] ?? CICLO.at(-1);
 /** Um painel sozinho, em grande, sem o cabeçalho nem o rodapé (que têm o relógio). */
 const painel = (n, ms, colunas = 100, linhas = 34) => renderToString(h(EcraEstado, { estado: estadoDoQuadro(quadroEm(ms), { ms }), colunas, linhas, vivas: VIVAS, foco: n, zoom: true }), { columns: colunas }).split('\n').slice(2, -1).filter(l => semCor(l).trim()).join('\n');
-const ecra = (ms, colunas, linhas) => { const q = quadroEm(ms); return renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { ms }), colunas, linhas, vivas: VIVAS, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: colunas }); };
+const ecra = (ms, colunas, linhas) => { const q = quadroEm(ms); return renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { ms }), colunas, linhas, vivas: VIVAS, foco: q.foco, zoom: q.zoom, arranque: q.arranque }), { columns: colunas }); };
 /** O meio de cada cena, depois de os painéis estarem acesos. */
-const CENAS = ['teste', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado'].map(cena => { const dela = CICLO.map((q, i) => (q.cena === cena ? i : -1)).filter(i => i >= 0); return [cena, INICIOS[dela[Math.floor(dela.length * 0.7)]] + 10]; });
+const CENAS = ['arranque', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado'].map(cena => { const dela = CICLO.map((q, i) => (q.cena === cena ? i : -1)).filter(i => i >= 0); return [cena, INICIOS[dela[Math.floor(dela.length * 0.7)]] + 10]; });
 
 /** R585 (D520): os painéis só recebem dados quando há uma causa; a ligação tem-na sempre, e à abertura mudam todos os que contam a inscrição. */
 for (const [n, cenas] of [[3, CENAS.slice(0, 5)], ...[4, 5, 6, 8, 9, 10].map(n => [n, [CENAS[4]]])]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos quando há o que mostrar`, () => {

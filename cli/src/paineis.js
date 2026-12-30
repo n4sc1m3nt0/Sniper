@@ -464,8 +464,8 @@ export const pedidoDosPaineis = estado => ({ alvos: estado.alvos.length, horas: 
 export const horasDaSemana = aulas => (aulas?.length ? Math.ceil(Math.max(...aulas.map(a => Number(a.fim.slice(0, 2)) + (a.fim.endsWith('00') ? 0 : 1)))) - Math.min(...aulas.map(a => Number(a.inicio.slice(0, 2)))) : 0);
 
 /** Os painéis nas suas filas. `refs`: `{ alvos, controlos, paineis: Map }`, para medir onde ficaram. */
-export function Paineis({ filas, foco = 0, refs, semNumeros = false, apagados = undefined, ...dados }) {
+export function Paineis({ filas, foco = 0, refs, semNumeros = false, luzes = undefined, ...dados }) {
     const consolaAVista = filas.flat().some(p => p.n === 8);
     return filas.map((fila, i) => h(Box, { key: `fila${i}`, flexShrink: 0 }, ...fila.map(({ n, largura, altura }) => h(Box, { key: n, ref: no => { if (no) refs.paineis.set(n, no); else refs.paineis.delete(n); }, flexShrink: 0 },
-        apagados?.has(n) ? h(Painel, { nome: NOMES_DOS_PAINEIS[n], n: semNumeros ? 0 : n, largura, altura, apagado: true }) : h(PAINEIS[n], { ...dados, consolaAVista, n: semNumeros ? 0 : n, largura, altura, foco: foco === n, refAlvos: refs.alvos, refControlos: refs.controlos })))));
+        luzes?.has(n) ? h(Painel, { nome: NOMES_DOS_PAINEIS[n], n: semNumeros ? 0 : n, largura, altura, apagado: luzes.get(n) === 'apagado' }) : h(PAINEIS[n], { ...dados, consolaAVista, n: semNumeros ? 0 : n, largura, altura, foco: foco === n, refAlvos: refs.alvos, refControlos: refs.controlos })))));
 }

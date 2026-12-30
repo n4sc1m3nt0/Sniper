@@ -196,6 +196,7 @@ test('584: com --no-motion não abre e diz porquê, na paleta e na linha de coma
     assert.equal(abre.codigo, 0);
     assert.equal(abre.elemento.props.comScreensaver, true);
     assert.ok(!(await correr([])).elemento.props.comScreensaver);
+    assert.equal((await correr([])).elemento.props.comArranque, true, 'R586: o sniper abre sempre com a sequência de arranque');
     for (const [argv, real, porque] of [[['--screensaver', '--no-motion'], REAL, /--no-motion/], [['--screensaver'], { ...REAL, contador: 'T-0:05:00' }, /hora H/]]) {
         const r = await correr(argv, real);
         assert.equal(r.elemento, null);

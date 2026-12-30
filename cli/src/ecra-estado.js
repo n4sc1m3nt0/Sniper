@@ -2,6 +2,7 @@
 import { createElement as h, useContext, useEffect, useRef } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
+import { luzesEm } from './arranque-dos-paineis.js';
 import { useAnimacao } from './animacoes.js';
 import { LetraDaTecla, TeclaAcesaContext } from './tecla-acesa.js';
 import { NOMES_DOS_PAINEIS, Paineis, disporPaineis, lugaresDosAlvos, pedidoDosPaineis } from './paineis.js';
@@ -214,7 +215,7 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
 
 /** R577: `apagados`, os painéis que o teste da demonstração ainda não acendeu.
  * O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
-export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, apagados = undefined, semMovimento = true }) {
+export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, arranque = undefined, semMovimento = true }) {
     // R583 (D518): a demonstração traz a animação do instante dela; no uso real sai do que mudou desde a imagem anterior
     const comConsola = Boolean(recebido.consola ?? consolaReal), pedido = { estado: recebido, colunas, linhas, comConsola };
     const escolhido = recebido.emCiclo && !zoom ? 0 : foco; // no ciclo, um painel que não cabe só aparece quando se amplia
@@ -234,7 +235,7 @@ export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: 
     return h(TeclaAcesaContext.Provider, { value: recebido.animacao?.tecla ?? daApp }, h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, apagados }),
+        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, luzes: arranque === undefined ? undefined : luzesEm(arranque, filas.flat().map(p => p.n)) }),
             aCaminho ? h(Moldura, { key: 'moldura', ...aCaminho, filas, colunas, altura: filas.reduce((n, f) => n + f[0].altura, 0) }) : null),
         ...explicacao,
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco

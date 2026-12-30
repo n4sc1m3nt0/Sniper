@@ -20,26 +20,13 @@ const REAL = { ...ESTADOS_DEMO.find(e => e.id === 'espera'), alvos: [{ nome: 'UC
 const VAZIO = { ...ESTADOS_DEMO.find(e => e.id === 'sem-dados'), botACorrer: false };
 const ENTER = '\r', ESC = '\u001B';
 const CICLO = cicloDaDemonstracao();
-const desenhar = (q, colunas, linhas) => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q), colunas, linhas, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: colunas }));
+const desenhar = (q, colunas, linhas) => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q), colunas, linhas, foco: q.foco, zoom: q.zoom, arranque: q.arranque }), { columns: colunas }));
 
 test('577: o ciclo dura cerca de dois minutos e passa por todas as cenas, por ordem', () => {
     const total = CICLO.reduce((n, q) => n + q.dura, 0);
     assert.ok(total >= 95_000 && total <= 125_000, `${total} ms`);
-    assert.deepEqual([...new Set(CICLO.map(q => q.cena))], ['teste', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado']);
+    assert.deepEqual([...new Set(CICLO.map(q => q.cena))], ['arranque', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado']);
     for (const q of CICLO) assert.ok(q.dura >= 34, 'nunca mais de trinta desenhos por segundo');
-});
-
-test('577: o teste acende os painéis um a um, percorre os algarismos e o gráfico vai do verde ao vermelho', () => {
-    const teste = CICLO.filter(q => q.cena === 'teste');
-    const apagados = teste.map(q => q.apagados.size);
-    assert.equal(apagados[0], 10);
-    assert.equal(apagados.at(-1), 0);
-    for (let i = 1; i < apagados.length; i++) assert.ok(apagados[i] <= apagados[i - 1] && apagados[i - 1] - apagados[i] <= 1);
-    const algarismos = new Set(teste.map(q => estadoDoQuadro(q).contador));
-    for (let d = 0; d < 10; d++) assert.ok(algarismos.has(`T-${d}:${d}${d}:${d}${d}`), String(d));
-    const tempos = teste.flatMap(q => estadoDoQuadro(q).painel.aoVivo.ligacao.amostras.map(a => a.ms));
-    assert.ok(Math.min(...tempos) < 100 && Math.max(...tempos) >= 2000);
-    assert.doesNotMatch(desenhar(teste[0], 120, 36), /Cadeira|seg/i, 'apagado não mostra nada');
 });
 
 test('577: a contagem desce segundo a segundo em algarismos grandes; uma turma esgota, entra o plano B e ficam as cinco', () => {
@@ -49,7 +36,7 @@ test('577: a contagem desce segundo a segundo em algarismos grandes; uma turma e
     const dia = CICLO.filter(q => q.cena === 'inscricoes').map(q => estadoDoQuadro(q));
     assert.ok(dia.some(e => e.painel.cadeiras.some(c => c.escolhas[0].planoB || Object.values(c.escolhas[0].alternativasVagas).includes(0))), 'uma esgotou');
     assert.equal(estadoDoQuadro(CICLO.at(-1)).contagem, '5/5');
-    const relogio = CICLO.filter(q => q.cena !== 'teste').map(q => estadoDoQuadro(q).agora);
+    const relogio = CICLO.filter(q => q.cena !== 'arranque').map(q => estadoDoQuadro(q).agora);
     assert.deepEqual(relogio, [...relogio].sort(), 'o tempo nunca anda para trás');
 });
 
@@ -75,11 +62,13 @@ function montar(props = {}) {
     return { a, pedidos, titulos, q: () => semCor(a.lastFrame()), premir: async (t, ms) => { a.stdin.write(t); await esperar(ms); }, mudar: x => { credenciais = x.credenciais ?? credenciais; real = x.real ?? real; } };
 }
 
+/** R586: o princípio do ciclo, com os painéis ainda por ligar. */
+const aLigar = q => /╭─ 1 /.test(q) && !/Cadeira A|Computador|Resultado/.test(q);
 test('577: sem conta, o ciclo arranca sozinho; uma tecla pára-o e faz o que faz sempre; sem teclas, recomeça', async () => {
     const m = montar();
     try {
         await esperar(300);
-        assert.match(m.q(), /Teste dos painéis/);
+        assert.ok(aLigar(m.q()));
         assert.ok(m.titulos.every(t => !/GRAVAÇÃO/.test(t)));
         await m.premir('c');
         assert.match(m.q(), /Configurações/);
@@ -87,9 +76,9 @@ test('577: sem conta, o ciclo arranca sozinho; uma tecla pára-o e faz o que faz
         assert.match(m.q(), /Configurações/, 'com um ecrã aberto não recomeça');
         await m.premir(ESC);
         assert.match(m.q(), /Carrega em c para configurar/);
-        assert.doesNotMatch(m.q(), /Teste dos painéis/);
+        assert.ok(!aLigar(m.q()));
         await esperar(500);
-        assert.match(m.q(), /Teste dos painéis/, 'recomeça do princípio');
+        assert.ok(aLigar(m.q()), 'recomeça do princípio');
     } finally { m.a.unmount(); }
 });
 
@@ -97,7 +86,7 @@ test('577: cada tecla volta a contar a espera', async () => {
     const m = montar({ app: { esperaDaDemonstracaoMs: 400 } });
     try {
         await esperar(100);
-        for (let i = 0; i < 6; i++) { await m.premir('2', 150); assert.doesNotMatch(m.q(), /Teste dos painéis/); }
+        for (let i = 0; i < 6; i++) { await m.premir(i % 2 ? '3' : '2', 150); assert.ok(!aLigar(m.q())); }
     } finally { m.a.unmount(); }
 });
 
@@ -162,10 +151,10 @@ test('577: com o movimento reduzido nada se mexe sozinho; o `/demo` mostra uma i
     try {
         await esperar(700);
         assert.match(m.q(), /DEMONSTRAÇÃO/);
-        assert.doesNotMatch(m.q(), /Teste dos painéis/);
+        assert.ok(!aLigar(m.q()));
     } finally { m.a.unmount(); }
     const calmo = cicloDaDemonstracao({ semMovimento: true });
-    assert.ok(calmo.length <= 14 && calmo.every(q => q.dura >= 4000 && !q.apagados.size));
+    assert.ok(calmo.length <= 14 && calmo.every(q => q.dura >= 4000 && q.arranque === undefined));
 });
 
 test('577: a demonstração parada mostra os mesmos dados do ciclo, em simulação', () => {
@@ -186,7 +175,7 @@ test('577: um painel em destaque no ciclo não muda o rodapé; o Enter e o Tab s
 });
 
 test('577: a aula em curso mostra sempre as horas quando a etapa não cabe', () => {
-    const q = CICLO.find(x => x.cena === 'teste' && estadoDoQuadro(x).painel.cadeiras[0].etapa === 'gravar');
+    const q = CICLO.find(x => x.cena === 'inscricoes' && estadoDoQuadro(x).painel.cadeiras[0].etapa === 'gravar');
     const linhas = desenhar(q, 120, 36).split('\n'), i = linhas.findIndex(l => l.includes('CA T4'));
     assert.match(linhas[i + 1].slice(0, 40), /14–16/);
 });
@@ -200,20 +189,20 @@ test('577: o site mostra este mesmo ciclo, com o mesmo desenho', async () => {
         assert.match(semCor(site), /DEMONSTRAÇÃO/);
         assert.doesNotMatch(semCor(site), /Carrega em c/, 'na página não há configuração para abrir');
         const vivas = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'r', 'c']);
-        assert.equal(site, renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true }), vivas, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: 120 }));
+        assert.equal(site, renderToString(h(EcraEstado, { ...tamanho, estado: estadoDoQuadro(q, { noSite: true }), vivas, foco: q.foco, zoom: q.zoom, arranque: q.arranque }), { columns: 120 }));
     }
 });
 
 test('577: ao longo do ciclo os painéis não mudam de lugar', () => {
     const quadros = CICLO.filter(q => !q.zoom && q.dura >= 200); // sem os que só mudam a hora; o sniper e o site veem-nos à vez, porque o GitHub leva quatro vezes mais tempo a desenhar
     for (const [c, l] of [[216, 62], [150, 40], [120, 36], [100, 30], [90, 28], [80, 24], [70, 24], [60, 24], [50, 24], [44, 20]]) for (const noSite of [false, true]) {
-        const lugares = new Set(quadros.filter((q, i) => i % 4 === (noSite ? 2 : 0) || q === quadros[0]).map(q => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { noSite }), colunas: c, linhas: l, apagados: q.apagados }), { columns: c })).split('\n').flatMap((x, y) => [...x.matchAll(/╭─ (\d)/g)].map(m => `${m[1]}@${m.index},${y}`)).join(' ')));
+        const lugares = new Set(quadros.filter((q, i) => i % 4 === (noSite ? 2 : 0) || q === quadros[0]).map(q => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { noSite }), colunas: c, linhas: l, arranque: q.arranque }), { columns: c })).split('\n').flatMap((x, y) => [...x.matchAll(/╭─ (\d)/g)].map(m => `${m[1]}@${m.index},${y}`)).join(' ')));
         assert.equal(lugares.size, 1, `${c}×${l}: ${[...lugares].slice(0, 2).join(' | ')}`);
     }
 });
 
 test('577: «a confirmar» lê-se inteiro nos Alvos, e as verificações têm todas o mesmo espaço entre si', () => {
-    const q = CICLO.find(x => x.cena === 'teste' && estadoDoQuadro(x).painel.cadeiras[0].etapa === 'confirmar');
+    const q = CICLO.find(x => x.cena === 'inscricoes' && estadoDoQuadro(x).painel.cadeiras[0].etapa === 'confirmar');
     for (const [c, l] of [[80, 24], [100, 30], [120, 36], [150, 45], [216, 62], [216, 80], [260, 100]]) {
         const linhas = desenhar(q, c, l).split('\n');
         assert.doesNotMatch(linhas.join('\n'), /a confirm…/, `${c}×${l}`);

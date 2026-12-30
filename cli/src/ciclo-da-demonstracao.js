@@ -1,35 +1,23 @@
-// R577 (D511), R585 (D520): o modo de demonstração. Depois de um teste rápido dos painéis, conta uma corrida armada, da espera ao horário confirmado, sempre a recomeçar. Os painéis
+// R577 (D511), R585 (D520): o modo de demonstração. Depois da sequência de arranque (R586, D521), conta uma corrida armada, da espera ao horário confirmado, sempre a recomeçar. Os painéis
 // importantes aparecem em grande, com uma explicação. Só se mexe o que tem uma causa. Puro: uma lista de quadros com a duração de cada um. Os dados são os da demonstração do site
 // (`demonstracao.js`), que mostra este mesmo ciclo; nada se lê, grava ou envia. O selo «DEMONSTRAÇÃO» está em todos os quadros.
 import { PREFERENCIAS_INICIAIS } from './preferencias-do-ia.js';
 import { DURACAO_MS, acontecimentos, animacaoEm, retratoDe } from './animacoes.js';
 import { DIA_H, HORA_H, PONTOS, UCS, CORRIDA, depois, estadoDaCli, guiao, propor, segundos } from './demonstracao.js';
-import { juntarPainel } from './dados-dos-paineis.js';
+import { ARRANQUE_MS } from './arranque-dos-paineis.js';
 
 /** Ao fim deste tempo sem teclas, a demonstração recomeça. */
 export const ESPERA_DA_DEMONSTRACAO_MS = 30_000;
 const PARA_CONFIGURAR = 'Demonstração: dados de exemplo. Carrega em c para configurar.', PARA_VOLTAR = 'Demonstração: dados de exemplo. Qualquer tecla volta ao sniper.', NO_SITE = 'Demonstração: dados de exemplo.';
-const TODOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], NENHUM = new Set();
-const ETAPAS = [null, 'abrir', 'marcar', 'gravar', 'confirmar'];
 export const DIA = { real: true, instante: 0, proposta: { escolhas: propor(UCS.map(u => u.codigo), PREFERENCIAS_INICIAIS).escolhas } };
 export const GUIAO = guiao(DIA);
 /** As verificações que abrem o browser, pela ordem em que o agendador as corre. */
 const NO_BROWSER = ['Sessão', 'Horários', 'Página'];
 
 /**
- * @typedef {{ dura: number, cena: string, foto: any, teste: { passo: number } | null, foco: number, zoom: boolean, apagados: Set<number>, aVerificar?: string, explicacao?: { titulo: string, texto: string } }} Quadro
+ * @typedef {{ dura: number, cena: string, foto: any, foco: number, zoom: boolean, arranque?: number, aVerificar?: string, explicacao?: { titulo: string, texto: string } }} Quadro
  */
-/** O teste: dez passos a acender os painéis e dez a percorrer as escalas, em dois segundos. */
-const ACENDER = 10, PERCORRER = 10, IMAGEM_MS = 34;
-/** Os tempos de resposta do teste, do verde ao vermelho, em progressão: entram pela direita e enchem o gráfico. */
-const VARRIMENTO = Array.from({ length: 60 }, (_, k) => Math.round(60 * (2400 / 60) ** (k / 59)));
-
-function doTeste(estado, passo, ms0) {
-    const n = Math.max(0, passo - ACENDER), d = (ms0 === undefined ? Math.max(0, n - 1) : Math.floor(ms0 / 90)) % 10, feitas = Math.min(60, 6 + n * 6), ms = VARRIMENTO.slice(0, feitas), ordem = [...ms].sort((a, b) => a - b), ultima = Number(ms.at(-1));
-    const cadeiras = estado.painel.cadeiras.map((c, i) => ({ ...c, etapa: ETAPAS[Math.min(4, Math.max(0, n - i))] }));
-    const painel = { ...estado.painel, cadeiras, aoVivo: { ...estado.painel.aoVivo, ativo: true, cadeiras: [], ligacao: { ...estado.painel.aoVivo.ligacao, pedidos: feitas, ultimaMs: ultima, medianaMs: ordem[Math.floor(feitas / 2)], minimaMs: ordem[0], maximaMs: ultima, amostras: ms.map(x => ({ em: '', estado: 200, ms: x })) } } };
-    return juntarPainel({ ...estado, selo: { tom: 'dados', texto: 'TESTE' }, titulo: 'Teste dos painéis', contador: `T-${d}:${d}${d}:${d}${d}`, prontidao: estado.prontidao.map((p, i) => ({ ...p, ok: n > i ? true : null })), pontos: estado.pontos.map((p, i) => ({ ...p, feito: n > 3 + i * 3 })), situacao: ['Teste dos painéis', ''] }, painel);
-}
+const IMAGEM_MS = 34;
 
 /** O que se lê por baixo de cada painel ampliado, pela ordem do filme: o painel, o título e a explicação. */
 const CLOSEUPS = Object.freeze({
@@ -53,7 +41,7 @@ const ESCOLHER_MS = 500;
 /** @returns {Quadro[]} */
 function montar(semMovimento) {
     const quadros = /** @type {Quadro[]} */ ([]);
-    const por = (cena, dura, foto, mais = {}) => quadros.push({ dura, cena, foto, teste: null, foco: 0, zoom: false, apagados: NENHUM, ...mais });
+    const por = (cena, dura, foto, mais = {}) => quadros.push({ dura, cena, foto, foco: 0, zoom: false, ...mais });
     const [espera, t60, t10, t2] = GUIAO, ultima = GUIAO.at(-1), esgotou = GUIAO.findIndex(f => Object.keys(f.esgotadas).length);
     if (semMovimento) { // uma imagem de cada cena e de cada painel ampliado, sem nada a mexer-se dentro dela
         for (const [cena, foto, nome] of [['espera', espera], ['espera', espera, 'alvos'], ['espera', espera, 'semana'], ['verificacoes', t60, 'prontidao'], ['verificacoes', t10, 'vagas'], ['verificacoes', t10, 'ligacao'], ['verificacoes', t2, 'registo'],
@@ -71,7 +59,7 @@ function montar(semMovimento) {
     const acabam = hora => ['OK: login, UCs e turmas', 'OK: verificar horários', 'OK: o bot entende as páginas'].map(texto => ultima.registo.find(l => l.texto === texto && l.hora > hora).hora);
     const verificar = (foto, hora, i, tempo, mais) => correr('verificacoes', foto, i ? acabam(hora)[i - 1] : hora, depois(acabam(hora)[i], -1), tempo, { cada: 100, aVerificar: NO_BROWSER[i], ...mais });
 
-    for (let passo = 0; passo <= ACENDER + PERCORRER; passo++) por('teste', passo === ACENDER + PERCORRER ? 200 : 90, GUIAO[0], { teste: { passo }, apagados: new Set(TODOS.slice(passo)) });
+    for (let k = 0, quantas = Math.floor(ARRANQUE_MS / IMAGEM_MS); k < quantas; k++) por('arranque', ARRANQUE_MS / quantas, espera, { arranque: k * ARRANQUE_MS / quantas }); // os painéis a ligarem-se
 
     // de tarde, com a corrida armada
     segundoASegundo('espera', espera, '14:32:00', 3);
@@ -143,13 +131,12 @@ export function momentoDoCiclo(ms, { semMovimento = false } = {}) {
 }
 
 /** R578 (D512): no ciclo chega uma resposta de exemplo a cada 120 ms, do princípio ao fim, para o gráfico nunca parar. */
-const RESPOSTA_A_CADA_MS = 120, ANTES_DO_CICLO = 6, A_VISTA = 120;
+const RESPOSTA_A_CADA_MS = 120, A_VISTA = 120, ANTES_DO_CICLO = A_VISTA;
 const duraAte = cena => { const c = cicloDaDemonstracao(); return c.slice(0, c.findIndex(q => q.cena === cena)).reduce((n, q) => n + q.dura, 0); };
 let tempos = null;
-/** A resposta de exemplo do instante `ms`: no teste percorre a escala toda; depois é estável, com um pico quando as inscrições abrem. */
+/** A resposta de exemplo do instante `ms`: estável, com um pico quando as inscrições abrem. */
 function respostaEm(ms) {
-    tempos ??= { teste: duraAte('espera'), abertura: duraAte('inscricoes'), resultado: duraAte('resultado') };
-    if (ms < tempos.teste) return Math.round(60 * 40 ** Math.min(1, Math.max(0, ms / (tempos.teste - 600))));
+    tempos ??= { abertura: duraAte('inscricoes'), resultado: duraAte('resultado') };
     const k = ms / RESPOSTA_A_CADA_MS, desde = ms - tempos.abertura;
     return Math.round(84 + 16 * Math.sin(k * 0.7) + 9 * Math.sin(k * 1.9) + (desde >= 0 ? 620 * Math.exp(-desde / 1600) : 0));
 }
@@ -179,7 +166,7 @@ function linhasDoCiclo() {
     for (const q of cicloDaDemonstracao()) {
         while (vistas < todas.length && (vistas < daEspera ? todas[vistas].hora <= q.foto.agora : vistas < q.foto.registo.length)) juntar(todas[vistas++]);
         const { agora } = q.foto;
-        if (!q.teste && !q.aVerificar && agora < AQUECIMENTO && segundos(agora) - segundos(avisada) >= ESPERA_S && t - ultimoAviso >= ESPERA_A_CADA_MS) { juntar({ hora: agora, texto: `Faltam ${((segundos(`${HORA_H}:00`) - segundos(agora)) / 60).toFixed(1)} minutos. A verificar de novo em 30s...` }); avisada = agora; ultimoAviso = t; }
+        if (!q.aVerificar && agora < AQUECIMENTO && segundos(agora) - segundos(avisada) >= ESPERA_S && t - ultimoAviso >= ESPERA_A_CADA_MS) { juntar({ hora: agora, texto: `Faltam ${((segundos(`${HORA_H}:00`) - segundos(agora)) / 60).toFixed(1)} minutos. A verificar de novo em 30s...` }); avisada = agora; ultimoAviso = t; }
         t += q.dura;
     }
     let anterior = '', noSegundo = 0;
@@ -263,7 +250,7 @@ function vivosEm(ms) {
 
 function semAnimacao(quadro, { ms, aPedido = false, noSite = false }) {
     const base = { ...estadoDaCli(DIA, quadro.foto), demonstracao: true, emCiclo: true, janela: false, arranqueDeExemplo: true, explicacao: quadro.explicacao, subtitulo: noSite ? NO_SITE : aPedido ? PARA_VOLTAR : PARA_CONFIGURAR }; // sem `janela`: as teclas respondem todas, porque a hora H é inventada
-    const estado = { ...(quadro.teste ? doTeste(base, quadro.teste.passo, ms) : quadro.aVerificar ? aVerificar(base, quadro.aVerificar) : base), consola: LINHAS_PARADAS };
+    const estado = { ...(quadro.aVerificar ? aVerificar(base, quadro.aVerificar) : base), consola: LINHAS_PARADAS };
     return ms === undefined ? estado : animar(estado, quadro, ms);
 }
 

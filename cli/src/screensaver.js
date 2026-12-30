@@ -5,14 +5,23 @@ import { DIA, GUIAO, consolaDe, ligacaoCom, registoEm } from './ciclo-da-demonst
 import { juntarPainel } from './dados-dos-paineis.js';
 import { DIA_H, HORA_H, PONTOS, depois, estadoDaCli } from './demonstracao.js';
 
+/** A dez minutos da hora H, ou menos: o ecrã mostra tudo, sem demora. @param {any} estado */
+function pertoDaHoraH(estado) {
+    const conta = /^T-(\d+):(\d{2}):(\d{2})$/.exec(estado.contador);
+    return Boolean(estado.janela || (conta && Number(conta[1]) * 3600 + Number(conta[2]) * 60 + Number(conta[3]) <= 600));
+}
+/** Uma inscrição a correr. @param {any} estado */
+const aInscrever = estado => Boolean(estado.painel?.aoVivo?.ativo && estado.painel.aoVivo.origem === 'inscrever');
+/** Quando a sequência de arranque (R586) não corre. @param {any} estado */
+export const semArranque = estado => pertoDaHoraH(estado) || aInscrever(estado);
+
 /** Porque não pode abrir (ou tem de fechar), numa frase; `null` se pode. @param {any} estado o que o sniper mostra agora @param {{ semMovimento?: boolean, deExemplo?: boolean }} [opcoes] */
 export function motivoParaNaoAbrir(estado, { semMovimento = false, deExemplo = false } = {}) {
     const NAO = 'O screensaver está indisponível';
     if (semMovimento) return `${NAO} com o movimento desligado (--no-motion).`;
     if (deExemplo) return null; // sem conta, o que está à vista é a demonstração: não há hora H nem avisos
-    const conta = /^T-(\d+):(\d{2}):(\d{2})$/.exec(estado.contador);
-    if (estado.janela || (conta && Number(conta[1]) * 3600 + Number(conta[2]) * 60 + Number(conta[3]) <= 600)) return `${NAO} perto da hora H.`;
-    if (estado.painel?.aoVivo?.ativo && estado.painel.aoVivo.origem === 'inscrever') return `${NAO} durante uma inscrição.`;
+    if (pertoDaHoraH(estado)) return `${NAO} perto da hora H.`;
+    if (aInscrever(estado)) return `${NAO} durante uma inscrição.`;
     return ['aviso', 'vermelho'].includes(estado.selo?.tom) ? `${NAO} com um aviso por resolver: ${estado.titulo}.` : null;
 }
 

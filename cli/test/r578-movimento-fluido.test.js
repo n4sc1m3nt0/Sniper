@@ -100,10 +100,10 @@ test('578: o momento do ciclo encontra o quadro certo e recomeça', () => {
     assert.equal(momentoDoCiclo(6001, { semMovimento: true }).quadro, calmo[1]);
 });
 
-test('578: o gráfico da demonstração vai ao vermelho no teste, fica verde na espera e sente a abertura', () => {
+test('578: o gráfico da demonstração fica verde na espera e sente a abertura', () => {
     const inicioDe = cena => CICLO.slice(0, CICLO.findIndex(q => q.cena === cena)).reduce((n, q) => n + q.dura, 0);
     const ultima = ms => estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }).painel.aoVivo.ligacao;
-    assert.ok(ultima(inicioDe('espera') - 200).ultimaMs >= 2000);
+    assert.ok(ultima(0).maximaMs < 150);
     assert.ok(ultima(inicioDe('verificacoes')).ultimaMs < 150);
     assert.ok(ultima(inicioDe('inscricoes') + 500).ultimaMs > 250);
     for (let ms = 0; ms < TOTAL; ms += 500) { const l = ultima(ms); assert.ok(l.minimaMs <= l.medianaMs && l.medianaMs <= l.maximaMs && l.pedidos >= l.amostras.length, String(ms)); }
