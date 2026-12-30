@@ -56,7 +56,7 @@ export function algarismosARolar(texto, [a, p, b = a, q = p], onde) {
 /** Quantas linhas pede o painel da contagem para os algarismos encherem a largura dele: com a legenda, a linha dos pontos de controlo, os nomes deles e a borda (R593, D529). */
 export const alturaDaContagem = largura => 5 + alturaDe(TAMANHOS_DOS_ALGARISMOS.find(x => colunasDoContador('0:00:00', x) <= largura - 4) ?? [2, 1]);
 /** Uma linha com os `█` trocados por células cheias. */
-const pintada = (texto, cor) => texto.split(/(█+)/u).filter(Boolean).map(p => (p[0] === '█' ? celulas(p.length, cor) : p));
+export const pintada = (texto, cor) => texto.split(/(█+)/u).filter(Boolean).map(p => (p[0] === '█' ? celulas(p.length, cor) : p));
 
 const comSinal = ms => `${ms > 0 ? '+' : ''}${Math.abs(ms) >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`}`;
 const segundosDe = hora => { const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(hora ?? ''); return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0) : null; };

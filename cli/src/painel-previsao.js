@@ -94,7 +94,7 @@ function doPlano({ cadeira }, largura, dasTurmas) {
 }
 
 /** `inteira` (R595): ampliado, o gráfico usa a largura toda; os números que estariam ao lado ficam nas secções por baixo. */
-export function Sequencia({ estado, largura, altura, inteira = false, ...moldura }) {
+export function Sequencia({ estado, largura, altura, inteira = false, grossas = 3, ...moldura }) {
     const i = largura - 4, lugares = altura - 2, p = previsaoDe(estado), { fase, linhas } = p, corDe = coresDasCadeiras(estado), sabe = linhas.some(l => l.previsto || l.partes.length), comparar = fase !== 'antes';
     const siglas = linhas.map(l => l.alvo.cadeira.sigla), daSigla = maiorDe(siglas, 7, 12) + 2, turmas = linhas.map(l => turmasDe(l.alvo.cadeira)), daTurma = sabe && i >= 76 ? maiorDe(turmas, 5, 12) + 2 : 0, doNome = i >= 170 ? maiorDe(linhas.map(l => l.alvo.nome), 7, 34) + 2 : 0;
     const colunas = !sabe ? [] : comparar ? [['previsto', 10], ['real', 9], ['diferença', 11]] : [['começa', 9], ['pronta', 9]], dosNumeros = i >= 66 ? colunas : colunas.slice(-1);
@@ -103,7 +103,7 @@ export function Sequencia({ estado, largura, altura, inteira = false, ...moldura
 
     // o que sobra em altura: primeiro ar entre as cadeiras e depois barras mais altas, com a duração de cada etapa dentro delas
     const n = linhas.length > lugares - 2 ? Math.max(1, lugares - 3) : linhas.length, livres = lugares - 2 - n - (n < linhas.length ? 1 : 0), entre = Math.max(1, n - 1);
-    const ar = n > 1 && livres >= n - 1 ? 1 : 0, alta = sabe ? Math.min(inteira ? 3 : 5, 1 + Math.floor((livres - ar * entre) / n)) : 1, comDuracoes = alta > 1 && cabemDuracoes(linhas, escala);
+    const ar = n > 1 && livres >= n - 1 ? 1 : 0, alta = sabe ? Math.min(inteira ? grossas : 5, 1 + Math.floor((livres - ar * entre) / n)) : 1, comDuracoes = alta > 1 && cabemDuracoes(linhas, escala);
     const usadas = 2 + n * alta + ar * (n - 1) + (n < linhas.length ? 1 : 0), separa = ar + (n > 1 ? Math.min(3, Math.floor(Math.max(0, lugares - usadas) / (n - 1))) : 0);
 
     /** Cada linha: a parte da esquerda, a do gráfico e, com lugar, um facto à direita. */

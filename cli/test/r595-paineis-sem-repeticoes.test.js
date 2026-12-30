@@ -23,7 +23,7 @@ for (const [nome, estado] of Object.entries(ESTADOS)) test(`595: ${nome}: nenhum
     for (let n = 1; n <= 9; n++) {
         const linhas = ver(estado, n, 204, 150).filter(DENTRO), vistos = new Map(), contar = x => vistos.set(x, (vistos.get(x) ?? 0) + 1);
         for (const p of linhas.flatMap(partes)) {
-            const titulo = /^(\S.*?) ─{3,}/.exec(p)?.[1], facto = /^([A-ZÀ-Ú][\p{L} ]{4,}?) {2,}\S(?:.{0,40})$/u.exec(p)?.[1];
+            const titulo = /^(\S.*?) ─{3,}/.exec(p)?.[1], facto = /^(?=.{5})([A-ZÀ-Ú]\p{L}{2,}(?: \p{L}+)*) {2,}\S(?:.{0,40})$/u.exec(p)?.[1];
             if (titulo) contar(`secção: ${titulo}`); else if (facto && n !== 5 && n !== 7) contar(`dado: ${facto}`); // no 5 cada cadeira tem o seu cartão; no 7 há só comandos
         }
         const repetidos = [...vistos].filter(([, x]) => x > 1).map(([x]) => x); assert.deepEqual(repetidos, [], `painel ${n}`);
@@ -43,16 +43,16 @@ test('595: os valores que antes apareciam em vários sítios do mesmo painel apa
     assert.doesNotMatch(texto(2), /espaço em disco/, 'com o resultado medido, a explicação sai'); assert.doesNotMatch(texto(3), /Falhados|Mediana {2}/, 'os números da ligação estão nas secções'); assert.doesNotMatch(texto(4), /ter e sex 09:00/, 'o horário das turmas escolhidas já está na grelha'); assert.doesNotMatch(texto(8), /Medido em/);
 });
 
-test('595: o horário ampliado fica ao comprido: em cima, com duas linhas por hora, os dias todos com a mesma largura', () => {
+test('595: o horário ampliado fica ao comprido: em cima, com duas linhas por hora (três numa janela larga), os dias todos com a mesma largura', () => {
     for (const [c, l] of [[204, 62], [150, 45], [110, 36]]) for (const estado of [ESTADOS.espera, ESTADOS.aGravar, ESTADOS.fim]) {
         const linhas = ver(estado, 4, c, l), horas = linhas.map((x, k) => [/^│ (\d\d) /.exec(x)?.[1], k]).filter(([x]) => x), onde = `${c}×${l}`;
-        assert.equal(horas[0][1], 4, `${onde}: o horário começa no cimo do painel`);
-        for (let k = 1; k < horas.length; k++) assert.equal(horas[k][1] - horas[k - 1][1], 2, onde);
-        const dias = ['segunda', 'terça', 'quarta', 'quinta', 'sexta'].map(d => linhas[3].indexOf(d)), passo = dias[1] - dias[0];
+        const larga = c >= 174, nomes = horas[0][1] - 1; if (!larga) assert.equal(nomes, 3, `${onde}: o horário começa no cimo do painel`);
+        for (let k = 1; k < horas.length; k++) assert.equal(horas[k][1] - horas[k - 1][1], larga ? 3 : 2, onde);
+        const dias = ['segunda', 'terça', 'quarta', 'quinta', 'sexta'].map(d => linhas[nomes].indexOf(d)), passo = dias[1] - dias[0];
         for (let k = 1; k < 5; k++) assert.equal(dias[k] - dias[k - 1], passo, onde); assert.ok(passo * 5 > c * 0.85, `${onde}: usa a largura toda`);
     }
     const curta = { ...ESTADOS.espera, painel: { ...ESTADOS.espera.painel, semana: { aulas: [{ dia: 'seg', inicio: '09:00', fim: '10:00', rotulo: 'CA T4' }, { dia: 'ter', inicio: '10:00', fim: '12:00', rotulo: 'CB T1' }] } } };
-    assert.match(ver(curta, 4, 204, 62).slice(4, 8).join('\n'), /CA T4[\s\S]*09–10[\s\S]*Sala 4/, 'uma aula de uma hora também diz as horas e a sala');
+    assert.match(ver(curta, 4, 150, 62).slice(4, 8).join('\n'), /CA T4[\s\S]*09–10[\s\S]*Sala 4/, 'uma aula de uma hora também diz as horas e a sala');
 });
 
 test('595: no painel 8 cada duração está dentro da parte da barra que lhe pertence', () => {

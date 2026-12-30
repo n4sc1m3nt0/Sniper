@@ -38,7 +38,7 @@ for (const [nome, estado] of Object.entries(ESTADOS)) test(`594: ${nome}: os nov
 });
 
 test('594: ampliado, cada painel mostra secções que o ecrã principal não tem', () => {
-    const SECCOES = { 1: ['Linha do tempo', 'Ordem de inscrição', 'Relógio'], 2: ['Verificações', 'Configuração', 'Este computador'], 3: ['Distribuição dos tempos', 'Evolução ao longo do tempo', 'Últimas respostas'], 4: ['Horas por dia', 'Outras turmas neste horário', 'Tempo livre', 'Docentes'], 5: ['Cadeira A', 'Cadeira E'], 6: ['agendador.log', 'Linhas por minuto', 'Avisos e falhas'], 7: ['Teclas dos painéis', 'Rato'], 8: ['Se a turma escolhida esgotar', 'Se o site responder a outro ritmo', 'Origem das medidas'], 9: ['Todas as turmas', 'Previsão para cada turma'] };
+    const SECCOES = { 1: ['Linha do tempo', 'Ordem de inscrição', 'Relógio'], 2: ['Verificações', 'Configuração', 'Este computador'], 3: ['Distribuição dos tempos', 'Evolução ao longo do tempo', 'Últimas respostas'], 4: ['Horas por dia', 'Outras turmas neste horário', 'Tempo livre', 'Docentes'], 5: ['Cadeira A', 'Cadeira E'], 6: ['agendador.log', 'Linhas por minuto', 'Avisos e falhas'], 7: ['Teclas dos painéis', 'Rato'], 8: ['Se a turma escolhida esgotar', 'Se o site responder a outro ritmo', 'Origem das medidas'], 9: ['Outras turmas', 'Previsão para cada turma'] };
     for (const [n, titulos] of Object.entries(SECCOES)) for (const titulo of titulos) assert.ok(ver(ESTADOS.espera, Number(n), 204, 62).q.includes(titulo), `painel ${n}: ${titulo}`);
     const principal = semCor(renderToString(h(EcraEstado, { estado: ESTADOS.espera, colunas: 204, linhas: 62 }), { columns: 204 }));
     for (const titulo of ['Horas por dia', 'Este computador', 'Previsão para cada turma']) assert.ok(!principal.includes(titulo));

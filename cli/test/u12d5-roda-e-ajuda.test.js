@@ -39,7 +39,9 @@ async function montar(abrir) {
     const premir = async t => { instancia.stdin.write(t); await esperar(); };
     if (abrir === 't') await abrirTurmas(premir); // R325 (U15b): pelas Configurações
     else if (abrir) await premir(abrir);
-    return { instancia, rodar: async (...direcoes) => { for (const d of direcoes) { ouvinte(roda(d)); await esperar(); } }, teclar: async (n = 1) => { for (let i = 0; i < n; i += 1) { instancia.stdin.write(BAIXO); await esperar(); } } };
+    // espera que o ecrã mude, e não um tempo fixo: num computador lento, 40 ms não chegam para desenhar (R596)
+    const eMuda = async fazer => { const antes = instancia.lastFrame(); fazer(); for (let i = 0; i < 100 && instancia.lastFrame() === antes; i += 1) await esperar(20); await esperar(); };
+    return { instancia, rodar: async (...direcoes) => { for (const d of direcoes) { ouvinte(roda(d)); await esperar(); } }, rodarEMudar: async (...direcoes) => { for (const d of direcoes) await eMuda(() => ouvinte(roda(d))); }, teclar: async (n = 1) => { for (let i = 0; i < n; i += 1) await eMuda(() => instancia.stdin.write(BAIXO)); } };
 }
 
 for (const [nome, tecla] of [['Estado', null], ['Detalhes', 'd'], ['Configurações', 'c'], ['Turmas', 't']]) {
@@ -48,9 +50,9 @@ for (const [nome, tecla] of [['Estado', null], ['Detalhes', 'd'], ['Configuraç�
         const topo = a.instancia.lastFrame();
         await a.rodar('cima');
         assert.equal(a.instancia.lastFrame(), topo, 'no topo a roda para cima não faz nada');
-        await a.rodar('baixo', 'baixo');
+        await a.rodarEMudar('baixo', 'baixo');
         const porRoda = a.instancia.lastFrame();
-        await a.rodar('cima', 'cima');
+        await a.rodarEMudar('cima', 'cima');
         assert.equal(a.instancia.lastFrame(), topo, 'a roda para cima volta ao topo');
         cleanup();
         const b = await montar(tecla);

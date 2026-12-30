@@ -9,9 +9,10 @@ import { quebrarEmLinhas } from './pecas.js';
 /**
  * Uma secção, já para uma largura. `blocos`: grupos de linhas, que se afastam uns dos outros quando sobra altura. Ou `desenhar(altura)`, elástica entre `minimo` e `ideal`; com `rolo`, o número
  * de linhas que tem ao todo, é ela que se percorre e não o painel.
- * @typedef {{ titulo?: string, nota?: string, cor?: string, blocos?: any[][], minimo?: number, ideal?: number, rolo?: number, desenhar?: (altura: number, desloca: number) => any[] }} Seccao
+ * @typedef {{ titulo?: string, nota?: string, cor?: string, blocos?: any[][], minimo?: number, ideal?: number, rolo?: number, alturas?: number[], folga?: number, desenhar?: (altura: number, desloca: number) => any[] }} Seccao
  * @typedef {(largura: number) => Seccao | null} PorLargura
- * @typedef {{ topo?: PorLargura, colunas: PorLargura[][], pesos?: number[], emDuas?: number[][], iguais?: boolean }} Conteudo
+ * @typedef {{ topo?: PorLargura, colunas: PorLargura[][], pesos?: number[], emDuas?: number[][], iguais?: boolean, plano?: { nota?: string, topo: PorLargura, colunas: PorLargura[][], pesos?: number[] } }} Conteudo
+ * `plano` (R596, D539): numa janela larga, o elemento principal ocupa quase tudo e o resto fica numa fila baixa de quatro ou cinco colunas, sem nada para percorrer.
  */
 const ENTRE_COLUNAS = 3, AR_MAXIMO = 2;
 /** As larguras do interior a partir das quais há duas e três colunas. */
@@ -22,8 +23,8 @@ const doMinimo = s => cabeca(s) + (s.desenhar ? s.minimo ?? 1 : (s.blocos ?? [])
 const daColuna = seccoes => seccoes.reduce((n, s, k) => n + (k ? 1 : 0) + doMinimo(s), 0);
 
 /** As colunas com as suas larguras e secções. @param {Conteudo} conteudo @param {number} largura */
-function colunasDe({ colunas, pesos = colunas.map(() => 1), emDuas = [[0], [1, 2]] }, largura) {
-    const quantas = Math.min(colunas.length, largura >= PARA_TRES ? 3 : largura >= PARA_DUAS ? 2 : 1);
+function colunasDe({ colunas, pesos = colunas.map(() => 1), emDuas = [[0], [1, 2]] }, largura, todas = false) {
+    const quantas = todas ? colunas.length : Math.min(colunas.length, largura >= PARA_TRES ? 3 : largura >= PARA_DUAS ? 2 : 1);
     const grupos = quantas === colunas.length ? colunas.map((_, k) => [k]) : quantas === 2 ? emDuas : [colunas.map((_, k) => k)];
     const pesosDe = grupos.map(g => (quantas === 2 && grupos.length < colunas.length ? Math.max(...g.map(k => pesos[k])) : g.reduce((n, k) => n + pesos[k], 0))), total = pesosDe.reduce((a, b) => a + b, 0), util = largura - ENTRE_COLUNAS * (grupos.length - 1);
     let usada = 0;
@@ -75,6 +76,22 @@ function tituloDaSeccao({ titulo, nota = '', cor = T.marca }, largura, chave) {
     return linha(`titulo${chave}`, t(nome, cor, { bold: true }), t(` ${'─'.repeat(Math.max(0, largura - comprimento(nome) - 1 - comprimento(daNota)))}`, T.linha), t(daNota, T.secundario));
 }
 
+/** R596 (D539): o plano principal, se a janela tiver largura e altura para o mostrar inteiro: a fila de baixo com a altura de que precisa, e o resto para o elemento principal. */
+function planoQueCabe({ plano }, largura, altura) {
+    if (!plano || largura < PARA_TRES) return null;
+    const topo = plano.topo(largura), colunas = colunasDe(plano, largura, true), fila = Math.max(1, ...colunas.map(c => daColuna(c.seccoes))), livre = altura - fila - 1;
+    return topo && livre >= doMinimo(topo) ? { topo, colunas, fila, livre } : null;
+}
+/** As linhas do plano principal: o elemento ao centro do que sobra por cima da fila. */
+function desenharPlano({ topo, colunas, fila, livre }, largura) {
+    const cabe = Math.min(Math.max(doMinimo(topo), livre - (topo.folga ?? 0)), topo.ideal ?? Infinity), alta = topo.alturas ? Math.max(...topo.alturas.filter(x => x <= cabe), doMinimo(topo)) : cabe, porCima = Math.ceil((livre - alta) / 2);
+    const vazias = (chave, n) => Array.from({ length: n }, (_, k) => linha(`${chave}${k}`, ' ')), cheias = colunas.map(c => encher(c, fila, 0, { ...espacos(c.seccoes, fila), ar: 0, soAlgumas: [], entre: 0 }));
+    return [...vazias('cima', porCima), ...encher({ largura, seccoes: [topo] }, alta, 0), ...vazias('baixo', livre - alta - porCima + 1), ...ladoALado(cheias, colunas, fila)];
+}
+const ladoALado = (cheias, colunas, altura) => Array.from({ length: altura }, (_, i) => h(Box, { key: `l${i}`, flexShrink: 0, height: 1 }, ...cheias.flatMap((c, k) => [
+    ...(k ? [h(Box, { key: `d${k}`, width: ENTRE_COLUNAS, flexShrink: 0 }, linha('d', t(' │ ', T.linha)))] : []),
+    h(Box, { key: `c${k}`, width: colunas[k].largura, flexShrink: 0, overflow: 'hidden' }, c[i] ?? linha('v', ' '))])));
+
 /** As linhas de que o conteúdo precisa e as que ficam por ver: é até aí que ↑↓ percorrem. @param {Conteudo} conteudo @param {number} largura do interior @param {number} altura do interior */
 export function medidaDoConteudo(conteudo, largura, altura) {
     const topo = conteudo.topo?.(largura) ?? null, colunas = colunasDe(conteudo, largura), doTopo = topo ? doMinimo(topo) + 1 : 0;
@@ -88,14 +105,14 @@ export function medidaDoConteudo(conteudo, largura, altura) {
  * @returns {{ linhas: any[], de: number, ate: number, total: number, porVer: number }}
  */
 export function desenharConteudo(conteudo, largura, altura, desloca = 0) {
+    const plano = planoQueCabe(conteudo, largura, altura);
+    if (plano) return { linhas: desenharPlano(plano, largura), de: 1, ate: altura, total: altura, porVer: 0, doTopo: plano.livre + 1, noPlano: true };
     const { topo, colunas, doTopo, precisa, rolo, porVer } = medidaDoConteudo(conteudo, largura, altura), total = Math.max(altura, precisa), andou = Math.max(0, Math.min(rolo, desloca)), noRolo = Math.max(0, Math.min(porVer, desloca) - rolo);
     const aMais = Math.max(0, total - precisa), cabe = topo ? doMinimo(topo) + (topo.desenhar ? Math.min(Math.max(0, (topo.ideal ?? Infinity) - (topo.minimo ?? 1)), aMais) : 0) : 0, daCabeca = Math.max(...(topo?.alturas ?? []).filter(x => x <= cabe), topo?.alturas ? doMinimo(topo) : cabe), resto = total - (topo ? daCabeca + 1 : 0);
     const iguais = conteudo.iguais ? espacosIguais(colunas, resto) : [], cheias = colunas.map((c, k) => encher(c, resto, noRolo, iguais[k]));
     const linhas = [
         ...(topo ? [...encher({ largura, seccoes: [topo] }, daCabeca, 0), linha('depois', ' ')] : []),
-        ...Array.from({ length: resto }, (_, i) => h(Box, { key: `l${i}`, flexShrink: 0, height: 1 }, ...cheias.flatMap((c, k) => [
-            ...(k ? [h(Box, { key: `d${k}`, width: ENTRE_COLUNAS, flexShrink: 0 }, linha('d', t(' │ ', T.linha)))] : []),
-            h(Box, { key: `c${k}`, width: colunas[k].largura, flexShrink: 0, overflow: 'hidden' }, c[i] ?? linha('v', ' '))])))
+        ...ladoALado(cheias, colunas, resto)
     ];
     return { linhas: linhas.slice(andou, andou + altura), de: andou + 1, ate: Math.min(total, andou + altura), total, porVer, doTopo };
 }
